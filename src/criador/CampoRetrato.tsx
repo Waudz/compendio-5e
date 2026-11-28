@@ -1,7 +1,6 @@
 // Retrato ÚNICO do personagem: envio de arquivo do aparelho ou endereço, com o editor compartilhado de enquadramento. O arquivo ORIGINAL
 // é enviado inteiro para o bucket privado `campaign-assets`; o enquadramento vai junto da referência e pode ser refeito quando quiser.
 // O mesmo valor serve à ficha, à apresentação pública, ao Início, a Personagens, à Iniciativa e aos Encontros.
-import { Crop, Trash2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CAPA_TIPOS, validarCapa } from "../capa";
 import { retratoValido } from "../fichas";
@@ -9,6 +8,7 @@ import { EditorEnquadramento } from "../imagem/EditorEnquadramento";
 import { juntar, separar, type Enquadramento } from "../imagem/enquadramento";
 import { useCapa } from "../RegistrosContext";
 import { RetratoQuadrado, useEnderecoDaImagem } from "../RetratoCombate";
+import { SeletorRetrato } from "../ui/SeletorRetrato";
 
 const PREVIAS = [96, 56, 36];
 const NOTA = "A imagem original é preservada: você pode refazer o enquadramento depois.";
@@ -37,14 +37,11 @@ export function CampoRetrato({ valor, campaignId, onChange }: { valor: string; c
   };
   const endereco = valor.startsWith("storage:") ? "" : separar(valor).base;
   return <div className="campo-retrato" role="group" aria-label="Retrato do personagem">
-    <div className="campo-retrato-atual"><RetratoQuadrado tipo="personagem" tamanho={112} src={retratoValido(valor) ? valor : null}/></div>
+    <SeletorRetrato rotulo="Retrato" rotuloDoArquivo="Arquivo do retrato" accept={CAPA_TIPOS.join(",")} desabilitado={!capa} temImagem={!!valor}
+      imagem={<RetratoQuadrado tipo="personagem" tamanho={160} src={retratoValido(valor) ? valor : null}/>} onArquivo={escolher}
+      onEnquadrar={retratoValido(valor) && enderecoAtual ? () => { setErro(null); setAjustando(true); } : undefined}
+      onRemover={() => { setErro(null); onChange(""); }}/>
     <div className="campo-retrato-acoes">
-      <div className="row">
-        <label className="btn-secondary file-btn"><Upload size={14} aria-hidden="true"/> {valor ? "Trocar retrato" : "Enviar retrato"}
-          <input type="file" className="arquivo-invisivel" aria-label="Arquivo do retrato" accept={CAPA_TIPOS.join(",")} disabled={!capa} onChange={e => { escolher(e.target.files?.[0]); e.target.value = ""; }}/></label>
-        {retratoValido(valor) && <button type="button" className="btn-secondary" disabled={!enderecoAtual} onClick={() => { setErro(null); setAjustando(true); }}><Crop size={14} aria-hidden="true"/> Ajustar enquadramento</button>}
-        {valor && <button type="button" className="btn-secondary" onClick={() => { setErro(null); onChange(""); }}><Trash2 size={14} aria-hidden="true"/> Remover retrato</button>}
-      </div>
       <p className="muted">{capa ? "JPEG, PNG ou WebP de até 5 MB. Há um único retrato por personagem, visto pela campanha." : "O envio de arquivos exige conta na campanha. Use um endereço de imagem abaixo."}</p>
       <details><summary>Usar um endereço de imagem</summary>
         <label>Endereço https da imagem<input aria-label="Endereço do retrato" type="url" inputMode="url" placeholder="https://" value={endereco} maxLength={2000} onChange={e => onChange(e.target.value.trim())}/></label></details>

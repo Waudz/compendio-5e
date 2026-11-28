@@ -51,7 +51,7 @@ function projecaoDaFicha(identity: PublicIdentity, d: CharacterDraft, anterior: 
   return projetarIdentidade({ identity, source: { name: d.name, alias: d.nickname ?? "", race: d.publicLabels?.race ?? antes?.race ?? "", characterClass: d.publicLabels?.characterClass ?? antes?.characterClass ?? "", level: String(d.level), portrait: d.portrait ?? "" } });
 }
 /** Ficha de personagem de um NPC, como a 0022 a grava (usada pelo codex de demonstração). */
-export type FichaDeNpcEmMemoria = { revisao: (id: string) => number | undefined; definir: (cid: string, id: string, draft: CharacterDraft | null) => void };
+export type FichaDeNpcEmMemoria = { ler?: (id: string) => CharacterDraft | undefined; revisao: (id: string) => number | undefined; definir: (cid: string, id: string, draft: CharacterDraft | null) => void };
 export function fichasEmMemoria(uid: string, banco: BancoFichas): FichasApi & { banco: BancoFichas; npc: FichaDeNpcEmMemoria } {
   const mestre = (cid: string) => banco.campanhas[cid]?.mestre === uid;
   const membro = (cid: string) => mestre(cid) || !!banco.campanhas[cid]?.jogadores.includes(uid);
@@ -138,6 +138,7 @@ export function fichasEmMemoria(uid: string, banco: BancoFichas): FichasApi & { 
   };
   const npc: FichaDeNpcEmMemoria = {
     revisao: id => banco.fichas.find(f => f.id === id && f.npc)?.revision,
+    ler: id => banco.fichas.find(f => f.id === id && f.npc)?.draft,
     definir: (cid, id, draft) => {
       banco.fichas = banco.fichas.filter(f => !(f.id === id && f.npc));
       if (draft) banco.fichas.push({ id, campaignId: cid, ownerId: uid, revision: 1, draft: { ...structuredClone(draft), id }, updatedAt: agora(), npc: true });

@@ -200,7 +200,7 @@ describe("ficha de jogo", () => {
     fireEvent.click(previa.getByRole("menuitem",{name:"Editar identidade pública"}));
     fireEvent.change(await screen.findByLabelText("Descrição pública"), { target: { value: "Um anão de poucas palavras." } });
     expect(JSON.stringify((registros as unknown as {dados:unknown[]}).dados[0])).not.toContain("Um anão de poucas palavras.");
-    fireEvent.change(screen.getByRole("textbox", { name: "Naturalidade" }), { target: { value: "Vila de Pedra" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Naturalidade" }), { target: { value: "Vila de Pedra" } });
     fireEvent.click(within(screen.getByRole("dialog",{name:"Editar identidade"})).getByRole("button",{name:"Salvar"}));
     await salvou(() => expect(JSON.stringify((registros as unknown as { dados: unknown[] }).dados[0])).toContain("Um anão de poucas palavras."));
     expect(within(screen.getByRole("article", { name: "Prévia da identidade pública" })).getByText("Um anão de poucas palavras.")).toBeTruthy();
@@ -244,7 +244,7 @@ describe("ficha de jogo", () => {
     await semear();
     await abrirFicha();
     const antes = structuredClone(draftSalvo()), maximoAntes = Number(screen.getByTestId("ficha-pv").textContent!.split(" / ")[1]);
-    fireEvent.click(screen.getByRole("button", { name: "Subir de nível" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações do personagem" })); fireEvent.click(screen.getByRole("button", { name: "Subir de nível" }));
     const passos = () => within(screen.getByRole("navigation", { name: "Etapas da subida de nível" }));
     await screen.findByRole("navigation", { name: "Etapas da subida de nível" });
     expect(screen.queryByLabelText("Nome do personagem")).toBeNull();       // não é a edição

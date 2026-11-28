@@ -22,6 +22,15 @@ export function useAbrirConsulta(onOpenContent: (s: TabSpec) => void) {
   return useCallback((s: TabSpec) => { if (abrir && ehConsulta(s)) abrir(s); else onOpenContent(s); }, [abrir, onOpenContent]);
 }
 
+export function BarraDaConsulta({ titulo, controles }: { titulo?: string; controles: NaCarta }) {
+  return <div className="carta-barra">
+    {controles.voltar && <button type="button" className="carta-icone" aria-label="Voltar à consulta anterior" title="Voltar" onClick={controles.voltar}><ArrowLeft size={16}/></button>}
+    <span className="carta-barra-titulo">{titulo}</span>
+    <button type="button" className="carta-icone" aria-label="Maximizar" title="Abrir como página" onClick={controles.expandir}><Maximize2 size={15}/></button>
+    <button type="button" className="carta-icone" aria-label="Fechar consulta" title="Fechar" onClick={controles.fechar}><X size={16}/></button>
+  </div>;
+}
+
 export function CartaHost({ children, onOpenContent, renderizar }: {
   children: ReactNode;
   /** Navegação da aba que hospeda a carta. */
@@ -68,12 +77,7 @@ export function CartaHost({ children, onOpenContent, renderizar }: {
     {topo && <div className="carta-camada" onPointerDown={e => { if (e.target === e.currentTarget) fechar(); }}>
       <div ref={caixa} className={ehFichaDeCriatura(topo) ? 'carta-janela carta-janela-ficha' : 'carta-janela'} role="dialog" aria-label="Consulta do Compêndio" tabIndex={-1}
         onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } }}>
-        {ehFichaDeCriatura(topo) && controles && <div className="carta-barra">
-          {controles.voltar && <button type="button" className="carta-icone" aria-label="Voltar à consulta anterior" title="Voltar" onClick={controles.voltar}><ArrowLeft size={16}/></button>}
-          <span className="carta-barra-titulo">{topo.title}</span>
-          <button type="button" className="carta-icone" aria-label="Maximizar" title="Abrir como página" onClick={controles.expandir}><Maximize2 size={15}/></button>
-          <button type="button" className="carta-icone" aria-label="Fechar consulta" title="Fechar" onClick={controles.fechar}><X size={16}/></button>
-        </div>}
+        {ehFichaDeCriatura(topo) && controles && <BarraDaConsulta titulo={topo.title} controles={controles}/>}
         {/* a ficha usa só a barra acima: a carta narrativa dentro dela não repete os controles */}
         <NaCartaContext.Provider value={ehFichaDeCriatura(topo) ? null : controles}>
           <AbrirCartaContext.Provider value={navegar}>

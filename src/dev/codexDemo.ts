@@ -1,4 +1,8 @@
 /** Somente demonstração isolada; a autorização de produção é SQL (0017), não este adaptador. */
+import type { ApiLinha } from "../linhaRemota";
+import type { Encontro } from "../combate";
+import { juntarPertences, pertencesDaFicha } from "../npc/pertences";
+import type { InventarioDeNpc } from "../npc/InventarioNpc";
 import type { CodexApi, CodexLink, Conhecimento } from "../compendio/conhecimento";
 import type { LinhaDefinicao } from "../compendio/definicoes";
 import type { Secao } from "../compendio/ficha";
@@ -10,7 +14,7 @@ type Link = { id: string; source: string; target: string; kind: string; label: s
 type Aviso = { id: number; entry_id: string; is_new: boolean; created_at: string; read_at: string | null };
 const NEUTRO: Record<string, string> = { npc: "Pessoa desconhecida", location: "Local desconhecido", organization: "Organização desconhecida", monster: "Criatura desconhecida" };
 
-export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDeNpcEmMemoria): CodexApi {
+export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDeNpcEmMemoria, encontros?: ApiLinha<Encontro[]>): CodexApi {
   const key = "demo:codex:v2";
   const parse = <T,>(k: string): T[] => { try { return JSON.parse(localStorage.getItem(k) ?? "[]"); } catch { return []; } };
   const store = <T,>(k: string, v: T[]) => localStorage.setItem(k, JSON.stringify(v));
@@ -80,9 +84,57 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     if (!e || (version !== undefined && e.version !== version)) throw Error("Conflito de versão.");
     return e;
   };
+  type Guardado = InventarioDeNpc & { noteId: string; operacoes: string[] };
+  const invs = () => parse<Guardado>(key + ":npcinv");
+  const lerInv = (noteId: string) => { const g = invs().find((x) => x.noteId === noteId); return g ? { items: g.items, coins: g.coins, version: g.version, operacoes: g.operacoes } : { items: [], coins: {}, version: 0, operacoes: [] as string[] }; };
+  const gravarInv = (noteId: string, v: InventarioDeNpc, operacoes: string[]) => { store(key + ":npcinv", [...invs().filter((x) => x.noteId !== noteId), { noteId, ...v, operacoes }]); return { items: v.items, coins: v.coins, version: v.version, operacoes }; };
+  type Alvo = { item?: string; moeda?: string };
+  const conferirSaldo = (atual: InventarioDeNpc, alvo: Alvo, quantidade: number) => {
+    const tem = alvo.item ? atual.items.find((x) => x.id === alvo.item)?.quantity ?? 0 : (atual.coins as Record<string, number>)[alvo.moeda!] ?? 0;
+    if (tem < quantidade) throw Error("O NPC não tem mais essa quantidade. A lista foi atualizada.");
+    return tem;
+  };
+  const retirar = (noteId: string, alvo: Alvo, quantidade: number, operacao: string) => {
+    const atual = lerInv(noteId);
+    if (atual.operacoes.includes(operacao)) return atual;
+    const tem = conferirSaldo(atual, alvo, quantidade);
+    const items = alvo.item ? atual.items.flatMap((x) => (x.id !== alvo.item ? [x] : x.quantity === quantidade ? [] : [{ ...x, quantity: x.quantity - quantidade }])) : atual.items;
+    const coins = alvo.item ? atual.coins : { ...atual.coins, [alvo.moeda!]: tem - quantidade };
+    return gravarInv(noteId, { items, coins, version: atual.version + 1 }, [...atual.operacoes, operacao]);
+  };
   const api:CodexApi = {
     edicaoAtomica: async()=>true,
     identidade: async()=>true,
+    inventarioNpc: async()=>true,
+    lerInventarioNpc: async (cid, noteId) => { check(); scope(cid); return lerInv(noteId); },
+    salvarInventarioNpc: async (cid, noteId, version, items, coins) => {
+      check(); scope(cid);
+      const atual = lerInv(noteId);
+      if (atual.version !== version) throw Error("Outra sessão alterou este registro. Recarregue antes de salvar.");
+      return gravarInv(noteId, { items, coins, version: version + 1 }, atual.operacoes);
+    },
+    retirarDoNpc: async (cid, noteId, alvo, quantidade, operacao, personagem) => {
+      check(); scope(cid);
+      if (!personagem) throw Error("Operação inválida.");
+      return retirar(noteId, alvo, quantidade, operacao);
+    },
+    coletarDoNpc: async (cid, noteId, alvo, quantidade, operacao, encontro) => {
+      check(); scope(cid);
+      if (!encontros) throw Error("Este encontro não está salvo na campanha. Nada foi retirado.");
+      const linha = await encontros.carregar(cid);
+      if (!linha.ok) throw Error(linha.mensagem);
+      if (lerInv(noteId).operacoes.includes(operacao)) return { ...lerInv(noteId), encounterVersion: linha.data.versao };
+      if (linha.data.versao !== encontro.versao) throw Error("Os encontros mudaram em outra sessão. Nada foi retirado; recarregue e colete de novo.");
+      if (!linha.data.valor.some((e) => e.id === encontro.id)) throw Error("Este encontro não está salvo na campanha. Nada foi retirado.");
+      const antes = lerInv(noteId), item = antes.items.find((i) => i.id === alvo.item);
+      conferirSaldo(antes, alvo, quantidade);
+      const moeda: "cp" | "sp" | "gp" | undefined = alvo.moeda === "cp" || alvo.moeda === "sp" || alvo.moeda === "gp" ? alvo.moeda : undefined;
+      const premio = { id: operacao, nome: (item?.customName || encontro.nome || alvo.moeda || "item").slice(0, 80), quantidade, ...(item ? { itemId: item.itemId } : {}), ...(moeda ? { moeda } : {}), descricao: `Coletado de ${read().find((x) => x.id === noteId)?.title ?? "NPC"}`.slice(0, 300) };
+      // primeiro o encontro: se ele não gravar, nada sai do NPC
+      const salvo = await encontros.salvar(cid, linha.data.valor.map((e) => (e.id === encontro.id ? { ...e, recompensas: [...(e.recompensas ?? []), premio] } : e)), linha.data.versao);
+      if (!salvo.ok) throw Error(`${salvo.mensagem} Nada foi retirado do NPC.`);
+      return { ...retirar(noteId, alvo, quantidade, operacao), encounterVersion: salvo.data.versao };
+    },
     lugares: async (cid, personagem) => { scope(cid); return links().filter((l) => l.source === personagem && (l.kind === "originates" || l.kind === "resident") && (master || l.byOwner || l.revealed))
       .map((l) => { const alvo = read().find((x) => x.id === l.target); return { kind: l.kind as "originates" | "resident", locationId: l.target, title: alvo && (master ? alvo.title : alvo.visible ? publicTitle(alvo) : undefined) }; }); },
     definirLugar: async (cid, personagem, kind, local) => {
@@ -174,7 +226,16 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       if (nova?.tipo === "personagem" && !fichasNpc) throw Error("A demonstração sem fichas não cria ficha de personagem.");
       const defs = parse<LinhaDefinicao>(key + ":definitions").filter(d => d.definitionId !== propria);
       store(key + ":definitions", nova?.tipo === "criatura" ? [...defs, { kind: "monster" as const, definitionId: propria, baseId: nova.base, version: 1, data: { definition: nova.definicao } }] : defs);
-      fichasNpc?.definir(cid, id, nova?.tipo === "personagem" ? nova.draft : null);
+      // itens e moedas ficam num lugar só: saem com a ficha de personagem para o NPC, ou entram na nova ficha de personagem
+      const anterior = fichasNpc?.ler?.(id), guardado = lerInv(id);
+      let destino = nova?.tipo === "personagem" ? nova.draft : null;
+      if (destino) {
+        const juntos = juntarPertences(pertencesDaFicha(destino), anterior ? pertencesDaFicha(anterior) : guardado);
+        destino = { ...destino, inventory: juntos.items.map(i => ({ ...i, equipped: !!i.equipped, origin: i.origin === "starting" ? "starting" as const : "acquired" as const })), currency: { cp: 0, sp: 0, gp: 0, ...juntos.coins } };
+      }
+      fichasNpc?.definir(cid, id, destino);
+      if (destino && !anterior) gravarInv(id, { items: [], coins: {}, version: guardado.version + 1 }, guardado.operacoes);
+      else if (!destino && anterior) gravarInv(id, { ...juntarPertences(guardado, pertencesDaFicha(anterior)), version: guardado.version + 1 }, guardado.operacoes);
       store(key + ":vida", vidas().map(v => v.noteId === id ? { ...v, pv: null, temp: 0, condicoes: [], version: v.version + 1 } : v));
       store(key, read().map(x => x.id === id ? { ...old, characterSheet: nova?.tipo === "personagem" || undefined, combatDefinitionId: nova?.tipo === "criatura" ? propria : undefined, version: version + 1 } : x));
       return { revision: nova?.tipo === "personagem" ? 1 : undefined };

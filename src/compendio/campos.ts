@@ -1,7 +1,7 @@
 /** Campos narrativos opcionais (só o nome é obrigatório). Vínculos entre registros usam IDs na tabela de relações. */
 import type { CodexCategoria } from './conhecimento';
 
-export type Campo = { id: string; label: string; long?: boolean; opcoes?: readonly string[] };
+export type Campo = { id: string; label: string; long?: boolean; opcoes?: readonly string[]; /** Fora do formulário; o valor antigo é preservado e continua visível a quem já o via. */ legado?: boolean };
 export const TIPOS_DESCOBERTA = ['Item', 'Mapa', 'Documento', 'Informação', 'Outra'] as const;
 const historia: Campo = { id: 'history', label: 'História', long: true };
 const descoberta: Campo[] = [
@@ -33,12 +33,12 @@ export const CAMPOS: Record<CodexCategoria, Campo[]> = {
   item: descoberta,
   // Bestiário é somente narrativo: estatísticas ficam na ficha técnica, que o jogador não recebe.
   monster: [
-    { id: 'nickname', label: 'Alcunha' }, { id: 'classification', label: 'Classificação narrativa' },
-    { id: 'appearance', label: 'Aparência', long: true }, { id: 'habitat', label: 'Habitat', long: true },
-    { id: 'behavior', label: 'Comportamento', long: true }, { id: 'diet', label: 'Alimentação', long: true },
-    { id: 'capabilities', label: 'Capacidades conhecidas', long: true }, { id: 'weaknesses', label: 'Fraquezas', long: true },
-    { id: 'defenses', label: 'Resistências e imunidades', long: true }, { id: 'strategies', label: 'Estratégias conhecidas', long: true },
-    { id: 'sightings', label: 'Onde foi avistada', long: true }, historia,
+    { id: 'nickname', label: 'Alcunha' }, { legado: true, id: 'classification', label: 'Classificação narrativa' },
+    { legado: true, id: 'appearance', label: 'Aparência', long: true }, { legado: true, id: 'habitat', label: 'Habitat', long: true },
+    { legado: true, id: 'behavior', label: 'Comportamento', long: true }, { legado: true, id: 'diet', label: 'Alimentação', long: true },
+    { legado: true, id: 'capabilities', label: 'Capacidades conhecidas', long: true }, { legado: true, id: 'weaknesses', label: 'Fraquezas', long: true },
+    { legado: true, id: 'defenses', label: 'Resistências e imunidades', long: true }, { legado: true, id: 'strategies', label: 'Estratégias conhecidas', long: true },
+    { legado: true, id: 'sightings', label: 'Onde foi avistada', long: true }, { ...historia, legado: true },
   ],
 };
 /** Filtro da categoria Descobertas, a partir apenas do que a projeção autorizada trouxe. */

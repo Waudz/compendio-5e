@@ -177,7 +177,7 @@ describe('lista, grade e detalhe', () => {
     expect(cartao('Bola de Fogo', '3º círculo').textContent).not.toMatch(/45 m/);
     fireEvent.click(screen.getByRole('button', { name: 'Visualizar em grade' })); expect(screen.getByRole('list', { name: 'Resultados do Compêndio' }).getAttribute('data-view')).toBe('grade');
     expect(cartao('Bola de Fogo', '3º círculo').textContent).toMatch(/1 ação · 45 m/);
-    categoria('Monstros'); fireEvent.click(screen.getByRole('button',{name:'Visualizar em grade'})); pesquisar('goblin'); expect(cartao('Goblin').textContent).toMatch(/CA 15 · PV 7/);
+    categoria('Monstros'); fireEvent.click(screen.getByRole('button',{name:'Visualizar em grade'})); pesquisar('goblin'); expect(cartao('Goblin').textContent).toMatch(/Humanoide pequeno · ND 1.4/); expect(cartao('Goblin').textContent).not.toMatch(/CA 15|PV 7/);   // catálogo sem CA nem PV
   });
 
   it('o estado de cada categoria não vaza para a outra e é preservado ao voltar', async () => {

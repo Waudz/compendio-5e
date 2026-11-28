@@ -39,7 +39,7 @@ export function AbaIdentidade({ identity, source, retrato, editavel, onChange,st
       <Suspense fallback={<p role="status">Carregando…</p>}><Editor source={source} initialIdentity={identity} onChange={setRascunho} narrativa={onStory?{value:historia,onChange:setHistoria}:undefined}/></Suspense>
     </Modal>}
     {<NaCartaContext.Provider value={null}><Carta trilha="Como os outros jogadores veem" nome={visto.nome} alcunha={visto.alcunha} rotulo="Prévia da identidade pública"
-      retratoGrande imagem={<RetratoQuadrado tipo="personagem" tamanho={300} src={retratoValido(card.imageUrl) ? card.imageUrl : null} ampliar={visto.nome}/>}
+      imagem={card.imageUrl && card.imageUrl !== retrato && retratoValido(card.imageUrl) ? <RetratoQuadrado tipo="personagem" tamanho={96} src={card.imageUrl} ampliar={visto.nome}/> : undefined}
       linha={[card.race, card.characterClass, card.level && `Nível ${card.level}`].filter(Boolean).join(" · ") || null}
       acoes={<MenuDeAcoes rotulo="Ações da identidade" acoes={[{rotulo:"Editar identidade pública",icone:Pencil,acao:abrir}]}/>}>
       <FatosCarta fatos={[]}/>{card.description && <p className="cd-texto">{card.description}</p>}

@@ -23,7 +23,7 @@ test('WCAG: todas as etapas da criação, a ficha, as janelas do inventário, a 
   await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click();
   await openEditor(page); await scan('edicao');
   await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
-  await page.getByRole('button', { name: 'Subir de nível', exact: true }).click();
+  await page.getByRole('button', { name: 'Mais ações do personagem', exact: true }).click(); await page.getByRole('button', { name: 'Subir de nível', exact: true }).click();
   await expect(page.getByRole('navigation', { name: 'Etapas da subida de nível' })).toBeVisible(); await scan('subir-nivel');
   await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await abaDaFicha(page, 'Inventário').click();

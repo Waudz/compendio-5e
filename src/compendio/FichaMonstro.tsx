@@ -2,6 +2,8 @@
  *  atributo e abas internas. Só apresentação: os dados e traduções são os da definição. */
 import { useState, type ReactNode } from "react";
 import "../ficha/ficha.css";
+import { Pencil } from "lucide-react";
+import { CabecalhoFicha, CartaEmbutidaContext, TAMANHO_RETRATO_FICHA } from "../ficha/CabecalhoFicha";
 import { Indicador } from "../dnd/elementos";
 import { useGestoAbas } from "../ficha/gestoAbas";
 import { imagemDoMonstro } from "../ficha/imagensCatalogo";
@@ -11,16 +13,19 @@ import { formatarDeslocamento, formatarModificador, formatarND, formatarXP, metr
 import { FichaDoMonstro, FonteDoMonstro, HabilidadesDoMonstro, linhaDeTipo } from "./DetalheMonstro";
 
 export type AbaExtra = { id: "bestiario" | "identidade"; rotulo: string; conteudo: ReactNode };
-type Aba = "ficha" | "habilidades" | AbaExtra["id"];
+type Aba = "ficha" | "habilidades" | "inventario" | AbaExtra["id"];
 
-export function FichaMonstro({ monstro: m, nome, retrato, personalizado, memoria, terceira, voltar, acoes, onAbrirMagia }: {
+export function FichaMonstro({ monstro: m, nome, retrato, personalizado, memoria, terceira, voltar, acoes, onAbrirMagia, onEditarFicha, inventario }: {
+  /** Editar a ficha técnica (abas Ficha e Habilidades). */ onEditarFicha?: () => void;
+  /** Aba Inventário, para NPCs com ficha. */ inventario?: ReactNode;
   monstro: Monstro;
   /** Nome exibido (ex.: o do NPC); por padrão, o da criatura. */
   nome?: string; retrato?: ReactNode; personalizado: boolean;
   /** Usuário/campanha/definição: lembra a aba nesta sessão. */
   memoria: string; terceira: AbaExtra; voltar?: ReactNode; acoes?: ReactNode; onAbrirMagia?: (id: string) => void;
 }) {
-  const abas: [Aba, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], [terceira.id, terceira.rotulo]];
+  const abas: [Aba, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ...(inventario ? [["inventario", "Inventário"] as [Aba, string]] : []), [terceira.id, terceira.rotulo]];
+  const [encaixe, setEncaixe] = useState<HTMLElement | null>(null);
   const chave = `compendio5e:ficha-criatura:${memoria}`;
   const [aba, setAba] = useState<Aba>(() => { try { const v = sessionStorage.getItem(chave); return abas.find(([a]) => a === v)?.[0] ?? "ficha"; } catch { return "ficha"; } });
   const trocar = (a: Aba) => { setAba(a); try { sessionStorage.setItem(chave, a); } catch { /* só não lembra */ } };
@@ -29,13 +34,10 @@ export function FichaMonstro({ monstro: m, nome, retrato, personalizado, memoria
   return <div className="content ficha auth wide ficha-jogo ficha-criatura sistema-dnd" {...gesto}><div className="ficha-largura">
     {voltar}
     <section className="ficha-cabecalho" aria-label="Resumo da criatura">
-      <div className="ficha-identidade">
-        <span className="ficha-retrato">{retrato ?? <RetratoQuadrado src={imagemDoMonstro(m.id)} tipo="monstro" tamanho={104} ampliar={titulo}/>}</span>
-        <div className="ficha-nomes"><h1>{titulo}</h1>
-          {titulo !== m.nome && <p className="identidade-alcunha"><em>{m.nome}</em></p>}
-          <p className="ficha-linha-origem">{linhaDeTipo(m)}</p>
-        </div>
-      </div>
+      <CabecalhoFicha nome={titulo} encaixe={setEncaixe}
+        retrato={<span className="ficha-retrato">{retrato ?? <RetratoQuadrado src={imagemDoMonstro(m.id)} tipo="monstro" tamanho={TAMANHO_RETRATO_FICHA} ampliar={titulo}/>}</span>}
+        linhas={<>{titulo !== m.nome && <p className="identidade-alcunha"><em>{m.nome}</em></p>}<p className="ficha-linha-origem">{linhaDeTipo(m)}</p></>}
+        acoes={aba !== terceira.id && aba !== "inventario" ? <>{onEditarFicha && <button type="button" className="ficha-botao" aria-label="Editar ficha" onClick={onEditarFicha}><Pencil size={13} aria-hidden="true"/> Editar</button>}{acoes}</> : undefined}/>
       <div className="ficha-numeros">
         <Indicador tipo="ca" rotulo="CA" valor={m.ca} extra={m.caDetalhe ? <small className="muted">{m.caDetalhe}</small> : undefined}/>
         <Indicador tipo="pv" rotulo="PV máximos" valor={m.pv} extra={<small className="muted">{m.dadosVida}</small>}/>
@@ -47,9 +49,10 @@ export function FichaMonstro({ monstro: m, nome, retrato, personalizado, memoria
     </section>
     <nav className="ficha-subnav" aria-label="Seções da ficha">{abas.map(([a, rotulo]) => <button key={a} type="button" className={aba === a ? "active" : ""} aria-current={aba === a ? "true" : undefined} onClick={() => trocar(a)}>{rotulo}</button>)}</nav>
     <div className="ficha-conteudo" data-aba={aba} role="region" aria-label={`Detalhes de ${titulo}`}>
-      {aba === "ficha" && <div className="ficha-pilha"><FichaDoMonstro monstro={m}/>{acoes}<FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
+      {aba === "ficha" && <div className="ficha-pilha"><FichaDoMonstro monstro={m}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
       {aba === "habilidades" && <div className="ficha-pilha"><HabilidadesDoMonstro monstro={m} onAbrirMagia={onAbrirMagia}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
-      {aba === terceira.id && terceira.conteudo}
+      {aba === "inventario" && inventario}
+      {aba === terceira.id && <CartaEmbutidaContext.Provider value={encaixe}>{terceira.conteudo}</CartaEmbutidaContext.Provider>}
     </div>
   </div></div>;
 }

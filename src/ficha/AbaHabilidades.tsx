@@ -1,5 +1,6 @@
 // Aba "Habilidades", na ordem aprovada: favoritos, ataques, recursos de classe, conjuração, truques, magias por círculo e habilidades
 // por origem, em linhas compactas que expandem. Categorias vazias não aparecem. Favorito é a MESMA habilidade (mesmo estado e usos).
+import { RolagensDeAtaque } from "../dnd/CartaoAtaque";
 import { ChevronDown, Gift, Plus, Search, Star } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { srdItem } from "../catalogue/srd-2014-items";
@@ -49,6 +50,7 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, onOpenCo
   type Entrada = { chave: string; nome: string; acao: TipoAcao | null; cartao: ReactNode };
   const ataques: Entrada[] = [
     ...stats.attacks.map((a, i): Entrada => { const arma = dadosDaArma(a.id), dano = `${formulaDano(a.damage, a.damageBonus)}${arma?.tipo ? ` ${arma.tipo}` : ""}`; return { chave: `ataque:${a.id}`, nome: a.name, acao: "acao", cartao: <Linha key={a.id + i} rotulo={`Ataque: ${a.name}`} titulo={a.name} resumo={`${sinal(a.bonus + ataqueTemp)} para atingir · ${dano}`} acao="acao" favorito={favorito(`ataque:${a.id}`, a.name)}>
+      <RolagensDeAtaque nome={a.name} ataque={{ bonus: a.bonus + ataqueTemp, dano: [...(a.damage !== "—" ? [{ parcelas: [{ formula: formulaDano(a.damage, a.damageBonus), tipo: arma?.tipo ?? "" }] }] : []), ...(arma?.duasMaos ? [{ parcelas: [{ formula: formulaDano(arma.duasMaos, a.damageBonus), tipo: arma.tipo }], condicao: "com duas mãos" }] : [])] }}/>
       <ul className="ficha-valores"><li>Ataque {sinal(a.bonus + ataqueTemp)}</li><li>Dano {dano}</li>{arma?.duasMaos && <li>{formulaDano(arma.duasMaos, a.damageBonus)} com duas mãos</li>}{arma?.alcance && <li>Alcance {arma.alcance}</li>}</ul>
       {arma && arma.propriedades.length > 0 && <p className="muted">{arma.propriedades.join(", ")}</p>}
       {!a.proficient && <p className="muted">Sem proficiência com esta arma.</p>}
@@ -56,6 +58,7 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, onOpenCo
     </Linha> }; }),
     ...estado.ataques.map((a): Entrada => ({ chave: `ataque:${a.id}`, nome: a.nome, acao: "acao", cartao: <Linha key={a.id} rotulo={`Ataque: ${a.nome}`} titulo={a.nome} resumo={[a.bonus && `${a.bonus} para atingir`, a.dano].filter(Boolean).join(" · ") || "Ataque personalizado"} acao="acao" favorito={favorito(`ataque:${a.id}`, a.nome)}
       rodape={<button type="button" className="ficha-link ficha-abrir" aria-label={`Remover ataque ${a.nome}`} onClick={() => onChange(comEstado(draft, { ataques: estado.ataques.filter(x => x.id !== a.id) }))}>Remover ataque</button>}>
+      {ataqueDigitado(a.bonus, a.dano) && <RolagensDeAtaque nome={a.nome} ataque={ataqueDigitado(a.bonus, a.dano)!}/>}
       <ul className="ficha-valores">{a.bonus && <li>Ataque {a.bonus}</li>}{a.dano && <li>Dano {a.dano}</li>}</ul>
       {a.notas && <p className="muted">{a.notas}</p>}
     </Linha> })),
@@ -119,6 +122,12 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, onOpenCo
 }
 
 /** Linha compacta: estrela, nome e resumo do efeito, tipo de ação e expansão com os detalhes. */
+/** Ataque digitado pelo jogador: rolável quando o bônus é um número; o dano, quando começa por uma fórmula de dados. */
+function ataqueDigitado(bonus: string, dano: string) {
+  const b = bonus.trim().match(/^[+-]?\s*\d{1,3}$/), d = dano.trim().match(/^(\d{1,3}d\d{1,3}(?:\s*[+-]\s*\d{1,3})?)\s*(.*)$/);
+  return b ? { bonus: Number(b[0].replace(/\s+/g, "")), dano: d ? [{ parcelas: [{ formula: d[1].replace(/\s+/g, ""), tipo: d[2] }] }] : [] } : null;
+}
+
 function Linha({ rotulo, titulo, resumo, acao, favorito, selos = [], rodape, children }: { rotulo: string; titulo: string; resumo?: string; acao: TipoAcao | null; favorito: ReactNode; selos?: (string | null | undefined)[]; rodape?: ReactNode; children?: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   return <li className="hab-linha" aria-label={rotulo}>

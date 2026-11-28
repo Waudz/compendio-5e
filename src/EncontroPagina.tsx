@@ -10,6 +10,7 @@ import { CriaturaIdentidade } from "./CriaturaIdentidade";
 import { ROTULO_ESTADO, avisoEntregas, concluirEncontro, estadoDe, iniciarSemCombate, normalizarLoot, pendencias, podeRestaurar, reabrirEncontro, restaurarOriginal } from "./estadoEncontro";
 import { LootEditor } from "./LootEditor";
 import { LootEncontro, AndamentoLoot } from "./LootEncontro";
+import type { ColetaNoEncontro } from "./npc/InventarioNpc";
 import { SeletorEncontro } from "./SeletorEncontro";
 import { SeletorMonstro, numero } from "./CombateCompartilhado";
 
@@ -106,7 +107,7 @@ function EstadoEncontro({ enc, salvar, sincronizar, duplicarAtual }: { enc: Enco
   </section>;
 }
 
-export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincronizar, duplicarAtual }: { enc: Encontro; salvar: (e: Encontro) => void; voltar: () => void; enviar: (e: Encontro) => void; sincronizar: () => void; duplicarAtual: () => void }) {
+export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincronizar, duplicarAtual, coleta }: { coleta?: Omit<ColetaNoEncontro, "encontroId">; enc: Encontro; salvar: (e: Encontro) => void; voltar: () => void; enviar: (e: Encontro) => void; sincronizar: () => void; duplicarAtual: () => void }) {
   const raiz=useRef<HTMLElement>(null);const temCabecalho=useRetornoLocal(voltar,raiz);
   const salvar = (e: Encontro) => salvarBruto(normalizarLoot(e));   // mantém o loot do estado atual em dia com a configuração
   const [aba, setAba] = useState<"criaturas" | "tesouros" | "progresso">("criaturas");
@@ -141,7 +142,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
       <button type="submit" className="btn-secondary"><Plus size={15} aria-hidden="true"/> Adicionar</button>
     </form>
     </>}
-    {aba === "tesouros" && <LootEncontro enc={enc} salvar={salvar}/>}
+    {aba === "tesouros" && <LootEncontro enc={enc} salvar={salvar} coleta={coleta}/>}
     <SeletorEncontro rotulo="Enviar só parte para a Iniciativa" encontros={[enc]} onEnviar={enviar}/>
   </section>;
 }

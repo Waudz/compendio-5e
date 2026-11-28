@@ -1,6 +1,8 @@
 # Transferência para Claude — 28/11/2026
 
-> Atualização: o primeiro conjunto foi concluído na mesma branch; estado atual, migração 0024 (proposta) e pendências em [CONTINUIDADE](CONTINUIDADE-DESENVOLVIMENTO.md), seção "PR #174". O texto abaixo é o registro do checkpoint anterior.
+> Atualização (28/11/2026): PR #174 integrado (`e983544`) e **0024 aplicada em produção**. O segundo PR está na branch `feat/fichas-consultas-inventario`, com a 0025 apenas proposta; ver a última seção da continuidade.
+>
+> Registro anterior: o primeiro conjunto foi concluído na mesma branch; estado atual, migração 0024 (proposta) e pendências em [CONTINUIDADE](CONTINUIDADE-DESENVOLVIMENTO.md), seção "PR #174". O texto abaixo é o registro do checkpoint anterior.
 
 ## Estado real e fonte de referência
 

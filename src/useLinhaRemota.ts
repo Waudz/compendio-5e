@@ -119,5 +119,8 @@ export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoB
     window.addEventListener("beforeunload", aoSair); return () => window.removeEventListener("beforeunload", aoSair);
   }, []);
 
-  return { carga, sync, mensagem, alterar, recarregar, reler, tentarAgora, finalizar, sujo: sync !== "salvo" };
+  /** Versão que o servidor confirmou por último (para operações que alteram a linha no próprio servidor). */
+  const versaoAtual = useCallback(() => versao.current, []);
+
+  return { carga, sync, mensagem, alterar, recarregar, reler, versaoAtual, tentarAgora, finalizar, sujo: sync !== "salvo" };
 }

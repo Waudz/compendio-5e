@@ -112,7 +112,7 @@ test('alterações não salvas: salvar pelo diálogo, reabrir e cancelar a ediç
 
 test('subir de nível: fluxo próprio com comparação, sem refazer a criação', async ({ page }, info) => {
   await startCreator(page); await completarGuerreira(page); await salvarParaFicha(page);
-  await page.getByRole('button', { name: 'Subir de nível', exact: true }).click();
+  await page.getByRole('button', { name: 'Mais ações do personagem', exact: true }).click(); await page.getByRole('button', { name: 'Subir de nível', exact: true }).click();
   const passos = page.getByRole('navigation', { name: 'Etapas da subida de nível' });
   await expect(passos).toBeVisible();
   await expect(etapasNav(page)).toHaveCount(0);
@@ -138,6 +138,8 @@ test('teclado: identidade em ordem e etapas ativadas sem mouse', async ({ page }
   await expect(page.getByRole('textbox', { name: 'Alcunha', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Arquivo do retrato')).toBeFocused();   // o envio de retrato funciona sem mouse
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Trocar retrato', exact: true })).toBeFocused();   // os ícones abaixo do retrato também
   await page.keyboard.press('Tab');
   await expect(page.locator('.campo-retrato summary')).toBeFocused();
   // a navegação das etapas se adapta à largura do PAINEL (não da janela): a 700 px o celular já mostra a coluna de etapas

@@ -70,3 +70,34 @@
 .secao-narrativa > h3 { font-size:14px; font-weight:650; margin:0; }
 .secao-narrativa > section { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:10px; min-width:0; padding-top:8px; }
 .secao-narrativa > section > .etapa-historia { grid-column:1/-1; }
+/* seletor de retrato: quadrado grande e clicável, ícones discretos abaixo */
+.seletor-retrato { display:flex; flex-direction:column; align-items:center; gap:4px; width:160px; max-width:100%; flex:none; }
+.seletor-retrato label.seletor-retrato-quadro, .modal-corpo .seletor-retrato label.seletor-retrato-quadro { position:relative; display:flex; align-items:center; justify-content:center; width:160px; max-width:100%; aspect-ratio:1; margin:0; padding:0; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:var(--bg); cursor:pointer; }
+.seletor-retrato-quadro:hover { border-color:var(--accent); }
+.seletor-retrato-quadro:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
+.seletor-retrato-quadro.desabilitado { cursor:default; opacity:.65; }
+.seletor-retrato-quadro .retrato-q { width:100% !important; height:100% !important; border-radius:9px; }
+.seletor-retrato-vazio { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:13px; color:var(--text-2); }
+.seletor-retrato-acoes { display:flex; gap:4px; }
+.seletor-retrato-acoes button, .ficha.ficha-jogo .seletor-retrato-acoes button, .modal-corpo .seletor-retrato-acoes button, .cd-page .seletor-retrato-acoes button { display:inline-grid; place-items:center; width:34px; height:34px; min-height:0; margin:0; padding:0; background:none; border:0; border-radius:7px; color:var(--text-2); cursor:pointer; }
+.seletor-retrato-acoes button:hover:not(:disabled) { background:var(--hover); color:var(--text); }
+.seletor-retrato-acoes button:disabled { opacity:.35; cursor:default; }
+/* campo pesquisável: registro existente ou texto livre */
+.combo-registro { position:relative; display:flex; flex-direction:column; gap:5px; min-width:0; }
+.combo-registro > label { display:flex; flex-direction:row !important; align-items:center; gap:6px; margin:0; font-size:12px; color:var(--text-2); }
+.combo-vinculado { display:inline-flex; align-items:center; gap:3px; color:var(--accent-text, var(--accent)); }
+.combo-caixa { display:flex; align-items:center; gap:4px; min-width:0; }
+.combo-caixa input { flex:1; min-width:0; }
+.combo-caixa button.combo-seta, .modal-corpo .combo-caixa button.combo-seta, .cd-page .combo-caixa button.combo-seta { display:inline-grid; place-items:center; width:30px; height:34px; margin:0; padding:0; background:none; border:0; color:var(--text-2); }
+.combo-lista { border:1px solid var(--line); border-radius:9px; background:var(--panel); padding:4px; max-height:240px; overflow-y:auto; }
+.combo-lista[hidden] { display:none; }
+.combo-grupo, .modal-corpo p.combo-grupo { margin:0; padding:4px 8px; font-size:11.5px; color:var(--text-2); }
+.combo-lista button.combo-opcao, .modal-corpo .combo-lista button.combo-opcao, .cd-page .combo-lista button.combo-opcao { display:flex; align-items:center; gap:8px; width:100%; margin:0; padding:7px 8px; background:none; border:0; border-radius:6px; color:var(--text); font:inherit; font-size:13.5px; text-align:left; cursor:pointer; }
+.combo-opcao > span { flex:1; min-width:0; overflow-wrap:anywhere; }
+.combo-opcao small { color:var(--text-2); }
+.combo-lista button.combo-opcao:hover, .combo-lista button.combo-opcao.ativa { background:var(--hover); }
+.combo-lista button.combo-livre { border-top:1px solid var(--line); border-radius:0 0 6px 6px; }
+@media (max-width:700px) { .combo-lista button.combo-opcao { min-height:40px; } .seletor-retrato-acoes button { width:40px; height:40px; } }
+/* o campo de arquivo continua focável, mas invisível, mesmo dentro de janelas e formulários que estilizam todo input */
+.seletor-retrato .seletor-retrato-quadro input[type=file].arquivo-invisivel { position:absolute; inset:0 auto auto 0; width:1px !important; height:1px; min-width:0; margin:0; padding:0; border:0; opacity:0; overflow:hidden; pointer-events:none; }
+

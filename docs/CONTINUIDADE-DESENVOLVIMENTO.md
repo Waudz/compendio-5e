@@ -1093,3 +1093,40 @@ Formulário direto (sem acordeões) com ações sempre visíveis; rótulos de re
 - Vínculos escolhidos para um aventureiro durante a criação são gravados logo após o primeiro salvamento; se falhar, repetir pela aba Identidade.
 - Não testado com sessões reais no Supabase hospedado nem em celular físico.
 - Segundo conjunto (fichas, consultas, inventário, combate) e Anotações: não iniciados.
+
+## Segundo PR da reformulação — fichas, consultas, inventário e combate (28/11/2026)
+
+Branch `feat/fichas-consultas-inventario`, a partir de `e983544` (**PR #174 integrado**). **A 0024 foi aplicada em produção e verificada** (informado pelo responsável: registros preservados, trava de ciclos ativa, RLS ligada; **não reaplicar**).
+
+### Migração necessária: 0025 (proposta, NÃO aplicada)
+
+`supabase/migrations/0025_inventario_npc.sql`, reversão `supabase/rollback/0025_inventario_npc_down.sql` (recusa se houver itens ou moedas), testes `supabase/inventario-npc.test.ts` (PGlite). Aditiva: tabela `codex_npc_inventory` com RLS de leitura só para o mestre, sem escrita direta; `codex_npc_inventory_save` (com versão) e `codex_npc_inventory_take` (retirada ou entrega a personagem, atômica e idempotente).
+
+**Sem a 0025:** a aba Inventário do NPC de criatura mostra que aguarda a atualização; não há coleta no encontro; qualquer troca ou remoção de uma ficha de personagem **com itens ou moedas** é recusada antes de gravar.
+
+### Entregue
+
+- Cabeçalho único (aventureiros, NPCs, monstros): retrato maior e ampliável, Editar e reticências no canto superior direito ("Subir de nível" nas reticências); abas Identidade e Bestiário sem repetir retrato e nome; a criatura da campanha usa o nome e a imagem do registro.
+- Modificador em destaque, barra de PV, ambientes traduzidos; cartões de ataque com acerto, dano e crítico (`src/dnd/rolagens.ts`); alternativas de dano nunca somadas.
+- Bestiário pede só a descrição (campos antigos preservados e visíveis a quem já os via); cartões com tipo, tamanho e ND, sem CA nem PV.
+- NPC com ficha de criatura: edição direta; substituição e remoção confirmadas só no final; aba Inventário; coleta no encontro (aba Tesouros) tirando do inventário do NPC.
+- Seletor de retrato compartilhado (`SeletorRetrato`) e campo pesquisável de registro ou texto livre (`ComboboxRegistro`) em naturalidade, residência, sede e local superior; nada é gravado antes de Salvar.
+
+### Pendências
+
+- As rolagens ficam só na tela de quem rolou (sem histórico nem envio à mesa). O texto de efeitos depois do acerto (salvaguardas, dano continuado) não é rolado.
+- Moedas de electro e platina coletadas entram como item nomeado (o loot do encontro só conhece cobre, prata e ouro).
+- No celular a consulta continua abrindo como página inteira.
+- Não testado com sessões reais no Supabase hospedado nem em aparelho físico. Anotações não iniciada.
+
+### Revisão do PR #175 — integridade (28/11/2026)
+
+- **Troca de ficha** (`codex_npc_sheet_replace`, na 0025): troca ou remoção e movimento de itens e moedas numa transação, repetível com segurança. Sai ficha de personagem: pertences vão ao inventário do NPC. Entra ficha de personagem: recebe o que havia. O aplicativo não faz segunda gravação; sem a 0025 recusa antes de gravar. Se a existência da 0025 não puder ser confirmada (erro diferente de função inexistente), nada é alterado.
+- **Loot** (`codex_npc_loot_collect`): retirada do NPC e recompensa em `campaign_encounters` na mesma transação, com a versão dos encontros conhecida pela tela e identificador único; falha de qualquer lado desfaz tudo. Deixou de existir retirada sem destino (`codex_npc_inventory_take` exige personagem). A coleta exige encontros salvos na campanha e sem alteração pendente.
+- **Produção:** antes de aplicar, rodar `supabase/preflight/0025_conferir.sql` (somente leitura) e exigir `pre_requisitos_ok = sim` e `ja_aplicada = não`; depois, todas as linhas `ok_*` = sim. Os pré-requisitos reais de produção **não foram verificados** por este trabalho. A 0025 usa, sem alterar, `codex_npc_sheet_set` (0022), `campaign_encounters` e `private_ficha`.
+- **Necessidade da 0025:** sem ela não há onde guardar inventário de NPC de criatura nem como garantir a coleta atômica.
+
+### Interface única de NPC
+
+Todo NPC usa o mesmo cabeçalho (retrato, Editar, reticências). Com ficha, abre na aba Ficha (Ficha, Habilidades, Inventário, Identidade para criatura; abas da ficha de personagem para esse tipo); sem ficha, abre direto na Identidade, sem barra de abas. Adicionar ou remover a ficha troca as abas no mesmo registro. O jogador vê a mesma moldura só com a identidade autorizada.
+

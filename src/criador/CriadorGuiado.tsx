@@ -1,5 +1,6 @@
+import { pertencesDaFicha, RECUSA_SEM_INVENTARIO, temPertences } from "../npc/pertences";
 import { avisarConhecimento, useCodexApi, useConhecimento } from "../compendio/conhecimento";
-import { registroSpec } from "../compendio/navegacao";
+
 import { metodoPreservado, manualValido, type MetodoAtributos } from './atributos-2014';
 import { consumirItem } from "../ficha/inventarioAcoes";
 import { useVitais } from "../vitais/loja";
@@ -65,6 +66,9 @@ const erroDeAtributo = (e: unknown) => { const m = e instanceof Error ? e.messag
 const gruposCompletos = (d: CharacterDraft) => !modern2014(d) || (d.decisions.some(x => x.id === 'equipment-accepted' && x.optionIds.includes('yes')) && d.decisions.some(x => x.id === 'background-equipment' && x.optionIds.includes('accepted')));
 const pendente2014 = (sheet: { pending: string[] }, d: CharacterDraft) => sheet.pending.length > 0 || !gruposCompletos(d);
 
+// a Identidade de um NPC é o próprio registro dele no Compêndio, mostrado dentro da ficha
+const IdentidadeDoNpc = lazy(() => import("../compendio/Paginas").then(m => ({ default: ({ id, onOpenContent }: { id: string; onOpenContent: (s: TabSpec) => void }) => <m.RegistroCompendioPagina id={id} onOpenContent={onOpenContent} semFicha/> })));
+
 export function CriadorGuiado({ id, onOpenContent, initialView = false }: { id: string; onOpenContent: (s: TabSpec) => void; initialView?: boolean }) {
   const { user } = useAuth(), { active } = useCampaigns(), fichas = useFichas();
   const aviso = (t: string) => <div className="content"><h1>Personagem</h1><Aviso t={t}/></div>;
@@ -81,6 +85,9 @@ export function CriadorGuiado({ id, onOpenContent, initialView = false }: { id: 
     const entry = (await codex.list(campaignId)).find(e => e.id === npcId);
     if (!entry) throw new Error("A página deste NPC não está mais disponível. Nada foi gravado.");
     const atual = entry.characterSheet ? await fichas?.carregar(npcId) : undefined;
+    // a confirmação vem só agora, com a ficha nova pronta; recusar mantém a anterior intacta
+    if (trocar && !window.confirm("Substituir a ficha atual deste NPC pela que você montou? Uma cópia privada da anterior fica guardada por 30 dias. Identidade, vínculos e inventário do NPC continuam.")) throw new Error("Substituição não confirmada. A ficha anterior continua no NPC.");
+    if (atual?.ok && atual.data && temPertences(pertencesDaFicha(atual.data.ficha.draft)) && !(await codex.inventarioNpc?.())) throw new Error(RECUSA_SEM_INVENTARIO);
     await codex.definirFichaNpc!(campaignId, npcId, entry.version, { tipo: "personagem", draft }, { operacao: crypto.randomUUID(), confirmar: trocar, revisao: atual?.ok ? atual.data?.ficha.revision : undefined });
     avisarConhecimento();
   } }, [npcId, trocar, codex, fichas, campaignId]);
@@ -412,7 +419,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       <button type="button" className="btn-primary" onClick={editar}>Editar personagem</button></div>;
     const naoSalvo = sujo && !salvando && falhou.current === retrato;
     return <Suspense fallback={<div className="content"><p className="muted" role="status">Carregando ficha…</p></div>}>
-      <FichaJogo semCiclo={deNpc} identidade={deNpc ? <div className="ficha-identidade-npc"><p className="muted">A história deste NPC e o que os jogadores veem ficam na página dele no Compêndio.</p><button type="button" className="btn-secondary" onClick={() => onOpenContent(registroSpec(idReal, draft.name))}>Abrir no Compêndio</button></div> : <AbaIdentidade personagemId={idReal} story={draft.story} onStory={story=>mudarNaFicha({...draft,story})} identity={identity} source={origem} retrato={draft.portrait} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} transferir={transferir} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
+      <FichaJogo semCiclo={deNpc} identidade={deNpc ? <Suspense fallback={<p role="status">Carregando identidade…</p>}><IdentidadeDoNpc id={idReal} onOpenContent={onOpenContent}/></Suspense> : <AbaIdentidade personagemId={idReal} story={draft.story} onStory={story=>mudarNaFicha({...draft,story})} identity={identity} source={origem} retrato={draft.portrait} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} transferir={transferir} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
         onEditar={editar} onProgredir={() => { setMsg(null); setSubindo(true); }} podeConceder={mestre} moedas={configMoedas.pronto ? moedas : null}
         salvamento={<p className="muted ficha-salvamento" role="status" data-testid="estado-salvamento">{salvando ? "Salvando…" : conflito ? "Alterações não salvas: há um conflito." : naoSalvo ? "Não foi possível salvar." : sujo ? "Alterações pendentes…" : "Tudo salvo."}
           {naoSalvo && <>{" "}<button type="button" className="btn-secondary" onClick={() => void salvar(true)}>Tentar salvar de novo</button></>}</p>}

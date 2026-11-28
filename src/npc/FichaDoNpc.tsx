@@ -1,6 +1,6 @@
 // A ficha técnica de um NPC num só lugar: adicionar, editar, trocar e remover. A identidade (nome, retrato, história, vínculos,
 // divulgação) não muda aqui. Criatura e editor são os do Bestiário; a ficha de personagem é feita no criador dos aventureiros.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ClipboardList, Pencil, Trash2 } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
 import { useFichas } from "../RegistrosContext";
@@ -14,6 +14,8 @@ import type { Monstro } from "../catalogue/sistemas/dnd5e-2014/esquemas";
 import type { TabSpec } from "../workspace";
 import { Modal } from "../ui/Modal";
 import { novaOperacao } from "../vitais/vitais";
+import { useBancoDeInventarioNpc } from "./InventarioNpc";
+import { pertencesDaFicha, RECUSA_SEM_INVENTARIO, temPertences } from "./pertences";
 import { avisarVida, idDaCriaturaPropria, tipoDeFicha, type NovaFichaDeNpc } from "./estado";
 
 const NOMES = { nenhuma: "Sem ficha", personagem: "Ficha de personagem", criatura: "Ficha de criatura própria", referencia: "Vínculo com uma criatura compartilhada do Bestiário" } as const;
@@ -21,14 +23,18 @@ const NOMES = { nenhuma: "Sem ficha", personagem: "Ficha de personagem", criatur
 export const abaDeFichaDeNpc = (entry: Pick<Conhecimento, "id" | "title">, trocar: boolean): TabSpec =>
   ({ kind: "criador", ref: `novo-npc-${entry.id}-${trocar ? "trocar" : "nova"}-${novaOperacao().slice(0, 8)}`, title: `Ficha de ${entry.title}` });
 
-export function FichaDoNpc({ entry, onFechar, onOpenContent }: { entry: Conhecimento; onFechar: () => void; onOpenContent: (s: TabSpec) => void }) {
+export function FichaDoNpc({ entry, onFechar, onOpenContent, iniciarEditando = false }: { /** Veio do botão Editar da ficha: abre direto o editor da ficha atual. */ iniciarEditando?: boolean; entry: Conhecimento; onFechar: () => void; onOpenContent: (s: TabSpec) => void }) {
   const api = useCodexApi(), fichas = useFichas(), { active } = useCampaigns(), definicoes = useDefinicoes();
   const tipo = tipoDeFicha(entry), perde = tipo === "personagem" || tipo === "criatura";
-  const [ciente, setCiente] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState<string | null>(null);
+  /** Substituição ou remoção já escolhida, à espera da confirmação final. Nada muda até lá. */
+  const [pendente, setPendente] = useState<{ nova: NovaFichaDeNpc; resumo: string } | null>(null);
   const [passo, setPasso] = useState<"inicio" | "modelo">("inicio");
   const [editor, setEditor] = useState<{ inicial: Definicao; titulo: string; base?: string; propria: boolean } | null>(null);
-  const operacao = useRef(novaOperacao());
-  const bloqueado = ocupado || (perde && !ciente);
+  const operacao = useRef(novaOperacao()), guardaInventario = useBancoDeInventarioNpc();
+  const bloqueado = ocupado;
+  const escolher = (nova: NovaFichaDeNpc, resumo: string) => { if (perde) setPendente({ nova, resumo }); else void aplicar(nova); };
+  const AVISO_PERDA = "A ficha atual sai do NPC (uma cópia privada, fora do aplicativo, fica guardada por 30 dias). Nome, retrato, história, vínculos e inventário do NPC continuam.";
 
   const aplicar = async (nova: NovaFichaDeNpc, confirmar = perde) => {
     if (!api?.definirFichaNpc || !active) return false;
@@ -39,6 +45,8 @@ export function FichaDoNpc({ entry, onFechar, onOpenContent }: { entry: Conhecim
         const atual = await fichas?.carregar(entry.id);
         if (!atual?.ok || !atual.data) throw Error("Não foi possível ler a ficha atual. Nada foi alterado.");
         revisao = atual.data.ficha.revision;
+        // itens OU moedas: sem onde guardá-los, a ficha não muda (com a 0025 o servidor os leva na mesma transação)
+        if (guardaInventario !== true && temPertences(pertencesDaFicha(atual.data.ficha.draft))) throw Error(RECUSA_SEM_INVENTARIO);
       }
       await api.definirFichaNpc(active.campaign.id, entry.id, entry.version, nova, { operacao: operacao.current, revisao, confirmar });
       operacao.current = novaOperacao();
@@ -52,7 +60,7 @@ export function FichaDoNpc({ entry, onFechar, onOpenContent }: { entry: Conhecim
   const copiaDe = (m: Monstro): Monstro => ({ ...m, id: idDaCriaturaPropria(entry.id), idsAnteriores: undefined, formas: undefined });
   const usarModelo = (m: Monstro) => {
     const definicao = JSON.parse(JSON.stringify(copiaDe(m))) as Monstro;
-    void aplicar({ tipo: "criatura", definicao, base: m.id, secoes: secoesDaDefinicao({ kind: "monster", id: definicao.id, nome: definicao.nome, monstro: definicao }) });
+    escolher({ tipo: "criatura", definicao, base: m.id, secoes: secoesDaDefinicao({ kind: "monster", id: definicao.id, nome: definicao.nome, monstro: definicao }) }, `Modelo do Bestiário: ${m.nome} · CA ${m.ca} · PV ${m.pv} · ND ${m.nd}`);
   };
   const personalizada = () => {
     const branco = definicaoEmBranco("monster") as Extract<Definicao, { kind: "monster" }>, id = idDaCriaturaPropria(entry.id);
@@ -68,10 +76,15 @@ export function FichaDoNpc({ entry, onFechar, onOpenContent }: { entry: Conhecim
     setEditor({ titulo: `Cópia própria de ${entry.title}`, propria: false, base: d.id, inicial: { kind: "monster", id: monstro.id, nome: monstro.nome, monstro } });
   };
 
-  if (editor) return <EditorDefinicao inicial={editor.inicial} titulo={editor.titulo} baseId={editor.base} onFechar={() => setEditor(null)}
+  // vindo do botão Editar: abre o editor uma única vez; fechar o editor volta para a ficha
+  const abriuDireto = useRef(false);
+  useEffect(() => { if (iniciarEditando && perde !== undefined && !abriuDireto.current && tipo !== "nenhuma" && !definicoes.carregando) { abriuDireto.current = true; void editar(); } }, [iniciarEditando, tipo, definicoes.carregando]);
+
+  if (editor) return <EditorDefinicao inicial={editor.inicial} titulo={editor.titulo} baseId={editor.base} onFechar={() => { setEditor(null); if (iniciarEditando) onFechar(); }}
     onSalvo={() => { setEditor(null); avisarVida(); onFechar(); }}
     onGravar={editor.propria ? undefined : async pronta => {
       if (pronta.kind !== "monster") return;
+      if (perde && !window.confirm(`Substituir a ficha de ${entry.title}? ${AVISO_PERDA}`)) throw Error("Substituição não confirmada. A ficha anterior continua no NPC.");
       if (!(await aplicar({ tipo: "criatura", definicao: pronta.monstro, base: editor.base, secoes: secoesDaDefinicao(pronta) }))) throw Error("Não foi possível gravar a ficha. Nada foi alterado.");
     }}/>;
 
@@ -84,7 +97,11 @@ export function FichaDoNpc({ entry, onFechar, onOpenContent }: { entry: Conhecim
         <button type="button" className="btn-secondary" disabled={ocupado} onClick={() => { onFechar(); onOpenContent(tipo === "personagem" ? { kind: "ficha", ref: entry.id, title: entry.title } : { kind: "npc", ref: entry.id, title: entry.title }); }}><ClipboardList size={14} aria-hidden="true"/> Ver ficha</button>
         <button type="button" className="btn-secondary" disabled={ocupado} onClick={() => void editar()}><Pencil size={14} aria-hidden="true"/> {tipo === "referencia" ? "Editar uma cópia própria" : "Editar ficha"}</button>
       </div>}
-      {perde && <label className="ciclo-confirmo"><input type="checkbox" checked={ciente} onChange={e => setCiente(e.target.checked)}/> Entendo que a ficha atual sai do NPC ao trocar ou remover. Uma cópia privada, fora do aplicativo, fica guardada por 30 dias e depois é apagada.</label>}
+      {pendente && <div className="notice ficha-confirmar" role="group" aria-label="Confirmar alteração da ficha">
+        <p><strong>{pendente.resumo}</strong></p><p>{AVISO_PERDA}</p>
+        <div className="row"><button type="button" className={pendente.nova ? "btn-primary" : "btn-secondary danger"} disabled={ocupado} onClick={() => void aplicar(pendente.nova)}>{pendente.nova ? "Confirmar substituição" : "Confirmar remoção"}</button>
+          <button type="button" className="btn-secondary" disabled={ocupado} onClick={() => setPendente(null)}>Voltar</button></div>
+      </div>}
       <h3>{tipo === "nenhuma" ? "Adicionar ficha" : "Trocar ficha"}</h3>
       <div className="row">
         <button type="button" className="btn-secondary" disabled={bloqueado} aria-pressed={passo === "modelo"} onClick={() => setPasso(p => (p === "modelo" ? "inicio" : "modelo"))}>Modelo do Bestiário</button>
@@ -92,7 +109,7 @@ export function FichaDoNpc({ entry, onFechar, onOpenContent }: { entry: Conhecim
         <button type="button" className="btn-secondary" disabled={bloqueado || !fichas} onClick={() => { onFechar(); onOpenContent(abaDeFichaDeNpc(entry, perde)); }}>Ficha de personagem</button>
       </div>
       {passo === "modelo" && !bloqueado && <><p className="muted">O NPC recebe uma cópia própria; editar não altera o Bestiário.</p><SeletorMonstro rotulo="Escolher modelo" acao="Vincular" onEscolher={usarModelo}/></>}
-      {tipo !== "nenhuma" && <div className="row"><button type="button" className="btn-secondary danger" disabled={bloqueado} onClick={() => void aplicar(null)}><Trash2 size={14} aria-hidden="true"/> Remover ficha</button></div>}
+      {tipo !== "nenhuma" && <div className="row"><button type="button" className="btn-secondary danger" disabled={bloqueado} onClick={() => { if (perde) setPendente({ nova: null, resumo: "Remover a ficha técnica" }); else void aplicar(null); }}><Trash2 size={14} aria-hidden="true"/> Remover ficha</button></div>}
     </div>
   </Modal>;
 }

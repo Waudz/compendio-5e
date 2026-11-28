@@ -271,7 +271,7 @@ describe("Compêndio unificado", () => {
     expect(within(previa).getByText("Contrabandista")).toBeTruthy();
     expect(previa.textContent).not.toMatch(/Edric|Nasceu|SEGREDO|História/);
     expect(within(previa).queryByRole("button",{name:'Mais ações do registro'})).toBeNull();
-    fireEvent.click(within(previa).getByRole('button',{name:'Expandir para página completa'}));
+    fireEvent.click(within(previa).getByRole('button',{name:'Maximizar'}));
     await waitFor(()=>expect([...document.querySelectorAll('.workspace-tab-title')].map(x=>x.textContent)).toContain('O Corvo'));
     expect(document.querySelector('.flexlayout__tabset_tabbar_inner')?.textContent).not.toContain('Edric');
     const [visto]=await codexDemo(false,"ca").list("ca");
@@ -403,19 +403,42 @@ describe("Compêndio unificado", () => {
     const [salvo] = await codex.list("ca"), propria = `custom-npc-${salvo.id}`;
     expect(salvo.combatDefinitionId).toBe(propria);
     expect((await codex.definitions!("ca")).map(d => [d.definitionId, d.baseId])).toEqual([[propria, "goblin"]]);
-    fireEvent.click(acaoCarta("Gerenciar ficha"));
-    expect(ficha().getByText("Ficha de criatura própria")).toBeTruthy();
+    // o mesmo registro passa a mostrar a ficha, aberta na aba Ficha, sem trocar de interface
+    const abas = () => within(screen.getByRole("navigation", { name: "Seções da ficha" })).getAllByRole("button").map(x => x.textContent);
+    await screen.findByRole("navigation", { name: "Seções da ficha" });
+    expect(abas()).toEqual(["Ficha", "Habilidades", "Inventário", "Identidade"]);
+    expect(screen.getByRole("region", { name: "Atributos" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
+    fireEvent.click(carta().getByRole("button", { name: "Mais ações da ficha" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Gerenciar ficha" }));
+    expect(await screen.findByText("Ficha de criatura própria")).toBeTruthy();
     const remover = () => ficha().getByRole("button", { name: "Remover ficha" }) as HTMLButtonElement;
-    expect(remover().disabled).toBe(true);
-    expect((ficha().getByRole("button", { name: "Ficha de personagem" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(ficha().getByRole("checkbox", { name: /cópia privada.*30 dias/ }));
+    // escolher não exige marcar nada antes; nada muda até a confirmação no final
+    expect(remover().disabled).toBe(false);
+    const chamadas = definir.mock.calls.length;
+    fireEvent.click(ficha().getByRole("button", { name: "Modelo do Bestiário" }));
+    fireEvent.change(await ficha().findByLabelText("Buscar monstro"), { target: { value: "orc" } });
+    fireEvent.click(await ficha().findByRole("button", { name: "Vincular Orc do Bestiário" }));
+    const confirmacao = () => within(ficha().getByRole("group", { name: "Confirmar alteração da ficha" }));
+    expect(confirmacao().getByText(/Modelo do Bestiário: Orc/)).toBeTruthy();
+    fireEvent.click(confirmacao().getByRole("button", { name: "Voltar" }));
+    expect(definir.mock.calls.length).toBe(chamadas);
+    expect((await codex.list("ca"))[0].combatDefinitionId).toBe(propria);
     fireEvent.click(remover());
+    expect(definir.mock.calls.length).toBe(chamadas);
+    fireEvent.click(confirmacao().getByRole("button", { name: "Confirmar remoção" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Ficha de Edric Voss" })).toBeNull());
     const [depois] = await codex.list("ca");
     expect(depois).toMatchObject({ id: salvo.id, title: "Edric Voss", fields: salvo.fields });
     expect(depois.combatDefinitionId).toBeUndefined();
     expect(await codex.definitions!("ca")).toEqual([]);
     expect(definir.mock.calls.at(-1)![4]).toMatchObject({ confirmar: true });
+    // sem ficha: o mesmo cabeçalho, direto na Identidade, sem barra de abas
+    await waitFor(() => expect(screen.queryByRole("navigation", { name: "Seções da ficha" })).toBeNull());
+    expect(await carta().findByRole("region", { name: "Resumo do NPC" })).toBeTruthy();
+    expect(carta().getByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
+    expect(await carta().findByText("Contrabandista")).toBeTruthy();
+    expect(carta().getByRole("button", { name: "Editar identidade" })).toBeTruthy();
     expect(acaoCarta("Adicionar ficha")).toBeTruthy();
   });
 
@@ -502,6 +525,36 @@ describe("Compêndio unificado", () => {
     await waitFor(async () => expect((await codex.links('ca', npc.id)).map(l => [l.title, l.relation])).toEqual([['Vila do Vau', 'Reside em']]));
   });
 
+  it('naturalidade num campo só: escolher vincula ao salvar; texto novo não cria registro; apagar desfaz o vínculo', async () => {
+    const codex = codexDemo(true, 'ca'); await npc(codex);
+    const vila = await codex.save('ca', null, 0, { category: 'location', systemId: 'dnd5e-2014', title: 'Valebruma', description: [], fields: { type: 'Vila' } });
+    await codex.save('ca', null, 0, { category: 'location', systemId: 'dnd5e-2014', title: 'Vale do Copo', description: [], fields: { type: 'Taverna' } });
+    await mount('mestre', codex); await abrirRegistro('Personagens', 'Edric Voss');
+    const abrirEditor = () => { fireEvent.click(acaoCarta('Editar registro')); return within(screen.getByRole('dialog', { name: 'Editar registro' })); };
+    const salvar = async (e: ReturnType<typeof abrirEditor>) => { fireEvent.click(e.getByRole('button', { name: 'Salvar' })); await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar registro' })).toBeNull()); };
+    const doNpc = async () => (await codex.links('ca', (await codex.list('ca')).find(x => x.title === 'Edric Voss')!.id)).map(l => [l.kind, l.targetId]);
+    let e = abrirEditor();
+    let campo = await e.findByRole('combobox', { name: 'Naturalidade' });
+    fireEvent.change(campo, { target: { value: 'vale' } });
+    const lista = within(e.getByRole('listbox', { name: 'Locais cadastrados: Naturalidade' }));
+    expect(lista.queryByRole('option', { name: /Vale do Copo/ })).toBeNull();   // taverna não é naturalidade
+    expect(lista.getByRole('option', { name: /Usar “vale” como texto livre/ })).toBeTruthy();
+    fireEvent.click(lista.getByRole('option', { name: /Valebruma/ }));
+    expect(await doNpc()).toEqual([]);   // nada antes de salvar
+    await salvar(e);
+    await waitFor(async () => expect(await doNpc()).toEqual([['originates', vila]]));
+    // texto livre substitui o vínculo ao salvar e não cria registro
+    const total = (await codex.list('ca')).length;
+    e = abrirEditor(); campo = await e.findByRole('combobox', { name: 'Naturalidade' });
+    await waitFor(() => expect((campo as HTMLInputElement).value).toBe('Valebruma'));
+    fireEvent.change(campo, { target: { value: 'Uma aldeia sem nome' } });
+    expect(await doNpc()).toEqual([['originates', vila]]);
+    await salvar(e);
+    await waitFor(async () => expect(await doNpc()).toEqual([]));
+    expect((await codex.list('ca')).length).toBe(total);
+    expect((await codex.list('ca')).find(x => x.title === 'Edric Voss')!.fields!.birthplace).toBe('Uma aldeia sem nome');
+  });
+
   it('morte exige confirmação e cancelar o editor preserva o estado vital',async()=>{
     const codex=codexDemo(true,'ca');await npc(codex);await mount('mestre',codex);await abrirRegistro('Personagens','Edric Voss');
     fireEvent.click(acaoCarta('Editar registro'));
@@ -519,7 +572,7 @@ describe("Compêndio unificado", () => {
     expect((await codex.list('ca'))[0].vitalStatus).toBe('morto');
   });
 
-  it("NPC ganha 'Ver ficha' só com ficha de combate vinculada; a ficha reutiliza a criatura e mostra a identidade", async () => {
+  it("NPC com ficha de combate abre direto na ficha; a ficha reutiliza a criatura e mostra a identidade", async () => {
     // banco ainda sem a 0022: o vínculo antigo continua como era
     const codex: CodexApi = { ...codexDemo(true, "ca"), bancoDeNpcs: undefined, vidas: undefined, gravarVida: undefined, definirFichaNpc: undefined };
     await npc(codex);
@@ -531,11 +584,9 @@ describe("Compêndio unificado", () => {
     const janela = screen.getByRole("dialog", { name: "Ficha de combate de Edric Voss" });
     fireEvent.change(await within(janela).findByLabelText("Buscar monstro"), { target: { value: "goblin" } });
     fireEvent.click(await within(janela).findByRole("button", { name: "Vincular Goblin do Bestiário" }));
-    fireEvent.click(await carta().findByRole("button", { name: "Ver ficha" }));
-    // a ficha continua na mesma janela de consulta, com o botão de voltar à carta
-    expect(await screen.findByRole("button", { name: "Voltar à consulta anterior" })).toBeTruthy();
+    // vinculada a ficha, o registro já a mostra, sem botão intermediário
     const secoes = within(await screen.findByRole("navigation", { name: "Seções da ficha" }));
-    expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Habilidades", "Identidade"]);
+    expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Habilidades", "Inventário", "Identidade"]);
     expect(screen.getByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Atributos" })).toBeTruthy();
     fireEvent.click(secoes.getByRole("button", { name: "Identidade" }));
