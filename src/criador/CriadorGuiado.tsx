@@ -1,3 +1,4 @@
+import { pertencesDaFicha, RECUSA_SEM_INVENTARIO, temPertences } from "../npc/pertences";
 import { avisarConhecimento, useCodexApi, useConhecimento } from "../compendio/conhecimento";
 import { registroSpec } from "../compendio/navegacao";
 import { metodoPreservado, manualValido, type MetodoAtributos } from './atributos-2014';
@@ -83,6 +84,7 @@ export function CriadorGuiado({ id, onOpenContent, initialView = false }: { id: 
     const atual = entry.characterSheet ? await fichas?.carregar(npcId) : undefined;
     // a confirmação vem só agora, com a ficha nova pronta; recusar mantém a anterior intacta
     if (trocar && !window.confirm("Substituir a ficha atual deste NPC pela que você montou? Uma cópia privada da anterior fica guardada por 30 dias. Identidade, vínculos e inventário do NPC continuam.")) throw new Error("Substituição não confirmada. A ficha anterior continua no NPC.");
+    if (atual?.ok && atual.data && temPertences(pertencesDaFicha(atual.data.ficha.draft)) && !(await codex.inventarioNpc?.())) throw new Error(RECUSA_SEM_INVENTARIO);
     await codex.definirFichaNpc!(campaignId, npcId, entry.version, { tipo: "personagem", draft }, { operacao: crypto.randomUUID(), confirmar: trocar, revisao: atual?.ok ? atual.data?.ficha.revision : undefined });
     avisarConhecimento();
   } }, [npcId, trocar, codex, fichas, campaignId]);

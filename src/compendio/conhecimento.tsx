@@ -97,7 +97,10 @@ export interface CodexApi {
   inventarioNpc?(): Promise<boolean>;
   lerInventarioNpc?(cid: string, noteId: string): Promise<InventarioDeNpc>;
   salvarInventarioNpc?(cid: string, noteId: string, version: number, items: InventarioDeNpc["items"], coins: InventarioDeNpc["coins"]): Promise<InventarioDeNpc>;
-  retirarDoNpc?(cid: string, noteId: string, alvo: { item?: string; moeda?: string }, quantidade: number, operacao: string, personagem?: string): Promise<InventarioDeNpc>;
+  /** Entrega a um personagem; não existe retirada sem destino. */
+  retirarDoNpc?(cid: string, noteId: string, alvo: { item?: string; moeda?: string }, quantidade: number, operacao: string, personagem: string): Promise<InventarioDeNpc>;
+  /** Coleta de loot: retira do NPC e grava a recompensa no encontro numa única transação. */
+  coletarDoNpc?(cid: string, noteId: string, alvo: { item?: string; moeda?: string }, quantidade: number, operacao: string, encontro: { id: string; versao: number; nome: string }): Promise<InventarioDeNpc & { encounterVersion: number }>;
   /** Cargos, hierarquia de locais e naturalidade/residência dos personagens (0024). Falso enquanto não aplicada. */
   identidade?(): Promise<boolean>;
   lugares?(cid: string, characterId: string): Promise<LugarDoPersonagem[]>;
@@ -158,6 +161,14 @@ const RECUSAS: [string, string][] = [
   ["local_indisponivel", "Este local não está disponível para você."],
   ["cargo_invalido", "O cargo deve ter até 80 caracteres."],
 ];
+const recusaDoInventario = (error: unknown) => {
+  const m = (error as { message?: string } | null)?.message ?? "";
+  if (m.includes("quantidade_insuficiente")) return "O NPC não tem mais essa quantidade. A lista foi atualizada.";
+  if (m.includes("destino_invalido")) return "Este personagem não tem ficha para receber o item. Nada foi retirado.";
+  if (m.includes("conflito_de_encontro")) return "Os encontros mudaram em outra sessão. Nada foi retirado; recarregue e colete de novo.";
+  if (m.includes("encontro_indisponivel")) return "Este encontro não está salvo na campanha. Nada foi retirado.";
+  return undefined;
+};
 export const recusaDoBanco = (error: unknown) => { const m = (error as { message?: string } | null)?.message ?? ""; return RECUSAS.find(([c]) => m.includes(c))?.[1]; };
 const linhaDeVida = (x: { note_id: string; estado: EstadoVitalidade; pv: number | null; temp: number; condicoes: string[]; version: number }): LinhaVida =>
   ({ noteId: x.note_id, estado: x.estado, pv: x.pv, temp: x.temp, condicoes: x.condicoes, version: x.version });
@@ -202,7 +213,11 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     definirFichaNpc: async (cid, id, version, nova, pedido) => {
       const p_nova = !nova ? null : nova.tipo === "personagem" ? { tipo: "personagem", draft: { ...nova.draft, id, _protocolo: 2 } }
         : { tipo: "criatura", base: nova.base ?? null, definicao: nova.definicao, secoes: nova.secoes };
-      const r = await client.rpc("codex_npc_sheet_set", { p_campaign: cid, p_entry: id, p_version: version, p_nova, p_operation: pedido.operacao, p_revision: pedido.revisao ?? null, p_confirm: pedido.confirmar ? "remover-ficha" : null });
+      // com a 0025, a troca leva itens e moedas na mesma transação; só a ausência comprovada da função permite o caminho antigo
+      const capacidadeInventario = await client.rpc("codex_npc_inventory_capability");
+      const semInventario = (capacidadeInventario.error as { code?: string } | null)?.code === "PGRST202";
+      if (capacidadeInventario.error && !semInventario) throw Error("Não foi possível confirmar o banco antes de alterar a ficha. Nada foi alterado.");
+      const r = await client.rpc(semInventario ? "codex_npc_sheet_set" : "codex_npc_sheet_replace", { p_campaign: cid, p_entry: id, p_version: version, p_nova, p_operation: pedido.operacao, p_revision: pedido.revisao ?? null, p_confirm: pedido.confirmar ? "remover-ficha" : null });
       const erro = r.error as { code?: string; message?: string } | null;
       if (erro?.code === "PGRST202") throw Error("O banco precisa da atualização 0022 para gerenciar fichas de NPC. Nada foi gravado.");
       if (erro?.message?.includes("conflito_de_revisao")) throw Error("A ficha mudou em outra sessão. Recarregue antes de substituir ou remover; nada foi alterado.");
@@ -231,11 +246,14 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     },
     salvarInventarioNpc: async (cid, noteId, version, items, coins) => conferir(await client.rpc("codex_npc_inventory_save", { p_campaign: cid, p_note: noteId, p_version: version, p_items: items, p_coins: coins })) as InventarioDeNpc,
     retirarDoNpc: async (cid, noteId, alvo, quantidade, operacao, personagem) => {
-      const r = await client.rpc("codex_npc_inventory_take", { p_campaign: cid, p_note: noteId, p_item: alvo.item ?? null, p_coin: alvo.moeda ?? null, p_quantity: quantidade, p_operation: operacao, p_character: personagem ?? null });
-      const m = (r.error as { message?: string } | null)?.message ?? "";
-      if (m.includes("quantidade_insuficiente")) throw Error("O NPC não tem mais essa quantidade. A lista foi atualizada.");
-      if (m.includes("destino_invalido")) throw Error("Este personagem não tem ficha para receber o item. Nada foi retirado.");
+      const r = await client.rpc("codex_npc_inventory_take", { p_campaign: cid, p_note: noteId, p_item: alvo.item ?? null, p_coin: alvo.moeda ?? null, p_quantity: quantidade, p_operation: operacao, p_character: personagem });
+      const recusa = recusaDoInventario(r.error); if (recusa) throw Error(recusa);
       return conferir(r) as InventarioDeNpc;
+    },
+    coletarDoNpc: async (cid, noteId, alvo, quantidade, operacao, encontro) => {
+      const r = await client.rpc("codex_npc_loot_collect", { p_campaign: cid, p_note: noteId, p_item: alvo.item ?? null, p_coin: alvo.moeda ?? null, p_quantity: quantidade, p_operation: operacao, p_encounter: encontro.id, p_encounter_version: encontro.versao, p_name: encontro.nome });
+      const recusa = recusaDoInventario(r.error); if (recusa) throw Error(recusa);
+      return conferir(r) as InventarioDeNpc & { encounterVersion: number };
     },
     identidade: async () => { const r = await client.rpc("codex_identity_capability"); return !r.error && r.data === true; },
     lugares: async (cid, personagem) => conferir(await client.rpc("codex_character_places", { p_campaign: cid, p_character: personagem })) as LugarDoPersonagem[],

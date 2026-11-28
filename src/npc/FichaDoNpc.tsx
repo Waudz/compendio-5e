@@ -14,7 +14,8 @@ import type { Monstro } from "../catalogue/sistemas/dnd5e-2014/esquemas";
 import type { TabSpec } from "../workspace";
 import { Modal } from "../ui/Modal";
 import { novaOperacao } from "../vitais/vitais";
-import { useBancoDeInventarioNpc, type ItemDeNpc } from "./InventarioNpc";
+import { useBancoDeInventarioNpc } from "./InventarioNpc";
+import { pertencesDaFicha, RECUSA_SEM_INVENTARIO, temPertences } from "./pertences";
 import { avisarVida, idDaCriaturaPropria, tipoDeFicha, type NovaFichaDeNpc } from "./estado";
 
 const NOMES = { nenhuma: "Sem ficha", personagem: "Ficha de personagem", criatura: "Ficha de criatura própria", referencia: "Vínculo com uma criatura compartilhada do Bestiário" } as const;
@@ -40,23 +41,15 @@ export function FichaDoNpc({ entry, onFechar, onOpenContent, iniciarEditando = f
     setOcupado(true); setErro(null);
     try {
       let revisao: number | undefined;
-      let daFicha: { items: ItemDeNpc[]; coins: Record<string, number> } | null = null;
       if (tipo === "personagem") {
         const atual = await fichas?.carregar(entry.id);
         if (!atual?.ok || !atual.data) throw Error("Não foi possível ler a ficha atual. Nada foi alterado.");
         revisao = atual.data.ficha.revision;
-        const d = atual.data.ficha.draft;
-        daFicha = { items: (d.inventory ?? []).map(i => ({ id: i.id, itemId: i.itemId, quantity: i.quantity, equipped: !!i.equipped, origin: i.origin, ...(i.customName ? { customName: i.customName } : {}) })), coins: Object.fromEntries(Object.entries(d.currency ?? {}).filter(([, v]) => typeof v === "number" && v > 0)) as Record<string, number> };
-        // com itens na ficha e sem onde guardá-los, a troca não acontece: nada se perde em silêncio
-        if (nova?.tipo === "criatura" && daFicha.items.length && !guardaInventario) throw Error("Esta ficha tem itens. O banco precisa da atualização 0025 para mantê-los no NPC ao trocar a ficha. Nada foi alterado.");
+        // itens OU moedas: sem onde guardá-los, a ficha não muda (com a 0025 o servidor os leva na mesma transação)
+        if (guardaInventario !== true && temPertences(pertencesDaFicha(atual.data.ficha.draft))) throw Error(RECUSA_SEM_INVENTARIO);
       }
       await api.definirFichaNpc(active.campaign.id, entry.id, entry.version, nova, { operacao: operacao.current, revisao, confirmar });
       operacao.current = novaOperacao();
-      if (nova?.tipo === "criatura" && daFicha && guardaInventario && api.salvarInventarioNpc && (daFicha.items.length || Object.keys(daFicha.coins).length)) {
-        const antes = await api.lerInventarioNpc!(active.campaign.id, entry.id);
-        const ids = new Set(antes.items.map(i => i.id));
-        await api.salvarInventarioNpc(active.campaign.id, entry.id, antes.version, [...antes.items, ...daFicha.items.filter(i => !ids.has(i.id))], { ...daFicha.coins, ...antes.coins });
-      }
       avisarConhecimento(); avisarRegistros(); avisarVida();
       onFechar();
       return true;

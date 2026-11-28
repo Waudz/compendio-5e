@@ -568,6 +568,28 @@ describe("página Personagens", () => {
     expect(registros.dados).toHaveLength(notas);
   });
 
+  it("sem a 0025, ficha de NPC só com moedas não é removida: cancelar não grava e confirmar é recusado com a ficha intacta", async () => {
+    await criarPersonagem("Thorin"); cleanup();
+    const fichas = fichasEmMemoria(mestreUser.id, banco), codex = { ...codexDemo(true, "ca", fichas.npc), inventarioNpc: async () => false };
+    const id = await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Mira", secret: "", fields: {} });
+    await codex.definirFichaNpc!("ca", id, 1, { tipo: "personagem", draft: { ...structuredClone(banco.fichas[0].draft), name: "Mira", inventory: [], currency: { cp: 0, sp: 0, gp: 25 } } }, { operacao: "op-1" });
+    const definir = vi.spyOn(codex, "definirFichaNpc" as never);
+    await montar(mestreUser, true, codex); await abrirPersonagens();
+    const cartao = await within(await screen.findByRole("list", { name: "NPCs" })).findByRole("button", { name: /^Mira / });
+    fireEvent.click(within(cartao.closest("li")!).getByRole("button", { name: "Ações de Mira" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Gerenciar ficha" }));
+    const janela = () => within(screen.getByRole("dialog", { name: "Ficha de Mira" }));
+    const confirmacao = () => within(janela().getByRole("group", { name: "Confirmar alteração da ficha" }));
+    fireEvent.click(janela().getByRole("button", { name: "Remover ficha" }));
+    fireEvent.click(confirmacao().getByRole("button", { name: "Voltar" }));
+    expect(definir).not.toHaveBeenCalled();
+    fireEvent.click(janela().getByRole("button", { name: "Remover ficha" }));
+    fireEvent.click(confirmacao().getByRole("button", { name: "Confirmar remoção" }));
+    expect((await janela().findByRole("alert")).textContent).toMatch(/itens ou moedas/);
+    expect(definir).not.toHaveBeenCalled();
+    expect(banco.fichas.find(f => f.id === id)!.draft.currency).toMatchObject({ gp: 25 });
+  });
+
   it("Iniciativa, Personagens e identidade usam o mesmo estado do NPC: dano persiste, 0 PV não é morte, confirmar a morte tira o NPC da lista", async () => {
     await criarPersonagem("Thorin"); cleanup();
     const fichas = fichasEmMemoria(mestreUser.id, banco), codex = codexDemo(true, "ca", fichas.npc);

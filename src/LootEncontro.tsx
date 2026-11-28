@@ -1,6 +1,6 @@
 // Seção "Loot e recompensas" da página do encontro: configuração (recompensas gerais e recipientes) e andamento (encontrado, coletado, distribuído).
 // A entrega automática a fichas/inventários não existe ainda: "distribuído" é o registro do mestre.
-import { InventarioNpc, type Coleta } from "./npc/InventarioNpc";
+import { InventarioNpc, type ColetaNoEncontro } from "./npc/InventarioNpc";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { novoId, type Encontro } from "./combate";
@@ -44,7 +44,7 @@ export function AndamentoLoot({ enc, salvar }: { enc: Encontro; salvar: (e: Enco
   </div>;
 }
 
-export function LootEncontro({ enc, salvar }: { enc: Encontro; salvar: (e: Encontro) => void }) {
+export function LootEncontro({ enc, salvar, coleta }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Omit<ColetaNoEncontro, "encontroId"> }) {
   const [nome, setNome] = useState(""), [desc, setDesc] = useState("");
   const recompensas = enc.recompensas ?? [], recipientes = enc.recipientes ?? [];
   const mudarRec = (id: string, f: (r: Recipiente) => Recipiente) => salvar({ ...enc, recipientes: recipientes.map(r => (r.id === id ? f(r) : r)) });
@@ -54,17 +54,12 @@ export function LootEncontro({ enc, salvar }: { enc: Encontro; salvar: (e: Encon
   };
   // NPCs com ficha de criatura têm inventário próprio: coletar tira de lá (uma vez só) e registra aqui
   const npcs = [...new Map(enc.participantes.filter(p => p.ref?.tipo === "npc").map(p => [p.ref!.id, p])).values()];
-  const coletarDoNpc = (npcNome: string) => (c: Coleta) => {
-    if (recompensas.some(r => r.id === c.operacao)) return;
-    const moeda = c.moeda === "cp" || c.moeda === "sp" || c.moeda === "gp" ? c.moeda : undefined;
-    salvar({ ...enc, recompensas: [...recompensas, { id: c.operacao, nome: c.nome.slice(0, 80), quantidade: Math.min(9999, c.quantidade), ...(moeda ? { moeda } : {}), ...(c.itemId ? { itemId: c.itemId } : {}), descricao: `Coletado de ${npcNome}`.slice(0, 300) }] });
-  };
   return <section className="enc-loot" aria-label="Loot do encontro">
     <h3>Loot e recompensas</h3>
     {npcs.length > 0 && <section className="enc-bloco" aria-label="Inventário dos NPCs">
       <h4>Inventário dos NPCs</h4>
-      <p className="muted">Coletar tira o item do inventário do NPC e o acrescenta às recompensas deste encontro.</p>
-      {npcs.map(p => <section key={p.ref!.id} aria-label={p.nome}><h5>{p.nome}</h5><InventarioNpc noteId={p.ref!.id} nome={p.nome} onColetar={coletarDoNpc(p.nome)}/></section>)}
+      <p className="muted">{coleta ? "Coletar tira o item do inventário do NPC e o acrescenta às recompensas deste encontro, numa única gravação." : "A coleta exige os encontros salvos na campanha (modo nuvem). Neste aparelho eles são locais; nada é retirado."}</p>
+      {coleta && npcs.map(p => <section key={p.ref!.id} aria-label={p.nome}><h5>{p.nome}</h5><InventarioNpc noteId={p.ref!.id} nome={p.nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>)}
     </section>}
     <section className="enc-bloco">
       <h4>Recompensas gerais <small className="muted">({recompensas.length})</small></h4>

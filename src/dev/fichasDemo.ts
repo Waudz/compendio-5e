@@ -37,6 +37,7 @@ export function fichasDemo(uid: string, campaignId: string, registros: { ler: ()
   };
   const npc: FichaDeNpcEmMemoria = {
     revisao: id => banco().fichas.find(f => f.id === id && f.npc)?.revision,
+    ler: id => banco().fichas.find(f => f.id === id && f.npc)?.draft,
     definir: (cid, id, draft) => {
       const b = banco(); fichasEmMemoria(uid, b).npc.definir(cid, id, draft);
       localStorage.setItem(CHAVE, JSON.stringify({ fichas: b.fichas, ciclo: b.ciclo }));
