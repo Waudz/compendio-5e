@@ -1,6 +1,7 @@
 import type {CharacterDraft} from '../rules/character-domain';
 import {CAMPOS_HISTORIA,CAMPOS_ORIGEM,LOCAIS_DA_HISTORIA} from '../ficha/campos';
 import {useConhecimento} from '../compendio/conhecimento';
+import {ESTABELECIMENTOS} from '../compendio/relacoes';
 import {SecaoNarrativa} from './SecaoNarrativa';
 type Historia=NonNullable<CharacterDraft['story']>;
 /** Adaptador da narrativa canônica da ficha; não copia raça, classe, nível ou identidade pública. */
@@ -17,7 +18,7 @@ export function CamposHistoria({value,onChange}:{value:Historia;onChange:(h:Hist
    {(locais.length>0||escolhido)&&<select aria-label={`Vincular ${label} a um local`} value={escolhido} onChange={e=>{const l=locais.find(x=>x.id===e.target.value);onChange({...value,[ligacao]:l?.id??'',[id]:l?l.title:''});}}>
     <option value="">Ou escolher um local do Compêndio…</option>
     {escolhido&&!visivel&&<option value={escolhido}>{value[id]||'Local indisponível'}</option>}
-    {locais.map(l=><option key={l.id} value={l.id}>{l.title}</option>)}
+    {locais.filter(l=>id!=='naturalidade'||!ESTABELECIMENTOS.includes(l.fields?.type??'')).map(l=><option key={l.id} value={l.id}>{l.title}</option>)}
    </select>}
   </div>;
  };

@@ -66,7 +66,9 @@ export type Divulgacao = {
   /** Seções atuais da definição, quando o servidor está desatualizado. */
   sheet?: Secao[];
 };
-export type NovoVinculo = { kind: string; label: string; inverse: string; revealed?: boolean };
+export type NovoVinculo = { kind: string; label: string; inverse: string; revealed?: boolean; /** Cargo ou função em texto livre (0024). */ role?: string };
+/** Naturalidade (`originates`) e residência (`resident`) de um personagem de jogador: vínculos de verdade (0024). */
+export type LugarDoPersonagem = { kind: "originates" | "resident"; locationId: string; title?: string };
 export type Previa = { entry: Conhecimento | null; links: CodexLink[] };
 export type CodexAviso = {
   id: number;
@@ -84,11 +86,16 @@ export type CodexLink = {
   relation: string;
   outgoing: boolean;
   revealed?: boolean;
+  role?: string;
 };
 export type NotificationFeed={items:(CodexAviso&{title:string;category:CodexCategoria})[];unread:number;discoveries:number};
-export type EdicaoVinculos = { referencias?:{token:string;data:EdicaoConhecimento}[]; estado?:{anterior:EstadoVitalidade;valor:EstadoVitalidade}; remover: string[]; adicionar: { source: string | null; target: string | null; relation: NovoVinculo }[] };
+export type EdicaoVinculos = { referencias?:{token:string;data:EdicaoConhecimento}[]; estado?:{anterior:EstadoVitalidade;valor:EstadoVitalidade}; cargos?: { id: string; role: string }[]; remover: string[]; adicionar: { source: string | null; target: string | null; relation: NovoVinculo }[] };
 export interface CodexApi {
   edicaoAtomica?(): Promise<boolean>;
+  /** Cargos, hierarquia de locais e naturalidade/residência dos personagens (0024). Falso enquanto não aplicada. */
+  identidade?(): Promise<boolean>;
+  lugares?(cid: string, characterId: string): Promise<LugarDoPersonagem[]>;
+  definirLugar?(cid: string, characterId: string, kind: LugarDoPersonagem["kind"], locationId: string | null): Promise<void>;
   salvarEdicao?(cid: string, id: string | null, version: number, data: EdicaoConhecimento, links: EdicaoVinculos): Promise<string>;
   links(cid: string, id: string): Promise<CodexLink[]>;
   link(cid: string, source: string, target: string, relation: NovoVinculo): Promise<string>;
@@ -137,6 +144,15 @@ function semErro(r: { error: unknown }): void {
   if (r.error) throw Error(ERRO_CODEX);
 }
 export const VERSAO_BANCO_CODEX = 20;
+const RECUSAS: [string, string][] = [
+  ["hierarquia_circular", "Esses locais ficariam um dentro do outro. Escolha outro local superior."],
+  ["hierarquia_incompativel", "Esse local superior é menor do que o local contido."],
+  ["local_ja_tem_superior", "Este local já tem um local superior. Remova o vínculo atual antes de trocar."],
+  ["local_incompativel", "Estabelecimentos não servem como naturalidade."],
+  ["local_indisponivel", "Este local não está disponível para você."],
+  ["cargo_invalido", "O cargo deve ter até 80 caracteres."],
+];
+export const recusaDoBanco = (error: unknown) => { const m = (error as { message?: string } | null)?.message ?? ""; return RECUSAS.find(([c]) => m.includes(c))?.[1]; };
 const linhaDeVida = (x: { note_id: string; estado: EstadoVitalidade; pv: number | null; temp: number; condicoes: string[]; version: number }): LinhaVida =>
   ({ noteId: x.note_id, estado: x.estado, pv: x.pv, temp: x.temp, condicoes: x.condicoes, version: x.version });
 export function validarImagemConhecimento(file: File): void {
@@ -160,7 +176,9 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     edicaoAtomica: async () => { const r=await client.rpc("codex_edit_capability"); return !r.error && r.data===true; },
     salvarEdicao: async (cid,id,version,data,links) => {
       if (!(await client.rpc("codex_edit_capability")).data) throw Error('Os vínculos aguardam a atualização 0023. Nada foi gravado.');
-      return conferir(await client.rpc('codex_save_edit', {p_campaign:cid,p_entry:id,p_version:version,p_data:data,p_links:links})) as string;
+      const r = await client.rpc('codex_save_edit', {p_campaign:cid,p_entry:id,p_version:version,p_data:data,p_links:links});
+      const recusa = recusaDoBanco(r.error); if (recusa) throw Error(recusa + ' Nada foi gravado.');
+      return conferir(r) as string;
     },
     definitions: async (cid) => conferir(await client.rpc("codex_definitions_for", { p_campaign: cid })) as LinhaDefinicao[],
     grantItem: async (cid, character, definition, quantity, mask, operation) =>
@@ -199,8 +217,21 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       await exigirBanco();
       semErro(await client.rpc("codex_set_combat_sheet", { p_campaign: cid, p_entry: id, p_version: version, p_definition_id: definitionId }));
     },
+    identidade: async () => { const r = await client.rpc("codex_identity_capability"); return !r.error && r.data === true; },
+    lugares: async (cid, personagem) => conferir(await client.rpc("codex_character_places", { p_campaign: cid, p_character: personagem })) as LugarDoPersonagem[],
+    definirLugar: async (cid, personagem, kind, local) => {
+      const r = await client.rpc("codex_character_place_set", { p_campaign: cid, p_character: personagem, p_kind: kind, p_location: local });
+      const recusa = recusaDoBanco(r.error); if (recusa) throw Error(recusa);
+      semErro(r);
+    },
     links: async (cid, id) => conferir(await client.rpc("codex_links_for", { p_campaign: cid, p_entry: id })) as CodexLink[],
-    link: async (cid, source, target, r) => conferir(await client.rpc("codex_link", { p_campaign: cid, p_source: source, p_target: target, p_kind: r.kind, p_relation: r.label, p_inverse: r.inverse, p_revealed: !!r.revealed })) as string,
+    link: async (cid, source, target, r) => {
+      const criado = await client.rpc("codex_link", { p_campaign: cid, p_source: source, p_target: target, p_kind: r.kind, p_relation: r.label, p_inverse: r.inverse, p_revealed: !!r.revealed });
+      const recusa = recusaDoBanco(criado.error); if (recusa) throw Error(recusa);
+      const id = conferir(criado) as string;
+      if (r.role?.trim()) semErro(await client.rpc("codex_link_role", { p_campaign: cid, p_link: id, p_role: r.role }));
+      return id;
+    },
     unlink: async (cid, id) => semErro(await client.rpc("codex_unlink", { p_campaign: cid, p_link: id })),
     feed: async (cid) => conferir(await client.rpc("codex_notification_feed", { p_campaign: cid })) as NotificationFeed,
     list: async (cid) =>
@@ -331,3 +362,15 @@ export const itemConhecido = (items: readonly Conhecimento[], id: string) =>
       x.definitionId === id &&
       x.visible,
   );
+
+/** O banco aceita cargos, hierarquia e naturalidade/residência (0024)? Falso até confirmar. */
+export function useBancoDeIdentidade(): boolean {
+  const api = useCodexApi();
+  const [estado, setEstado] = useState<{ api: CodexApi; ok: boolean }>();
+  useEffect(() => {
+    let vivo = true;
+    if (api?.identidade) void api.identidade().then(ok => { if (vivo) setEstado({ api, ok }); }, () => {});
+    return () => { vivo = false; };
+  }, [api]);
+  return !!estado && estado.api === api && estado.ok;
+}

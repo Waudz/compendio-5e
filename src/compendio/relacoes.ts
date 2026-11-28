@@ -1,16 +1,21 @@
 /** Relações tipadas. Cada par é gravado uma única vez; `a` é lido na página de origem e `b` na página de destino. */
 export const RELACOES = [
-  { kind: 'member', a: 'Membro de', b: 'Possui membro' },
+  { kind: 'member', a: 'Integra', b: 'Membro' },
   { kind: 'leader', a: 'Líder de', b: 'Liderado por' },
   { kind: 'founder', a: 'Fundador de', b: 'Fundado por' },
-  { kind: 'owner', a: 'Proprietário de', b: 'Propriedade de' },
+  { kind: 'owner', a: 'Proprietário de', b: 'Proprietário' },
   { kind: 'former-owner', a: 'Antigo proprietário de', b: 'Antigo proprietário' },
-  { kind: 'headquarters', a: 'Sede de', b: 'Possui sede em' },
-  { kind: 'located', a: 'Localizado em', b: 'Contém' },
+  { kind: 'headquarters', a: 'Sede de', b: 'Sede' },
+  { kind: 'located', a: 'Local superior', b: 'Contém' },
   { kind: 'resident', a: 'Reside em', b: 'Habitante' },
   { kind: 'represents', a: 'Representa', b: 'Descoberto como' },
   { kind: 'opens', a: 'Abre passagem para', b: 'Passagem aberta por' },
-  { kind: 'originates', a: 'Nasceu em', b: 'Natural de' },
+  { kind: 'originates', a: 'Naturalidade', b: 'Natural do local' },
+  { kind: 'works', a: 'Trabalha em', b: 'Funcionário' },
+  { kind: 'frequents', a: 'Frequenta', b: 'Frequentador' },
+  { kind: 'governs', a: 'Governa', b: 'Governante' },
+  { kind: 'ally', a: 'Aliado', b: 'Aliado' },
+  { kind: 'enemy', a: 'Inimigo', b: 'Inimigo' },
   { kind: 'related', a: 'Relacionado', b: 'Relacionado' },
 ] as const;
 export const PERSONALIZADA = 'custom';
@@ -23,7 +28,10 @@ export const OPCOES_RELACAO: { valor: string; rotulo: string }[] = RELACOES.flat
 const PESSOAS = ['npc', 'character', 'monster'], COISAS = ['item', 'discovery', 'catalog-item'];
 /** Que categorias podem ser origem e destino de cada relação. Fora daqui, a relação não é oferecida. */
 const COMPATIVEIS: Record<string, [string[] | null, string[] | null]> = {
-  member: [PESSOAS, ['organization']], leader: [PESSOAS, ['organization', 'location']], founder: [PESSOAS, ['organization', 'location']],
+  // liderança é um cargo de membro: "leader" continua só para ler vínculos antigos
+  member: [PESSOAS, ['organization']], leader: [[], []], founder: [PESSOAS, ['organization', 'location']],
+  works: [PESSOAS, ['location', 'organization']], frequents: [PESSOAS, ['location']], governs: [PESSOAS, ['location', 'organization']],
+  ally: [[...PESSOAS, 'organization'], [...PESSOAS, 'organization']], enemy: [[...PESSOAS, 'organization'], [...PESSOAS, 'organization']],
   owner: [[...PESSOAS, 'organization'], [...COISAS, 'location']], 'former-owner': [[...PESSOAS, 'organization'], [...COISAS, 'location']],
   headquarters: [['location'], ['organization']], located: [['location', ...COISAS], ['location']], resident: [PESSOAS, ['location']],
   originates: [[...PESSOAS, ...COISAS], ['location']], represents: [COISAS, null], opens: [COISAS, ['location']], related: [null, null],
@@ -32,19 +40,40 @@ const COMPATIVEIS: Record<string, [string[] | null, string[] | null]> = {
 function rotulos(kind: string, a: string, b: string, origem?: string) {
   if (origem && COISAS.includes(origem)) {
     if (kind === 'originates') return { a: 'Originado em', b: 'Origem de' };
-    if (kind === 'located' && origem === 'discovery') return { a: 'Descoberta em', b: 'Local da descoberta' };
+    if (kind === 'located') return { a: kind === 'located' && origem === 'discovery' ? 'Descoberta em' : 'Localizado em', b: kind === 'located' && origem === 'discovery' ? 'Local da descoberta' : 'Contém' };
   }
   return { a, b };
 }
 const cabe = (lista: string[] | null, categoria?: string) => !lista || !categoria || lista.includes(categoria);
+/** Relações em que um cargo ou função em texto livre faz sentido. */
+export const COM_CARGO: readonly string[] = ['member', 'leader', 'founder', 'works', 'governs', 'owner', PERSONALIZADA];
+export const ESTABELECIMENTOS: readonly string[] = ['Taverna', 'Bar', 'Hospedaria', 'Loja', 'Oficina'];
+/** O tipo do local limita as relações que ele aceita. Sem tipo, nada é limitado. */
+export function relacaoCabeNoTipo(kind: string, tipo?: string): boolean {
+  if (!tipo) return true;
+  if (ESTABELECIMENTOS.includes(tipo)) return kind !== 'originates' && kind !== 'governs';
+  if (tipo === 'Residência') return !['originates', 'governs', 'works', 'frequents'].includes(kind);
+  return true;
+}
+const NIVEL: Record<string, number> = Object.fromEntries(([['Plano'], ['Mundo'], ['Continente'], ['Região', 'Reino', 'Ilha'], ['Floresta', 'Montanha', 'Rio', 'Lago', 'Deserto', 'Caverna'],
+  ['Cidade', 'Vila', 'Aldeia', 'Povoado'], ['Bairro', 'Distrito'], ['Rua', 'Praça'], ['Taverna', 'Bar', 'Hospedaria', 'Loja', 'Oficina', 'Castelo', 'Fortaleza', 'Torre', 'Templo', 'Residência', 'Ruína', 'Masmorra', 'Acampamento', 'Esconderijo']] as const)
+  .flatMap((tipos, nivel) => tipos.map(t => [t, nivel])));
+/** Mesma regra do servidor (0024): locais naturais e construções cabem em qualquer lugar; o resto não pode ficar dentro de algo menor. */
+export function podeConterLocal(superior?: string, contido?: string): boolean {
+  const pai = superior ? NIVEL[superior] : undefined, filho = contido ? NIVEL[contido] : undefined;
+  return pai === undefined || filho === undefined || filho === 4 || filho === 8 || pai <= filho;
+}
 /** Só as relações que fazem sentido entre a página atual e a escolhida (sem destino ainda, todas as da categoria atual). */
-export function opcoesDeRelacao(atual?: string, alvo?: string): { valor: string; rotulo: string }[] {
-  return RELACOES.flatMap(r => {
+export function opcoesDeRelacao(atual?: string, alvo?: string, tipos: { atual?: string; alvo?: string } = {}): { valor: string; rotulo: string }[] {
+  const doLocal = atual === 'location' ? tipos.atual : alvo === 'location' ? tipos.alvo : undefined;
+  return RELACOES.filter(r => relacaoCabeNoTipo(r.kind, doLocal)).flatMap(r => {
     const [origem, destino] = COMPATIVEIS[r.kind];
-    const ida = cabe(origem, atual) && cabe(destino, alvo), volta = cabe(destino, atual) && cabe(origem, alvo);
+    // entre dois locais, a escala decide quem pode conter quem
+    const escala = r.kind === 'located' && atual === 'location' && alvo === 'location';
+    const ida = cabe(origem, atual) && cabe(destino, alvo) && (!escala || podeConterLocal(tipos.alvo, tipos.atual)), volta = cabe(destino, atual) && cabe(origem, alvo) && (!escala || podeConterLocal(tipos.atual, tipos.alvo));
     return [
       ...(ida ? [{ valor: r.kind + ':a', rotulo: rotulos(r.kind, r.a, r.b, atual).a }] : []),
-      ...(volta && r.kind !== 'related' ? [{ valor: r.kind + ':b', rotulo: rotulos(r.kind, r.a, r.b, alvo).b }] : []),
+      ...(volta && (r.a as string) !== r.b ? [{ valor: r.kind + ':b', rotulo: rotulos(r.kind, r.a, r.b, alvo).b }] : []),
     ];
   });
 }
@@ -77,12 +106,8 @@ export const VAGAS: Record<string, Vaga[]> = {
     { campo: 'birthplace', rotulo: 'Naturalidade', kind: 'originates', outgoing: true },
     { campo: 'residence', rotulo: 'Residência', kind: 'resident', outgoing: true },
   ],
-  location: [{ campo: 'inhabitants', rotulo: 'Habitantes', kind: 'resident', outgoing: false }],
-  organization: [
-    { campo: 'leadership', rotulo: 'Liderança', kind: 'leader', outgoing: false },
-    { campo: 'headquarters', rotulo: 'Sede', kind: 'headquarters', outgoing: false },
-    { campo: 'members', rotulo: 'Membros', kind: 'member', outgoing: false },
-  ],
+  location: [{ campo: 'region', rotulo: 'Local superior', kind: 'located', outgoing: true }],
+  organization: [{ campo: 'headquarters', rotulo: 'Sede', kind: 'headquarters', outgoing: false }],
 };
 export function separarVinculos<T extends { kind: string; outgoing: boolean }>(categoria: string, links: readonly T[]) {
   const vagas = (VAGAS[categoria] ?? []).map(v => ({ ...v, links: links.filter(l => l.kind === v.kind && l.outgoing === v.outgoing) })).filter(v => v.links.length);

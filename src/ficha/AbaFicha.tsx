@@ -1,5 +1,6 @@
 // Aba "Ficha", na ordem aprovada: atributos, modificadores temporários, testes de resistência, perícias, inspiração, dados de vida e
 // testes contra a morte, defesas e sentidos, proficiências e idiomas, história. Os valores vêm do motor 2014; nada aqui duplica regras.
+import type { CharacterDraft } from "../rules/character-domain";
 import { ChevronDown, Plus, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { class2014, label2014, proficiency2014, proficiencyLabel2014, raceTraits2014, selected2014 } from "../criador/regras-2014";
@@ -19,7 +20,7 @@ const ATRIBUTO_DA_PERICIA: Record<string, (typeof ABILITY_ORDER)[number]> = {
 const sigla = (a: (typeof ABILITY_ORDER)[number]) => rotuloAtributo(a).slice(0, 3).toLocaleUpperCase("pt-BR");
 const PLURAL = { resistencia: "Resistências", imunidade: "Imunidades", vulnerabilidade: "Vulnerabilidades" } as const;
 
-export function AbaFicha({ draft, sheet, stats, estado, onChange, vital }: PropsAba) {
+export function AbaFicha({ draft, sheet, stats, estado, onChange, vital, historia: narrativa }: PropsAba & { /** História com a naturalidade e a residência vindas dos vínculos. */ historia?: CharacterDraft["story"] }) {
   const profs = proficiency2014(draft).filter(p => !p.startsWith("save:"));
   const grupo = (prefixo: string) => [...new Set(profs.filter(p => p.startsWith(prefixo)).map(proficiencyLabel2014))];
   const testesTemp = somaTemporaria(estado, "saves");
@@ -28,7 +29,7 @@ export function AbaFicha({ draft, sheet, stats, estado, onChange, vital }: Props
   const dados = sheet.resources["hit-dice"], dadoDeVida = class2014(draft).data.hitDie;
   const idiomas = [...new Set([...sheet.languages.map(label2014), ...grupo("language:")])];
   const morte = (chave: "sucessos" | "falhas", n: number) => vital({ tipo: "morte", ...estado.morte, [chave]: estado.morte[chave] === n ? n - 1 : n });
-  const historia = CAMPOS_NARRATIVOS.flatMap(([chave, rotulo]) => { const texto = draft.story?.[chave]?.trim(); return texto ? [[rotulo, texto] as const] : []; });
+  const historia = CAMPOS_NARRATIVOS.flatMap(([chave, rotulo]) => { const texto = (narrativa ?? draft.story)?.[chave]?.trim(); return texto ? [[rotulo, texto] as const] : []; });
 
   return <div className="ficha-pilha ficha-aba-ficha">
     <section className="ficha-bloco ficha-bloco-aberto" aria-label="Atributos">

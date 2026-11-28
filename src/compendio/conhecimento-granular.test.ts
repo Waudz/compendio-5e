@@ -48,8 +48,8 @@ describe('campos, relações e ficha herdada', () => {
   });
   it('a leitura inversa troca origem e destino em vez de duplicar a relação', () => {
     const custom = { ida: '', volta: '' };
-    expect(montarRelacao('member:a', 'p', 'o', custom)).toEqual({ source: 'p', target: 'o', kind: 'member', label: 'Membro de', inverse: 'Possui membro' });
-    expect(montarRelacao('member:b', 'o', 'p', custom)).toEqual({ source: 'p', target: 'o', kind: 'member', label: 'Membro de', inverse: 'Possui membro' });
+    expect(montarRelacao('member:a', 'p', 'o', custom)).toEqual({ source: 'p', target: 'o', kind: 'member', label: 'Integra', inverse: 'Membro' });
+    expect(montarRelacao('member:b', 'o', 'p', custom)).toEqual({ source: 'p', target: 'o', kind: 'member', label: 'Integra', inverse: 'Membro' });
     expect(montarRelacao('custom', 'a', 'b', custom)).toBeNull();
     expect(montarRelacao('custom', 'a', 'b', { ida: 'Mentor de', volta: 'Aprendiz de' })).toMatchObject({ label: 'Mentor de', inverse: 'Aprendiz de' });
     expect(agruparVinculos([{ relation: 'Sede', title: 'b' }, { relation: 'Possui membro', title: 'a' }]).map(g => g[0])).toEqual(['Possui membro', 'Sede']);
@@ -83,14 +83,14 @@ describe('adaptador de demonstração segue a mesma fronteira', () => {
     const mestre = codexDemo(true, 'c'), jogador = codexDemo(false, 'c');
     const dados = (title: string) => ({ category: 'npc' as const, systemId: 'dnd5e-2014', title, fields: { nickname: 'Alcunha ' + title.slice(-1) }, secret: 'S' });
     const a = await mestre.save('c', null, 0, dados('VERDADEIRO-A')), b = await mestre.save('c', null, 0, dados('VERDADEIRO-B'));
-    const link = await mestre.link('c', a, b, { kind: 'member', label: 'Membro de', inverse: 'Possui membro' });
+    const link = await mestre.link('c', a, b, { kind: 'member', label: 'Integra', inverse: 'Membro' });
     await mestre.reveal('c', a, 1, { visible: true, revealed: ['nickname'] });
     await mestre.reveal('c', b, 1, { visible: true, revealed: [] });
     expect(await jogador.links('c', a)).toEqual([]);
     expect(await jogador.links('c', b)).toEqual([]);
     expect(JSON.stringify(await jogador.list('c'))).not.toMatch(/VERDADEIRO|"S"/);
     await mestre.reveal('c', a, 2, { visible: true, revealed: ['nickname'], links: { [link]: true } });
-    expect((await jogador.links('c', b))[0]).toMatchObject({ title: 'Alcunha A', relation: 'Possui membro' });
+    expect((await jogador.links('c', b))[0]).toMatchObject({ title: 'Alcunha A', relation: 'Membro' });
     expect((await jogador.feed('c')).unread).toBe(3);
     await mestre.reveal('c', a, 3, { visible: true, revealed: ['nickname'] });
     expect((await jogador.feed('c')).unread).toBe(3);

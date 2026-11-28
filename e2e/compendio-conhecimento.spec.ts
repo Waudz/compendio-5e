@@ -96,7 +96,7 @@ test("Compêndio: mestre cria local e revela somente a descrição autorizada ao
     .getByRole("textbox", { name: "Descrição compartilhada", exact: true })
     .fill("Um porto autorizado.");
   await editor
-    .getByRole("textbox", { name: "Notas privadas do mestre", exact: true })
+    .getByRole("textbox", { name: "Observações privadas do mestre", exact: true })
     .fill("SEGREDO NÃO PUBLICÁVEL");
   await editor.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(editor).toBeHidden();

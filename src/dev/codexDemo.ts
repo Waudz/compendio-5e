@@ -6,7 +6,7 @@ import type { LinhaVida } from "../npc/estado";
 import type { FichaDeNpcEmMemoria } from "../fichasMemoria";
 
 type Salvo = Conhecimento & { revealed: string[]; announced: string[] };
-type Link = { id: string; source: string; target: string; kind: string; label: string; inverse: string; revealed: boolean };
+type Link = { id: string; source: string; target: string; kind: string; label: string; inverse: string; revealed: boolean; role?: string; byOwner?: boolean };
 type Aviso = { id: number; entry_id: string; is_new: boolean; created_at: string; read_at: string | null };
 const NEUTRO: Record<string, string> = { npc: "Pessoa desconhecida", location: "Local desconhecido", organization: "Organização desconhecida", monster: "Criatura desconhecida" };
 
@@ -25,7 +25,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     return links().filter((l) => (l.source === id || l.target === id) && (!asPlayer || l.revealed)).flatMap((l) => {
       const other = all.find((x) => x.id === (l.source === id ? l.target : l.source));
       if (!other || (asPlayer && !other.visible)) return [];
-      return [{ id: l.id, targetId: other.id, kind: l.kind, title: asPlayer ? publicTitle(other) : other.title, category: asPlayer ? publicCategory(other) : other.category, relation: l.source === id ? l.label : l.inverse, outgoing: l.source === id, ...(asPlayer ? {} : { revealed: l.revealed }) }];
+      return [{ id: l.id, targetId: other.id, kind: l.kind, title: asPlayer ? publicTitle(other) : other.title, category: asPlayer ? publicCategory(other) : other.category, relation: l.source === id ? l.label : l.inverse, outgoing: l.source === id, ...(l.role ? { role: l.role } : {}), ...(asPlayer ? {} : { revealed: l.revealed }) }];
     });
   };
   /** Mesma regra de citações da 0020: destino fechado chega só como texto; nome verdadeiro oculto vira o título público. */
@@ -82,12 +82,24 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
   };
   const api:CodexApi = {
     edicaoAtomica: async()=>true,
+    identidade: async()=>true,
+    lugares: async (cid, personagem) => { scope(cid); return links().filter((l) => l.source === personagem && (l.kind === "originates" || l.kind === "resident") && (master || l.byOwner || l.revealed))
+      .map((l) => { const alvo = read().find((x) => x.id === l.target); return { kind: l.kind as "originates" | "resident", locationId: l.target, title: alvo && (master ? alvo.title : alvo.visible ? publicTitle(alvo) : undefined) }; }); },
+    definirLugar: async (cid, personagem, kind, local) => {
+      scope(cid);
+      if (local) { const alvo = read().find((x) => x.id === local && x.category === "location"); if (!alvo || (!master && !alvo.visible)) throw Error("Este local não está disponível para você."); }
+      const restantes = links().filter((l) => !(l.source === personagem && l.kind === kind && (master || l.byOwner) && l.target !== local));
+      if (local && !restantes.some((l) => l.source === personagem && l.kind === kind && l.target === local))
+        restantes.push({ id: crypto.randomUUID(), source: personagem, target: local, kind, label: kind === "resident" ? "Reside em" : "Naturalidade", inverse: kind === "resident" ? "Habitante" : "Natural do local", revealed: false, byOwner: !master });
+      store(key + ":links", restantes);
+    },
     salvarEdicao: async(cid,id,version,data,changes)=>{
       check();scope(cid);
       const keys=[key,key+':links',key+':notices'];const before=keys.map(k=>localStorage.getItem(k));
       try {
         const nid=await api.save(cid,id,version,data);
         for(const lid of changes.remover)await api.unlink(cid,lid);
+        for(const c of changes.cargos??[])store(key + ":links", links().map((l) => l.id === c.id ? { ...l, role: c.role.trim() || undefined } : l));
         const refs=new Map<string,string>();
         for(const ref of changes.referencias??[]){const existing=read().find(e=>e.category==='item'&&e.definitionId===ref.data.definitionId);refs.set(ref.token,existing?.id??await api.save(cid,null,0,{...ref.data,registered:false}));}
         for(const op of changes.adicionar)await api.link(cid,refs.get(op.source??'')??op.source??nid,refs.get(op.target??'')??op.target??nid,op.relation);
@@ -105,7 +117,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       const ls = links(), pair = [source, target].sort().join();
       if (source === target || ls.some((l) => [l.source, l.target].sort().join() === pair && l.kind === r.kind && (r.kind !== "custom" || l.label === r.label))) throw Error("Vínculo já existe.");
       const id = crypto.randomUUID();
-      store(key + ":links", [...ls, { id, source, target, kind: r.kind, label: r.label, inverse: r.inverse, revealed: !!r.revealed }]);
+      store(key + ":links", [...ls, { id, source, target, kind: r.kind, label: r.label, inverse: r.inverse, revealed: !!r.revealed, ...(r.role?.trim() ? { role: r.role.trim() } : {}) }]);
       if (r.revealed) announce(source);
       return id;
     },

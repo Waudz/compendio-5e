@@ -17,12 +17,13 @@ import { registroSpec } from "./navegacao";
 import { CampoNarrativo } from "./referencias";
 import { useLinhasCampanha } from "./consulta";
 import { useVinculos, ListaVinculos, NovoVinculoBotao } from "./Vinculos";
-import { RELACOES, VAGAS, type Vaga } from "./relacoes";
+import { ESTABELECIMENTOS, podeConterLocal, RELACOES, VAGAS, type Vaga } from "./relacoes";
 import type { TabSpec } from "../workspace";
 import {
   validarImagemConhecimento,
   useConhecimento,
   useCodexApi,
+  useBancoDeIdentidade,
   avisarConhecimento,
   type Conhecimento,
   type CodexApi,
@@ -149,11 +150,17 @@ export function EditorConhecimento({
   const vagas = (VAGAS[category] ?? []).filter((v) => CAMPOS[category]?.some((f) => f.id === v.campo && !f.long));
   const [referencias,setReferencias]=useState<NonNullable<EdicaoVinculos["referencias"]>>([]);
   const [removidos,setRemovidos]=useState<string[]>([]);
+  const comCargos=useBancoDeIdentidade();
+  const [cargos,setCargos]=useState<Record<string,string>>({});
+  const cargosMudados=Object.entries(cargos).filter(([lid,c])=>!removidos.includes(lid)&&c.trim()!==(vinculos.links.find(l=>l.id===lid)?.role??"")).map(([lid,role])=>({id:lid,role:role.trim()}));
   const [adicionados,setAdicionados]=useState<(EdicaoVinculos['adicionar'][number]&{linha:CodexLink})[]>([]);
   const linksDoRascunho=[...vinculos.links.filter(l=>!removidos.includes(l.id)),...adicionados.map(a=>a.linha)];
   const idDaPagina = entry?.id ?? NOVO;
   const vinculadosEm = (v: Vaga) => linksDoRascunho.filter((l) => l.kind === v.kind && l.outgoing === v.outgoing);
-  const candidatos = (v: Vaga) => dados.rows.filter((r) => r.id !== entry?.id && (v.campo === "leadership" ? r.category === "npc" || r.category === "character" : r.category === "location"));
+  const candidatos = (v: Vaga) => dados.rows.filter((r) => r.id !== entry?.id && r.category === "location"
+    // naturalidade não aceita estabelecimentos; o local superior respeita a escala dos tipos
+    && !(v.campo === "birthplace" && ESTABELECIMENTOS.includes(r.entry?.fields?.type ?? ""))
+    && !(v.campo === "region" && !podeConterLocal(r.entry?.fields?.type, fields.type)));
   const removerVinculo = (link: string, titulo: string) => {
     if (!window.confirm(`Remover o vínculo com ${titulo} ao salvar? Os registros serão preservados.`)) return;
     if(adicionados.some(a=>a.linha.id===link))setAdicionados(xs=>xs.filter(a=>a.linha.id!==link));
@@ -164,7 +171,7 @@ export function EditorConhecimento({
       text !== deBlocos(entry?.description ?? []) ||
       secret !== (entry?.secret ?? "") ||
       !!file ||
-      removeImage || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
+      cargosMudados.length>0 || removeImage || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
   const releaseGuard=useUnsavedGuard(origin ?? "secao:compendio", mudouVital || mudouRegistro);
   const save = async () => {
     if (!api || !active || busy) return;
@@ -172,7 +179,7 @@ export function EditorConhecimento({
     setBusy(true);
     setError("");
     try {
-      const alteraVinculos=mudouVital||removidos.length>0||adicionados.length>0||Object.values(ligacoes).some(Boolean);
+      const alteraVinculos=mudouVital||cargosMudados.length>0||removidos.length>0||adicionados.length>0||Object.values(ligacoes).some(Boolean);
       const atomica=alteraVinculos&&!!api.salvarEdicao&&!!await api.edicaoAtomica?.();
       // Criação sem a 0023: o registro é salvo e os vínculos pendentes são criados em seguida (cancelar antes não cria nada).
       if(alteraVinculos&&!atomica&&entry){
@@ -224,7 +231,7 @@ export function EditorConhecimento({
           }catch{falhas.push(op.relation.label);}
         }
         if(falhas.length)window.alert(`O registro foi salvo, mas ${falhas.length} vínculo(s) não puderam ser criados (${falhas.join(', ')}). Adicione-os pela página do registro.`);
-      } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
+      } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
       releaseGuard();
       avisarConhecimento();avisarVida();
       onDone(id??undefined);
@@ -353,7 +360,7 @@ export function EditorConhecimento({
             rows={dados.rows}
             onOpenContent={() => {}}
             semAbrir
-            controles={{ busy, onRemover: (l) => removerVinculo(l.id, l.title) }}
+            controles={{ busy, onRemover: (l) => removerVinculo(l.id, l.title), ...(comCargos && entry ? { onCargo: (l: CodexLink, c: string) => setCargos((x) => ({ ...x, [l.id]: c })) } : {}) }}
           />
           <NovoVinculoBotao id={idDaPagina} categoria={category} embutido vinculos={{...vinculos,links:linksDoRascunho}} onAdicionar={async(source,target,relation,chosen)=>{
             if(chosen.id.startsWith('catalog:')){

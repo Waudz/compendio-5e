@@ -1,5 +1,7 @@
 # Transferência para Claude — 28/11/2026
 
+> Atualização: o primeiro conjunto foi concluído na mesma branch; estado atual, migração 0024 (proposta) e pendências em [CONTINUIDADE](CONTINUIDADE-DESENVOLVIMENTO.md), seção "PR #174". O texto abaixo é o registro do checkpoint anterior.
+
 ## Estado real e fonte de referência
 
 - Repositório `Waudz/compendio-5e`; main verificada `3ad9e77dddbfa43a4c6f4f3294a56873285dfc7e` (merge #173). #172 também integrado.

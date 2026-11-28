@@ -103,6 +103,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     previousVersion.current = draft.catalogueVersion;
   }, [draft.catalogueVersion]);
   // A apresentação pública é automática: segue a ficha, salvo o que o dono personalizar ou ocultar.
+  const codex = useCodexApi();
   const [identity, setIdentity] = useState<PublicIdentity>(defaultPublicIdentity);
   const [salvo, setSalvo] = useState<string | null>(null);          // retrato do último estado salvo (null = nunca salvo)
   const idRealRef = useRef(id);
@@ -232,6 +233,11 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     try {
       const r = await repo.salvar({ id: idReal, existe, revisao, estado, somenteFicha, source: origem });
       const gravado = { ...estado.draft, id: r.id };
+      // personagem recém-criado: a naturalidade e a residência escolhidas viram vínculos (falha aqui não desfaz a ficha; a aba Identidade permite repetir)
+      if (!existe && codex?.definirLugar && campaignId) {
+        const escolhas = ([["originates", estado.draft.story?.naturalidadeLocal], ["resident", estado.draft.story?.residenciaLocal]] as const).filter(([, local]) => !!local);
+        if (escolhas.length) void codex.identidade?.().then(async ok => { if (ok) for (const [kind, local] of escolhas) await codex.definirLugar!(campaignId, r.id, kind, local!); }).catch(() => {});
+      }
       // o máximo mudou (nível, atributo...): o PV atual acompanha o ganho e nunca passa do novo máximo
       const maxNovo = maximoDe(estado.draft);
       if (maxAnterior !== null && maxNovo !== null && maxNovo !== maxAnterior) vital({ tipo: "ajustar", valor: Math.max(0, maxNovo - maxAnterior), maximo: maxNovo });
@@ -257,7 +263,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       setMsg({ ok: false, t: `${texto} Suas alterações continuam na tela${guardou ? " e foram guardadas neste navegador" : ""}.` });
       return false;
     } finally { setSalvando(false); }
-  }, [salvando, sheet, draft, identity, repo, idReal, existe, revisao, somenteFicha, servidor, userId, campaignId, id, base]);
+  }, [salvando, sheet, draft, identity, repo, idReal, existe, revisao, somenteFicha, servidor, userId, campaignId, id, base, codex]);
   // Proteção local contínua do rascunho: a aba pode ser desmontada ao alternar
   // para outro conteúdo sem que o usuário pressione Salvar. Nunca enviamos
   // essas alterações automaticamente ao servidor: restauração é explícita.
@@ -406,7 +412,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       <button type="button" className="btn-primary" onClick={editar}>Editar personagem</button></div>;
     const naoSalvo = sujo && !salvando && falhou.current === retrato;
     return <Suspense fallback={<div className="content"><p className="muted" role="status">Carregando ficha…</p></div>}>
-      <FichaJogo semCiclo={deNpc} identidade={deNpc ? <div className="ficha-identidade-npc"><p className="muted">A história deste NPC e o que os jogadores veem ficam na página dele no Compêndio.</p><button type="button" className="btn-secondary" onClick={() => onOpenContent(registroSpec(idReal, draft.name))}>Abrir no Compêndio</button></div> : <AbaIdentidade story={draft.story} onStory={story=>mudarNaFicha({...draft,story})} identity={identity} source={origem} retrato={draft.portrait} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} transferir={transferir} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
+      <FichaJogo semCiclo={deNpc} identidade={deNpc ? <div className="ficha-identidade-npc"><p className="muted">A história deste NPC e o que os jogadores veem ficam na página dele no Compêndio.</p><button type="button" className="btn-secondary" onClick={() => onOpenContent(registroSpec(idReal, draft.name))}>Abrir no Compêndio</button></div> : <AbaIdentidade personagemId={idReal} story={draft.story} onStory={story=>mudarNaFicha({...draft,story})} identity={identity} source={origem} retrato={draft.portrait} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} transferir={transferir} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
         onEditar={editar} onProgredir={() => { setMsg(null); setSubindo(true); }} podeConceder={mestre} moedas={configMoedas.pronto ? moedas : null}
         salvamento={<p className="muted ficha-salvamento" role="status" data-testid="estado-salvamento">{salvando ? "Salvando…" : conflito ? "Alterações não salvas: há um conflito." : naoSalvo ? "Não foi possível salvar." : sujo ? "Alterações pendentes…" : "Tudo salvo."}
           {naoSalvo && <>{" "}<button type="button" className="btn-secondary" onClick={() => void salvar(true)}>Tentar salvar de novo</button></>}</p>}
