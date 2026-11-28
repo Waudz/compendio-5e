@@ -86,7 +86,7 @@ describe("campanha ativa clicável", () => {
   });
   it("sem campanha ativa: o botão oferece escolher ou criar e abre a gestão de campanhas", async () => {
     await montar([], null);
-    expect(campanhaAtiva().textContent).toContain("Nenhuma"); expect(campanhaAtiva().getAttribute("title")).toMatch(/escolher ou criar/);
+    expect(campanhaAtiva().textContent).toContain("Escolher campanha"); expect(campanhaAtiva().getAttribute("title")).toMatch(/escolher ou criar/);
     fireEvent.click(campanhaAtiva());
     expect(tabs()).toContain("Campanhas");
   });

@@ -1,3 +1,8 @@
+import type {CharacterDraft} from '../rules/character-domain';
+import {ConsultaIdentidade} from '../ficha/FormularioIdentidade';
+import {useLugaresDoPersonagem,historiaComLugares} from '../ficha/lugares';
+import {useVersaoRegistros} from '../registrosStore';
+import {useFichas} from '../RegistrosContext';
 import {BarraDaConsulta,NaCartaContext,useNaCarta} from './ConsultaCarta';
 import type {ReactNode} from 'react';
 import {useModoJogador} from "../modoJogador";
@@ -136,6 +141,15 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false}:{id:st
  </div></div>);
 }
 
+/** A narrativa privada da ficha (a mesma que a aba Identidade mostra), só para quem o servidor deixa ler a ficha. */
+function NarrativaDoAventureiro({id}:{id:string}){
+ const fichas=useFichas(),{lugares}=useLugaresDoPersonagem(id),versao=useVersaoRegistros();
+ const [draft,setDraft]=useState<{id:string;story?:CharacterDraft['story']}>();
+ useEffect(()=>{let vivo=true;if(fichas)void fichas.carregar(id).then(r=>{if(vivo&&r.ok&&r.data)setDraft({id,story:r.data.ficha.draft.story});},()=>{});return()=>{vivo=false;};},[fichas,id,versao]);
+ if(draft?.id!==id)return null;
+ return <section aria-label="Informações da ficha"><ConsultaIdentidade historia={historiaComLugares(draft.story??{},lugares)}/></section>;
+}
+
 /** Identidade pública de um aventureiro: a mesma carta no Compêndio e na página inicial. É a projeção do personagem. */
 export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:TabSpec)=>void}){
  const previa=useModoJogador().ativa;
@@ -161,6 +175,7 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
    <FatosCarta fatos={fatos}/>
    {descricao&&<p className="cd-texto">{descricao}</p>}
    {active?.role==='mestre'&&!card&&p.nota&&<p className="muted">Identidade pública indisponível ({p.nota}).</p>}
+   {podeFicha&&<NarrativaDoAventureiro id={id}/>}
    <RelacoesRegistro id={id} onOpenContent={onOpenContent}/>
   </Carta>}</div>;
 }

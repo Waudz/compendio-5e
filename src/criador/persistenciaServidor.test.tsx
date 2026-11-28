@@ -36,7 +36,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const menu = () => within(screen.getByRole("navigation", { name: "Menu principal" }));
 const etapas = () => within(screen.getByRole("navigation", { name: "Etapas do personagem" }));
 const irEtapa = (nome: RegExp | string) => fireEvent.click(etapas().getByRole("button", { name: typeof nome === "string" ? new RegExp("^" + nome) : nome }));
-const irIdentidadePublica = () => irEtapa(/^(Revisão e identidade pública|Identidade pública)/);
+const irIdentidadePublica = () => irEtapa(/^Identidade/);   // a privacidade fica na própria etapa Identidade
 const confirmarEquipamentoDaClasse = async () => {
   irEtapa("Equipamento");
   const equipamento = await screen.findByLabelText("Equipamento inicial SRD 2014");

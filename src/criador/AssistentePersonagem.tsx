@@ -1,4 +1,3 @@
-import {CamposHistoria} from "../ui/CamposHistoria";
 // Criação e edição do personagem D&D 5e (2014) por etapas, sobre o motor `regras-2014` (nada de regras é recalculado aqui). Na criação,
 // as etapas seguem uma ordem sugerida (história, opcional, por último), mas se pode saltar, avançar com pendências e salvar incompleto. Na edição, cada categoria é
 // aberta direto. Nada do que pertence à mesa (PV atuais, moedas, inventário, recursos, condições) é editado aqui.
@@ -8,7 +7,6 @@ import { useState, type ReactNode, type Ref } from "react";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { MolduraAtributo, SeloNivel } from "../dnd/elementos";
 import "../dnd/dnd.css";
-import { CAMPOS_NARRATIVOS } from "../ficha/campos";
 import { entregarNasAtivas, type ChaveMoeda } from "../moedas/moedas";
 import { ABILITY_ORDER, POINT_BUY_BUDGET, pointBuySpent } from "../rules/ability-generation-2014";
 import type { CharacterDraft, CharacterSheet } from "../rules/character-domain";
@@ -18,8 +16,7 @@ import { Modal } from "../ui/Modal";
 import { RetratoQuadrado } from "../RetratoCombate";
 import { retratoValido } from "../fichas";
 import type { MetodoAtributos } from "./atributos-2014";
-import { CampoRetrato } from "./CampoRetrato";
-import PublicIdentityEditor from "./identidade-publica-editor";
+import { FormularioIdentidade } from "../ficha/FormularioIdentidade";
 import { Equipamento2014, ListaDeEscolhas } from "./Opcoes2014";
 import { CLASSE_VISUAL, iconeDaClasse, iconeDaRaca, numerosDaRaca, RACA_VISUAL } from "./opcoesVisuais";
 import { ferramentasDaCategoria, origem2014, ORIGENS_2014, ROTULO_VEICULO } from "./origens-2014";
@@ -31,8 +28,8 @@ import {
 import { rotuloAtributo, rotuloPericia } from "./rotulos";
 
 export type Etapa = EtapaId;
-const ETAPAS_DE_CRIACAO: [Etapa, string][] = [["identidade", "Identidade"], ["raca", "Raça"], ["classe", "Classe"], ["origem", "Origem"], ["atributos", "Atributos"], ["equipamento", "Equipamentos iniciais"], ["revisao", "Revisão e identidade pública"], ["historia", "História e personalidade"]];
-const CATEGORIAS_DE_EDICAO: [Etapa, string][] = [["identidade", "Identidade"], ["raca", "Raça"], ["classe", "Classe e nível"], ["origem", "Origem"], ["atributos", "Atributos"], ["equipamento", "Equipamento inicial"], ["publica", "Identidade pública"], ["historia", "História e personalidade"]];
+const ETAPAS_DE_CRIACAO: [Etapa, string][] = [["identidade", "Identidade"], ["raca", "Raça"], ["classe", "Classe"], ["origem", "Origem"], ["atributos", "Atributos"], ["equipamento", "Equipamentos iniciais"], ["revisao", "Revisão"]];
+const CATEGORIAS_DE_EDICAO: [Etapa, string][] = [["identidade", "Identidade"], ["raca", "Raça"], ["classe", "Classe e nível"], ["origem", "Origem"], ["atributos", "Atributos"], ["equipamento", "Equipamento inicial"]];
 
 const ICONE_ORIGEM: Record<string, LucideIcon> = { acolyte: HeartHandshake, entertainer: Music, "guild-artisan": Hammer, charlatan: Theater, criminal: VenetianMask, hermit: Mountain, outlander: Compass, "folk-hero": Shield, sailor: Anchor, noble: Crown, urchin: Home, sage: BookOpen, soldier: Swords, custom: Feather };
 
@@ -54,11 +51,9 @@ export function AssistentePersonagem(p: PropsAssistente) {
   // a identidade pública que acompanha a ficha já está pronta; só fica pendente se a personalização não apresentar nome nem alcunha
   const cartao = publicIdentityCard(p.identity, p.origemPublica);
   const publicaSemNome = !p.somenteFicha && p.identity.name.mode !== "sheet" && !cartao.name && !cartao.alias;
-  const temHistoria = CAMPOS_NARRATIVOS.some(([chave]) => draft.story?.[chave]?.trim());
   const etapas: EtapaInfo<Etapa>[] = lista.map(([id, nome]) => {
-    const publica = id === "publica" || id === "revisao";
-    const n = publica ? Number(publicaSemNome) : pendencias.filter(x => x.etapa === id).length;
-    return { id, nome, pendencias: n, concluida: !n && (id === "historia" ? temHistoria : !(publica && p.somenteFicha)) };
+    const n = pendencias.filter(x => x.etapa === id).length + (id === "identidade" || id === "revisao" ? Number(publicaSemNome) : 0);
+    return { id, nome, pendencias: n, concluida: !n };
   });
   const irParaPendencia = (e: Etapa) => p.onEtapa(lista.some(([id]) => id === e) ? e : lista[0][0]);
 
@@ -70,12 +65,9 @@ export function AssistentePersonagem(p: PropsAssistente) {
     {atual === "origem" && <EtapaOrigem {...p}/>}
     {atual === "atributos" && <EtapaAtributos {...p}/>}
     {atual === "equipamento" && <EtapaEquipamento {...p}/>}
-    {atual === "historia" && <Historia {...p}/>}
-    {atual === "publica" && <Publica {...p}/>}
     {atual === "revisao" && <>
       <ListaDePendencias pendencias={pendencias} onIr={irParaPendencia} nomes={new Map(lista)}/>
       <Resumo draft={draft} sheet={sheet} pendencias={[]} onIr={irParaPendencia} completo/>
-      <Publica {...p}/>
     </>}
   </Etapas>;
 }
@@ -92,21 +84,10 @@ function Escolhas({ draft, onChange, etapa }: { draft: CharacterDraft; onChange:
 }
 
 function EtapaIdentidade(p: PropsAssistente) {
-  const { draft, onChange } = p;
   return <>
     <Titulo ajuda="O nome é a única informação obrigatória para salvar.">Identidade</Titulo>
-    <div className="etapa-identidade">
-      <div className="etapa-campos">
-        <label>Nome do personagem<input ref={p.nomeRef} aria-label="Nome do personagem" value={draft.name} maxLength={120} onChange={e => onChange({ ...draft, name: e.target.value })}/></label>
-        <label>Alcunha (opcional)<input aria-label="Alcunha" value={draft.nickname ?? ""} maxLength={120} onChange={e => onChange({ ...draft, nickname: e.target.value })}/></label>
-      </div>
-      <CampoRetrato valor={draft.portrait ?? ""} campaignId={p.campaignId} onChange={portrait => onChange({ ...draft, portrait })}/>
-    </div>
+    <FormularioIdentidade draft={p.draft} onDraft={p.onChange} identity={p.identity} onIdentity={p.onIdentity} origem={p.origemPublica} somenteFicha={p.somenteFicha} campaignId={p.campaignId} nomeRef={p.nomeRef}/>
   </>;
-}
-
-function Historia({ draft, onChange }: PropsAssistente) {
-  return <><Titulo ajuda="Opcional. Só você e o mestre leem.">História e personalidade</Titulo><CamposHistoria value={draft.story??{}} onChange={story=>onChange({...draft,story})}/></>;
 }
 
 function EtapaRaca({ draft, onChange }: PropsAssistente) {
@@ -263,11 +244,6 @@ function EtapaEquipamento({ draft, onChange, moedas }: PropsAssistente) {
       {msg && <p role="status">{msg}</p>}
     </section>
   </>;
-}
-
-function Publica(p: PropsAssistente) {
-  return p.somenteFicha ? <p className="notice" role="note">A identidade pública pertence ao dono do personagem. Como mestre, você edita a ficha, mas não altera a apresentação dele.</p>
-    : <PublicIdentityEditor key={p.draft.id} source={p.origemPublica} initialIdentity={p.identity} onChange={p.onIdentity}/>;
 }
 
 function ListaDePendencias({ pendencias, onIr, nomes }: { pendencias: Pendencia[]; onIr: (e: Etapa) => void; nomes: Map<Etapa, string> }) {

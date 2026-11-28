@@ -189,26 +189,31 @@ describe("ficha de jogo", () => {
     expect(screen.queryByRole("dialog", { name: /^Imagem ampliada/ })).toBeNull();
   });
 
-  it("aba Identidade mostra a projeção pública do mesmo personagem e a edição é salva na ficha", async () => {
+  it("aba Identidade: consulta sem repetir o cabeçalho; o que se edita aparece nela e não vai para a apresentação pública", async () => {
     await semear();
-    await abrirFicha();
+    const ficha = await abrirFicha();
     fireEvent.click(abas().getByRole("button", { name: "Identidade" }));
-    const previa = within(await screen.findByRole("article", { name: "Prévia da identidade pública" }));
-    expect(previa.getByRole("heading", { name: "Thorin" })).toBeTruthy();
-    expect(previa.queryByText(/Pontos de vida|PV|Inventário/)).toBeNull();
-    fireEvent.click(previa.getByRole("button", { name: "Ações da identidade" }));
-    fireEvent.click(previa.getByRole("menuitem",{name:"Editar identidade pública"}));
-    fireEvent.change(await screen.findByLabelText("Descrição pública"), { target: { value: "Um anão de poucas palavras." } });
-    expect(JSON.stringify((registros as unknown as {dados:unknown[]}).dados[0])).not.toContain("Um anão de poucas palavras.");
-    fireEvent.change(screen.getByRole("combobox", { name: "Naturalidade" }), { target: { value: "Vila de Pedra" } });
-    fireEvent.click(within(screen.getByRole("dialog",{name:"Editar identidade"})).getByRole("button",{name:"Salvar"}));
+    const aba = () => within(screen.getByRole("region", { name: "Identidade" }));
+    await screen.findByRole("region", { name: "Identidade" });
+    expect(ficha.querySelectorAll("h1")).toHaveLength(1);
+    expect(screen.queryByText(/Como os outros jogadores veem$/)).toBeNull();
+    expect(screen.queryByRole("article", { name: "Prévia da identidade pública" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Editar identidade" }));
+    const modal = () => within(screen.getByRole("dialog", { name: "Editar identidade" }));
+    fireEvent.change(await modal().findByLabelText("Descrição"), { target: { value: "Um anão de poucas palavras." } });
+    fireEvent.change(modal().getByRole("textbox", { name: "Ocupação" }), { target: { value: "Ferreiro" } });
+    fireEvent.change(modal().getByRole("combobox", { name: "Naturalidade" }), { target: { value: "Vila de Pedra" } });
+    expect(JSON.stringify((registros as unknown as { dados: unknown[] }).dados[0])).not.toContain("Um anão de poucas palavras.");
+    fireEvent.click(modal().getByRole("button", { name: "Salvar" }));
     await salvou(() => expect(JSON.stringify((registros as unknown as { dados: unknown[] }).dados[0])).toContain("Um anão de poucas palavras."));
-    expect(within(screen.getByRole("article", { name: "Prévia da identidade pública" })).getByText("Um anão de poucas palavras.")).toBeTruthy();
-    // a narrativa fica na ficha privada, aparece na aba Ficha e não vai para a apresentação pública
-    expect(JSON.stringify((registros as unknown as { dados: unknown[] }).dados[0])).not.toContain("Vila de Pedra");
-    fireEvent.click(abas().getByRole("button", { name: "Ficha" }));
-    const narrativa = within(await screen.findByRole("region", { name: "História e personalidade" }));
-    expect(narrativa.getByText("Vila de Pedra")).toBeTruthy();
+    expect(aba().getByText("Ferreiro")).toBeTruthy();
+    expect(aba().getByText("Vila de Pedra")).toBeTruthy();
+    expect(aba().getByText("Um anão de poucas palavras.")).toBeTruthy();
+    // a narrativa privada não vai para a apresentação pública
+    expect(JSON.stringify((registros as unknown as { dados: unknown[] }).dados[0])).not.toMatch(/Ferreiro|Vila de Pedra/);
+    // reabrir o formulário mostra os mesmos dados
+    fireEvent.click(screen.getByRole("button", { name: "Editar identidade" }));
+    expect((modal().getByRole("textbox", { name: "Ocupação" }) as HTMLInputElement).value).toBe("Ferreiro");
   });
 
   it("no celular, arrastar para o lado troca de aba; rolagem vertical, controles e a borda não trocam", async () => {
