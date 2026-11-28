@@ -20,7 +20,7 @@ export function Indicador({ rotulo, valor, tipo, extra, classe = "" }: { rotulo:
 
 export function IndicadorPV({ atual, maximo, temporarios }: { atual: number; maximo: number; temporarios: number }) {
   return <Indicador tipo="pv" rotulo="PV" classe={"dnd-pv" + (atual === 0 ? " caido" : atual <= maximo / 4 ? " baixo" : "")} valor={<span data-testid="ficha-pv">{atual} / {maximo}</span>}
-    extra={<>{temporarios > 0 && <small className="ficha-pv-temp" data-testid="ficha-pv-temp">+{temporarios} temporários</small>}{atual === 0 && <small className="ficha-caido">caído</small>}</>}/>;
+    extra={<>{maximo > 0 && <progress className="dnd-pv-barra" aria-label="Pontos de vida" max={maximo} value={Math.max(0, Math.min(maximo, atual))}/>}{temporarios > 0 && <small className="ficha-pv-temp" data-testid="ficha-pv-temp">+{temporarios} temporários</small>}{atual === 0 && <small className="ficha-caido">caído</small>}</>}/>;
 }
 
 /** Cartão de atributo: nome, valor em destaque e modificador. Usado na ficha, na criação, na edição e na subida de nível (`controles`

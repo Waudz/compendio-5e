@@ -32,3 +32,20 @@
 .dnd-dado path { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; }
 .dnd-dado.cheio path { fill: var(--accent); }
 .sistema-dnd .marcador.dado > span { width: auto; height: auto; border: 0; background: none; border-radius: 0; display: inline-flex; }
+
+/* o modificador é o número usado na mesa: fica em destaque; o valor do atributo é secundário */
+.sistema-dnd .dnd-atributo-nome { order: 1; }
+.sistema-dnd .dnd-atributo-mod { order: 2; font-size: 24px; font-weight: 750; line-height: 1.15; }
+.sistema-dnd .dnd-atributo-valor { order: 3; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.sistema-dnd .dnd-atributo-nota, .sistema-dnd .dnd-atributo > :not(span):not(strong) { order: 4; }
+.dnd-pv-barra { display: block; width: 100%; max-width: 120px; height: 6px; accent-color: var(--accent); }
+.dnd-pv.baixo .dnd-pv-barra, .dnd-pv.caido .dnd-pv-barra { accent-color: var(--danger); }
+/* cartão de ataque */
+.cartao-ataque { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 10px; margin-block: 8px; }
+.ataque-rolagens { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; }
+.ataque-rolagens .ataque-botao, .ficha.ficha-jogo .ataque-rolagens .ataque-botao { display: inline-flex; align-items: center; gap: 5px; width: auto; margin: 0; padding: 6px 10px; font: inherit; font-size: 12.5px; text-align: left; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 7px; cursor: pointer; }
+.ataque-rolagens .ataque-botao:hover { border-color: var(--accent); }
+.ataque-critico, .ficha.ficha-jogo .ataque-rolagens label.ataque-critico { display: inline-flex; flex-direction: row; align-items: center; gap: 5px; width: auto; margin: 0; font-size: 12px; color: var(--text-2); }
+.ataque-rolagens .ataque-critico input { width: auto; margin: 0; }
+.ataque-rolagens .ataque-resultado { flex-basis: 100%; margin: 0; min-height: 1.2em; font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { .ataque-rolagens .ataque-botao { min-height: 40px; } }

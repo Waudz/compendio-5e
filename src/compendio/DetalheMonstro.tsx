@@ -3,8 +3,10 @@
 import type { ReactNode } from "react";
 import type { Monstro } from "../catalogue/sistemas/dnd5e-2014/esquemas";
 import { formatarDeslocamento, formatarModificador, formatarSentidos, modificadorDe } from "../catalogue/sistemas/dnd5e-2014/formatar";
-import { rotuloGrupoAcao, rotuloPericia, rotuloTamanho, rotuloTipoCriatura, siglaAtributo } from "../catalogue/sistemas/dnd5e-2014/rotulos";
+import { rotuloAmbiente, rotuloGrupoAcao, rotuloPericia, rotuloTamanho, rotuloTipoCriatura, siglaAtributo } from "../catalogue/sistemas/dnd5e-2014/rotulos";
 import { MolduraAtributo } from "../dnd/elementos";
+import { RolagensDeAtaque } from "../dnd/CartaoAtaque";
+import { lerAtaque } from "../dnd/rolagens";
 import { rotuloAtributo } from "../criador/rotulos";
 
 const ORDEM = ["str", "dex", "con", "int", "wis", "cha"] as const;
@@ -32,8 +34,10 @@ export function ligarMagias(texto: string, magias: Texto["magias"], onAbrir?: (i
 }
 
 function Habilidade({ h, onAbrirMagia }: { h: Texto; onAbrirMagia?: (id: string) => void }) {
-  return <div className="cat-habilidade">
+  const ataque = lerAtaque(h.t);
+  return <div className={ataque ? "cat-habilidade cartao-ataque" : "cat-habilidade"}>
     <p><strong>{h.n}.</strong> {h.magias ? h.t.split(/\n/).map((l, i) => <span key={i} className="cat-linha-magias">{ligarMagias(l, h.magias, onAbrirMagia)}</span>) : h.t}</p>
+    {ataque && <RolagensDeAtaque nome={h.n} ataque={ataque}/>}
     {h.tr && h.orig && <details className="muted"><summary>Texto original (inglês)</summary><p>{h.orig}</p></details>}
     {!h.tr && <p className="muted cat-sem-traducao">Ainda sem tradução: texto original em inglês.</p>}
   </div>;
@@ -54,7 +58,7 @@ export function FichaDoMonstro({ monstro: m }: { monstro: Monstro }) {
   const sentidos = formatarSentidos(m).replace(/(, )?Percepção passiva \d+$/, "");
   if (sentidos) linhas.push(["Sentidos", sentidos]);
   if (m.idiomas) linhas.push(["Idiomas", m.idiomas]);
-  if (m.ambientes.length) linhas.push(["Ambientes", m.ambientes.join(", ")]);
+  if (m.ambientes.length) linhas.push(["Ambientes", m.ambientes.map(rotuloAmbiente).join(", ")]);
   const pares = (lista: readonly (readonly [string, string])[]) => <ul className="ficha-duas-colunas">{lista.map(([r, v]) => <li key={r}><span className="ficha-marca ativa" aria-hidden="true"/><span>{r}</span><strong>{v}</strong></li>)}</ul>;
   return <>
     <section className="ficha-bloco ficha-bloco-aberto" aria-label="Atributos">

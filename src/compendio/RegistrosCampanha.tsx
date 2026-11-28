@@ -273,7 +273,7 @@ export function EditorConhecimento({
       </label>
     );
   };
-  const campos = CAMPOS[category] ?? [];
+  const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado);
   const acoes = <>
       <div className="row">
         <button className="btn-primary" disabled={busy || !title.trim()} onClick={() => void save()}>
