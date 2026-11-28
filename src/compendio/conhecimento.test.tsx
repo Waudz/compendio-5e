@@ -406,10 +406,20 @@ describe("Compêndio unificado", () => {
     fireEvent.click(acaoCarta("Gerenciar ficha"));
     expect(ficha().getByText("Ficha de criatura própria")).toBeTruthy();
     const remover = () => ficha().getByRole("button", { name: "Remover ficha" }) as HTMLButtonElement;
-    expect(remover().disabled).toBe(true);
-    expect((ficha().getByRole("button", { name: "Ficha de personagem" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(ficha().getByRole("checkbox", { name: /cópia privada.*30 dias/ }));
+    // escolher não exige marcar nada antes; nada muda até a confirmação no final
+    expect(remover().disabled).toBe(false);
+    const chamadas = definir.mock.calls.length;
+    fireEvent.click(ficha().getByRole("button", { name: "Modelo do Bestiário" }));
+    fireEvent.change(await ficha().findByLabelText("Buscar monstro"), { target: { value: "orc" } });
+    fireEvent.click(await ficha().findByRole("button", { name: "Vincular Orc do Bestiário" }));
+    const confirmacao = () => within(ficha().getByRole("group", { name: "Confirmar alteração da ficha" }));
+    expect(confirmacao().getByText(/Modelo do Bestiário: Orc/)).toBeTruthy();
+    fireEvent.click(confirmacao().getByRole("button", { name: "Voltar" }));
+    expect(definir.mock.calls.length).toBe(chamadas);
+    expect((await codex.list("ca"))[0].combatDefinitionId).toBe(propria);
     fireEvent.click(remover());
+    expect(definir.mock.calls.length).toBe(chamadas);
+    fireEvent.click(confirmacao().getByRole("button", { name: "Confirmar remoção" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Ficha de Edric Voss" })).toBeNull());
     const [depois] = await codex.list("ca");
     expect(depois).toMatchObject({ id: salvo.id, title: "Edric Voss", fields: salvo.fields });

@@ -81,6 +81,8 @@ export function CriadorGuiado({ id, onOpenContent, initialView = false }: { id: 
     const entry = (await codex.list(campaignId)).find(e => e.id === npcId);
     if (!entry) throw new Error("A página deste NPC não está mais disponível. Nada foi gravado.");
     const atual = entry.characterSheet ? await fichas?.carregar(npcId) : undefined;
+    // a confirmação vem só agora, com a ficha nova pronta; recusar mantém a anterior intacta
+    if (trocar && !window.confirm("Substituir a ficha atual deste NPC pela que você montou? Uma cópia privada da anterior fica guardada por 30 dias. Identidade, vínculos e inventário do NPC continuam.")) throw new Error("Substituição não confirmada. A ficha anterior continua no NPC.");
     await codex.definirFichaNpc!(campaignId, npcId, entry.version, { tipo: "personagem", draft }, { operacao: crypto.randomUUID(), confirmar: trocar, revisao: atual?.ok ? atual.data?.ficha.revision : undefined });
     avisarConhecimento();
   } }, [npcId, trocar, codex, fichas, campaignId]);
