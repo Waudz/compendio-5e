@@ -98,4 +98,6 @@
 .combo-lista button.combo-opcao:hover, .combo-lista button.combo-opcao.ativa { background:var(--hover); }
 .combo-lista button.combo-livre { border-top:1px solid var(--line); border-radius:0 0 6px 6px; }
 @media (max-width:700px) { .combo-lista button.combo-opcao { min-height:40px; } .seletor-retrato-acoes button { width:40px; height:40px; } }
+/* o campo de arquivo continua focável, mas invisível, mesmo dentro de janelas e formulários que estilizam todo input */
+.seletor-retrato .seletor-retrato-quadro input[type=file].arquivo-invisivel { position:absolute; inset:0 auto auto 0; width:1px !important; height:1px; min-width:0; margin:0; padding:0; border:0; opacity:0; overflow:hidden; pointer-events:none; }
 

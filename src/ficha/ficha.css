@@ -325,7 +325,7 @@
 .carta-na-ficha .carta-corpo { border-top: 0; margin-top: 0; }
 @container (max-width: 520px) {
   .ficha-cabecalho .ficha-retrato .retrato-q, .ficha-cabecalho .ficha-retrato-caixa .retrato-q { width: 104px !important; height: 104px !important; }
-  .ficha-cabecalho .ficha-identidade { grid-template-columns: auto minmax(0, 1fr); }
+  .ficha-cabecalho .ficha-identidade { grid-template-columns: auto minmax(0, 1fr); row-gap: 2px; }
   .ficha-cabecalho .ficha-acoes { grid-column: 1 / -1; grid-row: 1; justify-self: end; }
   .ficha-cabecalho .ficha-acoes:empty { display: none; }
 }

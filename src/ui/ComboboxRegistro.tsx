@@ -1,7 +1,7 @@
 /** Um só campo para "registro existente ou texto livre": digitar pesquisa; escolher um resultado vincula; o que não existe fica como
  *  texto (nenhum registro é criado); apagar desfaz o vínculo. Nada é gravado aqui: quem salva é o formulário. */
 import { ChevronDown, Link2, MapPin, Plus, type LucideIcon } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { normalizar } from "../catalogue/nucleo/busca";
 import "./ui.css";
 
@@ -22,6 +22,9 @@ export function ComboboxRegistro({ rotulo, texto, escolhido, opcoes, onEscolher,
   const id = useId(), lista = `${id}-lista`;
   const [aberto, setAberto] = useState(false), [ativo, setAtivo] = useState(-1), [digitou, setDigitou] = useState(false);
   const valor = escolhido ? escolhido.title : texto;
+  const caixaDaLista = useRef<HTMLDivElement>(null);
+  // em formulários longos (e no celular, sob o rodapé fixo) a lista aberta é trazida para a área visível
+  useEffect(() => { if (aberto) caixaDaLista.current?.scrollIntoView?.({ block: "nearest" }); }, [aberto, valor]);
   // ao reabrir um campo preenchido, a lista mostra tudo; só a digitação filtra
   const termo = digitou ? normalizar(valor.trim()) : "";
   const achados = opcoes.filter(o => !termo || normalizar(o.title).includes(termo)).slice(0, 30);
@@ -47,7 +50,7 @@ export function ComboboxRegistro({ rotulo, texto, escolhido, opcoes, onEscolher,
         }}/>
       <button type="button" className="combo-seta" tabIndex={-1} aria-label={`Mostrar opções de ${rotulo}`} onMouseDown={e => e.preventDefault()} onClick={() => setAberto(a => !a)}><ChevronDown size={16} aria-hidden="true"/></button>
     </span>
-    <div className="combo-lista" id={lista} role="listbox" aria-label={`${grupo}: ${rotulo}`} hidden={!aberto}>
+    <div ref={caixaDaLista} className="combo-lista" id={lista} role="listbox" aria-label={`${grupo}: ${rotulo}`} hidden={!aberto}>
       {aberto && <>
         <p className="combo-grupo" aria-hidden="true">{achados.length ? grupo : "Nenhum registro compatível"}</p>
         {achados.map((o, i) => <button key={o.id} type="button" tabIndex={-1} id={`${lista}-${i}`} role="option" aria-selected={escolhido?.id === o.id} className={"combo-opcao" + (ativo === i ? " ativa" : "")}
