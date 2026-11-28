@@ -200,7 +200,7 @@ describe("ficha de jogo", () => {
     fireEvent.click(previa.getByRole("menuitem",{name:"Editar identidade pública"}));
     fireEvent.change(await screen.findByLabelText("Descrição pública"), { target: { value: "Um anão de poucas palavras." } });
     expect(JSON.stringify((registros as unknown as {dados:unknown[]}).dados[0])).not.toContain("Um anão de poucas palavras.");
-    fireEvent.change(screen.getByRole("textbox", { name: "Naturalidade" }), { target: { value: "Vila de Pedra" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Naturalidade" }), { target: { value: "Vila de Pedra" } });
     fireEvent.click(within(screen.getByRole("dialog",{name:"Editar identidade"})).getByRole("button",{name:"Salvar"}));
     await salvou(() => expect(JSON.stringify((registros as unknown as { dados: unknown[] }).dados[0])).toContain("Um anão de poucas palavras."));
     expect(within(screen.getByRole("article", { name: "Prévia da identidade pública" })).getByText("Um anão de poucas palavras.")).toBeTruthy();

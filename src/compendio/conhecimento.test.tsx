@@ -512,6 +512,36 @@ describe("Compêndio unificado", () => {
     await waitFor(async () => expect((await codex.links('ca', npc.id)).map(l => [l.title, l.relation])).toEqual([['Vila do Vau', 'Reside em']]));
   });
 
+  it('naturalidade num campo só: escolher vincula ao salvar; texto novo não cria registro; apagar desfaz o vínculo', async () => {
+    const codex = codexDemo(true, 'ca'); await npc(codex);
+    const vila = await codex.save('ca', null, 0, { category: 'location', systemId: 'dnd5e-2014', title: 'Valebruma', description: [], fields: { type: 'Vila' } });
+    await codex.save('ca', null, 0, { category: 'location', systemId: 'dnd5e-2014', title: 'Vale do Copo', description: [], fields: { type: 'Taverna' } });
+    await mount('mestre', codex); await abrirRegistro('Personagens', 'Edric Voss');
+    const abrirEditor = () => { fireEvent.click(acaoCarta('Editar registro')); return within(screen.getByRole('dialog', { name: 'Editar registro' })); };
+    const salvar = async (e: ReturnType<typeof abrirEditor>) => { fireEvent.click(e.getByRole('button', { name: 'Salvar' })); await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar registro' })).toBeNull()); };
+    const doNpc = async () => (await codex.links('ca', (await codex.list('ca')).find(x => x.title === 'Edric Voss')!.id)).map(l => [l.kind, l.targetId]);
+    let e = abrirEditor();
+    let campo = await e.findByRole('combobox', { name: 'Naturalidade' });
+    fireEvent.change(campo, { target: { value: 'vale' } });
+    const lista = within(e.getByRole('listbox', { name: 'Locais cadastrados: Naturalidade' }));
+    expect(lista.queryByRole('option', { name: /Vale do Copo/ })).toBeNull();   // taverna não é naturalidade
+    expect(lista.getByRole('option', { name: /Usar “vale” como texto livre/ })).toBeTruthy();
+    fireEvent.click(lista.getByRole('option', { name: /Valebruma/ }));
+    expect(await doNpc()).toEqual([]);   // nada antes de salvar
+    await salvar(e);
+    await waitFor(async () => expect(await doNpc()).toEqual([['originates', vila]]));
+    // texto livre substitui o vínculo ao salvar e não cria registro
+    const total = (await codex.list('ca')).length;
+    e = abrirEditor(); campo = await e.findByRole('combobox', { name: 'Naturalidade' });
+    await waitFor(() => expect((campo as HTMLInputElement).value).toBe('Valebruma'));
+    fireEvent.change(campo, { target: { value: 'Uma aldeia sem nome' } });
+    expect(await doNpc()).toEqual([['originates', vila]]);
+    await salvar(e);
+    await waitFor(async () => expect(await doNpc()).toEqual([]));
+    expect((await codex.list('ca')).length).toBe(total);
+    expect((await codex.list('ca')).find(x => x.title === 'Edric Voss')!.fields!.birthplace).toBe('Uma aldeia sem nome');
+  });
+
   it('morte exige confirmação e cancelar o editor preserva o estado vital',async()=>{
     const codex=codexDemo(true,'ca');await npc(codex);await mount('mestre',codex);await abrirRegistro('Personagens','Edric Voss');
     fireEvent.click(acaoCarta('Editar registro'));

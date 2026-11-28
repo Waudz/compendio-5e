@@ -1,3 +1,6 @@
+import { ComboboxRegistro } from "../ui/ComboboxRegistro";
+import { SeletorRetrato } from "../ui/SeletorRetrato";
+import { Flag, Image as ImageIcon, MapPin, UserRound } from "lucide-react";
 import {VITALIDADES,avisarVida,useBancoDeNpcs,type EstadoVitalidade} from "../npc/estado";
 import {novaOperacao} from "../vitais/vitais";
 import { Modal } from "../ui/Modal";
@@ -7,7 +10,7 @@ import { CAMPOS, type Campo } from "./campos";
 import { useUnsavedGuard } from "../unsaved";
 import { useContext, useEffect, useRef, useState } from "react";
 import { OrigemAbaContext } from "../abrirEmAba";
-import { ImagePlus, ScrollText, ExternalLink, Trash2 } from "lucide-react";
+import { ScrollText, ExternalLink, Trash2 } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
 import { Aviso } from "../Diario";
 import { paraBlocos, deBlocos } from "../registros";
@@ -246,15 +249,24 @@ export function EditorConhecimento({
     if (f.long) return <CampoNarrativo key={f.id} label={f.label} value={value} maxLength={4000} onChange={set} rows={dados.rows.filter((r) => r.id !== entry?.id)} />;
     const vaga = vagas.find((v) => v.campo === f.id);
     if (vaga) {
-      const atuais = vinculadosEm(vaga);
+      const atuais = vinculadosEm(vaga), atual = atuais[0];
+      const opcoes = candidatos(vaga).map((r) => ({ id: r.id, title: r.title, detalhe: r.entry?.fields?.type }));
+      const novoId = ligacoes[f.id], novoRegistro = novoId ? opcoes.find((o) => o.id === novoId) : undefined;
+      const escolhido = novoRegistro ? { id: novoRegistro.id, title: novoRegistro.title } : atual ? { id: atual.targetId, title: atual.title } : null;
+      // trocar, escrever ou apagar só altera o rascunho: o vínculo anterior sai quando o formulário for salvo
+      const soltar = () => { if (!atual) return; if (adicionados.some((a) => a.linha.id === atual.id)) setAdicionados((xs) => xs.filter((a) => a.linha.id !== atual.id)); else setRemovidos((xs) => [...xs, atual.id]); };
       return (
         <div key={f.id} className="vinculo-campo">
-          <label>{f.label}<input value={value} maxLength={4000} disabled={!!ligacoes[f.id]} onChange={(e) => set(e.target.value)} placeholder={atuais.length ? "Já vinculado a um registro" : "Texto livre"} /></label>
-          <select aria-label={`Vincular ${f.label} a um registro`} value={ligacoes[f.id] ?? ""} onChange={(e) => setLigacoes((x) => ({ ...x, [f.id]: e.target.value }))}>
-            <option value="">Ou vincular um registro existente…</option>
-            {candidatos(vaga).map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
-          </select>
-          {atuais.map((l) => <small key={l.id} className="muted">Vinculado: {l.title}{" "}
+          <ComboboxRegistro rotulo={f.label} texto={value} escolhido={escolhido} opcoes={opcoes} maximo={4000} grupo="Locais cadastrados"
+            onEscolher={(o) => {
+              if (o.id === escolhido?.id) return;
+              soltar(); set("");
+              const original = vinculos.links.find((l) => removidos.includes(l.id) && l.targetId === o.id && l.kind === vaga.kind && l.outgoing === vaga.outgoing);
+              if (original) { setRemovidos((xs) => xs.filter((x) => x !== original.id)); setLigacoes((x) => ({ ...x, [f.id]: "" })); }
+              else setLigacoes((x) => ({ ...x, [f.id]: o.id }));
+            }}
+            onTexto={(t) => { if (escolhido) { soltar(); setLigacoes((x) => ({ ...x, [f.id]: "" })); } set(t); }}/>
+          {atuais.slice(novoRegistro ? 0 : 1).map((l) => <small key={l.id} className="muted">Também vinculado: {l.title}{" "}
             <button type="button" className="btn-link" disabled={busy} aria-label={`Remover vínculo com ${l.title}`} onClick={() => removerVinculo(l.id, l.title)}>remover</button></small>)}
         </div>
       );
@@ -306,37 +318,15 @@ export function EditorConhecimento({
       <p className="muted">{entry ? "A visibilidade é controlada na página do registro." : "Somente o nome é obrigatório. O registro nasce secreto; revele na página dele."}</p>
       <div className="cd-editor-topo">
       <div className="cd-editor-imagem">
-      <div className="cd-arquivo">
-        <label className="file-btn btn-secondary">
-        <ImagePlus size={15} aria-hidden="true" /> Escolher imagem
-        <input
-          type="file"
-          className="arquivo-invisivel"
-          aria-label="Escolher imagem privada (JPEG, PNG, WebP; até 5 MiB)"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            setFile(e.target.files?.[0]);
-            setRemoveImage(false);setFraming(ENQUADRAMENTO_PADRAO);
-          }}
-        />
-        </label>
-        <small className="muted">{file ? file.name : "Privada. JPEG, PNG ou WebP; até 5 MiB."}</small>
-      </div>
-      {preview&&!removeImage&&<div className="cd-editor-portrait"><RetratoQuadrado src={juntar(preview,framing)} tamanho={100}/><button className="btn-secondary" onClick={()=>setCrop(true)}>Ajustar enquadramento</button></div>}
+        <SeletorRetrato rotulo={category==="organization"?"Símbolo":category==="npc"||category==="monster"?"Retrato":"Imagem"} icone={category==="location"?MapPin:category==="organization"?Flag:category==="npc"?UserRound:ImageIcon}
+          rotuloDoArquivo="Escolher imagem privada (JPEG, PNG, WebP; até 5 MiB)" accept="image/jpeg,image/png,image/webp" desabilitado={busy}
+          temImagem={!!preview&&!removeImage}
+          imagem={preview&&!removeImage?<RetratoQuadrado src={juntar(preview,framing)} tamanho={160}/>:undefined}
+          onArquivo={(f)=>{setFile(f);setRemoveImage(false);setFraming(ENQUADRAMENTO_PADRAO);}}
+          onEnquadrar={preview&&!removeImage?()=>setCrop(true):undefined}
+          onRemover={()=>{if(file){setFile(undefined);setFraming(entry?.framing??ENQUADRAMENTO_PADRAO);}else setRemoveImage(true);}}/>
+        <small className="muted">Privada. JPEG, PNG ou WebP; até 5 MiB.</small>
       {crop&&preview&&<EditorEnquadramento titulo="Enquadrar imagem" src={preview} inicial={framing} proporcao={1} onCancelar={()=>setCrop(false)} onConfirmar={value=>{setFraming(value);setCrop(false);}}/>}
-      {entry?.imagePath && (
-        <label className="cd-check">
-          <input
-            type="checkbox"
-            checked={removeImage}
-            onChange={(e) => {
-              setRemoveImage(e.target.checked);
-              setFile(undefined);
-            }}
-          />{" "}
-          Remover imagem do registro
-        </label>
-      )}
       </div>
       <div className="cd-editor-grade">
       <label>

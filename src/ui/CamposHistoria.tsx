@@ -3,6 +3,7 @@ import {CAMPOS_HISTORIA,CAMPOS_ORIGEM,LOCAIS_DA_HISTORIA} from '../ficha/campos'
 import {useConhecimento} from '../compendio/conhecimento';
 import {ESTABELECIMENTOS} from '../compendio/relacoes';
 import {SecaoNarrativa} from './SecaoNarrativa';
+import {ComboboxRegistro} from './ComboboxRegistro';
 type Historia=NonNullable<CharacterDraft['story']>;
 /** Adaptador da narrativa canônica da ficha; não copia raça, classe, nível ou identidade pública. */
 export function CamposHistoria({value,onChange}:{value:Historia;onChange:(h:Historia)=>void}){
@@ -12,15 +13,13 @@ export function CamposHistoria({value,onChange}:{value:Historia;onChange:(h:Hist
  const origem=(id:keyof Historia,label:string)=>{
   const ligacao=LOCAIS_DA_HISTORIA[id];
   if(!ligacao)return campo(id,label);
-  const escolhido=value[ligacao]??'',visivel=locais.find(l=>l.id===escolhido);
-  return <div key={id} className="vinculo-campo">
-   <label>{label}<input aria-label={label} maxLength={120} disabled={!!escolhido} placeholder="Texto livre" value={visivel?visivel.title:value[id]??''} onChange={e=>onChange({...value,[id]:e.target.value})}/></label>
-   {(locais.length>0||escolhido)&&<select aria-label={`Vincular ${label} a um local`} value={escolhido} onChange={e=>{const l=locais.find(x=>x.id===e.target.value);onChange({...value,[ligacao]:l?.id??'',[id]:l?l.title:''});}}>
-    <option value="">Ou escolher um local do Compêndio…</option>
-    {escolhido&&!visivel&&<option value={escolhido}>{value[id]||'Local indisponível'}</option>}
-    {locais.filter(l=>id!=='naturalidade'||!ESTABELECIMENTOS.includes(l.fields?.type??'')).map(l=><option key={l.id} value={l.id}>{l.title}</option>)}
-   </select>}
-  </div>;
+  const escolhidoId=value[ligacao]??'',visivel=locais.find(l=>l.id===escolhidoId);
+  // naturalidade não aceita estabelecimentos; só aparecem locais que a projeção já entrega a este usuário
+  const opcoes=locais.filter(l=>id!=='naturalidade'||!ESTABELECIMENTOS.includes(l.fields?.type??'')).map(l=>({id:l.id,title:l.title,detalhe:l.fields?.type}));
+  return <div key={id} className="vinculo-campo"><ComboboxRegistro rotulo={label} grupo="Locais cadastrados" texto={value[id]??''} opcoes={opcoes}
+   escolhido={escolhidoId?{id:escolhidoId,title:visivel?.title??(value[id]||'Local indisponível')}:null}
+   onEscolher={o=>onChange({...value,[ligacao]:o.id,[id]:o.title})}
+   onTexto={t=>onChange({...value,[ligacao]:'',[id]:t})}/></div>;
  };
  return <><SecaoNarrativa titulo="Origem e residência">{CAMPOS_ORIGEM.map(([id,label])=>origem(id,label))}</SecaoNarrativa><SecaoNarrativa titulo="História e vínculos pessoais"><div className="etapa-historia">{CAMPOS_HISTORIA.map(([id,label])=>campo(id,label,true))}{campo('observacoes','Observações',true)}</div></SecaoNarrativa></>;
 }
