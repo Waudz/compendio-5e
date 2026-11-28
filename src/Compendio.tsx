@@ -313,7 +313,7 @@ export function NpcFichaPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Ta
  const {active}=useCampaigns(),knowledge=useConhecimento(),previa=useModoJogador().ativa;const master=active?.role==='mestre'&&!previa;
  const npc=knowledge.items.find(x=>x.id===id&&x.category==='npc');
  const [fichando,setFichando]=useState<'editar'|'gerenciar'|null>(null);
- if(master&&!knowledge.loading&&!npc?.combatDefinitionId)return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent}/><Aviso t="Este NPC não tem ficha de combate vinculada."/></div>;
+ if(!knowledge.loading&&npc&&!npc.combatDefinitionId)return <RegistroCompendioPagina id={id} onOpenContent={onOpenContent}/>;
  return <PaginaFichaTecnica definitionId={master?npc?.combatDefinitionId:undefined} nome={npc?.title} retrato={npc?<ImagemRegistro entry={npc} tamanho={144} ampliar/>:undefined} carregando={knowledge.loading}
   memoria={`${active?.campaign.id}:npc:${id}`} onOpenContent={onOpenContent} semAcoes
   onEditarFicha={master&&npc?()=>setFichando('editar'):undefined}

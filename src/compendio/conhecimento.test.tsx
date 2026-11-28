@@ -271,7 +271,7 @@ describe("Compêndio unificado", () => {
     expect(within(previa).getByText("Contrabandista")).toBeTruthy();
     expect(previa.textContent).not.toMatch(/Edric|Nasceu|SEGREDO|História/);
     expect(within(previa).queryByRole("button",{name:'Mais ações do registro'})).toBeNull();
-    fireEvent.click(within(previa).getByRole('button',{name:'Expandir para página completa'}));
+    fireEvent.click(within(previa).getByRole('button',{name:'Maximizar'}));
     await waitFor(()=>expect([...document.querySelectorAll('.workspace-tab-title')].map(x=>x.textContent)).toContain('O Corvo'));
     expect(document.querySelector('.flexlayout__tabset_tabbar_inner')?.textContent).not.toContain('Edric');
     const [visto]=await codexDemo(false,"ca").list("ca");
@@ -403,8 +403,15 @@ describe("Compêndio unificado", () => {
     const [salvo] = await codex.list("ca"), propria = `custom-npc-${salvo.id}`;
     expect(salvo.combatDefinitionId).toBe(propria);
     expect((await codex.definitions!("ca")).map(d => [d.definitionId, d.baseId])).toEqual([[propria, "goblin"]]);
-    fireEvent.click(acaoCarta("Gerenciar ficha"));
-    expect(ficha().getByText("Ficha de criatura própria")).toBeTruthy();
+    // o mesmo registro passa a mostrar a ficha, aberta na aba Ficha, sem trocar de interface
+    const abas = () => within(screen.getByRole("navigation", { name: "Seções da ficha" })).getAllByRole("button").map(x => x.textContent);
+    await screen.findByRole("navigation", { name: "Seções da ficha" });
+    expect(abas()).toEqual(["Ficha", "Habilidades", "Inventário", "Identidade"]);
+    expect(screen.getByRole("region", { name: "Atributos" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
+    fireEvent.click(carta().getByRole("button", { name: "Mais ações da ficha" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Gerenciar ficha" }));
+    expect(await screen.findByText("Ficha de criatura própria")).toBeTruthy();
     const remover = () => ficha().getByRole("button", { name: "Remover ficha" }) as HTMLButtonElement;
     // escolher não exige marcar nada antes; nada muda até a confirmação no final
     expect(remover().disabled).toBe(false);
@@ -426,6 +433,12 @@ describe("Compêndio unificado", () => {
     expect(depois.combatDefinitionId).toBeUndefined();
     expect(await codex.definitions!("ca")).toEqual([]);
     expect(definir.mock.calls.at(-1)![4]).toMatchObject({ confirmar: true });
+    // sem ficha: o mesmo cabeçalho, direto na Identidade, sem barra de abas
+    await waitFor(() => expect(screen.queryByRole("navigation", { name: "Seções da ficha" })).toBeNull());
+    expect(await carta().findByRole("region", { name: "Resumo do NPC" })).toBeTruthy();
+    expect(carta().getByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
+    expect(await carta().findByText("Contrabandista")).toBeTruthy();
+    expect(carta().getByRole("button", { name: "Editar identidade" })).toBeTruthy();
     expect(acaoCarta("Adicionar ficha")).toBeTruthy();
   });
 
@@ -559,7 +572,7 @@ describe("Compêndio unificado", () => {
     expect((await codex.list('ca'))[0].vitalStatus).toBe('morto');
   });
 
-  it("NPC ganha 'Ver ficha' só com ficha de combate vinculada; a ficha reutiliza a criatura e mostra a identidade", async () => {
+  it("NPC com ficha de combate abre direto na ficha; a ficha reutiliza a criatura e mostra a identidade", async () => {
     // banco ainda sem a 0022: o vínculo antigo continua como era
     const codex: CodexApi = { ...codexDemo(true, "ca"), bancoDeNpcs: undefined, vidas: undefined, gravarVida: undefined, definirFichaNpc: undefined };
     await npc(codex);
@@ -571,9 +584,7 @@ describe("Compêndio unificado", () => {
     const janela = screen.getByRole("dialog", { name: "Ficha de combate de Edric Voss" });
     fireEvent.change(await within(janela).findByLabelText("Buscar monstro"), { target: { value: "goblin" } });
     fireEvent.click(await within(janela).findByRole("button", { name: "Vincular Goblin do Bestiário" }));
-    fireEvent.click(await carta().findByRole("button", { name: "Ver ficha" }));
-    // a ficha continua na mesma janela de consulta, com o botão de voltar à carta
-    expect(await screen.findByRole("button", { name: "Voltar à consulta anterior" })).toBeTruthy();
+    // vinculada a ficha, o registro já a mostra, sem botão intermediário
     const secoes = within(await screen.findByRole("navigation", { name: "Seções da ficha" }));
     expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Habilidades", "Inventário", "Identidade"]);
     expect(screen.getByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();

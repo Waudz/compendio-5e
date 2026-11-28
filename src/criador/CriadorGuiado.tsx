@@ -1,6 +1,6 @@
 import { pertencesDaFicha, RECUSA_SEM_INVENTARIO, temPertences } from "../npc/pertences";
 import { avisarConhecimento, useCodexApi, useConhecimento } from "../compendio/conhecimento";
-import { registroSpec } from "../compendio/navegacao";
+
 import { metodoPreservado, manualValido, type MetodoAtributos } from './atributos-2014';
 import { consumirItem } from "../ficha/inventarioAcoes";
 import { useVitais } from "../vitais/loja";
@@ -65,6 +65,9 @@ const erroDeAtributo = (e: unknown) => { const m = e instanceof Error ? e.messag
 /** Equipamento inicial da classe e da origem já confirmados (fichas de versão anterior não têm essa etapa). */
 const gruposCompletos = (d: CharacterDraft) => !modern2014(d) || (d.decisions.some(x => x.id === 'equipment-accepted' && x.optionIds.includes('yes')) && d.decisions.some(x => x.id === 'background-equipment' && x.optionIds.includes('accepted')));
 const pendente2014 = (sheet: { pending: string[] }, d: CharacterDraft) => sheet.pending.length > 0 || !gruposCompletos(d);
+
+// a Identidade de um NPC é o próprio registro dele no Compêndio, mostrado dentro da ficha
+const IdentidadeDoNpc = lazy(() => import("../compendio/Paginas").then(m => ({ default: ({ id, onOpenContent }: { id: string; onOpenContent: (s: TabSpec) => void }) => <m.RegistroCompendioPagina id={id} onOpenContent={onOpenContent} semFicha/> })));
 
 export function CriadorGuiado({ id, onOpenContent, initialView = false }: { id: string; onOpenContent: (s: TabSpec) => void; initialView?: boolean }) {
   const { user } = useAuth(), { active } = useCampaigns(), fichas = useFichas();
@@ -416,7 +419,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       <button type="button" className="btn-primary" onClick={editar}>Editar personagem</button></div>;
     const naoSalvo = sujo && !salvando && falhou.current === retrato;
     return <Suspense fallback={<div className="content"><p className="muted" role="status">Carregando ficha…</p></div>}>
-      <FichaJogo semCiclo={deNpc} identidade={deNpc ? <div className="ficha-identidade-npc"><p className="muted">A história deste NPC e o que os jogadores veem ficam na página dele no Compêndio.</p><button type="button" className="btn-secondary" onClick={() => onOpenContent(registroSpec(idReal, draft.name))}>Abrir no Compêndio</button></div> : <AbaIdentidade personagemId={idReal} story={draft.story} onStory={story=>mudarNaFicha({...draft,story})} identity={identity} source={origem} retrato={draft.portrait} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} transferir={transferir} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
+      <FichaJogo semCiclo={deNpc} identidade={deNpc ? <Suspense fallback={<p role="status">Carregando identidade…</p>}><IdentidadeDoNpc id={idReal} onOpenContent={onOpenContent}/></Suspense> : <AbaIdentidade personagemId={idReal} story={draft.story} onStory={story=>mudarNaFicha({...draft,story})} identity={identity} source={origem} retrato={draft.portrait} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} transferir={transferir} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
         onEditar={editar} onProgredir={() => { setMsg(null); setSubindo(true); }} podeConceder={mestre} moedas={configMoedas.pronto ? moedas : null}
         salvamento={<p className="muted ficha-salvamento" role="status" data-testid="estado-salvamento">{salvando ? "Salvando…" : conflito ? "Alterações não salvas: há um conflito." : naoSalvo ? "Não foi possível salvar." : sujo ? "Alterações pendentes…" : "Tudo salvo."}
           {naoSalvo && <>{" "}<button type="button" className="btn-secondary" onClick={() => void salvar(true)}>Tentar salvar de novo</button></>}</p>}

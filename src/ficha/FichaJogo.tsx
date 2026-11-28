@@ -17,7 +17,7 @@ import type { CharacterDraft } from "../rules/character-domain";
 import { useFecharMenu } from "../useFecharMenu";
 import type { TabSpec } from "../workspace";
 import { AbaFicha } from "./AbaFicha";
-import { CabecalhoFicha, TAMANHO_RETRATO_FICHA } from "./CabecalhoFicha";
+import { CabecalhoFicha, CartaEmbutidaContext, TAMANHO_RETRATO_FICHA } from "./CabecalhoFicha";
 import { historiaComLugares, useLugaresDoPersonagem } from "./lugares";
 import { AbaHabilidades, type FiltroHab } from "./AbaHabilidades";
 import { abaVizinha, useGestoAbas } from "./gestoAbas";
@@ -123,11 +123,12 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
 
   const origem = origem2014(draft.backgroundId)?.nome ?? label2014(draft.backgroundId);
   const [editandoRetrato, setEditandoRetrato] = useState(false);
+  const [encaixe, setEncaixe] = useState<HTMLElement | null>(null);
   const nomeExibido = draft.name.trim() || "Personagem sem nome";
   return <div ref={raiz} className="content ficha auth wide ficha-jogo sistema-dnd" data-testid="ficha-guiada-leitura" {...gesto}><div className="ficha-largura">
     <div className="eyebrow">FICHA DE PERSONAGEM · SRD 2014</div>
     <section className="ficha-cabecalho" aria-label="Resumo do personagem">
-      <CabecalhoFicha nome={nomeExibido}
+      <CabecalhoFicha nome={nomeExibido} encaixe={semCiclo && aba === "identidade" ? setEncaixe : undefined}
         retrato={<>{retratoValido(draft.portrait)
           // com imagem: tocar nela só amplia; trocar ou enquadrar é o botão separado
           ? <span className="ficha-retrato-caixa"><RetratoQuadrado tipo="personagem" tamanho={TAMANHO_RETRATO_FICHA} src={draft.portrait} ampliar={nomeExibido}/>
@@ -136,7 +137,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
         linhas={<>{draft.nickname?.trim() && <p className="identidade-alcunha"><em>{draft.nickname.trim()}</em></p>}
           <p className="ficha-linha-origem">{[raca, label2014(draft.classId) + (subclasse ? ` (${label2014(subclasse)})` : ""), origem].join(" · ")}</p>
           <p className="ficha-linha-nivel">Nível {draft.level}</p></>}
-        acoes={<><button type="button" className="ficha-botao" aria-label="Editar personagem" onClick={onEditar}><Pencil size={13} aria-hidden="true"/> Editar</button>
+        acoes={semCiclo && aba === "identidade" ? undefined : <><button type="button" className="ficha-botao" aria-label="Editar personagem" onClick={onEditar}><Pencil size={13} aria-hidden="true"/> Editar</button>
           <MenuAcoes nivel={{ maximo: draft.level >= 20, acao: onProgredir }} onRetrato={() => setEditandoRetrato(true)} ciclo={personagemId && !semCiclo && ciclo.disponivel ? (podeConceder ? { rotulo: "Gerenciar personagem", acao: () => ciclo.gerenciar(personagemId) } : { rotulo: "Excluir personagem", perigo: true, acao: () => ciclo.pedirRenuncia(personagemId) }) : undefined}/></>}/>
       <div className="ficha-numeros">
         <Indicador tipo="ca" rotulo="CA" valor={stats.ac + temp("ac")} extra={extra("ac")}/>
@@ -166,7 +167,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
       {aba === "ficha" && <AbaFicha {...propsAba} historia={historiaComLugares(draft.story ?? {}, lugares)}/>}
       {aba === "habilidades" && <AbaHabilidades {...propsAba} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
       {aba === "inventario" && <AbaInventario {...propsAba} usarItem={usarItem} transferir={transferir} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>}
-      {aba === "identidade" && identidade}
+      {aba === "identidade" && (semCiclo ? <CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider> : identidade)}
     </div>
     <p className="muted ficha-dado">Cálculos das regras SRD 5.1 (2014).</p>
   </div></div>;
