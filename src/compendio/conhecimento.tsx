@@ -1,4 +1,5 @@
 /** Contrato da projeção autorizada. Nunca carrega notes/meta privados para filtrar no cliente. */
+import type { InventarioDeNpc } from "../npc/InventarioNpc";
 import {
   createContext,
   useContext,
@@ -92,6 +93,11 @@ export type NotificationFeed={items:(CodexAviso&{title:string;category:CodexCate
 export type EdicaoVinculos = { referencias?:{token:string;data:EdicaoConhecimento}[]; estado?:{anterior:EstadoVitalidade;valor:EstadoVitalidade}; cargos?: { id: string; role: string }[]; remover: string[]; adicionar: { source: string | null; target: string | null; relation: NovoVinculo }[] };
 export interface CodexApi {
   edicaoAtomica?(): Promise<boolean>;
+  /** Inventário e moedas de NPC (0025), só do mestre. */
+  inventarioNpc?(): Promise<boolean>;
+  lerInventarioNpc?(cid: string, noteId: string): Promise<InventarioDeNpc>;
+  salvarInventarioNpc?(cid: string, noteId: string, version: number, items: InventarioDeNpc["items"], coins: InventarioDeNpc["coins"]): Promise<InventarioDeNpc>;
+  retirarDoNpc?(cid: string, noteId: string, alvo: { item?: string; moeda?: string }, quantidade: number, operacao: string, personagem?: string): Promise<InventarioDeNpc>;
   /** Cargos, hierarquia de locais e naturalidade/residência dos personagens (0024). Falso enquanto não aplicada. */
   identidade?(): Promise<boolean>;
   lugares?(cid: string, characterId: string): Promise<LugarDoPersonagem[]>;
@@ -216,6 +222,20 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     setCombatSheet: async (cid, id, version, definitionId) => {
       await exigirBanco();
       semErro(await client.rpc("codex_set_combat_sheet", { p_campaign: cid, p_entry: id, p_version: version, p_definition_id: definitionId }));
+    },
+    inventarioNpc: async () => { const r = await client.rpc("codex_npc_inventory_capability"); return !r.error && r.data === true; },
+    lerInventarioNpc: async (cid, noteId) => {
+      const r = await client.from("codex_npc_inventory").select("items, coins, version").eq("campaign_id", cid).eq("note_id", noteId).maybeSingle();
+      if (r.error) throw Error(ERRO_CODEX);
+      return (r.data ?? { items: [], coins: {}, version: 0 }) as InventarioDeNpc;
+    },
+    salvarInventarioNpc: async (cid, noteId, version, items, coins) => conferir(await client.rpc("codex_npc_inventory_save", { p_campaign: cid, p_note: noteId, p_version: version, p_items: items, p_coins: coins })) as InventarioDeNpc,
+    retirarDoNpc: async (cid, noteId, alvo, quantidade, operacao, personagem) => {
+      const r = await client.rpc("codex_npc_inventory_take", { p_campaign: cid, p_note: noteId, p_item: alvo.item ?? null, p_coin: alvo.moeda ?? null, p_quantity: quantidade, p_operation: operacao, p_character: personagem ?? null });
+      const m = (r.error as { message?: string } | null)?.message ?? "";
+      if (m.includes("quantidade_insuficiente")) throw Error("O NPC não tem mais essa quantidade. A lista foi atualizada.");
+      if (m.includes("destino_invalido")) throw Error("Este personagem não tem ficha para receber o item. Nada foi retirado.");
+      return conferir(r) as InventarioDeNpc;
     },
     identidade: async () => { const r = await client.rpc("codex_identity_capability"); return !r.error && r.data === true; },
     lugares: async (cid, personagem) => conferir(await client.rpc("codex_character_places", { p_campaign: cid, p_character: personagem })) as LugarDoPersonagem[],

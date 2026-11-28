@@ -329,4 +329,12 @@
   .ficha-cabecalho .ficha-acoes { grid-column: 1 / -1; grid-row: 1; justify-self: end; }
   .ficha-cabecalho .ficha-acoes:empty { display: none; }
 }
+.npc-itens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.npc-itens > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 0; }
+.npc-item-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.inventario-npc .npc-item-acoes input[type=number] { width: 72px; margin: 0; }
+.inventario-npc .npc-item-acoes select { width: auto; max-width: 160px; margin: 0; }
+.inventario-npc .npc-item-acoes button, .inventario-npc .npc-itens button { width: auto; margin: 0; }
+.inventario-npc .npc-item-acoes label.check { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; margin: 0; width: auto; font-size: 12px; }
+.inventario-npc .npc-item-acoes label.check input { width: auto; margin: 0; }
 

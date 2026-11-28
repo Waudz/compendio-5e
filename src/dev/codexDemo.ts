@@ -1,4 +1,5 @@
 /** Somente demonstração isolada; a autorização de produção é SQL (0017), não este adaptador. */
+import type { InventarioDeNpc } from "../npc/InventarioNpc";
 import type { CodexApi, CodexLink, Conhecimento } from "../compendio/conhecimento";
 import type { LinhaDefinicao } from "../compendio/definicoes";
 import type { Secao } from "../compendio/ficha";
@@ -80,9 +81,34 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     if (!e || (version !== undefined && e.version !== version)) throw Error("Conflito de versão.");
     return e;
   };
+  type Guardado = InventarioDeNpc & { noteId: string; operacoes: string[] };
+  const invs = () => parse<Guardado>(key + ":npcinv");
+  const lerInv = (noteId: string) => { const g = invs().find((x) => x.noteId === noteId); return g ? { items: g.items, coins: g.coins, version: g.version, operacoes: g.operacoes } : { items: [], coins: {}, version: 0, operacoes: [] as string[] }; };
+  const gravarInv = (noteId: string, v: InventarioDeNpc, operacoes: string[]) => { store(key + ":npcinv", [...invs().filter((x) => x.noteId !== noteId), { noteId, ...v, operacoes }]); return { items: v.items, coins: v.coins, version: v.version, operacoes }; };
   const api:CodexApi = {
     edicaoAtomica: async()=>true,
     identidade: async()=>true,
+    inventarioNpc: async()=>true,
+    lerInventarioNpc: async (cid, noteId) => { check(); scope(cid); return lerInv(noteId); },
+    salvarInventarioNpc: async (cid, noteId, version, items, coins) => {
+      check(); scope(cid);
+      const atual = lerInv(noteId);
+      if (atual.version !== version) throw Error("Outra sessão alterou este registro. Recarregue antes de salvar.");
+      return gravarInv(noteId, { items, coins, version: version + 1 }, atual.operacoes);
+    },
+    retirarDoNpc: async (cid, noteId, alvo, quantidade, operacao) => {
+      check(); scope(cid);
+      const atual = lerInv(noteId);
+      if (atual.operacoes.includes(operacao)) return lerInv(noteId);
+      if (alvo.item) {
+        const i = atual.items.find((x) => x.id === alvo.item);
+        if (!i || i.quantity < quantidade) throw Error("O NPC não tem mais essa quantidade. A lista foi atualizada.");
+        return gravarInv(noteId, { items: atual.items.flatMap((x) => x.id !== alvo.item ? [x] : x.quantity === quantidade ? [] : [{ ...x, quantity: x.quantity - quantidade }]), coins: atual.coins, version: atual.version + 1 }, [...atual.operacoes, operacao]);
+      }
+      const tem = (atual.coins as Record<string, number>)[alvo.moeda!] ?? 0;
+      if (tem < quantidade) throw Error("O NPC não tem mais essa quantidade. A lista foi atualizada.");
+      return gravarInv(noteId, { items: atual.items, coins: { ...atual.coins, [alvo.moeda!]: tem - quantidade }, version: atual.version + 1 }, [...atual.operacoes, operacao]);
+    },
     lugares: async (cid, personagem) => { scope(cid); return links().filter((l) => l.source === personagem && (l.kind === "originates" || l.kind === "resident") && (master || l.byOwner || l.revealed))
       .map((l) => { const alvo = read().find((x) => x.id === l.target); return { kind: l.kind as "originates" | "resident", locationId: l.target, title: alvo && (master ? alvo.title : alvo.visible ? publicTitle(alvo) : undefined) }; }); },
     definirLugar: async (cid, personagem, kind, local) => {

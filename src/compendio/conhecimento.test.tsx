@@ -545,7 +545,7 @@ describe("Compêndio unificado", () => {
     // a ficha continua na mesma janela de consulta, com o botão de voltar à carta
     expect(await screen.findByRole("button", { name: "Voltar à consulta anterior" })).toBeTruthy();
     const secoes = within(await screen.findByRole("navigation", { name: "Seções da ficha" }));
-    expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Habilidades", "Identidade"]);
+    expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Habilidades", "Inventário", "Identidade"]);
     expect(screen.getByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Atributos" })).toBeTruthy();
     fireEvent.click(secoes.getByRole("button", { name: "Identidade" }));

@@ -14,6 +14,7 @@ import type { Monstro } from "../catalogue/sistemas/dnd5e-2014/esquemas";
 import type { TabSpec } from "../workspace";
 import { Modal } from "../ui/Modal";
 import { novaOperacao } from "../vitais/vitais";
+import { useBancoDeInventarioNpc, type ItemDeNpc } from "./InventarioNpc";
 import { avisarVida, idDaCriaturaPropria, tipoDeFicha, type NovaFichaDeNpc } from "./estado";
 
 const NOMES = { nenhuma: "Sem ficha", personagem: "Ficha de personagem", criatura: "Ficha de criatura própria", referencia: "Vínculo com uma criatura compartilhada do Bestiário" } as const;
@@ -29,7 +30,7 @@ export function FichaDoNpc({ entry, onFechar, onOpenContent, iniciarEditando = f
   const [pendente, setPendente] = useState<{ nova: NovaFichaDeNpc; resumo: string } | null>(null);
   const [passo, setPasso] = useState<"inicio" | "modelo">("inicio");
   const [editor, setEditor] = useState<{ inicial: Definicao; titulo: string; base?: string; propria: boolean } | null>(null);
-  const operacao = useRef(novaOperacao());
+  const operacao = useRef(novaOperacao()), guardaInventario = useBancoDeInventarioNpc();
   const bloqueado = ocupado;
   const escolher = (nova: NovaFichaDeNpc, resumo: string) => { if (perde) setPendente({ nova, resumo }); else void aplicar(nova); };
   const AVISO_PERDA = "A ficha atual sai do NPC (uma cópia privada, fora do aplicativo, fica guardada por 30 dias). Nome, retrato, história, vínculos e inventário do NPC continuam.";
@@ -39,13 +40,23 @@ export function FichaDoNpc({ entry, onFechar, onOpenContent, iniciarEditando = f
     setOcupado(true); setErro(null);
     try {
       let revisao: number | undefined;
+      let daFicha: { items: ItemDeNpc[]; coins: Record<string, number> } | null = null;
       if (tipo === "personagem") {
         const atual = await fichas?.carregar(entry.id);
         if (!atual?.ok || !atual.data) throw Error("Não foi possível ler a ficha atual. Nada foi alterado.");
         revisao = atual.data.ficha.revision;
+        const d = atual.data.ficha.draft;
+        daFicha = { items: (d.inventory ?? []).map(i => ({ id: i.id, itemId: i.itemId, quantity: i.quantity, equipped: !!i.equipped, origin: i.origin, ...(i.customName ? { customName: i.customName } : {}) })), coins: Object.fromEntries(Object.entries(d.currency ?? {}).filter(([, v]) => typeof v === "number" && v > 0)) as Record<string, number> };
+        // com itens na ficha e sem onde guardá-los, a troca não acontece: nada se perde em silêncio
+        if (nova?.tipo === "criatura" && daFicha.items.length && !guardaInventario) throw Error("Esta ficha tem itens. O banco precisa da atualização 0025 para mantê-los no NPC ao trocar a ficha. Nada foi alterado.");
       }
       await api.definirFichaNpc(active.campaign.id, entry.id, entry.version, nova, { operacao: operacao.current, revisao, confirmar });
       operacao.current = novaOperacao();
+      if (nova?.tipo === "criatura" && daFicha && guardaInventario && api.salvarInventarioNpc && (daFicha.items.length || Object.keys(daFicha.coins).length)) {
+        const antes = await api.lerInventarioNpc!(active.campaign.id, entry.id);
+        const ids = new Set(antes.items.map(i => i.id));
+        await api.salvarInventarioNpc(active.campaign.id, entry.id, antes.version, [...antes.items, ...daFicha.items.filter(i => !ids.has(i.id))], { ...daFicha.coins, ...antes.coins });
+      }
       avisarConhecimento(); avisarRegistros(); avisarVida();
       onFechar();
       return true;
