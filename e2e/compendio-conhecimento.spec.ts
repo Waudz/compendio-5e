@@ -101,16 +101,19 @@ test("Compêndio: mestre cria local e revela somente a descrição autorizada ao
   await editor.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(editor).toBeHidden();
   await expect(page.getByRole("heading", { name: "Porto E2E", exact: true })).toBeVisible();
-  // consulta limpa; o registro nasce secreto; "Revelar tudo" + salvar publica sem as notas privadas
+  // consulta limpa; o registro nasce desconhecido; o nível "Conhecido" publica sem as notas privadas
   await expect(page.locator(".cd-record-page .cd-eye")).toHaveCount(0);
-  await page.getByRole("button", { name: "Mais ações do registro", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Gerenciar conhecimento", exact: true }).click();
-  await expect(page.getByRole("switch", { name: "Registro conhecido" })).not.toBeChecked();
-  await page.getByRole("button", { name: "Revelar tudo", exact: true }).click();
+  await page.getByRole("button", { name: "Gerenciar conhecimento", exact: true }).click();
+  const janela = page.getByRole("dialog", { name: "Gerenciar conhecimento", exact: true });
+  await expect(janela.getByRole("radio", { name: "Desconhecido", exact: true })).toBeChecked();
+  await janela.getByRole("radio", { name: "Conhecido", exact: true }).check();
+  await expect(janela.getByRole("region", { name: "O que o jogador vê" })).not.toContainText("SEGREDO NÃO PUBLICÁVEL");
   await expectNoHorizontalOverflow(page);
   const manageAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(manageAxe.violations).toEqual([]);
-  await page.getByRole("button", { name: "Salvar conhecimento", exact: true }).click();
+  await info.attach("gerenciar-conhecimento", { body: await page.screenshot({ path: info.outputPath("gerenciar.png") }), contentType: "image/png" });
+  await janela.getByRole("button", { name: "Salvar conhecimento", exact: true }).click();
+  await expect(janela).toBeHidden();
   await page.getByRole('button',{name:celular(page)?'Menu':'Abrir menu global',exact:true}).click();
   await page.getByRole('button',{name:'Ver como jogador',exact:true}).click();
   await navigate(page,'Compêndio');await area(page,'Campanha');await page.getByRole('button',{name:/^Locais /}).click();
