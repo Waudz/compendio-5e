@@ -10,7 +10,7 @@ import {useModoJogador} from "../modoJogador";
 import {FichaDoNpc} from '../npc/FichaDoNpc';
 import {ControleVital} from '../npc/ControleVital';
 import {temFicha,useBancoDeNpcs} from '../npc/estado';
-import {FilePlus2} from 'lucide-react';
+import {FilePlus2,Backpack} from 'lucide-react';
 import {useCiclo} from '../CicloPersonagens';
 import {useJogadoresCampanha} from "../jogadoresCampanha";
 import {useContext,useEffect,useMemo,useRef,useState,lazy,Suspense} from 'react';
@@ -31,7 +31,8 @@ import {EditorConhecimento,RegistrarDescoberta} from './RegistrosCampanha';
 import {VisaoRegistro,ImagemRegistro} from './VisaoRegistro';
 import {JanelaDeConhecimento} from './GerenciarConhecimento';
 import {nivelDe,rotuloDoNivel} from './niveis';
-import {EntregarItem} from './EntregarItem';
+import {JanelaDePosse,temPosse} from './PosseDaDescoberta';
+import {VinculosDoDiario} from './VinculosDoDiario';
 import {ListaVinculos,NovoVinculoBotao,useVinculos,type ControlesVinculo} from './Vinculos';
 import {CabecalhoFicha,CartaEmbutidaContext} from '../ficha/CabecalhoFicha';
 import '../ficha/ficha.css';
@@ -74,7 +75,7 @@ function useDivulgacao(vinculos:ReturnType<typeof useVinculos>){
  return {busy,error,revelar,executar,controlesVinculo};
 }
 export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complemento}:{id:string;onOpenContent:(s:TabSpec)=>void;/** Já está dentro da ficha deste registro. */semFicha?:boolean;/** Informações de apoio mostradas ao fim da carta. */complemento?:ReactNode}){
- const data=useLinhasCampanha(),{active}=useCampaigns(),[edit,setEdit]=useState(false),[error,setError]=useState(''),[gerenciando,setGerenciando]=useState(false),[escolhendo,setEscolhendo]=useState(false);
+ const data=useLinhasCampanha(),{active}=useCampaigns(),[edit,setEdit]=useState(false),[error,setError]=useState(''),[gerenciando,setGerenciando]=useState(false),[escolhendo,setEscolhendo]=useState(false),[posse,setPosse]=useState(false);
  const vinculos=useVinculos(id,data),acoes=useDivulgacao(vinculos),semDefinicoes=useDefinicoes().indisponivel;
  const row=data.rows.find(r=>r.entry?.id===id),entry=row?.entry;
  const bancoDeNpcs=useBancoDeNpcs(),[fichando,setFichando]=useState(false);
@@ -112,14 +113,15 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const botoes=master?<>
   {(embutida||npcComCabecalho)&&<button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> Editar</button>}
   {ficha&&<button type="button" className="btn-primary" onClick={()=>onOpenContent(ficha)}><ClipboardList size={14} aria-hidden="true"/> Ver ficha</button>}
-  {entry.category==='item'&&entry.definitionId&&<EntregarItem definitionId={entry.definitionId} nome={entry.title} nomeAparente={entry.fields?.nickname}/>}
+  {temPosse(entry)&&<button type="button" className="btn-secondary" onClick={()=>setPosse(true)}><Backpack size={14} aria-hidden="true"/> Entregar ou gerenciar posse</button>}
   <MenuDeAcoes rotulo="Mais ações do registro" acoes={menu}/>
  </>:undefined;
  const conteudo=<>
  {(error||acoes.error||vinculos.error)&&<Aviso erro t={error||acoes.error||vinculos.error!}/>}
  {master&&<p className="cd-nivel"><span>Conhecimento dos jogadores: {rotuloDoNivel(nivelDe(entry),entry.category)}</span><button type="button" className="btn-link" onClick={()=>setGerenciando(true)}>Gerenciar conhecimento</button></p>}
- <VisaoRegistro entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={complemento}/>
+ <VisaoRegistro entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{complemento}</>}/>
  {master&&gerenciando&&<JanelaDeConhecimento id={id} onFechar={()=>setGerenciando(false)} onSalvo={vinculos.reload}/>}
+ {posse&&<JanelaDePosse id={id} onFechar={()=>setPosse(false)}/>}
  {fichando&&<FichaDoNpc entry={entry} onFechar={()=>setFichando(false)} onOpenContent={onOpenContent}/>}
  {escolhendo&&<Modal titulo={`Ficha de combate de ${entry.title}`} onFechar={()=>setEscolhendo(false)} largura={520}>
    <p className="muted">Reutiliza uma criatura do Bestiário ou criada nesta campanha. Os jogadores não recebem a ficha.</p>

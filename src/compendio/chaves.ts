@@ -16,7 +16,7 @@ export function gruposDeChaves(e: Conhecimento): GrupoChaves[] {
     { id: 'descricao', titulo: 'Descrição', chaves: [...um('rumor'), ...(deBlocos(e.description ?? []).trim() ? [{ k: 'description', l: 'Descrição' }] : []), ...preenchidos(false)] },
     { id: 'detalhes', titulo: 'Detalhes', chaves: preenchidos(true) },
     { id: 'ficha', titulo: 'Propriedades', chaves: e.category === 'monster' ? [] : (e.sheet ?? []).map(s => ({ k: 'sheet:' + s.k, l: s.l })) },
-    { id: 'posse', titulo: 'Posse', chaves: e.category === 'item' ? [{ k: 'holders', l: 'Quem está com o item' }] : [] },
+    { id: 'posse', titulo: 'Posse', chaves: e.category === 'item' || (e.category === 'discovery' && e.objectDefinitionId) ? [{ k: 'holders', l: 'Quem está com o item' }] : [] },
   ];
   return grupos.filter(g => g.chaves.length > 0);
 }

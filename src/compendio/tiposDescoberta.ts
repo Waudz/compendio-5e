@@ -1,0 +1,33 @@
+/** Tipos de Descoberta. O tipo decide se ela é um objeto (tem posse e quantidade, que vêm dos inventários) ou informação. */
+import { srdItemPadrao } from '../catalogue/srd-2014-items';
+
+export const TIPOS_FISICOS = ['Carta', 'Mapa', 'Livro', 'Diário encontrado', 'Documento', 'Item mágico', 'Artefato', 'Objeto relevante'] as const;
+export const TIPOS_INFORMATIVOS = ['Pista', 'Rumor', 'Segredo'] as const;
+export const TIPOS_DESCOBERTA: readonly string[] = [...TIPOS_FISICOS, ...TIPOS_INFORMATIVOS];
+export const TIPO_PADRAO = 'Documento';
+/** Valores gravados antes desta versão. O registro não é regravado: só é lido com o nome atual. */
+const ANTIGOS: Record<string, string> = { Item: 'Objeto relevante', 'Informação': 'Pista', Outra: 'Pista' };
+
+export const normalizarTipo = (tipo?: string) => tipo ? ANTIGOS[tipo] ?? tipo : undefined;
+export const ehFisico = (tipo?: string) => !!tipo && (TIPOS_FISICOS as readonly string[]).includes(tipo);
+
+type Descoberta = { category: string; fields?: Record<string, string>; definitionId?: string; revealed?: string[] };
+/** O mestre (que recebe a lista do que está liberado) sempre tem um tipo. Para o jogador, sem o tipo liberado não há tipo. */
+export function tipoDaDescoberta(e: Descoberta): string | undefined {
+  const gravado = normalizarTipo(e.fields?.type);
+  if (gravado) return gravado;
+  if (!e.revealed) return undefined;
+  if (e.category !== 'item') return 'Pista';
+  const item = e.definitionId ? srdItemPadrao(e.definitionId) : undefined;
+  if (item?.raridade === 'artifact') return 'Artefato';
+  return item && ['magico', 'pocao', 'pergaminho'].includes(item.categoria) ? 'Item mágico' : 'Objeto relevante';
+}
+
+export const FILTROS_DESCOBERTA = ['Todas', 'Itens', 'Documentos', 'Pistas', 'Rumores', 'Segredos'] as const;
+const GRUPOS: Record<string, string> = { 'Item mágico': 'Itens', Artefato: 'Itens', 'Objeto relevante': 'Itens', Carta: 'Documentos', Mapa: 'Documentos', Livro: 'Documentos', 'Diário encontrado': 'Documentos', Documento: 'Documentos', Pista: 'Pistas', Rumor: 'Rumores', Segredo: 'Segredos' };
+/** Grupo do filtro; sem tipo conhecido, o registro aparece só em "Todas". */
+export const grupoDaDescoberta = (tipo?: string) => tipo ? GRUPOS[tipo] : undefined;
+
+export const slugDoTipo = (tipo: string) => tipo.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replaceAll(' ', '-');
+/** O identificador do objeto criado para uma Descoberta carrega o tipo: o inventário mostra a mesma imagem padrão. */
+export const idDeObjeto = (tipo: string) => `custom-desc-${slugDoTipo(tipo)}-${crypto.randomUUID()}`;

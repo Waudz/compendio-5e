@@ -44,7 +44,7 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
   if (kind === "secao" && id === "campanhas") return <div className="content"><CampaignsPanel onOpen={onOpen}/></div>;
   if (kind === "secao" && (id === "planejamento" || id.startsWith("planejamento:"))) return <PlanningPanel initialBoardId={id.startsWith("planejamento:") ? id.slice("planejamento:".length) : undefined} onOpenContent={onOpenContent}/>;
   if (kind === "secao" && id === "diario") return <DiarioPanel onOpenContent={onOpenContent}/>;
-  if (kind === "documento") return <RegistroPagina id={id}/>;
+  if (kind === "documento") return <RegistroPagina id={id} onOpenContent={onOpenContent}/>;
   if (kind === "ficha") return <FichaRoteada id={id} onOpenContent={onOpenContent}/>;
   if (kind === "item") return <ItemPagina id={id} onOpenContent={onOpenContent}/>;
   if (kind === "magia") return <MagiaPagina id={id} onOpenContent={onOpenContent}/>;

@@ -322,6 +322,34 @@ describe("Compêndio unificado", () => {
     expect(await codexDemo(false, "ca").list("ca")).toEqual([]);
     fireEvent.click(janela().getByRole("button", { name: "Cancelar" }));
   });
+  it("Descobertas: tipo válido por padrão; objeto ganha posse sem cadastro duplo; vínculo com o Diário não chega ao jogador oculto", async () => {
+    const codex = codexDemo(true, "ca");
+    await mount("mestre", codex);
+    fireEvent.click(portal("Descobertas"));
+    fireEvent.click(await screen.findByRole("button", { name: "Novo registro" }));
+    const editor = () => within(screen.getByRole("dialog", { name: "Novo registro" }));
+    expect((editor().getByRole("combobox", { name: "Tipo de descoberta" }) as HTMLSelectElement).value).toBe("Documento");
+    fireEvent.change(editor().getByLabelText("Nome"), { target: { value: "Carta de Thamlin" } });
+    fireEvent.change(editor().getByRole("combobox", { name: "Tipo de descoberta" }), { target: { value: "Carta" } });
+    fireEvent.click(editor().getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Novo registro" })).toBeNull());
+    expect((await codex.list("ca"))[0]).toMatchObject({ category: "discovery", visible: false, fields: { type: "Carta" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Entregar ou gerenciar posse" }));
+    await screen.findByRole("dialog", { name: "Posse de Carta de Thamlin" });
+    const posse = () => within(screen.getByRole("dialog", { name: "Posse de Carta de Thamlin" }));
+    fireEvent.click(await posse().findByRole("button", { name: "Criar o objeto desta Descoberta" }));
+    await posse().findByText("Ninguém está com este objeto.");
+    const [comObjeto] = await codex.list("ca");
+    expect(comObjeto.objectDefinitionId).toMatch(/^custom-desc-carta-/);
+    expect((await codex.definitions!("ca")).map(d => d.definitionId)).toEqual([comObjeto.objectDefinitionId]);
+    expect(await codex.list("ca")).toHaveLength(1);
+    fireEvent.click(posse().getAllByRole("button", { name: "Fechar" }).at(-1)!);
+    expect(await codexDemo(false, "ca").list("ca")).toEqual([]);
+    const pista = await codex.save("ca", null, 0, { category: "discovery", systemId: "dnd5e-2014", title: "Pegadas", fields: { type: "Pista" } });
+    await codex.vincularDiario!("ca", pista, "diario-1", true);
+    expect(await codex.vinculosDeDiario!("ca")).toEqual([expect.objectContaining({ entryId: pista, diaryId: "diario-1" })]);
+    expect(await codexDemo(false, "ca").vinculosDeDiario!("ca")).toEqual([]);
+  });
   it("filtro do mestre por conhecimento combina com a pesquisa; o jogador não o recebe", async () => {
     const codex = codexDemo(true, "ca");
     const a = await npc(codex);

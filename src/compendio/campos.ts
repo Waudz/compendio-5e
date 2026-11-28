@@ -1,17 +1,17 @@
 /** Campos narrativos opcionais (só o nome é obrigatório). Vínculos entre registros usam IDs na tabela de relações. */
 import type { CodexCategoria } from './conhecimento';
 
-export type Campo = { id: string; label: string; long?: boolean; opcoes?: readonly string[]; ajuda?: string; /** Só é gravado com a 0026. */ banco0026?: boolean; /** Fora do formulário; o valor antigo é preservado e continua visível a quem já o via. */ legado?: boolean };
-export const TIPOS_DESCOBERTA = ['Item', 'Mapa', 'Documento', 'Informação', 'Outra'] as const;
+export type Campo = { id: string; label: string; long?: boolean; opcoes?: readonly string[]; ajuda?: string; /** Só é gravado com a 0026. */ banco0026?: boolean; /** No formulário só quando já está preenchido. */ sePreenchido?: boolean; /** Fora do formulário; o valor antigo é preservado e continua visível a quem já o via. */ legado?: boolean };
+import { TIPOS_DESCOBERTA } from './tiposDescoberta';
 const historia: Campo = { id: 'history', label: 'História', long: true };
 const descoberta: Campo[] = [
-  { id: 'nickname', label: 'Nome provisório' },
-  { id: 'provisional', label: 'Descrição provisória', long: true },
+  { id: 'nickname', label: 'Nome provisório', ajuda: 'Como os jogadores a chamam enquanto o nome continua oculto.' },
   { id: 'type', label: 'Tipo de descoberta', opcoes: TIPOS_DESCOBERTA },
-  { id: 'origin', label: 'Origem' },
-  { id: 'context', label: 'Contexto', long: true },
-  { id: 'purpose', label: 'Finalidade', long: true },
-  historia,
+  { sePreenchido: true, id: 'provisional', label: 'Descrição provisória', long: true },
+  { sePreenchido: true, id: 'origin', label: 'Origem' },
+  { sePreenchido: true, id: 'context', label: 'Contexto', long: true },
+  { sePreenchido: true, id: 'purpose', label: 'Finalidade', long: true },
+  { ...historia, sePreenchido: true },
 ];
 export const TIPOS_LOCAL = ['Plano', 'Mundo', 'Continente', 'Região', 'Reino', 'Ilha', 'Floresta', 'Montanha', 'Rio', 'Lago', 'Deserto', 'Caverna', 'Cidade', 'Vila', 'Aldeia', 'Povoado', 'Bairro', 'Distrito', 'Rua', 'Praça', 'Taverna', 'Bar', 'Hospedaria', 'Loja', 'Oficina', 'Castelo', 'Fortaleza', 'Torre', 'Templo', 'Residência', 'Ruína', 'Masmorra', 'Acampamento', 'Esconderijo', 'Outro'] as const;
 const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
@@ -43,10 +43,4 @@ const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
 };
 const nomeConhecido: Campo = { id: 'knownName', label: 'Nome conhecido', banco0026: true, ajuda: 'Como os jogadores chamam este registro enquanto o nome verdadeiro está oculto (ex.: só o primeiro nome).' };
 const rumor: Campo = { id: 'rumor', label: 'Rumor', long: true, banco0026: true, ajuda: 'O que se comenta. É independente da descrição: nada é copiado dela.' };
-export const CAMPOS = Object.fromEntries(Object.entries(CAMPOS_DA_CATEGORIA).map(([categoria, campos]) => [categoria, [nomeConhecido, rumor, ...campos]])) as Record<CodexCategoria, Campo[]>;
-/** Filtro da categoria Descobertas, a partir apenas do que a projeção autorizada trouxe. */
-export const FILTROS_DESCOBERTA = ['Todos', 'Itens', 'Mapas', 'Documentos', 'Informações', 'Outras'] as const;
-export function filtroDaDescoberta(categoria: string, tipo?: string): string {
-  const porTipo: Record<string, string> = { Item: 'Itens', Mapa: 'Mapas', Documento: 'Documentos', 'Informação': 'Informações', Outra: 'Outras' };
-  return (tipo && porTipo[tipo]) || (categoria === 'item' ? 'Itens' : 'Outras');
-}
+export const CAMPOS = Object.fromEntries(Object.entries(CAMPOS_DA_CATEGORIA).map(([categoria, campos]) => [categoria, categoria === 'discovery' || categoria === 'item' ? campos : [nomeConhecido, rumor, ...campos]])) as Record<CodexCategoria, Campo[]>;

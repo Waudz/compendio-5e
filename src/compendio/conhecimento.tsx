@@ -97,7 +97,12 @@ export type CodexLink = {
 };
 export type NotificationFeed={items:(CodexAviso&{title:string;category:CodexCategoria})[];unread:number;discoveries:number};
 export type EdicaoVinculos = { referencias?:{token:string;data:EdicaoConhecimento}[]; estado?:{anterior:EstadoVitalidade;valor:EstadoVitalidade}; cargos?: { id: string; role: string }[]; remover: string[]; adicionar: { source: string | null; target: string | null; relation: NovoVinculo }[] };
+export type VinculoDeDiario = { entryId: string; diaryId: string; entryTitle: string; diaryTitle: string };
 export interface CodexApi {
+  /** Objeto de inventário de uma Descoberta e vínculos com o Diário (0026). */
+  definirObjeto?(cid: string, id: string, version: number, definitionId: string | null): Promise<void>;
+  vinculosDeDiario?(cid: string): Promise<VinculoDeDiario[]>;
+  vincularDiario?(cid: string, entryId: string, diaryId: string, ligado: boolean): Promise<void>;
   edicaoAtomica?(): Promise<boolean>;
   /** Nível guardado, Rumor, nome conhecido, objeto e Diário de Descobertas (0026). Falso enquanto não aplicada. */
   compendio?(): Promise<boolean>;
@@ -264,6 +269,9 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       return conferir(r) as InventarioDeNpc & { encounterVersion: number };
     },
     compendio: async () => { const r = await client.rpc("codex_compendium_capability"); return !r.error && r.data === true; },
+    definirObjeto: async (cid, id, version, definitionId) => semErro(await client.rpc("codex_discovery_object", { p_campaign: cid, p_entry: id, p_version: version, p_definition_id: definitionId })),
+    vinculosDeDiario: async (cid) => conferir(await client.rpc("codex_diary_links_for", { p_campaign: cid })) as VinculoDeDiario[],
+    vincularDiario: async (cid, entryId, diaryId, ligado) => semErro(await client.rpc("codex_diary_link", { p_campaign: cid, p_entry: entryId, p_diary: diaryId, p_linked: ligado })),
     identidade: async () => { const r = await client.rpc("codex_identity_capability"); return !r.error && r.data === true; },
     lugares: async (cid, personagem) => conferir(await client.rpc("codex_character_places", { p_campaign: cid, p_character: personagem })) as LugarDoPersonagem[],
     definirLugar: async (cid, personagem, kind, local) => {

@@ -3,7 +3,9 @@ import { codexDemo } from '../dev/codexDemo';
 import { memoryStorage } from '../testUtils';
 import { alternarChaves, gruposDeChaves } from './chaves';
 import { nivelDe, niveisDe, presetDe, tituloAutorizado } from './niveis';
-import { CAMPOS, filtroDaDescoberta } from './campos';
+import { CAMPOS } from './campos';
+import { ehFisico, grupoDaDescoberta, tipoDaDescoberta } from './tiposDescoberta';
+import { imagemDeObjetoDeDescoberta, imagemDoTipo } from './imagensDescoberta';
 import { montarRelacao, agruparVinculos } from './relacoes';
 import { secoesDoItem, secoesDoMonstro } from './ficha';
 import { srdItem } from '../catalogue/srd-2014-items';
@@ -59,9 +61,19 @@ describe('campos, relações e ficha herdada', () => {
   it('campos aprovados por categoria', () => {
     expect(CAMPOS.npc.map(c => c.id)).toEqual(['knownName', 'rumor', 'nickname', 'race', 'occupation', 'birthplace', 'residence', 'history']);
     expect(CAMPOS.organization.map(c => c.id)).toEqual(['knownName', 'rumor', 'nickname', 'type', 'headquarters', 'history']);
-    expect(filtroDaDescoberta('discovery', 'Mapa')).toBe('Mapas');
-    expect(filtroDaDescoberta('item')).toBe('Itens');
-    expect(filtroDaDescoberta('discovery')).toBe('Outras');
+    expect(CAMPOS.discovery.map(c => c.id)).not.toContain('rumor');
+  });
+  it('tipo decide objeto ou informação; valores antigos são lidos sem regravar; o jogador sem o tipo não o recebe', () => {
+    const de = (type?: string, revealed: string[] | undefined = []) => tipoDaDescoberta({ category: 'discovery', fields: type ? { type } : {}, revealed });
+    expect([de('Item'), de('Informação'), de('Outra'), de(), de('Mapa')]).toEqual(['Objeto relevante', 'Pista', 'Pista', 'Pista', 'Mapa']);
+    expect(tipoDaDescoberta({ category: 'discovery', fields: {} })).toBeUndefined();
+    expect([ehFisico('Carta'), ehFisico('Artefato'), ehFisico('Rumor'), ehFisico('Segredo'), ehFisico(undefined)]).toEqual([true, true, false, false, false]);
+    const todos = ['Carta', 'Mapa', 'Livro', 'Diário encontrado', 'Documento', 'Item mágico', 'Artefato', 'Objeto relevante', 'Pista', 'Rumor', 'Segredo'];
+    expect(todos.map(grupoDaDescoberta)).toEqual(['Documentos', 'Documentos', 'Documentos', 'Documentos', 'Documentos', 'Itens', 'Itens', 'Itens', 'Pistas', 'Rumores', 'Segredos']);
+    // cada tipo tem a própria imagem padrão, e o objeto criado a leva para o inventário
+    expect(new Set(todos.map(imagemDoTipo)).size).toBe(11);
+    expect(imagemDeObjetoDeDescoberta('custom-desc-diario-encontrado-0f0f0f0f-1111-4222-8333-444444444444')).toBe(imagemDoTipo('Diário encontrado'));
+    expect(imagemDeObjetoDeDescoberta('longsword')).toBeNull();
   });
   it('a leitura inversa troca origem e destino em vez de duplicar a relação', () => {
     const custom = { ida: '', volta: '' };

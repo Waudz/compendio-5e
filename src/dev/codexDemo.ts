@@ -106,6 +106,14 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     edicaoAtomica: async()=>true,
     identidade: async()=>true,
     compendio: async()=>true,
+    definirObjeto: async (cid, id, version, definitionId) => { check(); scope(cid); const old = find(id, version); store(key, read().map((x) => (x.id === id ? { ...old, objectDefinitionId: definitionId ?? undefined, version: version + 1 } : x))); },
+    vincularDiario: async (cid, entryId, diaryId, ligado) => {
+      check(); scope(cid); find(entryId);
+      const outros = parse<{ entryId: string; diaryId: string }>(key + ":diario").filter((v) => v.entryId !== entryId || v.diaryId !== diaryId);
+      store(key + ":diario", ligado ? [...outros, { entryId, diaryId }] : outros);
+    },
+    // a demonstração não conhece a visibilidade dos registros do Diário: a regra completa é do servidor
+    vinculosDeDiario: async (cid) => { scope(cid); return parse<{ entryId: string; diaryId: string }>(key + ":diario").flatMap((v) => { const e = read().find((x) => x.id === v.entryId); return e && (master || e.visible) ? [{ ...v, entryTitle: master ? e.title : publicTitle(e), diaryTitle: "Registro do Diário" }] : []; }); },
     inventarioNpc: async()=>true,
     lerInventarioNpc: async (cid, noteId) => { check(); scope(cid); return lerInv(noteId); },
     salvarInventarioNpc: async (cid, noteId, version, items, coins) => {
