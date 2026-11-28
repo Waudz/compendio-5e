@@ -244,7 +244,7 @@ describe("ficha de jogo", () => {
     await semear();
     await abrirFicha();
     const antes = structuredClone(draftSalvo()), maximoAntes = Number(screen.getByTestId("ficha-pv").textContent!.split(" / ")[1]);
-    fireEvent.click(screen.getByRole("button", { name: "Subir de nível" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações do personagem" })); fireEvent.click(screen.getByRole("button", { name: "Subir de nível" }));
     const passos = () => within(screen.getByRole("navigation", { name: "Etapas da subida de nível" }));
     await screen.findByRole("navigation", { name: "Etapas da subida de nível" });
     expect(screen.queryByLabelText("Nome do personagem")).toBeNull();       // não é a edição

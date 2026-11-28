@@ -1,5 +1,7 @@
 /** Apresentação compartilhada das cartas do Compêndio: a mesma composição na janela de consulta e na página completa. */
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useContext, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { CartaEmbutidaContext } from '../ficha/CabecalhoFicha';
 import { ArrowLeft, Maximize2, X } from 'lucide-react';
 import { useNaCarta } from './ConsultaCarta';
 import './carta.css';
@@ -21,7 +23,13 @@ export function Carta({ trilha, topo, imagem, formato = 'retrato', retratoGrande
   retratoGrande?: boolean;
   nome: string; alcunha?: string | null; linha?: ReactNode; acoes?: ReactNode; rotulo?: string; children?: ReactNode;
 }) {
-  const janela = useNaCarta();
+  const janela = useNaCarta(), encaixe = useContext(CartaEmbutidaContext);
+  // dentro de uma ficha o cabeçalho já mostra retrato e nome: só o conteúdo fica na aba, e as ações sobem para o canto do cabeçalho
+  if (encaixe !== undefined) return <article className="carta carta-na-ficha" aria-label={rotulo ?? `Detalhes de ${nome}`}>
+    {topo && <header className="carta-topo">{topo}</header>}
+    {acoes && (encaixe ? createPortal(<div className="carta-acoes">{acoes}</div>, encaixe) : null)}
+    {children && <div className="carta-corpo">{children}</div>}
+  </article>;
   return <article className="carta" aria-label={rotulo ?? `Detalhes de ${nome}`}>
     <header className="carta-topo">
       {janela?.voltar && <button type="button" className="carta-icone" aria-label="Voltar à carta anterior" title="Voltar" onClick={janela.voltar}><ArrowLeft size={15} aria-hidden="true"/></button>}

@@ -314,3 +314,19 @@
 .ficha-retrato-caixa { position: relative; display: inline-block; line-height: 0; }
 .ficha.ficha-jogo button.ficha-retrato-editar { position: absolute; right: -4px; bottom: -4px; width: 28px; height: 28px; min-height: 0; margin: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--text); cursor: pointer; }
 .ficha.ficha-jogo .ficha-retrato-caixa button.retrato-ampliar { width: auto; }
+/* cabeçalho único: retrato em destaque, nomes ao lado e ações no canto superior direito */
+.ficha-cabecalho .ficha-identidade { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; }
+.ficha-cabecalho .ficha-nomes { align-self: center; }
+.ficha-cabecalho .ficha-acoes { margin: 0; justify-content: flex-end; flex-wrap: nowrap; align-items: flex-start; }
+.ficha-cabecalho .ficha-retrato .retrato-q, .ficha-cabecalho .ficha-retrato-caixa .retrato-q { width: 144px !important; height: 144px !important; }
+.ficha-acoes-encaixe, .ficha-acoes-encaixe .carta-acoes { display: inline-flex; flex-wrap: nowrap; gap: 6px; margin: 0; }
+.carta.carta-na-ficha { max-width: none; background: none; border: 0; padding: 0; }
+.content .carta.carta-na-ficha { background: none; border: 0; }
+.carta-na-ficha .carta-corpo { border-top: 0; margin-top: 0; }
+@container (max-width: 520px) {
+  .ficha-cabecalho .ficha-retrato .retrato-q, .ficha-cabecalho .ficha-retrato-caixa .retrato-q { width: 104px !important; height: 104px !important; }
+  .ficha-cabecalho .ficha-identidade { grid-template-columns: auto minmax(0, 1fr); }
+  .ficha-cabecalho .ficha-acoes { grid-column: 1 / -1; grid-row: 1; justify-self: end; }
+  .ficha-cabecalho .ficha-acoes:empty { display: none; }
+}
+

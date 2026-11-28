@@ -17,6 +17,7 @@ import type { CharacterDraft } from "../rules/character-domain";
 import { useFecharMenu } from "../useFecharMenu";
 import type { TabSpec } from "../workspace";
 import { AbaFicha } from "./AbaFicha";
+import { CabecalhoFicha, TAMANHO_RETRATO_FICHA } from "./CabecalhoFicha";
 import { historiaComLugares, useLugaresDoPersonagem } from "./lugares";
 import { AbaHabilidades, type FiltroHab } from "./AbaHabilidades";
 import { abaVizinha, useGestoAbas } from "./gestoAbas";
@@ -126,22 +127,17 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   return <div ref={raiz} className="content ficha auth wide ficha-jogo sistema-dnd" data-testid="ficha-guiada-leitura" {...gesto}><div className="ficha-largura">
     <div className="eyebrow">FICHA DE PERSONAGEM · SRD 2014</div>
     <section className="ficha-cabecalho" aria-label="Resumo do personagem">
-      <div className="ficha-identidade">
-        {retratoValido(draft.portrait)
+      <CabecalhoFicha nome={nomeExibido}
+        retrato={<>{retratoValido(draft.portrait)
           // com imagem: tocar nela só amplia; trocar ou enquadrar é o botão separado
-          ? <span className="ficha-retrato-caixa"><RetratoQuadrado tipo="personagem" tamanho={104} src={draft.portrait} ampliar={nomeExibido}/>
+          ? <span className="ficha-retrato-caixa"><RetratoQuadrado tipo="personagem" tamanho={TAMANHO_RETRATO_FICHA} src={draft.portrait} ampliar={nomeExibido}/>
             <button type="button" className="ficha-retrato-editar" aria-label="Alterar retrato" title="Alterar retrato e enquadramento" onClick={() => setEditandoRetrato(true)}><Pencil size={12} aria-hidden="true"/></button></span>
-          : <button type="button" className="ficha-retrato" aria-label="Alterar retrato" title="Alterar retrato" onClick={() => setEditandoRetrato(true)}><RetratoQuadrado tipo="personagem" tamanho={104} src={null}/></button>}
-        <div className="ficha-nomes"><h1>{nomeExibido}</h1>
-          {draft.nickname?.trim() && <p className="identidade-alcunha"><em>{draft.nickname.trim()}</em></p>}
+          : <button type="button" className="ficha-retrato" aria-label="Alterar retrato" title="Alterar retrato" onClick={() => setEditandoRetrato(true)}><RetratoQuadrado tipo="personagem" tamanho={TAMANHO_RETRATO_FICHA} src={null}/></button>}</>}
+        linhas={<>{draft.nickname?.trim() && <p className="identidade-alcunha"><em>{draft.nickname.trim()}</em></p>}
           <p className="ficha-linha-origem">{[raca, label2014(draft.classId) + (subclasse ? ` (${label2014(subclasse)})` : ""), origem].join(" · ")}</p>
-          <p className="ficha-linha-nivel">Nível {draft.level}</p>
-          <div className="ficha-acoes">
-            <button type="button" className="ficha-botao" aria-label="Editar personagem" onClick={onEditar}><Pencil size={13} aria-hidden="true"/> Editar</button>
-            <button type="button" className="ficha-botao" disabled={draft.level >= 20} onClick={onProgredir}><ChevronsUp size={13} aria-hidden="true"/> Subir de nível</button>
-            <MenuAcoes onRetrato={() => setEditandoRetrato(true)} ciclo={personagemId && !semCiclo && ciclo.disponivel ? (podeConceder ? { rotulo: "Gerenciar personagem", acao: () => ciclo.gerenciar(personagemId) } : { rotulo: "Excluir personagem", perigo: true, acao: () => ciclo.pedirRenuncia(personagemId) }) : undefined}/></div>
-        </div>
-      </div>
+          <p className="ficha-linha-nivel">Nível {draft.level}</p></>}
+        acoes={<><button type="button" className="ficha-botao" aria-label="Editar personagem" onClick={onEditar}><Pencil size={13} aria-hidden="true"/> Editar</button>
+          <MenuAcoes nivel={{ maximo: draft.level >= 20, acao: onProgredir }} onRetrato={() => setEditandoRetrato(true)} ciclo={personagemId && !semCiclo && ciclo.disponivel ? (podeConceder ? { rotulo: "Gerenciar personagem", acao: () => ciclo.gerenciar(personagemId) } : { rotulo: "Excluir personagem", perigo: true, acao: () => ciclo.pedirRenuncia(personagemId) }) : undefined}/></>}/>
       <div className="ficha-numeros">
         <Indicador tipo="ca" rotulo="CA" valor={stats.ac + temp("ac")} extra={extra("ac")}/>
         <IndicadorPV atual={draft.currentHp} maximo={sheet.maxHp} temporarios={draft.temporaryHp}/>
@@ -210,13 +206,14 @@ function Condicoes({ draft, vital }: { draft: CharacterDraft; vital: (a: AcaoVit
 }
 
 /** Reticências do cabeçalho: ações que não precisam ficar à vista. */
-function MenuAcoes({ onRetrato, ciclo }: { onRetrato: () => void; ciclo?: { rotulo: string; perigo?: boolean; acao: () => void } }) {
+function MenuAcoes({ onRetrato, ciclo, nivel }: { nivel: { maximo: boolean; acao: () => void }; onRetrato: () => void; ciclo?: { rotulo: string; perigo?: boolean; acao: () => void } }) {
   const [aberto, setAberto] = useState(false);
   const menu = useRef<HTMLDivElement>(null), gatilho = useRef<HTMLButtonElement>(null);
   useFecharMenu(aberto, menu, gatilho, () => setAberto(false));
   return <div className="ficha-menu">
     <button ref={gatilho} type="button" className="ficha-botao" aria-haspopup="true" aria-expanded={aberto} aria-label="Mais ações do personagem" title="Mais ações" onClick={() => setAberto(a => !a)}><MoreHorizontal size={15} aria-hidden="true"/></button>
     {aberto && <div ref={menu} className="barra-menu ficha-menu-lista" role="group" aria-label="Ações do personagem">
+      <button type="button" className="barra-item" disabled={nivel.maximo} onClick={() => { setAberto(false); nivel.acao(); }}><ChevronsUp size={14} aria-hidden="true"/> Subir de nível</button>
       <button type="button" className="barra-item" onClick={() => { setAberto(false); onRetrato(); }}><ImageIcon size={14} aria-hidden="true"/> Alterar retrato</button>{ciclo && <><hr/><button type="button" className={"barra-item" + (ciclo.perigo ? " danger" : "")} onClick={() => { setAberto(false); ciclo.acao(); }}>{ciclo.rotulo}</button></>}
     </div>}
   </div>;

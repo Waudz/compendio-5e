@@ -297,7 +297,8 @@ export function ItemPagina({
 export function MonstroPagina({id,onOpenContent}:{id:string;onOpenContent:(s:TabSpec)=>void}){
  const {active}=useCampaigns(),knowledge=useConhecimento(),previa=useModoJogador().ativa;const master=active?.role==='mestre'&&!previa;
  const registro=knowledge.items.find(x=>x.systemId==='dnd5e-2014'&&x.category==='monster'&&x.definitionId===id&&x.registered!==false);
- return <PaginaFichaTecnica definitionId={master?id:undefined} memoria={`${active?.campaign.id}:${id}`} onOpenContent={onOpenContent}
+ // o cabeçalho usa o nome e a imagem que a campanha deu à criatura
+ return <PaginaFichaTecnica definitionId={master?id:undefined} nome={registro?.title} retrato={registro?.imagePath?<ImagemRegistro entry={registro} tamanho={144} ampliar/>:undefined} memoria={`${active?.campaign.id}:${id}`} onOpenContent={onOpenContent}
   terceira={{id:'bestiario',rotulo:'Bestiário',conteudo:registro
     ?<div className="ficha-embutida"><RegistroCompendioPagina id={registro.id} onOpenContent={onOpenContent} semFicha/></div>
     :<section className="ficha-bloco"><p className="muted">Esta criatura ainda não tem história registrada na campanha.</p><RegistrarDescoberta category="monster" id={id} onOpenContent={onOpenContent}/></section>}}/>;
@@ -308,7 +309,7 @@ export function NpcFichaPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Ta
  const {active}=useCampaigns(),knowledge=useConhecimento(),previa=useModoJogador().ativa;const master=active?.role==='mestre'&&!previa;
  const npc=knowledge.items.find(x=>x.id===id&&x.category==='npc');
  if(master&&!knowledge.loading&&!npc?.combatDefinitionId)return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent}/><Aviso t="Este NPC não tem ficha de combate vinculada."/></div>;
- return <PaginaFichaTecnica definitionId={master?npc?.combatDefinitionId:undefined} nome={npc?.title} retrato={npc?<ImagemRegistro entry={npc} tamanho={104} ampliar/>:undefined} carregando={knowledge.loading}
+ return <PaginaFichaTecnica definitionId={master?npc?.combatDefinitionId:undefined} nome={npc?.title} retrato={npc?<ImagemRegistro entry={npc} tamanho={144} ampliar/>:undefined} carregando={knowledge.loading}
   memoria={`${active?.campaign.id}:npc:${id}`} onOpenContent={onOpenContent} semAcoes
   terceira={{id:'identidade',rotulo:'Identidade',conteudo:<div className="ficha-embutida"><RegistroCompendioPagina id={id} onOpenContent={onOpenContent} semFicha/></div>}}/>;
 }

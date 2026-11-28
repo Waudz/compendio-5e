@@ -26,6 +26,7 @@ import {VisaoRegistro} from './VisaoRegistro';
 import {GerenciarConhecimento} from './GerenciarConhecimento';
 import {EntregarItem} from './EntregarItem';
 import {ListaVinculos,NovoVinculoBotao,useVinculos,type ControlesVinculo} from './Vinculos';
+import {CartaEmbutidaContext} from '../ficha/CabecalhoFicha';
 import {secoesDaDefinicao,useDefinicao,useDefinicoes} from './definicoes';
 import {mesmasSecoes} from './ficha';
 import {useLinhasCampanha,useIdentidades,nomesCategoria,nomesRegistro} from './consulta';
@@ -68,6 +69,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false}:{id:st
  const row=data.rows.find(r=>r.entry?.id===id),entry=row?.entry;
  const bancoDeNpcs=useBancoDeNpcs(),[fichando,setFichando]=useState(false);
  const master=active?.role==='mestre';
+ const embutida=useContext(CartaEmbutidaContext)!==undefined;
  useEffect(()=>{if(entry)registrarTitulo(id,entry.title);},[id,entry?.title]);
  // A ficha enviada ao servidor acompanha a definição atual; divergências são regravadas na próxima divulgação.
  const definicao=useDefinicao(entry?.category??'',master&&entry?.category==='item'?entry.definitionId:undefined,entry?.systemId);
@@ -93,6 +95,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false}:{id:st
  ];
  const trilhaMestre=entry.category==='item'?nomesCategoria.item:`${nomesCategoria[entry.category]} / ${nomesRegistro[entry.category]}`;
  const botoes=master?<>
+  {embutida&&<button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> Editar</button>}
   {ficha&&<button type="button" className="btn-primary" onClick={()=>onOpenContent(ficha)}><ClipboardList size={14} aria-hidden="true"/> Ver ficha</button>}
   {entry.category==='item'&&entry.definitionId&&<EntregarItem definitionId={entry.definitionId} nome={entry.title} nomeAparente={entry.fields?.nickname}/>}
   <MenuDeAcoes rotulo="Mais ações do registro" acoes={menu}/>
