@@ -61,6 +61,10 @@ async function mount(role: "mestre" | "jogador", codex: CodexApi = api(), aventu
   await screen.findByRole("heading", { name: "Compêndio" });
   return codex;
 }
+const janela = () => within(screen.getByRole("dialog", { name: "Gerenciar conhecimento" }));
+const nivel = (n: string) => fireEvent.click(janela().getByRole("radio", { name: n }));
+const marcar = (n: string | RegExp) => fireEvent.click(janela().getByRole("checkbox", { name: n }));
+const salvarConhecimento = async () => { fireEvent.click(janela().getByRole("button", { name: "Salvar conhecimento" })); await waitFor(() => expect(screen.queryByRole("dialog", { name: "Gerenciar conhecimento" })).toBeNull()); };
 const portal = (name: string) =>
   screen.getByRole("button", { name: new RegExp("^" + name + " ") });
 beforeEach(() => {
@@ -228,6 +232,7 @@ describe("Compêndio unificado", () => {
   });
   const carta = () => within(screen.getByRole("dialog", { name: "Consulta do Compêndio" }));
   const acaoCarta = (name:string) => { fireEvent.click(carta().getByRole('button',{name:'Mais ações do registro'})); return carta().getByRole('menuitem',{name}); };
+  const gerenciar = async () => { fireEvent.click(acaoCarta("Gerenciar conhecimento")); await screen.findByRole("dialog", { name: "Gerenciar conhecimento" }); };
   const alternarPrevia = async () => {
     fireEvent.click(screen.getByRole('button',{name:'Abrir menu global'}));
     fireEvent.click(screen.getByRole('button',{name:/^(Ver como jogador|Voltar à visão de mestre)$/}));
@@ -248,28 +253,38 @@ describe("Compêndio unificado", () => {
     await abrirRegistro("Personagens", "Edric Voss");
     expect(carta().queryAllByRole("button", { name: /^(Revelar|Ocultar) / })).toHaveLength(0);
     expect(carta().queryByRole("button", { name: "Ver ficha" })).toBeNull();   // NPC sem ficha vinculada
-    fireEvent.click(acaoCarta("Gerenciar conhecimento"));
-    fireEvent.click(carta().getByRole("switch", { name: "Registro conhecido" }));
-    fireEvent.click(carta().getByRole("button", { name: "Revelar Alcunha" }));
-    fireEvent.click(carta().getByRole("button", { name: "Cancelar" }));
+    await gerenciar();
+    nivel("Rumor"); marcar("Alcunha");
+    fireEvent.click(janela().getByRole("button", { name: "Cancelar" }));
     expect(revelar).not.toHaveBeenCalled();
     expect(await codexDemo(false, "ca").list("ca")).toEqual([]);
     expect((await codexDemo(false, "ca").feed("ca")).unread).toBe(0);
-    fireEvent.click(acaoCarta("Gerenciar conhecimento"));
-    expect(carta().getByRole("button", { name: "Revelar Alcunha" })).toBeTruthy();
-    fireEvent.click(carta().getByRole("switch", { name: "Registro conhecido" }));
-    fireEvent.click(carta().getByRole("button", { name: "Revelar Alcunha" }));
-    fireEvent.click(carta().getByRole("button", { name: "Revelar Ocupação" }));
-    expect(carta().getByRole("status").textContent).toBe("2 de 5 informações reveladas")   // 0022: "Estado vital" também é revelável;
-    fireEvent.click(carta().getByRole("button", { name: "Salvar conhecimento" }));
-    await carta().findByRole("button",{name:"Mais ações do registro"});
+    await gerenciar();
+    expect((janela().getByRole("radio", { name: "Desconhecido" }) as HTMLInputElement).checked).toBe(true);
+    nivel("Identificado");
+    // a predefinição é só o ponto de partida: aqui o nome verdadeiro e a descrição saem
+    marcar("Nome verdadeiro"); marcar("Ocupação");
+    const descricao = janela().queryByRole("checkbox", { name: "Descrição" }) as HTMLInputElement | null;
+    if (descricao?.checked) fireEvent.click(descricao);
+    expect(janela().getByRole("status").textContent).toBe("2 de 5 informações liberadas");
+    const previaDaJanela = within(janela().getByRole("region", { name: "O que o jogador vê" }));
+    expect(previaDaJanela.getByText("O Corvo")).toBeTruthy();
+    expect(previaDaJanela.queryByText(/Edric/)).toBeNull();
+    await salvarConhecimento();
     expect(revelar).toHaveBeenCalledTimes(1);
     expect((await codexDemo(false, "ca").feed("ca")).unread).toBe(1);
+    // reabrir mantém o nível escolhido e a personalização
+    await waitFor(() => expect(carta().getByText("Conhecimento dos jogadores: Identificado")).toBeTruthy());
+    await gerenciar();
+    expect((janela().getByRole("radio", { name: "Identificado" }) as HTMLInputElement).checked).toBe(true);
+    expect((janela().getByRole("checkbox", { name: "Ocupação" }) as HTMLInputElement).checked).toBe(true);
+    expect((janela().getByRole("checkbox", { name: "Nome verdadeiro" }) as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(janela().getByRole("button", { name: "Cancelar" }));
     await alternarPrevia();
     await abrirRegistro("Personagens", "O Corvo");
     const previa=screen.getByRole('dialog',{name:'Consulta do Compêndio'});
     expect(within(previa).getByText("Contrabandista")).toBeTruthy();
-    expect(previa.textContent).not.toMatch(/Edric|Nasceu|SEGREDO|História/);
+    expect(previa.textContent).not.toMatch(/Edric|Nasceu|SEGREDO|História|Identificado|Rumor|Conhecimento/);
     expect(within(previa).queryByRole("button",{name:'Mais ações do registro'})).toBeNull();
     fireEvent.click(within(previa).getByRole('button',{name:'Maximizar'}));
     await waitFor(()=>expect([...document.querySelectorAll('.workspace-tab-title')].map(x=>x.textContent)).toContain('O Corvo'));
@@ -279,6 +294,30 @@ describe("Compêndio unificado", () => {
     expect(JSON.stringify(visto)).not.toMatch(/Edric|Nasceu|SEGREDO/);
     await alternarPrevia();
     await abrirRegistro('Personagens','Edric Voss');
+  });
+  it("filtro do mestre por conhecimento combina com a pesquisa; o jogador não o recebe", async () => {
+    const codex = codexDemo(true, "ca");
+    const a = await npc(codex);
+    await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Mira" });
+    await codex.reveal("ca", a, 1, { visible: true, revealed: ["name"] });
+    await mount("mestre", codex);
+    fireEvent.click(portal("Personagens"));
+    const filtro = () => screen.getByRole("combobox", { name: "Filtrar por conhecimento dos jogadores" });
+    await screen.findByRole("button", { name: /^Mira / });
+    fireEvent.change(filtro(), { target: { value: "desconhecidos" } });
+    expect(screen.queryByRole("button", { name: /^Edric Voss / })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Mira / })).toBeTruthy();
+    fireEvent.change(filtro(), { target: { value: "conhecidos" } });
+    expect(screen.getByRole("button", { name: /^Edric Voss / })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Mira / })).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "mira" } });
+    expect(screen.queryByRole("button", { name: /^Mira / })).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+    await alternarPrevia();
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Compêndio" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Personagens / }));
+    expect(screen.queryByRole("combobox", { name: "Filtrar por conhecimento dos jogadores" })).toBeNull();
+    await alternarPrevia();
   });
   it("carta abre sobre a lista; Escape e fechar preservam pesquisa e visualização sem criar aba", async () => {
     const codex = codexDemo(true, "ca");
@@ -347,19 +386,18 @@ describe("Compêndio unificado", () => {
     const id = await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Edric Voss", description: descricao, fields: { nickname: "O Corvo", history: "Nada consta." } });
     await mount("mestre", codex);
     await abrirRegistro("Personagens", "Edric Voss");
-    fireEvent.click(acaoCarta("Gerenciar conhecimento"));
-    const aviso = () => carta().queryByRole("note");
-    expect(aviso()).toBeNull();   // nada revelado ainda
-    fireEvent.click(carta().getByRole("button", { name: "Revelar História" }));
+    await gerenciar();
+    const aviso = () => janela().queryByRole("note");
+    expect(aviso()).toBeNull();   // nada liberado ainda
+    nivel("Rumor");
+    marcar("História");
     expect(aviso()).toBeNull();
-    fireEvent.click(carta().getByRole("button", { name: "Revelar Descrição" }));
-    expect(aviso()!.textContent).toMatch(/aparece no texto revelado em: Descrição\. O texto não será alterado\./);
-    fireEvent.click(carta().getByRole("button", { name: "Revelar Nome" }));
+    marcar("Descrição");
+    expect(aviso()!.textContent).toMatch(/aparece no texto liberado em: Descrição\. O texto não será alterado\./);
+    marcar("Nome verdadeiro");
     expect(aviso()).toBeNull();
-    fireEvent.click(carta().getByRole("button", { name: "Ocultar Nome" }));
-    fireEvent.click(carta().getByRole("switch", { name: "Registro conhecido" }));
-    fireEvent.click(carta().getByRole("button", { name: "Salvar conhecimento" }));
-    await carta().findByRole("button",{name:"Mais ações do registro"});
+    marcar("Nome verdadeiro");
+    await salvarConhecimento();
     expect((await codex.list("ca")).find((x) => x.id === id)!.description).toEqual(descricao);
   });
   it("imagem da carta amplia sem fechar a carta; criatura sem imagem revelada não oferece ampliação ao jogador", async () => {
@@ -377,11 +415,9 @@ describe("Compêndio unificado", () => {
     expect(screen.queryByRole("dialog", { name: /^Imagem ampliada/ })).toBeNull();
     expect(screen.getByRole("dialog", { name: "Consulta do Compêndio" })).toBeTruthy();
     // na prévia sem a imagem revelada não existe imagem para ampliar
-    fireEvent.click(acaoCarta("Gerenciar conhecimento"));
-    fireEvent.click(carta().getByRole("switch", { name: "Registro conhecido" }));
-    fireEvent.click(carta().getByRole("button", { name: "Revelar Nome" }));
-    fireEvent.click(carta().getByRole("button", { name: "Salvar conhecimento" }));
-    await carta().findByRole('button',{name:'Mais ações do registro'});
+    await gerenciar();
+    nivel("Rumor"); marcar("Nome verdadeiro");
+    await salvarConhecimento();
     await alternarPrevia();
     await abrirRegistro('Bestiário','Goblin da mesa');
     const previa=screen.getByRole('dialog',{name:'Consulta do Compêndio'});

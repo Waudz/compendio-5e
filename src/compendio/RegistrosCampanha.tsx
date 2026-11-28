@@ -27,6 +27,7 @@ import {
   useConhecimento,
   useCodexApi,
   useBancoDeIdentidade,
+  useBancoDoCompendio,
   avisarConhecimento,
   type Conhecimento,
   type CodexApi,
@@ -153,7 +154,7 @@ export function EditorConhecimento({
   const vagas = (VAGAS[category] ?? []).filter((v) => CAMPOS[category]?.some((f) => f.id === v.campo && !f.long));
   const [referencias,setReferencias]=useState<NonNullable<EdicaoVinculos["referencias"]>>([]);
   const [removidos,setRemovidos]=useState<string[]>([]);
-  const comCargos=useBancoDeIdentidade();
+  const comCargos=useBancoDeIdentidade(),comRumor=useBancoDoCompendio();
   const [cargos,setCargos]=useState<Record<string,string>>({});
   const cargosMudados=Object.entries(cargos).filter(([lid,c])=>!removidos.includes(lid)&&c.trim()!==(vinculos.links.find(l=>l.id===lid)?.role??"")).map(([lid,role])=>({id:lid,role:role.trim()}));
   const [adicionados,setAdicionados]=useState<(EdicaoVinculos['adicionar'][number]&{linha:CodexLink})[]>([]);
@@ -280,12 +281,13 @@ export function EditorConhecimento({
             {[...new Set([...f.opcoes, ...(value ? [value] : [])])].map((o) => <option key={o}>{o}</option>)}
           </select>
         ) : (
-          <input value={value} maxLength={4000} onChange={(e) => set(e.target.value)} />
+          <input aria-label={f.label} value={value} maxLength={4000} onChange={(e) => set(e.target.value)} />
         )}
+        {f.ajuda && <small className="muted">{f.ajuda}</small>}
       </label>
     );
   };
-  const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado);
+  const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado && (!f.banco0026 || comRumor || !!entry?.fields?.[f.id]));
   const acoes = <>
       <div className="row">
         <button className="btn-primary" disabled={busy || !title.trim()} onClick={() => void save()}>
@@ -315,7 +317,7 @@ export function EditorConhecimento({
   </>;
   return (
     <Modal titulo={entry?"Editar registro":"Novo registro"} onFechar={()=>onDone()} ocupado={busy} largura={940} acoes={acoes}><section className="codex-editor cd-form" aria-label="Editar conhecimento">
-      <p className="muted">{entry ? "A visibilidade é controlada na página do registro." : "Somente o nome é obrigatório. O registro nasce secreto; revele na página dele."}</p>
+      <p className="muted">{entry ? "O que os jogadores sabem é definido em Gerenciar conhecimento." : "Somente o nome é obrigatório. O registro nasce desconhecido pelos jogadores."}</p>
       <div className="cd-editor-topo">
       <div className="cd-editor-imagem">
         <SeletorRetrato rotulo={category==="organization"?"Símbolo":category==="npc"||category==="monster"?"Retrato":"Imagem"} icone={category==="location"?MapPin:category==="organization"?Flag:category==="npc"?UserRound:ImageIcon}

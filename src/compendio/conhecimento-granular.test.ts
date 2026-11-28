@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { codexDemo } from '../dev/codexDemo';
 import { memoryStorage } from '../testUtils';
-import { alternarChaves, gruposDeChaves, presetBestiario, todasAsChaves } from './chaves';
+import { alternarChaves, gruposDeChaves } from './chaves';
+import { nivelDe, niveisDe, presetDe, tituloAutorizado } from './niveis';
 import { CAMPOS, filtroDaDescoberta } from './campos';
 import { montarRelacao, agruparVinculos } from './relacoes';
 import { secoesDoItem, secoesDoMonstro } from './ficha';
@@ -14,34 +15,50 @@ const base: Conhecimento = {
   imageDefinitionId: 'goblin', fields: { nickname: 'Verdinho', history: '' }, sheet: [{ k: 'ac', l: 'CA', v: '15' }, { k: 'vulnerabilities', l: 'Vulnerabilidades', v: 'fogo' }],
 };
 
+const chavesDe = (e: Conhecimento) => gruposDeChaves(e).flatMap(g => g.chaves.map(c => c.k));
 describe('chaves de divulgação', () => {
-  it('"tudo" cobre apenas o que tem conteúdo e usa o curinga da ficha', () => {
-    expect(todasAsChaves({ ...base, category: 'item' })).toEqual(['name', 'nickname', 'image', 'holders', 'sheet']);
+  it('só o que tem conteúdo pode ser liberado', () => {
+    expect(chavesDe({ ...base, category: 'item' })).toEqual(['name', 'nickname', 'image', 'sheet:ac', 'sheet:vulnerabilities', 'holders']);
     expect(gruposDeChaves({ ...base, category: 'item' }).map(g => g.id)).toEqual(['identidade', 'ficha', 'posse']);
   });
   it('criatura nunca tem chave de ficha técnica, mesmo com seções sincronizadas', () => {
-    expect(todasAsChaves(base)).toEqual(['name', 'nickname', 'image']);
+    expect(chavesDe(base)).toEqual(['name', 'nickname', 'image']);
     expect(gruposDeChaves(base).map(g => g.id)).toEqual(['identidade']);
   });
   it('ocultar uma seção expande o curinga sem revelar nem esconder as demais', () => {
     expect(alternarChaves(['name', 'sheet'], ['sheet:ac'], false, base)).toEqual(['name', 'sheet:vulnerabilities']);
     expect(alternarChaves(['name'], ['sheet:vulnerabilities'], true, base)).toEqual(['name', 'sheet:vulnerabilities']);
   });
-  it('os quatro níveis do bestiário são atalhos crescentes', () => {
-    const troll: Conhecimento = { ...base, description: [{ type: 'paragraph', content: [{ type: 'text', text: 'd' }] }],
-      fields: { appearance: 'a', habitat: 'h', behavior: 'b', capabilities: 'c', weaknesses: 'f', defenses: 'r', strategies: 'e' } };
-    expect(presetBestiario(1, troll)).toEqual(['name']);
-    expect(presetBestiario(2, troll)).toEqual(['name', 'image', 'description', 'appearance']);
-    expect(presetBestiario(3, troll)).toEqual(['name', 'image', 'description', 'appearance', 'habitat', 'behavior', 'capabilities']);
-    expect([...presetBestiario(4, troll)].sort()).toEqual([...todasAsChaves(troll)].sort());
-    expect(presetBestiario(4, troll).some(k => k.startsWith('sheet'))).toBe(false);
+  const edgar: Conhecimento = { ...base, category: 'npc', title: 'Edgar Voss', description: [{ type: 'paragraph', content: [{ type: 'text', text: 'd' }] }], imagePath: 'p', secret: 'S', vitalStatus: 'morto', sheet: [],
+    fields: { nickname: 'O Corvo Negro', rumor: 'r', race: 'Humano', occupation: 'Comerciante', history: 'h' } };
+  it('predefinições: rumor sem nome verdadeiro; identificado sem retrato; conhecido amplo; nunca posse, estado vital ou notas', () => {
+    expect(presetDe('rumor', edgar)).toEqual(['nickname', 'rumor']);
+    expect(presetDe('identificado', edgar)).toEqual(['name', 'nickname', 'description']);
+    expect(presetDe('conhecido', edgar)).toEqual(['name', 'nickname', 'image', 'description', 'history', 'race', 'occupation']);
+    expect(presetDe('desconhecido', edgar)).toEqual([]);
+    expect(niveisDe('discovery')).toEqual(['desconhecido', 'descoberta']);
+    expect(presetDe('descoberta', { ...base, category: 'item' }).some(k => k.startsWith('sheet') || k === 'holders')).toBe(false);
+  });
+  it('nome conhecido é o nome autorizado, independente do verdadeiro e da alcunha', () => {
+    const darian: Conhecimento = { ...edgar, title: 'Darian Holloway', fields: { knownName: 'Darian', nickname: 'Faca Cega' } };
+    expect(presetDe('rumor', darian)).toEqual(['knownName']);
+    expect(tituloAutorizado(darian, ['knownName'])).toBe('Darian');
+    expect(tituloAutorizado(edgar, ['nickname'])).toBe('O Corvo Negro');
+    expect(tituloAutorizado(edgar, [])).toBe('Pessoa desconhecida');
+    expect(tituloAutorizado(darian, ['name', 'knownName'])).toBe('Darian Holloway');
+  });
+  it('registro antigo: o nível é deduzido sem mudar o que está liberado', () => {
+    const de = (revealed: string[], visible = true) => nivelDe({ category: 'npc', visible, revealed });
+    expect([de([], false), de(['nickname']), de(['name']), de(['name', 'image'])]).toEqual(['desconhecido', 'rumor', 'identificado', 'conhecido']);
+    expect(nivelDe({ category: 'npc', visible: true, revealed: ['name', 'image'], knowledgeLevel: 'rumor' })).toBe('rumor');
+    expect(nivelDe({ category: 'discovery', visible: true, revealed: [] })).toBe('descoberta');
   });
 });
 
 describe('campos, relações e ficha herdada', () => {
   it('campos aprovados por categoria', () => {
-    expect(CAMPOS.npc.map(c => c.id)).toEqual(['nickname', 'race', 'occupation', 'birthplace', 'residence', 'history']);
-    expect(CAMPOS.organization.map(c => c.id)).toEqual(['nickname', 'type', 'headquarters', 'history']);
+    expect(CAMPOS.npc.map(c => c.id)).toEqual(['knownName', 'rumor', 'nickname', 'race', 'occupation', 'birthplace', 'residence', 'history']);
+    expect(CAMPOS.organization.map(c => c.id)).toEqual(['knownName', 'rumor', 'nickname', 'type', 'headquarters', 'history']);
     expect(filtroDaDescoberta('discovery', 'Mapa')).toBe('Mapas');
     expect(filtroDaDescoberta('item')).toBe('Itens');
     expect(filtroDaDescoberta('discovery')).toBe('Outras');

@@ -2,7 +2,7 @@
  *  exibem exclusivamente o que veio na projeção do servidor. Criaturas nunca mostram estatísticas aqui. */
 import { RotuloVital } from '../npc/ControleVital';
 import { useEffect, useState, type ReactNode } from 'react';
-import { CircleHelp, Eye, EyeOff } from 'lucide-react';
+import { CircleHelp } from 'lucide-react';
 import { useCampaigns } from '../CampaignsContext';
 import { useVersaoRegistros } from '../registrosStore';
 import { RetratoQuadrado } from '../RetratoCombate';
@@ -20,10 +20,6 @@ import { Carta, FatosCarta, type Fato } from './Carta';
 import { separarVinculos } from './relacoes';
 import { TextoNarrativo } from './referencias';
 import type { TabSpec } from '../workspace';
-
-export function BotaoOlho({ on, rotulo, onClick, disabled }: { on: boolean; rotulo: string; onClick: () => void; disabled?: boolean }) {
-  return <button type="button" className="cd-eye" aria-pressed={on} disabled={disabled} aria-label={`${on ? 'Ocultar' : 'Revelar'} ${rotulo}`} title={on ? 'Visível aos jogadores' : 'Oculto dos jogadores'} onClick={onClick}>{on ? <Eye size={15}/> : <EyeOff size={15}/>}</button>;
-}
 
 function Posse({ id, versao, children }: { id: string; versao: unknown; children: (nomes: string) => ReactNode }) {
   const api = useCodexApi(), { active } = useCampaigns(), registros = useVersaoRegistros();
@@ -68,7 +64,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const noLinha = LINHA[entry.category] ?? [];
   const linha = noLinha.map(valor).filter(Boolean).join(' · ');
   const apelido = valor('nickname');
-  const curtos = campos.filter(f => !f.long && f.id !== 'nickname' && !noLinha.includes(f.id));
+  const curtos = campos.filter(f => !f.long && f.id !== 'nickname' && (privado || f.id !== 'knownName') && !noLinha.includes(f.id));
   const fatos: Fato[] = [];
   for (const f of curtos) {
     // A relação não duplica o mesmo destino em um fato e na lista de relacionados.
@@ -98,7 +94,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
       <FatosCarta fatos={fatos}/>
       {mostrarPosse && entry.category === 'item' && <Posse id={entry.id} versao={versaoPosse}>{nomes => <p>Com: {nomes}</p>}</Posse>}
       {descricao && texto(descricao)}
-      {longos.map(f => <section key={f.id}><h2>{f.label}</h2>{texto(valor(f.id))}</section>)}
+      {longos.map(f => !privado && f.id === 'rumor' ? <div key={f.id}>{texto(valor(f.id))}</div> : <section key={f.id}><h2>{f.label}</h2>{texto(valor(f.id))}</section>)}
       {textoHabitantes && <section aria-label="Sobre os habitantes">
         <h2>Habitantes</h2>
         {textoHabitantes && texto(textoHabitantes)}

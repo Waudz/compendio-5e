@@ -18,7 +18,6 @@ import {ClipboardList,Eye,Link2,Pencil,Trash2,Unlink,ExternalLink} from 'lucide-
 import {useCampaigns} from '../CampaignsContext';
 import {useAuth} from '../AuthContext';
 import {useRegistros} from '../RegistrosContext';
-import {OrigemAbaContext} from '../abrirEmAba';
 import {Aviso} from '../Diario';
 import {Modal} from '../ui/Modal';
 import {MenuDeAcoes,type AcaoDeMenu} from '../ui/MenuDeAcoes';
@@ -30,7 +29,8 @@ import {registrarTitulo} from '../registrosStore';
 import {avisarConhecimento,type Conhecimento,type Divulgacao} from './conhecimento';
 import {EditorConhecimento,RegistrarDescoberta} from './RegistrosCampanha';
 import {VisaoRegistro,ImagemRegistro} from './VisaoRegistro';
-import {GerenciarConhecimento} from './GerenciarConhecimento';
+import {JanelaDeConhecimento} from './GerenciarConhecimento';
+import {nivelDe,rotuloDoNivel} from './niveis';
 import {EntregarItem} from './EntregarItem';
 import {ListaVinculos,NovoVinculoBotao,useVinculos,type ControlesVinculo} from './Vinculos';
 import {CabecalhoFicha,CartaEmbutidaContext} from '../ficha/CabecalhoFicha';
@@ -76,7 +76,6 @@ function useDivulgacao(vinculos:ReturnType<typeof useVinculos>){
 export function RegistroCompendioPagina({id,onOpenContent,semFicha=false}:{id:string;onOpenContent:(s:TabSpec)=>void;/** Já está dentro da ficha deste registro. */semFicha?:boolean}){
  const data=useLinhasCampanha(),{active}=useCampaigns(),[edit,setEdit]=useState(false),[error,setError]=useState(''),[gerenciando,setGerenciando]=useState(false),[escolhendo,setEscolhendo]=useState(false);
  const vinculos=useVinculos(id,data),acoes=useDivulgacao(vinculos),semDefinicoes=useDefinicoes().indisponivel;
- const origem=useContext(OrigemAbaContext)??'secao:compendio';
  const row=data.rows.find(r=>r.entry?.id===id),entry=row?.entry;
  const bancoDeNpcs=useBancoDeNpcs(),[fichando,setFichando]=useState(false);
  const master=active?.role==='mestre';
@@ -94,7 +93,6 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false}:{id:st
  if(!entry||!row)return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent}/><Aviso t={data.error??'Registro indisponível para esta campanha e este usuário.'}/></div>;
  const remove=()=>{if(!data.api||!active||!window.confirm('Remover este registro? Os registros relacionados serão preservados.'))return;void data.api.remove(active.campaign.id,id,entry.version).then(()=>{avisarConhecimento();onOpenContent({kind:'secao',ref:'compendio'});},()=>setError('Não foi possível remover. Recarregue a versão atual.'));};
  const atual:Conhecimento=secoes?{...entry,sheet:secoes}:entry;
- const extra=desatualizada?{sheet:secoes}:{};
  const npcComCabecalho=entry.category==='npc'&&!semFicha&&!embutida;
  // com ficha, quem pode vê-la entra nela (aba Ficha); sem ficha, a mesma moldura abre direto na Identidade, sem barra de abas
  const naJanela=(filho:ReactNode)=>janela?<><BarraDaConsulta titulo={entry.title} controles={janela}/><NaCartaContext.Provider value={null}>{filho}</NaCartaContext.Provider></>:<>{filho}</>;
@@ -120,8 +118,9 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false}:{id:st
  </>:undefined;
  const conteudo=<>
  {(error||acoes.error||vinculos.error)&&<Aviso erro t={error||acoes.error||vinculos.error!}/>}
- {master&&gerenciando?<GerenciarConhecimento entry={atual} links={vinculos.links} busy={acoes.busy} origem={origem} onCancelar={()=>setGerenciando(false)} onSalvar={r=>acoes.revelar(entry,{...r,...extra},()=>setGerenciando(false))}/>
- :<VisaoRegistro entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master}/>}
+ {master&&<p className="cd-nivel"><span>Conhecimento dos jogadores: {rotuloDoNivel(nivelDe(entry),entry.category)}</span><button type="button" className="btn-link" onClick={()=>setGerenciando(true)}>Gerenciar conhecimento</button></p>}
+ <VisaoRegistro entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master}/>
+ {master&&gerenciando&&<JanelaDeConhecimento id={id} onFechar={()=>setGerenciando(false)} onSalvo={vinculos.reload}/>}
  {fichando&&<FichaDoNpc entry={entry} onFechar={()=>setFichando(false)} onOpenContent={onOpenContent}/>}
  {escolhendo&&<Modal titulo={`Ficha de combate de ${entry.title}`} onFechar={()=>setEscolhendo(false)} largura={520}>
    <p className="muted">Reutiliza uma criatura do Bestiário ou criada nesta campanha. Os jogadores não recebem a ficha.</p>

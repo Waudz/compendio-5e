@@ -21,7 +21,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
   const read = () => parse<Salvo>(key), links = () => parse<Link>(key + ":links"), notices = () => parse<Aviso>(key + ":notices");
   const scope = (cid: string) => { if (cid !== campaign) throw Error("Outra campanha."); };
   const check = () => { if (!master) throw Error("Somente o mestre."); };
-  const publicTitle = (e: Salvo) => e.revealed.includes("name") ? e.title : (e.revealed.includes("nickname") && e.fields?.nickname) || NEUTRO[e.category] || "Descoberta sem nome";
+  const publicTitle = (e: Salvo) => e.revealed.includes("name") ? e.title : (e.revealed.includes("knownName") && e.fields?.knownName) || (e.revealed.includes("nickname") && e.fields?.nickname) || NEUTRO[e.category] || "Descoberta sem nome";
   const identified = (e: Salvo) => !!e.definitionId && e.revealed.includes("name") && (e.revealed.includes("sheet") || (!!e.sheet?.length && e.sheet.every((s) => e.revealed.includes("sheet:" + s.k))));
   const publicCategory = (e: Salvo) => (e.category === "item" && !identified(e) ? "discovery" : e.category);
   const linksOf = (id: string, asPlayer: boolean): CodexLink[] => {
@@ -105,6 +105,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
   const api:CodexApi = {
     edicaoAtomica: async()=>true,
     identidade: async()=>true,
+    compendio: async()=>true,
     inventarioNpc: async()=>true,
     lerInventarioNpc: async (cid, noteId) => { check(); scope(cid); return lerInv(noteId); },
     salvarInventarioNpc: async (cid, noteId, version, items, coins) => {
@@ -129,7 +130,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       const antes = lerInv(noteId), item = antes.items.find((i) => i.id === alvo.item);
       conferirSaldo(antes, alvo, quantidade);
       const moeda: "cp" | "sp" | "gp" | undefined = alvo.moeda === "cp" || alvo.moeda === "sp" || alvo.moeda === "gp" ? alvo.moeda : undefined;
-      const premio = { id: operacao, nome: (item?.customName || encontro.nome || alvo.moeda || "item").slice(0, 80), quantidade, ...(item ? { itemId: item.itemId } : {}), ...(moeda ? { moeda } : {}), descricao: `Coletado de ${read().find((x) => x.id === noteId)?.title ?? "NPC"}`.slice(0, 300) };
+      const premio = { id: operacao, nome: (item?.customName || encontro.nome || alvo.moeda || "item").slice(0, 80), quantidade, ...(item ? { itemId: item.itemId } : {}), ...(moeda ? { moeda } : {}), descricao: `Coletado de ${(() => { const e = read().find((x) => x.id === noteId); return e ? publicTitle(e) : "um NPC"; })()}`.slice(0, 300) };
       // primeiro o encontro: se ele não gravar, nada sai do NPC
       const salvo = await encontros.salvar(cid, linha.data.valor.map((e) => (e.id === encontro.id ? { ...e, recompensas: [...(e.recompensas ?? []), premio] } : e)), linha.data.versao);
       if (!salvo.ok) throw Error(`${salvo.mensagem} Nada foi retirado do NPC.`);
@@ -193,7 +194,8 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       check(); scope(cid);
       const old = find(id, version);
       if (data.links) store(key + ":links", links().map((l) => (l.id in data.links! ? { ...l, revealed: data.links![l.id] } : l)));
-      store(key, read().map((x) => (x.id === id ? { ...old, visible: data.visible, revealed: [...data.revealed], sheet: data.sheet ?? old.sheet, registered: old.registered || data.visible, version: version + 1 } : x)));
+      const nivel = !data.level ? old.knowledgeLevel : data.level === "rumor" || data.level === "identificado" || data.level === "conhecido" ? data.level : undefined;
+      store(key, read().map((x) => (x.id === id ? { ...old, knowledgeLevel: nivel, visible: data.visible, revealed: [...data.revealed], sheet: data.sheet ?? old.sheet, registered: old.registered || data.visible, version: version + 1 } : x)));
       announce(id);
     },
     preview: async (cid, id) => { check(); scope(cid); const e = find(id); return e.visible ? { entry: project(e), links: linksOf(id, true) } : { entry: null, links: [] }; },

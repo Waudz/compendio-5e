@@ -36,6 +36,10 @@ export type Conhecimento = {
   visible: boolean;
   /** Chaves reveladas; só o mestre recebe. */
   revealed?: string[];
+  /** Nível escolhido pelo mestre (0026); só o mestre recebe. */
+  knowledgeLevel?: "rumor" | "identificado" | "conhecido";
+  /** Objeto de inventário que uma Descoberta representa (0026); só o mestre recebe. */
+  objectDefinitionId?: string;
   /** Falso na referência secreta criada apenas para um vínculo; só o mestre recebe. */
   registered?: boolean;
   /** Para o jogador, presente somente com a identificação completa. */
@@ -62,6 +66,8 @@ export type EdicaoConhecimento = Pick<
 export type Divulgacao = {
   visible: boolean;
   revealed: string[];
+  /** Guardado com a 0026; sem ela, o nível é deduzido do que está liberado. */
+  level?: import("./niveis").Nivel;
   /** Vínculos do próprio registro: id do vínculo -> revelado. */
   links?: Record<string, boolean>;
   /** Seções atuais da definição, quando o servidor está desatualizado. */
@@ -93,6 +99,8 @@ export type NotificationFeed={items:(CodexAviso&{title:string;category:CodexCate
 export type EdicaoVinculos = { referencias?:{token:string;data:EdicaoConhecimento}[]; estado?:{anterior:EstadoVitalidade;valor:EstadoVitalidade}; cargos?: { id: string; role: string }[]; remover: string[]; adicionar: { source: string | null; target: string | null; relation: NovoVinculo }[] };
 export interface CodexApi {
   edicaoAtomica?(): Promise<boolean>;
+  /** Nível guardado, Rumor, nome conhecido, objeto e Diário de Descobertas (0026). Falso enquanto não aplicada. */
+  compendio?(): Promise<boolean>;
   /** Inventário e moedas de NPC (0025), só do mestre. */
   inventarioNpc?(): Promise<boolean>;
   lerInventarioNpc?(cid: string, noteId: string): Promise<InventarioDeNpc>;
@@ -255,6 +263,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       const recusa = recusaDoInventario(r.error); if (recusa) throw Error(recusa);
       return conferir(r) as InventarioDeNpc & { encounterVersion: number };
     },
+    compendio: async () => { const r = await client.rpc("codex_compendium_capability"); return !r.error && r.data === true; },
     identidade: async () => { const r = await client.rpc("codex_identity_capability"); return !r.error && r.data === true; },
     lugares: async (cid, personagem) => conferir(await client.rpc("codex_character_places", { p_campaign: cid, p_character: personagem })) as LugarDoPersonagem[],
     definirLugar: async (cid, personagem, kind, local) => {
@@ -280,7 +289,10 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     },
     reveal: async (cid, id, version, data) => {
       await exigirBanco();
-      semErro(await client.rpc("codex_reveal", { p_campaign: cid, p_entry: id, p_version: version, p_visible: data.visible, p_revealed: data.revealed, p_links: data.links ?? {}, p_sheet: data.sheet ?? null }));
+      const dados = { p_campaign: cid, p_entry: id, p_version: version, p_revealed: data.revealed, p_links: data.links ?? {}, p_sheet: data.sheet ?? null };
+      if (data.level && (await client.rpc("codex_compendium_capability")).data === true)
+        semErro(await client.rpc("codex_knowledge_set", { ...dados, p_level: data.level }));
+      else semErro(await client.rpc("codex_reveal", { ...dados, p_visible: data.visible }));
     },
     preview: async (cid, id) => conferir(await client.rpc("codex_preview", { p_campaign: cid, p_entry: id })) as Previa,
     remove: async (cid, id, version) => {
@@ -408,6 +420,18 @@ export function useBancoDeIdentidade(): boolean {
   useEffect(() => {
     let vivo = true;
     if (api?.identidade) void api.identidade().then(ok => { if (vivo) setEstado({ api, ok }); }, () => {});
+    return () => { vivo = false; };
+  }, [api]);
+  return !!estado && estado.api === api && estado.ok;
+}
+
+/** O banco aceita Rumor, nome conhecido, nível guardado e os recursos novos das Descobertas (0026)? Falso até confirmar. */
+export function useBancoDoCompendio(): boolean {
+  const api = useCodexApi();
+  const [estado, setEstado] = useState<{ api: CodexApi; ok: boolean }>();
+  useEffect(() => {
+    let vivo = true;
+    if (api?.compendio) void api.compendio().then(ok => { if (vivo) setEstado({ api, ok }); }, () => {});
     return () => { vivo = false; };
   }, [api]);
   return !!estado && estado.api === api && estado.ok;

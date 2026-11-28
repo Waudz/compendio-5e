@@ -48,27 +48,6 @@
 .carta-papel button[aria-pressed=true] { background: var(--active, #24364e); color: var(--text); }
 
 /* Gerenciar conhecimento: lista compacta feita dos próprios campos da carta. */
-.conhecimento-existencia { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.conhecimento-existencia small { display: block; color: var(--text-2); }
-.cd-page .conhecimento-existencia input, .conhecimento-existencia input { appearance: none; position: relative; width: 36px !important; height: 20px; margin: 0; padding: 0; flex: none; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); cursor: pointer; }
-.conhecimento-existencia input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--text-2); transition: left .15s; }
-.cd-page .conhecimento-existencia input:checked, .conhecimento-existencia input:checked { background: var(--accent); border-color: var(--accent); }
-.conhecimento-existencia input:checked::after { left: 18px; background: #fff; }
-.conhecimento-resumo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 0 6px; font-size: 12.5px; color: var(--text-2); }
-.conhecimento-resumo > span { margin-right: auto; }
-.conhecimento-niveis { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; }
-.conhecimento-niveis button { font-size: 12px; padding: 4px 8px; }
-.conhecimento-grupo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 4px; font-size: 12px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
-.conhecimento-grupo button { text-transform: none; letter-spacing: 0; }
-.conhecimento-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.conhecimento-lista li { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 10px; border-radius: 7px; background: var(--bg); }
-.conhecimento-lista li > span { display: grid; min-width: 0; margin-right: auto; }
-.conhecimento-lista li strong { font-size: 12px; font-weight: 500; color: var(--text-2); }
-.conhecimento-lista li em { font-style: normal; font-size: 13.5px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.conhecimento-lista li[data-revelado=false] em { color: var(--text-2); }
-.conhecimento-lista .retrato-q { flex: none; }
-.conhecimento-rodape { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 12px 0 4px; margin-top: 10px; border-top: 1px solid var(--line); background: var(--panel); }
-.conhecimento-rodape .btn-primary { flex: 1; }
 
 /* Citações com @ no editor */
 .ref-campo { position: relative; }
@@ -124,3 +103,4 @@
 .carta-janela .ficha-subnav { position: sticky; top: 42px; z-index: 2; background: var(--panel); padding-block: 4px; }
 .carta-janela:has(.ficha-jogo) { width: min(980px, 100%); }
 .ficha-npc-narrativa .ficha-largura { display: flex; flex-direction: column; gap: 10px; }
+.conhecimento-resumo { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--text-2); }
