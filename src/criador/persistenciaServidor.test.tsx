@@ -525,10 +525,14 @@ describe("página Personagens", () => {
     expect(npcs.getByRole("button", { name: /^Edric Voss / })).toBeTruthy();
     expect(screen.getByText("NPC · ficha de criatura")).toBeTruthy();
     expect(screen.queryByText(/Nenhum NPC com ficha/)).toBeNull();
-    // ficha de criatura não entra na seleção coletiva de personagens
+    // NPCs entram na seleção junto com os aventureiros, mas nunca usam a exclusão de aventureiros
     fireEvent.click(screen.getByRole("button", { name: "Mais ações da lista" })); fireEvent.click(screen.getByRole("menuitem", { name: "Selecionar" }));
-    expect(screen.queryByRole("checkbox", { name: "Selecionar Edric Voss" })).toBeNull();
-    expect(screen.getByRole("checkbox", { name: "Selecionar Thorin" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar Edric Voss" }));
+    expect(screen.getByRole("button", { name: "Excluir NPCs (1)" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Excluir selecionados/ })).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar Thorin" }));
+    expect(screen.getByRole("button", { name: "Excluir selecionados (1)" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Excluir NPCs (1)" })).toBeTruthy();
   });
 
   it("NPC do Compêndio com ficha de personagem: uma identidade só, nunca aventureiro, abre e salva sem publicar nada", async () => {
@@ -549,7 +553,8 @@ describe("página Personagens", () => {
     expect(screen.getByText("NPC · ficha de personagem")).toBeTruthy();
     expect(resultados("Aventureiros").queryByRole("button", { name: /^Edric Voss / })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Mais ações da lista" })); fireEvent.click(screen.getByRole("menuitem", { name: "Selecionar" }));
-    expect(screen.queryByRole("checkbox", { name: "Selecionar Edric Voss" })).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar Edric Voss" }));
+    expect(screen.queryByRole("button", { name: /^Excluir selecionados/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     fireEvent.click(cartao);
     await screen.findByTestId("ficha-guiada-leitura");

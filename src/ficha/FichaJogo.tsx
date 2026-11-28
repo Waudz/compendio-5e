@@ -17,6 +17,7 @@ import type { CharacterDraft } from "../rules/character-domain";
 import { useFecharMenu } from "../useFecharMenu";
 import type { TabSpec } from "../workspace";
 import { AbaFicha } from "./AbaFicha";
+import { historiaComLugares, useLugaresDoPersonagem } from "./lugares";
 import { AbaHabilidades, type FiltroHab } from "./AbaHabilidades";
 import { abaVizinha, useGestoAbas } from "./gestoAbas";
 import { useVersaoCatalogo } from "../catalogue/campanha";
@@ -117,6 +118,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   const defesas = [...defesasDerivadas(draft, raceTraits2014(draft), selected2014(draft, "dragon-ancestry")[0]), ...estado.defesas];
   const extra = (alvo: AlvoMod) => (temp(alvo) !== 0 ? <small className="ficha-temp">{sinal(temp(alvo))} temp.</small> : null);
   const propsAba = { draft, sheet, stats, estado, onChange, onOpenContent, vital };
+  const { lugares } = useLugaresDoPersonagem(personagemId);
 
   const origem = origem2014(draft.backgroundId)?.nome ?? label2014(draft.backgroundId);
   const [editandoRetrato, setEditandoRetrato] = useState(false);
@@ -165,7 +167,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
       <div className="criador"><CampoRetrato valor={draft.portrait ?? ""} campaignId={campaignId ?? ""} onChange={portrait => onChange({ ...draft, portrait })}/></div>
     </Modal>}
     <div className="ficha-conteudo" data-aba={aba}>
-      {aba === "ficha" && <AbaFicha {...propsAba}/>}
+      {aba === "ficha" && <AbaFicha {...propsAba} historia={historiaComLugares(draft.story ?? {}, lugares)}/>}
       {aba === "habilidades" && <AbaHabilidades {...propsAba} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
       {aba === "inventario" && <AbaInventario {...propsAba} usarItem={usarItem} transferir={transferir} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>}
       {aba === "identidade" && identidade}

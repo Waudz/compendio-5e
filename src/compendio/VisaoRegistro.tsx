@@ -48,7 +48,7 @@ export function ImagemRegistro({ entry, tamanho, ampliar }: { entry: Conheciment
 }
 
 /** Campos curtos que formam a linha abaixo do nome. */
-const LINHA: Record<string, string[]> = { npc: ['race', 'age'], monster: ['classification'], location: ['type', 'region'], organization: ['type'], discovery: ['type'], item: ['type'] };
+const LINHA: Record<string, string[]> = { npc: ['race'], monster: ['classification'], location: ['type', 'region'], organization: ['type'], discovery: ['type'], item: ['type'] };
 
 export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links, rows, trilha, topo, acoes, privado, onOpenContent }: {
   entry: Conhecimento;
@@ -75,11 +75,13 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
     if (!vagas.some(v=>v.campo===f.id) && valor(f.id)) fatos.push({ k:f.id,rotulo:f.label,valor:valor(f.id) });
   }
   // estado vital: o jogador só o recebe se revelado; 'desconhecido' é um valor, não a falta de informação
-  if (!privado && entry.category === 'npc' && entry.vitalStatus) fatos.push({ k: 'vitalStatus', rotulo: 'Estado vital', valor: <RotuloVital estado={entry.vitalStatus}/> });
+  if (entry.category === 'npc' && entry.vitalStatus && entry.vitalStatus!=='vivo') fatos.push({ k: 'vitalStatus', rotulo: 'Estado', valor: <RotuloVital estado={entry.vitalStatus}/> });
   const descricao = deBlocos(entry.description ?? []).trim();
   const longos = campos.filter(f => f.long && f.id !== 'inhabitants' && valor(f.id));
   const textoHabitantes = valor('inhabitants');
   const criatura = entry.category === 'monster';
+  const membros = entry.category === 'organization' ? links.filter(l => !l.outgoing && (l.kind === 'member' || l.kind === 'leader')) : [];
+  const outros = links.filter(l => !membros.includes(l));
   // O jogador com identificação completa de um item recebe o ID e vê o mesmo componente da definição.
   const carregada = useDefinicao(entry.category, privado || criatura ? undefined : entry.definitionId, entry.systemId);
   // Se a campanha personalizou a definição, vale a ficha liberada pelo servidor, nunca o original do catálogo.
@@ -104,11 +106,16 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
       {definicao
         ? <div className="cd-definition"><DetalheItem item={definicao.item} descricao={definicao.descricao} personalizado={!!definicao.campanha} onOpenContent={onOpenContent} mostrarImagem={false}/></div>
         : secoes.length > 0 && <section aria-label={privado ? 'Propriedades' : 'Informações conhecidas'}><h2>{privado ? 'Propriedades' : 'Informações conhecidas'}</h2><dl className="cd-campos">{secoes.map(s => <div key={s.k}><dt>{s.l}</dt><dd>{s.v}</dd></div>)}</dl></section>}
-      {links.length > 0 && <section className="cd-relations" aria-label="Registros relacionados">
-        <h2>Registros relacionados</h2>
-        <ListaVinculos links={links} rows={rows} onOpenContent={onOpenContent}/>
+      {membros.length > 0 && <section className="cd-relations" aria-label="Membros">
+        {/* a contagem vem dos vínculos; liderança é o cargo de um membro */}
+        <h2>Membros ({new Set(membros.map(l => l.targetId)).size})</h2>
+        <ListaVinculos links={membros} rows={rows} onOpenContent={onOpenContent}/>
       </section>}
-      {privado && !!entry.secret?.trim() && <section className="cd-private"><h2>Notas privadas do mestre</h2><p className="cd-texto">{entry.secret}</p></section>}
+      {outros.length > 0 && <section className="cd-relations" aria-label="Registros relacionados">
+        <h2>Registros relacionados</h2>
+        <ListaVinculos links={outros} rows={rows} onOpenContent={onOpenContent}/>
+      </section>}
+      {privado && !!entry.secret?.trim() && <section className="cd-private"><h2>Observações privadas do mestre</h2><p className="cd-texto">{entry.secret}</p></section>}
     </>}
   </Carta>;
 }

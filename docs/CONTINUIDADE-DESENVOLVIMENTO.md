@@ -1,3 +1,7 @@
+## Continuidade vigente — 28/11/2026
+
+PRs #171, #172 e #173 integrados; migração 0023 já aplicada conforme confirmação do responsável. Não reaplicar. A nova reformulação está em andamento, sem conclusão funcional nem validação completa. Consultar [handoff para Claude](HANDOFF-CLAUDE-20261128.md) e [escopo aprovado](REFORMULACAO-BETA-20261128.md). Preferir dois PRs; Anotações não iniciada. As informações datadas abaixo são históricas e não substituem este estado.
+
 > Prioridade posterior do responsável (27/11/2026): concluir exclusivamente #171 nesta rodada. **Não iniciar Anotações.** Requisitos completos e contexto para outra IA em [ANOTACOES-BETA-HANDOFF](ANOTACOES-BETA-HANDOFF.md); documentação não significa implementação.
 
 > Atualização de 27/11/2026: PR #170 publicado e 0022 aplicada. Padronização global em desenvolvimento na branch `feat/interface-global-consistente`; [entrega, testes e pendências](INTERFACE-GLOBAL.md). A proposta 0023 **não foi aplicada**. Não tratar a solicitação inteira como concluída nem reaplicar 0022.
@@ -1067,3 +1071,25 @@ Três etapas em branches encadeadas: `fix/usabilidade-etapa1`, `fix/usabilidade-
 - **Sem a 0023** (ainda proposta): na criação, o registro é salvo e os vínculos pendentes são criados em seguida, com aviso se algum falhar; na edição, mudar vínculos junto continua exigindo a 0023.
 
 Pendências: o vínculo de naturalidade e residência de **aventureiros** fica só na ficha privada e não aparece na página do local (exige operação no servidor que o dono da ficha possa usar); ficha de **personagem** (aventureiro ou NPC) não abre dentro do pop-up, que mostra a carta com "Ver ficha"; no celular a consulta abre como página inteira, sem botão de maximizar; o formulário de criatura personalizada (`EditorDefinicao`) não foi redesenhado; notas privadas sobre aventureiros seguem no módulo de Anotações.
+
+## PR #174 — identidades e relacionamentos concluídos (28/11/2026)
+
+Branch `fix/compendio-identidade-simplificada`. Primeiro conjunto de [REFORMULACAO-BETA](REFORMULACAO-BETA-20261128.md). A **0023 está aplicada** (confirmação do responsável).
+
+### Migração necessária: 0024 (proposta, NÃO aplicada)
+
+`supabase/migrations/0024_identidades_relacoes.sql`, reversão em `supabase/rollback/0024_identidades_relacoes_down.sql`, testes em `supabase/identidades-0024.test.ts` (PGlite). Aditiva, sem mudança de RLS: colunas `codex_links.role` e `by_owner`; cargo na projeção e na edição atômica (substitui `codex_save_edit` e `codex_links_projection`); trava de hierarquia de locais (um superior, sem ciclo, sem escala invertida; só vínculos novos); naturalidade e residência do personagem por `codex_character_places` e `codex_character_place_set` (o dono só alcança local visível e só troca o que ele mesmo criou; o vínculo nasce não revelado). Antes de aplicar, conferir que `codex_save_edit` e `codex_links_projection` de produção são os do repositório. A reversão recusa quando há cargos gravados.
+
+**Sem a 0024** o aplicativo funciona como antes nesses pontos: sem campo de cargo; naturalidade e residência de aventureiros ficam só na ficha privada; a hierarquia é filtrada apenas na interface (sem trava contra ciclos).
+
+### Entregue
+
+Formulário direto (sem acordeões) com ações sempre visíveis; rótulos de relação aprovados e novas relações (trabalha, frequenta, governa, aliado, inimigo); liderança deixou de ser relação própria (vínculos antigos continuam legíveis); tipos de local limitam relações, local superior e naturalidade; várias relações com o mesmo registro em uma linha; organizações com "Membros (n)" derivado dos vínculos; seleção múltipla com aventureiros e NPCs juntos, cada um pela sua exclusão, na mesma linha das ferramentas.
+
+### Pendências
+
+- Antecedente não é mostrado na identidade: não faz parte da projeção pública autorizada. Classe e nível seguem a identidade pública do dono.
+- Troca de cargo existe na edição pelo formulário do registro (qualquer das duas pontas que seja registro do Compêndio); a página de aventureiro não edita cargos.
+- Vínculos escolhidos para um aventureiro durante a criação são gravados logo após o primeiro salvamento; se falhar, repetir pela aba Identidade.
+- Não testado com sessões reais no Supabase hospedado nem em celular físico.
+- Segundo conjunto (fichas, consultas, inventário, combate) e Anotações: não iniciados.
