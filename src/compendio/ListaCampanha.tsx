@@ -1,13 +1,14 @@
 import {OrigemAbaContext} from '../abrirEmAba';
 import { registroSpec } from "./navegacao";
 import {useContext,useEffect,useMemo,useState} from 'react';
-import {Plus,UserRound,Drama,Pencil,Trash2} from 'lucide-react';
+import {Plus,UserRound,Drama} from 'lucide-react';
 import {BotaoCriar} from '../ui/BotaoCriar';
 import {useAuth} from '../AuthContext';
 import {useCampaigns} from '../CampaignsContext';
 import {useModoJogador} from '../modoJogador';
 import {Aviso} from '../Diario';
 import {EditorConhecimento} from './RegistrosCampanha';
+import {useAcoesDoRegistro} from './acoesDoRegistro';
 import {CabecalhoCategoria,FerramentasCategoria,CartoesCategoria} from './ComponentesCategoria';
 import {pesquisarLinhas,useLinhasCampanha} from './consulta';
 import {FILTROS_DESCOBERTA} from './campos';
@@ -15,7 +16,7 @@ import {RegistrarItemExistente} from './RegistrarItem';
 import {FiltroConhecimento,passaNoConhecimento,type FiltroDeConhecimento} from './FiltroConhecimento';
 import {useAbrirConsulta} from './ConsultaCarta';
 import type {TabSpec} from '../workspace';
-import type {Conhecimento,CodexCategoria} from './conhecimento';
+import type {CodexCategoria} from './conhecimento';
 const categories:Record<string,CodexCategoria>={personagens:'npc',monstros:'monster',locais:'location',organizacoes:'organization',descobertas:'discovery'};
 const labels:Record<string,string>={personagens:'Personagens',monstros:'Bestiário',locais:'Locais',organizacoes:'Organizações',descobertas:'Descobertas'};
 type Preferences={query:string;view:'lista'|'grade';order:string;filter:string;limit?:number;saber?:FiltroDeConhecimento};const sessions=new WeakMap<object,Map<string,Preferences>>();
@@ -24,7 +25,8 @@ export function ListaCampanha({category,onBack,onOpenContent}:{category:string;o
  const origin=useContext(OrigemAbaContext);
  const cache=useMemo(()=>{if(!client)return new Map<string,Preferences>();let c=sessions.get(client);if(!c){c=new Map();sessions.set(client,c);}return c;},[client]);const key=`${user?.id}:${active?.campaign.id}:${origin}:${category}`,pref=cache.get(key);
  const [limit,setLimit]=useState(pref?.limit??60);
- const [query,setQuery]=useState(pref?.query??''),[view,setView]=useState<'lista'|'grade'>(pref?.view??'grade'),[order,setOrder]=useState(pref?.order??'nome'),[filter,setFilter]=useState(pref?.filter??'Todos'),[create,setCreate]=useState(false),[editing,setEditing]=useState<Conhecimento|null>(null),[falha,setFalha]=useState('');
+ const [query,setQuery]=useState(pref?.query??''),[view,setView]=useState<'lista'|'grade'>(pref?.view??'grade'),[order,setOrder]=useState(pref?.order??'nome'),[filter,setFilter]=useState(pref?.filter??'Todos'),[create,setCreate]=useState(false);
+ const {acoesDe,janelas,falha}=useAcoesDoRegistro(onOpenContent);
  const [saber,setSaber]=useState<FiltroDeConhecimento>(pref?.saber??'todos'),filtraSaber=!previa&&active?.role==='mestre';
  useEffect(()=>{cache.set(key,{query,view,order,filter,limit,saber});},[key,query,view,order,filter,limit,saber]);
  const available=data.rows.filter(r=>category==='personagens'?['npc','character'].includes(r.category):category==='descobertas'?['discovery','item'].includes(r.category)&&r.entry?.registered!==false:r.category===categories[category]);
@@ -36,7 +38,8 @@ export function ListaCampanha({category,onBack,onOpenContent}:{category:string;o
  {!data.loading&&!shown.length&&<p className="muted">{query?'Nenhum resultado para esta pesquisa.':'Nenhum registro disponível nesta categoria.'}</p>}
  <p role="status" className="muted">{shown.length} {shown.length===1?'resultado':'resultados'}{shown.length>limit?` (mostrando ${limit})`:""}</p>
  {falha&&<Aviso erro t={falha}/>}
- <CartoesCategoria extrasDe={active?.role==='mestre'?r=>r.entry?[{rotulo:'Editar registro',icone:Pencil,acao:()=>{setEditing(r.entry!);setCreate(true);}},{rotulo:'Remover registro',icone:Trash2,perigo:true,acao:()=>{if(!data.api||!window.confirm(`Remover ${r.title}? Os registros relacionados serão preservados.`))return;void data.api.remove(active.campaign.id,r.entry!.id,r.entry!.version).then(data.refresh,()=>setFalha('Não foi possível remover. Recarregue a versão atual.'));}}]:[]:undefined} rows={shown.slice(0,limit)} view={view} onOpen={consultar} onFicha={onOpenContent} listLabel="Resultados do Compêndio"/>{shown.length>limit&&<button className="btn-secondary" onClick={()=>setLimit(v=>v+60)}>Mostrar mais</button>}
- {create&&<EditorConhecimento category={categories[category]} entry={editing} onDone={id=>{setCreate(false);setEditing(null);data.refresh();if(id)onOpenContent(registroSpec(id));}}/>}
+ <CartoesCategoria extrasDe={r=>acoesDe({titulo:r.title,entry:r.entry})} rows={shown.slice(0,limit)} view={view} onOpen={consultar} onFicha={onOpenContent} listLabel="Resultados do Compêndio"/>{shown.length>limit&&<button className="btn-secondary" onClick={()=>setLimit(v=>v+60)}>Mostrar mais</button>}
+ {create&&<EditorConhecimento category={categories[category]} entry={null} onDone={id=>{setCreate(false);data.refresh();if(id)onOpenContent(registroSpec(id));}}/>}
+ {janelas}
  </div>;
 }

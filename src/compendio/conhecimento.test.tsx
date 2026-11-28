@@ -232,7 +232,7 @@ describe("Compêndio unificado", () => {
   });
   const carta = () => within(screen.getByRole("dialog", { name: "Consulta do Compêndio" }));
   const acaoCarta = (name:string) => { fireEvent.click(carta().getByRole('button',{name:'Mais ações do registro'})); return carta().getByRole('menuitem',{name}); };
-  const gerenciar = async () => { fireEvent.click(acaoCarta("Gerenciar conhecimento")); await screen.findByRole("dialog", { name: "Gerenciar conhecimento" }); };
+  const gerenciar = async () => { fireEvent.click(carta().getByRole("button", { name: "Gerenciar conhecimento" })); await screen.findByRole("dialog", { name: "Gerenciar conhecimento" }); };
   const alternarPrevia = async () => {
     fireEvent.click(screen.getByRole('button',{name:'Abrir menu global'}));
     fireEvent.click(screen.getByRole('button',{name:/^(Ver como jogador|Voltar à visão de mestre)$/}));
@@ -295,6 +295,33 @@ describe("Compêndio unificado", () => {
     await alternarPrevia();
     await abrirRegistro('Personagens','Edric Voss');
   });
+  it("Bestiário: o menu da lista é o mesmo para qualquer criatura e a aba nunca fica vazia nem inventa texto", async () => {
+    const codex = codexDemo(true, "ca");
+    await mount("mestre", codex);
+    fireEvent.click(portal("Bestiário"));
+    fireEvent.change(await screen.findByLabelText("Pesquisar no Compêndio"), { target: { value: "abutre" } });
+    const acoesDoAbutre = await screen.findByRole("button", { name: "Ações de Abutre" });
+    const cartao = acoesDoAbutre.closest("li")!.querySelector<HTMLButtonElement>(".cd-card-main")!;
+    fireEvent.click(acoesDoAbutre);
+    const itens = screen.getAllByRole("menuitem").map(x => x.textContent!.trim());
+    expect(itens).toEqual(["Abrir", "Abrir em nova aba", "Abrir em outro grupo", "Editar", "Gerenciar conhecimento"]);
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    fireEvent.click(cartao);
+    const ficha = await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
+    fireEvent.click(within(await within(ficha).findByRole("navigation", { name: "Seções da ficha" })).getByRole("button", { name: "Bestiário" }));
+    const aba = within(await within(ficha).findByRole("region", { name: "Bestiário" }));
+    expect(aba.getByText(/Sem descrição narrativa/)).toBeTruthy();
+    expect(aba.getByText("Conhecimento dos jogadores: Desconhecido")).toBeTruthy();
+    expect((await aba.findByRole("region", { name: "Ambientes" })).textContent).toMatch(/Deserto/);
+    expect(aba.getByText(/SRD 5\.1/)).toBeTruthy();
+    expect(await codex.list("ca")).toEqual([]);
+    // gerenciar cria o registro secreto: nada é revelado até salvar
+    fireEvent.click(aba.getByRole("button", { name: "Gerenciar conhecimento" }));
+    await screen.findByRole("dialog", { name: "Gerenciar conhecimento" });
+    expect((janela().getByRole("radio", { name: "Desconhecido" }) as HTMLInputElement).checked).toBe(true);
+    expect(await codexDemo(false, "ca").list("ca")).toEqual([]);
+    fireEvent.click(janela().getByRole("button", { name: "Cancelar" }));
+  });
   it("filtro do mestre por conhecimento combina com a pesquisa; o jogador não o recebe", async () => {
     const codex = codexDemo(true, "ca");
     const a = await npc(codex);
@@ -347,7 +374,7 @@ describe("Compêndio unificado", () => {
     const relacionados=await carta().findByRole("region",{name:"Registros relacionados"});
     expect(within(relacionados).getByRole("button",{name:/Daggerford Habita/})).toBeTruthy();
     expect(carta().queryByText("Residência")).toBeNull();
-    fireEvent.click(acaoCarta("Editar registro"));
+    fireEvent.click(acaoCarta("Editar"));
     const editor = screen.getByRole("dialog", { name: "Editar registro" });
     const descricao = within(editor).getByLabelText("Descrição compartilhada") as HTMLTextAreaElement;
     fireEvent.change(descricao, { target: { value: "Vive em @Dagg", selectionStart: 13 } });
@@ -371,7 +398,7 @@ describe("Compêndio unificado", () => {
     await abrirRegistro("Personagens", "Edric Voss");
     expect(carta().queryByRole("button", { name: "Vincular registro" })).toBeNull();
     expect(carta().queryByRole("button", { name: /^Remover vínculo/ })).toBeNull();
-    fireEvent.click(acaoCarta("Editar registro"));
+    fireEvent.click(acaoCarta("Editar"));
     const editor = within(screen.getByRole("dialog", { name: "Editar registro" }));
     expect(editor.getByRole("button", { name: "Vincular registro" })).toBeTruthy();
     vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -483,7 +510,7 @@ describe("Compêndio unificado", () => {
     await npc(codex);
     await mount("mestre", codex);
     await abrirRegistro("Personagens", "Edric Voss");
-    fireEvent.click(acaoCarta("Editar registro"));
+    fireEvent.click(acaoCarta("Editar"));
     const editor=within(screen.getByRole("dialog",{name:"Editar registro"}));
     const escolha = await editor.findByRole("combobox", { name: "Estado" }) as HTMLSelectElement;
     expect(escolha.value).toBe("vivo");
@@ -503,7 +530,7 @@ describe("Compêndio unificado", () => {
     const codex:CodexApi={...codexDemo(true,'ca'),edicaoAtomica:async()=>false};await npc(codex);
     const atomica=vi.spyOn(codex,'salvarEdicao' as never),salvar=vi.spyOn(codex,'save');
     await mount('mestre',codex);await abrirRegistro('Personagens','Edric Voss');
-    fireEvent.click(acaoCarta('Editar registro'));
+    fireEvent.click(acaoCarta('Editar'));
     const editor=()=>within(screen.getByRole('dialog',{name:'Editar registro'}));
     fireEvent.change(await editor().findByRole('combobox',{name:'Estado'}),{target:{value:'desconhecido'}});
     fireEvent.change(editor().getByRole('textbox',{name:'Observações privadas do mestre'}),{target:{value:'outra nota'}});
@@ -566,7 +593,7 @@ describe("Compêndio unificado", () => {
     const vila = await codex.save('ca', null, 0, { category: 'location', systemId: 'dnd5e-2014', title: 'Valebruma', description: [], fields: { type: 'Vila' } });
     await codex.save('ca', null, 0, { category: 'location', systemId: 'dnd5e-2014', title: 'Vale do Copo', description: [], fields: { type: 'Taverna' } });
     await mount('mestre', codex); await abrirRegistro('Personagens', 'Edric Voss');
-    const abrirEditor = () => { fireEvent.click(acaoCarta('Editar registro')); return within(screen.getByRole('dialog', { name: 'Editar registro' })); };
+    const abrirEditor = () => { fireEvent.click(acaoCarta('Editar')); return within(screen.getByRole('dialog', { name: 'Editar registro' })); };
     const salvar = async (e: ReturnType<typeof abrirEditor>) => { fireEvent.click(e.getByRole('button', { name: 'Salvar' })); await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar registro' })).toBeNull()); };
     const doNpc = async () => (await codex.links('ca', (await codex.list('ca')).find(x => x.title === 'Edric Voss')!.id)).map(l => [l.kind, l.targetId]);
     let e = abrirEditor();
@@ -593,14 +620,14 @@ describe("Compêndio unificado", () => {
 
   it('morte exige confirmação e cancelar o editor preserva o estado vital',async()=>{
     const codex=codexDemo(true,'ca');await npc(codex);await mount('mestre',codex);await abrirRegistro('Personagens','Edric Voss');
-    fireEvent.click(acaoCarta('Editar registro'));
+    fireEvent.click(acaoCarta('Editar'));
     const editor=()=>within(screen.getByRole('dialog',{name:'Editar registro'}));
     fireEvent.change(await editor().findByRole('combobox',{name:'Estado'}),{target:{value:'morto'}});
     const confirmar=vi.spyOn(window,'confirm').mockReturnValue(false);
     fireEvent.click(editor().getByRole('button',{name:'Salvar'}));
     expect(confirmar).toHaveBeenCalled();expect((await codex.list('ca'))[0].vitalStatus??'vivo').toBe('vivo');
     fireEvent.click(editor().getByRole('button',{name:'Cancelar'}));
-    fireEvent.click(acaoCarta('Editar registro'));
+    fireEvent.click(acaoCarta('Editar'));
     expect((await editor().findByRole('combobox',{name:'Estado'}) as HTMLSelectElement).value).toBe('vivo');
     fireEvent.change(editor().getByRole('combobox',{name:'Estado'}),{target:{value:'morto'}});confirmar.mockReturnValue(true);
     fireEvent.click(editor().getByRole('button',{name:'Salvar'}));

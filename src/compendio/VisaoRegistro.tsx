@@ -46,7 +46,8 @@ export function ImagemRegistro({ entry, tamanho, ampliar }: { entry: Conheciment
 /** Campos curtos que formam a linha abaixo do nome. */
 const LINHA: Record<string, string[]> = { npc: ['race'], monster: ['classification'], location: ['type', 'region'], organization: ['type'], discovery: ['type'], item: ['type'] };
 
-export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links, rows, trilha, topo, acoes, privado, onOpenContent }: {
+export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links, rows, trilha, topo, acoes, privado, complemento, onOpenContent }: {
+  complemento?: ReactNode;
   entry: Conhecimento;
   versaoPosse?: unknown;
   mostrarPosse: boolean;
@@ -113,5 +114,6 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
       </section>}
       {privado && !!entry.secret?.trim() && <section className="cd-private"><h2>Observações privadas do mestre</h2><p className="cd-texto">{entry.secret}</p></section>}
     </>}
+    {complemento}
   </Carta>;
 }

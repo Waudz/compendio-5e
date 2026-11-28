@@ -25,6 +25,7 @@ import {useConhecimento,itemConhecido} from './conhecimento';
 import {regraSpec,monstroSpec,registroSpec} from './navegacao';
 import {CabecalhoCategoria,FerramentasCategoria,CartoesCategoria} from './ComponentesCategoria';
 import {useAbrirConsulta} from './ConsultaCarta';
+import {useAcoesDoRegistro} from './acoesDoRegistro';
 import {FiltroConhecimento,passaNoConhecimento,type FiltroDeConhecimento} from './FiltroConhecimento';
 import './compendio-categorias.css';
 type Qualquer=CategoriaDef<unknown>;
@@ -39,6 +40,7 @@ export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVolt
  const cat=categorias.find(c=>c.id===catId)??categorias[0];
  const [loaded,setLoaded]=useState<{cat:Qualquer;index?:Indice<unknown>;error?:string}>(()=>({cat,index:indiceDisponivel(cat)}));
  useEffect(()=>{let alive=true;void carregarIndice(cat).then(index=>{if(alive)setLoaded({cat,index});},()=>{if(alive)setLoaded({cat,error:'Não foi possível carregar '+cat.rotulo.toLocaleLowerCase()+'. Tente novamente.'});});return()=>{alive=false;};},[cat,retry]);
+ const {acoesDe,janelas,falha}=useAcoesDoRegistro(onOpenContent);
  const [saber,setSaber]=useState<FiltroDeConhecimento>(pref?.saber??'todos');
  useEffect(()=>{cache.set(key,{cat:catId,query,filters,order,view,limit,saber});},[key,catId,query,filters,order,view,limit,saber]);
  const padrao=loaded.cat===cat?loaded.index:indiceDisponivel(cat),error=loaded.cat===cat?loaded.error:undefined;
@@ -58,7 +60,8 @@ export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVolt
  <FerramentasCategoria searchLabel="Pesquisar no Compêndio" query={query} onQuery={pesquisar} view={view} onView={setView} order={order} onOrder={setOrder} filters={filtraSaber?<FiltroConhecimento value={saber} onChange={v=>{setSaber(v);setLimit(PAGINA);}}/>:undefined} sortOptions={[{value:'',label:query?'Relevância':'Padrão'},...cat.ordenacoes.map(x=>({value:x.id,label:x.rotulo}))]}/>
  <details className="cat-filtros"><summary>Filtros{ativos>0?` (${ativos} ativo${ativos>1?'s':''})`:''}</summary><div className="cat-filtros-grade">{cat.filtros.map(f=>f.tipo==='selecao'?<label key={f.id}>{f.rotulo}<select aria-label={'Filtrar por '+f.rotulo.toLocaleLowerCase('pt-BR')} value={String(filters[f.id]??'')} onChange={e=>{setFilters(v=>({...v,[f.id]:e.target.value}));setLimit(PAGINA);}}><option value="">Todos</option>{f.opcoes.map(o=><option key={o.valor} value={o.valor}>{o.rotulo}</option>)}</select></label>:<label key={f.id}><input type="checkbox" checked={!!filters[f.id]} onChange={e=>{setFilters(v=>({...v,[f.id]:e.target.checked}));setLimit(PAGINA);}}/>{f.rotulo}</label>)}</div>{ativos>0&&<button type="button" className="btn-secondary" onClick={()=>{setFilters({});setLimit(PAGINA);}}>Limpar filtros</button>}</details>
  {!index&&!error&&<EsqueletoLista rotulo={cat.rotulo} visao={view}/>} {error&&<Aviso erro t={error} onRetry={()=>setRetry(v=>v+1)}/>}
- {index&&<><p role="status" className="muted">{total} {total===1?'resultado':'resultados'}{total>limit?` (mostrando ${limit})`:''}</p>{!total&&<p data-testid="compendio-vazio" className="muted">Nada encontrado. Tente outro termo ou limpe os filtros.</p>}<CartoesCategoria rows={rows} view={view} onOpen={abrirConsulta} onFicha={onOpenContent} listLabel="Resultados do Compêndio"/>{total>limit&&<button className="btn-secondary" onClick={()=>setLimit(v=>v+PAGINA)}>Mostrar mais</button>}</>}
+ {index&&<><p role="status" className="muted">{total} {total===1?'resultado':'resultados'}{total>limit?` (mostrando ${limit})`:''}</p>{!total&&<p data-testid="compendio-vazio" className="muted">Nada encontrado. Tente outro termo ou limpe os filtros.</p>}<CartoesCategoria extrasDe={cat.id==='monstros'?r=>acoesDe({titulo:r.title,entry:r.entry,criatura:r.entry?undefined:r.id}):undefined} rows={rows} view={view} onOpen={abrirConsulta} onFicha={onOpenContent} listLabel="Resultados do Compêndio"/>{total>limit&&<button className="btn-secondary" onClick={()=>setLimit(v=>v+PAGINA)}>Mostrar mais</button>}</>}
+ {falha&&<p role="alert" className="notice err">{falha}</p>}{janelas}
  <p className="muted fonte">SRD 5.1 (2014) · CC BY 4.0</p></div>;
 }
 export function Detalhe({ cat, item }: { cat: Qualquer; item: unknown }) {
