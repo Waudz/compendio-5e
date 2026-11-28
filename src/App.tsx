@@ -14,7 +14,7 @@ import { useConhecimento, itemConhecido } from "./compendio/conhecimento";
 import { jogadorPodeAdicionar } from "./catalogue/disponibilidade";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Action, Actions, Layout, DockLocation, type Model, TabNode, TabSetNode } from "flexlayout-react";
-import { Plus, RotateCcw, Maximize, ArrowLeft, ArrowRight, Castle, House as HomeIcon, ChevronLeft, ChevronRight, ChevronsUpDown, Pin, UserRound, X } from "lucide-react";
+import { Plus, RotateCcw, Maximize, ArrowLeft, ArrowRight, House as HomeIcon, ChevronLeft, ChevronRight, ChevronsUpDown, Pin, UserRound, X, BookOpen } from "lucide-react";
 import "flexlayout-react/style/dark.css";
 import { useAuth } from "./AuthContext";
 import { ModoJogadorProvider,  useCampaigns } from "./CampaignsContext";
@@ -377,8 +377,8 @@ function Workspace({ userId }: { userId: string }) {
         <NavItem spec={homeSpec}
           className={activeId === (active ? `campanha:${active.campaign.id}` : `secao:${campaignsHub.page}`) ? "campaign-main selected" : "campaign-main"}
           title={active ? `Campanha ativa: ${active.campaign.name} (abrir o Início)` : "Nenhuma campanha ativa: escolher ou criar"}
-          ariaLabel={collapsed ? (active ? `Campanha ativa: ${active.campaign.name}` : "Nenhuma campanha ativa: escolher ou criar") : undefined} onNavigate={openMenu} onMenu={showNavMenu}>
-          {collapsed && <Castle size={19} aria-hidden="true"/>}<span className={collapsed?"sr-only":undefined}><small>CAMPANHA ATIVA</small>{" "}<strong>{active ? active.campaign.name : "Nenhuma"}</strong></span>
+          ariaLabel={active ? `Campanha ativa: ${active.campaign.name}` : "Nenhuma campanha ativa: escolher ou criar"} onNavigate={openMenu} onMenu={showNavMenu}>
+          <BookOpen size={19} aria-hidden="true"/><span className={collapsed?"sr-only":"campaign-nome"}><strong>{active ? active.campaign.name : "Escolher campanha"}</strong></span>
         </NavItem>
         {<button className="campaign-switch" aria-label="Trocar ou gerenciar campanhas" aria-haspopup="menu" title="Trocar ou gerenciar campanhas"
           onClick={e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.left, r.bottom); }}><ChevronsUpDown size={16} aria-hidden="true"/></button>}
