@@ -265,7 +265,9 @@ try {
     const sheetOf = async token => (await ok(`/rest/v1/character_sheets?character_id=eq.${character.character_id}`, {token}))[0];
     const save = async (token, patch) => { const cur = await sheetOf(token); return api('/rest/v1/rpc/save_guided_character', {token, method: 'POST', body: {p_id: character.character_id, p_expected_revision: cur.revision, p_draft: {...cur.draft, ...patch, _protocolo: 2}}}); };
     checkpoint = 'sheet rules (0013) assertion 5';
-    assert.ok((await save(p, {inventory: [item('potion-of-healing-common', 1)]})).ok);
+    assert.ok((await save(p, {inventory: [item('longsword', 1)]})).ok, 'player can add mundane equipment');
+    assert.equal((await save(p, {inventory: [item('potion-of-healing-common', 1)]})).ok, false, '0027: common healing potion requires master grant');
+    assert.equal((await save(p, {inventory: [item('potion-of-climbing', 1)]})).ok, false, '0027: climbing potion requires master grant');
     checkpoint = 'sheet rules (0013) assertion 6';
     assert.equal((await save(p, {inventory: [item('potion-of-healing-greater', 1)]})).ok, false);
     checkpoint = 'sheet rules (0013) assertion 7';
@@ -359,9 +361,9 @@ try {
   await check('vital state and inventory operations are atomic, idempotent and authorized (0014)', async () => {
     const id = character.character_id;
     const sheetOf = async token => (await ok(`/rest/v1/character_sheets?character_id=eq.${id}&select=draft,revision,vitals_version`, {token}))[0];
-    // the owner prepares hit points and an inventory through the ordinary full save
-    const start = await sheetOf(p);
-    await ok(`/rest/v1/character_sheets?character_id=eq.${id}`, {token: p, method: 'PATCH', body: {draft: {...start.draft, inventory: [{id: 'pocao', itemId: 'potion-of-healing-common', quantity: 2, equipped: false, origin: 'acquired'}]}}});
+    // 0027: magical consumables are supplied by the master, not self-granted by the player.
+    const start = await sheetOf(m);
+    await rpc('save_guided_character', m, {p_id: id, p_expected_revision: start.revision, p_draft: {...start.draft, _protocolo: 2, inventory: [{id: 'pocao', itemId: 'potion-of-healing-common', quantity: 2, equipped: false, origin: 'acquired'}]}});
     const before = await sheetOf(p);
     const op = crypto.randomUUID();
     const set = await rpc('alterar_vitais', m, {p_character_id: id, p_acao: {tipo: 'definir', valor: 9, maximo: 20}, p_operacao: op});
