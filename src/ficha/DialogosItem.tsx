@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { categoriaDoItemRotulo, raridadeRotulo, srdItem } from "../catalogue/srd-2014-items";
 import { itemDaCampanha, nomeIndisponivel } from "../catalogue/campanha";
-import { itemSpec } from "../compendio/DetalheItem";
+import { DetalheItem, itemSpec } from "../compendio/DetalheItem";
 import { ehGuiado } from "../fichas";
 import { useRegistros } from "../RegistrosContext";
 import type { CharacterDraft, InventoryEntry } from "../rules/character-domain";
@@ -45,8 +45,10 @@ export function DetalhesItem({ item, draft, onFechar, onOpenContent }: Comum & {
       {d?.peso != null && <><dt>Peso</dt><dd>{kg(d.peso)} cada · {kg(d.peso * item.quantity)} no total</dd></>}
       <dt>Situação</dt><dd>{item.equipped ? "Equipado" : "Guardado"}</dd>
     </dl>
-    {!oculto && infoDoItem(item.itemId).map(x => <p key={x}>{x}</p>)}
-    {daMesa?.descricao && <p style={{ whiteSpace: "pre-wrap" }}>{daMesa.descricao}</p>}
+    {d && !oculto && !daMesa?.documento ? <DetalheItem item={d} onOpenContent={s => { onOpenContent(s); onFechar(); }} descricao={daMesa?.descricao} personalizado={!!daMesa}/> : <>
+      {!oculto && infoDoItem(item.itemId).map(x => <p key={x}>{x}</p>)}
+      {daMesa?.descricao && <p style={{ whiteSpace: "pre-wrap" }}>{daMesa.descricao}</p>}
+    </>}
     {concessoes.length > 0 && <p>Concede enquanto estiver no inventário: {concessoes.map(c => c.nome).join(", ")}.</p>}
   </Modal>;
 }
