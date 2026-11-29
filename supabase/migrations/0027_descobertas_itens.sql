@@ -3,6 +3,7 @@
 -- Compatível com o aplicativo publicado: só acrescenta tabelas, colunas e funções e substitui funções mantendo as assinaturas.
 -- Nenhum registro, ficha ou inventário é regravado. Os únicos ajustes de dados são: (a) preencher a lista de itens conhecidos com o que
 -- os jogadores já tiveram ou já viam, e (b) retirar as duas poções mágicas da lista de itens que o jogador pode acrescentar sozinho.
+-- Substitui também codex_asset_access (capa própria) e codex_npc_loot_collect (leva a Descoberta ao loot).
 -- Substitui codex_save, codex_reveal, codex_project, codex_holders, codex_definitions_for, codex_grant_item e
 -- codex_npc_inventory_check: conferir antes com supabase/preflight/0027_conferir.sql.
 begin;
@@ -13,7 +14,10 @@ grant execute on function public.codex_items_capability() to authenticated;
 
 -- objeto específico de uma Descoberta (marca que viaja com a instância no inventário) e capa escolhida
 alter table public.campaign_codex add column object_instance text check (object_instance is null or object_instance ~ '^[0-9a-f-]{36}$');
-alter table public.campaign_codex add column cover_type text check (cover_type is null or cover_type in ('Carta','Mapa','Livro','Diário encontrado','Documento','Item mágico','Artefato','Objeto relevante','Pista','Rumor','Segredo'));
+alter table public.campaign_codex add column cover_type text check (cover_type is null or cover_type in ('Carta','Mapa','Livro','Diário encontrado','Documento','Item mágico','Artefato','Objeto relevante','Pista','Rumor','Segredo','nenhuma'));
+-- capa enviada para um mapa (a imagem enviada em image_path é o mapa em si) e capa herdada de um item do catálogo
+alter table public.campaign_codex add column cover_path text check (cover_path is null or cover_path ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}/[0-9a-f-]{36}$');
+alter table public.campaign_codex add column cover_item text check (cover_item is null or (length(cover_item)<=200 and cover_item ~ '^[a-z0-9]+([.-][a-z0-9]+)*$'));
 create unique index campaign_codex_objeto on public.campaign_codex(campaign_id,object_instance) where object_instance is not null and deleted_at is null;
 
 -- Campos de autoria em texto livre (quando há um registro escolhido, vale o vínculo).
@@ -85,7 +89,7 @@ begin
   return jsonb_strip_nulls(jsonb_build_object('id',c.id,'category',c.category,'systemId',c.system_id,'version',c.version,
    'title',n.title,'description',n.content,'fields',n.meta->'codex','sheet',sheet,'framing',n.meta->'framing',
    'imagePath',c.image_path,'imageDefinitionId',c.definition_id,'definitionId',c.definition_id,'instanceId',c.instance_id,
-   'secret',n.meta->>'secret','knowledgeLevel',c.knowledge_level,'objectDefinitionId',c.object_definition_id,'objectInstance',c.object_instance,'coverType',c.cover_type,'combatDefinitionId',c.combat_definition_id,
+   'secret',n.meta->>'secret','knowledgeLevel',c.knowledge_level,'objectDefinitionId',c.object_definition_id,'objectInstance',c.object_instance,'coverType',c.cover_type,'coverPath',c.cover_path,'coverItem',c.cover_item,'combatDefinitionId',c.combat_definition_id,
    'characterSheet',case when exists(select 1 from public.character_sheets s where s.character_id=c.id) then true end,'vitalStatus',coalesce((select v.estado from public.character_life v where v.note_id=c.id),'vivo'),'visible',c.visible,'revealed',to_jsonb(c.revealed),'registered',c.registered));
  end if;
  -- criatura: o jogador nunca recebe seção técnica nem a identificação da definição, em nenhum nível de conhecimento
@@ -97,6 +101,8 @@ begin
   'category',case when c.category='item' and not full_id then 'discovery' else c.category end,
   'systemId',c.system_id,'visible',true,
   'coverType',case when 'image'=any(c.revealed) or 'type'=any(c.revealed) then c.cover_type end,
+  'coverPath',case when 'image'=any(c.revealed) then c.cover_path end,
+  'coverItem',case when 'image'=any(c.revealed) and 'name'=any(c.revealed) then c.cover_item end,
   'vitalStatus',case when 'vitalStatus'=any(c.revealed) and c.category='npc' then coalesce((select v.estado from public.character_life v where v.note_id=c.id),'vivo') end,
   'title',public.codex_public_title(c.id),
   'description',case when 'description'=any(c.revealed) then public.codex_refs_json(c.campaign_id,n.content) end,
@@ -127,7 +133,7 @@ end $$;
 create table public.campaign_discovery_images (
  campaign_id uuid not null references public.campaigns(id) on delete cascade,
  tipo text not null check (tipo in ('Carta','Mapa','Livro','Diário encontrado','Documento','Item mágico','Artefato','Objeto relevante','Pista','Rumor','Segredo')),
- image text not null check (length(image) <= 400000 and image ~ '^data:image/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$'),
+ image text not null check (image = 'nenhuma' or (length(image) <= 400000 and image ~ '^data:image/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$')),   -- 'nenhuma' = desativada
  updated_at timestamptz not null default now(),
  primary key (campaign_id,tipo)
 );
@@ -142,11 +148,17 @@ end $$;
 revoke all on function public.codex_discovery_images(uuid) from public,anon;
 grant execute on function public.codex_discovery_images(uuid) to authenticated;
 
--- p_image nulo restaura o original do tipo; p_tipo nulo restaura todos.
+-- Sem linha: imagem original. 'nenhuma': desativada. p_image nulo restaura o original; p_tipo nulo vale para todos os tipos.
 create function public.codex_discovery_image_set(p_campaign uuid,p_tipo text,p_image text) returns void language plpgsql security definer set search_path='' as $$
 begin
  if auth.uid() is null or not public.is_master(p_campaign) then raise exception 'sem_permissao' using errcode='42501'; end if;
  if p_image is null then delete from public.campaign_discovery_images where campaign_id=p_campaign and (p_tipo is null or tipo=p_tipo); return; end if;
+ if p_tipo is null then
+  if p_image<>'nenhuma' then raise exception 'dados_invalidos'; end if;
+  insert into public.campaign_discovery_images(campaign_id,tipo,image) select p_campaign,t,'nenhuma' from unnest(array['Carta','Mapa','Livro','Diário encontrado','Documento','Item mágico','Artefato','Objeto relevante','Pista','Rumor','Segredo']) t
+   on conflict (campaign_id,tipo) do update set image='nenhuma',updated_at=now();
+  return;
+ end if;
  insert into public.campaign_discovery_images(campaign_id,tipo,image) values(p_campaign,p_tipo,p_image)
   on conflict (campaign_id,tipo) do update set image=excluded.image,updated_at=now();
 end $$;
@@ -188,6 +200,15 @@ language sql stable security definer set search_path='' as $$
   where v.campaign_id=p_campaign and private_ficha.objeto_confere(i,p_instance,p_definition,p_campaign)
 $$;
 revoke all on function private_ficha.objeto_onde(uuid,text,text) from public,anon,authenticated;
+
+-- Exemplar retirado de um inventário e ainda sem dono (coletado como loot): guardado inteiro para não ser recriado.
+create table private_ficha.objetos_soltos (
+ campaign_id uuid not null references public.campaigns(id) on delete cascade,
+ object_instance text not null,
+ item jsonb not null,
+ primary key (campaign_id,object_instance)
+);
+revoke all on private_ficha.objetos_soltos from public,anon,authenticated;
 
 create function private_ficha.mascarar(p_campaign uuid,p_definition text,p_mask jsonb) returns text
 language plpgsql security definer set search_path='' as $$
@@ -260,6 +281,10 @@ begin
   end if;
  end loop;
  if item is null then
+  select sl.item into item from private_ficha.objetos_soltos sl where sl.campaign_id=p_campaign and sl.object_instance=c.object_instance;
+ end if;
+ delete from private_ficha.objetos_soltos sl where sl.campaign_id=p_campaign and sl.object_instance=c.object_instance;
+ if item is null then
   item:=jsonb_build_object('itemId',case when p_mask is null then c.object_definition_id else private_ficha.mascarar(p_campaign,c.object_definition_id,p_mask-'baseItemId') end);
  end if;
  item:=(item-'attuned')||jsonb_build_object('id',gen_random_uuid()::text,'quantity',1,'equipped',false,'origin','acquired','objectId',c.object_instance);
@@ -321,6 +346,11 @@ begin
  if p_entry is not null then select title into antes from public.notes where id=p_entry and campaign_id=p_campaign; end if;
  nid:=public.codex_save(p_campaign,p_entry,p_version,p_data);
  if p_extra ? 'coverType' then update public.campaign_codex set cover_type=p_extra->>'coverType' where id=nid; end if;
+ if p_extra ? 'coverItem' then update public.campaign_codex set cover_item=p_extra->>'coverItem' where id=nid; end if;
+ if p_extra ? 'coverPath' then
+  if p_extra->>'coverPath' is not null and (split_part(p_extra->>'coverPath','/',1)<>p_campaign::text or split_part(p_extra->>'coverPath','/',2)<>nid::text) then raise exception 'imagem_de_outro_registro'; end if;
+  update public.campaign_codex set cover_path=p_extra->>'coverPath' where id=nid;
+ end if;
  for papel in select * from jsonb_each_text(coalesce(p_extra->'people','{}'::jsonb)) loop
   perform public.codex_discovery_person(p_campaign,nid,papel.key,papel.value::uuid);
  end loop;
@@ -394,6 +424,8 @@ begin
    'type',case when mestre or 'type'=any(c.revealed) then n.meta#>>'{codex,type}' end,
    'coverType',case when mestre or 'image'=any(c.revealed) or 'type'=any(c.revealed) then c.cover_type end,
    'imagePath',case when mestre or 'image'=any(c.revealed) then c.image_path end,
+   'coverPath',case when mestre or 'image'=any(c.revealed) then c.cover_path end,
+   'coverItem',case when mestre or ('image'=any(c.revealed) and 'name'=any(c.revealed)) then c.cover_item end,
    'framing',case when mestre or 'image'=any(c.revealed) then n.meta->'framing' end)))
   from public.campaign_codex c join public.notes n on n.id=c.id
   where c.campaign_id=p_campaign and c.category='discovery' and c.deleted_at is null and n.deleted_at is null and c.object_definition_id is not null
@@ -433,7 +465,7 @@ grant execute on function public.codex_item_knowledge_set(uuid,text,boolean) to 
 -- o que um jogador tem identificado passa a ser conhecido pela campanha e continua conhecido mesmo depois de perdido
 create function private_ficha.conhecer_item() returns trigger language plpgsql security definer set search_path='' as $$
 begin
- if new.item_id !~ '^[a-z0-9]+([.-][a-z0-9]+)*$' or new.item_id like 'unid-%' then return null; end if;
+ if new.item_id !~ '^[a-z0-9]+([.-][a-z0-9]+)*$' or new.item_id like 'unid-%' or new.item_id like 'custom-desc-%' then return null; end if;
  insert into public.campaign_known_items(campaign_id,definition_id)
   select s.campaign_id,new.item_id from public.character_sheets s where s.character_id=new.character_id and s.owner_id is distinct from private_ficha.mestre_de(s.campaign_id)
   on conflict do nothing;
@@ -444,11 +476,11 @@ create trigger itens_vistos_conhecer after insert on private_ficha.itens_vistos 
 
 insert into public.campaign_known_items(campaign_id,definition_id)
  select distinct s.campaign_id,v.item_id from private_ficha.itens_vistos v join public.character_sheets s on s.character_id=v.character_id
-  where s.owner_id is distinct from private_ficha.mestre_de(s.campaign_id) and v.item_id ~ '^[a-z0-9]+([.-][a-z0-9]+)*$' and v.item_id not like 'unid-%'
+  where s.owner_id is distinct from private_ficha.mestre_de(s.campaign_id) and v.item_id ~ '^[a-z0-9]+([.-][a-z0-9]+)*$' and v.item_id not like 'unid-%' and v.item_id not like 'custom-desc-%'
  on conflict do nothing;
 insert into public.campaign_known_items(campaign_id,definition_id)
  select distinct c.campaign_id,c.definition_id from public.campaign_codex c
-  where c.category='item' and c.visible and c.deleted_at is null and c.definition_id is not null and 'name'=any(c.revealed)
+  where c.category='item' and c.visible and c.deleted_at is null and c.definition_id is not null and c.definition_id not like 'custom-desc-%' and 'name'=any(c.revealed)
  on conflict do nothing;
 
 create or replace function public.codex_definitions_for(p_campaign uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
@@ -533,7 +565,7 @@ begin
  d:=private_ficha.com_movimento(d,'Identificou {item}',m.definition_id);
  -- a identificação não sintoniza: a marca anterior, se houvesse, é preservada pela guarda
  s:=private_ficha.gravar(p_character_id,d,p_operacao,'transferencia');
- if auth.uid() is distinct from private_ficha.mestre_de(s.campaign_id) or s.owner_id is distinct from private_ficha.mestre_de(s.campaign_id) then
+ if m.definition_id not like 'custom-desc-%' and (auth.uid() is distinct from private_ficha.mestre_de(s.campaign_id) or s.owner_id is distinct from private_ficha.mestre_de(s.campaign_id)) then
   insert into public.campaign_known_items(campaign_id,definition_id) values(s.campaign_id,m.definition_id) on conflict do nothing;
  end if;
  if not exists(select 1 from public.character_sheets x, jsonb_array_elements(private_ficha.lista(x.draft->'inventory')) e where x.campaign_id=s.campaign_id and e->>'itemId'=m.token)
@@ -545,8 +577,47 @@ end $$;
 revoke all on function public.codex_identify_instance(uuid,text,uuid) from public,anon;
 grant execute on function public.codex_identify_instance(uuid,text,uuid) to authenticated;
 
+-- Itens do catálogo SRD que exigem sintonização (mesma lista do aplicativo; um teste falha se divergirem).
+create table private_ficha.itens_sintonia (item_id text primary key);
+revoke all on private_ficha.itens_sintonia from public,anon,authenticated;
+insert into private_ficha.itens_sintonia(item_id) values
+  ('amulet-of-health'), ('amulet-of-proof-against-detection-and-location'), ('amulet-of-the-planes'), ('animated-shield'), ('armor-of-invulnerability'),
+  ('armor-of-resistance'), ('armor-of-vulnerability'), ('arrow-catching-shield'), ('belt-of-dwarvenkind'), ('belt-of-giant-strength-cloud'),
+  ('belt-of-giant-strength-fire'), ('belt-of-giant-strength-frost'), ('belt-of-giant-strength-hill'), ('belt-of-giant-strength-stone'), ('belt-of-giant-strength-storm'),
+  ('berserker-axe'), ('boots-of-levitation'), ('boots-of-speed'), ('boots-of-striding-and-springing'), ('boots-of-the-winterlands'),
+  ('bracers-of-archery'), ('bracers-of-defense'), ('brooch-of-shielding'), ('candle-of-invocation'), ('cloak-of-arachnida'),
+  ('cloak-of-displacement'), ('cloak-of-elvenkind'), ('cloak-of-protection'), ('cloak-of-the-bat'), ('crystal-ball-of-mind-reading'),
+  ('crystal-ball-of-telepathy'), ('crystal-ball-of-true-seeing'), ('cube-of-force'), ('dancing-sword'), ('defender'),
+  ('demon-armor'), ('dragon-scale-mail-black'), ('dragon-scale-mail-blue'), ('dragon-scale-mail-brass'), ('dragon-scale-mail-bronze'),
+  ('dragon-scale-mail-copper'), ('dragon-scale-mail-gold'), ('dragon-scale-mail-green'), ('dragon-scale-mail-red'), ('dragon-scale-mail-silver'),
+  ('dragon-scale-mail-white'), ('dwarven-thrower'), ('eyes-of-charming'), ('eyes-of-the-eagle'), ('flame-tongue'),
+  ('frost-brand'), ('gauntlets-of-ogre-power'), ('gem-of-seeing'), ('gloves-of-missile-snaring'), ('gloves-of-swimming-and-climbing'),
+  ('hat-of-disguise'), ('headband-of-intellect'), ('helm-of-brilliance'), ('helm-of-telepathy'), ('helm-of-teleportation'),
+  ('holy-avenger'), ('ioun-stone-of-absorption'), ('ioun-stone-of-agility'), ('ioun-stone-of-awareness'), ('ioun-stone-of-fortitude'),
+  ('ioun-stone-of-greater-absorption'), ('ioun-stone-of-insight'), ('ioun-stone-of-intellect'), ('ioun-stone-of-leadership'), ('ioun-stone-of-mastery'),
+  ('ioun-stone-of-protection'), ('ioun-stone-of-regeneration'), ('ioun-stone-of-reserve'), ('ioun-stone-of-strength'), ('ioun-stone-of-sustenance'),
+  ('luck-blade'), ('mace-of-disruption'), ('mace-of-terror'), ('mantle-of-spell-resistance'), ('medallion-of-thoughts'),
+  ('necklace-of-adaptation'), ('necklace-of-prayer-beads'), ('nine-lives-stealer'), ('oathbow'), ('orb-of-dragonkind'),
+  ('pearl-of-power'), ('periapt-of-wound-closure'), ('pipes-of-the-sewers'), ('plate-armor-of-etherealness'), ('ring-of-djinni-summoning'),
+  ('ring-of-elemental-command-air'), ('ring-of-elemental-command-earth'), ('ring-of-elemental-command-fire'), ('ring-of-elemental-command-water'), ('ring-of-evasion'),
+  ('ring-of-feather-falling'), ('ring-of-free-action'), ('ring-of-invisibility'), ('ring-of-jumping'), ('ring-of-mind-shielding'),
+  ('ring-of-protection'), ('ring-of-regeneration'), ('ring-of-resistance-acid'), ('ring-of-resistance-cold'), ('ring-of-resistance-fire'),
+  ('ring-of-resistance-force'), ('ring-of-resistance-lightning'), ('ring-of-resistance-necrotic'), ('ring-of-resistance-poison'), ('ring-of-resistance-psychic'),
+  ('ring-of-resistance-radiant'), ('ring-of-resistance-thunder'), ('ring-of-shooting-stars'), ('ring-of-spell-storing'), ('ring-of-spell-turning'),
+  ('ring-of-telekinesis'), ('ring-of-the-ram'), ('ring-of-warmth'), ('ring-of-x-ray-vision'), ('robe-of-eyes'),
+  ('robe-of-scintillating-colors'), ('robe-of-stars'), ('robe-of-the-archmagi'), ('rod-of-absorption'), ('rod-of-alertness'),
+  ('rod-of-lordly-might'), ('rod-of-rulership'), ('scarab-of-protection'), ('scimitar-of-speed'), ('shield-of-missile-attraction'),
+  ('slippers-of-spider-climbing'), ('spellguard-shield'), ('staff-of-charming'), ('staff-of-fire'), ('staff-of-frost'),
+  ('staff-of-healing'), ('staff-of-power'), ('staff-of-striking'), ('staff-of-swarming-insects'), ('staff-of-the-magi'),
+  ('staff-of-the-python'), ('staff-of-the-woodlands'), ('staff-of-thunder-and-lightning'), ('staff-of-withering'), ('stone-of-good-luck-luckstone'),
+  ('sun-blade'), ('sword-of-life-stealing'), ('sword-of-sharpness'), ('sword-of-wounding'), ('talisman-of-pure-good'),
+  ('talisman-of-the-sphere'), ('talisman-of-ultimate-evil'), ('trident-of-fish-command'), ('vorpal-sword'), ('wand-of-binding'),
+  ('wand-of-enemy-detection'), ('wand-of-fear'), ('wand-of-fireballs'), ('wand-of-lightning-bolts'), ('wand-of-paralysis'),
+  ('wand-of-polymorph'), ('wand-of-the-war-mage-1'), ('wand-of-the-war-mage-2'), ('wand-of-the-war-mage-3'), ('wand-of-web'),
+  ('wand-of-wonder'), ('winged-boots'), ('wings-of-flying');
+
 -- Sintonização (2014): relação entre o personagem e a instância; no máximo três, sem duas cópias do mesmo item.
--- O servidor não conhece o catálogo: se o item exige sintonização e seus requisitos são confirmados na interface.
+-- A definição da campanha (substituição ou criação) manda sobre o catálogo. Requisitos de classe etc. são confirmados na mesa.
 create function public.codex_attune(p_character_id uuid,p_instancia text,p_ativa boolean,p_operacao uuid) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare s public.character_sheets; item jsonb; d jsonb; qtd int;
@@ -559,6 +630,8 @@ begin
  if p_ativa then
   if item->>'itemId' like 'unid-%' then raise exception 'item_nao_identificado'; end if;
   if item->'attuned'='true'::jsonb then return private_ficha.resultado_item(s); end if;
+  if not coalesce((select x.data#>>'{definition,sintonia}'='true' from public.campaign_definitions x where x.campaign_id=s.campaign_id and x.kind='item' and x.definition_id=item->>'itemId'),
+     exists(select 1 from private_ficha.itens_sintonia t where t.item_id=item->>'itemId')) then raise exception 'item_sem_sintonia'; end if;
   if (select count(*) from jsonb_array_elements(private_ficha.lista(s.draft->'inventory')) e where e->'attuned'='true'::jsonb)>=3 then raise exception 'limite_sintonia'; end if;
   if exists(select 1 from jsonb_array_elements(private_ficha.lista(s.draft->'inventory')) e where e->'attuned'='true'::jsonb and e->>'itemId'=item->>'itemId') then raise exception 'sintonia_repetida'; end if;
   qtd:=(item->>'quantity')::int;
@@ -578,6 +651,83 @@ begin
 end $$;
 revoke all on function public.codex_attune(uuid,text,boolean,uuid) from public,anon;
 grant execute on function public.codex_attune(uuid,text,boolean,uuid) to authenticated;
+
+-- ---------------------------------------------------------------- capa própria no armazenamento privado
+create or replace function public.codex_asset_access(p_name text,p_write boolean) returns boolean
+language plpgsql stable security definer set search_path='' as $$
+declare cid uuid; eid uuid;
+begin
+ if p_name !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then return false; end if;
+ cid:=split_part(p_name,'/',1)::uuid; eid:=split_part(p_name,'/',2)::uuid;
+ return exists(select 1 from public.campaign_codex c where c.id=eid and c.campaign_id=cid and c.deleted_at is null
+ and (public.is_master(cid) or (not p_write and (c.image_path=p_name or c.cover_path=p_name) and 'image'=any(c.revealed) and public.codex_visible(eid))));
+end $$;
+
+-- ---------------------------------------------------------------- loot
+-- A coleta do inventário do NPC leva a identificação da Descoberta para a recompensa e conserva o exemplar.
+create or replace function public.codex_npc_loot_collect(p_campaign uuid,p_note uuid,p_item text,p_coin text,p_quantity int,p_operation uuid,p_encounter text,p_encounter_version bigint,p_name text) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare r public.codex_npc_inventory; enc public.campaign_encounters; posicao int; item jsonb; nome text; npc text; premio jsonb; lista jsonb;
+begin
+ r:=public.codex_npc_inventory_row(p_campaign,p_note);
+ if p_operation is null or p_quantity is null or p_quantity not between 1 and 9999 or (p_item is null)=(p_coin is null) or coalesce(p_encounter,'')='' then raise exception 'operacao_invalida' using errcode='23514'; end if;
+ select * into enc from public.campaign_encounters e where e.campaign_id=p_campaign for update;
+ if not found then raise exception 'encontro_indisponivel' using errcode='P0002'; end if;
+ -- repetição (resposta perdida): a primeira execução gravou as duas coisas juntas; nada muda agora
+ if p_operation::text=any(r.operations) then return public.codex_npc_inventory_result(p_note)||jsonb_build_object('encounterVersion',enc.version); end if;
+ if enc.version is distinct from p_encounter_version then raise exception 'conflito_de_encontro'; end if;
+ select t.n-1 into posicao from jsonb_array_elements(enc.state->'encontros') with ordinality t(e,n) where t.e->>'id'=p_encounter;
+ if posicao is null then raise exception 'encontro_indisponivel' using errcode='P0002'; end if;
+ if p_item is not null then
+  select e into item from jsonb_array_elements(r.items) e where e->>'id'=p_item;
+ end if;
+ perform public.codex_npc_inventory_remove(p_note,r,p_item,p_coin,p_quantity);
+ if item->>'objectId' is not null then
+  insert into private_ficha.objetos_soltos(campaign_id,object_instance,item) values(p_campaign,item->>'objectId',item)
+   on conflict (campaign_id,object_instance) do update set item=excluded.item;
+ end if;
+ nome:=left(btrim(coalesce(nullif(item->>'customName',''),nullif(btrim(coalesce(p_name,'')),''),item->>'itemId',p_coin)),80);
+ -- a descrição acompanha o item até o jogador: só o nome autorizado
+ select coalesce(public.codex_public_title(p_note),'um NPC') into npc;
+ premio:=jsonb_strip_nulls(jsonb_build_object('id',p_operation::text,'nome',nome,'quantidade',p_quantity,'itemId',item->>'itemId',
+   'moeda',case when p_coin in ('cp','sp','gp') then p_coin end,
+   'descobertaId',(select x.id::text from public.campaign_codex x where x.campaign_id=p_campaign and x.object_instance=item->>'objectId' and x.deleted_at is null),'descricao',left('Coletado de '||npc,300)));
+ lista:=coalesce(enc.state->'encontros'->posicao->'recompensas','[]'::jsonb)||jsonb_build_array(premio);
+ update public.campaign_encounters set state=jsonb_set(enc.state,array['encontros',posicao::text,'recompensas'],lista,true),version=enc.version+1 where campaign_id=p_campaign;
+ perform public.codex_npc_inventory_done(p_note,p_operation);
+ return public.codex_npc_inventory_result(p_note)||jsonb_build_object('encounterVersion',enc.version+1);
+end $$;
+
+-- Distribuir uma Descoberta pelo encontro: sai de onde estiver prevista, entra no destinatário e a linha fica coletada e distribuída.
+-- Uma só transação; repetir a mesma entrega não duplica nada.
+create function public.codex_loot_give(p_campaign uuid,p_encounter text,p_line text,p_entry uuid,p_target uuid,p_mask jsonb,p_operation uuid,p_encounter_version bigint) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare enc public.campaign_encounters; c public.campaign_codex; posicao int; indice int; linha jsonb; no_destino boolean; fora boolean;
+begin
+ if auth.uid() is null or not public.is_master(p_campaign) then raise exception 'sem_permissao' using errcode='42501'; end if;
+ select * into enc from public.campaign_encounters e where e.campaign_id=p_campaign for update;
+ if not found then raise exception 'encontro_indisponivel' using errcode='P0002'; end if;
+ select t.n-1 into posicao from jsonb_array_elements(enc.state->'encontros') with ordinality t(e,n) where t.e->>'id'=p_encounter;
+ if posicao is null then raise exception 'encontro_indisponivel' using errcode='P0002'; end if;
+ select t.n-1,t.l into indice,linha from jsonb_array_elements(coalesce(enc.state->'encontros'->posicao->'atual'->'loot','[]'::jsonb)) with ordinality t(l,n) where t.l->>'id'=p_line;
+ if linha is null or linha->>'descobertaId' is distinct from p_entry::text then raise exception 'loot_indisponivel' using errcode='P0002'; end if;
+ select * into c from public.campaign_codex where id=p_entry and campaign_id=p_campaign and category='discovery' and deleted_at is null;
+ if c.id is null or c.object_definition_id is null then raise exception 'objeto_inexistente' using errcode='P0002'; end if;
+ select coalesce(bool_or(h.holder=p_target),false),coalesce(bool_or(h.holder<>p_target),false) into no_destino,fora
+  from private_ficha.objeto_onde(p_campaign,coalesce(c.object_instance,''),c.object_definition_id) h;
+ if coalesce((linha->>'distribuida')::int,0)>=1 then
+  if no_destino then return jsonb_build_object('encounterVersion',enc.version); end if;   -- resposta perdida: já foi feito
+  raise exception 'loot_ja_distribuido';
+ end if;
+ if enc.version is distinct from p_encounter_version then raise exception 'conflito_de_encontro'; end if;
+ if fora then raise exception 'objeto_com_outro_dono'; end if;
+ perform public.codex_object_give(p_campaign,p_entry,p_target,p_mask,p_operation);
+ update public.campaign_encounters set state=jsonb_set(enc.state,array['encontros',posicao::text,'atual','loot',indice::text],
+   linha||jsonb_build_object('encontrado',true,'coletada',1,'distribuida',1),false),version=enc.version+1 where campaign_id=p_campaign;
+ return jsonb_build_object('encounterVersion',enc.version+1);
+end $$;
+revoke all on function public.codex_loot_give(uuid,text,text,uuid,uuid,jsonb,uuid,bigint) from public,anon;
+grant execute on function public.codex_loot_give(uuid,text,text,uuid,uuid,jsonb,uuid,bigint) to authenticated;
 
 commit;
 

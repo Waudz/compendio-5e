@@ -3,7 +3,8 @@
 -- revelou manualmente (nesse caso, exporte-a antes: select * from public.campaign_known_items).
 begin;
 do $$ begin
- if exists(select 1 from public.campaign_codex where object_instance is not null or cover_type is not null)
+ if exists(select 1 from public.campaign_codex where object_instance is not null or cover_type is not null or cover_path is not null or cover_item is not null)
+  or exists(select 1 from private_ficha.objetos_soltos)
   or exists(select 1 from public.campaign_discovery_images)
   or exists(select 1 from public.codex_links where kind in ('author','recipient','creator'))
   or exists(select 1 from public.notes n where jsonb_typeof(n.meta->'codex')='object' and (n.meta->'codex') ?| array['author','recipient','creator'])
@@ -30,7 +31,46 @@ drop function public.codex_discovery_image_set(uuid,text,text);
 drop function public.codex_known_items(uuid);
 drop function public.codex_item_knowledge_set(uuid,text,boolean);
 drop function public.codex_items_capability();
+drop function public.codex_loot_give(uuid,text,text,uuid,uuid,jsonb,uuid,bigint);
 drop function public.codex_mask_update(uuid,text,text,text);
+
+create or replace function public.codex_asset_access(p_name text,p_write boolean) returns boolean
+language plpgsql stable security definer set search_path='' as $$
+declare cid uuid; eid uuid;
+begin
+ if p_name !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then return false; end if;
+ cid:=split_part(p_name,'/',1)::uuid; eid:=split_part(p_name,'/',2)::uuid;
+ return exists(select 1 from public.campaign_codex c where c.id=eid and c.campaign_id=cid and c.deleted_at is null
+ and (public.is_master(cid) or (not p_write and c.image_path=p_name and 'image'=any(c.revealed) and public.codex_visible(eid))));
+end $$;
+
+create or replace function public.codex_npc_loot_collect(p_campaign uuid,p_note uuid,p_item text,p_coin text,p_quantity int,p_operation uuid,p_encounter text,p_encounter_version bigint,p_name text) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare r public.codex_npc_inventory; enc public.campaign_encounters; posicao int; item jsonb; nome text; npc text; premio jsonb; lista jsonb;
+begin
+ r:=public.codex_npc_inventory_row(p_campaign,p_note);
+ if p_operation is null or p_quantity is null or p_quantity not between 1 and 9999 or (p_item is null)=(p_coin is null) or coalesce(p_encounter,'')='' then raise exception 'operacao_invalida' using errcode='23514'; end if;
+ select * into enc from public.campaign_encounters e where e.campaign_id=p_campaign for update;
+ if not found then raise exception 'encontro_indisponivel' using errcode='P0002'; end if;
+ -- repetição (resposta perdida): a primeira execução gravou as duas coisas juntas; nada muda agora
+ if p_operation::text=any(r.operations) then return public.codex_npc_inventory_result(p_note)||jsonb_build_object('encounterVersion',enc.version); end if;
+ if enc.version is distinct from p_encounter_version then raise exception 'conflito_de_encontro'; end if;
+ select t.n-1 into posicao from jsonb_array_elements(enc.state->'encontros') with ordinality t(e,n) where t.e->>'id'=p_encounter;
+ if posicao is null then raise exception 'encontro_indisponivel' using errcode='P0002'; end if;
+ if p_item is not null then
+  select e into item from jsonb_array_elements(r.items) e where e->>'id'=p_item;
+ end if;
+ perform public.codex_npc_inventory_remove(p_note,r,p_item,p_coin,p_quantity);
+ nome:=left(btrim(coalesce(nullif(item->>'customName',''),nullif(btrim(coalesce(p_name,'')),''),item->>'itemId',p_coin)),80);
+ -- a descrição acompanha o item até o jogador: só o nome autorizado
+ select coalesce(public.codex_public_title(p_note),'um NPC') into npc;
+ premio:=jsonb_strip_nulls(jsonb_build_object('id',p_operation::text,'nome',nome,'quantidade',p_quantity,'itemId',item->>'itemId',
+   'moeda',case when p_coin in ('cp','sp','gp') then p_coin end,'descricao',left('Coletado de '||npc,300)));
+ lista:=coalesce(enc.state->'encontros'->posicao->'recompensas','[]'::jsonb)||jsonb_build_array(premio);
+ update public.campaign_encounters set state=jsonb_set(enc.state,array['encontros',posicao::text,'recompensas'],lista,true),version=enc.version+1 where campaign_id=p_campaign;
+ perform public.codex_npc_inventory_done(p_note,p_operation);
+ return public.codex_npc_inventory_result(p_note)||jsonb_build_object('encounterVersion',enc.version+1);
+end $$;
 
 create or replace function public.codex_save(p_campaign uuid,p_entry uuid,p_version int,p_data jsonb) returns uuid
 language plpgsql security definer set search_path='' as $$
@@ -211,8 +251,10 @@ drop function private_ficha.objeto_onde(uuid,text,text);
 drop function private_ficha.objeto_confere(jsonb,text,text,uuid);
 alter table private_ficha.mascaras drop column base;
 drop table public.campaign_discovery_images;
+drop table private_ficha.objetos_soltos;
+drop table private_ficha.itens_sintonia;
 drop table public.campaign_known_items;
 drop index public.campaign_codex_objeto;
-alter table public.campaign_codex drop column object_instance, drop column cover_type;
+alter table public.campaign_codex drop column object_instance, drop column cover_type, drop column cover_path, drop column cover_item;
 insert into private_ficha.itens_livres(item_id) values ('potion-of-climbing'),('potion-of-healing-common') on conflict do nothing;
 commit;

@@ -176,7 +176,7 @@ it('arma não identificada leva só a parte mundana; chaves a mais são recusada
   expect(JSON.stringify(minhas)).not.toMatch(/flame-tongue|identifiesAs/);
 });
 it('sintonização: pela função, no máximo três, sem cópia repetida, e não acompanha a transferência', async () => {
-  for (const id of ['cloak-of-protection', 'cloak-of-protection', 'amulet-of-health', 'boots-of-speed', 'headband-of-intellect']) await rpc(master, 'codex_grant_item', cid, lydia, id, 1, null, op());
+  for (const id of ['cloak-of-protection', 'cloak-of-protection', 'amulet-of-health', 'boots-of-speed', 'headband-of-intellect', 'longsword']) await rpc(master, 'codex_grant_item', cid, lydia, id, 1, null, op());
   const de = async (itemId: string) => (await inv(lydia)).filter(i => i.itemId === itemId);
   const [capa, capa2] = await de('cloak-of-protection');
   // escrever a marca direto na ficha não vale, nem para o dono nem para o mestre
@@ -185,6 +185,8 @@ it('sintonização: pela função, no máximo três, sem cópia repetida, e não
   await gravarComo(master, lydia, await forjada());
   expect((await de('cloak-of-protection'))[0].attuned).toBeUndefined();
   const sintonizar = (id: string, v = true) => rpc(outro, 'codex_attune', lydia, id, v, op());
+  // item que não exige sintonização é recusado pelo servidor, mesmo pedindo direto
+  await expect(sintonizar((await inv(lydia)).find(i => i.itemId === 'longsword')!.id)).rejects.toThrow(/item_sem_sintonia/);
   await sintonizar(capa.id);
   await expect(sintonizar(capa2.id)).rejects.toThrow(/sintonia_repetida/);
   await sintonizar((await de('amulet-of-health'))[0].id);
@@ -217,6 +219,105 @@ it('imagens padrão: por campanha, só o mestre altera, e é possível restaurar
   expect(await rpc(player, 'codex_discovery_images', cid)).toEqual({ Mapa: img });
   await rpc(master, 'codex_discovery_image_set', cid, null, null);
   expect(await rpc(player, 'codex_discovery_images', cid)).toEqual({});
+});
+it('a lista de sintonização do servidor é a do catálogo do aplicativo', async () => {
+  const catalogo = JSON.parse(readFileSync(join(__dirname, '..', 'src', 'catalogue', 'data', 'srd-2014-items.json'), 'utf8')) as { items: { id: string; sintonia?: boolean }[] };
+  const doBanco = (await db.query<{ item_id: string }>('select item_id from private_ficha.itens_sintonia order by 1')).rows.map(r => r.item_id);
+  expect(doBanco).toEqual(catalogo.items.filter(i => i.sintonia).map(i => i.id).sort());
+});
+it('o objeto de uma Descoberta entregue identificado não vira item conhecido nem leva o título a outro jogador', async () => {
+  const carta = await salvarCarta('TITULO-SECRETO da herança', { give: { character: darius, operation: op() } });
+  expect(await conhecidos()).not.toContain((await linha(carta)).object_definition_id);
+  expect(JSON.stringify([await defs(outro), await rpc(outro, 'codex_known_items', cid), await rpc(outro, 'codex_objects_for', cid), await doJogador(outro)])).not.toContain('TITULO-SECRETO');
+});
+it('carta entregue a um aventureiro e a um NPC: um só exemplar, e entregar não revela o conteúdo', async () => {
+  const carta = await salvarCarta('Carta do mensageiro'), npc = await rpc(master, 'codex_save', cid, null, 0, dados('Mensageiro', {}, 'npc')) as string;
+  const marca = (await linha(carta)).object_instance;
+  const copias = async () => [...await inv(darius), ...await inv(lydia), ...(await db.query<{ items: Item[] }>('select items from public.codex_npc_inventory where campaign_id=$1', [cid])).rows.flatMap(r => r.items)].filter(i => i.objectId === marca).length;
+  const entrega = op();
+  await rpc(master, 'codex_object_give', cid, carta, darius, null, entrega);
+  await rpc(master, 'codex_object_give', cid, carta, darius, null, entrega);
+  expect(await copias()).toBe(1);
+  await rpc(master, 'codex_object_give', cid, carta, npc, null, op());
+  expect(await copias()).toBe(1);
+  expect((await doJogador()).map(e => e.id)).not.toContain(carta);
+  await expect(rpc(player, 'codex_object_give', cid, carta, darius, null, op())).rejects.toThrow(/sem_permissao/);
+  await expect(rpc(player, 'codex_object_attach', cid, carta, darius, 'x')).rejects.toThrow(/sem_permissao/);
+});
+const encontro = async (linhas: unknown[]) => {
+  const estado = JSON.stringify({ encontros: [{ id: 'e1', nome: 'Emboscada', participantes: [], recompensas: [], atual: { criaturas: [], loot: linhas } }] });
+  await db.query('delete from public.campaign_encounters where campaign_id=$1', [cid]);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)", [master]);
+  await db.query('insert into public.campaign_encounters(campaign_id,state,version) values($1,$2::jsonb,1)', [cid, estado]);
+};
+const lerEncontro = async () => (await db.query<{ version: string; state: { encontros: { recompensas: Record<string, unknown>[]; atual: { loot: Record<string, unknown>[] } }[] } }>('select version,state from public.campaign_encounters where campaign_id=$1', [cid])).rows[0];
+const linhaDeLoot = (id: string, descobertaId: string) => ({ id, lootId: id, origem: { tipo: 'criatura', criaturaId: 'c#1' }, nome: 'Carta', descobertaId, quantidade: 1, coletada: 0, distribuida: 0 });
+it('loot de monstro: distribuir move o exemplar, marca a linha e não duplica ao repetir', async () => {
+  const carta = await salvarCarta('Carta no bolso do goblin');
+  const marca = (await linha(carta)).object_instance;
+  await encontro([linhaDeLoot('l1', carta)]);
+  const dist = (alvo: string, operacao: string, versaoEsperada: number, quem = master) => rpc(quem, 'codex_loot_give', cid, 'e1', 'l1', carta, alvo, null, operacao, versaoEsperada);
+  await expect(dist(darius, op(), 1, player)).rejects.toThrow(/sem_permissao/);
+  await expect(dist(darius, op(), 9)).rejects.toThrow(/conflito_de_encontro/);
+  await expect(dist('00000000-0000-4000-8000-00000000dead', op(), 1)).rejects.toThrow();
+  expect((await lerEncontro()).state.encontros[0].atual.loot[0]).toMatchObject({ coletada: 0, distribuida: 0 });
+  const mesma = op();
+  expect(await dist(darius, mesma, 1)).toEqual({ encounterVersion: 2 });
+  // página recarregada ou resposta perdida: nada muda
+  expect(await dist(darius, mesma, 1)).toEqual({ encounterVersion: 2 });
+  expect(await dist(darius, op(), 2)).toEqual({ encounterVersion: 2 });
+  await expect(dist(lydia, op(), 2)).rejects.toThrow(/loot_ja_distribuido/);
+  expect((await lerEncontro()).state.encontros[0].atual.loot[0]).toMatchObject({ encontrado: true, coletada: 1, distribuida: 1 });
+  expect([...await inv(darius), ...await inv(lydia)].filter(i => i.objectId === marca)).toHaveLength(1);
+  // outro encontro com o mesmo exemplar é recusado enquanto ele tem dono
+  await encontro([linhaDeLoot('l1', carta)]);
+  await expect(dist(lydia, op(), 1)).rejects.toThrow(/objeto_com_outro_dono/);
+});
+it('loot de NPC: a coleta leva a Descoberta à recompensa e o exemplar chega ao destinatário como saiu', async () => {
+  const carta = await salvarCarta('Carta do capitão'), npc = await rpc(master, 'codex_save', cid, null, 0, dados('Capitão', {}, 'npc')) as string;
+  const marca = (await linha(carta)).object_instance;
+  await rpc(master, 'codex_object_give', cid, carta, npc, JSON.stringify({ nome: 'Papel lacrado' }), op());
+  const noNpc = (await db.query<{ items: Item[] }>('select items from public.codex_npc_inventory where note_id=$1', [npc])).rows[0].items[0];
+  await encontro([]);
+  const operacao = op();
+  const coletar = () => rpc(master, 'codex_npc_loot_collect', cid, npc, noNpc.id, null, 1, operacao, 'e1', 1, 'Papel lacrado');
+  await coletar(); await coletar();
+  const premios = (await lerEncontro()).state.encontros[0].recompensas;
+  expect(premios).toHaveLength(1);
+  expect(premios[0]).toMatchObject({ descobertaId: carta, quantidade: 1 });
+  expect((await db.query<{ items: Item[] }>('select items from public.codex_npc_inventory where note_id=$1', [npc])).rows[0].items).toEqual([]);
+  await db.query("update public.campaign_encounters set state=jsonb_set(state,'{encontros,0,atual,loot}',$2::jsonb),version=version+1 where campaign_id=$1", [cid, JSON.stringify([linhaDeLoot('g1', carta)])]);
+  const v = Number((await lerEncontro()).version);
+  await rpc(master, 'codex_loot_give', cid, 'e1', 'g1', carta, darius, null, op(), v);
+  const recebido = (await inv(darius)).filter(i => i.objectId === marca);
+  expect(recebido).toHaveLength(1);
+  expect(recebido[0].itemId).toBe(noNpc.itemId);   // continua não identificado: o mesmo exemplar
+});
+it('imagens desativadas são distintas das originais, por tipo ou todas', async () => {
+  await rpc(master, 'codex_discovery_image_set', cid, 'Carta', 'nenhuma');
+  expect(await rpc(player, 'codex_discovery_images', cid)).toEqual({ Carta: 'nenhuma' });
+  await rpc(master, 'codex_discovery_image_set', cid, null, 'nenhuma');
+  const todas = await rpc(player, 'codex_discovery_images', cid) as Record<string, string>;
+  expect(Object.keys(todas)).toHaveLength(11); expect(new Set(Object.values(todas))).toEqual(new Set(['nenhuma']));
+  await rpc(master, 'codex_discovery_image_set', cid, 'Mapa', null);
+  expect(await rpc(player, 'codex_discovery_images', cid)).not.toHaveProperty('Mapa');
+  await rpc(master, 'codex_discovery_image_set', cid, null, null);
+  expect(await rpc(player, 'codex_discovery_images', cid)).toEqual({});
+  await expect(rpc(master, 'codex_discovery_image_set', cid, null, 'data:image/webp;base64,AA==')).rejects.toThrow(/dados_invalidos/);
+});
+it('capa do mapa e imagem de item só chegam ao jogador quando a imagem (e o nome) são liberados', async () => {
+  const id = await salvarCarta('Mapa do porto', { coverItem: 'ring-of-protection' }, { type: 'Mapa' });
+  const capa = `${cid}/${id}/11111111-1111-4111-8111-111111111111`;
+  await expect(rpc(master, 'codex_discovery_save', cid, id, await versao(id), dados('Mapa do porto', { type: 'Mapa' }), JSON.stringify({ coverPath: `${outraCampanha}/${id}/11111111-1111-4111-8111-111111111111` }))).rejects.toThrow(/imagem_de_outro_registro/);
+  await rpc(master, 'codex_discovery_save', cid, id, await versao(id), dados('Mapa do porto', { type: 'Mapa' }), JSON.stringify({ coverPath: capa, coverType: 'nenhuma' }));
+  const acesso = async (who: string) => (await como<{ r: boolean }>(who, 'select public.codex_asset_access($1,false) as r', [capa]))[0].r;
+  await rpc(master, 'codex_knowledge_set', cid, id, await versao(id), 'descoberta', '{description}', '{}', null);
+  expect(JSON.stringify((await doJogador()).find(e => e.id === id))).not.toMatch(/coverPath|coverItem|ring-of-protection/);
+  expect(await acesso(player)).toBe(false);
+  await rpc(master, 'codex_knowledge_set', cid, id, await versao(id), 'descoberta', '{description,image}', '{}', null);
+  const vista = (await doJogador()).find(e => e.id === id)! as Ent & { coverPath?: string; coverItem?: string };
+  expect(vista.coverPath).toBe(capa); expect(vista.coverItem).toBeUndefined(); expect(vista.coverType).toBe('nenhuma');
+  expect(await acesso(player)).toBe(true);
 });
 it('a reversão recusa apagar dados que dependem da 0027', async () => {
   await expect(db.exec(readFileSync(join(__dirname, 'rollback', '0027_descobertas_itens_down.sql'), 'utf8'))).rejects.toThrow(/reversao_recusada/);
