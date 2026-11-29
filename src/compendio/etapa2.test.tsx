@@ -7,6 +7,10 @@ import { ehFisico, papeisDoTipo, TIPOS_DESCOBERTA } from "./tiposDescoberta";
 import { nomeAparentePadrao } from "./dadosDaCampanha";
 import { nomeDaRelacao } from "./relacoes";
 import { sintonizarItem, transferirEntre } from "../ficha/inventarioAcoes";
+import { concedidosAtivos } from "../ficha/estadoJogo";
+import { resolverCapa } from "./imagensDaCampanha";
+import { duplicarEncontro, lerEncontros, type Encontro } from "../combate";
+import { duplicarEstadoAtual } from "../estadoEncontro";
 import { idDasRegras, itemParaRegras } from "../catalogue/srd-2014-items";
 import { codexDemo } from "../dev/codexDemo";
 import type { CharacterDraft, InventoryEntry } from "../rules/character-domain";
@@ -80,11 +84,12 @@ const ficha = (inventory: InventoryEntry[]) => ({ name: "A", inventory, play: un
 
 describe("sintonização e base mundana", () => {
   it("limite de três, sem cópia repetida, encerra, e não acompanha a transferência", () => {
-    let d = ficha(["ring-a", "ring-b", "ring-c", "ring-d"].map((x, i) => entrada("i" + i, x)).concat(entrada("dup", "ring-a"), entrada("m", "unid-" + "a".repeat(32))));
+    let d = ficha(["cloak-of-protection", "amulet-of-health", "boots-of-speed", "headband-of-intellect"].map((x, i) => entrada("i" + i, x)).concat(entrada("dup", "cloak-of-protection"), entrada("m", "unid-" + "a".repeat(32)), entrada("comum", "longsword")));
     const sintonizar = (id: string, ativa = true) => { const r = sintonizarItem(d, id, ativa, () => "novo"); if (r.ok) d = r.draft; return r.ok ? "" : r.erro; };
     expect(sintonizar("i0")).toBe("");
     expect(sintonizar("dup")).toMatch(/duas cópias/);
     expect(sintonizar("m")).toMatch(/Identifique/);
+    expect(sintonizar("comum")).toMatch(/não exige/);
     sintonizar("i1"); sintonizar("i2");
     expect(sintonizar("i3")).toMatch(/Limite de 3/);
     sintonizar("i2", false);
@@ -105,3 +110,37 @@ describe("sintonização e base mundana", () => {
     expect(nomeAparentePadrao("Bola de cristal")).toBe("Item desconhecido");
   });
 });
+
+describe("imagens, benefícios e loot", () => {
+  it("desativada é diferente de original; Nenhuma, capa própria do mapa e imagem do item têm cada uma a sua regra", () => {
+    const original = resolverCapa({ tipo: "Carta" }, {});
+    expect(original).toEqual({ padrao: expect.any(String) });
+    expect(resolverCapa({ tipo: "Carta" }, { Carta: "data:image/webp;base64,AA==" })).toEqual({ padrao: "data:image/webp;base64,AA==" });
+    expect(resolverCapa({ tipo: "Carta" }, { Carta: "nenhuma" })).toBeNull();
+    expect(resolverCapa({ tipo: "Carta", coverType: "nenhuma" }, {})).toBeNull();
+    expect(resolverCapa({ tipo: "Carta", coverType: "Livro" }, { Carta: "nenhuma" })).toEqual({ padrao: expect.any(String) });
+    expect(resolverCapa({ tipo: "Carta", imagePath: "a/b/c", coverType: "nenhuma" }, {})).toMatchObject({ arquivo: "a/b/c" });
+    // num mapa o arquivo principal é o mapa: a capa é outra
+    expect(resolverCapa({ tipo: "Mapa", imagePath: "o/mapa/real" }, {})).toEqual({ padrao: expect.any(String) });
+    expect(resolverCapa({ tipo: "Mapa", imagePath: "o/mapa/real", coverPath: "a/capa/x" }, {})).toMatchObject({ arquivo: "a/capa/x" });
+  });
+  it("benefício preso a item espera identificação e sintonização", () => {
+    const estado = { concedidos: [{ id: "c", tipo: "habilidade", nome: "Bônus", origem: "Mestre", itemInstancia: "x" }] } as unknown as Parameters<typeof concedidosAtivos>[1];
+    const com = (itemId: string, attuned?: boolean) => concedidosAtivos({ inventory: [{ id: "x", itemId, equipped: true, attuned }] }, estado).length;
+    expect(com("unid-" + "a".repeat(32))).toBe(0);
+    expect(com("cloak-of-protection")).toBe(0);
+    expect(com("cloak-of-protection", true)).toBe(1);
+    expect(com("longsword")).toBe(1);
+  });
+  it("duplicar um encontro não copia Descobertas, na preparação nem no estado atual", () => {
+    const carta = { id: "l1", nome: "Carta", quantidade: 1, descobertaId: "descoberta-unica" }, ouro = { id: "l2", nome: "Ouro", quantidade: 5 };
+    const enc: Encontro = { id: "e", nome: "Emboscada", recompensas: [carta, ouro], recipientes: [{ id: "r", nome: "Baú", itens: [carta, ouro] }],
+      participantes: [{ id: "p", nome: "Goblin", quantidade: 2, loot: [carta, ouro], individuais: { "1": { loot: [carta] } } }],
+      atual: { criaturas: [], loot: [{ id: "g|l1", lootId: "l1", origem: { tipo: "recompensa" }, nome: "Carta", quantidade: 1, coletada: 0, distribuida: 0, descobertaId: "descoberta-unica" }] } };
+    for (const copia of [duplicarEncontro(enc), duplicarEstadoAtual(enc)]) expect(JSON.stringify(copia)).not.toContain("descoberta-unica");
+    expect(JSON.stringify(duplicarEncontro(enc))).toContain("Ouro");
+    expect(lerEncontros(JSON.stringify([enc]))[0].atual?.loot?.[0].descobertaId).toBe("descoberta-unica");
+    expect(lerEncontros(JSON.stringify([enc]))[0].participantes[0].loot?.[0].descobertaId).toBe("descoberta-unica");
+  });
+});
+

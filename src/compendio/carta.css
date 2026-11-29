@@ -134,7 +134,7 @@
 .cd-capas img { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; }
 .cd-entrega { border: 1px solid var(--line); border-radius: 8px; }
 .carta-cabecalho .carta-acoes .ficha-botao { background: transparent; border: 1px solid var(--line); color: var(--text); width: auto; }
-.cd-sem-imagem { display: block; width: 96px; height: 96px; border: 1px dashed var(--line); border-radius: 8px; }
-.cd-capas .cd-sem-imagem { width: 48px; height: 48px; border-radius: 4px; }
+.cd-capa-vazia { display: block; width: 96px; height: 96px; border: 1px dashed var(--line); border-radius: 8px; }
+.cd-capas .cd-capa-vazia { width: 48px; height: 48px; border-radius: 4px; }
 .cd-capa-do-mapa { display: grid; gap: 4px; font-size: 13px; }
 

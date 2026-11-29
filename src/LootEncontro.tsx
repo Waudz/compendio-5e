@@ -1,31 +1,36 @@
 // Seção "Loot e recompensas" da página do encontro: configuração (recompensas gerais e recipientes) e andamento (encontrado, coletado, distribuído).
-// A entrega automática a fichas/inventários não existe ainda: "distribuído" é o registro do mestre.
+// Para itens comuns, "distribuído" é o registro do mestre. Uma Descoberta é entregue de verdade: o exemplar vai para o inventário.
 import { InventarioNpc, type ColetaNoEncontro } from "./npc/InventarioNpc";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { novoId, type Encontro } from "./combate";
 import { LootEditor } from "./LootEditor";
+import { DistribuirDescoberta } from "./compendio/lootDeDescobertas";
+type Coleta = Omit<ColetaNoEncontro, "encontroId">;
 import { ROTULO_LOOT, ROTULO_MOEDA, ajustarColeta, ajustarDistribuicao, estadoLoot, marcarEncontrado, restante, type LinhaLoot, type Recipiente } from "./loot";
 
-function Linha({ l, enc, salvar }: { l: LinhaLoot; enc: Encontro; salvar: (e: Encontro) => void }) {
+function Linha({ l, enc, salvar, coleta }: { l: LinhaLoot; enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta }) {
   const [qtd, setQtd] = useState("1");
   const n = Number(qtd), estado = estadoLoot(l), nome = l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome;
   return <li className="loot-linha" data-estado={estado}>
     <span className="loot-nome"><strong>{l.quantidade}× {nome}</strong> <span className="enc-estado" data-loot={estado}>{ROTULO_LOOT[estado]}</span>
       <small className="muted"> coletado {l.coletada}/{l.quantidade} · distribuído {l.distribuida}/{l.quantidade}</small>{l.descricao && <small className="muted"> — {l.descricao}</small>}</span>
-    <div className="loot-acoes">
+    {l.descobertaId ? <div className="loot-acoes">
+      {l.coletada === 0 && <button type="button" className="btn-secondary" onClick={() => salvar(marcarEncontrado(enc, l.id, !l.encontrado))}>{l.encontrado ? "Desmarcar encontrado" : "Marcar encontrado"}<span className="sr-only">: {nome}</span></button>}
+      {l.distribuida === 0 && <DistribuirDescoberta entryId={l.descobertaId} nome={nome} encontroId={enc.id} linhaId={l.id} coleta={coleta}/>}
+    </div> : <div className="loot-acoes">
       {l.coletada === 0 && <button type="button" className="btn-secondary" onClick={() => salvar(marcarEncontrado(enc, l.id, !l.encontrado))}>{l.encontrado ? "Desmarcar encontrado" : "Marcar encontrado"}<span className="sr-only">: {nome}</span></button>}
       <input className="loot-qtd" inputMode="numeric" aria-label={`Quantidade a mover de ${nome}`} value={qtd} onChange={e => setQtd(e.target.value)}/>
       <button type="button" className="btn-secondary" disabled={l.coletada >= l.quantidade} onClick={() => salvar(ajustarColeta(enc, l.id, n))} aria-label={`Coletar ${nome}`}>Coletar</button>
       <button type="button" className="btn-secondary" disabled={l.coletada <= l.distribuida} onClick={() => salvar(ajustarColeta(enc, l.id, -n))} aria-label={`Desfazer coleta de ${nome}`}>Desfazer coleta</button>
       <button type="button" className="btn-secondary" disabled={restante(l) <= 0 || l.coletada <= l.distribuida} onClick={() => salvar(ajustarDistribuicao(enc, l.id, n))} aria-label={`Distribuir ${nome}`}>Distribuir</button>
       <button type="button" className="btn-secondary" disabled={l.distribuida <= 0} onClick={() => salvar(ajustarDistribuicao(enc, l.id, -n))} aria-label={`Desfazer distribuição de ${nome}`}>Desfazer distribuição</button>
-    </div>
+    </div>}
   </li>;
 }
 
 /** Andamento do loot, agrupado por origem. Cada grupo é recolhível; grupos resolvidos começam fechados. */
-export function AndamentoLoot({ enc, salvar }: { enc: Encontro; salvar: (e: Encontro) => void }) {
+export function AndamentoLoot({ enc, salvar, coleta }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta }) {
   const linhas = enc.atual?.loot ?? [];
   const grupos = new Map<string, { titulo: string; linhas: LinhaLoot[] }>();
   for (const l of linhas) {
@@ -39,12 +44,12 @@ export function AndamentoLoot({ enc, salvar }: { enc: Encontro; salvar: (e: Enco
     <h4>Andamento do loot</h4>
     {[...grupos.entries()].map(([k, g]) => <section key={k} className="loot-grupo">
       <h4>{g.titulo} <small className="muted">({g.linhas.filter(l => restante(l) <= 0).length}/{g.linhas.length} distribuídos)</small></h4>
-      <ul className="loot-lista">{g.linhas.map(l => <Linha key={l.id} l={l} enc={enc} salvar={salvar}/>)}</ul>
+      <ul className="loot-lista">{g.linhas.map(l => <Linha key={l.id} l={l} enc={enc} salvar={salvar} coleta={coleta}/>)}</ul>
     </section>)}
   </div>;
 }
 
-export function LootEncontro({ enc, salvar, coleta }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Omit<ColetaNoEncontro, "encontroId"> }) {
+export function LootEncontro({ enc, salvar, coleta }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta }) {
   const [nome, setNome] = useState(""), [desc, setDesc] = useState("");
   const recompensas = enc.recompensas ?? [], recipientes = enc.recipientes ?? [];
   const mudarRec = (id: string, f: (r: Recipiente) => Recipiente) => salvar({ ...enc, recipientes: recipientes.map(r => (r.id === id ? f(r) : r)) });

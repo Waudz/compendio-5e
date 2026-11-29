@@ -192,7 +192,7 @@ export function EditorConhecimento({
   const [arquivoDaCapa, setArquivoDaCapa] = useState<File>(), [semCapaPropria, setSemCapaPropria] = useState(false);
   // autoria escolhida nesta edição: id, `null` (desfeita) ou ausente (inalterada)
   const [pessoas, setPessoas] = useState<Partial<Record<Papel, string | null>>>({});
-  const [destino, setDestino] = useState(""), [semNome, setSemNome] = useState(false), [aparente, setAparente] = useState(""), [operacao] = useState(() => crypto.randomUUID());
+  const [destino, setDestino] = useState(""), [semNome, setSemNome] = useState(true), [aparente, setAparente] = useState(""), [operacao] = useState(() => crypto.randomUUID());
   const ehDescoberta = category === "discovery" || category === "item";
   const tipo = ehDescoberta ? normalizarTipo(fields.type) ?? (entry ? tipoDaDescoberta(entry) : undefined) ?? TIPO_PADRAO : "";
   const ehMapa = tipo === "Mapa";

@@ -541,4 +541,5 @@ Prevalece sobre decisões anteriores em conflito.
 - **Objeto:** a posse é do exemplar (`objectId` na instância), não da definição. Descoberta física nasce com o objeto numa única transação; o jogador não cria, copia nem apaga a marca.
 - **Itens:** dois estados (Conhecido/Desconhecido). Mundano sempre consultável; mágico (inclusive poções) só quando conhecido e só entregue pelo mestre. Conhecimento da definição, identificação do exemplar e sintonização são independentes. Arma ou armadura mágica usa os números da base mundana escolhida na entrega.
 - **Fora do escopo:** maldições e automação de efeitos mágicos.
+- **Revisão da etapa 2 (29/11/2026):** imagem desativada é um estado próprio, diferente da original. Distribuir uma Descoberta pelo loot é uma única operação no servidor, idempotente, e só aceita um exemplar sem outro dono. Cópias de encontros não levam Descobertas. O objeto de uma Descoberta nunca entra no catálogo conhecido.
 

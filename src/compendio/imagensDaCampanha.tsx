@@ -72,7 +72,7 @@ export function JanelaDeImagensPadrao({ onFechar }: { onFechar: () => void }) {
     {!api?.definirImagemPadrao ? <p className="muted">Disponível depois da atualização 0027 do banco.</p> : <ul className="cd-imagens-padrao">{TIPOS_DESCOBERTA.map(tipo => {
       const atual = imagens.dados[tipo], desativada = atual === SEM_IMAGEM;
       return <li key={tipo} aria-label={tipo}>
-        {desativada ? <span className="cd-sem-imagem" aria-hidden="true"/> : <img src={atual ?? imagemDoTipo(tipo) ?? ''} alt={`Imagem padrão: ${tipo}`}/>}
+        {desativada ? <span className="cd-capa-vazia" aria-hidden="true"/> : <img src={atual ?? imagemDoTipo(tipo) ?? ''} alt={`Imagem padrão: ${tipo}`}/>}
         <strong>{tipo}</strong>
         <small>{desativada ? 'Desativada' : atual ? 'Personalizada' : 'Original'}</small>
         <span className="row">
@@ -90,7 +90,7 @@ export function JanelaDeImagensPadrao({ onFechar }: { onFechar: () => void }) {
 export function SeletorDeCapa({ tipo, escolhida, doItem, onEscolher }: { tipo: string; /** '', tipo, 'item' ou 'nenhuma'. */ escolhida: string; doItem?: string; onEscolher: (v: string) => void }) {
   const capa = useCapaPadrao();
   const opcao = (valor: string, rotulo: string, url: string | null) => <button key={valor || 'tipo'} type="button" role="radio" aria-checked={escolhida === valor} onClick={() => onEscolher(valor)}>
-    {url ? <img src={url} alt=""/> : <i className="cd-sem-imagem" aria-hidden="true"/>}<span>{rotulo}</span></button>;
+    {url ? <img src={url} alt=""/> : <i className="cd-capa-vazia" aria-hidden="true"/>}<span>{rotulo}</span></button>;
   return <details className="cd-capas"><summary>Imagens padrão</summary>
     <div role="radiogroup" aria-label="Capa da Descoberta">
       {doItem && opcao('item', 'Do item', imagemDoItem(doItem))}

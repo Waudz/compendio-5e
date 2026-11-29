@@ -118,6 +118,7 @@ const msg = (e: unknown) => {
   if (m.includes("personagem_guiado_imutavel") || m.includes("campos_imutaveis")) return "Esta alteração não é permitida em um personagem salvo.";
   if (m.includes("limite_sintonia")) return "Limite de 3 itens sintonizados. Encerre uma sintonização antes.";
   if (m.includes("sintonia_repetida")) return "Não é possível sintonizar duas cópias do mesmo item.";
+  if (m.includes("item_sem_sintonia")) return "Este item não exige sintonização.";
   if (m.includes("item_nao_identificado")) return "Identifique o item antes de sintonizar.";
   if (m.includes("item_ja_identificado")) return "Este item já foi identificado.";
   if (/codex_(identify_instance|attune)/.test(m)) return "Identificação e sintonização aguardam a atualização 0027 do banco.";

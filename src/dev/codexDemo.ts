@@ -126,6 +126,16 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     objetos: async (cid) => { scope(cid); return read().filter((e) => e.objectDefinitionId && (master || e.visible)).map((e) => ({ objectId: e.objectInstance, definitionId: e.objectDefinitionId, entryId: e.id, title: master ? e.title : publicTitle(e), type: master || e.revealed.includes("type") ? e.fields?.type : undefined, coverType: e.coverType, coverItem: master ? e.coverItem : undefined })); },
     imagensPadrao: async (cid) => { scope(cid); return Object.fromEntries(parse<[string, string]>(key + ":imagens")); },
     definirImagemPadrao: async (cid, tipo, imagem) => { check(); scope(cid); const atuais = parse<[string, string]>(key + ":imagens").filter(([t]) => tipo !== null && t !== tipo); store(key + ":imagens", imagem ? [...atuais, ...(tipo ? [tipo] : TIPOS_DESCOBERTA).map((t) => [t, imagem] as [string, string])] : atuais); },
+    // sem fichas de jogador na demonstração: só a linha do encontro é marcada (a movimentação real é do servidor)
+    distribuirDescoberta: async (cid, p) => {
+      check(); scope(cid);
+      if (!encontros) throw Error("Este encontro não está salvo na campanha. Nada foi movido.");
+      const linha = await encontros.carregar(cid);
+      if (!linha.ok) throw Error(linha.mensagem);
+      const salvo = await encontros.salvar(cid, linha.data.valor.map((e) => (e.id !== p.encontroId || !e.atual ? e : { ...e, atual: { ...e.atual, loot: e.atual.loot?.map((l) => (l.id === p.linhaId ? { ...l, encontrado: true, coletada: 1, distribuida: 1 } : l)) } })), p.versao);
+      if (!salvo.ok) throw Error(salvo.mensagem);
+      return { encounterVersion: salvo.data.versao };
+    },
     itensConhecidos: async (cid) => { scope(cid); return parse<string>(key + ":conhecidos"); },
     definirItemConhecido: async (cid, id, conhecido) => { check(); scope(cid); const outros = parse<string>(key + ":conhecidos").filter((x) => x !== id); store(key + ":conhecidos", conhecido ? [...outros, id] : outros); },
     definirObjeto: async (cid, id, version, definitionId) => { check(); scope(cid); const old = find(id, version); store(key, read().map((x) => (x.id === id ? { ...old, objectDefinitionId: definitionId ?? undefined, version: version + 1 } : x))); },
@@ -160,7 +170,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       const antes = lerInv(noteId), item = antes.items.find((i) => i.id === alvo.item);
       conferirSaldo(antes, alvo, quantidade);
       const moeda: "cp" | "sp" | "gp" | undefined = alvo.moeda === "cp" || alvo.moeda === "sp" || alvo.moeda === "gp" ? alvo.moeda : undefined;
-      const premio = { id: operacao, nome: (item?.customName || encontro.nome || alvo.moeda || "item").slice(0, 80), quantidade, ...(item ? { itemId: item.itemId } : {}), ...(moeda ? { moeda } : {}), descricao: `Coletado de ${(() => { const e = read().find((x) => x.id === noteId); return e ? publicTitle(e) : "um NPC"; })()}`.slice(0, 300) };
+      const premio = { id: operacao, nome: (item?.customName || encontro.nome || alvo.moeda || "item").slice(0, 80), quantidade, ...(item ? { itemId: item.itemId } : {}), ...(item?.objectId ? { descobertaId: read().find((x) => x.objectInstance === item.objectId)?.id } : {}), ...(moeda ? { moeda } : {}), descricao: `Coletado de ${(() => { const e = read().find((x) => x.id === noteId); return e ? publicTitle(e) : "um NPC"; })()}`.slice(0, 300) };
       // primeiro o encontro: se ele não gravar, nada sai do NPC
       const salvo = await encontros.salvar(cid, linha.data.valor.map((e) => (e.id === encontro.id ? { ...e, recompensas: [...(e.recompensas ?? []), premio] } : e)), linha.data.versao);
       if (!salvo.ok) throw Error(`${salvo.mensagem} Nada foi retirado do NPC.`);

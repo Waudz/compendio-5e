@@ -6,17 +6,21 @@ PR #176 integrado (`dac8c3a`) e publicado; o responsável testou e aprovou as de
 
 **Ordem de publicação:** 0026 (se ainda faltar) → 0027 (preflight antes e depois, digitais iguais) → aplicativo. O aplicativo também funciona sem a 0027: os recursos dela ficam ocultos e o catálogo se comporta como antes, **exceto** as poções de cura comum e de escalada, que o aplicativo novo já não deixa o jogador acrescentar. Reversão: `supabase/rollback/0027_descobertas_itens_down.sql`; recusa quando há autoria, capas, imagens, exemplares marcados, sintonizados ou com base. A lista de itens revelados à mão pelo mestre se perde na reversão.
 
+**Revisão final da etapa 2 (29/11/2026):** largura única das consultas; no celular, Editar e reticências no canto superior direito; "Alterar estado" também no menu do NPC; imagens padrão por tipo podem ser enviadas, restauradas ou **desativadas** (uma a uma ou todas); a Descoberta escolhe padrão do tipo, padrão de outro tipo, imagem do item de origem, imagem própria ou nenhuma; mapa com capa própria separada do mapa; "Adicionar Descoberta" e "Registrar como descoberta" nos inventários de personagem e de NPC; Descoberta como loot de monstro, recipiente, recompensa ou inventário de NPC, com distribuição única (`codex_loot_give`); duplicar encontro não copia Descobertas; o servidor confere quais itens exigem sintonização; benefícios presos a um item esperam identificação e sintonização. Corrigido antes de aplicar a 0027: o objeto de uma Descoberta entrava nos itens conhecidos e o título dela podia chegar a outros jogadores.
+
+**Dados públicos e dados da campanha:** o catálogo SRD 5.1 (nomes, descrições e imagens dos itens) vai dentro do aplicativo e é público: um item "desconhecido" some das telas e pesquisas, mas quem lê os arquivos do app encontra o catálogo. São privados e protegidos no servidor: registros e criações da campanha, o que está oculto, quem possui o quê, imagens enviadas e a ligação entre um exemplar não identificado e o item verdadeiro.
+
 **Limitações e pendências:**
-- os dados do catálogo SRD vão dentro do aplicativo: esconder itens desconhecidos vale para telas e pesquisas; o servidor garante quem acrescenta itens e o segredo do exemplar não identificado, mas não impede a leitura dos arquivos públicos do app;
-- o servidor não conhece o catálogo: a exigência e os requisitos de sintonização são conferidos na interface e confirmados pelo jogador; identificação também é por confirmação;
-- nenhum efeito mágico é automatizado: os benefícios (com ou sem sintonização) são aplicados na mesa;
-- inventário de NPC **sem ficha**: não tem "Registrar como descoberta", capa da Descoberta nem "Abrir descoberta";
-- loot: a distribuição do encontro continua sendo só registro; o exemplar de uma Descoberta chega ao personagem por "Entregar" na própria Descoberta;
-- registrar pelo catálogo copia nome e propriedades, não a imagem do modelo; em Mapa, a capa é escolhida só entre as imagens padrão (o arquivo enviado é o mapa);
-- excluir uma Descoberta não apaga a definição do objeto criado (nenhum dado é apagado);
-- a imagem padrão enviada pela campanha não aparece no inventário enquanto a Descoberta está oculta para quem olha (fica a original do tipo);
-- sem teste de navegador para entrega, identificação, sintonização e registro pelo inventário: a demonstração não simula entrega; a regra é testada no banco local e nas funções puras;
-- da rodada anterior: revelar Descoberta só a jogadores escolhidos não existe; imagens padrão são provisórias; a prévia "Ver como jogador" não mostra Diário nem objetos de inventário.
+- sintonização: o servidor confere a exigência (catálogo ou definição da campanha), o limite de três e a cópia repetida; requisitos de classe, raça etc. e o descanso são confirmados pela pessoa; a identificação também;
+- nenhum efeito mágico é automatizado; só os benefícios que o mestre prende a um item passam a esperar identificação e sintonização;
+- loot: só Descobertas são entregues de verdade, na página do encontro (modo nuvem, com a 0027); itens comuns e moedas continuam como registro; a tela da Iniciativa não distribui loot;
+- um exemplar que já tem dono não é distribuído por um encontro: transfira pela própria Descoberta;
+- ao mover um exemplar que já existe, ele vai no estado em que está (identificado ou não);
+- Descoberta física antiga, sem objeto, precisa ganhar um em "Entregar ou gerenciar posse" antes de ir a loot ou inventário;
+- uma carta entregue sem identificação usa a mesma ação "Identificar", com o texto voltado a itens mágicos;
+- excluir uma Descoberta não apaga a definição do objeto criado;
+- sem teste de navegador para entrega, loot, identificação e sintonização (a demonstração não tem fichas de jogador para a entrega): regras testadas no banco local e em funções puras; as janelas de identificar e sintonizar têm teste de interface, as de adicionar Descoberta, distribuir loot e o inventário de NPC não;
+- da rodada anterior: revelar Descoberta só a jogadores escolhidos não existe; imagens originais são provisórias; a prévia "Ver como jogador" não mostra Diário nem objetos de inventário.
 
 Maldições e Anotações não foram iniciadas.
 

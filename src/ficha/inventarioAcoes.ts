@@ -1,6 +1,7 @@
 // Consumo e transferência de itens em funções puras: o espelho das funções do banco (`usar_consumivel` e `transferir_item`, migração 0014),
 // usado pelo armazenamento local e pela API em memória. Tudo ou nada: em erro, nenhuma ficha muda.
 import type { CharacterDraft, InventoryEntry } from "../rules/character-domain";
+import { srdItem } from "../catalogue/srd-2014-items";
 import { aplicarAcao, comVitais, vitaisDoDraft } from "../vitais/vitais";
 import { comEstado, lerEstadoJogo, MAX_CONCEDIDOS, MAX_HISTORICO } from "./estadoJogo";
 
@@ -49,6 +50,7 @@ export function sintonizarItem(draft: CharacterDraft, instancia: string, ativa: 
   if (!ativa) return { ok: true, draft: comMovimento(trocar(draft, instancia, semMarca), "Encerrou a sintonização de {item}", item.itemId, agora) };
   if (item.attuned) return { ok: true, draft };
   if (item.itemId.startsWith("unid-")) return falha("Identifique o item antes de sintonizar.");
+  if (!srdItem(item.itemId)?.sintonia) return falha("Este item não exige sintonização.");
   const atuais = draft.inventory.filter(i => i.attuned);
   if (atuais.length >= LIMITE_SINTONIA) return falha(`Limite de ${LIMITE_SINTONIA} itens sintonizados. Encerre uma sintonização antes.`);
   if (atuais.some(i => i.itemId === item.itemId)) return falha("Não é possível sintonizar duas cópias do mesmo item.");
