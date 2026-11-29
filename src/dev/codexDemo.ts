@@ -3,6 +3,7 @@ import type { ApiLinha } from "../linhaRemota";
 import type { Encontro } from "../combate";
 import { juntarPertences, pertencesDaFicha } from "../npc/pertences";
 import type { InventarioDeNpc } from "../npc/InventarioNpc";
+import { TIPOS_DESCOBERTA } from "../compendio/tiposDescoberta";
 import type { CodexApi, CodexLink, Conhecimento } from "../compendio/conhecimento";
 import type { LinhaDefinicao } from "../compendio/definicoes";
 import type { Secao } from "../compendio/ficha";
@@ -115,16 +116,16 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
         await api.saveDefinition!(cid, { kind: "item", definitionId: extra.object.definitionId, baseId: extra.object.baseId, version: 0, data: { definition: extra.object.definition } }, extra.object.sheet);
         store(key, read().map((x) => (x.id === nid ? { ...x, objectDefinitionId: extra.object!.definitionId, objectInstance: crypto.randomUUID() } : x)));
       }
-      if ("coverType" in extra) store(key, read().map((x) => (x.id === nid ? { ...x, coverType: extra.coverType ?? undefined } : x)));
+      for (const campo of ["coverType", "coverItem", "coverPath"] as const) if (campo in extra) store(key, read().map((x) => (x.id === nid ? { ...x, [campo]: extra[campo] ?? undefined } : x)));
       for (const [papel, alvo] of Object.entries(extra.people ?? {})) {
         store(key + ":links", links().filter((l) => !(l.source === nid && l.kind === papel && l.target !== alvo)));
         if (alvo && !links().some((l) => l.source === nid && l.kind === papel)) await api.link(cid, nid, alvo, { kind: papel, label: papel === "author" ? "Escrito por" : papel === "recipient" ? "Endereçado a" : "Criado por", inverse: papel === "author" ? "Escreveu" : papel === "recipient" ? "Destinatário de" : "Criou" });
       }
       return nid;
     },
-    objetos: async (cid) => { scope(cid); return read().filter((e) => e.objectDefinitionId && (master || e.visible)).map((e) => ({ objectId: e.objectInstance, definitionId: e.objectDefinitionId, entryId: e.id, title: master ? e.title : publicTitle(e), type: master || e.revealed.includes("type") ? e.fields?.type : undefined, coverType: e.coverType })); },
+    objetos: async (cid) => { scope(cid); return read().filter((e) => e.objectDefinitionId && (master || e.visible)).map((e) => ({ objectId: e.objectInstance, definitionId: e.objectDefinitionId, entryId: e.id, title: master ? e.title : publicTitle(e), type: master || e.revealed.includes("type") ? e.fields?.type : undefined, coverType: e.coverType, coverItem: master ? e.coverItem : undefined })); },
     imagensPadrao: async (cid) => { scope(cid); return Object.fromEntries(parse<[string, string]>(key + ":imagens")); },
-    definirImagemPadrao: async (cid, tipo, imagem) => { check(); scope(cid); const atuais = parse<[string, string]>(key + ":imagens").filter(([t]) => tipo !== null && t !== tipo); store(key + ":imagens", tipo && imagem ? [...atuais, [tipo, imagem] as [string, string]] : atuais); },
+    definirImagemPadrao: async (cid, tipo, imagem) => { check(); scope(cid); const atuais = parse<[string, string]>(key + ":imagens").filter(([t]) => tipo !== null && t !== tipo); store(key + ":imagens", imagem ? [...atuais, ...(tipo ? [tipo] : TIPOS_DESCOBERTA).map((t) => [t, imagem] as [string, string])] : atuais); },
     itensConhecidos: async (cid) => { scope(cid); return parse<string>(key + ":conhecidos"); },
     definirItemConhecido: async (cid, id, conhecido) => { check(); scope(cid); const outros = parse<string>(key + ":conhecidos").filter((x) => x !== id); store(key + ":conhecidos", conhecido ? [...outros, id] : outros); },
     definirObjeto: async (cid, id, version, definitionId) => { check(); scope(cid); const old = find(id, version); store(key, read().map((x) => (x.id === id ? { ...old, objectDefinitionId: definitionId ?? undefined, version: version + 1 } : x))); },

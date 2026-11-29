@@ -39,25 +39,34 @@ function Posse({ id, versao, children }: { id: string; versao: unknown; children
   return data.length ? <>{children(data.map(x => x.title).join(', '))}</> : null;
 }
 
-export function ImagemRegistro({ entry, tamanho, ampliar }: { entry: Conhecimento; tamanho: number; ampliar?: boolean }) {
-  const capa = useCapaPadrao();
-  // o título vem da mesma projeção da imagem: na prévia e para o jogador é o nome público
-  const titulo = ampliar ? entry.title : undefined;
-  const descoberta = entry.category === 'discovery' || entry.category === 'item';
-  const tipo = descoberta ? tipoDaDescoberta(entry) : undefined;
-  // num mapa a imagem enviada é o mapa em si: o cabeçalho mostra a capa
-  if (entry.imagePath && tipo !== 'Mapa') return <ImagemConhecida path={entry.imagePath} framing={entry.framing} tamanho={tamanho} ampliar={titulo}/>;
-  const catalogo = !entry.imageDefinitionId || entry.systemId !== 'dnd5e-2014' ? null
-    : entry.category === 'monster' ? imagemDoMonstro(entry.imageDefinitionId) : entry.category === 'item' ? imagemDoItem(entry.imageDefinitionId) : null;
-  // a imagem padrão do tipo é só uma capa: não se amplia como se fosse o mapa ou o documento da campanha
-  const padrao = descoberta && (entry.coverType || !catalogo) ? capa(tipo, entry.coverType) : null;
-  const src = padrao ?? catalogo;
-  return <RetratoQuadrado src={src} icone={src ? undefined : CircleHelp} tamanho={tamanho} ampliar={padrao ? undefined : titulo}/>;
+/** A capa que este registro mostra; nulo quando não há imagem (o cabeçalho não reserva espaço). */
+function useCapaDoRegistro(entry: Conhecimento) {
+  const capas = useCapaPadrao();
+  if (entry.category !== 'discovery' && entry.category !== 'item') return undefined;
+  const catalogo = entry.category === 'item' && entry.imageDefinitionId && entry.systemId === 'dnd5e-2014' ? imagemDoItem(entry.imageDefinitionId) : null;
+  const capa = capas.resolver({ ...entry, tipo: tipoDaDescoberta(entry) });
+  // um item registrado do catálogo continua mostrando a própria imagem, salvo escolha em contrário
+  return catalogo && !entry.coverType && (!capa || 'padrao' in capa) ? { item: catalogo } : capa;
 }
 
-const PAPEIS: readonly Papel[] = ['author', 'recipient', 'creator'];
+export function ImagemRegistro({ entry, tamanho, ampliar }: { entry: Conhecimento; tamanho: number; ampliar?: boolean }) {
+  const capa = useCapaDoRegistro(entry);
+  // o título vem da mesma projeção da imagem: na prévia e para o jogador é o nome público
+  const titulo = ampliar ? entry.title : undefined;
+  if (capa !== undefined) {
+    if (capa && 'arquivo' in capa) return <ImagemConhecida path={capa.arquivo} framing={capa.framing} tamanho={tamanho} ampliar={titulo}/>;
+    // a imagem padrão do tipo é só uma capa: não se amplia como se fosse o mapa ou o documento da campanha
+    const src = capa ? 'item' in capa ? capa.item : capa.padrao : null;
+    return <RetratoQuadrado src={src} icone={src ? undefined : CircleHelp} tamanho={tamanho} ampliar={capa && 'item' in capa ? titulo : undefined}/>;
+  }
+  if (entry.imagePath) return <ImagemConhecida path={entry.imagePath} framing={entry.framing} tamanho={tamanho} ampliar={titulo}/>;
+  const catalogo = !entry.imageDefinitionId || entry.systemId !== 'dnd5e-2014' ? null : entry.category === 'monster' ? imagemDoMonstro(entry.imageDefinitionId) : null;
+  return <RetratoQuadrado src={catalogo} icone={catalogo ? undefined : CircleHelp} tamanho={tamanho} ampliar={titulo}/>;
+}
+
 /** Campos curtos que formam a linha abaixo do nome. */
 const LINHA: Record<string, string[]> = { npc: ['race'], monster: ['classification'], location: ['type', 'region'], organization: ['type'], discovery: ['type'], item: ['type'] };
+const PAPEIS: readonly Papel[] = ['author', 'recipient', 'creator'];
 
 export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links, rows, trilha, topo, acoes, privado, complemento, estado, onOpenContent }: {
   complemento?: ReactNode;
@@ -77,6 +86,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const valor = (id: string) => (campo(id) ? entry.fields?.[id]?.trim() : '') || '';
   const { vagas } = separarVinculos(entry.category, links);
   const { items } = useConhecimento();
+  const capaDoRegistro = useCapaDoRegistro(entry);
   const noLinha = LINHA[entry.category] ?? [];
   const descoberta = entry.category === 'discovery' || entry.category === 'item';
   const tipo = descoberta ? tipoDaDescoberta(entry) : undefined;
@@ -119,7 +129,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   return <Carta trilha={trilha ?? nomesRegistro[entry.category]} topo={topo} acoes={acoes} nome={entry.title}
     alcunha={apelido && apelido !== entry.title ? apelido : null} linha={linha || (criatura ? null : entry.category === 'npc' ? null : nomesRegistro[entry.category])}
     formato={entry.category === 'location' ? 'panorama' : entry.category === 'organization' ? 'simbolo' : 'retrato'}
-    imagem={<ImagemRegistro entry={entry} tamanho={128} ampliar/>}>
+    imagem={capaDoRegistro === null ? undefined : <ImagemRegistro entry={entry} tamanho={128} ampliar/>}>
     {(mostrar || !!estado) && <>
       {estado}
       <FatosCarta fatos={fatos}/>

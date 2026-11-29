@@ -5,6 +5,7 @@ import { useCampaigns } from '../CampaignsContext';
 import { useModoJogador } from '../modoJogador';
 import { useVersaoRegistros } from '../registrosStore';
 import { jogadorPodeAdicionar } from '../catalogue/disponibilidade';
+import { definirPadroesDaCampanha } from './imagensDescoberta';
 import { srdItem } from '../catalogue/srd-2014-items';
 import { EVENTO_CODEX, itemConhecido, useCodexApi, useConhecimento, type CodexApi, type ObjetoDeDescoberta } from './conhecimento';
 
@@ -52,7 +53,11 @@ function useDoBanco<T>(nome: string, carregar: ((cid: string) => Promise<T>) | u
 
 const SEM_OBJETOS: ObjetoDeDescoberta[] = [], SEM_IMAGENS: Record<string, string> = {}, SEM_ITENS: string[] = [];
 export function useObjetos() { const api = useCodexApi(); return useDoBanco('objetos', api?.objetos, SEM_OBJETOS); }
-export function useImagensPadrao() { const api = useCodexApi(); return useDoBanco('imagens', api?.imagensPadrao, SEM_IMAGENS); }
+export function useImagensPadrao() {
+  const api = useCodexApi(), estado = useDoBanco('imagens', api?.imagensPadrao, SEM_IMAGENS);
+  definirPadroesDaCampanha(estado.dados);
+  return estado;
+}
 export function useItensConhecidos() { const api = useCodexApi(); return useDoBanco('conhecidos', api?.itensConhecidos, SEM_ITENS); }
 
 /** Dois estados: o equipamento mundano é sempre consultável; o mágico, só quando a campanha o conhece. */

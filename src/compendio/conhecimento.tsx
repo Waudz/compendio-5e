@@ -42,8 +42,11 @@ export type Conhecimento = {
   objectDefinitionId?: string;
   /** Marca do exemplar que a Descoberta representa (0027); só o mestre recebe. */
   objectInstance?: string;
-  /** Imagem padrão de outro tipo escolhida como capa (0027). */
+  /** Imagem padrão de outro tipo escolhida como capa, ou 'nenhuma' (0027). */
   coverType?: string;
+  /** Capa enviada para um mapa (o arquivo em `imagePath` é o mapa) e capa herdada de um item do catálogo (0027). */
+  coverPath?: string;
+  coverItem?: string;
   /** Falso na referência secreta criada apenas para um vínculo; só o mestre recebe. */
   registered?: boolean;
   /** Para o jogador, presente somente com a identificação completa. */
@@ -106,6 +109,8 @@ export type Mascara = { nome: string; descricao?: string; peso?: number; base?: 
 /** O que a gravação de uma Descoberta faz junto, na mesma transação (0027). */
 export type ExtraDeDescoberta = {
   coverType?: string | null;
+  coverPath?: string | null;
+  coverItem?: string | null;
   /** Autor, destinatário ou criador escolhido entre os registros; `null` desfaz. */
   people?: Partial<Record<'author' | 'recipient' | 'creator', string | null>>;
   object?: { definitionId: string; baseId?: string; definition: unknown; sheet: Secao[] };
@@ -113,7 +118,7 @@ export type ExtraDeDescoberta = {
   /** Marca um exemplar que já está num inventário, sem criar outro. */
   attach?: { holder: string; instance: string };
 };
-export type ObjetoDeDescoberta = { objectId?: string; definitionId?: string; entryId: string; title: string; type?: string; coverType?: string; imagePath?: string; framing?: import("../imagem/enquadramento").Enquadramento };
+export type ObjetoDeDescoberta = { objectId?: string; definitionId?: string; entryId: string; title: string; type?: string; coverType?: string; coverPath?: string; coverItem?: string; imagePath?: string; framing?: import("../imagem/enquadramento").Enquadramento };
 export type VinculoDeDiario = { entryId: string; diaryId: string; entryTitle: string; diaryTitle: string };
 export interface CodexApi {
   /** Autoria, exemplar, imagens padrão, conhecimento de itens, identificação e sintonização (0027). Falso enquanto não aplicada. */

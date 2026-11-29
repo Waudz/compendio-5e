@@ -8,7 +8,7 @@ import { EditorEnquadramento } from "../imagem/EditorEnquadramento";
 import { ENQUADRAMENTO_PADRAO, juntar, type Enquadramento } from "../imagem/enquadramento";
 import { CAMPOS, type Campo } from "./campos";
 import { nomeAparentePadrao, useBancoDeItens } from "./dadosDaCampanha";
-import { SeletorDeCapa, useCapaPadrao } from "./imagensDaCampanha";
+import { itemComImagem, SeletorDeCapa, useCapaPadrao } from "./imagensDaCampanha";
 import { secoesDoItem } from "./ficha";
 import { itemSchema, type SrdItem } from "../catalogue/item-schema";
 import { avisarRegistros } from "../registrosStore";
@@ -185,20 +185,26 @@ export function EditorConhecimento({
   };
   const bancoDeItens = useBancoDeItens(), novaForma = category === "discovery" && bancoDeItens && !!api?.salvarDescoberta;
   const capaPadrao = useCapaPadrao(), identidades = useIdentidades();
-  const [capaEscolhida, setCapaEscolhida] = useState(entry?.coverType ?? "");
+  // '', outro tipo, 'item' (imagem do item de origem) ou 'nenhuma'
+  const doItem = entry?.coverItem ?? itemComImagem(inicial?.modelo?.id);
+  const [capaEscolhida, setCapaEscolhida] = useState(entry?.coverType ?? (doItem && (entry?.coverItem || !entry) ? "item" : ""));
+  const capaInicial = useRef(capaEscolhida).current;
+  const [arquivoDaCapa, setArquivoDaCapa] = useState<File>(), [semCapaPropria, setSemCapaPropria] = useState(false);
   // autoria escolhida nesta edição: id, `null` (desfeita) ou ausente (inalterada)
   const [pessoas, setPessoas] = useState<Partial<Record<Papel, string | null>>>({});
   const [destino, setDestino] = useState(""), [semNome, setSemNome] = useState(false), [aparente, setAparente] = useState(""), [operacao] = useState(() => crypto.randomUUID());
   const ehDescoberta = category === "discovery" || category === "item";
   const tipo = ehDescoberta ? normalizarTipo(fields.type) ?? (entry ? tipoDaDescoberta(entry) : undefined) ?? TIPO_PADRAO : "";
-  const capa = ehDescoberta ? capaPadrao(tipo, capaEscolhida) : null;
   const ehMapa = tipo === "Mapa";
+  const escolha = capaEscolhida === "item" ? { coverItem: doItem } : { coverType: capaEscolhida || undefined };
+  const capaResolvida = ehDescoberta ? capaPadrao.resolver({ tipo, ...escolha }) : null;
+  const capa = capaResolvida && !("arquivo" in capaResolvida) ? "item" in capaResolvida ? capaResolvida.item : capaResolvida.padrao : null;
   const mudouRegistro =
     title !== (entry?.title ?? "") ||
       text !== deBlocos(entry?.description ?? []) ||
       secret !== (entry?.secret ?? "") ||
       !!file ||
-      cargosMudados.length>0 || removeImage || capaEscolhida!==(entry?.coverType??"") || Object.keys(pessoas).length>0 || !!destino || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
+      cargosMudados.length>0 || removeImage || capaEscolhida!==capaInicial || !!arquivoDaCapa || semCapaPropria || Object.keys(pessoas).length>0 || !!destino || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
   const releaseGuard=useUnsavedGuard(origin ?? "secao:compendio", mudouVital || mudouRegistro);
   const save = async () => {
     if (!api || !active || busy) return;
@@ -285,14 +291,17 @@ export function EditorConhecimento({
       const dados = itemSchema.parse({ ...base, id: definitionId, en: modelo?.en ?? title.trim(), nome: title.trim() });
       objeto = { definitionId, ...(modelo ? { baseId: modelo.id } : {}), definition: dados, sheet: secoesDoItem(dados) };
     }
-    const extra: ExtraDeDescoberta = { coverType: capaEscolhida || null, ...(Object.keys(pessoas).length ? { people: pessoas } : {}), ...(objeto ? { object: objeto } : {}) };
+    if (arquivoDaCapa) validarImagemConhecimento(arquivoDaCapa);
+    const extra: ExtraDeDescoberta = { coverType: capaEscolhida && capaEscolhida !== "item" ? capaEscolhida : null, coverItem: capaEscolhida === "item" ? doItem ?? null : null,
+      coverPath: ehMapa && !semCapaPropria ? entry?.coverPath ?? null : null, ...(Object.keys(pessoas).length ? { people: pessoas } : {}), ...(objeto ? { object: objeto } : {}) };
     const final: ExtraDeDescoberta = { ...extra,
       ...(inicial?.exemplar ? { attach: inicial.exemplar } : {}),
       ...(destino && ehFisico(tipo) ? { give: { character: destino, operation: operacao, ...(semNome ? { mask: { nome: aparente.trim() || nomeAparentePadrao(title) } } : {}) } } : {}) };
     let id = entry?.id ?? created.current?.id ?? null, version = entry?.version ?? created.current?.version ?? 0, imagePath = data.imagePath;
-    if (file) {
+    if (file || (ehMapa && arquivoDaCapa)) {
       if (!id) { id = await api.salvarDescoberta(active.campaign.id, null, 0, data, extra); version = 1; created.current = { id, version }; }
-      imagePath = await api.upload(active.campaign.id, id, file);
+      if (file) imagePath = await api.upload(active.campaign.id, id, file);
+      if (ehMapa && arquivoDaCapa) final.coverPath = await api.upload(active.campaign.id, id, arquivoDaCapa);
     }
     id = await api.salvarDescoberta(active.campaign.id, id, version, { ...data, imagePath }, final);
     // vínculos antigos continuam preservados; só saem os que o mestre removeu aqui
@@ -400,7 +409,12 @@ export function EditorConhecimento({
           onEnquadrar={preview&&!removeImage?()=>setCrop(true):undefined}
           onRemover={()=>{if(file){setFile(undefined);setFraming(entry?.framing??ENQUADRAMENTO_PADRAO);}else setRemoveImage(true);}}/>
         <small className="muted">{ehDescoberta && ehMapa ? "Esta é a imagem do mapa (privada). A capa vem das imagens padrão." : "Privada. JPEG, PNG ou WebP; até 5 MiB."}</small>
-        {novaForma && <SeletorDeCapa tipo={tipo} escolhida={capaEscolhida} onEscolher={(t) => { setCapaEscolhida(t); if (!ehMapa) { setFile(undefined); setRemoveImage(true); } }}/>}
+        {novaForma && <SeletorDeCapa tipo={tipo} escolhida={capaEscolhida} doItem={doItem}
+          onEscolher={(t) => { setCapaEscolhida(t); setArquivoDaCapa(undefined); setSemCapaPropria(true); if (!ehMapa) { setFile(undefined); setRemoveImage(true); } }}/>}
+        {novaForma && ehMapa && <div className="cd-capa-do-mapa">
+          <label>Capa personalizada do mapa<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; setArquivoDaCapa(f); if (f) setSemCapaPropria(false); }}/></label>
+          {entry?.coverPath && !semCapaPropria && !arquivoDaCapa && <p className="muted">Há uma capa personalizada. <button type="button" className="btn-link" onClick={() => setSemCapaPropria(true)}>Remover capa</button></p>}
+        </div>}
       {crop&&preview&&<EditorEnquadramento titulo="Enquadrar imagem" src={preview} inicial={framing} proporcao={1} onCancelar={()=>setCrop(false)} onConfirmar={value=>{setFraming(value);setCrop(false);}}/>}
       </div>
       <div className="cd-editor-grade">

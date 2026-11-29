@@ -32,7 +32,7 @@ test('largura do painel: duas áreas largas, abas em dois grupos e no celular',a
   const carta=grupo.getByRole('dialog',{name:'Consulta do Compêndio'});await expect(carta.getByRole('heading',{name:'Rapieira',exact:true})).toBeVisible();
   const g=(await grupo.boundingBox())!,c=(await carta.boundingBox())!;
   expect(c.x).toBeGreaterThanOrEqual(g.x);expect(c.x+c.width).toBeLessThanOrEqual(g.x+g.width+1);expect(c.y+c.height).toBeLessThanOrEqual(g.y+g.height+1);
-  expect(Math.abs((c.x-g.x)-(g.x+g.width-c.x-c.width))).toBeLessThan(3);expect(c.width).toBeLessThanOrEqual(622);
+  expect(Math.abs((c.x-g.x)-(g.x+g.width-c.x-c.width))).toBeLessThan(3);expect(c.width).toBeLessThanOrEqual(982);
   await expect(page.getByRole('dialog',{name:'Consulta do Compêndio'})).toHaveCount(1);
   await carta.getByRole('button',{name:'Fechar consulta'}).click();await expect(carta).toBeHidden();await expect(grupo.getByRole('searchbox',{name:'Pesquisar em todo o Compêndio'})).toHaveValue('rapieira');}
  await expectNoHorizontalOverflow(page);await info.attach('home-por-painel',{body:await page.screenshot(),contentType:'image/png'});

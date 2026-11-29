@@ -21,9 +21,9 @@ import { dadosDaArma } from "./regrasFicha";
 import { LIMITE_SINTONIA } from "./inventarioAcoes";
 import { EditarAparencia, IdentificarItem, SintonizarItem } from "./JanelasMagicas";
 import { idDasRegras } from "../catalogue/srd-2014-items";
-import { useBancoDeItens, useObjetos } from "../compendio/dadosDaCampanha";
-import { useCapaPadrao } from "../compendio/imagensDaCampanha";
-import { ImagemConhecida } from "../compendio/RegistrosCampanha";
+import { useBancoDeItens } from "../compendio/dadosDaCampanha";
+import { AdicionarDescoberta, useExemplares } from "../compendio/exemplares";
+import type { ReactNode } from "react";
 import { RegistrarDoInventario } from "../compendio/RegistrarComoDescoberta";
 import { registroSpec } from "../compendio/navegacao";
 import { capacidadeDeCarga, categoriaDoItem, definirMoeda, pesoCarregado, podeEquipar, registrarMovimento } from "./estadoJogo";
@@ -54,18 +54,8 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const filtro: FiltroInv = FILTROS.some(([v]) => v === filtroGuardado) ? filtroGuardado : "todos";   // preferência antiga não vale mais
   const codex = useCodexApi(), [falha, setFalha] = useState("");
   useVersaoCatalogo();
-  const bancoDeItens = useBancoDeItens(), objetos = useObjetos(), capa = useCapaPadrao();
-  const oculto = (i: InventoryEntry) => !!itemDaCampanha(i.itemId)?.mascara;
-  // a Descoberta deste exemplar, quando quem olha pode conhecê-la
-  const descobertaDe = (i: InventoryEntry) => objetos.dados.find(o => (!!i.objectId && o.objectId === i.objectId) || (i.itemId.startsWith("custom-desc-") && o.definitionId === i.itemId));
-  /** A mesma capa da Descoberta; um item não identificado nunca ganha imagem que o revele. */
-  const imagemDoExemplar = (i: InventoryEntry) => {
-    const d = descobertaDe(i);
-    if (!d || oculto(i)) return null;
-    if (d.imagePath && d.type !== "Mapa") return <span className="item-imagem"><ImagemConhecida path={d.imagePath} framing={d.framing} tamanho={64}/></span>;
-    const url = d.coverType || d.type ? capa(d.type, d.coverType) : null;
-    return url ? <span className="item-imagem"><img src={url} alt="" loading="lazy"/></span> : null;
-  };
+  const bancoDeItens = useBancoDeItens(), exemplares = useExemplares(), [adicionandoDescoberta, setAdicionandoDescoberta] = useState(false);
+  const { oculto, descobertaDe } = exemplares;
   const exigeSintonia = (i: InventoryEntry) => !oculto(i) && !!srdItem(i.itemId)?.sintonia;
   const sintonizados = sheet.inventory.filter(i => i.attuned);
   const encerrar = async (i: InventoryEntry) => { if (!sintonizar || !window.confirm(`Encerrar a sintonização com ${nome(i)}?`)) return; setFalha(""); const r = await sintonizar(i.id, false); if (r) setFalha(r); };
@@ -139,6 +129,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     <section className="ficha-bloco" aria-label="Inventário do personagem">
       <div className="ficha-titulo"><h2>Inventário</h2>
         <div className="ficha-barra-itens">
+          {mestre && bancoDeItens && personagemId && <button type="button" className="ficha-botao" onClick={() => setAdicionandoDescoberta(true)}><ScrollText size={13} aria-hidden="true"/> Adicionar Descoberta</button>}
           <button type="button" className="ficha-botao" aria-label={adicionando ? "Fechar adição" : "Adicionar item"} aria-expanded={adicionando} onClick={() => { setAdicionando(a => !a); setNovo(""); }}>{adicionando ? <><X size={13} aria-hidden="true"/> Fechar adição</> : <><Plus size={13} aria-hidden="true"/> Adicionar</>}</button>
           <span className="ficha-vistas" role="group" aria-label="Exibição do inventário">
             <button type="button" className={"ficha-botao" + (vista === "lista" ? " ativo" : "")} aria-pressed={vista === "lista"} aria-label="Ver em lista" onClick={() => onVista("lista")}><List size={14} aria-hidden="true"/></button>
@@ -161,7 +152,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
           return <li key={i.id} className={"item-cartao" + (i.equipped ? " equipado" : "")} aria-label={nome(i)}>
             {/* imagem e nome abrem os detalhes; os números ficam fora do botão */}
             <button type="button" className="item-abrir" aria-label={`Detalhes de ${nome(i)}`} onClick={() => setJanela({ tipo: "detalhes", item: i })}>
-              {imagemDoExemplar(i) ?? <ImagemItem itemId={i.itemId}/>}
+              <ImagemDoCartao capa={exemplares.imagem(i)} itemId={i.itemId}/>
               <span className="item-nome">{nome(i)}</span>
             </button>
             <div className="item-dados">
@@ -185,6 +176,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
           return <li key={m.em + i}><span className="ficha-historico-icone" aria-hidden="true"><Icone size={14}/></span><span>{texto}</span><time dateTime={m.em || undefined} title={m.em ? new Date(m.em).toLocaleString("pt-BR") : undefined}>{quando(m.em)}</time></li>; })}</ol></details>
     </section>}
 
+    {adicionandoDescoberta && personagemId && <AdicionarDescoberta holder={personagemId} destinatario={draft.name.trim() || "este personagem"} onFechar={() => setAdicionandoDescoberta(false)}/>}
     {moedasAbertas && moedas && <TransferirMoedas carteira={draft.currency} ativas={moedas} campaignId={campaignId} personagemId={personagemId} onFechar={() => setMoedasAbertas(false)}/>}
     {janela && doDialogo && <>
       {janela.tipo === "identificar" && identificarExemplar && <IdentificarItem nome={nome(doDialogo)} onIdentificar={() => identificarExemplar(doDialogo.id)} onFechar={() => setJanela(null)}/>}
@@ -230,6 +222,10 @@ function quando(em: string): string {
   return d.toDateString() === new Date().toDateString() ? hora : `${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${hora}`;
 }
 
+/** A capa autorizada da Descoberta, quando houver; `null` é "sem imagem" e fica só o ícone. */
+function ImagemDoCartao({ capa, itemId }: { capa: ReactNode | null | undefined; itemId: string }) {
+  return capa === undefined ? <ImagemItem itemId={itemId}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : <>{capa}</>;
+}
 /** Imagem cadastrada do item; sem imagem (ou se ela não carregar), o ícone da categoria. */
 function ImagemItem({ itemId }: { itemId: string }) {
   const [falhou, setFalhou] = useState(false), url = imagemDoItem(itemId), cat = categoriaDoItem(itemId);

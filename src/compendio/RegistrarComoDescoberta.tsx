@@ -35,7 +35,7 @@ export function RegistrarDoInventario({ holder, instance, objectId, nome, item, 
   if (objectId && !objetos.pronto) return null;
   if (existente) return <div className="notice" role="status">Este exemplar já é uma Descoberta.{' '}
     <button type="button" className="btn-link" onClick={() => { onFechar(); onOpenContent(registroSpec(existente.entryId, existente.title)); }}><ExternalLink size={14} aria-hidden="true"/> Abrir {existente.title}</button></div>;
-  return <Editor inicial={{ title: nome, tipo: item ? tipoDoItem(item) : 'Objeto relevante', exemplar: { holder, instance } }} onFechar={onFechar} onOpenContent={onOpenContent}/>;
+  return <Editor inicial={{ title: nome, tipo: item ? tipoDoItem(item) : 'Objeto relevante', modelo: item, exemplar: { holder, instance } }} onFechar={onFechar} onOpenContent={onOpenContent}/>;
 }
 
 export function ConhecimentoDoItem({ id, conhecido, onMudou }: { id: string; conhecido: boolean; onMudou: () => void }) {

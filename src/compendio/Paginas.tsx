@@ -8,13 +8,13 @@ import type {ReactNode} from 'react';
 import {useModoJogador} from "../modoJogador";
 /** Páginas de consulta do Compêndio. São o mesmo conteúdo da janela de consulta (desktop) e da página completa. */
 import {FichaDoNpc} from '../npc/FichaDoNpc';
-import {ControleVital} from '../npc/ControleVital';
+import {ControleVital,JanelaDeEstado} from '../npc/ControleVital';
 import {temFicha,useBancoDeNpcs} from '../npc/estado';
 import {FilePlus2,Backpack} from 'lucide-react';
 import {useCiclo} from '../CicloPersonagens';
 import {useJogadoresCampanha} from "../jogadoresCampanha";
 import {useContext,useEffect,useMemo,useRef,useState,lazy,Suspense} from 'react';
-import {ClipboardList,Link2,Pencil,Trash2,Unlink,ExternalLink} from 'lucide-react';
+import {ClipboardList,Link2,Pencil,Trash2,Unlink,ExternalLink,HeartPulse} from 'lucide-react';
 import {useCampaigns} from '../CampaignsContext';
 import {useAuth} from '../AuthContext';
 import {useRegistros} from '../RegistrosContext';
@@ -34,6 +34,7 @@ import {nivelDe,rotuloDoNivel} from './niveis';
 import {JanelaDePosse,temPosse} from './PosseDaDescoberta';
 import {VinculosDoDiario} from './VinculosDoDiario';
 import {DescobertasRelacionadas,ehDescobertaDoVinculo} from './descobertasRelacionadas';
+import {useVisibilidadeDeItens} from './dadosDaCampanha';
 import {ListaVinculos,NovoVinculoBotao,useVinculos,type ControlesVinculo} from './Vinculos';
 import {CartaEmbutidaContext} from '../ficha/CabecalhoFicha';
 import '../ficha/ficha.css';
@@ -81,7 +82,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const data=useLinhasCampanha(),{active}=useCampaigns(),[edit,setEdit]=useState(false),[error,setError]=useState(''),[gerenciando,setGerenciando]=useState(false),[escolhendo,setEscolhendo]=useState(false),[posse,setPosse]=useState(false);
  const vinculos=useVinculos(id,data),acoes=useDivulgacao(vinculos),semDefinicoes=useDefinicoes().indisponivel;
  const row=data.rows.find(r=>r.entry?.id===id),entry=row?.entry;
- const bancoDeNpcs=useBancoDeNpcs(),[fichando,setFichando]=useState(false);
+ const bancoDeNpcs=useBancoDeNpcs(),[fichando,setFichando]=useState(false),[alterandoEstado,setEstado]=useState(false);
  const master=active?.role==='mestre';
  const embutida=useContext(CartaEmbutidaContext)!==undefined;
  const previa=useModoJogador().ativa,janela=useNaCarta();
@@ -104,6 +105,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const ficha=semFicha?undefined:entry.category==='monster'&&entry.definitionId&&entry.systemId==='dnd5e-2014'?monstroSpec(entry.definitionId,entry.title):entry.category==='npc'&&entry.characterSheet?{kind:'ficha' as const,ref:entry.id,title:entry.title}:entry.category==='npc'&&entry.combatDefinitionId?npcSpec(entry.id,entry.title):undefined;
  const ficharNpc=(definicao:string|null)=>{if(data.api?.setCombatSheet&&active)acoes.executar(()=>data.api!.setCombatSheet!(active.campaign.id,id,entry.version,definicao));};
  const menu:AcaoDeMenu[]=[
+  ...(bancoDeNpcs&&entry.category==='npc'?[{rotulo:'Alterar estado',icone:HeartPulse,acao:()=>setEstado(true)}]:[]),
   ...(temPosse(entry)?[{rotulo:'Entregar ou gerenciar posse',icone:Backpack,acao:()=>setPosse(true)}]:[]),
   ...(bancoDeNpcs&&entry.category==='npc'?[{rotulo:temFicha(entry)?'Gerenciar ficha':'Adicionar ficha',icone:FilePlus2,acao:()=>setFichando(true)}]:[]),
   ...(entry.category==='npc'&&!bancoDeNpcs&&!entry.characterSheet&&data.api?.setCombatSheet?[{rotulo:entry.combatDefinitionId?'Trocar ficha de combate':'Vincular ficha de combate',icone:Link2,acao:()=>setEscolhendo(true)},
@@ -122,6 +124,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  <VisaoRegistro estado={master&&<p className="cd-nivel"><span>Conhecimento dos jogadores: {rotuloDoNivel(nivelDe(entry),entry.category)}</span><button type="button" className="btn-link" onClick={()=>setGerenciando(true)}>Gerenciar conhecimento</button></p>} entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{complemento}</>}/>
  {master&&gerenciando&&<JanelaDeConhecimento id={id} onFechar={()=>setGerenciando(false)} onSalvo={vinculos.reload}/>}
  {posse&&<JanelaDePosse id={id} onFechar={()=>setPosse(false)}/>}
+ {alterandoEstado&&<JanelaDeEstado noteId={entry.id} atual={entry.vitalStatus} onFechar={()=>setEstado(false)}/>}
  {fichando&&<FichaDoNpc entry={entry} onFechar={()=>setFichando(false)} onOpenContent={onOpenContent}/>}
  {escolhendo&&<Modal titulo={`Ficha de combate de ${entry.title}`} onFechar={()=>setEscolhendo(false)} largura={520}>
    <p className="muted">Reutiliza uma criatura do Bestiário ou criada nesta campanha. Os jogadores não recebem a ficha.</p>
@@ -201,5 +204,7 @@ function RegraDoCatalogo({refId,onOpenContent}:{refId:string;onOpenContent:(s:Ta
  const ref=lerRegra(refId),[loaded,setLoaded]=useState<{ref:string;cat:CategoriaDef<unknown>;item:unknown}>(),[error,setError]=useState('');
  useEffect(()=>{let alive=true;garantirSistemaDnd5e2014();const c=ref?categoria(DND5E_2014,ref.category) as CategoriaDef<unknown>|undefined:undefined;if(c)void carregarIndice(c).then(index=>{const item=index.itens.find(x=>c.idDe(x)===ref?.id);if(alive&&item){setLoaded({ref:refId,cat:c,item});registrarTitulo(refId,c.nomeDe(item));}else if(alive)setError('Regra não encontrada.');},()=>{if(alive)setError('Não foi possível carregar a regra.');});else setError('Referência de regra inválida.');return()=>{alive=false;};},[refId]);
  const current=loaded?.ref===refId?loaded:undefined;
+ const visibilidade=useVisibilidadeDeItens();
+ if(ref&&ref.category==='itens'&&!visibilidade.podeVer(ref.id))return <div className="content cd-page cd-rule-page"><Aviso t="Item não descoberto nesta campanha."/></div>;
  return <div className="content cd-page cd-rule-page"><VoltarCompendio onOpenContent={onOpenContent}/>{current?<Carta trilha={`Regras / ${current.cat.rotulo}`} nome={current.cat.nomeDe(current.item)} rotulo={`Regra: ${current.cat.nomeDe(current.item)}`}><Detalhe cat={current.cat} item={current.item}/></Carta>:error?<Aviso erro t={error}/>:<p role="status">Carregando regra…</p>}</div>;
 }

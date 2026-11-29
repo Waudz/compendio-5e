@@ -2,12 +2,13 @@
 .carta-host { position: relative; height: 100%; min-height: 0; }
 .carta-fundo-conteudo { height: 100%; min-height: 0; }
 .carta-camada { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(5 10 18 / .62); }
-.carta-janela { width: min(620px, 100%); max-height: 100%; overflow: auto; overscroll-behavior: contain; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 48px rgb(0 0 0 / .45); }
+.carta-janela { width: min(980px, 100%); max-height: 100%; overflow: auto; overscroll-behavior: contain; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 48px rgb(0 0 0 / .45); }
 .carta-janela:focus { outline: none; }
 .carta-janela .content { height: auto; overflow: visible; padding: 0 !important; }
 .carta-janela .cd-back { display: none; }
 
-.carta { width: 100%; max-width: 620px; margin-inline: auto; padding: 12px 18px 20px; box-sizing: border-box; min-width: 0; overflow-wrap: anywhere; }
+/* uma só largura para todas as consultas, a mesma das fichas, no pop-up e na página */
+.carta { width: 100%; max-width: 1080px; margin-inline: auto; padding: 12px 18px 20px; box-sizing: border-box; min-width: 0; overflow-wrap: anywhere; }
 .content .carta { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .carta-janela .content .carta { border: 0; border-radius: 0; }
 .carta-topo { display: flex; align-items: center; gap: 6px; min-height: 30px; }
@@ -29,12 +30,17 @@
 .content .carta h1.carta-nome, .content .carta-cabecalho h1 { text-align: left; font-size: 21px; margin: 0 0 2px; }
 .content .carta .carta-alcunha { text-align: left; font-style: italic; font-size: 14px; color: var(--text-2); margin: 0 0 2px; }
 .content .carta .carta-linha { text-align: left; font-size: 13px; margin: 0; }
-@container (max-width: 460px) {
-  .carta-cabecalho .ficha-identidade { grid-template-columns: auto minmax(0, 1fr); }
-  .carta-cabecalho .ficha-identidade:not(:has(.carta-imagem)) { grid-template-columns: minmax(0, 1fr); }
-  .carta-cabecalho .ficha-acoes { grid-column: 1 / -1; justify-content: flex-start; }
+/* estreito: as ações continuam no canto superior direito, ao lado do retrato, sem uma linha extra */
+@container (max-width: 520px) {
+  .carta-cabecalho .ficha-identidade { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 10px; row-gap: 4px; }
+  .carta-cabecalho .ficha-identidade > .carta-imagem { grid-column: 1; grid-row: 1 / span 2; }
+  .carta-cabecalho .ficha-identidade > .ficha-acoes { grid-column: 2; grid-row: 1; justify-self: end; }
+  .carta-cabecalho .ficha-identidade > .ficha-nomes { grid-column: 2; grid-row: 2; align-self: start; }
+  .carta-cabecalho .ficha-identidade:not(:has(.carta-imagem)) { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; }
+  .carta-cabecalho .ficha-identidade:not(:has(.carta-imagem)) > .ficha-nomes { grid-column: 1; grid-row: 1; }
+  .carta-cabecalho .ficha-identidade:not(:has(.carta-imagem)) > .ficha-acoes { grid-column: 2; grid-row: 1; }
   .carta-imagem .retrato-q { width: 92px !important; height: 92px !important; }
-  .carta-imagem[data-formato=panorama] .retrato-q { width: 116px !important; height: 80px !important; }
+  .carta-imagem[data-formato=panorama] .retrato-q { width: 104px !important; height: 74px !important; }
 }
 .carta-acoes { display: flex; justify-content: flex-end; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 260px; }
 .carta-acoes button, .carta-acoes .btn-secondary, .carta-acoes .menu-acoes-gatilho { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 5px 10px; font-size: 12.5px; border-radius: 7px; margin: 0; }
@@ -128,3 +134,7 @@
 .cd-capas img { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; }
 .cd-entrega { border: 1px solid var(--line); border-radius: 8px; }
 .carta-cabecalho .carta-acoes .ficha-botao { background: transparent; border: 1px solid var(--line); color: var(--text); width: auto; }
+.cd-sem-imagem { display: block; width: 96px; height: 96px; border: 1px dashed var(--line); border-radius: 8px; }
+.cd-capas .cd-sem-imagem { width: 48px; height: 48px; border-radius: 4px; }
+.cd-capa-do-mapa { display: grid; gap: 4px; font-size: 13px; }
+
