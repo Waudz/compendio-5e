@@ -1,4 +1,26 @@
-## Continuidade vigente — 28/11/2026 (correções de usabilidade, conhecimento global e Descobertas)
+## Continuidade vigente — 29/11/2026 (etapa 2: consultas, Descobertas e itens mágicos)
+
+PR #176 integrado (`dac8c3a`) e publicado; o responsável testou e aprovou as decisões desta etapa (DEC-046, que prevalece sobre as anteriores). Branch `feat/etapa2-descobertas-itens`, **sem merge**. A **0027 é proposta e NÃO foi aplicada**. A situação da 0026 em produção **não foi verificada por esta rodada** (sem acesso ao banco): conferir com `supabase/preflight/0026_conferir.sql` antes de aplicar a 0027, e não reaplicar o que já existir.
+
+**Implementado:** uma só consulta por personagem (a origem não importa) e um só cabeçalho; "Alterar estado" separado da edição de identidade; vínculos na aba Identidade; Descobertas com Escrito por / Endereçado a / Criado por (registro ou texto livre), menções com @, "Descobertas relacionadas" recolhidas, objeto criado junto e posse pelo exemplar, "Registrar como descoberta" (catálogo e inventário), imagens padrão por campanha e capa individual; itens mágicos Conhecidos/Desconhecidos, entrega não identificada com base mundana opcional, identificação e sintonização por exemplar.
+
+**Ordem de publicação:** 0026 (se ainda faltar) → 0027 (preflight antes e depois, digitais iguais) → aplicativo. O aplicativo também funciona sem a 0027: os recursos dela ficam ocultos e o catálogo se comporta como antes, **exceto** as poções de cura comum e de escalada, que o aplicativo novo já não deixa o jogador acrescentar. Reversão: `supabase/rollback/0027_descobertas_itens_down.sql`; recusa quando há autoria, capas, imagens, exemplares marcados, sintonizados ou com base. A lista de itens revelados à mão pelo mestre se perde na reversão.
+
+**Limitações e pendências:**
+- os dados do catálogo SRD vão dentro do aplicativo: esconder itens desconhecidos vale para telas e pesquisas; o servidor garante quem acrescenta itens e o segredo do exemplar não identificado, mas não impede a leitura dos arquivos públicos do app;
+- o servidor não conhece o catálogo: a exigência e os requisitos de sintonização são conferidos na interface e confirmados pelo jogador; identificação também é por confirmação;
+- nenhum efeito mágico é automatizado: os benefícios (com ou sem sintonização) são aplicados na mesa;
+- inventário de NPC **sem ficha**: não tem "Registrar como descoberta", capa da Descoberta nem "Abrir descoberta";
+- loot: a distribuição do encontro continua sendo só registro; o exemplar de uma Descoberta chega ao personagem por "Entregar" na própria Descoberta;
+- registrar pelo catálogo copia nome e propriedades, não a imagem do modelo; em Mapa, a capa é escolhida só entre as imagens padrão (o arquivo enviado é o mapa);
+- excluir uma Descoberta não apaga a definição do objeto criado (nenhum dado é apagado);
+- a imagem padrão enviada pela campanha não aparece no inventário enquanto a Descoberta está oculta para quem olha (fica a original do tipo);
+- sem teste de navegador para entrega, identificação, sintonização e registro pelo inventário: a demonstração não simula entrega; a regra é testada no banco local e nas funções puras;
+- da rodada anterior: revelar Descoberta só a jogadores escolhidos não existe; imagens padrão são provisórias; a prévia "Ver como jogador" não mostra Diário nem objetos de inventário.
+
+Maldições e Anotações não foram iniciadas.
+
+## Continuidade anterior — 28/11/2026 (correções de usabilidade, conhecimento global e Descobertas)
 
 PRs #174 e #175 integrados; migrações até **0025 aplicadas em produção** (informado pelo responsável; não reaplicar). Esta rodada está na branch `feat/conhecimento-descobertas`, **sem merge**. A **0026 é proposta e NÃO foi aplicada**. Prazos informados: funcionalidades até 05/12/2026; lançamento em 12/12/2026. Há jogadores externos usando o aplicativo: não apagar nem redefinir dados.
 

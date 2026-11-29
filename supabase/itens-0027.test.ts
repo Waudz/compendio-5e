@@ -198,6 +198,13 @@ it('sintonização: pela função, no máximo três, sem cópia repetida, e não
   await rpc(outro, 'transferir_item', lydia, darius, capa.id, 1, op());
   expect((await inv(darius)).find(i => i.itemId === 'cloak-of-protection')!.attuned).toBeUndefined();
 });
+it('o inventário de um NPC nunca guarda a sintonização, mas guarda a marca do objeto e a base', async () => {
+  const npc = await rpc(master, 'codex_save', cid, null, 0, dados('Guarda', {}, 'npc')) as string;
+  await rpc(master, 'codex_npc_inventory_save', cid, npc, 0, '[]', '{}');
+  await db.query("update public.codex_npc_inventory set items=$1::jsonb where note_id=$2", [JSON.stringify([{ id: 'a', itemId: 'ring-of-protection', quantity: 1, attuned: true, objectId: 'm', baseItemId: 'longsword' }]), npc]);
+  const items = (await db.query<{ items: unknown }>('select items from public.codex_npc_inventory where note_id=$1', [npc])).rows[0].items;
+  expect(items).toEqual([{ id: 'a', itemId: 'ring-of-protection', quantity: 1, objectId: 'm', baseItemId: 'longsword' }]);
+});
 it('imagens padrão: por campanha, só o mestre altera, e é possível restaurar', async () => {
   const img = 'data:image/webp;base64,UklGRg==';
   await expect(rpc(player, 'codex_discovery_image_set', cid, 'Carta', img)).rejects.toThrow(/sem_permissao/);

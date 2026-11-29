@@ -102,7 +102,7 @@ export type CodexLink = {
 export type NotificationFeed={items:(CodexAviso&{title:string;category:CodexCategoria})[];unread:number;discoveries:number};
 export type EdicaoVinculos = { referencias?:{token:string;data:EdicaoConhecimento}[]; estado?:{anterior:EstadoVitalidade;valor:EstadoVitalidade}; cargos?: { id: string; role: string }[]; remover: string[]; adicionar: { source: string | null; target: string | null; relation: NovoVinculo }[] };
 /** Aparência de um item ainda não identificado. `base` leva só o que é mundano (ataque, dano, CA). */
-export type Mascara = { nome: string; descricao?: string; base?: { categoria: string; arma?: unknown; armadura?: unknown }; baseItemId?: string };
+export type Mascara = { nome: string; descricao?: string; peso?: number; base?: { categoria: string; arma?: unknown; armadura?: unknown }; baseItemId?: string };
 /** O que a gravação de uma Descoberta faz junto, na mesma transação (0027). */
 export type ExtraDeDescoberta = {
   coverType?: string | null;

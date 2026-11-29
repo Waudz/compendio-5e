@@ -33,7 +33,7 @@ test('prévia global mantém nome público em lista, carta e título da aba',asy
  await expect(page.getByRole('button',{name:/^Mercador velado/})).toBeVisible();await expect(page.getByRole('button',{name:/^Varyn/})).toHaveCount(0);
  await page.locator('.cd-card-main').filter({hasText:'Mercador velado',visible:true}).click();await expect(page.getByRole('heading',{name:'Mercador velado',exact:true})).toBeVisible();
  await expect(page.locator('body')).not.toContainText('SEGREDO INACESSIVEL');await expect(page.getByRole('button',{name:'Mais ações do registro'})).toHaveCount(0);
- if((page.viewportSize()?.width??1440)>700)await page.getByRole('button',{name:'Maximizar',exact:true}).click();
+ if((page.viewportSize()?.width??1440)>700)await page.getByRole('button',{name:'Expandir para página completa',exact:true}).click();
  await expect(page.locator((page.viewportSize()?.width??1440)>700?'.workspace-tab-title':'.mobile-page-title').filter({hasText:'Varyn'})).toHaveCount(0);
  await expectNoHorizontalOverflow(page);expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
  await info.attach('previa',{body:await page.screenshot({path:info.outputPath('previa.png')}),contentType:'image/png'});

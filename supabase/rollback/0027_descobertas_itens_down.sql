@@ -13,6 +13,8 @@ do $$ begin
  then raise exception 'reversao_recusada: há dados que dependem da 0027'; end if;
 end $$;
 drop trigger character_sheets_marcas on public.character_sheets;
+drop trigger codex_npc_inventory_sintonia on public.codex_npc_inventory;
+drop function private_ficha.npc_sem_sintonia();
 drop trigger itens_vistos_conhecer on private_ficha.itens_vistos;
 drop function private_ficha.guarda_marcas();
 drop function private_ficha.conhecer_item();

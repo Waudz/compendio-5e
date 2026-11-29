@@ -503,6 +503,17 @@ end $$;
 revoke all on function private_ficha.guarda_marcas() from public,anon,authenticated;
 create trigger character_sheets_marcas before insert or update of draft on public.character_sheets for each row execute function private_ficha.guarda_marcas();
 
+-- A sintonização é de um personagem: ao ir para um inventário de NPC (ficha removida ou trocada), a marca não acompanha o objeto.
+create function private_ficha.npc_sem_sintonia() returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ if exists(select 1 from jsonb_array_elements(new.items) i where i ? 'attuned') then
+  new.items:=(select coalesce(jsonb_agg(i-'attuned' order by o),'[]'::jsonb) from jsonb_array_elements(new.items) with ordinality t(i,o));
+ end if;
+ return new;
+end $$;
+revoke all on function private_ficha.npc_sem_sintonia() from public,anon,authenticated;
+create trigger codex_npc_inventory_sintonia before insert or update of items on public.codex_npc_inventory for each row execute function private_ficha.npc_sem_sintonia();
+
 -- O jogador confirma que cumpriu o requisito (Identificação ou descanso curto estudando): só aquela instância é identificada.
 create function public.codex_identify_instance(p_character_id uuid,p_instancia text,p_operacao uuid) returns jsonb
 language plpgsql security definer set search_path='' as $$

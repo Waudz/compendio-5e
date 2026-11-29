@@ -42,7 +42,8 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
   const mascara = (): Mascara => {
     const base = banco ? bases.find(i => i.id === baseId) : undefined;
     // só a parte mundana acompanha a aparência: ataque, dano e CA, nunca nome, raridade ou efeitos
-    return { nome: aparente.trim(), descricao: descricao.trim(),
+    const peso = base?.peso ?? item?.peso;   // a carga continua contando
+    return { nome: aparente.trim(), descricao: descricao.trim(), ...(banco && peso != null ? { peso } : {}),
       ...(base ? { base: { categoria: base.categoria, ...(base.arma ? { arma: base.arma } : {}), ...(base.armadura ? { armadura: base.armadura } : {}) }, baseItemId: base.id } : {}) };
   };
   const entregar = () => {

@@ -530,3 +530,15 @@ O responsável aprovou um único módulo/PR de Anotações: mestre com documento
 - **Compatibilidade:** `knowledge_level` nasce nulo e é deduzido; aplicar a 0026 não altera o que cada jogador vê.
 - **Descobertas:** o tipo decide se é objeto ou informação. A posse não é gravada na Descoberta: vem dos inventários que têm o objeto (`object_definition_id`, ou a definição de um registro de item). O objeto criado nasce sem a descrição da Descoberta, e a entrega começa como não identificada quando o nome não foi liberado. Valores antigos de tipo são lidos com o nome atual sem regravar.
 - **Diário:** vínculos próprios (`codex_diary_links`), só por funções; o jogador recebe um par apenas quando vê a Descoberta e pode ler o registro do Diário.
+
+### DEC-046 — Consultas únicas, Descobertas como documentos e itens mágicos (29/11/2026)
+
+Prevalece sobre decisões anteriores em conflito.
+
+- **Consultas:** quem pode ver a ficha (mestre e dono) entra nela por qualquer caminho; os demais recebem só a identidade autorizada. Um cabeçalho único (retrato à esquerda, ações à direita). "Alterar estado" não se chama "Editar identidade". Vínculos de mesmo destino são agrupados e cada relação tem um só nome.
+- **Descobertas:** sem listas de relações genéricas. Carta: Escrito por e Endereçado a; Livro, Diário encontrado e Documento: Escrito por; Mapa, Artefato, Item mágico e Objeto relevante: Criado por; Pista, Rumor e Segredo: nenhum. Cada campo aceita registro (vínculo com inversa, oculto até ser revelado) ou texto livre. Vínculos antigos são preservados.
+- **Relacionadas:** autoria vem dos vínculos e "Mencionado em" é derivado do texto; seção recolhida, separada dos vínculos narrativos, contando só o que a projeção entregou.
+- **Objeto:** a posse é do exemplar (`objectId` na instância), não da definição. Descoberta física nasce com o objeto numa única transação; o jogador não cria, copia nem apaga a marca.
+- **Itens:** dois estados (Conhecido/Desconhecido). Mundano sempre consultável; mágico (inclusive poções) só quando conhecido e só entregue pelo mestre. Conhecimento da definição, identificação do exemplar e sintonização são independentes. Arma ou armadura mágica usa os números da base mundana escolhida na entrega.
+- **Fora do escopo:** maldições e automação de efeitos mágicos.
+
