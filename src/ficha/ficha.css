@@ -337,4 +337,20 @@
 .inventario-npc .npc-item-acoes button, .inventario-npc .npc-itens button { width: auto; margin: 0; }
 .inventario-npc .npc-item-acoes label.check { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; margin: 0; width: auto; font-size: 12px; }
 .inventario-npc .npc-item-acoes label.check input { width: auto; margin: 0; }
+/* formulário de identidade: retrato ao lado dos campos curtos; textos em largura total */
+.formulario-identidade { display: flex; flex-direction: column; gap: 10px; container-type: inline-size; min-width: 0; }
+.identidade-topo { display: grid; gap: 12px; }
+.identidade-curtos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; align-content: start; min-width: 0; }
+.formulario-identidade label { display: flex; flex-direction: column; gap: 5px; margin: 0; font-size: 12px; color: var(--text-2); min-width: 0; }
+.formulario-identidade input, .formulario-identidade select, .formulario-identidade textarea { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; padding: 9px 10px; font: inherit; font-size: 14px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 7px; }
+.formulario-identidade input[type=file] { padding: 0; }
+.formulario-identidade textarea { resize: vertical; }
+.formulario-identidade .identidade-largo textarea { margin-top: 0; }
+.formulario-identidade .campo-retrato { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.formulario-identidade .campo-retrato-acoes { max-width: 240px; font-size: 12px; text-align: center; }
+.identidade-privacidade { border: 1px solid var(--line); border-radius: 9px; padding: 10px; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.identidade-privacidade legend { font-weight: 650; font-size: 13px; padding: 0 4px; }
+.consulta-identidade { display: flex; flex-direction: column; gap: 8px; }
+.consulta-identidade h2 { margin: 6px 0 2px; font-size: 15px; }
+@container (min-width: 640px) { .identidade-topo:has(.campo-retrato) { grid-template-columns: 240px minmax(0, 1fr); } }
 

@@ -4,6 +4,7 @@ import {VoltarPaginaContext} from "./voltarPagina";
 import { ArrowLeft, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useAbrirEmAba } from "./abrirEmAba";
+import { VinculosDoDiario } from "./compendio/VinculosDoDiario";
 import { ConflitoAviso } from "./ConflitoAviso";
 import { useCampaigns } from "./CampaignsContext";
 import { EditorLazy } from "./EditorLazy";
@@ -54,7 +55,7 @@ const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
 const dataTxt = (r: Registro) => { const d = dataSessao(r); return d ? `${d.dia}|${d.mes}|${d.ano}` : "||"; };
 
 /** Página de um registro (aba `documento:<id>`): diário ou cena. Mestre edita; jogador só lê o diário publicado. */
-export function RegistroPagina({ id, tabId }: { id: string; tabId?: string }) {
+export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId?: string; onOpenContent?: (s: TabSpec) => void }) {
   const voltar=useContext(VoltarPaginaContext);
   const api = useRegistros(), { active } = useCampaigns();
   const origem = useRef(novaOrigem()).current;
@@ -111,7 +112,8 @@ export function RegistroPagina({ id, tabId }: { id: string; tabId?: string }) {
     if (!diario) return <div className="content"><Aviso t="Registro não encontrado, excluído ou sem permissão para vê-lo."/></div>;
     const d = formatarDataHarptos(dataSessao(reg));
     return <div className="content registro">{voltar&&<button className="btn-link diario-voltar" onClick={voltar}><ArrowLeft size={16}/> Voltar ao Diário</button>}<div className="eyebrow">DIÁRIO</div><h1>{reg.title}</h1>{d && <time className="muted">{d}</time>}
-      <div className="registro-corpo"><EditorLazy key={reg.version} inicial={reg.content} editavel={false} rotulo="Texto do registro"/></div></div>;
+      <div className="registro-corpo"><EditorLazy key={reg.version} inicial={reg.content} editavel={false} rotulo="Texto do registro"/></div>
+      {onOpenContent&&<VinculosDoDiario diaryId={reg.id} onOpenContent={onOpenContent}/>}</div>;
   }
   return <div className="content registro auth wide">
     {diario&&voltar&&<button className="btn-link diario-voltar" onClick={voltar}><ArrowLeft size={16}/> Voltar ao Diário</button>}
@@ -134,5 +136,6 @@ export function RegistroPagina({ id, tabId }: { id: string; tabId?: string }) {
       {sinc.conflito && <ConflitoAviso conflito={sinc.conflito} onUsarRemoto={sinc.usarRemoto} onManter={sinc.manterMinhas} onFechar={sinc.descartarAviso}/>}
       {msg && <Aviso erro={!msg.ok} t={msg.t}/>}
     </form>
+    {diario&&onOpenContent&&<VinculosDoDiario diaryId={reg.id} onOpenContent={onOpenContent}/>}
   </div>;
 }

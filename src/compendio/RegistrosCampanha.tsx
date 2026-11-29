@@ -7,6 +7,8 @@ import { Modal } from "../ui/Modal";
 import { EditorEnquadramento } from "../imagem/EditorEnquadramento";
 import { ENQUADRAMENTO_PADRAO, juntar, type Enquadramento } from "../imagem/enquadramento";
 import { CAMPOS, type Campo } from "./campos";
+import { imagemDoTipo } from "./imagensDescoberta";
+import { ehFisico, normalizarTipo, tipoDaDescoberta, TIPOS_FISICOS, TIPOS_INFORMATIVOS, TIPO_PADRAO } from "./tiposDescoberta";
 import { useUnsavedGuard } from "../unsaved";
 import { useContext, useEffect, useRef, useState } from "react";
 import { OrigemAbaContext } from "../abrirEmAba";
@@ -27,6 +29,7 @@ import {
   useConhecimento,
   useCodexApi,
   useBancoDeIdentidade,
+  useBancoDoCompendio,
   avisarConhecimento,
   type Conhecimento,
   type CodexApi,
@@ -153,7 +156,7 @@ export function EditorConhecimento({
   const vagas = (VAGAS[category] ?? []).filter((v) => CAMPOS[category]?.some((f) => f.id === v.campo && !f.long));
   const [referencias,setReferencias]=useState<NonNullable<EdicaoVinculos["referencias"]>>([]);
   const [removidos,setRemovidos]=useState<string[]>([]);
-  const comCargos=useBancoDeIdentidade();
+  const comCargos=useBancoDeIdentidade(),comRumor=useBancoDoCompendio();
   const [cargos,setCargos]=useState<Record<string,string>>({});
   const cargosMudados=Object.entries(cargos).filter(([lid,c])=>!removidos.includes(lid)&&c.trim()!==(vinculos.links.find(l=>l.id===lid)?.role??"")).map(([lid,role])=>({id:lid,role:role.trim()}));
   const [adicionados,setAdicionados]=useState<(EdicaoVinculos['adicionar'][number]&{linha:CodexLink})[]>([]);
@@ -169,6 +172,9 @@ export function EditorConhecimento({
     if(adicionados.some(a=>a.linha.id===link))setAdicionados(xs=>xs.filter(a=>a.linha.id!==link));
     else setRemovidos(xs=>[...xs,link]);
   };
+  const ehDescoberta = category === "discovery" || category === "item";
+  const tipo = ehDescoberta ? normalizarTipo(fields.type) ?? (entry ? tipoDaDescoberta(entry) : undefined) ?? TIPO_PADRAO : "";
+  const capa = ehDescoberta ? imagemDoTipo(tipo) : null;
   const mudouRegistro =
     title !== (entry?.title ?? "") ||
       text !== deBlocos(entry?.description ?? []) ||
@@ -206,7 +212,7 @@ export function EditorConhecimento({
         title,
         description: paraBlocos(text),
         secret,
-        fields: Object.fromEntries(Object.entries(fields).filter(([k, v]) => v.trim() && !ligacoes[k])),
+        fields: Object.fromEntries(Object.entries(!entry && ehDescoberta ? { ...fields, type: tipo } : fields).filter(([k, v]) => v.trim() && !ligacoes[k])),
         framing,
         sheet: definition ? secoesDaDefinicao(definition) : entry?.sheet,
         registered: entry?.registered,
@@ -246,6 +252,13 @@ export function EditorConhecimento({
   };
   const campo = (f: Campo) => {
     const value = fields[f.id] ?? "", set = (v: string) => setFields((x) => ({ ...x, [f.id]: v }));
+    // o tipo sempre tem um valor válido e decide se há posse; um valor antigo é mostrado com o nome atual sem ser regravado
+    if (f.id === "type" && ehDescoberta) return <label key={f.id}>{f.label}
+      <select aria-label={f.label} value={tipo} onChange={(e) => set(e.target.value)}>
+        <optgroup label="Objetos">{TIPOS_FISICOS.map((o) => <option key={o}>{o}</option>)}</optgroup>
+        <optgroup label="Informações">{TIPOS_INFORMATIVOS.map((o) => <option key={o}>{o}</option>)}</optgroup>
+      </select>
+      <small className="muted">{ehFisico(tipo) ? "É um objeto: a posse vem dos inventários, definida depois." : "É uma informação: não tem dono, peso nem quantidade."}</small></label>;
     if (f.long) return <CampoNarrativo key={f.id} label={f.label} value={value} maxLength={4000} onChange={set} rows={dados.rows.filter((r) => r.id !== entry?.id)} />;
     const vaga = vagas.find((v) => v.campo === f.id);
     if (vaga) {
@@ -280,12 +293,13 @@ export function EditorConhecimento({
             {[...new Set([...f.opcoes, ...(value ? [value] : [])])].map((o) => <option key={o}>{o}</option>)}
           </select>
         ) : (
-          <input value={value} maxLength={4000} onChange={(e) => set(e.target.value)} />
+          <input aria-label={f.label} value={value} maxLength={4000} onChange={(e) => set(e.target.value)} />
         )}
+        {f.ajuda && <small className="muted">{f.ajuda}</small>}
       </label>
     );
   };
-  const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado);
+  const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado && (!f.sePreenchido || !!entry?.fields?.[f.id]) && (!f.banco0026 || comRumor || !!entry?.fields?.[f.id]));
   const acoes = <>
       <div className="row">
         <button className="btn-primary" disabled={busy || !title.trim()} onClick={() => void save()}>
@@ -315,13 +329,13 @@ export function EditorConhecimento({
   </>;
   return (
     <Modal titulo={entry?"Editar registro":"Novo registro"} onFechar={()=>onDone()} ocupado={busy} largura={940} acoes={acoes}><section className="codex-editor cd-form" aria-label="Editar conhecimento">
-      <p className="muted">{entry ? "A visibilidade é controlada na página do registro." : "Somente o nome é obrigatório. O registro nasce secreto; revele na página dele."}</p>
+      <p className="muted">{entry ? "O que os jogadores sabem é definido em Gerenciar conhecimento." : "Somente o nome é obrigatório. O registro nasce desconhecido pelos jogadores."}</p>
       <div className="cd-editor-topo">
       <div className="cd-editor-imagem">
         <SeletorRetrato rotulo={category==="organization"?"Símbolo":category==="npc"||category==="monster"?"Retrato":"Imagem"} icone={category==="location"?MapPin:category==="organization"?Flag:category==="npc"?UserRound:ImageIcon}
           rotuloDoArquivo="Escolher imagem privada (JPEG, PNG, WebP; até 5 MiB)" accept="image/jpeg,image/png,image/webp" desabilitado={busy}
           temImagem={!!preview&&!removeImage}
-          imagem={preview&&!removeImage?<RetratoQuadrado src={juntar(preview,framing)} tamanho={160}/>:undefined}
+          imagem={preview&&!removeImage?<RetratoQuadrado src={juntar(preview,framing)} tamanho={160}/>:capa?<RetratoQuadrado src={capa} tamanho={160}/>:undefined}
           onArquivo={(f)=>{setFile(f);setRemoveImage(false);setFraming(ENQUADRAMENTO_PADRAO);}}
           onEnquadrar={preview&&!removeImage?()=>setCrop(true):undefined}
           onRemover={()=>{if(file){setFile(undefined);setFraming(entry?.framing??ENQUADRAMENTO_PADRAO);}else setRemoveImage(true);}}/>

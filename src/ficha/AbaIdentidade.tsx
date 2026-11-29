@@ -1,48 +1,48 @@
-import {Modal} from "../ui/Modal";
-import {MenuDeAcoes} from "../ui/MenuDeAcoes";
-import {useUnsavedGuard} from "../unsaved";
-import {OrigemAbaContext} from "../abrirEmAba";
-import type {CharacterDraft} from "../rules/character-domain";
-import { historiaComLugares, useLugaresDoPersonagem } from "./lugares";
-/** Aba Identidade da ficha: a projeção pública do mesmo personagem (não é outro registro). O dono edita; o mestre consulta. */
-import { lazy, Suspense, useContext,useState } from "react";
+/** Aba Identidade da ficha: consulta dos dados narrativos do personagem. Editar abre o mesmo formulário da criação, e o botão fica no
+ *  cabeçalho da ficha (que já mostra retrato, nome, raça, classe e nível). */
+import { useContext, useState } from "react";
+import { createPortal } from "react-dom";
 import { Pencil } from "lucide-react";
-import { retratoValido } from "../fichas";
-import { RetratoQuadrado } from "../RetratoCombate";
+import { useUnsavedGuard } from "../unsaved";
+import { OrigemAbaContext } from "../abrirEmAba";
+import type { CharacterDraft } from "../rules/character-domain";
 import { presentation, publicIdentityCard, type PublicIdentity, type SheetPublicSource } from "../rules/public-identity";
-import { Carta, FatosCarta } from "../compendio/Carta";
-import { NaCartaContext } from "../compendio/ConsultaCarta";
+import { Modal } from "../ui/Modal";
+import { CartaEmbutidaContext } from "./CabecalhoFicha";
+import { ConsultaIdentidade, FormularioIdentidade } from "./FormularioIdentidade";
+import { historiaComLugares, useLugaresDoPersonagem } from "./lugares";
 
-const Editor = lazy(() => import("../criador/identidade-publica-editor"));
-
-export function AbaIdentidade({ identity, source, retrato, editavel, onChange,story,onStory,personagemId }: {
-  personagemId?: string;
-  story?:CharacterDraft["story"];onStory?:(s:NonNullable<CharacterDraft["story"]>)=>void;
-  identity: PublicIdentity; source: SheetPublicSource; retrato?: string;
-  /** Falso quando quem olha não é o dono: a identidade publicada não é editável nem reconstruída. */
+export function AbaIdentidade({ identity, source, editavel, onChange, draft, onDraft, personagemId, campaignId }: {
+  personagemId?: string; campaignId: string;
+  draft: CharacterDraft;
+  /** Grava a ficha (narrativa, nome e alcunha). */ onDraft: (d: CharacterDraft) => void;
+  identity: PublicIdentity; source: SheetPublicSource;
+  /** Falso quando quem olha não é o dono: a apresentação publicada não é editável. */
   editavel: boolean; onChange: (identity: PublicIdentity) => void;
 }) {
-  const [editando,setEditando]=useState(false),[rascunho,setRascunho]=useState(identity),[historia,setHistoria]=useState<NonNullable<CharacterDraft['story']>>(story??{});
-  const origem=useContext(OrigemAbaContext);
-  const {lugares,gravar}=useLugaresDoPersonagem(personagemId),[erro,setErro]=useState(''),[gravando,setGravando]=useState(false);
-  const base=historiaComLugares(story??{},lugares);
-  useUnsavedGuard(origem??'ficha',editando&&(JSON.stringify(rascunho)!==JSON.stringify(identity)||JSON.stringify(historia)!==JSON.stringify(base)));
-  const abrir=()=>{setRascunho(identity);setHistoria(base);setErro('');setEditando(true);};
-  // os vínculos vão primeiro: se o servidor recusar, nada é salvo e o formulário continua aberto
-  const salvar=async()=>{setGravando(true);setErro('');try{const h=onStory?await gravar(historia):historia;onChange(rascunho);onStory?.(h);setEditando(false);}catch(e){setErro(e instanceof Error?e.message:'Não foi possível salvar os vínculos. Nada foi alterado.');}finally{setGravando(false);}};
-  if (!editavel) return <section className="ficha-bloco" aria-label="Identidade pública"><h2>Identidade pública</h2>
-    <p className="muted">Somente o dono do personagem edita a identidade pública. Veja o que os outros recebem na carta dele em Personagens.</p></section>;
-  const card = publicIdentityCard(identity, { ...source, portrait: retrato ?? source.portrait }), visto = presentation(card);
-  return <section className="ficha-bloco ficha-bloco-aberto ficha-identidade-publica" aria-label="Identidade pública">
-    {editando && <Modal titulo="Editar identidade" largura={640} onFechar={()=>setEditando(false)} acoes={<><button type="button" className="btn-primary" disabled={gravando} onClick={()=>void salvar()}>{gravando?'Salvando…':'Salvar'}</button><button type="button" className="btn-secondary" onClick={()=>setEditando(false)}>Cancelar</button></>}>
-      {erro&&<p role="alert" className="notice err">{erro}</p>}
-      <Suspense fallback={<p role="status">Carregando…</p>}><Editor source={source} initialIdentity={identity} onChange={setRascunho} narrativa={onStory?{value:historia,onChange:setHistoria}:undefined}/></Suspense>
+  const [editando, setEditando] = useState(false), [rascunho, setRascunho] = useState(draft), [publica, setPublica] = useState(identity);
+  const origem = useContext(OrigemAbaContext), encaixe = useContext(CartaEmbutidaContext);
+  const { lugares, gravar } = useLugaresDoPersonagem(personagemId), [erro, setErro] = useState(""), [gravando, setGravando] = useState(false);
+  // naturalidade e residência vêm dos vínculos do Compêndio: a mesma informação em todas as telas
+  const base: CharacterDraft = { ...draft, story: historiaComLugares(draft.story ?? {}, lugares) };
+  useUnsavedGuard(origem ?? "ficha", editando && (JSON.stringify(rascunho) !== JSON.stringify(base) || JSON.stringify(publica) !== JSON.stringify(identity)));
+  const abrir = () => { setRascunho(base); setPublica(identity); setErro(""); setEditando(true); };
+  const salvar = async () => {
+    setGravando(true); setErro("");
+    // os vínculos vão primeiro: se o servidor recusar, nada é salvo e o formulário continua aberto
+    try { const historia = await gravar(rascunho.story ?? {}); if (editavel) onChange(publica); onDraft({ ...rascunho, story: historia }); setEditando(false); }
+    catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível salvar os vínculos. Nada foi alterado."); }
+    finally { setGravando(false); }
+  };
+  const cartao = publicIdentityCard(identity, { ...source, portrait: draft.portrait ?? source.portrait }), visto = presentation(cartao);
+  const botao = <button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={abrir}><Pencil size={13} aria-hidden="true"/> Editar</button>;
+  return <section className="ficha-bloco ficha-bloco-aberto ficha-identidade-propria" aria-label="Identidade">
+    {encaixe ? createPortal(botao, encaixe) : <div className="row">{botao}</div>}
+    <ConsultaIdentidade historia={base.story ?? {}} descricao={identity.description}
+      publico={editavel ? [visto.nome, visto.alcunha && `“${visto.alcunha}”`, cartao.race, cartao.characterClass, cartao.level && `nível ${cartao.level}`].filter(Boolean).join(", ") : null}/>
+    {editando && <Modal titulo="Editar identidade" largura={820} sistema="sistema-dnd" onFechar={() => setEditando(false)} acoes={<><button type="button" className="btn-primary" disabled={gravando || !rascunho.name.trim()} onClick={() => void salvar()}>{gravando ? "Salvando…" : "Salvar"}</button><button type="button" className="btn-secondary" onClick={() => setEditando(false)}>Cancelar</button></>}>
+      {erro && <p role="alert" className="notice err">{erro}</p>}
+      <FormularioIdentidade draft={rascunho} onDraft={setRascunho} identity={publica} onIdentity={setPublica} origem={{ ...source, name: rascunho.name, alias: rascunho.nickname ?? "" }} somenteFicha={!editavel} campaignId={campaignId} rotuloDoNome="Nome"/>
     </Modal>}
-    {<NaCartaContext.Provider value={null}><Carta trilha="Como os outros jogadores veem" nome={visto.nome} alcunha={visto.alcunha} rotulo="Prévia da identidade pública"
-      imagem={card.imageUrl && card.imageUrl !== retrato && retratoValido(card.imageUrl) ? <RetratoQuadrado tipo="personagem" tamanho={96} src={card.imageUrl} ampliar={visto.nome}/> : undefined}
-      linha={[card.race, card.characterClass, card.level && `Nível ${card.level}`].filter(Boolean).join(" · ") || null}
-      acoes={<MenuDeAcoes rotulo="Ações da identidade" acoes={[{rotulo:"Editar identidade pública",icone:Pencil,acao:abrir}]}/>}>
-      <FatosCarta fatos={[]}/>{card.description && <p className="cd-texto">{card.description}</p>}
-    </Carta></NaCartaContext.Provider>}
   </section>;
 }

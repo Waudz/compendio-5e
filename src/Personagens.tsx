@@ -15,6 +15,7 @@ import { Drama, Settings2, Trash2, UserRound } from "lucide-react";
 import { BotaoCriar, type OpcaoDeCriacao } from "./ui/BotaoCriar";
 import { BarraDeSelecao, useSelecao } from "./ui/SelecaoMultipla";
 import { CartoesCategoria, FerramentasCategoria } from "./compendio/ComponentesCategoria";
+import { useAcoesDoRegistro } from "./compendio/acoesDoRegistro";
 import type { LinhaCompendio } from "./compendio/consulta";
 import { EditorConhecimento } from "./compendio/RegistrosCampanha";
 import { useCodexApi, useConhecimento } from "./compendio/conhecimento";
@@ -127,6 +128,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false }: { onOpe
   const vit = useVitais(comNpcs.api, idsComEstado, cid ?? null);
   const maximos = useMaximos(idsComEstado.flatMap(i => { const l = vit.ver(i); return l ? [l] : []; }));
   const [fichando, setFichando] = useState<string | null>(null);
+  const { acoesDe, janelas, falha } = useAcoesDoRegistro(onOpenContent);
   const npcFichando = fichando ? conhecimento.items.find(e => e.id === fichando && e.category === "npc") : undefined;
   if (!active) return <div className="content"><h1>Personagens</h1><Aviso t="Os personagens pertencem a uma campanha. Escolha uma campanha ativa na barra lateral."/></div>;
   if (!api) return <div className="content"><h1>Personagens</h1><Aviso t="Conta necessária para usar os personagens."/></div>;
@@ -191,7 +193,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false }: { onOpe
 
   const extrasDe = (linha: LinhaCompendio) => {
     const l = linha as LinhaDePersonagem, p = l.personagem;
-    if (!p) return l.entry ? [...(bancoDeNpcs ? [{ rotulo: "Gerenciar ficha", icone: Settings2, acao: () => setFichando(l.id) }] : []), { rotulo: "Abrir identidade no Compêndio", icone: Drama, acao: () => onOpenContent(registroSpec(l.id, l.title)) }] : [];
+    if (!p) return l.entry ? acoesDe({ titulo: l.title, entry: l.entry }) : [];
     if (!comCiclo) return [];
     if (mestre) return [{ rotulo: "Gerenciar personagem", icone: Settings2, acao: () => ciclo.gerenciar(p.id) }];
     return p.meu && p.comFicha ? [{ rotulo: "Excluir personagem", icone: Trash2, perigo: true, acao: () => ciclo.pedirRenuncia(p.id) }] : [];
@@ -239,6 +241,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false }: { onOpe
             : <button className="btn-secondary danger" onClick={() => setDescartando(g.id)} aria-label={`Descartar rascunho local ${g.nome}`}>Descartar</button>}</span></li>)}</ul></div>}
     {criandoNpc && <EditorConhecimento category="npc" entry={null} onDone={id => { setCriandoNpc(false); avisarRegistros(); if (!id) return; avisarConhecimento(); setAviso(null); setNpcCriado(id); }}/>}
     {npcFichando && <FichaDoNpc entry={npcFichando} onFechar={() => setFichando(null)} onOpenContent={onOpenContent}/>}
+    {falha && <Aviso erro t={falha}/>}{janelas}
   </div>;
 }
 

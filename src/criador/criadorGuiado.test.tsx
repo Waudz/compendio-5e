@@ -101,13 +101,14 @@ describe('criador guiado na navegação real (desktop)', () => {
 
     irEtapa('Revisão');
     expect(screen.queryByRole('region', { name: 'Escolhas pendentes' })?.textContent ?? '').not.toMatch(/equipamento/i);
-    expect(screen.getByText(/nunca aparecem/)).toBeTruthy();
+    // a privacidade fica na própria Identidade, sem prévia permanente
+    irEtapa('Identidade');
+    expect(screen.getByText(/atributos, PV, CA e inventário nunca aparecem/)).toBeTruthy();
     expect(screen.queryByRole('checkbox', { name: /Publicar/ })).toBeNull();
+    expect(screen.queryByText(/Como os outros jogadores veem seu personagem|Prévia: como aparece/)).toBeNull();
     fireEvent.change(screen.getByLabelText('Visibilidade Classe'), { target: { value: 'hidden' } });
     fireEvent.change(screen.getByLabelText('Visibilidade Alcunha'), { target: { value: 'custom' } });
     fireEvent.change(screen.getByLabelText('Alcunha pública'), { target: { value: 'O Escudo de Pedra' } });
-    const previa = within(screen.getByRole('region', { name: 'Prévia para outros jogadores' }));
-    expect(previa.queryByText(/Guerreiro/)).toBeNull(); expect(previa.queryByText(/PV|Cota de malha/i)).toBeNull(); expect(previa.getByText(/Nível 1/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
     expect(await screen.findByText(/Personagem salvo neste navegador \(armazenamento experimental\)|Rascunho incompleto salvo/)).toBeTruthy();
@@ -134,31 +135,29 @@ describe('criador guiado na navegação real (desktop)', () => {
     await montar(); await abrirPersonagens();
     expect(nomesDivergentes(await screen.findByRole('region', { name: 'Personagens da campanha' }))).toEqual([]);
     await novoGuiado(); await preencherFicha('Thorin');
-    for (const etapa of ['Identidade', 'Raça', 'Classe', 'Origem', 'Atributos', 'Equipamentos iniciais', 'Revisão', 'História']) {
+    for (const etapa of ['Identidade', 'Raça', 'Classe', 'Origem', 'Atributos', 'Equipamentos iniciais', 'Revisão']) {
       irEtapa(etapa);
       expect(nomesDivergentes(document.querySelector('.criador') as HTMLElement).filter(x => !/^"\+|^"−/.test(x)), etapa).toEqual([]);
     }
   });
 
-  it('história é a última etapa; as marcas mostram a situação, sem números; a identidade pública automática conta como concluída', async () => {
+  it('uma só etapa de Identidade, com narrativa e privacidade; as marcas mostram a situação, sem números', async () => {
     await montar(); await abrirPersonagens(); await novoGuiado();
     const botoes = () => etapas().getAllByRole('button');
     const marcas = () => botoes().map(b => b.querySelector('.etapa-marca')!);
-    expect(botoes().map(b => b.querySelector('.etapa-nome')!.textContent)).toEqual(['Identidade', 'Raça', 'Classe', 'Origem', 'Atributos', 'Equipamentos iniciais', 'Revisão e identidade pública', 'História e personalidade']);
+    expect(botoes().map(b => b.querySelector('.etapa-nome')!.textContent)).toEqual(['Identidade', 'Raça', 'Classe', 'Origem', 'Atributos', 'Equipamentos iniciais', 'Revisão']);
     expect(marcas().map(m => m.textContent).join('')).toBe('');
-    expect(marcas()[0].className).toContain('pendente');
-    expect(marcas()[6].className).toContain('concluida');                 // acompanha a ficha
-    expect(marcas()[7].className).toBe('etapa-marca');                    // opcional ainda vazia
-    expect(screen.queryByLabelText('História')).toBeNull();               // não fica mais dentro de Identidade
-    irEtapa('Revisão');
+    irEtapa('Identidade');
+    for (const rotulo of ['Nome do personagem', 'Alcunha', 'Ocupação', 'Descrição', 'História', 'Vínculos pessoais', 'Observações']) expect(screen.getByRole('textbox', { name: rotulo }), rotulo).toBeTruthy();
+    for (const rotulo of ['Naturalidade', 'Residência']) expect(screen.getAllByRole('combobox', { name: rotulo })).toHaveLength(1);   // um campo por informação
+    fireEvent.change(screen.getByLabelText('Nome do personagem'), { target: { value: 'Thorin' } });
     fireEvent.change(screen.getByLabelText('Visibilidade Nome'), { target: { value: 'hidden' } });
     fireEvent.change(screen.getByLabelText('Visibilidade Alcunha'), { target: { value: 'hidden' } });
-    expect(marcas()[6].className).toContain('pendente');
+    expect(marcas()[0].className).toContain('pendente');
     fireEvent.change(screen.getByLabelText('Visibilidade Nome'), { target: { value: 'sheet' } });
-    expect(marcas()[6].className).toContain('concluida');
-    irEtapa('História e personalidade');
-    fireEvent.change(document.querySelector('.etapa-historia textarea')!, { target: { value: 'Nasceu nas montanhas.' } });
-    expect(marcas()[7].className).toContain('concluida');
+    expect(marcas()[0].className).toContain('concluida');                 // só o nome é obrigatório
+    fireEvent.change(screen.getByLabelText('História'), { target: { value: 'Nasceu nas montanhas.' } });
+    irEtapa('Revisão');
     expect(screen.getByRole('button', { name: 'Salvar personagem' })).toBeTruthy();
   });
 

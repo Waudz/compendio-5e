@@ -8,19 +8,19 @@ import { avisarRegistros } from '../registrosStore';
 import { avisarConhecimento, useCodexApi } from './conhecimento';
 import { useIdentidades } from './consulta';
 
-export function EntregarItem({ definitionId, nome, nomeAparente }: { definitionId: string; nome: string; nomeAparente?: string }) {
+export function EntregarItem({ definitionId, nome, nomeAparente, ocultoInicial }: { definitionId: string; nome: string; nomeAparente?: string; /** Começa como não identificado (nome ainda não liberado). */ ocultoInicial?: boolean }) {
   const { active } = useCampaigns(), api = useCodexApi();
   const [open, setOpen] = useState(false);
   if (active?.role !== 'mestre' || !api?.grantItem) return null;
   return <>
     <button type="button" className="btn-secondary" onClick={() => setOpen(true)}><Gift size={15} aria-hidden="true"/> Entregar a um personagem</button>
-    {open && <JanelaEntrega definitionId={definitionId} nome={nome} nomeAparente={nomeAparente} onFechar={() => setOpen(false)}/>}
+    {open && <JanelaEntrega definitionId={definitionId} nome={nome} nomeAparente={nomeAparente} ocultoInicial={ocultoInicial} onFechar={() => setOpen(false)}/>}
   </>;
 }
 
-function JanelaEntrega({ definitionId, nome, nomeAparente, onFechar }: { definitionId: string; nome: string; nomeAparente?: string; onFechar: () => void }) {
+function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial = false, onFechar }: { definitionId: string; nome: string; nomeAparente?: string; ocultoInicial?: boolean; onFechar: () => void }) {
   const { active } = useCampaigns(), api = useCodexApi(), personagens = useIdentidades();
-  const [destino, setDestino] = useState(''), [quantidade, setQuantidade] = useState('1'), [oculto, setOculto] = useState(false);
+  const [destino, setDestino] = useState(''), [quantidade, setQuantidade] = useState('1'), [oculto, setOculto] = useState(ocultoInicial);
   const [aparente, setAparente] = useState(nomeAparente || 'Item desconhecido'), [descricao, setDescricao] = useState('');
   const [busy, setBusy] = useState(false), [erro, setErro] = useState(''), [feito, setFeito] = useState('');
   // A mesma operação repetida (rede instável) não entrega duas vezes.

@@ -1,0 +1,61 @@
+/** Ações do mestre sobre um registro, iguais na lista, na grade e no botão direito: Editar, Gerenciar conhecimento, as próprias
+ *  da categoria e excluir. "Abrir", "nova aba" e "outro grupo" são do menu compartilhado dos cartões. */
+import { useState, type ReactNode } from 'react';
+import { FichaDoNpc } from '../npc/FichaDoNpc';
+import { Backpack, Eye, FilePlus2, Pencil, Trash2 } from 'lucide-react';
+import { useCampaigns } from '../CampaignsContext';
+import { useModoJogador } from '../modoJogador';
+import { useBancoDeNpcs, temFicha } from '../npc/estado';
+import type { AcaoDeMenu } from '../ui/MenuDeAcoes';
+import type { TabSpec } from '../workspace';
+import { avisarConhecimento, useConhecimento, type Conhecimento } from './conhecimento';
+import { JanelaDeConhecimento } from './GerenciarConhecimento';
+import { JanelaDePosse, temPosse } from './PosseDaDescoberta';
+import { EditorConhecimento, garantirRegistro } from './RegistrosCampanha';
+
+export type AlvoDeAcoes = { titulo: string; entry?: Conhecimento; /** Criatura do catálogo ainda sem registro na campanha. */ criatura?: string };
+
+export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
+  const { active } = useCampaigns(), previa = useModoJogador().ativa, bancoDeNpcs = useBancoDeNpcs();
+  const { api, items, refresh } = useConhecimento();
+  const [aberta, setAberta] = useState<{ tipo: 'editar' | 'conhecimento' | 'ficha' | 'posse'; id: string } | null>(null);
+  const [falha, setFalha] = useState('');
+  const mestre = active?.role === 'mestre' && !previa;
+  /** Uma criatura do catálogo ganha o registro SECRETO na primeira ação: nada é revelado nem muda no catálogo. */
+  const com = async (alvo: AlvoDeAcoes, tipo: 'editar' | 'conhecimento') => {
+    setFalha('');
+    try {
+      const id = alvo.entry?.registered === false || !alvo.entry ? await garantirRegistro(api!, active!.campaign.id, items, 'monster', alvo.criatura ?? alvo.entry!.definitionId!) : alvo.entry.id;
+      refresh(); setAberta({ tipo, id });
+    } catch (e) { setFalha(e instanceof Error ? e.message : 'Não foi possível abrir.'); }
+  };
+  const abrirDireto = (alvo: AlvoDeAcoes, tipo: 'editar' | 'conhecimento') => {
+    if (alvo.entry && alvo.entry.registered !== false) { setFalha(''); setAberta({ tipo, id: alvo.entry.id }); } else void com(alvo, tipo);
+  };
+  const excluir = (alvo: AlvoDeAcoes) => {
+    const e = alvo.entry!, criatura = e.category === 'monster';
+    if (!api || !window.confirm(criatura ? `Remover ${alvo.titulo} desta campanha? A criatura continua no catálogo.` : `Excluir ${alvo.titulo}? Os registros relacionados serão preservados.`)) return;
+    setFalha('');
+    void api.remove(active!.campaign.id, e.id, e.version).then(avisarConhecimento, erro => setFalha(erro instanceof Error ? erro.message : 'Não foi possível excluir. Recarregue a versão atual.'));
+  };
+  const acoesDe = (alvo: AlvoDeAcoes): AcaoDeMenu[] => {
+    const e = alvo.entry;
+    if (!mestre || !api || (!e && !alvo.criatura)) return [];
+    const registrado = !!e && e.registered !== false;
+    return [
+      { rotulo: 'Editar', icone: Pencil, acao: () => abrirDireto(alvo, 'editar') },
+      { rotulo: 'Gerenciar conhecimento', icone: Eye, acao: () => abrirDireto(alvo, 'conhecimento') },
+      ...(e?.category === 'npc' && bancoDeNpcs ? [{ rotulo: temFicha(e) ? 'Gerenciar ficha' : 'Adicionar ficha', icone: FilePlus2, acao: () => setAberta({ tipo: 'ficha' as const, id: e.id }) }] : []),
+      ...(registrado && temPosse(e!) ? [{ rotulo: 'Entregar ou gerenciar posse', icone: Backpack, acao: () => setAberta({ tipo: 'posse' as const, id: e!.id }) }] : []),
+      ...(registrado ? [{ rotulo: e!.category === 'monster' ? 'Remover da campanha' : 'Excluir', icone: Trash2, perigo: true, acao: () => excluir(alvo) }] : []),
+    ];
+  };
+  const entry = aberta ? items.find(x => x.id === aberta.id) : undefined;
+  const janelas: ReactNode = <>
+    {aberta?.tipo === 'conhecimento' && <JanelaDeConhecimento id={aberta.id} onFechar={() => setAberta(null)}/>}
+    {aberta?.tipo === 'editar' && entry && <EditorConhecimento entry={entry} category={entry.category} onDone={() => { setAberta(null); refresh(); }}/>}
+    {aberta?.tipo === 'ficha' && entry && <FichaDoNpc entry={entry} onFechar={() => setAberta(null)} onOpenContent={onOpenContent}/>}
+    {aberta?.tipo === 'posse' && <JanelaDePosse id={aberta.id} onFechar={() => setAberta(null)}/>}
+  </>;
+  return { acoesDe, janelas, falha };
+}

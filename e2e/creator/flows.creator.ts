@@ -136,12 +136,13 @@ test('teclado: identidade em ordem e etapas ativadas sem mouse', async ({ page }
   await nameField(page).focus(); await page.keyboard.type('Teclado E2E');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('textbox', { name: 'Alcunha', exact: true })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Arquivo do retrato')).toBeFocused();   // o envio de retrato funciona sem mouse
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Trocar retrato', exact: true })).toBeFocused();   // os ícones abaixo do retrato também
-  await page.keyboard.press('Tab');
+  // o retrato vem antes do nome: os controles dele são alcançados voltando
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Shift+Tab');
   await expect(page.locator('.campo-retrato summary')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', { name: 'Trocar retrato', exact: true })).toBeFocused();   // os ícones abaixo do retrato também
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByLabel('Arquivo do retrato')).toBeFocused();   // o envio de retrato funciona sem mouse
   // a navegação das etapas se adapta à largura do PAINEL (não da janela): a 700 px o celular já mostra a coluna de etapas
   if (await etapasNav(page).getByRole('combobox').isHidden()) {
     await keyboardActivate(page, etapasNav(page).getByRole('button', { name: /^Raça/ }));

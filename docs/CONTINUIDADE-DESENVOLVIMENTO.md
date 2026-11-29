@@ -1,4 +1,23 @@
-## Continuidade vigente — 28/11/2026
+## Continuidade vigente — 28/11/2026 (correções de usabilidade, conhecimento global e Descobertas)
+
+PRs #174 e #175 integrados; migrações até **0025 aplicadas em produção** (informado pelo responsável; não reaplicar). Esta rodada está na branch `feat/conhecimento-descobertas`, **sem merge**. A **0026 é proposta e NÃO foi aplicada**. Prazos informados: funcionalidades até 05/12/2026; lançamento em 12/12/2026. Há jogadores externos usando o aplicativo: não apagar nem redefinir dados.
+
+**Implementado:** nome da campanha no menu lateral; etapa única de Identidade (criação, edição, ficha e Compêndio); níveis de conhecimento com a janela "Gerenciar conhecimento", Rumor e Nome conhecido; filtros do mestre por conhecimento; menus de contexto únicos; aba Bestiário com ambientes, fonte e estado de conhecimento; NPC vindo de personagem na interface única de NPC; Descobertas com 11 tipos, posse pelos inventários, imagens padrão, mapa ampliável com tela cheia, vínculos com o Diário e seleção múltipla.
+
+**Sem a 0026 aplicada:** o nível é deduzido do que já está liberado; campos Rumor e Nome conhecido ficam ocultos no formulário; criar ou associar o objeto de uma Descoberta e os vínculos com o Diário ficam indisponíveis. A divulgação continua usando `codex_reveal`.
+
+**Pendências desta rodada (não concluídas):**
+- limitar a revelação de uma Descoberta a jogadores escolhidos: não existe no 2.0 (reserva "audiências" no registro de migrações);
+- vínculos com o Diário são geridos na consulta e na página do Diário, não dentro do formulário de edição;
+- a imagem enviada para uma Descoberta não aparece no inventário (lá aparece a imagem padrão do tipo);
+- itens mágicos e artefatos não entram sozinhos em Descobertas: só por registro do mestre;
+- imagens padrão são desenhos próprios **provisórios** (`scripts/gerar-imagens-descobertas.mjs`); arte definitiva pendente;
+- a prévia "Ver como jogador" não mostra os vínculos com o Diário; a demonstração local não simula a entrega de itens nem a visibilidade dos registros do Diário (a regra é testada no SQL);
+- o catálogo de criaturas não tem descrição narrativa (nem os dados do 1.0): nada foi inventado.
+
+**Antes de aplicar a 0026:** rodar `supabase/preflight/0026_conferir.sql` (guardar as digitais), aplicar somente com autorização, rodar de novo e comparar. Reversão em `supabase/rollback/0026_conhecimento_descobertas_down.sql` (recusa se já houver rumores, nomes conhecidos, objetos ou vínculos com o Diário). Anotações não foi iniciada.
+
+## Continuidade anterior — 28/11/2026
 
 PRs #171, #172 e #173 integrados; migração 0023 já aplicada conforme confirmação do responsável. Não reaplicar. A nova reformulação está em andamento, sem conclusão funcional nem validação completa. Consultar [handoff para Claude](HANDOFF-CLAUDE-20261128.md) e [escopo aprovado](REFORMULACAO-BETA-20261128.md). Preferir dois PRs; Anotações não iniciada. As informações datadas abaixo são históricas e não substituem este estado.
 

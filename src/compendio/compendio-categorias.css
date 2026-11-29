@@ -114,9 +114,6 @@
 .cd-link-selected{font-size:13px}.cd-link-picker input{width:100%}
 
 /* Conhecimento por campo: controles de olho, barra de divulgação e ficha revelável. */
-.cd-eye{display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:30px;padding:4px;border:1px solid transparent;border-radius:6px;background:none;color:var(--text-2);vertical-align:middle}
-.cd-eye[aria-pressed=true]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
-.cd-eye:disabled{opacity:.5}
 .cd-linha-olho{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cd-linha-olho p{margin:0}
 .cd-identity-image{display:grid;justify-items:center;gap:6px}
 .cd-share{background:var(--panel);border-radius:10px;padding:12px 14px;margin-bottom:16px}.cd-share p{margin:0 0 10px;line-height:1.5}
@@ -246,4 +243,5 @@
 .codex-editor .cd-editor-imagem { align-items:center; text-align:center; }
 .codex-editor .cd-editor-imagem small { max-width:180px; }
 @container (min-width:620px) { .codex-editor .cd-editor-topo { grid-template-columns:180px minmax(0,1fr); } }
-
+.cd-filtro-conhecimento select { max-width: 100%; padding: 7px 8px; font: inherit; font-size: 13px; }
+.cd-tools .cd-filtro-conhecimento { min-width: 0; margin: 0; }

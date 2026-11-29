@@ -1,0 +1,32 @@
+/* janela "Gerenciar conhecimento": escolhas e prévia lado a lado quando há largura */
+.conhecimento-janela { display: grid; gap: 16px; container-type: inline-size; min-width: 0; }
+.conhecimento-escolhas { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.conhecimento-nome { margin: 0; font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+.conhecimento-janela .conhecimento-niveis { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; }
+.conhecimento-niveis label { position: relative; margin: 0; }
+.conhecimento-niveis input { position: absolute; opacity: 0; width: 1px !important; height: 1px; }
+.conhecimento-niveis span { display: block; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; cursor: pointer; }
+.conhecimento-niveis input:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 650; box-shadow: inset 0 0 0 1px var(--accent); }
+.conhecimento-niveis input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.conhecimento-janela fieldset { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; margin: 0; min-width: 0; }
+.conhecimento-janela legend { font-size: 12px; color: var(--text-2); padding: 0 4px; }
+.conhecimento-marcas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 2px 10px; }
+.conhecimento-marcas label { display: flex; flex-direction: row; align-items: flex-start; gap: 8px; margin: 0; padding: 5px 2px; font-size: 13.5px; cursor: pointer; min-width: 0; }
+.conhecimento-janela .conhecimento-marcas input { width: 16px !important; height: 16px; flex: none; margin: 2px 0 0; padding: 0; }
+.conhecimento-marcas span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.conhecimento-marcas small { color: var(--text-2); font-size: 11.5px; }
+.conhecimento-vinculos { grid-template-columns: 1fr; }
+.conhecimento-previa { border: 1px dashed var(--line); border-radius: 9px; padding: 10px 12px; min-width: 0; align-self: start; overflow-wrap: anywhere; }
+.conhecimento-previa h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
+.conhecimento-previa p { margin: 6px 0; font-size: 13.5px; }
+.conhecimento-previa ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+.conhecimento-previa .conhecimento-previa-nome { font-size: 16px; font-weight: 650; }
+@container (min-width: 640px) { .conhecimento-janela > * { grid-row: 1; } .conhecimento-janela { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+/* indicador discreto do nível na consulta do mestre */
+.cd-nivel { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; font-size: 12.5px; color: var(--text-2); }
+/* links em texto normal sublinhado: o azul sobre o fundo da janela não tem contraste suficiente */
+.conhecimento-janela .btn-link, .cd-nivel .btn-link, .vinculos-diario .btn-link { color: var(--text); text-decoration: underline; }
+.vinculos-diario ul { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.vinculos-diario li { display: flex; align-items: center; gap: 8px; }
+.vinculos-diario li .btn-link { text-align: left; overflow-wrap: anywhere; }
+.vinculos-diario-remover { display: inline-flex; padding: 4px; border: 0; border-radius: 6px; background: none; color: var(--text-2); cursor: pointer; }

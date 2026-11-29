@@ -1,6 +1,6 @@
 /** Visualização ampliada, somente leitura, da imagem ORIGINAL (sem recorte nem enquadramento). Não busca nada: mostra o
  *  endereço que a tela já recebeu com a autorização dela, e some junto com a imagem se o acesso deixar de existir. */
-import { Minus, Plus, RotateCcw, X } from "lucide-react";
+import { Maximize, Minus, Plus, RotateCcw, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { registrarVoltar } from "../voltarInterno";
@@ -57,6 +57,7 @@ export function VisualizadorImagem({ src, titulo, onFechar }: { src: string; tit
   }, []);
   /** Fechamento pela interface: retira do histórico a entrada criada ao abrir. */
   const sair = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
     if (!saiuPeloVoltar.current && (window.history.state as Record<string, unknown> | null)?.[MARCA]) {
       const desfazer = registrarVoltar(() => { desfazer(); return true; });
       window.history.back();
@@ -110,7 +111,8 @@ export function VisualizadorImagem({ src, titulo, onFechar }: { src: string; tit
       <button type="button" aria-label="Reduzir" title="Reduzir" disabled={vista.escala <= 1} onClick={() => zoom(1 / PASSO)}><Minus size={18} aria-hidden="true"/></button>
       <span className="visualizador-escala" role="status">{Math.round(vista.escala * 100)}%</span>
       <button type="button" aria-label="Ampliar" title="Ampliar" disabled={vista.escala >= ZOOM_MAXIMO} onClick={() => zoom(PASSO)}><Plus size={18} aria-hidden="true"/></button>
-      <button type="button" aria-label="Restaurar zoom" title="Restaurar zoom" disabled={vista.escala === 1} onClick={() => setVista(INICIAL)}><RotateCcw size={17} aria-hidden="true"/></button>
+      <button type="button" aria-label="Restaurar zoom" title="Ajustar à tela" disabled={vista.escala === 1} onClick={() => setVista(INICIAL)}><RotateCcw size={17} aria-hidden="true"/></button>
+      {document.fullscreenEnabled && <button type="button" aria-label="Tela cheia" title="Tela cheia" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void caixa.current?.requestFullscreen(); }}><Maximize size={17} aria-hidden="true"/></button>}
       <button type="button" aria-label="Fechar imagem" title="Fechar (Esc)" onClick={sair}><X size={20} aria-hidden="true"/></button>
     </div>
     <div ref={area} className="visualizador-area" data-ampliada={vista.escala > 1 || undefined} onPointerDown={baixar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}

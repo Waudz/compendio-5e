@@ -1,3 +1,4 @@
+import { AbaBestiario } from "./compendio/AbaBestiario";
 import { InventarioNpc } from "./npc/InventarioNpc";
 import { FilePlus2 } from "lucide-react";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
@@ -303,9 +304,7 @@ export function MonstroPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Tab
  const registro=knowledge.items.find(x=>x.systemId==='dnd5e-2014'&&x.category==='monster'&&x.definitionId===id&&x.registered!==false);
  // o cabeçalho usa o nome e a imagem que a campanha deu à criatura
  return <PaginaFichaTecnica definitionId={master?id:undefined} nome={registro?.title} retrato={registro?.imagePath?<ImagemRegistro entry={registro} tamanho={144} ampliar/>:undefined} memoria={`${active?.campaign.id}:${id}`} onOpenContent={onOpenContent}
-  terceira={{id:'bestiario',rotulo:'Bestiário',conteudo:registro
-    ?<div className="ficha-embutida"><RegistroCompendioPagina id={registro.id} onOpenContent={onOpenContent} semFicha/></div>
-    :<section className="ficha-bloco"><p className="muted">Esta criatura ainda não tem história registrada na campanha.</p><RegistrarDescoberta category="monster" id={id} onOpenContent={onOpenContent}/></section>}}/>;
+  terceira={{id:'bestiario',rotulo:'Bestiário',conteudo:<AbaBestiario definitionId={id} registro={registro} onOpenContent={onOpenContent}/>}}/>;
 }
 
 /** Ficha de combate de um NPC: o mesmo modelo de criatura, com a identidade narrativa do próprio NPC. */
