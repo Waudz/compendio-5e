@@ -63,7 +63,10 @@ const salvar = (uid: string, id: string, revisao: number, draft: unknown) => sal
 /** Como o aplicativo anterior à 0014 grava. */
 const salvarAntigo = (uid: string, id: string, revisao: number, draft: unknown) => as(db, uid, "select * from public.save_guided_character($1, $2, $3::jsonb)", [id, revisao, JSON.stringify(draft)]);
 
-beforeAll(async () => { db = await boot(); C = await mesa(db, U.ana, [U.bia, U.caio]); OUTRA = await mesa(db, U.dora, [U.caio]); });
+beforeAll(async () => { db = await boot();
+  // estes testes são sobre o consumo: a poção volta à lista livre só neste banco descartável (a 0027 a retirou)
+  await db.exec("insert into private_ficha.itens_livres(item_id) values ('potion-of-healing-common') on conflict do nothing");
+  C = await mesa(db, U.ana, [U.bia, U.caio]); OUTRA = await mesa(db, U.dora, [U.caio]); });
 
 describe("estado vital: uma fonte, operações atômicas", () => {
   it("dano consome os temporários, a cura para no máximo, condições e morte ficam na ficha, sem avançar a revisão", async () => {
