@@ -5,15 +5,17 @@ import { createPortal } from "react-dom";
 import { Pencil } from "lucide-react";
 import { useUnsavedGuard } from "../unsaved";
 import { OrigemAbaContext } from "../abrirEmAba";
+import type { ReactNode } from "react";
 import type { CharacterDraft } from "../rules/character-domain";
-import { presentation, publicIdentityCard, type PublicIdentity, type SheetPublicSource } from "../rules/public-identity";
+import type { PublicIdentity, SheetPublicSource } from "../rules/public-identity";
 import { Modal } from "../ui/Modal";
 import { CartaEmbutidaContext } from "./CabecalhoFicha";
 import { ConsultaIdentidade, FormularioIdentidade } from "./FormularioIdentidade";
 import { historiaComLugares, useLugaresDoPersonagem } from "./lugares";
 
-export function AbaIdentidade({ identity, source, editavel, onChange, draft, onDraft, personagemId, campaignId }: {
+export function AbaIdentidade({ identity, source, editavel, onChange, draft, onDraft, personagemId, campaignId, relacionados }: {
   personagemId?: string; campaignId: string;
+  /** Registros e Descobertas relacionados: o mesmo componente de todas as consultas. */ relacionados?: ReactNode;
   draft: CharacterDraft;
   /** Grava a ficha (narrativa, nome e alcunha). */ onDraft: (d: CharacterDraft) => void;
   identity: PublicIdentity; source: SheetPublicSource;
@@ -34,12 +36,14 @@ export function AbaIdentidade({ identity, source, editavel, onChange, draft, onD
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível salvar os vínculos. Nada foi alterado."); }
     finally { setGravando(false); }
   };
-  const cartao = publicIdentityCard(identity, { ...source, portrait: draft.portrait ?? source.portrait }), visto = presentation(cartao);
+  // com vínculo, naturalidade e residência aparecem uma vez só, em Registros relacionados
+  const consulta = { ...base.story };
+  for (const l of lugares ?? []) delete consulta[l.kind === "originates" ? "naturalidade" : "residencia"];
   const botao = <button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={abrir}><Pencil size={13} aria-hidden="true"/> Editar</button>;
   return <section className="ficha-bloco ficha-bloco-aberto ficha-identidade-propria" aria-label="Identidade">
     {encaixe ? createPortal(botao, encaixe) : <div className="row">{botao}</div>}
-    <ConsultaIdentidade historia={base.story ?? {}} descricao={identity.description}
-      publico={editavel ? [visto.nome, visto.alcunha && `“${visto.alcunha}”`, cartao.race, cartao.characterClass, cartao.level && `nível ${cartao.level}`].filter(Boolean).join(", ") : null}/>
+    <ConsultaIdentidade historia={consulta} descricao={identity.description}/>
+    {relacionados}
     {editando && <Modal titulo="Editar identidade" largura={820} sistema="sistema-dnd" onFechar={() => setEditando(false)} acoes={<><button type="button" className="btn-primary" disabled={gravando || !rascunho.name.trim()} onClick={() => void salvar()}>{gravando ? "Salvando…" : "Salvar"}</button><button type="button" className="btn-secondary" onClick={() => setEditando(false)}>Cancelar</button></>}>
       {erro && <p role="alert" className="notice err">{erro}</p>}
       <FormularioIdentidade draft={rascunho} onDraft={setRascunho} identity={publica} onIdentity={setPublica} origem={{ ...source, name: rascunho.name, alias: rascunho.nickname ?? "" }} somenteFicha={!editavel} campaignId={campaignId} rotuloDoNome="Nome"/>

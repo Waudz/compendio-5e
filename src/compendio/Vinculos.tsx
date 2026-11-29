@@ -14,7 +14,7 @@ import { garantirRegistro } from './RegistrosCampanha';
 import { aplicarDaCampanha, useDefinicoes, type LinhaDefinicao } from './definicoes';
 import { nomesCategoria, type useLinhasCampanha, type LinhaCompendio } from './consulta';
 import { identidadeSpec, registroSpec } from './navegacao';
-import { COM_CARGO, montarRelacao, opcoesDeRelacao, PERSONALIZADA } from './relacoes';
+import { COM_CARGO, nomeDaRelacao, montarRelacao, opcoesDeRelacao, PERSONALIZADA } from './relacoes';
 import type { TabSpec } from '../workspace';
 
 const CATALOGO = 'catalog:';
@@ -45,7 +45,7 @@ export function useVinculos(id: string, data: ReturnType<typeof useLinhasCampanh
 /** A divulgação de cada vínculo é feita em "Gerenciar conhecimento"; aqui só a remoção. */
 export type ControlesVinculo = { busy: boolean; onRemover: (link: CodexLink) => void; /** Só quando o banco guarda cargos. */ onCargo?: (link: CodexLink, cargo: string) => void };
 /** Várias relações com o mesmo registro viram uma linha: "Residência · Naturalidade". */
-export const descricaoDoVinculo = (l: Pick<CodexLink, 'relation' | 'role'>) => (l.role ? `${l.relation} — ${l.role}` : l.relation);
+export const descricaoDoVinculo = (l: Pick<CodexLink, 'kind' | 'relation' | 'role'>) => { const nome = nomeDaRelacao(l.kind, l.relation); return l.role ? `${nome} — ${l.role}` : nome; };
 function agrupados(links: CodexLink[]) {
   const porAlvo = new Map<string, CodexLink[]>();
   for (const l of links) porAlvo.set(l.targetId, [...(porAlvo.get(l.targetId) ?? []), l]);

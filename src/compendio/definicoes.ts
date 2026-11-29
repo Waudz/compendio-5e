@@ -11,7 +11,8 @@ import { EVENTO_CODEX, useCodexApi } from './conhecimento';
 export type TipoDefinicao = 'monster' | 'item';
 export type DadosDefinicao = { definition: unknown; descricao?: string };
 export type LinhaDefinicao = { kind: TipoDefinicao; definitionId: string; baseId?: string; version: number; data: DadosDefinicao;
-  /** Item não identificado (aparência apenas); `identifiesAs` chega somente ao mestre. */ mask?: boolean; identifiesAs?: string };
+  /** Item não identificado (aparência apenas); `identifiesAs` chega somente ao mestre. */ mask?: boolean; identifiesAs?: string;
+  /** A aparência é de um documento ou objeto comum: não há identificação mágica a fazer. */ document?: boolean };
 
 export type Definicao = { id: string; nome: string; /** Presente quando a campanha substituiu ou criou a definição. */ campanha?: LinhaDefinicao } & (
   | { kind: 'monster'; monstro: Monstro }

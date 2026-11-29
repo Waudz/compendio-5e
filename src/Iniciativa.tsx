@@ -18,11 +18,13 @@ import { useLinhaRemota, type SyncRemoto } from "./useLinhaRemota";
 import type { Monstro } from "./catalogue/sistemas/dnd5e-2014/esquemas";
 import { rolarD20, textoRolagem, type Rolagem } from "./combate";
 import { useLojaEncontros } from "./Encontros";
+import { LootDoCombate } from "./LootEncontro";
+import { normalizarLoot } from "./estadoEncontro";
 import { useRetratosPersonagens } from "./RetratoCombate";
 import { FaixaTurnos } from "./FaixaTurnos";
 import { ControleNumerico } from "./ControleNumerico";
 import { CriaturaIdentidade } from "./CriaturaIdentidade";
-import { marcarEnviado, sincronizarComCombate } from "./estadoEncontro";
+import { estadoDe, marcarEnviado, sincronizarComCombate } from "./estadoEncontro";
 import { EVENTO, type Estado, useArmazenado, rotuloLado, CONDICOES_5E, numero, useEscopo, SemCampanha, AcessoRestrito, ErroArmazenamento, ModoArmazenamento, BackupLocal, modAtributo, type VisualizacaoCombate, chaveVisualizacaoCombate, lerVisualizacaoCombate } from "./CombateCompartilhado";
 export { NuvemContext, type ApisNuvem, type VisualizacaoCombate, chaveVisualizacaoCombate, lerVisualizacaoCombate } from "./CombateCompartilhado";
 export { EncontrosPanel } from "./Encontros";
@@ -166,6 +168,9 @@ export function IniciativaPanel() {
         <label>Lado<select value={lado} onChange={e => setLado(e.target.value as Lado)}>{(Object.keys(rotuloLado) as Lado[]).map(l => <option key={l} value={l}>{rotuloLado[l]}</option>)}</select></label>
         <button type="submit" className="btn-secondary"><Plus size={15} aria-hidden="true"/> Adicionar</button>
       </form>}/>
+      {encontros.status === "pronto" && <LootDoCombate coleta={lojaEnc.coleta}
+        encontros={encontros.valor.filter(x => estadoDe(x) === "em_combate" || combate.combatentes.some(c => c.encontro?.encontroId === x.id))}
+        salvar={n => lojaEnc.aplicar(l => l.map(x => (x.id === n.id ? normalizarLoot(n) : x)))}/>}
       <div className="ini-visualizacao" role="group" aria-label="Visualização dos combatentes">
         <button type="button" className={visualizacao === "cartoes" ? "btn-secondary selecionado" : "btn-secondary"} aria-label="Cartões" title="Cartões" aria-pressed={visualizacao === "cartoes"} onClick={() => alterarVisualizacao("cartoes")}><LayoutGrid size={15} aria-hidden="true"/> Cartões</button>
         <button type="button" className={visualizacao === "lista" ? "btn-secondary selecionado" : "btn-secondary"} aria-label="Lista compacta" title="Lista compacta" aria-pressed={visualizacao === "lista"} onClick={() => alterarVisualizacao("lista")}><List size={15} aria-hidden="true"/> Lista compacta</button>

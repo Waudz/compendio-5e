@@ -54,15 +54,13 @@ test('inventário da ficha: adicionar, alterar quantidade, consultar no Compênd
   }
   await expectNoHorizontalOverflow(page); await evidence(page, info, 'inventario-grade');
   await page.getByRole('button', { name: 'Adicionar item', exact: true }).click();
-  await page.getByRole('searchbox', { name: 'Adicionar item do catálogo' }).fill('poção de cura');
-  await page.getByRole('button', { name: /^Adicionar Poção de cura$/i }).click();
+  // poções são mágicas (só o mestre entrega): o consumo é exercitado com um consumível mundano
+  await page.getByRole('searchbox', { name: 'Adicionar item do catálogo' }).fill('antitoxina');
+  await page.getByRole('button', { name: /^Adicionar Antitoxina/i }).click();
   await page.getByRole('button', { name: 'Fechar adição' }).click();
-  const pocao = (await page.getByRole('listitem', { name: /^poção de cura$/i }).getAttribute('aria-label'))!;
+  const pocao = (await page.getByRole('listitem', { name: /^antitoxina/i }).getAttribute('aria-label'))!;
   await acaoDoItem(page, pocao, 'Usar');
-  const curar = page.getByRole('dialog').getByRole('button', { name: /^Curar Guerreira E2E/ });
-  await expect(curar).toBeDisabled();
-  await page.getByRole('dialog').getByRole('spinbutton').fill('6');
-  await curar.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirmar consumo' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('listitem', { name: pocao, exact: true })).toHaveCount(0);
   await acaoDoItem(page, 'Adaga', 'Excluir');

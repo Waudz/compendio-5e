@@ -127,7 +127,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
     <label className="enc-descricao">Descrição<textarea rows={3} maxLength={2000} defaultValue={enc.descricao ?? ""} key={enc.descricao ?? ""} placeholder="O que acontece, onde, como começa…"
       onBlur={e => { if (e.target.value.trim() !== (enc.descricao ?? "")) salvar(definirDescricao(enc, e.target.value)); }}/></label>
     <div className="enc-subabas" role="group" aria-label="Seções do encontro">{(["criaturas", "tesouros", "progresso"] as const).map(v => <button key={v} type="button" className="btn-secondary" aria-pressed={aba === v} onClick={() => setAba(v)}>{v === "criaturas" ? "Criaturas" : v === "tesouros" ? "Tesouros" : "Progresso"}</button>)}</div>
-    {aba === "progresso" && <><EstadoEncontro enc={enc} salvar={salvar} sincronizar={sincronizar} duplicarAtual={duplicarAtual}/><AndamentoLoot enc={enc} salvar={salvar}/></>}
+    {aba === "progresso" && <><EstadoEncontro enc={enc} salvar={salvar} sincronizar={sincronizar} duplicarAtual={duplicarAtual}/><AndamentoLoot enc={enc} salvar={salvar} coleta={coleta}/></>}
     {aba === "criaturas" && <>
     <h3>Criaturas <small className="muted">{enc.participantes.length ? `${enc.participantes.length} tipo(s), ${total} no total` : ""}</small></h3>
     {enc.participantes.length === 0 ? <p className="muted">Sem criaturas. Adicione do Bestiário ou crie uma avulsa abaixo (um encontro também pode não ter combate).</p>

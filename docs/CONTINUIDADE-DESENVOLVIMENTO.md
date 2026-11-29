@@ -1,4 +1,35 @@
-## Continuidade vigente — 28/11/2026 (correções de usabilidade, conhecimento global e Descobertas)
+## Continuidade vigente — 29/11/2026 (etapa 2: consultas, Descobertas e itens mágicos)
+
+PR #176 integrado (`dac8c3a`) e publicado; o responsável testou e aprovou as decisões desta etapa (DEC-046, que prevalece sobre as anteriores). Branch `feat/etapa2-descobertas-itens`, **sem merge**. A **0027 é proposta e NÃO foi aplicada**. A situação da 0026 em produção **não foi verificada por esta rodada** (sem acesso ao banco): conferir com `supabase/preflight/0026_conferir.sql` antes de aplicar a 0027, e não reaplicar o que já existir.
+
+**Implementado:** uma só consulta por personagem (a origem não importa) e um só cabeçalho; "Alterar estado" separado da edição de identidade; vínculos na aba Identidade; Descobertas com Escrito por / Endereçado a / Criado por (registro ou texto livre), menções com @, "Descobertas relacionadas" recolhidas, objeto criado junto e posse pelo exemplar, "Registrar como descoberta" (catálogo e inventário), imagens padrão por campanha e capa individual; itens mágicos Conhecidos/Desconhecidos, entrega não identificada com base mundana opcional, identificação e sintonização por exemplar.
+
+**Ordem de publicação:** 0026 (se ainda faltar) → 0027 (preflight antes e depois, digitais iguais) → aplicativo. O aplicativo também funciona sem a 0027: os recursos dela ficam ocultos e o catálogo se comporta como antes, **exceto** as poções de cura comum e de escalada, que o aplicativo novo já não deixa o jogador acrescentar. Reversão: `supabase/rollback/0027_descobertas_itens_down.sql`; recusa quando há autoria, capas, imagens, exemplares marcados, sintonizados ou com base. A lista de itens revelados à mão pelo mestre se perde na reversão.
+
+**Revisão final da etapa 2 (29/11/2026):** largura única das consultas; no celular, Editar e reticências no canto superior direito; "Alterar estado" também no menu do NPC; imagens padrão por tipo podem ser enviadas, restauradas ou **desativadas** (uma a uma ou todas); a Descoberta escolhe padrão do tipo, padrão de outro tipo, imagem do item de origem, imagem própria ou nenhuma; mapa com capa própria separada do mapa; "Adicionar Descoberta" e "Registrar como descoberta" nos inventários de personagem e de NPC; Descoberta como loot de monstro, recipiente, recompensa ou inventário de NPC, com distribuição única (`codex_loot_give`); duplicar encontro não copia Descobertas; o servidor confere quais itens exigem sintonização; benefícios presos a um item esperam identificação e sintonização. Corrigido antes de aplicar a 0027: o objeto de uma Descoberta entrava nos itens conhecidos e o título dela podia chegar a outros jogadores.
+
+**Último ajuste antes do PR (29/11/2026):** o loot também é distribuído na **Iniciativa**, no bloco recolhível "Loot do combate", com o mesmo componente da página do encontro (no histórico do repositório a tela de combate não tinha essa distribuição antes). Descobertas, itens e moedas vão para o inventário ou as moedas do personagem ou do NPC por uma única operação (`codex_loot_deliver`, que substitui a `codex_loot_give` ainda não aplicada), em partes e para destinatários diferentes. "Só registrar" continua para o que foi resolvido fora do aplicativo e não desfaz o que já foi para um inventário. Só itens mágicos e artefatos têm identificação: cartas, mapas, livros, documentos e objetos comuns entram no inventário com o nome do objeto físico ("Carta"), e o título e o conteúdo seguem o conhecimento da Descoberta.
+
+**Dados públicos e dados da campanha:** o catálogo SRD 5.1 (nomes, descrições e imagens dos itens) vai dentro do aplicativo e é público: um item "desconhecido" some das telas e pesquisas, mas quem lê os arquivos do app encontra o catálogo. São privados e protegidos no servidor: registros e criações da campanha, o que está oculto, quem possui o quê, imagens enviadas e a ligação entre um exemplar não identificado e o item verdadeiro.
+
+**Limitações e pendências:**
+- sintonização: o servidor confere a exigência (catálogo ou definição da campanha), o limite de três e a cópia repetida; requisitos de classe, raça etc. e o descanso são confirmados pela pessoa; a identificação também;
+- nenhum efeito mágico é automatizado; só os benefícios que o mestre prende a um item passam a esperar identificação e sintonização;
+- loot: a entrega no inventário exige os encontros salvos na campanha (modo nuvem) e a 0027; sem isso vale o registro manual, e Descobertas não são distribuídas;
+- loot: restaurar um encontro ao original recomeça o andamento, então itens comuns e moedas podem ser entregues de novo nessa nova rodada (a confirmação avisa que as entregas anteriores não são desfeitas); um exemplar de Descoberta com dono continua recusado;
+- loot na Iniciativa: mostra os encontros do combate em andamento; depois de finalizar o combate, o restante se distribui na página do encontro;
+- item mágico entregue pelo loot não leva base mundana (ela é escolhida só em "Entregar"); item escrito à mão no loot entra como item personalizado, sem peso;
+- um exemplar que já tem dono não é distribuído por um encontro: transfira pela própria Descoberta;
+- ao mover um exemplar que já existe, ele vai no estado em que está (identificado ou não);
+- Descoberta física antiga, sem objeto, precisa ganhar um em "Entregar ou gerenciar posse" antes de ir a loot ou inventário;
+- documento entregue como não identificado por uma versão anterior não oferece identificação ao jogador; o mestre usa "Mostrar o objeto";
+- excluir uma Descoberta não apaga a definição do objeto criado;
+- sem teste de navegador para entrega, loot, identificação e sintonização (a demonstração não tem fichas de jogador para a entrega): regras testadas no banco local e em funções puras; há teste de interface do loot do combate e das janelas de identificar e sintonizar, mas não de adicionar Descoberta nem do inventário de NPC;
+- da rodada anterior: revelar Descoberta só a jogadores escolhidos não existe; imagens originais são provisórias; a prévia "Ver como jogador" não mostra Diário nem objetos de inventário.
+
+Maldições e Anotações não foram iniciadas.
+
+## Continuidade anterior — 28/11/2026 (correções de usabilidade, conhecimento global e Descobertas)
 
 PRs #174 e #175 integrados; migrações até **0025 aplicadas em produção** (informado pelo responsável; não reaplicar). Esta rodada está na branch `feat/conhecimento-descobertas`, **sem merge**. A **0026 é proposta e NÃO foi aplicada**. Prazos informados: funcionalidades até 05/12/2026; lançamento em 12/12/2026. Há jogadores externos usando o aplicativo: não apagar nem redefinir dados.
 

@@ -217,14 +217,14 @@ describe("Compêndio unificado", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: /^Anel revelado / }),
     );
-    expect(await screen.findByText("Com: Portador A")).toBeTruthy();
+    expect(await screen.findByText("Em posse de Portador A")).toBeTruthy();
     vi.mocked(codex.holders).mockResolvedValue([
       { id: "p2", title: "Portador B" },
     ]);
     vi.mocked(codex.list).mockResolvedValue([{ ...entry }]);
     act(() => avisarConhecimento());
-    expect(await screen.findByText("Com: Portador B")).toBeTruthy();
-    expect(screen.queryByText("Com: Portador A")).toBeNull();
+    expect(await screen.findByText("Em posse de Portador B")).toBeTruthy();
+    expect(screen.queryByText("Em posse de Portador A")).toBeNull();
   });
   const npc = (codex: CodexApi) => codex.save("ca", null, 0, {
     category: "npc", systemId: "dnd5e-2014", title: "Edric Voss", secret: "SEGREDO",
@@ -232,6 +232,7 @@ describe("Compêndio unificado", () => {
   });
   const carta = () => within(screen.getByRole("dialog", { name: "Consulta do Compêndio" }));
   const acaoCarta = (name:string) => { fireEvent.click(carta().getByRole('button',{name:'Mais ações do registro'})); return carta().getByRole('menuitem',{name}); };
+  const editarNaCarta = () => carta().getByRole('button', { name: /^Editar (identidade|registro)$/ });
   const gerenciar = async () => { fireEvent.click(carta().getByRole("button", { name: "Gerenciar conhecimento" })); await screen.findByRole("dialog", { name: "Gerenciar conhecimento" }); };
   const alternarPrevia = async () => {
     fireEvent.click(screen.getByRole('button',{name:'Abrir menu global'}));
@@ -286,7 +287,7 @@ describe("Compêndio unificado", () => {
     expect(within(previa).getByText("Contrabandista")).toBeTruthy();
     expect(previa.textContent).not.toMatch(/Edric|Nasceu|SEGREDO|História|Identificado|Rumor|Conhecimento/);
     expect(within(previa).queryByRole("button",{name:'Mais ações do registro'})).toBeNull();
-    fireEvent.click(within(previa).getByRole('button',{name:'Maximizar'}));
+    fireEvent.click(within(previa).getByRole('button',{name:'Expandir para página completa'}));
     await waitFor(()=>expect([...document.querySelectorAll('.workspace-tab-title')].map(x=>x.textContent)).toContain('O Corvo'));
     expect(document.querySelector('.flexlayout__tabset_tabbar_inner')?.textContent).not.toContain('Edric');
     const [visto]=await codexDemo(false,"ca").list("ca");
@@ -334,7 +335,8 @@ describe("Compêndio unificado", () => {
     fireEvent.click(editor().getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Novo registro" })).toBeNull());
     expect((await codex.list("ca"))[0]).toMatchObject({ category: "discovery", visible: false, fields: { type: "Carta" } });
-    fireEvent.click(await screen.findByRole("button", { name: "Entregar ou gerenciar posse" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Mais ações do registro" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Entregar ou gerenciar posse" }));
     await screen.findByRole("dialog", { name: "Posse de Carta de Thamlin" });
     const posse = () => within(screen.getByRole("dialog", { name: "Posse de Carta de Thamlin" }));
     fireEvent.click(await posse().findByRole("button", { name: "Criar o objeto desta Descoberta" }));
@@ -402,7 +404,7 @@ describe("Compêndio unificado", () => {
     const relacionados=await carta().findByRole("region",{name:"Registros relacionados"});
     expect(within(relacionados).getByRole("button",{name:/Daggerford Habita/})).toBeTruthy();
     expect(carta().queryByText("Residência")).toBeNull();
-    fireEvent.click(acaoCarta("Editar"));
+    fireEvent.click(editarNaCarta());
     const editor = screen.getByRole("dialog", { name: "Editar registro" });
     const descricao = within(editor).getByLabelText("Descrição compartilhada") as HTMLTextAreaElement;
     fireEvent.change(descricao, { target: { value: "Vive em @Dagg", selectionStart: 13 } });
@@ -426,7 +428,7 @@ describe("Compêndio unificado", () => {
     await abrirRegistro("Personagens", "Edric Voss");
     expect(carta().queryByRole("button", { name: "Vincular registro" })).toBeNull();
     expect(carta().queryByRole("button", { name: /^Remover vínculo/ })).toBeNull();
-    fireEvent.click(acaoCarta("Editar"));
+    fireEvent.click(editarNaCarta());
     const editor = within(screen.getByRole("dialog", { name: "Editar registro" }));
     expect(editor.getByRole("button", { name: "Vincular registro" })).toBeTruthy();
     vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -526,7 +528,6 @@ describe("Compêndio unificado", () => {
     expect(definir.mock.calls.at(-1)![4]).toMatchObject({ confirmar: true });
     // sem ficha: o mesmo cabeçalho, direto na Identidade, sem barra de abas
     await waitFor(() => expect(screen.queryByRole("navigation", { name: "Seções da ficha" })).toBeNull());
-    expect(await carta().findByRole("region", { name: "Resumo do NPC" })).toBeTruthy();
     expect(carta().getByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
     expect(await carta().findByText("Contrabandista")).toBeTruthy();
     expect(carta().getByRole("button", { name: "Editar identidade" })).toBeTruthy();
@@ -538,7 +539,7 @@ describe("Compêndio unificado", () => {
     await npc(codex);
     await mount("mestre", codex);
     await abrirRegistro("Personagens", "Edric Voss");
-    fireEvent.click(acaoCarta("Editar"));
+    fireEvent.click(editarNaCarta());
     const editor=within(screen.getByRole("dialog",{name:"Editar registro"}));
     const escolha = await editor.findByRole("combobox", { name: "Estado" }) as HTMLSelectElement;
     expect(escolha.value).toBe("vivo");
@@ -558,7 +559,7 @@ describe("Compêndio unificado", () => {
     const codex:CodexApi={...codexDemo(true,'ca'),edicaoAtomica:async()=>false};await npc(codex);
     const atomica=vi.spyOn(codex,'salvarEdicao' as never),salvar=vi.spyOn(codex,'save');
     await mount('mestre',codex);await abrirRegistro('Personagens','Edric Voss');
-    fireEvent.click(acaoCarta('Editar'));
+    fireEvent.click(editarNaCarta());
     const editor=()=>within(screen.getByRole('dialog',{name:'Editar registro'}));
     fireEvent.change(await editor().findByRole('combobox',{name:'Estado'}),{target:{value:'desconhecido'}});
     fireEvent.change(editor().getByRole('textbox',{name:'Observações privadas do mestre'}),{target:{value:'outra nota'}});
@@ -621,7 +622,7 @@ describe("Compêndio unificado", () => {
     const vila = await codex.save('ca', null, 0, { category: 'location', systemId: 'dnd5e-2014', title: 'Valebruma', description: [], fields: { type: 'Vila' } });
     await codex.save('ca', null, 0, { category: 'location', systemId: 'dnd5e-2014', title: 'Vale do Copo', description: [], fields: { type: 'Taverna' } });
     await mount('mestre', codex); await abrirRegistro('Personagens', 'Edric Voss');
-    const abrirEditor = () => { fireEvent.click(acaoCarta('Editar')); return within(screen.getByRole('dialog', { name: 'Editar registro' })); };
+    const abrirEditor = () => { fireEvent.click(editarNaCarta()); return within(screen.getByRole('dialog', { name: 'Editar registro' })); };
     const salvar = async (e: ReturnType<typeof abrirEditor>) => { fireEvent.click(e.getByRole('button', { name: 'Salvar' })); await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar registro' })).toBeNull()); };
     const doNpc = async () => (await codex.links('ca', (await codex.list('ca')).find(x => x.title === 'Edric Voss')!.id)).map(l => [l.kind, l.targetId]);
     let e = abrirEditor();
@@ -648,14 +649,14 @@ describe("Compêndio unificado", () => {
 
   it('morte exige confirmação e cancelar o editor preserva o estado vital',async()=>{
     const codex=codexDemo(true,'ca');await npc(codex);await mount('mestre',codex);await abrirRegistro('Personagens','Edric Voss');
-    fireEvent.click(acaoCarta('Editar'));
+    fireEvent.click(editarNaCarta());
     const editor=()=>within(screen.getByRole('dialog',{name:'Editar registro'}));
     fireEvent.change(await editor().findByRole('combobox',{name:'Estado'}),{target:{value:'morto'}});
     const confirmar=vi.spyOn(window,'confirm').mockReturnValue(false);
     fireEvent.click(editor().getByRole('button',{name:'Salvar'}));
     expect(confirmar).toHaveBeenCalled();expect((await codex.list('ca'))[0].vitalStatus??'vivo').toBe('vivo');
     fireEvent.click(editor().getByRole('button',{name:'Cancelar'}));
-    fireEvent.click(acaoCarta('Editar'));
+    fireEvent.click(editarNaCarta());
     expect((await editor().findByRole('combobox',{name:'Estado'}) as HTMLSelectElement).value).toBe('vivo');
     fireEvent.change(editor().getByRole('combobox',{name:'Estado'}),{target:{value:'morto'}});confirmar.mockReturnValue(true);
     fireEvent.click(editor().getByRole('button',{name:'Salvar'}));

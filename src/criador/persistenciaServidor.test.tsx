@@ -464,7 +464,7 @@ describe("Caminhos do dono no desktop",()=>{
    fireEvent.click(menu().getByRole("button",{name:"Compêndio"}));
    fireEvent.click(await screen.findByRole("button",{name:/^Personagens /}));
    fireEvent.click(await screen.findByRole("button",{name:/^Thorin /}));
-   fireEvent.click(await screen.findByRole("button",{name:"Ver ficha"}));
+   // a origem não muda a consulta: o dono cai direto na ficha, com a aba Identidade
   }else fireEvent.click(await screen.findByRole("button",{name:/^Thorin /}));
   expect(await screen.findByTestId("ficha-guiada-leitura")).toBeTruthy();
   expect(screen.queryByTestId("cartao-publico")).toBeNull();

@@ -424,13 +424,12 @@ describe("inventário: moedas da campanha, poções e informações dos itens", 
   };
   const oferecidos = () => within(screen.getByRole("list", { name: "Resultados da pesquisa de itens" })).queryAllByRole("button").map(b => b.getAttribute("aria-label"));
 
-  it("o jogador encontra as poções comuns, mas não poções raras nem itens mágicos", async () => {
+  it("poções são mágicas: o jogador não as acrescenta; o equipamento mundano continua liberado", async () => {
     await semear(); await abrirFicha(); irPara("Inventário");
     await buscarNoCatalogo("poção");
-    await waitFor(() => expect(oferecidos()).toContain("Adicionar Poção de cura"));
-    expect(oferecidos().sort()).toEqual(["Adicionar Poção de cura", "Adicionar Poção de escalada"]);
-    fireEvent.click(screen.getByRole("button", { name: "Adicionar Poção de cura" }));
-    expect(within(screen.getByRole("listitem", { name: "Poção de cura" })).getByText("2d4+2 PV")).toBeTruthy();
+    await waitFor(() => expect(screen.getByText("Nenhum item disponível com esse nome.")).toBeTruthy());
+    fireEvent.change(screen.getByRole("searchbox", { name: "Adicionar item do catálogo" }), { target: { value: "tocha" } });
+    await waitFor(() => expect(oferecidos()).toContain("Adicionar Tocha"));
   });
 
   it("o mestre pode entregar qualquer item", async () => {

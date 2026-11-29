@@ -9,6 +9,8 @@ export const TIPO_PADRAO = 'Documento';
 const ANTIGOS: Record<string, string> = { Item: 'Objeto relevante', 'Informação': 'Pista', Outra: 'Pista' };
 
 export const normalizarTipo = (tipo?: string) => tipo ? ANTIGOS[tipo] ?? tipo : undefined;
+/** Só estes têm identificação; cartas, mapas, livros, documentos e objetos comuns não. */
+export const ehObjetoMagico = (tipo?: string) => tipo === 'Item mágico' || tipo === 'Artefato';
 export const ehFisico = (tipo?: string) => !!tipo && (TIPOS_FISICOS as readonly string[]).includes(tipo);
 
 type Descoberta = { category: string; fields?: Record<string, string>; definitionId?: string; revealed?: string[] };
@@ -31,3 +33,14 @@ export const grupoDaDescoberta = (tipo?: string) => tipo ? GRUPOS[tipo] : undefi
 export const slugDoTipo = (tipo: string) => tipo.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replaceAll(' ', '-');
 /** O identificador do objeto criado para uma Descoberta carrega o tipo: o inventário mostra a mesma imagem padrão. */
 export const idDeObjeto = (tipo: string) => `custom-desc-${slugDoTipo(tipo)}-${crypto.randomUUID()}`;
+
+export type Papel = 'author' | 'recipient' | 'creator';
+/** Cartas e documentos são tratados como documentos: só quem escreveu, para quem, ou quem criou. Informações não têm campo próprio. */
+export const ROTULO_DO_PAPEL: Record<Papel, string> = { author: 'Escrito por', recipient: 'Endereçado a', creator: 'Criado por' };
+export function papeisDoTipo(tipo?: string): Papel[] {
+  if (tipo === 'Carta') return ['author', 'recipient'];
+  if (tipo === 'Livro' || tipo === 'Diário encontrado' || tipo === 'Documento') return ['author'];
+  return ehFisico(tipo) ? ['creator'] : [];
+}
+export const ehPapel = (kind: string): kind is Papel => kind === 'author' || kind === 'recipient' || kind === 'creator';
+

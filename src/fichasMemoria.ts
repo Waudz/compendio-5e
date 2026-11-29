@@ -6,7 +6,7 @@ import { jogadorPodeAdicionar } from "./catalogue/disponibilidade";
 import type { CharacterDraft } from "./rules/character-domain";
 import { ERRO_CONFLITO_REVISAO, ERRO_SEM_FICHA, identidadeDe, projetarIdentidade, retratoValido, type FichasApi, type IdentidadeGravada, type ResultadoItem } from "./fichas";
 import { aplicarAcao, comVitais, vitaisDoDraft } from "./vitais/vitais";
-import { consumirItem, transferirEntre } from "./ficha/inventarioAcoes";
+import { consumirItem, transferirEntre, sintonizarItem } from "./ficha/inventarioAcoes";
 import { defaultPublicIdentity, type PublicIdentity } from "./rules/public-identity";
 import type { Registro } from "./registros";
 import { cicloEmMemoria, type CicloEmMemoria } from "./cicloMemoria";
@@ -80,6 +80,16 @@ export function fichasEmMemoria(uid: string, banco: BancoFichas): FichasApi & { 
       const l = acessivel(id); if (!l) return { ok: false, error: ERRO_SEM_FICHA };
       if (!l.operacoes?.includes(operacao)) {
         const r = consumirItem(l.draft, instancia, cura, maximo, new Date(agora()));
+        if (!r.ok) return { ok: false, error: r.erro };
+        marcar(l, r.draft, operacao, false); avisar();
+      }
+      return { ok: true, data: itemDe(l) };
+    },
+    sintonizar: async (id, instancia, ativa, operacao) => {
+      if (banco.rede.caida) return semRede;
+      const l = acessivel(id); if (!l) return { ok: false, error: ERRO_SEM_FICHA };
+      if (!l.operacoes?.includes(operacao)) {
+        const r = sintonizarItem(l.draft, instancia, ativa, () => `mem-${agora()}`, new Date(agora()));
         if (!r.ok) return { ok: false, error: r.erro };
         marcar(l, r.draft, operacao, false); avisar();
       }

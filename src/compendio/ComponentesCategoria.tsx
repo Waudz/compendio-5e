@@ -10,7 +10,7 @@ import {RetratoQuadrado} from '../RetratoCombate';
 import {ImagemConhecida} from './RegistrosCampanha';
 import {imagemDoMonstro,imagemDoItem} from '../ficha/imagensCatalogo';
 import {alvoDaLinha,type LinhaCompendio} from './consulta';
-import {imagemDoTipo} from './imagensDescoberta';
+import {useCapaPadrao} from './imagensDaCampanha';
 import {tipoDaDescoberta} from './tiposDescoberta';
 import type {TabSpec} from '../workspace';
 export function CabecalhoCategoria({title,actions}:{title:string;onBack?:()=>void;actions?:ReactNode}){return <><header className="cd-heading"><h1>{title}</h1><div>{actions}</div></header></>;}
@@ -26,7 +26,13 @@ function MenuDeOrdem({opcoes,valor,onEscolher}:{opcoes:{value:string;label:strin
  return <span className="menu-acoes cd-order-menu"><button ref={gatilho} type="button" className="cd-order-botao" aria-label={`Ordenar: ${atual}`} title={`Ordenar: ${atual}`} aria-haspopup="menu" aria-expanded={aberto} onClick={()=>setAberto(a=>!a)}><ArrowUpDown size={16} aria-hidden="true"/></button>
   {aberto&&<div ref={menu} className="menu-acoes-lista" role="menu" aria-label="Ordenar">{opcoes.map(o=><button key={o.value} type="button" role="menuitemradio" aria-checked={o.value===valor} onClick={()=>{setAberto(false);onEscolher(o.value);gatilho.current?.focus();}}><Check size={14} aria-hidden="true" style={{visibility:o.value===valor?'visible':'hidden'}}/> {o.label}</button>)}</div>}</span>;
 }
-export function ImagemLinha({row,size=160}:{row:LinhaCompendio;size?:number}){const e=row.entry;const capa=e&&(e.category==='discovery'||e.category==='item')?imagemDoTipo(tipoDaDescoberta(e)):null;if(e?.imagePath)return <ImagemConhecida path={e.imagePath} framing={e.framing} tamanho={size}/>;const image=row.image??(e?.imageDefinitionId?(e.category==='monster'?imagemDoMonstro(e.imageDefinitionId):e.category==='item'?imagemDoItem(e.imageDefinitionId):null):null)??capa;return <RetratoQuadrado src={image} icone={e&&!e.revealed&&!image?CircleHelp:ICONE_SEM_IMAGEM[row.category]} tipo={row.category==='monster'?'monstro':row.category==='npc'||row.category==='character'?'personagem':'avulso'} tamanho={size}/>;}
+export function ImagemLinha({row,size=160}:{row:LinhaCompendio;size?:number}){const capas=useCapaPadrao();const e=row.entry;
+ if(e&&(e.category==='discovery'||e.category==='item')){const capa=capas.resolver({...e,tipo:tipoDaDescoberta(e)});
+  if(capa&&'arquivo' in capa)return <ImagemConhecida path={capa.arquivo} framing={capa.framing} tamanho={size}/>;
+  const proprio=e.category==='item'&&!e.coverType&&e.imageDefinitionId?imagemDoItem(e.imageDefinitionId):null;
+  const url=row.image??proprio??(capa?'item' in capa?capa.item:capa.padrao:null);
+  return <RetratoQuadrado src={url} icone={url?undefined:ICONE_SEM_IMAGEM[row.category]} tipo="avulso" tamanho={size}/>;}
+ if(e?.imagePath)return <ImagemConhecida path={e.imagePath} framing={e.framing} tamanho={size}/>;const image=row.image??(e?.imageDefinitionId&&e.category==='monster'?imagemDoMonstro(e.imageDefinitionId):null);return <RetratoQuadrado src={image} icone={e&&!e.revealed&&!image?CircleHelp:ICONE_SEM_IMAGEM[row.category]} tipo={row.category==='monster'?'monstro':row.category==='npc'||row.category==='character'?'personagem':'avulso'} tamanho={size}/>;}
 export function CartoesCategoria({rows,view,onOpen,listLabel="Resultados da categoria",extrasDe,marcacao,enxuto=false}:{/** Retrato genérico pequeno na grade e lista que aproveita a largura. */enxuto?:boolean;rows:LinhaCompendio[];view:'grade'|'lista';onOpen:(s:TabSpec)=>void;/** Sem efeito: a ficha abre pelo próprio clique. */onFicha?:(s:TabSpec)=>void;listLabel?:string;
  /** Ações próprias da linha: entram no menu de reticências e no menu do botão direito. */extrasDe?:(r:LinhaCompendio)=>AcaoDeMenu[];
  /** Seleção múltipla; devolve se a linha pode ser marcada. */marcacao?:{pode:(r:LinhaCompendio)=>boolean;marcado:(r:LinhaCompendio)=>boolean;alternar:(r:LinhaCompendio)=>void}}){

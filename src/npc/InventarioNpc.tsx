@@ -3,10 +3,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PackageMinus, Send, Trash2 } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
-import { useCodexApi, type CodexApi } from "../compendio/conhecimento";
+import { EVENTO_CODEX, useCodexApi, type CodexApi } from "../compendio/conhecimento";
+import { useBancoDeItens } from "../compendio/dadosDaCampanha";
+import { AdicionarDescoberta, useExemplares } from "../compendio/exemplares";
+import { RegistrarDoInventario } from "../compendio/RegistrarComoDescoberta";
+import { registroSpec } from "../compendio/navegacao";
+import type { TabSpec } from "../workspace";
 import { useIdentidades } from "../compendio/consulta";
 import { aplicarDaCampanha, useDefinicoes } from "../compendio/definicoes";
 import { srdItem, srdItemFile } from "../catalogue/srd-2014-items";
+import { itemDaCampanha } from "../catalogue/campanha";
 import { normalizar } from "../catalogue/nucleo/busca";
 import { CartaoMoedas } from "../moedas/CartaoMoedas";
 import { MOEDAS, type ChaveMoeda } from "../moedas/moedas";
@@ -14,7 +20,7 @@ import { useMoedasDaCampanha } from "../RegistrosContext";
 import { Aviso } from "../Diario";
 import "../ficha/ficha.css";
 
-export type ItemDeNpc = { id: string; itemId: string; quantity: number; equipped?: boolean; origin?: string; customName?: string; description?: string };
+export type ItemDeNpc = { id: string; itemId: string; quantity: number; equipped?: boolean; origin?: string; customName?: string; description?: string; objectId?: string; baseItemId?: string };
 export type InventarioDeNpc = { items: ItemDeNpc[]; coins: Partial<Record<ChaveMoeda, number>>; version: number };
 /** Encontro em que a coleta acontece. `versao` é a dos encontros salvos; `pronto` é falso enquanto houver alteração não confirmada. */
 export type ColetaNoEncontro = { encontroId: string; pronto: boolean; versao: () => number; /** Relê os encontros: a recompensa já foi gravada no servidor. */ reler: () => Promise<void> | void };
@@ -32,7 +38,9 @@ export function useBancoDeInventarioNpc(): boolean | null {
   return estado && estado.api === api ? estado.ok : null;
 }
 
-export function InventarioNpc({ noteId, nome, coleta }: { noteId: string; nome: string; /** No encontro: cada linha ganha "Coletar". */ coleta?: ColetaNoEncontro }) {
+export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId: string; nome: string; /** No encontro: cada linha ganha "Coletar". */ coleta?: ColetaNoEncontro; onOpenContent?: (s: TabSpec) => void }) {
+  const bancoDeItens = useBancoDeItens(), exemplares = useExemplares();
+  const [adicionandoDescoberta, setAdicionandoDescoberta] = useState(false), [registrando, setRegistrando] = useState<ItemDeNpc>();
   const api = useCodexApi(), { active } = useCampaigns(), cid = active?.campaign.id, suportado = useBancoDeInventarioNpc();
   const definicoes = useDefinicoes(), identidades = useIdentidades(), { ativas } = useMoedasDaCampanha(cid);
   const [inv, setInv] = useState<InventarioDeNpc>(), [erro, setErro] = useState(""), [ocupado, setOcupado] = useState(false), [busca, setBusca] = useState(""), [destino, setDestino] = useState<Record<string, string>>({});
@@ -40,9 +48,9 @@ export function InventarioNpc({ noteId, nome, coleta }: { noteId: string; nome: 
   const pendentes = useRef(new Map<string, string>());
   const operacaoDe = (chave: string) => { let op = pendentes.current.get(chave); if (!op) { op = crypto.randomUUID(); pendentes.current.set(chave, op); } return op; };
   const ler = useCallback(() => { if (suportado && api?.lerInventarioNpc && cid) void api.lerInventarioNpc(cid, noteId).then(setInv, e => setErro(e instanceof Error ? e.message : "Não foi possível ler o inventário.")); }, [api, cid, noteId, suportado]);
-  useEffect(() => { setInv(undefined); ler(); window.addEventListener("focus", ler); return () => window.removeEventListener("focus", ler); }, [ler]);
+  useEffect(() => { setInv(undefined); ler(); window.addEventListener("focus", ler); window.addEventListener(EVENTO_CODEX, ler); return () => { window.removeEventListener("focus", ler); window.removeEventListener(EVENTO_CODEX, ler); }; }, [ler]);
   const catalogo = useMemo(() => aplicarDaCampanha("item", srdItemFile().items, definicoes.lista), [definicoes.lista]);
-  const nomeDe = (i: ItemDeNpc) => i.customName || catalogo.find(c => c.id === i.itemId)?.nome || srdItem(i.itemId)?.nome || i.itemId;
+  const nomeDe = (i: ItemDeNpc) => exemplares.nome(i) || i.customName || catalogo.find(c => c.id === i.itemId)?.nome || srdItem(i.itemId)?.nome || i.itemId;
   const executar = async (f: () => Promise<InventarioDeNpc>) => {
     setOcupado(true); setErro("");
     try { setInv(await f()); return true; }
@@ -75,7 +83,9 @@ export function InventarioNpc({ noteId, nome, coleta }: { noteId: string; nome: 
       : <CartaoMoedas carteira={inv.coins} ativas={ativas} onDefinir={(k, n) => void gravar(inv.items, { ...inv.coins, [k]: n })}/>}
     {inv.items.length === 0 && (!coleta || !moedasComSaldo.length) && <p className="muted">Nenhum item.</p>}
     <ul className="npc-itens">{inv.items.map(i => <li key={i.id} aria-label={nomeDe(i)}>
-      <span><strong>{nomeDe(i)}</strong> <small className="muted">×{i.quantity}{i.equipped ? " · equipado" : ""}</small></span>
+      <span className="npc-item-nome">{exemplares.imagem(i, 40)}<strong>{nomeDe(i)}</strong> <small className="muted">×{i.quantity}{i.equipped ? " · equipado" : ""}{exemplares.oculto(i) && !itemDaCampanha(i.itemId)?.documento ? " · não identificado" : ""}</small></span>
+      {onOpenContent && exemplares.descobertaDe(i) && <button type="button" className="btn-link" aria-label={`Abrir descoberta: ${nomeDe(i)}`} onClick={() => { const d = exemplares.descobertaDe(i)!; onOpenContent(registroSpec(d.entryId, d.title)); }}>Abrir descoberta</button>}
+      {!coleta && bancoDeItens && onOpenContent && !exemplares.descobertaDe(i) && <button type="button" className="btn-link" aria-label={`Registrar como descoberta: ${nomeDe(i)}`} onClick={() => setRegistrando(i)}>Registrar como descoberta</button>}
       {coleta
         ? <button type="button" className="btn-secondary" disabled={ocupado || !coleta.pronto} onClick={() => void coletar(`item:${i.id}`, { item: i.id }, i.quantity, nomeDe(i))}><PackageMinus size={14} aria-hidden="true"/> Coletar</button>
         : <span className="npc-item-acoes">
@@ -89,6 +99,9 @@ export function InventarioNpc({ noteId, nome, coleta }: { noteId: string; nome: 
           <button type="button" className="btn-secondary danger" aria-label={`Remover ${nomeDe(i)}`} disabled={ocupado} onClick={() => { if (window.confirm(`Remover ${nomeDe(i)} do inventário de ${nome}?`)) void gravar(inv.items.filter(x => x.id !== i.id)); }}><Trash2 size={14} aria-hidden="true"/></button>
         </span>}
     </li>)}</ul>
+    {!coleta && bancoDeItens && <button type="button" className="btn-secondary" onClick={() => setAdicionandoDescoberta(true)}>Adicionar Descoberta</button>}
+    {adicionandoDescoberta && <AdicionarDescoberta holder={noteId} destinatario={nome} onFechar={() => { setAdicionandoDescoberta(false); ler(); }}/>}
+    {registrando && onOpenContent && <RegistrarDoInventario holder={noteId} instance={registrando.id} objectId={registrando.objectId} nome={nomeDe(registrando)} item={srdItem(registrando.itemId)} onFechar={() => { setRegistrando(undefined); ler(); }} onOpenContent={onOpenContent}/>}
     {!coleta && <div className="npc-adicionar">
       <label>Adicionar item do catálogo<input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Nome do item…"/></label>
       {achados.length > 0 && <ul className="npc-itens">{achados.map(c => <li key={c.id}><span>{c.nome}</span><button type="button" className="btn-secondary" disabled={ocupado || inv.items.length >= 200} aria-label={`Adicionar ${c.nome}`}

@@ -37,6 +37,9 @@ export type FichasApi = {
   alterarVitais: (id: string, acao: AcaoVital, operacao: string) => Promise<Res<EstadoVital>>;
   /** Usa uma unidade de um item (com a cura informada), de forma atômica. */
   usarConsumivel: (id: string, instancia: string, cura: number, maximo: number, operacao: string) => Promise<Res<ResultadoItem>>;
+  /** Identificação e sintonização de um exemplar (0027). */
+  identificarItem?: (id: string, instancia: string, operacao: string) => Promise<Res<ResultadoItem>>;
+  sintonizar?: (id: string, instancia: string, ativa: boolean, operacao: string) => Promise<Res<ResultadoItem>>;
   /** Move unidades para outro personagem guiado da mesma campanha, de forma atômica. Devolve a ficha de ORIGEM. */
   transferirItem: (origem: string, destino: string, instancia: string, quantidade: number, operacao: string) => Promise<Res<ResultadoItem>>;
   /** Tempo real: chama `aoMudar` quando uma ficha legível muda. Devolve a função que cancela. */
@@ -113,6 +116,12 @@ const msg = (e: unknown) => {
   if (m.includes("identidade_invalida") || m.includes("notes_guiado_meta_check")) return "A identidade pública contém dados não permitidos (confira a imagem https:// e o tamanho dos textos).";
   if (m.includes("personagem_guiado_nao_exclui")) return "Personagens salvos na campanha não podem ser excluídos por aqui.";
   if (m.includes("personagem_guiado_imutavel") || m.includes("campos_imutaveis")) return "Esta alteração não é permitida em um personagem salvo.";
+  if (m.includes("limite_sintonia")) return "Limite de 3 itens sintonizados. Encerre uma sintonização antes.";
+  if (m.includes("sintonia_repetida")) return "Não é possível sintonizar duas cópias do mesmo item.";
+  if (m.includes("item_sem_sintonia")) return "Este item não exige sintonização.";
+  if (m.includes("item_nao_identificado")) return "Identifique o item antes de sintonizar.";
+  if (m.includes("item_ja_identificado")) return "Este item já foi identificado.";
+  if (/codex_(identify_instance|attune)/.test(m)) return "Identificação e sintonização aguardam a atualização 0027 do banco.";
   if (m.includes("item_nao_autorizado")) return "Este item só pode ser entregue pelo mestre.";
   if (m.includes("concessao_so_do_mestre")) return "Só o mestre concede talentos, magias e habilidades.";
   if (m.includes("item_inexistente")) return "Este item não está mais no inventário. Nada foi alterado.";
@@ -155,6 +164,8 @@ export function createFichasApi(client: SupabaseClient): FichasApi {
     }),
     alterarVitais: (id, acao, operacao) => funcao("alterar_vitais", { p_character_id: id, p_acao: acao, p_operacao: operacao }, estadoVital),
     usarConsumivel: (id, instancia, cura, maximo, operacao) => funcao("usar_consumivel", { p_character_id: id, p_instancia: instancia, p_cura: cura, p_maximo: maximo, p_operacao: operacao }, resultadoItem),
+    identificarItem: (id, instancia, operacao) => funcao("codex_identify_instance", { p_character_id: id, p_instancia: instancia, p_operacao: operacao }, resultadoItem),
+    sintonizar: (id, instancia, ativa, operacao) => funcao("codex_attune", { p_character_id: id, p_instancia: instancia, p_ativa: ativa, p_operacao: operacao }, resultadoItem),
     transferirItem: (origem, destino, instancia, quantidade, operacao) => funcao("transferir_item", { p_origem: origem, p_destino: destino, p_instancia: instancia, p_quantidade: quantidade, p_operacao: operacao }, resultadoItem),
     assinar: (filtro, aoMudar) => {
       try {

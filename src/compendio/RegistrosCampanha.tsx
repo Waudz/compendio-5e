@@ -7,8 +7,12 @@ import { Modal } from "../ui/Modal";
 import { EditorEnquadramento } from "../imagem/EditorEnquadramento";
 import { ENQUADRAMENTO_PADRAO, juntar, type Enquadramento } from "../imagem/enquadramento";
 import { CAMPOS, type Campo } from "./campos";
-import { imagemDoTipo } from "./imagensDescoberta";
-import { ehFisico, normalizarTipo, tipoDaDescoberta, TIPOS_FISICOS, TIPOS_INFORMATIVOS, TIPO_PADRAO } from "./tiposDescoberta";
+import { nomeAparentePadrao, useBancoDeItens } from "./dadosDaCampanha";
+import { itemComImagem, SeletorDeCapa, useCapaPadrao } from "./imagensDaCampanha";
+import { secoesDoItem } from "./ficha";
+import { itemSchema, type SrdItem } from "../catalogue/item-schema";
+import { avisarRegistros } from "../registrosStore";
+import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDoTipo, ROTULO_DO_PAPEL, tipoDaDescoberta, TIPOS_FISICOS, TIPOS_INFORMATIVOS, TIPO_PADRAO, type Papel } from "./tiposDescoberta";
 import { useUnsavedGuard } from "../unsaved";
 import { useContext, useEffect, useRef, useState } from "react";
 import { OrigemAbaContext } from "../abrirEmAba";
@@ -20,7 +24,7 @@ import { RetratoQuadrado } from "../RetratoCombate";
 import { carregarDefinicao, secoesDaDefinicao, useDefinicao, useDefinicoes } from "./definicoes";
 import { registroSpec } from "./navegacao";
 import { CampoNarrativo } from "./referencias";
-import { useLinhasCampanha } from "./consulta";
+import { useIdentidades, useLinhasCampanha } from "./consulta";
 import { useVinculos, ListaVinculos, NovoVinculoBotao } from "./Vinculos";
 import { ESTABELECIMENTOS, podeConterLocal, RELACOES, VAGAS, type Vaga } from "./relacoes";
 import type { TabSpec } from "../workspace";
@@ -36,6 +40,7 @@ import {
   type CodexCategoria,
   type EdicaoConhecimento,
   type EdicaoVinculos,
+  type ExtraDeDescoberta,
   type CodexLink,
 } from "./conhecimento";
 
@@ -119,13 +124,19 @@ export function RegistrarDescoberta({ category, id, onOpenContent }: { category:
   );
 }
 
+/** Registro iniciado a partir de um item: do catálogo (cópia da campanha) ou de um exemplar que já está num inventário. */
+export type InicialDeDescoberta = { title: string; tipo: string; modelo?: SrdItem; exemplar?: { holder: string; instance: string } };
+const PAPEIS: readonly Papel[] = ['author', 'recipient', 'creator'];
+
 /** Vínculo de um registro que ainda não foi salvo. */
 const NOVO = "__novo__";
 export function EditorConhecimento({
   entry,
   category,
   onDone,
+  inicial,
 }: {
+  inicial?: InicialDeDescoberta;
   entry: Conhecimento | null;
   category: CodexCategoria;
   onDone: (id?:string) => void;
@@ -134,7 +145,7 @@ export function EditorConhecimento({
     api = useCodexApi();
   const carregada = useDefinicao(category, entry?.definitionId, entry?.systemId), semDefinicoes = useDefinicoes().indisponivel;
   const definition = semDefinicoes ? undefined : carregada;
-  const [title, setTitle] = useState(entry?.title ?? ""),
+  const [title, setTitle] = useState(entry?.title ?? inicial?.title.slice(0, 120) ?? ""),
     [text, setText] = useState(deBlocos(entry?.description ?? [])),
     [secret, setSecret] = useState(entry?.secret ?? "");
   const [estadoVital,setEstadoVital]=useState<EstadoVitalidade>(entry?.vitalStatus??"vivo");
@@ -145,7 +156,7 @@ export function EditorConhecimento({
   const created = useRef<{ id: string; version: number }>();
   const [file, setFile] = useState<File>(),
     [removeImage, setRemoveImage] = useState(false);
-  const [fields,setFields]=useState<Record<string,string>>(entry?.fields??{});
+  const [fields,setFields]=useState<Record<string,string>>(entry?.fields??(inicial?{type:inicial.tipo}:{}));
   const [framing,setFraming]=useState<Enquadramento>(entry?.framing??ENQUADRAMENTO_PADRAO);
   const [crop,setCrop]=useState(false),[preview,setPreview]=useState<string>();
   useEffect(()=>{let alive=true,url:string|undefined;if(file){url=URL.createObjectURL(file);setPreview(url);}else if(entry?.imagePath&&api)void api.image(entry.imagePath).then(blob=>{url=URL.createObjectURL(blob);if(alive)setPreview(url);else URL.revokeObjectURL(url);},()=>{});return()=>{alive=false;if(url)URL.revokeObjectURL(url);};},[file,entry?.imagePath,api]);
@@ -172,15 +183,28 @@ export function EditorConhecimento({
     if(adicionados.some(a=>a.linha.id===link))setAdicionados(xs=>xs.filter(a=>a.linha.id!==link));
     else setRemovidos(xs=>[...xs,link]);
   };
+  const bancoDeItens = useBancoDeItens(), novaForma = category === "discovery" && bancoDeItens && !!api?.salvarDescoberta;
+  const capaPadrao = useCapaPadrao(), identidades = useIdentidades();
+  // '', outro tipo, 'item' (imagem do item de origem) ou 'nenhuma'
+  const doItem = entry?.coverItem ?? itemComImagem(inicial?.modelo?.id);
+  const [capaEscolhida, setCapaEscolhida] = useState(entry?.coverType ?? (doItem && (entry?.coverItem || !entry) ? "item" : ""));
+  const capaInicial = useRef(capaEscolhida).current;
+  const [arquivoDaCapa, setArquivoDaCapa] = useState<File>(), [semCapaPropria, setSemCapaPropria] = useState(false);
+  // autoria escolhida nesta edição: id, `null` (desfeita) ou ausente (inalterada)
+  const [pessoas, setPessoas] = useState<Partial<Record<Papel, string | null>>>({});
+  const [destino, setDestino] = useState(""), [semNome, setSemNome] = useState(true), [aparente, setAparente] = useState(""), [operacao] = useState(() => crypto.randomUUID());
   const ehDescoberta = category === "discovery" || category === "item";
   const tipo = ehDescoberta ? normalizarTipo(fields.type) ?? (entry ? tipoDaDescoberta(entry) : undefined) ?? TIPO_PADRAO : "";
-  const capa = ehDescoberta ? imagemDoTipo(tipo) : null;
+  const ehMapa = tipo === "Mapa";
+  const escolha = capaEscolhida === "item" ? { coverItem: doItem } : { coverType: capaEscolhida || undefined };
+  const capaResolvida = ehDescoberta ? capaPadrao.resolver({ tipo, ...escolha }) : null;
+  const capa = capaResolvida && !("arquivo" in capaResolvida) ? "item" in capaResolvida ? capaResolvida.item : capaResolvida.padrao : null;
   const mudouRegistro =
     title !== (entry?.title ?? "") ||
       text !== deBlocos(entry?.description ?? []) ||
       secret !== (entry?.secret ?? "") ||
       !!file ||
-      cargosMudados.length>0 || removeImage || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
+      cargosMudados.length>0 || removeImage || capaEscolhida!==capaInicial || !!arquivoDaCapa || semCapaPropria || Object.keys(pessoas).length>0 || !!destino || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
   const releaseGuard=useUnsavedGuard(origin ?? "secao:compendio", mudouVital || mudouRegistro);
   const save = async () => {
     if (!api || !active || busy) return;
@@ -188,6 +212,7 @@ export function EditorConhecimento({
     setBusy(true);
     setError("");
     try {
+      if (novaForma) { await salvarDescoberta(); return; }
       const alteraVinculos=mudouVital||cargosMudados.length>0||removidos.length>0||adicionados.length>0||Object.values(ligacoes).some(Boolean);
       const atomica=alteraVinculos&&!!api.salvarEdicao&&!!await api.edicaoAtomica?.();
       // Criação sem a 0023: o registro é salvo e os vínculos pendentes são criados em seguida (cancelar antes não cria nada).
@@ -250,6 +275,52 @@ export function EditorConhecimento({
       setBusy(false);
     }
   };
+  const salvarDescoberta = async () => {
+    if (!api?.salvarDescoberta || !active) return;
+    if (file) validarImagemConhecimento(file);
+    const campos = Object.fromEntries(Object.entries({ ...fields, type: entry && !fields.type ? "" : tipo }).filter(([k, v]) => v.trim() && !(PAPEIS as readonly string[]).includes(k) || (ehPapel(k) && v.trim() && !pessoas[k])));
+    const data: EdicaoConhecimento = {
+      category, systemId: entry?.systemId ?? "dnd5e-2014", title, description: paraBlocos(text), secret, fields: campos, framing,
+      sheet: entry?.sheet, registered: entry?.registered, imagePath: removeImage ? undefined : entry?.imagePath,
+    };
+    // o objeto nasce junto com o registro físico; um exemplar já existente é apenas marcado
+    let objeto: ExtraDeDescoberta["object"];
+    if (ehFisico(tipo) && !entry?.objectDefinitionId && !inicial?.exemplar) {
+      const definitionId = idDeObjeto(tipo), magico = tipo === "Item mágico" || tipo === "Artefato", modelo = inicial?.modelo;
+      const { alias: _alias, ...base } = modelo ?? { categoria: magico ? "magico" : "equipamento", raridade: tipo === "Artefato" ? "artifact" : magico ? "uncommon" : "mundano" } as SrdItem;
+      // um documento ou objeto comum entra no inventário pelo que é fisicamente: o título só aparece conforme o conhecimento
+      const generico = modelo?.nome ?? (tipo === "Diário encontrado" ? "Diário" : tipo === "Objeto relevante" ? "Objeto" : tipo);
+      const dados = itemSchema.parse({ ...base, id: definitionId, en: magico ? modelo?.en ?? title.trim() : modelo?.en ?? generico, nome: magico ? title.trim() : generico });
+      objeto = { definitionId, ...(modelo ? { baseId: modelo.id } : {}), definition: dados, sheet: secoesDoItem(dados) };
+    }
+    if (arquivoDaCapa) validarImagemConhecimento(arquivoDaCapa);
+    const extra: ExtraDeDescoberta = { coverType: capaEscolhida && capaEscolhida !== "item" ? capaEscolhida : null, coverItem: capaEscolhida === "item" ? doItem ?? null : null,
+      coverPath: ehMapa && !semCapaPropria ? entry?.coverPath ?? null : null, ...(Object.keys(pessoas).length ? { people: pessoas } : {}), ...(objeto ? { object: objeto } : {}) };
+    const final: ExtraDeDescoberta = { ...extra,
+      ...(inicial?.exemplar ? { attach: inicial.exemplar } : {}),
+      ...(destino && ehFisico(tipo) ? { give: { character: destino, operation: operacao, ...(semNome && ehObjetoMagico(tipo) ? { mask: { nome: aparente.trim() || nomeAparentePadrao(title) } } : {}) } } : {}) };
+    let id = entry?.id ?? created.current?.id ?? null, version = entry?.version ?? created.current?.version ?? 0, imagePath = data.imagePath;
+    if (file || (ehMapa && arquivoDaCapa)) {
+      if (!id) { id = await api.salvarDescoberta(active.campaign.id, null, 0, data, extra); version = 1; created.current = { id, version }; }
+      if (file) imagePath = await api.upload(active.campaign.id, id, file);
+      if (ehMapa && arquivoDaCapa) final.coverPath = await api.upload(active.campaign.id, id, arquivoDaCapa);
+    }
+    id = await api.salvarDescoberta(active.campaign.id, id, version, { ...data, imagePath }, final);
+    // vínculos antigos continuam preservados; só saem os que o mestre removeu aqui
+    for (const link of removidos) await api.unlink(active.campaign.id, link);
+    releaseGuard(); avisarConhecimento(); avisarRegistros(); onDone(id);
+  };
+  const campoDeAutoria = (papel: Papel) => {
+    const opcoes = dados.rows.filter((r) => r.id !== entry?.id && (r.category === "npc" || r.category === "character")).map((r) => ({ id: r.id, title: r.title }));
+    const atual = vinculos.links.find((l) => l.kind === papel && l.outgoing), novo = pessoas[papel];
+    const escolhido = novo ? opcoes.find((o) => o.id === novo) ?? null : novo === undefined && atual ? { id: atual.targetId, title: atual.title } : null;
+    const soltar = () => setPessoas((x) => { const y = { ...x }; if (atual) y[papel] = null; else delete y[papel]; return y; });
+    return <div key={papel} className="vinculo-campo">
+      <ComboboxRegistro rotulo={ROTULO_DO_PAPEL[papel]} icone={UserRound} texto={fields[papel] ?? ""} escolhido={escolhido} opcoes={opcoes} maximo={200} grupo="Personagens cadastrados"
+        onEscolher={(o) => { setPessoas((x) => { const y = { ...x }; if (o.id === atual?.targetId) delete y[papel]; else y[papel] = o.id; return y; }); setFields((x) => ({ ...x, [papel]: "" })); }}
+        onTexto={(t) => { if (escolhido) soltar(); setFields((x) => ({ ...x, [papel]: t })); }}/>
+    </div>;
+  };
   const campo = (f: Campo) => {
     const value = fields[f.id] ?? "", set = (v: string) => setFields((x) => ({ ...x, [f.id]: v }));
     // o tipo sempre tem um valor válido e decide se há posse; um valor antigo é mostrado com o nome atual sem ser regravado
@@ -299,7 +370,7 @@ export function EditorConhecimento({
       </label>
     );
   };
-  const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado && (!f.sePreenchido || !!entry?.fields?.[f.id]) && (!f.banco0026 || comRumor || !!entry?.fields?.[f.id]));
+  const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado && !(f.autoria && novaForma) && (!f.sePreenchido || !!entry?.fields?.[f.id]) && (!f.banco0026 || comRumor || !!entry?.fields?.[f.id]));
   const acoes = <>
       <div className="row">
         <button className="btn-primary" disabled={busy || !title.trim()} onClick={() => void save()}>
@@ -339,7 +410,13 @@ export function EditorConhecimento({
           onArquivo={(f)=>{setFile(f);setRemoveImage(false);setFraming(ENQUADRAMENTO_PADRAO);}}
           onEnquadrar={preview&&!removeImage?()=>setCrop(true):undefined}
           onRemover={()=>{if(file){setFile(undefined);setFraming(entry?.framing??ENQUADRAMENTO_PADRAO);}else setRemoveImage(true);}}/>
-        <small className="muted">Privada. JPEG, PNG ou WebP; até 5 MiB.</small>
+        <small className="muted">{ehDescoberta && ehMapa ? "Esta é a imagem do mapa (privada). A capa vem das imagens padrão." : "Privada. JPEG, PNG ou WebP; até 5 MiB."}</small>
+        {novaForma && <SeletorDeCapa tipo={tipo} escolhida={capaEscolhida} doItem={doItem}
+          onEscolher={(t) => { setCapaEscolhida(t); setArquivoDaCapa(undefined); setSemCapaPropria(true); if (!ehMapa) { setFile(undefined); setRemoveImage(true); } }}/>}
+        {novaForma && ehMapa && <div className="cd-capa-do-mapa">
+          <label>Capa personalizada do mapa<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; setArquivoDaCapa(f); if (f) setSemCapaPropria(false); }}/></label>
+          {entry?.coverPath && !semCapaPropria && !arquivoDaCapa && <p className="muted">Há uma capa personalizada. <button type="button" className="btn-link" onClick={() => setSemCapaPropria(true)}>Remover capa</button></p>}
+        </div>}
       {crop&&preview&&<EditorEnquadramento titulo="Enquadrar imagem" src={preview} inicial={framing} proporcao={1} onCancelar={()=>setCrop(false)} onConfirmar={value=>{setFraming(value);setCrop(false);}}/>}
       </div>
       <div className="cd-editor-grade">
@@ -348,33 +425,40 @@ export function EditorConhecimento({
         <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
       </label>
       {campos.filter((f) => !f.long).map(campo)}
+      {novaForma && papeisDoTipo(tipo).map(campoDeAutoria)}
       {entry&&category==='npc'&&bancoDeNpcs&&<label>Estado<select value={estadoVital} onChange={e=>setEstadoVital(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>}
       </div>
       </div>
-      <CampoNarrativo label="Descrição compartilhada" value={text} maxLength={10000} onChange={setText} rows={dados.rows.filter((r) => r.id !== entry?.id)} />
+      {novaForma && ehFisico(tipo) && !entry && !inicial?.exemplar && <fieldset className="cd-entrega"><legend>Entrega (opcional)</legend>
+        <label>Entregar a<select value={destino} onChange={(e) => setDestino(e.target.value)}><option value="">Entregar depois</option>{identidades.items.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
+        {destino && ehObjetoMagico(tipo) && <label className="cd-check"><input type="checkbox" checked={semNome} onChange={(e) => setSemNome(e.target.checked)}/> Entregar como não identificado</label>}
+        {destino && !ehObjetoMagico(tipo) && <p className="muted">Entra no inventário como o objeto físico. O título e o conteúdo aparecem conforme o conhecimento da Descoberta.</p>}
+        {destino && semNome && ehObjetoMagico(tipo) && <label>Nome aparente<input value={aparente} maxLength={120} placeholder={nomeAparentePadrao(title)} onChange={(e) => setAparente(e.target.value)}/></label>}
+      </fieldset>}
+      <CampoNarrativo label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={setText} rows={dados.rows.filter((r) => r.id !== entry?.id)} />
       <p className="muted">Digite @ para citar um registro; o texto entre colchetes é o que aparece. Linha iniciada por ## vira subtítulo.</p>
       <div className="cd-editor-longos">{campos.filter((f) => f.long).map(campo)}</div>
-      <section className="cd-relations" aria-label="Vínculos">
+      {(!novaForma || linksDoRascunho.some((l) => !(l.outgoing && ehPapel(l.kind)))) && <section className="cd-relations" aria-label="Vínculos">
           <h3>Vínculos</h3>
           <p className="muted">{entry ? "Vínculos só serão gravados ao salvar esta edição. Cancelar preserva os vínculos existentes." : "Os vínculos são gravados junto com o registro, ao salvar."}</p>
           {vinculos.error && <Aviso erro t={vinculos.error} />}
           {/* os que ocupam um campo próprio são removidos no próprio campo, acima */}
           <ListaVinculos
-            links={linksDoRascunho.filter((l) => !vagas.some((v) => v.kind === l.kind && v.outgoing === l.outgoing))}
+            links={linksDoRascunho.filter((l) => !vagas.some((v) => v.kind === l.kind && v.outgoing === l.outgoing) && !(novaForma && l.outgoing && ehPapel(l.kind)))}
             rows={dados.rows}
             onOpenContent={() => {}}
             semAbrir
             controles={{ busy, onRemover: (l) => removerVinculo(l.id, l.title), ...(comCargos && entry ? { onCargo: (l: CodexLink, c: string) => setCargos((x) => ({ ...x, [l.id]: c })) } : {}) }}
           />
-          <NovoVinculoBotao id={idDaPagina} categoria={category} embutido vinculos={{...vinculos,links:linksDoRascunho}} onAdicionar={async(source,target,relation,chosen)=>{
+          {!novaForma && <NovoVinculoBotao id={idDaPagina} categoria={category} embutido vinculos={{...vinculos,links:linksDoRascunho}} onAdicionar={async(source,target,relation,chosen)=>{
             if(chosen.id.startsWith('catalog:')){
               const definitionId=chosen.id.slice('catalog:'.length);
               const definition=await carregarDefinicao('item',definitionId,await api?.definitions?.(active!.campaign.id));
               if(!definition)throw Error('Definição indisponível.');
               setReferencias(rs=>[...rs.filter(r=>r.token!==chosen.id),{token:chosen.id,data:{category:'item',systemId:'dnd5e-2014',definitionId,title:definition.nome,description:[],fields:{},sheet:secoesDaDefinicao(definition),registered:false}}]);
             }
-            setAdicionados(xs=>[...xs,{source,target,relation,linha:{id:'draft:'+crypto.randomUUID(),targetId:chosen.id,title:chosen.title,category:(chosen.category==='catalog-item'?'item':chosen.category) as CodexLink['category'],kind:relation.kind,relation:source===idDaPagina?relation.label:relation.inverse,outgoing:source===idDaPagina,revealed:relation.revealed}}]);}} />
-      </section>
+            setAdicionados(xs=>[...xs,{source,target,relation,linha:{id:'draft:'+crypto.randomUUID(),targetId:chosen.id,title:chosen.title,category:(chosen.category==='catalog-item'?'item':chosen.category) as CodexLink['category'],kind:relation.kind,relation:source===idDaPagina?relation.label:relation.inverse,outgoing:source===idDaPagina,revealed:relation.revealed}}]);}} />}
+      </section>}
       <label>
         Observações privadas do mestre
         <textarea value={secret} maxLength={4000} onChange={(e) => setSecret(e.target.value)} />

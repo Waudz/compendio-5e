@@ -1,6 +1,6 @@
 // Ciclo de vida do encontro (funções puras): configuração original x estado atual, vínculo com o combate, conclusão, restauração e duplicação.
 // A configuração original (`participantes`, nome, descrição) nunca é alterada pelo jogo; o que acontece fica em `estado` e `atual`.
-import { completarLinhas, idLinha, pendenciasLoot, totalDistribuido, type LinhaLoot } from "./loot";
+import { completarLinhas, idLinha, pendenciasLoot, totalDistribuido, type LinhaLoot, participanteSemDescobertas, semDescobertas } from "./loot";
 import { duplicarEncontro, instanciasParaEnviar, novoId, type CriaturaAtual, type Encontro, type EstadoCombate, type EstadoEncontro } from "./combate";
 
 export const ROTULO_ESTADO: Record<EstadoEncontro, string> = { preparado: "Preparado", em_andamento: "Em andamento", em_combate: "Em combate", concluido: "Concluído" };
@@ -81,14 +81,14 @@ export function duplicarEstadoAtual(enc: Encontro): Encontro {
     const id = c.id.startsWith(`${antigo}#`) ? `${novo}${c.id.slice(antigo.length)}` : novoId(); criat.set(c.id, id);
     return { ...resto, participanteId: novo, id };
   });
-  const loot = enc.atual.loot?.map((l): LinhaLoot => {
+  const loot = enc.atual.loot && semDescobertas(enc.atual.loot).map((l): LinhaLoot => {
     const origem = l.origem.tipo === "criatura" ? { tipo: "criatura" as const, criaturaId: criat.get(l.origem.criaturaId) ?? l.origem.criaturaId }
       : l.origem.tipo === "recipiente" ? { tipo: "recipiente" as const, recipienteId: recs.get(l.origem.recipienteId) ?? l.origem.recipienteId } : l.origem;
     return { ...l, origem, id: idLinha(origem, l.lootId) };
   });
   const estado: EstadoEncontro = estadoDe(enc) === "concluido" ? "concluido" : "em_andamento";
-  return { ...enc, id: novoId(), nome: `${enc.nome} (estado atual)`.slice(0, 80), estado, participantes: enc.participantes.map(p => ({ ...p, id: ids.get(p.id)! })),
-    ...(enc.recipientes ? { recipientes: enc.recipientes.map(r => ({ ...r, id: recs.get(r.id)!, itens: r.itens.map(i => ({ ...i })) })) } : {}), atual: { criaturas, ...(loot ? { loot } : {}) } };
+  return { ...enc, id: novoId(), nome: `${enc.nome} (estado atual)`.slice(0, 80), estado, participantes: enc.participantes.map(p => ({ ...participanteSemDescobertas(p), id: ids.get(p.id)! })),
+    ...(enc.recipientes ? { recipientes: enc.recipientes.map(r => ({ ...r, id: recs.get(r.id)!, itens: semDescobertas(r.itens).map(i => ({ ...i })) })) } : {}), ...(enc.recompensas ? { recompensas: semDescobertas(enc.recompensas) } : {}), atual: { criaturas, ...(loot ? { loot } : {}) } };
 }
 /** Aviso para a confirmação de "restaurar": o que continua com os personagens. */
 export const avisoEntregas = (enc: Encontro) => (totalDistribuido(enc) ? ` ${totalDistribuido(enc)} linha(s) de loot já distribuída(s) continuam com os personagens: restaurar não desfaz entregas.` : "");

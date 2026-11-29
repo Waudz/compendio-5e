@@ -9,6 +9,8 @@ export type ItemDaCampanha = {
   item: SrdItem; descricao?: string;
   /** Item não identificado: o ID é um código opaco, sem relação com a definição verdadeira. */
   mascara?: boolean;
+  /** Aparência de documento ou objeto comum: não há identificação mágica. */
+  documento?: boolean;
   /** Somente o mestre recebe: a definição por trás do item não identificado. */
   identificaComo?: string;
 };

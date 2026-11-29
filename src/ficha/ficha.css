@@ -325,8 +325,11 @@
 .carta-na-ficha .carta-corpo { border-top: 0; margin-top: 0; }
 @container (max-width: 520px) {
   .ficha-cabecalho .ficha-retrato .retrato-q, .ficha-cabecalho .ficha-retrato-caixa .retrato-q { width: 104px !important; height: 104px !important; }
-  .ficha-cabecalho .ficha-identidade { grid-template-columns: auto minmax(0, 1fr); row-gap: 2px; }
-  .ficha-cabecalho .ficha-acoes { grid-column: 1 / -1; grid-row: 1; justify-self: end; }
+  /* ações no canto superior direito, ao lado do retrato */
+  .ficha-cabecalho .ficha-identidade { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 10px; row-gap: 2px; }
+  .ficha-cabecalho .ficha-identidade > :first-child { grid-column: 1; grid-row: 1 / span 2; }
+  .ficha-cabecalho .ficha-acoes { grid-column: 2; grid-row: 1; justify-self: end; flex-wrap: wrap; }
+  .ficha-cabecalho .ficha-nomes { grid-column: 2; grid-row: 2; align-self: start; }
   .ficha-cabecalho .ficha-acoes:empty { display: none; }
 }
 .npc-itens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -353,4 +356,8 @@
 .consulta-identidade { display: flex; flex-direction: column; gap: 8px; }
 .consulta-identidade h2 { margin: 6px 0 2px; font-size: 15px; }
 @container (min-width: 640px) { .identidade-topo:has(.campo-retrato) { grid-template-columns: 240px minmax(0, 1fr); } }
-
+.identidade-privacidade > summary { cursor: pointer; font-weight: 600; }
+.ficha-ponto.cheio { background: currentColor; }
+.item-estado { font-size: 11.5px; font-weight: 600; }
+.npc-item-nome { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.npc-item-nome .item-imagem img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }

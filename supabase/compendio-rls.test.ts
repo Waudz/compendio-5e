@@ -400,7 +400,8 @@ describe("Compêndio: conhecimento granular e isolamento", () => {
     expect(await ids(player)).not.toContain("custom-chave");
     expect((await call(other, "codex_definitions_for", cid)).error).toMatch(/sem_permissao/);
     const grant = (user: string, character: string, id: string, mask: Row | null, op = crypto.randomUUID(), campaign = cid) =>
-      as(user, "select public.codex_grant_item($1,$2,$3,2,$4::jsonb,$5)", [campaign, character, id, mask ? JSON.stringify(mask) : null, op]);
+      // sem identificação cada unidade é uma instância própria (0027): este fluxo acompanha uma só
+      as(user, "select public.codex_grant_item($1,$2,$3,$6,$4::jsonb,$5)", [campaign, character, id, mask ? JSON.stringify(mask) : null, op, mask ? 1 : 2]);
     expect((await grant(player, mine, "custom-chave", null)).error).toMatch(/sem_permissao/);
     expect((await grant(other, mine, "custom-chave", null, undefined, otherCampaign)).error).toMatch(/destino_invalido|definicao_inexistente/);
     expect((await grant(master, mine, "custom-nao-existe", null)).error).toMatch(/definicao_inexistente/);
@@ -438,7 +439,7 @@ describe("Compêndio: conhecimento granular e isolamento", () => {
     expect((await call(master, "codex_identify_item", cid, token)).error).toBeUndefined();
     for (const [user, id] of [[player, mine], [uid4, theirs]] as const) {
       sheet = await sheetOf(user, id);
-      expect(sheet.draft.inventory.map((i) => i.itemId)).toEqual(["custom-chave"]);
+      expect(sheet.draft.inventory.map((i) => i.itemId)).toEqual(id === theirs ? ["custom-chave"] : []);
       expect(JSON.stringify(sheet.draft)).not.toContain(token);
       expect(await ids(user)).toContain("custom-chave");
       expect(await ids(user)).not.toContain(token);
@@ -455,7 +456,7 @@ describe("Compêndio: conhecimento granular e isolamento", () => {
     expect((await use(7)).error).toBeUndefined();
     expect((await sheetOf(player, mine)).draft.inventory.some((i) => i.itemId === "custom-pocao")).toBe(false);
     expect(await ids(player)).toContain("custom-pocao");
-    expect(await ids(uid4)).not.toContain("custom-pocao");
+    expect(await ids(uid4)).toContain("custom-pocao");   // 0027: o que um jogador tem identificado é conhecido pela campanha
   });
   it("item personalizado chega a quem não o possui somente com identificação completa; vínculo não expõe ficha privada alheia", async () => {
     expect((await as(master, "select public.codex_definition_save($1,'item','custom-anel',0,null,$2::jsonb,$3::jsonb)", [cid, JSON.stringify({ definition: { id: "custom-anel", nome: "Anel" } }), JSON.stringify(SHEET)])).error).toBeUndefined();

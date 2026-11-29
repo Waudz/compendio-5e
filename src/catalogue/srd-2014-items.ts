@@ -107,6 +107,16 @@ export const srdItemRef = (id: string): ContentRef => ({ sourceId: SRD_2014_SOUR
 export function srdItem(id: string): SrdItem | undefined {
   return itemDaCampanha(id)?.item ?? srdItemPadrao(id);
 }
+/** Qual definição dá os números do exemplar: a própria, quando tem arma ou armadura; senão a base mundana dele. */
+export function idDasRegras(e: { itemId: string; baseItemId?: string }): string {
+  const d = srdItem(e.itemId);
+  return d?.arma || d?.armadura || !e.baseItemId ? e.itemId : srdItem(e.baseItemId) ? e.baseItemId : e.itemId;
+}
+/** O item como as regras o enxergam: com base mundana, usa os números dela e o nome do próprio exemplar. */
+export function itemParaRegras(e: { itemId: string; baseItemId?: string }): SrdItem | undefined {
+  const id = idDasRegras(e), d = srdItem(id), proprio = id === e.itemId ? undefined : srdItem(e.itemId);
+  return d && proprio ? { ...d, nome: proprio.nome } : d;
+}
 /** Somente o catálogo global, sem as definições da campanha. */
 export function srdItemPadrao(id: string): SrdItem | undefined {
   srdItemsCatalogue();

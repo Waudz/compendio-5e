@@ -1,12 +1,16 @@
 /** Campos narrativos opcionais (só o nome é obrigatório). Vínculos entre registros usam IDs na tabela de relações. */
 import type { CodexCategoria } from './conhecimento';
 
-export type Campo = { id: string; label: string; long?: boolean; opcoes?: readonly string[]; ajuda?: string; /** Só é gravado com a 0026. */ banco0026?: boolean; /** No formulário só quando já está preenchido. */ sePreenchido?: boolean; /** Fora do formulário; o valor antigo é preservado e continua visível a quem já o via. */ legado?: boolean };
+export type Campo = { /** Autoria: apresentada e editada à parte. */ autoria?: boolean; id: string; label: string; long?: boolean; opcoes?: readonly string[]; ajuda?: string; /** Só é gravado com a 0026. */ banco0026?: boolean; /** No formulário só quando já está preenchido. */ sePreenchido?: boolean; /** Fora do formulário; o valor antigo é preservado e continua visível a quem já o via. */ legado?: boolean };
 import { TIPOS_DESCOBERTA } from './tiposDescoberta';
 const historia: Campo = { id: 'history', label: 'História', long: true };
 const descoberta: Campo[] = [
   { id: 'nickname', label: 'Nome provisório', ajuda: 'Como os jogadores a chamam enquanto o nome continua oculto.' },
   { id: 'type', label: 'Tipo de descoberta', opcoes: TIPOS_DESCOBERTA },
+  // texto livre de autoria: o formulário tem um campo próprio, que aceita também um registro existente
+  { autoria: true, sePreenchido: true, id: 'author', label: 'Escrito por' },
+  { autoria: true, sePreenchido: true, id: 'recipient', label: 'Endereçado a' },
+  { autoria: true, sePreenchido: true, id: 'creator', label: 'Criado por' },
   { sePreenchido: true, id: 'provisional', label: 'Descrição provisória', long: true },
   { sePreenchido: true, id: 'origin', label: 'Origem' },
   { sePreenchido: true, id: 'context', label: 'Contexto', long: true },

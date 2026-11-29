@@ -1,6 +1,6 @@
 // Lógica do rastreador de iniciativa e dos encontros preparados: pura, sem cálculo de regras de D&D e sem React; CA é só um dado opcional de exibição.
 // Comportamento reaproveitado do Compêndio 1.0 (js/iniciativa.js): ordem por iniciativa, turno e rodada, dano/cura limitados ao PV máximo, remoção e limpeza.
-import { lerItensLoot, lerLinhasLoot, lerRecipientes, type ItemLoot, type LinhaLoot, type Recipiente } from "./loot";
+import { lerItensLoot, lerLinhasLoot, lerRecipientes, participanteSemDescobertas, semDescobertas, type ItemLoot, type LinhaLoot, type Recipiente } from "./loot";
 export type Lado = "aliado" | "inimigo" | "neutro";
 /** Referência opcional a um conteúdo do catálogo ou da campanha (guardada por id estável, nunca por nome). */
 /** `npc`: NPC com ficha de criatura (estado persistente na identidade dele). Com ficha de personagem, ele entra como `personagem`. */
@@ -122,7 +122,7 @@ export function definirDescricao(enc: Encontro, descricao: string): Encontro {
   const d = textoOpc(descricao, 2000); return d ? { ...resto, descricao: d } : resto;
 }
 /** Cópia independente (novos ids) com nome "… (cópia)". */
-export const duplicarEncontro = (enc: Encontro): Encontro => ({ id: novoId(), nome: `${enc.nome} (cópia)`.slice(0, 80), ...(enc.descricao ? { descricao: enc.descricao } : {}), ...(enc.recompensas?.length ? { recompensas: enc.recompensas.map(i => ({ ...i })) } : {}), ...(enc.recipientes?.length ? { recipientes: enc.recipientes.map(r => ({ ...r, id: novoId(), itens: r.itens.map(i => ({ ...i })) })) } : {}), participantes: enc.participantes.map(p => ({ ...structuredClone(p), id: novoId() })) });
+export const duplicarEncontro = (enc: Encontro): Encontro => ({ id: novoId(), nome: `${enc.nome} (cópia)`.slice(0, 80), ...(enc.descricao ? { descricao: enc.descricao } : {}), ...(enc.recompensas?.length ? { recompensas: semDescobertas(enc.recompensas).map(i => ({ ...i })) } : {}), ...(enc.recipientes?.length ? { recipientes: enc.recipientes.map(r => ({ ...r, id: novoId(), itens: semDescobertas(r.itens).map(i => ({ ...i })) })) } : {}), participantes: enc.participantes.map(p => ({ ...participanteSemDescobertas(structuredClone(p)), id: novoId() })) });
 export function renomearEncontro(enc: Encontro, nome: string): Encontro { const n = nome.trim(); return n && n.length <= 80 ? { ...enc, nome: n } : enc; }
 /** Configuração efetiva de uma instância; o número permanece estável dentro do grupo. */
 export function configurarCriatura(p: ParticipanteEncontro, n: number): PersonalizacaoCriatura {

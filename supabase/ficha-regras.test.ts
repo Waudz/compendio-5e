@@ -90,15 +90,16 @@ describe("itens e concessões também são restritos na API", () => {
     percorrer(personagem.classes);
     expect(iniciais.size).toBeGreaterThan(20);
     expect([...iniciais].filter(x => !jogadorPodeAdicionar(x))).toEqual([]);
-    expect(doBanco).toContain("potion-of-healing-common");
+    expect(doBanco).not.toContain("potion-of-healing-common");   // poção é mágica: só o mestre entrega (0027)
     expect(doBanco).not.toContain("potion-of-healing-greater");
     expect((await as(db, U.bia, "select * from private_ficha.itens_livres")).error).toMatch(/permission denied/);
   });
 
   it("o jogador não cria ficha com item raro nem o acrescenta depois; o mestre entrega, e o jogador pode gastar", async () => {
     expect((await criar(U.bia, ficha({ inventory: [item("a", "potion-of-healing-greater")] }))).error).toMatch(/item_nao_autorizado/);
-    const pc = await id(criar(U.bia, ficha({ inventory: [item("a", "potion-of-healing-common", 2)] })));
-    const raro = [item("a", "potion-of-healing-common", 2), item("b", "potion-of-healing-greater", 2)];
+    expect((await criar(U.bia, ficha({ inventory: [item("a", "potion-of-healing-common", 2)] }))).error).toMatch(/item_nao_autorizado/);
+    const pc = await id(criar(U.bia, ficha({ inventory: [item("a", "abacus", 2)] })));
+    const raro = [item("a", "abacus", 2), item("b", "potion-of-healing-greater", 2)];
     expect((await salvar(U.bia, pc, { inventory: raro })).error).toMatch(/item_nao_autorizado/);
     expect((await salvar(U.ana, pc, { inventory: raro })).error).toBeUndefined();
     expect((await salvar(U.bia, pc, { inventory: [raro[0], { ...raro[1], quantity: 1 }] })).error).toBeUndefined();

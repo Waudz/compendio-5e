@@ -9,10 +9,12 @@ import { RetratoQuadrado } from '../RetratoCombate';
 import { deBlocos } from '../registros';
 import { imagemDoItem, imagemDoMonstro } from '../ficha/imagensCatalogo';
 import { CAMPOS, type Campo } from './campos';
-import { imagemDoTipo } from './imagensDescoberta';
-import { grupoDaDescoberta, tipoDaDescoberta } from './tiposDescoberta';
+import { useCapaPadrao } from './imagensDaCampanha';
+import { DescobertasRelacionadas, citaRegistro, ehDescobertaDoVinculo } from './descobertasRelacionadas';
+import { identidadeSpec, registroSpec } from './navegacao';
+import { ehPapel, grupoDaDescoberta, ROTULO_DO_PAPEL, tipoDaDescoberta, type Papel } from './tiposDescoberta';
 import { objetoDe, temPosse } from './PosseDaDescoberta';
-import { useCodexApi, type CodexLink, type Conhecimento } from './conhecimento';
+import { useCodexApi, useConhecimento, type CodexLink, type Conhecimento } from './conhecimento';
 import { ImagemConhecida } from './RegistrosCampanha';
 import { ListaVinculos } from './Vinculos';
 import { DetalheItem } from './DetalheItem';
@@ -21,7 +23,7 @@ import { mesmasSecoes } from './ficha';
 import { nomesRegistro, type LinhaCompendio } from './consulta';
 import { Carta, FatosCarta, type Fato } from './Carta';
 import { separarVinculos } from './relacoes';
-import { TextoNarrativo } from './referencias';
+import { BotaoReferencia, TextoNarrativo } from './referencias';
 import type { TabSpec } from '../workspace';
 
 function Posse({ id, versao, children }: { id: string; versao: unknown; children: (nomes: string) => ReactNode }) {
@@ -37,22 +39,38 @@ function Posse({ id, versao, children }: { id: string; versao: unknown; children
   return data.length ? <>{children(data.map(x => x.title).join(', '))}</> : null;
 }
 
+/** A capa que este registro mostra; nulo quando não há imagem (o cabeçalho não reserva espaço). */
+function useCapaDoRegistro(entry: Conhecimento) {
+  const capas = useCapaPadrao();
+  if (entry.category !== 'discovery' && entry.category !== 'item') return undefined;
+  const catalogo = entry.category === 'item' && entry.imageDefinitionId && entry.systemId === 'dnd5e-2014' ? imagemDoItem(entry.imageDefinitionId) : null;
+  const capa = capas.resolver({ ...entry, tipo: tipoDaDescoberta(entry) });
+  // um item registrado do catálogo continua mostrando a própria imagem, salvo escolha em contrário
+  return catalogo && !entry.coverType && (!capa || 'padrao' in capa) ? { item: catalogo } : capa;
+}
+
 export function ImagemRegistro({ entry, tamanho, ampliar }: { entry: Conhecimento; tamanho: number; ampliar?: boolean }) {
+  const capa = useCapaDoRegistro(entry);
   // o título vem da mesma projeção da imagem: na prévia e para o jogador é o nome público
   const titulo = ampliar ? entry.title : undefined;
+  if (capa !== undefined) {
+    if (capa && 'arquivo' in capa) return <ImagemConhecida path={capa.arquivo} framing={capa.framing} tamanho={tamanho} ampliar={titulo}/>;
+    // a imagem padrão do tipo é só uma capa: não se amplia como se fosse o mapa ou o documento da campanha
+    const src = capa ? 'item' in capa ? capa.item : capa.padrao : null;
+    return <RetratoQuadrado src={src} icone={src ? undefined : CircleHelp} tamanho={tamanho} ampliar={capa && 'item' in capa ? titulo : undefined}/>;
+  }
   if (entry.imagePath) return <ImagemConhecida path={entry.imagePath} framing={entry.framing} tamanho={tamanho} ampliar={titulo}/>;
-  const catalogo = !entry.imageDefinitionId || entry.systemId !== 'dnd5e-2014' ? null
-    : entry.category === 'monster' ? imagemDoMonstro(entry.imageDefinitionId) : entry.category === 'item' ? imagemDoItem(entry.imageDefinitionId) : null;
-  // a imagem padrão do tipo é só uma capa: não se amplia como se fosse o mapa ou o documento da campanha
-  const capa = !catalogo && (entry.category === 'discovery' || entry.category === 'item') ? imagemDoTipo(tipoDaDescoberta(entry)) : null;
-  return <RetratoQuadrado src={catalogo ?? capa} icone={catalogo || capa ? undefined : CircleHelp} tamanho={tamanho} ampliar={capa ? undefined : titulo}/>;
+  const catalogo = !entry.imageDefinitionId || entry.systemId !== 'dnd5e-2014' ? null : entry.category === 'monster' ? imagemDoMonstro(entry.imageDefinitionId) : null;
+  return <RetratoQuadrado src={catalogo} icone={catalogo ? undefined : CircleHelp} tamanho={tamanho} ampliar={titulo}/>;
 }
 
 /** Campos curtos que formam a linha abaixo do nome. */
 const LINHA: Record<string, string[]> = { npc: ['race'], monster: ['classification'], location: ['type', 'region'], organization: ['type'], discovery: ['type'], item: ['type'] };
+const PAPEIS: readonly Papel[] = ['author', 'recipient', 'creator'];
 
-export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links, rows, trilha, topo, acoes, privado, complemento, onOpenContent }: {
+export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links, rows, trilha, topo, acoes, privado, complemento, estado, onOpenContent }: {
   complemento?: ReactNode;
+  /** Estado de conhecimento (só o mestre), logo abaixo do cabeçalho. */ estado?: ReactNode;
   entry: Conhecimento;
   versaoPosse?: unknown;
   mostrarPosse: boolean;
@@ -67,16 +85,27 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const campo = (id: string) => campos.find(f => f.id === id);
   const valor = (id: string) => (campo(id) ? entry.fields?.[id]?.trim() : '') || '';
   const { vagas } = separarVinculos(entry.category, links);
+  const { items } = useConhecimento();
+  const capaDoRegistro = useCapaDoRegistro(entry);
   const noLinha = LINHA[entry.category] ?? [];
   const descoberta = entry.category === 'discovery' || entry.category === 'item';
   const tipo = descoberta ? tipoDaDescoberta(entry) : undefined;
   const linha = noLinha.map(id => id === 'type' && descoberta ? tipo ?? '' : valor(id)).filter(Boolean).join(' · ');
   const apelido = valor('nickname');
-  const curtos = campos.filter(f => !f.long && f.id !== 'nickname' && (privado || f.id !== 'knownName') && !noLinha.includes(f.id));
+  const curtos = campos.filter(f => !f.long && !f.autoria && f.id !== 'nickname' && (privado || f.id !== 'knownName') && !noLinha.includes(f.id));
   const fatos: Fato[] = [];
+  const descobertaPropria = entry.category === 'discovery' || entry.category === 'item';
   for (const f of curtos) {
     // A relação não duplica o mesmo destino em um fato e na lista de relacionados.
     if (!vagas.some(v=>v.campo===f.id) && valor(f.id)) fatos.push({ k:f.id,rotulo:f.label,valor:valor(f.id) });
+  }
+  // autoria: o registro escolhido (clicável) ou o texto livre; a menção a um registro oculto nunca chega ao jogador
+  for (const papel of PAPEIS) {
+    const link = descobertaPropria ? links.find(l => l.kind === papel && l.outgoing) : undefined, texto = valor(papel);
+    if (link) {
+      const spec = link.category === 'character' ? identidadeSpec(link.targetId, link.title) : registroSpec(link.targetId, link.title);
+      fatos.push({ k: papel, rotulo: ROTULO_DO_PAPEL[papel], valor: <BotaoReferencia spec={spec} onAbrir={onOpenContent}>{link.title}</BotaoReferencia> });
+    } else if (texto) fatos.push({ k: papel, rotulo: ROTULO_DO_PAPEL[papel], valor: texto });
   }
   // estado vital: o jogador só o recebe se revelado; 'desconhecido' é um valor, não a falta de informação
   if (entry.category === 'npc' && entry.vitalStatus && entry.vitalStatus!=='vivo') fatos.push({ k: 'vitalStatus', rotulo: 'Estado', valor: <RotuloVital estado={entry.vitalStatus}/> });
@@ -85,7 +114,8 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const textoHabitantes = valor('inhabitants');
   const criatura = entry.category === 'monster';
   const membros = entry.category === 'organization' ? links.filter(l => !l.outgoing && (l.kind === 'member' || l.kind === 'leader')) : [];
-  const outros = links.filter(l => !membros.includes(l));
+  // numa Descoberta, a autoria já está nos campos; nos demais registros, as Descobertas têm uma seção própria e recolhida
+  const outros = links.filter(l => !membros.includes(l) && (descobertaPropria ? !(l.outgoing && ehPapel(l.kind)) : !ehDescobertaDoVinculo(l)));
   // O jogador com identificação completa de um item recebe o ID e vê o mesmo componente da definição.
   const carregada = useDefinicao(entry.category, privado || criatura ? undefined : entry.definitionId, entry.systemId);
   // Se a campanha personalizou a definição, vale a ficha liberada pelo servidor, nunca o original do catálogo.
@@ -95,18 +125,19 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   // posse: só para objetos; o mestre a vê sempre, o jogador quando o servidor a entrega
   const comPosse = mostrarPosse && descoberta && (privado ? temPosse(entry) && !!objetoDe(entry) : entry.category === 'item' || entry.category === 'discovery');
   const mapaSemImagem = tipo === 'Mapa' && !entry.imagePath;
-  const mostrar = !!(fatos.length || descricao || longos.length || textoHabitantes || secoes.length || definicao || links.length || (privado && entry.secret?.trim()) || comPosse || tipo === 'Mapa');
+  const mostrar = !!(items.some(e => (e.category === 'discovery' || e.category === 'item') && e.id !== entry.id && citaRegistro(e, entry.id)) || fatos.length || descricao || longos.length || textoHabitantes || secoes.length || definicao || links.length || (privado && entry.secret?.trim()) || comPosse || tipo === 'Mapa');
   return <Carta trilha={trilha ?? nomesRegistro[entry.category]} topo={topo} acoes={acoes} nome={entry.title}
     alcunha={apelido && apelido !== entry.title ? apelido : null} linha={linha || (criatura ? null : entry.category === 'npc' ? null : nomesRegistro[entry.category])}
     formato={entry.category === 'location' ? 'panorama' : entry.category === 'organization' ? 'simbolo' : 'retrato'}
-    retratoGrande={entry.category === 'npc' || criatura}
-    imagem={<ImagemRegistro entry={entry} tamanho={entry.category === 'npc' || criatura ? 300 : 200} ampliar/>}>
-    {mostrar && <>
+    imagem={capaDoRegistro === null ? undefined : <ImagemRegistro entry={entry} tamanho={128} ampliar/>}>
+    {(mostrar || !!estado) && <>
+      {estado}
       <FatosCarta fatos={fatos}/>
-      {comPosse && <Posse id={entry.id} versao={versaoPosse}>{nomes => <p>Com: {nomes}</p>}</Posse>}
+      {comPosse && <Posse id={entry.id} versao={versaoPosse}>{nomes => <p>Em posse de {nomes}</p>}</Posse>}
       {tipo === 'Mapa' && (mapaSemImagem
-        ? privado && <p className="muted">Capa ilustrativa: o mapa desta campanha ainda não foi enviado. Use Editar para adicionar a imagem.</p>
-        : <p className="muted">Selecione a imagem para abrir o mapa: é possível ampliar, arrastar, ajustar à tela e usar a tela cheia.</p>)}
+        ? privado && <p className="muted">O mapa desta campanha ainda não foi enviado. Use Editar para adicionar a imagem.</p>
+        : <section aria-label="Mapa" className="cd-mapa"><h2>Mapa</h2><ImagemConhecida path={entry.imagePath!} framing={entry.framing} tamanho={320} ampliar={entry.title}/>
+            <p className="muted">Selecione para abrir: é possível ampliar, arrastar, ajustar à tela e usar a tela cheia.</p></section>)}
       {descricao && (grupoDaDescoberta(tipo) === 'Documentos' ? <section aria-label="Conteúdo"><h2>Conteúdo</h2>{texto(descricao)}</section> : texto(descricao))}
       {longos.map(f => !privado && f.id === 'rumor' ? <div key={f.id}>{texto(valor(f.id))}</div> : <section key={f.id}><h2>{f.label}</h2>{texto(valor(f.id))}</section>)}
       {textoHabitantes && <section aria-label="Sobre os habitantes">
@@ -125,6 +156,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
         <h2>Registros relacionados</h2>
         <ListaVinculos links={outros} rows={rows} onOpenContent={onOpenContent}/>
       </section>}
+      <DescobertasRelacionadas id={entry.id} links={links} items={items} onOpenContent={onOpenContent}/>
       {privado && !!entry.secret?.trim() && <section className="cd-private"><h2>Observações privadas do mestre</h2><p className="cd-texto">{entry.secret}</p></section>}
     </>}
     {complemento}

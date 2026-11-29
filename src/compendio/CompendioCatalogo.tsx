@@ -13,7 +13,7 @@ import {garantirSistemaDnd5e2014,sistemaDnd5e2014} from '../catalogue/sistemas/d
 import dadosPersonagem from '../criador/data/character-2014.json';
 import type {ConsultaRegra} from '../catalogue/sistemas/dnd5e-2014/categorias-consulta';
 import {raridadeRotulo} from '../catalogue/srd-2014-items';
-import {jogadorPodeAdicionar} from '../catalogue/disponibilidade';
+import {useVisibilidadeDeItens} from './dadosDaCampanha';
 import {imagemDoItem,imagemDoMonstro} from '../ficha/imagensCatalogo';
 import type {TabSpec} from '../workspace';
 import {itemSpec} from './DetalheItem';
@@ -21,7 +21,7 @@ import {aplicarDaCampanha,useDefinicoes} from './definicoes';
 import {CriarDefinicao} from './EditorDefinicao';
 import {indexar} from '../catalogue/nucleo/busca';
 import {EsqueletoLista} from './Esqueleto';
-import {useConhecimento,itemConhecido} from './conhecimento';
+import {useConhecimento} from './conhecimento';
 import {regraSpec,monstroSpec,registroSpec} from './navegacao';
 import {CabecalhoCategoria,FerramentasCategoria,CartoesCategoria} from './ComponentesCategoria';
 import {useAbrirConsulta} from './ConsultaCarta';
@@ -44,13 +44,16 @@ export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVolt
  const [saber,setSaber]=useState<FiltroDeConhecimento>(pref?.saber??'todos');
  useEffect(()=>{cache.set(key,{cat:catId,query,filters,order,view,limit,saber});},[key,catId,query,filters,order,view,limit,saber]);
  const padrao=loaded.cat===cat?loaded.index:indiceDisponivel(cat),error=loaded.cat===cat?loaded.error:undefined;
+ const visibilidade=useVisibilidadeDeItens();
  const definicoes=useDefinicoes(),tipo=cat.id==='itens'?'item' as const:cat.id==='monstros'?'monster' as const:undefined;
  const index=useMemo(()=>padrao&&tipo&&definicoes.lista.some(d=>d.kind===tipo)?indexar(cat,aplicarDaCampanha(tipo,padrao.itens as {id:string}[],definicoes.lista)):padrao,[padrao,tipo,definicoes.lista]);
- const results=useMemo(()=>index?consultar(index,{texto:query,filtros:filters,ordenar:order||undefined} as Consulta).filter(x=>cat.id==='monstros'?active?.role==='mestre':cat.id!=='itens'||active?.role==='mestre'||jogadorPodeAdicionar(cat.idDe(x))||itemConhecido(knowledge.items,cat.idDe(x))):[],[index,query,filters,order,cat,knowledge.items,active?.role]);
+ const results=useMemo(()=>index?consultar(index,{texto:query,filtros:filters,ordenar:order||undefined} as Consulta).filter(x=>cat.id==='monstros'?active?.role==='mestre':cat.id!=='itens'||visibilidade.podeVer(cat.idDe(x))):[],[index,query,filters,order,cat,knowledge.items,active?.role,visibilidade]);
  const rowsBase=results.map(item=>{const id=cat.idDe(item),title=cat.nomeDe(item);const entry=cat.id==='monstros'?knowledge.items.find(e=>e.category==='monster'&&e.systemId==='dnd5e-2014'&&e.definitionId===id):undefined;return {id,title:entry?.title??title,entry,subtitle:cat.subtituloDe(item),resumo:cat.id==='monstros'?undefined:cat.resumoDe?.(item),legenda:cat.id==='monstros'?cat.subtituloDe(item):undefined,category:cat.id,body:cat.corpoDe?.(item)??'',image:cat.id==='itens'?imagemDoItem(id):cat.id==='monstros'?imagemDoMonstro(id):null,spec:entry?registroSpec(entry.id,entry.title):cat.id==='itens'?itemSpec(id,title):cat.id==='magias'?{kind:'magia' as const,ref:id,title}:cat.id==='monstros'?regraSpec('bestiario',id,title):regraSpec(cat.id,id,title),ficha:cat.id==='monstros'&&active?.role==='mestre'&&!previa?monstroSpec(id,title):undefined};});
  const customs=cat.id==='monstros'&&active?.role==='mestre'&&index&&!Object.values(filters).some(Boolean)?knowledge.items.filter(e=>e.category==='monster'&&e.systemId==='dnd5e-2014'&&!index.itens.some(x=>cat.idDe(x)===e.definitionId)&&[e.title,deBlocos(e.description??[])].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase())).map(e=>({id:e.id,title:e.title,subtitle:'Registro personalizado',category:'monster',body:deBlocos(e.description??[]),entry:e,spec:registroSpec(e.id,e.title)})):[];
- const filtraSaber=cat.id==='monstros'&&!previa&&active?.role==='mestre';
- const allRows=[...rowsBase,...customs].filter(r=>!filtraSaber||passaNoConhecimento(saber,r.entry));
+ // itens têm só dois estados (conhecido ou desconhecido); as criaturas seguem os registros da campanha
+ const filtraItens=cat.id==='itens'&&visibilidade.banco&&visibilidade.mestre;
+ const filtraSaber=filtraItens||(cat.id==='monstros'&&!previa&&active?.role==='mestre');
+ const allRows=[...rowsBase,...customs].filter(r=>!filtraSaber||(filtraItens?saber==='todos'||visibilidade.conhecido(r.id)===(saber==='conhecidos'):passaNoConhecimento(saber,r.entry)));
  const rows=allRows.slice(0,limit);const total=allRows.length;
  const pesquisar=(q:string)=>{setQuery(q);setLimit(PAGINA);};
  const ativos=Object.values(filters).filter(v=>v!==''&&v!==false).length;

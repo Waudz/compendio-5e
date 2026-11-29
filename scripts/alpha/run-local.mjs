@@ -253,25 +253,44 @@ try {
     assert.equal((await ok(`/rest/v1/character_sheets?character_id=eq.${character.character_id}`, {token: m}))[0].draft.nome, 'Updated');
   });
   await check('sheet rules (0013): campaign coins are master-only, restricted items and grants are refused for players, presentation is automatic', async () => {
+    checkpoint = 'sheet rules (0013) assertion 1';
     await ok(`/rest/v1/campaigns?id=eq.${a}`, {token: m, method: 'PATCH', body: {enabled_coins: ['cp', 'sp', 'gp']}});
+    checkpoint = 'sheet rules (0013) assertion 2';
     assert.deepEqual((await ok(`/rest/v1/campaigns?id=eq.${a}&select=enabled_coins`, {token: p}))[0].enabled_coins, ['cp', 'sp', 'gp']);
+    checkpoint = 'sheet rules (0013) assertion 3';
     const denied = await api(`/rest/v1/campaigns?id=eq.${a}`, {token: p, method: 'PATCH', body: {enabled_coins: ['pp']}});
+    checkpoint = 'sheet rules (0013) assertion 4';
     assert.ok(!denied.ok || denied.data.length === 0, 'player must not change coins');
     const item = (itemId, quantity) => ({id: itemId, itemId, quantity, equipped: false, origin: 'acquired'});
     const sheetOf = async token => (await ok(`/rest/v1/character_sheets?character_id=eq.${character.character_id}`, {token}))[0];
     const save = async (token, patch) => { const cur = await sheetOf(token); return api('/rest/v1/rpc/save_guided_character', {token, method: 'POST', body: {p_id: character.character_id, p_expected_revision: cur.revision, p_draft: {...cur.draft, ...patch, _protocolo: 2}}}); };
-    assert.ok((await save(p, {inventory: [item('potion-of-healing-common', 1)]})).ok);
+    checkpoint = 'sheet rules (0013) assertion 5';
+    assert.ok((await save(p, {inventory: [item('longsword', 1)]})).ok, 'player can add mundane equipment');
+    assert.equal((await save(p, {inventory: [item('potion-of-healing-common', 1)]})).ok, false, '0027: common healing potion requires master grant');
+    assert.equal((await save(p, {inventory: [item('potion-of-climbing', 1)]})).ok, false, '0027: climbing potion requires master grant');
+    checkpoint = 'sheet rules (0013) assertion 6';
     assert.equal((await save(p, {inventory: [item('potion-of-healing-greater', 1)]})).ok, false);
+    checkpoint = 'sheet rules (0013) assertion 7';
     assert.equal((await save(p, {inventory: [item('potion-of-healing-greater', 7), {...item('potion-of-healing-greater', -7), id: 'offset'}]})).ok, false, 'offsetting quantities must be refused');
+    checkpoint = 'sheet rules (0013) assertion 8';
     await ok(`/rest/v1/notes?id=eq.${character.character_id}`, {token: p, method: 'PATCH', body: {meta: {guiado: true, identidadePublica: {settings: {imageUrl: null, title: 'OLD-SECRET', name: {mode: 'real'}, surname: {mode: 'hidden', customValue: 'HIDDEN-SECRET'}, race: {mode: 'hidden'}, characterClass: {mode: 'hidden'}, description: ''}, card: {imageUrl: null, title: '', name: null, surname: null, race: null, characterClass: null, description: ''}}}}});
+    checkpoint = 'sheet rules (0013) assertion 9';
     assert.ok(!/OLD-SECRET|HIDDEN-SECRET/.test(JSON.stringify(await ok(`/rest/v1/notes?id=eq.${character.character_id}`, {token: m}))), 'hidden text must never be stored in the campaign-readable row');
+    checkpoint = 'sheet rules (0013) assertion 10';
     assert.equal((await save(p, {play: {concedidos: [{id: 'g', tipo: 'talento', nome: 'X', origem: 'Y'}]}})).ok, false);
+    checkpoint = 'sheet rules (0013) assertion 11';
     assert.ok((await save(m, {inventory: [item('potion-of-healing-greater', 1)], name: 'Renamed by master', level: 4})).ok);
+    checkpoint = 'sheet rules (0013) assertion 12';
     const [shown] = await ok(`/rest/v1/notes?id=eq.${character.character_id}`, {token: p});
+    checkpoint = 'sheet rules (0013) assertion 13';
     assert.equal(shown.visibility, 'campaign');
+    checkpoint = 'sheet rules (0013) assertion 14';
     assert.equal(shown.meta.identidadePublica.card.name, 'Renamed by master');
+    checkpoint = 'sheet rules (0013) assertion 15';
     assert.equal(shown.meta.identidadePublica.card.level, '4');
+    checkpoint = 'sheet rules (0013) assertion 16';
     assert.ok(!JSON.stringify(shown).includes('potion-of-healing'));
+    checkpoint = 'sheet rules (0013) assertion 17';
     assert.deepEqual(await ok(`/rest/v1/notes?id=eq.${character.character_id}`, {token: o}), []);
   });
   const state = {combatentes: [{id: 'fixture-enemy', nome: 'Fixture', lado: 'inimigo', iniciativa: 12, pvMax: 20, pv: 20}], turno: 'fixture-enemy', rodada: 1};
@@ -342,9 +361,9 @@ try {
   await check('vital state and inventory operations are atomic, idempotent and authorized (0014)', async () => {
     const id = character.character_id;
     const sheetOf = async token => (await ok(`/rest/v1/character_sheets?character_id=eq.${id}&select=draft,revision,vitals_version`, {token}))[0];
-    // the owner prepares hit points and an inventory through the ordinary full save
-    const start = await sheetOf(p);
-    await ok(`/rest/v1/character_sheets?character_id=eq.${id}`, {token: p, method: 'PATCH', body: {draft: {...start.draft, inventory: [{id: 'pocao', itemId: 'potion-of-healing-common', quantity: 2, equipped: false, origin: 'acquired'}]}}});
+    // 0027: magical consumables are supplied by the master, not self-granted by the player.
+    const start = await sheetOf(m);
+    await rpc('save_guided_character', m, {p_id: id, p_expected_revision: start.revision, p_draft: {...start.draft, _protocolo: 2, inventory: [{id: 'pocao', itemId: 'potion-of-healing-common', quantity: 2, equipped: false, origin: 'acquired'}]}});
     const before = await sheetOf(p);
     const op = crypto.randomUUID();
     const set = await rpc('alterar_vitais', m, {p_character_id: id, p_acao: {tipo: 'definir', valor: 9, maximo: 20}, p_operacao: op});
