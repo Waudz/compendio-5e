@@ -5,7 +5,10 @@ import { evaluateAdvancements, type Advancement } from './character-advancement'
 export type StableChoice = { id: string; optionIds: string[] };
 export type ChoiceDefinition = { id: string; count: number; options: { id: string; grants: Grant[] }[] };
 export type CatalogOption = Omit<Option, 'choices'> & { choices?: ChoiceDefinition[] };
-export type InventoryEntry = { id: string; itemId: string; quantity: number; equipped: boolean; origin: 'starting' | 'acquired'; customName?: string };
+export type InventoryEntry = { id: string; itemId: string; quantity: number; equipped: boolean; origin: 'starting' | 'acquired'; customName?: string;
+  /** Base mundana de um item mágico: ataque, dano e CA continuam valendo (0027). */ baseItemId?: string;
+  /** Marca do exemplar ligado a uma Descoberta; viaja com a instância (0027). */ objectId?: string;
+  /** Sintonizado com ESTE personagem; só muda pela operação própria (0027). */ attuned?: boolean };
 export type CharacterDraft = {
   id: string; name: string; ruleset: '5e-2014'; catalogueVersion: string;
   baseAbilities: Abilities; raceId: string; backgroundId: string; classId: string;

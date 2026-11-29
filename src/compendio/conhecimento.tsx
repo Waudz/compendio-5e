@@ -40,6 +40,10 @@ export type Conhecimento = {
   knowledgeLevel?: "rumor" | "identificado" | "conhecido";
   /** Objeto de inventário que uma Descoberta representa (0026); só o mestre recebe. */
   objectDefinitionId?: string;
+  /** Marca do exemplar que a Descoberta representa (0027); só o mestre recebe. */
+  objectInstance?: string;
+  /** Imagem padrão de outro tipo escolhida como capa (0027). */
+  coverType?: string;
   /** Falso na referência secreta criada apenas para um vínculo; só o mestre recebe. */
   registered?: boolean;
   /** Para o jogador, presente somente com a identificação completa. */
@@ -97,8 +101,35 @@ export type CodexLink = {
 };
 export type NotificationFeed={items:(CodexAviso&{title:string;category:CodexCategoria})[];unread:number;discoveries:number};
 export type EdicaoVinculos = { referencias?:{token:string;data:EdicaoConhecimento}[]; estado?:{anterior:EstadoVitalidade;valor:EstadoVitalidade}; cargos?: { id: string; role: string }[]; remover: string[]; adicionar: { source: string | null; target: string | null; relation: NovoVinculo }[] };
+/** Aparência de um item ainda não identificado. `base` leva só o que é mundano (ataque, dano, CA). */
+export type Mascara = { nome: string; descricao?: string; base?: { categoria: string; arma?: unknown; armadura?: unknown }; baseItemId?: string };
+/** O que a gravação de uma Descoberta faz junto, na mesma transação (0027). */
+export type ExtraDeDescoberta = {
+  coverType?: string | null;
+  /** Autor, destinatário ou criador escolhido entre os registros; `null` desfaz. */
+  people?: Partial<Record<'author' | 'recipient' | 'creator', string | null>>;
+  object?: { definitionId: string; baseId?: string; definition: unknown; sheet: Secao[] };
+  give?: { character: string; mask?: Mascara; operation: string };
+  /** Marca um exemplar que já está num inventário, sem criar outro. */
+  attach?: { holder: string; instance: string };
+};
+export type ObjetoDeDescoberta = { objectId?: string; definitionId?: string; entryId: string; title: string; type?: string; coverType?: string; imagePath?: string; framing?: import("../imagem/enquadramento").Enquadramento };
 export type VinculoDeDiario = { entryId: string; diaryId: string; entryTitle: string; diaryTitle: string };
 export interface CodexApi {
+  /** Autoria, exemplar, imagens padrão, conhecimento de itens, identificação e sintonização (0027). Falso enquanto não aplicada. */
+  itens?(): Promise<boolean>;
+  salvarDescoberta?(cid: string, id: string | null, version: number, data: EdicaoConhecimento, extra: ExtraDeDescoberta): Promise<string>;
+  /** Entrega ou move o exemplar da Descoberta para um personagem ou NPC. */
+  moverObjeto?(cid: string, entryId: string, destino: string, mask: Mascara | null, operation: string): Promise<void>;
+  /** Marca um exemplar que já está num inventário como o objeto da Descoberta, sem criar cópia. */
+  marcarObjeto?(cid: string, entryId: string, holderId: string, instanceId: string): Promise<void>;
+  objetos?(cid: string): Promise<ObjetoDeDescoberta[]>;
+  imagensPadrao?(cid: string): Promise<Record<string, string>>;
+  definirImagemPadrao?(cid: string, tipo: string | null, imagem: string | null): Promise<void>;
+  itensConhecidos?(cid: string): Promise<string[]>;
+  definirItemConhecido?(cid: string, definitionId: string, conhecido: boolean): Promise<void>;
+  /** Ajusta o nome e a descrição aparentes depois da entrega. */
+  alterarAparencia?(cid: string, token: string, nome: string, descricao: string): Promise<void>;
   /** Objeto de inventário de uma Descoberta e vínculos com o Diário (0026). */
   definirObjeto?(cid: string, id: string, version: number, definitionId: string | null): Promise<void>;
   vinculosDeDiario?(cid: string): Promise<VinculoDeDiario[]>;
@@ -136,7 +167,7 @@ export interface CodexApi {
   /** Personalização do catálogo (0018), somente do mestre. */
   definitions?(cid: string): Promise<LinhaDefinicao[]>;
   /** Entrega e identificação de itens (0019), somente do mestre. */
-  grantItem?(cid: string, characterId: string, definitionId: string, quantity: number, mask: { nome: string; descricao?: string } | null, operation: string): Promise<void>;
+  grantItem?(cid: string, characterId: string, definitionId: string, quantity: number, mask: Mascara | null, operation: string): Promise<void>;
   identifyItem?(cid: string, token: string): Promise<void>;
   setCombatSheet?(cid: string, id: string, version: number, definitionId: string | null): Promise<void>;
   /** Fichas de NPC, estado vital e PV persistentes (0022). */
@@ -174,6 +205,20 @@ const RECUSAS: [string, string][] = [
   ["local_indisponivel", "Este local não está disponível para você."],
   ["cargo_invalido", "O cargo deve ter até 80 caracteres."],
 ];
+const RECUSAS_0027: [string, string][] = [
+  ["objeto_ja_registrado", "Este exemplar já pertence a outra Descoberta. Abra a existente."],
+  ["objeto_ja_associado", "Esta Descoberta já tem um objeto."],
+  ["objeto_inexistente", "Esta Descoberta ainda não tem um objeto de inventário."],
+  ["destino_invalido", "O destinatário não é um personagem ou NPC desta campanha. Nada foi alterado."],
+  ["npc_indisponivel", "O destinatário não é um personagem ou NPC desta campanha. Nada foi alterado."],
+  ["item_inexistente", "Este item não está mais no inventário. Nada foi alterado."],
+];
+const gravacao0027 = (r: { error: unknown }) => {
+  const m = (r.error as { message?: string } | null)?.message ?? "";
+  const recusa = RECUSAS_0027.find(([c]) => m.includes(c))?.[1] ?? recusaDoBanco(r.error);
+  if (recusa) throw Error(recusa);
+  semErro(r);
+};
 const recusaDoInventario = (error: unknown) => {
   const m = (error as { message?: string } | null)?.message ?? "";
   if (m.includes("quantidade_insuficiente")) return "O NPC não tem mais essa quantidade. A lista foi atualizada.";
@@ -268,6 +313,20 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       const recusa = recusaDoInventario(r.error); if (recusa) throw Error(recusa);
       return conferir(r) as InventarioDeNpc & { encounterVersion: number };
     },
+    itens: async () => { const r = await client.rpc("codex_items_capability"); return !r.error && r.data === true; },
+    salvarDescoberta: async (cid, id, version, data, extra) => {
+      const r = await client.rpc("codex_discovery_save", { p_campaign: cid, p_entry: id, p_version: version, p_data: data, p_extra: extra });
+      gravacao0027(r);
+      return conferir(r) as string;
+    },
+    moverObjeto: async (cid, entry, destino, mask, operation) => gravacao0027(await client.rpc("codex_object_give", { p_campaign: cid, p_entry: entry, p_target: destino, p_mask: mask, p_operation: operation })),
+    marcarObjeto: async (cid, entry, holder, instance) => gravacao0027(await client.rpc("codex_object_attach", { p_campaign: cid, p_entry: entry, p_holder: holder, p_instance: instance })),
+    objetos: async (cid) => conferir(await client.rpc("codex_objects_for", { p_campaign: cid })) as ObjetoDeDescoberta[],
+    imagensPadrao: async (cid) => conferir(await client.rpc("codex_discovery_images", { p_campaign: cid })) as Record<string, string>,
+    definirImagemPadrao: async (cid, tipo, imagem) => semErro(await client.rpc("codex_discovery_image_set", { p_campaign: cid, p_tipo: tipo, p_image: imagem })),
+    alterarAparencia: async (cid, token, nome, descricao) => semErro(await client.rpc("codex_mask_update", { p_campaign: cid, p_token: token, p_nome: nome, p_descricao: descricao })),
+    itensConhecidos: async (cid) => conferir(await client.rpc("codex_known_items", { p_campaign: cid })) as string[],
+    definirItemConhecido: async (cid, definitionId, conhecido) => semErro(await client.rpc("codex_item_knowledge_set", { p_campaign: cid, p_definition_id: definitionId, p_known: conhecido })),
     compendio: async () => { const r = await client.rpc("codex_compendium_capability"); return !r.error && r.data === true; },
     definirObjeto: async (cid, id, version, definitionId) => semErro(await client.rpc("codex_discovery_object", { p_campaign: cid, p_entry: id, p_version: version, p_definition_id: definitionId })),
     vinculosDeDiario: async (cid) => conferir(await client.rpc("codex_diary_links_for", { p_campaign: cid })) as VinculoDeDiario[],

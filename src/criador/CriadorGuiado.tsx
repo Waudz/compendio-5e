@@ -2,7 +2,8 @@ import { pertencesDaFicha, RECUSA_SEM_INVENTARIO, temPertences } from "../npc/pe
 import { avisarConhecimento, useCodexApi, useConhecimento } from "../compendio/conhecimento";
 
 import { metodoPreservado, manualValido, type MetodoAtributos } from './atributos-2014';
-import { consumirItem } from "../ficha/inventarioAcoes";
+import { consumirItem, sintonizarItem } from "../ficha/inventarioAcoes";
+import { useBancoDeItens } from "../compendio/dadosDaCampanha";
 import { useVitais } from "../vitais/loja";
 import { aplicarAcao, comVitais, novaOperacao, vitaisDoDraft, type AcaoVital } from "../vitais/vitais";
 import type { ResultadoItem } from "../fichas";
@@ -191,6 +192,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     setDraft(r.draft); setRevisao(r.revision); setSalvo(JSON.stringify({ draft: r.draft, identity }));
   };
   const [operando, setOperando] = useState(false);
+  const bancoDeItens = useBancoDeItens();
   /** O mesmo identificador é reaproveitado até haver resposta: tentar de novo após uma falha de rede nunca repete o efeito. */
   const operacoes = useRef(new Map<string, string>());
   const operarNoServidor = async (chaveOp: string, fazer: (operacao: string) => Promise<{ ok: true; data: ResultadoItem } | { ok: false; error: string }>): Promise<string | null> => {
@@ -215,6 +217,13 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   const transferir = sincronizado && fichas
     ? (destino: string, instancia: string, quantidade: number) => operarNoServidor(`transferir:${instancia}:${destino}:${quantidade}`, op => fichas.transferirItem(idReal, destino, instancia, quantidade, op))
     : undefined;
+
+  const identificarExemplar = sincronizado && fichas?.identificarItem
+    ? async (instancia: string) => { const r = await operarNoServidor(`identificar:${instancia}`, op => fichas.identificarItem!(idReal, instancia, op)); if (!r) avisarConhecimento(); return r; }
+    : undefined;
+  const sintonizar = sincronizado && fichas?.sintonizar
+    ? (instancia: string, ativa: boolean) => operarNoServidor(`sintonizar:${instancia}:${ativa}`, op => fichas.sintonizar!(idReal, instancia, ativa, op))
+    : async (instancia: string, ativa: boolean) => { const r = sintonizarItem(draft, instancia, ativa, () => crypto.randomUUID()); if (!r.ok) return r.erro; mudar(r.draft); return null; };
 
   const alterarNivel = (level: number) => {
     try { mudar(modern2014(draft) ? regras2014!.progressLevel2014(draft, level) : { ...draft, level }); setErroAtrib(''); }
@@ -420,7 +429,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       <button type="button" className="btn-primary" onClick={editar}>Editar personagem</button></div>;
     const naoSalvo = sujo && !salvando && falhou.current === retrato;
     return <Suspense fallback={<div className="content"><p className="muted" role="status">Carregando ficha…</p></div>}>
-      <FichaJogo semCiclo={deNpc} identidade={deNpc ? <Suspense fallback={<p role="status">Carregando identidade…</p>}><IdentidadeDoNpc id={idReal} onOpenContent={onOpenContent}/></Suspense> : <AbaIdentidade relacionados={<Suspense fallback={null}><RelacoesDoAventureiro id={idReal} onOpenContent={onOpenContent}/></Suspense>} personagemId={idReal} campaignId={campaignId} draft={draft} onDraft={mudarNaFicha} identity={identity} source={origem} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} transferir={transferir} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
+      <FichaJogo identificarExemplar={identificarExemplar} sintonizar={!sincronizado || bancoDeItens ? sintonizar : undefined} semCiclo={deNpc} identidade={deNpc ? <Suspense fallback={<p role="status">Carregando identidade…</p>}><IdentidadeDoNpc id={idReal} onOpenContent={onOpenContent}/></Suspense> : <AbaIdentidade relacionados={<Suspense fallback={null}><RelacoesDoAventureiro id={idReal} onOpenContent={onOpenContent}/></Suspense>} personagemId={idReal} campaignId={campaignId} draft={draft} onDraft={mudarNaFicha} identity={identity} source={origem} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} transferir={transferir} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
         onEditar={editar} onProgredir={() => { setMsg(null); setSubindo(true); }} podeConceder={mestre} moedas={configMoedas.pronto ? moedas : null}
         salvamento={<p className="muted ficha-salvamento" role="status" data-testid="estado-salvamento">{salvando ? "Salvando…" : conflito ? "Alterações não salvas: há um conflito." : naoSalvo ? "Não foi possível salvar." : sujo ? "Alterações pendentes…" : "Tudo salvo."}
           {naoSalvo && <>{" "}<button type="button" className="btn-secondary" onClick={() => void salvar(true)}>Tentar salvar de novo</button></>}</p>}

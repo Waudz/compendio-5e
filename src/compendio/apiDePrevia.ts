@@ -19,6 +19,8 @@ export function apiDePrevia(api: CodexApi): CodexApi {
    image: path => api.image(path),
    // Notificações/posses/definições do mestre não equivalem às de um jogador.
    feed: async () => ({ items: [], unread: 0, discoveries: 0 }), holders: async () => [],
+   // o catálogo do jogador vale na prévia; a ligação com inventários não é simulada
+   itens: api.itens, itensConhecidos: api.itensConhecidos, imagensPadrao: api.imagensPadrao, objetos: async () => [],
    definitions: async () => [], bancoDeNpcs: async () => false, vidas: async () => [],
    save: negar, remove: negar, reveal: negar, upload: negar, link: negar, unlink: negar,
    seen: negar, seenAll: negar,

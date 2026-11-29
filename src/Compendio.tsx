@@ -7,6 +7,8 @@ import {VoltarPaginaContext} from "./voltarPagina";
 import { RetratoQuadrado } from "./RetratoCombate";
 import { registrarTitulo } from "./registrosStore";
 import { VoltarCompendio, RegistroCompendioPagina } from "./compendio/Paginas";
+import { ehMagico, useVisibilidadeDeItens } from "./compendio/dadosDaCampanha";
+import { ConhecimentoDoItem, RegistrarDoCatalogo } from "./compendio/RegistrarComoDescoberta";
 import { RegistrarDescoberta } from "./compendio/RegistrosCampanha";
 import { Carta } from "./compendio/Carta";
 import { FichaMonstro, type AbaExtra } from "./compendio/FichaMonstro";
@@ -20,8 +22,7 @@ import { PesquisaGlobal } from "./compendio/PesquisaGlobal";
 import { ListaCampanha } from "./compendio/ListaCampanha";
 import { useNotificacoes } from "./compendio/Notificacoes";
 import { useAbrirEmAba, OrigemAbaContext } from "./abrirEmAba";
-import { useConhecimento, itemConhecido } from "./compendio/conhecimento";
-import { jogadorPodeAdicionar } from "./catalogue/disponibilidade";
+import { useConhecimento } from "./compendio/conhecimento";
 import { useAuth } from "./AuthContext";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -233,7 +234,7 @@ export function ItemPagina({
   const { active } = useCampaigns(),
     { items, loading, error } = useConhecimento(),
     previa = useModoJogador().ativa;
-  const definicoes = useDefinicoes();
+  const definicoes = useDefinicoes(), visibilidade = useVisibilidadeDeItens();
   const definicao = useDefinicao("item", unavailable || id.startsWith("monstro:") ? undefined : id);
   useEffect(() => { if (definicao?.campanha) registrarTitulo(id, definicao.nome); }, [id, definicao?.nome]);
   if (unavailable) return unavailable;
@@ -258,7 +259,7 @@ export function ItemPagina({
         </div>
       );
     }
-    if (!jogadorPodeAdicionar(id) && !itemConhecido(items, id))
+    if (!visibilidade.podeVer(id))
       return (
         <div className="content">
           <Aviso
@@ -290,7 +291,8 @@ export function ItemPagina({
     <div className="content cd-page item-pagina"><VoltarCompendio onOpenContent={onOpenContent}/>
       <Carta trilha="Regras / Item" nome={item.nome} linha={item.en} rotulo={`Detalhes de ${item.nome}`}
         imagem={imagemDoItem(id) ? <RetratoQuadrado src={imagemDoItem(id)} tipo="avulso" tamanho={200} ampliar={item.nome}/> : undefined}
-        acoes={active?.role === "mestre" ? <><RegistrarDescoberta category="item" id={id} onOpenContent={onOpenContent}/><EntregarItem definitionId={id} nome={item.nome}/></> : undefined}>
+        acoes={active?.role === "mestre" && !previa ? <>{visibilidade.banco ? <RegistrarDoCatalogo item={item} onOpenContent={onOpenContent}/> : <RegistrarDescoberta category="item" id={id} onOpenContent={onOpenContent}/>}<EntregarItem definitionId={id} nome={item.nome}/></> : undefined}>
+        {visibilidade.banco && visibilidade.mestre && ehMagico(item) && <ConhecimentoDoItem id={id} conhecido={visibilidade.conhecido(id)} onMudou={visibilidade.reler}/>}
         <DetalheItem item={item} descricao={efetiva?.descricao} personalizado={!!efetiva?.campanha} onOpenContent={onOpenContent} mostrarImagem={false}/>
         {efetiva && <AcoesDefinicao definicao={efetiva} onOpenContent={onOpenContent}/>}
       </Carta>

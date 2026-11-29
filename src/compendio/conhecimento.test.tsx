@@ -217,14 +217,14 @@ describe("Compêndio unificado", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: /^Anel revelado / }),
     );
-    expect(await screen.findByText("Com: Portador A")).toBeTruthy();
+    expect(await screen.findByText("Em posse de Portador A")).toBeTruthy();
     vi.mocked(codex.holders).mockResolvedValue([
       { id: "p2", title: "Portador B" },
     ]);
     vi.mocked(codex.list).mockResolvedValue([{ ...entry }]);
     act(() => avisarConhecimento());
-    expect(await screen.findByText("Com: Portador B")).toBeTruthy();
-    expect(screen.queryByText("Com: Portador A")).toBeNull();
+    expect(await screen.findByText("Em posse de Portador B")).toBeTruthy();
+    expect(screen.queryByText("Em posse de Portador A")).toBeNull();
   });
   const npc = (codex: CodexApi) => codex.save("ca", null, 0, {
     category: "npc", systemId: "dnd5e-2014", title: "Edric Voss", secret: "SEGREDO",

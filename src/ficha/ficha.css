@@ -354,3 +354,5 @@
 .consulta-identidade h2 { margin: 6px 0 2px; font-size: 15px; }
 @container (min-width: 640px) { .identidade-topo:has(.campo-retrato) { grid-template-columns: 240px minmax(0, 1fr); } }
 .identidade-privacidade > summary { cursor: pointer; font-weight: 600; }
+.ficha-ponto.cheio { background: currentColor; }
+.item-estado { font-size: 11.5px; font-weight: 600; }

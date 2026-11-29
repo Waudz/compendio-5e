@@ -8,7 +8,8 @@ import { Modal } from '../ui/Modal';
 import { avisarConhecimento, useBancoDoCompendio, useCodexApi, type Conhecimento } from './conhecimento';
 import { useLinhasCampanha } from './consulta';
 import { useDefinicao, useDefinicoes } from './definicoes';
-import { EntregarItem } from './EntregarItem';
+import { EntregarItem, JanelaEntrega } from './EntregarItem';
+import { useBancoDeItens } from './dadosDaCampanha';
 import { secoesDoItem } from './ficha';
 import { tituloAutorizado } from './niveis';
 import { SeletorRegistro } from './SeletorRegistro';
@@ -41,6 +42,7 @@ export function JanelaDePosse({ id, onFechar }: { id: string; onFechar: () => vo
   const definicao = useDefinicao('item', objeto, entry?.systemId);
   const posses = usePosses(entry && objeto ? [entry.id] : []);
   const [busca, setBusca] = useState(''), [escolhido, setEscolhido] = useState(''), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState('');
+  const bancoDeItens = useBancoDeItens(), [entregando, setEntregando] = useState(false);
   const existentes = useMemo(() => entry && !objeto ? linhasDoCatalogo(data.rows, lista) : [], [!!entry, objeto, data.rows, lista]);
   const item = existentes.find(r => r.id === escolhido);
   if (!entry || !active || active.role !== 'mestre') return null;
@@ -66,7 +68,10 @@ export function JanelaDePosse({ id, onFechar }: { id: string; onFechar: () => vo
       {objeto ? <>
         <p>Objeto no inventário: <strong>{definicao?.nome ?? 'carregando…'}</strong></p>
         <p role="status">{donos ? (donos.length ? `Com: ${donos.join(', ')}` : 'Ninguém está com este objeto.') : 'Verificando inventários…'}</p>
-        <EntregarItem definitionId={objeto} nome={entry.title} nomeAparente={aparente === 'Descoberta sem nome' ? undefined : aparente} ocultoInicial={nomeOculto}/>
+        {bancoDeItens && api?.moverObjeto && entry.category === 'discovery' ? <>
+          <button type="button" className="btn-secondary" onClick={() => setEntregando(true)}>{donos?.length ? 'Entregar a outro' : 'Entregar a um personagem'}</button>
+          {entregando && <JanelaEntrega objeto={{ entryId: entry.id }} definitionId={objeto} nome={entry.title} nomeAparente={aparente === 'Descoberta sem nome' ? undefined : aparente} ocultoInicial={nomeOculto} onFechar={() => setEntregando(false)}/>}
+        </> : <EntregarItem definitionId={objeto} nome={entry.title} nomeAparente={aparente === 'Descoberta sem nome' ? undefined : aparente} ocultoInicial={nomeOculto}/>}
         <p className="muted">Para transferir ou retirar, use o inventário do personagem: a posse aqui acompanha sozinha. Entregar não revela a Descoberta nem propriedades.</p>
         {entry.category === 'discovery' && api?.definirObjeto && <button type="button" className="btn-link" disabled={ocupado} onClick={() => { if (window.confirm('Desassociar o objeto? Ele continua nos inventários e a Descoberta é preservada.')) associar(null); }}>Desassociar o objeto</button>}
       </> : !banco || !api?.definirObjeto ? <p className="muted">A posse de uma Descoberta fica disponível depois da atualização 0026 do banco.</p> : <>

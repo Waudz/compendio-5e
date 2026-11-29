@@ -26,15 +26,34 @@ export function transferirEntre(origem: CharacterDraft, destino: CharacterDraft,
   if (!Number.isSafeInteger(quantidade) || quantidade < 1 || quantidade > item.quantity) return falha("Quantidade indisponível. Nada foi alterado.");
   const inteira = quantidade === item.quantity;
   const id = !inteira || destino.inventory.some(i => i.id === instancia) ? novoId() : instancia;
+  const { attuned: _sintonia, ...enviado } = item;   // a sintonização é do personagem, não do objeto
   const concedidos = lerEstadoJogo(origem).concedidos;
   const viajam = inteira ? concedidos.filter(c => c.itemInstancia === instancia).map(c => ({ ...c, itemInstancia: id })) : [];
   const noDestino = lerEstadoJogo(destino).concedidos;
   if (noDestino.length + viajam.length > MAX_CONCEDIDOS) return falha("O destinatário não tem espaço para as concessões deste item. Nada foi alterado.");
   let de = trocar(origem, instancia, inteira ? null : { ...item, quantity: item.quantity - quantidade });
   if (viajam.length) de = comEstado(de, { concedidos: concedidos.filter(c => c.itemInstancia !== instancia) });
-  let para: CharacterDraft = { ...destino, inventory: [...destino.inventory, { ...item, id, quantity: quantidade, equipped: false, origin: "acquired" }] };
+  let para: CharacterDraft = { ...destino, inventory: [...destino.inventory, { ...enviado, id, quantity: quantidade, equipped: false, origin: "acquired" }] };
   if (viajam.length) para = comEstado(para, { concedidos: [...noDestino, ...viajam] });
   return { ok: true,
     origem: comMovimento(de, `Enviou ${quantidade}× {item} para ${nomeDestino}`, item.itemId, agora),
     destino: comMovimento(para, `Recebeu ${quantidade}× {item} de ${origem.name.trim() || "outro personagem"}`, item.itemId, agora) };
 }
+
+export const LIMITE_SINTONIA = 3;
+/** Espelho de `codex_attune`: no máximo três exemplares, sem duas cópias do mesmo item; numa pilha, separa uma unidade. */
+export function sintonizarItem(draft: CharacterDraft, instancia: string, ativa: boolean, novoId: () => string, agora = new Date()): { ok: true; draft: CharacterDraft } | { ok: false; erro: string } {
+  const item = draft.inventory.find(i => i.id === instancia);
+  if (!item) return falha("Este item não está mais no inventário. Nada foi alterado.");
+  const { attuned: _marca, ...semMarca } = item;
+  if (!ativa) return { ok: true, draft: comMovimento(trocar(draft, instancia, semMarca), "Encerrou a sintonização de {item}", item.itemId, agora) };
+  if (item.attuned) return { ok: true, draft };
+  if (item.itemId.startsWith("unid-")) return falha("Identifique o item antes de sintonizar.");
+  const atuais = draft.inventory.filter(i => i.attuned);
+  if (atuais.length >= LIMITE_SINTONIA) return falha(`Limite de ${LIMITE_SINTONIA} itens sintonizados. Encerre uma sintonização antes.`);
+  if (atuais.some(i => i.itemId === item.itemId)) return falha("Não é possível sintonizar duas cópias do mesmo item.");
+  let proximo = item.quantity > 1 ? trocar(draft, instancia, { ...item, quantity: item.quantity - 1 }) : trocar(draft, instancia, { ...item, attuned: true });
+  if (item.quantity > 1) proximo = { ...proximo, inventory: [...proximo.inventory, { ...item, id: novoId(), quantity: 1, attuned: true }] };
+  return { ok: true, draft: comMovimento(proximo, "Sintonizou {item}", item.itemId, agora) };
+}
+

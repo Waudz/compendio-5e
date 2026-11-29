@@ -33,6 +33,7 @@ import {JanelaDeConhecimento} from './GerenciarConhecimento';
 import {nivelDe,rotuloDoNivel} from './niveis';
 import {JanelaDePosse,temPosse} from './PosseDaDescoberta';
 import {VinculosDoDiario} from './VinculosDoDiario';
+import {DescobertasRelacionadas,ehDescobertaDoVinculo} from './descobertasRelacionadas';
 import {ListaVinculos,NovoVinculoBotao,useVinculos,type ControlesVinculo} from './Vinculos';
 import {CartaEmbutidaContext} from '../ficha/CabecalhoFicha';
 import '../ficha/ficha.css';
@@ -60,10 +61,11 @@ export function VoltarCompendio(_props:{onOpenContent:(s:TabSpec)=>void;label?:s
 export function RelacoesRegistro({id,onOpenContent}:{id:string;onOpenContent:(s:TabSpec)=>void}){
  const dados=useLinhasCampanha(),vinculos=useVinculos(id,dados),{active}=useCampaigns(),acoes=useDivulgacao(vinculos),[editar,setEditar]=useState(false);
  const master=active?.role==='mestre';
- if(!master&&!vinculos.links.length&&!vinculos.error)return null;
- return <section className="cd-relations" aria-label="Registros relacionados">{vinculos.links.length>0&&<h2>Registros relacionados</h2>}{(vinculos.error||acoes.error)&&<Aviso erro t={vinculos.error??acoes.error!}/>}
- <ListaVinculos links={vinculos.links} rows={vinculos.data.rows} onOpenContent={onOpenContent} controles={master&&editar?acoes.controlesVinculo:undefined}/>
- {master&&<div className="cd-share-actions">{editar&&<NovoVinculoBotao id={id} vinculos={vinculos}/>}<button type="button" className="btn-link" aria-pressed={editar} onClick={()=>setEditar(v=>!v)}>{editar?'Concluir edição':'Editar vínculos'}</button></div>}</section>;
+ const narrativos=vinculos.links.filter(l=>!ehDescobertaDoVinculo(l)),descobertas=<DescobertasRelacionadas id={id} links={vinculos.links} items={dados.items} onOpenContent={onOpenContent}/>;
+ if(!master&&!narrativos.length&&!vinculos.error)return descobertas;
+ return <><section className="cd-relations" aria-label="Registros relacionados">{narrativos.length>0&&<h2>Registros relacionados</h2>}{(vinculos.error||acoes.error)&&<Aviso erro t={vinculos.error??acoes.error!}/>}
+ <ListaVinculos links={editar?vinculos.links:narrativos} rows={vinculos.data.rows} onOpenContent={onOpenContent} controles={master&&editar?acoes.controlesVinculo:undefined}/>
+ {master&&<div className="cd-share-actions">{editar&&<NovoVinculoBotao id={id} vinculos={vinculos}/>}<button type="button" className="btn-link" aria-pressed={editar} onClick={()=>setEditar(v=>!v)}>{editar?'Concluir edição':'Editar vínculos'}</button></div>}</section>{descobertas}</>;
 }
 /** Operações de divulgação: uma por vez, até a projeção recarregada trazer a nova versão. */
 function useDivulgacao(vinculos:ReturnType<typeof useVinculos>){

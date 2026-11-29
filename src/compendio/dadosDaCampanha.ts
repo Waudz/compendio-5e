@@ -1,0 +1,80 @@
+/** Leituras da 0027 compartilhadas pelas telas: objetos das Descobertas, imagens padrão da campanha e itens conhecidos.
+ *  Tudo vem do servidor já filtrado para quem pergunta; sem a 0027 nada é consultado e a tela se comporta como antes. */
+import { useEffect, useState } from 'react';
+import { useCampaigns } from '../CampaignsContext';
+import { useModoJogador } from '../modoJogador';
+import { useVersaoRegistros } from '../registrosStore';
+import { jogadorPodeAdicionar } from '../catalogue/disponibilidade';
+import { srdItem } from '../catalogue/srd-2014-items';
+import { EVENTO_CODEX, itemConhecido, useCodexApi, useConhecimento, type CodexApi, type ObjetoDeDescoberta } from './conhecimento';
+
+/** Consultas iguais feitas por várias telas ao mesmo tempo são uma só chamada. */
+const emVoo = new WeakMap<CodexApi, Map<string, Promise<unknown>>>();
+function unica<T>(api: CodexApi, chave: string, carregar: () => Promise<T>): Promise<T> {
+  let mapa = emVoo.get(api);
+  if (!mapa) { mapa = new Map(); emVoo.set(api, mapa); }
+  const atual = mapa.get(chave) as Promise<T> | undefined;
+  if (atual) return atual;
+  const nova = carregar().finally(() => { mapa!.delete(chave); });
+  mapa.set(chave, nova);
+  return nova;
+}
+
+export function useBancoDeItens(): boolean {
+  const api = useCodexApi();
+  const [estado, setEstado] = useState<{ api: unknown; ok: boolean }>();
+  useEffect(() => {
+    let vivo = true;
+    if (api?.itens) void unica(api, 'itens', api.itens).then(ok => { if (vivo) setEstado({ api, ok }); }, () => {});
+    return () => { vivo = false; };
+  }, [api]);
+  return estado?.api === api && !!estado?.ok;
+}
+
+/** Relê quando o conhecimento ou os registros mudam e quando a janela volta ao foco (outro aparelho pode ter alterado). */
+function useDoBanco<T>(nome: string, carregar: ((cid: string) => Promise<T>) | undefined, vazio: T): { dados: T; pronto: boolean; reler: () => void } {
+  const api = useCodexApi(), { active } = useCampaigns(), registros = useVersaoRegistros(), ativo = useBancoDeItens(), previa = useModoJogador().ativa;
+  const cid = active?.campaign.id, escopo = `${nome}:${cid}:${active?.role}:${previa}`;
+  const [versao, setVersao] = useState(0), [estado, setEstado] = useState<{ escopo: string; dados: T }>();
+  useEffect(() => {
+    const f = () => setVersao(v => v + 1);
+    window.addEventListener(EVENTO_CODEX, f); window.addEventListener('focus', f);
+    return () => { window.removeEventListener(EVENTO_CODEX, f); window.removeEventListener('focus', f); };
+  }, []);
+  useEffect(() => {
+    let vivo = true;
+    if (ativo && api && cid && carregar) void unica(api, `${escopo}:${versao}:${registros}`, () => carregar(cid)).then(dados => { if (vivo) setEstado({ escopo, dados }); }, () => {});
+    return () => { vivo = false; };
+  }, [api, ativo, escopo, versao, registros]);
+  const meu = ativo && estado?.escopo === escopo ? estado : undefined;
+  return { dados: meu?.dados ?? vazio, pronto: !!meu, reler: () => setVersao(v => v + 1) };
+}
+
+const SEM_OBJETOS: ObjetoDeDescoberta[] = [], SEM_IMAGENS: Record<string, string> = {}, SEM_ITENS: string[] = [];
+export function useObjetos() { const api = useCodexApi(); return useDoBanco('objetos', api?.objetos, SEM_OBJETOS); }
+export function useImagensPadrao() { const api = useCodexApi(); return useDoBanco('imagens', api?.imagensPadrao, SEM_IMAGENS); }
+export function useItensConhecidos() { const api = useCodexApi(); return useDoBanco('conhecidos', api?.itensConhecidos, SEM_ITENS); }
+
+/** Dois estados: o equipamento mundano é sempre consultável; o mágico, só quando a campanha o conhece. */
+export const ehMagico = (i: { raridade?: string }) => !!i.raridade && i.raridade !== 'mundano';
+export function useVisibilidadeDeItens() {
+  const { active } = useCampaigns(), previa = useModoJogador().ativa, banco = useBancoDeItens(), conhecidos = useItensConhecidos(), { items } = useConhecimento();
+  const mestre = active?.role === 'mestre' && !previa;
+  const lista = new Set(conhecidos.dados);
+  const conhecido = (id: string) => { const d = srdItem(id); return (!!d && !ehMagico(d)) || lista.has(id) || itemConhecido(items, id); };
+  return {
+    banco, mestre, conhecido, reler: conhecidos.reler,
+    /** O que o jogador pode consultar. Sem a 0027 não há lista de conhecidos: o catálogo continua como antes. */
+    podeVer: (id: string) => mestre || (banco ? conhecido(id) : jogadorPodeAdicionar(id) || itemConhecido(items, id)),
+  };
+}
+
+const APARENCIAS: [RegExp, string][] = [
+  [/^anel/i, 'Anel desconhecido'], [/espada|lâmina|cimitarra|rapieira/i, 'Espada desconhecida'], [/amuleto|colar|medalh|periapto|talism/i, 'Amuleto desconhecido'],
+  [/po[cç][aã]o|elixir|filtro/i, 'Frasco desconhecido'], [/pergaminho/i, 'Pergaminho desconhecido'], [/varinha/i, 'Varinha desconhecida'], [/cajado|bast[aã]o/i, 'Cajado desconhecido'],
+  [/manto|capa/i, 'Manto desconhecido'], [/botas|sapat/i, 'Botas desconhecidas'], [/luvas|manoplas/i, 'Luvas desconhecidas'], [/armadura|cota/i, 'Armadura desconhecida'],
+  [/escudo/i, 'Escudo desconhecido'], [/arco|besta/i, 'Arco desconhecido'], [/machado/i, 'Machado desconhecido'], [/adaga|faca|punhal/i, 'Adaga desconhecida'],
+  [/martelo|maça/i, 'Martelo desconhecido'], [/elmo|chap[eé]u|tiara|diadema/i, 'Adorno de cabeça desconhecido'], [/cintur[aã]o|cinto/i, 'Cinto desconhecido'],
+];
+/** Nome aparente sugerido a partir do tipo de objeto; o mestre pode trocar antes ou depois. */
+export const nomeAparentePadrao = (nome: string) => APARENCIAS.find(([r]) => r.test(nome))?.[1] ?? 'Item desconhecido';

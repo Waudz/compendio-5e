@@ -28,6 +28,7 @@ drop function public.codex_discovery_image_set(uuid,text,text);
 drop function public.codex_known_items(uuid);
 drop function public.codex_item_knowledge_set(uuid,text,boolean);
 drop function public.codex_items_capability();
+drop function public.codex_mask_update(uuid,text,text,text);
 
 create or replace function public.codex_save(p_campaign uuid,p_entry uuid,p_version int,p_data jsonb) returns uuid
 language plpgsql security definer set search_path='' as $$

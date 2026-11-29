@@ -335,6 +335,9 @@ begin
   update public.campaign_definitions set data=jsonb_set(data,'{definition,nome}',to_jsonb(btrim(p_data->>'title'))),version=version+1,updated_at=now()
    where campaign_id=p_campaign and kind='item' and definition_id=c.object_definition_id and data#>>'{definition,nome}'=antes;
  end if;
+ if jsonb_typeof(p_extra->'attach')='object' then
+  perform public.codex_object_attach(p_campaign,nid,(p_extra#>>'{attach,holder}')::uuid,p_extra#>>'{attach,instance}');
+ end if;
  if jsonb_typeof(p_extra->'give')='object' then
   perform public.codex_object_give(p_campaign,nid,(p_extra#>>'{give,character}')::uuid,case when jsonb_typeof(p_extra#>'{give,mask}')='object' then p_extra#>'{give,mask}' end,(p_extra#>>'{give,operation}')::uuid);
  end if;
@@ -342,6 +345,16 @@ begin
 end $$;
 revoke all on function public.codex_discovery_save(uuid,uuid,int,jsonb,jsonb) from public,anon;
 grant execute on function public.codex_discovery_save(uuid,uuid,int,jsonb,jsonb) to authenticated;
+
+-- Nome e descrição aparentes podem ser ajustados depois da entrega, sem tocar na identidade verdadeira.
+create function public.codex_mask_update(p_campaign uuid,p_token text,p_nome text,p_descricao text) returns void language plpgsql security definer set search_path='' as $$
+begin
+ if auth.uid() is null or not public.is_master(p_campaign) then raise exception 'sem_permissao' using errcode='42501'; end if;
+ update private_ficha.mascaras set nome=btrim(p_nome),descricao=coalesce(p_descricao,'') where token=p_token and campaign_id=p_campaign and identified_at is null;
+ if not found then raise exception 'item_inexistente' using errcode='P0002'; end if;
+end $$;
+revoke all on function public.codex_mask_update(uuid,text,text,text) from public,anon;
+grant execute on function public.codex_mask_update(uuid,text,text,text) to authenticated;
 
 -- Posse derivada dos inventários reais (fichas e NPCs). O jogador só a recebe com `holders` revelado e só vê quem ele pode conhecer.
 create or replace function public.codex_holders(p_campaign uuid, p_entry uuid) returns jsonb

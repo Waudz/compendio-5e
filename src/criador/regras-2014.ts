@@ -9,7 +9,7 @@ import type {
 import { createCharacterSheet } from '../rules/character-domain';
 import type { Ability, Grant } from '../rules/character-build-pilot';
 import { rotuloAtributo } from './rotulos';
-import { srdItem } from '../catalogue/srd-2014-items';
+import { srdItem, itemParaRegras } from '../catalogue/srd-2014-items';
 import { ferramentasDaCategoria, origem2014, ROTULO_CATEGORIA, ROTULO_VEICULO } from './origens-2014';
 import { modifier } from '../rules/character-build-pilot';
 import {
@@ -1208,7 +1208,7 @@ export function statistics2014(d: CharacterDraft) {
     dex = modifier(sheet.abilities.dex);
   const equipped = d.inventory
     .filter((i) => i.equipped)
-    .map((i) => srdItem(i.itemId))
+    .map((i) => itemParaRegras(i))
     .filter((i): i is NonNullable<typeof i> => !!i);
   const armors = equipped.filter(
       (i) => i.armadura && i.armadura.categoria !== 'shield',

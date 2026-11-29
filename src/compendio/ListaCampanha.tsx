@@ -1,7 +1,9 @@
 import {OrigemAbaContext} from '../abrirEmAba';
 import { registroSpec } from "./navegacao";
 import {useContext,useEffect,useMemo,useState} from 'react';
-import {Plus,UserRound,Drama} from 'lucide-react';
+import {Plus,UserRound,Drama,Images} from 'lucide-react';
+import {MenuDeAcoes} from '../ui/MenuDeAcoes';
+import {JanelaDeImagensPadrao} from './imagensDaCampanha';
 import {BotaoCriar} from '../ui/BotaoCriar';
 import {useAuth} from '../AuthContext';
 import {useCampaigns} from '../CampaignsContext';
@@ -27,7 +29,7 @@ export function ListaCampanha({category,onBack,onOpenContent}:{category:string;o
  const origin=useContext(OrigemAbaContext);
  const cache=useMemo(()=>{if(!client)return new Map<string,Preferences>();let c=sessions.get(client);if(!c){c=new Map();sessions.set(client,c);}return c;},[client]);const key=`${user?.id}:${active?.campaign.id}:${origin}:${category}`,pref=cache.get(key);
  const [limit,setLimit]=useState(pref?.limit??60);
- const [query,setQuery]=useState(pref?.query??''),[view,setView]=useState<'lista'|'grade'>(pref?.view??'grade'),[order,setOrder]=useState(pref?.order??'nome'),[filter,setFilter]=useState(pref?.filter??'Todos'),[create,setCreate]=useState(false),[aviso,setAviso]=useState('');
+ const [query,setQuery]=useState(pref?.query??''),[view,setView]=useState<'lista'|'grade'>(pref?.view??'grade'),[order,setOrder]=useState(pref?.order??'nome'),[filter,setFilter]=useState(pref?.filter??'Todos'),[create,setCreate]=useState(false),[aviso,setAviso]=useState(''),[imagens,setImagens]=useState(false);
  const {acoesDe,janelas,falha}=useAcoesDoRegistro(onOpenContent);
  const [saber,setSaber]=useState<FiltroDeConhecimento>(pref?.saber??'todos'),filtraSaber=!previa&&active?.role==='mestre';
  useEffect(()=>{cache.set(key,{query,view,order,filter,limit,saber});},[key,query,view,order,filter,limit,saber]);
@@ -37,7 +39,7 @@ export function ListaCampanha({category,onBack,onOpenContent}:{category:string;o
  const descobertas=category==='descobertas',mestre=active?.role==='mestre'&&!previa;
  // a posse vem dos inventários e é consultada só para os objetos mostrados
  const posses=usePosses(descobertas?shown.slice(0,limit).filter(r=>r.entry&&temPosse(r.entry)).map(r=>r.id):[]);
- const visiveis=shown.slice(0,limit).map(r=>posses[r.id]?.length?{...r,subtitle:`${r.subtitle} · Com: ${posses[r.id].join(', ')}`}:r);
+ const visiveis=shown.slice(0,limit).map(r=>posses[r.id]?.length?{...r,subtitle:`${r.subtitle} · Em posse de ${posses[r.id].join(', ')}`}:r);
  const selecaoDe=useSelecao(`${user?.id}:${active?.campaign.id}:${category}`),selecao=selecaoDe(descobertas&&mestre?visiveis.filter(r=>r.entry).map(r=>r.id):[]);
  const excluirMarcadas=async()=>{
   const alvo=visiveis.filter(r=>selecao.marcado(r.id)&&r.entry);
@@ -45,7 +47,7 @@ export function ListaCampanha({category,onBack,onOpenContent}:{category:string;o
   let falhas=0;for(const r of alvo){try{await data.api.remove(active.campaign.id,r.entry!.id,r.entry!.version);}catch{falhas++;}}
   selecao.cancelar();data.refresh();setAviso(falhas?`${falhas} registro(s) não puderam ser excluídos. Recarregue e tente de novo.`:'');
  };
- return <div className="content cd-page"><CabecalhoCategoria title={labels[category]} onBack={onBack} actions={previa?undefined:category==='personagens'?<BotaoCriar opcoes={[{rotulo:'Criar aventureiro',icone:UserRound,acao:()=>onOpenContent({kind:'criador',ref:'novo-'+crypto.randomUUID(),title:'Novo personagem'})},...(active?.role==='mestre'?[{rotulo:'Criar NPC',icone:Drama,desabilitada:!!data.error||data.loading,motivo:'Aguarde o Compêndio carregar.',acao:()=>setCreate(true)}]:[])]}/>:<>{active?.role==='mestre'&&category!=='monstros'&&<button className="btn-primary" disabled={!!data.error||data.loading} onClick={()=>setCreate(true)}><Plus size={15}/> Novo registro</button>}{active?.role==='mestre'&&category==='descobertas'&&<RegistrarItemExistente onOpenContent={onOpenContent}/>}</>}/>
+ return <div className="content cd-page"><CabecalhoCategoria title={labels[category]} onBack={onBack} actions={previa?undefined:<>{category==='personagens'?<BotaoCriar opcoes={[{rotulo:'Criar aventureiro',icone:UserRound,acao:()=>onOpenContent({kind:'criador',ref:'novo-'+crypto.randomUUID(),title:'Novo personagem'})},...(active?.role==='mestre'?[{rotulo:'Criar NPC',icone:Drama,desabilitada:!!data.error||data.loading,motivo:'Aguarde o Compêndio carregar.',acao:()=>setCreate(true)}]:[])]}/>:<>{active?.role==='mestre'&&category!=='monstros'&&<button className="btn-primary" disabled={!!data.error||data.loading} onClick={()=>setCreate(true)}><Plus size={15}/> Novo registro</button>}{active?.role==='mestre'&&category==='descobertas'&&<RegistrarItemExistente onOpenContent={onOpenContent}/>}</>}{descobertas&&mestre&&<MenuDeAcoes rotulo="Mais ações das Descobertas" acoes={[{rotulo:'Imagens padrão',icone:Images,acao:()=>setImagens(true)}]}/>}{imagens&&<JanelaDeImagensPadrao onFechar={()=>setImagens(false)}/>}</>}/>
  <FerramentasCategoria acoes={descobertas&&mestre?<BarraDeSelecao selecao={selecao} rotulo="Seleção de descobertas" acoes={<button type="button" className="btn-secondary danger" onClick={()=>void excluirMarcadas()}>Excluir selecionadas</button>}/>:undefined} query={query} onQuery={setQuery} view={view} onView={setView} order={order} onOrder={setOrder} filters={<>{filtraSaber&&<FiltroConhecimento value={saber} onChange={v=>{setSaber(v);setLimit(60);}} descobertas={category==='descobertas'}/>}<label className="cd-filtro-compacto"><span className="sr-only">Filtrar registros</span><select value={filter} onChange={e=>setFilter(e.target.value)}>{filters.map(f=><option key={f}>{f}</option>)}</select></label><div className="cd-filters" role="group" aria-label="Filtros da categoria">{filters.map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div></>}/>
  {data.loading&&<p role="status">Carregando registros…</p>}{data.error&&<Aviso erro t={data.error} onRetry={data.refresh}/>}{category==='personagens'&&data.pcError&&<Aviso erro t={data.pcError}/>}
  {!data.loading&&!shown.length&&<p className="muted">{query?'Nenhum resultado para esta pesquisa.':'Nenhum registro disponível nesta categoria.'}</p>}
