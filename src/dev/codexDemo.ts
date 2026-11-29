@@ -151,7 +151,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       if (local) { const alvo = read().find((x) => x.id === local && x.category === "location"); if (!alvo || (!master && !alvo.visible)) throw Error("Este local não está disponível para você."); }
       const restantes = links().filter((l) => !(l.source === personagem && l.kind === kind && (master || l.byOwner) && l.target !== local));
       if (local && !restantes.some((l) => l.source === personagem && l.kind === kind && l.target === local))
-        restantes.push({ id: crypto.randomUUID(), source: personagem, target: local, kind, label: kind === "resident" ? "Reside em" : "Naturalidade", inverse: kind === "resident" ? "Habitante" : "Natural do local", revealed: false, byOwner: !master });
+        restantes.push({ id: crypto.randomUUID(), source: personagem, target: local, kind, label: kind === "resident" ? "Reside em" : "Nasceu em", inverse: kind === "resident" ? "Habitante" : "Natural do local", revealed: false, byOwner: !master });
       store(key + ":links", restantes);
     },
     salvarEdicao: async(cid,id,version,data,changes)=>{

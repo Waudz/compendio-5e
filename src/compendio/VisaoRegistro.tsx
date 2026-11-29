@@ -51,8 +51,9 @@ export function ImagemRegistro({ entry, tamanho, ampliar }: { entry: Conheciment
 /** Campos curtos que formam a linha abaixo do nome. */
 const LINHA: Record<string, string[]> = { npc: ['race'], monster: ['classification'], location: ['type', 'region'], organization: ['type'], discovery: ['type'], item: ['type'] };
 
-export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links, rows, trilha, topo, acoes, privado, complemento, onOpenContent }: {
+export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links, rows, trilha, topo, acoes, privado, complemento, estado, onOpenContent }: {
   complemento?: ReactNode;
+  /** Estado de conhecimento (só o mestre), logo abaixo do cabeçalho. */ estado?: ReactNode;
   entry: Conhecimento;
   versaoPosse?: unknown;
   mostrarPosse: boolean;
@@ -99,9 +100,9 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   return <Carta trilha={trilha ?? nomesRegistro[entry.category]} topo={topo} acoes={acoes} nome={entry.title}
     alcunha={apelido && apelido !== entry.title ? apelido : null} linha={linha || (criatura ? null : entry.category === 'npc' ? null : nomesRegistro[entry.category])}
     formato={entry.category === 'location' ? 'panorama' : entry.category === 'organization' ? 'simbolo' : 'retrato'}
-    retratoGrande={entry.category === 'npc' || criatura}
-    imagem={<ImagemRegistro entry={entry} tamanho={entry.category === 'npc' || criatura ? 300 : 200} ampliar/>}>
-    {mostrar && <>
+    imagem={<ImagemRegistro entry={entry} tamanho={128} ampliar/>}>
+    {(mostrar || !!estado) && <>
+      {estado}
       <FatosCarta fatos={fatos}/>
       {comPosse && <Posse id={entry.id} versao={versaoPosse}>{nomes => <p>Com: {nomes}</p>}</Posse>}
       {tipo === 'Mapa' && (mapaSemImagem

@@ -10,7 +10,7 @@ export const RELACOES = [
   { kind: 'resident', a: 'Reside em', b: 'Habitante' },
   { kind: 'represents', a: 'Representa', b: 'Descoberto como' },
   { kind: 'opens', a: 'Abre passagem para', b: 'Passagem aberta por' },
-  { kind: 'originates', a: 'Naturalidade', b: 'Natural do local' },
+  { kind: 'originates', a: 'Nasceu em', b: 'Natural do local' },
   { kind: 'works', a: 'Trabalha em', b: 'Funcionário' },
   { kind: 'frequents', a: 'Frequenta', b: 'Frequentador' },
   { kind: 'governs', a: 'Governa', b: 'Governante' },
@@ -19,6 +19,12 @@ export const RELACOES = [
   { kind: 'related', a: 'Relacionado', b: 'Relacionado' },
 ] as const;
 export const PERSONALIZADA = 'custom';
+/** Vínculos antigos gravaram nomes diferentes para a mesma relação: a leitura usa um só, sem regravar nada. */
+const LEITURA: Record<string, Record<string, string>> = {
+  originates: { Naturalidade: 'Nasceu em', 'Natural de': 'Natural do local' },
+  resident: { Residência: 'Reside em' },
+};
+export const nomeDaRelacao = (kind: string, relation: string) => LEITURA[kind]?.[relation] ?? relation;
 
 export const OPCOES_RELACAO: { valor: string; rotulo: string }[] = RELACOES.flatMap(r => [
   { valor: r.kind + ':a', rotulo: r.a },

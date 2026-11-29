@@ -353,4 +353,4 @@
 .consulta-identidade { display: flex; flex-direction: column; gap: 8px; }
 .consulta-identidade h2 { margin: 6px 0 2px; font-size: 15px; }
 @container (min-width: 640px) { .identidade-topo:has(.campo-retrato) { grid-template-columns: 240px minmax(0, 1fr); } }
-
+.identidade-privacidade > summary { cursor: pointer; font-weight: 600; }

@@ -5,12 +5,12 @@ import { montarRelacao, opcoesDeRelacao, podeConterLocal } from "./relacoes";
 const nomes = (a?: string, b?: string, tipos = {}) => opcoesDeRelacao(a, b, tipos).map(o => o.rotulo);
 describe("relações compatíveis", () => {
   it("pessoa e local, nos dois sentidos", () => {
-    expect(nomes("npc", "location")).toEqual(["Fundador de", "Proprietário de", "Antigo proprietário de", "Reside em", "Naturalidade", "Trabalha em", "Frequenta", "Governa", "Relacionado"]);
+    expect(nomes("npc", "location")).toEqual(["Fundador de", "Proprietário de", "Antigo proprietário de", "Reside em", "Nasceu em", "Trabalha em", "Frequenta", "Governa", "Relacionado"]);
     expect(nomes("location", "npc")).toEqual(["Fundado por", "Proprietário", "Antigo proprietário", "Habitante", "Natural do local", "Funcionário", "Frequentador", "Governante", "Relacionado"]);
   });
   it("o tipo do local limita: bar não é naturalidade nem se governa; em residência só se mora ou se é dono", () => {
     const bar = nomes("npc", "location", { alvo: "Bar" });
-    expect(bar).toContain("Trabalha em"); expect(bar).not.toContain("Naturalidade"); expect(bar).not.toContain("Governa");
+    expect(bar).toContain("Trabalha em"); expect(bar).not.toContain("Nasceu em"); expect(bar).not.toContain("Governa");
     expect(nomes("npc", "location", { alvo: "Residência" })).toEqual(["Fundador de", "Proprietário de", "Antigo proprietário de", "Reside em", "Relacionado"]);
   });
   it("organização: membro (liderança é cargo, não relação), sede, aliado e inimigo sem opção repetida", () => {
@@ -30,7 +30,7 @@ describe("relações compatíveis", () => {
   });
   it("monta o par com o inverso", () => {
     const vazio = { ida: "", volta: "" };
-    expect(montarRelacao("originates:a", "p", "l", vazio, { atual: "npc", alvo: "location" })).toEqual({ source: "p", target: "l", kind: "originates", label: "Naturalidade", inverse: "Natural do local" });
+    expect(montarRelacao("originates:a", "p", "l", vazio, { atual: "npc", alvo: "location" })).toEqual({ source: "p", target: "l", kind: "originates", label: "Nasceu em", inverse: "Natural do local" });
     expect(montarRelacao("resident:b", "l", "p", vazio, { atual: "location", alvo: "npc" })).toMatchObject({ source: "p", target: "l", label: "Reside em", inverse: "Habitante" });
     expect(montarRelacao("member:b", "o", "p", vazio)).toMatchObject({ source: "p", target: "o", label: "Integra", inverse: "Membro" });
   });

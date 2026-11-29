@@ -1,6 +1,9 @@
 // Ficha de jogo (D&D 5e 2014): cabeçalho compartilhado e exatamente três abas (Ficha, Habilidades, Inventário), iguais no computador e no
 // celular. Os cálculos vêm do motor `regras-2014`; o que muda durante o jogo é guardado no próprio rascunho (`estadoJogo`). A aba, a
 // rolagem de cada aba e a exibição do inventário são lembradas nesta sessão do navegador, por personagem.
+import { HeartPulse } from "lucide-react";
+import { useVidas } from "../npc/estado";
+import { JanelaDeEstado } from "../npc/ControleVital";
 import {useCiclo} from "../CicloPersonagens";
 import './ficha.css';
 import { ChevronsUp, Coffee, Droplet, Flame, Image as ImageIcon, Minus, Moon, MoreHorizontal, Pencil, Plus, Shield, Skull, Snowflake, X, Zap, type LucideIcon } from "lucide-react";
@@ -122,7 +125,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   const { lugares } = useLugaresDoPersonagem(personagemId);
 
   const origem = origem2014(draft.backgroundId)?.nome ?? label2014(draft.backgroundId);
-  const [editandoRetrato, setEditandoRetrato] = useState(false);
+  const [editandoRetrato, setEditandoRetrato] = useState(false), [alterandoEstado, setAlterandoEstado] = useState(false), vidas = useVidas();
   const [encaixe, setEncaixe] = useState<HTMLElement | null>(null);
   const nomeExibido = draft.name.trim() || "Personagem sem nome";
   return <div ref={raiz} className="content ficha auth wide ficha-jogo sistema-dnd" data-testid="ficha-guiada-leitura" {...gesto}><div className="ficha-largura">
@@ -138,7 +141,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
           <p className="ficha-linha-origem">{[raca, label2014(draft.classId) + (subclasse ? ` (${label2014(subclasse)})` : ""), origem].join(" · ")}</p>
           <p className="ficha-linha-nivel">Nível {draft.level}</p></>}
         acoes={aba === "identidade" ? undefined : <><button type="button" className="ficha-botao" aria-label="Editar personagem" onClick={onEditar}><Pencil size={13} aria-hidden="true"/> Editar</button>
-          <MenuAcoes nivel={{ maximo: draft.level >= 20, acao: onProgredir }} onRetrato={() => setEditandoRetrato(true)} ciclo={personagemId && !semCiclo && ciclo.disponivel ? (podeConceder ? { rotulo: "Gerenciar personagem", acao: () => ciclo.gerenciar(personagemId) } : { rotulo: "Excluir personagem", perigo: true, acao: () => ciclo.pedirRenuncia(personagemId) }) : undefined}/></>}/>
+          <MenuAcoes onEstado={podeConceder && personagemId && vidas.disponivel ? () => setAlterandoEstado(true) : undefined} nivel={{ maximo: draft.level >= 20, acao: onProgredir }} onRetrato={() => setEditandoRetrato(true)} ciclo={personagemId && !semCiclo && ciclo.disponivel ? (podeConceder ? { rotulo: "Gerenciar personagem", acao: () => ciclo.gerenciar(personagemId) } : { rotulo: "Excluir personagem", perigo: true, acao: () => ciclo.pedirRenuncia(personagemId) }) : undefined}/></>}/>
       <div className="ficha-numeros">
         <Indicador tipo="ca" rotulo="CA" valor={stats.ac + temp("ac")} extra={extra("ac")}/>
         <IndicadorPV atual={draft.currentHp} maximo={sheet.maxHp} temporarios={draft.temporaryHp}/>
@@ -159,6 +162,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
     <nav className="ficha-subnav" aria-label="Seções da ficha">{abas.map(([id, rotulo]) => <button key={id} type="button" className={aba === id ? "active" : ""} aria-current={aba === id ? "true" : undefined} onClick={() => trocarAba(id)}>{rotulo}</button>)}</nav>
     {salvamento}
     {avisos}
+    {alterandoEstado && personagemId && <JanelaDeEstado noteId={personagemId} onFechar={() => setAlterandoEstado(false)}/>}
     {sheet.pending.length > 0 && <p className="notice" role="note">Ficha com escolhas pendentes. Use Editar personagem para concluir.</p>}
     {editandoRetrato && <Modal titulo={`Retrato de ${nomeExibido}`} onFechar={() => setEditandoRetrato(false)} sistema="sistema-dnd" largura={520}>
       <div className="criador"><CampoRetrato valor={draft.portrait ?? ""} campaignId={campaignId ?? ""} onChange={portrait => onChange({ ...draft, portrait })}/></div>
@@ -207,7 +211,7 @@ function Condicoes({ draft, vital }: { draft: CharacterDraft; vital: (a: AcaoVit
 }
 
 /** Reticências do cabeçalho: ações que não precisam ficar à vista. */
-function MenuAcoes({ onRetrato, ciclo, nivel }: { nivel: { maximo: boolean; acao: () => void }; onRetrato: () => void; ciclo?: { rotulo: string; perigo?: boolean; acao: () => void } }) {
+function MenuAcoes({ onRetrato, ciclo, nivel, onEstado }: { /** Só o mestre, quando o banco guarda o estado vital. */ onEstado?: () => void; nivel: { maximo: boolean; acao: () => void }; onRetrato: () => void; ciclo?: { rotulo: string; perigo?: boolean; acao: () => void } }) {
   const [aberto, setAberto] = useState(false);
   const menu = useRef<HTMLDivElement>(null), gatilho = useRef<HTMLButtonElement>(null);
   useFecharMenu(aberto, menu, gatilho, () => setAberto(false));
@@ -215,7 +219,7 @@ function MenuAcoes({ onRetrato, ciclo, nivel }: { nivel: { maximo: boolean; acao
     <button ref={gatilho} type="button" className="ficha-botao" aria-haspopup="true" aria-expanded={aberto} aria-label="Mais ações do personagem" title="Mais ações" onClick={() => setAberto(a => !a)}><MoreHorizontal size={15} aria-hidden="true"/></button>
     {aberto && <div ref={menu} className="barra-menu ficha-menu-lista" role="group" aria-label="Ações do personagem">
       <button type="button" className="barra-item" disabled={nivel.maximo} onClick={() => { setAberto(false); nivel.acao(); }}><ChevronsUp size={14} aria-hidden="true"/> Subir de nível</button>
-      <button type="button" className="barra-item" onClick={() => { setAberto(false); onRetrato(); }}><ImageIcon size={14} aria-hidden="true"/> Alterar retrato</button>{ciclo && <><hr/><button type="button" className={"barra-item" + (ciclo.perigo ? " danger" : "")} onClick={() => { setAberto(false); ciclo.acao(); }}>{ciclo.rotulo}</button></>}
+      <button type="button" className="barra-item" onClick={() => { setAberto(false); onRetrato(); }}><ImageIcon size={14} aria-hidden="true"/> Alterar retrato</button>{onEstado && <button type="button" className="barra-item" onClick={() => { setAberto(false); onEstado(); }}><HeartPulse size={14} aria-hidden="true"/> Alterar estado</button>}{ciclo && <><hr/><button type="button" className={"barra-item" + (ciclo.perigo ? " danger" : "")} onClick={() => { setAberto(false); ciclo.acao(); }}>{ciclo.rotulo}</button></>}
     </div>}
   </div>;
 }

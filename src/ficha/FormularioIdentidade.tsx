@@ -23,7 +23,8 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
     <textarea aria-label={rotulo} rows={linhas} maxLength={maximo} value={historia[id] ?? ""} onChange={e => contar({ ...historia, [id]: e.target.value })}/></label>;
   const cartao = publicIdentityCard(identity, { ...origem, portrait: draft.portrait ?? origem.portrait });
   const semNome = !somenteFicha && !cartao.name && !cartao.alias;
-  const publicar = (children: ReactNode) => <fieldset className="identidade-privacidade"><legend>O que os outros jogadores veem</legend>{children}</fieldset>;
+  // a privacidade fica recolhida: acessível, sem ocupar o formulário (abre sozinha quando precisa de correção)
+  const publicar = (children: ReactNode) => <details className="identidade-privacidade" open={semNome || undefined}><summary>O que os outros jogadores veem</summary>{children}</details>;
   return <div className="formulario-identidade">
     <div className="identidade-topo">
       {comRetrato && <CampoRetrato valor={draft.portrait ?? ""} campaignId={campaignId} onChange={portrait => onDraft({ ...draft, portrait })}/>}
@@ -52,13 +53,11 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
 }
 
 /** Consulta da identidade: só o que está preenchido, sem repetir nome, retrato, raça, classe ou nível do cabeçalho. */
-export function ConsultaIdentidade({ historia, descricao, publico }: { historia: Historia; descricao?: string; publico?: string | null }) {
+export function ConsultaIdentidade({ historia, descricao }: { historia: Historia; descricao?: string }) {
   const linhas: [string, string][] = ([["Ocupação", historia.ocupacao], ["Naturalidade", historia.naturalidade], ["Residência", historia.residencia]] as const).flatMap(([r, v]) => (v?.trim() ? [[r, v.trim()] as [string, string]] : []));
   const textos: [string, string][] = ([["Descrição", descricao], ["História", historia.historia], ["Vínculos pessoais", historia.vinculos], ["Observações", historia.observacoes]] as const).flatMap(([r, v]) => (v?.trim() ? [[r, v.trim()] as [string, string]] : []));
   return <div className="consulta-identidade">
     {linhas.length > 0 && <dl className="carta-fatos">{linhas.map(([r, v]) => <div key={r}><dt>{r}</dt><dd>{v}</dd></div>)}</dl>}
     {textos.map(([r, v]) => <section key={r} aria-label={r}><h2>{r}</h2><p className="ficha-texto">{v}</p></section>)}
-    {!linhas.length && !textos.length && <p className="muted">Nada preenchido ainda.</p>}
-    {publico && <p className="muted">Os outros jogadores veem: {publico}.</p>}
   </div>;
 }

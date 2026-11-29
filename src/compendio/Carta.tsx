@@ -1,7 +1,7 @@
 /** Apresentação compartilhada das cartas do Compêndio: a mesma composição na janela de consulta e na página completa. */
 import { Fragment, useContext, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { CartaEmbutidaContext } from '../ficha/CabecalhoFicha';
+import { CabecalhoFicha, CartaEmbutidaContext } from '../ficha/CabecalhoFicha';
 import { ArrowLeft, Maximize2, X } from 'lucide-react';
 import { useNaCarta } from './ConsultaCarta';
 import './carta.css';
@@ -12,15 +12,13 @@ export function FatosCarta({ fatos }: { fatos: Fato[] }) {
   return fatos.length ? <dl className="carta-fatos">{fatos.map(f => <Fragment key={f.k}><div><dt>{f.rotulo}</dt><dd>{f.valor}</dd></div></Fragment>)}</dl> : null;
 }
 
-export function Carta({ trilha, topo, imagem, formato = 'retrato', retratoGrande, nome, alcunha, linha, acoes, rotulo, children }: {
+export function Carta({ trilha, topo, imagem, formato = 'retrato', nome, alcunha, linha, acoes, rotulo, children }: {
   trilha: string;
   /** Controles extras do cabeçalho (ex.: seletor Mestre/Jogador). */
   topo?: ReactNode;
   imagem?: ReactNode;
   /** `panorama` para locais; `simbolo` para organizações. */
   formato?: 'retrato' | 'panorama' | 'simbolo';
-  /** Personagens e criaturas: retrato em destaque. */
-  retratoGrande?: boolean;
   nome: string; alcunha?: string | null; linha?: ReactNode; acoes?: ReactNode; rotulo?: string; children?: ReactNode;
 }) {
   const janela = useNaCarta(), encaixe = useContext(CartaEmbutidaContext);
@@ -40,11 +38,13 @@ export function Carta({ trilha, topo, imagem, formato = 'retrato', retratoGrande
         <button type="button" className="carta-icone" aria-label="Fechar consulta" title="Fechar" onClick={janela.fechar}><X size={16} aria-hidden="true"/></button>
       </>}
     </header>
-    {imagem && <div className="carta-imagem" data-formato={formato} data-grande={retratoGrande || undefined}>{imagem}</div>}
-    <h1 className="carta-nome">{nome}</h1>
-    {alcunha && <p className="carta-alcunha">{alcunha}</p>}
-    {linha && <p className="carta-linha">{linha}</p>}
-    {acoes && <div className="carta-acoes">{acoes}</div>}
+    {/* o mesmo cabeçalho das fichas: retrato à esquerda, identificação ao lado e as ações à direita */}
+    <div className="carta-cabecalho">
+      <CabecalhoFicha nome={nome}
+        retrato={imagem ? <div className="carta-imagem" data-formato={formato}>{imagem}</div> : null}
+        linhas={<>{alcunha && <p className="carta-alcunha">{alcunha}</p>}{linha && <p className="carta-linha">{linha}</p>}</>}
+        acoes={acoes ? <div className="carta-acoes">{acoes}</div> : undefined}/>
+    </div>
     {children && <div className="carta-corpo">{children}</div>}
   </article>;
 }
