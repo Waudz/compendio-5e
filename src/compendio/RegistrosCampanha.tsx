@@ -12,7 +12,7 @@ import { itemComImagem, SeletorDeCapa, useCapaPadrao } from "./imagensDaCampanha
 import { secoesDoItem } from "./ficha";
 import { itemSchema, type SrdItem } from "../catalogue/item-schema";
 import { avisarRegistros } from "../registrosStore";
-import { ehFisico, ehPapel, idDeObjeto, normalizarTipo, papeisDoTipo, ROTULO_DO_PAPEL, tipoDaDescoberta, TIPOS_FISICOS, TIPOS_INFORMATIVOS, TIPO_PADRAO, type Papel } from "./tiposDescoberta";
+import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDoTipo, ROTULO_DO_PAPEL, tipoDaDescoberta, TIPOS_FISICOS, TIPOS_INFORMATIVOS, TIPO_PADRAO, type Papel } from "./tiposDescoberta";
 import { useUnsavedGuard } from "../unsaved";
 import { useContext, useEffect, useRef, useState } from "react";
 import { OrigemAbaContext } from "../abrirEmAba";
@@ -288,7 +288,9 @@ export function EditorConhecimento({
     if (ehFisico(tipo) && !entry?.objectDefinitionId && !inicial?.exemplar) {
       const definitionId = idDeObjeto(tipo), magico = tipo === "Item mágico" || tipo === "Artefato", modelo = inicial?.modelo;
       const { alias: _alias, ...base } = modelo ?? { categoria: magico ? "magico" : "equipamento", raridade: tipo === "Artefato" ? "artifact" : magico ? "uncommon" : "mundano" } as SrdItem;
-      const dados = itemSchema.parse({ ...base, id: definitionId, en: modelo?.en ?? title.trim(), nome: title.trim() });
+      // um documento ou objeto comum entra no inventário pelo que é fisicamente: o título só aparece conforme o conhecimento
+      const generico = modelo?.nome ?? (tipo === "Diário encontrado" ? "Diário" : tipo === "Objeto relevante" ? "Objeto" : tipo);
+      const dados = itemSchema.parse({ ...base, id: definitionId, en: magico ? modelo?.en ?? title.trim() : modelo?.en ?? generico, nome: magico ? title.trim() : generico });
       objeto = { definitionId, ...(modelo ? { baseId: modelo.id } : {}), definition: dados, sheet: secoesDoItem(dados) };
     }
     if (arquivoDaCapa) validarImagemConhecimento(arquivoDaCapa);
@@ -296,7 +298,7 @@ export function EditorConhecimento({
       coverPath: ehMapa && !semCapaPropria ? entry?.coverPath ?? null : null, ...(Object.keys(pessoas).length ? { people: pessoas } : {}), ...(objeto ? { object: objeto } : {}) };
     const final: ExtraDeDescoberta = { ...extra,
       ...(inicial?.exemplar ? { attach: inicial.exemplar } : {}),
-      ...(destino && ehFisico(tipo) ? { give: { character: destino, operation: operacao, ...(semNome ? { mask: { nome: aparente.trim() || nomeAparentePadrao(title) } } : {}) } } : {}) };
+      ...(destino && ehFisico(tipo) ? { give: { character: destino, operation: operacao, ...(semNome && ehObjetoMagico(tipo) ? { mask: { nome: aparente.trim() || nomeAparentePadrao(title) } } : {}) } } : {}) };
     let id = entry?.id ?? created.current?.id ?? null, version = entry?.version ?? created.current?.version ?? 0, imagePath = data.imagePath;
     if (file || (ehMapa && arquivoDaCapa)) {
       if (!id) { id = await api.salvarDescoberta(active.campaign.id, null, 0, data, extra); version = 1; created.current = { id, version }; }
@@ -429,8 +431,9 @@ export function EditorConhecimento({
       </div>
       {novaForma && ehFisico(tipo) && !entry && !inicial?.exemplar && <fieldset className="cd-entrega"><legend>Entrega (opcional)</legend>
         <label>Entregar a<select value={destino} onChange={(e) => setDestino(e.target.value)}><option value="">Entregar depois</option>{identidades.items.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
-        {destino && <label className="cd-check"><input type="checkbox" checked={semNome} onChange={(e) => setSemNome(e.target.checked)}/> Entregar como não identificado</label>}
-        {destino && semNome && <label>Nome aparente<input value={aparente} maxLength={120} placeholder={nomeAparentePadrao(title)} onChange={(e) => setAparente(e.target.value)}/></label>}
+        {destino && ehObjetoMagico(tipo) && <label className="cd-check"><input type="checkbox" checked={semNome} onChange={(e) => setSemNome(e.target.checked)}/> Entregar como não identificado</label>}
+        {destino && !ehObjetoMagico(tipo) && <p className="muted">Entra no inventário como o objeto físico. O título e o conteúdo aparecem conforme o conhecimento da Descoberta.</p>}
+        {destino && semNome && ehObjetoMagico(tipo) && <label>Nome aparente<input value={aparente} maxLength={120} placeholder={nomeAparentePadrao(title)} onChange={(e) => setAparente(e.target.value)}/></label>}
       </fieldset>}
       <CampoNarrativo label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={setText} rows={dados.rows.filter((r) => r.id !== entry?.id)} />
       <p className="muted">Digite @ para citar um registro; o texto entre colchetes é o que aparece. Linha iniciada por ## vira subtítulo.</p>

@@ -8,18 +8,23 @@ PR #176 integrado (`dac8c3a`) e publicado; o responsável testou e aprovou as de
 
 **Revisão final da etapa 2 (29/11/2026):** largura única das consultas; no celular, Editar e reticências no canto superior direito; "Alterar estado" também no menu do NPC; imagens padrão por tipo podem ser enviadas, restauradas ou **desativadas** (uma a uma ou todas); a Descoberta escolhe padrão do tipo, padrão de outro tipo, imagem do item de origem, imagem própria ou nenhuma; mapa com capa própria separada do mapa; "Adicionar Descoberta" e "Registrar como descoberta" nos inventários de personagem e de NPC; Descoberta como loot de monstro, recipiente, recompensa ou inventário de NPC, com distribuição única (`codex_loot_give`); duplicar encontro não copia Descobertas; o servidor confere quais itens exigem sintonização; benefícios presos a um item esperam identificação e sintonização. Corrigido antes de aplicar a 0027: o objeto de uma Descoberta entrava nos itens conhecidos e o título dela podia chegar a outros jogadores.
 
+**Último ajuste antes do PR (29/11/2026):** o loot também é distribuído na **Iniciativa**, no bloco recolhível "Loot do combate", com o mesmo componente da página do encontro (no histórico do repositório a tela de combate não tinha essa distribuição antes). Descobertas, itens e moedas vão para o inventário ou as moedas do personagem ou do NPC por uma única operação (`codex_loot_deliver`, que substitui a `codex_loot_give` ainda não aplicada), em partes e para destinatários diferentes. "Só registrar" continua para o que foi resolvido fora do aplicativo e não desfaz o que já foi para um inventário. Só itens mágicos e artefatos têm identificação: cartas, mapas, livros, documentos e objetos comuns entram no inventário com o nome do objeto físico ("Carta"), e o título e o conteúdo seguem o conhecimento da Descoberta.
+
 **Dados públicos e dados da campanha:** o catálogo SRD 5.1 (nomes, descrições e imagens dos itens) vai dentro do aplicativo e é público: um item "desconhecido" some das telas e pesquisas, mas quem lê os arquivos do app encontra o catálogo. São privados e protegidos no servidor: registros e criações da campanha, o que está oculto, quem possui o quê, imagens enviadas e a ligação entre um exemplar não identificado e o item verdadeiro.
 
 **Limitações e pendências:**
 - sintonização: o servidor confere a exigência (catálogo ou definição da campanha), o limite de três e a cópia repetida; requisitos de classe, raça etc. e o descanso são confirmados pela pessoa; a identificação também;
 - nenhum efeito mágico é automatizado; só os benefícios que o mestre prende a um item passam a esperar identificação e sintonização;
-- loot: só Descobertas são entregues de verdade, na página do encontro (modo nuvem, com a 0027); itens comuns e moedas continuam como registro; a tela da Iniciativa não distribui loot;
+- loot: a entrega no inventário exige os encontros salvos na campanha (modo nuvem) e a 0027; sem isso vale o registro manual, e Descobertas não são distribuídas;
+- loot: restaurar um encontro ao original recomeça o andamento, então itens comuns e moedas podem ser entregues de novo nessa nova rodada (a confirmação avisa que as entregas anteriores não são desfeitas); um exemplar de Descoberta com dono continua recusado;
+- loot na Iniciativa: mostra os encontros do combate em andamento; depois de finalizar o combate, o restante se distribui na página do encontro;
+- item mágico entregue pelo loot não leva base mundana (ela é escolhida só em "Entregar"); item escrito à mão no loot entra como item personalizado, sem peso;
 - um exemplar que já tem dono não é distribuído por um encontro: transfira pela própria Descoberta;
 - ao mover um exemplar que já existe, ele vai no estado em que está (identificado ou não);
 - Descoberta física antiga, sem objeto, precisa ganhar um em "Entregar ou gerenciar posse" antes de ir a loot ou inventário;
-- uma carta entregue sem identificação usa a mesma ação "Identificar", com o texto voltado a itens mágicos;
+- documento entregue como não identificado por uma versão anterior não oferece identificação ao jogador; o mestre usa "Mostrar o objeto";
 - excluir uma Descoberta não apaga a definição do objeto criado;
-- sem teste de navegador para entrega, loot, identificação e sintonização (a demonstração não tem fichas de jogador para a entrega): regras testadas no banco local e em funções puras; as janelas de identificar e sintonizar têm teste de interface, as de adicionar Descoberta, distribuir loot e o inventário de NPC não;
+- sem teste de navegador para entrega, loot, identificação e sintonização (a demonstração não tem fichas de jogador para a entrega): regras testadas no banco local e em funções puras; há teste de interface do loot do combate e das janelas de identificar e sintonizar, mas não de adicionar Descoberta nem do inventário de NPC;
 - da rodada anterior: revelar Descoberta só a jogadores escolhidos não existe; imagens originais são provisórias; a prévia "Ver como jogador" não mostra Diário nem objetos de inventário.
 
 Maldições e Anotações não foram iniciadas.

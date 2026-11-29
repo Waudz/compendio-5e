@@ -10,7 +10,7 @@ export function CatalogoDaCampanha() {
     const itens: ItemDaCampanha[] = [], monstros: Monstro[] = [];
     for (const linha of lista) {
       const d = daCampanha(linha);
-      if (d?.kind === 'item') itens.push({ item: d.item, descricao: d.descricao, mascara: linha.mask, identificaComo: linha.identifiesAs });
+      if (d?.kind === 'item') itens.push({ item: d.item, descricao: d.descricao, mascara: linha.mask, identificaComo: linha.identifiesAs, documento: linha.document });
       else if (d?.kind === 'monster') monstros.push(d.monstro);
     }
     definirCatalogoDaCampanha(itens, monstros);

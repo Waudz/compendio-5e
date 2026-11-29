@@ -31,7 +31,7 @@ drop function public.codex_discovery_image_set(uuid,text,text);
 drop function public.codex_known_items(uuid);
 drop function public.codex_item_knowledge_set(uuid,text,boolean);
 drop function public.codex_items_capability();
-drop function public.codex_loot_give(uuid,text,text,uuid,uuid,jsonb,uuid,bigint);
+drop function public.codex_loot_deliver(uuid,text,text,uuid,int,jsonb,uuid,bigint);
 drop function public.codex_mask_update(uuid,text,text,text);
 
 create or replace function public.codex_asset_access(p_name text,p_write boolean) returns boolean
@@ -246,6 +246,8 @@ begin
  ),'[]'::jsonb);
 end $$;
 
+drop function private_ficha.nome_generico(uuid,uuid,text);
+drop function private_ficha.descoberta_magica(uuid);
 drop function private_ficha.mascarar(uuid,text,jsonb);
 drop function private_ficha.objeto_onde(uuid,text,text);
 drop function private_ficha.objeto_confere(jsonb,text,text,uuid);

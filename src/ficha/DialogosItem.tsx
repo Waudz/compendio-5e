@@ -38,7 +38,7 @@ export function DetalhesItem({ item, draft, onFechar, onOpenContent }: Comum & {
   const concessoes = lerEstadoJogo(draft).concedidos.filter(c => c.itemInstancia === item.id);
   return <Modal titulo={nome} onFechar={onFechar} sistema="sistema-dnd"
     acoes={d && !oculto && <button type="button" className="btn-secondary" aria-label={`Abrir no Compêndio: ${nome}`} onClick={() => { onOpenContent(itemSpec(item.itemId, nome)); onFechar(); }}>Abrir no Compêndio</button>}>
-    {oculto && <p>Item não identificado</p>}
+    {oculto && !daMesa?.documento && <p>Item não identificado</p>}
     {d && !oculto && <p>{[categoriaDoItemRotulo(d.categoria), d.raridade !== "mundano" ? raridadeRotulo(d.raridade) : null, d.sintonia ? "requer sintonização" : null].filter(Boolean).join(" · ")}</p>}
     <dl className="ficha-dados">
       <dt>Quantidade</dt><dd>{item.quantity}</dd>

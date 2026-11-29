@@ -10,6 +10,7 @@ import { sintonizarItem, transferirEntre } from "../ficha/inventarioAcoes";
 import { concedidosAtivos } from "../ficha/estadoJogo";
 import { resolverCapa } from "./imagensDaCampanha";
 import { duplicarEncontro, lerEncontros, type Encontro } from "../combate";
+import { ajustarDistribuicao } from "../loot";
 import { duplicarEstadoAtual } from "../estadoEncontro";
 import { idDasRegras, itemParaRegras } from "../catalogue/srd-2014-items";
 import { codexDemo } from "../dev/codexDemo";
@@ -112,6 +113,12 @@ describe("sintonização e base mundana", () => {
 });
 
 describe("imagens, benefícios e loot", () => {
+  it("o registro manual não desfaz o que foi para um inventário, e a marca sobrevive à leitura", () => {
+    const enc = { id: "e", nome: "E", participantes: [], atual: { criaturas: [], loot: [{ id: "g|a", lootId: "a", origem: { tipo: "recompensa" as const }, nome: "Ouro", quantidade: 10, coletada: 6, distribuida: 6, entregue: 4 }] } } as Encontro;
+    expect(ajustarDistribuicao(enc, "g|a", -2).atual!.loot![0].distribuida).toBe(4);
+    expect(ajustarDistribuicao(enc, "g|a", -3)).toBe(enc);
+    expect(lerEncontros(JSON.stringify([enc]))[0].atual!.loot![0].entregue).toBe(4);
+  });
   it("desativada é diferente de original; Nenhuma, capa própria do mapa e imagem do item têm cada uma a sua regra", () => {
     const original = resolverCapa({ tipo: "Carta" }, {});
     expect(original).toEqual({ padrao: expect.any(String) });

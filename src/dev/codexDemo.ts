@@ -127,12 +127,12 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     imagensPadrao: async (cid) => { scope(cid); return Object.fromEntries(parse<[string, string]>(key + ":imagens")); },
     definirImagemPadrao: async (cid, tipo, imagem) => { check(); scope(cid); const atuais = parse<[string, string]>(key + ":imagens").filter(([t]) => tipo !== null && t !== tipo); store(key + ":imagens", imagem ? [...atuais, ...(tipo ? [tipo] : TIPOS_DESCOBERTA).map((t) => [t, imagem] as [string, string])] : atuais); },
     // sem fichas de jogador na demonstração: só a linha do encontro é marcada (a movimentação real é do servidor)
-    distribuirDescoberta: async (cid, p) => {
+    distribuirLoot: async (cid, p) => {
       check(); scope(cid);
       if (!encontros) throw Error("Este encontro não está salvo na campanha. Nada foi movido.");
       const linha = await encontros.carregar(cid);
       if (!linha.ok) throw Error(linha.mensagem);
-      const salvo = await encontros.salvar(cid, linha.data.valor.map((e) => (e.id !== p.encontroId || !e.atual ? e : { ...e, atual: { ...e.atual, loot: e.atual.loot?.map((l) => (l.id === p.linhaId ? { ...l, encontrado: true, coletada: 1, distribuida: 1 } : l)) } })), p.versao);
+      const salvo = await encontros.salvar(cid, linha.data.valor.map((e) => (e.id !== p.encontroId || !e.atual ? e : { ...e, atual: { ...e.atual, loot: e.atual.loot?.map((l) => (l.id === p.linhaId ? { ...l, encontrado: true, coletada: Math.max(l.coletada, l.distribuida + p.quantidade), distribuida: l.distribuida + p.quantidade, entregue: (l.entregue ?? 0) + p.quantidade } : l)) } })), p.versao);
       if (!salvo.ok) throw Error(salvo.mensagem);
       return { encounterVersion: salvo.data.versao };
     },

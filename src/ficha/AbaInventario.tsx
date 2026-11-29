@@ -55,13 +55,16 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const codex = useCodexApi(), [falha, setFalha] = useState("");
   useVersaoCatalogo();
   const bancoDeItens = useBancoDeItens(), exemplares = useExemplares(), [adicionandoDescoberta, setAdicionandoDescoberta] = useState(false);
-  const { oculto, descobertaDe } = exemplares;
+  const { descobertaDe } = exemplares;
+  // só item mágico fica "não identificado": um documento entregue assim em versão anterior é tratado como objeto comum
+  const oculto = (i: InventoryEntry) => exemplares.oculto(i) && !itemDaCampanha(i.itemId)?.documento;
+  const nomeNaFicha = (i: InventoryEntry) => exemplares.nome(i) ?? nome(i);
   const exigeSintonia = (i: InventoryEntry) => !oculto(i) && !!srdItem(i.itemId)?.sintonia;
   const sintonizados = sheet.inventory.filter(i => i.attuned);
   const encerrar = async (i: InventoryEntry) => { if (!sintonizar || !window.confirm(`Encerrar a sintonização com ${nome(i)}?`)) return; setFalha(""); const r = await sintonizar(i.id, false); if (r) setFalha(r); };
   const peso = pesoCarregado(draft), capacidade = capacidadeDeCarga(sheet.abilities.str);
   const termo = texto.trim().toLocaleLowerCase("pt-BR");
-  const itens = sheet.inventory.filter(i => (!termo || nome(i).toLocaleLowerCase("pt-BR").includes(termo)) && (filtro === "todos" || (filtro === "magicos" ? magico(i.itemId) : categoriaDoItem(idDasRegras(i)) === filtro)));
+  const itens = sheet.inventory.filter(i => (!termo || nomeNaFicha(i).toLocaleLowerCase("pt-BR").includes(termo)) && (filtro === "todos" || (filtro === "magicos" ? magico(i.itemId) : categoriaDoItem(idDasRegras(i)) === filtro)));
   const comSintonia = sheet.inventory.filter(i => exigeSintonia(i) || i.attuned);
   const permitido = (id: string) => mestre || jogadorPodeAdicionar(id);
   // A pesquisa soma as definições da campanha: substituições com o nome da mesa e criações (que só o mestre adiciona).
@@ -89,7 +92,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     { rotulo: "Ver detalhes", icone: Info, acao: () => setJanela({ tipo: "detalhes", item: i }) },
     ...(descobertaDe(i) ? [{ rotulo: "Abrir descoberta", icone: BookOpen, acao: () => onOpenContent(registroSpec(descobertaDe(i)!.entryId, descobertaDe(i)!.title)) }] : []),
     ...(oculto(i) && bancoDeItens && identificarExemplar ? [{ rotulo: "Identificar", icone: ScanSearch, acao: () => setJanela({ tipo: "identificar", item: i }) }] : []),
-    ...(!bancoDeItens && mestre && itemDaCampanha(i.itemId)?.identificaComo ? [{ rotulo: "Identificar item", icone: ScanSearch, acao: () => identificar(i) }] : []),
+    ...(mestre && itemDaCampanha(i.itemId)?.identificaComo && (!bancoDeItens || itemDaCampanha(i.itemId)?.documento) ? [{ rotulo: itemDaCampanha(i.itemId)?.documento ? "Mostrar o objeto" : "Identificar item", icone: ScanSearch, acao: () => identificar(i) }] : []),
     ...(bancoDeItens && mestre && oculto(i) ? [{ rotulo: "Editar aparência", icone: Pencil, acao: () => setJanela({ tipo: "aparencia", item: i }) }] : []),
     ...(bancoDeItens && mestre && personagemId && !descobertaDe(i) ? [{ rotulo: "Registrar como descoberta", icone: ScrollText, acao: () => setJanela({ tipo: "registrar", item: i }) }] : []),
     ...(podeEquipar(idDasRegras(i)) ? [{ rotulo: i.equipped ? "Desequipar" : "Equipar", icone: i.equipped ? ShieldOff : ShieldCheck, acao: () => equipar(i, !i.equipped) }] : []),
@@ -149,11 +152,11 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       {sheet.inventory.length === 0 ? <p className="muted">Inventário vazio.</p> : itens.length === 0 ? <p className="muted" role="status">Nenhum item com esse filtro.</p> :
         <ul className={"ficha-itens " + vista}>{itens.map(i => {
           const def = srdItem(i.itemId), efeito = efeitoPrincipal(idDasRegras(i));
-          return <li key={i.id} className={"item-cartao" + (i.equipped ? " equipado" : "")} aria-label={nome(i)}>
+          return <li key={i.id} className={"item-cartao" + (i.equipped ? " equipado" : "")} aria-label={nomeNaFicha(i)}>
             {/* imagem e nome abrem os detalhes; os números ficam fora do botão */}
-            <button type="button" className="item-abrir" aria-label={`Detalhes de ${nome(i)}`} onClick={() => setJanela({ tipo: "detalhes", item: i })}>
+            <button type="button" className="item-abrir" aria-label={`Detalhes de ${nomeNaFicha(i)}`} onClick={() => setJanela({ tipo: "detalhes", item: i })}>
               <ImagemDoCartao capa={exemplares.imagem(i)} itemId={i.itemId}/>
-              <span className="item-nome">{nome(i)}</span>
+              <span className="item-nome">{nomeNaFicha(i)}</span>
             </button>
             <div className="item-dados">
               {efeito && <p className="item-efeito">{efeito}{dadosDaArma(idDasRegras(i))?.duasMaos && <span className="item-duas-maos"> ({dadosDaArma(idDasRegras(i))!.duasMaos} com duas mãos)</span>}</p>}
@@ -162,9 +165,9 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
               <p>{[magico(i.itemId) && def ? capitalizar(raridadeRotulo(def.raridade)) : null, def?.peso != null ? `${kg(def.peso)}${i.quantity > 1 ? "/un." : ""}` : "Peso não especificado"].filter(Boolean).join(" · ")} · <span className="item-quantidade" aria-label={`Quantidade: ${i.quantity}`}>×{i.quantity}</span></p>
             </div>
             <div className="item-rodape">
-              <AcaoPrincipal item={i} nome={nome(i)} onEquipar={() => equipar(i, !i.equipped)} onUsar={() => setJanela({ tipo: "usar", item: i })} onIdentificar={oculto(i) && bancoDeItens && identificarExemplar ? () => setJanela({ tipo: "identificar", item: i }) : undefined}
+              <AcaoPrincipal item={i} nome={nomeNaFicha(i)} onEquipar={() => equipar(i, !i.equipped)} onUsar={() => setJanela({ tipo: "usar", item: i })} onIdentificar={oculto(i) && bancoDeItens && identificarExemplar ? () => setJanela({ tipo: "identificar", item: i }) : undefined}
                 onSintonizar={exigeSintonia(i) && !i.attuned && sintonizar ? () => setJanela({ tipo: "sintonizar", item: i }) : undefined}/>
-              <span className="item-menu"><MenuDeAcoes titulo={nome(i)} rotulo={`Ações de ${nome(i)}`} acoes={acoes(i)}/></span>
+              <span className="item-menu"><MenuDeAcoes titulo={nomeNaFicha(i)} rotulo={`Ações de ${nomeNaFicha(i)}`} acoes={acoes(i)}/></span>
             </div>
           </li>;
         })}</ul>}

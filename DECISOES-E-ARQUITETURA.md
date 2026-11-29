@@ -542,4 +542,5 @@ Prevalece sobre decisões anteriores em conflito.
 - **Itens:** dois estados (Conhecido/Desconhecido). Mundano sempre consultável; mágico (inclusive poções) só quando conhecido e só entregue pelo mestre. Conhecimento da definição, identificação do exemplar e sintonização são independentes. Arma ou armadura mágica usa os números da base mundana escolhida na entrega.
 - **Fora do escopo:** maldições e automação de efeitos mágicos.
 - **Revisão da etapa 2 (29/11/2026):** imagem desativada é um estado próprio, diferente da original. Distribuir uma Descoberta pelo loot é uma única operação no servidor, idempotente, e só aceita um exemplar sem outro dono. Cópias de encontros não levam Descobertas. O objeto de uma Descoberta nunca entra no catálogo conhecido.
+- **Loot e documentos (29/11/2026):** Encontros e Iniciativa usam o mesmo componente e a mesma operação para entregar Descobertas, itens e moedas. Identificação é só de item mágico; um documento é entregue como objeto físico com nome genérico, e o conteúdo segue o conhecimento da Descoberta.
 

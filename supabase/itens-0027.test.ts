@@ -256,7 +256,7 @@ it('loot de monstro: distribuir move o exemplar, marca a linha e não duplica ao
   const carta = await salvarCarta('Carta no bolso do goblin');
   const marca = (await linha(carta)).object_instance;
   await encontro([linhaDeLoot('l1', carta)]);
-  const dist = (alvo: string, operacao: string, versaoEsperada: number, quem = master) => rpc(quem, 'codex_loot_give', cid, 'e1', 'l1', carta, alvo, null, operacao, versaoEsperada);
+  const dist = (alvo: string, operacao: string, versaoEsperada: number, quem = master) => rpc(quem, 'codex_loot_deliver', cid, 'e1', 'l1', alvo, 1, null, operacao, versaoEsperada);
   await expect(dist(darius, op(), 1, player)).rejects.toThrow(/sem_permissao/);
   await expect(dist(darius, op(), 9)).rejects.toThrow(/conflito_de_encontro/);
   await expect(dist('00000000-0000-4000-8000-00000000dead', op(), 1)).rejects.toThrow();
@@ -265,7 +265,7 @@ it('loot de monstro: distribuir move o exemplar, marca a linha e não duplica ao
   expect(await dist(darius, mesma, 1)).toEqual({ encounterVersion: 2 });
   // página recarregada ou resposta perdida: nada muda
   expect(await dist(darius, mesma, 1)).toEqual({ encounterVersion: 2 });
-  expect(await dist(darius, op(), 2)).toEqual({ encounterVersion: 2 });
+  await expect(dist(darius, op(), 2)).rejects.toThrow(/loot_ja_distribuido/);
   await expect(dist(lydia, op(), 2)).rejects.toThrow(/loot_ja_distribuido/);
   expect((await lerEncontro()).state.encontros[0].atual.loot[0]).toMatchObject({ encontrado: true, coletada: 1, distribuida: 1 });
   expect([...await inv(darius), ...await inv(lydia)].filter(i => i.objectId === marca)).toHaveLength(1);
@@ -288,10 +288,64 @@ it('loot de NPC: a coleta leva a Descoberta à recompensa e o exemplar chega ao 
   expect((await db.query<{ items: Item[] }>('select items from public.codex_npc_inventory where note_id=$1', [npc])).rows[0].items).toEqual([]);
   await db.query("update public.campaign_encounters set state=jsonb_set(state,'{encontros,0,atual,loot}',$2::jsonb),version=version+1 where campaign_id=$1", [cid, JSON.stringify([linhaDeLoot('g1', carta)])]);
   const v = Number((await lerEncontro()).version);
-  await rpc(master, 'codex_loot_give', cid, 'e1', 'g1', carta, darius, null, op(), v);
+  await rpc(master, 'codex_loot_deliver', cid, 'e1', 'g1', darius, 1, null, op(), v);
   const recebido = (await inv(darius)).filter(i => i.objectId === marca);
   expect(recebido).toHaveLength(1);
-  expect(recebido[0].itemId).toBe(noNpc.itemId);   // continua não identificado: o mesmo exemplar
+  expect(recebido[0].itemId).toBe(noNpc.itemId);   // o mesmo exemplar que estava no NPC
+});
+it('documento é entregue como o objeto físico: sem identificação mágica e sem revelar o título', async () => {
+  const carta = await salvarCarta('TITULO-DO-DOCUMENTO');
+  const def = (await linha(carta)).object_definition_id;
+  await rpc(master, 'codex_object_give', cid, carta, darius, JSON.stringify({ nome: 'Papel' }), op());
+  const marca = (await linha(carta)).object_instance;
+  expect((await inv(darius)).find(i => i.objectId === marca)!.itemId).toBe(def);   // a máscara é ignorada
+  const doDono = (await defs(player)).find(d => d.definitionId === def)!;
+  expect(doDono.data.definition.nome).toBe('Carta');
+  expect(JSON.stringify([await draft(darius), await defs(player), await rpc(player, 'codex_objects_for', cid), await doJogador()])).not.toContain('TITULO-DO-DOCUMENTO');
+  // a posse não revela; quem revela é o conhecimento da Descoberta
+  await rpc(master, 'codex_knowledge_set', cid, carta, await versao(carta), 'descoberta', '{name,description,type}', '{}', null);
+  expect(await rpc(player, 'codex_objects_for', cid)).toEqual(expect.arrayContaining([expect.objectContaining({ objectId: marca, title: 'TITULO-DO-DOCUMENTO' })]));
+});
+const comum = (id: string, extra: Record<string, unknown>, quantidade = 1) => ({ id, lootId: id, origem: { tipo: 'recompensa' }, nome: 'Loot', quantidade, coletada: 0, distribuida: 0, ...extra });
+it('loot comum e moedas entram no inventário, em partes e para destinatários diferentes, sem duplicar', async () => {
+  const npc = await rpc(master, 'codex_save', cid, null, 0, dados('Mercador', {}, 'npc')) as string;
+  await encontro([comum('ouro', { moeda: 'gp' }, 30), comum('tochas', { itemId: 'torch' }, 5), comum('livre', { nome: 'Chave torta' })]);
+  const moedas = async (id: string) => Number((await db.query<{ n: string }>("select coalesce(draft#>>'{currency,gp}','0') n from public.character_sheets where character_id=$1", [id])).rows[0].n);
+  const [antesD, antesL] = [await moedas(darius), await moedas(lydia)];
+  const entrega = (idLinha: string, alvo: string, n: number, operacao: string, v: number, quem = master) => rpc(quem, 'codex_loot_deliver', cid, 'e1', idLinha, alvo, n, null, operacao, v);
+  await expect(entrega('ouro', darius, 10, op(), 1, player)).rejects.toThrow(/sem_permissao/);
+  const primeira = op();
+  expect(await entrega('ouro', darius, 10, primeira, 1)).toEqual({ encounterVersion: 2 });
+  expect(await entrega('ouro', darius, 10, primeira, 1)).toEqual({ encounterVersion: 2 });
+  await entrega('ouro', lydia, 15, op(), 2);
+  await entrega('ouro', npc, 5, op(), 3);
+  await expect(entrega('ouro', darius, 1, op(), 4)).rejects.toThrow(/loot_ja_distribuido/);
+  expect([await moedas(darius) - antesD, await moedas(lydia) - antesL]).toEqual([10, 15]);
+  const doNpc = async () => (await db.query<{ items: Item[]; coins: Record<string, number> }>('select items,coins from public.codex_npc_inventory where note_id=$1', [npc])).rows[0];
+  expect((await doNpc()).coins).toEqual({ gp: 5 });
+  await expect(entrega('tochas', darius, 6, op(), 4)).rejects.toThrow(/quantidade_insuficiente/);
+  await entrega('tochas', darius, 2, op(), 4);
+  await entrega('tochas', npc, 3, op(), 5);
+  expect((await inv(darius)).filter(i => i.itemId === 'torch').reduce((n, i) => n + i.quantity, 0)).toBe(2);
+  expect((await doNpc()).items).toEqual([expect.objectContaining({ itemId: 'torch', quantity: 3 })]);
+  await entrega('livre', darius, 1, op(), 6);
+  expect(await inv(darius)).toEqual(expect.arrayContaining([expect.objectContaining({ itemId: 'item-personalizado', customName: 'Chave torta' })]));
+  const linhas = (await lerEncontro()).state.encontros[0].atual.loot;
+  expect(linhas.map(l => [l.id, l.coletada, l.distribuida, l.entregue])).toEqual([['ouro', 30, 30, 30], ['tochas', 5, 5, 5], ['livre', 1, 1, 1]]);
+});
+it('item mágico do loot respeita a identificação; o coletado de um NPC chega como estava', async () => {
+  await encontro([comum('anel', { itemId: 'ring-of-warmth' })]);
+  await rpc(master, 'codex_loot_deliver', cid, 'e1', 'anel', darius, 1, JSON.stringify({ nome: 'Anel desconhecido' }), op(), 1);
+  expect(JSON.stringify([await draft(darius), await defs(player)])).not.toContain('ring-of-warmth');
+  expect(await conhecidos()).not.toContain('ring-of-warmth');
+  const npc = await rpc(master, 'codex_save', cid, null, 0, dados('Ladrão', {}, 'npc')) as string;
+  await rpc(master, 'codex_npc_inventory_save', cid, npc, 0, JSON.stringify([{ id: 'p', itemId: 'dagger', quantity: 1, customName: 'Adaga entalhada', baseItemId: 'dagger' }]), '{}');
+  await encontro([]);
+  const coleta = op();
+  await rpc(master, 'codex_npc_loot_collect', cid, npc, 'p', null, 1, coleta, 'e1', 1, 'Adaga entalhada');
+  await db.query("update public.campaign_encounters set state=jsonb_set(state,'{encontros,0,atual,loot}',$2::jsonb),version=version+1 where campaign_id=$1", [cid, JSON.stringify([comum('g', { lootId: coleta, itemId: 'dagger' })])]);
+  await rpc(master, 'codex_loot_deliver', cid, 'e1', 'g', darius, 1, null, op(), Number((await lerEncontro()).version));
+  expect(await inv(darius)).toEqual(expect.arrayContaining([expect.objectContaining({ itemId: 'dagger', customName: 'Adaga entalhada', baseItemId: 'dagger' })]));
 });
 it('imagens desativadas são distintas das originais, por tipo ou todas', async () => {
   await rpc(master, 'codex_discovery_image_set', cid, 'Carta', 'nenhuma');

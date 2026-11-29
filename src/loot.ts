@@ -17,7 +17,7 @@ export type Recipiente = { id: string; nome: string; descricao?: string; itens: 
 
 export type OrigemLoot = { tipo: "criatura"; criaturaId: string } | { tipo: "recipiente"; recipienteId: string } | { tipo: "recompensa" };
 /** Linha do estado atual. Ids estáveis: `id` = origem + id do item configurado. Os dados do item são uma cópia da hora em que a linha foi criada. */
-export type LinhaLoot = { id: string; lootId: string; origem: OrigemLoot; itemId?: string; moeda?: Moeda; nome: string; descricao?: string; quantidade: number; encontrado?: boolean; coletada: number; distribuida: number; descobertaId?: string };
+export type LinhaLoot = { id: string; lootId: string; origem: OrigemLoot; itemId?: string; moeda?: Moeda; nome: string; descricao?: string; quantidade: number; encontrado?: boolean; coletada: number; distribuida: number; descobertaId?: string; /** Quanto foi mesmo para um inventário: o registro manual não desfaz. */ entregue?: number };
 export type EstadoLoot = "disponivel" | "encontrado" | "coletado" | "distribuido";
 export const ROTULO_LOOT: Record<EstadoLoot, string> = { disponivel: "Disponível", encontrado: "Encontrado", coletado: "Coletado", distribuido: "Distribuído" };
 
@@ -84,7 +84,8 @@ export function lerLinhasLoot(v: unknown): LinhaLoot[] | undefined {
     if (typeof q !== "number" || !Number.isSafeInteger(q) || q < 1 || typeof c !== "number" || !Number.isSafeInteger(c) || c < 0 || c > q || typeof d !== "number" || !Number.isSafeInteger(d) || d < 0 || d > c) throw new Error("quantidades de loot inválidas");
     if (x.moeda !== undefined && !MOEDAS.includes(x.moeda as string)) throw new Error("moeda inválida");
     const desc = typeof x.descricao === "string" && x.descricao.trim() ? x.descricao.trim().slice(0, 300) : undefined;
-    return { id: x.id, lootId: x.lootId, origem, ...(typeof x.itemId === "string" && x.itemId ? { itemId: x.itemId } : {}), ...(x.moeda ? { moeda: x.moeda as Moeda } : {}), nome: x.nome.trim().slice(0, 80), ...(desc ? { descricao: desc } : {}), quantidade: q, ...(x.encontrado === true ? { encontrado: true } : {}), coletada: c, distribuida: d, ...(typeof x.descobertaId === "string" && x.descobertaId ? { descobertaId: x.descobertaId } : {}) };
+    return { id: x.id, lootId: x.lootId, origem, ...(typeof x.itemId === "string" && x.itemId ? { itemId: x.itemId } : {}), ...(x.moeda ? { moeda: x.moeda as Moeda } : {}), nome: x.nome.trim().slice(0, 80), ...(desc ? { descricao: desc } : {}), quantidade: q, ...(x.encontrado === true ? { encontrado: true } : {}), coletada: c, distribuida: d, ...(typeof x.descobertaId === "string" && x.descobertaId ? { descobertaId: x.descobertaId } : {}),
+      ...(typeof x.entregue === "number" && Number.isSafeInteger(x.entregue) && x.entregue > 0 && x.entregue <= d ? { entregue: x.entregue } : {}) };
   });
   if (new Set(linhas.map(l => l.id)).size !== linhas.length) throw new Error("linhas de loot repetidas");
   return linhas;
@@ -138,7 +139,7 @@ export const ajustarColeta = <E extends FonteLoot>(enc: E, id: string, delta: nu
 });
 /** Distribuição parcial (registro de entrega): só do que já foi coletado. A entrega automática ao inventário é etapa futura. */
 export const ajustarDistribuicao = <E extends FonteLoot>(enc: E, id: string, delta: number): E => ajustar(enc, id, l => {
-  const d = l.distribuida + delta; if (!Number.isSafeInteger(delta) || delta === 0 || d < 0 || d > l.coletada) return undefined;
+  const d = l.distribuida + delta; if (!Number.isSafeInteger(delta) || delta === 0 || d < (l.entregue ?? 0) || d > l.coletada) return undefined;
   return { ...l, distribuida: d };
 });
 export const totalDistribuido = (enc: FonteLoot) => (enc.atual?.loot ?? []).filter(l => l.distribuida > 0).length;

@@ -12,6 +12,7 @@ import type { TabSpec } from "../workspace";
 import { useIdentidades } from "../compendio/consulta";
 import { aplicarDaCampanha, useDefinicoes } from "../compendio/definicoes";
 import { srdItem, srdItemFile } from "../catalogue/srd-2014-items";
+import { itemDaCampanha } from "../catalogue/campanha";
 import { normalizar } from "../catalogue/nucleo/busca";
 import { CartaoMoedas } from "../moedas/CartaoMoedas";
 import { MOEDAS, type ChaveMoeda } from "../moedas/moedas";
@@ -49,7 +50,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
   const ler = useCallback(() => { if (suportado && api?.lerInventarioNpc && cid) void api.lerInventarioNpc(cid, noteId).then(setInv, e => setErro(e instanceof Error ? e.message : "Não foi possível ler o inventário.")); }, [api, cid, noteId, suportado]);
   useEffect(() => { setInv(undefined); ler(); window.addEventListener("focus", ler); window.addEventListener(EVENTO_CODEX, ler); return () => { window.removeEventListener("focus", ler); window.removeEventListener(EVENTO_CODEX, ler); }; }, [ler]);
   const catalogo = useMemo(() => aplicarDaCampanha("item", srdItemFile().items, definicoes.lista), [definicoes.lista]);
-  const nomeDe = (i: ItemDeNpc) => i.customName || catalogo.find(c => c.id === i.itemId)?.nome || srdItem(i.itemId)?.nome || i.itemId;
+  const nomeDe = (i: ItemDeNpc) => exemplares.nome(i) || i.customName || catalogo.find(c => c.id === i.itemId)?.nome || srdItem(i.itemId)?.nome || i.itemId;
   const executar = async (f: () => Promise<InventarioDeNpc>) => {
     setOcupado(true); setErro("");
     try { setInv(await f()); return true; }
@@ -82,7 +83,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
       : <CartaoMoedas carteira={inv.coins} ativas={ativas} onDefinir={(k, n) => void gravar(inv.items, { ...inv.coins, [k]: n })}/>}
     {inv.items.length === 0 && (!coleta || !moedasComSaldo.length) && <p className="muted">Nenhum item.</p>}
     <ul className="npc-itens">{inv.items.map(i => <li key={i.id} aria-label={nomeDe(i)}>
-      <span className="npc-item-nome">{exemplares.imagem(i, 40)}<strong>{nomeDe(i)}</strong> <small className="muted">×{i.quantity}{i.equipped ? " · equipado" : ""}{exemplares.oculto(i) ? " · não identificado" : ""}</small></span>
+      <span className="npc-item-nome">{exemplares.imagem(i, 40)}<strong>{nomeDe(i)}</strong> <small className="muted">×{i.quantity}{i.equipped ? " · equipado" : ""}{exemplares.oculto(i) && !itemDaCampanha(i.itemId)?.documento ? " · não identificado" : ""}</small></span>
       {onOpenContent && exemplares.descobertaDe(i) && <button type="button" className="btn-link" aria-label={`Abrir descoberta: ${nomeDe(i)}`} onClick={() => { const d = exemplares.descobertaDe(i)!; onOpenContent(registroSpec(d.entryId, d.title)); }}>Abrir descoberta</button>}
       {!coleta && bancoDeItens && onOpenContent && !exemplares.descobertaDe(i) && <button type="button" className="btn-link" aria-label={`Registrar como descoberta: ${nomeDe(i)}`} onClick={() => setRegistrando(i)}>Registrar como descoberta</button>}
       {coleta

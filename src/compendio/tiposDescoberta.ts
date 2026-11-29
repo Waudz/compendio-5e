@@ -9,6 +9,8 @@ export const TIPO_PADRAO = 'Documento';
 const ANTIGOS: Record<string, string> = { Item: 'Objeto relevante', 'Informação': 'Pista', Outra: 'Pista' };
 
 export const normalizarTipo = (tipo?: string) => tipo ? ANTIGOS[tipo] ?? tipo : undefined;
+/** Só estes têm identificação; cartas, mapas, livros, documentos e objetos comuns não. */
+export const ehObjetoMagico = (tipo?: string) => tipo === 'Item mágico' || tipo === 'Artefato';
 export const ehFisico = (tipo?: string) => !!tipo && (TIPOS_FISICOS as readonly string[]).includes(tipo);
 
 type Descoberta = { category: string; fields?: Record<string, string>; definitionId?: string; revealed?: string[] };

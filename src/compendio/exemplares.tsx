@@ -9,6 +9,7 @@ import { avisarRegistros } from '../registrosStore';
 import { avisarConhecimento, useCodexApi, useConhecimento, type ObjetoDeDescoberta } from './conhecimento';
 import { nomeAparentePadrao, useObjetos } from './dadosDaCampanha';
 import { useCapaPadrao } from './imagensDaCampanha';
+import { ehObjetoMagico, tipoDaDescoberta } from './tiposDescoberta';
 import { usePosses } from './PosseDaDescoberta';
 import { ImagemConhecida } from './RegistrosCampanha';
 
@@ -17,6 +18,8 @@ export type Exemplar = { itemId: string; objectId?: string };
 export function useExemplares() {
   const objetos = useObjetos(), capas = useCapaPadrao();
   const oculto = (i: Exemplar) => !!itemDaCampanha(i.itemId)?.mascara;
+  /** O nome no inventário acompanha o conhecimento: com a Descoberta liberada, o nome autorizado dela; senão, o do objeto físico. */
+  const nome = (i: Exemplar): string | undefined => (oculto(i) ? undefined : descobertaDe(i)?.title);
   /** A Descoberta deste exemplar, só quando quem olha pode conhecê-la. */
   const descobertaDe = (i: Exemplar): ObjetoDeDescoberta | undefined =>
     objetos.dados.find(o => (!!i.objectId && o.objectId === i.objectId) || (i.itemId.startsWith('custom-desc-') && o.definitionId === i.itemId));
@@ -29,7 +32,7 @@ export function useExemplares() {
     if ('arquivo' in capa) return <span className="item-imagem"><ImagemConhecida path={capa.arquivo} framing={capa.framing} tamanho={tamanho}/></span>;
     return <span className="item-imagem"><img src={'item' in capa ? capa.item : capa.padrao} alt="" loading="lazy"/></span>;
   };
-  return { descobertaDe, imagem, oculto, pronto: objetos.pronto };
+  return { descobertaDe, imagem, oculto, nome, pronto: objetos.pronto };
 }
 
 export function AdicionarDescoberta({ holder, destinatario, onFechar }: { holder: string; destinatario: string; onFechar: () => void }) {
@@ -41,7 +44,8 @@ export function AdicionarDescoberta({ holder, destinatario, onFechar }: { holder
   const [operacao] = useState(() => crypto.randomUUID());
   const entry = comObjeto.find(e => e.id === escolhida), donos = entry ? posses[entry.id] ?? [] : [];
   // com o nome ainda não liberado, a entrega começa sem identificação
-  const semNome = escolha ?? !(entry?.visible && entry.revealed?.includes('name'));
+  const magico = !!entry && ehObjetoMagico(tipoDaDescoberta(entry));
+  const semNome = magico && (escolha ?? !(entry!.visible && entry!.revealed?.includes('name')));
   const adicionar = () => {
     if (!api?.moverObjeto || !active || !entry) return;
     if (donos.length && !window.confirm(`${entry.title} está com ${donos.join(', ')}. Transferir para ${destinatario}?`)) return;
@@ -59,7 +63,7 @@ export function AdicionarDescoberta({ holder, destinatario, onFechar }: { holder
       <option value="">Escolher…</option>
       {comObjeto.map(e => <option key={e.id} value={e.id}>{e.title}{posses[e.id]?.length ? ` (com ${posses[e.id].join(', ')})` : ''}</option>)}
     </select></label>
-    {entry && !donos.length && <>
+    {entry && !donos.length && magico && <>
       <label className="cd-check"><input type="checkbox" checked={semNome} onChange={e => setEscolha(e.target.checked)}/> Entregar como não identificado</label>
       {semNome && <label>Nome aparente<input value={aparente} maxLength={120} placeholder={nomeAparentePadrao(entry.title)} onChange={e => setAparente(e.target.value)}/></label>}
     </>}

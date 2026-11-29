@@ -210,6 +210,27 @@ create table private_ficha.objetos_soltos (
 );
 revoke all on private_ficha.objetos_soltos from public,anon,authenticated;
 
+/* Só itens mágicos e artefatos têm identificação. Um documento ou objeto comum é entregue como o que é fisicamente ("Carta"); o título e o
+   conteúdo continuam controlados pelo conhecimento da Descoberta. */
+create function private_ficha.descoberta_magica(p_entry uuid) returns boolean language sql stable security definer set search_path='' as $$
+ select coalesce(n.meta#>>'{codex,type}' in ('Item mágico','Artefato'),false) from public.notes n where n.id=p_entry
+$$;
+revoke all on function private_ficha.descoberta_magica(uuid) from public,anon,authenticated;
+-- um objeto comum criado antes com o título da Descoberta passa a ter o nome genérico, para a posse não revelar nada
+create function private_ficha.nome_generico(p_campaign uuid,p_entry uuid,p_title text) returns void language plpgsql security definer set search_path='' as $$
+declare c public.campaign_codex; tipo text; generico text;
+begin
+ select * into c from public.campaign_codex where id=p_entry;
+ if c.object_definition_id not like 'custom-desc-%' or private_ficha.descoberta_magica(p_entry) then return; end if;
+ select n.meta#>>'{codex,type}' into tipo from public.notes n where n.id=p_entry;
+ generico:=case tipo when 'Diário encontrado' then 'Diário' when 'Objeto relevante' then 'Objeto' else coalesce(tipo,'Objeto') end;
+ -- os dois nomes da definição chegam a quem tem o objeto: nenhum pode levar o título
+ update public.campaign_definitions set data=jsonb_set(jsonb_set(data,'{definition,nome}',to_jsonb(case when data#>>'{definition,nome}'=p_title then generico else data#>>'{definition,nome}' end)),
+   '{definition,en}',to_jsonb(case when data#>>'{definition,en}'=p_title then generico else coalesce(data#>>'{definition,en}',generico) end)),version=version+1,updated_at=now()
+  where campaign_id=p_campaign and kind='item' and definition_id=c.object_definition_id and p_title in (data#>>'{definition,nome}',data#>>'{definition,en}');
+end $$;
+revoke all on function private_ficha.nome_generico(uuid,uuid,text) from public,anon,authenticated;
+
 create function private_ficha.mascarar(p_campaign uuid,p_definition text,p_mask jsonb) returns text
 language plpgsql security definer set search_path='' as $$
 declare token text:='unid-'||replace(gen_random_uuid()::text,'-',''); b jsonb:=p_mask->'base';
@@ -262,6 +283,8 @@ begin
  if p_operation is null or p_target is null then raise exception 'operacao_invalida' using errcode='23514'; end if;
  select * into c from public.campaign_codex where id=p_entry and campaign_id=p_campaign and category='discovery' and deleted_at is null for update;
  if c.id is null or c.object_definition_id is null then raise exception 'objeto_inexistente' using errcode='P0002'; end if;
+ if not private_ficha.descoberta_magica(c.id) then p_mask:=null; end if;
+ perform private_ficha.nome_generico(p_campaign,c.id,(select title from public.notes where id=c.id));
  if c.object_instance is null then
   c.object_instance:=gen_random_uuid()::text;
   update public.campaign_codex set object_instance=c.object_instance where id=c.id;
@@ -360,8 +383,11 @@ begin
   if coalesce(obj->>'definitionId','') !~ '^custom-[a-z0-9-]+$' or length(obj->>'definitionId')>200 then raise exception 'dados_invalidos'; end if;
   perform public.codex_definition_save(p_campaign,'item',obj->>'definitionId',0,obj->>'baseId',jsonb_build_object('definition',obj->'definition'),coalesce(obj->'sheet','[]'::jsonb));
   update public.campaign_codex set object_definition_id=obj->>'definitionId',object_instance=gen_random_uuid()::text where id=nid;
+  perform private_ficha.nome_generico(p_campaign,nid,btrim(p_data->>'title'));
+ elsif antes is not null and c.object_definition_id like 'custom-desc-%' and not private_ficha.descoberta_magica(nid) then
+  perform private_ficha.nome_generico(p_campaign,nid,antes);
  elsif antes is not null and c.object_definition_id like 'custom-desc-%' and antes is distinct from btrim(p_data->>'title') then
-  -- o objeto criado para a Descoberta acompanha o nome dela
+  -- o objeto mágico criado para a Descoberta acompanha o nome dela
   update public.campaign_definitions set data=jsonb_set(data,'{definition,nome}',to_jsonb(btrim(p_data->>'title'))),version=version+1,updated_at=now()
    where campaign_id=p_campaign and kind='item' and definition_id=c.object_definition_id and data#>>'{definition,nome}'=antes;
  end if;
@@ -503,6 +529,7 @@ begin
  ),'[]'::jsonb) || coalesce((
   select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('kind','item','definitionId',m.token,'version',1,'mask',true,
     'identifiesAs',case when master then m.definition_id end,
+    'document',case when m.definition_id ~ '^custom-desc-(carta|mapa|livro|diario-encontrado|documento|objeto-relevante)-' then true end,
     'data',jsonb_build_object('definition',jsonb_strip_nulls(jsonb_build_object('id',m.token,'en','Unidentified','nome',m.nome,'categoria',coalesce(m.base->>'categoria','equipamento'),'raridade','mundano','peso',m.peso,'arma',m.base->'arma','armadura',m.base->'armadura')),
       'descricao',nullif(m.descricao,'')))) order by m.created_at,m.token)
   from private_ficha.mascaras m where m.campaign_id=p_campaign and m.identified_at is null and (master
@@ -682,8 +709,8 @@ begin
   select e into item from jsonb_array_elements(r.items) e where e->>'id'=p_item;
  end if;
  perform public.codex_npc_inventory_remove(p_note,r,p_item,p_coin,p_quantity);
- if item->>'objectId' is not null then
-  insert into private_ficha.objetos_soltos(campaign_id,object_instance,item) values(p_campaign,item->>'objectId',item)
+ if item is not null then
+  insert into private_ficha.objetos_soltos(campaign_id,object_instance,item) values(p_campaign,coalesce(item->>'objectId','premio:'||p_operation::text),item)
    on conflict (campaign_id,object_instance) do update set item=excluded.item;
  end if;
  nome:=left(btrim(coalesce(nullif(item->>'customName',''),nullif(btrim(coalesce(p_name,'')),''),item->>'itemId',p_coin)),80);
@@ -698,36 +725,77 @@ begin
  return public.codex_npc_inventory_result(p_note)||jsonb_build_object('encounterVersion',enc.version+1);
 end $$;
 
--- Distribuir uma Descoberta pelo encontro: sai de onde estiver prevista, entra no destinatário e a linha fica coletada e distribuída.
--- Uma só transação; repetir a mesma entrega não duplica nada.
-create function public.codex_loot_give(p_campaign uuid,p_encounter text,p_line text,p_entry uuid,p_target uuid,p_mask jsonb,p_operation uuid,p_encounter_version bigint) returns jsonb
+-- Distribuição do loot de um encontro (usada por Encontros e pela Iniciativa): Descobertas, itens e moedas. Numa só transação o
+-- destinatário recebe no próprio inventário e a linha fica coletada e distribuída. Repetir a mesma operação não entrega de novo.
+-- `entregue` conta o que foi mesmo para um inventário: o registro manual não pode desfazê-lo.
+create function public.codex_loot_deliver(p_campaign uuid,p_encounter text,p_line text,p_target uuid,p_quantity int,p_mask jsonb,p_operation uuid,p_encounter_version bigint) returns jsonb
 language plpgsql security definer set search_path='' as $$
-declare enc public.campaign_encounters; c public.campaign_codex; posicao int; indice int; linha jsonb; no_destino boolean; fora boolean;
+declare enc public.campaign_encounters; c public.campaign_codex; s public.character_sheets; v public.codex_npc_inventory;
+ posicao int; indice int; linha jsonb; ficha boolean; feito boolean; total int; dado int; moeda text; saido jsonb; item_id text; novos jsonb:='[]'::jsonb; base_item jsonb; d jsonb; unidades int;
 begin
  if auth.uid() is null or not public.is_master(p_campaign) then raise exception 'sem_permissao' using errcode='42501'; end if;
+ if p_operation is null or p_target is null or p_quantity is null or p_quantity not between 1 and 9999 then raise exception 'operacao_invalida' using errcode='23514'; end if;
  select * into enc from public.campaign_encounters e where e.campaign_id=p_campaign for update;
  if not found then raise exception 'encontro_indisponivel' using errcode='P0002'; end if;
  select t.n-1 into posicao from jsonb_array_elements(enc.state->'encontros') with ordinality t(e,n) where t.e->>'id'=p_encounter;
  if posicao is null then raise exception 'encontro_indisponivel' using errcode='P0002'; end if;
  select t.n-1,t.l into indice,linha from jsonb_array_elements(coalesce(enc.state->'encontros'->posicao->'atual'->'loot','[]'::jsonb)) with ordinality t(l,n) where t.l->>'id'=p_line;
- if linha is null or linha->>'descobertaId' is distinct from p_entry::text then raise exception 'loot_indisponivel' using errcode='P0002'; end if;
- select * into c from public.campaign_codex where id=p_entry and campaign_id=p_campaign and category='discovery' and deleted_at is null;
- if c.id is null or c.object_definition_id is null then raise exception 'objeto_inexistente' using errcode='P0002'; end if;
- select coalesce(bool_or(h.holder=p_target),false),coalesce(bool_or(h.holder<>p_target),false) into no_destino,fora
-  from private_ficha.objeto_onde(p_campaign,coalesce(c.object_instance,''),c.object_definition_id) h;
- if coalesce((linha->>'distribuida')::int,0)>=1 then
-  if no_destino then return jsonb_build_object('encounterVersion',enc.version); end if;   -- resposta perdida: já foi feito
-  raise exception 'loot_ja_distribuido';
- end if;
+ if linha is null then raise exception 'loot_indisponivel' using errcode='P0002'; end if;
+ select * into s from public.character_sheets x where x.character_id=p_target and x.campaign_id=p_campaign for update;
+ ficha:=found;
+ if ficha then feito:=p_operation::text=any(s.operacoes);
+ else v:=public.codex_npc_inventory_row(p_campaign,p_target); feito:=p_operation::text=any(v.operations); end if;
+ if feito then return jsonb_build_object('encounterVersion',enc.version); end if;   -- resposta perdida ou página recarregada
+ total:=(linha->>'quantidade')::int; dado:=coalesce((linha->>'distribuida')::int,0);
+ if dado>=total then raise exception 'loot_ja_distribuido'; end if;
+ if p_quantity>total-dado then raise exception 'quantidade_insuficiente'; end if;
  if enc.version is distinct from p_encounter_version then raise exception 'conflito_de_encontro'; end if;
- if fora then raise exception 'objeto_com_outro_dono'; end if;
- perform public.codex_object_give(p_campaign,p_entry,p_target,p_mask,p_operation);
+ moeda:=linha->>'moeda';
+ if linha->>'descobertaId' is not null then
+  select * into c from public.campaign_codex where id=(linha->>'descobertaId')::uuid and campaign_id=p_campaign and category='discovery' and deleted_at is null;
+  if c.id is null or c.object_definition_id is null then raise exception 'objeto_inexistente' using errcode='P0002'; end if;
+  if p_quantity<>1 then raise exception 'quantidade_insuficiente'; end if;
+  if exists(select 1 from private_ficha.objeto_onde(p_campaign,coalesce(c.object_instance,''),c.object_definition_id) h where h.holder<>p_target) then raise exception 'objeto_com_outro_dono'; end if;
+  perform public.codex_object_give(p_campaign,c.id,p_target,p_mask,p_operation);
+ elsif moeda is not null then
+  if moeda not in ('cp','sp','gp') then raise exception 'moedas_invalidas'; end if;
+  if ficha then
+   d:=jsonb_set(s.draft,'{currency}',coalesce(s.draft->'currency','{}'::jsonb)||jsonb_build_object(moeda,coalesce((s.draft#>>array['currency',moeda])::int,0)+p_quantity));
+   perform private_ficha.gravar(p_target,d,p_operation,'transferencia');
+  else
+   update public.codex_npc_inventory set coins=coins||jsonb_build_object(moeda,coalesce((coins->>moeda)::int,0)+p_quantity) where note_id=p_target;
+   perform public.codex_npc_inventory_done(p_target,p_operation);
+  end if;
+ else
+  -- o que foi coletado de um NPC continua sendo o mesmo item: aparência, base e nome próprio vêm junto
+  select sl.item into saido from private_ficha.objetos_soltos sl where sl.campaign_id=p_campaign and sl.object_instance='premio:'||(linha->>'lootId');
+  item_id:=coalesce(saido->>'itemId',linha->>'itemId','item-personalizado');
+  if item_id !~ '^[a-z0-9]+([.-][a-z0-9]+)*$' or length(item_id)>200 then raise exception 'operacao_invalida' using errcode='23514'; end if;
+  base_item:=jsonb_strip_nulls(jsonb_build_object('equipped',false,'origin','acquired','baseItemId',saido->>'baseItemId',
+    'customName',coalesce(saido->>'customName',case when saido is null and linha->>'itemId' is null then left(linha->>'nome',120) end)));
+  if p_mask is not null and item_id not like 'unid-%' and item_id<>'item-personalizado' then
+   if p_quantity>20 then raise exception 'operacao_invalida' using errcode='23514'; end if;
+   for unidades in 1..p_quantity loop
+    novos:=novos||jsonb_build_array(base_item||jsonb_build_object('id',gen_random_uuid()::text,'itemId',private_ficha.mascarar(p_campaign,item_id,p_mask-'baseItemId'),'quantity',1));
+   end loop;
+  else
+   novos:=jsonb_build_array(base_item||jsonb_build_object('id',gen_random_uuid()::text,'itemId',item_id,'quantity',p_quantity));
+  end if;
+  if ficha then
+   d:=jsonb_set(s.draft,'{inventory}',private_ficha.lista(s.draft->'inventory')||novos);
+   perform private_ficha.gravar(p_target,private_ficha.com_movimento(d,'Recebeu '||p_quantity||'× {item} do loot',novos->0->>'itemId'),p_operation,'transferencia');
+  else
+   update public.codex_npc_inventory set items=items||novos where note_id=p_target;
+   perform public.codex_npc_inventory_done(p_target,p_operation);
+  end if;
+ end if;
  update public.campaign_encounters set state=jsonb_set(enc.state,array['encontros',posicao::text,'atual','loot',indice::text],
-   linha||jsonb_build_object('encontrado',true,'coletada',1,'distribuida',1),false),version=enc.version+1 where campaign_id=p_campaign;
+   linha||jsonb_build_object('encontrado',true,'coletada',greatest(coalesce((linha->>'coletada')::int,0),dado+p_quantity),'distribuida',dado+p_quantity,
+     'entregue',coalesce((linha->>'entregue')::int,0)+p_quantity),false),version=enc.version+1 where campaign_id=p_campaign;
  return jsonb_build_object('encounterVersion',enc.version+1);
 end $$;
-revoke all on function public.codex_loot_give(uuid,text,text,uuid,uuid,jsonb,uuid,bigint) from public,anon;
-grant execute on function public.codex_loot_give(uuid,text,text,uuid,uuid,jsonb,uuid,bigint) to authenticated;
+revoke all on function public.codex_loot_deliver(uuid,text,text,uuid,int,jsonb,uuid,bigint) from public,anon;
+grant execute on function public.codex_loot_deliver(uuid,text,text,uuid,int,jsonb,uuid,bigint) to authenticated;
 
 commit;
 

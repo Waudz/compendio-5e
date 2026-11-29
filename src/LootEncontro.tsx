@@ -1,31 +1,34 @@
 // Seção "Loot e recompensas" da página do encontro: configuração (recompensas gerais e recipientes) e andamento (encontrado, coletado, distribuído).
-// Para itens comuns, "distribuído" é o registro do mestre. Uma Descoberta é entregue de verdade: o exemplar vai para o inventário.
-import { InventarioNpc, type ColetaNoEncontro } from "./npc/InventarioNpc";
+// O mesmo andamento aparece na Iniciativa durante o combate. Com os encontros na campanha, distribuir entrega no inventário.
+import { InventarioNpc } from "./npc/InventarioNpc";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { novoId, type Encontro } from "./combate";
 import { LootEditor } from "./LootEditor";
-import { DistribuirDescoberta } from "./compendio/lootDeDescobertas";
-type Coleta = Omit<ColetaNoEncontro, "encontroId">;
+import { DistribuirLoot, useEntregaDeLoot, type ColetaDoEncontro as Coleta } from "./compendio/lootDeDescobertas";
 import { ROTULO_LOOT, ROTULO_MOEDA, ajustarColeta, ajustarDistribuicao, estadoLoot, marcarEncontrado, restante, type LinhaLoot, type Recipiente } from "./loot";
 
 function Linha({ l, enc, salvar, coleta }: { l: LinhaLoot; enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta }) {
   const [qtd, setQtd] = useState("1");
   const n = Number(qtd), estado = estadoLoot(l), nome = l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome;
+  // com os encontros na campanha, "Distribuir" põe no inventário; "Só registrar" continua para o que foi resolvido fora do aplicativo
+  const entrega = useEntregaDeLoot(coleta);
   return <li className="loot-linha" data-estado={estado}>
     <span className="loot-nome"><strong>{l.quantidade}× {nome}</strong> <span className="enc-estado" data-loot={estado}>{ROTULO_LOOT[estado]}</span>
-      <small className="muted"> coletado {l.coletada}/{l.quantidade} · distribuído {l.distribuida}/{l.quantidade}</small>{l.descricao && <small className="muted"> — {l.descricao}</small>}</span>
-    {l.descobertaId ? <div className="loot-acoes">
+      <small className="muted"> coletado {l.coletada}/{l.quantidade} · distribuído {l.distribuida}/{l.quantidade}{l.entregue ? ` · no inventário ${l.entregue}` : ""}</small>{l.descricao && <small className="muted"> — {l.descricao}</small>}</span>
+    <div className="loot-acoes">
       {l.coletada === 0 && <button type="button" className="btn-secondary" onClick={() => salvar(marcarEncontrado(enc, l.id, !l.encontrado))}>{l.encontrado ? "Desmarcar encontrado" : "Marcar encontrado"}<span className="sr-only">: {nome}</span></button>}
-      {l.distribuida === 0 && <DistribuirDescoberta entryId={l.descobertaId} nome={nome} encontroId={enc.id} linhaId={l.id} coleta={coleta}/>}
-    </div> : <div className="loot-acoes">
-      {l.coletada === 0 && <button type="button" className="btn-secondary" onClick={() => salvar(marcarEncontrado(enc, l.id, !l.encontrado))}>{l.encontrado ? "Desmarcar encontrado" : "Marcar encontrado"}<span className="sr-only">: {nome}</span></button>}
-      <input className="loot-qtd" inputMode="numeric" aria-label={`Quantidade a mover de ${nome}`} value={qtd} onChange={e => setQtd(e.target.value)}/>
-      <button type="button" className="btn-secondary" disabled={l.coletada >= l.quantidade} onClick={() => salvar(ajustarColeta(enc, l.id, n))} aria-label={`Coletar ${nome}`}>Coletar</button>
-      <button type="button" className="btn-secondary" disabled={l.coletada <= l.distribuida} onClick={() => salvar(ajustarColeta(enc, l.id, -n))} aria-label={`Desfazer coleta de ${nome}`}>Desfazer coleta</button>
-      <button type="button" className="btn-secondary" disabled={restante(l) <= 0 || l.coletada <= l.distribuida} onClick={() => salvar(ajustarDistribuicao(enc, l.id, n))} aria-label={`Distribuir ${nome}`}>Distribuir</button>
-      <button type="button" className="btn-secondary" disabled={l.distribuida <= 0} onClick={() => salvar(ajustarDistribuicao(enc, l.id, -n))} aria-label={`Desfazer distribuição de ${nome}`}>Desfazer distribuição</button>
-    </div>}
+      {!l.descobertaId && <>
+        <input className="loot-qtd" inputMode="numeric" aria-label={`Quantidade a mover de ${nome}`} value={qtd} onChange={e => setQtd(e.target.value)}/>
+        <button type="button" className="btn-secondary" disabled={l.coletada >= l.quantidade} onClick={() => salvar(ajustarColeta(enc, l.id, n))} aria-label={`Coletar ${nome}`}>Coletar</button>
+        <button type="button" className="btn-secondary" disabled={l.coletada <= l.distribuida} onClick={() => salvar(ajustarColeta(enc, l.id, -n))} aria-label={`Desfazer coleta de ${nome}`}>Desfazer coleta</button>
+      </>}
+      {entrega && restante(l) > 0 && <DistribuirLoot linha={l} nome={nome} quantidade={n} encontroId={enc.id} coleta={coleta!}/>}
+      {l.descobertaId ? !entrega && restante(l) > 0 && <p className="muted">Distribuir uma Descoberta exige os encontros salvos na campanha (modo nuvem) e a atualização 0027.</p> : <>
+        <button type="button" className="btn-secondary" disabled={restante(l) <= 0 || l.coletada <= l.distribuida} onClick={() => salvar(ajustarDistribuicao(enc, l.id, n))} aria-label={entrega ? `Só registrar ${nome}` : `Distribuir ${nome}`}>{entrega ? "Só registrar" : "Distribuir"}</button>
+        <button type="button" className="btn-secondary" disabled={l.distribuida <= (l.entregue ?? 0)} onClick={() => salvar(ajustarDistribuicao(enc, l.id, -n))} aria-label={`Desfazer distribuição de ${nome}`}>Desfazer distribuição</button>
+      </>}
+    </div>
   </li>;
 }
 
@@ -86,3 +89,23 @@ export function LootEncontro({ enc, salvar, coleta }: { enc: Encontro; salvar: (
     </section>
   </section>;
 }
+
+/** Npcs com inventário persistente que participam do encontro: coletar tira de lá (uma vez só) e registra nas recompensas. */
+export const npcsDoEncontro = (enc: Encontro) => [...new Map(enc.participantes.filter(p => p.ref?.tipo === "npc").map(p => [p.ref!.id, p])).values()];
+
+/** Loot durante o combate: os mesmos componentes da página do encontro, sem sair da Iniciativa. */
+export function LootDoCombate({ encontros, salvar, coleta }: { encontros: readonly Encontro[]; salvar: (e: Encontro) => void; coleta?: Coleta }) {
+  const [aberto, setAberto] = useState(false);
+  const comLoot = encontros.filter(e => (e.atual?.loot?.length ?? 0) > 0 || npcsDoEncontro(e).length > 0);
+  if (!comLoot.length) return null;
+  const pendentes = comLoot.reduce((n, e) => n + (e.atual?.loot ?? []).filter(l => restante(l) > 0).length, 0);
+  return <section className="enc-loot ini-loot" aria-label="Loot do combate">
+    <h3><button type="button" className="btn-secondary" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>Loot do combate{pendentes ? ` (${pendentes} a distribuir)` : ""}</button></h3>
+    {aberto && comLoot.map(enc => <section key={enc.id} aria-label={`Loot de ${enc.nome}`}>
+      <h4>{enc.nome}</h4>
+      {coleta && npcsDoEncontro(enc).map(p => <section key={p.ref!.id} aria-label={p.nome}><h5>Inventário de {p.nome}</h5><InventarioNpc noteId={p.ref!.id} nome={p.nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>)}
+      <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta}/>
+    </section>)}
+  </section>;
+}
+

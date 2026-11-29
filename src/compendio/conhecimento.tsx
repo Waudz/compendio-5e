@@ -133,8 +133,8 @@ export interface CodexApi {
   definirImagemPadrao?(cid: string, tipo: string | null, imagem: string | null): Promise<void>;
   itensConhecidos?(cid: string): Promise<string[]>;
   definirItemConhecido?(cid: string, definitionId: string, conhecido: boolean): Promise<void>;
-  /** Distribui uma Descoberta pelo loot do encontro: move o exemplar e marca a linha numa só transação. */
-  distribuirDescoberta?(cid: string, pedido: { encontroId: string; linhaId: string; entryId: string; destino: string; mask: Mascara | null; operacao: string; versao: number }): Promise<{ encounterVersion: number }>;
+  /** Distribui loot (Descoberta, item ou moeda) a um personagem ou NPC: entrega no inventário e marca a linha numa só transação. */
+  distribuirLoot?(cid: string, pedido: { encontroId: string; linhaId: string; destino: string; quantidade: number; mask: Mascara | null; operacao: string; versao: number }): Promise<{ encounterVersion: number }>;
   /** Ajusta o nome e a descrição aparentes depois da entrega. */
   alterarAparencia?(cid: string, token: string, nome: string, descricao: string): Promise<void>;
   /** Objeto de inventário de uma Descoberta e vínculos com o Diário (0026). */
@@ -222,6 +222,7 @@ const RECUSAS_0027: [string, string][] = [
 ];
 const RECUSAS_LOOT: [string, string][] = [
   ["objeto_com_outro_dono", "Este objeto já está com outro personagem ou NPC. Nada foi movido; transfira pela própria Descoberta se for o caso."],
+  ["quantidade_insuficiente", "Não há mais essa quantidade neste loot. Nada foi movido."],
   ["loot_ja_distribuido", "Este loot já foi distribuído. Nada mudou."],
   ["loot_indisponivel", "Esta linha de loot não está salva no encontro. Aguarde o salvamento e tente de novo."],
   ["conflito_de_encontro", "Os encontros mudaram em outra sessão. Nada foi movido; recarregue e tente de novo."],
@@ -338,8 +339,8 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     objetos: async (cid) => conferir(await client.rpc("codex_objects_for", { p_campaign: cid })) as ObjetoDeDescoberta[],
     imagensPadrao: async (cid) => conferir(await client.rpc("codex_discovery_images", { p_campaign: cid })) as Record<string, string>,
     definirImagemPadrao: async (cid, tipo, imagem) => semErro(await client.rpc("codex_discovery_image_set", { p_campaign: cid, p_tipo: tipo, p_image: imagem })),
-    distribuirDescoberta: async (cid, p) => {
-      const r = await client.rpc("codex_loot_give", { p_campaign: cid, p_encounter: p.encontroId, p_line: p.linhaId, p_entry: p.entryId, p_target: p.destino, p_mask: p.mask, p_operation: p.operacao, p_encounter_version: p.versao });
+    distribuirLoot: async (cid, p) => {
+      const r = await client.rpc("codex_loot_deliver", { p_campaign: cid, p_encounter: p.encontroId, p_line: p.linhaId, p_target: p.destino, p_quantity: p.quantidade, p_mask: p.mask, p_operation: p.operacao, p_encounter_version: p.versao });
       const recusa = RECUSAS_LOOT.find(([c]) => ((r.error as { message?: string } | null)?.message ?? "").includes(c))?.[1];
       if (recusa) throw Error(recusa);
       gravacao0027(r);
