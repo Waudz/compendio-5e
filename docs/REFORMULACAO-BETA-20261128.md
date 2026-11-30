@@ -1,3 +1,8 @@
+
+## Diretriz normativa vigente — 30/11/2026
+
+**[DEC-20261130 — Escopo definitivo](ESCOPO-DEFINITIVO-20261130.md)** prevalece sobre todas as orientações incompatíveis abaixo, preservadas como histórico. Lançamento 12/12/2026. Itens mágicos e mundanos integralmente consultáveis e adicionáveis pelos jogadores; identificação adiada, sintonização mantida. Descobertas passam a Documentos com liberação coletiva binária e posse física independente. Priorizar integração e estabilidade; Anotações avançadas e quadro infinito adiados. Migrações 0026 e 0027 confirmadas no histórico de produção em 30/11; não reaplicar. A simplificação está aprovada, ainda não implementada.
+
 > Pedido vigente do responsável, recebido em 28/11/2026. Prevalece sobre decisões anteriores incompatíveis: **formulário direto, sem acordeões**, 0023 já aplicada, PRs #171/#172/#173 integrados. Limitar preferencialmente a **dois PRs**: identidades/relacionamentos/seleção no primeiro; fichas/consultas/inventário/combate no segundo. Commits organizam o progresso dentro de cada branch. CI completo somente ao finalizar cada conjunto; testes direcionados durante o trabalho. Anotações permanece fora do escopo até concluir estas funcionalidades.
 
 # Compêndio 5e 2.0 — Reformulação das fichas, identidades e Compêndio
