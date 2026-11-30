@@ -1,5 +1,10 @@
 # Compêndio 5e 2.0
 
+## Diretriz normativa vigente — 30/11/2026
+
+**[DEC-20261130 — Escopo definitivo](docs/ESCOPO-DEFINITIVO-20261130.md)** prevalece sobre todas as orientações incompatíveis abaixo, preservadas como histórico. Lançamento 12/12/2026. Itens mágicos e mundanos integralmente consultáveis e adicionáveis pelos jogadores; identificação adiada, sintonização mantida. Descobertas passam a Documentos com liberação coletiva binária e posse física independente. Priorizar integração e estabilidade; Anotações avançadas e quadro infinito adiados. Migrações 0026 e 0027 confirmadas no histórico de produção em 30/11; não reaplicar. A simplificação está aprovada, ainda não implementada.
+
+
 ## Continuidade vigente — 28/11/2026
 
 PRs #171, #172 e #173 integrados; migração 0023 já aplicada conforme confirmação do responsável. Não reaplicar. A nova reformulação está em andamento, sem conclusão funcional nem validação completa. Consultar [handoff para Claude](docs/HANDOFF-CLAUDE-20261128.md) e [escopo aprovado](docs/REFORMULACAO-BETA-20261128.md). Preferir dois PRs; Anotações não iniciada. As informações datadas abaixo são históricas e não substituem este estado.

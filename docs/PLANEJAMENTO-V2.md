@@ -1,3 +1,8 @@
+
+## Diretriz normativa vigente — 30/11/2026
+
+**[DEC-20261130 — Escopo definitivo](ESCOPO-DEFINITIVO-20261130.md)** prevalece sobre todas as orientações incompatíveis abaixo, preservadas como histórico. Lançamento 12/12/2026. Itens mágicos e mundanos integralmente consultáveis e adicionáveis pelos jogadores; identificação adiada, sintonização mantida. Descobertas passam a Documentos com liberação coletiva binária e posse física independente. Priorizar integração e estabilidade; Anotações avançadas e quadro infinito adiados. Migrações 0026 e 0027 confirmadas no histórico de produção em 30/11; não reaplicar. A simplificação está aprovada, ainda não implementada.
+
 > **Retomada:** [`CONTINUIDADE-DESENVOLVIMENTO.md`](CONTINUIDADE-DESENVOLVIMENTO.md) é o ponto de entrada para novas conversas e contém a hierarquia dos documentos. As seções históricas abaixo não prevalecem sobre decisões posteriores explícitas. Atualize este planejamento e o registro de decisões em conjunto.
 
 # Planejamento v2 — estado, arquitetura planejada e roteiro

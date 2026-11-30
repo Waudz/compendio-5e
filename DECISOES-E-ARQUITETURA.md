@@ -1,5 +1,10 @@
 # COMPÊNDIO 5e 2.0 — DECISÕES, ARQUITETURA E ESTADO
 
+## Diretriz normativa vigente — 30/11/2026
+
+**[DEC-20261130 — Escopo definitivo](docs/ESCOPO-DEFINITIVO-20261130.md)** prevalece sobre todas as orientações incompatíveis abaixo, preservadas como histórico. Lançamento 12/12/2026. Itens mágicos e mundanos integralmente consultáveis e adicionáveis pelos jogadores; identificação adiada, sintonização mantida. Descobertas passam a Documentos com liberação coletiva binária e posse física independente. Priorizar integração e estabilidade; Anotações avançadas e quadro infinito adiados. Migrações 0026 e 0027 confirmadas no histórico de produção em 30/11; não reaplicar. A simplificação está aprovada, ainda não implementada.
+
+
 ## Atualização de itens e loot — 22/11/2026
 
 **Decisão posterior à DEC-20261122-D:** [Itens, variantes e loot](docs/ITENS-VARIANTES-LOOT.md). Mantém adição livre de equipamentos mundanos, mas **substitui a proibição de distribuição de loot**: mestre pode preparar recompensas de encontros, liberá-las para coleta pelos jogadores ou entregá-las diretamente. Itens mágicos (inclusive de raridade comum) são privados até revelação, variantes simples +1/+2/+3 são exclusivas do mestre, sem evolução automática. **Planejado, não implementado.**

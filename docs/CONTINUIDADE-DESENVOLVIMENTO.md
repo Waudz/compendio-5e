@@ -1,3 +1,8 @@
+
+## Diretriz normativa vigente — 30/11/2026
+
+**[DEC-20261130 — Escopo definitivo](ESCOPO-DEFINITIVO-20261130.md)** prevalece sobre todas as orientações incompatíveis abaixo, preservadas como histórico. Lançamento 12/12/2026. Itens mágicos e mundanos integralmente consultáveis e adicionáveis pelos jogadores; identificação adiada, sintonização mantida. Descobertas passam a Documentos com liberação coletiva binária e posse física independente. Priorizar integração e estabilidade; Anotações avançadas e quadro infinito adiados. Migrações 0026 e 0027 confirmadas no histórico de produção em 30/11; não reaplicar. A simplificação está aprovada, ainda não implementada.
+
 ## Continuidade vigente — 29/11/2026 (etapa 2: consultas, Descobertas e itens mágicos)
 
 PR #176 integrado (`dac8c3a`) e publicado; o responsável testou e aprovou as decisões desta etapa (DEC-046, que prevalece sobre as anteriores). Branch `feat/etapa2-descobertas-itens`, **sem merge**. A **0027 é proposta e NÃO foi aplicada**. A situação da 0026 em produção **não foi verificada por esta rodada** (sem acesso ao banco): conferir com `supabase/preflight/0026_conferir.sql` antes de aplicar a 0027, e não reaplicar o que já existir.
