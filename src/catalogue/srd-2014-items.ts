@@ -119,7 +119,7 @@ export function idDasRegras(e: { itemId: string; baseItemId?: string }): string 
 export function itemParaRegras(e: { itemId: string; baseItemId?: string }): (SrdItem & { bonusMagico?: number }) | undefined {
   const id = idDasRegras(e), d = srdItem(id), proprio = id === e.itemId ? undefined : srdItem(e.itemId);
   if (!d || !proprio) return d;
-  const bonus = Number(/^(?:weapon|armor|ammunition)-([123])$/.exec(proprio.id)?.[1] ?? 0);
+  const bonus = Number(/^(?:weapon|armor|shield|ammunition)-([123])$/.exec(proprio.id)?.[1] ?? 0);
   return { ...d, nome: bonus ? `${d.nome} +${bonus}` : proprio.nome, ...(bonus ? { bonusMagico: bonus } : {}) };
 }
 /** Somente o catálogo global, sem as definições da campanha. */

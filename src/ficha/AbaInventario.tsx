@@ -152,7 +152,6 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
         </div></div>
       {adicionando && <div className="ficha-adicionar">
         <label>Adicionar item do catálogo<input type="search" autoFocus={!window.matchMedia("(max-width:700px)").matches} aria-label="Adicionar item do catálogo" placeholder="Digite ao menos 2 letras" value={novo} onChange={e => setNovo(e.target.value)}/></label>
-        <p className="muted">{mestre ? "Como mestre, você pode entregar qualquer item do catálogo. Item mágico começa não identificado." : abertos ? "Você pode adicionar qualquer item do catálogo, já identificado." : "Você adiciona equipamentos comuns. Itens mágicos, inclusive poções, são entregues pelo mestre."}</p>
         {novo.trim().length >= 2 && <ul className="ficha-linhas" aria-label="Resultados da pesquisa de itens">
           {sugestoes.length === 0 && <li className="muted">Nenhum item disponível com esse nome.</li>}
           {sugestoes.map(l => <li key={l.id}><span>{l.nome} <small className="muted">{infoDoItem(l.id)[0]}</small></span><button type="button" className="btn-secondary" aria-label={`Adicionar ${l.nome}`} onClick={() => adicionar(l.id, l.nome)}><Plus size={14} aria-hidden="true"/> Adicionar</button></li>)}

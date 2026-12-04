@@ -7,6 +7,7 @@ import { srdItemFile, describeItem } from "./catalogue/srd-2014-items";
 import { novoId } from "./combate";
 import { ROTULO_MOEDA, itemLootValido, textoLoot, type ItemLoot, type Moeda } from "./loot";
 import { useBancoDeItens } from "./compendio/dadosDaCampanha";
+import { SeletorBase } from "./itens/SeletorBase";
 import { DescobertasParaLoot } from "./compendio/lootDeDescobertas";
 
 const sem = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -38,6 +39,7 @@ export function LootEditor({ itens, onChange, rotulo }: { itens: readonly ItemLo
     {itens.length === 0 ? <p className="muted">Nada configurado.</p>
       : <ul className="loot-lista">{itens.map(i => <li key={i.id}>
         <span className="loot-nome"><strong>{i.moeda ? ROTULO_MOEDA[i.moeda] : i.nome}</strong>{i.descobertaId ? <small className="muted"> · Descoberta (exemplar único)</small> : i.itemId ? <small className="muted"> · catálogo</small> : i.moeda ? null : <small className="muted"> · personalizado</small>}{i.descricao && <small className="muted"> — {i.descricao}</small>}</span>
+        {i.itemId && <SeletorBase itemId={i.itemId} valor={i.baseItemId ?? ""} rotulo={`Base de ${i.nome} em ${rotulo}`} vazio="Base: na entrega" onChange={base => onChange(itens.map(x => { if (x.id !== i.id) return x; const { baseItemId: _antiga, ...resto } = x; return base ? { ...resto, baseItemId: base } : resto; }))}/>}
         <input className="loot-qtd" inputMode="numeric" disabled={!!i.descobertaId} aria-label={`Quantidade de ${i.moeda ? ROTULO_MOEDA[i.moeda] : i.nome} em ${rotulo}`} defaultValue={i.quantidade} key={i.quantidade} onBlur={e => mudarQtd(i.id, Number(e.target.value))}/>
         <button type="button" className="btn-secondary ini-icone" onClick={() => onChange(itens.filter(x => x.id !== i.id))} aria-label={`Remover ${textoLoot(i)} de ${rotulo}`} title="Remover"><Trash2 size={14} aria-hidden="true"/></button>
       </li>)}</ul>}

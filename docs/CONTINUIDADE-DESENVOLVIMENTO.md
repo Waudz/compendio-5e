@@ -1193,4 +1193,4 @@ Todo NPC usa o mesmo cabeçalho (retrato, Editar, reticências). Com ficha, abre
 
 **Pendente:** aplicar a **0028** ([APLICAR-0028](APLICAR-0028.md)) com autorização.
 
-**Limitações:** NPC com ficha de criatura recebe itens por loot ou pela edição do próprio inventário, não por transferência direta de um personagem; a base é escolhida na distribuição (não na preparação do encontro); o jogador não escolhe adquirir como não identificado; efeitos especiais do SRD seguem manuais.
+**Limitações:** NPC com ficha de criatura recebe itens por loot ou pela edição do próprio inventário, não por transferência direta de um personagem; o jogador não escolhe adquirir como não identificado; efeitos especiais do SRD seguem manuais.

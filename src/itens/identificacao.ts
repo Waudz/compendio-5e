@@ -21,7 +21,7 @@ export function baseDoItem(itemId: string, escolhida?: string): string | undefin
 export const precisaDeBase = (itemId: string, escolhida?: string) => !!apresentacaoNaoIdentificada(itemId)?.bases && !baseDoItem(itemId, escolhida);
 
 /** +1, +2 ou +3 de arma, armadura e munição: o que o motor aplica ao exemplar identificado. */
-export const bonusMagico = (itemId: string): number => Number(/^(?:weapon|armor|ammunition)-([123])$/.exec(srdItemPadrao(itemId)?.id ?? '')?.[1] ?? 0);
+export const bonusMagico = (itemId: string): number => Number(/^(?:weapon|armor|shield|ammunition)-([123])$/.exec(srdItemPadrao(itemId)?.id ?? '')?.[1] ?? 0);
 /** "Espada longa +1" para o genérico com base; nos demais, o nome do próprio item. */
 export function nomeIdentificado(itemId: string, baseItemId?: string): string | undefined {
   const n = bonusMagico(itemId), base = n && baseItemId ? srdItem(baseItemId) : undefined;

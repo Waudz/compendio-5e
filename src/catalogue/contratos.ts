@@ -49,5 +49,5 @@ export async function monstroPorId(id: string): Promise<Monstro | undefined> { c
 /** Id canônico atual para um id (atual ou antigo); `undefined` se não existe. Use para migrar referências salvas em fichas, encontros, anotações e iniciativa. */
 export async function resolverIdMonstro(id: string): Promise<string | undefined> { return (await monstroPorId(id))?.id; }
 
-/** Itens: já em memória (catálogo de 578 itens, `src/catalogue/srd-2014-items.ts`). Reexportado aqui para o criador ter um único ponto de entrada. */
+/** Itens: já em memória (catálogo de 581 itens, `src/catalogue/srd-2014-items.ts`). Reexportado aqui para o criador ter um único ponto de entrada. */
 export { srdItem as itemPorId, srdItemRef as refItem } from './srd-2014-items';

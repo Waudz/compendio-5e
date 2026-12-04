@@ -1,4 +1,5 @@
 /** Entrega de um item pelo mestre, identificado ou não, e identificação posterior. As duas operações são atômicas no servidor. */
+import { SeletorBase } from '../itens/SeletorBase';
 import { apresentacaoNaoIdentificada, basesEscolhiveis, mascaraDe, nomeNaoIdentificado, precisaDeBase, somenteBase } from '../itens/identificacao';
 import { useItensAbertos } from './dadosDaCampanha';
 import { useState } from 'react';
@@ -73,7 +74,7 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
       {!objeto && <label>Quantidade<input type="number" min={1} max={maximo} value={quantidade} onChange={e => setQuantidade(e.target.value)}/></label>}
       {podeOcultar ? <label className="cd-check"><input type="checkbox" checked={oculto} onChange={e => setEscolha(e.target.checked)}/> Entregar como não identificado</label>
         : objeto && <p className="muted">Entra no inventário como o objeto físico. O título e o conteúdo aparecem conforme o conhecimento da Descoberta.</p>}
-      {escolhas.length > 0 && <label>Base mundana<select value={baseId} onChange={e => setBaseId(e.target.value)}><option value="">Escolher…</option>{escolhas.map(i => <option key={i.id} value={i.id}>{i.nome}</option>)}</select></label>}
+      {doCatalogo && escolhas.length > 0 && <label>Base mundana<SeletorBase itemId={definitionId} valor={baseId} onChange={setBaseId}/></label>}
       {oculto && <>
         <label>Nome aparente<input value={aparente} maxLength={120} onChange={e => setApelido(e.target.value)}/></label>
         <label>Descrição aparente<textarea value={descricao} maxLength={2000} onChange={e => setDescricao(e.target.value)}/></label>

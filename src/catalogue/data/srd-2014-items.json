@@ -12,8 +12,8 @@
   "legacyVersion": 1,
   "legacySource": "SRD 5.1 (CC BY 4.0) via 5e-database e HeroQuill; ver docs/FONTES-CRIADOR.md"
  },
- "count": 578,
- "sha256": "9efd9da9758b8a9c680dc9e66d85f3ea2efbeae6a9ac35cbef21737e1ad20267",
+ "count": 581,
+ "sha256": "0e76ff7653eb5b34391ec3be8abc44e6f024380c517f14c3381b2ebd06e4805d",
  "items": [
   {
    "id": "abacus",
@@ -279,8 +279,7 @@
      "ring-mail",
      "chain-mail",
      "splint-armor",
-     "plate-armor",
-     "shield"
+     "plate-armor"
     ]
    }
   },
@@ -307,8 +306,7 @@
      "ring-mail",
      "chain-mail",
      "splint-armor",
-     "plate-armor",
-     "shield"
+     "plate-armor"
     ]
    }
   },
@@ -335,8 +333,7 @@
      "ring-mail",
      "chain-mail",
      "splint-armor",
-     "plate-armor",
-     "shield"
+     "plate-armor"
     ]
    }
   },
@@ -6932,6 +6929,48 @@
     "furtividade": false
    },
    "raridade": "mundano"
+  },
+  {
+   "id": "shield-1",
+   "en": "Shield, +1",
+   "nome": "Escudo, +1",
+   "categoria": "magico",
+   "subtipo": "shield",
+   "raridade": "uncommon",
+   "sintonia": false,
+   "espaco": "shield",
+   "naoIdentificado": {
+    "nome": "Escudo",
+    "baseId": "shield"
+   }
+  },
+  {
+   "id": "shield-2",
+   "en": "Shield, +2",
+   "nome": "Escudo, +2",
+   "categoria": "magico",
+   "subtipo": "shield",
+   "raridade": "rare",
+   "sintonia": false,
+   "espaco": "shield",
+   "naoIdentificado": {
+    "nome": "Escudo",
+    "baseId": "shield"
+   }
+  },
+  {
+   "id": "shield-3",
+   "en": "Shield, +3",
+   "nome": "Escudo, +3",
+   "categoria": "magico",
+   "subtipo": "shield",
+   "raridade": "very-rare",
+   "sintonia": false,
+   "espaco": "shield",
+   "naoIdentificado": {
+    "nome": "Escudo",
+    "baseId": "shield"
+   }
   },
   {
    "id": "shield-of-missile-attraction",

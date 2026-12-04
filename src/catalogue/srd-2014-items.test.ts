@@ -11,8 +11,8 @@ const clone = () => structuredClone(dados) as unknown as Record<string, any>;
 describe('arquivo de dados', () => {
   it('é válido, tem a contagem declarada e o hash confere (detecta edição manual do JSON)', async () => {
     const file = srdItemFile();
-    expect(file.count).toBe(578);
-    expect(file.items).toHaveLength(578);
+    expect(file.count).toBe(581);
+    expect(file.items).toHaveLength(581);
     const bytes = new TextEncoder().encode(JSON.stringify((dados as { items: unknown[] }).items));
     const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
     expect(hash).toBe(file.sha256);
@@ -60,8 +60,8 @@ describe('valores conferidos contra o livro SRD 5.1 (peso em kg = libras × 0,5;
 describe('catálogo canônico (RulesCatalogue)', () => {
   it('uma entrada e uma definição por item, todas na mesma revisão e fonte', () => {
     const c = srdItemsCatalogue();
-    expect(c.registry.entries).toHaveLength(578);
-    expect(c.definitions).toHaveLength(578);
+    expect(c.registry.entries).toHaveLength(581);
+    expect(c.definitions).toHaveLength(581);
     expect(new Set(c.registry.entries.map(e => e.ref.revision))).toEqual(new Set([srdItemFile().revision]));
     expect(srdItemsCatalogue()).toBe(c);   // memoizado: o índice de busca é por objeto
   });

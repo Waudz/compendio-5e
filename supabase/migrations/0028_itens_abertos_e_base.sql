@@ -13,8 +13,9 @@ create function public.codex_open_items_capability() returns boolean language sq
 revoke all on function public.codex_open_items_capability() from public,anon;
 grant execute on function public.codex_open_items_capability() to authenticated;
 
--- os 341 itens com raridade entram na lista que o jogador pode acrescentar (os mundanos já estavam)
+-- os 344 itens com raridade (inclusive Escudo +1, +2 e +3) entram na lista que o jogador pode acrescentar (os mundanos já estavam)
 insert into private_ficha.itens_livres (item_id) values
+  ('shield-1'), ('shield-2'), ('shield-3'),
   ('adamantine-armor'), ('ammunition-1'), ('ammunition-2'), ('ammunition-3'), ('amulet-of-health'),
   ('amulet-of-proof-against-detection-and-location'), ('amulet-of-the-planes'), ('animated-shield'), ('apparatus-of-the-crab'), ('armor-1'),
   ('armor-2'), ('armor-3'), ('armor-of-invulnerability'), ('armor-of-resistance'), ('armor-of-vulnerability'),

@@ -20,8 +20,13 @@ const ARMADURAS = ['padded-armor', 'leather-armor', 'studded-leather-armor', 'hi
 const METALICAS = ['chain-shirt', 'scale-mail', 'breastplate', 'half-plate-armor', 'ring-mail', 'chain-mail', 'splint-armor', 'plate-armor'];
 const MUNICOES = ['arrow', 'crossbow-bolt', 'sling-bullet', 'blowgun-needle'];
 
+/** Escudo +1, +2 e +3: registros próprios (o legado os juntava às armaduras). O gerador os acrescenta se faltarem. */
+export const ESCUDOS_MAGICOS = [['uncommon', 1], ['rare', 2], ['very-rare', 3]].map(([raridade, n]) => (
+  { id: `shield-${n}`, en: `Shield, +${n}`, nome: `Escudo, +${n}`, categoria: 'magico', subtipo: 'shield', raridade, sintonia: false, espaco: 'shield' }));
+
 /** Base fixa: o nome não identificado é o da própria base. */
 const FIXAS = {
+  'shield-1': 'shield', 'shield-2': 'shield', 'shield-3': 'shield',
   'animated-shield': 'shield', 'arrow-catching-shield': 'shield', 'shield-of-missile-attraction': 'shield', 'spellguard-shield': 'shield',
   'demon-armor': 'plate-armor', 'dwarven-plate': 'plate-armor', 'plate-armor-of-etherealness': 'plate-armor', 'armor-of-invulnerability': 'plate-armor',
   'glamoured-studded-leather-armor': 'studded-leather-armor', 'elven-chain': 'chain-shirt',
@@ -32,7 +37,7 @@ const FIXAS = {
 };
 /** Base escolhida: [nome genérico, bases compatíveis]. O nome não identificado do exemplar é o da base escolhida. */
 const ESCOLHA = {
-  ...Object.fromEntries([1, 2, 3].flatMap(n => [[`weapon-${n}`, ['Arma', ARMAS]], [`armor-${n}`, ['Armadura', [...ARMADURAS, 'shield']]], [`ammunition-${n}`, ['Munição', MUNICOES]]])),
+  ...Object.fromEntries([1, 2, 3].flatMap(n => [[`weapon-${n}`, ['Arma', ARMAS]], [`armor-${n}`, ['Armadura', ARMADURAS]], [`ammunition-${n}`, ['Munição', MUNICOES]]])),
   'vicious-weapon': ['Arma', ARMAS], 'dragon-slayer': ['Espada', [...ESPADAS, 'greataxe', 'battleaxe', 'warhammer', 'spear']], 'giant-slayer': ['Arma', [...ESPADAS, 'greataxe', 'battleaxe', 'handaxe']],
   'dancing-sword': ['Espada', ESPADAS], 'defender': ['Espada', ESPADAS], 'flame-tongue': ['Espada', ESPADAS], 'frost-brand': ['Espada', ESPADAS], 'holy-avenger': ['Espada', ESPADAS],
   'luck-blade': ['Espada', ESPADAS], 'nine-lives-stealer': ['Espada', ESPADAS], 'sword-of-life-stealing': ['Espada', ESPADAS], 'sword-of-sharpness': ['Espada', CORTANTES],
@@ -69,7 +74,8 @@ export function naoIdentificado(item, porId) {
   // varinhas do mago de guerra não começam por "wand-of-"
   return { nome, ...(base ? { baseId: base } : {}) };
 }
-export function comNaoIdentificado(itens) {
+export function comNaoIdentificado(entrada) {
+  const itens = [...entrada, ...ESCUDOS_MAGICOS.filter(e => !entrada.some(i => i.id === e.id))].sort((a, b) => a.id.localeCompare(b.id));
   const porId = new Map(itens.map(i => [i.id, i]));
   return itens.map(({ naoIdentificado: _antigo, ...item }) => {
     if (item.id.startsWith('wand-of-the-war-mage')) return { ...item, naoIdentificado: { nome: 'Varinha', baseId: 'wand' } };
@@ -86,6 +92,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const arquivo = resolve(process.argv[2] ?? 'src/catalogue/data/srd-2014-items.json');
   const documento = JSON.parse(await readFile(arquivo, 'utf8'));
   documento.items = comNaoIdentificado(documento.items);
+  documento.count = documento.items.length;
   documento.sha256 = createHash('sha256').update(JSON.stringify(documento.items)).digest('hex');
   await writeFile(arquivo, JSON.stringify(documento, null, 1) + '\n');
   console.log(JSON.stringify({ adaptados: documento.items.filter(i => i.naoIdentificado).length, sha256: documento.sha256 }));
