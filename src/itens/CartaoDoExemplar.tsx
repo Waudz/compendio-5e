@@ -1,0 +1,41 @@
+/** Cartão de um exemplar, o mesmo na lista e na grade, no inventário do personagem e no do NPC. */
+import type { ReactNode } from 'react';
+import { MenuDeAcoes, type AcaoDeMenu } from '../ui/MenuDeAcoes';
+import { srdItem, raridadeRotulo } from '../catalogue/srd-2014-items';
+import { rotuloDoTipo } from '../compendio/tiposDescoberta';
+import { bonusMagico, ehItemMagico } from './identificacao';
+import { efeitoDoExemplar, kg, naoIdentificado, pesoDoExemplar, type ItemDoInventario } from './exemplar';
+import { dadosDaArma } from '../ficha/regrasFicha';
+import { idDasRegras } from '../catalogue/srd-2014-items';
+
+const capitalizar = (t: string) => t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1);
+
+export function CartaoDoExemplar({ item, nome, imagem, documento, acaoRapida, acoes, onAbrir, extra }: {
+  item: ItemDoInventario; nome: string; imagem: ReactNode; /** Tipo, quando o exemplar é um documento. */ documento?: string;
+  acaoRapida?: ReactNode; acoes: AcaoDeMenu[]; onAbrir: () => void; extra?: ReactNode;
+}) {
+  const def = srdItem(item.itemId), peso = pesoDoExemplar(item), efeito = documento ? null : efeitoDoExemplar(item), oculto = naoIdentificado(item);
+  const duasMaos = documento ? undefined : dadosDaArma(idDasRegras(item))?.duasMaos;
+  return <li className={'item-cartao' + (item.equipped ? ' equipado' : '')} aria-label={nome}>
+    {/* imagem e nome abrem os detalhes; os números ficam fora do botão */}
+    <button type="button" className="item-abrir" aria-label={`Detalhes de ${nome}`} onClick={onAbrir}>
+      {imagem}
+      <span className="item-nome">{nome}</span>
+    </button>
+    <div className="item-dados" onClick={onAbrir}>
+      {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
+        {efeito && <p className="item-efeito">{efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}{duasMaos && <span className="item-duas-maos"> ({duasMaos} com duas mãos)</span>}</p>}
+        {oculto && <p className="item-estado">Não identificado</p>}
+        {item.equipped && <p className="item-estado">Equipado</p>}
+        {item.attuned ? <p className="item-estado">Sintonizado</p> : !oculto && def?.sintonia && <p className="item-estado">Requer sintonização</p>}
+        <p>{[!oculto && def && ehItemMagico(item.itemId) ? capitalizar(raridadeRotulo(def.raridade)) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ')}{' '}
+          <span className="item-quantidade" aria-label={`Quantidade: ${item.quantity}`}>×{item.quantity}</span></p>
+      </>}
+    </div>
+    <div className="item-rodape">
+      {acaoRapida ?? <span/>}
+      {extra}
+      <span className="item-menu"><MenuDeAcoes titulo={nome} rotulo={`Ações de ${nome}`} acoes={acoes}/></span>
+    </div>
+  </li>;
+}

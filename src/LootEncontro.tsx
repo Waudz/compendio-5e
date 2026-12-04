@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { novoId, type Encontro } from "./combate";
 import { LootEditor } from "./LootEditor";
+import { Quantidade } from "./itens/Entrega";
 import { DistribuirLoot, useEntregaDeLoot, type ColetaDoEncontro as Coleta } from "./compendio/lootDeDescobertas";
 import { ROTULO_LOOT, ROTULO_MOEDA, ajustarColeta, ajustarDistribuicao, estadoLoot, marcarEncontrado, restante, type LinhaLoot, type Recipiente } from "./loot";
 
@@ -19,7 +20,7 @@ function Linha({ l, enc, salvar, coleta }: { l: LinhaLoot; enc: Encontro; salvar
     <div className="loot-acoes">
       {l.coletada === 0 && <button type="button" className="btn-secondary" onClick={() => salvar(marcarEncontrado(enc, l.id, !l.encontrado))}>{l.encontrado ? "Desmarcar encontrado" : "Marcar encontrado"}<span className="sr-only">: {nome}</span></button>}
       {!l.descobertaId && <>
-        <input className="loot-qtd" inputMode="numeric" aria-label={`Quantidade a mover de ${nome}`} value={qtd} onChange={e => setQtd(e.target.value)}/>
+        <Quantidade valor={qtd} onChange={setQtd} max={l.quantidade} rotulo={`Quantidade a mover de ${nome}`}/>
         <button type="button" className="btn-secondary" disabled={l.coletada >= l.quantidade} onClick={() => salvar(ajustarColeta(enc, l.id, n))} aria-label={`Coletar ${nome}`}>Coletar</button>
         <button type="button" className="btn-secondary" disabled={l.coletada <= l.distribuida} onClick={() => salvar(ajustarColeta(enc, l.id, -n))} aria-label={`Desfazer coleta de ${nome}`}>Desfazer coleta</button>
       </>}

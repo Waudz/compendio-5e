@@ -10,7 +10,10 @@ async function campaign(page:Page){const tab=page.getByRole('group',{name:'Área
 async function create(page:Page,category:string,title:string,publish=true,secret=''){
  await home(page);await campaign(page);await portal(page,category).click();if(category==='Personagens'){await page.getByRole('button',{name:'Criar',exact:true}).click();await page.getByRole('menuitem',{name:'Criar NPC',exact:true}).click();}else await page.getByRole('button',{name:'Novo registro',exact:true}).click();
  const form=page.getByRole('dialog',{name:'Novo registro',exact:true});await form.getByRole('textbox',{name:'Nome',exact:true}).fill(title);await form.getByRole('textbox',{name:/^(Descrição compartilhada|Conteúdo)$/}).fill('Descrição pública de '+title);await form.getByRole('textbox',{name:'Observações privadas do mestre',exact:true}).fill(secret);await form.getByRole('button',{name:'Salvar',exact:true}).click();await expect(form).toBeHidden();await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
- if(publish)await revealAll(page.locator('.cd-record-page').filter({has:page.getByRole('heading',{name:title,exact:true})}));
+ const registro=page.locator('.cd-record-page').filter({has:page.getByRole('heading',{name:title,exact:true})});
+ // documentos têm uma decisão só: liberar
+ if(publish&&category==='Documentos'){await registro.getByRole('button',{name:'Liberar para os jogadores',exact:true}).click();await expect(registro.getByText('Liberado',{exact:true})).toBeVisible();}
+ else if(publish)await revealAll(registro);
 }
 async function revealAll(record:Locator){const page=record.page();await record.getByRole('button',{name:'Gerenciar conhecimento',exact:true}).click();const janela=page.getByRole('dialog',{name:'Gerenciar conhecimento',exact:true});
  await janela.getByRole('radio',{name:/^(Conhecido|Descoberta)$/}).check();
@@ -57,15 +60,15 @@ test('NPC narrativo, vínculos bidirecionais, segredo e notificações por usuá
  const current=page.locator('.cd-record-page').filter({has:page.getByRole('heading',{name:'Julkoun',exact:true})});const habitantes=current.getByRole('region',{name:'Registros relacionados',exact:true});await expect(habitantes.getByRole('button',{name:/^Aldren Habitante/})).toBeVisible();
  await reabrir(page,'jogador');await navigate(page,'Compêndio');await campaign(page);await portal(page,'Locais').click();await page.locator('.cd-card-main').filter({hasText:'Julkoun'}).click();await expect(page.getByRole('heading',{name:'Julkoun',exact:true})).toBeVisible();await expect(page.getByText('SEGREDO DO MESTRE',{exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:/^Aldren(?: |$)/})).toHaveCount(0);
  await reabrir(page,'mestre');await navigate(page,'Compêndio');await campaign(page);await portal(page,'Personagens').click();if(await page.getByRole('combobox',{name:'Filtrar registros'}).isVisible())await page.getByRole('combobox',{name:'Filtrar registros'}).selectOption('NPCs');else await page.getByRole('button',{name:'NPCs',exact:true}).click();await page.locator('.cd-card-main').filter({hasText:'Aldren'}).click();const npc=page.locator('.cd-record-page').filter({has:page.getByRole('heading',{name:'Aldren',exact:true})});await expect(npc.getByRole('region',{name:'Registros relacionados'}).getByRole('button',{name:/^Julkoun Reside em/})).toBeVisible();await expect(npc.getByRole('heading',{name:'Registros relacionados',exact:true})).toHaveCount(1);await revealAll(npc);
- await create(page,'Descobertas','Carta de Dain');await reabrir(page,'jogador');await navigate(page,'Compêndio');await campaign(page);await expect(portal(page,'Descobertas').locator('.cd-badge')).toHaveText('1 novidade');await page.getByRole('button',{name:/^Notificações,/}).filter({visible:true}).click();const notices=page.getByRole('dialog',{name:'Notificações',exact:true});await notices.locator('.cd-notice-link').filter({hasText:'Carta de Dain'}).click();await expect(page.getByRole('heading',{name:'Carta de Dain',exact:true})).toBeVisible();await page.reload();await navigate(page,'Compêndio');await campaign(page);await expect(portal(page,'Descobertas').locator('.cd-badge')).toHaveCount(0);await expectNoHorizontalOverflow(page);
+ await create(page,'Documentos','Carta de Dain');await reabrir(page,'jogador');await navigate(page,'Compêndio');await campaign(page);await expect(portal(page,'Documentos').locator('.cd-badge')).toHaveText('1 novidade');await page.getByRole('button',{name:/^Notificações,/}).filter({visible:true}).click();const notices=page.getByRole('dialog',{name:'Notificações',exact:true});await notices.locator('.cd-notice-link').filter({hasText:'Carta de Dain'}).click();await expect(page.getByRole('heading',{name:'Carta de Dain',exact:true})).toBeVisible();await page.reload();await navigate(page,'Compêndio');await campaign(page);await expect(portal(page,'Documentos').locator('.cd-badge')).toHaveCount(0);await expectNoHorizontalOverflow(page);
  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(result.violations).toEqual([]);await info.attach('compendio-final',{body:await page.screenshot(),contentType:'image/png'});
 });
 
 
 test('marcar todas como lidas persiste após recarregar e atualiza Descobertas',async({page},info)=>{
- await openDemo(page,'mestre');await create(page,'Descobertas','Carta um');await create(page,'Descobertas','Carta dois');
+ await openDemo(page,'mestre');await create(page,'Documentos','Carta um');await create(page,'Documentos','Carta dois');
  await reabrir(page,'jogador');await navigate(page,'Compêndio');await campaign(page);
- await expect(portal(page,'Descobertas').locator('.cd-badge')).toHaveText('2 novidades');
+ await expect(portal(page,'Documentos').locator('.cd-badge')).toHaveText('2 novidades');
  await page.getByRole('button',{name:/^Notificações,/}).filter({visible:true}).click();
  const dialog=page.getByRole('dialog',{name:'Notificações',exact:true});
  await dialog.getByRole('button',{name:'Marcar todas como lidas',exact:true}).click();
@@ -73,7 +76,7 @@ test('marcar todas como lidas persiste após recarregar e atualiza Descobertas',
  await expect(dialog.getByText(/^Lida ·/)).toHaveCount(2);
  await info.attach('notificacoes-lidas',{body:await page.screenshot(),contentType:'image/png'});
  await page.reload();await navigate(page,'Compêndio');await campaign(page);
- await expect(portal(page,'Descobertas').locator('.cd-badge')).toHaveCount(0);
+ await expect(portal(page,'Documentos').locator('.cd-badge')).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Notificações',exact:true}).filter({visible:true})).toBeVisible();
  await expectNoHorizontalOverflow(page);
 });

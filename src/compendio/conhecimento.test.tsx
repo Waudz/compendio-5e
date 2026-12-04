@@ -211,7 +211,7 @@ describe("Compêndio unificado", () => {
       { id: "p1", title: "Portador A" },
     ]);
     await mount("jogador", codex);
-    fireEvent.click(portal("Descobertas"));
+    fireEvent.click(portal("Documentos"));
     fireEvent.click(
       await screen.findByRole("button", { name: /^Anel revelado / }),
     );
@@ -324,7 +324,7 @@ describe("Compêndio unificado", () => {
   it("Descobertas: tipo válido por padrão; objeto ganha posse sem cadastro duplo; vínculo com o Diário não chega ao jogador oculto", async () => {
     const codex = codexDemo(true, "ca");
     await mount("mestre", codex);
-    fireEvent.click(portal("Descobertas"));
+    fireEvent.click(portal("Documentos"));
     fireEvent.click(await screen.findByRole("button", { name: "Novo registro" }));
     const editor = () => within(screen.getByRole("dialog", { name: "Novo registro" }));
     expect((editor().getByRole("combobox", { name: "Tipo de descoberta" }) as HTMLSelectElement).value).toBe("Documento");
@@ -714,7 +714,7 @@ describe("Compêndio unificado", () => {
   it("registrar item como descoberta cria página secreta, herdada da definição, sem duplicar", async () => {
     const codex = codexDemo(true, "ca");
     await mount("mestre", codex);
-    fireEvent.click(portal("Descobertas"));
+    fireEvent.click(portal("Documentos"));
     fireEvent.click(await screen.findByRole("button", { name: "Registrar item" }));
     const janela = screen.getByRole("dialog", { name: "Registrar item como descoberta" });
     fireEvent.change(within(janela).getByRole("searchbox"), { target: { value: "espada longa" } });
@@ -768,10 +768,12 @@ describe("Compêndio unificado", () => {
     const janela = screen.getByRole("dialog", { name: /^Entregar / });
     await within(janela).findByRole("option", { name: "Lyra" });
     fireEvent.change(within(janela).getByLabelText("Personagem"), { target: { value: "pj1" } });
-    fireEvent.click(within(janela).getByLabelText("Entregar como não identificado"));
+    fireEvent.click(within(janela).getByRole("radio", { name: "Não identificado" }));
     fireEvent.change(within(janela).getByLabelText("Nome aparente"), { target: { value: "Lâmina antiga" } });
     fireEvent.click(within(janela).getByRole("button", { name: "Entregar" }));
-    expect(await within(janela).findByText("Entregue a Lyra.")).toBeTruthy();
+    // sucesso: a janela fecha sozinha e o aviso discreto confirma
+    expect(await screen.findByText("Entregue a Lyra.")).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: /^Entregar / })).toBeNull();
     expect(codex.grantItem).toHaveBeenCalledWith("ca", "pj1", "longsword", 1, { nome: "Lâmina antiga", descricao: "" }, expect.any(String));
   });
 });

@@ -1194,3 +1194,11 @@ Todo NPC usa o mesmo cabeçalho (retrato, Editar, reticências). Com ficha, abre
 **Pendente:** aplicar a **0028** ([APLICAR-0028](APLICAR-0028.md)) com autorização.
 
 **Limitações:** NPC com ficha de criatura recebe itens por loot ou pela edição do próprio inventário, não por transferência direta de um personagem; o jogador não escolhe adquirir como não identificado; efeitos especiais do SRD seguem manuais.
+
+## Itens e documentos integrados (04/12/2026, branch `feat/itens-documentos-integrados`)
+
+**Entregue:** cartão, janela de detalhes, pesquisa, escolha de base e entrega compartilhados (`src/itens/`) entre inventário do personagem, do NPC e loot; Documentos substituem Descobertas na interface (`src/documentos/`), com os registros preservados; "Descartar" no lugar de "Excluir"; exemplares com estado próprio não empilham; peso, dano, propriedades e imagem herdados da base; sintonização na seção existente.
+
+**Regras:** documento é Liberado ou Não liberado; qualquer chegada à ficha de um jogador libera para a campanha (NPC não); a posse é individual; nada revoga automaticamente; anotações do mestre nunca aparecem; sem níveis ou permissões individuais.
+
+**Pendente:** aplicar a **0029** ([APLICAR-0029](APLICAR-0029.md)) com autorização; a seção Enciclopédia ainda não existe (a leitura fica em Compêndio › Documentos); a demonstração não executa entrega para ficha de jogador.

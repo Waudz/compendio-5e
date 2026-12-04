@@ -1,10 +1,14 @@
 /** Tipos de Descoberta. O tipo decide se ela é um objeto (tem posse e quantidade, que vêm dos inventários) ou informação. */
 import { srdItemPadrao } from '../catalogue/srd-2014-items';
 
-export const TIPOS_FISICOS = ['Carta', 'Mapa', 'Livro', 'Diário encontrado', 'Documento', 'Item mágico', 'Artefato', 'Objeto relevante'] as const;
+export const TIPOS_FISICOS = ['Carta', 'Mapa', 'Livro', 'Bilhete', 'Diário encontrado', 'Documento', 'Item mágico', 'Artefato', 'Objeto relevante'] as const;
 export const TIPOS_INFORMATIVOS = ['Pista', 'Rumor', 'Segredo'] as const;
 export const TIPOS_DESCOBERTA: readonly string[] = [...TIPOS_FISICOS, ...TIPOS_INFORMATIVOS];
 export const TIPO_PADRAO = 'Documento';
+/** Os tipos de Documento. O valor gravado dos registros antigos não muda; muda só o nome mostrado. */
+export const TIPOS_DOCUMENTO: readonly string[] = ['Carta', 'Livro', 'Mapa', 'Bilhete', 'Diário encontrado', 'Documento'];
+export const ehDocumento = (tipo?: string) => !!tipo && TIPOS_DOCUMENTO.includes(tipo);
+export const rotuloDoTipo = (tipo: string) => tipo === 'Diário encontrado' ? 'Diário' : tipo === 'Documento' ? 'Outros documentos' : tipo;
 /** Valores gravados antes desta versão. O registro não é regravado: só é lido com o nome atual. */
 const ANTIGOS: Record<string, string> = { Item: 'Objeto relevante', 'Informação': 'Pista', Outra: 'Pista' };
 
@@ -26,7 +30,7 @@ export function tipoDaDescoberta(e: Descoberta): string | undefined {
 }
 
 export const FILTROS_DESCOBERTA = ['Todas', 'Itens', 'Documentos', 'Pistas', 'Rumores', 'Segredos'] as const;
-const GRUPOS: Record<string, string> = { 'Item mágico': 'Itens', Artefato: 'Itens', 'Objeto relevante': 'Itens', Carta: 'Documentos', Mapa: 'Documentos', Livro: 'Documentos', 'Diário encontrado': 'Documentos', Documento: 'Documentos', Pista: 'Pistas', Rumor: 'Rumores', Segredo: 'Segredos' };
+const GRUPOS: Record<string, string> = { 'Item mágico': 'Itens', Artefato: 'Itens', 'Objeto relevante': 'Itens', Carta: 'Documentos', Bilhete: 'Documentos', Mapa: 'Documentos', Livro: 'Documentos', 'Diário encontrado': 'Documentos', Documento: 'Documentos', Pista: 'Pistas', Rumor: 'Rumores', Segredo: 'Segredos' };
 /** Grupo do filtro; sem tipo conhecido, o registro aparece só em "Todas". */
 export const grupoDaDescoberta = (tipo?: string) => tipo ? GRUPOS[tipo] : undefined;
 
@@ -38,7 +42,7 @@ export type Papel = 'author' | 'recipient' | 'creator';
 /** Cartas e documentos são tratados como documentos: só quem escreveu, para quem, ou quem criou. Informações não têm campo próprio. */
 export const ROTULO_DO_PAPEL: Record<Papel, string> = { author: 'Escrito por', recipient: 'Endereçado a', creator: 'Criado por' };
 export function papeisDoTipo(tipo?: string): Papel[] {
-  if (tipo === 'Carta') return ['author', 'recipient'];
+  if (tipo === 'Carta' || tipo === 'Bilhete') return ['author', 'recipient'];
   if (tipo === 'Livro' || tipo === 'Diário encontrado' || tipo === 'Documento') return ['author'];
   return ehFisico(tipo) ? ['creator'] : [];
 }

@@ -1,3 +1,4 @@
+import { ehDocumento } from "../compendio/tiposDescoberta";
 /** Somente demonstração isolada; a autorização de produção é SQL (0017), não este adaptador. */
 import type { ApiLinha } from "../linhaRemota";
 import type { Encontro } from "../combate";
@@ -109,6 +110,17 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     identidade: async()=>true,
     compendio: async()=>true,
     itens: async()=>true,
+    documentos: async (cid) => { scope(cid); const guardados = invs(); return read().filter((e) => e.category === "discovery" && ehDocumento(e.fields?.type) && (master || e.visible)).map((e) => {
+      const holders = guardados.filter((g) => g.items.some((i) => !!e.objectInstance && i.objectId === e.objectInstance)).map((g) => g.noteId);
+      return { entryId: e.id, objectId: e.objectInstance, definitionId: e.objectDefinitionId, title: e.title, type: e.fields!.type!, content: e.description, released: e.visible, holders: master ? holders : [],
+        owner: holders.length ? read().find((x) => x.id === holders[0])?.title ?? "outro personagem" : undefined, coverType: e.coverType, coverItem: e.coverItem, people: { author: e.fields?.author, recipient: e.fields?.recipient } };
+    }); },
+    liberarDocumento: async (cid, id, liberado) => { check(); scope(cid); const old = find(id); store(key, read().map((x) => (x.id === id ? { ...old, visible: liberado, registered: old.registered || liberado, revealed: liberado ? ["author", "context", "creator", "description", "image", "name", "origin", "purpose", "recipient", "type"] : [], version: old.version + 1 } : x))); announce(id); },
+    // só os inventários de NPC: a demonstração não move itens entre fichas de jogador
+    moverObjeto: async (cid, id, destino) => { check(); scope(cid); const e = find(id); if (!e.objectDefinitionId) throw Error("Sem exemplar."); const marca = e.objectInstance ?? crypto.randomUUID();
+      store(key, read().map((x) => (x.id === id ? { ...x, objectInstance: marca } : x)));
+      for (const g of invs()) if (g.items.some((i) => i.objectId === marca)) gravarInv(g.noteId, { items: g.items.filter((i) => i.objectId !== marca), coins: g.coins, version: g.version + 1 }, g.operacoes);
+      const alvo = lerInv(destino); gravarInv(destino, { items: [...alvo.items, { id: crypto.randomUUID(), itemId: e.objectDefinitionId, quantity: 1, equipped: false, objectId: marca }], coins: alvo.coins, version: alvo.version + 1 }, alvo.operacoes); },
     salvarDescoberta: async (cid, id, version, data, extra) => {
       check(); scope(cid);
       const nid = await api.save(cid, id, version, data);

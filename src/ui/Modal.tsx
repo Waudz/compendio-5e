@@ -1,6 +1,6 @@
 // Janela modal compartilhada (confirmações, detalhes, formulários curtos): foco preso, Escape cancela e o foco volta a quem abriu.
 import { X } from "lucide-react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import "./ui.css";
 
@@ -9,6 +9,8 @@ export function Modal({ titulo, onFechar, children, acoes, ocupado = false, larg
   /** Classe do sistema de jogo (ex.: `sistema-dnd`), para a janela manter a identidade de quem a abriu. */ sistema?: string;
 }) {
   const id = useId(), caixa = useRef<HTMLDivElement>(null);
+  // aberta por dentro de um <dialog> nativo, a janela precisa ficar nele: fora, ficaria atrás da camada superior do navegador
+  const [alvo] = useState<Element>(() => document.activeElement?.closest("dialog[open]") ?? [...document.querySelectorAll("dialog[open]")].pop() ?? document.body);
   useEffect(() => {
     const antes = document.activeElement as HTMLElement | null;
     // O diálogo é anunciado sem abrir o teclado virtual. Tab alcança os controles.
@@ -16,7 +18,7 @@ export function Modal({ titulo, onFechar, children, acoes, ocupado = false, larg
     return () => { if (antes?.isConnected && !antes.matches("input, textarea, select, [contenteditable=true]")) antes.focus({ preventScroll: true }); };
   }, []);
   const tecla = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") { e.stopPropagation(); if (!ocupado) onFechar(); return; }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (!ocupado) onFechar(); return; }
     if (e.key !== "Tab" || !caixa.current) return;
     const focaveis = [...caixa.current.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea, a[href], summary")];
     const primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
@@ -30,5 +32,5 @@ export function Modal({ titulo, onFechar, children, acoes, ocupado = false, larg
       <div className="modal-corpo">{children}</div>
       {acoes && <div className="modal-acoes">{acoes}</div>}
     </div>
-  </div>, document.body);
+  </div>, alvo);
 }

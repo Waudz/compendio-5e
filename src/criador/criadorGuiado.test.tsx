@@ -121,14 +121,12 @@ describe('criador guiado na navegação real (desktop)', () => {
     await screen.findByTestId('ficha-guiada-leitura');
     const itens = itensDaFicha();
     for (const nome of ['Cota de malha', 'Besta leve', 'Mochila']) expect(itens.getByRole('button', { name: `Detalhes de ${nome}` })).toBeTruthy();
-    // detalhes com a MESMA definição do Compêndio, em nova aba
+    // os detalhes mostram a mesma definição do catálogo, sem sair do inventário
     fireEvent.click(itens.getByRole('button', { name: 'Detalhes de Cota de malha' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir no Compêndio: Cota de malha' }));
-    expect(await screen.findByRole('heading', { name: 'Cota de malha' })).toBeTruthy();
-    expect(abas()).toContain('Cota de malha');
-    const fatos = within(document.querySelector('.item-fatos') as HTMLElement);
-    expect(fatos.getByText('Classe de Armadura').nextSibling?.textContent).toBe('16');
-    expect(document.body.textContent).toContain('srd-2014:item:chain-mail:1');
+    const detalhes = within(screen.getByRole('dialog', { name: 'Cota de malha' }));
+    expect(detalhes.getByText('Classe de Armadura').nextSibling?.textContent).toBe('16');
+    expect(detalhes.queryByRole('button', { name: /Abrir no Compêndio/ })).toBeNull();
+    fireEvent.click(detalhes.getByRole('button', { name: 'Fechar' }));
   });
 
   it('os botões do criador e do inventário têm nome acessível que contém o texto visível (WCAG 2.5.3)', async () => {
