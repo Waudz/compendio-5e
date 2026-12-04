@@ -31,7 +31,7 @@ test('equipamentos iniciais: confirmados uma vez, vão para o inventário da fic
   await expectNoHorizontalOverflow(page); await expectSingleScroll(page); await evidence(page, info, 'equipamento-inventario');
 });
 
-test('inventário da ficha: adicionar, alterar quantidade, consultar no Compêndio, usar e excluir com confirmação', async ({ page }, info) => {
+test('inventário da ficha: adicionar, alterar quantidade, consultar detalhes, usar e descartar com confirmação', async ({ page }, info) => {
   await startCreator(page); await completarGuerreira(page); await salvarParaFicha(page);
   await abaDaFicha(page, 'Inventário').click();
   await page.getByRole('button', { name: 'Adicionar item', exact: true }).click();
@@ -54,7 +54,7 @@ test('inventário da ficha: adicionar, alterar quantidade, consultar no Compênd
   }
   await expectNoHorizontalOverflow(page); await evidence(page, info, 'inventario-grade');
   await page.getByRole('button', { name: 'Adicionar item', exact: true }).click();
-  // poções são mágicas (só o mestre entrega): o consumo é exercitado com um consumível mundano
+  // O consumo é exercitado com um consumível mundano.
   await page.getByRole('searchbox', { name: 'Adicionar item do catálogo' }).fill('antitoxina');
   await page.getByRole('button', { name: /^Adicionar Antitoxina/i }).click();
   await page.getByRole('button', { name: 'Fechar adição' }).click();
@@ -63,17 +63,20 @@ test('inventário da ficha: adicionar, alterar quantidade, consultar no Compênd
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar consumo' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('listitem', { name: pocao, exact: true })).toHaveCount(0);
-  await acaoDoItem(page, 'Adaga', 'Excluir');
+  await acaoDoItem(page, 'Adaga', 'Descartar');
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
   await expect(linha).toBeVisible();
-  await acaoDoItem(page, 'Adaga', 'Excluir');
-  await page.getByRole('dialog').getByRole('button', { name: 'Excluir', exact: true }).click();
+  await acaoDoItem(page, 'Adaga', 'Descartar');
+  await page.getByRole('dialog').getByRole('button', { name: 'Descartar', exact: true }).click();
   await expect(linha).toHaveCount(0);
   await expect(page.getByTestId('estado-salvamento')).toHaveText('Tudo salvo.');
   await acaoDoItem(page, 'Arco longo', 'Ver detalhes');
-  await page.getByRole('button', { name: 'Abrir no Compêndio: Arco longo' }).click();
-  await expect(page.getByRole('heading', { name: 'Arco longo', exact: true })).toBeVisible();
-  await expectNoHorizontalOverflow(page); await evidence(page, info, 'item-compendio');
+  const detalhes = page.getByRole('dialog', { name: 'Arco longo', exact: true });
+  await expect(detalhes).toBeVisible();
+  await expect(detalhes.getByText('Dano', { exact: true })).toBeVisible();
+  await expect(detalhes.getByText('Peso', { exact: true })).toBeVisible();
+  await expect(detalhes.getByRole('button', { name: /Abrir no Compêndio/ })).toHaveCount(0);
+  await expectNoHorizontalOverflow(page); await evidence(page, info, 'item-detalhes-completos');
 });
 
 test('alterações não salvas: cancelar preserva e descartar encerra a ficha', async ({ page }) => {

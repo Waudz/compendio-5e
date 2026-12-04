@@ -12,7 +12,7 @@ const verificador = (page: Page, info: Parameters<typeof evidence>[1]) => {
   } };
 };
 
-test('WCAG: todas as etapas da criação, a ficha, as janelas do inventário, a subida de nível e o item no Compêndio', async ({ page }, info) => {
+test('WCAG: todas as etapas da criação, a ficha, as janelas do inventário, a subida de nível e os detalhes completos do item', async ({ page }, info) => {
   test.setTimeout(90_000);
   await startCreator(page); await completarGuerreira(page);
   const { scans, scan } = verificador(page, info);
@@ -28,8 +28,11 @@ test('WCAG: todas as etapas da criação, a ficha, as janelas do inventário, a 
   await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await abaDaFicha(page, 'Inventário').click();
   await acaoDoItem(page, 'Arco longo', 'Ver detalhes');
-  await page.getByRole('button', { name: 'Abrir no Compêndio: Arco longo' }).click();
-  await expect(page.getByRole('heading', { name: 'Arco longo', exact: true })).toBeVisible(); await scan('item');
+  const detalhes = page.getByRole('dialog', { name: 'Arco longo', exact: true });
+  await expect(detalhes).toBeVisible();
+  await expect(detalhes.getByText('Dano', { exact: true })).toBeVisible();
+  await expect(detalhes.getByText('Peso', { exact: true })).toBeVisible();
+  await expect(detalhes.getByRole('button', { name: /Abrir no Compêndio/ })).toHaveCount(0); await scan('item');
   await info.attach('axe-criador', { body: JSON.stringify(scans, null, 2), contentType: 'application/json' });
   expect(scans.flatMap(s => s.violations.map(v => ({ screen: s.screen, violation: v })))).toEqual([]);
 });
