@@ -31,8 +31,9 @@ export const novoBancoFichas = (registros: { dados: Registro[] } = { dados: [] }
 
 /** Alcunha e retrato guardados na própria ficha (como o resumo real do servidor). */
 const extrasDaFicha = (d: object) => {
-  const x = d as { nickname?: unknown; portrait?: unknown };
+  const x = d as { nickname?: unknown; portrait?: unknown; nameDisplay?: unknown };
   return {
+    ...(typeof x.nameDisplay === "string" ? { exibicao: x.nameDisplay } : {}),
     ...(typeof x.nickname === "string" && x.nickname.trim() ? { alcunha: x.nickname.trim() } : {}),
     ...(retratoValido(x.portrait) ? { retrato: x.portrait } : {}),
   };
@@ -48,7 +49,9 @@ function entregaProibida(novo: CharacterDraft, antes: CharacterDraft | null): st
 /** Apresentação calculada pelo servidor: as escolhas do dono aplicadas à ficha atual. */
 function projecaoDaFicha(identity: PublicIdentity, d: CharacterDraft, anterior: Record<string, unknown> | undefined) {
   const antes = (anterior as { identidadePublica?: { card?: { race?: string; characterClass?: string } } } | undefined)?.identidadePublica?.card;
-  return projetarIdentidade({ identity, source: { name: d.name, alias: d.nickname ?? "", race: d.publicLabels?.race ?? antes?.race ?? "", characterClass: d.publicLabels?.characterClass ?? antes?.characterClass ?? "", level: String(d.level), portrait: d.portrait ?? "" } });
+  const saida = projetarIdentidade({ identity, source: { display: d.nameDisplay, name: d.name, alias: d.nickname ?? "", race: d.publicLabels?.race ?? antes?.race ?? "", characterClass: d.publicLabels?.characterClass ?? antes?.characterClass ?? "", level: String(d.level), portrait: d.portrait ?? "" } });
+  if (d.nameDisplay) saida.meta.identidadePublica.card.display = d.nameDisplay;   // como o gatilho do servidor (0030)
+  return saida;
 }
 /** Ficha de personagem de um NPC, como a 0022 a grava (usada pelo codex de demonstração). */
 export type FichaDeNpcEmMemoria = { ler?: (id: string) => CharacterDraft | undefined; revisao: (id: string) => number | undefined; definir: (cid: string, id: string, draft: CharacterDraft | null) => void };

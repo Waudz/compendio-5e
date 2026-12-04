@@ -1,3 +1,4 @@
+import { gravarFichaAtiva } from "./ficha/fichaAtiva";
 import {retornoLocal,useVersaoRetornoLocal} from "./retornoLocal";
 import {useIdentidades} from "./compendio/consulta";
 import { CICLO_ACESSO, type DetalheAcesso } from "./CicloPersonagens";
@@ -14,7 +15,6 @@ import { ArrowLeft, BookOpen, House, Menu, NotebookPen, Swords, UserRound, Scrol
 import { type NavMode } from "./navigation";
 import { consumirVoltar, EVENTO_FECHAR_TELA, pedirFicha } from "./voltarInterno";
 import { Panel } from "./Panel";
-import { PersonagensPanel } from "./Personagens";
 import { AbrirEmAbaContext, OrigemAbaContext } from "./abrirEmAba";
 import { ContextMenu, type MenuState } from "./ContextMenu";
 import { tabId, defaultTitle, type TabSpec } from "./workspace";
@@ -23,11 +23,6 @@ import {  useCampaigns } from "./CampaignsContext";
 import {useModoJogador} from "./modoJogador";
 import { useRegistros } from "./RegistrosContext";
 import { useUnsaved } from "./unsaved";
-
-/** Ficha usada por último neste aparelho (só o id; fica sob a chave do usuário, então o logout a apaga). */
-const chaveFicha = (uid: string, cid: string) => `compendio5e:ficha-recente:${uid}:${cid}`;
-const lerFicha = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
-const gravarFicha = (k: string, id: string) => { try { localStorage.setItem(k, id); } catch { /* sem armazenamento */ } };
 
 /** Restaura a rolagem mesmo quando o conteúdo carrega depois: tenta de novo enquanto a tela cresce (até ~1,5 s) e para se a pessoa rolar. */
 function restaurarRolagem(el: HTMLElement | null, alvo: number): () => void {
@@ -94,7 +89,7 @@ export function Mobile(_props: Props) {
       snapshots.current.set(id,{screen:spec,history:[...history.slice(-39),screen]});
       window.history.pushState({ compendioMobile: true, compendioMobileEntry:id, compendioMobileScope:scope }, "", window.location.href);
       setScreen(spec);
-      if (spec.kind === "ficha" && user && active) gravarFicha(chaveFicha(user.id, active.campaign.id), spec.ref);
+      if (spec.kind === "ficha" && user && active) gravarFichaAtiva(user.id, active.campaign.id, spec.ref);
     });
   };
   // o ciclo de vida tirou o acesso: sai da tela daquele personagem e a remove do histórico de voltar
@@ -154,20 +149,6 @@ export function Mobile(_props: Props) {
     window.addEventListener(EVENTO_FECHAR_TELA, fechar); return () => window.removeEventListener(EVENTO_FECHAR_TELA, fechar);
   }, []);
   useEffect(() => { window.dispatchEvent(new Event(EVENTO_TELA)); return restaurarRolagem(scroll.current, positions.current.get(current) ?? 0); }, [current]);
-  /** Botão "Ficha" do jogador: abre A ficha (a usada por último, ou a mais recente dele), não só a lista; sem ficha ainda, abre a lista para criar. */
-  const atual = useRef(""); atual.current = `${user?.id}:${scope}`;
-  const abrirMinhaFicha = async () => {
-    const pedido = atual.current;
-    setMenuOpen(false);
-    const lista: TabSpec = { kind: "secao", ref: "meus-personagens" };
-    if (!registros || !active || !user) { irPara(lista); return; }
-    const r = await registros.list(active.campaign.id, "character");
-    if (pedido !== atual.current) return;
-    const minhas = r.ok ? r.data.filter(x => x.ownerId === user.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) : [];
-    const lembrada = lerFicha(chaveFicha(user.id, active.campaign.id));
-    const alvo = minhas.find(x => x.id === lembrada) ?? minhas[0];
-    irPara(alvo ? { kind: "ficha", ref: alvo.id, title: alvo.title } : lista);
-  };
   const isPage = (ref: string) => screen.kind === "secao" && screen.ref === ref;
   const isMaster = active?.role === "mestre";
   const navItems = [
@@ -175,7 +156,7 @@ export function Mobile(_props: Props) {
     { label: "Anotações", icon: NotebookPen, spec: { kind: "secao", ref: "planejamento" } as TabSpec, selected: isPage("planejamento") },
     isMaster
       ? { label: "Iniciativa", icon: Swords, spec: { kind: "secao", ref: "iniciativa" } as TabSpec, selected: isPage("iniciativa") }
-      : { label: "Ficha", icon: UserRound, spec: { kind: "secao", ref: "personagens" } as TabSpec, selected: (isPage("personagens") || isPage("meus-personagens")) || screen.kind === "ficha", onClick: abrirMinhaFicha },
+      : { label: "Ficha", icon: UserRound, spec: { kind: "secao", ref: "meus-personagens" } as TabSpec, selected: isPage("personagens") || isPage("meus-personagens") || screen.kind === "ficha" },
     { label: "Compêndio", icon: ScrollText, spec: { kind: "secao", ref: "compendio" } as TabSpec, selected: isPage("compendio") },
   ];
   const [propriedade, setPropriedade] = useState<string | null>(null);
@@ -189,7 +170,6 @@ export function Mobile(_props: Props) {
     return () => { vivo = false; };
   }, [registros, escopoFicha]);
   const fichaPropria = !isMaster && screen.kind === "ficha" && !!user && !!active && propriedade === escopoFicha;
-  const meus = !isMaster && isPage("meus-personagens");
   return <AbrirEmAbaContext.Provider value={{navegar:s=>navigate(s),abrir:s=>navigate(s),mostrar:(x,y,s,_origem,extras)=>{if(extras?.length)setAcoes({x,y,items:[{label:"Abrir",onSelect:()=>navigate(s)},...extras]});else navigate(s);}}}><div className="mobile mobile-simple">
     {<header className="mobile-topbar">
       <button hidden={!history.length && current === tabId(home)&&!retornoLocal(current)} className="mobile-icon-btn" aria-label="Voltar" onClick={goBack}><ArrowLeft size={20}/></button>
@@ -199,11 +179,11 @@ export function Mobile(_props: Props) {
     <div className="mobile-screen" ref={scroll}>
       <VoltarPaginaContext.Provider value={goBack}><OrigemAbaContext.Provider value={current}>
 
-        {meus ? <PersonagensPanel key={current} somenteMeus onOpenContent={navigate}/> : <Panel key={current} kind={screen.kind} entity={screen.ref} onOpen={navigate} onOpenContent={navigate}/>}
+        <Panel key={current} kind={screen.kind} entity={screen.ref} onOpen={navigate} onOpenContent={navigate}/>
       </OrigemAbaContext.Provider></VoltarPaginaContext.Provider>
     </div>
     <nav className="mobile-bottom-nav" aria-label="Navegação mobile">
-      {navItems.map(item => <button key={item.label} className={!menuOpen && item.selected ? "active" : ""} aria-current={!menuOpen && item.selected ? "page" : undefined} onClick={() => (item as { onClick?: () => void }).onClick ? (item as { onClick: () => void }).onClick() : navigate(item.spec)}><item.icon size={22}/><span>{item.label}</span></button>)}
+      {navItems.map(item => <button key={item.label} className={!menuOpen && item.selected ? "active" : ""} aria-current={!menuOpen && item.selected ? "page" : undefined} onClick={() => navigate(item.spec)}><item.icon size={22}/><span>{item.label}</span></button>)}
       <button className={menuOpen ? "active" : ""} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}><Menu size={22}/><span>Menu</span></button>
     </nav>
     {menuOpen && <GlobalMenu onNavigate={navigate} onClose={() => setMenuOpen(false)}/>}

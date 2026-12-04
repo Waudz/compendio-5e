@@ -15,7 +15,7 @@ export function DetalheItem({ item, onOpenContent, descricao, mostrarImagem = tr
   const imagem = imagemDoItem(item.id);
   return <>
     {mostrarImagem && <div className="catalogo-imagem"><RetratoQuadrado src={imagem} tipo="avulso" tamanho={220}/></div>}
-    <p>{desc}</p>
+    <p style={{ whiteSpace: "pre-wrap" }}>{desc}</p>
     <dl className="item-fatos">{itemFacts(item).map(([r, v]) => <div key={r}><dt>{r}</dt><dd>{v}</dd></div>)}</dl>
     {item.pacote && <section aria-label="Conteúdo do pacote"><h2>Conteúdo do pacote</h2>
       <ul>{item.pacote.map(c => { const parte = srdItem(c.id); const s = itemSpec(c.id, parte?.nome ?? c.id);

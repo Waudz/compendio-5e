@@ -3,6 +3,7 @@
  * além da validação única no primeiro uso.
  */
 import dados from './data/srd-2014-items.json';
+import textos from './data/srd-2014-item-descriptions.json';
 import { itemDaCampanha } from './campanha';
 import { parseItemCatalogueFile, type ItemCatalogueFile, type SrdItem } from './item-schema';
 import type { ContentRef } from '../rules/content-registry';
@@ -25,7 +26,10 @@ const rotuloArmadura: Record<string, string> = { light: 'leve', medium: 'média'
 const moeda = { cp: 'pc', sp: 'pp', gp: 'po' } as const;
 const numero = (n: number) => String(n).replace('.', ',');
 
-/** Resumo em pt-BR derivado SOMENTE dos campos estruturados; o texto integral do SRD não faz parte deste catálogo. */
+/** A descrição do item, de uma fonte só: o texto do SRD 5.1 adaptado em português; sem texto próprio no SRD, o resumo estruturado. */
+export const descricaoDoItem = (item: SrdItem): string => (textos.descricoes as Record<string, string>)[item.id] ?? describeItem(item);
+
+/** Resumo em pt-BR derivado SOMENTE dos campos estruturados. */
 export function describeItem(item: SrdItem): string {
   const partes: string[] = [rotuloCategoria[item.categoria] + (item.subtipo && item.categoria === 'arma' && item.arma ? ` ${item.arma.categoria === 'simple' ? 'simples' : 'marcial'} ${item.arma.alcance === 'melee' ? 'corpo a corpo' : 'à distância'}` : '')];
   if (item.arma?.dano) {
@@ -90,7 +94,7 @@ export function srdItemsCatalogue(): RulesCatalogue {
   if (catalogo) return catalogo;
   const file = srdItemFile();
   const entries = file.items.map(item => ({ ref: srdItemRef(item.id), name: item.nome, ruleset: '5e-2014' as const }));
-  const definitions = file.items.map(item => ({ ref: srdItemRef(item.id), description: describeItem(item), data: Object.freeze({ ...item }) as Readonly<Record<string, unknown>> }));
+  const definitions = file.items.map(item => ({ ref: srdItemRef(item.id), description: descricaoDoItem(item), data: Object.freeze({ ...item }) as Readonly<Record<string, unknown>> }));
   const built: RulesCatalogue = {
     registry: { sources: [{ id: file.source.id, origin: 'srd-2014', title: file.source.title, ruleset: '5e-2014', license: file.source.license }], entries },
     definitions,

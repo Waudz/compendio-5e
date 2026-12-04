@@ -2,7 +2,7 @@
  * a categoria é aberta. Os dados vêm de `scripts/catalogo/*` e são validados por inteiro nos testes (esquemas Zod, hash e conferência com a SRD API).
  */
 import { categoriasDeItem, raridades, type SrdItem } from '../../item-schema';
-import { categoriaDoItemRotulo, describeItem, raridadeRotulo, srdItemFile } from '../../srd-2014-items';
+import { categoriaDoItemRotulo, descricaoDoItem, raridadeRotulo, srdItemFile } from '../../srd-2014-items';
 import type { CategoriaDef, Opcao } from '../../nucleo/tipos';
 import type { ArquivoMagias, ArquivoMonstros, Magia, Monstro } from './esquemas';
 import { classesConjuradoras, escolas, tamanhos, tiposDeCriatura } from './esquemas';
@@ -27,7 +27,7 @@ export const categoriaItens: CategoriaDef<SrdItem> = {
   resumoDe: i => [i.custo ? `${i.custo.v} ${({ cp: 'pc', sp: 'pp', gp: 'po' } as const)[i.custo.u]}` : '', i.peso != null ? `${i.peso} kg` : ''].filter(Boolean).join(' · '),
   idDe: i => i.id, nomeDe: i => i.nome, nomesAlternativos: i => [i.en, ...(i.alias ?? [])],
   subtituloDe: i => `${categoriaDoItemRotulo(i.categoria)}${i.raridade !== 'mundano' ? ` · ${raridadeRotulo(i.raridade)}` : ''}`,
-  corpoDe: i => describeItem(i),
+  corpoDe: i => descricaoDoItem(i),
   filtros: [
     { id: 'categoria', rotulo: 'Categoria', tipo: 'selecao', opcoes: opcoes(categoriasDeItem, v => categoriaDoItemRotulo(v as SrdItem['categoria'])), extrair: i => i.categoria },
     { id: 'raridade', rotulo: 'Raridade', tipo: 'selecao', opcoes: opcoes(raridades, v => raridadeRotulo(v as SrdItem['raridade'])), extrair: i => i.raridade },

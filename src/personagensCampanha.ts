@@ -1,6 +1,7 @@
 // Visão única dos personagens da campanha para quem está olhando: junta, pelo MESMO id, a linha pública/perfil (`notes`) e a ficha privada
 // (`character_sheets`). Não cria nem copia registros. Quem pode ler o quê é decidido pelo banco (RLS): `registros.list` só devolve o que o
 // usuário lê (publicados e os próprios) e `fichas.listar` só as fichas legíveis (as próprias; todas as da campanha para o mestre).
+import { apresentarNome } from "./rules/nome-exibicao";
 import type { CapaApi } from "./capa";
 import type { Situacao } from "./cicloPersonagem";
 import { juntar, separar } from "./imagem/enquadramento";
@@ -15,13 +16,14 @@ import type { RegistrosApi } from "./registros";
 export type PersonagemCampanha = {
   id: string; ownerId?:string; revisao?:number;
   /** Ciclo de vida: só `ativo` é um aventureiro em jogo. */ situacao: Situacao; /** Visível ao mestre: transferência aguardando aceite. */ pendenteDe?: string; /** Visível ao mestre: o jogador saiu da campanha. */ semJogador?: boolean;
-  nome: string; alcunha: string | null; classe: string; nivel: number | null;
+  /** Já como a preferência manda mostrar. */ nome: string; alcunha: string | null; classe: string; nivel: number | null;
+  /** Nome e alcunha originais, para a pesquisa encontrar qualquer um. */ busca?: string;
   /** Imagem pública (https) de personagem guiado, ou caminho no armazenamento do retrato de um perfil simples. */
   retratoUrl: string | null; retratoCaminho: string | null;
   guiado: boolean;
   /** Quem está olhando pode abrir a ficha (a própria, ou qualquer uma sendo mestre). */
   comFicha: boolean;
-  meu: boolean; publicado: boolean;
+  meu: boolean; publicado: boolean; atualizadoEm?: string;
 };
 export type ListaPersonagens = { personagens: PersonagemCampanha[]; /** Fichas de NPCs do Compêndio (0022): a identidade deles é a página, não um personagem. */ fichasDeNpc?: ResumoFicha[]; avisoFichas: string | null; /** O banco permite as ações do ciclo de vida. */ ciclo: boolean };
 
@@ -33,7 +35,8 @@ export async function listarPersonagens(campaignId: string, de: { registros: Reg
   // sem saber quem saiu de jogo, não se mostra uma lista que pode estar errada
   if (c && !c.ok) return c;
   const situacoes = new Map((c?.data ?? []).map(s => [s.id, s]));
-  const doCiclo = (id: string) => { const s = situacoes.get(id); return { situacao: s?.state ?? "ativo" as const, ...(s?.pendingTo ? { pendenteDe: s.pendingTo } : {}), ...(s?.ownerLeft ? { semJogador: true } : {}) }; };
+  const datas = new Map(r.data.map(n => [n.id, n.updatedAt]));
+  const doCiclo = (id: string) => { const s = situacoes.get(id); return { atualizadoEm: datas.get(id), situacao: s?.state ?? "ativo" as const, ...(s?.pendingTo ? { pendenteDe: s.pendingTo } : {}), ...(s?.ownerLeft ? { semJogador: true } : {}) }; };
   const fichas = new Map<string, ResumoFicha>((f?.ok ? f.data : []).filter(x => !x.npc).map(x => [x.id, x]));
   const classeDaFicha = (x: ResumoFicha) => (x.classId ? rotuloClasse(x.classId) : "Aventureiro");
   const saida: PersonagemCampanha[] = r.data.map(nota => {
@@ -42,15 +45,15 @@ export async function listarPersonagens(campaignId: string, de: { registros: Reg
     if (ehGuiado(nota.meta)) {
       const c = cartaoPublico(nota.meta);
       // quem lê a ficha vê o personagem como ele é; os demais, só a apresentação (o que o dono não ocultou)
-      const visto = ficha ? { nome: ficha.nome, alcunha: ficha.alcunha ?? null } : c ? presentation(c) : { nome: nota.title, alcunha: null };
-      return { id: nota.id, ...doCiclo(nota.id), ownerId: ficha?.ownerId??nota.ownerId, revisao:ficha?.revision, nome: visto.nome, alcunha: visto.alcunha, classe: ficha ? classeDaFicha(ficha) : [c?.race, c?.characterClass].filter(Boolean).join(" ") || "Aventureiro", nivel: ficha ? ficha.nivel : nivelPublico(c?.level),
+      const visto = ficha ? apresentarNome(ficha.nome, ficha.alcunha, ficha.exibicao) : c ? presentation(c) : { nome: nota.title, alcunha: null };
+      return { id: nota.id, ...doCiclo(nota.id), ownerId: ficha?.ownerId??nota.ownerId, revisao:ficha?.revision, nome: visto.nome, alcunha: visto.alcunha, busca: `${ficha?.nome ?? visto.nome} ${ficha?.alcunha ?? visto.alcunha ?? ""}`, classe: ficha ? classeDaFicha(ficha) : [c?.race, c?.characterClass].filter(Boolean).join(" ") || "Aventureiro", nivel: ficha ? ficha.nivel : nivelPublico(c?.level),
         retratoUrl: (ficha ? ficha.retrato : c?.imageUrl) ?? null, retratoCaminho: null, guiado: true, comFicha: !!ficha, meu, publicado };
     }
     const p = lerPerfil(nota.meta);
     return { id: nota.id, ...doCiclo(nota.id), ownerId: ficha?.ownerId??nota.ownerId, revisao:ficha?.revision, nome: nota.title, alcunha: null, classe: p.classe || "Sem classe", nivel: p.nivel, retratoUrl: null, retratoCaminho: p.retrato, guiado: false, comFicha: false, meu, publicado };
   });
   // fichas legíveis cuja linha pública não é (ex.: mestre diante de identidade privada): aparecem uma única vez, pelos dados da ficha
-  for (const x of fichas.values()) saida.push({ id: x.id, ...doCiclo(x.id), ownerId:x.ownerId, revisao:x.revision, nome: x.nome, alcunha: x.alcunha ?? null, classe: classeDaFicha(x), nivel: x.nivel, retratoUrl: x.retrato ?? null, retratoCaminho: null, guiado: true, comFicha: true, meu: x.ownerId === de.userId, publicado: false });
+  for (const x of fichas.values()) saida.push({ id: x.id, ...doCiclo(x.id), ownerId:x.ownerId, revisao:x.revision, ...apresentarNome(x.nome, x.alcunha, x.exibicao), busca: `${x.nome} ${x.alcunha ?? ""}`, classe: classeDaFicha(x), nivel: x.nivel, retratoUrl: x.retrato ?? null, retratoCaminho: null, guiado: true, comFicha: true, meu: x.ownerId === de.userId, publicado: false });
   // quem passou ao mestre pelo ciclo de vida não é um personagem "dele"
   for (const p of saida) if (p.situacao !== "ativo") p.meu = false;
   saida.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
@@ -73,7 +76,7 @@ export function fonteAventureirosDoInicio(registros: RegistrosApi, capa: CapaApi
         let retratoUrl = p.retratoUrl;
         if (!retratoUrl && p.retratoCaminho && capa) { const { base, enquadramento } = separar(p.retratoCaminho), u = await capa.urlDe(base); if (u.ok) retratoUrl = juntar(u.data, enquadramento); }
         const nota = rotuloPrivacidade(p, souMestre);
-        return { id: p.id, nome: p.nome, ...(p.situacao !== "ativo" ? { situacao: p.situacao } : {}), ...(p.meu ? { meu: true } : {}), ...(p.alcunha ? { alcunha: p.alcunha } : {}), classe: p.classe, nivel: p.nivel, retratoUrl, ...(nota ? { nota } : {}) };
+        return { id: p.id, nome: p.nome, ...(p.situacao !== "ativo" ? { situacao: p.situacao } : {}), ...(p.meu ? { meu: true } : {}), ...(p.alcunha ? { alcunha: p.alcunha } : {}), ...(p.busca ? { busca: p.busca } : {}), classe: p.classe, nivel: p.nivel, retratoUrl, ...(nota ? { nota } : {}) };
       }));
       return { ok: true as const, data: lista };
   };

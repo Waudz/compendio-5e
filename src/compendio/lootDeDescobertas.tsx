@@ -1,5 +1,6 @@
 /** Loot dos encontros, o mesmo na página do encontro e na Iniciativa: escolher Descobertas na preparação e entregar ao inventário.
  *  A entrega é uma única operação no servidor (Descobertas, itens e moedas): o destinatário recebe e a linha fica coletada e distribuída. */
+import { nomeDoRegistro } from '../rules/nome-exibicao';
 import { apresentacaoNaoIdentificada, baseDoItem, mascaraDe, precisaDeBase, somenteBase } from '../itens/identificacao';
 import { SeletorBase } from '../itens/SeletorBase';
 import { AtributosReais, Identificacao, PersonalizarAparencia, PreviaDoDestinatario, useAparencia } from '../itens/Entrega';
@@ -49,7 +50,7 @@ export function DistribuirLoot({ linha, nome, quantidade, encontroId, coleta }: 
   // a mesma operação é repetida enquanto a mesma entrega não tiver resposta: o servidor não entrega duas vezes
   const pendentes = useRef(new Map<string, string>());
   const alvos = [...identidades.items.filter(p => p.situacao !== 'npc').map(p => ({ id: p.id, nome: p.nome })),
-    ...items.filter(e => e.category === 'npc').map(e => ({ id: e.id, nome: `${e.title} (NPC)` }))];
+    ...items.filter(e => e.category === 'npc').map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` }))];
   const semNome = magico && (escolha ?? !(entry?.visible && entry.revealed?.includes('name')));
   const abertos = useItensAbertos(), [escolhida, setBase] = useState(''), [aparencia, setAparencia] = useAparencia();
   const doCatalogo = !!item && !!linha.itemId && !!apresentacaoNaoIdentificada(linha.itemId);

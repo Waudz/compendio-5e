@@ -342,7 +342,8 @@
 .inventario-npc .npc-item-acoes label.check input { width: auto; margin: 0; }
 /* formulário de identidade: retrato ao lado dos campos curtos; textos em largura total */
 .formulario-identidade { display: flex; flex-direction: column; gap: 10px; container-type: inline-size; min-width: 0; }
-.identidade-topo { display: grid; gap: 12px; }
+.identidade-topo { display: grid; gap: 12px; align-items: start; }
+.identidade-coluna { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .identidade-curtos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; align-content: start; min-width: 0; }
 .formulario-identidade label { display: flex; flex-direction: column; gap: 5px; margin: 0; font-size: 12px; color: var(--text-2); min-width: 0; }
 .formulario-identidade input, .formulario-identidade select, .formulario-identidade textarea { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; padding: 9px 10px; font: inherit; font-size: 14px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 7px; }
@@ -350,7 +351,7 @@
 .formulario-identidade textarea { resize: vertical; }
 .formulario-identidade .identidade-largo textarea { margin-top: 0; }
 .formulario-identidade .campo-retrato { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
-.formulario-identidade .campo-retrato-acoes { max-width: 240px; font-size: 12px; text-align: center; }
+.formulario-identidade .campo-retrato-acoes { flex: 0 0 auto; max-width: 240px; font-size: 12px; text-align: center; }
 .identidade-privacidade { border: 1px solid var(--line); border-radius: 9px; padding: 10px; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .identidade-privacidade legend { font-weight: 650; font-size: 13px; padding: 0 4px; }
 .consulta-identidade { display: flex; flex-direction: column; gap: 8px; }
@@ -361,3 +362,10 @@
 .item-estado { font-size: 11.5px; font-weight: 600; }
 .npc-item-nome { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .npc-item-nome .item-imagem img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
+
+/* "Ficha" do jogador: troca de personagem e gerenciamento, discretos acima da ficha. */
+.minha-ficha-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 14px; padding: 8px 14px 0; }
+.minha-ficha-barra label { display: flex; flex-direction: row; align-items: center; gap: 6px; margin: 0 auto 0 0; font-size: 12px; color: var(--text-2); min-width: 0; }
+.minha-ficha-barra select { width: auto; max-width: 220px; margin: 0; }
+.minha-ficha-barra .btn-link { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; min-height: 32px; }
+.minha-ficha > .content { padding-top: 8px; }

@@ -1,3 +1,4 @@
+import { nomeDeExibicao } from "../rules/nome-exibicao";
 import { ehDocumento } from "../compendio/tiposDescoberta";
 /** Somente demonstração isolada; a autorização de produção é SQL (0017), não este adaptador. */
 import type { ApiLinha } from "../linhaRemota";
@@ -23,7 +24,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
   const read = () => parse<Salvo>(key), links = () => parse<Link>(key + ":links"), notices = () => parse<Aviso>(key + ":notices");
   const scope = (cid: string) => { if (cid !== campaign) throw Error("Outra campanha."); };
   const check = () => { if (!master) throw Error("Somente o mestre."); };
-  const publicTitle = (e: Salvo) => e.revealed.includes("name") ? e.title : (e.revealed.includes("knownName") && e.fields?.knownName) || (e.revealed.includes("nickname") && e.fields?.nickname) || NEUTRO[e.category] || "Descoberta sem nome";
+  const publicTitle = (e: Salvo) => e.revealed.includes("name") ? nomeDeExibicao(e.title, e.revealed.includes("nickname") ? e.fields?.nickname : "", e.category === "npc" ? e.fields?.nameDisplay : undefined) : (e.revealed.includes("knownName") && e.fields?.knownName) || (e.revealed.includes("nickname") && e.fields?.nickname) || NEUTRO[e.category] || "Descoberta sem nome";
   const identified = (e: Salvo) => !!e.definitionId && e.revealed.includes("name") && (e.revealed.includes("sheet") || (!!e.sheet?.length && e.sheet.every((s) => e.revealed.includes("sheet:" + s.k))));
   const publicCategory = (e: Salvo) => (e.category === "item" && !identified(e) ? "discovery" : e.category);
   const linksOf = (id: string, asPlayer: boolean): CodexLink[] => {

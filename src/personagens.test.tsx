@@ -8,7 +8,7 @@ import type { CapaApi } from "./capa";
 import { lerPerfil, validarPerfil } from "./perfilPersonagem";
 import type { Registro, RegistrosApi } from "./registros";
 import { registrosEmMemoria } from "./registrosMemoria";
-import { me, memoryStorage, renderApp } from "./testUtils";
+import { abrirListaDePersonagens, me, memoryStorage, renderApp } from "./testUtils";
 
 const camp = { id: "ca", name: "Mesa dos Dragões", description: "Desc.", created_at: "" };
 const mestre: Membership = { role: "mestre", campaign: camp }, jogador: Membership = { role: "jogador", campaign: camp };
@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const menu = () => within(screen.getByRole("navigation", { name: "Menu principal" }));
-const abrir = async (n: string) => { await waitFor(() => expect(menu().getByRole("button", { name: n })).toBeTruthy()); fireEvent.click(menu().getByRole("button", { name: n })); };
+const abrir = async (n: string) => { if (n === "Personagens") return abrirListaDePersonagens(); await waitFor(() => expect(menu().getByRole("button", { name: n })).toBeTruthy()); fireEvent.click(menu().getByRole("button", { name: n })); };
 
 describe("perfil do personagem", () => {
   it("lê e valida classe e nível; caminho de retrato fora do padrão é ignorado", () => {
@@ -46,9 +46,7 @@ describe("Personagens e Aventureiros", () => {
     expect(await screen.findByLabelText("Nome do personagem")).toBeTruthy();
     await abrir("Personagens");
     fireEvent.click(await screen.findByRole("button", { name: /^Lydia/ }));
-    expect(await screen.findByLabelText("Nome")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Voltar na aba" }));
-    expect(await screen.findByLabelText("Etapas do personagem")).toBeTruthy();   // a aba do criador continua aberta
+    expect(await screen.findByRole("textbox", { name: "Nome" })).toBeTruthy();
   });
   it("personagem privado não aparece para os outros nem na vitrine do Início; valida nível antes de gravar", async () => {
     const store = { dados: [pc("p1", "outro", "Privado alheio", "private"), pc("p2", "outro", "Público alheio", "campaign"), pc("p3", me.id, "Meu privado", "private")] };
