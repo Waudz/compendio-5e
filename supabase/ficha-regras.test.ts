@@ -90,29 +90,29 @@ describe("itens e concessões também são restritos na API", () => {
     percorrer(personagem.classes);
     expect(iniciais.size).toBeGreaterThan(20);
     expect([...iniciais].filter(x => !jogadorPodeAdicionar(x))).toEqual([]);
-    expect(doBanco).not.toContain("potion-of-healing-common");   // poção é mágica: só o mestre entrega (0027)
-    expect(doBanco).not.toContain("potion-of-healing-greater");
+    expect(doBanco).toContain("potion-of-healing-common");   // 0028: todo o catálogo oficial
+    expect(doBanco.some(x => x.startsWith("custom-"))).toBe(false);
     expect((await as(db, U.bia, "select * from private_ficha.itens_livres")).error).toMatch(/permission denied/);
   });
 
   it("o jogador não cria ficha com item raro nem o acrescenta depois; o mestre entrega, e o jogador pode gastar", async () => {
-    expect((await criar(U.bia, ficha({ inventory: [item("a", "potion-of-healing-greater")] }))).error).toMatch(/item_nao_autorizado/);
-    expect((await criar(U.bia, ficha({ inventory: [item("a", "potion-of-healing-common", 2)] }))).error).toMatch(/item_nao_autorizado/);
+    expect((await criar(U.bia, ficha({ inventory: [item("a", "custom-pocao-rara")] }))).error).toMatch(/item_nao_autorizado/);
+    expect((await criar(U.bia, ficha({ inventory: [item("a", "custom-pocao", 2)] }))).error).toMatch(/item_nao_autorizado/);
     const pc = await id(criar(U.bia, ficha({ inventory: [item("a", "abacus", 2)] })));
-    const raro = [item("a", "abacus", 2), item("b", "potion-of-healing-greater", 2)];
+    const raro = [item("a", "abacus", 2), item("b", "custom-pocao-rara", 2)];
     expect((await salvar(U.bia, pc, { inventory: raro })).error).toMatch(/item_nao_autorizado/);
     expect((await salvar(U.ana, pc, { inventory: raro })).error).toBeUndefined();
     expect((await salvar(U.bia, pc, { inventory: [raro[0], { ...raro[1], quantity: 1 }] })).error).toBeUndefined();
     expect((await salvar(U.bia, pc, { inventory: raro })).error).toMatch(/item_nao_autorizado/);   // não repõe sozinho
     // dividir em duas instâncias não aumenta o total
-    expect((await salvar(U.bia, pc, { inventory: [item("b", "potion-of-healing-greater", 1), item("c", "potion-of-healing-greater", 1)] })).error).toMatch(/item_nao_autorizado/);
+    expect((await salvar(U.bia, pc, { inventory: [item("b", "custom-pocao-rara", 1), item("c", "custom-pocao-rara", 1)] })).error).toMatch(/item_nao_autorizado/);
     // direto na tabela (sem a função) vale a mesma regra
-    expect((await as(db, U.bia, "update public.character_sheets set draft = jsonb_set(draft, '{inventory}', $2::jsonb) where character_id = $1", [pc, JSON.stringify([item("z", "oil-of-sharpness")])])).error).toMatch(/item_nao_autorizado/);
+    expect((await as(db, U.bia, "update public.character_sheets set draft = jsonb_set(draft, '{inventory}', $2::jsonb) where character_id = $1", [pc, JSON.stringify([item("z", "custom-oleo")])])).error).toMatch(/item_nao_autorizado/);
   });
 
   it("preserva a instância e os dados da entrega ao equipar ou consumir um item restrito", async () => {
     const pc = await id(criar(U.bia, ficha({ inventory: [] })));
-    const entregue = { ...item("entrega", "potion-of-healing-greater", 2), customName: "Presente do mestre" };
+    const entregue = { ...item("entrega", "custom-pocao-rara", 2), customName: "Presente do mestre" };
     expect((await salvar(U.ana, pc, { inventory: [entregue] })).error).toBeUndefined();
     expect((await salvar(U.bia, pc, { inventory: [{ ...entregue, id: "outra-instancia" }] })).error).toMatch(/item_nao_autorizado/);
     expect((await salvar(U.bia, pc, { inventory: [{ ...entregue, customName: "Outro nome" }] })).error).toMatch(/item_nao_autorizado/);
@@ -179,7 +179,7 @@ describe("reversão", () => {
     const meta = (await f.query<{ meta: { identidadePublica: { card: Record<string, unknown> } } }>("select meta from public.notes where id = $1", [r.rows[0].character_id])).rows[0].meta;
     expect(meta.identidadePublica.card).not.toHaveProperty("level");
     expect(meta.identidadePublica.card.imageUrl).toBeNull();
-    expect((await as(f, U.bia, "select * from public.save_guided_character($1, 1, $2::jsonb)", [r.rows[0].character_id, JSON.stringify(ficha({ id: r.rows[0].character_id, inventory: [item("z", "oil-of-sharpness")] }))])).error).toBeUndefined();
+    expect((await as(f, U.bia, "select * from public.save_guided_character($1, 1, $2::jsonb)", [r.rows[0].character_id, JSON.stringify(ficha({ id: r.rows[0].character_id, inventory: [item("z", "custom-oleo")] }))])).error).toBeUndefined();
     expect((await f.query("select column_name from information_schema.columns where table_name = 'campaigns' and column_name = 'enabled_coins'")).rows).toHaveLength(0);
     // reaplicar depois da reversão funciona
     await f.exec(readFileSync(join(dir, "0013_ficha_moedas_itens_identidade.sql"), "utf8"));
@@ -187,13 +187,13 @@ describe("reversão", () => {
 });
 
 describe("revisão adversarial: quantidades, concessões e privacidade pela API", () => {
-  const raro = "potion-of-healing-greater";
+  const raro = "custom-pocao-rara";
   const bruto = (id: string, itemId: unknown, quantity: unknown) => ({ id, itemId, quantity, equipped: false, origin: "acquired" });
 
   it("entradas que enganariam a soma ou fora do formato são recusadas de qualquer um, inclusive do mestre", async () => {
     const casos: [string, unknown][] = [
       ["positivas e negativas que se anulam", [bruto("a", raro, 7), bruto("b", raro, -7)]],
-      ["quantidade em texto", [bruto("a", raro, "100")]], ["quantidade zero", [bruto("a", raro, 0)]], ["fração", [bruto("a", "potion-of-healing-common", 1.5)]],
+      ["quantidade em texto", [bruto("a", raro, "100")]], ["quantidade zero", [bruto("a", raro, 0)]], ["fração", [bruto("a", "custom-pocao", 1.5)]],
       ["gigante", [bruto("a", "torch", 1000001)]], ["inventário que não é lista", { 0: bruto("a", raro, 5) }], ["entrada que não é objeto", ["x"]],
       ["itemId numérico", [bruto("a", 5, 1)]], ["identificador repetido", [bruto("a", "torch", 1), bruto("a", "torch", 1)]],
     ];
@@ -209,7 +209,7 @@ describe("revisão adversarial: quantidades, concessões e privacidade pela API"
   it("a concessão presa a um item não migra para outro, não se repete e não é recriada pelo jogador", async () => {
     const pc = await id(criar(U.bia, ficha()));
     const dado = { id: "g", tipo: "magia", nome: "Luz", origem: "Varinha", itemInstancia: "varinha" };
-    const comVarinha = [bruto("varinha", "wand-of-magic-missiles", 1)];
+    const comVarinha = [bruto("varinha", "custom-varinha", 1)];
     expect((await salvar(U.ana, pc, { inventory: comVarinha, play: { concedidos: [dado] } })).error).toBeUndefined();
     expect((await salvar(U.bia, pc, { inventory: [bruto("varinha", "dagger", 1)] })).error).toMatch(/concessao_so_do_mestre/);
     expect((await salvar(U.bia, pc, { play: { concedidos: [dado, dado] } })).error).toMatch(/concessao_so_do_mestre/);

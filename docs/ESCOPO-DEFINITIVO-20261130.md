@@ -30,3 +30,7 @@ Quadro infinito (prioridade 2.1 para substituir AFFiNE), anotações avançadas 
 
 ## Estado verificado em 30/11
 Main consultada em 80677618757a2e8c0f028c839696720c231cf5b5. Histórico de migrações de produção confirma 0026 e 0027 aplicadas; não reaplicar. Continuidade anterior descreve consulta única de personagens, autoria e posse de Descobertas, entrega atômica codex_loot_deliver, sintonização e identificação por exemplar. Reusar essas estruturas; confirmar código e políticas antes de alterar. Não reverter 0027 nem apagar dados para simplificar. Nenhuma alteração de banco ou implementação funcional realizada nesta atualização documental.
+
+## Atualização de 04/12/2026 (DEC-20261204)
+
+A identificação de itens mágicos **voltou ao escopo** em forma simples (por exemplar, feita pelo próprio dono), com base mundana e loot distribuído só pelo mestre. A substituição do AFFiNE foi **abandonada definitivamente**; sai também dos itens adiados.

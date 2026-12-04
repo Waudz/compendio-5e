@@ -32,6 +32,17 @@ export function useBancoDeItens(): boolean {
   return estado?.api === api && !!estado?.ok;
 }
 
+export function useItensAbertos(): boolean {
+  const api = useCodexApi();
+  const [estado, setEstado] = useState<{ api: unknown; ok: boolean }>();
+  useEffect(() => {
+    let vivo = true;
+    if (api?.itensAbertos) void unica(api, 'itens-abertos', api.itensAbertos).then(ok => { if (vivo) setEstado({ api, ok }); }, () => {});
+    return () => { vivo = false; };
+  }, [api]);
+  return estado?.api === api && !!estado?.ok;
+}
+
 /** Relê quando o conhecimento ou os registros mudam e quando a janela volta ao foco (outro aparelho pode ter alterado). */
 function useDoBanco<T>(nome: string, carregar: ((cid: string) => Promise<T>) | undefined, vazio: T): { dados: T; pronto: boolean; reler: () => void } {
   const api = useCodexApi(), { active } = useCampaigns(), registros = useVersaoRegistros(), ativo = useBancoDeItens(), previa = useModoJogador().ativa;
@@ -60,7 +71,7 @@ export function useImagensPadrao() {
 }
 export function useItensConhecidos() { const api = useCodexApi(); return useDoBanco('conhecidos', api?.itensConhecidos, SEM_ITENS); }
 
-/** Dois estados: o equipamento mundano é sempre consultável; o mágico, só quando a campanha o conhece. */
+/** O catálogo oficial inteiro é consultável pelos jogadores (04/12/2026). `conhecido` segue servindo ao controle do mestre. */
 export const ehMagico = (i: { raridade?: string }) => !!i.raridade && i.raridade !== 'mundano';
 export function useVisibilidadeDeItens() {
   const { active } = useCampaigns(), previa = useModoJogador().ativa, banco = useBancoDeItens(), conhecidos = useItensConhecidos(), { items } = useConhecimento();
@@ -69,8 +80,8 @@ export function useVisibilidadeDeItens() {
   const conhecido = (id: string) => { const d = srdItem(id); return (!!d && !ehMagico(d)) || lista.has(id) || itemConhecido(items, id); };
   return {
     banco, mestre, conhecido, reler: conhecidos.reler,
-    /** O que o jogador pode consultar. Sem a 0027 não há lista de conhecidos: o catálogo continua como antes. */
-    podeVer: (id: string) => mestre || (banco ? conhecido(id) : jogadorPodeAdicionar(id) || itemConhecido(items, id)),
+    /** O que o jogador pode consultar: todo o catálogo oficial; criações da campanha, quando conhecidas. */
+    podeVer: (id: string) => mestre || jogadorPodeAdicionar(id) || (banco && lista.has(id)) || itemConhecido(items, id),
   };
 }
 

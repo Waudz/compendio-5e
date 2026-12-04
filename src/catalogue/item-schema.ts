@@ -50,11 +50,17 @@ export const itemSchema = z.object({
   espaco: z.string().min(1).optional(),
   cura: z.string().regex(/^\d+d\d+(\+\d+)?$/).optional(),
   alias: z.array(identificador).optional(),
+  /** Como o item mágico se apresenta antes de identificado: nome neutro e base mundana (fixa, ou escolhida entre `bases`). */
+  naoIdentificado: z.object({ nome: z.string().trim().min(1), baseId: identificador.optional(), bases: z.array(identificador).min(1).optional() }).strict().optional(),
+  /** Caminho opaco da imagem original, só na aparência de um exemplar não identificado. */
+  imagem: z.string().max(300).optional(),
 }).strict().superRefine((item, ctx) => {
   const falha = (message: string) => ctx.addIssue({ code: 'custom', message });
   if (item.categoria === 'arma' && !item.arma) falha('arma sem bloco de arma');
   if ((item.categoria === 'armadura' || item.categoria === 'escudo') && !item.armadura) falha('armadura sem bloco de armadura');
   if (item.categoria === 'pacote' && !item.pacote?.length) falha('pacote sem componentes');
+  if (item.naoIdentificado && item.raridade === 'mundano') falha('item mundano não tem apresentação não identificada');
+  if (item.naoIdentificado?.baseId && item.naoIdentificado.bases) falha('base fixa e bases escolhíveis ao mesmo tempo');
   if (item.categoria !== 'pacote' && item.pacote) falha('componentes só são válidos em pacotes');
   if (item.categoria !== 'arma' && item.arma) falha('bloco de arma em item que não é arma');
   if (item.categoria === 'armadura' && item.armadura && item.armadura.categoria === 'shield') falha('armadura com categoria de escudo');
@@ -89,6 +95,10 @@ export function parseItemCatalogueFile(input: unknown): ItemCatalogueFile {
       if (!ids.has(parte.id)) throw new Error(`Pacote ${item.id} referencia item inexistente: ${parte.id}`);
       if (parte.id === item.id) throw new Error(`Pacote ${item.id} contém a si mesmo`);
     }
+  }
+  const porId = new Map(file.items.map(i => [i.id, i]));
+  for (const item of file.items) for (const base of [item.naoIdentificado?.baseId, ...(item.naoIdentificado?.bases ?? [])]) {
+    if (base && porId.get(base)?.raridade !== 'mundano') throw new Error(`Base não mundana ou inexistente em ${item.id}: ${base}`);
   }
   const aliases = file.items.flatMap(i => i.alias ?? []);
   if (new Set(aliases).size !== aliases.length) throw new Error('Alias duplicado entre itens');

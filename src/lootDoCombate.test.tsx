@@ -56,7 +56,7 @@ describe("loot na Iniciativa", () => {
       expect.objectContaining({ linhaId: "Ouro", destino: "darius", quantidade: 10, mask: null, versao: 7, encontroId: "e1" }),
       expect.objectContaining({ linhaId: "Tocha", destino: "lydia", quantidade: 2, mask: null }),
       expect.objectContaining({ linhaId: "Carta", destino: "darius", quantidade: 1, mask: null }),
-      expect.objectContaining({ linhaId: "Anel", destino: "lydia", quantidade: 1, mask: expect.objectContaining({ nome: "Anel desconhecido" }) }),
+      expect.objectContaining({ linhaId: "Anel", destino: "lydia", quantidade: 1, mask: expect.objectContaining({ nome: "Anel" }) }),
     ]);
     expect(coleta.reler).toHaveBeenCalled();
   });

@@ -13,7 +13,7 @@
   "legacySource": "SRD 5.1 (CC BY 4.0) via 5e-database e HeroQuill; ver docs/FONTES-CRIADOR.md"
  },
  "count": 578,
- "sha256": "5481ecf13476c94bbf1ce0b99719b975a25ee6d9ba4c037aafa36429fbb35aa8",
+ "sha256": "9efd9da9758b8a9c680dc9e66d85f3ea2efbeae6a9ac35cbef21737e1ad20267",
  "items": [
   {
    "id": "abacus",
@@ -49,7 +49,20 @@
    "subtipo": "body",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Armadura",
+    "bases": [
+     "chain-shirt",
+     "scale-mail",
+     "breastplate",
+     "half-plate-armor",
+     "ring-mail",
+     "chain-mail",
+     "splint-armor",
+     "plate-armor"
+    ]
+   }
   },
   {
    "id": "alchemists-fire-flask",
@@ -92,7 +105,16 @@
    "nome": "Munição, +1",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Munição",
+    "bases": [
+     "arrow",
+     "crossbow-bolt",
+     "sling-bullet",
+     "blowgun-needle"
+    ]
+   }
   },
   {
    "id": "ammunition-2",
@@ -100,7 +122,16 @@
    "nome": "Munição, +2",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Munição",
+    "bases": [
+     "arrow",
+     "crossbow-bolt",
+     "sling-bullet",
+     "blowgun-needle"
+    ]
+   }
   },
   {
    "id": "ammunition-3",
@@ -108,7 +139,16 @@
    "nome": "Munição, +3",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Munição",
+    "bases": [
+     "arrow",
+     "crossbow-bolt",
+     "sling-bullet",
+     "blowgun-needle"
+    ]
+   }
   },
   {
    "id": "amulet",
@@ -131,7 +171,11 @@
    "subtipo": "neck",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Amuleto",
+    "baseId": "amulet"
+   }
   },
   {
    "id": "amulet-of-proof-against-detection-and-location",
@@ -141,7 +185,11 @@
    "subtipo": "neck",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Amuleto",
+    "baseId": "amulet"
+   }
   },
   {
    "id": "amulet-of-the-planes",
@@ -151,7 +199,11 @@
    "subtipo": "neck",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Amuleto",
+    "baseId": "amulet"
+   }
   },
   {
    "id": "animal-feed-1-day",
@@ -174,7 +226,11 @@
    "subtipo": "shield",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "shield"
+   "espaco": "shield",
+   "naoIdentificado": {
+    "nome": "Escudo",
+    "baseId": "shield"
+   }
   },
   {
    "id": "antitoxin-vial",
@@ -195,7 +251,10 @@
    "nome": "Aparato do caranguejo",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Aparato"
+   }
   },
   {
    "id": "armor-1",
@@ -205,7 +264,25 @@
    "subtipo": "body",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Armadura",
+    "bases": [
+     "padded-armor",
+     "leather-armor",
+     "studded-leather-armor",
+     "hide-armor",
+     "chain-shirt",
+     "scale-mail",
+     "breastplate",
+     "half-plate-armor",
+     "ring-mail",
+     "chain-mail",
+     "splint-armor",
+     "plate-armor",
+     "shield"
+    ]
+   }
   },
   {
    "id": "armor-2",
@@ -215,7 +292,25 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": false,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Armadura",
+    "bases": [
+     "padded-armor",
+     "leather-armor",
+     "studded-leather-armor",
+     "hide-armor",
+     "chain-shirt",
+     "scale-mail",
+     "breastplate",
+     "half-plate-armor",
+     "ring-mail",
+     "chain-mail",
+     "splint-armor",
+     "plate-armor",
+     "shield"
+    ]
+   }
   },
   {
    "id": "armor-3",
@@ -225,7 +320,25 @@
    "subtipo": "body",
    "raridade": "legendary",
    "sintonia": false,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Armadura",
+    "bases": [
+     "padded-armor",
+     "leather-armor",
+     "studded-leather-armor",
+     "hide-armor",
+     "chain-shirt",
+     "scale-mail",
+     "breastplate",
+     "half-plate-armor",
+     "ring-mail",
+     "chain-mail",
+     "splint-armor",
+     "plate-armor",
+     "shield"
+    ]
+   }
   },
   {
    "id": "armor-of-invulnerability",
@@ -235,7 +348,11 @@
    "subtipo": "body",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Armadura de placas",
+    "baseId": "plate-armor"
+   }
   },
   {
    "id": "armor-of-resistance",
@@ -245,7 +362,24 @@
    "subtipo": "body",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Armadura",
+    "bases": [
+     "padded-armor",
+     "leather-armor",
+     "studded-leather-armor",
+     "hide-armor",
+     "chain-shirt",
+     "scale-mail",
+     "breastplate",
+     "half-plate-armor",
+     "ring-mail",
+     "chain-mail",
+     "splint-armor",
+     "plate-armor"
+    ]
+   }
   },
   {
    "id": "armor-of-vulnerability",
@@ -255,7 +389,24 @@
    "subtipo": "body",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Armadura",
+    "bases": [
+     "padded-armor",
+     "leather-armor",
+     "studded-leather-armor",
+     "hide-armor",
+     "chain-shirt",
+     "scale-mail",
+     "breastplate",
+     "half-plate-armor",
+     "ring-mail",
+     "chain-mail",
+     "splint-armor",
+     "plate-armor"
+    ]
+   }
   },
   {
    "id": "arrow",
@@ -279,7 +430,11 @@
    "subtipo": "shield",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "shield"
+   "espaco": "shield",
+   "naoIdentificado": {
+    "nome": "Escudo",
+    "baseId": "shield"
+   }
   },
   {
    "id": "arrow-of-slaying",
@@ -287,7 +442,11 @@
    "nome": "Flecha assassina",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Flecha",
+    "baseId": "arrow"
+   }
   },
   {
    "id": "backpack",
@@ -308,7 +467,11 @@
    "nome": "Bolsa de feijões",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Bolsa",
+    "baseId": "pouch"
+   }
   },
   {
    "id": "bag-of-devouring",
@@ -316,7 +479,11 @@
    "nome": "Bolsa devoradora",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Bolsa",
+    "baseId": "pouch"
+   }
   },
   {
    "id": "bag-of-holding",
@@ -324,7 +491,11 @@
    "nome": "Bolsa de carga",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Bolsa",
+    "baseId": "pouch"
+   }
   },
   {
    "id": "bag-of-tricks-gray",
@@ -332,7 +503,11 @@
    "nome": "Bolsa de truques cinza",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Bolsa",
+    "baseId": "pouch"
+   }
   },
   {
    "id": "bag-of-tricks-rust",
@@ -340,7 +515,11 @@
    "nome": "Bolsa de truques ferrugem",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Bolsa",
+    "baseId": "pouch"
+   }
   },
   {
    "id": "bag-of-tricks-tan",
@@ -348,7 +527,11 @@
    "nome": "Bolsa de truques bege",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Bolsa",
+    "baseId": "pouch"
+   }
   },
   {
    "id": "bagpipes",
@@ -595,7 +778,10 @@
    "nome": "Conta de força",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Conta"
+   }
   },
   {
    "id": "bedroll",
@@ -631,7 +817,10 @@
    "subtipo": "waist",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "waist"
+   "espaco": "waist",
+   "naoIdentificado": {
+    "nome": "Cinto"
+   }
   },
   {
    "id": "belt-of-giant-strength-cloud",
@@ -641,7 +830,10 @@
    "subtipo": "waist",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "waist"
+   "espaco": "waist",
+   "naoIdentificado": {
+    "nome": "Cinto"
+   }
   },
   {
    "id": "belt-of-giant-strength-fire",
@@ -651,7 +843,10 @@
    "subtipo": "waist",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "waist"
+   "espaco": "waist",
+   "naoIdentificado": {
+    "nome": "Cinto"
+   }
   },
   {
    "id": "belt-of-giant-strength-frost",
@@ -661,7 +856,10 @@
    "subtipo": "waist",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "waist"
+   "espaco": "waist",
+   "naoIdentificado": {
+    "nome": "Cinto"
+   }
   },
   {
    "id": "belt-of-giant-strength-hill",
@@ -671,7 +869,10 @@
    "subtipo": "waist",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "waist"
+   "espaco": "waist",
+   "naoIdentificado": {
+    "nome": "Cinto"
+   }
   },
   {
    "id": "belt-of-giant-strength-stone",
@@ -681,7 +882,10 @@
    "subtipo": "waist",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "waist"
+   "espaco": "waist",
+   "naoIdentificado": {
+    "nome": "Cinto"
+   }
   },
   {
    "id": "belt-of-giant-strength-storm",
@@ -691,7 +895,10 @@
    "subtipo": "waist",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "waist"
+   "espaco": "waist",
+   "naoIdentificado": {
+    "nome": "Cinto"
+   }
   },
   {
    "id": "berserker-axe",
@@ -701,7 +908,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Machado grande",
+    "baseId": "greataxe"
+   }
   },
   {
    "id": "bit-and-bridle",
@@ -815,7 +1026,10 @@
    "subtipo": "feet",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "feet"
+   "espaco": "feet",
+   "naoIdentificado": {
+    "nome": "Botas"
+   }
   },
   {
    "id": "boots-of-levitation",
@@ -825,7 +1039,10 @@
    "subtipo": "feet",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "feet"
+   "espaco": "feet",
+   "naoIdentificado": {
+    "nome": "Botas"
+   }
   },
   {
    "id": "boots-of-speed",
@@ -835,7 +1052,10 @@
    "subtipo": "feet",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "feet"
+   "espaco": "feet",
+   "naoIdentificado": {
+    "nome": "Botas"
+   }
   },
   {
    "id": "boots-of-striding-and-springing",
@@ -845,7 +1065,10 @@
    "subtipo": "feet",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "feet"
+   "espaco": "feet",
+   "naoIdentificado": {
+    "nome": "Botas"
+   }
   },
   {
    "id": "boots-of-the-winterlands",
@@ -855,7 +1078,10 @@
    "subtipo": "feet",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "feet"
+   "espaco": "feet",
+   "naoIdentificado": {
+    "nome": "Botas"
+   }
   },
   {
    "id": "bottle-glass",
@@ -876,7 +1102,10 @@
    "nome": "Tigela de comando dos elementais da água",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Tigela"
+   }
   },
   {
    "id": "bracers-of-archery",
@@ -886,7 +1115,10 @@
    "subtipo": "arms",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "arms"
+   "espaco": "arms",
+   "naoIdentificado": {
+    "nome": "Braceletes"
+   }
   },
   {
    "id": "bracers-of-defense",
@@ -896,7 +1128,10 @@
    "subtipo": "arms",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "arms"
+   "espaco": "arms",
+   "naoIdentificado": {
+    "nome": "Braceletes"
+   }
   },
   {
    "id": "brazier-of-commanding-fire-elementals",
@@ -904,7 +1139,10 @@
    "nome": "Braseiro de comando dos elementais do fogo",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Braseiro"
+   }
   },
   {
    "id": "breastplate",
@@ -948,7 +1186,10 @@
    "subtipo": "neck",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Broche"
+   }
   },
   {
    "id": "broom-of-flying",
@@ -956,7 +1197,10 @@
    "nome": "Vassoura voadora",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Vassoura"
+   }
   },
   {
    "id": "bucket",
@@ -1102,7 +1346,11 @@
    "nome": "Vela de invocação",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Vela",
+    "baseId": "candle"
+   }
   },
   {
    "id": "cape-of-the-mountebank",
@@ -1112,7 +1360,10 @@
    "subtipo": "shoulders",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "shoulders"
+   "espaco": "shoulders",
+   "naoIdentificado": {
+    "nome": "Capa"
+   }
   },
   {
    "id": "carpenters-tools",
@@ -1133,7 +1384,10 @@
    "nome": "Tapete voador (0,9 m × 1,5 m)",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Tapete"
+   }
   },
   {
    "id": "carpet-of-flying-4x6",
@@ -1141,7 +1395,10 @@
    "nome": "Tapete voador (1,2 m × 1,8 m)",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Tapete"
+   }
   },
   {
    "id": "carpet-of-flying-5x7",
@@ -1149,7 +1406,10 @@
    "nome": "Tapete voador (1,5 m × 2,1 m)",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Tapete"
+   }
   },
   {
    "id": "carpet-of-flying-6x9",
@@ -1157,7 +1417,10 @@
    "nome": "Tapete voador (1,8 m × 2,7 m)",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Tapete"
+   }
   },
   {
    "id": "carriage",
@@ -1239,7 +1502,11 @@
    "nome": "Incensário de controle dos elementais do ar",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Incensário",
+    "baseId": "censer"
+   }
   },
   {
    "id": "chain-10-feet",
@@ -1341,7 +1608,11 @@
    "nome": "Sino de abertura",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Sino",
+    "baseId": "bell"
+   }
   },
   {
    "id": "circlet-of-blasting",
@@ -1351,7 +1622,10 @@
    "subtipo": "head",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "head"
+   "espaco": "head",
+   "naoIdentificado": {
+    "nome": "Diadema"
+   }
   },
   {
    "id": "climbers-kit",
@@ -1374,7 +1648,10 @@
    "subtipo": "shoulders",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "shoulders"
+   "espaco": "shoulders",
+   "naoIdentificado": {
+    "nome": "Manto"
+   }
   },
   {
    "id": "cloak-of-displacement",
@@ -1384,7 +1661,10 @@
    "subtipo": "shoulders",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "shoulders"
+   "espaco": "shoulders",
+   "naoIdentificado": {
+    "nome": "Manto"
+   }
   },
   {
    "id": "cloak-of-elvenkind",
@@ -1394,7 +1674,10 @@
    "subtipo": "shoulders",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "shoulders"
+   "espaco": "shoulders",
+   "naoIdentificado": {
+    "nome": "Manto"
+   }
   },
   {
    "id": "cloak-of-protection",
@@ -1404,7 +1687,10 @@
    "subtipo": "shoulders",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "shoulders"
+   "espaco": "shoulders",
+   "naoIdentificado": {
+    "nome": "Manto"
+   }
   },
   {
    "id": "cloak-of-the-bat",
@@ -1414,7 +1700,10 @@
    "subtipo": "shoulders",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "shoulders"
+   "espaco": "shoulders",
+   "naoIdentificado": {
+    "nome": "Manto"
+   }
   },
   {
    "id": "cloak-of-the-manta-ray",
@@ -1424,7 +1713,10 @@
    "subtipo": "shoulders",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "shoulders"
+   "espaco": "shoulders",
+   "naoIdentificado": {
+    "nome": "Manto"
+   }
   },
   {
    "id": "clothes-common",
@@ -1682,7 +1974,10 @@
    "nome": "Bola de cristal de leitura mental",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Esfera de cristal"
+   }
   },
   {
    "id": "crystal-ball-of-telepathy",
@@ -1690,7 +1985,10 @@
    "nome": "Bola de cristal de telepatia",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Esfera de cristal"
+   }
   },
   {
    "id": "crystal-ball-of-true-seeing",
@@ -1698,7 +1996,10 @@
    "nome": "Bola de cristal de visão verdadeira",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Esfera de cristal"
+   }
   },
   {
    "id": "cube-of-force",
@@ -1706,7 +2007,10 @@
    "nome": "Cubo de força",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Cubo"
+   }
   },
   {
    "id": "cubic-gate",
@@ -1714,7 +2018,10 @@
    "nome": "Portal cúbico",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Cubo"
+   }
   },
   {
    "id": "dagger",
@@ -1758,7 +2065,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Adaga",
+    "baseId": "dagger"
+   }
   },
   {
    "id": "dancing-sword",
@@ -1768,7 +2079,17 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "rapier",
+     "scimitar",
+     "shortsword"
+    ]
+   }
   },
   {
    "id": "dart",
@@ -1809,7 +2130,11 @@
    "nome": "Garrafa de água infinita",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Garrafa",
+    "baseId": "bottle-glass"
+   }
   },
   {
    "id": "deck-of-illusions",
@@ -1817,7 +2142,10 @@
    "nome": "Baralho de ilusões",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Baralho"
+   }
   },
   {
    "id": "deck-of-many-things",
@@ -1825,7 +2153,10 @@
    "nome": "Baralho de muitas coisas",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Baralho"
+   }
   },
   {
    "id": "defender",
@@ -1835,7 +2166,17 @@
    "subtipo": "oneHand",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "rapier",
+     "scimitar",
+     "shortsword"
+    ]
+   }
   },
   {
    "id": "demon-armor",
@@ -1845,7 +2186,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Armadura de placas",
+    "baseId": "plate-armor"
+   }
   },
   {
    "id": "dice-set",
@@ -1866,7 +2211,11 @@
    "nome": "Grilhões dimensionais",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Algemas",
+    "baseId": "manacles"
+   }
   },
   {
    "id": "diplomats-pack",
@@ -1963,7 +2312,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Brunea",
+    "baseId": "scale-mail"
+   }
   },
   {
    "id": "dragon-scale-mail-blue",
@@ -1973,7 +2326,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Brunea",
+    "baseId": "scale-mail"
+   }
   },
   {
    "id": "dragon-scale-mail-brass",
@@ -1983,7 +2340,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Brunea",
+    "baseId": "scale-mail"
+   }
   },
   {
    "id": "dragon-scale-mail-bronze",
@@ -1993,7 +2354,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Brunea",
+    "baseId": "scale-mail"
+   }
   },
   {
    "id": "dragon-scale-mail-copper",
@@ -2003,7 +2368,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Brunea",
+    "baseId": "scale-mail"
+   }
   },
   {
    "id": "dragon-scale-mail-gold",
@@ -2013,7 +2382,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Brunea",
+    "baseId": "scale-mail"
+   }
   },
   {
    "id": "dragon-scale-mail-green",
@@ -2023,7 +2396,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Brunea",
+    "baseId": "scale-mail"
+   }
   },
   {
    "id": "dragon-scale-mail-red",
@@ -2033,7 +2410,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Brunea",
+    "baseId": "scale-mail"
+   }
   },
   {
    "id": "dragon-scale-mail-silver",
@@ -2043,7 +2424,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Brunea",
+    "baseId": "scale-mail"
+   }
   },
   {
    "id": "dragon-scale-mail-white",
@@ -2053,7 +2438,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Brunea",
+    "baseId": "scale-mail"
+   }
   },
   {
    "id": "dragon-slayer",
@@ -2063,7 +2452,21 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "rapier",
+     "scimitar",
+     "shortsword",
+     "greataxe",
+     "battleaxe",
+     "warhammer",
+     "spear"
+    ]
+   }
   },
   {
    "id": "drum",
@@ -2147,7 +2550,10 @@
    "nome": "Pó do desaparecimento",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pó"
+   }
   },
   {
    "id": "dust-of-dryness",
@@ -2155,7 +2561,10 @@
    "nome": "Pó da secura",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pó"
+   }
   },
   {
    "id": "dust-of-sneezing-and-choking",
@@ -2163,7 +2572,10 @@
    "nome": "Pó de espirros e sufocamento",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pó"
+   }
   },
   {
    "id": "dwarven-plate",
@@ -2173,7 +2585,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": false,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Armadura de placas",
+    "baseId": "plate-armor"
+   }
   },
   {
    "id": "dwarven-thrower",
@@ -2183,7 +2599,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Martelo de guerra",
+    "baseId": "warhammer"
+   }
   },
   {
    "id": "efficient-quiver",
@@ -2191,7 +2611,11 @@
    "nome": "Aljava eficiente",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Aljava",
+    "baseId": "quiver"
+   }
   },
   {
    "id": "efreeti-bottle",
@@ -2199,7 +2623,11 @@
    "nome": "Garrafa do efreeti",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Garrafa",
+    "baseId": "bottle-glass"
+   }
   },
   {
    "id": "elemental-gem-air",
@@ -2207,7 +2635,10 @@
    "nome": "Gema elemental do ar",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Gema"
+   }
   },
   {
    "id": "elemental-gem-earth",
@@ -2215,7 +2646,10 @@
    "nome": "Gema elemental da terra",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Gema"
+   }
   },
   {
    "id": "elemental-gem-fire",
@@ -2223,7 +2657,10 @@
    "nome": "Gema elemental do fogo",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Gema"
+   }
   },
   {
    "id": "elemental-gem-water",
@@ -2231,7 +2668,10 @@
    "nome": "Gema elemental da água",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Gema"
+   }
   },
   {
    "id": "elephant",
@@ -2257,7 +2697,11 @@
    "subtipo": "body",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Camisão de malha",
+    "baseId": "chain-shirt"
+   }
   },
   {
    "id": "emblem",
@@ -2320,7 +2764,11 @@
    "nome": "Garrafa de fumaça eterna",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Garrafa",
+    "baseId": "bottle-glass"
+   }
   },
   {
    "id": "explorers-pack",
@@ -2376,7 +2824,10 @@
    "subtipo": "head",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "head"
+   "espaco": "head",
+   "naoIdentificado": {
+    "nome": "Lentes"
+   }
   },
   {
    "id": "eyes-of-minute-seeing",
@@ -2386,7 +2837,10 @@
    "subtipo": "head",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "head"
+   "espaco": "head",
+   "naoIdentificado": {
+    "nome": "Lentes"
+   }
   },
   {
    "id": "eyes-of-the-eagle",
@@ -2396,7 +2850,10 @@
    "subtipo": "head",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "head"
+   "espaco": "head",
+   "naoIdentificado": {
+    "nome": "Lentes"
+   }
   },
   {
    "id": "feather-token-anchor",
@@ -2404,7 +2861,10 @@
    "nome": "Pena de âncora",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pena"
+   }
   },
   {
    "id": "feather-token-bird",
@@ -2412,7 +2872,10 @@
    "nome": "Pena de pássaro",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pena"
+   }
   },
   {
    "id": "feather-token-fan",
@@ -2420,7 +2883,10 @@
    "nome": "Pena de leque",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pena"
+   }
   },
   {
    "id": "feather-token-swan-boat",
@@ -2428,7 +2894,10 @@
    "nome": "Pena de barco-cisne",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pena"
+   }
   },
   {
    "id": "feather-token-tree",
@@ -2436,7 +2905,10 @@
    "nome": "Pena de árvore",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pena"
+   }
   },
   {
    "id": "feather-token-whip",
@@ -2444,7 +2916,10 @@
    "nome": "Pena de chicote",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pena"
+   }
   },
   {
    "id": "figurine-of-wondrous-power-bronze-griffon",
@@ -2452,7 +2927,10 @@
    "nome": "Estatueta de poder maravilhoso: grifo de bronze",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Estatueta"
+   }
   },
   {
    "id": "figurine-of-wondrous-power-ebony-fly",
@@ -2460,7 +2938,10 @@
    "nome": "Estatueta de poder maravilhoso: mosca de ébano",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Estatueta"
+   }
   },
   {
    "id": "figurine-of-wondrous-power-golden-lions",
@@ -2468,7 +2949,10 @@
    "nome": "Estatueta de poder maravilhoso: leões dourados",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Estatueta"
+   }
   },
   {
    "id": "figurine-of-wondrous-power-ivory-goats",
@@ -2476,7 +2960,10 @@
    "nome": "Estatueta de poder maravilhoso: cabras de marfim",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Estatueta"
+   }
   },
   {
    "id": "figurine-of-wondrous-power-marble-elephant",
@@ -2484,7 +2971,10 @@
    "nome": "Estatueta de poder maravilhoso: elefante de mármore",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Estatueta"
+   }
   },
   {
    "id": "figurine-of-wondrous-power-obsidian-steed",
@@ -2492,7 +2982,10 @@
    "nome": "Estatueta de poder maravilhoso: corcel de obsidiana",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Estatueta"
+   }
   },
   {
    "id": "figurine-of-wondrous-power-onyx-dog",
@@ -2500,7 +2993,10 @@
    "nome": "Estatueta de poder maravilhoso: cão de ônix",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Estatueta"
+   }
   },
   {
    "id": "figurine-of-wondrous-power-serpentine-owl",
@@ -2508,7 +3004,10 @@
    "nome": "Estatueta de poder maravilhoso: coruja de serpentina",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Estatueta"
+   }
   },
   {
    "id": "figurine-of-wondrous-power-silver-raven",
@@ -2516,7 +3015,10 @@
    "nome": "Estatueta de poder maravilhoso: corvo de prata",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Estatueta"
+   }
   },
   {
    "id": "fishing-tackle",
@@ -2564,7 +3066,17 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "rapier",
+     "scimitar",
+     "shortsword"
+    ]
+   }
   },
   {
    "id": "flask-or-tankard",
@@ -2598,7 +3110,10 @@
    "nome": "Barco dobrável",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Caixa"
+   }
   },
   {
    "id": "forgery-kit",
@@ -2621,7 +3136,17 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "rapier",
+     "scimitar",
+     "shortsword"
+    ]
+   }
   },
   {
    "id": "galley",
@@ -2647,7 +3172,10 @@
    "subtipo": "hands",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "hands"
+   "espaco": "hands",
+   "naoIdentificado": {
+    "nome": "Manoplas"
+   }
   },
   {
    "id": "gem-of-brightness",
@@ -2655,7 +3183,10 @@
    "nome": "Gema de brilho",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Gema"
+   }
   },
   {
    "id": "gem-of-seeing",
@@ -2663,7 +3194,10 @@
    "nome": "Gema de visão",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Gema"
+   }
   },
   {
    "id": "giant-slayer",
@@ -2673,7 +3207,20 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Arma",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "rapier",
+     "scimitar",
+     "shortsword",
+     "greataxe",
+     "battleaxe",
+     "handaxe"
+    ]
+   }
   },
   {
    "id": "glaive",
@@ -2712,7 +3259,11 @@
    "subtipo": "body",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Couro batido",
+    "baseId": "studded-leather-armor"
+   }
   },
   {
    "id": "glassblowers-tools",
@@ -2735,7 +3286,10 @@
    "subtipo": "hands",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "hands"
+   "espaco": "hands",
+   "naoIdentificado": {
+    "nome": "Luvas"
+   }
   },
   {
    "id": "gloves-of-swimming-and-climbing",
@@ -2745,7 +3299,10 @@
    "subtipo": "hands",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "hands"
+   "espaco": "hands",
+   "naoIdentificado": {
+    "nome": "Luvas"
+   }
   },
   {
    "id": "goggles-of-night",
@@ -2755,7 +3312,10 @@
    "subtipo": "head",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "head"
+   "espaco": "head",
+   "naoIdentificado": {
+    "nome": "Óculos"
+   }
   },
   {
    "id": "grappling-hook",
@@ -2924,7 +3484,11 @@
    "subtipo": "twoHands",
    "raridade": "legendary",
    "sintonia": false,
-   "espaco": "twoHands"
+   "espaco": "twoHands",
+   "naoIdentificado": {
+    "nome": "Malho",
+    "baseId": "maul"
+   }
   },
   {
    "id": "hammer-sledge",
@@ -2978,7 +3542,11 @@
    "nome": "Mochila prática",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Mochila",
+    "baseId": "backpack"
+   }
   },
   {
    "id": "hat-of-disguise",
@@ -2988,7 +3556,10 @@
    "subtipo": "head",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "head"
+   "espaco": "head",
+   "naoIdentificado": {
+    "nome": "Chapéu"
+   }
   },
   {
    "id": "headband-of-intellect",
@@ -2998,7 +3569,10 @@
    "subtipo": "head",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "head"
+   "espaco": "head",
+   "naoIdentificado": {
+    "nome": "Bandana"
+   }
   },
   {
    "id": "healers-kit",
@@ -3021,7 +3595,10 @@
    "subtipo": "head",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "head"
+   "espaco": "head",
+   "naoIdentificado": {
+    "nome": "Elmo"
+   }
   },
   {
    "id": "helm-of-comprehending-languages",
@@ -3031,7 +3608,10 @@
    "subtipo": "head",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "head"
+   "espaco": "head",
+   "naoIdentificado": {
+    "nome": "Elmo"
+   }
   },
   {
    "id": "helm-of-telepathy",
@@ -3041,7 +3621,10 @@
    "subtipo": "head",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "head"
+   "espaco": "head",
+   "naoIdentificado": {
+    "nome": "Elmo"
+   }
   },
   {
    "id": "helm-of-teleportation",
@@ -3051,7 +3634,10 @@
    "subtipo": "head",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "head"
+   "espaco": "head",
+   "naoIdentificado": {
+    "nome": "Elmo"
+   }
   },
   {
    "id": "herbalism-kit",
@@ -3095,7 +3681,17 @@
    "subtipo": "oneHand",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "rapier",
+     "scimitar",
+     "shortsword"
+    ]
+   }
   },
   {
    "id": "holy-water-flask",
@@ -3129,7 +3725,10 @@
    "nome": "Trompa de explosão",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Trompa"
+   }
   },
   {
    "id": "horn-of-valhalla-brass",
@@ -3137,7 +3736,10 @@
    "nome": "Trompa de Valhalla de latão",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Trompa"
+   }
   },
   {
    "id": "horn-of-valhalla-bronze",
@@ -3145,7 +3747,10 @@
    "nome": "Trompa de Valhalla de bronze",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Trompa"
+   }
   },
   {
    "id": "horn-of-valhalla-iron",
@@ -3153,7 +3758,10 @@
    "nome": "Trompa de Valhalla de ferro",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Trompa"
+   }
   },
   {
    "id": "horn-of-valhalla-silver",
@@ -3161,7 +3769,10 @@
    "nome": "Trompa de Valhalla de prata",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Trompa"
+   }
   },
   {
    "id": "horse-draft",
@@ -3201,7 +3812,10 @@
    "nome": "Ferraduras do zéfiro",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Ferraduras"
+   }
   },
   {
    "id": "horseshoes-of-speed",
@@ -3209,7 +3823,10 @@
    "nome": "Ferraduras de velocidade",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Ferraduras"
+   }
   },
   {
    "id": "hourglass",
@@ -3245,7 +3862,11 @@
    "subtipo": "oneHand",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Bastão",
+    "baseId": "rod"
+   }
   },
   {
    "id": "ink-1-ounce-bottle",
@@ -3279,7 +3900,10 @@
    "nome": "Fortaleza instantânea",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Cubo"
+   }
   },
   {
    "id": "ioun-stone-of-absorption",
@@ -3287,7 +3911,10 @@
    "nome": "Pedra de Ioun de absorção",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-agility",
@@ -3295,7 +3922,10 @@
    "nome": "Pedra de Ioun de agilidade",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-awareness",
@@ -3303,7 +3933,10 @@
    "nome": "Pedra de Ioun de percepção",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-fortitude",
@@ -3311,7 +3944,10 @@
    "nome": "Pedra de Ioun de fortitude",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-greater-absorption",
@@ -3319,7 +3955,10 @@
    "nome": "Pedra de Ioun de absorção maior",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-insight",
@@ -3327,7 +3966,10 @@
    "nome": "Pedra de Ioun de intuição",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-intellect",
@@ -3335,7 +3977,10 @@
    "nome": "Pedra de Ioun de intelecto",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-leadership",
@@ -3343,7 +3988,10 @@
    "nome": "Pedra de Ioun de liderança",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-mastery",
@@ -3351,7 +3999,10 @@
    "nome": "Pedra de Ioun de maestria",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-protection",
@@ -3359,7 +4010,10 @@
    "nome": "Pedra de Ioun de proteção",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-regeneration",
@@ -3367,7 +4021,10 @@
    "nome": "Pedra de Ioun de regeneração",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-reserve",
@@ -3375,7 +4032,10 @@
    "nome": "Pedra de Ioun de reserva",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-strength",
@@ -3383,7 +4043,10 @@
    "nome": "Pedra de Ioun de força",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "ioun-stone-of-sustenance",
@@ -3391,7 +4054,10 @@
    "nome": "Pedra de Ioun de sustento",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "iron-bands-of-binding",
@@ -3399,7 +4065,10 @@
    "nome": "Faixas de ferro de aprisionamento",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Esfera de ferro"
+   }
   },
   {
    "id": "iron-flask",
@@ -3407,7 +4076,11 @@
    "nome": "Frasco de ferro",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Frasco",
+    "baseId": "flask-or-tankard"
+   }
   },
   {
    "id": "javelin",
@@ -3449,7 +4122,11 @@
    "subtipo": "oneHand",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Azagaia",
+    "baseId": "javelin"
+   }
   },
   {
    "id": "jewelers-tools",
@@ -3579,7 +4256,11 @@
    "nome": "Lanterna de revelação",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Lanterna",
+    "baseId": "lantern-hooded"
+   }
   },
   {
    "id": "leather-armor",
@@ -3755,7 +4436,17 @@
    "subtipo": "oneHand",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "rapier",
+     "scimitar",
+     "shortsword"
+    ]
+   }
   },
   {
    "id": "lute",
@@ -3818,7 +4509,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Maça",
+    "baseId": "mace"
+   }
   },
   {
    "id": "mace-of-smiting",
@@ -3828,7 +4523,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Maça",
+    "baseId": "mace"
+   }
   },
   {
    "id": "mace-of-terror",
@@ -3838,7 +4537,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Maça",
+    "baseId": "mace"
+   }
   },
   {
    "id": "magnifying-glass",
@@ -3874,7 +4577,10 @@
    "subtipo": "shoulders",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "shoulders"
+   "espaco": "shoulders",
+   "naoIdentificado": {
+    "nome": "Manto"
+   }
   },
   {
    "id": "manual-of-bodily-health",
@@ -3882,7 +4588,11 @@
    "nome": "Manual de saúde corporal",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Livro",
+    "baseId": "book"
+   }
   },
   {
    "id": "manual-of-gainful-exercise",
@@ -3890,7 +4600,11 @@
    "nome": "Manual de exercício proveitoso",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Livro",
+    "baseId": "book"
+   }
   },
   {
    "id": "manual-of-golems-clay",
@@ -3898,7 +4612,11 @@
    "nome": "Manual de golens de barro",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Livro",
+    "baseId": "book"
+   }
   },
   {
    "id": "manual-of-golems-flesh",
@@ -3906,7 +4624,11 @@
    "nome": "Manual de golens de carne",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Livro",
+    "baseId": "book"
+   }
   },
   {
    "id": "manual-of-golems-iron",
@@ -3914,7 +4636,11 @@
    "nome": "Manual de golens de ferro",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Livro",
+    "baseId": "book"
+   }
   },
   {
    "id": "manual-of-golems-stone",
@@ -3922,7 +4648,11 @@
    "nome": "Manual de golens de pedra",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Livro",
+    "baseId": "book"
+   }
   },
   {
    "id": "manual-of-quickness-of-action",
@@ -3930,7 +4660,11 @@
    "nome": "Manual de rapidez de ação",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Livro",
+    "baseId": "book"
+   }
   },
   {
    "id": "marvelous-pigments",
@@ -3938,7 +4672,10 @@
    "nome": "Pigmentos maravilhosos",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pigmentos"
+   }
   },
   {
    "id": "masons-tools",
@@ -4005,7 +4742,10 @@
    "subtipo": "neck",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Medalhão"
+   }
   },
   {
    "id": "mess-kit",
@@ -4026,7 +4766,11 @@
    "nome": "Espelho de aprisionamento de vida",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Espelho",
+    "baseId": "mirror-steel"
+   }
   },
   {
    "id": "mirror-steel",
@@ -4049,7 +4793,20 @@
    "subtipo": "body",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Armadura",
+    "bases": [
+     "chain-shirt",
+     "scale-mail",
+     "breastplate",
+     "half-plate-armor",
+     "ring-mail",
+     "chain-mail",
+     "splint-armor",
+     "plate-armor"
+    ]
+   }
   },
   {
    "id": "morningstar",
@@ -4113,7 +4870,10 @@
    "subtipo": "neck",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Colar"
+   }
   },
   {
    "id": "necklace-of-fireballs",
@@ -4123,7 +4883,10 @@
    "subtipo": "neck",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Colar"
+   }
   },
   {
    "id": "necklace-of-prayer-beads",
@@ -4133,7 +4896,10 @@
    "subtipo": "neck",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Colar"
+   }
   },
   {
    "id": "net",
@@ -4172,7 +4938,17 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "rapier",
+     "scimitar",
+     "shortsword"
+    ]
+   }
   },
   {
    "id": "oathbow",
@@ -4182,7 +4958,11 @@
    "subtipo": "twoHands",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "twoHands"
+   "espaco": "twoHands",
+   "naoIdentificado": {
+    "nome": "Arco longo",
+    "baseId": "longbow"
+   }
   },
   {
    "id": "oil-flask",
@@ -4203,7 +4983,10 @@
    "nome": "Óleo de etereidade",
    "categoria": "pocao",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Óleo"
+   }
   },
   {
    "id": "oil-of-sharpness",
@@ -4211,7 +4994,10 @@
    "nome": "Óleo de afiamento",
    "categoria": "pocao",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Óleo"
+   }
   },
   {
    "id": "oil-of-slipperiness",
@@ -4219,7 +5005,10 @@
    "nome": "Óleo de escorregadio",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Óleo"
+   }
   },
   {
    "id": "orb",
@@ -4240,7 +5029,11 @@
    "nome": "Orbe dos dragões",
    "categoria": "magico",
    "raridade": "artifact",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Orbe",
+    "baseId": "orb"
+   }
   },
   {
    "id": "padded-armor",
@@ -4321,7 +5114,10 @@
    "nome": "Pérola de poder",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pérola"
+   }
   },
   {
    "id": "perfume-vial",
@@ -4344,7 +5140,11 @@
    "subtipo": "neck",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Amuleto",
+    "baseId": "amulet"
+   }
   },
   {
    "id": "periapt-of-proof-against-poison",
@@ -4354,7 +5154,11 @@
    "subtipo": "neck",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Amuleto",
+    "baseId": "amulet"
+   }
   },
   {
    "id": "periapt-of-wound-closure",
@@ -4364,7 +5168,11 @@
    "subtipo": "neck",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Amuleto",
+    "baseId": "amulet"
+   }
   },
   {
    "id": "philter-of-love",
@@ -4372,7 +5180,11 @@
    "nome": "Filtro de amor",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Frasco",
+    "baseId": "vial"
+   }
   },
   {
    "id": "pick-miners",
@@ -4422,7 +5234,10 @@
    "nome": "Flauta assombrosa",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Flauta"
+   }
   },
   {
    "id": "pipes-of-the-sewers",
@@ -4430,7 +5245,10 @@
    "nome": "Flauta dos esgotos",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Flauta"
+   }
   },
   {
    "id": "piton",
@@ -4474,7 +5292,11 @@
    "subtipo": "body",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Armadura de placas",
+    "baseId": "plate-armor"
+   }
   },
   {
    "id": "playing-card-set",
@@ -4550,7 +5372,10 @@
    "nome": "Buraco portátil",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Tecido"
+   }
   },
   {
    "id": "pot-iron",
@@ -4571,7 +5396,10 @@
    "nome": "Poção de amizade animal",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-clairvoyance",
@@ -4579,7 +5407,10 @@
    "nome": "Poção de clarividência",
    "categoria": "pocao",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-climbing",
@@ -4587,7 +5418,10 @@
    "nome": "Poção de escalada",
    "categoria": "pocao",
    "raridade": "common",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-diminution",
@@ -4595,7 +5429,10 @@
    "nome": "Poção de diminuição",
    "categoria": "pocao",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-flying",
@@ -4603,7 +5440,10 @@
    "nome": "Poção de voo",
    "categoria": "pocao",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-gaseous-form",
@@ -4611,7 +5451,10 @@
    "nome": "Poção de forma gasosa",
    "categoria": "pocao",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-giant-strength-cloud",
@@ -4619,7 +5462,10 @@
    "nome": "Poção de força de gigante das nuvens",
    "categoria": "pocao",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-giant-strength-fire",
@@ -4627,7 +5473,10 @@
    "nome": "Poção de força de gigante do fogo",
    "categoria": "pocao",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-giant-strength-frost",
@@ -4635,7 +5484,10 @@
    "nome": "Poção de força de gigante do gelo",
    "categoria": "pocao",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-giant-strength-hill",
@@ -4643,7 +5495,10 @@
    "nome": "Poção de força de gigante da colina",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-giant-strength-stone",
@@ -4651,7 +5506,10 @@
    "nome": "Poção de força de gigante da pedra",
    "categoria": "pocao",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-giant-strength-storm",
@@ -4659,7 +5517,10 @@
    "nome": "Poção de força de gigante da tempestade",
    "categoria": "pocao",
    "raridade": "legendary",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-growth",
@@ -4667,7 +5528,10 @@
    "nome": "Poção de crescimento",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-healing-common",
@@ -4683,7 +5547,10 @@
    "cura": "2d4+2",
    "alias": [
     "potion-of-healing"
-   ]
+   ],
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-healing-greater",
@@ -4692,7 +5559,10 @@
    "categoria": "pocao",
    "raridade": "uncommon",
    "sintonia": false,
-   "cura": "4d4+4"
+   "cura": "4d4+4",
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-healing-superior",
@@ -4701,7 +5571,10 @@
    "categoria": "pocao",
    "raridade": "rare",
    "sintonia": false,
-   "cura": "8d4+8"
+   "cura": "8d4+8",
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-healing-supreme",
@@ -4710,7 +5583,10 @@
    "categoria": "pocao",
    "raridade": "very-rare",
    "sintonia": false,
-   "cura": "10d4+20"
+   "cura": "10d4+20",
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-heroism",
@@ -4718,7 +5594,10 @@
    "nome": "Poção de heroísmo",
    "categoria": "pocao",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-invisibility",
@@ -4726,7 +5605,10 @@
    "nome": "Poção de invisibilidade",
    "categoria": "pocao",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-mind-reading",
@@ -4734,7 +5616,10 @@
    "nome": "Poção de leitura mental",
    "categoria": "pocao",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-poison",
@@ -4742,7 +5627,10 @@
    "nome": "Poção de veneno",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-resistance-acid",
@@ -4750,7 +5638,10 @@
    "nome": "Poção de resistência a ácido",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-resistance-cold",
@@ -4758,7 +5649,10 @@
    "nome": "Poção de resistência a frio",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-resistance-fire",
@@ -4766,7 +5660,10 @@
    "nome": "Poção de resistência a fogo",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-resistance-force",
@@ -4774,7 +5671,10 @@
    "nome": "Poção de resistência a energia",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-resistance-lightning",
@@ -4782,7 +5682,10 @@
    "nome": "Poção de resistência a elétrico",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-resistance-necrotic",
@@ -4790,7 +5693,10 @@
    "nome": "Poção de resistência a necrótico",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-resistance-poison",
@@ -4798,7 +5704,10 @@
    "nome": "Poção de resistência a veneno",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-resistance-psychic",
@@ -4806,7 +5715,10 @@
    "nome": "Poção de resistência a psíquico",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-resistance-radiant",
@@ -4814,7 +5726,10 @@
    "nome": "Poção de resistência a radiante",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-resistance-thunder",
@@ -4822,7 +5737,10 @@
    "nome": "Poção de resistência a trovejante",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-speed",
@@ -4830,7 +5748,10 @@
    "nome": "Poção de velocidade",
    "categoria": "pocao",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potion-of-water-breathing",
@@ -4838,7 +5759,10 @@
    "nome": "Poção de respiração aquática",
    "categoria": "pocao",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Poção"
+   }
   },
   {
    "id": "potters-tools",
@@ -5037,7 +5961,10 @@
    "nome": "Unguento restaurador",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Unguento"
+   }
   },
   {
    "id": "ring-mail",
@@ -5068,7 +5995,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-djinni-summoning",
@@ -5078,7 +6008,10 @@
    "subtipo": "ring",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-elemental-command-air",
@@ -5088,7 +6021,10 @@
    "subtipo": "ring",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-elemental-command-earth",
@@ -5098,7 +6034,10 @@
    "subtipo": "ring",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-elemental-command-fire",
@@ -5108,7 +6047,10 @@
    "subtipo": "ring",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-elemental-command-water",
@@ -5118,7 +6060,10 @@
    "subtipo": "ring",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-evasion",
@@ -5128,7 +6073,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-feather-falling",
@@ -5138,7 +6086,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-free-action",
@@ -5148,7 +6099,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-invisibility",
@@ -5158,7 +6112,10 @@
    "subtipo": "ring",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-jumping",
@@ -5168,7 +6125,10 @@
    "subtipo": "ring",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-mind-shielding",
@@ -5178,7 +6138,10 @@
    "subtipo": "ring",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-protection",
@@ -5188,7 +6151,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-regeneration",
@@ -5198,7 +6164,10 @@
    "subtipo": "ring",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-resistance-acid",
@@ -5208,7 +6177,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-resistance-cold",
@@ -5218,7 +6190,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-resistance-fire",
@@ -5228,7 +6203,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-resistance-force",
@@ -5238,7 +6216,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-resistance-lightning",
@@ -5248,7 +6229,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-resistance-necrotic",
@@ -5258,7 +6242,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-resistance-poison",
@@ -5268,7 +6255,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-resistance-psychic",
@@ -5278,7 +6268,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-resistance-radiant",
@@ -5288,7 +6281,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-resistance-thunder",
@@ -5298,7 +6294,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-shooting-stars",
@@ -5308,7 +6307,10 @@
    "subtipo": "ring",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-spell-storing",
@@ -5318,7 +6320,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-spell-turning",
@@ -5328,7 +6333,10 @@
    "subtipo": "ring",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-swimming",
@@ -5338,7 +6346,10 @@
    "subtipo": "ring",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-telekinesis",
@@ -5348,7 +6359,10 @@
    "subtipo": "ring",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-the-ram",
@@ -5358,7 +6372,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-three-wishes",
@@ -5368,7 +6385,10 @@
    "subtipo": "ring",
    "raridade": "legendary",
    "sintonia": false,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-warmth",
@@ -5378,7 +6398,10 @@
    "subtipo": "ring",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-water-walking",
@@ -5388,7 +6411,10 @@
    "subtipo": "ring",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "ring-of-x-ray-vision",
@@ -5398,7 +6424,10 @@
    "subtipo": "ring",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "ring"
+   "espaco": "ring",
+   "naoIdentificado": {
+    "nome": "Anel"
+   }
   },
   {
    "id": "robe-of-eyes",
@@ -5408,7 +6437,11 @@
    "subtipo": "body",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Robe",
+    "baseId": "robes"
+   }
   },
   {
    "id": "robe-of-scintillating-colors",
@@ -5418,7 +6451,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Robe",
+    "baseId": "robes"
+   }
   },
   {
    "id": "robe-of-stars",
@@ -5428,7 +6465,11 @@
    "subtipo": "body",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Robe",
+    "baseId": "robes"
+   }
   },
   {
    "id": "robe-of-the-archmagi",
@@ -5438,7 +6479,11 @@
    "subtipo": "body",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Robe",
+    "baseId": "robes"
+   }
   },
   {
    "id": "robe-of-useful-items",
@@ -5448,7 +6493,11 @@
    "subtipo": "body",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "body"
+   "espaco": "body",
+   "naoIdentificado": {
+    "nome": "Robe",
+    "baseId": "robes"
+   }
   },
   {
    "id": "robes",
@@ -5484,7 +6533,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Bastão",
+    "baseId": "rod"
+   }
   },
   {
    "id": "rod-of-alertness",
@@ -5494,7 +6547,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Bastão",
+    "baseId": "rod"
+   }
   },
   {
    "id": "rod-of-lordly-might",
@@ -5504,7 +6561,11 @@
    "subtipo": "oneHand",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Bastão",
+    "baseId": "rod"
+   }
   },
   {
    "id": "rod-of-rulership",
@@ -5514,7 +6575,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Bastão",
+    "baseId": "rod"
+   }
   },
   {
    "id": "rod-of-security",
@@ -5524,7 +6589,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Bastão",
+    "baseId": "rod"
+   }
   },
   {
    "id": "rope-hempen-50-feet",
@@ -5545,7 +6614,11 @@
    "nome": "Corda de escalada",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Corda",
+    "baseId": "rope-hempen-50-feet"
+   }
   },
   {
    "id": "rope-of-entanglement",
@@ -5553,7 +6626,11 @@
    "nome": "Corda de enredamento",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Corda",
+    "baseId": "rope-hempen-50-feet"
+   }
   },
   {
    "id": "rope-silk-50-feet",
@@ -5720,7 +6797,10 @@
    "subtipo": "neck",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Escaravelho"
+   }
   },
   {
    "id": "scholars-pack",
@@ -5800,7 +6880,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cimitarra",
+    "baseId": "scimitar"
+   }
   },
   {
    "id": "sealing-wax",
@@ -5857,7 +6941,11 @@
    "subtipo": "shield",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "shield"
+   "espaco": "shield",
+   "naoIdentificado": {
+    "nome": "Escudo",
+    "baseId": "shield"
+   }
   },
   {
    "id": "shortbow",
@@ -6047,7 +7135,10 @@
    "subtipo": "feet",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "feet"
+   "espaco": "feet",
+   "naoIdentificado": {
+    "nome": "Chinelos"
+   }
   },
   {
    "id": "small-knife",
@@ -6090,7 +7181,11 @@
    "nome": "Cola soberana",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Frasco",
+    "baseId": "vial"
+   }
   },
   {
    "id": "spear",
@@ -6135,7 +7230,10 @@
    "nome": "Pergaminho de magia (1º círculo)",
    "categoria": "pergaminho",
    "raridade": "common",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pergaminho"
+   }
   },
   {
    "id": "spell-scroll-2nd",
@@ -6143,7 +7241,10 @@
    "nome": "Pergaminho de magia (2º círculo)",
    "categoria": "pergaminho",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pergaminho"
+   }
   },
   {
    "id": "spell-scroll-3rd",
@@ -6151,7 +7252,10 @@
    "nome": "Pergaminho de magia (3º círculo)",
    "categoria": "pergaminho",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pergaminho"
+   }
   },
   {
    "id": "spell-scroll-4th",
@@ -6159,7 +7263,10 @@
    "nome": "Pergaminho de magia (4º círculo)",
    "categoria": "pergaminho",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pergaminho"
+   }
   },
   {
    "id": "spell-scroll-5th",
@@ -6167,7 +7274,10 @@
    "nome": "Pergaminho de magia (5º círculo)",
    "categoria": "pergaminho",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pergaminho"
+   }
   },
   {
    "id": "spell-scroll-6th",
@@ -6175,7 +7285,10 @@
    "nome": "Pergaminho de magia (6º círculo)",
    "categoria": "pergaminho",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pergaminho"
+   }
   },
   {
    "id": "spell-scroll-7th",
@@ -6183,7 +7296,10 @@
    "nome": "Pergaminho de magia (7º círculo)",
    "categoria": "pergaminho",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pergaminho"
+   }
   },
   {
    "id": "spell-scroll-8th",
@@ -6191,7 +7307,10 @@
    "nome": "Pergaminho de magia (8º círculo)",
    "categoria": "pergaminho",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pergaminho"
+   }
   },
   {
    "id": "spell-scroll-9th",
@@ -6199,7 +7318,10 @@
    "nome": "Pergaminho de magia (9º círculo)",
    "categoria": "pergaminho",
    "raridade": "legendary",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pergaminho"
+   }
   },
   {
    "id": "spell-scroll-cantrip",
@@ -6207,7 +7329,10 @@
    "nome": "Pergaminho de magia (truque)",
    "categoria": "pergaminho",
    "raridade": "common",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pergaminho"
+   }
   },
   {
    "id": "spellbook",
@@ -6230,7 +7355,11 @@
    "subtipo": "shield",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "shield"
+   "espaco": "shield",
+   "naoIdentificado": {
+    "nome": "Escudo",
+    "baseId": "shield"
+   }
   },
   {
    "id": "sphere-of-annihilation",
@@ -6238,7 +7367,10 @@
    "nome": "Esfera de aniquilação",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Esfera"
+   }
   },
   {
    "id": "spike-iron",
@@ -6334,7 +7466,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cajado",
+    "baseId": "staff"
+   }
   },
   {
    "id": "staff-of-fire",
@@ -6344,7 +7480,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cajado",
+    "baseId": "staff"
+   }
   },
   {
    "id": "staff-of-frost",
@@ -6354,7 +7494,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cajado",
+    "baseId": "staff"
+   }
   },
   {
    "id": "staff-of-healing",
@@ -6364,7 +7508,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cajado",
+    "baseId": "staff"
+   }
   },
   {
    "id": "staff-of-power",
@@ -6374,7 +7522,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cajado",
+    "baseId": "staff"
+   }
   },
   {
    "id": "staff-of-striking",
@@ -6384,7 +7536,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cajado",
+    "baseId": "staff"
+   }
   },
   {
    "id": "staff-of-swarming-insects",
@@ -6394,7 +7550,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cajado",
+    "baseId": "staff"
+   }
   },
   {
    "id": "staff-of-the-magi",
@@ -6404,7 +7564,11 @@
    "subtipo": "oneHand",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cajado",
+    "baseId": "staff"
+   }
   },
   {
    "id": "staff-of-the-python",
@@ -6414,7 +7578,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cajado",
+    "baseId": "staff"
+   }
   },
   {
    "id": "staff-of-the-woodlands",
@@ -6424,7 +7592,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cajado",
+    "baseId": "staff"
+   }
   },
   {
    "id": "staff-of-thunder-and-lightning",
@@ -6434,7 +7606,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cajado",
+    "baseId": "staff"
+   }
   },
   {
    "id": "staff-of-withering",
@@ -6444,7 +7620,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Cajado",
+    "baseId": "staff"
+   }
   },
   {
    "id": "stone-of-controlling-earth-elementals",
@@ -6452,7 +7632,10 @@
    "nome": "Pedra de controle dos elementais da terra",
    "categoria": "magico",
    "raridade": "rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "stone-of-good-luck-luckstone",
@@ -6460,7 +7643,10 @@
    "nome": "Pedra da boa sorte",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": true
+   "sintonia": true,
+   "naoIdentificado": {
+    "nome": "Pedra"
+   }
   },
   {
    "id": "string-10-feet",
@@ -6500,7 +7686,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada longa",
+    "baseId": "longsword"
+   }
   },
   {
    "id": "sword-of-life-stealing",
@@ -6510,7 +7700,17 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "rapier",
+     "scimitar",
+     "shortsword"
+    ]
+   }
   },
   {
    "id": "sword-of-sharpness",
@@ -6520,7 +7720,15 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "scimitar"
+    ]
+   }
   },
   {
    "id": "sword-of-wounding",
@@ -6530,7 +7738,17 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "rapier",
+     "scimitar",
+     "shortsword"
+    ]
+   }
   },
   {
    "id": "talisman-of-pure-good",
@@ -6540,7 +7758,11 @@
    "subtipo": "neck",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Talismã",
+    "baseId": "amulet"
+   }
   },
   {
    "id": "talisman-of-the-sphere",
@@ -6550,7 +7772,11 @@
    "subtipo": "neck",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Talismã",
+    "baseId": "amulet"
+   }
   },
   {
    "id": "talisman-of-ultimate-evil",
@@ -6560,7 +7786,11 @@
    "subtipo": "neck",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "neck"
+   "espaco": "neck",
+   "naoIdentificado": {
+    "nome": "Talismã",
+    "baseId": "amulet"
+   }
   },
   {
    "id": "tent-two-person",
@@ -6620,7 +7850,11 @@
    "nome": "Tomo de pensamento claro",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Livro",
+    "baseId": "book"
+   }
   },
   {
    "id": "tome-of-leadership-and-influence",
@@ -6628,7 +7862,11 @@
    "nome": "Tomo de liderança e influência",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Livro",
+    "baseId": "book"
+   }
   },
   {
    "id": "tome-of-understanding",
@@ -6636,7 +7874,11 @@
    "nome": "Tomo de compreensão",
    "categoria": "magico",
    "raridade": "very-rare",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Livro",
+    "baseId": "book"
+   }
   },
   {
    "id": "torch",
@@ -6708,7 +7950,11 @@
    "subtipo": "oneHand",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Tridente",
+    "baseId": "trident"
+   }
   },
   {
    "id": "universal-solvent",
@@ -6716,7 +7962,11 @@
    "nome": "Solvente universal",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Frasco",
+    "baseId": "vial"
+   }
   },
   {
    "id": "vestments",
@@ -6748,7 +7998,49 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Arma",
+    "bases": [
+     "battleaxe",
+     "blowgun",
+     "club",
+     "crossbow-hand",
+     "crossbow-heavy",
+     "crossbow-light",
+     "dagger",
+     "dart",
+     "flail",
+     "glaive",
+     "greataxe",
+     "greatclub",
+     "greatsword",
+     "halberd",
+     "handaxe",
+     "javelin",
+     "lance",
+     "light-hammer",
+     "longbow",
+     "longsword",
+     "mace",
+     "maul",
+     "morningstar",
+     "net",
+     "pike",
+     "quarterstaff",
+     "rapier",
+     "scimitar",
+     "shortbow",
+     "shortsword",
+     "sickle",
+     "sling",
+     "spear",
+     "trident",
+     "war-pick",
+     "warhammer",
+     "whip"
+    ]
+   }
   },
   {
    "id": "viol",
@@ -6771,7 +8063,15 @@
    "subtipo": "oneHand",
    "raridade": "legendary",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Espada",
+    "bases": [
+     "greatsword",
+     "longsword",
+     "scimitar"
+    ]
+   }
   },
   {
    "id": "wagon",
@@ -6807,7 +8107,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-enemy-detection",
@@ -6817,7 +8121,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-fear",
@@ -6827,7 +8135,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-fireballs",
@@ -6837,7 +8149,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-lightning-bolts",
@@ -6847,7 +8163,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-magic-detection",
@@ -6857,7 +8177,11 @@
    "subtipo": "oneHand",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-magic-missiles",
@@ -6867,7 +8191,11 @@
    "subtipo": "oneHand",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-paralysis",
@@ -6877,7 +8205,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-polymorph",
@@ -6887,7 +8219,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-secrets",
@@ -6897,7 +8233,11 @@
    "subtipo": "oneHand",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-the-war-mage-1",
@@ -6907,7 +8247,11 @@
    "subtipo": "oneHand",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-the-war-mage-2",
@@ -6917,7 +8261,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-the-war-mage-3",
@@ -6927,7 +8275,11 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-web",
@@ -6937,7 +8289,11 @@
    "subtipo": "oneHand",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "wand-of-wonder",
@@ -6947,7 +8303,11 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Varinha",
+    "baseId": "wand"
+   }
   },
   {
    "id": "war-pick",
@@ -7058,7 +8418,49 @@
    "subtipo": "oneHand",
    "raridade": "uncommon",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Arma",
+    "bases": [
+     "battleaxe",
+     "blowgun",
+     "club",
+     "crossbow-hand",
+     "crossbow-heavy",
+     "crossbow-light",
+     "dagger",
+     "dart",
+     "flail",
+     "glaive",
+     "greataxe",
+     "greatclub",
+     "greatsword",
+     "halberd",
+     "handaxe",
+     "javelin",
+     "lance",
+     "light-hammer",
+     "longbow",
+     "longsword",
+     "mace",
+     "maul",
+     "morningstar",
+     "net",
+     "pike",
+     "quarterstaff",
+     "rapier",
+     "scimitar",
+     "shortbow",
+     "shortsword",
+     "sickle",
+     "sling",
+     "spear",
+     "trident",
+     "war-pick",
+     "warhammer",
+     "whip"
+    ]
+   }
   },
   {
    "id": "weapon-2",
@@ -7068,7 +8470,49 @@
    "subtipo": "oneHand",
    "raridade": "rare",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Arma",
+    "bases": [
+     "battleaxe",
+     "blowgun",
+     "club",
+     "crossbow-hand",
+     "crossbow-heavy",
+     "crossbow-light",
+     "dagger",
+     "dart",
+     "flail",
+     "glaive",
+     "greataxe",
+     "greatclub",
+     "greatsword",
+     "halberd",
+     "handaxe",
+     "javelin",
+     "lance",
+     "light-hammer",
+     "longbow",
+     "longsword",
+     "mace",
+     "maul",
+     "morningstar",
+     "net",
+     "pike",
+     "quarterstaff",
+     "rapier",
+     "scimitar",
+     "shortbow",
+     "shortsword",
+     "sickle",
+     "sling",
+     "spear",
+     "trident",
+     "war-pick",
+     "warhammer",
+     "whip"
+    ]
+   }
   },
   {
    "id": "weapon-3",
@@ -7078,7 +8522,49 @@
    "subtipo": "oneHand",
    "raridade": "very-rare",
    "sintonia": false,
-   "espaco": "oneHand"
+   "espaco": "oneHand",
+   "naoIdentificado": {
+    "nome": "Arma",
+    "bases": [
+     "battleaxe",
+     "blowgun",
+     "club",
+     "crossbow-hand",
+     "crossbow-heavy",
+     "crossbow-light",
+     "dagger",
+     "dart",
+     "flail",
+     "glaive",
+     "greataxe",
+     "greatclub",
+     "greatsword",
+     "halberd",
+     "handaxe",
+     "javelin",
+     "lance",
+     "light-hammer",
+     "longbow",
+     "longsword",
+     "mace",
+     "maul",
+     "morningstar",
+     "net",
+     "pike",
+     "quarterstaff",
+     "rapier",
+     "scimitar",
+     "shortbow",
+     "shortsword",
+     "sickle",
+     "sling",
+     "spear",
+     "trident",
+     "war-pick",
+     "warhammer",
+     "whip"
+    ]
+   }
   },
   {
    "id": "weavers-tools",
@@ -7099,7 +8585,10 @@
    "nome": "Poço de muitos mundos",
    "categoria": "magico",
    "raridade": "legendary",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Tecido"
+   }
   },
   {
    "id": "whetstone",
@@ -7148,7 +8637,10 @@
    "nome": "Leque de vento",
    "categoria": "magico",
    "raridade": "uncommon",
-   "sintonia": false
+   "sintonia": false,
+   "naoIdentificado": {
+    "nome": "Leque"
+   }
   },
   {
    "id": "winged-boots",
@@ -7158,7 +8650,10 @@
    "subtipo": "feet",
    "raridade": "uncommon",
    "sintonia": true,
-   "espaco": "feet"
+   "espaco": "feet",
+   "naoIdentificado": {
+    "nome": "Botas"
+   }
   },
   {
    "id": "wings-of-flying",
@@ -7168,7 +8663,10 @@
    "subtipo": "shoulders",
    "raridade": "rare",
    "sintonia": true,
-   "espaco": "shoulders"
+   "espaco": "shoulders",
+   "naoIdentificado": {
+    "nome": "Capa"
+   }
   },
   {
    "id": "woodcarvers-tools",

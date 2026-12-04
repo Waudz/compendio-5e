@@ -150,7 +150,7 @@ describe("Compêndio unificado", () => {
       screen.queryByRole("button", { name: /^Criatura revelada / }),
     ).toBeNull();
   });
-  it("itens mágicos revelados ficam pesquisáveis sem liberar adição livre; os desconhecidos ficam fora", async () => {
+  it("o catálogo oficial de itens fica inteiro à disposição do jogador, mágicos inclusive (04/12/2026)", async () => {
     await mount(
       "jogador",
       api([
@@ -169,13 +169,13 @@ describe("Compêndio unificado", () => {
     expect(
       await screen.findByRole("button", { name: /^Anel de Invisibilidade/i }),
     ).toBeTruthy();
-    expect(jogadorPodeAdicionar("ring-of-invisibility")).toBe(false);
+    expect(jogadorPodeAdicionar("ring-of-invisibility")).toBe(true);
     fireEvent.change(screen.getByLabelText("Pesquisar no Compêndio"), {
       target: { value: "holy avenger" },
     });
-    expect(screen.getByTestId("compendio-vazio")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^Vingadora sagrada/i })).toBeTruthy();
   });
-  it("link direto restaurado não revela item mágico desconhecido", async () => {
+  it("link direto restaurado abre o item mágico do catálogo oficial", async () => {
     localStorage.setItem(
       storageKey({ user: me.id, campaign: "ca", device: "navegador" }),
       JSON.stringify({
@@ -197,10 +197,8 @@ describe("Compêndio unificado", () => {
         list: async () => ({ ok: true, data: [{ role: "jogador", campaign }] }),
       } as CampaignApi,
     });
-    expect(
-      await screen.findByText("Item não descoberto nesta campanha."),
-    ).toBeTruthy();
-    expect(screen.queryByText(/requires attunement/i)).toBeNull();
+    expect(await screen.findByRole("heading", { name: /Anel de Invisibilidade/i })).toBeTruthy();
+    expect(screen.queryByText("Item não descoberto nesta campanha.")).toBeNull();
   });
   it("atualiza o portador publicado quando a projeção é recarregada após uma transferência", async () => {
     const entry = row({

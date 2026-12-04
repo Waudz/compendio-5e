@@ -1,7 +1,10 @@
 // Ações de um item do inventário: detalhes, usar (consumir), transferir, alterar quantidade e excluir. Cada uma numa janela curta;
 // consumo e transferência são operações atômicas (o resultado vem do servidor), sem criar itens nem repetir o efeito.
 import { useEffect, useState } from "react";
-import { categoriaDoItemRotulo, raridadeRotulo, srdItem } from "../catalogue/srd-2014-items";
+import { categoriaDoItemRotulo, idDasRegras, raridadeRotulo, srdItem } from "../catalogue/srd-2014-items";
+import { bonusMagico, nomeIdentificado } from "../itens/identificacao";
+import { useCampaigns } from "../CampaignsContext";
+import { useConhecimento } from "../compendio/conhecimento";
 import { itemDaCampanha, nomeIndisponivel } from "../catalogue/campanha";
 import { itemSpec } from "../compendio/DetalheItem";
 import { ehGuiado } from "../fichas";
@@ -14,7 +17,7 @@ import { lerEstadoJogo } from "./estadoJogo";
 import { imagemDoItem } from "./imagensCatalogo";
 import { MOEDAS, type Carteira, type ChaveMoeda } from "../moedas/moedas";
 
-export const nomeDaInstancia = (i: InventoryEntry) => (typeof i.customName === "string" && i.customName ? i.customName : srdItem(i.itemId)?.nome ?? nomeIndisponivel(i.itemId));
+export const nomeDaInstancia = (i: InventoryEntry) => (typeof i.customName === "string" && i.customName ? i.customName : nomeIdentificado(i.itemId, i.baseItemId) ?? nomeIndisponivel(i.itemId));
 export const kg = (n: number) => `${n.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} kg`;
 
 /** Itens mundanos que se gastam ao usar (sem efeito automatizado no catálogo). */
@@ -45,7 +48,8 @@ export function DetalhesItem({ item, draft, onFechar, onOpenContent }: Comum & {
       {d?.peso != null && <><dt>Peso</dt><dd>{kg(d.peso)} cada · {kg(d.peso * item.quantity)} no total</dd></>}
       <dt>Situação</dt><dd>{item.equipped ? "Equipado" : "Guardado"}</dd>
     </dl>
-    {!oculto && infoDoItem(item.itemId).map(x => <p key={x}>{x}</p>)}
+    {!oculto && [...new Set([...infoDoItem(idDasRegras(item)), ...infoDoItem(item.itemId)])].map(x => <p key={x}>{x}</p>)}
+    {!oculto && bonusMagico(item.itemId) > 0 && <p>Bônus mágico +{bonusMagico(item.itemId)}</p>}
     {daMesa?.descricao && <p style={{ whiteSpace: "pre-wrap" }}>{daMesa.descricao}</p>}
     {concessoes.length > 0 && <p>Concede enquanto estiver no inventário: {concessoes.map(c => c.nome).join(", ")}.</p>}
   </Modal>;
@@ -127,6 +131,8 @@ export function TransferirMoedas({ carteira, ativas, campaignId, personagemId, o
 function useDestinos(campaignId: string | undefined, personagemId: string | undefined) {
   const registros = useRegistros();
   const [lista, setLista] = useState<{ id: string; nome: string }[] | null>(null), [erro, setErro] = useState<string | null>(null);
+  const { active } = useCampaigns(), conhecimento = useConhecimento();
+  const npcs = active?.role === "mestre" && campaignId ? conhecimento.items.filter(e => e.category === "npc" && e.characterSheet && e.id !== personagemId).map(e => ({ id: e.id, nome: `${e.title} (NPC)` })) : [];
   useEffect(() => {
     if (!registros || !campaignId) { setLista([]); return; }
     let vivo = true;
@@ -137,7 +143,7 @@ function useDestinos(campaignId: string | undefined, personagemId: string | unde
     });
     return () => { vivo = false; };
   }, [registros, campaignId, personagemId]);
-  return { lista, erro };
+  return { lista: lista && [...lista, ...npcs], erro };
 }
 
 export function TransferirItem({ item, campaignId, personagemId, onFechar, onTransferir }: Comum & { campaignId?: string; personagemId?: string; onTransferir: (destino: string, quantidade: number) => Promise<string | null> }) {
