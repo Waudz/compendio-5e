@@ -1185,3 +1185,12 @@ Branch `feat/fichas-consultas-inventario`, a partir de `e983544` (**PR #174 inte
 
 Todo NPC usa o mesmo cabeçalho (retrato, Editar, reticências). Com ficha, abre na aba Ficha (Ficha, Habilidades, Inventário, Identidade para criatura; abas da ficha de personagem para esse tipo); sem ficha, abre direto na Identidade, sem barra de abas. Adicionar ou remover a ficha troca as abas no mesmo registro. O jogador vê a mesma moldura só com a identidade autorizada.
 
+## RETOMAR AQUI — itens, identificação e loot (04/12/2026, branch `feat/itens-identificacao-loot`)
+
+**Antes disto:** o PR #170 foi integrado (`5c75a51`) e publicado em 27/11 (workflows "Publicar versão de testes" e E2E aprovados). A **0022 está aplicada em produção** (informado pelo responsável; **não reaplicar**).
+
+**Entregue (DEC-20261204):** 341 itens com apresentação não identificada; regras compartilhadas; aquisição, entrega, loot e transferência (inclusive para NPC com ficha de personagem); bônus +1 a +3 no cálculo. Testes: `src/itens/identificacao.test.ts`, `supabase/itens-0028.test.ts`.
+
+**Pendente:** aplicar a **0028** ([APLICAR-0028](APLICAR-0028.md)) com autorização.
+
+**Limitações:** NPC com ficha de criatura recebe itens por loot ou pela edição do próprio inventário, não por transferência direta de um personagem; o jogador não escolhe adquirir como não identificado; efeitos especiais do SRD seguem manuais.

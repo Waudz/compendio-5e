@@ -1214,6 +1214,7 @@ export function statistics2014(d: CharacterDraft) {
       (i) => i.armadura && i.armadura.categoria !== 'shield',
     ),
     shield = equipped.some((i) => i.armadura?.categoria === 'shield');
+  const bonusDoEscudo = Math.max(0, ...equipped.filter((i) => i.armadura?.categoria === 'shield').map((i) => i.bonusMagico ?? 0));
   let ac = 10 + dex;
   if (!armors.length) {
     if (d.classId === 'barbarian')
@@ -1227,9 +1228,9 @@ export function statistics2014(d: CharacterDraft) {
       ac = Math.max(ac, 13 + dex);
   } else {
     const a = armors[0].armadura!;
-    ac = a.ca + (a.somaDes ? Math.min(dex, a.maxDes ?? dex) : 0);
+    ac = a.ca + (a.somaDes ? Math.min(dex, a.maxDes ?? dex) : 0) + (armors[0].bonusMagico ?? 0);
   }
-  if (shield) ac += 2;
+  if (shield) ac += 2 + bonusDoEscudo;
   if (
     armors.length &&
     features2014(d).some((f) => f.id.includes('fighting-style-defense'))
@@ -1309,9 +1310,9 @@ export function statistics2014(d: CharacterDraft) {
       return {
         id: i.id,
         name: i.nome,
-        bonus: ability + (proficient ? prof : 0) + (archery ? 2 : 0),
+        bonus: ability + (proficient ? prof : 0) + (archery ? 2 : 0) + (i.bonusMagico ?? 0),
         damage: w.dano?.dado ?? '—',
-        damageBonus: ability,
+        damageBonus: ability + (i.bonusMagico ?? 0),
         proficient,
         heavyDisadvantage:
           race2014(d).race.size === 'Small' && w.propriedades.includes('heavy'),

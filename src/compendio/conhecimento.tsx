@@ -105,7 +105,7 @@ export type CodexLink = {
 export type NotificationFeed={items:(CodexAviso&{title:string;category:CodexCategoria})[];unread:number;discoveries:number};
 export type EdicaoVinculos = { referencias?:{token:string;data:EdicaoConhecimento}[]; estado?:{anterior:EstadoVitalidade;valor:EstadoVitalidade}; cargos?: { id: string; role: string }[]; remover: string[]; adicionar: { source: string | null; target: string | null; relation: NovoVinculo }[] };
 /** Aparência de um item ainda não identificado. `base` leva só o que é mundano (ataque, dano, CA). */
-export type Mascara = { nome: string; descricao?: string; peso?: number; base?: { categoria: string; arma?: unknown; armadura?: unknown }; baseItemId?: string };
+export type Mascara = { nome: string; descricao?: string; peso?: number; base?: { categoria: string; arma?: unknown; armadura?: unknown; imagem?: string }; baseItemId?: string; /** Entrega já identificada, só com a base (0028). */ identificado?: boolean };
 /** O que a gravação de uma Descoberta faz junto, na mesma transação (0027). */
 export type ExtraDeDescoberta = {
   coverType?: string | null;
@@ -123,6 +123,8 @@ export type VinculoDeDiario = { entryId: string; diaryId: string; entryTitle: st
 export interface CodexApi {
   /** Autoria, exemplar, imagens padrão, conhecimento de itens, identificação e sintonização (0027). Falso enquanto não aplicada. */
   itens?(): Promise<boolean>;
+  /** 0028: o jogador acrescenta itens mágicos; entrega e loot levam base e imagem. */
+  itensAbertos?(): Promise<boolean>;
   salvarDescoberta?(cid: string, id: string | null, version: number, data: EdicaoConhecimento, extra: ExtraDeDescoberta): Promise<string>;
   /** Entrega ou move o exemplar da Descoberta para um personagem ou NPC. */
   moverObjeto?(cid: string, entryId: string, destino: string, mask: Mascara | null, operation: string): Promise<void>;
@@ -329,6 +331,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       return conferir(r) as InventarioDeNpc & { encounterVersion: number };
     },
     itens: async () => { const r = await client.rpc("codex_items_capability"); return !r.error && r.data === true; },
+    itensAbertos: async () => { const r = await client.rpc("codex_open_items_capability"); return !r.error && r.data === true; },
     salvarDescoberta: async (cid, id, version, data, extra) => {
       const r = await client.rpc("codex_discovery_save", { p_campaign: cid, p_entry: id, p_version: version, p_data: data, p_extra: extra });
       gravacao0027(r);

@@ -1,5 +1,8 @@
 /** Loot dos encontros, o mesmo na página do encontro e na Iniciativa: escolher Descobertas na preparação e entregar ao inventário.
  *  A entrega é uma única operação no servidor (Descobertas, itens e moedas): o destinatário recebe e a linha fica coletada e distribuída. */
+import { apresentacaoNaoIdentificada, baseDoItem, mascaraDe, precisaDeBase, somenteBase } from '../itens/identificacao';
+import { SeletorBase } from '../itens/SeletorBase';
+import { useItensAbertos } from './dadosDaCampanha';
 import { useRef, useState } from 'react';
 import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
@@ -45,14 +48,21 @@ export function DistribuirLoot({ linha, nome, quantidade, encontroId, coleta }: 
   const alvos = [...identidades.items.filter(p => p.situacao !== 'npc').map(p => ({ id: p.id, nome: p.nome })),
     ...items.filter(e => e.category === 'npc').map(e => ({ id: e.id, nome: `${e.title} (NPC)` }))];
   const semNome = magico && (escolha ?? !(entry?.visible && entry.revealed?.includes('name')));
+  const abertos = useItensAbertos(), [escolhida, setBase] = useState('');
+  const doCatalogo = !!item && !!linha.itemId && !!apresentacaoNaoIdentificada(linha.itemId);
+  // definida na preparação do encontro, a base não é pedida de novo
+  const preparada = doCatalogo ? baseDoItem(linha.itemId!, linha.baseItemId) : undefined, base = preparada ?? escolhida;
+  const faltaBase = doCatalogo && precisaDeBase(linha.itemId!, base);
   const q = linha.descobertaId ? 1 : quantidade, cabe = Number.isInteger(q) && q >= 1 && q <= linha.quantidade - linha.distribuida && (!semNome || q <= 20);
   const entregar = async () => {
-    if (!active || !destino || !cabe || !coleta.pronto || !api?.distribuirLoot) return;
+    if (!active || !destino || !cabe || faltaBase || !coleta.pronto || !api?.distribuirLoot) return;
     setOcupado(true); setErro('');
     const chave = `${linha.id}:${destino}:${q}:${linha.distribuida}`;
     const operacao = pendentes.current.get(chave) ?? crypto.randomUUID();
     pendentes.current.set(chave, operacao);
-    const mask: Mascara | null = semNome ? { nome: nomeAparentePadrao(item?.nome ?? nome), ...(item?.peso != null ? { peso: item.peso } : {}) } : null;
+    const mask: Mascara | null = doCatalogo
+      ? (semNome ? mascaraDe(linha.itemId!, { base, comImagem: abertos }) : abertos ? somenteBase(linha.itemId!, base) : null)
+      : semNome ? { nome: nomeAparentePadrao(item?.nome ?? nome), ...(item?.peso != null ? { peso: item.peso } : {}) } : null;
     try {
       await api.distribuirLoot(active.campaign.id, { encontroId, linhaId: linha.id, destino, quantidade: q, mask, operacao, versao: coleta.versao() });
       pendentes.current.delete(chave); avisarRegistros(); avisarConhecimento();
@@ -61,8 +71,9 @@ export function DistribuirLoot({ linha, nome, quantidade, encontroId, coleta }: 
   };
   return <>
     <select aria-label={`Destinatário de ${nome}`} value={destino} onChange={e => setDestino(e.target.value)}><option value="">Entregar a…</option>{alvos.map(a => <option key={a.id} value={a.id}>{a.nome}</option>)}</select>
+    {doCatalogo && !preparada && <SeletorBase itemId={linha.itemId!} valor={escolhida} onChange={setBase} rotulo={`Base de ${nome}`} vazio="Base…"/>}
     {magico && <label className="check"><input type="checkbox" checked={semNome} onChange={e => setEscolha(e.target.checked)}/> Não identificado</label>}
-    <button type="button" className="btn-secondary" disabled={!destino || !cabe || ocupado || !coleta.pronto} aria-label={`Distribuir ${nome}`} onClick={() => void entregar()}>{ocupado ? 'Entregando…' : 'Distribuir'}</button>
+    <button type="button" className="btn-secondary" disabled={!destino || !cabe || faltaBase || ocupado || !coleta.pronto} aria-label={`Distribuir ${nome}`} onClick={() => void entregar()}>{ocupado ? 'Entregando…' : 'Distribuir'}</button>
     {!coleta.pronto && <small className="muted" role="status">Aguardando os encontros serem salvos.</small>}
     {erro && <Aviso erro t={erro}/>}
   </>;

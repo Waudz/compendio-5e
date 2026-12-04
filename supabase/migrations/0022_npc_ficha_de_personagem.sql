@@ -1,4 +1,4 @@
--- 0022 — PRONTA PARA APLICAR, ainda NÃO APLICADA. Requer 0001–0021. Aplicar em produção SOMENTE com autorização do responsável,
+-- 0022 — APLICADA EM PRODUÇÃO (27/11/2026). NÃO REAPLICAR. Requer 0001–0021. Aplicar em produção SOMENTE com autorização do responsável,
 -- seguindo docs/APLICAR-0022.md (diagnóstico antes e depois: supabase/preflight/0022_conferir.sql).
 -- Personagens e NPCs integrados (DEC-040 e DEC-041):
 --  1. Ficha de personagem em NPC do Compêndio, com o MESMO ID da página; um NPC tem no máximo uma ficha; só o mestre atual.

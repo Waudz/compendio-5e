@@ -266,12 +266,12 @@ try {
     const save = async (token, patch) => { const cur = await sheetOf(token); return api('/rest/v1/rpc/save_guided_character', {token, method: 'POST', body: {p_id: character.character_id, p_expected_revision: cur.revision, p_draft: {...cur.draft, ...patch, _protocolo: 2}}}); };
     checkpoint = 'sheet rules (0013) assertion 5';
     assert.ok((await save(p, {inventory: [item('longsword', 1)]})).ok, 'player can add mundane equipment');
-    assert.equal((await save(p, {inventory: [item('potion-of-healing-common', 1)]})).ok, false, '0027: common healing potion requires master grant');
-    assert.equal((await save(p, {inventory: [item('potion-of-climbing', 1)]})).ok, false, '0027: climbing potion requires master grant');
+    assert.ok((await save(p, {inventory: [item('longsword', 1), item('potion-of-healing-common', 1), {...item('weapon-1', 1), baseItemId: 'longsword'}]})).ok, '0028: any official item can be self-added, with its mundane base');
+    assert.equal((await sheetOf(m)).draft.inventory.find(i => i.itemId === 'weapon-1').baseItemId, 'longsword');
     checkpoint = 'sheet rules (0013) assertion 6';
-    assert.equal((await save(p, {inventory: [item('potion-of-healing-greater', 1)]})).ok, false);
+    assert.equal((await save(p, {inventory: [item('custom-campaign-only', 1)]})).ok, false, 'campaign creations still come from the master');
     checkpoint = 'sheet rules (0013) assertion 7';
-    assert.equal((await save(p, {inventory: [item('potion-of-healing-greater', 7), {...item('potion-of-healing-greater', -7), id: 'offset'}]})).ok, false, 'offsetting quantities must be refused');
+    assert.equal((await save(p, {inventory: [item('custom-campaign-only', 7), {...item('custom-campaign-only', -7), id: 'offset'}]})).ok, false, 'offsetting quantities must be refused');
     checkpoint = 'sheet rules (0013) assertion 8';
     await ok(`/rest/v1/notes?id=eq.${character.character_id}`, {token: p, method: 'PATCH', body: {meta: {guiado: true, identidadePublica: {settings: {imageUrl: null, title: 'OLD-SECRET', name: {mode: 'real'}, surname: {mode: 'hidden', customValue: 'HIDDEN-SECRET'}, race: {mode: 'hidden'}, characterClass: {mode: 'hidden'}, description: ''}, card: {imageUrl: null, title: '', name: null, surname: null, race: null, characterClass: null, description: ''}}}}});
     checkpoint = 'sheet rules (0013) assertion 9';
@@ -361,7 +361,6 @@ try {
   await check('vital state and inventory operations are atomic, idempotent and authorized (0014)', async () => {
     const id = character.character_id;
     const sheetOf = async token => (await ok(`/rest/v1/character_sheets?character_id=eq.${id}&select=draft,revision,vitals_version`, {token}))[0];
-    // 0027: magical consumables are supplied by the master, not self-granted by the player.
     const start = await sheetOf(m);
     await rpc('save_guided_character', m, {p_id: id, p_expected_revision: start.revision, p_draft: {...start.draft, _protocolo: 2, inventory: [{id: 'pocao', itemId: 'potion-of-healing-common', quantity: 2, equipped: false, origin: 'acquired'}]}});
     const before = await sheetOf(p);

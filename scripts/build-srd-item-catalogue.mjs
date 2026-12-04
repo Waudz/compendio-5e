@@ -11,6 +11,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+import { comNaoIdentificado } from './catalogo/nao-identificado.mjs';
 
 const [entrada, saidaArg = 'src/catalogue/data/srd-2014-items.json'] = process.argv.slice(2);
 if (!entrada) { console.error('Uso: node scripts/build-srd-item-catalogue.mjs <itens-srd2014.json> [saida]'); process.exit(1); }
@@ -24,13 +25,13 @@ const semPrefixo = (id) => {
 const bruto = JSON.parse(await readFile(resolve(entrada), 'utf8'));
 if (!Array.isArray(bruto.itens)) throw new Error('Arquivo sem lista de itens');
 
-const itens = bruto.itens.map((item) => {
+const itens = comNaoIdentificado(bruto.itens.map((item) => {
   const { id, efeitos: _efeitos, alias, pacote, ...resto } = item;
   const saida = { id: semPrefixo(id), ...resto };
   if (alias) saida.alias = alias.map(semPrefixo);
   if (pacote) saida.pacote = pacote.map((c) => ({ id: semPrefixo(c.id), qtd: c.qtd }));
   return saida;
-}).sort((a, b) => a.id.localeCompare(b.id));
+}).sort((a, b) => a.id.localeCompare(b.id)));
 
 const conteudo = JSON.stringify(itens);
 const documento = {

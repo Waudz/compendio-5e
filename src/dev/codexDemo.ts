@@ -249,6 +249,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       return master ? all : all.filter((d) => d.kind === "item" && read().some((e) => e.visible && e.definitionId === d.definitionId && e.category === d.kind && identified(e)));
     },
     bancoDeNpcs: async () => true,
+    itensAbertos: async () => true,
     vidas: async (cid) => { scope(cid); return master ? vidas() : []; },
     gravarVida: async (cid, noteId, patch, _operacao, version) => {
       check(); scope(cid);

@@ -110,12 +110,17 @@ export function srdItem(id: string): SrdItem | undefined {
 /** Qual definição dá os números do exemplar: a própria, quando tem arma ou armadura; senão a base mundana dele. */
 export function idDasRegras(e: { itemId: string; baseItemId?: string }): string {
   const d = srdItem(e.itemId);
-  return d?.arma || d?.armadura || !e.baseItemId ? e.itemId : srdItem(e.baseItemId) ? e.baseItemId : e.itemId;
+  if (d?.arma || d?.armadura) return e.itemId;
+  // item de base fixa vale mesmo em exemplares antigos, sem a base gravada
+  const base = e.baseItemId ?? d?.naoIdentificado?.baseId, b = base ? srdItem(base) : undefined;
+  return b && (e.baseItemId || b.arma || b.armadura) ? base! : e.itemId;
 }
-/** O item como as regras o enxergam: com base mundana, usa os números dela e o nome do próprio exemplar. */
-export function itemParaRegras(e: { itemId: string; baseItemId?: string }): SrdItem | undefined {
+/** O item como as regras o enxergam: com base mundana, usa os números dela e o nome do próprio exemplar. `bonusMagico`: +1 a +3. */
+export function itemParaRegras(e: { itemId: string; baseItemId?: string }): (SrdItem & { bonusMagico?: number }) | undefined {
   const id = idDasRegras(e), d = srdItem(id), proprio = id === e.itemId ? undefined : srdItem(e.itemId);
-  return d && proprio ? { ...d, nome: proprio.nome } : d;
+  if (!d || !proprio) return d;
+  const bonus = Number(/^(?:weapon|armor|shield|ammunition)-([123])$/.exec(proprio.id)?.[1] ?? 0);
+  return { ...d, nome: bonus ? `${d.nome} +${bonus}` : proprio.nome, ...(bonus ? { bonusMagico: bonus } : {}) };
 }
 /** Somente o catálogo global, sem as definições da campanha. */
 export function srdItemPadrao(id: string): SrdItem | undefined {

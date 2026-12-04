@@ -64,7 +64,7 @@ const salvar = (uid: string, id: string, revisao: number, draft: unknown) => sal
 const salvarAntigo = (uid: string, id: string, revisao: number, draft: unknown) => as(db, uid, "select * from public.save_guided_character($1, $2, $3::jsonb)", [id, revisao, JSON.stringify(draft)]);
 
 beforeAll(async () => { db = await boot();
-  // estes testes são sobre o consumo: a poção volta à lista livre só neste banco descartável (a 0027 a retirou)
+  // estes testes são sobre o consumo; a poção é livre desde a 0028
   await db.exec("insert into private_ficha.itens_livres(item_id) values ('potion-of-healing-common') on conflict do nothing");
   C = await mesa(db, U.ana, [U.bia, U.caio]); OUTRA = await mesa(db, U.dora, [U.caio]); });
 
@@ -196,7 +196,7 @@ describe("transferência atômica", () => {
     const para = await criar(U.caio, { name: "Lydia" });
     // o mestre entrega um item restrito, com uma magia presa a ele
     const f = await ler(de);
-    const anel = { ...item("anel", "ring-of-protection", 1, true), customName: "Anel do pai", identificado: false };
+    const anel = { ...item("anel", "custom-anel", 1, true), customName: "Anel do pai", identificado: false };
     const concedida = { id: "g", tipo: "magia", nome: "Luz", origem: "Anel", itemInstancia: "anel" };
     expect((await salvar(U.ana, de, f.revision, { ...f.draft, inventory: [...f.draft.inventory, anel], play: { concedidos: [concedida] } })).error).toBeUndefined();
 
@@ -211,9 +211,9 @@ describe("transferência atômica", () => {
     const origem = await ler(de), destino = await ler(para);
     expect(origem.draft.inventory.map(i => i.id)).toEqual(["a"]);
     expect(origem.draft.play!.concedidos).toEqual([]);
-    expect(destino.draft.inventory.filter(i => i.itemId === "ring-of-protection")).toEqual([{ ...anel, equipped: false }]);
+    expect(destino.draft.inventory.filter(i => i.itemId === "custom-anel")).toEqual([{ ...anel, equipped: false }]);
     expect(destino.draft.play!.concedidos).toEqual([concedida]);
-    expect(destino.draft.play!.historico![0]).toMatchObject({ texto: "Recebeu 1× {item} de Thorin", itemId: "ring-of-protection" });
+    expect(destino.draft.play!.historico![0]).toMatchObject({ texto: "Recebeu 1× {item} de Thorin", itemId: "custom-anel" });
     expect(origem.draft.play!.historico![0].texto).toBe("Enviou 1× {item} para Lydia");
     // o destinatário pode usar o item recebido (a guarda passa a reconhecê-lo), mas não multiplicá-lo
     expect((await salvar(U.caio, para, destino.revision, { ...destino.draft, inventory: destino.draft.inventory.map(i => i.id === "anel" ? { ...i, equipped: true } : i) })).error).toBeUndefined();

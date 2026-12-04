@@ -104,7 +104,7 @@ describe('monstros: pesquisa e filtros', () => {
 describe('itens na mesma interface genérica', () => {
   const q = (c: Parameters<typeof consultar<SrdItem>>[1]) => consultar(itens, c);
   it('são indexados de forma síncrona e mantêm a pesquisa por nome pt/en', () => {
-    expect(itens.itens).toHaveLength(578); expect(q({ texto: 'espada longa' })[0].id).toBe('longsword'); expect(q({ texto: 'longsword' })[0].id).toBe('longsword');
+    expect(itens.itens).toHaveLength(581); expect(q({ texto: 'espada longa' })[0].id).toBe('longsword'); expect(q({ texto: 'longsword' })[0].id).toBe('longsword');
   });
   it('filtros próprios de itens: categoria, raridade, tipo de arma, propriedade, armadura e sintonia', () => {
     expect(q({ filtros: { categoria: 'armadura' } })).toHaveLength(12); expect(q({ filtros: { raridade: 'legendary' } })).toHaveLength(42);

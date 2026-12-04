@@ -549,3 +549,13 @@ Prevalece sobre decisões anteriores em conflito.
 - **Revisão da etapa 2 (29/11/2026):** imagem desativada é um estado próprio, diferente da original. Distribuir uma Descoberta pelo loot é uma única operação no servidor, idempotente, e só aceita um exemplar sem outro dono. Cópias de encontros não levam Descobertas. O objeto de uma Descoberta nunca entra no catálogo conhecido.
 - **Loot e documentos (29/11/2026):** Encontros e Iniciativa usam o mesmo componente e a mesma operação para entregar Descobertas, itens e moedas. Identificação é só de item mágico; um documento é entregue como objeto físico com nome genérico, e o conteúdo segue o conhecimento da Descoberta.
 
+### DEC-20261204 — Itens, identificação e distribuição de loot (04/12/2026)
+
+Substitui, no que conflitar, o adiamento de identificação da DEC-20261130 e as regras anteriores de aquisição.
+
+- O catálogo oficial é inteiro consultável pelos jogadores, que acrescentam qualquer item ao próprio inventário (**identificado**). Entrega do mestre e loot de item mágico começam **não identificados**; o mestre pode escolher o contrário. Transferência preserva o estado; item mundano não tem identificação.
+- `naoIdentificado {nome, baseId | bases}` nos 341 itens com raridade (`scripts/catalogo/nao-identificado.mjs`); nada é duplicado. Genéricos (+1/+2/+3 e similares) pedem a base na aquisição; o nome identificado é "base +N". Escudo +1, +2 e +3 são registros próprios com base fixa de escudo; Armadura +N não aceita escudo (exemplares já gravados assim continuam valendo). A base de item genérico pode ser definida na preparação do encontro; se não for, é pedida na distribuição. O conhecimento de itens não é usado: a identificação existe só no exemplar.
+- Não identificado: nome neutro, imagem original, números só da base, sem raridade, propriedades ou sintonização. O próprio jogador identifica, sem aprovação.
+- Bônus automatizado apenas para Arma, Armadura e Munição +1/+2/+3; os demais efeitos ficam na mesa. Limite de três sintonizados mantido.
+- Regras num só lugar: `src/itens/identificacao.ts`.
+- **AFFiNE:** a substituição foi **abandonada definitivamente**. O AFFiNE continua como ferramenta de planejamento narrativo e as anotações do Compêndio ficam simples (nada mudou nelas nesta entrega).
