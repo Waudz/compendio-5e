@@ -98,11 +98,11 @@ describe("renúncia do jogador", () => {
     expect(depois.owner_id).toBe(mestre);
     expect(depois.draft).toEqual(antes.draft);
     const n = await nota(id);
-    expect(n).toMatchObject({ owner_id: mestre, visibility: "campaign", deleted_at: null, title: "Alcunha de Lyra" });
+    expect(n).toMatchObject({ owner_id: mestre, visibility: "campaign", deleted_at: null, title: "Lyra" });
     expect((n.meta as { identidadePublica: { card: Row; settings: Row } }).identidadePublica.card.race).toBeNull();   // privacidade por campo mantida
     expect(await situacao(id)).toBe("aguardando");
     expect(await situacoes(beto)).toContainEqual({ id, state: "aguardando" });                                        // sem dados do dono anterior
-    expect(await avisos(mestre)).toContainEqual({ kind: "renuncia", title: "Alcunha de Lyra", read_at: null });
+    expect(await avisos(mestre)).toContainEqual({ kind: "renuncia", title: "Lyra", read_at: null });
     expect(await avisos(ana)).toEqual([]);
     expect(await avisos(beto)).toEqual([]);
     expect((await criar(ana, "Nova"))).toBeTruthy();                                                                   // pode criar outro na hora
@@ -143,7 +143,7 @@ describe("decisões do mestre", () => {
     expect((await acao(mestre, id, "compendio", { revisoes: { [id]: 0 } })).error).toContain("conflito_de_revisao");
     expect((await acao(mestre, id, "compendio", { revisoes: { [id]: await revisao(id) } })).error).toBeUndefined();
     expect(await admin("select 1 from public.character_sheets where character_id=$1", [id])).toEqual([]);
-    expect(await nota(id)).toMatchObject({ deleted_at: null, visibility: "campaign", title: "Alcunha de Selva" });
+    expect(await nota(id)).toMatchObject({ deleted_at: null, visibility: "campaign", title: "Selva" });
     expect(((await chamar(mestre, "codex_links_for", campanha, id)).rows[0].r as Row[]).map(l => l.targetId)).toEqual([alvo]);
     expect(await situacao(id)).toBe("compendio");
     const [{ copia }] = await admin("select copia from private_ficha.ciclo_eventos where character_id=$1 and acao='compendio'", [id]) as { copia: { ficha: { draft: Row }; itens_vistos: string[] } }[];
@@ -189,7 +189,7 @@ describe("decisões do mestre", () => {
     expect(encontros.encontros[0].participantes[0]).toEqual({ id: "p1", nome: "Dain", quantidade: 1, pv: 13 });
     // nenhuma cópia recuperável: nem a do próprio ato; só o histórico (quem, quando, o quê, título) continua
     expect(await copias(id)).toEqual([{ acao: "excluir", tem: false, copia_expira_em: null }]);
-    expect((await admin("select acao, titulo, actor_id from private_ficha.ciclo_eventos where character_id=$1", [id]))).toEqual([{ acao: "excluir", titulo: "Alcunha de Dain", actor_id: mestre }]);
+    expect((await admin("select acao, titulo, actor_id from private_ficha.ciclo_eventos where character_id=$1", [id]))).toEqual([{ acao: "excluir", titulo: "Dain", actor_id: mestre }]);
     expect(await nota(id)).toMatchObject({ meta: {} });
     expect(await ondeAparece("História de Dain")).toEqual([]);
     expect(JSON.stringify([await nota(id), await admin("select * from private_ficha.ciclo_eventos where character_id=$1", [id])])).not.toContain("Descrição pública");   // resumo público derivado da ficha
@@ -242,7 +242,7 @@ describe("retenção das cópias", () => {
     expect((await acao(mestre, outro, "arquivar")).error).toBeUndefined();       // qualquer operação do ciclo também limpa
     expect(await copias(id)).toEqual([{ acao: "compendio", tem: false, copia_expira_em: null }]);
     expect(await ondeAparece("História de Prazo")).toEqual([]);
-    expect(await nota(id)).toMatchObject({ deleted_at: null, title: "Alcunha de Prazo" });   // o registro do Compêndio continua
+    expect(await nota(id)).toMatchObject({ deleted_at: null, title: "Prazo" });   // o registro do Compêndio continua
   });
 
   it("excluir depois de só no Compêndio apaga a cópia ainda no prazo; arquivar não tem prazo", async () => {
@@ -273,7 +273,7 @@ describe("transferência com aceite", () => {
     expect((await situacoes(ana)).some(x => x.id === id)).toBe(false);
     const ofertas = (await chamar(beto, "character_offers", campanha)).rows[0].r as Row[];
     expect(ofertas).toHaveLength(1);
-    expect(ofertas[0]).toMatchObject({ characterId: id, title: "Alcunha de Troca" });
+    expect(ofertas[0]).toMatchObject({ characterId: id, title: "Troca" });
     expect(JSON.stringify(ofertas)).not.toContain("História");
     expect((await chamar(ana, "character_offers", campanha)).rows[0].r).toEqual([]);
     const oferta = ofertas[0].id as string;
