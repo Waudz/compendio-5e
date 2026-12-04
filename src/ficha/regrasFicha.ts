@@ -173,3 +173,4 @@ export function caracteristicasDaFicha(draft: CharacterDraft, sheet: CharacterSh
   return out;
 }
 
+export const rotuloPropriedadeDaArma = (p: string) => PROPRIEDADE[p] ?? p;

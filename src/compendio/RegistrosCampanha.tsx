@@ -12,7 +12,7 @@ import { itemComImagem, SeletorDeCapa, useCapaPadrao } from "./imagensDaCampanha
 import { secoesDoItem } from "./ficha";
 import { itemSchema, type SrdItem } from "../catalogue/item-schema";
 import { avisarRegistros } from "../registrosStore";
-import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDoTipo, ROTULO_DO_PAPEL, tipoDaDescoberta, TIPOS_FISICOS, TIPOS_INFORMATIVOS, TIPO_PADRAO, type Papel } from "./tiposDescoberta";
+import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDoTipo, ROTULO_DO_PAPEL, tipoDaDescoberta, TIPOS_DOCUMENTO, TIPO_PADRAO, ehDocumento, rotuloDoTipo, type Papel } from "./tiposDescoberta";
 import { useUnsavedGuard } from "../unsaved";
 import { useContext, useEffect, useRef, useState } from "react";
 import { OrigemAbaContext } from "../abrirEmAba";
@@ -326,8 +326,9 @@ export function EditorConhecimento({
     // o tipo sempre tem um valor válido e decide se há posse; um valor antigo é mostrado com o nome atual sem ser regravado
     if (f.id === "type" && ehDescoberta) return <label key={f.id}>{f.label}
       <select aria-label={f.label} value={tipo} onChange={(e) => set(e.target.value)}>
-        <optgroup label="Objetos">{TIPOS_FISICOS.map((o) => <option key={o}>{o}</option>)}</optgroup>
-        <optgroup label="Informações">{TIPOS_INFORMATIVOS.map((o) => <option key={o}>{o}</option>)}</optgroup>
+        <optgroup label="Documentos">{TIPOS_DOCUMENTO.map((o) => <option key={o} value={o}>{rotuloDoTipo(o)}</option>)}</optgroup>
+        {/* registros de outros tipos, criados antes, continuam editáveis sem perder nada */}
+        {entry && !ehDocumento(tipo) && <optgroup label="Registro anterior"><option value={tipo}>{tipo}</option></optgroup>}
       </select>
       <small className="muted">{ehFisico(tipo) ? "É um objeto: a posse vem dos inventários, definida depois." : "É uma informação: não tem dono, peso nem quantidade."}</small></label>;
     if (f.long) return <CampoNarrativo key={f.id} label={f.label} value={value} maxLength={4000} onChange={set} rows={dados.rows.filter((r) => r.id !== entry?.id)} />;

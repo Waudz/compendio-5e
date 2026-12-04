@@ -155,7 +155,10 @@ describe("ficha de jogo", () => {
     const itens = within(screen.getByRole("region", { name: "Inventário do personagem" }));
     expect(itens.queryByText("Mochila")).toBeNull();
     fireEvent.click(itens.getByRole("button", { name: "Detalhes de Adaga" }));
-    expect(within(screen.getByRole("dialog", { name: "Adaga" })).getByRole("button", { name: "Abrir no Compêndio: Adaga" })).toBeTruthy();
+    const detalhes = within(screen.getByRole("dialog", { name: "Adaga" }));
+    expect(detalhes.queryByRole("button", { name: /Abrir no Compêndio/ })).toBeNull();
+    expect(detalhes.getByText("Dano")).toBeTruthy();
+    expect(detalhes.getByRole("button", { name: "Descartar" })).toBeTruthy();
     fireEvent.click(within(screen.getByRole("dialog", { name: "Adaga" })).getByRole("button", { name: "Fechar" }));
     fireEvent.click(screen.getByRole("button", { name: "Ver em grade" }));
     expect(document.querySelector(".ficha-itens.grade")).toBeTruthy();
@@ -598,11 +601,11 @@ describe("itens: usar, transferir e excluir", () => {
   it("excluir pede confirmação; cancelar mantém o item", async () => {
     await comInventario([{ id: "corda", itemId: "rope-hempen-50-feet", quantity: 1 }]);
     const nome = screen.getAllByRole("listitem").map(l => l.getAttribute("aria-label") ?? "").find(n => /Corda/.test(n))!;
-    acaoDoItem(nome, "Excluir");
+    acaoDoItem(nome, "Descartar");
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
     expect(screen.getByRole("listitem", { name: nome })).toBeTruthy();
-    acaoDoItem(nome, "Excluir");
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Excluir" }));
+    acaoDoItem(nome, "Descartar");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Descartar" }));
     expect(screen.queryByRole("listitem", { name: nome })).toBeNull();
     await salvou(() => expect(draftSalvo().inventory.some(i => i.id === "corda")).toBe(false));
   });

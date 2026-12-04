@@ -34,15 +34,15 @@ describe("loot na Iniciativa", () => {
     render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
     expect(screen.queryByRole("list")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Loot do combate (5 a distribuir)" }));
-    expect(linhaDe(/Anel/).getByRole("checkbox", { name: "Não identificado" })).toBeTruthy();
-    for (const nome of [/Carta/, /Tocha/, /peças de ouro/]) expect(linhaDe(nome).queryByRole("checkbox")).toBeNull();
+    expect(linhaDe(/Anel/).getByRole("radio", { name: "Não identificado" })).toBeTruthy();
+    for (const nome of [/Carta/, /Tocha/, /peças de ouro/]) expect(linhaDe(nome).queryByRole("radio")).toBeNull();
   });
   it("entrega partes diferentes a pessoas diferentes, com a versão dos encontros, e relê depois", async () => {
     render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
     fireEvent.click(screen.getByRole("button", { name: /Loot do combate/ }));
     const entregar = async (nome: RegExp, destino: string, quantidade?: string) => {
       const l = linhaDe(nome), antes = distribuirLoot.mock.calls.length;
-      if (quantidade) fireEvent.change(l.getByRole("textbox", { name: /Quantidade a mover/ }), { target: { value: quantidade } });
+      if (quantidade) fireEvent.change(l.getByRole("spinbutton", { name: /Quantidade a mover/ }), { target: { value: quantidade } });
       fireEvent.change(l.getByRole("combobox"), { target: { value: destino } });
       fireEvent.click(l.getByRole("button", { name: /^Distribuir / }));
       await waitFor(() => expect(distribuirLoot.mock.calls.length).toBe(antes + 1));

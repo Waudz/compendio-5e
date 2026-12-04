@@ -119,8 +119,16 @@ export type ExtraDeDescoberta = {
   attach?: { holder: string; instance: string };
 };
 export type ObjetoDeDescoberta = { objectId?: string; definitionId?: string; entryId: string; title: string; type?: string; coverType?: string; coverPath?: string; coverItem?: string; imagePath?: string; framing?: import("../imagem/enquadramento").Enquadramento };
+/** O documento como se lê: nunca traz as observações privadas do mestre. */
+export type Documento = { entryId: string; objectId?: string; definitionId?: string; title: string; type: string; content?: BlocoTexto[]; people?: Partial<Record<'author' | 'recipient' | 'creator', string>>;
+  coverType?: string; coverPath?: string; coverItem?: string; imagePath?: string; framing?: import("../imagem/enquadramento").Enquadramento; released: boolean; /** Nome de quem está com o exemplar, quando alguém está. */ owner?: string; /** Quem está com o exemplar (o jogador só vê os próprios personagens). */ holders: string[] };
 export type VinculoDeDiario = { entryId: string; diaryId: string; entryTitle: string; diaryTitle: string };
 export interface CodexApi {
+  /** Documentos legíveis por quem pergunta (0029): liberados, os que estão com os próprios personagens e, para o mestre, todos. */
+  documentos?(cid: string): Promise<Documento[] | null>;
+  liberarDocumento?(cid: string, entryId: string, liberado: boolean): Promise<void>;
+  /** O personagem pega um documento liberado e sem dono. */
+  pegarDocumento?(cid: string, entryId: string, characterId: string, operation: string): Promise<void>;
   /** Autoria, exemplar, imagens padrão, conhecimento de itens, identificação e sintonização (0027). Falso enquanto não aplicada. */
   itens?(): Promise<boolean>;
   /** 0028: o jogador acrescenta itens mágicos; entrega e loot levam base e imagem. */
@@ -340,6 +348,17 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     moverObjeto: async (cid, entry, destino, mask, operation) => gravacao0027(await client.rpc("codex_object_give", { p_campaign: cid, p_entry: entry, p_target: destino, p_mask: mask, p_operation: operation })),
     marcarObjeto: async (cid, entry, holder, instance) => gravacao0027(await client.rpc("codex_object_attach", { p_campaign: cid, p_entry: entry, p_holder: holder, p_instance: instance })),
     objetos: async (cid) => conferir(await client.rpc("codex_objects_for", { p_campaign: cid })) as ObjetoDeDescoberta[],
+    // sem a 0029 a função não existe: nulo mantém o comportamento anterior
+    documentos: async (cid) => { const r = await client.rpc("codex_documents", { p_campaign: cid }); return r.error ? null : (r.data as Documento[]); },
+    liberarDocumento: async (cid, entry, liberado) => semErro(await client.rpc("codex_document_release", { p_campaign: cid, p_entry: entry, p_released: liberado })),
+    pegarDocumento: async (cid, entry, character, operation) => {
+      const r = await client.rpc("codex_document_take", { p_campaign: cid, p_entry: entry, p_character: character, p_operation: operation });
+      const m = (r.error as { message?: string } | null)?.message ?? "";
+      if (m.includes("documento_com_outro_dono")) throw Error("Outro personagem está com este documento. Peça a transferência a quem o tem.");
+      if (m.includes("documento_nao_liberado")) throw Error("Este documento não está liberado.");
+      if (m.includes("objeto_inexistente")) throw Error("Este documento ainda não tem exemplar. Peça ao mestre.");
+      semErro(r);
+    },
     imagensPadrao: async (cid) => conferir(await client.rpc("codex_discovery_images", { p_campaign: cid })) as Record<string, string>,
     definirImagemPadrao: async (cid, tipo, imagem) => semErro(await client.rpc("codex_discovery_image_set", { p_campaign: cid, p_tipo: tipo, p_image: imagem })),
     distribuirLoot: async (cid, p) => {

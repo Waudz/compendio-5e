@@ -128,7 +128,7 @@ const grupos = {
     },
     {
       id: "descobertas",
-      nome: "Descobertas",
+      nome: "Documentos",
       descricao: "Mapas, documentos e artefatos",
       Icon: ScrollText,
     },

@@ -1,3 +1,4 @@
+import { pesoDoExemplar } from "../itens/exemplar";
 // Estado de jogo da ficha (D&D 5e 2014), em funções puras. Tudo é guardado no próprio `draft` (campos opcionais, sem migração) e não altera a
 // CONSTRUÇÃO do personagem: modificadores temporários, condições e usos são do jogo. Regras de dano, cura, morte, descanso, recarga e carga
 // seguem o Compêndio 1.0 (`js/jogo.js`, `js/recursos.js`, `js/personagem.js`); os cálculos de atributos continuam no motor `regras-2014`.
@@ -137,7 +138,7 @@ export const sentidosEspeciais = (tracos: readonly { index: string }[]) => (trac
 
 // ---------------------------------------------------------------- inventário
 export function pesoCarregado(draft: CharacterDraft): number {
-  return Math.round(draft.inventory.reduce((s, i) => s + (srdItem(i.itemId)?.peso ?? 0) * i.quantity, 0) * 100) / 100;
+  return Math.round(draft.inventory.reduce((s, i) => s + (pesoDoExemplar(i) ?? 0) * i.quantity, 0) * 100) / 100;
 }
 /** Como no Compêndio 1.0: Força × 7 kg. */
 export const capacidadeDeCarga = (forca: number) => forca * 7;

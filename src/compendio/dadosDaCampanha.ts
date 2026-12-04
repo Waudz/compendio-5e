@@ -7,7 +7,7 @@ import { useVersaoRegistros } from '../registrosStore';
 import { jogadorPodeAdicionar } from '../catalogue/disponibilidade';
 import { definirPadroesDaCampanha } from './imagensDescoberta';
 import { srdItem } from '../catalogue/srd-2014-items';
-import { EVENTO_CODEX, itemConhecido, useCodexApi, useConhecimento, type CodexApi, type ObjetoDeDescoberta } from './conhecimento';
+import { EVENTO_CODEX, itemConhecido, useCodexApi, useConhecimento, type CodexApi, type Documento, type ObjetoDeDescoberta } from './conhecimento';
 
 /** Consultas iguais feitas por várias telas ao mesmo tempo são uma só chamada. */
 const emVoo = new WeakMap<CodexApi, Map<string, Promise<unknown>>>();
@@ -94,3 +94,6 @@ const APARENCIAS: [RegExp, string][] = [
 ];
 /** Nome aparente sugerido a partir do tipo de objeto; o mestre pode trocar antes ou depois. */
 export const nomeAparentePadrao = (nome: string) => APARENCIAS.find(([r]) => r.test(nome))?.[1] ?? 'Item desconhecido';
+const SEM_DOCUMENTOS: Documento[] | null = null;
+/** Documentos que quem olha pode ler (0029). `null`: indisponível ou ainda carregando. */
+export function useDocumentos() { const api = useCodexApi(); return useDoBanco<Documento[] | null>('documentos', api?.documentos, SEM_DOCUMENTOS); }

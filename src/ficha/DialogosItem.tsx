@@ -1,24 +1,22 @@
 // Ações de um item do inventário: detalhes, usar (consumir), transferir, alterar quantidade e excluir. Cada uma numa janela curta;
 // consumo e transferência são operações atômicas (o resultado vem do servidor), sem criar itens nem repetir o efeito.
 import { useEffect, useState } from "react";
-import { categoriaDoItemRotulo, idDasRegras, raridadeRotulo, srdItem } from "../catalogue/srd-2014-items";
-import { bonusMagico, nomeIdentificado } from "../itens/identificacao";
+import { srdItem } from "../catalogue/srd-2014-items";
+import { nomeIdentificado } from "../itens/identificacao";
 import { useCampaigns } from "../CampaignsContext";
 import { useConhecimento } from "../compendio/conhecimento";
-import { itemDaCampanha, nomeIndisponivel } from "../catalogue/campanha";
-import { itemSpec } from "../compendio/DetalheItem";
+import { nomeIndisponivel } from "../catalogue/campanha";
 import { ehGuiado } from "../fichas";
 import { useRegistros } from "../RegistrosContext";
-import type { CharacterDraft, InventoryEntry } from "../rules/character-domain";
-import type { TabSpec } from "../workspace";
+import type { InventoryEntry } from "../rules/character-domain";
 import { Modal } from "../ui/Modal";
-import { infoDoItem } from "./infoItem";
-import { lerEstadoJogo } from "./estadoJogo";
 import { imagemDoItem } from "./imagensCatalogo";
+import { kg } from "../itens/exemplar";
+import { avisarSucesso } from "../ui/aviso";
 import { MOEDAS, type Carteira, type ChaveMoeda } from "../moedas/moedas";
 
 export const nomeDaInstancia = (i: InventoryEntry) => (typeof i.customName === "string" && i.customName ? i.customName : nomeIdentificado(i.itemId, i.baseItemId) ?? nomeIndisponivel(i.itemId));
-export const kg = (n: number) => `${n.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} kg`;
+export { kg };
 
 /** Itens mundanos que se gastam ao usar (sem efeito automatizado no catálogo). */
 const GASTAVEIS = new Set(["rations-1-day", "torch", "candle", "oil-flask", "acid-vial", "alchemists-fire-flask", "antitoxin-vial", "holy-water-flask", "poison-basic-vial", "block-of-incense", "chalk-1-piece", "paper-one-sheet", "parchment-one-sheet", "soap", "perfume-vial", "sealing-wax"]);
@@ -35,25 +33,6 @@ export function faixaDaFormula(formula: string): { min: number; max: number } | 
 }
 
 type Comum = { item: InventoryEntry; onFechar: () => void };
-
-export function DetalhesItem({ item, draft, onFechar, onOpenContent }: Comum & { draft: CharacterDraft; onOpenContent: (s: TabSpec) => void }) {
-  const d = srdItem(item.itemId), nome = nomeDaInstancia(item), daMesa = itemDaCampanha(item.itemId), oculto = !!daMesa?.mascara;
-  const concessoes = lerEstadoJogo(draft).concedidos.filter(c => c.itemInstancia === item.id);
-  return <Modal titulo={nome} onFechar={onFechar} sistema="sistema-dnd"
-    acoes={d && !oculto && <button type="button" className="btn-secondary" aria-label={`Abrir no Compêndio: ${nome}`} onClick={() => { onOpenContent(itemSpec(item.itemId, nome)); onFechar(); }}>Abrir no Compêndio</button>}>
-    {oculto && !daMesa?.documento && <p>Item não identificado</p>}
-    {d && !oculto && <p>{[categoriaDoItemRotulo(d.categoria), d.raridade !== "mundano" ? raridadeRotulo(d.raridade) : null, d.sintonia ? "requer sintonização" : null].filter(Boolean).join(" · ")}</p>}
-    <dl className="ficha-dados">
-      <dt>Quantidade</dt><dd>{item.quantity}</dd>
-      {d?.peso != null && <><dt>Peso</dt><dd>{kg(d.peso)} cada · {kg(d.peso * item.quantity)} no total</dd></>}
-      <dt>Situação</dt><dd>{item.equipped ? "Equipado" : "Guardado"}</dd>
-    </dl>
-    {!oculto && [...new Set([...infoDoItem(idDasRegras(item)), ...infoDoItem(item.itemId)])].map(x => <p key={x}>{x}</p>)}
-    {!oculto && bonusMagico(item.itemId) > 0 && <p>Bônus mágico +{bonusMagico(item.itemId)}</p>}
-    {daMesa?.descricao && <p style={{ whiteSpace: "pre-wrap" }}>{daMesa.descricao}</p>}
-    {concessoes.length > 0 && <p>Concede enquanto estiver no inventário: {concessoes.map(c => c.nome).join(", ")}.</p>}
-  </Modal>;
-}
 
 /** Cabeçalho das janelas de item: imagem, nome e o que importa. */
 function Resumo({ item, linhas }: { item: InventoryEntry; linhas: (string | null)[] }) {
@@ -155,7 +134,7 @@ export function TransferirItem({ item, campaignId, personagemId, onFechar, onTra
     setOcupado(true); setErro(null);
     const r = await onTransferir(destino, quantidade);
     setOcupado(false);
-    if (r) setErro(r); else onFechar();
+    if (r) setErro(r); else { avisarSucesso(`Transferido para ${lista?.find(p => p.id === destino)?.nome ?? 'o destinatário'}.`); onFechar(); }
   };
   const escolhido = lista?.find(p => p.id === destino)?.nome;
   return <Modal titulo={`Transferir ${nome}`} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd">
@@ -182,8 +161,8 @@ export function QuantidadeItem({ item, podeAumentar, onFechar, onDefinir }: Comu
 }
 
 export function ExcluirItem({ item, restrito, onFechar, onExcluir }: Comum & { restrito: boolean; onExcluir: () => void }) {
-  return <Modal titulo={`Excluir ${nomeDaInstancia(item)}?`} onFechar={onFechar} sistema="sistema-dnd"
-    acoes={<><button type="button" className="btn-secondary" data-foco onClick={onFechar}>Cancelar</button><button type="button" className="btn-secondary danger" onClick={() => { onExcluir(); onFechar(); }}>Excluir</button></>}>
+  return <Modal titulo={`Descartar ${nomeDaInstancia(item)}?`} onFechar={onFechar} sistema="sistema-dnd"
+    acoes={<><button type="button" className="btn-secondary" data-foco onClick={onFechar}>Cancelar</button><button type="button" className="btn-secondary danger" onClick={() => { onExcluir(); onFechar(); }}>Descartar</button></>}>
     <p>{item.quantity > 1 ? `As ${item.quantity} unidades saem` : "O item sai"} do inventário. A movimentação fica no histórico.</p>
     {restrito && <p>Este item só pode ser entregue de novo pelo mestre.</p>}
   </Modal>;

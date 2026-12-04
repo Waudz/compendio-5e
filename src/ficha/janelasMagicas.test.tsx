@@ -22,8 +22,8 @@ describe("identificar e sintonizar", () => {
   it("sintonizar mostra o limite, pede descanso separado e mantém a janela quando o servidor recusa", async () => {
     const fechar = vi.fn();
     render(<SintonizarItem nome="Manto" ativos={3} onSintonizar={async () => "Limite de 3 itens sintonizados."} onFechar={fechar}/>);
-    expect(screen.getByRole("dialog").textContent).toMatch(/diferente do usado para identificá-lo/);
-    expect(screen.getByRole("dialog").textContent).toMatch(/3 de 3/);
+    expect(screen.getByRole("dialog").textContent).toMatch(/descanso curto/);
+    expect(screen.getByRole("dialog").textContent).toMatch(/Limite de 3/);
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("button", { name: "Sintonizar" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/Limite de 3/);

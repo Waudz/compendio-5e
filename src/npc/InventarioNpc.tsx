@@ -1,19 +1,33 @@
 // Inventário de um NPC com ficha de criatura: pertence ao NPC (não ao modelo do Bestiário) e continua quando a ficha é trocada.
 // Só o mestre. Cada mudança é gravada com versão; a coleta de loot retira daqui por uma operação única no servidor (0025).
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PackageMinus, Send, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeftRight, BookOpen, BookOpenText, Info, PackageMinus, ScrollText, ShieldCheck, ShieldOff, Sparkles, Trash2 } from "lucide-react";
+import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
+import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
+import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
+import { PesquisaDeItens } from "../itens/PesquisaDeItens";
+import { JanelaDeBase } from "../itens/SeletorBase";
+import { Quantidade } from "../itens/Entrega";
+import { empilha } from "../itens/exemplar";
+import { baseDoItem, nomeIdentificado, precisaDeBase } from "../itens/identificacao";
+import { ImagemDoDocumento, LeitorDocumento, useDocumentoDoExemplar } from "../documentos/Leitor";
+import { AquisicaoDeDocumento, useDocumentosParaAdicionar } from "../documentos/AquisicaoDeDocumento";
+import type { Documento } from "../compendio/conhecimento";
+import { podeEquipar } from "../ficha/estadoJogo";
+import { ExcluirItem, podeUsar } from "../ficha/DialogosItem";
+import { idDasRegras } from "../catalogue/srd-2014-items";
+import { avisarSucesso } from "../ui/aviso";
+import { Modal } from "../ui/Modal";
+import type { AcaoDeMenu } from "../ui/MenuDeAcoes";
 import { useCampaigns } from "../CampaignsContext";
 import { EVENTO_CODEX, useCodexApi, type CodexApi } from "../compendio/conhecimento";
 import { useBancoDeItens } from "../compendio/dadosDaCampanha";
-import { AdicionarDescoberta, useExemplares } from "../compendio/exemplares";
+import { useExemplares } from "../compendio/exemplares";
 import { RegistrarDoInventario } from "../compendio/RegistrarComoDescoberta";
 import { registroSpec } from "../compendio/navegacao";
 import type { TabSpec } from "../workspace";
 import { useIdentidades } from "../compendio/consulta";
-import { aplicarDaCampanha, useDefinicoes } from "../compendio/definicoes";
-import { srdItem, srdItemFile } from "../catalogue/srd-2014-items";
-import { itemDaCampanha } from "../catalogue/campanha";
-import { normalizar } from "../catalogue/nucleo/busca";
+import { srdItem } from "../catalogue/srd-2014-items";
 import { CartaoMoedas } from "../moedas/CartaoMoedas";
 import { MOEDAS, type ChaveMoeda } from "../moedas/moedas";
 import { useMoedasDaCampanha } from "../RegistrosContext";
@@ -40,17 +54,18 @@ export function useBancoDeInventarioNpc(): boolean | null {
 
 export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId: string; nome: string; /** No encontro: cada linha ganha "Coletar". */ coleta?: ColetaNoEncontro; onOpenContent?: (s: TabSpec) => void }) {
   const bancoDeItens = useBancoDeItens(), exemplares = useExemplares();
-  const [adicionandoDescoberta, setAdicionandoDescoberta] = useState(false), [registrando, setRegistrando] = useState<ItemDeNpc>();
+  const [documentoAberto, setDocumentoAberto] = useState<Documento>(), [registrando, setRegistrando] = useState<ItemDeNpc>();
+  const [aberto, setAberto] = useState<{ tipo: "detalhes" | "transferir" | "descartar"; id: string }>(), [escolhendoBase, setEscolhendoBase] = useState<string>();
+  const documentos = useDocumentoDoExemplar(), paraAdicionar = useDocumentosParaAdicionar(true);
   const api = useCodexApi(), { active } = useCampaigns(), cid = active?.campaign.id, suportado = useBancoDeInventarioNpc();
-  const definicoes = useDefinicoes(), identidades = useIdentidades(), { ativas } = useMoedasDaCampanha(cid);
-  const [inv, setInv] = useState<InventarioDeNpc>(), [erro, setErro] = useState(""), [ocupado, setOcupado] = useState(false), [busca, setBusca] = useState(""), [destino, setDestino] = useState<Record<string, string>>({});
+  const identidades = useIdentidades(), { ativas } = useMoedasDaCampanha(cid);
+  const [inv, setInv] = useState<InventarioDeNpc>(), [erro, setErro] = useState(""), [ocupado, setOcupado] = useState(false);
   // a mesma operação é reaproveitada se a resposta se perder: o servidor não retira duas vezes
   const pendentes = useRef(new Map<string, string>());
   const operacaoDe = (chave: string) => { let op = pendentes.current.get(chave); if (!op) { op = crypto.randomUUID(); pendentes.current.set(chave, op); } return op; };
   const ler = useCallback(() => { if (suportado && api?.lerInventarioNpc && cid) void api.lerInventarioNpc(cid, noteId).then(setInv, e => setErro(e instanceof Error ? e.message : "Não foi possível ler o inventário.")); }, [api, cid, noteId, suportado]);
   useEffect(() => { setInv(undefined); ler(); window.addEventListener("focus", ler); window.addEventListener(EVENTO_CODEX, ler); return () => { window.removeEventListener("focus", ler); window.removeEventListener(EVENTO_CODEX, ler); }; }, [ler]);
-  const catalogo = useMemo(() => aplicarDaCampanha("item", srdItemFile().items, definicoes.lista), [definicoes.lista]);
-  const nomeDe = (i: ItemDeNpc) => exemplares.nome(i) || i.customName || catalogo.find(c => c.id === i.itemId)?.nome || srdItem(i.itemId)?.nome || i.itemId;
+  const nomeDe = (i: ItemDeNpc) => documentos.de(i)?.title || exemplares.nome(i) || i.customName || nomeIdentificado(i.itemId, i.baseItemId) || srdItem(i.itemId)?.nome || i.itemId;
   const executar = async (f: () => Promise<InventarioDeNpc>) => {
     setOcupado(true); setErro("");
     try { setInv(await f()); return true; }
@@ -59,7 +74,9 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
   };
   const gravar = (items: ItemDeNpc[], coins = inv!.coins) => executar(() => api!.salvarInventarioNpc!(cid!, noteId, inv!.version, items, coins));
   const entregar = async (chave: string, alvo: { item?: string; moeda?: ChaveMoeda }, quantidade: number, personagem: string) => {
-    if (await executar(() => api!.retirarDoNpc!(cid!, noteId, alvo, quantidade, operacaoDe(chave), personagem))) pendentes.current.delete(chave);
+    const ok = await executar(() => api!.retirarDoNpc!(cid!, noteId, alvo, quantidade, operacaoDe(chave), personagem));
+    if (ok) { pendentes.current.delete(chave); avisarSucesso(`Entregue a ${identidades.items.find(p => p.id === personagem)?.nome ?? "o personagem"}.`); }
+    return ok;
   };
   // retirada e recompensa são uma transação no servidor: ou as duas acontecem, ou nenhuma
   const coletar = async (chave: string, alvo: { item?: string; moeda?: ChaveMoeda }, quantidade: number, rotulo: string) => {
@@ -71,7 +88,31 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
 
   if (suportado === false) return <section className="ficha-bloco" aria-label={`Inventário de ${nome}`}><p className="muted">O inventário de NPCs aguarda a atualização 0025 do banco. Nada é perdido.</p></section>;
   if (!inv) return <p role="status">{erro || "Carregando inventário…"}</p>;
-  const termo = normalizar(busca.trim()), achados = termo ? catalogo.filter(c => normalizar(c.nome).includes(termo)).slice(0, 8) : [];
+  const atual = aberto && inv.items.find(i => i.id === aberto.id);
+  const trocar = (i: ItemDeNpc, patch: Partial<ItemDeNpc>) => void gravar(inv.items.map(x => (x.id === i.id ? { ...x, ...patch } : x)));
+  const equipar = (i: ItemDeNpc) => trocar(i, { equipped: !i.equipped });
+  const quantidadeDe = (i: ItemDeNpc, n: number) => trocar(i, { quantity: n });
+  const maisUm = (i: ItemDeNpc) => empilha(i) ? quantidadeDe(i, Math.min(9999, i.quantity + 1)) : void gravar([...inv.items, { id: crypto.randomUUID(), itemId: i.itemId, quantity: 1, equipped: false, origin: "acquired", ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}) }]);
+  const remover = (i: ItemDeNpc) => void gravar(inv.items.filter(x => x.id !== i.id));
+  const descartar = (i: ItemDeNpc) => setAberto({ tipo: "descartar", id: i.id });
+  const adicionar = (itemId: string, rotulo: string, base?: string) => {
+    if (precisaDeBase(itemId, base)) { setEscolhendoBase(itemId); return; }
+    const baseItemId = baseDoItem(itemId, base);
+    setEscolhendoBase(undefined);
+    void gravar([...inv.items, { id: crypto.randomUUID(), itemId, quantity: 1, equipped: false, origin: "acquired", ...(baseItemId ? { baseItemId } : {}) }]).then(ok => { if (ok) avisarSucesso(`Adicionado: ${rotulo}`); });
+  };
+  const acoes = (i: ItemDeNpc): AcaoDeMenu[] => {
+    const doc = documentos.de(i), descoberta = exemplares.descobertaDe(i);
+    return [
+      { rotulo: doc ? "Ler" : "Ver detalhes", icone: doc ? BookOpenText : Info, acao: () => setAberto({ tipo: "detalhes", id: i.id }) },
+      ...(!doc && descoberta && onOpenContent ? [{ rotulo: "Abrir descoberta", icone: BookOpen, acao: () => onOpenContent(registroSpec(descoberta.entryId, descoberta.title)) }] : []),
+      ...(!doc && !descoberta && bancoDeItens && onOpenContent ? [{ rotulo: "Registrar como descoberta", icone: ScrollText, acao: () => setRegistrando(i) }] : []),
+      ...(!doc && podeEquipar(idDasRegras(i)) ? [{ rotulo: i.equipped ? "Desequipar" : "Equipar", icone: i.equipped ? ShieldOff : ShieldCheck, acao: () => equipar(i) }] : []),
+      ...(!doc && podeUsar(i.itemId) ? [{ rotulo: "Usar", icone: Sparkles, acao: () => (i.quantity > 1 ? quantidadeDe(i, i.quantity - 1) : remover(i)) }] : []),
+      ...(personagens.length ? [{ rotulo: "Transferir", icone: ArrowLeftRight, acao: () => setAberto({ tipo: "transferir", id: i.id }) }] : []),
+      { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => descartar(i) },
+    ];
+  };
   const personagens = identidades.items.filter(p => p.id !== noteId && p.situacao !== "npc");
   const moedasComSaldo = MOEDAS.map(m => m.chave).filter(k => (inv.coins[k] ?? 0) > 0);
   return <section className="ficha-pilha inventario-npc" aria-label={`Inventário de ${nome}`}>
@@ -82,30 +123,37 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
         <button type="button" className="btn-secondary" disabled={ocupado || !coleta.pronto} onClick={() => void coletar(`moeda:${k}`, { moeda: k }, inv.coins[k]!, rotulo)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>; })}</ul>
       : <CartaoMoedas carteira={inv.coins} ativas={ativas} onDefinir={(k, n) => void gravar(inv.items, { ...inv.coins, [k]: n })}/>}
     {inv.items.length === 0 && (!coleta || !moedasComSaldo.length) && <p className="muted">Nenhum item.</p>}
-    <ul className="npc-itens">{inv.items.map(i => <li key={i.id} aria-label={nomeDe(i)}>
-      <span className="npc-item-nome">{exemplares.imagem(i, 40)}<strong>{nomeDe(i)}</strong> <small className="muted">×{i.quantity}{i.equipped ? " · equipado" : ""}{exemplares.oculto(i) && !itemDaCampanha(i.itemId)?.documento ? " · não identificado" : ""}</small></span>
-      {onOpenContent && exemplares.descobertaDe(i) && <button type="button" className="btn-link" aria-label={`Abrir descoberta: ${nomeDe(i)}`} onClick={() => { const d = exemplares.descobertaDe(i)!; onOpenContent(registroSpec(d.entryId, d.title)); }}>Abrir descoberta</button>}
-      {!coleta && bancoDeItens && onOpenContent && !exemplares.descobertaDe(i) && <button type="button" className="btn-link" aria-label={`Registrar como descoberta: ${nomeDe(i)}`} onClick={() => setRegistrando(i)}>Registrar como descoberta</button>}
-      {coleta
-        ? <button type="button" className="btn-secondary" disabled={ocupado || !coleta.pronto} onClick={() => void coletar(`item:${i.id}`, { item: i.id }, i.quantity, nomeDe(i))}><PackageMinus size={14} aria-hidden="true"/> Coletar</button>
-        : <span className="npc-item-acoes">
-          <input type="number" min={1} max={9999} aria-label={`Quantidade de ${nomeDe(i)}`} defaultValue={i.quantity} key={`${i.id}:${i.quantity}`} disabled={ocupado}
-            onBlur={e => { const n = Math.min(9999, Math.max(1, Math.trunc(Number(e.target.value)) || i.quantity)); if (n !== i.quantity) void gravar(inv.items.map(x => (x.id === i.id ? { ...x, quantity: n } : x))); }}/>
-          <label className="check"><input type="checkbox" checked={!!i.equipped} disabled={ocupado} onChange={e => void gravar(inv.items.map(x => (x.id === i.id ? { ...x, equipped: e.target.checked } : x)))}/> Equipado</label>
-          {personagens.length > 0 && <>
-            <select aria-label={`Entregar ${nomeDe(i)} a`} value={destino[i.id] ?? ""} onChange={e => setDestino(d => ({ ...d, [i.id]: e.target.value }))}><option value="">Entregar a…</option>{personagens.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>
-            <button type="button" className="btn-secondary" aria-label={`Entregar ${nomeDe(i)}`} disabled={ocupado || !destino[i.id]} onClick={() => void entregar(`entrega:${i.id}:${destino[i.id]}`, { item: i.id }, i.quantity, destino[i.id])}><Send size={14} aria-hidden="true"/></button>
-          </>}
-          <button type="button" className="btn-secondary danger" aria-label={`Remover ${nomeDe(i)}`} disabled={ocupado} onClick={() => { if (window.confirm(`Remover ${nomeDe(i)} do inventário de ${nome}?`)) void gravar(inv.items.filter(x => x.id !== i.id)); }}><Trash2 size={14} aria-hidden="true"/></button>
-        </span>}
-    </li>)}</ul>
-    {!coleta && bancoDeItens && <button type="button" className="btn-secondary" onClick={() => setAdicionandoDescoberta(true)}>Adicionar Descoberta</button>}
-    {adicionandoDescoberta && <AdicionarDescoberta holder={noteId} destinatario={nome} onFechar={() => { setAdicionandoDescoberta(false); ler(); }}/>}
-    {registrando && onOpenContent && <RegistrarDoInventario holder={noteId} instance={registrando.id} objectId={registrando.objectId} nome={nomeDe(registrando)} item={srdItem(registrando.itemId)} onFechar={() => { setRegistrando(undefined); ler(); }} onOpenContent={onOpenContent}/>}
+    <ul className="ficha-itens lista">{inv.items.map(i => {
+      const doc = documentos.de(i), rotulo = nomeDe(i), capa = exemplares.imagem(i), abrir = () => setAberto({ tipo: "detalhes", id: i.id });
+      return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} documento={doc?.type} acoes={coleta ? [] : acoes(i)} onAbrir={abrir}
+        imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : capa === undefined ? <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : capa}
+        acaoRapida={coleta
+          ? <button type="button" className="btn-secondary" disabled={ocupado || !coleta.pronto} onClick={() => void coletar(`item:${i.id}`, { item: i.id }, i.quantity, rotulo)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button>
+          : doc ? <button type="button" className="item-acao" aria-label={`Ler ${rotulo}`} onClick={abrir}>Ler</button>
+            : podeEquipar(idDasRegras(i)) ? <button type="button" className={"item-acao" + (i.equipped ? " ativa" : "")} aria-pressed={!!i.equipped} aria-label={i.equipped ? `Equipado: ${rotulo}` : `Equipar ${rotulo}`} disabled={ocupado} onClick={() => equipar(i)}>{i.equipped ? "Equipado" : "Equipar"}</button> : undefined}/>;
+    })}</ul>
     {!coleta && <div className="npc-adicionar">
-      <label>Adicionar item do catálogo<input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Nome do item…"/></label>
-      {achados.length > 0 && <ul className="npc-itens">{achados.map(c => <li key={c.id}><span>{c.nome}</span><button type="button" className="btn-secondary" disabled={ocupado || inv.items.length >= 200} aria-label={`Adicionar ${c.nome}`}
-        onClick={() => { setBusca(""); void gravar([...inv.items, { id: crypto.randomUUID(), itemId: c.id, quantity: 1, equipped: false, origin: "acquired" }]); }}>Adicionar</button></li>)}</ul>}
+      <PesquisaDeItens rotulo="Adicionar item ou documento" nomeDoCampo="Adicionar item do catálogo" permitido={() => true} documentos={paraAdicionar} rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar} onDocumento={setDocumentoAberto}/>
     </div>}
+    {escolhendoBase && <JanelaDeBase itemId={escolhendoBase} onEscolher={base => adicionar(escolhendoBase, srdItem(escolhendoBase)?.nome ?? escolhendoBase, base)} onFechar={() => setEscolhendoBase(undefined)}/>}
+    {documentoAberto && <AquisicaoDeDocumento doc={documentoAberto} destino={{ id: noteId, nome }} mestre onFechar={() => { setDocumentoAberto(undefined); ler(); }}/>}
+    {atual && aberto?.tipo === "detalhes" && <JanelaDoExemplar item={atual} nome={nomeDe(atual)} onFechar={() => setAberto(undefined)}
+      acoes={acoes(atual).filter(a => !["Ver detalhes", "Ler", "Abrir descoberta", "Registrar como descoberta"].includes(a.rotulo))}
+      documento={documentos.de(atual) && <LeitorDocumento doc={documentos.de(atual)!}/>}
+      quantidade={coleta || atual.objectId ? undefined : { menos: atual.quantity > 1 && !ocupado ? () => quantidadeDe(atual, atual.quantity - 1) : undefined, mais: ocupado ? undefined : () => maisUm(atual) }}/>}
+    {atual && aberto?.tipo === "transferir" && <TransferirDoNpc nome={nomeDe(atual)} maximo={atual.quantity} personagens={personagens} ocupado={ocupado} erro={erro} onFechar={() => setAberto(undefined)}
+      onTransferir={async (destino, q) => { if (await entregar(`entrega:${atual.id}:${destino}`, { item: atual.id }, q, destino)) setAberto(undefined); }}/>}
+    {atual && aberto?.tipo === "descartar" && <ExcluirItem item={{ ...atual, equipped: !!atual.equipped, origin: "acquired" }} restrito={false} onExcluir={() => remover(atual)} onFechar={() => setAberto(undefined)}/>}
+    {registrando && onOpenContent && <RegistrarDoInventario holder={noteId} instance={registrando.id} objectId={registrando.objectId} nome={nomeDe(registrando)} item={srdItem(registrando.itemId)} onFechar={() => { setRegistrando(undefined); ler(); }} onOpenContent={onOpenContent}/>}
   </section>;
+}
+
+function TransferirDoNpc({ nome, maximo, personagens, ocupado, erro, onTransferir, onFechar }: { nome: string; maximo: number; personagens: { id: string; nome: string }[]; ocupado: boolean; erro: string; onTransferir: (destino: string, quantidade: number) => void; onFechar: () => void }) {
+  const [destino, setDestino] = useState(""), [texto, setTexto] = useState("1"), n = Number(texto), valida = Number.isInteger(n) && n >= 1 && n <= maximo;
+  return <Modal titulo={`Transferir ${nome}`} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd"
+    acoes={<button type="button" className="btn-primary" disabled={!destino || !valida || ocupado} onClick={() => onTransferir(destino, n)}>{ocupado ? "Transferindo…" : "Transferir"}</button>}>
+    <label>Destinatário<select value={destino} onChange={e => setDestino(e.target.value)}><option value="">Escolher…</option>{personagens.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
+    {maximo > 1 && <div>Quantidade <Quantidade valor={texto} onChange={setTexto} max={maximo}/></div>}
+    {erro && <Aviso erro t={erro}/>}
+  </Modal>;
 }

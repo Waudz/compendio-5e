@@ -30,7 +30,8 @@ describe("campos por tipo de Descoberta", () => {
     for (const t of ["Livro", "Diário encontrado", "Documento"]) expect(papeisDoTipo(t)).toEqual(["author"]);
     for (const t of ["Mapa", "Artefato", "Item mágico", "Objeto relevante"]) expect(papeisDoTipo(t)).toEqual(["creator"]);
     for (const t of ["Pista", "Rumor", "Segredo"]) { expect(papeisDoTipo(t)).toEqual([]); expect(ehFisico(t)).toBe(false); }
-    expect(TIPOS_DESCOBERTA).toHaveLength(11);
+    expect(papeisDoTipo("Bilhete")).toEqual(["author", "recipient"]);
+    expect(TIPOS_DESCOBERTA).toHaveLength(12);
     expect(nomeDaRelacao("originates", "Naturalidade")).toBe("Nasceu em");
   });
 });

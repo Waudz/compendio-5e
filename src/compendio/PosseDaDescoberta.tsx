@@ -72,7 +72,7 @@ export function JanelaDePosse({ id, onFechar }: { id: string; onFechar: () => vo
           <button type="button" className="btn-secondary" onClick={() => setEntregando(true)}>{donos?.length ? 'Entregar a outro' : 'Entregar a um personagem'}</button>
           {entregando && <JanelaEntrega objeto={{ entryId: entry.id }} definitionId={objeto} nome={entry.title} nomeAparente={aparente === 'Descoberta sem nome' ? undefined : aparente} ocultoInicial={nomeOculto} onFechar={() => setEntregando(false)}/>}
         </> : <EntregarItem definitionId={objeto} nome={entry.title} nomeAparente={aparente === 'Descoberta sem nome' ? undefined : aparente} ocultoInicial={nomeOculto}/>}
-        <p className="muted">Para transferir ou retirar, use o inventário do personagem: a posse aqui acompanha sozinha. Entregar não revela a Descoberta nem propriedades.</p>
+        <p className="muted">Para transferir ou retirar, use o inventário do personagem: a posse aqui acompanha sozinha.</p>
         {entry.category === 'discovery' && api?.definirObjeto && <button type="button" className="btn-link" disabled={ocupado} onClick={() => { if (window.confirm('Desassociar o objeto? Ele continua nos inventários e a Descoberta é preservada.')) associar(null); }}>Desassociar o objeto</button>}
       </> : !banco || !api?.definirObjeto ? <p className="muted">A posse de uma Descoberta fica disponível depois da atualização 0026 do banco.</p> : <>
         <p>Esta Descoberta ainda não tem um objeto de inventário.</p>

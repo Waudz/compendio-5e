@@ -1,0 +1,53 @@
+/** Como um exemplar de inventário é apresentado: imagem, peso, números e descrição saem SEMPRE do registro original (catálogo,
+ *  definição da campanha ou aparência não identificada), com a base mundana completando o item mágico. Nada é copiado. */
+import { itemDaCampanha } from '../catalogue/campanha';
+import { idDasRegras, itemFacts, itemParaRegras, srdItem, srdItemsCatalogue } from '../catalogue/srd-2014-items';
+import { imagemDoItem } from '../ficha/imagensCatalogo';
+import { baseDoItem, bonusMagico, ehItemMagico } from './identificacao';
+import { dadosDaArma } from '../ficha/regrasFicha';
+
+export type ItemDoInventario = { id: string; itemId: string; quantity: number; baseItemId?: string; equipped?: boolean; attuned?: boolean; objectId?: string; customName?: unknown; description?: unknown };
+export const kg = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} kg`;
+const baseDo = (i: { itemId: string; baseItemId?: string }) => i.baseItemId ?? baseDoItem(i.itemId);
+export const imagemDoExemplar = (i: { itemId: string; baseItemId?: string }): string | null => { const base = baseDo(i); return imagemDoItem(i.itemId) ?? (base ? imagemDoItem(base) : null); };
+export function pesoDoExemplar(i: { itemId: string; baseItemId?: string }): number | undefined {
+  const base = baseDo(i);
+  return srdItem(i.itemId)?.peso ?? srdItem(idDasRegras(i))?.peso ?? (base ? srdItem(base)?.peso : undefined);
+}
+export const naoIdentificado = (i: { itemId: string }) => !!itemDaCampanha(i.itemId)?.mascara;
+
+/** Dano ou CA: o número que importa na mesa. */
+export function efeitoDoExemplar(i: { itemId: string; baseItemId?: string }): string | null {
+  const id = idDasRegras(i), d = srdItem(id); if (!d) return null;
+  const arma = dadosDaArma(id);
+  if (arma) return `${arma.dado}${arma.tipo ? ` ${arma.tipo}` : ''}`;
+  if (d.armadura) return d.armadura.categoria === 'shield' ? `+${d.armadura.ca} CA` : `CA ${d.armadura.ca}${d.armadura.somaDes ? ` + Des${d.armadura.maxDes != null ? ` (máx. ${d.armadura.maxDes})` : ''}` : ''}`;
+  return srdItem(i.itemId)?.cura ? `${srdItem(i.itemId)!.cura} PV` : null;
+}
+
+export function descricaoDoExemplar(i: ItemDoInventario): string {
+  const daMesa = itemDaCampanha(i.itemId);
+  if (daMesa?.mascara) return daMesa.descricao ?? '';
+  const propria = typeof i.description === 'string' ? i.description : '';
+  return [daMesa?.descricao ?? srdItemsCatalogue().definitions.find(d => d.ref.id === i.itemId)?.description ?? '', propria].filter(Boolean).join('\n\n');
+}
+
+/** Atributos de jogo, sem campo vazio nem repetido. Exemplar não identificado leva só o que é mundano. */
+export function atributosDoExemplar(i: ItemDoInventario): [string, string][] {
+  const proprio = srdItem(i.itemId), regras = itemParaRegras(i), oculto = naoIdentificado(i);
+  if (!proprio || !regras) return [];
+  const fatos: [string, string][] = [];
+  const porRotulo = new Map(itemFacts(regras));
+  if (!oculto) {
+    fatos.push(['Categoria', new Map(itemFacts(proprio)).get('Categoria')!]);
+    if (ehItemMagico(i.itemId)) fatos.push(['Raridade', new Map(itemFacts(proprio)).get('Raridade')!]);
+    else if (proprio.sintonia) fatos.push(['Requisito', 'Requer sintonização']);
+  }
+  for (const [rotulo, valor] of porRotulo) if (!['Categoria', 'Raridade', 'Peso', 'Custo', 'Lote'].includes(rotulo)) fatos.push([rotulo, valor]);
+  if (!oculto && bonusMagico(i.itemId)) fatos.push(['Bônus mágico', `+${bonusMagico(i.itemId)}`]);
+  if (!oculto && !porRotulo.has('Cura') && proprio.cura) fatos.push(['Cura', proprio.cura]);
+  return fatos;
+}
+
+/** Cada exemplar com estado próprio (não identificado, sintonizável, objeto único) é uma linha separada: nunca empilha. */
+export const empilha = (i: ItemDoInventario) => !i.objectId && !i.attuned && !naoIdentificado(i) && !srdItem(i.itemId)?.sintonia;

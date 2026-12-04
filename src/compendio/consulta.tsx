@@ -16,8 +16,8 @@ import {normalizar} from '../catalogue/nucleo/busca';
 import {semReferencias} from './referencias';
 import {rotuloTamanho,rotuloTipoCriatura} from '../catalogue/sistemas/dnd5e-2014/rotulos';
 import {formatarND} from '../catalogue/sistemas/dnd5e-2014/formatar';
-export const nomesCategoria:Record<string,string>={npc:'Personagens',character:'Personagens',monster:'Bestiário',location:'Locais',organization:'Organizações',discovery:'Descobertas',item:'Descobertas','catalog-item':'Itens'};
-export const nomesRegistro:Record<string,string>={npc:'NPC',character:'Aventureiro',monster:'Criatura',location:'Local',organization:'Organização',discovery:'Descoberta',item:'Item descoberto','catalog-item':'Item do catálogo'};
+export const nomesCategoria:Record<string,string>={npc:'Personagens',character:'Personagens',monster:'Bestiário',location:'Locais',organization:'Organizações',discovery:'Documentos',item:'Documentos','catalog-item':'Itens'};
+export const nomesRegistro:Record<string,string>={npc:'NPC',character:'Aventureiro',monster:'Criatura',location:'Local',organization:'Organização',discovery:'Documento',item:'Item descoberto','catalog-item':'Item do catálogo'};
 export type LinhaCompendio={/** Identificação curta mostrada sobre o retrato, na grade. */legenda?:string;/** Linha extra mostrada só na grade. */resumo?:string;/** Mostrada em linha própria sob o nome; nunca entra no subtítulo. */alcunha?:string|null;/** Substitui o rótulo do rodapé do cartão. */rodape?:string;/** Estado do personagem (PV, condições): espaço reservado para as próximas etapas. */estado?:import('react').ReactNode;id:string;title:string;subtitle:string;category:string;body:string;image?:string|null;spec:TabSpec;entry?:Conhecimento;pc?:Aventureiro;filter?:string;/** Ficha técnica acessível direto da lista (só o mestre). */ficha?:TabSpec};
 /** O que o clique abre: a ficha de criatura, quando quem olha a recebe (só o mestre); senão, o registro. */
 export const alvoDaLinha=(r:Pick<LinhaCompendio,'spec'|'ficha'>):TabSpec=>r.ficha??r.spec;

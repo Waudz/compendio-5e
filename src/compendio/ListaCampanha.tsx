@@ -22,7 +22,7 @@ import {useAbrirConsulta} from './ConsultaCarta';
 import type {TabSpec} from '../workspace';
 import type {CodexCategoria} from './conhecimento';
 const categories:Record<string,CodexCategoria>={personagens:'npc',monstros:'monster',locais:'location',organizacoes:'organization',descobertas:'discovery'};
-const labels:Record<string,string>={personagens:'Personagens',monstros:'Bestiário',locais:'Locais',organizacoes:'Organizações',descobertas:'Descobertas'};
+const labels:Record<string,string>={personagens:'Personagens',monstros:'Bestiário',locais:'Locais',organizacoes:'Organizações',descobertas:'Documentos'};
 type Preferences={query:string;view:'lista'|'grade';order:string;filter:string;limit?:number;saber?:FiltroDeConhecimento};const sessions=new WeakMap<object,Map<string,Preferences>>();
 export function ListaCampanha({category,onBack,onOpenContent}:{category:string;onBack:()=>void;onOpenContent:(s:TabSpec)=>void}){
  const previa=useModoJogador().ativa,{active}=useCampaigns(),{client,user}=useAuth(),data=useLinhasCampanha(),consultar=useAbrirConsulta(onOpenContent);

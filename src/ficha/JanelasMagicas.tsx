@@ -7,6 +7,7 @@ import { useCampaigns } from "../CampaignsContext";
 import { avisarConhecimento, useCodexApi } from "../compendio/conhecimento";
 import type { InventoryEntry } from "../rules/character-domain";
 import { LIMITE_SINTONIA } from "./inventarioAcoes";
+import "../itens/entrega.css";
 
 function Confirmacao({ titulo, explicacao, confirmo, acao, onFazer, onFechar }: {
   titulo: string; explicacao: React.ReactNode; confirmo: string; acao: string; onFazer: () => Promise<string | null>; onFechar: () => void;
@@ -22,24 +23,20 @@ function Confirmacao({ titulo, explicacao, confirmo, acao, onFazer, onFechar }: 
     <button type="button" className="btn-secondary" disabled={ocupado} onClick={onFechar}>Cancelar</button>
     <button type="button" className="btn-primary" disabled={!cumpri || ocupado} onClick={() => void fazer()}>{ocupado ? "Salvando…" : acao}</button></>}>
     {explicacao}
-    <label className="cd-check"><input type="checkbox" checked={cumpri} onChange={e => setCumpri(e.target.checked)}/> {confirmo}</label>
+    <label className="confirmacao-requisito"><input type="checkbox" checked={cumpri} onChange={e => setCumpri(e.target.checked)}/> {confirmo}</label>
     {erro && <p role="alert" className="notice err">{erro}</p>}
   </Modal>;
 }
 
 export function IdentificarItem({ nome, onIdentificar, onFechar }: { nome: string; onIdentificar: () => Promise<string | null>; onFechar: () => void }) {
   return <Confirmacao titulo={`Identificar ${nome}`} acao="Identificar" onFazer={onIdentificar} onFechar={onFechar}
-    explicacao={<><p>Para identificar um item mágico, o personagem precisa de uma destas opções:</p>
-      <ul><li>a magia <strong>Identificação</strong>; ou</li><li>um <strong>descanso curto</strong> dedicado a estudar o item, em contato com ele.</li></ul>
-      <p className="muted">Ao identificar, o nome e as propriedades deste exemplar são revelados e o item passa a ser conhecido pela campanha. Outras cópias continuam sem identificação.</p></>}
+    explicacao={<p>Requer a magia <strong>Identificação</strong> ou um <strong>descanso curto</strong> estudando o item.</p>}
     confirmo="Cumpri um dos requisitos"/>;
 }
 
 export function SintonizarItem({ nome, ativos, onSintonizar, onFechar }: { nome: string; ativos: number; onSintonizar: () => Promise<string | null>; onFechar: () => void }) {
   return <Confirmacao titulo={`Sintonizar ${nome}`} acao="Sintonizar" onFazer={onSintonizar} onFechar={onFechar}
-    explicacao={<><p>A sintonização exige um <strong>descanso curto</strong> dedicado ao item, diferente do usado para identificá-lo.</p>
-      <p>Alguns itens só aceitam certas criaturas (classe, raça ou alinhamento): confira a descrição antes.</p>
-      <p className="muted">Itens sintonizados: {ativos} de {LIMITE_SINTONIA}. Não é possível sintonizar duas cópias do mesmo item.</p></>}
+    explicacao={<p>Requer um <strong>descanso curto</strong> dedicado ao item; confira as restrições na descrição.{ativos >= LIMITE_SINTONIA && ` Limite de ${LIMITE_SINTONIA} itens atingido.`}</p>}
     confirmo="Cumpri o descanso curto e os requisitos do item"/>;
 }
 

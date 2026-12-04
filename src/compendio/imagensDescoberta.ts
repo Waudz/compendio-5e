@@ -12,7 +12,7 @@ import rumor from '../catalogue/data/descobertas/rumor.webp';
 import segredo from '../catalogue/data/descobertas/segredo.webp';
 import { slugDoTipo, TIPOS_DESCOBERTA } from './tiposDescoberta';
 
-const POR_SLUG: Record<string, string> = { artefato, carta, 'diario-encontrado': diario, documento, 'item-magico': itemMagico, livro, mapa, 'objeto-relevante': objeto, pista, rumor, segredo };
+const POR_SLUG: Record<string, string> = { artefato, bilhete: carta, carta, 'diario-encontrado': diario, documento, 'item-magico': itemMagico, livro, mapa, 'objeto-relevante': objeto, pista, rumor, segredo };
 export const imagemDoTipo = (tipo?: string): string | null => (tipo && POR_SLUG[slugDoTipo(tipo)]) || null;
 /** Marca de uma imagem desativada pela campanha ou pela própria Descoberta; diferente de "usa a original". */
 export const SEM_IMAGEM = 'nenhuma';
