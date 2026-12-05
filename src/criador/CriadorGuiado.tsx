@@ -1,3 +1,4 @@
+import { gravarFichaAtiva } from "../ficha/fichaAtiva";
 import { historiaComLugares, useLugaresDoPersonagem } from "../ficha/lugares";
 import { nomeDeExibicao } from "../rules/nome-exibicao";
 import { pertencesDaFicha, RECUSA_SEM_INVENTARIO, temPertences } from "../npc/pertences";
@@ -255,6 +256,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     try {
       const r = await repo.salvar({ id: idReal, existe, revisao, estado, somenteFicha, source: origem });
       const gravado = { ...estado.draft, id: r.id };
+      if (!mestre && !existe && !somenteFicha) gravarFichaAtiva(userId, campaignId, r.id);
       // personagem recém-criado: a naturalidade e a residência escolhidas viram vínculos (falha aqui não desfaz a ficha; a aba Identidade permite repetir)
       if (!existe && codex?.definirLugar && campaignId) {
         const escolhas = ([["originates", estado.draft.story?.naturalidadeLocal], ["resident", estado.draft.story?.residenciaLocal]] as const).filter(([, local]) => !!local);
@@ -285,7 +287,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       setMsg({ ok: false, t: `${texto} Suas alterações continuam na tela${guardou ? " e foram guardadas neste navegador" : ""}.` });
       return false;
     } finally { setSalvando(false); }
-  }, [salvando, sheet, draft, identity, repo, idReal, existe, revisao, somenteFicha, servidor, userId, campaignId, id, base, codex]);
+  }, [salvando, sheet, draft, identity, repo, idReal, existe, revisao, somenteFicha, servidor, userId, campaignId, id, base, codex, mestre]);
   // Proteção local contínua do rascunho: a aba pode ser desmontada ao alternar
   // para outro conteúdo sem que o usuário pressione Salvar. Nunca enviamos
   // essas alterações automaticamente ao servidor: restauração é explícita.
