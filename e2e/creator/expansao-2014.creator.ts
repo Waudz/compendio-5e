@@ -12,6 +12,7 @@ import {
   expectNoHorizontalOverflow,
   expectInsidePanel,
   openEditor,
+  gerenciarPersonagens,
 } from './helpers';
 async function checks(group: Locator, n: number, used = new Set<string>()) {
   let added = 0;
@@ -117,7 +118,7 @@ test('SRD 2014: Maga completa escolhas, origem, equipamento e reabre sem perder 
   const conjuracao = page.getByRole('region', { name: 'Conjuração', exact: true });
   await expect(conjuracao.getByRole('list', { name: 'Atributo, CD e ataque' })).toContainText(/INT\s*CD\s*13\s*Ataque/);
   await page.reload();
-  await navigate(page, 'Personagens');
+  await gerenciarPersonagens(page);
   await page.getByRole('button', { name: /^Maga 2014/ }).click();
   await expect(page.getByTestId('ficha-guiada-leitura')).toBeVisible();
   await abaDaFicha(page, 'Inventário').click();
@@ -196,7 +197,7 @@ test('atributos rolados/antigos reabrem intactos e não passam por compra de pon
     throw Error('Ficha sintética não encontrada.');
   });
   await page.reload();
-  await navigate(page, 'Personagens');
+  await gerenciarPersonagens(page);
   await page
     .getByRole('button', {
       name: /^Rolagens antigas/,
