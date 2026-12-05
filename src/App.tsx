@@ -24,7 +24,8 @@ import { ContextMenu, type MenuItem, type MenuState } from "./ContextMenu";
 import { useChromeHidden } from "./chromeHide";
 import { Mobile } from "./Mobile";
 import { NavItem } from "./NavItem";
-import { closeTabs, isPinned, navigate, openAoLado, openContentLink as openContent, otherNormalTabs, setPinned, type NavMode } from "./navigation";
+import { closeTabs, isPinned, navigate, openAoLado, openContentLink as openContent, otherNormalTabs, setPinned, type NavMode, abaDoRegistro, definirFichaDoJogador } from "./navigation";
+import { lerFichaAtiva } from "./ficha/fichaAtiva";
 import { UnsavedContext, useUnsavedRegistry } from "./unsaved";
 import { findTab } from "./workspace";
 import { consumirVoltar, EVENTO_FECHAR_TELA, pedirFicha, registrarAliasPersonagem } from "./voltarInterno";
@@ -147,6 +148,8 @@ function Workspace({ userId }: { userId: string }) {
     return prepareMove(model, a);   // recusa/ajusta movimentos (divisão com aba única)
   }, [model, unsaved.api]);
   // Navegação: o menu seleciona uma aba existente ou cria outra, sem substituir conteúdo aberto.
+  // o menu "Ficha" e as abas do mesmo personagem são um registro só (uma instância montada)
+  definirFichaDoJogador({ ficha: () => (active?.role === "jogador" && campaignId ? lerFichaAtiva(userId, campaignId) : null), modelo: () => modelRef.current });
   // O menu preserva abas; visit navega localmente; openContentLink só abre consultas explicitamente.
   // Depois de recarregar, a aba de um personagem criado nela (`criador:novo-…`) continua sendo a aba dele.
   const lembrarCriados = useCallback(() => model.visitNodes(n => {
@@ -272,8 +275,7 @@ function Workspace({ userId }: { userId: string }) {
     const id=origin??model.getActiveTabset()?.getSelectedNode()?.getId();
     if(!id)return;
     unsaved.api.guard([id],()=>{
-      let existing:TabNode|undefined;
-      model.visitNodes(n=>{if(n instanceof TabNode&&n.getId()!==id&&tabId(currentPage(n))===tabId(s))existing=n;});
+      const existing=abaDoRegistro(model,s,id);
       abrindo(s);
       if(existing){model.doAction(Actions.selectTab(existing.getId()));const g=existing.getParent();if(g)model.doAction(Actions.setActiveTabset(g.getId()));}
       else visitPage(model,id,s);

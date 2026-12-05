@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createModel, findTab, groupCount, groups, isColumnsOnly, moveToNewColumn } from "./workspace";
-import { navigate, openAoLado, openContentLink } from "./navigation";
+import { abaDoRegistro, definirFichaDoJogador, navigate, openAoLado, openContentLink, personagemEmOutraAba } from "./navigation";
+import { currentPage, historyOf, visitPage } from "./tabHistory";
 import { emptyLayout, openTab } from "./workspace";
 
 const ids = (m: ReturnType<typeof createModel>) => groups(m).map(g => g.getChildren().map(t => t.getId()));
@@ -74,3 +75,43 @@ describe("ficha de monstro no outro grupo (Iniciativa)", () => {
     expect(findTab(m, "monstro:goblin")!.getParent()).not.toBe(findTab(m, "secao:iniciativa")!.getParent());
   });
 });
+
+describe("o personagem ativo do jogador tem uma instância só", () => {
+  const ficha = { kind: "secao" as const, ref: "meus-personagens" };
+  const preparar = (ativa: string | null = "novo-1") => {
+    const m = createModel(emptyLayout());
+    definirFichaDoJogador({ ficha: () => ativa, modelo: () => m });
+    navigate(m, ficha);
+    visitPage(m, "secao:meus-personagens", { kind: "criador", ref: "novo-1" });   // criado a partir da própria Ficha
+    return m;
+  };
+  const paginas = (m: ReturnType<typeof createModel>) => groups(m).flatMap(g => g.getChildren().map(t => currentPage(findTab(m, t.getId())!).kind));
+
+  it("o menu Ficha reaproveita a aba do personagem, guardando o histórico", () => {
+    const m = preparar();
+    expect(navigate(m, ficha)).toEqual({ action: "selected", tabId: "secao:meus-personagens" });
+    expect(paginas(m)).toEqual(["secao"]);
+    expect(historyOf(findTab(m, "secao:meus-personagens")!).pages.map(p => p.kind)).toEqual(["secao", "criador", "secao"]);
+  });
+  it("com alteração pendente a aba é só selecionada; abrir o personagem de outro lugar foca a própria Ficha", () => {
+    const m = preparar();
+    navigate(m, ficha, "reuse", id => id === "criador:novo-1");
+    expect(paginas(m)).toEqual(["criador"]);
+    const n = preparar();
+    navigate(n, ficha);
+    expect(openContentLink(n, { kind: "ficha", ref: "novo-1" }, "secao:meus-personagens").action).toBe("selected");
+    expect(paginas(n)).toEqual(["secao"]);
+    expect(groupCount(n)).toBe(1);
+  });
+  it("outro personagem continua com a própria aba, e o mestre não é afetado", () => {
+    const m = preparar("novo-1");
+    navigate(m, ficha);
+    openContentLink(m, { kind: "ficha", ref: "outro" }, "secao:meus-personagens");
+    expect(paginas(m).sort()).toEqual(["ficha", "secao"]);
+    expect(personagemEmOutraAba("outro")).toBe(true);
+    expect(personagemEmOutraAba("novo-1")).toBe(false);
+    definirFichaDoJogador({ ficha: () => null, modelo: () => m });
+    expect(abaDoRegistro(m, { kind: "ficha", ref: "novo-1" })).toBeUndefined();
+  });
+});
+

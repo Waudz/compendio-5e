@@ -10,6 +10,7 @@ import { useFichas, useRegistros } from "../RegistrosContext";
 import { useVersaoRegistros } from "../registrosStore";
 import { listarPersonagens, type PersonagemCampanha } from "../personagensCampanha";
 import { FichaRoteada } from "../FichaRoteada";
+import { personagemEmOutraAba } from "../navigation";
 import { PersonagensPanel } from "../Personagens";
 import { Modal } from "../ui/Modal";
 import { useUnsaved } from "../unsaved";
@@ -43,7 +44,12 @@ export function MinhaFicha({ onOpenContent }: { onOpenContent: (s: TabSpec) => v
   const ativo = meus.find(p => p.id === lembrado) ?? [...meus].sort((a, b) => (b.atualizadoEm ?? "").localeCompare(a.atualizadoEm ?? ""))[0];
   if (ativo && lerFichaAtiva(uid, cid) !== ativo.id) gravarFichaAtiva(uid, cid, ativo.id);
   const criar = () => onOpenContent({ kind: "criador", ref: `novo-${crypto.randomUUID()}`, title: "Novo personagem" });
-  const escolher = (id: string) => unsaved.guard("all", () => { gravarFichaAtiva(uid, cid, id); setEscolhido(id); setGerenciando(false); });
+  const escolher = (id: string) => unsaved.guard("all", () => {
+    setGerenciando(false);
+    // já aberto numa aba própria: vai até ela, sem montar a mesma ficha aqui também
+    if (id !== ativo?.id && personagemEmOutraAba(id)) { onOpenContent({ kind: "ficha", ref: id, title: meus.find(p => p.id === id)?.nome }); return; }
+    gravarFichaAtiva(uid, cid, id); setEscolhido(id);
+  });
 
   return <div className="minha-ficha">
     <div className="minha-ficha-barra">

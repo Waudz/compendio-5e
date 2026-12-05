@@ -229,7 +229,10 @@ describe('criador guiado no celular', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));                       // salvo: volta sem confirmação
     await waitFor(() => expect(screen.queryByLabelText('Nome do personagem')).toBeNull());
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    expect(await screen.findByTestId('ficha-vazia')).toBeTruthy();   // sem servidor, o rascunho fica em "Gerenciar personagens"
+    // sem servidor, o personagem salvo neste navegador é a própria Ficha
+    expect(await screen.findByTestId('ficha-guiada-leitura')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Thorin' })).toBeTruthy();
+    expect(screen.queryByTestId('ficha-vazia')).toBeNull();
   });
 });
 
