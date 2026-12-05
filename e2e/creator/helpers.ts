@@ -17,10 +17,14 @@ export async function irEtapa(page: Page, nome: string) {
   } else await nav.getByRole('button', { name: new RegExp('^' + nome) }).click();
   await expect(page.locator('.etapas-conteudo').filter({ visible: true }).first()).toBeVisible();
 }
+export async function gerenciarPersonagens(page: Page) {
+  await navigate(page, 'Ficha');
+  await page.getByRole('button', { name: 'Gerenciar personagens', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Gerenciar personagens', exact: true })).toBeVisible();
+}
 export async function startCreator(page: Page) {
   await openDemo(page, 'jogador');
-  await navigate(page, 'Personagens');
-  await expect(page.getByRole('heading', { name: isMobile(page) ? 'Meus personagens' : 'Personagens', exact: true })).toBeVisible();
+  await gerenciarPersonagens(page);
   await page.getByRole('button', { name: 'Criar', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Criar aventureiro', exact: true }).click();
   await expect(nameField(page)).toBeVisible();
