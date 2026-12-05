@@ -2,7 +2,7 @@ import { CodexProvider, type CodexApi } from "./compendio/conhecimento";
 import { AventureirosContext } from "./AventureirosContext";
 import type { FonteAventureiros } from "./inicio";
 // Apoio aos testes (não é importado pelo app).
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { act } from "react";
 import App from "./App";
@@ -15,6 +15,8 @@ import type { ConfigCampanhaApi } from "./configCampanha";
 import type { FichasApi } from "./fichas";
 import type { RegistrosApi } from "./registros";
 import { RegistrosProvider } from "./RegistrosContext";
+import { minimalLayout, storageKey, VERSION } from "./persistence";
+import { defaultLayout } from "./workspace";
 
 /** localStorage em memória, com length/key como o real (necessário para a limpeza por prefixo). */
 export function memoryStorage() {
@@ -54,4 +56,18 @@ export async function renderApp(opts: { aventureiros?: FonteAventureiros; codex?
   const view = render(opts.codex ? <CodexProvider api={opts.codex}>{comFonte}</CodexProvider> : comFonte);
   if (opts.user !== null && opts.waitForMenu !== false) await screen.findByRole("navigation", { name: "Menu principal" });
   return { ...view, auth, api };
+}
+
+/** Abre a lista de personagens pelo menu: "Personagens" (mestre) ou "Ficha" → "Gerenciar personagens" (jogador). */
+export async function abrirListaDePersonagens() {
+  const menu = () => within(screen.getByRole("navigation", { name: "Menu principal" }));
+  const item = await waitFor(() => menu().queryByRole("button", { name: "Personagens" }) ?? menu().getByRole("button", { name: "Ficha" }));
+  const doJogador = item.textContent === "Ficha";
+  fireEvent.click(item);
+  if (doJogador && !screen.queryByRole("dialog", { name: "Gerenciar personagens" })) fireEvent.click(await screen.findByRole("button", { name: "Gerenciar personagens" }));
+}
+
+/** Espaço de trabalho salvo com a aba "Personagens" aberta (ex.: layout antigo do jogador, que não a tem mais no menu). */
+export function semearAbaDePersonagens(userId: string, campaignId = "ca") {
+  localStorage.setItem(storageKey({ user: userId, campaign: campaignId, device: "navegador" }), JSON.stringify({ version: VERSION, layout: minimalLayout(defaultLayout()) }));
 }

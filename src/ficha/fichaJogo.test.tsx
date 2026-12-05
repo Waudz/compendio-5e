@@ -9,7 +9,7 @@ import { activeKey } from "../CampaignsContext";
 import { configCampanhaEmMemoria } from "../configCampanha";
 import { fichasEmMemoria, novoBancoFichas, type BancoFichas } from "../fichasMemoria";
 import { registrosEmMemoria } from "../registrosMemoria";
-import { me, memoryStorage, other, renderApp } from "../testUtils";
+import { abrirListaDePersonagens, semearAbaDePersonagens, me, memoryStorage, other, renderApp } from "../testUtils";
 import type { CharacterDraft } from "../rules/character-domain";
 import { defaultPublicIdentity } from "../rules/public-identity";
 import { abaDoGesto } from "./FichaJogo";
@@ -49,7 +49,7 @@ const montar = async (user: User = me) => {
   localStorage.setItem(activeKey(user.id), "ca");
   return renderApp({ user, api: apiC(papel), registros: registrosEmMemoria(papel, user.id, [], registros as never), fichas: fichasEmMemoria(user.id, banco) });
 };
-const abrirLista = async () => { await waitFor(() => expect(menu().getByRole("button", { name: "Personagens" })).toBeTruthy()); fireEvent.click(menu().getByRole("button", { name: "Personagens" })); };
+const abrirLista = abrirListaDePersonagens;
 const abrirFicha = async (user: User = me) => {
   await montar(user); await abrirLista();
   fireEvent.click(await within(await screen.findByRole("region", { name: "Personagens da campanha" })).findByRole("button", { name: /^Thorin/ }));
@@ -334,7 +334,7 @@ describe("ficha de jogo", () => {
 
   it("outro jogador vê só a apresentação (nome, alcunha e o mesmo retrato), sem PV, CA, atributos ou inventário", async () => {
     await semear();
-    await montar(other); await abrirLista();
+    semearAbaDePersonagens(other.id); await montar(other);
     fireEvent.click(await screen.findByRole("button", { name: /^Thorin Escudo de Pedra/ }));
     const cartao = await screen.findByRole("dialog",{name:"Consulta do Compêndio"});
     expect(cartao.querySelector("img")?.getAttribute("src")).toBe(RETRATO);
@@ -350,7 +350,7 @@ describe("navegação da edição", () => {
   const entrarNaEdicao = async () => { fireEvent.click(screen.getByRole("button", { name: "Editar personagem" })); return screen.findByLabelText("Nome do personagem") as Promise<HTMLInputElement>; };
   const naFicha = async () => { await screen.findByTestId("ficha-guiada-leitura"); expect(editor()).toBeNull(); };
   const abasDoEspaco = () => [...document.querySelectorAll(".flexlayout__tabset_tabbar_inner .flexlayout__tab_button_content")].map(e => e.textContent?.replace(/\s*\(fixada\)$/, ""));
-  const reabrirPelaLista = async () => { fireEvent.click(menu().getByRole("button", { name: "Personagens" })); fireEvent.click(await within(await screen.findByRole("region", { name: "Personagens da campanha" })).findByRole("button", { name: /^Thorin/ })); };
+  const reabrirPelaLista = async () => { await abrirLista(); fireEvent.click(await within(await screen.findByRole("region", { name: "Personagens da campanha" })).findByRole("button", { name: /^Thorin/ })); };
 
   it("Cancelar sem alterações volta à ficha, mantendo a aba escolhida", async () => {
     await semear(); await abrirFicha(); irPara("Inventário");
@@ -400,8 +400,15 @@ describe("navegação da edição", () => {
     expect(editor()!.value).toBe("Pendente");
   });
 
+  it("o Editar do cabeçalho abre o editor completo também na aba Identidade; a edição rápida tem botão próprio", async () => {
+    await semear(); await abrirFicha(); irPara("Identidade");
+    expect(await screen.findByRole("button", { name: "Editar identidade" })).toBeTruthy();
+    expect((await entrarNaEdicao()).value).toBe("Thorin");
+    expect(screen.getByRole("radio", { name: "Nome e alcunha" })).toBeTruthy();
+  });
+
   it("abrir de novo pela lista de Personagens mostra a ficha, na mesma aba, sem descartar em silêncio", async () => {
-    await semear(); await abrirFicha();
+    await semear(); await abrirFicha(mestreUser);
     await entrarNaEdicao();
     await reabrirPelaLista();
     await naFicha();
@@ -509,7 +516,7 @@ describe("habilidades: filtros por ação, favoritos e detalhes sem perder a fic
     expect(await screen.findByTestId("ficha-guiada-leitura")).toBeTruthy();
     // cada grupo mantém a sua aba selecionada: a ficha de um lado, a magia do outro (a visibilidade real é conferida no Playwright)
     const selecionadas = [...document.querySelectorAll(".flexlayout__tab_button--selected .flexlayout__tab_button_content")].map(e => e.textContent?.replace(/\s*\(fixada\)$/, ""));
-    expect(selecionadas.sort()).toEqual(["Thorin"]);
+    expect(selecionadas.sort()).toEqual(["Ficha"]);
   });
 });
 

@@ -1,12 +1,14 @@
 // Ações de um item do inventário: detalhes, usar (consumir), transferir, alterar quantidade e excluir. Cada uma numa janela curta;
 // consumo e transferência são operações atômicas (o resultado vem do servidor), sem criar itens nem repetir o efeito.
+import { nomeDoRegistro } from "../rules/nome-exibicao";
+import { presentation } from "../rules/public-identity";
 import { useEffect, useState } from "react";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { nomeIdentificado } from "../itens/identificacao";
 import { useCampaigns } from "../CampaignsContext";
 import { useConhecimento } from "../compendio/conhecimento";
 import { nomeIndisponivel } from "../catalogue/campanha";
-import { ehGuiado } from "../fichas";
+import { cartaoPublico, ehGuiado } from "../fichas";
 import { useRegistros } from "../RegistrosContext";
 import type { InventoryEntry } from "../rules/character-domain";
 import { Modal } from "../ui/Modal";
@@ -111,14 +113,14 @@ function useDestinos(campaignId: string | undefined, personagemId: string | unde
   const registros = useRegistros();
   const [lista, setLista] = useState<{ id: string; nome: string }[] | null>(null), [erro, setErro] = useState<string | null>(null);
   const { active } = useCampaigns(), conhecimento = useConhecimento();
-  const npcs = active?.role === "mestre" && campaignId ? conhecimento.items.filter(e => e.category === "npc" && e.characterSheet && e.id !== personagemId).map(e => ({ id: e.id, nome: `${e.title} (NPC)` })) : [];
+  const npcs = active?.role === "mestre" && campaignId ? conhecimento.items.filter(e => e.category === "npc" && e.characterSheet && e.id !== personagemId).map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` })) : [];
   useEffect(() => {
     if (!registros || !campaignId) { setLista([]); return; }
     let vivo = true;
     void registros.list(campaignId, "character").then(r => {
       if (!vivo) return;
       if (!r.ok) { setErro(r.error); setLista([]); return; }
-      setLista(r.data.filter(x => x.id !== personagemId && ehGuiado(x.meta)).map(x => ({ id: x.id, nome: x.title })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")));
+      setLista(r.data.filter(x => x.id !== personagemId && ehGuiado(x.meta)).map(x => { const c = cartaoPublico(x.meta); return { id: x.id, nome: c ? presentation(c).nome : x.title }; }).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")));
     });
     return () => { vivo = false; };
   }, [registros, campaignId, personagemId]);

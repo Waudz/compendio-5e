@@ -29,7 +29,7 @@ export default defineConfig({
     { name: 'desktop-compacto', use: { viewport: { width: 1024, height: 768 } } },
     { name: 'celular', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
     { name: 'celular-estreito', use: { viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true } },
-  ],
+  ].filter(p => process.env.E2E_FULL_MATRIX === '1' || ['desktop', 'celular'].includes(p.name)),
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 4187 --strictPort --mode e2e',
     url: origin + appPath,

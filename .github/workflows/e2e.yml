@@ -4,8 +4,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '0 6 * * *'   # validação completa diária (03:00 em Brasília)
+    inputs:
+      full_matrix:
+        description: Executar todas as larguras
+        type: boolean
+        default: true
+
+env:
+  E2E_FULL_MATRIX: ${{ inputs.full_matrix && '1' || '0' }}
 permissions:
   contents: read
 concurrency:

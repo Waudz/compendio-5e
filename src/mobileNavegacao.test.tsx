@@ -126,10 +126,10 @@ describe("celular: Ficha do jogador", () => {
     localStorage.setItem(`compendio5e:ficha-recente:${me.id}:ca`, "p1");
     fireEvent.click(barra().getByRole("button", { name: "Ficha" })); await aguardarFicha("Lydia");
   });
-  it("sem personagem próprio, abre a lista de Personagens (e nunca a ficha alheia)", async () => {
+  it("sem personagem próprio, mostra o estado vazio (e nunca a ficha alheia)", async () => {
     await montar(jogador, [pc("p3", other.id, "Alheio", "2026-04-01T00:00:00Z", "campaign")]);
     fireEvent.click(barra().getByRole("button", { name: "Ficha" }));
-    await screen.findByRole("heading",{name:"Meus personagens"});
+    await screen.findByTestId("ficha-vazia");
     expect(screen.queryByLabelText("Nome")).toBeNull();
   });
 });

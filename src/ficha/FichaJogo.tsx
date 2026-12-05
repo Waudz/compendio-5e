@@ -1,6 +1,8 @@
 // Ficha de jogo (D&D 5e 2014): cabeçalho compartilhado e exatamente três abas (Ficha, Habilidades, Inventário), iguais no computador e no
 // celular. Os cálculos vêm do motor `regras-2014`; o que muda durante o jogo é guardado no próprio rascunho (`estadoJogo`). A aba, a
 // rolagem de cada aba e a exibição do inventário são lembradas nesta sessão do navegador, por personagem.
+import { useConhecimento } from "../compendio/conhecimento";
+import { apresentarNome } from "../rules/nome-exibicao";
 import { HeartPulse } from "lucide-react";
 import { useVidas } from "../npc/estado";
 import { JanelaDeEstado } from "../npc/ControleVital";
@@ -129,20 +131,23 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   const origem = origem2014(draft.backgroundId)?.nome ?? label2014(draft.backgroundId);
   const [editandoRetrato, setEditandoRetrato] = useState(false), [alterandoEstado, setAlterandoEstado] = useState(false), vidas = useVidas();
   const [encaixe, setEncaixe] = useState<HTMLElement | null>(null);
-  const nomeExibido = draft.name.trim() || "Personagem sem nome";
+  const nomeReal = draft.name.trim() || "Personagem sem nome";
+  // NPC: a identidade é a página dele no Compêndio
+  const npc = useConhecimento().items.find(e => e.id === personagemId && e.category === "npc");
+  const visto = npc ? apresentarNome(npc.title, npc.fields?.nickname, npc.fields?.nameDisplay) : apresentarNome(nomeReal, draft.nickname, draft.nameDisplay), nomeExibido = visto.nome;
   return <div ref={raiz} className="content ficha auth wide ficha-jogo sistema-dnd" data-testid="ficha-guiada-leitura" {...gesto}><div className="ficha-largura">
     <div className="eyebrow">FICHA DE PERSONAGEM · SRD 2014</div>
     <section className="ficha-cabecalho" aria-label="Resumo do personagem">
-      <CabecalhoFicha nome={nomeExibido} encaixe={aba === "identidade" ? setEncaixe : undefined}
+      <CabecalhoFicha nome={nomeExibido}
         retrato={<>{retratoValido(draft.portrait)
           // com imagem: tocar nela só amplia; trocar ou enquadrar é o botão separado
           ? <span className="ficha-retrato-caixa"><RetratoQuadrado tipo="personagem" tamanho={TAMANHO_RETRATO_FICHA} src={draft.portrait} ampliar={nomeExibido}/>
             <button type="button" className="ficha-retrato-editar" aria-label="Alterar retrato" title="Alterar retrato e enquadramento" onClick={() => setEditandoRetrato(true)}><Pencil size={12} aria-hidden="true"/></button></span>
           : <button type="button" className="ficha-retrato" aria-label="Alterar retrato" title="Alterar retrato" onClick={() => setEditandoRetrato(true)}><RetratoQuadrado tipo="personagem" tamanho={TAMANHO_RETRATO_FICHA} src={null}/></button>}</>}
-        linhas={<>{draft.nickname?.trim() && <p className="identidade-alcunha"><em>{draft.nickname.trim()}</em></p>}
+        linhas={<>{visto.alcunha && <p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}
           <p className="ficha-linha-origem">{[raca, label2014(draft.classId) + (subclasse ? ` (${label2014(subclasse)})` : ""), origem].join(" · ")}</p>
           <p className="ficha-linha-nivel">Nível {draft.level}</p></>}
-        acoes={aba === "identidade" ? undefined : <><button type="button" className="ficha-botao" aria-label="Editar personagem" onClick={onEditar}><Pencil size={13} aria-hidden="true"/> Editar</button>
+        acoes={<><button type="button" className="ficha-botao" aria-label="Editar personagem" onClick={onEditar}><Pencil size={13} aria-hidden="true"/> Editar</button>
           <MenuAcoes onEstado={podeConceder && personagemId && vidas.disponivel ? () => setAlterandoEstado(true) : undefined} nivel={{ maximo: draft.level >= 20, acao: onProgredir }} onRetrato={() => setEditandoRetrato(true)} ciclo={personagemId && !semCiclo && ciclo.disponivel ? (podeConceder ? { rotulo: "Gerenciar personagem", acao: () => ciclo.gerenciar(personagemId) } : { rotulo: "Excluir personagem", perigo: true, acao: () => ciclo.pedirRenuncia(personagemId) }) : undefined}/></>}/>
       <div className="ficha-numeros">
         <Indicador tipo="ca" rotulo="CA" valor={stats.ac + temp("ac")} extra={extra("ac")}/>
@@ -173,7 +178,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
       {aba === "ficha" && <AbaFicha {...propsAba} historia={historiaComLugares(draft.story ?? {}, lugares)}/>}
       {aba === "habilidades" && <AbaHabilidades {...propsAba} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
       {aba === "inventario" && <AbaInventario {...propsAba} usarItem={usarItem} transferir={transferir} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>}
-      {aba === "identidade" && <CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider>}
+      {aba === "identidade" && <><div className="ficha-acoes-encaixe ficha-identidade-acoes" ref={setEncaixe}/><CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider></>}
     </div>
     <p className="muted ficha-dado">Cálculos das regras SRD 5.1 (2014).</p>
   </div></div>;

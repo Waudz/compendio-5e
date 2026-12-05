@@ -1,5 +1,6 @@
 /** Carta narrativa de um registro. A mesma composição serve ao mestre, ao jogador e à prévia; o jogador e a prévia
  *  exibem exclusivamente o que veio na projeção do servidor. Criaturas nunca mostram estatísticas aqui. */
+import { apresentarNome } from '../rules/nome-exibicao';
 import { RotuloVital } from '../npc/ControleVital';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CircleHelp } from 'lucide-react';
@@ -127,8 +128,9 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const comPosse = mostrarPosse && descoberta && (privado ? temPosse(entry) && !!objetoDe(entry) : entry.category === 'item' || entry.category === 'discovery');
   const mapaSemImagem = tipo === 'Mapa' && !entry.imagePath;
   const mostrar = !!(items.some(e => (e.category === 'discovery' || e.category === 'item') && e.id !== entry.id && citaRegistro(e, entry.id)) || fatos.length || descricao || longos.length || textoHabitantes || secoes.length || definicao || links.length || (privado && entry.secret?.trim()) || comPosse || tipo === 'Mapa');
-  return <Carta trilha={trilha ?? nomesRegistro[entry.category]} topo={topo} acoes={acoes} nome={entry.title}
-    alcunha={apelido && apelido !== entry.title ? apelido : null} linha={linha || (criatura ? null : entry.category === 'npc' ? null : nomesRegistro[entry.category])}
+  const visto = entry.category === 'npc' ? apresentarNome(entry.title, apelido, entry.fields?.nameDisplay) : { nome: entry.title, alcunha: apelido && apelido !== entry.title ? apelido : null };
+  return <Carta trilha={trilha ?? nomesRegistro[entry.category]} topo={topo} acoes={acoes} nome={visto.nome}
+    alcunha={visto.alcunha} linha={linha || (criatura ? null : entry.category === 'npc' ? null : nomesRegistro[entry.category])}
     formato={entry.category === 'location' ? 'panorama' : entry.category === 'organization' ? 'simbolo' : 'retrato'}
     imagem={capaDoRegistro === null ? undefined : <ImagemRegistro entry={entry} tamanho={128} ampliar/>}>
     {(mostrar || !!estado) && <>

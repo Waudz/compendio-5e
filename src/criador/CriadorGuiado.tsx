@@ -1,3 +1,6 @@
+import { gravarFichaAtiva } from "../ficha/fichaAtiva";
+import { historiaComLugares, useLugaresDoPersonagem } from "../ficha/lugares";
+import { nomeDeExibicao } from "../rules/nome-exibicao";
 import { pertencesDaFicha, RECUSA_SEM_INVENTARIO, temPertences } from "../npc/pertences";
 import { avisarConhecimento, useCodexApi, useConhecimento } from "../compendio/conhecimento";
 
@@ -130,6 +133,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   const [metodo, setMetodo] = useState<Metodo>("point-buy"), [erroAtrib, setErroAtrib] = useState("");
   const [excluindo, setExcluindo] = useState(false);
 
+  const lugares = useLugaresDoPersonagem(existe ? idReal : undefined), [historiaTocada, setHistoriaTocada] = useState(false);
   const aplicarCarregado = (p: { id: string; draft: CharacterDraft; identity: PublicIdentity; revision: number | null; somenteFicha: boolean; npc?: boolean }) => {
     calcularFicha(p.draft);   // dado inválido/de outra versão falha aqui, não na tela
     setDraft(p.draft); setIdentity(p.identity); setIdReal(p.id); setExiste(true); setRevisao(p.revision); setSomenteFicha(p.somenteFicha); setDeNpc(!!p.npc);
@@ -137,7 +141,8 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     setMetodo(metodoPreservado(p.draft.baseAbilities, p.draft.abilityMethod));
     setBase(null); setSaida(null);
     if (p.id !== id) registrarAliasPersonagem(p.id, id);
-    registrarTitulo(id, p.draft.name.trim() || "Novo personagem"); registrarTitulo(p.id, p.draft.name.trim() || "Novo personagem");
+    const titulo = nomeDeExibicao(p.draft.name.trim(), p.draft.nickname, p.draft.nameDisplay) || "Novo personagem";
+    registrarTitulo(id, titulo); registrarTitulo(p.id, titulo);
   };
   useEffect(() => {
     let vivo = true; setCarga("carregando");
@@ -235,7 +240,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
 
   /** Último estado que falhou: o salvamento automático não insiste nele (só depois de nova mudança ou do botão de tentar de novo). */
   const falhou = useRef<string | null>(null);
-  const salvar = useCallback(async (automatico?: boolean): Promise<boolean> => {
+  const salvar = useCallback(async (automatico?: boolean, historia?: CharacterDraft["story"]): Promise<boolean> => {
     if (salvando) return false;
     if (!sheet || !draft.name.trim()) { setMsg({ ok: false, t: "Informe o nome e corrija os erros antes de salvar." }); return false; }
     if (draft.portrait && !retratoValido(draft.portrait)) { setMsg({ ok: false, t: "O endereço do retrato deve começar com https:// e não ter espaços." }); return false; }
@@ -243,13 +248,15 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     if (!somenteFicha && !apresentado.name && !apresentado.alias) { setMsg({ ok: false, t: "Na identidade pública, apresente ao menos o nome ou a alcunha." }); return false; }
     // personagem novo nasce com PV cheios; depois disso, PV só mudam por operação
     const novoMax = !existe ? maximoDe(draft) : null;
-    const estado = { draft: novoMax !== null && !existe ? { ...draft, currentHp: novoMax, temporaryHp: 0 } : draft, identity };
+    const comHistoria = historia ? { ...draft, story: historia } : draft;
+    const estado = { draft: novoMax !== null && !existe ? { ...comHistoria, currentHp: novoMax, temporaryHp: 0 } : comHistoria, identity };
     if (estado.draft !== draft) setDraft(estado.draft);
     const maxAnterior = existe && salvo ? maximoDe((JSON.parse(salvo) as { draft: CharacterDraft }).draft) : null;
     setSalvando(true);
     try {
       const r = await repo.salvar({ id: idReal, existe, revisao, estado, somenteFicha, source: origem });
       const gravado = { ...estado.draft, id: r.id };
+      if (!mestre && !existe && !somenteFicha) gravarFichaAtiva(userId, campaignId, r.id);
       // personagem recém-criado: a naturalidade e a residência escolhidas viram vínculos (falha aqui não desfaz a ficha; a aba Identidade permite repetir)
       if (!existe && codex?.definirLugar && campaignId) {
         const escolhas = ([["originates", estado.draft.story?.naturalidadeLocal], ["resident", estado.draft.story?.residenciaLocal]] as const).filter(([, local]) => !!local);
@@ -280,7 +287,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       setMsg({ ok: false, t: `${texto} Suas alterações continuam na tela${guardou ? " e foram guardadas neste navegador" : ""}.` });
       return false;
     } finally { setSalvando(false); }
-  }, [salvando, sheet, draft, identity, repo, idReal, existe, revisao, somenteFicha, servidor, userId, campaignId, id, base, codex]);
+  }, [salvando, sheet, draft, identity, repo, idReal, existe, revisao, somenteFicha, servidor, userId, campaignId, id, base, codex, mestre]);
   // Proteção local contínua do rascunho: a aba pode ser desmontada ao alternar
   // para outro conteúdo sem que o usuário pressione Salvar. Nunca enviamos
   // essas alterações automaticamente ao servidor: restauração é explícita.
@@ -323,7 +330,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   const marca = `edicao:${id}`, ignorarVoltar = useRef(false);
   const editar = () => {
     falhou.current = null;
-    setBase({ draft, identity }); setEtapa("identidade"); setVisualizando(false); setMsg(null);
+    setBase({ draft, identity }); setEtapa("identidade"); setHistoriaTocada(false); setVisualizando(false); setMsg(null);
     window.history.pushState({ ...window.history.state, compendioEdicao: marca }, "");   // o Voltar do navegador retorna à ficha
   };
   /** Retira do histórico a entrada criada ao editar, quando a saída foi por um botão da tela. */
@@ -344,7 +351,14 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     setBase(null); setVisualizando(true);
   };
   const cancelarEdicao = () => { if (alteradoNaEdicao) setSaida("cancelar"); else { consumirEntradaDoHistorico(); descartarEdicao(); } };
-  const salvarEdicao = async () => { if (await salvar()) { setSaida(null); consumirEntradaDoHistorico(); } };
+  const salvarEdicao = async () => {
+    let historia: CharacterDraft["story"];
+    // os vínculos (naturalidade, residência) vão primeiro: se o servidor recusar, nada é salvo
+    if (base && existe && historiaTocada) {
+      try { historia = await lugares.gravar(draft.story ?? {}); }
+      catch (e) { setMsg({ ok: false, t: e instanceof Error ? e.message : "Não foi possível salvar os vínculos. Nada foi alterado." }); return; }
+    }
+    if (await salvar(false, historia)) { setSaida(null); consumirEntradaDoHistorico(); } };
 
   const acoesDeSaida = useRef({ visualizando, base, cancelar: cancelarEdicao, alterado: alteradoNaEdicao });
   acoesDeSaida.current = { visualizando, base, cancelar: cancelarEdicao, alterado: alteradoNaEdicao };
@@ -411,6 +425,13 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     mudar({ ...draft, abilityMethod: m, baseAbilities: base, currentHp: modern2014(draft) ? sheet2014({ ...draft, baseAbilities: base, currentHp: 0 }).maxHp : maxHpBase(base.con) });
   };
 
+  // o editor completo mostra naturalidade e residência vindas dos vínculos, como a consulta
+  const draftDoEditor = base && !historiaTocada && lugares.lugares ? { ...draft, story: historiaComLugares(draft.story ?? {}, lugares.lugares) } : draft;
+  const mudarNoEditor = (novo: CharacterDraft) => {
+    if (novo.story !== draftDoEditor.story) { setHistoriaTocada(true); mudar(novo); }
+    else mudar({ ...novo, story: draft.story });
+  };
+
   const avisoConflito = conflito && <div className="notice err" role="alert" data-testid="aviso-conflito"><p>{ERRO_CONFLITO_REVISAO}</p><div className="row"><button type="button" className="btn-primary" onClick={() => void recarregarServidor()}>Carregar a versão atual</button><button type="button" className="btn-secondary" onClick={() => setConflito(false)}>Continuar editando</button></div></div>;
 
   // Subida de nível: fluxo próprio sobre a ficha atual; a confirmação grava com a revisão (como qualquer mudança da ficha).
@@ -463,7 +484,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     {!modern2014(draft)
       ? <Suspense fallback={<p role="status">Carregando opções de personagem…</p>}><p className="muted">Este personagem usa uma versão anterior das regras.</p><AtivarRegras2014 draft={draft} onChange={mudar}/></Suspense>
       : sheet && regras2014 ? <Suspense fallback={<p role="status">Carregando o criador…</p>}>
-        <AssistentePersonagem modo={base ? "editar" : "criar"} etapa={etapa} onEtapa={setEtapa} draft={draft} sheet={sheet} onChange={mudar} campaignId={campaignId} moedas={moedas} nomeRef={nameRef}
+        <AssistentePersonagem deNpc={deNpc} modo={base ? "editar" : "criar"} etapa={etapa} onEtapa={setEtapa} draft={draftDoEditor} sheet={sheet} onChange={mudarNoEditor} campaignId={campaignId} moedas={moedas} nomeRef={nameRef}
           metodo={metodo} onMetodo={trocarMetodo} onAtributo={alterarAtributo} erroAtributo={erroAtrib} onNivel={alterarNivel}
           identity={identity} onIdentity={x => { setIdentity(x); setMsg(null); }} origemPublica={origem} somenteFicha={somenteFicha}
           concluir={<button type="button" className="btn-primary" disabled={salvando} onClick={() => void salvarEdicao()}>{salvando ? "Salvando…" : "Salvar personagem"}</button>}/>

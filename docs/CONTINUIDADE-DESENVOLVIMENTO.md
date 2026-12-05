@@ -1202,3 +1202,10 @@ Todo NPC usa o mesmo cabeçalho (retrato, Editar, reticências). Com ficha, abre
 **Regras:** documento é Liberado ou Não liberado; qualquer chegada à ficha de um jogador libera para a campanha (NPC não); a posse é individual; nada revoga automaticamente; anotações do mestre nunca aparecem; sem níveis ou permissões individuais.
 
 **Pendente:** aplicar a **0029** ([APLICAR-0029](APLICAR-0029.md)) com autorização; a seção Enciclopédia ainda não existe (a leitura fica em Compêndio › Documentos); a demonstração não executa entrega para ficha de jogador.
+
+## Catálogo, ficha, identidade e navegação (branch `feat/catalogo-identidade-navegacao`, 04/12/2026)
+
+- **Descrições de itens**: `src/catalogue/data/srd-2014-item-descriptions.json` (498 de 581), tradução e adaptação do SRD 5.1 (CC BY 4.0), medidas em metros. `descricaoDoItem` é a única fonte; os 83 mundanos sem texto no SRD mantêm o resumo estruturado. Mudou texto: atualizar `count` e `sha256` do arquivo.
+- **Editar personagem**: o botão do cabeçalho abre sempre o editor completo; a aba Identidade tem "Editar identidade".
+- **Nome ou alcunha**: regra única em `src/rules/nome-exibicao.ts` (padrão: nome). Preferência em `draft.nameDisplay` e, nos NPCs, `codex.fields.nameDisplay`. Migração **0030 não aplicada** (`docs/APLICAR-0030.md`).
+- **Ficha do jogador**: `src/ficha/MinhaFicha.tsx` (seção `meus-personagens`, título "Ficha") no computador e no celular, com troca de personagem e "Gerenciar personagens". A página Personagens continua sendo a do mestre.

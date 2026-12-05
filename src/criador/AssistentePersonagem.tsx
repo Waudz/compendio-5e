@@ -40,7 +40,7 @@ export type PropsAssistente = {
   metodo: MetodoAtributos; onMetodo: (m: MetodoAtributos) => void; onAtributo: (a: typeof ABILITY_ORDER[number], valor: number) => void; erroAtributo: string;
   onNivel: (n: number) => void;
   identity: PublicIdentity; onIdentity: (i: PublicIdentity) => void; origemPublica: SheetPublicSource; somenteFicha: boolean;
-  /** Botão final da criação (salvar). */ concluir?: ReactNode;
+  /** Botão final da criação (salvar). */ concluir?: ReactNode; /** Ficha de NPC. */ deNpc?: boolean;
 };
 
 export function AssistentePersonagem(p: PropsAssistente) {
@@ -86,7 +86,7 @@ function Escolhas({ draft, onChange, etapa }: { draft: CharacterDraft; onChange:
 function EtapaIdentidade(p: PropsAssistente) {
   return <>
     <Titulo ajuda="O nome é a única informação obrigatória para salvar.">Identidade</Titulo>
-    <FormularioIdentidade draft={p.draft} onDraft={p.onChange} identity={p.identity} onIdentity={p.onIdentity} origem={p.origemPublica} somenteFicha={p.somenteFicha} campaignId={p.campaignId} nomeRef={p.nomeRef}/>
+    <FormularioIdentidade draft={p.draft} onDraft={p.onChange} identity={p.identity} onIdentity={p.onIdentity} origem={p.origemPublica} somenteFicha={p.somenteFicha} campaignId={p.campaignId} nomeRef={p.nomeRef} semExibicao={p.deNpc}/>
   </>;
 }
 

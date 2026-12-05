@@ -1,3 +1,4 @@
+import { apresentarNome, nomeDoRegistro } from "./rules/nome-exibicao";
 import { FichaDoNpc } from "./npc/FichaDoNpc";
 import { EstadoNoCartao } from "./npc/EstadoNoCartao";
 import { useBancoDeNpcs, useFichasComNpcs, useVidas } from "./npc/estado";
@@ -77,6 +78,10 @@ const lerVisao = (userId: string | null): Visao => { try { return localStorage.g
 type LinhaDePersonagem = LinhaCompendio & { busca: string; situacaoDaLinha: Exclude<Situacao, "todos">; npc: boolean; personagem?: PersonagemCampanha };
 
 /** NPCs criados no Compêndio com ficha de criatura. Só o mestre recebe essa informação do banco. */
+const rotulosDoNpc = (e: { title: string; fields?: Record<string, string> }) => {
+  const visto = apresentarNome(e.title, e.fields?.nickname, e.fields?.nameDisplay);
+  return { title: visto.nome, alcunha: visto.alcunha ?? undefined };
+};
 function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[]): { linhas: LinhaDePersonagem[]; carregando: boolean } {
   const conhecimento = useConhecimento(), definicoes = useDefinicoes();
   const comFicha = ativo ? conhecimento.items.filter(e => e.category === "npc" && (e.combatDefinitionId || e.characterSheet)) : [];
@@ -88,17 +93,17 @@ function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[]): { linhas:
     if (e.characterSheet) {
       const f = fichasDeNpc?.find(x => x.id === e.id);
       const dados = f ? [f.classId ? rotuloClasse(f.classId) : null, f.nivel != null ? `nível ${f.nivel}` : null].filter(Boolean).join(" · ") : "";
-      return { id: e.id, title: e.title, alcunha: e.fields?.nickname, subtitle: dados || "Ficha de personagem", category: "npc", body: "", entry: e, image: f?.retrato ?? null,
-        spec: { kind: "ficha" as const, ref: e.id, title: e.title }, rodape: "NPC · ficha de personagem", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
+      return { id: e.id, ...rotulosDoNpc(e), subtitle: dados || "Ficha de personagem", category: "npc", body: "", entry: e, image: f?.retrato ?? null,
+        spec: { kind: "ficha" as const, ref: e.id, title: nomeDoRegistro(e) }, rodape: "NPC · ficha de personagem", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     }
     const m = monstros.find(x => x.id === e.combatDefinitionId);
     const detalhe = m ? `${rotuloTipoCriatura(m.tipo)} · ND ${formatarND(m.nd)}` : "Ficha de criatura";
-    return { id: e.id, title: e.title, alcunha: e.fields?.nickname, subtitle: detalhe, category: "npc", body: "", entry: e, spec: npcSpec(e.id, e.title), rodape: "NPC · ficha de criatura", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
+    return { id: e.id, ...rotulosDoNpc(e), subtitle: detalhe, category: "npc", body: "", entry: e, spec: npcSpec(e.id, e.title), rodape: "NPC · ficha de criatura", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
   }) };
 }
 
 /** Gerenciamento técnico das fichas: aventureiros e, para o mestre, os NPCs que têm ficha. A história de cada um fica no Compêndio. */
-export function PersonagensPanel({ onOpenContent, somenteMeus = false }: { onOpenContent: (s: TabSpec) => void; somenteMeus?: boolean }) {
+export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela = false }: { onOpenContent: (s: TabSpec) => void; somenteMeus?: boolean; /** Dentro de "Gerenciar personagens": o título é da janela. */ emJanela?: boolean }) {
   const api = useRegistros(), fichas = useFichas(), { active } = useCampaigns(), { user } = useAuth(), v = useVersaoRegistros(), codex = useCodexApi();
   const [dados, setDados] = useState<ListaPersonagens | null>(null), [erro, setErro] = useState<string | null>(null), [tentativa, setTentativa] = useState(0);
   const [aviso, setAviso] = useState<{ ok: boolean; t: string } | null>(null), [descartando, setDescartando] = useState<string | null>(null), [enviando, setEnviando] = useState<string | null>(null);
@@ -163,7 +168,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false }: { onOpe
     return { id: p.id, title: p.nome, category: npc ? "npc" : "character", body: "", image: p.retratoUrl ?? caminhos.get(p.id) ?? null,
       alcunha: p.alcunha, subtitle: [p.classe, p.nivel != null ? `nível ${p.nivel}` : null, p.meu ? (p.comFicha ? "sua ficha" : "seu") : null].filter(Boolean).join(" · "),
       rodape: rodape || "Aventureiro", spec: abreFicha(p) ? { kind: "ficha", ref: p.id, title: p.nome } : identidadeSpec(p.id, p.nome),
-      busca: normalizar(`${p.nome} ${p.alcunha ?? ""} ${responsavel ?? ""}`), situacaoDaLinha: situacaoDe(p), npc, personagem: p };
+      busca: normalizar(`${p.nome} ${p.busca ?? p.alcunha ?? ""} ${responsavel ?? ""}`), situacaoDaLinha: situacaoDe(p), npc, personagem: p };
   };
   // o jogador só vê aventureiros em jogo; NPCs e personagens fora de jogo são assunto do mestre (a narrativa continua no Compêndio)
   const doGrupo = todos.filter(p => p.situacao !== "compendio" && (somenteMeus ? p.meu : mestre || p.situacao === "ativo"));
@@ -206,7 +211,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false }: { onOpe
     ...(mestre && codex && !somenteMeus ? [{ rotulo: "Criar NPC", icone: Drama, acao: () => setCriandoNpc(true) }] : [])];
 
   return <div className="content personagens cd-page">
-    <div className="row-between"><h1>{somenteMeus ? "Meus personagens" : "Personagens"}</h1><BotaoCriar opcoes={criacao}/></div>
+    <div className="row-between">{emJanela ? <span/> : <h1>{somenteMeus ? "Meus personagens" : "Personagens"}</h1>}<BotaoCriar opcoes={criacao}/></div>
     {aviso && <Aviso erro={!aviso.ok} t={aviso.t}/>}
     {npcCriado && <div className="notice npc-criado" role="status"><p>NPC salvo no Compêndio. A ficha é opcional: sem ela, o NPC não aparece nesta página.</p>
       <div className="row"><button type="button" className="btn-primary" onClick={() => { onOpenContent(registroSpec(npcCriado)); setNpcCriado(null); }}>Abrir no Compêndio</button>

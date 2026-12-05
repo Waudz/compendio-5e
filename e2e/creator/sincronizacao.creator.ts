@@ -1,7 +1,7 @@
 // Mestre (Iniciativa) e jogador (ficha) em DUAS abas do mesmo navegador, sobre as fichas de demonstração (`&fichas=1`): a mesma fonte de
 // PV, temporários e condições, em tempo real e depois de recarregar. As políticas reais do banco são testadas em `supabase/` e no CI com
 // Supabase isolado; aqui se prova a interface de ponta a ponta.
-import { test, expect, navigate, abaDaFicha, acaoDoItem, expectNoHorizontalOverflow, evidence, isMobile } from './helpers';
+import { test, expect, navigate, abaDaFicha, acaoDoItem, expectNoHorizontalOverflow, evidence, isMobile, gerenciarPersonagens } from './helpers';
 import { campaignName } from '../fixtures';
 import type { Page } from '@playwright/test';
 
@@ -34,7 +34,7 @@ async function semear(page: Page) {
   await expect(page.getByRole('heading', { name: campaignName, exact: true })).toBeVisible();
 }
 async function abrirFicha(page: Page) {
-  await navigate(page, 'Personagens');
+  await gerenciarPersonagens(page);
   await page.getByRole('button', { name: /^Lydia Sync/ }).first().click();
   await expect(page.getByTestId('ficha-guiada-leitura')).toBeVisible();
 }
@@ -99,7 +99,7 @@ test('poção e transferência: curam, baixam a quantidade, vão para o outro pe
   await semear(page);
   await page.evaluate(() => { const g = JSON.parse(localStorage.getItem('demo:fichas:v1')!); g.fichas[0].draft.currentHp = 3; localStorage.setItem('demo:fichas:v1', JSON.stringify(g)); });
   await page.reload(); await expect(page.getByRole('heading', { name: campaignName, exact: true })).toBeVisible();
-  if (isMobile(page)) { await navigate(page, 'Personagens'); await page.getByRole('button', { name: /^Lydia Sync/ }).first().click(); await expect(page.getByTestId('ficha-guiada-leitura')).toBeVisible(); }
+  if (isMobile(page)) { await gerenciarPersonagens(page); await page.getByRole('button', { name: /^Lydia Sync/ }).first().click(); await expect(page.getByTestId('ficha-guiada-leitura')).toBeVisible(); }
   else await abrirFicha(page);
   await abaDaFicha(page, 'Inventário').click();
   await expect(page.getByTestId('saldo-desativado')).toHaveCount(0);

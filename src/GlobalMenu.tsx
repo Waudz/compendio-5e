@@ -39,7 +39,7 @@ export function GlobalMenu({onNavigate, onClose}: {onNavigate: (s: TabSpec) => v
       {previa.permitida && <section className="global-menu-group" aria-label="Visualização"><button onClick={async () => { if (await unsaved.confirmAll()) { previa.alternar(); onClose(); } }}><Eye size={18}/>{previa.ativa ? "Voltar à visão de mestre" : "Ver como jogador"}</button></section>}
       <section className="global-menu-group" aria-label="Campanha"><h2>Campanha</h2>
         <button onClick={() => go({kind:"secao", ref:"campanhas"})}><Castle size={18}/>{master ? "Gerenciar campanhas" : "Minhas campanhas"}</button>
-        {active && <><button onClick={() => go({kind:"secao", ref:master ? "personagens" : "meus-personagens"})}><Users size={18}/>{master ? "Personagens" : "Meus personagens"}</button>
+        {active && <>{master && <button onClick={() => go({kind:"secao", ref:"personagens"})}><Users size={18}/>Personagens</button>}
           <button onClick={() => go({kind:"secao", ref:"diario"})}><BookMarked size={18}/>Diário</button>
           {master && <button onClick={() => go({kind:"secao", ref:"encontros"})}><Shield size={18}/>Encontros</button>}</>}
       </section>

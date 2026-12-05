@@ -1,7 +1,7 @@
 // Estado e operações puras do workspace (sem React, sem localStorage).
 // O layout é SEMPRE: linha raiz -> de 1 a 2 grupos (tabsets) lado a lado -> abas.
 // Nunca há linha dentro de coluna (grupos empilhados), popout, flutuantes ou bordas.
-import { BookMarked, BookOpen, Castle, ClipboardList, FileText, ScrollText, Shield, Swords, Users } from "lucide-react";
+import { BookMarked, BookOpen, Castle, ClipboardList, FileText, ScrollText, Shield, Swords, UserRound, Users } from "lucide-react";
 import { Action, Actions, DockLocation, Model, RowNode, TabNode, TabSetNode, type DropInfo, type IJsonModel, type IJsonTabNode, type IJsonTabSetNode, type Node } from "flexlayout-react";
 
 export const MAX_GROUPS = 2;
@@ -27,15 +27,15 @@ export const sections: Section[] = [
 ];
 /** Gestão de campanhas (criar, entrar, ativar): continua sendo uma seção válida (abas salvas, convites, seletor), mas não é item do menu principal do desktop. */
 export const campaignsHub: Section = { page: "campanhas", title: "Campanhas", icon: Castle };
-const knownSections: Section[] = [campaignsHub, ...sections, {page:"meus-personagens",title:"Meus personagens",icon:Users}];
+const knownSections: Section[] = [campaignsHub, ...sections, {page:"meus-personagens",title:"Ficha",icon:UserRound}];
 /** Seções do menu para o papel atual. Anotações são acessíveis a ambos os papéis. */
 export const visibleSections = (isMaster: boolean): Section[] => sections.filter(s => s.page !== "enciclopedia" && s.page !== "documentos" && (!s.masterOnly || isMaster));
 /** Ordem do menu do desktop por papel (Início vem antes, separado). Sem campanha ativa (papel null) mantém todas as seções comuns. */
 const menuOrder: Record<"mestre" | "jogador", Page[]> = {
   mestre: ["planejamento", "diario", "iniciativa", "encontros", "personagens", "compendio"],
-  jogador: ["planejamento", "personagens", "diario", "compendio"],
+  jogador: ["planejamento", "meus-personagens", "diario", "compendio"],
 };
-export const desktopSections = (role: "mestre" | "jogador" | null): Section[] => role ? menuOrder[role].map(p => sections.find(s => s.page === p)!) : visibleSections(false);
+export const desktopSections = (role: "mestre" | "jogador" | null): Section[] => role ? menuOrder[role].map(p => knownSections.find(s => s.page === p)!) : visibleSections(false);
 export const kinds = Object.keys(kindLabel) as Kind[];
 
 /** Id próprio da aba: `kind:ref` (ex.: secao:personagens, ficha:lydia). Uma entidade = uma aba. */

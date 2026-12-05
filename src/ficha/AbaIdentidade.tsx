@@ -39,7 +39,7 @@ export function AbaIdentidade({ identity, source, editavel, onChange, draft, onD
   // com vínculo, naturalidade e residência aparecem uma vez só, em Registros relacionados
   const consulta = { ...base.story };
   for (const l of lugares ?? []) delete consulta[l.kind === "originates" ? "naturalidade" : "residencia"];
-  const botao = <button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={abrir}><Pencil size={13} aria-hidden="true"/> Editar</button>;
+  const botao = <button type="button" className="ficha-botao" onClick={abrir}><Pencil size={13} aria-hidden="true"/> Editar identidade</button>;
   return <section className="ficha-bloco ficha-bloco-aberto ficha-identidade-propria" aria-label="Identidade">
     {encaixe ? createPortal(botao, encaixe) : <div className="row">{botao}</div>}
     <ConsultaIdentidade historia={consulta} descricao={identity.description}/>

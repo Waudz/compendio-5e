@@ -1,3 +1,4 @@
+import { nomeDoRegistro } from "./rules/nome-exibicao";
 import {retornoLocal,useVersaoRetornoLocal} from "./retornoLocal";
 import {useIdentidades} from "./compendio/consulta";
 import { CICLO_ACESSO, type DetalheAcesso } from "./CicloPersonagens";
@@ -310,7 +311,7 @@ function Workspace({ userId }: { userId: string }) {
     if ((c?.kind === "documento" || c?.kind === "ficha" || c?.kind === "magia") && c.ref) return tituloDe(c.ref) ?? fallback;
     if (c?.kind === "criador" && c.ref) return tituloDe(c.ref) ?? "Personagem guiado";   // o título não é persistido no layout
     if (c?.kind === "registro" && c.ref) return tituloPrevia(c.ref)??conhecidosCatalogo.find(x=>x.id===c.ref)?.title??"Registro";
-    if (c?.kind === "npc" && c.ref) return conhecidosCatalogo.find(x=>x.id===c.ref)?.title??"NPC";
+    if (c?.kind === "npc" && c.ref) { const n=conhecidosCatalogo.find(x=>x.id===c.ref); return n?nomeDoRegistro(n):"NPC"; }
     if (c?.kind === "monstro" && c.ref) return active?.role === "mestre" ? tituloDe(c.ref)??"Criatura" : conhecidosCatalogo.find(x=>x.category==="monster"&&x.definitionId===c.ref)?.title??"Criatura";
     if (c?.kind === "regra" && c.ref) return tituloDe(c.ref)??"Regra";
     if (c?.kind === "item" && c.ref) return active?.role === "mestre" || jogadorPodeAdicionar(c.ref) || itemConhecido(conhecidosCatalogo,c.ref) ? (active?.role === "mestre" ? tituloDe(c.ref) : undefined) ?? srdItem(c.ref)?.nome ?? fallback : "Item";
@@ -336,7 +337,7 @@ function Workspace({ userId }: { userId: string }) {
   const activePage=activeTab instanceof TabNode?currentPage(activeTab):null;
   const activeId=activePage?tabId(activePage):"";
   const sectionId=activePage&&["categoria","registro","identidade","monstro","npc","regra","item","magia"].includes(activePage.kind)?"secao:compendio"
-    :activePage&&["ficha","criador"].includes(activePage.kind)?"secao:personagens":activeId;
+    :activePage&&["ficha","criador"].includes(activePage.kind)?(active?.role==="jogador"?"secao:meus-personagens":"secao:personagens"):activeId;
   // Painel vazio (criado por divisão): clicar nele o torna o painel ativo, para onde vai a próxima seção aberta pelo menu.
   const placeholder = useCallback((g: TabSetNode) => <div className="empty" onPointerDown={() => { model.doAction(Actions.setActiveTabset(g.getId())); refresh(); }}>
     <h1>Painel vazio</h1><p>Escolha uma seção no menu lateral ou arraste uma aba para cá.</p></div>, [model, refresh]);

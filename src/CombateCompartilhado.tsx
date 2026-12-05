@@ -148,7 +148,7 @@ export function SeletorPersonagem({ campaignId, onEscolher, buscaControlada, ocu
   const [buscaLocal, setBusca] = useState(""), [lendo, setLendo] = useState<string | null>(null), [aviso, setAviso] = useState<string | null>(null);
   const vidas = useVidas(useBancoDeNpcs()), [comMortos, setComMortos] = useState(false);
   const busca = buscaControlada ?? buscaLocal;
-  const [dados, setDados] = useState<{ status: "carregando" } | { status: "erro" } | { status: "pronto"; lista: { id: string; nome: string; classe: string; retratoUrl?: string | null }[] }>({ status: "carregando" });
+  const [dados, setDados] = useState<{ status: "carregando" } | { status: "erro" } | { status: "pronto"; lista: { id: string; nome: string; classe: string; busca?: string; retratoUrl?: string | null }[] }>({ status: "carregando" });
   const carregar = useCallback(() => { if (!fonte) return; setDados({ status: "carregando" }); fonte.listar(campaignId).then(r => setDados(r.ok ? { status: "pronto", lista: r.data } : { status: "erro" }), () => setDados({ status: "erro" })); }, [fonte, campaignId]);
   useEffect(() => { carregar(); }, [carregar]);
   if (!fonte) return <p className="muted">Não foi possível acessar os personagens da campanha.</p>;
@@ -162,7 +162,7 @@ export function SeletorPersonagem({ campaignId, onEscolher, buscaControlada, ocu
     if (r.ok) { onEscolher(p, r.dados.max, r.dados.atual); return; }
     setAviso(`Não foi possível adicionar ${p.nome}: ${r.erro}`);
   };
-  if (ocultarVazio && dados.status === "pronto" && !dados.lista.some(p => sem(p.nome).includes(sem(busca)) || sem(p.classe).includes(sem(busca)))) return null;
+  if (ocultarVazio && dados.status === "pronto" && !dados.lista.some(p => sem(`${p.nome} ${p.busca ?? ""}`).includes(sem(busca)) || sem(p.classe).includes(sem(busca)))) return null;
   return <section className="ini-seletor" aria-label="Adicionar personagem da campanha">
     <strong>Adicionar personagem da campanha</strong>
     {dados.status === "carregando" && <p className="muted" role="status">Carregando personagens…</p>}
@@ -171,7 +171,7 @@ export function SeletorPersonagem({ campaignId, onEscolher, buscaControlada, ocu
       : <>
         {aviso && <Aviso erro t={aviso}/>}
         {dados.lista.some(p => vidas.estadoDe(p.id) === "morto") && <label className="cd-check"><input type="checkbox" checked={comMortos} onChange={e => setComMortos(e.target.checked)}/> Incluir mortos</label>}
-        <PesquisaCatalogo somenteResultados={buscaControlada !== undefined} rotulo="Buscar personagem" valor={busca} onChange={setBusca} minimo={0} vazio={!dados.lista.some(p => sem(p.nome).includes(sem(busca)) || sem(p.classe).includes(sem(busca)))} resultados={dados.lista.filter(p => (comMortos || vidas.estadoDe(p.id) !== "morto")).filter(p => sem(p.nome).includes(sem(busca)) || sem(p.classe).includes(sem(busca))).map(p => <li key={p.id}><button type="button" className="btn-secondary" disabled={lendo !== null} onClick={() => void escolher(p)} aria-label={`Adicionar ${p.nome} (personagem)`}><span className="pesquisa-criatura"><RetratoQuadrado tipo="personagem" src={p.retratoUrl} tamanho={36}/><span><strong>{p.nome}</strong><small>{p.classe}</small>{lendo === p.id && <small role="status">lendo a ficha…</small>}</span></span></button></li>)}/></>)}
+        <PesquisaCatalogo somenteResultados={buscaControlada !== undefined} rotulo="Buscar personagem" valor={busca} onChange={setBusca} minimo={0} vazio={!dados.lista.some(p => sem(`${p.nome} ${p.busca ?? ""}`).includes(sem(busca)) || sem(p.classe).includes(sem(busca)))} resultados={dados.lista.filter(p => (comMortos || vidas.estadoDe(p.id) !== "morto")).filter(p => sem(`${p.nome} ${p.busca ?? ""}`).includes(sem(busca)) || sem(p.classe).includes(sem(busca))).map(p => <li key={p.id}><button type="button" className="btn-secondary" disabled={lendo !== null} onClick={() => void escolher(p)} aria-label={`Adicionar ${p.nome} (personagem)`}><span className="pesquisa-criatura"><RetratoQuadrado tipo="personagem" src={p.retratoUrl} tamanho={36}/><span><strong>{p.nome}</strong><small>{p.classe}</small>{lendo === p.id && <small role="status">lendo a ficha…</small>}</span></span></button></li>)}/></>)}
   </section>;
 }
 
