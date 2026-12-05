@@ -5,37 +5,41 @@ import { CampoRetrato } from "../criador/CampoRetrato";
 import type { CharacterDraft } from "../rules/character-domain";
 import { publicIdentityCard, type ChavePublica, type ModoPublico, type PublicIdentity, type SheetPublicSource } from "../rules/public-identity";
 import { CamposDeOrigem } from "../ui/CamposHistoria";
+import { ExibicaoDoNome } from "../ui/ExibicaoDoNome";
 import { CAMPOS_HISTORIA } from "./campos";
 import "./ficha.css";
 
 type Historia = NonNullable<CharacterDraft["story"]>;
 const PUBLICOS: readonly [ChavePublica, string, string][] = [["name", "Nome", "Nome público"], ["alias", "Alcunha", "Alcunha pública"], ["race", "Raça", "Raça pública"], ["characterClass", "Classe", "Classe pública"], ["level", "Nível", "Nível público"]];
 
-export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, origem, somenteFicha, campaignId, nomeRef, comRetrato = true, rotuloDoNome = "Nome do personagem" }: {
+export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, origem, somenteFicha, campaignId, nomeRef, comRetrato = true, semExibicao, rotuloDoNome = "Nome do personagem" }: {
   draft: CharacterDraft; onDraft: (d: CharacterDraft) => void;
   identity: PublicIdentity; onIdentity: (i: PublicIdentity) => void; origem: SheetPublicSource;
   /** O mestre editando a ficha de outra pessoa: a apresentação aos jogadores é só do dono. */ somenteFicha?: boolean;
-  campaignId: string; nomeRef?: Ref<HTMLInputElement>; comRetrato?: boolean; rotuloDoNome?: string;
+  campaignId: string; nomeRef?: Ref<HTMLInputElement>; /** Ficha de NPC: a preferência de nome é da página dele. */ semExibicao?: boolean; comRetrato?: boolean; rotuloDoNome?: string;
 }) {
   const historia: Historia = draft.story ?? {};
   const contar = (h: Historia) => onDraft({ ...draft, story: h });
   const texto = (id: keyof Historia, rotulo: string, linhas: number, maximo: number) => <label className="identidade-largo">{rotulo}
     <textarea aria-label={rotulo} rows={linhas} maxLength={maximo} value={historia[id] ?? ""} onChange={e => contar({ ...historia, [id]: e.target.value })}/></label>;
-  const cartao = publicIdentityCard(identity, { ...origem, portrait: draft.portrait ?? origem.portrait });
+  const cartao = publicIdentityCard(identity, { ...origem, portrait: draft.portrait ?? origem.portrait, display: draft.nameDisplay });
   const semNome = !somenteFicha && !cartao.name && !cartao.alias;
   // a privacidade fica recolhida: acessível, sem ocupar o formulário (abre sozinha quando precisa de correção)
   const publicar = (children: ReactNode) => <details className="identidade-privacidade" open={semNome || undefined}><summary>O que os outros jogadores veem</summary>{children}</details>;
   return <div className="formulario-identidade">
     <div className="identidade-topo">
       {comRetrato && <CampoRetrato valor={draft.portrait ?? ""} campaignId={campaignId} onChange={portrait => onDraft({ ...draft, portrait })}/>}
+      <div className="identidade-coluna">
       <div className="identidade-curtos">
         <label>{rotuloDoNome}<input ref={nomeRef} aria-label={rotuloDoNome} value={draft.name} maxLength={120} onChange={e => onDraft({ ...draft, name: e.target.value })}/></label>
         <label>Alcunha<input aria-label="Alcunha" value={draft.nickname ?? ""} maxLength={120} onChange={e => onDraft({ ...draft, nickname: e.target.value })}/></label>
         <CamposDeOrigem value={historia} onChange={contar}/>
+        {!semExibicao && <ExibicaoDoNome nome={draft.name} alcunha={draft.nickname} valor={draft.nameDisplay} onChange={v => { const { nameDisplay: _antes, ...resto } = draft; onDraft(v === "name" ? resto : { ...resto, nameDisplay: v }); }}/>}
+      </div>
+      <label className="identidade-largo">Descrição<small className="muted"> pode ser publicada aos jogadores</small>
+        <textarea aria-label="Descrição" rows={3} maxLength={4000} disabled={somenteFicha} value={identity.description} onChange={e => onIdentity({ ...identity, description: e.target.value })}/></label>
       </div>
     </div>
-    <label className="identidade-largo">Descrição<small className="muted"> pode ser publicada aos jogadores</small>
-      <textarea aria-label="Descrição" rows={3} maxLength={4000} disabled={somenteFicha} value={identity.description} onChange={e => onIdentity({ ...identity, description: e.target.value })}/></label>
     {CAMPOS_HISTORIA.map(([id, rotulo]) => <div key={id} className="identidade-largo">{texto(id, rotulo, id === "historia" ? 6 : 3, id === "historia" ? 8000 : 1500)}</div>)}
     {texto("observacoes", "Observações", 3, 1500)}
     <p className="muted identidade-largo">História, vínculos pessoais, ocupação, naturalidade, residência e observações são privados: só você e o mestre leem.</p>

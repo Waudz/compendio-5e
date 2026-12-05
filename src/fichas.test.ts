@@ -37,7 +37,10 @@ describe("projeção da identidade pública (o que vai para a linha pública do 
     expect(p.titulo).toBe("Personagem");
     expect(JSON.stringify(p)).not.toContain("Thorin Real");
     expect(projetarIdentidade(entrada({ modoNome: "custom" })).titulo).toBe("Apelido");
-    expect(projetarIdentidade(entrada({ alcunha: "O Escudo" })).titulo).toBe("O Escudo");
+    expect(projetarIdentidade(entrada({ alcunha: "O Escudo" })).titulo).toBe("Thorin Real");   // a alcunha preenchida não troca o nome
+    const comAlcunha = entrada({ alcunha: "O Escudo" });
+    expect(projetarIdentidade({ ...comAlcunha, source: { ...comAlcunha.source, display: "alias" } }).titulo).toBe("O Escudo");
+    expect(projetarIdentidade({ ...comAlcunha, source: { ...comAlcunha.source, display: "both" } }).titulo).toBe("Thorin Real, O Escudo");
   });
   it("o meta público tem só `identidadePublica` (configurações + cartão): sem ficha, PV, inventário ou atributos; o nível oculto não vai", () => {
     const e = entrada({ modoNome: "hidden" }); e.identity.race = { mode: "hidden" }; e.identity.characterClass = { mode: "hidden" }; e.identity.alias = { mode: "hidden" }; e.identity.level = { mode: "hidden" };
@@ -104,7 +107,7 @@ describe("criar e salvar (RPC)", () => {
     expect(chamadas.rpc![1].p_draft).toMatchObject({ _protocolo: 2 });
     expect(draft).not.toHaveProperty("_protocolo");
     await api.salvar("srv-1", 5, draft, entrada({ alcunha: "Novo" }));
-    expect(chamadas.rpc![1]).toMatchObject({ p_id: "srv-1", p_expected_revision: 5, p_title: "Novo", p_publish: true });
+    expect(chamadas.rpc![1]).toMatchObject({ p_id: "srv-1", p_expected_revision: 5, p_title: "Thorin Real", p_publish: true });
   });
   it("mapeia os erros do banco para mensagens em português sem expor detalhes internos", async () => {
     const com = (error: unknown) => createFichasApi(falso({ rpc: { data: null, error } }).client).salvar("i", 1, draft);

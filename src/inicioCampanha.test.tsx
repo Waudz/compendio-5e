@@ -169,8 +169,8 @@ describe("ordem do menu por papel", () => {
   const nomes = (l: { title: string }[]) => l.map(s => s.title);
   it("mestre: Planejamento, Diário, Iniciativa, Encontros, Personagens, Enciclopédia, Documentos, Compêndio", () =>
     expect(nomes(desktopSections("mestre"))).toEqual(["Anotações", "Diário", "Iniciativa", "Encontros", "Personagens", "Compêndio"]));
-  it("jogador: Personagens, Diário, Enciclopédia, Documentos, Compêndio", () =>
-    expect(nomes(desktopSections("jogador"))).toEqual(["Anotações", "Personagens", "Diário", "Compêndio"]));
+  it("jogador: Ficha, Diário, Enciclopédia, Documentos, Compêndio", () =>
+    expect(nomes(desktopSections("jogador"))).toEqual(["Anotações", "Ficha", "Diário", "Compêndio"]));
   it("sem campanha ativa mantém as seções comuns; Planejamento nunca aparece para quem não é mestre", () => {
     expect(nomes(desktopSections(null))).toContain("Iniciativa"); expect(nomes(visibleSections(false))).toContain("Anotações");
   });
@@ -203,7 +203,7 @@ describe("Início no aplicativo", () => {
   it("jogador: Início primeiro, sem Planejamento, Iniciativa e Encontros", async () => {
     await abrir([jogador()]);
     const nomes = menu().getAllByRole("button").map(b => b.textContent);
-    expect(nomes.slice(0, 5)).toEqual(["Início", "Anotações", "Personagens", "Diário", "Compêndio"]);
+    expect(nomes.slice(0, 5)).toEqual(["Início", "Anotações", "Ficha", "Diário", "Compêndio"]);
     expect(await screen.findByTestId("campanha-inicio")).toBeTruthy();
   });
   it("Início e o nome da campanha abrem a MESMA aba campanha:<id> (sem duplicar)", async () => {

@@ -2,6 +2,7 @@
 // Exige a migração `supabase/migrations/0008_character_sheets_persistencia.sql` (registrada no remoto em 21/11/2026; consulta de metadados em 22/11): sem ela as funções não existem e a
 // interface mostra a mensagem de "atualização do banco necessária" (ERRO_SCHEMA), sem perder o que foi digitado.
 // A autorização real é a RLS + as funções SECURITY INVOKER do banco; nada aqui concede acesso. Só a chave pública (anon) é usada no navegador.
+import { nomeDeExibicao } from "./rules/nome-exibicao";
 import { criarCicloApi, type CicloApi } from "./cicloPersonagem";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { erroCampanha, type Res } from "./campaigns";
@@ -13,7 +14,7 @@ import type { LinhaVital } from "./vitais/loja";
 /** O que o servidor confirma ao gravar: o id definitivo (do servidor), a nova revisão e a data. */
 export type GravacaoFicha = { id: string; revision: number; updatedAt: string };
 export type FichaServidor = { id: string; campaignId: string; ownerId: string; revision: number; draft: CharacterDraft; updatedAt: string; /** Ficha de um NPC do Compêndio (0022): não tem identidade pública própria. */ npc?: boolean };
-export type ResumoFicha = { id: string; ownerId: string; nome: string; nivel: number | null; classId?: string; alcunha?: string; retrato?: string; revision: number; updatedAt: string; /** Ficha de um NPC do Compêndio (0022): nunca é um aventureiro. */ npc?: boolean };
+export type ResumoFicha = { id: string; ownerId: string; nome: string; nivel: number | null; classId?: string; alcunha?: string; /** Preferência de exibição do nome. */ exibicao?: string; retrato?: string; revision: number; updatedAt: string; /** Ficha de um NPC do Compêndio (0022): nunca é um aventureiro. */ npc?: boolean };
 /** Identidade pública lida de `notes.meta.identidadePublica`: as escolhas (sem nenhum valor privado) e o cartão já resolvido. */
 export type IdentidadeGravada = { identity: PublicIdentity; card: PublicIdentityCard; publicada: boolean };
 export type EntradaIdentidade = { identity: PublicIdentity; source: SheetPublicSource };
@@ -56,7 +57,7 @@ export const MAX_META_IDENTIDADE = 12000;   // a coluna notes.meta aceita 16 KiB
  *  a alcunha usa `card.title` (resolvida) e `settings.surname` (escolha). Imagem e título digitado não existem no modelo e vão vazios. */
 type CampoBanco = { mode: "real" | "custom" | "hidden"; customValue?: string };
 export type ConfiguracaoBanco = { imageUrl: string | null; title: string; name: CampoBanco; surname: CampoBanco; race: CampoBanco; characterClass: CampoBanco; level: CampoBanco; description: string };
-export type CartaoBanco = { imageUrl: string | null; title: string; name: string | null; surname: string | null; race: string | null; characterClass: string | null; level: string | null; description: string };
+export type CartaoBanco = { imageUrl: string | null; title: string; name: string | null; surname: string | null; race: string | null; characterClass: string | null; level: string | null; description: string; /** Derivado da ficha pelo servidor (0030); o cliente nunca envia. */ display?: "alias" | "both" };
 const paraCampoBanco = (c: CampoPublico): CampoBanco => (c.mode === "custom" ? { mode: "custom", customValue: c.value ?? "" } : { mode: c.mode === "sheet" ? "real" : "hidden" });
 const doCampoBanco = (c: unknown): CampoPublico | null => {
   const x = c as Partial<CampoBanco> | null | undefined;
@@ -84,7 +85,8 @@ export function projetarIdentidade(e: Pick<EntradaIdentidade, "identity" | "sour
   const gravado: CartaoBanco = { imageUrl: card.imageUrl, title: card.alias ?? "", name: card.name, surname: null, race: card.race, characterClass: card.characterClass, level: card.level, description: card.description };
   const meta = { identidadePublica: { settings, card: gravado } };
   if (JSON.stringify(meta).length > MAX_META_IDENTIDADE) throw new Error("A identidade pública está grande demais. Reduza a descrição.");
-  return { titulo: (gravado.title || gravado.name || "Personagem").slice(0, 120), meta };   // a mesma derivação do servidor
+  // o nome nunca é trocado pela alcunha sem que o dono tenha escolhido
+  return { titulo: ((gravado.name ? nomeDeExibicao(gravado.name, card.alias, e.source.display) : gravado.title) || "Personagem").slice(0, 120), meta };   // a mesma derivação do servidor
 }
 
 export const ehGuiado = (meta: Record<string, unknown> | undefined) => !!meta && meta.guiado === true;
@@ -93,7 +95,7 @@ export function cartaoPublico(meta: Record<string, unknown> | undefined): Public
   const c = (meta as { identidadePublica?: { card?: unknown } } | undefined)?.identidadePublica?.card as Partial<CartaoBanco> | undefined;
   if (!c || typeof c !== "object" || typeof c.title !== "string" || typeof c.description !== "string") return null;
   const t = (v: unknown) => (typeof v === "string" && v ? v : null);
-  return { name: t(c.name), alias: t(c.title), race: t(c.race), characterClass: t(c.characterClass), level: t(c.level), description: c.description, imageUrl: retratoValido(c.imageUrl) ? c.imageUrl : null };
+  return { name: t(c.name), alias: t(c.title), race: t(c.race), characterClass: t(c.characterClass), level: t(c.level), ...(c.display === "alias" || c.display === "both" ? { display: c.display } : {}), description: c.description, imageUrl: retratoValido(c.imageUrl) ? c.imageUrl : null };
 }
 export function identidadeDe(meta: Record<string, unknown> | undefined, publicada: boolean): IdentidadeGravada | null {
   const g = (meta as { identidadePublica?: { settings?: Partial<ConfiguracaoBanco> } } | undefined)?.identidadePublica?.settings;
@@ -175,10 +177,10 @@ export function createFichasApi(client: SupabaseClient): FichasApi {
       } catch { return () => {}; }   // sem Realtime: a releitura periódica cobre
     },
     listar: campaignId => run<ResumoFicha[]>(async () => {
-      const r = await client.from("character_sheets").select("character_id, owner_id, revision, updated_at, nome:draft->>name, nivel:draft->>level, classe:draft->>classId, alcunha:draft->>nickname, retrato:draft->>portrait, nota:notes!character_sheets_nota_campanha_fk(kind)").eq("campaign_id", campaignId).order("updated_at", { ascending: false });
+      const r = await client.from("character_sheets").select("character_id, owner_id, revision, updated_at, nome:draft->>name, nivel:draft->>level, classe:draft->>classId, alcunha:draft->>nickname, exibicao:draft->>nameDisplay, retrato:draft->>portrait, nota:notes!character_sheets_nota_campanha_fk(kind)").eq("campaign_id", campaignId).order("updated_at", { ascending: false });
       if (r.error) return { data: null, error: r.error };
-      return { data: (r.data as unknown as { character_id: string; owner_id: string; revision: number; updated_at: string; nome: string | null; nivel: string | null; classe?: string | null; alcunha?: string | null; retrato?: string | null; nota?: { kind: string } | null }[])
-        .map(x => ({ ...(x.nota?.kind === "npc" ? { npc: true } : {}), id: x.character_id, ownerId: x.owner_id, nome: (x.nome ?? "").trim() || "Sem nome", nivel: x.nivel !== null && Number.isInteger(Number(x.nivel)) ? Number(x.nivel) : null, ...(x.classe ? { classId: x.classe } : {}), ...(x.alcunha?.trim() ? { alcunha: x.alcunha.trim() } : {}), ...(retratoValido(x.retrato) ? { retrato: x.retrato! } : {}), revision: x.revision, updatedAt: x.updated_at })), error: null };
+      return { data: (r.data as unknown as { character_id: string; owner_id: string; revision: number; updated_at: string; nome: string | null; nivel: string | null; classe?: string | null; alcunha?: string | null; exibicao?: string | null; retrato?: string | null; nota?: { kind: string } | null }[])
+        .map(x => ({ ...(x.nota?.kind === "npc" ? { npc: true } : {}), id: x.character_id, ownerId: x.owner_id, nome: (x.nome ?? "").trim() || "Sem nome", nivel: x.nivel !== null && Number.isInteger(Number(x.nivel)) ? Number(x.nivel) : null, ...(x.classe ? { classId: x.classe } : {}), ...(x.alcunha?.trim() ? { alcunha: x.alcunha.trim() } : {}), ...(x.exibicao ? { exibicao: x.exibicao } : {}), ...(retratoValido(x.retrato) ? { retrato: x.retrato! } : {}), revision: x.revision, updatedAt: x.updated_at })), error: null };
     }),
     carregar: async id => {
       try {

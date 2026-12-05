@@ -1,3 +1,4 @@
+import { ExibicaoDoNome } from "../ui/ExibicaoDoNome";
 import { ComboboxRegistro } from "../ui/ComboboxRegistro";
 import { SeletorRetrato } from "../ui/SeletorRetrato";
 import { Flag, Image as ImageIcon, MapPin, UserRound } from "lucide-react";
@@ -426,6 +427,7 @@ export function EditorConhecimento({
         <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
       </label>
       {campos.filter((f) => !f.long).map(campo)}
+      {category==="npc"&&<ExibicaoDoNome nome={title} alcunha={fields.nickname} valor={fields.nameDisplay} onChange={v=>setFields(x=>({...x,nameDisplay:v==="name"?"":v}))}/>}
       {novaForma && papeisDoTipo(tipo).map(campoDeAutoria)}
       {entry&&category==='npc'&&bancoDeNpcs&&<label>Estado<select value={estadoVital} onChange={e=>setEstadoVital(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>}
       </div>

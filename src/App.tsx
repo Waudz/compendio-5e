@@ -1,3 +1,4 @@
+import { nomeDoRegistro } from "./rules/nome-exibicao";
 import {retornoLocal,useVersaoRetornoLocal} from "./retornoLocal";
 import {useIdentidades} from "./compendio/consulta";
 import { CICLO_ACESSO, type DetalheAcesso } from "./CicloPersonagens";
@@ -23,7 +24,8 @@ import { ContextMenu, type MenuItem, type MenuState } from "./ContextMenu";
 import { useChromeHidden } from "./chromeHide";
 import { Mobile } from "./Mobile";
 import { NavItem } from "./NavItem";
-import { closeTabs, isPinned, navigate, openAoLado, openContentLink as openContent, otherNormalTabs, setPinned, type NavMode } from "./navigation";
+import { closeTabs, isPinned, navigate, openAoLado, openContentLink as openContent, otherNormalTabs, setPinned, type NavMode, abaDoRegistro, definirFichaDoJogador } from "./navigation";
+import { lerFichaAtiva } from "./ficha/fichaAtiva";
 import { UnsavedContext, useUnsavedRegistry } from "./unsaved";
 import { findTab } from "./workspace";
 import { consumirVoltar, EVENTO_FECHAR_TELA, pedirFicha, registrarAliasPersonagem } from "./voltarInterno";
@@ -146,6 +148,8 @@ function Workspace({ userId }: { userId: string }) {
     return prepareMove(model, a);   // recusa/ajusta movimentos (divisão com aba única)
   }, [model, unsaved.api]);
   // Navegação: o menu seleciona uma aba existente ou cria outra, sem substituir conteúdo aberto.
+  // o menu "Ficha" e as abas do mesmo personagem são um registro só (uma instância montada)
+  definirFichaDoJogador({ ficha: () => (active?.role === "jogador" && campaignId ? lerFichaAtiva(userId, campaignId) : null), modelo: () => modelRef.current });
   // O menu preserva abas; visit navega localmente; openContentLink só abre consultas explicitamente.
   // Depois de recarregar, a aba de um personagem criado nela (`criador:novo-…`) continua sendo a aba dele.
   const lembrarCriados = useCallback(() => model.visitNodes(n => {
@@ -271,8 +275,7 @@ function Workspace({ userId }: { userId: string }) {
     const id=origin??model.getActiveTabset()?.getSelectedNode()?.getId();
     if(!id)return;
     unsaved.api.guard([id],()=>{
-      let existing:TabNode|undefined;
-      model.visitNodes(n=>{if(n instanceof TabNode&&n.getId()!==id&&tabId(currentPage(n))===tabId(s))existing=n;});
+      const existing=abaDoRegistro(model,s,id);
       abrindo(s);
       if(existing){model.doAction(Actions.selectTab(existing.getId()));const g=existing.getParent();if(g)model.doAction(Actions.setActiveTabset(g.getId()));}
       else visitPage(model,id,s);
@@ -310,7 +313,7 @@ function Workspace({ userId }: { userId: string }) {
     if ((c?.kind === "documento" || c?.kind === "ficha" || c?.kind === "magia") && c.ref) return tituloDe(c.ref) ?? fallback;
     if (c?.kind === "criador" && c.ref) return tituloDe(c.ref) ?? "Personagem guiado";   // o título não é persistido no layout
     if (c?.kind === "registro" && c.ref) return tituloPrevia(c.ref)??conhecidosCatalogo.find(x=>x.id===c.ref)?.title??"Registro";
-    if (c?.kind === "npc" && c.ref) return conhecidosCatalogo.find(x=>x.id===c.ref)?.title??"NPC";
+    if (c?.kind === "npc" && c.ref) { const n=conhecidosCatalogo.find(x=>x.id===c.ref); return n?nomeDoRegistro(n):"NPC"; }
     if (c?.kind === "monstro" && c.ref) return active?.role === "mestre" ? tituloDe(c.ref)??"Criatura" : conhecidosCatalogo.find(x=>x.category==="monster"&&x.definitionId===c.ref)?.title??"Criatura";
     if (c?.kind === "regra" && c.ref) return tituloDe(c.ref)??"Regra";
     if (c?.kind === "item" && c.ref) return active?.role === "mestre" || jogadorPodeAdicionar(c.ref) || itemConhecido(conhecidosCatalogo,c.ref) ? (active?.role === "mestre" ? tituloDe(c.ref) : undefined) ?? srdItem(c.ref)?.nome ?? fallback : "Item";
@@ -336,7 +339,7 @@ function Workspace({ userId }: { userId: string }) {
   const activePage=activeTab instanceof TabNode?currentPage(activeTab):null;
   const activeId=activePage?tabId(activePage):"";
   const sectionId=activePage&&["categoria","registro","identidade","monstro","npc","regra","item","magia"].includes(activePage.kind)?"secao:compendio"
-    :activePage&&["ficha","criador"].includes(activePage.kind)?"secao:personagens":activeId;
+    :activePage&&["ficha","criador"].includes(activePage.kind)?(active?.role==="jogador"?"secao:meus-personagens":"secao:personagens"):activeId;
   // Painel vazio (criado por divisão): clicar nele o torna o painel ativo, para onde vai a próxima seção aberta pelo menu.
   const placeholder = useCallback((g: TabSetNode) => <div className="empty" onPointerDown={() => { model.doAction(Actions.setActiveTabset(g.getId())); refresh(); }}>
     <h1>Painel vazio</h1><p>Escolha uma seção no menu lateral ou arraste uma aba para cá.</p></div>, [model, refresh]);

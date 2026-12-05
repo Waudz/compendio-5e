@@ -1,4 +1,5 @@
 /** Entrega de um item pelo mestre, identificado ou não, e identificação posterior. As duas operações são atômicas no servidor. */
+import { nomeDoRegistro } from '../rules/nome-exibicao';
 import { SeletorBase } from '../itens/SeletorBase';
 import { AtributosReais, Identificacao, PersonalizarAparencia, PreviaDoDestinatario, Quantidade, useAparencia } from '../itens/Entrega';
 import { DESCRICAO_NAO_IDENTIFICADO, baseDoItem, nomeIdentificado } from '../itens/identificacao';
@@ -51,7 +52,7 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
   const [busy, setBusy] = useState(false), [erro, setErro] = useState('');
   // A mesma operação repetida (rede instável) não entrega duas vezes.
   const [operacao] = useState(() => crypto.randomUUID());
-  const alvos = [...(destinoInicial && !personagens.items.some(p => p.id === destinoInicial.id) ? [destinoInicial] : []), ...personagens.items.map(p => ({ id: p.id, nome: p.nome })), ...(objeto ? registros.items.filter(e => e.category === 'npc' && !personagens.items.some(p => p.id === e.id)).map(e => ({ id: e.id, nome: `${e.title} (NPC)` })) : [])];
+  const alvos = [...(destinoInicial && !personagens.items.some(p => p.id === destinoInicial.id) ? [destinoInicial] : []), ...personagens.items.map(p => ({ id: p.id, nome: p.nome })), ...(objeto ? registros.items.filter(e => e.category === 'npc' && !personagens.items.some(p => p.id === e.id)).map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` })) : [])];
   const posses = usePosses(objeto ? [objeto.entryId] : []), donos = objeto ? posses[objeto.entryId] ?? [] : [];
   const q = objeto ? 1 : Number(quantidade), alvo = alvos.find(p => p.id === destino);
   const maximo = oculto && banco ? 20 : 1000;

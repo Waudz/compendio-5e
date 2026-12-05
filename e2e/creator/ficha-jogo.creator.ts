@@ -75,9 +75,8 @@ test('ficha de jogo: arrasto no celular e estado preservado ao trocar de menu', 
   await page.getByRole('button', { name: 'Ver em grade', exact: true }).click();
   await navigate(page, 'Diário');
   await expect(page.getByTestId('ficha-guiada-leitura')).toBeHidden();
-  await navigate(page, 'Personagens');
-  const naLista = page.getByRole('button', { name: /^Guerreira E2E/ });
-  if (await naLista.count()) await naLista.first().click();
+  await navigate(page, 'Ficha');
+  await expect(page.getByTestId('ficha-guiada-leitura')).toBeVisible();
   await expect(aba(page, 'Inventário')).toHaveAttribute('aria-current', 'true');
   await expect(page.getByRole('button', { name: 'Ver em grade', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });

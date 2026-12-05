@@ -1,7 +1,7 @@
 import { test, expect, startCreator, chooseFighter, completarGuerreira, equip, irEtapa, etapasNav, nameField, salvarParaFicha, abaDaFicha, acaoDoItem,
-  leaveCreator, evidence, expectNoHorizontalOverflow, expectSingleScroll, expectInsidePanel, keyboardActivate, openEditor, isMobile, navigate } from './helpers';
+  leaveCreator, evidence, expectNoHorizontalOverflow, expectSingleScroll, expectInsidePanel, keyboardActivate, openEditor, isMobile, navigate, gerenciarPersonagens } from './helpers';
 
-test('Personagens → criador por etapas: atributos, escolhas de Guerreiro, pendências com atalho e salvamento incompleto', async ({ page }, info) => {
+test('Ficha → gerenciar personagens → criador por etapas: atributos, escolhas de Guerreiro, pendências com atalho e salvamento incompleto', async ({ page }, info) => {
   await startCreator(page); await chooseFighter(page);
   await expect(page.getByRole('group', { name: /^Proficiências de Guerreiro/ }).getByRole('checkbox', { name: 'Acrobacia', exact: true })).toBeDisabled();
   await expect(page.getByRole('region', { name: 'Detalhes: Guerreiro' })).toContainText('PV máximo: 14');
@@ -96,7 +96,7 @@ test('alterações não salvas: salvar pelo diálogo, reabrir e cancelar a ediç
   await startCreator(page); await chooseFighter(page); await leaveCreator(page);
   await page.getByRole('alertdialog', { name: 'Alterações não salvas', exact: true }).getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(page.getByRole('alertdialog')).toBeHidden();
-  await navigate(page,'Personagens');
+  await gerenciarPersonagens(page);
   await page.getByRole('button', { name: /^Guerreira E2E/ }).click();
   await expect(page.getByTestId('ficha-guiada-leitura')).toBeVisible();
   await openEditor(page);

@@ -18,6 +18,7 @@ export type CharacterDraft = {
   currency?: { cp: number; sp: number; gp: number; ep?: number; pp?: number };
   /** Alcunha (independente do nome). */
   nickname?: string;
+  /** Como o personagem aparece (ver `rules/nome-exibicao`). Ausente = só o nome. */ nameDisplay?: 'alias' | 'both';
   /** Retrato único do personagem (https): ficha, Início, Compêndio, Iniciativa e Encontros usam a mesma imagem. */
   portrait?: string;
   /** Nomes em português de raça e classe no momento da gravação: o servidor os usa na apresentação pública. */

@@ -6,7 +6,7 @@ import type { CampaignApi } from '../campaigns';
 import { activeKey } from '../CampaignsContext';
 import { fichasEmMemoria, novoBancoFichas } from '../fichasMemoria';
 import { registrosEmMemoria } from '../registrosMemoria';
-import { me, memoryStorage, renderApp } from '../testUtils';
+import { abrirListaDePersonagens, me, memoryStorage, renderApp } from '../testUtils';
 import { defaultPublicIdentity } from '../rules/public-identity';
 import type { CharacterDraft } from '../rules/character-domain';
 
@@ -40,8 +40,7 @@ async function abrirExistente() {
   if (!criado.ok) throw new Error(criado.error);
   const apiCampanhas = { list: async () => ({ ok: true, data: [{ role: 'jogador', campaign: { id: 'ca', name: 'Mesa de teste', description: '', created_at: '' } }] }) } as unknown as CampaignApi;
   await renderApp({ user: me, api: apiCampanhas, fichas: api, registros: registrosEmMemoria('jogador', me.id, [], banco.registros) });
-  const menu = within(await screen.findByRole('navigation', { name: 'Menu principal' }));
-  fireEvent.click(menu.getByRole('button', { name: 'Personagens' }));
+  await abrirListaDePersonagens();
   fireEvent.click(await screen.findByRole('button', { name: /^Lira/ }));
   const nome = await waitFor(() => {
     const campo = screen.queryByLabelText('Nome do personagem') as HTMLInputElement | null;

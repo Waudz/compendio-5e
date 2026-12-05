@@ -7,7 +7,7 @@ import type { CampaignApi, Membership } from '../campaigns';
 import { activeKey } from '../CampaignsContext';
 import { storageKey } from '../persistence';
 import { registrosEmMemoria } from '../registrosMemoria';
-import { me, memoryStorage, other, renderApp } from '../testUtils';
+import { abrirListaDePersonagens, me, memoryStorage, other, renderApp } from '../testUtils';
 import { armazenamentoLocalExperimental } from './armazenamento';
 import { clearUserLocalData } from '../localData';
 import { buildPilotCharacterCatalog } from '../rules/character-catalogue-adapter';
@@ -32,7 +32,6 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 const strip = '.flexlayout__tabset_tabbar_inner .flexlayout__tab_button_content';
 const abas = () => [...document.querySelectorAll(strip)].map(e => e.textContent?.replace(/\s*\(fixada\)$/, ''));   // abas abertas por link de conteúdo são fixadas
-const menu = () => within(screen.getByRole('navigation', { name: 'Menu principal' }));
 const etapas = () => within(screen.getByRole('navigation', { name: 'Etapas do personagem' }));
 const irEtapa = (nome: RegExp | string) => fireEvent.click(etapas().getByRole('button', { name: typeof nome === 'string' ? new RegExp('^' + nome) : nome }));
 const confirmarEquipamentoDaClasse = async () => {
@@ -57,7 +56,7 @@ const itensDaFicha = () => {
   return within(screen.getByRole('region', { name: 'Inventário do personagem' }));
 };
 const montar = async (user = me) => { localStorage.setItem(activeKey(user.id), 'ca'); return renderApp({ user, api: apiC(jogador), registros: registrosEmMemoria('jogador', user.id, [], { dados: [] }) }); };
-const abrirPersonagens = async () => { await waitFor(() => expect(menu().getByRole('button', { name: 'Personagens' })).toBeTruthy()); fireEvent.click(menu().getByRole('button', { name: 'Personagens' })); };
+const abrirPersonagens = abrirListaDePersonagens;
 const criarAventureiro = async () => { fireEvent.click(await screen.findByRole('button', { name: /^Criar$/ })); fireEvent.click(screen.getByRole('menuitem', { name: 'Criar aventureiro' })); };
 const novoGuiado = async () => { await criarAventureiro(); return screen.findByLabelText('Nome do personagem'); };
 const preencherFicha = async (nome: string) => {
@@ -213,11 +212,11 @@ describe('títulos das abas do criador', () => {
 describe('criador guiado no celular', () => {
   beforeEach(() => { mobile = true; });
   const naBarra = () => within(screen.getByRole('navigation', { name: 'Navegação mobile' }));
-  it('acessível por Menu → Personagens, sem abas, e Voltar respeita alterações não salvas', async () => {
+  it('acessível por Ficha → Gerenciar personagens, sem abas, e Voltar respeita alterações não salvas', async () => {
     await renderApp({ user: me, api: apiC(jogador), registros: registrosEmMemoria('jogador', me.id, [], { dados: [] }) });
     await waitFor(() => expect(document.querySelector('.mobile-page-title')?.textContent).toBe(camp.name));
-    fireEvent.click(naBarra().getByRole('button', { name: 'Menu' }));
-    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Menu de navegação' })).getByRole('button', { name: 'Meus personagens' }));
+    fireEvent.click(naBarra().getByRole('button', { name: 'Ficha' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Gerenciar personagens' }));
     await criarAventureiro();
     fireEvent.change(await screen.findByLabelText('Nome do personagem'), { target: { value: 'Thorin' } });
     expect(screen.queryByRole('tablist')).toBeNull();
@@ -230,7 +229,10 @@ describe('criador guiado no celular', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));                       // salvo: volta sem confirmação
     await waitFor(() => expect(screen.queryByLabelText('Nome do personagem')).toBeNull());
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    expect(await screen.findByRole('button', { name: /^Thorin/ })).toBeTruthy();
+    // sem servidor, o personagem salvo neste navegador é a própria Ficha
+    expect(await screen.findByTestId('ficha-guiada-leitura')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Thorin' })).toBeTruthy();
+    expect(screen.queryByTestId('ficha-vazia')).toBeNull();
   });
 });
 

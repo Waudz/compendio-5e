@@ -21,32 +21,52 @@ export function setPinned(m: Model, id: string, pinned: boolean): void {
 
 const tabsOf = (g: TabSetNode) => g.getChildren().filter((c): c is TabNode => c instanceof TabNode);
 
-/** Um personagem tem uma aba só, venha ele da lista (`ficha:`), do rascunho local ou da criação (`criador:novo-…`). */
-export function abaDoRegistro(m: Model, spec: TabSpec): TabNode | undefined {
-  let atual:TabNode|undefined;
-  m.visitNodes(n=>{if(n instanceof TabNode&&tabId(currentPage(n))===tabId(spec))atual=n;});
-  if(atual)return atual;
-  if(spec.kind!=="ficha"&&spec.kind!=="criador")return undefined;
-  const alias=aliasDoPersonagem(spec.ref);
-  let personagem:TabNode|undefined;
-  m.visitNodes(n=>{if(n instanceof TabNode){const p=currentPage(n);if((p.kind==="ficha"||p.kind==="criador")&&(p.ref===spec.ref||p.ref===alias))personagem=n;}});
-  return personagem;
+/** O menu "Ficha" do jogador mostra o personagem ativo dele: para a navegação, é o mesmo registro que `ficha:<id>`. O espaço de
+ *  trabalho informa qual é esse personagem (nulo para o mestre e fora de uma campanha) e qual layout está aberto. */
+let jogador: { ficha: () => string | null; modelo: () => Model | null } = { ficha: () => null, modelo: () => null };
+export function definirFichaDoJogador(contexto: typeof jogador): void { jogador = contexto; }
+
+const ehMinhaFicha = (s: Pick<TabSpec, "kind" | "ref">) => s.kind === "secao" && s.ref === "meus-personagens";
+const ehDoPersonagem = (p: Pick<TabSpec, "kind" | "ref">, id: string) => (p.kind === "ficha" || p.kind === "criador") && (p.ref === id || p.ref === aliasDoPersonagem(id));
+function abaCom(m: Model, serve: (p: TabSpec) => boolean, excluir?: string): TabNode | undefined {
+  let achada: TabNode | undefined;
+  m.visitNodes(n => { if (n instanceof TabNode && n.getId() !== excluir && serve(currentPage(n))) achada = n; });
+  return achada;
 }
 
-/** Seleciona a aba que já representa o registro (e atualiza o título, ex.: campanha renomeada). Não altera a fixação. */
-function focusExisting(m: Model, existing: TabNode, spec: TabSpec): void {
-  visitPage(m,existing.getId(),spec);
-  const title = spec.title?.trim().slice(0, 40);
-  if (title && title !== existing.getName()) m.doAction(Actions.renameTab(existing.getId(), title));
+/** Um personagem tem uma aba só, venha ele da lista (`ficha:`), do rascunho local, da criação (`criador:novo-…`) ou do menu "Ficha". */
+export function abaDoRegistro(m: Model, spec: TabSpec, excluir?: string): TabNode | undefined {
+  const exata = abaCom(m, p => tabId(p) === tabId(spec), excluir);
+  if (exata) return exata;
+  const ativa = jogador.ficha();
+  if (ehMinhaFicha(spec)) return ativa ? abaCom(m, p => ehDoPersonagem(p, ativa), excluir) : undefined;
+  if (spec.kind !== "ficha" && spec.kind !== "criador") return undefined;
+  return abaCom(m, p => ehDoPersonagem(p, spec.ref), excluir)
+    ?? (ativa && (spec.ref === ativa || spec.ref === aliasDoPersonagem(ativa)) ? abaCom(m, ehMinhaFicha, excluir) : undefined);
+}
+
+/** O personagem já está numa aba própria (fora do menu "Ficha")? Quem troca o personagem ativo foca essa aba em vez de montá-lo de novo. */
+export function personagemEmOutraAba(id: string): boolean {
+  const m = jogador.modelo();
+  return !!m && !!abaCom(m, p => ehDoPersonagem(p, id));
+}
+
+/** Seleciona a aba que já representa o registro (e atualiza o título, ex.: campanha renomeada). Não altera a fixação.
+ *  A aba "Ficha" que já mostra o personagem só é selecionada; uma aba do personagem com alteração pendente também. */
+function focusExisting(m: Model, existing: TabNode, spec: TabSpec, isDirty: (id: string) => boolean = () => false): void {
+  const atual = currentPage(existing);
+  const manter = (spec.kind === "ficha" && ehMinhaFicha(atual)) || (ehMinhaFicha(spec) && !ehMinhaFicha(atual) && (isDirty(existing.getId()) || isDirty(tabId(atual))));
+  if (!manter) {
+    visitPage(m, existing.getId(), spec);
+    const title = spec.title?.trim().slice(0, 40);
+    if (title && title !== existing.getName()) m.doAction(Actions.renameTab(existing.getId(), title));
+  }
   m.doAction(Actions.selectTab(existing.getId()));
   const g = existing.getParent(); if (g) m.doAction(Actions.setActiveTabset(g.getId()));
 }
 
-/** Navegação pelo menu: foca a aba existente ou cria outra sem remover nenhuma.
- * O parâmetro legado isDirty é preservado para compatibilidade com os chamadores.
- */
+/** Navegação pelo menu: foca a aba existente ou cria outra sem remover nenhuma. */
 export function navigate(m: Model, spec: TabSpec, mode: NavMode = "reuse", isDirty: (id: string) => boolean = () => false): NavResult {
-  void isDirty;
   // Anotações: cada comando "nova aba" deve criar uma instância independente,
   // mesmo quando a seção já está aberta em outro grupo.
   if (spec.kind === "secao" && spec.ref === "planejamento" && mode !== "reuse") {
@@ -56,7 +76,7 @@ export function navigate(m: Model, spec: TabSpec, mode: NavMode = "reuse", isDir
   }
   const existing = abaDoRegistro(m, spec);
   if (existing) {
-    focusExisting(m, existing, spec);
+    focusExisting(m, existing, spec, isDirty);
     if (mode === "newPinned") setPinned(m, existing.getId(), true);
     return { action: "selected", tabId: existing.getId() };
   }
