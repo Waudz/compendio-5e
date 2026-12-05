@@ -77,8 +77,13 @@ describe("validação proporcional ao impacto", () => {
       expect(w, f).not.toMatch(/nivel == 'full'|nivel == 'functional'|continue-on-error|paths-ignore|paths:\n  /);   // nada é pulado por igualdade nem por filtro de caminho
     }
   });
-  it("há validação completa diária e a publicação continua testando tudo", () => {
-    for (const f of ["validar.yml", "e2e.yml", "alpha-supabase.yml"]) expect(read(".github/workflows/" + f), f).toContain("schedule:\n    - cron:");
+  it("E2E completo é manual, demais validações diárias e publicação preservadas", () => {
+    for (const f of ["validar.yml", "alpha-supabase.yml"]) expect(read(".github/workflows/" + f), f).toContain("schedule:\n    - cron:");
+    const e2e = read(".github/workflows/e2e.yml");
+    expect(e2e).not.toContain("schedule:");
+    expect(e2e).toContain("workflow_dispatch:");
+    expect(e2e).toContain("full_matrix:");
+    expect(e2e).toContain("E2E_FULL_MATRIX:");
     expect(pages).not.toContain("impacto.yml");
   });
 });
