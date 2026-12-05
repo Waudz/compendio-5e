@@ -8,7 +8,6 @@ import {
   irEtapa,
   abaDaFicha,
   salvarParaFicha,
-  navigate,
   expectNoHorizontalOverflow,
   expectInsidePanel,
   openEditor,
