@@ -1,0 +1,73 @@
+// Banco local descartável (PGlite): depósitos e comércio (0033).
+import {readFileSync,readdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {PGlite} from '@electric-sql/pglite';
+import {beforeAll,afterAll,it,expect} from 'vitest';
+import {storageStub} from './stub-storage';
+const stub = `
+create role anon nologin; create role authenticated nologin;
+create schema auth;
+create table auth.users (id uuid primary key default gen_random_uuid(), email text);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
+grant usage on schema public to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on functions to anon, authenticated;
+` + storageStub;
+
+let db:PGlite,cid:string,npc:string,local:string;
+const master='00000000-0000-4000-8000-000000000001', player='00000000-0000-4000-8000-000000000002';
+async function como<T>(who:string|null,f:()=>Promise<T>){
+ await db.exec(`set role ${who?'authenticated':'anon'}`);
+ await db.query("select set_config('request.jwt.claim.sub',$1,false)",[who??'']);
+ try{return await f();}finally{await db.exec('reset role');}
+}
+const rpc=(who:string|null,fn:string,...args:unknown[])=>como(who,async()=>(await db.query<{r:unknown}>(`select public.${fn}(${args.map((_,i)=>'$'+(i+1)).join(',')}) as r`,args)).rows[0].r);
+type Inv={items:{id:string;itemId:string;quantity:number}[];coins:Record<string,number>;version:number};
+const itens=JSON.stringify([{id:'a',itemId:'longsword',quantity:1},{id:'b',itemId:'potion-of-healing',quantity:3,customName:'Frasco azul'}]);
+const op=(n:number)=>`00000000-0000-4000-8000-0000000001${String(n).padStart(2,'0')}`;
+beforeAll(async()=>{
+ db=new PGlite();await db.exec(stub);
+ for(const f of readdirSync(join(__dirname,'migrations')).filter(x=>x.endsWith('.sql')).sort())await db.exec(readFileSync(join(__dirname,'migrations',f),'utf8'));
+ await db.query('insert into auth.users(id,email) values($1,$2),($3,$4)',[master,'m@example.invalid',player,'p@example.invalid']);
+ cid=await rpc(master,'create_campaign','Teste','') as string;
+ await rpc(player,'join_campaign',await rpc(master,'create_invite',cid,10,7));
+ const dados=(category:string,title:string)=>JSON.stringify({category,systemId:'dnd5e-2014',title,description:[],fields:{},sheet:[]});
+ npc=await rpc(master,'codex_save',cid,null,0,dados('npc','Aldric')) as string;
+ local=await rpc(master,'codex_save',cid,null,0,dados('location','Valebruma')) as string;
+});
+afterAll(async()=>{await db?.close();});
+
+
+const nova=(n:number)=>'00000000-0000-4000-8000-0000000002'+String(n).padStart(2,'0');
+const inv=(id:string)=>rpc(master,'codex_holder',cid,id) as Promise<Inv>;
+const trade=(who:string,de:string,para:string,item:string,q:number,preco:unknown,n:number)=>rpc(who,'codex_trade',cid,de,para,item,q,preco?JSON.stringify(preco):null,nova(n));
+it('venda do estoque: item e dinheiro mudam juntos, sem repetir; jogador não opera nem lê',async()=>{
+ const comprador=await rpc(master,'codex_save',cid,null,0,JSON.stringify({category:'npc',systemId:'dnd5e-2014',title:'Bruna',description:[],fields:{},sheet:[]})) as string;
+ await rpc(master,'codex_npc_inventory_save',cid,comprador,0,'[]',JSON.stringify({gp:20}));
+ const loja=await rpc(master,'codex_storage_save',cid,null,npc,'Balcão','estoque',local) as string;
+ await rpc(master,'codex_storage_content',cid,loja,1,itens,'{}',JSON.stringify({b:{v:5,u:'gp'}}));
+ await expect(trade(player,loja,comprador,'b',1,null,1)).rejects.toThrow(/sem_permissao/);
+ await expect(rpc(player,'codex_holder',cid,loja)).rejects.toThrow(/sem_permissao/);
+ expect(await como(player,async()=>(await db.query('select * from public.codex_storages')).rows)).toEqual([]);
+ await expect(trade(master,loja,comprador,'b',2,{v:50,u:'gp'},2)).rejects.toThrow(/moedas_insuficientes/);
+ expect((await inv(loja)).items).toHaveLength(2);
+ await trade(master,loja,comprador,'b',2,{v:4,u:'gp'},3);
+ await trade(master,loja,comprador,'b',2,{v:4,u:'gp'},3);   // repetida: não vende de novo
+ expect((await inv(comprador)).coins.gp).toBe(12);
+ expect((await inv(comprador)).items).toMatchObject([{itemId:'potion-of-healing',quantity:2,customName:'Frasco azul'}]);
+ expect((await inv(loja)).items.find(i=>i.id==='b')!.quantity).toBe(1);
+ expect((await inv(npc)).coins.gp).toBe(8);   // o dinheiro vai para o dono do estoque
+ await expect(rpc(master,'codex_storage_remove',cid,loja)).rejects.toThrow(/deposito_com_conteudo/);
+ // doação do exemplar inteiro mantém o id; moedas sem alteração
+ await trade(master,loja,npc,'a',1,null,4);
+ expect((await inv(npc)).items).toMatchObject([{id:'a',itemId:'longsword'}]);
+});
+it('troco: paga com outra moeda quando falta a do preço',async()=>{
+ await rpc(master,'codex_npc_inventory_save',cid,npc,(await db.query<Inv>('select version from public.codex_npc_inventory where note_id=$1',[npc])).rows[0].version,itens,JSON.stringify({gp:2}));
+ const outro=await rpc(master,'codex_save',cid,null,0,JSON.stringify({category:'npc',systemId:'dnd5e-2014',title:'Caio',description:[],fields:{},sheet:[]})) as string;
+ await rpc(master,'codex_npc_inventory_save',cid,outro,0,'[]',JSON.stringify({gp:1}));
+ await trade(master,npc,outro,'a',1,{v:5,u:'sp'},5);
+ expect((await inv(outro)).coins).toMatchObject({sp:5});
+ expect((await inv(npc)).coins).toMatchObject({gp:2,sp:5});
+});

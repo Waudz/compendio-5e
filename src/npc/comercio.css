@@ -1,0 +1,5 @@
+.comercio { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.comercio-deposito { border: 1px solid var(--line); border-radius: 9px; padding: 10px; }
+.comercio-deposito > summary { cursor: pointer; }
+.comercio-deposito > :not(summary) { margin-top: 8px; }
+.comercio-preco { font-size: 13px; color: var(--text-2); }

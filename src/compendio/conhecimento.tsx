@@ -1,5 +1,6 @@
 /** Contrato da projeção autorizada. Nunca carrega notes/meta privados para filtrar no cliente. */
-import type { InventarioDeNpc } from "../npc/InventarioNpc";
+import type { InventarioDeNpc, ItemDeNpc } from "../npc/InventarioNpc";
+import type { Deposito, Negocio } from "../npc/Comercio";
 import {
   createContext,
   useContext,
@@ -155,6 +156,13 @@ export interface CodexApi {
   /** Nível guardado, Rumor, nome conhecido, objeto e Diário de Descobertas (0026). Falso enquanto não aplicada. */
   compendio?(): Promise<boolean>;
   /** Inventário e moedas de NPC (0025), só do mestre. */
+  bancoDeComercio?(): Promise<boolean>;
+  depositos?(cid: string, noteId: string): Promise<Deposito[]>;
+  salvarDeposito?(cid: string, id: string | null, noteId: string, dados: { nome: string; tipo: Deposito["kind"]; local: string | null }): Promise<void>;
+  conteudoDoDeposito?(cid: string, deposito: Deposito, items: ItemDeNpc[], prices: Deposito["prices"]): Promise<void>;
+  excluirDeposito?(cid: string, id: string): Promise<void>;
+  guardador?(cid: string, id: string): Promise<Pick<InventarioDeNpc, "items" | "coins">>;
+  negociar?(cid: string, negocio: Negocio, operacao: string): Promise<void>;
   inventarioNpc?(): Promise<boolean>;
   lerInventarioNpc?(cid: string, noteId: string): Promise<InventarioDeNpc>;
   salvarInventarioNpc?(cid: string, noteId: string, version: number, items: InventarioDeNpc["items"], coins: InventarioDeNpc["coins"]): Promise<InventarioDeNpc>;
@@ -244,6 +252,16 @@ const gravacao0027 = (r: { error: unknown }) => {
   if (recusa) throw Error(recusa);
   semErro(r);
 };
+const RECUSAS_DE_COMERCIO: Record<string, string> = {
+  moedas_insuficientes: "Quem recebe não tem moedas suficientes. Nada foi alterado.",
+  quantidade_insuficiente: "Não há essa quantidade. Nada foi alterado.",
+  conflito_de_versao: "Outra sessão alterou este depósito. Confira e repita.",
+  deposito_com_conteudo: "Esvazie o depósito antes de excluir.",
+};
+function conferirComercio(r: { error: unknown }): void {
+  const m = (r.error as { message?: string } | null)?.message;
+  if (r.error) throw Error(Object.entries(RECUSAS_DE_COMERCIO).find(([k]) => m?.includes(k))?.[1] ?? "Não foi possível gravar. Nada foi alterado.");
+}
 const recusaDoInventario = (error: unknown) => {
   const m = (error as { message?: string } | null)?.message ?? "";
   if (m.includes("quantidade_insuficiente")) return "O NPC não tem mais essa quantidade. A lista foi atualizada.";
@@ -321,6 +339,17 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       await exigirBanco();
       semErro(await client.rpc("codex_set_combat_sheet", { p_campaign: cid, p_entry: id, p_version: version, p_definition_id: definitionId }));
     },
+    bancoDeComercio: async () => { const r = await client.rpc("codex_trade_capability"); return !r.error && r.data === true; },
+    depositos: async (cid, noteId) => {
+      const r = await client.from("codex_storages").select("id, note_id, name, kind, location_id, items, coins, prices, version").eq("campaign_id", cid).eq("note_id", noteId).order("name");
+      if (r.error) throw Error(ERRO_CODEX);
+      return (r.data as unknown as (Omit<Deposito, "noteId" | "locationId"> & { note_id: string | null; location_id: string | null })[]).map(({ note_id, location_id, ...d }) => ({ ...d, noteId: note_id, locationId: location_id }));
+    },
+    salvarDeposito: async (cid, id, noteId, d) => conferirComercio(await client.rpc("codex_storage_save", { p_campaign: cid, p_storage: id, p_note: noteId, p_name: d.nome, p_kind: d.tipo, p_location: d.local })),
+    conteudoDoDeposito: async (cid, d, items, prices) => conferirComercio(await client.rpc("codex_storage_content", { p_campaign: cid, p_storage: d.id, p_version: d.version, p_items: items, p_coins: d.coins, p_prices: prices })),
+    excluirDeposito: async (cid, id) => conferirComercio(await client.rpc("codex_storage_remove", { p_campaign: cid, p_storage: id })),
+    guardador: async (cid, id) => { const r = await client.rpc("codex_holder", { p_campaign: cid, p_id: id }); conferirComercio(r); return r.data as Pick<InventarioDeNpc, "items" | "coins">; },
+    negociar: async (cid, n, operacao) => conferirComercio(await client.rpc("codex_trade", { p_campaign: cid, p_from: n.de, p_to: n.para, p_item: n.item, p_quantity: n.quantidade, p_price: n.preco, p_operation: operacao })),
     inventarioNpc: async () => { const r = await client.rpc("codex_npc_inventory_capability"); return !r.error && r.data === true; },
     lerInventarioNpc: async (cid, noteId) => {
       const r = await client.from("codex_npc_inventory").select("items, coins, version").eq("campaign_id", cid).eq("note_id", noteId).maybeSingle();

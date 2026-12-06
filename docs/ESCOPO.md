@@ -98,7 +98,8 @@ Campanhas com mestre e jogadores; criação, evolução e edição de personagen
 |---|---|
 | Base até o PR #182 (instância única de ficha) | integrada na `main` |
 | PR 1 — identidade, ficha, consumíveis | integrado na `main` e publicado (6f5df71); 0031 não aplicada |
-| PR 2 — documentos, Diário, Anotações, identidade | na branch `feat/v2-pr2-documentos-diario`; 0032 não aplicada; **faltam as galerias de imagens** |
-| PR 3, 4 e estabilização | não iniciados |
+| PR 2 — documentos, Diário, Anotações, identidade | integrado na `main` (0522349); 0032 não aplicada; **faltam as galerias de imagens** |
+| PR 3 — NPCs, inventários, comércio | na branch `feat/v2-pr3-npcs-comercio`; 0033 não aplicada; depósitos, estoque, preços e comércio atômico implementados |
+| PR 4 e estabilização | não iniciados |
 
 Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migrations/LEIA-ME.md). O responsável informou a 0030 aplicada em produção (não verificado por quem registrou).
