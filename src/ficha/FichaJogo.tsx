@@ -2,6 +2,7 @@
 // celular. Os cálculos vêm do motor `regras-2014`; o que muda durante o jogo é guardado no próprio rascunho (`estadoJogo`). A aba, a
 // rolagem de cada aba e a exibição do inventário são lembradas nesta sessão do navegador, por personagem.
 import { useConhecimento } from "../compendio/conhecimento";
+import { avisosDeDano } from "../vitais/regrasDeDano";
 import { apresentarNome } from "../rules/nome-exibicao";
 import { HeartPulse } from "lucide-react";
 import { useVidas } from "../npc/estado";
@@ -189,12 +190,14 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
 function Vida({ draft, maximo, vital }: { draft: CharacterDraft; maximo: number; vital: (a: AcaoVital) => void }) {
   const [valor, setValor] = useState("1");
   const n = valor.trim() === "" ? 1 : Number(valor), inteiro = Number.isSafeInteger(n) && n >= 0 && n <= 999, valido = inteiro && n > 0 && !!draft;
-  const aplicar = (a: AcaoVital) => { vital(a); setValor("1"); };
+  const [avisos, setAvisos] = useState<string[]>([]);
+  const aplicar = (a: AcaoVital) => { setAvisos(a.tipo === "dano" ? avisosDeDano(draft.currentHp, draft.temporaryHp, maximo, a.valor) : []); vital(a); setValor("1"); };
   return <form className="ficha-vida-ajuste" onSubmit={e => e.preventDefault()}>
     <button type="button" className="ficha-passo dano" disabled={!valido} aria-label="Aplicar dano" title="Aplicar dano" onClick={() => aplicar({ tipo: "dano", valor: n })}><Minus size={16} aria-hidden="true"/></button>
     <input type="number" inputMode="numeric" min={0} max={999} placeholder="1" aria-label="Quantidade de pontos de vida" value={valor} onFocus={e => e.target.select()} onChange={e => setValor(e.target.value)} onBlur={() => { if (!inteiro) setValor("1"); }}/>
     <button type="button" className="ficha-passo cura" disabled={!valido} aria-label="Curar" title="Curar (até o máximo)" onClick={() => aplicar({ tipo: "cura", valor: n, maximo })}><Plus size={16} aria-hidden="true"/></button>
     <button type="button" className="ficha-temp-botao" disabled={!inteiro} title="Define os PV temporários com a quantidade digitada (não se acumulam; 0 remove)" aria-label={`PV temp. ${draft.temporaryHp}: definir PV temporários`} onClick={() => aplicar({ tipo: "temporarios", valor: n })}>PV temp. {draft.temporaryHp}</button>
+    {avisos.length > 0 && <ul className="ficha-avisos-dano muted" role="status" aria-label="Consequências do dano">{avisos.map(a => <li key={a}>{a}</li>)}</ul>}
   </form>;
 }
 
