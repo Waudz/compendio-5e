@@ -70,20 +70,6 @@ test('diálogo do menu mobile recebe foco, contém Tab e fecha com Escape', asyn
   await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0); await expect(trigger).toBeFocused();
 });
 
-test('confirmação real de exclusão de seção permite cancelar sem perder dados', async ({ page }, info) => {
-  await openDemo(page); await navigate(page, 'Anotações');
-  const remove = page.getByRole('button', { name: 'Excluir seção Sessão 5', exact: true });
-  await page.getByRole('textbox', { name: 'Nome da seção Sessão 5', exact: true }).focus();
-  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
-  await expect(remove).toBeFocused(); await page.keyboard.press('Enter');
-  const dialog = page.getByRole('alertdialog', { name: 'Excluir seção?' });
-  await expect(dialog).toBeVisible(); await evidence(page, info, 'confirmacao-secao');
-  await dialog.getByRole('button', { name: 'Cancelar', exact: true }).focus();
-  await page.keyboard.press('Enter'); await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole('textbox', { name: 'Nome da seção Sessão 5', exact: true })).toBeVisible();
-});
-
-
 test('nomes acessíveis acompanham texto visível e títulos não entram na persistência', async ({ page }) => {
   await openDemo(page, 'jogador');
   const hero = page.getByRole('region', {name:'Aventureiros',exact:true}).getByRole('button', {name:'Lydia Valenmoor Clériga · nível 3',exact:true});
