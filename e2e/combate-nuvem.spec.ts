@@ -1,4 +1,4 @@
-import { test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria } from './fixtures';
+import { criarEncontro, test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria } from './fixtures';
 
 // Interface do modo NUVEM exercitada com o servidor FALSO do modo de demonstração (`?demo=mestre&nuvem=1`, só em dev). Isto valida a tela, o salvamento automático e a retomada;
 // a segurança do banco é validada à parte (supabase/*-rls.test.ts em PostgreSQL isolado) e o Supabase hospedado NÃO é tocado.
@@ -12,13 +12,12 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   // 1. prepara o encontro com um monstro do Bestiário
   await navigate(page, 'Encontros');
   await expect(page.getByRole('heading', { name: 'Encontros', exact: true })).toBeVisible();
-  await expect(page.locator('[data-modo="nuvem"]')).toBeVisible();
-  await page.getByLabel('Nome do encontro', { exact: true }).fill('Emboscada na estrada');
-  await page.getByRole('button', { name: 'Criar encontro', exact: true }).click();
-  const cartao = page.getByRole('region', { name: 'Página do encontro Emboscada na estrada' });
-  await cartao.getByText('Adicionar do Bestiário', { exact: true }).click();
-  await cartao.getByLabel('Buscar monstro').fill('goblin');
-  await cartao.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
+  await expect(page.locator('[data-modo="local"]')).toHaveCount(0);   // em modo nuvem o aviso de modo local não aparece
+  const cartao = await criarEncontro(page, 'Emboscada na estrada');
+  await cartao.getByRole('button', { name: 'Adicionar criatura', exact: true }).click();
+  const janela = page.getByRole('dialog', { name: 'Adicionar criatura', exact: true });
+  await janela.getByLabel('Buscar monstro').fill('goblin');
+  await janela.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
   await expect(cartao.getByText(/Bestiário · PV 7/)).toBeVisible();
   await expect(cartao.getByRole('button', { name: 'Voltar à lista de encontros' })).toHaveCount(0);   // o retorno é o do cabeçalho
   await page.getByRole('button', { name: /^Voltar( na aba)?$/ }).click();

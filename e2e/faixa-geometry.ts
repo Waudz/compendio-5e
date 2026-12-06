@@ -11,7 +11,10 @@ export async function expectFaixaGeometry(page: Page) {
     const large = getComputedStyle(el).getPropertyValue('--faixa-retrato').trim() === '80px';
     const sizes = cards.map(c => c.querySelector('.retrato-q')!.getBoundingClientRect());
     return {
-      centered: Math.abs(portrait.x + portrait.width / 2 - bounds.x - bounds.width / 2) < 1,
+      // a faixa é rolável: sem excesso a sequência fica centralizada; com excesso o turno atual rola para dentro da vista (no centro, salvo nas pontas)
+      centered: el.scrollWidth <= el.clientWidth + 1
+        ? Math.abs((cards[0].getBoundingClientRect().left + cards[cards.length - 1].getBoundingClientRect().right) / 2 - bounds.left - bounds.width / 2) < 1
+        : portrait.left >= bounds.left - 1 && portrait.right <= bounds.right + 1,
       size: Math.abs(portrait.width - (large ? 96 : 72)) < 1,
       normal: sizes.every((r, i) => cards[i] === active || Math.abs(r.width - (large ? 80 : 60)) < 1),
       separated: sizes.every((r, i) => i === 0 || r.left - sizes[i - 1].right >= 6),

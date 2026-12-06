@@ -6,7 +6,7 @@ async function menu(page:Page){await page.getByRole('button',{name:(page.viewpor
 async function criar(page:Page){
  await campanha(page);await page.getByRole('button',{name:/^Personagens /}).click();
  await page.getByRole('button',{name:'Criar',exact:true}).click();await page.getByRole('menuitem',{name:'Criar NPC',exact:true}).click();
- const form=page.getByRole('dialog',{name:'Novo registro',exact:true});await expect(form).toBeFocused();
+ const form=page.getByRole('dialog',{name:'Novo NPC',exact:true});await expect(form).toBeFocused();
  await expect(form.getByRole('textbox',{name:'Nome',exact:true})).not.toBeFocused();
  await form.getByRole('textbox',{name:'Nome',exact:true}).fill('Varyn');await form.getByRole('textbox',{name:'Alcunha',exact:true}).fill('Mercador velado');
  await form.getByRole('group',{name:'Observações privadas do mestre'}).getByRole('textbox').fill('SEGREDO INACESSIVEL');

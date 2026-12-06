@@ -47,6 +47,7 @@ async function preparar(page: Page) {
   await abrirBusca(page);
   await page.getByLabel('Buscar combatentes', { exact: true }).fill('goblin');
   await page.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
+  await abrirBusca(page); // a busca fecha após adicionar; reabre para medir as categorias
 }
 
 test('controles de turno no extremo direito e categorias sem rolagem na largura da janela', async ({ page }, info) => {

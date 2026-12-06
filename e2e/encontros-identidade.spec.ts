@@ -1,19 +1,12 @@
 import { expectFaixaGeometry, expectTurnControls } from './faixa-geometry';
-import { test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria, abrirBusca } from './fixtures';
+import { test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria, abrirBusca, criarEncontro, adicionarCriaturaAvulsa } from './fixtures';
 
 test('cinco goblins: líder individual, envio 4+1 e reinserção ferida persistente', async ({ page }, info) => {
   await page.goto('?demo=mestre&nuvem=1');
   await expect(page.getByRole('heading', { name: campaignName, exact: true })).toBeVisible();
   await navigate(page, 'Encontros');
-  await page.getByLabel('Nome do encontro', { exact: true }).fill('QA cinco goblins');
-  await page.getByRole('button', { name: 'Criar encontro', exact: true }).click();
-  const encontro = page.getByRole('region', { name: 'Página do encontro QA cinco goblins' });
-  const form = encontro.getByRole('form', { name: 'Adicionar participante a QA cinco goblins' });
-  await form.getByLabel('Nome', { exact: true }).fill('Goblin');
-  await form.getByLabel('Quantidade', { exact: true }).fill('5');
-  await form.getByLabel('PV de cada (opcional)', { exact: true }).fill('7');
-  await form.getByLabel('CA (opcional)', { exact: true }).fill('15');
-  await form.getByRole('button', { name: 'Adicionar criatura', exact: true }).click();
+  const encontro = await criarEncontro(page, 'QA cinco goblins');
+  await adicionarCriaturaAvulsa(page, 'QA cinco goblins', { nome: 'Goblin', quantidade: '5', pv: '7', ca: '15' });
   await expect(encontro.getByRole('listitem').filter({ hasText: /^Goblin \d/ })).toHaveCount(5);   // cinco indivíduos, sem "Personalizar indivíduos"
   await expect(encontro.getByRole('button', { name: /Personalizar indivíduos/ })).toHaveCount(0);
   await encontro.getByRole('button', { name: 'Ações de Goblin 3', exact: true }).click();
@@ -46,7 +39,8 @@ test('cinco goblins: líder individual, envio 4+1 e reinserção ferida persiste
   await page.getByRole('button', { name: 'Causar dano a Goblin 2', exact: true }).click();
   await expect(page.getByLabel('Quantidade de dano ou cura de Goblin 2', { exact: true })).toHaveValue('1');
   await expect(page.getByLabel('PV de Goblin 2', { exact: true })).toHaveText('PV 4/7');
-  await page.getByRole('button', { name: 'Remover Goblin 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Ações de Goblin 2', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Remover da iniciativa', exact: true }).click();
   await expect(combatentes.locator('.ini-item')).toHaveCount(4); await enviar();
   await expect(combatentes.locator('.ini-item')).toHaveCount(5);
   await expect(page.getByLabel('PV de Goblin 2', { exact: true })).toHaveText('PV 4/7');

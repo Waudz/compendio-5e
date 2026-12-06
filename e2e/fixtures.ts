@@ -94,3 +94,25 @@ export async function escolherCategoria(page: Page, nome: string) {
   await mais.click();
   await barra.getByRole('group', { name: 'Categorias restantes' }).getByRole('button', { name: nome, exact: true }).click();
 }
+
+/** Cria um encontro: "Novo encontro" abre a página do encontro já criado, com o nome pronto para editar. */
+export async function criarEncontro(page: Page, nome: string) {
+  await page.getByRole('button', { name: 'Novo encontro', exact: true }).click();
+  await page.getByLabel('Novo nome', { exact: true }).fill(nome);
+  await page.getByRole('button', { name: 'Salvar nome', exact: true }).click();
+  return page.getByRole('region', { name: `Página do encontro ${nome}` });
+}
+
+/** Adiciona criaturas avulsas pela janela "Adicionar criatura" da página do encontro. */
+export async function adicionarCriaturaAvulsa(page: Page, nomeDoEncontro: string, c: { nome: string; quantidade?: string; pv?: string; ca?: string }) {
+  const encontro = page.getByRole('region', { name: `Página do encontro ${nomeDoEncontro}` });
+  await encontro.getByRole('button', { name: 'Adicionar criatura', exact: true }).click();
+  const janela = page.getByRole('dialog', { name: 'Adicionar criatura', exact: true });
+  await janela.getByRole('tab', { name: 'Criatura avulsa', exact: true }).click();
+  const form = janela.getByRole('form', { name: `Adicionar participante a ${nomeDoEncontro}` });
+  await form.getByLabel('Nome', { exact: true }).fill(c.nome);
+  if (c.quantidade) await form.getByLabel('Quantidade', { exact: true }).fill(c.quantidade);
+  if (c.pv) await form.getByLabel('PV de cada (opcional)', { exact: true }).fill(c.pv);
+  if (c.ca) await form.getByLabel('CA (opcional)', { exact: true }).fill(c.ca);
+  await form.getByRole('button', { name: 'Adicionar criatura', exact: true }).click();
+}

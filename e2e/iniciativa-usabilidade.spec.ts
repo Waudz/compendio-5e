@@ -1,5 +1,5 @@
 import { expectFaixaGeometry, expectTurnControls } from './faixa-geometry';
-import { test, expect, openDemo, navigate, expectNoHorizontalOverflow, escolherCategoria, abrirBusca } from './fixtures';
+import { test, expect, openDemo, navigate, expectNoHorizontalOverflow, escolherCategoria, abrirBusca, criarEncontro, adicionarCriaturaAvulsa } from './fixtures';
 
 test('próximo turno conserva posição com nomes longos; busca única inclui personagens reais do demo', async ({ page }, info) => {
  await openDemo(page); await navigate(page, 'Iniciativa');
@@ -30,10 +30,8 @@ test('próximo turno conserva posição com nomes longos; busca única inclui pe
 
 test('loot de criatura e baú aparece sem expandir; escolha abre janela contextual', async ({ page }, info) => {
  await openDemo(page); await navigate(page, 'Encontros');
- await page.getByLabel('Nome do encontro', { exact: true }).fill('Loot visível'); await page.getByRole('button', { name: 'Criar encontro', exact: true }).click();
- const enc = page.getByRole('region', { name: 'Página do encontro Loot visível' });
- const form = enc.getByRole('form', { name: 'Adicionar participante a Loot visível' });
- await form.getByLabel('Nome', { exact: true }).fill('Goblin'); await form.getByRole('button', { name: 'Adicionar criatura', exact: true }).click();
+ const enc = await criarEncontro(page, 'Loot visível');
+ await adicionarCriaturaAvulsa(page, 'Loot visível', { nome: 'Goblin' });
  await enc.getByRole('button', { name: 'Ações de Goblin', exact: true }).click(); await page.getByRole('menuitem', { name: 'Gerenciar loot', exact: true }).click();
  await page.getByRole('dialog', { name: 'Loot de Goblin', exact: true }).getByRole('button', { name: 'Escolher loot de Goblin', exact: true }).click();
  let dialogo = page.getByRole('dialog', { name: 'Escolher loot de Goblin' });
