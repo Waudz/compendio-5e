@@ -14,11 +14,29 @@ export function consumirItem(draft: CharacterDraft, instancia: string, cura: num
   const item = draft.inventory.find(i => i.id === instancia);
   if (!item) return falha("Este item não está mais no inventário. Nada foi alterado.");
   if (!Number.isSafeInteger(cura) || cura < 0) return falha("Operação inválida. Nada foi alterado.");
-  const antes = vitaisDoDraft(draft), depois = cura > 0 ? aplicarAcao(antes, { tipo: "cura", valor: cura, maximo }) : antes;
+  const antes = vitaisDoDraft(draft);
+  if (cura > 0 && antes.morte.falhas >= 3) return falha("Este personagem está morto: um consumível não o traz de volta. Nada foi alterado.");
+  const depois = cura > 0 ? aplicarAcao(antes, { tipo: "cura", valor: cura, maximo }) : antes;
   const semItem = trocar(draft, instancia, item.quantity > 1 ? { ...item, quantity: item.quantity - 1 } : null);
   const ganho = depois.pv - antes.pv;
   return { ok: true, draft: comMovimento(comVitais(semItem, depois), ganho > 0 ? `Usou {item}: +${ganho} PV` : "Usou {item}", item.itemId, agora) };
 }
+
+/** Cura outro personagem com um item de quem usa (espelho de `usar_consumivel_em`). */
+export function curarOutro(origem: CharacterDraft, alvo: CharacterDraft, instancia: string, cura: number, nomeAlvo: string, nomeOrigem: string, agora = new Date()):
+  { ok: true; origem: CharacterDraft; destino: CharacterDraft } | { ok: false; erro: string } {
+  const item = origem.inventory.find(i => i.id === instancia);
+  if (!item) return falha("Este item não está mais no inventário. Nada foi alterado.");
+  if (!Number.isSafeInteger(cura) || cura < 1) return falha("Operação inválida. Nada foi alterado.");
+  if (!alvo.pvMaximo) return falha(ERRO_MAXIMO_DO_ALVO);
+  const antes = vitaisDoDraft(alvo);
+  if (antes.morte.falhas >= 3) return falha("Este personagem está morto: um consumível não o traz de volta. Nada foi alterado.");
+  const depois = aplicarAcao(antes, { tipo: "cura", valor: cura, maximo: alvo.pvMaximo });
+  const semItem = trocar(origem, instancia, item.quantity > 1 ? { ...item, quantity: item.quantity - 1 } : null);
+  return { ok: true, origem: comMovimento(semItem, `Usou {item} em ${nomeAlvo}`, item.itemId, agora),
+    destino: comMovimento(comVitais(alvo, depois), `Recebeu cura de ${nomeOrigem} ({item}): +${depois.pv - antes.pv} PV`, item.itemId, agora) };
+}
+export const ERRO_MAXIMO_DO_ALVO = "O PV máximo desse personagem ainda não está registrado. Quem o controla precisa abrir a ficha uma vez. Nada foi alterado.";
 
 export function transferirEntre(origem: CharacterDraft, destino: CharacterDraft, instancia: string, quantidade: number, nomeDestino: string, novoId: () => string, agora = new Date()):
   { ok: true; origem: CharacterDraft; destino: CharacterDraft } | { ok: false; erro: string } {

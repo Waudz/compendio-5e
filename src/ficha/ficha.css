@@ -369,3 +369,12 @@
 .minha-ficha-barra select { width: auto; max-width: 220px; margin: 0; }
 .minha-ficha-barra .btn-link { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; min-height: 32px; }
 .minha-ficha > .content { padding-top: 8px; }
+
+/* visibilidade por campo: marca discreta no canto do rótulo; ocupação, naturalidade e residência na mesma linha quando cabem */
+.campo-visivel { position: relative; min-width: 0; }
+.campo-visivel > .marca-visivel { position: absolute; top: -3px; right: 0; }
+.marca-visivel { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 20px; padding: 0; border: 0; background: none; color: var(--text-2); vertical-align: middle; }
+button.marca-visivel { cursor: pointer; border-radius: 5px; }
+button.marca-visivel:hover { background: var(--line); }
+button.marca-visivel:disabled { cursor: default; opacity: .6; }
+.formulario-identidade .identidade-origem, .consulta-identidade dl.identidade-origem { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; }

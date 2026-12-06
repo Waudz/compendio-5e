@@ -26,12 +26,12 @@ export function podeUsar(itemId: string): boolean {
   const d = srdItem(itemId);
   return !!d && (d.categoria === "pocao" || d.categoria === "pergaminho" || !!d.cura || GASTAVEIS.has(itemId));
 }
-/** Menor e maior resultado de uma fórmula de cura como `2d4+2`. */
-export function faixaDaFormula(formula: string): { min: number; max: number } | null {
+/** Menor e maior resultado de uma fórmula de cura como `2d4+2`, e o modificador fixo. */
+export function faixaDaFormula(formula: string): { min: number; max: number; bonus: number } | null {
   const m = /^\s*(\d+)d(\d+)\s*(?:\+\s*(\d+))?\s*$/i.exec(formula);
   if (!m) return null;
   const [n, faces, bonus] = [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)];
-  return { min: n + bonus, max: n * faces + bonus };
+  return { min: n + bonus, max: n * faces + bonus, bonus };
 }
 
 type Comum = { item: InventoryEntry; onFechar: () => void };
@@ -48,36 +48,41 @@ function Opcoes({ rotulo, nome, opcoes, valor, onEscolher }: { rotulo: string; n
   </fieldset>;
 }
 
-export function UsarItem({ item, vida, maximo, nomeProprio, campaignId, personagemId, onFechar, onUsar }: Comum & { vida: number; maximo: number; nomeProprio: string; campaignId?: string; personagemId?: string; onUsar: (cura: number) => Promise<string | null> }) {
+export function UsarItem({ item, vida, maximo, nomeProprio, campaignId, personagemId, onFechar, onUsar, onUsarEm }: Comum & { vida: number; maximo: number; nomeProprio: string; campaignId?: string; personagemId?: string; onUsar: (cura: number) => Promise<string | null>; /** Curar outro personagem. */ onUsarEm?: (cura: number, alvo: string) => Promise<string | null> }) {
   const d = srdItem(item.itemId), nome = nomeDaInstancia(item);
   const faixa = d?.cura ? faixaDaFormula(d.cura) : null;
   const { lista } = useDestinos(faixa ? campaignId : undefined, personagemId);
-  const [rolagem, setRolagem] = useState(""), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState<string | null>(null);
-  const n = Number(rolagem), valido = !faixa || (rolagem.trim() !== "" && Number.isInteger(n) && n >= faixa.min && n <= faixa.max);
-  // a rolagem é o que os dados deram; a cura aplicada para no PV máximo (a mesma regra da operação no servidor)
-  const aplicada = faixa && valido ? Math.max(0, Math.min(maximo - vida, n)) : 0;
+  const [alvo, setAlvo] = useState("proprio"), [rolagem, setRolagem] = useState(""), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState<string | null>(null);
+  // o jogador informa só a soma dos dados; o modificador fixo é somado aqui
+  const bonus = faixa?.bonus ?? 0, dados = Number(rolagem);
+  const valido = !faixa || (rolagem.trim() !== "" && Number.isInteger(dados) && dados >= faixa.min - bonus && dados <= faixa.max - bonus);
+  const total = faixa && valido ? dados + bonus : 0;
+  const outros = lista ?? [], outro = outros.find(p => p.id === alvo);
+  // em si mesmo, a cura aplicada para no PV máximo (a mesma regra do servidor); o PV de outro personagem não é mostrado
+  const aplicada = faixa && valido ? Math.max(0, Math.min(maximo - vida, total)) : 0;
   const confirmar = async () => {
     if (!valido || ocupado) return;
     setOcupado(true); setErro(null);
-    const r = await onUsar(faixa ? n : 0);
+    const r = outro && onUsarEm ? await onUsarEm(total, outro.id) : await onUsar(total);
     setOcupado(false);
-    if (r) setErro(r); else onFechar();
+    if (r) setErro(r); else { if (outro) avisarSucesso(`${outro.nome} recebeu a cura.`); onFechar(); }
   };
-  const outros = lista ?? [];
+  const quem = outro?.nome ?? nomeProprio;
   return <Modal titulo={`Usar ${nome}`} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd">
     <Resumo item={item} linhas={[d?.cura ? `${d.cura} PV` : null, `${item.quantity} disponíve${item.quantity > 1 ? "is" : "l"}`]}/>
     {faixa ? <form onSubmit={e => { e.preventDefault(); void confirmar(); }}>
-      <Opcoes rotulo="Utilizar em" nome="alvo-da-cura" valor="proprio" onEscolher={() => {}} opcoes={[{ id: "proprio", rotulo: `${nomeProprio} (você)` }, ...outros.map(p => ({ id: p.id, rotulo: p.nome, desabilitada: true }))]}/>
-      {outros.length > 0 && <p className="janela-pendente">Curar outro personagem ainda não está disponível.</p>}
-      <label>Resultado da rolagem ({d!.cura}: de {faixa.min} a {faixa.max})<input type="number" inputMode="numeric" min={faixa.min} max={faixa.max} value={rolagem} onChange={e => setRolagem(e.target.value)}/></label>
+      <Opcoes rotulo="Utilizar em" nome="alvo-da-cura" valor={outro?.id ?? "proprio"} onEscolher={setAlvo} opcoes={[{ id: "proprio", rotulo: `${nomeProprio} (você)` }, ...outros.map(p => ({ id: p.id, rotulo: p.nome, desabilitada: !onUsarEm }))]}/>
+      <label>{`Soma dos dados (${d!.cura}: de ${faixa.min - bonus} a ${faixa.max - bonus})`}<input type="number" inputMode="numeric" min={faixa.min - bonus} max={faixa.max - bonus} value={rolagem} onChange={e => setRolagem(e.target.value)}/></label>
       <dl className="ficha-dados" data-testid="previa-da-cura">
-        <div className="ficha-par"><dt>Cura aplicada</dt><dd>{valido ? `${aplicada} PV${aplicada < n ? ` (${n - aplicada} da rolagem passam do máximo)` : ""}` : "informe a rolagem"}</dd></div>
-        <div className="ficha-par"><dt>PV</dt><dd>{valido ? `${vida} → ${vida + aplicada} de ${maximo}` : `${vida} de ${maximo}`}</dd></div>
+        <div className="ficha-par"><dt>Total</dt><dd>{valido ? (bonus ? `${dados} + ${bonus} = ${total}` : `${total}`) : "informe a soma dos dados"}</dd></div>
+        {outro ? <div className="ficha-par"><dt>Cura</dt><dd>{valido ? `até ${total} PV, limitada ao máximo de ${outro.nome}` : "informe a soma dos dados"}</dd></div> : <>
+          <div className="ficha-par"><dt>Cura aplicada</dt><dd>{valido ? `${aplicada} PV${aplicada < total ? ` (${total - aplicada} passam do máximo)` : ""}` : "informe a soma dos dados"}</dd></div>
+          <div className="ficha-par"><dt>PV</dt><dd>{valido ? `${vida} → ${vida + aplicada} de ${maximo}` : `${vida} de ${maximo}`}</dd></div></>}
       </dl>
-      <p>Uma unidade sai do seu inventário{valido && aplicada === 0 ? ", mesmo sem recuperar PV" : ""}.</p>
+      <p>Uma unidade sai do seu inventário{!outro && valido && aplicada === 0 ? ", mesmo sem recuperar PV" : ""}.</p>
     </form> : <p>Este item não tem efeito automatizado no catálogo. Uma unidade sai do inventário; aplique o efeito na mesa.</p>}
     {erro && <p role="alert" className="notice err">{erro}</p>}
-    <button type="button" className="btn-primary janela-principal" disabled={!valido || ocupado} onClick={() => void confirmar()}>{ocupado ? "Usando…" : !faixa ? "Confirmar consumo" : valido ? `Curar ${nomeProprio} em ${aplicada} PV` : `Curar ${nomeProprio}`}</button>
+    <button type="button" className="btn-primary janela-principal" disabled={!valido || ocupado} onClick={() => void confirmar()}>{ocupado ? "Usando…" : !faixa ? "Confirmar consumo" : valido ? `Curar ${quem} em ${outro ? total : aplicada} PV` : `Curar ${quem}`}</button>
   </Modal>;
 }
 

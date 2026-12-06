@@ -94,7 +94,7 @@ Campanhas com mestre e jogadores; criação, evolução e edição de personagen
 | Etapa | Situação |
 |---|---|
 | Base até o PR #182 (instância única de ficha) | integrada na `main` |
-| PR 1 — identidade, ficha, consumíveis | em andamento |
+| PR 1 — identidade, ficha, consumíveis | implementado na branch `feat/v2-pr1-identidade-consumiveis`; aguarda PR, integração e a 0031 |
 | PR 2, 3, 4 e estabilização | não iniciados |
 
 Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migrations/LEIA-ME.md). O responsável informou a 0030 aplicada em produção (não verificado por quem registrou).

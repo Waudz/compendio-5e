@@ -6,7 +6,7 @@ import { jogadorPodeAdicionar } from "./catalogue/disponibilidade";
 import type { CharacterDraft } from "./rules/character-domain";
 import { ERRO_CONFLITO_REVISAO, ERRO_SEM_FICHA, identidadeDe, projetarIdentidade, retratoValido, type FichasApi, type IdentidadeGravada, type ResultadoItem } from "./fichas";
 import { aplicarAcao, comVitais, vitaisDoDraft } from "./vitais/vitais";
-import { consumirItem, transferirEntre, sintonizarItem } from "./ficha/inventarioAcoes";
+import { consumirItem, curarOutro, transferirEntre, sintonizarItem } from "./ficha/inventarioAcoes";
 import { defaultPublicIdentity, type PublicIdentity } from "./rules/public-identity";
 import type { Registro } from "./registros";
 import { cicloEmMemoria, type CicloEmMemoria } from "./cicloMemoria";
@@ -49,7 +49,7 @@ function entregaProibida(novo: CharacterDraft, antes: CharacterDraft | null): st
 /** Apresentação calculada pelo servidor: as escolhas do dono aplicadas à ficha atual. */
 function projecaoDaFicha(identity: PublicIdentity, d: CharacterDraft, anterior: Record<string, unknown> | undefined) {
   const antes = (anterior as { identidadePublica?: { card?: { race?: string; characterClass?: string } } } | undefined)?.identidadePublica?.card;
-  const saida = projetarIdentidade({ identity, source: { display: d.nameDisplay, name: d.name, alias: d.nickname ?? "", race: d.publicLabels?.race ?? antes?.race ?? "", characterClass: d.publicLabels?.characterClass ?? antes?.characterClass ?? "", level: String(d.level), portrait: d.portrait ?? "" } });
+  const saida = projetarIdentidade({ identity, source: { display: d.nameDisplay, name: d.name, alias: d.nickname ?? "", race: d.publicLabels?.race ?? antes?.race ?? "", characterClass: d.publicLabels?.characterClass ?? antes?.characterClass ?? "", level: String(d.level), portrait: d.portrait ?? "", occupation: d.story?.ocupacao, birthplace: d.story?.naturalidade, residence: d.story?.residencia } });
   if (d.nameDisplay) saida.meta.identidadePublica.card.display = d.nameDisplay;   // como o gatilho do servidor (0030)
   return saida;
 }
@@ -87,6 +87,23 @@ export function fichasEmMemoria(uid: string, banco: BancoFichas): FichasApi & { 
         marcar(l, r.draft, operacao, false); avisar();
       }
       return { ok: true, data: itemDe(l) };
+    },
+    publicarPvMaximo: async (id, maximo) => {
+      const l = banco.rede.caida ? undefined : acessivel(id);
+      if (l) l.draft = { ...l.draft, pvMaximo: maximo };
+    },
+    usarConsumivelEm: async (id, instancia, cura, alvo, operacao) => {
+      if (banco.rede.caida) return semRede;
+      const o = acessivel(id); if (!o) return { ok: false, error: ERRO_SEM_FICHA };
+      if (!o.operacoes?.includes(operacao)) {
+        const t = banco.fichas.find(x => x.id === alvo && x.campaignId === o.campaignId && x.id !== id && (!x.npc || mestre(o.campaignId)));
+        if (!t) return { ok: false, error: "Este personagem não pode receber a cura. Nada foi alterado." };
+        const nome = (c: string) => banco.registros.dados.find(r => r.id === c)?.title ?? "outro personagem";
+        const r = curarOutro(o.draft, t.draft, instancia, cura, nome(alvo), nome(id), new Date(agora()));
+        if (!r.ok) return { ok: false, error: r.erro };
+        marcar(t, r.destino, operacao, false); marcar(o, r.origem, operacao, false); avisar();
+      }
+      return { ok: true, data: itemDe(o) };
     },
     sintonizar: async (id, instancia, ativa, operacao) => {
       if (banco.rede.caida) return semRede;

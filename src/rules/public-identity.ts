@@ -8,10 +8,17 @@ export type ModoPublico = 'sheet' | 'custom' | 'hidden';
 export type CampoPublico = { mode: ModoPublico; value?: string };
 export const CAMPOS_PUBLICOS = ['name', 'alias', 'race', 'characterClass', 'level'] as const;
 export type ChavePublica = (typeof CAMPOS_PUBLICOS)[number];
-export type PublicIdentity = Record<ChavePublica, CampoPublico> & { description: string };
+/** Campos narrativos que o dono publica ou guarda, um a um. Sem escolha gravada, só a descrição é pública (como antes). */
+export const CAMPOS_VISIVEIS = ['description', 'occupation', 'birthplace', 'residence'] as const;
+export type ChaveVisivel = (typeof CAMPOS_VISIVEIS)[number];
+export type Visibilidade = Partial<Record<ChaveVisivel, boolean>>;
+export type PublicIdentity = Record<ChavePublica, CampoPublico> & { description: string; visivel?: Visibilidade };
+export const ehVisivel = (identity: Pick<PublicIdentity, 'visivel'>, k: ChaveVisivel): boolean => identity.visivel?.[k] ?? k === 'description';
+/** Os campos de origem na ficha (`draft.story`) e a chave de visibilidade de cada um. */
+export const ORIGEM_PUBLICA = { ocupacao: 'occupation', naturalidade: 'birthplace', residencia: 'residence' } as const;
 /** Os únicos dados da ficha que a identidade pode usar. Nunca receba a ficha inteira aqui. */
-export type SheetPublicSource = Record<ChavePublica, string> & { portrait: string; display?: string };
-export type PublicIdentityCard = Record<ChavePublica, string | null> & { description: string; imageUrl: string | null; display?: ExibicaoNome };
+export type SheetPublicSource = Record<ChavePublica, string> & { portrait: string; display?: string; occupation?: string; birthplace?: string; residence?: string };
+export type PublicIdentityCard = Record<ChavePublica, string | null> & { description: string; imageUrl: string | null; display?: ExibicaoNome; occupation?: string; birthplace?: string; residence?: string };
 
 export const MODOS_PUBLICOS: readonly ModoPublico[] = ['sheet', 'custom', 'hidden'];
 export function defaultPublicIdentity(): PublicIdentity {
@@ -39,7 +46,8 @@ export function publicIdentityCard(identity: PublicIdentity, source: SheetPublic
   race: resolver(identity.race, source.race),
   characterClass: resolver(identity.characterClass, source.characterClass),
   level: resolver(identity.level, source.level),
-  description: identity.description,
+  description: ehVisivel(identity, 'description') ? identity.description : '',
+  ...Object.fromEntries(Object.values(ORIGEM_PUBLICA).flatMap(k => (ehVisivel(identity, k) && source[k]?.trim() ? [[k, source[k]!.trim()]] : []))),
   imageUrl: source.portrait.trim() || null,
   ...(exibicaoValida(source.display) !== 'name' ? { display: exibicaoValida(source.display) } : {}),
  };

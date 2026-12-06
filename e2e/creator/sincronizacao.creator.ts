@@ -106,7 +106,7 @@ test('poção e transferência: curam, baixam a quantidade, vão para o outro pe
   await expect(page.getByLabel('Moedas de platina (PL)')).toHaveCount(0);
   const pocao = (await page.getByRole('listitem', { name: /^poção de cura$/i }).getAttribute('aria-label'))!;
   await acaoDoItem(page, pocao, 'Usar');
-  await page.getByRole('dialog').getByRole('spinbutton').fill('5');
+  await page.getByRole('dialog').getByRole('spinbutton').fill('3');
   await page.getByRole('dialog').getByRole('button', { name: /^Curar Lydia Sync em 5 PV/ }).dblclick();
   await expect(page.getByTestId('ficha-pv')).toHaveText('8 / 12');
   await expect(page.getByRole('listitem', { name: pocao, exact: true })).toContainText('×1');

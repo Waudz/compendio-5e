@@ -49,7 +49,10 @@ export function aplicarAcao(v: Vitais, a: AcaoVital): Vitais {
     const outras = condicoes.filter(c => c !== a.nome);
     condicoes = a.ativa && outras.length < MAX_CONDICOES ? [...outras, a.nome] : outras;
   }
-  if (v.pv === 0 && pv > 0) morte = { sucessos: 0, falhas: 0 };                            // voltar de 0 PV zera as salvaguardas contra a morte
+  if (v.pv === 0 && pv > 0) {   // voltar de 0 PV zera as salvaguardas contra a morte e tira a inconsciência (Caído e as demais ficam)
+    morte = { sucessos: 0, falhas: 0 };
+    condicoes = condicoes.filter(c => c !== "Inconsciente");
+  }
   return { pv, temp, condicoes, morte };
 }
 export const novaOperacao = (): string => crypto.randomUUID();

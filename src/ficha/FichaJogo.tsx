@@ -71,6 +71,7 @@ export type FichaJogoProps = {
   identificarExemplar?: (instancia: string) => Promise<string | null>;
   sintonizar?: (instancia: string, ativa: boolean) => Promise<string | null>;
   usarItem: (instancia: string, cura: number) => Promise<string | null>;
+  /** Cura outro personagem (0031); ausente onde não há como gravar. */ usarEmOutro?: (instancia: string, cura: number, alvo: string) => Promise<string | null>;
   /** Transfere unidades a outro personagem da campanha. Ausente quando não há ficha no servidor. */
   transferir?: (destino: string, instancia: string, quantidade: number) => Promise<string | null>;
   /** Identificador deste personagem (para não se oferecer como destino). */
@@ -79,7 +80,7 @@ export type FichaJogoProps = {
   semCiclo?: boolean;
 };
 
-export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onEditar, onProgredir, salvamento, avisos, vital, usarItem, transferir, identificarExemplar, sintonizar, personagemId, semCiclo, campaignId, podeConceder, moedas, identidade }: FichaJogoProps) {
+export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onEditar, onProgredir, salvamento, avisos, vital, usarItem, usarEmOutro, transferir, identificarExemplar, sintonizar, personagemId, semCiclo, campaignId, podeConceder, moedas, identidade }: FichaJogoProps) {
   const ciclo=useCiclo();
   const catalogo = useVersaoCatalogo();
   const sheet = useMemo(() => sheet2014({ ...draft, name: draft.name.trim() || "Sem nome" }), [draft, catalogo]);
@@ -177,7 +178,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
     <div className="ficha-conteudo" data-aba={aba}>
       {aba === "ficha" && <AbaFicha {...propsAba} historia={historiaComLugares(draft.story ?? {}, lugares)}/>}
       {aba === "habilidades" && <AbaHabilidades {...propsAba} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
-      {aba === "inventario" && <AbaInventario {...propsAba} usarItem={usarItem} transferir={transferir} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>}
+      {aba === "inventario" && <AbaInventario {...propsAba} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>}
       {aba === "identidade" && <><div className="ficha-acoes-encaixe ficha-identidade-acoes" ref={setEncaixe}/><CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider></>}
     </div>
     <p className="muted ficha-dado">Cálculos das regras SRD 5.1 (2014).</p>

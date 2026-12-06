@@ -521,7 +521,7 @@ describe("habilidades: filtros por ação, favoritos e detalhes sem perder a fic
 });
 
 describe("controles ainda sem operação no banco ficam desabilitados e não alteram nada", () => {
-  it("curar outro personagem e transferir moedas aparecem como indisponíveis", async () => {
+  it("curar outro fica disponível; transferir moedas segue indisponível", async () => {
     const outra = await fichasEmMemoria(me.id, banco).criar("ca", { ...rascunho, name: "Lydia", nickname: "", inventory: [] }, { identity: defaultPublicIdentity(), source: { name: "Lydia", alias: "", race: "Humana", characterClass: "Clériga", level: "3", portrait: "" } });
     if (!outra.ok) throw new Error(outra.error);
     await semear(); banco.fichas.reverse();
@@ -530,7 +530,7 @@ describe("controles ainda sem operação no banco ficam desabilitados e não alt
     const antes = JSON.stringify(banco.fichas);
     fireEvent.click(screen.getByRole("button", { name: /^Usar Poção de [Cc]ura/ }));
     const pocao = within(screen.getByRole("dialog"));
-    expect(((await pocao.findByRole("radio", { name: "Lydia" })) as HTMLInputElement).disabled).toBe(true);
+    expect(((await pocao.findByRole("radio", { name: "Lydia" })) as HTMLInputElement).disabled).toBe(false);
     expect((pocao.getByRole("radio", { name: /Thorin \(você\)/ }) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(pocao.getByRole("button", { name: "Fechar" }));
     fireEvent.click(screen.getByRole("button", { name: "Transferir moedas" }));
@@ -552,16 +552,16 @@ describe("itens: usar, transferir e excluir", () => {
   };
   const POCAO = "Poção de Cura";
 
-  it("usar a poção pede o resultado da rolagem, cura até o máximo, baixa uma unidade e registra no histórico, uma única vez", async () => {
+  it("usar a poção pede a soma dos dados, soma o modificador, cura até o máximo, baixa uma unidade e registra no histórico, uma única vez", async () => {
     await comInventario([{ id: "pocao", itemId: "potion-of-healing-common", quantity: 2 }]);
     const nome = screen.getByRole("listitem", { name: /Poção de [Cc]ura/ }).getAttribute("aria-label")!;
     acaoDoItem(nome, "Usar");
     const janela = within(screen.getByRole("dialog", { name: `Usar ${nome}` }));
     const confirmar = janela.getByRole("button", { name: "Curar Thorin" }) as HTMLButtonElement;
     expect(confirmar.disabled).toBe(true);                                   // sem resultado não há consumo
-    const campo = janela.getByLabelText(/Resultado da rolagem \(2d4\+2: de 4 a 10\)/);
-    fireEvent.change(campo, { target: { value: "11" } }); expect(confirmar.disabled).toBe(true);
-    fireEvent.change(campo, { target: { value: "7" } });
+    const campo = janela.getByLabelText(/Soma dos dados \(2d4\+2: de 2 a 8\)/);
+    fireEvent.change(campo, { target: { value: "9" } }); expect(confirmar.disabled).toBe(true);
+    fireEvent.change(campo, { target: { value: "5" } });
     expect(confirmar.textContent).toBe("Curar Thorin em 7 PV");
     fireEvent.click(confirmar); fireEvent.click(confirmar);                    // clique duplo não consome duas vezes
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -573,12 +573,12 @@ describe("itens: usar, transferir e excluir", () => {
     void POCAO;
   });
 
-  it("separa o resultado da rolagem da cura aplicada, que para no PV máximo", async () => {
+  it("separa o total da rolagem da cura aplicada, que para no PV máximo", async () => {
     await comInventario([{ id: "pocao", itemId: "potion-of-healing-common", quantity: 1 }]);
     const maximo = Number(screen.getByTestId("ficha-pv").textContent!.split(" / ")[1]);
     acaoDoItem(screen.getByRole("listitem", { name: /Poção de [Cc]ura/ }).getAttribute("aria-label")!, "Usar");
     const janela = within(screen.getByRole("dialog"));
-    fireEvent.change(janela.getByLabelText(/Resultado da rolagem/), { target: { value: "10" } });
+    fireEvent.change(janela.getByLabelText(/Soma dos dados/), { target: { value: "8" } });
     const aplicada = Math.min(maximo - 5, 10);
     expect(janela.getByTestId("previa-da-cura").textContent).toContain(`5 → ${5 + aplicada} de ${maximo}`);
     expect(janela.getByRole("button", { name: /^Curar Thorin/ }).textContent).toBe(`Curar Thorin em ${aplicada} PV`);

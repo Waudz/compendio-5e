@@ -32,6 +32,7 @@ import { TODAS_AS_MOEDAS, type ChaveMoeda } from "../moedas/moedas";
 import { type AcaoDeMenu } from "../ui/MenuDeAcoes";
 import { ExcluirItem, kg, nomeDaInstancia as nome, podeUsar, QuantidadeItem, RecuperarCargas, temCargas, TransferirItem, TransferirMoedas, UsarItem } from "./DialogosItem";
 import { LIMITE_SINTONIA } from "./inventarioAcoes";
+import { Confirmar, type Confirmacao } from "../ui/Confirmar";
 import { EditarAparencia, IdentificarItem, SintonizarItem } from "./JanelasMagicas";
 import { idDasRegras } from "../catalogue/srd-2014-items";
 import { useBancoDeItens } from "../compendio/dadosDaCampanha";
@@ -51,6 +52,7 @@ type Props = PropsAba & {
   /** Moedas em uso na campanha; `null` enquanto a configuração carrega (nada de mostrar moedas que a mesa não usa). */
   moedas?: readonly ChaveMoeda[] | null; /** O mestre pode entregar qualquer item. */ mestre?: boolean;
   usarItem: (instancia: string, cura: number) => Promise<string | null>;
+  usarEmOutro?: (instancia: string, cura: number, alvo: string) => Promise<string | null>;
   transferir?: (destino: string, instancia: string, quantidade: number) => Promise<string | null>;
   /** Identificação (0027) e sintonização de um exemplar; ausentes onde não há como gravá-las. */
   identificarExemplar?: (instancia: string) => Promise<string | null>;
@@ -59,7 +61,7 @@ type Props = PropsAba & {
 };
 type Janela = { tipo: "detalhes" | "usar" | "transferir" | "quantidade" | "excluir" | "cargas" | "identificar" | "sintonizar" | "registrar" | "aparencia"; item: InventoryEntry; daJanela?: boolean } | null;
 
-export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenContent, vista, onVista, filtro: filtroGuardado, onFiltro, moedas = TODAS_AS_MOEDAS, mestre = false, usarItem, transferir, identificarExemplar, sintonizar, personagemId, campaignId }: Props) {
+export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenContent, vista, onVista, filtro: filtroGuardado, onFiltro, moedas = TODAS_AS_MOEDAS, mestre = false, usarItem, usarEmOutro, transferir, identificarExemplar, sintonizar, personagemId, campaignId }: Props) {
   const [texto, setTexto] = useState(""), [adicionando, setAdicionando] = useState(false), [janela, setJanela] = useState<Janela>(null), [moedasAbertas, setMoedasAbertas] = useState(false);
   const filtro: FiltroInv = FILTROS.some(([v]) => v === filtroGuardado) ? filtroGuardado : "todos";   // preferência antiga não vale mais
   const codex = useCodexApi(), [falha, setFalha] = useState("");
@@ -73,7 +75,9 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const nomeNaFicha = (i: InventoryEntry) => docDe(i)?.title ?? exemplares.nome(i) ?? nome(i);
   const exigeSintonia = (i: InventoryEntry) => !oculto(i) && !!srdItem(i.itemId)?.sintonia;
   const sintonizados = sheet.inventory.filter(i => i.attuned);
-  const encerrar = async (i: InventoryEntry) => { if (!sintonizar || !window.confirm(`Encerrar a sintonização com ${nome(i)}?`)) return; setFalha(""); const r = await sintonizar(i.id, false); if (r) setFalha(r); };
+  const [confirmar, setConfirmar] = useState<Confirmacao | null>(null);
+  const encerrar = (i: InventoryEntry) => sintonizar && setConfirmar({ titulo: "Encerrar sintonização", texto: `Encerrar a sintonização com ${nome(i)}?`, acao: "Encerrar sintonização",
+    fazer: async () => { setFalha(""); const r = await sintonizar(i.id, false); if (r) setFalha(r); } });
   const peso = pesoCarregado(draft), capacidade = capacidadeDeCarga(sheet.abilities.str);
   const termo = texto.trim().toLocaleLowerCase("pt-BR");
   const itens = sheet.inventory.filter(i => (!termo || nomeNaFicha(i).toLocaleLowerCase("pt-BR").includes(termo)) && (filtro === "todos" || (filtro === "documentos" ? !!docDe(i) : !docDe(i) && (filtro === "magicos" ? magico(i.itemId) : categoriaDoItem(idDasRegras(i)) === filtro)))); 
@@ -82,9 +86,12 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   // item genérico pede a base; item mágico dado pelo mestre passa pela entrega (que começa não identificada)
   const [escolhendoBase, setEscolhendoBase] = useState<string | null>(null), [entregando, setEntregando] = useState<string | null>(null);
   const identificar = (i: InventoryEntry) => {
-    if (!codex?.identifyItem || !campaignId || !window.confirm(`Identificar "${nome(i)}"? Os personagens com este item passarão a ver o nome e as propriedades verdadeiros.`)) return;
-    setFalha("");
-    codex.identifyItem(campaignId, i.itemId).then(() => { avisarConhecimento(); avisarRegistros(); }, e => setFalha(e instanceof Error ? e.message : "Não foi possível identificar o item."));
+    const identificarItem = codex?.identifyItem;
+    if (!identificarItem || !campaignId) return;
+    setConfirmar({ titulo: "Identificar item", texto: `Identificar "${nome(i)}"? Os personagens com este item passarão a ver o nome e as propriedades verdadeiros.`, acao: "Identificar", fazer: () => {
+      setFalha("");
+      identificarItem(campaignId, i.itemId).then(() => { avisarConhecimento(); avisarRegistros(); }, e => setFalha(e instanceof Error ? e.message : "Não foi possível identificar o item."));
+    } });
   };
   // Item que ainda não chegou na sobreposição (recebido agora): busca de novo uma vez.
   const semDefinicao = sheet.inventory.filter(i => !srdItem(i.itemId)).map(i => i.itemId).join();
@@ -187,6 +194,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
         <ol className="ficha-historico">{estado.historico.map((m, i) => { const texto = m.itemId ? m.texto.replace("{item}", srdItem(m.itemId)?.nome ?? "item") : m.texto, Icone = iconeDoMovimento(texto);
           return <li key={m.em + i}><span className="ficha-historico-icone" aria-hidden="true"><Icone size={14}/></span><span>{texto}</span><time dateTime={m.em || undefined} title={m.em ? new Date(m.em).toLocaleString("pt-BR") : undefined}>{quando(m.em)}</time></li>; })}</ol></details>
     </section>}
+    {confirmar && <Confirmar {...confirmar} onFechar={() => setConfirmar(null)}/>}
 
     {escolhendoBase && <JanelaDeBase itemId={escolhendoBase} onEscolher={base => adicionar(escolhendoBase, srdItem(escolhendoBase)!.nome, base)} onFechar={() => setEscolhendoBase(null)}/>}
     {documentoAberto && personagemId && <AquisicaoDeDocumento doc={documentoAberto} destino={{ id: personagemId, nome: draft.name.trim() || "este personagem" }} mestre={mestre} onFechar={() => setDocumentoAberto(undefined)}/>}
@@ -201,7 +209,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       {janela.tipo === "detalhes" && sheet.inventory.some(i => i.id === doDialogo.id) && <JanelaDoExemplar item={doDialogo} nome={nomeNaFicha(doDialogo)} acoes={acoesDaJanela(doDialogo).map(a => (a.rotulo === "Identificar" || a.rotulo === "Sintonizar" ? { ...a, acao: () => setJanela({ tipo: a.rotulo === "Identificar" ? "identificar" : "sintonizar", item: doDialogo, daJanela: true }) } : a))} onFechar={() => setJanela(null)}
         quantidade={quantidadeDe(doDialogo)} documento={docDe(doDialogo) && <LeitorDocumento doc={docDe(doDialogo)!}/>}
         notas={(() => { const c = lerEstadoJogo(draft).concedidos.filter(x => x.itemInstancia === doDialogo.id); return c.length ? <p>Concede enquanto estiver no inventário: {c.map(x => x.nome).join(", ")}.</p> : null; })()}/>}
-      {janela.tipo === "usar" && <UsarItem item={doDialogo} nomeProprio={draft.name.trim() || "este personagem"} campaignId={campaignId} personagemId={personagemId} vida={draft.currentHp} maximo={sheet.maxHp} onUsar={cura => usarItem(doDialogo.id, cura)} onFechar={() => setJanela(null)}/>}
+      {janela.tipo === "usar" && <UsarItem item={doDialogo} nomeProprio={draft.name.trim() || "este personagem"} campaignId={campaignId} personagemId={personagemId} vida={draft.currentHp} maximo={sheet.maxHp} onUsar={cura => usarItem(doDialogo.id, cura)} onUsarEm={usarEmOutro && ((cura, alvo) => usarEmOutro(doDialogo.id, cura, alvo))} onFechar={() => setJanela(null)}/>}
       {janela.tipo === "transferir" && transferir && <TransferirItem item={doDialogo} campaignId={campaignId} personagemId={personagemId} onTransferir={(destino, q) => transferir(destino, doDialogo.id, q)} onFechar={() => setJanela(null)}/>}
       {janela.tipo === "quantidade" && <QuantidadeItem item={doDialogo} podeAumentar={permitido(doDialogo.itemId)} onDefinir={n => definirQuantidade(doDialogo, n)} onFechar={() => setJanela(null)}/>}
       {janela.tipo === "excluir" && <ExcluirItem item={doDialogo} restrito={!permitido(doDialogo.itemId)} onExcluir={() => excluir(doDialogo)} onFechar={() => setJanela(null)}/>}

@@ -1,9 +1,17 @@
+/** Olho (público) ou cadeado (privado). Com `onTrocar`, é o botão que muda a escolha. */
+function Marca({ publico, campo, onTrocar, desativada }: { publico: boolean; campo: string; onTrocar?: () => void; desativada?: boolean }) {
+  const estado = publico ? "visível aos outros jogadores" : "privado", Icone = publico ? Eye : Lock;
+  if (!onTrocar) return <span className="marca-visivel" role="img" aria-label={`${campo}: ${estado}`} title={estado}><Icone size={13} aria-hidden="true"/></span>;
+  return <button type="button" className="marca-visivel" aria-pressed={publico} aria-label={`Mostrar ${campo} aos outros jogadores`} title={`${campo}: ${estado}`} disabled={desativada} onClick={onTrocar}><Icone size={13} aria-hidden="true"/></button>;
+}
+
 /** Identidade de um personagem de jogador: o MESMO formulário na criação, na edição e na ficha. Raça, classe, nível e antecedente vêm da
  *  ficha (não são pedidos aqui). A narrativa é privada (dono e mestre); o que os outros jogadores veem é só o que a privacidade publicar. */
 import type { ReactNode, Ref } from "react";
+import { Eye, Lock } from "lucide-react";
 import { CampoRetrato } from "../criador/CampoRetrato";
 import type { CharacterDraft } from "../rules/character-domain";
-import { publicIdentityCard, type ChavePublica, type ModoPublico, type PublicIdentity, type SheetPublicSource } from "../rules/public-identity";
+import { ehVisivel, ORIGEM_PUBLICA, publicIdentityCard, type ChavePublica, type ChaveVisivel, type ModoPublico, type PublicIdentity, type SheetPublicSource } from "../rules/public-identity";
 import { CamposDeOrigem } from "../ui/CamposHistoria";
 import { ExibicaoDoNome } from "../ui/ExibicaoDoNome";
 import { CAMPOS_HISTORIA } from "./campos";
@@ -20,8 +28,21 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
 }) {
   const historia: Historia = draft.story ?? {};
   const contar = (h: Historia) => onDraft({ ...draft, story: h });
-  const texto = (id: keyof Historia, rotulo: string, linhas: number, maximo: number) => <label className="identidade-largo">{rotulo}
-    <textarea aria-label={rotulo} rows={linhas} maxLength={maximo} value={historia[id] ?? ""} onChange={e => contar({ ...historia, [id]: e.target.value })}/></label>;
+  const texto = (id: keyof Historia, rotulo: string, linhas: number, maximo: number) => <div className="campo-visivel"><label>{rotulo}
+    <textarea aria-label={rotulo} rows={linhas} maxLength={maximo} value={historia[id] ?? ""} onChange={e => contar({ ...historia, [id]: e.target.value })}/></label>
+    <Marca publico={false} campo={rotulo}/></div>;
+  const trocar = (k: ChaveVisivel) => {
+    const publico = !ehVisivel(identity, k), proxima: PublicIdentity = { ...identity, visivel: { ...identity.visivel, [k]: publico } };
+    // a descrição escondida sai da linha pública (legível pelos jogadores) e fica guardada na ficha privada
+    if (k === "description") {
+      const { descricao: guardada, ...resto } = historia;
+      proxima.description = publico ? guardada ?? "" : "";
+      contar(publico || !identity.description ? resto : { ...resto, descricao: identity.description });
+    }
+    onIdentity(proxima);
+  };
+  const marca = (k: ChaveVisivel, campo: string) => <Marca publico={ehVisivel(identity, k)} campo={campo} desativada={somenteFicha} onTrocar={() => trocar(k)}/>;
+  const descricaoPublica = ehVisivel(identity, "description");
   const cartao = publicIdentityCard(identity, { ...origem, portrait: draft.portrait ?? origem.portrait, display: draft.nameDisplay });
   const semNome = !somenteFicha && !cartao.name && !cartao.alias;
   // a privacidade fica recolhida: acessível, sem ocupar o formulário (abre sozinha quando precisa de correção)
@@ -33,16 +54,17 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
       <div className="identidade-curtos">
         <label>{rotuloDoNome}<input ref={nomeRef} aria-label={rotuloDoNome} value={draft.name} maxLength={120} onChange={e => onDraft({ ...draft, name: e.target.value })}/></label>
         <label>Alcunha<input aria-label="Alcunha" value={draft.nickname ?? ""} maxLength={120} onChange={e => onDraft({ ...draft, nickname: e.target.value })}/></label>
-        <CamposDeOrigem value={historia} onChange={contar}/>
         {!semExibicao && <ExibicaoDoNome nome={draft.name} alcunha={draft.nickname} valor={draft.nameDisplay} onChange={v => { const { nameDisplay: _antes, ...resto } = draft; onDraft(v === "name" ? resto : { ...resto, nameDisplay: v }); }}/>}
       </div>
-      <label className="identidade-largo">Descrição<small className="muted"> pode ser publicada aos jogadores</small>
-        <textarea aria-label="Descrição" rows={3} maxLength={4000} disabled={somenteFicha} value={identity.description} onChange={e => onIdentity({ ...identity, description: e.target.value })}/></label>
       </div>
     </div>
-    {CAMPOS_HISTORIA.map(([id, rotulo]) => <div key={id} className="identidade-largo">{texto(id, rotulo, id === "historia" ? 6 : 3, id === "historia" ? 8000 : 1500)}</div>)}
+    <div className="identidade-origem"><CamposDeOrigem value={historia} onChange={contar} marca={id => marca(ORIGEM_PUBLICA[id], id === "ocupacao" ? "Ocupação" : id === "naturalidade" ? "Naturalidade" : "Residência")}/></div>
+    <div className="campo-visivel"><label>Descrição
+      <textarea aria-label="Descrição" rows={3} maxLength={4000} disabled={somenteFicha && descricaoPublica} value={descricaoPublica ? identity.description : historia.descricao ?? ""}
+        onChange={e => descricaoPublica ? onIdentity({ ...identity, description: e.target.value }) : contar({ ...historia, descricao: e.target.value })}/></label>
+      {marca("description", "Descrição")}</div>
+    {CAMPOS_HISTORIA.map(([id, rotulo]) => <div key={id}>{texto(id, rotulo, id === "historia" ? 6 : 3, id === "historia" ? 8000 : 1500)}</div>)}
     {texto("observacoes", "Observações", 3, 1500)}
-    <p className="muted identidade-largo">História, vínculos pessoais, ocupação, naturalidade, residência e observações são privados: só você e o mestre leem.</p>
     {somenteFicha ? <p className="notice identidade-largo" role="note">A apresentação aos outros jogadores pertence ao dono do personagem. Como mestre, você edita a ficha, mas não a altera.</p>
       : publicar(<>
         <p className="muted">Nada aqui muda a ficha. O retrato é o mesmo; atributos, PV, CA e inventário nunca aparecem.</p>
@@ -56,12 +78,14 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
   </div>;
 }
 
-/** Consulta da identidade: só o que está preenchido, sem repetir nome, retrato, raça, classe ou nível do cabeçalho. */
-export function ConsultaIdentidade({ historia, descricao }: { historia: Historia; descricao?: string }) {
-  const linhas: [string, string][] = ([["Ocupação", historia.ocupacao], ["Naturalidade", historia.naturalidade], ["Residência", historia.residencia]] as const).flatMap(([r, v]) => (v?.trim() ? [[r, v.trim()] as [string, string]] : []));
-  const textos: [string, string][] = ([["Descrição", descricao], ["História", historia.historia], ["Vínculos pessoais", historia.vinculos], ["Observações", historia.observacoes]] as const).flatMap(([r, v]) => (v?.trim() ? [[r, v.trim()] as [string, string]] : []));
+/** Consulta da identidade: só o que está preenchido, sem repetir nome, retrato, raça, classe ou nível do cabeçalho. Mesma ordem do
+ *  formulário. Com `identidade` (dono ou mestre), cada campo mostra se é público; sem ela, nenhuma marca. */
+export function ConsultaIdentidade({ historia, descricao, identidade }: { historia: Historia; descricao?: string; identidade?: PublicIdentity }) {
+  const marca = (k: ChaveVisivel | null, campo: string) => identidade && <Marca publico={!!k && ehVisivel(identidade, k)} campo={campo}/>;
+  const linhas = ([["Ocupação", historia.ocupacao, "occupation"], ["Naturalidade", historia.naturalidade, "birthplace"], ["Residência", historia.residencia, "residence"]] as const).filter(([, v]) => v?.trim());
+  const textos = ([["Descrição", descricao?.trim() ? descricao : historia.descricao, "description"], ["História", historia.historia, null], ["Vínculos pessoais", historia.vinculos, null], ["Observações", historia.observacoes, null]] as const).filter(([, v]) => v?.trim());
   return <div className="consulta-identidade">
-    {linhas.length > 0 && <dl className="carta-fatos">{linhas.map(([r, v]) => <div key={r}><dt>{r}</dt><dd>{v}</dd></div>)}</dl>}
-    {textos.map(([r, v]) => <section key={r} aria-label={r}><h2>{r}</h2><p className="ficha-texto">{v}</p></section>)}
+    {linhas.length > 0 && <dl className="carta-fatos identidade-origem">{linhas.map(([r, v, k]) => <div key={r}><dt>{r} {marca(k, r)}</dt><dd>{v!.trim()}</dd></div>)}</dl>}
+    {textos.map(([r, v, k]) => <section key={r} aria-label={r}><h2>{r} {marca(k, r)}</h2><p className="ficha-texto">{v!.trim()}</p></section>)}
   </div>;
 }

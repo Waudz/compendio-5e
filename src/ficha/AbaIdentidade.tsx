@@ -41,8 +41,8 @@ export function AbaIdentidade({ identity, source, editavel, onChange, draft, onD
   for (const l of lugares ?? []) delete consulta[l.kind === "originates" ? "naturalidade" : "residencia"];
   const botao = <button type="button" className="ficha-botao" onClick={abrir}><Pencil size={13} aria-hidden="true"/> Editar identidade</button>;
   return <section className="ficha-bloco ficha-bloco-aberto ficha-identidade-propria" aria-label="Identidade">
-    {encaixe ? createPortal(botao, encaixe) : <div className="row">{botao}</div>}
-    <ConsultaIdentidade historia={consulta} descricao={identity.description}/>
+    {encaixe ? createPortal(botao, encaixe) : <div className="ficha-titulo"><h2>Identidade</h2>{botao}</div>}
+    <ConsultaIdentidade historia={consulta} descricao={identity.description} identidade={identity}/>
     {relacionados}
     {editando && <Modal titulo="Editar identidade" largura={820} sistema="sistema-dnd" onFechar={() => setEditando(false)} acoes={<><button type="button" className="btn-primary" disabled={gravando || !rascunho.name.trim()} onClick={() => void salvar()}>{gravando ? "Salvando…" : "Salvar"}</button><button type="button" className="btn-secondary" onClick={() => setEditando(false)}>Cancelar</button></>}>
       {erro && <p role="alert" className="notice err">{erro}</p>}

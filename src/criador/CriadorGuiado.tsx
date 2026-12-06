@@ -1,3 +1,4 @@
+import { avisarSucesso } from "../ui/aviso";
 import { gravarFichaAtiva } from "../ficha/fichaAtiva";
 import { historiaComLugares, useLugaresDoPersonagem } from "../ficha/lugares";
 import { nomeDeExibicao } from "../rules/nome-exibicao";
@@ -212,6 +213,17 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       operacoes.current.delete(chaveOp); adotar(r.data); return null;
     } catch { return "Sem conexão com o servidor."; } finally { setOperando(false); }
   };
+  // publica o PV máximo (sem mexer na revisão da ficha), para outro personagem poder curar este; repete após cada salvamento completo
+  const publicado = useRef("");
+  useEffect(() => {
+    const marca = `${idReal}:${maximo}:${revisao}`;
+    if (!sincronizado || (somenteFicha && !deNpc) || maximo === null || draft.pvMaximo === maximo || publicado.current === marca) return;
+    publicado.current = marca;
+    void fichas?.publicarPvMaximo?.(idReal, maximo).catch(() => {});
+  }, [sincronizado, somenteFicha, deNpc, fichas, idReal, maximo, revisao, draft.pvMaximo]);
+  const usarEmOutro = sincronizado && fichas?.usarConsumivelEm
+    ? (instancia: string, cura: number, alvo: string) => operarNoServidor(`usar:${instancia}:${cura}:${alvo}`, op => fichas.usarConsumivelEm!(idReal, instancia, cura, alvo, op))
+    : undefined;
   const usarItem = async (instancia: string, cura: number): Promise<string | null> => {
     const max = maximoDe(draftTela) ?? draftTela.currentHp;
     if (sincronizado && fichas) return operarNoServidor(`usar:${instancia}:${cura}`, op => fichas.usarConsumivel(idReal, instancia, cura, max, op));
@@ -275,7 +287,9 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       registrarTitulo(id, draft.name.trim()); registrarTitulo(r.id, draft.name.trim()); avisarRegistros();
       if (automatico === true) { setMsg(null); return true; }   // não muda de tela nem de aba
       const incompleto = pendente2014(sheet, draft);
-      setMsg({ ok: true, t: servidor ? `${incompleto ? "Rascunho incompleto" : "Personagem"} salvo na campanha.` : `${incompleto ? "Rascunho incompleto salvo" : "Personagem salvo"} neste navegador (armazenamento experimental).` });
+      // na campanha, só um aviso passageiro; o armazenamento experimental deste navegador continua avisando na tela
+      if (servidor) { setMsg(null); avisarSucesso(`${incompleto ? "Rascunho incompleto" : "Personagem"} salvo na campanha.`); }
+      else setMsg({ ok: true, t: `${incompleto ? "Rascunho incompleto salvo" : "Personagem salvo"} neste navegador (armazenamento experimental).` });
       if (!incompleto || base) { setBase(null); setSaida(null); setVisualizando(true); }
 
       return true;
@@ -450,7 +464,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       <button type="button" className="btn-primary" onClick={editar}>Editar personagem</button></div>;
     const naoSalvo = sujo && !salvando && falhou.current === retrato;
     return <Suspense fallback={<div className="content"><p className="muted" role="status">Carregando ficha…</p></div>}>
-      <FichaJogo identificarExemplar={identificarExemplar} sintonizar={!sincronizado || bancoDeItens ? sintonizar : undefined} semCiclo={deNpc} identidade={deNpc ? <Suspense fallback={<p role="status">Carregando identidade…</p>}><IdentidadeDoNpc id={idReal} onOpenContent={onOpenContent}/></Suspense> : <AbaIdentidade relacionados={<Suspense fallback={null}><RelacoesDoAventureiro id={idReal} onOpenContent={onOpenContent}/></Suspense>} personagemId={idReal} campaignId={campaignId} draft={draft} onDraft={mudarNaFicha} identity={identity} source={origem} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} transferir={transferir} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
+      <FichaJogo identificarExemplar={identificarExemplar} sintonizar={!sincronizado || bancoDeItens ? sintonizar : undefined} semCiclo={deNpc} identidade={deNpc ? <Suspense fallback={<p role="status">Carregando identidade…</p>}><IdentidadeDoNpc id={idReal} onOpenContent={onOpenContent}/></Suspense> : <AbaIdentidade relacionados={<Suspense fallback={null}><RelacoesDoAventureiro id={idReal} onOpenContent={onOpenContent}/></Suspense>} personagemId={idReal} campaignId={campaignId} draft={draft} onDraft={mudarNaFicha} identity={identity} source={origem} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
         onEditar={editar} onProgredir={() => { setMsg(null); setSubindo(true); }} podeConceder={mestre} moedas={configMoedas.pronto ? moedas : null}
         salvamento={<p className="muted ficha-salvamento" role="status" data-testid="estado-salvamento">{salvando ? "Salvando…" : conflito ? "Alterações não salvas: há um conflito." : naoSalvo ? "Não foi possível salvar." : sujo ? "Alterações pendentes…" : "Tudo salvo."}
           {naoSalvo && <>{" "}<button type="button" className="btn-secondary" onClick={() => void salvar(true)}>Tentar salvar de novo</button></>}</p>}

@@ -56,6 +56,8 @@ export function fichasDemo(uid: string, campaignId: string, registros: { ler: ()
     lerVitais: ids => chamar(a => a.lerVitais(ids)),
     alterarVitais: (id, acao, op) => chamar(a => a.alterarVitais(id, acao, op)),
     usarConsumivel: (id, i, c, m, op) => chamar(a => a.usarConsumivel(id, i, c, m, op)),
+    publicarPvMaximo: (id, m) => chamar(a => a.publicarPvMaximo!(id, m) as never),
+    usarConsumivelEm: (id, i, c, alvo, op) => chamar(a => a.usarConsumivelEm!(id, i, c, alvo, op)),
     transferirItem: (o, d, i, q, op) => chamar(a => a.transferirItem(o, d, i, q, op)),
     assinar: (_f, aoMudar) => {
       const outraAba = (e: StorageEvent) => { if (e.key === CHAVE) aoMudar(); };

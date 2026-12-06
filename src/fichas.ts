@@ -7,7 +7,8 @@ import { criarCicloApi, type CicloApi } from "./cicloPersonagem";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { erroCampanha, type Res } from "./campaigns";
 import type { CharacterDraft } from "./rules/character-domain";
-import { CAMPOS_PUBLICOS, publicIdentityCard, type CampoPublico, type PublicIdentity, type PublicIdentityCard, type SheetPublicSource } from "./rules/public-identity";
+import { CAMPOS_PUBLICOS, CAMPOS_VISIVEIS, ehVisivel, publicIdentityCard, type Visibilidade, type CampoPublico, type PublicIdentity, type PublicIdentityCard, type SheetPublicSource } from "./rules/public-identity";
+import { ERRO_MAXIMO_DO_ALVO } from "./ficha/inventarioAcoes";
 import { vitaisDoDraft, type AcaoVital, type EstadoVital } from "./vitais/vitais";
 import type { LinhaVital } from "./vitais/loja";
 
@@ -38,6 +39,10 @@ export type FichasApi = {
   alterarVitais: (id: string, acao: AcaoVital, operacao: string) => Promise<Res<EstadoVital>>;
   /** Usa uma unidade de um item (com a cura informada), de forma atômica. */
   usarConsumivel: (id: string, instancia: string, cura: number, maximo: number, operacao: string) => Promise<Res<ResultadoItem>>;
+  /** Registra o PV máximo calculado, sem avançar a revisão (0031). */
+  publicarPvMaximo?: (id: string, maximo: number) => Promise<unknown>;
+  /** Usa um item de `id` para curar `alvo`, de forma atômica (0031). Devolve a ficha de quem usou. */
+  usarConsumivelEm?: (id: string, instancia: string, cura: number, alvo: string, operacao: string) => Promise<Res<ResultadoItem>>;
   /** Identificação e sintonização de um exemplar (0027). */
   identificarItem?: (id: string, instancia: string, operacao: string) => Promise<Res<ResultadoItem>>;
   sintonizar?: (id: string, instancia: string, ativa: boolean, operacao: string) => Promise<Res<ResultadoItem>>;
@@ -56,8 +61,8 @@ export const MAX_META_IDENTIDADE = 12000;   // a coluna notes.meta aceita 16 KiB
 /** Formato aceito pelo banco (migração 0008, `private.identidade_meta_valida`). É o ÚNICO ponto que conhece essas chaves:
  *  a alcunha usa `card.title` (resolvida) e `settings.surname` (escolha). Imagem e título digitado não existem no modelo e vão vazios. */
 type CampoBanco = { mode: "real" | "custom" | "hidden"; customValue?: string };
-export type ConfiguracaoBanco = { imageUrl: string | null; title: string; name: CampoBanco; surname: CampoBanco; race: CampoBanco; characterClass: CampoBanco; level: CampoBanco; description: string };
-export type CartaoBanco = { imageUrl: string | null; title: string; name: string | null; surname: string | null; race: string | null; characterClass: string | null; level: string | null; description: string; /** Derivado da ficha pelo servidor (0030); o cliente nunca envia. */ display?: "alias" | "both" };
+export type ConfiguracaoBanco = { imageUrl: string | null; title: string; name: CampoBanco; surname: CampoBanco; race: CampoBanco; characterClass: CampoBanco; level: CampoBanco; description: string; visibility?: Visibilidade };
+export type CartaoBanco = { imageUrl: string | null; title: string; name: string | null; surname: string | null; race: string | null; characterClass: string | null; level: string | null; description: string; occupation?: string; birthplace?: string; residence?: string; /** Derivado da ficha pelo servidor (0030); o cliente nunca envia. */ display?: "alias" | "both" };
 const paraCampoBanco = (c: CampoPublico): CampoBanco => (c.mode === "custom" ? { mode: "custom", customValue: c.value ?? "" } : { mode: c.mode === "sheet" ? "real" : "hidden" });
 const doCampoBanco = (c: unknown): CampoPublico | null => {
   const x = c as Partial<CampoBanco> | null | undefined;
@@ -81,8 +86,12 @@ export function validarIdentidade(identity: PublicIdentity, card: PublicIdentity
 export function projetarIdentidade(e: Pick<EntradaIdentidade, "identity" | "source">): { titulo: string; meta: { identidadePublica: { settings: ConfiguracaoBanco; card: CartaoBanco } } } {
   const card = publicIdentityCard(e.identity, e.source);
   validarIdentidade(e.identity, card);
-  const settings: ConfiguracaoBanco = { imageUrl: null, title: "", name: paraCampoBanco(e.identity.name), surname: paraCampoBanco(e.identity.alias), race: paraCampoBanco(e.identity.race), characterClass: paraCampoBanco(e.identity.characterClass), level: paraCampoBanco(e.identity.level), description: e.identity.description };
-  const gravado: CartaoBanco = { imageUrl: card.imageUrl, title: card.alias ?? "", name: card.name, surname: null, race: card.race, characterClass: card.characterClass, level: card.level, description: card.description };
+  const settings: ConfiguracaoBanco = { imageUrl: null, title: "", name: paraCampoBanco(e.identity.name), surname: paraCampoBanco(e.identity.alias), race: paraCampoBanco(e.identity.race), characterClass: paraCampoBanco(e.identity.characterClass), level: paraCampoBanco(e.identity.level), description: card.description };
+  // só vai ao banco o que difere do padrão: sem escolha nova, o formato continua o de antes
+  const escolhas = CAMPOS_VISIVEIS.filter(k => ehVisivel(e.identity, k) !== (k === "description"));
+  if (escolhas.length) settings.visibility = Object.fromEntries(escolhas.map(k => [k, ehVisivel(e.identity, k)]));
+  const gravado: CartaoBanco = { imageUrl: card.imageUrl, title: card.alias ?? "", name: card.name, surname: null, race: card.race, characterClass: card.characterClass, level: card.level, description: card.description,
+    ...(card.occupation ? { occupation: card.occupation } : {}), ...(card.birthplace ? { birthplace: card.birthplace } : {}), ...(card.residence ? { residence: card.residence } : {}) };
   const meta = { identidadePublica: { settings, card: gravado } };
   if (JSON.stringify(meta).length > MAX_META_IDENTIDADE) throw new Error("A identidade pública está grande demais. Reduza a descrição.");
   // o nome nunca é trocado pela alcunha sem que o dono tenha escolhido
@@ -95,7 +104,8 @@ export function cartaoPublico(meta: Record<string, unknown> | undefined): Public
   const c = (meta as { identidadePublica?: { card?: unknown } } | undefined)?.identidadePublica?.card as Partial<CartaoBanco> | undefined;
   if (!c || typeof c !== "object" || typeof c.title !== "string" || typeof c.description !== "string") return null;
   const t = (v: unknown) => (typeof v === "string" && v ? v : null);
-  return { name: t(c.name), alias: t(c.title), race: t(c.race), characterClass: t(c.characterClass), level: t(c.level), ...(c.display === "alias" || c.display === "both" ? { display: c.display } : {}), description: c.description, imageUrl: retratoValido(c.imageUrl) ? c.imageUrl : null };
+  return { name: t(c.name), alias: t(c.title), race: t(c.race), characterClass: t(c.characterClass), level: t(c.level), ...(c.display === "alias" || c.display === "both" ? { display: c.display } : {}), description: c.description,
+    ...(t(c.occupation) ? { occupation: c.occupation } : {}), ...(t(c.birthplace) ? { birthplace: c.birthplace } : {}), ...(t(c.residence) ? { residence: c.residence } : {}), imageUrl: retratoValido(c.imageUrl) ? c.imageUrl : null };
 }
 export function identidadeDe(meta: Record<string, unknown> | undefined, publicada: boolean): IdentidadeGravada | null {
   const g = (meta as { identidadePublica?: { settings?: Partial<ConfiguracaoBanco> } } | undefined)?.identidadePublica?.settings;
@@ -103,7 +113,7 @@ export function identidadeDe(meta: Record<string, unknown> | undefined, publicad
   if (!g || !card) return null;
   const name = doCampoBanco(g.name), alias = doCampoBanco(g.surname), race = doCampoBanco(g.race), characterClass = doCampoBanco(g.characterClass);
   if (!name || !alias || !race || !characterClass) return null;
-  return { identity: { name, alias, race, characterClass, level: doCampoBanco(g.level) ?? { mode: "sheet" }, description: typeof g.description === "string" ? g.description : "" }, card, publicada };
+  return { identity: { name, alias, race, characterClass, level: doCampoBanco(g.level) ?? { mode: "sheet" }, description: typeof g.description === "string" ? g.description : "", ...(g.visibility && typeof g.visibility === "object" ? { visivel: g.visibility } : {}) }, card, publicada };
 }
 
 type FichaRow = { character_id: string; campaign_id: string; owner_id: string; revision: number; draft: CharacterDraft; updated_at: string };
@@ -118,6 +128,10 @@ const msg = (e: unknown) => {
   if (m.includes("identidade_invalida") || m.includes("notes_guiado_meta_check")) return "A identidade pública contém dados não permitidos (confira a imagem https:// e o tamanho dos textos).";
   if (m.includes("personagem_guiado_nao_exclui")) return "Personagens salvos na campanha não podem ser excluídos por aqui.";
   if (m.includes("personagem_guiado_imutavel") || m.includes("campos_imutaveis")) return "Esta alteração não é permitida em um personagem salvo.";
+  if (m.includes("usar_consumivel_em")) return "Curar outro personagem aguarda a atualização 0031 do banco.";
+  if (m.includes("personagem_morto")) return "Este personagem está morto: um consumível não o traz de volta. Nada foi alterado.";
+  if (m.includes("maximo_desconhecido")) return ERRO_MAXIMO_DO_ALVO;
+  if (m.includes("alvo_invalido")) return "Este personagem não pode receber a cura. Nada foi alterado.";
   if (m.includes("limite_sintonia")) return "Limite de 3 itens sintonizados. Encerre uma sintonização antes.";
   if (m.includes("sintonia_repetida")) return "Não é possível sintonizar duas cópias do mesmo item.";
   if (m.includes("item_sem_sintonia")) return "Este item não exige sintonização.";
@@ -166,6 +180,8 @@ export function createFichasApi(client: SupabaseClient): FichasApi {
     }),
     alterarVitais: (id, acao, operacao) => funcao("alterar_vitais", { p_character_id: id, p_acao: acao, p_operacao: operacao }, estadoVital),
     usarConsumivel: (id, instancia, cura, maximo, operacao) => funcao("usar_consumivel", { p_character_id: id, p_instancia: instancia, p_cura: cura, p_maximo: maximo, p_operacao: operacao }, resultadoItem),
+    publicarPvMaximo: async (id, maximo) => client.rpc("publicar_pv_maximo", { p_character_id: id, p_maximo: maximo }),
+    usarConsumivelEm: (id, instancia, cura, alvo, operacao) => funcao("usar_consumivel_em", { p_character_id: id, p_instancia: instancia, p_cura: cura, p_alvo: alvo, p_operacao: operacao }, resultadoItem),
     identificarItem: (id, instancia, operacao) => funcao("codex_identify_instance", { p_character_id: id, p_instancia: instancia, p_operacao: operacao }, resultadoItem),
     sintonizar: (id, instancia, ativa, operacao) => funcao("codex_attune", { p_character_id: id, p_instancia: instancia, p_ativa: ativa, p_operacao: operacao }, resultadoItem),
     transferirItem: (origem, destino, instancia, quantidade, operacao) => funcao("transferir_item", { p_origem: origem, p_destino: destino, p_instancia: instancia, p_quantidade: quantidade, p_operacao: operacao }, resultadoItem),

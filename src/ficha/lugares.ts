@@ -1,5 +1,5 @@
 // Naturalidade e residência de um personagem de jogador. Com a 0024, a fonte de verdade são os vínculos do Compêndio (visíveis também na
-// página do local); a ficha guarda só o texto livre. Sem a 0024, valem os campos da própria ficha, como antes.
+// página do local); a ficha guarda o texto (o nome do local escolhido). Sem a 0024, valem os campos da própria ficha, como antes.
 import { useCallback, useEffect, useState } from "react";
 import { useCampaigns } from "../CampaignsContext";
 import { avisarConhecimento, useBancoDeIdentidade, useCodexApi, type LugarDoPersonagem } from "../compendio/conhecimento";
@@ -40,7 +40,7 @@ export function useLugaresDoPersonagem(characterId: string | undefined) {
     for (const [kind, campo] of PARES) {
       const chaveLocal = LOCAIS_DA_HISTORIA[campo]!, novo = historia[chaveLocal] || null;
       if (novo !== (lugares?.find(x => x.kind === kind)?.locationId ?? null)) await api.definirLugar(cid, characterId, kind, novo);
-      if (novo) saida[campo] = "";
+      if (novo && saida[campo] === "Local não revelado") saida[campo] = "";
       delete saida[chaveLocal];
     }
     avisarConhecimento(); window.dispatchEvent(new Event(EVENTO));

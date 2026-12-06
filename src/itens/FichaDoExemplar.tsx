@@ -1,6 +1,7 @@
 import { srdItem } from '../catalogue/srd-2014-items';
 /** Atributos, propriedades e descrição de um exemplar: a mesma consulta no inventário, na entrega e no loot. */
 import { atributosDoExemplar, descricaoDoExemplar, kg, naoIdentificado, pesoDoExemplar, type ItemDoInventario } from './exemplar';
+import { TextoDeItem } from './TextoDeItem';
 
 export function FichaDoExemplar({ item, situacao = false }: { item: ItemDoInventario; situacao?: boolean }) {
   const peso = pesoDoExemplar(item), descricao = descricaoDoExemplar(item);
@@ -11,6 +12,6 @@ export function FichaDoExemplar({ item, situacao = false }: { item: ItemDoInvent
       {situacao && item.equipped && <div className="ficha-par"><dt>Situação</dt><dd>Equipado</dd></div>}
       {situacao && (item.attuned || (!naoIdentificado(item) && srdItem(item.itemId)?.sintonia)) && <div className="ficha-par"><dt>Sintonização</dt><dd>{item.attuned ? 'Sintonizado' : 'Não sintonizado'}</dd></div>}
     </dl>
-    {descricao && <p className="janela-descricao">{descricao}</p>}
+    {descricao && <TextoDeItem className="janela-descricao" texto={descricao}/>}
   </>;
 }

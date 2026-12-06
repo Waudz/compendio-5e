@@ -43,6 +43,8 @@ Navegação e abas (`src/navigation.ts`: um personagem tem uma instância só); 
 
 Numeração, estado, preflight e reversão: [../supabase/migrations/LEIA-ME.md](../supabase/migrations/LEIA-ME.md). Não editar migração aplicada. Aplicar só após verificação de segurança, junto com a publicação do aplicativo correspondente. Procedimentos pendentes: `docs/APLICAR-00NN.md`.
 
+Visibilidade por campo: `settings.visibility` na linha pública; descrição não publicada fica em `draft.story.descricao`. `draft.pvMaximo` é publicado por quem controla o personagem, para curas de terceiros. Sair de 0 PV é tratado num único ponto no servidor (`private_ficha.gravar`) e no espelho `aplicarAcao`.
+
 ## Integrações e publicação
 
 GitHub Actions: `validar.yml` (tipos, build, testes), `e2e.yml` (Playwright), `alpha-supabase.yml` (Auth/REST/RLS reais isolados), `pages.yml` (publica só depois de validar). Configuração administrativa: [CONFIGURACAO-GITHUB.md](CONFIGURACAO-GITHUB.md). Dados SRD e sua origem: [CATALOGO-DND-2014.md](CATALOGO-DND-2014.md).
