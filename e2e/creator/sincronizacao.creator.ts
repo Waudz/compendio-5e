@@ -58,7 +58,10 @@ test('ficha e iniciativa são o mesmo estado: dano, cura, temporários e condiç
 
   // mestre → jogador
   const quantia = mestre.getByLabel('Quantidade de dano ou cura de Lydia Sync');
-  await quantia.fill('4'); await mestre.getByRole('button', { name: 'Definir PV temporários de Lydia Sync' }).click();
+  // PV temporários abrem um popover com o novo valor (substitui o anterior); a quantia de dano/cura não é usada
+  await mestre.getByRole('button', { name: 'Definir PV temporários de Lydia Sync' }).click();
+  await mestre.getByLabel('Novo valor de PV temporários de Lydia Sync').fill('4');
+  await mestre.getByRole('button', { name: 'Definir', exact: true }).click();
   await expect(page.getByTestId('ficha-pv-temp')).toHaveText('+4 temporários');
   await quantia.fill('7'); await mestre.getByRole('button', { name: 'Causar dano a Lydia Sync' }).click();   // 4 temporários + 3 PV
   await expect(page.getByTestId('ficha-pv')).toHaveText('9 / 12');
