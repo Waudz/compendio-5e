@@ -11,7 +11,10 @@ const num = (f: string) => Number(f.slice(0, 4));
 describe("numeração das migrações", () => {
   it("nomes no formato NNNN_nome.sql, números únicos e sequenciais a partir de 0001", () => {
     for (const f of migrations) expect(f, f).toMatch(/^\d{4}_[a-z0-9_]+\.sql$/);
-    expect(migrations.map(num)).toEqual(migrations.map((_, i) => i + 1));
+    // 0036–0038 nunca foram usadas: a 0039 já foi aplicada no remoto com esse número, então a lacuna é registrada em vez de renumerar
+    const LACUNAS = [36, 37, 38];
+    const esperado = Array.from({ length: migrations.length + LACUNAS.filter(n => migrations.some(f => num(f) > n)).length }, (_, i) => i + 1).filter(n => !LACUNAS.includes(n) || !migrations.some(f => num(f) > n));
+    expect(migrations.map(num)).toEqual(esperado);
   });
   it("toda migração a partir da 0004 tem rollback com o mesmo número", () => {
     for (const f of migrations.filter(f => num(f) >= 4)) {

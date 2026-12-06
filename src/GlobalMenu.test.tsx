@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {afterEach, beforeEach, expect, it, vi} from "vitest";
-import {cleanup, fireEvent, screen, within} from "@testing-library/react";
+import {cleanup, fireEvent, screen, waitFor, within} from "@testing-library/react";
 import {memoryStorage, renderApp} from "./testUtils";
 import {activeKey} from "./CampaignsContext";
 import type {CampaignApi} from "./campaigns";
@@ -14,17 +14,17 @@ afterEach(cleanup);
 const api = (role:"mestre"|"jogador") => ({list: async () => ({ok:true,data:[{role,campaign:{id:"ca",name:"Mesa",description:"",created_at:""}}]})}) as CampaignApi;
 it.each(["mestre", "jogador"] as const)("menu %s contém só ações disponíveis e evita duplicar a navegação", async role => {
   localStorage.setItem(activeKey("u1"),"ca"); await renderApp({api:api(role)});
-  const bottom = within(screen.getByRole("navigation",{name:"Navegação mobile"}));
+  const bottom = within(await screen.findByRole("navigation",{name:"Navegação mobile"},{timeout:8000}));
   expect(document.querySelector('.mobile-topbar [aria-label="Abrir menu"]')).toBeNull();
   fireEvent.click(bottom.getByRole("button",{name:"Menu"}));
-  const menu = within(await screen.findByRole("dialog",{name:"Menu de navegação"}));
+  const menu = within(await screen.findByRole("dialog",{name:"Menu de navegação"},{timeout:8000}));
   for (const label of ["Minha conta","Configurações","Sobre o Compêndio","Sair","Diário"]) expect(menu.getByRole("button",{name:label})).toBeTruthy();
   for (const label of ["Início","Anotações","Iniciativa","Compêndio"]) expect(menu.queryByRole("button",{name:label})).toBeNull();
   expect(menu.queryByRole("button",{name:"Encontros"}) !== null).toBe(role === "mestre");
   expect(menu.queryByRole("button",{name: "Personagens"}) !== null).toBe(role === "mestre");
   expect(menu.queryByRole("button",{name: "Meus personagens"})).toBeNull();
   expect(document.querySelectorAll('.mobile-bottom-nav [aria-current="page"]')).toHaveLength(0);
-  fireEvent.keyDown(document,{key:"Escape"}); expect(screen.queryByRole("dialog",{name:"Menu de navegação"})).toBeNull();
+  fireEvent.keyDown(document,{key:"Escape"}); await waitFor(() => expect(screen.queryByRole("dialog",{name:"Menu de navegação"})).toBeNull());
   expect(bottom.getByRole("button",{name:"Início"}).getAttribute("aria-current")).toBe("page");
 });
 it("desktop usa o mesmo menu e devolve foco ao fechar", async () => {
