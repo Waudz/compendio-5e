@@ -24,3 +24,5 @@
 .npc-cabecalho .ficha-nomes { flex: 1 1 200px; min-width: 0; }
 .npc-cabecalho .ficha-acoes { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .npc-cabecalho .ficha-retrato { display: inline-flex; }
+.comercio > .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.comercio > h2 { font-size: 1.1rem; margin: 8px 0; }

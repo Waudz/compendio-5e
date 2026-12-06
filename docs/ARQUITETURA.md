@@ -62,3 +62,14 @@ GitHub Actions: `validar.yml` (tipos, build, testes), `e2e.yml` (Playwright), `a
 Os quadros das anotações (`src/Planning.tsx`, `src/quadro.ts`, registros `board`) saíram da interface; código e dados ficam, sem chave de ativação. As anotações são os registros `scene` (`src/Anotacoes.tsx`).
 
 Identidade pública: só `name` e `race` aceitam `custom`; `publicIdentityCard` ignora escolhas de classe e nível. O cartão já gravado só muda na próxima gravação pelo dono.
+
+## Comércio, locais e NPCs (refinamento do PR 3)
+
+- Fonte única do estoque: `codex_storages` (0033). `note_id` é o NPC responsável (opcional) e `location_id` o local (opcional). A página do NPC lê por `note_id`; a página do local lê por `location_id` (`api.depositos(cid, noteId, locationId)`): são as mesmas linhas, então o estoque nunca é duplicado.
+- Um só componente de comércio (`src/npc/Comercio.tsx`): `ComercioNpc` e `ComercioLocal` são duas entradas do mesmo `Comercio`. Cartões, preço, "Vender, comprar ou transferir" e a operação atômica `codex_trade` são os mesmos. Locais continuam sendo registros da categoria Locais; não existe categoria de estabelecimentos.
+- A área "Comércio e depósitos" só aparece ao mestre, na página completa do local (não na janela de consulta, não na prévia de jogador). Jogadores nunca recebem depósitos, estoques, preços ou moedas; a transação não altera o conhecimento dos jogadores.
+- Página do NPC (`src/npc/PaginaNpc.tsx`): cabeçalho compartilhado (retrato, nome, alcunha, ações) e quatro abas internas (Identidade, Ficha, Inventário, Depósitos). Na aba Ficha de um NPC com ficha vale o cabeçalho da própria ficha. NPCs sem ficha aparecem em Personagens ("Sem ficha"); só a ficha habilita Iniciativa e Encontros.
+- Campos narrativos (descrição, rumor, história, observações privadas) usam o editor de blocos compartilhado por `CampoRico`. O valor guardado continua sendo o texto com `@[nome](id)` e `## `; `src/compendio/textoRico.ts` converte nos dois sentidos (ligação interna `citacao.compendio.local`, sem ID visível). Registros antigos abrem e salvam sem migração; formatação além de subtítulo e citação não é guardada.
+- Popovers (`src/ui/Flutuante.tsx`) saem do cartão por portal e se reposicionam pelo espaço livre; o menu de reticências (`MenuDeAcoes`) mantém a lógica própria de lado e de abertura para cima.
+- Loot individual na Iniciativa: `LootDaCriatura` edita `participante.loot` (criatura individual) ou `individuais[n].loot` (grupo antigo) e o encontro normaliza as linhas.
+- Limite do banco: itens de inventário têm chaves fixas validadas nas funções SQL (`id, itemId, quantity, equipped, origin, customName, description`), então aparência por instância e galeria por item do catálogo exigem a migração 0035 (não escrita).

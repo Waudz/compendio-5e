@@ -141,3 +141,23 @@ describe("tela: loot e recipientes", () => {
     expect(confirma.mock.calls[1][0]).toMatch(/loot sem distribuir/);
   });
 });
+
+describe("loot individual durante a Iniciativa", () => {
+  it("a janela da criatura acrescenta itens ao loot daquela criatura e não mexe nas outras", async () => {
+    const { LootDaCriatura } = await import("./LootEncontro");
+    const enc = iniciarSemCombate(base());
+    const salvar = vi.fn();
+    render(<LootDaCriatura enc={enc} criaturaId="p1#2" nome="Goblin 2" salvar={salvar} onFechar={() => {}}/>);
+    const janela = within(screen.getByRole("dialog", { name: "Loot de Goblin 2" }));
+    fireEvent.click(janela.getByRole("button", { name: "Escolher loot de Goblin 2" }));
+    const cri = within(screen.getByRole("dialog", { name: "Escolher loot de Goblin 2" }));
+    fireEvent.change(cri.getByLabelText("Tipo de item em loot de Goblin 2"), { target: { value: "personalizado" } });
+    fireEvent.change(cri.getByLabelText("Nome do item"), { target: { value: "Dente de lobo" } });
+    fireEvent.click(cri.getByRole("button", { name: "Incluir item" }));
+    await waitFor(() => expect(salvar).toHaveBeenCalled());
+    const gravado = salvar.mock.calls[0][0] as Encontro;
+    expect(gravado.participantes[0].individuais?.["2"]?.loot?.map(i => i.nome)).toContain("Dente de lobo");
+    expect(gravado.participantes[0].individuais?.["1"]).toBeUndefined();   // a primeira criatura do grupo continua como estava
+    expect(gravado.participantes[0].loot).toEqual(enc.participantes[0].loot);
+  });
+});

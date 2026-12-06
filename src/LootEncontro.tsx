@@ -8,7 +8,7 @@ import { novoId, type Encontro } from "./combate";
 import { LootEditor } from "./LootEditor";
 import { Quantidade } from "./itens/Entrega";
 import { DistribuirLoot, useEntregaDeLoot, type ColetaDoEncontro as Coleta } from "./compendio/lootDeDescobertas";
-import { ROTULO_LOOT, ROTULO_MOEDA, ajustarColeta, ajustarDistribuicao, estadoLoot, marcarEncontrado, restante, type LinhaLoot, type Recipiente } from "./loot";
+import { ROTULO_LOOT, ROTULO_MOEDA, ajustarColeta, ajustarDistribuicao, estadoLoot, marcarEncontrado, restante, type ItemLoot, type LinhaLoot, type Recipiente } from "./loot";
 
 function Linha({ l, enc, salvar, coleta }: { l: LinhaLoot; enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta }) {
   const [qtd, setQtd] = useState("1");
@@ -122,8 +122,20 @@ export function LootDoCombate({ encontros, salvar, coleta }: { encontros: readon
 export function LootDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta, onFechar }: { enc: Encontro; criaturaId: string; nome: string; npcId?: string; salvar: (e: Encontro) => void; coleta?: Coleta; onFechar: () => void }) {
   const doCorpo = (l: LinhaLoot) => l.origem.tipo === "criatura" && l.origem.criaturaId === criaturaId;
   const tem = (enc.atual?.loot ?? []).some(doCorpo);
+  // o que a criatura carrega pode ser definido ou ajustado em pleno combate; o encontro normaliza as linhas de loot depois de gravar
+  const participante = enc.participantes.find(x => x.id === enc.atual?.criaturas.find(c => c.id === criaturaId)?.participanteId);
+  const n = criaturaId.slice(criaturaId.lastIndexOf("#") + 1), proprio = participante?.individuais?.[n]?.loot;
+  const atuais = proprio ?? participante?.loot ?? [];
+  // grupo antigo: o loot é só desta criatura; criatura individual: é o do participante
+  const editar = (loot: ItemLoot[]) => participante && salvar({ ...enc, participantes: enc.participantes.map(x => {
+    if (x.id !== participante.id) return x;
+    if (x.quantidade > 1) return { ...x, individuais: { ...x.individuais, [n]: { ...x.individuais?.[n], loot } } };
+    const { loot: _l, ...resto } = x; void _l; return loot.length ? { ...resto, loot } : resto;
+  }) });
   return <Modal titulo={`Loot de ${nome}`} onFechar={onFechar} largura={620}>
     {npcId && coleta && <section aria-label={`Inventário de ${nome}`}><h5>Inventário de {nome}</h5><InventarioNpc noteId={npcId} nome={nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>}
-    {tem ? <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} filtro={doCorpo}/> : !npcId && <p className="muted">Esta criatura não tem loot. Itens e moedas se definem no encontro (menu da criatura, "Gerenciar loot").</p>}
+    {tem && <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} filtro={doCorpo}/>}
+    {!npcId && participante && <section aria-label={`Itens e moedas de ${nome}`}><h5>{tem ? "Alterar o que a criatura carrega" : "Adicionar itens e moedas"}</h5>
+      <LootEditor rotulo={`loot de ${nome}`} itens={atuais} onChange={editar}/></section>}
   </Modal>;
 }
