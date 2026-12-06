@@ -135,10 +135,13 @@ test('subir de nível: fluxo próprio com comparação, sem refazer a criação'
 test('teclado: identidade em ordem e etapas ativadas sem mouse', async ({ page }, info) => {
   await startCreator(page);
   await nameField(page).focus(); await page.keyboard.type('Teclado E2E');
+  // depois do nome vem o controle de visibilidade do nome, e só então a alcunha
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Visibilidade de Nome', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('textbox', { name: 'Alcunha', exact: true })).toBeFocused();
   // o retrato vem antes do nome: os controles dele são alcançados voltando
-  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Shift+Tab');
   await expect(page.locator('.campo-retrato summary')).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(page.getByRole('button', { name: 'Trocar retrato', exact: true })).toBeFocused();   // os ícones abaixo do retrato também
