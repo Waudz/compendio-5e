@@ -51,7 +51,7 @@
   .mov-linha > .mov-qtd { grid-area: qtd; }
   .mov-linha > .mov-prc { grid-area: preco; justify-self: end; align-items: flex-end; }
   .mov-subtotal { grid-area: sub; justify-self: end; font-weight: 600; }
-  .mov-subtotal .mov-rot { display: inline; font-weight: 400; }
+  .mov-subtotal::before { content: "Subtotal "; font-weight: 400; color: var(--text-2); font-size: 12px; }
   .mov-mini { width: 32px; height: 32px; min-width: 32px; }
   .mov-passo input[type=number] { height: 32px; }
   .mov-moeda { height: 32px; }

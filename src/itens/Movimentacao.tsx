@@ -62,7 +62,7 @@ export function TabelaDeMovimentacao({ linhas, comPreco, onMudar, onRemover, voc
         {comPreco && l.preco && <>
           <span className="mov-celula mov-prc" role="cell"><small className="mov-rot" aria-hidden="true">Preço unit.</small><Passo valor={l.preco.v} min={0} max={PRECO_MAXIMO} rotulo={`Preço unitário de ${l.nome}`} onChange={v => onMudar(l.chave, { preco: { ...l.preco!, v } })}
             filho={<SeletorDeMoeda valor={l.preco.u} rotulo={`Moeda de ${l.nome}`} onChange={u => onMudar(l.chave, { preco: { ...l.preco!, u } })}/>}/></span>
-          <span className="mov-subtotal mov-direita" role="cell" aria-label={`Subtotal de ${l.nome}`}><small className="mov-rot" aria-hidden="true">Subtotal </small>{sub && sub.v > 0 ? textoDoValor(sub) : "Grátis"}</span>
+          <span className="mov-subtotal mov-direita" role="cell" aria-label={`Subtotal de ${l.nome}`}>{sub && sub.v > 0 ? textoDoValor(sub) : "Grátis"}</span>
         </>}
         <span className="mov-remover" role="cell"><button type="button" className="mov-x" aria-label={`Retirar ${l.nome} da operação`} title="Retirar da operação" onClick={() => onRemover(l.chave)}><X size={15} aria-hidden="true"/></button></span>
       </div>;
