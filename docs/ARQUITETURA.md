@@ -59,4 +59,6 @@ GitHub Actions: `validar.yml` (tipos, build, testes), `e2e.yml` (Playwright), `a
 
 ## Código desativado
 
-Quadros, seções e colunas das anotações do mestre serão retirados da interface no PR 2, mantendo código e dados.
+Os quadros das anotações (`src/Planning.tsx`, `src/quadro.ts`, registros `board`) saíram da interface; código e dados ficam, sem chave de ativação. As anotações são os registros `scene` (`src/Anotacoes.tsx`).
+
+Identidade pública: só `name` e `race` aceitam `custom`; `publicIdentityCard` ignora escolhas de classe e nível. O cartão já gravado só muda na próxima gravação pelo dono.

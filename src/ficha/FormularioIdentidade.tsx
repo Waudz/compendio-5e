@@ -56,7 +56,7 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
       </div>
       </div>
     </div>
-    {semNome && <p role="alert" className="notice err">Apresente ao menos o nome ou a alcunha.</p>}
+    {semNome && (!!draft.name.trim() || identity.name.mode !== "sheet") && <p role="alert" className="notice err">Apresente ao menos o nome ou a alcunha.</p>}
     {/* vêm da ficha; classe e nível são sempre públicos */}
     <dl className="identidade-mecanica">
       <div><dt>Raça {avancada("race", "Raça", (v, mudar) => <select aria-label="Raça pública" value={v} onChange={e => mudar(e.target.value)}>

@@ -25,8 +25,11 @@ Campanhas com mestre e jogadores; criação, evolução e edição de personagen
 
 **Identidade**
 - Campos organizados por finalidade, sem blocos grandes "público" e "privado"; ocupação, naturalidade e residência próximos (mesma linha no desktop). Mesma organização na leitura e na edição.
-- Ícones discretos de olho e cadeado indicam a visibilidade. Configuráveis por campo: Descrição, Ocupação, Naturalidade, Residência. Sempre privados: História pessoal, Vínculos pessoais, Observações privadas.
-- Nome, alcunha, retrato, raça, classe e nível mantêm as regras atuais. Registros existentes não mudam de visibilidade sozinhos.
+- A visibilidade é configurada no próprio campo; não há seção de identidade pública.
+- Nome e raça: verdadeiro (olho), oculto (cadeado) ou outra informação (usuários), em janela flutuante; abaixo do campo, só "Visível: …".
+- Alcunha, Descrição, Ocupação, Naturalidade, Residência: público ou privado (um toque).
+- Classe, nível e retrato: sempre públicos e verdadeiros, sem controle. História, Vínculos pessoais, Observações: sempre privados (cadeado fixo).
+- Só nome e raça podem mostrar informação diferente; escolhas antigas de classe, nível ou alcunha inventada deixam de valer na próxima gravação da identidade. Nome oculto exige alcunha ou nome público.
 - Os outros jogadores veem só os campos públicos, sem cadeados nem menção a campos privados.
 - Botão "Editar identidade" posicionado no cabeçalho. Sem avisos persistentes de "personagem salvo"; indicação discreta de salvamento.
 - Não há campo de "nome verdadeiro secreto" (pode ir na história privada).
@@ -94,7 +97,8 @@ Campanhas com mestre e jogadores; criação, evolução e edição de personagen
 | Etapa | Situação |
 |---|---|
 | Base até o PR #182 (instância única de ficha) | integrada na `main` |
-| PR 1 — identidade, ficha, consumíveis | implementado na branch `feat/v2-pr1-identidade-consumiveis`; aguarda PR, integração e a 0031 |
-| PR 2, 3, 4 e estabilização | não iniciados |
+| PR 1 — identidade, ficha, consumíveis | integrado na `main` e publicado (6f5df71); 0031 não aplicada |
+| PR 2 — documentos, Diário, Anotações, identidade | na branch `feat/v2-pr2-documentos-diario`; 0032 não aplicada; **faltam as galerias de imagens** |
+| PR 3, 4 e estabilização | não iniciados |
 
 Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migrations/LEIA-ME.md). O responsável informou a 0030 aplicada em produção (não verificado por quem registrou).
