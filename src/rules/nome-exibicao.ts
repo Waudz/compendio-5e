@@ -12,8 +12,10 @@ export function nomeDeExibicao(nome: string, alcunha: string | null | undefined,
 
 /** Destaque e linha secundária de cartões e listas. A alcunha só vai à parte quando o nome é o destaque e ainda não a contém. */
 export function apresentarNome(nome: string, alcunha: string | null | undefined, preferencia?: unknown): { nome: string; alcunha: string | null } {
-  const exibido = nomeDeExibicao(nome, alcunha, preferencia), apelido = alcunha?.trim();
-  return { nome: exibido, alcunha: apelido && exibicaoValida(preferencia) === 'name' && !exibido.includes(apelido) ? apelido : null };
+  const exibido = nomeDeExibicao(nome, alcunha, preferencia), apelido = alcunha?.trim(), modo = exibicaoValida(preferencia);
+  // listas e cartões: nome em destaque e alcunha numa linha própria (nunca "Nome, alcunha" numa linha só, que trunca)
+  if (modo === 'both' && apelido && apelido !== nome) return { nome, alcunha: apelido };
+  return { nome: exibido, alcunha: apelido && modo === 'name' && !exibido.includes(apelido) ? apelido : null };
 }
 
 /** Registro do Compêndio (NPC): a preferência fica nos campos do próprio registro. */

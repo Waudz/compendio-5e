@@ -245,3 +245,7 @@
 @container (min-width:620px) { .codex-editor .cd-editor-topo { grid-template-columns:180px minmax(0,1fr); } }
 .cd-filtro-conhecimento select { max-width: 100%; padding: 7px 8px; font: inherit; font-size: 13px; }
 .cd-tools .cd-filtro-conhecimento { min-width: 0; margin: 0; }
+
+/* Lista de personagens: barra de PV curta e padronizada; nome longo termina em reticências sem empurrar o resto */
+.cd-cards.enxuto.lista .cd-card-estado { max-width:240px; justify-self:start; }
+.cd-cards.enxuto .cd-card-main .nome-alcunha strong, .cd-cards.enxuto .cd-card-main .nome-alcunha .nome-alcunha-apelido { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }

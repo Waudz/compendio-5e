@@ -4,5 +4,5 @@ import "./ui.css";
 
 export function NomeComAlcunha({ nome, alcunha, classeDoNome }: { nome: string; alcunha?: string | null; classeDoNome?: string }) {
   const apelido = alcunha?.trim();
-  return <span className="nome-alcunha"><strong className={classeDoNome}>{nome}</strong>{apelido && apelido !== nome ? <>{" "}<em className="nome-alcunha-apelido">{apelido}</em></> : null}</span>;
+  return <span className="nome-alcunha" title={apelido && apelido !== nome ? `${nome}, ${apelido}` : nome}><strong className={classeDoNome}>{nome}</strong>{apelido && apelido !== nome ? <>{" "}<em className="nome-alcunha-apelido">{apelido}</em></> : null}</span>;
 }

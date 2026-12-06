@@ -1,7 +1,6 @@
 import { apresentarNome, nomeDoRegistro } from "./rules/nome-exibicao";
-import { FichaDoNpc } from "./npc/FichaDoNpc";
 import { EstadoNoCartao } from "./npc/EstadoNoCartao";
-import { useBancoDeNpcs, useFichasComNpcs, useVidas } from "./npc/estado";
+import { useFichasComNpcs, useVidas } from "./npc/estado";
 import { useVitais } from "./vitais/loja";
 import { useMaximos } from "./vitais/combate";
 import { avisarConhecimento } from "./compendio/conhecimento";
@@ -84,7 +83,7 @@ const rotulosDoNpc = (e: { title: string; fields?: Record<string, string> }) => 
 };
 function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[]): { linhas: LinhaDePersonagem[]; carregando: boolean } {
   const conhecimento = useConhecimento(), definicoes = useDefinicoes();
-  const comFicha = ativo ? conhecimento.items.filter(e => e.category === "npc" && (e.combatDefinitionId || e.characterSheet)) : [];
+  const comFicha = ativo ? conhecimento.items.filter(e => e.category === "npc") : [];   // todos os NPCs: o inventário, os depósitos e o comércio não dependem de ficha
   const precisa = comFicha.some(e => e.combatDefinitionId);
   const [padrao, setPadrao] = useState<Awaited<ReturnType<typeof import("./catalogue/contratos").todosOsMonstros>>>([]);
   useEffect(() => { if (!precisa) return; let vivo = true; void import("./catalogue/contratos").then(c => c.todosOsMonstros()).then(ms => { if (vivo) setPadrao(ms); }, () => {}); return () => { vivo = false; }; }, [precisa]);
@@ -96,6 +95,7 @@ function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[]): { linhas:
       return { id: e.id, ...rotulosDoNpc(e), subtitle: dados || "Ficha de personagem", category: "npc", body: "", entry: e, image: f?.retrato ?? null,
         spec: { kind: "ficha" as const, ref: e.id, title: nomeDoRegistro(e) }, rodape: "NPC · ficha de personagem", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     }
+    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), subtitle: "Sem ficha", category: "npc", body: "", entry: e, spec: registroSpec(e.id), rodape: "NPC · sem ficha", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     const m = monstros.find(x => x.id === e.combatDefinitionId);
     const detalhe = m ? `${rotuloTipoCriatura(m.tipo)} · ND ${formatarND(m.nd)}` : "Ficha de criatura";
     return { id: e.id, ...rotulosDoNpc(e), subtitle: detalhe, category: "npc", body: "", entry: e, spec: npcSpec(e.id, e.title), rodape: "NPC · ficha de criatura", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
@@ -108,12 +108,12 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const [dados, setDados] = useState<ListaPersonagens | null>(null), [erro, setErro] = useState<string | null>(null), [tentativa, setTentativa] = useState(0);
   const [aviso, setAviso] = useState<{ ok: boolean; t: string } | null>(null), [descartando, setDescartando] = useState<string | null>(null), [enviando, setEnviando] = useState<string | null>(null);
   const consultar = useAbrirConsulta(onOpenContent), jogador = useJogadoresCampanha(), ciclo = useCiclo();
-  const [situacao, setSituacao] = useState<Situacao>("todos"), [criandoNpc, setCriandoNpc] = useState(false), [npcCriado, setNpcCriado] = useState<string | null>(null);
+  const [situacao, setSituacao] = useState<Situacao>("todos"), [criandoNpc, setCriandoNpc] = useState(false);
   const cid = active?.campaign.id, userId = user?.id ?? null, mestre = active?.role === "mestre";
   const [pesquisa, setPesquisa] = useState(""), [ordem, setOrdem] = useState("nome"), [visao, setVisao] = useState<Visao>(() => lerVisao(userId));
   useEffect(() => { setVisao(lerVisao(userId)); }, [userId]);
   const trocarVisao = (nova: Visao) => { setVisao(nova); try { localStorage.setItem(chaveDaVisao(userId), nova); } catch { /* só não lembra */ } };
-  useEffect(() => { setDados(null); setErro(null); setAviso(null); setSituacao("todos"); setPesquisa(""); setCriandoNpc(false); setNpcCriado(null); }, [cid]);   // nada de uma campanha aparece em outra
+  useEffect(() => { setDados(null); setErro(null); setAviso(null); setSituacao("todos"); setPesquisa(""); setCriandoNpc(false); }, [cid]);   // nada de uma campanha aparece em outra
   useEffect(() => {
     if (!api || !cid) return; let vivo = true;
     listarPersonagens(cid, { registros: api, fichas, userId }).then(r => { if (!vivo) return; if (r.ok) { setDados(r.data); setErro(null); } else setErro(r.error); }, () => { if (vivo) setErro("Não foi possível carregar os personagens."); });
@@ -125,16 +125,14 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const selecaoDe = useSelecao(`${userId}:${cid}:${active?.role}`);
   const caminhos = useUrlsDosCaminhos(dados?.personagens ?? []);
   // PV e condições vêm da mesma fonte da ficha (e, nos NPCs de criatura, da mesma fila)
-  const bancoDeNpcs = useBancoDeNpcs(), vidas = useVidas(), conhecimento = useConhecimento(), comNpcs = useFichasComNpcs(fichas, !!mestre && !somenteMeus);
+  const vidas = useVidas(), comNpcs = useFichasComNpcs(fichas, !!mestre && !somenteMeus);
   const idsComEstado = [
     ...(dados?.personagens ?? []).filter(p => p.comFicha && p.situacao !== "compendio" && (mestre || p.meu)).map(p => p.id),
     ...(dados?.fichasDeNpc ?? []).map(f => f.id), ...(somenteMeus ? [] : [...comNpcs.criaturas.keys()]),
   ];
   const vit = useVitais(comNpcs.api, idsComEstado, cid ?? null);
   const maximos = useMaximos(idsComEstado.flatMap(i => { const l = vit.ver(i); return l ? [l] : []; }));
-  const [fichando, setFichando] = useState<string | null>(null);
   const { acoesDe, janelas, falha } = useAcoesDoRegistro(onOpenContent);
-  const npcFichando = fichando ? conhecimento.items.find(e => e.id === fichando && e.category === "npc") : undefined;
   if (!active) return <div className="content"><h1>Personagens</h1><Aviso t="Os personagens pertencem a uma campanha. Escolha uma campanha ativa na barra lateral."/></div>;
   if (!api) return <div className="content"><h1>Personagens</h1><Aviso t="Conta necessária para usar os personagens."/></div>;
   const campanhaId = active.campaign.id;
@@ -213,10 +211,6 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   return <div className="content personagens cd-page">
     <div className="row-between">{emJanela ? <span/> : <h1>{somenteMeus ? "Meus personagens" : "Personagens"}</h1>}<BotaoCriar opcoes={criacao}/></div>
     {aviso && <Aviso erro={!aviso.ok} t={aviso.t}/>}
-    {npcCriado && <div className="notice npc-criado" role="status"><p>NPC salvo no Compêndio. A ficha é opcional: sem ela, o NPC não aparece nesta página.</p>
-      <div className="row"><button type="button" className="btn-primary" onClick={() => { onOpenContent(registroSpec(npcCriado)); setNpcCriado(null); }}>Abrir no Compêndio</button>
-        {bancoDeNpcs && <button type="button" className="btn-secondary" onClick={() => { setFichando(npcCriado); setNpcCriado(null); }}>Adicionar ficha</button>}
-        <button type="button" className="btn-secondary" onClick={() => setNpcCriado(null)}>Concluir sem ficha</button></div></div>}
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
     {dados?.avisoFichas && <Aviso erro t={`${dados.avisoFichas} A lista pode estar incompleta.`} onRetry={() => setTentativa(n => n + 1)}/>}
     {!dados && !erro && <p className="muted" role="status">Carregando personagens…</p>}
@@ -244,8 +238,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
           <button className="btn-primary" onClick={() => void enviar(g)} disabled={enviando !== null} aria-label={`${enviando === g.id ? "Enviando…" : "Enviar para a campanha"}: ${g.nome}`}>{enviando === g.id ? "Enviando…" : "Enviar para a campanha"}</button>
           {descartando === g.id ? <><button className="btn-secondary danger" onClick={() => descartar(g)}>Confirmar descarte</button><button className="btn-secondary" onClick={() => setDescartando(null)}>Cancelar</button></>
             : <button className="btn-secondary danger" onClick={() => setDescartando(g.id)} aria-label={`Descartar rascunho local ${g.nome}`}>Descartar</button>}</span></li>)}</ul></div>}
-    {criandoNpc && <EditorConhecimento category="npc" entry={null} onDone={id => { setCriandoNpc(false); avisarRegistros(); if (!id) return; avisarConhecimento(); setAviso(null); setNpcCriado(id); }}/>}
-    {npcFichando && <FichaDoNpc entry={npcFichando} onFechar={() => setFichando(null)} onOpenContent={onOpenContent}/>}
+    {criandoNpc && <EditorConhecimento category="npc" entry={null} onDone={id => { setCriandoNpc(false); avisarRegistros(); if (!id) return; avisarConhecimento(); setAviso(null); onOpenContent(registroSpec(id)); }}/>}
     {falha && <Aviso erro t={falha}/>}{janelas}
   </div>;
 }

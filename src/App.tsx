@@ -30,7 +30,8 @@ import { UnsavedContext, useUnsavedRegistry } from "./unsaved";
 import { findTab } from "./workspace";
 import { consumirVoltar, EVENTO_FECHAR_TELA, pedirFicha, registrarAliasPersonagem } from "./voltarInterno";
 import { lerMapaAba } from "./criador/recuperacao";
-import { tituloDe, useVersaoRegistros } from "./registrosStore";
+import { registrarTitulo, tituloDe, useVersaoRegistros } from "./registrosStore";
+import { useRegistros } from "./RegistrosContext";
 import { Panel } from "./Panel";
 import { AbrirEmAbaContext, OrigemAbaContext } from "./abrirEmAba";
 import { CartaHost } from "./compendio/ConsultaCarta";
@@ -101,6 +102,7 @@ function Workspace({ userId }: { userId: string }) {
   const [collapsed, setCollapsed] = useState(true);
   const [globalMenuOpen, setGlobalMenuOpen] = useState(false);
   const [menu, setMenu] = useState<MenuState | null>(null);
+  const registrosApi = useRegistros(), pedidos = useRef(new Set<string>());
   const registrosV = useVersaoRegistros();   // títulos de registros abertos mudam o rótulo das abas
   const mobile = useMobile();
   const chromeHidden = useChromeHidden(mobile);
@@ -319,6 +321,18 @@ function Workspace({ userId }: { userId: string }) {
     if (c?.kind === "item" && c.ref) return active?.role === "mestre" || jogadorPodeAdicionar(c.ref) || itemConhecido(conhecidosCatalogo,c.ref) ? (active?.role === "mestre" ? tituloDe(c.ref) : undefined) ?? srdItem(c.ref)?.nome ?? fallback : "Item";
     return c?.kind === "campanha" ? memberships.find(m => m.campaign.id === c.ref)?.campaign.name ?? fallback : fallback;
   }, [memberships, registrosV, active?.role, conhecidosCatalogo, versaoCatalogo, versaoPrevia, previa, identidadesPublicas]);
+  // abas ainda não abertas na sessão (layout restaurado) resolvem o nome do registro, sem mostrar identificadores
+  useEffect(() => {
+    if (!registrosApi) return;
+    model.visitNodes(node => {
+      if (!(node instanceof TabNode)) return;
+      const c = currentPage(node);
+      if ((c.kind === "ficha" || c.kind === "documento") && c.ref && !tituloDe(c.ref) && !pedidos.current.has(c.ref)) {
+        pedidos.current.add(c.ref);
+        void registrosApi.get(c.ref).then(r => { if (r.ok && r.data) registrarTitulo(c.ref, r.data.title); });
+      }
+    });
+  });
   // FlexLayout usa o nome do modelo para ARIA e o conteúdo renderizado para a tela.
   // Manter ambos iguais em memória; minimalLayout continua removendo nomes ao persistir.
   useLayoutEffect(() => {
