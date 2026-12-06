@@ -17,19 +17,19 @@ type Aba = "identidade" | "ficha" | "inventario" | "depositos";
 const ROTULOS: [Aba, string][] = [["identidade", "Identidade"], ["ficha", "Ficha"], ["inventario", "Inventário"], ["depositos", "Depósitos"]];
 
 export function PaginaNpc({ entry, cabecalho, identidade, ficha, podeAdicionarFicha, onAdicionarFicha, onOpenContent }: {
-  entry: Conhecimento; /** Nome, retrato e ações: ficam visíveis em todas as abas, exceto na ficha, que traz o próprio cabeçalho. */ cabecalho: ReactNode; identidade: ReactNode; /** Ficha já renderizada; nulo = NPC sem ficha. */ ficha: ReactNode | null;
+  entry: Conhecimento; /** Nome, retrato e ações: visíveis nas quatro abas; na ficha, o retrato e o nome do cabeçalho dela são ocultados para não repetir. */ cabecalho: ReactNode; identidade: ReactNode; /** Ficha já renderizada; nulo = NPC sem ficha. */ ficha: ReactNode | null;
   podeAdicionarFicha: boolean; onAdicionarFicha: () => void; onOpenContent: (s: TabSpec) => void;
 }) {
   const [escolhida, setAba] = useState<Aba | null>(null), nome = nomeDoRegistro(entry);
   const aba: Aba = escolhida ?? (ficha ? "ficha" : "identidade");   // sem escolha do mestre, abre na ficha quando ela existe
   return <div className="npc-pagina">
-    {(aba !== "ficha" || !ficha) && cabecalho}
+    {cabecalho}
     <div className="npc-abas" role="tablist" aria-label={`Páginas de ${nome}`}>
       {ROTULOS.map(([id, rotulo]) => <button key={id} type="button" role="tab" id={`npc-aba-${id}`} aria-selected={aba === id} aria-controls="npc-painel" className={aba === id ? "npc-aba ativa" : "npc-aba"} onClick={() => setAba(id)}>{rotulo}</button>)}
     </div>
     <div id="npc-painel" role="tabpanel" aria-labelledby={`npc-aba-${aba}`} className="npc-painel">
       {aba === "identidade" && identidade}
-      {aba === "ficha" && (ficha ? <NpcEmAbasContext.Provider value={true}>{ficha}</NpcEmAbasContext.Provider> : <div className="content npc-vazio" role="status"><h2>NPC sem ficha</h2>
+      {aba === "ficha" && (ficha ? <NpcEmAbasContext.Provider value={true}><div className="npc-ficha-sem-nome">{ficha}</div></NpcEmAbasContext.Provider> : <div className="content npc-vazio" role="status"><h2>NPC sem ficha</h2>
         <p className="muted">O inventário, os depósitos e o comércio funcionam sem ficha. Com uma ficha, {nome} também pode entrar na Iniciativa e nos Encontros.</p>
         {podeAdicionarFicha && <button type="button" className="btn-primary" onClick={onAdicionarFicha}><FilePlus2 size={15} aria-hidden="true"/> Adicionar ficha</button>}</div>)}
       {aba === "inventario" && <div className="content npc-secao">

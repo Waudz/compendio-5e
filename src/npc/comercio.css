@@ -26,3 +26,7 @@
 .npc-cabecalho .ficha-retrato { display: inline-flex; }
 .comercio > .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .comercio > h2 { font-size: 1.1rem; margin: 8px 0; }
+.npc-cabecalho .ficha-botao { background: transparent; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 5px 10px; min-height: 30px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.npc-cabecalho .ficha-botao:hover { background: var(--hover); }
+.npc-ficha-sem-nome .ficha-identidade > :not(.ficha-acoes) { display: none; }
+.npc-ficha-sem-nome .ficha-identidade { justify-content: flex-end; }
