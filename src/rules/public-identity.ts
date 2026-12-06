@@ -42,10 +42,12 @@ function resolver(field: CampoPublico, daFicha: string): string | null {
 export function publicIdentityCard(identity: PublicIdentity, source: SheetPublicSource): PublicIdentityCard {
  return {
   name: resolver(identity.name, source.name),
-  alias: resolver(identity.alias, source.alias),
+  // só nome e raça podem apresentar outra informação; a alcunha é pública ou privada (uma antiga alcunha inventada fica privada)
+  alias: identity.alias.mode === 'sheet' ? source.alias.trim() || null : null,
   race: resolver(identity.race, source.race),
-  characterClass: resolver(identity.characterClass, source.characterClass),
-  level: resolver(identity.level, source.level),
+  // classe e nível são sempre públicos e verdadeiros: escolhas antigas deixam de valer
+  characterClass: source.characterClass.trim() || null,
+  level: source.level.trim() || null,
   description: ehVisivel(identity, 'description') ? identity.description : '',
   ...Object.fromEntries(Object.values(ORIGEM_PUBLICA).flatMap(k => (ehVisivel(identity, k) && source[k]?.trim() ? [[k, source[k]!.trim()]] : []))),
   imageUrl: source.portrait.trim() || null,

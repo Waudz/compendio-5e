@@ -94,12 +94,16 @@ const preencher = async (nome: string) => {
   await escolherPericiasDeGuerreiro();
   await confirmarEquipamentoDaClasse();
 };
-const identidade = (alcunha = "O Escudo") => {
+const apresentar = (campo: "Nome" | "Raça", opcao: string) => {
+  fireEvent.click(screen.getByRole("button", { name: "Visibilidade de " + campo }));
+  fireEvent.click(screen.getByRole("radio", { name: opcao }));
+};
+const identidade = () => {
   irIdentidadePublica();
-  fireEvent.change(screen.getByLabelText("Visibilidade Classe"), { target: { value: "hidden" } });
-  fireEvent.change(screen.getByLabelText("Visibilidade Raça"), { target: { value: "hidden" } });
-  fireEvent.change(screen.getByLabelText("Visibilidade Alcunha"), { target: { value: "custom" } });
-  fireEvent.change(screen.getByLabelText("Alcunha pública"), { target: { value: alcunha } });
+  apresentar("Raça", "Apresentar outra informação");
+  fireEvent.change(screen.getByLabelText("Raça pública"), { target: { value: "Humano" } });
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  fireEvent.change(screen.getByRole("textbox", { name: "Alcunha" }), { target: { value: "O Escudo" } });
 };
 const salvar = async (revisao: number) => { fireEvent.click(screen.getByRole("button", { name: "Salvar" })); await waitFor(() => expect(banco.fichas[banco.fichas.length - 1]?.revision).toBe(revisao)); expect(await screen.findByText(/salvo na campanha[.]/)).toBeTruthy(); const editar = screen.queryByRole("button", { name: "Editar personagem" }); if (editar) fireEvent.click(editar); };
 /** Cria e salva um personagem como `user` pela interface. */
@@ -117,15 +121,15 @@ describe("salvar e reabrir (servidor)", () => {
     const publico = registros.dados[0] as { title: string; visibility: string; meta: Record<string, unknown> };
     expect(publico).toMatchObject({ title: "Thorin", visibility: "campaign" });
     expect(Object.keys(publico.meta).sort()).toEqual(["guiado", "identidadePublica"]);
-    expect(JSON.stringify(publico)).not.toMatch(/chain-mail|baseAbilities|inventory|currentHp|Guerreiro|Cota de malha/);
+    expect(JSON.stringify(publico)).not.toMatch(/chain-mail|baseAbilities|inventory|currentHp|Anão|Cota de malha/);
     // reabre numa janela nova pela lista
     cleanup(); await montar(); await abrirPersonagens();
     fireEvent.click(await screen.findByRole("button", { name: /^Thorin/ }));
     expect((await nomeInput()).value).toBe("Thorin");
     expect(banco.fichas[0].draft.decisions.find(d => d.id.endsWith("proficiency:0") || d.optionIds.includes("athletics"))?.optionIds).toEqual(["athletics", "perception"]);
     irIdentidadePublica();
-    expect((screen.getByLabelText("Alcunha pública") as HTMLInputElement).value).toBe("O Escudo");
-    expect((screen.getByLabelText("Visibilidade Classe") as HTMLSelectElement).value).toBe("hidden");
+    expect(screen.getByText("Visível: Humano")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Visibilidade de Classe" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Excluir personagem/ })).toBeNull();           // sem botão de excluir: segue o fluxo narrativo
     // a edição não traz o que é da mesa: nada de inventário, moedas nem PV atuais
     expect(screen.queryByRole("region", { name: "Inventário do personagem" })).toBeNull();
@@ -180,7 +184,7 @@ describe("quem vê o quê", () => {
     fireEvent.click(await screen.findByRole("button", { name: /^Thorin O Escudo/ }));
     const cartao = await screen.findByRole("dialog", { name:"Consulta do Compêndio" });
     expect(cartao.textContent).toMatch(/Thorin.*O Escudo/);
-    expect(cartao.textContent).not.toMatch(/PV|Cota de malha|Guerreiro|Anão|atributo/i);
+    expect(cartao.textContent).not.toMatch(/PV|Cota de malha|Anão|atributo/i);
     expect(within(cartao).getByText("Nível").nextSibling?.textContent).toBe("1");
     // registro gravado antes da apresentação automática (ainda privado no banco): continua invisível até a próxima gravação
     banco.registros.dados[0].visibility = "private";
@@ -199,7 +203,7 @@ describe("quem vê o quê", () => {
     cleanup(); await montar(other);
     const card = await screen.findByRole("button", { name: /^Thorin O Escudo/ });
     expect(card.textContent).toMatch(/nível 1/);
-    expect(card.textContent).not.toMatch(/Guerreiro|Anão|PV/);
+    expect(card.textContent).not.toMatch(/Anão|PV/);
   });
 
   it("o mestre vê e edita a ficha de outro jogador, mas não vê a identidade privada nem a altera", async () => {
@@ -211,14 +215,14 @@ describe("quem vê o quê", () => {
     expect(screen.getByTestId("aviso-servidor").textContent).toMatch(/outro jogador.*mestre/);
     irIdentidadePublica();
     expect(screen.getByText(/pertence ao dono do personagem/)).toBeTruthy();
-    expect(screen.queryByLabelText("Alcunha pública")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Visibilidade de / })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     await adicionarNaFicha("adaga", "Adaga");
     await waitFor(() => expect(banco.fichas[0].revision).toBe(2), { timeout: 4000 });
     expect(banco.fichas[0]).toMatchObject({ ownerId: "u1", revision: 2 });
     expect((registros.dados[0] as { visibility: string }).visibility).toBe("campaign");
     expect((registros.dados[0] as { title: string }).title).toBe("Thorin");                          // as escolhas do dono continuam valendo
-    expect(JSON.stringify(registros.dados[0])).not.toMatch(/Guerreiro|Anão|Adaga|dagger/);
+    expect(JSON.stringify(registros.dados[0])).not.toMatch(/Anão|Adaga|dagger/);
   });
 });
 

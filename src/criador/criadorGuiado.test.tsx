@@ -102,12 +102,11 @@ describe('criador guiado na navegação real (desktop)', () => {
     expect(screen.queryByRole('region', { name: 'Escolhas pendentes' })?.textContent ?? '').not.toMatch(/equipamento/i);
     // a privacidade fica na própria Identidade, sem prévia permanente
     irEtapa('Identidade');
-    expect(screen.getByText(/atributos, PV, CA e inventário nunca aparecem/)).toBeTruthy();
+    expect(screen.queryByText('O que os outros jogadores veem')).toBeNull();
+    expect(screen.queryByLabelText('Visibilidade de Classe')).toBeNull();
     expect(screen.queryByRole('checkbox', { name: /Publicar/ })).toBeNull();
     expect(screen.queryByText(/Como os outros jogadores veem seu personagem|Prévia: como aparece/)).toBeNull();
-    fireEvent.change(screen.getByLabelText('Visibilidade Classe'), { target: { value: 'hidden' } });
-    fireEvent.change(screen.getByLabelText('Visibilidade Alcunha'), { target: { value: 'custom' } });
-    fireEvent.change(screen.getByLabelText('Alcunha pública'), { target: { value: 'O Escudo de Pedra' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar Alcunha aos outros jogadores' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
     expect(await screen.findByText(/Personagem salvo neste navegador \(armazenamento experimental\)|Rascunho incompleto salvo/)).toBeTruthy();
@@ -148,10 +147,11 @@ describe('criador guiado na navegação real (desktop)', () => {
     for (const rotulo of ['Nome do personagem', 'Alcunha', 'Ocupação', 'Descrição', 'História', 'Vínculos pessoais', 'Observações']) expect(screen.getByRole('textbox', { name: rotulo }), rotulo).toBeTruthy();
     for (const rotulo of ['Naturalidade', 'Residência']) expect(screen.getAllByRole('combobox', { name: rotulo })).toHaveLength(1);   // um campo por informação
     fireEvent.change(screen.getByLabelText('Nome do personagem'), { target: { value: 'Thorin' } });
-    fireEvent.change(screen.getByLabelText('Visibilidade Nome'), { target: { value: 'hidden' } });
-    fireEvent.change(screen.getByLabelText('Visibilidade Alcunha'), { target: { value: 'hidden' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Visibilidade de Nome' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Ocultar informação' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar Alcunha aos outros jogadores' }));
     expect(marcas()[0].className).toContain('pendente');
-    fireEvent.change(screen.getByLabelText('Visibilidade Nome'), { target: { value: 'sheet' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Mostrar informação verdadeira' }));
     expect(marcas()[0].className).toContain('concluida');                 // só o nome é obrigatório
     fireEvent.change(screen.getByLabelText('História'), { target: { value: 'Nasceu nas montanhas.' } });
     irEtapa('Revisão');

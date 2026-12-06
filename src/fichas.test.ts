@@ -42,20 +42,20 @@ describe("projeção da identidade pública (o que vai para a linha pública do 
     expect(projetarIdentidade({ ...comAlcunha, source: { ...comAlcunha.source, display: "alias" } }).titulo).toBe("O Escudo");
     expect(projetarIdentidade({ ...comAlcunha, source: { ...comAlcunha.source, display: "both" } }).titulo).toBe("Thorin Real, O Escudo");
   });
-  it("o meta público tem só `identidadePublica` (configurações + cartão): sem ficha, PV, inventário ou atributos; o nível oculto não vai", () => {
+  it("o meta público tem só `identidadePublica` (configurações + cartão): sem ficha, PV, inventário ou atributos; classe e nível são sempre os verdadeiros", () => {
     const e = entrada({ modoNome: "hidden" }); e.identity.race = { mode: "hidden" }; e.identity.characterClass = { mode: "hidden" }; e.identity.alias = { mode: "hidden" }; e.identity.level = { mode: "hidden" };
     const p = projetarIdentidade(e);
-    expect(p.meta.identidadePublica.card.level).toBeNull();
+    expect(p.meta.identidadePublica.card).toMatchObject({ level: "3", characterClass: "Guerreiro", race: null });
     expect(Object.keys(p.meta)).toEqual(["identidadePublica"]);
     expect(Object.keys(p.meta.identidadePublica).sort()).toEqual(["card", "settings"]);
-    expect(JSON.stringify(p.meta)).not.toMatch(/nivel|inventory|baseAbilities|currentHp|Guerreiro|Anão|Thorin Real/);   // raça e classe só aparecem se o jogador as mostrar (modo real/personalizado)
+    expect(JSON.stringify(p.meta)).not.toMatch(/nivel|inventory|baseAbilities|currentHp|Anão|Thorin Real/);
   });
   it("espelha as regras do servidor (0008): retrato só https, textos dentro dos limites, sem retrato vira nenhum", () => {
     const com = (f: (e: ReturnType<typeof entrada>) => void) => { const e = entrada(); f(e); return () => projetarIdentidade(e); };
     expect(com(e => { e.source.portrait = "http://exemplo.com/a.png"; })).toThrow(/https/);
     expect(com(e => { e.source.portrait = "javascript:alert(1)"; })).toThrow(/https/);
     expect(com(e => { e.source.portrait = "https://x.com/a b.png"; })).toThrow(/https/);
-    expect(com(e => { e.identity.alias = { mode: "custom", value: "x".repeat(121) }; })).toThrow(/alcunha pública passa de 120/);
+    expect(com(e => { e.identity.race = { mode: "custom", value: "x".repeat(121) }; })).toThrow(/raça pública passa de 120/);
     expect(com(e => { e.identity.description = "x".repeat(4001); })).toThrow(/descrição pública passa de 4000/);
     expect(com(e => { e.identity.name = { mode: "custom", value: "x".repeat(121) }; })).toThrow(/nome público passa de 120/);
     expect(com(e => { e.source.portrait = "https://exemplo.com/retrato.png"; })).not.toThrow();
@@ -66,12 +66,12 @@ describe("projeção da identidade pública (o que vai para a linha pública do 
     expect(vazio.settings.imageUrl).toBeNull();
   });
   it("grava só as chaves que o banco aceita, e a leitura devolve o mesmo modelo", () => {
-    const e = entrada({ alcunha: "O Escudo", retrato: "https://exemplo.com/r.png" }); e.identity.race = { mode: "hidden" }; e.identity.characterClass = { mode: "custom", value: "Mercenário" };
+    const e = entrada({ alcunha: "O Escudo", retrato: "https://exemplo.com/r.png" }); e.identity.race = { mode: "hidden" }; e.identity.characterClass = { mode: "custom", value: "Mercenário" };   // escolha antiga: deixa de valer
     const { meta } = projetarIdentidade(e), chaves = ["characterClass", "description", "imageUrl", "level", "name", "race", "surname", "title"];
     expect(Object.keys(meta.identidadePublica.card).sort()).toEqual(chaves);
     expect(Object.keys(meta.identidadePublica.settings).sort()).toEqual(chaves);
     const lido = identidadeDe({ guiado: true, ...meta }, true)!;
-    expect(lido.card).toEqual({ name: "Thorin Real", alias: "O Escudo", race: null, characterClass: "Mercenário", level: "3", description: "", imageUrl: "https://exemplo.com/r.png" });
+    expect(lido.card).toEqual({ name: "Thorin Real", alias: "O Escudo", race: null, characterClass: "Guerreiro", level: "3", description: "", imageUrl: "https://exemplo.com/r.png" });
     expect(lido.identity).toEqual({ ...e.identity, name: { mode: "sheet" } });
   });
   it("recusa descrição grande demais em vez de truncar (limite de 4000; o meta total cabe com folga nos 16 KiB da coluna)", () => {

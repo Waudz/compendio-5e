@@ -7,19 +7,15 @@ const source={name:'Elyra Voss',alias:'A Andarilha',race:'Tiefling',characterCla
 const previa=()=>within(screen.getByRole('region',{name:'Prévia para outros jogadores'}));
 describe('editor da identidade pública',()=>{
  it('sem personalizar, mostra os campos da ficha, o retrato dela e nenhum dado privado',()=>{
-  const onChange=vi.fn();
-  const {container}=render(<PublicIdentityEditor source={source} onChange={onChange}/>);
+  const {container}=render(<PublicIdentityEditor source={source} onChange={vi.fn()}/>);
   expect(previa().getByText('Elyra Voss')).toBeTruthy();
   expect(previa().getByText('A Andarilha').tagName).toBe('EM');
   expect(previa().getByText('Tiefling · Feiticeira · Nível 9')).toBeTruthy();
   expect(previa().queryByText(/inventário|PV/i)).toBeNull();
   expect(screen.queryByRole('checkbox',{name:/Publicar/})).toBeNull();
   expect(container.querySelector('img')?.getAttribute('src')).toBe(source.portrait);
-  fireEvent.change(screen.getByLabelText('Visibilidade Nível'),{target:{value:'hidden'}});
-  expect(previa().queryByText(/Nível/)).toBeNull();
-  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({name:{mode:'sheet'},alias:{mode:'sheet'},level:{mode:'hidden',value:undefined}}));
  });
- it('personaliza nome e raça e oculta a classe sem revelar os valores da ficha na prévia',()=>{
+ it('personaliza nome e raça sem revelar os valores da ficha na prévia',()=>{
   const onChange=vi.fn();
   render(<PublicIdentityEditor source={source} onChange={onChange}/>);
   fireEvent.change(screen.getByLabelText('Visibilidade Nome'),{target:{value:'custom'}});
@@ -27,10 +23,9 @@ describe('editor da identidade pública',()=>{
   fireEvent.change(screen.getByLabelText('Visibilidade Alcunha'),{target:{value:'hidden'}});
   fireEvent.change(screen.getByLabelText('Visibilidade Raça'),{target:{value:'custom'}});
   fireEvent.change(screen.getByLabelText('Raça pública'),{target:{value:'Humana'}});
-  fireEvent.change(screen.getByLabelText('Visibilidade Classe'),{target:{value:'hidden'}});
   expect(previa().getByText('A Viajante')).toBeTruthy();
-  expect(previa().getByText('Humana · Nível 9')).toBeTruthy();
-  expect(previa().queryByText(/Elyra|Andarilha|Tiefling|Feiticeira/)).toBeNull();
+  expect(previa().getByText('Humana · Feiticeira · Nível 9')).toBeTruthy();
+  expect(previa().queryByText(/Elyra|Andarilha|Tiefling/)).toBeNull();
   expect(onChange.mock.lastCall![0].name).toEqual({mode:'custom',value:'A Viajante'});
  });
  it('exige ao menos o nome ou a alcunha; só a alcunha fica em destaque',()=>{

@@ -1,0 +1,11 @@
+.visibilidade { position: relative; display: inline-flex; }
+.visibilidade-janela { position: absolute; z-index: 40; top: 100%; right: 0; width: min(260px, 80vw); display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel, #1d1f22); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); text-align: left; font-weight: 400; }
+.visibilidade-janela label { display: flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; }
+.visibilidade-janela input[type="radio"] { width: auto; margin: 0; }
+.visibilidade-janela :is(input:not([type="radio"]), select) { width: 100%; box-sizing: border-box; }
+.campo-visivel > .visibilidade { position: absolute; top: -3px; right: 0; }
+.visivel-como { display: block; color: var(--text-2); font-size: 12px; }
+.identidade-mecanica { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; }
+.identidade-mecanica dt { font-size: 12px; color: var(--text-2); }
+.identidade-mecanica dd { margin: 0; }

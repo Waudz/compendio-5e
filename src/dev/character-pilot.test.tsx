@@ -116,7 +116,6 @@ describe('local creator vertical slice',()=>{
   fireEvent.click(screen.getByRole('button',{name:'Configurar identidade pública'}));
   fireEvent.change(screen.getByLabelText('Visibilidade Nome'),{target:{value:'custom'}});
   fireEvent.change(screen.getByLabelText('Nome público'),{target:{value:'A Sombra'}});
-  fireEvent.change(screen.getByLabelText('Visibilidade Classe'),{target:{value:'hidden'}});
   expect(screen.getByRole('status').textContent).toContain('Identidade pública salva');
   expect(localStorage.getItem('compendio5e:dev:character-pilot:fighter-srd51-v2')).toBeNull();
   fireEvent.click(screen.getByRole('button',{name:'Salvar rascunho local'}));
@@ -124,8 +123,7 @@ describe('local creator vertical slice',()=>{
   render(<CharacterPilot/>);
   fireEvent.click(screen.getByRole('button',{name:'Configurar identidade pública'}));
   expect((screen.getByLabelText('Nome público') as HTMLInputElement).value).toBe('A Sombra');
-  expect((screen.getByLabelText('Visibilidade Classe') as HTMLSelectElement).value).toBe('hidden');
-  expect(screen.getByRole('region',{name:'Prévia para outros jogadores'}).textContent).not.toContain('Guerreiro');
+  expect(screen.getByRole('region',{name:'Prévia para outros jogadores'}).textContent).not.toContain('Dorna');
  });
  it('replaces unedited starting equipment with consent and refuses changes after consumption',()=>{
   render(<CharacterPilot/>);

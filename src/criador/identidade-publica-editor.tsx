@@ -9,7 +9,7 @@ import {RetratoQuadrado} from '../RetratoCombate';
 import {retratoValido} from '../fichas';
 
 type Props={source:SheetPublicSource;initialIdentity?:PublicIdentity;onChange:(identity:PublicIdentity)=>void;onSkip?:()=>void};
-const FIELDS:readonly (readonly [ChavePublica,string,string])[]=[['name','Nome','Nome público'],['alias','Alcunha','Alcunha pública'],['race','Raça','Raça pública'],['characterClass','Classe','Classe pública'],['level','Nível','Nível público']];
+const FIELDS:readonly (readonly [ChavePublica,string,string])[]=[['name','Nome','Nome público'],['alias','Alcunha','Alcunha pública'],['race','Raça','Raça pública']];
 
 /** Editor da identidade pública: nunca lê nem publica a ficha privada; recebe só os campos de origem informados. */
 export default function PublicIdentityEditor({source,initialIdentity,onChange,onSkip}:Props){
