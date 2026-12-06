@@ -153,8 +153,8 @@ describe("Encontros na nuvem", () => {
     preencher("Nome do encontro", "Emboscada"); fireEvent.click(screen.getByRole("button", { name: /Criar encontro/ }));
     const cartao = await screen.findByRole("region", { name: "Página do encontro Emboscada" });
     fireEvent.change(within(cartao).getByLabelText("Nome"), { target: { value: "Goblin" } }); fireEvent.change(within(cartao).getByLabelText("Quantidade"), { target: { value: "2" } });
-    fireEvent.click(within(cartao).getByRole("button", { name: "Adicionar" }));
-    await waitFor(() => expect(encontros.s.linhas.get("c1")?.valor[0].participantes[0]).toMatchObject({ nome: "Goblin", quantidade: 2 }));
+    fireEvent.click(within(cartao).getByRole("button", { name: "Adicionar criatura" }));
+    await waitFor(() => expect(encontros.s.linhas.get("c1")?.valor[0].participantes).toMatchObject([{ nome: "Goblin 1", quantidade: 1 }, { nome: "Goblin 2", quantidade: 1 }]));
     fireEvent.click(screen.getByRole("button", { name: /Voltar à lista/ }));
     fireEvent.click(within(await screen.findByRole("region", { name: "Encontro Emboscada" })).getByRole("button", { name: "Duplicar encontro Emboscada" }));
     await screen.findByRole("region", { name: "Encontro Emboscada (cópia)" });

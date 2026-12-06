@@ -1168,3 +1168,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .campaign-main .campaign-nome{flex:1;min-width:0}
 .campaign-main .campaign-nome strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;overflow-wrap:anywhere;font-size:13.5px;line-height:17px}
 .sidebar.collapsed .campaign-main{justify-content:center;gap:0}
+.iniciativa .enc-criatura{grid-template-columns:auto 44px 1fr auto}.iniciativa .enc-criatura.marcada{border-color:var(--accent,#c0392b)}.iniciativa .enc-criatura[data-situacao="derrotada"]{opacity:.65}
+.enc-lote{align-items:center;flex-wrap:wrap}.enc-marca-todas{display:flex;align-items:center;gap:6px}
+.enc-adicionar{display:grid;gap:8px;margin:8px 0}.enc-qtd-criacao input{width:72px}
+.enc-envio{list-style:none;margin:0;padding:0;display:grid;gap:8px}.enc-envio li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.enc-envio input{width:72px}
+.enc-recolhivel{border-top:1px solid var(--line,#8884);margin-top:10px;padding-top:6px}.enc-recolhivel>summary{cursor:pointer;font-weight:600}

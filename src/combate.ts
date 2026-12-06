@@ -19,7 +19,7 @@ export type CriaturaAtual = { id: string; participanteId: string; nome: string; 
 /** Estado atual (jogo em andamento), separado da configuração original (`participantes`). A entrega de loot/recipientes acrescenta aqui os campos de itens. */
 export type SituacaoAtual = { criaturas: CriaturaAtual[]; loot?: LinhaLoot[] };
 /** Configuração original = nome, descrição e `participantes`; estado atual = `estado` e `atual`. Jogar nunca altera a configuração original. */
-export type Encontro = { id: string; nome: string; descricao?: string; participantes: ParticipanteEncontro[]; recompensas?: ItemLoot[]; recipientes?: Recipiente[]; estado?: EstadoEncontro; atual?: SituacaoAtual; selecao?: string[] };
+export type Encontro = { id: string; nome: string; descricao?: string; participantes: ParticipanteEncontro[]; recompensas?: ItemLoot[]; recipientes?: Recipiente[]; estado?: EstadoEncontro; atual?: SituacaoAtual; selecao?: string[]; /** Só no envio à Iniciativa (nunca gravado): iniciativa escolhida de cada criatura, por id. */ iniciativas?: Record<string, number> };
 
 export const combateVazio = (): EstadoCombate => ({ combatentes: [], turno: null, rodada: 1 });
 export const novoId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
@@ -117,6 +117,68 @@ export function editarParticipante(enc: Encontro, id: string, e: EdicaoParticipa
 }
 export const removerParticipante = (enc: Encontro, id: string): Encontro => ({ ...enc, participantes: enc.participantes.filter(x => x.id !== id) });
 /** Descrição livre do encontro (até 2000 caracteres); vazia remove o campo. */
+// ---------------------------------------------------------------- criaturas individuais do encontro
+const baseDoNome = (nome: string) => nome.replace(/ \d+$/, "");
+/** Próximo nome livre da base ("Goblin" → "Goblin 1", "Goblin 2"…): um nome sem número conta como o 1. */
+function proximoNumero(enc: Encontro, base: string): number {
+  let maior = 0;
+  for (const p of enc.participantes) {
+    if (p.nome === base) maior = Math.max(maior, 1);
+    const m = p.nome.startsWith(base + " ") ? /^(\d+)$/.exec(p.nome.slice(base.length + 1)) : null;
+    if (m) maior = Math.max(maior, Number(m[1]));
+  }
+  return maior + 1;
+}
+/** Cria `quantidade` criaturas independentes, cada uma com id próprio ("Goblin 1" a "Goblin 5"). A quantidade só existe aqui, na criação. */
+export function adicionarCriaturas(enc: Encontro, p: { nome: string; pv?: number; ca?: number; notas?: string; ref?: RefCombate; loot?: ItemLoot[] }, quantidade: number): Encontro {
+  const nome = p.nome.trim();
+  if (!nome || !Number.isSafeInteger(quantidade) || quantidade < 1 || quantidade > 50 || (p.ref && p.ref.tipo !== "monstro" && quantidade > 1)) return enc;
+  const ref = p.ref?.tipo === "monstro" || !p.ref ? p.ref : undefined;
+  if (p.ref && p.ref.tipo !== "monstro") return adicionarParticipante(enc, { ...p, quantidade: 1 });   // NPC e personagem são únicos
+  let r = enc, inicio = proximoNumero(enc, baseDoNome(nome));
+  if (quantidade === 1 && inicio === 1) return adicionarParticipante(enc, { ...p, ...(ref ? { ref } : {}), quantidade: 1 });
+  for (let i = 0; i < quantidade; i++) {
+    const antes = r.participantes.length;
+    r = adicionarParticipante(r, { ...p, ...(ref ? { ref } : {}), nome: `${baseDoNome(nome)} ${inicio + i}`.slice(0, 60), quantidade: 1 });
+    if (r.participantes.length === antes) return enc;
+    if (p.loot?.length) r = { ...r, participantes: r.participantes.map((x, k) => (k === r.participantes.length - 1 ? { ...x, loot: p.loot!.map(l => ({ ...l, id: novoId() })) } : x)) };
+  }
+  return r;
+}
+/** Cópia de uma criatura (novo id e nome numerado). NPC e personagem são únicos e não se duplicam. */
+export function duplicarParticipante(enc: Encontro, id: string): Encontro {
+  const i = enc.participantes.findIndex(x => x.id === id), p = enc.participantes[i];
+  if (!p || p.quantidade !== 1 || (p.ref && p.ref.tipo !== "monstro")) return enc;
+  const base = baseDoNome(p.nome), { individuais: _i, ...resto } = participanteSemDescobertas(p); void _i;
+  const copia: ParticipanteEncontro = { ...resto, id: novoId(), nome: `${base} ${proximoNumero(enc, base)}`.slice(0, 60), ...(resto.loot ? { loot: resto.loot.map(l => ({ ...l, id: novoId() })) } : {}) };
+  return { ...enc, participantes: [...enc.participantes.slice(0, i + 1), copia, ...enc.participantes.slice(i + 1)] };
+}
+/** Um grupo antigo (quantidade > 1) vira criaturas individuais, com o que já tinham personalizado. Só antes de o encontro ter estado atual. */
+export function separarGrupo(enc: Encontro, id: string): Encontro {
+  const i = enc.participantes.findIndex(x => x.id === id), p = enc.participantes[i];
+  if (!p || p.quantidade < 2 || enc.atual) return enc;
+  const individuais = Array.from({ length: p.quantidade }, (_, k): ParticipanteEncontro => {
+    const c = configurarCriatura(p, k + 1), { individuais: _i, quantidade: _q, loot: _l, pv: _p, ca: _c, notas: _n, nome: _nm, ...base } = p; void _i; void _q; void _l; void _p; void _c; void _n; void _nm;
+    return { ...base, id: k === 0 ? p.id : novoId(), nome: c.nome ?? `${p.nome} ${k + 1}`, quantidade: 1, ...(c.pv ? { pv: c.pv } : {}), ...(c.ca ? { ca: c.ca } : {}), ...(c.notas ? { notas: c.notas } : {}), ...(c.loot?.length ? { loot: c.loot.map(l => ({ ...l, id: novoId() })) } : {}) };
+  });
+  return { ...enc, participantes: [...enc.participantes.slice(0, i), ...individuais, ...enc.participantes.slice(i + 1)] };
+}
+/** Muda PV e/ou CA de várias criaturas de uma vez (nulo remove o valor). Valores inválidos não mudam nada. */
+export function editarVarios(enc: Encontro, ids: readonly string[], v: { pv?: number | null; ca?: number | null }): Encontro {
+  let r = enc;
+  for (const id of ids) { const novo = editarParticipante(r, id, { ...(v.pv !== undefined ? { pv: v.pv } : {}), ...(v.ca !== undefined ? { ca: v.ca } : {}) }); if (novo === r && enc.participantes.some(x => x.id === id)) return enc; r = novo; }
+  return r;
+}
+export const removerVarios = (enc: Encontro, ids: readonly string[]): Encontro => ({ ...enc, participantes: enc.participantes.filter(x => !ids.includes(x.id)) });
+/** Acrescenta (ou, com `substituir`, troca) o loot de várias criaturas; cada uma recebe itens com ids próprios. */
+export function lootEmVarios(enc: Encontro, ids: readonly string[], itens: readonly ItemLoot[], substituir = false): Encontro {
+  const dar = () => semDescobertas(itens).map(l => ({ ...l, id: novoId() }));
+  return { ...enc, participantes: enc.participantes.map(x => {
+    if (!ids.includes(x.id)) return x;
+    const loot = substituir ? dar() : [...(x.loot ?? []), ...dar()], { loot: _l, ...resto } = x; void _l;
+    return loot.length ? { ...resto, loot } : resto;
+  }) };
+}
 export function definirDescricao(enc: Encontro, descricao: string): Encontro {
   const { descricao: _antiga, ...resto } = enc; void _antiga;
   const d = textoOpc(descricao, 2000); return d ? { ...resto, descricao: d } : resto;
@@ -152,9 +214,9 @@ export function instanciasParaEnviar(enc: Encontro): InstanciaEncontro[] {
     const candidatos: InstanciaEncontro[] = doEstado.length
       ? doEstado.filter(c => c.situacao === "viva" && !c.noCombate).map(c => {
         const n = Number(c.id.slice(c.id.lastIndexOf("#") + 1)), config = configurarCriatura(p, n);
-        return { criaturaId: c.id, participanteId: p.id, nome: c.nome, ...(c.pvMax ? { pv: c.pv ?? c.pvMax, pvMax: c.pvMax } : {}), ca: c.ca ?? config.ca, notas: c.notas ?? config.notas, iniciativa: c.iniciativa, condicoes: c.condicoes, ...(p.ref ? { ref: p.ref } : {}) };
+        return { criaturaId: c.id, participanteId: p.id, nome: c.nome, ...(c.pvMax ? { pv: c.pv ?? c.pvMax, pvMax: c.pvMax } : {}), ca: c.ca ?? config.ca, notas: c.notas ?? config.notas, iniciativa: enc.iniciativas?.[c.id] ?? c.iniciativa, condicoes: c.condicoes, ...(p.ref ? { ref: p.ref } : {}) };
       })
-      : Array.from({ length: p.quantidade }, (_, i) => { const config = configurarCriatura(p, i + 1); return { criaturaId: `${p.id}#${i + 1}`, participanteId: p.id, nome: config.nome ?? p.nome, ...(config.pv ? { pv: config.pv, pvMax: config.pv } : {}), ca: config.ca, notas: config.notas, ...(p.ref ? { ref: p.ref } : {}) }; });
+      : Array.from({ length: p.quantidade }, (_, i) => { const config = configurarCriatura(p, i + 1); return { criaturaId: `${p.id}#${i + 1}`, participanteId: p.id, nome: config.nome ?? p.nome, ...(config.pv ? { pv: config.pv, pvMax: config.pv } : {}), ca: config.ca, notas: config.notas, ...(enc.iniciativas?.[`${p.id}#${i + 1}`] !== undefined ? { iniciativa: enc.iniciativas[`${p.id}#${i + 1}`] } : {}), ...(p.ref ? { ref: p.ref } : {}) }; });
     return candidatos.filter(c => !enc.selecao || enc.selecao.includes(c.criaturaId)).slice(0, p.quantidade);
   });
 }

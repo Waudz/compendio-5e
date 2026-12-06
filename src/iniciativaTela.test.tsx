@@ -54,8 +54,8 @@ describe("tela Encontros", () => {
     preencher("Nome do encontro", "Emboscada"); fireEvent.click(screen.getByRole("button", { name: /Criar encontro/ }));
     const cartao = await screen.findByRole("region", { name: "Página do encontro Emboscada" });
     fireEvent.change(within(cartao).getByLabelText("Nome"), { target: { value: "Goblin" } }); fireEvent.change(within(cartao).getByLabelText("Quantidade"), { target: { value: "2" } });
-    fireEvent.change(within(cartao).getByLabelText("PV de cada (opcional)"), { target: { value: "7" } }); fireEvent.click(within(cartao).getByRole("button", { name: "Adicionar" }));
-    expect(within(cartao).getByText(/Avulsa · PV 7/)).toBeTruthy(); expect((within(cartao).getByLabelText("Quantidade de Goblin em Emboscada") as HTMLInputElement).value).toBe("2");
+    fireEvent.change(within(cartao).getByLabelText("PV de cada (opcional)"), { target: { value: "7" } }); fireEvent.click(within(cartao).getByRole("button", { name: "Adicionar criatura" }));
+    expect(within(cartao).getAllByText(/Avulsa · PV 7/)).toHaveLength(2); expect(within(cartao).getByLabelText("Selecionar Goblin 2")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Voltar à lista/ }));
     fireEvent.click(within(screen.getByRole("region", { name: "Encontro Emboscada" })).getByRole("button", { name: /Enviar para a Iniciativa/ })); expect(await screen.findByText(/foi enviado para a Iniciativa/)).toBeTruthy();
     cleanup(); render(<IniciativaPanel/>); await waitFor(() => expect(screen.getByText("Goblin 1", { selector: "strong" })).toBeTruthy()); expect(screen.getByText("Goblin 2", { selector: "strong" })).toBeTruthy();

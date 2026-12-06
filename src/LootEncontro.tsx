@@ -53,27 +53,33 @@ export function AndamentoLoot({ enc, salvar, coleta }: { enc: Encontro; salvar: 
   </div>;
 }
 
-export function LootEncontro({ enc, salvar, coleta }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta }) {
-  const [nome, setNome] = useState(""), [desc, setDesc] = useState("");
-  const recompensas = enc.recompensas ?? [], recipientes = enc.recipientes ?? [];
-  const mudarRec = (id: string, f: (r: Recipiente) => Recipiente) => salvar({ ...enc, recipientes: recipientes.map(r => (r.id === id ? f(r) : r)) });
-  const novoRecipiente = (e: React.FormEvent) => {
-    e.preventDefault(); const n = nome.trim(); if (!n) return;
-    salvar({ ...enc, recipientes: [...recipientes, { id: novoId(), nome: n.slice(0, 60), ...(desc.trim() ? { descricao: desc.trim().slice(0, 300) } : {}), itens: [] }] }); setNome(""); setDesc("");
-  };
+/** Inventário dos NPCs e recompensas gerais. */
+export function TesourosGerais({ enc, salvar, coleta }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta }) {
+  const recompensas = enc.recompensas ?? [];
   // NPCs com ficha de criatura têm inventário próprio: coletar tira de lá (uma vez só) e registra aqui
   const npcs = [...new Map(enc.participantes.filter(p => p.ref?.tipo === "npc").map(p => [p.ref!.id, p])).values()];
-  return <section className="enc-loot" aria-label="Loot do encontro">
-    <h3>Loot e recompensas</h3>
+  return <section className="enc-loot" aria-label="Tesouros gerais">
     {npcs.length > 0 && <section className="enc-bloco" aria-label="Inventário dos NPCs">
       <h4>Inventário dos NPCs</h4>
-      <p className="muted">{coleta ? "Coletar tira o item do inventário do NPC e o acrescenta às recompensas deste encontro, numa única gravação." : "A coleta exige os encontros salvos na campanha (modo nuvem). Neste aparelho eles são locais; nada é retirado."}</p>
+      <p className="muted">{coleta ? "Coletar tira o item do inventário do NPC e o acrescenta às recompensas deste encontro, numa única gravação." : "A coleta exige os encontros salvos na campanha (modo nuvem). Neste aparelho eles são locais; nada é retirado do NPC."}</p>
       {coleta && npcs.map(p => <section key={p.ref!.id} aria-label={p.nome}><h5>{p.nome}</h5><InventarioNpc noteId={p.ref!.id} nome={p.nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>)}
     </section>}
     <section className="enc-bloco">
       <h4>Recompensas gerais <small className="muted">({recompensas.length})</small></h4>
       <LootEditor rotulo="recompensas gerais" itens={recompensas} onChange={i => salvar({ ...enc, recompensas: i })}/>
     </section>
+  </section>;
+}
+
+export function RecipientesEncontro({ enc, salvar }: { enc: Encontro; salvar: (e: Encontro) => void }) {
+  const [nome, setNome] = useState(""), [desc, setDesc] = useState("");
+  const recipientes = enc.recipientes ?? [];
+  const mudarRec = (id: string, f: (r: Recipiente) => Recipiente) => salvar({ ...enc, recipientes: recipientes.map(r => (r.id === id ? f(r) : r)) });
+  const novoRecipiente = (e: React.FormEvent) => {
+    e.preventDefault(); const n = nome.trim(); if (!n) return;
+    salvar({ ...enc, recipientes: [...recipientes, { id: novoId(), nome: n.slice(0, 60), ...(desc.trim() ? { descricao: desc.trim().slice(0, 300) } : {}), itens: [] }] }); setNome(""); setDesc("");
+  };
+  return <section className="enc-loot" aria-label="Recipientes do encontro">
     <section className="enc-bloco">
       <h4>Recipientes <small className="muted">({recipientes.length})</small></h4>
       <form className="ini-form" aria-label="Novo recipiente" onSubmit={novoRecipiente}>
