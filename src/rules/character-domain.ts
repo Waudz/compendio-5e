@@ -7,6 +7,7 @@ export type ChoiceDefinition = { id: string; count: number; options: { id: strin
 export type CatalogOption = Omit<Option, 'choices'> & { choices?: ChoiceDefinition[] };
 export type InventoryEntry = { id: string; itemId: string; quantity: number; equipped: boolean; origin: 'starting' | 'acquired'; customName?: string;
   /** Base mundana de um item mágico: ataque, dano e CA continuam valendo (0027). */ baseItemId?: string;
+  /** Aparência própria: imagem da galeria do item da campanha (0035); nunca altera o item do catálogo. */ imageId?: string;
   /** Marca do exemplar ligado a uma Descoberta; viaja com a instância (0027). */ objectId?: string;
   /** Sintonizado com ESTE personagem; só muda pela operação própria (0027). */ attuned?: boolean };
 export type CharacterDraft = {

@@ -37,7 +37,7 @@ export function useCapaPadrao() {
 
 export const LIMITE_IMAGEM_PADRAO = 400000;
 /** Reduz a imagem no próprio aparelho: a configuração da campanha guarda só uma versão pequena. */
-async function reduzir(arquivo: File): Promise<string> {
+export async function reduzir(arquivo: File): Promise<string> {
   if (!/^image\/(png|jpeg|webp)$/.test(arquivo.type) || !arquivo.size || arquivo.size > 5242880) throw Error('Use JPEG, PNG ou WebP de até 5 MiB.');
   const bitmap = await createImageBitmap(arquivo);
   for (const lado of [512, 384, 256]) {

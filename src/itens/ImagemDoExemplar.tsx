@@ -3,10 +3,14 @@ import { useState } from 'react';
 import { categoriaDoItem } from '../ficha/estadoJogo';
 import { idDasRegras } from '../catalogue/srd-2014-items';
 import { imagemDoExemplar } from './exemplar';
+import { useImagemDeItem } from './imagensDeItens';
 
-/** Imagem do item (ou da base mundana); sem imagem, ou se ela não carregar, o ícone da categoria. */
-export function ImagemDoExemplar({ itemId, baseItemId }: { itemId: string; baseItemId?: string }) {
-  const [falhou, setFalhou] = useState<string>(), url = imagemDoExemplar({ itemId, baseItemId }), cat = categoriaDoItem(idDasRegras({ itemId, baseItemId }));
+/** Imagem do exemplar: a aparência própria (`imageId`), o padrão da galeria do item na campanha, a imagem do catálogo (ou da base
+ *  mundana) e, por fim, o ícone da categoria. Enquanto a galeria carrega o espaço fica neutro, sem mostrar a imagem errada primeiro. */
+export function ImagemDoExemplar({ itemId, baseItemId, imageId }: { itemId: string; baseItemId?: string; imageId?: string }) {
+  const [falhou, setFalhou] = useState<string>(), propria = useImagemDeItem(itemId, imageId);
+  const url = propria === undefined ? null : propria ?? imagemDoExemplar({ itemId, baseItemId }), cat = categoriaDoItem(idDasRegras({ itemId, baseItemId }));
   const Icone = cat === 'armas' ? Swords : cat === 'protecao' ? Shield : cat === 'consumiveis' ? FlaskConical : Backpack;
+  if (propria === undefined) return <span className="item-imagem item-imagem-carregando" aria-hidden="true"/>;
   return <span className="item-imagem">{url && falhou !== url ? <img src={url} alt="" loading="lazy" onError={() => setFalhou(url)}/> : <Icone aria-hidden="true"/>}</span>;
 }

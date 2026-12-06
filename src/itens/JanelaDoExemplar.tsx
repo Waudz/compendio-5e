@@ -21,7 +21,7 @@ export function JanelaDoExemplar({ item, nome, acoes, onFechar, quantidade, docu
   return <Modal titulo={nome} onFechar={onFechar} largura={560} sistema="sistema-dnd">
     <div className="janela-exemplar">
       {documento ?? <>
-        <ImagemDoExemplar itemId={item.itemId} baseItemId={item.baseItemId}/>
+        <ImagemDoExemplar itemId={item.itemId} baseItemId={item.baseItemId} imageId={item.imageId}/>
         {oculto && <p className="item-estado">Item não identificado</p>}
         <FichaDoExemplar item={item} situacao/>
         {quantidade ? <div className="janela-quantidade" role="group" aria-label="Quantidade">

@@ -8,7 +8,7 @@ const CHAVES = ["cp", "sp", "ep", "gp", "pp"] as const;
 export function pertencesDaFicha(d: Pick<CharacterDraft, "inventory" | "currency">): Pertences {
   const coins: Pertences["coins"] = {};
   for (const k of CHAVES) { const v = Number(d.currency?.[k] ?? 0); if (v > 0) coins[k] = v; }
-  return { items: (d.inventory ?? []).map(i => ({ id: i.id, itemId: i.itemId, quantity: i.quantity, equipped: !!i.equipped, origin: i.origin, ...(i.customName ? { customName: i.customName } : {}), ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.objectId ? { objectId: i.objectId } : {}) })), coins };
+  return { items: (d.inventory ?? []).map(i => ({ id: i.id, itemId: i.itemId, quantity: i.quantity, equipped: !!i.equipped, origin: i.origin, ...(i.customName ? { customName: i.customName } : {}), ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.objectId ? { objectId: i.objectId } : {}), ...(i.imageId ? { imageId: i.imageId } : {}) })), coins };
 }
 /** Moedas sozinhas também são pertences. */
 export const temPertences = (p: Pertences) => p.items.length > 0 || CHAVES.some(k => (p.coins[k] ?? 0) > 0);

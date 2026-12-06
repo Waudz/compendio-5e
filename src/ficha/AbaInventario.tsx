@@ -131,7 +131,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const acoesDaJanela = (i: InventoryEntry) => acoes(i).filter(a => !["Ver detalhes", "Ler", "Abrir descoberta", "Registrar como descoberta", "Alterar quantidade"].includes(a.rotulo));
   // exemplar com estado próprio nunca empilha: a unidade nova entra separada
   const maisUm = (i: InventoryEntry) => empilha(i) ? definirQuantidade(i, i.quantity + 1)
-    : onChange(registrarMovimento(addInventoryInstance(draft, { id: novoId(), itemId: i.itemId, quantity: 1, equipped: false, origin: "acquired", ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}) }), `Adicionado: ${nome(i)}`));
+    : onChange(registrarMovimento(addInventoryInstance(draft, { id: novoId(), itemId: i.itemId, quantity: 1, equipped: false, origin: "acquired", ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.imageId ? { imageId: i.imageId } : {}) }), `Adicionado: ${nome(i)}`));
   const quantidadeDe = (i: InventoryEntry) => i.objectId ? undefined : { menos: i.quantity > 1 ? () => definirQuantidade(i, i.quantity - 1) : undefined, mais: permitido(i.itemId) ? () => maisUm(i) : undefined };
   // o item da janela é sempre o atual (a quantidade pode ter mudado enquanto ela estava aberta)
   const doDialogo = janela ? sheet.inventory.find(i => i.id === janela.item.id) ?? janela.item : null;
@@ -182,7 +182,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
         <ul className={"ficha-itens " + vista}>{itens.map(i => {
           const doc = docDe(i), capa = exemplares.imagem(i), rotulo = nomeNaFicha(i), abrir = () => setJanela({ tipo: "detalhes", item: i });
           return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} documento={doc?.type} acoes={acoes(i)} onAbrir={abrir}
-            imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : capa === undefined ? <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : capa}
+            imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : capa === undefined ? <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : capa}
             acaoRapida={doc ? <button type="button" className="item-acao" aria-label={`Ler ${rotulo}`} onClick={abrir}>Ler</button>
               : <AcaoPrincipal item={i} nome={rotulo} onEquipar={() => equipar(i, !i.equipped)} onUsar={() => setJanela({ tipo: "usar", item: i })} onIdentificar={oculto(i) && bancoDeItens && identificarExemplar ? () => setJanela({ tipo: "identificar", item: i }) : undefined}
                 onSintonizar={exigeSintonia(i) && !i.attuned && sintonizar ? () => setJanela({ tipo: "sintonizar", item: i }) : undefined}/>}/>;

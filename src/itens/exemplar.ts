@@ -6,7 +6,7 @@ import { imagemDoItem } from '../ficha/imagensCatalogo';
 import { baseDoItem, bonusMagico, ehItemMagico } from './identificacao';
 import { dadosDaArma } from '../ficha/regrasFicha';
 
-export type ItemDoInventario = { id: string; itemId: string; quantity: number; baseItemId?: string; equipped?: boolean; attuned?: boolean; objectId?: string; customName?: unknown; description?: unknown };
+export type ItemDoInventario = { id: string; itemId: string; quantity: number; baseItemId?: string; equipped?: boolean; attuned?: boolean; objectId?: string; imageId?: string; customName?: unknown; description?: unknown };
 export const kg = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} kg`;
 const baseDo = (i: { itemId: string; baseItemId?: string }) => i.baseItemId ?? baseDoItem(i.itemId);
 export const imagemDoExemplar = (i: { itemId: string; baseItemId?: string }): string | null => { const base = baseDo(i); return imagemDoItem(i.itemId) ?? (base ? imagemDoItem(base) : null); };

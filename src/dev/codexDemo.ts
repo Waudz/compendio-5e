@@ -7,7 +7,7 @@ import { juntarPertences, pertencesDaFicha } from "../npc/pertences";
 import type { InventarioDeNpc } from "../npc/InventarioNpc";
 import type { Deposito } from "../npc/Comercio";
 import { TIPOS_DESCOBERTA } from "../compendio/tiposDescoberta";
-import type { CodexApi, CodexLink, Conhecimento } from "../compendio/conhecimento";
+import type { CodexApi, CodexLink, Conhecimento, ImagemDaGaleria } from "../compendio/conhecimento";
 import type { LinhaDefinicao } from "../compendio/definicoes";
 import type { Secao } from "../compendio/ficha";
 import type { LinhaVida } from "../npc/estado";
@@ -141,6 +141,19 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     objetos: async (cid) => { scope(cid); return read().filter((e) => e.objectDefinitionId && (master || e.visible)).map((e) => ({ objectId: e.objectInstance, definitionId: e.objectDefinitionId, entryId: e.id, title: master ? e.title : publicTitle(e), type: master || e.revealed.includes("type") ? e.fields?.type : undefined, coverType: e.coverType, coverItem: master ? e.coverItem : undefined })); },
     imagensPadrao: async (cid) => { scope(cid); return Object.fromEntries(parse<[string, string]>(key + ":imagens")); },
     definirImagemPadrao: async (cid, tipo, imagem) => { check(); scope(cid); const atuais = parse<[string, string]>(key + ":imagens").filter(([t]) => tipo !== null && t !== tipo); store(key + ":imagens", imagem ? [...atuais, ...(tipo ? [tipo] : TIPOS_DESCOBERTA).map((t) => [t, imagem] as [string, string])] : atuais); },
+    // galeria de imagens por item (0035) guardada no navegador; o jogador só lê a imagem que pede, nunca a lista
+    bancoDeGaleriasDeItens: async () => true,
+    galeria: async (cid) => { check(); scope(cid); return parse<ImagemDaGaleria>(key + ":galeria"); },
+    adicionarImagemDeItem: async (cid, itemId, nome, imagem, padrao) => {
+      check(); scope(cid);
+      const id = crypto.randomUUID(), todas = parse<ImagemDaGaleria>(key + ":galeria");
+      store(key + ":galeria", [...todas.map((g) => (padrao && g.itemId === itemId ? { ...g, isDefault: false } : g)), { id, tipo: "Item", itemId, name: nome, image: imagem, isDefault: padrao }]);
+      return id;
+    },
+    padraoDeItem: async (cid, itemId, id) => { check(); scope(cid); store(key + ":galeria", parse<ImagemDaGaleria>(key + ":galeria").map((g) => (g.itemId === itemId ? { ...g, isDefault: g.id === id } : g))); },
+    renomearNaGaleria: async (cid, id, nome) => { check(); scope(cid); store(key + ":galeria", parse<ImagemDaGaleria>(key + ":galeria").map((g) => (g.id === id ? { ...g, name: nome } : g))); },
+    removerDaGaleria: async (cid, id) => { check(); scope(cid); store(key + ":galeria", parse<ImagemDaGaleria>(key + ":galeria").filter((g) => g.id !== id)); },
+    imagensDeItens: async (cid, itens, ids) => { scope(cid); return parse<ImagemDaGaleria>(key + ":galeria").filter((g) => ids.includes(g.id) || (g.isDefault && g.itemId && itens.includes(g.itemId))).map((g) => ({ id: g.id, ...(g.isDefault && g.itemId && itens.includes(g.itemId) ? { itemId: g.itemId } : {}), image: g.image })); },
     // sem fichas de jogador na demonstração: só a linha do encontro é marcada (a movimentação real é do servidor)
     distribuirLoot: async (cid, p) => {
       check(); scope(cid);
@@ -186,7 +199,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       const moedasDe = { ...de.coins }, moedasPara = { ...para.coins };
       if (n.preco) { const total = n.preco.v * n.quantidade; if ((moedasPara[n.preco.u] ?? 0) < total) throw Error("Moedas insuficientes. Nada foi alterado."); moedasPara[n.preco.u] -= total; moedasDe[n.preco.u] = (moedasDe[n.preco.u] ?? 0) + total; }
       const restante = de.items.flatMap((i) => (i.id !== item.id ? [i] : i.quantity > n.quantidade ? [{ ...i, quantity: i.quantity - n.quantidade }] : []));
-      const igual = !item.objectId && para.items.find((i) => !i.objectId && i.itemId === item.itemId && i.baseItemId === item.baseItemId && i.customName === item.customName);
+      const igual = !item.objectId && para.items.find((i) => !i.objectId && i.itemId === item.itemId && i.baseItemId === item.baseItemId && i.customName === item.customName && i.imageId === item.imageId);
       const recebido = igual ? para.items.map((i) => (i === igual ? { ...i, quantity: i.quantity + n.quantidade } : i)) : [...para.items, { ...item, id: crypto.randomUUID(), quantity: n.quantidade, equipped: false }];
       const gravar = (id: string, e: ReturnType<typeof ler>, items: typeof restante, coins: Record<string, number>) => {
         if (e.dep) store(key + ":depositos", depositosDemo().map((x) => (x.id === id ? { ...x, items, coins, prices: Object.fromEntries(Object.entries(x.prices).filter(([k]) => items.some((i) => i.id === k))), version: x.version + 1 } : x)));

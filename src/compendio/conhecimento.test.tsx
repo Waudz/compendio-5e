@@ -503,7 +503,7 @@ describe("Compêndio unificado", () => {
     await screen.findByRole("navigation", { name: "Seções da ficha" });
     expect(abas()).toEqual(["Ficha", "Habilidades", "Identidade"]);
     expect(screen.getByRole("region", { name: "Atributos" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
+    expect(screen.getAllByRole("heading", { name: "Edric Voss", level: 1 }).length).toBeGreaterThan(0);   // o cabeçalho do NPC e o da ficha (este oculto por CSS)
     fireEvent.click(carta().getByRole("button", { name: "Mais ações da ficha" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Gerenciar ficha" }));
     expect(await screen.findByText("Ficha de criatura própria")).toBeTruthy();
@@ -683,7 +683,7 @@ describe("Compêndio unificado", () => {
     // vinculada a ficha, o registro já a mostra, sem botão intermediário
     const secoes = within(await screen.findByRole("navigation", { name: "Seções da ficha" }));
     expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Habilidades", "Identidade"]);
-    expect(screen.getByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
+    expect(screen.getAllByRole("heading", { name: "Edric Voss", level: 1 }).length).toBeGreaterThan(0);   // o cabeçalho do NPC e o da ficha (este oculto por CSS)
     expect(screen.getByRole("region", { name: "Atributos" })).toBeTruthy();
     fireEvent.click(secoes.getByRole("button", { name: "Identidade" }));
     expect(await screen.findByText("Contrabandista")).toBeTruthy();

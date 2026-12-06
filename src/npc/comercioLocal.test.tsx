@@ -7,9 +7,11 @@ import { activeKey } from "../CampaignsContext";
 import type { CampaignApi, Membership } from "../campaigns";
 import { codexDemo } from "../dev/codexDemo";
 import { registrosEmMemoria } from "../registrosMemoria";
+import { reiniciarImagensDeItens } from "../itens/imagensDeItens";
 
 const campaign = { id: "ca", name: "Mesa", description: "", created_at: "" };
 beforeEach(() => {
+  reiniciarImagensDeItens();
   vi.stubGlobal("localStorage", memoryStorage());
   localStorage.setItem(activeKey(me.id), "ca");
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }));
@@ -77,5 +79,31 @@ describe("comércio pelo local", () => {
     await renderApp({ codex: codexDemo(false, "ca"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
     await waitFor(() => expect(screen.queryByRole("region", { name: /^Comércio de/ })).toBeNull());
     void codex;
+  });
+  it("a aparência própria do exemplar vence o padrão do item e sobrevive à exclusão da imagem sem referência quebrada", async () => {
+    const { codex, forja, gundren } = await preparar();
+    const [dep] = await codex.depositos!("ca", gundren);
+    const padrao = await codex.adicionarImagemDeItem!("ca", "longsword", "Padrão", "data:image/webp;base64,PADRAO", true);
+    const propria = await codex.adicionarImagemDeItem!("ca", "longsword", "Própria", "data:image/webp;base64,PROPRIA", false);
+    await codex.conteudoDoDeposito!("ca", dep, [
+      { id: "i1", itemId: "longsword", quantity: 1, equipped: false, origin: "acquired", imageId: propria },
+      { id: "i2", itemId: "longsword", quantity: 1, equipped: false, origin: "acquired" }], {});
+    expect((await codex.imagensDeItens!("ca", ["longsword"], [propria])).map(i => i.id).sort()).toEqual([padrao, propria].sort());
+    const membership: Membership = { role: "mestre", campaign };
+    await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Compêndio" }));
+    await screen.findByRole("heading", { name: "Compêndio" });
+    fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
+    await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
+    fireEvent.click(screen.getByRole("button", { name: "Expandir para página completa" }));
+    const area = within(await screen.findByRole("region", { name: "Comércio de Forja de Julkoun" }));
+    fireEvent.click(await area.findByText(/Estoque da forja/));
+    const fontes = () => [...document.querySelectorAll<HTMLImageElement>(".comercio-deposito .item-imagem img")].map(i => i.getAttribute("src"));
+    await waitFor(() => expect(fontes()).toEqual(["data:image/webp;base64,PROPRIA", "data:image/webp;base64,PADRAO"]));
+    void forja;
+    // excluída a imagem própria, o exemplar volta ao padrão e nada quebra
+    await codex.removerDaGaleria!("ca", propria);
+    expect(await codex.imagensDeItens!("ca", [], [propria])).toEqual([]);
   });
 });

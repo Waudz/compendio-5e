@@ -1,6 +1,7 @@
 /** Entrega de um item pelo mestre, identificado ou não, e identificação posterior. As duas operações são atômicas no servidor. */
 import { nomeDoRegistro } from '../rules/nome-exibicao';
 import { SeletorBase } from '../itens/SeletorBase';
+import { EscolherImagemDoExemplar } from '../itens/GaleriaDoItem';
 import { AtributosReais, Identificacao, PersonalizarAparencia, PreviaDoDestinatario, Quantidade, useAparencia } from '../itens/Entrega';
 import { DESCRICAO_NAO_IDENTIFICADO, baseDoItem, nomeIdentificado } from '../itens/identificacao';
 import { apresentacaoNaoIdentificada, basesEscolhiveis, mascaraDe, nomeNaoIdentificado, precisaDeBase, somenteBase } from '../itens/identificacao';
@@ -41,7 +42,7 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
   const [destino, setDestino] = useState(destinoInicial?.id ?? ''), [quantidade, setQuantidade] = useState('1'), [escolha, setEscolha] = useState<boolean>();
   // item mágico começa não identificado; o mestre pode entregar identificado
   const oculto = podeOcultar && (escolha ?? (ocultoInicial || (banco && magico)));
-  const [aparencia, setAparencia] = useAparencia(), [baseId, setBaseId] = useState('');
+  const [aparencia, setAparencia] = useAparencia(), [baseId, setBaseId] = useState(''), [imagemId, setImagemId] = useState<string>();
   // item do catálogo: nome neutro e base vêm do próprio catálogo; criação da campanha mantém a escolha livre
   const abertos = useItensAbertos(), doCatalogo = !objeto && !!apresentacaoNaoIdentificada(definitionId), escolhas = doCatalogo ? basesEscolhiveis(definitionId) : [];
   const faltaBase = doCatalogo && precisaDeBase(definitionId, baseId);
@@ -66,11 +67,13 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
       ...(base ? { base: { categoria: base.categoria, ...(base.arma ? { arma: base.arma } : {}), ...(base.armadura ? { armadura: base.armadura } : {}) }, baseItemId: base.id } : {}) };
   };
   const identificada = () => (doCatalogo && abertos ? somenteBase(definitionId, baseId) : null);
+  /** A imagem escolhida viaja com o exemplar (identificado ou não); só o item específico de uma Descoberta não a leva. */
+  const comImagem = (m: Mascara | null): Mascara | null => (imagemId && !objeto ? { ...(m ?? { nome: '', identificado: true }), imageId: imagemId } : m);
   const enviando = useRef(false);
   const entregar = () => {
     if (!api || !active || !valido || enviando.current) return;
     const op = objeto ? api.moverObjeto?.(active.campaign.id, objeto.entryId, destino, oculto ? mascara() : null, operacao)
-      : api.grantItem?.(active.campaign.id, destino, definitionId, q, oculto ? mascara() : identificada(), operacao);
+      : api.grantItem?.(active.campaign.id, destino, definitionId, q, comImagem(oculto ? mascara() : identificada()), operacao);
     if (!op) return;
     enviando.current = true; setBusy(true); setErro('');
     op.then(
@@ -89,6 +92,7 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
       {oculto && <PersonalizarAparencia padrao={padrao} valor={aparencia} onChange={setAparencia}>
         {banco && !doCatalogo && <label>Base mundana (opcional)<select value={baseId} onChange={e => setBaseId(e.target.value)}><option value="">Nenhuma</option>{bases.map(i => <option key={i.id} value={i.id}>{i.nome}</option>)}</select></label>}
       </PersonalizarAparencia>}
+      {!objeto && <EscolherImagemDoExemplar galeria={oculto ? base || 'aparencia-generica' : definitionId} nome={oculto ? aparente : nome} valor={imagemId} onChange={setImagemId}/>}
       {!objeto && <AtributosReais itemId={definitionId} baseItemId={base}/>}
       {personagens.loading && <p role="status">Carregando personagens…</p>}
       {personagens.error && <Aviso erro t={personagens.error}/>}

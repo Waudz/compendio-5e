@@ -106,7 +106,7 @@ export type CodexLink = {
 export type NotificationFeed={items:(CodexAviso&{title:string;category:CodexCategoria})[];unread:number;discoveries:number};
 export type EdicaoVinculos = { referencias?:{token:string;data:EdicaoConhecimento}[]; estado?:{anterior:EstadoVitalidade;valor:EstadoVitalidade}; cargos?: { id: string; role: string }[]; remover: string[]; adicionar: { source: string | null; target: string | null; relation: NovoVinculo }[] };
 /** Aparência de um item ainda não identificado. `base` leva só o que é mundano (ataque, dano, CA). */
-export type Mascara = { nome: string; descricao?: string; peso?: number; base?: { categoria: string; arma?: unknown; armadura?: unknown; imagem?: string }; baseItemId?: string; /** Entrega já identificada, só com a base (0028). */ identificado?: boolean };
+export type Mascara = { nome: string; descricao?: string; peso?: number; base?: { categoria: string; arma?: unknown; armadura?: unknown; imagem?: string }; baseItemId?: string; /** Entrega já identificada, só com a base (0028). */ identificado?: boolean; /** Aparência própria do exemplar: imagem da galeria do item (0035). */ imageId?: string };
 /** O que a gravação de uma Descoberta faz junto, na mesma transação (0027). */
 export type ExtraDeDescoberta = {
   coverType?: string | null;
@@ -124,7 +124,9 @@ export type ObjetoDeDescoberta = { objectId?: string; definitionId?: string; ent
 export type Documento = { entryId: string; objectId?: string; definitionId?: string; title: string; type: string; content?: BlocoTexto[]; people?: Partial<Record<'author' | 'recipient' | 'creator', string>>;
   coverType?: string; coverPath?: string; coverItem?: string; imagePath?: string; framing?: import("../imagem/enquadramento").Enquadramento; released: boolean; /** Nome de quem está com o exemplar, quando alguém está. */ owner?: string; /** Quem está com o exemplar (o jogador só vê os próprios personagens). */ holders: string[] };
 export type VinculoDeDiario = { entryId: string; diaryId: string; entryTitle: string; diaryTitle: string };
-export type ImagemDaGaleria = { id: string; tipo: string; name: string; image: string; isDefault: boolean };
+export type ImagemDaGaleria = { id: string; tipo: string; /** Presente nas imagens de item do catálogo (0035). */ itemId?: string; name: string; image: string; isDefault: boolean };
+/** Imagem de item entregue a quem a possui: sem nome, sem galeria. `itemId` aparece quando é o padrão do item pedido. */
+export type ImagemDeItem = { id: string; itemId?: string; image: string };
 export interface CodexApi {
   /** Documentos legíveis por quem pergunta (0029): liberados, os que estão com os próprios personagens e, para o mestre, todos. */
   documentos?(cid: string): Promise<Documento[] | null>;
@@ -149,6 +151,11 @@ export interface CodexApi {
   renomearNaGaleria?(cid: string, id: string, nome: string): Promise<void>;
   padraoDaGaleria?(cid: string, tipo: string, id: string | null): Promise<void>;
   removerDaGaleria?(cid: string, id: string): Promise<void>;
+  /** 0035: galeria por item do catálogo e aparência do exemplar. */
+  bancoDeGaleriasDeItens?(): Promise<boolean>;
+  adicionarImagemDeItem?(cid: string, itemId: string, nome: string, imagem: string, padrao: boolean): Promise<string>;
+  padraoDeItem?(cid: string, itemId: string, id: string | null): Promise<void>;
+  imagensDeItens?(cid: string, itens: string[], ids: string[]): Promise<ImagemDeItem[]>;
   itensConhecidos?(cid: string): Promise<string[]>;
   definirItemConhecido?(cid: string, definitionId: string, conhecido: boolean): Promise<void>;
   /** Distribui loot (Descoberta, item ou moeda) a um personagem ou NPC: entrega no inventário e marca a linha numa só transação. */
@@ -404,6 +411,10 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     renomearNaGaleria: async (cid, id, nome) => semErro(await client.rpc("codex_gallery_rename", { p_campaign: cid, p_id: id, p_name: nome })),
     padraoDaGaleria: async (cid, tipo, id) => semErro(await client.rpc("codex_gallery_default", { p_campaign: cid, p_tipo: tipo, p_id: id })),
     removerDaGaleria: async (cid, id) => semErro(await client.rpc("codex_gallery_remove", { p_campaign: cid, p_id: id })),
+    bancoDeGaleriasDeItens: async () => { const r = await client.rpc("codex_item_gallery_capability"); return !r.error && r.data === true; },
+    adicionarImagemDeItem: async (cid, itemId, nome, imagem, padrao) => conferir(await client.rpc("codex_item_gallery_add", { p_campaign: cid, p_item: itemId, p_name: nome, p_image: imagem, p_default: padrao })) as string,
+    padraoDeItem: async (cid, itemId, id) => semErro(await client.rpc("codex_item_gallery_default", { p_campaign: cid, p_item: itemId, p_id: id })),
+    imagensDeItens: async (cid, itens, ids) => conferir(await client.rpc("codex_item_images", { p_campaign: cid, p_items: itens, p_ids: ids })) as unknown as ImagemDeItem[],
     definirImagemPadrao: async (cid, tipo, imagem) => semErro(await client.rpc("codex_discovery_image_set", { p_campaign: cid, p_tipo: tipo, p_image: imagem })),
     distribuirLoot: async (cid, p) => {
       const r = await client.rpc("codex_loot_deliver", { p_campaign: cid, p_encounter: p.encontroId, p_line: p.linhaId, p_target: p.destino, p_quantity: p.quantidade, p_mask: p.mask, p_operation: p.operacao, p_encounter_version: p.versao });

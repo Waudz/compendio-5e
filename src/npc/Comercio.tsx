@@ -1,6 +1,6 @@
 // Depósitos, estoque e comércio de um NPC (0033). Só o mestre. Item e dinheiro mudam juntos no servidor.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, Pencil, Plus, Tag, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Images, Pencil, Plus, Tag, Trash2 } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
 import { avisarConhecimento, EVENTO_CODEX, useCodexApi, useConhecimento } from "../compendio/conhecimento";
 import { useExemplares } from "../compendio/exemplares";
@@ -10,6 +10,8 @@ import { srdItem } from "../catalogue/srd-2014-items";
 import { baseDoItem, nomeIdentificado, precisaDeBase } from "../itens/identificacao";
 import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
+import { JanelaDeImagensDoItem, useGaleriaDeItens } from "../itens/GaleriaDoItem";
+import { itemDaGaleria } from "../itens/imagensDeItens";
 import { PesquisaDeItens } from "../itens/PesquisaDeItens";
 import { JanelaDeBase } from "../itens/SeletorBase";
 import { Quantidade } from "../itens/Entrega";
@@ -59,7 +61,7 @@ function Comercio({ noteId, locationId, nome }: { noteId?: string; locationId?: 
     setErro("");
     try { await f(); return true; } catch (e) { setErro(mensagem(e)); return false; } finally { ler(); }
   };
-  return <section className="comercio" aria-label={`Comércio de ${nome}`}>
+  return <section className="comercio ficha ficha-jogo" aria-label={`Comércio de ${nome}`}>
     {locationId && <h2>Comércio e depósitos</h2>}
     <div className="row">
       <button type="button" className="btn-secondary" disabled={!noteId && !depositos.length} onClick={() => setNegocio({ de: noteId ?? depositos[0].id })}><ArrowLeftRight size={14} aria-hidden="true"/> Vender, comprar ou transferir</button>
@@ -70,7 +72,11 @@ function Comercio({ noteId, locationId, nome }: { noteId?: string; locationId?: 
       onGravar={(items, prices) => executar(() => api!.conteudoDoDeposito!(cid!, d, items, prices))}
       onNegociar={item => setNegocio({ de: d.id, item })} onEditar={() => setEditando(d)}
       onExcluir={() => { if (window.confirm(`Excluir o depósito ${d.name}?`)) void executar(() => api!.excluirDeposito!(cid!, d.id)); }}/>)}
-    {locationId && !depositos.length && <p className="muted">Nenhum depósito ligado a {nome}.</p>}
+    {!depositos.length && <div className="comercio-vazio" role="status">
+      <h3>{locationId ? "Nenhum depósito neste local" : `${nome} ainda não tem depósitos`}</h3>
+      <p className="muted">Um depósito guarda itens e moedas à parte: o estoque de uma loja, um baú, um cofre. Crie um para organizar as mercadorias, definir preços e vender ou transferir pelo comércio.</p>
+      <button type="button" className="btn-primary" onClick={() => setEditando("novo")}><Plus size={14} aria-hidden="true"/> Criar depósito</button>
+    </div>}
     {editando && <JanelaDoDeposito deposito={editando === "novo" ? undefined : editando} locais={locais} responsaveis={locationId ? npcs : undefined} onFechar={() => setEditando(undefined)} erro={erro}
       onSalvar={async dados => { if (await executar(() => api!.salvarDeposito!(cid!, editando === "novo" ? null : editando.id, locationId ? dados.responsavel : noteId!, { ...dados, local: locationId ?? dados.local }))) setEditando(undefined); }}/>}
     {negocio && <Negociar noteId={noteId} nome={nome} rotuloDosLados={!noteId} depositos={depositos} inicial={negocio} onFechar={() => { setNegocio(undefined); ler(); }}/>}
@@ -79,7 +85,7 @@ function Comercio({ noteId, locationId, nome }: { noteId?: string; locationId?: 
 
 function CartaoDeDeposito({ deposito: d, local, onGravar, onNegociar, onEditar, onExcluir }: { deposito: Deposito; local?: string;
   onGravar: (items: ItemDeNpc[], prices: Deposito["prices"]) => Promise<boolean>; onNegociar: (item: string) => void; onEditar: () => void; onExcluir: () => void }) {
-  const nomeDe = useNomeDoItem(), [precificando, setPrecificando] = useState<ItemDeNpc>(), [base, setBase] = useState<string>(), [adicionando, setAdicionando] = useState(false);
+  const nomeDe = useNomeDoItem(), [precificando, setPrecificando] = useState<ItemDeNpc>(), [base, setBase] = useState<string>(), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>(), comGaleria = useGaleriaDeItens();
   const adicionar = (itemId: string, _rotulo?: string, escolhida?: string) => {
     if (precisaDeBase(itemId, escolhida)) { setBase(itemId); return; }
     setBase(undefined);
@@ -92,17 +98,20 @@ function CartaoDeDeposito({ deposito: d, local, onGravar, onNegociar, onEditar, 
       <button type="button" className="btn-secondary" onClick={onEditar}><Pencil size={14} aria-hidden="true"/> Editar depósito</button>
       {d.items.length === 0 && <button type="button" className="btn-secondary danger" onClick={onExcluir}><Trash2 size={14} aria-hidden="true"/> Excluir depósito</button>}
     </div>
-    <ul className="ficha-itens lista">{d.items.map(i => <CartaoDoExemplar key={i.id} item={i} nome={nomeDe(i)} imagem={<ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId}/>}
+    <ul className="ficha-itens lista">{d.items.map(i => <CartaoDoExemplar key={i.id} item={i} nome={nomeDe(i)} imagem={<ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
       onAbrir={() => setPrecificando(i)} extra={<span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span>}
       acoes={[
         { rotulo: "Vender ou transferir", icone: ArrowLeftRight, acao: () => onNegociar(i.id) },
         { rotulo: "Preço e quantidade", icone: Tag, acao: () => setPrecificando(i) },
+        ...(comGaleria ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
         { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => { if (window.confirm(`Descartar ${nomeDe(i)}?`)) void onGravar(d.items.filter(x => x.id !== i.id), d.prices); } },
       ]}/>)}</ul>
     {!adicionando
       ? <button type="button" className="btn-secondary" onClick={() => setAdicionando(true)}><Plus size={14} aria-hidden="true"/> Adicionar item</button>
       : <><button type="button" className="btn-link" onClick={() => setAdicionando(false)}>Fechar a busca de itens</button>
         <PesquisaDeItens rotulo="Adicionar item" nomeDoCampo={`Adicionar item a ${d.name}`} permitido={() => true} documentos={[]} rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar}/></>}
+    {imagens && d.items.find(x => x.id === imagens) && <JanelaDeImagensDoItem itemId={itemDaGaleria(d.items.find(x => x.id === imagens)!)} nome={nomeDe(d.items.find(x => x.id === imagens)!)} escolhida={d.items.find(x => x.id === imagens)!.imageId}
+      onEscolher={id => void onGravar(d.items.map(x => (x.id === imagens ? { ...x, imageId: id } : x)), d.prices)} onFechar={() => setImagens(undefined)}/>}
     {base && <JanelaDeBase itemId={base} onEscolher={b => adicionar(base, undefined, b)} onFechar={() => setBase(undefined)}/>}
     {precificando && <JanelaDePreco item={precificando} nome={nomeDe(precificando)} atual={d.prices[precificando.id]} onFechar={() => setPrecificando(undefined)}
       onSalvar={async (quantity, preco) => {

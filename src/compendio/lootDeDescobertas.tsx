@@ -3,6 +3,7 @@
 import { nomeDoRegistro } from '../rules/nome-exibicao';
 import { apresentacaoNaoIdentificada, baseDoItem, mascaraDe, precisaDeBase, somenteBase } from '../itens/identificacao';
 import { SeletorBase } from '../itens/SeletorBase';
+import { EscolherImagemDoExemplar } from '../itens/GaleriaDoItem';
 import { AtributosReais, Identificacao, PersonalizarAparencia, PreviaDoDestinatario, useAparencia } from '../itens/Entrega';
 import { DESCRICAO_NAO_IDENTIFICADO, nomeIdentificado, nomeNaoIdentificado } from '../itens/identificacao';
 import { useItensAbertos } from './dadosDaCampanha';
@@ -52,7 +53,7 @@ export function DistribuirLoot({ linha, nome, quantidade, encontroId, coleta }: 
   const alvos = [...identidades.items.filter(p => p.situacao !== 'npc').map(p => ({ id: p.id, nome: p.nome })),
     ...items.filter(e => e.category === 'npc').map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` }))];
   const semNome = magico && (escolha ?? !(entry?.visible && entry.revealed?.includes('name')));
-  const abertos = useItensAbertos(), [escolhida, setBase] = useState(''), [aparencia, setAparencia] = useAparencia();
+  const abertos = useItensAbertos(), [escolhida, setBase] = useState(''), [aparencia, setAparencia] = useAparencia(), [imagemId, setImagemId] = useState<string>();
   const doCatalogo = !!item && !!linha.itemId && !!apresentacaoNaoIdentificada(linha.itemId);
   // definida na preparação do encontro, a base não é pedida de novo
   const preparada = doCatalogo ? baseDoItem(linha.itemId!, linha.baseItemId) : undefined, base = preparada ?? escolhida;
@@ -69,8 +70,9 @@ export function DistribuirLoot({ linha, nome, quantidade, encontroId, coleta }: 
     const mask: Mascara | null = doCatalogo
       ? (semNome ? mascaraDe(linha.itemId!, { base, nome: aparente, descricao, comImagem: abertos }) : abertos ? somenteBase(linha.itemId!, base) : null)
       : semNome ? { nome: aparente, ...(descricao.trim() ? { descricao: descricao.trim() } : {}), ...(item?.peso != null ? { peso: item.peso } : {}) } : null;
+    const envio: Mascara | null = imagemId && !linha.descobertaId ? { ...(mask ?? { nome: '', identificado: true }), imageId: imagemId } : mask;
     try {
-      await api.distribuirLoot(active.campaign.id, { encontroId, linhaId: linha.id, destino, quantidade: q, mask, operacao, versao: coleta.versao() });
+      await api.distribuirLoot(active.campaign.id, { encontroId, linhaId: linha.id, destino, quantidade: q, mask: envio, operacao, versao: coleta.versao() });
       pendentes.current.delete(chave); avisarRegistros(); avisarConhecimento(); avisarSucesso(`${nome} entregue a ${alvos.find(a => a.id === destino)?.nome ?? 'o destinatário'}.`);
     } catch (e) { setErro(e instanceof Error ? e.message : 'Não foi possível distribuir. Nada foi movido.'); }
     finally { await coleta.reler(); setOcupado(false); }
@@ -83,6 +85,7 @@ export function DistribuirLoot({ linha, nome, quantidade, encontroId, coleta }: 
     {item && linha.itemId && <div className="entrega-loot">
       <PreviaDoDestinatario itemId={linha.itemId} baseItemId={base || undefined} nome={semNome ? aparente : nomeIdentificado(linha.itemId, base || undefined) ?? nome} quantidade={q > 0 ? q : 1} oculto={semNome} comImagem={abertos}/>
       {semNome && <PersonalizarAparencia padrao={padrao} valor={aparencia} onChange={setAparencia}/>}
+      {!linha.descobertaId && <EscolherImagemDoExemplar galeria={semNome ? base || 'aparencia-generica' : linha.itemId} nome={semNome ? aparente : nome} valor={imagemId} onChange={setImagemId}/>}
       <AtributosReais itemId={linha.itemId} baseItemId={base || undefined}/>
     </div>}
     {!coleta.pronto && <small className="muted" role="status">Aguardando os encontros serem salvos.</small>}

@@ -30,3 +30,5 @@
 .npc-cabecalho .ficha-botao:hover { background: var(--hover); }
 .npc-ficha-sem-nome .ficha-identidade > :not(.ficha-acoes) { display: none; }
 .npc-ficha-sem-nome .ficha-identidade { justify-content: flex-end; }
+.comercio-vazio { display: grid; gap: 8px; justify-items: start; padding: 16px; border: 1px dashed var(--line); border-radius: 10px; }
+.comercio-vazio h3, .comercio-vazio p { margin: 0; }
