@@ -41,7 +41,7 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   await page.getByLabel('Quantidade de dano ou cura de Goblin', { exact: true }).fill('3');
   await page.getByRole('button', { name: 'Causar dano a Goblin', exact: true }).click();
   await page.getByLabel('Adicionar condição a Goblin', { exact: true }).click();   // popover com uma caixa por condição
-  await page.getByRole('group', { name: 'Condições' }).getByLabel('Caído').check();
+  await page.getByRole('group', { name: 'Condições', exact: true }).getByLabel('Caído').check();
   await page.keyboard.press('Escape');
   await expect(page.getByLabel('PV de Goblin', { exact: true })).toHaveText('PV 4/7');
   await expect(page.locator('[data-sync="salvo"]', { hasText: 'o combate' })).toHaveCount(0);

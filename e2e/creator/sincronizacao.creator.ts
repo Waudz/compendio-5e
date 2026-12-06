@@ -67,7 +67,7 @@ test('ficha e iniciativa são o mesmo estado: dano, cura, temporários e condiç
   await expect(page.getByTestId('ficha-pv')).toHaveText('9 / 12');
   await expect(page.getByTestId('ficha-pv-temp')).toHaveCount(0);
   await mestre.getByLabel('Adicionar condição a Lydia Sync').click();   // popover com uma caixa por condição
-  await mestre.getByRole('group', { name: 'Condições' }).getByLabel('Envenenado').check();
+  await mestre.getByRole('group', { name: 'Condições', exact: true }).getByLabel('Envenenado').check();
   await mestre.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Remover condição Envenenado' })).toBeVisible();
   await expect(page.getByText(/Estado em combate|PV em combate/)).toHaveCount(0);

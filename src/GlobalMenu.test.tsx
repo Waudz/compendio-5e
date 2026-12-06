@@ -17,7 +17,7 @@ it.each(["mestre", "jogador"] as const)("menu %s contém só ações disponívei
   const bottom = within(screen.getByRole("navigation",{name:"Navegação mobile"}));
   expect(document.querySelector('.mobile-topbar [aria-label="Abrir menu"]')).toBeNull();
   fireEvent.click(bottom.getByRole("button",{name:"Menu"}));
-  const menu = within(screen.getByRole("dialog",{name:"Menu de navegação"}));
+  const menu = within(await screen.findByRole("dialog",{name:"Menu de navegação"}));
   for (const label of ["Minha conta","Configurações","Sobre o Compêndio","Sair","Diário"]) expect(menu.getByRole("button",{name:label})).toBeTruthy();
   for (const label of ["Início","Anotações","Iniciativa","Compêndio"]) expect(menu.queryByRole("button",{name:label})).toBeNull();
   expect(menu.queryByRole("button",{name:"Encontros"}) !== null).toBe(role === "mestre");
