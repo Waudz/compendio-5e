@@ -2,7 +2,10 @@
 // O encontro guarda só a referência: o conteúdo nunca é copiado. "Coletar" retira do recipiente original e acrescenta a recompensa ao encontro numa única operação;
 // a distribuição seguinte é a mesma dos outros tesouros. Duplicar ou restaurar o encontro não cria estoque: a cópia aponta para o mesmo recipiente.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link2, PackageMinus, Unlink } from "lucide-react";
+import { Coins, Link2, PackageMinus, Unlink } from "lucide-react";
+import { ImagemDoExemplar } from "./itens/ImagemDoExemplar";
+import { TabelaDeMovimentacao, type LinhaMov } from "./itens/Movimentacao";
+import { BarraDeSelecao, useSelecao } from "./itens/selecao";
 import { useCampaigns } from "./CampaignsContext";
 import { avisarConhecimento, EVENTO_CODEX, useCodexApi, useConhecimento } from "./compendio/conhecimento";
 import { MOEDAS } from "./moedas/moedas";
@@ -12,9 +15,67 @@ import type { Encontro } from "./combate";
 import { Modal } from "./ui/Modal";
 import { Aviso } from "./Diario";
 
+type Pedido = { d: Deposito; chaves: string[] };
+/** Coleta vários itens e moedas de um recipiente de uma vez (o mesmo desenho das outras movimentações). O conteúdo continua no recipiente original. */
+function JanelaDeColeta({ d, chaves, enc, coleta, emLote, onFechar, onConcluir }: { d: Deposito; chaves: string[]; enc: Encontro; coleta: Omit<ColetaNoEncontro, "encontroId">; emLote: boolean; onFechar: () => void; onConcluir: () => void }) {
+  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, nomeDe = useNomeDoItem(), coins = d.coins as Record<string, number>;
+  const inicial: LinhaMov[] = chaves.flatMap((c): LinhaMov[] => {
+    const [tipo, id] = [c.slice(0, c.indexOf(":")), c.slice(c.indexOf(":") + 1)];
+    if (tipo === "item") { const i = d.items.find(x => x.id === id); return i ? [{ chave: c, nome: nomeDe(i), imagem: <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>, disponivel: i.quantity, quantidade: i.quantity }] : []; }
+    const m = MOEDAS.find(x => x.chave === id);
+    return m && coins[id] > 0 ? [{ chave: c, nome: m.nome, imagem: <span className="item-imagem" aria-hidden="true"><Coins aria-hidden="true"/></span>, disponivel: coins[id], quantidade: coins[id] }] : [];
+  });
+  const [linhas, setLinhas] = useState(inicial), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
+  // a mesma operação é reaproveitada se a resposta se perder: o servidor não retira duas vezes
+  const ops = useRef(new Map<string, string>());
+  const ok = linhas.length > 0 && coleta.pronto && (emLote || linhas.length === 1);
+  const confirmar = async () => {
+    setOcupado(true); setErro("");
+    const entradas = linhas.map(l => { const chave = `${d.id}:${l.chave}:${l.quantidade}`; const op = ops.current.get(chave) ?? crypto.randomUUID(); ops.current.set(chave, op);
+      return l.chave.startsWith("item:") ? { item: l.chave.slice(5), quantidade: l.quantidade, operacao: op, nome: l.nome } : { moeda: l.chave.slice(6), quantidade: l.quantidade, operacao: op, nome: l.nome }; });
+    try {
+      if (emLote && api?.coletarLoteDoDeposito) await api.coletarLoteDoDeposito(cid!, d.id, entradas, { id: enc.id, versao: coleta.versao() });
+      else { const e = entradas[0]; await api!.coletarDoDeposito!(cid!, d.id, e.item ? { item: e.item } : { moeda: e.moeda }, e.quantidade, e.operacao, { id: enc.id, versao: coleta.versao(), nome: e.nome }); }
+      ops.current.clear(); avisarConhecimento(); await coleta.reler(); onConcluir();
+    } catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível coletar. Nada foi retirado."); }
+    finally { setOcupado(false); }
+  };
+  return <Modal titulo="Coletar do recipiente" onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={720}
+    acoes={<><button type="button" className="btn-secondary" disabled={ocupado} onClick={onFechar}>Cancelar</button>
+      <button type="button" className="btn-primary" disabled={!ok || ocupado} onClick={() => void confirmar()}>{ocupado ? "Coletando…" : "Confirmar coleta"}</button></>}>
+    <div className="mov-janela">
+      <p className="mov-sub">{d.name} → recompensas de {enc.nome} · {linhas.length} {linhas.length === 1 ? "selecionado" : "selecionados"}</p>
+      {linhas.length === 0 ? <p className="muted" role="status">Nada para coletar.</p>
+        : <TabelaDeMovimentacao linhas={linhas} comPreco={false} vocabulo="item" onMudar={(c, parte) => setLinhas(ls => ls.map(l => (l.chave === c ? { ...l, ...parte } : l)))} onRemover={c => setLinhas(ls => ls.filter(l => l.chave !== c))}/>}
+      {!emLote && linhas.length > 1 && <p className="mov-ajuda" role="status">Coletar vários de uma vez exige a atualização 0041 do banco. Deixe uma linha e repita.</p>}
+      {erro && <Aviso erro t={erro}/>}
+    </div>
+  </Modal>;
+}
+
+/** Um recipiente ligado ao encontro, com seleção múltipla para coletar vários itens e moedas numa só operação. */
+function RecipienteLigado({ d, titulo, ocupado, coleta, nomeDe, onColetar, onRemover, onColetarUm }: { d: Deposito; titulo: (id: string | null) => string | undefined; ocupado: boolean; coleta?: Omit<ColetaNoEncontro, "encontroId">; nomeDe: (i: Deposito["items"][number]) => string; onColetar: (chaves: string[]) => void; onRemover: () => void; onColetarUm: (chave: string, alvo: { item?: string; moeda?: string }, quantidade: number, rotulo: string) => void }) {
+  const coins = d.coins as Record<string, number>, moedas = MOEDAS.filter(m => (coins[m.chave] ?? 0) > 0 && ["cp", "sp", "gp"].includes(m.chave));
+  const chaves = [...d.items.map(i => `item:${i.id}`), ...moedas.map(m => `moeda:${m.chave}`)], sel = useSelecao(chaves);
+  return <section className="loot-recipiente" aria-label={`Recipiente ${d.name}`}>
+    <div className="row"><h5>{d.name}</h5><small className="muted">{[titulo(d.locationId) && `Local: ${titulo(d.locationId)}`, titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`].filter(Boolean).join(" · ")}</small>
+      <button type="button" className="btn-link" aria-label={`Remover ${d.name} do encontro`} onClick={onRemover}><Unlink size={13} aria-hidden="true"/> Remover do encontro</button></div>
+    {chaves.length === 0 && <p className="muted">Vazio.</p>}
+    {coleta && <BarraDeSelecao sel={sel} total={chaves.length} vocabulo={["item", "itens"]}>
+      <button type="button" className="btn-primary" disabled={ocupado || !coleta.pronto} onClick={() => onColetar([...sel.marcados])}><PackageMinus size={14} aria-hidden="true"/> Coletar</button>
+    </BarraDeSelecao>}
+    <ul className="npc-itens">
+      {d.items.map(i => <li key={i.id} className={sel.marcado(`item:${i.id}`) ? "selecionado" : ""}>{coleta && <label className="sel-inline"><input type="checkbox" checked={sel.marcado(`item:${i.id}`)} aria-label={`Selecionar ${nomeDe(i)}`} onChange={() => sel.alternar(`item:${i.id}`)}/></label>}<span><strong>{i.quantity}×</strong> {nomeDe(i)}</span>
+        <button type="button" className="btn-secondary" disabled={ocupado || !coleta?.pronto} aria-label={`Coletar ${nomeDe(i)} de ${d.name}`} onClick={() => onColetarUm(`item:${i.id}`, { item: i.id }, i.quantity, nomeDe(i))}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>)}
+      {moedas.map(m => <li key={m.chave} className={sel.marcado(`moeda:${m.chave}`) ? "selecionado" : ""}>{coleta && <label className="sel-inline"><input type="checkbox" checked={sel.marcado(`moeda:${m.chave}`)} aria-label={`Selecionar ${m.nome}`} onChange={() => sel.alternar(`moeda:${m.chave}`)}/></label>}<span><strong>{coins[m.chave]}</strong> {m.nome}</span>
+        <button type="button" className="btn-secondary" disabled={ocupado || !coleta?.pronto} aria-label={`Coletar ${m.nome} de ${d.name}`} onClick={() => onColetarUm(`moeda:${m.chave}`, { moeda: m.chave }, coins[m.chave], m.nome)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>)}
+    </ul>
+  </section>;
+}
+
 export function RecipientesNoEncontro({ enc, salvar, coleta }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Omit<ColetaNoEncontro, "encontroId"> }) {
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, itens = useConhecimento().items, nomeDe = useNomeDoItem();
-  const [disponivel, setDisponivel] = useState<boolean>(), [todos, setTodos] = useState<Deposito[]>([]), [vinculando, setVinculando] = useState(false), [erro, setErro] = useState(""), [ocupado, setOcupado] = useState(false);
+  const [coletando, setColetando] = useState<Pedido>(), [emLote, setEmLote] = useState(false), [disponivel, setDisponivel] = useState<boolean>(), [todos, setTodos] = useState<Deposito[]>([]), [vinculando, setVinculando] = useState(false), [erro, setErro] = useState(""), [ocupado, setOcupado] = useState(false);
   const ids = enc.armazenamentos ?? [];
   // a mesma operação é reaproveitada se a resposta se perder: o servidor não retira duas vezes
   const pendentes = useRef(new Map<string, string>());
@@ -22,6 +83,7 @@ export function RecipientesNoEncontro({ enc, salvar, coleta }: { enc: Encontro; 
   useEffect(() => {
     let vivo = true;
     void (api?.armazenamentos?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setDisponivel(ok); }, () => { if (vivo) setDisponivel(false); });
+    void (api?.movimentacao?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setEmLote(ok); }, () => undefined);
     return () => { vivo = false; };
   }, [api]);
   const ler = useCallback(() => { if (disponivel && cid && api?.todosOsDepositos) void api.todosOsDepositos(cid).then(setTodos, e => setErro(e instanceof Error ? e.message : "Não foi possível ler os recipientes.")); }, [api, cid, disponivel]);
@@ -49,20 +111,9 @@ export function RecipientesNoEncontro({ enc, salvar, coleta }: { enc: Encontro; 
     {erro && <Aviso erro t={erro}/>}
     {coleta && !coleta.pronto && <p className="muted" role="status">Aguardando os encontros serem salvos antes de coletar.</p>}
     {ligados.length === 0 && <p className="muted">Nenhum recipiente vinculado.</p>}
-    {ligados.map(d => {
-      const moedas = MOEDAS.filter(m => ((d.coins as Record<string, number>)[m.chave] ?? 0) > 0 && ["cp", "sp", "gp"].includes(m.chave));
-      return <section key={d.id} className="loot-recipiente" aria-label={`Recipiente ${d.name}`}>
-        <div className="row"><h5>{d.name}</h5><small className="muted">{[titulo(d.locationId) && `Local: ${titulo(d.locationId)}`, titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`].filter(Boolean).join(" · ")}</small>
-          <button type="button" className="btn-link" aria-label={`Remover ${d.name} do encontro`} onClick={() => mudar(ids.filter(x => x !== d.id))}><Unlink size={13} aria-hidden="true"/> Remover do encontro</button></div>
-        {d.items.length === 0 && moedas.length === 0 && <p className="muted">Vazio.</p>}
-        <ul className="npc-itens">
-          {d.items.map(i => <li key={i.id}><span><strong>{i.quantity}×</strong> {nomeDe(i)}</span>
-            <button type="button" className="btn-secondary" disabled={ocupado || !coleta?.pronto} aria-label={`Coletar ${nomeDe(i)} de ${d.name}`} onClick={() => void coletar(d, `item:${i.id}`, { item: i.id }, i.quantity, nomeDe(i))}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>)}
-          {moedas.map(m => <li key={m.chave}><span><strong>{(d.coins as Record<string, number>)[m.chave]}</strong> {m.nome}</span>
-            <button type="button" className="btn-secondary" disabled={ocupado || !coleta?.pronto} aria-label={`Coletar ${m.nome} de ${d.name}`} onClick={() => void coletar(d, `moeda:${m.chave}`, { moeda: m.chave }, (d.coins as Record<string, number>)[m.chave], m.nome)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>)}
-        </ul>
-      </section>;
-    })}
+    {ligados.map(d => <RecipienteLigado key={d.id} d={d} titulo={titulo} ocupado={ocupado} coleta={coleta} nomeDe={nomeDe} onColetar={chaves => setColetando({ d, chaves })}
+      onRemover={() => mudar(ids.filter(x => x !== d.id))} onColetarUm={(chave, alvo, quantidade, rotulo) => void coletar(d, chave, alvo, quantidade, rotulo)}/>)}
+    {coletando && coleta && <JanelaDeColeta d={ligados.find(x => x.id === coletando.d.id) ?? coletando.d} chaves={coletando.chaves} enc={enc} coleta={coleta} emLote={emLote} onFechar={() => setColetando(undefined)} onConcluir={() => { setColetando(undefined); ler(); }}/>}
     {vinculando && <Modal titulo="Vincular recipiente" onFechar={() => setVinculando(false)} sistema="sistema-dnd">
       <ul className="arm-vinculo-lista">{candidatos.map(d => <li key={d.id}><span>{[d.name, titulo(d.locationId) && `Local: ${titulo(d.locationId)}`, titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`].filter(Boolean).join(" · ")}</span>
         <button type="button" className="btn-secondary" aria-label={`Vincular ${d.name}`} onClick={() => { mudar([...ids, d.id]); setVinculando(false); }}>Vincular</button></li>)}</ul>

@@ -48,7 +48,7 @@ test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo 
  // a loja: mercadorias à vista, moedas e ações; adicionar um item com preço do catálogo
  await comercios.getByRole('button',{name:'Abrir Ferraria',exact:true}).click();
  const loja=page.getByRole('dialog',{name:'Ferraria',exact:true});
- await expect(loja.getByRole('button',{name:'Negociar',exact:true})).toBeVisible();
+ await expect(loja.getByRole('button',{name:'Comprar itens',exact:true})).toBeVisible();
  await loja.getByRole('button',{name:'Adicionar item',exact:true}).click();
  const busca=page.getByRole('dialog',{name:'Adicionar item a Ferraria',exact:true});
  await busca.getByLabel('Adicionar item a Ferraria').fill('espada longa');
@@ -78,6 +78,46 @@ test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo 
  await info.attach('local',{body:await page.screenshot(),contentType:'image/png'});
 });
 
+test('venda em lote: seleciona mercadorias no estoque, ajusta quantidade e preço na janela única e conclui; a janela cabe na tela',async({page},info)=>{
+ test.setTimeout(120000);
+ await openDemo(page,'mestre');
+ await criarRegistro(page,'Personagens','Mercador');await abrirRegistro(page,'Personagens','Mercador');
+ await page.getByRole('tab',{name:'Inventário',exact:true}).click();
+ await page.getByRole('button',{name:'Criar comércio',exact:true}).click();
+ const novo=page.getByRole('dialog',{name:'Novo comércio',exact:true});await novo.getByLabel('Nome',{exact:true}).fill('Tenda');await novo.getByRole('button',{name:'Salvar',exact:true}).click();
+ await page.getByRole('tab',{name:'Comércio',exact:true}).click();
+ const loja=page.getByRole('region',{name:'Comércio de Mercador',exact:true});
+ for(const nome of ['espada longa','adaga','tocha']){
+  await loja.getByRole('button',{name:'Adicionar item',exact:true}).click();
+  const busca=page.getByRole('dialog',{name:'Adicionar item a Tenda',exact:true});
+  await busca.getByLabel('Adicionar item a Tenda').fill(nome);await busca.getByRole('button',{name:new RegExp('^Adicionar '+nome+'$','i')}).click();await page.keyboard.press('Escape');
+ }
+ await expect(loja.getByRole('listitem')).toHaveCount(3);
+ await expect(loja.getByRole('button',{name:'Vender',exact:true})).toHaveCount(0);
+ await loja.getByRole('checkbox',{name:'Selecionar todos: mercadorias'}).click();
+ await expect(loja.getByText('3 selecionados')).toBeVisible();
+ await loja.getByRole('checkbox',{name:'Selecionar Tocha'}).uncheck();
+ await expect(loja.getByText('2 selecionados')).toBeVisible();
+ await expectNoHorizontalOverflow(page);
+ await loja.getByRole('button',{name:'Vender',exact:true}).click();
+ const venda=page.getByRole('dialog',{name:'Vender itens',exact:true});
+ await expect(venda.getByText('Tenda · 2 mercadorias selecionadas')).toBeVisible();
+ await expect(venda.getByRole('spinbutton',{name:'Preço unitário de Espada longa'})).toHaveValue('15');
+ await venda.getByRole('button',{name:'Aumentar: Preço unitário de Espada longa'}).click();
+ await expect(venda.getByLabel('Total da venda')).toContainText('PO');
+ await expect(venda.getByLabel('Descontar moedas automaticamente')).not.toBeChecked();
+ await expectNoHorizontalOverflow(page);
+ // nada dentro da janela passa das bordas dela, nem no celular
+ const caixa=(await venda.boundingBox())!,vp=page.viewportSize()!;
+ expect(caixa.x).toBeGreaterThanOrEqual(-0.5);expect(caixa.x+caixa.width).toBeLessThanOrEqual(vp.width+0.5);
+ const largura=await venda.evaluate(el=>({sw:el.scrollWidth,cw:el.clientWidth}));expect(largura.sw).toBeLessThanOrEqual(largura.cw+1);
+ await page.screenshot({path:process.env.SHOTS?process.env.SHOTS+'/venda-'+info.project.name+'.png':undefined});
+ await venda.getByRole('button',{name:'Cancelar',exact:true}).click();await expect(venda).toBeHidden();
+ await loja.getByRole('button',{name:'Comprar itens',exact:true}).click();
+ const compra=page.getByRole('dialog',{name:'Comprar itens',exact:true});await expect(compra.getByRole('button',{name:'Continuar',exact:true})).toBeDisabled();
+ await page.keyboard.press('Escape');
+});
+
 test('NPC sem comércio: opção discreta no Inventário, sem aba vazia; o jogador não vê comércios',async({page})=>{
  await openDemo(page,'mestre');
  await criarRegistro(page,'Personagens','Sildar');
@@ -105,8 +145,8 @@ test('recipiente do Compêndio num encontro: vincular, coletar do mesmo recipien
  const busca=page.getByRole('dialog',{name:'Adicionar item a Baú da masmorra',exact:true});
  await busca.getByLabel('Adicionar item a Baú da masmorra').fill('espada longa');await busca.getByRole('button',{name:/^Adicionar Espada longa$/i}).click();await page.keyboard.press('Escape');
  await expect(bau.getByRole('listitem',{name:'Espada longa',exact:true})).toBeVisible();
- // um recipiente não tem ações comerciais: sem preço na lista e a ação é "Transferir"
- await expect(bau.getByRole('button',{name:'Transferir',exact:true})).toBeVisible();await expect(bau.getByText('15 po')).toHaveCount(0);
+ // um recipiente não tem ações comerciais: sem preço na lista; a ação é receber itens e, com seleção, transferir
+ await expect(bau.getByRole('button',{name:'Receber itens',exact:true})).toBeVisible();await expect(bau.getByText('15 po')).toHaveCount(0);
  await bau.getByRole('button',{name:'Fechar',exact:true}).click();
  await navigate(page,'Encontros');
  const enc=await criarEncontro(page,'Cripta');

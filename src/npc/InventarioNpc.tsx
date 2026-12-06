@@ -10,6 +10,8 @@ import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
 import { JanelaAdicionarItem } from "../itens/JanelaAdicionarItem";
 import { JanelaDeBase } from "../itens/SeletorBase";
 import { Quantidade } from "../itens/Entrega";
+import { JanelaMovimentacao, type LinhaMov, type PedidoMov } from "../itens/Movimentacao";
+import { BarraDeSelecao, useSelecao } from "../itens/selecao";
 import { empilha } from "../itens/exemplar";
 import { baseDoItem, nomeIdentificado, precisaDeBase } from "../itens/identificacao";
 import { ImagemDoDocumento, LeitorDocumento, useDocumentoDoExemplar } from "../documentos/Leitor";
@@ -22,7 +24,7 @@ import { avisarSucesso } from "../ui/aviso";
 import { Modal } from "../ui/Modal";
 import type { AcaoDeMenu } from "../ui/MenuDeAcoes";
 import { useCampaigns } from "../CampaignsContext";
-import { EVENTO_CODEX, useCodexApi, type CodexApi } from "../compendio/conhecimento";
+import { avisarConhecimento, EVENTO_CODEX, useCodexApi, type CodexApi } from "../compendio/conhecimento";
 import { useExemplares } from "../compendio/exemplares";
 import { registroSpec } from "../compendio/navegacao";
 import type { TabSpec } from "../workspace";
@@ -61,6 +63,9 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
   const api = useCodexApi(), { active } = useCampaigns(), cid = active?.campaign.id, suportado = useBancoDeInventarioNpc();
   const identidades = useIdentidades(), { ativas } = useMoedasDaCampanha(cid);
   const [inv, setInv] = useState<InventarioDeNpc>(), [erro, setErro] = useState(""), [ocupado, setOcupado] = useState(false);
+  const [transferindo, setTransferindo] = useState<string[]>(), [emLote, setEmLote] = useState(false);
+  useEffect(() => { let vivo = true; void (api?.movimentacao?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setEmLote(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
+  const sel = useSelecao((inv?.items ?? []).map(i => i.id));
   // a mesma operação é reaproveitada se a resposta se perder: o servidor não retira duas vezes
   const pendentes = useRef(new Map<string, string>());
   const operacaoDe = (chave: string) => { let op = pendentes.current.get(chave); if (!op) { op = crypto.randomUUID(); pendentes.current.set(chave, op); } return op; };
@@ -110,11 +115,18 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
       ...(!doc && podeEquipar(idDasRegras(i)) ? [{ rotulo: i.equipped ? "Desequipar" : "Equipar", icone: i.equipped ? ShieldOff : ShieldCheck, acao: () => equipar(i) }] : []),
       ...(!doc && podeUsar(i.itemId) ? [{ rotulo: "Usar", icone: Sparkles, acao: () => (i.quantity > 1 ? quantidadeDe(i, i.quantity - 1) : remover(i)) }] : []),
       ...(!doc && !descoberta && comGaleria && !coleta ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
-      ...(personagens.length ? [{ rotulo: "Transferir", icone: ArrowLeftRight, acao: () => setAberto({ tipo: "transferir", id: i.id }) }] : []),
+      ...(personagens.length ? [{ rotulo: "Transferir", icone: ArrowLeftRight, acao: () => (janelaUnica ? setTransferindo([i.id]) : setAberto({ tipo: "transferir", id: i.id })) }] : []),
       { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => descartar(i) },
     ];
   };
   const personagens = identidades.items.filter(p => p.id !== noteId && p.situacao !== "npc");
+  // a janela única de movimentação serve quando o banco tem as operações de comércio (0033); antes disso vale a entrega simples de sempre
+  const janelaUnica = !!api?.negociar && !coleta;
+  const confirmarTransferencia = async (p: PedidoMov, operacao: string) => {
+    if (emLote && api!.negociarEmLote) await api!.negociarEmLote(cid!, { de: noteId, para: p.contraparte, pagar: false, linhas: p.linhas.map(x => ({ item: x.chave, quantidade: x.quantidade, preco: null })) }, operacao);
+    else { const x = p.linhas[0]; await api!.negociar!(cid!, { de: noteId, para: p.contraparte, item: x.chave, quantidade: x.quantidade, preco: null }, operacao); }
+    avisarSucesso("Itens transferidos."); avisarConhecimento(); setTransferindo(undefined); sel.limpar(); ler();
+  };
   const moedasComSaldo = MOEDAS.map(m => m.chave).filter(k => (inv.coins[k] ?? 0) > 0);
   return <section className="ficha-pilha inventario-npc ficha ficha-jogo" aria-label={`Inventário de ${nome}`}>
     {erro && <Aviso erro t={erro}/>}
@@ -124,9 +136,12 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
         <button type="button" className="btn-secondary" disabled={ocupado || !coleta.pronto} onClick={() => void coletar(`moeda:${k}`, { moeda: k }, inv.coins[k]!, rotulo)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>; })}</ul>
       : <CartaoMoedas compacto carteira={inv.coins} ativas={ativas} onDefinir={(k, n) => void gravar(inv.items, { ...inv.coins, [k]: n })}/>}
     {inv.items.length === 0 && (!coleta || !moedasComSaldo.length) && <p className="muted">Nenhum item.</p>}
+    {janelaUnica && personagens.length > 0 && <BarraDeSelecao sel={sel} total={inv.items.length} vocabulo={["item", "itens"]}>
+      <button type="button" className="btn-primary" onClick={() => setTransferindo([...sel.marcados])}><ArrowLeftRight size={14} aria-hidden="true"/> Transferir</button>
+    </BarraDeSelecao>}
     <ul className="ficha-itens lista">{inv.items.map(i => {
       const doc = documentos.de(i), rotulo = nomeDe(i), capa = exemplares.imagem(i), abrir = () => setAberto({ tipo: "detalhes", id: i.id });
-      return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} documento={doc?.type} acoes={coleta ? [] : acoes(i)} onAbrir={abrir}
+      return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} documento={doc?.type} acoes={coleta ? [] : acoes(i)} onAbrir={abrir} selecao={janelaUnica && personagens.length > 0 ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined}
         imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : capa === undefined ? <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : capa}
         acaoRapida={coleta
           ? <button type="button" className="btn-secondary" disabled={ocupado || !coleta.pronto} onClick={() => void coletar(`item:${i.id}`, { item: i.id }, i.quantity, rotulo)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button>
@@ -143,6 +158,9 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
       acoes={acoes(atual).filter(a => !["Ver detalhes", "Ler", "Abrir descoberta"].includes(a.rotulo))}
       documento={documentos.de(atual) && <LeitorDocumento doc={documentos.de(atual)!}/>}
       quantidade={coleta || atual.objectId ? undefined : { menos: atual.quantity > 1 && !ocupado ? () => quantidadeDe(atual, atual.quantity - 1) : undefined, mais: ocupado ? undefined : () => maisUm(atual) }}/>}
+    {transferindo && <JanelaMovimentacao modo="transferencia" origem={`Inventário de ${nome}`} rotuloContraparte="Destinatário" contrapartes={personagens.map(p => ({ id: p.id, nome: p.nome }))} emLote={emLote}
+      linhas={inv.items.filter(i => transferindo.includes(i.id)).map((i): LinhaMov => ({ chave: i.id, nome: nomeDe(i), imagem: <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>, disponivel: i.quantity, quantidade: 1 }))}
+      onConfirmar={confirmarTransferencia} onFechar={() => setTransferindo(undefined)}/>}
     {atual && aberto?.tipo === "transferir" && <TransferirDoNpc nome={nomeDe(atual)} maximo={atual.quantity} personagens={personagens} ocupado={ocupado} erro={erro} onFechar={() => setAberto(undefined)}
       onTransferir={async (destino, q) => { if (await entregar(`entrega:${atual.id}:${destino}`, { item: atual.id }, q, destino)) setAberto(undefined); }}/>}
     {atual && aberto?.tipo === "descartar" && <ExcluirItem item={{ ...atual, equipped: !!atual.equipped, origin: "acquired" }} restrito={false} onExcluir={() => remover(atual)} onFechar={() => setAberto(undefined)}/>}

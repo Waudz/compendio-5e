@@ -4,9 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 const distribuirLoot = vi.fn(async (..._a: unknown[]) => ({ encounterVersion: 8 }));
+const distribuirLote = vi.fn(async (..._a: unknown[]) => ({ encounterVersion: 12 }));
 vi.mock("./compendio/conhecimento", async original => ({
   ...(await original<typeof import("./compendio/conhecimento")>()),
-  useCodexApi: () => ({ distribuirLoot, holders: async () => [] }),
+  useCodexApi: () => ({ distribuirLoot, distribuirLote, movimentacao: async () => true, holders: async () => [] }),
   useConhecimento: () => ({ items: [{ id: "d1", category: "discovery", title: "Carta lacrada", visible: false, revealed: [], fields: { type: "Carta" } }] }),
 }));
 vi.mock("./compendio/consulta", async original => ({ ...(await original<typeof import("./compendio/consulta")>()), useIdentidades: () => ({ items: [{ id: "darius", nome: "Darius" }, { id: "lydia", nome: "Lydia" }] }) }));
@@ -26,7 +27,13 @@ const encontro: Encontro = { id: "e1", nome: "Emboscada", participantes: [], atu
 const coleta = { pronto: true, versao: () => 7, reler: vi.fn() };
 const linhaDe = (nome: RegExp) => within(screen.getAllByRole("listitem").find(li => nome.test(li.querySelector("strong")?.textContent ?? ""))!);
 
-beforeEach(() => distribuirLoot.mockClear());
+beforeEach(() => { distribuirLoot.mockClear(); distribuirLote.mockClear(); });
+const abrirDistribuicao = (...nomes: RegExp[]) => {
+  if (!screen.queryByRole("group", { name: "Andamento do loot" })) fireEvent.click(screen.getByRole("button", { name: /Loot do combate/ }));
+  for (const n of nomes) fireEvent.click(linhaDe(n).getByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button", { name: "Distribuir" }));
+  return within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));
+};
 afterEach(cleanup);
 
 describe("loot na Iniciativa", () => {
@@ -34,31 +41,56 @@ describe("loot na Iniciativa", () => {
     render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
     expect(screen.queryByRole("list")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Loot do combate (5 a distribuir)" }));
-    expect(linhaDe(/Anel/).getByRole("radio", { name: "Não identificado" })).toBeTruthy();
-    for (const nome of [/Carta/, /Tocha/, /peças de ouro/]) expect(linhaDe(nome).queryByRole("radio")).toBeNull();
+    expect(abrirDistribuicao(/Anel/).getByRole("radio", { name: "Não identificado" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Limpar seleção" }));
+    expect(abrirDistribuicao(/Carta/, /Tocha/, /peças de ouro/).queryByRole("radio")).toBeNull();
   });
-  it("entrega partes diferentes a pessoas diferentes, com a versão dos encontros, e relê depois", async () => {
+  it("distribui itens e moedas a pessoas diferentes numa só confirmação, com a versão dos encontros, e relê depois", async () => {
     render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
-    fireEvent.click(screen.getByRole("button", { name: /Loot do combate/ }));
-    const entregar = async (nome: RegExp, destino: string, quantidade?: string) => {
-      const l = linhaDe(nome), antes = distribuirLoot.mock.calls.length;
-      if (quantidade) fireEvent.change(l.getByRole("spinbutton", { name: /Quantidade a mover/ }), { target: { value: quantidade } });
-      fireEvent.change(l.getByRole("combobox"), { target: { value: destino } });
-      fireEvent.click(l.getByRole("button", { name: /^Distribuir / }));
-      await waitFor(() => expect(distribuirLoot.mock.calls.length).toBe(antes + 1));
-      await waitFor(() => expect((l.getByRole("button", { name: /^Distribuir / }) as HTMLButtonElement).textContent).toBe("Distribuir"));
-    };
-    await entregar(/peças de ouro/, "darius", "10");
-    await entregar(/Tocha/, "lydia", "2");
-    await entregar(/Carta/, "darius");
-    await entregar(/Anel/, "lydia");
-    expect(distribuirLoot.mock.calls.map(c => c[1])).toEqual([
-      expect.objectContaining({ linhaId: "Ouro", destino: "darius", quantidade: 10, mask: null, versao: 7, encontroId: "e1" }),
+    const j = abrirDistribuicao(/peças de ouro/, /Tocha/, /Anel/, /Carta/);
+    const confirmar = j.getByRole("button", { name: "Confirmar distribuição" }) as HTMLButtonElement;
+    expect(confirmar.disabled).toBe(true);   // falta o destinatário de cada item
+    fireEvent.change(j.getByRole("spinbutton", { name: "Quantidade de Tocha" }), { target: { value: "2" } });
+    fireEvent.change(j.getByLabelText("Destinatário de Tocha"), { target: { value: "lydia" } });
+    fireEvent.change(j.getByLabelText("Destinatário de Carta lacrada"), { target: { value: "darius" } });
+    fireEvent.change(j.getByLabelText("Destinatário geral"), { target: { value: "lydia" } });   // define para todos...
+    fireEvent.change(j.getByLabelText("Destinatário de Carta lacrada"), { target: { value: "darius" } });   // ...e o ajuste individual vale depois
+    expect(j.getByText(/15 PO para cada personagem/)).toBeTruthy();
+    expect(j.getByText(/0 PO permanecem no tesouro/)).toBeTruthy();
+    await waitFor(() => expect(confirmar.disabled).toBe(false));
+    fireEvent.click(confirmar);
+    await waitFor(() => expect(distribuirLote).toHaveBeenCalledTimes(1));
+    expect(distribuirLoot).not.toHaveBeenCalled();
+    expect(distribuirLote.mock.calls[0][0]).toBe("c");
+    expect(distribuirLote.mock.calls[0][1]).toMatchObject({ encontroId: "e1", versao: 7, entradas: [
       expect.objectContaining({ linhaId: "Tocha", destino: "lydia", quantidade: 2, mask: null }),
-      expect.objectContaining({ linhaId: "Carta", destino: "darius", quantidade: 1, mask: null }),
       expect.objectContaining({ linhaId: "Anel", destino: "lydia", quantidade: 1, mask: expect.objectContaining({ nome: "Anel" }) }),
-    ]);
-    expect(coleta.reler).toHaveBeenCalled();
+      expect.objectContaining({ linhaId: "Carta", destino: "darius", quantidade: 1, mask: null }),
+      expect.objectContaining({ linhaId: "Ouro", destino: "darius", quantidade: 15 }),
+      expect.objectContaining({ linhaId: "Ouro", destino: "lydia", quantidade: 15 }),
+    ] });
+    await waitFor(() => expect(coleta.reler).toHaveBeenCalled());
+  });
+  it("divide as unidades de um item entre personagens sem passar do que resta, e as moedas deixam a sobra no tesouro", async () => {
+    render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
+    const j = abrirDistribuicao(/Tocha/, /peças de ouro/);
+    fireEvent.click(j.getByRole("button", { name: "Dividir Tocha entre destinatários" }));
+    const qtd = j.getAllByRole("spinbutton", { name: "Quantidade de Tocha" }) as HTMLInputElement[];
+    fireEvent.change(qtd[0], { target: { value: "99" } });
+    expect(qtd[0].value).toBe("4");   // 5 disponíveis, 1 já reservada na outra parte
+    expect(j.getAllByRole("spinbutton", { name: "Quantidade de Tocha" })[1].getAttribute("max")).toBe("1");
+    fireEvent.change(j.getAllByLabelText("Destinatário de Tocha")[0], { target: { value: "darius" } });
+    fireEvent.change(j.getAllByLabelText("Destinatário de Tocha")[1], { target: { value: "lydia" } });
+    fireEvent.click(j.getByLabelText(/Dividir igualmente/)); fireEvent.click(j.getByLabelText(/Dividir igualmente/));
+    fireEvent.click(j.getByLabelText("Lydia"));   // só Darius recebe moedas
+    expect(j.getByText(/30 PO permanecem|0 PO permanecem/)).toBeTruthy();
+    await waitFor(() => expect((j.getByRole("button", { name: "Confirmar distribuição" }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(j.getByRole("button", { name: "Confirmar distribuição" }));
+    await waitFor(() => expect(distribuirLote).toHaveBeenCalledTimes(1));
+    const e = (distribuirLote.mock.calls[0][1] as { entradas: { linhaId: string; destino: string; quantidade: number }[] }).entradas;
+    expect(e.filter(x => x.linhaId === "Tocha").map(x => [x.destino, x.quantidade])).toEqual([["darius", 4], ["lydia", 1]]);
+    expect(e.filter(x => x.linhaId === "Ouro").map(x => [x.destino, x.quantidade])).toEqual([["darius", 30]]);
   });
   it("o que já foi para um inventário não pode ser desfeito pelo registro; sem nuvem, vale o registro manual", () => {
     const { unmount } = render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);

@@ -7,16 +7,19 @@ import { bonusMagico, ehItemMagico } from './identificacao';
 import { efeitoDoExemplar, kg, naoIdentificado, pesoDoExemplar, type ItemDoInventario } from './exemplar';
 import { dadosDaArma } from '../ficha/regrasFicha';
 import { idDasRegras } from '../catalogue/srd-2014-items';
+import { CaixaDeSelecao } from './selecao';
 
 const capitalizar = (t: string) => t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1);
 
-export function CartaoDoExemplar({ item, nome, imagem, documento, acaoRapida, acoes, onAbrir, extra }: {
+export function CartaoDoExemplar({ item, nome, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao }: {
   item: ItemDoInventario; nome: string; imagem: ReactNode; /** Tipo, quando o exemplar é um documento. */ documento?: string;
   acaoRapida?: ReactNode; acoes: AcaoDeMenu[]; onAbrir: () => void; extra?: ReactNode;
+  /** Seleção múltipla (movimentações): a caixa fica no canto e não interfere no clique que abre os detalhes. */ selecao?: { marcado: boolean; onAlternar: () => void };
 }) {
   const def = srdItem(item.itemId), peso = pesoDoExemplar(item), efeito = documento ? null : efeitoDoExemplar(item), oculto = naoIdentificado(item);
   const duasMaos = documento ? undefined : dadosDaArma(idDasRegras(item))?.duasMaos;
-  return <li className={'item-cartao' + (item.equipped ? ' equipado' : '')} aria-label={nome}>
+  return <li className={'item-cartao' + (item.equipped ? ' equipado' : '') + (selecao ? ' com-selecao' : '') + (selecao?.marcado ? ' selecionado' : '')} aria-label={nome}>
+    {selecao && <CaixaDeSelecao marcado={selecao.marcado} onAlternar={selecao.onAlternar} rotulo={`Selecionar ${nome}`}/>}
     {/* imagem e nome abrem os detalhes; os números ficam fora do botão */}
     <button type="button" className="item-abrir" aria-label={`Detalhes de ${nome}`} onClick={onAbrir}>
       {imagem}

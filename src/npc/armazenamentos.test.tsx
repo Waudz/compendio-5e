@@ -73,7 +73,7 @@ describe("comércios e recipientes independentes", () => {
     const loja = within(await screen.findByRole("region", { name: "Comércio de Gundren" }));
     expect(loja.getByText(/Nenhuma mercadoria/)).toBeTruthy();
     expect(loja.getByRole("button", { name: "Adicionar item" })).toBeTruthy();
-    expect(loja.getByRole("button", { name: "Negociar" })).toBeTruthy();
+    expect(loja.getByRole("button", { name: "Comprar itens" })).toBeTruthy();
     expect(loja.getByText(/NPC: Gundren/)).toBeTruthy();
   });
 });

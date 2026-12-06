@@ -1,0 +1,93 @@
+/* Janelas de movimentação (venda, compra, transferência, distribuição de loot) e seleção múltipla nas listas. */
+.mov-janela { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.mov-sub { margin: 0; color: var(--text-2); font-size: 13px; }
+.mov-campo { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-2); }
+.mov-tabela { display: flex; flex-direction: column; min-width: 0; border-top: 1px solid var(--line); }
+.mov-corpo { max-height: min(46vh, 420px); overflow-y: auto; overflow-x: hidden; }
+.mov-cabeca, .mov-linha { display: grid; grid-template-columns: minmax(0, 1.5fr) auto 2rem; align-items: center; column-gap: 14px; }
+.mov-tabela.com-preco .mov-cabeca, .mov-tabela.com-preco .mov-linha { grid-template-columns: minmax(0, 1.4fr) auto auto 5.5rem 2rem; }
+.mov-cabeca { padding: 8px 2px; font-size: 13px; color: var(--text); border-bottom: 1px solid var(--line); }
+.mov-cabeca > span:nth-child(2) { text-align: center; }
+.mov-linha { padding: 8px 2px; border-bottom: 1px solid var(--line); }
+.mov-nome { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mov-nome > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.mov-nome strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.mov-nome small { color: var(--text-2); font-size: 12px; }
+.mov-nome .item-imagem { width: 36px; height: 36px; flex: none; border-radius: 6px; }
+.mov-nome .item-imagem img { width: 36px; height: 36px; object-fit: cover; }
+.mov-celula { display: flex; justify-content: center; }
+.mov-direita { text-align: right; justify-self: end; }
+.mov-subtotal { font-size: 14px; white-space: nowrap; }
+.mov-passo { display: inline-flex; align-items: center; gap: 4px; }
+.mov-passo input[type=number] { width: 3.2em; min-width: 0; padding: 4px 2px; text-align: center; background: transparent; border: 0; border-bottom: 1px solid transparent; color: var(--text); font: inherit; font-size: 14px; -moz-appearance: textfield; appearance: textfield; }
+.mov-passo input[type=number]::-webkit-outer-spin-button, .mov-passo input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.mov-passo input[type=number]:focus { border-bottom-color: var(--accent); outline: none; }
+.mov-celula .mov-passo input[type=number] { width: 3.6em; }
+.mov-mini { width: 26px; height: 26px; min-width: 26px; padding: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+.mov-mini:hover:not(:disabled) { background: var(--hover); }
+.mov-mini:disabled { opacity: .4; cursor: default; }
+.mov-moeda { width: auto !important; min-width: 0; padding: 2px 2px !important; border: 0 !important; background: transparent !important; font-size: 13px !important; }
+.mov-x { width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 6px; color: var(--text-2); cursor: pointer; }
+.mov-x:hover { background: var(--hover); color: var(--text); }
+.mov-rodape { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.mov-resumo { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.mov-resumo > div { display: flex; flex-direction: column; }
+.mov-resumo small { color: var(--text-2); font-size: 12px; }
+.mov-total { font-size: 1.15rem; font-weight: 700; color: var(--gold, #e0c070); text-align: right; overflow-wrap: anywhere; }
+.mov-pagar { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px !important; font-size: 14px !important; color: var(--text) !important; cursor: pointer; }
+.mov-pagar input { width: auto !important; margin: 0; }
+.mov-ajuda { margin: 0; font-size: 13px; color: var(--text-2); }
+
+/* celular: o item ocupa duas linhas (nome e remover; depois quantidade, preço e subtotal), sem rolagem horizontal */
+@media (max-width: 700px) {
+  .mov-cabeca { display: none; }
+  .mov-corpo { max-height: none; overflow: visible; }
+  .mov-linha, .mov-tabela.com-preco .mov-linha { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "nome nome remover" "qtd preco preco" "qtd sub sub"; row-gap: 6px; column-gap: 10px; align-items: center; }
+  .mov-nome { grid-area: nome; }
+  .mov-remover { grid-area: remover; }
+  .mov-linha > .mov-qtd { grid-area: qtd; justify-content: flex-start; }
+  .mov-linha > .mov-prc { grid-area: preco; justify-content: flex-start; }
+  .mov-subtotal { grid-area: sub; justify-self: start; }
+  .mov-mini { width: 32px; height: 32px; min-width: 32px; }
+  .mov-x { width: 36px; height: 36px; }
+}
+@media (max-width: 700px) { .mov-tabela:not(.com-preco) .mov-linha { grid-template-areas: "nome nome remover" "qtd qtd qtd"; } }
+
+/* seleção múltipla nas listas de origem */
+.sel-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--accent); border-radius: 9px; background: var(--panel); }
+.sel-barra .sel-contagem { font-size: 13px; font-weight: 600; margin-right: auto; }
+.sel-barra button { margin: 0; }
+.sel-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.sel-caixa { position: absolute; top: 5px; left: 5px; z-index: 2; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; margin: 0; }
+.sel-caixa input { width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: var(--accent); }
+.item-cartao.selecionado { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.ficha-itens.lista .item-cartao.com-selecao { padding-left: 96px; }
+.ficha-itens.lista .item-cartao.com-selecao .sel-caixa { top: 50%; transform: translateY(-50%); left: 4px; background: var(--panel); border-radius: 5px; }
+.ficha-itens.lista .item-cartao.com-selecao .item-imagem { left: 30px; }
+
+/* distribuição de loot */
+.dist-destino { min-width: 0; }
+.dist-destino select { width: 100%; padding: 5px 6px; font-size: 13px; }
+.dist-acoes { display: inline-flex; align-items: center; gap: 2px; }
+.dist-linha { grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr) auto; }
+.mov-tabela.dist .mov-cabeca, .mov-tabela.dist .mov-linha { grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr) auto; }
+.dist-opcoes { grid-column: 1 / -1; }
+.dist-moedas { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.dist-moedas h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; }
+.dist-moedas h3 span { color: var(--gold, #e0c070); font-weight: 600; }
+.dist-destinatarios { display: flex; flex-wrap: wrap; gap: 6px; }
+.dist-destinatarios label { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 5px !important; padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px !important; color: var(--text) !important; cursor: pointer; }
+.dist-destinatarios label input { width: auto !important; margin: 0; }
+.dist-destinatarios label.ativo { border-color: var(--accent); }
+.dist-partes { display: grid; gap: 6px; }
+.dist-parte { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+.dist-parte > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .mov-tabela.dist .mov-linha { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nome remover" "qtd qtd" "dest dest"; row-gap: 6px; }
+  .mov-tabela.dist .mov-linha > .dist-destino { grid-area: dest; }
+  .mov-tabela.dist .mov-linha > .mov-qtd { grid-area: qtd; }
+}
+.item-cartao { position: relative; }
+.sel-inline { display: inline-flex; align-items: center; margin: 0 6px 0 0; }
+.sel-inline input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.loot-linha.selecionado { outline: 1px solid var(--accent); border-radius: 6px; }

@@ -1,0 +1,126 @@
+// Banco local descartável (PGlite): movimentação em lote (0041): venda, compra, transferência, loot e coleta.
+import {readFileSync,readdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {PGlite} from '@electric-sql/pglite';
+import {beforeAll,afterAll,it,expect} from 'vitest';
+import {storageStub} from './stub-storage';
+const stub = `
+create role anon nologin; create role authenticated nologin;
+create schema auth;
+create table auth.users (id uuid primary key default gen_random_uuid(), email text);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
+grant usage on schema public to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on functions to anon, authenticated;
+` + storageStub;
+
+let db:PGlite,cid:string,npc:string,comprador:string,outro:string;
+const master='00000000-0000-4000-8000-000000000001', player='00000000-0000-4000-8000-000000000002';
+async function como<T>(who:string|null,f:()=>Promise<T>){
+ await db.exec(`set role ${who?'authenticated':'anon'}`);
+ await db.query("select set_config('request.jwt.claim.sub',$1,false)",[who??'']);
+ try{return await f();}finally{await db.exec('reset role');}
+}
+const rpc=(who:string|null,fn:string,...args:unknown[])=>como(who,async()=>(await db.query<{r:unknown}>(`select public.${fn}(${args.map((_,i)=>'$'+(i+1)).join(',')}) as r`,args)).rows[0].r);
+type Inv={items:{id:string;itemId:string;quantity:number;customName?:string}[];coins:Record<string,number>};
+const inv=(id:string)=>rpc(master,'codex_holder',cid,id) as Promise<Inv>;
+const op=(n:number)=>`00000000-0000-4000-8000-0000000005${String(n).padStart(2,'0')}`;
+const itens=JSON.stringify([{id:'a',itemId:'longsword',quantity:3},{id:'b',itemId:'potion-of-healing',quantity:5,customName:'Frasco azul'},{id:'c',itemId:'dagger',quantity:2}]);
+const lote=(who:string,de:string,para:string,linhas:unknown[],pagar:boolean,n:number)=>rpc(who,'codex_trade_batch',cid,de,para,JSON.stringify(linhas),pagar,op(n));
+let loja:string;
+beforeAll(async()=>{
+ db=new PGlite();await db.exec(stub);
+ for(const f of readdirSync(join(__dirname,'migrations')).filter(x=>x.endsWith('.sql')).sort())await db.exec(readFileSync(join(__dirname,'migrations',f),'utf8'));
+ await db.query('insert into auth.users(id,email) values($1,$2),($3,$4)',[master,'m@example.invalid',player,'p@example.invalid']);
+ cid=await rpc(master,'create_campaign','Teste','') as string;
+ await rpc(player,'join_campaign',await rpc(master,'create_invite',cid,10,7));
+ const dados=(category:string,title:string)=>JSON.stringify({category,systemId:'dnd5e-2014',title,description:[],fields:{},sheet:[]});
+ npc=await rpc(master,'codex_save',cid,null,0,dados('npc','Aldric')) as string;
+ comprador=await rpc(master,'codex_save',cid,null,0,dados('npc','Bruna')) as string;
+ outro=await rpc(master,'codex_save',cid,null,0,dados('npc','Caleb')) as string;
+ await rpc(master,'codex_npc_inventory_save',cid,comprador,0,'[]',JSON.stringify({gp:100}));
+ loja=await rpc(master,'codex_storage_save',cid,null,npc,'Balcão','estoque',null) as string;
+ await rpc(master,'codex_storage_content',cid,loja,1,itens,'{}',JSON.stringify({a:{v:15,u:'gp'}}));
+});
+afterAll(async()=>{await db?.close();});
+
+it('venda de vários itens sem pagamento: só os itens mudam; repetir o pedido não move de novo; jogador não opera',async()=>{
+ expect(await rpc(player,'codex_movement_capability')).toBe(true);
+ await expect(lote(player,loja,comprador,[{item:'a',quantity:1}],false,1)).rejects.toThrow(/sem_permissao/);
+ await lote(master,loja,comprador,[{item:'a',quantity:2,price:{v:15,u:'gp'}},{item:'b',quantity:1,price:{v:50,u:'gp'}}],false,2);
+ await lote(master,loja,comprador,[{item:'a',quantity:2,price:{v:15,u:'gp'}},{item:'b',quantity:1,price:{v:50,u:'gp'}}],false,2);   // resposta perdida
+ const c=await inv(comprador);
+ expect(c.coins.gp).toBe(100);                       // sem pagamento: nenhuma moeda se mexe
+ expect(c.items.map(i=>[i.itemId,i.quantity,i.customName])).toEqual([['longsword',2,undefined],['potion-of-healing',1,'Frasco azul']]);
+ expect((await inv(loja)).items.map(i=>[i.id,i.quantity])).toEqual([['a',1],['b',4],['c',2]]);
+ expect((await inv(npc)).coins.gp ?? 0).toBe(0);
+});
+
+it('venda com desconto automático: o comprador paga, o NPC do comércio recebe, tudo junto',async()=>{
+ await lote(master,loja,comprador,[{item:'a',quantity:1,price:{v:15,u:'gp'}},{item:'c',quantity:2,price:{v:2,u:'gp'}}],true,3);
+ expect((await inv(comprador)).coins.gp).toBe(81);   // 100 - 15 - 4
+ expect((await inv(npc)).coins.gp).toBe(19);
+ expect((await inv(loja)).items.map(i=>[i.id,i.quantity])).toEqual([['b',4]]);
+});
+
+it('saldo ou estoque insuficiente desfaz o lote inteiro (nenhuma linha parcial)',async()=>{
+ const antes=[await inv(loja),await inv(comprador),await inv(npc)];
+ await expect(lote(master,loja,comprador,[{item:'b',quantity:1,price:{v:1,u:'gp'}},{item:'b2',quantity:1,price:null}],true,4)).rejects.toThrow(/quantidade_insuficiente/);
+ await expect(lote(master,loja,comprador,[{item:'b',quantity:1,price:{v:1,u:'gp'}},{item:'b',quantity:1,price:null}],true,5)).rejects.toThrow(/operacao_invalida/);   // item repetido
+ await expect(lote(master,loja,comprador,[{item:'b',quantity:1,price:{v:1,u:'gp'}},{item:'b',quantity:9,price:null}],false,6)).rejects.toThrow();
+ await expect(lote(master,loja,comprador,[{item:'b',quantity:4,price:{v:5000,u:'gp'}}],true,7)).rejects.toThrow(/moedas_insuficientes/);
+ expect([await inv(loja),await inv(comprador),await inv(npc)]).toEqual(antes);
+ await lote(master,loja,comprador,[{item:'b',quantity:1,price:{v:1,u:'gp'}}],true,7);   // a mesma operação recusada pode ser refeita depois
+ expect((await inv(comprador)).coins.gp).toBe(80);
+});
+
+it('compra pelo comércio (inverso) e transferência: o comércio sem NPC usa as próprias moedas; sem ficha de NPC',async()=>{
+ const sem=await rpc(master,'codex_storage_save',cid,null,null,'Barraca','estoque',null) as string;
+ await rpc(master,'codex_storage_content',cid,sem,1,'[]',JSON.stringify({gp:30}),'{}');
+ const a=(await inv(comprador)).items.find(i=>i.itemId==='potion-of-healing')!;
+ await lote(master,comprador,sem,[{item:a.id,quantity:1,price:{v:10,u:'gp'}}],true,8);
+ expect((await inv(sem)).coins.gp).toBe(20);
+ expect((await inv(comprador)).coins.gp).toBe(90);
+ expect((await inv(sem)).items).toMatchObject([{itemId:'potion-of-healing',quantity:1,customName:'Frasco azul'}]);
+ const e=(await inv(comprador)).items.find(i=>i.itemId==='longsword')!;
+ await lote(master,comprador,outro,[{item:e.id,quantity:1,price:null}],false,9);   // transferência
+ expect((await inv(outro)).items).toMatchObject([{itemId:'longsword',quantity:1}]);
+});
+
+it('distribuição de loot e coleta de recipiente em lote: versão encadeada, atomicidade e repetição segura',async()=>{
+ const linhas=[
+  {id:'g|x',lootId:'x',origem:{tipo:'recompensa'},itemId:'dagger',nome:'Adaga',quantidade:3,coletada:0,distribuida:0},
+  {id:'g|m',lootId:'m',origem:{tipo:'recompensa'},moeda:'gp',nome:'Ouro',quantidade:10,coletada:0,distribuida:0}];
+ await db.query('insert into public.campaign_encounters(campaign_id,state,version) values($1,$2,1)',[cid,JSON.stringify({encontros:[{id:'e1',nome:'M',participantes:[],atual:{criaturas:[],loot:linhas}}]})]);
+ const ver=()=>db.query<{version:number}>('select version::int as version from public.campaign_encounters where campaign_id=$1',[cid]).then(r=>r.rows[0].version);
+ const entradas=[{line:'g|x',target:comprador,quantity:2,operation:op(20)},{line:'g|x',target:outro,quantity:1,operation:op(21)},{line:'g|m',target:comprador,quantity:4,operation:op(22)},{line:'g|m',target:outro,quantity:4,operation:op(23)}];
+ await expect(rpc(player,'codex_loot_deliver_batch',cid,'e1',JSON.stringify(entradas),1)).rejects.toThrow(/sem_permissao/);
+ await expect(rpc(master,'codex_loot_deliver_batch',cid,'e1',JSON.stringify(entradas),99)).rejects.toThrow(/conflito_de_encontro/);
+ const dag=async(id:string)=>(await inv(id)).items.filter(i=>i.itemId==='dagger').reduce((s,i)=>s+i.quantity,0);
+ const antes=[await dag(comprador),await dag(outro),(await inv(comprador)).coins.gp];
+ await rpc(master,'codex_loot_deliver_batch',cid,'e1',JSON.stringify(entradas),1);
+ expect([await dag(comprador),await dag(outro),(await inv(comprador)).coins.gp]).toEqual([antes[0]+2,antes[1]+1,antes[2]+4]);
+ expect(await ver()).toBe(5);
+ await rpc(master,'codex_loot_deliver_batch',cid,'e1',JSON.stringify(entradas),1);   // repetido: nada é entregue de novo
+ expect([await dag(comprador),await dag(outro)]).toEqual([antes[0]+2,antes[1]+1]);
+ // uma entrega que passa do disponível desfaz as anteriores do mesmo lote
+ const v=await ver(), ouro=(await inv(comprador)).coins.gp;
+ await expect(rpc(master,'codex_loot_deliver_batch',cid,'e1',JSON.stringify([{line:'g|m',target:comprador,quantity:1,operation:op(24)},{line:'g|m',target:outro,quantity:9,operation:op(25)}]),v)).rejects.toThrow(/quantidade_insuficiente/);
+ expect((await inv(comprador)).coins.gp).toBe(ouro);
+ expect(await ver()).toBe(v);
+ // coleta em lote de um recipiente do Compêndio
+ const rec=await rpc(master,'codex_storage_save',cid,null,null,'Baú','deposito',null) as string;
+ await rpc(master,'codex_storage_content',cid,rec,1,JSON.stringify([{id:'a',itemId:'longsword',quantity:3},{id:'b',itemId:'dagger',quantity:2}]),JSON.stringify({gp:10}),'{}');
+ const coleta=[{item:'a',quantity:2,operation:op(30),name:'Espada'},{item:'b',quantity:2,operation:op(31),name:'Adaga'},{coin:'gp',quantity:6,operation:op(32),name:'Ouro'}];
+ await expect(rpc(player,'codex_storage_loot_collect_batch',cid,rec,JSON.stringify(coleta),'e1',v)).rejects.toThrow(/sem_permissao/);
+ await rpc(master,'codex_storage_loot_collect_batch',cid,rec,JSON.stringify(coleta),'e1',v);
+ await rpc(master,'codex_storage_loot_collect_batch',cid,rec,JSON.stringify(coleta),'e1',v);   // repetido
+ const r=await inv(rec);
+ expect(r.items.map(i=>[i.id,i.quantity])).toEqual([['a',1]]);
+ expect(r.coins.gp).toBe(4);
+ const e=await db.query<{state:{encontros:{recompensas:unknown[]}[]}}>('select state from public.campaign_encounters where campaign_id=$1',[cid]).then(x=>x.rows[0].state);
+ expect(e.encontros[0].recompensas).toHaveLength(3);
+ await expect(rpc(master,'codex_storage_loot_collect_batch',cid,rec,JSON.stringify([{item:'a',quantity:1,operation:op(33),name:'x'},{item:'a',quantity:1,operation:op(34),name:'x'}]),'e1',await ver())).rejects.toThrow(/quantidade_insuficiente/);
+ expect((await inv(rec)).items.map(i=>[i.id,i.quantity])).toEqual([['a',1]]);   // a primeira linha do lote recusado também foi desfeita
+});

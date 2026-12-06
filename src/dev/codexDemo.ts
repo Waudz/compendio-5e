@@ -240,6 +240,47 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       };
       gravar(n.de, de, restante, moedasDe); gravar(n.para, para, recebido, moedasPara);
     },
+    movimentacao: async () => true,
+    negociarEmLote: async (cid, l) => {
+      check(); scope(cid);
+      // tudo ou nada: confere o lote inteiro antes de mover a primeira linha
+      const ler = (id: string) => { const d = depositosDemo().find((x) => x.id === id); return d ? { items: d.items, coins: d.coins as Record<string, number> } : { items: lerInv(id).items, coins: lerInv(id).coins as Record<string, number> }; };
+      const de = ler(l.de), para = ler(l.para), gasto: Record<string, number> = {};
+      if (new Set(l.linhas.map((x) => x.item)).size !== l.linhas.length || !l.linhas.length) throw Error("Operação inválida. Nada foi alterado.");
+      for (const x of l.linhas) {
+        const item = de.items.find((i) => i.id === x.item);
+        if (!item || item.quantity < x.quantidade) throw Error("Não há essa quantidade. Nada foi alterado.");
+        if (l.pagar && x.preco) gasto[x.preco.u] = (gasto[x.preco.u] ?? 0) + x.preco.v * x.quantidade;
+      }
+      for (const [u, v] of Object.entries(gasto)) if ((para.coins[u] ?? 0) < v) throw Error("Quem recebe não tem moedas suficientes. Nada foi alterado.");
+      for (const x of l.linhas) await api.negociar!(cid, { de: l.de, para: l.para, item: x.item, quantidade: x.quantidade, preco: l.pagar && x.preco && x.preco.v > 0 ? x.preco : null }, crypto.randomUUID());
+    },
+    distribuirLote: async (cid, p) => {
+      check(); scope(cid);
+      if (!encontros) throw Error("Este encontro não está salvo na campanha. Nada foi movido.");
+      const linha = await encontros.carregar(cid);
+      if (!linha.ok) throw Error(linha.mensagem);
+      // tudo ou nada: o total pedido de cada linha precisa caber no que resta
+      const pedido: Record<string, number> = {};
+      for (const e of p.entradas) pedido[e.linhaId] = (pedido[e.linhaId] ?? 0) + e.quantidade;
+      const loot = linha.data.valor.find((e) => e.id === p.encontroId)?.atual?.loot ?? [];
+      for (const [id, q] of Object.entries(pedido)) { const l = loot.find((x) => x.id === id); if (!l || q > l.quantidade - l.distribuida) throw Error("Não há mais essa quantidade neste loot. Nada foi movido."); }
+      let versao = p.versao, ultima = { encounterVersion: linha.data.versao };
+      for (const e of p.entradas) { ultima = await api.distribuirLoot!(cid, { encontroId: p.encontroId, linhaId: e.linhaId, destino: e.destino, quantidade: e.quantidade, mask: e.mask, operacao: e.operacao, versao }); versao = ultima.encounterVersion; }
+      return ultima;
+    },
+    coletarLoteDoDeposito: async (cid, id, entradas, encontro) => {
+      check(); scope(cid);
+      const d = depositosDemo().find((x) => x.id === id);
+      if (!d) throw Error("Este armazenamento não existe mais.");
+      for (const e of entradas) {
+        const tem = e.item ? d.items.find((i) => i.id === e.item)?.quantity ?? 0 : (d.coins as Record<string, number>)[e.moeda ?? ""] ?? 0;
+        if (tem < e.quantidade) throw Error("Não há essa quantidade. Nada foi alterado.");
+      }
+      let versao = encontro.versao, ultima = await api.coletarDoDeposito!(cid, id, entradas[0].item ? { item: entradas[0].item } : { moeda: entradas[0].moeda }, entradas[0].quantidade, entradas[0].operacao, { ...encontro, versao, nome: entradas[0].nome });
+      for (const e of entradas.slice(1)) { versao = ultima.encounterVersion; ultima = await api.coletarDoDeposito!(cid, id, e.item ? { item: e.item } : { moeda: e.moeda }, e.quantidade, e.operacao, { ...encontro, versao, nome: e.nome }); }
+      return ultima;
+    },
     inventarioNpc: async()=>true,
     lerInventarioNpc: async (cid, noteId) => { check(); scope(cid); return lerInv(noteId); },
     salvarInventarioNpc: async (cid, noteId, version, items, coins) => {

@@ -1,8 +1,8 @@
 // Armazenamentos do mestre (0033/0040): comércios (estoque à venda) e recipientes (baú, cofre, barril…).
 // Um armazenamento é um registro independente, com NPC e local opcionais; o NPC e o local leem as MESMAS linhas, então o estoque é um só.
 // Só o mestre. Item e dinheiro mudam juntos no servidor.
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, Images, Link2, Package, Pencil, Plus, Store, Tag, Trash2, Unlink } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ArrowLeftRight, HandCoins, Images, Link2, Package, Pencil, Plus, Store, Tag, Trash2, Unlink } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
 import { avisarConhecimento, EVENTO_CODEX, useCodexApi, useConhecimento } from "../compendio/conhecimento";
 import { ImagemRegistro } from "../compendio/VisaoRegistro";
@@ -18,6 +18,8 @@ import { itemDaGaleria } from "../itens/imagensDeItens";
 import { JanelaAdicionarItem } from "../itens/JanelaAdicionarItem";
 import { JanelaDeBase } from "../itens/SeletorBase";
 import { Quantidade } from "../itens/Entrega";
+import { JanelaMovimentacao, type LinhaMov, type ModoMov, type PedidoMov } from "../itens/Movimentacao";
+import { BarraDeSelecao, useSelecao } from "../itens/selecao";
 import { CartaoMoedas } from "../moedas/CartaoMoedas";
 import { MOEDAS, type ChaveMoeda } from "../moedas/moedas";
 import { useMoedasDaCampanha } from "../RegistrosContext";
@@ -31,6 +33,11 @@ import "./comercio.css";
 export type Preco = { v: number; u: ChaveMoeda };
 export type Deposito = { id: string; noteId: string | null; name: string; kind: "deposito" | "estoque"; locationId: string | null; items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; prices: Record<string, Preco>; version: number };
 export type Negocio = { de: string; para: string; item: string; quantidade: number; preco: Preco | null };
+/** Venda, compra ou transferência de várias linhas entre dois guardadores (0041). Sem `pagar`, só os itens mudam de mãos. */
+export type LoteDeNegocio = { de: string; para: string; pagar: boolean; linhas: { item: string; quantidade: number; preco: Preco | null }[] };
+/** Uma entrega de loot: linha do encontro, destinatário, quantidade e a máscara de identificação já decidida. */
+export type EntradaDeLoot = { linhaId: string; destino: string; quantidade: number; mask: import("./../compendio/conhecimento").Mascara | null; operacao: string };
+export type EntradaDeColeta = { item?: string; moeda?: string; quantidade: number; operacao: string; nome: string };
 /** Comércio = estoque à venda; recipiente = guarda itens e moedas sem finalidade comercial. Os nomes internos (`estoque`, `deposito`) não mudam. */
 export type Finalidade = Deposito["kind"];
 
@@ -155,8 +162,8 @@ function CartaoDeArmazenamento({ d, npc, local, onAbrir, acoes }: { d: Deposito;
 export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz: Armazenamentos; d: Deposito; emJanela?: boolean; onFechar?: () => void }) {
   const { api, cid, executar, erro, rev } = armz, itens = useConhecimento().items, nomeDe = useNomeDoItem(), comGaleria = useGaleriaDeItens(), { ativas } = useMoedasDaCampanha(cid);
   const [precificando, setPrecificando] = useState<ItemDeNpc>(), [base, setBase] = useState<string>(), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>();
-  const [negociando, setNegociando] = useState<{ item?: string }>(), [editando, setEditando] = useState(false), [moedasDoNpc, setMoedasDoNpc] = useState<InventarioDeNpc["coins"]>();
-  const comercio = d.kind === "estoque", npc = itens.find(x => x.id === d.noteId)?.title, local = itens.find(x => x.id === d.locationId)?.title;
+  const [movendo, setMovendo] = useState<{ modo: "venda" | "transferencia"; itens: string[] } | { modo: "compra" | "receber" }>(), [editando, setEditando] = useState(false), [moedasDoNpc, setMoedasDoNpc] = useState<InventarioDeNpc["coins"]>();
+  const sel = useSelecao(d.items.map(i => i.id)), comercio = d.kind === "estoque", npc = itens.find(x => x.id === d.noteId)?.title, local = itens.find(x => x.id === d.locationId)?.title;
   // com NPC responsável, o dinheiro do negócio é o dele (a venda cai no inventário do NPC); sem NPC, é o do próprio armazenamento
   useEffect(() => {
     let vivo = true; setMoedasDoNpc(undefined);
@@ -187,18 +194,22 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
         : <CartaoMoedas compacto carteira={d.coins} ativas={ativas} onDefinir={(k, n) => void gravar(d.items, d.prices, { ...d.coins, [k]: n })}/>}
     </div>
     <div className="row arm-acoes">
-      <button type="button" className="btn-secondary" onClick={() => setNegociando({})}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Negociar" : "Transferir"}</button>
+      <button type="button" className="btn-secondary" onClick={() => setMovendo({ modo: comercio ? "compra" : "receber" })}><HandCoins size={14} aria-hidden="true"/> {comercio ? "Comprar itens" : "Receber itens"}</button>
       <button type="button" className="btn-secondary" onClick={() => setAdicionando(true)}><Plus size={14} aria-hidden="true"/> Adicionar item</button>
     </div>
     {d.items.length === 0 ? <p className="muted" role="status">{comercio ? "Nenhuma mercadoria." : "Nenhum item."}</p>
-      : <ul className="ficha-itens lista">{d.items.map(i => <CartaoDoExemplar key={i.id} item={i} nome={nomeDe(i)} imagem={<ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
-        onAbrir={() => setPrecificando(i)} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : undefined}
+      : <>
+      <BarraDeSelecao sel={sel} total={d.items.length} vocabulo={comercio ? ["mercadoria", "mercadorias"] : ["item", "itens"]}>
+        <button type="button" className="btn-primary" onClick={() => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [...sel.marcados] })}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Vender" : "Transferir"}</button>
+      </BarraDeSelecao>
+      <ul className="ficha-itens lista">{d.items.map(i => <CartaoDoExemplar key={i.id} item={i} nome={nomeDe(i)} imagem={<ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
+        onAbrir={() => setPrecificando(i)} selecao={{ marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) }} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : undefined}
         acoes={[
-          { rotulo: comercio ? "Negociar" : "Transferir", icone: ArrowLeftRight, acao: () => setNegociando({ item: i.id }) },
+          { rotulo: comercio ? "Vender" : "Transferir", icone: ArrowLeftRight, acao: () => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [i.id] }) },
           { rotulo: comercio ? "Preço e quantidade" : "Quantidade", icone: Tag, acao: () => setPrecificando(i) },
           ...(comGaleria ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
           { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => { if (window.confirm(`Descartar ${nomeDe(i)}?`)) void gravar(d.items.filter(x => x.id !== i.id), d.prices); } },
-        ]}/>)}</ul>}
+        ]}/>)}</ul></>}
     {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${d.name}`} nomeDoCampo={`Adicionar item a ${d.name}`} onAdicionar={(id, rotulo) => { adicionar(id, rotulo); avisarSucesso(`Adicionado: ${rotulo}`); }} onFechar={() => setAdicionando(false)}/>}
     {imagens && d.items.find(x => x.id === imagens) && <JanelaDeImagensDoItem itemId={itemDaGaleria(d.items.find(x => x.id === imagens)!)} nome={nomeDe(d.items.find(x => x.id === imagens)!)} escolhida={d.items.find(x => x.id === imagens)!.imageId}
       onEscolher={id => void gravar(d.items.map(x => (x.id === imagens ? { ...x, imageId: id } : x)), d.prices)} onFechar={() => setImagens(undefined)}/>}
@@ -210,7 +221,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
         if (await gravar(d.items.map(x => (x.id === precificando.id ? { ...x, quantity } : x)), prices)) setPrecificando(undefined);
       }}/>}
     {editando && <JanelaDoArmazenamento armz={armz} d={d} finalidade={d.kind} onFechar={() => setEditando(false)}/>}
-    {negociando && <Negociar armz={armz} d={d} item={negociando.item} modo={comercio ? "negociar" : "transferir"} onFechar={() => { setNegociando(undefined); armz.ler(); }}/>}
+    {movendo && <Movimentar armz={armz} d={d} {...movendo} onFechar={() => setMovendo(undefined)} onConcluir={() => { setMovendo(undefined); sel.limpar(); armz.ler(); }}/>}
   </div>;
 }
 
@@ -300,51 +311,58 @@ function JanelaDePreco({ item, nome, atual, semPreco, onSalvar, onFechar }: { it
   </Modal>;
 }
 
-/** Compra, venda ou transferência entre o armazenamento (e o NPC dele) e qualquer personagem, numa só operação do servidor. */
-function Negociar({ armz, d, item: itemInicial, modo, onFechar }: { armz: Armazenamentos; d: Deposito; item?: string; modo: "negociar" | "transferir"; onFechar: () => void }) {
+/** Venda, compra, transferência e recebimento do armazenamento aberto: o mesmo fluxo para um item ou vários. O lado do armazenamento é o do contexto. */
+function Movimentar({ armz, d, onFechar, onConcluir, ...pedido }: { armz: Armazenamentos; d: Deposito; onFechar: () => void; onConcluir: () => void } & ({ modo: "venda" | "transferencia"; itens: string[] } | { modo: "compra" | "receber" })) {
   const { api, cid } = armz, identidades = useIdentidades(), nomeDe = useNomeDoItem(), npc = useConhecimento().items.find(x => x.id === d.noteId)?.title;
-  const [de, setDe] = useState(d.id), [item, setItem] = useState(itemInicial ?? ""), [para, setPara] = useState("");
-  const [lista, setLista] = useState<ItemDeNpc[]>(), [q, setQ] = useState("1"), [valor, setValor] = useState(""), [moeda, setMoeda] = useState<ChaveMoeda>("gp");
-  const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
-  const lados = [{ id: d.id, nome: d.name }, ...(d.noteId ? [{ id: d.noteId, nome: `${npc ?? "NPC"} (pessoal)` }] : [])];
-  const personagens = identidades.items.filter(p => p.id !== d.noteId);
-  const todos = [...lados, ...personagens.map(p => ({ id: p.id, nome: p.nome }))];
-  const doNpc = (id: string) => lados.some(l => l.id === id);
-  useEffect(() => {
-    let vivo = true; setLista(undefined); setErro("");
-    void api!.guardador!(cid!, de).then(r => { if (vivo) setLista(r.items); }, e => { if (vivo) { setLista([]); setErro(mensagem(e)); } });
-    return () => { vivo = false; };
-  }, [api, cid, de]);
-  const atual = lista?.find(i => i.id === item);
-  // o preço sugerido vem do estoque e, sem ele, do catálogo; entre os lugares do próprio NPC não há pagamento
-  useEffect(() => {
-    if (!atual) return;
-    const sugerido = modo === "transferir" ? null : (de === d.id ? d.prices[atual.id] : undefined) ?? precoDoCatalogo(atual.itemId);
-    setValor(sugerido ? String(sugerido.v) : ""); setMoeda(sugerido?.u ?? "gp"); setQ("1");
-  }, [atual?.id, de]);
-  const interno = doNpc(de) && doNpc(para), n = Number(q), semCobranca = modo === "transferir" || interno, preco = semCobranca ? null : lerPreco(valor, moeda);
-  const ok = !!atual && !!para && para !== de && Number.isInteger(n) && n >= 1 && n <= atual.quantity && preco !== undefined;
-  // a mesma operação só é repetida para o mesmo pedido: se a resposta se perder, nada é vendido duas vezes
-  const operacao = useRef({ pedido: "", id: "" });
-  const confirmar = async () => {
-    const pedido: Negocio = { de, para, item, quantidade: n, preco: preco && preco.v > 0 ? preco : null }, chave = JSON.stringify(pedido);
-    if (operacao.current.pedido !== chave) operacao.current = { pedido: chave, id: crypto.randomUUID() };
-    setOcupado(true); setErro("");
-    try { await api!.negociar!(cid!, pedido, operacao.current.id); avisarSucesso(pedido.preco ? "Negócio concluído." : "Item transferido."); avisarConhecimento(); onFechar(); }
-    catch (e) { setErro(mensagem(e)); }
-    finally { setOcupado(false); }
+  const [emLote, setEmLote] = useState(false), [vendedor, setVendedor] = useState<{ id: string; itens: ItemDeNpc[] }>();
+  useEffect(() => { let vivo = true; void (api?.movimentacao?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setEmLote(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
+  const personagens = identidades.items.filter(p => p.id !== d.noteId).map(p => ({ id: p.id, nome: p.nome }));
+  const lados = [...(d.noteId ? [{ id: d.noteId, nome: `${npc ?? "NPC"} (pessoal)` }] : []), ...personagens];
+  const entrando = pedido.modo === "compra" || pedido.modo === "receber";
+  if (entrando && !vendedor) return <EscolherDoPersonagem armz={armz} personagens={entrando && pedido.modo === "compra" ? personagens : lados} titulo={pedido.modo === "compra" ? "Comprar itens" : "Receber itens"} onContinuar={(id, itens) => setVendedor({ id, itens })} onFechar={onFechar}/>;
+  const modo: ModoMov = pedido.modo === "venda" ? "venda" : pedido.modo === "compra" ? "compra" : "transferencia";
+  const doArmazenamento = !entrando ? d.items.filter(i => (pedido as { itens: string[] }).itens.includes(i.id)) : [];
+  const origemItens = entrando ? vendedor!.itens : doArmazenamento;
+  const linhas: LinhaMov[] = origemItens.map(i => {
+    const sugerido = modo === "transferencia" ? undefined : (!entrando ? d.prices[i.id] : undefined) ?? precoDoCatalogo(i.itemId) ?? { v: 0, u: "gp" as ChaveMoeda };
+    return { chave: i.id, nome: nomeDe(i), imagem: <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>, disponivel: i.quantity, quantidade: 1, ...(sugerido ? { preco: sugerido } : {}) };
+  });
+  const quem = entrando ? vendedor!.id : undefined;
+  const confirmar = async (p: PedidoMov, operacao: string) => {
+    const de = entrando ? p.contraparte : d.id, para = entrando ? d.id : p.contraparte;
+    const preco = (x: PedidoMov["linhas"][number]) => (p.pagar && x.preco && x.preco.v > 0 ? x.preco : null);
+    if (emLote && api?.negociarEmLote) await api.negociarEmLote(cid!, { de, para, pagar: p.pagar, linhas: p.linhas.map(x => ({ item: x.chave, quantidade: x.quantidade, preco: x.preco })) }, operacao);
+    else { const x = p.linhas[0]; await api!.negociar!(cid!, { de, para, item: x.chave, quantidade: x.quantidade, preco: preco(x) }, operacao); }
+    avisarSucesso(modo === "transferencia" ? "Itens transferidos." : p.pagar ? "Negócio concluído." : "Itens entregues.");
+    avisarConhecimento(); onConcluir();
   };
-  const total = preco && preco.v > 0 ? { v: preco.v * (n || 0), u: preco.u } : null;
-  return <Modal titulo={modo === "negociar" ? "Negociar" : "Transferir"} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd"
-    acoes={<button type="button" className="btn-primary" disabled={!ok || ocupado} onClick={() => void confirmar()}>{ocupado ? "Gravando…" : "Confirmar"}</button>}>
-    <label>De<select value={de} onChange={e => { setDe(e.target.value); setItem(""); }}>{todos.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
-    <label>Item<select value={item} onChange={e => setItem(e.target.value)} disabled={!lista}><option value="">{lista && !lista.length ? "Nenhum item" : "Escolher…"}</option>{lista?.map(i => <option key={i.id} value={i.id}>{nomeDe(i)} (×{i.quantity})</option>)}</select></label>
-    <label>Para<select value={para} onChange={e => setPara(e.target.value)}><option value="">Escolher…</option>{todos.filter(p => p.id !== de).map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
-    {atual && atual.quantity > 1 && <div>Quantidade <Quantidade valor={q} onChange={setQ} max={atual.quantity}/></div>}
-    {!semCobranca && <>
-      <CampoDePreco valor={valor} moeda={moeda} onValor={setValor} onMoeda={setMoeda}/>
-      <p className="muted">{total ? `Total: ${textoDoPreco(total)}. Quem recebe o item paga a quem entrega.` : "Sem preço, a transferência é gratuita."}</p>
-    </>}
+  const nomeDoVendedor = personagens.find(x => x.id === quem)?.nome ?? lados.find(x => x.id === quem)?.nome;
+  return <JanelaMovimentacao modo={modo} origem={entrando ? nomeDoVendedor ?? "Inventário" : d.name} sentidoRotulo={entrando ? `${nomeDoVendedor ?? "Inventário"} → ${d.name}` : d.name}
+    contrapartes={entrando ? lados : modo === "venda" ? personagens : lados} contraparteInicial={quem} travada={entrando}
+    rotuloContraparte={modo === "venda" ? "Personagem" : modo === "compra" ? "Personagem vendedor" : entrando ? "De" : "Destinatário"}
+    linhas={linhas} emLote={emLote} onConfirmar={confirmar} onFechar={onFechar}/>;
+}
+
+/** Primeira etapa de comprar ou receber: escolher o personagem e marcar, no inventário dele, o que entra. */
+function EscolherDoPersonagem({ armz, personagens, titulo, onContinuar, onFechar }: { armz: Armazenamentos; personagens: { id: string; nome: string }[]; titulo: string; onContinuar: (id: string, itens: ItemDeNpc[]) => void; onFechar: () => void }) {
+  const { api, cid } = armz, nomeDe = useNomeDoItem(), [quem, setQuem] = useState(""), [lista, setLista] = useState<ItemDeNpc[]>(), [erro, setErro] = useState("");
+  useEffect(() => {
+    if (!quem) { setLista(undefined); return; }
+    let vivo = true; setLista(undefined); setErro("");
+    void api!.guardador!(cid!, quem).then(r => { if (vivo) setLista(r.items); }, e => { if (vivo) { setLista([]); setErro(mensagem(e)); } });
+    return () => { vivo = false; };
+  }, [api, cid, quem]);
+  const sel = useSelecao((lista ?? []).map(i => i.id));
+  return <Modal titulo={titulo} onFechar={onFechar} sistema="sistema-dnd" largura={640}
+    acoes={<><button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
+      <button type="button" className="btn-primary" disabled={sel.n === 0} onClick={() => onContinuar(quem, (lista ?? []).filter(i => sel.marcado(i.id)))}>Continuar{sel.n ? ` (${sel.n})` : ""}</button></>}>
+    <label>Personagem<select value={quem} onChange={e => setQuem(e.target.value)}><option value="">Escolher…</option>{personagens.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
+    {quem && !lista && <p role="status">Carregando o inventário…</p>}
+    {lista && (lista.length === 0 ? <p className="muted" role="status">Este inventário está vazio.</p> : <>
+      <BarraDeSelecao sel={sel} total={lista.length} vocabulo={["item", "itens"]}/>
+      <ul className="arm-escolha">{lista.map(i => <li key={i.id} className={sel.marcado(i.id) ? "selecionado" : ""}>
+        <label><input type="checkbox" checked={sel.marcado(i.id)} onChange={() => sel.alternar(i.id)} aria-label={`Selecionar ${nomeDe(i)}`}/>
+          <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/><span><strong>{nomeDe(i)}</strong><small>×{i.quantity}</small></span></label></li>)}</ul></>)}
     {erro && <Aviso erro t={erro}/>}
   </Modal>;
 }

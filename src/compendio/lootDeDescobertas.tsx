@@ -7,15 +7,11 @@ import { EscolherImagemDoExemplar } from '../itens/GaleriaDoItem';
 import { AtributosReais, Identificacao, PersonalizarAparencia, PreviaDoDestinatario, useAparencia } from '../itens/Entrega';
 import { DESCRICAO_NAO_IDENTIFICADO, nomeIdentificado, nomeNaoIdentificado } from '../itens/identificacao';
 import { useItensAbertos } from './dadosDaCampanha';
-import { useRef, useState } from 'react';
-import { useCampaigns } from '../CampaignsContext';
-import { Aviso } from '../Diario';
-import { avisarSucesso } from '../ui/aviso';
-import { avisarRegistros } from '../registrosStore';
+import { useState } from 'react';
 import { srdItem } from '../catalogue/srd-2014-items';
 import type { LinhaLoot } from '../loot';
 import type { ColetaNoEncontro } from '../npc/InventarioNpc';
-import { avisarConhecimento, useCodexApi, useConhecimento, type Conhecimento, type Mascara } from './conhecimento';
+import { useCodexApi, useConhecimento, type Conhecimento, type Mascara } from './conhecimento';
 import { useIdentidades } from './consulta';
 import { ehMagico, nomeAparentePadrao, useBancoDeItens } from './dadosDaCampanha';
 import { usePosses } from './PosseDaDescoberta';
@@ -41,17 +37,22 @@ export function useEntregaDeLoot(coleta: ColetaDoEncontro | undefined): boolean 
   return !!coleta && banco && !!api?.distribuirLoot;
 }
 
-export function DistribuirLoot({ linha, nome, quantidade, encontroId, coleta }: { linha: LinhaLoot; nome: string; /** Quantidade escolhida nesta entrega. */ quantidade: number; encontroId: string; coleta: ColetaDoEncontro }) {
-  const api = useCodexApi(), { active } = useCampaigns(), { items } = useConhecimento(), identidades = useIdentidades();
+/** Alvos de uma entrega de loot: os personagens e os NPCs da campanha. */
+export function useAlvosDeLoot() {
+  const { items } = useConhecimento(), identidades = useIdentidades();
+  const personagens = identidades.items.filter(p => p.situacao !== 'npc').map(p => ({ id: p.id, nome: p.nome }));
+  return { personagens, todos: [...personagens, ...items.filter(e => e.category === 'npc').map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` }))] };
+}
+
+/** O que a entrega de uma linha de loot pede além de destinatário e quantidade: identificação, base de item genérico, aparência e imagem
+ *  do exemplar. É a mesma regra de sempre; a janela de distribuição só a mostra uma vez por linha, ao lado das linhas dela. */
+export function useOpcoesDeEntrega(linha: LinhaLoot, nome: string, quantidade: number) {
+  const { items } = useConhecimento();
   const entry = linha.descobertaId ? items.find(e => e.id === linha.descobertaId) : undefined;
   const item = !linha.descobertaId && linha.itemId ? srdItem(linha.itemId) : undefined;
   // identificação é coisa de item mágico: documentos, objetos comuns e moedas nunca a pedem
   const magico = entry ? ehObjetoMagico(tipoDaDescoberta(entry)) : !!item && ehMagico(item);
-  const [destino, setDestino] = useState(''), [escolha, setEscolha] = useState<boolean>(), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState('');
-  // a mesma operação é repetida enquanto a mesma entrega não tiver resposta: o servidor não entrega duas vezes
-  const pendentes = useRef(new Map<string, string>());
-  const alvos = [...identidades.items.filter(p => p.situacao !== 'npc').map(p => ({ id: p.id, nome: p.nome })),
-    ...items.filter(e => e.category === 'npc').map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` }))];
+  const [escolha, setEscolha] = useState<boolean>();
   const semNome = magico && (escolha ?? !(entry?.visible && entry.revealed?.includes('name')));
   const abertos = useItensAbertos(), [escolhida, setBase] = useState(''), [aparencia, setAparencia] = useAparencia(), [imagemId, setImagemId] = useState<string>();
   const doCatalogo = !!item && !!linha.itemId && !!apresentacaoNaoIdentificada(linha.itemId);
@@ -60,35 +61,23 @@ export function DistribuirLoot({ linha, nome, quantidade, encontroId, coleta }: 
   const faltaBase = doCatalogo && precisaDeBase(linha.itemId!, base);
   const padrao = { nome: doCatalogo ? nomeNaoIdentificado(linha.itemId!, base) : nomeAparentePadrao(item?.nome ?? nome), descricao: doCatalogo ? DESCRICAO_NAO_IDENTIFICADO : '' };
   const aparente = aparencia.nome?.trim() || padrao.nome, descricao = aparencia.descricao ?? padrao.descricao;
-  const q = linha.descobertaId ? 1 : quantidade, cabe = Number.isInteger(q) && q >= 1 && q <= linha.quantidade - linha.distribuida && (!semNome || q <= 20);
-  const entregar = async () => {
-    if (!active || !destino || !cabe || faltaBase || !coleta.pronto || !api?.distribuirLoot) return;
-    setOcupado(true); setErro('');
-    const chave = `${linha.id}:${destino}:${q}:${linha.distribuida}`;
-    const operacao = pendentes.current.get(chave) ?? crypto.randomUUID();
-    pendentes.current.set(chave, operacao);
-    const mask: Mascara | null = doCatalogo
-      ? (semNome ? mascaraDe(linha.itemId!, { base, nome: aparente, descricao, comImagem: abertos }) : abertos ? somenteBase(linha.itemId!, base) : null)
-      : semNome ? { nome: aparente, ...(descricao.trim() ? { descricao: descricao.trim() } : {}), ...(item?.peso != null ? { peso: item.peso } : {}) } : null;
-    const envio: Mascara | null = imagemId && !linha.descobertaId ? { ...(mask ?? { nome: '', identificado: true }), imageId: imagemId } : mask;
-    try {
-      await api.distribuirLoot(active.campaign.id, { encontroId, linhaId: linha.id, destino, quantidade: q, mask: envio, operacao, versao: coleta.versao() });
-      pendentes.current.delete(chave); avisarRegistros(); avisarConhecimento(); avisarSucesso(`${nome} entregue a ${alvos.find(a => a.id === destino)?.nome ?? 'o destinatário'}.`);
-    } catch (e) { setErro(e instanceof Error ? e.message : 'Não foi possível distribuir. Nada foi movido.'); }
-    finally { await coleta.reler(); setOcupado(false); }
-  };
-  return <>
-    <select aria-label={`Destinatário de ${nome}`} value={destino} onChange={e => setDestino(e.target.value)}><option value="">Entregar a…</option>{alvos.map(a => <option key={a.id} value={a.id}>{a.nome}</option>)}</select>
-    {doCatalogo && !preparada && <SeletorBase itemId={linha.itemId!} valor={escolhida} onChange={setBase} rotulo={`Base de ${nome}`} vazio="Base…"/>}
-    {magico && <Identificacao oculto={semNome} onChange={setEscolha} nome={nome}/>}
-    <button type="button" className="btn-secondary" disabled={!destino || !cabe || faltaBase || ocupado || !coleta.pronto} aria-label={`Distribuir ${nome}`} onClick={() => void entregar()}>{ocupado ? 'Entregando…' : 'Distribuir'}</button>
-    {item && linha.itemId && <div className="entrega-loot">
-      <PreviaDoDestinatario itemId={linha.itemId} baseItemId={base || undefined} nome={semNome ? aparente : nomeIdentificado(linha.itemId, base || undefined) ?? nome} quantidade={q > 0 ? q : 1} oculto={semNome} comImagem={abertos}/>
-      {semNome && <PersonalizarAparencia padrao={padrao} valor={aparencia} onChange={setAparencia}/>}
-      {!linha.descobertaId && <EscolherImagemDoExemplar galeria={semNome ? base || 'aparencia-generica' : linha.itemId} nome={semNome ? aparente : nome} valor={imagemId} onChange={setImagemId}/>}
-      <AtributosReais itemId={linha.itemId} baseItemId={base || undefined}/>
-    </div>}
-    {!coleta.pronto && <small className="muted" role="status">Aguardando os encontros serem salvos.</small>}
-    {erro && <Aviso erro t={erro}/>}
-  </>;
+  const mask: Mascara | null = doCatalogo
+    ? (semNome ? mascaraDe(linha.itemId!, { base, nome: aparente, descricao, comImagem: abertos }) : abertos ? somenteBase(linha.itemId!, base) : null)
+    : semNome ? { nome: aparente, ...(descricao.trim() ? { descricao: descricao.trim() } : {}), ...(item?.peso != null ? { peso: item.peso } : {}) } : null;
+  const envio: Mascara | null = imagemId && !linha.descobertaId ? { ...(mask ?? { nome: '', identificado: true }), imageId: imagemId } : mask;
+  const tem = doCatalogo || magico || !!item;
+  const painel = tem ? <details className="entrega-secao dist-opcoes" open={faltaBase || semNome || undefined}>
+    <summary>Opções de entrega: {nome}{faltaBase ? ' (escolha a base)' : semNome ? ' (não identificado)' : ''}</summary>
+    <div className="entrega-loot">
+      {doCatalogo && !preparada && <SeletorBase itemId={linha.itemId!} valor={escolhida} onChange={setBase} rotulo={`Base de ${nome}`} vazio="Base…"/>}
+      {magico && <Identificacao oculto={semNome} onChange={setEscolha} nome={nome}/>}
+      {item && linha.itemId && <>
+        <PreviaDoDestinatario itemId={linha.itemId} baseItemId={base || undefined} nome={semNome ? aparente : nomeIdentificado(linha.itemId, base || undefined) ?? nome} quantidade={quantidade > 0 ? quantidade : 1} oculto={semNome} comImagem={abertos}/>
+        {semNome && <PersonalizarAparencia padrao={padrao} valor={aparencia} onChange={setAparencia}/>}
+        {!linha.descobertaId && <EscolherImagemDoExemplar galeria={semNome ? base || 'aparencia-generica' : linha.itemId} nome={semNome ? aparente : nome} valor={imagemId} onChange={setImagemId}/>}
+        <AtributosReais itemId={linha.itemId} baseItemId={base || undefined}/>
+      </>}
+    </div>
+  </details> : null;
+  return { envio, faltaBase, semNome, painel };
 }

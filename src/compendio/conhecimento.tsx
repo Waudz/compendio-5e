@@ -1,6 +1,6 @@
 /** Contrato da projeção autorizada. Nunca carrega notes/meta privados para filtrar no cliente. */
 import type { InventarioDeNpc, ItemDeNpc } from "../npc/InventarioNpc";
-import type { Deposito, Negocio } from "../npc/Comercio";
+import type { Deposito, EntradaDeColeta, EntradaDeLoot, LoteDeNegocio, Negocio } from "../npc/Comercio";
 import {
   createContext,
   useContext,
@@ -184,6 +184,11 @@ export interface CodexApi {
   excluirDeposito?(cid: string, id: string): Promise<void>;
   guardador?(cid: string, id: string): Promise<Pick<InventarioDeNpc, "items" | "coins">>;
   negociar?(cid: string, negocio: Negocio, operacao: string): Promise<void>;
+  /** 0041: venda, compra, transferência, distribuição de loot e coleta em lote, cada uma numa só transação. Falso enquanto não aplicada. */
+  movimentacao?(): Promise<boolean>;
+  negociarEmLote?(cid: string, lote: LoteDeNegocio, operacao: string): Promise<void>;
+  distribuirLote?(cid: string, pedido: { encontroId: string; entradas: EntradaDeLoot[]; versao: number }): Promise<{ encounterVersion: number }>;
+  coletarLoteDoDeposito?(cid: string, id: string, entradas: EntradaDeColeta[], encontro: { id: string; versao: number }): Promise<{ items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number }>;
   inventarioNpc?(): Promise<boolean>;
   lerInventarioNpc?(cid: string, noteId: string): Promise<InventarioDeNpc>;
   salvarInventarioNpc?(cid: string, noteId: string, version: number, items: InventarioDeNpc["items"], coins: InventarioDeNpc["coins"]): Promise<InventarioDeNpc>;
@@ -387,6 +392,20 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     conteudoDoDeposito: async (cid, d, items, prices) => conferirComercio(await client.rpc("codex_storage_content", { p_campaign: cid, p_storage: d.id, p_version: d.version, p_items: items, p_coins: d.coins, p_prices: prices })),
     excluirDeposito: async (cid, id) => conferirComercio(await client.rpc("codex_storage_remove", { p_campaign: cid, p_storage: id })),
     guardador: async (cid, id) => { const r = await client.rpc("codex_holder", { p_campaign: cid, p_id: id }); conferirComercio(r); return r.data as Pick<InventarioDeNpc, "items" | "coins">; },
+    movimentacao: async () => { const r = await client.rpc("codex_movement_capability"); return !r.error && r.data === true; },
+    negociarEmLote: async (cid, l, operacao) => conferirComercio(await client.rpc("codex_trade_batch", { p_campaign: cid, p_from: l.de, p_to: l.para, p_lines: l.linhas.map(x => ({ item: x.item, quantity: x.quantidade, price: x.preco })), p_pay: l.pagar, p_operation: operacao })),
+    distribuirLote: async (cid, p) => {
+      const r = await client.rpc("codex_loot_deliver_batch", { p_campaign: cid, p_encounter: p.encontroId, p_entries: p.entradas.map(e => ({ line: e.linhaId, target: e.destino, quantity: e.quantidade, mask: e.mask, operation: e.operacao })), p_encounter_version: p.versao });
+      const recusa = RECUSAS_LOOT.find(([c]) => ((r.error as { message?: string } | null)?.message ?? "").includes(c))?.[1];
+      if (recusa) throw Error(recusa);
+      gravacao0027(r);
+      return conferir(r) as { encounterVersion: number };
+    },
+    coletarLoteDoDeposito: async (cid, id, entradas, encontro) => {
+      const r = await client.rpc("codex_storage_loot_collect_batch", { p_campaign: cid, p_storage: id, p_entries: entradas.map(e => ({ item: e.item ?? null, coin: e.moeda ?? null, quantity: e.quantidade, operation: e.operacao, name: e.nome })), p_encounter: encontro.id, p_encounter_version: encontro.versao });
+      conferirComercio(r);
+      return r.data as { items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number };
+    },
     negociar: async (cid, n, operacao) => conferirComercio(await client.rpc("codex_trade", { p_campaign: cid, p_from: n.de, p_to: n.para, p_item: n.item, p_quantity: n.quantidade, p_price: n.preco, p_operation: operacao })),
     inventarioNpc: async () => { const r = await client.rpc("codex_npc_inventory_capability"); return !r.error && r.data === true; },
     lerInventarioNpc: async (cid, noteId) => {
