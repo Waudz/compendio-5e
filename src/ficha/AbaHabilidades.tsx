@@ -49,10 +49,11 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, onOpenCo
     onClick={() => onChange(comEstado(draft, { favoritos: marcado ? estado.favoritos.filter(x => x !== chave) : [...estado.favoritos, chave] }))}><Star size={15} aria-hidden="true" fill={marcado ? "currentColor" : "none"}/></button>; };
   type Entrada = { chave: string; nome: string; acao: TipoAcao | null; cartao: ReactNode };
   const ataques: Entrada[] = [
-    ...stats.attacks.map((a, i): Entrada => { const arma = dadosDaArma(a.id), dano = `${formulaDano(a.damage, a.damageBonus)}${arma?.tipo ? ` ${arma.tipo}` : ""}`; return { chave: `ataque:${a.id}`, nome: a.name, acao: "acao", cartao: <Linha key={a.id + i} rotulo={`Ataque: ${a.name}`} titulo={a.name} resumo={`${sinal(a.bonus + ataqueTemp)} para atingir · ${dano}`} acao="acao" favorito={favorito(`ataque:${a.id}`, a.name)}>
-      <RolagensDeAtaque nome={a.name} ataque={{ bonus: a.bonus + ataqueTemp, dano: [...(a.damage !== "—" ? [{ parcelas: [{ formula: formulaDano(a.damage, a.damageBonus), tipo: arma?.tipo ?? "" }] }] : []), ...(arma?.duasMaos ? [{ parcelas: [{ formula: formulaDano(arma.duasMaos, a.damageBonus), tipo: arma.tipo }], condicao: "com duas mãos" }] : [])] }}/>
+    ...stats.attacks.map((a, i): Entrada => { const arma = dadosDaArma(a.id), tipoDoDano = a.tipo ?? arma?.tipo, dano = `${formulaDano(a.damage, a.damageBonus)}${tipoDoDano ? ` ${tipoDoDano}` : ""}`; return { chave: `ataque:${a.id}`, nome: a.name, acao: "acao", cartao: <Linha key={a.id + i} rotulo={`Ataque: ${a.name}`} titulo={a.name} resumo={`${sinal(a.bonus + ataqueTemp)} para atingir · ${dano}`} acao="acao" favorito={favorito(`ataque:${a.id}`, a.name)}>
+      <RolagensDeAtaque nome={a.name} ataque={{ bonus: a.bonus + ataqueTemp, dano: [...(a.damage !== "—" ? [{ parcelas: [{ formula: formulaDano(a.damage, a.damageBonus), tipo: tipoDoDano ?? "" }] }] : []), ...(arma?.duasMaos ? [{ parcelas: [{ formula: formulaDano(arma.duasMaos, a.damageBonus), tipo: arma.tipo }], condicao: "com duas mãos" }] : [])] }}/>
       <ul className="ficha-valores"><li>Ataque {sinal(a.bonus + ataqueTemp)}</li><li>Dano {dano}</li>{arma?.duasMaos && <li>{formulaDano(arma.duasMaos, a.damageBonus)} com duas mãos</li>}{arma?.alcance && <li>Alcance {arma.alcance}</li>}</ul>
       {arma && arma.propriedades.length > 0 && <p className="muted">{arma.propriedades.join(", ")}</p>}
+      {a.notas && <p className="muted">{a.notas}</p>}
       {!a.proficient && <p className="muted">Sem proficiência com esta arma.</p>}
       {a.heavyDisadvantage && <p className="muted">Arma pesada: desvantagem para tamanho Pequeno.</p>}
     </Linha> }; }),
@@ -96,8 +97,9 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, onOpenCo
       {semFiltro && <NovoAtaque draft={draft} estado={estado} onChange={onChange}/>}
     </section> : semFiltro && <NovoAtaque draft={draft} estado={estado} onChange={onChange}/>}
 
-    {semFiltro && recursos.length > 0 && <section className="ficha-bloco" aria-label="Recursos de classe">
+    {semFiltro && (recursos.length > 0 || stats.classValues.length > 0) && <section className="ficha-bloco" aria-label="Recursos de classe">
       <h2>Recursos de classe</h2>
+      {stats.classValues.length > 0 && <ul className="ficha-fontes" aria-label="Valores de classe">{stats.classValues.map(v => <li key={v.chave} title={v.detalhe}><span><small>{v.rotulo}</small><strong>{v.valor}</strong></span></li>)}</ul>}
       <ul className="hab-recursos">{recursos.map(id => <li key={id}><span><strong>{resourceLabel2014(id)}</strong><small>Volta no descanso {recargaDe(id, draft.classId, draft.level)}</small></span>{usos(id)}</li>)}</ul>
     </section>}
 

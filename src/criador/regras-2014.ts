@@ -1,5 +1,6 @@
 /** Regras de personagem versionadas; não publica nem altera o catálogo geral. */
 import snapshot from './data/character-2014.json';
+import { ataqueDesarmado, valoresDeClasse } from './valoresDeClasse';
 import type {
   CharacterCatalog,
   CharacterDraft,
@@ -1290,7 +1291,7 @@ export function statistics2014(d: CharacterDraft) {
     )
       skills[id] =
         modifier(sheet.abilities[abilities[id]]) + Math.ceil(prof / 2);
-  const attacks = equipped
+  const attacksArmas = equipped
     .filter((i) => i.arma)
     .map((i) => {
       const w = i.arma!,
@@ -1316,8 +1317,18 @@ export function statistics2014(d: CharacterDraft) {
         proficient,
         heavyDisadvantage:
           race2014(d).race.size === 'Small' && w.propriedades.includes('heavy'),
+        tipo: undefined as string | undefined,
+        notas: undefined as string | undefined,
       };
     });
+  // ataque desarmado: todo personagem o tem, sem precisar equipar nada (monge: Artes Marciais)
+  const especifica = (class2014(d).data.levels[d.level - 1]?.classSpecific ?? undefined) as Record<string, unknown> | undefined;
+  const desarmado = ataqueDesarmado(sheet.abilities, prof, d.classId, d.level, especifica);
+  const attacks = [...attacksArmas, {
+    id: 'unarmed', name: desarmado.nome, bonus: desarmado.bonus, damage: desarmado.dado, damageBonus: desarmado.bonusDano, proficient: true, heavyDisadvantage: false,
+    tipo: desarmado.tipo + (desarmado.magico ? ' (mágico)' : '') as string | undefined,
+    notas: (desarmado.artesMarciais ? 'Artes Marciais: usa Força ou Destreza (o maior) e o dado de Artes Marciais.' : 'Sem dado: 1 de dano contundente mais o modificador de Força.') as string | undefined,
+  }];
   let feet = race2014(d).race.speed;
   if (
     d.classId === 'barbarian' &&
@@ -1363,6 +1374,7 @@ export function statistics2014(d: CharacterDraft) {
         : physical
           ? Math.ceil(prof / 2)
           : 0),
+    classValues: valoresDeClasse(d.classId, d.level, sheet.abilities, prof, especifica),
     spellDc: cast ? 8 + prof + modifier(sheet.abilities[cast.ability]) : null,
     spellAttack: cast ? prof + modifier(sheet.abilities[cast.ability]) : null,
     speed: feet * 0.3,
