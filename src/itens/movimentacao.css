@@ -4,10 +4,10 @@
 .mov-campo { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-2); }
 .mov-tabela { display: flex; flex-direction: column; min-width: 0; border-top: 1px solid var(--line); }
 .mov-corpo { max-height: min(46vh, 420px); overflow-y: auto; overflow-x: hidden; }
-.mov-cabeca, .mov-linha { display: grid; grid-template-columns: minmax(0, 1.5fr) auto 2rem; align-items: center; column-gap: 14px; }
-.mov-tabela.com-preco .mov-cabeca, .mov-tabela.com-preco .mov-linha { grid-template-columns: minmax(0, 1.4fr) auto auto 5.5rem 2rem; }
-.mov-cabeca { padding: 8px 2px; font-size: 13px; color: var(--text); border-bottom: 1px solid var(--line); }
-.mov-cabeca > span:nth-child(2) { text-align: center; }
+.mov-cabeca, .mov-linha { display: grid; grid-template-columns: minmax(0, 1fr) 7.9rem 2rem; align-items: center; column-gap: 12px; }
+.mov-tabela.com-preco .mov-cabeca, .mov-tabela.com-preco .mov-linha { grid-template-columns: minmax(0, 1fr) 7.9rem 12rem 5.6rem 2rem; }
+.mov-cabeca { padding: 8px 2px; font-size: 12.5px; color: var(--text-2); border-bottom: 1px solid var(--line); }
+.mov-centro { text-align: center; }
 .mov-linha { padding: 8px 2px; border-bottom: 1px solid var(--line); }
 .mov-nome { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mov-nome > span:last-child { display: flex; flex-direction: column; min-width: 0; }
@@ -15,18 +15,19 @@
 .mov-nome small { color: var(--text-2); font-size: 12px; }
 .mov-nome .item-imagem { width: 36px; height: 36px; flex: none; border-radius: 6px; }
 .mov-nome .item-imagem img { width: 36px; height: 36px; object-fit: cover; }
-.mov-celula { display: flex; justify-content: center; }
+.mov-celula { display: flex; justify-content: center; align-items: center; }
+.mov-rot { display: none; }
 .mov-direita { text-align: right; justify-self: end; }
-.mov-subtotal { font-size: 14px; white-space: nowrap; }
+.mov-subtotal { font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mov-passo { display: inline-flex; align-items: center; gap: 4px; }
-.mov-passo input[type=number] { width: 3.2em; min-width: 0; padding: 4px 2px; text-align: center; background: transparent; border: 0; border-bottom: 1px solid transparent; color: var(--text); font: inherit; font-size: 14px; -moz-appearance: textfield; appearance: textfield; }
+.mov-passo input[type=number] { width: 3.4em; min-width: 0; height: 28px; padding: 0 4px; margin: 0; text-align: center; background: var(--bg, transparent); border: 1px solid var(--line); border-radius: 6px; color: var(--text); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
 .mov-passo input[type=number]::-webkit-outer-spin-button, .mov-passo input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.mov-passo input[type=number]:focus { border-bottom-color: var(--accent); outline: none; }
-.mov-celula .mov-passo input[type=number] { width: 3.6em; }
-.mov-mini { width: 26px; height: 26px; min-width: 26px; padding: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+.mov-passo input[type=number]:focus { border-color: var(--accent); outline: none; }
+.mov-prc .mov-passo input[type=number] { width: 4.2em; }
+.mov-mini { width: 28px; height: 28px; min-width: 28px; padding: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; flex: none; }
 .mov-mini:hover:not(:disabled) { background: var(--hover); }
 .mov-mini:disabled { opacity: .4; cursor: default; }
-.mov-moeda { width: auto !important; min-width: 0; padding: 2px 2px !important; border: 0 !important; background: transparent !important; font-size: 13px !important; }
+.mov-moeda { width: auto !important; min-width: 0; height: 28px; padding: 0 2px !important; margin: 0 !important; border: 0 !important; background: transparent !important; font-size: 13px !important; }
 .mov-x { width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 6px; color: var(--text-2); cursor: pointer; }
 .mov-x:hover { background: var(--hover); color: var(--text); }
 .mov-rodape { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
@@ -38,17 +39,22 @@
 .mov-pagar input { width: auto !important; margin: 0; }
 .mov-ajuda { margin: 0; font-size: 13px; color: var(--text-2); }
 
-/* celular: o item ocupa duas linhas (nome e remover; depois quantidade, preço e subtotal), sem rolagem horizontal */
+/* celular: nome e remover; rótulos acima de quantidade e preço; subtotal à direita; sem rolagem horizontal */
 @media (max-width: 700px) {
   .mov-cabeca { display: none; }
   .mov-corpo { max-height: none; overflow: visible; }
-  .mov-linha, .mov-tabela.com-preco .mov-linha { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "nome nome remover" "qtd preco preco" "qtd sub sub"; row-gap: 6px; column-gap: 10px; align-items: center; }
+  .mov-linha, .mov-tabela.com-preco .mov-linha { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "nome nome remover" "qtd preco preco" "sub sub sub"; row-gap: 8px; column-gap: 12px; align-items: end; }
   .mov-nome { grid-area: nome; }
   .mov-remover { grid-area: remover; }
-  .mov-linha > .mov-qtd { grid-area: qtd; justify-content: flex-start; }
-  .mov-linha > .mov-prc { grid-area: preco; justify-content: flex-start; }
-  .mov-subtotal { grid-area: sub; justify-self: start; }
+  .mov-celula { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .mov-rot { display: block; font-size: 11.5px; color: var(--text-2); }
+  .mov-linha > .mov-qtd { grid-area: qtd; }
+  .mov-linha > .mov-prc { grid-area: preco; justify-self: end; align-items: flex-end; }
+  .mov-subtotal { grid-area: sub; justify-self: end; font-weight: 600; }
+  .mov-subtotal .mov-rot { display: inline; font-weight: 400; }
   .mov-mini { width: 32px; height: 32px; min-width: 32px; }
+  .mov-passo input[type=number] { height: 32px; }
+  .mov-moeda { height: 32px; }
   .mov-x { width: 36px; height: 36px; }
 }
 @media (max-width: 700px) { .mov-tabela:not(.com-preco) .mov-linha { grid-template-areas: "nome nome remover" "qtd qtd qtd"; } }

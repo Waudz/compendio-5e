@@ -53,16 +53,16 @@ export function TabelaDeMovimentacao({ linhas, comPreco, onMudar, onRemover, voc
   linhas: LinhaMov[]; comPreco: boolean; onMudar: (chave: string, parte: Partial<LinhaMov>) => void; onRemover: (chave: string) => void; vocabulo?: string;
 }) {
   return <div className={"mov-tabela" + (comPreco ? " com-preco" : "")} role="table" aria-label="Itens da operação">
-    <div className="mov-cabeca" role="row"><span role="columnheader">{vocabulo === "mercadoria" ? "Mercadoria" : "Item"}</span><span role="columnheader">Quantidade</span>{comPreco && <><span role="columnheader">Preço unit.</span><span role="columnheader" className="mov-direita">Subtotal</span></>}<span role="columnheader" className="sr-only">Remover</span></div>
+    <div className="mov-cabeca" role="row"><span role="columnheader">{vocabulo === "mercadoria" ? "Mercadoria" : "Item"}</span><span role="columnheader" className="mov-centro">Quantidade</span>{comPreco && <><span role="columnheader" className="mov-centro">Preço unit.</span><span role="columnheader" className="mov-direita">Subtotal</span></>}<span role="columnheader" className="sr-only">Remover</span></div>
     <div className="mov-corpo">{linhas.map(l => {
       const sub = l.preco ? { v: l.preco.v * l.quantidade, u: l.preco.u } : null;
       return <div key={l.chave} className="mov-linha" role="row">
         <span className="mov-nome" role="cell">{l.imagem}<span><strong title={l.nome}>{l.nome}</strong><small>{l.disponivel} {l.disponivel === 1 ? "disponível" : "disponíveis"}</small></span></span>
-        <span className="mov-celula mov-qtd" role="cell"><Passo valor={l.quantidade} min={1} max={l.disponivel} rotulo={`Quantidade de ${l.nome}`} onChange={n => onMudar(l.chave, { quantidade: n })}/></span>
+        <span className="mov-celula mov-qtd" role="cell"><small className="mov-rot" aria-hidden="true">Quantidade</small><Passo valor={l.quantidade} min={1} max={l.disponivel} rotulo={`Quantidade de ${l.nome}`} onChange={n => onMudar(l.chave, { quantidade: n })}/></span>
         {comPreco && l.preco && <>
-          <span className="mov-celula mov-prc" role="cell"><Passo valor={l.preco.v} min={0} max={PRECO_MAXIMO} rotulo={`Preço unitário de ${l.nome}`} onChange={v => onMudar(l.chave, { preco: { ...l.preco!, v } })}
+          <span className="mov-celula mov-prc" role="cell"><small className="mov-rot" aria-hidden="true">Preço unit.</small><Passo valor={l.preco.v} min={0} max={PRECO_MAXIMO} rotulo={`Preço unitário de ${l.nome}`} onChange={v => onMudar(l.chave, { preco: { ...l.preco!, v } })}
             filho={<SeletorDeMoeda valor={l.preco.u} rotulo={`Moeda de ${l.nome}`} onChange={u => onMudar(l.chave, { preco: { ...l.preco!, u } })}/>}/></span>
-          <span className="mov-subtotal mov-direita" role="cell" aria-label={`Subtotal de ${l.nome}`}>{sub && sub.v > 0 ? textoDoValor(sub) : "Grátis"}</span>
+          <span className="mov-subtotal mov-direita" role="cell" aria-label={`Subtotal de ${l.nome}`}><small className="mov-rot" aria-hidden="true">Subtotal </small>{sub && sub.v > 0 ? textoDoValor(sub) : "Grátis"}</span>
         </>}
         <span className="mov-remover" role="cell"><button type="button" className="mov-x" aria-label={`Retirar ${l.nome} da operação`} title="Retirar da operação" onClick={() => onRemover(l.chave)}><X size={15} aria-hidden="true"/></button></span>
       </div>;
@@ -103,7 +103,7 @@ export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInic
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível concluir. Nada foi alterado."); }
     finally { setOcupado(false); }
   };
-  return <Modal titulo={t.titulo} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={comPreco ? 860 : 720}
+  return <Modal titulo={t.titulo} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={comPreco ? 760 : 620}
     acoes={<><button type="button" className="btn-secondary" disabled={ocupado} onClick={onFechar}>Cancelar</button>
       <button type="button" className="btn-primary" disabled={!ok || ocupado} onClick={() => void confirmar()}>{ocupado ? t.ocupado : t.confirmar}</button></>}>
     <div className="mov-janela">
