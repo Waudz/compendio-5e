@@ -1,5 +1,5 @@
 // Layout da Iniciativa medido no navegador: controles de turno no extremo direito do PAINEL e categorias sem rolagem horizontal.
-import { test, expect, openDemo, navigate, expectNoHorizontalOverflow } from './fixtures';
+import { test, expect, openDemo, navigate, expectNoHorizontalOverflow, abrirBusca } from './fixtures';
 import type { Page } from '@playwright/test';
 
 async function medirControles(page: Page) {
@@ -44,9 +44,9 @@ async function medirCategorias(page: Page) {
 
 async function preparar(page: Page) {
   await openDemo(page); await navigate(page, 'Iniciativa');
+  await abrirBusca(page);
   await page.getByLabel('Buscar combatentes', { exact: true }).fill('goblin');
   await page.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
-  await page.getByLabel('Buscar combatentes', { exact: true }).press('Escape');
 }
 
 test('controles de turno no extremo direito e categorias sem rolagem na largura da janela', async ({ page }, info) => {

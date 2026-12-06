@@ -1,9 +1,10 @@
 import { expectFaixaGeometry, expectTurnControls } from './faixa-geometry';
-import { test, expect, openDemo, navigate, expectNoHorizontalOverflow, escolherCategoria } from './fixtures';
+import { test, expect, openDemo, navigate, expectNoHorizontalOverflow, escolherCategoria, abrirBusca } from './fixtures';
 
 test('próximo turno conserva posição com nomes longos; busca única inclui personagens reais do demo', async ({ page }, info) => {
  await openDemo(page); await navigate(page, 'Iniciativa');
  await expect(page.getByRole('form', { name: 'Adicionar combatente' })).toHaveCount(0);
+ await abrirBusca(page);
  await page.getByLabel('Buscar combatentes').fill('Lydia');
  await expect(page.getByRole('button', { name: 'Adicionar Lydia Valenmoor (personagem)', exact: true })).toBeVisible();
  await page.screenshot({ path: info.outputPath('busca-unica.png') });
@@ -60,11 +61,11 @@ test('faixa fixa cobre as bordas e usa controles compactos em meia tela', async 
  test.skip((page.viewportSize()?.width ?? 0) < 1024, 'Divisão real no desktop.');
  await openDemo(page); await navigate(page, 'Iniciativa');
  for (let i = 0; i < 8; i++) {
+   await abrirBusca(page);
    await page.getByLabel('Buscar combatentes').fill('goblin');
    await page.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
  }
  await expect(page.getByRole('group', { name: 'Combatentes' }).locator('.ini-item')).toHaveCount(8);
- await page.getByLabel('Buscar combatentes').press('Escape');
  await page.getByRole('tab', { name: /^Iniciativa/ }).click({ button: 'right' });
  await page.getByRole('menuitem', { name: 'Abrir em nova coluna à direita', exact: true }).click();
  await expectFaixaGeometry(page); await expectTurnControls(page);
@@ -86,10 +87,10 @@ test('faixa fixa cobre as bordas e usa controles compactos em meia tela', async 
 test('retratos ampliados ficam separados e turno centralizado ao avançar e voltar', async ({ page }, info) => {
  await openDemo(page); await navigate(page, 'Iniciativa');
  for (let i = 0; i < 5; i++) {
+   await abrirBusca(page);
    await page.getByLabel('Buscar combatentes').fill('goblin');
    await page.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
  }
- await page.getByLabel('Buscar combatentes').press('Escape');
  await expectFaixaGeometry(page); await expectTurnControls(page);
  await page.screenshot({ path: info.outputPath('retratos-ampliados.png') });
  const next = page.getByRole('button', { name: 'Próximo turno', exact: true });

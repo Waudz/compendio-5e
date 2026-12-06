@@ -2,7 +2,7 @@
 // PV, temporários e condições, em tempo real e depois de recarregar. As políticas reais do banco são testadas em `supabase/` e no CI com
 // Supabase isolado; aqui se prova a interface de ponta a ponta.
 import { test, expect, navigate, abaDaFicha, acaoDoItem, expectNoHorizontalOverflow, evidence, isMobile, gerenciarPersonagens } from './helpers';
-import { campaignName } from '../fixtures';
+import { abrirBusca, campaignName } from '../fixtures';
 import type { Page } from '@playwright/test';
 
 const CAMPANHA = '11111111-1111-4111-8111-111111111111';
@@ -47,6 +47,7 @@ test('ficha e iniciativa são o mesmo estado: dano, cura, temporários e condiç
   await abrir(mestre, 'mestre');
   await navigate(mestre, 'Início');
   await mestre.getByRole('button', { name: /Iniciativa/ }).first().click();
+  await abrirBusca(mestre);
   const busca = mestre.getByLabel('Buscar combatentes');
   await mestre.getByRole('group', { name: 'Fontes de combatentes' }).getByRole('button', { name: 'Personagens' }).click();
   await busca.focus();

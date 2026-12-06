@@ -1,5 +1,5 @@
 import { expectFaixaGeometry, expectTurnControls } from './faixa-geometry';
-import { test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria } from './fixtures';
+import { test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria, abrirBusca } from './fixtures';
 
 test('cinco goblins: líder individual, envio 4+1 e reinserção ferida persistente', async ({ page }, info) => {
   await page.goto('?demo=mestre&nuvem=1');
@@ -35,6 +35,7 @@ test('cinco goblins: líder individual, envio 4+1 e reinserção ferida persiste
   await expect(page.getByLabel('PV de Líder goblin', { exact: true })).toHaveText('PV 20/20');
   const enviar = async () => {
     await escolherCategoria(page, 'Encontros preparados');
+    await abrirBusca(page);
     await page.getByLabel('Buscar combatentes', { exact: true }).fill('QA cinco goblins');
     await page.getByRole('button', { name: 'Selecionar encontro QA cinco goblins', exact: true }).click();
     const d = page.getByRole('dialog', { name: 'Adicionar encontro preparado', exact: true });
@@ -80,6 +81,7 @@ test('iniciativa permanece utilizável com o painel dividido e abre ficha comple
   await page.goto('?demo=mestre&nuvem=1');
   await expect(page.getByRole('heading', { name: campaignName, exact: true })).toBeVisible();
   await navigate(page, 'Iniciativa');
+  await abrirBusca(page);
   await page.getByLabel('Buscar combatentes', { exact: true }).fill('goblin');
   await page.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
   // Divisão pedida explicitamente; nenhum clique normal deve criar um grupo.

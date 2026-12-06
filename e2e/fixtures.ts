@@ -77,8 +77,15 @@ export async function expectNoHorizontalOverflow(page: Page) {
   }), { message: 'A página não deve ultrapassar horizontalmente a janela' }).toBeLessThanOrEqual(1);
 }
 
+/** A busca de combatentes começa recolhida (e recolhe de novo ao adicionar um combatente): abre quando preciso. */
+export async function abrirBusca(page: Page) {
+  const abrir = page.getByRole('button', { name: 'Adicionar combatentes', exact: true });
+  if (await abrir.count()) await abrir.click();
+}
+
 /** Escolhe uma categoria de combatentes: direto se estiver na barra; pelo menu "Mais categorias" quando o painel é estreito. */
 export async function escolherCategoria(page: Page, nome: string) {
+  await abrirBusca(page);
   const barra = page.getByRole('group', { name: 'Fontes de combatentes', exact: true });
   const direto = barra.locator(':scope > .barra-item', { hasText: nome });
   const mais = barra.getByRole('button', { name: /^Mais categorias/ });
