@@ -78,7 +78,7 @@ function EditarCampanha({ id, capa, onOpen, fechar, sujo, aoSujar }: { id: strin
   </dialog>;
 }
 
-export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent }: { campaignId: string; isMaster: boolean; fonte?: FonteDiario; onOpenContent: (s: TabSpec) => void }) {
+export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, onOpen }: { campaignId: string; isMaster: boolean; fonte?: FonteDiario; onOpenContent: (s: TabSpec) => void; onOpen?: (s: TabSpec, mode?: NavMode) => void }) {
   const papel = isMaster ? "mestre" : "jogador", { aoClicarDireito } = useAbrirEmAba();
   const v = useVersaoRegistros();   // recarrega a prévia quando o Diário muda
   const st = useFonte(`${campaignId}|${papel}|${v}`, fonte ? () => fonte.maisRecente(campaignId, papel) : null);
@@ -97,7 +97,9 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent }: { c
         <button className="btn-link" onClick={() => onOpenContent({ kind: "documento", ref: e.id, title: e.titulo })} onContextMenu={ev => aoClicarDireito(ev, { kind: "documento", ref: e.id, title: e.titulo })}>Ver registro completo</button></article>;
     }
   }
-  return <section className="home-sec" aria-label="Diário"><h2><ScrollText size={16} aria-hidden="true"/> Diário</h2>{corpo}</section>;
+  const todo: TabSpec = { kind: "secao", ref: "diario", title: "Diário" };
+  return <section className="home-sec" aria-label="Diário"><h2><ScrollText size={16} aria-hidden="true"/> Diário</h2>{corpo}
+    {st && st.s === "ok" && <button type="button" className="btn-link home-diario-todo" onClick={() => (onOpen ?? onOpenContent)(todo)}>Ver todo o Diário</button>}</section>;
 }
 
 export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false }: { campaignId: string; fonte?: FonteAventureiros; onOpenContent: (s: TabSpec) => void; mestre?: boolean }) {
@@ -142,7 +144,7 @@ export function CampaignHome({ id, onOpen, onOpenContent, diario, aventureiros }
     <p className={descricao ? "home-desc" : "home-desc muted"}>{descricao || "Sem descrição."}</p>
     <Aventureiros campaignId={id} fonte={aventureiros ?? fonteAv ?? undefined} onOpenContent={onOpenContent} mestre={isMaster}/>
     <div className="home-columns">
-      <DiarioPrevia campaignId={id} isMaster={isMaster} fonte={diarioFonte} onOpenContent={onOpenContent}/>
+      <DiarioPrevia campaignId={id} isMaster={isMaster} fonte={diarioFonte} onOpenContent={onOpenContent} onOpen={onOpen}/>
       <div className="home-people">{!editing && <CampaignPanel id={id} onOpen={onOpen} embedded readOnly={isMaster}/>}</div>
     </div>
     {isMaster && editing && <EditarCampanha id={id} capa={capa} onOpen={onOpen} fechar={() => setEditing(false)} sujo={formSujo} aoSujar={setFormSujo}/>}

@@ -1,6 +1,6 @@
 // Diário: lista de registros de sessão (mestre: rascunhos e publicados; jogador: só publicados) e página de cada registro.
 // A mesma página (`RegistroPagina`) edita as cenas do Planejamento. O Diário é redigido manualmente pelo mestre; nada é resumido nem publicado sozinho.
-import { Eye, EyeOff, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, ListOrdered, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BlocosComReferencias, semReferencias, useCitaveis } from "./compendio/referencias";
 import { normalizar } from "./catalogue/nucleo/busca";
@@ -78,6 +78,25 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     {excluindo && <Confirmar titulo="Excluir registro" texto={`Excluir "${excluindo.title}" do Diário?`} acao="Excluir" perigo onFechar={() => setExcluindo(undefined)}
       fazer={async () => { const x = await api.remove(excluindo.id); if (!x.ok) setErro(x.error); else { publicarExclusao(excluindo.id, ""); setTentativa(n => n + 1); } }}/>}
   </div>;
+}
+
+/** Entradas anterior/seguinte e volta à lista: a mesma leitura no desktop e no celular, só as que a pessoa pode ver. */
+function NavegacaoDoDiario({ atual, campaignId, mestre, onOpenContent }: { atual: string; campaignId: string; mestre: boolean; onOpenContent: (s: TabSpec) => void }) {
+  const api = useRegistros(), v = useVersaoRegistros();
+  const [lista, setLista] = useState<Registro[] | null>(null);
+  useEffect(() => {
+    if (!api) return; let vivo = true;
+    api.list(campaignId, "diary").then(r => { if (vivo && r.ok) setLista(ordenarDiario(r.data).filter(x => mestre || publicado(x))); });
+    return () => { vivo = false; };
+  }, [api, campaignId, mestre, v]);
+  if (!lista || lista.length < 2) return lista ? <nav className="diario-nav" aria-label="Navegação do Diário"><button type="button" className="btn-secondary" onClick={() => onOpenContent({ kind: "secao", ref: "diario", title: "Diário" })}><ListOrdered size={15} aria-hidden="true"/> Todas as entradas</button></nav> : null;
+  const i = lista.findIndex(x => x.id === atual), mais = i > 0 ? lista[i - 1] : undefined, menos = i >= 0 && i < lista.length - 1 ? lista[i + 1] : undefined;
+  const abrir = (r: Registro) => onOpenContent({ kind: "documento", ref: r.id, title: r.title });
+  return <nav className="diario-nav" aria-label="Navegação do Diário">
+    <button type="button" className="btn-secondary" disabled={!menos} onClick={() => menos && abrir(menos)} title={menos?.title}><ChevronLeft size={15} aria-hidden="true"/> Entrada anterior</button>
+    <button type="button" className="btn-secondary" onClick={() => onOpenContent({ kind: "secao", ref: "diario", title: "Diário" })}><ListOrdered size={15} aria-hidden="true"/> Todas as entradas</button>
+    <button type="button" className="btn-secondary" disabled={!mais} onClick={() => mais && abrir(mais)} title={mais?.title}>Entrada seguinte <ChevronRight size={15} aria-hidden="true"/></button>
+  </nav>;
 }
 
 const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
@@ -167,6 +186,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
       <h1>{reg.title}</h1>{d && <time className="muted">{d}</time>}
       <div className="registro-corpo leitura-confortavel"><BlocosComReferencias blocos={reg.content} onAbrir={onOpenContent}/></div>
       {msg && <Aviso erro={!msg.ok} t={msg.t}/>}
+      {onOpenContent && <NavegacaoDoDiario atual={reg.id} campaignId={reg.campaignId} mestre={mestre} onOpenContent={onOpenContent}/>}
       {onOpenContent && <VinculosDoDiario diaryId={reg.id} onOpenContent={onOpenContent}/>}
       {confirmar && <Confirmar titulo="Excluir registro" texto={`Excluir "${reg.title}" do Diário?`} acao="Excluir" perigo fazer={excluir} onFechar={() => setConfirmar(false)}/>}
     </div>;

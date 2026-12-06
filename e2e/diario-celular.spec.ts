@@ -1,0 +1,65 @@
+// Diário: todas as entradas permitidas abrem pela lista, pela página inicial e pela navegação entre entradas, no desktop e no celular.
+import { test, expect, openDemo, navigate, expectNoHorizontalOverflow } from './fixtures';
+
+async function criarEntradas(page: import('@playwright/test').Page, titulos: string[], publicar: boolean[]) {
+  for (let i = 0; i < titulos.length; i++) {
+    await navigate(page, 'Diário');
+    await page.getByRole('button', { name: /Novo registro/ }).click();
+    await page.getByLabel('Título', { exact: true }).fill(titulos[i]);
+    if (publicar[i]) await page.getByRole('button', { name: 'Publicar', exact: true }).click();
+    await page.getByRole('button', { name: 'Concluir edição' }).click();
+    await expect(page.getByRole('heading', { name: titulos[i] })).toBeVisible();
+  }
+}
+
+test('mestre cria 5 entradas (4 publicadas, 1 rascunho); a lista, a página inicial e a navegação abrem todas', async ({ page }) => {
+  await openDemo(page);
+  const novos = ['Teste A', 'Teste B', 'Teste C', 'Teste D', 'Teste Rascunho'];
+  await criarEntradas(page, novos, [true, true, true, true, false]);
+  await navigate(page, 'Diário');
+  await expectNoHorizontalOverflow(page);
+  const itens = page.locator('.registro-item:visible');
+  await expect(itens.first()).toBeVisible();
+  const n = await itens.count();
+  expect(n).toBeGreaterThanOrEqual(8);
+  for (let i = 0; i < n; i++) {
+    await navigate(page, 'Diário');
+    await page.locator('.registro-item:visible').nth(i).click();
+    await expect(page.locator('.registro.diario h1:visible')).toBeVisible();
+  }
+  // entre entradas e de volta à lista
+  await navigate(page, 'Diário');
+  await page.locator('.registro-item:visible').first().click();
+  const titulo1 = await page.locator('.registro.diario h1:visible').textContent();
+  await page.getByRole('button', { name: /Entrada anterior/ }).click();
+  await expect(page.locator('.registro.diario h1:visible')).not.toHaveText(titulo1!);
+  await page.getByRole('button', { name: /Entrada seguinte/ }).click();
+  await expect(page.locator('.registro.diario h1:visible')).toHaveText(titulo1!);
+  await page.getByRole('button', { name: 'Todas as entradas' }).click();
+  await expect(page.locator('.registro-item:visible').first()).toBeVisible();
+  // pela página inicial
+  await navigate(page, 'Início');
+  await page.getByRole('region', { name: 'Diário', exact: true }).getByRole('button', { name: 'Ver todo o Diário' }).click();
+  await expect(page.locator('.registro-item:visible')).toHaveCount(n);
+  // persiste após recarregar
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /./ }).first()).toBeVisible();
+  await navigate(page, 'Diário');
+  await expect(page.locator('.registro-item:visible')).toHaveCount(n);
+});
+
+test('jogador: só vê entradas publicadas e abre todas, pela lista e pela página inicial', async ({ page }) => {
+  await openDemo(page, 'jogador');
+  await page.getByRole('region', { name: 'Diário', exact: true }).getByRole('button', { name: 'Ver todo o Diário' }).click();
+  const itens = page.locator('.registro-item:visible');
+  await expect(itens.first()).toBeVisible();
+  await expect(page.locator('.registro-item:visible .badge')).toHaveCount(0);
+  const n = await itens.count();
+  for (let i = 0; i < n; i++) {
+    await navigate(page, 'Diário');
+    await page.locator('.registro-item:visible').nth(i).click();
+    await expect(page.locator('.registro.diario h1:visible')).toBeVisible();
+    await expect(page.getByText('RASCUNHO')).toHaveCount(0);
+  }
+  await expectNoHorizontalOverflow(page);
+});
