@@ -1,6 +1,6 @@
 // Menu de reticências compartilhado: as ações de um item num só lugar, sempre na mesma posição.
 import { MoreVertical, type LucideIcon } from "lucide-react";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useFecharMenu } from "../useFecharMenu";
 import "./ui.css";
 
@@ -10,18 +10,23 @@ export function MenuDeAcoes({ rotulo, acoes, titulo }: { rotulo: string; acoes: 
   const [aberto, setAberto] = useState(false);
   const menu = useRef<HTMLDivElement | null>(null), gatilho = useRef<HTMLButtonElement>(null);
   useFecharMenu(aberto, menu, gatilho, () => setAberto(false));
+  // a lista é fixa: rolar a página ou a janela a fecha em vez de deixá-la solta
+  useEffect(() => { if (!aberto) return; const fechar = (e: Event) => { if (!menu.current?.contains(e.target as Node)) setAberto(false); }; window.addEventListener("scroll", fechar, true); return () => window.removeEventListener("scroll", fechar, true); }, [aberto]);
   if (!acoes.length) return null;
   return <span className="menu-acoes">
     <button ref={gatilho} type="button" className="menu-acoes-gatilho" aria-label={rotulo} title={rotulo} aria-haspopup="menu" aria-expanded={aberto} onClick={() => setAberto(a => !a)}><MoreVertical size={16} aria-hidden="true"/></button>
     {aberto && <div ref={el => {
       menu.current = el;
       if (!el) return;
-      // abre para o lado em que cabe: nunca fica cortado pela borda do painel
-      const caixa = el.getBoundingClientRect(), painel = (el.closest(".content") ?? document.documentElement).getBoundingClientRect();
-      if (caixa.width && caixa.left < painel.left) { el.style.right = "auto"; el.style.left = "0"; }
-      // perto do fim da tela (no celular, atrás da barra inferior), abre para cima quando lá houver espaço
-      const fundo = window.innerHeight - (window.matchMedia?.("(max-width:700px)").matches ? 70 : 0), topo = gatilho.current?.getBoundingClientRect().top ?? 0;
-      if (caixa.height && caixa.bottom > fundo && topo - caixa.height - 60 > 0) { el.style.top = "auto"; el.style.bottom = "calc(100% + 4px)"; }
+      // posição fixa em relação ao gatilho: nenhum contêiner com rolagem ou overflow (janelas, cartões, painéis) corta ou cria barras
+      const movel = window.matchMedia?.("(max-width:700px)").matches;
+      if (movel || !gatilho.current) return;
+      const g = gatilho.current.getBoundingClientRect(), caixa = el.getBoundingClientRect(), margem = 8;
+      el.style.position = "fixed";
+      el.style.right = "auto"; el.style.bottom = "auto";
+      el.style.left = `${Math.max(margem, Math.min(g.right - caixa.width, window.innerWidth - caixa.width - margem))}px`;
+      const abaixo = g.bottom + 4, cabeAbaixo = abaixo + caixa.height <= window.innerHeight - margem;
+      el.style.top = `${cabeAbaixo ? abaixo : Math.max(margem, g.top - caixa.height - 4)}px`;
     }} className="menu-acoes-lista" role="menu" aria-label={rotulo}>
       {titulo && <p className="menu-acoes-titulo" aria-hidden="true">{titulo}</p>}
       {acoes.map((a, i) => <Fragment key={a.rotulo}>{a.separa && i > 0 && <hr/>}<button type="button" role="menuitem" className={a.perigo ? "perigo" : ""} disabled={a.desabilitada} title={a.desabilitada ? a.motivo : undefined}

@@ -19,7 +19,7 @@ export type CriaturaAtual = { id: string; participanteId: string; nome: string; 
 /** Estado atual (jogo em andamento), separado da configuração original (`participantes`). A entrega de loot/recipientes acrescenta aqui os campos de itens. */
 export type SituacaoAtual = { criaturas: CriaturaAtual[]; loot?: LinhaLoot[] };
 /** Configuração original = nome, descrição e `participantes`; estado atual = `estado` e `atual`. Jogar nunca altera a configuração original. */
-export type Encontro = { id: string; nome: string; descricao?: string; participantes: ParticipanteEncontro[]; recompensas?: ItemLoot[]; recipientes?: Recipiente[]; estado?: EstadoEncontro; atual?: SituacaoAtual; selecao?: string[]; /** Só no envio à Iniciativa (nunca gravado): iniciativa escolhida de cada criatura, por id. */ iniciativas?: Record<string, number> };
+export type Encontro = { id: string; nome: string; descricao?: string; participantes: ParticipanteEncontro[]; recompensas?: ItemLoot[]; recipientes?: Recipiente[]; /** Recipientes cadastrados no Compêndio (ids de `codex_storages`): só a referência fica aqui, o conteúdo continua no recipiente original. */ armazenamentos?: string[]; estado?: EstadoEncontro; atual?: SituacaoAtual; selecao?: string[]; /** Só no envio à Iniciativa (nunca gravado): iniciativa escolhida de cada criatura, por id. */ iniciativas?: Record<string, number> };
 
 export const combateVazio = (): EstadoCombate => ({ combatentes: [], turno: null, rodada: 1 });
 export const novoId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
@@ -188,7 +188,7 @@ export function definirDescricao(enc: Encontro, descricao: string): Encontro {
   const d = textoOpc(descricao, 2000); return d ? { ...resto, descricao: d } : resto;
 }
 /** Cópia independente (novos ids) com nome "… (cópia)". */
-export const duplicarEncontro = (enc: Encontro): Encontro => ({ id: novoId(), nome: `${enc.nome} (cópia)`.slice(0, 80), ...(enc.descricao ? { descricao: enc.descricao } : {}), ...(enc.recompensas?.length ? { recompensas: semDescobertas(enc.recompensas).map(i => ({ ...i })) } : {}), ...(enc.recipientes?.length ? { recipientes: enc.recipientes.map(r => ({ ...r, id: novoId(), itens: semDescobertas(r.itens).map(i => ({ ...i })) })) } : {}), participantes: enc.participantes.map(p => ({ ...participanteSemDescobertas(structuredClone(p)), id: novoId() })) });
+export const duplicarEncontro = (enc: Encontro): Encontro => ({ id: novoId(), nome: `${enc.nome} (cópia)`.slice(0, 80), ...(enc.descricao ? { descricao: enc.descricao } : {}), ...(enc.recompensas?.length ? { recompensas: semDescobertas(enc.recompensas).map(i => ({ ...i })) } : {}), ...(enc.recipientes?.length ? { recipientes: enc.recipientes.map(r => ({ ...r, id: novoId(), itens: semDescobertas(r.itens).map(i => ({ ...i })) })) } : {}), ...(enc.armazenamentos?.length ? { armazenamentos: [...enc.armazenamentos] } : {}), participantes: enc.participantes.map(p => ({ ...participanteSemDescobertas(structuredClone(p)), id: novoId() })) });
 export function renomearEncontro(enc: Encontro, nome: string): Encontro { const n = nome.trim(); return n && n.length <= 80 ? { ...enc, nome: n } : enc; }
 /** Configuração efetiva de uma instância; o número permanece estável dentro do grupo. */
 export function configurarCriatura(p: ParticipanteEncontro, n: number): PersonalizacaoCriatura {
@@ -297,6 +297,8 @@ function lerAtual(v: unknown): SituacaoAtual | undefined {
   const loot = lerLinhasLoot(v.loot);
   return { criaturas, ...(loot ? { loot } : {}) };
 }
+/** Ids de recipientes do Compêndio ligados ao encontro: só texto curto e sem repetição. */
+const lerArmazenamentos = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && x.length > 0 && x.length <= 64))].slice(0, 30) : []);
 export function lerEncontros(bruto: string | null): Encontro[] {
   if (bruto === null) return [];
   const v: unknown = JSON.parse(bruto);
@@ -305,7 +307,7 @@ export function lerEncontros(bruto: string | null): Encontro[] {
     if (!obj(e) || typeof e.id !== "string" || typeof e.nome !== "string" || !Array.isArray(e.participantes)) throw new Error("encontro inválido");
     const estado = estadosEncontro.includes(e.estado as string) ? (e.estado as EstadoEncontro) : undefined, atual = lerAtual(e.atual);
     const recompensas = lerItensLoot(e.recompensas), recipientes = lerRecipientes(e.recipientes);
-    return { id: e.id, nome: e.nome, ...(recompensas?.length ? { recompensas } : {}), ...(recipientes?.length ? { recipientes } : {}), ...(estado ? { estado } : {}), ...(atual ? { atual } : {}), ...(textoOpc(e.descricao, 2000) ? { descricao: textoOpc(e.descricao, 2000) } : {}), participantes: e.participantes.map((p): ParticipanteEncontro => {
+    return { id: e.id, nome: e.nome, ...(recompensas?.length ? { recompensas } : {}), ...(recipientes?.length ? { recipientes } : {}), ...(lerArmazenamentos(e.armazenamentos).length ? { armazenamentos: lerArmazenamentos(e.armazenamentos) } : {}), ...(estado ? { estado } : {}), ...(atual ? { atual } : {}), ...(textoOpc(e.descricao, 2000) ? { descricao: textoOpc(e.descricao, 2000) } : {}), participantes: e.participantes.map((p): ParticipanteEncontro => {
       if (!obj(p) || typeof p.id !== "string" || typeof p.nome !== "string" || typeof p.quantidade !== "number" || !Number.isSafeInteger(p.quantidade) || p.quantidade < 1 || p.quantidade > 50) throw new Error("participante inválido");
       if (p.pv !== undefined && (typeof p.pv !== "number" || !Number.isSafeInteger(p.pv) || p.pv < 1)) throw new Error("PV inválido");
       return { ...(lerIndividuais(p.individuais) ? { individuais: lerIndividuais(p.individuais) } : {}), id: p.id, nome: p.nome, quantidade: p.quantidade, ...(typeof p.pv === "number" && p.pv > 0 ? { pv: p.pv } : {}), ...(lerItensLoot(p.loot)?.length ? { loot: lerItensLoot(p.loot) } : {}), ...(typeof p.ca === "number" && Number.isSafeInteger(p.ca) && p.ca > 0 && p.ca <= 40 ? { ca: p.ca } : {}), ...(textoOpc(p.notas, 500) ? { notas: textoOpc(p.notas, 500) } : {}), ...(lerRef(p.ref) ? { ref: lerRef(p.ref) } : {}) };

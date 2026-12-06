@@ -1,8 +1,11 @@
-// Depósitos, estoque e comércio de um NPC (0033). Só o mestre. Item e dinheiro mudam juntos no servidor.
+// Armazenamentos do mestre (0033/0040): comércios (estoque à venda) e recipientes (baú, cofre, barril…).
+// Um armazenamento é um registro independente, com NPC e local opcionais; o NPC e o local leem as MESMAS linhas, então o estoque é um só.
+// Só o mestre. Item e dinheiro mudam juntos no servidor.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, Images, Pencil, Plus, Tag, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Images, Link2, Package, Pencil, Plus, Store, Tag, Trash2, Unlink } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
 import { avisarConhecimento, EVENTO_CODEX, useCodexApi, useConhecimento } from "../compendio/conhecimento";
+import { ImagemRegistro } from "../compendio/VisaoRegistro";
 import { useExemplares } from "../compendio/exemplares";
 import { useIdentidades } from "../compendio/consulta";
 import { useDocumentoDoExemplar } from "../documentos/Leitor";
@@ -12,11 +15,14 @@ import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaDeImagensDoItem, useGaleriaDeItens } from "../itens/GaleriaDoItem";
 import { itemDaGaleria } from "../itens/imagensDeItens";
-import { PesquisaDeItens } from "../itens/PesquisaDeItens";
+import { JanelaAdicionarItem } from "../itens/JanelaAdicionarItem";
 import { JanelaDeBase } from "../itens/SeletorBase";
 import { Quantidade } from "../itens/Entrega";
+import { CartaoMoedas } from "../moedas/CartaoMoedas";
 import { MOEDAS, type ChaveMoeda } from "../moedas/moedas";
+import { useMoedasDaCampanha } from "../RegistrosContext";
 import { Modal } from "../ui/Modal";
+import { MenuDeAcoes, type AcaoDeMenu } from "../ui/MenuDeAcoes";
 import { avisarSucesso } from "../ui/aviso";
 import { Aviso } from "../Diario";
 import type { ItemDeNpc, InventarioDeNpc } from "./InventarioNpc";
@@ -25,101 +31,255 @@ import "./comercio.css";
 export type Preco = { v: number; u: ChaveMoeda };
 export type Deposito = { id: string; noteId: string | null; name: string; kind: "deposito" | "estoque"; locationId: string | null; items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; prices: Record<string, Preco>; version: number };
 export type Negocio = { de: string; para: string; item: string; quantidade: number; preco: Preco | null };
+/** Comércio = estoque à venda; recipiente = guarda itens e moedas sem finalidade comercial. Os nomes internos (`estoque`, `deposito`) não mudam. */
+export type Finalidade = Deposito["kind"];
 
 const SIGLA: Record<ChaveMoeda, string> = { cp: "pc", sp: "pp", ep: "pe", gp: "po", pp: "pl" };
 export const textoDoPreco = (p?: Preco | null) => (p ? `${p.v} ${SIGLA[p.u]}` : "A negociar");
 /** Sugestão do catálogo; valores quebrados ou ausentes ficam para o mestre decidir. */
 export const precoDoCatalogo = (itemId: string): Preco | null => { const c = srdItem(itemId)?.custo; return c && Number.isInteger(c.v) && c.v > 0 ? { v: c.v, u: c.u as ChaveMoeda } : null; };
 const mensagem = (e: unknown) => (e instanceof Error ? e.message : "Não foi possível gravar. Nada foi alterado.");
+const TEXTO = {
+  estoque: { singular: "comércio", plural: "Comércios", novo: "Novo comércio", criar: "Criar comércio", vazio: "mercadoria", vazios: "mercadorias" },
+  deposito: { singular: "recipiente", plural: "Recipientes", novo: "Novo recipiente", criar: "Criar recipiente", vazio: "item", vazios: "itens" },
+} as const;
+const contar = (d: Deposito) => `${d.items.length} ${d.items.length === 1 ? TEXTO[d.kind].vazio : TEXTO[d.kind].vazios}`;
 
-function useNomeDoItem() {
+export function useNomeDoItem() {
   const documentos = useDocumentoDoExemplar(), exemplares = useExemplares();
   return (i: ItemDeNpc) => documentos.de(i)?.title || exemplares.nome(i) || i.customName || nomeIdentificado(i.itemId, i.baseItemId) || srdItem(i.itemId)?.nome || i.itemId;
 }
 
-/** Depósitos do NPC: a mesma área que a página do local mostra para os depósitos ligados a ele. */
-export const ComercioNpc = ({ noteId, nome }: { noteId: string; nome: string }) => <Comercio noteId={noteId} nome={nome}/>;
-/** Depósitos ligados a um local (com ou sem NPC responsável): as mesmas linhas, os mesmos cartões e as mesmas operações do NPC. */
-export const ComercioLocal = ({ locationId, nome }: { locationId: string; nome: string }) => <Comercio locationId={locationId} nome={nome}/>;
-
-function Comercio({ noteId, locationId, nome }: { noteId?: string; locationId?: string; nome: string }) {
-  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, itens = useConhecimento().items, locais = itens.filter(x => x.category === "location");
-  const npcs = itens.filter(x => x.category === "npc");
-  const [suportado, setSuportado] = useState<boolean>(), [depositos, setDepositos] = useState<Deposito[]>([]), [erro, setErro] = useState("");
-  const [negocio, setNegocio] = useState<{ de: string; item?: string }>(), [editando, setEditando] = useState<Deposito | "novo">();
+/** Os armazenamentos de um NPC ou de um local. Comércio e recipiente compartilham as mesmas linhas e as mesmas operações. */
+export function useArmazenamentos({ noteId, locationId }: { noteId?: string; locationId?: string }) {
+  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id;
+  const [suportado, setSuportado] = useState<boolean>(), [v2, setV2] = useState(false), [lista, setLista] = useState<Deposito[]>([]), [erro, setErro] = useState(""), [rev, setRev] = useState(0);
   useEffect(() => {
     let vivo = true;
     if (!api?.bancoDeComercio) { setSuportado(false); return; }
     void api.bancoDeComercio().then(ok => { if (vivo) setSuportado(ok); }, () => { if (vivo) setSuportado(false); });
+    void (api.armazenamentos?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setV2(ok); }, () => { if (vivo) setV2(false); });
     return () => { vivo = false; };
   }, [api]);
-  const ler = useCallback(() => { if (suportado && cid && api?.depositos) void api.depositos(cid, noteId ?? null, locationId).then(setDepositos, e => setErro(mensagem(e))); }, [api, cid, noteId, locationId, suportado]);
-  useEffect(() => { setDepositos([]); ler(); window.addEventListener("focus", ler); window.addEventListener(EVENTO_CODEX, ler); return () => { window.removeEventListener("focus", ler); window.removeEventListener(EVENTO_CODEX, ler); }; }, [ler]);
-  if (suportado === undefined) return null;
-  if (!suportado) return locationId ? null : <p className="muted">Depósitos e comércio aguardam a atualização 0033 do banco.</p>;
+  const ler = useCallback(() => {
+    if (suportado && cid && api?.depositos) void api.depositos(cid, noteId ?? null, locationId).then(l => { setLista(l); setRev(r => r + 1); }, e => setErro(mensagem(e)));
+  }, [api, cid, noteId, locationId, suportado]);
+  useEffect(() => { setLista([]); ler(); window.addEventListener("focus", ler); window.addEventListener(EVENTO_CODEX, ler); return () => { window.removeEventListener("focus", ler); window.removeEventListener(EVENTO_CODEX, ler); }; }, [ler]);
+  /** Grava e avisa as outras telas (NPC e local): elas leem as mesmas linhas e se atualizam na hora. */
   const executar = async (f: () => Promise<unknown>) => {
     setErro("");
-    try { await f(); return true; } catch (e) { setErro(mensagem(e)); return false; } finally { ler(); }
+    try { await f(); avisarConhecimento(); return true; } catch (e) { setErro(mensagem(e)); return false; } finally { ler(); }
   };
-  return <section className="comercio ficha ficha-jogo" aria-label={`Comércio de ${nome}`}>
-    {locationId && <h2>Comércio e depósitos</h2>}
-    <div className="row">
-      <button type="button" className="btn-secondary" disabled={!noteId && !depositos.length} onClick={() => setNegocio({ de: noteId ?? depositos[0].id })}><ArrowLeftRight size={14} aria-hidden="true"/> Vender, comprar ou transferir</button>
-      <button type="button" className="btn-secondary" onClick={() => setEditando("novo")}><Plus size={14} aria-hidden="true"/> Novo depósito</button>
+  return { api, cid, suportado, v2, lista, erro, setErro, ler, executar, rev, noteId, locationId };
+}
+export type Armazenamentos = ReturnType<typeof useArmazenamentos>;
+
+/** Painel de um tipo de armazenamento: cartões clicáveis; o clique abre a loja ou o recipiente. */
+export function PainelDeArmazenamentos({ armz, finalidade, nome }: { armz: Armazenamentos; finalidade: Finalidade; nome: string }) {
+  const itens = useConhecimento().items, [aberto, abrir] = useState<string>(), [editando, setEditando] = useState<Deposito | "novo">(), [vinculando, setVinculando] = useState(false), texto = TEXTO[finalidade];
+  const { lista, executar, api, cid, v2, erro } = armz, daFinalidade = lista.filter(d => d.kind === finalidade), atual = daFinalidade.find(d => d.id === aberto);
+  const titulo = (id: string | null) => (id ? itens.find(x => x.id === id)?.title : undefined);
+  const excluir = (d: Deposito) => { if (window.confirm(`Excluir ${texto.singular} ${d.name}?`)) void executar(() => api!.excluirDeposito!(cid!, d.id)); };
+  if (armz.suportado !== true) return null;
+  const criar = <CriarOuVincular armz={armz} finalidade={finalidade} setEditando={setEditando} setVinculando={setVinculando} variante="botoes"/>;
+  return <section className="arm-painel" aria-label={texto.plural}>
+    <div className="arm-painel-topo">
+      <h2>{texto.plural}</h2>
+      {daFinalidade.length > 0 && criar}
     </div>
     {erro && <Aviso erro t={erro}/>}
-    {depositos.map(d => <CartaoDeDeposito key={d.id} deposito={d} local={locationId ? (npcs.find(n => n.id === d.noteId)?.title ?? "Sem responsável") : locais.find(l => l.id === d.locationId)?.title}
-      onGravar={(items, prices) => executar(() => api!.conteudoDoDeposito!(cid!, d, items, prices))}
-      onNegociar={item => setNegocio({ de: d.id, item })} onEditar={() => setEditando(d)}
-      onExcluir={() => { if (window.confirm(`Excluir o depósito ${d.name}?`)) void executar(() => api!.excluirDeposito!(cid!, d.id)); }}/>)}
-    {!depositos.length && <div className="comercio-vazio" role="status">
-      <h3>{locationId ? "Nenhum depósito neste local" : `${nome} ainda não tem depósitos`}</h3>
-      <p className="muted">Um depósito guarda itens e moedas à parte: o estoque de uma loja, um baú, um cofre. Crie um para organizar as mercadorias, definir preços e vender ou transferir pelo comércio.</p>
-      <button type="button" className="btn-primary" onClick={() => setEditando("novo")}><Plus size={14} aria-hidden="true"/> Criar depósito</button>
-    </div>}
-    {editando && <JanelaDoDeposito deposito={editando === "novo" ? undefined : editando} locais={locais} responsaveis={locationId ? npcs : undefined} onFechar={() => setEditando(undefined)} erro={erro}
-      onSalvar={async dados => { if (await executar(() => api!.salvarDeposito!(cid!, editando === "novo" ? null : editando.id, locationId ? dados.responsavel : noteId!, { ...dados, local: locationId ?? dados.local }))) setEditando(undefined); }}/>}
-    {negocio && <Negociar noteId={noteId} nome={nome} rotuloDosLados={!noteId} depositos={depositos} inicial={negocio} onFechar={() => { setNegocio(undefined); ler(); }}/>}
+    {daFinalidade.length === 0
+      ? <div className="comercio-vazio" role="status">
+        <h3>{finalidade === "estoque" ? `${nome} não tem comércio` : `${nome} não tem recipiente`}</h3>
+        <p className="muted">{finalidade === "estoque" ? "Um comércio guarda as mercadorias à venda, com preços, e negocia com os personagens." : "Um recipiente guarda itens e moedas à parte: um baú, um cofre, um barril."}</p>
+        {criar}
+      </div>
+      : <ul className="arm-cartoes">{daFinalidade.map(d => <CartaoDeArmazenamento key={d.id} d={d} npc={titulo(d.noteId)} local={titulo(d.locationId)}
+        onAbrir={() => abrir(d.id)} acoes={[
+          { rotulo: finalidade === "estoque" ? "Abrir comércio" : "Abrir recipiente", icone: finalidade === "estoque" ? Store : Package, acao: () => abrir(d.id) },
+          { rotulo: "Editar", icone: Pencil, acao: () => setEditando(d) },
+          ...(v2 && armz.noteId && d.noteId === armz.noteId ? [{ rotulo: "Desvincular deste NPC", icone: Unlink, acao: () => void executar(() => api!.vincularDeposito!(cid!, d.id, null, d.locationId)) }] : []),
+          ...(v2 && armz.locationId && d.locationId === armz.locationId ? [{ rotulo: "Desvincular deste local", icone: Unlink, acao: () => void executar(() => api!.vincularDeposito!(cid!, d.id, d.noteId, null)) }] : []),
+          ...(d.items.length === 0 ? [{ rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => excluir(d) }] : []),
+        ]}/>)}</ul>}
+    {atual && <Modal titulo={atual.name} onFechar={() => abrir(undefined)} sistema="sistema-dnd" largura={940}>
+      <ConteudoDoArmazenamento armz={armz} d={atual} emJanela onFechar={() => abrir(undefined)}/>
+    </Modal>}
+    {editando && <JanelaDoArmazenamento armz={armz} d={editando === "novo" ? undefined : editando} finalidade={finalidade} onFechar={() => setEditando(undefined)}/>}
+    {vinculando && <JanelaDeVinculo armz={armz} finalidade={finalidade} onFechar={() => setVinculando(false)}/>}
   </section>;
 }
 
-function CartaoDeDeposito({ deposito: d, local, onGravar, onNegociar, onEditar, onExcluir }: { deposito: Deposito; local?: string;
-  onGravar: (items: ItemDeNpc[], prices: Deposito["prices"]) => Promise<boolean>; onNegociar: (item: string) => void; onEditar: () => void; onExcluir: () => void }) {
-  const nomeDe = useNomeDoItem(), [precificando, setPrecificando] = useState<ItemDeNpc>(), [base, setBase] = useState<string>(), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>(), comGaleria = useGaleriaDeItens();
+/** "Criar" e "Vincular existente"; as janelas ficam com o dono do estado (o painel ou a opção discreta do NPC). */
+function CriarOuVincular({ armz, finalidade, setEditando, setVinculando, variante }: { armz: Armazenamentos; finalidade: Finalidade; setEditando: (d: "novo") => void; setVinculando: (v: boolean) => void; variante: "botoes" | "links" }) {
+  const texto = TEXTO[finalidade], classe = variante === "botoes" ? "btn-secondary" : "btn-link";
+  const podeVincular = armz.v2 && !!(armz.noteId || armz.locationId);
+  return <span className={variante === "botoes" ? "row arm-criar" : "arm-criar-links"}>
+    <button type="button" className={variante === "botoes" ? "btn-primary" : classe} onClick={() => setEditando("novo")}>{variante === "botoes" && <Plus size={14} aria-hidden="true"/>} {texto.criar}</button>
+    {podeVincular && <button type="button" className={classe} onClick={() => setVinculando(true)}>{variante === "botoes" && <Link2 size={14} aria-hidden="true"/>} Vincular {texto.singular}</button>}
+  </span>;
+}
+
+/** Opção discreta, sem aba vazia: aparece no Inventário do NPC enquanto ele não tem comércio nem recipiente. */
+export function OpcaoDeArmazenamento({ armz, nome }: { armz: Armazenamentos; nome: string }) {
+  const [editando, setEditando] = useState<"novo">(), [finalidade, setFinalidade] = useState<Finalidade>("estoque"), [vinculando, setVinculando] = useState(false);
+  if (armz.suportado !== true || armz.lista.length > 0) return null;
+  const podeVincular = armz.v2 && !!armz.noteId;
+  return <p className="muted arm-opcao">
+    <span>{nome} não tem comércio nem recipiente.</span>{" "}
+    <button type="button" className="btn-link" onClick={() => { setFinalidade("estoque"); setEditando("novo"); }}>Criar comércio</button>
+    {podeVincular && <> · <button type="button" className="btn-link" onClick={() => { setFinalidade("estoque"); setVinculando(true); }}>Vincular comércio</button></>}
+    {" · "}<button type="button" className="btn-link" onClick={() => { setFinalidade("deposito"); setEditando("novo"); }}>Criar recipiente</button>
+    {editando && <JanelaDoArmazenamento armz={armz} d={undefined} finalidade={finalidade} onFechar={() => setEditando(undefined)}/>}
+    {vinculando && <JanelaDeVinculo armz={armz} finalidade={finalidade} onFechar={() => setVinculando(false)}/>}
+  </p>;
+}
+
+function CartaoDeArmazenamento({ d, npc, local, onAbrir, acoes }: { d: Deposito; npc?: string; local?: string; onAbrir: () => void; acoes: AcaoDeMenu[] }) {
+  const entrada = useConhecimento().items.find(x => x.id === d.noteId), Icone = d.kind === "estoque" ? Store : Package;
+  return <li className="arm-cartao">
+    <button type="button" className="arm-cartao-corpo" aria-label={`Abrir ${d.name}`} onClick={onAbrir}>
+      <span className="arm-cartao-imagem">{entrada ? <ImagemRegistro entry={entrada} tamanho={56}/> : <Icone size={26} aria-hidden="true"/>}</span>
+      <span className="arm-cartao-texto">
+        <strong>{d.name}</strong>
+        {npc && <small>NPC: {npc}</small>}
+        {local && <small>Local: {local}</small>}
+        <small>{contar(d)}</small>
+      </span>
+    </button>
+    <MenuDeAcoes rotulo={`Ações de ${d.name}`} acoes={acoes}/>
+  </li>;
+}
+
+/** A loja (ou o recipiente) por dentro: vínculos, moedas e mercadorias à vista, sem seções para expandir. Serve na janela e na página do NPC. */
+export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz: Armazenamentos; d: Deposito; emJanela?: boolean; onFechar?: () => void }) {
+  const { api, cid, executar, erro, rev } = armz, itens = useConhecimento().items, nomeDe = useNomeDoItem(), comGaleria = useGaleriaDeItens(), { ativas } = useMoedasDaCampanha(cid);
+  const [precificando, setPrecificando] = useState<ItemDeNpc>(), [base, setBase] = useState<string>(), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>();
+  const [negociando, setNegociando] = useState<{ item?: string }>(), [editando, setEditando] = useState(false), [moedasDoNpc, setMoedasDoNpc] = useState<InventarioDeNpc["coins"]>();
+  const comercio = d.kind === "estoque", npc = itens.find(x => x.id === d.noteId)?.title, local = itens.find(x => x.id === d.locationId)?.title;
+  // com NPC responsável, o dinheiro do negócio é o dele (a venda cai no inventário do NPC); sem NPC, é o do próprio armazenamento
+  useEffect(() => {
+    let vivo = true; setMoedasDoNpc(undefined);
+    if (d.noteId && api?.guardador && cid) void api.guardador(cid, d.noteId).then(r => { if (vivo) setMoedasDoNpc(r.coins); }, () => undefined);
+    return () => { vivo = false; };
+  }, [api, cid, d.noteId, rev]);
+  const gravar = (items: ItemDeNpc[], prices: Deposito["prices"], coins = d.coins) => executar(() => api!.conteudoDoDeposito!(cid!, { ...d, coins }, items, prices));
   const adicionar = (itemId: string, _rotulo?: string, escolhida?: string) => {
     if (precisaDeBase(itemId, escolhida)) { setBase(itemId); return; }
     setBase(undefined);
-    const baseItemId = baseDoItem(itemId, escolhida), id = crypto.randomUUID(), preco = precoDoCatalogo(itemId);
-    void onGravar([...d.items, { id, itemId, quantity: 1, equipped: false, origin: "acquired", ...(baseItemId ? { baseItemId } : {}) }], preco ? { ...d.prices, [id]: preco } : d.prices);
+    const baseItemId = baseDoItem(itemId, escolhida), id = crypto.randomUUID(), preco = comercio ? precoDoCatalogo(itemId) : null;
+    void gravar([...d.items, { id, itemId, quantity: 1, equipped: false, origin: "acquired", ...(baseItemId ? { baseItemId } : {}) }], preco ? { ...d.prices, [id]: preco } : d.prices);
   };
-  return <details className="comercio-deposito">
-    <summary>{d.name} <span className="muted">{[d.kind === "estoque" ? "Estoque" : "Depósito", local, `${d.items.length} ${d.items.length === 1 ? "item" : "itens"}`].filter(Boolean).join(" · ")}</span></summary>
-    <div className="row">
-      <button type="button" className="btn-secondary" onClick={onEditar}><Pencil size={14} aria-hidden="true"/> Editar depósito</button>
-      {d.items.length === 0 && <button type="button" className="btn-secondary danger" onClick={onExcluir}><Trash2 size={14} aria-hidden="true"/> Excluir depósito</button>}
+  const moedas = d.noteId ? moedasDoNpc : d.coins, comSaldo = MOEDAS.filter(m => ((moedas ?? {})[m.chave] ?? 0) > 0);
+  const vinculos = [comercio ? "Comércio" : "Recipiente", npc && `NPC: ${npc}`, local && `Local: ${local}`, contar(d)].filter(Boolean).join(" · ");
+  return <div className="arm-conteudo ficha ficha-jogo">
+    <header className="arm-cabecalho">
+      <div>{!emJanela && <h3>{d.name}</h3>}<p className="muted arm-vinculos">{vinculos}</p></div>
+      <MenuDeAcoes rotulo={`Mais ações de ${d.name}`} acoes={[
+        { rotulo: "Editar", icone: Pencil, acao: () => setEditando(true) },
+        ...(d.items.length === 0 ? [{ rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => { if (window.confirm(`Excluir ${TEXTO[d.kind].singular} ${d.name}?`)) void executar(() => api!.excluirDeposito!(cid!, d.id)).then(ok => { if (ok) onFechar?.(); }); } }] : []),
+      ]}/>
+    </header>
+    {erro && <Aviso erro t={erro}/>}
+    <div className="arm-moedas" aria-label={d.noteId ? `Moedas de ${npc ?? "NPC"}` : `Moedas de ${d.name}`}>
+      {d.noteId
+        ? <div className="moedas-resumo">{comSaldo.length ? comSaldo.map(m => <span key={m.chave} className="moedas-chip">{(moedas ?? {})[m.chave]} {m.nome}</span>) : <span className="muted">{moedasDoNpc ? `${npc ?? "O NPC"} não tem moedas.` : "Carregando moedas…"}</span>}</div>
+        : <CartaoMoedas compacto carteira={d.coins} ativas={ativas} onDefinir={(k, n) => void gravar(d.items, d.prices, { ...d.coins, [k]: n })}/>}
     </div>
-    <ul className="ficha-itens lista">{d.items.map(i => <CartaoDoExemplar key={i.id} item={i} nome={nomeDe(i)} imagem={<ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
-      onAbrir={() => setPrecificando(i)} extra={<span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span>}
-      acoes={[
-        { rotulo: "Vender ou transferir", icone: ArrowLeftRight, acao: () => onNegociar(i.id) },
-        { rotulo: "Preço e quantidade", icone: Tag, acao: () => setPrecificando(i) },
-        ...(comGaleria ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
-        { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => { if (window.confirm(`Descartar ${nomeDe(i)}?`)) void onGravar(d.items.filter(x => x.id !== i.id), d.prices); } },
-      ]}/>)}</ul>
-    {!adicionando
-      ? <button type="button" className="btn-secondary" onClick={() => setAdicionando(true)}><Plus size={14} aria-hidden="true"/> Adicionar item</button>
-      : <><button type="button" className="btn-link" onClick={() => setAdicionando(false)}>Fechar a busca de itens</button>
-        <PesquisaDeItens rotulo="Adicionar item" nomeDoCampo={`Adicionar item a ${d.name}`} permitido={() => true} documentos={[]} rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar}/></>}
+    <div className="row arm-acoes">
+      <button type="button" className="btn-secondary" onClick={() => setNegociando({})}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Negociar" : "Transferir"}</button>
+      <button type="button" className="btn-secondary" onClick={() => setAdicionando(true)}><Plus size={14} aria-hidden="true"/> Adicionar item</button>
+    </div>
+    {d.items.length === 0 ? <p className="muted" role="status">{comercio ? "Nenhuma mercadoria." : "Nenhum item."}</p>
+      : <ul className="ficha-itens lista">{d.items.map(i => <CartaoDoExemplar key={i.id} item={i} nome={nomeDe(i)} imagem={<ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
+        onAbrir={() => setPrecificando(i)} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : undefined}
+        acoes={[
+          { rotulo: comercio ? "Negociar" : "Transferir", icone: ArrowLeftRight, acao: () => setNegociando({ item: i.id }) },
+          { rotulo: comercio ? "Preço e quantidade" : "Quantidade", icone: Tag, acao: () => setPrecificando(i) },
+          ...(comGaleria ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
+          { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => { if (window.confirm(`Descartar ${nomeDe(i)}?`)) void gravar(d.items.filter(x => x.id !== i.id), d.prices); } },
+        ]}/>)}</ul>}
+    {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${d.name}`} nomeDoCampo={`Adicionar item a ${d.name}`} onAdicionar={(id, rotulo) => { adicionar(id, rotulo); avisarSucesso(`Adicionado: ${rotulo}`); }} onFechar={() => setAdicionando(false)}/>}
     {imagens && d.items.find(x => x.id === imagens) && <JanelaDeImagensDoItem itemId={itemDaGaleria(d.items.find(x => x.id === imagens)!)} nome={nomeDe(d.items.find(x => x.id === imagens)!)} escolhida={d.items.find(x => x.id === imagens)!.imageId}
-      onEscolher={id => void onGravar(d.items.map(x => (x.id === imagens ? { ...x, imageId: id } : x)), d.prices)} onFechar={() => setImagens(undefined)}/>}
+      onEscolher={id => void gravar(d.items.map(x => (x.id === imagens ? { ...x, imageId: id } : x)), d.prices)} onFechar={() => setImagens(undefined)}/>}
     {base && <JanelaDeBase itemId={base} onEscolher={b => adicionar(base, undefined, b)} onFechar={() => setBase(undefined)}/>}
-    {precificando && <JanelaDePreco item={precificando} nome={nomeDe(precificando)} atual={d.prices[precificando.id]} onFechar={() => setPrecificando(undefined)}
+    {precificando && <JanelaDePreco item={precificando} nome={nomeDe(precificando)} atual={d.prices[precificando.id]} semPreco={!comercio} onFechar={() => setPrecificando(undefined)}
       onSalvar={async (quantity, preco) => {
         const prices = { ...d.prices };
         if (preco) prices[precificando.id] = preco; else delete prices[precificando.id];
-        if (await onGravar(d.items.map(x => (x.id === precificando.id ? { ...x, quantity } : x)), prices)) setPrecificando(undefined);
+        if (await gravar(d.items.map(x => (x.id === precificando.id ? { ...x, quantity } : x)), prices)) setPrecificando(undefined);
       }}/>}
-  </details>;
+    {editando && <JanelaDoArmazenamento armz={armz} d={d} finalidade={d.kind} onFechar={() => setEditando(false)}/>}
+    {negociando && <Negociar armz={armz} d={d} item={negociando.item} modo={comercio ? "negociar" : "transferir"} onFechar={() => { setNegociando(undefined); armz.ler(); }}/>}
+  </div>;
+}
+
+/** Criar e editar: nome, uso e os dois vínculos opcionais (NPC responsável e local). */
+function JanelaDoArmazenamento({ armz, d, finalidade, onFechar }: { armz: Armazenamentos; d?: Deposito; finalidade: Finalidade; onFechar: () => void }) {
+  const itens = useConhecimento().items, locais = itens.filter(x => x.category === "location"), npcs = itens.filter(x => x.category === "npc"), { api, cid, executar, erro, v2 } = armz;
+  const [nome, setNome] = useState(d?.name ?? ""), [tipo, setTipo] = useState<Finalidade>(d?.kind ?? finalidade);
+  const [npc, setNpc] = useState(d ? d.noteId ?? "" : armz.noteId ?? ""), [local, setLocal] = useState(d ? d.locationId ?? "" : armz.locationId ?? "");
+  // antes da 0040 o banco só aceita o NPC na criação; na edição só o local muda
+  const npcEditavel = !d || v2;
+  const salvar = async () => {
+    const ok = await executar(async () => {
+      const npcFinal = npcEditavel ? npc || null : d!.noteId, localFinal = local || null;
+      await api!.salvarDeposito!(cid!, d?.id ?? null, d ? d.noteId : npcFinal, { nome: nome.trim(), tipo, local: localFinal });
+      if (d && v2 && npcFinal !== d.noteId) await api!.vincularDeposito!(cid!, d.id, npcFinal, localFinal);
+    });
+    if (ok) onFechar();
+  };
+  return <Modal titulo={d ? `Editar ${TEXTO[d.kind].singular}` : TEXTO[tipo].novo} onFechar={onFechar} sistema="sistema-dnd"
+    acoes={<button type="button" className="btn-primary" disabled={!nome.trim()} onClick={() => void salvar()}>Salvar</button>}>
+    <label>Nome<input value={nome} maxLength={80} onChange={e => setNome(e.target.value)}/></label>
+    <label>Uso<select value={tipo} onChange={e => setTipo(e.target.value as Finalidade)}><option value="estoque">Comércio</option><option value="deposito">Recipiente</option></select></label>
+    <label>NPC responsável (opcional)<select value={npc} disabled={!npcEditavel} onChange={e => setNpc(e.target.value)}><option value="">Nenhum</option>{npcs.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
+    <label>Local (opcional)<select value={local} onChange={e => setLocal(e.target.value)}><option value="">Nenhum</option>{locais.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
+    {!npcEditavel && <p className="muted">Para trocar o NPC responsável, aguarde a atualização 0040 do banco.</p>}
+    {erro && <Aviso erro t={erro}/>}
+  </Modal>;
+}
+
+/** Liga a este NPC ou local um armazenamento que já existe (o mesmo estoque, sem duplicar). */
+function JanelaDeVinculo({ armz, finalidade, onFechar }: { armz: Armazenamentos; finalidade: Finalidade; onFechar: () => void }) {
+  const { api, cid, executar, erro } = armz, itens = useConhecimento().items, [todos, setTodos] = useState<Deposito[]>();
+  useEffect(() => { let vivo = true; void api!.todosOsDepositos!(cid!).then(l => { if (vivo) setTodos(l); }, () => { if (vivo) setTodos([]); }); return () => { vivo = false; }; }, [api, cid]);
+  const candidatos = (todos ?? []).filter(d => d.kind === finalidade && (armz.noteId ? d.noteId !== armz.noteId : d.locationId !== armz.locationId));
+  const titulo = (id: string | null) => itens.find(x => x.id === id)?.title;
+  const rotulo = (d: Deposito) => [d.name, titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`, titulo(d.locationId) && `Local: ${titulo(d.locationId)}`].filter(Boolean).join(" · ");
+  const vincular = async (d: Deposito) => { if (await executar(() => api!.vincularDeposito!(cid!, d.id, armz.noteId ?? d.noteId, armz.locationId ?? d.locationId))) onFechar(); };
+  return <Modal titulo={`Vincular ${TEXTO[finalidade].singular}`} onFechar={onFechar} sistema="sistema-dnd">
+    {!todos ? <p role="status">Carregando…</p> : candidatos.length === 0 ? <p className="muted" role="status">Nenhum {TEXTO[finalidade].singular} disponível para vincular.</p>
+      : <ul className="arm-vinculo-lista">{candidatos.map(d => <li key={d.id}><span>{rotulo(d)}</span><button type="button" className="btn-secondary" aria-label={`Vincular ${d.name}`} onClick={() => void vincular(d)}>Vincular</button></li>)}</ul>}
+    {erro && <Aviso erro t={erro}/>}
+  </Modal>;
+}
+
+/** Local: os comércios e os recipientes vinculados a ele, nas duas visões (janela de consulta e página). */
+export function ArmazenamentosDoLocal({ locationId, nome }: { locationId: string; nome: string }) {
+  const armz = useArmazenamentos({ locationId });
+  if (armz.suportado !== true) return null;
+  return <div className="arm-secoes" aria-label={`Comércios e recipientes de ${nome}`}>
+    <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome}/>
+    <PainelDeArmazenamentos armz={armz} finalidade="deposito" nome={nome}/>
+  </div>;
+}
+
+/** Aba Comércio do NPC: um comércio só abre direto nas mercadorias; vários aparecem como cartões. Os recipientes ficam logo abaixo. */
+export function AbaComercioNpc({ armz, nome }: { armz: Armazenamentos; nome: string }) {
+  const comercios = armz.lista.filter(d => d.kind === "estoque"), unico = comercios.length === 1 ? comercios[0] : undefined;
+  const [editando, setEditando] = useState<"novo">(), [vinculando, setVinculando] = useState(false);
+  return <div className="arm-aba">
+    {unico
+      ? <section aria-label={`Comércio de ${nome}`}>
+        <ConteudoDoArmazenamento armz={armz} d={unico}/>
+        <p className="arm-opcao muted"><CriarOuVincular armz={armz} finalidade="estoque" setEditando={setEditando} setVinculando={setVinculando} variante="links"/></p>
+        {editando && <JanelaDoArmazenamento armz={armz} d={undefined} finalidade="estoque" onFechar={() => setEditando(undefined)}/>}
+        {vinculando && <JanelaDeVinculo armz={armz} finalidade="estoque" onFechar={() => setVinculando(false)}/>}
+      </section>
+      : <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome}/>}
+    <PainelDeArmazenamentos armz={armz} finalidade="deposito" nome={nome}/>
+  </div>;
 }
 
 function CampoDePreco({ valor, moeda, onValor, onMoeda }: { valor: string; moeda: ChaveMoeda; onValor: (v: string) => void; onMoeda: (m: ChaveMoeda) => void }) {
@@ -130,36 +290,24 @@ function CampoDePreco({ valor, moeda, onValor, onMoeda }: { valor: string; moeda
 }
 const lerPreco = (texto: string, u: ChaveMoeda): Preco | null | undefined => (!texto.trim() ? null : /^\d{1,9}$/.test(texto.trim()) ? { v: Number(texto), u } : undefined);
 
-function JanelaDePreco({ item, nome, atual, onSalvar, onFechar }: { item: ItemDeNpc; nome: string; atual?: Preco; onSalvar: (quantidade: number, preco: Preco | null) => void; onFechar: () => void }) {
+function JanelaDePreco({ item, nome, atual, semPreco, onSalvar, onFechar }: { item: ItemDeNpc; nome: string; atual?: Preco; semPreco?: boolean; onSalvar: (quantidade: number, preco: Preco | null) => void; onFechar: () => void }) {
   const [valor, setValor] = useState(atual ? String(atual.v) : ""), [moeda, setMoeda] = useState<ChaveMoeda>(atual?.u ?? "gp"), [q, setQ] = useState(String(item.quantity));
-  const preco = lerPreco(valor, moeda), n = Number(q), ok = preco !== undefined && Number.isInteger(n) && n >= 1 && n <= 9999;
+  const preco = semPreco ? null : lerPreco(valor, moeda), n = Number(q), ok = preco !== undefined && Number.isInteger(n) && n >= 1 && n <= 9999;
   return <Modal titulo={nome} onFechar={onFechar} sistema="sistema-dnd" acoes={<button type="button" className="btn-primary" disabled={!ok} onClick={() => onSalvar(n, preco!)}>Salvar</button>}>
     {!item.objectId && <div>Quantidade <Quantidade valor={q} onChange={setQ} max={9999}/></div>}
-    <CampoDePreco valor={valor} moeda={moeda} onValor={setValor} onMoeda={setMoeda}/>
-    <p className="muted">Sem preço, o item aparece como "A negociar".</p>
+    {!semPreco && <><CampoDePreco valor={valor} moeda={moeda} onValor={setValor} onMoeda={setMoeda}/>
+      <p className="muted">Sem preço, o item aparece como "A negociar".</p></>}
   </Modal>;
 }
 
-function JanelaDoDeposito({ deposito, locais, responsaveis, erro, onSalvar, onFechar }: { deposito?: Deposito; locais: { id: string; title: string }[]; /** No local: o NPC responsável é opcional. */ responsaveis?: { id: string; title: string }[]; erro: string; onSalvar: (d: { nome: string; tipo: Deposito["kind"]; local: string | null; responsavel: string | null }) => void; onFechar: () => void }) {
-  const [nome, setNome] = useState(deposito?.name ?? ""), [tipo, setTipo] = useState<Deposito["kind"]>(deposito?.kind ?? "deposito"), [local, setLocal] = useState(deposito?.locationId ?? ""), [resp, setResp] = useState(deposito?.noteId ?? "");
-  return <Modal titulo={deposito ? "Editar depósito" : "Novo depósito"} onFechar={onFechar} sistema="sistema-dnd"
-    acoes={<button type="button" className="btn-primary" disabled={!nome.trim()} onClick={() => onSalvar({ nome: nome.trim(), tipo, local: local || null, responsavel: resp || null })}>Salvar depósito</button>}>
-    <label>Nome<input value={nome} maxLength={80} onChange={e => setNome(e.target.value)}/></label>
-    <label>Uso<select value={tipo} onChange={e => setTipo(e.target.value as Deposito["kind"])}><option value="deposito">Depósito</option><option value="estoque">Estoque à venda</option></select></label>
-    {responsaveis
-      ? <label>NPC responsável<select value={resp} onChange={e => setResp(e.target.value)}><option value="">Sem responsável</option>{responsaveis.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
-      : <label>Local da campanha<select value={local} onChange={e => setLocal(e.target.value)}><option value="">Nenhum</option>{locais.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>}
-    {erro && <Aviso erro t={erro}/>}
-  </Modal>;
-}
-
-function Negociar({ noteId, nome, rotuloDosLados, depositos, inicial, onFechar }: { noteId?: string; nome: string; rotuloDosLados?: boolean; depositos: Deposito[]; inicial: { de: string; item?: string }; onFechar: () => void }) {
-  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, identidades = useIdentidades(), nomeDe = useNomeDoItem();
-  const [de, setDe] = useState(inicial.de), [item, setItem] = useState(inicial.item ?? ""), [para, setPara] = useState("");
+/** Compra, venda ou transferência entre o armazenamento (e o NPC dele) e qualquer personagem, numa só operação do servidor. */
+function Negociar({ armz, d, item: itemInicial, modo, onFechar }: { armz: Armazenamentos; d: Deposito; item?: string; modo: "negociar" | "transferir"; onFechar: () => void }) {
+  const { api, cid } = armz, identidades = useIdentidades(), nomeDe = useNomeDoItem(), npc = useConhecimento().items.find(x => x.id === d.noteId)?.title;
+  const [de, setDe] = useState(d.id), [item, setItem] = useState(itemInicial ?? ""), [para, setPara] = useState("");
   const [lista, setLista] = useState<ItemDeNpc[]>(), [q, setQ] = useState("1"), [valor, setValor] = useState(""), [moeda, setMoeda] = useState<ChaveMoeda>("gp");
   const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
-  const lados = [...(noteId ? [{ id: noteId, nome: `${nome} (pessoal)` }] : []), ...depositos.map(d => ({ id: d.id, nome: rotuloDosLados ? d.name : `${nome}: ${d.name}` }))];
-  const personagens = identidades.items.filter(p => p.id !== noteId);
+  const lados = [{ id: d.id, nome: d.name }, ...(d.noteId ? [{ id: d.noteId, nome: `${npc ?? "NPC"} (pessoal)` }] : [])];
+  const personagens = identidades.items.filter(p => p.id !== d.noteId);
   const todos = [...lados, ...personagens.map(p => ({ id: p.id, nome: p.nome }))];
   const doNpc = (id: string) => lados.some(l => l.id === id);
   useEffect(() => {
@@ -171,10 +319,10 @@ function Negociar({ noteId, nome, rotuloDosLados, depositos, inicial, onFechar }
   // o preço sugerido vem do estoque e, sem ele, do catálogo; entre os lugares do próprio NPC não há pagamento
   useEffect(() => {
     if (!atual) return;
-    const sugerido = depositos.find(d => d.id === de)?.prices[atual.id] ?? precoDoCatalogo(atual.itemId);
+    const sugerido = modo === "transferir" ? null : (de === d.id ? d.prices[atual.id] : undefined) ?? precoDoCatalogo(atual.itemId);
     setValor(sugerido ? String(sugerido.v) : ""); setMoeda(sugerido?.u ?? "gp"); setQ("1");
   }, [atual?.id, de]);
-  const interno = doNpc(de) && doNpc(para), n = Number(q), preco = interno ? null : lerPreco(valor, moeda);
+  const interno = doNpc(de) && doNpc(para), n = Number(q), semCobranca = modo === "transferir" || interno, preco = semCobranca ? null : lerPreco(valor, moeda);
   const ok = !!atual && !!para && para !== de && Number.isInteger(n) && n >= 1 && n <= atual.quantity && preco !== undefined;
   // a mesma operação só é repetida para o mesmo pedido: se a resposta se perder, nada é vendido duas vezes
   const operacao = useRef({ pedido: "", id: "" });
@@ -186,15 +334,16 @@ function Negociar({ noteId, nome, rotuloDosLados, depositos, inicial, onFechar }
     catch (e) { setErro(mensagem(e)); }
     finally { setOcupado(false); }
   };
-  return <Modal titulo="Vender, comprar ou transferir" onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd"
+  const total = preco && preco.v > 0 ? { v: preco.v * (n || 0), u: preco.u } : null;
+  return <Modal titulo={modo === "negociar" ? "Negociar" : "Transferir"} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd"
     acoes={<button type="button" className="btn-primary" disabled={!ok || ocupado} onClick={() => void confirmar()}>{ocupado ? "Gravando…" : "Confirmar"}</button>}>
     <label>De<select value={de} onChange={e => { setDe(e.target.value); setItem(""); }}>{todos.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
     <label>Item<select value={item} onChange={e => setItem(e.target.value)} disabled={!lista}><option value="">{lista && !lista.length ? "Nenhum item" : "Escolher…"}</option>{lista?.map(i => <option key={i.id} value={i.id}>{nomeDe(i)} (×{i.quantity})</option>)}</select></label>
     <label>Para<select value={para} onChange={e => setPara(e.target.value)}><option value="">Escolher…</option>{todos.filter(p => p.id !== de).map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
     {atual && atual.quantity > 1 && <div>Quantidade <Quantidade valor={q} onChange={setQ} max={atual.quantity}/></div>}
-    {!interno && <>
+    {!semCobranca && <>
       <CampoDePreco valor={valor} moeda={moeda} onValor={setValor} onMoeda={setMoeda}/>
-      <p className="muted">{preco && preco.v > 0 ? `Quem recebe paga ${textoDoPreco({ v: preco.v * (n || 0), u: preco.u })} a quem entrega.` : "Sem preço, a transferência é gratuita."}</p>
+      <p className="muted">{total ? `Total: ${textoDoPreco(total)}. Quem recebe o item paga a quem entrega.` : "Sem preço, a transferência é gratuita."}</p>
     </>}
     {erro && <Aviso erro t={erro}/>}
   </Modal>;

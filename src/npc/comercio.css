@@ -1,7 +1,4 @@
 .comercio { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-.comercio-deposito { border: 1px solid var(--line); border-radius: 9px; padding: 10px; }
-.comercio-deposito > summary { cursor: pointer; }
-.comercio-deposito > :not(summary) { margin-top: 8px; }
 .comercio-preco { font-size: 13px; color: var(--text-2); }
 
 /* Página do NPC: abas internas */
@@ -24,11 +21,33 @@
 .npc-cabecalho .ficha-nomes { flex: 1 1 200px; min-width: 0; }
 .npc-cabecalho .ficha-acoes { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .npc-cabecalho .ficha-retrato { display: inline-flex; }
-.comercio > .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.comercio > h2 { font-size: 1.1rem; margin: 8px 0; }
 .npc-cabecalho .ficha-botao { background: transparent; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 5px 10px; min-height: 30px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 .npc-cabecalho .ficha-botao:hover { background: var(--hover); }
 .npc-ficha-sem-nome .ficha-identidade > :not(.ficha-acoes) { display: none; }
 .npc-ficha-sem-nome .ficha-identidade { justify-content: flex-end; }
 .comercio-vazio { display: grid; gap: 8px; justify-items: start; padding: 16px; border: 1px dashed var(--line); border-radius: 10px; }
 .comercio-vazio h3, .comercio-vazio p { margin: 0; }
+
+/* Comércios e recipientes: cartões clicáveis, a mesma lista no NPC e no local */
+.arm-secoes { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.arm-painel { display: flex; flex-direction: column; gap: 10px; }
+.arm-painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.arm-painel-topo h2 { font-size: 1.1rem; margin: 0; }
+.arm-criar { display: flex; flex-wrap: wrap; gap: 8px; }
+.arm-cartoes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.arm-cartao { display: flex; align-items: stretch; gap: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 6px; min-height: 76px; }
+.arm-cartao-corpo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; background: none; border: 0; color: var(--text); font: inherit; cursor: pointer; border-radius: 8px; padding: 2px; }
+.arm-cartao-corpo:hover { background: var(--hover); }
+.arm-cartao-imagem { flex: 0 0 56px; width: 56px; height: 56px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; overflow: hidden; background: var(--hover); color: var(--text-2); }
+.arm-cartao-texto { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.arm-cartao-texto strong, .arm-cartao-texto small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arm-cartao-texto small { color: var(--text-2); font-size: 12px; }
+.arm-conteudo { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.arm-cabecalho { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.arm-cabecalho h3, .arm-vinculos { margin: 0; }
+.arm-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.arm-opcao { margin: 12px 0 0; }
+.arm-criar-links { display: inline-flex; gap: 12px; flex-wrap: wrap; }
+.arm-vinculo-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.arm-vinculo-lista li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.arm-aba { display: flex; flex-direction: column; gap: 18px; }

@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { definirDescricao, renomearEncontro, type Encontro } from "./combate";
 import { ROTULO_ESTADO, avisoEntregas, concluirEncontro, estadoDe, iniciarSemCombate, normalizarLoot, pendencias, podeRestaurar, reabrirEncontro, restaurarOriginal } from "./estadoEncontro";
 import { AndamentoLoot, RecipientesEncontro, TesourosGerais } from "./LootEncontro";
+import { RecipientesNoEncontro } from "./RecipientesNoEncontro";
 import { CriaturasEncontro } from "./CriaturasEncontro";
 import type { ColetaNoEncontro } from "./npc/InventarioNpc";
 
@@ -46,6 +47,6 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
     <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta}/>
     <CriaturasEncontro enc={enc} salvar={salvar} enviar={enviar}/>
     <details className="enc-recolhivel"><summary>Tesouros gerais</summary><TesourosGerais enc={enc} salvar={salvar} coleta={coleta}/></details>
-    <details className="enc-recolhivel"><summary>Recipientes</summary><RecipientesEncontro enc={enc} salvar={salvar}/></details>
+    <details className="enc-recolhivel"><summary>Recipientes</summary><RecipientesEncontro enc={enc} salvar={salvar}/><RecipientesNoEncontro enc={enc} salvar={salvar} coleta={coleta}/></details>
   </section>;
 }

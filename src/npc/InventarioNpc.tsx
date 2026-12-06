@@ -7,7 +7,7 @@ import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaDeImagensDoItem, useGaleriaDeItens } from "../itens/GaleriaDoItem";
 import { itemDaGaleria } from "../itens/imagensDeItens";
 import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
-import { PesquisaDeItens } from "../itens/PesquisaDeItens";
+import { JanelaAdicionarItem } from "../itens/JanelaAdicionarItem";
 import { JanelaDeBase } from "../itens/SeletorBase";
 import { Quantidade } from "../itens/Entrega";
 import { empilha } from "../itens/exemplar";
@@ -23,9 +23,7 @@ import { Modal } from "../ui/Modal";
 import type { AcaoDeMenu } from "../ui/MenuDeAcoes";
 import { useCampaigns } from "../CampaignsContext";
 import { EVENTO_CODEX, useCodexApi, type CodexApi } from "../compendio/conhecimento";
-import { useBancoDeItens } from "../compendio/dadosDaCampanha";
 import { useExemplares } from "../compendio/exemplares";
-import { RegistrarDoInventario } from "../compendio/RegistrarComoDescoberta";
 import { registroSpec } from "../compendio/navegacao";
 import type { TabSpec } from "../workspace";
 import { useIdentidades } from "../compendio/consulta";
@@ -55,8 +53,8 @@ export function useBancoDeInventarioNpc(): boolean | null {
 }
 
 export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId: string; nome: string; /** No encontro: cada linha ganha "Coletar". */ coleta?: ColetaNoEncontro; onOpenContent?: (s: TabSpec) => void }) {
-  const bancoDeItens = useBancoDeItens(), exemplares = useExemplares();
-  const [documentoAberto, setDocumentoAberto] = useState<Documento>(), [registrando, setRegistrando] = useState<ItemDeNpc>();
+  const exemplares = useExemplares();
+  const [documentoAberto, setDocumentoAberto] = useState<Documento>();
   const [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>(), comGaleria = useGaleriaDeItens();
   const [aberto, setAberto] = useState<{ tipo: "detalhes" | "transferir" | "descartar"; id: string }>(), [escolhendoBase, setEscolhendoBase] = useState<string>();
   const documentos = useDocumentoDoExemplar(), paraAdicionar = useDocumentosParaAdicionar(true);
@@ -109,7 +107,6 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
     return [
       { rotulo: doc ? "Ler" : "Ver detalhes", icone: doc ? BookOpenText : Info, acao: () => setAberto({ tipo: "detalhes", id: i.id }) },
       ...(!doc && descoberta && onOpenContent ? [{ rotulo: "Abrir descoberta", icone: BookOpen, acao: () => onOpenContent(registroSpec(descoberta.entryId, descoberta.title)) }] : []),
-      ...(!doc && !descoberta && bancoDeItens && onOpenContent ? [{ rotulo: "Registrar como descoberta", icone: ScrollText, acao: () => setRegistrando(i) }] : []),
       ...(!doc && podeEquipar(idDasRegras(i)) ? [{ rotulo: i.equipped ? "Desequipar" : "Equipar", icone: i.equipped ? ShieldOff : ShieldCheck, acao: () => equipar(i) }] : []),
       ...(!doc && podeUsar(i.itemId) ? [{ rotulo: "Usar", icone: Sparkles, acao: () => (i.quantity > 1 ? quantidadeDe(i, i.quantity - 1) : remover(i)) }] : []),
       ...(!doc && !descoberta && comGaleria && !coleta ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
@@ -137,15 +134,13 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
             : podeEquipar(idDasRegras(i)) ? <button type="button" className={"item-acao" + (i.equipped ? " ativa" : "")} aria-pressed={!!i.equipped} aria-label={i.equipped ? `Equipado: ${rotulo}` : `Equipar ${rotulo}`} disabled={ocupado} onClick={() => equipar(i)}>{i.equipped ? "Equipado" : "Equipar"}</button> : undefined}/>;
     })}</ul>
     {!coleta && <div className="npc-adicionar">
-      {!adicionando
-        ? <button type="button" className="btn-secondary" onClick={() => setAdicionando(true)}><Plus size={14} aria-hidden="true"/> Adicionar item</button>
-        : <button type="button" className="btn-link" onClick={() => setAdicionando(false)}>Fechar a busca de itens</button>}
-      {adicionando && <PesquisaDeItens rotulo="Adicionar item ou documento" nomeDoCampo="Adicionar item do catálogo" permitido={() => true} documentos={paraAdicionar} rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar} onDocumento={setDocumentoAberto}/>}
+      <button type="button" className="btn-secondary" onClick={() => setAdicionando(true)}><Plus size={14} aria-hidden="true"/> Adicionar item</button>
     </div>}
+    {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${nome}`} documentos={paraAdicionar} onAdicionar={adicionar} onDocumento={setDocumentoAberto} onFechar={() => setAdicionando(false)}/>}
     {escolhendoBase && <JanelaDeBase itemId={escolhendoBase} onEscolher={base => adicionar(escolhendoBase, srdItem(escolhendoBase)?.nome ?? escolhendoBase, base)} onFechar={() => setEscolhendoBase(undefined)}/>}
     {documentoAberto && <AquisicaoDeDocumento doc={documentoAberto} destino={{ id: noteId, nome }} mestre onFechar={() => { setDocumentoAberto(undefined); ler(); }}/>}
     {atual && aberto?.tipo === "detalhes" && <JanelaDoExemplar item={atual} nome={nomeDe(atual)} onFechar={() => setAberto(undefined)}
-      acoes={acoes(atual).filter(a => !["Ver detalhes", "Ler", "Abrir descoberta", "Registrar como descoberta"].includes(a.rotulo))}
+      acoes={acoes(atual).filter(a => !["Ver detalhes", "Ler", "Abrir descoberta"].includes(a.rotulo))}
       documento={documentos.de(atual) && <LeitorDocumento doc={documentos.de(atual)!}/>}
       quantidade={coleta || atual.objectId ? undefined : { menos: atual.quantity > 1 && !ocupado ? () => quantidadeDe(atual, atual.quantity - 1) : undefined, mais: ocupado ? undefined : () => maisUm(atual) }}/>}
     {atual && aberto?.tipo === "transferir" && <TransferirDoNpc nome={nomeDe(atual)} maximo={atual.quantity} personagens={personagens} ocupado={ocupado} erro={erro} onFechar={() => setAberto(undefined)}
@@ -153,7 +148,6 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
     {atual && aberto?.tipo === "descartar" && <ExcluirItem item={{ ...atual, equipped: !!atual.equipped, origin: "acquired" }} restrito={false} onExcluir={() => remover(atual)} onFechar={() => setAberto(undefined)}/>}
     {imagens && inv.items.find(i => i.id === imagens) && <JanelaDeImagensDoItem itemId={itemDaGaleria(inv.items.find(i => i.id === imagens)!)} nome={nomeDe(inv.items.find(i => i.id === imagens)!)} escolhida={inv.items.find(i => i.id === imagens)!.imageId}
       onEscolher={id => trocar(inv.items.find(i => i.id === imagens)!, { imageId: id })} onFechar={() => setImagens(undefined)}/>}
-    {registrando && onOpenContent && <RegistrarDoInventario holder={noteId} instance={registrando.id} objectId={registrando.objectId} nome={nomeDe(registrando)} item={srdItem(registrando.itemId)} onFechar={() => { setRegistrando(undefined); ler(); }} onOpenContent={onOpenContent}/>}
   </section>;
 }
 

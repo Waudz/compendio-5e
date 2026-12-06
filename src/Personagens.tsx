@@ -83,7 +83,7 @@ const rotulosDoNpc = (e: { title: string; fields?: Record<string, string> }) => 
 };
 function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[]): { linhas: LinhaDePersonagem[]; carregando: boolean } {
   const conhecimento = useConhecimento(), definicoes = useDefinicoes();
-  const comFicha = ativo ? conhecimento.items.filter(e => e.category === "npc") : [];   // todos os NPCs: o inventário, os depósitos e o comércio não dependem de ficha
+  const comFicha = ativo ? conhecimento.items.filter(e => e.category === "npc") : [];   // todos os NPCs: o inventário e o comércio não dependem de ficha
   const precisa = comFicha.some(e => e.combatDefinitionId);
   const [padrao, setPadrao] = useState<Awaited<ReturnType<typeof import("./catalogue/contratos").todosOsMonstros>>>([]);
   useEffect(() => { if (!precisa) return; let vivo = true; void import("./catalogue/contratos").then(c => c.todosOsMonstros()).then(ms => { if (vivo) setPadrao(ms); }, () => {}); return () => { vivo = false; }; }, [precisa]);

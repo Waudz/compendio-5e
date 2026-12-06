@@ -177,6 +177,39 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     // depósitos (0033) da demonstração: uma lista só; o NPC e o local leem as mesmas linhas. Sem fichas de jogador, o comprador é um NPC.
     bancoDeComercio: async () => true,
     depositos: async (cid, noteId, locationId) => { scope(cid); check(); return depositosDemo().filter((d) => (locationId ? d.locationId === locationId : d.noteId === noteId)); },
+    todosOsDepositos: async (cid) => { scope(cid); check(); return depositosDemo(); },
+    armazenamentos: async () => true,
+    vincularDeposito: async (cid, id, noteId, locationId) => {
+      check(); scope(cid);
+      if (!depositosDemo().some((x) => x.id === id)) throw Error("Este armazenamento não existe mais.");
+      store(key + ":depositos", depositosDemo().map((x) => (x.id === id ? { ...x, noteId, locationId, version: x.version + 1 } : x)));
+    },
+    coletarDoDeposito: async (cid, id, alvo, quantidade, operacao, encontro) => {
+      check(); scope(cid);
+      if (!encontros) throw Error("Este encontro não está salvo na campanha. Nada foi retirado.");
+      const linha = await encontros.carregar(cid);
+      if (!linha.ok) throw Error(linha.mensagem);
+      const d = depositosDemo().find((x) => x.id === id);
+      if (!d) throw Error("Este armazenamento não existe mais.");
+      if (linha.data.valor.some((e) => (e.recompensas ?? []).some((r) => r.id === operacao))) return { items: d.items, coins: d.coins, version: d.version, encounterVersion: linha.data.versao };
+      if (linha.data.versao !== encontro.versao) throw Error("Os encontros mudaram em outra sessão. Nada foi retirado; recarregue e colete de novo.");
+      if (!linha.data.valor.some((e) => e.id === encontro.id)) throw Error("Este encontro não está salvo na campanha. Nada foi retirado.");
+      const item = d.items.find((i) => i.id === alvo.item), coins = { ...d.coins } as Record<string, number>;
+      let items = d.items;
+      if (alvo.item) {
+        if (!item || item.quantity < quantidade) throw Error("O item mudou. Nada foi alterado.");
+        items = d.items.flatMap((i) => (i.id !== item.id ? [i] : i.quantity > quantidade ? [{ ...i, quantity: i.quantity - quantidade }] : []));
+      } else {
+        if (!alvo.moeda || (coins[alvo.moeda] ?? 0) < quantidade) throw Error("Moedas insuficientes. Nada foi alterado.");
+        coins[alvo.moeda] -= quantidade;
+      }
+      const moeda: "cp" | "sp" | "gp" | undefined = alvo.moeda === "cp" || alvo.moeda === "sp" || alvo.moeda === "gp" ? alvo.moeda : undefined;
+      const premio = { id: operacao, nome: (item?.customName || encontro.nome || alvo.moeda || "item").slice(0, 80), quantidade, ...(item ? { itemId: item.itemId } : {}), ...(moeda ? { moeda } : {}), descricao: `Coletado de ${d.name}`.slice(0, 300) };
+      const salvo = await encontros.salvar(cid, linha.data.valor.map((e) => (e.id === encontro.id ? { ...e, recompensas: [...(e.recompensas ?? []), premio] } : e)), linha.data.versao);
+      if (!salvo.ok) throw Error(`${salvo.mensagem} Nada foi retirado do recipiente.`);
+      store(key + ":depositos", depositosDemo().map((x) => (x.id === id ? { ...x, items, coins, prices: Object.fromEntries(Object.entries(x.prices).filter(([k]) => items.some((i) => i.id === k))), version: x.version + 1 } : x)));
+      return { items, coins, version: d.version + 1, encounterVersion: salvo.data.versao };
+    },
     salvarDeposito: async (cid, id, noteId, d) => {
       check(); scope(cid);
       const todos = depositosDemo(), atual = todos.find((x) => x.id === id);
@@ -186,7 +219,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     conteudoDoDeposito: async (cid, d, items, prices) => {
       check(); scope(cid);
       const atual = depositosDemo().find((x) => x.id === d.id);
-      if (!atual || atual.version !== d.version) throw Error("Outra sessão alterou este depósito. Nada foi alterado.");
+      if (!atual || atual.version !== d.version) throw Error("Outra sessão alterou este comércio ou recipiente. Nada foi alterado.");
       store(key + ":depositos", depositosDemo().map((x) => (x.id === d.id ? { ...x, items, prices, version: x.version + 1 } : x)));
     },
     excluirDeposito: async (cid, id) => { check(); scope(cid); store(key + ":depositos", depositosDemo().filter((x) => x.id !== id)); },

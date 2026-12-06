@@ -583,9 +583,9 @@ describe("Compêndio unificado", () => {
     const editor = within(await screen.findByRole('dialog'));
     fireEvent.change(editor.getByRole('textbox', { name: 'Nome' }), { target: { value: 'Mira sem ficha' } });
     fireEvent.click(editor.getByRole('button', { name: /^(Salvar|Criar)/ }));
-    // abre direto a página do NPC (sem aviso intermediário), com as quatro abas internas
+    // abre direto a página do NPC (sem aviso intermediário), com as abas internas (Comércio só aparece quando há)
     const abas = within(await screen.findByRole('tablist', { name: /Páginas de Mira sem ficha/ }));
-    expect(abas.getAllByRole('tab').map(x => x.textContent)).toEqual(['Identidade', 'Ficha', 'Inventário', 'Depósitos']);
+    expect(abas.getAllByRole('tab').map(x => x.textContent)).toEqual(['Identidade', 'Ficha', 'Inventário']);
     expect(screen.queryByRole('dialog', { name: /^Ficha de/ })).toBeNull();
     expect((await codex.list('ca')).map(e => e.title)).toEqual(['Mira sem ficha']);
     fireEvent.click(abas.getByRole('tab', { name: 'Ficha' }));

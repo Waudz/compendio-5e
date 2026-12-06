@@ -173,6 +173,12 @@ export interface CodexApi {
   bancoDeComercio?(): Promise<boolean>;
   /** Por dono (NPC) ou por local; os dois caminhos leem as mesmas linhas, então o estoque é um só. */
   depositos?(cid: string, noteId: string | null, locationId?: string): Promise<Deposito[]>;
+  /** Todos os armazenamentos da campanha (para vincular um já existente). */
+  todosOsDepositos?(cid: string): Promise<Deposito[]>;
+  /** 0040: religar o NPC e o local de um armazenamento já criado, e coletar de um recipiente na recompensa de um encontro. Falso enquanto não aplicada. */
+  armazenamentos?(): Promise<boolean>;
+  vincularDeposito?(cid: string, id: string, noteId: string | null, locationId: string | null): Promise<void>;
+  coletarDoDeposito?(cid: string, id: string, alvo: { item?: string; moeda?: string }, quantidade: number, operacao: string, encontro: { id: string; versao: number; nome: string }): Promise<{ items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number }>;
   salvarDeposito?(cid: string, id: string | null, noteId: string | null, dados: { nome: string; tipo: Deposito["kind"]; local: string | null }): Promise<void>;
   conteudoDoDeposito?(cid: string, deposito: Deposito, items: ItemDeNpc[], prices: Deposito["prices"]): Promise<void>;
   excluirDeposito?(cid: string, id: string): Promise<void>;
@@ -270,8 +276,12 @@ const gravacao0027 = (r: { error: unknown }) => {
 const RECUSAS_DE_COMERCIO: Record<string, string> = {
   moedas_insuficientes: "Quem recebe não tem moedas suficientes. Nada foi alterado.",
   quantidade_insuficiente: "Não há essa quantidade. Nada foi alterado.",
-  conflito_de_versao: "Outra sessão alterou este depósito. Confira e repita.",
-  deposito_com_conteudo: "Esvazie o depósito antes de excluir.",
+  conflito_de_versao: "Outra sessão alterou este comércio ou recipiente. Confira e repita.",
+  deposito_com_conteudo: "Esvazie antes de excluir.",
+  deposito_indisponivel: "Este comércio ou recipiente não existe mais.",
+  npc_indisponivel: "O NPC escolhido não está disponível.",
+  local_indisponivel: "O local escolhido não está disponível.",
+  conflito_de_encontro: "Os encontros mudaram em outra sessão. Nada foi retirado; recarregue e colete de novo.",
 };
 function conferirComercio(r: { error: unknown }): void {
   const m = (r.error as { message?: string } | null)?.message;
@@ -360,6 +370,18 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       const r = await (locationId ? q.eq("location_id", locationId) : q.eq("note_id", noteId!)).order("name");
       if (r.error) throw Error(ERRO_CODEX);
       return (r.data as unknown as (Omit<Deposito, "noteId" | "locationId"> & { note_id: string | null; location_id: string | null })[]).map(({ note_id, location_id, ...d }) => ({ ...d, noteId: note_id, locationId: location_id }));
+    },
+    todosOsDepositos: async (cid) => {
+      const r = await client.from("codex_storages").select("id, note_id, name, kind, location_id, items, coins, prices, version").eq("campaign_id", cid).order("name");
+      if (r.error) throw Error(ERRO_CODEX);
+      return (r.data as unknown as (Omit<Deposito, "noteId" | "locationId"> & { note_id: string | null; location_id: string | null })[]).map(({ note_id, location_id, ...d }) => ({ ...d, noteId: note_id, locationId: location_id }));
+    },
+    armazenamentos: async () => { const r = await client.rpc("codex_storage_capability"); return !r.error && r.data === true; },
+    vincularDeposito: async (cid, id, noteId, locationId) => conferirComercio(await client.rpc("codex_storage_link", { p_campaign: cid, p_storage: id, p_note: noteId, p_location: locationId })),
+    coletarDoDeposito: async (cid, id, alvo, quantidade, operacao, encontro) => {
+      const r = await client.rpc("codex_storage_loot_collect", { p_campaign: cid, p_storage: id, p_item: alvo.item ?? null, p_coin: alvo.moeda ?? null, p_quantity: quantidade, p_operation: operacao, p_encounter: encontro.id, p_encounter_version: encontro.versao, p_name: encontro.nome });
+      conferirComercio(r);
+      return r.data as { items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number };
     },
     salvarDeposito: async (cid, id, noteId, d) => conferirComercio(await client.rpc("codex_storage_save", { p_campaign: cid, p_storage: id, p_note: noteId, p_name: d.nome, p_kind: d.tipo, p_location: d.local })),
     conteudoDoDeposito: async (cid, d, items, prices) => conferirComercio(await client.rpc("codex_storage_content", { p_campaign: cid, p_storage: d.id, p_version: d.version, p_items: items, p_coins: d.coins, p_prices: prices })),

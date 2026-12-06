@@ -9,7 +9,7 @@ import {useModoJogador} from "../modoJogador";
 /** Páginas de consulta do Compêndio. São o mesmo conteúdo da janela de consulta (desktop) e da página completa. */
 import {FichaDoNpc} from '../npc/FichaDoNpc';
 import {PaginaNpc} from '../npc/PaginaNpc';
-import {ComercioLocal} from '../npc/Comercio';
+import {ArmazenamentosDoLocal} from '../npc/Comercio';
 import {ControleVital,JanelaDeEstado} from '../npc/ControleVital';
 import {temFicha,useBancoDeNpcs} from '../npc/estado';
 import {FilePlus2,Backpack} from 'lucide-react';
@@ -127,7 +127,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  </>:undefined;
  const conteudo=<>
  {(error||acoes.error||vinculos.error)&&<Aviso erro t={error||acoes.error||vinculos.error!}/>}
- <VisaoRegistro estado={master&&(doc?<EstadoDaLiberacao liberado={entry.visible}/>:<p className="cd-nivel"><span>Conhecimento dos jogadores: {rotuloDoNivel(nivelDe(entry),entry.category)}</span><button type="button" className="btn-link" onClick={()=>setGerenciando(true)}>Gerenciar conhecimento</button></p>)} entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{complemento}</>}/>
+ <VisaoRegistro estado={master&&(doc?<EstadoDaLiberacao liberado={entry.visible}/>:<p className="cd-nivel"><span>Conhecimento dos jogadores: {rotuloDoNivel(nivelDe(entry),entry.category)}</span><button type="button" className="btn-link" onClick={()=>setGerenciando(true)}>Gerenciar conhecimento</button></p>)} entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{master&&!previa&&entry.category==='location'&&<ArmazenamentosDoLocal locationId={entry.id} nome={entry.title}/>}{complemento}</>}/>
  {master&&gerenciando&&<JanelaDeConhecimento id={id} onFechar={()=>setGerenciando(false)} onSalvo={vinculos.reload}/>}
  {posse&&<JanelaDePosse id={id} onFechar={()=>setPosse(false)}/>}
  {alterandoEstado&&<JanelaDeEstado noteId={entry.id} atual={entry.vitalStatus} onFechar={()=>setEstado(false)}/>}
@@ -139,7 +139,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  {edit&&<EditorConhecimento entry={entry} category={entry.category} onDone={()=>{setEdit(false);vinculos.reload();data.refresh();}}/>}</>;
  const janelaFicha=fichando&&<FichaDoNpc entry={entry} onFechar={()=>setFichando(false)} onOpenContent={onOpenContent}/>;
  const paginaIdentidade=<div className="content cd-page cd-record-page"><VoltarCompendio onOpenContent={onOpenContent}/>
- {conteudo}{master&&!previa&&!janela&&entry.category==='location'&&<ComercioLocal locationId={entry.id} nome={entry.title}/>}</div>;
+ {conteudo}</div>;
  const visto=apresentarNome(entry.title,entry.fields?.nickname,entry.fields?.nameDisplay);
  const cabecalhoNpc=<div className="npc-cabecalho"><CabecalhoFicha nome={visto.nome} retrato={<span className="ficha-retrato"><ImagemRegistro entry={entry} tamanho={72} ampliar/></span>} linhas={visto.alcunha?<p className="identidade-alcunha"><em>{visto.alcunha}</em></p>:undefined} acoes={botoes}/></div>;
  if(npcDireto&&master&&!previa){const temFichaNpc=!!(entry.characterSheet||entry.combatDefinitionId),Ficha=entry.characterSheet?FichaDePersonagem:FichaDeCriaturaDoNpc;

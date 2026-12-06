@@ -37,7 +37,6 @@ import { EditarAparencia, IdentificarItem, SintonizarItem } from "./JanelasMagic
 import { idDasRegras } from "../catalogue/srd-2014-items";
 import { useBancoDeItens } from "../compendio/dadosDaCampanha";
 import { useExemplares } from "../compendio/exemplares";
-import { RegistrarDoInventario } from "../compendio/RegistrarComoDescoberta";
 import { registroSpec } from "../compendio/navegacao";
 import { capacidadeDeCarga, categoriaDoItem, definirMoeda, pesoCarregado, podeEquipar, registrarMovimento } from "./estadoJogo";
 import { novoId, type PropsAba } from "./tipos";
@@ -59,7 +58,7 @@ type Props = PropsAba & {
   sintonizar?: (instancia: string, ativa: boolean) => Promise<string | null>;
   personagemId?: string; campaignId?: string;
 };
-type Janela = { tipo: "detalhes" | "usar" | "transferir" | "quantidade" | "excluir" | "cargas" | "identificar" | "sintonizar" | "registrar" | "aparencia"; item: InventoryEntry; daJanela?: boolean } | null;
+type Janela = { tipo: "detalhes" | "usar" | "transferir" | "quantidade" | "excluir" | "cargas" | "identificar" | "sintonizar" | "aparencia"; item: InventoryEntry; daJanela?: boolean } | null;
 
 export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenContent, vista, onVista, filtro: filtroGuardado, onFiltro, moedas = TODAS_AS_MOEDAS, mestre = false, usarItem, usarEmOutro, transferir, identificarExemplar, sintonizar, personagemId, campaignId }: Props) {
   const [texto, setTexto] = useState(""), [adicionando, setAdicionando] = useState(false), [janela, setJanela] = useState<Janela>(null), [moedasAbertas, setMoedasAbertas] = useState(false);
@@ -116,7 +115,6 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     ...(oculto(i) && bancoDeItens && identificarExemplar ? [{ rotulo: "Identificar", icone: ScanSearch, acao: () => setJanela({ tipo: "identificar", item: i }) }] : []),
     ...(mestre && itemDaCampanha(i.itemId)?.identificaComo && (!bancoDeItens || itemDaCampanha(i.itemId)?.documento) ? [{ rotulo: itemDaCampanha(i.itemId)?.documento ? "Mostrar o objeto" : "Identificar item", icone: ScanSearch, acao: () => identificar(i) }] : []),
     ...(bancoDeItens && mestre && oculto(i) ? [{ rotulo: "Editar aparência", icone: Pencil, acao: () => setJanela({ tipo: "aparencia", item: i }) }] : []),
-    ...(bancoDeItens && mestre && personagemId && !descobertaDe(i) ? [{ rotulo: "Registrar como descoberta", icone: ScrollText, acao: () => setJanela({ tipo: "registrar", item: i }) }] : []),
     ...(podeEquipar(idDasRegras(i)) ? [{ rotulo: i.equipped ? "Desequipar" : "Equipar", icone: i.equipped ? ShieldOff : ShieldCheck, acao: () => equipar(i, !i.equipped) }] : []),
     ...(podeUsar(i.itemId) ? [{ rotulo: "Usar", icone: Sparkles, acao: () => setJanela({ tipo: "usar", item: i }) }] : []),
     ...(temCargas(i.itemId) ? [{ rotulo: "Recuperar cargas", icone: RefreshCw, acao: () => setJanela({ tipo: "cargas", item: i }) }] : []),
@@ -128,7 +126,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   // identificar ou sintonizar a partir dos detalhes volta a eles, já com o exemplar atualizado
   const voltarAosDetalhes = () => setJanela(j => (j && j.daJanela ? { tipo: "detalhes", item: j.item } : null));
   // na janela, os atalhos que só navegam ficam de fora
-  const acoesDaJanela = (i: InventoryEntry) => acoes(i).filter(a => !["Ver detalhes", "Ler", "Abrir descoberta", "Registrar como descoberta", "Alterar quantidade"].includes(a.rotulo));
+  const acoesDaJanela = (i: InventoryEntry) => acoes(i).filter(a => !["Ver detalhes", "Ler", "Abrir descoberta", "Alterar quantidade"].includes(a.rotulo));
   // exemplar com estado próprio nunca empilha: a unidade nova entra separada
   const maisUm = (i: InventoryEntry) => empilha(i) ? definirQuantidade(i, i.quantity + 1)
     : onChange(registrarMovimento(addInventoryInstance(draft, { id: novoId(), itemId: i.itemId, quantity: 1, equipped: false, origin: "acquired", ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.imageId ? { imageId: i.imageId } : {}) }), `Adicionado: ${nome(i)}`));
@@ -204,7 +202,6 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       {janela.tipo === "identificar" && identificarExemplar && <IdentificarItem nome={nome(doDialogo)} onIdentificar={() => identificarExemplar(doDialogo.id)} onFechar={voltarAosDetalhes}/>}
       {janela.tipo === "sintonizar" && sintonizar && <SintonizarItem nome={nome(doDialogo)} ativos={sintonizados.length} onSintonizar={() => sintonizar(doDialogo.id, true)} onFechar={voltarAosDetalhes}/>}
       {janela.tipo === "aparencia" && <EditarAparencia item={doDialogo} onFechar={() => setJanela(null)}/>}
-      {janela.tipo === "registrar" && personagemId && <RegistrarDoInventario holder={personagemId} instance={doDialogo.id} objectId={doDialogo.objectId} nome={srdItem(itemDaCampanha(doDialogo.itemId)?.identificaComo ?? doDialogo.itemId)?.nome ?? nome(doDialogo)} item={srdItem(itemDaCampanha(doDialogo.itemId)?.identificaComo ?? doDialogo.itemId)} onFechar={() => setJanela(null)} onOpenContent={onOpenContent}/>}
       {janela.tipo === "cargas" && <RecuperarCargas item={doDialogo} onFechar={() => setJanela(null)}/>}
       {janela.tipo === "detalhes" && sheet.inventory.some(i => i.id === doDialogo.id) && <JanelaDoExemplar item={doDialogo} nome={nomeNaFicha(doDialogo)} acoes={acoesDaJanela(doDialogo).map(a => (a.rotulo === "Identificar" || a.rotulo === "Sintonizar" ? { ...a, acao: () => setJanela({ tipo: a.rotulo === "Identificar" ? "identificar" : "sintonizar", item: doDialogo, daJanela: true }) } : a))} onFechar={() => setJanela(null)}
         quantidade={quantidadeDe(doDialogo)} documento={docDe(doDialogo) && <LeitorDocumento doc={docDe(doDialogo)!}/>}

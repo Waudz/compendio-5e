@@ -49,7 +49,7 @@ describe("comércio pelo local", () => {
     await expect(codex.negociar!("ca", { de: dep.id, para: comprador, item: "i1", quantidade: 5, preco: null }, "op-2")).rejects.toThrow(/mudou/);
   });
 
-  it("a página do local mostra o estoque e o responsável para o mestre; depósito sem NPC também funciona", async () => {
+  it("a consulta do local mostra o comércio e o responsável para o mestre; recipiente sem NPC também funciona", async () => {
     const { codex } = await preparar();
     const membership: Membership = { role: "mestre", campaign };
     await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
@@ -58,19 +58,24 @@ describe("comércio pelo local", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
     fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
     await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
-    fireEvent.click(screen.getByRole("button", { name: "Expandir para página completa" }));
-    const area = within(await screen.findByRole("region", { name: "Comércio de Forja de Julkoun" }));
-    expect(await area.findByText(/Estoque da forja/)).toBeTruthy();
-    expect(area.getByText(/Gundren/)).toBeTruthy();
-    fireEvent.click(area.getByText(/Estoque da forja/));
-    expect(await area.findByText("15 po")).toBeTruthy();
-    // novo depósito direto no local, sem responsável
-    fireEvent.click(area.getByRole("button", { name: /Novo depósito/ }));
-    const janela = within(await screen.findByRole("dialog", { name: "Novo depósito" }));
+    // o comércio aparece na própria janela de consulta do local, como cartão clicável (sem seções para expandir)
+    const comercios = within(await screen.findByRole("region", { name: "Comércios" }));
+    expect(await comercios.findByText("Estoque da forja")).toBeTruthy();
+    expect(comercios.getByText("NPC: Gundren")).toBeTruthy();
+    expect(comercios.getByText("1 mercadoria")).toBeTruthy();
+    fireEvent.click(comercios.getByRole("button", { name: "Abrir Estoque da forja" }));
+    const loja = within(await screen.findByRole("dialog", { name: "Estoque da forja" }));
+    expect(await loja.findByText("15 po")).toBeTruthy();
+    expect(loja.getByText(/Local: Forja de Julkoun/)).toBeTruthy();
+    fireEvent.click(loja.getByRole("button", { name: "Fechar" }));
+    // recipiente criado direto no local, sem NPC e sem finalidade comercial
+    const recipientes = within(screen.getByRole("region", { name: "Recipientes" }));
+    fireEvent.click(recipientes.getByRole("button", { name: /Criar recipiente/ }));
+    const janela = within(await screen.findByRole("dialog", { name: "Novo recipiente" }));
     fireEvent.change(janela.getByLabelText("Nome"), { target: { value: "Cofre do mercado" } });
-    fireEvent.click(janela.getByRole("button", { name: "Salvar depósito" }));
-    expect(await area.findByText(/Cofre do mercado/)).toBeTruthy();
-    expect(area.getByText(/Sem responsável/)).toBeTruthy();
+    fireEvent.click(janela.getByRole("button", { name: "Salvar" }));
+    expect(await recipientes.findByText("Cofre do mercado")).toBeTruthy();
+    expect(recipientes.queryByText(/NPC:/)).toBeNull();
   });
 
   it("o jogador não vê comércio nem depósitos", async () => {
@@ -96,10 +101,9 @@ describe("comércio pelo local", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
     fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
     await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
-    fireEvent.click(screen.getByRole("button", { name: "Expandir para página completa" }));
-    const area = within(await screen.findByRole("region", { name: "Comércio de Forja de Julkoun" }));
-    fireEvent.click(await area.findByText(/Estoque da forja/));
-    const fontes = () => [...document.querySelectorAll<HTMLImageElement>(".comercio-deposito .item-imagem img")].map(i => i.getAttribute("src"));
+    const comercios = within(await screen.findByRole("region", { name: "Comércios" }));
+    fireEvent.click(await comercios.findByRole("button", { name: "Abrir Estoque da forja" }));
+    const fontes = () => [...document.querySelectorAll<HTMLImageElement>(".arm-conteudo .item-imagem img")].map(i => i.getAttribute("src"));
     await waitFor(() => expect(fontes()).toEqual(["data:image/webp;base64,PROPRIA", "data:image/webp;base64,PADRAO"]));
     void forja;
     // excluída a imagem própria, o exemplar volta ao padrão e nada quebra
