@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { abrirAvulso, abrirBusca } from "../tests/combate-ui";
+import { abrirAvulso, abrirBusca, removerCombatente } from "../tests/combate-ui";
 // Integração combate x ficha: o combate mostra e altera os PV DA FICHA (fonte única, na hora); remover e finalizar não gravam nada a mais,
 // e o acesso é exclusivo do mestre.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -76,7 +76,7 @@ describe("a ficha é atualizada durante o combate, não ao finalizar", () => {
   });
   it("remover e adicionar de novo traz os PV atuais da ficha, sem confirmações", async () => {
     await comDano(); const conf = vi.spyOn(window, "confirm");
-    fireEvent.click(screen.getByRole("button", { name: "Remover Lydia" })); expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy();
+    removerCombatente("Lydia"); expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy();
     abrirBusca("Personagens"); fireEvent.focus(screen.getByLabelText("Buscar combatentes"));
     fireEvent.click(await screen.findByRole("button", { name: "Adicionar Lydia (personagem)" }));
     expect((await screen.findByLabelText("PV de Lydia")).textContent).toBe(`PV 3/${MAX}`); expect(conf).not.toHaveBeenCalled();
@@ -112,7 +112,7 @@ describe("combate ativo sem participantes", () => {
     montar(); await abrirSeletor(); fireEvent.click(screen.getByRole("button", { name: "Adicionar Lydia (personagem)" }));
     await screen.findByLabelText("PV de Lydia");
     fireEvent.click(screen.getByRole("button", { name: "Próximo turno" })); expect(screen.getByText("Rodada 2")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Remover Lydia" })); await screen.findByText("Nenhum combatente ainda");
+    removerCombatente("Lydia"); await screen.findByText("Nenhum combatente ainda");
     expect(screen.getByText("Rodada 2")).toBeTruthy();   // o combate continua ativo, vazio
     for (const nome of ["Próximo turno", "Turno anterior"]) expect((screen.getByRole("button", { name: nome }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" }));

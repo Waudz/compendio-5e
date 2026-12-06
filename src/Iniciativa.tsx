@@ -1,14 +1,13 @@
-import { RotuloVital } from "./npc/ControleVital";
-import type { EstadoVitalidade } from "./npc/estado";
 import { useBancoDeNpcs, useFichasComNpcs, useVidas } from "./npc/estado";
 import type { NpcEscolhido } from "./npc/SeletorNpc";
 import { BuscaCombatentes } from "./BuscaCombatentes";
 import { useFecharMenu } from "./useFecharMenu";
-import { ChevronLeft, ChevronRight, Ellipsis, Dices, LayoutGrid, List, Plus, RotateCcw, Swords, Trash2, Columns2 } from "lucide-react";
+import { Linha, type Aplicar } from "./IniciativaLinha";
+import { ChevronLeft, ChevronRight, Ellipsis, LayoutGrid, List, Plus, RotateCcw, Swords, Trash2, Columns2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Aviso } from "./Diario";
 import { useUnsavedGuard } from "./unsaved";
-import { adicionar, nomeCombatenteDisponivel, alterarPv, alternarCondicao, chaveCombate, combateVazio, definirIniciativa, enviarParaCombate, lerCombate, novoId, ordenar, proximoTurno, reiniciarRodadas, remover, turnoAnterior, type EstadoCombate, type Lado } from "./combate";
+import { adicionar, nomeCombatenteDisponivel, chaveCombate, combateVazio, definirIniciativa, enviarParaCombate, lerCombate, novoId, ordenar, proximoTurno, reiniciarRodadas, remover, turnoAnterior, type EstadoCombate, type Lado } from "./combate";
 import { useNuvem, type ApisNuvem } from "./nuvem";
 import { useFichas } from "./RegistrosContext";
 import { comEstadoDasFichas, idDePersonagem, idsDePersonagens, useMaximos, type CombatenteVivo } from "./vitais/combate";
@@ -16,16 +15,14 @@ import { useVitais } from "./vitais/loja";
 import type { AcaoVital } from "./vitais/vitais";
 import { useLinhaRemota, type SyncRemoto } from "./useLinhaRemota";
 import type { Monstro } from "./catalogue/sistemas/dnd5e-2014/esquemas";
-import { rolarD20, textoRolagem, type Rolagem } from "./combate";
+import { rolarD20, type Rolagem } from "./combate";
 import { useLojaEncontros } from "./Encontros";
-import { LootDoCombate } from "./LootEncontro";
+import { LootDaCriatura, LootDoCombate } from "./LootEncontro";
 import { normalizarLoot } from "./estadoEncontro";
 import { useRetratosPersonagens } from "./RetratoCombate";
 import { FaixaTurnos } from "./FaixaTurnos";
-import { ControleNumerico } from "./ControleNumerico";
-import { CriaturaIdentidade } from "./CriaturaIdentidade";
 import { estadoDe, marcarEnviado, sincronizarComCombate } from "./estadoEncontro";
-import { EVENTO, type Estado, useArmazenado, rotuloLado, CONDICOES_5E, numero, useEscopo, SemCampanha, AcessoRestrito, ErroArmazenamento, ModoArmazenamento, BackupLocal, modAtributo, type VisualizacaoCombate, chaveVisualizacaoCombate, lerVisualizacaoCombate } from "./CombateCompartilhado";
+import { EVENTO, type Estado, useArmazenado, rotuloLado, numero, useEscopo, SemCampanha, AcessoRestrito, ErroArmazenamento, ModoArmazenamento, BackupLocal, modAtributo, type VisualizacaoCombate, chaveVisualizacaoCombate, lerVisualizacaoCombate } from "./CombateCompartilhado";
 export { NuvemContext, type ApisNuvem, type VisualizacaoCombate, chaveVisualizacaoCombate, lerVisualizacaoCombate } from "./CombateCompartilhado";
 export { EncontrosPanel } from "./Encontros";
 // ---------------------------------------------------------------- Iniciativa
@@ -68,7 +65,7 @@ export function IniciativaPanel() {
   const [visualizacao, setVisualizacao] = useState<VisualizacaoCombate>("cartoes"), [erroFinalizar, setErroFinalizar] = useState<string | null>(null);
   const [menuTurno, setMenuTurno] = useState(false), menuTurnoRef = useRef<HTMLDivElement>(null), gatilhoTurnoRef = useRef<HTMLButtonElement>(null);
   useFecharMenu(menuTurno, menuTurnoRef, gatilhoTurnoRef, () => setMenuTurno(false));
-  const [separarLados, setSepararLados] = useState(true);
+  const [separarLados, setSepararLados] = useState(true), [lootDe, setLootDe] = useState<{ encontroId: string; criaturaId: string; nome: string; npcId?: string }>();
   const [mods, setMods] = useState<Record<string, number>>({});   // bônus de iniciativa por combatente (monstros: Destreza do catálogo)
   const [rolagens, setRolagens] = useState<Record<string, Rolagem>>({});   // última rolagem de cada um (só para mostrar; o resultado já está na iniciativa)
   const retratos = useRetratosPersonagens(campaignId);
@@ -178,45 +175,8 @@ export function IniciativaPanel() {
       </div>
       {ordem.length === 0
         ? <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum combatente ainda</strong><span>Adicione quem vai lutar acima, com a iniciativa de cada um. Encontros preparados na aba Encontros podem ser enviados para cá.</span></div>
-        : <div role="group" aria-label="Combatentes" className={separarLados ? "ini-grupos separados" : "ini-grupos"}>{(separarLados ? (["aliado", "inimigo", "neutro"] as Lado[]).map(l => ({ titulo: rotuloLado[l], grupo: (vivo!.combatentes as CombatenteVivo[]).filter(c => c.lado === l) })).filter(g => g.grupo.length) : [{ titulo: "", grupo: vivo!.combatentes as CombatenteVivo[] }]).map(({ titulo, grupo }) => <section key={titulo || "todos"} className="ini-grupo">{titulo && <h3>{titulo}</h3>}<ol className={`ini-lista ${visualizacao === "lista" ? "ini-lista-compacta" : "ini-lista-cartoes"}`} aria-label={titulo || "Ordem de iniciativa"}>{grupo.map(c => <Linha key={c.id} c={c} atual={c.id === combate.turno} aplicar={aplicar} naFicha={naFicha} aguardandoFicha={!!idDePersonagem(c) && !!fichas && !c.daFicha && !vit.carregado} aoRemover={() => removerCombatente(e => remover(e, c.id))} vital={bancoDeNpcs && idDePersonagem(c) ? { estado: vidas.estadoDe(idDePersonagem(c)!), confirmarMorte: () => { if (window.confirm(`Confirmar a morte de ${c.nome}? O estado vital muda para Morto; a ficha, a história e os vínculos continuam.`)) void vidas.definir(idDePersonagem(c)!, "morto"); } } : undefined} bonus={mods[c.id] ?? 0} retrato={c.ref?.tipo === "personagem" ? retratos.get(c.ref.id) ?? null : null} rolagem={rolagens[c.id]} aoRolar={r => setRolagens(x => ({ ...x, [c.id]: r }))}/>)}</ol></section>)}</div>}
+        : <div role="group" aria-label="Combatentes" className={separarLados ? "ini-grupos separados" : "ini-grupos"}>{(separarLados ? (["aliado", "inimigo", "neutro"] as Lado[]).map(l => ({ titulo: rotuloLado[l], grupo: (vivo!.combatentes as CombatenteVivo[]).filter(c => c.lado === l) })).filter(g => g.grupo.length) : [{ titulo: "", grupo: vivo!.combatentes as CombatenteVivo[] }]).map(({ titulo, grupo }) => <section key={titulo || "todos"} className="ini-grupo">{titulo && <h3>{titulo}</h3>}<ol className={`ini-lista ${visualizacao === "lista" ? "ini-lista-compacta" : "ini-lista-cartoes"}`} aria-label={titulo || "Ordem de iniciativa"}>{grupo.map(c => <Linha key={c.id} c={c} atual={c.id === combate.turno} aplicar={aplicar} naFicha={naFicha} aguardandoFicha={!!idDePersonagem(c) && !!fichas && !c.daFicha && !vit.carregado} aoRemover={() => removerCombatente(e => remover(e, c.id))} vital={bancoDeNpcs && idDePersonagem(c) ? { estado: vidas.estadoDe(idDePersonagem(c)!), confirmarMorte: () => { if (window.confirm(`Confirmar a morte de ${c.nome}? O estado vital muda para Morto; a ficha, a história e os vínculos continuam.`)) void vidas.definir(idDePersonagem(c)!, "morto"); } } : undefined} bonus={mods[c.id] ?? 0} retrato={c.ref?.tipo === "personagem" ? retratos.get(c.ref.id) ?? null : null} rolagem={rolagens[c.id]} aoLoot={c.encontro && encontros.status === "pronto" ? () => setLootDe({ encontroId: c.encontro!.encontroId, criaturaId: c.encontro!.criaturaId, nome: c.nome, ...(c.ref?.tipo === "npc" ? { npcId: c.ref.id } : {}) }) : undefined} aoRolar={r => setRolagens(x => ({ ...x, [c.id]: r }))}/>)}</ol></section>)}</div>}
+    {lootDe && encontros.status === "pronto" && (() => { const enc = encontros.valor.find(x => x.id === lootDe.encontroId); return enc ? <LootDaCriatura enc={enc} criaturaId={lootDe.criaturaId} nome={lootDe.nome} npcId={lootDe.npcId} coleta={lojaEnc.coleta} salvar={n => lojaEnc.aplicar(l => l.map(x => (x.id === n.id ? normalizarLoot(n) : x)))} onFechar={() => setLootDe(undefined)}/> : null; })()}
     </>}
   </div>;
-}
-type Aplicar = (fn: (e: EstadoCombate) => EstadoCombate) => boolean;
-function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, vital, bonus, retrato, rolagem, aoRolar }: { /** Quem tem identidade persistente: 0 PV não é morte; o mestre confirma. */ vital?: { estado: EstadoVitalidade; confirmarMorte: () => void }; c: CombatenteVivo; atual: boolean; aplicar: Aplicar; naFicha: (c: CombatenteVivo, a: AcaoVital) => boolean; aguardandoFicha: boolean; aoRemover: () => void; bonus: number; retrato: string | null; rolagem?: Rolagem; aoRolar: (r: Rolagem) => void }) {
-  const [valor, setValor] = useState("1");
-  // campo vazio vale 1, como na ficha
-  const quantia = () => { const n = valor.trim() === "" ? 1 : numero(valor); return n !== undefined && Number.isInteger(n) && n > 0 ? n : null; };
-  const acao = (sinal: 1 | -1) => {
-    const n = quantia(); if (n === null || aguardandoFicha) return;
-    if (naFicha(c, sinal < 0 ? { tipo: "dano", valor: n } : { tipo: "cura", valor: n, maximo: c.pvMax! })) { setValor("1"); return; }
-    if (aplicar(e => alterarPv(e, c.id, sinal * n))) setValor("1");
-  };
-  const temporarios = () => { const n = valor.trim() === "" ? 1 : numero(valor); if (n !== undefined && Number.isInteger(n) && n >= 0 && n <= 999 && naFicha(c, { tipo: "temporarios", valor: n })) setValor("1"); };
-  const condicao = (k: string, ativa: boolean) => { if (!aguardandoFicha && !naFicha(c, { tipo: "condicao", nome: k, ativa })) aplicar(e => alternarCondicao(e, c.id, k)); };
-  const rolar = () => { const r = rolarD20(bonus); aoRolar(r); aplicar(e => definirIniciativa(e, c.id, r.total)); };
-  const pct = c.pvMax ? Math.max(0, Math.min(100, (c.pv ?? 0) / c.pvMax * 100)) : 0;
-  return <li className={`ini-item lado-${c.lado}${c.pvMax && c.pv === 0 ? " derrotado" : ""}${atual ? " atual" : ""}`} aria-current={atual ? "true" : undefined}>
-    <CriaturaIdentidade monstroAoLado nome={c.nome} tipo={c.ref?.tipo ?? "avulso"} retrato={retrato} referencia={c.ref} detalhes={<>{rotuloLado[c.lado]}{c.ref ? (c.ref.tipo === "monstro" ? " · Bestiário" : c.ref.tipo === "npc" ? " · NPC" : " · personagem") : ""}{atual ? " · turno atual" : ""}{c.ca ? ` · CA ${c.ca}` : ""}</>}/>
-    {c.notas && <small className="ini-notas muted">{c.notas}</small>}
-    <div className="ini-ini">
-      <label className="ini-valor">Iniciativa<input aria-label={`Iniciativa de ${c.nome}`} inputMode="decimal" defaultValue={c.iniciativa} key={c.iniciativa}
-        onBlur={e => { const n = numero(e.target.value); if (n !== undefined && n !== c.iniciativa) aplicar(x => definirIniciativa(x, c.id, n)); }}/></label>
-      <button className="btn-secondary ini-icone" onClick={rolar} aria-label={`Rolar iniciativa de ${c.nome}`} title={bonus ? `1d20 ${bonus > 0 ? "+" : "−"}${Math.abs(bonus)}` : "1d20"}><Dices size={15} aria-hidden="true"/></button>
-      {rolagem && <span className="ini-rolagem" role="status" aria-label={`Resultado da rolagem de ${c.nome}`}>{textoRolagem(rolagem)}</span>}
-    </div>
-    {c.pvMax ? <div className="ini-pv"><span className="ini-pv-texto" aria-label={`PV de ${c.nome}`}>PV {c.pv}/{c.pvMax}{c.pv === 0 ? " · caído" : ""}</span>
-      {!!c.temp && <small className="ini-temp" aria-label={`PV temporários de ${c.nome}`}>+{c.temp} temp.</small>}
-      <ControleNumerico campo={{ "aria-label": `Quantidade de dano ou cura de ${c.nome}`, value: valor, onChange: e => setValor(e.target.value), placeholder: "1" }} menos={{ rotulo: `Causar dano a ${c.nome}`, titulo: "Dano", acao: () => acao(-1) }} mais={{ rotulo: `Curar ${c.nome}`, titulo: "Cura", acao: () => acao(1) }}/>
-      {c.daFicha && <button type="button" className="btn-secondary ini-temp-botao" aria-label={`Definir PV temporários de ${c.nome}`} title="Define os PV temporários com a quantidade do campo (0 remove)" onClick={temporarios}>Temp.</button>}
-      {aguardandoFicha && <small className="muted" role="status">lendo a ficha…</small>}
-      <div className="ini-pv-trilho" aria-hidden="true"><div className="ini-pv-preenchimento" style={{ width: `${pct}%` }} data-baixo={pct <= 25 ? "true" : undefined}/></div></div> : <span className="muted ini-pv">Sem PV</span>}
-    {vital && (vital.estado === "morto" ? <small className="ini-vital"><RotuloVital estado="morto"/></small> : c.pvMax && c.pv === 0 ? <button type="button" className="btn-secondary ini-vital" onClick={vital.confirmarMorte} aria-label={`Confirmar morte de ${c.nome}`}>Confirmar morte</button> : null)}
-    <div className="ini-condicoes">
-      {(c.condicoes ?? []).map(k => <button key={k} className="ini-chip" onClick={() => condicao(k, false)} aria-label={`Remover condição ${k} de ${c.nome}`}>{k} ×</button>)}
-      <select aria-label={`Adicionar condição a ${c.nome}`} value="" onChange={e => { if (e.target.value) condicao(e.target.value, true); }}>
-        <option value="">+ condição</option>{CONDICOES_5E.filter(k => !(c.condicoes ?? []).includes(k)).map(k => <option key={k} value={k}>{k}</option>)}</select>
-    </div>
-    <button className="btn-secondary ini-icone ini-remover" onClick={aoRemover} aria-label={`Remover ${c.nome}`}><Trash2 size={15} aria-hidden="true"/></button>
-  </li>;
 }

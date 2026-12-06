@@ -50,16 +50,16 @@ describe("Diário (mestre)", () => {
     fireEvent.change(screen.getByLabelText("Mês"), { target: { value: "12" } });
     fireEvent.change(screen.getByLabelText("Ano"), { target: { value: "1491" } });
     fireEvent.change(screen.getByLabelText("Texto do registro"), { target: { value: "Primeiro parágrafo do registro.\n\nSegundo parágrafo." } });
-    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
-    await screen.findByText("Registro salvo.");
+    fireEvent.click(screen.getByRole("button", { name: "Concluir edição" }));
+    await screen.findByRole("heading", { name: "4ª Sessão — Caverna" });
     expect(registros.dados[0].visibility).toBe("private");                       // salvar não publica
-    fireEvent.click(screen.getByRole("button", { name: /Publicar para os jogadores/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Ações do registro" })); fireEvent.click(screen.getByRole("menuitem", { name: "Publicar para os jogadores" }));
     await screen.findByText("Publicado para os jogadores.");
     expect(registros.dados[0].visibility).toBe("campaign");
     expect(registros.dados[0].meta).toEqual({ sessao: { dia: 3, mes: 12, ano: 1491 } });
     fireEvent.click(menu().getByRole("button", { name: "Início" }));
     expect((await screen.findAllByText("3 de Nightal, 1491 DR")).length).toBeGreaterThan(0);
-    expect(screen.getByText("Primeiro parágrafo do registro.")).toBeTruthy(); expect(screen.queryByText("Segundo parágrafo.")).toBeNull();
+    expect(screen.getAllByText("Primeiro parágrafo do registro.").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "Diário", level: 2 })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Ver registro completo" })).toBeTruthy();
   });
@@ -70,11 +70,9 @@ describe("Diário (mestre)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Ações do registro" })); fireEvent.click(screen.getByRole("menuitem", { name: "Editar" })); await screen.findByLabelText("Dia");
     fireEvent.change(await screen.findByLabelText("Dia"), { target: { value: "45" } });
     fireEvent.change(screen.getByLabelText("Mês"), { target: { value: "1" } }); fireEvent.change(screen.getByLabelText("Ano"), { target: { value: "1491" } });
-    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect((await screen.findByText(/Data inválida/)).getAttribute("role")).toBe("alert");
     fireEvent.change(screen.getByLabelText("Dia"), { target: { value: "" } }); fireEvent.change(screen.getByLabelText("Mês"), { target: { value: "" } }); fireEvent.change(screen.getByLabelText("Ano"), { target: { value: "" } });
     fireEvent.change(screen.getByLabelText("Título"), { target: { value: "  " } });
-    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect((await screen.findByText(/título deve ter/i))).toBeTruthy();
     expect(registros.dados[0].version).toBe(1);
   });

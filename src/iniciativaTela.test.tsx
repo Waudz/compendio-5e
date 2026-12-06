@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { abrirAvulso } from "../tests/combate-ui";
+import { abrirAvulso, removerCombatente } from "../tests/combate-ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
@@ -160,7 +160,7 @@ describe("remoção do último turno na interface", () => {
     preencher("Nome", "Último"); preencher("Iniciativa", "10");
     fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     fireEvent.click(screen.getByRole("button", { name: "Próximo turno" }));
-    fireEvent.click(screen.getByRole("button", { name: "Remover Último" }));
+    removerCombatente("Último");
     expect(screen.getByText("Rodada 2")).toBeTruthy();
     const linha = screen.getByText("Primeiro", { selector: "strong" }).closest("li")!;
     expect(linha.getAttribute("aria-current")).toBe("true");

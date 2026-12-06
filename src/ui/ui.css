@@ -111,3 +111,11 @@ fieldset.exibicao-nome { grid-column: 1 / -1; border: 0; background: none; paddi
 fieldset.exibicao-nome .exibicao-nome-opcoes label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; min-height: 32px; font-size: 14px; color: var(--text); }
 fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; padding: 0; }
 .exibicao-nome p { margin: 2px 0 0; font-size: 12px; overflow-wrap: anywhere; }
+
+/* Flutuante: janela pequena sob o botão */
+.flutuante { position: relative; display: inline-flex; }
+.flutuante-janela { position: absolute; z-index: 60; top: calc(100% + 4px); display: flex; flex-direction: column; gap: 8px; min-width: 200px; max-width: 80vw; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); box-shadow: 0 8px 24px rgba(0, 0, 0, .4); text-align: left; font-weight: 400; }
+.flutuante-janela.direita { right: 0; }
+.flutuante-janela.esquerda { left: 0; }
+.flutuante-janela label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.flutuante-janela .linha { display: flex; gap: 6px; align-items: center; }

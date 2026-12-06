@@ -117,8 +117,8 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
     aoExcluido: () => setReg(null),
     aoManter: r => setReg(x => x ? { ...x, version: r.version } : x) });   // mantém o que o usuário digitou; só passa a basear-se na versão nova
 
-  // rascunhos salvam sozinhos; um registro publicado só muda para os jogadores quando o mestre salva
-  const automatico = useAutossalvar(!!api && !!reg && diario && mestre && editando && sujo && !publicado(reg) && !sinc.conflito && !validarTitulo(titulo), [titulo, blocos, dia, mes, ano], async () => {
+  // o texto salva sozinho (rascunho ou publicado); publicar e despublicar são ações separadas e nunca acontecem ao salvar
+  const automatico = useAutossalvar(!!api && !!reg && diario && mestre && editando && sujo && !sinc.conflito && !validarTitulo(titulo), [titulo, blocos, dia, mes, ano], async () => {
     const data = { dia: num(dia), mes: num(mes), ano: num(ano) }, vazia = !dia.trim() && !mes.trim() && !ano.trim();
     if (!vazia && !formatarDataHarptos(data)) return false;
     const { sessao: _antiga, ...resto } = reg!.meta as { sessao?: unknown };
@@ -171,27 +171,28 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
       {confirmar && <Confirmar titulo="Excluir registro" texto={`Excluir "${reg.title}" do Diário?`} acao="Excluir" perigo fazer={excluir} onFechar={() => setConfirmar(false)}/>}
     </div>;
   }
-  return <div className="content registro auth wide">
-    <div className="eyebrow">{diario ? `DIÁRIO · ${publicado(reg) ? "PUBLICADO PARA OS JOGADORES" : "RASCUNHO (SÓ VOCÊ VÊ)"}` : "PLANEJAMENTO · CENA (PRIVADA)"}</div>
+  const invalido = diario ? validarTitulo(titulo) || (() => { const d = dataMontada(); return d.ok ? null : d.t; })() : null;
+  const estado = busy ? "Salvando…" : msg && !msg.ok ? "Não salvou" : sujo ? "Alterações não salvas" : "Salvo";
+  const publicar = async () => { if (sujo && !(await automatico())) return; await salvar({ visibility: publicado(reg) ? "private" : "campaign" }); };
+  return <div className="content registro auth diario-edicao">
+    <div className="row-between"><div className="eyebrow">{diario ? `DIÁRIO · ${publicado(reg) ? "PUBLICADO PARA OS JOGADORES" : "RASCUNHO (SÓ VOCÊ VÊ)"}` : "PLANEJAMENTO · CENA (PRIVADA)"}</div>
+      <div className="row">{diario && <><span role="status" className="nota-estado muted">{estado}</span>
+        <button type="button" className="btn-secondary" disabled={busy} onClick={() => void publicar()}>{publicado(reg) ? <><EyeOff size={15} aria-hidden="true"/> Despublicar</> : <><Eye size={15} aria-hidden="true"/> Publicar</>}</button>
+        <button type="button" className="btn-primary" disabled={busy} onClick={() => void automatico().then(() => setEditando(false))}>Concluir edição</button></>}
+        <MenuDeAcoes rotulo="Ações do registro" acoes={[{ rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setConfirmar(true) }]}/></div></div>
     <form noValidate onSubmit={e => { e.preventDefault(); void salvar(); }}>
-      <label>Título<input value={titulo} maxLength={120} onChange={e => setTitulo(e.target.value)}/></label>
+      <label className="nota-titulo-campo"><span className="sr-only">Título</span><input className="nota-titulo" aria-label="Título" value={titulo} maxLength={120} onChange={e => setTitulo(e.target.value)}/></label>
       {diario && <fieldset className="data-harptos"><legend>Data da sessão (calendário de Harptos)</legend>
         <label>Dia<input inputMode="numeric" value={dia} onChange={e => setDia(e.target.value)} aria-label="Dia"/></label>
         <label>Mês<select value={mes} onChange={e => setMes(e.target.value)} aria-label="Mês"><option value="">—</option>{HARPTOS_MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select></label>
         <label>Ano (DR)<input inputMode="numeric" value={ano} onChange={e => setAno(e.target.value)} aria-label="Ano"/></label></fieldset>}
-      <div className="campo-editor"><span className="campo-rotulo">Texto do registro</span>
+      <div className="campo-editor"><span className="sr-only">Texto do registro</span>
         <EditorLazy key={chaveEditor} inicial={blocos} rotulo="Texto do registro" citaveis={citaveis} onChange={b => { setBlocos(b); setEditou(true); }}/></div>
-      <div className="row"><button className="btn-primary" disabled={busy}>{busy ? "Salvando…" : "Salvar"}</button>
-        {diario && <button type="button" className="btn-secondary" disabled={busy} onClick={() => void (publicado(reg) ? Promise.resolve(true) : automatico()).then(() => setEditando(false))}>Concluir edição</button>}
-        {diario && (publicado(reg)
-          ? <button type="button" className="btn-secondary" disabled={busy || sujo} onClick={() => void salvar({ visibility: "private" })}><EyeOff size={15} aria-hidden="true"/> Despublicar</button>
-          : <button type="button" className="btn-secondary" disabled={busy || sujo} onClick={() => void salvar({ visibility: "campaign" })}><Eye size={15} aria-hidden="true"/> Publicar para os jogadores</button>)}
-        {!confirmar ? <button type="button" className="btn-secondary danger" onClick={() => setConfirmar(true)}><Trash2 size={15} aria-hidden="true"/> Excluir</button>
-          : <><button type="button" className="btn-secondary danger" disabled={busy} onClick={() => void excluir()}>Confirmar exclusão</button><button type="button" className="btn-secondary" onClick={() => setConfirmar(false)}>Cancelar</button></>}</div>
-      {diario && sujo && <p className="muted">Salve antes de publicar: a publicação usa o texto salvo.</p>}
+      {!diario && <div className="row"><button className="btn-primary" disabled={busy}>{busy ? "Salvando…" : "Salvar"}</button></div>}
       {sinc.conflito && <ConflitoAviso conflito={sinc.conflito} onUsarRemoto={sinc.usarRemoto} onManter={sinc.manterMinhas} onFechar={sinc.descartarAviso}/>}
-      {msg && <Aviso erro={!msg.ok} t={msg.t}/>}
+      {invalido ? <Aviso erro t={invalido}/> : msg && <Aviso erro={!msg.ok} t={msg.t}/>}
     </form>
+    {confirmar && <Confirmar titulo="Excluir registro" texto={`Excluir "${reg.title}"?`} acao="Excluir" perigo fazer={excluir} onFechar={() => setConfirmar(false)}/>}
     {diario&&onOpenContent&&<VinculosDoDiario diaryId={reg.id} onOpenContent={onOpenContent}/>}
   </div>;
 }

@@ -50,6 +50,10 @@ export function definirIniciativa(e: EstadoCombate, id: string, valor: number): 
   return { ...e, combatentes: ordenar(e.combatentes.map(c => (c.id === id ? { ...c, iniciativa: valor } : c))) };
 }
 /** `delta` negativo = dano, positivo = cura. O PV fica entre 0 e o máximo. Sem PV cadastrado, não faz nada. */
+export const renomearCombatente = (e: EstadoCombate, id: string, nome: string): EstadoCombate => { const n = nome.trim(); return n && n.length <= 60 ? { ...e, combatentes: e.combatentes.map(c => (c.id === id ? { ...c, nome: n } : c)) } : e; };
+export const mudarLado = (e: EstadoCombate, id: string, lado: Lado): EstadoCombate => ({ ...e, combatentes: e.combatentes.map(c => (c.id === id ? { ...c, lado } : c)) });
+/** Derrota (0 PV) ou restaura os PV de quem não tem ficha. */
+export const definirPvCombatente = (e: EstadoCombate, id: string, pv: number): EstadoCombate => ({ ...e, combatentes: e.combatentes.map(c => (c.id === id && c.pvMax ? { ...c, pv: Math.min(c.pvMax, Math.max(0, Math.trunc(pv))) } : c)) });
 export function alterarPv(e: EstadoCombate, id: string, delta: number): EstadoCombate {
   if (!Number.isFinite(delta)) return e;
   return { ...e, combatentes: e.combatentes.map(c => (c.id === id && c.pvMax ? { ...c, pv: Math.min(c.pvMax, Math.max(0, (c.pv ?? c.pvMax) + Math.trunc(delta))) } : c)) };

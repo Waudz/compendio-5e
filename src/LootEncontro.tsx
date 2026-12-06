@@ -2,6 +2,7 @@
 // O mesmo andamento aparece na Iniciativa durante o combate. Com os encontros na campanha, distribuir entrega no inventário.
 import { InventarioNpc } from "./npc/InventarioNpc";
 import { Plus, Trash2 } from "lucide-react";
+import { Modal } from "./ui/Modal";
 import { useState } from "react";
 import { novoId, type Encontro } from "./combate";
 import { LootEditor } from "./LootEditor";
@@ -34,8 +35,8 @@ function Linha({ l, enc, salvar, coleta }: { l: LinhaLoot; enc: Encontro; salvar
 }
 
 /** Andamento do loot, agrupado por origem. Cada grupo é recolhível; grupos resolvidos começam fechados. */
-export function AndamentoLoot({ enc, salvar, coleta }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta }) {
-  const linhas = enc.atual?.loot ?? [];
+export function AndamentoLoot({ enc, salvar, coleta, filtro }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta; /** Mostra só as linhas que passam; o encontro inteiro continua sendo o que se salva. */ filtro?: (l: LinhaLoot) => boolean }) {
+  const linhas = (enc.atual?.loot ?? []).filter(l => !filtro || filtro(l));
   const grupos = new Map<string, { titulo: string; linhas: LinhaLoot[] }>();
   for (const l of linhas) {
     const chave = l.origem.tipo === "criatura" ? `c${l.origem.criaturaId}` : l.origem.tipo === "recipiente" ? `r${l.origem.recipienteId}` : "g";
@@ -116,3 +117,13 @@ export function LootDoCombate({ encontros, salvar, coleta }: { encontros: readon
   </section>;
 }
 
+
+/** Loot de uma criatura, direto da Iniciativa: consultar, coletar, distribuir e entregar mesmo com a criatura viva. O loot é da instância, não do Bestiário. */
+export function LootDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta, onFechar }: { enc: Encontro; criaturaId: string; nome: string; npcId?: string; salvar: (e: Encontro) => void; coleta?: Coleta; onFechar: () => void }) {
+  const doCorpo = (l: LinhaLoot) => l.origem.tipo === "criatura" && l.origem.criaturaId === criaturaId;
+  const tem = (enc.atual?.loot ?? []).some(doCorpo);
+  return <Modal titulo={`Loot de ${nome}`} onFechar={onFechar} largura={620}>
+    {npcId && coleta && <section aria-label={`Inventário de ${nome}`}><h5>Inventário de {nome}</h5><InventarioNpc noteId={npcId} nome={nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>}
+    {tem ? <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} filtro={doCorpo}/> : !npcId && <p className="muted">Esta criatura não tem loot. Itens e moedas se definem no encontro (menu da criatura, "Gerenciar loot").</p>}
+  </Modal>;
+}

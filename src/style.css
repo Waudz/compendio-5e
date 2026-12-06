@@ -24,6 +24,16 @@
 }
 *{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* Base dos campos: nenhum controle usa o visual nativo do navegador. Baixa especificidade (:where): qualquer regra de componente a substitui. */
+:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=hidden],[type=button],[type=submit]),select,textarea){background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:36px;padding:7px 10px;min-width:0}
+:where(select){padding-right:6px}
+:where(textarea){min-height:72px;resize:vertical}
+:where(input,select,textarea)::placeholder{color:var(--muted);opacity:1}
+:where(input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+:where(input,select,textarea):disabled{opacity:.55;cursor:not-allowed}
+:where(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--accent)}
+:where(select option){background:var(--panel);color:var(--text)}
+
 
 .app{display:flex;min-height:100vh;height:100vh}
 .sidebar{width:242px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;transition:width .18s}
@@ -1174,3 +1184,36 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .enc-envio{list-style:none;margin:0;padding:0;display:grid;gap:8px}.enc-envio li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.enc-envio input{width:72px}
 .enc-recolhivel{border-top:1px solid var(--line,#8884);margin-top:10px;padding-top:6px}.enc-recolhivel>summary{cursor:pointer;font-weight:600}
 .cd-galeria{grid-column:1/-1;list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.cd-galeria li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cd-galeria img{width:48px;height:48px;object-fit:cover;border-radius:6px}.cd-galeria input{flex:1;min-width:120px}
+
+/* Faixa de turnos: centralizada quando cabe; rola na horizontal quando há excesso */
+.faixa-turnos{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.faixa-trilha{width:max-content;min-width:100%;justify-content:center;transform:none!important;transition:none}
+
+/* Iniciativa: linha de combatente com posições fixas (identidade | iniciativa | menu / PV / condições) */
+.iniciativa .ini-item.ini-v2{display:grid!important;grid-template-columns:minmax(0,1fr) auto 36px!important;grid-template-areas:"id ini menu" "pv pv pv" "cond cond cond"!important;gap:8px 10px;align-items:center;padding:10px 12px}
+.ini-v2-id{grid-area:id;min-width:0;display:flex;align-items:center;gap:10px}
+.ini-v2-id .ini-nome{min-width:0;flex:1;display:flex;flex-direction:column}
+.ini-v2-id .ini-nome :is(strong,small,.btn-link,button){display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.ini-v2-ini{grid-area:ini;display:flex;align-items:flex-end;gap:6px}
+.ini-v2-ini .ini-valor{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--text-2)}
+.ini-v2-ini .ini-valor input{width:58px;text-align:center}
+.ini-v2-dado{position:relative;display:inline-flex}
+.ini-balao{position:absolute;z-index:30;top:calc(100% + 6px);right:0;white-space:nowrap;padding:6px 10px;border:1px solid var(--accent);border-radius:8px;background:var(--panel);color:var(--text);font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.ini-v2-menu{grid-area:menu;justify-self:end}
+.ini-v2-notas{grid-column:1/-1}
+.ini-v2-pv{grid-area:pv;display:grid;grid-template-columns:84px auto 1fr;gap:6px 10px;align-items:center}
+.ini-v2-pv .ini-pv-trilho{grid-column:1/-1}
+.ini-v2-temp{justify-self:end;display:inline-flex}
+.ini-v2-temp .ini-temp-botao{white-space:nowrap;min-width:92px;justify-content:center}
+.iniciativa .ini-item.ini-v2 .ini-vital{grid-column:1/-1;justify-self:start}
+.ini-v2-cond{grid-area:cond;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ini-cond{display:inline-flex;align-items:stretch;border:1px solid hsl(var(--h) 55% 55%/.55);background:hsl(var(--h) 60% 50%/.16);border-radius:999px;overflow:hidden;font-size:12px}
+.ini-cond button{background:transparent;border:0;color:var(--text);padding:3px 8px;font-size:12px}
+.ini-cond-nome:hover{background:hsl(var(--h) 60% 50%/.25)}
+.ini-cond-x{display:inline-flex;align-items:center;padding:3px 6px!important;border-left:1px solid hsl(var(--h) 55% 55%/.4)!important}
+.ini-cond-x:hover{background:hsl(var(--h) 70% 50%/.35)}
+.ini-cond-novo{font-size:12px;padding:3px 10px;min-height:28px;display:inline-flex;align-items:center;gap:4px}
+.ini-cond-lista{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:6px 12px}
+@container ini (min-width:761px){
+  .iniciativa .ini-lista-compacta .ini-item.ini-v2{grid-template-columns:minmax(150px,1.1fr) auto minmax(280px,1fr) minmax(130px,1fr) 36px!important;grid-template-areas:"id ini pv cond menu"!important}
+}

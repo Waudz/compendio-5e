@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { abrirAvulso, abrirBusca, abrirEncontro } from "../tests/combate-ui";
+import { abrirAvulso, abrirBusca, abrirEncontro, marcarCondicao, removerCombatente } from "../tests/combate-ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Encontro, EstadoCombate } from "./combate";
@@ -93,7 +93,7 @@ describe("Iniciativa na nuvem", () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const { combate } = montar(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
     preencher("Nome", "Goblin"); fireEvent.click(screen.getByRole("button", { name: /Adicionar/ })); await waitFor(() => expect(combate.s.linhas.get("c1")?.valor.combatentes).toHaveLength(1));
-    fireEvent.click(screen.getByRole("button", { name: "Remover Goblin" })); await waitFor(() => expect(combate.s.linhas.get("c1")?.valor.combatentes).toHaveLength(0));
+    removerCombatente("Goblin"); await waitFor(() => expect(combate.s.linhas.get("c1")?.valor.combatentes).toHaveLength(0));
     fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" })); fireEvent.click(screen.getByRole("button", { name: /Finalizar combate/ }));
     await waitFor(() => expect(combate.s.finalizados).toBe(1)); expect(combate.s.linhas.has("c1")).toBe(false);
   });
@@ -102,7 +102,7 @@ describe("Iniciativa na nuvem", () => {
     montar(<IniciativaPanel/>, combate); await screen.findByText("Nenhum combatente ainda");
     preencher("Nome", "Orc"); preencher("Iniciativa", "10"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     preencher("Nome", "Lydia"); preencher("Iniciativa", "15"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
-    fireEvent.change(screen.getByLabelText("Adicionar condição a Orc"), { target: { value: "Caído" } });
+    marcarCondicao("Orc", "Caído");
     expect(await screen.findByRole("button", { name: "Remover condição Caído de Orc" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Próximo turno/ })); fireEvent.click(screen.getByRole("button", { name: /Próximo turno/ })); expect(screen.getByText("Rodada 2")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Turno anterior/ })); expect(screen.getByText("Rodada 1")).toBeTruthy();
@@ -137,7 +137,7 @@ describe("Encontros na nuvem", () => {
     encontros.s.linhas.set("c1", { valor: [{ id: "e1", nome: "Covil", participantes: [{ id: "p", nome: "Goblin", quantidade: 2, pv: 7 }] }], versao: 1 });
     vi.spyOn(window, "confirm").mockReturnValue(true);
     montar(<><IniciativaPanel/><EncontrosPanel/></>, combate, encontros);
-    await screen.findByRole("button", { name: "Encontros preparados" }); await abrirEncontro("Covil"); fireEvent.click(await screen.findByRole("button", { name: "Incluir no combate: Covil" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Adicionar combatentes" })); await screen.findByRole("button", { name: "Encontros preparados" }); await abrirEncontro("Covil"); fireEvent.click(await screen.findByRole("button", { name: "Incluir no combate: Covil" }));
     await waitFor(() => expect(encontros.s.linhas.get("c1")?.valor[0].estado).toBe("em_combate"));
     await waitFor(() => expect(combate.s.linhas.get("c1")?.valor.combatentes[0]?.encontro).toEqual({ encontroId: "e1", criaturaId: "p#1" }));
     expect((await screen.findAllByText("Em combate")).length).toBeGreaterThan(0);                   // o painel Encontros também já vê
@@ -202,13 +202,13 @@ describe("PV e condições do personagem vêm da ficha (fonte única)", () => {
   it("dano, temporários e condição na iniciativa mudam a ficha na hora, sem avançar a revisão", async () => {
     const { fichas } = montarComFichas(); await adicionarLydia();
     const campo = () => screen.getByLabelText("Quantidade de dano ou cura de Lydia Valenmoor");
-    fireEvent.change(campo(), { target: { value: "4" } }); fireEvent.click(screen.getByRole("button", { name: "Definir PV temporários de Lydia Valenmoor" }));
+    fireEvent.click(screen.getByRole("button", { name: "Definir PV temporários de Lydia Valenmoor" })); fireEvent.change(screen.getByLabelText("Novo valor de PV temporários de Lydia Valenmoor"), { target: { value: "4" } }); fireEvent.click(screen.getByRole("button", { name: "Definir" }));
     await waitFor(() => expect(daFicha(fichas).temporaryHp).toBe(4));
     fireEvent.change(campo(), { target: { value: "9" } }); fireEvent.click(screen.getByRole("button", { name: "Causar dano a Lydia Valenmoor" }));
     await waitFor(() => expect(daFicha(fichas)).toMatchObject({ currentHp: 7, temporaryHp: 0 }));
     fireEvent.change(campo(), { target: { value: "" } }); fireEvent.click(screen.getByRole("button", { name: "Curar Lydia Valenmoor" }));   // vazio vale 1
     await waitFor(() => expect(daFicha(fichas).currentHp).toBe(8));
-    fireEvent.change(screen.getByLabelText("Adicionar condição a Lydia Valenmoor"), { target: { value: "Envenenado" } });
+    marcarCondicao("Lydia Valenmoor", "Envenenado");
     await waitFor(() => expect(daFicha(fichas).play).toMatchObject({ condicoes: ["Envenenado"] }));
     expect(fichas.banco.fichas[0].revision).toBe(1);
   });

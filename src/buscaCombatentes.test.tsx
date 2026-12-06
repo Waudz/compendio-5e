@@ -13,7 +13,7 @@ it("busca personagens pela fonte real de registros, sem injetar AventureirosCont
  await api.create({ campaignId: "c2", kind: "character", title: "Outro grupo", visibility: "campaign" });
  await api.create({ campaignId: "c1", kind: "character", title: "Ficha privada", visibility: "private" });
  render(<RegistrosProvider api={api}><IniciativaPanel/></RegistrosProvider>);
- await screen.findByText("Nenhum combatente ainda");
+ await screen.findByText("Nenhum combatente ainda"); fireEvent.click(screen.getByRole("button", { name: "Adicionar combatentes" }));
  expect(screen.queryByRole("form", { name: "Adicionar combatente" })).toBeNull();
  fireEvent.focus(screen.getByLabelText("Buscar combatentes"));
  expect(screen.queryByRole("button", { name: "Adicionar Lydia (personagem)" })).toBeNull();
@@ -27,7 +27,7 @@ it("busca personagens pela fonte real de registros, sem injetar AventureirosCont
  expect(screen.getByText("Nenhum combatente ainda")).toBeTruthy();
 });
 it("uma única pesquisa filtra as fontes selecionadas e só Avulso mostra o formulário", async () => {
- render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
+ render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda"); fireEvent.click(screen.getByRole("button", { name: "Adicionar combatentes" }));
  expect(screen.getAllByRole("searchbox")).toHaveLength(1);
  fireEvent.click(screen.getByRole("button", { name: "Bestiário" }));
  fireEvent.change(screen.getByLabelText("Buscar combatentes"), { target: { value: "goblin" } });
