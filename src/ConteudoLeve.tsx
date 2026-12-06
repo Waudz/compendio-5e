@@ -1,6 +1,6 @@
 // Visualizador leve (somente leitura) do conteúdo em blocos: mostra o conteúdo inteiro de um cartão sem montar o editor.
 // Sem dangerouslySetInnerHTML: só elementos React. Links só http(s) e mailto. Cores do BlockNote mapeadas para o tema escuro.
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import type { BlocoTexto } from "./inicio";
 
 const COR_TEXTO: Record<string, string> = { gray: "#9b9a97", brown: "#c49a82", red: "#ec7b72", orange: "#e8a15a", yellow: "#e9c55f", green: "#64c08a", blue: "#6ea8e8", purple: "#b48be8", pink: "#e98fc3" };
@@ -9,14 +9,18 @@ const linkSeguro = (h: unknown) => typeof h === "string" && /^(https?:\/\/|mailt
 
 type Inline = { type?: string; text?: unknown; href?: unknown; content?: unknown; styles?: Record<string, unknown> };
 
+/** Como mostrar um trecho de texto (usado para transformar citações em links). */
+const Texto = createContext<(t: string) => ReactNode>(t => t);
+
 function Inlines({ itens }: { itens: unknown }): ReactNode {
-  if (typeof itens === "string") return itens;
+  const texto = useContext(Texto);
+  if (typeof itens === "string") return texto(itens);
   if (!Array.isArray(itens)) return null;
   return itens.map((raw, i) => {
     const it = raw as Inline;
     if (it?.type === "link") { const h = linkSeguro(it.href); const dentro = <Inlines itens={it.content}/>; return h ? <a key={i} href={h} target="_blank" rel="noopener noreferrer">{dentro}</a> : <span key={i}>{dentro}</span>; }
     if (it?.type !== "text") return it && Array.isArray(it.content) ? <Inlines key={i} itens={it.content}/> : null;
-    const s = it.styles ?? {}; let n: ReactNode = String(it.text ?? "");
+    const s = it.styles ?? {}; let n: ReactNode = texto(String(it.text ?? ""));
     if (s.code) n = <code>{n}</code>;
     if (s.bold) n = <strong>{n}</strong>;
     if (s.italic) n = <em>{n}</em>;
@@ -54,9 +58,10 @@ function Lista({ blocos, nivel }: { blocos: Bloco[]; nivel: number }) {
 }
 
 /** Conteúdo inteiro, somente leitura. Sem blocos com conteúdo: renderiza nada (o chamador mostra o estado vazio). */
-export function ConteudoLeve({ blocos }: { blocos: BlocoTexto[] | null | undefined }) {
+export function ConteudoLeve({ blocos, texto }: { blocos: BlocoTexto[] | null | undefined; texto?: (t: string) => ReactNode }) {
   const lista = (blocos ?? []) as Bloco[];
-  return <div className="conteudo-leve"><Lista blocos={lista} nivel={0}/></div>;
+  const corpo = <div className="conteudo-leve"><Lista blocos={lista} nivel={0}/></div>;
+  return texto ? <Texto.Provider value={texto}>{corpo}</Texto.Provider> : corpo;
 }
 /** Há algo para mostrar? (evita uma caixa vazia em cartões sem texto) */
 export const temConteudo = (blocos: BlocoTexto[] | null | undefined) => (blocos ?? []).some(b => !!b && (b.type === "image" || b.type === "table" || (Array.isArray(b.content) && b.content.length > 0) || (Array.isArray((b as Bloco).children) && ((b as Bloco).children as unknown[]).length > 0)));

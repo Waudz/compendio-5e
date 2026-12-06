@@ -33,9 +33,8 @@ import {JanelaDeConhecimento} from './GerenciarConhecimento';
 import {nivelDe,rotuloDoNivel} from './niveis';
 import {JanelaDePosse,temPosse} from './PosseDaDescoberta';
 import {VinculosDoDiario} from './VinculosDoDiario';
-import {LiberacaoDoDocumento} from '../documentos/Liberacao';
-import {useDocumentos} from './dadosDaCampanha';
-import {ehDocumento,tipoDaDescoberta} from './tiposDescoberta';
+import {ehRegistroDeDocumento} from './tiposDescoberta';
+import {acaoDeLiberacao,EstadoDaLiberacao} from '../documentos/Liberacao';
 import {DescobertasRelacionadas,ehDescobertaDoVinculo} from './descobertasRelacionadas';
 import {useVisibilidadeDeItens} from './dadosDaCampanha';
 import {ListaVinculos,NovoVinculoBotao,useVinculos,type ControlesVinculo} from './Vinculos';
@@ -82,7 +81,6 @@ function useDivulgacao(vinculos:ReturnType<typeof useVinculos>){
  return {busy,error,revelar,executar,controlesVinculo};
 }
 export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complemento}:{id:string;onOpenContent:(s:TabSpec)=>void;/** Já está dentro da ficha deste registro. */semFicha?:boolean;/** Informações de apoio mostradas ao fim da carta. */complemento?:ReactNode}){
- const {dados:documentos}=useDocumentos();
  const data=useLinhasCampanha(),{active}=useCampaigns(),[edit,setEdit]=useState(false),[error,setError]=useState(''),[gerenciando,setGerenciando]=useState(false),[escolhendo,setEscolhendo]=useState(false),[posse,setPosse]=useState(false);
  const vinculos=useVinculos(id,data),acoes=useDivulgacao(vinculos),semDefinicoes=useDefinicoes().indisponivel;
  const row=data.rows.find(r=>r.entry?.id===id),entry=row?.entry;
@@ -108,9 +106,11 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
   return naJanela(<Suspense fallback={<div className="content"><p role="status">Carregando ficha…</p></div>}><Ficha id={entry.id} onOpenContent={onOpenContent}/></Suspense>);}
  const ficha=semFicha?undefined:entry.category==='monster'&&entry.definitionId&&entry.systemId==='dnd5e-2014'?monstroSpec(entry.definitionId,entry.title):entry.category==='npc'&&entry.characterSheet?{kind:'ficha' as const,ref:entry.id,title:entry.title}:entry.category==='npc'&&entry.combatDefinitionId?npcSpec(entry.id,entry.title):undefined;
  const ficharNpc=(definicao:string|null)=>{if(data.api?.setCombatSheet&&active)acoes.executar(()=>data.api!.setCombatSheet!(active.campaign.id,id,entry.version,definicao));};
+ const doc=ehRegistroDeDocumento(entry);
  const menu:AcaoDeMenu[]=[
+  ...(doc?[{rotulo:'Editar',icone:Pencil,acao:()=>setEdit(true)},...acaoDeLiberacao(data.api,active!.campaign.id,entry,setError)]:[]),
   ...(bancoDeNpcs&&entry.category==='npc'?[{rotulo:'Alterar estado',icone:HeartPulse,acao:()=>setEstado(true)}]:[]),
-  ...(temPosse(entry)?[{rotulo:'Entregar ou gerenciar posse',icone:Backpack,acao:()=>setPosse(true)}]:[]),
+  ...(temPosse(entry)?[{rotulo:doc?'Gerenciar posse':'Entregar ou gerenciar posse',icone:Backpack,acao:()=>setPosse(true)}]:[]),
   ...(bancoDeNpcs&&entry.category==='npc'?[{rotulo:temFicha(entry)?'Gerenciar ficha':'Adicionar ficha',icone:FilePlus2,acao:()=>setFichando(true)}]:[]),
   ...(entry.category==='npc'&&!bancoDeNpcs&&!entry.characterSheet&&data.api?.setCombatSheet?[{rotulo:entry.combatDefinitionId?'Trocar ficha de combate':'Vincular ficha de combate',icone:Link2,acao:()=>setEscolhendo(true)},
    ...(entry.combatDefinitionId?[{rotulo:'Desvincular ficha de combate',icone:Unlink,acao:()=>{if(window.confirm('Desvincular a ficha de combate deste NPC? A criatura continua no Bestiário.'))ficharNpc(null);}}]:[])]:[]),
@@ -119,13 +119,13 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  ];
  const trilhaMestre=entry.category==='item'?nomesCategoria.item:`${nomesCategoria[entry.category]} / ${nomesRegistro[entry.category]}`;
  const botoes=master?<>
-  <button type="button" className="ficha-botao" aria-label={entry.category==='npc'?'Editar identidade':'Editar registro'} onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> {embutida&&entry.category==='npc'?'Editar identidade':'Editar'}</button>
+  {!doc&&<button type="button" className="ficha-botao" aria-label={entry.category==='npc'?'Editar identidade':'Editar registro'} onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> {embutida&&entry.category==='npc'?'Editar identidade':'Editar'}</button>}
   {ficha&&<button type="button" className="btn-primary" onClick={()=>onOpenContent(ficha)}><ClipboardList size={14} aria-hidden="true"/> Ver ficha</button>}
   <MenuDeAcoes rotulo="Mais ações do registro" acoes={menu}/>
  </>:undefined;
  const conteudo=<>
  {(error||acoes.error||vinculos.error)&&<Aviso erro t={error||acoes.error||vinculos.error!}/>}
- <VisaoRegistro estado={master&&(entry.category==='discovery'&&ehDocumento(tipoDaDescoberta(entry))&&documentos!==null?<LiberacaoDoDocumento id={entry.id} liberado={entry.visible}/>:<p className="cd-nivel"><span>Conhecimento dos jogadores: {rotuloDoNivel(nivelDe(entry),entry.category)}</span><button type="button" className="btn-link" onClick={()=>setGerenciando(true)}>Gerenciar conhecimento</button></p>)} entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{complemento}</>}/>
+ <VisaoRegistro estado={master&&(doc?<EstadoDaLiberacao liberado={entry.visible}/>:<p className="cd-nivel"><span>Conhecimento dos jogadores: {rotuloDoNivel(nivelDe(entry),entry.category)}</span><button type="button" className="btn-link" onClick={()=>setGerenciando(true)}>Gerenciar conhecimento</button></p>)} entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{complemento}</>}/>
  {master&&gerenciando&&<JanelaDeConhecimento id={id} onFechar={()=>setGerenciando(false)} onSalvo={vinculos.reload}/>}
  {posse&&<JanelaDePosse id={id} onFechar={()=>setPosse(false)}/>}
  {alterandoEstado&&<JanelaDeEstado noteId={entry.id} atual={entry.vitalStatus} onFechar={()=>setEstado(false)}/>}

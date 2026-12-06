@@ -24,7 +24,10 @@ import { paraBlocos, deBlocos } from "../registros";
 import { RetratoQuadrado } from "../RetratoCombate";
 import { carregarDefinicao, secoesDaDefinicao, useDefinicao, useDefinicoes } from "./definicoes";
 import { registroSpec } from "./navegacao";
-import { CampoNarrativo } from "./referencias";
+import { CampoNarrativo, useCitaveis } from "./referencias";
+import { EditorLazy } from "../EditorLazy";
+import { temConteudo } from "../ConteudoLeve";
+import type { BlocoTexto } from "../inicio";
 import { useIdentidades, useLinhasCampanha } from "./consulta";
 import { useVinculos, ListaVinculos, NovoVinculoBotao } from "./Vinculos";
 import { ESTABELECIMENTOS, podeConterLocal, RELACOES, VAGAS, type Vaga } from "./relacoes";
@@ -149,6 +152,8 @@ export function EditorConhecimento({
   const [title, setTitle] = useState(entry?.title ?? inicial?.title.slice(0, 120) ?? ""),
     [text, setText] = useState(deBlocos(entry?.description ?? [])),
     [secret, setSecret] = useState(entry?.secret ?? "");
+  const [blocos,setBlocos]=useState<BlocoTexto[]>(entry?.description ?? []),[editouBlocos,setEditouBlocos]=useState(false);
+  const citaveis=useCitaveis(entry?.id);
   const [estadoVital,setEstadoVital]=useState<EstadoVitalidade>(entry?.vitalStatus??"vivo");
   const bancoDeNpcs=useBancoDeNpcs();
   const mudouVital=!!entry&&category==="npc"&&estadoVital!==(entry.vitalStatus??"vivo");
@@ -197,12 +202,14 @@ export function EditorConhecimento({
   const ehDescoberta = category === "discovery" || category === "item";
   const tipo = ehDescoberta ? normalizarTipo(fields.type) ?? (entry ? tipoDaDescoberta(entry) : undefined) ?? TIPO_PADRAO : "";
   const ehMapa = tipo === "Mapa";
+  // documentos usam o editor de blocos e não têm níveis de conhecimento
+  const documento = category === "discovery" && ehDocumento(tipo);
   const escolha = capaEscolhida === "item" ? { coverItem: doItem } : { coverType: capaEscolhida || undefined };
   const capaResolvida = ehDescoberta ? capaPadrao.resolver({ tipo, ...escolha }) : null;
   const capa = capaResolvida && !("arquivo" in capaResolvida) ? "item" in capaResolvida ? capaResolvida.item : capaResolvida.padrao : null;
   const mudouRegistro =
     title !== (entry?.title ?? "") ||
-      text !== deBlocos(entry?.description ?? []) ||
+      (documento ? editouBlocos : text !== deBlocos(entry?.description ?? [])) ||
       secret !== (entry?.secret ?? "") ||
       !!file ||
       cargosMudados.length>0 || removeImage || capaEscolhida!==capaInicial || !!arquivoDaCapa || semCapaPropria || Object.keys(pessoas).length>0 || !!destino || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
@@ -281,7 +288,7 @@ export function EditorConhecimento({
     if (file) validarImagemConhecimento(file);
     const campos = Object.fromEntries(Object.entries({ ...fields, type: entry && !fields.type ? "" : tipo }).filter(([k, v]) => v.trim() && !(PAPEIS as readonly string[]).includes(k) || (ehPapel(k) && v.trim() && !pessoas[k])));
     const data: EdicaoConhecimento = {
-      category, systemId: entry?.systemId ?? "dnd5e-2014", title, description: paraBlocos(text), secret, fields: campos, framing,
+      category, systemId: entry?.systemId ?? "dnd5e-2014", title, description: documento ? (temConteudo(blocos) ? blocos : []) : paraBlocos(text), secret, fields: campos, framing,
       sheet: entry?.sheet, registered: entry?.registered, imagePath: removeImage ? undefined : entry?.imagePath,
     };
     // o objeto nasce junto com o registro físico; um exemplar já existente é apenas marcado
@@ -325,13 +332,12 @@ export function EditorConhecimento({
   const campo = (f: Campo) => {
     const value = fields[f.id] ?? "", set = (v: string) => setFields((x) => ({ ...x, [f.id]: v }));
     // o tipo sempre tem um valor válido e decide se há posse; um valor antigo é mostrado com o nome atual sem ser regravado
-    if (f.id === "type" && ehDescoberta) return <label key={f.id}>{f.label}
-      <select aria-label={f.label} value={tipo} onChange={(e) => set(e.target.value)}>
-        <optgroup label="Documentos">{TIPOS_DOCUMENTO.map((o) => <option key={o} value={o}>{rotuloDoTipo(o)}</option>)}</optgroup>
+    if (f.id === "type" && ehDescoberta) { const rotulo = documento ? "Tipo de documento" : f.label; return <label key={f.id}>{rotulo}
+      <select aria-label={rotulo} value={documento ? (TIPOS_DOCUMENTO.includes(tipo) ? tipo : "Documento") : tipo} onChange={(e) => set(e.target.value)}>
+        {TIPOS_DOCUMENTO.map((o) => <option key={o} value={o}>{rotuloDoTipo(o)}</option>)}
         {/* registros de outros tipos, criados antes, continuam editáveis sem perder nada */}
         {entry && !ehDocumento(tipo) && <optgroup label="Registro anterior"><option value={tipo}>{tipo}</option></optgroup>}
-      </select>
-      <small className="muted">{ehFisico(tipo) ? "É um objeto: a posse vem dos inventários, definida depois." : "É uma informação: não tem dono, peso nem quantidade."}</small></label>;
+      </select></label>; }
     if (f.long) return <CampoNarrativo key={f.id} label={f.label} value={value} maxLength={4000} onChange={set} rows={dados.rows.filter((r) => r.id !== entry?.id)} />;
     const vaga = vagas.find((v) => v.campo === f.id);
     if (vaga) {
@@ -401,8 +407,8 @@ export function EditorConhecimento({
       </div>
   </>;
   return (
-    <Modal titulo={entry?"Editar registro":"Novo registro"} onFechar={()=>onDone()} ocupado={busy} largura={940} acoes={acoes}><section className="codex-editor cd-form" aria-label="Editar conhecimento">
-      <p className="muted">{entry ? "O que os jogadores sabem é definido em Gerenciar conhecimento." : "Somente o nome é obrigatório. O registro nasce desconhecido pelos jogadores."}</p>
+    <Modal titulo={documento?(entry?"Editar documento":"Novo documento"):entry?"Editar registro":"Novo registro"} onFechar={()=>onDone()} ocupado={busy} largura={940} acoes={acoes}><section className="codex-editor cd-form" aria-label={documento?"Editar documento":"Editar conhecimento"}>
+      <p className="muted">{documento ? (entry ? "" : "Somente o nome é obrigatório. O documento nasce não liberado.") : entry ? "O que os jogadores sabem é definido em Gerenciar conhecimento." : "Somente o nome é obrigatório. O registro nasce desconhecido pelos jogadores."}</p>
       <div className="cd-editor-topo">
       <div className="cd-editor-imagem">
         <SeletorRetrato rotulo={category==="organization"?"Símbolo":category==="npc"||category==="monster"?"Retrato":"Imagem"} icone={category==="location"?MapPin:category==="organization"?Flag:category==="npc"?UserRound:ImageIcon}
@@ -435,11 +441,14 @@ export function EditorConhecimento({
       {novaForma && ehFisico(tipo) && !entry && !inicial?.exemplar && <fieldset className="cd-entrega"><legend>Entrega (opcional)</legend>
         <label>Entregar a<select value={destino} onChange={(e) => setDestino(e.target.value)}><option value="">Entregar depois</option>{identidades.items.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
         {destino && ehObjetoMagico(tipo) && <label className="cd-check"><input type="checkbox" checked={semNome} onChange={(e) => setSemNome(e.target.checked)}/> Entregar como não identificado</label>}
-        {destino && !ehObjetoMagico(tipo) && <p className="muted">Entra no inventário como o objeto físico. O título e o conteúdo aparecem conforme o conhecimento da Descoberta.</p>}
+        {destino && !ehObjetoMagico(tipo) && <p className="muted">Entra no inventário como objeto. Entregar a um personagem de jogador libera o documento.</p>}
         {destino && semNome && ehObjetoMagico(tipo) && <label>Nome aparente<input value={aparente} maxLength={120} placeholder={nomeAparentePadrao(title)} onChange={(e) => setAparente(e.target.value)}/></label>}
       </fieldset>}
+      {documento ? <div className="campo-editor"><span className="campo-rotulo">Conteúdo</span>
+        <EditorLazy inicial={blocos} rotulo="Conteúdo" citaveis={citaveis} onChange={(b) => { setBlocos(b); setEditouBlocos(true); }}/>
+        <p className="muted">Digite @ para citar um registro; o texto entre colchetes é o que aparece.</p></div> : <>
       <CampoNarrativo label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={setText} rows={dados.rows.filter((r) => r.id !== entry?.id)} />
-      <p className="muted">Digite @ para citar um registro; o texto entre colchetes é o que aparece. Linha iniciada por ## vira subtítulo.</p>
+      <p className="muted">Digite @ para citar um registro; o texto entre colchetes é o que aparece. Linha iniciada por ## vira subtítulo.</p></>}
       <div className="cd-editor-longos">{campos.filter((f) => f.long).map(campo)}</div>
       {(!novaForma || linksDoRascunho.some((l) => !(l.outgoing && ehPapel(l.kind)))) && <section className="cd-relations" aria-label="Vínculos">
           <h3>Vínculos</h3>
@@ -463,7 +472,7 @@ export function EditorConhecimento({
             setAdicionados(xs=>[...xs,{source,target,relation,linha:{id:'draft:'+crypto.randomUUID(),targetId:chosen.id,title:chosen.title,category:(chosen.category==='catalog-item'?'item':chosen.category) as CodexLink['category'],kind:relation.kind,relation:source===idDaPagina?relation.label:relation.inverse,outgoing:source===idDaPagina,revealed:relation.revealed}}]);}} />}
       </section>}
       <label>
-        Observações privadas do mestre
+        {documento ? "Anotações privadas do mestre" : "Observações privadas do mestre"}
         <textarea value={secret} maxLength={4000} onChange={(e) => setSecret(e.target.value)} />
       </label>
       {error && <Aviso erro t={error} />}

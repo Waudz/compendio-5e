@@ -7,6 +7,9 @@ import { useCampaigns } from '../CampaignsContext';
 import { useModoJogador } from '../modoJogador';
 import { useBancoDeNpcs, temFicha } from '../npc/estado';
 import type { AcaoDeMenu } from '../ui/MenuDeAcoes';
+import { Confirmar, type Confirmacao } from '../ui/Confirmar';
+import { acaoDeLiberacao } from '../documentos/Liberacao';
+import { ehRegistroDeDocumento } from './tiposDescoberta';
 import type { TabSpec } from '../workspace';
 import { avisarConhecimento, useConhecimento, type Conhecimento } from './conhecimento';
 import { JanelaDeConhecimento } from './GerenciarConhecimento';
@@ -20,6 +23,7 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
   const { api, items, refresh } = useConhecimento();
   const [aberta, setAberta] = useState<{ tipo: 'editar' | 'conhecimento' | 'ficha' | 'posse'; id: string } | null>(null);
   const [falha, setFalha] = useState('');
+  const [confirmacao, setConfirmacao] = useState<Confirmacao | null>(null);
   const mestre = active?.role === 'mestre' && !previa;
   /** Uma criatura do catálogo ganha o registro SECRETO na primeira ação: nada é revelado nem muda no catálogo. */
   const com = async (alvo: AlvoDeAcoes, tipo: 'editar' | 'conhecimento') => {
@@ -34,9 +38,10 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
   };
   const excluir = (alvo: AlvoDeAcoes) => {
     const e = alvo.entry!, criatura = e.category === 'monster';
-    if (!api || !window.confirm(criatura ? `Remover ${alvo.titulo} desta campanha? A criatura continua no catálogo.` : `Excluir ${alvo.titulo}? Os registros relacionados serão preservados.`)) return;
-    setFalha('');
-    void api.remove(active!.campaign.id, e.id, e.version).then(avisarConhecimento, erro => setFalha(erro instanceof Error ? erro.message : 'Não foi possível excluir. Recarregue a versão atual.'));
+    if (!api) return;
+    setConfirmacao({ titulo: criatura ? 'Remover da campanha' : 'Excluir', acao: criatura ? 'Remover' : 'Excluir', perigo: true,
+      texto: criatura ? `Remover ${alvo.titulo} desta campanha? A criatura continua no catálogo.` : `Excluir ${alvo.titulo}? Os registros relacionados serão preservados.`,
+      fazer: () => { setFalha(''); return api.remove(active!.campaign.id, e.id, e.version).then(avisarConhecimento, erro => setFalha(erro instanceof Error ? erro.message : 'Não foi possível excluir. Recarregue a versão atual.')); } });
   };
   const acoesDe = (alvo: AlvoDeAcoes): AcaoDeMenu[] => {
     const e = alvo.entry;
@@ -44,9 +49,10 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
     const registrado = !!e && e.registered !== false;
     return [
       { rotulo: 'Editar', icone: Pencil, acao: () => abrirDireto(alvo, 'editar') },
-      { rotulo: 'Gerenciar conhecimento', icone: Eye, acao: () => abrirDireto(alvo, 'conhecimento') },
+      // documento só tem Liberado / Não liberado; os demais registros mantêm o conhecimento
+      ...(e && ehRegistroDeDocumento(e) ? acaoDeLiberacao(api, active!.campaign.id, e, setFalha) : [{ rotulo: 'Gerenciar conhecimento', icone: Eye, acao: () => abrirDireto(alvo, 'conhecimento') }]),
       ...(e?.category === 'npc' && bancoDeNpcs ? [{ rotulo: temFicha(e) ? 'Gerenciar ficha' : 'Adicionar ficha', icone: FilePlus2, acao: () => setAberta({ tipo: 'ficha' as const, id: e.id }) }] : []),
-      ...(registrado && temPosse(e!) ? [{ rotulo: 'Entregar ou gerenciar posse', icone: Backpack, acao: () => setAberta({ tipo: 'posse' as const, id: e!.id }) }] : []),
+      ...(registrado && temPosse(e!) ? [{ rotulo: ehRegistroDeDocumento(e!) ? 'Gerenciar posse' : 'Entregar ou gerenciar posse', icone: Backpack, acao: () => setAberta({ tipo: 'posse' as const, id: e!.id }) }] : []),
       ...(registrado ? [{ rotulo: e!.category === 'monster' ? 'Remover da campanha' : 'Excluir', icone: Trash2, perigo: true, acao: () => excluir(alvo) }] : []),
     ];
   };
@@ -56,6 +62,7 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
     {aberta?.tipo === 'editar' && entry && <EditorConhecimento entry={entry} category={entry.category} onDone={() => { setAberta(null); refresh(); }}/>}
     {aberta?.tipo === 'ficha' && entry && <FichaDoNpc entry={entry} onFechar={() => setAberta(null)} onOpenContent={onOpenContent}/>}
     {aberta?.tipo === 'posse' && <JanelaDePosse id={aberta.id} onFechar={() => setAberta(null)}/>}
+    {confirmacao && <Confirmar {...confirmacao} onFechar={() => setConfirmacao(null)}/>}
   </>;
   return { acoesDe, janelas, falha };
 }

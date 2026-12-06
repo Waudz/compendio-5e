@@ -4,8 +4,9 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { useAbrirEmAba } from '../abrirEmAba';
 import { normalizar } from '../catalogue/nucleo/busca';
 import type { TabSpec } from '../workspace';
-import { nomesRegistro, type LinhaCompendio } from './consulta';
-import { registroSpec } from './navegacao';
+import { nomesRegistro, useLinhasCampanha, type LinhaCompendio } from './consulta';
+import { ConteudoLeve } from '../ConteudoLeve';
+import type { BlocoTexto } from '../inicio';
 
 const REF = /@\[([^\]\n]{1,120})\]\(([0-9a-fA-F-]{36})\)/g;
 export const semReferencias = (t: string) => t.replace(REF, '$1');
@@ -22,8 +23,9 @@ function linha(texto: string, rows: readonly LinhaCompendio[], onAbrir: (s: TabS
   let ultimo = 0;
   for (const m of texto.matchAll(REF)) {
     if (m.index > ultimo) partes.push(texto.slice(ultimo, m.index));
-    const id = m[2].toLowerCase(), spec = rows.find(r => r.id === id)?.spec ?? registroSpec(id, m[1]);
-    partes.push(<BotaoReferencia key={m.index} spec={spec} onAbrir={onAbrir}>{m[1]}</BotaoReferencia>);
+    // só vira link o registro que quem lê pode ver; os demais ficam como texto comum
+    const id = m[2].toLowerCase(), spec = rows.find(r => r.id === id)?.spec;
+    partes.push(spec ? <BotaoReferencia key={m.index} spec={spec} onAbrir={onAbrir}>{m[1]}</BotaoReferencia> : m[1]);
     ultimo = m.index + m[0].length;
   }
   if (ultimo < texto.length) partes.push(texto.slice(ultimo));
@@ -73,4 +75,29 @@ export function citaNome(texto: string, nome: string, proprio: string) {
   if (alvo.length < 3) return false;
   const limpo = normalizar(texto.replace(REF, (_m, exibido: string, id: string) => (id.toLowerCase() === proprio.toLowerCase() ? ' ' : exibido)));
   return new RegExp(`(^|[^\\p{L}\\p{N}])${escapar(alvo)}($|[^\\p{L}\\p{N}])`, 'u').test(limpo);
+}
+
+/** O antigo subtítulo `## ` do texto simples continua sendo um subtítulo. */
+const comSubtitulos = (blocos: BlocoTexto[]) => blocos.flatMap(b => {
+  const itens = b.type === 'paragraph' && Array.isArray(b.content) ? b.content as { text?: string }[] : [];
+  const m = /^##\s+(.+?)(?:\n([\s\S]*))?$/.exec(itens[0]?.text ?? '');
+  if (!m) return [b];
+  const resto = (m[2] ?? '').trim();
+  return [{ type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: m[1], styles: {} }] } as BlocoTexto,
+    ...(resto ? [{ type: 'paragraph', content: [{ type: 'text', text: resto, styles: {} }] } as BlocoTexto] : [])];
+});
+
+function ComLinks({ blocos, onAbrir }: { blocos: BlocoTexto[]; onAbrir: (s: TabSpec) => void }) {
+  const { rows } = useLinhasCampanha();
+  return <ConteudoLeve blocos={comSubtitulos(blocos)} texto={t => <>{linha(t, rows, onAbrir)}</>}/>;
+}
+/** Conteúdo em blocos com as citações: links quando há para onde ir, texto comum quando não há. */
+export function BlocosComReferencias({ blocos, onAbrir }: { blocos: BlocoTexto[]; onAbrir?: (s: TabSpec) => void }) {
+  return onAbrir ? <ComLinks blocos={blocos} onAbrir={onAbrir}/> : <ConteudoLeve blocos={comSubtitulos(blocos)} texto={semReferencias}/>;
+}
+
+/** Registros que podem ser citados com `@` no editor. */
+export function useCitaveis(proprio?: string) {
+  const { rows } = useLinhasCampanha();
+  return rows.filter(r => r.id !== proprio && (r.entry || r.pc)).map(r => ({ id: r.id, titulo: r.title, detalhe: nomesRegistro[r.category], texto: montarReferencia(r.title, r.id) }));
 }

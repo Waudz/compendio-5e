@@ -4,3 +4,9 @@
 .documento-leitor p { margin: 0; }
 .documento-texto h2 { font-size: 14px; margin: 4px 0; }
 .documento-texto p { white-space: pre-wrap; }
+/* área de leitura: pergaminho claro, serifa, largura confortável */
+.documento-pergaminho { align-self: center; width: 100%; max-width: 68ch; box-sizing: border-box; padding: clamp(16px, 4vw, 36px); border-radius: 6px;
+  background: linear-gradient(180deg, #f3ead6, #ece0c4); color: #2e2619; box-shadow: inset 0 0 28px rgba(120, 90, 40, .18);
+  font-family: Georgia, "Times New Roman", serif; font-size: 16px; line-height: 1.65; }
+.documento-pergaminho :is(p, h4, h5, h6, blockquote) { margin: 0 0 .75em; color: inherit; white-space: pre-wrap; }
+.documento-pergaminho :is(h4, h5, h6) { font-family: inherit; }

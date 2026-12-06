@@ -55,8 +55,7 @@
 .content .carta-corpo p { line-height: 1.65; margin: 10px 0; }
 .carta-corpo .cd-texto { white-space: pre-wrap; }
 .carta-corpo .item-fatos { margin-block: 12px; }
-.carta-ref { display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--link, #7fb0ff); cursor: pointer; text-align: left; }
-.carta-ref:hover { text-decoration: underline; }
+.carta-ref { display: inline; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; text-decoration: none; cursor: pointer; text-align: left; }
 .carta-valores { display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .carta-corpo .cd-relations h2 { margin-top: 18px; }
 .carta-corpo .cd-relation { padding: 8px 10px; background: var(--bg); }

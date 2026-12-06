@@ -69,7 +69,7 @@ describe('campos, relações e ficha herdada', () => {
     expect(tipoDaDescoberta({ category: 'discovery', fields: {} })).toBeUndefined();
     expect([ehFisico('Carta'), ehFisico('Artefato'), ehFisico('Rumor'), ehFisico('Segredo'), ehFisico(undefined)]).toEqual([true, true, false, false, false]);
     const todos = ['Carta', 'Mapa', 'Livro', 'Diário encontrado', 'Documento', 'Item mágico', 'Artefato', 'Objeto relevante', 'Pista', 'Rumor', 'Segredo'];
-    expect(todos.map(grupoDaDescoberta)).toEqual(['Documentos', 'Documentos', 'Documentos', 'Documentos', 'Documentos', 'Itens', 'Itens', 'Itens', 'Pistas', 'Rumores', 'Segredos']);
+    expect(todos.map(grupoDaDescoberta)).toEqual(['Carta', 'Mapa', 'Livro', 'Diário', 'Documento', 'Itens', 'Itens', 'Itens', 'Documento', 'Documento', 'Documento']);
     // cada tipo tem a própria imagem padrão, e o objeto criado a leva para o inventário
     expect(new Set(todos.map(imagemDoTipo)).size).toBe(11);
     expect(imagemDeObjetoDeDescoberta('custom-desc-diario-encontrado-0f0f0f0f-1111-4222-8333-444444444444')).toBe(imagemDoTipo('Diário encontrado'));

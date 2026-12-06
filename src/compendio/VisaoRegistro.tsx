@@ -13,7 +13,7 @@ import { CAMPOS, type Campo } from './campos';
 import { useCapaPadrao } from './imagensDaCampanha';
 import { DescobertasRelacionadas, citaRegistro, ehDescobertaDoVinculo } from './descobertasRelacionadas';
 import { identidadeSpec, registroSpec } from './navegacao';
-import { ehPapel, grupoDaDescoberta, ROTULO_DO_PAPEL, tipoDaDescoberta, type Papel } from './tiposDescoberta';
+import { ehDocumento, ehPapel, ROTULO_DO_PAPEL, tipoDaDescoberta, type Papel } from './tiposDescoberta';
 import { objetoDe, temPosse } from './PosseDaDescoberta';
 import { TextoDoDocumento } from '../documentos/Leitor';
 import { useCodexApi, useConhecimento, type CodexLink, type Conhecimento } from './conhecimento';
@@ -141,7 +141,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
         ? privado && <p className="muted">O mapa desta campanha ainda não foi enviado. Use Editar para adicionar a imagem.</p>
         : <section aria-label="Mapa" className="cd-mapa"><h2>Mapa</h2><ImagemConhecida path={entry.imagePath!} framing={entry.framing} tamanho={320} ampliar={entry.title}/>
             <p className="muted">Selecione para abrir: é possível ampliar, arrastar, ajustar à tela e usar a tela cheia.</p></section>)}
-      {descricao && (grupoDaDescoberta(tipo) === 'Documentos' ? <TextoDoDocumento texto={descricao} render={texto}/> : texto(descricao))}
+      {descricao && (entry.category === 'discovery' && ehDocumento(tipo) ? <TextoDoDocumento blocos={entry.description ?? []} onAbrir={onOpenContent}/> : texto(descricao))}
       {longos.map(f => !privado && f.id === 'rumor' ? <div key={f.id}>{texto(valor(f.id))}</div> : <section key={f.id}><h2>{f.label}</h2>{texto(valor(f.id))}</section>)}
       {textoHabitantes && <section aria-label="Sobre os habitantes">
         <h2>Habitantes</h2>

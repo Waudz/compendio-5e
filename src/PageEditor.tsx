@@ -4,8 +4,10 @@
 import { BlockNoteSchema, defaultBlockSpecs } from "@blocknote/core";
 import { BlockNoteView } from "@blocknote/mantine";
 import "@blocknote/mantine/style.css";
-import { useCreateBlockNote } from "@blocknote/react";
+import { pt } from "@blocknote/core/locales";
+import { SuggestionMenuController, useCreateBlockNote } from "@blocknote/react";
 import { useEffect, useRef } from "react";
+import { normalizar } from "./catalogue/nucleo/busca";
 import type { BlocoTexto } from "./inicio";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -21,12 +23,17 @@ export type PageEditorProps = {
   rotulo?: string;
   /** Coloca o cursor no editor ao montar (ex.: clicar no texto de um cartão para editar). */
   focar?: boolean;
+  /** Registros citáveis ao digitar `@`; `texto` é o que entra no documento (o nome entre colchetes pode ser trocado). */
+  citaveis?: { id: string; titulo: string; detalhe: string; texto: string }[];
 };
 
-export default function PageEditor({ inicial, onChange, editavel = true, rotulo = "Conteúdo da página", focar = false }: PageEditorProps) {
-  const editor = useCreateBlockNote({ schema, initialContent: inicial.length ? (inicial as never) : undefined, ...(focar && { autofocus: "end" as const }) });
+export default function PageEditor({ inicial, onChange, editavel = true, rotulo = "Conteúdo da página", focar = false, citaveis }: PageEditorProps) {
+  const editor = useCreateBlockNote({ schema, dictionary: pt, initialContent: inicial.length ? (inicial as never) : undefined, ...(focar && { autofocus: "end" as const }) });
   const cb = useRef(onChange); useEffect(() => { cb.current = onChange; }, [onChange]);
   return <div className="page-editor" role="group" aria-label={rotulo}>
-    <BlockNoteView editor={editor as never} theme="dark" editable={editavel} onChange={() => cb.current?.(editor.document as unknown as BlocoTexto[])}/>
+    <BlockNoteView editor={editor as never} theme="dark" editable={editavel} onChange={() => cb.current?.(editor.document as unknown as BlocoTexto[])}>
+      {editavel && citaveis && <SuggestionMenuController triggerCharacter="@" getItems={async (busca) => citaveis.filter(r => normalizar(r.titulo).includes(normalizar(busca))).slice(0, 8)
+        .map(r => ({ title: r.titulo, subtext: r.detalhe, onItemClick: () => editor.insertInlineContent(r.texto + " ") }))}/>}
+    </BlockNoteView>
   </div>;
 }

@@ -326,15 +326,15 @@ describe("Compêndio unificado", () => {
     await mount("mestre", codex);
     fireEvent.click(portal("Documentos"));
     fireEvent.click(await screen.findByRole("button", { name: "Novo registro" }));
-    const editor = () => within(screen.getByRole("dialog", { name: "Novo registro" }));
-    expect((editor().getByRole("combobox", { name: "Tipo de descoberta" }) as HTMLSelectElement).value).toBe("Documento");
+    const editor = () => within(screen.getByRole("dialog", { name: "Novo documento" }));
+    expect((editor().getByRole("combobox", { name: "Tipo de documento" }) as HTMLSelectElement).value).toBe("Documento");
     fireEvent.change(editor().getByLabelText("Nome"), { target: { value: "Carta de Thamlin" } });
-    fireEvent.change(editor().getByRole("combobox", { name: "Tipo de descoberta" }), { target: { value: "Carta" } });
+    fireEvent.change(editor().getByRole("combobox", { name: "Tipo de documento" }), { target: { value: "Carta" } });
     fireEvent.click(editor().getByRole("button", { name: "Salvar" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Novo registro" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Novo documento" })).toBeNull());
     expect((await codex.list("ca"))[0]).toMatchObject({ category: "discovery", visible: false, fields: { type: "Carta" } });
     fireEvent.click(await screen.findByRole("button", { name: "Mais ações do registro" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Entregar ou gerenciar posse" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Gerenciar posse" }));
     await screen.findByRole("dialog", { name: "Posse de Carta de Thamlin" });
     const posse = () => within(screen.getByRole("dialog", { name: "Posse de Carta de Thamlin" }));
     fireEvent.click(await posse().findByRole("button", { name: "Criar o objeto desta Descoberta" }));
@@ -710,21 +710,6 @@ describe("Compêndio unificado", () => {
     expect(await screen.findByText(/A ficha técnica é exclusiva do mestre/)).toBeTruthy();
     expect(screen.queryByRole("navigation", { name: "Seções da ficha" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/Classe de Armadura|Pontos de vida/);
-  });
-  it("registrar item como descoberta cria página secreta, herdada da definição, sem duplicar", async () => {
-    const codex = codexDemo(true, "ca");
-    await mount("mestre", codex);
-    fireEvent.click(portal("Documentos"));
-    fireEvent.click(await screen.findByRole("button", { name: "Registrar item" }));
-    const janela = screen.getByRole("dialog", { name: "Registrar item como descoberta" });
-    fireEvent.change(within(janela).getByRole("searchbox"), { target: { value: "espada longa" } });
-    fireEvent.click((await within(janela).findAllByRole("button", { name: /^Espada longa Item do catálogo/i }))[0]);
-    fireEvent.click(within(janela).getByRole("button", { name: "Registrar como descoberta" }));
-    expect(await screen.findByRole("region", { name: "Propriedades" })).toBeTruthy();
-    const [criado] = await codex.list("ca");
-    expect(criado).toMatchObject({ category: "item", definitionId: "longsword", visible: false, revealed: [], registered: true });
-    expect(criado.sheet!.length).toBeGreaterThan(2);
-    expect(await codexDemo(false, "ca").list("ca")).toEqual([]);
   });
   it("criar item com 'Registrar como descoberta' gera a definição da campanha e a página secreta ligada a ela", async () => {
     const codex = codexDemo(true, "ca");

@@ -25,10 +25,11 @@ const doc = (id: string, title: string, type: string, text = ""): Conhecimento =
 const link = (targetId: string, kind: string, relation: string): CodexLink => ({ id: `${targetId}-${kind}`, targetId, title: targetId, category: "discovery", kind, relation, outgoing: false });
 
 describe("campos por tipo de Descoberta", () => {
-  it("carta tem autor e destinatário; documentos têm autor; objetos têm criador; informações não têm campo próprio", () => {
+  it("só carta e bilhete têm remetente e destinatário; objetos têm criador; informações não têm campo próprio", () => {
     expect(papeisDoTipo("Carta")).toEqual(["author", "recipient"]);
-    for (const t of ["Livro", "Diário encontrado", "Documento"]) expect(papeisDoTipo(t)).toEqual(["author"]);
-    for (const t of ["Mapa", "Artefato", "Item mágico", "Objeto relevante"]) expect(papeisDoTipo(t)).toEqual(["creator"]);
+    for (const t of ["Livro", "Diário encontrado", "Documento"]) expect(papeisDoTipo(t)).toEqual([]);
+    for (const t of ["Artefato", "Item mágico", "Objeto relevante"]) expect(papeisDoTipo(t)).toEqual(["creator"]);
+    expect(papeisDoTipo("Mapa")).toEqual([]);
     for (const t of ["Pista", "Rumor", "Segredo"]) { expect(papeisDoTipo(t)).toEqual([]); expect(ehFisico(t)).toBe(false); }
     expect(papeisDoTipo("Bilhete")).toEqual(["author", "recipient"]);
     expect(TIPOS_DESCOBERTA).toHaveLength(12);
@@ -57,9 +58,13 @@ describe("Descobertas relacionadas", () => {
     rerender(<DescobertasRelacionadas id={ALDRIC} links={[]} items={[]} onOpenContent={() => {}}/>);
     expect(screen.queryByRole("region", { name: "Descobertas relacionadas" })).toBeNull();
   });
-  it("a menção continua clicável e usa o ID estável", () => {
+  it("a menção é link só para quem pode ver o registro, e usa o ID estável", () => {
     const abertos: unknown[] = [];
-    render(<TextoNarrativo texto={montarReferencia("O Corvo", ALDRIC)} rows={[]} onAbrir={s => abertos.push(s)}/>);
+    const { unmount } = render(<TextoNarrativo texto={montarReferencia("O Corvo", ALDRIC)} rows={[]} onAbrir={s => abertos.push(s)}/>);
+    expect(screen.queryByRole("button", { name: "O Corvo" })).toBeNull();
+    expect(document.body.textContent).toContain("O Corvo");
+    unmount();
+    render(<TextoNarrativo texto={montarReferencia("O Corvo", ALDRIC)} rows={[{ id: ALDRIC, spec: { kind: "registro", ref: ALDRIC, title: "Aldric" } } as never]} onAbrir={s => abertos.push(s)}/>);
     fireEvent.click(screen.getByRole("button", { name: "O Corvo" }));
     expect(abertos).toEqual([expect.objectContaining({ kind: "registro", ref: ALDRIC })]);
   });
