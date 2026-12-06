@@ -592,13 +592,14 @@ describe("itens: usar, transferir e excluir", () => {
     banco.fichas[0].draft.inventory = [{ id: "f", itemId: "arrow", quantity: 20, equipped: false, origin: "acquired" }];
     await abrirFicha(); irPara("Inventário");
     acaoDoItem("Flecha", "Transferir");
-    const janela = within(screen.getByRole("dialog", { name: "Transferir Flecha" }));
-    fireEvent.click(await janela.findByRole("radio", { name: "Lydia" }));
-    fireEvent.change(janela.getByLabelText(/Quantidade/), { target: { value: "21" } });
-    expect((janela.getByRole("button", { name: "Transferir" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(janela.getByLabelText(/Quantidade/), { target: { value: "5" } });
-    expect(janela.getByRole("button", { name: /^Transferir/ }).textContent).toBe("Transferir 5 para Lydia");
-    fireEvent.click(janela.getByRole("button", { name: /^Transferir/ }));
+    const sel = await screen.findByRole("combobox", { name: /Destinatário/ });
+    const janela = within(screen.getByRole("dialog", { name: "Transferir itens" }));
+    const lydia = Array.from((sel as HTMLSelectElement).options).find(o => o.text === "Lydia")!.value;
+    fireEvent.change(sel, { target: { value: lydia } });
+    fireEvent.change(janela.getByRole("spinbutton", { name: /Quantidade de/ }), { target: { value: "21" } });          // limitada ao disponível
+    expect((janela.getByRole("spinbutton", { name: /Quantidade de/ }) as HTMLInputElement).value).toBe("20");
+    fireEvent.change(janela.getByRole("spinbutton", { name: /Quantidade de/ }), { target: { value: "5" } });
+    fireEvent.click(janela.getByRole("button", { name: "Confirmar transferência" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(banco.fichas.find(f => f.id === origem)!.draft.inventory).toMatchObject([{ id: "f", quantity: 15 }]);
     expect(banco.fichas.find(f => f.id === outra.data.id)!.draft.inventory).toMatchObject([{ itemId: "arrow", quantity: 5, equipped: false }]);

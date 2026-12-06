@@ -117,11 +117,11 @@ test('poção e transferência: curam, baixam a quantidade, vão para o outro pe
   await expect(page.getByTestId('ficha-pv')).toHaveText('8 / 12');
   await expect(page.getByRole('listitem', { name: pocao, exact: true })).toContainText('×1');
   await acaoDoItem(page, 'Flecha', 'Transferir');
-  const janela = page.getByRole('dialog', { name: 'Transferir Flecha' });
-  await janela.getByRole('radio', { name: 'Toran Sync' }).check();
-  await janela.getByRole('spinbutton').fill('5');
+  const janela = page.getByRole('dialog', { name: 'Transferir itens' });
+  await janela.getByRole('combobox', { name: /Destinatário/ }).selectOption({ label: 'Toran Sync' });
+  await janela.getByRole('spinbutton', { name: /Quantidade de/ }).fill('5');
   await evidence(page, info, 'transferir');
-  await janela.getByRole('button', { name: 'Transferir 5 para Toran Sync' }).click();
+  await janela.getByRole('button', { name: 'Confirmar transferência' }).click();
   await expect(page.getByRole('listitem', { name: 'Flecha', exact: true })).toContainText('×15');
   await page.getByText(/Histórico de movimentações/).click();
   await expect(page.getByRole('region', { name: 'Histórico de movimentações' })).toContainText('Enviou 5× Flecha para Toran Sync');

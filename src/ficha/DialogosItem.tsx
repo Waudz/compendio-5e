@@ -12,6 +12,8 @@ import { cartaoPublico, ehGuiado } from "../fichas";
 import { useRegistros } from "../RegistrosContext";
 import type { InventoryEntry } from "../rules/character-domain";
 import { Modal } from "../ui/Modal";
+import { JanelaMovimentacao } from "../itens/Movimentacao";
+import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { imagemDoItem } from "./imagensCatalogo";
 import { kg } from "../itens/exemplar";
 import { avisarSucesso } from "../ui/aviso";
@@ -132,27 +134,20 @@ function useDestinos(campaignId: string | undefined, personagemId: string | unde
   return { lista: lista && [...lista, ...npcs], erro };
 }
 
+/** Transferência de um item do inventário: a mesma janela das demais movimentações (sem preço), com a operação própria do jogador (`transferir_item`). */
 export function TransferirItem({ item, campaignId, personagemId, onFechar, onTransferir }: Comum & { campaignId?: string; personagemId?: string; onTransferir: (destino: string, quantidade: number) => Promise<string | null> }) {
   const nome = nomeDaInstancia(item), { lista, erro: erroLista } = useDestinos(campaignId, personagemId);
-  const [destino, setDestino] = useState(""), [texto, setTexto] = useState("1"), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState<string | null>(null);
-  const quantidade = Number(texto), valida = Number.isInteger(quantidade) && quantidade >= 1 && quantidade <= item.quantity;
-  const confirmar = async () => {
-    if (!destino || !valida || ocupado) return;
-    setOcupado(true); setErro(null);
-    const r = await onTransferir(destino, quantidade);
-    setOcupado(false);
-    if (r) setErro(r); else { avisarSucesso(`Transferido para ${lista?.find(p => p.id === destino)?.nome ?? 'o destinatário'}.`); onFechar(); }
-  };
-  const escolhido = lista?.find(p => p.id === destino)?.nome;
-  return <Modal titulo={`Transferir ${nome}`} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd">
-    <Resumo item={item} linhas={[`${item.quantity} disponíve${item.quantity > 1 ? "is" : "l"}`]}/>
-    {lista === null ? <p role="status">Carregando personagens…</p> : lista.length === 0 ? <p>{erroLista ?? "Não há outro personagem desta campanha para receber o item."}</p> : <>
-      <Opcoes rotulo="Destinatário" nome="destino-item" valor={destino} onEscolher={setDestino} opcoes={lista.map(p => ({ id: p.id, rotulo: p.nome }))}/>
-      <label>Quantidade (de 1 a {item.quantity})<span className="janela-linha"><input type="number" inputMode="numeric" min={1} max={item.quantity} value={texto} onChange={e => setTexto(e.target.value)}/><button type="button" className="btn-secondary" onClick={() => setTexto(String(item.quantity))}>Todas</button></span></label>
-      <p>O item sai do seu inventário e chega desequipado, com os mesmos dados. A movimentação fica no histórico dos dois.</p></>}
-    {erro && <p role="alert" className="notice err">{erro}</p>}
-    <button type="button" className="btn-primary janela-principal" disabled={!destino || !valida || ocupado} onClick={() => void confirmar()}>{ocupado ? "Transferindo…" : escolhido && valida ? `Transferir ${quantidade} para ${escolhido}` : "Transferir"}</button>
+  if (lista === null || lista.length === 0) return <Modal titulo="Transferir itens" onFechar={onFechar} sistema="sistema-dnd">
+    {lista === null ? <p role="status">Carregando personagens…</p> : <p>{erroLista ?? "Não há outro personagem desta campanha para receber o item."}</p>}
   </Modal>;
+  return <JanelaMovimentacao modo="transferencia" origem="Inventário" sentidoRotulo="Seu inventário" rotuloContraparte="Destinatário" emLote={false}
+    contrapartes={lista} onFechar={onFechar}
+    linhas={[{ chave: item.id, nome, imagem: <ImagemDoExemplar itemId={item.itemId} baseItemId={item.baseItemId} imageId={item.imageId}/>, disponivel: item.quantity, quantidade: 1 }]}
+    onConfirmar={async (pedido) => {
+      const r = await onTransferir(pedido.contraparte, pedido.linhas[0].quantidade);
+      if (r) throw new Error(r);
+      avisarSucesso(`Transferido para ${lista.find(p => p.id === pedido.contraparte)?.nome ?? "o destinatário"}.`); onFechar();
+    }}/>;
 }
 
 export function QuantidadeItem({ item, podeAumentar, onFechar, onDefinir }: Comum & { podeAumentar: boolean; onDefinir: (n: number) => void }) {
