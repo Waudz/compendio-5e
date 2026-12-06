@@ -7,7 +7,7 @@ import { activeKey } from "./CampaignsContext";
 import type { CapaApi } from "./capa";
 import type { Registro } from "./registros";
 import { registrosEmMemoria } from "./registrosMemoria";
-import { me, memoryStorage, other, renderApp } from "./testUtils";
+import { me, memoryStorage, renderApp } from "./testUtils";
 
 // O BlockNote real é carregado sob demanda e testado à parte (editorRico.test.tsx); aqui um editor mínimo com o mesmo contrato.
 vi.mock("./PageEditor", async () => {
@@ -35,7 +35,6 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 const menu = () => within(screen.getByRole("navigation", { name: "Menu principal" }));
 const abrirSecao = async (nome: string) => { await waitFor(() => expect(menu().getByRole("button", { name: nome })).toBeTruthy()); fireEvent.click(menu().getByRole("button", { name: nome })); };
-const strip = ".flexlayout__tabset_tabbar_inner .flexlayout__tab_button_content";
 
 describe("Diário (mestre)", () => {
   it("cria, edita com data de Harptos, publica; o Início passa a mostrar título, data e só o primeiro parágrafo", async () => {
@@ -46,7 +45,6 @@ describe("Diário (mestre)", () => {
     expect(await screen.findByTestId("diario-lista-vazia")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Novo registro/ }));
     const titulo = await screen.findByLabelText("Título");
-    expect(screen.getByRole("button", {name:"Voltar ao Diário"})).toBeTruthy();
     fireEvent.change(titulo, { target: { value: "4ª Sessão — Caverna" } });
     fireEvent.change(screen.getByLabelText("Dia"), { target: { value: "3" } });
     fireEvent.change(screen.getByLabelText("Mês"), { target: { value: "12" } });
@@ -68,7 +66,8 @@ describe("Diário (mestre)", () => {
   it("recusa data inválida e título vazio sem gravar", async () => {
     const registros = registrosEmMemoria("mestre", "u1", [reg({ id: "d1", kind: "diary", title: "X", content: [par("a")] })]);
     await renderApp({ api: apiC(mestre), registros });
-    await abrirSecao("Diário"); fireEvent.click(await screen.findByRole("button", { name: /^X/ })); await screen.findByLabelText("Dia");
+    await abrirSecao("Diário"); fireEvent.click(await screen.findByRole("button", { name: /^X/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ações do registro" })); fireEvent.click(screen.getByRole("menuitem", { name: "Editar" })); await screen.findByLabelText("Dia");
     fireEvent.change(await screen.findByLabelText("Dia"), { target: { value: "45" } });
     fireEvent.change(screen.getByLabelText("Mês"), { target: { value: "1" } }); fireEvent.change(screen.getByLabelText("Ano"), { target: { value: "1491" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
@@ -79,13 +78,15 @@ describe("Diário (mestre)", () => {
     expect((await screen.findByText(/título deve ter/i))).toBeTruthy();
     expect(registros.dados[0].version).toBe(1);
   });
-  it("excluir pede confirmação e vai para a lixeira", async () => {
+  it("abre em leitura; excluir pede confirmação e vai para a lixeira", async () => {
     const registros = registrosEmMemoria("mestre", "u1", [reg({ id: "d1", kind: "diary", title: "Apagar", content: [par("texto")] })]);
     await renderApp({ api: apiC(mestre), registros });
-    await abrirSecao("Diário"); fireEvent.click(await screen.findByRole("button", { name: /^Apagar/ })); await screen.findByRole("button", { name: "Excluir" });
-    fireEvent.click(await screen.findByRole("button", { name: "Excluir" }));
+    await abrirSecao("Diário"); fireEvent.click(await screen.findByRole("button", { name: /^Apagar/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ações do registro" }));
+    expect(screen.queryByLabelText("Título")).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Excluir" }));
     expect(registros.dados).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Excluir registro" })).getByRole("button", { name: "Excluir" }));
     await waitFor(() => expect(registros.dados).toHaveLength(0));
   });
 });
@@ -123,102 +124,36 @@ describe("Diário (jogador)", () => {
   });
 });
 
-describe("Anotações: cada usuário só vê as próprias (mestre e jogador)", () => {
-  const quadro = (id: string, owner: string, titulo: string, cartao: string, permanente = false) =>
-    reg({ id, kind: "board", ownerId: owner, title: titulo, meta: { ...(permanente && { permanente: true }), colunas: [{ id: `${id}-c`, secoes: [{ id: `${id}-s`, titulo: `Seção de ${owner}`, cartoes: [cartao] }] }] } });
-  const dadosDois = () => [
-    quadro("bm1", "u1", "Sessão do Mestre", "cm1"), quadro("bm2", "u1", "Anotações permanentes", "cm2", true),
-    reg({ id: "cm1", kind: "scene", ownerId: "u1", title: "Cena secreta do mestre", content: [par("o vilão é o taverneiro")] }),
-    reg({ id: "cm2", kind: "scene", ownerId: "u1", title: "Nota permanente do mestre" }),
-    quadro("bj1", "u2", "Sessão do Jogador", "cj1"), quadro("bj2", "u2", "Anotações permanentes", "cj2", true),
-    reg({ id: "cj1", kind: "scene", ownerId: "u2", title: "Minha cena de jogador", content: [par("desconfio do taverneiro")] }),
-    reg({ id: "cj2", kind: "scene", ownerId: "u2", title: "Minha nota permanente" }),
+describe("Anotações: lista própria, sem quadros", () => {
+  const dois = () => [
+    reg({ id: "b1", kind: "board", ownerId: "u1", title: "Sessão do Mestre", meta: { colunas: [{ id: "c", secoes: [{ id: "s", titulo: "Seção", cartoes: ["cm1"] }] }] } }),
+    reg({ id: "cm1", kind: "scene", ownerId: "u1", title: "Cena antiga do quadro", content: [par("o vilão é o taverneiro")] }),
+    reg({ id: "cj1", kind: "scene", ownerId: "u2", title: "Nota do jogador", content: [par("desconfio do taverneiro")] }),
   ];
-  /** Servidor "vazador": devolve tudo, sem filtrar por dono. A interface não pode confiar nisso para mostrar dados alheios. */
-  const vazador = (api: ReturnType<typeof registrosEmMemoria>, todos: Registro[]) => ({ ...api, list: async (cid: string, kind: string) => ({ ok: true as const, data: todos.filter(r => r.campaignId === cid && r.kind === kind) }) }) as unknown as typeof api;
-
-  it("jogador: vê só os próprios quadros e cartões; nada do mestre aparece (nem com um servidor que devolve tudo)", async () => {
-    const dados2 = dadosDois();
-    localStorage.setItem(activeKey(other.id), "ca");   // a conta logada é a do jogador (u2)
-    await renderApp({ user: other, api: apiC(jogador), registros: vazador(registrosEmMemoria("jogador", "u2", dados2), dados2) });
+  it("mostra só as próprias (mesmo com um servidor que devolve tudo), abre pelo toque e salva sozinha sem mexer no quadro", async () => {
+    const todos = dois();
+    const base = registrosEmMemoria("mestre", "u1", todos);
+    const vazador = { ...base, list: async (cid: string, kind: string) => ({ ok: true as const, data: base.dados.filter(r => r.campaignId === cid && r.kind === kind) }) } as unknown as typeof base;
+    await renderApp({ api: apiC(mestre), registros: vazador });
     await abrirSecao("Anotações");
-    expect(await screen.findByLabelText("Seção Seção de u2")).toBeTruthy();
-    expect(await screen.findByLabelText("Título do cartão Minha cena de jogador")).toBeTruthy();
-    expect(screen.queryByText(/Seção de u1/)).toBeNull();
-    expect(screen.queryByText("Cena secreta do mestre")).toBeNull(); expect(screen.queryByLabelText("Título do cartão Cena secreta do mestre")).toBeNull();
-    expect(document.body.textContent).not.toMatch(/Sessão do Mestre|taverneiro" ?$/);
+    const nota = await screen.findByRole("button", { name: /^Cena antiga do quadro/ });
+    expect(screen.queryByText("Nota do jogador")).toBeNull();
+    expect(screen.queryByLabelText("Texto da anotação")).toBeNull();
+    fireEvent.click(nota);
+    fireEvent.change(await screen.findByLabelText("Texto da anotação"), { target: { value: "Mudei de ideia." } });
+    await waitFor(() => expect(JSON.stringify(base.dados.find(r => r.id === "cm1")!.content)).toContain("Mudei de ideia."), { timeout: 4000 });
+    expect(base.dados.find(r => r.id === "cm1")!.visibility).toBe("private");
+    expect(base.dados.find(r => r.id === "b1")!.version).toBe(1);
   });
-  it("mestre: vê só os próprios; os quadros e cartões do jogador nunca aparecem", async () => {
-    const dados2 = dadosDois();
-    await renderApp({ api: apiC(mestre), registros: vazador(registrosEmMemoria("mestre", "u1", dados2), dados2) });
-    await abrirSecao("Anotações");
-    expect(await screen.findByLabelText("Seção Seção de u1")).toBeTruthy();
-    expect(screen.queryByText(/Seção de u2/)).toBeNull(); expect(screen.queryByLabelText("Título do cartão Minha cena de jogador")).toBeNull();
-    expect(screen.queryByText("Sessão do Jogador")).toBeNull();
-  });
-  it("quadros alheios que o servidor devolva também não viram 'Sessão do Jogador' na lista de planos do mestre", async () => {
-    const dados2 = dadosDois();
-    await renderApp({ api: apiC(mestre), registros: vazador(registrosEmMemoria("mestre", "u1", dados2), dados2) });
-    await abrirSecao("Anotações");
-    await screen.findByLabelText("Seção Seção de u1");
-    const planos = screen.getByRole("navigation", { name: "Planejamentos" });
-    expect(within(planos).queryByText("Sessão do Jogador")).toBeNull();
-  });
-  it("sem quadros ainda, o jogador vê erro claro (o banco proposto na 0006 só deixa o mestre criar quadros) e nada é criado nem perdido", async () => {
-    const registros = registrosEmMemoria("jogador", "u2");
-    localStorage.setItem(activeKey(other.id), "ca");
-    await renderApp({ user: other, api: apiC(jogador), registros });
-    await abrirSecao("Anotações");
-    expect((await screen.findByRole("alert")).textContent).toMatch(/Apenas o mestre/);
-    expect(registros.dados).toHaveLength(0);
-  });
-});
-
-describe("Planejamento (mestre)", () => {
-  it("cria o planejamento e as anotações permanentes, adiciona colunas, seções e cartões sem nome, exclui, com persistência", async () => {
+  it("sem anotações nada é criado sozinho; 'Nova anotação' cria uma privada", async () => {
     const registros = registrosEmMemoria("mestre");
     await renderApp({ api: apiC(mestre), registros });
     await abrirSecao("Anotações");
-    await screen.findByLabelText("Seção Seção 1");
-    const plano = () => registros.dados.find(r => r.kind === "board" && !(r.meta as { permanente?: boolean }).permanente)!;
-    expect(registros.dados.filter(r => r.kind === "board").map(r => r.title).sort()).toEqual(["Anotações permanentes", "Sessão 1"]);
-    expect(plano().visibility).toBe("private");
-    fireEvent.click(screen.getByRole("button", { name: "Adicionar coluna" }));            // sem pedir nome
-    await screen.findByLabelText("Seção Seção 2");
-    const sec1 = within(screen.getByLabelText("Seção Seção 1"));
-    fireEvent.click(sec1.getByRole("button", { name: "Adicionar cartão" }));
-    fireEvent.click(await sec1.findByRole("button", { name: "Adicionar título ao cartão" }));
-    const titulo = await sec1.findByLabelText("Novo título do cartão");
-    fireEvent.change(titulo, { target: { value: "O bar" } }); fireEvent.blur(titulo);
-    await waitFor(() => expect(registros.dados.some(r => r.kind === "scene" && r.title === "O bar")).toBe(true));
-    expect(registros.dados.filter(r => r.kind === "scene").map(r => r.title)).toEqual(["O bar"]);
-    expect(registros.dados.find(r => r.kind === "scene")!.visibility).toBe("private");
-    await waitFor(() => expect((plano().meta as { colunas: { secoes: { cartoes: string[] }[] }[] }).colunas.map(c => c.secoes[0].cartoes.length)).toEqual([1, 0]));
-    expect(screen.getByRole("button", { name: "Excluir seção Seção 1" })).toBeTruthy();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
-    fireEvent.click(screen.getByRole("button", { name: "Excluir cartão O bar" }));
-    await waitFor(() => expect(registros.dados.some(r => r.kind === "scene")).toBe(false));
-  });
-  it("editar o cartão dentro do planejamento (sem nova aba) salva sozinho; o planejamento nunca é publicado", async () => {
-    const registros = registrosEmMemoria("mestre", "u1", [
-      reg({ id: "b1", kind: "board", title: "Quadro", meta: { colunas: [{ id: "k", titulo: "Sessão 5", cartoes: ["s1"] }] } }),
-      reg({ id: "s1", kind: "scene", title: "Estrada", content: [par("Carroça atolada.")] }),
-    ]);
-    await renderApp({ api: apiC(mestre), registros });
-    await abrirSecao("Anotações");
-    fireEvent.click(await screen.findByRole("button", { name: "Editar o texto de Estrada" }));
-    fireEvent.change(await screen.findByLabelText("Conteúdo de Estrada"), { target: { value: "Carroça atolada.\n\nBandidos." } });
-    await waitFor(() => expect(registros.dados.find(r => r.id === "s1")!.content).toHaveLength(2), { timeout: 4000 });
-    expect(screen.queryByRole("button", { name: /Publicar/ })).toBeNull();   // cena não tem publicação
-    expect([...document.querySelectorAll(strip)].map(e => e.textContent)).not.toContain("Estrada (fixada)");
-  });
-  it("conflito de versão não sobrescreve: mostra aviso e recarrega", async () => {
-    const registros = registrosEmMemoria("mestre", "u1", [reg({ id: "b1", kind: "board", title: "Quadro", meta: { colunas: [{ id: "k", titulo: "A", cartoes: [] }] } })]);
-    await renderApp({ api: apiC(mestre), registros });
-    await abrirSecao("Anotações"); await screen.findByLabelText("Seção A");
-    registros.dados[0] = { ...registros.dados[0], version: 7 };      // outra aba/aparelho gravou antes
-    fireEvent.click(screen.getByRole("button", { name: "Adicionar coluna" }));
-    expect((await screen.findByText(/Outra pessoa alterou/)).getAttribute("role")).toBe("alert");
+    expect(await screen.findByText("Nenhuma anotação ainda.")).toBeTruthy();
+    expect(registros.dados).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Nova anotação" }));
+    await screen.findByLabelText("Texto da anotação");
+    expect(registros.dados).toMatchObject([{ kind: "scene", visibility: "private" }]);
   });
 });
 

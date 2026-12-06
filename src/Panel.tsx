@@ -6,7 +6,7 @@ import { AccountPanel, SettingsPanel, AboutPanel } from "./AccountPanel";
 import type { NavMode } from "./navigation";
 import { CampaignsPanel } from "./CampaignPanels";
 import { CampaignHome } from "./CampaignHome";
-import { PlanningPanel } from "./Planning";
+import { AnotacoesPanel } from "./Anotacoes";
 import { DiarioPanel, RegistroPagina } from "./Diario";
 import { MinhaFicha } from "./ficha/MinhaFicha";
 import { PersonagensPanel } from "./Personagens";
@@ -43,7 +43,7 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
   if (kind === "conta") return <div className="content"><AccountPanel/></div>;
   if (kind === "campanha") return <div className="content"><CampaignHome id={id} onOpen={onOpen} onOpenContent={onOpenContent}/></div>;
   if (kind === "secao" && id === "campanhas") return <div className="content"><CampaignsPanel onOpen={onOpen}/></div>;
-  if (kind === "secao" && (id === "planejamento" || id.startsWith("planejamento:"))) return <PlanningPanel initialBoardId={id.startsWith("planejamento:") ? id.slice("planejamento:".length) : undefined} onOpenContent={onOpenContent}/>;
+  if (kind === "secao" && (id === "planejamento" || id.startsWith("planejamento:"))) return <AnotacoesPanel onOpenContent={onOpenContent}/>;
   if (kind === "secao" && id === "diario") return <DiarioPanel onOpenContent={onOpenContent}/>;
   if (kind === "documento") return <RegistroPagina id={id} onOpenContent={onOpenContent}/>;
   if (kind === "ficha") return <FichaRoteada id={id} onOpenContent={onOpenContent}/>;

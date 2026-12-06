@@ -1,11 +1,18 @@
-import {VoltarPaginaContext} from "./voltarPagina";
 // Diário: lista de registros de sessão (mestre: rascunhos e publicados; jogador: só publicados) e página de cada registro.
 // A mesma página (`RegistroPagina`) edita as cenas do Planejamento. O Diário é redigido manualmente pelo mestre; nada é resumido nem publicado sozinho.
-import { ArrowLeft, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Eye, EyeOff, Pencil, Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BlocosComReferencias, semReferencias, useCitaveis } from "./compendio/referencias";
+import { normalizar } from "./catalogue/nucleo/busca";
+import { Confirmar } from "./ui/Confirmar";
+import { MenuDeAcoes } from "./ui/MenuDeAcoes";
+import { useAutossalvar } from "./useAutossalvar";
+import "./anotacoes.css";
 import { useAbrirEmAba } from "./abrirEmAba";
 import { VinculosDoDiario } from "./compendio/VinculosDoDiario";
 import { ConflitoAviso } from "./ConflitoAviso";
+import { useAuth } from "./AuthContext";
+import { Nota } from "./Anotacoes";
 import { useCampaigns } from "./CampaignsContext";
 import { EditorLazy } from "./EditorLazy";
 import { HARPTOS_MESES, formatarDataHarptos, previaTexto, resumirTexto, type BlocoTexto, type DataHarptos } from "./inicio";
@@ -18,8 +25,13 @@ import type { TabSpec } from "./workspace";
 export const Aviso = ({ t, erro, onRetry }: { t: string; erro?: boolean; onRetry?: () => void }) =>
   <div className={erro ? "notice err" : "notice"} role={erro ? "alert" : "status"}>{t}{onRetry && <> <button className="btn-link" onClick={onRetry}>Tentar de novo</button></>}</div>;
 
+/** Pedido de abrir um registro já em edição (menu "Editar" e registro novo). */
+const emEdicao = new Set<string>();
+export const pedirEdicao = (id: string) => { emEdicao.add(id); window.dispatchEvent(new CustomEvent("compendio:editar-registro", { detail: id })); };
+
 export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => void }) {
   const api = useRegistros(), { active } = useCampaigns(), v = useVersaoRegistros();
+  const [busca, setBusca] = useState(""), [filtro, setFiltro] = useState("todos"), [excluindo, setExcluindo] = useState<Registro>();
   const [lista, setLista] = useState<Registro[] | null>(null), [erro, setErro] = useState<string | null>(null), [busy, setBusy] = useState(false), [tentativa, setTentativa] = useState(0);
   const cid = active?.campaign.id, mestre = active?.role === "mestre", { aoClicarDireito, aoClicar, aoBotaoDoMeio } = useAbrirEmAba();
   useEffect(() => {
@@ -34,20 +46,37 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     const r = await api.create({ kind: "diary", campaignId: cid, title: "Nova sessão", visibility: "private", meta: {} });
     setBusy(false);
     if (!r.ok) { setErro(r.error); return; }
-    avisarRegistros(); onOpenContent({kind:"documento",ref:r.data.id,title:r.data.title});
+    pedirEdicao(r.data.id); avisarRegistros(); onOpenContent({kind:"documento",ref:r.data.id,title:r.data.title});
   };
+  const mudarPublicacao = async (r: Registro) => {
+    const x = await api.update(r.id, r.version, { visibility: publicado(r) ? "private" : "campaign" });
+    if (!x.ok) { setErro(x.error); return; }
+    publicarRegistro(x.data, ""); avisarRegistros(); setTentativa(n => n + 1);
+  };
+  const alvo = normalizar(busca.trim());
+  const vistos = lista?.filter(r => (filtro === "todos" || publicado(r) === (filtro === "publicados")) && (!alvo || normalizar(`${r.title} ${semReferencias(previaTexto(r.content, 2000, " ") ?? "")}`).includes(alvo)));
   return <div className="content diario">
     <div className="row-between"><h1>Diário</h1>{mestre && <button className="btn-primary" onClick={novo} disabled={busy}><Plus size={15} aria-hidden="true"/> Novo registro</button>}</div>
+    <div className="row"><label className="anotacoes-busca"><span className="sr-only">Buscar no Diário</span><input type="search" placeholder="Buscar" value={busca} onChange={e => setBusca(e.target.value)}/></label>
+      {mestre && <label><span className="sr-only">Filtrar por publicação</span><select aria-label="Filtrar por publicação" value={filtro} onChange={e => setFiltro(e.target.value)}><option value="todos">Todos</option><option value="publicados">Publicados</option><option value="rascunhos">Rascunhos</option></select></label>}</div>
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
     {!lista && !erro && <p role="status" className="muted">Carregando o Diário…</p>}
     {lista && lista.length === 0 && <p className="muted" data-testid="diario-lista-vazia">{mestre ? "Nenhum registro ainda. Crie o primeiro registro de sessão." : "O mestre ainda não publicou registros."}</p>}
-    <ul className="registro-lista">{lista?.map(r => {
-      const d = formatarDataHarptos(dataSessao(r)), t = previaTexto(r.content, 500, "\n");
-      return <li key={r.id}><button className="registro-item" onClick={e => {const spec={kind:"documento" as const,ref:r.id,title:r.title};if(!aoClicar(e,spec))onOpenContent(spec);}} onAuxClick={e=>aoBotaoDoMeio(e,{kind:"documento",ref:r.id,title:r.title})} onContextMenu={e => aoClicarDireito(e, { kind: "documento", ref: r.id, title: r.title })}>
+    <ul className="registro-lista">{vistos?.map(r => {
+      const d = formatarDataHarptos(dataSessao(r)), t = semReferencias(previaTexto(r.content, 500, "\n") ?? "");
+      const spec = { kind: "documento" as const, ref: r.id, title: r.title };
+      return <li key={r.id} className="registro-linha"><button className="registro-item" onClick={e => { if (!aoClicar(e, spec)) onOpenContent(spec); }} onAuxClick={e => aoBotaoDoMeio(e, spec)} onContextMenu={e => aoClicarDireito(e, spec)}>
         <strong>{r.title}</strong>
         <span className="muted">{d ?? "Sem data de sessão"}{mestre && <span className={publicado(r) ? "badge on" : "badge"}>{publicado(r) ? "Publicado" : "Rascunho"}</span>}</span>
-        {t && <span className="registro-previa">{resumirTexto(t, 200)}</span>}</button></li>;
+        {t && <span className="registro-previa">{resumirTexto(t, 200)}</span>}</button>
+        {mestre && <MenuDeAcoes rotulo={`Ações de ${r.title}`} acoes={[
+          { rotulo: "Editar", icone: Pencil, acao: () => { pedirEdicao(r.id); onOpenContent(spec); } },
+          { rotulo: publicado(r) ? "Despublicar" : "Publicar para os jogadores", icone: publicado(r) ? EyeOff : Eye, acao: () => void mudarPublicacao(r) },
+          { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setExcluindo(r) }]}/>}
+      </li>;
     })}</ul>
+    {excluindo && <Confirmar titulo="Excluir registro" texto={`Excluir "${excluindo.title}" do Diário?`} acao="Excluir" perigo onFechar={() => setExcluindo(undefined)}
+      fazer={async () => { const x = await api.remove(excluindo.id); if (!x.ok) setErro(x.error); else { publicarExclusao(excluindo.id, ""); setTentativa(n => n + 1); } }}/>}
   </div>;
 }
 
@@ -56,14 +85,20 @@ const dataTxt = (r: Registro) => { const d = dataSessao(r); return d ? `${d.dia}
 
 /** Página de um registro (aba `documento:<id>`): diário ou cena. Mestre edita; jogador só lê o diário publicado. */
 export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId?: string; onOpenContent?: (s: TabSpec) => void }) {
-  const voltar=useContext(VoltarPaginaContext);
-  const api = useRegistros(), { active } = useCampaigns();
+  const api = useRegistros(), { active } = useCampaigns(), { user } = useAuth();
   const origem = useRef(novaOrigem()).current;
   const [reg, setReg] = useState<Registro | null | undefined>(undefined), [erro, setErro] = useState<string | null>(null), [tentativa, setTentativa] = useState(0);
   const [titulo, setTitulo] = useState(""), [dia, setDia] = useState(""), [mes, setMes] = useState(""), [ano, setAno] = useState("");
   const [blocos, setBlocos] = useState<BlocoTexto[]>([]), [editou, setEditou] = useState(false), [chaveEditor, setChaveEditor] = useState(0);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null), [busy, setBusy] = useState(false), [confirmar, setConfirmar] = useState(false);
   const mestre = active?.role === "mestre";
+  const [editando, setEditando] = useState(() => emEdicao.has(id));
+  const citaveis = useCitaveis(id);
+  useEffect(() => {
+    emEdicao.delete(id);
+    const f = (e: Event) => { if ((e as CustomEvent).detail === id) { emEdicao.delete(id); setEditando(true); } };
+    window.addEventListener("compendio:editar-registro", f); return () => window.removeEventListener("compendio:editar-registro", f);
+  }, [id]);
   const aplicar = useCallback((r: Registro) => {
     setReg(r); registrarTitulo(id, r.title); setTitulo(r.title); setBlocos(r.content); setEditou(false);
     const d = dataSessao(r); setDia(d ? String(d.dia) : ""); setMes(d ? String(d.mes) : ""); setAno(d ? String(d.ano) : "");
@@ -81,6 +116,15 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
     aoRemoto: r => { aplicar(r); setChaveEditor(k => k + 1); },       // sem alterações locais: troca pelo dado salvo em outro lugar, sem F5
     aoExcluido: () => setReg(null),
     aoManter: r => setReg(x => x ? { ...x, version: r.version } : x) });   // mantém o que o usuário digitou; só passa a basear-se na versão nova
+
+  // rascunhos salvam sozinhos; um registro publicado só muda para os jogadores quando o mestre salva
+  const automatico = useAutossalvar(!!api && !!reg && diario && mestre && editando && sujo && !publicado(reg) && !sinc.conflito && !validarTitulo(titulo), [titulo, blocos, dia, mes, ano], async () => {
+    const data = { dia: num(dia), mes: num(mes), ano: num(ano) }, vazia = !dia.trim() && !mes.trim() && !ano.trim();
+    if (!vazia && !formatarDataHarptos(data)) return false;
+    const { sessao: _antiga, ...resto } = reg!.meta as { sessao?: unknown };
+    const r = await api!.update(reg!.id, reg!.version, { title: titulo, content: blocos, meta: vazia ? resto : { ...resto, sessao: data } });
+    return r.ok ? r.data : false;
+  }, (r, atual) => { publicarRegistro(r, origem); if (atual) aplicar(r); else setReg(r); });
 
   if (!api) return <div className="content"><Aviso t="Conta necessária."/></div>;
   if (erro) return <div className="content"><Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/></div>;
@@ -108,15 +152,26 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   };
   const excluir = async () => { setBusy(true); const r = await api.remove(reg.id); setBusy(false); if (!r.ok) { setMsg({ ok: false, t: r.error }); return; } setReg(null); publicarExclusao(reg.id, origem); };
 
-  if (!mestre) {
-    if (!diario) return <div className="content"><Aviso t="Registro não encontrado, excluído ou sem permissão para vê-lo."/></div>;
+  // uma anotação própria aberta numa aba é a mesma tela das Anotações
+  if (reg.kind === "scene" && reg.ownerId === user?.id) return <Nota id={id} tabId={tabId}/>;
+  const lendo = diario && (!mestre || !editando);
+  if (!mestre && !diario) return <div className="content"><Aviso t="Registro não encontrado, excluído ou sem permissão para vê-lo."/></div>;
+  if (lendo) {
     const d = formatarDataHarptos(dataSessao(reg));
-    return <div className="content registro">{voltar&&<button className="btn-link diario-voltar" onClick={voltar}><ArrowLeft size={16}/> Voltar ao Diário</button>}<div className="eyebrow">DIÁRIO</div><h1>{reg.title}</h1>{d && <time className="muted">{d}</time>}
-      <div className="registro-corpo"><EditorLazy key={reg.version} inicial={reg.content} editavel={false} rotulo="Texto do registro"/></div>
-      {onOpenContent&&<VinculosDoDiario diaryId={reg.id} onOpenContent={onOpenContent}/>}</div>;
+    return <div className="content registro diario">
+      <div className="row-between"><div className="eyebrow">{mestre ? `DIÁRIO · ${publicado(reg) ? "PUBLICADO PARA OS JOGADORES" : "RASCUNHO (SÓ VOCÊ VÊ)"}` : "DIÁRIO"}</div>
+        {mestre && <MenuDeAcoes rotulo="Ações do registro" acoes={[
+          { rotulo: "Editar", icone: Pencil, acao: () => setEditando(true) },
+          { rotulo: publicado(reg) ? "Despublicar" : "Publicar para os jogadores", icone: publicado(reg) ? EyeOff : Eye, acao: () => void salvar({ visibility: publicado(reg) ? "private" : "campaign" }) },
+          { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setConfirmar(true) }]}/>}</div>
+      <h1>{reg.title}</h1>{d && <time className="muted">{d}</time>}
+      <div className="registro-corpo leitura-confortavel"><BlocosComReferencias blocos={reg.content} onAbrir={onOpenContent}/></div>
+      {msg && <Aviso erro={!msg.ok} t={msg.t}/>}
+      {onOpenContent && <VinculosDoDiario diaryId={reg.id} onOpenContent={onOpenContent}/>}
+      {confirmar && <Confirmar titulo="Excluir registro" texto={`Excluir "${reg.title}" do Diário?`} acao="Excluir" perigo fazer={excluir} onFechar={() => setConfirmar(false)}/>}
+    </div>;
   }
   return <div className="content registro auth wide">
-    {diario&&voltar&&<button className="btn-link diario-voltar" onClick={voltar}><ArrowLeft size={16}/> Voltar ao Diário</button>}
     <div className="eyebrow">{diario ? `DIÁRIO · ${publicado(reg) ? "PUBLICADO PARA OS JOGADORES" : "RASCUNHO (SÓ VOCÊ VÊ)"}` : "PLANEJAMENTO · CENA (PRIVADA)"}</div>
     <form noValidate onSubmit={e => { e.preventDefault(); void salvar(); }}>
       <label>Título<input value={titulo} maxLength={120} onChange={e => setTitulo(e.target.value)}/></label>
@@ -125,8 +180,9 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
         <label>Mês<select value={mes} onChange={e => setMes(e.target.value)} aria-label="Mês"><option value="">—</option>{HARPTOS_MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select></label>
         <label>Ano (DR)<input inputMode="numeric" value={ano} onChange={e => setAno(e.target.value)} aria-label="Ano"/></label></fieldset>}
       <div className="campo-editor"><span className="campo-rotulo">Texto do registro</span>
-        <EditorLazy key={chaveEditor} inicial={blocos} rotulo="Texto do registro" onChange={b => { setBlocos(b); setEditou(true); }}/></div>
+        <EditorLazy key={chaveEditor} inicial={blocos} rotulo="Texto do registro" citaveis={citaveis} onChange={b => { setBlocos(b); setEditou(true); }}/></div>
       <div className="row"><button className="btn-primary" disabled={busy}>{busy ? "Salvando…" : "Salvar"}</button>
+        {diario && <button type="button" className="btn-secondary" disabled={busy} onClick={() => void (publicado(reg) ? Promise.resolve(true) : automatico()).then(() => setEditando(false))}>Concluir edição</button>}
         {diario && (publicado(reg)
           ? <button type="button" className="btn-secondary" disabled={busy || sujo} onClick={() => void salvar({ visibility: "private" })}><EyeOff size={15} aria-hidden="true"/> Despublicar</button>
           : <button type="button" className="btn-secondary" disabled={busy || sujo} onClick={() => void salvar({ visibility: "campaign" })}><Eye size={15} aria-hidden="true"/> Publicar para os jogadores</button>)}

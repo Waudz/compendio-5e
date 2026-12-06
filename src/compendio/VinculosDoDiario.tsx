@@ -37,7 +37,7 @@ export function VinculosDoDiario({ entryId, diaryId, onOpenContent }: Lado & { o
   };
   const ligados = new Set(pares.map(p => entryId ? p.diaryId : p.entryId));
   const opcoes = (entryId ? diarios : conhecimento.items.filter(e => e.category === 'discovery' || e.category === 'item').map(e => ({ id: e.id, title: e.title }))).filter(o => !ligados.has(o.id));
-  const titulo = entryId ? 'No Diário' : 'Descobertas ligadas';
+  const titulo = entryId ? 'No Diário' : 'Documentos vinculados';
   return <section className="cd-relations vinculos-diario" aria-label={titulo}>
     <h2>{titulo}</h2>
     {erro && <Aviso erro t={erro}/>}
@@ -49,8 +49,8 @@ export function VinculosDoDiario({ entryId, diaryId, onOpenContent }: Lado & { o
       </li>;
     })}</ul>}
     {mestre && (adicionando
-      ? <label>{entryId ? 'Registro do Diário' : 'Descoberta'}<select autoFocus defaultValue="" onChange={e => { if (e.target.value) mudar(entryId ?? e.target.value, diaryId ?? e.target.value, true); }}>
+      ? <label>{entryId ? 'Registro do Diário' : 'Documento'}<select autoFocus defaultValue="" onChange={e => { if (e.target.value) mudar(entryId ?? e.target.value, diaryId ?? e.target.value, true); }}>
           <option value="">{opcoes.length ? 'Escolher…' : 'Nada disponível'}</option>{opcoes.map(o => <option key={o.id} value={o.id}>{o.title}</option>)}</select></label>
-      : <button type="button" className="btn-link" onClick={escolherDiario}><Link2 size={13} aria-hidden="true"/> {entryId ? 'Ligar a um registro do Diário' : 'Ligar uma Descoberta'}</button>)}
+      : <button type="button" className="btn-link" onClick={escolherDiario}><Link2 size={13} aria-hidden="true"/> {entryId ? 'Ligar a um registro do Diário' : 'Vincular um documento'}</button>)}
   </section>;
 }
