@@ -407,8 +407,8 @@ export function EditorConhecimento({
       </div>
   </>;
   return (
-    <Modal titulo={documento?(entry?"Editar documento":"Novo documento"):entry?"Editar registro":"Novo registro"} onFechar={()=>onDone()} ocupado={busy} largura={940} acoes={acoes}><section className="codex-editor cd-form" aria-label={documento?"Editar documento":"Editar conhecimento"}>
-      <p className="muted">{documento ? (entry ? "" : "Somente o nome é obrigatório. O documento nasce não liberado.") : entry ? "O que os jogadores sabem é definido em Gerenciar conhecimento." : "Somente o nome é obrigatório. O registro nasce desconhecido pelos jogadores."}</p>
+    <Modal titulo={documento?(entry?"Editar documento":"Novo documento"):category==="npc"?(entry?"Editar NPC":"Novo NPC"):entry?"Editar registro":"Novo registro"} onFechar={()=>onDone()} ocupado={busy} largura={940} acoes={acoes}><section className="codex-editor cd-form" aria-label={documento?"Editar documento":"Editar conhecimento"}>
+      {documento&&!entry&&<p className="muted">O documento nasce não liberado.</p>}
       <div className="cd-editor-topo">
       <div className="cd-editor-imagem">
         <SeletorRetrato rotulo={category==="organization"?"Símbolo":category==="npc"||category==="monster"?"Retrato":"Imagem"} icone={category==="location"?MapPin:category==="organization"?Flag:category==="npc"?UserRound:ImageIcon}

@@ -1,6 +1,7 @@
 import { nomeDoRegistro } from './rules/nome-exibicao';
 import { AbaBestiario } from "./compendio/AbaBestiario";
 import { PertencesNpc } from "./npc/PertencesNpc";
+import { useNpcEmAbas } from "./npc/PaginaNpc";
 import { FilePlus2 } from "lucide-react";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import { FichaDoNpc } from "./npc/FichaDoNpc";
@@ -312,14 +313,14 @@ export function MonstroPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Tab
 
 /** Ficha de combate de um NPC: o mesmo modelo de criatura, com a identidade narrativa do próprio NPC. */
 export function NpcFichaPagina({id,onOpenContent}:{id:string;onOpenContent:(s:TabSpec)=>void}){
- const {active}=useCampaigns(),knowledge=useConhecimento(),previa=useModoJogador().ativa;const master=active?.role==='mestre'&&!previa;
+ const {active}=useCampaigns(),knowledge=useConhecimento(),previa=useModoJogador().ativa;const master=active?.role==='mestre'&&!previa,emAbas=useNpcEmAbas();
  const npc=knowledge.items.find(x=>x.id===id&&x.category==='npc');
  const [fichando,setFichando]=useState<'editar'|'gerenciar'|null>(null);
- if(!knowledge.loading&&npc&&!npc.combatDefinitionId)return <RegistroCompendioPagina id={id} onOpenContent={onOpenContent}/>;
+ if(!knowledge.loading&&npc&&(!npc.combatDefinitionId||(master&&!emAbas)))return <RegistroCompendioPagina id={id} onOpenContent={onOpenContent}/>;
  return <PaginaFichaTecnica definitionId={master?npc?.combatDefinitionId:undefined} nome={npc?nomeDoRegistro(npc):undefined} retrato={npc?<ImagemRegistro entry={npc} tamanho={144} ampliar/>:undefined} carregando={knowledge.loading}
   memoria={`${active?.campaign.id}:npc:${id}`} onOpenContent={onOpenContent} semAcoes
   onEditarFicha={master&&npc?()=>setFichando('editar'):undefined}
-  inventario={master&&npc?<PertencesNpc key={npc.id} entry={npc} onOpenContent={onOpenContent}/>:undefined}
+  inventario={master&&npc&&!emAbas?<PertencesNpc key={npc.id} entry={npc} onOpenContent={onOpenContent}/>:undefined}
   menu={master&&npc?<MenuDeAcoes rotulo="Mais ações da ficha" acoes={[{rotulo:'Gerenciar ficha',icone:FilePlus2,acao:()=>setFichando('gerenciar')}]}/>:undefined}
   sobre={fichando&&npc?<FichaDoNpc entry={npc} iniciarEditando={fichando==='editar'} onFechar={()=>setFichando(null)} onOpenContent={onOpenContent}/>:undefined}
   terceira={{id:'identidade',rotulo:'Identidade',conteudo:<div className="ficha-embutida"><RegistroCompendioPagina id={id} onOpenContent={onOpenContent} semFicha/></div>}}/>;

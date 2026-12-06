@@ -521,8 +521,8 @@ describe("página Personagens", () => {
     await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Edric Voss", secret: "", fields: {} });
     await montar(mestreUser, true, codex); await abrirPersonagens();
     const secao = within(await screen.findByRole("region", { name: "NPCs" }));
-    expect(await secao.findByText("Nenhum NPC com ficha. NPCs sem ficha ficam no Compêndio.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^Edric Voss / })).toBeNull();
+    expect(await secao.findByRole("button", { name: /^Edric Voss / })).toBeTruthy();
+    expect(screen.getByText("NPC · sem ficha")).toBeTruthy();
     cleanup();
     const [edric] = await codex.list("ca");
     await codex.setCombatSheet!("ca", edric.id, edric.version, "goblin");
@@ -530,7 +530,7 @@ describe("página Personagens", () => {
     const npcs = within(await screen.findByRole("list", { name: "NPCs" }));
     expect(npcs.getByRole("button", { name: /^Edric Voss / })).toBeTruthy();
     expect(screen.getByText("NPC · ficha de criatura")).toBeTruthy();
-    expect(screen.queryByText(/Nenhum NPC com ficha/)).toBeNull();
+    expect(screen.queryByText(/Nenhum NPC ainda/)).toBeNull();
     // NPCs entram na seleção junto com os aventureiros, mas nunca usam a exclusão de aventureiros
     fireEvent.click(screen.getByRole("button", { name: "Mais ações da lista" })); fireEvent.click(screen.getByRole("menuitem", { name: "Selecionar" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar Edric Voss" }));
@@ -612,6 +612,7 @@ describe("página Personagens", () => {
     await waitFor(async () => expect((await linha("Mira")).textContent).toMatch(/PV \d+\/\d+/));
     fireEvent.click(menu().getByRole("button", { name: "Iniciativa" }));
     const adicionar = async (nome: string) => {
+      { const b = await screen.findByRole("button", { name: "Adicionar combatentes" }).catch(() => null); if (b) fireEvent.click(b); }
       fireEvent.change(await screen.findByLabelText("Buscar combatentes"), { target: { value: nome } });
       fireEvent.click(await within(await screen.findByRole("region", { name: "Adicionar NPC da campanha" })).findByRole("button", { name: `Adicionar ${nome}` }));
     };
@@ -636,6 +637,7 @@ describe("página Personagens", () => {
     await abrirPersonagens();
     await waitFor(async () => expect((await linha("Garra")).textContent).toMatch(/Morto/));
     fireEvent.click(menu().getByRole("button", { name: "Iniciativa" }));
+    { const b = await screen.findByRole("button", { name: "Adicionar combatentes" }).catch(() => null); if (b) fireEvent.click(b); }
     fireEvent.change(await screen.findByLabelText("Buscar combatentes"), { target: { value: "Garra" } });
     await waitFor(() => expect(screen.queryByRole("button", { name: "Adicionar Garra" })).toBeNull());
   });

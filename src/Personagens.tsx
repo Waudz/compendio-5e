@@ -228,7 +228,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
         {linhas.some(l => !l.npc) && <section aria-label="Aventureiros"><h2 className="personagens-secao">Aventureiros</h2>{cartoes(linhas.filter(l => !l.npc), "Aventureiros")}</section>}
         {!!dados && !vazio && linhas.length > 0 && <section aria-label="NPCs"><h2 className="personagens-secao">NPCs</h2>
           {linhas.some(l => l.npc) ? cartoes(linhas.filter(l => l.npc), "NPCs")
-            : !carregandoNpcs && <p className="muted personagens-sem-npc">{termos.length || situacao !== "todos" ? "Nenhum NPC com ficha neste filtro." : "Nenhum NPC com ficha. NPCs sem ficha ficam no Compêndio."}</p>}</section>}
+            : !carregandoNpcs && <p className="muted personagens-sem-npc">{termos.length || situacao !== "todos" ? "Nenhum NPC neste filtro." : "Nenhum NPC ainda."}</p>}</section>}
       </> : cartoes(linhas, somenteMeus ? "Meus personagens" : "Aventureiros")}
     </section>
     {fichas && locais.length > 0 && <div data-testid="rascunhos-locais"><h2>Rascunhos neste navegador <small className="muted">(experimental)</small></h2>

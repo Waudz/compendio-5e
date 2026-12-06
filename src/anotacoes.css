@@ -33,11 +33,11 @@
 /* escrita natural: sem caixa, sem moldura, cresce com o texto */
 .nota .page-editor, .diario-edicao .page-editor { border: 0; background: transparent; padding: 0; min-height: 60vh; }
 .nota .page-editor :is(.bn-editor, .ProseMirror), .diario-edicao .page-editor :is(.bn-editor, .ProseMirror) { padding-inline: 0 0; font-size: 16px; line-height: 1.65; }
-.so-celular { display: none; }
+.so-celular, .btn-link.diario-voltar.so-celular { display: none !important; }
 @media (max-width: 700px) {
   .anotacoes-layout .anotacoes-lateral { display: none; }
   .anotacoes-editor { padding: 16px; }
-  .so-celular { display: inline-flex; }
+  .so-celular, .btn-link.diario-voltar.so-celular { display: inline-flex !important; }
   .anotacoes .nota-titulo, .nota .nota-titulo { font-size: 24px; }
 }
 

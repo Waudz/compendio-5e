@@ -8,7 +8,7 @@ import type {ReactNode} from 'react';
 import {useModoJogador} from "../modoJogador";
 /** Páginas de consulta do Compêndio. São o mesmo conteúdo da janela de consulta (desktop) e da página completa. */
 import {FichaDoNpc} from '../npc/FichaDoNpc';
-import {PertencesNpc} from '../npc/PertencesNpc';
+import {PaginaNpc} from '../npc/PaginaNpc';
 import {ControleVital,JanelaDeEstado} from '../npc/ControleVital';
 import {temFicha,useBancoDeNpcs} from '../npc/estado';
 import {FilePlus2,Backpack} from 'lucide-react';
@@ -103,8 +103,6 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const npcDireto=entry.category==='npc'&&!semFicha&&!embutida;
  // com ficha, quem pode vê-la entra nela (aba Ficha); sem ficha, a mesma moldura abre direto na Identidade, sem barra de abas
  const naJanela=(filho:ReactNode)=>janela?<><BarraDaConsulta titulo={entry.title} controles={janela}/><NaCartaContext.Provider value={null}>{filho}</NaCartaContext.Provider></>:<>{filho}</>;
- if(npcDireto&&master&&!previa&&(entry.characterSheet||entry.combatDefinitionId)){const Ficha=entry.characterSheet?FichaDePersonagem:FichaDeCriaturaDoNpc;
-  return naJanela(<><Suspense fallback={<div className="content"><p role="status">Carregando ficha…</p></div>}><Ficha id={entry.id} onOpenContent={onOpenContent}/></Suspense>{entry.characterSheet&&<div className="content"><PertencesNpc entry={entry} onOpenContent={onOpenContent}/></div>}</>);}
  const ficha=semFicha?undefined:entry.category==='monster'&&entry.definitionId&&entry.systemId==='dnd5e-2014'?monstroSpec(entry.definitionId,entry.title):entry.category==='npc'&&entry.characterSheet?{kind:'ficha' as const,ref:entry.id,title:entry.title}:entry.category==='npc'&&entry.combatDefinitionId?npcSpec(entry.id,entry.title):undefined;
  const ficharNpc=(definicao:string|null)=>{if(data.api?.setCombatSheet&&active)acoes.executar(()=>data.api!.setCombatSheet!(active.campaign.id,id,entry.version,definicao));};
  const doc=ehRegistroDeDocumento(entry);
@@ -130,15 +128,19 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  {master&&gerenciando&&<JanelaDeConhecimento id={id} onFechar={()=>setGerenciando(false)} onSalvo={vinculos.reload}/>}
  {posse&&<JanelaDePosse id={id} onFechar={()=>setPosse(false)}/>}
  {alterandoEstado&&<JanelaDeEstado noteId={entry.id} atual={entry.vitalStatus} onFechar={()=>setEstado(false)}/>}
- {master&&!previa&&entry.category==='npc'&&!semFicha&&!embutida&&<PertencesNpc entry={entry} onOpenContent={onOpenContent}/>}
- {fichando&&<FichaDoNpc entry={entry} onFechar={()=>setFichando(false)} onOpenContent={onOpenContent}/>}
+
  {escolhendo&&<Modal titulo={`Ficha de combate de ${entry.title}`} onFechar={()=>setEscolhendo(false)} largura={520}>
    <p className="muted">Reutiliza uma criatura do Bestiário ou criada nesta campanha. Os jogadores não recebem a ficha.</p>
    <SeletorMonstro rotulo="Bestiário" acao="Vincular" onEscolher={m=>{setEscolhendo(false);ficharNpc(m.id);}}/>
  </Modal>}
  {edit&&<EditorConhecimento entry={entry} category={entry.category} onDone={()=>{setEdit(false);vinculos.reload();data.refresh();}}/>}</>;
- return <div className="content cd-page cd-record-page"><VoltarCompendio onOpenContent={onOpenContent}/>
+ const janelaFicha=fichando&&<FichaDoNpc entry={entry} onFechar={()=>setFichando(false)} onOpenContent={onOpenContent}/>;
+ const paginaIdentidade=<div className="content cd-page cd-record-page"><VoltarCompendio onOpenContent={onOpenContent}/>
  {conteudo}</div>;
+ if(npcDireto&&master&&!previa){const temFichaNpc=!!(entry.characterSheet||entry.combatDefinitionId),Ficha=entry.characterSheet?FichaDePersonagem:FichaDeCriaturaDoNpc;
+  return naJanela(<><PaginaNpc entry={entry} identidade={paginaIdentidade} podeAdicionarFicha={!!bancoDeNpcs} onAdicionarFicha={()=>setFichando(true)} onOpenContent={onOpenContent}
+   ficha={temFichaNpc?<Suspense fallback={<div className="content"><p role="status">Carregando ficha…</p></div>}><Ficha id={entry.id} onOpenContent={onOpenContent}/></Suspense>:null}/>{janelaFicha}</>);}
+ return <>{paginaIdentidade}{janelaFicha}</>;
 }
 
 /** A narrativa privada da ficha (a mesma que a aba Identidade mostra), só para quem o servidor deixa ler a ficha. */
