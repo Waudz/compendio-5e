@@ -1217,3 +1217,12 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 @container ini (min-width:761px){
   .iniciativa .ini-lista-compacta .ini-item.ini-v2{grid-template-columns:minmax(150px,1.1fr) auto minmax(280px,1fr) minmax(130px,1fr) 36px!important;grid-template-areas:"id ini pv cond menu"!important}
 }
+
+/* Iniciativa: controle discreto para expandir/recolher a busca de combatentes */
+.ini-expandir { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; border: 0; background: none; color: var(--text-2, var(--muted)); font: inherit; font-size: 13px; cursor: pointer; border-radius: 6px; }
+.ini-expandir:hover { color: var(--text); background: var(--hover); }
+/* Iniciativa: menos espaço vertical entre retratos, rodada e controles */
+.ini-turnos-topo { padding: 4px 0 6px; }
+.faixa-turnos { height: 124px; padding: 4px 0 0; }
+@container ini (min-width:760px) { .faixa-turnos { height: 140px; } }
+.ini-turnos-topo .ini-controles-turno { margin-top: 0; }

@@ -16,13 +16,14 @@ export const useNpcEmAbas = () => useContext(NpcEmAbasContext);
 type Aba = "identidade" | "ficha" | "inventario" | "depositos";
 const ROTULOS: [Aba, string][] = [["identidade", "Identidade"], ["ficha", "Ficha"], ["inventario", "Inventário"], ["depositos", "Depósitos"]];
 
-export function PaginaNpc({ entry, identidade, ficha, podeAdicionarFicha, onAdicionarFicha, onOpenContent }: {
-  entry: Conhecimento; identidade: ReactNode; /** Ficha já renderizada; nulo = NPC sem ficha. */ ficha: ReactNode | null;
+export function PaginaNpc({ entry, cabecalho, identidade, ficha, podeAdicionarFicha, onAdicionarFicha, onOpenContent }: {
+  entry: Conhecimento; /** Nome, retrato e ações: ficam visíveis em todas as abas, exceto na ficha, que traz o próprio cabeçalho. */ cabecalho: ReactNode; identidade: ReactNode; /** Ficha já renderizada; nulo = NPC sem ficha. */ ficha: ReactNode | null;
   podeAdicionarFicha: boolean; onAdicionarFicha: () => void; onOpenContent: (s: TabSpec) => void;
 }) {
   const [escolhida, setAba] = useState<Aba | null>(null), nome = nomeDoRegistro(entry);
   const aba: Aba = escolhida ?? (ficha ? "ficha" : "identidade");   // sem escolha do mestre, abre na ficha quando ela existe
   return <div className="npc-pagina">
+    {(aba !== "ficha" || !ficha) && cabecalho}
     <div className="npc-abas" role="tablist" aria-label={`Páginas de ${nome}`}>
       {ROTULOS.map(([id, rotulo]) => <button key={id} type="button" role="tab" id={`npc-aba-${id}`} aria-selected={aba === id} aria-controls="npc-painel" className={aba === id ? "npc-aba ativa" : "npc-aba"} onClick={() => setAba(id)}>{rotulo}</button>)}
     </div>

@@ -9,6 +9,7 @@ import {useModoJogador} from "../modoJogador";
 /** Páginas de consulta do Compêndio. São o mesmo conteúdo da janela de consulta (desktop) e da página completa. */
 import {FichaDoNpc} from '../npc/FichaDoNpc';
 import {PaginaNpc} from '../npc/PaginaNpc';
+import {ComercioLocal} from '../npc/Comercio';
 import {ControleVital,JanelaDeEstado} from '../npc/ControleVital';
 import {temFicha,useBancoDeNpcs} from '../npc/estado';
 import {FilePlus2,Backpack} from 'lucide-react';
@@ -39,7 +40,9 @@ import {acaoDeLiberacao,EstadoDaLiberacao} from '../documentos/Liberacao';
 import {DescobertasRelacionadas,ehDescobertaDoVinculo} from './descobertasRelacionadas';
 import {useVisibilidadeDeItens} from './dadosDaCampanha';
 import {ListaVinculos,NovoVinculoBotao,useVinculos,type ControlesVinculo} from './Vinculos';
-import {CartaEmbutidaContext} from '../ficha/CabecalhoFicha';
+import {ImagemRegistro} from './VisaoRegistro';
+import {CartaEmbutidaContext,CabecalhoFicha} from '../ficha/CabecalhoFicha';
+import {apresentarNome} from '../rules/nome-exibicao';
 import '../ficha/ficha.css';
 // carregadas sob demanda: as fichas técnicas também mostram esta página na aba Identidade
 const FichaDeCriaturaDoNpc=lazy(()=>import('../Compendio').then(m=>({default:m.NpcFichaPagina})));
@@ -136,9 +139,11 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  {edit&&<EditorConhecimento entry={entry} category={entry.category} onDone={()=>{setEdit(false);vinculos.reload();data.refresh();}}/>}</>;
  const janelaFicha=fichando&&<FichaDoNpc entry={entry} onFechar={()=>setFichando(false)} onOpenContent={onOpenContent}/>;
  const paginaIdentidade=<div className="content cd-page cd-record-page"><VoltarCompendio onOpenContent={onOpenContent}/>
- {conteudo}</div>;
+ {conteudo}{master&&!previa&&!janela&&entry.category==='location'&&<ComercioLocal locationId={entry.id} nome={entry.title}/>}</div>;
+ const visto=apresentarNome(entry.title,entry.fields?.nickname,entry.fields?.nameDisplay);
+ const cabecalhoNpc=<div className="npc-cabecalho"><CabecalhoFicha nome={visto.nome} retrato={<span className="ficha-retrato"><ImagemRegistro entry={entry} tamanho={72} ampliar/></span>} linhas={visto.alcunha?<p className="identidade-alcunha"><em>{visto.alcunha}</em></p>:undefined} acoes={botoes}/></div>;
  if(npcDireto&&master&&!previa){const temFichaNpc=!!(entry.characterSheet||entry.combatDefinitionId),Ficha=entry.characterSheet?FichaDePersonagem:FichaDeCriaturaDoNpc;
-  return naJanela(<><PaginaNpc entry={entry} identidade={paginaIdentidade} podeAdicionarFicha={!!bancoDeNpcs} onAdicionarFicha={()=>setFichando(true)} onOpenContent={onOpenContent}
+  return naJanela(<><PaginaNpc entry={entry} identidade={<CartaEmbutidaContext.Provider value={null}>{paginaIdentidade}</CartaEmbutidaContext.Provider>} cabecalho={cabecalhoNpc} podeAdicionarFicha={!!bancoDeNpcs} onAdicionarFicha={()=>setFichando(true)} onOpenContent={onOpenContent}
    ficha={temFichaNpc?<Suspense fallback={<div className="content"><p role="status">Carregando ficha…</p></div>}><Ficha id={entry.id} onOpenContent={onOpenContent}/></Suspense>:null}/>{janelaFicha}</>);}
  return <>{paginaIdentidade}{janelaFicha}</>;
 }

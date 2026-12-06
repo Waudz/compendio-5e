@@ -35,8 +35,14 @@ function useNomeDoItem() {
   return (i: ItemDeNpc) => documentos.de(i)?.title || exemplares.nome(i) || i.customName || nomeIdentificado(i.itemId, i.baseItemId) || srdItem(i.itemId)?.nome || i.itemId;
 }
 
-export function ComercioNpc({ noteId, nome }: { noteId: string; nome: string }) {
-  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, locais = useConhecimento().items.filter(x => x.category === "location");
+/** Depósitos do NPC: a mesma área que a página do local mostra para os depósitos ligados a ele. */
+export const ComercioNpc = ({ noteId, nome }: { noteId: string; nome: string }) => <Comercio noteId={noteId} nome={nome}/>;
+/** Depósitos ligados a um local (com ou sem NPC responsável): as mesmas linhas, os mesmos cartões e as mesmas operações do NPC. */
+export const ComercioLocal = ({ locationId, nome }: { locationId: string; nome: string }) => <Comercio locationId={locationId} nome={nome}/>;
+
+function Comercio({ noteId, locationId, nome }: { noteId?: string; locationId?: string; nome: string }) {
+  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, itens = useConhecimento().items, locais = itens.filter(x => x.category === "location");
+  const npcs = itens.filter(x => x.category === "npc");
   const [suportado, setSuportado] = useState<boolean>(), [depositos, setDepositos] = useState<Deposito[]>([]), [erro, setErro] = useState("");
   const [negocio, setNegocio] = useState<{ de: string; item?: string }>(), [editando, setEditando] = useState<Deposito | "novo">();
   useEffect(() => {
@@ -45,33 +51,35 @@ export function ComercioNpc({ noteId, nome }: { noteId: string; nome: string }) 
     void api.bancoDeComercio().then(ok => { if (vivo) setSuportado(ok); }, () => { if (vivo) setSuportado(false); });
     return () => { vivo = false; };
   }, [api]);
-  const ler = useCallback(() => { if (suportado && cid && api?.depositos) void api.depositos(cid, noteId).then(setDepositos, e => setErro(mensagem(e))); }, [api, cid, noteId, suportado]);
+  const ler = useCallback(() => { if (suportado && cid && api?.depositos) void api.depositos(cid, noteId ?? null, locationId).then(setDepositos, e => setErro(mensagem(e))); }, [api, cid, noteId, locationId, suportado]);
   useEffect(() => { setDepositos([]); ler(); window.addEventListener("focus", ler); window.addEventListener(EVENTO_CODEX, ler); return () => { window.removeEventListener("focus", ler); window.removeEventListener(EVENTO_CODEX, ler); }; }, [ler]);
   if (suportado === undefined) return null;
-  if (!suportado) return <p className="muted">Depósitos e comércio aguardam a atualização 0033 do banco.</p>;
+  if (!suportado) return locationId ? null : <p className="muted">Depósitos e comércio aguardam a atualização 0033 do banco.</p>;
   const executar = async (f: () => Promise<unknown>) => {
     setErro("");
     try { await f(); return true; } catch (e) { setErro(mensagem(e)); return false; } finally { ler(); }
   };
   return <section className="comercio" aria-label={`Comércio de ${nome}`}>
+    {locationId && <h2>Comércio e depósitos</h2>}
     <div className="row">
-      <button type="button" className="btn-secondary" onClick={() => setNegocio({ de: noteId })}><ArrowLeftRight size={14} aria-hidden="true"/> Vender, comprar ou transferir</button>
+      <button type="button" className="btn-secondary" disabled={!noteId && !depositos.length} onClick={() => setNegocio({ de: noteId ?? depositos[0].id })}><ArrowLeftRight size={14} aria-hidden="true"/> Vender, comprar ou transferir</button>
       <button type="button" className="btn-secondary" onClick={() => setEditando("novo")}><Plus size={14} aria-hidden="true"/> Novo depósito</button>
     </div>
     {erro && <Aviso erro t={erro}/>}
-    {depositos.map(d => <CartaoDeDeposito key={d.id} deposito={d} local={locais.find(l => l.id === d.locationId)?.title}
+    {depositos.map(d => <CartaoDeDeposito key={d.id} deposito={d} local={locationId ? (npcs.find(n => n.id === d.noteId)?.title ?? "Sem responsável") : locais.find(l => l.id === d.locationId)?.title}
       onGravar={(items, prices) => executar(() => api!.conteudoDoDeposito!(cid!, d, items, prices))}
       onNegociar={item => setNegocio({ de: d.id, item })} onEditar={() => setEditando(d)}
       onExcluir={() => { if (window.confirm(`Excluir o depósito ${d.name}?`)) void executar(() => api!.excluirDeposito!(cid!, d.id)); }}/>)}
-    {editando && <JanelaDoDeposito deposito={editando === "novo" ? undefined : editando} locais={locais} onFechar={() => setEditando(undefined)} erro={erro}
-      onSalvar={async dados => { if (await executar(() => api!.salvarDeposito!(cid!, editando === "novo" ? null : editando.id, noteId, dados))) setEditando(undefined); }}/>}
-    {negocio && <Negociar noteId={noteId} nome={nome} depositos={depositos} inicial={negocio} onFechar={() => { setNegocio(undefined); ler(); }}/>}
+    {locationId && !depositos.length && <p className="muted">Nenhum depósito ligado a {nome}.</p>}
+    {editando && <JanelaDoDeposito deposito={editando === "novo" ? undefined : editando} locais={locais} responsaveis={locationId ? npcs : undefined} onFechar={() => setEditando(undefined)} erro={erro}
+      onSalvar={async dados => { if (await executar(() => api!.salvarDeposito!(cid!, editando === "novo" ? null : editando.id, locationId ? dados.responsavel : noteId!, { ...dados, local: locationId ?? dados.local }))) setEditando(undefined); }}/>}
+    {negocio && <Negociar noteId={noteId} nome={nome} rotuloDosLados={!noteId} depositos={depositos} inicial={negocio} onFechar={() => { setNegocio(undefined); ler(); }}/>}
   </section>;
 }
 
 function CartaoDeDeposito({ deposito: d, local, onGravar, onNegociar, onEditar, onExcluir }: { deposito: Deposito; local?: string;
   onGravar: (items: ItemDeNpc[], prices: Deposito["prices"]) => Promise<boolean>; onNegociar: (item: string) => void; onEditar: () => void; onExcluir: () => void }) {
-  const nomeDe = useNomeDoItem(), [precificando, setPrecificando] = useState<ItemDeNpc>(), [base, setBase] = useState<string>();
+  const nomeDe = useNomeDoItem(), [precificando, setPrecificando] = useState<ItemDeNpc>(), [base, setBase] = useState<string>(), [adicionando, setAdicionando] = useState(false);
   const adicionar = (itemId: string, _rotulo?: string, escolhida?: string) => {
     if (precisaDeBase(itemId, escolhida)) { setBase(itemId); return; }
     setBase(undefined);
@@ -91,7 +99,10 @@ function CartaoDeDeposito({ deposito: d, local, onGravar, onNegociar, onEditar, 
         { rotulo: "Preço e quantidade", icone: Tag, acao: () => setPrecificando(i) },
         { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => { if (window.confirm(`Descartar ${nomeDe(i)}?`)) void onGravar(d.items.filter(x => x.id !== i.id), d.prices); } },
       ]}/>)}</ul>
-    <PesquisaDeItens rotulo="Adicionar item" nomeDoCampo={`Adicionar item a ${d.name}`} permitido={() => true} documentos={[]} rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar}/>
+    {!adicionando
+      ? <button type="button" className="btn-secondary" onClick={() => setAdicionando(true)}><Plus size={14} aria-hidden="true"/> Adicionar item</button>
+      : <><button type="button" className="btn-link" onClick={() => setAdicionando(false)}>Fechar a busca de itens</button>
+        <PesquisaDeItens rotulo="Adicionar item" nomeDoCampo={`Adicionar item a ${d.name}`} permitido={() => true} documentos={[]} rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar}/></>}
     {base && <JanelaDeBase itemId={base} onEscolher={b => adicionar(base, undefined, b)} onFechar={() => setBase(undefined)}/>}
     {precificando && <JanelaDePreco item={precificando} nome={nomeDe(precificando)} atual={d.prices[precificando.id]} onFechar={() => setPrecificando(undefined)}
       onSalvar={async (quantity, preco) => {
@@ -120,23 +131,25 @@ function JanelaDePreco({ item, nome, atual, onSalvar, onFechar }: { item: ItemDe
   </Modal>;
 }
 
-function JanelaDoDeposito({ deposito, locais, erro, onSalvar, onFechar }: { deposito?: Deposito; locais: { id: string; title: string }[]; erro: string; onSalvar: (d: { nome: string; tipo: Deposito["kind"]; local: string | null }) => void; onFechar: () => void }) {
-  const [nome, setNome] = useState(deposito?.name ?? ""), [tipo, setTipo] = useState<Deposito["kind"]>(deposito?.kind ?? "deposito"), [local, setLocal] = useState(deposito?.locationId ?? "");
+function JanelaDoDeposito({ deposito, locais, responsaveis, erro, onSalvar, onFechar }: { deposito?: Deposito; locais: { id: string; title: string }[]; /** No local: o NPC responsável é opcional. */ responsaveis?: { id: string; title: string }[]; erro: string; onSalvar: (d: { nome: string; tipo: Deposito["kind"]; local: string | null; responsavel: string | null }) => void; onFechar: () => void }) {
+  const [nome, setNome] = useState(deposito?.name ?? ""), [tipo, setTipo] = useState<Deposito["kind"]>(deposito?.kind ?? "deposito"), [local, setLocal] = useState(deposito?.locationId ?? ""), [resp, setResp] = useState(deposito?.noteId ?? "");
   return <Modal titulo={deposito ? "Editar depósito" : "Novo depósito"} onFechar={onFechar} sistema="sistema-dnd"
-    acoes={<button type="button" className="btn-primary" disabled={!nome.trim()} onClick={() => onSalvar({ nome: nome.trim(), tipo, local: local || null })}>Salvar depósito</button>}>
+    acoes={<button type="button" className="btn-primary" disabled={!nome.trim()} onClick={() => onSalvar({ nome: nome.trim(), tipo, local: local || null, responsavel: resp || null })}>Salvar depósito</button>}>
     <label>Nome<input value={nome} maxLength={80} onChange={e => setNome(e.target.value)}/></label>
     <label>Uso<select value={tipo} onChange={e => setTipo(e.target.value as Deposito["kind"])}><option value="deposito">Depósito</option><option value="estoque">Estoque à venda</option></select></label>
-    <label>Local da campanha<select value={local} onChange={e => setLocal(e.target.value)}><option value="">Nenhum</option>{locais.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
+    {responsaveis
+      ? <label>NPC responsável<select value={resp} onChange={e => setResp(e.target.value)}><option value="">Sem responsável</option>{responsaveis.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
+      : <label>Local da campanha<select value={local} onChange={e => setLocal(e.target.value)}><option value="">Nenhum</option>{locais.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>}
     {erro && <Aviso erro t={erro}/>}
   </Modal>;
 }
 
-function Negociar({ noteId, nome, depositos, inicial, onFechar }: { noteId: string; nome: string; depositos: Deposito[]; inicial: { de: string; item?: string }; onFechar: () => void }) {
+function Negociar({ noteId, nome, rotuloDosLados, depositos, inicial, onFechar }: { noteId?: string; nome: string; rotuloDosLados?: boolean; depositos: Deposito[]; inicial: { de: string; item?: string }; onFechar: () => void }) {
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, identidades = useIdentidades(), nomeDe = useNomeDoItem();
   const [de, setDe] = useState(inicial.de), [item, setItem] = useState(inicial.item ?? ""), [para, setPara] = useState("");
   const [lista, setLista] = useState<ItemDeNpc[]>(), [q, setQ] = useState("1"), [valor, setValor] = useState(""), [moeda, setMoeda] = useState<ChaveMoeda>("gp");
   const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
-  const lados = [{ id: noteId, nome: `${nome} (pessoal)` }, ...depositos.map(d => ({ id: d.id, nome: `${nome}: ${d.name}` }))];
+  const lados = [...(noteId ? [{ id: noteId, nome: `${nome} (pessoal)` }] : []), ...depositos.map(d => ({ id: d.id, nome: rotuloDosLados ? d.name : `${nome}: ${d.name}` }))];
   const personagens = identidades.items.filter(p => p.id !== noteId);
   const todos = [...lados, ...personagens.map(p => ({ id: p.id, nome: p.nome }))];
   const doNpc = (id: string) => lados.some(l => l.id === id);

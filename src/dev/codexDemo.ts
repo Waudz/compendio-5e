@@ -5,6 +5,7 @@ import type { ApiLinha } from "../linhaRemota";
 import type { Encontro } from "../combate";
 import { juntarPertences, pertencesDaFicha } from "../npc/pertences";
 import type { InventarioDeNpc } from "../npc/InventarioNpc";
+import type { Deposito } from "../npc/Comercio";
 import { TIPOS_DESCOBERTA } from "../compendio/tiposDescoberta";
 import type { CodexApi, CodexLink, Conhecimento } from "../compendio/conhecimento";
 import type { LinhaDefinicao } from "../compendio/definicoes";
@@ -92,6 +93,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
   const invs = () => parse<Guardado>(key + ":npcinv");
   const lerInv = (noteId: string) => { const g = invs().find((x) => x.noteId === noteId); return g ? { items: g.items, coins: g.coins, version: g.version, operacoes: g.operacoes } : { items: [], coins: {}, version: 0, operacoes: [] as string[] }; };
   const gravarInv = (noteId: string, v: InventarioDeNpc, operacoes: string[]) => { store(key + ":npcinv", [...invs().filter((x) => x.noteId !== noteId), { noteId, ...v, operacoes }]); return { items: v.items, coins: v.coins, version: v.version, operacoes }; };
+  const depositosDemo = () => parse<Deposito>(key + ":depositos");
   type Alvo = { item?: string; moeda?: string };
   const conferirSaldo = (atual: InventarioDeNpc, alvo: Alvo, quantidade: number) => {
     const tem = alvo.item ? atual.items.find((x) => x.id === alvo.item)?.quantity ?? 0 : (atual.coins as Record<string, number>)[alvo.moeda!] ?? 0;
@@ -159,6 +161,39 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     },
     // a demonstração não conhece a visibilidade dos registros do Diário: a regra completa é do servidor
     vinculosDeDiario: async (cid) => { scope(cid); return parse<{ entryId: string; diaryId: string }>(key + ":diario").flatMap((v) => { const e = read().find((x) => x.id === v.entryId); return e && (master || e.visible) ? [{ ...v, entryTitle: master ? e.title : publicTitle(e), diaryTitle: "Registro do Diário" }] : []; }); },
+    // depósitos (0033) da demonstração: uma lista só; o NPC e o local leem as mesmas linhas. Sem fichas de jogador, o comprador é um NPC.
+    bancoDeComercio: async () => true,
+    depositos: async (cid, noteId, locationId) => { scope(cid); check(); return depositosDemo().filter((d) => (locationId ? d.locationId === locationId : d.noteId === noteId)); },
+    salvarDeposito: async (cid, id, noteId, d) => {
+      check(); scope(cid);
+      const todos = depositosDemo(), atual = todos.find((x) => x.id === id);
+      const novoDep = { id: id ?? crypto.randomUUID(), noteId, name: d.nome, kind: d.tipo, locationId: d.local, items: atual?.items ?? [], coins: atual?.coins ?? {}, prices: atual?.prices ?? {}, version: (atual?.version ?? 0) + 1 };
+      store(key + ":depositos", [...todos.filter((x) => x.id !== id), novoDep]);
+    },
+    conteudoDoDeposito: async (cid, d, items, prices) => {
+      check(); scope(cid);
+      const atual = depositosDemo().find((x) => x.id === d.id);
+      if (!atual || atual.version !== d.version) throw Error("Outra sessão alterou este depósito. Nada foi alterado.");
+      store(key + ":depositos", depositosDemo().map((x) => (x.id === d.id ? { ...x, items, prices, version: x.version + 1 } : x)));
+    },
+    excluirDeposito: async (cid, id) => { check(); scope(cid); store(key + ":depositos", depositosDemo().filter((x) => x.id !== id)); },
+    guardador: async (cid, id) => { check(); scope(cid); const d = depositosDemo().find((x) => x.id === id); return d ? { items: d.items, coins: d.coins } : { items: lerInv(id).items, coins: lerInv(id).coins }; },
+    negociar: async (cid, n) => {
+      check(); scope(cid);
+      const ler = (id: string) => { const d = depositosDemo().find((x) => x.id === id); return d ? { items: d.items, coins: d.coins as Record<string, number>, prices: d.prices, dep: true } : { ...lerInv(id), coins: lerInv(id).coins as Record<string, number>, prices: {}, dep: false }; };
+      const de = ler(n.de), para = ler(n.para), item = de.items.find((i) => i.id === n.item);
+      if (!item || item.quantity < n.quantidade) throw Error("O item mudou. Nada foi alterado.");
+      const moedasDe = { ...de.coins }, moedasPara = { ...para.coins };
+      if (n.preco) { const total = n.preco.v * n.quantidade; if ((moedasPara[n.preco.u] ?? 0) < total) throw Error("Moedas insuficientes. Nada foi alterado."); moedasPara[n.preco.u] -= total; moedasDe[n.preco.u] = (moedasDe[n.preco.u] ?? 0) + total; }
+      const restante = de.items.flatMap((i) => (i.id !== item.id ? [i] : i.quantity > n.quantidade ? [{ ...i, quantity: i.quantity - n.quantidade }] : []));
+      const igual = !item.objectId && para.items.find((i) => !i.objectId && i.itemId === item.itemId && i.baseItemId === item.baseItemId && i.customName === item.customName);
+      const recebido = igual ? para.items.map((i) => (i === igual ? { ...i, quantity: i.quantity + n.quantidade } : i)) : [...para.items, { ...item, id: crypto.randomUUID(), quantity: n.quantidade, equipped: false }];
+      const gravar = (id: string, e: ReturnType<typeof ler>, items: typeof restante, coins: Record<string, number>) => {
+        if (e.dep) store(key + ":depositos", depositosDemo().map((x) => (x.id === id ? { ...x, items, coins, prices: Object.fromEntries(Object.entries(x.prices).filter(([k]) => items.some((i) => i.id === k))), version: x.version + 1 } : x)));
+        else { const a = lerInv(id); gravarInv(id, { items, coins, version: a.version + 1 }, a.operacoes); }
+      };
+      gravar(n.de, de, restante, moedasDe); gravar(n.para, para, recebido, moedasPara);
+    },
     inventarioNpc: async()=>true,
     lerInventarioNpc: async (cid, noteId) => { check(); scope(cid); return lerInv(noteId); },
     salvarInventarioNpc: async (cid, noteId, version, items, coins) => {

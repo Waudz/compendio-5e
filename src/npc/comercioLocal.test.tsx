@@ -1,0 +1,81 @@
+// @vitest-environment jsdom
+// O local e o NPC enxergam o mesmo depósito: uma venda feita por um deles aparece no outro; o jogador não vê comércio.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { renderApp, me, memoryStorage } from "../testUtils";
+import { activeKey } from "../CampaignsContext";
+import type { CampaignApi, Membership } from "../campaigns";
+import { codexDemo } from "../dev/codexDemo";
+import { registrosEmMemoria } from "../registrosMemoria";
+
+const campaign = { id: "ca", name: "Mesa", description: "", created_at: "" };
+beforeEach(() => {
+  vi.stubGlobal("localStorage", memoryStorage());
+  localStorage.setItem(activeKey(me.id), "ca");
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ x: 0, y: 0, left: 0, top: 0, right: 1000, bottom: 800, width: 1000, height: 800, toJSON() {} } as DOMRect);
+});
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+async function preparar() {
+  const codex = codexDemo(true, "ca");
+  const forja = await codex.save("ca", null, 0, { category: "location", systemId: "dnd5e-2014", title: "Forja de Julkoun", description: [], fields: {}, secret: "" });
+  const gundren = await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Gundren", description: [], fields: {}, secret: "" });
+  const comprador = await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Sildar", description: [], fields: {}, secret: "" });
+  await codex.salvarDeposito!("ca", null, gundren, { nome: "Estoque da forja", tipo: "estoque", local: forja });
+  const [dep] = await codex.depositos!("ca", gundren);
+  await codex.conteudoDoDeposito!("ca", dep, [{ id: "i1", itemId: "longsword", quantity: 3, equipped: false, origin: "acquired" }], { i1: { v: 15, u: "gp" } });
+  await codex.salvarInventarioNpc!("ca", comprador, 0, [], { gp: 100 });
+  return { codex, forja, gundren, comprador };
+}
+
+describe("comércio pelo local", () => {
+  it("o mesmo depósito aparece pelo NPC e pelo local; a venda baixa o estoque dos dois lados e move as moedas", async () => {
+    const { codex, forja, gundren, comprador } = await preparar();
+    // as duas consultas devolvem as mesmas linhas (nada é duplicado)
+    expect((await codex.depositos!("ca", null, forja)).map(d => d.id)).toEqual((await codex.depositos!("ca", gundren)).map(d => d.id));
+    const [dep] = await codex.depositos!("ca", null, forja);
+    expect(dep.noteId).toBe(gundren);
+    await codex.negociar!("ca", { de: dep.id, para: comprador, item: "i1", quantidade: 2, preco: { v: 15, u: "gp" } }, "op-1");
+    const [depois] = await codex.depositos!("ca", gundren);
+    expect(depois.items[0].quantity).toBe(1);
+    expect(depois.coins).toEqual({ gp: 30 });
+    const inv = await codex.lerInventarioNpc!("ca", comprador);
+    expect(inv.items.map(i => [i.itemId, i.quantity])).toEqual([["longsword", 2]]);
+    expect(inv.coins).toEqual({ gp: 70 });
+    await expect(codex.negociar!("ca", { de: dep.id, para: comprador, item: "i1", quantidade: 5, preco: null }, "op-2")).rejects.toThrow(/mudou/);
+  });
+
+  it("a página do local mostra o estoque e o responsável para o mestre; depósito sem NPC também funciona", async () => {
+    const { codex } = await preparar();
+    const membership: Membership = { role: "mestre", campaign };
+    await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Compêndio" }));
+    await screen.findByRole("heading", { name: "Compêndio" });
+    fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
+    await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
+    fireEvent.click(screen.getByRole("button", { name: "Expandir para página completa" }));
+    const area = within(await screen.findByRole("region", { name: "Comércio de Forja de Julkoun" }));
+    expect(await area.findByText(/Estoque da forja/)).toBeTruthy();
+    expect(area.getByText(/Gundren/)).toBeTruthy();
+    fireEvent.click(area.getByText(/Estoque da forja/));
+    expect(await area.findByText("15 po")).toBeTruthy();
+    // novo depósito direto no local, sem responsável
+    fireEvent.click(area.getByRole("button", { name: /Novo depósito/ }));
+    const janela = within(await screen.findByRole("dialog", { name: "Novo depósito" }));
+    fireEvent.change(janela.getByLabelText("Nome"), { target: { value: "Cofre do mercado" } });
+    fireEvent.click(janela.getByRole("button", { name: "Salvar depósito" }));
+    expect(await area.findByText(/Cofre do mercado/)).toBeTruthy();
+    expect(area.getByText(/Sem responsável/)).toBeTruthy();
+  });
+
+  it("o jogador não vê comércio nem depósitos", async () => {
+    const { codex } = await preparar();
+    const membership: Membership = { role: "jogador", campaign };
+    await renderApp({ codex: codexDemo(false, "ca"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
+    await waitFor(() => expect(screen.queryByRole("region", { name: /^Comércio de/ })).toBeNull());
+    void codex;
+  });
+});

@@ -24,7 +24,7 @@ import { paraBlocos, deBlocos } from "../registros";
 import { RetratoQuadrado } from "../RetratoCombate";
 import { carregarDefinicao, secoesDaDefinicao, useDefinicao, useDefinicoes } from "./definicoes";
 import { registroSpec } from "./navegacao";
-import { CampoNarrativo, useCitaveis } from "./referencias";
+import { CampoRico, useCitaveis } from "./referencias";
 import { EditorLazy } from "../EditorLazy";
 import { temConteudo } from "../ConteudoLeve";
 import type { BlocoTexto } from "../inicio";
@@ -134,6 +134,8 @@ const PAPEIS: readonly Papel[] = ['author', 'recipient', 'creator'];
 
 /** Vínculo de um registro que ainda não foi salvo. */
 const NOVO = "__novo__";
+/** Ocupação e localização do NPC ficam numa linha própria do formulário. */
+const LOCALIZACAO_NPC = ["occupation", "birthplace", "residence"];
 export function EditorConhecimento({
   entry,
   category,
@@ -338,7 +340,7 @@ export function EditorConhecimento({
         {/* registros de outros tipos, criados antes, continuam editáveis sem perder nada */}
         {entry && !ehDocumento(tipo) && <optgroup label="Registro anterior"><option value={tipo}>{tipo}</option></optgroup>}
       </select></label>; }
-    if (f.long) return <CampoNarrativo key={f.id} label={f.label} value={value} maxLength={4000} onChange={set} rows={dados.rows.filter((r) => r.id !== entry?.id)} />;
+    if (f.long) return <CampoRico key={f.id} label={f.label} value={value} maxLength={4000} onChange={set} citaveis={citaveis} />;
     const vaga = vagas.find((v) => v.campo === f.id);
     if (vaga) {
       const atuais = vinculadosEm(vaga), atual = atuais[0];
@@ -418,7 +420,7 @@ export function EditorConhecimento({
           onArquivo={(f)=>{setFile(f);setRemoveImage(false);setFraming(ENQUADRAMENTO_PADRAO);}}
           onEnquadrar={preview&&!removeImage?()=>setCrop(true):undefined}
           onRemover={()=>{if(file){setFile(undefined);setFraming(entry?.framing??ENQUADRAMENTO_PADRAO);}else setRemoveImage(true);}}/>
-        <small className="muted">{ehDescoberta && ehMapa ? "Esta é a imagem do mapa (privada). A capa vem das imagens padrão." : "Privada. JPEG, PNG ou WebP; até 5 MiB."}</small>
+        <small className="muted">{ehDescoberta && ehMapa ? "Esta é a imagem do mapa (privada). A capa vem das imagens padrão." : "JPEG, PNG ou WebP; até 5 MiB."}</small>
         {novaForma && <SeletorDeCapa tipo={tipo} escolhida={capaEscolhida} doItem={doItem}
           onEscolher={(t) => { setCapaEscolhida(t); setArquivoDaCapa(undefined); setSemCapaPropria(true); if (!ehMapa) { setFile(undefined); setRemoveImage(true); } }}/>}
         {novaForma && ehMapa && <div className="cd-capa-do-mapa">
@@ -432,8 +434,9 @@ export function EditorConhecimento({
         Nome
         <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
       </label>
-      {campos.filter((f) => !f.long).map(campo)}
+      {campos.filter((f) => !f.long && !(category === "npc" && LOCALIZACAO_NPC.includes(f.id))).map(campo)}
       {category==="npc"&&<ExibicaoDoNome nome={title} alcunha={fields.nickname} valor={fields.nameDisplay} onChange={v=>setFields(x=>({...x,nameDisplay:v==="name"?"":v}))}/>}
+      {category==="npc"&&<div className="cd-editor-trio">{campos.filter((f) => LOCALIZACAO_NPC.includes(f.id)).map(campo)}</div>}
       {novaForma && papeisDoTipo(tipo).map(campoDeAutoria)}
       {entry&&category==='npc'&&bancoDeNpcs&&<label>Estado<select value={estadoVital} onChange={e=>setEstadoVital(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>}
       </div>
@@ -446,9 +449,8 @@ export function EditorConhecimento({
       </fieldset>}
       {documento ? <div className="campo-editor"><span className="campo-rotulo">Conteúdo</span>
         <EditorLazy inicial={blocos} rotulo="Conteúdo" citaveis={citaveis} onChange={(b) => { setBlocos(b); setEditouBlocos(true); }}/>
-        <p className="muted">Digite @ para citar um registro; o texto entre colchetes é o que aparece.</p></div> : <>
-      <CampoNarrativo label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={setText} rows={dados.rows.filter((r) => r.id !== entry?.id)} />
-      <p className="muted">Digite @ para citar um registro; o texto entre colchetes é o que aparece. Linha iniciada por ## vira subtítulo.</p></>}
+        </div> : <>
+      <CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={setText} citaveis={citaveis} /></>}
       <div className="cd-editor-longos">{campos.filter((f) => f.long).map(campo)}</div>
       {(!novaForma || linksDoRascunho.some((l) => !(l.outgoing && ehPapel(l.kind)))) && <section className="cd-relations" aria-label="Vínculos">
           <h3>Vínculos</h3>
@@ -471,10 +473,7 @@ export function EditorConhecimento({
             }
             setAdicionados(xs=>[...xs,{source,target,relation,linha:{id:'draft:'+crypto.randomUUID(),targetId:chosen.id,title:chosen.title,category:(chosen.category==='catalog-item'?'item':chosen.category) as CodexLink['category'],kind:relation.kind,relation:source===idDaPagina?relation.label:relation.inverse,outgoing:source===idDaPagina,revealed:relation.revealed}}]);}} />}
       </section>}
-      <label>
-        {documento ? "Anotações privadas do mestre" : "Observações privadas do mestre"}
-        <textarea value={secret} maxLength={4000} onChange={(e) => setSecret(e.target.value)} />
-      </label>
+      <CampoRico label={documento ? "Anotações privadas do mestre" : "Observações privadas do mestre"} value={secret} maxLength={4000} onChange={setSecret} citaveis={citaveis} />
       {error && <Aviso erro t={error} />}
     </section></Modal>
   );

@@ -164,8 +164,9 @@ export interface CodexApi {
   compendio?(): Promise<boolean>;
   /** Inventário e moedas de NPC (0025), só do mestre. */
   bancoDeComercio?(): Promise<boolean>;
-  depositos?(cid: string, noteId: string): Promise<Deposito[]>;
-  salvarDeposito?(cid: string, id: string | null, noteId: string, dados: { nome: string; tipo: Deposito["kind"]; local: string | null }): Promise<void>;
+  /** Por dono (NPC) ou por local; os dois caminhos leem as mesmas linhas, então o estoque é um só. */
+  depositos?(cid: string, noteId: string | null, locationId?: string): Promise<Deposito[]>;
+  salvarDeposito?(cid: string, id: string | null, noteId: string | null, dados: { nome: string; tipo: Deposito["kind"]; local: string | null }): Promise<void>;
   conteudoDoDeposito?(cid: string, deposito: Deposito, items: ItemDeNpc[], prices: Deposito["prices"]): Promise<void>;
   excluirDeposito?(cid: string, id: string): Promise<void>;
   guardador?(cid: string, id: string): Promise<Pick<InventarioDeNpc, "items" | "coins">>;
@@ -347,8 +348,9 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       semErro(await client.rpc("codex_set_combat_sheet", { p_campaign: cid, p_entry: id, p_version: version, p_definition_id: definitionId }));
     },
     bancoDeComercio: async () => { const r = await client.rpc("codex_trade_capability"); return !r.error && r.data === true; },
-    depositos: async (cid, noteId) => {
-      const r = await client.from("codex_storages").select("id, note_id, name, kind, location_id, items, coins, prices, version").eq("campaign_id", cid).eq("note_id", noteId).order("name");
+    depositos: async (cid, noteId, locationId) => {
+      const q = client.from("codex_storages").select("id, note_id, name, kind, location_id, items, coins, prices, version").eq("campaign_id", cid);
+      const r = await (locationId ? q.eq("location_id", locationId) : q.eq("note_id", noteId!)).order("name");
       if (r.error) throw Error(ERRO_CODEX);
       return (r.data as unknown as (Omit<Deposito, "noteId" | "locationId"> & { note_id: string | null; location_id: string | null })[]).map(({ note_id, location_id, ...d }) => ({ ...d, noteId: note_id, locationId: location_id }));
     },

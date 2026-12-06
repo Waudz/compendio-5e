@@ -9,7 +9,7 @@ async function criar(page:Page){
  const form=page.getByRole('dialog',{name:'Novo registro',exact:true});await expect(form).toBeFocused();
  await expect(form.getByRole('textbox',{name:'Nome',exact:true})).not.toBeFocused();
  await form.getByRole('textbox',{name:'Nome',exact:true}).fill('Varyn');await form.getByRole('textbox',{name:'Alcunha',exact:true}).fill('Mercador velado');
- await form.getByRole('textbox',{name:'Observações privadas do mestre'}).fill('SEGREDO INACESSIVEL');
+ await form.getByRole('group',{name:'Observações privadas do mestre'}).getByRole('textbox').fill('SEGREDO INACESSIVEL');
  await expectNoHorizontalOverflow(page);
  return form;
 }

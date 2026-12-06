@@ -2,7 +2,7 @@
 // Cada anotação é um registro `scene` já existente: as antigas, feitas nos quadros, aparecem aqui sem cópia nem migração.
 // Os quadros (Planning.tsx) continuam no código e nos dados, desativados: nada os cria, altera ou apaga.
 import { ArrowLeft, ExternalLink, PanelLeftClose, PanelLeftOpen, Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
 import { useCampaigns } from "./CampaignsContext";
 import { ConflitoAviso } from "./ConflitoAviso";
@@ -72,7 +72,9 @@ export function AnotacoesPanel({ onOpenContent }: { onOpenContent?: (s: TabSpec)
       </div>
       {!recolhida && <div className="anotacoes-lateral-lista">{listaJsx}</div>}
     </aside>
-    <main className="anotacoes-editor"><Nota key={abertaAqui.id} id={abertaAqui.id} onVoltar={() => setAberta(undefined)}/></main>
+    <main className="anotacoes-editor"><Nota key={abertaAqui.id} id={abertaAqui.id} onVoltar={() => setAberta(undefined)} menu={<MenuDeAcoes rotulo="Ações da anotação" acoes={[
+      ...(onOpenContent ? [{ rotulo: "Abrir em aba própria", icone: ExternalLink, acao: () => onOpenContent({ kind: "documento", ref: abertaAqui.id, title: "Anotação" }) }] : []),
+      { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => { const r = notas?.find(x => x.id === abertaAqui.id); if (r) setExcluindo(r); } }]}/>}/></main>
     {confirmar}
   </div>;
   return <div className="content anotacoes" data-testid="anotacoes">
@@ -83,7 +85,7 @@ export function AnotacoesPanel({ onOpenContent }: { onOpenContent?: (s: TabSpec)
 }
 
 /** A anotação aberta. Salva sozinha; se falhar, o texto continua na tela. */
-export function Nota({ id, onVoltar, tabId }: { id: string; onVoltar?: () => void; tabId?: string }) {
+export function Nota({ id, onVoltar, tabId, menu }: { id: string; onVoltar?: () => void; tabId?: string; menu?: ReactNode }) {
   const api = useRegistros(), origem = useRef(novaOrigem()).current, citaveis = useCitaveis(id);
   const [reg, setReg] = useState<Registro | null | undefined>(), [chave, setChave] = useState(0);
   const [titulo, setTitulo] = useState(""), [blocos, setBlocos] = useState<BlocoTexto[]>([]), [editou, setEditou] = useState(false), [erro, setErro] = useState("");
@@ -112,6 +114,7 @@ export function Nota({ id, onVoltar, tabId }: { id: string; onVoltar?: () => voi
   return <div className="nota">
     {voltar}
     <div className="nota-cabeca"><label className="nota-titulo-campo"><span className="sr-only">Título</span><input className="nota-titulo" aria-label="Título" value={titulo} maxLength={120} placeholder={SEM_TITULO} onChange={e => setTitulo(e.target.value)}/></label>
+      {menu}
       <span role="status" className="nota-estado muted">{erro ? "Não salvou" : sujo ? "Salvando…" : "Salvo"}</span></div>
     <EditorLazy key={chave} inicial={reg.content} rotulo="Texto da anotação" citaveis={citaveis} onChange={b => { setBlocos(b); setEditou(true); }}/>
     {erro && <Aviso erro t={erro} onRetry={() => void salvar()}/>}

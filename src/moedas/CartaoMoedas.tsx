@@ -6,11 +6,19 @@ import { formatarOuro, MOEDAS, totalEmOuro, type Carteira, type ChaveMoeda } fro
 
 export const MAX_MOEDAS = 10_000_000;
 
-export function CartaoMoedas({ carteira, ativas, onDefinir }: { carteira: Carteira | undefined; ativas: readonly ChaveMoeda[]; onDefinir: (chave: ChaveMoeda, n: number) => void }) {
+export function CartaoMoedas({ carteira, ativas, onDefinir, compacto }: { carteira: Carteira | undefined; ativas: readonly ChaveMoeda[]; onDefinir: (chave: ChaveMoeda, n: number) => void;
+  /** Resumo numa linha; as caixas de edição abrem por "Editar moedas". */ compacto?: boolean }) {
+  const [editando, setEditando] = useState(false);
   const desativadas = MOEDAS.map(m => m.chave).filter(c => !ativas.includes(c) && (carteira?.[c] ?? 0) > 0);
+  const lista = MOEDAS.filter(m => ativas.includes(m.chave));
   return <>
-    <ul className="moedas">{MOEDAS.filter(m => ativas.includes(m.chave)).map(m => <Linha key={m.chave} chave={m.chave} nome={m.nome} sigla={m.sigla} valor={carteira?.[m.chave] ?? 0} onDefinir={n => onDefinir(m.chave, n)}/>)}</ul>
-    <p className="moedas-total"><Coins size={15} aria-hidden="true"/> <span>Patrimônio total</span> <strong data-testid="patrimonio">{formatarOuro(totalEmOuro(carteira, ativas))}</strong></p>
+    {compacto && <div className="moedas-resumo">
+      <span className="moedas-total"><Coins size={15} aria-hidden="true"/> <span>Patrimônio total</span> <strong data-testid="patrimonio">{formatarOuro(totalEmOuro(carteira, ativas))}</strong></span>
+      {lista.filter(m => (carteira?.[m.chave] ?? 0) > 0).map(m => <span key={m.chave} className="moedas-chip" title={m.nome}><IconeMoeda tipo={m.chave} tamanho={16}/> {carteira![m.chave]} {m.sigla}</span>)}
+      <button type="button" className="btn-link" aria-expanded={editando} onClick={() => setEditando(v => !v)}>{editando ? "Fechar moedas" : "Editar moedas"}</button>
+    </div>}
+    {(!compacto || editando) && <ul className="moedas">{lista.map(m => <Linha key={m.chave} chave={m.chave} nome={m.nome} sigla={m.sigla} valor={carteira?.[m.chave] ?? 0} onDefinir={n => onDefinir(m.chave, n)}/>)}</ul>}
+    {!compacto && <p className="moedas-total"><Coins size={15} aria-hidden="true"/> <span>Patrimônio total</span> <strong data-testid="patrimonio">{formatarOuro(totalEmOuro(carteira, ativas))}</strong></p>}
     {desativadas.length > 0 && <p className="muted moedas-nota" data-testid="saldo-desativado">Guardado em moedas que a campanha não usa ({MOEDAS.filter(m => desativadas.includes(m.chave)).map(m => `${carteira![m.chave]} ${m.sigla}`).join(", ")}): {formatarOuro(totalEmOuro(carteira, desativadas))}, fora do patrimônio.</p>}
   </>;
 }

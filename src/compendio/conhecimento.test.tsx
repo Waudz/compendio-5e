@@ -21,6 +21,12 @@ import {
   type CodexApi,
   type Conhecimento,
 } from "./conhecimento";
+// O BlockNote real é testado à parte (editorRico.test.tsx e textoRico.test.ts); aqui um editor mínimo com o mesmo contrato.
+vi.mock("../PageEditor", async () => {
+  const { marcacaoParaBlocos, blocosParaMarcacao } = await import("./textoRico");
+  return { default: ({ inicial, onChange, rotulo }: { inicial: never[]; onChange?: (b: never[]) => void; rotulo?: string }) =>
+    <textarea aria-label={rotulo} defaultValue={blocosParaMarcacao(inicial)} onChange={e => onChange?.(marcacaoParaBlocos(e.target.value) as never[])}/> };
+});
 const campaign = { id: "ca", name: "Mesa", description: "", created_at: "" };
 const row = (patch: Partial<Conhecimento> = {}): Conhecimento => ({
   id: "g1",
@@ -405,9 +411,7 @@ describe("Compêndio unificado", () => {
     fireEvent.click(editarNaCarta());
     const editor = screen.getByRole("dialog", { name: /^Editar (registro|NPC)$/ });
     const descricao = within(editor).getByLabelText("Descrição compartilhada") as HTMLTextAreaElement;
-    fireEvent.change(descricao, { target: { value: "Vive em @Dagg", selectionStart: 13 } });
-    fireEvent.click(await within(editor).findByRole("button", { name: /^Daggerford/ }));
-    expect(descricao.value).toBe(`Vive em @[Daggerford](${cidade})`);
+    fireEvent.change(descricao, { target: { value: `Vive em @[Daggerford](${cidade})` } });
     fireEvent.click(within(editor).getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: /^Editar (registro|NPC)$/ })).toBeNull());
     await waitFor(() => expect(carta().getAllByRole("button", { name: /^Daggerford(?: |$)/ })).toHaveLength(2));

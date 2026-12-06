@@ -9,6 +9,7 @@ import { SuggestionMenuController, useCreateBlockNote } from "@blocknote/react";
 import { useEffect, useRef } from "react";
 import { normalizar } from "./catalogue/nucleo/busca";
 import type { BlocoTexto } from "./inicio";
+import { PREFIXO_CITACAO } from "./compendio/textoRico";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { image, video, audio, file, ...permitidos } = defaultBlockSpecs;
@@ -25,15 +26,17 @@ export type PageEditorProps = {
   focar?: boolean;
   /** Registros citáveis ao digitar `@`; `texto` é o que entra no documento (o nome entre colchetes pode ser trocado). */
   citaveis?: { id: string; titulo: string; detalhe: string; texto: string }[];
+  /** O `@` insere uma ligação com o nome do registro (sem mostrar o ID), para campos guardados como texto com citações. */
+  modoCitacao?: boolean;
 };
 
-export default function PageEditor({ inicial, onChange, editavel = true, rotulo = "Conteúdo da página", focar = false, citaveis }: PageEditorProps) {
+export default function PageEditor({ inicial, onChange, editavel = true, rotulo = "Conteúdo da página", focar = false, citaveis, modoCitacao = false }: PageEditorProps) {
   const editor = useCreateBlockNote({ schema, dictionary: pt, initialContent: inicial.length ? (inicial as never) : undefined, ...(focar && { autofocus: "end" as const }) });
   const cb = useRef(onChange); useEffect(() => { cb.current = onChange; }, [onChange]);
   return <div className="page-editor" role="group" aria-label={rotulo}>
     <BlockNoteView editor={editor as never} theme="dark" editable={editavel} onChange={() => cb.current?.(editor.document as unknown as BlocoTexto[])}>
       {editavel && citaveis && <SuggestionMenuController triggerCharacter="@" getItems={async (busca) => citaveis.filter(r => normalizar(r.titulo).includes(normalizar(busca))).slice(0, 8)
-        .map(r => ({ title: r.titulo, subtext: r.detalhe, onItemClick: () => editor.insertInlineContent(r.texto + " ") }))}/>}
+        .map(r => ({ title: r.titulo, subtext: r.detalhe, onItemClick: () => editor.insertInlineContent(modoCitacao ? [{ type: "link", href: PREFIXO_CITACAO + r.id.toLowerCase(), content: r.titulo }, " "] as never : r.texto + " ") }))}/>}
     </BlockNoteView>
   </div>;
 }

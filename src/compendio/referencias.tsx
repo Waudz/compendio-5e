@@ -1,12 +1,14 @@
 /** Citações no texto narrativo: `@[texto exibido](id do registro)`. O servidor saneia a projeção do jogador (0020):
  *  destino fechado chega só como texto, sem o ID. */
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAbrirEmAba } from '../abrirEmAba';
 import { normalizar } from '../catalogue/nucleo/busca';
 import type { TabSpec } from '../workspace';
 import { nomesRegistro, useLinhasCampanha, type LinhaCompendio } from './consulta';
 import { ConteudoLeve } from '../ConteudoLeve';
 import type { BlocoTexto } from '../inicio';
+import { EditorLazy } from '../EditorLazy';
+import { blocosParaMarcacao, marcacaoParaBlocos } from './textoRico';
 
 const REF = /@\[([^\]\n]{1,120})\]\(([0-9a-fA-F-]{36})\)/g;
 export const semReferencias = (t: string) => t.replace(REF, '$1');
@@ -100,4 +102,21 @@ export function BlocosComReferencias({ blocos, onAbrir }: { blocos: BlocoTexto[]
 export function useCitaveis(proprio?: string) {
   const { rows } = useLinhasCampanha();
   return rows.filter(r => r.id !== proprio && (r.entry || r.pc)).map(r => ({ id: r.id, titulo: r.title, detalhe: nomesRegistro[r.category], texto: montarReferencia(r.title, r.id) }));
+}
+
+/** Campo de texto narrativo com o editor de blocos compartilhado: `@` cita um registro pelo nome, sem mostrar o ID, e a linha de subtítulo é um bloco de título.
+ *  O valor guardado continua sendo o texto com `@[nome](id)` e `## `, então registros antigos abrem e salvam sem conversão. */
+export function CampoRico({ label, value, onChange, maxLength, citaveis }: { label: string; value: string; onChange: (v: string) => void; maxLength: number;
+  citaveis: { id: string; titulo: string; detalhe: string; texto: string }[] }) {
+  const inicial = useMemo(() => marcacaoParaBlocos(value), []);   // lido uma vez: quem edita é o editor
+  const [excedeu, setExcedeu] = useState(false);
+  return <div className="campo-editor campo-rico">
+    <span className="campo-rotulo">{label}</span>
+    <EditorLazy inicial={inicial} rotulo={label} citaveis={citaveis} modoCitacao onChange={b => {
+      const t = blocosParaMarcacao(b);
+      setExcedeu(t.length > maxLength);
+      onChange(t.slice(0, maxLength));
+    }}/>
+    {excedeu && <small className="muted" role="status">Limite de {maxLength} caracteres atingido: o excedente não será guardado.</small>}
+  </div>;
 }

@@ -163,7 +163,7 @@
 .cd-cards.enxuto.lista .cd-card-main > span:last-child { gap:2px; }
 @container (min-width:760px) {
   /* nome e detalhes lado a lado; o responsável numa coluna própria, alinhada entre as linhas */
-  .cd-cards.enxuto.lista .cd-card-main > span:last-child { grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); align-items:center; column-gap:16px; flex:1; }
+  .cd-cards.enxuto.lista .cd-card-main > span:last-child { grid-template-columns:minmax(0,max-content) minmax(0,1fr); align-items:center; column-gap:16px; flex:1; }
   .cd-cards.enxuto.lista footer > small { width:230px; text-align:left; }
 }
 @container (max-width:759px) {
@@ -249,3 +249,13 @@
 /* Lista de personagens: barra de PV curta e padronizada; nome longo termina em reticências sem empurrar o resto */
 .cd-cards.enxuto.lista .cd-card-estado { max-width:240px; justify-self:start; }
 .cd-cards.enxuto .cd-card-main .nome-alcunha strong, .cd-cards.enxuto .cd-card-main .nome-alcunha .nome-alcunha-apelido { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+
+/* Formulário de registros: alturas iguais, linha de ocupação/localização e campo rico */
+.codex-editor .cd-editor-grade input:not([type=checkbox]):not([type=radio]):not([type=file]), .codex-editor .cd-editor-grade select, .codex-editor .cd-editor-trio input, .codex-editor .cd-editor-trio select { height:36px; min-height:36px; box-sizing:border-box; }
+.codex-editor .cd-editor-grade > label, .codex-editor .cd-editor-trio > * { align-self:start; }
+.cd-editor-grade > .cd-editor-trio { grid-column:1 / -1; }
+.cd-editor-trio { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; min-width:0; }
+@container (min-width:640px) { .cd-editor-trio { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.campo-rico { display:flex; flex-direction:column; gap:4px; }
+.campo-rico .campo-rotulo { font-size:13px; }
+.campo-rico .page-editor { min-height:96px; max-height:340px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; background:var(--bg); padding:4px 0; }

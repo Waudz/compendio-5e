@@ -1,7 +1,7 @@
 // Inventário de um NPC com ficha de criatura: pertence ao NPC (não ao modelo do Bestiário) e continua quando a ficha é trocada.
 // Só o mestre. Cada mudança é gravada com versão; a coleta de loot retira daqui por uma operação única no servidor (0025).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, BookOpen, BookOpenText, Info, PackageMinus, ScrollText, ShieldCheck, ShieldOff, Sparkles, Trash2 } from "lucide-react";
+import { ArrowLeftRight, BookOpen, BookOpenText, Info, PackageMinus, Plus, ScrollText, ShieldCheck, ShieldOff, Sparkles, Trash2 } from "lucide-react";
 import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
@@ -55,6 +55,7 @@ export function useBancoDeInventarioNpc(): boolean | null {
 export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId: string; nome: string; /** No encontro: cada linha ganha "Coletar". */ coleta?: ColetaNoEncontro; onOpenContent?: (s: TabSpec) => void }) {
   const bancoDeItens = useBancoDeItens(), exemplares = useExemplares();
   const [documentoAberto, setDocumentoAberto] = useState<Documento>(), [registrando, setRegistrando] = useState<ItemDeNpc>();
+  const [adicionando, setAdicionando] = useState(false);
   const [aberto, setAberto] = useState<{ tipo: "detalhes" | "transferir" | "descartar"; id: string }>(), [escolhendoBase, setEscolhendoBase] = useState<string>();
   const documentos = useDocumentoDoExemplar(), paraAdicionar = useDocumentosParaAdicionar(true);
   const api = useCodexApi(), { active } = useCampaigns(), cid = active?.campaign.id, suportado = useBancoDeInventarioNpc();
@@ -121,7 +122,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
     {coleta
       ? moedasComSaldo.length > 0 && <ul className="npc-itens">{moedasComSaldo.map(k => { const rotulo = MOEDAS.find(m => m.chave === k)!.nome; return <li key={k}><span><strong>{inv.coins[k]}</strong> {rotulo}</span>
         <button type="button" className="btn-secondary" disabled={ocupado || !coleta.pronto} onClick={() => void coletar(`moeda:${k}`, { moeda: k }, inv.coins[k]!, rotulo)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>; })}</ul>
-      : <CartaoMoedas carteira={inv.coins} ativas={ativas} onDefinir={(k, n) => void gravar(inv.items, { ...inv.coins, [k]: n })}/>}
+      : <CartaoMoedas compacto carteira={inv.coins} ativas={ativas} onDefinir={(k, n) => void gravar(inv.items, { ...inv.coins, [k]: n })}/>}
     {inv.items.length === 0 && (!coleta || !moedasComSaldo.length) && <p className="muted">Nenhum item.</p>}
     <ul className="ficha-itens lista">{inv.items.map(i => {
       const doc = documentos.de(i), rotulo = nomeDe(i), capa = exemplares.imagem(i), abrir = () => setAberto({ tipo: "detalhes", id: i.id });
@@ -133,7 +134,10 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
             : podeEquipar(idDasRegras(i)) ? <button type="button" className={"item-acao" + (i.equipped ? " ativa" : "")} aria-pressed={!!i.equipped} aria-label={i.equipped ? `Equipado: ${rotulo}` : `Equipar ${rotulo}`} disabled={ocupado} onClick={() => equipar(i)}>{i.equipped ? "Equipado" : "Equipar"}</button> : undefined}/>;
     })}</ul>
     {!coleta && <div className="npc-adicionar">
-      <PesquisaDeItens rotulo="Adicionar item ou documento" nomeDoCampo="Adicionar item do catálogo" permitido={() => true} documentos={paraAdicionar} rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar} onDocumento={setDocumentoAberto}/>
+      {!adicionando
+        ? <button type="button" className="btn-secondary" onClick={() => setAdicionando(true)}><Plus size={14} aria-hidden="true"/> Adicionar item</button>
+        : <button type="button" className="btn-link" onClick={() => setAdicionando(false)}>Fechar a busca de itens</button>}
+      {adicionando && <PesquisaDeItens rotulo="Adicionar item ou documento" nomeDoCampo="Adicionar item do catálogo" permitido={() => true} documentos={paraAdicionar} rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar} onDocumento={setDocumentoAberto}/>}
     </div>}
     {escolhendoBase && <JanelaDeBase itemId={escolhendoBase} onEscolher={base => adicionar(escolhendoBase, srdItem(escolhendoBase)?.nome ?? escolhendoBase, base)} onFechar={() => setEscolhendoBase(undefined)}/>}
     {documentoAberto && <AquisicaoDeDocumento doc={documentoAberto} destino={{ id: noteId, nome }} mestre onFechar={() => { setDocumentoAberto(undefined); ler(); }}/>}
