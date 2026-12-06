@@ -51,13 +51,11 @@ it('galeria por item: sem limite por item, um padrão por item, só o mestre gra
  await expect(rpc(master,'codex_item_gallery_default',cid,'dagger',ids[3])).rejects.toThrow(/imagem_indisponivel/);
  await expect(rpc(master,'codex_item_gallery_add',cid,'Item Ruim','x',img,false)).rejects.toThrow();
 });
-it('jogador lê só a imagem pedida (sem nome) e o padrão dos itens pedidos',async()=>{
+it('jogador sem o exemplar não lê imagem nenhuma (0039); a tabela segue fechada',async()=>{
  const lista=await rpc(master,'codex_gallery_list',cid) as {id:string;itemId?:string;isDefault:boolean}[];
- const padraoAdaga=lista.find(x=>x.itemId==='dagger')!.id, outra=lista.find(x=>x.itemId==='longsword'&&!x.isDefault)!.id;
- const r=await rpc(player,'codex_item_images',cid,['dagger'],[outra]) as {id:string;itemId?:string;image:string}[];
- expect(r.map(x=>x.id).sort()).toEqual([padraoAdaga,outra].sort());
- expect(r.every(x=>!('name' in x))).toBe(true);
- expect(await rpc(player,'codex_item_images',cid,[],[])).toEqual([]);
+ const outra=lista.find(x=>x.itemId==='longsword'&&!x.isDefault)!.id;
+ expect(await rpc(player,'codex_item_images',cid,['dagger','longsword'],[outra])).toEqual([]);
+ expect((await rpc(master,'codex_item_images',cid,[],[outra]) as unknown[]).length).toBe(1);
  await expect(rpc(null,'codex_item_images',cid,[],[])).rejects.toThrow(/permission denied/);
  await expect(como(player,()=>db.query('select * from public.campaign_image_gallery'))).rejects.toThrow(/permission denied/);
 });
@@ -96,4 +94,9 @@ it('a entrega do mestre leva a aparência escolhida; o jogador identifica e ela 
  expect((await lista()).find(i=>i.itemId==='longsword')!.imageId).toBe(g);
  await rpc(player,'codex_identify_instance',ficha,oculto.id,nova(13));
  expect((await lista()).find(i=>i.id===oculto.id)).toMatchObject({itemId:'weapon-2',imageId:g});
+ // posse: o jogador lê a imagem do exemplar dele e o padrão do item que tem, mas não a de um id que não está na ficha
+ const outroId=(await rpc(master,'codex_gallery_list',cid) as {id:string;itemId?:string}[]).find(x=>x.itemId==='longsword'&&x.id!==g)!.id;
+ const lidas=await rpc(player,'codex_item_images',cid,['longsword'],[g,outroId]) as {id:string}[];
+ expect(lidas.map(x=>x.id)).toContain(g);
+ expect(lidas.map(x=>x.id)).not.toContain(outroId);
 });
