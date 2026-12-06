@@ -2,7 +2,7 @@
  *  da categoria e excluir. "Abrir", "nova aba" e "outro grupo" são do menu compartilhado dos cartões. */
 import { useState, type ReactNode } from 'react';
 import { FichaDoNpc } from '../npc/FichaDoNpc';
-import { Backpack, Eye, FilePlus2, Pencil, Trash2 } from 'lucide-react';
+import { Backpack, Eye, FilePlus2, Image as Imagem, Pencil, Trash2 } from 'lucide-react';
 import { useCampaigns } from '../CampaignsContext';
 import { useModoJogador } from '../modoJogador';
 import { useBancoDeNpcs, temFicha } from '../npc/estado';
@@ -14,6 +14,8 @@ import type { TabSpec } from '../workspace';
 import { avisarConhecimento, useConhecimento, type Conhecimento } from './conhecimento';
 import { JanelaDeConhecimento } from './GerenciarConhecimento';
 import { JanelaDePosse, temPosse } from './PosseDaDescoberta';
+import { JanelaDeImagensPadrao } from './imagensDaCampanha';
+import { tipoDaDescoberta } from './tiposDescoberta';
 import { EditorConhecimento, garantirRegistro } from './RegistrosCampanha';
 
 export type AlvoDeAcoes = { titulo: string; entry?: Conhecimento; /** Criatura do catálogo ainda sem registro na campanha. */ criatura?: string };
@@ -21,7 +23,7 @@ export type AlvoDeAcoes = { titulo: string; entry?: Conhecimento; /** Criatura d
 export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
   const { active } = useCampaigns(), previa = useModoJogador().ativa, bancoDeNpcs = useBancoDeNpcs();
   const { api, items, refresh } = useConhecimento();
-  const [aberta, setAberta] = useState<{ tipo: 'editar' | 'conhecimento' | 'ficha' | 'posse'; id: string } | null>(null);
+  const [aberta, setAberta] = useState<{ tipo: 'editar' | 'conhecimento' | 'ficha' | 'posse' | 'imagens'; id: string } | null>(null);
   const [falha, setFalha] = useState('');
   const [confirmacao, setConfirmacao] = useState<Confirmacao | null>(null);
   const mestre = active?.role === 'mestre' && !previa;
@@ -53,6 +55,7 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
       ...(e && ehRegistroDeDocumento(e) ? acaoDeLiberacao(api, active!.campaign.id, e, setFalha) : [{ rotulo: 'Gerenciar conhecimento', icone: Eye, acao: () => abrirDireto(alvo, 'conhecimento') }]),
       ...(e?.category === 'npc' && bancoDeNpcs ? [{ rotulo: temFicha(e) ? 'Gerenciar ficha' : 'Adicionar ficha', icone: FilePlus2, acao: () => setAberta({ tipo: 'ficha' as const, id: e.id }) }] : []),
       ...(registrado && temPosse(e!) ? [{ rotulo: ehRegistroDeDocumento(e!) ? 'Gerenciar posse' : 'Entregar ou gerenciar posse', icone: Backpack, acao: () => setAberta({ tipo: 'posse' as const, id: e!.id }) }] : []),
+      ...(registrado && e!.category === 'discovery' ? [{ rotulo: 'Gerenciar imagens', icone: Imagem, acao: () => setAberta({ tipo: 'imagens' as const, id: e!.id }) }] : []),
       ...(registrado ? [{ rotulo: e!.category === 'monster' ? 'Remover da campanha' : 'Excluir', icone: Trash2, perigo: true, acao: () => excluir(alvo) }] : []),
     ];
   };
@@ -61,6 +64,7 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
     {aberta?.tipo === 'conhecimento' && <JanelaDeConhecimento id={aberta.id} onFechar={() => setAberta(null)}/>}
     {aberta?.tipo === 'editar' && entry && <EditorConhecimento entry={entry} category={entry.category} onDone={() => { setAberta(null); refresh(); }}/>}
     {aberta?.tipo === 'ficha' && entry && <FichaDoNpc entry={entry} onFechar={() => setAberta(null)} onOpenContent={onOpenContent}/>}
+    {aberta?.tipo === 'imagens' && entry && <JanelaDeImagensPadrao tipoInicial={tipoDaDescoberta(entry)} onFechar={() => setAberta(null)}/>}
     {aberta?.tipo === 'posse' && <JanelaDePosse id={aberta.id} onFechar={() => setAberta(null)}/>}
     {confirmacao && <Confirmar {...confirmacao} onFechar={() => setConfirmacao(null)}/>}
   </>;

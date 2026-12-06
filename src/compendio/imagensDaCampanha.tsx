@@ -1,12 +1,12 @@
 /** Capas das Descobertas: padrão do tipo (o original do aplicativo ou o enviado pela campanha), outro padrão, capa do item de origem,
  *  imagem própria ou nenhuma. A mesma resolução vale na Descoberta, nas listas e nos inventários, e só usa o que a projeção entregou. */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
 import { Modal } from '../ui/Modal';
 import { imagemDoItem } from '../ficha/imagensCatalogo';
 import type { Enquadramento } from '../imagem/enquadramento';
-import { avisarConhecimento, useCodexApi } from './conhecimento';
+import { avisarConhecimento, useCodexApi, type ImagemDaGaleria } from './conhecimento';
 import { useImagensPadrao } from './dadosDaCampanha';
 import { imagemDoTipo, imagemPadrao, SEM_IMAGEM } from './imagensDescoberta';
 import { TIPOS_DESCOBERTA } from './tiposDescoberta';
@@ -51,16 +51,30 @@ async function reduzir(arquivo: File): Promise<string> {
   throw Error('Não foi possível reduzir a imagem. Tente outra.');
 }
 
-export function JanelaDeImagensPadrao({ onFechar }: { onFechar: () => void }) {
-  const api = useCodexApi(), { active } = useCampaigns(), imagens = useImagensPadrao();
-  const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState('');
+export function JanelaDeImagensPadrao({ onFechar, tipoInicial }: { onFechar: () => void; /** Abre já com a galeria deste tipo aberta ("Gerenciar imagens" do registro). */ tipoInicial?: string }) {
+  const api = useCodexApi(), { active } = useCampaigns(), imagens = useImagensPadrao(), cid = active?.campaign.id;
+  const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(''), [aberto, setAberto] = useState<string | undefined>(tipoInicial);
+  const [galeria, setGaleria] = useState<ImagemDaGaleria[]>([]), [comGaleria, setComGaleria] = useState(false);
   const arquivo = useRef<HTMLInputElement>(null), alvo = useRef('');
+  const lerGaleria = () => { if (api?.galeria && cid) void api.galeria(cid).then(setGaleria, () => setErro('Não foi possível ler a galeria.')); };
+  useEffect(() => {
+    let vivo = true;
+    if (!api?.bancoDeGalerias) { setComGaleria(false); return; }
+    void api.bancoDeGalerias().then(ok => { if (vivo) { setComGaleria(ok); if (ok) lerGaleria(); } }, () => { if (vivo) setComGaleria(false); });
+    return () => { vivo = false; };
+  }, [api, cid]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const executar = (f: () => Promise<unknown>) => {
+    setOcupado(true); setErro('');
+    void f().then(() => { setOcupado(false); imagens.reler(); lerGaleria(); avisarConhecimento(); },
+      e => { setOcupado(false); setErro(e instanceof Error ? e.message : 'Não foi possível salvar.'); });
+  };
   const gravar = (tipo: string | null, imagem: () => Promise<string | null>) => {
     if (!api?.definirImagemPadrao || !active) return;
-    setOcupado(true); setErro('');
-    void imagem().then(url => api.definirImagemPadrao!(active.campaign.id, tipo, url)).then(
-      () => { setOcupado(false); imagens.reler(); avisarConhecimento(); },
-      e => { setOcupado(false); setErro(e instanceof Error ? e.message : 'Não foi possível salvar.'); });
+    executar(() => imagem().then(url => api.definirImagemPadrao!(active.campaign.id, tipo, url)));
+  };
+  const enviar = (tipo: string, f: File) => {
+    if (comGaleria && api?.adicionarAGaleria && cid) executar(async () => { const url = await reduzir(f); await api.adicionarAGaleria!(cid, tipo, f.name.replace(/\.[^.]+$/, '').slice(0, 80) || 'Imagem', url, !galeria.some(g => g.tipo === tipo && g.isDefault)); });
+    else gravar(tipo, () => reduzir(f));
   };
   const alterados = Object.keys(imagens.dados).length, todasDesativadas = TIPOS_DESCOBERTA.every(t => imagens.dados[t] === SEM_IMAGEM);
   return <Modal titulo="Imagens padrão" largura={720} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<>
@@ -70,18 +84,29 @@ export function JanelaDeImagensPadrao({ onFechar }: { onFechar: () => void }) {
     <p className="muted">Valem só para esta campanha. Descobertas com imagem própria não mudam.</p>
     {erro && <Aviso erro t={erro}/>}
     {!api?.definirImagemPadrao ? <p className="muted">Disponível depois da atualização 0027 do banco.</p> : <ul className="cd-imagens-padrao">{TIPOS_DESCOBERTA.map(tipo => {
-      const atual = imagens.dados[tipo], desativada = atual === SEM_IMAGEM;
+      const atual = imagens.dados[tipo], desativada = atual === SEM_IMAGEM, doTipo = galeria.filter(g => g.tipo === tipo);
       return <li key={tipo} aria-label={tipo}>
         {desativada ? <span className="cd-capa-vazia" aria-hidden="true"/> : <img src={atual ?? imagemDoTipo(tipo) ?? ''} alt={`Imagem padrão: ${tipo}`}/>}
         <strong>{tipo}</strong>
-        <small>{desativada ? 'Desativada' : atual ? 'Personalizada' : 'Original'}</small>
+        <small>{desativada ? 'Desativada' : atual ? 'Personalizada' : 'Original'}{comGaleria ? ` · ${doTipo.length} na galeria` : ''}</small>
         <span className="row">
-          <button type="button" className="btn-secondary" disabled={ocupado} aria-label={`Enviar imagem de ${tipo}`} onClick={() => { alvo.current = tipo; arquivo.current?.click(); }}>Enviar</button>
+          {comGaleria && <button type="button" className="btn-secondary" aria-expanded={aberto === tipo} aria-label={`Galeria de ${tipo}`} onClick={() => setAberto(aberto === tipo ? undefined : tipo)}>Galeria</button>}
+          <button type="button" className="btn-secondary" disabled={ocupado} aria-label={`Enviar imagem de ${tipo}`} onClick={() => { alvo.current = tipo; arquivo.current?.click(); }}>{comGaleria ? 'Adicionar' : 'Enviar'}</button>
           {!desativada && <button type="button" className="btn-link" disabled={ocupado} aria-label={`Desativar imagem de ${tipo}`} onClick={() => gravar(tipo, async () => SEM_IMAGEM)}>Desativar</button>}
-          {atual && <button type="button" className="btn-link" disabled={ocupado} aria-label={`Restaurar imagem original de ${tipo}`} onClick={() => gravar(tipo, async () => null)}>Restaurar</button>}
-        </span></li>;
+          {atual && <button type="button" className="btn-link" disabled={ocupado} aria-label={`Restaurar imagem original de ${tipo}`} onClick={() => comGaleria && api.padraoDaGaleria && cid ? executar(() => api.padraoDaGaleria!(cid, tipo, null)) : gravar(tipo, async () => null)}>Restaurar</button>}
+        </span>
+        {comGaleria && aberto === tipo && <ul className="cd-galeria" aria-label={`Imagens de ${tipo}`}>
+          {doTipo.length === 0 && <li className="muted">Nenhuma imagem na galeria. Use Adicionar.</li>}
+          {doTipo.map(g => <li key={g.id}>
+            <img src={g.image} alt={g.name}/>
+            <input defaultValue={g.name} maxLength={80} aria-label={`Nome da imagem ${g.name}`} onBlur={e => { const n = e.target.value.trim(); if (n && n !== g.name && cid) executar(() => api!.renomearNaGaleria!(cid, g.id, n)); }}/>
+            {g.isDefault ? <small>Padrão</small> : <button type="button" className="btn-secondary" disabled={ocupado} aria-label={`Usar ${g.name} como padrão de ${tipo}`} onClick={() => cid && executar(() => api!.padraoDaGaleria!(cid, tipo, g.id))}>Usar como padrão</button>}
+            <button type="button" className="btn-link" disabled={ocupado} aria-label={`Excluir imagem ${g.name}`} onClick={() => { if (cid && window.confirm(`Excluir a imagem "${g.name}" da galeria?${g.isDefault ? ' Ela é o padrão: o tipo volta à imagem original.' : ''}`)) executar(() => api!.removerDaGaleria!(cid, g.id)); }}>Excluir</button>
+          </li>)}
+        </ul>}
+      </li>;
     })}</ul>}
-    <input ref={arquivo} type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Arquivo da imagem padrão" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) gravar(alvo.current, () => reduzir(f)); }}/>
+    <input ref={arquivo} type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Arquivo da imagem padrão" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) enviar(alvo.current, f); }}/>
   </Modal>;
 }
 

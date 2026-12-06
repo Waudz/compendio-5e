@@ -1173,3 +1173,4 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .enc-adicionar{display:grid;gap:8px;margin:8px 0}.enc-qtd-criacao input{width:72px}
 .enc-envio{list-style:none;margin:0;padding:0;display:grid;gap:8px}.enc-envio li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.enc-envio input{width:72px}
 .enc-recolhivel{border-top:1px solid var(--line,#8884);margin-top:10px;padding-top:6px}.enc-recolhivel>summary{cursor:pointer;font-weight:600}
+.cd-galeria{grid-column:1/-1;list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.cd-galeria li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cd-galeria img{width:48px;height:48px;object-fit:cover;border-radius:6px}.cd-galeria input{flex:1;min-width:120px}
