@@ -97,11 +97,11 @@ Campanhas com mestre e jogadores; criação, evolução e edição de personagen
 | Etapa | Situação |
 |---|---|
 | Base até o PR #182 (instância única de ficha) | integrada na `main` |
-| PR 1 — identidade, ficha, consumíveis | integrado na `main` e publicado (6f5df71); 0031 não aplicada |
-| PR 2 — documentos, Diário, Anotações, identidade | integrado na `main` (0522349); 0032 não aplicada; **faltam as galerias de imagens** |
-| PR 3 — NPCs, inventários, comércio | na branch `feat/v2-pr3-npcs-comercio`; 0033 não aplicada; depósitos, estoque, preços e comércio atômico implementados |
+| PR 1 — identidade, ficha, consumíveis | integrado na `main` e publicado (6f5df71); 0031 aplicada em produção |
+| PR 2 — documentos, Diário, Anotações, identidade | integrado na `main` (0522349); 0032 aplicada em produção; galerias de imagens na linha abaixo |
+| PR 3 — NPCs, inventários, comércio | integrado na `main`; 0033 aplicada em produção; depósitos, estoque, preços e comércio atômico implementados |
 | PR 4 — encontros, criaturas, Iniciativa | integrado na `main`; criaturas individuais (quantidade só na criação), cartão com menu, lote, envio à Iniciativa com modificadores e rolagem; sem migração. Recipientes de encontro ainda usam o formato do encontro, não os depósitos da 0033 |
-| Galerias de imagens (pendência do PR 2) | integrada na `main`; 0034 não aplicada. Galeria por tipo de Descoberta/documento (várias imagens nomeadas, uma padrão), "Gerenciar imagens" no menu do registro. A aparência por instância (viajar com venda e transferência) e galerias de itens do catálogo não foram feitas |
-| Estabilização final | feita: CI (E2E e publicação) verde em 5581823; Vitest 1988, tsc e build ok. Falta aplicar as migrações 0031 a 0034 em produção e conferir os fluxos reais depois disso |
+| Galerias de imagens (pendência do PR 2) | integrada na `main`; 0034 aplicada em produção. Galeria por tipo de Descoberta/documento (várias imagens nomeadas, uma padrão), "Gerenciar imagens" no menu do registro. A aparência por instância (viajar com venda e transferência) e galerias de itens do catálogo não foram feitas |
+| Estabilização final | feita: CI (E2E e publicação) verde em 5581823; Vitest 1988, tsc e build ok. Migrações 0031 a 0034 aplicadas em produção (aplicação e verificação das funções e do RLS feitas pelo William/ChatGPT); falta conferir à mão os fluxos reais (venda com moedas, galerias, documentos liberados) |
 
 Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migrations/LEIA-ME.md). O responsável informou a 0030 aplicada em produção (não verificado por quem registrou).
