@@ -102,6 +102,6 @@ Campanhas com mestre e jogadores; criação, evolução e edição de personagen
 | PR 3 — NPCs, inventários, comércio | na branch `feat/v2-pr3-npcs-comercio`; 0033 não aplicada; depósitos, estoque, preços e comércio atômico implementados |
 | PR 4 — encontros, criaturas, Iniciativa | integrado na `main`; criaturas individuais (quantidade só na criação), cartão com menu, lote, envio à Iniciativa com modificadores e rolagem; sem migração. Recipientes de encontro ainda usam o formato do encontro, não os depósitos da 0033 |
 | Galerias de imagens (pendência do PR 2) | integrada na `main`; 0034 não aplicada. Galeria por tipo de Descoberta/documento (várias imagens nomeadas, uma padrão), "Gerenciar imagens" no menu do registro. A aparência por instância (viajar com venda e transferência) e galerias de itens do catálogo não foram feitas |
-| Estabilização final | não iniciada |
+| Estabilização final | feita: CI (E2E e publicação) verde em 5581823; Vitest 1988, tsc e build ok. Falta aplicar as migrações 0031 a 0034 em produção e conferir os fluxos reais depois disso |
 
 Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migrations/LEIA-ME.md). O responsável informou a 0030 aplicada em produção (não verificado por quem registrou).
