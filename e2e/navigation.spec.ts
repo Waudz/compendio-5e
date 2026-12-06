@@ -79,7 +79,7 @@ test('finalizar combate preserva encontros preparados para reutilização', asyn
   await encontro.getByRole('form', { name: 'Adicionar participante a Emboscada de teste' }).getByLabel('Nome').fill('Goblin');
   await encontro.getByRole('button', { name: 'Adicionar criatura', exact: true }).click();
   await page.getByRole('button',{name:(page.viewportSize()?.width??1440)<=700?'Voltar':'Voltar na aba',exact:true}).click();
-  await page.getByRole('region', { name: 'Encontro Emboscada de teste' }).getByRole('button', { name: 'Enviar para a Iniciativa' }).click();
+  await page.getByRole('region', { name: 'Encontro Emboscada de teste' }).getByRole('button', { name: 'Ações de Emboscada de teste', exact: true }).click(); await page.getByRole('menuitem', { name: 'Enviar para a Iniciativa', exact: true }).click();
   await navigate(page, 'Iniciativa');
   await expect(page.getByRole('group', { name: 'Combatentes' }).getByText('Goblin', { exact: true })).toBeVisible();
   page.once('dialog', dialog => dialog.accept());

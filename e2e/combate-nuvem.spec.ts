@@ -22,7 +22,7 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   await expect(cartao.getByText(/Bestiário · PV 7/)).toBeVisible();
   await expect(cartao.getByRole('button', { name: 'Voltar à lista de encontros' })).toHaveCount(0);   // o retorno é o do cabeçalho
   await page.getByRole('button', { name: /^Voltar( na aba)?$/ }).click();
-  await page.getByRole('region', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Enviar para a Iniciativa', exact: true }).click();
+  await page.getByRole('region', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Ações de Emboscada na estrada', exact: true }).click(); await page.getByRole('menuitem', { name: 'Enviar para a Iniciativa', exact: true }).click();
   await expect(page.getByText(/foi enviado para a Iniciativa/)).toBeVisible();
   // 2. conduz o combate
   await navigate(page, 'Iniciativa');
@@ -68,7 +68,7 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   await expect(page.getByText('Nenhum combatente ainda')).toBeVisible();
   await navigate(page, 'Encontros');
   await expect(page.getByRole('region', { name: 'Encontro Emboscada na estrada' })).toBeVisible();
-  await page.getByRole('region', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Enviar para a Iniciativa', exact: true }).click();
+  await page.getByRole('region', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Ações de Emboscada na estrada', exact: true }).click(); await page.getByRole('menuitem', { name: 'Enviar para a Iniciativa', exact: true }).click();
   await navigate(page, 'Iniciativa');
   await expect(page.getByRole('group', { name: 'Combatentes' }).getByText('Goblin', { exact: true })).toBeVisible();
   await expect(page.getByText('Rodada 1', { exact: true })).toBeVisible();

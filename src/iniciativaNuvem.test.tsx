@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { abrirAvulso, abrirBusca, abrirEncontro, marcarCondicao, removerCombatente } from "../tests/combate-ui";
+import { abrirAvulso, abrirBusca, abrirEncontro, marcarCondicao, removerCombatente, criarEncontro } from "../tests/combate-ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Encontro, EstadoCombate } from "./combate";
@@ -150,35 +150,36 @@ describe("Encontros na nuvem", () => {
   it("cria, edita, duplica, salva no servidor e envia ao combate sem apagar o encontro", async () => {
     const { combate, encontros } = montar(<EncontrosPanel/>);
     expect(await screen.findByText("Nenhum encontro preparado")).toBeTruthy();
-    preencher("Nome do encontro", "Emboscada"); fireEvent.click(screen.getByRole("button", { name: /Criar encontro/ }));
+    criarEncontro("Emboscada");
     const cartao = await screen.findByRole("region", { name: "Página do encontro Emboscada" });
-    fireEvent.change(within(cartao).getByLabelText("Nome"), { target: { value: "Goblin" } }); fireEvent.change(within(cartao).getByLabelText("Quantidade"), { target: { value: "2" } });
-    fireEvent.click(within(cartao).getByRole("button", { name: "Adicionar criatura" }));
+    fireEvent.click(within(cartao).getByRole("button", { name: "Adicionar criatura" })); const dlg = screen.getByRole("dialog", { name: "Adicionar criatura" }); fireEvent.click(within(dlg).getByRole("tab", { name: "Criatura avulsa" }));
+    fireEvent.change(within(dlg).getByLabelText("Nome"), { target: { value: "Goblin" } }); fireEvent.change(within(dlg).getByLabelText("Quantidade"), { target: { value: "2" } });
+    fireEvent.click(within(dlg).getByRole("button", { name: "Adicionar criatura" }));
     await waitFor(() => expect(encontros.s.linhas.get("c1")?.valor[0].participantes).toMatchObject([{ nome: "Goblin 1", quantidade: 1 }, { nome: "Goblin 2", quantidade: 1 }]));
     fireEvent.click(screen.getByRole("button", { name: /Voltar à lista/ }));
-    fireEvent.click(within(await screen.findByRole("region", { name: "Encontro Emboscada" })).getByRole("button", { name: "Duplicar encontro Emboscada" }));
+    fireEvent.click(within(await screen.findByRole("region", { name: "Encontro Emboscada" })).getByRole("button", { name: "Ações de Emboscada" })); fireEvent.click(screen.getByRole("menuitem", { name: "Duplicar" }));
     await screen.findByRole("region", { name: "Encontro Emboscada (cópia)" });
     fireEvent.click(screen.getByRole("button", { name: "Abrir encontro Emboscada" }));
     const pagina = await screen.findByRole("region", { name: "Página do encontro Emboscada" });
     fireEvent.click(within(pagina).getByRole("button", { name: "Renomear encontro Emboscada" })); fireEvent.change(within(pagina).getByLabelText("Novo nome"), { target: { value: "Ruínas" } }); fireEvent.click(within(pagina).getByRole("button", { name: "Salvar nome" }));
     fireEvent.click(screen.getByRole("button", { name: /Voltar à lista/ }));
-    fireEvent.click(within(await screen.findByRole("region", { name: "Encontro Ruínas" })).getByRole("button", { name: /Enviar para a Iniciativa/ }));
+    fireEvent.click(within(await screen.findByRole("region", { name: "Encontro Ruínas" })).getByRole("button", { name: "Ações de Ruínas" })); fireEvent.click(screen.getByRole("menuitem", { name: "Enviar para a Iniciativa" }));
     expect(await screen.findByText(/foi enviado para a Iniciativa/)).toBeTruthy();
     expect(combate.s.linhas.get("c1")?.valor.combatentes.map(c => c.nome).sort()).toEqual(["Goblin 1", "Goblin 2"]);
     expect(encontros.s.linhas.get("c1")?.valor.map(e => e.nome)).toEqual(["Ruínas", "Emboscada (cópia)"]);   // o encontro original segue salvo
   });
   it("adiciona monstro do Bestiário ao encontro com PV e referência", async () => {
     const { encontros } = montar(<EncontrosPanel/>); await screen.findByText("Nenhum encontro preparado");
-    preencher("Nome do encontro", "Covil"); fireEvent.click(screen.getByRole("button", { name: /Criar encontro/ }));
+    criarEncontro("Covil");
     const cartao = await screen.findByRole("region", { name: "Página do encontro Covil" });
-    fireEvent.click(within(cartao).getByText("Adicionar do Bestiário")); fireEvent.change(await within(cartao).findByLabelText("Buscar monstro"), { target: { value: "ogro" } });
-    fireEvent.click(await within(cartao).findByRole("button", { name: /Adicionar Ogro do Bestiário/ }));
+    fireEvent.click(within(cartao).getByRole("button", { name: "Adicionar criatura" })); const dlg = screen.getByRole("dialog", { name: "Adicionar criatura" }); fireEvent.change(await within(dlg).findByLabelText("Buscar monstro"), { target: { value: "ogro" } });
+    fireEvent.click(await within(screen.getByRole("dialog", { name: "Adicionar criatura" })).findByRole("button", { name: /Adicionar Ogro do Bestiário/ }));
     await waitFor(() => expect(encontros.s.linhas.get("c1")?.valor[0].participantes[0]).toMatchObject({ ref: { tipo: "monstro", id: "ogre" }, pv: 59 }));
   });
   it("conflito e queda de conexão aparecem também nos encontros", async () => {
     const encontros = servidor<Encontro[]>([]); encontros.s.falhas = 1;
     montar(<EncontrosPanel/>, undefined, encontros); await screen.findByText("Nenhum encontro preparado");
-    preencher("Nome do encontro", "A"); fireEvent.click(screen.getByRole("button", { name: /Criar encontro/ }));
+    criarEncontro("A");
     expect(await screen.findByText(/Sem conexão com o servidor/)).toBeTruthy();
     await waitFor(() => expect(encontros.s.linhas.get("c1")?.valor[0].nome).toBe("A"), { timeout: 4000 });
   });

@@ -1,6 +1,6 @@
 // Criaturas de um encontro: cada uma é um indivíduo (id, nome, PV, CA, loot, notas). Cartão compacto com menu, seleção em lote
 // e envio à Iniciativa com os modificadores. Só edita o próprio encontro; o Bestiário nunca é alterado.
-import { Copy, Dices, FileText, Gift, Pencil, Split, Swords, Trash2 } from "lucide-react";
+import { Copy, Dices, FileText, Gift, Pencil, Plus, Split, Swords, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { adicionarCriaturas, adicionarParticipante, duplicarParticipante, editarParticipante, editarVarios, instanciasParaEnviar, lootEmVarios, removerParticipante, removerVarios, rolarD20, separarGrupo, textoRolagem, type Encontro, type ParticipanteEncontro, type RefCombate } from "./combate";
 import { monstroPorId } from "./catalogue/contratos";
@@ -122,6 +122,7 @@ function Cartao({ enc, p, marcada, onMarcar, salvar, abrirDialogo }: { enc: Enco
 export function CriaturasEncontro({ enc, salvar, enviar }: { enc: Encontro; salvar: Salvar; enviar: (e: Encontro) => void }) {
   const [marcadas, setMarcadas] = useState<string[]>([]), [dialogo, setDialogo] = useState<Dialogo>(null);
   const [nome, setNome] = useState(""), [qtd, setQtd] = useState("1"), [pv, setPv] = useState(""), [ca, setCa] = useState(""), [quantidadeBestiario, setQuantidadeBestiario] = useState("1");
+  const [adicionando, setAdicionando] = useState(false), [origem, setOrigem] = useState<"Bestiário" | "NPC com ficha" | "Criatura avulsa">("Bestiário");
   const existentes = marcadas.filter(id => enc.participantes.some(p => p.id === id));
   const marcar = (id: string, v: boolean) => setMarcadas(a => (v ? [...new Set([...a, id])] : a.filter(x => x !== id)));
   const adicionarMonstro = (m: Monstro) => salvar(adicionarCriaturas(enc, { nome: m.nome, pv: m.pv, ca: m.ca, ref: { tipo: "monstro", id: m.id } as RefCombate }, numero(quantidadeBestiario) ?? 1));
@@ -145,18 +146,21 @@ export function CriaturasEncontro({ enc, salvar, enviar }: { enc: Encontro; salv
     </div>}
     {enc.participantes.length === 0 ? <p className="muted">Sem criaturas. Adicione do Bestiário ou crie uma avulsa abaixo (um encontro também pode não ter combate).</p>
       : <ul className="enc-criaturas">{enc.participantes.map(p => <Cartao key={p.id} enc={enc} p={p} marcada={marcadas.includes(p.id)} onMarcar={v => marcar(p.id, v)} salvar={salvar} abrirDialogo={setDialogo}/>)}</ul>}
-    <div className="enc-adicionar">
-      <label className="enc-qtd-criacao">Quantidade ao criar<input type="number" min={1} max={50} inputMode="numeric" value={quantidadeBestiario} onChange={e => setQuantidadeBestiario(e.target.value)}/></label>
-      <SeletorMonstro rotulo="Adicionar do Bestiário" onEscolher={adicionarMonstro}/>
-      <SeletorNpc onEscolher={adicionarNpc}/>
-    </div>
-    <form className="ini-form" aria-label={`Adicionar participante a ${enc.nome}`} onSubmit={e => { e.preventDefault(); salvar(adicionarCriaturas(enc, { nome, pv: numero(pv), ca: numero(ca) }, numero(qtd) ?? 1)); setNome(""); setQtd("1"); setPv(""); setCa(""); }}>
-      <label>Nome<input value={nome} onChange={e => setNome(e.target.value)} required maxLength={60}/></label>
-      <label>Quantidade<input inputMode="numeric" value={qtd} onChange={e => setQtd(e.target.value)}/></label>
-      <label>PV de cada (opcional)<input inputMode="numeric" value={pv} onChange={e => setPv(e.target.value)}/></label>
-      <label>CA (opcional)<input inputMode="numeric" value={ca} onChange={e => setCa(e.target.value)}/></label>
-      <button type="submit" className="btn-secondary">Adicionar criatura</button>
-    </form>
+    <div className="enc-adicionar"><button type="button" className="btn-secondary" onClick={() => setAdicionando(true)}><Plus size={15} aria-hidden="true"/> Adicionar criatura</button></div>
+    {adicionando && <Modal titulo="Adicionar criatura" onFechar={() => setAdicionando(false)} largura={560}>
+      <div className="ini-fontes" role="tablist" aria-label="Origem da criatura">
+        {(["Bestiário", "NPC com ficha", "Criatura avulsa"] as const).map(o => <button key={o} type="button" role="tab" aria-selected={origem === o} className={origem === o ? "btn-secondary selecionado" : "btn-secondary"} onClick={() => setOrigem(o)}>{o}</button>)}</div>
+      {origem === "Bestiário" && <><label className="enc-qtd-criacao">Quantidade<input type="number" min={1} max={50} inputMode="numeric" value={quantidadeBestiario} onChange={e => setQuantidadeBestiario(e.target.value)}/></label>
+        <SeletorMonstro rotulo="Bestiário" onEscolher={m => { adicionarMonstro(m); setAdicionando(false); }}/></>}
+      {origem === "NPC com ficha" && <SeletorNpc onEscolher={n => { adicionarNpc(n); setAdicionando(false); }}/>}
+      {origem === "Criatura avulsa" && <form className="ini-form" aria-label={`Adicionar participante a ${enc.nome}`} onSubmit={e => { e.preventDefault(); salvar(adicionarCriaturas(enc, { nome, pv: numero(pv), ca: numero(ca) }, numero(qtd) ?? 1)); setNome(""); setQtd("1"); setPv(""); setCa(""); setAdicionando(false); }}>
+        <label>Nome<input value={nome} onChange={e => setNome(e.target.value)} required maxLength={60}/></label>
+        <label>Quantidade<input inputMode="numeric" value={qtd} onChange={e => setQtd(e.target.value)}/></label>
+        <label>PV de cada (opcional)<input inputMode="numeric" value={pv} onChange={e => setPv(e.target.value)}/></label>
+        <label>CA (opcional)<input inputMode="numeric" value={ca} onChange={e => setCa(e.target.value)}/></label>
+        <button type="submit" className="btn-primary">Adicionar criatura</button>
+      </form>}
+    </Modal>}
     {dialogo?.tipo === "editar" && alvo && <EditarCriatura enc={enc} p={alvo} salvar={salvar} onFechar={() => setDialogo(null)}/>}
     {dialogo?.tipo === "loot" && alvo && <LootDaCriatura enc={enc} p={alvo} salvar={salvar} onFechar={() => setDialogo(null)}/>}
     {dialogo?.tipo === "lote-pv" && <LoteDePv enc={enc} ids={dialogo.ids} salvar={salvar} onFechar={() => setDialogo(null)}/>}

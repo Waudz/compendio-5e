@@ -32,7 +32,7 @@ function EstadoEncontro({ enc, salvar, sincronizar, duplicarAtual }: { enc: Enco
 export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincronizar, duplicarAtual, coleta }: { coleta?: Omit<ColetaNoEncontro, "encontroId">; enc: Encontro; salvar: (e: Encontro) => void; voltar: () => void; enviar: (e: Encontro) => void; sincronizar: () => void; duplicarAtual: () => void }) {
   const raiz=useRef<HTMLElement>(null);const temCabecalho=useRetornoLocal(voltar,raiz);
   const salvar = (e: Encontro) => salvarBruto(normalizarLoot(e));   // mantém o loot do estado atual em dia com a configuração
-  const [renomeando, setRenomeando] = useState(false), [novoNome, setNovoNome] = useState(enc.nome);
+  const [renomeando, setRenomeando] = useState(enc.nome === "Novo encontro"), [novoNome, setNovoNome] = useState(enc.nome);   // recém-criado: já pede o nome
   return <section ref={raiz} className="enc-pagina" aria-label={`Página do encontro ${enc.nome}`}>
     {!temCabecalho&&<button className="btn-link" onClick={voltar}><ArrowLeft size={14} aria-hidden="true"/> Voltar à lista de encontros</button>}
     {renomeando

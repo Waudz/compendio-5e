@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { abrirAvulso, removerCombatente } from "../tests/combate-ui";
+import { abrirAvulso, removerCombatente, criarEncontro } from "../tests/combate-ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
@@ -51,13 +51,14 @@ describe("tela Iniciativa", () => {
 describe("tela Encontros", () => {
   it("estado vazio, cria encontro, adiciona participante e envia para a Iniciativa", async () => {
     render(<EncontrosPanel/>); expect(await screen.findByText("Nenhum encontro preparado")).toBeTruthy();
-    preencher("Nome do encontro", "Emboscada"); fireEvent.click(screen.getByRole("button", { name: /Criar encontro/ }));
+    criarEncontro("Emboscada");
     const cartao = await screen.findByRole("region", { name: "Página do encontro Emboscada" });
-    fireEvent.change(within(cartao).getByLabelText("Nome"), { target: { value: "Goblin" } }); fireEvent.change(within(cartao).getByLabelText("Quantidade"), { target: { value: "2" } });
-    fireEvent.change(within(cartao).getByLabelText("PV de cada (opcional)"), { target: { value: "7" } }); fireEvent.click(within(cartao).getByRole("button", { name: "Adicionar criatura" }));
+    fireEvent.click(within(cartao).getByRole("button", { name: "Adicionar criatura" })); const dlg = screen.getByRole("dialog", { name: "Adicionar criatura" }); fireEvent.click(within(dlg).getByRole("tab", { name: "Criatura avulsa" }));
+    fireEvent.change(within(dlg).getByLabelText("Nome"), { target: { value: "Goblin" } }); fireEvent.change(within(dlg).getByLabelText("Quantidade"), { target: { value: "2" } });
+    fireEvent.change(within(dlg).getByLabelText("PV de cada (opcional)"), { target: { value: "7" } }); fireEvent.click(within(dlg).getByRole("button", { name: "Adicionar criatura" }));
     expect(within(cartao).getAllByText(/Avulsa · PV 7/)).toHaveLength(2); expect(within(cartao).getByLabelText("Selecionar Goblin 2")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Voltar à lista/ }));
-    fireEvent.click(within(screen.getByRole("region", { name: "Encontro Emboscada" })).getByRole("button", { name: /Enviar para a Iniciativa/ })); expect(await screen.findByText(/foi enviado para a Iniciativa/)).toBeTruthy();
+    fireEvent.click(within(screen.getByRole("region", { name: "Encontro Emboscada" })).getByRole("button", { name: "Ações de Emboscada" })); fireEvent.click(screen.getByRole("menuitem", { name: "Enviar para a Iniciativa" })); expect(await screen.findByText(/foi enviado para a Iniciativa/)).toBeTruthy();
     cleanup(); render(<IniciativaPanel/>); await waitFor(() => expect(screen.getByText("Goblin 1", { selector: "strong" })).toBeTruthy()); expect(screen.getByText("Goblin 2", { selector: "strong" })).toBeTruthy();
   });
   it("encontro persiste ao remontar e armazenamento corrompido mostra erro com nova tentativa", async () => {
@@ -124,14 +125,13 @@ describe("falha de gravação sem perda da edição em tela", () => {
   it("mantém encontro editado e permite repetir a gravação", async () => {
     render(<EncontrosPanel/>); await screen.findByText("Nenhum encontro preparado");
     const gravacao = vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => { throw new Error("bloqueado"); });
-    preencher("Nome do encontro", "Ruínas preservadas");
-    fireEvent.click(screen.getByRole("button", { name: /Criar encontro/ }));
-    expect(screen.getByRole("region", { name: "Página do encontro Ruínas preservadas" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Novo encontro/ }));
+    expect(screen.getByRole("region", { name: "Página do encontro Novo encontro" })).toBeTruthy();
     const alerta = screen.getByRole("alert");
     gravacao.mockRestore();
     fireEvent.click(within(alerta).getByRole("button", { name: "Tentar de novo" }));
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
-    expect(JSON.parse(localStorage.getItem("compendio5e:encontros:u1:c1")!)[0].nome).toBe("Ruínas preservadas");
+    expect(JSON.parse(localStorage.getItem("compendio5e:encontros:u1:c1")!)[0].nome).toBe("Novo encontro");
   });
 });
 

@@ -1,6 +1,8 @@
 import { Copy, FolderOpen, Plus, Swords, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Aviso } from "./Diario";
+import { MenuDeAcoes } from "./ui/MenuDeAcoes";
+import "./anotacoes.css";
 import { useUnsavedGuard } from "./unsaved";
 import { chaveCombate, chaveEncontros, duplicarEncontro, enviarParaCombate, lerCombate, lerEncontros, novoId, type Encontro, type EstadoCombate } from "./combate";
 import { EncontroPagina } from "./EncontroPagina";
@@ -35,7 +37,7 @@ export function EncontrosPanel() {
   const loja = useLojaEncontros(userId, campaignId, podeGerenciar, nuvem);
   const { estado, aplicar } = loja;
   useUnsavedGuard("secao:encontros", loja.sujo, loja.salvar);
-  const [nome, setNome] = useState(""), [aviso, setAviso] = useState<string | null>(null), [abertoId, setAbertoId] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null), [abertoId, setAbertoId] = useState<string | null>(null);
   if (!userId || !campaignId) return <SemCampanha titulo="Encontros"/>;
   if (!podeGerenciar) return <AcessoRestrito titulo="Encontros"/>;
   const lista = estado.status === "pronto" ? estado.valor : null;
@@ -75,13 +77,10 @@ export function EncontrosPanel() {
     {aviso && <div className="notice" role="status">{aviso}</div>}
     {estado.status === "pronto" && !nuvem && estado.falhaGravacao && <Aviso erro t="Não foi possível salvar os encontros. As alterações continuam nesta tela; tente salvar novamente antes de sair." onRetry={loja.tentar}/>}
     {lista && <>
-      <ModoArmazenamento nuvem={loja.nuvem} sync={loja.sync} mensagem={loja.mensagem} o="os encontros" onTentar={loja.tentar} onRecarregar={() => void loja.recarregar()} dados={lista} arquivo="encontros-nuvem"/>
+      {(!loja.nuvem || loja.sync === "falha" || loja.sync === "conflito" || loja.sync === "permissao") && <ModoArmazenamento nuvem={loja.nuvem} sync={loja.sync} mensagem={loja.mensagem} o="os encontros" onTentar={loja.tentar} onRecarregar={() => void loja.recarregar()} dados={lista} arquivo="encontros-nuvem"/>}
       {loja.nuvem && <BackupLocal chave={chaveEncontros(userId, campaignId)} rotulo="encontros"/>}
       {aberto ? <EncontroPagina coleta={loja.coleta} enc={aberto} salvar={n => aplicar(l => l.map(x => (x.id === aberto.id ? n : x)))} voltar={() => setAbertoId(null)} enviar={e => void enviar(e)} sincronizar={() => void sincronizar(aberto)} duplicarAtual={() => duplicarAtual(aberto)}/> : <>
-      <form className="ini-form" aria-label="Novo encontro" onSubmit={e => { e.preventDefault(); if (nome.trim()) { const n = nome.trim(); const novo = { id: novoId(), nome: n, participantes: [] }; aplicar(l => [...l, novo]); setAbertoId(novo.id); setNome(""); } }}>
-        <label>Nome do encontro<input value={nome} onChange={e => setNome(e.target.value)} required maxLength={80}/></label>
-        <button type="submit" className="btn-secondary"><Plus size={15} aria-hidden="true"/> Criar encontro</button>
-      </form>
+      <div className="row-between"><span/><button type="button" className="btn-primary" onClick={() => { const novo = { id: novoId(), nome: "Novo encontro", participantes: [] }; aplicar(l => [...l, novo]); setAbertoId(novo.id); }}><Plus size={15} aria-hidden="true"/> Novo encontro</button></div>
       {lista.length === 0
         ? <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum encontro preparado</strong><span>Crie um encontro, liste quem participa (do Bestiário ou digitando nome, quantidade e PV) e envie para a Iniciativa na hora do combate.</span></div>
         : lista.map(enc => <Cartao key={enc.id} enc={enc} abrir={() => setAbertoId(enc.id)}
@@ -91,18 +90,18 @@ export function EncontrosPanel() {
     </>}
   </div>;
 }
-/** Cartão resumido da lista: abrir a página, enviar tudo, duplicar e excluir. A edição fica na página do encontro. */
+/** Cartão da lista: clicar abre o encontro; as demais ações ficam nas reticências. */
 function Cartao({ enc, abrir, excluir, enviar, duplicar }: { enc: Encontro; abrir: () => void; excluir: () => void; enviar: () => void; duplicar: () => void }) {
   const total = enc.participantes.reduce((s, p) => s + p.quantidade, 0);
-  return <section className="ini-cartao" aria-label={`Encontro ${enc.nome}`}>
-    <h2>{enc.nome} <span className="enc-estado" data-estado={estadoDe(enc)}>{ROTULO_ESTADO[estadoDe(enc)]}</span></h2>
-    {enc.descricao && <p className="enc-resumo">{enc.descricao}</p>}
-    <p className="muted">{enc.participantes.length === 0 ? "Sem criaturas" : `${enc.participantes.length} tipo(s) de criatura, ${total} no total: ${enc.participantes.slice(0, 4).map(p => `${p.quantidade}× ${p.nome}`).join(", ")}${enc.participantes.length > 4 ? "…" : ""}`}</p>
-    <div className="ini-barra">
-      <button className="btn-secondary" onClick={abrir} aria-label={`Abrir encontro ${enc.nome}`}><FolderOpen size={15} aria-hidden="true"/> Abrir</button>
-      <button className="btn-secondary" onClick={enviar} disabled={!enc.participantes.length}><Swords size={15} aria-hidden="true"/> Enviar para a Iniciativa</button>
-      <button className="btn-secondary" onClick={duplicar} aria-label={`Duplicar encontro ${enc.nome}`}><Copy size={15} aria-hidden="true"/> Duplicar</button>
-      <button className="btn-secondary" onClick={excluir}><Trash2 size={15} aria-hidden="true"/> Excluir encontro</button>
-    </div>
+  return <section className="registro-linha ini-cartao-linha" aria-label={`Encontro ${enc.nome}`}>
+    <button type="button" className="registro-item" onClick={abrir} aria-label={`Abrir encontro ${enc.nome}`}>
+      <strong>{enc.nome} <span className="enc-estado" data-estado={estadoDe(enc)}>{ROTULO_ESTADO[estadoDe(enc)]}</span></strong>
+      <span className="muted">{enc.participantes.length === 0 ? "Sem criaturas" : `${total} criatura(s): ${enc.participantes.slice(0, 4).map(p => `${p.quantidade}× ${p.nome}`).join(", ")}${enc.participantes.length > 4 ? "…" : ""}`}</span>
+      {enc.descricao && <span className="registro-previa">{enc.descricao}</span>}</button>
+    <MenuDeAcoes rotulo={`Ações de ${enc.nome}`} acoes={[
+      { rotulo: "Abrir", icone: FolderOpen, acao: abrir },
+      { rotulo: "Enviar para a Iniciativa", icone: Swords, acao: enviar, desabilitada: !enc.participantes.length },
+      { rotulo: "Duplicar", icone: Copy, acao: duplicar },
+      { rotulo: "Excluir encontro", icone: Trash2, perigo: true, separa: true, acao: excluir }]}/>
   </section>;
 }

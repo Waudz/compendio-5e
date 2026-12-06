@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // Encontros (entrega 2): lista + página na mesma aba, descrição, edição individual de criaturas, compatibilidade dos dados salvos.
+import { criarEncontro } from "../tests/combate-ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { adicionarParticipante, chaveCombate, chaveEncontros, definirDescricao, duplicarEncontro, editarParticipante, lerEncontros, type Encontro } from "./combate";
@@ -73,11 +74,10 @@ describe("tela Encontros: lista e página", () => {
   });
   it("monstro do Bestiário entra como cópia com PV, CA e referência; editar não toca o catálogo", async () => {
     render(<EncontrosPanel/>); await screen.findByText("Nenhum encontro preparado");
-    fireEvent.change(within(screen.getByRole("form", { name: "Novo encontro" })).getByLabelText("Nome do encontro"), { target: { value: "Toca" } });
-    fireEvent.click(screen.getByRole("button", { name: /Criar encontro/ }));
+    criarEncontro("Toca");
     const pagina = await screen.findByRole("region", { name: "Página do encontro Toca" });   // criar já abre a página
-    fireEvent.click(within(pagina).getByText("Adicionar do Bestiário")); fireEvent.change(await within(pagina).findByLabelText("Buscar monstro"), { target: { value: "ogro" } });
-    fireEvent.click(await within(pagina).findByRole("button", { name: /Adicionar Ogro do Bestiário/ }));
+    fireEvent.click(within(pagina).getByRole("button", { name: "Adicionar criatura" })); const dlg = screen.getByRole("dialog", { name: "Adicionar criatura" }); fireEvent.change(await within(dlg).findByLabelText("Buscar monstro"), { target: { value: "ogro" } });
+    fireEvent.click(await within(screen.getByRole("dialog", { name: "Adicionar criatura" })).findByRole("button", { name: /Adicionar Ogro do Bestiário/ }));
     const guardado = () => JSON.parse(localStorage.getItem(chaveEncontros("u1", "c1"))!)[0] as Encontro;
     await waitFor(() => expect(guardado().participantes[0]).toMatchObject({ ref: { tipo: "monstro", id: "ogre" }, pv: 59, ca: 11 }));
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Ogro" })); fireEvent.click(screen.getByRole("menuitem", { name: "Editar criatura" }));
