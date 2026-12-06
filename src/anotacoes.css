@@ -5,3 +5,11 @@
 .nota-titulo { width: 100%; box-sizing: border-box; font-size: 20px; font-weight: 700; }
 .leitura-confortavel { max-width: 70ch; font-size: 16px; line-height: 1.65; overflow-wrap: anywhere; }
 .leitura-confortavel p { white-space: pre-wrap; margin: 0 0 .75em; }
+
+/* campos da lista e da anotação: mesmo visual dos demais campos do aplicativo */
+:is(.anotacoes, .diario) :is(input:not([type=checkbox]):not([type=radio]), select) { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; font: inherit; box-sizing: border-box; padding: 8px 10px; }
+:is(.anotacoes, .diario) :is(input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.anotacoes-busca { display: block; margin-top: 12px; }
+.diario > .row:not(.row-between) { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.diario > .row .anotacoes-busca { flex: 1; margin-top: 0; }
+.nota-titulo { margin-top: 8px; margin-bottom: 10px; }

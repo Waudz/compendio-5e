@@ -140,6 +140,7 @@ export function CriaturasEncontro({ enc, salvar, enviar }: { enc: Encontro; salv
         <button type="button" className="btn-secondary danger" onClick={() => { if (window.confirm(`Remover ${existentes.length} criatura(s) de ${enc.nome}?`)) { salvar(removerVarios(enc, existentes)); setMarcadas([]); } }}>Remover</button>
         <button type="button" className="btn-primary" onClick={() => setDialogo({ tipo: "enviar", ids: existentes })}><Swords size={14} aria-hidden="true"/> Enviar à Iniciativa</button>
       </>}
+      {!enc.atual && enc.participantes.some(p => p.quantidade > 1) && <button type="button" className="btn-secondary" onClick={() => { let r = enc; for (const p of enc.participantes) r = separarGrupo(r, p.id); if (r !== enc) salvar(r); }}><Split size={14} aria-hidden="true"/> Separar todos os grupos</button>}
       {existentes.length === 0 && <button type="button" className="btn-secondary" onClick={() => setDialogo({ tipo: "enviar", ids: enc.participantes.map(p => p.id) })}><Swords size={14} aria-hidden="true"/> Enviar à Iniciativa</button>}
     </div>}
     {enc.participantes.length === 0 ? <p className="muted">Sem criaturas. Adicione do Bestiário ou crie uma avulsa abaixo (um encontro também pode não ter combate).</p>
