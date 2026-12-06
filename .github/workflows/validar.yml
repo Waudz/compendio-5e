@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
@@ -40,6 +41,18 @@ jobs:
       - name: Build oficial sem modo experimental
         if: needs.impacto.outputs.nivel != 'quick'
         run: node scripts/check-build-oficial.mjs
+      # Em PR: governança sempre, mais os testes ligados aos arquivos alterados; qualquer mudança no banco roda todos os testes de banco.
+      - name: Testes do que o PR alterou
+        if: needs.impacto.outputs.nivel != 'quick' && github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          npx vitest run tests/
+          npx vitest run src --changed "$BASE" --passWithNoTests
+          if git diff --name-only "$BASE...HEAD" | grep -qE '^(supabase/|docs/ENCICLOPEDIA-|package(-lock)?\.json)'; then
+            npx vitest run supabase/
+          fi
+      # Fora de PR (main, publicação, agendamento e execução manual): suíte completa.
       - name: Executar testes
-        if: needs.impacto.outputs.nivel != 'quick'
+        if: needs.impacto.outputs.nivel != 'quick' && github.event_name != 'pull_request'
         run: npm test

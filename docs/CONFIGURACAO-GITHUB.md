@@ -1,6 +1,6 @@
 # Configuração do GitHub — o que está no repositório e o que só o dono pode ligar
 
-> Complementa `docs/PROPOSTA-FLUXO-GITHUB.md` (PR #30). Este documento descreve **o que foi implementado** em arquivos e o **procedimento manual** para o que depende de configuração administrativa. **Nenhuma configuração administrativa foi alterada** por este PR.
+> Este documento descreve **o que foi implementado** em arquivos e o **procedimento manual** para o que depende de configuração administrativa. **Nenhuma configuração administrativa foi alterada** por este PR.
 
 ## 1. Já no repositório (arquivos)
 | Arquivo | Efeito |

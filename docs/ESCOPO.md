@@ -1,0 +1,100 @@
+# Escopo do Compêndio 5e 2.0
+
+Fonte de verdade de produto. Atualizada em **05/12/2026**. Lançamento: **12/12/2026**. Decisões anteriores incompatíveis estão substituídas; o texto antigo fica no histórico do Git. Aqui está o que foi **decidido**; o estado de implementação está na seção 9. Como o sistema é construído: [ARQUITETURA.md](ARQUITETURA.md).
+
+## 1. Objetivo e limites
+
+Mestrar uma sessão completa de D&D 5e (regras de 2014) no Compêndio. Priorizar o essencial, estabilidade, integração e reuso. Evitar retrabalho, testes excessivos, PRs pequenos e implementações paralelas. Interface em pt-BR, ícones SVG (sem emojis), vocabulário: salvaguarda, círculo, metros. O Compêndio 1.0 (`rastreador-dnd`) não é alterado.
+
+**Fora desta versão:** mapas interativos, automações avançadas, quadro infinito, Assimilação RPG, economia simulada (reabastecimento, carrinho, lucro), pastas/etiquetas/coleções/subpáginas nas anotações, segunda Enciclopédia. A substituição do AFFiNE foi abandonada.
+
+## 2. Funcionalidades existentes
+
+Campanhas com mestre e jogadores; criação, evolução e edição de personagens; fichas; inventário, moedas, sintonização e identificação por exemplar; catálogo de itens, magias, regras e bestiário SRD; NPCs (com ou sem ficha); locais e organizações; documentos físicos; conhecimento revelado pelo mestre; Diário; anotações; encontros preparados; Iniciativa (só do mestre); loot com entrega atômica; vínculos e referências `@`; navegação por abas com até dois grupos no desktop.
+
+## 3. Regras permanentes
+
+- **Privacidade e isolamento:** nada atravessa campanhas; a barreira é o servidor (RLS e funções), nunca a interface. A ficha é privada (dono e mestre); os demais veem só a identidade publicada. Jogadores nunca recebem estatísticas de monstros nem anotações privadas do mestre.
+- **Integridade:** entregas, transferências, consumos e vendas são atômicos e idempotentes; itens não se duplicam; dados existentes não são apagados.
+- **Itens:** o catálogo oficial é consultável e adicionável pelos jogadores (identificado). Entrega e loot de item mágico começam não identificados, salvo escolha do mestre; o próprio dono identifica. Transferência preserva o estado. Bônus automático só em Arma, Armadura e Munição +1/+2/+3. Limite de três sintonizados.
+- **Iniciativa:** exclusiva do mestre. PV e condições têm uma única fonte (a ficha). 0 PV não é morte; a morte é confirmada pelo mestre.
+- **Ciclo de vida:** o jogador renuncia ao controle e o mestre decide; só a exclusão definitiva apaga. Uma identidade por NPC e por personagem.
+- **Navegação:** clique substitui a página da aba, com histórico; contexto abre em nova aba ou no outro grupo; no celular a página ocupa a tela. Operação sem suporte no banco aparece desabilitada e explicada.
+
+## 4. Identidade, ficha, itens e consumíveis (PR 1)
+
+**Identidade**
+- Campos organizados por finalidade, sem blocos grandes "público" e "privado"; ocupação, naturalidade e residência próximos (mesma linha no desktop). Mesma organização na leitura e na edição.
+- Ícones discretos de olho e cadeado indicam a visibilidade. Configuráveis por campo: Descrição, Ocupação, Naturalidade, Residência. Sempre privados: História pessoal, Vínculos pessoais, Observações privadas.
+- Nome, alcunha, retrato, raça, classe e nível mantêm as regras atuais. Registros existentes não mudam de visibilidade sozinhos.
+- Os outros jogadores veem só os campos públicos, sem cadeados nem menção a campos privados.
+- Botão "Editar identidade" posicionado no cabeçalho. Sem avisos persistentes de "personagem salvo"; indicação discreta de salvamento.
+- Não há campo de "nome verdadeiro secreto" (pode ir na história privada).
+
+**Descrições de itens:** parágrafos e separação lógica, preservando as regras na íntegra; a mesma descrição no catálogo, inventário, entrega e loot.
+
+**Consumíveis:** em fórmulas com dados e modificador, o jogador informa a soma dos dados; o sistema soma o modificador e mostra o total (2d4+2: informa 2 a 8). A cura efetiva respeita o PV máximo.
+
+**Curar outro personagem:** usa o consumível sobre outro personagem, com os seletores de destinatário e a infraestrutura de transferência; consumo e cura atômicos. Quem estava com 0 PV e recupera PV: salvaguardas contra a morte zeradas e inconsciência por 0 PV removida; demais condições (inclusive Caído) preservadas; ficha e Iniciativa atualizadas. Cura comum não ressuscita.
+
+**Confirmações:** diálogos do aplicativo no lugar das confirmações do navegador nos fluxos modificados (inclui encerrar sintonização).
+
+## 5. Documentos, imagens, Diário e Anotações (PR 2)
+
+**Imagens**
+- A janela "Imagens padrão" é substituída por galerias ligadas a itens e a tipos de documento: várias imagens, sem limite arbitrário, nome por imagem, uma padrão; adicionar, renomear, excluir, definir padrão. "Gerenciar imagens" no menu de reticências do registro; sem página própria.
+- Criar, editar e entregar permitem escolher imagem existente ou enviar nova; arquivos reutilizados.
+- A aparência pertence ao exemplar e acompanha transferências, vendas, inventários e loot. Trocar a padrão não altera exemplares personalizados. Não apagar arquivo em uso.
+- Isolamento por campanha e permissões do mestre; a galeria não revela item mágico não identificado. A imagem padrão não pisca antes da personalizada.
+
+**Documentos**
+- Tipos: Carta, Mapa, Livro, Bilhete, Diário, Documento. Os tipos não físicos antigos (Item mágico, Artefato, Objeto relevante, Pista, Rumor, Segredo) saem da interface; "Diário encontrado" passa a "Diário". Dados preservados.
+- Só **Liberado / Não liberado**: sem níveis, nome provisório, descoberta parcial, visibilidade por campo, prévia de conhecimento ou vocabulário de descoberta. O mestre libera e retira. Entregar a personagem de jogador libera para todos os jogadores; entregar a NPC não. Transferir, perder ou descartar não retira a liberação. Posse não é permissão de leitura. Anotações privadas do mestre continuam privadas. O sistema de conhecimento continua para monstros, NPCs e demais registros.
+- Editor "Editar documento": Nome, Tipo de documento, Remetente e Destinatário (se aplicável), Imagem, Conteúdo (BlockNote), Anotações privadas do mestre.
+- Leitura em área de pergaminho discreta: fundo claro, serifa legível, largura confortável, sem fontes manuscritas. Informações administrativas fora dela. Mesmo leitor no Compêndio e no inventário.
+- Menu de reticências nos cartões e na página: Editar, Liberar documento / Retirar liberação, Gerenciar posse, Excluir (mais as opções de navegação do dispositivo); sem botão Editar separado. Ações do inventário não mudam. Filtros de conhecimento viram filtros de visibilidade.
+
+**Referências `@`:** texto de exibição editável; link em negrito, mesma cor, sem sublinhado; navegação existente; registro não autorizado aparece como texto comum.
+
+**Diário**
+- Lista com busca, filtros publicado/rascunho, título, data no mundo, prévia, indicador discreto de visibilidade e reticências. Abre em leitura; o mestre edita pelas reticências; jogadores veem só os publicados.
+- Leitura confortável (sem pergaminho); BlockNote, referências e salvamento automático; publicar é separado de salvar. "Descobertas ligadas" vira "Documentos vinculados", compactos e clicáveis. Sem botões de voltar redundantes; sem textos do editor em inglês.
+
+**Anotações (mestre e jogadores, desktop e celular)**
+- Modelo das anotações pessoais do celular: lista com busca, título, prévia, data da última edição, reticências, botão nova anotação, BlockNote, salvamento automático e referências. Não abre a última automaticamente. Privadas.
+- Seções, colunas, cartões de quadro, arrastar e quadros saem da interface; código e dados são mantidos desativados (sem chave de ativação). Anotações existentes continuam acessíveis, sem duplicar nem perder.
+
+## 6. NPCs, inventários e comércio (PR 3)
+
+- NPC tem inventário com ou sem ficha. Ficha adicionável depois (em branco, Bestiário ou criador) preservando id, relações, histórico e inventário. Só NPC com ficha entra na Iniciativa.
+- Cada NPC: inventário pessoal, moedas, depósitos nomeados adicionais e estoque; depósitos ligáveis a locais. Reusar a estrutura de inventário, servindo também a recipientes de encontro.
+- Inventários, estoques e preços são só do mestre; visibilidade narrativa não dá acesso.
+- Preço unitário sugerido pelo catálogo e editável; sem preço: "A negociar".
+- O mestre vende (NPC → personagem), compra do personagem, transfere sem custo, recebe, move entre depósitos e ajusta moedas. Venda: personagem, quantidade e preço negociado; item, débito e crédito numa transação, preservando exemplar, imagem e identificação. O preço negociado não muda o do estoque. Vender não revela o NPC. Documentos seguem a regra de liberação.
+
+## 7. Encontros, criaturas e Iniciativa (PR 4)
+
+- Página direta, sem abas internas desnecessárias: cabeçalho e progresso, Criaturas, Tesouros gerais, Recipientes (os dois últimos recolhíveis).
+- Criaturas individuais (quantidade só na criação: 5 goblins → Goblin 1 a 5), cada uma com id, nome editável, PV, CA, loot, moedas, notas e estado; vínculo com o Bestiário sem alterá-lo. Dispensa "Personalizar indivíduos".
+- Cartão compacto com reticências: Abrir ficha, Editar criatura, Gerenciar loot, Duplicar, Remover; edição em diálogos.
+- Seleção múltipla com ações em lote: loot, PV/CA, duplicar, remover, enviar à Iniciativa (sem agrupamento permanente).
+- NPCs com ficha podem ser adicionados, usando o inventário real; NPC único não se duplica sozinho.
+- Enviar à Iniciativa: escolher criaturas; diálogo com participantes e modificadores; total manual, rolar um a um ou todos, ajustar antes de confirmar. Quem já está no combate não entra de novo; quem saiu e volta mantém o estado.
+- Identidade estável compartilhada: PV, condições, estado de combate, derrota, morte, inconsciência, fuga e loot restante preservados. Loot coletado atualiza o encontro, não o Bestiário; vários destinatários; sem coleta duplicada. Regras de duplicar/restaurar preservadas.
+
+## 8. Processo
+
+- Ordem: PR 1 → PR 2 → PR 3 → PR 4, cada um integrado antes do seguinte quando possível; depois estabilização final (verificações completas, fluxos de mestre e jogador, persistência, permissões, desktop/celular, migrações, publicação), sem funcionalidades novas.
+- Testes: ver ARQUITETURA.md. Ao fim de cada PR: tipos, build, testes unitários relacionados e E2E só dos fluxos alterados.
+- Autorizado pelo responsável (05/12/2026): branches, commits, PRs, integração dos PRs aprovados, migrações após verificação de segurança e documentação, sem pedir aprovação para decisões rotineiras. Nunca afirmar que algo foi integrado, publicado ou aplicado sem verificar. Nunca pedir nem gravar senha, token ou chave secreta.
+- Cada PR relata: funcionalidades, PR e commit, testes executados, migrações, situação de integração/publicação, problemas restantes e próximo passo.
+
+## 9. Estado e pendências
+
+| Etapa | Situação |
+|---|---|
+| Base até o PR #182 (instância única de ficha) | integrada na `main` |
+| PR 1 — identidade, ficha, consumíveis | em andamento |
+| PR 2, 3, 4 e estabilização | não iniciados |
+
+Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migrations/LEIA-ME.md). O responsável informou a 0030 aplicada em produção (não verificado por quem registrou).

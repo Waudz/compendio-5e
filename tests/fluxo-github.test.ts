@@ -74,8 +74,16 @@ describe("validação proporcional ao impacto", () => {
       const w = read(".github/workflows/" + f);
       expect(w, f).toContain("uses: ./.github/workflows/impacto.yml");
       expect(w, f).toContain("if: ${{ !cancelled() }}");
-      expect(w, f).not.toMatch(/nivel == 'full'|nivel == 'functional'|continue-on-error|paths-ignore|paths:\n  /);   // nada é pulado por igualdade nem por filtro de caminho
+      expect(w, f).not.toMatch(/nivel == 'full'|nivel == 'functional'|continue-on-error|paths-ignore/);
+      if (f !== "alpha-supabase.yml") expect(w, f).not.toMatch(/^\s+paths:/m);   // só a pilha Supabase isolada tem filtro de caminho
     }
+  });
+  it("filtros por área não deixam banco, RLS nem governança sem teste", () => {
+    const validar = read(".github/workflows/validar.yml");
+    expect(validar).toContain("npx vitest run tests/\n");
+    expect(validar).toMatch(/\^\(supabase\/[\s\S]*npx vitest run supabase\//);
+    expect(validar).toContain("github.event_name != 'pull_request'\n        run: npm test");
+    expect(read(".github/workflows/alpha-supabase.yml")).toContain("- 'supabase/**'");
   });
   it("E2E completo é manual, demais validações diárias e publicação preservadas", () => {
     for (const f of ["validar.yml", "alpha-supabase.yml"]) expect(read(".github/workflows/" + f), f).toContain("schedule:\n    - cron:");

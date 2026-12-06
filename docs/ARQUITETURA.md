@@ -1,0 +1,60 @@
+# Arquitetura do Compêndio 5e 2.0
+
+Referência técnica. Regras de produto: [ESCOPO.md](ESCOPO.md).
+
+## Pilha
+
+React 18, TypeScript e Vite; publicação no GitHub Pages; Supabase (Auth, Postgres com RLS, Storage, Realtime). Projeto de produção: `gwcttjlxzelzjhbuitmi`. Só a chave pública vai ao cliente. `npm run dev` com `?demo=mestre` / `?demo=jogador` usa memória do navegador (implementações `*Memoria*`), sem Supabase.
+
+## Princípio: um registro, várias visões
+
+Não criar sistemas paralelos sincronizados.
+
+- Bestiário e ficha de monstro: a mesma definição.
+- Item do catálogo e exemplares: definição única (`src/catalogue`), exemplar com estado próprio (`src/itens`, `src/ficha`).
+- Documento no Compêndio e no inventário: o mesmo registro; o exemplar físico aponta para ele.
+- NPC e ficha opcional: mesmo ID.
+- Criatura preparada no encontro e participante da Iniciativa: a mesma instância de combate.
+- Anotações, Diário e Documentos: mesmo editor, finalidades e permissões diferentes.
+
+## Componentes compartilhados
+
+Navegação e abas (`src/navigation.ts`: um personagem tem uma instância só); `src/ui` (modal, menus, combobox, avisos); consultas do Compêndio (`src/compendio`); inventário (`src/ficha/inventarioAcoes.ts`, `useDestinos`); identidade pública (`src/rules/public-identity.ts`); identificação de itens (`src/itens/identificacao.ts`); vitais (`src/vitais`); entrega de loot (`src/compendio/lootDeDescobertas.tsx`).
+
+## Dados
+
+- `campaigns`, `campaign_members`, `profiles`, convites.
+- `notes`: fonte narrativa (`meta`, `content`); a nota de um personagem guarda o cartão público em `meta.identidadePublica {settings, card}`, **legível pelos membros**: nada privado pode ir ali.
+- `character_sheets`: ficha privada (`draft`), com revisão.
+- `campaign_codex` e `codex_links`: índice do Compêndio, conhecimento e vínculos; `codex_npc_inventory`.
+- `campaign_combats`, `campaign_encounters`, `character_life`.
+- Esquema `private*`: situação, histórico e funções internas, fora da API.
+- Armazenamento: `campaign-assets` e `codex-assets` (privado).
+- Chaves locais e identificadores técnicos não mudam com o nome do produto.
+
+## Permissões e persistência
+
+- RLS em todas as tabelas; o cliente nunca é a barreira. Operações que tocam mais de um registro são funções no servidor: atômicas, com versão/identificador de operação (idempotentes).
+- Projeções (identidade pública, conhecimento) são calculadas no servidor.
+- PV, temporários, condições e morte só mudam por operações de vitais; gravar a ficha inteira os preserva.
+- Salvamento automático com indicação discreta, recuperação de falha e aviso de conflito.
+
+## Migrações
+
+Numeração, estado, preflight e reversão: [../supabase/migrations/LEIA-ME.md](../supabase/migrations/LEIA-ME.md). Não editar migração aplicada. Aplicar só após verificação de segurança, junto com a publicação do aplicativo correspondente. Procedimentos pendentes: `docs/APLICAR-00NN.md`.
+
+## Integrações e publicação
+
+GitHub Actions: `validar.yml` (tipos, build, testes), `e2e.yml` (Playwright), `alpha-supabase.yml` (Auth/REST/RLS reais isolados), `pages.yml` (publica só depois de validar). Configuração administrativa: [CONFIGURACAO-GITHUB.md](CONFIGURACAO-GITHUB.md). Dados SRD e sua origem: [CATALOGO-DND-2014.md](CATALOGO-DND-2014.md).
+
+## Testes
+
+- **Proteger sempre:** segurança, RLS, isolamento de campanhas, privacidade, integridade, transações, duplicação de itens e migrações. Não remover proteção para passar.
+- Unitários: Vitest (`src`, `tests`); banco: PGlite (`supabase/*.test.ts`); interface: Playwright (`e2e`).
+- Em PR: documentação pura roda só `tests/`; código roda `tests/` e os testes ligados aos arquivos alterados (`vitest --changed`); mudança em `supabase/` roda todos os testes de banco e a pilha Supabase; E2E só quando muda interface (a suíte do criador só quando muda criador, regras ou catálogo).
+- Suíte completa: na `main`, na publicação, no agendamento diário e por execução manual.
+- Sem teste novo para ajuste visual; teste obsoleto de comportamento substituído de propósito é atualizado ou removido.
+
+## Código desativado
+
+Quadros, seções e colunas das anotações do mestre serão retirados da interface no PR 2, mantendo código e dados.

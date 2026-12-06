@@ -1,4 +1,4 @@
-// Imagens que o responsável cadastrou no Compêndio 1.0, associadas ao catálogo do 2.0 (ver docs/IMAGENS-V1.md). Os arquivos continuam
+// Imagens que o responsável cadastrou no Compêndio 1.0, associadas ao catálogo do 2.0 (ver docs/ARQUITETURA.md). Os arquivos continuam
 // onde estão, no armazenamento público do 1.0; aqui ficam só as associações. Item ou monstro sem imagem usa o ícone padrão.
 import mapa from "../catalogue/data/imagens-v1.json";
 import { itemDaCampanha } from "../catalogue/campanha";

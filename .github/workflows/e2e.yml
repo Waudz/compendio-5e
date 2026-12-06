@@ -40,25 +40,47 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
+      # Em PR, cada suíte só roda se a área dela mudou; na main e em execução manual, todas.
+      - name: Decidir se a suíte é necessária
+        id: area
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          NIVEL: ${{ needs.impacto.outputs.nivel }}
+          SUITE: ${{ matrix.suite }}
+        run: |
+          rodar=true
+          if [ "$NIVEL" = quick ]; then rodar=false
+          elif [ "$EVENTO" = pull_request ] && alterados=$(git diff --name-only "$BASE...HEAD"); then
+            infra='^(e2e/|playwright|vite\.config|package(-lock)?\.json|\.github/workflows/e2e\.yml|index\.html|public/)'
+            case "$SUITE" in
+              e2e) padrao="$infra|^src/.*\.(tsx|ts|css|json)$" ;;
+              creator) padrao="$infra|^src/(criador|rules|catalogue|ficha)/" ;;
+              *) padrao="$infra|^src/.*\.css$" ;;
+            esac
+            echo "$alterados" | grep -vE '\.test\.tsx?$' | grep -qE "$padrao" || rodar=false
+          fi
+          echo "rodar=$rodar" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
       - name: Instalar dependências
-        if: needs.impacto.outputs.nivel != 'quick'
+        if: steps.area.outputs.rodar == 'true'
         run: npm ci --no-audit --no-fund
       - name: Instalar Chromium e dependências do sistema
-        if: needs.impacto.outputs.nivel != 'quick'
+        if: steps.area.outputs.rodar == 'true'
         run: npx playwright install --with-deps chromium
       - name: Verificar tipos da infraestrutura E2E
-        if: needs.impacto.outputs.nivel != 'quick'
+        if: steps.area.outputs.rodar == 'true'
         run: npm run test:e2e:types
       - name: Executar suíte ${{ matrix.suite }}
-        if: needs.impacto.outputs.nivel != 'quick'
+        if: steps.area.outputs.rodar == 'true'
         run: npm run test:${{ matrix.suite }}${{ matrix.shard && format(' -- --shard={0}/2', matrix.shard) || '' }}
       - name: Guardar relatório, capturas e traces
-        if: ${{ !cancelled() && needs.impacto.outputs.nivel != 'quick' }}
+        if: ${{ !cancelled() && steps.area.outputs.rodar == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report-${{ matrix.suite }}${{ matrix.shard }}
