@@ -215,8 +215,8 @@
 .item-imagem img { width: 100%; height: 100%; object-fit: cover; }
 .item-nome { font-size: 13px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
 .item-dados { min-width: 0; font-size: 12px; color: var(--text-2); display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
-.ficha-bloco .item-dados p { margin: 0; font-size: 12px; }
-.ficha-bloco .item-dados p.item-efeito { color: var(--text); font-weight: 600; }
+.ficha-itens .item-dados p { margin: 0; font-size: 12px; }
+.ficha-itens .item-dados p.item-efeito { color: var(--text); font-weight: 600; }
 .item-quantidade { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .item-rodape { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
 .ficha.ficha-jogo button.item-acao { width: auto; min-width: 0; margin: 0; display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 12px; font-weight: 650; color: var(--accent-text); cursor: pointer; }
@@ -379,7 +379,7 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .item-imagem-carregando { background: var(--panel); opacity: .6; }
 
 .moedas-leitura { border: 0; margin: 0; padding: 0; min-width: 0; }
-.moeda-valor-leitura { margin-left: auto; font-size: 15px; }
+.moeda-valor-leitura { padding: 2px; font-size: 17px; font-variant-numeric: tabular-nums; }
 
 .ficha-desv { margin-left:4px; font-size:10px; font-weight:700; color:var(--danger); text-decoration:none; cursor:help; }
 .ficha-pv-temp { font-size:11px; }
@@ -398,3 +398,8 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .mag-espacos li { flex:1 1 130px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 8px; border-radius:7px; background:var(--bg); }
 .mag-cabeca { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
 .hab-controles .row { display:inline-flex; align-items:center; gap:6px; margin:0; }
+
+/* abas da ficha: acompanham a rolagem do mesmo jeito em personagens, NPCs e criaturas */
+.ficha-jogo .ficha-subnav { position: sticky; top: 0; z-index: 4; background: var(--bg); padding-block: 4px; }
+.carta-janela .ficha-jogo .ficha-subnav { top: 42px; background: var(--panel); }
+.arm-conteudo.ficha.ficha-jogo, .inventario-npc.ficha.ficha-jogo { padding: 0; }

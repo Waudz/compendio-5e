@@ -29,7 +29,8 @@ export function CartaoDoExemplar({ item, nome, imagem, documento, acaoRapida, ac
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
         {efeito && <p className="item-efeito">{efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}{duasMaos && <span className="item-duas-maos"> ({duasMaos} com duas mãos)</span>}</p>}
         {oculto && <p className="item-estado">Não identificado</p>}
-        {item.equipped && <p className="item-estado">Equipado</p>}
+        {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
+        {item.equipped && !acaoRapida && <p className="item-estado">Equipado</p>}
         {item.attuned ? <p className="item-estado">Sintonizado</p> : !oculto && def?.sintonia && <p className="item-estado">Requer sintonização</p>}
         <p>{[!oculto && def && ehItemMagico(item.itemId) ? capitalizar(raridadeRotulo(def.raridade)) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ')}{' '}
           <span className="item-quantidade" aria-label={`Quantidade: ${item.quantity}`}>×{item.quantity}</span></p>
@@ -38,7 +39,7 @@ export function CartaoDoExemplar({ item, nome, imagem, documento, acaoRapida, ac
     <div className="item-rodape">
       {acaoRapida ?? <span/>}
       {extra}
-      <span className="item-menu"><MenuDeAcoes titulo={nome} rotulo={`Ações de ${nome}`} acoes={acoes}/></span>
+      {acoes.length > 0 && <span className="item-menu"><MenuDeAcoes titulo={nome} rotulo={`Ações de ${nome}`} acoes={acoes}/></span>}
     </div>
   </li>;
 }

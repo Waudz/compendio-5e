@@ -1,3 +1,5 @@
+import { CartaoDoExemplar } from "./itens/CartaoDoExemplar";
+import { JanelaDoExemplar } from "./itens/JanelaDoExemplar";
 // Recipientes cadastrados no Compêndio (um baú de uma masmorra, por exemplo) usados num encontro (0040).
 // O encontro guarda só a referência: o conteúdo nunca é copiado. "Coletar" retira do recipiente original e acrescenta a recompensa ao encontro numa única operação;
 // a distribuição seguinte é a mesma dos outros tesouros. Duplicar ou restaurar o encontro não cria estoque: a cópia aponta para o mesmo recipiente.
@@ -56,7 +58,7 @@ function JanelaDeColeta({ d, chaves, enc, coleta, emLote, onFechar, onConcluir }
 /** Um recipiente ligado ao encontro, com seleção múltipla para coletar vários itens e moedas numa só operação. */
 function RecipienteLigado({ d, titulo, ocupado, coleta, nomeDe, onColetar, onRemover, onColetarUm }: { d: Deposito; titulo: (id: string | null) => string | undefined; ocupado: boolean; coleta?: Omit<ColetaNoEncontro, "encontroId">; nomeDe: (i: Deposito["items"][number]) => string; onColetar: (chaves: string[]) => void; onRemover: () => void; onColetarUm: (chave: string, alvo: { item?: string; moeda?: string }, quantidade: number, rotulo: string) => void }) {
   const coins = d.coins as Record<string, number>, moedas = MOEDAS.filter(m => (coins[m.chave] ?? 0) > 0 && ["cp", "sp", "gp"].includes(m.chave));
-  const chaves = [...d.items.map(i => `item:${i.id}`), ...moedas.map(m => `moeda:${m.chave}`)], sel = useSelecaoDe(chaves);
+  const chaves = [...d.items.map(i => `item:${i.id}`), ...moedas.map(m => `moeda:${m.chave}`)], sel = useSelecaoDe(chaves), [vendo, setVendo] = useState<string>();
   return <section className="loot-recipiente" aria-label={`Recipiente ${d.name}`}>
     <div className="row"><h5>{d.name}</h5><small className="muted">{[titulo(d.locationId) && `Local: ${titulo(d.locationId)}`, titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`].filter(Boolean).join(" · ")}</small>
       <button type="button" className="btn-link" aria-label={`Remover ${d.name} do encontro`} onClick={onRemover}><Unlink size={13} aria-hidden="true"/> Remover do encontro</button></div>
@@ -64,9 +66,11 @@ function RecipienteLigado({ d, titulo, ocupado, coleta, nomeDe, onColetar, onRem
     {coleta && <BarraDeSelecao selecao={sel} acoes={<>
       <button type="button" className="btn-primary" disabled={ocupado || !coleta.pronto} onClick={() => onColetar([...sel.marcados])}><PackageMinus size={14} aria-hidden="true"/> Coletar</button>
     </>}/>}
+    {d.items.length > 0 && <div className="ficha ficha-jogo arm-conteudo"><ul className="ficha-itens lista">{d.items.map(i => <CartaoDoExemplar key={i.id} item={i} nome={nomeDe(i)} imagem={<ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>} acoes={[]} onAbrir={() => setVendo(i.id)}
+      selecao={sel.ativa ? { marcado: sel.marcado(`item:${i.id}`), onAlternar: () => sel.alternar(`item:${i.id}`) } : undefined}
+      acaoRapida={<button type="button" className="btn-secondary" disabled={ocupado || !coleta?.pronto} aria-label={`Coletar ${nomeDe(i)} de ${d.name}`} onClick={() => onColetarUm(`item:${i.id}`, { item: i.id }, i.quantity, nomeDe(i))}><PackageMinus size={14} aria-hidden="true"/> Coletar</button>}/>)}</ul></div>}
+    {vendo && d.items.some(i => i.id === vendo) && <JanelaDoExemplar item={d.items.find(i => i.id === vendo)!} nome={nomeDe(d.items.find(i => i.id === vendo)!)} acoes={[]} onFechar={() => setVendo(undefined)}/>}
     <ul className="npc-itens">
-      {d.items.map(i => <li key={i.id} className={sel.marcado(`item:${i.id}`) ? "selecionado" : ""} onClickCapture={alternarPeloCartao(sel.ativa ? () => sel.alternar(`item:${i.id}`) : undefined)}>{sel.ativa && <MarcaDeSelecao marcado={sel.marcado(`item:${i.id}`)} rotulo={`Selecionar ${nomeDe(i)}`} onAlternar={() => sel.alternar(`item:${i.id}`)}/>}<span><strong>{i.quantity}×</strong> {nomeDe(i)}</span>
-        <button type="button" className="btn-secondary" disabled={ocupado || !coleta?.pronto} aria-label={`Coletar ${nomeDe(i)} de ${d.name}`} onClick={() => onColetarUm(`item:${i.id}`, { item: i.id }, i.quantity, nomeDe(i))}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>)}
       {moedas.map(m => <li key={m.chave} className={sel.marcado(`moeda:${m.chave}`) ? "selecionado" : ""} onClickCapture={alternarPeloCartao(sel.ativa ? () => sel.alternar(`moeda:${m.chave}`) : undefined)}>{sel.ativa && <MarcaDeSelecao marcado={sel.marcado(`moeda:${m.chave}`)} rotulo={`Selecionar ${m.nome}`} onAlternar={() => sel.alternar(`moeda:${m.chave}`)}/>}<span><strong>{coins[m.chave]}</strong> {m.nome}</span>
         <button type="button" className="btn-secondary" disabled={ocupado || !coleta?.pronto} aria-label={`Coletar ${m.nome} de ${d.name}`} onClick={() => onColetarUm(`moeda:${m.chave}`, { moeda: m.chave }, coins[m.chave], m.nome)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>)}
     </ul>

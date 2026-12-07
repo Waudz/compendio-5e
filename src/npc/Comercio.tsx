@@ -186,15 +186,16 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
       ]}/>
     </header>
     {erro && <Aviso erro t={erro}/>}
-    <div className="arm-moedas" aria-label={d.noteId ? `Moedas de ${npc ?? "NPC"}` : `Moedas de ${d.name}`}>
+    <section className="ficha-bloco ficha-moedas-area" aria-label={d.noteId ? `Moedas de ${npc ?? "NPC"}` : `Moedas de ${d.name}`}>
       <div className="ficha-titulo"><h2>Moedas</h2>{d.noteId && <small className="muted">Saldo de {npc ?? "NPC"}</small>}</div>
       {d.noteId
         ? (moedasDoNpc ? <CartaoMoedas leitura carteira={moedasDoNpc} ativas={ativas} onDefinir={() => undefined}/> : <p className="muted" role="status">Carregando moedas…</p>)
         : <CartaoMoedas carteira={d.coins} ativas={ativas} onDefinir={(k, n) => void gravar(d.items, d.prices, { ...d.coins, [k]: n })}/>}
-    </div>
+    </section>
     <div className="row arm-acoes">
       <button type="button" className="btn-secondary" onClick={() => setMovendo({ modo: comercio ? "compra" : "receber" })}><HandCoins size={14} aria-hidden="true"/> {comercio ? "Comprar itens" : "Receber itens"}</button>
     </div>
+    <section className="ficha-bloco" aria-label={comercio ? "Mercadorias" : "Itens"}>
     <CabecalhoDoInventario titulo={comercio ? "Mercadorias" : "Itens"} onAdicionar={() => setAdicionando(true)} adicionando={false} vista={vista} onVista={setVista}/>
     {d.items.length > 0 && <FiltrosDoInventario texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
     {d.items.length === 0 ? <p className="muted" role="status">{comercio ? "Nenhuma mercadoria." : "Nenhum item."}</p>
@@ -210,6 +211,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
           ...(comGaleria ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
           { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => { if (window.confirm(`Descartar ${nomeDe(i)}?`)) void gravar(d.items.filter(x => x.id !== i.id), d.prices); } },
         ]}/>)}</ul></>}
+    </section>
     {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${d.name}`} nomeDoCampo={`Adicionar item a ${d.name}`} onAdicionar={(id, rotulo) => { adicionar(id, rotulo); avisarSucesso(`Adicionado: ${rotulo}`); }} onFechar={() => setAdicionando(false)}/>}
     {imagens && d.items.find(x => x.id === imagens) && <JanelaDeImagensDoItem itemId={itemDaGaleria(d.items.find(x => x.id === imagens)!)} nome={nomeDe(d.items.find(x => x.id === imagens)!)} escolhida={d.items.find(x => x.id === imagens)!.imageId}
       onEscolher={id => void gravar(d.items.map(x => (x.id === imagens ? { ...x, imageId: id } : x)), d.prices)} onFechar={() => setImagens(undefined)}/>}

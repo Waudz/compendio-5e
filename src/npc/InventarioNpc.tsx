@@ -138,6 +138,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
         <button type="button" className="btn-secondary" disabled={ocupado || !coleta.pronto} onClick={() => void coletar(`moeda:${k}`, { moeda: k }, inv.coins[k]!, rotulo)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>; })}</ul>
       : <section className="ficha-bloco ficha-moedas-area" aria-label="Moedas"><div className="ficha-titulo"><h2>Moedas</h2></div>
         <CartaoMoedas carteira={inv.coins} ativas={ativas} onDefinir={(k, n) => void gravar(inv.items, { ...inv.coins, [k]: n })}/></section>}
+    <section className={coleta ? "ficha-pilha" : "ficha-bloco"} aria-label="Itens">
     {!coleta && <CabecalhoDoInventario titulo="Itens" adicionando={false} onAdicionar={() => setAdicionando(true)} vista={vista} onVista={setVista}/>}
     {!coleta && inv.items.length > 0 && <FiltrosDoInventario texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
     {inv.items.length === 0 && (!coleta || !moedasComSaldo.length) && <p className="muted">Nenhum item.</p>}
@@ -153,6 +154,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
           : doc ? <button type="button" className="item-acao" aria-label={`Ler ${rotulo}`} onClick={abrir}>Ler</button>
             : podeEquipar(idDasRegras(i)) ? <button type="button" className={"item-acao" + (i.equipped ? " ativa" : "")} aria-pressed={!!i.equipped} aria-label={i.equipped ? `Equipado: ${rotulo}` : `Equipar ${rotulo}`} disabled={ocupado} onClick={() => equipar(i)}>{i.equipped ? "Equipado" : "Equipar"}</button> : undefined}/>;
     })}</ul>
+    </section>
     {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${nome}`} documentos={paraAdicionar} onAdicionar={adicionar} onDocumento={setDocumentoAberto} onFechar={() => setAdicionando(false)}/>}
     {escolhendoBase && <JanelaDeBase itemId={escolhendoBase} onEscolher={base => adicionar(escolhendoBase, srdItem(escolhendoBase)?.nome ?? escolhendoBase, base)} onFechar={() => setEscolhendoBase(undefined)}/>}
     {documentoAberto && <AquisicaoDeDocumento doc={documentoAberto} destino={{ id: noteId, nome }} mestre onFechar={() => { setDocumentoAberto(undefined); ler(); }}/>}
