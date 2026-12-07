@@ -192,3 +192,5 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 - Tesouro em Encontros e na Iniciativa usa a estrutura visual do inventário, incluindo no editor. Nos tesouros em andamento, o ajuste de item do tesouro geral e da janela individual na Iniciativa abre pelo menu da própria linha. Criaturas derrotadas têm ação direta para distribuir todos os itens e moedas disponíveis da instância. A seleção coletiva aceita grupos e mantém a marcação por instância.
 - A página exibe iniciativa, condições e PV temporários das fichas sincronizadas pela Iniciativa. A barra de PV e as linhas de tesouro ocupam a largura útil do cartão.
 - Próximo ponto em combate e tesouro: integrar o recipiente persistente à seleção coletiva e executar o cenário completo com cinco goblins, NPC e destinatários distintos.
+
+- Conjuração reconhece o talento concedido Conjurador de Guerra para gestos com arma e escudo. Arma Sagrada ganhou valores próprios, e o ataque desarmado comum oferece dano fixo na interface. Ainda falta validar a ficha de Gibraltar com a conta e os dados que apresentaram a falha.

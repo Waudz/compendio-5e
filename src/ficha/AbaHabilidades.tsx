@@ -92,10 +92,13 @@ export function AbaHabilidades(p: PropsHabilidades) {
     ...stats.attacks.map((a, i): Entrada => { const arma = dadosDaArma(a.id), tipoDoDano = a.tipo ?? arma?.tipo;
       // Fúria: só ataques corpo a corpo que usam Força
       const daFuria = furia && srdItem(a.id)?.arma?.alcance !== "ranged" && !(arma?.propriedades.includes("acuidade") && sheet.abilities.dex > sheet.abilities.str) ? furia : 0;
-      const bonusDano = a.damageBonus + daFuria, dano = `${formulaDano(a.damage, bonusDano)}${tipoDoDano ? ` ${tipoDoDano}` : ""}`;
+      const bonusDano = a.damageBonus + daFuria;
+      const desarmadoFixo = a.id === "unarmed" && a.damage === "—";
+      const formula = desarmadoFixo ? String(Math.max(0, bonusDano)) : formulaDano(a.damage, bonusDano);
+      const dano = `${formula}${tipoDoDano ? ` ${tipoDoDano}` : ""}`;
       const acerto = a.bonus + ataqueTemp + (a.id === "unarmed" ? 0 : sagrada);
       return { chave: `ataque:${a.id}`, nome: a.name, acao: "acao", no: (local = "") => <Linha key={local + a.id + i} rotulo={`Ataque: ${a.name}`} titulo={a.name} resumo={`${sinal(acerto)} para atingir · ${dano}${daFuria ? " (com Fúria)" : ""}${sagrada && a.id !== "unarmed" ? " (Arma Sagrada)" : ""}`} acao="acao" favorito={favorito(`ataque:${a.id}`, a.name)}>
-        <RolagensDeAtaque desvantagem={estado.exaustao >= 3} nome={a.name} ataque={{ bonus: acerto, dano: [...(a.damage !== "—" ? [{ parcelas: [{ formula: formulaDano(a.damage, bonusDano), tipo: tipoDoDano ?? "" }] }] : []), ...(arma?.duasMaos ? [{ parcelas: [{ formula: formulaDano(arma.duasMaos, bonusDano), tipo: arma.tipo }], condicao: "com duas mãos" }] : [])] }}/>
+        <RolagensDeAtaque desvantagem={estado.exaustao >= 3} nome={a.name} ataque={{ bonus: acerto, dano: [...(a.damage !== "—" || desarmadoFixo ? [{ parcelas: [{ formula, tipo: tipoDoDano ?? "" }] }] : []), ...(arma?.duasMaos ? [{ parcelas: [{ formula: formulaDano(arma.duasMaos, bonusDano), tipo: arma.tipo }], condicao: "com duas mãos" }] : [])] }}/>
         <ul className="ficha-valores"><li>Ataque {sinal(acerto)}</li><li>Dano {dano}</li>{arma?.duasMaos && <li>{formulaDano(arma.duasMaos, bonusDano)} com duas mãos</li>}{arma?.alcance && <li>Alcance {arma.alcance}</li>}</ul>
         {arma && arma.propriedades.length > 0 && <p className="muted">{arma.propriedades.join(", ")}</p>}
         {a.notas && <p className="muted">{a.notas}</p>}

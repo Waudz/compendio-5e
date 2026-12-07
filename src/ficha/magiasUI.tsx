@@ -5,7 +5,7 @@ import { rotuloAtributo } from "../criador/rotulos";
 import { RolagensDeAtaque } from "../dnd/CartaoAtaque";
 import { avisarAtencao, avisarSucesso } from "../ui/aviso";
 import { niveisPorClasse } from "../criador/classes-do-personagem";
-import { componentesDe, impedimentoDasMaos } from "./componentes";
+import { componentesDe, impedimentoDasMaos, temConjuradorDeGuerra } from "./componentes";
 import { conjurar, danoNoNivel, espacosDaFicha, formasDeConjurar, pedeConcentracao, type Espaco } from "./conjurar";
 import { ATRIBUTOS_CONJ, concedidosAtivos, somaTemporaria, usarRecurso } from "./estadoJogo";
 import { LinhaHabilidade } from "./LinhaHabilidade";
@@ -54,11 +54,11 @@ export function LinhaMagia({ item, favorito, onAbrir, onRemover, ...p }: Base & 
   const formula = /(\d+d\d+(?:\s*\+\s*\d+)?)/.exec(dano ?? "")?.[1]?.replace(/\s+/g, "");
   const linha = [d.ataque && ataque != null && `${sinal(ataque + ataqueTemp)} para atingir`, d.salvaguarda && `Teste de resistência de ${d.salvaguarda}${cd != null ? ` · CD ${cd}` : ""}`, dano, d.cura].filter((x): x is string => !!x);
   const marcas = [magia.level === 0 ? "Truque" : `${magia.level}º círculo`, pedeConcentracao(item) && "Concentração", magia.ritual && "Ritual"].filter(Boolean).join(" · ");
-  // recusar não gasta espaço nem inicia concentração; a confirmação cobre exceções (Conjurador de Guerra, decisão do mestre)
-  const impedimento = item.concedida ? null : stats.armorWithoutProficiency ? "Há armadura equipada sem proficiência: não é possível conjurar com ela." : impedimentoDasMaos(componentesDe(magia.details), sheet.inventory, niveisPorClasse(draft).map(c => c.classId));
+  // Recusar não gasta espaço nem inicia concentração. A confirmação permite ao mestre arbitrar exceções.
+  const impedimento = item.concedida ? null : stats.armorWithoutProficiency ? "Há armadura equipada sem proficiência: não é possível conjurar com ela." : impedimentoDasMaos(componentesDe(magia.details), sheet.inventory, niveisPorClasse(draft).map(c => c.classId), temConjuradorDeGuerra(concedidosAtivos(draft, estado)));
   const lancar = () => { if (!forma) return; if (impedimento && !window.confirm(`${impedimento}
 
-Conjurar mesmo assim (talento ou decisão do mestre)?`)) return; const r = conjurar(draft, sheet, item, forma.id); if (!r.ok) { avisarAtencao(r.motivo); return; } onChange(r.draft); avisarSucesso(r.texto); };
+Conjurar mesmo assim por decisão do mestre?`)) return; const r = conjurar(draft, sheet, item, forma.id); if (!r.ok) { avisarAtencao(r.motivo); return; } onChange(r.draft); avisarSucesso(r.texto); };
   return <LinhaHabilidade rotulo={magia.name} titulo={magia.name} favorito={favorito} acao={acao} ativa={concentrando ? "Concentrando" : undefined}
     resumo={[marcas, linha.join(" · ")].filter(Boolean).join(" · ")}
     controles={<>

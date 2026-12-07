@@ -40,6 +40,14 @@ describe("habilidades de classe pela interface", () => {
     expect(atual.spentResources).toMatchObject({ "lay-on-hands": 4, "spell-slot-1": 1 });
   });
 
+  it("ataque desarmado comum tem ação de dano fixo", () => {
+    render(<Aba inicial={base("paladin", 2)}/>);
+    const ataque = within(screen.getByRole("listitem", { name: "Ataque: Ataque desarmado" }));
+    fireEvent.click(ataque.getByRole("button", { name: /^Ataque desarmado.*para atingir/ }));
+    fireEvent.click(ataque.getByRole("button", { name: /rolar dano .*: 4 contundente/i }));
+    expect(ataque.getByRole("status").textContent).toBe("Dano: 4 contundente");
+  });
+
   it("Fúria ativa aparece no cartão e some ao encerrar; artes marciais e ataques extras aparecem nos ataques", () => {
     render(<Aba inicial={base("barbarian", 5)}/>);
     usar("Fúria");

@@ -144,7 +144,9 @@ export function valoresDe(id: string, draft: CharacterDraft, sheet: CharacterShe
   if (id === "lay-on-hands") return [`Reserva de cura: ${5 * nivelNaClasse(draft, "paladin")} PV`];
   if (id.startsWith("bardic-inspiration")) return [`Dado de inspiração 1d${porNivel(nivelNaClasse(draft, "bard"), [[1, 6], [5, 8], [10, 10], [15, 12]])}`];
   if (id === "divine-smite") return ["Dano radiante extra 2d8 (+1d8 por círculo acima do 1º, até 5d8)"];
-  if (id.startsWith("channel-divinity")) { const fontes = fontesDasClasses(draft, sheet), f = (fontes.find(x => x.visao.classId === "cleric" || x.visao.classId === "paladin") ?? fontes[0])?.fonte; return f ? [`CD ${f.cd} (quando o efeito pedir teste de resistência)`] : []; }
+  if (id === "channel-divinity-sacred-weapon") return [`+${Math.max(1, mod("cha"))} nas jogadas de ataque da arma escolhida`, "Duração: 1 minuto"];
+  if (id === "channel-divinity-turn-the-unholy") return [`Salvaguarda de Sabedoria · CD ${8 + p + mod("cha")}`];
+  if (id === "channel-divinity-turn-undead") return [`Salvaguarda de Sabedoria · CD ${8 + p + mod("wis")}`];
   if (id === "breath-weapon") {
     const s = SOPRO[selected2014(draft, "dragon-ancestry")[0] ?? ""]; if (!s) return [];
     return [`${porNivel(n, [[1, 2], [6, 3], [11, 4], [16, 5]])}d6 de dano de ${s[0]}`, `Teste de resistência de ${rotuloAtributo(s[1])} · CD ${8 + p + mod("con")}`, s[2]];
