@@ -82,7 +82,7 @@ test('venda em lote: seleciona mercadorias no estoque, ajusta quantidade e preç
  test.setTimeout(120000);
  await openDemo(page,'mestre');
  await criarRegistro(page,'Personagens','Mercador');await abrirRegistro(page,'Personagens','Mercador');
- await page.getByRole('tab',{name:'Inventário',exact:true}).click();
+ await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Inventário',exact:true}).click();
  await page.getByRole('button',{name:'Criar comércio',exact:true}).click();
  const novo=page.getByRole('dialog',{name:'Novo comércio',exact:true});await novo.getByLabel('Nome',{exact:true}).fill('Tenda');await novo.getByRole('button',{name:'Salvar',exact:true}).click();
  await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Comércio',exact:true}).click();
@@ -123,7 +123,7 @@ test('NPC sem comércio: opção discreta no Inventário, sem aba vazia; o jogad
  await criarRegistro(page,'Personagens','Sildar');
  await abrirRegistro(page,'Personagens','Sildar');
  await expect(page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Comércio',exact:true})).toHaveCount(0);
- await page.getByRole('tab',{name:'Inventário',exact:true}).click();
+ await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Inventário',exact:true}).click();
  await page.getByRole('button',{name:'Criar recipiente',exact:true}).click();
  const novo=page.getByRole('dialog',{name:'Novo recipiente',exact:true});
  await novo.getByLabel('Nome',{exact:true}).fill('Cofre de Sildar');await novo.getByRole('button',{name:'Salvar',exact:true}).click();
