@@ -77,8 +77,8 @@ describe("tela da Iniciativa", () => {
     adicionarAvulso("Goblin", "10", "20");
     fireEvent.change(screen.getByLabelText("Quantidade de dano ou cura de Goblin"), { target: { value: "16" } }); fireEvent.click(screen.getByRole("button", { name: "Causar dano a Goblin" }));
     expect(screen.getByLabelText("PV de Goblin").textContent).toBe("PV 4/20");
-    const barra = document.querySelector(".ini-pv-preenchimento") as HTMLElement;
-    expect(barra.style.width).toBe("20%"); expect(barra.hasAttribute("data-baixo")).toBe(true);
+    const barra = screen.getByLabelText("Barra de PV de Goblin") as HTMLProgressElement;
+    expect([barra.value, barra.max]).toEqual([4, 20]); expect(barra.closest(".barra-vida")?.getAttribute("data-faixa")).toBe("baixa");
   });
   it("encontro preparado: envia só as criaturas e quantidades escolhidas e PRESERVA quem já está no combate", async () => {
     localStorage.setItem(chaveEncontros("u1", "c1"), JSON.stringify(encontros));

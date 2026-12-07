@@ -67,7 +67,7 @@ test('ficha e iniciativa são o mesmo estado: dano, cura, temporários e condiç
   await expect(page.getByTestId('ficha-pv')).toHaveText('9 / 12');
   await expect(page.getByTestId('ficha-pv-temp')).toHaveCount(0);
   await mestre.getByLabel('Adicionar condição a Lydia Sync').click();   // popover com uma caixa por condição
-  await mestre.getByRole('group', { name: 'Condições', exact: true }).getByLabel('Envenenado').check();
+  await mestre.getByRole('group', { name: 'Escolher condição' }).getByLabel('Envenenado').check();
   await mestre.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Remover condição Envenenado' })).toBeVisible();
   await expect(page.getByText(/Estado em combate|PV em combate/)).toHaveCount(0);
@@ -142,9 +142,9 @@ test('exaustão na Iniciativa é a da ficha: grava nos dois lados, reduz o PV m�
   await mestre.getByLabel('Buscar combatentes').focus();
   await mestre.getByRole('button', { name: 'Adicionar Lydia Sync (personagem)' }).click();
   await expect(mestre.getByLabel('PV de Lydia Sync', { exact: true })).toHaveText('PV 12/12');
+  await mestre.getByRole('button', { name: 'Exaustão de Lydia Sync: nível 0' }).click();
   for (let nivel = 1; nivel <= 4; nivel++) {
-    await mestre.getByRole('button', { name: 'Ações de Lydia Sync', exact: true }).click();
-    await mestre.getByRole('menuitem', { name: 'Aumentar exaustão' }).click();
+    await mestre.getByRole('button', { name: 'Aumentar exaustão' }).click();
     await expect(mestre.getByRole('button', { name: `Exaustão de Lydia Sync: nível ${nivel}` })).toBeVisible();
   }
   await expect(mestre.getByLabel('PV de Lydia Sync', { exact: true })).toHaveText('PV 6/6');

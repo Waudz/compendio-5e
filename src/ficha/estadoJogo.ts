@@ -110,7 +110,8 @@ export const definirExaustao = (draft: CharacterDraft, nivel: number): Character
 /** Deslocamento efetivo com a exaustão: metade no nível 2, zero a partir do 5. */
 /** PV máximo com a exaustão: a partir do nível 4, metade (arredondada para baixo, mínimo 1). O valor original continua na ficha e volta quando o nível baixa. */
 export const pvMaximoComExaustao = (maximo: number, nivel: number) => (nivel >= 4 ? Math.max(1, Math.floor(maximo / 2)) : maximo);
-export const deslocamentoComExaustao = (base: number, nivel: number) => (nivel >= 5 ? 0 : nivel >= 2 ? Math.floor(base / 2) : base);
+/** `base` em metros (1 pé = 0,3 m). A metade é calculada em pés, arredondada para baixo como nas regras (9 m, ou 30 pés, passam a 4,5 m). */
+export const deslocamentoComExaustao = (base: number, nivel: number) => (nivel >= 5 ? 0 : nivel >= 2 ? Math.round(Math.floor(base / 0.6 + 1e-9) * 3) / 10 : base);
 
 // ---------------------------------------------------------------- recursos e descansos
 export type Recarga = "curto" | "longo";

@@ -1,5 +1,6 @@
 // Elementos da ficha D&D 5e (2014): nível, cartão de atributo, dados de vida e os indicadores do cabeçalho. Visual simples, com as cores
 // e a tipografia do Compêndio (sem molduras nem ornamentos). Não calculam regras; recebem valores prontos.
+import { BarraDeVida } from "../ui/BarraDeVida";
 import { Award, Eye, Footprints, Heart, Shield, Zap, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import "./dnd.css";
@@ -18,9 +19,9 @@ export function Indicador({ rotulo, valor, tipo, extra, classe = "" }: { rotulo:
   return <div className={("ficha-numero dnd-indicador " + classe).trim()}><span className="dnd-indicador-rotulo"><Icone size={13} aria-hidden="true"/><span>{rotulo}</span></span><strong>{valor}</strong>{extra}</div>;
 }
 
-export function IndicadorPV({ atual, maximo, temporarios }: { atual: number; maximo: number; temporarios: number }) {
-  return <Indicador tipo="pv" rotulo="PV" classe={"dnd-pv" + (atual === 0 ? " caido" : atual <= maximo / 4 ? " baixo" : "")} valor={<span data-testid="ficha-pv">{atual} / {maximo}</span>}
-    extra={<>{maximo > 0 && <progress className="dnd-pv-barra" aria-label="Pontos de vida" max={maximo} value={Math.max(0, Math.min(maximo, atual))}/>}{temporarios > 0 && <small className="ficha-pv-temp" data-testid="ficha-pv-temp">+{temporarios} temporários</small>}{atual === 0 && <small className="ficha-caido">caído</small>}</>}/>;
+export function IndicadorPV({ atual, maximo, temporarios, morto = false }: { atual: number; maximo: number; temporarios: number; morto?: boolean }) {
+  return <Indicador tipo="pv" rotulo="PV" classe={"dnd-pv" + (atual === 0 || morto ? " caido" : atual <= maximo / 4 ? " baixo" : "")} valor={<span data-testid="ficha-pv">{atual} / {maximo}</span>}
+    extra={<BarraDeVida atual={atual} maximo={maximo} morto={morto} texto={temporarios > 0 ? <small className="ficha-pv-temp" data-testid="ficha-pv-temp">+{temporarios} temporários</small> : <span aria-hidden="true">{" "}</span>}/>}/>;
 }
 
 /** Cartão de atributo: nome, valor em destaque e modificador. Usado na ficha, na criação, na edição e na subida de nível (`controles`

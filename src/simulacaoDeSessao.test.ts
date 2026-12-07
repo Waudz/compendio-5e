@@ -43,7 +43,7 @@ describe("simulação de sessão", () => {
     expect(combate.rodada).toBe(2);
 
     // 4. efeitos da exaustão 3: deslocamento pela metade e PV máximo mantido (4+ reduz)
-    expect(deslocamentoComExaustao(9, 3)).toBe(4);
+    expect(deslocamentoComExaustao(9, 3)).toBe(4.5);
     expect(pvMaximoComExaustao(sheet2014(guerreiro).maxHp, 3)).toBe(sheet2014(guerreiro).maxHp);
     expect(pvMaximoComExaustao(sheet2014(guerreiro).maxHp, 4)).toBe(Math.floor(sheet2014(guerreiro).maxHp / 2));
 
@@ -59,7 +59,7 @@ describe("simulação de sessão", () => {
     // 6. concentração: o mago conjura e leva dano; o aviso traz a CD
     const conc = concentrarEm(mago, "Imobilizar Pessoa"); mago = conc.draft;
     expect(lerEstadoJogo(mago).concentracao).toBe("Imobilizar Pessoa");
-    expect(avisosDeDano(28, 0, 28, 24).join(" ")).toContain("CD 12");
+    expect(avisosDeDano(28, 0, 28, 24, "Imobilizar Pessoa").join(" ")).toContain("CD 12");
     combate = alterarPv(combate, "m", -24); expect(combate.combatentes.find(c => c.id === "m")?.pv).toBe(4);
 
     // 7. os goblins caem e o loot do encontro chega até a distribuição

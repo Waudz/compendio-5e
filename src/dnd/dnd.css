@@ -38,8 +38,6 @@
 .sistema-dnd .dnd-atributo-mod { order: 2; font-size: 24px; font-weight: 750; line-height: 1.15; }
 .sistema-dnd .dnd-atributo-valor { order: 3; font-size: 13px; font-weight: 600; color: var(--text-2); }
 .sistema-dnd .dnd-atributo-nota, .sistema-dnd .dnd-atributo > :not(span):not(strong) { order: 4; }
-.dnd-pv-barra { display: block; width: 100%; max-width: 120px; height: 6px; accent-color: var(--accent); }
-.dnd-pv.baixo .dnd-pv-barra, .dnd-pv.caido .dnd-pv-barra { accent-color: var(--danger); }
 /* cartão de ataque */
 .cartao-ataque { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 10px; margin-block: 8px; }
 .ataque-rolagens { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; }

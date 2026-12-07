@@ -110,7 +110,7 @@ describe("recursos personalizados do mestre", () => {
 describe("exaustão por níveis (2014)", () => {
   it("acumula efeitos, limita de 0 a 6 e mexe no deslocamento", () => {
     expect(efeitosDaExaustao(0)).toEqual([]); expect(efeitosDaExaustao(2)).toHaveLength(2); expect(efeitosDaExaustao(9)).toHaveLength(6);
-    expect([1, 2, 4, 5].map(n => deslocamentoComExaustao(9, n))).toEqual([9, 4, 4, 0]);
+    expect([1, 2, 4, 5].map(n => deslocamentoComExaustao(9, n))).toEqual([9, 4.5, 4.5, 0]);
     const d = ficha("fighter", 3);
     expect(lerEstadoJogo(definirExaustao(d, 3)).exaustao).toBe(3); expect(definirExaustao(d, 7)).toBe(d); expect(definirExaustao(d, -1)).toBe(d);
   });

@@ -88,13 +88,13 @@ describe("ficha de jogo", () => {
     const publicoAntes = JSON.stringify(registros.dados[0]);
     await abrirFicha();
     fireEvent.change(screen.getByLabelText("Quantidade de pontos de vida"), { target: { value: "7" } });
-    fireEvent.click(screen.getByRole("button", { name: /definir PV temporários/ }));
+    fireEvent.click(screen.getByRole("button", { name: /definir PV temporários/ })); fireEvent.change(screen.getByLabelText("Novo valor de PV temporários"), { target: { value: "7" } }); fireEvent.click(screen.getByRole("button", { name: "Definir" }));
     fireEvent.change(screen.getByLabelText("Quantidade de pontos de vida"), { target: { value: "9" } });
     expect((screen.getByLabelText("Quantidade de pontos de vida") as HTMLInputElement).value).toBe("9");
     fireEvent.click(screen.getByRole("button", { name: "Aplicar dano" }));
     expect((screen.getByLabelText("Quantidade de pontos de vida") as HTMLInputElement).value).toBe("1");   // o valor volta a 1
     fireEvent.click(screen.getByRole("button", { name: /adicionar condição/ }));
-    fireEvent.click(within(screen.getByRole("group", { name: "Escolher condição" })).getByRole("button", { name: "Envenenado" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Escolher condição" })).getByRole("checkbox", { name: "Envenenado" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Inspiração" }));
     await salvou(() => expect(draftSalvo()).toMatchObject({ currentHp: 18, temporaryHp: 0, play: { condicoes: ["Envenenado"], inspiracao: true } }));
     await salvou(() => expect(screen.getByTestId("estado-salvamento").textContent).toBe("Tudo salvo."));

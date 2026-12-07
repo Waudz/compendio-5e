@@ -9,13 +9,14 @@ export const danoExcedente = (pv: number, temp: number, dano: number) => Math.ma
 /** Morte instantânea: o dano que sobra depois de zerar os PV é igual ou maior que o máximo de PV. */
 export const morteInstantanea = (pv: number, temp: number, maximo: number, dano: number) => maximo > 0 && danoExcedente(pv, temp, dano) >= maximo;
 
-/** Avisos depois de um dano. Só o que a regra determina; concentração só interessa a quem a mantém, então vem como lembrete. */
-export function avisosDeDano(pv: number, temp: number, maximo: number, dano: number): string[] {
+/** Avisos depois de um dano. Só o que a regra determina. O teste de concentração só aparece para quem está concentrado; o dano absorvido
+ *  por PV temporários também conta para a CD. Quem cai a 0 PV perde a concentração. */
+export function avisosDeDano(pv: number, temp: number, maximo: number, dano: number, concentracao = ""): string[] {
   if (!(dano > 0)) return [];
   const a: string[] = [];
   if (morteInstantanea(pv, temp, maximo, dano)) a.push(`Dano excedente de ${danoExcedente(pv, temp, dano)} (máximo de PV ${maximo}): morte instantânea.`);
   else if (pv > 0 && dano - temp >= pv) a.push("Chegou a 0 PV: inconsciente, com salvaguardas contra a morte.");
   else if (pv === 0 && dano > 0) a.push("Dano com 0 PV: uma falha na salvaguarda contra a morte (duas em acerto crítico).");
-  a.push(`Se estiver concentrado: teste de Constituição CD ${cdDeConcentracao(dano)}.`);
+  if (concentracao) a.push(dano - temp >= pv ? `Concentração em ${concentracao} encerrada (0 PV).` : `Concentração em ${concentracao}: teste de Constituição CD ${cdDeConcentracao(dano)}.`);
   return a;
 }

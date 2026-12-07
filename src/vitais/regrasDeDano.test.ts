@@ -12,10 +12,12 @@ describe("consequências do dano (2014)", () => {
     expect(morteInstantanea(10, 0, 20, 29)).toBe(false); expect(morteInstantanea(10, 0, 20, 30)).toBe(true); expect(morteInstantanea(10, 4, 20, 34)).toBe(true);
   });
   it("avisos: 0 PV, dano com 0 PV, morte instantânea e lembrete de concentração", () => {
-    expect(avisosDeDano(10, 0, 20, 12)).toEqual(["Chegou a 0 PV: inconsciente, com salvaguardas contra a morte.", "Se estiver concentrado: teste de Constituição CD 10."]);
+    expect(avisosDeDano(10, 0, 20, 12)).toEqual(["Chegou a 0 PV: inconsciente, com salvaguardas contra a morte."]);
+    expect(avisosDeDano(10, 0, 20, 12, "Bênção")).toEqual(["Chegou a 0 PV: inconsciente, com salvaguardas contra a morte.", "Concentração em Bênção encerrada (0 PV)."]);
     expect(avisosDeDano(0, 0, 20, 4)[0]).toMatch(/0 PV: uma falha/);
     expect(avisosDeDano(10, 0, 20, 30)[0]).toMatch(/morte instantânea/);
-    expect(avisosDeDano(10, 0, 20, 4)).toEqual(["Se estiver concentrado: teste de Constituição CD 10."]);
+    expect(avisosDeDano(10, 0, 20, 4)).toEqual([]);
+    expect(avisosDeDano(10, 30, 40, 24, "Bênção")).toEqual(["Concentração em Bênção: teste de Constituição CD 12."]);   // o absorvido pelos temporários conta
     expect(avisosDeDano(10, 0, 20, 0)).toEqual([]);
   });
 });

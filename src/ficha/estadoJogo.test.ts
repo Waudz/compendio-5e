@@ -72,6 +72,6 @@ describe("exaustão: efeitos calculados", () => {
     expect(pvMaximoComExaustao(1, 4)).toBe(1);
   });
   it("deslocamento: metade no 2, zero no 5 e 6", () => {
-    expect([0, 1, 2, 4, 5, 6].map(n => deslocamentoComExaustao(9, n))).toEqual([9, 9, 4, 4, 0, 0]);
+    expect([0, 1, 2, 4, 5, 6].map(n => deslocamentoComExaustao(9, n))).toEqual([9, 9, 4.5, 4.5, 0, 0]);
   });
 });

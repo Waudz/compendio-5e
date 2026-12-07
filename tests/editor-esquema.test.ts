@@ -12,7 +12,8 @@ describe("esquema do editor", () => {
     for (const d of ["@blocknote/core", "@blocknote/react", "@blocknote/mantine"]) expect(pkg.dependencies[d]).toBe("0.57.0");
   });
   it("o editor é carregado sob demanda (fora do pacote inicial)", () => {
-    expect(src("EditorLazy.tsx")).toContain('lazy(() => import("./PageEditor"))');
+    expect(src("EditorLazy.tsx")).toContain('() => import("./PageEditor")');
+    expect(src("EditorLazy.tsx")).toContain("lazy(carregarEditor)");
     for (const f of ["Diario.tsx", "Planning.tsx", "Panel.tsx", "App.tsx"]) expect(src(f), f).not.toContain('from "./PageEditor"');
   });
 });
