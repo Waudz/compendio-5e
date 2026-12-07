@@ -147,11 +147,8 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
     <div className="eyebrow">FICHA DE PERSONAGEM · SRD 2014</div>
     <section className="ficha-cabecalho" aria-label="Resumo do personagem">
       <CabecalhoFicha nome={nomeExibido}
-        retrato={<>{retratoValido(draft.portrait)
-          // com imagem: tocar nela só amplia; trocar ou enquadrar é o botão separado
-          ? <span className="ficha-retrato-caixa"><RetratoQuadrado tipo="personagem" tamanho={TAMANHO_RETRATO_FICHA} src={draft.portrait} ampliar={nomeExibido}/>
-            <button type="button" className="ficha-retrato-editar" aria-label="Alterar retrato" title="Alterar retrato e enquadramento" onClick={() => setEditandoRetrato(true)}><Pencil size={12} aria-hidden="true"/></button></span>
-          : <button type="button" className="ficha-retrato" aria-label="Alterar retrato" title="Alterar retrato" onClick={() => setEditandoRetrato(true)}><RetratoQuadrado tipo="personagem" tamanho={TAMANHO_RETRATO_FICHA} src={null}/></button>}</>}
+        onEditarRetrato={() => setEditandoRetrato(true)}
+        retrato={<span className="ficha-retrato"><RetratoQuadrado tipo="personagem" tamanho={TAMANHO_RETRATO_FICHA} src={retratoValido(draft.portrait) ? draft.portrait : null} ampliar={retratoValido(draft.portrait) ? nomeExibido : undefined}/></span>}
         linhas={<>{visto.alcunha && <p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}
           <p className="ficha-linha-origem">{[raca, rotuloDasClasses2014(draft) + (subclasse && !ehMulticlasse(draft) ? ` (${label2014(subclasse)})` : ""), origem].join(" · ")}</p>
           <p className="ficha-linha-nivel">Nível {draft.level}</p></>}

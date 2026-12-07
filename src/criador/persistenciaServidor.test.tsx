@@ -532,7 +532,7 @@ describe("página Personagens", () => {
     expect(screen.getByText("NPC · ficha de criatura")).toBeTruthy();
     expect(screen.queryByText(/Nenhum NPC ainda/)).toBeNull();
     // NPCs entram na seleção junto com os aventureiros, mas nunca usam a exclusão de aventureiros
-    fireEvent.click(screen.getByRole("button", { name: "Mais ações da lista" })); fireEvent.click(screen.getByRole("menuitem", { name: "Selecionar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Selecionar personagens" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar Edric Voss" }));
     expect(screen.getByRole("button", { name: "Excluir NPCs (1)" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Excluir selecionados/ })).toBeNull();
@@ -558,7 +558,7 @@ describe("página Personagens", () => {
     await waitFor(() => expect(cartao.textContent).toMatch(/Guerreiro · nível 1/));
     expect(screen.getByText("NPC · ficha de personagem")).toBeTruthy();
     expect(resultados("Aventureiros").queryByRole("button", { name: /^Edric Voss / })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Mais ações da lista" })); fireEvent.click(screen.getByRole("menuitem", { name: "Selecionar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Selecionar personagens" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar Edric Voss" }));
     expect(screen.queryByRole("button", { name: /^Excluir selecionados/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
@@ -666,7 +666,7 @@ describe("página Personagens", () => {
     const clicar = (nome: string) => fireEvent.click(screen.getByRole("button", { name: nome }));
     const barra = () => within(screen.getByRole("group", { name: "Seleção de personagens" }));
     expect(screen.queryByRole("checkbox", { name: /^Selecionar / })).toBeNull();
-    clicar("Mais ações da lista"); fireEvent.click(screen.getByRole("menuitem",{name:"Selecionar"}));
+    clicar("Selecionar personagens");
     expect(screen.getAllByRole("checkbox", { name: /^Selecionar / })).toHaveLength(2);
     expect(barra().getByRole("status").textContent).toBe("0 selecionados");
     expect(screen.queryByRole("button", { name: /^Excluir selecionados/ })).toBeNull();
@@ -684,7 +684,7 @@ describe("página Personagens", () => {
     expect(screen.getAllByRole("checkbox", { name: /^Selecionar / })).toHaveLength(2);
     clicar("Cancelar");
     expect(screen.queryByRole("checkbox", { name: /^Selecionar / })).toBeNull();
-    expect(screen.getByRole("button", { name: "Mais ações da lista" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Selecionar personagens" })).toBeTruthy();
   });
 
   it("controles compactos: o seletor de situação e o menu de ordenação fazem o mesmo que os do desktop", async () => {
@@ -829,7 +829,7 @@ describe("ciclo de vida do personagem", () => {
   it("mestre seleciona todos e exclui de uma vez, digitando a confirmação", async () => {
     await criarPersonagem("Thorin"); cleanup(); await criarPersonagem("Lyra", other); cleanup();
     await montar(mestreUser); await abrirPersonagens();
-    fireEvent.click(await screen.findByRole("button", { name: "Mais ações da lista" })); fireEvent.click(screen.getByRole("menuitem",{name:"Selecionar"}));
+    fireEvent.click(await screen.findByRole("button", { name: "Selecionar personagens" }));
     fireEvent.click(screen.getByRole("button", { name: "Selecionar todos" }));
     fireEvent.click(screen.getByRole("button", { name: "Excluir selecionados (2)" }));
     const d = await janela("Excluir personagens");
