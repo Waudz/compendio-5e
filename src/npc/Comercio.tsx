@@ -83,7 +83,7 @@ export function useArmazenamentos({ noteId, locationId }: { noteId?: string; loc
 export type Armazenamentos = ReturnType<typeof useArmazenamentos>;
 
 /** Painel de um tipo de armazenamento: cartões clicáveis; o clique abre a loja ou o recipiente. */
-export function PainelDeArmazenamentos({ armz, finalidade, nome }: { armz: Armazenamentos; finalidade: Finalidade; nome: string }) {
+export function PainelDeArmazenamentos({ armz, finalidade }: { armz: Armazenamentos; finalidade: Finalidade; nome?: string }) {
   const itens = useConhecimento().items, [aberto, abrir] = useState<string>(), [editando, setEditando] = useState<Deposito | "novo">(), [vinculando, setVinculando] = useState(false), texto = TEXTO[finalidade];
   const { lista, executar, api, cid, v2, erro } = armz, daFinalidade = lista.filter(d => d.kind === finalidade), atual = daFinalidade.find(d => d.id === aberto);
   const titulo = (id: string | null) => (id ? itens.find(x => x.id === id)?.title : undefined);
@@ -97,11 +97,7 @@ export function PainelDeArmazenamentos({ armz, finalidade, nome }: { armz: Armaz
     </div>
     {erro && <Aviso erro t={erro}/>}
     {daFinalidade.length === 0
-      ? <div className="comercio-vazio" role="status">
-        <h3>{finalidade === "estoque" ? `${nome} não tem comércio` : `${nome} não tem recipiente`}</h3>
-        <p className="muted">{finalidade === "estoque" ? "Um comércio guarda as mercadorias à venda, com preços, e negocia com os personagens." : "Um recipiente guarda itens e moedas à parte: um baú, um cofre, um barril."}</p>
-        {criar}
-      </div>
+      ? <div className="comercio-vazio row" role="status"><span className="muted">{finalidade === "estoque" ? "Nenhum comércio." : "Nenhum recipiente."}</span>{criar}</div>
       : <ul className="arm-cartoes">{daFinalidade.map(d => <CartaoDeArmazenamento key={d.id} d={d} npc={titulo(d.noteId)} local={titulo(d.locationId)}
         onAbrir={() => abrir(d.id)} acoes={[
           { rotulo: finalidade === "estoque" ? "Abrir comércio" : "Abrir recipiente", icone: finalidade === "estoque" ? Store : Package, acao: () => abrir(d.id) },
