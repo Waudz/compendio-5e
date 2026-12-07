@@ -92,7 +92,7 @@ test('venda em lote: seleciona mercadorias no estoque, ajusta quantidade e preç
   const busca=page.getByRole('dialog',{name:'Adicionar item a Tenda',exact:true});
   await busca.getByLabel('Adicionar item a Tenda').fill(nome);await busca.getByRole('button',{name:new RegExp('^Adicionar '+nome+'$','i')}).click();await page.keyboard.press('Escape');
  }
- await expect(loja.getByRole('listitem')).toHaveCount(3);
+ await expect(loja.locator('ul.ficha-itens > li')).toHaveCount(3);
  await expect(loja.getByRole('button',{name:'Vender',exact:true})).toHaveCount(0);
  await loja.getByRole('checkbox',{name:'Selecionar todos: mercadorias'}).click();
  await expect(loja.getByText('3 selecionados')).toBeVisible();
