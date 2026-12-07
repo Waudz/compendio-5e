@@ -25,10 +25,11 @@ export function PaginaNpc({ entry, cabecalho, identidade, ficha, podeAdicionarFi
   // sem comércio nem recipiente não há aba: a opção de criar fica discreta no Inventário
   const abas = ROTULOS.filter(([id]) => id !== "comercio" || (armz.suportado === true && armz.lista.length > 0));
   const aba: Aba = escolhida && abas.some(([id]) => id === escolhida) ? escolhida : escolhida === "comercio" ? "inventario" : ficha ? "ficha" : "identidade";   // sem escolha do mestre, abre na ficha quando ela existe
-  // NPC com ficha de personagem: a navegação é a MESMA da ficha (Ficha, Habilidades, Inventário, Identidade), com o Comércio como aba a mais
-  if (ficha && tipoDeFicha(entry) === "personagem") {
-    const extras = armz.suportado === true ? [{ id: "comercio", rotulo: "Comércio", conteudo: <div className="content npc-secao"><AbaComercioNpc armz={armz} nome={nome}/></div> }] : [];
-    return <div className="npc-pagina">{cabecalho}<NpcEmAbasContext.Provider value={true}><AbasExtrasContext.Provider value={extras}><div className="npc-ficha-sem-nome">{ficha}</div></AbasExtrasContext.Provider></NpcEmAbasContext.Provider></div>;
+  // NPC com ficha: UMA só estrutura, a da própria ficha (cabeçalho, abas e edição dela). O Comércio entra como aba a mais nas fichas de personagem;
+  // nas de criatura o inventário (com comércio e recipientes) já é uma aba da ficha.
+  if (ficha) {
+    const extras = tipoDeFicha(entry) === "personagem" && armz.suportado === true ? [{ id: "comercio", rotulo: "Comércio", conteudo: <div className="content npc-secao"><AbaComercioNpc armz={armz} nome={nome}/></div> }] : [];
+    return <NpcEmAbasContext.Provider value={true}><AbasExtrasContext.Provider value={extras}>{ficha}</AbasExtrasContext.Provider></NpcEmAbasContext.Provider>;
   }
   return <div className="npc-pagina">
     {cabecalho}

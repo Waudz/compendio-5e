@@ -320,7 +320,7 @@ export function NpcFichaPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Ta
  return <PaginaFichaTecnica definitionId={master?npc?.combatDefinitionId:undefined} nome={npc?nomeDoRegistro(npc):undefined} retrato={npc?<ImagemRegistro entry={npc} tamanho={144} ampliar/>:undefined} carregando={knowledge.loading}
   memoria={`${active?.campaign.id}:npc:${id}`} onOpenContent={onOpenContent} semAcoes
   onEditarFicha={master&&npc?()=>setFichando('editar'):undefined}
-  inventario={master&&npc&&!emAbas?<PertencesNpc key={npc.id} entry={npc} onOpenContent={onOpenContent}/>:undefined}
+  inventario={master&&npc?<PertencesNpc key={npc.id} entry={npc} onOpenContent={onOpenContent}/>:undefined}
   menu={master&&npc?<MenuDeAcoes rotulo="Mais ações da ficha" acoes={[{rotulo:'Gerenciar ficha',icone:FilePlus2,acao:()=>setFichando('gerenciar')}]}/>:undefined}
   sobre={fichando&&npc?<FichaDoNpc entry={npc} iniciarEditando={fichando==='editar'} onFechar={()=>setFichando(null)} onOpenContent={onOpenContent}/>:undefined}
   terceira={{id:'identidade',rotulo:'Identidade',conteudo:<div className="ficha-embutida"><RegistroCompendioPagina id={id} onOpenContent={onOpenContent} semFicha/></div>}}/>;
