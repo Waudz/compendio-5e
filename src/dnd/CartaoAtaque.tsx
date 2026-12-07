@@ -3,12 +3,12 @@ import { useState } from "react";
 import { Dices } from "lucide-react";
 import { formulaDaOpcao, rolarAcerto, rolarDano, type AtaqueLido } from "./rolagens";
 
-export function RolagensDeAtaque({ nome, ataque }: { nome: string; ataque: AtaqueLido }) {
+export function RolagensDeAtaque({ nome, ataque, desvantagem = false }: { nome: string; ataque: AtaqueLido; /** Ex.: exaustão nível 3 ou mais. */ desvantagem?: boolean }) {
   const [resultado, setResultado] = useState(""), [critico, setCritico] = useState(false);
   const bonus = ataque.bonus < 0 ? `−${-ataque.bonus}` : `+${ataque.bonus}`;
   return <div className="ataque-rolagens" role="group" aria-label={`Rolagens: ${nome}`}>
-    <button type="button" className="ataque-botao" aria-label={`Rolar acerto de ${nome} (${bonus})`}
-      onClick={() => { const r = rolarAcerto(ataque.bonus); setCritico(r.dados[0] === 20); setResultado(`Acerto: ${r.texto}`); }}><Dices size={14} aria-hidden="true"/> Acerto {bonus}</button>
+    <button type="button" className="ataque-botao" aria-label={`Rolar acerto de ${nome} (${bonus})${desvantagem ? ", com desvantagem" : ""}`}
+      onClick={() => { const r = rolarAcerto(ataque.bonus, Math.random, desvantagem ? "desvantagem" : "normal"); setCritico(r.dados[0] === 20); setResultado(`Acerto: ${r.texto}`); }}><Dices size={14} aria-hidden="true"/> Acerto {bonus}{desvantagem ? <small> · desvantagem</small> : null}</button>
     {ataque.dano.map((o, i) => <button key={i} type="button" className="ataque-botao" title={o.condicao}
       aria-label={`Rolar dano de ${nome}: ${formulaDaOpcao(o)}${o.condicao ? `, ${o.condicao}` : ""}`}
       onClick={() => setResultado(`Dano${o.condicao ? ` (${o.condicao})` : ""}: ${rolarDano(o, critico).texto}`)}>

@@ -27,3 +27,12 @@ describe("rolagens", () => {
     expect(ataques.filter(a => !lerAtaque(a.t)?.dano.length).map(a => `${a.id}: ${a.n}`)).toEqual([]);
   });
 });
+
+describe("rolarAcerto com vantagem e desvantagem", () => {
+  const seq = (...v: number[]) => { let i = 0; return () => v[i++ % v.length]; };
+  it("desvantagem fica com o menor, vantagem com o maior", () => {
+    expect(rolarAcerto(3, seq(0.9, 0.1), "desvantagem").dados[0]).toBe(3);
+    expect(rolarAcerto(3, seq(0.9, 0.1), "vantagem").dados[0]).toBe(19);
+    expect(rolarAcerto(3, seq(0.9, 0.1)).dados[0]).toBe(19);
+  });
+});

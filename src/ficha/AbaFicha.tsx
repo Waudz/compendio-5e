@@ -41,12 +41,12 @@ export function AbaFicha({ draft, sheet, stats, estado, onChange, vital, histori
 
     <section className="ficha-bloco" aria-label="Testes de resistência">
       <h2>Testes de resistência {testesTemp !== 0 && <small className="ficha-temp">{sinal(testesTemp)} temporário</small>}</h2>
-      <ul className="ficha-duas-colunas">{ABILITY_ORDER.map(a => { const prof = proficiency2014(draft).includes("save: " + a); return <li key={a}><Marca ativa={prof}/><span>{rotuloAtributo(a)}{prof && <span className="sr-only"> (proficiente)</span>}</span><strong>{sinal(stats.saves[a] + testesTemp)}</strong></li>; })}</ul>
+      <ul className="ficha-duas-colunas">{ABILITY_ORDER.map(a => { const prof = proficiency2014(draft).includes("save: " + a); return <li key={a}><Marca ativa={prof}/><span>{rotuloAtributo(a)}{prof && <span className="sr-only"> (proficiente)</span>}</span>{estado.exaustao >= 3 && <small className="muted"> desvantagem</small>}<strong>{sinal(stats.saves[a] + testesTemp)}</strong></li>; })}</ul>
     </section>
 
     <section className="ficha-bloco" aria-label="Perícias">
       <h2>Perícias</h2>
-      <ul className="ficha-duas-colunas">{Object.entries(stats.skills).sort(([a], [b]) => rotuloPericia(a).localeCompare(rotuloPericia(b), "pt-BR")).map(([id, bonus]) => { const prof = sheet.skills.includes(id), atributo = ATRIBUTO_DA_PERICIA[id]; return <li key={id}><Marca ativa={prof}/><span>{rotuloPericia(id)}{atributo && <> <small>{sigla(atributo)}</small></>}{prof && <span className="sr-only"> (proficiente)</span>}</span><strong>{sinal(bonus)}</strong></li>; })}</ul>
+      <ul className="ficha-duas-colunas">{Object.entries(stats.skills).sort(([a], [b]) => rotuloPericia(a).localeCompare(rotuloPericia(b), "pt-BR")).map(([id, bonus]) => { const prof = sheet.skills.includes(id), atributo = ATRIBUTO_DA_PERICIA[id]; return <li key={id}><Marca ativa={prof}/><span>{rotuloPericia(id)}{atributo && <> <small>{sigla(atributo)}</small></>}{prof && <span className="sr-only"> (proficiente)</span>}</span>{estado.exaustao >= 1 && <small className="muted"> desvantagem</small>}<strong>{sinal(bonus)}</strong></li>; })}</ul>
     </section>
 
     <section className="ficha-bloco ficha-inspiracao" aria-label="Inspiração">

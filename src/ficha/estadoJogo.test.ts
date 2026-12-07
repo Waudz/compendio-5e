@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sheet2014 } from "../criador/regras-2014";
 import type { CharacterDraft } from "../rules/character-domain";
-import { causarDano, comEstado, curar, definirMoeda, definirTemporarios, defesasDerivadas, descansoCurto, descansoLongo, lerEstadoJogo, MAX_HISTORICO, podeEquipar, pesoCarregado, recargaDe, registrarMovimento, somaTemporaria, usarRecurso } from "./estadoJogo";
+import { causarDano, comEstado, curar, definirMoeda, definirTemporarios, defesasDerivadas, descansoCurto, descansoLongo, lerEstadoJogo, MAX_HISTORICO, pvMaximoComExaustao, deslocamentoComExaustao, podeEquipar, pesoCarregado, recargaDe, registrarMovimento, somaTemporaria, usarRecurso } from "./estadoJogo";
 
 const draft: CharacterDraft = { id: "p1", name: "Thorin", ruleset: "5e-2014", catalogueVersion: "character-srd-2014-v2", baseAbilities: { str: 15, dex: 12, con: 14, int: 10, wis: 12, cha: 8 },
   raceId: "hill-dwarf", backgroundId: "acolyte", classId: "fighter", level: 3, decisions: [], inventory: [], currentHp: 20, temporaryHp: 5, spentResources: {} };
@@ -63,5 +63,15 @@ describe("estado de jogo da ficha", () => {
     for (let i = 0; i < MAX_HISTORICO + 5; i++) d = registrarMovimento(d, `m${i}`);
     expect(lerEstadoJogo(d).historico).toHaveLength(MAX_HISTORICO);
     expect(lerEstadoJogo(d).historico[0].texto).toBe(`m${MAX_HISTORICO + 4}`);
+  });
+});
+
+describe("exaustão: efeitos calculados", () => {
+  it("PV máximo cai pela metade a partir do nível 4 e volta com a redução", () => {
+    expect([0, 3, 4, 5].map(n => pvMaximoComExaustao(21, n))).toEqual([21, 21, 10, 10]);
+    expect(pvMaximoComExaustao(1, 4)).toBe(1);
+  });
+  it("deslocamento: metade no 2, zero no 5 e 6", () => {
+    expect([0, 1, 2, 4, 5, 6].map(n => deslocamentoComExaustao(9, n))).toEqual([9, 9, 4, 4, 0, 0]);
   });
 });

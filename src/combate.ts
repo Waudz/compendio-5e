@@ -86,8 +86,8 @@ export function alternarCondicao(e: EstadoCombate, id: string, condicao: string)
 }
 /** Resultado de uma rolagem de d20 com modificador (para mostrar ao mestre: dado, modificador e total). */
 export type Rolagem = { dado: number; modificador: number; total: number };
-export function rolarD20(modificador = 0, aleatorio: () => number = Math.random): Rolagem {
-  const dado = 1 + Math.floor(aleatorio() * 20), m = Number.isFinite(modificador) ? Math.trunc(modificador) : 0;
+export function rolarD20(modificador = 0, aleatorio: () => number = Math.random, desvantagem = false): Rolagem {
+  const primeiro = 1 + Math.floor(aleatorio() * 20), dado = desvantagem ? Math.min(primeiro, 1 + Math.floor(aleatorio() * 20)) : primeiro, m = Number.isFinite(modificador) ? Math.trunc(modificador) : 0;
   return { dado, modificador: m, total: dado + m };
 }
 /** "d20 15 + 2 = 17" / "d20 15 − 1 = 14" / "d20 15 = 15". */

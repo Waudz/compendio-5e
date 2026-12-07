@@ -107,6 +107,8 @@ export const EFEITOS_DE_EXAUSTAO = ["", "Desvantagem em testes de atributo", "De
 export const efeitosDaExaustao = (nivel: number) => EFEITOS_DE_EXAUSTAO.slice(1, Math.min(6, Math.max(0, nivel)) + 1);
 export const definirExaustao = (draft: CharacterDraft, nivel: number): CharacterDraft => (Number.isInteger(nivel) && nivel >= 0 && nivel <= 6 ? registrarMovimento(comEstado(draft, { exaustao: nivel }), nivel === 0 ? "Exaustão removida" : `Exaustão: nível ${nivel}`) : draft);
 /** Deslocamento efetivo com a exaustão: metade no nível 2, zero a partir do 5. */
+/** PV máximo com a exaustão: a partir do nível 4, metade (arredondada para baixo, mínimo 1). O valor original continua na ficha e volta quando o nível baixa. */
+export const pvMaximoComExaustao = (maximo: number, nivel: number) => (nivel >= 4 ? Math.max(1, Math.floor(maximo / 2)) : maximo);
 export const deslocamentoComExaustao = (base: number, nivel: number) => (nivel >= 5 ? 0 : nivel >= 2 ? Math.floor(base / 2) : base);
 
 // ---------------------------------------------------------------- recursos e descansos

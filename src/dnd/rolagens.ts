@@ -34,9 +34,13 @@ export function lerAtaque(texto: string): AtaqueLido | null {
 }
 
 const sinal = (n: number) => (n < 0 ? `− ${-n}` : `+ ${n}`);
-export function rolarAcerto(bonus: number, aleatorio: () => number = Math.random): Rolagem {
-  const d = 1 + Math.floor(aleatorio() * 20);
-  return { total: d + bonus, dados: [d], modificador: bonus, texto: `d20 (${d}) ${sinal(bonus)} = ${d + bonus}${d === 20 ? " · 20 natural" : d === 1 ? " · 1 natural" : ""}` };
+export type ModoD20 = "normal" | "vantagem" | "desvantagem";
+/** Rola o d20 do acerto. Com vantagem ou desvantagem rola dois dados e fica com o maior ou o menor; `dados` traz só o dado usado. */
+export function rolarAcerto(bonus: number, aleatorio: () => number = Math.random, modo: ModoD20 = "normal"): Rolagem {
+  const a = 1 + Math.floor(aleatorio() * 20), b = modo === "normal" ? a : 1 + Math.floor(aleatorio() * 20);
+  const d = modo === "vantagem" ? Math.max(a, b) : modo === "desvantagem" ? Math.min(a, b) : a;
+  const extra = modo === "normal" ? "" : ` [${modo}: ${a} e ${b}]`;
+  return { total: d + bonus, dados: [d], modificador: bonus, texto: `d20 (${d})${extra} ${sinal(bonus)} = ${d + bonus}${d === 20 ? " · 20 natural" : d === 1 ? " · 1 natural" : ""}` };
 }
 
 /** Soma as parcelas de UMA opção. No crítico, os dados são rolados em dobro; o modificador, não. */

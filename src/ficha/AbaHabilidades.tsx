@@ -51,7 +51,7 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, vital, o
   type Entrada = { chave: string; nome: string; acao: TipoAcao | null; cartao: ReactNode };
   const ataques: Entrada[] = [
     ...stats.attacks.map((a, i): Entrada => { const arma = dadosDaArma(a.id), tipoDoDano = a.tipo ?? arma?.tipo, dano = `${formulaDano(a.damage, a.damageBonus)}${tipoDoDano ? ` ${tipoDoDano}` : ""}`; return { chave: `ataque:${a.id}`, nome: a.name, acao: "acao", cartao: <Linha key={a.id + i} rotulo={`Ataque: ${a.name}`} titulo={a.name} resumo={`${sinal(a.bonus + ataqueTemp)} para atingir · ${dano}`} acao="acao" favorito={favorito(`ataque:${a.id}`, a.name)}>
-      <RolagensDeAtaque nome={a.name} ataque={{ bonus: a.bonus + ataqueTemp, dano: [...(a.damage !== "—" ? [{ parcelas: [{ formula: formulaDano(a.damage, a.damageBonus), tipo: tipoDoDano ?? "" }] }] : []), ...(arma?.duasMaos ? [{ parcelas: [{ formula: formulaDano(arma.duasMaos, a.damageBonus), tipo: arma.tipo }], condicao: "com duas mãos" }] : [])] }}/>
+      <RolagensDeAtaque desvantagem={estado.exaustao >= 3} nome={a.name} ataque={{ bonus: a.bonus + ataqueTemp, dano: [...(a.damage !== "—" ? [{ parcelas: [{ formula: formulaDano(a.damage, a.damageBonus), tipo: tipoDoDano ?? "" }] }] : []), ...(arma?.duasMaos ? [{ parcelas: [{ formula: formulaDano(arma.duasMaos, a.damageBonus), tipo: arma.tipo }], condicao: "com duas mãos" }] : [])] }}/>
       <ul className="ficha-valores"><li>Ataque {sinal(a.bonus + ataqueTemp)}</li><li>Dano {dano}</li>{arma?.duasMaos && <li>{formulaDano(arma.duasMaos, a.damageBonus)} com duas mãos</li>}{arma?.alcance && <li>Alcance {arma.alcance}</li>}</ul>
       {arma && arma.propriedades.length > 0 && <p className="muted">{arma.propriedades.join(", ")}</p>}
       {a.notas && <p className="muted">{a.notas}</p>}
@@ -60,7 +60,7 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, vital, o
     </Linha> }; }),
     ...estado.ataques.map((a): Entrada => ({ chave: `ataque:${a.id}`, nome: a.nome, acao: "acao", cartao: <Linha key={a.id} rotulo={`Ataque: ${a.nome}`} titulo={a.nome} resumo={[a.bonus && `${a.bonus} para atingir`, a.dano].filter(Boolean).join(" · ") || "Ataque personalizado"} acao="acao" favorito={favorito(`ataque:${a.id}`, a.nome)}
       rodape={<button type="button" className="ficha-link ficha-abrir" aria-label={`Remover ataque ${a.nome}`} onClick={() => onChange(comEstado(draft, { ataques: estado.ataques.filter(x => x.id !== a.id) }))}>Remover ataque</button>}>
-      {ataqueDigitado(a.bonus, a.dano) && <RolagensDeAtaque nome={a.nome} ataque={ataqueDigitado(a.bonus, a.dano)!}/>}
+      {ataqueDigitado(a.bonus, a.dano) && <RolagensDeAtaque desvantagem={estado.exaustao >= 3} nome={a.nome} ataque={ataqueDigitado(a.bonus, a.dano)!}/>}
       <ul className="ficha-valores">{a.bonus && <li>Ataque {a.bonus}</li>}{a.dano && <li>Dano {a.dano}</li>}</ul>
       {a.notas && <p className="muted">{a.notas}</p>}
     </Linha> })),

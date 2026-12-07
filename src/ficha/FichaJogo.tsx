@@ -29,7 +29,7 @@ import { AbaHabilidades, type FiltroHab } from "./AbaHabilidades";
 import { abaVizinha, useGestoAbas } from "./gestoAbas";
 import { useVersaoCatalogo } from "../catalogue/campanha";
 import { AbaInventario, type FiltroInv, type VistaInv } from "./AbaInventario";
-import { definirExaustao, deslocamentoComExaustao, efeitosDaExaustao, defesasDerivadas, descansoCurto, descansoLongo, lerEstadoJogo, resumoDeDescanso, ROTULO_DEFESA, somaTemporaria, type AlvoMod } from "./estadoJogo";
+import { definirExaustao, deslocamentoComExaustao, pvMaximoComExaustao, efeitosDaExaustao, defesasDerivadas, descansoCurto, descansoLongo, lerEstadoJogo, resumoDeDescanso, ROTULO_DEFESA, somaTemporaria, type AlvoMod } from "./estadoJogo";
 import type { AcaoVital } from "../vitais/vitais";
 import { metros, sinal } from "./tipos";
 import type { ChaveMoeda } from "../moedas/moedas";
@@ -128,6 +128,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   const stats = base;
   const raca = label2014(draft.raceId), subclasse = selected2014(draft, "subclass")[0];
   const defesas = [...defesasDerivadas(draft, raceTraits2014(draft), selected2014(draft, "dragon-ancestry")[0]), ...estado.defesas];
+  const pvMax = pvMaximoComExaustao(sheet.maxHp, estado.exaustao);
   const extra = (alvo: AlvoMod) => (temp(alvo) !== 0 ? <small className="ficha-temp">{sinal(temp(alvo))} temp.</small> : null);
   const propsAba = { draft, sheet, stats, estado, onChange, onOpenContent, vital };
   const { lugares } = useLugaresDoPersonagem(personagemId);
@@ -153,21 +154,23 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
           <p className="ficha-linha-nivel">Nível {draft.level}</p></>}
         acoes={<><button type="button" className="ficha-botao" aria-label="Editar personagem" onClick={onEditar}><Pencil size={13} aria-hidden="true"/> Editar</button>
           <MenuAcoes onEstado={podeConceder && personagemId && vidas.disponivel ? () => setAlterandoEstado(true) : undefined} nivel={{ maximo: draft.level >= 20, acao: onProgredir }} onRetrato={() => setEditandoRetrato(true)} ciclo={personagemId && !semCiclo && ciclo.disponivel ? (podeConceder ? { rotulo: "Gerenciar personagem", acao: () => ciclo.gerenciar(personagemId) } : { rotulo: "Excluir personagem", perigo: true, acao: () => ciclo.pedirRenuncia(personagemId) }) : undefined}/></>}/>
+      {estado.exaustao >= 6 && <p className="ficha-aviso" role="alert">Exaustão nível 6: o personagem morre.</p>}
+      {estado.exaustao >= 4 && estado.exaustao < 6 && <p className="muted" role="note">PV máximo reduzido pela exaustão: {pvMax} de {sheet.maxHp}.</p>}
       <div className="ficha-numeros">
         <Indicador tipo="ca" rotulo="CA" valor={stats.ac + temp("ac")} extra={extra("ac")}/>
-        <IndicadorPV atual={draft.currentHp} maximo={sheet.maxHp} temporarios={draft.temporaryHp}/>
-        <Indicador tipo="iniciativa" rotulo="Iniciativa" valor={sinal(stats.initiative + temp("initiative"))} extra={extra("initiative")}/>
+        <IndicadorPV atual={Math.min(draft.currentHp, pvMax)} maximo={pvMax} temporarios={draft.temporaryHp}/>
+        <Indicador tipo="iniciativa" rotulo="Iniciativa" valor={sinal(stats.initiative + temp("initiative"))} extra={<>{extra("initiative")}{estado.exaustao >= 1 && <small className="ficha-temp">desvantagem</small>}</>}/>
         <Indicador tipo="percepcao" rotulo="Percepção passiva" valor={stats.passivePerception + temp("passivePerception")} extra={extra("passivePerception")}/>
         <Indicador tipo="deslocamento" rotulo="Deslocamento" valor={metros(deslocamentoComExaustao(Math.max(0, stats.speed + temp("speed")), estado.exaustao))} extra={extra("speed")}/>
         <Indicador tipo="proficiencia" rotulo="Proficiência" valor={sinal(stats.prof)}/>
       </div>
       <div className="ficha-painel-jogo">
         <div className="ficha-controles">
-          <Vida draft={draft} maximo={sheet.maxHp} vital={vital}/>
+          <Vida draft={draft} maximo={pvMax} vital={vital}/>
           <Condicoes draft={draft} vital={vital} onChange={onChange}/>
         </div>
         {defesas.length > 0 && <div className="ficha-defesas">{(Object.keys(ROTULO_DEFESA) as (keyof typeof ROTULO_DEFESA)[]).map(tipo => { const l = [...new Set(defesas.filter(d => d.tipo === tipo).map(d => d.texto))]; return l.length ? <p key={tipo}><span className="ficha-defesas-rotulo">{PLURAL_DEFESA[tipo]}</span>{l.map(t => { const Icone = iconeDeDano(t); return <span key={t} className="ficha-etiqueta"><Icone size={12} aria-hidden="true"/> {t.charAt(0).toLocaleUpperCase("pt-BR") + t.slice(1)}</span>; })}</p> : null; })}</div>}
-        <Descansos draft={draft} maximo={sheet.maxHp} onChange={onChange} vital={vital}/>
+        <Descansos draft={draft} maximo={pvMax} onChange={onChange} vital={vital}/>
       </div>
     </section>
     <nav className="ficha-subnav" aria-label="Seções da ficha">{abas.map(([id, rotulo]) => <button key={id} type="button" className={aba === id ? "active" : ""} aria-current={aba === id ? "true" : undefined} onClick={() => trocarAba(id)}>{rotulo}</button>)}</nav>
