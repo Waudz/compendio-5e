@@ -80,7 +80,10 @@ export async function expectNoHorizontalOverflow(page: Page) {
 /** A busca de combatentes começa recolhida (e recolhe de novo ao adicionar um combatente): abre quando preciso. */
 export async function abrirBusca(page: Page) {
   const abrir = page.getByRole('button', { name: 'Adicionar combatentes', exact: true });
-  if (await abrir.count()) await abrir.click();
+  const busca = page.getByRole('searchbox', { name: 'Buscar combatentes', exact: true });
+  await expect(abrir.or(busca).first()).toBeVisible();
+  if (await abrir.isVisible()) await abrir.click();
+  await expect(busca).toBeVisible();
 }
 
 /** Escolhe uma categoria de combatentes: direto se estiver na barra; pelo menu "Mais categorias" quando o painel é estreito. */
