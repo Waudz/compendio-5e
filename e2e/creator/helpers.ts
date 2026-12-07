@@ -46,16 +46,15 @@ export async function chooseFighter(page: Page) {
 /** Equipamento da classe (alternativa 1 do primeiro grupo e espada longa nas armas marciais). */
 export async function equip(page: Page) {
   await irEtapa(page, 'Equipamentos iniciais');
-  await page.getByRole('combobox', { name: 'Alternativa do grupo 1', exact: true }).selectOption('1');
-  const equipment = page.getByRole('region', { name: 'Equipamento inicial SRD 2014', exact: true });
-  for (const select of await equipment.getByRole('combobox').all()) {
-    if (await select.inputValue() === '') {
-      const values = await select.getByRole('option').evaluateAll(options => options.map(o => (o as HTMLOptionElement).value).filter(Boolean));
-      await select.selectOption(values.includes('longsword') ? 'longsword' : values[0]);
-    }
+  const equipment = page.getByRole('region', { name: 'Equipamento inicial da classe', exact: true });
+  await equipment.getByRole('group', { name: /^Escolha 1 de/ }).getByRole('radio').nth(1).check();
+  const vagas = equipment.getByRole('button', { name: /^Escolher / });
+  while (await vagas.count()) {
+    await vagas.first().click();
+    const janela = page.getByRole('dialog');
+    const espada = janela.locator('.item-inicial-consulta', { hasText: 'Espada longa' });
+    await (await espada.count() ? espada : janela.locator('.escolha-item-lista .item-inicial-consulta')).first().click();
   }
-  await page.getByRole('button', { name: 'Confirmar equipamentos SRD 2014', exact: true }).click();
-  await expect(page.getByText('Equipamento inicial da classe já confirmado. Mudanças são feitas no inventário.')).toBeVisible();
 }
 /** Guerreira anã completa: escolhas de raça e origem, equipamento da classe e da origem. */
 export async function completarGuerreira(page: Page) {
@@ -69,7 +68,6 @@ export async function completarGuerreira(page: Page) {
   const idiomas = page.getByRole('group', { name: /^Idiomas da origem/ });
   for (const indice of [0, 1]) await idiomas.getByRole('checkbox').nth(indice).check();
   await equip(page);
-  await page.getByRole('button', { name: 'Adicionar equipamento da origem', exact: true }).click();
 }
 export async function salvarParaFicha(page: Page) {
   await page.getByRole('button', { name: 'Salvar', exact: true }).click();

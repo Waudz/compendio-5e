@@ -22,6 +22,7 @@ export type CharacterDraft = {
   /** Alcunha (independente do nome). */
   nickname?: string;
   /** Como o personagem aparece (ver `rules/nome-exibicao`). Ausente = só o nome. */ nameDisplay?: 'alias' | 'both';
+  /** Criação em andamento: o que o jogador ainda não escolheu (o motor usa um valor provisório, a interface não mostra). */ aEscolher?: ('raca' | 'classe' | 'origem')[];
   /** Retrato único do personagem (https): ficha, Início, Compêndio, Iniciativa e Encontros usam a mesma imagem. */
   portrait?: string;
   /** Nomes em português de raça e classe no momento da gravação: o servidor os usa na apresentação pública. */

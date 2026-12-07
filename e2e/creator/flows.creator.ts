@@ -10,7 +10,7 @@ test('Ficha → gerenciar personagens → criador por etapas: atributos, escolha
   await expect(page.getByRole('combobox', { name: 'Atributo dex', exact: true })).toHaveValue('13');
   await irEtapa(page, 'Revisão');
   const pendentes = page.getByRole('region', { name: 'Escolhas pendentes' });
-  await expect(pendentes).toContainText('Confirme o equipamento inicial da classe.');
+  await expect(pendentes).toContainText('Escolha o equipamento inicial.');
   await pendentes.getByRole('button', { name: 'Ir para Raça', exact: true }).click();
   await expect(page.getByRole('radiogroup', { name: 'Raça' })).toBeVisible();
   await page.getByRole('button', { name: 'Salvar', exact: true }).click();
@@ -19,9 +19,8 @@ test('Ficha → gerenciar personagens → criador por etapas: atributos, escolha
   await expectNoHorizontalOverflow(page); await expectSingleScroll(page); await expectInsidePanel(page); await evidence(page, info, 'guerreiro');
 });
 
-test('equipamentos iniciais: confirmados uma vez, vão para o inventário da ficha', async ({ page }, info) => {
+test('equipamentos iniciais: sem confirmação, vão para o inventário da ficha', async ({ page }, info) => {
   await startCreator(page); await completarGuerreira(page);
-  await expect(page.getByRole('button', { name: 'Confirmar equipamentos SRD 2014' })).toHaveCount(0);   // não há como conceder de novo
   await salvarParaFicha(page);
   await abaDaFicha(page, 'Inventário').click();
   const inventario = page.getByRole('region', { name: 'Inventário do personagem' });

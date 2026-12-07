@@ -92,3 +92,18 @@
 .character-2014 > :not(label) { grid-column: 1 / -1; }
 .character-2014 > fieldset { grid-column: auto; }
 .character-2014 select { min-height: 38px; }
+
+.equipamento-inicial { display: grid; gap: 8px; margin-block: 14px; }
+.equipamento-inicial h3 { margin: 0; }
+.itens-iniciais, .equipar-iniciais, .escolha-item-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.item-inicial { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line, #8884); border-radius: 10px; padding: 4px 8px; }
+.item-inicial.escolhido { border-color: var(--accent, #4b7bec); }
+.item-inicial-consulta { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 4px 0; color: inherit; text-align: left; cursor: pointer; }
+.item-inicial-texto { flex: 1; min-width: 0; display: grid; }
+.item-inicial-texto small { opacity: .75; }
+.item-inicial-vazio { width: 100%; border: 1px dashed var(--line, #8886); border-radius: 10px; padding: 12px; background: none; color: inherit; cursor: pointer; }
+.alternativas-iniciais { border: 0; border-top: 1px solid var(--line, #8884); padding: 10px 0 0; margin: 0; display: grid; gap: 6px; min-width: 0; }
+fieldset.alternativas-iniciais label.alternativa-inicial, .equipar-iniciais label { display: flex; flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+.alternativa-inicial input, .equipar-iniciais input { width: auto !important; margin: 0; }
+.equipamento-dinheiro { display: flex; justify-content: space-between; margin: 0; }
+.escolha-item-busca { width: 100%; margin-bottom: 8px; }

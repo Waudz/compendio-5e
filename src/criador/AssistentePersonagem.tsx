@@ -1,10 +1,9 @@
-import { avisarSucesso } from "../ui/aviso";
 // Criação e edição do personagem D&D 5e (2014) por etapas, sobre o motor `regras-2014` (nada de regras é recalculado aqui). Na criação,
 // as etapas seguem uma ordem sugerida (história, opcional, por último), mas se pode saltar, avançar com pendências e salvar incompleto. Na edição, cada categoria é
 // aberta direto. Nada do que pertence à mesa (PV atuais, moedas, inventário, recursos, condições) é editado aqui.
 import "./etapas-criador.css";
 import { Anchor, BookOpen, Compass, Crown, Feather, Hammer, HeartHandshake, Home, Mountain, Music, Scroll, Shield, Swords, Theater, VenetianMask, type LucideIcon } from "lucide-react";
-import { useState, type ReactNode, type Ref } from "react";
+import { useState, type ReactNode, type Ref, useEffect } from "react";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { MolduraAtributo, SeloNivel } from "../dnd/elementos";
 import "../dnd/dnd.css";
@@ -18,13 +17,15 @@ import { RetratoQuadrado } from "../RetratoCombate";
 import { retratoValido } from "../fichas";
 import type { MetodoAtributos } from "./atributos-2014";
 import { FormularioIdentidade } from "../ficha/FormularioIdentidade";
-import { Equipamento2014, ListaDeEscolhas } from "./Opcoes2014";
+import { ListaDeEscolhas } from "./Opcoes2014";
+import { ComecarEquipado, ConsultaDeItem, EscolhasDeEquipamento, LinhaItemInicial } from "./EscolhasEquipamento";
+import { simboloDaOrigem, sincronizarEquipamentoDaClasse, sincronizarOrigem, temEquipamentoDeOutraFonte } from "./equipamentoInicial";
 import { CLASSE_VISUAL, iconeDaClasse, iconeDaRaca, numerosDaRaca, RACA_VISUAL } from "./opcoesVisuais";
 import { ferramentasDaCategoria, origem2014, ORIGENS_2014, ROTULO_VEICULO } from "./origens-2014";
 import { equipamentoDaClasseAceito, etapaDaEscolha, pendencias2014, type EtapaId, type Pendencia } from "./pendencias";
 import {
-  automaticSpells2014, canonicalItem2014, change2014, choices2014, class2014, classes2014, decide2014, featureDescription2014, grantBackground2014, hpMode2014, hpRoll2014,
-  label2014, origemEntregue2014, pacoteDaOrigem2014, proficiencyLabel2014, races2014, raceTraits2014, removerOrigem2014, selected2014, shortId, statistics2014,
+  automaticSpells2014, canonicalItem2014, change2014, choices2014, class2014, classes2014, decide2014, featureDescription2014, hpMode2014, hpRoll2014,
+  label2014, origemEntregue2014, pacoteDaOrigem2014, proficiencyLabel2014, races2014, raceTraits2014, selected2014, shortId, statistics2014,
 } from "./regras-2014";
 import { rotuloAtributo, rotuloPericia } from "./rotulos";
 
@@ -76,6 +77,13 @@ export function AssistentePersonagem(p: PropsAssistente) {
 function Titulo({ children, ajuda }: { children: ReactNode; ajuda?: ReactNode }) {
   return <div className="etapa-cabecalho"><h2 className="dnd-titulo">{children}</h2>{ajuda && <p className="muted">{ajuda}</p>}</div>;
 }
+/** Marca raça, classe ou origem como escolhida pelo jogador. */
+const escolhido = (d: CharacterDraft, o: "raca" | "classe" | "origem"): CharacterDraft => {
+  if (!d.aEscolher?.includes(o)) return d;
+  const resto = d.aEscolher.filter(x => x !== o);
+  return { ...d, aEscolher: resto.length ? resto : undefined };
+};
+const falta = (d: CharacterDraft, o: "raca" | "classe" | "origem") => !!d.aEscolher?.includes(o);
 /** Escolhas do motor que pertencem a uma etapa. */
 function Escolhas({ draft, onChange, etapa }: { draft: CharacterDraft; onChange: (d: CharacterDraft) => void; etapa: "raca" | "classe" | "origem" }) {
   const lista = choices2014(draft).filter(c => etapaDaEscolha(c.id) === etapa);
@@ -94,19 +102,19 @@ function EtapaIdentidade(p: PropsAssistente) {
 function EtapaRaca({ draft, onChange }: PropsAssistente) {
   const [erro, setErro] = useState("");
   const trocar = (raceId: string) => {
-    if (raceId === draft.raceId) return;
-    try { onChange(change2014(draft, { raceId, decisions: draft.decisions.filter(c => etapaDaEscolha(c.id) !== "raca" && !/^background-replacement-/.test(c.id)) })); setErro(""); }
+    if (raceId === draft.raceId) { onChange(escolhido(draft, "raca")); return; }
+    try { onChange(change2014(escolhido(draft, "raca"), { raceId, decisions: draft.decisions.filter(c => etapaDaEscolha(c.id) !== "raca" && !/^background-replacement-/.test(c.id)) })); setErro(""); }
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível trocar a raça."); }
   };
   return <>
     <Titulo ajuda="A raça define bônus de atributo, deslocamento e traços.">Raça</Titulo>
     {erro && <p role="alert" className="notice err">{erro}</p>}
-    <CartoesDeEscolha rotulo="Raça" valor={draft.raceId} onEscolher={trocar} opcoes={races2014.map(r => { const Icone = iconeDaRaca(r.id); return { id: r.id, nome: r.name, resumo: RACA_VISUAL[r.id]?.resumo ?? "", selo: numerosDaRaca(r.id), icone: <Icone size={20}/> }; })}/>
-    <section className="etapa-detalhes" aria-label={`Detalhes: ${label2014(draft.raceId)}`}>
+    <CartoesDeEscolha rotulo="Raça" valor={falta(draft, "raca") ? "" : draft.raceId} onEscolher={trocar} opcoes={races2014.map(r => { const Icone = iconeDaRaca(r.id); return { id: r.id, nome: r.name, resumo: RACA_VISUAL[r.id]?.resumo ?? "", selo: numerosDaRaca(r.id), icone: <Icone size={20}/> }; })}/>
+    {!falta(draft, "raca") && <section className="etapa-detalhes" aria-label={`Detalhes: ${label2014(draft.raceId)}`}>
       <h3>{label2014(draft.raceId)}</h3>
       <Escolhas draft={draft} onChange={onChange} etapa="raca"/>
       <div className="etapa-tracos">{raceTraits2014(draft).map(t => <details key={t.index}><summary>{t.name}</summary><p className="ficha-texto">{t.desc.join("\n\n")}</p></details>)}</div>
-    </section>
+    </section>}
   </>;
 }
 
@@ -116,24 +124,24 @@ function EtapaClasse(p: PropsAssistente) {
   const aplicar = (classId: string) => {
     try {
       // as decisões de equipamento ficam: o conjunto inicial já entregue não é concedido de novo
-      onChange(change2014(draft, { classId, decisions: draft.decisions.filter(c => etapaDaEscolha(c.id) !== "classe" || /^equipment-/.test(c.id)), spentResources: {}, hpRolls: undefined }));
+      onChange(change2014(escolhido(draft, "classe"), { classId, decisions: draft.decisions.filter(c => etapaDaEscolha(c.id) !== "classe" || /^equipment-/.test(c.id)), spentResources: {}, hpRolls: undefined }));
       setErro("");
     } catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível trocar a classe."); }
     setPedido(null);
   };
   // trocar de classe só pede confirmação quando há o que perder
   const temEscolhas = draft.decisions.some(c => etapaDaEscolha(c.id) === "classe" && !/^equipment-/.test(c.id) && c.optionIds.length > 0) || !!draft.hpRolls || Object.values(draft.spentResources).some(n => n > 0);
-  const trocar = (id: string) => { if (id === draft.classId) return; if (temEscolhas) setPedido(id); else aplicar(id); };
+  const trocar = (id: string) => { if (id === draft.classId) { onChange(escolhido(draft, "classe")); return; } if (temEscolhas && !falta(draft, "classe")) setPedido(id); else aplicar(id); };
   const dado = class2014(draft).data.hitDie;
   return <>
     <Titulo ajuda="A classe define dado de vida, proficiências e habilidades.">{p.modo === "editar" ? "Classe e nível" : "Classe"}</Titulo>
     {erro && <p role="alert" className="notice err">{erro}</p>}
-    <CartoesDeEscolha rotulo="Classe" valor={draft.classId} onEscolher={trocar} opcoes={classes2014.map(c => { const id = shortId(c.id), Icone = iconeDaClasse(id), d = c as unknown as { data: { hitDie: number } }; return { id, nome: label2014(c.id), resumo: CLASSE_VISUAL[id]?.resumo ?? "", selo: `Dado de vida d${d.data.hitDie}`, icone: <Icone size={20}/> }; })}/>
+    <CartoesDeEscolha rotulo="Classe" valor={falta(draft, "classe") ? "" : draft.classId} onEscolher={trocar} opcoes={classes2014.map(c => { const id = shortId(c.id), Icone = iconeDaClasse(id), d = c as unknown as { data: { hitDie: number } }; return { id, nome: label2014(c.id), resumo: CLASSE_VISUAL[id]?.resumo ?? "", selo: `Dado de vida d${d.data.hitDie}`, icone: <Icone size={20}/> }; })}/>
     {pedido && <Modal titulo={`Trocar para ${label2014(pedido)}?`} onFechar={() => setPedido(null)} sistema="sistema-dnd"
       acoes={<><button type="button" className="btn-secondary" data-foco onClick={() => setPedido(null)}>Cancelar troca de classe</button><button type="button" className="btn-primary" onClick={() => aplicar(pedido)}>Confirmar troca de classe</button></>}>
       <p>As escolhas de {label2014(draft.classId)}, os recursos e as rolagens de PV são reiniciados. Nome, atributos, raça, origem e inventário continuam.</p>
     </Modal>}
-    <section className="etapa-detalhes" aria-label={`Detalhes: ${label2014(draft.classId)}`}>
+    {!falta(draft, "classe") && <section className="etapa-detalhes" aria-label={`Detalhes: ${label2014(draft.classId)}`}>
       <h3>{label2014(draft.classId)}</h3>
       <div className="etapa-nivel">
         <label>Nível<select aria-label="Nível" value={draft.level} onChange={e => p.onNivel(Number(e.target.value))}>{Array.from({ length: 20 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}</select></label>
@@ -145,7 +153,7 @@ function EtapaClasse(p: PropsAssistente) {
       <Escolhas draft={draft} onChange={onChange} etapa="classe"/>
       {sheet.features.some(id => featureDescription2014(id)) && <details><summary>Características da classe até o nível {draft.level}</summary>{sheet.features.filter(id => featureDescription2014(id)).map(id => <details key={id}><summary>{label2014(id)}</summary><p className="ficha-texto">{featureDescription2014(id)}</p></details>)}</details>}
       {automaticSpells2014(draft).length > 0 && <p className="muted">Magias concedidas pela raça ou subclasse (não contam no preparo): {automaticSpells2014(draft).map(m => m.name).join(", ")}.</p>}
-    </section>
+    </section>}
   </>;
 }
 const statisticaDeClasse = (d: CharacterDraft) => class2014(d).effects.filter(e => e.type === "proficiency").map(e => proficiencyLabel2014(`${e.category}: ${e.target}`)).join(", ") || "nenhuma";
@@ -153,12 +161,13 @@ const statisticaDeClasse = (d: CharacterDraft) => class2014(d).effects.filter(e 
 export function RolagensDePV({ draft, onChange, niveis }: { draft: CharacterDraft; onChange: (d: CharacterDraft) => void; niveis?: number[] }) {
   const dado = class2014(draft).data.hitDie;
   return <div className="etapa-rolagens">
-    <p className="muted">No 1º nível vale o máximo do dado. Informe o resultado de cada rolagem e confirme.</p>
+    <p className="muted">No 1º nível vale o máximo do dado. Informe o resultado de cada rolagem.</p>
     {(draft.hpRolls ?? []).map((v, i) => ({ v, nivel: i + 2 })).filter(r => !niveis || niveis.includes(r.nivel)).map(({ v, nivel }) => <div key={nivel} className="etapa-rolagem">
-      <label>PV rolados no nível {nivel} (d{dado})<input type="number" min={1} max={dado} value={v} onChange={e => { const n = Number(e.target.value); if (Number.isSafeInteger(n) && n >= 1 && n <= dado) onChange(hpRoll2014(draft, nivel, n)); }}/></label>
-      {selected2014(draft, "hp-roll-confirmed-" + nivel)[0] !== String(v)
-        ? <button type="button" className="btn-secondary" onClick={() => onChange(decide2014(draft, "hp-roll-confirmed-" + nivel, [String(v)]))}>Confirmar PV do nível {nivel}</button>
-        : <span className="muted">confirmado</span>}
+      <label>PV rolados no nível {nivel} (d{dado})<input type="number" min={1} max={dado} value={selected2014(draft, "hp-roll-confirmed-" + nivel)[0] === String(v) ? v : ""} onChange={e => {
+        const n = Number(e.target.value);
+        if (!e.target.value) onChange({ ...draft, decisions: draft.decisions.filter(c => c.id !== "hp-roll-confirmed-" + nivel) });
+        else if (Number.isSafeInteger(n) && n >= 1 && n <= dado) onChange(decide2014(hpRoll2014(draft, nivel, n), "hp-roll-confirmed-" + nivel, [String(n)]));
+      }}/></label>
     </div>)}
   </div>;
 }
@@ -166,8 +175,8 @@ export function RolagensDePV({ draft, onChange, niveis }: { draft: CharacterDraf
 function EtapaOrigem({ draft, onChange }: PropsAssistente) {
   const origem = origem2014(draft.backgroundId), [erro, setErro] = useState("");
   const trocar = (backgroundId: string) => {
-    if (backgroundId === draft.backgroundId) return;
-    try { onChange(change2014(draft, { backgroundId, decisions: draft.decisions.filter(c => !/^background-(languages|tool|skills|training|replacement-skill|replacement-tool|feature|package)$/.test(c.id)) })); setErro(""); }
+    if (backgroundId === draft.backgroundId) { onChange(escolhido(draft, "origem")); return; }
+    try { onChange(change2014(escolhido(draft, "origem"), { backgroundId, decisions: draft.decisions.filter(c => !/^background-(languages|tool|skills|training|replacement-skill|replacement-tool|feature|package)$/.test(c.id)) })); setErro(""); }
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível trocar a origem."); }
   };
   const pericias = origem?.pericias.map(rotuloPericia).join(", ");
@@ -175,8 +184,8 @@ function EtapaOrigem({ draft, onChange }: PropsAssistente) {
   return <>
     <Titulo ajuda="A origem conta o passado do personagem: perícias, idiomas, ferramentas, equipamento e uma característica. Não muda atributos.">Origem</Titulo>
     {erro && <p role="alert" className="notice err">{erro}</p>}
-    <CartoesDeEscolha rotulo="Origem" valor={draft.backgroundId} onEscolher={trocar} opcoes={ORIGENS_2014.map(o => { const Icone = ICONE_ORIGEM[o.id] ?? Scroll; return { id: o.id, nome: o.nome, resumo: o.pericias.length ? o.pericias.map(rotuloPericia).join(" e ") : "Duas perícias à escolha", selo: o.fonte === "srd" ? "SRD 5.1" : o.fonte === "personalizada" ? "Monte a sua" : undefined, icone: <Icone size={20}/> }; })}/>
-    {origem && <section className="etapa-detalhes" aria-label={`Detalhes: ${origem.nome}`}>
+    <CartoesDeEscolha rotulo="Origem" valor={falta(draft, "origem") ? "" : draft.backgroundId} onEscolher={trocar} opcoes={ORIGENS_2014.map(o => { const Icone = ICONE_ORIGEM[o.id] ?? Scroll; return { id: o.id, nome: o.nome, resumo: o.pericias.length ? o.pericias.map(rotuloPericia).join(" e ") : "Duas perícias à escolha", selo: o.fonte === "srd" ? "SRD 5.1" : o.fonte === "personalizada" ? "Monte a sua" : undefined, icone: <Icone size={20}/> }; })}/>
+    {origem && !falta(draft, "origem") && <section className="etapa-detalhes" aria-label={`Detalhes: ${origem.nome}`}>
       <h3>{origem.nome}</h3>
       <p>{origem.resumo}</p>
       <dl className="ficha-dados">
@@ -187,7 +196,6 @@ function EtapaOrigem({ draft, onChange }: PropsAssistente) {
       </dl>
       {draft.backgroundId === "custom" && <label className="etapa-largo">Característica da origem combinada com o mestre<textarea maxLength={500} value={selected2014(draft, "background-feature")[0] ?? ""} onChange={e => onChange(decide2014(draft, "background-feature", [e.target.value]))}/></label>}
       <Escolhas draft={draft} onChange={onChange} etapa="origem"/>
-      <p className="muted">O equipamento e o dinheiro da origem são adicionados na etapa de equipamentos iniciais.</p>
     </section>}
   </>;
 }
@@ -199,7 +207,7 @@ function EtapaAtributos({ draft, sheet, metodo, onMetodo, onAtributo, erroAtribu
     <Titulo ajuda="Valores antes dos bônus raciais; a moldura mostra o total com os bônus.">Atributos</Titulo>
     <div className="etapa-nivel">
       <label>Método<select aria-label="Método de atributos" value={metodo} onChange={e => onMetodo(e.target.value as MetodoAtributos)}><option value="point-buy">Compra de pontos (27)</option><option value="standard-array">Matriz padrão</option><option value="manual">Rolagens manuais (3–18)</option>{metodo === "preserved" && <option value="preserved">Valores preservados da ficha</option>}</select></label>
-      {metodo === "point-buy" && <p className="muted" role="status">Pontos gastos: {gastos} / {POINT_BUY_BUDGET}</p>}
+      {metodo === "point-buy" && <p className="muted" role="status">Pontos disponíveis: <strong>{POINT_BUY_BUDGET - gastos}</strong> de {POINT_BUY_BUDGET}</p>}
       {metodo === "manual" && <p className="muted">Role 4d6, descarte o menor e informe a soma dos três.</p>}
       {metodo === "preserved" && <p role="note" className="muted">Os atributos desta ficha foram preservados. Escolha outro método só para redistribuí-los.</p>}
     </div>
@@ -217,33 +225,34 @@ function EtapaAtributos({ draft, sheet, metodo, onMetodo, onAtributo, erroAtribu
   </>;
 }
 
-function EtapaEquipamento({ draft, onChange, moedas }: PropsAssistente) {
-  const [simbolo, setSimbolo] = useState(() => { const i = draft.inventory.find(x => x.id === "background-acolyte:symbol")?.itemId; return ["amulet", "emblem", "reliquary"].find(s => canonicalItem2014("srd51:item/" + s) === i) ?? "amulet"; });
-  const [msg, setMsg] = useState("");
+function EtapaEquipamento({ draft, onChange, moedas, modo }: PropsAssistente) {
+  const [consulta, setConsulta] = useState<string | null>(null);
   /** O dinheiro entregue chega nas moedas que a campanha usa. */
   const entregar = (proximo: CharacterDraft) => onChange(proximo.currency === draft.currency ? proximo : { ...proximo, currency: { cp: 0, sp: 0, gp: 0, ...entregarNasAtivas(draft.currency, proximo.currency, moedas) } });
-  const pacote = pacoteDaOrigem2014(draft), origem = origem2014(pacote)!, entregue = origemEntregue2014(draft), outra = !!entregue && entregue.pacote !== pacote;
-  const itens = pacote === "acolyte"
-    ? [srdItem(canonicalItem2014("srd51:item/" + simbolo))?.nome ?? "Símbolo sagrado", "Livro de orações", "5 varetas de incenso", "Vestes sacerdotais", "Roupas comuns"]
-    : origem.equipamento.map(e => e.nome ?? srdItem(e.itemId)?.nome ?? e.itemId);
-  const conceder = () => {
-    try { entregar(grantBackground2014(outra ? removerOrigem2014(draft) : draft, simbolo)); setMsg(""); avisarSucesso("Equipamento da origem adicionado ao inventário."); }
-    catch (e) { setMsg(e instanceof Error ? e.message : "Não foi possível adicionar o equipamento da origem."); }
-  };
+  // durante a criação o inventário segue as escolhas; numa ficha já pronta, o que existe no inventário não é refeito
+  const semEscolhas = falta(draft, "classe") || falta(draft, "origem");
+  const aberto = !semEscolhas && (modo === "criar" || !equipamentoDaClasseAceito(draft) || !origemEntregue2014(draft));
+  const sincronizar = (d: CharacterDraft, simbolo?: string) => sincronizarOrigem(modo === "criar" || !equipamentoDaClasseAceito(d) ? sincronizarEquipamentoDaClasse(d) : d, simbolo);
+  useEffect(() => { if (!aberto) return; const proximo = sincronizar(draft); if (proximo !== draft) entregar(proximo); });
+  const mudar = (d: CharacterDraft) => entregar(sincronizar(d));
+  const pacote = pacoteDaOrigem2014(draft), origem = origem2014(pacote)!, simbolo = simboloDaOrigem(draft);
+  const daOrigem = draft.inventory.filter(i => i.id.startsWith("background-"));
   return <>
-    <Titulo ajuda="Confirme uma vez o equipamento da classe e o da origem. Depois, tudo é cuidado no inventário da ficha.">Equipamentos iniciais</Titulo>
-    {equipamentoDaClasseAceito(draft)
-      ? <p className="notice" role="note">Equipamento inicial da classe já confirmado. Mudanças são feitas no inventário.</p>
-      : <Equipamento2014 draft={draft} onChange={entregar}/>}
-    <section className="etapa-detalhes" aria-label="Equipamento da origem">
-      <h3>Equipamento da origem — {origem2014(draft.backgroundId)?.nome}</h3>
-      {draft.backgroundId === "custom" && <label>Pacote de equipamento<select aria-label="Pacote de equipamento da origem" value={pacote} onChange={e => onChange(decide2014(draft, "background-package", [e.target.value]))}>{ORIGENS_2014.filter(o => o.id !== "custom").map(o => <option key={o.id} value={o.id}>{o.nome}</option>)}</select></label>}
-      {pacote === "acolyte" && <label>Símbolo sagrado<select aria-label="Símbolo sagrado da origem" value={simbolo} onChange={e => setSimbolo(e.target.value)}>{["amulet", "emblem", "reliquary"].map(s => <option key={s} value={s}>{srdItem(canonicalItem2014("srd51:item/" + s))?.nome ?? s}</option>)}</select></label>}
-      <ul aria-label="Itens concedidos pela origem">{itens.map(i => <li key={i}>{i}</li>)}<li>{origem.ouro} peças de ouro (PO)</li></ul>
-      {outra && <p className="notice" role="note">O inventário tem o equipamento de outra origem. Trocar retira aqueles itens e o ouro deles antes de adicionar os novos.</p>}
-      <div><button type="button" className="btn-secondary" disabled={!!entregue && !outra && pacote !== "acolyte"} onClick={conceder}>{outra ? "Trocar o equipamento da origem" : entregue ? (pacote === "acolyte" ? "Atualizar símbolo sagrado da origem" : "Equipamento da origem já adicionado") : "Adicionar equipamento da origem"}</button></div>
-      {msg && <p className="notice err" role="alert">{msg}</p>}
-    </section>
+    <Titulo>Equipamentos iniciais</Titulo>
+    {semEscolhas ? <p className="notice" role="note">Escolha a classe e a origem para ver o equipamento.</p> : !aberto ? <p className="notice" role="note">Esta ficha já está em jogo: o equipamento é cuidado no Inventário.</p> : <>
+      {temEquipamentoDeOutraFonte(draft)
+        ? <p className="notice" role="note">Esta ficha já tem equipamento inicial. Revise-o no Inventário.</p>
+        : <EscolhasDeEquipamento draft={draft} onChange={mudar}/>}
+      <section className="equipamento-inicial" aria-label="Equipamento da origem">
+        <h3>{origem2014(draft.backgroundId)?.nome}</h3>
+        {draft.backgroundId === "custom" && <label>Pacote de equipamento<select aria-label="Pacote de equipamento da origem" value={pacote} onChange={e => mudar(decide2014(draft, "background-package", [e.target.value]))}>{ORIGENS_2014.filter(o => o.id !== "custom").map(o => <option key={o.id} value={o.id}>{o.nome}</option>)}</select></label>}
+        {pacote === "acolyte" && <fieldset className="alternativas-iniciais"><legend>Símbolo sagrado</legend>{["amulet", "emblem", "reliquary"].map(s => <label key={s} className="alternativa-inicial"><input type="radio" name={"simbolo-" + draft.id} checked={simbolo === s} onChange={() => entregar(sincronizarOrigem(draft, s))}/><span>{srdItem(canonicalItem2014("srd51:item/" + s))?.nome ?? s}</span></label>)}</fieldset>}
+        <ul className="itens-iniciais" aria-label="Itens concedidos pela origem">{daOrigem.map(i => <LinhaItemInicial key={i.id} itemId={i.itemId} nome={i.customName} quantidade={i.quantity} onConsultar={setConsulta}/>)}</ul>
+        <p className="equipamento-dinheiro"><span>Dinheiro inicial</span><strong>{origem.ouro} PO</strong></p>
+      </section>
+      <ComecarEquipado draft={draft} onChange={onChange}/>
+    </>}
+    {consulta && <ConsultaDeItem itemId={consulta} onFechar={() => setConsulta(null)}/>}
   </>;
 }
 

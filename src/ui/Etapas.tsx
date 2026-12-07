@@ -2,7 +2,7 @@
 // cada uma, salto direto, progresso e Anterior/Próxima. A composição se adapta à largura do PAINEL: coluna de etapas, conteúdo e resumo
 // quando há espaço; uma etapa por vez, com progresso compacto e navegação embaixo, quando não há.
 import { AlertCircle, Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, useState } from "react";
 import "./etapas.css";
 
 export type EtapaInfo<T extends string = string> = { id: T; nome: string; /** Quantas escolhas faltam nesta etapa. */ pendencias?: number; concluida?: boolean };
@@ -48,10 +48,17 @@ export function Etapas<T extends string>({ etapas, atual, onIr, rotulo, sequenci
 }
 
 /** Cartões de escolha única (raça, classe, origem): ícone, nome, resumo e seleção evidente. */
-export function CartoesDeEscolha({ rotulo, opcoes, valor, onEscolher }: { rotulo: string; valor: string; onEscolher: (id: string) => void; opcoes: { id: string; nome: string; resumo: string; icone: ReactNode; selo?: string }[] }) {
+export function CartoesDeEscolha({ rotulo, opcoes, valor, onEscolher, recolher = true }: { /** Escolhido, mostra só o resumo com "Alterar". */ recolher?: boolean; rotulo: string; valor: string; onEscolher: (id: string) => void; opcoes: { id: string; nome: string; resumo: string; icone: ReactNode; selo?: string }[] }) {
+  const [aberto, setAberto] = useState(false);
+  const escolhida = opcoes.find(o => o.id === valor);
+  if (recolher && escolhida && !aberto) return <div className="escolha-resumo">
+    <span className="escolha-icone" aria-hidden="true">{escolhida.icone}</span>
+    <span className="escolha-texto"><strong>{escolhida.nome}</strong><small>{escolhida.selo ?? escolhida.resumo}</small></span>
+    <button type="button" className="link" aria-label={"Alterar " + rotulo.toLocaleLowerCase("pt-BR")} onClick={() => setAberto(true)}>Alterar</button>
+  </div>;
   return <div className="escolha-cartoes" role="radiogroup" aria-label={rotulo}>{opcoes.map(o => {
     const marcado = o.id === valor;
-    return <button key={o.id} type="button" role="radio" aria-checked={marcado} className={"escolha-cartao" + (marcado ? " marcado" : "")} onClick={() => onEscolher(o.id)}>
+    return <button key={o.id} type="button" role="radio" aria-checked={marcado} className={"escolha-cartao" + (marcado ? " marcado" : "")} onClick={() => { onEscolher(o.id); setAberto(false); }}>
       <span className="escolha-icone" aria-hidden="true">{o.icone}</span>
       <span className="escolha-texto"><strong>{o.nome}</strong><small>{o.resumo}</small>{o.selo && <small className="escolha-selo">{o.selo}</small>}</span>
       {marcado && <span className="escolha-marcada" aria-hidden="true"><Check size={13}/></span>}

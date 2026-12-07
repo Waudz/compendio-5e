@@ -2,8 +2,6 @@ import './personagens-2014.css';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { CharacterDraft } from '../rules/character-domain';
-import { srdItem, srdItemIds } from '../catalogue/srd-2014-items';
-import { applyStartingEquipmentSelection } from '../rules/starting-equipment-selection';
 import { rotuloAtributo, rotuloOpcao, rotuloPericia } from './rotulos';
 import {
   activate2014,
@@ -17,14 +15,9 @@ import {
   decide2014,
   featureDescription2014,
   proficiency2014,
-  equipment2014,
-  canonicalItem2014,
-  equipmentCategory2014,
   proficiencyLabel2014,
-  equipmentRequirement2014,
   sheet2014,
   type Choice2014,
-  type Component,
 } from './regras-2014';
 
 /** Escolhas de uma etapa. Os grupos de magias viram seções que se expandem, uma aberta por vez (começa na primeira incompleta);
@@ -367,192 +360,4 @@ export function AtivarRegras2014({
         )}
       </section>
     );
-}
-const itemName = (id: string) => srdItem(id)?.nome ?? id;
-function expand(items: { itemId: string; quantity: number }[]) {
-  const totals = new Map<string, number>();
-  for (const c of items) {
-    const pack = srdItem(c.itemId)?.pacote;
-    for (const item of pack
-      ? pack.map((p) => ({ itemId: p.id, quantity: p.qtd * c.quantity }))
-      : [c])
-      totals.set(item.itemId, (totals.get(item.itemId) ?? 0) + item.quantity);
-  }
-  return [...totals].map(([itemId, quantity]) => ({ itemId, quantity }));
-}
-export function Equipamento2014({
-  draft,
-  onChange,
-}: {
-  draft: CharacterDraft;
-  onChange: (d: CharacterDraft) => void;
-}) {
-  const config = equipment2014(draft);
-  const [error, setError] = useState('');
-  const option = (g: number) =>
-    Number(selected2014(draft, 'equipment-' + g)[0] ?? 0);
-  const select = (id: string, value: string) =>
-    onChange(decide2014(draft, id, [value]));
-  const components = (g: number, items: Component[]) =>
-    items.flatMap((c, i) =>
-      c.item
-        ? [
-            {
-              itemId: canonicalItem2014(c.item) ?? '',
-              quantity: c.quantity ?? 1,
-            },
-          ]
-        : Array.from({ length: c.count ?? 1 }, (_, n) => ({
-            itemId: selected2014(draft, `equipment-${g}-${i}-${n}`)[0] ?? '',
-            quantity: 1,
-          })),
-    );
-  const apply = () => {
-    try {
-      if (
-        draft.inventory.some(
-          (i) =>
-            i.origin === 'starting' &&
-            !i.id.startsWith('background-acolyte:') &&
-            !i.id.startsWith('starting-choice:character-2014:'),
-        )
-      )
-        throw Error(
-          'Já existe equipamento inicial nesta ficha. Revise o inventário e confirme o aproveitamento; não concederemos um segundo conjunto.',
-        );
-      if (
-        selected2014(draft, 'equipment-accepted').length &&
-        !draft.inventory.some((i) =>
-          i.id.startsWith('starting-choice:character-2014:'),
-        )
-      )
-        throw Error(
-          'Equipamento inicial já concedido e consumido. Use o inventário para alterações.',
-        );
-      for (const [g, group] of config.startingChoices.entries())
-        if (!equipmentRequirement2014(draft, group.options[option(g)].requires))
-          throw Error(
-            'A alternativa exige proficiência que a ficha não possui.',
-          );
-      const items = [
-        ...components(-1, config.startingEquipment),
-        ...config.startingChoices.flatMap((g, i) =>
-          components(i, g.options[option(i)].items),
-        ),
-      ];
-      if (items.some((c) => !c.itemId))
-        throw Error(
-          'Escolha todos os itens das categorias antes de confirmar.',
-        );
-      // Uma única receita estável por personagem: nunca conceder equipamento de outra classe por cima do anterior.
-      const next = applyStartingEquipmentSelection(
-        draft,
-        {
-          sourceId: 'character-2014',
-          optionId: 'confirmed',
-          components: expand(items),
-        },
-        srdItemIds(),
-      );
-      onChange(decide2014(next, 'equipment-accepted', ['yes']));
-      setError('Equipamentos iniciais aplicados ao inventário.');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível aplicar.');
-    }
-  };
-  return (
-    <section
-      className="character-2014"
-      aria-label="Equipamento inicial SRD 2014"
-    >
-      <h2>Equipamento inicial — {label2014(draft.classId)}</h2>
-      <p>
-        Escolha uma alternativa de cada grupo. O inventário existente é
-        preservado. Depois de confirmar, alterações de equipamento são feitas no
-        inventário.
-      </p>
-      <ul>
-        {config.startingEquipment.map((c, i) => (
-          <li key={i}>
-            {c.item
-              ? `${itemName(canonicalItem2014(c.item) ?? '')} ×${c.quantity ?? 1}`
-              : c.category}
-          </li>
-        ))}
-      </ul>
-      {config.startingChoices.map((g, i) => (
-        <fieldset key={i}>
-          <legend>Grupo {i + 1}</legend>
-          <label>
-            Alternativa do grupo {i + 1}
-            <select
-              value={option(i)}
-              onChange={(e) => select('equipment-' + i, e.target.value)}
-            >
-              {g.options.map((o, n) => (
-                <option
-                  key={n}
-                  value={n}
-                  disabled={!equipmentRequirement2014(draft, o.requires)}
-                >
-                  {o.items
-                    .map((c) =>
-                      c.item
-                        ? `${itemName(canonicalItem2014(c.item) ?? '')} ×${c.quantity ?? 1}`
-                        : `${c.count ?? 1} de ${c.category}`,
-                    )
-                    .join(' + ')}
-                  {o.requires
-                    ? ' (exige proficiência: ' + o.requires + ')'
-                    : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-          {g.options[option(i)].items.map((c, j) =>
-            c.category
-              ? Array.from({ length: c.count ?? 1 }, (_, n) => (
-                  <label key={j + '-' + n}>
-                    Item {n + 1} — {c.category}
-                    <select
-                      value={
-                        selected2014(draft, `equipment-${i}-${j}-${n}`)[0] ?? ''
-                      }
-                      onChange={(e) =>
-                        select(`equipment-${i}-${j}-${n}`, e.target.value)
-                      }
-                    >
-                      <option value="">Selecione um item</option>
-                      {equipmentCategory2014(c.category!).map((id) => (
-                        <option key={id} value={id}>
-                          {itemName(id)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ))
-              : null,
-          )}
-        </fieldset>
-      ))}
-      {draft.inventory.some(
-        (i) =>
-          i.origin === 'starting' && !i.id.startsWith('background-acolyte:'),
-      ) && (
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={() =>
-            onChange(decide2014(draft, 'equipment-accepted', ['yes']))
-          }
-        >
-          Usar equipamento inicial já existente
-        </button>
-      )}
-      <button type="button" className="btn-primary" onClick={apply}>
-        Confirmar equipamentos SRD 2014
-      </button>
-      {error && <p role="status">{error}</p>}
-    </section>
-  );
 }

@@ -18,18 +18,23 @@ export function pendencias2014(draft: CharacterDraft, sheet: CharacterSheet): Pe
   const lista: Pendencia[] = [];
   const add = (etapa: EtapaId, texto: string, chave: string) => { if (!lista.some(p => p.chave === chave)) lista.push({ etapa, texto, chave }); };
   if (!draft.name.trim()) add("identidade", "Dê um nome ao personagem.", "nome");
+  const falta = new Set(draft.aEscolher ?? []);
+  if (falta.has("raca")) add("raca", "Escolha a raça.", "escolher-raca");
+  if (falta.has("classe")) add("classe", "Escolha a classe.", "escolher-classe");
+  if (falta.has("origem")) add("origem", "Escolha a origem.", "escolher-origem");
   for (const p of sheet.pending) {
     const [tipo, alvo] = p.includes(":") && /^(duplicate-|invalid-|unknown-)/.test(p) ? [p.slice(0, p.indexOf(":")), p.slice(p.indexOf(":") + 1)] : ["", p];
     const escolha = escolhas.get(alvo);
-    if (/^hp-roll-confirmed-/.test(p)) { add("classe", `Confirme os PV rolados do nível ${p.slice("hp-roll-confirmed-".length)}.`, p); continue; }
+    if (/^hp-roll-confirmed-/.test(p)) { add("classe", `Informe os PV rolados do nível ${p.slice("hp-roll-confirmed-".length)}.`, p); continue; }
     if (p === "background-feature") { add("origem", "Descreva a característica combinada com o mestre.", p); continue; }
     if (!escolha) continue;
     const etapa = etapaDaEscolha(alvo);
+    if (falta.has(etapa)) continue;
     if (tipo.startsWith("duplicate-")) add(etapa, `${escolha.name}: há uma escolha repetida; troque-a.`, p);
     else if (tipo === "invalid-expertise") add(etapa, `${escolha.name}: escolha só perícias que você tem.`, p);
     else { const feitas = selected2014(draft, alvo).length; add(etapa, `${escolha.name}: ${feitas} de ${escolha.count} escolhidas.`, p); }
   }
-  if (!equipamentoDaClasseAceito(draft)) add("equipamento", "Confirme o equipamento inicial da classe.", "equipamento-classe");
-  if (!origemEntregue2014(draft)) add("equipamento", "Adicione o equipamento da origem.", "equipamento-origem");
+  if (!equipamentoDaClasseAceito(draft)) add("equipamento", "Escolha o equipamento inicial.", "equipamento-classe");
+  if (!origemEntregue2014(draft)) add("equipamento", "Revise o equipamento da origem.", "equipamento-origem");
   return lista;
 }

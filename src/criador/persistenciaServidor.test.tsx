@@ -39,16 +39,24 @@ const irEtapa = (nome: RegExp | string) => fireEvent.click(etapas().getByRole("b
 const irIdentidadePublica = () => irEtapa(/^Identidade/);   // a privacidade fica na própria etapa Identidade
 const confirmarEquipamentoDaClasse = async () => {
   irEtapa("Equipamento");
-  const equipamento = await screen.findByLabelText("Equipamento inicial SRD 2014");
-  for (const seletor of equipamento.querySelectorAll<HTMLSelectElement>("select")) {
-    if (seletor.value === "" && seletor.options.length > 1) {
-      const escolha = [...seletor.options].find(o => o.value && !o.disabled);
-      if (escolha) fireEvent.change(seletor, { target: { value: escolha.value } });
-    }
+  const equipamento = await screen.findByLabelText("Equipamento inicial da classe");
+  for (let vaga; (vaga = within(equipamento).queryAllByRole("button", { name: /^Escolher / })[0]);) {
+    fireEvent.click(vaga);
+    const janela = await screen.findByRole("dialog");
+    fireEvent.click(janela.querySelector(".escolha-item-lista .item-inicial-consulta")!);
   }
-  fireEvent.click(await screen.findByRole("button", { name: "Confirmar equipamentos SRD 2014" }));
+};
+/** Um personagem novo começa sem raça, classe nem origem. */
+const escolherBasico = async () => {
+  for (const [etapa, grupo, opcao] of [["Raça", "Raça", /^Anão/], ["Classe", "Classe", /^Guerreiro/], ["Origem", "Origem", /^Acólito/]] as const) {
+    irEtapa(etapa);
+    await screen.findByRole("button", { name: new RegExp("^Próxima") }).catch(() => null);
+    const lista = screen.queryByRole("radiogroup", { name: grupo });
+    if (lista) fireEvent.click(within(lista).getByRole("radio", { name: opcao }));
+  }
 };
 const escolherPericiasDeGuerreiro = async () => {
+  await escolherBasico();
   irEtapa("Classe");
   const proficiencias = (await screen.findByText(/Proficiências de Guerreiro — escolha/)).closest("fieldset")!;
   fireEvent.click(within(proficiencias).getByRole("checkbox", { name: "Atletismo" }));

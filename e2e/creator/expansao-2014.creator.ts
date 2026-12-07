@@ -101,10 +101,6 @@ test('SRD 2014: Maga completa escolhas, origem, equipamento e reabre sem perder 
   }
   await expect(page.getByRole('region', { name: 'Detalhes: Mago' })).toContainText('PV máximo: 21');
   await irEtapa(page, 'Equipamentos iniciais');
-  await page.getByRole('button', { name: 'Adicionar equipamento da origem', exact: true }).click();
-  await page.getByRole('button', { name: 'Atualizar símbolo sagrado da origem', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirmar equipamentos SRD 2014', exact: true }).click();
-  await expect(page.getByText('Equipamento inicial da classe já confirmado. Mudanças são feitas no inventário.')).toBeVisible();
   await irEtapa(page, 'Revisão');
   await expect(page.getByText('Todas as escolhas estão concluídas.')).toBeVisible();
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

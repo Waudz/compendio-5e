@@ -36,16 +36,24 @@ const etapas = () => within(screen.getByRole('navigation', { name: 'Etapas do pe
 const irEtapa = (nome: RegExp | string) => fireEvent.click(etapas().getByRole('button', { name: typeof nome === 'string' ? new RegExp('^' + nome) : nome }));
 const confirmarEquipamentoDaClasse = async () => {
   irEtapa('Equipamento');
-  const equipamento = await screen.findByLabelText('Equipamento inicial SRD 2014');
-  for (const seletor of equipamento.querySelectorAll<HTMLSelectElement>('select')) {
-    if (seletor.value === '' && seletor.options.length > 1) {
-      const escolha = [...seletor.options].find(o => o.value && !o.disabled);
-      if (escolha) fireEvent.change(seletor, { target: { value: escolha.value } });
-    }
+  const equipamento = await screen.findByLabelText('Equipamento inicial da classe');
+  for (let vaga; (vaga = within(equipamento).queryAllByRole('button', { name: /^Escolher / })[0]);) {
+    fireEvent.click(vaga);
+    const janela = await screen.findByRole('dialog');
+    fireEvent.click(janela.querySelector('.escolha-item-lista .item-inicial-consulta')!);
   }
-  fireEvent.click(await screen.findByRole('button', { name: 'Confirmar equipamentos SRD 2014' }));
+};
+/** Um personagem novo começa sem raça, classe nem origem. */
+const escolherBasico = async () => {
+  for (const [etapa, grupo, opcao] of [['Raça', 'Raça', /^Anão/], ['Classe', 'Classe', /^Guerreiro/], ['Origem', 'Origem', /^Acólito/]] as const) {
+    irEtapa(etapa);
+    await screen.findByRole('button', { name: new RegExp('^Próxima') }).catch(() => null);
+    const lista = screen.queryByRole('radiogroup', { name: grupo });
+    if (lista) fireEvent.click(within(lista).getByRole('radio', { name: opcao }));
+  }
 };
 const escolherPericiasDeGuerreiro = async () => {
+  await escolherBasico();
   irEtapa('Classe');
   const proficiencias = (await screen.findByText(/Proficiências de Guerreiro — escolha/)).closest('fieldset')!;
   fireEvent.click(within(proficiencias).getByRole('checkbox', { name: 'Atletismo' }));
@@ -87,17 +95,12 @@ describe('criador guiado na navegação real (desktop)', () => {
     await preencherFicha('Thorin');
     irEtapa('Revisão');
     const pendentes = () => screen.getByRole('region', { name: 'Escolhas pendentes' }).textContent!;
-    expect(pendentes()).toMatch(/Confirme o equipamento inicial da classe/);
+    expect(pendentes()).toMatch(/Escolha o equipamento inicial/);
 
-    irEtapa('Equipamentos iniciais');
-    const equipamentoSRD = await screen.findByLabelText('Equipamento inicial SRD 2014');
-    expect(within(equipamentoSRD).getByRole('button', { name: 'Confirmar equipamentos SRD 2014' })).toBeTruthy();
     await confirmarEquipamentoDaClasse();
-    expect(await screen.findByText(/Equipamento inicial da classe já confirmado/)).toBeTruthy();   // não há como conceder de novo
-    expect(screen.queryByRole('button', { name: 'Confirmar equipamentos SRD 2014' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Adicionar equipamento da origem' }));
-    expect((screen.getByRole('button', { name: 'Atualizar símbolo sagrado da origem' }) as HTMLButtonElement)).toBeTruthy();
-
+    // tudo continua visível e editável, sem botões de confirmação
+    expect(screen.queryByRole('button', { name: /Confirmar equipamentos|Adicionar equipamento da origem/ })).toBeNull();
+    expect(screen.getByRole('list', { name: 'Itens concedidos pela origem' }).children.length).toBeGreaterThan(0);
     irEtapa('Revisão');
     expect(screen.queryByRole('region', { name: 'Escolhas pendentes' })?.textContent ?? '').not.toMatch(/equipamento/i);
     // a privacidade fica na própria Identidade, sem prévia permanente
@@ -173,9 +176,11 @@ describe('criador guiado na navegação real (desktop)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
     expect(await screen.findByText(/Informe o nome/)).toBeTruthy();
     irEtapa('Atributos');
+    expect(screen.getByText(/Pontos disponíveis/).textContent).toMatch(/27 de 27/);
+    for (const a of ['str', 'dex', 'con']) fireEvent.change(screen.getByLabelText('Atributo ' + a), { target: { value: '15' } });
     fireEvent.change(screen.getByLabelText('Atributo int'), { target: { value: '15' } });   // estoura os 27 pontos
     await waitFor(() => expect(document.querySelector('p[role=alert]')?.textContent).toBeTruthy());
-    expect((screen.getByLabelText('Atributo int') as HTMLSelectElement).value).toBe('10');
+    expect((screen.getByLabelText('Atributo int') as HTMLSelectElement).value).toBe('8');
   });
 
   it('personagem salvo de um usuário não aparece para outro usuário no mesmo navegador (separação por conta, não segurança)', async () => {

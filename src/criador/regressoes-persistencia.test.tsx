@@ -83,7 +83,7 @@ it('cancelar a troca de classe não suja a ficha nem reinicia recursos ou invent
   const persistido = structuredClone(banco.fichas[0]);
   const gravar = vi.spyOn(api, 'salvar');
   fireEvent.click(within(screen.getByRole('navigation', { name: 'Etapas do personagem' })).getByRole('button', { name: /^Classe e nível/ }));
-  const classes = () => within(screen.getByRole('radiogroup', { name: 'Classe' }));
+  const classes = () => { const alterar = screen.queryByRole('button', { name: 'Alterar classe' }); if (alterar) fireEvent.click(alterar); return within(screen.getByRole('radiogroup', { name: 'Classe' })); };
   fireEvent.click(classes().getByRole('radio', { name: /^Mago/ }));
   const confirmacao = await screen.findByRole('dialog', { name: 'Trocar para Mago?' });   // há recursos gastos a perder
   fireEvent.click(within(confirmacao).getByRole('button', { name: 'Cancelar troca de classe' }));
