@@ -226,16 +226,18 @@ function EtapaAtributos({ draft, sheet, metodo, onMetodo, onAtributo, erroAtribu
   </>;
 }
 
-function EtapaEquipamento({ draft, onChange, moedas, modo }: PropsAssistente) {
+export function EtapaEquipamento({ draft, onChange, moedas, modo }: PropsAssistente) {
   const [consulta, setConsulta] = useState<string | null>(null);
   /** O dinheiro entregue chega nas moedas que a campanha usa. */
   const entregar = (proximo: CharacterDraft) => onChange(proximo.currency === draft.currency ? proximo : { ...proximo, currency: { cp: 0, sp: 0, gp: 0, ...entregarNasAtivas(draft.currency, proximo.currency, moedas) } });
-  // durante a criação o inventário segue as escolhas; numa ficha já pronta, o que existe no inventário não é refeito
+  // Só durante a criação o inventário segue as escolhas. Numa ficha já salva (personagem em campanha) nada entra sozinho:
+  // itens e moedas só são adicionados por um pedido explícito.
+  const automatico = modo === "criar";
   const semEscolhas = falta(draft, "classe") || falta(draft, "origem");
   const aberto = !semEscolhas && (modo === "criar" || !equipamentoDaClasseAceito(draft) || !origemEntregue2014(draft));
   const sincronizar = (d: CharacterDraft, simbolo?: string) => sincronizarOrigem(modo === "criar" || !equipamentoDaClasseAceito(d) ? sincronizarEquipamentoDaClasse(d) : d, simbolo);
-  useEffect(() => { if (!aberto) return; const proximo = sincronizar(draft); if (proximo !== draft) entregar(proximo); });
-  const mudar = (d: CharacterDraft) => entregar(sincronizar(d));
+  useEffect(() => { if (!aberto || !automatico) return; const proximo = sincronizar(draft); if (proximo !== draft) entregar(proximo); });
+  const mudar = (d: CharacterDraft) => (automatico ? entregar(sincronizar(d)) : onChange(d));
   const pacote = pacoteDaOrigem2014(draft), origem = origem2014(pacote)!, simbolo = simboloDaOrigem(draft);
   const daOrigem = draft.inventory.filter(i => i.id.startsWith("background-"));
   return <>
@@ -251,6 +253,7 @@ function EtapaEquipamento({ draft, onChange, moedas, modo }: PropsAssistente) {
         <ul className="itens-iniciais" aria-label="Itens concedidos pela origem">{daOrigem.map(i => <LinhaItemInicial key={i.id} itemId={i.itemId} nome={i.customName} quantidade={i.quantity} onConsultar={setConsulta}/>)}</ul>
         <p className="equipamento-dinheiro"><span>Dinheiro inicial</span><strong>{origem.ouro} PO</strong></p>
       </section>
+      {!automatico && <div className="equipamento-adicionar"><p className="muted">Nada é adicionado sozinho a uma ficha já salva. O que está no Inventário é mantido.</p><button type="button" className="btn-secondary" onClick={() => entregar(sincronizar(draft))}>Adicionar equipamento inicial ao inventário</button></div>}
       <ComecarEquipado draft={draft} onChange={onChange}/>
     </>}
     {consulta && <ConsultaDeItem itemId={consulta} onFechar={() => setConsulta(null)}/>}

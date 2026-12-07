@@ -2,6 +2,17 @@
 
 Fonte de verdade de produto. Atualizada em **05/12/2026**. Lançamento: **12/12/2026**. Decisões anteriores incompatíveis estão substituídas; o texto antigo fica no histórico do Git. Aqui está o que foi **decidido**; o estado de implementação está na seção 9. Como o sistema é construído: [ARQUITETURA.md](ARQUITETURA.md).
 
+## Regra permanente: preservação de dados (07/12/2026)
+
+O Compêndio é usado em campanhas reais. Vale para toda alteração futura:
+
+- Nenhuma implementação, migração ou reformulação pode apagar ou reinicializar campanhas, personagens, inventários, NPCs, locais, documentos, imagens, anotações, encontros ou outros dados dos usuários.
+- Alterações estruturais exigem migração compatível com os dados existentes (campos novos opcionais ou com valor padrão).
+- Operações potencialmente destrutivas exigem backup verificável e autorização expressa.
+- Testes usam ambientes e dados isolados, nunca campanhas reais.
+- Publicar uma versão nova não pode interromper campanhas em andamento.
+- Abrir ou editar uma ficha salva não pode adicionar, remover ou trocar nada sem um pedido explícito.
+
 ## 1. Objetivo e limites
 
 Mestrar uma sessão completa de D&D 5e (regras de 2014) no Compêndio. Priorizar o essencial, estabilidade, integração e reuso. Evitar retrabalho, testes excessivos, PRs pequenos e implementações paralelas. Interface em pt-BR, ícones SVG (sem emojis), vocabulário: salvaguarda, círculo, metros. O Compêndio 1.0 (`rastreador-dnd`) não é alterado.
