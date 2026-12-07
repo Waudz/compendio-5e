@@ -35,6 +35,7 @@ export type EstadoJogo = {
   /** Ataques, magias e características marcados como favoritos (`ataque:…`, `magia:…`, `carac:…`). */ favoritos: string[];
   /** Fúria ativa (Bárbaro): dá resistências e bônus de dano até ser encerrada ou o descanso. */ furia: boolean;
   recursos: RecursoPersonalizado[];
+  /** Níveis de exaustão (0 a 6, regras 2014). */ exaustao: number;
   /** Magia mantida com concentração (só uma por vez); vazio se nenhuma. */ concentracao: string;
 };
 export const MAX_FAVORITOS = 60;
@@ -59,6 +60,7 @@ export function lerEstadoJogo(draft: { play?: unknown }): EstadoJogo {
     historico: lista(p.historico, MAX_HISTORICO, x => (texto(x.texto, 160) ? { em: texto(x.em, 30), texto: texto(x.texto, 160), ...(texto(x.itemId, 80) ? { itemId: texto(x.itemId, 80) } : {}) } : null)),
     concedidos: lista(p.concedidos, MAX_CONCEDIDOS, lerConcedido),
     recursos: lista(p.recursos, MAX_RECURSOS, x => { const maximo = inteiro(x.maximo, 0, 99); return texto(x.id, 60) && texto(x.nome, 60).trim() && maximo > 0 ? { id: texto(x.id, 60), nome: texto(x.nome, 60), maximo, usados: Math.min(maximo, inteiro(x.usados, 0, 99)), recarga: x.recarga === "curto" || x.recarga === "nenhuma" ? x.recarga : "longo" } : null; }),
+    exaustao: inteiro(p.exaustao, 0, 6),
     furia: p.furia === true, concentracao: texto(p.concentracao, 80),
     favoritos: Array.isArray(p.favoritos) ? [...new Set(p.favoritos.filter((x): x is string => typeof x === "string" && !!x && x.length <= 120))].slice(0, MAX_FAVORITOS) : [],
   };
@@ -99,6 +101,14 @@ export function curar(draft: CharacterDraft, maximo: number, n: number): Charact
 /** PV temporários não se acumulam: o valor informado substitui o atual (0 remove). */
 export const definirTemporarios = (draft: CharacterDraft, n: number): CharacterDraft => (Number.isSafeInteger(n) && n >= 0 && n <= 999 ? { ...draft, temporaryHp: n } : draft);
 
+// ---------------------------------------------------------------- exaustão (2014)
+/** Efeitos acumulados do nível de exaustão: cada nível inclui os anteriores. */
+export const EFEITOS_DE_EXAUSTAO = ["", "Desvantagem em testes de atributo", "Deslocamento reduzido à metade", "Desvantagem em ataques e salvaguardas", "PV máximos reduzidos à metade", "Deslocamento reduzido a 0", "Morte"] as const;
+export const efeitosDaExaustao = (nivel: number) => EFEITOS_DE_EXAUSTAO.slice(1, Math.min(6, Math.max(0, nivel)) + 1);
+export const definirExaustao = (draft: CharacterDraft, nivel: number): CharacterDraft => (Number.isInteger(nivel) && nivel >= 0 && nivel <= 6 ? registrarMovimento(comEstado(draft, { exaustao: nivel }), nivel === 0 ? "Exaustão removida" : `Exaustão: nível ${nivel}`) : draft);
+/** Deslocamento efetivo com a exaustão: metade no nível 2, zero a partir do 5. */
+export const deslocamentoComExaustao = (base: number, nivel: number) => (nivel >= 5 ? 0 : nivel >= 2 ? Math.floor(base / 2) : base);
+
 // ---------------------------------------------------------------- recursos e descansos
 export type Recarga = "curto" | "longo";
 const CURTOS = new Set(["second-wind", "actionSurges", "kiPoints", "channelDivinityCharges", "channel-divinity", "wild-shape", "stroke-of-luck"]);
@@ -122,6 +132,7 @@ export function resumoDeDescanso(antes: CharacterDraft, depois: CharacterDraft, 
   }
   const e0 = lerEstadoJogo(antes), e1 = lerEstadoJogo(depois);
   for (const r of e0.recursos) { const v = r.usados - (e1.recursos.find(x => x.id === r.id)?.usados ?? r.usados); if (v > 0) itens.push(`${r.nome}: ${v}`); }
+  if (e0.exaustao > e1.exaustao) itens.push(`Exaustão: nível ${e0.exaustao} para ${e1.exaustao}`);
   if (e0.furia && !e1.furia) itens.push("Fúria encerrada");
   if (e0.concentracao && !e1.concentracao) itens.push(`Concentração encerrada: ${e0.concentracao}`);
   return itens;
@@ -131,7 +142,7 @@ export function descansoLongo(draft: CharacterDraft, maximo: number): { ok: true
   if (draft.currentHp < 1) return { ok: false, motivo: "É preciso ter pelo menos 1 PV no começo do descanso longo para receber os benefícios." };
   const usados = draft.spentResources["hit-dice"] ?? 0, restam = Math.max(0, usados - Math.max(1, Math.floor(draft.level / 2)));
   const gasto: Record<string, number> = restam ? { "hit-dice": restam } : {};
-  return { ok: true, draft: registrarMovimento(comEstado({ ...draft, currentHp: maximo, temporaryHp: 0, spentResources: gasto }, { morte: { sucessos: 0, falhas: 0 }, furia: false, concentracao: "", recursos: lerEstadoJogo(draft).recursos.map(r => (r.recarga === "nenhuma" ? r : { ...r, usados: 0 })) }), "Descanso longo") };
+  return { ok: true, draft: registrarMovimento(comEstado({ ...draft, currentHp: maximo, temporaryHp: 0, spentResources: gasto }, { morte: { sucessos: 0, falhas: 0 }, furia: false, concentracao: "", exaustao: Math.max(0, lerEstadoJogo(draft).exaustao - 1), recursos: lerEstadoJogo(draft).recursos.map(r => (r.recarga === "nenhuma" ? r : { ...r, usados: 0 })) }), "Descanso longo") };
 }
 /** Usa (+1) ou devolve (-1) um uso, dentro dos limites calculados pela ficha. */
 export function usarRecurso(draft: CharacterDraft, sheet: CharacterSheet, id: string, delta: 1 | -1): CharacterDraft {

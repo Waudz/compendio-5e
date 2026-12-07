@@ -29,7 +29,7 @@ import { AbaHabilidades, type FiltroHab } from "./AbaHabilidades";
 import { abaVizinha, useGestoAbas } from "./gestoAbas";
 import { useVersaoCatalogo } from "../catalogue/campanha";
 import { AbaInventario, type FiltroInv, type VistaInv } from "./AbaInventario";
-import { defesasDerivadas, descansoCurto, descansoLongo, lerEstadoJogo, resumoDeDescanso, ROTULO_DEFESA, somaTemporaria, type AlvoMod } from "./estadoJogo";
+import { definirExaustao, deslocamentoComExaustao, efeitosDaExaustao, defesasDerivadas, descansoCurto, descansoLongo, lerEstadoJogo, resumoDeDescanso, ROTULO_DEFESA, somaTemporaria, type AlvoMod } from "./estadoJogo";
 import type { AcaoVital } from "../vitais/vitais";
 import { metros, sinal } from "./tipos";
 import type { ChaveMoeda } from "../moedas/moedas";
@@ -158,13 +158,13 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
         <IndicadorPV atual={draft.currentHp} maximo={sheet.maxHp} temporarios={draft.temporaryHp}/>
         <Indicador tipo="iniciativa" rotulo="Iniciativa" valor={sinal(stats.initiative + temp("initiative"))} extra={extra("initiative")}/>
         <Indicador tipo="percepcao" rotulo="Percepção passiva" valor={stats.passivePerception + temp("passivePerception")} extra={extra("passivePerception")}/>
-        <Indicador tipo="deslocamento" rotulo="Deslocamento" valor={metros(Math.max(0, stats.speed + temp("speed")))} extra={extra("speed")}/>
+        <Indicador tipo="deslocamento" rotulo="Deslocamento" valor={metros(deslocamentoComExaustao(Math.max(0, stats.speed + temp("speed")), estado.exaustao))} extra={extra("speed")}/>
         <Indicador tipo="proficiencia" rotulo="Proficiência" valor={sinal(stats.prof)}/>
       </div>
       <div className="ficha-painel-jogo">
         <div className="ficha-controles">
           <Vida draft={draft} maximo={sheet.maxHp} vital={vital}/>
-          <Condicoes draft={draft} vital={vital}/>
+          <Condicoes draft={draft} vital={vital} onChange={onChange}/>
         </div>
         {defesas.length > 0 && <div className="ficha-defesas">{(Object.keys(ROTULO_DEFESA) as (keyof typeof ROTULO_DEFESA)[]).map(tipo => { const l = [...new Set(defesas.filter(d => d.tipo === tipo).map(d => d.texto))]; return l.length ? <p key={tipo}><span className="ficha-defesas-rotulo">{PLURAL_DEFESA[tipo]}</span>{l.map(t => { const Icone = iconeDeDano(t); return <span key={t} className="ficha-etiqueta"><Icone size={12} aria-hidden="true"/> {t.charAt(0).toLocaleUpperCase("pt-BR") + t.slice(1)}</span>; })}</p> : null; })}</div>}
         <Descansos draft={draft} maximo={sheet.maxHp} onChange={onChange} vital={vital}/>
@@ -205,7 +205,7 @@ function Vida({ draft, maximo, vital }: { draft: CharacterDraft; maximo: number;
 }
 
 /** Condições ativas como indicadores compactos: o nome mostra o efeito; o "+" abre a lista para adicionar. */
-function Condicoes({ draft, vital }: { draft: CharacterDraft; vital: (a: AcaoVital) => void }) {
+function Condicoes({ draft, vital, onChange }: { draft: CharacterDraft; vital: (a: AcaoVital) => void; onChange: (d: CharacterDraft) => void }) {
   const ativas = lerEstadoJogo(draft).condicoes;
   const [aberto, setAberto] = useState(false), [vendo, setVendo] = useState<string | null>(null);
   const menu = useRef<HTMLDivElement>(null), gatilho = useRef<HTMLButtonElement>(null);
@@ -214,6 +214,7 @@ function Condicoes({ draft, vital }: { draft: CharacterDraft; vital: (a: AcaoVit
   return <div className="ficha-condicoes" role="group" aria-label="Condições">
     {ativas.map(c => <span key={c} className="ficha-chip ativa"><button type="button" className="ficha-chip-nome" aria-expanded={vendo === c} onClick={() => setVendo(v => (v === c ? null : c))}>{c}</button>
       <button type="button" aria-label={`Remover condição ${c}`} onClick={() => { vital({ tipo: "condicao", nome: c, ativa: false }); setVendo(null); }}><X size={12} aria-hidden="true"/></button></span>)}
+    <Exaustao draft={draft} onChange={onChange}/>
     <span className="ficha-menu">
       <button ref={gatilho} type="button" className="ficha-temp-botao" aria-label="Condições +: adicionar condição" aria-haspopup="true" aria-expanded={aberto} disabled={disponiveis.length === 0} onClick={() => setAberto(a => !a)}>Condições +</button>
       {aberto && <div ref={menu} className="barra-menu ficha-menu-lista ficha-lista-condicoes" role="group" aria-label="Escolher condição">
@@ -222,6 +223,18 @@ function Condicoes({ draft, vital }: { draft: CharacterDraft; vital: (a: AcaoVit
     </span>
     {vendo && ativas.includes(vendo) && <p className="ficha-efeito" role="note"><strong>{vendo}:</strong> {CONDICOES_TEXTO[vendo] ?? "Sem descrição cadastrada."}</p>}
   </div>;
+}
+
+/** Exaustão por níveis: mostra os efeitos acumulados; o descanso longo reduz um nível. */
+function Exaustao({ draft, onChange }: { draft: CharacterDraft; onChange: (d: CharacterDraft) => void }) {
+  const nivel = lerEstadoJogo(draft).exaustao, [aberto, setAberto] = useState(false);
+  return <span className="ficha-exaustao">
+    <button type="button" className={"ficha-temp-botao" + (nivel > 0 ? " ativa" : "")} aria-expanded={aberto} aria-label={`Exaustão nível ${nivel}`} onClick={() => setAberto(a => !a)}>Exaustão {nivel}</button>
+    {aberto && <span className="row" role="group" aria-label="Níveis de exaustão">
+      <button type="button" className="ficha-passo" aria-label="Reduzir exaustão" disabled={nivel === 0} onClick={() => onChange(definirExaustao(draft, nivel - 1))}>−</button>
+      <button type="button" className="ficha-passo" aria-label="Aumentar exaustão" disabled={nivel === 6} onClick={() => onChange(definirExaustao(draft, nivel + 1))}>+</button>
+      {nivel > 0 && <small className="muted" role="note">{efeitosDaExaustao(nivel).join("; ")}.</small>}</span>}
+  </span>;
 }
 
 /** Reticências do cabeçalho: ações que não precisam ficar à vista. */

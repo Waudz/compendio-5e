@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CharacterDraft } from "../rules/character-domain";
 import { sheet2014, statistics2014 } from "../criador/regras-2014";
 import { acoesDeClasse, concentrarEm, encerrarConcentracao, espacoEmPontos, executarAcao, pontosEmEspaco, recuperacaoArcana } from "./acoesDeClasse";
-import { descansoCurto, descansoLongo, lerEstadoJogo, resumoDeDescanso } from "./estadoJogo";
+import { definirExaustao, descansoCurto, descansoLongo, deslocamentoComExaustao, efeitosDaExaustao, lerEstadoJogo, resumoDeDescanso } from "./estadoJogo";
 
 const ficha = (classId: string, level: number, gasto: Record<string, number> = {}, extra: Partial<CharacterDraft["baseAbilities"]> = {}): CharacterDraft => ({
   id: "x", name: "T", ruleset: "5e-2014", catalogueVersion: "character-srd-2014-v2",
@@ -104,5 +104,19 @@ describe("recursos personalizados do mestre", () => {
     expect(resumoDeDescanso(d, curto, id => id)).toContain("Superioridade: 3");
     const longo = descansoLongo(d, 30); if (!longo.ok) throw new Error();
     expect(lerEstadoJogo(longo.draft).recursos.map(r => r.usados)).toEqual([0, 0, 2]);
+  });
+});
+
+describe("exaustão por níveis (2014)", () => {
+  it("acumula efeitos, limita de 0 a 6 e mexe no deslocamento", () => {
+    expect(efeitosDaExaustao(0)).toEqual([]); expect(efeitosDaExaustao(2)).toHaveLength(2); expect(efeitosDaExaustao(9)).toHaveLength(6);
+    expect([1, 2, 4, 5].map(n => deslocamentoComExaustao(9, n))).toEqual([9, 4, 4, 0]);
+    const d = ficha("fighter", 3);
+    expect(lerEstadoJogo(definirExaustao(d, 3)).exaustao).toBe(3); expect(definirExaustao(d, 7)).toBe(d); expect(definirExaustao(d, -1)).toBe(d);
+  });
+  it("o descanso longo reduz um nível e o resumo avisa", () => {
+    const d = definirExaustao(ficha("fighter", 3), 3), longo = descansoLongo(d, 30); if (!longo.ok) throw new Error();
+    expect(lerEstadoJogo(longo.draft).exaustao).toBe(2); expect(resumoDeDescanso(d, longo.draft, id => id)).toContain("Exaustão: nível 3 para 2");
+    expect(lerEstadoJogo(descansoCurto(d)).exaustao).toBe(3);
   });
 });
