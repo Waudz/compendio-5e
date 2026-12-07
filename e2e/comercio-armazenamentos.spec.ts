@@ -1,5 +1,5 @@
 // Comércios e recipientes: independentes de NPC e de local, o mesmo estoque pelos dois lados, menus sem corte e persistência após recarregar.
-import {test,expect,openDemo,navigate,expectNoHorizontalOverflow,criarEncontro,campaignName} from './fixtures';
+import {test,expect,openDemo,navigate,expectNoHorizontalOverflow} from './fixtures';
 import type {Page} from '@playwright/test';
 const portal=(page:Page,name:string)=>page.locator('.compendio-portal').and(page.getByRole('button',{name:new RegExp('^'+name+' ')}));
 const movel=(page:Page)=>(page.viewportSize()?.width??1440)<=700;
