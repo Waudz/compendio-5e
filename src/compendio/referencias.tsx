@@ -1,6 +1,6 @@
 /** Citações no texto narrativo: `@[texto exibido](id do registro)`. O servidor saneia a projeção do jogador (0020):
  *  destino fechado chega só como texto, sem o ID. */
-import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAbrirEmAba } from '../abrirEmAba';
 import { normalizar } from '../catalogue/nucleo/busca';
 import type { TabSpec } from '../workspace';
@@ -8,9 +8,9 @@ import { nomesRegistro, useLinhasCampanha, type LinhaCompendio } from './consult
 import { ConteudoLeve } from '../ConteudoLeve';
 import type { BlocoTexto } from '../inicio';
 import { EditorLazy } from '../EditorLazy';
-import { blocosParaMarcacao, marcacaoParaBlocos } from './textoRico';
+import { blocosParaMarcacao, idDaCitacao, marcacaoParaBlocos, REF } from './textoRico';
+import { srdItem, srdItemIds } from '../catalogue/srd-2014-items';
 
-const REF = /@\[([^\]\n]{1,120})\]\(([0-9a-fA-F-]{36})\)/g;
 export const semReferencias = (t: string) => t.replace(REF, '$1');
 export const montarReferencia = (nome: string, id: string) => `@[${nome.replace(/[[\]\n]/g, ' ').trim().slice(0, 120)}](${id})`;
 
@@ -20,13 +20,21 @@ export function BotaoReferencia({ spec, children, onAbrir }: { spec: TabSpec; ch
     onMouseDown={e => { if (e.button === 1) e.preventDefault(); }} onContextMenu={e => nav.aoClicarDireito(e, spec)}>{children}</button>;
 }
 
+/** Destino de uma citação. Registros só quando quem lê os enxerga; itens e magias são regra pública. */
+function specDaCitacao(id: string, nome: string, rows: readonly LinhaCompendio[]): TabSpec | undefined {
+  const linhaDoRegistro = rows.find(r => r.id === id);
+  if (linhaDoRegistro) return linhaDoRegistro.spec;
+  const m = /^(item|magia)-(.+)$/.exec(id);
+  return m ? { kind: m[1] as 'item' | 'magia', ref: m[2], title: nome } : undefined;
+}
+
 function linha(texto: string, rows: readonly LinhaCompendio[], onAbrir: (s: TabSpec) => void): ReactNode[] {
   const partes: ReactNode[] = [];
   let ultimo = 0;
   for (const m of texto.matchAll(REF)) {
     if (m.index > ultimo) partes.push(texto.slice(ultimo, m.index));
     // só vira link o registro que quem lê pode ver; os demais ficam como texto comum
-    const id = m[2].toLowerCase(), spec = rows.find(r => r.id === id)?.spec;
+    const id = idDaCitacao(m[2]), spec = specDaCitacao(id, m[1], rows);
     partes.push(spec ? <BotaoReferencia key={m.index} spec={spec} onAbrir={onAbrir}>{m[1]}</BotaoReferencia> : m[1]);
     ultimo = m.index + m[0].length;
   }
@@ -36,10 +44,12 @@ function linha(texto: string, rows: readonly LinhaCompendio[], onAbrir: (s: TabS
 
 /** Leitura contínua: parágrafos separados por linha em branco; linha iniciada por `## ` é um subtítulo. */
 export function TextoNarrativo({ texto, rows, onAbrir }: { texto: string; rows: readonly LinhaCompendio[]; onAbrir: (s: TabSpec) => void }) {
+  const comCriatura = texto.includes('](monster-'), completas = useLinhasCampanha(comCriatura).rows;
+  const linhas = comCriatura ? completas : rows;
   return <>{texto.split(/\n{2,}/).filter(p => p.trim()).map((p, i) => {
     const titulo = /^##\s+(.+?)(?:\n([\s\S]*))?$/.exec(p.trim());
-    if (!titulo) return <p key={i} className="cd-texto">{linha(p, rows, onAbrir)}</p>;
-    return <div key={i}><h3>{titulo[1]}</h3>{titulo[2] && <p className="cd-texto">{linha(titulo[2], rows, onAbrir)}</p>}</div>;
+    if (!titulo) return <p key={i} className="cd-texto">{linha(p, linhas, onAbrir)}</p>;
+    return <div key={i}><h3>{titulo[1]}</h3>{titulo[2] && <p className="cd-texto">{linha(titulo[2], linhas, onAbrir)}</p>}</div>;
   })}</>;
 }
 
@@ -90,7 +100,7 @@ const comSubtitulos = (blocos: BlocoTexto[]) => blocos.flatMap(b => {
 });
 
 function ComLinks({ blocos, onAbrir }: { blocos: BlocoTexto[]; onAbrir: (s: TabSpec) => void }) {
-  const { rows } = useLinhasCampanha();
+  const { rows } = useLinhasCampanha(true);
   return <ConteudoLeve blocos={comSubtitulos(blocos)} texto={t => <>{linha(t, rows, onAbrir)}</>}/>;
 }
 /** Conteúdo em blocos com as citações: links quando há para onde ir, texto comum quando não há. */
@@ -99,20 +109,28 @@ export function BlocosComReferencias({ blocos, onAbrir }: { blocos: BlocoTexto[]
 }
 
 /** Registros que podem ser citados com `@` no editor. */
-export function useCitaveis(proprio?: string) {
-  const { rows } = useLinhasCampanha();
-  return rows.filter(r => r.id !== proprio && (r.entry || r.pc)).map(r => ({ id: r.id, titulo: r.title, detalhe: nomesRegistro[r.category], texto: montarReferencia(r.title, r.id) }));
+export function useCitaveis(proprio?: string): Citavel[] {
+  const { rows } = useLinhasCampanha(true);
+  const [magias, setMagias] = useState<readonly { id: string; nome: string }[]>([]);
+  useEffect(() => { let vivo = true; void import('../catalogue/contratos').then(c => c.todasAsMagias()).then(m => { if (vivo) setMagias(m); }, () => {}); return () => { vivo = false; }; }, []);
+  return useMemo(() => {
+    const citavel = (id: string, titulo: string, detalhe: string, spec: TabSpec): Citavel => ({ id, titulo, detalhe, texto: montarReferencia(titulo, id), spec });
+    return [...rows.filter(r => r.id !== proprio).map(r => citavel(r.id, r.title, nomesRegistro[r.category] ?? 'Criatura', r.spec)),
+      ...[...srdItemIds()].map(x => srdItem(x)!).map(i => citavel(`item-${i.id}`, i.nome, 'Item', { kind: 'item', ref: i.id, title: i.nome })),
+      ...magias.map(m => citavel(`magia-${m.id}`, m.nome, 'Magia', { kind: 'magia', ref: m.id, title: m.nome }))];
+  }, [rows, magias, proprio]);
 }
+export type Citavel = { id: string; titulo: string; detalhe: string; texto: string; spec: TabSpec };
 
 /** Campo de texto narrativo com o editor de blocos compartilhado: `@` cita um registro pelo nome, sem mostrar o ID, e a linha de subtítulo é um bloco de título.
  *  O valor guardado continua sendo o texto com `@[nome](id)` e `## `, então registros antigos abrem e salvam sem conversão. */
 export function CampoRico({ label, value, onChange, maxLength, citaveis }: { label: string; value: string; onChange: (v: string) => void; maxLength: number;
-  citaveis: { id: string; titulo: string; detalhe: string; texto: string }[] }) {
+  citaveis: Citavel[] }) {
   const inicial = useMemo(() => marcacaoParaBlocos(value), []);   // lido uma vez: quem edita é o editor
   const [excedeu, setExcedeu] = useState(false);
   return <div className="campo-editor campo-rico">
     <span className="campo-rotulo">{label}</span>
-    <EditorLazy inicial={inicial} rotulo={label} citaveis={citaveis} modoCitacao onChange={b => {
+    <EditorLazy inicial={inicial} rotulo={label} citaveis={citaveis} onChange={b => {
       const t = blocosParaMarcacao(b);
       setExcedeu(t.length > maxLength);
       onChange(t.slice(0, maxLength));

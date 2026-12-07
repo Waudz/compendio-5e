@@ -137,3 +137,6 @@
 .cd-capas .cd-capa-vazia { width: 48px; height: 48px; border-radius: 4px; }
 .cd-capa-do-mapa { display: grid; gap: 4px; font-size: 13px; }
 
+
+/* citação dentro do editor: só o nome, em negrito */
+.page-editor a[href^="https://citacao.compendio.local/"], .page-editor a[href^="https://citacao.compendio.local/"] * { font-weight: 700; color: inherit; text-decoration: none; cursor: pointer; }
