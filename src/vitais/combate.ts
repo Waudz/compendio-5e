@@ -2,10 +2,11 @@
 // (ordem, iniciativa, lado...) é combinado com o estado vital lido da ficha; o que está no combate para esses campos é ignorado.
 import { useEffect, useRef, useState } from "react";
 import type { Combatente, EstadoCombate } from "../combate";
+import { lerEstadoJogo, pvMaximoComExaustao } from "../ficha/estadoJogo";
 import type { CharacterDraft } from "../rules/character-domain";
 import type { LinhaVital } from "./loja";
 
-export type CombatenteVivo = Combatente & { /** PV temporários da ficha. */ temp?: number; /** Estado vem da ficha (fonte única). */ daFicha?: boolean };
+export type CombatenteVivo = Combatente & { /** PV temporários da ficha. */ temp?: number; /** Nível de exaustão da ficha (1 a 6). */ exaustao?: number; /** Estado vem da ficha (fonte única). */ daFicha?: boolean };
 /** Quem tem estado persistente fora do combate: personagem com ficha ou NPC com ficha de criatura. */
 export const idDePersonagem = (c: Combatente) => (c.ref?.tipo === "personagem" || c.ref?.tipo === "npc" ? c.ref.id : null);
 export const idsDePersonagens = (e: EstadoCombate) => [...new Set(e.combatentes.flatMap(c => { const id = idDePersonagem(c); return id ? [id] : []; }))];
@@ -14,7 +15,8 @@ export function comEstadoDasFichas(e: EstadoCombate, ver: (id: string) => LinhaV
   return { ...e, combatentes: e.combatentes.map(c => {
     const id = idDePersonagem(c), l = id ? ver(id) : undefined, max = id ? maximos.get(id) : undefined;
     if (!l || !max) return c;
-    return { ...c, pv: Math.min(max, l.pv), pvMax: max, condicoes: l.condicoes, temp: l.temp, daFicha: true };
+    const exaustao = lerEstadoJogo(l.draft).exaustao, pvMax = pvMaximoComExaustao(max, exaustao);
+    return { ...c, pv: Math.min(pvMax, l.pv), pvMax, condicoes: l.condicoes, temp: l.temp, daFicha: true, ...(exaustao ? { exaustao } : {}) };
   }) };
 }
 

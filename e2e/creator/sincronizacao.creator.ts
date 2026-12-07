@@ -129,3 +129,25 @@ test('poção e transferência: curam, baixam a quantidade, vão para o outro pe
   expect(destino).toEqual([expect.objectContaining({ itemId: 'arrow', quantity: 5 })]);
   await expectNoHorizontalOverflow(page);
 });
+
+test('exaustão na Iniciativa é a da ficha: grava nos dois lados, reduz o PV máximo e avisa a desvantagem', async ({ page, context }) => {
+  test.skip(isMobile(page), 'A Iniciativa do mestre é validada no computador.');
+  await semear(page); await abrirFicha(page);
+  const mestre = await context.newPage();
+  await abrir(mestre, 'mestre');
+  await navigate(mestre, 'Início');
+  await mestre.getByRole('button', { name: /Iniciativa/ }).first().click();
+  await abrirBusca(mestre);
+  await mestre.getByRole('group', { name: 'Fontes de combatentes' }).getByRole('button', { name: 'Personagens' }).click();
+  await mestre.getByLabel('Buscar combatentes').focus();
+  await mestre.getByRole('button', { name: 'Adicionar Lydia Sync (personagem)' }).click();
+  await expect(mestre.getByLabel('PV de Lydia Sync', { exact: true })).toHaveText('PV 12/12');
+  for (let nivel = 1; nivel <= 4; nivel++) {
+    await mestre.getByRole('button', { name: 'Ações de Lydia Sync', exact: true }).click();
+    await mestre.getByRole('menuitem', { name: 'Aumentar exaustão' }).click();
+    await expect(mestre.getByRole('button', { name: `Exaustão de Lydia Sync: nível ${nivel}` })).toBeVisible();
+  }
+  await expect(mestre.getByLabel('PV de Lydia Sync', { exact: true })).toHaveText('PV 6/6');
+  await expect(mestre.getByRole('button', { name: 'Rolar iniciativa de Lydia Sync' })).toHaveAttribute('title', /desvantagem/);
+  await expect(page.getByText('PV máximo reduzido pela exaustão: 6 de 12.')).toBeVisible();
+});
