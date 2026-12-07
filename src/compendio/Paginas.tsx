@@ -42,6 +42,7 @@ import {useVisibilidadeDeItens} from './dadosDaCampanha';
 import {ListaVinculos,NovoVinculoBotao,useVinculos,type ControlesVinculo} from './Vinculos';
 import {ImagemRegistro} from './VisaoRegistro';
 import {CartaEmbutidaContext,CabecalhoFicha} from '../ficha/CabecalhoFicha';
+import {AcoesDoRegistroContext} from '../ficha/acoesDoRegistro';
 import {apresentarNome} from '../rules/nome-exibicao';
 import '../ficha/ficha.css';
 // carregadas sob demanda: as fichas técnicas também mostram esta página na aba Identidade
@@ -68,7 +69,7 @@ export function VoltarCompendio(_props:{onOpenContent:(s:TabSpec)=>void;label?:s
 export function RelacoesRegistro({id,onOpenContent}:{id:string;onOpenContent:(s:TabSpec)=>void}){
  const dados=useLinhasCampanha(),vinculos=useVinculos(id,dados),{active}=useCampaigns(),acoes=useDivulgacao(vinculos),[editar,setEditar]=useState(false);
  const master=active?.role==='mestre';
- const narrativos=vinculos.links.filter(l=>!ehDescobertaDoVinculo(l)),descobertas=<DescobertasRelacionadas id={id} links={vinculos.links} items={dados.items} onOpenContent={onOpenContent}/>;
+ const narrativos=vinculos.links.filter(l=>!ehDescobertaDoVinculo(l)&&!(l.outgoing&&(l.kind==='originates'||l.kind==='resident'))),descobertas=<DescobertasRelacionadas id={id} links={vinculos.links} items={dados.items} onOpenContent={onOpenContent}/>;
  if(!master&&!narrativos.length&&!vinculos.error)return descobertas;
  return <><section className="cd-relations" aria-label="Registros relacionados">{narrativos.length>0&&<h2>Registros relacionados</h2>}{(vinculos.error||acoes.error)&&<Aviso erro t={vinculos.error??acoes.error!}/>}
  <ListaVinculos links={editar?vinculos.links:narrativos} rows={vinculos.data.rows} onOpenContent={onOpenContent} controles={master&&editar?acoes.controlesVinculo:undefined}/>
@@ -90,7 +91,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const row=data.rows.find(r=>r.entry?.id===id),entry=row?.entry;
  const bancoDeNpcs=useBancoDeNpcs(),[fichando,setFichando]=useState(false),[alterandoEstado,setEstado]=useState(false);
  const master=active?.role==='mestre';
- const embutida=useContext(CartaEmbutidaContext)!==undefined;
+ const embutida=useContext(CartaEmbutidaContext)!==undefined,cabecalhoDaFicha=useContext(AcoesDoRegistroContext)!==null;
  const previa=useModoJogador().ativa,janela=useNaCarta();
  useEffect(()=>{if(entry)registrarTitulo(id,entry.title);},[id,entry?.title]);
  // A ficha enviada ao servidor acompanha a definição atual; divergências são regravadas na próxima divulgação.
@@ -120,14 +121,12 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
   {rotulo:entry.category==='monster'?'Remover da campanha':'Excluir',icone:Trash2,perigo:true,acao:remove},
  ];
  const trilhaMestre=entry.category==='item'?nomesCategoria.item:`${nomesCategoria[entry.category]} / ${nomesRegistro[entry.category]}`;
- const botoes=master?<>
+ const botoes=master&&!cabecalhoDaFicha?<>
   {!doc&&<button type="button" className="ficha-botao" aria-label={entry.category==='npc'?'Editar identidade':'Editar registro'} onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> {embutida&&entry.category==='npc'?'Editar identidade':'Editar'}</button>}
   {ficha&&<button type="button" className="btn-primary" onClick={()=>onOpenContent(ficha)}><ClipboardList size={14} aria-hidden="true"/> Ver ficha</button>}
   <MenuDeAcoes rotulo="Mais ações do registro" acoes={menu}/>
  </>:undefined;
- const conteudo=<>
- {(error||acoes.error||vinculos.error)&&<Aviso erro t={error||acoes.error||vinculos.error!}/>}
- <VisaoRegistro estado={master&&(doc?<EstadoDaLiberacao liberado={entry.visible}/>:<p className="cd-nivel"><span>Conhecimento dos jogadores: {rotuloDoNivel(nivelDe(entry),entry.category)}</span><button type="button" className="btn-link" onClick={()=>setGerenciando(true)}>Gerenciar conhecimento</button></p>)} entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{master&&!previa&&entry.category==='location'&&<ArmazenamentosDoLocal locationId={entry.id} nome={entry.title}/>}{complemento}</>}/>
+ const dialogos=<>
  {master&&gerenciando&&<JanelaDeConhecimento id={id} onFechar={()=>setGerenciando(false)} onSalvo={vinculos.reload}/>}
  {posse&&<JanelaDePosse id={id} onFechar={()=>setPosse(false)}/>}
  {alterandoEstado&&<JanelaDeEstado noteId={entry.id} atual={entry.vitalStatus} onFechar={()=>setEstado(false)}/>}
@@ -137,13 +136,18 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
    <SeletorMonstro rotulo="Bestiário" acao="Vincular" onEscolher={m=>{setEscolhendo(false);ficharNpc(m.id);}}/>
  </Modal>}
  {edit&&<EditorConhecimento entry={entry} category={entry.category} onDone={()=>{setEdit(false);vinculos.reload();data.refresh();}}/>}</>;
+ const conteudo=<>
+ {(error||acoes.error||vinculos.error)&&<Aviso erro t={error||acoes.error||vinculos.error!}/>}
+ <VisaoRegistro estado={master&&(doc?<EstadoDaLiberacao liberado={entry.visible}/>:<p className="cd-nivel"><span>Conhecimento dos jogadores: {rotuloDoNivel(nivelDe(entry),entry.category)}</span><button type="button" className="btn-link" onClick={()=>setGerenciando(true)}>Gerenciar conhecimento</button></p>)} entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{master&&!previa&&entry.category==='location'&&<ArmazenamentosDoLocal locationId={entry.id} nome={entry.title}/>}{complemento}</>}/>
+ {dialogos}
+</>;
  const janelaFicha=fichando&&<FichaDoNpc entry={entry} onFechar={()=>setFichando(false)} onOpenContent={onOpenContent}/>;
  const paginaIdentidade=<div className="content cd-page cd-record-page"><VoltarCompendio onOpenContent={onOpenContent}/>
  {conteudo}</div>;
  const visto=apresentarNome(entry.title,entry.fields?.nickname,entry.fields?.nameDisplay);
- const cabecalhoNpc=<div className="npc-cabecalho"><CabecalhoFicha nome={visto.nome} retrato={<span className="ficha-retrato"><ImagemRegistro entry={entry} tamanho={72} ampliar/></span>} linhas={visto.alcunha?<p className="identidade-alcunha"><em>{visto.alcunha}</em></p>:undefined} acoes={botoes}/></div>;
+ const cabecalhoNpc=<CabecalhoFicha nome={visto.nome} retrato={<span className="ficha-retrato"><ImagemRegistro entry={entry} tamanho={144} ampliar/></span>} linhas={<>{visto.alcunha&&<p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}{entry.fields?.occupation&&<p className="ficha-linha-origem">{entry.fields.occupation}</p>}</>} acoes={master?<><button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> Editar</button><MenuDeAcoes rotulo="Mais ações do NPC" acoes={menu}/></>:undefined}/>;
  if(npcDireto&&master&&!previa){const temFichaNpc=!!(entry.characterSheet||entry.combatDefinitionId),Ficha=entry.characterSheet?FichaDePersonagem:FichaDeCriaturaDoNpc;
-  return naJanela(<><PaginaNpc entry={entry} identidade={<CartaEmbutidaContext.Provider value={null}>{paginaIdentidade}</CartaEmbutidaContext.Provider>} cabecalho={cabecalhoNpc} podeAdicionarFicha={!!bancoDeNpcs} onAdicionarFicha={()=>setFichando(true)} onOpenContent={onOpenContent}
+  return naJanela(<><PaginaNpc entry={entry} identidade={<CartaEmbutidaContext.Provider value={null}>{conteudo}</CartaEmbutidaContext.Provider>} cabecalho={cabecalhoNpc} onOpenContent={onOpenContent} acoesRegistro={{editar:()=>setEdit(true),menu:[...(doc?[]:[{rotulo:'Editar identidade',icone:Pencil,acao:()=>setEdit(true)}]),...menu]}} dialogos={dialogos}
    ficha={temFichaNpc?<Suspense fallback={<div className="content"><p role="status">Carregando ficha…</p></div>}><Ficha id={entry.id} onOpenContent={onOpenContent}/></Suspense>:null}/>{janelaFicha}</>);}
  return <>{paginaIdentidade}{janelaFicha}</>;
 }

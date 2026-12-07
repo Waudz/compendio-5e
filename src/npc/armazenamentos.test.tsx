@@ -61,13 +61,13 @@ describe("comércios e recipientes independentes", () => {
     fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Personagens" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Gundren/ }));
     const abas = within(await screen.findByRole("navigation", { name: /Páginas de Gundren/ }));
-    expect(abas.getAllByRole("button").map(t => t.textContent)).toEqual(["Identidade", "Ficha", "Inventário"]);   // sem aba vazia permanente
+    expect(abas.getAllByRole("button").map(t => t.textContent)).toEqual(["Identidade", "Inventário"]);   // sem aba vazia permanente
     fireEvent.click(abas.getByRole("button", { name: "Inventário" }));
     fireEvent.click(await screen.findByRole("button", { name: "Criar comércio" }));
     const janela = within(await screen.findByRole("dialog", { name: "Novo comércio" }));
     fireEvent.change(janela.getByLabelText("Nome"), { target: { value: "Ferraria de Gundren" } });
     fireEvent.click(janela.getByRole("button", { name: "Salvar" }));
-    await waitFor(() => expect(within(screen.getByRole("navigation", { name: /Páginas de Gundren/ })).getAllByRole("button").map(t => t.textContent)).toEqual(["Identidade", "Ficha", "Inventário", "Comércio"]));
+    await waitFor(() => expect(within(screen.getByRole("navigation", { name: /Páginas de Gundren/ })).getAllByRole("button").map(t => t.textContent)).toEqual(["Identidade", "Inventário", "Comércio"]));
     fireEvent.click(screen.getByRole("button", { name: "Comércio" }));
     // um comércio só: as mercadorias já estão à vista, sem cartão para clicar nem seção para expandir
     const loja = within(await screen.findByRole("region", { name: "Comércio de Gundren" }));

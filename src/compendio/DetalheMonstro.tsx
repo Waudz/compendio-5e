@@ -6,11 +6,14 @@ import { formatarDeslocamento, formatarModificador, formatarSentidos, modificado
 import { rotuloAmbiente, rotuloGrupoAcao, rotuloPericia, rotuloTamanho, rotuloTipoCriatura, siglaAtributo } from "../catalogue/sistemas/dnd5e-2014/rotulos";
 import { MolduraAtributo } from "../dnd/elementos";
 import { RolagensDeAtaque } from "../dnd/CartaoAtaque";
-import { lerAtaque } from "../dnd/rolagens";
+import { formulaDaOpcao, lerAtaque } from "../dnd/rolagens";
+import { LinhaHabilidade } from "../ficha/LinhaHabilidade";
+import type { TipoAcao } from "../ficha/regrasFicha";
 import { rotuloAtributo } from "../criador/rotulos";
 
 const ORDEM = ["str", "dex", "con", "int", "wis", "cha"] as const;
 const GRUPOS = ["ACTION", "BONUS_ACTION", "REACTION", "LEGENDARY_ACTION", "LAIR_ACTION"] as const;
+const ACAO_DO_GRUPO: Record<(typeof GRUPOS)[number], TipoAcao | null> = { ACTION: "acao", BONUS_ACTION: "bonus", REACTION: "reacao", LEGENDARY_ACTION: "especial", LAIR_ACTION: "especial" };
 type Texto = Monstro["tracos"][number];
 
 const ehLetra = (c: string | undefined) => c !== undefined && /\p{L}|-/u.test(c);
@@ -33,17 +36,18 @@ export function ligarMagias(texto: string, magias: Texto["magias"], onAbrir?: (i
   return partes;
 }
 
-function Habilidade({ h, onAbrirMagia }: { h: Texto; onAbrirMagia?: (id: string) => void }) {
+function Habilidade({ h, onAbrirMagia, acao = null }: { h: Texto; onAbrirMagia?: (id: string) => void; acao?: TipoAcao | null }) {
   const ataque = lerAtaque(h.t);
-  return <div className={ataque ? "cat-habilidade cartao-ataque" : "cat-habilidade"}>
-    <p><strong>{h.n}.</strong> {h.magias ? h.t.split(/\n/).map((l, i) => <span key={i} className="cat-linha-magias">{ligarMagias(l, h.magias, onAbrirMagia)}</span>) : h.t}</p>
+  const resumo = ataque ? `${ataque.bonus < 0 ? "−" : "+"}${Math.abs(ataque.bonus)} para atingir${ataque.dano[0] ? ` · ${formulaDaOpcao(ataque.dano[0])}` : ""}` : undefined;
+  return <LinhaHabilidade rotulo={h.n} titulo={h.n} resumo={resumo} acao={acao}>
+    <p className="ficha-texto">{h.magias ? h.t.split(/\n/).map((l, i) => <span key={i} className="cat-linha-magias">{ligarMagias(l, h.magias, onAbrirMagia)}</span>) : h.t}</p>
     {ataque && <RolagensDeAtaque nome={h.n} ataque={ataque}/>}
     {h.tr && h.orig && <details className="muted"><summary>Texto original (inglês)</summary><p>{h.orig}</p></details>}
     {!h.tr && <p className="muted cat-sem-traducao">Ainda sem tradução: texto original em inglês.</p>}
-  </div>;
+  </LinhaHabilidade>;
 }
 
-export const linhaDeTipo = (m: Monstro) => `${rotuloTipoCriatura(m.tipo)} ${rotuloTamanho(m.tamanho).toLocaleLowerCase("pt-BR")}${m.tendencia ? `, ${m.tendencia.toLocaleLowerCase("pt-BR")}` : ""} · ${m.en}`;
+export const linhaDeTipo = (m: Monstro) => `${rotuloTipoCriatura(m.tipo)} ${rotuloTamanho(m.tamanho).toLocaleLowerCase("pt-BR")}${m.tendencia ? `, ${m.tendencia.toLocaleLowerCase("pt-BR")}` : ""}`;
 
 /** Aba "Ficha": o que complementa o cabeçalho (atributos, salvaguardas, perícias, defesas, sentidos, idiomas). */
 export function FichaDoMonstro({ monstro: m }: { monstro: Monstro }) {
@@ -77,9 +81,9 @@ export function FichaDoMonstro({ monstro: m }: { monstro: Monstro }) {
 /** Aba "Habilidades": características, ações por grupo e formas alternativas. */
 export function HabilidadesDoMonstro({ monstro: m, onAbrirMagia }: { monstro: Monstro; onAbrirMagia?: (id: string) => void }) {
   return <>
-    {m.tracos.length > 0 && <section aria-label="Características" className="ficha-bloco cat-texto"><h2>Características</h2>{m.tracos.map((t, i) => <Habilidade key={i} h={t} onAbrirMagia={onAbrirMagia}/>)}</section>}
+    {m.tracos.length > 0 && <section aria-label="Características" className="ficha-bloco cat-texto"><h2>Características</h2><ul className="hab-lista">{m.tracos.map((t, i) => <Habilidade key={i} h={t} onAbrirMagia={onAbrirMagia} acao="passiva"/>)}</ul></section>}
     {GRUPOS.map(g => { const lista = m.acoes.filter(a => (a.grupo ?? "ACTION") === g); return lista.length === 0 ? null :
-      <section key={g} aria-label={rotuloGrupoAcao(g)} className="ficha-bloco cat-texto"><h2>{rotuloGrupoAcao(g)}</h2>{lista.map((a, i) => <Habilidade key={i} h={a} onAbrirMagia={onAbrirMagia}/>)}</section>; })}
+      <section key={g} aria-label={rotuloGrupoAcao(g)} className="ficha-bloco cat-texto"><h2>{rotuloGrupoAcao(g)}</h2><ul className="hab-lista">{lista.map((a, i) => <Habilidade key={i} h={a} onAbrirMagia={onAbrirMagia} acao={ACAO_DO_GRUPO[g]}/>)}</ul></section>; })}
     {m.formas && <section aria-label="Formas" className="ficha-bloco cat-texto sem-gesto"><h2>Formas</h2>
       <p className="muted">Esta ficha reúne todas as formas. Dados mecânicos de cada uma (a API do SRD as separa):</p>
       <div className="ficha-tabela"><table className="cat-formas"><thead><tr><th scope="col">Forma</th><th scope="col">CA</th><th scope="col">PV</th><th scope="col">Deslocamento</th><th scope="col">Ações</th></tr></thead>
@@ -89,7 +93,7 @@ export function HabilidadesDoMonstro({ monstro: m, onAbrirMagia }: { monstro: Mo
 }
 
 export function FonteDoMonstro({ monstro: m, personalizado = false }: { monstro: Monstro; personalizado?: boolean }) {
-  if (personalizado) return <p className="muted fonte">Conteúdo desta campanha.</p>;
+  if (personalizado) return null;
   return <>
     {m.origem === "legado"
       ? <p className="muted fonte" role="note">Origem: Compêndio 1.0 (legado). <strong>Não confirmado no SRD 5.1</strong>: não é tratado como conteúdo SRD até a origem e a licença serem esclarecidas · identificador <code>{`legado:monster:${m.id}:1`}</code>.</p>

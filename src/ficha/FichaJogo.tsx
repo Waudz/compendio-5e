@@ -35,6 +35,7 @@ import { metros, sinal } from "./tipos";
 import type { ChaveMoeda } from "../moedas/moedas";
 
 export type AbaId = string;
+import { AcoesDoRegistroContext } from "./acoesDoRegistro";
 import { AbasExtrasContext } from "./abasExtras";
 const ABAS: [AbaId, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ["inventario", "Inventário"], ["identidade", "Identidade"]];
 type Memoria = { aba: AbaId; rolagem: Partial<Record<AbaId, number>>; vista: VistaInv; filtro: FiltroInv; filtroHab: FiltroHab };
@@ -242,14 +243,14 @@ function Exaustao({ draft, onChange }: { draft: CharacterDraft; onChange: (d: Ch
 
 /** Reticências do cabeçalho: ações que não precisam ficar à vista. */
 function MenuAcoes({ onRetrato, ciclo, nivel, onEstado }: { /** Só o mestre, quando o banco guarda o estado vital. */ onEstado?: () => void; nivel: { maximo: boolean; acao: () => void }; onRetrato: () => void; ciclo?: { rotulo: string; perigo?: boolean; acao: () => void } }) {
-  const [aberto, setAberto] = useState(false);
+  const [aberto, setAberto] = useState(false), registro = useContext(AcoesDoRegistroContext);
   const menu = useRef<HTMLDivElement>(null), gatilho = useRef<HTMLButtonElement>(null);
   useFecharMenu(aberto, menu, gatilho, () => setAberto(false));
   return <div className="ficha-menu">
     <button ref={gatilho} type="button" className="ficha-botao" aria-haspopup="true" aria-expanded={aberto} aria-label="Mais ações do personagem" title="Mais ações" onClick={() => setAberto(a => !a)}><MoreHorizontal size={15} aria-hidden="true"/></button>
     {aberto && <div ref={menu} className="barra-menu ficha-menu-lista" role="group" aria-label="Ações do personagem">
       <button type="button" className="barra-item" disabled={nivel.maximo} onClick={() => { setAberto(false); nivel.acao(); }}><ChevronsUp size={14} aria-hidden="true"/> Subir de nível</button>
-      <button type="button" className="barra-item" onClick={() => { setAberto(false); onRetrato(); }}><ImageIcon size={14} aria-hidden="true"/> Alterar retrato</button>{onEstado && <button type="button" className="barra-item" onClick={() => { setAberto(false); onEstado(); }}><HeartPulse size={14} aria-hidden="true"/> Alterar estado</button>}{ciclo && <><hr/><button type="button" className={"barra-item" + (ciclo.perigo ? " danger" : "")} onClick={() => { setAberto(false); ciclo.acao(); }}>{ciclo.rotulo}</button></>}
+      <button type="button" className="barra-item" onClick={() => { setAberto(false); onRetrato(); }}><ImageIcon size={14} aria-hidden="true"/> Alterar retrato</button>{onEstado && <button type="button" className="barra-item" onClick={() => { setAberto(false); onEstado(); }}><HeartPulse size={14} aria-hidden="true"/> Alterar estado</button>}{registro && <><hr/>{registro.menu.map(a => <button key={a.rotulo} type="button" className={"barra-item" + (a.perigo ? " danger" : "")} disabled={a.desabilitada} onClick={() => { setAberto(false); a.acao(); }}><a.icone size={14} aria-hidden="true"/> {a.rotulo}</button>)}</>}{ciclo && <><hr/><button type="button" className={"barra-item" + (ciclo.perigo ? " danger" : "")} onClick={() => { setAberto(false); ciclo.acao(); }}>{ciclo.rotulo}</button></>}
     </div>}
   </div>;
 }

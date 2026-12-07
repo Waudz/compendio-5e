@@ -1,7 +1,8 @@
 // Aba "Habilidades", na ordem aprovada: favoritos, ataques, recursos de classe, conjuração, truques, magias por círculo e habilidades
 // por origem, em linhas compactas que expandem. Categorias vazias não aparecem. Favorito é a MESMA habilidade (mesmo estado e usos).
 import { RolagensDeAtaque } from "../dnd/CartaoAtaque";
-import { ChevronDown, Gift, Plus, Search, Star } from "lucide-react";
+import { LinhaHabilidade as Linha } from "./LinhaHabilidade";
+import { Gift, Plus, Search, Star } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { resourceLabel2014, spells2014 } from "../criador/regras-2014";
@@ -191,22 +192,6 @@ function RecursosDoMestre({ draft, estado, onChange, podeConceder }: Pick<PropsA
 function ataqueDigitado(bonus: string, dano: string) {
   const b = bonus.trim().match(/^[+-]?\s*\d{1,3}$/), d = dano.trim().match(/^(\d{1,3}d\d{1,3}(?:\s*[+-]\s*\d{1,3})?)\s*(.*)$/);
   return b ? { bonus: Number(b[0].replace(/\s+/g, "")), dano: d ? [{ parcelas: [{ formula: d[1].replace(/\s+/g, ""), tipo: d[2] }] }] : [] } : null;
-}
-
-function Linha({ rotulo, titulo, resumo, acao, favorito, selos = [], rodape, children }: { rotulo: string; titulo: string; resumo?: string; acao: TipoAcao | null; favorito: ReactNode; selos?: (string | null | undefined)[]; rodape?: ReactNode; children?: ReactNode }) {
-  const [aberto, setAberto] = useState(false);
-  return <li className="hab-linha" aria-label={rotulo}>
-    <div className="hab-cabeca">{favorito}
-      <button type="button" className="hab-abrir" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>
-        <span className="hab-texto"><span className="hab-nome">{titulo}</span>{resumo && <small>{resumo}</small>}</span>
-        <span className="hab-acao">{acao ? ROTULO_ACAO[acao] : ""}</span><ChevronDown size={15} aria-hidden="true" className={aberto ? "virado" : ""}/>
-      </button></div>
-    <div className="hab-detalhe" hidden={!aberto}>
-      {selos.some(Boolean) && <p className="ficha-cartao-selos">{selos.filter(Boolean).map(x => <span key={x} className="ficha-selo">{x}</span>)}</p>}
-      {children}
-      {rodape && <div className="ficha-cartao-rodape">{rodape}</div>}
-    </div>
-  </li>;
 }
 
 function LinhaCaracteristica({ item, usos, favorito, onRemover }: { item: Caracteristica; usos: (id: string) => ReactNode; favorito: ReactNode; onRemover?: () => void }) {

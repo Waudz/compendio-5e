@@ -2,7 +2,7 @@
  *  exibem exclusivamente o que veio na projeção do servidor. Criaturas nunca mostram estatísticas aqui. */
 import { apresentarNome } from '../rules/nome-exibicao';
 import { RotuloVital } from '../npc/ControleVital';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { CircleHelp } from 'lucide-react';
 import { useCampaigns } from '../CampaignsContext';
 import { useVersaoRegistros } from '../registrosStore';
@@ -99,7 +99,12 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const descobertaPropria = entry.category === 'discovery' || entry.category === 'item';
   for (const f of curtos) {
     // A relação não duplica o mesmo destino em um fato e na lista de relacionados.
-    if (!vagas.some(v=>v.campo===f.id) && valor(f.id)) fatos.push({ k:f.id,rotulo:f.label,valor:valor(f.id) });
+    // um campo preenchido por vínculo (naturalidade, residência) mostra direto o nome do registro vinculado, clicável; nunca vira um cartão à parte
+    const vaga = vagas.find(v => v.campo === f.id);
+    if (vaga) {
+      const unicos = [...new Map(vaga.links.map(l => [l.targetId, l])).values()];
+      fatos.push({ k: f.id, rotulo: f.label, valor: <>{unicos.map((l, i) => <Fragment key={l.targetId}>{i > 0 && ', '}<BotaoReferencia spec={l.category === 'character' ? identidadeSpec(l.targetId, l.title) : registroSpec(l.targetId, l.title)} onAbrir={onOpenContent}>{l.title}</BotaoReferencia></Fragment>)}</> });
+    } else if (valor(f.id)) fatos.push({ k:f.id,rotulo:f.label,valor:valor(f.id) });
   }
   // autoria: o registro escolhido (clicável) ou o texto livre; a menção a um registro oculto nunca chega ao jogador
   for (const papel of PAPEIS) {
@@ -117,7 +122,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const criatura = entry.category === 'monster';
   const membros = entry.category === 'organization' ? links.filter(l => !l.outgoing && (l.kind === 'member' || l.kind === 'leader')) : [];
   // numa Descoberta, a autoria já está nos campos; nos demais registros, as Descobertas têm uma seção própria e recolhida
-  const outros = links.filter(l => !membros.includes(l) && (descobertaPropria ? !(l.outgoing && ehPapel(l.kind)) : !ehDescobertaDoVinculo(l)));
+  const outros = links.filter(l => !membros.includes(l) && !vagas.some(v => v.links.includes(l)) && (descobertaPropria ? !(l.outgoing && ehPapel(l.kind)) : !ehDescobertaDoVinculo(l)));
   // O jogador com identificação completa de um item recebe o ID e vê o mesmo componente da definição.
   const carregada = useDefinicao(entry.category, privado || criatura ? undefined : entry.definitionId, entry.systemId);
   // Se a campanha personalizou a definição, vale a ficha liberada pelo servidor, nunca o original do catálogo.
@@ -141,8 +146,8 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
         ? privado && <p className="muted">O mapa desta campanha ainda não foi enviado. Use Editar para adicionar a imagem.</p>
         : <section aria-label="Mapa" className="cd-mapa"><h2>Mapa</h2><ImagemConhecida path={entry.imagePath!} framing={entry.framing} tamanho={320} ampliar={entry.title}/>
             <p className="muted">Selecione para abrir: é possível ampliar, arrastar, ajustar à tela e usar a tela cheia.</p></section>)}
-      {descricao && (entry.category === 'discovery' && ehDocumento(tipo) ? <TextoDoDocumento blocos={entry.description ?? []} onAbrir={onOpenContent}/> : texto(descricao))}
-      {longos.map(f => !privado && f.id === 'rumor' ? <div key={f.id}>{texto(valor(f.id))}</div> : <section key={f.id}><h2>{f.label}</h2>{texto(valor(f.id))}</section>)}
+      {descricao && (entry.category === 'discovery' && ehDocumento(tipo) ? <TextoDoDocumento blocos={entry.description ?? []} onAbrir={onOpenContent}/> : entry.category === 'npc' ? <section aria-label="Descrição"><h2>Descrição</h2>{texto(descricao)}</section> : texto(descricao))}
+      {longos.map(f => !privado && f.id === 'rumor' && entry.category !== 'npc' ? <div key={f.id}>{texto(valor(f.id))}</div> : <section key={f.id}><h2>{f.label}</h2>{texto(valor(f.id))}</section>)}
       {textoHabitantes && <section aria-label="Sobre os habitantes">
         <h2>Habitantes</h2>
         {textoHabitantes && texto(textoHabitantes)}

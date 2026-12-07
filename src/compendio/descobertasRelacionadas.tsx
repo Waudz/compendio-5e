@@ -9,6 +9,7 @@ import type { CodexLink, Conhecimento } from './conhecimento';
 import { registroSpec } from './navegacao';
 import { nomeDaRelacao } from './relacoes';
 import { tipoDaDescoberta } from './tiposDescoberta';
+import { ImagemLinha } from './ComponentesCategoria';
 
 export const ehDescobertaDoVinculo = (l: Pick<CodexLink, 'category'>) => l.category === 'discovery' || l.category === 'item';
 export const citaRegistro = (e: Pick<Conhecimento, 'description' | 'fields'>, id: string) =>
@@ -41,31 +42,25 @@ export function descobertasDe(id: string, links: readonly CodexLink[], items: re
   }).sort((a, b) => ORDEM.indexOf(a.grupo) - ORDEM.indexOf(b.grupo) || a.title.localeCompare(b.title, 'pt-BR'));
 }
 
+/** Lista direta de cartões compactos (os mesmos das relações do Compêndio): imagem, título, tipo · relação e, quando há, o remetente. */
 export function DescobertasRelacionadas({ id, links, items, onOpenContent }: { id: string; links: readonly CodexLink[]; items: readonly Conhecimento[]; onOpenContent: (s: TabSpec) => void }) {
-  // recolhida por padrão: a lista só é montada ao expandir
-  const [aberta, setAberta] = useState(false), [busca, setBusca] = useState(''), [grupo, setGrupo] = useState('');
+  const [busca, setBusca] = useState('');
   const nav = useAbrirEmAba();
   const todas = descobertasDe(id, links, items);
   if (!todas.length) return null;
   const termo = normalizar(busca.trim());
-  const visiveis = aberta ? todas.filter(d => (!grupo || d.grupo === grupo) && (!termo || normalizar(d.title).includes(termo))) : [];
-  const grupos = ORDEM.filter(g => todas.some(d => d.grupo === g));
+  const visiveis = todas.filter(d => !termo || normalizar(d.title).includes(termo));
   return <section className="cd-relations cd-descobertas-relacionadas" aria-label="Documentos relacionados">
-    <h2><button type="button" aria-expanded={aberta} onClick={() => setAberta(a => !a)}>Documentos relacionados ({todas.length})</button></h2>
-    {aberta && <>
-      {todas.length > 8 && <div className="row">
-        <input type="search" aria-label="Pesquisar nos Documentos relacionados" placeholder="Pesquisar…" value={busca} onChange={e => setBusca(e.target.value)}/>
-        <select aria-label="Filtrar documentos relacionados" value={grupo} onChange={e => setGrupo(e.target.value)}><option value="">Todas</option>{grupos.map(g => <option key={g}>{g}</option>)}</select>
-      </div>}
-      {!visiveis.length && <p className="muted" role="status">Nenhuma Descoberta com esse filtro.</p>}
-      {grupos.map(g => {
-        const itens = visiveis.filter(d => d.grupo === g);
-        return itens.length ? <div key={g}><h3>{g} ({itens.length})</h3><ul>{itens.map(d => {
-          const spec = registroSpec(d.id, d.title);
-          return <li key={d.id}><button type="button" onClick={e => { if (!nav.aoClicar(e, spec)) onOpenContent(spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, spec)} onContextMenu={e => nav.aoClicarDireito(e, spec)}>
-            <strong>{d.title}</strong>{' '}<small>{[...d.relacoes, d.tipo].filter(Boolean).join(' · ')}</small></button></li>;
-        })}</ul></div> : null;
-      })}
-    </>}
+    <h2>Documentos relacionados ({todas.length})</h2>
+    {todas.length > 8 && <div className="row"><input type="search" aria-label="Pesquisar nos Documentos relacionados" placeholder="Pesquisar…" value={busca} onChange={e => setBusca(e.target.value)}/></div>}
+    {!visiveis.length && <p className="muted" role="status">Nenhum documento com esse filtro.</p>}
+    <ul className="cd-relation-list">{visiveis.map(d => {
+      const spec = registroSpec(d.id, d.title), entry = items.find(e => e.id === d.id);
+      const remetente = entry && !d.relacoes.includes('Escreveu') ? entry.fields?.author?.trim() : '';
+      return <li key={d.id}><button type="button" className="cd-relation" onClick={e => { if (!nav.aoClicar(e, spec)) onOpenContent(spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, spec)} onMouseDown={e => { if (e.button === 1) e.preventDefault(); }} onContextMenu={e => nav.aoClicarDireito(e, spec)}>
+        {entry ? <ImagemLinha row={{ id: d.id, title: d.title, subtitle: '', body: '', category: entry.category, spec, entry }} size={40}/> : null}
+        <span><strong>{d.title}</strong>{' '}<small>{[d.tipo, ...d.relacoes].filter(Boolean).join(' · ')}</small>{remetente ? <small className="cd-complemento">Remetente: {remetente}</small> : null}</span>
+      </button></li>;
+    })}</ul>
   </section>;
 }

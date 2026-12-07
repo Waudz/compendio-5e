@@ -47,13 +47,12 @@ describe("Documentos relacionados", () => {
     const semMencao = [{ ...items[0], description: paragrafo("Sem citação.") }, ...items.slice(1)];
     expect(descobertasDe(ALDRIC, links, semMencao)[0].relacoes).toEqual(["Escreveu"]);
   });
-  it("vem recolhida, com a quantidade só do que foi recebido, e some quando não há nada acessível", () => {
+  it("lista direta de cartões, sem expansão, com a quantidade só do que foi recebido, e some quando não há nada acessível", () => {
     const { rerender } = render(<DescobertasRelacionadas id={ALDRIC} links={links} items={items} onOpenContent={() => {}}/>);
-    expect(screen.getByRole("button", { name: "Documentos relacionados (3)" }).getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByText("Carta A")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Documentos relacionados (3)" }));
-    expect(screen.getByText("Cartas escritas (1)")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Documentos relacionados (3)" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: /Cartas escritas|Cartas recebidas/ })).toBeNull();
     expect(screen.getByText("Carta A")).toBeTruthy();
+    expect(screen.getByText("Carta B")).toBeTruthy();
     // o jogador sem acesso não recebe vínculo nem registro: nada é mostrado nem contado
     rerender(<DescobertasRelacionadas id={ALDRIC} links={[]} items={[]} onOpenContent={() => {}}/>);
     expect(screen.queryByRole("region", { name: "Documentos relacionados" })).toBeNull();

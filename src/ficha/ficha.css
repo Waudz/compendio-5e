@@ -381,4 +381,4 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .item-imagem-carregando { background: var(--panel); opacity: .6; }
 
 .moedas-leitura { border: 0; margin: 0; padding: 0; min-width: 0; }
-.moedas-leitura:disabled { opacity: .85; }
+.moeda-valor-leitura { margin-left: auto; font-size: 15px; }

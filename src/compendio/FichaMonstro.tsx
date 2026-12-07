@@ -2,6 +2,8 @@
  *  atributo e abas internas. Só apresentação: os dados e traduções são os da definição. */
 import { useContext, useState, type ReactNode } from "react";
 import { AbasExtrasContext } from "../ficha/abasExtras";
+import { AcoesDoRegistroContext } from "../ficha/acoesDoRegistro";
+import { MenuDeAcoes } from "../ui/MenuDeAcoes";
 import "../ficha/ficha.css";
 import { Pencil } from "lucide-react";
 import { CabecalhoFicha, CartaEmbutidaContext, TAMANHO_RETRATO_FICHA } from "../ficha/CabecalhoFicha";
@@ -16,16 +18,16 @@ import { FichaDoMonstro, FonteDoMonstro, HabilidadesDoMonstro, linhaDeTipo } fro
 export type AbaExtra = { id: "bestiario" | "identidade"; rotulo: string; conteudo: ReactNode };
 type Aba = string;
 
-export function FichaMonstro({ monstro: m, nome, retrato, personalizado, memoria, terceira, voltar, acoes, onAbrirMagia, onEditarFicha, inventario }: {
+export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado, memoria, terceira, voltar, acoes, onAbrirMagia, onEditarFicha, inventario }: {
   /** Editar a ficha técnica (abas Ficha e Habilidades). */ onEditarFicha?: () => void;
   /** Aba Inventário, para NPCs com ficha. */ inventario?: ReactNode;
   monstro: Monstro;
   /** Nome exibido (ex.: o do NPC); por padrão, o da criatura. */
-  nome?: string; retrato?: ReactNode; personalizado: boolean;
+  nome?: string; /** Alcunha do NPC: a identidade do NPC não é trocada pelo nome da criatura-base. */ alcunha?: string; retrato?: ReactNode; personalizado: boolean;
   /** Usuário/campanha/definição: lembra a aba nesta sessão. */
   memoria: string; terceira: AbaExtra; voltar?: ReactNode; acoes?: ReactNode; onAbrirMagia?: (id: string) => void;
 }) {
-  const extras = useContext(AbasExtrasContext);
+  const extras = useContext(AbasExtrasContext), registro = useContext(AcoesDoRegistroContext);
   const abas: [Aba, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ...(inventario ? [["inventario", "Inventário"] as [Aba, string]] : []), [terceira.id, terceira.rotulo], ...extras.map((e): [Aba, string] => [e.id, e.rotulo])];
   const [encaixe, setEncaixe] = useState<HTMLElement | null>(null);
   const chave = `compendio5e:ficha-criatura:${memoria}`;
@@ -38,8 +40,11 @@ export function FichaMonstro({ monstro: m, nome, retrato, personalizado, memoria
     <section className="ficha-cabecalho" aria-label="Resumo da criatura">
       <CabecalhoFicha nome={titulo} encaixe={setEncaixe}
         retrato={<span className="ficha-retrato">{retrato ?? <RetratoQuadrado src={imagemDoMonstro(m.id)} tipo="monstro" tamanho={TAMANHO_RETRATO_FICHA} ampliar={titulo}/>}</span>}
-        linhas={<>{titulo !== m.nome && <p className="identidade-alcunha"><em>{m.nome}</em></p>}<p className="ficha-linha-origem">{linhaDeTipo(m)}</p></>}
-        acoes={aba !== terceira.id && aba !== "inventario" && !extras.some(e => e.id === aba) ? <>{onEditarFicha && <button type="button" className="ficha-botao" aria-label="Editar ficha" onClick={onEditarFicha}><Pencil size={13} aria-hidden="true"/> Editar</button>}{acoes}</> : undefined}/>
+        linhas={<>{(nome ? alcunha : titulo !== m.nome ? m.nome : undefined) && <p className="identidade-alcunha"><em>{nome ? alcunha : m.nome}</em></p>}<p className="ficha-linha-origem">{linhaDeTipo(m)}</p></>}
+        acoes={registro
+          // cabeçalho permanente: o Editar muda de ação conforme a aba, mas não de lugar, e o menu é o mesmo em todas
+          ? <>{(aba === terceira.id ? registro.editar : onEditarFicha) && <button type="button" className="ficha-botao" aria-label={aba === terceira.id ? "Editar identidade" : "Editar ficha"} onClick={aba === terceira.id ? registro.editar : onEditarFicha}><Pencil size={13} aria-hidden="true"/> Editar</button>}<MenuDeAcoes rotulo="Mais ações do NPC" acoes={registro.menu}/></>
+          : aba !== terceira.id && aba !== "inventario" && !extras.some(e => e.id === aba) ? <>{onEditarFicha && <button type="button" className="ficha-botao" aria-label="Editar ficha" onClick={onEditarFicha}><Pencil size={13} aria-hidden="true"/> Editar</button>}{acoes}</> : undefined}/>
       <div className="ficha-numeros">
         <Indicador tipo="ca" rotulo="CA" valor={m.ca} extra={m.caDetalhe ? <small className="muted">{m.caDetalhe}</small> : undefined}/>
         <Indicador tipo="pv" rotulo="PV máximos" valor={m.pv} extra={<small className="muted">{m.dadosVida}</small>}/>

@@ -254,6 +254,7 @@ describe('acessibilidade (WCAG 2.5.3) e celular', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Consulta do Compêndio' })).toBeNull());
     const ficha = await screen.findByRole('region', { name: 'Detalhes de Arquimago' });
     expect(ficha.getAttribute('data-aba')).toBe('habilidades');
+    fireEvent.click(within(ficha).getAllByRole('button', { name: /Conjuração/ })[0]);
     fireEvent.click(within(ficha).getByRole('button', { name: 'Abrir a magia parar o tempo' }));
     expect(await screen.findByRole('article', { name: 'Detalhes de Parar o Tempo' })).toBeTruthy();
     await waitFor(() => expect(abas()).toContain('Parar o Tempo'));

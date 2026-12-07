@@ -9,11 +9,13 @@ import type { ReactNode } from "react";
 import type { CharacterDraft } from "../rules/character-domain";
 import type { PublicIdentity, SheetPublicSource } from "../rules/public-identity";
 import { Modal } from "../ui/Modal";
+import type { TabSpec } from "../workspace";
 import { CartaEmbutidaContext } from "./CabecalhoFicha";
 import { ConsultaIdentidade, FormularioIdentidade } from "./FormularioIdentidade";
 import { historiaComLugares, useLugaresDoPersonagem } from "./lugares";
 
-export function AbaIdentidade({ identity, source, editavel, onChange, draft, onDraft, personagemId, campaignId, relacionados }: {
+export function AbaIdentidade({ identity, source, editavel, onChange, draft, onDraft, personagemId, campaignId, relacionados, onOpenContent }: {
+  /** Abre a consulta do local vinculado. */ onOpenContent?: (s: TabSpec) => void;
   personagemId?: string; campaignId: string;
   /** Registros e Descobertas relacionados: o mesmo componente de todas as consultas. */ relacionados?: ReactNode;
   draft: CharacterDraft;
@@ -36,13 +38,13 @@ export function AbaIdentidade({ identity, source, editavel, onChange, draft, onD
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível salvar os vínculos. Nada foi alterado."); }
     finally { setGravando(false); }
   };
-  // com vínculo, naturalidade e residência aparecem uma vez só, em Registros relacionados
+  // com vínculo, naturalidade e residência mostram o nome do local, clicável, no próprio campo (e não em Registros relacionados)
   const consulta = { ...base.story };
-  for (const l of lugares ?? []) delete consulta[l.kind === "originates" ? "naturalidade" : "residencia"];
+  const lugar = (k: "originates" | "resident") => { const l = lugares?.find(x => x.kind === k); return l?.title ? { id: l.locationId, titulo: l.title } : undefined; };
   const botao = <button type="button" className="ficha-botao" onClick={abrir}><Pencil size={13} aria-hidden="true"/> Editar identidade</button>;
   return <section className="ficha-bloco ficha-bloco-aberto ficha-identidade-propria" aria-label="Identidade">
     {encaixe ? createPortal(botao, encaixe) : <div className="ficha-titulo"><h2>Identidade</h2>{botao}</div>}
-    <ConsultaIdentidade historia={consulta} descricao={identity.description} identidade={identity}/>
+    <ConsultaIdentidade historia={consulta} descricao={identity.description} identidade={identity} lugares={{ naturalidade: lugar("originates"), residencia: lugar("resident") }} onAbrir={onOpenContent}/>
     {relacionados}
     {editando && <Modal titulo="Editar identidade" largura={820} sistema="sistema-dnd" onFechar={() => setEditando(false)} acoes={<><button type="button" className="btn-primary" disabled={gravando || !rascunho.name.trim()} onClick={() => void salvar()}>{gravando ? "Salvando…" : "Salvar"}</button><button type="button" className="btn-secondary" onClick={() => setEditando(false)}>Cancelar</button></>}>
       {erro && <p role="alert" className="notice err">{erro}</p>}

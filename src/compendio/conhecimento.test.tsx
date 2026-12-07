@@ -235,7 +235,7 @@ describe("Compêndio unificado", () => {
     fields: { nickname: "O Corvo", occupation: "Contrabandista", history: "Nasceu no porto" },
   });
   const carta = () => within(screen.getByRole("dialog", { name: "Consulta do Compêndio" }));
-  const acaoCarta = (name:string) => { fireEvent.click(carta().getByRole('button',{name:'Mais ações do registro'})); return carta().getByRole('menuitem',{name}); };
+  const acaoCarta = (name:string) => { fireEvent.click(carta().queryByRole('button',{name:'Mais ações do NPC'})??carta().getByRole('button',{name:'Mais ações do registro'})); return carta().getByRole('menuitem',{name}); };
   const editarNaCarta = () => carta().getByRole('button', { name: /^Editar (identidade|registro)$/ });
   const gerenciar = async () => { fireEvent.click(carta().getByRole("button", { name: "Gerenciar conhecimento" })); await screen.findByRole("dialog", { name: "Gerenciar conhecimento" }); };
   const alternarPrevia = async () => {
@@ -398,16 +398,17 @@ describe("Compêndio unificado", () => {
     expect(screen.getByRole("button", { name: "Visualizar em grade" })).toBeTruthy();
     expect(document.querySelectorAll(".flexlayout__tab_button")).toHaveLength(antes);
   });
-  it("residência vinculada aparece numa única linha de relacionados; @ cita outro registro", async () => {
+  it("residência vinculada aparece no próprio campo, sem cartão de relacionados; @ cita outro registro", async () => {
     const codex = codexDemo(true, "ca");
     const cidade = await codex.save("ca", null, 0, { category: "location", systemId: "dnd5e-2014", title: "Daggerford" });
     const id = await npc(codex);
     await codex.link("ca", id, cidade, { kind: "resident", label: "Habita", inverse: "Habitante" });
     await mount("mestre", codex);
     await abrirRegistro("Personagens", "Edric Voss");
-    const relacionados=await carta().findByRole("region",{name:"Registros relacionados"});
-    expect(within(relacionados).getByRole("button",{name:/Daggerford Habita/})).toBeTruthy();
-    expect(carta().queryByText("Residência")).toBeNull();
+    // o vínculo preenche o campo Residência com o nome do local (clicável); não há cartão separado em Registros relacionados
+    expect(await carta().findByText("Residência")).toBeTruthy();
+    expect(carta().getAllByRole("button",{name:"Daggerford"})).toHaveLength(1);
+    expect(carta().queryByRole("region",{name:"Registros relacionados"})).toBeNull();
     fireEvent.click(editarNaCarta());
     const editor = screen.getByRole("dialog", { name: /^Editar (registro|NPC)$/ });
     const descricao = within(editor).getByLabelText("Descrição compartilhada") as HTMLTextAreaElement;
@@ -504,7 +505,7 @@ describe("Compêndio unificado", () => {
     expect(abas()).toEqual(["Ficha", "Habilidades", "Inventário", "Identidade"]);
     expect(screen.getByRole("region", { name: "Atributos" })).toBeTruthy();
     expect(screen.getAllByRole("heading", { name: "Edric Voss", level: 1 }).length).toBeGreaterThan(0);   // o cabeçalho do NPC e o da ficha
-    fireEvent.click(carta().getByRole("button", { name: "Mais ações da ficha" }));
+    fireEvent.click(carta().getByRole("button", { name: "Mais ações do NPC" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Gerenciar ficha" }));
     expect(await screen.findByText("Ficha de criatura própria")).toBeTruthy();
     const remover = () => ficha().getByRole("button", { name: "Remover ficha" }) as HTMLButtonElement;
@@ -531,7 +532,7 @@ describe("Compêndio unificado", () => {
     // sem ficha: o mesmo cabeçalho, direto na Identidade, sem barra de abas
     await waitFor(() => expect(screen.queryByRole("navigation", { name: "Seções da ficha" })).toBeNull());
     expect(carta().getByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
-    expect(await carta().findByText("Contrabandista")).toBeTruthy();
+    expect((await carta().findAllByText("Contrabandista")).length).toBeGreaterThan(0);
     expect(carta().getByRole("button", { name: "Editar identidade" })).toBeTruthy();
     expect(acaoCarta("Adicionar ficha")).toBeTruthy();
   });
@@ -585,12 +586,13 @@ describe("Compêndio unificado", () => {
     fireEvent.click(editor.getByRole('button', { name: /^(Salvar|Criar)/ }));
     // abre direto a página do NPC (sem aviso intermediário), com as abas internas (Comércio só aparece quando há)
     const abas = within(await screen.findByRole('navigation', { name: /Páginas de Mira sem ficha/ }));
-    expect(abas.getAllByRole('button').map(x => x.textContent)).toEqual(['Identidade', 'Ficha', 'Inventário']);
+    expect(abas.getAllByRole('button').map(x => x.textContent)).toEqual(['Identidade', 'Inventário']);
     expect(screen.queryByRole('dialog', { name: /^Ficha de/ })).toBeNull();
     expect((await codex.list('ca')).map(e => e.title)).toEqual(['Mira sem ficha']);
-    fireEvent.click(abas.getByRole('button', { name: 'Ficha' }));
-    expect(await screen.findByText('NPC sem ficha')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Adicionar ficha' })).toBeTruthy();
+    // sem ficha: nenhuma aba mecânica; adicionar a ficha fica no mesmo menu do cabeçalho
+    expect(abas.queryByRole('button', { name: 'Ficha' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Mais ações do NPC' }));
+    expect(screen.getByRole('menuitem', { name: 'Adicionar ficha' })).toBeTruthy();
   });
 
   it('vínculo escolhido na criação, sem a 0023: cancelar não cria nada; salvar grava o registro e o vínculo', async () => {
@@ -675,7 +677,7 @@ describe("Compêndio unificado", () => {
     await mount("mestre", codex);
     await abrirRegistro("Personagens", "Edric Voss");
     expect(carta().queryByRole("button", { name: "Ver ficha" })).toBeNull();
-    fireEvent.click(carta().getByRole("button", { name: "Mais ações do registro" }));
+    fireEvent.click(carta().getByRole("button", { name: "Mais ações do NPC" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Vincular ficha de combate" }));
     const janela = screen.getByRole("dialog", { name: "Ficha de combate de Edric Voss" });
     fireEvent.change(await within(janela).findByLabelText("Buscar monstro"), { target: { value: "goblin" } });
