@@ -4,6 +4,8 @@ import { resourceLabel2014 } from "../criador/regras-2014";
 import { rotuloAtributo } from "../criador/rotulos";
 import { RolagensDeAtaque } from "../dnd/CartaoAtaque";
 import { avisarAtencao, avisarSucesso } from "../ui/aviso";
+import { niveisPorClasse } from "../criador/classes-do-personagem";
+import { componentesDe, impedimentoDasMaos } from "./componentes";
 import { conjurar, danoNoNivel, espacosDaFicha, formasDeConjurar, pedeConcentracao, type Espaco } from "./conjurar";
 import { ATRIBUTOS_CONJ, concedidosAtivos, somaTemporaria, usarRecurso } from "./estadoJogo";
 import { LinhaHabilidade } from "./LinhaHabilidade";
@@ -42,7 +44,7 @@ export function EspacosDeMagia({ espacos, rotulo = "Espaços de magia", ...p }: 
 }
 
 export function LinhaMagia({ item, favorito, onAbrir, onRemover, ...p }: Base & { item: MagiaDaFicha; favorito: ReactNode; onAbrir: () => void; onRemover?: () => void }) {
-  const { draft, sheet, estado, onChange } = p, { magia, fonte, origem } = item, d = dadosDaMagia(magia), acao = acaoDaMagia(d.tempo);
+  const { draft, sheet, stats, estado, onChange } = p, { magia, fonte, origem } = item, d = dadosDaMagia(magia), acao = acaoDaMagia(d.tempo);
   const ataqueTemp = somaTemporaria(estado, "attacks");
   const cd = item.cdFixa ?? fonte?.cd, ataque = item.ataqueFixo ?? fonte?.ataque, dano = danoNoNivel(item, d.dano, draft.level);
   const formas = formasDeConjurar(draft, sheet, item), livres = formas.filter(f => f.disponivel);
@@ -52,7 +54,11 @@ export function LinhaMagia({ item, favorito, onAbrir, onRemover, ...p }: Base & 
   const formula = /(\d+d\d+(?:\s*\+\s*\d+)?)/.exec(dano ?? "")?.[1]?.replace(/\s+/g, "");
   const linha = [d.ataque && ataque != null && `${sinal(ataque + ataqueTemp)} para atingir`, d.salvaguarda && `Teste de resistência de ${d.salvaguarda}${cd != null ? ` · CD ${cd}` : ""}`, dano, d.cura].filter((x): x is string => !!x);
   const marcas = [magia.level === 0 ? "Truque" : `${magia.level}º círculo`, pedeConcentracao(item) && "Concentração", magia.ritual && "Ritual"].filter(Boolean).join(" · ");
-  const lancar = () => { if (!forma) return; const r = conjurar(draft, sheet, item, forma.id); if (!r.ok) { avisarAtencao(r.motivo); return; } onChange(r.draft); avisarSucesso(r.texto); };
+  // recusar não gasta espaço nem inicia concentração; a confirmação cobre exceções (Conjurador de Guerra, decisão do mestre)
+  const impedimento = item.concedida ? null : stats.armorWithoutProficiency ? "Há armadura equipada sem proficiência: não é possível conjurar com ela." : impedimentoDasMaos(componentesDe(magia.details), sheet.inventory, niveisPorClasse(draft).map(c => c.classId));
+  const lancar = () => { if (!forma) return; if (impedimento && !window.confirm(`${impedimento}
+
+Conjurar mesmo assim (talento ou decisão do mestre)?`)) return; const r = conjurar(draft, sheet, item, forma.id); if (!r.ok) { avisarAtencao(r.motivo); return; } onChange(r.draft); avisarSucesso(r.texto); };
   return <LinhaHabilidade rotulo={magia.name} titulo={magia.name} favorito={favorito} acao={acao} ativa={concentrando ? "Concentrando" : undefined}
     resumo={[marcas, linha.join(" · ")].filter(Boolean).join(" · ")}
     controles={<>
@@ -62,6 +68,7 @@ export function LinhaMagia({ item, favorito, onAbrir, onRemover, ...p }: Base & 
       {onRemover && <button type="button" className="ficha-link ficha-abrir" aria-label={`Retirar ${magia.name}`} onClick={onRemover}>Retirar concessão</button>}</>}>
     <p className="muted">{[origem, d.tempo, d.alcance && `Alcance: ${d.alcance}`, d.duracao && `Duração: ${d.duracao}`, d.consumo].filter(Boolean).join(" · ")}</p>
     {(d.ataque && ataque != null || formula) && <RolagensDeAtaque desvantagem={estado.exaustao >= 3} semAcerto={!(d.ataque && ataque != null)} nome={magia.name} ataque={{ bonus: (ataque ?? 0) + ataqueTemp, dano: formula ? [{ parcelas: [{ formula, tipo: "" }] }] : [] }}/>}
+    {impedimento && <p className="notice" role="note">{impedimento}</p>}
     <p className="ficha-texto">{magia.description.replace(/(\d)O\b/g, "$10")}</p>
   </LinhaHabilidade>;
 }

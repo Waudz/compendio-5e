@@ -158,8 +158,6 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
           <p className="ficha-linha-nivel">Nível {draft.level}</p></>}
         acoes={<><button type="button" className="ficha-botao" aria-label="Editar personagem" onClick={onEditar}><Pencil size={13} aria-hidden="true"/> Editar</button>
           <MenuAcoes onEstado={podeConceder && personagemId && vidas.disponivel ? () => setAlterandoEstado(true) : undefined} nivel={{ maximo: draft.level >= 20, acao: onProgredir }} onRetrato={() => setEditandoRetrato(true)} ciclo={personagemId && !semCiclo && ciclo.disponivel ? (podeConceder ? { rotulo: "Gerenciar personagem", acao: () => ciclo.gerenciar(personagemId) } : { rotulo: "Excluir personagem", perigo: true, acao: () => ciclo.pedirRenuncia(personagemId) }) : undefined}/></>}/>
-      {estado.exaustao >= 6 && <p className="ficha-aviso" role="alert">Exaustão nível 6: o personagem morre.{podeConceder ? " Reduza o nível para corrigir." : ""}</p>}
-      {estado.exaustao >= 4 && estado.exaustao < 6 && <p className="muted" role="note">PV máximo reduzido pela exaustão: {pvMax} de {sheet.maxHp}.</p>}
       <div className="ficha-numeros">
         <Indicador tipo="ca" rotulo="CA" valor={stats.ac + temp("ac")} extra={extra("ac")}/>
         <IndicadorPV atual={Math.min(draft.currentHp, pvMax)} maximo={pvMax} temporarios={draft.temporaryHp} morto={estado.exaustao >= 6}/>
@@ -171,10 +169,15 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
       <div className="ficha-painel-jogo">
         <div className="ficha-controles">
           <Vida draft={draft} maximo={pvMax} vital={vital}/>
+        </div>
+        {/* condições crescem para baixo: a calculadora de PV não sai do lugar */}
+        <div className="ficha-estados">
           <Exaustao nivel={estado.exaustao} onNivel={n => onChange(definirExaustao(draft, n))}/>
           <Condicoes ativas={estado.condicoes} semExaustao onAlternar={(nome, ativa) => vital({ tipo: "condicao", nome, ativa })}/>
           {estado.concentracao && <span className="ficha-etiqueta" title="Concentração ativa">Concentração: {estado.concentracao}</span>}
         </div>
+        {estado.exaustao >= 6 && <p className="ficha-aviso" role="alert">Exaustão nível 6: o personagem morre.{podeConceder ? " Reduza o nível para corrigir." : ""}</p>}
+        {estado.exaustao >= 4 && estado.exaustao < 6 && <p className="muted" role="note">PV máximo reduzido pela exaustão: {pvMax} de {sheet.maxHp}.</p>}
         {defesas.length > 0 && <div className="ficha-defesas">{(Object.keys(ROTULO_DEFESA) as (keyof typeof ROTULO_DEFESA)[]).map(tipo => { const l = [...new Set(defesas.filter(d => d.tipo === tipo).map(d => d.texto))]; return l.length ? <p key={tipo}><span className="ficha-defesas-rotulo">{PLURAL_DEFESA[tipo]}</span>{l.map(t => { const Icone = iconeDeDano(t); return <span key={t} className="ficha-etiqueta"><Icone size={12} aria-hidden="true"/> {t.charAt(0).toLocaleUpperCase("pt-BR") + t.slice(1)}</span>; })}</p> : null; })}</div>}
         <Descansos draft={draft} maximo={pvMax} onChange={onChange} vital={vital}/>
       </div>

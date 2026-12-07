@@ -132,6 +132,8 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   const [base, setBase] = useState<{ draft: CharacterDraft; identity: PublicIdentity } | null>(null);
   const [saida, setSaida] = useState<"cancelar" | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  // confirmações somem sozinhas; erros ficam até a próxima ação
+  useEffect(() => { if (!msg?.ok) return; const t = window.setTimeout(() => setMsg(null), 6000); return () => window.clearTimeout(t); }, [msg]);
   const [metodo, setMetodo] = useState<Metodo>("point-buy"), [erroAtrib, setErroAtrib] = useState("");
   const [excluindo, setExcluindo] = useState(false);
 

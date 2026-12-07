@@ -435,3 +435,7 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .chrome-hidden .mobile-simple .minha-ficha > .content.ficha-jogo .ficha-subnav { top: -52px !important; }
 .chrome-hidden .mobile-simple .mobile-screen > .content.ficha-jogo .ficha-subnav { top: -64px; }
 @media (max-width: 700px) { .mobile-simple .content.ficha-jogo .ficha-subnav { transition: top .22s ease; } }
+
+.ficha-estados { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; min-width: 0; }
+.ficha-estados .condicoes { display: contents; }
+.ficha-estados .ficha-etiqueta { max-width: 100%; overflow-wrap: anywhere; }
