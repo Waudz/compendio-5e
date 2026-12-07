@@ -110,18 +110,20 @@ describe("telas: fim do combate e página do encontro", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Abrir encontro Covil" }));
     let pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
     const lido = () => lerEncontros(localStorage.getItem(chaveEncontros("u1", "c1")));
-    expect((within(pagina).getByRole("button", { name: "Restaurar original" }) as HTMLButtonElement).disabled).toBe(true);      // nada a restaurar
-    fireEvent.click(within(pagina).getByRole("button", { name: "Iniciar sem combate" }));
+    fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); expect(screen.queryByRole("menuitem", { name: "Restaurar original" })).toBeNull(); fireEvent.keyDown(document, { key: "Escape" });      // nada a restaurar
+    fireEvent.click(within(pagina).getByRole("button", { name: "Iniciar encontro" })); fireEvent.click(screen.getByRole("button", { name: "Iniciar sem combate" }));
     await waitFor(() => expect(lido()[0].estado).toBe("em_andamento"));
-    expect(within(pagina).getAllByText("Em andamento").length).toBeGreaterThan(0); expect(within(pagina).getByRole("list", { name: "Estado atual das criaturas" })).toBeTruthy();
-    fireEvent.click(within(pagina).getByRole("button", { name: "Duplicar estado atual" }));
+    expect(within(pagina).getAllByText("Em andamento").length).toBeGreaterThan(0);
+    fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Duplicar estado atual" }));
     fireEvent.click(within(pagina).getByRole("button", { name: /Voltar à lista/ }));
     expect(await screen.findByRole("region", { name: "Encontro Covil (estado atual)" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Abrir encontro Covil" })); pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
     const confirma = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
-    fireEvent.click(within(pagina).getByRole("button", { name: "Restaurar original" })); expect(lido()[0].estado).toBe("em_andamento");   // recusou: nada muda
-    fireEvent.click(within(pagina).getByRole("button", { name: "Restaurar original" })); await waitFor(() => expect(lido()[0].estado).toBe("preparado")); expect(confirma).toHaveBeenCalledTimes(2);
-    expect(lido()[0].atual).toBeUndefined(); expect(lido()[0].participantes).toEqual(goblins().participantes);
+    fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Restaurar original" })); expect(lido()[0].estado).toBe("em_andamento");   // recusou: nada muda
+    fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Restaurar original" })); await waitFor(() => expect(lido()[0].estado).toBe("preparado")); expect(confirma).toHaveBeenCalledTimes(2);
+    expect(lido()[0].atual).toBeUndefined(); expect(lido()[0].participantes.map(p => p.nome)).toEqual(["Goblin 1", "Goblin 2", "Chefe"]);   // o grupo antigo virou criaturas individuais
+    fireEvent.click(within(pagina).getByRole("button", { name: "Iniciar encontro" })); fireEvent.click(screen.getByRole("button", { name: "Iniciar sem combate" }));
+    confirma.mockReturnValueOnce(true);
     fireEvent.click(within(pagina).getByRole("button", { name: "Concluir encontro" })); await waitFor(() => expect(lido()[0].estado).toBe("concluido"));
   });
   it("em combate: restaurar e concluir ficam bloqueados; atualizar a partir do combate encerra quando o combate acabou", async () => {
@@ -130,11 +132,11 @@ describe("telas: fim do combate e página do encontro", () => {
     render(<EncontrosPanel/>);
     fireEvent.click(await screen.findByRole("button", { name: "Abrir encontro Covil" }));
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
-    expect((within(pagina).getByRole("button", { name: "Restaurar original" }) as HTMLButtonElement).disabled).toBe(true);
-    expect((within(pagina).getByRole("button", { name: "Concluir encontro" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(within(pagina).getByRole("button", { name: "Atualizar a partir do combate" }));    // não há combate guardado: equivale a combate encerrado
+    fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); expect(screen.queryByRole("menuitem", { name: "Restaurar original" })).toBeNull(); fireEvent.keyDown(document, { key: "Escape" });
+    expect(within(pagina).queryByRole("button", { name: "Concluir encontro" })).toBeNull();
+    fireEvent.click(within(pagina).getByRole("button", { name: "Atualizar do combate" }));    // não há combate guardado: equivale a combate encerrado
     await waitFor(() => expect(lerEncontros(localStorage.getItem(chaveEncontros("u1", "c1")))[0].estado).toBe("em_andamento"));
-    expect((within(pagina).getByRole("button", { name: "Restaurar original" }) as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); expect(screen.getByRole("menuitem", { name: "Restaurar original" })).toBeTruthy();
   });
 });
 

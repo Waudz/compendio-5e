@@ -11,7 +11,7 @@ export type Combatente = { id: string; nome: string; iniciativa: number; lado: L
 export type EstadoCombate = { combatentes: Combatente[]; turno: string | null; rodada: number };
 /** Criatura de um encontro: cópia editável (nome, quantidade, PV, CA, notas); nunca altera o catálogo. `ref` guarda só a origem (Bestiário). */
 export type PersonalizacaoCriatura = { nome?: string; pv?: number; ca?: number; notas?: string; loot?: ItemLoot[] };
-export type ParticipanteEncontro = { id: string; nome: string; quantidade: number; pv?: number; ca?: number; notas?: string; ref?: RefCombate; loot?: ItemLoot[]; individuais?: Record<string, PersonalizacaoCriatura> };
+export type ParticipanteEncontro = { id: string; nome: string; quantidade: number; pv?: number; ca?: number; notas?: string; ref?: RefCombate; loot?: ItemLoot[]; /** Iniciativa já definida na preparação. */ iniciativa?: number; individuais?: Record<string, PersonalizacaoCriatura> };
 /** Ciclo de vida do encontro. Ausente em encontros antigos = "preparado". */
 export type EstadoEncontro = "preparado" | "em_andamento" | "em_combate" | "concluido";
 /** Uma criatura concreta (instância) do estado atual. `id` é estável (`<participanteId>#<n>`) e é o que o combate referencia. */
@@ -107,7 +107,7 @@ export function adicionarParticipante(enc: Encontro, p: { nome: string; quantida
 }
 const textoOpc = (v: unknown, max: number): string | undefined => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 /** Edita uma criatura do encontro (só a cópia do encontro). Valores inválidos mantêm o encontro como estava. `pv`/`ca` vazios (null) removem o campo. */
-export type EdicaoParticipante = { nome?: string; quantidade?: number; pv?: number | null; ca?: number | null; notas?: string };
+export type EdicaoParticipante = { iniciativa?: number | null; nome?: string; quantidade?: number; pv?: number | null; ca?: number | null; notas?: string };
 export function editarParticipante(enc: Encontro, id: string, e: EdicaoParticipante): Encontro {
   const p = enc.participantes.find(x => x.id === id); if (!p) return enc;
   const nome = e.nome === undefined ? p.nome : e.nome.trim();
@@ -116,7 +116,8 @@ export function editarParticipante(enc: Encontro, id: string, e: EdicaoParticipa
   const pv = e.pv === undefined ? p.pv : e.pv; if (pv != null && (!Number.isSafeInteger(pv) || pv < 1)) return enc;
   const ca = e.ca === undefined ? p.ca : e.ca; if (ca != null && (!Number.isSafeInteger(ca) || ca < 1 || ca > 40)) return enc;
   const notas = e.notas === undefined ? p.notas : textoOpc(e.notas, 500);
-  const novo: ParticipanteEncontro = { ...(p.individuais ? { individuais: p.individuais } : {}), id: p.id, nome, quantidade, ...(pv != null ? { pv } : {}), ...(ca != null ? { ca } : {}), ...(notas ? { notas } : {}), ...(p.ref ? { ref: p.ref } : {}), ...(p.loot?.length ? { loot: p.loot } : {}) };
+  const iniciativa = e.iniciativa === undefined ? p.iniciativa : e.iniciativa; if (iniciativa != null && !Number.isSafeInteger(iniciativa)) return enc;
+  const novo: ParticipanteEncontro = { ...(iniciativa != null ? { iniciativa } : {}), ...(p.individuais ? { individuais: p.individuais } : {}), id: p.id, nome, quantidade, ...(pv != null ? { pv } : {}), ...(ca != null ? { ca } : {}), ...(notas ? { notas } : {}), ...(p.ref ? { ref: p.ref } : {}), ...(p.loot?.length ? { loot: p.loot } : {}) };
   return { ...enc, participantes: enc.participantes.map(x => (x.id === id ? novo : x)) };
 }
 export const removerParticipante = (enc: Encontro, id: string): Encontro => ({ ...enc, participantes: enc.participantes.filter(x => x.id !== id) });
@@ -220,7 +221,7 @@ export function instanciasParaEnviar(enc: Encontro): InstanciaEncontro[] {
         const n = Number(c.id.slice(c.id.lastIndexOf("#") + 1)), config = configurarCriatura(p, n);
         return { criaturaId: c.id, participanteId: p.id, nome: c.nome, ...(c.pvMax ? { pv: c.pv ?? c.pvMax, pvMax: c.pvMax } : {}), ca: c.ca ?? config.ca, notas: c.notas ?? config.notas, iniciativa: enc.iniciativas?.[c.id] ?? c.iniciativa, condicoes: c.condicoes, ...(p.ref ? { ref: p.ref } : {}) };
       })
-      : Array.from({ length: p.quantidade }, (_, i) => { const config = configurarCriatura(p, i + 1); return { criaturaId: `${p.id}#${i + 1}`, participanteId: p.id, nome: config.nome ?? p.nome, ...(config.pv ? { pv: config.pv, pvMax: config.pv } : {}), ca: config.ca, notas: config.notas, ...(enc.iniciativas?.[`${p.id}#${i + 1}`] !== undefined ? { iniciativa: enc.iniciativas[`${p.id}#${i + 1}`] } : {}), ...(p.ref ? { ref: p.ref } : {}) }; });
+      : Array.from({ length: p.quantidade }, (_, i) => { const config = configurarCriatura(p, i + 1); return { criaturaId: `${p.id}#${i + 1}`, participanteId: p.id, nome: config.nome ?? p.nome, ...(config.pv ? { pv: config.pv, pvMax: config.pv } : {}), ca: config.ca, notas: config.notas, ...((enc.iniciativas?.[`${p.id}#${i + 1}`] ?? p.iniciativa) !== undefined ? { iniciativa: enc.iniciativas?.[`${p.id}#${i + 1}`] ?? p.iniciativa } : {}), ...(p.ref ? { ref: p.ref } : {}) }; });
     return candidatos.filter(c => !enc.selecao || enc.selecao.includes(c.criaturaId)).slice(0, p.quantidade);
   });
 }
@@ -310,7 +311,7 @@ export function lerEncontros(bruto: string | null): Encontro[] {
     return { id: e.id, nome: e.nome, ...(recompensas?.length ? { recompensas } : {}), ...(recipientes?.length ? { recipientes } : {}), ...(lerArmazenamentos(e.armazenamentos).length ? { armazenamentos: lerArmazenamentos(e.armazenamentos) } : {}), ...(estado ? { estado } : {}), ...(atual ? { atual } : {}), ...(textoOpc(e.descricao, 2000) ? { descricao: textoOpc(e.descricao, 2000) } : {}), participantes: e.participantes.map((p): ParticipanteEncontro => {
       if (!obj(p) || typeof p.id !== "string" || typeof p.nome !== "string" || typeof p.quantidade !== "number" || !Number.isSafeInteger(p.quantidade) || p.quantidade < 1 || p.quantidade > 50) throw new Error("participante inválido");
       if (p.pv !== undefined && (typeof p.pv !== "number" || !Number.isSafeInteger(p.pv) || p.pv < 1)) throw new Error("PV inválido");
-      return { ...(lerIndividuais(p.individuais) ? { individuais: lerIndividuais(p.individuais) } : {}), id: p.id, nome: p.nome, quantidade: p.quantidade, ...(typeof p.pv === "number" && p.pv > 0 ? { pv: p.pv } : {}), ...(lerItensLoot(p.loot)?.length ? { loot: lerItensLoot(p.loot) } : {}), ...(typeof p.ca === "number" && Number.isSafeInteger(p.ca) && p.ca > 0 && p.ca <= 40 ? { ca: p.ca } : {}), ...(textoOpc(p.notas, 500) ? { notas: textoOpc(p.notas, 500) } : {}), ...(lerRef(p.ref) ? { ref: lerRef(p.ref) } : {}) };
+      return { ...(typeof p.iniciativa === "number" && Number.isSafeInteger(p.iniciativa) ? { iniciativa: p.iniciativa } : {}), ...(lerIndividuais(p.individuais) ? { individuais: lerIndividuais(p.individuais) } : {}), id: p.id, nome: p.nome, quantidade: p.quantidade, ...(typeof p.pv === "number" && p.pv > 0 ? { pv: p.pv } : {}), ...(lerItensLoot(p.loot)?.length ? { loot: lerItensLoot(p.loot) } : {}), ...(typeof p.ca === "number" && Number.isSafeInteger(p.ca) && p.ca > 0 && p.ca <= 40 ? { ca: p.ca } : {}), ...(textoOpc(p.notas, 500) ? { notas: textoOpc(p.notas, 500) } : {}), ...(lerRef(p.ref) ? { ref: lerRef(p.ref) } : {}) };
     }) };
   });
 }

@@ -18,10 +18,10 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   const janela = page.getByRole('dialog', { name: 'Adicionar criatura', exact: true });
   await janela.getByLabel('Buscar monstro').fill('goblin');
   await janela.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
-  await expect(cartao.getByText(/Bestiário · PV 7/)).toBeVisible();
+  await expect(cartao.getByRole('listitem', { name: 'Goblin', exact: true }).getByLabel('PV 7')).toBeVisible();
   await expect(cartao.getByRole('button', { name: 'Voltar à lista de encontros' })).toHaveCount(0);   // o retorno é o do cabeçalho
   await page.getByRole('button', { name: /^Voltar( na aba)?$/ }).click();
-  await page.getByRole('region', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Ações de Emboscada na estrada', exact: true }).click(); await page.getByRole('menuitem', { name: 'Enviar para a Iniciativa', exact: true }).click();
+  await page.getByRole('region', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Abrir encontro Emboscada na estrada', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click(); await page.getByRole('button', { name: /^Enviar 1 ao combate/ }).click();
   await expect(page.getByText(/foi enviado para a Iniciativa/)).toBeVisible();
   // 2. conduz o combate
   await navigate(page, 'Iniciativa');
@@ -69,7 +69,9 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   await expect(page.getByText('Nenhum combatente ainda')).toBeVisible();
   await navigate(page, 'Encontros');
   await expect(page.getByRole('region', { name: 'Encontro Emboscada na estrada' })).toBeVisible();
-  await page.getByRole('region', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Ações de Emboscada na estrada', exact: true }).click(); await page.getByRole('menuitem', { name: 'Enviar para a Iniciativa', exact: true }).click();
+  page.once('dialog', d => d.accept());
+  await page.getByRole('region', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Ações de Emboscada na estrada', exact: true }).click(); await page.getByRole('menuitem', { name: 'Restaurar original', exact: true }).click();
+  await page.getByRole('button', { name: 'Abrir encontro Emboscada na estrada', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click(); await page.getByRole('button', { name: /^Enviar 1 ao combate/ }).click();
   await navigate(page, 'Iniciativa');
   await expect(page.getByRole('group', { name: 'Combatentes' }).getByText('Goblin', { exact: true })).toBeVisible();
   await expect(page.getByText('Rodada 1', { exact: true })).toBeVisible();

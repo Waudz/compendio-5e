@@ -1,0 +1,60 @@
+// Recipientes do próprio encontro: cartões compactos (ícone pelo tipo, CDs de referência, resumo do tesouro) e uma só janela de edição.
+import { Archive, Box, Copy, Cylinder, Package, Pencil, ShoppingBag, Trash2, Vault, type LucideIcon } from "lucide-react";
+import { useState } from "react";
+import { novoId, type Encontro } from "./combate";
+import { LootEditor } from "./LootEditor";
+import { resumoDoTesouro, ROTULO_RECIPIENTE, semDescobertas, TIPOS_DE_RECIPIENTE, type Recipiente, type TipoDeRecipiente } from "./loot";
+import { MenuDeAcoes } from "./ui/MenuDeAcoes";
+import { Modal } from "./ui/Modal";
+import { RodapeFormulario } from "./ui/RodapeFormulario";
+
+const ICONE: Record<TipoDeRecipiente, LucideIcon> = { bau: Box, armario: Archive, cofre: Vault, saco: ShoppingBag, barril: Cylinder, caixa: Package, outro: Package };
+export const cdsDoRecipiente = (r: Recipiente) => [r.cdDescobrir && `Descobrir CD ${r.cdDescobrir}`, r.cdAbrir && `Abrir CD ${r.cdAbrir}`].filter(Boolean).join(" · ");
+
+function Janela({ inicial, novo, onSalvar, onFechar }: { inicial: Recipiente; novo: boolean; onSalvar: (r: Recipiente) => void; onFechar: () => void }) {
+  const [r, setR] = useState(inicial), [descobrir, setDescobrir] = useState(inicial.cdDescobrir ? String(inicial.cdDescobrir) : ""), [abrir, setAbrir] = useState(inicial.cdAbrir ? String(inicial.cdAbrir) : "");
+  const cd = (t: string) => { const n = Number(t); return !t.trim() ? undefined : Number.isSafeInteger(n) && n >= 1 && n <= 40 ? n : null; };
+  const d = cd(descobrir), a = cd(abrir), ok = !!r.nome.trim() && d !== null && a !== null;
+  const Icone = ICONE[r.tipo ?? "bau"];
+  const salvar = () => { if (!ok) return; const { cdDescobrir: _d, cdAbrir: _a, descricao, ...resto } = r; void _d; void _a;
+    onSalvar({ ...resto, nome: r.nome.trim(), ...(descricao?.trim() ? { descricao: descricao.trim() } : {}), ...(d ? { cdDescobrir: d } : {}), ...(a ? { cdAbrir: a } : {}) }); };
+  return <Modal titulo={novo ? "Novo recipiente" : "Editar recipiente"} onFechar={onFechar} sistema="sistema-dnd" largura={600}>
+    <div className="rec-form">
+      <span className="rec-icone" aria-hidden="true"><Icone size={22}/></span>
+      <label>Nome<input value={r.nome} maxLength={60} autoFocus={novo} onChange={e => setR({ ...r, nome: e.target.value })}/></label>
+      <label>Tipo<select value={r.tipo ?? "bau"} onChange={e => setR({ ...r, tipo: e.target.value as TipoDeRecipiente })}>{TIPOS_DE_RECIPIENTE.map(t => <option key={t} value={t}>{ROTULO_RECIPIENTE[t]}</option>)}</select></label>
+      <label>CD para descobrir<input inputMode="numeric" placeholder="Opcional" value={descobrir} onChange={e => setDescobrir(e.target.value)}/></label>
+      <label>CD para abrir<input inputMode="numeric" placeholder="Opcional" value={abrir} onChange={e => setAbrir(e.target.value)}/></label>
+      <label className="rec-largo">Descrição (opcional)<textarea rows={2} maxLength={300} value={r.descricao ?? ""} onChange={e => setR({ ...r, descricao: e.target.value })}/></label>
+    </div>
+    {(d === null || a === null) && <p role="alert" className="muted">As CDs vão de 1 a 40.</p>}
+    <h4>Tesouro <small className="muted">{resumoDoTesouro(r.itens)}</small></h4>
+    <LootEditor rotulo={r.nome.trim() || "recipiente"} itens={r.itens} onChange={itens => setR(x => ({ ...x, itens }))}/>
+    <RodapeFormulario onSalvar={salvar} onCancelar={onFechar} podeSalvar={ok}/>
+  </Modal>;
+}
+
+export function ListaDeRecipientes({ enc, salvar, criando, onCriado }: { enc: Encontro; salvar: (e: Encontro) => void; criando: boolean; onCriado: () => void }) {
+  const [editando, setEditando] = useState<string>();
+  const lista = enc.recipientes ?? [], alvo = lista.find(r => r.id === editando);
+  const gravar = (recipientes: Recipiente[]) => salvar({ ...enc, recipientes });
+  return <>
+    {lista.length === 0 && <p className="muted">Nenhum recipiente.</p>}
+    <ul className="rec-lista">{lista.map(r => { const Icone = ICONE[r.tipo ?? "bau"], cds = cdsDoRecipiente(r);
+      return <li key={r.id} aria-label={`Recipiente ${r.nome}`}>
+        <button type="button" className="rec-abrir" aria-label={`Editar ${r.nome}`} onClick={() => setEditando(r.id)}>
+          <span className="rec-icone" aria-hidden="true"><Icone size={20}/></span>
+          <span className="rec-texto"><strong>{r.nome}</strong>{cds && <small>{cds}</small>}</span>
+          <small className="rec-resumo">{resumoDoTesouro(r.itens)}</small>
+        </button>
+        <MenuDeAcoes titulo={r.nome} rotulo={`Ações de ${r.nome}`} acoes={[
+          { rotulo: "Editar", icone: Pencil, acao: () => setEditando(r.id) },
+          // a cópia não leva documentos: cada um é um exemplar único
+          { rotulo: "Duplicar", icone: Copy, acao: () => gravar([...lista, { ...r, id: novoId(), nome: `${r.nome} (cópia)`.slice(0, 60), itens: semDescobertas(r.itens).map(i => ({ ...i, id: novoId() })) }]) },
+          { rotulo: "Remover", icone: Trash2, perigo: true, separa: true, acao: () => { if (window.confirm(`Remover o recipiente "${r.nome}" e os itens configurados nele? O que já foi coletado ou distribuído continua registrado.`)) gravar(lista.filter(x => x.id !== r.id)); } },
+        ]}/>
+      </li>; })}</ul>
+    {criando && <Janela novo inicial={{ id: novoId(), nome: "", tipo: "bau", itens: [] }} onFechar={onCriado} onSalvar={r => { gravar([...lista, r]); onCriado(); }}/>}
+    {alvo && <Janela novo={false} inicial={alvo} onFechar={() => setEditando(undefined)} onSalvar={r => { gravar(lista.map(x => (x.id === r.id ? r : x))); setEditando(undefined); }}/>}
+  </>;
+}

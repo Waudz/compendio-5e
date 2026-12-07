@@ -39,7 +39,7 @@ describe("tela Encontros: lista e página", () => {
     localStorage.setItem(chaveEncontros("u1", "c1"), JSON.stringify([{ ...base, descricao: "Sala dos goblins" }]));
     render(<EncontrosPanel/>);
     const cartao = await screen.findByRole("region", { name: "Encontro Covil" });
-    expect(within(cartao).getByText("Sala dos goblins")).toBeTruthy(); expect(within(cartao).getByText(/2× Goblin/)).toBeTruthy();
+    expect(within(cartao).getByText(/2× Goblin/)).toBeTruthy();
     fireEvent.click(within(cartao).getByRole("button", { name: "Abrir encontro Covil" }));
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
     expect(screen.queryByRole("region", { name: "Encontro Covil" })).toBeNull();
@@ -55,22 +55,24 @@ describe("tela Encontros: lista e página", () => {
     const guardado = () => JSON.parse(localStorage.getItem(chaveEncontros("u1", "c1"))!)[0] as Encontro;
     const desc = within(pagina).getByLabelText("Descrição"); fireEvent.change(desc, { target: { value: "Emboscada ao entardecer" } }); fireEvent.blur(desc);
     await waitFor(() => expect(guardado().descricao).toBe("Emboscada ao entardecer"));
+    await waitFor(() => expect(guardado().participantes).toHaveLength(2));   // o grupo antigo vira criaturas individuais
+    fireEvent.click(within(pagina).getByRole("button", { name: "Grupo Goblin ×2" }));
     const acao = (nome: string, item: string) => { fireEvent.click(within(pagina).getByRole("button", { name: `Ações de ${nome}` })); fireEvent.click(screen.getByRole("menuitem", { name: item })); };
-    acao("Goblin", "Editar criatura");
-    const form = screen.getByRole("dialog", { name: "Editar criatura Goblin" });
+    acao("Goblin 1", "Editar criatura");
+    const form = screen.getByRole("dialog", { name: "Editar criatura Goblin 1" });
     fireEvent.change(within(form).getByLabelText("Nome"), { target: { value: "Goblin chefe" } }); fireEvent.change(within(form).getByLabelText("PV"), { target: { value: "15" } });
     fireEvent.change(within(form).getByLabelText("CA"), { target: { value: "17" } }); fireEvent.change(within(form).getByLabelText("Notas"), { target: { value: "usa escudo" } });
     fireEvent.click(within(form).getByRole("button", { name: "Salvar criatura" }));
-    await waitFor(() => expect(guardado().participantes[0]).toMatchObject({ nome: "Goblin chefe", pv: 15, ca: 17, notas: "usa escudo", quantidade: 2 }));
-    expect(within(pagina).getByText(/PV 15 · CA 17/)).toBeTruthy();
+    await waitFor(() => expect(guardado().participantes[0]).toMatchObject({ nome: "Goblin chefe", pv: 15, ca: 17, notas: "usa escudo", quantidade: 1 }));
+    expect(within(pagina).getByLabelText("PV 15")).toBeTruthy(); expect(within(pagina).getByLabelText("CA 17")).toBeTruthy();
     acao("Goblin chefe", "Editar criatura");
     fireEvent.change(within(screen.getByRole("dialog", { name: "Editar criatura Goblin chefe" })).getByLabelText("PV"), { target: { value: "0" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar criatura" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/Confira os valores/); expect(guardado().participantes[0].pv).toBe(15);
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     vi.spyOn(window, "confirm").mockReturnValue(true);
-    acao("Goblin chefe", "Remover");
-    await waitFor(() => expect(guardado().participantes).toHaveLength(0));
+    acao("Goblin chefe", "Remover criatura");
+    await waitFor(() => expect(guardado().participantes.map(p => p.nome)).toEqual(["Goblin 2"]));
   });
   it("monstro do Bestiário entra como cópia com PV, CA e referência; editar não toca o catálogo", async () => {
     render(<EncontrosPanel/>); await screen.findByText("Nenhum encontro preparado");
@@ -81,7 +83,6 @@ describe("tela Encontros: lista e página", () => {
     const guardado = () => JSON.parse(localStorage.getItem(chaveEncontros("u1", "c1"))!)[0] as Encontro;
     await waitFor(() => expect(guardado().participantes[0]).toMatchObject({ ref: { tipo: "monstro", id: "ogre" }, pv: 59, ca: 11 }));
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Ogro" })); fireEvent.click(screen.getByRole("menuitem", { name: "Editar criatura" }));
-    expect(screen.getByText(/o Bestiário não é alterado/)).toBeTruthy();
     fireEvent.change(within(screen.getByRole("dialog", { name: "Editar criatura Ogro" })).getByLabelText("PV"), { target: { value: "40" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar criatura" }));
     await waitFor(() => expect(guardado().participantes[0]).toMatchObject({ pv: 40, ref: { id: "ogre" } }));
@@ -92,7 +93,7 @@ describe("tela Encontros: lista e página", () => {
     render(<EncontrosPanel/>);
     fireEvent.click(await screen.findByRole("button", { name: "Abrir encontro Covil" }));
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
-    fireEvent.click(within(pagina).getByRole("button", { name: "Selecionar criaturas" })); fireEvent.click(within(pagina).getByLabelText("Selecionar Goblin 1")); fireEvent.click(within(pagina).getByLabelText("Selecionar Goblin 2"));
+    fireEvent.click(within(pagina).getByRole("button", { name: "Grupo Goblin ×2" })); fireEvent.click(within(pagina).getByRole("button", { name: "Selecionar criaturas" })); fireEvent.click(within(pagina).getByLabelText("Selecionar grupo Goblin"));
     fireEvent.click(within(pagina).getByRole("button", { name: "Enviar à Iniciativa" }));
     const dialogo = screen.getByRole("dialog", { name: "Enviar à Iniciativa" });
     fireEvent.change(within(dialogo).getByLabelText("Iniciativa de Goblin 1"), { target: { value: "14" } });

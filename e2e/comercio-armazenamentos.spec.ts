@@ -132,35 +132,3 @@ test('NPC sem comércio: opção discreta no Inventário, sem aba vazia; o jogad
  await page.goto('?demo=jogador');await expect(page.getByRole('navigation',{name:/^(Menu principal|Navegação mobile)$/})).toBeVisible();
  await expect(page.getByText('Cofre de Sildar')).toHaveCount(0);
 });
-
-test('recipiente do Compêndio num encontro: vincular, coletar do mesmo recipiente sem copiar, e o conteúdo some do original',async({page})=>{
- test.setTimeout(120000);
- await page.goto('?demo=mestre&nuvem=1');await expect(page.getByRole('heading',{name:campaignName,exact:true})).toBeVisible();
- await criarRegistro(page,'Locais','Masmorra');await abrirRegistro(page,'Locais','Masmorra');
- await page.getByRole('region',{name:'Recipientes',exact:true}).getByRole('button',{name:'Criar recipiente',exact:true}).click();
- const novo=page.getByRole('dialog',{name:'Novo recipiente',exact:true});await novo.getByLabel('Nome',{exact:true}).fill('Baú da masmorra');await novo.getByRole('button',{name:'Salvar',exact:true}).click();
- await page.getByRole('button',{name:'Abrir Baú da masmorra',exact:true}).click();
- const bau=page.getByRole('dialog',{name:'Baú da masmorra',exact:true});
- await bau.getByRole('button',{name:'Adicionar item',exact:true}).click();
- const busca=page.getByRole('dialog',{name:'Adicionar item a Baú da masmorra',exact:true});
- await busca.getByLabel('Adicionar item a Baú da masmorra').fill('espada longa');await busca.getByRole('button',{name:/^Adicionar Espada longa$/i}).click();await page.keyboard.press('Escape');
- await expect(bau.getByRole('listitem',{name:'Espada longa',exact:true})).toBeVisible();
- // um recipiente não tem ações comerciais: sem preço na lista; a ação é receber itens e, com seleção, transferir
- await expect(bau.getByRole('button',{name:'Receber itens',exact:true})).toBeVisible();await expect(bau.getByText('15 po')).toHaveCount(0);
- await bau.getByRole('button',{name:'Fechar',exact:true}).click();
- await navigate(page,'Encontros');
- const enc=await criarEncontro(page,'Cripta');
- await enc.getByText('Recipientes',{exact:true}).first().click();
- await enc.getByRole('button',{name:'Vincular recipiente',exact:true}).click();
- await page.getByRole('dialog',{name:'Vincular recipiente',exact:true}).getByRole('button',{name:'Vincular Baú da masmorra',exact:true}).click();
- const secao=enc.getByRole('region',{name:'Recipiente Baú da masmorra',exact:true});
- await expect(secao).toBeVisible();
- const coletar=secao.getByRole('button',{name:'Coletar Espada longa de Baú da masmorra',exact:true});
- await expect(coletar).toBeEnabled();await coletar.click();
- await expect(secao.getByText('Vazio.')).toBeVisible();                          // saiu do recipiente original
- await enc.getByText('Tesouros gerais',{exact:true}).first().click();
- await expect(enc.getByRole('region',{name:'Tesouros gerais',exact:true}).getByText(/Espada longa/).first()).toBeVisible();   // virou recompensa do encontro, pronta para distribuir
- // a consulta do local continua aberta na aba Locais (no celular, a consulta é uma página): ela deve ter se atualizado sozinha
- if(movel(page))await abrirRegistro(page,'Locais','Masmorra');else await page.getByRole('tab',{name:'Locais',exact:true}).click();
- await expect(page.getByRole('region',{name:'Recipientes',exact:true}).getByText('0 itens')).toBeVisible();
-});

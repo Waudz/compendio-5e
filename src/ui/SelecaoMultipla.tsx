@@ -9,7 +9,7 @@ export type Selecao = {
   /** Marcados que continuam elegíveis (o que saiu do filtro não conta nem entra em ações). */ marcados: string[];
   n: number; total: number; todos: boolean;
   entrar: () => void; cancelar: () => void; /** Fim de uma operação: sai do modo de seleção. */ limpar: () => void;
-  alternar: (id: string) => void; marcado: (id: string) => boolean;
+  alternar: (id: string) => void; /** Marca ou desmarca um conjunto de uma vez. */ definirVarios: (ids: readonly string[], marcar: boolean) => void; marcado: (id: string) => boolean;
   marcarTodos: () => void; desmarcarTodos: () => void;
 };
 
@@ -27,6 +27,7 @@ export function useSelecao(escopo: string): (elegiveis: readonly string[]) => Se
       ativa, marcados, n: marcados.length, total: elegiveis.length, todos: elegiveis.length > 0 && marcados.length === elegiveis.length,
       entrar: () => definir([]), cancelar: sair, limpar: sair,
       alternar: id => definir(marcados.includes(id) ? marcados.filter(x => x !== id) : [...marcados, id]),
+      definirVarios: (ids, marcar) => definir(marcar ? [...new Set([...marcados, ...ids])] : marcados.filter(x => !ids.includes(x))),
       marcado: id => marcados.includes(id),
       marcarTodos: () => definir([...elegiveis]), desmarcarTodos: () => definir([]),
     };

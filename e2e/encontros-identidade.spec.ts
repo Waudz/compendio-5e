@@ -7,7 +7,8 @@ test('cinco goblins: líder individual, envio 4+1 e reinserção ferida persiste
   await navigate(page, 'Encontros');
   const encontro = await criarEncontro(page, 'QA cinco goblins');
   await adicionarCriaturaAvulsa(page, 'QA cinco goblins', { nome: 'Goblin', quantidade: '5', pv: '7', ca: '15' });
-  await expect(encontro.getByRole('listitem').filter({ hasText: /^Goblin \d/ })).toHaveCount(5);   // cinco indivíduos, sem "Personalizar indivíduos"
+  await encontro.getByRole('button', { name: 'Grupo Goblin ×5', exact: true }).click();
+  await expect(encontro.getByRole('listitem', { name: /^Goblin \d$/ })).toHaveCount(5);   // cinco indivíduos, sem "Personalizar indivíduos"
   await expect(encontro.getByRole('button', { name: /Personalizar indivíduos/ })).toHaveCount(0);
   await encontro.getByRole('button', { name: 'Ações de Goblin 3', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Editar criatura', exact: true }).click();

@@ -29,7 +29,7 @@ const linhaDe = (nome: RegExp) => within(screen.getAllByRole("listitem").find(li
 
 beforeEach(() => { distribuirLoot.mockClear(); distribuirLote.mockClear(); });
 const abrirDistribuicao = (...nomes: RegExp[]) => {
-  if (!screen.queryByRole("group", { name: "Andamento do loot" })) fireEvent.click(screen.getByRole("button", { name: /Loot do combate/ }));
+  if (!screen.queryByRole("group", { name: "Andamento do tesouro" })) fireEvent.click(screen.getByRole("button", { name: /Tesouro do combate/ }));
   const entrar = screen.queryByRole("button", { name: "Selecionar itens" });
   if (entrar) fireEvent.click(entrar);
   for (const n of nomes) fireEvent.click(linhaDe(n).getByRole("checkbox"));
@@ -42,7 +42,7 @@ describe("loot na Iniciativa", () => {
   it("vem recolhido; só o item mágico pede identificação; documento, item comum e moedas não", () => {
     render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
     expect(screen.queryByRole("list")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Loot do combate (5 a distribuir)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tesouro do combate (5 a distribuir)" }));
     expect(abrirDistribuicao(/Anel/).getByRole("radio", { name: "Não identificado" })).toBeTruthy();
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
     fireEvent.click(within(screen.getByRole("group", { name: "Seleção" })).getByRole("button", { name: "Cancelar" }));
@@ -96,11 +96,11 @@ describe("loot na Iniciativa", () => {
   });
   it("o que já foi para um inventário não pode ser desfeito pelo registro; sem nuvem, vale o registro manual", () => {
     const { unmount } = render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
-    fireEvent.click(screen.getByRole("button", { name: /Loot do combate/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Tesouro do combate/ }));
     expect((linhaDe(/Corda/).getByRole("button", { name: /Desfazer distribuição/ }) as HTMLButtonElement).disabled).toBe(true);
     unmount();
     render(<LootDoCombate encontros={[encontro]} salvar={() => {}}/>);
-    fireEvent.click(screen.getByRole("button", { name: /Loot do combate/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Tesouro do combate/ }));
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(linhaDe(/Tocha/).getByRole("button", { name: "Distribuir Tocha" })).toBeTruthy();
     expect(linhaDe(/Carta/).getByText(/exige os encontros salvos/)).toBeTruthy();

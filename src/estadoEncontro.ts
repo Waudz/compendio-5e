@@ -91,4 +91,4 @@ export function duplicarEstadoAtual(enc: Encontro): Encontro {
     ...(enc.recipientes ? { recipientes: enc.recipientes.map(r => ({ ...r, id: recs.get(r.id)!, itens: semDescobertas(r.itens).map(i => ({ ...i })) })) } : {}), ...(enc.recompensas ? { recompensas: semDescobertas(enc.recompensas) } : {}), atual: { criaturas, ...(loot ? { loot } : {}) } };
 }
 /** Aviso para a confirmação de "restaurar": o que continua com os personagens. */
-export const avisoEntregas = (enc: Encontro) => (totalDistribuido(enc) ? ` ${totalDistribuido(enc)} linha(s) de loot já distribuída(s) continuam com os personagens: restaurar não desfaz entregas.` : "");
+export const avisoEntregas = (enc: Encontro) => (totalDistribuido(enc) ? ` ${totalDistribuido(enc)} linha(s) de tesouro já distribuída(s) continuam com os personagens: restaurar não desfaz entregas.` : "");

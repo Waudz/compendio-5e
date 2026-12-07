@@ -1,16 +1,15 @@
 // Seção "Loot e recompensas" da página do encontro: configuração (recompensas gerais e recipientes) e andamento (encontrado, coletado, distribuído).
 // O mesmo andamento aparece na Iniciativa durante o combate. Com os encontros na campanha, distribuir entrega no inventário.
 import { InventarioNpc } from "./npc/InventarioNpc";
-import { Plus, Trash2 } from "lucide-react";
 import { Modal } from "./ui/Modal";
 import { useState } from "react";
-import { novoId, type Encontro } from "./combate";
+import type { Encontro } from "./combate";
 import { LootEditor } from "./LootEditor";
 import { Quantidade } from "./itens/Entrega";
 import { useEntregaDeLoot, type ColetaDoEncontro as Coleta } from "./compendio/lootDeDescobertas";
 import { JanelaDistribuicao } from "./itens/Distribuicao";
 import { alternarPeloCartao, BarraDeSelecao, MarcaDeSelecao, useSelecaoDe } from "./ui/SelecaoMultipla";
-import { ROTULO_LOOT, ROTULO_MOEDA, ajustarColeta, ajustarDistribuicao, estadoLoot, marcarEncontrado, restante, type ItemLoot, type LinhaLoot, type Recipiente } from "./loot";
+import { ROTULO_LOOT, ROTULO_MOEDA, ajustarColeta, ajustarDistribuicao, estadoLoot, marcarEncontrado, restante, type ItemLoot, type LinhaLoot } from "./loot";
 
 function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir }: { l: LinhaLoot; enc: Encontro; salvar: (e: Encontro) => void; /** Com os encontros na campanha, "Distribuir" entrega de verdade. */ entrega: boolean; marcado: boolean; onAlternar?: () => void; onDistribuir: () => void }) {
   const [qtd, setQtd] = useState("1");
@@ -44,13 +43,13 @@ export function AndamentoLoot({ enc, salvar, coleta, filtro }: { enc: Encontro; 
   const grupos = new Map<string, { titulo: string; linhas: LinhaLoot[] }>();
   for (const l of linhas) {
     const chave = l.origem.tipo === "criatura" ? `c${l.origem.criaturaId}` : l.origem.tipo === "recipiente" ? `r${l.origem.recipienteId}` : "g";
-    const titulo = l.origem.tipo === "criatura" ? `Loot de ${enc.atual?.criaturas.find(c => c.id === (l.origem as { criaturaId: string }).criaturaId)?.nome ?? "criatura"}`
-      : l.origem.tipo === "recipiente" ? (enc.recipientes?.find(r => r.id === (l.origem as { recipienteId: string }).recipienteId)?.nome ?? "Recipiente removido") : "Recompensas gerais";
+    const titulo = l.origem.tipo === "criatura" ? `Tesouro de ${enc.atual?.criaturas.find(c => c.id === (l.origem as { criaturaId: string }).criaturaId)?.nome ?? "criatura"}`
+      : l.origem.tipo === "recipiente" ? (enc.recipientes?.find(r => r.id === (l.origem as { recipienteId: string }).recipienteId)?.nome ?? "Recipiente removido") : "Tesouro geral";
     (grupos.get(chave) ?? grupos.set(chave, { titulo, linhas: [] }).get(chave)!).linhas.push(l);
   }
   if (!grupos.size) return null;
-  return <div className="loot-andamento" role="group" aria-label="Andamento do loot">
-    <h4>Andamento do loot</h4>
+  return <div className="loot-andamento" role="group" aria-label="Andamento do tesouro">
+    <h4>Andamento do tesouro</h4>
     {entrega && <BarraDeSelecao selecao={sel} acoes={<>
       <button type="button" className="btn-primary" onClick={() => setDistribuindo([...sel.marcados])}>Distribuir</button>
     </>}/>}
@@ -63,50 +62,6 @@ export function AndamentoLoot({ enc, salvar, coleta, filtro }: { enc: Encontro; 
   </div>;
 }
 
-/** Inventário dos NPCs e recompensas gerais. */
-export function TesourosGerais({ enc, salvar, coleta }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta }) {
-  const recompensas = enc.recompensas ?? [];
-  // NPCs com ficha de criatura têm inventário próprio: coletar tira de lá (uma vez só) e registra aqui
-  const npcs = [...new Map(enc.participantes.filter(p => p.ref?.tipo === "npc").map(p => [p.ref!.id, p])).values()];
-  return <section className="enc-loot" aria-label="Tesouros gerais">
-    {npcs.length > 0 && <section className="enc-bloco" aria-label="Inventário dos NPCs">
-      <h4>Inventário dos NPCs</h4>
-      <p className="muted">{coleta ? "Coletar tira o item do inventário do NPC e o acrescenta às recompensas deste encontro, numa única gravação." : "A coleta exige os encontros salvos na campanha (modo nuvem). Neste aparelho eles são locais; nada é retirado do NPC."}</p>
-      {coleta && npcs.map(p => <section key={p.ref!.id} aria-label={p.nome}><h5>{p.nome}</h5><InventarioNpc noteId={p.ref!.id} nome={p.nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>)}
-    </section>}
-    <section className="enc-bloco">
-      <h4>Recompensas gerais <small className="muted">({recompensas.length})</small></h4>
-      <LootEditor rotulo="recompensas gerais" itens={recompensas} onChange={i => salvar({ ...enc, recompensas: i })}/>
-    </section>
-  </section>;
-}
-
-export function RecipientesEncontro({ enc, salvar }: { enc: Encontro; salvar: (e: Encontro) => void }) {
-  const [nome, setNome] = useState(""), [desc, setDesc] = useState("");
-  const recipientes = enc.recipientes ?? [];
-  const mudarRec = (id: string, f: (r: Recipiente) => Recipiente) => salvar({ ...enc, recipientes: recipientes.map(r => (r.id === id ? f(r) : r)) });
-  const novoRecipiente = (e: React.FormEvent) => {
-    e.preventDefault(); const n = nome.trim(); if (!n) return;
-    salvar({ ...enc, recipientes: [...recipientes, { id: novoId(), nome: n.slice(0, 60), ...(desc.trim() ? { descricao: desc.trim().slice(0, 300) } : {}), itens: [] }] }); setNome(""); setDesc("");
-  };
-  return <section className="enc-loot" aria-label="Recipientes do encontro">
-    <section className="enc-bloco">
-      <h4>Recipientes <small className="muted">({recipientes.length})</small></h4>
-      <form className="ini-form" aria-label="Novo recipiente" onSubmit={novoRecipiente}>
-        <label>Nome do recipiente<input value={nome} maxLength={60} onChange={e => setNome(e.target.value)} required placeholder="Baú, armário, saco…"/></label>
-        <label>Descrição (opcional)<input value={desc} maxLength={300} onChange={e => setDesc(e.target.value)}/></label>
-        <button type="submit" className="btn-secondary"><Plus size={15} aria-hidden="true"/> Criar recipiente</button>
-      </form>
-      {recipientes.map(r => <section key={r.id} className="loot-recipiente" aria-label={`Recipiente ${r.nome}`}>
-        <h4>{r.nome} <small className="muted">({r.itens.length} item(ns))</small></h4>
-        {r.descricao && <p className="muted">{r.descricao}</p>}
-        <LootEditor rotulo={r.nome} itens={r.itens} onChange={i => mudarRec(r.id, x => ({ ...x, itens: i }))}/>
-        <button type="button" className="btn-secondary" onClick={() => { if (window.confirm(`Remover o recipiente "${r.nome}" e a configuração dos itens dele? O que já foi coletado ou distribuído continua registrado.`)) salvar({ ...enc, recipientes: recipientes.filter(x => x.id !== r.id) }); }} aria-label={`Remover recipiente ${r.nome}`}><Trash2 size={14} aria-hidden="true"/> Remover recipiente</button>
-      </section>)}
-    </section>
-  </section>;
-}
-
 /** Npcs com inventário persistente que participam do encontro: coletar tira de lá (uma vez só) e registra nas recompensas. */
 export const npcsDoEncontro = (enc: Encontro) => [...new Map(enc.participantes.filter(p => p.ref?.tipo === "npc").map(p => [p.ref!.id, p])).values()];
 
@@ -116,9 +71,9 @@ export function LootDoCombate({ encontros, salvar, coleta }: { encontros: readon
   const comLoot = encontros.filter(e => (e.atual?.loot?.length ?? 0) > 0 || npcsDoEncontro(e).length > 0);
   if (!comLoot.length) return null;
   const pendentes = comLoot.reduce((n, e) => n + (e.atual?.loot ?? []).filter(l => restante(l) > 0).length, 0);
-  return <section className="enc-loot ini-loot" aria-label="Loot do combate">
-    <h3><button type="button" className="btn-secondary" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>Loot do combate{pendentes ? ` (${pendentes} a distribuir)` : ""}</button></h3>
-    {aberto && comLoot.map(enc => <section key={enc.id} aria-label={`Loot de ${enc.nome}`}>
+  return <section className="enc-loot ini-loot" aria-label="Tesouro do combate">
+    <h3><button type="button" className="btn-secondary" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>Tesouro do combate{pendentes ? ` (${pendentes} a distribuir)` : ""}</button></h3>
+    {aberto && comLoot.map(enc => <section key={enc.id} aria-label={`Tesouro de ${enc.nome}`}>
       <h4>{enc.nome}</h4>
       {coleta && npcsDoEncontro(enc).map(p => <section key={p.ref!.id} aria-label={p.nome}><h5>Inventário de {p.nome}</h5><InventarioNpc noteId={p.ref!.id} nome={p.nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>)}
       <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta}/>
@@ -141,7 +96,7 @@ export function LootDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta, o
     if (x.quantidade > 1) return { ...x, individuais: { ...x.individuais, [n]: { ...x.individuais?.[n], loot } } };
     const { loot: _l, ...resto } = x; void _l; return loot.length ? { ...resto, loot } : resto;
   }) });
-  return <Modal titulo={`Loot de ${nome}`} onFechar={onFechar} largura={620}>
+  return <Modal titulo={`Tesouro de ${nome}`} onFechar={onFechar} largura={620}>
     {npcId && coleta && <section aria-label={`Inventário de ${nome}`}><h5>Inventário de {nome}</h5><InventarioNpc noteId={npcId} nome={nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>}
     {tem && <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} filtro={doCorpo}/>}
     {!npcId && participante && <section aria-label={`Itens e moedas de ${nome}`}><h5>{tem ? "Alterar o que a criatura carrega" : "Adicionar itens e moedas"}</h5>

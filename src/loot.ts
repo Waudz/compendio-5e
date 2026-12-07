@@ -13,7 +13,18 @@ const MOEDAS: readonly string[] = ["cp", "sp", "gp"];
 /** Item (ou moeda) configurado no encontro. `id` é estável dentro do encontro. */
 export type ItemLoot = { id: string; itemId?: string; /** Base mundana de item genérico, definida na preparação (ou depois, na entrega). */ baseItemId?: string; moeda?: Moeda; nome: string; quantidade: number; descricao?: string; /** Descoberta física: exemplar único, sempre 1. */ descobertaId?: string };
 /** Recipiente identificável (baú, armário, saco) com inventário próprio. `id` estável: futura ligação com salas/Anotações. */
-export type Recipiente = { id: string; nome: string; descricao?: string; itens: ItemLoot[] };
+export const TIPOS_DE_RECIPIENTE = ["bau", "armario", "cofre", "saco", "barril", "caixa", "outro"] as const;
+export type TipoDeRecipiente = (typeof TIPOS_DE_RECIPIENTE)[number];
+export const ROTULO_RECIPIENTE: Record<TipoDeRecipiente, string> = { bau: "Baú", armario: "Armário", cofre: "Cofre", saco: "Saco", barril: "Barril", caixa: "Caixa", outro: "Outro" };
+/** As CDs são só referência do mestre durante a exploração: nada é rolado nem bloqueado. */
+export type Recipiente = { id: string; nome: string; descricao?: string; itens: ItemLoot[]; tipo?: TipoDeRecipiente; cdDescobrir?: number; cdAbrir?: number };
+const cdValida = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 1 && v <= 40;
+/** "3 itens · 50 PO", ou vazio quando não há nada. */
+export function resumoDoTesouro(itens: readonly ItemLoot[]): string {
+  const n = itens.filter(i => !i.moeda).length;
+  const moedas = ([["gp", "PO"], ["sp", "PP"], ["cp", "PC"]] as const).map(([m, s]) => { const t = itens.filter(i => i.moeda === m).reduce((a, i) => a + i.quantidade, 0); return t ? `${t} ${s}` : ""; });
+  return [n ? `${n} ${n === 1 ? "item" : "itens"}` : "", ...moedas].filter(Boolean).join(" · ");
+}
 
 export type OrigemLoot = { tipo: "criatura"; criaturaId: string } | { tipo: "recipiente"; recipienteId: string } | { tipo: "recompensa" };
 /** Linha do estado atual. Ids estáveis: `id` = origem + id do item configurado. Os dados do item são uma cópia da hora em que a linha foi criada. */
@@ -65,7 +76,8 @@ export function lerRecipientes(v: unknown): Recipiente[] | undefined {
   const r = v.map((x): Recipiente => {
     if (!obj(x) || typeof x.id !== "string" || !x.id || typeof x.nome !== "string" || !x.nome.trim()) throw new Error("recipiente inválido");
     const d = typeof x.descricao === "string" && x.descricao.trim() ? x.descricao.trim().slice(0, 300) : undefined;
-    return { id: x.id, nome: x.nome.trim().slice(0, 60), ...(d ? { descricao: d } : {}), itens: lerItensLoot(x.itens ?? []) ?? [] };
+    const tipo = TIPOS_DE_RECIPIENTE.find(t => t === x.tipo);
+    return { id: x.id, nome: x.nome.trim().slice(0, 60), ...(d ? { descricao: d } : {}), itens: lerItensLoot(x.itens ?? []) ?? [], ...(tipo ? { tipo } : {}), ...(cdValida(x.cdDescobrir) ? { cdDescobrir: x.cdDescobrir } : {}), ...(cdValida(x.cdAbrir) ? { cdAbrir: x.cdAbrir } : {}) };
   });
   if (new Set(r.map(x => x.id)).size !== r.length) throw new Error("recipientes repetidos");
   return r;

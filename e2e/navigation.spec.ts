@@ -76,7 +76,7 @@ test('finalizar combate preserva encontros preparados para reutilização', asyn
   await criarEncontro(page, 'Emboscada de teste');
   await adicionarCriaturaAvulsa(page, 'Emboscada de teste', { nome: 'Goblin' });
   await page.getByRole('button',{name:(page.viewportSize()?.width??1440)<=700?'Voltar':'Voltar na aba',exact:true}).click();
-  await page.getByRole('region', { name: 'Encontro Emboscada de teste' }).getByRole('button', { name: 'Ações de Emboscada de teste', exact: true }).click(); await page.getByRole('menuitem', { name: 'Enviar para a Iniciativa', exact: true }).click();
+  await page.getByRole('region', { name: 'Encontro Emboscada de teste' }).getByRole('button', { name: 'Abrir encontro Emboscada de teste', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click(); await page.getByRole('button', { name: /^Enviar 1 ao combate/ }).click();
   await navigate(page, 'Iniciativa');
   await expect(page.getByRole('group', { name: 'Combatentes' }).getByText('Goblin', { exact: true })).toBeVisible();
   page.once('dialog', dialog => dialog.accept());

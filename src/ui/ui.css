@@ -134,3 +134,13 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 .rodape-form { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; width:100%; }
 .rodape-form > button { width:auto; margin:0; display:inline-flex; align-items:center; gap:6px; }
 .rodape-form > .rodape-remover { margin-right:auto; background:transparent; }
+
+.secao-rec { border:1px solid var(--line); border-radius:10px; background:var(--panel); padding:4px 8px; margin-block:8px; }
+.secao-rec-topo { display:flex; align-items:center; gap:8px; }
+.secao-rec-topo h3 { flex:1; min-width:0; margin:0; font-size:15px; }
+.secao-rec-topo h3 > button { display:flex; align-items:center; gap:8px; width:100%; margin:0; padding:10px 4px; background:none; border:0; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+.secao-rec-topo h3 small { color:var(--text-2); font-weight:400; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.secao-rec-topo h3 svg { margin-left:auto; flex:none; }
+.secao-rec-topo h3 svg.virado { transform:rotate(180deg); }
+.secao-rec-corpo { padding:4px 0 8px; }
+.secao-rec-corpo[hidden] { display:none; }
