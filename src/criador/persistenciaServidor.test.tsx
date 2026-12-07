@@ -492,7 +492,7 @@ describe("Personagens de outros jogadores",()=>{
   expect(await screen.findByText("Jogador: Jogador Um")).toBeTruthy();
   fireEvent.click(await screen.findByRole("button",{name:/^Thorin /}));
   const carta=within(await screen.findByRole("dialog",{name:"Consulta do Compêndio"}));
-  expect(await carta.findByText("Jogador: Jogador Um")).toBeTruthy();
+  expect(await carta.findByText(/Jogador: Jogador Um/)).toBeTruthy();
   expect(carta.queryByRole("button",{name:"Ver ficha"})).toBeNull();
   expect(screen.queryByText("Os detalhes da ficha são privados do jogador e do mestre.")).toBeNull();
   expect(screen.queryByText(me.email!)).toBeNull();

@@ -166,3 +166,20 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 **Outras curas** (Curar Ferimentos, Palavra Curativa etc.): podem reusar a janela de destinatário, mas precisam de uma função no servidor que cobre o espaço de magia e cure o alvo na mesma operação. Não implementado.
 
 **Simulado (07/12)**: paladino, arqueiro, bárbaro e conjurador em ficha salva; grupo de criaturas com tesouro individual e tesouro do combate no celular e no computador.
+
+## Correções consolidadas dos testes de usabilidade (07/12/2026)
+
+**Decisões definitivas**
+
+- Encontro tem uma página só (descrição, criaturas, tesouro geral, recipientes), igual antes, durante e depois do combate. Não há "Andamento do tesouro" nem aba de tesouro encontrado.
+- O encontro acompanha o combate sozinho (PV, condições, derrotados, nome, iniciativa). "Atualizar do combate" ficou no menu só como reserva.
+- Distribuição sem coleta manual: escolher a origem, os itens e os destinatários, confirmar. Uma única janela para Encontros e Iniciativa. Tesouro de criatura viva só sai por escolha explícita.
+- Nome público: "Nome" mostra só o nome, "Alcunha" só a alcunha, "Nome e alcunha" os dois.
+- Conjuração com as duas mãos ocupadas avisa antes de gastar qualquer coisa; a confirmação cobre talento ou decisão do mestre (`src/ficha/componentes.ts`).
+- Documentos sem imagem própria mostram o ícone do tipo; imagens enviadas pela campanha continuam.
+
+**Não reproduzido**: erro "Error rendering component" ao jogador abrir a própria ficha. Hipótese: arquivo antigo após publicação nova; agora a página recarrega sozinha ou mostra o detalhe do erro.
+
+**Falta validar** com conta de jogador e dados reais, e em aparelho físico: ficha própria, distribuição chegando aos inventários, sincronização encontro/combate, conjuração com escudo.
+
+**Migração pendente**: `0042_cura_pelas_maos.sql`. Este lote não criou outra.
