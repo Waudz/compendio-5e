@@ -55,3 +55,10 @@
 .registro-linha { position: relative; }
 .registro-linha > .registro-item { padding-right: 44px; }
 .registro-linha > .menu-acoes, .registro-linha > :last-child:not(.registro-item) { position: absolute; top: 8px; right: 8px; }
+
+.content.registro.diario { max-width: 820px; width: 100%; margin-inline: auto; box-sizing: border-box; }
+.content.registro.diario .leitura-confortavel { max-width: none; }
+.mencoes-do-texto { margin: 12px 0; font-size: 13px; color: var(--text-2); }
+.mencoes-do-texto summary { cursor: pointer; }
+.mencoes-do-texto p { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 0; }
+.mencoes-do-texto p > span { font-weight: 700; }

@@ -2,7 +2,7 @@
 // A mesma página (`RegistroPagina`) edita as cenas do Planejamento. O Diário é redigido manualmente pelo mestre; nada é resumido nem publicado sozinho.
 import { ChevronLeft, ChevronRight, Eye, EyeOff, ListOrdered, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BlocosComReferencias, semReferencias, useCitaveis } from "./compendio/referencias";
+import { BlocosComReferencias, MencoesDoTexto, semReferencias, useCitaveis } from "./compendio/referencias";
 import { normalizar } from "./catalogue/nucleo/busca";
 import { Confirmar } from "./ui/Confirmar";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
@@ -185,6 +185,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
           { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setConfirmar(true) }]}/>}</div>
       <h1>{reg.title}</h1>{d && <time className="muted">{d}</time>}
       <div className="registro-corpo leitura-confortavel"><BlocosComReferencias blocos={reg.content} onAbrir={onOpenContent}/></div>
+      {onOpenContent && <MencoesDoTexto blocos={reg.content} onAbrir={onOpenContent}/>}
       {msg && <Aviso erro={!msg.ok} t={msg.t}/>}
       {onOpenContent && <NavegacaoDoDiario atual={reg.id} campaignId={reg.campaignId} mestre={mestre} onOpenContent={onOpenContent}/>}
       {onOpenContent && <VinculosDoDiario diaryId={reg.id} onOpenContent={onOpenContent}/>}

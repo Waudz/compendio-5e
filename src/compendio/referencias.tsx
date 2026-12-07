@@ -108,6 +108,19 @@ export function BlocosComReferencias({ blocos, onAbrir }: { blocos: BlocoTexto[]
   return onAbrir ? <ComLinks blocos={blocos} onAbrir={onAbrir}/> : <ConteudoLeve blocos={comSubtitulos(blocos)} texto={semReferencias}/>;
 }
 
+/** Tudo o que o texto cita, uma vez cada e por tipo, num bloco recolhido. Só entra o que quem lê já pode abrir. */
+export function MencoesDoTexto({ blocos, onAbrir }: { blocos: BlocoTexto[]; onAbrir: (s: TabSpec) => void }) {
+  const citaveis = useCitaveis(), ids = new Set<string>();
+  const andar = (v: unknown) => { if (typeof v === 'string') for (const m of v.matchAll(/@[[^]]*](([^)s]+))/g)) ids.add(m[1]); else if (v && typeof v === 'object') Object.values(v).forEach(andar); };
+  andar(blocos);
+  const grupos = new Map<string, Citavel[]>();
+  for (const c of citaveis) if (ids.delete(c.id)) (grupos.get(c.detalhe) ?? grupos.set(c.detalhe, []).get(c.detalhe)!).push(c);
+  if (!grupos.size) return null;
+  return <details className="mencoes-do-texto"><summary>Mencionados ({[...grupos.values()].reduce((n, l) => n + l.length, 0)})</summary>
+    {[...grupos].map(([tipo, lista]) => <p key={tipo}><span>{tipo}</span>{lista.map(c => <button key={c.id} type="button" className="btn-link" onClick={() => onAbrir(c.spec)}>{c.titulo}</button>)}</p>)}
+  </details>;
+}
+
 /** Registros que podem ser citados com `@` no editor. */
 export function useCitaveis(proprio?: string): Citavel[] {
   const { rows } = useLinhasCampanha(true);
