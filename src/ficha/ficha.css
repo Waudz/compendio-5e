@@ -406,3 +406,22 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .favoritos-ordem { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .favoritos-ordem li { display: flex; align-items: center; gap: 6px; }
 .favoritos-ordem li span { flex: 1; min-width: 0; }
+/* A faixa de abas encosta no topo visível: o sticky descontava o recuo do contêiner e deixava uma fresta com conteúdo passando. */
+.content.ficha-jogo .ficha-subnav { top: calc(-1 * var(--recuo)); }
+.mobile .content.ficha-jogo .ficha-subnav { top: -16px; }
+.mobile.has-groups .content.ficha-jogo .ficha-subnav { top: -22px; }
+.mobile-simple .mobile-screen > .content.ficha-jogo .ficha-subnav { top: -12px; }
+/* Cabeçalho compacto no celular. */
+@media (max-width: 700px) {
+  .ficha-cabecalho .ficha-retrato .retrato-q, .ficha-cabecalho .ficha-retrato-caixa .retrato-q { width: 76px !important; height: 76px !important; }
+  .ficha-cabecalho { gap: 6px; }
+}
+/* Na "Ficha" do jogador a barra já fica abaixo do cabeçalho: a ficha não repete o recuo dele. */
+.mobile .minha-ficha > .content, .mobile.has-groups .minha-ficha > .content { padding-top: 8px; }
+.mobile .minha-ficha > .content.ficha-jogo .ficha-subnav, .mobile.has-groups .minha-ficha > .content.ficha-jogo .ficha-subnav { top: -8px; }
+/* No celular quem rola é a tela, não a ficha embutida: um overflow intermediário impedia a faixa de abas de fixar. */
+.mobile-simple .minha-ficha > .content { height: auto; min-height: 0; overflow: visible; padding-bottom: 20px; }
+.mobile-simple .minha-ficha > .content.ficha-jogo .ficha-subnav { top: 0 !important; }
+.mag-cabeca h2 { white-space: nowrap; }
+.mag-manual summary { cursor: pointer; font-size: 12px; color: var(--text-2); }
+.mag-manual select { margin-top: 6px; }

@@ -13,9 +13,9 @@ import { ATRIBUTOS_CONJ, comEstado, concedidosAtivos, MAX_CONCEDIDOS, MAX_RECURS
 import { Favorito } from "./Favorito";
 import { Marcadores } from "./Marcadores";
 import { acoesDeClasse, espacoEmPontos, executarAcao, pontosEmEspaco, recuperacaoArcana, type AcaoDeClasse } from "./acoesDeClasse";
-import { conjuracaoDaFicha, EspacosDeMagia, LinhaMagia, ResumoDeConjuracao, Usos } from "./magiasUI";
+import { Usos } from "./magiasUI";
 import { naOrdemDosFavoritos, OrdemDosFavoritos } from "./OrdemDosFavoritos";
-import { acaoDaMagia, caracteristicasDaFicha, dadosDaArma, dadosDaMagia, formulaDano, ROTULO_ACAO, type Caracteristica, type OrigemCaracteristica, type TipoAcao } from "./regrasFicha";
+import { caracteristicasDaFicha, dadosDaArma, formulaDano, ROTULO_ACAO, type Caracteristica, type OrigemCaracteristica, type TipoAcao } from "./regrasFicha";
 import { novoId, sinal, type PropsAba } from "./tipos";
 
 export type FiltroHab = "todas" | "favoritas" | TipoAcao;
@@ -32,7 +32,7 @@ const CARACTERISTICA_DA_ACAO: Record<string, RegExp> = {
   "retomar-folego": /^second-wind$/, "surto-de-acao": /^action-surge/, indomavel: /^indomitable-\d/, "rajada-de-golpes": /^flurry-of-blows$/, "defesa-paciente": /^patient-defense$/,
   "passo-do-vento": /^step-of-the-wind$/, "ataque-atordoante": /^stunning-strike$/, furia: /^rage$/, "encerrar-furia": /^rage$/, "imposicao-das-maos": /^lay-on-hands$/, "golpe-divino": /^divine-smite$/,
   "canalizar-divindade": /^channel-divinity/, "inspiracao-de-bardo": /^bardic-inspiration/, "forma-selvagem": /^wild-shape/, "recuperacao-arcana": /^arcane-recovery$/,
-  "arma-sagrada": /^channel-divinity-sacred-weapon$/, "expulsar-o-profano": /^channel-divinity-turn-the-unholy$/, "espaco-em-pontos": /^font-of-magic$/, "pontos-em-espaco": /^font-of-magic$/, "ataque-furtivo": /^sneak-attack/,
+  "arma-sagrada": /^channel-divinity-sacred-weapon$/, "encerrar-arma-sagrada": /^channel-divinity-sacred-weapon$/, "expulsar-o-profano": /^channel-divinity-turn-the-unholy$/, "espaco-em-pontos": /^font-of-magic$/, "pontos-em-espaco": /^font-of-magic$/, "ataque-furtivo": /^sneak-attack/,
 };
 const TIPO_DA_ACAO: Record<AcaoDeClasse["tipo"], TipoAcao> = { acao: "acao", bonus: "bonus", reacao: "reacao", livre: "especial", especial: "especial" };
 /** Característica que dá nome (e descrição) a um recurso compartilhado. */
@@ -44,14 +44,13 @@ type Cartao = { chave: string; nome: string; origem: OrigemCaracteristica; carac
 type Entrada = { chave: string; nome: string; acao: TipoAcao | null; no: (local?: string) => ReactNode };
 
 export function AbaHabilidades(p: PropsHabilidades) {
-  const { draft, sheet, stats, estado, onChange, onOpenContent, podeConceder = false, filtro: filtroDeFora, onFiltro } = p;
+  const { draft, sheet, stats, estado, onChange, podeConceder = false, filtro: filtroDeFora, onFiltro } = p;
   const [filtroLocal, setFiltroLocal] = useState<FiltroHab>("todas");
   const [busca, setBusca] = useState(""), [buscando, setBuscando] = useState(false), [ordenando, setOrdenando] = useState(false);
   const escolhido = filtroDeFora ?? filtroLocal, filtro: FiltroHab = FILTROS_HAB.some(([v]) => v === escolhido) ? escolhido : "todas", escolherFiltro = onFiltro ?? setFiltroLocal;
   const termo = busca.trim().toLocaleLowerCase("pt-BR");
   const semFiltro = filtro === "todas" && !termo;
   const concedidos = concedidosAtivos(draft, estado);
-  const conj = conjuracaoDaFicha(p);
   const ataqueTemp = somaTemporaria(estado, "attacks");
   const remover = (id: string) => onChange(comEstado(draft, { concedidos: estado.concedidos.filter(c => c.id !== id) }));
   const favorito = (chave: string, nome: string) => <Favorito draft={draft} estado={estado} onChange={onChange} chave={chave} nome={nome}/>;
@@ -86,14 +85,16 @@ export function AbaHabilidades(p: PropsHabilidades) {
       onRemover={podeConceder && estado.concedidos.some(x => x.id === c.carac?.chave) ? () => remover(c.carac!.chave) : undefined}/> });
 
   const furia = estado.furia ? Number(stats.classValues.find(v => v.chave === "furia-dano")?.valor ?? 0) : 0;
+  const sagrada = estado.armaSagrada ? Math.max(1, Math.floor((sheet.abilities.cha - 10) / 2)) : 0;
   const ataques: Entrada[] = [
     ...stats.attacks.map((a, i): Entrada => { const arma = dadosDaArma(a.id), tipoDoDano = a.tipo ?? arma?.tipo;
       // Fúria: só ataques corpo a corpo que usam Força
       const daFuria = furia && srdItem(a.id)?.arma?.alcance !== "ranged" && !(arma?.propriedades.includes("acuidade") && sheet.abilities.dex > sheet.abilities.str) ? furia : 0;
       const bonusDano = a.damageBonus + daFuria, dano = `${formulaDano(a.damage, bonusDano)}${tipoDoDano ? ` ${tipoDoDano}` : ""}`;
-      return { chave: `ataque:${a.id}`, nome: a.name, acao: "acao", no: (local = "") => <Linha key={local + a.id + i} rotulo={`Ataque: ${a.name}`} titulo={a.name} resumo={`${sinal(a.bonus + ataqueTemp)} para atingir · ${dano}${daFuria ? " (com Fúria)" : ""}`} acao="acao" favorito={favorito(`ataque:${a.id}`, a.name)}>
-        <RolagensDeAtaque desvantagem={estado.exaustao >= 3} nome={a.name} ataque={{ bonus: a.bonus + ataqueTemp, dano: [...(a.damage !== "—" ? [{ parcelas: [{ formula: formulaDano(a.damage, bonusDano), tipo: tipoDoDano ?? "" }] }] : []), ...(arma?.duasMaos ? [{ parcelas: [{ formula: formulaDano(arma.duasMaos, bonusDano), tipo: arma.tipo }], condicao: "com duas mãos" }] : [])] }}/>
-        <ul className="ficha-valores"><li>Ataque {sinal(a.bonus + ataqueTemp)}</li><li>Dano {dano}</li>{arma?.duasMaos && <li>{formulaDano(arma.duasMaos, bonusDano)} com duas mãos</li>}{arma?.alcance && <li>Alcance {arma.alcance}</li>}</ul>
+      const acerto = a.bonus + ataqueTemp + (a.id === "unarmed" ? 0 : sagrada);
+      return { chave: `ataque:${a.id}`, nome: a.name, acao: "acao", no: (local = "") => <Linha key={local + a.id + i} rotulo={`Ataque: ${a.name}`} titulo={a.name} resumo={`${sinal(acerto)} para atingir · ${dano}${daFuria ? " (com Fúria)" : ""}${sagrada && a.id !== "unarmed" ? " (Arma Sagrada)" : ""}`} acao="acao" favorito={favorito(`ataque:${a.id}`, a.name)}>
+        <RolagensDeAtaque desvantagem={estado.exaustao >= 3} nome={a.name} ataque={{ bonus: acerto, dano: [...(a.damage !== "—" ? [{ parcelas: [{ formula: formulaDano(a.damage, bonusDano), tipo: tipoDoDano ?? "" }] }] : []), ...(arma?.duasMaos ? [{ parcelas: [{ formula: formulaDano(arma.duasMaos, bonusDano), tipo: arma.tipo }], condicao: "com duas mãos" }] : [])] }}/>
+        <ul className="ficha-valores"><li>Ataque {sinal(acerto)}</li><li>Dano {dano}</li>{arma?.duasMaos && <li>{formulaDano(arma.duasMaos, bonusDano)} com duas mãos</li>}{arma?.alcance && <li>Alcance {arma.alcance}</li>}</ul>
         {arma && arma.propriedades.length > 0 && <p className="muted">{arma.propriedades.join(", ")}</p>}
         {a.notas && <p className="muted">{a.notas}</p>}
         {!a.proficient && <p className="muted">Sem proficiência com esta arma.</p>}
@@ -106,17 +107,13 @@ export function AbaHabilidades(p: PropsHabilidades) {
       {a.notas && <p className="muted">{a.notas}</p>}
     </Linha> })),
   ];
-  const magias: Entrada[] = conj.magias.map(m => ({ chave: `magia:${m.chave}`, nome: m.magia.name, acao: acaoDaMagia(dadosDaMagia(m.magia).tempo),
-    no: (local = "") => <LinhaMagia key={local + m.chave} {...p} item={m} favorito={favorito(`magia:${m.chave}`, m.magia.name)} onAbrir={() => onOpenContent({ kind: "magia", ref: m.magia.id, title: m.magia.name })}/> }));
 
   const passa = (e: Entrada) => (filtro === "todas" || (filtro === "favoritas" ? estado.favoritos.includes(e.chave) : e.acao === filtro)) && (!termo || e.nome.toLocaleLowerCase("pt-BR").includes(termo));
-  const favoritos = naOrdemDosFavoritos([...ataques, ...cartoes.map(habilidade), ...magias].filter(e => estado.favoritos.includes(e.chave) && passa(e)), estado.favoritos);
+  const favoritos = naOrdemDosFavoritos([...ataques, ...cartoes.map(habilidade)].filter(e => estado.favoritos.includes(e.chave) && passa(e)), estado.favoritos);
   // favorito sobe para a seção do topo e sai da categoria de origem (um cartão só)
   const fora = (e: Entrada) => passa(e) && !estado.favoritos.includes(e.chave);
   // contadores que os favoritos gastam, uma vez cada
   const recursosFavoritos = compartilhados.filter(r => (usadoPor.get(r) ?? []).some(c => favoritos.some(f => f.chave === c.chave)));
-  const circulosFavoritos = conj.magias.filter(m => m.magia.level > 0 && favoritos.some(f => f.chave === `magia:${m.chave}`)).map(m => m.magia.level);
-  const espacosFavoritos = circulosFavoritos.length ? conj.espacos.filter(e => e.circulo >= Math.min(...circulosFavoritos)) : [];
 
   const ataquesVisiveis = ataques.filter(fora);
   const ehDono = (c: Cartao) => [...donos.values()].includes(c);
@@ -137,7 +134,6 @@ export function AbaHabilidades(p: PropsHabilidades) {
     {favoritos.length > 0 && <section className="ficha-bloco ficha-favoritos" aria-label="Favoritos"><h2><Star size={14} aria-hidden="true"/> Favoritos {favoritos.length > 1 && <button type="button" className="ficha-link" aria-pressed={ordenando} onClick={() => setOrdenando(v => !v)}>{ordenando ? "Concluir" : "Ordenar"}</button>}</h2>
       {ordenando && <OrdemDosFavoritos {...p} itens={favoritos}/>}
       {recursosFavoritos.map(r => <div key={r} className="ficha-recurso"><span>{nomeDoRecurso(r)} disponível</span>{contador(r)}</div>)}
-      {espacosFavoritos.length > 0 && <><ResumoDeConjuracao fontes={conj.fontes} ataqueTemp={ataqueTemp}/><EspacosDeMagia draft={draft} sheet={sheet} onChange={onChange} espacos={espacosFavoritos} rotulo="Espaços de magia dos favoritos"/></>}
       {!ordenando && linhas(favoritos, "fav:")}</section>}
 
     {(ataquesVisiveis.length > 0 || semFiltro) && <section className="ficha-bloco" aria-label="Ataques">

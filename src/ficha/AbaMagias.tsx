@@ -40,10 +40,11 @@ export function AbaMagias({ podeConceder = false, ...p }: PropsAba & { podeConce
     {(fontes.length > 0 || comConcentracao.length > 0 || estado.concentracao) && <section className="ficha-bloco" aria-label="Conjuração">
       <h2>Conjuração</h2>
       <ResumoDeConjuracao fontes={fontes} ataqueTemp={somaTemporaria(estado, "attacks")}/>
-      {(comConcentracao.length > 0 || estado.concentracao) && <div className="ficha-recurso" aria-label="Concentração"><span>Concentração: <strong>{estado.concentracao || "nenhuma"}</strong></span>
-        <span className="row"><select aria-label="Concentrar em" value="" onChange={e => { if (e.target.value) concentrar(e.target.value); }}>
-          <option value="">Concentrar em...</option>{comConcentracao.filter(m => m !== estado.concentracao).map(m => <option key={m}>{m}</option>)}</select>
-          {estado.concentracao && <button type="button" className="btn-secondary" onClick={() => onChange(encerrarConcentracao(draft))}>Encerrar</button>}</span></div>}
+      {estado.concentracao && <div className="ficha-recurso" aria-label="Concentração"><span>Concentrando em <strong>{estado.concentracao}</strong></span>
+        <button type="button" className="btn-secondary" onClick={() => onChange(encerrarConcentracao(draft))}>Encerrar</button></div>}
+      {comConcentracao.length > 0 && <details className="mag-manual"><summary>Concentração manual</summary>
+        <select aria-label="Concentrar em" value="" onChange={e => { if (e.target.value) concentrar(e.target.value); }}>
+          <option value="">Concentrar em...</option>{comConcentracao.filter(m => m !== estado.concentracao).map(m => <option key={m}>{m}</option>)}</select></details>}
     </section>}
 
     {favoritas.length > 0 && <section className="ficha-bloco ficha-favoritos" aria-label="Magias favoritas">

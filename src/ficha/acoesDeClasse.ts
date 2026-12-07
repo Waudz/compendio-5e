@@ -59,7 +59,8 @@ function acoesDaClasse(draft: CharacterDraft, sheet: CharacterSheet, c: string, 
     if (n >= 2) a.push({ id: "golpe-divino", nome: "Golpe Divino", tipo: "livre", descricao: "Ao acertar um ataque corpo a corpo: gasta um espaço de magia e causa 2d8 de dano radiante (+1d8 por círculo acima do 1º, até 5d8; +1d8 contra morto-vivo ou ínfero; crítico dobra os dados).", pedeValor: { rotulo: "Círculo do espaço", max: 5 } });
     // as opções do juramento gastam o mesmo uso de Canalizar Divindade
     if (tem("channel-divinity") && sheet.features.some(f => f.endsWith("/channel-divinity-sacred-weapon"))) {
-      a.push({ id: "arma-sagrada", nome: "Arma Sagrada", tipo: "acao", recurso: "channel-divinity", custo: 1, descricao: "Por 1 minuto, uma arma que você empunha soma o seu modificador de Carisma (mínimo +1) às jogadas de ataque e emite luz." });
+      if (lerEstadoJogo(draft).armaSagrada) a.push({ id: "encerrar-arma-sagrada", nome: "Encerrar Arma Sagrada", tipo: "livre", descricao: "Termina o efeito de Arma Sagrada.", encerra: true });
+      else a.push({ id: "arma-sagrada", nome: "Arma Sagrada", tipo: "acao", recurso: "channel-divinity", custo: 1, descricao: "Por 1 minuto, uma arma que você empunha soma o seu modificador de Carisma (mínimo +1) às jogadas de ataque e emite luz." });
       a.push({ id: "expulsar-o-profano", nome: "Expulsar o Profano", tipo: "acao", recurso: "channel-divinity", custo: 1, descricao: "Ínferos e mortos-vivos a até 9 m fazem uma salvaguarda de Sabedoria ou ficam expulsos por 1 minuto ou até sofrerem dano." });
     } else if (tem("channel-divinity")) a.push({ id: "canalizar-divindade", nome: "Canalizar Divindade", tipo: "acao", recurso: "channel-divinity", custo: 1, descricao: "Usa a opção do juramento (consulte a subclasse)." });
   }
@@ -93,7 +94,8 @@ export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: s
     case "furia": return fim(comEstado(pago, { furia: true }), "Fúria ativada");
     case "encerrar-furia": return fim(comEstado(draft, { furia: false }), "Fúria encerrada");
     case "canalizar-divindade": return fim(pago, "Canalizar Divindade usada");
-    case "arma-sagrada": return fim(pago, "Arma Sagrada ativada (Canalizar Divindade)");
+    case "arma-sagrada": return fim(comEstado(pago, { armaSagrada: true }), "Arma Sagrada ativada (Canalizar Divindade)");
+    case "encerrar-arma-sagrada": return fim(comEstado(draft, { armaSagrada: false }), "Arma Sagrada encerrada");
     case "expulsar-o-profano": return fim(pago, `Expulsar o Profano: salvaguarda de Sabedoria${opcoes.cd ? ` CD ${opcoes.cd}` : ""} (Canalizar Divindade)`);
     case "inspiracao-de-bardo": return fim(pago, "Inspiração de Bardo concedida a um aliado");
     case "forma-selvagem": return fim(pago, "Forma Selvagem assumida");
