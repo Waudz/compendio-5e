@@ -36,7 +36,9 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, subtitulo, cole
   const [emLote, setEmLote] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
   const [partes, setPartes] = useState<Parte[]>(() => itens.map(l => ({ id: novoId(), linhaId: l.id, quantidade: 1, destino: "" })));
   const [opcoes, setOpcoes] = useState<Record<string, Opcoes>>({});
-  const [dividir, setDividir] = useState(true), [alvosDeMoeda, setAlvosDeMoeda] = useState<string[]>(() => personagens.map(p => p.id)), [manuais, setManuais] = useState<Record<string, Record<string, number>>>({});
+  const [dividir, setDividir] = useState(true), [escolhidos, setEscolhidos] = useState<string[] | null>(null), [manuais, setManuais] = useState<Record<string, Record<string, number>>>({});
+  // sem escolha do mestre, todos recebem: a lista de personagens chega depois que a janela abre
+  const alvosDeMoeda = escolhidos ?? personagens.map(p => p.id);
   const pendentes = useRef(new Map<string, string>());
   useEffect(() => { let vivo = true; void (api?.movimentacao?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setEmLote(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
   const linhaDe = (id: string) => linhas.find(l => l.id === id)!;
@@ -110,7 +112,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, subtitulo, cole
         <h3>Moedas <span>{moedas.map(l => `${restante(l)} ${SIGLA[l.moeda!]}`).join(" · ")}</span></h3>
         <label className="mov-pagar"><input type="checkbox" checked={dividir} onChange={e => setDividir(e.target.checked)}/> Dividir igualmente entre {alvosDeMoeda.length} {alvosDeMoeda.length === 1 ? "personagem" : "personagens"}</label>
         <div className="dist-destinatarios" role="group" aria-label="Quem recebe moedas">{personagens.map(p => <label key={p.id} className={alvosDeMoeda.includes(p.id) ? "ativo" : ""}>
-          <input type="checkbox" checked={alvosDeMoeda.includes(p.id)} onChange={() => setAlvosDeMoeda(a => (a.includes(p.id) ? a.filter(x => x !== p.id) : [...a, p.id]))}/> {p.nome}</label>)}</div>
+          <input type="checkbox" checked={alvosDeMoeda.includes(p.id)} onChange={() => setEscolhidos(alvosDeMoeda.includes(p.id) ? alvosDeMoeda.filter(x => x !== p.id) : [...alvosDeMoeda, p.id])}/> {p.nome}</label>)}</div>
         {!dividir && <div className="dist-partes">{alvosDeMoeda.map(a => <div key={a} className="dist-parte"><span>{nomeAlvo(a)}</span>
           {moedas.map(l => <Passo key={l.id} valor={manuais[l.id]?.[a] ?? 0} min={0} max={restante(l)} rotulo={`${ROTULO_MOEDA[l.moeda!]} para ${nomeAlvo(a)}`} onChange={n => setManuais(m => ({ ...m, [l.id]: { ...m[l.id], [a]: n } }))}/>)}</div>)}</div>}
         {moedas.map(l => <p key={l.id} className="mov-ajuda" role="status">{dividir && alvosDeMoeda.length ? `${valorDeMoeda(l, alvosDeMoeda[0])} ${SIGLA[l.moeda!]} para cada personagem · ` : ""}{sobra(l) < 0 ? `Passa ${-sobra(l)} ${SIGLA[l.moeda!]} do que há no tesouro.` : `${sobra(l)} ${SIGLA[l.moeda!]} ${sobra(l) === 1 ? "permanece" : "permanecem"} no tesouro.`}</p>)}

@@ -53,14 +53,14 @@ export function EncontrosPanel() {
       if (!s.ok) { avisarAtencao(`Não foi possível enviar: ${s.mensagem}`); return; }
       window.dispatchEvent(new CustomEvent(EVENTO, { detail: `nuvem:combate:${campaignId}` }));
       aplicar(l => l.map(x => (x.id === enc.id ? marcarEnviado(x, enc) : x)));
-      avisarSucesso(`"${enc.nome}" foi enviado para a Iniciativa. O encontro continua salvo aqui. Informe a iniciativa de cada um lá.`); return;
+      avisarSucesso(`"${enc.nome}" foi enviado para a Iniciativa. O encontro continua salvo aqui.`); return;
     }
     const k = chaveCombate(userId, campaignId);
     try {
       const novo = enviarParaCombate(lerCombate(localStorage.getItem(k)), enc);
       localStorage.setItem(k, JSON.stringify(novo)); window.dispatchEvent(new CustomEvent(EVENTO, { detail: k }));
       aplicar(l => l.map(x => (x.id === enc.id ? marcarEnviado(x, enc) : x)));
-      avisarSucesso(`"${enc.nome}" foi enviado para a Iniciativa. Informe a iniciativa de cada um lá.`);
+      avisarSucesso(`"${enc.nome}" foi enviado para a Iniciativa.`);
     } catch { avisarAtencao("Não foi possível enviar: o combate guardado neste aparelho está ilegível. Abra a Iniciativa para tentar de novo ou descartá-lo."); }
   };
   /** Lê o combate em andamento (nuvem ou local) e atualiza PV, derrotados e quem saiu neste encontro. Sem combate, equivale a "o combate acabou". */
