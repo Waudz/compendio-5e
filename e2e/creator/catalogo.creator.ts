@@ -17,6 +17,8 @@ test('Compêndio: link da conjuração do monstro abre a magia, a ficha continua
   await expect(ficha.getByText(/ainda sem revisão humana/)).toBeVisible();
   await page.getByRole('navigation', { name: 'Seções da ficha' }).getByRole('button', { name: 'Habilidades', exact: true }).click();
   await expectNoHorizontalOverflow(page);
+  // o cartão de Conjuração é o mesmo da ficha de personagem: expande para mostrar o texto e os links das magias
+  await ficha.getByRole('button', { name: /Conjuração/ }).first().click();
   await ficha.getByRole('button', { name: 'Abrir a magia parar o tempo', exact: true }).click();
   const magia = page.getByRole('article', { name: 'Detalhes de Parar o Tempo' });
   await expect(magia).toBeVisible(); await expectNoHorizontalOverflow(page);
