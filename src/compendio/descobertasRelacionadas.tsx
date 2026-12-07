@@ -50,12 +50,12 @@ export function DescobertasRelacionadas({ id, links, items, onOpenContent }: { i
   const termo = normalizar(busca.trim());
   const visiveis = aberta ? todas.filter(d => (!grupo || d.grupo === grupo) && (!termo || normalizar(d.title).includes(termo))) : [];
   const grupos = ORDEM.filter(g => todas.some(d => d.grupo === g));
-  return <section className="cd-relations cd-descobertas-relacionadas" aria-label="Descobertas relacionadas">
-    <h2><button type="button" aria-expanded={aberta} onClick={() => setAberta(a => !a)}>Descobertas relacionadas ({todas.length})</button></h2>
+  return <section className="cd-relations cd-descobertas-relacionadas" aria-label="Documentos relacionados">
+    <h2><button type="button" aria-expanded={aberta} onClick={() => setAberta(a => !a)}>Documentos relacionados ({todas.length})</button></h2>
     {aberta && <>
       {todas.length > 8 && <div className="row">
-        <input type="search" aria-label="Pesquisar nas Descobertas relacionadas" placeholder="Pesquisar…" value={busca} onChange={e => setBusca(e.target.value)}/>
-        <select aria-label="Filtrar Descobertas relacionadas" value={grupo} onChange={e => setGrupo(e.target.value)}><option value="">Todas</option>{grupos.map(g => <option key={g}>{g}</option>)}</select>
+        <input type="search" aria-label="Pesquisar nos Documentos relacionados" placeholder="Pesquisar…" value={busca} onChange={e => setBusca(e.target.value)}/>
+        <select aria-label="Filtrar documentos relacionados" value={grupo} onChange={e => setGrupo(e.target.value)}><option value="">Todas</option>{grupos.map(g => <option key={g}>{g}</option>)}</select>
       </div>}
       {!visiveis.length && <p className="muted" role="status">Nenhuma Descoberta com esse filtro.</p>}
       {grupos.map(g => {

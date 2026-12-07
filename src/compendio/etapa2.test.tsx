@@ -37,7 +37,7 @@ describe("campos por tipo de Descoberta", () => {
   });
 });
 
-describe("Descobertas relacionadas", () => {
+describe("Documentos relacionados", () => {
   const items = [doc("c1", "Carta A", "Carta", `Encontre ${montarReferencia("Aldric", ALDRIC)} e de novo ${montarReferencia("Aldric", ALDRIC)}.`), doc("c2", "Carta B", "Carta"), doc("n1", "Nota solta", "Documento", montarReferencia("ele", ALDRIC))];
   const links = [link("c1", "author", "Escreveu"), link("c2", "recipient", "Destinatário de")];
   it("agrupa por natureza, uma vez por documento, e remover a menção preserva a autoria", () => {
@@ -49,14 +49,14 @@ describe("Descobertas relacionadas", () => {
   });
   it("vem recolhida, com a quantidade só do que foi recebido, e some quando não há nada acessível", () => {
     const { rerender } = render(<DescobertasRelacionadas id={ALDRIC} links={links} items={items} onOpenContent={() => {}}/>);
-    expect(screen.getByRole("button", { name: "Descobertas relacionadas (3)" }).getAttribute("aria-expanded")).toBe("false");
+    expect(screen.getByRole("button", { name: "Documentos relacionados (3)" }).getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByText("Carta A")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Descobertas relacionadas (3)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Documentos relacionados (3)" }));
     expect(screen.getByText("Cartas escritas (1)")).toBeTruthy();
     expect(screen.getByText("Carta A")).toBeTruthy();
     // o jogador sem acesso não recebe vínculo nem registro: nada é mostrado nem contado
     rerender(<DescobertasRelacionadas id={ALDRIC} links={[]} items={[]} onOpenContent={() => {}}/>);
-    expect(screen.queryByRole("region", { name: "Descobertas relacionadas" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Documentos relacionados" })).toBeNull();
   });
   it("a menção é link só para quem pode ver o registro, e usa o ID estável", () => {
     const abertos: unknown[] = [];
