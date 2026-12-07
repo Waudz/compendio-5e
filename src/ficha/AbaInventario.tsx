@@ -17,7 +17,7 @@ import { lerEstadoJogo } from "./estadoJogo";
 import { JanelaEntrega } from "../compendio/EntregarItem";
 import { baseDoItem, ehItemMagico, nomeIdentificado, precisaDeBase } from "../itens/identificacao";
 import { itemComRaridade } from "../catalogue/disponibilidade";
-import {BookOpenText, ScanSearch, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, Dices, FlaskConical, Hash, History, Info, LayoutGrid, Link2, List, Plus, RefreshCw, ShieldCheck, ShieldOff, Sparkles, Trash2, X, BookOpen, Pencil, ScrollText} from "lucide-react";
+import {BookOpenText, ScanSearch, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, Dices, FlaskConical, Hash, History, Info, Link2, RefreshCw, ShieldCheck, ShieldOff, Sparkles, Trash2, BookOpen, Pencil, ScrollText} from "lucide-react";
 import { useEffect, useState } from "react";
 import { itemDaCampanha, useVersaoCatalogo } from "../catalogue/campanha";
 import { avisarConhecimento, useCodexApi } from "../compendio/conhecimento";
@@ -30,7 +30,9 @@ import { criadorRules } from "../criador/catalogo-criador";
 import { CartaoMoedas } from "../moedas/CartaoMoedas";
 import { TODAS_AS_MOEDAS, type ChaveMoeda } from "../moedas/moedas";
 import { type AcaoDeMenu } from "../ui/MenuDeAcoes";
-import { ExcluirItem, kg, nomeDaInstancia as nome, podeUsar, QuantidadeItem, RecuperarCargas, temCargas, TransferirItem, TransferirMoedas, UsarItem } from "./DialogosItem";
+import { BarraDeSelecao, useSelecao } from "../itens/selecao";
+import { JanelaMovimentacao } from "../itens/Movimentacao";
+import { ExcluirItem, kg, useDestinos, nomeDaInstancia as nome, podeUsar, QuantidadeItem, RecuperarCargas, temCargas, TransferirItem, TransferirMoedas, UsarItem } from "./DialogosItem";
 import { LIMITE_SINTONIA } from "./inventarioAcoes";
 import { Confirmar, type Confirmacao } from "../ui/Confirmar";
 import { EditarAparencia, IdentificarItem, SintonizarItem } from "./JanelasMagicas";
@@ -38,13 +40,11 @@ import { idDasRegras } from "../catalogue/srd-2014-items";
 import { useBancoDeItens } from "../compendio/dadosDaCampanha";
 import { useExemplares } from "../compendio/exemplares";
 import { registroSpec } from "../compendio/navegacao";
-import { capacidadeDeCarga, categoriaDoItem, definirMoeda, pesoCarregado, podeEquipar, registrarMovimento } from "./estadoJogo";
+import { capacidadeDeCarga, definirMoeda, pesoCarregado, podeEquipar, registrarMovimento } from "./estadoJogo";
 import { novoId, type PropsAba } from "./tipos";
+import { CabecalhoDoInventario, FILTROS, filtrarItens, FiltrosDoInventario, type FiltroInv, type VistaInv } from "../itens/CabecalhoDoInventario";
 
-export type FiltroInv = "todos" | "armas" | "protecao" | "consumiveis" | "outros" | "magicos" | "documentos";
-export type VistaInv = "lista" | "grade";
-const FILTROS: [FiltroInv, string][] = [["todos", "Todos"], ["armas", "Armas"], ["protecao", "Armaduras"], ["consumiveis", "Consumíveis"], ["outros", "Equipamentos"], ["magicos", "Mágicos"], ["documentos", "Documentos"]];
-const magico = (id: string) => { const r = srdItem(id)?.raridade; return !!r && r !== "mundano"; };
+export type { FiltroInv, VistaInv };
 
 type Props = PropsAba & {
   vista: VistaInv; onVista: (v: VistaInv) => void; filtro: FiltroInv; onFiltro: (f: FiltroInv) => void;
@@ -75,11 +75,14 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const exigeSintonia = (i: InventoryEntry) => !oculto(i) && !!srdItem(i.itemId)?.sintonia;
   const sintonizados = sheet.inventory.filter(i => i.attuned);
   const [confirmar, setConfirmar] = useState<Confirmacao | null>(null);
+  const sel = useSelecao(sheet.inventory.map(i => i.id)), [movendo, setMovendo] = useState<string[]>();
+  // transferir vários de uma vez é operação do mestre (uma só no servidor); o jogador transfere um item por vez
+  const loteDoMestre = mestre && !!codex?.negociarEmLote && !!personagemId && !!campaignId;
+  const { lista: destinos } = useDestinos(loteDoMestre ? campaignId : undefined, personagemId);
   const encerrar = (i: InventoryEntry) => sintonizar && setConfirmar({ titulo: "Encerrar sintonização", texto: `Encerrar a sintonização com ${nome(i)}?`, acao: "Encerrar sintonização",
     fazer: async () => { setFalha(""); const r = await sintonizar(i.id, false); if (r) setFalha(r); } });
   const peso = pesoCarregado(draft), capacidade = capacidadeDeCarga(sheet.abilities.str);
-  const termo = texto.trim().toLocaleLowerCase("pt-BR");
-  const itens = sheet.inventory.filter(i => (!termo || nomeNaFicha(i).toLocaleLowerCase("pt-BR").includes(termo)) && (filtro === "todos" || (filtro === "documentos" ? !!docDe(i) : !docDe(i) && (filtro === "magicos" ? magico(i.itemId) : categoriaDoItem(idDasRegras(i)) === filtro)))); 
+  const itens = filtrarItens(sheet.inventory, { texto, filtro, nome: nomeNaFicha, documento: docDe });
   const comSintonia = sheet.inventory.filter(i => exigeSintonia(i) || i.attuned);
   const abertos = useItensAbertos(), permitido = (id: string) => mestre || (jogadorPodeAdicionar(id) && (abertos || !itemComRaridade(id)));
   // item genérico pede a base; item mágico dado pelo mestre passa pela entrega (que começa não identificada)
@@ -161,25 +164,21 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     </section>
 
     <section className="ficha-bloco" aria-label="Inventário do personagem">
-      <div className="ficha-titulo"><h2>Inventário</h2>
-        <div className="ficha-barra-itens">
-          <button type="button" className="ficha-botao" aria-label={adicionando ? "Fechar adição" : "Adicionar item"} aria-expanded={adicionando} onClick={() => setAdicionando(a => !a)}>{adicionando ? <><X size={13} aria-hidden="true"/> Fechar adição</> : <><Plus size={13} aria-hidden="true"/> Adicionar</>}</button>
-          <span className="ficha-vistas" role="group" aria-label="Exibição do inventário">
-            <button type="button" className={"ficha-botao" + (vista === "lista" ? " ativo" : "")} aria-pressed={vista === "lista"} aria-label="Ver em lista" onClick={() => onVista("lista")}><List size={14} aria-hidden="true"/></button>
-            <button type="button" className={"ficha-botao" + (vista === "grade" ? " ativo" : "")} aria-pressed={vista === "grade"} aria-label="Ver em grade" onClick={() => onVista("grade")}><LayoutGrid size={14} aria-hidden="true"/></button>
-          </span>
-        </div></div>
+      <CabecalhoDoInventario adicionando={adicionando} onAdicionar={() => setAdicionando(a => !a)} vista={vista} onVista={onVista}/>
       {adicionando && <div className="ficha-adicionar">
         <PesquisaDeItens rotulo="Adicionar item ou documento" nomeDoCampo="Adicionar item do catálogo" autoFocus={!window.matchMedia("(max-width:700px)").matches} permitido={permitido}
           extras={searchCompendium(criadorRules, { kind: "item" }).map(l => ({ id: l.ref.id, nome: l.name }))} documentos={personagemId ? paraAdicionar : []}
           rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar} onDocumento={setDocumentoAberto}/>
       </div>}
-      <input type="search" className="ficha-busca" aria-label="Buscar no inventário" placeholder="Buscar no inventário..." value={texto} onChange={e => setTexto(e.target.value)}/>
-      <div className="ficha-filtro-acao" role="group" aria-label="Filtrar inventário">{FILTROS.map(([v, r]) => <button key={v} type="button" className={filtro === v ? "ativo" : ""} aria-pressed={filtro === v} onClick={() => onFiltro(v)}>{r}</button>)}</div>
+      <FiltrosDoInventario texto={texto} onTexto={setTexto} filtro={filtro} onFiltro={onFiltro}/>
+      {sheet.inventory.length > 0 && <BarraDeSelecao sel={sel} total={sheet.inventory.length} vocabulo={["item", "itens"]}>
+        {loteDoMestre && (destinos?.length ?? 0) > 0 && <button type="button" className="btn-primary" onClick={() => setMovendo([...sel.marcados])}><ArrowLeftRight size={14} aria-hidden="true"/> Transferir</button>}
+        <button type="button" className="btn-secondary danger" onClick={() => setConfirmar({ titulo: "Descartar itens", texto: `Descartar ${sel.n} ${sel.n === 1 ? "item" : "itens"} selecionados? Eles saem do inventário.`, acao: "Descartar", fazer: () => { const ids = new Set(sel.marcados); onChange(registrarMovimento(sheet.inventory.filter(i => ids.has(i.id)).reduce((d, i) => changeInventoryInstanceQuantity(d, i.id, -i.quantity), draft), `Descartados: ${ids.size} ${ids.size === 1 ? "item" : "itens"}`)); sel.limpar(); } })}>Descartar</button>
+      </BarraDeSelecao>}
       {sheet.inventory.length === 0 ? <p className="muted">Inventário vazio.</p> : itens.length === 0 ? <p className="muted" role="status">Nenhum item com esse filtro.</p> :
         <ul className={"ficha-itens " + vista}>{itens.map(i => {
           const doc = docDe(i), capa = exemplares.imagem(i), rotulo = nomeNaFicha(i), abrir = () => setJanela({ tipo: "detalhes", item: i });
-          return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} documento={doc?.type} acoes={acoes(i)} onAbrir={abrir}
+          return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} documento={doc?.type} acoes={acoes(i)} onAbrir={abrir} selecao={{ marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) }}
             imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : capa === undefined ? <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : capa}
             acaoRapida={doc ? <button type="button" className="item-acao" aria-label={`Ler ${rotulo}`} onClick={abrir}>Ler</button>
               : <AcaoPrincipal item={i} nome={rotulo} onEquipar={() => equipar(i, !i.equipped)} onUsar={() => setJanela({ tipo: "usar", item: i })} onIdentificar={oculto(i) && bancoDeItens && identificarExemplar ? () => setJanela({ tipo: "identificar", item: i }) : undefined}
@@ -193,6 +192,10 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
           return <li key={m.em + i}><span className="ficha-historico-icone" aria-hidden="true"><Icone size={14}/></span><span>{texto}</span><time dateTime={m.em || undefined} title={m.em ? new Date(m.em).toLocaleString("pt-BR") : undefined}>{quando(m.em)}</time></li>; })}</ol></details>
     </section>}
     {confirmar && <Confirmar {...confirmar} onFechar={() => setConfirmar(null)}/>}
+    {movendo && destinos && codex?.negociarEmLote && <JanelaMovimentacao modo="transferencia" origem="Inventário" sentidoRotulo="Seu inventário" rotuloContraparte="Destinatário" emLote contrapartes={destinos}
+      linhas={sheet.inventory.filter(i => movendo.includes(i.id)).map(i => ({ chave: i.id, nome: nomeNaFicha(i), imagem: <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>, disponivel: i.quantity, quantidade: 1 }))}
+      onConfirmar={async (p, operacao) => { await codex.negociarEmLote!(campaignId!, { de: personagemId!, para: p.contraparte, pagar: false, linhas: p.linhas.map(x => ({ item: x.chave, quantidade: x.quantidade, preco: null })) }, operacao); avisarSucesso("Itens transferidos."); avisarConhecimento(); avisarRegistros(); setMovendo(undefined); sel.limpar(); }}
+      onFechar={() => setMovendo(undefined)}/>}
 
     {escolhendoBase && <JanelaDeBase itemId={escolhendoBase} onEscolher={base => adicionar(escolhendoBase, srdItem(escolhendoBase)!.nome, base)} onFechar={() => setEscolhendoBase(null)}/>}
     {documentoAberto && personagemId && <AquisicaoDeDocumento doc={documentoAberto} destino={{ id: personagemId, nome: draft.name.trim() || "este personagem" }} mestre={mestre} onFechar={() => setDocumentoAberto(undefined)}/>}

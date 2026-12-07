@@ -379,3 +379,6 @@ button.marca-visivel:hover { background: var(--line); }
 button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .formulario-identidade .identidade-origem, .consulta-identidade dl.identidade-origem { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; }
 .item-imagem-carregando { background: var(--panel); opacity: .6; }
+
+.moedas-leitura { border: 0; margin: 0; padding: 0; min-width: 0; }
+.moedas-leitura:disabled { opacity: .85; }

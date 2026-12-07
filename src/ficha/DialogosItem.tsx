@@ -116,7 +116,7 @@ export function TransferirMoedas({ carteira, ativas, campaignId, personagemId, o
 }
 
 /** Seletor de outro personagem da campanha (só a apresentação pública dos guiados: nada da ficha alheia). */
-function useDestinos(campaignId: string | undefined, personagemId: string | undefined) {
+export function useDestinos(campaignId: string | undefined, personagemId: string | undefined) {
   const registros = useRegistros();
   const [lista, setLista] = useState<{ id: string; nome: string }[] | null>(null), [erro, setErro] = useState<string | null>(null);
   const { active } = useCampaigns(), conhecimento = useConhecimento();
