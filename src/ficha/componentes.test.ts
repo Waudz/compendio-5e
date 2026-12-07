@@ -24,6 +24,17 @@ describe("componentes e mãos", () => {
     expect(impedimentoDasMaos(VSM, cheio, ["paladin"], true)).toMatch(/material/);
     expect(impedimentoDasMaos(CARO, cheio, ["paladin"], true)).toMatch(/material/);
   });
+  it("o bordão comum não serve de foco e cada classe usa seu próprio foco", () => {
+    expect(impedimentoDasMaos(VSM, eq("quarterstaff", "shield"), ["wizard"])).toMatch(/foco/);
+    expect(impedimentoDasMaos(VSM, eq("orb", "dagger"), ["wizard"])).toBeNull();
+    expect(impedimentoDasMaos(VSM, eq("orb", "dagger"), ["druid"])).toMatch(/foco/);
+    expect(impedimentoDasMaos(VSM, eq("wooden-staff", "dagger"), ["druid"])).toBeNull();
+  });
+  it("um material consumido sem custo também não pode ser substituído", () => {
+    const material = componentesDe("Componentes: S,M (Wax, which the spell consumes.)");
+    expect(material).toMatchObject({ custoso: false, consumido: true });
+    expect(impedimentoDasMaos(material, eq("orb", "dagger"), ["wizard"])).toMatch(/material em mãos/);
+  });
   it("material com custo não é substituído por foco", () => {
     expect(CARO.custoso).toBe(true);
     expect(impedimentoDasMaos(CARO, [...cheio, { itemId: "emblem", equipped: false }], ["paladin"])).toMatch(/material/);
