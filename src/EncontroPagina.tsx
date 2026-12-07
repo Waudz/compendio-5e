@@ -6,7 +6,7 @@ import { definirDescricao, renomearEncontro, type Encontro } from "./combate";
 import { ROTULO_ESTADO, avisoEntregas, concluirEncontro, estadoDe, iniciarSemCombate, normalizarLoot, pendencias, podeRestaurar, reabrirEncontro, restaurarOriginal } from "./estadoEncontro";
 import { AndamentoLoot } from "./LootEncontro";
 import { MarcaDeOrigem } from "./MarcaDeOrigem";
-import { chaveDaOrigem, OrigensContext } from "./tesouroDoEncontro";
+import { chaveDaOrigem, nomeDaOrigem, OrigensContext } from "./tesouroDoEncontro";
 import { useEntregaDeLoot } from "./compendio/lootDeDescobertas";
 import { JanelaDistribuicao } from "./itens/Distribuicao";
 import { LootEditor } from "./LootEditor";
@@ -63,7 +63,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
     {selecionando && <div className="enc-distribuir-barra" role="status"><span>Marque criaturas, tesouro geral ou recipientes.</span>
       <button type="button" className="btn-primary" disabled={!escolhidas.length} onClick={() => setContinuar(true)}>Continuar ({escolhidas.length})</button>
       <button type="button" className="btn-secondary" onClick={sairDaSelecao}>Cancelar</button></div>}
-    {continuar && coleta && entrega && <JanelaDistribuicao encontroId={enc.id} linhas={escolhidas} nomeDe={l => (l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome)} subtitulo={`Recompensas de ${enc.nome}`} coleta={coleta} onFechar={() => setContinuar(false)} onConcluido={sairDaSelecao}/>}
+    {continuar && coleta && entrega && <JanelaDistribuicao encontroId={enc.id} linhas={escolhidas} nomeDe={l => (l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome)} subtitulo={`Recompensas de ${enc.nome}`} origemDe={l => nomeDaOrigem(enc, l)} coleta={coleta} onFechar={() => setContinuar(false)} onConcluido={sairDaSelecao}/>}
     <SecaoRecolhivel titulo="Descrição" rotulo="Descrição do encontro" resumo={enc.descricao}>
       <label className="enc-descricao">Descrição<textarea rows={3} maxLength={2000} defaultValue={enc.descricao ?? ""} key={enc.descricao ?? ""} placeholder="O que acontece, onde, como começa…"
         onBlur={e => { if (e.target.value.trim() !== (enc.descricao ?? "")) salvar(definirDescricao(enc, e.target.value)); }}/></label>

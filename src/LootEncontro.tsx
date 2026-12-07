@@ -5,6 +5,7 @@ import { InventarioNpc } from "./npc/InventarioNpc";
 import { Modal } from "./ui/Modal";
 import { useState } from "react";
 import type { Encontro } from "./combate";
+import { nomeDaOrigem } from "./tesouroDoEncontro";
 import { LootEditor } from "./LootEditor";
 import { Quantidade } from "./itens/Entrega";
 import { useEntregaDeLoot, type ColetaDoEncontro as Coleta } from "./compendio/lootDeDescobertas";
@@ -58,7 +59,7 @@ export function AndamentoLoot({ enc, salvar, coleta, filtro, semTitulo }: { enc:
       {!semTitulo && <h4>{g.titulo} <small className="muted">({g.linhas.filter(l => restante(l) <= 0).length}/{g.linhas.length} distribuídos)</small></h4>}
       <ul className="loot-lista">{g.linhas.map(l => <Linha key={l.id} l={l} enc={enc} salvar={salvar} entrega={entrega} marcado={sel.marcado(l.id)} onAlternar={sel.ativa && restante(l) > 0 ? () => sel.alternar(l.id) : undefined} onDistribuir={() => setDistribuindo([l.id])}/>)}</ul>
     </section>)}
-    {distribuindo && coleta && <JanelaDistribuicao encontroId={enc.id} linhas={linhas.filter(l => distribuindo.includes(l.id) && restante(l) > 0)} nomeDe={nomeDe} subtitulo={`Recompensas de ${enc.nome}`} coleta={coleta}
+    {distribuindo && coleta && <JanelaDistribuicao encontroId={enc.id} linhas={linhas.filter(l => distribuindo.includes(l.id) && restante(l) > 0)} nomeDe={nomeDe} origemDe={l => nomeDaOrigem(enc, l)} subtitulo={`Recompensas de ${enc.nome}`} coleta={coleta}
       onFechar={() => setDistribuindo(undefined)} onConcluido={() => { setDistribuindo(undefined); sel.limpar(); }}/>}
   </div>;
 }
@@ -101,7 +102,7 @@ export function LootDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta, o
   return <Modal titulo={`Tesouro de ${nome}`} onFechar={onFechar} largura={620}>
     {npcId && coleta && <section aria-label={`Inventário de ${nome}`}><h5>Inventário de {nome}</h5><InventarioNpc noteId={npcId} nome={nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>}
     {tem && <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} filtro={doCorpo}/>}
-    {!npcId && participante && <section aria-label={`Itens e moedas de ${nome}`}><h5>{tem ? "Adicionar ou ajustar itens" : "Adicionar itens e moedas"}</h5>
-      <LootEditor rotulo={`loot de ${nome}`} itens={atuais} onChange={editar}/></section>}
+    {!npcId && participante && <section aria-label={`Itens e moedas de ${nome}`}>{(() => { const editor = <LootEditor rotulo={`loot de ${nome}`} itens={atuais} onChange={editar}/>;
+      return tem ? <details className="enc-editar-tesouro"><summary>Adicionar ou ajustar itens</summary>{editor}</details> : <><h5>Adicionar itens e moedas</h5>{editor}</>; })()}</section>}
   </Modal>;
 }

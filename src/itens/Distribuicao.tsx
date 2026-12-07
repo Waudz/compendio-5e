@@ -28,8 +28,8 @@ function OpcoesDaLinha({ linha, nome, quantidade, onOpcoes }: { linha: LinhaLoot
   return o.painel;
 }
 
-export function JanelaDistribuicao({ encontroId, linhas, nomeDe, subtitulo, coleta, onFechar, onConcluido }: {
-  encontroId: string; linhas: LinhaLoot[]; nomeDe: (l: LinhaLoot) => string; subtitulo: string; coleta: ColetaDoEncontro; onFechar: () => void; onConcluido: () => void;
+export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subtitulo, coleta, onFechar, onConcluido }: {
+  encontroId: string; linhas: LinhaLoot[]; nomeDe: (l: LinhaLoot) => string; origemDe?: (l: LinhaLoot) => string; subtitulo: string; coleta: ColetaDoEncontro; onFechar: () => void; onConcluido: () => void;
 }) {
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, { personagens, todos, carregando } = useAlvosDeLoot();
   const itens = linhas.filter(l => !l.moeda), moedas = linhas.filter(l => l.moeda);
@@ -97,7 +97,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, subtitulo, cole
           <div className="mov-corpo">{partes.map(p => {
             const l = linhaDe(p.linhaId), m = linhasMov[l.id], dividivel = !l.descobertaId && restante(l) - usado(l.id) > 0;
             return <div key={p.id} className="mov-linha" role="row">
-              <span className="mov-nome" role="cell">{m.imagem}<span><strong title={m.nome}>{m.nome}</strong><small>{restante(l)} {restante(l) === 1 ? "disponível" : "disponíveis"} na origem</small></span></span>
+              <span className="mov-nome" role="cell">{m.imagem}<span><strong title={m.nome}>{m.nome}</strong><small>{restante(l)} {restante(l) === 1 ? "disponível" : "disponíveis"} {origemDe ? `· ${origemDe(l)}` : "na origem"}</small></span></span>
               <span className="mov-celula mov-qtd" role="cell"><Passo valor={p.quantidade} min={1} max={teto(p)} rotulo={`Quantidade de ${m.nome}`} onChange={n => mudar(p.id, { quantidade: n })}/></span>
               <span className="dist-destino" role="cell">{alvos(p.destino, v => mudar(p.id, { destino: v }), `Destinatário de ${m.nome}`)}</span>
               <span className="mov-remover dist-acoes" role="cell">
@@ -122,6 +122,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, subtitulo, cole
       <div className="mov-rodape">
         <div className="mov-resumo"><div><strong>Resumo da distribuição</strong><small>{unidades} {unidades === 1 ? "item" : "itens"} · {destinatarios} {destinatarios === 1 ? "destinatário" : "destinatários"}</small></div>
           {temMoedas && <span className="mov-total" aria-label="Total de moedas">{totalMoedas}</span>}</div>
+        {destinatarios > 0 && <ul className="dist-resumo" aria-label="Quem recebe o quê">{[...new Set(entradas.map(e => e.destino))].map(a => <li key={a}><strong>{nomeAlvo(a)}</strong>: {entradas.filter(e => e.destino === a).map(e => { const l = linhaDe(e.linhaId); return l.moeda ? `${e.quantidade} ${SIGLA[l.moeda]}` : `${nomeDe(l)} ×${e.quantidade}`; }).join(", ")}</li>)}</ul>}
         {!unico && <p className="mov-ajuda" role="status">Distribuir para vários destinatários de uma vez exige a atualização 0041 do banco. Deixe uma única entrega e repita.</p>}
         {semNomeLongo && <p className="mov-ajuda" role="status">Um item não identificado só pode ser entregue em até 20 unidades por vez.</p>}
         {!coleta.pronto && <p className="mov-ajuda" role="status">Aguardando os encontros serem salvos.</p>}

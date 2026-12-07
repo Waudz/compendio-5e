@@ -1192,7 +1192,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .iniciativa .enc-criatura{grid-template-columns:auto 44px 1fr auto}.iniciativa .enc-criatura.marcada{border-color:var(--accent,#c0392b)}.iniciativa .enc-criatura[data-situacao="derrotada"] :is(.retrato-q,.enc-criatura-nome,strong){opacity:.65}
 .enc-lote{align-items:center;flex-wrap:wrap}.enc-marca-todas{display:flex;align-items:center;gap:6px}
 .enc-adicionar{display:grid;gap:8px;margin:8px 0}.enc-qtd-criacao input{width:72px}
-.enc-envio{list-style:none;margin:0;padding:0;display:grid;gap:8px}.enc-envio li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.enc-envio input{width:72px}
+.enc-envio ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.enc-envio-linha{display:grid;grid-template-columns:minmax(0,1fr) 64px 72px 40px;align-items:center;gap:8px}.enc-envio-quem{display:flex;align-items:center;gap:8px;min-width:0}.enc-envio-quem .enc-criatura-info{display:grid;min-width:0;justify-items:start}.enc-envio input{width:100%;min-width:0;text-align:center}.enc-envio-cabeca{font-size:12px;color:var(--muted);margin-bottom:6px}
 .enc-recolhivel{border-top:1px solid var(--line,#8884);margin-top:10px;padding-top:6px}.enc-recolhivel>summary{cursor:pointer;font-weight:600}
 .cd-galeria{grid-column:1/-1;list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.cd-galeria li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cd-galeria img{width:48px;height:48px;object-fit:cover;border-radius:6px}.cd-galeria input{flex:1;min-width:120px}
 

@@ -111,13 +111,14 @@ export function EnviarAIniciativa({ enc, ids, enviar, onFechar }: { enc: Encontr
       <button type="button" className="btn-secondary" disabled={!candidatos.length} onClick={rolarPorGrupo}>Rolar por grupo</button>
       <button type="button" className="btn-primary" disabled={!candidatos.length} onClick={confirmar}><Swords size={14} aria-hidden="true"/> Enviar {candidatos.length} ao combate</button></>}>
     {!candidatos.length ? <p className="muted">Nenhuma criatura disponível: quem já está no combate ou foi derrotado não entra de novo.</p>
-      : <ul className="enc-envio">{candidatos.map(c => <li key={c.criaturaId}>
-        <strong>{c.nome}</strong>
-        <label>Modificador<input type="number" inputMode="numeric" aria-label={`Modificador de ${c.nome}`} value={mods[c.criaturaId] ?? "0"} onChange={e => setMods({ ...mods, [c.criaturaId]: e.target.value })}/></label>
-        <label>Iniciativa<input type="number" inputMode="numeric" aria-label={`Iniciativa de ${c.nome}`} value={totais[c.criaturaId] ?? (c.iniciativa !== undefined ? String(c.iniciativa) : "")} placeholder="0" onChange={e => setTotais({ ...totais, [c.criaturaId]: e.target.value })}/></label>
-        <button type="button" className="btn-secondary ini-icone" aria-label={`Rolar iniciativa de ${c.nome}`} title="Rolar" onClick={() => rolar(c.criaturaId)}><Dices size={14} aria-hidden="true"/></button>
-        {rolagens[c.criaturaId] && <small className="muted">{rolagens[c.criaturaId]}</small>}
-      </li>)}</ul>}
+      : <div className="enc-envio">
+        <div className="enc-envio-linha enc-envio-cabeca" aria-hidden="true"><span>Criatura</span><span>Mod.</span><span>Iniciativa</span><span>Rolar</span></div>
+        <ul>{candidatos.map(c => <li key={c.criaturaId} className="enc-envio-linha">
+          <span className="enc-envio-quem"><CriaturaIdentidade nome={c.nome} tipo={tipoDe(enc.participantes.find(p => p.id === c.participanteId)!)} referencia={c.ref} className="enc-criatura-info" detalhes={rolagens[c.criaturaId]}/></span>
+          <input type="number" inputMode="numeric" aria-label={`Modificador de ${c.nome}`} value={mods[c.criaturaId] ?? "0"} onChange={e => setMods({ ...mods, [c.criaturaId]: e.target.value })}/>
+          <input type="number" inputMode="numeric" aria-label={`Iniciativa de ${c.nome}`} value={totais[c.criaturaId] ?? (c.iniciativa !== undefined ? String(c.iniciativa) : "")} placeholder="—" onChange={e => { setTotais({ ...totais, [c.criaturaId]: e.target.value }); setRolagens(({ [c.criaturaId]: _r, ...resto }) => resto); }}/>
+          <button type="button" className="btn-secondary ini-icone" aria-label={`Rolar iniciativa de ${c.nome}`} title="Rolar" onClick={() => rolar(c.criaturaId)}><Dices size={14} aria-hidden="true"/></button>
+        </li>)}</ul></div>}
   </Modal>;
 }
 
