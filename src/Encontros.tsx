@@ -1,3 +1,4 @@
+import { avisarAtencao, avisarSucesso } from "./ui/aviso";
 import { Copy, FolderOpen, Plus, Swords, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Aviso } from "./Diario";
@@ -37,7 +38,7 @@ export function EncontrosPanel() {
   const loja = useLojaEncontros(userId, campaignId, podeGerenciar, nuvem);
   const { estado, aplicar } = loja;
   useUnsavedGuard("secao:encontros", loja.sujo, loja.salvar);
-  const [aviso, setAviso] = useState<string | null>(null), [abertoId, setAbertoId] = useState<string | null>(null);
+  const [abertoId, setAbertoId] = useState<string | null>(null);
   if (!userId || !campaignId) return <SemCampanha titulo="Encontros"/>;
   if (!podeGerenciar) return <AcessoRestrito titulo="Encontros"/>;
   const lista = estado.status === "pronto" ? estado.valor : null;
@@ -45,36 +46,35 @@ export function EncontrosPanel() {
   const enviar = async (enc: Encontro) => {
     if (nuvem) {   // lê o combate da nuvem, acrescenta e grava com a versão lida; conflito/queda nunca sobrescrevem
       const r = await nuvem.combate.carregar(campaignId);
-      if (!r.ok) { setAviso(`Não foi possível enviar: ${r.mensagem}`); return; }
+      if (!r.ok) { avisarAtencao(`Não foi possível enviar: ${r.mensagem}`); return; }
       const s = await nuvem.combate.salvar(campaignId, enviarParaCombate(r.data.valor, enc), r.data.versao);
-      if (!s.ok) { setAviso(`Não foi possível enviar: ${s.mensagem}`); return; }
+      if (!s.ok) { avisarAtencao(`Não foi possível enviar: ${s.mensagem}`); return; }
       window.dispatchEvent(new CustomEvent(EVENTO, { detail: `nuvem:combate:${campaignId}` }));
       aplicar(l => l.map(x => (x.id === enc.id ? marcarEnviado(x, enc) : x)));
-      setAviso(`"${enc.nome}" foi enviado para a Iniciativa. O encontro continua salvo aqui. Informe a iniciativa de cada um lá.`); return;
+      avisarSucesso(`"${enc.nome}" foi enviado para a Iniciativa. O encontro continua salvo aqui. Informe a iniciativa de cada um lá.`); return;
     }
     const k = chaveCombate(userId, campaignId);
     try {
       const novo = enviarParaCombate(lerCombate(localStorage.getItem(k)), enc);
       localStorage.setItem(k, JSON.stringify(novo)); window.dispatchEvent(new CustomEvent(EVENTO, { detail: k }));
       aplicar(l => l.map(x => (x.id === enc.id ? marcarEnviado(x, enc) : x)));
-      setAviso(`"${enc.nome}" foi enviado para a Iniciativa. Informe a iniciativa de cada um lá.`);
-    } catch { setAviso("Não foi possível enviar: o combate guardado neste aparelho está ilegível. Abra a Iniciativa para tentar de novo ou descartá-lo."); }
+      avisarSucesso(`"${enc.nome}" foi enviado para a Iniciativa. Informe a iniciativa de cada um lá.`);
+    } catch { avisarAtencao("Não foi possível enviar: o combate guardado neste aparelho está ilegível. Abra a Iniciativa para tentar de novo ou descartá-lo."); }
   };
   /** Lê o combate em andamento (nuvem ou local) e atualiza PV, derrotados e quem saiu neste encontro. Sem combate, equivale a "o combate acabou". */
   const sincronizar = async (enc: Encontro) => {
     let combate: EstadoCombate;
-    if (nuvem) { const r = await nuvem.combate.carregar(campaignId); if (!r.ok) { setAviso(`Não foi possível ler o combate: ${r.mensagem}`); return; } combate = r.data.valor; }
-    else { try { combate = lerCombate(localStorage.getItem(chaveCombate(userId, campaignId))); } catch { setAviso("Não foi possível ler o combate guardado neste aparelho."); return; } }
+    if (nuvem) { const r = await nuvem.combate.carregar(campaignId); if (!r.ok) { avisarAtencao(`Não foi possível ler o combate: ${r.mensagem}`); return; } combate = r.data.valor; }
+    else { try { combate = lerCombate(localStorage.getItem(chaveCombate(userId, campaignId))); } catch { avisarAtencao("Não foi possível ler o combate guardado neste aparelho."); return; } }
     const ativo = combate.combatentes.some(c => c.encontro?.encontroId === enc.id);
     aplicar(l => l.map(x => (x.id === enc.id ? sincronizarComCombate(x, combate, !ativo) : x)));
-    setAviso(ativo ? "Encontro atualizado a partir do combate em andamento." : "Nenhuma criatura deste encontro está no combate: o estado atual foi atualizado como combate encerrado.");
+    avisarSucesso(ativo ? "Encontro atualizado a partir do combate em andamento." : "Nenhuma criatura deste encontro está no combate: o estado atual foi atualizado como combate encerrado.");
   };
   const duplicarAtual = (enc: Encontro) => aplicar(l => { const i = l.findIndex(x => x.id === enc.id); return i < 0 ? l : [...l.slice(0, i + 1), duplicarEstadoAtual(enc), ...l.slice(i + 1)]; });
   return <div className="content iniciativa">
     <div className="eyebrow">PREPARAÇÃO</div><h1>Encontros</h1>
     {estado.status === "carregando" && <div className="notice" role="status" aria-live="polite">Carregando os encontros…</div>}
     {estado.status === "erro" && (nuvem ? <Aviso erro t={estado.mensagem ?? "Não foi possível carregar os encontros no servidor."} onRetry={loja.tentar}/> : <ErroArmazenamento onTentar={loja.tentar} onDescartar={loja.descartar} o="os encontros"/>)}
-    {aviso && <div className="notice" role="status">{aviso}</div>}
     {estado.status === "pronto" && !nuvem && estado.falhaGravacao && <Aviso erro t="Não foi possível salvar os encontros. As alterações continuam nesta tela; tente salvar novamente antes de sair." onRetry={loja.tentar}/>}
     {lista && <>
       {(!loja.nuvem || loja.sync === "falha" || loja.sync === "conflito" || loja.sync === "permissao") && <ModoArmazenamento nuvem={loja.nuvem} sync={loja.sync} mensagem={loja.mensagem} o="os encontros" onTentar={loja.tentar} onRecarregar={() => void loja.recarregar()} dados={lista} arquivo="encontros-nuvem"/>}

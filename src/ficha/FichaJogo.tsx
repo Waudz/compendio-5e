@@ -1,3 +1,4 @@
+import { avisarAtencao, avisarSucesso } from "../ui/aviso";
 // Ficha de jogo (D&D 5e 2014): cabeçalho compartilhado e exatamente três abas (Ficha, Habilidades, Inventário), iguais no computador e no
 // celular. Os cálculos vêm do motor `regras-2014`; o que muda durante o jogo é guardado no próprio rascunho (`estadoJogo`). A aba, a
 // rolagem de cada aba e a exibição do inventário são lembradas nesta sessão do navegador, por personagem.
@@ -199,14 +200,16 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
 function Vida({ draft, maximo, vital }: { draft: CharacterDraft; maximo: number; vital: (a: AcaoVital) => void }) {
   const [valor, setValor] = useState("1");
   const n = valor.trim() === "" ? 1 : Number(valor), inteiro = Number.isSafeInteger(n) && n >= 0 && n <= 999, valido = inteiro && n > 0 && !!draft;
-  const [avisos, setAvisos] = useState<string[]>([]);
-  const aplicar = (a: AcaoVital) => { setAvisos(a.tipo === "dano" ? avisosDeDano(draft.currentHp, draft.temporaryHp, maximo, a.valor, lerEstadoJogo(draft).concentracao) : []); vital(a); setValor("1"); };
+  const aplicar = (a: AcaoVital) => {
+    const consequencias = a.tipo === "dano" ? avisosDeDano(draft.currentHp, draft.temporaryHp, maximo, a.valor, lerEstadoJogo(draft).concentracao) : [];
+    if (consequencias.length) avisarAtencao(consequencias.join(" "));
+    vital(a); setValor("1");
+  };
   return <form className="ficha-vida-ajuste" onSubmit={e => e.preventDefault()}>
     <button type="button" className="ficha-passo dano" disabled={!valido} aria-label="Aplicar dano" title="Aplicar dano" onClick={() => aplicar({ tipo: "dano", valor: n })}><Minus size={16} aria-hidden="true"/></button>
     <input type="number" inputMode="numeric" min={0} max={999} placeholder="1" aria-label="Quantidade de pontos de vida" value={valor} onFocus={e => e.target.select()} onChange={e => setValor(e.target.value)} onBlur={() => { if (!inteiro) setValor("1"); }}/>
     <button type="button" className="ficha-passo cura" disabled={!valido} aria-label="Curar" title="Curar (até o máximo)" onClick={() => aplicar({ tipo: "cura", valor: n, maximo })}><Plus size={16} aria-hidden="true"/></button>
     <PvTemporarios atual={draft.temporaryHp} onDefinir={valor => aplicar({ tipo: "temporarios", valor })}/>
-    {avisos.length > 0 && <ul className="ficha-avisos-dano muted" role="status" aria-label="Consequências do dano">{avisos.map(a => <li key={a}>{a}</li>)}</ul>}
   </form>;
 }
 
@@ -226,17 +229,16 @@ function MenuAcoes({ onRetrato, ciclo, nivel, onEstado }: { /** Só o mestre, qu
 
 /** Descanso curto e longo, com confirmação. */
 function Descansos({ draft, maximo, onChange, vital }: { draft: CharacterDraft; maximo: number; onChange: (d: CharacterDraft) => void; vital: (a: AcaoVital) => void }) {
-  const [confirmar, setConfirmar] = useState<"curto" | "longo" | null>(null), [aviso, setAviso] = useState("");
+  const [confirmar, setConfirmar] = useState<"curto" | "longo" | null>(null);
   const descansar = () => {
     const resumo = (depois: CharacterDraft) => { const l = resumoDeDescanso(draft, depois, resourceLabel2014); return l.length ? ` Recuperado: ${l.join("; ")}.` : " Nenhum recurso estava gasto."; };
-    if (confirmar === "curto") { const d = descansoCurto(draft); onChange(d); setAviso(`Descanso curto registrado.${resumo(d)} Para recuperar PV, use dados de vida, role o dado e informe a cura.`); }
-    else { const r = descansoLongo(draft, maximo); if (r.ok) { onChange(r.draft); vital({ tipo: "descanso", maximo }); setAviso(`Descanso longo registrado. PV no máximo.${resumo(r.draft)}`); } else setAviso(r.motivo); }
+    if (confirmar === "curto") { const d = descansoCurto(draft); onChange(d); avisarSucesso(`Descanso curto registrado.${resumo(d)} Para recuperar PV, use dados de vida, role o dado e informe a cura.`); }
+    else { const r = descansoLongo(draft, maximo); if (r.ok) { onChange(r.draft); vital({ tipo: "descanso", maximo }); avisarSucesso(`Descanso longo registrado. PV no máximo.${resumo(r.draft)}`); } else avisarAtencao(r.motivo); }
     setConfirmar(null);
   };
   return <div className="ficha-descansos">
-    <button type="button" onClick={() => { setAviso(""); setConfirmar("curto"); }}><Coffee size={13} aria-hidden="true"/> Descanso curto</button>
-    <button type="button" onClick={() => { setAviso(""); setConfirmar("longo"); }}><Moon size={13} aria-hidden="true"/> Descanso longo</button>
-    {aviso && <p role="status">{aviso}</p>}
+    <button type="button" onClick={() => setConfirmar("curto")}><Coffee size={13} aria-hidden="true"/> Descanso curto</button>
+    <button type="button" onClick={() => setConfirmar("longo")}><Moon size={13} aria-hidden="true"/> Descanso longo</button>
     {confirmar && <Modal titulo={confirmar === "curto" ? "Descanso curto" : "Descanso longo"} onFechar={() => setConfirmar(null)} sistema="sistema-dnd"
       acoes={<><button type="button" className="btn-secondary" onClick={() => setConfirmar(null)}>Cancelar</button><button type="button" className="btn-primary" data-foco onClick={descansar}>Confirmar descanso</button></>}>
       <p>{confirmar === "curto" ? "Registrar descanso curto?" : "Registrar descanso longo? Os PV e os recursos serão recuperados."}</p>

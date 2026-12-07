@@ -1,3 +1,4 @@
+import { avisarSucesso } from "../ui/aviso";
 // Criação e edição do personagem D&D 5e (2014) por etapas, sobre o motor `regras-2014` (nada de regras é recalculado aqui). Na criação,
 // as etapas seguem uma ordem sugerida (história, opcional, por último), mas se pode saltar, avançar com pendências e salvar incompleto. Na edição, cada categoria é
 // aberta direto. Nada do que pertence à mesa (PV atuais, moedas, inventário, recursos, condições) é editado aqui.
@@ -226,7 +227,7 @@ function EtapaEquipamento({ draft, onChange, moedas }: PropsAssistente) {
     ? [srdItem(canonicalItem2014("srd51:item/" + simbolo))?.nome ?? "Símbolo sagrado", "Livro de orações", "5 varetas de incenso", "Vestes sacerdotais", "Roupas comuns"]
     : origem.equipamento.map(e => e.nome ?? srdItem(e.itemId)?.nome ?? e.itemId);
   const conceder = () => {
-    try { entregar(grantBackground2014(outra ? removerOrigem2014(draft) : draft, simbolo)); setMsg("Equipamento da origem adicionado ao inventário."); }
+    try { entregar(grantBackground2014(outra ? removerOrigem2014(draft) : draft, simbolo)); setMsg(""); avisarSucesso("Equipamento da origem adicionado ao inventário."); }
     catch (e) { setMsg(e instanceof Error ? e.message : "Não foi possível adicionar o equipamento da origem."); }
   };
   return <>
@@ -241,7 +242,7 @@ function EtapaEquipamento({ draft, onChange, moedas }: PropsAssistente) {
       <ul aria-label="Itens concedidos pela origem">{itens.map(i => <li key={i}>{i}</li>)}<li>{origem.ouro} peças de ouro (PO)</li></ul>
       {outra && <p className="notice" role="note">O inventário tem o equipamento de outra origem. Trocar retira aqueles itens e o ouro deles antes de adicionar os novos.</p>}
       <div><button type="button" className="btn-secondary" disabled={!!entregue && !outra && pacote !== "acolyte"} onClick={conceder}>{outra ? "Trocar o equipamento da origem" : entregue ? (pacote === "acolyte" ? "Atualizar símbolo sagrado da origem" : "Equipamento da origem já adicionado") : "Adicionar equipamento da origem"}</button></div>
-      {msg && <p role="status">{msg}</p>}
+      {msg && <p className="notice err" role="alert">{msg}</p>}
     </section>
   </>;
 }

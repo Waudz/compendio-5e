@@ -1,3 +1,4 @@
+import { avisarSucesso } from "../ui/aviso";
 // Configuração das moedas da campanha (só o mestre, dentro de "Editar campanha"). Desativar não apaga valores já guardados.
 import { useEffect, useState } from "react";
 import { EVENTO_MOEDAS, useConfigCampanha, useMoedasDaCampanha } from "../RegistrosContext";
@@ -15,7 +16,7 @@ export function ConfigMoedas({ campaignId }: { campaignId: string }) {
     setGravando(true); setMsg(null);
     const r = await api.salvarMoedas(campaignId, escolha); setGravando(false);
     if (!r.ok) { setMsg({ ok: false, t: r.error }); return; }
-    setMsg({ ok: true, t: "Moedas da campanha atualizadas." }); window.dispatchEvent(new Event(EVENTO_MOEDAS));
+    avisarSucesso("Moedas da campanha atualizadas."); window.dispatchEvent(new Event(EVENTO_MOEDAS));
   };
   return <div className="config-moedas">
     <p className="muted">Escolha as moedas que a mesa usa. As desativadas somem do inventário e das entregas; valores já guardados nelas não são apagados.</p>
@@ -23,6 +24,6 @@ export function ConfigMoedas({ campaignId }: { campaignId: string }) {
       onChange={e => { setMsg(null); setEscolha(a => (e.target.checked ? [...a, m.chave] : a.filter(c => c !== m.chave))); }}/> <IconeMoeda tipo={m.chave} tamanho={18}/> {m.nome} ({m.sigla})</label>)}</div>
     <button type="button" className="btn-secondary" disabled={gravando || !atual.pronto || escolha.length === 0 || [...escolha].sort().join() === [...atual.ativas].sort().join()} onClick={() => void salvar()}>{gravando ? "Salvando…" : "Salvar moedas"}</button>
     {escolha.length === 0 && <p className="notice err" role="alert">A campanha precisa de pelo menos uma moeda.</p>}
-    {msg && <p className={msg.ok ? "notice ok" : "notice err"} role="status">{msg.t}</p>}
+    {msg && <p className="notice err" role="alert">{msg.t}</p>}
   </div>;
 }
