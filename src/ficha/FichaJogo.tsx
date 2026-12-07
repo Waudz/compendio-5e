@@ -13,7 +13,7 @@ import { ChevronsUp, Coffee, Droplet, Flame, Image as ImageIcon, Minus, Moon, Mo
 import { Indicador, IndicadorPV } from "../dnd/elementos";
 import { CampoRetrato } from "../criador/CampoRetrato";
 import { Modal } from "../ui/Modal";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { label2014, raceTraits2014, resourceLabel2014, selected2014, sheet2014, statistics2014 } from "../criador/regras-2014";
 import { origem2014 } from "../criador/origens-2014";
 import { retratoValido } from "../fichas";
@@ -34,12 +34,13 @@ import type { AcaoVital } from "../vitais/vitais";
 import { metros, sinal } from "./tipos";
 import type { ChaveMoeda } from "../moedas/moedas";
 
-export type AbaId = "ficha" | "habilidades" | "inventario" | "identidade";
+export type AbaId = string;
+import { AbasExtrasContext } from "./abasExtras";
 const ABAS: [AbaId, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ["inventario", "Inventário"], ["identidade", "Identidade"]];
 type Memoria = { aba: AbaId; rolagem: Partial<Record<AbaId, number>>; vista: VistaInv; filtro: FiltroInv; filtroHab: FiltroHab };
 const PADRAO: Memoria = { aba: "ficha", rolagem: {}, vista: "lista", filtro: "todos", filtroHab: "todas" };
 const lerMemoria = (chave: string): Memoria => {
-  try { const m = JSON.parse(sessionStorage.getItem(chave) ?? "null") as Partial<Memoria> | null; return m && ABAS.some(([a]) => a === m.aba) ? { ...PADRAO, ...m, rolagem: { ...m.rolagem } } : { ...PADRAO, rolagem: {} }; }
+  try { const m = JSON.parse(sessionStorage.getItem(chave) ?? "null") as Partial<Memoria> | null; return m && typeof m.aba === "string" ? { ...PADRAO, ...m, rolagem: { ...m.rolagem } } : { ...PADRAO, rolagem: {} }; }
   catch { return { ...PADRAO, rolagem: {} }; }
 };
 /** Quem rola a ficha: o primeiro ancestral (ou ela mesma) com rolagem própria; senão, o documento. */
@@ -117,7 +118,8 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
     mudarMemoria({ aba, rolagem: { ...guardada.current.rolagem, [mem.aba]: atual, [aba]: guardada.current.rolagem[aba] ?? Math.min(atual, abas?.offsetTop ?? 0) } });
   };
 
-  const abas = identidade ? ABAS : ABAS.filter(([id]) => id !== "identidade");
+  const extras = useContext(AbasExtrasContext);
+  const abas: [AbaId, string][] = [...(identidade ? ABAS : ABAS.filter(([id]) => id !== "identidade")), ...extras.map((e): [AbaId, string] => [e.id, e.rotulo])];
   const aba: AbaId = abas.some(([id]) => id === mem.aba) ? mem.aba : "ficha";
   const gesto = useGestoAbas(abas.map(([id]) => id), aba, trocarAba);
 
@@ -180,6 +182,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
       {aba === "ficha" && <AbaFicha {...propsAba} historia={historiaComLugares(draft.story ?? {}, lugares)}/>}
       {aba === "habilidades" && <AbaHabilidades {...propsAba} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
       {aba === "inventario" && <AbaInventario {...propsAba} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>}
+      {extras.find(e => e.id === aba)?.conteudo}
       {aba === "identidade" && <><div className="ficha-acoes-encaixe ficha-identidade-acoes" ref={setEncaixe}/><CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider></>}
     </div>
     <p className="muted ficha-dado">Cálculos das regras SRD 5.1 (2014).</p>

@@ -60,15 +60,15 @@ describe("comércios e recipientes independentes", () => {
     await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
     fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Personagens" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Gundren/ }));
-    const abas = within(await screen.findByRole("tablist", { name: /Páginas de Gundren/ }));
-    expect(abas.getAllByRole("tab").map(t => t.textContent)).toEqual(["Identidade", "Ficha", "Inventário"]);   // sem aba vazia permanente
-    fireEvent.click(abas.getByRole("tab", { name: "Inventário" }));
+    const abas = within(await screen.findByRole("navigation", { name: /Páginas de Gundren/ }));
+    expect(abas.getAllByRole("button").map(t => t.textContent)).toEqual(["Identidade", "Ficha", "Inventário"]);   // sem aba vazia permanente
+    fireEvent.click(abas.getByRole("button", { name: "Inventário" }));
     fireEvent.click(await screen.findByRole("button", { name: "Criar comércio" }));
     const janela = within(await screen.findByRole("dialog", { name: "Novo comércio" }));
     fireEvent.change(janela.getByLabelText("Nome"), { target: { value: "Ferraria de Gundren" } });
     fireEvent.click(janela.getByRole("button", { name: "Salvar" }));
-    await waitFor(() => expect(within(screen.getByRole("tablist", { name: /Páginas de Gundren/ })).getAllByRole("tab").map(t => t.textContent)).toEqual(["Identidade", "Ficha", "Inventário", "Comércio"]));
-    fireEvent.click(screen.getByRole("tab", { name: "Comércio" }));
+    await waitFor(() => expect(within(screen.getByRole("navigation", { name: /Páginas de Gundren/ })).getAllByRole("button").map(t => t.textContent)).toEqual(["Identidade", "Ficha", "Inventário", "Comércio"]));
+    fireEvent.click(screen.getByRole("button", { name: "Comércio" }));
     // um comércio só: as mercadorias já estão à vista, sem cartão para clicar nem seção para expandir
     const loja = within(await screen.findByRole("region", { name: "Comércio de Gundren" }));
     expect(loja.getByText(/Nenhuma mercadoria/)).toBeTruthy();

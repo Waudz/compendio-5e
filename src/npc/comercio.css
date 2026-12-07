@@ -2,10 +2,6 @@
 .comercio-preco { font-size: 13px; color: var(--text-2); }
 
 /* Página do NPC: abas internas */
-.npc-abas { display: flex; gap: 4px; padding: 8px 16px 0; border-bottom: 1px solid var(--line); overflow-x: auto; position: sticky; top: 0; background: var(--bg); z-index: 3; }
-.npc-aba { background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--text-2); padding: 8px 14px; border-radius: 6px 6px 0 0; white-space: nowrap; }
-.npc-aba:hover { background: var(--hover); color: var(--text); }
-.npc-aba.ativa { color: var(--text); border-bottom-color: var(--accent); }
 .npc-secao, .npc-vazio { max-width: 880px; margin-inline: auto; width: 100%; }
 .npc-vazio { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 

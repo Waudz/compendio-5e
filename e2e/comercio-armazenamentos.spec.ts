@@ -67,7 +67,7 @@ test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo 
  await expect(recipientes.getByText(/NPC:/)).toHaveCount(0);
  // o NPC lê o mesmo comércio (uma só loja, direto nas mercadorias)
  await abrirRegistro(page,'Personagens','Gundren');
- await page.getByRole('tab',{name:'Comércio',exact:true}).click();
+ await page.getByRole('button',{name:'Comércio',exact:true}).click();
  const doNpc=page.getByRole('region',{name:'Comércio de Gundren',exact:true});
  await expect(doNpc.getByText('15 po')).toBeVisible();await expect(doNpc.getByText(/Local: Forja de Julkoun/)).toBeVisible();
  // persistência após recarregar
@@ -85,7 +85,7 @@ test('venda em lote: seleciona mercadorias no estoque, ajusta quantidade e preç
  await page.getByRole('tab',{name:'Inventário',exact:true}).click();
  await page.getByRole('button',{name:'Criar comércio',exact:true}).click();
  const novo=page.getByRole('dialog',{name:'Novo comércio',exact:true});await novo.getByLabel('Nome',{exact:true}).fill('Tenda');await novo.getByRole('button',{name:'Salvar',exact:true}).click();
- await page.getByRole('tab',{name:'Comércio',exact:true}).click();
+ await page.getByRole('button',{name:'Comércio',exact:true}).click();
  const loja=page.getByRole('region',{name:'Comércio de Mercador',exact:true});
  for(const nome of ['espada longa','adaga','tocha']){
   await loja.getByRole('button',{name:'Adicionar item',exact:true}).click();
@@ -122,12 +122,12 @@ test('NPC sem comércio: opção discreta no Inventário, sem aba vazia; o jogad
  await openDemo(page,'mestre');
  await criarRegistro(page,'Personagens','Sildar');
  await abrirRegistro(page,'Personagens','Sildar');
- await expect(page.getByRole('tab',{name:'Comércio',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Comércio',exact:true})).toHaveCount(0);
  await page.getByRole('tab',{name:'Inventário',exact:true}).click();
  await page.getByRole('button',{name:'Criar recipiente',exact:true}).click();
  const novo=page.getByRole('dialog',{name:'Novo recipiente',exact:true});
  await novo.getByLabel('Nome',{exact:true}).fill('Cofre de Sildar');await novo.getByRole('button',{name:'Salvar',exact:true}).click();
- await page.getByRole('tab',{name:'Comércio',exact:true}).click();
+ await page.getByRole('button',{name:'Comércio',exact:true}).click();
  await expect(page.getByRole('region',{name:'Recipientes',exact:true}).getByRole('button',{name:'Abrir Cofre de Sildar',exact:true})).toBeVisible();
  await page.goto('?demo=jogador');await expect(page.getByRole('navigation',{name:/^(Menu principal|Navegação mobile)$/})).toBeVisible();
  await expect(page.getByText('Cofre de Sildar')).toHaveCount(0);

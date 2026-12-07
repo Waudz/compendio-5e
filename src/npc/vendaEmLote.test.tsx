@@ -38,7 +38,7 @@ async function abrirLoja() {
   await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
   fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Personagens" }));
   fireEvent.click(await screen.findByRole("button", { name: /^Gundren/ }));
-  fireEvent.click(await screen.findByRole("tab", { name: "Comércio" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Comércio" }));
   return { codex, loja, gundren, pagina: within(await screen.findByRole("region", { name: "Comércio de Gundren" })) };
 }
 

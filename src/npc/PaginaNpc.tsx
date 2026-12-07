@@ -8,6 +8,7 @@ import type { TabSpec } from "../workspace";
 import { AbaComercioNpc, OpcaoDeArmazenamento, useArmazenamentos } from "./Comercio";
 import { InventarioNpc } from "./InventarioNpc";
 import { tipoDeFicha } from "./estado";
+import { AbasExtrasContext } from "../ficha/abasExtras";
 import "./comercio.css";
 
 /** Dentro das abas do NPC, a ficha não repete o inventário e o comércio: eles têm abas próprias. */
@@ -24,12 +25,17 @@ export function PaginaNpc({ entry, cabecalho, identidade, ficha, podeAdicionarFi
   // sem comércio nem recipiente não há aba: a opção de criar fica discreta no Inventário
   const abas = ROTULOS.filter(([id]) => id !== "comercio" || (armz.suportado === true && armz.lista.length > 0));
   const aba: Aba = escolhida && abas.some(([id]) => id === escolhida) ? escolhida : escolhida === "comercio" ? "inventario" : ficha ? "ficha" : "identidade";   // sem escolha do mestre, abre na ficha quando ela existe
+  // NPC com ficha de personagem: a navegação é a MESMA da ficha (Ficha, Habilidades, Inventário, Identidade), com o Comércio como aba a mais
+  if (ficha && tipoDeFicha(entry) === "personagem") {
+    const extras = armz.suportado === true ? [{ id: "comercio", rotulo: "Comércio", conteudo: <div className="content npc-secao"><AbaComercioNpc armz={armz} nome={nome}/></div> }] : [];
+    return <div className="npc-pagina">{cabecalho}<NpcEmAbasContext.Provider value={true}><AbasExtrasContext.Provider value={extras}><div className="npc-ficha-sem-nome">{ficha}</div></AbasExtrasContext.Provider></NpcEmAbasContext.Provider></div>;
+  }
   return <div className="npc-pagina">
     {cabecalho}
-    <div className="npc-abas" role="tablist" aria-label={`Páginas de ${nome}`}>
-      {abas.map(([id, rotulo]) => <button key={id} type="button" role="tab" id={`npc-aba-${id}`} aria-selected={aba === id} aria-controls="npc-painel" className={aba === id ? "npc-aba ativa" : "npc-aba"} onClick={() => setAba(id)}>{rotulo}</button>)}
-    </div>
-    <div id="npc-painel" role="tabpanel" aria-labelledby={`npc-aba-${aba}`} className="npc-painel">
+    <nav className="ficha-subnav npc-abas" aria-label={`Páginas de ${nome}`}>
+      {abas.map(([id, rotulo]) => <button key={id} type="button" id={`npc-aba-${id}`} aria-current={aba === id ? "true" : undefined} className={aba === id ? "active" : ""} onClick={() => setAba(id)}>{rotulo}</button>)}
+    </nav>
+    <div id="npc-painel" className="npc-painel">
       {aba === "identidade" && identidade}
       {aba === "ficha" && (ficha ? <NpcEmAbasContext.Provider value={true}><div className="npc-ficha-sem-nome">{ficha}</div></NpcEmAbasContext.Provider> : <div className="content npc-vazio" role="status"><h2>NPC sem ficha</h2>
         <p className="muted">O inventário e o comércio funcionam sem ficha. Com uma ficha, {nome} também pode entrar na Iniciativa e nos Encontros.</p>
