@@ -183,3 +183,5 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 **Falta validar** com conta de jogador e dados reais, e em aparelho físico: ficha própria, distribuição chegando aos inventários, sincronização encontro/combate, conjuração com escudo.
 
 **Migração pendente**: `0042_cura_pelas_maos.sql`. Este lote não criou outra.
+
+**Ficou incompleto neste lote**: linhas de tesouro dos encontros ainda não usam o componente visual do inventário (sem imagem do item; o ajuste de itens é um bloco recolhido à parte); não foram revisados de novo a identidade em seletores e menções, os campos do paladino, a galeria de itens, o leitor de documentos, a navegação por abas e o celular tela a tela. Conjurador de Guerra não é detectado (usa-se a confirmação).
