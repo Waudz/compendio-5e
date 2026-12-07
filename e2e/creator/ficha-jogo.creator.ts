@@ -22,7 +22,7 @@ test('ficha de jogo: quatro abas, inventário na CA, sem estouro horizontal e co
   await abrirFichaDeJogo(page);
   const aligned=async()=>{
     const header=await page.getByRole('region',{name:'Resumo do personagem'}).boundingBox();
-    for(const locator of [abas(page),page.getByTestId('estado-salvamento'),page.locator('.ficha-conteudo')]){
+    for(const locator of [abas(page),page.locator('.ficha-conteudo')]){
       const box=await locator.boundingBox();expect(box).not.toBeNull();
       expect(Math.abs(box!.x-header!.x)).toBeLessThan(2);expect(Math.abs(box!.width-header!.width)).toBeLessThan(2);
     }

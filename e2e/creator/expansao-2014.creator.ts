@@ -11,8 +11,7 @@ import {
   expectNoHorizontalOverflow,
   expectInsidePanel,
   openEditor,
-  gerenciarPersonagens,
-} from './helpers';
+  gerenciarPersonagens, escolher, escolherBasico } from './helpers';
 async function checks(group: Locator, n: number, used = new Set<string>()) {
   let added = 0;
   for (const item of await group.getByRole('checkbox').all()) {
@@ -39,17 +38,18 @@ async function secao(page: Parameters<typeof startCreator>[0], nome: RegExp) {
 async function activate(page: Parameters<typeof startCreator>[0]) {
   await startCreator(page);
   await expect(page.getByRole('button', { name: 'Ativar opções SRD 2014', exact: true })).toHaveCount(0);
-  await irEtapa(page, 'Classe');
-  await expect(page.getByRole('radio', { name: /^Guerreiro/ })).toHaveAttribute('aria-checked', 'true');
+  await escolherBasico(page);
+  await irEtapa(page, 'Atributos');
+  for (const [a, v] of [['str', '15'], ['dex', '12'], ['con', '14'], ['int', '10'], ['wis', '12']]) await page.getByRole('combobox', { name: 'Atributo ' + a, exact: true }).selectOption(v);
 }
 async function changeClass(page: Parameters<typeof startCreator>[0], nome: string) {
   await irEtapa(page, 'Classe');
-  await page.getByRole('radio', { name: new RegExp('^' + nome) }).click();
+  await escolher(page, 'Classe', new RegExp('^' + nome));
   const confirmar = page.getByRole('button', { name: 'Confirmar troca de classe', exact: true });
   if (await confirmar.isVisible()) await confirmar.click();
-  await expect(page.getByRole('radio', { name: new RegExp('^' + nome) })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('region', { name: 'Detalhes: ' + nome, exact: true })).toBeVisible();
 }
-const raca = async (page: Parameters<typeof startCreator>[0], nome: string) => { await irEtapa(page, 'Raça'); await page.getByRole('radio', { name: new RegExp('^' + nome) }).click(); };
+const raca = async (page: Parameters<typeof startCreator>[0], nome: string) => { await irEtapa(page, 'Raça'); await escolher(page, 'Raça', new RegExp('^' + nome)); };
 
 test('SRD 2014: Maga completa escolhas, origem, equipamento e reabre sem perder versão/inventário', async ({
   page,
@@ -97,7 +97,6 @@ test('SRD 2014: Maga completa escolhas, origem, equipamento e reabre sem perder 
   await page.getByRole('combobox', { name: 'Ganho de PV por nível', exact: true }).selectOption('rolled');
   for (const [level, roll] of [[2, 4], [3, 5]]) {
     await page.getByRole('spinbutton', { name: `PV rolados no nível ${level} (d6)`, exact: true }).fill(String(roll));
-    await page.getByRole('button', { name: `Confirmar PV do nível ${level}`, exact: true }).click();
   }
   await expect(page.getByRole('region', { name: 'Detalhes: Mago' })).toContainText('PV máximo: 21');
   await irEtapa(page, 'Equipamentos iniciais');
@@ -124,7 +123,7 @@ test('SRD 2014: Maga completa escolhas, origem, equipamento e reabre sem perder 
   await openEditor(page);
   await expect(nameField(page)).toHaveValue('Maga 2014');
   await irEtapa(page, 'Classe e nível');
-  await expect(page.getByRole('radio', { name: /^Mago/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('region', { name: 'Detalhes: Mago', exact: true })).toBeVisible();
   await expect(page.getByRole('spinbutton', { name: 'PV rolados no nível 3 (d6)', exact: true })).toHaveValue('5');
   await expectNoHorizontalOverflow(page);
   await expectInsidePanel(page);
@@ -137,6 +136,7 @@ test('SRD 2014: progressão até 20 preserva dados e as 12 classes aparecem sem 
   await activate(page);
   await irEtapa(page, 'Identidade'); await nameField(page).fill('Bárbara 2014');
   await irEtapa(page, 'Classe');
+  await page.getByRole('button', { name: 'Alterar classe', exact: true }).click();
   await expect(page.getByRole('radiogroup', { name: 'Classe' }).getByRole('radio')).toHaveCount(12);
   await changeClass(page, 'Bárbaro');
   await page.getByRole('combobox', { name: 'Nível', exact: true }).selectOption('20');

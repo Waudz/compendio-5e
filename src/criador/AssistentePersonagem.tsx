@@ -69,6 +69,7 @@ export function AssistentePersonagem(p: PropsAssistente) {
     {atual === "equipamento" && <EtapaEquipamento {...p}/>}
     {atual === "revisao" && <>
       <ListaDePendencias pendencias={pendencias} onIr={irParaPendencia} nomes={new Map(lista)}/>
+      <ResolverNaRevisao draft={draft} pendencias={pendencias} onChange={p.onChange}/>
       <Resumo draft={draft} sheet={sheet} pendencias={[]} onIr={irParaPendencia} completo/>
     </>}
   </Etapas>;
@@ -256,6 +257,12 @@ function EtapaEquipamento({ draft, onChange, moedas, modo }: PropsAssistente) {
   </>;
 }
 
+/** As escolhas que faltam, com o mesmo componente das etapas; continuam na tela enquanto se marca (a lista é a de quando a Revisão abriu). */
+function ResolverNaRevisao({ draft, pendencias, onChange }: { draft: CharacterDraft; pendencias: Pendencia[]; onChange: (d: CharacterDraft) => void }) {
+  const [ids] = useState(() => new Set(pendencias.map(x => x.chave)));
+  const escolhas = choices2014(draft).filter(c => ids.has(c.id));
+  return escolhas.length ? <section className="etapa-detalhes" aria-label="Resolver aqui"><h3>Resolver aqui</h3><ListaDeEscolhas draft={draft} escolhas={escolhas} onChange={onChange}/></section> : null;
+}
 function ListaDePendencias({ pendencias, onIr, nomes }: { pendencias: Pendencia[]; onIr: (e: Etapa) => void; nomes: Map<Etapa, string> }) {
   if (!pendencias.length) return <p className="notice ok" role="status">Todas as escolhas estão concluídas.</p>;
   return <section className="etapa-detalhes" aria-label="Escolhas pendentes">

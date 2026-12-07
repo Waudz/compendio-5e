@@ -12,7 +12,7 @@ test('Ficha → gerenciar personagens → criador por etapas: atributos, escolha
   const pendentes = page.getByRole('region', { name: 'Escolhas pendentes' });
   await expect(pendentes).toContainText('Escolha o equipamento inicial.');
   await pendentes.getByRole('button', { name: 'Ir para Raça', exact: true }).click();
-  await expect(page.getByRole('radiogroup', { name: 'Raça' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Alterar raça', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(page.getByText(/Rascunho incompleto salvo/)).toBeVisible();
   await expect(etapasNav(page)).toBeVisible();
@@ -150,7 +150,7 @@ test('teclado: identidade em ordem e etapas ativadas sem mouse', async ({ page }
   if (await etapasNav(page).getByRole('combobox').isHidden()) {
     await keyboardActivate(page, etapasNav(page).getByRole('button', { name: /^Raça/ }));
     await keyboardActivate(page, page.getByRole('radio', { name: /^Humano/ }));
-    await expect(page.getByRole('radio', { name: /^Humano/ })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('button', { name: 'Alterar raça', exact: true })).toBeFocused();
   } else {
     await etapasNav(page).getByRole('combobox').focus(); await expect(etapasNav(page).getByRole('combobox')).toBeFocused();
   }

@@ -107,3 +107,6 @@ fieldset.alternativas-iniciais label.alternativa-inicial, .equipar-iniciais labe
 .alternativa-inicial input, .equipar-iniciais input { width: auto !important; margin: 0; }
 .equipamento-dinheiro { display: flex; justify-content: space-between; margin: 0; }
 .escolha-item-busca { width: 100%; margin-bottom: 8px; }
+.escolha-resumo .link, .item-inicial .link { background: none; border: 0; padding: 4px; color: var(--accent); cursor: pointer; }
+.equipamento-inicial ul.equipar-iniciais li label { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; width: 100%; text-align: left; }
+.equipamento-inicial fieldset.alternativas-iniciais label.alternativa-inicial { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; width: 100%; text-align: left; }

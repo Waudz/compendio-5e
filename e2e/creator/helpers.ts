@@ -31,12 +31,29 @@ export async function startCreator(page: Page) {
   await expect(etapasNav(page)).toBeVisible();
   await expect(page.getByRole('note').filter({ hasText: 'Armazenamento' })).toContainText('experimental');
 }
+/** Escolhe uma opção, reabrindo a lista quando a etapa já mostra só o resumo. */
+export async function escolher(page: Page, grupo: 'Raça' | 'Classe' | 'Origem', nome: RegExp) {
+  const alterar = page.getByRole('button', { name: 'Alterar ' + grupo.toLocaleLowerCase('pt-BR'), exact: true });
+  const lista = page.getByRole('radiogroup', { name: grupo });
+  await expect(alterar.or(lista)).toBeVisible();
+  if (await alterar.isVisible()) await alterar.click();
+  await lista.getByRole('radio', { name: nome }).click();
+}
+/** Um personagem novo começa sem raça, classe nem origem. */
+export async function escolherBasico(page: Page) {
+  for (const [etapa, opcao] of [['Raça', /^Anão/], ['Classe', /^Guerreiro/], ['Origem', /^Acólito/]] as const) {
+    await irEtapa(page, etapa);
+    await escolher(page, etapa, opcao);
+  }
+}
 export async function chooseFighter(page: Page) {
   await nameField(page).fill('Guerreira E2E');
+  await escolherBasico(page);
   await irEtapa(page, 'Atributos');
   // Reduzir antes de aumentar: compra de pontos é validada a cada mudança real.
   await page.getByRole('combobox', { name: 'Atributo str', exact: true }).selectOption('14');
   await page.getByRole('combobox', { name: 'Atributo dex', exact: true }).selectOption('13');
+  for (const [a, v] of [['con', '14'], ['int', '10'], ['wis', '12']]) await page.getByRole('combobox', { name: 'Atributo ' + a, exact: true }).selectOption(v);
   await irEtapa(page, 'Classe');
   const prof = page.getByRole('group', { name: /^Proficiências de Guerreiro/ });
   await prof.getByRole('checkbox', { name: 'Atletismo', exact: true }).check();
@@ -46,6 +63,7 @@ export async function chooseFighter(page: Page) {
 /** Equipamento da classe (alternativa 1 do primeiro grupo e espada longa nas armas marciais). */
 export async function equip(page: Page) {
   await irEtapa(page, 'Equipamentos iniciais');
+  if (await page.getByText('Escolha a classe e a origem para ver o equipamento.').isVisible()) { await escolherBasico(page); await irEtapa(page, 'Equipamentos iniciais'); }
   const equipment = page.getByRole('region', { name: 'Equipamento inicial da classe', exact: true });
   await equipment.getByRole('group', { name: /^Escolha 1 de/ }).getByRole('radio').nth(1).check();
   const vagas = equipment.getByRole('button', { name: /^Escolher / });

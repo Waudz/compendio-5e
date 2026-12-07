@@ -27,6 +27,7 @@ export function rotuloDaAlternativa(itens: Component[]): string {
   const partes = itens.map(c => c.item
     ? ((c.quantity ?? 1) > 1 ? `${c.quantity} × ${nomeDoItemInicial(c.item)}` : nomeDoItemInicial(c.item))
     : rotuloCategoria(c.category!, c.count ?? 1));
+  for (let i = 1; i < partes.length; i++) if (!/^d/.test(partes[i])) partes[i] = partes[i].charAt(0).toLocaleLowerCase("pt-BR") + partes[i].slice(1);
   const texto = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes[partes.length - 1]}` : partes[0] ?? "";
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
