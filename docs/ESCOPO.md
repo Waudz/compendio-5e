@@ -178,7 +178,7 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 - Conjuração com as duas mãos ocupadas avisa antes de gastar qualquer coisa; a confirmação cobre talento ou decisão do mestre (`src/ficha/componentes.ts`).
 - Documentos sem imagem própria mostram o ícone do tipo; imagens enviadas pela campanha continuam.
 
-**Não reproduzido**: erro "Error rendering component" ao jogador abrir a própria ficha. Hipótese: arquivo antigo após publicação nova; agora a página recarrega sozinha ou mostra o detalhe do erro.
+**Não reproduzido**: erro "Error rendering component" ao jogador abrir a própria ficha. A causa original não foi identificada. A página passou a oferecer recuperação e exibir o erro.
 
 **Falta validar** com conta de jogador e dados reais, e em aparelho físico: ficha própria, distribuição chegando aos inventários, sincronização encontro/combate, conjuração com escudo.
 
@@ -194,3 +194,9 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 - Próximo ponto em combate e tesouro: integrar o recipiente persistente à seleção coletiva e executar o cenário completo com cinco goblins, NPC e destinatários distintos.
 
 - Conjuração reconhece o talento concedido Conjurador de Guerra para gestos com arma e escudo. Arma Sagrada ganhou valores próprios, e o ataque desarmado comum oferece dano fixo na interface. Ainda falta validar a ficha de Gibraltar com a conta e os dados que apresentaram a falha.
+
+- Abrir fichas pela Iniciativa e lista de criaturas preserva a aba de origem. As menções e os seletores de entrega, distribuição e comércio reaproveitam a apresentação de nome e alcunha. O leitor limita a coluna de texto, mantém a área de leitura na largura do cartão e abre referências autorizadas no inventário. A movimentação permite quebra de linha em nomes longos.
+
+- Diagnóstico de Gibraltar em produção, somente leitura: ficha e nota ativas e do mesmo titular, Jogador Teste ainda é membro da campanha e satisfaz o predicado de leitura da ficha. O inventário contém 17 entradas com quantidades numéricas, e os campos de atributos, recursos, PV e escolhas têm os tipos esperados. Falta reproduzir a abertura com a sessão real pelo Início e pelo Compêndio e capturar a pilha do navegador se houver erro.
+
+- Verificação em navegador local: a ficha de demonstração abriu pelo Início e pelo Compêndio em 390 e 1440 px, com itens personalizados e não identificados. Isso ainda precisa ser repetido com Gibraltar na sessão real. Uma mudança na quantidade disponível durante a distribuição agora bloqueia a confirmação e mantém a janela aberta com a orientação de repetir a seleção.

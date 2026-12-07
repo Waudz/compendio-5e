@@ -1,3 +1,4 @@
+import { nomeDeExibicao } from "../rules/nome-exibicao";
 // Armazenamentos do mestre (0033/0040): comércios (estoque à venda) e recipientes (baú, cofre, barril…).
 // Um armazenamento é um registro independente, com NPC e local opcionais; o NPC e o local leem as MESMAS linhas, então o estoque é um só.
 // Só o mestre. Item e dinheiro mudam juntos no servidor.
@@ -318,7 +319,7 @@ function Movimentar({ armz, d, onFechar, onConcluir, ...pedido }: { armz: Armaze
   const { api, cid } = armz, identidades = useIdentidades(), nomeDe = useNomeDoItem(), npc = useConhecimento().items.find(x => x.id === d.noteId)?.title;
   const [emLote, setEmLote] = useState(false), [vendedor, setVendedor] = useState<{ id: string; itens: ItemDeNpc[] }>();
   useEffect(() => { let vivo = true; void (api?.movimentacao?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setEmLote(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
-  const personagens = identidades.items.filter(p => p.id !== d.noteId).map(p => ({ id: p.id, nome: p.nome }));
+  const personagens = identidades.items.filter(p => p.id !== d.noteId).map(p => ({ id: p.id, nome: nomeDeExibicao(p.nome, p.alcunha, "both") }));
   const lados = [...(d.noteId ? [{ id: d.noteId, nome: `${npc ?? "NPC"} (pessoal)` }] : []), ...personagens];
   const entrando = pedido.modo === "compra" || pedido.modo === "receber";
   if (entrando && !vendedor) return <EscolherDoPersonagem armz={armz} personagens={entrando && pedido.modo === "compra" ? personagens : lados} titulo={pedido.modo === "compra" ? "Comprar itens" : "Receber itens"} onContinuar={(id, itens) => setVendedor({ id, itens })} onFechar={onFechar}/>;

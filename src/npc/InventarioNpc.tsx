@@ -1,3 +1,4 @@
+import { nomeDeExibicao } from "../rules/nome-exibicao";
 // Inventário de um NPC com ficha de criatura: pertence ao NPC (não ao modelo do Bestiário) e continua quando a ficha é trocada.
 // Só o mestre. Cada mudança é gravada com versão; a coleta de loot retira daqui por uma operação única no servidor (0025).
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -83,7 +84,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
   const gravar = (items: ItemDeNpc[], coins = inv!.coins) => executar(() => api!.salvarInventarioNpc!(cid!, noteId, inv!.version, items, coins));
   const entregar = async (chave: string, alvo: { item?: string; moeda?: ChaveMoeda }, quantidade: number, personagem: string) => {
     const ok = await executar(() => api!.retirarDoNpc!(cid!, noteId, alvo, quantidade, operacaoDe(chave), personagem));
-    if (ok) { pendentes.current.delete(chave); avisarSucesso(`Entregue a ${identidades.items.find(p => p.id === personagem)?.nome ?? "o personagem"}.`); }
+    if (ok) { pendentes.current.delete(chave); avisarSucesso(`Entregue a ${personagens.find(p => p.id === personagem)?.nome ?? "o personagem"}.`); }
     return ok;
   };
   // retirada e recompensa são uma transação no servidor: ou as duas acontecem, ou nenhuma
@@ -121,7 +122,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
       { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => descartar(i) },
     ];
   };
-  const personagens = identidades.items.filter(p => p.id !== noteId && p.situacao !== "npc");
+  const personagens = identidades.items.filter(p => p.id !== noteId && p.situacao !== "npc").map(p => ({ id: p.id, nome: nomeDeExibicao(p.nome, p.alcunha, "both") }));
   // a janela única de movimentação serve quando o banco tem as operações de comércio (0033); antes disso vale a entrega simples de sempre
   const janelaUnica = !!api?.negociar && !coleta;
   const confirmarTransferencia = async (p: PedidoMov, operacao: string) => {
@@ -162,7 +163,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
       acoes={acoes(atual).filter(a => !["Ver detalhes", "Ler", "Abrir descoberta"].includes(a.rotulo))}
       documento={documentos.de(atual) && <LeitorDocumento doc={documentos.de(atual)!}/>}
       quantidade={coleta || atual.objectId ? undefined : { menos: atual.quantity > 1 && !ocupado ? () => quantidadeDe(atual, atual.quantity - 1) : undefined, mais: ocupado ? undefined : () => maisUm(atual) }}/>}
-    {transferindo && <JanelaMovimentacao modo="transferencia" origem={`Inventário de ${nome}`} rotuloContraparte="Destinatário" contrapartes={personagens.map(p => ({ id: p.id, nome: p.nome }))} emLote={emLote}
+    {transferindo && <JanelaMovimentacao modo="transferencia" origem={`Inventário de ${nome}`} rotuloContraparte="Destinatário" contrapartes={personagens} emLote={emLote}
       linhas={inv.items.filter(i => transferindo.includes(i.id)).map((i): LinhaMov => ({ chave: i.id, nome: nomeDe(i), imagem: <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>, disponivel: i.quantity, quantidade: 1 }))}
       onConfirmar={confirmarTransferencia} onFechar={() => setTransferindo(undefined)}/>}
     {atual && aberto?.tipo === "transferir" && <TransferirDoNpc nome={nomeDe(atual)} maximo={atual.quantity} personagens={personagens} ocupado={ocupado} erro={erro} onFechar={() => setAberto(undefined)}

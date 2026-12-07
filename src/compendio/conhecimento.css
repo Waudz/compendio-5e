@@ -28,6 +28,8 @@
 .conhecimento-janela .btn-link, .cd-nivel .btn-link, .vinculos-diario .btn-link { color: var(--text); text-decoration: underline; }
 .vinculos-diario ul { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .vinculos-diario li { display: flex; align-items: center; gap: 8px; }
+.vinculos-diario .cd-relation { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; text-align: left; }
+.vinculos-diario .cd-relation > span:last-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .vinculos-diario li .btn-link { text-align: left; overflow-wrap: anywhere; }
 .vinculos-diario-remover { display: inline-flex; padding: 4px; border: 0; border-radius: 6px; background: none; color: var(--text-2); cursor: pointer; }
 .conhecimento-niveis label { justify-content: center !important; }

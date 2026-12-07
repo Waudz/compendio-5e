@@ -97,6 +97,16 @@ describe("loot na Iniciativa", () => {
     expect(e.filter(x => x.linhaId === "Tocha").map(x => [x.destino, x.quantidade])).toEqual([["darius", 4], ["lydia", 1]]);
     expect(e.filter(x => x.linhaId === "Ouro").map(x => [x.destino, x.quantidade])).toEqual([["darius", 30]]);
   });
+  it("mantém a janela aberta e bloqueia a confirmação se uma origem for esgotada em outra sessão", () => {
+    const { rerender } = render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
+    abrirDistribuicao(/Tocha/);
+    const atual = { ...encontro, atual: { ...encontro.atual!, loot: encontro.atual!.loot!.map(l =>
+      l.id === "Tocha" ? { ...l, distribuida: l.quantidade } : l) } };
+    rerender(<LootDoCombate encontros={[atual]} salvar={() => {}} coleta={coleta}/>);
+    const janela = within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));
+    expect(janela.getByText(/O tesouro mudou/)).toBeTruthy();
+    expect((janela.getByRole("button", { name: "Confirmar distribuição" }) as HTMLButtonElement).disabled).toBe(true);
+  });
   it("o que já foi para um inventário não pode ser desfeito pelo registro; sem nuvem, vale o registro manual", () => {
     const { unmount } = render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
     fireEvent.click(screen.getByRole("button", { name: /Tesouro do combate/ }));

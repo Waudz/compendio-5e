@@ -136,7 +136,7 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
   const ficha = p.ref ? { kind: p.ref.tipo === "personagem" ? "ficha" as const : p.ref.tipo === "npc" ? "npc" as const : "monstro" as const, ref: p.ref.id, title: p.nome } : null;
   const editar = () => abrirDialogo({ tipo: "editar", ids: [p.id] });
   const acoes: AcaoDeMenu[] = [
-    ...(ficha && nav.disponivel ? [{ rotulo: "Consultar ficha", icone: FileText, acao: () => nav.navegar(ficha) }] : []),
+    ...(ficha && nav.disponivel ? [{ rotulo: "Consultar ficha", icone: FileText, acao: () => nav.abrir(ficha) }] : []),
     { rotulo: "Editar criatura", icone: Pencil, acao: editar },
     ...(!unico && p.quantidade === 1 ? [{ rotulo: "Duplicar criatura", icone: Copy, acao: () => salvar(duplicarParticipante(enc, p.id)) }] : []),
     { rotulo: "Remover criatura", icone: Trash2, perigo: true, separa: true, acao: () => { if (window.confirm(`Remover ${p.nome} de ${enc.nome}?`)) salvar(removerParticipante(enc, p.id)); } },
@@ -146,7 +146,7 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
   const configurado = p.loot?.length ? p.loot.map(textoLoot).join(" · ") : "";
   return <li className={"enc-criatura clicavel" + (marcada ? " marcada" : "")} aria-label={p.nome} onClickCapture={alternarPeloCartao(selecionando ? onMarcar : undefined)} onClick={noCorpo(editar)} data-situacao={derrotada ? "derrotada" : undefined}>
     {selecionando && <MarcaDeSelecao marcado={marcada} onAlternar={onMarcar} rotulo={`Selecionar ${p.nome}`}/>}
-    <CriaturaIdentidade nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} className="enc-criatura-info"
+    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} className="enc-criatura-info"
       detalhes={<>{origemDe(p)}{p.quantidade > 1 ? ` · ×${p.quantidade}` : ""}{noCombate ? " · no combate" : ""}</>}/>
     <Valores pv={instancias.some(c => c.pvMax) ? undefined : pv} ca={agora?.ca ?? p.ca} tesouro={instancias.length || configurado ? undefined : p.loot?.length}/>
     <MenuDeAcoes titulo={p.nome} rotulo={`Ações de ${p.nome}`} acoes={acoes}/>

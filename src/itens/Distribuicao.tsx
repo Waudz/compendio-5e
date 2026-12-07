@@ -32,7 +32,13 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   encontroId: string; linhas: LinhaLoot[]; nomeDe: (l: LinhaLoot) => string; origemDe?: (l: LinhaLoot) => string; subtitulo: string; coleta: ColetaDoEncontro; onFechar: () => void; onConcluido: () => void;
 }) {
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, { personagens, todos, carregando } = useAlvosDeLoot();
-  const itens = linhas.filter(l => !l.moeda), moedas = linhas.filter(l => l.moeda);
+  const [originais] = useState(() => linhas);
+  const atuais = new Map(linhas.map(l => [l.id, l]));
+  const mudou = originais.some(l => {
+    const atual = atuais.get(l.id);
+    return !atual || atual.quantidade !== l.quantidade || atual.distribuida !== l.distribuida || atual.baseItemId !== l.baseItemId;
+  });
+  const itens = originais.filter(l => !l.moeda), moedas = originais.filter(l => l.moeda);
   const [emLote, setEmLote] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
   const [partes, setPartes] = useState<Parte[]>(() => itens.map(l => ({ id: novoId(), linhaId: l.id, quantidade: 1, destino: "" })));
   const [opcoes, setOpcoes] = useState<Record<string, Opcoes>>({});
@@ -41,7 +47,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   const alvosDeMoeda = escolhidos ?? personagens.map(p => p.id);
   const pendentes = useRef(new Map<string, string>());
   useEffect(() => { let vivo = true; void (api?.movimentacao?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setEmLote(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
-  const linhaDe = (id: string) => linhas.find(l => l.id === id)!;
+  const linhaDe = (id: string) => originais.find(l => l.id === id)!;
   const usado = (linhaId: string, exceto?: string) => partes.filter(p => p.linhaId === linhaId && p.id !== exceto).reduce((n, p) => n + p.quantidade, 0);
   const teto = (p: Parte) => (linhaDe(p.linhaId).descobertaId ? 1 : Math.max(1, restante(linhaDe(p.linhaId)) - usado(p.linhaId, p.id)));
   const mudar = (id: string, parte: Partial<Parte>) => setPartes(ps => ps.map(p => (p.id === id ? { ...p, ...parte } : p)));
@@ -61,7 +67,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   const semDestino = partes.some(p => !p.destino), faltaBase = itens.some(l => opcoes[l.id]?.faltaBase), semNomeLongo = partes.some(p => opcoes[p.linhaId]?.semNome && p.quantidade > 20);
   const moedaExcedida = moedas.some(l => sobra(l) < 0);
   const unico = emLote || entradas.length <= 1;
-  const ok = entradas.length > 0 && !semDestino && !faltaBase && !semNomeLongo && !moedaExcedida && unico && coleta.pronto && !!cid;
+  const ok = entradas.length > 0 && !semDestino && !faltaBase && !semNomeLongo && !moedaExcedida && unico && !mudou && coleta.pronto && !!cid;
   const unidades = partes.reduce((n, p) => n + (p.destino ? p.quantidade : 0), 0), destinatarios = new Set(entradas.map(e => e.destino)).size;
   const totalMoedas = textoDoTotal((["gp", "sp", "cp"] as const).flatMap(m => { const v = moedas.filter(l => l.moeda === m).reduce((n, l) => n + somaDeMoeda(l), 0); return v ? [{ v, u: m }] : []; }));
   const temMoedas = moedas.length > 0 && entradas.some(e => moedas.some(l => l.id === e.linhaId));
@@ -87,7 +93,8 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
     acoes={<><button type="button" className="btn-secondary" disabled={ocupado} onClick={onFechar}>Cancelar</button>
       <button type="button" className="btn-primary" disabled={!ok || ocupado} onClick={() => void confirmar()}>{ocupado ? "Distribuindo…" : "Confirmar distribuição"}</button></>}>
     <div className="mov-janela">
-      <p className="mov-sub">{subtitulo} · {linhas.length} {linhas.length === 1 ? "selecionada" : "selecionadas"}</p>
+      <p className="mov-sub">{subtitulo} · {originais.length} {originais.length === 1 ? "selecionada" : "selecionadas"}</p>
+      {mudou && <Aviso erro t="O tesouro mudou enquanto a janela estava aberta. Feche e selecione as origens novamente."/>}
       {itens.length > 0 && <>
         <label className="mov-campo">Destinatário geral
           {alvos("", v => { if (v) setPartes(ps => ps.map(p => ({ ...p, destino: v }))); }, "Destinatário geral", "Definir para todos")}</label>
