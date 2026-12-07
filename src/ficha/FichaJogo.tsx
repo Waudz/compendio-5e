@@ -28,6 +28,8 @@ import type { CharacterDraft } from "../rules/character-domain";
 import { useFecharMenu } from "../useFecharMenu";
 import type { TabSpec } from "../workspace";
 import { AbaFicha } from "./AbaFicha";
+import { AbaMagias } from "./AbaMagias";
+import { conjuracaoDaFicha } from "./magiasUI";
 import { CabecalhoFicha, CartaEmbutidaContext, TAMANHO_RETRATO_FICHA } from "./CabecalhoFicha";
 import { historiaComLugares, useLugaresDoPersonagem } from "./lugares";
 import { AbaHabilidades, type FiltroHab } from "./AbaHabilidades";
@@ -42,7 +44,7 @@ import type { ChaveMoeda } from "../moedas/moedas";
 export type AbaId = string;
 import { AcoesDoRegistroContext } from "./acoesDoRegistro";
 import { AbasExtrasContext } from "./abasExtras";
-const ABAS: [AbaId, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ["inventario", "Inventário"], ["identidade", "Identidade"]];
+const ABAS: [AbaId, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ["magias", "Magias"], ["inventario", "Inventário"], ["identidade", "Identidade"]];
 type Memoria = { aba: AbaId; rolagem: Partial<Record<AbaId, number>>; vista: VistaInv; filtro: FiltroInv; filtroHab: FiltroHab };
 const PADRAO: Memoria = { aba: "ficha", rolagem: {}, vista: "lista", filtro: "todos", filtroHab: "todas" };
 const lerMemoria = (chave: string): Memoria => {
@@ -125,7 +127,8 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   };
 
   const extras = useContext(AbasExtrasContext);
-  const abas: [AbaId, string][] = [...(identidade ? ABAS : ABAS.filter(([id]) => id !== "identidade")), ...extras.map((e): [AbaId, string] => [e.id, e.rotulo])];
+  const temMagias = conjuracaoDaFicha({ draft, sheet, stats: base, estado }).tem;
+  const abas: [AbaId, string][] = [...ABAS.filter(([id]) => (identidade || id !== "identidade") && (temMagias || id !== "magias")), ...extras.map((e): [AbaId, string] => [e.id, e.rotulo])];
   const aba: AbaId = abas.some(([id]) => id === mem.aba) ? mem.aba : "ficha";
   const gesto = useGestoAbas(abas.map(([id]) => id), aba, trocarAba);
 
@@ -172,6 +175,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
           <Vida draft={draft} maximo={pvMax} vital={vital}/>
           <Exaustao nivel={estado.exaustao} onNivel={n => onChange(definirExaustao(draft, n))}/>
           <Condicoes ativas={estado.condicoes} semExaustao onAlternar={(nome, ativa) => vital({ tipo: "condicao", nome, ativa })}/>
+          {estado.concentracao && <span className="ficha-etiqueta" title="Concentração ativa">Concentração: {estado.concentracao}</span>}
         </div>
         {defesas.length > 0 && <div className="ficha-defesas">{(Object.keys(ROTULO_DEFESA) as (keyof typeof ROTULO_DEFESA)[]).map(tipo => { const l = [...new Set(defesas.filter(d => d.tipo === tipo).map(d => d.texto))]; return l.length ? <p key={tipo}><span className="ficha-defesas-rotulo">{PLURAL_DEFESA[tipo]}</span>{l.map(t => { const Icone = iconeDeDano(t); return <span key={t} className="ficha-etiqueta"><Icone size={12} aria-hidden="true"/> {t.charAt(0).toLocaleUpperCase("pt-BR") + t.slice(1)}</span>; })}</p> : null; })}</div>}
         <Descansos draft={draft} maximo={pvMax} onChange={onChange} vital={vital}/>
@@ -188,6 +192,8 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
     <div className="ficha-conteudo" data-aba={aba}>
       {aba === "ficha" && <AbaFicha {...propsAba} historia={historiaComLugares(draft.story ?? {}, lugares)}/>}
       {aba === "habilidades" && <AbaHabilidades {...propsAba} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
+      {aba === "magias" && <AbaMagias {...propsAba} podeConceder={podeConceder}/>}
+      {(aba === "habilidades" || aba === "magias") && <Descansos draft={draft} maximo={pvMax} onChange={onChange} vital={vital}/>}
       {aba === "inventario" && <AbaInventario {...propsAba} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>}
       {extras.find(e => e.id === aba)?.conteudo}
       {aba === "identidade" && <><div className="ficha-acoes-encaixe ficha-identidade-acoes" ref={setEncaixe}/><CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider></>}

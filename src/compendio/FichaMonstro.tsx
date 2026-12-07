@@ -13,7 +13,7 @@ import { imagemDoMonstro } from "../ficha/imagensCatalogo";
 import { RetratoQuadrado } from "../RetratoCombate";
 import type { Monstro } from "../catalogue/sistemas/dnd5e-2014/esquemas";
 import { formatarDeslocamento, formatarModificador, formatarND, formatarXP, metros, modificadorDe } from "../catalogue/sistemas/dnd5e-2014/formatar";
-import { FichaDoMonstro, FonteDoMonstro, HabilidadesDoMonstro, linhaDeTipo } from "./DetalheMonstro";
+import { FichaDoMonstro, FonteDoMonstro, HabilidadesDoMonstro, conjuraNoBloco, linhaDeTipo } from "./DetalheMonstro";
 
 export type AbaExtra = { id: "bestiario" | "identidade"; rotulo: string; conteudo: ReactNode };
 type Aba = string;
@@ -28,7 +28,7 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
   memoria: string; terceira: AbaExtra; voltar?: ReactNode; acoes?: ReactNode; onAbrirMagia?: (id: string) => void;
 }) {
   const extras = useContext(AbasExtrasContext), registro = useContext(AcoesDoRegistroContext);
-  const abas: [Aba, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ...(inventario ? [["inventario", "Inventário"] as [Aba, string]] : []), [terceira.id, terceira.rotulo], ...extras.map((e): [Aba, string] => [e.id, e.rotulo])];
+  const abas: [Aba, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ...(conjuraNoBloco(m) ? [["magias", "Magias"] as [Aba, string]] : []), ...(inventario ? [["inventario", "Inventário"] as [Aba, string]] : []), [terceira.id, terceira.rotulo], ...extras.map((e): [Aba, string] => [e.id, e.rotulo])];
   const [encaixe, setEncaixe] = useState<HTMLElement | null>(null);
   const chave = `compendio5e:ficha-criatura:${memoria}`;
   const [aba, setAba] = useState<Aba>(() => { try { const v = sessionStorage.getItem(chave); return abas.find(([a]) => a === v)?.[0] ?? "ficha"; } catch { return "ficha"; } });
@@ -57,7 +57,8 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
     <nav className="ficha-subnav" aria-label="Seções da ficha">{abas.map(([a, rotulo]) => <button key={a} type="button" className={aba === a ? "active" : ""} aria-current={aba === a ? "true" : undefined} onClick={() => trocar(a)}>{rotulo}</button>)}</nav>
     <div className="ficha-conteudo" data-aba={aba} role="region" aria-label={`Detalhes de ${titulo}`}>
       {aba === "ficha" && <div className="ficha-pilha"><FichaDoMonstro monstro={m}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
-      {aba === "habilidades" && <div className="ficha-pilha"><HabilidadesDoMonstro monstro={m} onAbrirMagia={onAbrirMagia}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
+      {aba === "habilidades" && <div className="ficha-pilha"><HabilidadesDoMonstro monstro={m} parte="resto" onAbrirMagia={onAbrirMagia}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
+      {aba === "magias" && <div className="ficha-pilha"><HabilidadesDoMonstro monstro={m} parte="magias" onAbrirMagia={onAbrirMagia}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
       {aba === "inventario" && inventario}
       {extras.find(e => e.id === aba)?.conteudo}
       {aba === terceira.id && <CartaEmbutidaContext.Provider value={encaixe}>{terceira.conteudo}</CartaEmbutidaContext.Provider>}

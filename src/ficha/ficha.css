@@ -385,3 +385,16 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .ficha-pv-temp { font-size:11px; }
 .ficha-numeros .barra-vida { width:100%; max-width:140px; margin-inline:auto; text-align:center; }
 .ficha-controles .condicoes { justify-content:center; }
+
+/* cartão de habilidade unificado e magias */
+.hab-controles { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px 10px; padding:0 10px 8px 36px; font-size:12px; }
+.hab-controles > .hab-info { margin-right:auto; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; min-width:0; }
+.ficha .hab-controles select, .ficha .hab-controles input[type="number"] { width:auto; min-height:30px; margin:0; padding:3px 6px; font-size:12px; }
+.ficha .hab-controles input[type="number"] { width:72px; }
+.hab-controles label.check { display:flex; flex-direction:row; align-items:center; gap:4px; margin:0; }
+.hab-linha.ativa { box-shadow:inset 3px 0 0 var(--accent); }
+.hab-ativa { margin-left:8px; padding:1px 7px; border-radius:99px; border:1px solid var(--accent); font-size:10px; font-weight:700; text-transform:uppercase; }
+.mag-espacos { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+.mag-espacos li { flex:1 1 130px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 8px; border-radius:7px; background:var(--bg); }
+.mag-cabeca { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.hab-controles .row { display:inline-flex; align-items:center; gap:6px; margin:0; }

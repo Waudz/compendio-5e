@@ -124,9 +124,11 @@ describe("ficha de jogo", () => {
     fireEvent.change(ataques.getByLabelText("Dano do ataque"), { target: { value: "1d4+2" } });
     fireEvent.click(ataques.getByRole("button", { name: "Adicionar" }));
     expect(ataques.getByText("Cabeçada")).toBeTruthy();
-    fireEvent.click(within(screen.getByRole("region", { name: "Recursos de classe" })).getByRole("button", { name: /^Usar Retomar o Fôlego/ }));
-    expect(within(screen.getByRole("region", { name: "Recursos de classe" })).getByRole("button", { name: /^Recuperar Retomar o Fôlego/ })).toBeTruthy();
-    expect(screen.queryByRole("region", { name: "Magias" })).toBeNull();   // guerreiro sem magia: sem seção vazia
+    const classe = () => within(screen.getByRole("region", { name: "Habilidades de classe e subclasse" }));
+    fireEvent.click(classe().getByRole("button", { name: "Usar Retomar o Fôlego" }));
+    await waitFor(() => expect(classe().getByRole("button", { name: /^Recuperar Retomar o Fôlego/ })).toBeTruthy());
+    expect(screen.queryByRole("region", { name: "Ações de classe" })).toBeNull(); expect(screen.queryByRole("region", { name: "Recursos de classe" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Magias" })).toBeNull();   // guerreiro sem magia: sem seção vazia
     irPara("Ficha");
     fireEvent.click(screen.getByRole("button", { name: "Adicionar efeito temporário" }));
     fireEvent.change(screen.getByLabelText("Valor do modificador"), { target: { value: "2" } });
@@ -235,7 +237,7 @@ describe("ficha de jogo", () => {
     expect(abaDoGesto("ficha", 100, 0)).toBeNull();
     expect(abaDoGesto("inventario", -100, 0)).toBe("identidade");
     expect(abaDoGesto("identidade", -100, 0)).toBeNull();
-    expect(abaDoGesto("inventario", 100, 10)).toBe("habilidades");
+    expect(abaDoGesto("inventario", 100, 10)).toBe("magias");
     expect(abaDoGesto("ficha", -100, 80)).toBeNull();
   });
 
@@ -493,17 +495,16 @@ describe("habilidades: filtros por ação, favoritos e detalhes sem perder a fic
     // os favoritos ficam no topo, sem precisar de filtro, e são o MESMO dado: gastar num lugar reflete no outro
     const favoritos = within(screen.getByRole("region", { name: "Favoritos" }));
     expect(favoritos.getAllByRole("listitem", { name: /Retomar o Fôlego|Second Wind/ })).toHaveLength(1);
-    expect(screen.getByRole("region", { name: "Favoritos" }).compareDocumentPosition(screen.getByRole("region", { name: "Recursos de classe" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    fireEvent.click(favoritos.getByRole("button", { name: /^Retomar o Fôlego/ }));
-    fireEvent.click(favoritos.getByRole("button", { name: /^Usar Retomar o Fôlego/ }));
-    expect(within(screen.getByRole("region", { name: "Recursos de classe" })).getByRole("button", { name: /^Recuperar Retomar o Fôlego/ })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Favoritos" }).compareDocumentPosition(screen.getByRole("region", { name: "Habilidades de classe e subclasse" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(favoritos.getByRole("button", { name: "Usar Retomar o Fôlego" }));   // sem expandir o cartão
+    expect(within(screen.getByRole("region", { name: "Habilidades de classe e subclasse" })).getByRole("button", { name: /^Recuperar Retomar o Fôlego/ })).toBeTruthy();
     await salvou(() => expect((draftSalvo().play as { favoritos: string[] }).favoritos).toHaveLength(1));
   });
 
   it("a magia abre no segundo grupo de abas e a ficha continua aberta na mesma aba", async () => {
     await semear();
     banco.fichas[0].draft = { ...banco.fichas[0].draft, classId: "wizard", decisions: [{ id: "cantrips", optionIds: ["fire-bolt"] }] };
-    await abrirFicha(); irPara("Habilidades");
+    await abrirFicha(); irPara("Magias");
     const magia = await screen.findByRole("listitem", { name: "Raio de Fogo" });
     expect(magia.textContent).toMatch(/\+\d para atingir/);
     expect(magia.textContent).toMatch(/1d10 de dano/);
@@ -616,5 +617,28 @@ describe("itens: usar, transferir e excluir", () => {
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Descartar" }));
     expect(screen.queryByRole("listitem", { name: nome })).toBeNull();
     await salvou(() => expect(draftSalvo().inventory.some(i => i.id === "corda")).toBe(false));
+  });
+});
+
+describe("habilidades unificadas: um cartão por habilidade e um contador por recurso", () => {
+  const abrirComo = async (classId: string, level: number) => { await semear(); banco.fichas[0].draft = { ...banco.fichas[0].draft, classId, level, decisions: [] }; await abrirFicha(); irPara("Habilidades"); };
+  const classe = () => within(screen.getByRole("region", { name: "Habilidades de classe e subclasse" }));
+
+  it("Fúria: ativa e encerra no próprio cartão, sem devolver o uso", async () => {
+    await abrirComo("barbarian", 1);
+    expect(classe().getAllByRole("listitem", { name: "Fúria" })).toHaveLength(1);
+    fireEvent.click(classe().getByRole("button", { name: "Usar Fúria" }));
+    fireEvent.click(await classe().findByRole("button", { name: "Usar Encerrar Fúria" }));
+    await salvou(() => expect(draftSalvo()).toMatchObject({ spentResources: { rageCount: 1 }, play: { furia: false } }));
+  });
+
+  it("Ki: um contador só; favoritar uma habilidade não favorita as outras", async () => {
+    await abrirComo("monk", 2);
+    expect(classe().getAllByRole("group", { name: /^Usos de .*: 2 de 2$/ })).toHaveLength(1);
+    fireEvent.click(within(classe().getByRole("listitem", { name: "Rajada de Golpes" })).getByRole("button", { name: /^Favoritar/ }));
+    const favoritos = within(await screen.findByRole("region", { name: "Favoritos" }));
+    expect(favoritos.getAllByRole("listitem")).toHaveLength(1);
+    fireEvent.click(favoritos.getByRole("button", { name: "Usar Rajada de Golpes" }));
+    await waitFor(() => expect(screen.getAllByRole("group", { name: /^Usos de .*: 1 de 2$/ })).toHaveLength(2));   // favoritos e seção
   });
 });

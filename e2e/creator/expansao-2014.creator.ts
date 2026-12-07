@@ -113,7 +113,7 @@ test('SRD 2014: Maga completa escolhas, origem, equipamento e reabre sem perder 
   await expectNoHorizontalOverflow(page);
   await expectInsidePanel(page);
   await salvarParaFicha(page);
-  await abaDaFicha(page, 'Habilidades').click();
+  await abaDaFicha(page, 'Magias').click();
   const conjuracao = page.getByRole('region', { name: 'Conjuração', exact: true });
   await expect(conjuracao.getByRole('list', { name: 'Atributo, CD e ataque' })).toContainText(/INT\s*CD\s*13\s*Ataque/);
   await page.reload();

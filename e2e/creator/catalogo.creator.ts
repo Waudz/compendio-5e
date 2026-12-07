@@ -15,7 +15,7 @@ test('Compêndio: link da conjuração do monstro abre a magia, a ficha continua
   await expect(ficha).toBeVisible(); await expectNoHorizontalOverflow(page);
   // tudo em português e com o aviso de tradução por IA
   await expect(ficha.getByText(/ainda sem revisão humana/)).toBeVisible();
-  await page.getByRole('navigation', { name: 'Seções da ficha' }).getByRole('button', { name: 'Habilidades', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Seções da ficha' }).getByRole('button', { name: 'Magias', exact: true }).click();
   await expectNoHorizontalOverflow(page);
   // o cartão de Conjuração é o mesmo da ficha de personagem: expande para mostrar o texto e os links das magias
   await ficha.getByRole('button', { name: /Conjuração/ }).first().click();

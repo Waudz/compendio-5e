@@ -79,7 +79,11 @@ export function FichaDoMonstro({ monstro: m }: { monstro: Monstro }) {
 }
 
 /** Aba "Habilidades": características, ações por grupo e formas alternativas. */
-export function HabilidadesDoMonstro({ monstro: m, onAbrirMagia }: { monstro: Monstro; onAbrirMagia?: (id: string) => void }) {
+/** Traços de conjuração (normal ou inata): é o que o bloco de estatísticas mostra na aba Magias. */
+export const conjuraNoBloco = (m: Monstro) => m.tracos.some(t => /conjura/i.test(t.n));
+export function HabilidadesDoMonstro({ monstro, onAbrirMagia, parte }: { monstro: Monstro; onAbrirMagia?: (id: string) => void; /** Na ficha em abas, a conjuração fica separada. */ parte?: "magias" | "resto" }) {
+  const daParte = (t: Monstro["tracos"][number]) => !parte || /conjura/i.test(t.n) === (parte === "magias");
+  const m = { ...monstro, tracos: monstro.tracos.filter(daParte), acoes: parte === "magias" ? [] : monstro.acoes, formas: parte === "magias" ? undefined : monstro.formas };
   return <>
     {m.tracos.length > 0 && <section aria-label="Características" className="ficha-bloco cat-texto"><h2>Características</h2><ul className="hab-lista">{m.tracos.map((t, i) => <Habilidade key={i} h={t} onAbrirMagia={onAbrirMagia} acao="passiva"/>)}</ul></section>}
     {GRUPOS.map(g => { const lista = m.acoes.filter(a => (a.grupo ?? "ACTION") === g); return lista.length === 0 ? null :
