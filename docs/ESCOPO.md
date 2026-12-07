@@ -151,4 +151,10 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 
 **Segundo lote (07/12)**: estilo base para botões, `.link`, `.icon-btn`, checkboxes e radios (`src/style.css`); "Começar equipado" em cartões com CA e mãos; a ferramenta escolhida na origem entra no inventário; configurações do criador em blocos recolhíveis; estilos de luta com descrição. Os quadrados azuis das capturas são a imagem de teste do E2E; o aviso de armazenamento experimental só aparece sem servidor.
 
-**Pendente do pedido de 07/12** (não feito ou não conferido): distribuição direta da melhoria de atributo (layout 5); compra de pontos em cartões (layout 7); cabeçalho compacto da ficha e rolagem em aparelho (layout 10); condições/exaustão (layout 11); organização da aba Magias; efeitos de Arma Sagrada; inventário; galeria em janela (layout 21) e imagens piscando; notificações (layout 22) a conferir; Iniciativa, Encontros, recipientes e tesouro (layouts 16 a 19, base já existente, não comparada tela a tela); Anotações com referências (layout 20) a conferir dentro do editor; navegação/Enciclopédia. A simulação completa na ficha salva (paladino, bárbaro, Arquearia, conjurador) não foi feita pela interface. Teste intermitente: `persistenciaServidor` "cria, salva e reabre".
+**Terceiro lote (07/12)**: melhoria de atributo por pontos e compra de pontos em cartões; abas fixas no celular; Arma Sagrada nos ataques; favoritas só na aba própria; concentração compacta; ficha salva não recebe equipamento inicial sozinha; galeria do item em grade (janela própria) e imagens de itens sem piscar; distribuição de tesouro abre com todos os personagens marcados.
+
+**Simulado com dados na demonstração**: encontro com 3 goblins e baú, envio à Iniciativa, distribuição de moedas, anotação com referência clicável, galeria com duas imagens.
+
+**Falta validar à mão, numa campanha de teste** (a demonstração não imita o servidor): moedas e itens distribuídos aparecendo no inventário dos personagens; aparência do exemplar após transferência e comércio (conferida só no código, migração 0035); layouts no aparelho real.
+
+**Não conferido**: simulação encadeada de paladino, bárbaro, arqueiro e conjurador numa mesma ficha salva; NPC e tesouro geral dentro do encontro simulado; comparação tela a tela dos layouts 16 a 19.
