@@ -1,4 +1,5 @@
 import './personagens-2014.css';
+import { DistribuirAtributos, ehMelhoriaDeAtributo } from './DistribuirAtributos';
 import { SecaoRecolhivel } from '../ui/SecaoRecolhivel';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useId, useState } from 'react';
@@ -170,7 +171,9 @@ export function Choice({
   const set = (ids: string[]) => onChange(decide2014(draft, choice.id, ids));
   const corpo = (
     <>
-      {choice.count === 1 && choice.options.every((o) => o.id.includes('fighting-style')) ? (
+      {ehMelhoriaDeAtributo(choice) ? (
+        <DistribuirAtributos draft={draft} choice={choice} onChange={onChange} />
+      ) : choice.count === 1 && choice.options.every((o) => o.id.includes('fighting-style')) ? (
         <div className="opcoes-descritas" role="radiogroup" aria-label={choice.name}>
           {choice.options.map((o) => (
             <label key={o.id} className={selected[0] === o.id ? 'marcada' : ''}>

@@ -264,6 +264,7 @@ describe("ficha de jogo", () => {
     if (confirmar.disabled) {
       fireEvent.click(passos().getByRole("button", { name: /^Características e escolhas/ }));
       for (const escolha of screen.queryAllByRole("combobox")) { const s = escolha as HTMLSelectElement; if (!s.value && s.options.length > 1) fireEvent.change(s, { target: { value: [...s.options].find(o => o.value && !o.disabled)!.value } }); }
+      for (let i = 0; i < 2; i++) { const mais = screen.queryByRole("button", { name: "Somar ponto em Força" }); if (mais && !(mais as HTMLButtonElement).disabled) fireEvent.click(mais); }   // melhoria de atributo do 4º nível
       fireEvent.click(passos().getByRole("button", { name: /^Revisão/ }));
     }
     fireEvent.click(screen.getByRole("button", { name: /^Confirmar nível 4/ }));

@@ -8,7 +8,7 @@ import { srdItem } from "../catalogue/srd-2014-items";
 import { MolduraAtributo, SeloNivel } from "../dnd/elementos";
 import "../dnd/dnd.css";
 import { entregarNasAtivas, type ChaveMoeda } from "../moedas/moedas";
-import { ABILITY_ORDER, POINT_BUY_BUDGET, pointBuySpent } from "../rules/ability-generation-2014";
+import { ABILITY_ORDER, POINT_BUY_BUDGET, POINT_BUY_COSTS, pointBuySpent } from "../rules/ability-generation-2014";
 import type { CharacterDraft, CharacterSheet } from "../rules/character-domain";
 import { publicIdentityCard, type PublicIdentity, type SheetPublicSource } from "../rules/public-identity";
 import { CartoesDeEscolha, Etapas, type EtapaInfo } from "../ui/Etapas";
@@ -112,7 +112,6 @@ function EtapaRaca({ draft, onChange }: PropsAssistente) {
     {erro && <p role="alert" className="notice err">{erro}</p>}
     <CartoesDeEscolha rotulo="Raça" valor={falta(draft, "raca") ? "" : draft.raceId} onEscolher={trocar} opcoes={races2014.map(r => { const Icone = iconeDaRaca(r.id); return { id: r.id, nome: r.name, resumo: RACA_VISUAL[r.id]?.resumo ?? "", selo: numerosDaRaca(r.id), icone: <Icone size={20}/> }; })}/>
     {!falta(draft, "raca") && <section className="etapa-detalhes" aria-label={`Detalhes: ${label2014(draft.raceId)}`}>
-      <h3>{label2014(draft.raceId)}</h3>
       <Escolhas draft={draft} onChange={onChange} etapa="raca"/>
       <div className="etapa-tracos">{raceTraits2014(draft).map(t => <details key={t.index}><summary>{t.name}</summary><p className="ficha-texto">{t.desc.join("\n\n")}</p></details>)}</div>
     </section>}
@@ -143,21 +142,20 @@ function EtapaClasse(p: PropsAssistente) {
       <p>As escolhas de {label2014(draft.classId)}, os recursos e as rolagens de PV são reiniciados. Nome, atributos, raça, origem e inventário continuam.</p>
     </Modal>}
     {!falta(draft, "classe") && <section className="etapa-detalhes" aria-label={`Detalhes: ${label2014(draft.classId)}`}>
-      <h3>{label2014(draft.classId)}</h3>
       <div className="etapa-nivel">
         <label>Nível<select aria-label="Nível" value={draft.level} onChange={e => p.onNivel(Number(e.target.value))}>{Array.from({ length: 20 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}</select></label>
         <label>PV a cada nível<select aria-label="Ganho de PV por nível" value={draft.hpRolls ? "rolled" : "fixed"} onChange={e => onChange(hpMode2014(draft, e.target.value === "rolled"))}><option value="fixed">Valor fixo (média do d{dado})</option><option value="rolled">Rolagens informadas</option></select></label>
         <p className="muted">PV máximo: <strong>{sheet.maxHp}</strong></p>
       </div>
       {draft.hpRolls && <RolagensDePV draft={draft} onChange={onChange}/>}
-      <p className="muted">Testes de resistência e proficiências: {statisticaDeClasse(draft)}</p>
+      <dl className="classe-resumo"><dt>Salvaguardas</dt><dd>{proficienciasDaClasse(draft, true)}</dd><dt>Proficiências</dt><dd>{proficienciasDaClasse(draft, false)}</dd></dl>
       <Escolhas draft={draft} onChange={onChange} etapa="classe"/>
       {sheet.features.some(id => featureDescription2014(id)) && <details><summary>Características da classe até o nível {draft.level}</summary>{sheet.features.filter(id => featureDescription2014(id)).map(id => <details key={id}><summary>{label2014(id)}</summary><p className="ficha-texto">{featureDescription2014(id)}</p></details>)}</details>}
       {automaticSpells2014(draft).length > 0 && <p className="muted">Magias concedidas pela raça ou subclasse (não contam no preparo): {automaticSpells2014(draft).map(m => m.name).join(", ")}.</p>}
     </section>}
   </>;
 }
-const statisticaDeClasse = (d: CharacterDraft) => class2014(d).effects.filter(e => e.type === "proficiency").map(e => proficiencyLabel2014(`${e.category}: ${e.target}`)).join(", ") || "nenhuma";
+const proficienciasDaClasse = (d: CharacterDraft, salvaguardas: boolean) => class2014(d).effects.flatMap(e => e.type === "proficiency" && (e.category === "save") === salvaguardas ? [proficiencyLabel2014(`${e.category}: ${e.target}`).replace(/^Resistência: /, "")] : []).join(", ") || "nenhuma";
 
 export function RolagensDePV({ draft, onChange, niveis }: { draft: CharacterDraft; onChange: (d: CharacterDraft) => void; niveis?: number[] }) {
   const dado = class2014(draft).data.hitDie;
@@ -209,6 +207,7 @@ function EtapaAtributos({ draft, sheet, metodo, onMetodo, onAtributo, erroAtribu
     <div className="etapa-nivel">
       <label>Método<select aria-label="Método de atributos" value={metodo} onChange={e => onMetodo(e.target.value as MetodoAtributos)}><option value="point-buy">Compra de pontos (27)</option><option value="standard-array">Matriz padrão</option><option value="manual">Rolagens manuais (3–18)</option>{metodo === "preserved" && <option value="preserved">Valores preservados da ficha</option>}</select></label>
       {metodo === "point-buy" && <p className="muted" role="status">Pontos disponíveis: <strong>{POINT_BUY_BUDGET - gastos}</strong> de {POINT_BUY_BUDGET}</p>}
+      {metodo === "point-buy" && <><progress className="pontos-barra" aria-hidden="true" max={POINT_BUY_BUDGET} value={POINT_BUY_BUDGET - gastos}/><button type="button" className="link" disabled={!gastos} onClick={() => onMetodo("point-buy")}>Redefinir</button></>}
       {metodo === "manual" && <p className="muted">Role 4d6, descarte o menor e informe a soma dos três.</p>}
       {metodo === "preserved" && <p role="note" className="muted">Os atributos desta ficha foram preservados. Escolha outro método só para redistribuí-los.</p>}
     </div>
@@ -216,6 +215,7 @@ function EtapaAtributos({ draft, sheet, metodo, onMetodo, onAtributo, erroAtribu
       const base = draft.baseAbilities[a], total = sheet.abilities[a];
       return <MolduraAtributo key={a} nome={rotuloAtributo(a)} valor={total} modificador={Math.floor((total - 10) / 2)} nota={total !== base ? `${base} + ${total - base} de bônus` : undefined}
         controles={<span className="etapa-atributo-controle">
+          {metodo === "point-buy" && <small className="etapa-atributo-custo">Custo {POINT_BUY_COSTS[base] ?? 0} pt</small>}
           {metodo === "point-buy" && <button type="button" className="btn-secondary" aria-label={"− Diminuir " + rotuloAtributo(a)} disabled={base <= 8} onClick={() => onAtributo(a, base - 1)}>−</button>}
           {metodo === "manual" ? <input type="number" aria-label={"Atributo " + a} min={3} max={18} value={base} onChange={e => onAtributo(a, Number(e.target.value))}/>
             : <select aria-label={"Atributo " + a} disabled={metodo === "preserved"} value={base} onChange={e => onAtributo(a, Number(e.target.value))}>{(metodo === "preserved" ? [base] : metodo === "standard-array" ? [15, 14, 13, 12, 10, 8] : [8, 9, 10, 11, 12, 13, 14, 15]).map(v => <option key={v} value={v}>{v}</option>)}</select>}
