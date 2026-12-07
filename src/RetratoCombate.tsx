@@ -8,6 +8,10 @@ import { VisualizadorImagem } from "./imagem/VisualizadorImagem";
 
 export type TipoRetrato = "personagem" | "npc" | "monstro" | "avulso";
 
+/** Endereços temporários já assinados (valem 1 h): reaproveitá-los evita o ícone piscar a cada vez que o retrato volta à tela. */
+const assinados = new WeakMap<object, Map<string, { url: string; ate: number }>>();
+const doCache = (capa: object | null | undefined, caminho: string | null) => { const c = capa && caminho ? assinados.get(capa)?.get(caminho) : undefined; return c && c.ate > Date.now() ? c.url : null; };
+
 /** Retrato enviado (`storage:<campanha>/<arquivo>`) vira um endereço temporário; os demais valores passam como estão. O enquadramento
  *  que viaja no fim da referência é preservado. */
 export function useEnderecoDaImagem(src: string | null | undefined): string | null {
@@ -16,12 +20,17 @@ export function useEnderecoDaImagem(src: string | null | undefined): string | nu
   const guardado = partes ? partes.base.slice("storage:".length) : null;
   const [assinado, setAssinado] = useState<{ de: string; url: string } | null>(null);
   useEffect(() => {
-    if (!guardado || !capa) return;
+    if (!guardado || !capa || doCache(capa, guardado)) return;
     let vivo = true;
-    void capa.urlDe(guardado).then(r => { if (vivo && r.ok) setAssinado({ de: guardado, url: r.data }); }, () => { /* sem acesso: fica o ícone padrão */ });
+    void capa.urlDe(guardado).then(r => {
+      if (!r.ok) return;
+      const mapa = assinados.get(capa) ?? new Map(); assinados.set(capa, mapa.set(guardado, { url: r.data, ate: Date.now() + 50 * 60_000 }));
+      if (vivo) setAssinado({ de: guardado, url: r.data });
+    }, () => { /* sem acesso: fica o ícone padrão */ });
     return () => { vivo = false; };
   }, [guardado, capa]);
-  if (guardado) return assinado?.de === guardado ? juntar(assinado.url, partes!.enquadramento) : null;
+  const pronto = doCache(capa, guardado) ?? (assinado?.de === guardado ? assinado.url : null);
+  if (guardado) return pronto ? juntar(pronto, partes!.enquadramento) : null;
   return src ?? null;
 }
 

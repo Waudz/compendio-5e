@@ -39,7 +39,7 @@ export const LIMITE_IMAGEM_PADRAO = 400000;
 /** Reduz a imagem no próprio aparelho: a configuração da campanha guarda só uma versão pequena. */
 export async function reduzir(arquivo: File): Promise<string> {
   if (!/^image\/(png|jpeg|webp)$/.test(arquivo.type) || !arquivo.size || arquivo.size > 5242880) throw Error('Use JPEG, PNG ou WebP de até 5 MiB.');
-  const bitmap = await createImageBitmap(arquivo);
+  const bitmap = await createImageBitmap(arquivo).catch(() => { throw Error('Não foi possível abrir a imagem. O arquivo pode estar corrompido.'); });
   for (const lado of [512, 384, 256]) {
     const escala = Math.min(1, lado / Math.max(bitmap.width, bitmap.height));
     const tela = document.createElement('canvas');
