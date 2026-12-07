@@ -183,9 +183,8 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  // a origem do clique não muda a consulta: mestre e dono sempre veem a ficha (com a aba Identidade); os demais, a identidade autorizada
  if(podeFicha&&p&&p.situacao!=='compendio')return naJanela(<Suspense fallback={<div className="content"><p role="status">Carregando ficha…</p></div>}><FichaDaConsulta id={id} onOpenContent={onOpenContent}/></Suspense>);
  const carta=!p||!visto?<Aviso t={error??'Identidade indisponível nesta campanha.'}/>:<Carta trilha={p.situacao==='npc'?'Personagens / NPC':p.situacao?'Personagens':'Personagens / Aventureiro'} nome={visto.nome} alcunha={visto.alcunha} rotulo={`Identidade pública de ${visto.nome}`}
-   linha={card?.race} imagem={<RetratoQuadrado src={card?card.imageUrl:p.retratoUrl} tipo="personagem" tamanho={128} ampliar={visto.nome}/>}
+   linha={[card?.race,jogador(atual?.owner)&&`Jogador: ${jogador(atual?.owner)}`].filter(Boolean).join(' · ')||undefined} imagem={<RetratoQuadrado src={card?card.imageUrl:p.retratoUrl} tipo="personagem" tamanho={128} ampliar={visto.nome}/>}
    acoes={gerencia||(active?.role==='mestre'&&bancoDeNpcs&&!previa)?<>{active?.role==='mestre'&&bancoDeNpcs&&<ControleVital noteId={id} acoes={gerencia?[{rotulo:"Gerenciar personagem",icone:Pencil,acao:()=>ciclo.gerenciar(id)}]:[]}/>}{gerencia&&!bancoDeNpcs&&<MenuDeAcoes rotulo="Ações da identidade" acoes={[{rotulo:"Gerenciar personagem",icone:Pencil,acao:()=>ciclo.gerenciar(id)}]}/>}</>:undefined}>
-   {jogador(atual?.owner)&&<p className="muted">Jogador: {jogador(atual?.owner)}</p>}
    <FatosCarta fatos={fatos}/>
    {card&&!podeFicha&&<ConsultaIdentidade historia={{ocupacao:card.occupation,naturalidade:card.birthplace,residencia:card.residence}}/>}
    {descricao&&<p className="cd-texto">{descricao}</p>}
