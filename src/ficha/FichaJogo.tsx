@@ -229,7 +229,7 @@ function Condicoes({ draft, vital, onChange }: { draft: CharacterDraft; vital: (
 function Exaustao({ draft, onChange }: { draft: CharacterDraft; onChange: (d: CharacterDraft) => void }) {
   const nivel = lerEstadoJogo(draft).exaustao, [aberto, setAberto] = useState(false);
   return <span className="ficha-exaustao">
-    <button type="button" className={"ficha-temp-botao" + (nivel > 0 ? " ativa" : "")} aria-expanded={aberto} aria-label={`Exaustão nível ${nivel}`} onClick={() => setAberto(a => !a)}>Exaustão {nivel}</button>
+    <button type="button" className={"ficha-temp-botao" + (nivel > 0 ? " ativa" : "")} aria-expanded={aberto} aria-label={`Exaustão ${nivel}: ajustar nível`} onClick={() => setAberto(a => !a)}>Exaustão {nivel}</button>
     {aberto && <span className="row" role="group" aria-label="Níveis de exaustão">
       <button type="button" className="ficha-passo" aria-label="Reduzir exaustão" disabled={nivel === 0} onClick={() => onChange(definirExaustao(draft, nivel - 1))}>−</button>
       <button type="button" className="ficha-passo" aria-label="Aumentar exaustão" disabled={nivel === 6} onClick={() => onChange(definirExaustao(draft, nivel + 1))}>+</button>
