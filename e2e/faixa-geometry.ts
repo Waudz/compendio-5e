@@ -11,13 +11,11 @@ export async function expectFaixaGeometry(page: Page) {
     const large = getComputedStyle(el).getPropertyValue('--faixa-retrato').trim() === '80px';
     const sizes = cards.map(c => c.querySelector('.retrato-q')!.getBoundingClientRect());
     return {
-      // a faixa é rolável: sem excesso a sequência fica centralizada; com excesso o turno atual rola para dentro da vista (no centro, salvo nas pontas)
-      centered: el.scrollWidth <= el.clientWidth + 1
-        ? Math.abs((cards[0].getBoundingClientRect().left + cards[cards.length - 1].getBoundingClientRect().right) / 2 - bounds.left - bounds.width / 2) < 1
-        : portrait.left >= bounds.left - 1 && portrait.right <= bounds.right + 1,
+      // carrossel circular: o turno atual está sempre no centro
+      centered: Math.abs(portrait.left + portrait.width / 2 - bounds.left - bounds.width / 2) < 1,
       size: Math.abs(portrait.width - (large ? 96 : 72)) < 1,
       normal: sizes.every((r, i) => cards[i] === active || Math.abs(r.width - (large ? 80 : 60)) < 1),
-      separated: sizes.every((r, i) => i === 0 || r.left - sizes[i - 1].right >= 6),
+      separated: [...sizes].sort((a, b) => a.left - b.left).every((r, i, l) => i === 0 || r.left - l[i - 1].right >= 6),
       contained: sizes.every(r => r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1),
       text: cards.every(c => parseFloat(getComputedStyle(c.querySelector('small')!).fontSize) >= 12 && parseFloat(getComputedStyle(c.querySelector(':scope > span:last-child')!).fontSize) >= 14),
     };
