@@ -31,7 +31,8 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
   const abas: [Aba, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ...(conjuraNoBloco(m) ? [["magias", "Magias"] as [Aba, string]] : []), ...(inventario ? [["inventario", "Inventário"] as [Aba, string]] : []), [terceira.id, terceira.rotulo], ...extras.map((e): [Aba, string] => [e.id, e.rotulo])];
   const [encaixe, setEncaixe] = useState<HTMLElement | null>(null);
   const chave = `compendio5e:ficha-criatura:${memoria}`;
-  const [aba, setAba] = useState<Aba>(() => { try { const v = sessionStorage.getItem(chave); return abas.find(([a]) => a === v)?.[0] ?? "ficha"; } catch { return "ficha"; } });
+  const [escolhida, setAba] = useState<Aba>(() => { try { const v = sessionStorage.getItem(chave); return abas.find(([a]) => a === v)?.[0] ?? "ficha"; } catch { return "ficha"; } });
+  const aba: Aba = abas.some(([a]) => a === escolhida) ? escolhida : "ficha";   // a aba aberta pode deixar de existir
   const trocar = (a: Aba) => { setAba(a); try { sessionStorage.setItem(chave, a); } catch { /* só não lembra */ } };
   const gesto = useGestoAbas(abas.map(([a]) => a), aba, trocar);
   const titulo = nome ?? m.nome;
