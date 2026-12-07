@@ -1,3 +1,4 @@
+import { nivelNaClasse } from "../criador/classes-do-personagem";
 // Consumo e transferência de itens em funções puras: o espelho das funções do banco (`usar_consumivel` e `transferir_item`, migração 0014),
 // usado pelo armazenamento local e pela API em memória. Tudo ou nada: em erro, nenhuma ficha muda.
 import type { CharacterDraft, InventoryEntry } from "../rules/character-domain";
@@ -6,8 +7,8 @@ import { aplicarAcao, comVitais, vitaisDoDraft } from "../vitais/vitais";
 import { comEstado, lerEstadoJogo, MAX_CONCEDIDOS, MAX_HISTORICO } from "./estadoJogo";
 
 const falha = (erro: string) => ({ ok: false as const, erro });
-const comMovimento = (d: CharacterDraft, texto: string, itemId: string, agora: Date) =>
-  comEstado(d, { historico: [{ em: agora.toISOString(), texto, itemId }, ...lerEstadoJogo(d).historico].slice(0, MAX_HISTORICO) });
+const comMovimento = (d: CharacterDraft, texto: string, itemId: string | undefined, agora: Date) =>
+  comEstado(d, { historico: [{ em: agora.toISOString(), texto, ...(itemId ? { itemId } : {}) }, ...lerEstadoJogo(d).historico].slice(0, MAX_HISTORICO) });
 const trocar = (d: CharacterDraft, id: string, novo: InventoryEntry | null): CharacterDraft => ({ ...d, inventory: d.inventory.flatMap(i => (i.id !== id ? [i] : novo ? [novo] : [])) });
 
 export function consumirItem(draft: CharacterDraft, instancia: string, cura: number, maximo: number, agora = new Date()): { ok: true; draft: CharacterDraft } | { ok: false; erro: string } {
@@ -36,6 +37,23 @@ export function curarOutro(origem: CharacterDraft, alvo: CharacterDraft, instanc
   return { ok: true, origem: comMovimento(semItem, `Usou {item} em ${nomeAlvo}`, item.itemId, agora),
     destino: comMovimento(comVitais(alvo, depois), `Recebeu cura de ${nomeOrigem} ({item}): +${depois.pv - antes.pv} PV`, item.itemId, agora) };
 }
+export type ModoDasMaos = "curar" | "neutralizar";
+/** Cura pelas Mãos em outro personagem (a mesma regra da função curar_com_maos): no alvo mudam só os PV e o histórico. */
+export function curarComMaosEmOutro(origem: CharacterDraft, alvo: CharacterDraft, pontos: number, modo: ModoDasMaos, nomeAlvo: string, nomeOrigem: string, agora = new Date()):
+  { ok: true; origem: CharacterDraft; destino: CharacterDraft } | { ok: false; erro: string } {
+  const gasto = origem.spentResources["lay-on-hands"] ?? 0, reserva = 5 * nivelNaClasse(origem, "paladin");
+  if (!Number.isSafeInteger(pontos) || pontos < 1 || (modo === "neutralizar" && pontos !== 5)) return falha("Operação inválida. Nada foi alterado.");
+  if (pontos > reserva - gasto) return falha(`A reserva tem só ${Math.max(0, reserva - gasto)} pontos. Nada foi alterado.`);
+  const antes = vitaisDoDraft(alvo);
+  if (antes.morte.falhas >= 3) return falha("Este personagem está morto: a cura não o traz de volta. Nada foi alterado.");
+  if (modo === "curar" && !alvo.pvMaximo) return falha(ERRO_MAXIMO_DO_ALVO);
+  const depois = modo === "curar" ? aplicarAcao(antes, { tipo: "cura", valor: pontos, maximo: alvo.pvMaximo! }) : antes;
+  const texto = modo === "curar" ? `Cura pelas Mãos: ${pontos} pontos` : "Cura pelas Mãos: neutralizou veneno ou doença (5 pontos)";
+  const paga = { ...origem, spentResources: { ...origem.spentResources, "lay-on-hands": gasto + pontos } };
+  return { ok: true, origem: comMovimento(paga, `${texto} em ${nomeAlvo}`, undefined, agora),
+    destino: comMovimento(modo === "curar" ? comVitais(alvo, depois) : alvo, modo === "curar" ? `Recebeu Cura pelas Mãos de ${nomeOrigem}: +${depois.pv - antes.pv} PV` : `${nomeOrigem} neutralizou um veneno ou doença com Cura pelas Mãos`, undefined, agora) };
+}
+
 export const ERRO_MAXIMO_DO_ALVO = "O PV máximo desse personagem ainda não está registrado. Quem o controla precisa abrir a ficha uma vez. Nada foi alterado.";
 
 export function transferirEntre(origem: CharacterDraft, destino: CharacterDraft, instancia: string, quantidade: number, nomeDestino: string, novoId: () => string, agora = new Date()):

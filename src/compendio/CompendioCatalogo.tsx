@@ -59,13 +59,12 @@ export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVolt
  const ativos=Object.values(filters).filter(v=>v!==''&&v!==false).length;
  return <div className="content cd-page compendio cat"><CabecalhoCategoria title={cat.id==='monstros'?'Bestiário':cat.rotulo} onBack={onVoltar??(()=>onOpenContent({kind:'secao',ref:'compendio'}))} actions={tipo&&active?.role==='mestre'&&!definicoes.indisponivel&&knowledge.api?.saveDefinition?<CriarDefinicao kind={tipo} onOpenContent={onOpenContent}/>:undefined}/>
  {categoriaInicial==='classes'&&<div className="cd-filters" role="group" aria-label="Categorias de classe">{['classes','subclasses'].map(id=><button key={id} aria-pressed={catId===id} onClick={()=>{setCatId(id);setQuery('');setFilters({});setOrder('');setLimit(PAGINA);}}>{id==='classes'?'Classes':'Subclasses'}</button>)}</div>}
- {cat.id==='talentos'&&<p className="muted">Características do SRD utilizadas pelo motor. Esta consulta não é um catálogo completo de talentos de suplementos.</p>}
+ {cat.id==='talentos'&&<p className="muted">Esta consulta não é um catálogo completo de talentos de suplementos.</p>}
  <FerramentasCategoria searchLabel="Pesquisar no Compêndio" query={query} onQuery={pesquisar} view={view} onView={setView} order={order} onOrder={setOrder} filters={filtraSaber?<FiltroConhecimento value={saber} onChange={v=>{setSaber(v);setLimit(PAGINA);}}/>:undefined} sortOptions={[{value:'',label:query?'Relevância':'Padrão'},...cat.ordenacoes.map(x=>({value:x.id,label:x.rotulo}))]}/>
  <details className="cat-filtros"><summary>Filtros{ativos>0?` (${ativos} ativo${ativos>1?'s':''})`:''}</summary><div className="cat-filtros-grade">{cat.filtros.map(f=>f.tipo==='selecao'?<label key={f.id}>{f.rotulo}<select aria-label={'Filtrar por '+f.rotulo.toLocaleLowerCase('pt-BR')} value={String(filters[f.id]??'')} onChange={e=>{setFilters(v=>({...v,[f.id]:e.target.value}));setLimit(PAGINA);}}><option value="">Todos</option>{f.opcoes.map(o=><option key={o.valor} value={o.valor}>{o.rotulo}</option>)}</select></label>:<label key={f.id}><input type="checkbox" checked={!!filters[f.id]} onChange={e=>{setFilters(v=>({...v,[f.id]:e.target.checked}));setLimit(PAGINA);}}/>{f.rotulo}</label>)}</div>{ativos>0&&<button type="button" className="btn-secondary" onClick={()=>{setFilters({});setLimit(PAGINA);}}>Limpar filtros</button>}</details>
  {!index&&!error&&<EsqueletoLista rotulo={cat.rotulo} visao={view}/>} {error&&<Aviso erro t={error} onRetry={()=>setRetry(v=>v+1)}/>}
  {index&&<><p role="status" className="muted">{total} {total===1?'resultado':'resultados'}{total>limit?` (mostrando ${limit})`:''}</p>{!total&&<p data-testid="compendio-vazio" className="muted">Nada encontrado. Tente outro termo ou limpe os filtros.</p>}<CartoesCategoria extrasDe={cat.id==='monstros'?r=>acoesDe({titulo:r.title,entry:r.entry,criatura:r.entry?undefined:r.id}):undefined} rows={rows} view={view} onOpen={abrirConsulta} onFicha={onOpenContent} listLabel="Resultados do Compêndio"/>{total>limit&&<button className="btn-secondary" onClick={()=>setLimit(v=>v+PAGINA)}>Mostrar mais</button>}</>}
- {falha&&<p role="alert" className="notice err">{falha}</p>}{janelas}
- <p className="muted fonte">SRD 5.1 (2014) · CC BY 4.0</p></div>;
+ {falha&&<p role="alert" className="notice err">{falha}</p>}{janelas}</div>;
 }
 export function Detalhe({ cat, item }: { cat: Qualquer; item: unknown }) {
   const nome = cat.nomeDe(item);
@@ -76,7 +75,7 @@ export function Detalhe({ cat, item }: { cat: Qualquer; item: unknown }) {
     >
       {["origens", "talentos", "regras"].includes(cat.id) && (
         <>
-          <p className="muted">{cat.subtituloDe(item)}</p>
+          {cat.subtituloDe(item) && <p className="muted">{cat.subtituloDe(item)}</p>}
           <p style={{ whiteSpace: "pre-line" }}>
             {(item as ConsultaRegra).texto}
           </p>
@@ -84,7 +83,7 @@ export function Detalhe({ cat, item }: { cat: Qualquer; item: unknown }) {
       )}
       {["racas", "classes", "subclasses"].includes(cat.id) && (
         <div className="cat-regras-detalhe">
-          <p className="muted">{cat.subtituloDe(item)}</p>
+          {cat.subtituloDe(item) && <p className="muted">{cat.subtituloDe(item)}</p>}
           {cat.id === "racas" && (
             <>
               <h2>Características</h2>
@@ -131,7 +130,7 @@ export function Detalhe({ cat, item }: { cat: Qualquer; item: unknown }) {
             <p>{(item as { descricao: string }).descricao}</p>
           )}
           <p className="muted">
-            Dados do SRD 5.1 (2014). Alguns nomes técnicos ainda estão no idioma
+            Alguns nomes técnicos ainda estão no idioma
             original.
           </p>
         </div>

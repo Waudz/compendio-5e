@@ -250,7 +250,7 @@ it('ficha de versão anterior abre sem regravar e pede a atualização das regra
  const before=structuredClone(store.carregar('antiga'));
  await montar();await abrirPersonagens();fireEvent.click(await screen.findByRole('button',{name:/^Veterana/}));
  fireEvent.click(await screen.findByRole('button',{name:'Editar personagem'}));
- expect(await screen.findByRole('button',{name:'Ativar opções SRD 2014'})).toBeTruthy();
+ expect(await screen.findByRole('button',{name:'Ativar opções atuais'})).toBeTruthy();
  expect(store.carregar('antiga')).toEqual(before);
 });
 

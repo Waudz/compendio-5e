@@ -796,7 +796,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .iniciativa .ini-lista-compacta .retrato-q{width:36px!important;height:36px!important}
 
 /* Encontros: página individual e criaturas */
-.iniciativa .enc-pagina{border:1px solid var(--line,#8884);border-radius:8px;padding:10px 12px;margin:10px 0}
+.iniciativa .enc-pagina{margin:10px 0}
 .iniciativa .enc-pagina h2{margin:8px 0 6px;font-size:18px}.iniciativa .enc-pagina h3{margin:14px 0 6px;font-size:15px}
 .iniciativa .enc-descricao{display:block}.iniciativa .enc-descricao textarea,.iniciativa .enc-notas textarea{width:100%;box-sizing:border-box}
 .iniciativa .enc-resumo{margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1270,9 +1270,9 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .iniciativa .enc-criatura{display:flex}
 .iniciativa .enc-criatura>.enc-criatura-info{flex:1}
 
-.galeria-grade{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
-.galeria-grade li{position:relative;display:grid;gap:6px;align-content:start}
-.galeria-grade .galeria-cartao{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:8px;border-radius:10px;text-align:center;overflow-wrap:anywhere}
+.galeria-grade{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-auto-rows:1fr;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.galeria-grade li{position:relative;display:flex;flex-direction:column;gap:6px}.galeria-grade li>.galeria-cartao{flex:1}
+.galeria-grade .galeria-cartao{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:8px;border-radius:10px;text-align:center;overflow-wrap:anywhere}
 .galeria-grade li.selecionada .galeria-cartao{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .galeria-grade img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
 .galeria-grade .galeria-nova{min-height:150px;justify-content:center;border-style:dashed}
@@ -1280,3 +1280,6 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .galeria-menu summary{list-style:none;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;background:rgba(0,0,0,.65);color:#fff}
 .galeria-menu summary::-webkit-details-marker{display:none}
 .galeria-menu>div{position:absolute;right:0;z-index:2;display:grid;gap:2px;min-width:170px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.loot-mais{position:relative}.loot-mais summary{list-style:none;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px}.loot-mais summary::-webkit-details-marker{display:none}
+.loot-mais>div{position:absolute;right:0;z-index:20;display:grid;gap:2px;min-width:200px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.loot-mais>div button{width:100%;text-align:left;white-space:nowrap}
+@media(max-width:700px){.loot-mais>div{right:auto;left:0}}

@@ -89,6 +89,36 @@ export function UsarItem({ item, vida, maximo, nomeProprio, campaignId, personag
   </Modal>;
 }
 
+/** Cura pelas Mãos com a mesma escolha de destinatário das poções: pontos da reserva ou neutralizar veneno/doença (5 pontos). */
+export function CuraPelasMaos({ reserva, vida, maximo, nomeProprio, campaignId, personagemId, onFechar, onProprio, onEmOutro }: {
+  reserva: number; vida: number; maximo: number; nomeProprio: string; campaignId?: string; personagemId?: string; onFechar: () => void;
+  onProprio: (pontos: number, modo: "curar" | "neutralizar") => Promise<string | null>; onEmOutro?: (pontos: number, alvo: string, modo: "curar" | "neutralizar") => Promise<string | null>;
+}) {
+  const { lista } = useDestinos(campaignId, personagemId);
+  const [alvo, setAlvo] = useState("proprio"), [modo, setModo] = useState<"curar" | "neutralizar">("curar"), [valor, setValor] = useState(""), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState<string | null>(null);
+  const outros = lista ?? [], outro = outros.find(p => p.id === alvo), pontos = modo === "neutralizar" ? 5 : Number(valor);
+  const valido = Number.isInteger(pontos) && pontos >= 1 && pontos <= reserva;
+  const aplicada = Math.max(0, Math.min(maximo - vida, pontos || 0)), quem = outro?.nome ?? nomeProprio;
+  const confirmar = async () => {
+    if (!valido || ocupado) return;
+    setOcupado(true); setErro(null);
+    const r = outro && onEmOutro ? await onEmOutro(pontos, outro.id, modo) : await onProprio(pontos, modo);
+    setOcupado(false);
+    if (r) setErro(r); else { if (outro) avisarSucesso(`Cura pelas Mãos em ${outro.nome}.`); onFechar(); }
+  };
+  return <Modal titulo="Cura pelas Mãos" onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd">
+    <p className="muted">Reserva: {reserva} pontos. Não afeta mortos-vivos nem constructos.</p>
+    <form onSubmit={e => { e.preventDefault(); void confirmar(); }}>
+      <Opcoes rotulo="Utilizar em" nome="alvo-das-maos" valor={outro?.id ?? "proprio"} onEscolher={setAlvo} opcoes={[{ id: "proprio", rotulo: `${nomeProprio} (você)` }, ...outros.map(p => ({ id: p.id, rotulo: p.nome, desabilitada: !onEmOutro }))]}/>
+      <Opcoes rotulo="Efeito" nome="efeito-das-maos" valor={modo} onEscolher={m => setModo(m as "curar" | "neutralizar")} opcoes={[{ id: "curar", rotulo: "Curar pontos de vida" }, { id: "neutralizar", rotulo: "Neutralizar veneno ou curar doença (5 pontos)", desabilitada: reserva < 5 }]}/>
+      {modo === "curar" && <label>Pontos da reserva<input type="number" inputMode="numeric" min={1} max={reserva} value={valor} onChange={e => setValor(e.target.value)}/></label>}
+      {modo === "curar" && !outro && valido && <p data-testid="previa-das-maos">PV {vida} → {vida + aplicada} de {maximo}{aplicada < pontos ? ` (${pontos - aplicada} passam do máximo)` : ""}</p>}
+    </form>
+    {erro && <p role="alert" className="notice err">{erro}</p>}
+    <button type="button" className="btn-primary janela-principal" disabled={!valido || ocupado} onClick={() => void confirmar()}>{ocupado ? "Usando…" : modo === "neutralizar" ? `Neutralizar em ${quem}` : `Curar ${quem}`}</button>
+  </Modal>;
+}
+
 /** Varinhas, cajados e cetros mágicos guardam cargas. O catálogo ainda não traz o máximo nem a regra de cada um. */
 export const temCargas = (itemId: string) => /^(wand|staff|rod)-of-/.test(itemId);
 /** Janela preparada: sem contagem de cargas por exemplar no banco, nada é alterado. */

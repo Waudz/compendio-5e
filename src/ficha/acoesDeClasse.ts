@@ -77,7 +77,7 @@ function acoesDaClasse(draft: CharacterDraft, sheet: CharacterSheet, c: string, 
 }
 
 /** Executa uma ação, conferindo recurso, estado e limites. `valor` só quando a ação pede. */
-export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: string, opcoes: { valor?: number; aleatorio?: Aleatorio; furtivo?: string; cd?: number; critico?: boolean; maldito?: boolean } = {}): Resultado {
+export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: string, opcoes: { valor?: number; neutralizar?: boolean; aleatorio?: Aleatorio; furtivo?: string; cd?: number; critico?: boolean; maldito?: boolean } = {}): Resultado {
   const a = opcoes.aleatorio ?? Math.random, acao = acoesDeClasse(draft, sheet).find(x => x.id === id);
   if (!acao) return { ok: false, motivo: "Esta ação não existe para este personagem." };
   if (acao.recurso && acao.custo && restam(sheet, acao.recurso) < acao.custo) return { ok: false, motivo: `Sem usos de ${acao.nome}.` };
@@ -103,6 +103,7 @@ export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: s
       const n = opcoes.valor ?? 0, resta = restam(sheet, "lay-on-hands");
       if (!Number.isInteger(n) || n < 1) return { ok: false, motivo: "Informe quantos pontos gastar." };
       if (n > resta) return { ok: false, motivo: `A reserva tem só ${resta} pontos.` };
+      if (opcoes.neutralizar) return n === 5 ? fim(gastar(draft, "lay-on-hands", 5), "Cura pelas Mãos: neutralizou veneno ou doença (5 pontos)") : { ok: false, motivo: "Neutralizar custa 5 pontos." };
       return fim(gastar(draft, "lay-on-hands", n), `Cura pelas Mãos: ${n} pontos (${n} PV)`, n);
     }
     case "golpe-divino": {

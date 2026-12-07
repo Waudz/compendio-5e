@@ -158,3 +158,11 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 **Falta validar à mão, numa campanha de teste** (a demonstração não imita o servidor): moedas e itens distribuídos aparecendo no inventário dos personagens; aparência do exemplar após transferência e comércio (conferida só no código, migração 0035); layouts no aparelho real.
 
 **Não conferido**: simulação encadeada de paladino, bárbaro, arqueiro e conjurador numa mesma ficha salva; NPC e tesouro geral dentro do encontro simulado; comparação tela a tela dos layouts 16 a 19.
+
+**Quarto lote (07/12)**: faixa de turnos recentraliza quando muda de largura (causa da falha no CI); tesouro do combate com ações principais visíveis e o resto no ⋮; "Carregando personagens" antes de dividir moedas; galeria com cartões de mesma altura; rótulos técnicos "SRD/2014" removidos das telas (atribuição legal mantida na Conta); abas da ficha compactas e aviso de pendências clicável; Cura pelas Mãos em si ou em outro, na janela de destinatário da poção; espaços de magia no bloco Conjuração, com Magia de Pacto separada.
+
+**Migração pendente**: `0042_cura_pelas_maos.sql` (aditiva). Sem ela, curar outro personagem mostra aviso; curar a si funciona.
+
+**Outras curas** (Curar Ferimentos, Palavra Curativa etc.): podem reusar a janela de destinatário, mas precisam de uma função no servidor que cobre o espaço de magia e cure o alvo na mesma operação. Não implementado.
+
+**Simulado (07/12)**: paladino, arqueiro, bárbaro e conjurador em ficha salva; grupo de criaturas com tesouro individual e tesouro do combate no celular e no computador.

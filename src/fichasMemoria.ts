@@ -6,7 +6,7 @@ import { jogadorPodeAdicionar } from "./catalogue/disponibilidade";
 import type { CharacterDraft } from "./rules/character-domain";
 import { ERRO_CONFLITO_REVISAO, ERRO_SEM_FICHA, identidadeDe, projetarIdentidade, retratoValido, type FichasApi, type IdentidadeGravada, type ResultadoItem } from "./fichas";
 import { aplicarAcao, comVitais, vitaisDoDraft } from "./vitais/vitais";
-import { consumirItem, curarOutro, transferirEntre, sintonizarItem } from "./ficha/inventarioAcoes";
+import { consumirItem, curarComMaosEmOutro, curarOutro, transferirEntre, sintonizarItem } from "./ficha/inventarioAcoes";
 import { defaultPublicIdentity, type PublicIdentity } from "./rules/public-identity";
 import type { Registro } from "./registros";
 import { cicloEmMemoria, type CicloEmMemoria } from "./cicloMemoria";
@@ -102,6 +102,21 @@ export function fichasEmMemoria(uid: string, banco: BancoFichas): FichasApi & { 
         const r = curarOutro(o.draft, t.draft, instancia, cura, nome(alvo), nome(id), new Date(agora()));
         if (!r.ok) return { ok: false, error: r.erro };
         marcar(t, r.destino, operacao, false); marcar(o, r.origem, operacao, false); avisar();
+      }
+      return { ok: true, data: itemDe(o) };
+    },
+    curarComMaos: async (id, alvo, pontos, modo, operacao) => {
+      if (banco.rede.caida) return semRede;
+      const o = acessivel(id); if (!o) return { ok: false, error: ERRO_SEM_FICHA };
+      if (!o.operacoes?.includes(operacao)) {
+        const t = alvo === id ? o : banco.fichas.find(x => x.id === alvo && x.campaignId === o.campaignId && (!x.npc || mestre(o.campaignId)));
+        if (!t) return { ok: false, error: "Este personagem não pode receber a cura. Nada foi alterado." };
+        const nome = (c: string) => banco.registros.dados.find(r => r.id === c)?.title ?? "outro personagem";
+        const r = curarComMaosEmOutro(o.draft, t.draft, pontos, modo, nome(alvo), nome(id), new Date(agora()));
+        if (!r.ok) return { ok: false, error: r.erro };
+        if (t === o) marcar(o, { ...r.destino, spentResources: r.origem.spentResources }, operacao, false);
+        else { marcar(t, r.destino, operacao, false); marcar(o, r.origem, operacao, false); }
+        avisar();
       }
       return { ok: true, data: itemDe(o) };
     },

@@ -66,9 +66,9 @@
 .ficha-jogo .ficha-descansos > p { flex: 1 1 100%; margin: 0; font-size: 12px; text-align: center; }
 
 /* ---------------------------------------------------------------- abas */
-.ficha-jogo .ficha-subnav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); overflow-x: auto; scrollbar-width: none; gap: 6px; border: 0; margin-top: 8px; margin-bottom: 10px; max-width: 1080px; }
-.ficha.ficha-jogo .ficha-subnav button { width: 100%; min-width: 0; margin: 0; padding: 8px 4px; border: 0; border-radius: 999px; background: var(--panel); color: var(--text-2); font: inherit; font-size: 13px; font-weight: 650; white-space: nowrap; cursor: pointer; }
-.ficha.ficha-jogo .ficha-subnav button.active { background: var(--accent); color: var(--on-accent); }
+.ficha-jogo .ficha-subnav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); overflow-x: auto; scrollbar-width: none; gap: 0; border-bottom: 1px solid var(--line); margin-top: 8px; margin-bottom: 10px; max-width: 1080px; }
+.ficha.ficha-jogo .ficha-subnav button { width: 100%; min-width: 0; margin: 0; padding: 8px 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 13px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.ficha.ficha-jogo .ficha-subnav button.active { border-bottom-color: var(--accent); color: var(--text); }
 
 /* ---------------------------------------------------------------- blocos */
 .ficha-conteudo { min-height: 60vh; }
@@ -425,3 +425,13 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .mag-cabeca h2 { white-space: nowrap; }
 .mag-manual summary { cursor: pointer; font-size: 12px; color: var(--text-2); }
 .mag-manual select { margin-top: 6px; }
+
+.ficha-jogo .ficha-cabecalho { border: 0; padding: 0; }
+.ficha-jogo .ficha-pendente { display: block; width: 100%; text-align: left; cursor: pointer; }
+.mag-espacos { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
+.mag-espacos h3 { margin: 0 0 2px; font-size: 14px; }
+.mag-espaco { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+/* Com o cabeçalho do app recolhido, a tela passa a ter recuo de 52px no topo: sem descontá-lo, o conteúdo passava acima das abas. */
+.chrome-hidden .mobile-simple .minha-ficha > .content.ficha-jogo .ficha-subnav { top: -52px !important; }
+.chrome-hidden .mobile-simple .mobile-screen > .content.ficha-jogo .ficha-subnav { top: -64px; }
+@media (max-width: 700px) { .mobile-simple .content.ficha-jogo .ficha-subnav { transition: top .22s ease; } }

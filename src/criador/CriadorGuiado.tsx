@@ -225,6 +225,10 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   const usarEmOutro = sincronizado && fichas?.usarConsumivelEm
     ? (instancia: string, cura: number, alvo: string) => operarNoServidor(`usar:${instancia}:${cura}:${alvo}`, op => fichas.usarConsumivelEm!(idReal, instancia, cura, alvo, op))
     : undefined;
+  // sem a função no servidor (0042), o próprio paladino continua se curando pelo caminho antigo, na janela
+  const curarComMaos = sincronizado && fichas?.curarComMaos
+    ? (pontos: number, alvo: string | null, modo: "curar" | "neutralizar") => operarNoServidor(`maos:${alvo ?? idReal}:${pontos}:${modo}`, op => fichas.curarComMaos!(idReal, alvo ?? idReal, pontos, modo, op))
+    : undefined;
   const usarItem = async (instancia: string, cura: number): Promise<string | null> => {
     const max = maximoDe(draftTela) ?? draftTela.currentHp;
     if (sincronizado && fichas) return operarNoServidor(`usar:${instancia}:${cura}`, op => fichas.usarConsumivel(idReal, instancia, cura, max, op));
@@ -343,9 +347,9 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   // ------------------------------------------------------------ entrar e sair da edição
   const raizEditor = useRef<HTMLDivElement>(null);
   const marca = `edicao:${id}`, ignorarVoltar = useRef(false);
-  const editar = () => {
+  const editar = (destino: Etapa = "identidade") => {
     falhou.current = null;
-    setBase({ draft, identity }); setEtapa("identidade"); setHistoriaTocada(false); setVisualizando(false); setMsg(null);
+    setBase({ draft, identity }); setEtapa(destino); setHistoriaTocada(false); setVisualizando(false); setMsg(null);
     window.history.pushState({ ...window.history.state, compendioEdicao: marca }, "");   // o Voltar do navegador retorna à ficha
   };
   /** Retira do histórico a entrada criada ao editar, quando a saída foi por um botão da tela. */
@@ -461,12 +465,12 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   if (visualizando && carga === "pronto" && existe && sheet) {
     if (!modern2014(draft)) return <div className="content ficha auth wide" data-testid="ficha-guiada-leitura"><h1>{draft.name || "Personagem sem nome"}</h1>
       {msg && <Aviso erro={!msg.ok} t={msg.t}/>}
-      <p className="notice" role="note">Este personagem usa uma versão anterior das regras. Abra a edição e atualize-o para SRD 2014 para usar a ficha de jogo.</p>
-      <button type="button" className="btn-primary" onClick={editar}>Editar personagem</button></div>;
+      <p className="notice" role="note">Este personagem usa uma versão anterior das regras. Abra a edição e atualize-o para as regras atuais para usar a ficha de jogo.</p>
+      <button type="button" className="btn-primary" onClick={() => editar()}>Editar personagem</button></div>;
     const naoSalvo = sujo && !salvando && falhou.current === retrato;
     return <Suspense fallback={<div className="content"><p className="muted" role="status">Carregando ficha…</p></div>}>
       <FichaJogo identificarExemplar={identificarExemplar} sintonizar={!sincronizado || bancoDeItens ? sintonizar : undefined} semCiclo={deNpc} identidade={deNpc ? <Suspense fallback={<p role="status">Carregando identidade…</p>}><IdentidadeDoNpc id={idReal} onOpenContent={onOpenContent}/></Suspense> : <AbaIdentidade onOpenContent={onOpenContent} relacionados={<Suspense fallback={null}><RelacoesDoAventureiro id={idReal} onOpenContent={onOpenContent}/></Suspense>} personagemId={idReal} campaignId={campaignId} draft={draft} onDraft={mudarNaFicha} identity={identity} source={origem} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
-        onEditar={editar} onProgredir={() => { setMsg(null); setSubindo(true); }} podeConceder={mestre} moedas={configMoedas.pronto ? moedas : null}
+        onEditar={() => editar()} onResolver={() => editar("pendencia" as Etapa)} curarComMaos={curarComMaos} onProgredir={() => { setMsg(null); setSubindo(true); }} podeConceder={mestre} moedas={configMoedas.pronto ? moedas : null}
         salvamento={<p className={"muted ficha-salvamento" + (!salvando && !conflito && !naoSalvo && !sujo ? " sr-only" : "")} role="status" data-testid="estado-salvamento">{salvando ? "Salvando…" : conflito ? "Alterações não salvas: há um conflito." : naoSalvo ? "Não foi possível salvar." : sujo ? "Alterações pendentes…" : "Tudo salvo."}
           {naoSalvo && <>{" "}<button type="button" className="btn-secondary" onClick={() => void salvar(true)}>Tentar salvar de novo</button></>}</p>}
         avisos={<>{avisoConflito}
@@ -481,7 +485,6 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     <button type="button" className="btn-primary" onClick={() => void salvarEdicao()} disabled={salvando || (!base && !sujo && salvo !== null)}>{salvando ? "Salvando…" : "Salvar"}</button>
   </div>;
   return <div ref={raizEditor} className="content ficha auth wide criador sistema-dnd">
-    <div className="eyebrow">{base ? "EDITAR PERSONAGEM" : "CRIAR PERSONAGEM"} · D&amp;D 5e (2014)</div>
     <div className="criador-topo"><h1>{draft.name.trim() || "Novo personagem"}</h1>{botoes}</div>
     {saida && <div className="notice err criador-saida" role="alertdialog" aria-label="Alterações não salvas">
       <p>Há alterações nesta edição que ainda não foram salvas.</p>

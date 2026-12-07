@@ -49,7 +49,10 @@ export function AssistentePersonagem(p: PropsAssistente) {
   const { draft, sheet, modo } = p;
   const pendencias = pendencias2014(draft, sheet);
   const lista = modo === "criar" ? ETAPAS_DE_CRIACAO : CATEGORIAS_DE_EDICAO.filter(([id]) => id !== "equipamento" || !equipamentoDaClasseAceito(draft) || !origemEntregue2014(draft) || p.etapa === "equipamento");
-  const atual = lista.some(([id]) => id === p.etapa) ? p.etapa : lista[0][0];
+  // "pendencia": pedido da ficha para abrir direto onde falta escolher
+  const pedida = (p.etapa as string) === "pendencia" ? pendencias[0]?.etapa as Etapa | undefined : p.etapa;
+  const atual = lista.some(([id]) => id === pedida) ? pedida! : lista[0][0];
+  useEffect(() => { if ((p.etapa as string) === "pendencia") p.onEtapa(atual); }, [p.etapa, atual]);   // eslint-disable-line react-hooks/exhaustive-deps
   // a identidade pública que acompanha a ficha já está pronta; só fica pendente se a personalização não apresentar nome nem alcunha
   const cartao = publicIdentityCard(p.identity, p.origemPublica);
   const publicaSemNome = !p.somenteFicha && p.identity.name.mode !== "sheet" && !cartao.name && !cartao.alias;
@@ -183,7 +186,7 @@ function EtapaOrigem({ draft, onChange }: PropsAssistente) {
   return <>
     <Titulo ajuda="A origem conta o passado do personagem: perícias, idiomas, ferramentas, equipamento e uma característica. Não muda atributos.">Origem</Titulo>
     {erro && <p role="alert" className="notice err">{erro}</p>}
-    <CartoesDeEscolha rotulo="Origem" valor={falta(draft, "origem") ? "" : draft.backgroundId} onEscolher={trocar} opcoes={ORIGENS_2014.map(o => { const Icone = ICONE_ORIGEM[o.id] ?? Scroll; return { id: o.id, nome: o.nome, resumo: o.pericias.length ? o.pericias.map(rotuloPericia).join(" e ") : "Duas perícias à escolha", selo: o.fonte === "srd" ? "SRD 5.1" : o.fonte === "personalizada" ? "Monte a sua" : undefined, icone: <Icone size={20}/> }; })}/>
+    <CartoesDeEscolha rotulo="Origem" valor={falta(draft, "origem") ? "" : draft.backgroundId} onEscolher={trocar} opcoes={ORIGENS_2014.map(o => { const Icone = ICONE_ORIGEM[o.id] ?? Scroll; return { id: o.id, nome: o.nome, resumo: o.pericias.length ? o.pericias.map(rotuloPericia).join(" e ") : "Duas perícias à escolha", selo: o.fonte === "personalizada" ? "Monte a sua" : undefined, icone: <Icone size={20}/> }; })}/>
     {origem && !falta(draft, "origem") && <section className="etapa-detalhes" aria-label={`Detalhes: ${origem.nome}`}>
       <h3>{origem.nome}</h3>
       <p>{origem.resumo}</p>

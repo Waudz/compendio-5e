@@ -65,7 +65,8 @@ export type FichaJogoProps = {
   /** Identifica usuário, campanha e personagem (memória de aba e rolagem). */
   memoria: string;
   onChange: (d: CharacterDraft) => void; onOpenContent: (s: TabSpec) => void;
-  onEditar: () => void; onProgredir: () => void;
+  onEditar: () => void; onProgredir: () => void; /** Abre a edição na primeira escolha que falta. */ onResolver?: () => void;
+  /** Cura pelas Mãos no servidor; `alvo` nulo é o próprio personagem. */ curarComMaos?: (pontos: number, alvo: string | null, modo: "curar" | "neutralizar") => Promise<string | null>;
   /** Moedas em uso na campanha (`null` enquanto carregam). */
   moedas?: readonly ChaveMoeda[] | null;
   /** O mestre pode entregar talentos, magias e habilidades. */
@@ -89,7 +90,7 @@ export type FichaJogoProps = {
   semCiclo?: boolean;
 };
 
-export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onEditar, onProgredir, salvamento, avisos, vital, usarItem, usarEmOutro, transferir, identificarExemplar, sintonizar, personagemId, semCiclo, campaignId, podeConceder, moedas, identidade }: FichaJogoProps) {
+export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onEditar, onProgredir, salvamento, avisos, vital, onResolver, curarComMaos, usarItem, usarEmOutro, transferir, identificarExemplar, sintonizar, personagemId, semCiclo, campaignId, podeConceder, moedas, identidade }: FichaJogoProps) {
   const ciclo=useCiclo();
   const catalogo = useVersaoCatalogo();
   const sheet = useMemo(() => sheet2014({ ...draft, name: draft.name.trim() || "Sem nome" }), [draft, catalogo]);
@@ -148,7 +149,6 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   const npc = useConhecimento().items.find(e => e.id === personagemId && e.category === "npc");
   const visto = npc ? apresentarNome(npc.title, npc.fields?.nickname, npc.fields?.nameDisplay) : apresentarNome(nomeReal, draft.nickname, draft.nameDisplay), nomeExibido = visto.nome;
   return <div ref={raiz} className="content ficha auth wide ficha-jogo sistema-dnd" data-testid="ficha-guiada-leitura" {...gesto}><div className="ficha-largura">
-    <div className="eyebrow">FICHA DE PERSONAGEM · SRD 2014</div>
     <section className="ficha-cabecalho" aria-label="Resumo do personagem">
       <CabecalhoFicha nome={nomeExibido}
         onEditarRetrato={() => setEditandoRetrato(true)}
@@ -183,13 +183,13 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
     {salvamento}
     {avisos}
     {alterandoEstado && personagemId && <JanelaDeEstado noteId={personagemId} onFechar={() => setAlterandoEstado(false)}/>}
-    {sheet.pending.length > 0 && <p className="notice" role="note">Ficha com escolhas pendentes. Use Editar personagem para concluir.</p>}
+    {sheet.pending.length > 0 && <button type="button" className="notice ficha-pendente" onClick={onResolver ?? onEditar}>Ficha com escolhas pendentes. Toque para resolver.</button>}
     {editandoRetrato && <Modal titulo={`Retrato de ${nomeExibido}`} onFechar={() => setEditandoRetrato(false)} sistema="sistema-dnd" largura={520}>
       <div className="criador"><CampoRetrato valor={draft.portrait ?? ""} campaignId={campaignId ?? ""} onChange={portrait => onChange({ ...draft, portrait })}/></div>
     </Modal>}
     <div className="ficha-conteudo" data-aba={aba}>
       {aba === "ficha" && <AbaFicha {...propsAba}/>}
-      {aba === "habilidades" && <AbaHabilidades {...propsAba} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
+      {aba === "habilidades" && <AbaHabilidades {...propsAba} curarComMaos={curarComMaos} campaignId={campaignId} personagemId={personagemId} pvMaximo={pvMax} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
       {aba === "magias" && <AbaMagias {...propsAba} podeConceder={podeConceder}/>}
       {(aba === "habilidades" || aba === "magias") && <Descansos draft={draft} maximo={pvMax} onChange={onChange} vital={vital}/>}
       {aba === "inventario" && <AbaInventario {...propsAba} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>}

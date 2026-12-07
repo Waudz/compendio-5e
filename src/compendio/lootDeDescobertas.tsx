@@ -41,7 +41,7 @@ export function useEntregaDeLoot(coleta: ColetaDoEncontro | undefined): boolean 
 export function useAlvosDeLoot() {
   const { items } = useConhecimento(), identidades = useIdentidades();
   const personagens = identidades.items.filter(p => p.situacao !== 'npc').map(p => ({ id: p.id, nome: p.nome }));
-  return { personagens, todos: [...personagens, ...items.filter(e => e.category === 'npc').map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` }))] };
+  return { personagens, carregando: identidades.loading, todos: [...personagens, ...items.filter(e => e.category === 'npc').map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` }))] };
 }
 
 /** O que a entrega de uma linha de loot pede além de destinatário e quantidade: identificação, base de item genérico, aparência e imagem

@@ -44,7 +44,7 @@ export const categoriaOrigens = categoria(
     texto: `${o.resumo}\nCaracterística: ${o.caracteristica}. Perícias: ${o.pericias.join(", ") || "à escolha"}. Idiomas adicionais: ${o.idiomas}. Ouro inicial: ${o.ouro} PO.`,
     fonte:
       o.fonte === "srd"
-        ? "SRD 5.1 · resumo de consulta"
+        ? ""
         : o.fonte === "personalizada"
           ? "Personalizada · combinar com o mestre"
           : "Compêndio · adaptação parcial; consulte o mestre",
@@ -57,7 +57,7 @@ export const categoriaTalentos = categoria(
     id: f.id,
     nome: f.nome,
     texto: f.descricao,
-    fonte: "SRD 5.1 · característica do motor de regras",
+    fonte: "",
   })),
 );
 export const categoriaRegras = categoria(
@@ -67,6 +67,6 @@ export const categoriaRegras = categoria(
     id: nome,
     nome,
     texto: CONDICOES_TEXTO[nome],
-    fonte: "SRD 5.1 · resumo de condição; considere características e exceções",
+    fonte: "",
   })),
 );

@@ -318,7 +318,7 @@ describe("Compêndio unificado", () => {
     expect(aba.getByText(/Sem descrição narrativa/)).toBeTruthy();
     expect(aba.getByText("Conhecimento dos jogadores: Desconhecido")).toBeTruthy();
     expect((await aba.findByRole("region", { name: "Ambientes" })).textContent).toMatch(/Deserto/);
-    expect(aba.getByText(/SRD 5\.1/)).toBeTruthy();
+    expect(aba.queryByText(/SRD/)).toBeNull();
     expect(await codex.list("ca")).toEqual([]);
     // gerenciar cria o registro secreto: nada é revelado até salvar
     fireEvent.click(aba.getByRole("button", { name: "Gerenciar conhecimento" }));

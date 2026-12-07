@@ -41,9 +41,9 @@ test("Compêndio: cartões panorâmicos, regras compartilhadas, filtros persiste
   }
   await page.getByRole("button", { name: /^Origens / }).click();
   await page.getByRole("searchbox").fill("acólito");
-  await page.getByRole("button", { name: /^Acólito / }).click();
+  await page.getByRole("button", { name: /^Acólito/ }).click();
   await expect(page.getByRole("article", { name: "Detalhes de Acólito" })).toBeVisible();
-  await expect(page.locator(".cd-rule-page")).toContainText("SRD 5.1");
+  await expect(page.locator(".cd-rule-page")).not.toContainText("SRD");
   await inicio(page);
   await area(page, "Regras");
   await page.getByRole("button", { name: /^Itens / }).click();

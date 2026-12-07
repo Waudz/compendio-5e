@@ -35,7 +35,7 @@ describe("habilidades de classe pela interface", () => {
 
   it("Cura pelas Mãos gasta os pontos informados e Golpe Divino gasta o espaço", () => {
     render(<Aba inicial={base("paladin", 2)}/>);
-    fireEvent.change(screen.getByLabelText("Pontos a gastar: Cura pelas Mãos"), { target: { value: "4" } }); usar("Cura pelas Mãos");
+    usar("Cura pelas Mãos"); fireEvent.change(screen.getByLabelText("Pontos da reserva"), { target: { value: "4" } }); fireEvent.click(screen.getByRole("button", { name: /^Curar / }));
     fireEvent.change(screen.getByLabelText("Círculo do espaço: Golpe Divino"), { target: { value: "1" } }); usar("Golpe Divino");
     expect(atual.spentResources).toMatchObject({ "lay-on-hands": 4, "spell-slot-1": 1 });
   });

@@ -57,6 +57,7 @@ export function fichasDemo(uid: string, campaignId: string, registros: { ler: ()
     alterarVitais: (id, acao, op) => chamar(a => a.alterarVitais(id, acao, op)),
     usarConsumivel: (id, i, c, m, op) => chamar(a => a.usarConsumivel(id, i, c, m, op)),
     publicarPvMaximo: (id, m) => chamar(a => a.publicarPvMaximo!(id, m) as never),
+    curarComMaos: (id, alvo, p, m, op) => chamar(a => a.curarComMaos!(id, alvo, p, m, op)),
     usarConsumivelEm: (id, i, c, alvo, op) => chamar(a => a.usarConsumivelEm!(id, i, c, alvo, op)),
     transferirItem: (o, d, i, q, op) => chamar(a => a.transferirItem(o, d, i, q, op)),
     assinar: (_f, aoMudar) => {

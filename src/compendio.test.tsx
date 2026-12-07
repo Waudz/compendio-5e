@@ -40,7 +40,7 @@ describe('Compêndio na navegação real', () => {
     expect(resultados()).toHaveLength(60);
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar mais' }));
     expect(resultados()).toHaveLength(120);
-    expect(screen.getByText(/SRD 5.1 \(2014\)/)).toBeTruthy();
+    expect(screen.queryByText(/SRD/)).toBeNull();
   });
 
   it('pesquisa por nome em português (sem acento), em inglês e sem resultado', async () => {

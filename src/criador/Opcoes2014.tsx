@@ -328,10 +328,10 @@ export function AtivarRegras2014({
   const [confirm, setConfirm] = useState(false);
   const [pendingClass, setPendingClass] = useState('');
   return (
-      <section className="character-2014" aria-label="Opções SRD 2014">
+      <section className="character-2014" aria-label="Opções do personagem">
         <p>
           As escolhas desta ficha estão preservadas. Para configurar classe,
-          raça e origem pelas opções SRD 2014, confirme a atualização deste
+          raça e origem pelas opções atuais, confirme a atualização deste
           rascunho.
         </p>
         <label>
@@ -353,7 +353,7 @@ export function AtivarRegras2014({
             className="btn-secondary"
             onClick={() => setConfirm(true)}
           >
-            Ativar opções SRD 2014
+            Ativar opções atuais
           </button>
         ) : (
           <div role="region" aria-label="Revisar mudança de regras">

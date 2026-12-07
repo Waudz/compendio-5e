@@ -16,7 +16,7 @@ const entries=[
   data:{id:'dwarf',grants:[{type:'ability',ability:'con',amount:2,source:'dwarf'}]}},
  {ref:criadorRefs.background,name:'Acólito',description:'Antecedente de demonstração',
   data:{id:'acolyte',grants:[]}},
- {ref:criadorRefs.class,name:'Guerreiro',description:'Guerreiro SRD 5.1 (2014): estilo de luta, Retomar o Fôlego, Surto de Ação, arquétipo Campeão, Ataque Extra e melhorias de atributo. Piloto incompleto: efeitos condicionais e progressão do Campeão acima do nível 3 ainda não automatizados.',
+ {ref:criadorRefs.class,name:'Guerreiro',description:'Guerreiro: estilo de luta, Retomar o Fôlego, Surto de Ação, arquétipo Campeão, Ataque Extra e melhorias de atributo. Piloto incompleto: efeitos condicionais e progressão do Campeão acima do nível 3 ainda não automatizados.',
   data:{...fighter2014}}
 ];
 /** Raça, antecedente e classe seguem ilustrativos/parciais; os ITENS são o catálogo SRD 2014 completo (`src/catalogue`),

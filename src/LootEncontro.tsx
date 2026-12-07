@@ -1,5 +1,6 @@
 // Seção "Loot e recompensas" da página do encontro: configuração (recompensas gerais e recipientes) e andamento (encontrado, coletado, distribuído).
 // O mesmo andamento aparece na Iniciativa durante o combate. Com os encontros na campanha, distribuir entrega no inventário.
+import { MoreVertical } from "lucide-react";
 import { InventarioNpc } from "./npc/InventarioNpc";
 import { Modal } from "./ui/Modal";
 import { useState } from "react";
@@ -20,17 +21,24 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir }: {
     <span className="loot-nome"><strong>{l.quantidade}× {nome}</strong> <span className="enc-estado" data-loot={estado}>{ROTULO_LOOT[estado]}</span>
       <small className="muted"> coletado {l.coletada}/{l.quantidade} · distribuído {l.distribuida}/{l.quantidade}{l.entregue ? ` · no inventário ${l.entregue}` : ""}</small>{l.descricao && <small className="muted"> — {l.descricao}</small>}</span>
     <div className="loot-acoes">
-      {l.coletada === 0 && <button type="button" className="btn-secondary" onClick={() => salvar(marcarEncontrado(enc, l.id, !l.encontrado))}>{l.encontrado ? "Desmarcar encontrado" : "Marcar encontrado"}<span className="sr-only">: {nome}</span></button>}
       {!l.descobertaId && <>
         <Quantidade valor={qtd} onChange={setQtd} max={l.quantidade} rotulo={`Quantidade a mover de ${nome}`}/>
         <button type="button" className="btn-secondary" disabled={l.coletada >= l.quantidade} onClick={() => salvar(ajustarColeta(enc, l.id, n))} aria-label={`Coletar ${nome}`}>Coletar</button>
-        <button type="button" className="btn-secondary" disabled={l.coletada <= l.distribuida} onClick={() => salvar(ajustarColeta(enc, l.id, -n))} aria-label={`Desfazer coleta de ${nome}`}>Desfazer coleta</button>
+        {!entrega && <button type="button" className="btn-secondary" disabled={restante(l) <= 0 || l.coletada <= l.distribuida} onClick={() => salvar(ajustarDistribuicao(enc, l.id, n))} aria-label={`Distribuir ${nome}`}>Distribuir</button>}
       </>}
-      {entrega && restante(l) > 0 && <button type="button" className="btn-secondary" aria-label={`Distribuir ${nome}`} onClick={onDistribuir}>Distribuir…</button>}
-      {l.descobertaId ? !entrega && restante(l) > 0 && <p className="muted">Distribuir uma Descoberta exige os encontros salvos na campanha (modo nuvem) e a atualização 0027.</p> : <>
-        <button type="button" className="btn-secondary" disabled={restante(l) <= 0 || l.coletada <= l.distribuida} onClick={() => salvar(ajustarDistribuicao(enc, l.id, n))} aria-label={entrega ? `Só registrar ${nome}` : `Distribuir ${nome}`}>{entrega ? "Só registrar" : "Distribuir"}</button>
-        <button type="button" className="btn-secondary" disabled={l.distribuida <= (l.entregue ?? 0)} onClick={() => salvar(ajustarDistribuicao(enc, l.id, -n))} aria-label={`Desfazer distribuição de ${nome}`}>Desfazer distribuição</button>
-      </>}
+      {entrega && restante(l) > 0 && <button type="button" className="btn-primary" aria-label={`Distribuir ${nome}`} onClick={onDistribuir}>Distribuir…</button>}
+      {l.descobertaId && !entrega && restante(l) > 0 && <p className="muted">Distribuir uma Descoberta exige os encontros salvos na campanha (modo nuvem) e a atualização 0027.</p>}
+      {(l.coletada === 0 || !l.descobertaId) && <details className="loot-mais">
+        <summary aria-label={`Mais ações de ${nome}`}><MoreVertical size={16} aria-hidden="true"/></summary>
+        <div onClick={e => e.currentTarget.parentElement!.removeAttribute("open")}>
+          {l.coletada === 0 && <button type="button" onClick={() => salvar(marcarEncontrado(enc, l.id, !l.encontrado))}>{l.encontrado ? "Desmarcar encontrado" : "Marcar encontrado"}<span className="sr-only">: {nome}</span></button>}
+          {!l.descobertaId && <>
+            <button type="button" disabled={l.coletada <= l.distribuida} onClick={() => salvar(ajustarColeta(enc, l.id, -n))} aria-label={`Desfazer coleta de ${nome}`}>Desfazer coleta</button>
+            {entrega && <button type="button" disabled={restante(l) <= 0 || l.coletada <= l.distribuida} onClick={() => salvar(ajustarDistribuicao(enc, l.id, n))} aria-label={`Só registrar ${nome}`}>Só registrar</button>}
+            <button type="button" disabled={l.distribuida <= (l.entregue ?? 0)} onClick={() => salvar(ajustarDistribuicao(enc, l.id, -n))} aria-label={`Desfazer distribuição de ${nome}`}>Desfazer distribuição</button>
+          </>}
+        </div>
+      </details>}
     </div>
   </li>;
 }

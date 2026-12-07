@@ -87,7 +87,7 @@ describe('magias', () => {
     expect(det.getByText('3º círculo')).toBeTruthy(); expect(det.getByText('Evocação')).toBeTruthy();
     expect(det.getByRole('region', { name: 'Descrição da magia' }).textContent).toMatch(/explosão de chamas/i);
     expect(det.getByRole('region', { name: 'Em círculos superiores' })).toBeTruthy();
-    expect(det.getByText(/srd-2014:spell:fireball:1/)).toBeTruthy();
+    expect(det.queryByText(/SRD|srd-2014/)).toBeNull();
   });
 
   it('ritual e concentração aparecem como etiquetas (Detectar Magia)', async () => {

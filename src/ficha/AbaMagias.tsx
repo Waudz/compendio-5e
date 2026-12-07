@@ -1,4 +1,4 @@
-// Aba "Magias": atributo/CD/ataque, concentração, magias por círculo com os espaços no título e as concedidas por outras fontes.
+// Aba "Magias": atributo/CD/ataque, concentração, espaços de todos os círculos no bloco Conjuração, magias por círculo e as concedidas por outras fontes.
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { avisarSucesso } from "../ui/aviso";
@@ -27,7 +27,9 @@ export function AbaMagias({ podeConceder = false, ...p }: PropsAba & { podeConce
   const favoritas = naOrdemDosFavoritos(visiveis.filter(m => estado.favoritos.includes(`magia:${m.chave}`)).map(m => ({ chave: `magia:${m.chave}`, nome: m.magia.name, m })), estado.favoritos);
   const outras = visiveis.filter(m => !estado.favoritos.includes(`magia:${m.chave}`));
   const proprias = outras.filter(m => !m.concedida), concedidas = outras.filter(m => m.concedida);
-  const circulos = [...new Set([...proprias.map(m => m.magia.level), ...(filtro === "todas" && !termo ? espacos.map(e => e.circulo) : [])])].sort((a, b) => a - b);
+  const circulos = [...new Set(proprias.map(m => m.magia.level))].sort((a, b) => a - b);
+  const linhasDeEspacos = (pacto: boolean) => { const lista = espacos.filter(e => e.pacto === pacto); return lista.length > 0 && <div className="mag-espacos" role="group" aria-label={pacto ? "Magia de Pacto" : "Espaços de magia"}>
+    <h3>{pacto ? "Magia de Pacto" : "Espaços de magia"}</h3>{lista.map(e => <div key={e.id} className="mag-espaco"><span>{e.circulo}º círculo</span><Usos {...p} id={e.id}/></div>)}</div>; };
   const comConcentracao = magias.filter(pedeConcentracao).map(m => m.magia.name);
   const concentrar = (nome: string) => { const r = concentrarEm(draft, nome); onChange(r.draft); avisarSucesso(r.encerrou ? `Concentrando em ${nome}. ${r.encerrou} foi encerrada.` : `Concentrando em ${nome}.`); };
 
@@ -37,9 +39,11 @@ export function AbaMagias({ podeConceder = false, ...p }: PropsAba & { podeConce
     {buscando && <input type="search" className="ficha-busca" aria-label="Pesquisar nas magias" placeholder="Nome da magia" value={busca} onChange={e => setBusca(e.target.value)}/>}
     <div className="ficha-filtro-acao" role="group" aria-label="Filtrar magias">{FILTROS.map(([v, r]) => <button key={v} type="button" className={filtro === v ? "ativo" : ""} aria-pressed={filtro === v} onClick={() => setFiltro(v)}>{r}</button>)}</div>
 
-    {(fontes.length > 0 || comConcentracao.length > 0 || estado.concentracao) && <section className="ficha-bloco" aria-label="Conjuração">
+    {(fontes.length > 0 || espacos.length > 0 || comConcentracao.length > 0 || estado.concentracao) && <section className="ficha-bloco" aria-label="Conjuração">
       <h2>Conjuração</h2>
       <ResumoDeConjuracao fontes={fontes} ataqueTemp={somaTemporaria(estado, "attacks")}/>
+      {linhasDeEspacos(false)}
+      {linhasDeEspacos(true)}
       {estado.concentracao && <div className="ficha-recurso" aria-label="Concentração"><span>Concentrando em <strong>{estado.concentracao}</strong></span>
         <button type="button" className="btn-secondary" onClick={() => onChange(encerrarConcentracao(draft))}>Encerrar</button></div>}
       {comConcentracao.length > 0 && <details className="mag-manual"><summary>Concentração manual</summary>
@@ -55,8 +59,8 @@ export function AbaMagias({ podeConceder = false, ...p }: PropsAba & { podeConce
     {circulos.map(n => { const titulo = n === 0 ? "Truques" : `Magias de ${n}º círculo`, lista = proprias.filter(m => m.magia.level === n);
       return <section key={n} className="ficha-bloco" aria-label={titulo}>
         <div className="mag-cabeca"><h2>{n === 0 ? "Truques" : `${n}º círculo`}</h2>
-          {n === 0 ? <small className="muted">Uso ilimitado</small> : espacos.filter(e => e.circulo === n).map(e => <span key={e.id} className="row">{e.pacto && <small className="muted">Pacto</small>}<Usos {...p} id={e.id}/></span>)}</div>
-        {lista.length > 0 && <ul className="hab-lista">{lista.map(cartao)}</ul>}
+          {n === 0 && <small className="muted">Uso ilimitado</small>}</div>
+        <ul className="hab-lista">{lista.map(cartao)}</ul>
       </section>; })}
     {concedidas.length > 0 && <section className="ficha-bloco" aria-label="Magias de outras fontes"><h2>De outras fontes</h2><ul className="hab-lista">{concedidas.map(cartao)}</ul></section>}
     {visiveis.length === 0 && <p className="muted" role="status">{magias.length === 0 ? "Nenhuma magia escolhida. Use Editar personagem para escolher." : "Nenhuma magia neste filtro."}</p>}

@@ -230,7 +230,7 @@ export const decide2014 = (
 });
 export const class2014 = (d: CharacterDraft) => {
   const c = data.classes.find((c) => shortId(c.id) === d.classId);
-  if (!c) throw Error('Classe SRD 2014 desconhecida.');
+  if (!c) throw Error('Classe desconhecida.');
   return c;
 };
 export const races2014 = data.races.flatMap((r) => {
@@ -244,7 +244,7 @@ function race2014(d: CharacterDraft) {
   const race = data.races.find(
     (r) => r.index === (sub?.race.index ?? d.raceId),
   );
-  if (!race) throw Error('Raça SRD 2014 desconhecida.');
+  if (!race) throw Error('Raça desconhecida.');
   return { race, sub };
 }
 export type Choice2014 = {
@@ -1641,7 +1641,7 @@ const traitPt: Record<string, [string, string]> = {
   ],
   trance: [
     'Transe',
-    'Elfos meditam profundamente por quatro horas em vez de dormir. A meditação concede os benefícios de sono descritos no SRD.',
+    'Elfos meditam profundamente por quatro horas em vez de dormir. A meditação concede os benefícios do sono.',
   ],
   'elf-weapon-training': [
     'Treinamento Élfico com Armas',
@@ -1674,11 +1674,11 @@ const traitPt: Record<string, [string, string]> = {
   ],
   'artificers-lore': [
     'Conhecimento de Artífice',
-    'Use o dobro da proficiência em testes de História ligados a itens mágicos, objetos alquímicos e dispositivos tecnológicos, conforme o SRD.',
+    'Use o dobro da proficiência em testes de História ligados a itens mágicos, objetos alquímicos e dispositivos tecnológicos.',
   ],
   tinker: [
     'Engenhoqueiro',
-    'Proficiência com ferramentas de funileiro. Com 1 hora e 10 po em materiais, crie um dispositivo minúsculo de relojoaria conforme as três opções do SRD; no máximo três dispositivos ativos. Combine o efeito descritivo com o mestre.',
+    'Proficiência com ferramentas de funileiro. Com 1 hora e 10 po em materiais, crie um dispositivo minúsculo de relojoaria entre três opções; no máximo três dispositivos ativos. Combine o efeito descritivo com o mestre.',
   ],
   'skill-versatility': ['Versatilidade em Perícias', 'Escolha duas perícias.'],
   menacing: [

@@ -1,3 +1,5 @@
+import { CuraPelasMaos } from "./DialogosItem";
+import { ERRO_SEM_CURA_NO_SERVIDOR } from "../fichas";
 // Aba "Habilidades": favoritos, ataques e habilidades por origem. Cada habilidade tem UM cartão com ação, usos, efeitos e descrição.
 // Recursos usados por várias habilidades têm um só contador. Magias ficam na aba Magias; aqui aparecem apenas as favoritas.
 import { nivelNaClasse } from "../criador/classes-do-personagem";
@@ -38,7 +40,7 @@ const TIPO_DA_ACAO: Record<AcaoDeClasse["tipo"], TipoAcao> = { acao: "acao", bon
 /** Característica que dá nome (e descrição) a um recurso compartilhado. */
 const CARACTERISTICA_DO_RECURSO: Record<string, string> = { kiPoints: "ki", sorceryPoints: "font-of-magic", "channel-divinity": "channel-divinity" };
 
-export type PropsHabilidades = PropsAba & { /** Só o mestre entrega talentos, magias e habilidades. */ podeConceder?: boolean; filtro?: FiltroHab; onFiltro?: (f: FiltroHab) => void };
+export type PropsHabilidades = PropsAba & { curarComMaos?: (pontos: number, alvo: string | null, modo: "curar" | "neutralizar") => Promise<string | null>; campaignId?: string; personagemId?: string; pvMaximo?: number; /** Só o mestre entrega talentos, magias e habilidades. */ podeConceder?: boolean; filtro?: FiltroHab; onFiltro?: (f: FiltroHab) => void };
 
 type Cartao = { chave: string; nome: string; origem: OrigemCaracteristica; carac?: Caracteristica; acoes: AcaoDeClasse[]; recursos: string[] };
 type Entrada = { chave: string; nome: string; acao: TipoAcao | null; no: (local?: string) => ReactNode };
@@ -160,16 +162,23 @@ export function AbaHabilidades(p: PropsHabilidades) {
 }
 
 /** O cartão: contador e botões ficam à vista; a descrição completa só ao expandir. */
-function CartaoDeHabilidade({ draft, sheet, stats, onChange, vital, item, favorito, contador, compartilhados, onRemover }: PropsHabilidades & { item: Cartao; favorito: ReactNode; contador: (r: string) => ReactNode; compartilhados: string[]; onRemover?: () => void }) {
-  const [valores, setValores] = useState<Record<string, string>>({}), [arcana, setArcana] = useState<number[]>([]), [golpe, setGolpe] = useState({ critico: false, maldito: false });
+function CartaoDeHabilidade({ draft, sheet, stats, onChange, vital, curarComMaos, campaignId, personagemId, pvMaximo, item, favorito, contador, compartilhados, onRemover }: PropsHabilidades & { item: Cartao; favorito: ReactNode; contador: (r: string) => ReactNode; compartilhados: string[]; onRemover?: () => void }) {
+  const [valores, setValores] = useState<Record<string, string>>({}), [arcana, setArcana] = useState<number[]>([]), [golpe, setGolpe] = useState({ critico: false, maldito: false }), [maos, setMaos] = useState(false);
   const c = item.carac, ativa = item.acoes.some(a => a.encerra);
   const cd = stats.classValues.find(v => v.chave === "cd-ki")?.valor, furtivo = stats.classValues.find(v => v.chave === "furtivo")?.valor;
   const aplicar = (r: ReturnType<typeof executarAcao>) => { if (!r.ok) { avisarAtencao(r.motivo); return; } onChange(r.draft); if (r.cura) vital({ tipo: "cura", valor: r.cura, maximo: sheet.maxHp }); avisarSucesso(r.texto); };
   const rodar = (a: AcaoDeClasse) => {
+    if (a.id === "imposicao-das-maos") return setMaos(true);
     const n = Number(valores[a.id]);
     if (a.id === "espaco-em-pontos") return aplicar(espacoEmPontos(draft, sheet, n));
     if (a.id === "pontos-em-espaco") return aplicar(pontosEmEspaco(draft, sheet, n));
     aplicar(executarAcao(draft, sheet, a.id, { valor: n, furtivo, cd: cd ? Number(cd) : undefined, critico: golpe.critico, maldito: golpe.maldito }));
+  };
+  const maosEmSi = async (pontos: number, modo: "curar" | "neutralizar") => {
+    if (curarComMaos) { const r = await curarComMaos(pontos, null, modo); if (r !== ERRO_SEM_CURA_NO_SERVIDOR) { if (!r) avisarSucesso("Cura pelas Mãos aplicada."); return r; } }
+    const r = executarAcao(draft, sheet, "imposicao-das-maos", { valor: pontos, neutralizar: modo === "neutralizar" });
+    if (!r.ok) return r.motivo;
+    aplicar(r); return null;
   };
   const gastos = Object.keys(sheet.resources).filter(id => id.startsWith("spell-slot-") && !id.includes("pacto") && (sheet.resources[id].spent ?? 0) > 0).map(id => Number(id.slice(11))).filter(n => n <= 5);
   const rotuloDoBotao = (a: AcaoDeClasse) => (a.encerra ? "Encerrar" : a.id === "furia" ? "Ativar Fúria" : a.id === "espaco-em-pontos" ? "Espaço em pontos" : a.id === "pontos-em-espaco" ? "Criar espaço" : "Usar");
@@ -182,7 +191,7 @@ function CartaoDeHabilidade({ draft, sheet, stats, onChange, vital, item, favori
       <button type="button" className="combate-botao" disabled={arcana.length === 0 || !nivelNaClasse(draft, "wizard")} onClick={() => { aplicar(recuperacaoArcana(draft, sheet, arcana)); setArcana([]); }}>Recuperar espaços</button></span>;
     const r = a.recurso ? sheet.resources[a.recurso] : null, sem = !!a.recurso && !!a.custo && (r?.remaining ?? 0) < a.custo;
     return <span key={a.id} className="row">
-      {a.pedeValor && <input type="number" min={1} max={a.pedeValor.max} aria-label={a.pedeValor.rotulo + ": " + a.nome} placeholder={a.pedeValor.rotulo} value={valores[a.id] ?? ""} onChange={e => setValores(v => ({ ...v, [a.id]: e.target.value }))}/>}
+      {a.pedeValor && a.id !== "imposicao-das-maos" && <input type="number" min={1} max={a.pedeValor.max} aria-label={a.pedeValor.rotulo + ": " + a.nome} placeholder={a.pedeValor.rotulo} value={valores[a.id] ?? ""} onChange={e => setValores(v => ({ ...v, [a.id]: e.target.value }))}/>}
       {a.id === "golpe-divino" && <><label className="check"><input type="checkbox" checked={golpe.critico} onChange={e => setGolpe(g => ({ ...g, critico: e.target.checked }))}/> Crítico</label><label className="check"><input type="checkbox" checked={golpe.maldito} onChange={e => setGolpe(g => ({ ...g, maldito: e.target.checked }))}/> Morto-vivo ou ínfero</label></>}
       <button type="button" className="combate-botao" disabled={sem} aria-label={`Usar ${a.nome}`} onClick={() => rodar(a)}>{rotuloDoBotao(a)}</button></span>;
   });
@@ -195,6 +204,8 @@ function CartaoDeHabilidade({ draft, sheet, stats, onChange, vital, item, favori
     </>}>
     {c && c.valores.length > 0 && <ul className="ficha-valores">{c.valores.map(v => <li key={v}>{v}</li>)}</ul>}
     {item.acoes.map(a => <p key={a.id} className="muted">{a.descricao}</p>)}
+    {maos && <CuraPelasMaos reserva={sheet.resources["lay-on-hands"]?.remaining ?? 0} vida={draft.currentHp} maximo={pvMaximo ?? sheet.maxHp} nomeProprio={draft.name.trim() || "este personagem"} campaignId={campaignId} personagemId={personagemId}
+      onFechar={() => setMaos(false)} onProprio={maosEmSi} onEmOutro={curarComMaos ? (pontos, alvo, modo) => curarComMaos(pontos, alvo, modo) : undefined}/>}
     {c && (c.descricao || c.resumo) && <p className="ficha-texto">{c.descricao || c.resumo}</p>}
   </Linha>;
 }

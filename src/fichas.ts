@@ -44,6 +44,8 @@ export type FichasApi = {
   /** Usa um item de `id` para curar `alvo`, de forma atômica (0031). Devolve a ficha de quem usou. */
   usarConsumivelEm?: (id: string, instancia: string, cura: number, alvo: string, operacao: string) => Promise<Res<ResultadoItem>>;
   /** Identificação e sintonização de um exemplar (0027). */
+  /** Cura pelas Mãos (0042): reserva do paladino e PV do alvo na mesma operação. */
+  curarComMaos?: (id: string, alvo: string, pontos: number, modo: "curar" | "neutralizar", operacao: string) => Promise<Res<ResultadoItem>>;
   identificarItem?: (id: string, instancia: string, operacao: string) => Promise<Res<ResultadoItem>>;
   sintonizar?: (id: string, instancia: string, ativa: boolean, operacao: string) => Promise<Res<ResultadoItem>>;
   /** Move unidades para outro personagem guiado da mesma campanha, de forma atômica. Devolve a ficha de ORIGEM. */
@@ -129,6 +131,8 @@ const msg = (e: unknown) => {
   if (m.includes("personagem_guiado_nao_exclui")) return "Personagens salvos na campanha não podem ser excluídos por aqui.";
   if (m.includes("personagem_guiado_imutavel") || m.includes("campos_imutaveis")) return "Esta alteração não é permitida em um personagem salvo.";
   if (m.includes("usar_consumivel_em")) return "Curar outro personagem aguarda a atualização 0031 do banco.";
+  if (m.includes("curar_com_maos")) return ERRO_SEM_CURA_NO_SERVIDOR;
+  if (m.includes("reserva_insuficiente")) return "A reserva de Cura pelas Mãos não tem pontos suficientes. Nada foi alterado.";
   if (m.includes("personagem_morto")) return "Este personagem está morto: um consumível não o traz de volta. Nada foi alterado.";
   if (m.includes("maximo_desconhecido")) return ERRO_MAXIMO_DO_ALVO;
   if (m.includes("alvo_invalido")) return "Este personagem não pode receber a cura. Nada foi alterado.";
@@ -149,6 +153,7 @@ const msg = (e: unknown) => {
   if (m.includes("failed to fetch") || m.includes("networkerror") || m.includes("load failed")) return "Sem conexão com o servidor.";
   return erroCampanha(e);
 };
+export const ERRO_SEM_CURA_NO_SERVIDOR = "Curar outro personagem com Cura pelas Mãos aguarda a atualização 0042 do banco. Nada foi alterado.";
 const run = async <T,>(fn: () => PromiseLike<{ data: T | null; error: unknown }>): Promise<Res<T>> => {
   try { const { data, error } = await fn(); return error || data === null ? { ok: false, error: msg(error) } : { ok: true, data }; } catch (e) { return { ok: false, error: msg(e) }; }
 };
@@ -182,6 +187,7 @@ export function createFichasApi(client: SupabaseClient): FichasApi {
     usarConsumivel: (id, instancia, cura, maximo, operacao) => funcao("usar_consumivel", { p_character_id: id, p_instancia: instancia, p_cura: cura, p_maximo: maximo, p_operacao: operacao }, resultadoItem),
     publicarPvMaximo: async (id, maximo) => client.rpc("publicar_pv_maximo", { p_character_id: id, p_maximo: maximo }),
     usarConsumivelEm: (id, instancia, cura, alvo, operacao) => funcao("usar_consumivel_em", { p_character_id: id, p_instancia: instancia, p_cura: cura, p_alvo: alvo, p_operacao: operacao }, resultadoItem),
+    curarComMaos: (id, alvo, pontos, modo, operacao) => funcao("curar_com_maos", { p_character_id: id, p_alvo: alvo, p_pontos: pontos, p_modo: modo, p_operacao: operacao }, resultadoItem),
     identificarItem: (id, instancia, operacao) => funcao("codex_identify_instance", { p_character_id: id, p_instancia: instancia, p_operacao: operacao }, resultadoItem),
     sintonizar: (id, instancia, ativa, operacao) => funcao("codex_attune", { p_character_id: id, p_instancia: instancia, p_ativa: ativa, p_operacao: operacao }, resultadoItem),
     transferirItem: (origem, destino, instancia, quantidade, operacao) => funcao("transferir_item", { p_origem: origem, p_destino: destino, p_instancia: instancia, p_quantidade: quantidade, p_operacao: operacao }, resultadoItem),

@@ -89,7 +89,7 @@ export function HabilidadesDoMonstro({ monstro, onAbrirMagia, parte }: { monstro
     {GRUPOS.map(g => { const lista = m.acoes.filter(a => (a.grupo ?? "ACTION") === g); return lista.length === 0 ? null :
       <section key={g} aria-label={rotuloGrupoAcao(g)} className="ficha-bloco cat-texto"><h2>{rotuloGrupoAcao(g)}</h2><ul className="hab-lista">{lista.map((a, i) => <Habilidade key={i} h={a} onAbrirMagia={onAbrirMagia} acao={ACAO_DO_GRUPO[g]}/>)}</ul></section>; })}
     {m.formas && <section aria-label="Formas" className="ficha-bloco cat-texto sem-gesto"><h2>Formas</h2>
-      <p className="muted">Esta ficha reúne todas as formas. Dados mecânicos de cada uma (a API do SRD as separa):</p>
+      <p className="muted">Esta ficha reúne todas as formas. Dados mecânicos de cada uma:</p>
       <div className="ficha-tabela"><table className="cat-formas"><thead><tr><th scope="col">Forma</th><th scope="col">CA</th><th scope="col">PV</th><th scope="col">Deslocamento</th><th scope="col">Ações</th></tr></thead>
         <tbody>{m.formas.map(f => <tr key={f.id}><th scope="row">{f.rotulo}</th><td>{f.ca}</td><td>{f.pv}</td><td>{formatarDeslocamento(f.deslocamento)}</td>
           <td>{f.acoes.length ? f.acoes.map(a => [...m.acoes, ...m.tracos].find(x => x.en === a)?.n ?? a).join(", ") : "nenhuma"}</td></tr>)}</tbody></table></div></section>}
@@ -101,7 +101,7 @@ export function FonteDoMonstro({ monstro: m, personalizado = false }: { monstro:
   return <>
     {m.origem === "legado"
       ? <p className="muted fonte" role="note">Origem: Compêndio 1.0 (legado). <strong>Não confirmado no SRD 5.1</strong>: não é tratado como conteúdo SRD até a origem e a licença serem esclarecidas · identificador <code>{`legado:monster:${m.id}:1`}</code>.</p>
-      : <p className="muted fonte">Fonte: SRD 5.1 (2014), licença CC BY 4.0 · identificador <code>{`srd-2014:monster:${m.id}:1`}</code>. Distâncias em metros (pés × 0,3).</p>}
+      : <p className="muted fonte">Distâncias em metros (pés × 0,3).</p>}
     <p className="muted fonte" role="note">Tradução para o português produzida com apoio de IA (a partir do Compêndio 1.0 e de complementos), <strong>ainda sem revisão humana</strong>. Em caso de dúvida sobre uma regra, vale o texto original em inglês.</p>
   </>;
 }

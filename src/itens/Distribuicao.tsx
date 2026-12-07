@@ -31,7 +31,7 @@ function OpcoesDaLinha({ linha, nome, quantidade, onOpcoes }: { linha: LinhaLoot
 export function JanelaDistribuicao({ encontroId, linhas, nomeDe, subtitulo, coleta, onFechar, onConcluido }: {
   encontroId: string; linhas: LinhaLoot[]; nomeDe: (l: LinhaLoot) => string; subtitulo: string; coleta: ColetaDoEncontro; onFechar: () => void; onConcluido: () => void;
 }) {
-  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, { personagens, todos } = useAlvosDeLoot();
+  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, { personagens, todos, carregando } = useAlvosDeLoot();
   const itens = linhas.filter(l => !l.moeda), moedas = linhas.filter(l => l.moeda);
   const [emLote, setEmLote] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
   const [partes, setPartes] = useState<Parte[]>(() => itens.map(l => ({ id: novoId(), linhaId: l.id, quantidade: 1, destino: "" })));
@@ -110,9 +110,11 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, subtitulo, cole
       </>}
       {moedas.length > 0 && <section className="dist-moedas" aria-label="Moedas">
         <h3>Moedas <span>{moedas.map(l => `${restante(l)} ${SIGLA[l.moeda!]}`).join(" · ")}</span></h3>
+        {carregando ? <p className="mov-ajuda" role="status">Carregando personagens…</p> : !personagens.length ? <p className="mov-ajuda">Nenhum personagem na campanha para receber moedas.</p> : <>
         <label className="mov-pagar"><input type="checkbox" checked={dividir} onChange={e => setDividir(e.target.checked)}/> Dividir igualmente entre {alvosDeMoeda.length} {alvosDeMoeda.length === 1 ? "personagem" : "personagens"}</label>
         <div className="dist-destinatarios" role="group" aria-label="Quem recebe moedas">{personagens.map(p => <label key={p.id} className={alvosDeMoeda.includes(p.id) ? "ativo" : ""}>
           <input type="checkbox" checked={alvosDeMoeda.includes(p.id)} onChange={() => setEscolhidos(alvosDeMoeda.includes(p.id) ? alvosDeMoeda.filter(x => x !== p.id) : [...alvosDeMoeda, p.id])}/> {p.nome}</label>)}</div>
+        </>}
         {!dividir && <div className="dist-partes">{alvosDeMoeda.map(a => <div key={a} className="dist-parte"><span>{nomeAlvo(a)}</span>
           {moedas.map(l => <Passo key={l.id} valor={manuais[l.id]?.[a] ?? 0} min={0} max={restante(l)} rotulo={`${ROTULO_MOEDA[l.moeda!]} para ${nomeAlvo(a)}`} onChange={n => setManuais(m => ({ ...m, [l.id]: { ...m[l.id], [a]: n } }))}/>)}</div>)}</div>}
         {moedas.map(l => <p key={l.id} className="mov-ajuda" role="status">{dividir && alvosDeMoeda.length ? `${valorDeMoeda(l, alvosDeMoeda[0])} ${SIGLA[l.moeda!]} para cada personagem · ` : ""}{sobra(l) < 0 ? `Passa ${-sobra(l)} ${SIGLA[l.moeda!]} do que há no tesouro.` : `${sobra(l)} ${SIGLA[l.moeda!]} ${sobra(l) === 1 ? "permanece" : "permanecem"} no tesouro.`}</p>)}
