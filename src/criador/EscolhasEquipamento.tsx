@@ -8,11 +8,9 @@ import { imagemDoItem } from "../ficha/imagensCatalogo";
 import { infoDoItem } from "../ficha/infoItem";
 import { RetratoQuadrado } from "../RetratoCombate";
 import { Modal } from "../ui/Modal";
-import { alternarEquipado, alternativaEscolhida, chaveDaVaga, rotuloCategoria, rotuloDaAlternativa, tipoEquipavel } from "./equipamentoInicial";
-import { canonicalItem2014, decide2014, equipment2014, equipmentCategory2014, equipmentRequirement2014, label2014, selected2014 } from "./regras-2014";
+import { alternarEquipado, alternativaEscolhida, chaveDaVaga, maosOcupadas, rotuloCategoria, rotuloDaAlternativa, tipoEquipavel } from "./equipamentoInicial";
+import { canonicalItem2014, decide2014, equipment2014, equipmentCategory2014, equipmentRequirement2014, label2014, selected2014, statistics2014 } from "./regras-2014";
 
-
-const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function LinhaItemInicial({ itemId, quantidade = 1, nome, onConsultar, onAlterar }: { itemId: string; quantidade?: number; nome?: string; onConsultar: (id: string) => void; onAlterar?: () => void }) {
   const item = srdItem(itemId), titulo = nome ?? item?.nome ?? itemId;
@@ -100,12 +98,18 @@ export function ComecarEquipado({ draft, onChange }: { draft: CharacterDraft; on
   const [erro, setErro] = useState("");
   const itens = draft.inventory.filter(i => tipoEquipavel(i.itemId));
   if (!itens.length) return null;
+  const ca = statistics2014({ ...draft, name: draft.name.trim() || "Sem nome" }).ac;
   return <section className="equipamento-inicial" aria-label="Começar equipado">
     <h3>Começar equipado</h3>
-    <ul className="equipar-iniciais">{itens.map(i => <li key={i.id}>
-      <label><input type="checkbox" checked={!!i.equipped} onChange={() => { const r = alternarEquipado(draft, i.id); setErro(r.erro ?? ""); if (!r.erro) onChange(r.draft); }}/>
-        <span>{maiuscula(i.customName ?? srdItem(i.itemId)?.nome ?? i.itemId)}</span></label>
-    </li>)}</ul>
+    <ul className="itens-iniciais">{itens.map(i => { const nome = i.customName ?? srdItem(i.itemId)?.nome ?? i.itemId;
+      return <li key={i.id} className={"item-inicial" + (i.equipped ? " escolhido" : "")}>
+        <label className="item-inicial-equipar">
+          <RetratoQuadrado src={imagemDoItem(i.itemId)} tipo="avulso" tamanho={40}/>
+          <span className="item-inicial-texto"><strong>{nome}</strong><small>{infoDoItem(i.itemId).join(" · ")}</small></span>
+          <input type="checkbox" aria-label={nome} checked={!!i.equipped} onChange={() => { const r = alternarEquipado(draft, i.id); setErro(r.erro ?? ""); if (!r.erro) onChange(r.draft); }}/>
+        </label>
+      </li>; })}</ul>
     {erro && <p className="notice err" role="alert">{erro}</p>}
+    <dl className="equipado-totais"><div><dt>CA inicial</dt><dd>{ca}</dd></div><div><dt>Mãos ocupadas</dt><dd>{maosOcupadas(draft)}/2</dd></div></dl>
   </section>;
 }

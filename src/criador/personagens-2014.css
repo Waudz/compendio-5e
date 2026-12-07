@@ -107,6 +107,9 @@ fieldset.alternativas-iniciais label.alternativa-inicial, .equipar-iniciais labe
 .alternativa-inicial input, .equipar-iniciais input { width: auto !important; margin: 0; }
 .equipamento-dinheiro { display: flex; justify-content: space-between; margin: 0; }
 .escolha-item-busca { width: 100%; margin-bottom: 8px; }
-.escolha-resumo .link, .item-inicial .link { background: none; border: 0; padding: 4px; color: var(--accent); cursor: pointer; }
 .equipamento-inicial ul.equipar-iniciais li label { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; width: 100%; text-align: left; }
 .equipamento-inicial fieldset.alternativas-iniciais label.alternativa-inicial { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; width: 100%; text-align: left; }
+.equipamento-inicial label.item-inicial-equipar { flex: 1; min-width: 0; gap: 10px !important; padding: 4px 0; }
+.equipado-totais { display: grid; grid-template-columns: 1fr 1fr; margin: 0; text-align: center; }
+.equipado-totais dt { font-size: 12px; color: var(--text-2); }
+.equipado-totais dd { margin: 0; font-size: 20px; font-weight: 700; }

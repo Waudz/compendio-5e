@@ -84,11 +84,22 @@ export const simboloDaOrigem = (d: CharacterDraft): string => {
   const atual = d.inventory.find(x => x.id === "background-acolyte:symbol")?.itemId;
   return ["amulet", "emblem", "reliquary"].find(s => canonicalItem2014("srd51:item/" + s) === atual) ?? "amulet";
 };
+/** Origens cujo equipamento inclui a ferramenta escolhida como proficiência (PHB 2014). */
+const ENTREGA_A_FERRAMENTA = ["entertainer", "guild-artisan", "folk-hero", "soldier"];
+const ID_FERRAMENTA = "background-ferramenta";
+function comFerramentaDaOrigem(d: CharacterDraft): CharacterDraft {
+  const escolha = selected2014(d, "background-tool")[0]?.replace(/^tool:/, "");
+  const itemId = escolha && ENTREGA_A_FERRAMENTA.includes(pacoteDaOrigem2014(d)) && d.backgroundId !== "custom" && srdItem(escolha) ? escolha : null;
+  const atual = d.inventory.find(i => i.id === ID_FERRAMENTA);
+  if ((atual?.itemId ?? null) === itemId) return d;
+  const resto = d.inventory.filter(i => i.id !== ID_FERRAMENTA);
+  return { ...d, inventory: itemId ? [...resto, { id: ID_FERRAMENTA, itemId, quantity: 1, equipped: false, origin: "starting" }] : resto };
+}
 /** Equipamento e moedas da origem entram sozinhos; trocar de origem retira os anteriores antes. */
 export function sincronizarOrigem(d: CharacterDraft, simbolo = simboloDaOrigem(d)): CharacterDraft {
   const entregue = origemEntregue2014(d);
   try {
-    return grantBackground2014(entregue && entregue.pacote !== pacoteDaOrigem2014(d) ? removerOrigem2014(d) : d, simbolo);
+    return comFerramentaDaOrigem(grantBackground2014(entregue && entregue.pacote !== pacoteDaOrigem2014(d) ? removerOrigem2014(d) : d, simbolo));
   } catch {
     return d; // símbolo inicial já alterado no inventário: mantém o que está na ficha
   }
@@ -111,3 +122,4 @@ export function alternarEquipado(d: CharacterDraft, instancia: string): { draft:
   if (ligar && inventory.filter(i => i.equipped).reduce((n, i) => n + maos(i.itemId), 0) > 2) return { draft: d, erro: "Não há mãos livres. Desequipe uma arma ou o escudo antes." };
   return { draft: { ...d, inventory } };
 }
+export const maosOcupadas = (d: CharacterDraft) => d.inventory.filter(i => i.equipped).reduce((n, i) => n + maos(i.itemId), 0);

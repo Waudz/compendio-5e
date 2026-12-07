@@ -33,6 +33,18 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 :where(input,select,textarea):disabled{opacity:.55;cursor:not-allowed}
 :where(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--accent)}
 :where(select option){background:var(--panel);color:var(--text)}
+/* Base dos botões: um botão sem estilo próprio (ou .link / .icon-btn) nunca aparece com o visual do navegador. */
+:where(button){background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 12px}
+:where(button:hover:not(:disabled)){border-color:var(--accent)}
+:where(button:disabled){opacity:.55;cursor:default}
+:where(button.link){background:transparent;border:0;padding:4px;color:var(--accent-text)}
+:where(button.link:hover){text-decoration:underline}
+:where(button.icon-btn){display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;padding:0;background:transparent;border-color:transparent;color:var(--text-2)}
+/* Caixas e opções: mesmo tamanho em todo o app e sempre ao lado do texto, mesmo dentro de formulários em coluna. */
+input:is([type=checkbox],[type=radio]):not(.sel-circulo,.sr-only){width:18px!important;height:18px!important;min-height:0;margin:0;padding:0;flex:none;cursor:pointer}
+input:is([type=checkbox],[type=radio]):disabled{cursor:default;opacity:.5}
+label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start;gap:8px;text-align:left;cursor:pointer}
+@media (pointer:coarse){label:has(>input:is([type=checkbox],[type=radio])){min-height:40px}:where(button.icon-btn){width:40px;height:40px}}
 
 
 .app{display:flex;min-height:100vh;height:100vh}

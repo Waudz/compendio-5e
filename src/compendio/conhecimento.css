@@ -30,3 +30,4 @@
 .vinculos-diario li { display: flex; align-items: center; gap: 8px; }
 .vinculos-diario li .btn-link { text-align: left; overflow-wrap: anywhere; }
 .vinculos-diario-remover { display: inline-flex; padding: 4px; border: 0; border-radius: 6px; background: none; color: var(--text-2); cursor: pointer; }
+.conhecimento-niveis label { justify-content: center !important; }
