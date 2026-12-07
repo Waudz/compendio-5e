@@ -210,3 +210,9 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 - Publicação da 0043: o cliente detecta a função nova. Com a migração ausente, o recipiente vinculado continua exibindo o fluxo legado de coleta. Aplicada em 07/12/2026, mediante autorização expressa, no registro `20261207212935`. A função de capacidade respondeu em produção, a execução anônima foi negada pelo privilégio e a distribuição continuou sob as permissões e a RLS do chamador.
 
 - A validação de conjuração distingue focos arcanos, druídicos e sagrados pela fonte da magia. A ficha pede confirmação para materiais com custo ou consumidos antes de gastar espaço. O ajuste de quantidade desses materiais continua manual no inventário.
+
+### Ponto de continuidade
+
+- PR #184, branch `codex/estabilizacao-2-0`. Última alteração de teste antes deste registro: `ddf22c4`, com 14 cenários locais aprovados e quatro exclusivos de desktop omitidos no celular. Build final e 457 testes locais direcionados passaram.
+- Produção: 0042 aplicada como `20261207164301` e 0043 aplicada como `20261207212935`. A capacidade da 0043 e seus privilégios foram conferidos. O cenário de entrega em várias origens foi executado em banco descartável.
+- Retomar pelos checks do PR. Após aprovação, integrar e conferir a publicação. Permanecem a abertura de Gibraltar pela conta Jogador Teste, a validação da distribuição na aplicação publicada, o fluxo direto para o inventário real de NPC, a baixa automática de materiais e a revisão restante de galeria, identidade e responsividade.
