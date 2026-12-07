@@ -120,3 +120,24 @@ describe("exaustão por níveis (2014)", () => {
     expect(lerEstadoJogo(descansoCurto(d)).exaustao).toBe(3);
   });
 });
+
+describe("Golpe Divino (paladino)", () => {
+  it("aparece a partir do 2º nível, gasta o espaço escolhido e rola (1 + círculo)d8, máx. 5d8", () => {
+    expect(acoesDeClasse(ficha("paladin", 1), sheet2014(ficha("paladin", 1))).some(x => x.id === "golpe-divino")).toBe(false);
+    const d = ficha("paladin", 5), r = rodar(d, "golpe-divino", { valor: 2 });
+    expect(r.ok && r.texto).toMatch(/3d8 \[5, 5, 5\] = 15 de dano radiante/);
+    expect(r.ok && gasto(r.draft, "spell-slot-2")).toBe(1);
+    expect(rodar(ficha("paladin", 17), "golpe-divino", { valor: 5 })).toMatchObject({ ok: true, texto: expect.stringContaining("5d8") });
+  });
+  it("morto-vivo ou ínfero soma 1d8 e o crítico dobra os dados", () => {
+    const d = ficha("paladin", 5);
+    expect(rodar(d, "golpe-divino", { valor: 1, maldito: true })).toMatchObject({ texto: expect.stringContaining("3d8") });
+    expect(rodar(d, "golpe-divino", { valor: 1, critico: true })).toMatchObject({ texto: expect.stringContaining("4d8") });
+  });
+  it("sem espaço do círculo, ou círculo inválido, não gasta nada", () => {
+    const d = ficha("paladin", 5, { "spell-slot-1": 4 });
+    expect(rodar(d, "golpe-divino", { valor: 1 })).toMatchObject({ ok: false });
+    expect(rodar(d, "golpe-divino", { valor: 0 })).toMatchObject({ ok: false });
+    expect(rodar(d, "golpe-divino", { valor: 6 })).toMatchObject({ ok: false });
+  });
+});

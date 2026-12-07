@@ -51,6 +51,7 @@ export function acoesDeClasse(draft: CharacterDraft, sheet: CharacterSheet): Aca
   }
   if (c === "paladin") {
     if (tem("lay-on-hands")) a.push({ id: "imposicao-das-maos", nome: "Cura pelas Mãos", tipo: "acao", recurso: "lay-on-hands", descricao: "Gasta pontos da reserva para curar a mesma quantidade de PV (5 pontos curam uma doença ou veneno).", pedeValor: { rotulo: "Pontos a gastar", max: restam(sheet, "lay-on-hands") } });
+    if (n >= 2) a.push({ id: "golpe-divino", nome: "Golpe Divino", tipo: "livre", descricao: "Ao acertar um ataque corpo a corpo: gasta um espaço de magia e causa 2d8 de dano radiante (+1d8 por círculo acima do 1º, até 5d8; +1d8 contra morto-vivo ou ínfero; crítico dobra os dados).", pedeValor: { rotulo: "Círculo do espaço", max: 5 } });
     if (tem("channel-divinity")) a.push({ id: "canalizar-divindade", nome: "Canalizar Divindade", tipo: "acao", recurso: "channel-divinity", custo: 1, descricao: "Usa a opção do juramento (consulte a subclasse)." });
   }
   if (c === "cleric" && (tem("channel-divinity") || tem("channelDivinityCharges"))) a.push({ id: "canalizar-divindade", nome: "Canalizar Divindade", tipo: "acao", recurso: idCanalizar(sheet), custo: 1, descricao: `Expulsar Mortos-Vivos (CD de magia) ou a opção do domínio.` });
@@ -66,7 +67,7 @@ export function acoesDeClasse(draft: CharacterDraft, sheet: CharacterSheet): Aca
 }
 
 /** Executa uma ação, conferindo recurso, estado e limites. `valor` só quando a ação pede. */
-export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: string, opcoes: { valor?: number; aleatorio?: Aleatorio; furtivo?: string; cd?: number } = {}): Resultado {
+export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: string, opcoes: { valor?: number; aleatorio?: Aleatorio; furtivo?: string; cd?: number; critico?: boolean; maldito?: boolean } = {}): Resultado {
   const a = opcoes.aleatorio ?? Math.random, acao = acoesDeClasse(draft, sheet).find(x => x.id === id);
   if (!acao) return { ok: false, motivo: "Esta ação não existe para este personagem." };
   if (acao.recurso && acao.custo && restam(sheet, acao.recurso) < acao.custo) return { ok: false, motivo: `Sem usos de ${acao.nome}.` };
@@ -90,6 +91,13 @@ export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: s
       if (!Number.isInteger(n) || n < 1) return { ok: false, motivo: "Informe quantos pontos gastar." };
       if (n > resta) return { ok: false, motivo: `A reserva tem só ${resta} pontos.` };
       return fim(gastar(draft, "lay-on-hands", n), `Cura pelas Mãos: ${n} pontos (${n} PV)`, n);
+    }
+    case "golpe-divino": {
+      const c = opcoes.valor ?? 0, espaco = `spell-slot-${c}`;
+      if (!Number.isInteger(c) || c < 1 || c > 5) return { ok: false, motivo: "Escolha um espaço de 1º a 5º círculo." };
+      if (restam(sheet, espaco) < 1) return { ok: false, motivo: `Sem espaço de ${c}º círculo disponível.` };
+      const dados = (Math.min(5, 1 + c) + (opcoes.maldito ? 1 : 0)) * (opcoes.critico ? 2 : 1), v = rolarDados(dados, 8, a);
+      return fim(gastar(draft, espaco, 1), `Golpe Divino (${c}º círculo): ${dados}d8 [${v.join(", ")}] = ${soma(v)} de dano radiante${opcoes.critico ? " · crítico" : ""}`);
     }
     case "ataque-furtivo": {
       const m = /^(\d+)d(\d+)$/.exec(opcoes.furtivo ?? ""); if (!m) return { ok: false, motivo: "Sem dados de Ataque Furtivo neste nível." };

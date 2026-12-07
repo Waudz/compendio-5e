@@ -38,7 +38,7 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
   return <div className="content ficha auth wide ficha-jogo ficha-criatura sistema-dnd" {...gesto}><div className="ficha-largura">
     {voltar}
     <section className="ficha-cabecalho" aria-label="Resumo da criatura">
-      <CabecalhoFicha nome={titulo} encaixe={setEncaixe}
+      <CabecalhoFicha nome={titulo} encaixe={registro ? undefined : setEncaixe}
         retrato={<span className="ficha-retrato">{retrato ?? <RetratoQuadrado src={imagemDoMonstro(m.id)} tipo="monstro" tamanho={TAMANHO_RETRATO_FICHA} ampliar={titulo}/>}</span>}
         linhas={<>{(nome ? alcunha : titulo !== m.nome ? m.nome : undefined) && <p className="identidade-alcunha"><em>{nome ? alcunha : m.nome}</em></p>}<p className="ficha-linha-origem">{linhaDeTipo(m)}</p></>}
         acoes={registro

@@ -487,6 +487,7 @@ describe("Compêndio unificado", () => {
   it("fichas de NPC (0022): adicionar cópia de um modelo, trocar com confirmação e remover sem perder a identidade", async () => {
     const codex = codexDemo(true, "ca"), definir = vi.spyOn(codex, "definirFichaNpc" as never) as unknown as { mock: { calls: unknown[][] } };
     await npc(codex);
+    const [original] = await codex.list("ca");
     await mount("mestre", codex);
     await abrirRegistro("Personagens", "Edric Voss");
     fireEvent.click(acaoCarta("Adicionar ficha"));
@@ -498,6 +499,10 @@ describe("Compêndio unificado", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Ficha de Edric Voss" })).toBeNull());
     const [salvo] = await codex.list("ca"), propria = `custom-npc-${salvo.id}`;
     expect(salvo.combatDefinitionId).toBe(propria);
+    // associar a ficha NÃO cria outro NPC: um único registro, o mesmo id, a identidade intacta (nome, alcunha, campos)
+    expect(await codex.list("ca")).toHaveLength(1);
+    expect(salvo.id).toBe(original.id);
+    expect([salvo.title, salvo.fields]).toEqual([original.title, original.fields]);
     expect((await codex.definitions!("ca")).map(d => [d.definitionId, d.baseId])).toEqual([[propria, "goblin"]]);
     // o mesmo registro passa a mostrar a ficha, aberta na aba Ficha, sem trocar de interface
     const abas = () => within(screen.getByRole("navigation", { name: "Seções da ficha" })).getAllByRole("button").map(x => x.textContent);

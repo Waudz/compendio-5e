@@ -132,7 +132,7 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, vital, o
 
 /** Habilidades de classe que a ficha executa: gastam o recurso certo, rolam o que a regra pede e registram no histórico. */
 function AcoesDeClasse({ draft, sheet, stats, estado, onChange, vital }: Pick<PropsAba, "draft" | "sheet" | "stats" | "estado" | "onChange" | "vital">) {
-  const [msg, setMsg] = useState(""), [valores, setValores] = useState<Record<string, string>>({}), [arcana, setArcana] = useState<number[]>([]);
+  const [msg, setMsg] = useState(""), [valores, setValores] = useState<Record<string, string>>({}), [arcana, setArcana] = useState<number[]>([]), [golpe, setGolpe] = useState({ critico: false, maldito: false });
   const acoes = acoesDeClasse(draft, sheet);
   if (acoes.length === 0 && draft.classId !== "wizard") return null;
   const cd = stats.classValues.find(v => v.chave === "cd-ki")?.valor, furtivo = stats.classValues.find(v => v.chave === "furtivo")?.valor;
@@ -141,13 +141,14 @@ function AcoesDeClasse({ draft, sheet, stats, estado, onChange, vital }: Pick<Pr
     const n = Number(valores[a.id]);
     if (a.id === "espaco-em-pontos") return aplicar(espacoEmPontos(draft, sheet, n));
     if (a.id === "pontos-em-espaco") return aplicar(pontosEmEspaco(draft, sheet, n));
-    aplicar(executarAcao(draft, sheet, a.id, { valor: n, furtivo, cd: cd ? Number(cd) : undefined }));
+    aplicar(executarAcao(draft, sheet, a.id, { valor: n, furtivo, cd: cd ? Number(cd) : undefined, critico: golpe.critico, maldito: golpe.maldito }));
   };
   const gastos = Object.keys(sheet.resources).filter(id => id.startsWith("spell-slot-") && (sheet.resources[id].spent ?? 0) > 0).map(id => Number(id.slice(11))).filter(c => c <= 5);
   return <section className="ficha-bloco" aria-label="Ações de classe"><h2>Ações de classe {estado.furia && <small className="ficha-temp">Fúria ativa: resistência a contundente, cortante e perfurante</small>}</h2>
     <ul className="hab-recursos">{acoes.map(a => { const r = a.recurso ? sheet.resources[a.recurso] : null, sem = !!a.recurso && !!a.custo && (r?.remaining ?? 0) < a.custo;
       return <li key={a.id}><span><strong>{a.nome}</strong><small>{a.descricao}</small></span>
         <span className="row">{a.pedeValor && <input type="number" min={1} max={a.id === "imposicao-das-maos" ? a.pedeValor.max : a.pedeValor.max} className="ficha-numero-curto" aria-label={a.pedeValor.rotulo + ": " + a.nome} placeholder={a.pedeValor.rotulo} value={valores[a.id] ?? ""} onChange={e => setValores(v => ({ ...v, [a.id]: e.target.value }))}/>}
+          {a.id === "golpe-divino" && <><label className="check"><input type="checkbox" checked={golpe.critico} onChange={e => setGolpe(g => ({ ...g, critico: e.target.checked }))}/> Crítico</label><label className="check"><input type="checkbox" checked={golpe.maldito} onChange={e => setGolpe(g => ({ ...g, maldito: e.target.checked }))}/> Morto-vivo ou ínfero</label></>}
           <button type="button" className="btn-secondary" disabled={sem} aria-label={`Usar ${a.nome}`} onClick={() => rodar(a)}>{a.encerra ? "Encerrar" : "Usar"}{a.custo && r ? ` (${r.remaining}/${r.maximum})` : ""}</button></span></li>; })}</ul>
     {draft.classId === "wizard" && sheet.resources["arcane-recovery"] && <div className="ficha-recurso"><span>Recuperação Arcana: espaços a recuperar</span>
       <span className="row">{gastos.map(c => <label key={c}><input type="checkbox" checked={arcana.includes(c)} onChange={e => setArcana(a => (e.target.checked ? [...a, c] : a.filter(x => x !== c)))}/> {c}º</label>)}
