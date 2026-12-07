@@ -26,11 +26,15 @@ export type Concedido = {
   /** Só vale enquanto esta instância de item estiver no inventário (e equipada, se puder ser). */ itemInstancia?: string;
 };
 export const MAX_CONCEDIDOS = 40;
+/** Recurso criado pelo mestre (Dados de Superioridade, pontos de uma subclasse fora do SRD, carga de um item...), com usos e recarga próprios. */
+export type RecursoPersonalizado = { id: string; nome: string; maximo: number; usados: number; recarga: "curto" | "longo" | "nenhuma" };
+export const MAX_RECURSOS = 20;
 export type EstadoJogo = {
   condicoes: string[]; inspiracao: boolean; morte: { sucessos: number; falhas: number };
   modificadores: ModTemporario[]; defesas: Defesa[]; ataques: AtaquePersonalizado[]; historico: Movimento[]; concedidos: Concedido[];
   /** Ataques, magias e características marcados como favoritos (`ataque:…`, `magia:…`, `carac:…`). */ favoritos: string[];
   /** Fúria ativa (Bárbaro): dá resistências e bônus de dano até ser encerrada ou o descanso. */ furia: boolean;
+  recursos: RecursoPersonalizado[];
   /** Magia mantida com concentração (só uma por vez); vazio se nenhuma. */ concentracao: string;
 };
 export const MAX_FAVORITOS = 60;
@@ -54,6 +58,7 @@ export function lerEstadoJogo(draft: { play?: unknown }): EstadoJogo {
     ataques: lista(p.ataques, 20, x => (texto(x.id, 60) && texto(x.nome, 60).trim() ? { id: texto(x.id, 60), nome: texto(x.nome, 60), bonus: texto(x.bonus, 20), dano: texto(x.dano, 60), ...(texto(x.notas, 200) ? { notas: texto(x.notas, 200) } : {}) } : null)),
     historico: lista(p.historico, MAX_HISTORICO, x => (texto(x.texto, 160) ? { em: texto(x.em, 30), texto: texto(x.texto, 160), ...(texto(x.itemId, 80) ? { itemId: texto(x.itemId, 80) } : {}) } : null)),
     concedidos: lista(p.concedidos, MAX_CONCEDIDOS, lerConcedido),
+    recursos: lista(p.recursos, MAX_RECURSOS, x => { const maximo = inteiro(x.maximo, 0, 99); return texto(x.id, 60) && texto(x.nome, 60).trim() && maximo > 0 ? { id: texto(x.id, 60), nome: texto(x.nome, 60), maximo, usados: Math.min(maximo, inteiro(x.usados, 0, 99)), recarga: x.recarga === "curto" || x.recarga === "nenhuma" ? x.recarga : "longo" } : null; }),
     furia: p.furia === true, concentracao: texto(p.concentracao, 80),
     favoritos: Array.isArray(p.favoritos) ? [...new Set(p.favoritos.filter((x): x is string => typeof x === "string" && !!x && x.length <= 120))].slice(0, MAX_FAVORITOS) : [],
   };
@@ -106,7 +111,7 @@ export function recargaDe(id: string, classe: string, nivel: number): Recarga {
 const semGasto = (gasto: Record<string, number>, ids: string[]) => Object.fromEntries(Object.entries(gasto).filter(([id]) => !ids.includes(id)));
 export function descansoCurto(draft: CharacterDraft): CharacterDraft {
   const voltam = Object.keys(draft.spentResources).filter(id => id !== "hit-dice" && recargaDe(id, draft.classId, draft.level) === "curto");
-  return registrarMovimento(comEstado({ ...draft, spentResources: semGasto(draft.spentResources, voltam) }, { furia: false }), "Descanso curto");
+  return registrarMovimento(comEstado({ ...draft, spentResources: semGasto(draft.spentResources, voltam) }, { furia: false, recursos: lerEstadoJogo(draft).recursos.map(r => (r.recarga === "curto" ? { ...r, usados: 0 } : r)) }), "Descanso curto");
 }
 /** O que um descanso devolveu: compara os usos gastos antes e depois. `rotulo` dá o nome legível do recurso. */
 export function resumoDeDescanso(antes: CharacterDraft, depois: CharacterDraft, rotulo: (id: string) => string): string[] {
@@ -116,6 +121,7 @@ export function resumoDeDescanso(antes: CharacterDraft, depois: CharacterDraft, 
     if (volta > 0) itens.push(`${rotulo(id)}: ${volta}`);
   }
   const e0 = lerEstadoJogo(antes), e1 = lerEstadoJogo(depois);
+  for (const r of e0.recursos) { const v = r.usados - (e1.recursos.find(x => x.id === r.id)?.usados ?? r.usados); if (v > 0) itens.push(`${r.nome}: ${v}`); }
   if (e0.furia && !e1.furia) itens.push("Fúria encerrada");
   if (e0.concentracao && !e1.concentracao) itens.push(`Concentração encerrada: ${e0.concentracao}`);
   return itens;
@@ -125,7 +131,7 @@ export function descansoLongo(draft: CharacterDraft, maximo: number): { ok: true
   if (draft.currentHp < 1) return { ok: false, motivo: "É preciso ter pelo menos 1 PV no começo do descanso longo para receber os benefícios." };
   const usados = draft.spentResources["hit-dice"] ?? 0, restam = Math.max(0, usados - Math.max(1, Math.floor(draft.level / 2)));
   const gasto: Record<string, number> = restam ? { "hit-dice": restam } : {};
-  return { ok: true, draft: registrarMovimento(comEstado({ ...draft, currentHp: maximo, temporaryHp: 0, spentResources: gasto }, { morte: { sucessos: 0, falhas: 0 }, furia: false, concentracao: "" }), "Descanso longo") };
+  return { ok: true, draft: registrarMovimento(comEstado({ ...draft, currentHp: maximo, temporaryHp: 0, spentResources: gasto }, { morte: { sucessos: 0, falhas: 0 }, furia: false, concentracao: "", recursos: lerEstadoJogo(draft).recursos.map(r => (r.recarga === "nenhuma" ? r : { ...r, usados: 0 })) }), "Descanso longo") };
 }
 /** Usa (+1) ou devolve (-1) um uso, dentro dos limites calculados pela ficha. */
 export function usarRecurso(draft: CharacterDraft, sheet: CharacterSheet, id: string, delta: 1 | -1): CharacterDraft {

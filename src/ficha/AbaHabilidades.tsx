@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { resourceLabel2014, spells2014 } from "../criador/regras-2014";
 import { rotuloAtributo } from "../criador/rotulos";
-import { ATRIBUTOS_CONJ, comEstado, concedidosAtivos, MAX_CONCEDIDOS, recargaDe, somaTemporaria, usarRecurso, type Concedido, type TipoConcedido } from "./estadoJogo";
+import { ATRIBUTOS_CONJ, comEstado, concedidosAtivos, MAX_CONCEDIDOS, MAX_RECURSOS, recargaDe, somaTemporaria, usarRecurso, type Concedido, type RecursoPersonalizado, type TipoConcedido } from "./estadoJogo";
 import { Marcadores } from "./Marcadores";
 import { acoesDeClasse, concentrarEm, encerrarConcentracao, espacoEmPontos, executarAcao, pontosEmEspaco, recuperacaoArcana, type AcaoDeClasse } from "./acoesDeClasse";
 import { caracteristicasDaFicha, dadosDaArma, dadosDaMagia, formulaDano, magiasDaFicha, acaoDaMagia, ROTULO_ACAO, type Caracteristica, type MagiaDaFicha, type OrigemCaracteristica, type TipoAcao } from "./regrasFicha";
@@ -100,6 +100,8 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, vital, o
 
     {semFiltro && <AcoesDeClasse draft={draft} sheet={sheet} stats={stats} estado={estado} onChange={onChange} vital={vital}/>}
 
+    {semFiltro && (estado.recursos.length > 0 || podeConceder) && <RecursosDoMestre draft={draft} estado={estado} onChange={onChange} podeConceder={podeConceder}/>}
+
     {semFiltro && (recursos.length > 0 || stats.classValues.length > 0) && <section className="ficha-bloco" aria-label="Recursos de classe">
       <h2>Recursos de classe</h2>
       {stats.classValues.length > 0 && <ul className="ficha-fontes" aria-label="Valores de classe">{stats.classValues.map(v => <li key={v.chave} title={v.detalhe}><span><small>{v.rotulo}</small><strong>{v.valor}</strong></span></li>)}</ul>}
@@ -162,6 +164,26 @@ function Concentracao({ draft, estado, magias, onChange }: Pick<PropsAba, "draft
       <option value="">Concentrar em...</option>{magias.filter(m => m !== estado.concentracao).map(m => <option key={m}>{m}</option>)}</select>
       {estado.concentracao && <button type="button" className="btn-secondary" onClick={() => { onChange(encerrarConcentracao(draft)); setAviso(""); }}>Encerrar</button>}</span>
     {aviso && <small className="muted" role="status">{aviso}</small>}</div>;
+}
+
+/** Recursos criados pelo mestre: usos que se gastam e voltam no descanso escolhido. O jogador usa; só o mestre cria e remove. */
+function RecursosDoMestre({ draft, estado, onChange, podeConceder }: Pick<PropsAba, "draft" | "estado" | "onChange"> & { podeConceder: boolean }) {
+  const [aberto, setAberto] = useState(false), [nome, setNome] = useState(""), [maximo, setMaximo] = useState("3"), [recarga, setRecarga] = useState<RecursoPersonalizado["recarga"]>("longo");
+  const muda = (id: string, patch: Partial<RecursoPersonalizado>) => onChange(comEstado(draft, { recursos: estado.recursos.map(r => (r.id === id ? { ...r, ...patch } : r)) }));
+  const n = Number(maximo), valido = nome.trim() && Number.isInteger(n) && n >= 1 && n <= 99 && estado.recursos.length < MAX_RECURSOS;
+  if (estado.recursos.length === 0 && !podeConceder) return null;
+  return <section className="ficha-bloco" aria-label="Recursos personalizados"><h2>Recursos personalizados</h2>
+    {estado.recursos.length > 0 && <ul className="hab-recursos">{estado.recursos.map(r => <li key={r.id}><span><strong>{r.nome}</strong><small>{r.recarga === "nenhuma" ? "Sem recarga automática" : `Volta no descanso ${r.recarga}`}</small></span>
+      <Marcadores rotulo={r.nome} maximo={r.maximo} disponiveis={r.maximo - r.usados} onUsar={d => muda(r.id, { usados: Math.min(r.maximo, Math.max(0, r.usados + d)) })}/>
+      {podeConceder && <button type="button" className="ficha-link ficha-abrir" aria-label={`Remover recurso ${r.nome}`} onClick={() => onChange(comEstado(draft, { recursos: estado.recursos.filter(x => x.id !== r.id) }))}>Remover</button>}</li>)}</ul>}
+    {podeConceder && (aberto
+      ? <form className="ficha-campos" onSubmit={e => { e.preventDefault(); if (!valido) return; onChange(comEstado(draft, { recursos: [...estado.recursos, { id: novoId(), nome: nome.trim(), maximo: n, usados: 0, recarga }] })); setNome(""); setAberto(false); }}>
+        <label>Nome<input aria-label="Nome do recurso" maxLength={60} placeholder="Dados de Superioridade" value={nome} onChange={e => setNome(e.target.value)}/></label>
+        <label>Usos<input aria-label="Usos do recurso" type="number" min={1} max={99} value={maximo} onChange={e => setMaximo(e.target.value)}/></label>
+        <label>Recarga<select aria-label="Recarga do recurso" value={recarga} onChange={e => setRecarga(e.target.value as RecursoPersonalizado["recarga"])}><option value="longo">Descanso longo</option><option value="curto">Descanso curto</option><option value="nenhuma">Manual</option></select></label>
+        <div className="ficha-campo-largo row"><button type="submit" className="btn-primary" disabled={!valido}>Adicionar</button><button type="button" className="btn-secondary" onClick={() => setAberto(false)}>Cancelar</button></div></form>
+      : <button type="button" className="btn-secondary ficha-discreto" onClick={() => setAberto(true)}><Plus size={14} aria-hidden="true"/> Recurso personalizado</button>)}
+  </section>;
 }
 
 /** Linha compacta: estrela, nome e resumo do efeito, tipo de ação e expansão com os detalhes. */

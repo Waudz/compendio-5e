@@ -90,3 +90,19 @@ describe("concentração única e descansos", () => {
     expect(resumoDeDescanso(antes, depois, id => id)).toEqual(["kiPoints: 2"]);
   });
 });
+
+describe("recursos personalizados do mestre", () => {
+  const com = (recursos: unknown) => ({ ...ficha("fighter", 3), play: { recursos } }) as CharacterDraft;
+  it("lê com segurança, limita usados ao máximo e ignora lixo", () => {
+    const e = lerEstadoJogo(com([{ id: "a", nome: "Dados de Superioridade", maximo: 4, usados: 9, recarga: "curto" }, { id: "b", nome: "", maximo: 3 }, { nome: "x", maximo: 2 }, "lixo"]));
+    expect(e.recursos).toEqual([{ id: "a", nome: "Dados de Superioridade", maximo: 4, usados: 4, recarga: "curto" }]);
+  });
+  it("descanso curto devolve os de recarga curta; o longo devolve tudo menos os manuais; o resumo lista o que voltou", () => {
+    const d = com([{ id: "a", nome: "Superioridade", maximo: 4, usados: 3, recarga: "curto" }, { id: "b", nome: "Bênção", maximo: 2, usados: 1, recarga: "longo" }, { id: "c", nome: "Carga", maximo: 3, usados: 2, recarga: "nenhuma" }]);
+    const curto = descansoCurto(d);
+    expect(lerEstadoJogo(curto).recursos.map(r => r.usados)).toEqual([0, 1, 2]);
+    expect(resumoDeDescanso(d, curto, id => id)).toContain("Superioridade: 3");
+    const longo = descansoLongo(d, 30); if (!longo.ok) throw new Error();
+    expect(lerEstadoJogo(longo.draft).recursos.map(r => r.usados)).toEqual([0, 0, 2]);
+  });
+});
