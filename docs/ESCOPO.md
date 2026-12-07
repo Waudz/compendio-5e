@@ -200,3 +200,7 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 - Diagnóstico de Gibraltar em produção, somente leitura: ficha e nota ativas e do mesmo titular, Jogador Teste ainda é membro da campanha e satisfaz o predicado de leitura da ficha. O inventário contém 17 entradas com quantidades numéricas, e os campos de atributos, recursos, PV e escolhas têm os tipos esperados. Falta reproduzir a abertura com a sessão real pelo Início e pelo Compêndio e capturar a pilha do navegador se houver erro.
 
 - Verificação em navegador local: a ficha de demonstração abriu pelo Início e pelo Compêndio em 390 e 1440 px, com itens personalizados e não identificados. Isso ainda precisa ser repetido com Gibraltar na sessão real. Uma mudança na quantidade disponível durante a distribuição agora bloqueia a confirmação e mantém a janela aberta com a orientação de repetir a seleção.
+
+- O envio à Iniciativa usa Destreza do Bestiário ou da ficha de criatura do NPC, e a iniciativa calculada da ficha guiada. A entrada manual continua disponível. O valor aplicado no envio já aparece no encontro e o combate usa o total informado.
+
+- Sentido Divino consome seu próprio uso. Arma Sagrada associa o efeito à arma equipada escolhida e divide a reserva de Canalizar Divindade com Expulsar o Profano. O ajuste foi validado na aba Habilidades com duas armas distintas.

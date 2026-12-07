@@ -32,7 +32,7 @@ const CATEGORIAS: { id: string; titulo: string; origens: OrigemCaracteristica[] 
 /** Característica que representa cada ação de classe (id curto do SRD). Sem correspondência, a ação ganha o próprio cartão. */
 const CARACTERISTICA_DA_ACAO: Record<string, RegExp> = {
   "retomar-folego": /^second-wind$/, "surto-de-acao": /^action-surge/, indomavel: /^indomitable-\d/, "rajada-de-golpes": /^flurry-of-blows$/, "defesa-paciente": /^patient-defense$/,
-  "passo-do-vento": /^step-of-the-wind$/, "ataque-atordoante": /^stunning-strike$/, furia: /^rage$/, "encerrar-furia": /^rage$/, "imposicao-das-maos": /^lay-on-hands$/, "golpe-divino": /^divine-smite$/,
+  "passo-do-vento": /^step-of-the-wind$/, "ataque-atordoante": /^stunning-strike$/, furia: /^rage$/, "encerrar-furia": /^rage$/, "imposicao-das-maos": /^lay-on-hands$/, "sentido-divino": /^divine-sense$/, "golpe-divino": /^divine-smite$/,
   "canalizar-divindade": /^channel-divinity/, "inspiracao-de-bardo": /^bardic-inspiration/, "forma-selvagem": /^wild-shape/, "recuperacao-arcana": /^arcane-recovery$/,
   "arma-sagrada": /^channel-divinity-sacred-weapon$/, "encerrar-arma-sagrada": /^channel-divinity-sacred-weapon$/, "expulsar-o-profano": /^channel-divinity-turn-the-unholy$/, "espaco-em-pontos": /^font-of-magic$/, "pontos-em-espaco": /^font-of-magic$/, "ataque-furtivo": /^sneak-attack/,
 };
@@ -87,7 +87,8 @@ export function AbaHabilidades(p: PropsHabilidades) {
       onRemover={podeConceder && estado.concedidos.some(x => x.id === c.carac?.chave) ? () => remover(c.carac!.chave) : undefined}/> });
 
   const furia = estado.furia ? Number(stats.classValues.find(v => v.chave === "furia-dano")?.valor ?? 0) : 0;
-  const sagrada = estado.armaSagrada ? Math.max(1, Math.floor((sheet.abilities.cha - 10) / 2)) : 0;
+  const armasEquipadas = stats.attacks.filter(a => a.instanciaId);
+  const sagradaId = estado.armaSagrada ? estado.armaSagradaItem ?? (armasEquipadas.length === 1 ? armasEquipadas[0].instanciaId : undefined) : undefined;
   const ataques: Entrada[] = [
     ...stats.attacks.map((a, i): Entrada => { const arma = dadosDaArma(a.id), tipoDoDano = a.tipo ?? arma?.tipo;
       // Fúria: só ataques corpo a corpo que usam Força
@@ -96,8 +97,9 @@ export function AbaHabilidades(p: PropsHabilidades) {
       const desarmadoFixo = a.id === "unarmed" && a.damage === "—";
       const formula = desarmadoFixo ? String(Math.max(0, bonusDano)) : formulaDano(a.damage, bonusDano);
       const dano = `${formula}${tipoDoDano ? ` ${tipoDoDano}` : ""}`;
-      const acerto = a.bonus + ataqueTemp + (a.id === "unarmed" ? 0 : sagrada);
-      return { chave: `ataque:${a.id}`, nome: a.name, acao: "acao", no: (local = "") => <Linha key={local + a.id + i} rotulo={`Ataque: ${a.name}`} titulo={a.name} resumo={`${sinal(acerto)} para atingir · ${dano}${daFuria ? " (com Fúria)" : ""}${sagrada && a.id !== "unarmed" ? " (Arma Sagrada)" : ""}`} acao="acao" favorito={favorito(`ataque:${a.id}`, a.name)}>
+      const sagrada = sagradaId && a.instanciaId === sagradaId ? Math.max(1, Math.floor((sheet.abilities.cha - 10) / 2)) : 0;
+      const acerto = a.bonus + ataqueTemp + sagrada;
+      return { chave: `ataque:${a.id}`, nome: a.name, acao: "acao", no: (local = "") => <Linha key={local + a.id + i} rotulo={`Ataque: ${a.name}`} titulo={a.name} resumo={`${sinal(acerto)} para atingir · ${dano}${daFuria ? " (com Fúria)" : ""}${sagrada ? " (Arma Sagrada)" : ""}`} acao="acao" favorito={favorito(`ataque:${a.id}`, a.name)}>
         <RolagensDeAtaque desvantagem={estado.exaustao >= 3} nome={a.name} ataque={{ bonus: acerto, dano: [...(a.damage !== "—" || desarmadoFixo ? [{ parcelas: [{ formula, tipo: tipoDoDano ?? "" }] }] : []), ...(arma?.duasMaos ? [{ parcelas: [{ formula: formulaDano(arma.duasMaos, bonusDano), tipo: arma.tipo }], condicao: "com duas mãos" }] : [])] }}/>
         <ul className="ficha-valores"><li>Ataque {sinal(acerto)}</li><li>Dano {dano}</li>{arma?.duasMaos && <li>{formulaDano(arma.duasMaos, bonusDano)} com duas mãos</li>}{arma?.alcance && <li>Alcance {arma.alcance}</li>}</ul>
         {arma && arma.propriedades.length > 0 && <p className="muted">{arma.propriedades.join(", ")}</p>}
@@ -168,6 +170,8 @@ export function AbaHabilidades(p: PropsHabilidades) {
 function CartaoDeHabilidade({ draft, sheet, stats, onChange, vital, curarComMaos, campaignId, personagemId, pvMaximo, item, favorito, contador, compartilhados, onRemover }: PropsHabilidades & { item: Cartao; favorito: ReactNode; contador: (r: string) => ReactNode; compartilhados: string[]; onRemover?: () => void }) {
   const [valores, setValores] = useState<Record<string, string>>({}), [arcana, setArcana] = useState<number[]>([]), [golpe, setGolpe] = useState({ critico: false, maldito: false }), [maos, setMaos] = useState(false);
   const c = item.carac, ativa = item.acoes.some(a => a.encerra);
+  const armas = stats.attacks.filter(a => a.instanciaId);
+  const armaEscolhida = valores["arma-sagrada"] || (armas.length === 1 ? armas[0].instanciaId : undefined);
   const cd = stats.classValues.find(v => v.chave === "cd-ki")?.valor, furtivo = stats.classValues.find(v => v.chave === "furtivo")?.valor;
   const aplicar = (r: ReturnType<typeof executarAcao>) => { if (!r.ok) { avisarAtencao(r.motivo); return; } onChange(r.draft); if (r.cura) vital({ tipo: "cura", valor: r.cura, maximo: sheet.maxHp }); avisarSucesso(r.texto); };
   const rodar = (a: AcaoDeClasse) => {
@@ -175,7 +179,7 @@ function CartaoDeHabilidade({ draft, sheet, stats, onChange, vital, curarComMaos
     const n = Number(valores[a.id]);
     if (a.id === "espaco-em-pontos") return aplicar(espacoEmPontos(draft, sheet, n));
     if (a.id === "pontos-em-espaco") return aplicar(pontosEmEspaco(draft, sheet, n));
-    aplicar(executarAcao(draft, sheet, a.id, { valor: n, furtivo, cd: cd ? Number(cd) : undefined, critico: golpe.critico, maldito: golpe.maldito }));
+    aplicar(executarAcao(draft, sheet, a.id, { valor: n, furtivo, cd: cd ? Number(cd) : undefined, critico: golpe.critico, maldito: golpe.maldito, armaId: armaEscolhida }));
   };
   const maosEmSi = async (pontos: number, modo: "curar" | "neutralizar") => {
     if (curarComMaos) { const r = await curarComMaos(pontos, null, modo); if (r !== ERRO_SEM_CURA_NO_SERVIDOR) { if (!r) avisarSucesso("Cura pelas Mãos aplicada."); return r; } }
@@ -186,7 +190,8 @@ function CartaoDeHabilidade({ draft, sheet, stats, onChange, vital, curarComMaos
   const gastos = Object.keys(sheet.resources).filter(id => id.startsWith("spell-slot-") && !id.includes("pacto") && (sheet.resources[id].spent ?? 0) > 0).map(id => Number(id.slice(11))).filter(n => n <= 5);
   const rotuloDoBotao = (a: AcaoDeClasse) => (a.encerra ? "Encerrar" : a.id === "furia" ? "Ativar Fúria" : a.id === "espaco-em-pontos" ? "Espaço em pontos" : a.id === "pontos-em-espaco" ? "Criar espaço" : "Usar");
   const custo = (a: AcaoDeClasse) => (a.recurso && a.custo && compartilhados.includes(a.recurso) ? `${a.custo} de ${resourceLabel2014(a.recurso)}` : "");
-  const resumo = ativa ? `Resistência a contundente, cortante e perfurante · vantagem em testes e salvaguardas de Força · ${c?.valores[0] ?? ""}`
+  const furiaAtiva = item.acoes.some(a => a.id === "encerrar-furia");
+  const resumo = furiaAtiva ? `Resistência a contundente, cortante e perfurante · vantagem em testes e salvaguardas de Força · ${c?.valores[0] ?? ""}`
     : [...new Set(item.acoes.map(custo).filter(Boolean)), c?.valores[0] ?? c?.resumo ?? item.acoes[0]?.descricao].filter(Boolean).join(" · ");
   const tipo = c?.acao ?? (item.acoes[0] ? TIPO_DA_ACAO[item.acoes[0].tipo] : null);
   const botoes = item.acoes.map(a => {
@@ -195,8 +200,12 @@ function CartaoDeHabilidade({ draft, sheet, stats, onChange, vital, curarComMaos
     const r = a.recurso ? sheet.resources[a.recurso] : null, sem = !!a.recurso && !!a.custo && (r?.remaining ?? 0) < a.custo;
     return <span key={a.id} className="row">
       {a.pedeValor && a.id !== "imposicao-das-maos" && <input type="number" min={1} max={a.pedeValor.max} aria-label={a.pedeValor.rotulo + ": " + a.nome} placeholder={a.pedeValor.rotulo} value={valores[a.id] ?? ""} onChange={e => setValores(v => ({ ...v, [a.id]: e.target.value }))}/>}
+      {a.id === "arma-sagrada" && <select aria-label="Arma para Arma Sagrada" value={armaEscolhida ?? ""} onChange={e => setValores(v => ({ ...v, [a.id]: e.target.value }))}>
+        <option value="">Escolher arma equipada</option>
+        {armas.map(a => <option key={a.instanciaId} value={a.instanciaId}>{a.name}</option>)}
+      </select>}
       {a.id === "golpe-divino" && <><label className="check"><input type="checkbox" checked={golpe.critico} onChange={e => setGolpe(g => ({ ...g, critico: e.target.checked }))}/> Crítico</label><label className="check"><input type="checkbox" checked={golpe.maldito} onChange={e => setGolpe(g => ({ ...g, maldito: e.target.checked }))}/> Morto-vivo ou ínfero</label></>}
-      <button type="button" className="combate-botao" disabled={sem} aria-label={`Usar ${a.nome}`} onClick={() => rodar(a)}>{rotuloDoBotao(a)}</button></span>;
+      <button type="button" className="combate-botao" disabled={sem || (a.id === "arma-sagrada" && !armas.some(a => a.instanciaId === armaEscolhida))} aria-label={`Usar ${a.nome}`} onClick={() => rodar(a)}>{rotuloDoBotao(a)}</button></span>;
   });
   return <Linha rotulo={item.nome} titulo={item.nome} favorito={favorito} acao={tipo} resumo={resumo} ativa={ativa ? "Ativa" : undefined}
     selos={[c ? `${c.origem}${c.detalheOrigem && c.origem !== "Raça" ? ` · ${c.detalheOrigem}` : ""}` : "Classe"]}

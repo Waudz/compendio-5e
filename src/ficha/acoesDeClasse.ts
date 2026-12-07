@@ -1,7 +1,9 @@
 // Habilidades de classe ACIONÁVEIS (D&D 5e, 2014): cada ação consome o recurso correto, rola o que a regra manda e registra o efeito.
 // Funções puras sobre o rascunho; os PV continuam mudando só pela operação vital (por isso `cura` volta separada do rascunho).
+import { itemParaRegras } from "../catalogue/srd-2014-items";
 import { nivelNaClasse, niveisPorClasse } from "../criador/classes-do-personagem";
 import type { CharacterDraft, CharacterSheet } from "../rules/character-domain";
+import { bonusProficiencia, modificador } from "./regrasFicha";
 import { comEstado, lerEstadoJogo, registrarMovimento } from "./estadoJogo";
 
 export type Aleatorio = () => number;
@@ -55,8 +57,10 @@ function acoesDaClasse(draft: CharacterDraft, sheet: CharacterSheet, c: string, 
     else a.push({ id: "furia", nome: "Fúria", tipo: "bonus", recurso: "rageCount", custo: 1, descricao: "Vantagem em testes e salvaguardas de Força, bônus de dano e resistência a dano contundente, cortante e perfurante, por 1 minuto." });
   }
   if (c === "paladin") {
+    if (tem("divine-sense")) a.push({ id: "sentido-divino", nome: "Sentido Divino", tipo: "acao", recurso: "divine-sense", custo: 1,
+      descricao: "Até o fim do próximo turno, detecta celestiais, ínferos, mortos-vivos e lugares ou objetos consagrados ou profanados a até 18 m. Cobertura total impede detectar criaturas." });
     if (tem("lay-on-hands")) a.push({ id: "imposicao-das-maos", nome: "Cura pelas Mãos", tipo: "acao", recurso: "lay-on-hands", descricao: "Gasta pontos da reserva para curar a mesma quantidade de PV (5 pontos curam uma doença ou veneno).", pedeValor: { rotulo: "Pontos a gastar", max: restam(sheet, "lay-on-hands") } });
-    if (n >= 2) a.push({ id: "golpe-divino", nome: "Golpe Divino", tipo: "livre", descricao: "Ao acertar um ataque corpo a corpo: gasta um espaço de magia e causa 2d8 de dano radiante (+1d8 por círculo acima do 1º, até 5d8; +1d8 contra morto-vivo ou ínfero; crítico dobra os dados).", pedeValor: { rotulo: "Círculo do espaço", max: 5 } });
+    if (n >= 2) a.push({ id: "golpe-divino", nome: "Golpe Divino", tipo: "livre", descricao: "Ao acertar um ataque corpo a corpo com arma: gasta um espaço de magia e causa 2d8 de dano radiante (+1d8 por círculo acima do 1º, até 5d8; +1d8 contra morto-vivo ou ínfero; crítico dobra os dados).", pedeValor: { rotulo: "Círculo do espaço", max: 5 } });
     // as opções do juramento gastam o mesmo uso de Canalizar Divindade
     if (tem("channel-divinity") && sheet.features.some(f => f.endsWith("/channel-divinity-sacred-weapon"))) {
       if (lerEstadoJogo(draft).armaSagrada) a.push({ id: "encerrar-arma-sagrada", nome: "Encerrar Arma Sagrada", tipo: "livre", descricao: "Termina o efeito de Arma Sagrada.", encerra: true });
@@ -77,7 +81,7 @@ function acoesDaClasse(draft: CharacterDraft, sheet: CharacterSheet, c: string, 
 }
 
 /** Executa uma ação, conferindo recurso, estado e limites. `valor` só quando a ação pede. */
-export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: string, opcoes: { valor?: number; neutralizar?: boolean; aleatorio?: Aleatorio; furtivo?: string; cd?: number; critico?: boolean; maldito?: boolean } = {}): Resultado {
+export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: string, opcoes: { valor?: number; neutralizar?: boolean; aleatorio?: Aleatorio; furtivo?: string; cd?: number; critico?: boolean; maldito?: boolean; armaId?: string } = {}): Resultado {
   const a = opcoes.aleatorio ?? Math.random, acao = acoesDeClasse(draft, sheet).find(x => x.id === id);
   if (!acao) return { ok: false, motivo: "Esta ação não existe para este personagem." };
   if (acao.recurso && acao.custo && restam(sheet, acao.recurso) < acao.custo) return { ok: false, motivo: `Sem usos de ${acao.nome}.` };
@@ -94,9 +98,14 @@ export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: s
     case "furia": return fim(comEstado(pago, { furia: true }), "Fúria ativada");
     case "encerrar-furia": return fim(comEstado(draft, { furia: false }), "Fúria encerrada");
     case "canalizar-divindade": return fim(pago, "Canalizar Divindade usada");
-    case "arma-sagrada": return fim(comEstado(pago, { armaSagrada: true }), "Arma Sagrada ativada (Canalizar Divindade)");
-    case "encerrar-arma-sagrada": return fim(comEstado(draft, { armaSagrada: false }), "Arma Sagrada encerrada");
-    case "expulsar-o-profano": return fim(pago, `Expulsar o Profano: salvaguarda de Sabedoria${opcoes.cd ? ` CD ${opcoes.cd}` : ""} (Canalizar Divindade)`);
+    case "sentido-divino": return fim(pago, "Sentido Divino usado");
+    case "arma-sagrada": {
+      const arma = draft.inventory.find(i => i.id === opcoes.armaId && i.equipped && itemParaRegras(i)?.arma);
+      if (!arma) return { ok: false, motivo: "Escolha uma arma equipada." };
+      return fim(comEstado(pago, { armaSagrada: true, armaSagradaItem: arma.id }), "Arma Sagrada ativada (Canalizar Divindade)");
+    }
+    case "encerrar-arma-sagrada": return fim(comEstado(draft, { armaSagrada: false, armaSagradaItem: undefined }), "Arma Sagrada encerrada");
+    case "expulsar-o-profano": return fim(pago, `Expulsar o Profano: salvaguarda de Sabedoria CD ${8 + bonusProficiencia(draft.level) + modificador(sheet.abilities.cha)} (Canalizar Divindade)`);
     case "inspiracao-de-bardo": return fim(pago, "Inspiração de Bardo concedida a um aliado");
     case "forma-selvagem": return fim(pago, "Forma Selvagem assumida");
     case "imposicao-das-maos": {
