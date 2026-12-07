@@ -8,6 +8,7 @@ import { resourceLabel2014, spells2014 } from "../criador/regras-2014";
 import { rotuloAtributo } from "../criador/rotulos";
 import { ATRIBUTOS_CONJ, comEstado, concedidosAtivos, MAX_CONCEDIDOS, recargaDe, somaTemporaria, usarRecurso, type Concedido, type TipoConcedido } from "./estadoJogo";
 import { Marcadores } from "./Marcadores";
+import { acoesDeClasse, concentrarEm, encerrarConcentracao, espacoEmPontos, executarAcao, pontosEmEspaco, recuperacaoArcana, type AcaoDeClasse } from "./acoesDeClasse";
 import { caracteristicasDaFicha, dadosDaArma, dadosDaMagia, formulaDano, magiasDaFicha, acaoDaMagia, ROTULO_ACAO, type Caracteristica, type MagiaDaFicha, type OrigemCaracteristica, type TipoAcao } from "./regrasFicha";
 import { novoId, sinal, type PropsAba } from "./tipos";
 
@@ -23,7 +24,7 @@ const CATEGORIAS: { id: string; titulo: string; origens: OrigemCaracteristica[] 
 
 export type PropsHabilidades = PropsAba & { /** Só o mestre entrega talentos, magias e habilidades. */ podeConceder?: boolean; filtro?: FiltroHab; onFiltro?: (f: FiltroHab) => void };
 
-export function AbaHabilidades({ draft, sheet, stats, estado, onChange, onOpenContent, podeConceder = false, filtro: filtroDeFora, onFiltro }: PropsHabilidades) {
+export function AbaHabilidades({ draft, sheet, stats, estado, onChange, vital, onOpenContent, podeConceder = false, filtro: filtroDeFora, onFiltro }: PropsHabilidades) {
   const [filtroLocal, setFiltroLocal] = useState<FiltroHab>("todas");
   const [busca, setBusca] = useState(""), [buscando, setBuscando] = useState(false);
   const escolhido = filtroDeFora ?? filtroLocal, filtro: FiltroHab = FILTROS_HAB.some(([v]) => v === escolhido) ? escolhido : "todas", escolherFiltro = onFiltro ?? setFiltroLocal;
@@ -97,6 +98,8 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, onOpenCo
       {semFiltro && <NovoAtaque draft={draft} estado={estado} onChange={onChange}/>}
     </section> : semFiltro && <NovoAtaque draft={draft} estado={estado} onChange={onChange}/>}
 
+    {semFiltro && <AcoesDeClasse draft={draft} sheet={sheet} stats={stats} estado={estado} onChange={onChange} vital={vital}/>}
+
     {semFiltro && (recursos.length > 0 || stats.classValues.length > 0) && <section className="ficha-bloco" aria-label="Recursos de classe">
       <h2>Recursos de classe</h2>
       {stats.classValues.length > 0 && <ul className="ficha-fontes" aria-label="Valores de classe">{stats.classValues.map(v => <li key={v.chave} title={v.detalhe}><span><small>{v.rotulo}</small><strong>{v.valor}</strong></span></li>)}</ul>}
@@ -107,6 +110,7 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, onOpenCo
       <h2>Conjuração</h2>
       {fontes.length > 0 && <ul className="ficha-fontes" aria-label="Atributo, CD e ataque">{fontes.map(f => <li key={f.chave}>{fontes.length > 1 && <span className="ficha-fonte-nome">{f.rotulo}</span>}
         <span><small>Atributo</small><strong title={rotuloAtributo(f.atributo)}>{rotuloAtributo(f.atributo).slice(0, 3).toLocaleUpperCase("pt-BR")}</strong></span><span><small>CD</small><strong>{f.cd}</strong></span><span><small>Ataque</small><strong>{sinal(f.ataque + ataqueTemp)}</strong></span></li>)}</ul>}
+      <Concentracao draft={draft} estado={estado} magias={todasAsMagias.filter(m => /concentra/i.test(dadosDaMagia(m.magia).duracao ?? "")).map(m => m.magia.name)} onChange={onChange}/>
       {espacos.length > 0 && <ul className="hab-recursos" aria-label="Espaços de magia">{espacos.map(([id]) => <li key={id}><span><strong>{resourceLabel2014(id)}</strong></span>{usos(id)}</li>)}</ul>}
     </section>}
 
@@ -121,6 +125,43 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, onOpenCo
       {semFiltro && podeConceder && <Conceder draft={draft} estado={estado} onChange={onChange}/>}
     </section>}
   </div>;
+}
+
+/** Habilidades de classe que a ficha executa: gastam o recurso certo, rolam o que a regra pede e registram no histórico. */
+function AcoesDeClasse({ draft, sheet, stats, estado, onChange, vital }: Pick<PropsAba, "draft" | "sheet" | "stats" | "estado" | "onChange" | "vital">) {
+  const [msg, setMsg] = useState(""), [valores, setValores] = useState<Record<string, string>>({}), [arcana, setArcana] = useState<number[]>([]);
+  const acoes = acoesDeClasse(draft, sheet);
+  if (acoes.length === 0 && draft.classId !== "wizard") return null;
+  const cd = stats.classValues.find(v => v.chave === "cd-ki")?.valor, furtivo = stats.classValues.find(v => v.chave === "furtivo")?.valor;
+  const aplicar = (r: ReturnType<typeof executarAcao>) => { if (!r.ok) { setMsg(r.motivo); return; } onChange(r.draft); if (r.cura) vital({ tipo: "cura", valor: r.cura, maximo: sheet.maxHp }); setMsg(r.texto); };
+  const rodar = (a: AcaoDeClasse) => {
+    const n = Number(valores[a.id]);
+    if (a.id === "espaco-em-pontos") return aplicar(espacoEmPontos(draft, sheet, n));
+    if (a.id === "pontos-em-espaco") return aplicar(pontosEmEspaco(draft, sheet, n));
+    aplicar(executarAcao(draft, sheet, a.id, { valor: n, furtivo, cd: cd ? Number(cd) : undefined }));
+  };
+  const gastos = Object.keys(sheet.resources).filter(id => id.startsWith("spell-slot-") && (sheet.resources[id].spent ?? 0) > 0).map(id => Number(id.slice(11))).filter(c => c <= 5);
+  return <section className="ficha-bloco" aria-label="Ações de classe"><h2>Ações de classe {estado.furia && <small className="ficha-temp">Fúria ativa: resistência a contundente, cortante e perfurante</small>}</h2>
+    <ul className="hab-recursos">{acoes.map(a => { const r = a.recurso ? sheet.resources[a.recurso] : null, sem = !!a.recurso && !!a.custo && (r?.remaining ?? 0) < a.custo;
+      return <li key={a.id}><span><strong>{a.nome}</strong><small>{a.descricao}</small></span>
+        <span className="row">{a.pedeValor && <input type="number" min={1} max={a.id === "imposicao-das-maos" ? a.pedeValor.max : a.pedeValor.max} className="ficha-numero-curto" aria-label={a.pedeValor.rotulo + ": " + a.nome} placeholder={a.pedeValor.rotulo} value={valores[a.id] ?? ""} onChange={e => setValores(v => ({ ...v, [a.id]: e.target.value }))}/>}
+          <button type="button" className="btn-secondary" disabled={sem} aria-label={`Usar ${a.nome}`} onClick={() => rodar(a)}>{a.encerra ? "Encerrar" : "Usar"}{a.custo && r ? ` (${r.remaining}/${r.maximum})` : ""}</button></span></li>; })}</ul>
+    {draft.classId === "wizard" && sheet.resources["arcane-recovery"] && <div className="ficha-recurso"><span>Recuperação Arcana: espaços a recuperar</span>
+      <span className="row">{gastos.map(c => <label key={c}><input type="checkbox" checked={arcana.includes(c)} onChange={e => setArcana(a => (e.target.checked ? [...a, c] : a.filter(x => x !== c)))}/> {c}º</label>)}
+        <button type="button" className="btn-secondary" disabled={arcana.length === 0} onClick={() => { aplicar(recuperacaoArcana(draft, sheet, arcana)); setArcana([]); }}>Recuperar</button></span></div>}
+    {msg && <p className="muted" role="status">{msg}</p>}
+  </section>;
+}
+
+/** Concentração única: escolher outra magia encerra a anterior. */
+function Concentracao({ draft, estado, magias, onChange }: Pick<PropsAba, "draft" | "estado" | "onChange"> & { magias: string[] }) {
+  const [aviso, setAviso] = useState("");
+  if (magias.length === 0 && !estado.concentracao) return null;
+  return <div className="ficha-recurso" aria-label="Concentração"><span>Concentração: <strong>{estado.concentracao || "nenhuma"}</strong></span>
+    <span className="row"><select aria-label="Concentrar em" value="" onChange={e => { if (!e.target.value) return; const r = concentrarEm(draft, e.target.value); onChange(r.draft); setAviso(r.encerrou ? `${r.encerrou} foi encerrada.` : ""); }}>
+      <option value="">Concentrar em...</option>{magias.filter(m => m !== estado.concentracao).map(m => <option key={m}>{m}</option>)}</select>
+      {estado.concentracao && <button type="button" className="btn-secondary" onClick={() => { onChange(encerrarConcentracao(draft)); setAviso(""); }}>Encerrar</button>}</span>
+    {aviso && <small className="muted" role="status">{aviso}</small>}</div>;
 }
 
 /** Linha compacta: estrela, nome e resumo do efeito, tipo de ação e expansão com os detalhes. */

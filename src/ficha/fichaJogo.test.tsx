@@ -245,7 +245,7 @@ describe("ficha de jogo", () => {
     fireEvent.click(screen.getByRole("button", { name: "Descanso longo" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar descanso" }));
     await salvou(() => expect(draftSalvo().currentHp).toBeGreaterThan(20));
-    expect(screen.getByText("Descanso longo registrado.")).toBeTruthy();
+    expect(screen.getByText(/^Descanso longo registrado./)).toBeTruthy();
   });
 
   it("subir de nível é um fluxo próprio: grava o novo nível sem mexer no inventário e acompanha o ganho de PV sem apagar o dano", async () => {

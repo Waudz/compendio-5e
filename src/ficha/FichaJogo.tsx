@@ -14,7 +14,7 @@ import { Indicador, IndicadorPV } from "../dnd/elementos";
 import { CampoRetrato } from "../criador/CampoRetrato";
 import { Modal } from "../ui/Modal";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { label2014, raceTraits2014, selected2014, sheet2014, statistics2014 } from "../criador/regras-2014";
+import { label2014, raceTraits2014, resourceLabel2014, selected2014, sheet2014, statistics2014 } from "../criador/regras-2014";
 import { origem2014 } from "../criador/origens-2014";
 import { retratoValido } from "../fichas";
 import { RetratoQuadrado } from "../RetratoCombate";
@@ -29,7 +29,7 @@ import { AbaHabilidades, type FiltroHab } from "./AbaHabilidades";
 import { abaVizinha, useGestoAbas } from "./gestoAbas";
 import { useVersaoCatalogo } from "../catalogue/campanha";
 import { AbaInventario, type FiltroInv, type VistaInv } from "./AbaInventario";
-import { defesasDerivadas, descansoCurto, descansoLongo, lerEstadoJogo, ROTULO_DEFESA, somaTemporaria, type AlvoMod } from "./estadoJogo";
+import { defesasDerivadas, descansoCurto, descansoLongo, lerEstadoJogo, resumoDeDescanso, ROTULO_DEFESA, somaTemporaria, type AlvoMod } from "./estadoJogo";
 import type { AcaoVital } from "../vitais/vitais";
 import { metros, sinal } from "./tipos";
 import type { ChaveMoeda } from "../moedas/moedas";
@@ -239,8 +239,9 @@ function MenuAcoes({ onRetrato, ciclo, nivel, onEstado }: { /** Só o mestre, qu
 function Descansos({ draft, maximo, onChange, vital }: { draft: CharacterDraft; maximo: number; onChange: (d: CharacterDraft) => void; vital: (a: AcaoVital) => void }) {
   const [confirmar, setConfirmar] = useState<"curto" | "longo" | null>(null), [aviso, setAviso] = useState("");
   const descansar = () => {
-    if (confirmar === "curto") { onChange(descansoCurto(draft)); setAviso("Descanso curto registrado. Para recuperar PV, use dados de vida, role o dado e informe a cura."); }
-    else { const r = descansoLongo(draft, maximo); if (r.ok) { onChange(r.draft); vital({ tipo: "descanso", maximo }); setAviso("Descanso longo registrado."); } else setAviso(r.motivo); }
+    const resumo = (depois: CharacterDraft) => { const l = resumoDeDescanso(draft, depois, resourceLabel2014); return l.length ? ` Recuperado: ${l.join("; ")}.` : " Nenhum recurso estava gasto."; };
+    if (confirmar === "curto") { const d = descansoCurto(draft); onChange(d); setAviso(`Descanso curto registrado.${resumo(d)} Para recuperar PV, use dados de vida, role o dado e informe a cura.`); }
+    else { const r = descansoLongo(draft, maximo); if (r.ok) { onChange(r.draft); vital({ tipo: "descanso", maximo }); setAviso(`Descanso longo registrado. PV no máximo.${resumo(r.draft)}`); } else setAviso(r.motivo); }
     setConfirmar(null);
   };
   return <div className="ficha-descansos">
