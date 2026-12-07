@@ -35,7 +35,7 @@ export function PaginaNpc({ entry, cabecalho, identidade, ficha, podeAdicionarFi
     <nav className="ficha-subnav npc-abas" aria-label={`Páginas de ${nome}`}>
       {abas.map(([id, rotulo]) => <button key={id} type="button" id={`npc-aba-${id}`} aria-current={aba === id ? "true" : undefined} className={aba === id ? "active" : ""} onClick={() => setAba(id)}>{rotulo}</button>)}
     </nav>
-    <div id="npc-painel" className="npc-painel">
+    <div id="npc-painel" role="tabpanel" aria-labelledby={`npc-aba-${aba}`} className="npc-painel">
       {aba === "identidade" && identidade}
       {aba === "ficha" && (ficha ? <NpcEmAbasContext.Provider value={true}><div className="npc-ficha-sem-nome">{ficha}</div></NpcEmAbasContext.Provider> : <div className="content npc-vazio" role="status"><h2>NPC sem ficha</h2>
         <p className="muted">O inventário e o comércio funcionam sem ficha. Com uma ficha, {nome} também pode entrar na Iniciativa e nos Encontros.</p>
