@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Coins, Link2, PackageMinus, Unlink } from "lucide-react";
 import { ImagemDoExemplar } from "./itens/ImagemDoExemplar";
 import { TabelaDeMovimentacao, type LinhaMov } from "./itens/Movimentacao";
-import { BarraDeSelecao, useSelecao } from "./itens/selecao";
+import { alternarPeloCartao, BarraDeSelecao, MarcaDeSelecao, useSelecaoDe } from "./ui/SelecaoMultipla";
 import { useCampaigns } from "./CampaignsContext";
 import { avisarConhecimento, EVENTO_CODEX, useCodexApi, useConhecimento } from "./compendio/conhecimento";
 import { MOEDAS } from "./moedas/moedas";
@@ -56,18 +56,18 @@ function JanelaDeColeta({ d, chaves, enc, coleta, emLote, onFechar, onConcluir }
 /** Um recipiente ligado ao encontro, com seleção múltipla para coletar vários itens e moedas numa só operação. */
 function RecipienteLigado({ d, titulo, ocupado, coleta, nomeDe, onColetar, onRemover, onColetarUm }: { d: Deposito; titulo: (id: string | null) => string | undefined; ocupado: boolean; coleta?: Omit<ColetaNoEncontro, "encontroId">; nomeDe: (i: Deposito["items"][number]) => string; onColetar: (chaves: string[]) => void; onRemover: () => void; onColetarUm: (chave: string, alvo: { item?: string; moeda?: string }, quantidade: number, rotulo: string) => void }) {
   const coins = d.coins as Record<string, number>, moedas = MOEDAS.filter(m => (coins[m.chave] ?? 0) > 0 && ["cp", "sp", "gp"].includes(m.chave));
-  const chaves = [...d.items.map(i => `item:${i.id}`), ...moedas.map(m => `moeda:${m.chave}`)], sel = useSelecao(chaves);
+  const chaves = [...d.items.map(i => `item:${i.id}`), ...moedas.map(m => `moeda:${m.chave}`)], sel = useSelecaoDe(chaves);
   return <section className="loot-recipiente" aria-label={`Recipiente ${d.name}`}>
     <div className="row"><h5>{d.name}</h5><small className="muted">{[titulo(d.locationId) && `Local: ${titulo(d.locationId)}`, titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`].filter(Boolean).join(" · ")}</small>
       <button type="button" className="btn-link" aria-label={`Remover ${d.name} do encontro`} onClick={onRemover}><Unlink size={13} aria-hidden="true"/> Remover do encontro</button></div>
     {chaves.length === 0 && <p className="muted">Vazio.</p>}
-    {coleta && <BarraDeSelecao sel={sel} total={chaves.length} vocabulo={["item", "itens"]}>
+    {coleta && <BarraDeSelecao selecao={sel} acoes={<>
       <button type="button" className="btn-primary" disabled={ocupado || !coleta.pronto} onClick={() => onColetar([...sel.marcados])}><PackageMinus size={14} aria-hidden="true"/> Coletar</button>
-    </BarraDeSelecao>}
+    </>}/>}
     <ul className="npc-itens">
-      {d.items.map(i => <li key={i.id} className={sel.marcado(`item:${i.id}`) ? "selecionado" : ""}>{coleta && <label className="sel-inline"><input type="checkbox" checked={sel.marcado(`item:${i.id}`)} aria-label={`Selecionar ${nomeDe(i)}`} onChange={() => sel.alternar(`item:${i.id}`)}/></label>}<span><strong>{i.quantity}×</strong> {nomeDe(i)}</span>
+      {d.items.map(i => <li key={i.id} className={sel.marcado(`item:${i.id}`) ? "selecionado" : ""} onClickCapture={alternarPeloCartao(sel.ativa ? () => sel.alternar(`item:${i.id}`) : undefined)}>{sel.ativa && <MarcaDeSelecao marcado={sel.marcado(`item:${i.id}`)} rotulo={`Selecionar ${nomeDe(i)}`} onAlternar={() => sel.alternar(`item:${i.id}`)}/>}<span><strong>{i.quantity}×</strong> {nomeDe(i)}</span>
         <button type="button" className="btn-secondary" disabled={ocupado || !coleta?.pronto} aria-label={`Coletar ${nomeDe(i)} de ${d.name}`} onClick={() => onColetarUm(`item:${i.id}`, { item: i.id }, i.quantity, nomeDe(i))}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>)}
-      {moedas.map(m => <li key={m.chave} className={sel.marcado(`moeda:${m.chave}`) ? "selecionado" : ""}>{coleta && <label className="sel-inline"><input type="checkbox" checked={sel.marcado(`moeda:${m.chave}`)} aria-label={`Selecionar ${m.nome}`} onChange={() => sel.alternar(`moeda:${m.chave}`)}/></label>}<span><strong>{coins[m.chave]}</strong> {m.nome}</span>
+      {moedas.map(m => <li key={m.chave} className={sel.marcado(`moeda:${m.chave}`) ? "selecionado" : ""} onClickCapture={alternarPeloCartao(sel.ativa ? () => sel.alternar(`moeda:${m.chave}`) : undefined)}>{sel.ativa && <MarcaDeSelecao marcado={sel.marcado(`moeda:${m.chave}`)} rotulo={`Selecionar ${m.nome}`} onAlternar={() => sel.alternar(`moeda:${m.chave}`)}/>}<span><strong>{coins[m.chave]}</strong> {m.nome}</span>
         <button type="button" className="btn-secondary" disabled={ocupado || !coleta?.pronto} aria-label={`Coletar ${m.nome} de ${d.name}`} onClick={() => onColetarUm(`moeda:${m.chave}`, { moeda: m.chave }, coins[m.chave], m.nome)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>)}
     </ul>
   </section>;

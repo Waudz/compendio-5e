@@ -179,6 +179,9 @@
 .cd-cards.enxuto.lista > li.cd-marcavel { padding-left:34px; }
 .cd-cards.enxuto.grade > li.cd-marcavel { padding-left:0; }
 .cd-cards.enxuto.grade > li > input.cd-marcar { left:8px; top:8px; }
+.cd-cards.grade > li > input.cd-marcar { left:8px; top:8px; }
+.cd-cards.grade > li.cd-marcavel { padding-left:0; }
+.cd-cards > li.cd-marcavel { cursor:pointer; }
 
 /* cartões de pessoas sempre do mesmo tamanho: na mesma lista, pela linha mais alta */
 .cd-cards.uniforme { display:grid; grid-auto-rows:1fr; }

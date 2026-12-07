@@ -9,15 +9,15 @@ import { LootEditor } from "./LootEditor";
 import { Quantidade } from "./itens/Entrega";
 import { useEntregaDeLoot, type ColetaDoEncontro as Coleta } from "./compendio/lootDeDescobertas";
 import { JanelaDistribuicao } from "./itens/Distribuicao";
-import { BarraDeSelecao, useSelecao } from "./itens/selecao";
+import { alternarPeloCartao, BarraDeSelecao, MarcaDeSelecao, useSelecaoDe } from "./ui/SelecaoMultipla";
 import { ROTULO_LOOT, ROTULO_MOEDA, ajustarColeta, ajustarDistribuicao, estadoLoot, marcarEncontrado, restante, type ItemLoot, type LinhaLoot, type Recipiente } from "./loot";
 
-function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir }: { l: LinhaLoot; enc: Encontro; salvar: (e: Encontro) => void; /** Com os encontros na campanha, "Distribuir" entrega de verdade. */ entrega: boolean; marcado: boolean; onAlternar: () => void; onDistribuir: () => void }) {
+function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir }: { l: LinhaLoot; enc: Encontro; salvar: (e: Encontro) => void; /** Com os encontros na campanha, "Distribuir" entrega de verdade. */ entrega: boolean; marcado: boolean; onAlternar?: () => void; onDistribuir: () => void }) {
   const [qtd, setQtd] = useState("1");
   const n = Number(qtd), estado = estadoLoot(l), nome = l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome;
   // com os encontros na campanha, "Distribuir" põe no inventário; "Só registrar" continua para o que foi resolvido fora do aplicativo
-  return <li className={"loot-linha" + (marcado ? " selecionado" : "")} data-estado={estado}>
-    {entrega && restante(l) > 0 && <label className="sel-inline"><input type="checkbox" checked={marcado} aria-label={`Selecionar ${nome}`} onChange={onAlternar}/></label>}
+  return <li className={"loot-linha" + (marcado ? " selecionado" : "")} data-estado={estado} onClickCapture={alternarPeloCartao(onAlternar)}>
+    {onAlternar && <MarcaDeSelecao marcado={marcado} onAlternar={onAlternar} rotulo={`Selecionar ${nome}`}/>}
     <span className="loot-nome"><strong>{l.quantidade}× {nome}</strong> <span className="enc-estado" data-loot={estado}>{ROTULO_LOOT[estado]}</span>
       <small className="muted"> coletado {l.coletada}/{l.quantidade} · distribuído {l.distribuida}/{l.quantidade}{l.entregue ? ` · no inventário ${l.entregue}` : ""}</small>{l.descricao && <small className="muted"> — {l.descricao}</small>}</span>
     <div className="loot-acoes">
@@ -39,7 +39,7 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir }: {
 /** Andamento do loot, agrupado por origem. Cada grupo é recolhível; grupos resolvidos começam fechados. */
 export function AndamentoLoot({ enc, salvar, coleta, filtro }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta; /** Mostra só as linhas que passam; o encontro inteiro continua sendo o que se salva. */ filtro?: (l: LinhaLoot) => boolean }) {
   const linhas = (enc.atual?.loot ?? []).filter(l => !filtro || filtro(l));
-  const entrega = useEntregaDeLoot(coleta), sel = useSelecao(entrega ? linhas.filter(l => restante(l) > 0).map(l => l.id) : []), [distribuindo, setDistribuindo] = useState<string[]>();
+  const entrega = useEntregaDeLoot(coleta), sel = useSelecaoDe(entrega ? linhas.filter(l => restante(l) > 0).map(l => l.id) : []), [distribuindo, setDistribuindo] = useState<string[]>();
   const nomeDe = (l: LinhaLoot) => (l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome);
   const grupos = new Map<string, { titulo: string; linhas: LinhaLoot[] }>();
   for (const l of linhas) {
@@ -51,12 +51,12 @@ export function AndamentoLoot({ enc, salvar, coleta, filtro }: { enc: Encontro; 
   if (!grupos.size) return null;
   return <div className="loot-andamento" role="group" aria-label="Andamento do loot">
     <h4>Andamento do loot</h4>
-    {entrega && <BarraDeSelecao sel={sel} total={linhas.filter(l => restante(l) > 0).length} vocabulo={["linha", "linhas"]}>
+    {entrega && <BarraDeSelecao selecao={sel} acoes={<>
       <button type="button" className="btn-primary" onClick={() => setDistribuindo([...sel.marcados])}>Distribuir</button>
-    </BarraDeSelecao>}
+    </>}/>}
     {[...grupos.entries()].map(([k, g]) => <section key={k} className="loot-grupo">
       <h4>{g.titulo} <small className="muted">({g.linhas.filter(l => restante(l) <= 0).length}/{g.linhas.length} distribuídos)</small></h4>
-      <ul className="loot-lista">{g.linhas.map(l => <Linha key={l.id} l={l} enc={enc} salvar={salvar} entrega={entrega} marcado={sel.marcado(l.id)} onAlternar={() => sel.alternar(l.id)} onDistribuir={() => setDistribuindo([l.id])}/>)}</ul>
+      <ul className="loot-lista">{g.linhas.map(l => <Linha key={l.id} l={l} enc={enc} salvar={salvar} entrega={entrega} marcado={sel.marcado(l.id)} onAlternar={sel.ativa && restante(l) > 0 ? () => sel.alternar(l.id) : undefined} onDistribuir={() => setDistribuindo([l.id])}/>)}</ul>
     </section>)}
     {distribuindo && coleta && <JanelaDistribuicao encontroId={enc.id} linhas={linhas.filter(l => distribuindo.includes(l.id) && restante(l) > 0)} nomeDe={nomeDe} subtitulo={`Recompensas de ${enc.nome}`} coleta={coleta}
       onFechar={() => setDistribuindo(undefined)} onConcluido={() => { setDistribuindo(undefined); sel.limpar(); }}/>}

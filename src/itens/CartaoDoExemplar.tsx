@@ -7,7 +7,7 @@ import { bonusMagico, ehItemMagico } from './identificacao';
 import { efeitoDoExemplar, kg, naoIdentificado, pesoDoExemplar, type ItemDoInventario } from './exemplar';
 import { dadosDaArma } from '../ficha/regrasFicha';
 import { idDasRegras } from '../catalogue/srd-2014-items';
-import { CaixaDeSelecao } from './selecao';
+import { alternarPeloCartao, MarcaDeSelecao } from '../ui/SelecaoMultipla';
 
 const capitalizar = (t: string) => t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1);
 
@@ -18,8 +18,8 @@ export function CartaoDoExemplar({ item, nome, imagem, documento, acaoRapida, ac
 }) {
   const def = srdItem(item.itemId), peso = pesoDoExemplar(item), efeito = documento ? null : efeitoDoExemplar(item), oculto = naoIdentificado(item);
   const duasMaos = documento ? undefined : dadosDaArma(idDasRegras(item))?.duasMaos;
-  return <li className={'item-cartao' + (item.equipped ? ' equipado' : '') + (selecao ? ' com-selecao' : '') + (selecao?.marcado ? ' selecionado' : '')} aria-label={nome}>
-    {selecao && <CaixaDeSelecao marcado={selecao.marcado} onAlternar={selecao.onAlternar} rotulo={`Selecionar ${nome}`}/>}
+  return <li className={'item-cartao' + (item.equipped ? ' equipado' : '') + (selecao ? ' com-selecao' : '') + (selecao?.marcado ? ' selecionado' : '')} aria-label={nome} onClickCapture={alternarPeloCartao(selecao?.onAlternar)}>
+    {selecao && <MarcaDeSelecao marcado={selecao.marcado} onAlternar={selecao.onAlternar} rotulo={`Selecionar ${nome}`}/>}
     {/* imagem e nome abrem os detalhes; os números ficam fora do botão */}
     <button type="button" className="item-abrir" aria-label={`Detalhes de ${nome}`} onClick={onAbrir}>
       {imagem}

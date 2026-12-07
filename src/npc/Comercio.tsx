@@ -20,7 +20,7 @@ import { JanelaAdicionarItem } from "../itens/JanelaAdicionarItem";
 import { JanelaDeBase } from "../itens/SeletorBase";
 import { Quantidade } from "../itens/Entrega";
 import { JanelaMovimentacao, type LinhaMov, type ModoMov, type PedidoMov } from "../itens/Movimentacao";
-import { BarraDeSelecao, useSelecao } from "../itens/selecao";
+import { BarraDeSelecao, MarcaDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
 import { CartaoMoedas } from "../moedas/CartaoMoedas";
 import { MOEDAS, type ChaveMoeda } from "../moedas/moedas";
 import { useMoedasDaCampanha } from "../RegistrosContext";
@@ -161,7 +161,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
   const [precificando, setPrecificando] = useState<ItemDeNpc>(), [base, setBase] = useState<string>(), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>();
   const [movendo, setMovendo] = useState<{ modo: "venda" | "transferencia"; itens: string[] } | { modo: "compra" | "receber" }>(), [editando, setEditando] = useState(false), [moedasDoNpc, setMoedasDoNpc] = useState<InventarioDeNpc["coins"]>();
   const [vista, setVista] = useState<VistaInv>("lista"), [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<FiltroInv>("todos");
-  const sel = useSelecao(d.items.map(i => i.id)), comercio = d.kind === "estoque", npc = itens.find(x => x.id === d.noteId)?.title, local = itens.find(x => x.id === d.locationId)?.title;
+  const sel = useSelecaoDe(d.items.map(i => i.id)), comercio = d.kind === "estoque", npc = itens.find(x => x.id === d.noteId)?.title, local = itens.find(x => x.id === d.locationId)?.title;
   // com NPC responsável, o dinheiro do negócio é o dele (a venda cai no inventário do NPC); sem NPC, é o do próprio armazenamento
   useEffect(() => {
     let vivo = true; setMoedasDoNpc(undefined);
@@ -199,11 +199,11 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
     {d.items.length > 0 && <FiltrosDoInventario texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
     {d.items.length === 0 ? <p className="muted" role="status">{comercio ? "Nenhuma mercadoria." : "Nenhum item."}</p>
       : <>
-      <BarraDeSelecao sel={sel} total={d.items.length} vocabulo={comercio ? ["mercadoria", "mercadorias"] : ["item", "itens"]}>
+      <BarraDeSelecao selecao={sel} acoes={<>
         <button type="button" className="btn-primary" onClick={() => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [...sel.marcados] })}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Vender" : "Transferir"}</button>
-      </BarraDeSelecao>
+      </>}/>
       <ul className={"ficha-itens " + vista}>{filtrarItens(d.items, { texto: busca, filtro, nome: nomeDe, documento: () => false }).map(i => <CartaoDoExemplar key={i.id} item={i} nome={nomeDe(i)} imagem={<ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
-        onAbrir={() => setPrecificando(i)} selecao={{ marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) }} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : undefined}
+        onAbrir={() => setPrecificando(i)} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : undefined}
         acoes={[
           { rotulo: comercio ? "Vender" : "Transferir", icone: ArrowLeftRight, acao: () => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [i.id] }) },
           { rotulo: comercio ? "Preço e quantidade" : "Quantidade", icone: Tag, acao: () => setPrecificando(i) },
@@ -352,16 +352,17 @@ function EscolherDoPersonagem({ armz, personagens, titulo, onContinuar, onFechar
     void api!.guardador!(cid!, quem).then(r => { if (vivo) setLista(r.items); }, e => { if (vivo) { setLista([]); setErro(mensagem(e)); } });
     return () => { vivo = false; };
   }, [api, cid, quem]);
-  const sel = useSelecao((lista ?? []).map(i => i.id));
+  const sel = useSelecaoDe((lista ?? []).map(i => i.id));
+  useEffect(() => { if (!sel.ativa) sel.entrar(); }, [sel.ativa]);   // eslint-disable-line react-hooks/exhaustive-deps
   return <Modal titulo={titulo} onFechar={onFechar} sistema="sistema-dnd" largura={640}
     acoes={<><button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
       <button type="button" className="btn-primary" disabled={sel.n === 0} onClick={() => onContinuar(quem, (lista ?? []).filter(i => sel.marcado(i.id)))}>Continuar{sel.n ? ` (${sel.n})` : ""}</button></>}>
     <label>Personagem<select value={quem} onChange={e => setQuem(e.target.value)}><option value="">Escolher…</option>{personagens.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
     {quem && !lista && <p role="status">Carregando o inventário…</p>}
     {lista && (lista.length === 0 ? <p className="muted" role="status">Este inventário está vazio.</p> : <>
-      <BarraDeSelecao sel={sel} total={lista.length} vocabulo={["item", "itens"]}/>
+      <BarraDeSelecao selecao={{ ...sel, cancelar: sel.desmarcarTodos }}/>
       <ul className="arm-escolha">{lista.map(i => <li key={i.id} className={sel.marcado(i.id) ? "selecionado" : ""}>
-        <label><input type="checkbox" checked={sel.marcado(i.id)} onChange={() => sel.alternar(i.id)} aria-label={`Selecionar ${nomeDe(i)}`}/>
+        <label><MarcaDeSelecao marcado={sel.marcado(i.id)} onAlternar={() => sel.alternar(i.id)} rotulo={`Selecionar ${nomeDe(i)}`}/>
           <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/><span><strong>{nomeDe(i)}</strong><small>×{i.quantity}</small></span></label></li>)}</ul></>)}
     {erro && <Aviso erro t={erro}/>}
   </Modal>;

@@ -30,6 +30,8 @@ const linhaDe = (nome: RegExp) => within(screen.getAllByRole("listitem").find(li
 beforeEach(() => { distribuirLoot.mockClear(); distribuirLote.mockClear(); });
 const abrirDistribuicao = (...nomes: RegExp[]) => {
   if (!screen.queryByRole("group", { name: "Andamento do loot" })) fireEvent.click(screen.getByRole("button", { name: /Loot do combate/ }));
+  const entrar = screen.queryByRole("button", { name: "Selecionar itens" });
+  if (entrar) fireEvent.click(entrar);
   for (const n of nomes) fireEvent.click(linhaDe(n).getByRole("checkbox"));
   fireEvent.click(screen.getByRole("button", { name: "Distribuir" }));
   return within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));
@@ -42,8 +44,8 @@ describe("loot na Iniciativa", () => {
     expect(screen.queryByRole("list")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Loot do combate (5 a distribuir)" }));
     expect(abrirDistribuicao(/Anel/).getByRole("radio", { name: "Não identificado" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-    fireEvent.click(screen.getByRole("button", { name: "Limpar seleção" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Seleção" })).getByRole("button", { name: "Cancelar" }));
     expect(abrirDistribuicao(/Carta/, /Tocha/, /peças de ouro/).queryByRole("radio")).toBeNull();
   });
   it("distribui itens e moedas a pessoas diferentes numa só confirmação, com a versão dos encontros, e relê depois", async () => {

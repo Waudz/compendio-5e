@@ -30,7 +30,7 @@ import { criadorRules } from "../criador/catalogo-criador";
 import { CartaoMoedas } from "../moedas/CartaoMoedas";
 import { TODAS_AS_MOEDAS, type ChaveMoeda } from "../moedas/moedas";
 import { type AcaoDeMenu } from "../ui/MenuDeAcoes";
-import { BarraDeSelecao, useSelecao } from "../itens/selecao";
+import { BarraDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
 import { JanelaMovimentacao } from "../itens/Movimentacao";
 import { ExcluirItem, kg, useDestinos, nomeDaInstancia as nome, podeUsar, QuantidadeItem, RecuperarCargas, temCargas, TransferirItem, TransferirMoedas, UsarItem } from "./DialogosItem";
 import { LIMITE_SINTONIA } from "./inventarioAcoes";
@@ -75,7 +75,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const exigeSintonia = (i: InventoryEntry) => !oculto(i) && !!srdItem(i.itemId)?.sintonia;
   const sintonizados = sheet.inventory.filter(i => i.attuned);
   const [confirmar, setConfirmar] = useState<Confirmacao | null>(null);
-  const sel = useSelecao(sheet.inventory.map(i => i.id)), [movendo, setMovendo] = useState<string[]>();
+  const sel = useSelecaoDe(sheet.inventory.map(i => i.id)), [movendo, setMovendo] = useState<string[]>();
   // transferir vários de uma vez é operação do mestre (uma só no servidor); o jogador transfere um item por vez
   const loteDoMestre = mestre && !!codex?.negociarEmLote && !!personagemId && !!campaignId;
   const { lista: destinos } = useDestinos(loteDoMestre ? campaignId : undefined, personagemId);
@@ -171,14 +171,14 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
           rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar} onDocumento={setDocumentoAberto}/>
       </div>}
       <FiltrosDoInventario texto={texto} onTexto={setTexto} filtro={filtro} onFiltro={onFiltro}/>
-      {sheet.inventory.length > 0 && <BarraDeSelecao sel={sel} total={sheet.inventory.length} vocabulo={["item", "itens"]}>
+      {sheet.inventory.length > 0 && <BarraDeSelecao selecao={sel} acoes={<>
         {loteDoMestre && (destinos?.length ?? 0) > 0 && <button type="button" className="btn-primary" onClick={() => setMovendo([...sel.marcados])}><ArrowLeftRight size={14} aria-hidden="true"/> Transferir</button>}
         <button type="button" className="btn-secondary danger" onClick={() => setConfirmar({ titulo: "Descartar itens", texto: `Descartar ${sel.n} ${sel.n === 1 ? "item" : "itens"} selecionados? Eles saem do inventário.`, acao: "Descartar", fazer: () => { const ids = new Set(sel.marcados); onChange(registrarMovimento(sheet.inventory.filter(i => ids.has(i.id)).reduce((d, i) => changeInventoryInstanceQuantity(d, i.id, -i.quantity), draft), `Descartados: ${ids.size} ${ids.size === 1 ? "item" : "itens"}`)); sel.limpar(); } })}>Descartar</button>
-      </BarraDeSelecao>}
+      </>}/>}
       {sheet.inventory.length === 0 ? <p className="muted">Inventário vazio.</p> : itens.length === 0 ? <p className="muted" role="status">Nenhum item com esse filtro.</p> :
         <ul className={"ficha-itens " + vista}>{itens.map(i => {
           const doc = docDe(i), capa = exemplares.imagem(i), rotulo = nomeNaFicha(i), abrir = () => setJanela({ tipo: "detalhes", item: i });
-          return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} documento={doc?.type} acoes={acoes(i)} onAbrir={abrir} selecao={{ marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) }}
+          return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} documento={doc?.type} acoes={acoes(i)} onAbrir={abrir} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined}
             imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : capa === undefined ? <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : capa}
             acaoRapida={doc ? <button type="button" className="item-acao" aria-label={`Ler ${rotulo}`} onClick={abrir}>Ler</button>
               : <AcaoPrincipal item={i} nome={rotulo} onEquipar={() => equipar(i, !i.equipped)} onUsar={() => setJanela({ tipo: "usar", item: i })} onIdentificar={oculto(i) && bancoDeItens && identificarExemplar ? () => setJanela({ tipo: "identificar", item: i }) : undefined}

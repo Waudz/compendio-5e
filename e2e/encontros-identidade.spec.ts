@@ -17,6 +17,7 @@ test('cinco goblins: líder individual, envio 4+1 e reinserção ferida persiste
   await edicao.getByLabel('CA', { exact: true }).fill('17');
   await edicao.getByLabel('Notas', { exact: true }).fill('Chave da fortaleza');
   await edicao.getByRole('button', { name: 'Salvar criatura', exact: true }).click();
+  await encontro.getByRole('button', { name: 'Selecionar criaturas', exact: true }).click();
   for (const n of ['Goblin 1', 'Goblin 2', 'Líder goblin', 'Goblin 4']) await encontro.getByLabel(`Selecionar ${n}`, { exact: true }).check();
   await encontro.getByRole('button', { name: 'Enviar à Iniciativa', exact: true }).click();
   const dialogo = page.getByRole('dialog', { name: 'Enviar à Iniciativa', exact: true });

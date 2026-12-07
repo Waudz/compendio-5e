@@ -1,5 +1,6 @@
 // Criaturas de um encontro: cada uma é um indivíduo (id, nome, PV, CA, loot, notas). Cartão compacto com menu, seleção em lote
 // e envio à Iniciativa com os modificadores. Só edita o próprio encontro; o Bestiário nunca é alterado.
+import { alternarPeloCartao, BarraDeSelecao, MarcaDeSelecao, useSelecaoDe } from "./ui/SelecaoMultipla";
 import { Copy, Dices, FileText, Gift, Pencil, Plus, Split, Swords, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { adicionarCriaturas, adicionarParticipante, duplicarParticipante, editarParticipante, editarVarios, instanciasParaEnviar, lootEmVarios, removerParticipante, removerVarios, rolarD20, separarGrupo, textoRolagem, type Encontro, type ParticipanteEncontro, type RefCombate } from "./combate";
@@ -99,7 +100,7 @@ function EnviarAIniciativa({ enc, ids, enviar, onFechar }: { enc: Encontro; ids:
   </Modal>;
 }
 
-function Cartao({ enc, p, marcada, onMarcar, salvar, abrirDialogo }: { enc: Encontro; p: ParticipanteEncontro; marcada: boolean; onMarcar: (v: boolean) => void; salvar: Salvar; abrirDialogo: (d: NonNullable<Dialogo>) => void }) {
+function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo }: { enc: Encontro; p: ParticipanteEncontro; marcada: boolean; selecionando: boolean; onMarcar: (v: boolean) => void; salvar: Salvar; abrirDialogo: (d: NonNullable<Dialogo>) => void }) {
   const nav = useAbrirEmAba(), unico = !!p.ref && p.ref.tipo !== "monstro";
   const instancias = enc.atual?.criaturas.filter(c => c.participanteId === p.id) ?? [], noCombate = instancias.some(c => c.noCombate), derrotada = instancias.length > 0 && instancias.every(c => c.situacao === "derrotada");
   const ficha = p.ref ? { kind: p.ref.tipo === "personagem" ? "ficha" as const : p.ref.tipo === "npc" ? "npc" as const : "monstro" as const, ref: p.ref.id, title: p.nome } : null;
@@ -111,8 +112,8 @@ function Cartao({ enc, p, marcada, onMarcar, salvar, abrirDialogo }: { enc: Enco
     ...(p.quantidade > 1 && !enc.atual ? [{ rotulo: "Separar em criaturas individuais", icone: Split, acao: () => salvar(separarGrupo(enc, p.id)) }] : []),
     { rotulo: "Remover", icone: Trash2, perigo: true, separa: true, acao: () => { if (window.confirm(`Remover ${p.nome} de ${enc.nome}?`)) salvar(removerParticipante(enc, p.id)); } },
   ];
-  return <li className={"enc-criatura" + (marcada ? " marcada" : "")} data-situacao={derrotada ? "derrotada" : undefined}>
-    <input type="checkbox" className="enc-marca" aria-label={`Selecionar ${p.nome}`} checked={marcada} onChange={e => onMarcar(e.target.checked)}/>
+  return <li className={"enc-criatura" + (marcada ? " marcada" : "")} onClickCapture={alternarPeloCartao(selecionando ? () => onMarcar(!marcada) : undefined)} data-situacao={derrotada ? "derrotada" : undefined}>
+    {selecionando && <MarcaDeSelecao marcado={marcada} onAlternar={() => onMarcar(!marcada)} rotulo={`Selecionar ${p.nome}`}/>}
     <CriaturaIdentidade nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} className="enc-criatura-info"
       detalhes={<>{p.ref?.tipo === "monstro" ? "Bestiário" : p.ref ? "Ficha própria" : "Avulsa"}{p.quantidade > 1 ? ` · grupo de ${p.quantidade}` : ""}{p.pv ? ` · PV ${p.pv}` : ""}{p.ca ? ` · CA ${p.ca}` : ""}{p.loot?.length ? ` · loot ${p.loot.length}` : ""}{noCombate ? " · no combate" : ""}{derrotada ? " · derrotada" : ""}</>}>{p.notas && <small className="muted">{p.notas}</small>}</CriaturaIdentidade>
     <MenuDeAcoes titulo={p.nome} rotulo={`Ações de ${p.nome}`} acoes={acoes}/>
@@ -120,32 +121,31 @@ function Cartao({ enc, p, marcada, onMarcar, salvar, abrirDialogo }: { enc: Enco
 }
 
 export function CriaturasEncontro({ enc, salvar, enviar }: { enc: Encontro; salvar: Salvar; enviar: (e: Encontro) => void }) {
-  const [marcadas, setMarcadas] = useState<string[]>([]), [dialogo, setDialogo] = useState<Dialogo>(null);
+  const sel = useSelecaoDe(enc.participantes.map(p => p.id), enc.id), [dialogo, setDialogo] = useState<Dialogo>(null);
   const [nome, setNome] = useState(""), [qtd, setQtd] = useState("1"), [pv, setPv] = useState(""), [ca, setCa] = useState(""), [quantidadeBestiario, setQuantidadeBestiario] = useState("1");
   const [adicionando, setAdicionando] = useState(false), [origem, setOrigem] = useState<"Bestiário" | "NPC com ficha" | "Criatura avulsa">("Bestiário");
-  const existentes = marcadas.filter(id => enc.participantes.some(p => p.id === id));
-  const marcar = (id: string, v: boolean) => setMarcadas(a => (v ? [...new Set([...a, id])] : a.filter(x => x !== id)));
+  const existentes = sel.marcados;
   const adicionarMonstro = (m: Monstro) => salvar(adicionarCriaturas(enc, { nome: m.nome, pv: m.pv, ca: m.ca, ref: { tipo: "monstro", id: m.id } as RefCombate }, numero(quantidadeBestiario) ?? 1));
   // NPC é uma identidade permanente: uma criatura, sem duplicar
   const adicionarNpc = (n: NpcEscolhido) => { if (!enc.participantes.some(p => p.ref?.id === n.id)) salvar(adicionarParticipante(enc, { nome: n.nome, quantidade: 1, pv: n.pvMax, ...(n.tipo === "npc" ? { ca: n.ca } : {}), ref: { tipo: n.tipo, id: n.id } })); };
   const alvo = dialogo ? enc.participantes.find(p => p.id === dialogo.ids[0]) : undefined;
   return <section className="enc-criaturas-bloco" aria-label="Criaturas do encontro">
     <h3>Criaturas <small className="muted">{enc.participantes.length}</small></h3>
-    {enc.participantes.length > 0 && <div className="ini-barra enc-lote" role="group" aria-label="Seleção">
-      <label className="enc-marca-todas"><input type="checkbox" aria-label="Selecionar todas as criaturas" checked={existentes.length === enc.participantes.length} onChange={e => setMarcadas(e.target.checked ? enc.participantes.map(p => p.id) : [])}/> Todas</label>
-      {existentes.length > 0 && <>
-        <span className="muted" role="status">{existentes.length} selecionada(s)</span>
-        <button type="button" className="btn-secondary" onClick={() => setDialogo({ tipo: "lote-loot", ids: existentes })}>Loot</button>
-        <button type="button" className="btn-secondary" onClick={() => setDialogo({ tipo: "lote-pv", ids: existentes })}>PV e CA</button>
-        <button type="button" className="btn-secondary" onClick={() => { let r = enc; for (const id of existentes) r = duplicarParticipante(r, id); if (r !== enc) salvar(r); }}>Duplicar</button>
-        <button type="button" className="btn-secondary danger" onClick={() => { if (window.confirm(`Remover ${existentes.length} criatura(s) de ${enc.nome}?`)) { salvar(removerVarios(enc, existentes)); setMarcadas([]); } }}>Remover</button>
-        <button type="button" className="btn-primary" onClick={() => setDialogo({ tipo: "enviar", ids: existentes })}><Swords size={14} aria-hidden="true"/> Enviar à Iniciativa</button>
-      </>}
-      {!enc.atual && enc.participantes.some(p => p.quantidade > 1) && <button type="button" className="btn-secondary" onClick={() => { let r = enc; for (const p of enc.participantes) r = separarGrupo(r, p.id); if (r !== enc) salvar(r); }}><Split size={14} aria-hidden="true"/> Separar todos os grupos</button>}
-      {existentes.length === 0 && <button type="button" className="btn-secondary" onClick={() => setDialogo({ tipo: "enviar", ids: enc.participantes.map(p => p.id) })}><Swords size={14} aria-hidden="true"/> Enviar à Iniciativa</button>}
-    </div>}
+    {enc.participantes.length > 0 && <>
+      <BarraDeSelecao selecao={sel} entrada="Selecionar criaturas" acoes={<>
+        <button type="button" className="multi-selecao-link" onClick={() => setDialogo({ tipo: "lote-loot", ids: existentes })}>Loot</button>
+        <button type="button" className="multi-selecao-link" onClick={() => setDialogo({ tipo: "lote-pv", ids: existentes })}>PV e CA</button>
+        <button type="button" className="multi-selecao-link" onClick={() => { let r = enc; for (const id of existentes) r = duplicarParticipante(r, id); if (r !== enc) salvar(r); sel.limpar(); }}>Duplicar</button>
+        <button type="button" className="multi-selecao-link perigo" onClick={() => { if (window.confirm(`Remover ${existentes.length} criatura(s) de ${enc.nome}?`)) { salvar(removerVarios(enc, existentes)); sel.limpar(); } }}>Remover</button>
+        <button type="button" className="multi-selecao-link" onClick={() => setDialogo({ tipo: "enviar", ids: existentes })}>Enviar à Iniciativa</button>
+      </>}/>
+      {!sel.ativa && <div className="ini-barra enc-lote">
+        {!enc.atual && enc.participantes.some(p => p.quantidade > 1) && <button type="button" className="btn-secondary" onClick={() => { let r = enc; for (const p of enc.participantes) r = separarGrupo(r, p.id); if (r !== enc) salvar(r); }}><Split size={14} aria-hidden="true"/> Separar todos os grupos</button>}
+        <button type="button" className="btn-secondary" onClick={() => setDialogo({ tipo: "enviar", ids: enc.participantes.map(p => p.id) })}><Swords size={14} aria-hidden="true"/> Enviar à Iniciativa</button>
+      </div>}
+    </>}
     {enc.participantes.length === 0 ? <p className="muted">Sem criaturas. Adicione do Bestiário ou crie uma avulsa abaixo (um encontro também pode não ter combate).</p>
-      : <ul className="enc-criaturas">{enc.participantes.map(p => <Cartao key={p.id} enc={enc} p={p} marcada={marcadas.includes(p.id)} onMarcar={v => marcar(p.id, v)} salvar={salvar} abrirDialogo={setDialogo}/>)}</ul>}
+      : <ul className="enc-criaturas">{enc.participantes.map(p => <Cartao key={p.id} enc={enc} p={p} marcada={sel.marcado(p.id)} selecionando={sel.ativa} onMarcar={() => sel.alternar(p.id)} salvar={salvar} abrirDialogo={setDialogo}/>)}</ul>}
     <div className="enc-adicionar"><button type="button" className="btn-secondary" onClick={() => setAdicionando(true)}><Plus size={15} aria-hidden="true"/> Adicionar criatura</button></div>
     {adicionando && <Modal titulo="Adicionar criatura" onFechar={() => setAdicionando(false)} largura={560}>
       <div className="ini-fontes" role="tablist" aria-label="Origem da criatura">

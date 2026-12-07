@@ -11,7 +11,7 @@ import { JanelaAdicionarItem } from "../itens/JanelaAdicionarItem";
 import { JanelaDeBase } from "../itens/SeletorBase";
 import { Quantidade } from "../itens/Entrega";
 import { JanelaMovimentacao, type LinhaMov, type PedidoMov } from "../itens/Movimentacao";
-import { BarraDeSelecao, useSelecao } from "../itens/selecao";
+import { BarraDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
 import { empilha } from "../itens/exemplar";
 import { baseDoItem, nomeIdentificado, precisaDeBase } from "../itens/identificacao";
 import { ImagemDoDocumento, LeitorDocumento, useDocumentoDoExemplar } from "../documentos/Leitor";
@@ -66,7 +66,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
   const [inv, setInv] = useState<InventarioDeNpc>(), [erro, setErro] = useState(""), [ocupado, setOcupado] = useState(false);
   const [transferindo, setTransferindo] = useState<string[]>(), [emLote, setEmLote] = useState(false);
   useEffect(() => { let vivo = true; void (api?.movimentacao?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setEmLote(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
-  const sel = useSelecao((inv?.items ?? []).map(i => i.id));
+  const sel = useSelecaoDe((inv?.items ?? []).map(i => i.id));
   const [vista, setVista] = useState<VistaInv>("lista"), [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<FiltroInv>("todos");
   // a mesma operação é reaproveitada se a resposta se perder: o servidor não retira duas vezes
   const pendentes = useRef(new Map<string, string>());
@@ -141,12 +141,12 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
     {!coleta && <CabecalhoDoInventario titulo="Itens" adicionando={false} onAdicionar={() => setAdicionando(true)} vista={vista} onVista={setVista}/>}
     {!coleta && inv.items.length > 0 && <FiltrosDoInventario texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
     {inv.items.length === 0 && (!coleta || !moedasComSaldo.length) && <p className="muted">Nenhum item.</p>}
-    {janelaUnica && personagens.length > 0 && <BarraDeSelecao sel={sel} total={inv.items.length} vocabulo={["item", "itens"]}>
+    {janelaUnica && personagens.length > 0 && <BarraDeSelecao selecao={sel} acoes={<>
       <button type="button" className="btn-primary" onClick={() => setTransferindo([...sel.marcados])}><ArrowLeftRight size={14} aria-hidden="true"/> Transferir</button>
-    </BarraDeSelecao>}
+    </>}/>}
     <ul className={"ficha-itens " + (coleta ? "lista" : vista)}>{(coleta ? inv.items : filtrarItens(inv.items, { texto: busca, filtro, nome: nomeDe, documento: i => documentos.de(i) })).map(i => {
       const doc = documentos.de(i), rotulo = nomeDe(i), capa = exemplares.imagem(i), abrir = () => setAberto({ tipo: "detalhes", id: i.id });
-      return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} documento={doc?.type} acoes={coleta ? [] : acoes(i)} onAbrir={abrir} selecao={janelaUnica && personagens.length > 0 ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined}
+      return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} documento={doc?.type} acoes={coleta ? [] : acoes(i)} onAbrir={abrir} selecao={janelaUnica && personagens.length > 0 && sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined}
         imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : capa === undefined ? <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : capa}
         acaoRapida={coleta
           ? <button type="button" className="btn-secondary" disabled={ocupado || !coleta.pronto} onClick={() => void coletar(`item:${i.id}`, { item: i.id }, i.quantity, rotulo)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button>

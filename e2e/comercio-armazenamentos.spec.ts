@@ -94,7 +94,7 @@ test('venda em lote: seleciona mercadorias no estoque, ajusta quantidade e preç
  }
  await expect(loja.locator('ul.ficha-itens > li')).toHaveCount(3);
  await expect(loja.getByRole('button',{name:'Vender',exact:true})).toHaveCount(0);
- await loja.getByRole('checkbox',{name:'Selecionar todos: mercadorias'}).click();
+ await loja.getByRole('button',{name:'Selecionar itens',exact:true}).click();await loja.getByRole('button',{name:'Selecionar todos',exact:true}).click();
  await expect(loja.getByText('3 selecionados')).toBeVisible();
  await loja.getByRole('checkbox',{name:'Selecionar Tocha'}).uncheck();
  await expect(loja.getByText('2 selecionados')).toBeVisible();

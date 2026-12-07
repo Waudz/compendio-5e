@@ -47,7 +47,7 @@ describe("venda e compra em lote", () => {
     const { codex, loja, pagina } = await abrirLoja();
     const lote = vi.spyOn(codex, "negociarEmLote");
     expect(pagina.queryByRole("button", { name: "Vender" })).toBeNull();   // sem seleção não há ação de venda
-    fireEvent.click(pagina.getByRole("checkbox", { name: "Selecionar Adaga" })); fireEvent.click(pagina.getByRole("checkbox", { name: "Selecionar Tocha" }));
+    fireEvent.click(pagina.getByRole("button", { name: "Selecionar itens" })); fireEvent.click(pagina.getByRole("checkbox", { name: "Selecionar Adaga" })); fireEvent.click(pagina.getByRole("checkbox", { name: "Selecionar Tocha" }));
     expect(pagina.getByRole("status").textContent).toBe("2 selecionados");
     fireEvent.click(pagina.getByRole("button", { name: "Vender" }));
     const j = within(await screen.findByRole("dialog", { name: "Vender itens" }));

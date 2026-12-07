@@ -92,7 +92,7 @@ describe("tela Encontros: lista e página", () => {
     render(<EncontrosPanel/>);
     fireEvent.click(await screen.findByRole("button", { name: "Abrir encontro Covil" }));
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
-    fireEvent.click(within(pagina).getByLabelText("Selecionar Goblin 1")); fireEvent.click(within(pagina).getByLabelText("Selecionar Goblin 2"));
+    fireEvent.click(within(pagina).getByRole("button", { name: "Selecionar criaturas" })); fireEvent.click(within(pagina).getByLabelText("Selecionar Goblin 1")); fireEvent.click(within(pagina).getByLabelText("Selecionar Goblin 2"));
     fireEvent.click(within(pagina).getByRole("button", { name: "Enviar à Iniciativa" }));
     const dialogo = screen.getByRole("dialog", { name: "Enviar à Iniciativa" });
     fireEvent.change(within(dialogo).getByLabelText("Iniciativa de Goblin 1"), { target: { value: "14" } });

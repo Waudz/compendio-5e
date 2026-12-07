@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { JanelaMovimentacao, totalPorMoeda, textoDoTotal, type LinhaMov } from "./Movimentacao";
-import { useSelecao } from "./selecao";
+import { useSelecaoDe as useSelecao } from "../ui/SelecaoMultipla";
 
 afterEach(cleanup);
 const linhas = (): LinhaMov[] => [
