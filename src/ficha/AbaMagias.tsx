@@ -7,23 +7,26 @@ import { pedeConcentracao } from "./conjurar";
 import { comEstado, somaTemporaria } from "./estadoJogo";
 import { Favorito } from "./Favorito";
 import { conjuracaoDaFicha, LinhaMagia, ResumoDeConjuracao, Usos } from "./magiasUI";
+import { naOrdemDosFavoritos, OrdemDosFavoritos } from "./OrdemDosFavoritos";
 import type { MagiaDaFicha } from "./regrasFicha";
 import type { PropsAba } from "./tipos";
 
-type Filtro = "todas" | "preparadas" | "truques" | "rituais";
-const FILTROS: [Filtro, string][] = [["todas", "Todas"], ["preparadas", "Preparadas"], ["truques", "Truques"], ["rituais", "Rituais"]];
+type Filtro = "todas" | "favoritas" | "preparadas" | "truques" | "rituais";
+const FILTROS: [Filtro, string][] = [["todas", "Todas"], ["favoritas", "Favoritas"], ["preparadas", "Preparadas"], ["truques", "Truques"], ["rituais", "Rituais"]];
 
 export function AbaMagias({ podeConceder = false, ...p }: PropsAba & { podeConceder?: boolean }) {
   const { draft, estado, onChange, onOpenContent } = p;
-  const [filtro, setFiltro] = useState<Filtro>("todas"), [busca, setBusca] = useState(""), [buscando, setBuscando] = useState(false);
+  const [filtro, setFiltro] = useState<Filtro>("todas"), [busca, setBusca] = useState(""), [buscando, setBuscando] = useState(false), [ordenando, setOrdenando] = useState(false);
   const { magias, fontes, espacos } = conjuracaoDaFicha(p);
   const termo = busca.trim().toLocaleLowerCase("pt-BR");
   const preparada = (m: MagiaDaFicha) => m.magia.level === 0 || !!m.concedida || /preparada|conhecida|concedida|raça/.test(m.origem);
   const visiveis = magias.filter(m => (!termo || m.magia.name.toLocaleLowerCase("pt-BR").includes(termo))
-    && (filtro === "todas" || (filtro === "truques" ? m.magia.level === 0 : filtro === "rituais" ? !!m.magia.ritual : preparada(m))));
+    && (filtro === "todas" || (filtro === "favoritas" ? estado.favoritos.includes(`magia:${m.chave}`) : filtro === "truques" ? m.magia.level === 0 : filtro === "rituais" ? !!m.magia.ritual : preparada(m))));
   const cartao = (m: MagiaDaFicha) => <LinhaMagia key={m.chave} {...p} item={m} favorito={<Favorito {...p} chave={`magia:${m.chave}`} nome={m.magia.name}/>}
     onAbrir={() => onOpenContent({ kind: "magia", ref: m.magia.id, title: m.magia.name })} onRemover={podeConceder && m.concedida ? () => onChange(comEstado(draft, { concedidos: estado.concedidos.filter(c => c.id !== m.chave) })) : undefined}/>;
-  const proprias = visiveis.filter(m => !m.concedida), concedidas = visiveis.filter(m => m.concedida);
+  const favoritas = naOrdemDosFavoritos(visiveis.filter(m => estado.favoritos.includes(`magia:${m.chave}`)).map(m => ({ chave: `magia:${m.chave}`, nome: m.magia.name, m })), estado.favoritos);
+  const outras = visiveis.filter(m => !estado.favoritos.includes(`magia:${m.chave}`));
+  const proprias = outras.filter(m => !m.concedida), concedidas = outras.filter(m => m.concedida);
   const circulos = [...new Set([...proprias.map(m => m.magia.level), ...(filtro === "todas" && !termo ? espacos.map(e => e.circulo) : [])])].sort((a, b) => a - b);
   const comConcentracao = magias.filter(pedeConcentracao).map(m => m.magia.name);
   const concentrar = (nome: string) => { const r = concentrarEm(draft, nome); onChange(r.draft); avisarSucesso(r.encerrou ? `Concentrando em ${nome}. ${r.encerrou} foi encerrada.` : `Concentrando em ${nome}.`); };
@@ -41,6 +44,11 @@ export function AbaMagias({ podeConceder = false, ...p }: PropsAba & { podeConce
         <span className="row"><select aria-label="Concentrar em" value="" onChange={e => { if (e.target.value) concentrar(e.target.value); }}>
           <option value="">Concentrar em...</option>{comConcentracao.filter(m => m !== estado.concentracao).map(m => <option key={m}>{m}</option>)}</select>
           {estado.concentracao && <button type="button" className="btn-secondary" onClick={() => onChange(encerrarConcentracao(draft))}>Encerrar</button>}</span></div>}
+    </section>}
+
+    {favoritas.length > 0 && <section className="ficha-bloco ficha-favoritos" aria-label="Magias favoritas">
+      <h2>Favoritas {favoritas.length > 1 && <button type="button" className="ficha-link" aria-pressed={ordenando} onClick={() => setOrdenando(v => !v)}>{ordenando ? "Concluir" : "Ordenar"}</button>}</h2>
+      {ordenando ? <OrdemDosFavoritos {...p} itens={favoritas}/> : <ul className="hab-lista">{favoritas.map(f => cartao(f.m))}</ul>}
     </section>}
 
     {circulos.map(n => { const titulo = n === 0 ? "Truques" : `Magias de ${n}º círculo`, lista = proprias.filter(m => m.magia.level === n);

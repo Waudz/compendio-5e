@@ -1,6 +1,5 @@
 // Aba "Ficha", na ordem aprovada: atributos, modificadores temporários, testes de resistência, perícias, inspiração, dados de vida e
 // testes contra a morte, defesas e sentidos, proficiências e idiomas, história. Os valores vêm do motor 2014; nada aqui duplica regras.
-import type { CharacterDraft } from "../rules/character-domain";
 import { ChevronDown, Plus, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { ehMulticlasse, niveisPorClasse } from "../criador/classes-do-personagem";
@@ -9,7 +8,6 @@ import { label2014, proficiency2014, proficiencyLabel2014, raceTraits2014, selec
 import { rotuloAtributo, rotuloPericia } from "../criador/rotulos";
 import { ABILITY_ORDER } from "../rules/ability-generation-2014";
 import { comEstado, defesasDerivadas, ROTULO_ALVO, ROTULO_DEFESA, sentidosEspeciais, somaTemporaria, usarRecurso, type AlvoMod, type TipoDefesa } from "./estadoJogo";
-import { CAMPOS_NARRATIVOS } from "./campos";
 import { Marcadores } from "./Marcadores";
 import { MolduraAtributo } from "../dnd/elementos";
 import { novoId, sinal, type PropsAba } from "./tipos";
@@ -22,7 +20,7 @@ const ATRIBUTO_DA_PERICIA: Record<string, (typeof ABILITY_ORDER)[number]> = {
 const sigla = (a: (typeof ABILITY_ORDER)[number]) => rotuloAtributo(a).slice(0, 3).toLocaleUpperCase("pt-BR");
 const PLURAL = { resistencia: "Resistências", imunidade: "Imunidades", vulnerabilidade: "Vulnerabilidades" } as const;
 
-export function AbaFicha({ draft, sheet, stats, estado, onChange, vital, historia: narrativa }: PropsAba & { /** História com a naturalidade e a residência vindas dos vínculos. */ historia?: CharacterDraft["story"] }) {
+export function AbaFicha({ draft, sheet, stats, estado, onChange, vital }: PropsAba) {
   const profs = proficiency2014(draft).filter(p => !p.startsWith("save:"));
   const grupo = (prefixo: string) => [...new Set(profs.filter(p => p.startsWith(prefixo)).map(proficiencyLabel2014))];
   const testesTemp = somaTemporaria(estado, "saves");
@@ -31,7 +29,6 @@ export function AbaFicha({ draft, sheet, stats, estado, onChange, vital, histori
   const dados = sheet.resources["hit-dice"], dadoDeVida = Object.entries(dadosDeVida(niveisPorClasse(draft))).map(([d, n]) => (ehMulticlasse(draft) ? `${n}d${d}` : d)).join(" + ");
   const idiomas = [...new Set([...sheet.languages.map(label2014), ...grupo("language:")])];
   const morte = (chave: "sucessos" | "falhas", n: number) => vital({ tipo: "morte", ...estado.morte, [chave]: estado.morte[chave] === n ? n - 1 : n });
-  const historia = CAMPOS_NARRATIVOS.flatMap(([chave, rotulo]) => { const texto = (narrativa ?? draft.story)?.[chave]?.trim(); return texto ? [[rotulo, texto] as const] : []; });
 
   return <div className="ficha-pilha ficha-aba-ficha">
     <section className="ficha-bloco ficha-bloco-aberto" aria-label="Atributos">
@@ -86,11 +83,6 @@ export function AbaFicha({ draft, sheet, stats, estado, onChange, vital, histori
         <div className="ficha-par"><dt>Idiomas</dt><dd>{idiomas.join(", ") || "Nenhum registrado"}</dd></div>
       </dl>
     </section>
-
-    {historia.length > 0 && <section className="ficha-bloco" aria-label="História e personalidade">
-      <details className="ficha-recolhivel"><summary><h2>História e personalidade</h2> <ChevronDown size={14} aria-hidden="true"/></summary>
-        {historia.map(([rotulo, texto]) => <div key={rotulo}><h3>{rotulo}</h3><p className="ficha-texto">{texto}</p></div>)}</details>
-    </section>}
   </div>;
 }
 

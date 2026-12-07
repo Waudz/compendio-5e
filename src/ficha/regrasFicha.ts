@@ -26,7 +26,7 @@ export function dadosDaArma(itemId: string): DadosDaArma | null {
     : [w.propriedades.includes("reach") ? "3 m" : "1,5 m", w.arremessoM ? `arremesso ${faixa(w.arremessoM)}` : ""].filter(Boolean).join(" · ");
   return { dado: w.dano?.dado ?? "—", tipo: w.dano?.tipo ? DANO[w.dano.tipo] : "", duasMaos: w.danoDuasMaos?.dado ?? null, propriedades: w.propriedades.map(p => PROPRIEDADE[p] ?? p), alcance };
 }
-export const formulaDano = (dado: string, bonus: number) => (dado === "—" ? "—" : bonus ? `${dado}${sinal(bonus)}` : dado);
+export const formulaDano = (dado: string, bonus: number) => (dado === "—" ? (bonus > 0 ? String(bonus) : "—") : bonus ? `${dado}${sinal(bonus)}` : dado);
 
 // ---------------------------------------------------------------- conjuração
 export type FonteConjuracao = { chave: string; rotulo: string; atributo: Ability; cd: number; ataque: number };

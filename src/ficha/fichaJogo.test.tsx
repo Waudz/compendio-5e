@@ -495,9 +495,9 @@ describe("habilidades: filtros por ação, favoritos e detalhes sem perder a fic
     // os favoritos ficam no topo, sem precisar de filtro, e são o MESMO dado: gastar num lugar reflete no outro
     const favoritos = within(screen.getByRole("region", { name: "Favoritos" }));
     expect(favoritos.getAllByRole("listitem", { name: /Retomar o Fôlego|Second Wind/ })).toHaveLength(1);
-    expect(screen.getByRole("region", { name: "Favoritos" }).compareDocumentPosition(screen.getByRole("region", { name: "Habilidades de classe e subclasse" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getAllByRole("listitem", { name: /Retomar o Fôlego|Second Wind/ })).toHaveLength(1);   // o cartão se move, não duplica
     fireEvent.click(favoritos.getByRole("button", { name: "Usar Retomar o Fôlego" }));   // sem expandir o cartão
-    expect(within(screen.getByRole("region", { name: "Habilidades de classe e subclasse" })).getByRole("button", { name: /^Recuperar Retomar o Fôlego/ })).toBeTruthy();
+    expect(favoritos.getByRole("button", { name: /^Recuperar Retomar o Fôlego/ })).toBeTruthy();
     await salvou(() => expect((draftSalvo().play as { favoritos: string[] }).favoritos).toHaveLength(1));
   });
 

@@ -31,7 +31,6 @@ import { AbaFicha } from "./AbaFicha";
 import { AbaMagias } from "./AbaMagias";
 import { conjuracaoDaFicha } from "./magiasUI";
 import { CabecalhoFicha, CartaEmbutidaContext, TAMANHO_RETRATO_FICHA } from "./CabecalhoFicha";
-import { historiaComLugares, useLugaresDoPersonagem } from "./lugares";
 import { AbaHabilidades, type FiltroHab } from "./AbaHabilidades";
 import { abaVizinha, useGestoAbas } from "./gestoAbas";
 import { useVersaoCatalogo } from "../catalogue/campanha";
@@ -140,7 +139,6 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   const pvMax = pvMaximoComExaustao(sheet.maxHp, estado.exaustao);
   const extra = (alvo: AlvoMod) => (temp(alvo) !== 0 ? <small className="ficha-temp">{sinal(temp(alvo))} temp.</small> : null);
   const propsAba = { draft, sheet, stats, estado, onChange, onOpenContent, vital };
-  const { lugares } = useLugaresDoPersonagem(personagemId);
 
   const origem = origem2014(draft.backgroundId)?.nome ?? label2014(draft.backgroundId);
   const [editandoRetrato, setEditandoRetrato] = useState(false), [alterandoEstado, setAlterandoEstado] = useState(false), vidas = useVidas();
@@ -190,7 +188,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
       <div className="criador"><CampoRetrato valor={draft.portrait ?? ""} campaignId={campaignId ?? ""} onChange={portrait => onChange({ ...draft, portrait })}/></div>
     </Modal>}
     <div className="ficha-conteudo" data-aba={aba}>
-      {aba === "ficha" && <AbaFicha {...propsAba} historia={historiaComLugares(draft.story ?? {}, lugares)}/>}
+      {aba === "ficha" && <AbaFicha {...propsAba}/>}
       {aba === "habilidades" && <AbaHabilidades {...propsAba} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
       {aba === "magias" && <AbaMagias {...propsAba} podeConceder={podeConceder}/>}
       {(aba === "habilidades" || aba === "magias") && <Descansos draft={draft} maximo={pvMax} onChange={onChange} vital={vital}/>}
@@ -198,7 +196,6 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
       {extras.find(e => e.id === aba)?.conteudo}
       {aba === "identidade" && <><div className="ficha-acoes-encaixe ficha-identidade-acoes" ref={setEncaixe}/><CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider></>}
     </div>
-    <p className="muted ficha-dado">Cálculos das regras SRD 5.1 (2014).</p>
   </div></div>;
 }
 

@@ -66,8 +66,8 @@
 .ficha-jogo .ficha-descansos > p { flex: 1 1 100%; margin: 0; font-size: 12px; text-align: center; }
 
 /* ---------------------------------------------------------------- abas */
-.ficha-jogo .ficha-subnav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; border: 0; margin-top: 8px; margin-bottom: 10px; max-width: 1080px; }
-.ficha.ficha-jogo .ficha-subnav button { width: 100%; min-width: 0; margin: 0; padding: 8px 4px; border: 0; border-radius: 999px; background: var(--panel); color: var(--text-2); font: inherit; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; cursor: pointer; }
+.ficha-jogo .ficha-subnav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); overflow-x: auto; scrollbar-width: none; gap: 6px; border: 0; margin-top: 8px; margin-bottom: 10px; max-width: 1080px; }
+.ficha.ficha-jogo .ficha-subnav button { width: 100%; min-width: 0; margin: 0; padding: 8px 4px; border: 0; border-radius: 999px; background: var(--panel); color: var(--text-2); font: inherit; font-size: 13px; font-weight: 650; white-space: nowrap; cursor: pointer; }
 .ficha.ficha-jogo .ficha-subnav button.active { background: var(--accent); color: var(--on-accent); }
 
 /* ---------------------------------------------------------------- blocos */
@@ -403,3 +403,6 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .ficha-jogo .ficha-subnav { position: sticky; top: 0; z-index: 4; background: var(--bg); padding-block: 4px; }
 .carta-janela .ficha-jogo .ficha-subnav { top: 42px; background: var(--panel); }
 .arm-conteudo.ficha.ficha-jogo, .inventario-npc.ficha.ficha-jogo { padding: 0; }
+.favoritos-ordem { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.favoritos-ordem li { display: flex; align-items: center; gap: 6px; }
+.favoritos-ordem li span { flex: 1; min-width: 0; }
