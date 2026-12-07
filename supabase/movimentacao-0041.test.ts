@@ -4,6 +4,9 @@ import {join} from 'node:path';
 import {PGlite} from '@electric-sql/pglite';
 import {beforeAll,afterAll,it,expect} from 'vitest';
 import {storageStub} from './stub-storage';
+import {alterarPv, combateVazio, enviarParaCombate, lerEncontros, type Encontro} from '../src/combate';
+import {marcarEnviado, normalizarLoot, sincronizarComCombate} from '../src/estadoEncontro';
+import {restante} from '../src/loot';
 const stub = `
 create role anon nologin; create role authenticated nologin;
 create schema auth;
@@ -123,4 +126,73 @@ it('distribuição de loot e coleta de recipiente em lote: versão encadeada, at
  expect(e.encontros[0].recompensas).toHaveLength(3);
  await expect(rpc(master,'codex_storage_loot_collect_batch',cid,rec,JSON.stringify([{item:'a',quantity:1,operation:op(33),name:'x'},{item:'a',quantity:1,operation:op(34),name:'x'}]),'e1',await ver())).rejects.toThrow(/quantidade_insuficiente/);
  expect((await inv(rec)).items.map(i=>[i.id,i.quantity])).toEqual([['a',1]]);   // a primeira linha do lote recusado também foi desfeita
+});
+
+
+it('encontro com cinco goblins, NPC e baú persistente distribui itens e moedas com sobras verificáveis',async()=>{
+ const campanha=await rpc(master,'create_campaign','Covil de teste','') as string;
+ const criarNpc=(title:string)=>rpc(master,'codex_save',campanha,null,0,JSON.stringify({
+  category:'npc',systemId:'dnd5e-2014',title,description:[],fields:{},sheet:[],
+ })) as Promise<string>;
+ const guia=await criarNpc('Guia');
+ const a=await criarNpc('Nara');
+ const b=await criarNpc('Rui');
+ const bau=await rpc(master,'codex_storage_save',campanha,null,guia,'Baú','deposito',null) as string;
+ await rpc(master,'codex_storage_content',campanha,bau,1,JSON.stringify([{id:'corda',itemId:'rope-hempen-50-feet',quantity:3}]),JSON.stringify({gp:9}),'{}');
+ const original:Encontro={
+  id:'covil',nome:'Covil',
+  participantes:[...Array.from({length:5},(_,i)=>({
+   id:`g${i+1}`,nome:`Goblin ${i+1}`,quantidade:1,pv:7,
+   loot:[{id:'espada',itemId:'shortsword',nome:'Espada curta',quantidade:1},{id:'ouro',moeda:'gp' as const,nome:'Ouro',quantidade:5}],
+  })),{id:'guia',nome:'Guia',quantidade:1,pv:12,ref:{tipo:'npc',id:guia}}],
+  recompensas:[{id:'geral',moeda:'gp',nome:'Ouro geral',quantidade:10}],
+  armazenamentos:[bau],
+ };
+ const combate=enviarParaCombate(combateVazio(),original);
+ const goblin=(nome:string)=>combate.combatentes.find(c=>c.nome===nome)!.id;
+ const feridos=alterarPv(alterarPv(combate,goblin('Goblin 1'),-7),goblin('Goblin 2'),-4);
+ const enc=sincronizarComCombate(marcarEnviado(original,original),feridos);
+ expect(enc.atual!.criaturas).toHaveLength(6);
+ expect(enc.atual!.criaturas.find(c=>c.participanteId==='g1')).toMatchObject({pv:0,situacao:'derrotada'});
+ expect(enc.atual!.criaturas.find(c=>c.participanteId==='g2')).toMatchObject({pv:3,situacao:'viva'});
+ const gravar=(e:Encontro)=>JSON.stringify({encontros:[e]});
+ const linha=()=>como(master,async()=>(await db.query<{state:{encontros:unknown[]};version:number}>(
+  'select state,version::int as version from public.campaign_encounters where campaign_id=$1',[campanha],
+ )).rows[0]);
+ const ler=async()=>lerEncontros(JSON.stringify((await linha()).state.encontros))[0];
+ await como(master,()=>db.query('insert into public.campaign_encounters(campaign_id,state,version) values($1,$2,1)',[campanha,gravar(enc)]));
+ const entregar=(entradas:unknown[],versao:number)=>rpc(master,'codex_loot_deliver_batch',campanha,enc.id,JSON.stringify(entradas),versao);
+ const entrada=(line:string,target:string,quantity:number,n:number)=>({line,target,quantity,operation:op(n)});
+ await entregar([entrada('c:g1#1|espada',a,1,41),entrada('c:g1#1|ouro',a,3,42)],1);
+ const invDaCampanha=(id:string)=>rpc(master,'codex_holder',campanha,id) as Promise<Inv>;
+ expect(await invDaCampanha(a)).toMatchObject({items:[{itemId:'shortsword',quantity:1}],coins:{gp:3}});
+
+ // Contrato vigente do recipiente legado: o banco retira do baú, e o cliente materializa o prêmio no estado atual.
+ await rpc(master,'codex_storage_loot_collect_batch',campanha,bau,JSON.stringify([
+  {item:'corda',quantity:2,operation:op(43),name:'Corda'},
+  {coin:'gp',quantity:4,operation:op(44),name:'Ouro do baú'},
+ ]),enc.id,(await linha()).version);
+ const materializado=normalizarLoot(await ler()), aposRetirada=(await linha()).version;
+ await como(master,()=>db.query('update public.campaign_encounters set state=$2,version=$3 where campaign_id=$1 and version=$4',
+  [campanha,gravar(materializado),aposRetirada+1,aposRetirada]));
+ const loteDeOrigens=[
+  entrada('c:g2#1|espada',b,1,45),entrada('c:g2#1|ouro',a,2,46),
+  entrada('g|geral',a,4,47),entrada('g|geral',b,5,48),
+  entrada(`g|${op(43)}`,b,1,49),entrada(`g|${op(44)}`,b,3,50),
+ ];
+ await entregar(loteDeOrigens,aposRetirada+1);
+ await entregar(loteDeOrigens,aposRetirada+1);
+ expect((await invDaCampanha(a)).coins.gp).toBe(9);
+ expect(await invDaCampanha(b)).toMatchObject({items:[{itemId:'shortsword',quantity:1},{itemId:'rope-hempen-50-feet',quantity:1}],coins:{gp:8}});
+ expect(await invDaCampanha(bau)).toMatchObject({items:[{id:'corda',quantity:1}],coins:{gp:5}});
+ expect((await invDaCampanha(guia)).items).toEqual([]);
+ const depois=await ler();
+ const linhaLoot=(id:string)=>depois.atual!.loot!.find(l=>l.id===id)!;
+ expect(restante(linhaLoot('c:g1#1|ouro'))).toBe(2);
+ expect(restante(linhaLoot('c:g2#1|ouro'))).toBe(3);
+ expect(linhaLoot('g|geral')).toMatchObject({quantidade:10,distribuida:9,entregue:9});
+ expect(restante(linhaLoot(`g|${op(43)}`))).toBe(1);
+ const encerrado=sincronizarComCombate(depois,feridos,true);
+ expect(encerrado).toMatchObject({estado:'em_andamento',participantes:original.participantes,armazenamentos:[bau]});
+ expect(encerrado.atual!.criaturas.every(c=>!c.noCombate)).toBe(true);
 });

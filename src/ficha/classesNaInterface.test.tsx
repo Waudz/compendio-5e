@@ -58,7 +58,7 @@ describe("habilidades de classe pela interface", () => {
     expect(espada.getByText(/Arma Sagrada/)).toBeTruthy();
     expect(adaga.queryByText(/Arma Sagrada/)).toBeNull();
     expect((screen.getByRole("button", { name: "Usar Expulsar o Profano" }) as HTMLButtonElement).disabled).toBe(true);
-    const habilidade = within(screen.getByRole("listitem", { name: "Arma Sagrada", exact: true }));
+    const habilidade = within(screen.getByRole("listitem", { name: /^Arma Sagrada$/ }));
     expect(habilidade.queryByText(/Resistência a contundente|CD [0-9]/)).toBeNull();
   });
 
