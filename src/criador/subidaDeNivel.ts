@@ -1,18 +1,21 @@
 // O que muda ao subir um nível, calculado pelo motor `regras-2014` (nenhuma regra é recriada aqui). A subida parte da ficha atual e só
 // altera nível, PV por nível e as escolhas novas: inventário, moedas, recursos gastos, história e identidade continuam como estão.
 import type { CharacterDraft } from "../rules/character-domain";
-import { choices2014, class2014, decide2014, progressLevel2014, selected2014, sheet2014, spellSlots2014, statistics2014, subclassFeatureIds2014, type Choice2014 } from "./regras-2014";
+import { classesPorNivel } from "./classes-do-personagem";
+import { choices2014, dadoDoNivel2014, decide2014, progressLevel2014, selected2014, sheet2014, spellSlots2014, statistics2014, subclassFeatureIds2014, type Choice2014 } from "./regras-2014";
 
 export const valorFixoDoDado = (dado: number) => Math.floor(dado / 2) + 1;
 
 /** Ficha no próximo nível, ainda sem as escolhas novas; PV do novo nível pelo valor fixo, a não ser que `rolagem` seja informada. */
-export function prepararSubida(atual: CharacterDraft, rolagem: number | null): CharacterDraft {
-  const nivel = atual.level + 1;
+export function prepararSubida(base: CharacterDraft, rolagem: number | null, classe = base.classId): CharacterDraft {
+  const nivel = base.level + 1;
+  const ordem = [...classesPorNivel(base), classe];
+  const atual: CharacterDraft = ordem.some(c => c !== base.classId) ? { ...base, classesPorNivel: ordem } : base;
   if (nivel > 20) throw Error("O personagem já está no 20º nível.");
-  const dado = class2014(atual).data.hitDie;
+  const dado = dadoDoNivel2014(atual, nivel);
   // fichas com valor fixo continuam fixas; para informar uma rolagem, os níveis anteriores mantêm exatamente os PV que já tinham
   if (rolagem === null && !atual.hpRolls) return progressLevel2014(atual, nivel);
-  const anteriores = Array.from({ length: atual.level - 1 }, (_, i) => atual.hpRolls?.[i] ?? valorFixoDoDado(dado));
+  const anteriores = Array.from({ length: atual.level - 1 }, (_, i) => atual.hpRolls?.[i] ?? valorFixoDoDado(dadoDoNivel2014(atual, i + 2)));
   const novo = rolagem ?? valorFixoDoDado(dado);
   let d: CharacterDraft = { ...atual, level: nivel, hpRolls: [...anteriores, novo] };
   anteriores.forEach((v, i) => { if (!atual.hpRolls) d = decide2014(d, "hp-roll-confirmed-" + (i + 2), [String(v)]); });

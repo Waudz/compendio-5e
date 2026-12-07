@@ -9,19 +9,28 @@ import "./etapas-criador.css";
 import type { CharacterDraft } from "../rules/character-domain";
 import { Etapas, type EtapaInfo } from "../ui/Etapas";
 import { ListaDeEscolhas } from "./Opcoes2014";
-import { automaticSpells2014, class2014, featureDescription2014, label2014, resourceLabel2014, selected2014, spells2014 } from "./regras-2014";
+import { nivelNaClasse, niveisPorClasse } from "./classes-do-personagem";
+import { prerequisitosDeMulticlasse, proficienciasAoEntrar } from "./multiclasse-2014";
+import { automaticSpells2014, classes2014, effectiveAbilities2014, featureDescription2014, label2014, resourceLabel2014, rotuloDasClasses2014, selected2014, shortId, spells2014 } from "./regras-2014";
 import { rotuloAtributo, rotuloOpcao } from "./rotulos";
 import { comEscolhas, comparar, escolhasNovas, incompletas, prepararSubida, valorFixoDoDado } from "./subidaDeNivel";
 
 type Passo = "nivel" | "pv" | "escolhas" | "magias" | "revisao";
 
 export function SubirNivel({ atual, ocupado, onCancelar, onConfirmar }: { atual: CharacterDraft; ocupado?: boolean; onCancelar: () => void; onConfirmar: (proximo: CharacterDraft) => void }) {
-  const dado = class2014(atual).data.hitDie, nivel = atual.level + 1;
+  const nivel = atual.level + 1;
+  const [classe, setClasse] = useState(atual.classId);
+  const minhas = niveisPorClasse(atual), atributos = useMemo(() => effectiveAbilities2014(atual), [atual]);
+  const dado = classes2014.find(x => shortId(x.id) === classe)!.data.hitDie;
+  const naClasse = nivelNaClasse(atual, classe) + 1, entrando = naClasse === 1;
+  const opcoesDeClasse = classes2014.map(x => { const id = shortId(x.id), tem = minhas.some(m => m.classId === id);
+    return { id, tem, faltam: tem ? [] : prerequisitosDeMulticlasse(atributos, minhas.map(m => m.classId), id).faltam.map(f => f.replace(/\((\w+)\)/, (_, c: string) => `(${label2014(c)})`)) }; });
+  const ganhos = entrando ? proficienciasAoEntrar(classe, false) : null;
   const [passo, setPasso] = useState<Passo>("nivel");
   const [modo, setModo] = useState<"fixo" | "rolado">("fixo"), [rolagem, setRolagem] = useState("");
   const [escolhas, setEscolhas] = useState<Record<string, string[]>>({});
   const valor = Number(rolagem), rolagemValida = rolagem.trim() !== "" && Number.isInteger(valor) && valor >= 1 && valor <= dado;
-  const base = useMemo(() => prepararSubida(atual, modo === "rolado" ? (rolagemValida ? valor : valorFixoDoDado(dado)) : null), [atual, modo, rolagemValida, valor, dado]);
+  const base = useMemo(() => prepararSubida(atual, modo === "rolado" ? (rolagemValida ? valor : valorFixoDoDado(dado)) : null, classe), [atual, modo, rolagemValida, valor, dado, classe]);
   const proximo = useMemo(() => comEscolhas(base, escolhas), [base, escolhas]);
   const novas = escolhasNovas(atual, proximo);
   const deMagia = novas.filter(c => c.kind === "spell"), outras = novas.filter(c => c.kind !== "spell");
@@ -60,13 +69,17 @@ export function SubirNivel({ atual, ocupado, onCancelar, onConfirmar }: { atual:
 
   return <div className="content criador sistema-dnd subir-nivel">
     <div className="criador-topo"><h1><ChevronsUp size={22} aria-hidden="true"/> Subir de nível</h1><div className="criador-acoes"><button type="button" className="btn-secondary" onClick={onCancelar} disabled={ocupado}>Cancelar</button></div></div>
-    <p className="muted">{atual.name || "Personagem"} · {label2014(atual.classId)} · nível {atual.level} para {nivel}</p>
+    <p className="muted">{atual.name || "Personagem"} · {rotuloDasClasses2014(atual)} · nível {atual.level} para {nivel}</p>
     <Etapas rotulo="Etapas da subida de nível" etapas={etapas} atual={etapas.some(e => e.id === passo) ? passo : "revisao"} onIr={setPasso}
       rodape={<button type="button" className="btn-primary" disabled={ocupado || pvPendente || faltam.length > 0} onClick={() => onConfirmar(proximo)}>{ocupado ? "Aplicando…" : `Confirmar nível ${nivel}`}</button>}>
       {passo === "nivel" && <>
         <div className="subida-niveis"><SeloNivel nivel={atual.level}/><span aria-hidden="true">→</span><SeloNivel nivel={nivel}/></div>
-        <p>{label2014(atual.classId)} avança do nível {atual.level} para o {nivel}. Inventário, moedas, recursos gastos, história e identidade continuam como estão.</p>
-        <p className="muted">A multiclasse ainda não é suportada.</p>
+        <label>Classe deste nível<select aria-label="Classe deste nível" value={classe} onChange={e => { setClasse(e.target.value); setEscolhas({}); setRolagem(""); }}>
+          <optgroup label="Suas classes">{opcoesDeClasse.filter(o => o.tem).map(o => <option key={o.id} value={o.id}>{label2014(o.id)} (nível {nivelNaClasse(atual, o.id) + 1})</option>)}</optgroup>
+          <optgroup label="Multiclasse: nova classe">{opcoesDeClasse.filter(o => !o.tem).map(o => <option key={o.id} value={o.id} disabled={o.faltam.length > 0}>{label2014(o.id)}{o.faltam.length ? ` — exige ${o.faltam.join(", ")}` : ""}</option>)}</optgroup>
+        </select></label>
+        <p>{label2014(classe)} {entrando ? "entra no nível 1" : `avança para o nível ${naClasse}`}; o personagem passa ao nível {nivel}. Inventário, moedas, recursos gastos, história e identidade continuam como estão.</p>
+        {ganhos && <p className="muted" role="note">Proficiências ao entrar: {[...ganhos.armaduras, ...ganhos.armas, ...ganhos.ferramentas].join(", ") || "nenhuma"}{ganhos.pericias ? "; escolha uma perícia" : ""}. Salvaguardas continuam as da primeira classe.{classe === "bard" ? " O instrumento musical é anotado na ficha pela mesa." : ""}</p>}
       </>}
       {passo === "pv" && <section className="etapa-detalhes" aria-label="Aumento de pontos de vida">
         <h3>Pontos de vida do nível {nivel}</h3>

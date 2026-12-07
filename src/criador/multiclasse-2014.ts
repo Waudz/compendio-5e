@@ -3,7 +3,8 @@
 import type { Ability } from "../rules/character-build-pilot";
 import { classes2014 } from "./regras-2014";
 
-export type NivelDeClasse = { classId: string; level: number };
+import type { NivelDeClasse } from "./classes-do-personagem";
+export type { NivelDeClasse };
 export type Atributos = Record<Ability, number>;
 
 export const nivelTotal = (classes: readonly NivelDeClasse[]) => classes.reduce((s, c) => s + c.level, 0);

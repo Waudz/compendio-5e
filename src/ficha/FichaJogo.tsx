@@ -1,6 +1,8 @@
 // Ficha de jogo (D&D 5e 2014): cabeçalho compartilhado e exatamente três abas (Ficha, Habilidades, Inventário), iguais no computador e no
 // celular. Os cálculos vêm do motor `regras-2014`; o que muda durante o jogo é guardado no próprio rascunho (`estadoJogo`). A aba, a
 // rolagem de cada aba e a exibição do inventário são lembradas nesta sessão do navegador, por personagem.
+import { ehMulticlasse } from "../criador/classes-do-personagem";
+import { rotuloDasClasses2014 } from "../criador/regras-2014";
 import { useConhecimento } from "../compendio/conhecimento";
 import { avisosDeDano } from "../vitais/regrasDeDano";
 import { apresentarNome } from "../rules/nome-exibicao";
@@ -151,7 +153,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
             <button type="button" className="ficha-retrato-editar" aria-label="Alterar retrato" title="Alterar retrato e enquadramento" onClick={() => setEditandoRetrato(true)}><Pencil size={12} aria-hidden="true"/></button></span>
           : <button type="button" className="ficha-retrato" aria-label="Alterar retrato" title="Alterar retrato" onClick={() => setEditandoRetrato(true)}><RetratoQuadrado tipo="personagem" tamanho={TAMANHO_RETRATO_FICHA} src={null}/></button>}</>}
         linhas={<>{visto.alcunha && <p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}
-          <p className="ficha-linha-origem">{[raca, label2014(draft.classId) + (subclasse ? ` (${label2014(subclasse)})` : ""), origem].join(" · ")}</p>
+          <p className="ficha-linha-origem">{[raca, rotuloDasClasses2014(draft) + (subclasse && !ehMulticlasse(draft) ? ` (${label2014(subclasse)})` : ""), origem].join(" · ")}</p>
           <p className="ficha-linha-nivel">Nível {draft.level}</p></>}
         acoes={<><button type="button" className="ficha-botao" aria-label="Editar personagem" onClick={onEditar}><Pencil size={13} aria-hidden="true"/> Editar</button>
           <MenuAcoes onEstado={podeConceder && personagemId && vidas.disponivel ? () => setAlterandoEstado(true) : undefined} nivel={{ maximo: draft.level >= 20, acao: onProgredir }} onRetrato={() => setEditandoRetrato(true)} ciclo={personagemId && !semCiclo && ciclo.disponivel ? (podeConceder ? { rotulo: "Gerenciar personagem", acao: () => ciclo.gerenciar(personagemId) } : { rotulo: "Excluir personagem", perigo: true, acao: () => ciclo.pedirRenuncia(personagemId) }) : undefined}/></>}/>

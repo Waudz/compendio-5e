@@ -1,3 +1,4 @@
+import { ehMulticlasse, nivelNaClasse } from "../criador/classes-do-personagem";
 import { pesoDoExemplar } from "../itens/exemplar";
 // Estado de jogo da ficha (D&D 5e 2014), em funções puras. Tudo é guardado no próprio `draft` (campos opcionais, sem migração) e não altera a
 // CONSTRUÇÃO do personagem: modificadores temporários, condições e usos são do jogo. Regras de dano, cura, morte, descanso, recarga e carga
@@ -116,13 +117,16 @@ export type Recarga = "curto" | "longo";
 const CURTOS = new Set(["second-wind", "actionSurges", "kiPoints", "channelDivinityCharges", "channel-divinity", "wild-shape", "stroke-of-luck"]);
 /** Quando o recurso volta. Espaços do Bruxo (Pacto) voltam no descanso curto; Inspiração de Bardo também, a partir do nível 5. */
 export function recargaDe(id: string, classe: string, nivel: number): Recarga {
-  if (id.startsWith("spell-slot-")) return classe === "warlock" ? "curto" : "longo";
+  if (id.startsWith("spell-slot-")) return classe === "warlock" || id.startsWith("spell-slot-pacto-") ? "curto" : "longo";
   if (id === "bardic-inspiration") return nivel >= 5 ? "curto" : "longo";
   return CURTOS.has(id) ? "curto" : "longo";
 }
 const semGasto = (gasto: Record<string, number>, ids: string[]) => Object.fromEntries(Object.entries(gasto).filter(([id]) => !ids.includes(id)));
+/** Recarga de um recurso considerando todas as classes do personagem. */
+export const recargaDoPersonagem = (id: string, draft: CharacterDraft): Recarga =>
+  recargaDe(id, ehMulticlasse(draft) ? "" : draft.classId, id === "bardic-inspiration" ? nivelNaClasse(draft, "bard") : draft.level);
 export function descansoCurto(draft: CharacterDraft): CharacterDraft {
-  const voltam = Object.keys(draft.spentResources).filter(id => id !== "hit-dice" && recargaDe(id, draft.classId, draft.level) === "curto");
+  const voltam = Object.keys(draft.spentResources).filter(id => id !== "hit-dice" && recargaDoPersonagem(id, draft) === "curto");
   return registrarMovimento(comEstado({ ...draft, spentResources: semGasto(draft.spentResources, voltam) }, { furia: false, recursos: lerEstadoJogo(draft).recursos.map(r => (r.recarga === "curto" ? { ...r, usados: 0 } : r)) }), "Descanso curto");
 }
 /** O que um descanso devolveu: compara os usos gastos antes e depois. `rotulo` dá o nome legível do recurso. */
@@ -164,8 +168,8 @@ export function defesasDerivadas(draft: CharacterDraft, tracos: readonly { index
   if (tem("hellish-resistance")) add("resistencia", "fogo");
   if (draft.raceId === "dragonborn" && ancestral && ANCESTRAL[ancestral]) add("resistencia", ANCESTRAL[ancestral]);
   if (tem("fey-ancestry")) add("imunidade", "sono mágico");
-  if (draft.classId === "monk" && draft.level >= 10) { add("imunidade", "veneno"); add("imunidade", "doenças"); }
-  if (draft.classId === "paladin" && draft.level >= 3) add("imunidade", "doenças");
+  if (nivelNaClasse(draft, "monk") >= 10) { add("imunidade", "veneno"); add("imunidade", "doenças"); }
+  if (nivelNaClasse(draft, "paladin") >= 3) add("imunidade", "doenças");
   if (lerEstadoJogo(draft).furia) for (const t of ["contundente", "cortante", "perfurante"]) add("resistencia", `${t} (Fúria)`);
   return r;
 }

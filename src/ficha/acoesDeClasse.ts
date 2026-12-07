@@ -1,5 +1,6 @@
 // Habilidades de classe ACIONÁVEIS (D&D 5e, 2014): cada ação consome o recurso correto, rola o que a regra manda e registra o efeito.
 // Funções puras sobre o rascunho; os PV continuam mudando só pela operação vital (por isso `cura` volta separada do rascunho).
+import { nivelNaClasse, niveisPorClasse } from "../criador/classes-do-personagem";
 import type { CharacterDraft, CharacterSheet } from "../rules/character-domain";
 import { comEstado, lerEstadoJogo, registrarMovimento } from "./estadoJogo";
 
@@ -31,7 +32,11 @@ export const CUSTO_ESPACO: Record<number, number> = { 1: 2, 2: 3, 3: 5, 4: 6, 5:
 
 /** As ações que a ficha oferece, só as que o personagem tem (classe e nível). */
 export function acoesDeClasse(draft: CharacterDraft, sheet: CharacterSheet): AcaoDeClasse[] {
-  const n = draft.level, c = draft.classId, tem = (id: string) => !!sheet.resources[id];
+  // multiclasse: cada classe oferece as ações do próprio nível; ações iguais (Canalizar Divindade) aparecem uma vez
+  return [...new Map(niveisPorClasse(draft).flatMap(x => acoesDaClasse(draft, sheet, x.classId, x.level)).map(x => [x.id, x])).values()];
+}
+function acoesDaClasse(draft: CharacterDraft, sheet: CharacterSheet, c: string, n: number): AcaoDeClasse[] {
+  const tem = (id: string) => !!sheet.resources[id];
   const a: AcaoDeClasse[] = [];
   if (c === "fighter") {
     if (tem("second-wind")) a.push({ id: "retomar-folego", nome: "Retomar o Fôlego", tipo: "bonus", recurso: "second-wind", custo: 1, descricao: `Recupera 1d10 + ${n} PV.` });
@@ -74,9 +79,9 @@ export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: s
   const pago = acao.recurso && acao.custo ? gastar(draft, acao.recurso, acao.custo) : draft;
   const fim = (d: CharacterDraft, texto: string, cura?: number): Resultado => ({ ok: true, draft: notar(d, texto), texto, ...(cura ? { cura } : {}) });
   switch (id) {
-    case "retomar-folego": { const r = rolar(10, a), cura = r + draft.level; return fim(pago, `Retomar o Fôlego: 1d10 (${r}) + ${draft.level} = ${cura} PV`, cura); }
+    case "retomar-folego": { const r = rolar(10, a), cura = r + nivelNaClasse(draft, "fighter"); return fim(pago, `Retomar o Fôlego: 1d10 (${r}) + ${nivelNaClasse(draft, "fighter")} = ${cura} PV`, cura); }
     case "surto-de-acao": return fim(pago, "Surto de Ação: uma ação adicional");
-    case "indomavel": return fim(pago, `Indomável: repete a salvaguarda com +${draft.level}`);
+    case "indomavel": return fim(pago, `Indomável: repete a salvaguarda com +${nivelNaClasse(draft, "fighter")}`);
     case "rajada-de-golpes": return fim(pago, "Rajada de Golpes: 2 ataques desarmados (1 Ki)");
     case "defesa-paciente": return fim(pago, "Defesa Paciente: Esquivar (1 Ki)");
     case "passo-do-vento": return fim(pago, "Passo do Vento: Desengajar ou Correr (1 Ki)");
@@ -93,7 +98,7 @@ export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: s
       return fim(gastar(draft, "lay-on-hands", n), `Cura pelas Mãos: ${n} pontos (${n} PV)`, n);
     }
     case "golpe-divino": {
-      const c = opcoes.valor ?? 0, espaco = `spell-slot-${c}`;
+      const c = opcoes.valor ?? 0, espaco = restam(sheet, `spell-slot-${c}`) < 1 && restam(sheet, `spell-slot-pacto-${c}`) > 0 ? `spell-slot-pacto-${c}` : `spell-slot-${c}`;
       if (!Number.isInteger(c) || c < 1 || c > 5) return { ok: false, motivo: "Escolha um espaço de 1º a 5º círculo." };
       if (restam(sheet, espaco) < 1) return { ok: false, motivo: `Sem espaço de ${c}º círculo disponível.` };
       const dados = (Math.min(5, 1 + c) + (opcoes.maldito ? 1 : 0)) * (opcoes.critico ? 2 : 1), v = rolarDados(dados, 8, a);
@@ -111,7 +116,7 @@ export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: s
 /** Recuperação Arcana: escolhe os círculos recuperados (soma ≤ metade do nível arredondada para cima; nenhum acima do 5º). */
 export function recuperacaoArcana(draft: CharacterDraft, sheet: CharacterSheet, circulos: number[]): Resultado {
   if (restam(sheet, "arcane-recovery") < 1) return { ok: false, motivo: "A Recuperação Arcana já foi usada." };
-  const limite = Math.ceil(draft.level / 2);
+  const limite = Math.ceil(nivelNaClasse(draft, "wizard") / 2);
   if (circulos.length === 0) return { ok: false, motivo: "Escolha ao menos um espaço." };
   if (circulos.some(c => !Number.isInteger(c) || c < 1 || c > 5)) return { ok: false, motivo: "Só espaços de 1º a 5º círculo." };
   if (soma(circulos) > limite) return { ok: false, motivo: `A soma dos círculos passa de ${limite}.` };

@@ -1,6 +1,7 @@
 // O que a ficha mostra para jogar sem calcular à mão: ataques das armas, dados das magias, CD por fonte e valores das características.
 // Funções puras sobre o motor `regras-2014` e o catálogo de itens. Valores numéricos são só os do SRD 5.1 (2014); textos vêm das
 // descrições cadastradas (nada é inventado: o que a descrição não diz não aparece).
+import { nivelNaClasse, semPrefixo, visoes } from "../criador/classes-do-personagem";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { automaticSpells2014, choices2014, class2014, featureDescription2014, label2014, raceTraits2014, selected2014, shortId, spells2014, subclassFeatureIds2014, type Spell2014 } from "../criador/regras-2014";
 import { rotuloAtributo, rotuloOpcao } from "../criador/rotulos";
@@ -33,10 +34,12 @@ const fonte = (chave: string, rotulo: string, atributo: Ability, sheet: Characte
   const m = modificador(sheet.abilities[atributo]), p = bonusProficiencia(nivel);
   return { chave, rotulo, atributo, cd: 8 + p + m, ataque: p + m };
 };
-/** Atributo de conjuração da classe, se ela conjura neste nível. */
-function fonteDaClasse(draft: CharacterDraft, sheet: CharacterSheet): FonteConjuracao | null {
-  const c = class2014(draft).data.spellcasting;
-  return c && draft.level >= c.startsAtLevel ? fonte("classe", label2014(draft.classId), c.ability, sheet, draft.level) : null;
+/** Atributo de conjuração de cada classe que conjura neste nível (a CD usa a proficiência do nível total). */
+function fontesDasClasses(draft: CharacterDraft, sheet: CharacterSheet) {
+  return visoes(draft).flatMap(v => {
+    const c = class2014(v).data.spellcasting;
+    return c && v.level >= c.startsAtLevel ? [{ visao: v, fonte: fonte(v.classId === draft.classId ? "classe" : `classe:${v.classId}`, label2014(v.classId), c.ability, sheet, draft.level) }] : [];
+  });
 }
 /** Truques e magias raciais têm atributo próprio: Tiefling usa Carisma; o truque do Alto Elfo usa Inteligência. */
 function fonteRacial(draft: CharacterDraft, sheet: CharacterSheet): FonteConjuracao | null {
@@ -49,11 +52,11 @@ export type MagiaDaFicha = { chave: string; magia: Spell2014; origem: string; fo
 const RACIAIS_TIEFLING = ["thaumaturgy", "hellish-rebuke", "darkness"];
 /** Magias escolhidas, automáticas e concedidas, cada uma com a sua origem e o atributo que vale para ela. */
 export function magiasDaFicha(draft: CharacterDraft, sheet: CharacterSheet, concedidos: readonly Concedido[] = []): MagiaDaFicha[] {
-  const classe = fonteDaClasse(draft, sheet), raca = fonteRacial(draft, sheet);
+  const fontes = fontesDasClasses(draft, sheet), classe = fontes[0]?.fonte ?? null, raca = fonteRacial(draft, sheet);
   const mapa = new Map<string, { origens: Set<string>; racial: boolean }>();
   const add = (id: string, origem: string, racial = false) => { const x = mapa.get(id) ?? { origens: new Set<string>(), racial }; x.origens.add(origem); x.racial = x.racial && racial; mapa.set(id, x); };
   for (const c of choices2014(draft).filter(c => c.kind === "spell")) {
-    const origem = c.id === "spells-prepared" ? "preparada" : c.id.startsWith("spellbook-level-") ? "grimório" : c.id === "spells-known" ? (draft.classId === "wizard" ? "grimório" : "conhecida") : c.id === "cantrips" ? "truque da classe" : c.id === "racial-cantrip" ? "raça" : "característica";
+    const origem = semPrefixo(c.id) === "spells-prepared" ? "preparada" : semPrefixo(c.id).startsWith("spellbook-level-") ? "grimório" : semPrefixo(c.id) === "spells-known" ? (semPrefixo(c.id) === "spells-known" && (c.id.startsWith("mc:wizard:") || (!c.id.startsWith("mc:") && draft.classId === "wizard")) ? "grimório" : "conhecida") : semPrefixo(c.id) === "cantrips" ? "truque da classe" : c.id === "racial-cantrip" ? "raça" : "característica";
     for (const id of selected2014(draft, c.id)) add(id, origem, c.id === "racial-cantrip");
   }
   const daClasse = new Set(automaticSpells2014(draft, false).map(m => m.id));
@@ -61,7 +64,9 @@ export function magiasDaFicha(draft: CharacterDraft, sheet: CharacterSheet, conc
     const racial = !daClasse.has(m.id) && draft.raceId === "tiefling" && RACIAIS_TIEFLING.includes(m.id);
     add(m.id, racial ? "raça" : "concedida pela classe", racial);
   }
-  const escolhidas = [...mapa].flatMap(([id, x]) => { const magia = spells2014.find(s => s.id === id); return magia ? [{ chave: id, magia, origem: [...x.origens].join(", "), fonte: x.racial ? raca : classe ?? raca }] : []; });
+  // cada magia usa o atributo da classe que a escolheu ou concedeu
+  const daClasseDe = (id: string) => fontes.length < 2 ? null : fontes.find(f => f.visao.decisions.some(x => x.optionIds.includes(id)) || automaticSpells2014(f.visao, false).some(m => m.id === id))?.fonte ?? null;
+  const escolhidas = [...mapa].flatMap(([id, x]) => { const magia = spells2014.find(s => s.id === id); return magia ? [{ chave: id, magia, origem: [...x.origens].join(", "), fonte: x.racial ? raca : daClasseDe(id) ?? classe ?? raca }] : []; });
   const extras = concedidos.filter(c => c.tipo === "magia").flatMap<MagiaDaFicha>(c => {
     const magia = spells2014.find(s => s.id === c.ref); if (!magia) return [];
     return [{ chave: c.id, magia, origem: c.origem, fonte: c.atributo ? fonte(`concedida:${c.atributo}`, c.origem, c.atributo, sheet, draft.level) : classe ?? raca, cdFixa: c.cd, ataqueFixo: c.ataque, concedida: c }];
@@ -136,10 +141,10 @@ export function valoresDe(id: string, draft: CharacterDraft, sheet: CharacterShe
   if (id === "rage") return [`Dano corpo a corpo com Força +${porNivel(n, [[1, 2], [9, 3], [16, 4]])}`];
   if (id === "ki" || id === "stunning-strike") return [`CD ${8 + p + mod("wis")}${id === "stunning-strike" ? " · teste de resistência de Constituição" : " (efeitos de Ki)"}`];
   if (id === "martial-arts") return [`Dado marcial 1d${porNivel(n, [[1, 4], [5, 6], [11, 8], [17, 10]])}`];
-  if (id === "lay-on-hands") return [`Reserva de cura: ${5 * n} PV`];
-  if (id.startsWith("bardic-inspiration")) return [`Dado de inspiração 1d${porNivel(n, [[1, 6], [5, 8], [10, 10], [15, 12]])}`];
+  if (id === "lay-on-hands") return [`Reserva de cura: ${5 * nivelNaClasse(draft, "paladin")} PV`];
+  if (id.startsWith("bardic-inspiration")) return [`Dado de inspiração 1d${porNivel(nivelNaClasse(draft, "bard"), [[1, 6], [5, 8], [10, 10], [15, 12]])}`];
   if (id === "divine-smite") return ["Dano radiante extra 2d8 (+1d8 por círculo acima do 1º, até 5d8)"];
-  if (id.startsWith("channel-divinity")) { const f = fonteDaClasse(draft, sheet); return f ? [`CD ${f.cd} (quando o efeito pedir teste de resistência)`] : []; }
+  if (id.startsWith("channel-divinity")) { const fontes = fontesDasClasses(draft, sheet), f = (fontes.find(x => x.visao.classId === "cleric" || x.visao.classId === "paladin") ?? fontes[0])?.fonte; return f ? [`CD ${f.cd} (quando o efeito pedir teste de resistência)`] : []; }
   if (id === "breath-weapon") {
     const s = SOPRO[selected2014(draft, "dragon-ancestry")[0] ?? ""]; if (!s) return [];
     return [`${porNivel(n, [[1, 2], [6, 3], [11, 4], [16, 5]])}d6 de dano de ${s[0]}`, `Teste de resistência de ${rotuloAtributo(s[1])} · CD ${8 + p + mod("con")}`, s[2]];

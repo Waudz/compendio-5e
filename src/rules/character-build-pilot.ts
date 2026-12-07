@@ -11,7 +11,7 @@ export type Grant =
   | {type:'hp-per-level'; amount:number; source:string};
 export type Option = {id:string; grants:Grant[]; choices?:{id:string;count:number;options:Grant[]}[]};
 export type ClassLevel = {level:number; grants:Grant[]; hitDie:number};
-export type ClassDefinition = {id:string; levels:ClassLevel[]};
+export type ClassDefinition = {id:string; levels:ClassLevel[]; /** Multiclasse: o dado de vida muda conforme a classe de cada nível. */ dadosMistos?: boolean};
 export type BuildInput = {
   baseAbilities:Abilities; race:Option; background:Option; classDef:ClassDefinition;
   level:number; selected:Record<string,number[]>; hpRolls?:number[];
@@ -28,7 +28,7 @@ export function buildCharacter(input:BuildInput):BuildResult {
     throw new Error('Invalid base ability scores');
   const levels=input.classDef.levels;
   if(levels.length!==20||levels.some((v,i)=>v.level!==i+1 ||
-    !Number.isSafeInteger(v.hitDie) || v.hitDie < 1 || v.hitDie !== levels[0].hitDie))
+    !Number.isSafeInteger(v.hitDie) || v.hitDie < 1 || (!input.classDef.dadosMistos && v.hitDie !== levels[0].hitDie)))
     throw new Error('Incomplete class progression');
   const grants:Grant[]=[...input.race.grants,...input.background.grants];
   const pending:string[]=[];

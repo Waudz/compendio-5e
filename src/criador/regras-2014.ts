@@ -1,6 +1,8 @@
 /** Regras de personagem versionadas; não publica nem altera o catálogo geral. */
 import snapshot from './data/character-2014.json';
-import { ataqueDesarmado, valoresDeClasse } from './valoresDeClasse';
+import { ataqueDesarmado, valoresDeClasse, type ValorDeClasse } from './valoresDeClasse';
+import { classesPorNivel, ehMulticlasse, escolhaGenerica, nivelNaClasse, niveisParaAtributos, niveisPorClasse, prefixoDaClasse, semPrefixo, visoes } from './classes-do-personagem';
+import { espacosDeMagia, magiaDePacto, proficienciasAoEntrar } from './multiclasse-2014';
 import type {
   CharacterCatalog,
   CharacterDraft,
@@ -260,6 +262,7 @@ export type Choice2014 = {
   options: { id: string; name: string }[];
 };
 export function features2014(d: CharacterDraft): Feature[] {
+  if (ehMulticlasse(d)) return [...new Map(visoes(d).flatMap(features2014).map((f) => [f.id, f])).values()];
   const c = class2014(d),
     sub = data.subclasses.find(
       (s) =>
@@ -295,6 +298,7 @@ export function features2014(d: CharacterDraft): Feature[] {
 }
 /** Identificadores das características que vêm da subclasse escolhida (as demais são da classe). */
 export function subclassFeatureIds2014(d: CharacterDraft): string[] {
+  if (ehMulticlasse(d)) return visoes(d).flatMap(subclassFeatureIds2014);
   const c = class2014(d),
     sub = data.subclasses.find(
       (s) => shortId(s.id) === selected2014(d, 'subclass')[0] && s.parent === c.id,
@@ -348,7 +352,25 @@ function ferramentasFixas2014(d: CharacterDraft): string[] {
     .map((e) => e.target!);
   return d.raceId === 'rock-gnome' ? [...daClasse, 'tinkers-tools'] : daClasse;
 }
+/** Perícias que uma classe tomada depois da primeira deixa escolher (bardo, patrulheiro e ladino). */
+function periciaAoEntrar(classId: string): Choice2014[] {
+  if (!proficienciasAoEntrar(classId, false).pericias) return [];
+  const c = data.classes.find((x) => shortId(x.id) === classId)!;
+  const de = classId === 'bard' ? allSkills : (c.effects.find((e) => e.type === 'choice' && e.from?.[0]?.startsWith('skill:'))?.from ?? []).map((x) => x.replace(/^skill:/, ''));
+  return [{ id: prefixoDaClasse(classId) + 'pericia', name: 'Perícia da multiclasse (' + label2014(classId) + ')', count: 1, kind: 'skill', options: de.map((id) => ({ id, name: label2014(id) })) }];
+}
 export function choices2014(d: CharacterDraft): Choice2014[] {
+  if (ehMulticlasse(d)) {
+    const [primeira, ...outras] = visoes(d);
+    const out = choices2014(primeira);
+    for (const v of outras) {
+      const dela = choices2014(v)
+        .filter((c) => escolhaGenerica(c.id) || c.id.startsWith(v.classId + '-asi-') || c.id.startsWith('srd51:feature/'))
+        .map((c) => ({ ...c, id: escolhaGenerica(c.id) ? prefixoDaClasse(v.classId) + c.id : c.id, name: c.name + ' (' + label2014(v.classId) + ')' }));
+      out.push(...[...periciaAoEntrar(v.classId), ...dela].filter((c) => !out.some((x) => x.id === c.id)));
+    }
+    return out;
+  }
   const c = class2014(d),
     level = c.data.levels[d.level - 1];
   const { race } = race2014(d);
@@ -720,99 +742,22 @@ function grantsForChoice(ch: Choice2014, id: string): Grant[] {
             ? []
             : [{ type: 'feature', feature: id, source }];
 }
-export function catalog2014(d: CharacterDraft): CharacterCatalog {
-  const c = class2014(d),
-    { race, sub } = race2014(d),
-    features = features2014(d),
-    choices = choices2014(d);
-  const raceGrants: Grant[] = [
-    ...race.ability_bonuses,
-    ...(sub?.ability_bonuses ?? []),
-  ].map((b) => ({
-    type: 'ability',
-    ability: b.ability_score.index,
-    amount: b.bonus,
-    source: d.raceId,
-  }));
-  raceGrants.push(
-    ...race.languages.map((l) => ({
-      type: 'language' as const,
-      language: l.index,
-      source: d.raceId,
-    })),
-  );
-  if (d.raceId === 'hill-dwarf')
-    raceGrants.push({ type: 'hp-per-level', amount: 1, source: d.raceId });
-  if (race.index === 'half-orc')
-    raceGrants.push({ type: 'skill', skill: 'intimidation', source: d.raceId });
-  if (race.index === 'elf')
-    raceGrants.push({ type: 'skill', skill: 'perception', source: d.raceId });
-
-  if (race.index === 'dragonborn')
-    raceGrants.push({
-      type: 'resource',
-      resource: 'breath-weapon',
-      uses: 1,
-      source: d.raceId,
-    });
-  if (race.index === 'tiefling' && d.level >= 3)
-    raceGrants.push({
-      type: 'resource',
-      resource: 'infernal-rebuke',
-      uses: 1,
-      source: d.raceId,
-    });
-  if (race.index === 'tiefling' && d.level >= 5)
-    raceGrants.push({
-      type: 'resource',
-      resource: 'infernal-darkness',
-      uses: 1,
-      source: d.raceId,
-    });
-  const subclass = selected2014(d, 'subclass')[0];
-  if (d.classId === 'sorcerer' && subclass === 'draconic')
-    raceGrants.push({
-      type: 'hp-per-level',
-      amount: 1,
-      source: 'draconic-resilience',
-    });
-  const asi = coreClassAsiAdvancements(d.classId as CoreClass);
-  const sourceChoices = choices.map((ch) => ({
-    id: ch.id,
-    count: ch.count,
-    options: ch.options.map((o) => ({
-      id: o.id,
-      grants:
-        asi
-          .flatMap((a) => a.choices ?? [])
-          .find((c) => c.id === ch.id)
-          ?.options.find((x) => x.id === o.id)?.grants ??
-        grantsForChoice(ch, o.id),
-    })),
-  }));
-  raceGrants.push(
-    ...features.map((f) => ({
-      type: 'feature' as const,
-      feature: f.id,
-      source: f.id,
-    })),
-  );
-  raceGrants.push({
-    type: 'resource',
-    resource: 'hit-dice',
-    uses: d.level,
-    source: 'character-level',
+/** Linha de progressão do personagem: o nível N usa o dado e as características da classe em que ele foi ganho. */
+function niveisDoCatalogo(d: CharacterDraft) {
+  const ordem = classesPorNivel(d), contagem: Record<string, number> = {};
+  return Array.from({ length: 20 }, (_, i) => {
+    const classId = ordem[i] ?? d.classId, classe = data.classes.find((x) => shortId(x.id) === classId)!;
+    const naClasse = (contagem[classId] = (contagem[classId] ?? 0) + 1);
+    // além do nível atual, uma classe única mantém a tabela inteira; na multiclasse não há o que conceder
+    return { level: i + 1, classe, naClasse, l: i < d.level || !ehMulticlasse(d) ? classe.data.levels[naClasse - 1] : undefined };
   });
-  for (const [index, uses] of (
-    c.data.levels[d.level - 1].spellSlots ?? []
-  ).entries())
-    if (uses > 0)
-      raceGrants.push({
-        type: 'resource',
-        resource: 'spell-slot-' + (index + 1),
-        uses,
-        source: c.id,
-      });
+}
+const subclasseDe = (d: CharacterDraft, classId: string) => selected2014(d, classId === d.classId ? 'subclass' : prefixoDaClasse(classId) + 'subclass')[0];
+const espacosDaClasse = (d: CharacterDraft): Grant[] => (class2014(d).data.levels[d.level - 1].spellSlots ?? []).flatMap((uses, i) =>
+  uses > 0 ? [{ type: 'resource' as const, resource: 'spell-slot-' + (i + 1), uses, source: class2014(d).id }] : []);
+/** Usos de cada característica com limite, da classe de uma ficha de classe única. */
+function recursosDaClasse(d: CharacterDraft): Grant[] {
+  const c = class2014(d), features = features2014(d), raceGrants: Grant[] = [];
   if (d.classId === 'fighter')
     raceGrants.push({
       type: 'resource',
@@ -894,6 +839,107 @@ export function catalog2014(d: CharacterDraft): CharacterCatalog {
             : (specific[key] as number),
         source: c.id,
       });
+  return raceGrants;
+}
+/** Recursos de quem tem duas ou mais classes: cada uma pelo próprio nível; usos iguais não se somam (vale o maior). */
+function recursosDaMulticlasse(d: CharacterDraft): Grant[] {
+  const usos = new Map<string, Extract<Grant, { type: 'resource' }>>();
+  for (const g of visoes(d).flatMap(recursosDaClasse)) {
+    if (g.type !== 'resource') continue;
+    const antes = usos.get(g.resource);
+    if (!antes || g.uses === null || (antes.uses !== null && g.uses > antes.uses)) usos.set(g.resource, g);
+  }
+  // Canalizar Divindade de clérigo e paladino é o mesmo recurso
+  if (usos.has('channelDivinityCharges')) usos.delete('channel-divinity');
+  const espacos: Grant[] = spellSlots2014(d).flatMap((uses, i) => (uses > 0 ? [{ type: 'resource' as const, resource: 'spell-slot-' + (i + 1), uses, source: 'multiclasse' }] : []));
+  const pacto = magiaDePacto(nivelNaClasse(d, 'warlock'));
+  if (pacto) espacos.push({ type: 'resource', resource: 'spell-slot-pacto-' + pacto.circulo, uses: pacto.espacos, source: 'pacto' });
+  return [...espacos, ...usos.values()];
+}
+export function catalog2014(d: CharacterDraft): CharacterCatalog {
+  const { race, sub } = race2014(d),
+    features = features2014(d),
+    choices = choices2014(d);
+  const raceGrants: Grant[] = [
+    ...race.ability_bonuses,
+    ...(sub?.ability_bonuses ?? []),
+  ].map((b) => ({
+    type: 'ability',
+    ability: b.ability_score.index,
+    amount: b.bonus,
+    source: d.raceId,
+  }));
+  raceGrants.push(
+    ...race.languages.map((l) => ({
+      type: 'language' as const,
+      language: l.index,
+      source: d.raceId,
+    })),
+  );
+  if (d.raceId === 'hill-dwarf')
+    raceGrants.push({ type: 'hp-per-level', amount: 1, source: d.raceId });
+  if (race.index === 'half-orc')
+    raceGrants.push({ type: 'skill', skill: 'intimidation', source: d.raceId });
+  if (race.index === 'elf')
+    raceGrants.push({ type: 'skill', skill: 'perception', source: d.raceId });
+
+  if (race.index === 'dragonborn')
+    raceGrants.push({
+      type: 'resource',
+      resource: 'breath-weapon',
+      uses: 1,
+      source: d.raceId,
+    });
+  if (race.index === 'tiefling' && d.level >= 3)
+    raceGrants.push({
+      type: 'resource',
+      resource: 'infernal-rebuke',
+      uses: 1,
+      source: d.raceId,
+    });
+  if (race.index === 'tiefling' && d.level >= 5)
+    raceGrants.push({
+      type: 'resource',
+      resource: 'infernal-darkness',
+      uses: 1,
+      source: d.raceId,
+    });
+  // Resiliência Dracônica: +1 PV por nível de FEITICEIRO.
+  const draconico = subclasseDe(d, 'sorcerer') === 'draconic' ? nivelNaClasse(d, 'sorcerer') : 0;
+  if (draconico && !ehMulticlasse(d))
+    raceGrants.push({
+      type: 'hp-per-level',
+      amount: 1,
+      source: 'draconic-resilience',
+    });
+  const asi = niveisPorClasse(d).flatMap((x) => coreClassAsiAdvancements(x.classId as CoreClass));
+  const sourceChoices = choices.map((ch) => ({
+    id: ch.id,
+    count: ch.count,
+    options: ch.options.map((o) => ({
+      id: o.id,
+      grants:
+        asi
+          .flatMap((a) => a.choices ?? [])
+          .find((c) => c.id === ch.id)
+          ?.options.find((x) => x.id === o.id)?.grants ??
+        grantsForChoice(ch, o.id),
+    })),
+  }));
+  raceGrants.push(
+    ...features.map((f) => ({
+      type: 'feature' as const,
+      feature: f.id,
+      source: f.id,
+    })),
+  );
+  raceGrants.push({
+    type: 'resource',
+    resource: 'hit-dice',
+    uses: d.level,
+    source: 'character-level',
+  });
+  raceGrants.push(...(ehMulticlasse(d) ? recursosDaMulticlasse(d) : [...espacosDaClasse(d), ...recursosDaClasse(d)]));
   return {
     version: VERSION_2014,
     races: {
@@ -908,14 +954,15 @@ export function catalog2014(d: CharacterDraft): CharacterCatalog {
     classes: {
       [d.classId]: {
         id: d.classId,
-        levels: c.data.levels.map((l) => ({
-          level: l.level,
-          hitDie: c.data.hitDie,
-          grants: l.features.flatMap((id) => [
+        ...(ehMulticlasse(d) ? { dadosMistos: true } : {}),
+        levels: niveisDoCatalogo(d).map(({ level, classe, naClasse, l }) => ({
+          level,
+          hitDie: classe.data.hitDie,
+          grants: (l?.features ?? []).flatMap((id) => [
             {
               type: 'feature' as const,
               feature: id,
-              source: c.id + '-' + l.level,
+              source: classe.id + '-' + naClasse,
             },
             ...(data.features.find((f) => f.id === id)?.effects ?? [])
               .filter((e) => e.type === 'abilityBonus')
@@ -1001,7 +1048,7 @@ export function sheet2014(d: CharacterDraft): CharacterSheet {
       if (ch.kind === 'expertise') {
         if (
           (!sheet.skills.includes(id) &&
-            !(id.includes('thieves-tools') && d.classId === 'rogue')) ||
+            !(id.includes('thieves-tools') && nivelNaClasse(d, 'rogue') > 0)) ||
           expertise.has(id)
         )
           sheet.pending.push('invalid-expertise:' + ch.id);
@@ -1010,7 +1057,7 @@ export function sheet2014(d: CharacterDraft): CharacterSheet {
     }
   }
   for (const ch of choices.filter(
-    (c) => c.kind === 'spell' && c.id !== 'spells-prepared',
+    (c) => c.kind === 'spell' && semPrefixo(c.id) !== 'spells-prepared',
   ))
     for (const id of selected2014(d, ch.id)) {
       if (
@@ -1018,7 +1065,8 @@ export function sheet2014(d: CharacterDraft): CharacterSheet {
           (other) =>
             other.id !== ch.id &&
             other.kind === 'spell' &&
-            other.id !== 'spells-prepared' &&
+            other.id.startsWith('mc:') === ch.id.startsWith('mc:') &&
+            semPrefixo(other.id) !== 'spells-prepared' &&
             !other.id.includes('spell-mastery') &&
             !other.id.includes('signature-spell') &&
             selected2014(d, other.id).includes(id),
@@ -1097,7 +1145,17 @@ export function raceTraits2014(d: CharacterDraft) {
       desc: traitPt[t.index] ? [traitPt[t.index][1]] : t.desc,
     }));
 }
-export function proficiency2014(d: CharacterDraft) {
+/** Proficiências ganhas ao tomar uma classe depois da primeira (sem salvaguardas). */
+const AO_ENTRAR: Record<string, string> = { 'armadura leve': 'armor: light-armor', 'armadura média': 'armor: medium-armor', escudos: 'armor: shields', 'armas simples': 'weapon: simple-weapons', 'armas marciais': 'weapon: martial-weapons', 'espadas curtas': 'weapon: shortswords', 'ferramentas de ladrão': 'tool: thieves-tools' };
+export function proficiency2014(d: CharacterDraft): string[] {
+  if (ehMulticlasse(d)) {
+    const [primeira, ...outras] = visoes(d);
+    return [...new Set([...proficiency2014(primeira), ...outras.flatMap((v) => {
+      const p = proficienciasAoEntrar(v.classId, false);
+      return [...[...p.armaduras, ...p.armas, ...p.ferramentas].flatMap((x) => AO_ENTRAR[x] ?? []),
+        ...features2014(v).flatMap((f) => f.effects).filter((e) => e.type === 'proficiency' && e.category !== 'save').map((e) => e.category + ': ' + e.target)];
+    })])];
+  }
   const chosen = choices2014(d)
     .filter((c) => c.kind === 'proficiency')
     .flatMap((c) => selected2014(d, c.id));
@@ -1131,6 +1189,12 @@ export function proficiency2014(d: CharacterDraft) {
   ];
 }
 export function spellSlots2014(d: CharacterDraft) {
+  if (ehMulticlasse(d)) {
+    // Magia de Pacto fica à parte; a tabela compartilhada só vale com Conjuração em mais de uma classe
+    const conjuradoras = visoes(d).filter((v) => { const s = class2014(v).data.spellcasting; return v.classId !== 'warlock' && !!s && v.level >= s.startsAtLevel; });
+    if (conjuradoras.length > 1) return espacosDeMagia(niveisPorClasse(d)).compartilhados;
+    return conjuradoras.length ? class2014(conjuradoras[0]).data.levels[conjuradoras[0].level - 1].spellSlots ?? [] : [];
+  }
   return class2014(d).data.levels[d.level - 1].spellSlots ?? [];
 }
 export function equipment2014(d: CharacterDraft) {
@@ -1183,9 +1247,7 @@ export function effectiveAbilities2014(d: CharacterDraft) {
   for (const id of selected2014(d, 'racial-abilities'))
     if (id in scores)
       scores[id as Ability] = Math.min(20, scores[id as Ability] + 1);
-  for (const a of coreClassAsiAdvancements(d.classId as CoreClass).filter(
-    (a) => a.level <= d.level,
-  ))
+  for (const a of niveisParaAtributos(d).flatMap((x) => coreClassAsiAdvancements(x.classId as CoreClass).filter((a) => a.level <= x.level)))
     for (const ch of a.choices ?? [])
       for (const id of selected2014(d, ch.id))
         for (const g of ch.options.find((o) => o.id === id)?.grants ?? [])
@@ -1218,14 +1280,11 @@ export function statistics2014(d: CharacterDraft) {
   const bonusDoEscudo = Math.max(0, ...equipped.filter((i) => i.armadura?.categoria === 'shield').map((i) => i.bonusMagico ?? 0));
   let ac = 10 + dex;
   if (!armors.length) {
-    if (d.classId === 'barbarian')
+    if (nivelNaClasse(d, 'barbarian'))
       ac = Math.max(ac, 10 + dex + modifier(sheet.abilities.con));
-    if (d.classId === 'monk' && !shield)
+    if (nivelNaClasse(d, 'monk') && !shield)
       ac = Math.max(ac, 10 + dex + modifier(sheet.abilities.wis));
-    if (
-      d.classId === 'sorcerer' &&
-      selected2014(d, 'subclass')[0] === 'draconic'
-    )
+    if (subclasseDe(d, 'sorcerer') === 'draconic' && nivelNaClasse(d, 'sorcerer'))
       ac = Math.max(ac, 13 + dex);
   } else {
     const a = armors[0].armadura!;
@@ -1268,7 +1327,7 @@ export function statistics2014(d: CharacterDraft) {
       modifier(sheet.abilities[abilities[id]]) +
         (sheet.skills.includes(id)
           ? prof * (expertise.has(id) ? 2 : 1)
-          : d.classId === 'bard' && d.level >= 2
+          : nivelNaClasse(d, 'bard') >= 2
             ? Math.floor(prof / 2)
             : 0),
     ]),
@@ -1322,8 +1381,15 @@ export function statistics2014(d: CharacterDraft) {
       };
     });
   // ataque desarmado: todo personagem o tem, sem precisar equipar nada (monge: Artes Marciais)
-  const especifica = (class2014(d).data.levels[d.level - 1]?.classSpecific ?? undefined) as Record<string, unknown> | undefined;
-  const desarmado = ataqueDesarmado(sheet.abilities, prof, d.classId, d.level, especifica);
+  const especificaDe = (classId: string, nivel: number) => data.classes.find((x) => shortId(x.id) === classId)?.data.levels[nivel - 1]?.classSpecific as Record<string, unknown> | undefined;
+  const monge = nivelNaClasse(d, 'monk');
+  const desarmado = ataqueDesarmado(sheet.abilities, prof, monge ? 'monk' : d.classId, monge || d.level, especificaDe(monge ? 'monk' : d.classId, monge || d.level));
+  // valores de cada classe; Ataque Extra não se acumula (vale o maior)
+  const classValues: ValorDeClasse[] = [];
+  for (const v of niveisPorClasse(d).flatMap((x) => valoresDeClasse(x.classId, x.level, sheet.abilities, prof, especificaDe(x.classId, x.level)))) {
+    const i = classValues.findIndex((x) => x.chave === v.chave);
+    if (i < 0) classValues.push(v); else if (Number(v.valor) > Number(classValues[i].valor)) classValues[i] = v;
+  }
   const attacks = [...attacksArmas, {
     id: 'unarmed', name: desarmado.nome, bonus: desarmado.bonus, damage: desarmado.dado, damageBonus: desarmado.bonusDano, proficient: true, heavyDisadvantage: false,
     tipo: desarmado.tipo + (desarmado.magico ? ' (mágico)' : '') as string | undefined,
@@ -1331,23 +1397,18 @@ export function statistics2014(d: CharacterDraft) {
   }];
   let feet = race2014(d).race.speed;
   if (
-    d.classId === 'barbarian' &&
-    d.level >= 5 &&
+    nivelNaClasse(d, 'barbarian') >= 5 &&
     !armors.some((i) => i.armadura?.categoria === 'heavy')
   )
     feet += 10;
-  if (d.classId === 'monk' && !armors.length && !shield)
-    feet += Number(
-      class2014(d).data.levels[d.level - 1].classSpecific?.unarmoredMovement ??
-        0,
-    );
+  if (monge && !armors.length && !shield)
+    feet += Number(especificaDe('monk', monge)?.unarmoredMovement ?? 0);
   if (
     armors.some((i) => (i.armadura?.forMin ?? 0) > sheet.abilities.str) &&
     race2014(d).race.index !== 'dwarf'
   )
     feet = Math.max(0, feet - 10);
-  const casting = class2014(d).data.spellcasting,
-    cast = casting && d.level >= casting.startsAtLevel ? casting : null;
+  const cast = visoes(d).flatMap((v) => { const s = class2014(v).data.spellcasting; return s && v.level >= s.startsAtLevel ? [s] : []; })[0] ?? null;
   const armorWithoutProficiency = equipped.some(
     (i) =>
       i.armadura &&
@@ -1369,12 +1430,12 @@ export function statistics2014(d: CharacterDraft) {
     passivePerception: 10 + skills.perception,
     initiative:
       dex +
-      (d.classId === 'bard' && d.level >= 2
+      (nivelNaClasse(d, 'bard') >= 2
         ? Math.floor(prof / 2)
         : physical
           ? Math.ceil(prof / 2)
           : 0),
-    classValues: valoresDeClasse(d.classId, d.level, sheet.abilities, prof, especifica),
+    classValues,
     spellDc: cast ? 8 + prof + modifier(sheet.abilities[cast.ability]) : null,
     spellAttack: cast ? prof + modifier(sheet.abilities[cast.ability]) : null,
     speed: feet * 0.3,
@@ -1395,7 +1456,12 @@ export function prerequisite2014(d: CharacterDraft, id: string) {
           : false,
   );
 }
-export function automaticSpells2014(d: CharacterDraft, includeRacial = true) {
+export function automaticSpells2014(d: CharacterDraft, includeRacial = true): Spell2014[] {
+  if (ehMulticlasse(d)) {
+    const daClasse = visoes(d).flatMap((v) => automaticSpells2014(v, false));
+    const raciais = includeRacial && d.raceId === 'tiefling' ? ['thaumaturgy', ...(d.level >= 3 ? ['hellish-rebuke'] : []), ...(d.level >= 5 ? ['darkness'] : [])].flatMap((id) => spells2014.find((s) => s.id === id) ?? []) : [];
+    return [...new Map([...daClasse, ...raciais].map((s) => [s.id, s])).values()];
+  }
   const c = class2014(d),
     sub = data.subclasses.find(
       (s) =>
@@ -1436,7 +1502,7 @@ export function equipmentRequirement2014(
 export function knownSpellIds2014(d: CharacterDraft) {
   return d.decisions
     .filter(
-      (c) => c.id === 'spells-known' || c.id.startsWith('spellbook-level-'),
+      (c) => semPrefixo(c.id) === 'spells-known' || semPrefixo(c.id).startsWith('spellbook-level-'),
     )
     .flatMap((c) => c.optionIds);
 }
@@ -1658,7 +1724,9 @@ export function resourceLabel2014(id: string) {
   };
   return (
     labels[id] ??
-    (id.startsWith('spell-slot-')
+    (id.startsWith('spell-slot-pacto-')
+      ? 'Magia de Pacto: espaços de ' + id.slice(17) + 'º círculo'
+      : id.startsWith('spell-slot-')
       ? 'Espaços de ' + id.slice(11) + 'º círculo'
       : label2014(id))
   );
@@ -1693,9 +1761,14 @@ export function proficiencyLabel2014(value: string) {
   );
 }
 
+/** Dado de vida do nível N do personagem (o da classe em que ele foi ganho). */
+export const dadoDoNivel2014 = (d: CharacterDraft, level: number): number =>
+  data.classes.find((c) => shortId(c.id) === (classesPorNivel(d)[level - 1] ?? d.classId))!.data.hitDie;
+/** "Guerreiro" ou, com multiclasse, "Guerreiro 3 / Mago 2". */
+export const rotuloDasClasses2014 = (d: CharacterDraft) => (ehMulticlasse(d) ? niveisPorClasse(d).map((x) => label2014(x.classId) + ' ' + x.level).join(' / ') : label2014(d.classId));
 function storedHpRoll2014(d: CharacterDraft, level: number) {
   const n = Number(selected2014(d, 'hp-roll-confirmed-' + level)[0]);
-  const die = class2014(d).data.hitDie;
+  const die = dadoDoNivel2014(d, level);
   return Number.isSafeInteger(n) && n >= 1 && n <= die
     ? n
     : Math.floor(die / 2) + 1;
@@ -1705,6 +1778,7 @@ export function progressLevel2014(d: CharacterDraft, level: number) {
     throw Error('Nível inválido.');
   return change2014(d, {
     level,
+    ...(d.classesPorNivel ? { classesPorNivel: d.classesPorNivel.slice(0, level) } : {}),
     hpRolls: d.hpRolls
       ? Array.from(
           { length: level - 1 },
@@ -1730,7 +1804,7 @@ export function hpRoll2014(d: CharacterDraft, level: number, value: number) {
     level > d.level ||
     !Number.isSafeInteger(value) ||
     value < 1 ||
-    value > class2014(d).data.hitDie
+    value > dadoDoNivel2014(d, level)
   )
     throw Error('Rolagem de PV inválida.');
   const rolls = [...d.hpRolls];

@@ -14,6 +14,8 @@ export type CharacterDraft = {
   id: string; name: string; ruleset: '5e-2014'; catalogueVersion: string;
   baseAbilities: Abilities; raceId: string; backgroundId: string; classId: string;
   level: number; decisions: StableChoice[]; hpRolls?: number[];
+  /** Multiclasse: a classe de cada nível, do 1º ao atual (ausente = classe única). Ver `criador/classes-do-personagem`. */
+  classesPorNivel?: string[];
   inventory: InventoryEntry[]; currentHp: number; temporaryHp: number;
   spentResources: Record<string, number>;
   currency?: { cp: number; sp: number; gp: number; ep?: number; pp?: number };

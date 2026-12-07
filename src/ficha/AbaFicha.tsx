@@ -3,7 +3,9 @@
 import type { CharacterDraft } from "../rules/character-domain";
 import { ChevronDown, Plus, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useState } from "react";
-import { class2014, label2014, proficiency2014, proficiencyLabel2014, raceTraits2014, selected2014 } from "../criador/regras-2014";
+import { ehMulticlasse, niveisPorClasse } from "../criador/classes-do-personagem";
+import { dadosDeVida } from "../criador/multiclasse-2014";
+import { label2014, proficiency2014, proficiencyLabel2014, raceTraits2014, selected2014 } from "../criador/regras-2014";
 import { rotuloAtributo, rotuloPericia } from "../criador/rotulos";
 import { ABILITY_ORDER } from "../rules/ability-generation-2014";
 import { comEstado, defesasDerivadas, ROTULO_ALVO, ROTULO_DEFESA, sentidosEspeciais, somaTemporaria, usarRecurso, type AlvoMod, type TipoDefesa } from "./estadoJogo";
@@ -26,7 +28,7 @@ export function AbaFicha({ draft, sheet, stats, estado, onChange, vital, histori
   const testesTemp = somaTemporaria(estado, "saves");
   const tracos = raceTraits2014(draft), sentidos = sentidosEspeciais(tracos);
   const defesas = [...defesasDerivadas(draft, tracos, selected2014(draft, "dragon-ancestry")[0]), ...estado.defesas];
-  const dados = sheet.resources["hit-dice"], dadoDeVida = class2014(draft).data.hitDie;
+  const dados = sheet.resources["hit-dice"], dadoDeVida = Object.entries(dadosDeVida(niveisPorClasse(draft))).map(([d, n]) => (ehMulticlasse(draft) ? `${n}d${d}` : d)).join(" + ");
   const idiomas = [...new Set([...sheet.languages.map(label2014), ...grupo("language:")])];
   const morte = (chave: "sucessos" | "falhas", n: number) => vital({ tipo: "morte", ...estado.morte, [chave]: estado.morte[chave] === n ? n - 1 : n });
   const historia = CAMPOS_NARRATIVOS.flatMap(([chave, rotulo]) => { const texto = (narrativa ?? draft.story)?.[chave]?.trim(); return texto ? [[rotulo, texto] as const] : []; });

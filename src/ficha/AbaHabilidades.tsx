@@ -1,5 +1,6 @@
 // Aba "Habilidades", na ordem aprovada: favoritos, ataques, recursos de classe, conjuração, truques, magias por círculo e habilidades
 // por origem, em linhas compactas que expandem. Categorias vazias não aparecem. Favorito é a MESMA habilidade (mesmo estado e usos).
+import { nivelNaClasse } from "../criador/classes-do-personagem";
 import { RolagensDeAtaque } from "../dnd/CartaoAtaque";
 import { LinhaHabilidade as Linha } from "./LinhaHabilidade";
 import { Gift, Plus, Search, Star } from "lucide-react";
@@ -134,7 +135,7 @@ export function AbaHabilidades({ draft, sheet, stats, estado, onChange, vital, o
 function AcoesDeClasse({ draft, sheet, stats, estado, onChange, vital }: Pick<PropsAba, "draft" | "sheet" | "stats" | "estado" | "onChange" | "vital">) {
   const [msg, setMsg] = useState(""), [valores, setValores] = useState<Record<string, string>>({}), [arcana, setArcana] = useState<number[]>([]), [golpe, setGolpe] = useState({ critico: false, maldito: false });
   const acoes = acoesDeClasse(draft, sheet);
-  if (acoes.length === 0 && draft.classId !== "wizard") return null;
+  if (acoes.length === 0 && !nivelNaClasse(draft, "wizard")) return null;
   const cd = stats.classValues.find(v => v.chave === "cd-ki")?.valor, furtivo = stats.classValues.find(v => v.chave === "furtivo")?.valor;
   const aplicar = (r: ReturnType<typeof executarAcao>) => { if (!r.ok) { setMsg(r.motivo); return; } onChange(r.draft); if (r.cura) vital({ tipo: "cura", valor: r.cura, maximo: sheet.maxHp }); setMsg(r.texto); };
   const rodar = (a: AcaoDeClasse) => {
@@ -150,7 +151,7 @@ function AcoesDeClasse({ draft, sheet, stats, estado, onChange, vital }: Pick<Pr
         <span className="row">{a.pedeValor && <input type="number" min={1} max={a.id === "imposicao-das-maos" ? a.pedeValor.max : a.pedeValor.max} className="ficha-numero-curto" aria-label={a.pedeValor.rotulo + ": " + a.nome} placeholder={a.pedeValor.rotulo} value={valores[a.id] ?? ""} onChange={e => setValores(v => ({ ...v, [a.id]: e.target.value }))}/>}
           {a.id === "golpe-divino" && <><label className="check"><input type="checkbox" checked={golpe.critico} onChange={e => setGolpe(g => ({ ...g, critico: e.target.checked }))}/> Crítico</label><label className="check"><input type="checkbox" checked={golpe.maldito} onChange={e => setGolpe(g => ({ ...g, maldito: e.target.checked }))}/> Morto-vivo ou ínfero</label></>}
           <button type="button" className="btn-secondary" disabled={sem} aria-label={`Usar ${a.nome}`} onClick={() => rodar(a)}>{a.encerra ? "Encerrar" : "Usar"}{a.custo && r ? ` (${r.remaining}/${r.maximum})` : ""}</button></span></li>; })}</ul>
-    {draft.classId === "wizard" && sheet.resources["arcane-recovery"] && <div className="ficha-recurso"><span>Recuperação Arcana: espaços a recuperar</span>
+    {sheet.resources["arcane-recovery"] && <div className="ficha-recurso"><span>Recuperação Arcana: espaços a recuperar</span>
       <span className="row">{gastos.map(c => <label key={c}><input type="checkbox" checked={arcana.includes(c)} onChange={e => setArcana(a => (e.target.checked ? [...a, c] : a.filter(x => x !== c)))}/> {c}º</label>)}
         <button type="button" className="btn-secondary" disabled={arcana.length === 0} onClick={() => { aplicar(recuperacaoArcana(draft, sheet, arcana)); setArcana([]); }}>Recuperar</button></span></div>}
     {msg && <p className="muted" role="status">{msg}</p>}

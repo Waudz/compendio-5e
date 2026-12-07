@@ -1,3 +1,4 @@
+import { rotuloDasClasses2014 } from "./regras-2014";
 import { avisarSucesso } from "../ui/aviso";
 import { gravarFichaAtiva } from "../ficha/fichaAtiva";
 import { historiaComLugares, useLugaresDoPersonagem } from "../ficha/lugares";
@@ -248,7 +249,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   };
 
   /** Os únicos dados da ficha que a identidade pública usa. */
-  const origem = origemPublica(draft, modern2014(draft) ? label2014(draft.raceId) : "Anão", modern2014(draft) ? label2014(draft.classId) : "Guerreiro");
+  const origem = origemPublica(draft, modern2014(draft) ? label2014(draft.raceId) : "Anão", modern2014(draft) ? rotuloDasClasses2014(draft) : "Guerreiro");
 
   /** Último estado que falhou: o salvamento automático não insiste nele (só depois de nova mudança ou do botão de tentar de novo). */
   const falhou = useRef<string | null>(null);
