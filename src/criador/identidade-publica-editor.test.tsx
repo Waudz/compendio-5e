@@ -3,7 +3,7 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,within} from '@testing-library/react';
 import PublicIdentityEditor from './identidade-publica-editor';
 afterEach(cleanup);
-const source={name:'Elyra Voss',alias:'A Andarilha',race:'Tiefling',characterClass:'Feiticeira',level:'9',portrait:'https://exemplo.com/r.png'};
+const source={name:'Elyra Voss',alias:'A Andarilha',display:'both',race:'Tiefling',characterClass:'Feiticeira',level:'9',portrait:'https://exemplo.com/r.png'};
 const previa=()=>within(screen.getByRole('region',{name:'Prévia para outros jogadores'}));
 describe('editor da identidade pública',()=>{
  it('sem personalizar, mostra os campos da ficha, o retrato dela e nenhum dado privado',()=>{

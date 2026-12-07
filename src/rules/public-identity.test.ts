@@ -20,7 +20,7 @@ describe('identidade pública do personagem',()=>{
   expect(JSON.stringify(card)).not.toMatch(/Elyra|Andarilha|Tiefling/);
  });
  it('mostra nome com alcunha, ou só um deles',()=>{
-  expect(presentation({name:'Thorin',alias:'O Escudo'})).toEqual({nome:'Thorin',alcunha:'O Escudo'});
+  expect(presentation({name:'Thorin',alias:'O Escudo'})).toEqual({nome:'Thorin',alcunha:null});expect(presentation({name:'Thorin',alias:'O Escudo',display:'both'})).toEqual({nome:'Thorin',alcunha:'O Escudo'});
   expect(presentation({name:'Thorin',alias:null})).toEqual({nome:'Thorin',alcunha:null});
   expect(presentation({name:null,alias:'O Escudo'})).toEqual({nome:'O Escudo',alcunha:null});
   expect(presentation({name:null,alias:null}).nome).toBe('Identidade desconhecida');

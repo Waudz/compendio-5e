@@ -25,7 +25,7 @@ test('NPC sem ficha e com ficha: cabeçalho idêntico em todas as abas; a ficha 
  await page.getByRole('button',{name:'Criar',exact:true}).click();await page.getByRole('menuitem',{name:'Criar NPC',exact:true}).click();
  const form=page.getByRole('dialog',{name:'Novo NPC',exact:true});
  await form.getByRole('textbox',{name:'Nome',exact:true}).fill('Aldric');
- await form.getByRole('textbox',{name:'Alcunha',exact:true}).fill('O Guardião');
+ await form.getByRole('textbox',{name:'Alcunha',exact:true}).fill('O Guardião');await form.getByRole('radio',{name:'Nome e alcunha',exact:true}).check();
  await form.getByRole('textbox',{name:'Ocupação',exact:true}).fill('Vigia');
  await form.getByRole('button',{name:'Salvar',exact:true}).click();await expect(form).toBeHidden();
  // sem ficha: mesma casca, sem aba mecânica
@@ -47,7 +47,7 @@ test('NPC sem ficha e com ficha: cabeçalho idêntico em todas as abas; a ficha 
  const comFicha='Seções da ficha';
  await expect(page.getByRole('navigation',{name:comFicha}).getByRole('button')).toHaveText(['Ficha','Habilidades','Inventário','Identidade']);
  // a identidade do NPC prevalece: alcunha dele, não o nome da criatura-base
- await expect(page.locator('.ficha-identidade').getByText('O Guardião')).toBeVisible();
+ await expect(page.locator('.ficha-identidade').getByText('O Guardião').first()).toBeVisible();
  await expect(page.locator('.ficha-identidade').getByText('Guard',{exact:true})).toHaveCount(0);
  await trocar(page,comFicha,'Ficha');const base=await cabecalho(page);
  expect(base.editar).toEqual(inicial.editar);   // o Editar e o menu não mudam de lugar ao ganhar a ficha

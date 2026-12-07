@@ -16,7 +16,7 @@ export function preCarregarEditor(atraso = 4000) {
   preCarregado = true;
   window.setTimeout(() => { carregarEditor().catch(() => { preCarregado = false; }); }, atraso);
 }
-const falhaDeCarga = (e: unknown) => /dynamically imported module|Importing a module|preload CSS|Loading chunk|Failed to fetch/i.test(String((e as Error)?.message ?? e));
+export const falhaDeCarga = (e: unknown) => /dynamically imported module|Importing a module|preload CSS|Loading chunk|Failed to fetch/i.test(String((e as Error)?.message ?? e));
 
 class Falha extends Component<{ children: ReactNode; tentar: () => void }, { erro: unknown }> {
   state = { erro: null as unknown };

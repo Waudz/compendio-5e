@@ -262,3 +262,14 @@
 .campo-rico { display:flex; flex-direction:column; gap:4px; }
 .campo-rico .campo-rotulo { font-size:13px; }
 .campo-rico .page-editor { min-height:96px; max-height:340px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; background:var(--bg); padding:4px 0; }
+/* personagens em lista: jogador junto da identidade e barra de PV legível, em colunas alinhadas */
+.cd-cards.enxuto.lista .cd-card-estado { width:100%; }
+.cd-cards.enxuto.lista .cd-card-estado .cd-estado { display:block; width:100%; font-size:13px; }
+.cd-cards.enxuto.lista .cd-card-estado .barra-vida { max-width:200px; }
+@container (min-width:760px) {
+  .cd-cards.enxuto.lista > li.cd-com-estado { grid-template-columns:minmax(0,380px) minmax(0,220px) minmax(160px,200px) minmax(40px,1fr); column-gap:12px; }
+  .cd-cards.enxuto.lista > li.cd-com-estado footer { display:contents; }
+  .cd-cards.enxuto.lista > li.cd-com-estado footer > small { grid-column:2; grid-row:1; width:auto; }
+  .cd-cards.enxuto.lista > li.cd-com-estado .cd-card-estado { grid-column:3; grid-row:1; padding:0; }
+  .cd-cards.enxuto.lista > li.cd-com-estado footer > .cd-card-fim { grid-column:4; grid-row:1; justify-self:end; padding-right:6px; }
+}

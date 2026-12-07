@@ -80,6 +80,7 @@ export async function completarGuerreira(page: Page) {
   await page.getByRole('textbox', { name: 'Nome do personagem', exact: true }).isVisible().catch(() => false);
   await irEtapa(page, 'Identidade');
   await page.getByRole('textbox', { name: 'Alcunha', exact: true }).fill('Escudo de Pedra');
+  await page.getByRole('radio', { name: 'Nome e alcunha', exact: true }).check();
   await irEtapa(page, 'Raça');
   await page.getByRole('combobox', { name: 'Ferramenta dos anões', exact: true }).selectOption({ index: 1 });
   await irEtapa(page, 'Origem');

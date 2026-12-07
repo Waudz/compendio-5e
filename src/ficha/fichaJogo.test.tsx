@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-const rascunho: CharacterDraft = { id: "novo", name: "Thorin", nickname: "Escudo de Pedra", portrait: RETRATO, ruleset: "5e-2014", catalogueVersion: "character-srd-2014-v2",
+const rascunho: CharacterDraft = { id: "novo", name: "Thorin", nickname: "Escudo de Pedra", nameDisplay: "both", portrait: RETRATO, ruleset: "5e-2014", catalogueVersion: "character-srd-2014-v2",
   baseAbilities: { str: 15, dex: 12, con: 14, int: 10, wis: 12, cha: 8 }, raceId: "hill-dwarf", backgroundId: "acolyte", classId: "fighter", level: 3, decisions: [],
   inventory: [
     { id: "espada", itemId: "longsword", quantity: 1, equipped: false, origin: "acquired" },
@@ -39,7 +39,7 @@ const rascunho: CharacterDraft = { id: "novo", name: "Thorin", nickname: "Escudo
     { id: "mochila", itemId: "backpack", quantity: 1, equipped: false, origin: "acquired" },
   ], currentHp: 20, temporaryHp: 0, spentResources: {} };
 const semear = async () => {
-  const r = await fichasEmMemoria(me.id, banco).criar("ca", rascunho, { identity: defaultPublicIdentity(), source: { name: "Thorin", alias: "Escudo de Pedra", race: "Anão da Colina", characterClass: "Guerreiro", level: "3", portrait: RETRATO } });
+  const r = await fichasEmMemoria(me.id, banco).criar("ca", rascunho, { identity: defaultPublicIdentity(), source: { name: "Thorin", alias: "Escudo de Pedra", display: "both", race: "Anão da Colina", characterClass: "Guerreiro", level: "3", portrait: RETRATO } });
   if (!r.ok) throw new Error(r.error);
   return r.data.id;
 };

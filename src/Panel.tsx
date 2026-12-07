@@ -1,3 +1,4 @@
+import { FalhaDePagina } from "./FalhaDePagina";
 import {ListaCampanha} from "./compendio/ListaCampanha";
 import { RegistroCompendioPagina, IdentidadePagina, RegraPagina } from "./compendio/Paginas";
 import { CategoriaCompendio, MonstroPagina, NpcFichaPagina } from "./Compendio";
@@ -66,7 +67,7 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
 
 export function Panel(props: Parameters<typeof ConteudoPanel>[0]) {
   const {ativa}=useModoJogador();
-  return <>{ativa && <p className="previa-global-indicador" role="status">Visão de jogador · somente leitura</p>}<ConteudoPanel {...props}/></>;
+  return <>{ativa && <p className="previa-global-indicador" role="status">Visão de jogador · somente leitura</p>}<FalhaDePagina key={props.kind + ":" + (props.entity ?? "")}><ConteudoPanel {...props}/></FalhaDePagina></>;
 }
 
 function NovaAba({onOpen}:{onOpen:(s:TabSpec)=>void}) {

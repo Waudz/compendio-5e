@@ -8,7 +8,7 @@ describe("nome ou alcunha", () => {
     expect(nomeDeExibicao("Goblin", "o matador", "alias")).toBe("o matador");
     expect(nomeDeExibicao("Goblin", "o matador", "both")).toBe("Goblin, o matador");
     expect(nomeDeExibicao("Goblin", "  ", "alias")).toBe("Goblin");
-    expect(apresentarNome("Goblin", "o matador")).toEqual({ nome: "Goblin", alcunha: "o matador" });
+    expect(apresentarNome("Goblin", "o matador")).toEqual({ nome: "Goblin", alcunha: null });
     expect(apresentarNome("Goblin", "o matador", "both")).toEqual({ nome: "Goblin", alcunha: "o matador" });
     expect(nomeDoRegistro({ title: "Goblin", category: "npc", fields: { nickname: "o matador", nameDisplay: "alias" } })).toBe("o matador");
     expect(nomeDoRegistro({ title: "Porto", category: "location", fields: { nickname: "Velho", nameDisplay: "alias" } })).toBe("Porto");

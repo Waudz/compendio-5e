@@ -189,16 +189,16 @@ describe("quem vê o quê", () => {
     await criarPersonagem("Thorin");
     cleanup(); await montarNaLista(other);
     expect(screen.queryByRole("button", { name: /sua ficha|ficha de outro participante/ })).toBeNull();            // não lê a ficha de ninguém
-    fireEvent.click(await screen.findByRole("button", { name: /^Thorin O Escudo/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Thorin(?! O Escudo)/ }));
     const cartao = await screen.findByRole("dialog", { name:"Consulta do Compêndio" });
-    expect(cartao.textContent).toMatch(/Thorin.*O Escudo/);
+    expect(cartao.textContent).toMatch(/Thorin/); expect(cartao.textContent).not.toMatch(/O Escudo/);   // apresentação "Nome": sem alcunha
     expect(cartao.textContent).not.toMatch(/PV|Cota de malha|Anão|atributo/i);
     expect(within(cartao).getByText("Nível").nextSibling?.textContent).toBe("1");
     // registro gravado antes da apresentação automática (ainda privado no banco): continua invisível até a próxima gravação
     banco.registros.dados[0].visibility = "private";
     cleanup(); await montar(other); await abrirPersonagens();
     await screen.findByTestId("personagens-vazio");
-    expect(screen.queryByRole("button", { name: /^Thorin O Escudo/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Thorin(?! O Escudo)/ })).toBeNull();
     // e abrir a ficha direto (aba restaurada/link) não funciona
     const id = banco.fichas[0].id;
     localStorage.setItem(`compendio5e:workspace:v2:u2:ca:navegador`, JSON.stringify({ version: 2, layout: { type: "row", children: [{ type: "tabset", id: "grupo-1", weight: 100, active: true, selected: 0, children: [{ type: "tab", id: `criador:${id}` }] }] } }));
@@ -209,7 +209,7 @@ describe("quem vê o quê", () => {
   it("início da campanha mostra o personagem guiado só com a apresentação, que inclui o nível", async () => {
     await criarPersonagem("Thorin");
     cleanup(); await montar(other);
-    const card = await screen.findByRole("button", { name: /^Thorin O Escudo/ });
+    const card = await screen.findByRole("button", { name: /^Thorin(?! O Escudo)/ });
     expect(card.textContent).toMatch(/nível 1/);
     expect(card.textContent).not.toMatch(/Anão|PV/);
   });
@@ -217,7 +217,7 @@ describe("quem vê o quê", () => {
   it("o mestre vê e edita a ficha de outro jogador, mas não vê a identidade privada nem a altera", async () => {
     await criarPersonagem("Thorin");
     cleanup(); await montar(mestreUser); await abrirPersonagens();
-    expect(screen.queryByRole("button", { name: /^Thorin O Escudo/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Thorin(?! O Escudo)/ })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: /^Thorin/ }));
     expect((await nomeInput()).value).toBe("Thorin");
     expect(screen.getByTestId("aviso-servidor").textContent).toMatch(/outro jogador.*mestre/);
@@ -653,9 +653,10 @@ describe("página Personagens", () => {
   it("a alcunha fica sob o nome, fora do subtítulo, em lista e grade; sem alcunha não sobra elemento", async () => {
     await criarPersonagem("Thorin"); cleanup(); await criarPersonagem("Lyra", other); cleanup();
     banco.fichas.find(f => f.draft.name === "Thorin")!.draft.nickname = "O Corvo";
+    banco.fichas.find(f => f.draft.name === "Thorin")!.draft.nameDisplay = "both";
     banco.fichas.find(f => f.draft.name === "Lyra")!.draft.nickname = "";
     const codex = codexDemo(true, "ca");
-    await codex.setCombatSheet!("ca", await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Edric Voss", secret: "", fields: { nickname: "A Sombra", occupation: "Contrabandista" } }), 1, "goblin");
+    await codex.setCombatSheet!("ca", await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Edric Voss", secret: "", fields: { nickname: "A Sombra", nameDisplay: "both", occupation: "Contrabandista" } }), 1, "goblin");
     await montar(mestreUser, true, codex); await abrirPersonagens(); await screen.findByRole("list", { name: "NPCs" });
     for (const visao of ["Lista", "Grade"]) {
       const mudar=screen.queryByRole("button",{name:visao==="Lista"?"Visualizar em lista":"Visualizar em grade"}); if(mudar)fireEvent.click(mudar);
