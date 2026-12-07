@@ -101,7 +101,7 @@ test('alterações não salvas: salvar pelo diálogo, reabrir e cancelar a ediç
   await openEditor(page);
   await expect(nameField(page)).toHaveValue('Guerreira E2E');
   await irEtapa(page, 'Classe e nível');
-  await expect(page.getByRole('group', { name: /^Proficiências de Guerreiro/ }).getByRole('checkbox', { name: 'Atletismo', exact: true })).toBeChecked();
+  await page.getByRole('button', { name: /^Proficiências de Guerreiro/ }).click(); await expect(page.getByRole('group', { name: /^Proficiências de Guerreiro/ }).getByRole('checkbox', { name: 'Atletismo', exact: true })).toBeChecked();
   await expect(page.getByText('Alterações não salvas.', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await expect(page.getByTestId('ficha-guiada-leitura')).toBeVisible();

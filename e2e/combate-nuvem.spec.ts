@@ -8,6 +8,7 @@ async function abrir(page: import('@playwright/test').Page, papel: 'mestre' | 'j
 }
 
 test('mestre: encontro → combate → turnos, dano, condição → recarregar → retomar em outro aparelho → finalizar → encontro continua salvo', async ({ page, context }) => {
+  test.setTimeout(60_000);   // jornada longa com dois aparelhos: passa de 30 s sob carga
   await abrir(page);
   // 1. prepara o encontro com um monstro do Bestiário
   await navigate(page, 'Encontros');

@@ -1,4 +1,5 @@
 import './personagens-2014.css';
+import { SecaoRecolhivel } from '../ui/SecaoRecolhivel';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { CharacterDraft } from '../rules/character-domain';
@@ -40,7 +41,7 @@ export function ListaDeEscolhas({
       {escolhas
         .filter((c) => c.kind !== 'spell')
         .map((c) => (
-          <Choice key={c.id} draft={draft} choice={c} onChange={onChange} />
+          <BlocoDeEscolha key={c.id} draft={draft} choice={c} onChange={onChange} />
         ))}
       {magias.length > 0 && (
         <div className="grupos-de-magia">
@@ -61,6 +62,31 @@ export function ListaDeEscolhas({
     </div>
   );
 }
+
+/** Uma configuração por bloco: a linha inteira abre; o que já está escolhido começa recolhido, com o resumo. */
+function BlocoDeEscolha(p: { draft: CharacterDraft; choice: Choice2014; onChange: (d: CharacterDraft) => void }) {
+  const feitas = selected2014(p.draft, p.choice.id);
+  const [inicial] = useState(feitas.length < p.choice.count);
+  const nomes = feitas.map((id) => nomeDaOpcao(p.choice, id)).join(', ');
+  return (
+    <div className="escolha-bloco">
+      <SecaoRecolhivel titulo={p.choice.name} inicial={inicial}
+        resumo={`${nomes ? nomes + ' · ' : ''}${feitas.length}/${p.choice.count}`}>
+        <Choice {...p} />
+      </SecaoRecolhivel>
+    </div>
+  );
+}
+const nomeDaOpcao = (choice: Choice2014, id: string) =>
+  choice.kind === 'skill' || choice.kind === 'expertise'
+    ? id.includes('thieves-tools')
+      ? proficiencyLabel2014('tool:thieves-tools')
+      : rotuloPericia(id)
+    : choice.kind === 'ability'
+      ? rotuloAtributo(id)
+      : choice.kind === 'feature'
+        ? rotuloOpcao(label2014(id))
+        : (choice.options.find((o) => o.id === id)?.name ?? id);
 
 export function Choice({
   draft,
@@ -132,16 +158,7 @@ export function Choice({
           !c.id.includes('signature-spell') &&
           selected2014(draft, c.id).includes(id),
       ));
-  const name = (id: string) =>
-    choice.kind === 'skill' || choice.kind === 'expertise'
-      ? id.includes('thieves-tools')
-        ? proficiencyLabel2014('tool:thieves-tools')
-        : rotuloPericia(id)
-      : choice.kind === 'ability'
-        ? rotuloAtributo(id)
-        : choice.kind === 'feature'
-          ? rotuloOpcao(label2014(id))
-          : (choice.options.find((o) => o.id === id)?.name ?? id);
+  const name = (id: string) => nomeDaOpcao(choice, id);
   const preview = spells2014.find((s) => s.id === previewSpell);
   const options = choice.options.filter(
     (o) =>
@@ -153,7 +170,16 @@ export function Choice({
   const set = (ids: string[]) => onChange(decide2014(draft, choice.id, ids));
   const corpo = (
     <>
-      {choice.count === 1 && choice.kind !== 'spell' ? (
+      {choice.count === 1 && choice.options.every((o) => o.id.includes('fighting-style')) ? (
+        <div className="opcoes-descritas" role="radiogroup" aria-label={choice.name}>
+          {choice.options.map((o) => (
+            <label key={o.id} className={selected[0] === o.id ? 'marcada' : ''}>
+              <input type="radio" name={id} aria-label={name(o.id)} checked={selected[0] === o.id} disabled={unavailable(o.id)} onChange={() => set([o.id])} />
+              <span><strong>{name(o.id).replace(/^Estilo de Luta: /, '')}</strong><small>{featureDescription2014(o.id)}</small></span>
+            </label>
+          ))}
+        </div>
+      ) : choice.count === 1 && choice.kind !== 'spell' ? (
         <label>
           {choice.name}
           <select

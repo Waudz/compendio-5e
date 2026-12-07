@@ -58,7 +58,7 @@ export async function chooseFighter(page: Page) {
   const prof = page.getByRole('group', { name: /^Proficiências de Guerreiro/ });
   await prof.getByRole('checkbox', { name: 'Atletismo', exact: true }).check();
   await prof.getByRole('checkbox', { name: 'Percepção', exact: true }).check();
-  await page.getByRole('combobox', { name: /Fighting Style|Estilo de luta/i }).selectOption('srd51:feature/fighter-fighting-style-defense');
+  await page.getByRole('radiogroup', { name: /Fighting Style|Estilo de luta/i }).getByRole('radio', { name: /Defesa/ }).check();
 }
 /** Equipamento da classe (alternativa 1 do primeiro grupo e espada longa nas armas marciais). */
 export async function equip(page: Page) {
