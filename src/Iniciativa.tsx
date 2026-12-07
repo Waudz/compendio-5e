@@ -82,18 +82,17 @@ export function IniciativaPanel() {
     setVisualizacao(proxima);
     if (userId) try { localStorage.setItem(chaveVisualizacaoCombate(userId), proxima); } catch { /* preferência em memória */ }
   };
+  const combate = estado.status === "pronto" ? estado.valor : null;
+  const vivo = combate ? comEstadoDasFichas(combate, vit.ver, maximos) : null;
   // o encontro acompanha o combate sozinho (PV, condições, derrotados, nome e iniciativa): uma só verdade, sem botão de atualizar
   useEffect(() => {
-    if (estado.status !== "pronto" || encontros.status !== "pronto") return;
-    const combate = estado.valor, noCombate = new Set(combate.combatentes.flatMap(c => (c.encontro ? [c.encontro.encontroId] : [])));
-    const mudados = new Map(encontros.valor.flatMap(e => { if (!noCombate.has(e.id)) return []; const n = sincronizarComCombate(e, combate); return mesmoConteudo(n, e) ? [] : [[e.id, n] as const]; }));
-    if (mudados.size) lojaEnc.aplicar(l => l.map(x => (mudados.has(x.id) ? sincronizarComCombate(x, combate) : x)));
-  }, [estado, encontros]);   // eslint-disable-line react-hooks/exhaustive-deps
+    if (!vivo || encontros.status !== "pronto") return;
+    const noCombate = new Set(vivo.combatentes.flatMap(c => (c.encontro ? [c.encontro.encontroId] : [])));
+    const mudados = new Map(encontros.valor.flatMap(e => { if (!noCombate.has(e.id)) return []; const n = sincronizarComCombate(e, vivo); return mesmoConteudo(n, e) ? [] : [[e.id, n] as const]; }));
+    if (mudados.size) lojaEnc.aplicar(l => l.map(x => (mudados.has(x.id) ? sincronizarComCombate(x, vivo) : x)));
+  }, [vivo, encontros]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!userId || !campaignId) return <SemCampanha titulo="Iniciativa"/>;
   if (!podeGerenciar) return <AcessoRestrito titulo="Iniciativa"/>;
-  const combate = estado.status === "pronto" ? estado.valor : null;
-  /** O que aparece na tela: o combate com o estado vital das fichas. */
-  const vivo = combate ? comEstadoDasFichas(combate, vit.ver, maximos) : null;
   const submeter = (ev: React.FormEvent) => {
     ev.preventDefault(); if (!combate || !nome.trim()) return;
     const max = numero(pv), valorIni = numero(ini) ?? 0;
@@ -133,7 +132,7 @@ export function IniciativaPanel() {
     if (!window.confirm("Finalizar e descartar este combate? As fichas dos personagens já estão atualizadas. Os encontros salvos serão preservados. Esta ação não pode ser desfeita.")) return;
     const erro = await loja.finalizar(); setErroFinalizar(erro);
     if (!erro && combate) {   // sobreviventes e PV voltam para os encontros de origem; só conclui sozinho quem não tem pendências
-      if (encontros.status === "pronto") lojaEnc.aplicar(l => l.map(x => sincronizarComCombate(x, combate, true)));
+      if (encontros.status === "pronto") lojaEnc.aplicar(l => l.map(x => sincronizarComCombate(x, vivo ?? combate, true)));
       else setErroFinalizar("Combate finalizado, mas os encontros não estavam carregados e não foram atualizados. Abra o encontro e conclua-o manualmente.");
     }
   };
@@ -188,7 +187,7 @@ export function IniciativaPanel() {
       </form>}/>
       {encontros.status === "pronto" && <LootDoCombate coleta={lojaEnc.coleta}
         encontros={encontros.valor.filter(x => estadoDe(x) === "em_combate" || combate.combatentes.some(c => c.encontro?.encontroId === x.id))}
-        salvar={n => lojaEnc.aplicar(l => l.map(x => (x.id === n.id ? normalizarLoot(n) : x)))}/>}
+        salvar={n => lojaEnc.aplicar(l => l.map(x => (x.id === n.id ? normalizarLoot(n, x) : x)))}/>}
       <div className="ini-visualizacao" role="group" aria-label="Visualização dos combatentes">
         <button type="button" className={visualizacao === "cartoes" ? "btn-secondary selecionado" : "btn-secondary"} aria-label="Cartões" title="Cartões" aria-pressed={visualizacao === "cartoes"} onClick={() => alterarVisualizacao("cartoes")}><LayoutGrid size={15} aria-hidden="true"/> Cartões</button>
         <button type="button" className={visualizacao === "lista" ? "btn-secondary selecionado" : "btn-secondary"} aria-label="Lista compacta" title="Lista compacta" aria-pressed={visualizacao === "lista"} onClick={() => alterarVisualizacao("lista")}><List size={15} aria-hidden="true"/> Lista compacta</button>
@@ -197,7 +196,7 @@ export function IniciativaPanel() {
       {ordem.length === 0
         ? <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum combatente ainda</strong><span>Adicione quem vai lutar acima, com a iniciativa de cada um. Encontros preparados na aba Encontros podem ser enviados para cá.</span></div>
         : <div role="group" aria-label="Combatentes" className={separarLados ? "ini-grupos separados" : "ini-grupos"}>{(separarLados ? (["aliado", "inimigo", "neutro"] as Lado[]).map(l => ({ titulo: rotuloLado[l], grupo: (vivo!.combatentes as CombatenteVivo[]).filter(c => c.lado === l) })).filter(g => g.grupo.length) : [{ titulo: "", grupo: vivo!.combatentes as CombatenteVivo[] }]).map(({ titulo, grupo }) => <section key={titulo || "todos"} className="ini-grupo">{titulo && <h3>{titulo}</h3>}<ol className={`ini-lista ${visualizacao === "lista" ? "ini-lista-compacta" : "ini-lista-cartoes"}`} aria-label={titulo || "Ordem de iniciativa"}>{grupo.map(c => <Linha key={c.id} c={c} atual={c.id === combate.turno} aplicar={aplicar} naFicha={naFicha} aguardandoFicha={!!idDePersonagem(c) && !!fichas && !c.daFicha && !vit.carregado} aoRemover={() => removerCombatente(e => remover(e, c.id))} vital={bancoDeNpcs && idDePersonagem(c) ? { estado: vidas.estadoDe(idDePersonagem(c)!), confirmarMorte: () => { if (window.confirm(`Confirmar a morte de ${c.nome}? O estado vital muda para Morto; a ficha, a história e os vínculos continuam.`)) void vidas.definir(idDePersonagem(c)!, "morto"); } } : undefined} bonus={mods[c.id] ?? 0} aoExaustao={c.ref?.tipo === "personagem" && c.daFicha ? n => void mudarExaustao(c.ref!.id, n) : undefined} retrato={c.ref?.tipo === "personagem" ? retratos.get(c.ref.id) ?? null : null} rolagem={rolagens[c.id]} aoLoot={c.encontro && encontros.status === "pronto" ? () => setLootDe({ encontroId: c.encontro!.encontroId, criaturaId: c.encontro!.criaturaId, nome: c.nome, ...(c.ref?.tipo === "npc" ? { npcId: c.ref.id } : {}) }) : undefined} aoRolar={r => setRolagens(x => ({ ...x, [c.id]: r }))}/>)}</ol></section>)}</div>}
-    {lootDe && encontros.status === "pronto" && (() => { const enc = encontros.valor.find(x => x.id === lootDe.encontroId); return enc ? <LootDaCriatura enc={enc} criaturaId={lootDe.criaturaId} nome={lootDe.nome} npcId={lootDe.npcId} coleta={lojaEnc.coleta} salvar={n => lojaEnc.aplicar(l => l.map(x => (x.id === n.id ? normalizarLoot(n) : x)))} onFechar={() => setLootDe(undefined)}/> : null; })()}
+    {lootDe && encontros.status === "pronto" && (() => { const enc = encontros.valor.find(x => x.id === lootDe.encontroId); return enc ? <LootDaCriatura enc={enc} criaturaId={lootDe.criaturaId} nome={lootDe.nome} npcId={lootDe.npcId} coleta={lojaEnc.coleta} salvar={n => lojaEnc.aplicar(l => l.map(x => (x.id === n.id ? normalizarLoot(n, x) : x)))} onFechar={() => setLootDe(undefined)}/> : null; })()}
     </>}
   </div>;
 }

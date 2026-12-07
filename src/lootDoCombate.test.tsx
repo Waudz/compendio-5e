@@ -15,6 +15,9 @@ vi.mock("./compendio/dadosDaCampanha", async original => ({ ...(await original<t
 vi.mock("./CampaignsContext", async original => ({ ...(await original<typeof import("./CampaignsContext")>()), useCampaigns: () => ({ active: { campaign: { id: "c" }, role: "mestre" } }) }));
 vi.mock("./catalogue/campanha", async original => ({ ...(await original<typeof import("./catalogue/campanha")>()), useVersaoCatalogo: () => 0 }));
 
+import { EncontroPagina } from "./EncontroPagina";
+import { marcarEnviado, sincronizarComCombate } from "./estadoEncontro";
+import { alterarPv, combateVazio, enviarParaCombate } from "./combate";
 import { LootDoCombate } from "./LootEncontro";
 import type { Encontro } from "./combate";
 import type { LinhaLoot } from "./loot";
@@ -25,7 +28,7 @@ const encontro: Encontro = { id: "e1", nome: "Emboscada", participantes: [], atu
   linha("Corda", { itemId: "abacus", quantidade: 3, coletada: 2, distribuida: 2, entregue: 2 }),
 ] } };
 const coleta = { pronto: true, versao: () => 7, reler: vi.fn() };
-const linhaDe = (nome: RegExp) => within(screen.getAllByRole("listitem").find(li => nome.test(li.querySelector("strong")?.textContent ?? ""))!);
+const linhaDe = (nome: RegExp) => within(screen.getByRole("listitem", { name: nome }));
 
 beforeEach(() => { distribuirLoot.mockClear(); distribuirLote.mockClear(); });
 const abrirDistribuicao = (...nomes: RegExp[]) => {
@@ -105,4 +108,35 @@ describe("loot na Iniciativa", () => {
     expect(linhaDe(/Tocha/).getByRole("button", { name: "Distribuir Tocha" })).toBeTruthy();
     expect(linhaDe(/Carta/).getByText(/exige os encontros salvos/)).toBeTruthy();
   });
+});
+
+it("distribui a instância derrotada e permite selecionar explicitamente o tesouro do grupo", () => {
+  const preparado: Encontro = {
+    id: "covil", nome: "Covil", recompensas: [{ id: "moedas", moeda: "gp", nome: "Ouro", quantidade: 20 }],
+    participantes: Array.from({ length: 5 }, (_, i) => ({
+      id: `g${i}`, nome: `Goblin ${i + 1}`, quantidade: 1, pv: 7,
+      loot: [{ id: "espada", itemId: "shortsword", nome: "Espada curta", quantidade: 1 }],
+    })),
+  };
+  const combate = enviarParaCombate(combateVazio(), preparado);
+  const primeiro = combate.combatentes.find(c => c.nome === "Goblin 1")!;
+  const enc = sincronizarComCombate(marcarEnviado(preparado, preparado), alterarPv(combate, primeiro.id, -7));
+  const noop = () => {};
+  render(<EncontroPagina enc={enc} coleta={coleta} salvar={noop} voltar={noop} enviar={noop} sincronizar={noop}
+    duplicarAtual={noop} duplicar={noop} excluir={noop}/>);
+  fireEvent.click(screen.getByRole("button", { name: "Grupo Goblin ×5" }));
+  expect(within(screen.getByRole("listitem", { name: "Goblin 1" })).getByText("PV 0/7")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Distribuir tesouro de Goblin 2" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Distribuir tesouro de Goblin 1" }));
+  const individual = within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));
+  expect(individual.getByText(/disponível · Goblin 1/)).toBeTruthy();
+  fireEvent.click(individual.getByRole("button", { name: "Cancelar" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Distribuir tesouro$/ }));
+  expect((screen.getByRole("button", { name: "Continuar (0)" }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Distribuir tesouro do grupo Goblin" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Distribuir o tesouro de tesouro geral" }));
+  fireEvent.click(screen.getByRole("button", { name: "Continuar (6)" }));
+  const coletivo = within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));
+  expect(coletivo.getByText(/disponível · Goblin 5/)).toBeTruthy();
+  expect(coletivo.getByRole("region", { name: "Moedas" })).toBeTruthy();
 });

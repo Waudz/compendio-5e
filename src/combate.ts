@@ -15,7 +15,7 @@ export type ParticipanteEncontro = { id: string; nome: string; quantidade: numbe
 /** Ciclo de vida do encontro. Ausente em encontros antigos = "preparado". */
 export type EstadoEncontro = "preparado" | "em_andamento" | "em_combate" | "concluido";
 /** Uma criatura concreta (instância) do estado atual. `id` é estável (`<participanteId>#<n>`) e é o que o combate referencia. */
-export type CriaturaAtual = { id: string; participanteId: string; nome: string; pv?: number; pvMax?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; situacao: "viva" | "derrotada"; noCombate?: boolean };
+export type CriaturaAtual = { id: string; participanteId: string; nome: string; pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; situacao: "viva" | "derrotada"; noCombate?: boolean };
 /** Estado atual (jogo em andamento), separado da configuração original (`participantes`). A entrega de loot/recipientes acrescenta aqui os campos de itens. */
 export type SituacaoAtual = { criaturas: CriaturaAtual[]; loot?: LinhaLoot[] };
 /** Configuração original = nome, descrição e `participantes`; estado atual = `estado` e `atual`. Jogar nunca altera a configuração original. */
@@ -292,7 +292,7 @@ function lerAtual(v: unknown): SituacaoAtual | undefined {
     if (!obj(c) || typeof c.id !== "string" || !c.id || typeof c.participanteId !== "string" || typeof c.nome !== "string" || !c.nome.trim() || (c.situacao !== "viva" && c.situacao !== "derrotada")) throw new Error("criatura do estado atual inválida");
     const pvMax = typeof c.pvMax === "number" && Number.isSafeInteger(c.pvMax) && c.pvMax > 0 ? c.pvMax : undefined;
     const pv = pvMax && typeof c.pv === "number" && Number.isSafeInteger(c.pv) ? Math.min(pvMax, Math.max(0, c.pv)) : undefined;
-    return { id: c.id, participanteId: c.participanteId, nome: c.nome, ...(typeof c.iniciativa === "number" && Number.isFinite(c.iniciativa) ? { iniciativa: c.iniciativa } : {}), ...(lerCondicoes(c.condicoes) ? { condicoes: lerCondicoes(c.condicoes) } : {}), ...(typeof c.ca === "number" && Number.isSafeInteger(c.ca) && c.ca > 0 && c.ca <= 40 ? { ca: c.ca } : {}), ...(textoOpc(c.notas, 500) ? { notas: textoOpc(c.notas, 500) } : {}), ...(pvMax ? { pvMax } : {}), ...(pv !== undefined ? { pv } : {}), situacao: c.situacao, ...(c.noCombate === true ? { noCombate: true } : {}) };
+    return { id: c.id, participanteId: c.participanteId, nome: c.nome, ...(typeof c.iniciativa === "number" && Number.isFinite(c.iniciativa) ? { iniciativa: c.iniciativa } : {}), ...(lerCondicoes(c.condicoes) ? { condicoes: lerCondicoes(c.condicoes) } : {}), ...(typeof c.ca === "number" && Number.isSafeInteger(c.ca) && c.ca > 0 && c.ca <= 40 ? { ca: c.ca } : {}), ...(textoOpc(c.notas, 500) ? { notas: textoOpc(c.notas, 500) } : {}), ...(pvMax ? { pvMax } : {}), ...(pv !== undefined ? { pv } : {}), ...(typeof c.temp === "number" && Number.isSafeInteger(c.temp) && c.temp > 0 ? { temp: c.temp } : {}), situacao: c.situacao, ...(c.noCombate === true ? { noCombate: true } : {}) };
   });
   if (new Set(criaturas.map(c => c.id)).size !== criaturas.length) throw new Error("criaturas repetidas");
   const loot = lerLinhasLoot(v.loot);

@@ -1,6 +1,7 @@
 // Ciclo de vida do encontro (funções puras): configuração original x estado atual, vínculo com o combate, conclusão, restauração e duplicação.
 // A configuração original (`participantes`, nome, descrição) nunca é alterada pelo jogo; o que acontece fica em `estado` e `atual`.
-import { completarLinhas, idLinha, pendenciasLoot, totalDistribuido, type LinhaLoot, participanteSemDescobertas, semDescobertas } from "./loot";
+import type { CombatenteVivo } from "./vitais/combate";
+import { completarLinhas, idLinha, linhasPrevistas, pendenciasLoot, totalDistribuido, type LinhaLoot, participanteSemDescobertas, semDescobertas } from "./loot";
 import { duplicarEncontro, instanciasParaEnviar, novoId, type CriaturaAtual, type Encontro, type EstadoCombate, type EstadoEncontro } from "./combate";
 
 export const ROTULO_ESTADO: Record<EstadoEncontro, string> = { preparado: "Preparado", em_andamento: "Em andamento", em_combate: "Em combate", concluido: "Concluído" };
@@ -12,11 +13,28 @@ export function pendencias(enc: Encontro): string[] {
   const vivas = enc.atual?.criaturas.filter(c => c.situacao === "viva").length ?? 0;
   return [...(vivas ? [`${vivas} criatura(s) viva(s)`] : []), ...pendenciasLoot(enc)];
 }
-/** Mantém o loot do estado atual em dia com a configuração original: acrescenta linhas novas, nunca mexe no que já foi coletado ou distribuído. */
-export function normalizarLoot(enc: Encontro): Encontro {
+/** Aplica alterações explícitas à configuração durante o encontro, preservando o que já foi movimentado. */
+export function normalizarLoot(enc: Encontro, anterior?: Encontro): Encontro {
   if (!enc.atual) return enc;
-  const loot = completarLinhas(enc);
-  return loot === (enc.atual.loot ?? []) || (loot.length === 0 && !enc.atual.loot) ? enc : { ...enc, atual: { ...enc.atual, loot } };
+  const existentes = enc.atual.loot;
+  let loot = completarLinhas(enc);
+  if (anterior?.atual && existentes) {
+    const antes = new Map(linhasPrevistas(anterior).map(l => [l.id, l]));
+    const agora = new Map(linhasPrevistas(enc).map(l => [l.id, l]));
+    let mudou = false;
+    const atualizadas = loot.flatMap(l => {
+      const original = antes.get(l.id), proxima = agora.get(l.id);
+      if (!original || (proxima && original.quantidade === proxima.quantidade && original.baseItemId === proxima.baseItemId)) return [l];
+      const movimentado = Math.max(l.coletada, l.distribuida);
+      const quantidade = Math.max(proxima?.quantidade ?? 0, movimentado);
+      mudou = true;
+      if (!quantidade) return [];
+      if (movimentado || !proxima) return [{ ...l, quantidade }];
+      return [{ ...proxima, encontrado: l.encontrado }];
+    });
+    if (mudou) loot = atualizadas;
+  }
+  return loot === existentes || (loot.length === 0 && !existentes) ? enc : { ...enc, atual: { ...enc.atual, loot } };
 }
 
 /** Estado atual novo, a partir da configuração original: todas vivas, com ids estáveis. */
@@ -41,14 +59,16 @@ export function marcarEnviado(enc: Encontro, selecionado: Encontro): Encontro {
 
 /** Atualiza o estado atual a partir do combate (PV, derrotados, quem saiu). Com `encerrado`, o combate acabou: ninguém continua "no combate".
  *  Conclui sozinho só se não restar pendência; senão fica "em andamento". Nunca mexe na configuração original. */
-export function sincronizarComCombate(enc: Encontro, combate: EstadoCombate, encerrado = false): Encontro {
+export function sincronizarComCombate(enc: Encontro, combate: Omit<EstadoCombate, "combatentes"> & { combatentes: CombatenteVivo[] }, encerrado = false): Encontro {
   if (!enc.atual) return enc;
   const criaturas = enc.atual.criaturas.map((c): CriaturaAtual => {
     const { noCombate: _n, ...base } = c; void _n;
     const k = combate.combatentes.find(x => x.encontro?.encontroId === enc.id && x.encontro.criaturaId === c.id);
     if (!k) return base;
     const pvMax = k.pvMax ?? c.pvMax, pv = k.pv ?? c.pv;
-    return { ...base, nome: k.nome || c.nome, iniciativa: k.iniciativa, condicoes: k.condicoes, ca: k.ca ?? c.ca, notas: k.notas ?? c.notas, ...(pvMax ? { pvMax } : {}), ...(pv !== undefined ? { pv } : {}), situacao: pvMax && pv === 0 ? "derrotada" : "viva", ...(encerrado ? {} : { noCombate: true as const }) };
+    const { temp: _temp, ...semTemp } = base;
+    const temp = k.daFicha ? k.temp : _temp;
+    return { ...semTemp, ...(temp ? { temp } : {}), nome: k.nome || c.nome, iniciativa: k.iniciativa, condicoes: k.condicoes, ca: k.ca ?? c.ca, notas: k.notas ?? c.notas, ...(pvMax ? { pvMax } : {}), ...(pv !== undefined ? { pv } : {}), situacao: pvMax && pv === 0 ? "derrotada" : "viva", ...(encerrado ? {} : { noCombate: true as const }) };
   });
   const novo: Encontro = { ...enc, atual: { ...enc.atual, criaturas } };
   if (estadoDe(enc) !== "em_combate" || criaturas.some(c => c.noCombate)) return novo;

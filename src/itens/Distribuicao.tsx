@@ -1,7 +1,7 @@
 /** "Distribuir tesouro": a mesma janela para o loot dos encontros e da Iniciativa. Itens e moedas escolhidos na lista de origem seguem juntos
  *  para vários destinatários, numa única confirmação e numa única operação do servidor (0041). Cada item pode ter destinatário próprio; uma
  *  linha pode ser dividida entre personagens sem passar do que resta; as moedas se dividem sem criar nem destruir nenhuma. */
-import { Coins, Package, ScrollText, Split, X } from "lucide-react";
+import { Split, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Aviso } from "../Diario";
 import { avisarConhecimento, useCodexApi, type Mascara } from "../compendio/conhecimento";
@@ -12,7 +12,7 @@ import { avisarRegistros } from "../registrosStore";
 import type { EntradaDeLoot } from "../npc/Comercio";
 import { Modal } from "../ui/Modal";
 import { avisarSucesso } from "../ui/aviso";
-import { ImagemDoExemplar } from "./ImagemDoExemplar";
+import { ImagemDoTesouro } from "./ImagemDoExemplar";
 import { Passo, textoDoTotal, type LinhaMov } from "./Movimentacao";
 import "./movimentacao.css";
 
@@ -79,10 +79,9 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
     finally { setOcupado(false); }
   };
 
-  const imagem = (l: LinhaLoot) => l.itemId && !l.descobertaId ? <ImagemDoExemplar itemId={l.itemId} baseItemId={l.baseItemId}/> : <span className="item-imagem" aria-hidden="true">{l.descobertaId ? <ScrollText aria-hidden="true"/> : l.moeda ? <Coins aria-hidden="true"/> : <Package aria-hidden="true"/>}</span>;
   const alvos = (valor: string, onChange: (v: string) => void, rotulo: string, vazio = "Escolher…") => <select aria-label={rotulo} value={valor} onChange={e => onChange(e.target.value)}><option value="">{vazio}</option>{todos.map(a => <option key={a.id} value={a.id}>{a.nome}</option>)}</select>;
   const linhasMov: Record<string, LinhaMov> = {};
-  for (const l of itens) linhasMov[l.id] = { chave: l.id, nome: nomeDe(l), imagem: imagem(l), disponivel: restante(l), quantidade: 1 };
+  for (const l of itens) linhasMov[l.id] = { chave: l.id, nome: nomeDe(l), imagem: <ImagemDoTesouro linha={l}/>, disponivel: restante(l), quantidade: 1 };
 
   return <Modal titulo="Distribuir tesouro" onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={860}
     acoes={<><button type="button" className="btn-secondary" disabled={ocupado} onClick={onFechar}>Cancelar</button>

@@ -2,8 +2,8 @@
 import { createContext } from "react";
 import type { LinhaLoot } from "./loot";
 
-export type SelecaoDeOrigens = { selecionando: boolean; marcadas: ReadonlySet<string>; alternar: (chave: string) => void };
-export const OrigensContext = createContext<SelecaoDeOrigens>({ selecionando: false, marcadas: new Set(), alternar: () => {} });
+export type SelecaoDeOrigens = { selecionando: boolean; marcadas: ReadonlySet<string>; alternar: (chave: string) => void; definir: (chaves: readonly string[], marcar: boolean) => void };
+export const OrigensContext = createContext<SelecaoDeOrigens>({ selecionando: false, marcadas: new Set(), alternar: () => {}, definir: () => {} });
 export const chaveDaOrigem = (l: LinhaLoot) => (l.origem.tipo === "criatura" ? `c:${l.origem.criaturaId}` : l.origem.tipo === "recipiente" ? `r:${l.origem.recipienteId}` : "g");
 
 export function nomeDaOrigem(enc: { atual?: { criaturas: readonly { id: string; nome: string }[] }; recipientes?: readonly { id: string; nome: string }[] }, l: LinhaLoot): string {

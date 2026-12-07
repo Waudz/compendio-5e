@@ -62,6 +62,15 @@ describe("modelo de loot", () => {
     expect(normalizarLoot(n)).toBe(n);                                  // idempotente
     expect(normalizarLoot({ ...n, recompensas: [n.recompensas![1]] }).atual!.loot!.some(l => l.id === "g|g1")).toBe(true);
   });
+  it("alterações explícitas na quantidade preservam as unidades já movimentadas", () => {
+    const inicial = iniciarSemCombate(base());
+    const ajustado = normalizarLoot({ ...inicial, recompensas: inicial.recompensas!.map(i => ({ ...i, quantidade: 8 })) }, inicial);
+    expect(linha(ajustado, "g|g1").quantidade).toBe(8);
+    const entregue = ajustarDistribuicao(ajustarColeta(ajustado, "g|g1", 2), "g|g1", 2);
+    const removido = normalizarLoot({ ...entregue, recompensas: [] }, entregue);
+    expect(linha(removido, "g|g1")).toMatchObject({ quantidade: 2, distribuida: 2, coletada: 2 });
+    expect(normalizarLoot({ ...inicial, recompensas: [] }, inicial).atual!.loot!.some(l => l.id === "g|g1")).toBe(false);
+  });
   it("restaurar volta à configuração original (sem estado/loot) mantendo a configuração de loot; duplicar original não leva estado", () => {
     let e = iniciarSemCombate(base()); e = ajustarDistribuicao(ajustarColeta(e, "g|g1", 1), "g|g1", 1);
     const r = restaurarOriginal(e); expect(r.atual).toBeUndefined(); expect(r.estado).toBe("preparado"); expect(r.recompensas).toEqual(base().recompensas); expect(r.recipientes).toEqual(base().recipientes);

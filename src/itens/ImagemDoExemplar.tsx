@@ -1,7 +1,8 @@
-import { Backpack, FlaskConical, Shield, Swords } from 'lucide-react';
+import { Backpack, Coins, FlaskConical, Package, ScrollText, Shield, Swords } from 'lucide-react';
 import { useState } from 'react';
 import { categoriaDoItem } from '../ficha/estadoJogo';
 import { idDasRegras } from '../catalogue/srd-2014-items';
+import type { LinhaLoot } from '../loot';
 import { imagemDoExemplar } from './exemplar';
 import { useImagemDeItem } from './imagensDeItens';
 
@@ -14,3 +15,5 @@ export function ImagemDoExemplar({ itemId, baseItemId, imageId }: { itemId: stri
   if (propria === undefined) return <span className="item-imagem item-imagem-carregando" aria-hidden="true"/>;
   return <span className="item-imagem">{url && falhou !== url ? <img src={url} alt="" loading="lazy" onError={() => setFalhou(url)}/> : <Icone aria-hidden="true"/>}</span>;
 }
+
+export const ImagemDoTesouro = ({ linha: l }: { linha: Pick<LinhaLoot, "itemId" | "baseItemId" | "descobertaId" | "moeda"> }) => l.itemId && !l.descobertaId ? <ImagemDoExemplar itemId={l.itemId} baseItemId={l.baseItemId}/> : <span className="item-imagem" aria-hidden="true">{l.descobertaId ? <ScrollText aria-hidden="true"/> : l.moeda ? <Coins aria-hidden="true"/> : <Package aria-hidden="true"/>}</span>;
