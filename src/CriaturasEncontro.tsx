@@ -16,6 +16,8 @@ import { CriaturaIdentidade } from "./CriaturaIdentidade";
 import { numero, SeletorMonstro } from "./CombateCompartilhado";
 import { LootEditor } from "./LootEditor";
 import { SeletorNpc, type NpcEscolhido } from "./npc/SeletorNpc";
+import { useFichas } from "./RegistrosContext";
+import { useCriaturasDeNpc } from "./npc/estado";
 import { useAbrirEmAba } from "./abrirEmAba";
 import { Modal } from "./ui/Modal";
 import { MenuDeAcoes, type AcaoDeMenu } from "./ui/MenuDeAcoes";
@@ -90,18 +92,45 @@ function EditarVarias({ enc, ids, salvar, onFechar }: { enc: Encontro; ids: stri
 /** Iniciativa de quem vai ao combate: total manual, rolar um ou todos e ajustar antes de confirmar. Quem já está no combate não aparece. */
 export function EnviarAIniciativa({ enc, ids, enviar, onFechar }: { enc: Encontro; ids: string[]; enviar: (e: Encontro) => void; onFechar: () => void }) {
   const candidatos = useMemo(() => instanciasParaEnviar({ ...enc, selecao: undefined }).filter(c => ids.includes(c.participanteId)), [enc, ids]);
+  const fichas = useFichas(), npcs = useCriaturasDeNpc(candidatos.some(c => c.ref?.tipo === "npc"));
   const [mods, setMods] = useState<Record<string, string>>({}), [totais, setTotais] = useState<Record<string, string>>({}), [rolagens, setRolagens] = useState<Record<string, string>>({});
+  const [automaticos, setAutomaticos] = useState<Record<string, number>>({});
   useEffect(() => {
     let vivo = true;
-    void Promise.all(candidatos.filter(c => c.ref?.tipo === "monstro").map(async c => [c.criaturaId, (await monstroPorId(c.ref!.id)) as Monstro | undefined] as const)).then(r => {
-      if (vivo) setMods(antes => ({ ...Object.fromEntries(r.filter(([, m]) => m).map(([id, m]) => [id, String(Math.floor((m!.atributos.dex - 10) / 2))])), ...antes }));
-    });
+    // Uma ficha ou definição pode aparecer em vários participantes antigos. Consulta uma vez por referência.
+    const refs = new Map(candidatos.flatMap(c => c.ref && c.ref.tipo !== "npc" ? [[`${c.ref.tipo}:${c.ref.id}`, c.ref] as const] : []));
+    if (!refs.size) return;
+    void Promise.all([...refs].map(async ([chave, ref]) => {
+      try {
+        if (ref.tipo === "monstro") {
+          const monstro = await monstroPorId(ref.id);
+          return [chave, monstro ? Math.floor((monstro.atributos.dex - 10) / 2) : 0] as const;
+        }
+        const r = await fichas?.carregar(ref.id);
+        if (r?.ok && r.data) {
+          const { statistics2014 } = await import("./criador/regras-2014");
+          return [chave, statistics2014(r.data.ficha.draft).initiative] as const;
+        }
+      } catch { /* a entrada manual continua disponível se a ficha não puder ser lida */ }
+      return [chave, 0] as const;
+    })).then(r => { if (vivo) setAutomaticos(Object.fromEntries(r)); });
     return () => { vivo = false; };
-  }, [candidatos]);
-  const mod = (id: string) => { const n = Number(mods[id] ?? 0); return Number.isFinite(n) ? Math.trunc(n) : 0; };
+  }, [candidatos, fichas]);
+  const sugerido = (ref?: RefCombate) => {
+    if (!ref) return 0;
+    if (ref.tipo === "npc") {
+      const ficha = npcs.get(ref.id);
+      return ficha ? Math.floor((ficha.atributos.dex - 10) / 2) : 0;
+    }
+    return automaticos[`${ref.tipo}:${ref.id}`] ?? 0;
+  };
+  const mod = (id: string) => {
+    const n = Number(mods[id] ?? sugerido(candidatos.find(c => c.criaturaId === id)?.ref));
+    return Number.isFinite(n) ? Math.trunc(n) : 0;
+  };
   const rolar = (id: string) => { const r = rolarD20(mod(id)); setTotais(t => ({ ...t, [id]: String(r.total) })); setRolagens(t => ({ ...t, [id]: textoRolagem(r) })); };
   /** Criaturas iguais recebem o mesmo valor, sem deixar de ser criaturas separadas. */
-  const rolarPorGrupo = () => { const feitos = new Map<string, Rolagem>(); for (const c of candidatos) { const k = nomeSemNumero(c.nome), r = feitos.get(k) ?? rolarD20(mod(c.criaturaId)); feitos.set(k, r); setTotais(t => ({ ...t, [c.criaturaId]: String(r.total) })); setRolagens(t => ({ ...t, [c.criaturaId]: textoRolagem(r) })); } };
+  const rolarPorGrupo = () => { const feitos = new Map<string, Rolagem>(); for (const c of candidatos) { const bonus = mod(c.criaturaId), k = `${nomeSemNumero(c.nome)}:${bonus}`, r = feitos.get(k) ?? rolarD20(bonus); feitos.set(k, r); setTotais(t => ({ ...t, [c.criaturaId]: String(r.total) })); setRolagens(t => ({ ...t, [c.criaturaId]: textoRolagem(r) })); } };
   const confirmar = () => {
     const iniciativas = Object.fromEntries(candidatos.flatMap(c => { const t = (totais[c.criaturaId] ?? (c.iniciativa !== undefined ? String(c.iniciativa) : "")).trim(); return t && Number.isFinite(Number(t)) ? [[c.criaturaId, Number(t)] as const] : []; }));
     enviar({ ...enc, selecao: candidatos.map(c => c.criaturaId), iniciativas }); onFechar();
@@ -115,7 +144,7 @@ export function EnviarAIniciativa({ enc, ids, enviar, onFechar }: { enc: Encontr
         <div className="enc-envio-linha enc-envio-cabeca" aria-hidden="true"><span>Criatura</span><span>Mod.</span><span>Iniciativa</span><span>Rolar</span></div>
         <ul>{candidatos.map(c => <li key={c.criaturaId} className="enc-envio-linha">
           <span className="enc-envio-quem"><CriaturaIdentidade nome={c.nome} tipo={tipoDe(enc.participantes.find(p => p.id === c.participanteId)!)} referencia={c.ref} className="enc-criatura-info" detalhes={rolagens[c.criaturaId]}/></span>
-          <input type="number" inputMode="numeric" aria-label={`Modificador de ${c.nome}`} value={mods[c.criaturaId] ?? "0"} onChange={e => setMods({ ...mods, [c.criaturaId]: e.target.value })}/>
+          <input type="number" inputMode="numeric" aria-label={`Modificador de ${c.nome}`} value={mods[c.criaturaId] ?? String(sugerido(c.ref))} onChange={e => setMods({ ...mods, [c.criaturaId]: e.target.value })}/>
           <input type="number" inputMode="numeric" aria-label={`Iniciativa de ${c.nome}`} value={totais[c.criaturaId] ?? (c.iniciativa !== undefined ? String(c.iniciativa) : "")} placeholder="—" onChange={e => { setTotais({ ...totais, [c.criaturaId]: e.target.value }); setRolagens(({ [c.criaturaId]: _r, ...resto }) => resto); }}/>
           <button type="button" className="btn-secondary ini-icone" aria-label={`Rolar iniciativa de ${c.nome}`} title="Rolar" onClick={() => rolar(c.criaturaId)}><Dices size={14} aria-hidden="true"/></button>
         </li>)}</ul></div>}

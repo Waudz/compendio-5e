@@ -51,8 +51,8 @@ export function marcarEnviado(enc: Encontro, selecionado: Encontro): Encontro {
   for (const c of criaturasIniciais(enc)) if (!criaturas.some(x => x.id === c.id)) criaturas.push(c);
   for (const i of novas) {
     const k = criaturas.findIndex(c => c.id === i.criaturaId);
-    if (k >= 0) criaturas[k] = { ...criaturas[k], noCombate: true };
-    else criaturas.push({ id: i.criaturaId, participanteId: i.participanteId, nome: i.nome, ca: i.ca, notas: i.notas, ...(i.pvMax ? { pv: i.pv ?? i.pvMax, pvMax: i.pvMax } : {}), situacao: "viva", noCombate: true });
+    if (k >= 0) criaturas[k] = { ...criaturas[k], iniciativa: i.iniciativa ?? 0, noCombate: true };
+    else criaturas.push({ id: i.criaturaId, participanteId: i.participanteId, nome: i.nome, ca: i.ca, notas: i.notas, ...(i.pvMax ? { pv: i.pv ?? i.pvMax, pvMax: i.pvMax } : {}), situacao: "viva", iniciativa: i.iniciativa ?? 0, noCombate: true });
   }
   return normalizarLoot({ ...enc, estado: "em_combate", atual: { ...enc.atual, criaturas } });
 }

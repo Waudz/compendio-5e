@@ -124,7 +124,7 @@ export function IniciativaPanel() {
     const ok = aplicar(fn);
     if (ok && saiu.length) lojaEnc.aplicar(l => l.map(enc => {
       if (!saiu.some(c => c.encontro?.encontroId === enc.id)) return enc;
-      return sincronizarComCombate(sincronizarComCombate(enc, combate), proximo);
+      return sincronizarComCombate(sincronizarComCombate(enc, vivo ?? combate), comEstadoDasFichas(proximo, vit.ver, maximos));
     }));
     return ok;
   };

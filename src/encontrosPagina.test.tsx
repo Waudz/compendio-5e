@@ -11,7 +11,7 @@ import { EncontrosPanel } from "./Iniciativa";
 
 const base: Encontro = { id: "e1", nome: "Covil", participantes: [{ id: "p1", nome: "Goblin", quantidade: 2, pv: 7 }] };
 beforeEach(() => localStorage.clear());
-afterEach(() => cleanup());
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("domínio dos encontros", () => {
   it("edita só a cópia: valida valores, remove PV/CA com null e mantém a origem", () => {
@@ -86,6 +86,23 @@ describe("tela Encontros: lista e página", () => {
     fireEvent.change(within(screen.getByRole("dialog", { name: "Editar criatura Ogro" })).getByLabelText("PV"), { target: { value: "40" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar criatura" }));
     await waitFor(() => expect(guardado().participantes[0]).toMatchObject({ pv: 40, ref: { id: "ogre" } }));
+  });
+  it("usa o modificador do Bestiário uma vez na rolagem antes de enviar", async () => {
+    const enc: Encontro = { id: "e1", nome: "Covil", participantes: [
+      { id: "p1", nome: "Goblin", quantidade: 1, pv: 7, ref: { tipo: "monstro", id: "goblin" } },
+    ] };
+    localStorage.setItem(chaveEncontros("u1", "c1"), JSON.stringify([enc]));
+    render(<EncontrosPanel/>);
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir encontro Covil" }));
+    fireEvent.click(screen.getByRole("button", { name: "Iniciar encontro" }));
+    fireEvent.click(screen.getByRole("button", { name: "Iniciar com combate" }));
+    const envio = within(screen.getByRole("dialog", { name: "Enviar à Iniciativa" }));
+    await waitFor(() => expect((envio.getByLabelText("Modificador de Goblin") as HTMLInputElement).value).toBe("2"));
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    fireEvent.click(envio.getByRole("button", { name: "Rolar iniciativa de Goblin" }));
+    expect((envio.getByLabelText("Iniciativa de Goblin") as HTMLInputElement).value).toBe("13");
+    fireEvent.click(envio.getByRole("button", { name: "Enviar 1 ao combate" }));
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(chaveCombate("u1", "c1"))!).combatentes[0].iniciativa).toBe(13));
   });
   it("na página, envia só parte das criaturas para a Iniciativa e o encontro fica intacto", async () => {
     const enc: Encontro = { id: "e1", nome: "Covil", participantes: [{ id: "p1", nome: "Goblin 1", quantidade: 1, pv: 7 }, { id: "p2", nome: "Goblin 2", quantidade: 1, pv: 7 }, { id: "p3", nome: "Lobo", quantidade: 1, pv: 11 }] };
