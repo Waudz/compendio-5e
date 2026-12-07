@@ -1291,3 +1291,15 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .faixa-trilha .faixa-personagem { position: absolute; top: 0; left: 50%; width: var(--faixa-passo); translate: calc(-50% + var(--d) * var(--faixa-passo)) 0; transition: translate .32s ease, opacity .25s ease; }
 .faixa-trilha .faixa-personagem.volta { transition: opacity .25s ease; }
 @media (prefers-reduced-motion: reduce) { .faixa-trilha .faixa-personagem { transition: none; } }
+
+/* Encontros numa página só: situação e tesouro logo abaixo de cada criatura */
+.iniciativa .enc-criatura { flex-wrap: wrap; }
+.iniciativa .enc-loot-origem { flex: 0 0 100%; display: grid; gap: 8px; cursor: default; min-width: 0; }
+.enc-instancia { display: grid; gap: 6px; }
+.enc-instancia-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.enc-instancia-topo .barra-vida { width: 180px; }
+.enc-loot-origem .loot-andamento, .enc-loot-origem .loot-grupo { margin: 0; padding: 0; border: 0; }
+.enc-marca-origem { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.enc-distribuir-barra { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; margin: 8px 0; background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; }
+.loot-nome { display: grid; min-width: 0; }
+.enc-editar-tesouro > summary { cursor: pointer; color: var(--accent); font-size: 13px; padding: 6px 0; }

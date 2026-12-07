@@ -48,7 +48,7 @@ export function sincronizarComCombate(enc: Encontro, combate: EstadoCombate, enc
     const k = combate.combatentes.find(x => x.encontro?.encontroId === enc.id && x.encontro.criaturaId === c.id);
     if (!k) return base;
     const pvMax = k.pvMax ?? c.pvMax, pv = k.pv ?? c.pv;
-    return { ...base, iniciativa: k.iniciativa, condicoes: k.condicoes, ca: k.ca ?? c.ca, notas: k.notas ?? c.notas, ...(pvMax ? { pvMax } : {}), ...(pv !== undefined ? { pv } : {}), situacao: pvMax && pv === 0 ? "derrotada" : "viva", ...(encerrado ? {} : { noCombate: true as const }) };
+    return { ...base, nome: k.nome || c.nome, iniciativa: k.iniciativa, condicoes: k.condicoes, ca: k.ca ?? c.ca, notas: k.notas ?? c.notas, ...(pvMax ? { pvMax } : {}), ...(pv !== undefined ? { pv } : {}), situacao: pvMax && pv === 0 ? "derrotada" : "viva", ...(encerrado ? {} : { noCombate: true as const }) };
   });
   const novo: Encontro = { ...enc, atual: { ...enc.atual, criaturas } };
   if (estadoDe(enc) !== "em_combate" || criaturas.some(c => c.noCombate)) return novo;

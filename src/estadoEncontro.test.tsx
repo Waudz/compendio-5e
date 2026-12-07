@@ -134,7 +134,7 @@ describe("telas: fim do combate e página do encontro", () => {
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); expect(screen.queryByRole("menuitem", { name: "Restaurar original" })).toBeNull(); fireEvent.keyDown(document, { key: "Escape" });
     expect(within(pagina).queryByRole("button", { name: "Concluir encontro" })).toBeNull();
-    fireEvent.click(within(pagina).getByRole("button", { name: "Atualizar do combate" }));    // não há combate guardado: equivale a combate encerrado
+    fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Atualizar do combate" }));    // não há combate guardado: equivale a combate encerrado
     await waitFor(() => expect(lerEncontros(localStorage.getItem(chaveEncontros("u1", "c1")))[0].estado).toBe("em_andamento"));
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); expect(screen.getByRole("menuitem", { name: "Restaurar original" })).toBeTruthy();
   });

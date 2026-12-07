@@ -129,20 +129,18 @@ describe("tela: loot e recipientes", () => {
     await waitFor(() => expect(lido().participantes[0].loot).toMatchObject([{ nome: "Dente de lobo" }]));
     expect(lido().participantes[1].loot).toBeUndefined();
   });
-  it("andamento: marcar encontrado, coletar e distribuir parcialmente; restaurar e concluir avisam", async () => {
+  it("tesouro na própria página: distribuir parcialmente sem coleta manual; restaurar e concluir avisam", async () => {
     localStorage.setItem(chaveEncontros("u1", "c1"), JSON.stringify([iniciarSemCombate(base())]));
     render(<EncontrosPanel/>);
     fireEvent.click(await screen.findByRole("button", { name: "Abrir encontro Covil" }));
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
     const lido = () => lerEncontros(localStorage.getItem(chaveEncontros("u1", "c1")))[0];
-    const and = within(within(pagina).getByRole("group", { name: "Andamento do tesouro" }));
-    const bau = within(and.getByText(/^Baú trancado/).closest("section")!);
-    fireEvent.click(bau.getAllByRole("button", { name: /Marcar encontrado/ })[0]);
-    await waitFor(() => expect(linha(lido(), "r:r1|b1").encontrado).toBe(true));
+    expect(within(pagina).queryByText("Andamento do tesouro")).toBeNull();
+    const bau = within(within(pagina).getByRole("region", { name: "Tesouro de Baú trancado" }));
+    expect(bau.queryByRole("button", { name: /Coletar|Marcar encontrado/ })).toBeNull();   // não há coleta manual
     fireEvent.change(bau.getAllByLabelText("Quantidade a mover de Poção de cura")[0], { target: { value: "1" } });
-    fireEvent.click(bau.getByRole("button", { name: "Coletar Poção de cura" })); await waitFor(() => expect(linha(lido(), "r:r1|b1").coletada).toBe(1));
-    fireEvent.click(bau.getByRole("button", { name: "Distribuir Poção de cura" })); await waitFor(() => expect(linha(lido(), "r:r1|b1").distribuida).toBe(1));
-    expect(bau.getByText(/coletado 1\/2 · distribuído 1\/2/)).toBeTruthy();
+    fireEvent.click(bau.getByRole("button", { name: "Distribuir Poção de cura" })); await waitFor(() => expect(linha(lido(), "r:r1|b1")).toMatchObject({ coletada: 1, distribuida: 1 }));
+    expect(bau.getByText(/Parcialmente distribuído · restam 1/)).toBeTruthy();
     const confirma = vi.spyOn(window, "confirm").mockReturnValue(false);
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Restaurar original" }));
     expect(confirma.mock.calls[0][0]).toMatch(/continuam com os personagens/); expect(lido().estado).toBe("em_andamento");

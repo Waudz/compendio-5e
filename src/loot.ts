@@ -46,6 +46,15 @@ export function estadoLoot(l: LinhaLoot): EstadoLoot {
   if (l.coletada > 0 || l.distribuida > 0) return "coletado";
   return l.encontrado ? "encontrado" : "disponivel";
 }
+/** O que a tela mostra: o mestre só precisa saber se ainda há o que entregar. */
+export const situacaoDaEntrega = (l: LinhaLoot): "Disponível" | "Parcialmente distribuído" | "Distribuído" => (l.distribuida >= l.quantidade ? "Distribuído" : l.distribuida > 0 ? "Parcialmente distribuído" : "Disponível");
+/** Registro manual de entrega (sem servidor): a coleta é feita junto, nunca como etapa à parte. */
+export function registrarEntrega<E extends FonteLoot>(enc: E, id: string, quantidade: number): E {
+  const l = enc.atual?.loot?.find(x => x.id === id);
+  if (!l) return enc;
+  const falta = quantidade - (l.coletada - l.distribuida);
+  return ajustarDistribuicao(falta > 0 ? ajustarColeta(enc, id, falta) : enc, id, quantidade);
+}
 export const textoLoot = (i: { nome: string; quantidade: number; moeda?: Moeda }) => (i.moeda ? `${i.quantidade} ${ROTULO_MOEDA[i.moeda]}` : `${i.quantidade}× ${i.nome}`);
 
 /** Valida um item novo: nome obrigatório (ou moeda), quantidade 1..9999. Devolve undefined se inválido. */

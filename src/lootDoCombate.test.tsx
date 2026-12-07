@@ -29,7 +29,7 @@ const linhaDe = (nome: RegExp) => within(screen.getAllByRole("listitem").find(li
 
 beforeEach(() => { distribuirLoot.mockClear(); distribuirLote.mockClear(); });
 const abrirDistribuicao = (...nomes: RegExp[]) => {
-  if (!screen.queryByRole("group", { name: "Andamento do tesouro" })) fireEvent.click(screen.getByRole("button", { name: /Tesouro do combate/ }));
+  if (!screen.queryByRole("group", { name: "Tesouro" })) fireEvent.click(screen.getByRole("button", { name: /Tesouro do combate/ }));
   const entrar = screen.queryByRole("button", { name: "Selecionar itens" });
   if (entrar) fireEvent.click(entrar);
   for (const n of nomes) fireEvent.click(linhaDe(n).getByRole("checkbox"));
@@ -97,7 +97,7 @@ describe("loot na Iniciativa", () => {
   it("o que já foi para um inventário não pode ser desfeito pelo registro; sem nuvem, vale o registro manual", () => {
     const { unmount } = render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
     fireEvent.click(screen.getByRole("button", { name: /Tesouro do combate/ }));
-    expect((linhaDe(/Corda/).getByRole("button", { name: /Desfazer distribuição/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(linhaDe(/Corda/).queryByRole("button", { name: /Desfazer distribuição/ })).toBeNull();
     unmount();
     render(<LootDoCombate encontros={[encontro]} salvar={() => {}}/>);
     fireEvent.click(screen.getByRole("button", { name: /Tesouro do combate/ }));

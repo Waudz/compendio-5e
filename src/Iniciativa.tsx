@@ -28,6 +28,9 @@ export { NuvemContext, type ApisNuvem, type VisualizacaoCombate, chaveVisualizac
 export { EncontrosPanel } from "./Encontros";
 // ---------------------------------------------------------------- Iniciativa
 /** Combate: mesmo contrato nos dois modos. `aplicar` recebe uma função sobre o estado mais recente. */
+/** Compara o conteúdo, sem depender da ordem das chaves (o que é lido do servidor vem reordenado). */
+const mesmoConteudo = (a: unknown, b: unknown) => estavel(a) === estavel(b);
+const estavel = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([p], [q]) => p.localeCompare(q))) : x));
 function useLojaCombate(userId: string | null, campaignId: string | null, podeGerenciar: boolean, nuvem: ApisNuvem | null) {
   const ativo = !!(userId && campaignId && podeGerenciar);
   const local = useArmazenado<EstadoCombate>(ativo && !nuvem ? chaveCombate(userId!, campaignId!) : null, lerCombate);
@@ -79,6 +82,13 @@ export function IniciativaPanel() {
     setVisualizacao(proxima);
     if (userId) try { localStorage.setItem(chaveVisualizacaoCombate(userId), proxima); } catch { /* preferência em memória */ }
   };
+  // o encontro acompanha o combate sozinho (PV, condições, derrotados, nome e iniciativa): uma só verdade, sem botão de atualizar
+  useEffect(() => {
+    if (estado.status !== "pronto" || encontros.status !== "pronto") return;
+    const combate = estado.valor, noCombate = new Set(combate.combatentes.flatMap(c => (c.encontro ? [c.encontro.encontroId] : [])));
+    const mudados = new Map(encontros.valor.flatMap(e => { if (!noCombate.has(e.id)) return []; const n = sincronizarComCombate(e, combate); return mesmoConteudo(n, e) ? [] : [[e.id, n] as const]; }));
+    if (mudados.size) lojaEnc.aplicar(l => l.map(x => (mudados.has(x.id) ? sincronizarComCombate(x, combate) : x)));
+  }, [estado, encontros]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!userId || !campaignId) return <SemCampanha titulo="Iniciativa"/>;
   if (!podeGerenciar) return <AcessoRestrito titulo="Iniciativa"/>;
   const combate = estado.status === "pronto" ? estado.valor : null;
