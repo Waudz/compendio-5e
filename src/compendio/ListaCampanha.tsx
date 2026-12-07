@@ -1,3 +1,4 @@
+import {compararPersonagens} from '../ordemPersonagens';
 import {OrigemAbaContext} from '../abrirEmAba';
 import { registroSpec } from "./navegacao";
 import {useContext,useEffect,useMemo,useState} from 'react';
@@ -35,7 +36,7 @@ export function ListaCampanha({category,onBack,onOpenContent}:{category:string;o
  useEffect(()=>{cache.set(key,{query,view,order,filter,limit,saber,liberacao});},[key,query,view,order,filter,limit,saber,liberacao]);
  const available=data.rows.filter(r=>category==='personagens'?['npc','character'].includes(r.category):category==='descobertas'?['discovery','item'].includes(r.category)&&r.entry?.registered!==false:r.category===categories[category]);
  const filters:readonly string[]=category==='personagens'?['Todos','Aventureiros','NPCs']:category==='descobertas'?FILTROS_DESCOBERTA:['Todos',...new Set(available.map(r=>r.filter).filter((x):x is string=>!!x))];
- const shown=pesquisarLinhas(available,query).filter(r=>(filter===filters[0]||filter==='Todos'||r.filter===filter)&&(!filtraSaber||passaNoConhecimento(saber,r.entry,r.category))&&(!filtraLiberacao||liberacao==='todos'||!!r.entry?.visible===(liberacao==='liberados'))).sort((a,b)=>a.title.localeCompare(b.title,'pt-BR')*(order==='inverso'?-1:1));
+ const shown=pesquisarLinhas(available,query).filter(r=>(filter===filters[0]||filter==='Todos'||r.filter===filter)&&(!filtraSaber||passaNoConhecimento(saber,r.entry,r.category))&&(!filtraLiberacao||liberacao==='todos'||!!r.entry?.visible===(liberacao==='liberados'))).sort((a,b)=>compararPersonagens({nome:a.title,meu:a.category==='character'&&a.pc?.meu},{nome:b.title,meu:b.category==='character'&&b.pc?.meu},order==='inverso'));
  const descobertas=category==='descobertas',mestre=active?.role==='mestre'&&!previa;
  // a posse vem dos inventários e é consultada só para os objetos mostrados
  const posses=usePosses(descobertas?shown.slice(0,limit).filter(r=>r.entry&&temPosse(r.entry)).map(r=>r.id):[]);

@@ -1,6 +1,7 @@
 // Visão única dos personagens da campanha para quem está olhando: junta, pelo MESMO id, a linha pública/perfil (`notes`) e a ficha privada
 // (`character_sheets`). Não cria nem copia registros. Quem pode ler o quê é decidido pelo banco (RLS): `registros.list` só devolve o que o
 // usuário lê (publicados e os próprios) e `fichas.listar` só as fichas legíveis (as próprias; todas as da campanha para o mestre).
+import { compararPersonagens } from "./ordemPersonagens";
 import { apresentarNome } from "./rules/nome-exibicao";
 import type { CapaApi } from "./capa";
 import type { Situacao } from "./cicloPersonagem";
@@ -78,7 +79,7 @@ export function fonteAventureirosDoInicio(registros: RegistrosApi, capa: CapaApi
         const nota = rotuloPrivacidade(p, souMestre);
         return { id: p.id, nome: p.nome, ...(p.situacao !== "ativo" ? { situacao: p.situacao } : {}), ...(p.meu ? { meu: true } : {}), ...(p.alcunha ? { alcunha: p.alcunha } : {}), ...(p.busca ? { busca: p.busca } : {}), classe: p.classe, nivel: p.nivel, retratoUrl, ...(nota ? { nota } : {}) };
       }));
-      return { ok: true as const, data: lista };
+      return { ok: true as const, data: lista.sort(compararPersonagens) };
   };
   return { listar: campaignId => ler(campaignId, true), listarTodos: campaignId => ler(campaignId, false) };
 }

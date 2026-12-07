@@ -1,3 +1,4 @@
+import { compararPersonagens } from "./ordemPersonagens";
 import { apresentarNome, nomeDoRegistro } from "./rules/nome-exibicao";
 import { EstadoNoCartao } from "./npc/EstadoNoCartao";
 import { useFichasComNpcs, useVidas } from "./npc/estado";
@@ -176,7 +177,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const termos = normalizar(pesquisa).split(/\s+/).filter(Boolean);
   const comEstado = (l: LinhaDePersonagem): LinhaDePersonagem => ({ ...l, estado: <EstadoNoCartao vital={vit.ver(l.id)} maximo={maximos.get(l.id)} vitalidade={vidas.estadoDe(l.id)}/> });
   const linhas = universo.map(comEstado).filter(l => (situacao === "todos" || l.situacaoDaLinha === situacao) && termos.every(t => l.busca.includes(t)))
-    .sort((a, b) => a.title.localeCompare(b.title, "pt-BR") * (ordem === "inverso" ? -1 : 1));
+    .sort((a, b) => compararPersonagens({ nome: a.title, meu: !a.npc && a.personagem?.meu }, { nome: b.title, meu: !b.npc && b.personagem?.meu }, ordem === "inverso"));
   const mostraSecoes = mestre && !somenteMeus;
   const vazio = !!dados && universo.length === 0;
   // elegível: quem o usuário pode gerenciar E está visível com os filtros e a pesquisa atuais
