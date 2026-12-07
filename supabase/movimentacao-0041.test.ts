@@ -5,7 +5,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {beforeAll,afterAll,it,expect} from 'vitest';
 import {storageStub} from './stub-storage';
 import {alterarPv, combateVazio, enviarParaCombate, lerEncontros, type Encontro} from '../src/combate';
-import {marcarEnviado, normalizarLoot, sincronizarComCombate} from '../src/estadoEncontro';
+import {marcarEnviado, sincronizarComCombate} from '../src/estadoEncontro';
 import {restante} from '../src/loot';
 const stub = `
 create role anon nologin; create role authenticated nologin;
@@ -138,7 +138,7 @@ it('encontro com cinco goblins, NPC e baú persistente distribui itens e moedas 
  const a=await criarNpc('Nara');
  const b=await criarNpc('Rui');
  const bau=await rpc(master,'codex_storage_save',campanha,null,guia,'Baú','deposito',null) as string;
- await rpc(master,'codex_storage_content',campanha,bau,1,JSON.stringify([{id:'corda',itemId:'rope-hempen-50-feet',quantity:3}]),JSON.stringify({gp:9}),'{}');
+ await rpc(master,'codex_storage_content',campanha,bau,1,JSON.stringify([{id:'corda',itemId:'rope-hempen-50-feet',quantity:3,customName:'Corda azul'}]),JSON.stringify({gp:9}),'{}');
  const original:Encontro={
   id:'covil',nome:'Covil',
   participantes:[...Array.from({length:5},(_,i)=>({
@@ -167,31 +167,34 @@ it('encontro com cinco goblins, NPC e baú persistente distribui itens e moedas 
  const invDaCampanha=(id:string)=>rpc(master,'codex_holder',campanha,id) as Promise<Inv>;
  expect(await invDaCampanha(a)).toMatchObject({items:[{itemId:'shortsword',quantity:1}],coins:{gp:3}});
 
- // Contrato vigente do recipiente legado: o banco retira do baú, e o cliente materializa o prêmio no estado atual.
- await rpc(master,'codex_storage_loot_collect_batch',campanha,bau,JSON.stringify([
-  {item:'corda',quantity:2,operation:op(43),name:'Corda'},
-  {coin:'gp',quantity:4,operation:op(44),name:'Ouro do baú'},
- ]),enc.id,(await linha()).version);
- const materializado=normalizarLoot(await ler()), aposRetirada=(await linha()).version;
- await como(master,()=>db.query('update public.campaign_encounters set state=$2,version=$3 where campaign_id=$1 and version=$4',
-  [campanha,gravar(materializado),aposRetirada+1,aposRetirada]));
  const loteDeOrigens=[
   entrada('c:g2#1|espada',b,1,45),entrada('c:g2#1|ouro',a,2,46),
   entrada('g|geral',a,4,47),entrada('g|geral',b,5,48),
-  entrada(`g|${op(43)}`,b,1,49),entrada(`g|${op(44)}`,b,3,50),
+  {...entrada('',b,1,49),storage:bau,item:'corda',name:'Corda'},
+  {...entrada('',b,3,50),storage:bau,coin:'gp',name:'Ouro do baú'},
  ];
- await entregar(loteDeOrigens,aposRetirada+1);
- await entregar(loteDeOrigens,aposRetirada+1);
+ const versao=(await linha()).version;
+ const semVinculo=await rpc(master,'codex_storage_save',campanha,null,null,'Baú sem vínculo','deposito',null) as string;
+ const distribuir=(quem:string, entradas:unknown[])=>rpc(quem,'codex_encounter_distribute',campanha,enc.id,JSON.stringify(entradas),versao,op(51));
+ await expect(distribuir(player,loteDeOrigens)).rejects.toThrow(/sem_permissao/);
+ await expect(distribuir(master,[{...entrada('',a,1,52),storage:semVinculo,coin:'gp'}])).rejects.toThrow(/deposito_indisponivel/);
+ await expect(distribuir(master,[...loteDeOrigens,{...entrada('',a,90,52),storage:bau,coin:'gp'}])).rejects.toThrow(/moedas_insuficientes/);
+ expect((await invDaCampanha(a)).coins.gp).toBe(3);
+ expect((await invDaCampanha(bau)).coins.gp).toBe(9);
+ await distribuir(master,loteDeOrigens);
+ await distribuir(master,loteDeOrigens);
  expect((await invDaCampanha(a)).coins.gp).toBe(9);
- expect(await invDaCampanha(b)).toMatchObject({items:[{itemId:'shortsword',quantity:1},{itemId:'rope-hempen-50-feet',quantity:1}],coins:{gp:8}});
- expect(await invDaCampanha(bau)).toMatchObject({items:[{id:'corda',quantity:1}],coins:{gp:5}});
+ expect(await invDaCampanha(b)).toMatchObject({items:[{itemId:'shortsword',quantity:1},{itemId:'rope-hempen-50-feet',quantity:1,customName:'Corda azul'}],coins:{gp:8}});
+ expect(await invDaCampanha(bau)).toMatchObject({items:[{id:'corda',quantity:2}],coins:{gp:6}});
  expect((await invDaCampanha(guia)).items).toEqual([]);
  const depois=await ler();
  const linhaLoot=(id:string)=>depois.atual!.loot!.find(l=>l.id===id)!;
  expect(restante(linhaLoot('c:g1#1|ouro'))).toBe(2);
  expect(restante(linhaLoot('c:g2#1|ouro'))).toBe(3);
  expect(linhaLoot('g|geral')).toMatchObject({quantidade:10,distribuida:9,entregue:9});
- expect(restante(linhaLoot(`g|${op(43)}`))).toBe(1);
+ expect(depois.recompensas).toEqual(original.recompensas);
+ expect(depois.atual?.distribuicoes).toEqual([op(51)]);
+ expect(linhaLoot(`s:${bau}|${op(49)}`)).toMatchObject({entregue:1,origem:{tipo:'recompensa',armazenamentoId:bau}});
  const encerrado=sincronizarComCombate(depois,feridos,true);
  expect(encerrado).toMatchObject({estado:'em_andamento',participantes:original.participantes,armazenamentos:[bau]});
  expect(encerrado.atual!.criaturas.every(c=>!c.noCombate)).toBe(true);

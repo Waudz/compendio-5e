@@ -3,11 +3,12 @@
 import { ClipboardList, Pencil, Undo2 } from "lucide-react";
 import { LinhaDeInventario } from "./itens/CartaoDoExemplar";
 import { ImagemDoTesouro } from "./itens/ImagemDoExemplar";
+import { RecipientesNoEncontro, useRecipientesVinculados } from "./RecipientesNoEncontro";
 import { InventarioNpc } from "./npc/InventarioNpc";
 import { Modal } from "./ui/Modal";
 import { useState } from "react";
 import type { Encontro } from "./combate";
-import { nomeDaOrigem } from "./tesouroDoEncontro";
+import { chaveDaOrigem, nomeDaOrigem } from "./tesouroDoEncontro";
 import { LootEditor } from "./LootEditor";
 import { Quantidade } from "./itens/Entrega";
 import { useEntregaDeLoot, type ColetaDoEncontro as Coleta } from "./compendio/lootDeDescobertas";
@@ -50,9 +51,9 @@ export function AndamentoLoot({ enc, salvar, coleta, filtro, semTitulo, distribu
   const nomeDe = (l: LinhaLoot) => (l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome);
   const grupos = new Map<string, { titulo: string; linhas: LinhaLoot[] }>();
   for (const l of linhas) {
-    const chave = l.origem.tipo === "criatura" ? `c${l.origem.criaturaId}` : l.origem.tipo === "recipiente" ? `r${l.origem.recipienteId}` : "g";
-    const titulo = l.origem.tipo === "criatura" ? `Tesouro de ${enc.atual?.criaturas.find(c => c.id === (l.origem as { criaturaId: string }).criaturaId)?.nome ?? "criatura"}`
-      : l.origem.tipo === "recipiente" ? (enc.recipientes?.find(r => r.id === (l.origem as { recipienteId: string }).recipienteId)?.nome ?? "Recipiente removido") : "Tesouro geral";
+    const chave = chaveDaOrigem(l);
+    const nome = nomeDaOrigem(enc, l);
+    const titulo = l.origem.tipo === "criatura" ? `Tesouro de ${nome}` : nome;
     (grupos.get(chave) ?? grupos.set(chave, { titulo, linhas: [] }).get(chave)!).linhas.push(l);
   }
   if (!grupos.size) return configuracao ? <LootEditor rotulo={configuracao.rotulo} itens={configuracao.itens} onChange={configuracao.editar}/> : null;
@@ -84,7 +85,7 @@ export const npcsDoEncontro = (enc: Encontro) => [...new Map(enc.participantes.f
 /** Loot durante o combate: os mesmos componentes da página do encontro, sem sair da Iniciativa. */
 export function LootDoCombate({ encontros, salvar, coleta }: { encontros: readonly Encontro[]; salvar: (e: Encontro) => void; coleta?: Coleta }) {
   const [aberto, setAberto] = useState(false);
-  const comLoot = encontros.filter(e => (e.atual?.loot?.length ?? 0) > 0 || npcsDoEncontro(e).length > 0);
+  const comLoot = encontros.filter(e => (e.atual?.loot?.length ?? 0) > 0 || npcsDoEncontro(e).length > 0 || (e.armazenamentos?.length ?? 0) > 0);
   if (!comLoot.length) return null;
   // o que uma criatura viva carrega ainda não é tesouro encontrado
   const pendentes = comLoot.reduce((n, e) => n + (e.atual?.loot ?? []).filter(l => restante(l) > 0 && !(l.origem.tipo === "criatura" && e.atual!.criaturas.some(c => c.id === (l.origem as { criaturaId: string }).criaturaId && c.situacao === "viva"))).length, 0);
@@ -94,10 +95,16 @@ export function LootDoCombate({ encontros, salvar, coleta }: { encontros: readon
       <h4>{enc.nome}</h4>
       {coleta && npcsDoEncontro(enc).map(p => <section key={p.ref!.id} aria-label={p.nome}><h5>Inventário de {p.nome}</h5><InventarioNpc noteId={p.ref!.id} nome={p.nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>)}
       <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta}/>
+      {enc.armazenamentos?.length ? <RecipientesNoCombate enc={enc} salvar={salvar} coleta={coleta}/> : null}
     </section>)}
   </section>;
 }
 
+
+function RecipientesNoCombate({ enc, salvar, coleta }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta }) {
+  const dados = useRecipientesVinculados(enc);
+  return <RecipientesNoEncontro enc={enc} salvar={salvar} coleta={coleta} dados={dados}/>;
+}
 
 /** Loot de uma criatura, direto da Iniciativa: consultar, coletar, distribuir e entregar mesmo com a criatura viva. O loot é da instância, não do Bestiário. */
 export function LootDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta, onFechar }: { enc: Encontro; criaturaId: string; nome: string; npcId?: string; salvar: (e: Encontro) => void; coleta?: Coleta; onFechar: () => void }) {

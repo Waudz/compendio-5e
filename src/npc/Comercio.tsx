@@ -38,7 +38,7 @@ export type Negocio = { de: string; para: string; item: string; quantidade: numb
 /** Venda, compra ou transferência de várias linhas entre dois guardadores (0041). Sem `pagar`, só os itens mudam de mãos. */
 export type LoteDeNegocio = { de: string; para: string; pagar: boolean; linhas: { item: string; quantidade: number; preco: Preco | null }[] };
 /** Uma entrega de loot: linha do encontro, destinatário, quantidade e a máscara de identificação já decidida. */
-export type EntradaDeLoot = { linhaId: string; destino: string; quantidade: number; mask: import("./../compendio/conhecimento").Mascara | null; operacao: string };
+export type EntradaDeLoot = { linhaId: string; destino: string; quantidade: number; mask: import("./../compendio/conhecimento").Mascara | null; operacao: string; origemPersistente?: { id: string; item?: string; moeda?: string; nome: string } };
 export type EntradaDeColeta = { item?: string; moeda?: string; quantidade: number; operacao: string; nome: string };
 /** Comércio = estoque à venda; recipiente = guarda itens e moedas sem finalidade comercial. Os nomes internos (`estoque`, `deposito`) não mudam. */
 export type Finalidade = Deposito["kind"];

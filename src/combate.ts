@@ -17,7 +17,7 @@ export type EstadoEncontro = "preparado" | "em_andamento" | "em_combate" | "conc
 /** Uma criatura concreta (instância) do estado atual. `id` é estável (`<participanteId>#<n>`) e é o que o combate referencia. */
 export type CriaturaAtual = { id: string; participanteId: string; nome: string; pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; situacao: "viva" | "derrotada"; noCombate?: boolean };
 /** Estado atual (jogo em andamento), separado da configuração original (`participantes`). A entrega de loot/recipientes acrescenta aqui os campos de itens. */
-export type SituacaoAtual = { criaturas: CriaturaAtual[]; loot?: LinhaLoot[] };
+export type SituacaoAtual = { criaturas: CriaturaAtual[]; loot?: LinhaLoot[]; distribuicoes?: string[] };
 /** Configuração original = nome, descrição e `participantes`; estado atual = `estado` e `atual`. Jogar nunca altera a configuração original. */
 export type Encontro = { id: string; nome: string; descricao?: string; participantes: ParticipanteEncontro[]; recompensas?: ItemLoot[]; recipientes?: Recipiente[]; /** Recipientes cadastrados no Compêndio (ids de `codex_storages`): só a referência fica aqui, o conteúdo continua no recipiente original. */ armazenamentos?: string[]; estado?: EstadoEncontro; atual?: SituacaoAtual; selecao?: string[]; /** Só no envio à Iniciativa (nunca gravado): iniciativa escolhida de cada criatura, por id. */ iniciativas?: Record<string, number> };
 
@@ -296,7 +296,8 @@ function lerAtual(v: unknown): SituacaoAtual | undefined {
   });
   if (new Set(criaturas.map(c => c.id)).size !== criaturas.length) throw new Error("criaturas repetidas");
   const loot = lerLinhasLoot(v.loot);
-  return { criaturas, ...(loot ? { loot } : {}) };
+  const distribuicoes = Array.isArray(v.distribuicoes) ? v.distribuicoes.filter((id): id is string => typeof id === "string" && /^[0-9a-f-]{36}$/.test(id)) : [];
+  return { criaturas, ...(loot ? { loot } : {}), ...(distribuicoes.length ? { distribuicoes } : {}) };
 }
 /** Ids de recipientes do Compêndio ligados ao encontro: só texto curto e sem repetição. */
 const lerArmazenamentos = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && x.length > 0 && x.length <= 64))].slice(0, 30) : []);

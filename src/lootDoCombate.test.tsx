@@ -5,9 +5,18 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 
 const distribuirLoot = vi.fn(async (..._a: unknown[]) => ({ encounterVersion: 8 }));
 const distribuirLote = vi.fn(async (..._a: unknown[]) => ({ encounterVersion: 12 }));
+const distribuirOrigens = vi.fn(async (..._a: unknown[]) => ({ encounterVersion: 16 }));
+const bauId = "00000000-0000-4000-8000-000000000089";
+const estoqueDoBau = { id: bauId, name: "Baú vinculado", kind: "deposito", noteId: null, locationId: null,
+  items: [{ id: "corda", itemId: "rope-hempen-50-feet", customName: "Corda de cânhamo", quantity: 2 }], coins: { gp: 4 }, prices: {}, version: 1 };
+
+const apiDoTeste = {
+  distribuirLoot, distribuirLote, distribuirOrigens, movimentacao: async () => true, holders: async () => [],
+  armazenamentos: async () => true, distribuirRecipientes: async () => true, todosOsDepositos: async () => [estoqueDoBau],
+};
 vi.mock("./compendio/conhecimento", async original => ({
   ...(await original<typeof import("./compendio/conhecimento")>()),
-  useCodexApi: () => ({ distribuirLoot, distribuirLote, movimentacao: async () => true, holders: async () => [] }),
+  useCodexApi: () => apiDoTeste,
   useConhecimento: () => ({ items: [{ id: "d1", category: "discovery", title: "Carta lacrada", visible: false, revealed: [], fields: { type: "Carta" } }] }),
 }));
 vi.mock("./compendio/consulta", async original => ({ ...(await original<typeof import("./compendio/consulta")>()), useIdentidades: () => ({ items: [{ id: "darius", nome: "Darius" }, { id: "lydia", nome: "Lydia" }] }) }));
@@ -30,7 +39,7 @@ const encontro: Encontro = { id: "e1", nome: "Emboscada", participantes: [], atu
 const coleta = { pronto: true, versao: () => 7, reler: vi.fn() };
 const linhaDe = (nome: RegExp) => within(screen.getByRole("listitem", { name: nome }));
 
-beforeEach(() => { distribuirLoot.mockClear(); distribuirLote.mockClear(); });
+beforeEach(() => { distribuirLoot.mockClear(); distribuirLote.mockClear(); distribuirOrigens.mockClear(); });
 const abrirDistribuicao = (...nomes: RegExp[]) => {
   if (!screen.queryByRole("group", { name: "Tesouro" })) fireEvent.click(screen.getByRole("button", { name: /Tesouro do combate/ }));
   const entrar = screen.queryByRole("button", { name: "Selecionar itens" });
@@ -149,4 +158,29 @@ it("distribui a instância derrotada e permite selecionar explicitamente o tesou
   const coletivo = within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));
   expect(coletivo.getByText(/disponível · Goblin 5/)).toBeTruthy();
   expect(coletivo.getByRole("region", { name: "Moedas" })).toBeTruthy();
+});
+
+it("seleciona o recipiente vinculado e o tesouro geral na mesma distribuição direta", async () => {
+  const enc: Encontro = { id: "covil", nome: "Covil", participantes: [], armazenamentos: [bauId],
+    atual: { criaturas: [], loot: [linha("Tocha", { itemId: "torch", quantidade: 5 })] } };
+  const noop = () => {};
+  render(<EncontroPagina enc={enc} coleta={coleta} salvar={noop} voltar={noop} enviar={noop} sincronizar={noop}
+    duplicarAtual={noop} duplicar={noop} excluir={noop}/>);
+  fireEvent.click(screen.getByRole("button", { name: /^Distribuir tesouro$/ }));
+  fireEvent.click(await screen.findByRole("checkbox", { name: "Distribuir o tesouro de Baú vinculado" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Distribuir o tesouro de tesouro geral" }));
+  expect(screen.queryByRole("button", { name: /^Coletar / })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Continuar (3)" }));
+  const janela = within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));
+  expect(janela.getByText(/disponíveis · Baú vinculado/)).toBeTruthy();
+  fireEvent.change(janela.getByLabelText("Destinatário geral"), { target: { value: "lydia" } });
+  fireEvent.change(janela.getByLabelText("Destinatário de Tocha"), { target: { value: "darius" } });
+  fireEvent.click(janela.getByRole("button", { name: "Confirmar distribuição" }));
+  await waitFor(() => expect(distribuirOrigens).toHaveBeenCalledTimes(1));
+  expect(distribuirLote).not.toHaveBeenCalled();
+  expect(distribuirOrigens.mock.calls[0][1]).toMatchObject({ entradas: expect.arrayContaining([
+    expect.objectContaining({ linhaId: "Tocha", destino: "darius" }),
+    expect.objectContaining({ origemPersistente: expect.objectContaining({ id: bauId, item: "corda" }), destino: "lydia" }),
+    expect.objectContaining({ origemPersistente: expect.objectContaining({ id: bauId, moeda: "gp" }), destino: "darius" }),
+  ]) });
 });

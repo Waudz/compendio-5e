@@ -16,4 +16,4 @@ export function ImagemDoExemplar({ itemId, baseItemId, imageId }: { itemId: stri
   return <span className="item-imagem">{url && falhou !== url ? <img src={url} alt="" loading="lazy" onError={() => setFalhou(url)}/> : <Icone aria-hidden="true"/>}</span>;
 }
 
-export const ImagemDoTesouro = ({ linha: l }: { linha: Pick<LinhaLoot, "itemId" | "baseItemId" | "descobertaId" | "moeda"> }) => l.itemId && !l.descobertaId ? <ImagemDoExemplar itemId={l.itemId} baseItemId={l.baseItemId}/> : <span className="item-imagem" aria-hidden="true">{l.descobertaId ? <ScrollText aria-hidden="true"/> : l.moeda ? <Coins aria-hidden="true"/> : <Package aria-hidden="true"/>}</span>;
+export const ImagemDoTesouro = ({ linha: l }: { linha: Pick<LinhaLoot, "itemId" | "baseItemId" | "descobertaId" | "moeda" | "imageId"> }) => l.itemId && !l.descobertaId ? <ImagemDoExemplar itemId={l.itemId} baseItemId={l.baseItemId} imageId={l.imageId}/> : <span className="item-imagem" aria-hidden="true">{l.descobertaId ? <ScrollText aria-hidden="true"/> : l.moeda ? <Coins aria-hidden="true"/> : <Package aria-hidden="true"/>}</span>;

@@ -1304,6 +1304,9 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 @container ini (max-width: 420px) {
   .tesouro-itens.lista .item-cartao { grid-template-areas: "nome" "dados" "rodape"; grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 700px) {
+  .modal-caixa .tesouro-itens.lista .item-cartao { grid-template-areas: "nome" "dados" "rodape"; grid-template-columns: minmax(0, 1fr); }
+}
 .enc-loot-origem .loot-andamento, .enc-loot-origem .loot-grupo { margin: 0; padding: 0; border: 0; }
 .enc-marca-origem { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .enc-distribuir-barra { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; margin: 8px 0; background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; }
