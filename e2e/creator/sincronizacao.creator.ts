@@ -19,9 +19,9 @@ async function abrir(page: Page, papel: 'mestre' | 'jogador') {
   await page.goto(`?demo=${papel}&fichas=1&nuvem=1`);
   await expect(page.getByRole('heading', { name: campaignName, exact: true })).toBeVisible();
 }
-async function semear(page: Page) {
+async function semear(page: Page, itensExtras: unknown[] = []) {
   const fichas = [
-    { id: 'pj-lydia', campaignId: CAMPANHA, ownerId: 'demo-jogador', revision: 1, updatedAt: '2026-11-26T10:00:00Z', draft: ficha('pj-lydia', 'Lydia Sync', [{ id: 'p', itemId: 'potion-of-healing-common', quantity: 2, equipped: false, origin: 'acquired' }, { id: 'f', itemId: 'arrow', quantity: 20, equipped: false, origin: 'acquired' }]) },
+    { id: 'pj-lydia', campaignId: CAMPANHA, ownerId: 'demo-jogador', revision: 1, updatedAt: '2026-11-26T10:00:00Z', draft: ficha('pj-lydia', 'Lydia Sync', [{ id: 'p', itemId: 'potion-of-healing-common', quantity: 2, equipped: false, origin: 'acquired' }, { id: 'f', itemId: 'arrow', quantity: 20, equipped: false, origin: 'acquired' }, ...itensExtras]) },
     { id: 'pj-toran', campaignId: CAMPANHA, ownerId: 'demo-jogador', revision: 1, updatedAt: '2026-11-26T10:00:00Z', draft: ficha('pj-toran', 'Toran Sync') },
   ];
   await abrir(page, 'jogador');
@@ -39,6 +39,30 @@ async function abrirFicha(page: Page) {
   await expect(page.getByTestId('ficha-guiada-leitura')).toBeVisible();
 }
 const guardada = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('demo:fichas:v1')!).fichas[0] as { revision: number; draft: { currentHp: number; temporaryHp: number; play?: { condicoes?: string[] } } });
+
+test('jogador abre a ficha própria pelo Início e pelo Compêndio com itens personalizados e não identificados', async ({ page }) => {
+  await semear(page, [
+    { id: 'personalizado', itemId: 'custom-broche', customName: 'Broche de viagem', quantity: 1, equipped: false, origin: 'acquired' },
+    { id: 'nao-identificado', itemId: 'unid-teste', baseItemId: 'dagger', customName: 'Adaga sem identificação', quantity: 1, equipped: false, origin: 'acquired' },
+  ]);
+  await page.getByRole('region', { name: 'Aventureiros' }).getByRole('button', { name: /^Lydia Sync/ }).click();
+  const fichaAberta = page.getByTestId('ficha-guiada-leitura').filter({ visible: true });
+  await expect(fichaAberta).toBeVisible();
+  await abaDaFicha(page, 'Inventário').click();
+  await expect(fichaAberta.getByRole('listitem', { name: 'Broche de viagem' })).toBeVisible();
+  await expect(fichaAberta.getByRole('listitem', { name: 'Adaga sem identificação' })).toBeVisible();
+
+  // Uma nova sessão de navegação verifica o Compêndio sem reaproveitar a aba aberta no Início.
+  await page.evaluate(() => sessionStorage.clear());
+  await abrir(page, 'jogador');
+  await navigate(page, 'Compêndio');
+  await page.getByRole('searchbox', { name: /Pesquisar .*Compêndio/ }).fill('Lydia Sync');
+  await page.locator('.cd-result').filter({ hasText: 'Lydia Sync' }).click();
+  await expect(fichaAberta).toBeVisible();
+  await abaDaFicha(page, 'Inventário').click();
+  await expect(fichaAberta.getByRole('listitem', { name: 'Broche de viagem' })).toBeVisible();
+  await expect(fichaAberta.getByRole('listitem', { name: 'Adaga sem identificação' })).toBeVisible();
+});
 
 test('ficha e iniciativa são o mesmo estado: dano, cura, temporários e condições nos dois sentidos, sem recarregar', async ({ page, context }, info) => {
   test.skip(isMobile(page), 'A Iniciativa do mestre é validada no computador; o celular do jogador é coberto abaixo.');

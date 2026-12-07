@@ -1269,10 +1269,10 @@ export function statistics2014(d: CharacterDraft) {
   const sheet = sheet2014(d),
     prof = 2 + Math.floor((d.level - 1) / 4),
     dex = modifier(sheet.abilities.dex);
-  const equipped = d.inventory
-    .filter((i) => i.equipped)
-    .map((i) => itemParaRegras(i))
-    .filter((i): i is NonNullable<typeof i> => !!i);
+  const equipped = d.inventory.flatMap(i => {
+    const regras = i.equipped ? itemParaRegras(i) : undefined;
+    return regras ? [{ ...regras, instanciaId: i.id }] : [];
+  });
   const armors = equipped.filter(
       (i) => i.armadura && i.armadura.categoria !== 'shield',
     ),
@@ -1369,6 +1369,7 @@ export function statistics2014(d: CharacterDraft) {
         features2014(d).some((f) => f.id.endsWith('fighting-style-archery'));
       return {
         id: i.id,
+        instanciaId: i.instanciaId,
         name: i.nome,
         bonus: ability + (proficient ? prof : 0) + (archery ? 2 : 0) + (i.bonusMagico ?? 0),
         damage: w.dano?.dado ?? '—',
@@ -1391,7 +1392,7 @@ export function statistics2014(d: CharacterDraft) {
     if (i < 0) classValues.push(v); else if (Number(v.valor) > Number(classValues[i].valor)) classValues[i] = v;
   }
   const attacks = [...attacksArmas, {
-    id: 'unarmed', name: desarmado.nome, bonus: desarmado.bonus, damage: desarmado.dado, damageBonus: desarmado.bonusDano, proficient: true, heavyDisadvantage: false,
+    id: 'unarmed', instanciaId: undefined, name: desarmado.nome, bonus: desarmado.bonus, damage: desarmado.dado, damageBonus: desarmado.bonusDano, proficient: true, heavyDisadvantage: false,
     tipo: desarmado.tipo + (desarmado.magico ? ' (mágico)' : '') as string | undefined,
     notas: (desarmado.artesMarciais ? 'Artes Marciais: usa Força ou Destreza (o maior) e o dado de Artes Marciais.' : 'Sem dado: 1 de dano contundente mais o modificador de Força.') as string | undefined,
   }];

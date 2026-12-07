@@ -35,7 +35,7 @@ export type EstadoJogo = {
   modificadores: ModTemporario[]; defesas: Defesa[]; ataques: AtaquePersonalizado[]; historico: Movimento[]; concedidos: Concedido[];
   /** Ataques, magias e características marcados como favoritos (`ataque:…`, `magia:…`, `carac:…`). */ favoritos: string[];
   /** Fúria ativa (Bárbaro): dá resistências e bônus de dano até ser encerrada ou o descanso. */ furia: boolean;
-  /** Arma Sagrada (Juramento de Devoção) ativa. */ armaSagrada: boolean;
+  /** Arma Sagrada (Juramento de Devoção) ativa. */ armaSagrada: boolean; armaSagradaItem?: string;
   recursos: RecursoPersonalizado[];
   /** Níveis de exaustão (0 a 6, regras 2014). */ exaustao: number;
   /** Magia mantida com concentração (só uma por vez); vazio se nenhuma. */ concentracao: string;
@@ -63,7 +63,7 @@ export function lerEstadoJogo(draft: { play?: unknown }): EstadoJogo {
     concedidos: lista(p.concedidos, MAX_CONCEDIDOS, lerConcedido),
     recursos: lista(p.recursos, MAX_RECURSOS, x => { const maximo = inteiro(x.maximo, 0, 99); return texto(x.id, 60) && texto(x.nome, 60).trim() && maximo > 0 ? { id: texto(x.id, 60), nome: texto(x.nome, 60), maximo, usados: Math.min(maximo, inteiro(x.usados, 0, 99)), recarga: x.recarga === "curto" || x.recarga === "nenhuma" ? x.recarga : "longo" } : null; }),
     exaustao: inteiro(p.exaustao, 0, 6),
-    furia: p.furia === true, armaSagrada: p.armaSagrada === true, concentracao: texto(p.concentracao, 80),
+    furia: p.furia === true, armaSagrada: p.armaSagrada === true, ...(p.armaSagrada === true && texto(p.armaSagradaItem, 120) ? { armaSagradaItem: texto(p.armaSagradaItem, 120) } : {}), concentracao: texto(p.concentracao, 80),
     favoritos: Array.isArray(p.favoritos) ? [...new Set(p.favoritos.filter((x): x is string => typeof x === "string" && !!x && x.length <= 120))].slice(0, MAX_FAVORITOS) : [],
   };
 }

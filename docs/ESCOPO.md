@@ -161,7 +161,7 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 
 **Quarto lote (07/12)**: faixa de turnos recentraliza quando muda de largura (causa da falha no CI); tesouro do combate com ações principais visíveis e o resto no ⋮; "Carregando personagens" antes de dividir moedas; galeria com cartões de mesma altura; rótulos técnicos "SRD/2014" removidos das telas (atribuição legal mantida na Conta); abas da ficha compactas e aviso de pendências clicável; Cura pelas Mãos em si ou em outro, na janela de destinatário da poção; espaços de magia no bloco Conjuração, com Magia de Pacto separada.
 
-**Migração pendente**: `0042_cura_pelas_maos.sql` (aditiva). Sem ela, curar outro personagem mostra aviso; curar a si funciona.
+**Migração aplicada**: `0042_cura_pelas_maos.sql` (aditiva), registrada como `20261207164301`.
 
 **Outras curas** (Curar Ferimentos, Palavra Curativa etc.): podem reusar a janela de destinatário, mas precisam de uma função no servidor que cobre o espaço de magia e cure o alvo na mesma operação. Não implementado.
 
@@ -178,10 +178,41 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 - Conjuração com as duas mãos ocupadas avisa antes de gastar qualquer coisa; a confirmação cobre talento ou decisão do mestre (`src/ficha/componentes.ts`).
 - Documentos sem imagem própria mostram o ícone do tipo; imagens enviadas pela campanha continuam.
 
-**Não reproduzido**: erro "Error rendering component" ao jogador abrir a própria ficha. Hipótese: arquivo antigo após publicação nova; agora a página recarrega sozinha ou mostra o detalhe do erro.
+**Não reproduzido**: erro "Error rendering component" ao jogador abrir a própria ficha. A causa original não foi identificada. A página passou a oferecer recuperação e exibir o erro.
 
 **Falta validar** com conta de jogador e dados reais, e em aparelho físico: ficha própria, distribuição chegando aos inventários, sincronização encontro/combate, conjuração com escudo.
 
-**Migração pendente**: `0042_cura_pelas_maos.sql`. Este lote não criou outra.
+**Migração em produção**: `0042_cura_pelas_maos.sql`, registrada no Supabase como `20261207164301`.
 
 **Ficou incompleto neste lote**: linhas de tesouro dos encontros ainda não usam o componente visual do inventário (sem imagem do item; o ajuste de itens é um bloco recolhido à parte); não foram revisados de novo a identidade em seletores e menções, os campos do paladino, a galeria de itens, o leitor de documentos, a navegação por abas e o celular tela a tela. Conjurador de Guerra não é detectado (usa-se a confirmação).
+
+
+### Retomada da estabilização em 07/12
+
+- Tesouro em Encontros e na Iniciativa usa a estrutura visual do inventário, incluindo no editor. Nos tesouros em andamento, o ajuste de item do tesouro geral e da janela individual na Iniciativa abre pelo menu da própria linha. Criaturas derrotadas têm ação direta para distribuir todos os itens e moedas disponíveis da instância. A seleção coletiva aceita grupos e mantém a marcação por instância.
+- A página exibe iniciativa, condições e PV temporários das fichas sincronizadas pela Iniciativa. A barra de PV e as linhas de tesouro ocupam a largura útil do cartão.
+- Próximo ponto em combate e tesouro: validar em navegador a jornada completa com inventários e histórico em ambiente com a 0043.
+
+- Conjuração reconhece o talento concedido Conjurador de Guerra para gestos com arma e escudo. Arma Sagrada ganhou valores próprios, e o ataque desarmado comum oferece dano fixo na interface. Ainda falta validar a ficha de Gibraltar com a conta e os dados que apresentaram a falha.
+
+- Abrir fichas pela Iniciativa e lista de criaturas preserva a aba de origem. As menções e os seletores de entrega, distribuição e comércio reaproveitam a apresentação de nome e alcunha. O leitor limita a coluna de texto, mantém a área de leitura na largura do cartão e abre referências autorizadas no inventário. A movimentação permite quebra de linha em nomes longos.
+
+- Diagnóstico de Gibraltar em produção, somente leitura: ficha e nota ativas e do mesmo titular, Jogador Teste ainda é membro da campanha e satisfaz o predicado de leitura da ficha. O inventário contém 17 entradas com quantidades numéricas, e os campos de atributos, recursos, PV e escolhas têm os tipos esperados. Falta reproduzir a abertura com a sessão real pelo Início e pelo Compêndio e capturar a pilha do navegador se houver erro.
+
+- Verificação em navegador local: a ficha de demonstração abriu pelo Início e pelo Compêndio em 390 e 1440 px, com itens personalizados e não identificados. Isso ainda precisa ser repetido com Gibraltar na sessão real. Uma mudança na quantidade disponível durante a distribuição agora bloqueia a confirmação e mantém a janela aberta com a orientação de repetir a seleção.
+
+- O envio à Iniciativa usa Destreza do Bestiário ou da ficha de criatura do NPC, e a iniciativa calculada da ficha guiada. A entrada manual continua disponível. O valor aplicado no envio já aparece no encontro e o combate usa o total informado.
+
+- Sentido Divino consome seu próprio uso. Arma Sagrada associa o efeito à arma equipada escolhida e divide a reserva de Canalizar Divindade com Expulsar o Profano. O ajuste foi validado na aba Habilidades com duas armas distintas.
+
+- Banco local descartável: o cenário com cinco goblins, um NPC, dois destinatários e um baú confirmou a entrega individual, a distribuição de várias origens, as sobras, o estoque original, os registros de entrega e o fim do combate. A migração 0043 permite escolher o baú junto com outras origens e confirmar uma única vez. A transferência mantém o exemplar e retira os itens e as moedas do estoque original. O teste local cobre permissões, retirada de baú sem vínculo, repetição e reversão de um lote inválido.
+
+- Publicação da 0043: o cliente detecta a função nova. Com a migração ausente, o recipiente vinculado continua exibindo o fluxo legado de coleta. Aplicada em 07/12/2026, mediante autorização expressa, no registro `20261207212935`. A função de capacidade respondeu em produção, a execução anônima foi negada pelo privilégio e a distribuição continuou sob as permissões e a RLS do chamador.
+
+- A validação de conjuração distingue focos arcanos, druídicos e sagrados pela fonte da magia. A ficha pede confirmação para materiais com custo ou consumidos antes de gastar espaço. O ajuste de quantidade desses materiais continua manual no inventário.
+
+### Ponto de continuidade
+
+- PR #184, branch `codex/estabilizacao-2-0`. Última alteração de teste antes deste registro: `ddf22c4`, com 14 cenários locais aprovados e quatro exclusivos de desktop omitidos no celular. Build final e 457 testes locais direcionados passaram.
+- Produção: 0042 aplicada como `20261207164301` e 0043 aplicada como `20261207212935`. A capacidade da 0043 e seus privilégios foram conferidos. O cenário de entrega em várias origens foi executado em banco descartável.
+- Retomar pelos checks do PR. Após aprovação, integrar e conferir a publicação. Permanecem a abertura de Gibraltar pela conta Jogador Teste, a validação da distribuição na aplicação publicada, o fluxo direto para o inventário real de NPC, a baixa automática de materiais e a revisão restante de galeria, identidade e responsividade.

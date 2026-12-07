@@ -8,6 +8,7 @@ import { useRegistros } from '../RegistrosContext';
 import type { TabSpec } from '../workspace';
 import { avisarConhecimento, EVENTO_CODEX, useBancoDoCompendio, useCodexApi, useConhecimento, type VinculoDeDiario } from './conhecimento';
 import { ImagemLinha } from './ComponentesCategoria';
+import { tipoDaDescoberta } from './tiposDescoberta';
 import { registroSpec } from './navegacao';
 import './conhecimento.css';
 
@@ -46,7 +47,7 @@ export function VinculosDoDiario({ entryId, diaryId, onOpenContent }: Lado & { o
       const nome = entryId ? p.diaryTitle : p.entryTitle, doc = entryId ? undefined : conhecimento.items.find(e => e.id === p.entryId);
       const abrir = () => onOpenContent(entryId ? { kind: 'documento', ref: p.diaryId, title: p.diaryTitle } : registroSpec(p.entryId, p.entryTitle));
       return <li key={p.entryId + p.diaryId}>
-        {doc ? <button type="button" className="cd-relation" aria-label={nome} onClick={abrir}><ImagemLinha row={{ id: doc.id, title: nome, subtitle: '', body: '', category: doc.category, spec: registroSpec(doc.id, nome), entry: doc }} size={40}/><span><strong>{nome}</strong></span></button>
+        {doc ? <button type="button" className="cd-relation" aria-label={nome} onClick={abrir}><ImagemLinha row={{ id: doc.id, title: nome, subtitle: '', body: '', category: doc.category, spec: registroSpec(doc.id, nome), entry: doc }} size={40}/><span><strong>{nome}</strong><small>{tipoDaDescoberta(doc)}</small></span></button>
           : <button type="button" className="btn-link" onClick={abrir}>{nome}</button>}
         {mestre && <button type="button" className="vinculos-diario-remover" aria-label={`Remover vínculo com ${nome}`} title="Remover vínculo" onClick={() => mudar(p.entryId, p.diaryId, false)}><X size={14} aria-hidden="true"/></button>}
       </li>;

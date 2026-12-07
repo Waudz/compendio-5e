@@ -188,6 +188,8 @@ export interface CodexApi {
   movimentacao?(): Promise<boolean>;
   negociarEmLote?(cid: string, lote: LoteDeNegocio, operacao: string): Promise<void>;
   distribuirLote?(cid: string, pedido: { encontroId: string; entradas: EntradaDeLoot[]; versao: number }): Promise<{ encounterVersion: number }>;
+  distribuirRecipientes?(): Promise<boolean>;
+  distribuirOrigens?(cid: string, pedido: { encontroId: string; entradas: EntradaDeLoot[]; versao: number; operacao: string }): Promise<{ encounterVersion: number }>;
   coletarLoteDoDeposito?(cid: string, id: string, entradas: EntradaDeColeta[], encontro: { id: string; versao: number }): Promise<{ items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number }>;
   inventarioNpc?(): Promise<boolean>;
   lerInventarioNpc?(cid: string, noteId: string): Promise<InventarioDeNpc>;
@@ -400,6 +402,23 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       if (recusa) throw Error(recusa);
       gravacao0027(r);
       return conferir(r) as { encounterVersion: number };
+    },
+    distribuirRecipientes: async () => {
+      const r = await client.rpc("codex_encounter_distribution_capability");
+      return !r.error && r.data === true;
+    },
+    distribuirOrigens: async (cid, p) => {
+      const r = await client.rpc("codex_encounter_distribute", {
+        p_campaign: cid, p_encounter: p.encontroId, p_version: p.versao, p_batch: p.operacao,
+        p_entries: p.entradas.map(e => ({
+          line: e.linhaId, target: e.destino, quantity: e.quantidade, mask: e.mask, operation: e.operacao,
+          ...(e.origemPersistente ? { storage: e.origemPersistente.id, item: e.origemPersistente.item, coin: e.origemPersistente.moeda, name: e.origemPersistente.nome } : {}),
+        })),
+      });
+      const recusa = RECUSAS_LOOT.find(([codigo]) => (r.error?.message ?? "").includes(codigo))?.[1];
+      if (recusa) throw Error(recusa);
+      conferirComercio(r);
+      return r.data as { encounterVersion: number };
     },
     coletarLoteDoDeposito: async (cid, id, entradas, encontro) => {
       const r = await client.rpc("codex_storage_loot_collect_batch", { p_campaign: cid, p_storage: id, p_entries: entradas.map(e => ({ item: e.item ?? null, coin: e.moeda ?? null, quantity: e.quantidade, operation: e.operacao, name: e.nome })), p_encounter: encontro.id, p_encounter_version: encontro.versao });

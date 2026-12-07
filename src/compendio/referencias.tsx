@@ -1,3 +1,4 @@
+import { nomeDeExibicao } from "../rules/nome-exibicao";
 /** Citações no texto narrativo: `@[texto exibido](id do registro)`. O servidor saneia a projeção do jogador (0020):
  *  destino fechado chega só como texto, sem o ID. */
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -128,7 +129,7 @@ export function useCitaveis(proprio?: string): Citavel[] {
   useEffect(() => { let vivo = true; void import('../catalogue/contratos').then(c => c.todasAsMagias()).then(m => { if (vivo) setMagias(m); }, () => {}); return () => { vivo = false; }; }, []);
   return useMemo(() => {
     const citavel = (id: string, titulo: string, detalhe: string, spec: TabSpec): Citavel => ({ id, titulo, detalhe, texto: montarReferencia(titulo, id), spec });
-    return [...rows.filter(r => r.id !== proprio).map(r => citavel(r.id, r.title, nomesRegistro[r.category] ?? 'Criatura', r.spec)),
+    return [...rows.filter(r => r.id !== proprio).map(r => citavel(r.id, nomeDeExibicao(r.title, r.alcunha, "both"), nomesRegistro[r.category] ?? 'Criatura', r.spec)),
       ...[...srdItemIds()].map(x => srdItem(x)!).map(i => citavel(`item-${i.id}`, i.nome, 'Item', { kind: 'item', ref: i.id, title: i.nome })),
       ...magias.map(m => citavel(`magia-${m.id}`, m.nome, 'Magia', { kind: 'magia', ref: m.id, title: m.nome }))];
   }, [rows, magias, proprio]);

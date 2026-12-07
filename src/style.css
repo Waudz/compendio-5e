@@ -1295,9 +1295,18 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 /* Encontros numa página só: situação e tesouro logo abaixo de cada criatura */
 .iniciativa .enc-criatura { flex-wrap: wrap; }
 .iniciativa .enc-loot-origem { flex: 0 0 100%; display: grid; gap: 8px; cursor: default; min-width: 0; }
-.enc-instancia { display: grid; gap: 6px; }
+.enc-loot-origem .enc-instancia { grid-template-columns: minmax(0, 1fr); gap: 4px; border: 0; padding: 0; }
 .enc-instancia-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.enc-instancia-topo .barra-vida { width: 180px; }
+.enc-instancia-topo .barra-vida { flex: 1 1 14rem; max-width: 28rem; }
+.tesouro-itens { margin: 4px 0; padding: 0; list-style: none; }
+.tesouro-itens .item-abrir { grid-area: nome; min-width: 0; overflow-wrap: anywhere; }
+.tesouro-itens .item-rodape { flex-wrap: wrap; justify-content: flex-end; }
+@container ini (max-width: 420px) {
+  .tesouro-itens.lista .item-cartao { grid-template-areas: "nome" "dados" "rodape"; grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .modal-caixa .tesouro-itens.lista .item-cartao { grid-template-areas: "nome" "dados" "rodape"; grid-template-columns: minmax(0, 1fr); }
+}
 .enc-loot-origem .loot-andamento, .enc-loot-origem .loot-grupo { margin: 0; padding: 0; border: 0; }
 .enc-marca-origem { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .enc-distribuir-barra { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; margin: 8px 0; background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; }

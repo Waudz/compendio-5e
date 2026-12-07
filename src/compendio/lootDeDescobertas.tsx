@@ -1,6 +1,6 @@
 /** Loot dos encontros, o mesmo na página do encontro e na Iniciativa: escolher Descobertas na preparação e entregar ao inventário.
  *  A entrega é uma única operação no servidor (Descobertas, itens e moedas): o destinatário recebe e a linha fica coletada e distribuída. */
-import { nomeDoRegistro } from '../rules/nome-exibicao';
+import { nomeDeExibicao, nomeDoRegistro } from '../rules/nome-exibicao';
 import { apresentacaoNaoIdentificada, baseDoItem, mascaraDe, precisaDeBase, somenteBase } from '../itens/identificacao';
 import { SeletorBase } from '../itens/SeletorBase';
 import { EscolherImagemDoExemplar } from '../itens/GaleriaDoItem';
@@ -40,7 +40,7 @@ export function useEntregaDeLoot(coleta: ColetaDoEncontro | undefined): boolean 
 /** Alvos de uma entrega de loot: os personagens e os NPCs da campanha. */
 export function useAlvosDeLoot() {
   const { items } = useConhecimento(), identidades = useIdentidades();
-  const personagens = identidades.items.filter(p => p.situacao !== 'npc').map(p => ({ id: p.id, nome: p.nome }));
+  const personagens = identidades.items.filter(p => p.situacao !== 'npc').map(p => ({ id: p.id, nome: nomeDeExibicao(p.nome, p.alcunha, "both") }));
   return { personagens, carregando: identidades.loading, todos: [...personagens, ...items.filter(e => e.category === 'npc').map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` }))] };
 }
 

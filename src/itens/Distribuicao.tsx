@@ -1,18 +1,18 @@
 /** "Distribuir tesouro": a mesma janela para o loot dos encontros e da Iniciativa. Itens e moedas escolhidos na lista de origem seguem juntos
  *  para vários destinatários, numa única confirmação e numa única operação do servidor (0041). Cada item pode ter destinatário próprio; uma
  *  linha pode ser dividida entre personagens sem passar do que resta; as moedas se dividem sem criar nem destruir nenhuma. */
-import { Coins, Package, ScrollText, Split, X } from "lucide-react";
+import { Split, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Aviso } from "../Diario";
 import { avisarConhecimento, useCodexApi, type Mascara } from "../compendio/conhecimento";
 import { useAlvosDeLoot, useOpcoesDeEntrega, type ColetaDoEncontro } from "../compendio/lootDeDescobertas";
 import { useCampaigns } from "../CampaignsContext";
-import { ROTULO_MOEDA, restante, type LinhaLoot, type Moeda } from "../loot";
+import { restante, type LinhaLoot, type Moeda } from "../loot";
 import { avisarRegistros } from "../registrosStore";
 import type { EntradaDeLoot } from "../npc/Comercio";
 import { Modal } from "../ui/Modal";
 import { avisarSucesso } from "../ui/aviso";
-import { ImagemDoExemplar } from "./ImagemDoExemplar";
+import { ImagemDoTesouro } from "./ImagemDoExemplar";
 import { Passo, textoDoTotal, type LinhaMov } from "./Movimentacao";
 import "./movimentacao.css";
 
@@ -32,7 +32,16 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   encontroId: string; linhas: LinhaLoot[]; nomeDe: (l: LinhaLoot) => string; origemDe?: (l: LinhaLoot) => string; subtitulo: string; coleta: ColetaDoEncontro; onFechar: () => void; onConcluido: () => void;
 }) {
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, { personagens, todos, carregando } = useAlvosDeLoot();
-  const itens = linhas.filter(l => !l.moeda), moedas = linhas.filter(l => l.moeda);
+  const [originais] = useState(() => linhas);
+  const atuais = new Map(linhas.map(l => [l.id, l]));
+  const mudou = originais.some(l => {
+    const atual = atuais.get(l.id);
+    return !atual || atual.quantidade !== l.quantidade || atual.distribuida !== l.distribuida || atual.baseItemId !== l.baseItemId
+      || atual.imageId !== l.imageId || atual.itemId !== l.itemId || atual.nome !== l.nome;
+  });
+  const deRecipiente = (l: LinhaLoot) => l.origem.tipo === "recompensa" ? l.origem.armazenamentoId : undefined;
+  const temRecipientes = originais.some(l => deRecipiente(l));
+  const itens = originais.filter(l => !l.moeda), moedas = originais.filter(l => l.moeda);
   const [emLote, setEmLote] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
   const [partes, setPartes] = useState<Parte[]>(() => itens.map(l => ({ id: novoId(), linhaId: l.id, quantidade: 1, destino: "" })));
   const [opcoes, setOpcoes] = useState<Record<string, Opcoes>>({});
@@ -41,7 +50,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   const alvosDeMoeda = escolhidos ?? personagens.map(p => p.id);
   const pendentes = useRef(new Map<string, string>());
   useEffect(() => { let vivo = true; void (api?.movimentacao?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setEmLote(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
-  const linhaDe = (id: string) => linhas.find(l => l.id === id)!;
+  const linhaDe = (id: string) => originais.find(l => l.id === id)!;
   const usado = (linhaId: string, exceto?: string) => partes.filter(p => p.linhaId === linhaId && p.id !== exceto).reduce((n, p) => n + p.quantidade, 0);
   const teto = (p: Parte) => (linhaDe(p.linhaId).descobertaId ? 1 : Math.max(1, restante(linhaDe(p.linhaId)) - usado(p.linhaId, p.id)));
   const mudar = (id: string, parte: Partial<Parte>) => setPartes(ps => ps.map(p => (p.id === id ? { ...p, ...parte } : p)));
@@ -60,8 +69,8 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   }, [partes, opcoes, alvosDeMoeda, dividir, manuais]);   // eslint-disable-line react-hooks/exhaustive-deps
   const semDestino = partes.some(p => !p.destino), faltaBase = itens.some(l => opcoes[l.id]?.faltaBase), semNomeLongo = partes.some(p => opcoes[p.linhaId]?.semNome && p.quantidade > 20);
   const moedaExcedida = moedas.some(l => sobra(l) < 0);
-  const unico = emLote || entradas.length <= 1;
-  const ok = entradas.length > 0 && !semDestino && !faltaBase && !semNomeLongo && !moedaExcedida && unico && coleta.pronto && !!cid;
+  const unico = temRecipientes ? !!api?.distribuirOrigens : emLote || entradas.length <= 1;
+  const ok = entradas.length > 0 && !semDestino && !faltaBase && !semNomeLongo && !moedaExcedida && unico && !mudou && coleta.pronto && !!cid;
   const unidades = partes.reduce((n, p) => n + (p.destino ? p.quantidade : 0), 0), destinatarios = new Set(entradas.map(e => e.destino)).size;
   const totalMoedas = textoDoTotal((["gp", "sp", "cp"] as const).flatMap(m => { const v = moedas.filter(l => l.moeda === m).reduce((n, l) => n + somaDeMoeda(l), 0); return v ? [{ v, u: m }] : []; }));
   const temMoedas = moedas.length > 0 && entradas.some(e => moedas.some(l => l.id === e.linhaId));
@@ -70,25 +79,37 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
     if (!ok || !api || !cid) return;
     setOcupado(true); setErro("");
     // a mesma entrega repetida (resposta perdida) reaproveita a operação: o servidor não entrega duas vezes
-    const lote: EntradaDeLoot[] = entradas.map(e => { const op = pendentes.current.get(e.chave) ?? novoId(); pendentes.current.set(e.chave, op); return { linhaId: e.linhaId, destino: e.destino, quantidade: e.quantidade, mask: e.mask, operacao: op }; });
+    const operacaoDe = (chave: string) => {
+      const op = pendentes.current.get(chave) ?? novoId();
+      pendentes.current.set(chave, op);
+      return op;
+    };
+    const lote: EntradaDeLoot[] = entradas.map(e => {
+      const linha = linhaDe(e.linhaId), armazenamento = deRecipiente(linha);
+      return { linhaId: e.linhaId, destino: e.destino, quantidade: e.quantidade, mask: e.mask, operacao: operacaoDe(e.chave),
+        ...(armazenamento ? { origemPersistente: { id: armazenamento, item: linha.moeda ? undefined : linha.lootId, moeda: linha.moeda, nome: nomeDe(linha) } } : {}) };
+    });
     try {
-      if (emLote && api.distribuirLote) await api.distribuirLote(cid, { encontroId, entradas: lote, versao: coleta.versao() });
+      if (temRecipientes && api.distribuirOrigens) {
+        await api.distribuirOrigens(cid, { encontroId, entradas: lote, versao: coleta.versao(), operacao: operacaoDe(`lote:${lote.map(l => l.operacao).join(",")}`) });
+      } else if (emLote && api.distribuirLote) await api.distribuirLote(cid, { encontroId, entradas: lote, versao: coleta.versao() });
       else { const e = lote[0]; await api.distribuirLoot!(cid, { encontroId, linhaId: e.linhaId, destino: e.destino, quantidade: e.quantidade, mask: e.mask, operacao: e.operacao, versao: coleta.versao() }); }
       pendentes.current.clear(); avisarRegistros(); avisarConhecimento(); avisarSucesso("Tesouro distribuído."); await coleta.reler(); onConcluido();
     } catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível distribuir. Nada foi movido."); await coleta.reler(); }
     finally { setOcupado(false); }
   };
 
-  const imagem = (l: LinhaLoot) => l.itemId && !l.descobertaId ? <ImagemDoExemplar itemId={l.itemId} baseItemId={l.baseItemId}/> : <span className="item-imagem" aria-hidden="true">{l.descobertaId ? <ScrollText aria-hidden="true"/> : l.moeda ? <Coins aria-hidden="true"/> : <Package aria-hidden="true"/>}</span>;
+  const rotuloDaMoeda = (l: LinhaLoot) => [nomeDe(l), origemDe?.(l)].filter(Boolean).join(" · ");
   const alvos = (valor: string, onChange: (v: string) => void, rotulo: string, vazio = "Escolher…") => <select aria-label={rotulo} value={valor} onChange={e => onChange(e.target.value)}><option value="">{vazio}</option>{todos.map(a => <option key={a.id} value={a.id}>{a.nome}</option>)}</select>;
   const linhasMov: Record<string, LinhaMov> = {};
-  for (const l of itens) linhasMov[l.id] = { chave: l.id, nome: nomeDe(l), imagem: imagem(l), disponivel: restante(l), quantidade: 1 };
+  for (const l of itens) linhasMov[l.id] = { chave: l.id, nome: nomeDe(l), imagem: <ImagemDoTesouro linha={l}/>, disponivel: restante(l), quantidade: 1 };
 
   return <Modal titulo="Distribuir tesouro" onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={860}
     acoes={<><button type="button" className="btn-secondary" disabled={ocupado} onClick={onFechar}>Cancelar</button>
       <button type="button" className="btn-primary" disabled={!ok || ocupado} onClick={() => void confirmar()}>{ocupado ? "Distribuindo…" : "Confirmar distribuição"}</button></>}>
     <div className="mov-janela">
-      <p className="mov-sub">{subtitulo} · {linhas.length} {linhas.length === 1 ? "selecionada" : "selecionadas"}</p>
+      <p className="mov-sub">{subtitulo} · {originais.length} {originais.length === 1 ? "selecionada" : "selecionadas"}</p>
+      {mudou && <Aviso erro t="O tesouro mudou enquanto a janela estava aberta. Feche e selecione as origens novamente."/>}
       {itens.length > 0 && <>
         <label className="mov-campo">Destinatário geral
           {alvos("", v => { if (v) setPartes(ps => ps.map(p => ({ ...p, destino: v }))); }, "Destinatário geral", "Definir para todos")}</label>
@@ -106,18 +127,18 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
             </div>;
           })}</div>
         </div>
-        {itens.map(l => partes.some(p => p.linhaId === l.id) && <OpcoesDaLinha key={l.id} linha={l} nome={nomeDe(l)} quantidade={partes.find(p => p.linhaId === l.id)!.quantidade} onOpcoes={(id, o) => setOpcoes(a => (JSON.stringify(a[id]) === JSON.stringify(o) ? a : { ...a, [id]: o }))}/>)}
+        {itens.map(l => !deRecipiente(l) && partes.some(p => p.linhaId === l.id) && <OpcoesDaLinha key={l.id} linha={l} nome={nomeDe(l)} quantidade={partes.find(p => p.linhaId === l.id)!.quantidade} onOpcoes={(id, o) => setOpcoes(a => (JSON.stringify(a[id]) === JSON.stringify(o) ? a : { ...a, [id]: o }))}/>)}
       </>}
       {moedas.length > 0 && <section className="dist-moedas" aria-label="Moedas">
-        <h3>Moedas <span>{moedas.map(l => `${restante(l)} ${SIGLA[l.moeda!]}`).join(" · ")}</span></h3>
+        <h3>Moedas <span>{moedas.map(l => `${restante(l)} ${SIGLA[l.moeda!]}${origemDe ? ` de ${origemDe(l)}` : ""}`).join(" · ")}</span></h3>
         {carregando ? <p className="mov-ajuda" role="status">Carregando personagens…</p> : !personagens.length ? <p className="mov-ajuda">Nenhum personagem na campanha para receber moedas.</p> : <>
         <label className="mov-pagar"><input type="checkbox" checked={dividir} onChange={e => setDividir(e.target.checked)}/> Dividir igualmente entre {alvosDeMoeda.length} {alvosDeMoeda.length === 1 ? "personagem" : "personagens"}</label>
         <div className="dist-destinatarios" role="group" aria-label="Quem recebe moedas">{personagens.map(p => <label key={p.id} className={alvosDeMoeda.includes(p.id) ? "ativo" : ""}>
           <input type="checkbox" checked={alvosDeMoeda.includes(p.id)} onChange={() => setEscolhidos(alvosDeMoeda.includes(p.id) ? alvosDeMoeda.filter(x => x !== p.id) : [...alvosDeMoeda, p.id])}/> {p.nome}</label>)}</div>
         </>}
         {!dividir && <div className="dist-partes">{alvosDeMoeda.map(a => <div key={a} className="dist-parte"><span>{nomeAlvo(a)}</span>
-          {moedas.map(l => <Passo key={l.id} valor={manuais[l.id]?.[a] ?? 0} min={0} max={restante(l)} rotulo={`${ROTULO_MOEDA[l.moeda!]} para ${nomeAlvo(a)}`} onChange={n => setManuais(m => ({ ...m, [l.id]: { ...m[l.id], [a]: n } }))}/>)}</div>)}</div>}
-        {moedas.map(l => <p key={l.id} className="mov-ajuda" role="status">{dividir && alvosDeMoeda.length ? `${valorDeMoeda(l, alvosDeMoeda[0])} ${SIGLA[l.moeda!]} para cada personagem · ` : ""}{sobra(l) < 0 ? `Passa ${-sobra(l)} ${SIGLA[l.moeda!]} do que há no tesouro.` : `${sobra(l)} ${SIGLA[l.moeda!]} ${sobra(l) === 1 ? "permanece" : "permanecem"} no tesouro.`}</p>)}
+          {moedas.map(l => <Passo key={l.id} valor={manuais[l.id]?.[a] ?? 0} min={0} max={restante(l)} rotulo={`${rotuloDaMoeda(l)} para ${nomeAlvo(a)}`} onChange={n => setManuais(m => ({ ...m, [l.id]: { ...m[l.id], [a]: n } }))}/>)}</div>)}</div>}
+        {moedas.map(l => <p key={l.id} className="mov-ajuda" role="status">{origemDe && <strong>{origemDe(l)} · </strong>}{dividir && alvosDeMoeda.length ? `${valorDeMoeda(l, alvosDeMoeda[0])} ${SIGLA[l.moeda!]} para cada personagem · ` : ""}{sobra(l) < 0 ? `Passa ${-sobra(l)} ${SIGLA[l.moeda!]} do que há no tesouro.` : `${sobra(l)} ${SIGLA[l.moeda!]} ${sobra(l) === 1 ? "permanece" : "permanecem"} no tesouro.`}</p>)}
       </section>}
       <div className="mov-rodape">
         <div className="mov-resumo"><div><strong>Resumo da distribuição</strong><small>{unidades} {unidades === 1 ? "item" : "itens"} · {destinatarios} {destinatarios === 1 ? "destinatário" : "destinatários"}</small></div>

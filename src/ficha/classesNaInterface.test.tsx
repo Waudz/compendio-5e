@@ -40,6 +40,36 @@ describe("habilidades de classe pela interface", () => {
     expect(atual.spentResources).toMatchObject({ "lay-on-hands": 4, "spell-slot-1": 1 });
   });
 
+  it("Arma Sagrada beneficia só a arma escolhida e compartilha o uso com Expulsar o Profano", () => {
+    render(<Aba inicial={base("paladin", 3, {
+      decisions: [{ id: "subclass", optionIds: ["devotion"] }],
+      inventory: [
+        { id: "espada", itemId: "longsword", quantity: 1, equipped: true, origin: "acquired" },
+        { id: "adaga", itemId: "dagger", quantity: 1, equipped: true, origin: "acquired" },
+      ],
+    })}/>);
+    usar("Sentido Divino");
+    expect(atual.spentResources["divine-sense"]).toBe(1);
+    const espada = within(screen.getByRole("listitem", { name: /Ataque: Espada longa/i }));
+    const adaga = within(screen.getByRole("listitem", { name: /Ataque: Adaga/i }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Arma para Arma Sagrada" }), { target: { value: "espada" } });
+    usar("Arma Sagrada");
+    expect(lerEstadoJogo(atual).armaSagradaItem).toBe("espada");
+    expect(espada.getByText(/Arma Sagrada/)).toBeTruthy();
+    expect(adaga.queryByText(/Arma Sagrada/)).toBeNull();
+    expect((screen.getByRole("button", { name: "Usar Expulsar o Profano" }) as HTMLButtonElement).disabled).toBe(true);
+    const habilidade = within(screen.getByRole("listitem", { name: /^Arma Sagrada$/ }));
+    expect(habilidade.queryByText(/Resistência a contundente|CD [0-9]/)).toBeNull();
+  });
+
+  it("ataque desarmado comum tem ação de dano fixo", () => {
+    render(<Aba inicial={base("paladin", 2)}/>);
+    const ataque = within(screen.getByRole("listitem", { name: "Ataque: Ataque desarmado" }));
+    fireEvent.click(ataque.getByRole("button", { name: /^Ataque desarmado.*para atingir/ }));
+    fireEvent.click(ataque.getByRole("button", { name: /rolar dano .*: 4 contundente/i }));
+    expect(ataque.getByRole("status").textContent).toBe("Dano: 4 contundente");
+  });
+
   it("Fúria ativa aparece no cartão e some ao encerrar; artes marciais e ataques extras aparecem nos ataques", () => {
     render(<Aba inicial={base("barbarian", 5)}/>);
     usar("Fúria");

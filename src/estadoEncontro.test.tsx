@@ -45,6 +45,16 @@ describe("ciclo de vida", () => {
     expect(enc.atual!.criaturas.find(c => c.id === "p2#1")).toMatchObject({ situacao: "viva", pv: 15, pvMax: 20 }); expect(enc.atual!.criaturas.some(c => c.noCombate)).toBe(false);
     expect(JSON.stringify(enc.participantes)).toBe(original);   // original intacto
   });
+  it("sincroniza temporários da ficha e os remove quando a mesma ficha perde a reserva", () => {
+    const preparado = goblins(), enc = marcarEnviado(preparado, preparado);
+    const combate = enviarParaCombate(combateVazio(), preparado);
+    const vivo = { ...combate, combatentes: combate.combatentes.map(c => ({ ...c, daFicha: true, pv: 5, temp: 3 })) };
+    const sincronizado = sincronizarComCombate(enc, vivo);
+    const lido = lerEncontros(JSON.stringify([sincronizado]))[0];
+    expect(lido.atual?.criaturas[0]).toMatchObject({ pv: 5, temp: 3 });
+    const semTemporarios = { ...vivo, combatentes: vivo.combatentes.map(c => ({ ...c, temp: 0 })) };
+    expect(sincronizarComCombate(lido, semTemporarios).atual?.criaturas[0].temp).toBeUndefined();
+  });
   it("conclui sozinho só sem pendências (todas derrotadas)", () => {
     let enc = marcarEnviado(goblins(), goblins()), combate = enviarParaCombate(combateVazio(), goblins());
     for (const c of combate.combatentes) combate = alterarPv(combate, c.id, -999);
