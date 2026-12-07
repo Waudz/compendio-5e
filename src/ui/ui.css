@@ -129,3 +129,7 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 .flutuante-janela label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .flutuante-janela input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); flex: none; }
 .flutuante-janela .linha { display: flex; gap: 6px; align-items: center; }
+
+.rodape-form { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; width:100%; }
+.rodape-form > button { width:auto; margin:0; display:inline-flex; align-items:center; gap:6px; }
+.rodape-form > .rodape-remover { margin-right:auto; background:transparent; }

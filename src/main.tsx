@@ -6,10 +6,12 @@ import { AuthProvider } from "./AuthContext";
 import { CampaignsProvider } from "./CampaignsContext";
 import { RegistrosProvider } from "./RegistrosContext";
 import "./style.css";
+import { preCarregarEditor } from "./EditorLazy";
 import { iniciarTema } from "./tema";
 
 iniciarTema();
 const root = ReactDOM.createRoot(document.getElementById("root")!);
+preCarregarEditor();
 const demo = __PREVIEW_DEMO__ ? (new URLSearchParams(window.location.search).get("demo") === "jogador" ? "jogador" : "mestre") : import.meta.env.DEV ? new URLSearchParams(window.location.search).get("demo") : null;
 if (__PREVIEW_DEMO__) {
   document.title = "Preview experimental — Compêndio 5e";

@@ -1,5 +1,6 @@
 /** Aba Identidade da ficha: consulta dos dados narrativos do personagem. Editar abre o mesmo formulário da criação, e o botão fica no
  *  cabeçalho da ficha (que já mostra retrato, nome, raça, classe e nível). */
+import { RodapeFormulario } from "../ui/RodapeFormulario";
 import { useContext, useState } from "react";
 import { createPortal } from "react-dom";
 import { Pencil } from "lucide-react";
@@ -46,7 +47,7 @@ export function AbaIdentidade({ identity, source, editavel, onChange, draft, onD
     {encaixe ? createPortal(botao, encaixe) : <div className="ficha-titulo"><h2>Identidade</h2>{botao}</div>}
     <ConsultaIdentidade historia={consulta} descricao={identity.description} identidade={identity} lugares={{ naturalidade: lugar("originates"), residencia: lugar("resident") }} onAbrir={onOpenContent}/>
     {relacionados}
-    {editando && <Modal titulo="Editar identidade" largura={820} sistema="sistema-dnd" onFechar={() => setEditando(false)} acoes={<><button type="button" className="btn-primary" disabled={gravando || !rascunho.name.trim()} onClick={() => void salvar()}>{gravando ? "Salvando…" : "Salvar"}</button><button type="button" className="btn-secondary" onClick={() => setEditando(false)}>Cancelar</button></>}>
+    {editando && <Modal titulo="Editar identidade" largura={820} sistema="sistema-dnd" onFechar={() => setEditando(false)} acoes={<RodapeFormulario ocupado={gravando} podeSalvar={!!rascunho.name.trim()} onSalvar={() => void salvar()} onCancelar={() => setEditando(false)}/>}>
       {erro && <p role="alert" className="notice err">{erro}</p>}
       <FormularioIdentidade draft={rascunho} onDraft={setRascunho} identity={publica} onIdentity={setPublica} origem={{ ...source, name: rascunho.name, alias: rascunho.nickname ?? "" }} somenteFicha={!editavel} campaignId={campaignId} rotuloDoNome="Nome"/>
     </Modal>}

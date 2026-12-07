@@ -1,5 +1,6 @@
 // Ações de um item do inventário: detalhes, usar (consumir), transferir, alterar quantidade e excluir. Cada uma numa janela curta;
 // consumo e transferência são operações atômicas (o resultado vem do servidor), sem criar itens nem repetir o efeito.
+import { RodapeFormulario } from "../ui/RodapeFormulario";
 import { nomeDoRegistro } from "../rules/nome-exibicao";
 import { presentation } from "../rules/public-identity";
 import { useEffect, useState } from "react";
@@ -156,7 +157,7 @@ export function QuantidadeItem({ item, podeAumentar, onFechar, onDefinir }: Comu
   const valida = Number.isInteger(n) && n >= 1 && n <= maximo;
   const aplicar = () => { if (valida) { if (n !== item.quantity) onDefinir(n); onFechar(); } };
   return <Modal titulo={`Quantidade de ${nomeDaInstancia(item)}`} onFechar={onFechar} sistema="sistema-dnd"
-    acoes={<><button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button><button type="button" className="btn-primary" disabled={!valida} onClick={aplicar}>Salvar quantidade</button></>}>
+    acoes={<RodapeFormulario salvar="Salvar quantidade" podeSalvar={valida} onSalvar={aplicar} onCancelar={onFechar}/>}>
     <form onSubmit={e => { e.preventDefault(); aplicar(); }}><label>Quantidade<input type="number" inputMode="numeric" min={1} max={maximo} value={texto} onChange={e => setTexto(e.target.value)}/></label></form>
     {!podeAumentar && <p>Só o mestre entrega mais deste item; você pode reduzir.</p>}
   </Modal>;

@@ -1,3 +1,4 @@
+import { RodapeFormulario } from "../ui/RodapeFormulario";
 import { ExibicaoDoNome } from "../ui/ExibicaoDoNome";
 import { ComboboxRegistro } from "../ui/ComboboxRegistro";
 import { SeletorRetrato } from "../ui/SeletorRetrato";
@@ -17,7 +18,7 @@ import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDo
 import { useUnsavedGuard } from "../unsaved";
 import { useContext, useEffect, useRef, useState } from "react";
 import { OrigemAbaContext } from "../abrirEmAba";
-import { ScrollText, ExternalLink, Trash2 } from "lucide-react";
+import { ScrollText, ExternalLink } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
 import { Aviso } from "../Diario";
 import { paraBlocos, deBlocos } from "../registros";
@@ -381,33 +382,15 @@ export function EditorConhecimento({
     );
   };
   const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado && !(f.autoria && novaForma) && (!f.sePreenchido || !!entry?.fields?.[f.id]) && (!f.banco0026 || comRumor || !!entry?.fields?.[f.id]));
-  const acoes = <>
-      <div className="row">
-        <button className="btn-primary" disabled={busy || !title.trim()} onClick={() => void save()}>
-          {busy ? "Salvando…" : "Salvar"}
-        </button>
-        <button className="btn-secondary" disabled={busy} onClick={()=>onDone()}>
-          Cancelar
-        </button>
-        {entry && (
-          <button
-            className="btn-danger"
-            disabled={busy}
-            onClick={() => {
-              if (api && active && window.confirm("Remover este registro do Compêndio?")) {
-                setBusy(true);
-                void api.remove(active.campaign.id, entry.id, entry.version).then(
-                  () => onDone(),
-                  () => { setBusy(false); setError("Não foi possível remover. Recarregue para conferir a versão."); },
-                );
-              }
-            }}
-          >
-            <Trash2 size={15} /> Remover
-          </button>
-        )}
-      </div>
-  </>;
+  const remover = () => {
+    if (!entry || !api || !active || !window.confirm("Remover este registro do Compêndio?")) return;
+    setBusy(true);
+    void api.remove(active.campaign.id, entry.id, entry.version).then(
+      () => onDone(),
+      () => { setBusy(false); setError("Não foi possível remover. Recarregue para conferir a versão."); },
+    );
+  };
+  const acoes = <RodapeFormulario ocupado={busy} podeSalvar={!!title.trim()} onSalvar={() => void save()} onCancelar={() => onDone()} onRemover={entry ? remover : undefined}/>;
   return (
     <Modal titulo={documento?(entry?"Editar documento":"Novo documento"):category==="npc"?(entry?"Editar NPC":"Novo NPC"):entry?"Editar registro":"Novo registro"} onFechar={()=>onDone()} ocupado={busy} largura={940} acoes={acoes}><section className="codex-editor cd-form" aria-label={documento?"Editar documento":"Editar conhecimento"}>
       {documento&&!entry&&<p className="muted">O documento nasce não liberado.</p>}

@@ -1,5 +1,6 @@
 // Linha de um combatente da Iniciativa: layout estável (identidade, iniciativa, PV e ações em posições fixas), PV temporários e
 // condições em janelas flutuantes, resultado da rolagem em balão e ações no menu de reticências.
+import { RodapeFormulario } from "./ui/RodapeFormulario";
 import { BatteryLow, BatteryMedium, Dices, Droplets, Heart, Plus, Skull, Swords, Pencil, Gift, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { alterarPv, alternarCondicao, definirIniciativa, definirPvCombatente, mudarLado, renomearCombatente, rolarD20, textoRolagem, type EstadoCombate, type Lado, type Rolagem } from "./combate";
@@ -96,7 +97,7 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
     {verExaustao && <Modal titulo={`Exaustão: nível ${exaustao}`} onFechar={() => setVerExaustao(false)} largura={420}><ul>{efeitosDaExaustao(exaustao).map(t => <li key={t}>{t}</li>)}</ul>
       <p className="muted">Estado da ficha. A Iniciativa aplica a desvantagem na rolagem de iniciativa e o PV máximo; ataques, salvaguardas e deslocamento{exaustao >= 2 ? ` (um deslocamento de 9 m passa a ${String(deslocamentoComExaustao(9, exaustao)).replace(".", ",")} m)` : ""} são aplicados na mesa.</p></Modal>}
     {renomeando !== null && <Modal titulo="Renomear combatente" onFechar={() => setRenomeando(null)} largura={380}
-      acoes={<><button type="button" className="btn-secondary" onClick={() => setRenomeando(null)}>Cancelar</button><button type="button" className="btn-primary" disabled={!renomeando.trim()} onClick={() => { aplicar(e => renomearCombatente(e, c.id, renomeando)); setRenomeando(null); }}>Salvar</button></>}>
+      acoes={<RodapeFormulario podeSalvar={!!renomeando.trim()} onSalvar={() => { aplicar(e => renomearCombatente(e, c.id, renomeando)); setRenomeando(null); }} onCancelar={() => setRenomeando(null)}/>}>
       <label>Nome<input aria-label="Nome do combatente" value={renomeando} maxLength={60} onChange={e => setRenomeando(e.target.value)} autoFocus/></label></Modal>}
   </li>;
 }

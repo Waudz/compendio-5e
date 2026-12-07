@@ -1,5 +1,6 @@
 /** Identificar e sintonizar (SRD 5.1, 2014): o jogador confirma que cumpriu o requisito, sem fila de aprovação.
  *  Também os ajustes do mestre na aparência de um item ainda não identificado. */
+import { RodapeFormulario } from "../ui/RodapeFormulario";
 import { useState } from "react";
 import { Modal } from "../ui/Modal";
 import { itemDaCampanha } from "../catalogue/campanha";
@@ -50,9 +51,7 @@ export function EditarAparencia({ item, onFechar }: { item: InventoryEntry; onFe
     void api.alterarAparencia(active.campaign.id, item.itemId, nome.trim(), descricao.trim()).then(
       () => { avisarConhecimento(); onFechar(); }, e => { setOcupado(false); setErro(e instanceof Error ? e.message : "Não foi possível salvar."); });
   };
-  return <Modal titulo="Aparência do item não identificado" onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" acoes={<>
-    <button type="button" className="btn-secondary" disabled={ocupado} onClick={onFechar}>Cancelar</button>
-    <button type="button" className="btn-primary" disabled={!nome.trim() || ocupado} onClick={salvar}>Salvar</button></>}>
+  return <Modal titulo="Aparência do item não identificado" onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" acoes={<RodapeFormulario ocupado={ocupado} podeSalvar={!!nome.trim()} onSalvar={salvar} onCancelar={onFechar}/>}>
     <label>Nome aparente<input value={nome} maxLength={120} onChange={e => setNome(e.target.value)}/></label>
     <label>Descrição aparente<textarea value={descricao} maxLength={2000} onChange={e => setDescricao(e.target.value)}/></label>
     <p className="muted">É o que o jogador vê. A identidade verdadeira não muda.</p>
