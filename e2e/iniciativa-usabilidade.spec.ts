@@ -41,7 +41,7 @@ test('loot de criatura e baú aparece sem expandir; escolha abre janela contextu
  await expect(criatura.getByText('Chave de ferro', { exact: true })).toBeVisible();
  await criatura.getByRole('button', { name: 'Salvar criatura', exact: true }).click();
  await enc.getByRole('button', { name: 'Adicionar recipiente', exact: true }).click();
- const novo = page.getByRole('dialog', { name: 'Novo recipiente', exact: true });
+ const novo = page.getByRole('dialog', { name: 'Novo recipiente', exact: true }); await page.getByRole('button', { name: 'Preparar tesouro desta execução' }).click({ timeout: 3000 }).catch(() => {});
  await novo.getByLabel('Nome', { exact: true }).fill('Baú dourado'); await novo.getByLabel('CD para abrir').fill('15');
  await novo.getByRole('button', { name: 'Adicionar ao tesouro: Baú dourado', exact: true }).click();
  dialogo = page.getByRole('dialog', { name: 'Adicionar ao tesouro: Baú dourado' });
