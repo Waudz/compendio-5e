@@ -725,7 +725,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .iniciativa .ini-visualizacao{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .iniciativa .ini-visualizacao button{display:inline-flex;align-items:center;gap:6px}
 .iniciativa .ini-visualizacao .selecionado{outline:2px solid currentColor;outline-offset:-2px}
-.iniciativa .ini-lista-cartoes{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.iniciativa .ini-lista-cartoes{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
 .iniciativa .ini-lista-compacta{gap:3px}
 .iniciativa .ini-lista-compacta .ini-item{grid-template-columns:minmax(100px,1fr) auto minmax(140px,1.2fr) auto;gap:6px;padding:5px 8px}
 .iniciativa .ini-lista-compacta .ini-pv{grid-column:auto}
