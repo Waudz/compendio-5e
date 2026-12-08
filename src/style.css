@@ -1454,3 +1454,4 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .modal-corpo .content.ficha-criatura{height:auto;overflow:visible;padding:0;width:100%;max-width:none;margin:0;background:none;border:0}
 .ficha-instancia dl{margin:0}
 .ficha-instancia dd{margin:0;font-weight:700}
+.rec-descricao{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--text-2)}

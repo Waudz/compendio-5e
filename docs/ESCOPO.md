@@ -255,6 +255,8 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 | Menu compacto: Mesa, Campanha, Referência (submenu Regras); Pesquisar (Ctrl+K) | V | |
 | Criaturas do encontro sem agrupamento | V | |
 | Tesouro do combate em janela | V | |
+| Recipientes do encontro: tipo, descrição, CDs e conteúdo no cartão | V | consulta em janela sem editar e imagem própria |
+| Seletor de itens lado a lado; consulta de documentos e Diário em janela; Anotações, catálogos | N | |
 | Personagens numa única página (aventureiros e NPCs) | P | o menu do mestre abre a lista única, com filtro de ficha; falta retirar a lista antiga do índice de pesquisa |
 | Locais por níveis, com caminho de navegação | V | |
 | Cartões da Iniciativa compactados | P | mais cartões por linha; botões ainda não revistos |

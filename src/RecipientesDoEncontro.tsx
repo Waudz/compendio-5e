@@ -44,7 +44,7 @@ export function ListaDeRecipientes({ enc, salvar, criando, onCriado }: { enc: En
       return <li key={r.id} aria-label={`Recipiente ${r.nome}`}>
         <button type="button" className="rec-abrir" aria-label={`Editar ${r.nome}`} onClick={() => setEditando(r.id)}>
           <span className="rec-icone" aria-hidden="true"><Icone size={20}/></span>
-          <span className="rec-texto"><strong>{r.nome}</strong>{cds && <small>{cds}</small>}</span>
+          <span className="rec-texto"><strong>{r.nome}</strong><small>{ROTULO_RECIPIENTE[r.tipo ?? "bau"]}</small>{cds && <small>{cds}</small>}{r.descricao && <small className="rec-descricao">{r.descricao}</small>}</span>
           <small className="rec-resumo">{resumoDoTesouro(r.itens)}</small>
         </button>
         <MenuDeAcoes titulo={r.nome} rotulo={`Ações de ${r.nome}`} acoes={[
