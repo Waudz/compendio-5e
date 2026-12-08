@@ -1,5 +1,7 @@
 import { RodapeFormulario } from "../ui/RodapeFormulario";
 import { ExibicaoDoNome } from "../ui/ExibicaoDoNome";
+import { capacidadesDoLocal } from "./campos";
+import { ComerciosPorOferta, useOfertasDoRegistro } from "../npc/ComerciosPorOferta";
 import { ComboboxRegistro } from "../ui/ComboboxRegistro";
 import { SeletorRetrato } from "../ui/SeletorRetrato";
 import { Flag, Image as ImageIcon, MapPin, UserRound } from "lucide-react";
@@ -152,6 +154,20 @@ export function EditorConhecimento({
     api = useCodexApi();
   const carregada = useDefinicao(category, entry?.definitionId, entry?.systemId), semDefinicoes = useDefinicoes().indisponivel;
   const definition = semDefinicoes ? undefined : carregada;
+  const [comercioNoCadastro, setComercioNoCadastro] = useState(false);
+  const [registroParaComercio, setRegistroParaComercio] = useState("");
+  const ofertasCadastro = useOfertasDoRegistro(registroParaComercio);
+  const [comercioDisponivel, setComercioDisponivel] = useState(false);
+  const campanha = active?.campaign.id, apiComercial = api?.comercioPorOfertas;
+  useEffect(() => {
+    if (!apiComercial || !campanha || entry || (category !== "npc" && category !== "location")) return;
+    let atual = true;
+    void apiComercial.listar(campanha, crypto.randomUUID()).then(lista => {
+      if (atual) setComercioDisponivel(lista !== undefined);
+    }, () => { if (atual) setComercioDisponivel(false); });
+    return () => { atual = false; };
+  }, [apiComercial, campanha, entry, category]);
+
   const [title, setTitle] = useState(entry?.title ?? inicial?.title.slice(0, 120) ?? ""),
     [text, setText] = useState(deBlocos(entry?.description ?? [])),
     [secret, setSecret] = useState(entry?.secret ?? "");
@@ -279,7 +295,7 @@ export function EditorConhecimento({
       } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
       releaseGuard();
       avisarConhecimento();avisarVida();
-      onDone(id??undefined);
+      if (comercioNoCadastro && id && (category === "npc" || capacidadesDoLocal(fields.type).comercio)) setRegistroParaComercio(id); else onDone(id??undefined);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível salvar.");
     } finally {
@@ -319,7 +335,7 @@ export function EditorConhecimento({
     id = await api.salvarDescoberta(active.campaign.id, id, version, { ...data, imagePath }, final);
     // vínculos antigos continuam preservados; só saem os que o mestre removeu aqui
     for (const link of removidos) await api.unlink(active.campaign.id, link);
-    releaseGuard(); avisarConhecimento(); avisarRegistros(); onDone(id);
+    releaseGuard(); avisarConhecimento(); avisarRegistros(); if (comercioNoCadastro && id && (category === "npc" || capacidadesDoLocal(fields.type).comercio)) setRegistroParaComercio(id); else onDone(id);
   };
   const campoDeAutoria = (papel: Papel) => {
     const opcoes = dados.rows.filter((r) => r.id !== entry?.id && (r.category === "npc" || r.category === "character")).map((r) => ({ id: r.id, title: r.title }));
@@ -352,7 +368,7 @@ export function EditorConhecimento({
       const soltar = () => { if (!atual) return; if (adicionados.some((a) => a.linha.id === atual.id)) setAdicionados((xs) => xs.filter((a) => a.linha.id !== atual.id)); else setRemovidos((xs) => [...xs, atual.id]); };
       return (
         <div key={f.id} className="vinculo-campo">
-          <ComboboxRegistro rotulo={f.label} texto={value} escolhido={escolhido} opcoes={opcoes} maximo={4000} grupo="Locais cadastrados"
+          <ComboboxRegistro rotulo={f.label} placeholder={f.id === "birthplace" ? "Desconhecida" : undefined} texto={value} escolhido={escolhido} opcoes={opcoes} maximo={4000} grupo="Locais cadastrados"
             onEscolher={(o) => {
               if (o.id === escolhido?.id) return;
               soltar(); set("");
@@ -390,9 +406,17 @@ export function EditorConhecimento({
       () => { setBusy(false); setError("Não foi possível remover. Recarregue para conferir a versão."); },
     );
   };
+  if (registroParaComercio) return <Modal titulo={`Comércio de ${title}`} onFechar={() => onDone(registroParaComercio)}>
+    <ComerciosPorOferta dados={ofertasCadastro}/>
+    {ofertasCadastro.lista === undefined && !ofertasCadastro.erro && <p className="muted">Carregando as opções do comércio…</p>}
+    <button type="button" className="btn-secondary" onClick={() => onDone(registroParaComercio)}>Concluir cadastro</button>
+  </Modal>;
   const acoes = <RodapeFormulario ocupado={busy} podeSalvar={!!title.trim()} onSalvar={() => void save()} onCancelar={() => onDone()} onRemover={entry ? remover : undefined}/>;
   return (
     <Modal titulo={documento?(entry?"Editar documento":"Novo documento"):category==="npc"?(entry?"Editar NPC":"Novo NPC"):entry?"Editar registro":"Novo registro"} onFechar={()=>onDone()} ocupado={busy} largura={940} acoes={acoes}><section className="codex-editor cd-form" aria-label={documento?"Editar documento":"Editar conhecimento"}>
+    {!entry && (category === "npc" || (category === "location" && capacidadesDoLocal(fields.type).comercio)) && comercioDisponivel &&
+      <label className="check"><input type="checkbox" checked={comercioNoCadastro} onChange={e => setComercioNoCadastro(e.target.checked)}/> Configurar comércio depois de salvar</label>}
+
       {documento&&!entry&&<p className="muted">O documento nasce não liberado.</p>}
       <div className="cd-editor-topo">
       <div className="cd-editor-imagem">

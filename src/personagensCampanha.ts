@@ -17,7 +17,7 @@ import type { RegistrosApi } from "./registros";
 export type PersonagemCampanha = {
   id: string; ownerId?:string; revisao?:number;
   /** Ciclo de vida: só `ativo` é um aventureiro em jogo. */ situacao: Situacao; /** Visível ao mestre: transferência aguardando aceite. */ pendenteDe?: string; /** Visível ao mestre: o jogador saiu da campanha. */ semJogador?: boolean;
-  /** Já como a preferência manda mostrar. */ nome: string; alcunha: string | null; classe: string; nivel: number | null;
+  /** Já como a preferência manda mostrar. */ nome: string; alcunha: string | null; classe: string; raca?: string; classeNaLista?: string; nivel: number | null;
   /** Nome e alcunha originais, para a pesquisa encontrar qualquer um. */ busca?: string;
   /** Imagem pública (https) de personagem guiado, ou caminho no armazenamento do retrato de um perfil simples. */
   retratoUrl: string | null; retratoCaminho: string | null;
@@ -47,7 +47,7 @@ export async function listarPersonagens(campaignId: string, de: { registros: Reg
       const c = cartaoPublico(nota.meta);
       // quem lê a ficha vê o personagem como ele é; os demais, só a apresentação (o que o dono não ocultou)
       const visto = ficha ? apresentarNome(ficha.nome, ficha.alcunha, ficha.exibicao) : c ? presentation(c) : { nome: nota.title, alcunha: null };
-      return { id: nota.id, ...doCiclo(nota.id), ownerId: ficha?.ownerId??nota.ownerId, revisao:ficha?.revision, nome: visto.nome, alcunha: visto.alcunha, busca: `${ficha?.nome ?? visto.nome} ${ficha?.alcunha ?? visto.alcunha ?? ""}`, classe: ficha ? classeDaFicha(ficha) : [c?.race, c?.characterClass].filter(Boolean).join(" ") || "Aventureiro", nivel: ficha ? ficha.nivel : nivelPublico(c?.level),
+      return { id: nota.id, ...doCiclo(nota.id), ownerId: ficha?.ownerId??nota.ownerId, revisao:ficha?.revision, nome: visto.nome, alcunha: visto.alcunha, busca: `${ficha?.nome ?? visto.nome} ${ficha?.alcunha ?? visto.alcunha ?? ""}`, classe: ficha ? classeDaFicha(ficha) : [c?.race, c?.characterClass].filter(Boolean).join(" ") || "Aventureiro", raca: c?.race ?? undefined, classeNaLista: ficha ? classeDaFicha(ficha) : c?.characterClass ?? "", nivel: ficha ? ficha.nivel : nivelPublico(c?.level),
         retratoUrl: (ficha ? ficha.retrato : c?.imageUrl) ?? null, retratoCaminho: null, guiado: true, comFicha: !!ficha, meu, publicado };
     }
     const p = lerPerfil(nota.meta);

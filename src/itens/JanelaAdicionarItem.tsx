@@ -11,10 +11,10 @@ import { PesquisaDeItens } from "./PesquisaDeItens";
 import { SeletorBase } from "./SeletorBase";
 import { baseDoItem, precisaDeBase } from "./identificacao";
 
-export type ItemParaAdicionar = { itemId: string; nome: string; quantity: number; baseItemId?: string };
+export type ItemParaAdicionar = { itemId: string; nome: string; quantity: number; baseItemId?: string; cd?: number };
 
-export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "Adicionar item do catálogo", documentos = [], onAdicionar, onDocumento, onFechar }: {
-  titulo?: string; nomeDoCampo?: string; documentos?: Documento[]; onAdicionar: (itens: ItemParaAdicionar[]) => Promise<boolean>;
+export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "Adicionar item do catálogo", documentos = [], permiteCD = false, onAdicionar, onDocumento, onFechar }: {
+  titulo?: string; nomeDoCampo?: string; documentos?: Documento[]; permiteCD?: boolean; onAdicionar: (itens: ItemParaAdicionar[]) => Promise<boolean>;
   onDocumento?: (d: Documento) => void; onFechar: () => void;
 }) {
   const { active } = useCampaigns();
@@ -49,6 +49,11 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
           <div className="mov-linha">
             <span className="mov-nome"><ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId}/><strong>{i.nome}</strong></span>
             <span className="mov-qtd"><Passo valor={i.quantity} min={1} max={9999} rotulo={`Quantidade de ${i.nome}`} onChange={quantity => ajustar(i.itemId, { quantity })}/></span>
+            {permiteCD && <label className="loot-config-cd">CD<input type="number" min={1} max={40}
+              aria-label={`CD de ${i.nome}`} value={i.cd ?? ""} onChange={e => {
+                const cd = e.target.valueAsNumber;
+                ajustar(i.itemId, { cd: Number.isInteger(cd) && cd >= 1 && cd <= 40 ? cd : undefined });
+              }}/></label>}
             <button type="button" className="btn-link mov-remover" aria-label={`Retirar ${i.nome} da seleção`} onClick={() => setItens(atuais => atuais.filter(x => x.itemId !== i.itemId))}>×</button>
           </div>
           {precisaDeBase(i.itemId) && <SeletorBase itemId={i.itemId} valor={i.baseItemId ?? ""} rotulo={`Base de ${i.nome}`} onChange={baseItemId => ajustar(i.itemId, { baseItemId })}/>}

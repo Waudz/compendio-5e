@@ -74,7 +74,7 @@ export function useArmazenamentos({ noteId, locationId }: { noteId?: string; loc
   const leitura = useRef(0);
   const ler = useCallback(() => {
     const pedido = ++leitura.current;
-    if (suportado && cid && api?.depositos) void api.depositos(cid, noteId ?? null, locationId).then(l => {
+    if (suportado && cid && (noteId || locationId) && api?.depositos) void api.depositos(cid, noteId ?? null, locationId).then(l => {
       if (pedido !== leitura.current) return;
       setLista(l);
       setRev(r => r + 1);
@@ -239,22 +239,26 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
 }
 
 /** Criar e editar: nome, uso e os dois vínculos opcionais (NPC responsável e local). */
-function JanelaDoArmazenamento({ armz, d, finalidade, onFechar }: { armz: Armazenamentos; d?: Deposito; finalidade: Finalidade; onFechar: () => void }) {
+export function JanelaDoArmazenamento({ armz, d, finalidade, onFechar, onCriado }: { armz: Armazenamentos; d?: Deposito; finalidade: Finalidade; onFechar: () => void; onCriado?: (id: string) => void }) {
   const itens = useConhecimento().items, locais = itens.filter(x => x.category === "location"), npcs = itens.filter(x => x.category === "npc"), { api, cid, executar, erro, v2 } = armz;
   const [nome, setNome] = useState(d?.name ?? "");
   const [npc, setNpc] = useState(d ? d.noteId ?? "" : armz.noteId ?? ""), [local, setLocal] = useState(d ? d.locationId ?? "" : armz.locationId ?? "");
   // antes da 0040 o banco só aceita o NPC na criação; na edição só o local muda
   const npcEditavel = !d || v2;
+  const [ocupado, setOcupado] = useState(false);
   const salvar = async () => {
+    setOcupado(true);
+    let criado: string | void = undefined;
     const ok = await executar(async () => {
       const npcFinal = npcEditavel ? npc || null : d!.noteId, localFinal = local || null;
-      await api!.salvarDeposito!(cid!, d?.id ?? null, d ? d.noteId : npcFinal, { nome: nome.trim(), tipo: finalidade, local: localFinal });
+      criado = await api!.salvarDeposito!(cid!, d?.id ?? null, d ? d.noteId : npcFinal, { nome: nome.trim(), tipo: finalidade, local: localFinal });
       if (d && v2 && npcFinal !== d.noteId) await api!.vincularDeposito!(cid!, d.id, npcFinal, localFinal);
     });
-    if (ok) onFechar();
+    setOcupado(false);
+    if (ok) { if (typeof criado === "string") onCriado?.(criado); onFechar(); }
   };
-  return <Modal titulo={d ? `Editar ${TEXTO[finalidade].singular}` : TEXTO[finalidade].novo} onFechar={onFechar} sistema="sistema-dnd"
-    acoes={<button type="button" className="btn-primary" disabled={!nome.trim()} onClick={() => void salvar()}>Salvar</button>}>
+  return <Modal ocupado={ocupado} titulo={d ? `Editar ${TEXTO[finalidade].singular}` : TEXTO[finalidade].novo} onFechar={onFechar} sistema="sistema-dnd"
+    acoes={<button type="button" className="btn-primary" disabled={ocupado || !nome.trim()} onClick={() => void salvar()}>Salvar</button>}>
     <label>Nome<input value={nome} maxLength={80} onChange={e => setNome(e.target.value)}/></label>
     <label>NPC responsável (opcional)<select value={npc} disabled={!npcEditavel} onChange={e => setNpc(e.target.value)}><option value="">Nenhum</option>{npcs.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
     <label>Local (opcional)<select value={local} onChange={e => setLocal(e.target.value)}><option value="">Nenhum</option>{locais.filter(l => l.id === d?.locationId || (finalidade === "estoque" ? capacidadesDoLocal(l.fields?.type).comercio : capacidadesDoLocal(l.fields?.type).inventario)).map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>

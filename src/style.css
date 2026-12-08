@@ -1318,3 +1318,58 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .enc-editar-tesouro > summary { cursor: pointer; color: var(--accent); font-size: 13px; padding: 6px 0; }
 
 .cd-caminho-local { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .5rem; overflow-wrap: anywhere; }
+
+/* Preparação e distribuição de tesouros. */
+.enc-lista-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.iniciativa .enc-lista-abrir { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: .65rem; text-align: left; width: 100%; border: 0; background: transparent; padding: .2rem; }
+.enc-lista-identidade { display: grid; gap: .3rem; overflow-wrap: anywhere; }
+.enc-lista-identidade .enc-valores { margin: 0; flex-wrap: wrap; }
+.enc-pagina > .enc-cabecalho { margin: .5rem 0 1rem; }
+.enc-titulo { min-width: 0; }
+.enc-titulo p { margin: .35rem 0 0; }
+.enc-pagina .secao-rec { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
+.enc-pagina .enc-criatura { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.enc-pagina .enc-descricao textarea { width: 100%; min-height: 6rem; }
+.enc-instancia-topo .barra-vida { min-width: min(12rem, 100%); }
+.enc-tesouro-resumo { display: flex; gap: .35rem .6rem; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.enc-tesouro-resumo li { color: var(--text-2); font-size: .85rem; padding: .2rem .45rem; background: var(--panel); border-radius: .35rem; overflow-wrap: anywhere; }
+.loot-config-secao { border-top: 1px solid var(--line); padding-top: .65rem; margin-top: .75rem; }
+.loot-config-secao h4 { margin: 0 0 .5rem; }
+.loot-regra { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: .5rem; }
+.loot-regra input, .enc-editar-numeros input { width: 100%; min-width: 0; }
+.loot-config-lista { padding: 0; margin: 0 0 .5rem; list-style: none; }
+.loot-config-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .45rem; align-items: center; border-bottom: 1px solid var(--line); padding: .45rem 0; }
+.loot-config-identidade, .loot-config-controles { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.loot-config-identidade .item-imagem { width: 32px; height: 32px; flex: 0 0 32px; }
+.loot-config-identidade strong, .loot-config-identidade small { display: block; overflow-wrap: anywhere; }
+.loot-config-controles .mov-passo { display: inline-flex; flex-wrap: nowrap; }
+.loot-config-cd { display: flex; align-items: center; gap: .3rem; }
+.loot-config-cd input { width: 3.25rem; padding-inline: .35rem; }
+.loot-config-detalhes { grid-column: 1 / -1; }
+.loot-cd-ajuda { margin: .45rem 0; }
+.loot-obtencao { display: grid; gap: .45rem; margin-bottom: .75rem; }
+.loot-obtencao p { margin: 0; }
+.loot-resultado { display: flex; align-items: end; gap: .5rem; flex-wrap: wrap; }
+.loot-resultado input { max-width: 10rem; }
+@media (max-width: 550px) {
+  .enc-lista-abrir .enc-estado { grid-column: 2; justify-self: start; }
+  .loot-regra { grid-template-columns: 1fr 1fr; }
+  .loot-regra label:first-child { grid-column: 1 / -1; }
+  .loot-config-item { grid-template-columns: minmax(0, 1fr) auto; }
+  .loot-config-item > :nth-child(3) { grid-column: 2; grid-row: 1; }
+  .loot-config-controles { grid-column: 1 / -1; padding-inline-start: 2.5rem; }
+}
+.loot-config-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.cd-indice-locais { list-style: none; margin: 0; padding: 0; }
+.cd-indice-locais .cd-indice-locais { margin-inline-start: clamp(.4rem, 2vw, 1.25rem); border-inline-start: 1px solid var(--line); }
+.cd-indice-local { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); align-items: center; border-bottom: 1px solid var(--line); }
+.cd-indice-local .cd-card-main { display: grid; grid-template-columns: 2rem minmax(0, 1fr) minmax(3rem, auto); align-items: center; gap: .5rem; min-width: 0; padding: .4rem; text-align: left; background: transparent; border: 0; }
+.cd-indice-local .cd-card-main :is(strong, small) { min-width: 0; overflow-wrap: anywhere; }
+.cd-indice-expandir[aria-expanded=true] svg { rotate: 90deg; }
+.enc-loot-origem .enc-instancia > .btn-link { grid-column: 1; justify-self: start; }
+.enc-pagina .enc-instancia-topo .barra-vida-texto { font-size: .875rem; font-weight: 650; }
+.enc-pagina .enc-criatura .enc-valores { font-size: .875rem; font-weight: 650; }
+.modal-corpo label.loot-config-cd { flex-direction: row; align-items: center; }
+.loot-config-moedas { margin: .65rem 0; }
+.loot-config-moedas h4 { margin: 0 0 .35rem; }
+.enc-editar-topo .enc-criatura-info { display: grid; gap: .15rem; }

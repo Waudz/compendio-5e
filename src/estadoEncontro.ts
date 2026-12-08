@@ -24,12 +24,12 @@ export function normalizarLoot(enc: Encontro, anterior?: Encontro): Encontro {
     let mudou = false;
     const atualizadas = loot.flatMap(l => {
       const original = antes.get(l.id), proxima = agora.get(l.id);
-      if (!original || (proxima && original.quantidade === proxima.quantidade && original.baseItemId === proxima.baseItemId)) return [l];
+      if (!original || (proxima && original.quantidade === proxima.quantidade && original.baseItemId === proxima.baseItemId && original.cd === proxima.cd)) return [l];
       const movimentado = Math.max(l.coletada, l.distribuida);
       const quantidade = Math.max(proxima?.quantidade ?? 0, movimentado);
       mudou = true;
       if (!quantidade) return [];
-      if (movimentado || !proxima) return [{ ...l, quantidade }];
+      if (movimentado || !proxima) return [{ ...l, quantidade, ...(proxima ? { cd: proxima.cd } : {}) }];
       return [{ ...proxima, encontrado: l.encontrado }];
     });
     if (mudou) loot = atualizadas;

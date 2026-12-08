@@ -64,7 +64,7 @@ describe("tela Encontros: lista e página", () => {
     fireEvent.change(within(form).getByLabelText("CA"), { target: { value: "17" } }); fireEvent.change(within(form).getByLabelText("Notas"), { target: { value: "usa escudo" } });
     fireEvent.click(within(form).getByRole("button", { name: "Salvar criatura" }));
     await waitFor(() => expect(guardado().participantes[0]).toMatchObject({ nome: "Goblin chefe", pv: 15, ca: 17, notas: "usa escudo", quantidade: 1 }));
-    expect(within(pagina).getByLabelText("PV 15")).toBeTruthy(); expect(within(pagina).getByLabelText("CA 17")).toBeTruthy();
+    expect(within(pagina).getByText("PV 15/15")).toBeTruthy(); expect(within(pagina).getByLabelText("CA 17")).toBeTruthy();
     acao("Goblin chefe", "Editar criatura");
     fireEvent.change(within(screen.getByRole("dialog", { name: "Editar criatura Goblin chefe" })).getByLabelText("PV"), { target: { value: "0" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar criatura" }));

@@ -87,6 +87,7 @@ describe("comércio pelo local", () => {
     fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Compêndio" }));
     await screen.findByRole("heading", { name: "Compêndio" });
     fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
+    fireEvent.change(await screen.findByRole("searchbox", { name: "Pesquisar qualquer local" }), { target: { value: "Forja" } });
     fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
     await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
     const caminho = within(await screen.findByRole("navigation", { name: "Hierarquia de locais" }));

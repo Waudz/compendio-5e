@@ -192,7 +192,7 @@ export interface CodexApi {
   armazenamentos?(): Promise<boolean>;
   vincularDeposito?(cid: string, id: string, noteId: string | null, locationId: string | null): Promise<void>;
   coletarDoDeposito?(cid: string, id: string, alvo: { item?: string; moeda?: string }, quantidade: number, operacao: string, encontro: { id: string; versao: number; nome: string }): Promise<{ items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number }>;
-  salvarDeposito?(cid: string, id: string | null, noteId: string | null, dados: { nome: string; tipo: Deposito["kind"]; local: string | null }): Promise<void>;
+  salvarDeposito?(cid: string, id: string | null, noteId: string | null, dados: { nome: string; tipo: Deposito["kind"]; local: string | null }): Promise<string | void>;
   conteudoDoDeposito?(cid: string, deposito: Deposito, items: ItemDeNpc[], prices: Deposito["prices"]): Promise<void>;
   excluirDeposito?(cid: string, id: string): Promise<void>;
   guardador?(cid: string, id: string): Promise<Pick<InventarioDeNpc, "items" | "coins">>;
@@ -430,7 +430,11 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       conferirComercio(r);
       return r.data as { items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number };
     },
-    salvarDeposito: async (cid, id, noteId, d) => conferirComercio(await client.rpc("codex_storage_save", { p_campaign: cid, p_storage: id, p_note: noteId, p_name: d.nome, p_kind: d.tipo, p_location: d.local })),
+    salvarDeposito: async (cid, id, noteId, d) => {
+      const r = await client.rpc("codex_storage_save", { p_campaign: cid, p_storage: id, p_note: noteId, p_name: d.nome, p_kind: d.tipo, p_location: d.local });
+      conferirComercio(r);
+      return r.data as string;
+    },
     conteudoDoDeposito: async (cid, d, items, prices) => conferirComercio(await client.rpc("codex_storage_content", { p_campaign: cid, p_storage: d.id, p_version: d.version, p_items: items, p_coins: d.coins, p_prices: prices })),
     excluirDeposito: async (cid, id) => conferirComercio(await client.rpc("codex_storage_remove", { p_campaign: cid, p_storage: id })),
     guardador: async (cid, id) => { const r = await client.rpc("codex_holder", { p_campaign: cid, p_id: id }); conferirComercio(r); return r.data as Pick<InventarioDeNpc, "items" | "coins">; },

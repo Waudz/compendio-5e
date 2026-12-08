@@ -1,6 +1,6 @@
 import { avisarAtencao, avisarSucesso } from "./ui/aviso";
 import { Coins, Copy, Package, Pencil, Plus, RotateCcw, Swords, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Aviso } from "./Diario";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import "./anotacoes.css";
@@ -16,10 +16,15 @@ import { EVENTO, type Estado, useArmazenado, useEscopo, SemCampanha, AcessoRestr
 export function useLojaEncontros(userId: string | null, campaignId: string | null, podeGerenciar: boolean, nuvem: ApisNuvem | null) {
   const ativo = !!(userId && campaignId && podeGerenciar);
   const local = useArmazenado<Encontro[]>(ativo && !nuvem ? chaveEncontros(userId!, campaignId!) : null, lerEncontros);
-  const remoto = useLinhaRemota<Encontro[]>({ api: ativo && nuvem ? nuvem.encontros : null, campaignId: ativo && nuvem ? campaignId : null, vazio: () => [], chaveBackup: ativo && nuvem ? `compendio5e:encontros-nuvem:${userId}:${campaignId}` : null });
-  // Vários painéis (Iniciativa e Encontros) leem a mesma linha: ao gravar, avisa os outros para relerem; ao ser avisado, relê se houver versão nova.
-  const aviso = campaignId ? `nuvem:encontros:${campaignId}` : null, anterior = useRef(remoto.sync);
-  useEffect(() => { if (nuvem && aviso && anterior.current !== "salvo" && remoto.sync === "salvo") window.dispatchEvent(new CustomEvent(EVENTO, { detail: aviso })); anterior.current = remoto.sync; }, [remoto.sync, nuvem, aviso]);
+  const aviso = campaignId ? `nuvem:encontros:${campaignId}` : null;
+  const remoto = useLinhaRemota<Encontro[]>({
+    api: ativo && nuvem ? nuvem.encontros : null,
+    campaignId: ativo && nuvem ? campaignId : null,
+    vazio: () => [],
+    chaveBackup: ativo && nuvem ? `compendio5e:encontros-nuvem:${userId}:${campaignId}` : null,
+    aoSalvar: () => { if (nuvem && aviso) window.dispatchEvent(new CustomEvent(EVENTO, { detail: aviso })); },
+  });
+  // Os dois painéis recebem a confirmação, mesmo quando o React combina transições rápidas de status.
   useEffect(() => {
     if (!nuvem || !aviso) return;
     const aoAvisar = (e: Event) => { if ((e as CustomEvent<string>).detail === aviso) void remoto.reler(); };
@@ -80,8 +85,7 @@ export function EncontrosPanel() {
   const termo = busca.trim().toLocaleLowerCase("pt-BR");
   const visiveis = (lista ?? []).filter(e => (!termo || e.nome.toLocaleLowerCase("pt-BR").includes(termo)) && (filtro === "todos" || (estadoDe(e) === "em_combate" ? "em_andamento" : estadoDe(e)) === filtro));
   return <div className="content iniciativa pagina-gestao">
-    <div className="eyebrow">PREPARAÇÃO</div>
-    <div className="enc-cabecalho"><h1>Encontros</h1>{lista && !aberto && <span className="enc-cabecalho-acoes"><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Novo encontro</button></span>}</div>
+    {!aberto && <div className="enc-cabecalho"><h1>Encontros</h1>{lista && !aberto && <span className="enc-cabecalho-acoes"><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Novo encontro</button></span>}</div>}
     {estado.status === "carregando" && <div className="notice" role="status" aria-live="polite">Carregando os encontros…</div>}
     {estado.status === "erro" && (nuvem ? <Aviso erro t={estado.mensagem ?? "Não foi possível carregar os encontros no servidor."} onRetry={loja.tentar}/> : <ErroArmazenamento onTentar={loja.tentar} onDescartar={loja.descartar} o="os encontros"/>)}
     {estado.status === "pronto" && !nuvem && estado.falhaGravacao && <Aviso erro t="Não foi possível salvar os encontros. As alterações continuam nesta tela; tente salvar novamente antes de sair." onRetry={loja.tentar}/>}
@@ -108,11 +112,18 @@ const FILTROS: [Filtro, string][] = [["todos", "Todos"], ["preparado", "Preparad
 function Cartao({ enc, abrir, renomear, excluir, duplicar, restaurar }: { enc: Encontro; abrir: () => void; renomear: () => void; excluir: () => void; duplicar: () => void; restaurar: () => void }) {
   const total = enc.participantes.reduce((s, p) => s + p.quantidade, 0);
   const comTesouro = !!enc.recompensas?.length || enc.participantes.some(p => p.loot?.length);
-  return <section className="registro-linha ini-cartao-linha" aria-label={`Encontro ${enc.nome}`}>
-    <button type="button" className="registro-item" onClick={abrir} aria-label={`Abrir encontro ${enc.nome}`}>
-      <strong>{enc.nome} <span className="enc-estado" data-estado={estadoDe(enc)}>{ROTULO_ESTADO[estadoDe(enc)]}</span></strong>
-      <span className="muted">{total === 0 ? "Sem criaturas" : `${total} ${total === 1 ? "criatura" : "criaturas"}: ${resumoDeCriaturas(enc.participantes)}`}</span>
-      {(comTesouro || !!enc.recipientes?.length) && <span className="enc-valores">{comTesouro && <span><Coins size={13} aria-hidden="true"/> Tesouro</span>}{!!enc.recipientes?.length && <span><Package size={13} aria-hidden="true"/> {enc.recipientes.length} {enc.recipientes.length === 1 ? "recipiente" : "recipientes"}</span>}</span>}</button>
+  return <section className="enc-lista-linha" aria-label={`Encontro ${enc.nome}`}>
+    <button type="button" className="enc-lista-abrir" onClick={abrir} aria-label={`Abrir encontro ${enc.nome}`}>
+      <Swords size={22} aria-hidden="true"/>
+      <span className="enc-lista-identidade"><strong>{enc.nome}</strong>
+        <small>{total === 0 ? "Sem criaturas" : resumoDeCriaturas(enc.participantes)}</small>
+        {(comTesouro || !!(enc.recipientes?.length || enc.armazenamentos?.length)) && <span className="enc-valores">
+          {comTesouro && <span><Coins size={13} aria-hidden="true"/> Tesouro</span>}
+          {!!(enc.recipientes?.length || enc.armazenamentos?.length) && <span><Package size={13} aria-hidden="true"/> {(enc.recipientes?.length ?? 0) + (enc.armazenamentos?.length ?? 0)} recipiente(s)</span>}
+        </span>}
+      </span>
+      <span className="enc-estado" data-estado={estadoDe(enc)}>{ROTULO_ESTADO[estadoDe(enc)]}</span>
+    </button>
     <MenuDeAcoes rotulo={`Ações de ${enc.nome}`} acoes={[
       { rotulo: "Renomear", icone: Pencil, acao: renomear },
       { rotulo: "Duplicar", icone: Copy, acao: duplicar },

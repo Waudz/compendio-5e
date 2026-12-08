@@ -1,3 +1,4 @@
+import { lerObtencao, lerResultados, type Obtencao } from "./loot";
 // Lógica do rastreador de iniciativa e dos encontros preparados: pura, sem cálculo de regras de D&D e sem React; CA é só um dado opcional de exibição.
 // Comportamento reaproveitado do Compêndio 1.0 (js/iniciativa.js): ordem por iniciativa, turno e rodada, dano/cura limitados ao PV máximo, remoção e limpeza.
 import { lerItensLoot, lerLinhasLoot, lerRecipientes, participanteSemDescobertas, semDescobertas, type ItemLoot, type LinhaLoot, type Recipiente } from "./loot";
@@ -10,12 +11,12 @@ export type VinculoEncontro = { encontroId: string; criaturaId: string };
 export type Combatente = { id: string; nome: string; iniciativa: number; lado: Lado; pv?: number; pvMax?: number; ca?: number; notas?: string; condicoes?: string[]; ref?: RefCombate; encontro?: VinculoEncontro };
 export type EstadoCombate = { combatentes: Combatente[]; turno: string | null; rodada: number };
 /** Criatura de um encontro: cópia editável (nome, quantidade, PV, CA, notas); nunca altera o catálogo. `ref` guarda só a origem (Bestiário). */
-export type PersonalizacaoCriatura = { nome?: string; pv?: number; ca?: number; notas?: string; loot?: ItemLoot[] };
-export type ParticipanteEncontro = { id: string; nome: string; quantidade: number; pv?: number; ca?: number; notas?: string; ref?: RefCombate; loot?: ItemLoot[]; /** Iniciativa já definida na preparação. */ iniciativa?: number; individuais?: Record<string, PersonalizacaoCriatura> };
+export type PersonalizacaoCriatura = { nome?: string; pv?: number; ca?: number; notas?: string; obtencao?: Obtencao; loot?: ItemLoot[] };
+export type ParticipanteEncontro = { id: string; nome: string; quantidade: number; pv?: number; ca?: number; notas?: string; ref?: RefCombate; loot?: ItemLoot[]; obtencao?: Obtencao; /** Iniciativa já definida na preparação. */ iniciativa?: number; individuais?: Record<string, PersonalizacaoCriatura> };
 /** Ciclo de vida do encontro. Ausente em encontros antigos = "preparado". */
 export type EstadoEncontro = "preparado" | "em_andamento" | "em_combate" | "concluido";
 /** Uma criatura concreta (instância) do estado atual. `id` é estável (`<participanteId>#<n>`) e é o que o combate referencia. */
-export type CriaturaAtual = { id: string; participanteId: string; nome: string; pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; situacao: "viva" | "derrotada"; noCombate?: boolean };
+export type CriaturaAtual = { id: string; participanteId: string; nome: string; pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; situacao: "viva" | "derrotada"; noCombate?: boolean; resultadosObtencao?: number[] };
 /** Estado atual (jogo em andamento), separado da configuração original (`participantes`). A entrega de loot/recipientes acrescenta aqui os campos de itens. */
 export type SituacaoAtual = { criaturas: CriaturaAtual[]; loot?: LinhaLoot[]; distribuicoes?: string[] };
 /** Configuração original = nome, descrição e `participantes`; estado atual = `estado` e `atual`. Jogar nunca altera a configuração original. */
@@ -164,7 +165,7 @@ export function separarGrupo(enc: Encontro, id: string): Encontro {
   if (!p || p.quantidade < 2 || enc.atual) return enc;
   const individuais = Array.from({ length: p.quantidade }, (_, k): ParticipanteEncontro => {
     const c = configurarCriatura(p, k + 1), { individuais: _i, quantidade: _q, loot: _l, pv: _p, ca: _c, notas: _n, nome: _nm, ...base } = p; void _i; void _q; void _l; void _p; void _c; void _n; void _nm;
-    return { ...base, id: k === 0 ? p.id : novoId(), nome: c.nome ?? `${p.nome} ${k + 1}`, quantidade: 1, ...(c.pv ? { pv: c.pv } : {}), ...(c.ca ? { ca: c.ca } : {}), ...(c.notas ? { notas: c.notas } : {}), ...(c.loot?.length ? { loot: c.loot.map(l => ({ ...l, id: novoId() })) } : {}) };
+    return { ...base, id: k === 0 ? p.id : novoId(), nome: c.nome ?? `${p.nome} ${k + 1}`, quantidade: 1, ...(c.pv ? { pv: c.pv } : {}), ...(c.ca ? { ca: c.ca } : {}), ...(c.notas ? { notas: c.notas } : {}), ...(c.obtencao ? { obtencao: c.obtencao } : {}), ...(c.loot?.length ? { loot: c.loot.map(l => ({ ...l, id: novoId() })) } : {}) };
   });
   return { ...enc, participantes: [...enc.participantes.slice(0, i), ...individuais, ...enc.participantes.slice(i + 1)] };
 }
@@ -193,7 +194,7 @@ export const duplicarEncontro = (enc: Encontro): Encontro => ({ id: novoId(), no
 export function renomearEncontro(enc: Encontro, nome: string): Encontro { const n = nome.trim(); return n && n.length <= 80 ? { ...enc, nome: n } : enc; }
 /** Configuração efetiva de uma instância; o número permanece estável dentro do grupo. */
 export function configurarCriatura(p: ParticipanteEncontro, n: number): PersonalizacaoCriatura {
-  return { nome: p.quantidade > 1 ? `${p.nome} ${n}` : p.nome, pv: p.pv, ca: p.ca, notas: p.notas, loot: p.loot, ...p.individuais?.[String(n)] };
+  return { nome: p.quantidade > 1 ? `${p.nome} ${n}` : p.nome, pv: p.pv, ca: p.ca, notas: p.notas, loot: p.loot, obtencao: p.obtencao, ...p.individuais?.[String(n)] };
 }
 export function personalizarCriatura(enc: Encontro, id: string, n: number, valores: PersonalizacaoCriatura): Encontro {
   const p = enc.participantes.find(x => x.id === id);
@@ -202,7 +203,7 @@ export function personalizarCriatura(enc: Encontro, id: string, n: number, valor
   const pv = valores.pv, ca = valores.ca;
   if (pv !== undefined && (!Number.isSafeInteger(pv) || pv < 1)) return enc;
   if (ca !== undefined && (!Number.isSafeInteger(ca) || ca < 1 || ca > 40)) return enc;
-  const individual = { ...(nome ? { nome } : {}), ...(pv !== undefined ? { pv } : {}), ...(ca !== undefined ? { ca } : {}), ...(notas ? { notas } : {}), ...(valores.loot !== undefined ? { loot: valores.loot } : {}) };
+  const individual = { ...(nome ? { nome } : {}), ...(pv !== undefined ? { pv } : {}), ...(ca !== undefined ? { ca } : {}), ...(notas ? { notas } : {}), ...(valores.loot !== undefined ? { loot: valores.loot } : {}), ...(valores.obtencao ? { obtencao: valores.obtencao } : {}) };
   return { ...enc, participantes: enc.participantes.map(x => x.id === id ? { ...x, individuais: { ...x.individuais, [String(n)]: individual } } : x) };
 }
 /** Instância concreta de uma criatura de encontro, pronta para entrar no combate. */
@@ -280,7 +281,7 @@ function lerIndividuais(v: unknown): Record<string, PersonalizacaoCriatura> | un
   for (const [k, x] of Object.entries(v)) {
     if (!/^(?:[1-9]|[1-4][0-9]|50)$/.test(k) || !obj(x)) continue;
     const nome = textoOpc(x.nome, 60), notas = textoOpc(x.notas, 500);
-    resultado[k] = { ...(nome ? { nome } : {}), ...(notas ? { notas } : {}), ...(typeof x.pv === "number" && Number.isSafeInteger(x.pv) && x.pv > 0 ? { pv: x.pv } : {}), ...(typeof x.ca === "number" && Number.isSafeInteger(x.ca) && x.ca > 0 && x.ca <= 40 ? { ca: x.ca } : {}), ...(Array.isArray(x.loot) ? { loot: lerItensLoot(x.loot) ?? [] } : {}) };
+    resultado[k] = { ...(nome ? { nome } : {}), ...(notas ? { notas } : {}), ...(typeof x.pv === "number" && Number.isSafeInteger(x.pv) && x.pv > 0 ? { pv: x.pv } : {}), ...(typeof x.ca === "number" && Number.isSafeInteger(x.ca) && x.ca > 0 && x.ca <= 40 ? { ca: x.ca } : {}), ...(lerObtencao(x.obtencao) ? { obtencao: lerObtencao(x.obtencao) } : {}), ...(Array.isArray(x.loot) ? { loot: lerItensLoot(x.loot) ?? [] } : {}) };
   }
   return resultado;
 }
@@ -292,7 +293,7 @@ function lerAtual(v: unknown): SituacaoAtual | undefined {
     if (!obj(c) || typeof c.id !== "string" || !c.id || typeof c.participanteId !== "string" || typeof c.nome !== "string" || !c.nome.trim() || (c.situacao !== "viva" && c.situacao !== "derrotada")) throw new Error("criatura do estado atual inválida");
     const pvMax = typeof c.pvMax === "number" && Number.isSafeInteger(c.pvMax) && c.pvMax > 0 ? c.pvMax : undefined;
     const pv = pvMax && typeof c.pv === "number" && Number.isSafeInteger(c.pv) ? Math.min(pvMax, Math.max(0, c.pv)) : undefined;
-    return { id: c.id, participanteId: c.participanteId, nome: c.nome, ...(typeof c.iniciativa === "number" && Number.isFinite(c.iniciativa) ? { iniciativa: c.iniciativa } : {}), ...(lerCondicoes(c.condicoes) ? { condicoes: lerCondicoes(c.condicoes) } : {}), ...(typeof c.ca === "number" && Number.isSafeInteger(c.ca) && c.ca > 0 && c.ca <= 40 ? { ca: c.ca } : {}), ...(textoOpc(c.notas, 500) ? { notas: textoOpc(c.notas, 500) } : {}), ...(pvMax ? { pvMax } : {}), ...(pv !== undefined ? { pv } : {}), ...(typeof c.temp === "number" && Number.isSafeInteger(c.temp) && c.temp > 0 ? { temp: c.temp } : {}), situacao: c.situacao, ...(c.noCombate === true ? { noCombate: true } : {}) };
+    return { id: c.id, participanteId: c.participanteId, nome: c.nome, ...(typeof c.iniciativa === "number" && Number.isFinite(c.iniciativa) ? { iniciativa: c.iniciativa } : {}), ...(lerCondicoes(c.condicoes) ? { condicoes: lerCondicoes(c.condicoes) } : {}), ...(typeof c.ca === "number" && Number.isSafeInteger(c.ca) && c.ca > 0 && c.ca <= 40 ? { ca: c.ca } : {}), ...(textoOpc(c.notas, 500) ? { notas: textoOpc(c.notas, 500) } : {}), ...(pvMax ? { pvMax } : {}), ...(pv !== undefined ? { pv } : {}), ...(typeof c.temp === "number" && Number.isSafeInteger(c.temp) && c.temp > 0 ? { temp: c.temp } : {}), situacao: c.situacao, ...(Array.isArray(c.resultadosObtencao) ? { resultadosObtencao: lerResultados(c.resultadosObtencao) } : {}), ...(c.noCombate === true ? { noCombate: true } : {}) };
   });
   if (new Set(criaturas.map(c => c.id)).size !== criaturas.length) throw new Error("criaturas repetidas");
   const loot = lerLinhasLoot(v.loot);
@@ -312,7 +313,7 @@ export function lerEncontros(bruto: string | null): Encontro[] {
     return { id: e.id, nome: e.nome, ...(recompensas?.length ? { recompensas } : {}), ...(recipientes?.length ? { recipientes } : {}), ...(lerArmazenamentos(e.armazenamentos).length ? { armazenamentos: lerArmazenamentos(e.armazenamentos) } : {}), ...(estado ? { estado } : {}), ...(atual ? { atual } : {}), ...(textoOpc(e.descricao, 2000) ? { descricao: textoOpc(e.descricao, 2000) } : {}), participantes: e.participantes.map((p): ParticipanteEncontro => {
       if (!obj(p) || typeof p.id !== "string" || typeof p.nome !== "string" || typeof p.quantidade !== "number" || !Number.isSafeInteger(p.quantidade) || p.quantidade < 1 || p.quantidade > 50) throw new Error("participante inválido");
       if (p.pv !== undefined && (typeof p.pv !== "number" || !Number.isSafeInteger(p.pv) || p.pv < 1)) throw new Error("PV inválido");
-      return { ...(typeof p.iniciativa === "number" && Number.isSafeInteger(p.iniciativa) ? { iniciativa: p.iniciativa } : {}), ...(lerIndividuais(p.individuais) ? { individuais: lerIndividuais(p.individuais) } : {}), id: p.id, nome: p.nome, quantidade: p.quantidade, ...(typeof p.pv === "number" && p.pv > 0 ? { pv: p.pv } : {}), ...(lerItensLoot(p.loot)?.length ? { loot: lerItensLoot(p.loot) } : {}), ...(typeof p.ca === "number" && Number.isSafeInteger(p.ca) && p.ca > 0 && p.ca <= 40 ? { ca: p.ca } : {}), ...(textoOpc(p.notas, 500) ? { notas: textoOpc(p.notas, 500) } : {}), ...(lerRef(p.ref) ? { ref: lerRef(p.ref) } : {}) };
+      return { ...(typeof p.iniciativa === "number" && Number.isSafeInteger(p.iniciativa) ? { iniciativa: p.iniciativa } : {}), ...(lerIndividuais(p.individuais) ? { individuais: lerIndividuais(p.individuais) } : {}), id: p.id, nome: p.nome, quantidade: p.quantidade, ...(typeof p.pv === "number" && p.pv > 0 ? { pv: p.pv } : {}), ...(lerObtencao(p.obtencao) ? { obtencao: lerObtencao(p.obtencao) } : {}), ...(lerItensLoot(p.loot)?.length ? { loot: lerItensLoot(p.loot) } : {}), ...(typeof p.ca === "number" && Number.isSafeInteger(p.ca) && p.ca > 0 && p.ca <= 40 ? { ca: p.ca } : {}), ...(textoOpc(p.notas, 500) ? { notas: textoOpc(p.notas, 500) } : {}), ...(lerRef(p.ref) ? { ref: lerRef(p.ref) } : {}) };
     }) };
   });
 }

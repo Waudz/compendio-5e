@@ -8,16 +8,16 @@ export type SyncRemoto = "salvo" | "salvando" | "falha" | "conflito" | "permissa
 export type CargaRemota<T> = { status: "carregando" } | { status: "erro"; mensagem: string } | { status: "pronto"; valor: T };
 type Falha = Extract<ResultadoLinha<unknown>, { ok: false }>;
 
-export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoBase = 2000 }: {
-  api: ApiLinha<T> | null; campaignId: string | null; vazio: () => T; chaveBackup: string | null; atrasoBase?: number;
+export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoBase = 2000, aoSalvar }: {
+  api: ApiLinha<T> | null; campaignId: string | null; vazio: () => T; chaveBackup: string | null; atrasoBase?: number; aoSalvar?: () => void;
 }) {
   const [carga, setCarga] = useState<CargaRemota<T>>({ status: "carregando" });
   const [sync, setSync] = useState<SyncRemoto>("salvo");
   const [mensagem, setMensagem] = useState<string | null>(null);
   const valor = useRef<T | null>(null), versao = useRef(0), pendente = useRef(false), emVoo = useRef<Promise<void> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null), tentativas = useRef(0), montado = useRef(true), escopo = useRef(0);
-  const syncRef = useRef<SyncRemoto>("salvo"), apiRef = useRef(api), vazioRef = useRef(vazio);
-  apiRef.current = api; vazioRef.current = vazio;
+  const syncRef = useRef<SyncRemoto>("salvo"), apiRef = useRef(api), vazioRef = useRef(vazio), aoSalvarRef = useRef(aoSalvar);
+  apiRef.current = api; vazioRef.current = vazio; aoSalvarRef.current = aoSalvar;
   const marcar = useCallback((s: SyncRemoto, m: string | null = null) => { syncRef.current = s; if (montado.current) { setSync(s); setMensagem(m); } }, []);
   const camp = campaignId;
 
@@ -37,7 +37,7 @@ export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoB
           const alvo = valor.current as T;
           const r = await apiRef.current.salvar(camp, alvo, versao.current);
           if (meuEscopo !== escopo.current) return;
-          if (r.ok) { versao.current = r.data.versao; tentativas.current = 0; continue; }
+          if (r.ok) { versao.current = r.data.versao; tentativas.current = 0; aoSalvarRef.current?.(); continue; }
           const f: Falha = r;
           if (f.tipo === "indisponivel") {
             pendente.current = true; marcar("falha", f.mensagem);

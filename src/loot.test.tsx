@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { alterarPv, chaveEncontros, combateVazio, duplicarEncontro, enviarParaCombate, lerEncontros, type Encontro } from "./combate";
 import { duplicarEstadoAtual, iniciarSemCombate, marcarEnviado, normalizarLoot, pendencias, restaurarOriginal, sincronizarComCombate } from "./estadoEncontro";
-import { ajustarColeta, ajustarDistribuicao, estadoLoot, itemLootValido, lerItensLoot, marcarEncontrado, type LinhaLoot } from "./loot";
+import { OBTENCAO_PADRAO, ajustarColeta, ajustarDistribuicao, estadoLoot, podeDistribuirLoot, registrarObtencao, itemLootValido, lerItensLoot, marcarEncontrado, type LinhaLoot } from "./loot";
 
 vi.mock("./AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
 vi.mock("./CampaignsContext", () => ({ useCampaigns: () => ({ active: { role: "mestre", campaign: { id: "c1", name: "Véu Negro" } } }) }));
@@ -19,6 +19,31 @@ const base = (): Encontro => ({
 const linha = (e: Encontro, id: string) => e.atual!.loot!.find(l => l.id === id)!;
 beforeEach(() => localStorage.clear());
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+describe("obtenção por instância", () => {
+  const aranhas = () => {
+    const enc = iniciarSemCombate({ id: "ninho", nome: "Ninho", participantes: [{
+      id: "aranhas", nome: "Aranha Gigante", quantidade: 4, pv: 26, obtencao: { ...OBTENCAO_PADRAO, tempo: "10 minutos" },
+      loot: [15, 15, 18, 20, undefined].map((cd, n) => ({ id: String(n), nome: `Item ${n}`, quantidade: 2, cd })),
+    }] });
+    return { ...enc, atual: { ...enc.atual!, criaturas: enc.atual!.criaturas.map(c => ({ ...c, pv: 0, situacao: "derrotada" as const })) } };
+  };
+  it.each([[14, [4]], [15, [0, 1, 4]], [17, [0, 1, 4]], [18, [0, 1, 2, 4]], [19, [0, 1, 2, 4]], [20, [0, 1, 2, 3, 4]]])("total %i libera somente as CDs atingidas", (total, esperados) => {
+    const e = registrarObtencao(aranhas(), "aranhas#1", total, OBTENCAO_PADRAO);
+    expect(e.atual!.loot!.filter(l => l.id.startsWith("c:aranhas#1|") && podeDistribuirLoot(e, l)).map(l => Number(l.lootId))).toEqual(esperados);
+  });
+  it("preserva quatro cadáveres independentes e só corrige o resultado mediante ação explícita", () => {
+    let e: Encontro = aranhas();
+    for (const [i, total] of [16, 21, 12].entries()) e = registrarObtencao(e, `aranhas#${i + 1}`, total, OBTENCAO_PADRAO);
+    expect(registrarObtencao(e, "aranhas#1", 20, OBTENCAO_PADRAO)).toBe(e);
+    e = lerEncontros(JSON.stringify([e]))[0];
+    expect(e.atual?.criaturas.map(c => c.resultadosObtencao)).toEqual([[16], [21], [12], undefined]);
+    expect(e.atual?.loot?.filter(l => l.cd !== undefined && podeDistribuirLoot(e, l))).toHaveLength(6);
+    expect(duplicarEncontro(e).participantes[0].loot?.map(i => i.cd)).toEqual([15, 15, 18, 20, undefined]);
+    expect(registrarObtencao(e, "aranhas#3", 18, OBTENCAO_PADRAO, true).atual?.criaturas[2].resultadosObtencao).toEqual([18]);
+    expect(restaurarOriginal(e).atual).toBeUndefined();
+  });
+});
 
 describe("modelo de loot", () => {
   it("valida itens: quantidade 1..9999, nome obrigatório, moeda conhecida, ids únicos", () => {

@@ -15,7 +15,7 @@ import { alternarPeloCartao, BarraDeSelecao, MarcaDeSelecao, useSelecaoDe } from
 import { useCampaigns } from "./CampaignsContext";
 import { avisarConhecimento, EVENTO_CODEX, useCodexApi, useConhecimento } from "./compendio/conhecimento";
 import { MOEDAS } from "./moedas/moedas";
-import { useNomeDoItem, type Deposito } from "./npc/Comercio";
+import { ConteudoDoArmazenamento, JanelaDoArmazenamento, useArmazenamentos, useNomeDoItem, type Deposito } from "./npc/Comercio";
 import type { ColetaNoEncontro } from "./npc/InventarioNpc";
 import type { Encontro } from "./combate";
 import { Modal } from "./ui/Modal";
@@ -88,9 +88,7 @@ export function useRecipientesVinculados(enc: Encontro) {
   const [emLote, setEmLote] = useState(false), [disponivel, setDisponivel] = useState(false), [capacidade, setCapacidade] = useState(false);
   const [todos, setTodos] = useState<Deposito[]>([]), [erro, setErro] = useState("");
   const ids = enc.armazenamentos ?? [];
-  const temRecipientes = ids.length > 0;
   useEffect(() => {
-    if (!temRecipientes) return;
     let vivo = true;
     const ler = (pedido: Promise<boolean> | undefined, set: (ok: boolean) => void) =>
       void pedido?.then(ok => { if (vivo) set(ok); }, () => { if (vivo) set(false); });
@@ -98,7 +96,7 @@ export function useRecipientesVinculados(enc: Encontro) {
     ler(api?.movimentacao?.(), setEmLote);
     ler(api?.distribuirRecipientes?.(), setCapacidade);
     return () => { vivo = false; };
-  }, [api, temRecipientes]);
+  }, [api]);
   const ler = useCallback(() => {
     if (disponivel && cid && api?.todosOsDepositos) {
       void api.todosOsDepositos(cid).then(setTodos, e => setErro(e instanceof Error ? e.message : "Não foi possível ler os recipientes."));
@@ -117,12 +115,41 @@ export function useRecipientesVinculados(enc: Encontro) {
         .map((m: Moeda) => ({ ...disponivel(`moeda:${m}`, ROTULO_MOEDA[m], d.coins[m]!), moeda: m })),
     ];
   }) : [];
-  return { ligados, direto, linhas, emLote, disponivel, ler, nomeDe, erro };
+  return { ligados, direto, linhas, emLote, disponivel, ler, nomeDe, erro, todos };
+}
+
+export function AdicionarRecipienteAoEncontro({ dados, enc, salvar, onFechar, onPreparar }: {
+  dados: ReturnType<typeof useRecipientesVinculados>; enc: Encontro; salvar: (e: Encontro) => void; onFechar: () => void; onPreparar: () => void;
+}) {
+  const [passo, setPasso] = useState<"criar" | "vincular">(), [escolhido, setEscolhido] = useState("");
+  const armz = useArmazenamentos({});
+  const disponiveis = dados.todos.filter(d => d.kind === "deposito" && !enc.armazenamentos?.includes(d.id));
+  const vincular = (id: string) => {
+    salvar({ ...enc, armazenamentos: [...(enc.armazenamentos ?? []), id] });
+    dados.ler();
+    onFechar();
+  };
+  if (passo === "criar") return <JanelaDoArmazenamento armz={armz} finalidade="deposito" onFechar={onFechar} onCriado={vincular}/>;
+  return <Modal titulo={passo === "vincular" ? "Vincular recipiente existente" : "Adicionar recipiente"} onFechar={onFechar}>
+    {passo === "vincular" ? <>
+      <label>Recipiente<select value={escolhido} onChange={e => setEscolhido(e.target.value)}>
+        <option value="">Escolher…</option>
+        {disponiveis.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+      </select></label>
+      <button type="button" className="btn-primary" disabled={!escolhido} onClick={() => vincular(escolhido)}>Vincular</button>
+    </> : <div className="ficha-pilha">
+      <button type="button" className="btn-primary" onClick={() => setPasso("criar")}>Criar recipiente persistente</button>
+      <button type="button" className="btn-secondary" onClick={() => setPasso("vincular")}>Vincular recipiente existente</button>
+      <button type="button" className="btn-link" onClick={onPreparar}>Preparar tesouro desta execução</button>
+    </div>}
+  </Modal>;
 }
 
 export function RecipientesNoEncontro({ enc, salvar, coleta, dados }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Omit<ColetaNoEncontro, "encontroId">; dados: ReturnType<typeof useRecipientesVinculados> }) {
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, itens = useConhecimento().items;
   const { ligados, direto, linhas, emLote, disponivel, ler, nomeDe, erro: erroLeitura } = dados;
+  const armz = useArmazenamentos({}), [aberto, abrir] = useState<string>();
+  const inventario = ligados.find(d => d.id === aberto);
   const [coletando, setColetando] = useState<Pedido>(), [erro, setErro] = useState(""), [ocupado, setOcupado] = useState(false);
   const ids = enc.armazenamentos ?? [], pendentes = useRef(new Map<string, string>());
   const operacaoDe = (chave: string) => { let op = pendentes.current.get(chave); if (!op) { op = crypto.randomUUID(); pendentes.current.set(chave, op); } return op; };
@@ -144,8 +171,13 @@ export function RecipientesNoEncontro({ enc, salvar, coleta, dados }: { enc: Enc
     </div>
     {(erro || erroLeitura) && <Aviso erro t={erro || erroLeitura}/>}
     {coleta && !coleta.pronto && <p className="muted" role="status">Aguardando os encontros serem salvos antes de movimentar o tesouro.</p>}
-    {ligados.map(d => <RecipienteLigado key={d.id} d={d} titulo={titulo} ocupado={ocupado} coleta={coleta} direto={direto} nomeDe={nomeDe} onColetar={chaves => setColetando({ d, chaves })}
-      onRemover={() => mudar(ids.filter(x => x !== d.id))} onColetarUm={(chave, alvo, quantidade, rotulo) => direto ? setColetando({ d, chaves: [chave] }) : void coletar(d, chave, alvo, quantidade, rotulo)}/>)}
+    {ligados.map(d => <div key={d.id} className="enc-recipiente-vinculado">
+      <button type="button" className="btn-link" onClick={() => abrir(d.id)}>Abrir inventário de {d.name}</button>
+      <RecipienteLigado d={d} titulo={titulo} ocupado={ocupado} coleta={coleta} direto={direto} nomeDe={nomeDe} onColetar={chaves => setColetando({ d, chaves })}
+      onRemover={() => mudar(ids.filter(x => x !== d.id))} onColetarUm={(chave, alvo, quantidade, rotulo) => direto ? setColetando({ d, chaves: [chave] }) : void coletar(d, chave, alvo, quantidade, rotulo)}/></div>)}
+    {inventario && <Modal titulo={inventario.name} onFechar={() => abrir(undefined)} largura={800} sistema="sistema-dnd">
+      <ConteudoDoArmazenamento armz={armz} d={inventario} emJanela onFechar={() => abrir(undefined)}/>
+    </Modal>}
     {coletando && coleta && direto && <JanelaDistribuicao encontroId={enc.id}
       linhas={linhas.filter(l => coletando.chaves.some(chave => l.id === `s:${coletando.d.id}|${chave}`))}
       nomeDe={l => l.nome} origemDe={l => nomeDaOrigem(enc, l)} subtitulo={coletando.d.name} coleta={coleta}

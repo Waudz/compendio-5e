@@ -19,13 +19,13 @@ type Contexto = { api: ApiComercial; cid: string; registro: string };
 export function useOfertasDoRegistro(registro: string) {
   const api = useCodexApi()?.comercioPorOfertas;
   const { active } = useCampaigns(), cid = active?.campaign.id;
-  const contexto = api && cid && active?.role === "mestre" ? { api, cid, registro } : undefined;
+  const contexto = registro && api && cid && active?.role === "mestre" ? { api, cid, registro } : undefined;
   const [resultado, setResultado] = useState<{ cid: string; registro: string; lista?: ComercioPorOfertas[]; erro?: string }>();
   const [rev, atualizar] = useState(0);
   const recarregar = useCallback(() => atualizar(n => n + 1), []);
   const mestre = active?.role === "mestre";
   useEffect(() => {
-    if (!api || !cid || !mestre) return;
+    if (!api || !cid || !mestre || !registro) return;
     let vigente = true;
     void api.listar(cid, registro).then(lista => { if (vigente) setResultado({ cid, registro, lista }); },
       e => { if (vigente) setResultado({ cid, registro, erro: erroDe(e) }); });

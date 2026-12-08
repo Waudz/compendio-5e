@@ -216,12 +216,13 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       const todos = depositosDemo(), atual = todos.find((x) => x.id === id);
       const novoDep = { id: id ?? crypto.randomUUID(), noteId, name: d.nome, kind: d.tipo, locationId: d.local, items: atual?.items ?? [], coins: atual?.coins ?? {}, prices: atual?.prices ?? {}, version: (atual?.version ?? 0) + 1 };
       store(key + ":depositos", [...todos.filter((x) => x.id !== id), novoDep]);
+      return novoDep.id;
     },
     conteudoDoDeposito: async (cid, d, items, prices) => {
       check(); scope(cid);
       const atual = depositosDemo().find((x) => x.id === d.id);
       if (!atual || atual.version !== d.version) throw Error("Outra sessão alterou este comércio ou recipiente. Nada foi alterado.");
-      store(key + ":depositos", depositosDemo().map((x) => (x.id === d.id ? { ...x, items, prices, version: x.version + 1 } : x)));
+      store(key + ":depositos", depositosDemo().map((x) => (x.id === d.id ? { ...x, items, prices, coins: d.coins, version: x.version + 1 } : x)));
     },
     excluirDeposito: async (cid, id) => { check(); scope(cid); store(key + ":depositos", depositosDemo().filter((x) => x.id !== id)); },
     guardador: async (cid, id) => { check(); scope(cid); const d = depositosDemo().find((x) => x.id === id); return d ? { items: d.items, coins: d.coins } : { items: lerInv(id).items, coins: lerInv(id).coins }; },

@@ -4,13 +4,17 @@ import type {Page} from '@playwright/test';
 const portal=(page:Page,name:string)=>page.locator('.compendio-portal').and(page.getByRole('button',{name:new RegExp('^'+name+' ')}));
 const movel=(page:Page)=>(page.viewportSize()?.width??1440)<=700;
 async function campanha(page:Page){await navigate(page,'Compêndio');if(await page.locator('.cd-page:not(.cd-home)').filter({visible:true}).count())await page.getByRole('button',{name:movel(page)?'Voltar':'Voltar na aba',exact:true}).click();const aba=page.getByRole('group',{name:'Áreas do Compêndio'}).getByRole('button',{name:'Campanha',exact:true});if(await aba.count())await aba.click();}
-async function criarRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:string){
+async function criarRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:string,tipo='Estabelecimento',pai?:string){
  await campanha(page);await portal(page,categoria).click();
  if(categoria==='Personagens'){await page.getByRole('button',{name:'Criar',exact:true}).click();await page.getByRole('menuitem',{name:'Criar NPC',exact:true}).click();}
  else await page.getByRole('button',{name:'Novo registro',exact:true}).click();
  const form=page.getByRole('dialog',{name:categoria==='Personagens'?'Novo NPC':'Novo registro',exact:true});
  await form.getByRole('textbox',{name:'Nome',exact:true}).fill(titulo);
- if(categoria==='Locais')await form.getByLabel('Tipo de local').selectOption('Estabelecimento');
+ if(categoria==='Locais')await form.getByLabel('Tipo de local').selectOption(tipo);
+ if(pai){
+  await form.getByRole('combobox',{name:'Local superior',exact:true}).fill(pai);
+  await form.getByRole('option',{name:new RegExp('^'+pai)}).click();
+ }
  await form.getByRole('group',{name:'Descrição compartilhada',exact:true}).getByRole('textbox').fill('Descrição de '+titulo);
  await form.getByRole('button',{name:'Salvar',exact:true}).click();await expect(form).toBeHidden();
 }
@@ -207,4 +211,32 @@ export function codexDemo(...args) {
  await expect(origem.getByText('3 po',{exact:true})).toBeVisible();
  await expectNoHorizontalOverflow(page);
  await info.attach('comercio-por-ofertas',{body:await page.screenshot(),contentType:'image/png'});
+});
+
+
+test('índice de locais abre níveis e pesquisa descendentes recolhidos',async({page},info)=>{
+ test.setTimeout(90000);
+ await openDemo(page,'mestre');
+ await criarRegistro(page,'Locais','Faerûn','Continente');
+ await criarRegistro(page,'Locais','Costa da Espada','Região','Faerûn');
+ await criarRegistro(page,'Locais','Julkoun','Vila','Costa da Espada');
+ await criarRegistro(page,'Locais','Cabana de Goro','Residência','Julkoun');
+ await campanha(page);await portal(page,'Locais').click();
+ const indice=page.getByRole('list',{name:'Hierarquia de locais'});
+ const expandir=indice.getByRole('button',{name:'Locais em Faerûn',exact:true});
+ await expect(expandir).toHaveAttribute('aria-expanded','false');
+ await expect(indice.getByText('Cabana de Goro',{exact:true})).toHaveCount(0);
+ await expandir.click();
+ await indice.getByRole('button',{name:'Locais em Costa da Espada',exact:true}).click();
+ await indice.getByRole('button',{name:'Locais em Julkoun',exact:true}).click();
+ await expect(indice.getByText('Cabana de Goro',{exact:true})).toBeVisible();
+ await expectNoHorizontalOverflow(page);
+ await page.screenshot({path:info.outputPath('indice-de-locais.png')});
+ await expandir.click();
+ await page.getByRole('searchbox',{name:'Pesquisar qualquer local'}).fill('Cabana de Goro');
+ await page.locator('.cd-card-main').filter({hasText:'Cabana de Goro'}).click();
+ const hierarquia=page.getByRole('navigation',{name:'Hierarquia de locais'});
+ await expect(hierarquia.getByRole('button',{name:'Faerûn',exact:true})).toBeVisible();
+ await expect(hierarquia.getByRole('button',{name:'Julkoun',exact:true})).toBeVisible();
+ await page.screenshot({path:info.outputPath('local-com-hierarquia.png')});
 });

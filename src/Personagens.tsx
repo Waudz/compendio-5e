@@ -96,7 +96,7 @@ function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[]): { linhas:
       return { id: e.id, ...rotulosDoNpc(e), subtitle: dados || "Ficha de personagem", category: "npc", body: "", entry: e, image: f?.retrato ?? null,
         spec: { kind: "ficha" as const, ref: e.id, title: nomeDoRegistro(e) }, rodape: "NPC · ficha de personagem", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     }
-    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), subtitle: "", category: "npc", body: "", entry: e, spec: registroSpec(e.id), rodape: "NPC · sem ficha", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
+    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), subtitle: ["NPC", e.fields?.race, e.fields?.occupation || "Sem ficha"].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     const m = monstros.find(x => x.id === e.combatDefinitionId);
     const detalhe = m ? `${rotuloTipoCriatura(m.tipo)} · ND ${formatarND(m.nd)}` : "Ficha de criatura";
     return { id: e.id, ...rotulosDoNpc(e), subtitle: detalhe, category: "npc", body: "", entry: e, spec: npcSpec(e.id, e.title), rodape: "NPC · ficha de criatura", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
@@ -162,11 +162,11 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     const npc = p.situacao === "npc";
     const responsavel = p.situacao === "ativo" ? jogador(p.ownerId) : undefined;
     const aviso = rotuloPrivacidade(p, mestre);
-    const rodape = [npc ? "NPC · ficha de personagem" : responsavel ? `Jogador: ${responsavel}` : null, !npc && p.situacao !== "ativo" ? ROTULO_SITUACAO[p.situacao] : null,
+    const rodape = [npc ? "NPC · ficha de personagem" : null, !npc && p.situacao !== "ativo" ? ROTULO_SITUACAO[p.situacao] : null,
       p.pendenteDe ? `Transferência aguardando ${jogador(p.pendenteDe) ?? "aceite"}` : null, aviso].filter(Boolean).join(" · ");
     return { id: p.id, title: p.nome, category: npc ? "npc" : "character", body: "", image: p.retratoUrl ?? caminhos.get(p.id) ?? null,
-      alcunha: p.alcunha, subtitle: [p.classe, p.nivel != null ? `nível ${p.nivel}` : null, p.meu ? (p.comFicha ? "sua ficha" : "seu") : null].filter(Boolean).join(" · "),
-      rodape: rodape || "Aventureiro", spec: abreFicha(p) ? { kind: "ficha", ref: p.id, title: p.nome } : identidadeSpec(p.id, p.nome),
+      alcunha: p.alcunha, subtitle: [responsavel, p.raca, p.classeNaLista ?? p.classe, p.nivel != null ? `nível ${p.nivel}` : null, p.meu ? (p.comFicha ? "sua ficha" : "seu") : null].filter(Boolean).join(" · "),
+      rodape: rodape || undefined, spec: abreFicha(p) ? { kind: "ficha", ref: p.id, title: p.nome } : identidadeSpec(p.id, p.nome),
       busca: normalizar(`${p.nome} ${p.busca ?? p.alcunha ?? ""} ${responsavel ?? ""}`), situacaoDaLinha: situacaoDe(p), npc, personagem: p };
   };
   // o jogador só vê aventureiros em jogo; NPCs e personagens fora de jogo são assunto do mestre (a narrativa continua no Compêndio)
@@ -175,7 +175,10 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     rodape: "Rascunho", spec: { kind: "criador", ref: g.id, title: g.nome }, busca: normalizar(g.nome), situacaoDaLinha: "ativos", npc: false }));
   const universo = [...doGrupo.map(linhaDe), ...rascunhos, ...npcsDoCompendio];
   const termos = normalizar(pesquisa).split(/\s+/).filter(Boolean);
-  const comEstado = (l: LinhaDePersonagem): LinhaDePersonagem => ({ ...l, estado: <EstadoNoCartao vital={vit.ver(l.id)} maximo={maximos.get(l.id)} vitalidade={vidas.estadoDe(l.id)}/> });
+  const comEstado = (l: LinhaDePersonagem): LinhaDePersonagem => {
+    const vital = vit.ver(l.id), vitalidade = vidas.estadoDe(l.id);
+    return vital || (vitalidade && vitalidade !== "vivo") ? { ...l, estado: <EstadoNoCartao vital={vital} maximo={maximos.get(l.id)} vitalidade={vitalidade}/> } : l;
+  };
   const linhas = universo.map(comEstado).filter(l => (situacao === "todos" || l.situacaoDaLinha === situacao) && termos.every(t => l.busca.includes(t)))
     .sort((a, b) => compararPersonagens({ nome: a.title, meu: !a.npc && a.personagem?.meu }, { nome: b.title, meu: !b.npc && b.personagem?.meu }, ordem === "inverso"));
   const mostraSecoes = mestre && !somenteMeus;

@@ -6,11 +6,19 @@ Fonte de verdade de produto. Atualizada em **05/12/2026**. Lançamento: **12/12/
 
 A próxima revisão usa ofertas vinculadas a exemplares de um inventário físico de NPC, local ou recipiente. Cada recipiente tem suas próprias moedas. O comércio poderá aparecer em vários registros e a venda poderá creditar um titular financeiro escolhido.
 
-O cliente permite incluir itens em lote, criar itens personalizados pelo seletor, editar moedas de recipientes no próprio inventário, consultar locais filhos e navegar pelos ancestrais autorizados. A interface de comércios por ofertas agrupa exemplares pelo inventário de origem, permite vínculos múltiplos, edição em lote e venda com pagamento opcional ao titular selecionado. Os estoques anteriores seguem disponíveis até a conversão. Faltam o índice hierárquico de locais, a integração de criação durante o cadastro de NPCs e locais, a criação de recipiente pelo encontro e o acabamento da navegação por abas.
+O cliente permite incluir itens em lote, criar itens personalizados pelo seletor, editar moedas de recipientes no próprio inventário, consultar locais filhos e navegar pelos ancestrais autorizados. A interface de comércios por ofertas agrupa exemplares pelo inventário de origem, permite vínculos múltiplos, edição em lote e venda com pagamento opcional ao titular selecionado. Os estoques anteriores seguem disponíveis até a conversão. O índice de locais abre níveis e mantém a busca global. O cadastro de NPCs e locais permitidos oferece a configuração de comércio após salvar o registro quando a API de ofertas está disponível. O encontro permite preparar tesouro da execução, criar recipiente persistente ou vincular um existente. Permanecem pendentes a apresentação por abas nos locais, a associação direta a inventário próprio de local no encontro e os metadados de descrição e imagem dos recipientes persistentes.
 
 Produção tem duas lojas legadas com 13 linhas de itens no total. As migrações 0042 (`20261207164301`) e 0043 (`20261207212935`) constam no histórico de produção. As migrações 0044, 0045 e 0046 foram validadas em banco descartável e aguardam aplicação. O cliente consulta as capacidades do banco antes de oferecer os novos fluxos. A 0046 instala a conversão, que é acionada separadamente por campanha após combinar a janela de transição com o mestre.
 
 O fluxo de desenvolvimento e validação local está em [Configuração do GitHub](CONFIGURACAO-GITHUB.md).
+
+## Obtenção de tesouros de criaturas (08/12/2026)
+
+Cada ocorrência de item pode ter uma CD opcional. A configuração da criatura guarda o tipo de teste, o tempo e o limite de tentativas. O mestre digita o total e o mesmo teste libera cumulativamente todas as CDs iguais ou menores. Os resultados pertencem à instância. Resultados não obtidos ficam visíveis ao mestre e não entram na distribuição normal. Uma correção do último resultado exige ação explícita. Criaturas vivas ficam fora da seleção coletiva. O mestre pode permitir a entrega narrativa a partir do tesouro individual.
+
+A lista de encontros usa linhas com nome, estado e contexto. A página individual usa o nome como título e mostra PV e resumos por criatura. O editor usa uma linha de item no desktop e duas quando necessário no celular, com quantidade e CD juntas. Itens, moedas e sobras seguem na janela compartilhada de distribuição. O encontro guarda apenas referências a recipientes persistentes.
+
+A obtenção usa campos opcionais do JSON privado do encontro e é filtrada na interface. Nenhuma migração nova foi necessária para a persistência destes campos. As migrações comerciais 0044–0046 seguem pendentes no ambiente hospedado.
 
 ## Regra permanente: preservação de dados (07/12/2026)
 

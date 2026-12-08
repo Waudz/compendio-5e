@@ -21,8 +21,8 @@ import { useCriaturasDeNpc } from "./npc/estado";
 import { useAbrirEmAba } from "./abrirEmAba";
 import { Modal } from "./ui/Modal";
 import { MenuDeAcoes, type AcaoDeMenu } from "./ui/MenuDeAcoes";
-import { restante, resumoDoTesouro, textoLoot, type ItemLoot } from "./loot";
-import { AndamentoLoot } from "./LootEncontro";
+import { OBTENCAO_PADRAO, lerObtencao, podeDistribuirLoot, textoLoot, type ItemLoot } from "./loot";
+import { LootDaCriatura } from "./LootEncontro";
 import { MarcaDeOrigem } from "./MarcaDeOrigem";
 import { OrigensContext } from "./tesouroDoEncontro";
 import { BarraDeVida } from "./ui/BarraDeVida";
@@ -41,14 +41,18 @@ const origemDe = (p: ParticipanteEncontro) => (p.ref?.tipo === "monstro" ? "Best
 function EditarCriatura({ enc, p, salvar, onFechar, coleta }: { enc: Encontro; p: ParticipanteEncontro; salvar: Salvar; onFechar: () => void; coleta?: Coleta }) {
   const [f, setF] = useState({ nome: p.nome, pv: p.pv ? String(p.pv) : "", ca: p.ca ? String(p.ca) : "", iniciativa: p.iniciativa !== undefined ? String(p.iniciativa) : "", notas: p.notas ?? "" }), [erro, setErro] = useState(false);
   const [loot, setLoot] = useState<ItemLoot[]>(p.loot ?? []);
+  const [regra, setRegra] = useState(p.obtencao ?? OBTENCAO_PADRAO);
   const gravar = () => {
     const pv = f.pv.trim() ? numero(f.pv) : null, ca = f.ca.trim() ? numero(f.ca) : null, iniciativa = f.iniciativa.trim() ? inteiro(f.iniciativa) : null;
     const novo = pv === undefined || ca === undefined || iniciativa === undefined ? enc : editarParticipante(enc, p.id, { nome: f.nome, pv, ca, iniciativa, notas: f.notas });
     if (novo === enc) { setErro(true); return; }
-    salvar(comTesouro(novo, p.id, loot)); onFechar();
+    const obtencao = lerObtencao(regra);
+    if (loot.some(i => i.cd !== undefined) && !obtencao) { setErro(true); return; }
+    const comRegra = { ...novo, participantes: novo.participantes.map(x => x.id === p.id ? { ...x, obtencao } : x) };
+    salvar(comTesouro(comRegra, p.id, loot)); onFechar();
   };
-  return <Modal titulo={`Editar criatura ${p.nome}`} onFechar={onFechar} sistema="sistema-dnd" largura={600}>
-    <div className="enc-editar-topo"><CriaturaIdentidade nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} detalhes={origemDe(p)}/></div>
+  return <Modal titulo={`Editar criatura ${p.nome}`} onFechar={onFechar} sistema="sistema-dnd" largura={700} acoes={<RodapeFormulario onSalvar={gravar} onCancelar={onFechar} salvar="Salvar criatura"/>}>
+    <div className="enc-editar-topo"><CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} detalhes={origemDe(p)} className="enc-criatura-info"/></div>
     <label>Nome<input value={f.nome} onChange={e => setF({ ...f, nome: e.target.value })} maxLength={60}/></label>
     <div className="enc-editar-numeros">
       <label>PV<input inputMode="numeric" value={f.pv} onChange={e => setF({ ...f, pv: e.target.value })}/></label>
@@ -57,10 +61,19 @@ function EditarCriatura({ enc, p, salvar, onFechar, coleta }: { enc: Encontro; p
     </div>
     <label>Notas<textarea rows={2} maxLength={500} value={f.notas} onChange={e => setF({ ...f, notas: e.target.value })}/></label>
     {erro && <p role="alert" className="muted">{CAMPOS_INVALIDOS}</p>}
-    <h4>Tesouro <small className="muted">{resumoDoTesouro(loot)}</small></h4>
-    <LootEditor rotulo={p.nome} itens={loot} onChange={setLoot}/>
+    <section className="loot-config-secao" aria-label="Obtenção do tesouro">
+      <h4>Obtenção do tesouro</h4>
+      <div className="loot-regra">
+        <label>Teste<input list="testes-de-obtencao" maxLength={60} value={regra.teste} onChange={e => setRegra({ ...regra, teste: e.target.value })}/></label>
+        <datalist id="testes-de-obtencao">{["Sobrevivência", "Investigação", "Natureza", "Medicina", "Percepção", "Destreza"].map(t => <option key={t} value={t}/>)}</datalist>
+        <label>Tempo<input placeholder="10 minutos" maxLength={60} value={regra.tempo ?? ""} onChange={e => setRegra({ ...regra, tempo: e.target.value })}/></label>
+        <label>Tentativas por criatura<input type="number" min={1} max={40} placeholder="Sem limite" value={regra.tentativas ?? ""} onChange={e => setRegra({ ...regra, tentativas: e.target.value ? e.target.valueAsNumber : null })}/></label>
+      </div>
+    </section>
+    <section className="loot-config-secao" aria-label="Tesouro da criatura"><h4>Tesouro</h4>
+      <LootEditor permiteCD rotulo={p.nome} itens={loot} onChange={setLoot}/>
+    </section>
     {p.ref?.tipo === "npc" && <section aria-label={`Inventário de ${p.nome}`}><h4>Inventário</h4><InventarioNpc noteId={p.ref.id} nome={p.nome} {...(coleta ? { coleta: { ...coleta, encontroId: enc.id } } : {})}/></section>}
-    <RodapeFormulario onSalvar={gravar} onCancelar={onFechar} salvar="Salvar criatura"/>
   </Modal>;
 }
 
@@ -82,7 +95,7 @@ function EditarVarias({ enc, ids, salvar, onFechar }: { enc: Encontro; ids: stri
       <label>CA<input inputMode="numeric" value={ca} onChange={e => setCa(e.target.value)}/></label>
     </div>
     <h4>Tesouro de cada uma</h4>
-    <LootEditor rotulo="lote" itens={itens} onChange={setItens}/>
+    <LootEditor permiteCD rotulo="lote" itens={itens} onChange={setItens}/>
     {itens.length > 0 && <label className="row"><input type="checkbox" checked={substituir} onChange={e => setSubstituir(e.target.checked)}/> Substituir o tesouro atual</label>}
     {erro && <p role="alert" className="muted">Informe ao menos um valor válido (PV e CA positivos, CA até 40).</p>}
     <RodapeFormulario onSalvar={gravar} onCancelar={onFechar} salvar="Aplicar"/>
@@ -171,23 +184,39 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
     { rotulo: "Remover criatura", icone: Trash2, perigo: true, separa: true, acao: () => { if (window.confirm(`Remover ${p.nome} de ${enc.nome}?`)) salvar(removerParticipante(enc, p.id)); } },
   ];
   const agora = instancias.length === 1 ? instancias[0] : undefined;
-  const pv = !instancias.length && p.pv ? String(p.pv) : undefined;
-  const configurado = p.loot?.length ? p.loot.map(textoLoot).join(" · ") : "";
+  const [tesouro, abrirTesouro] = useState<string>();
+  const linhas = (enc.atual?.loot ?? []).filter(l => l.origem.tipo === "criatura" && instancias.some(c => l.origem.tipo === "criatura" && c.id === l.origem.criaturaId));
+  const alvoTesouro = instancias.find(c => c.id === tesouro);
+  const resumo = (itens: { id: string; nome: string; quantidade: number; moeda?: ItemLoot["moeda"]; cd?: number }[]) => <ul className="enc-tesouro-resumo" aria-label="Resumo do tesouro">
+    {itens.map(i => <li key={i.id}>{textoLoot(i)}{i.cd !== undefined ? ` · CD ${i.cd}` : ""}</li>)}
+  </ul>;
   return <li className={"enc-criatura clicavel" + (marcada ? " marcada" : "")} aria-label={p.nome} onClickCapture={alternarPeloCartao(selecionando ? onMarcar : undefined)} onClick={noCorpo(editar)} data-situacao={derrotada ? "derrotada" : undefined}>
     {selecionando && <MarcaDeSelecao marcado={marcada} onAlternar={onMarcar} rotulo={`Selecionar ${p.nome}`}/>}
     <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} className="enc-criatura-info"
-      detalhes={<>{origemDe(p)}{p.quantidade > 1 ? ` · ×${p.quantidade}` : ""}{noCombate ? " · no combate" : ""}</>}/>
-    <Valores pv={instancias.some(c => c.pvMax) ? undefined : pv} ca={agora?.ca ?? p.ca} tesouro={instancias.length || configurado ? undefined : p.loot?.length}/>
+      detalhes={<>{p.quantidade > 1 ? ` · ×${p.quantidade}` : ""}{noCombate ? (p.quantidade > 1 ? " · no combate" : "No combate") : ""}</>}/>
+    <Valores ca={agora?.ca ?? p.ca} />
     <MenuDeAcoes titulo={p.nome} rotulo={`Ações de ${p.nome}`} acoes={acoes}/>
-    {(instancias.length > 0 || configurado) && <div className="enc-loot-origem">
-      {instancias.map(c => <div key={c.id} className="enc-instancia">
-        <div className="enc-instancia-topo">{(instancias.length > 1 || c.nome !== p.nome) && <strong>{c.nome}</strong>}
-          {c.pvMax ? <BarraDeVida atual={c.pv ?? c.pvMax} maximo={c.pvMax} temporarios={c.temp}/> : null}
-          <small className="muted">{[c.situacao === "derrotada" ? "Derrotada" : "Viva", c.iniciativa !== undefined ? `Iniciativa ${c.iniciativa}` : undefined, ...(c.condicoes ?? [])].filter(Boolean).join(" · ")}</small>
-          {(enc.atual?.loot ?? []).some(l => l.origem.tipo === "criatura" && l.origem.criaturaId === c.id && restante(l) > 0) && <MarcaDeOrigem chave={`c:${c.id}`} nome={c.nome}/>}</div>
-        <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} semTitulo distribuirOrigem={c.situacao === "derrotada" ? c.nome : undefined} filtro={l => l.origem.tipo === "criatura" && l.origem.criaturaId === c.id}/>
-      </div>)}
-      {!instancias.length && <small className="muted">{configurado}</small>}
+    {(instancias.length > 0 || !!p.loot?.length || !!p.pv) && <div className="enc-loot-origem">
+      {instancias.map(c => {
+        const itens = linhas.filter(l => l.origem.tipo === "criatura" && l.origem.criaturaId === c.id);
+        const podeDistribuir = itens.some(l => podeDistribuirLoot(enc, l));
+        const resultados = c.resultadosObtencao ?? [];
+        return <div key={c.id} className="enc-instancia">
+          <div className="enc-instancia-topo">{(instancias.length > 1 || c.nome !== p.nome) && <strong>{c.nome}</strong>}
+            {c.pvMax ? <BarraDeVida atual={c.pv ?? c.pvMax} maximo={c.pvMax} temporarios={c.temp}/> : null}
+            <small className="muted">{[c.situacao === "derrotada" ? "Derrotada" : "Viva", c.iniciativa !== undefined ? `Iniciativa ${c.iniciativa}` : undefined, ...(c.condicoes ?? [])].filter(Boolean).join(" · ")}</small>
+            {podeDistribuir && <MarcaDeOrigem chave={`c:${c.id}`} nome={c.nome}/>}
+          </div>
+          {itens.some(i => i.cd !== undefined) && c.situacao === "derrotada" && <small>
+            {resultados.length ? `Obtenção: ${Math.max(...resultados)}` : "Obtenção: aguardando teste"}
+          </small>}
+          {!!itens.length && <>{resumo(itens)}<button type="button" className="btn-link" onClick={() => abrirTesouro(c.id)}>Tesouro de {c.nome}</button></>}
+        </div>;
+      })}
+      {!instancias.length && p.pv && <div className="enc-instancia-topo"><BarraDeVida atual={p.pv} maximo={p.pv}/></div>}
+      {!instancias.length && !!p.loot?.length && resumo(p.loot)}
+      {alvoTesouro && <LootDaCriatura enc={enc} criaturaId={alvoTesouro.id} nome={alvoTesouro.nome}
+        salvar={salvar} coleta={coleta} onFechar={() => abrirTesouro(undefined)}/>}
     </div>}
   </li>;
 }
@@ -207,7 +236,7 @@ function Grupo({ grupo, selecao, children, criaturas = [], chaves = [] }: { cria
       {selecao.ativa && <input type="checkbox" className="sel-circulo" aria-label={`Selecionar grupo ${grupo.nome}`} checked={marcados === ids.length} ref={el => { if (el) el.indeterminate = marcados > 0 && marcados < ids.length; }} onChange={alternarTodos}/>}
       <button type="button" className="enc-grupo-abrir" aria-expanded={aberto} aria-label={`Grupo ${grupo.nome} ×${grupo.total}`} onClick={() => setAberto(a => !a)}>
         <RetratoQuadrado src={p.ref?.tipo === "monstro" ? imagemDoMonstro(p.ref.id) : null} tipo={tipoDe(p)} tamanho={44}/>
-        <span className="enc-criatura-info"><strong>{grupo.nome} ×{grupo.total}</strong><small>{origemDe(p)}{(() => { const l = criaturas.filter(c => ids.includes(c.participanteId)), mortas = l.filter(c => c.situacao === "derrotada").length; return l.length ? ` · ${l.length - mortas} viva(s) · ${mortas} derrotada(s)` : ""; })()}</small></span>
+        <span className="enc-criatura-info"><strong>{grupo.nome} ×{grupo.total}</strong><small>{(() => { const l = criaturas.filter(c => ids.includes(c.participanteId)), mortas = l.filter(c => c.situacao === "derrotada").length; return l.length ? [`${l.length - mortas} vivas`, mortas ? `${mortas} derrotadas` : ""].filter(Boolean).join(" · ") : `${grupo.total} preparadas`; })()}</small></span>
         <Valores pv={pv ? String(pv) : undefined} ca={igual(m => m.ca)} tesouro={tesouro}/>
         <ChevronDown size={16} aria-hidden="true" className={aberto ? "virado" : ""}/>
       </button>
@@ -245,7 +274,7 @@ export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encont
     {enc.participantes.length === 0 ? <p className="muted">Sem criaturas.</p>
       : <ul className="enc-criaturas">{agruparCriaturas(enc.participantes).map(g => (g.membros.length === 1 ? cartao(g.membros[0]) : <Grupo key={g.chave} grupo={g} selecao={sel} criaturas={enc.atual?.criaturas}
         chaves={(enc.atual?.criaturas ?? []).filter(c => g.membros.some(p => p.id === c.participanteId)
-          && (enc.atual?.loot ?? []).some(l => l.origem.tipo === "criatura" && l.origem.criaturaId === c.id && restante(l) > 0)).map(c => `c:${c.id}`)}>{g.membros.map(cartao)}</Grupo>))}</ul>}
+          && (enc.atual?.loot ?? []).some(l => l.origem.tipo === "criatura" && l.origem.criaturaId === c.id && podeDistribuirLoot(enc, l))).map(c => `c:${c.id}`)}>{g.membros.map(cartao)}</Grupo>))}</ul>}
     {adicionando && <Modal titulo="Adicionar criatura" onFechar={() => setAdicionando(false)} largura={560}>
       <div className="ini-fontes" role="tablist" aria-label="Origem da criatura">
         {(["Bestiário", "NPC com ficha", "Criatura avulsa"] as const).map(o => <button key={o} type="button" role="tab" aria-selected={origem === o} className={origem === o ? "btn-secondary selecionado" : "btn-secondary"} onClick={() => setOrigem(o)}>{o}</button>)}</div>

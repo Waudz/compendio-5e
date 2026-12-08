@@ -7,7 +7,7 @@ import "./ui.css";
 
 export type OpcaoDeRegistro = { id: string; title: string; detalhe?: string };
 
-export function ComboboxRegistro({ rotulo, texto, escolhido, opcoes, onEscolher, onTexto, maximo = 120, grupo = "Registros cadastrados", icone: Icone = MapPin }: {
+export function ComboboxRegistro({ rotulo, texto, escolhido, opcoes, onEscolher, onTexto, maximo = 120, placeholder = "Pesquisar ou escrever…", grupo = "Registros cadastrados", icone: Icone = MapPin }: {
   rotulo: string;
   /** Texto livre atual (usado quando não há registro escolhido). */
   texto: string;
@@ -17,7 +17,7 @@ export function ComboboxRegistro({ rotulo, texto, escolhido, opcoes, onEscolher,
   onEscolher: (o: OpcaoDeRegistro) => void;
   /** Digitação ou limpeza: desfaz o vínculo escolhido. */
   onTexto: (t: string) => void;
-  maximo?: number; grupo?: string; icone?: LucideIcon;
+  maximo?: number; placeholder?: string; grupo?: string; icone?: LucideIcon;
 }) {
   const id = useId(), lista = `${id}-lista`;
   const [aberto, setAberto] = useState(false), [ativo, setAtivo] = useState(-1), [digitou, setDigitou] = useState(false);
@@ -37,10 +37,10 @@ export function ComboboxRegistro({ rotulo, texto, escolhido, opcoes, onEscolher,
     fechar();
   };
   return <div className="combo-registro" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) fechar(); }}>
-    <label htmlFor={id}>{rotulo}{escolhido && <span className="combo-vinculado" title="Vinculado a um registro"><Link2 size={12} aria-hidden="true"/> vinculado</span>}</label>
+    <label htmlFor={id}>{rotulo}</label>
     <span className="combo-caixa">
       <input id={id} type="text" role="combobox" aria-label={rotulo} aria-expanded={aberto} aria-controls={lista} aria-autocomplete="list" aria-activedescendant={ativo >= 0 ? `${lista}-${ativo}` : undefined}
-        autoComplete="off" maxLength={maximo} placeholder="Pesquisar ou escrever…" value={valor}
+        autoComplete="off" maxLength={maximo} placeholder={placeholder} value={valor}
         onChange={e => { setDigitou(true); setAberto(true); setAtivo(-1); onTexto(e.target.value); }}
         onClick={() => setAberto(true)}
         onKeyDown={e => {
@@ -48,6 +48,7 @@ export function ComboboxRegistro({ rotulo, texto, escolhido, opcoes, onEscolher,
           else if (e.key === "Enter" && aberto) { e.preventDefault(); if (ativo >= 0) confirmar(ativo); else fechar(); }
           else if (e.key === "Escape" && aberto) { e.preventDefault(); e.stopPropagation(); fechar(); }
         }}/>
+      {escolhido && <span className="combo-vinculado" role="img" aria-label="Vinculado a um registro" title="Vinculado a um registro"><Link2 size={14}/></span>}
       <button type="button" className="combo-seta" tabIndex={-1} aria-label={`Mostrar opções de ${rotulo}`} onMouseDown={e => e.preventDefault()} onClick={() => setAberto(a => !a)}><ChevronDown size={16} aria-hidden="true"/></button>
     </span>
     <div ref={caixaDaLista} className="combo-lista" id={lista} role="listbox" aria-label={`${grupo}: ${rotulo}`} hidden={!aberto}>

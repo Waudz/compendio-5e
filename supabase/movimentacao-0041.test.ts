@@ -6,7 +6,7 @@ import {beforeAll,afterAll,it,expect} from 'vitest';
 import {storageStub} from './stub-storage';
 import {alterarPv, combateVazio, enviarParaCombate, lerEncontros, type Encontro} from '../src/combate';
 import {marcarEnviado, sincronizarComCombate} from '../src/estadoEncontro';
-import {restante} from '../src/loot';
+import {OBTENCAO_PADRAO, podeDistribuirLoot, registrarObtencao, restante} from '../src/loot';
 const stub = `
 create role anon nologin; create role authenticated nologin;
 create schema auth;
@@ -143,7 +143,7 @@ it('encontro com cinco goblins, NPC e baú persistente distribui itens e moedas 
   id:'covil',nome:'Covil',
   participantes:[...Array.from({length:5},(_,i)=>({
    id:`g${i+1}`,nome:`Goblin ${i+1}`,quantidade:1,pv:7,
-   loot:[{id:'espada',itemId:'shortsword',nome:'Espada curta',quantidade:1},{id:'ouro',moeda:'gp' as const,nome:'Ouro',quantidade:5}],
+   loot:[{id:'espada',itemId:'shortsword',nome:'Espada curta',quantidade:1,...(i===0?{cd:15}:{})},{id:'ouro',moeda:'gp' as const,nome:'Ouro',quantidade:5}],
   })),{id:'guia',nome:'Guia',quantidade:1,pv:12,ref:{tipo:'npc',id:guia}}],
   recompensas:[{id:'geral',moeda:'gp',nome:'Ouro geral',quantidade:10}],
   armazenamentos:[bau],
@@ -151,7 +151,11 @@ it('encontro com cinco goblins, NPC e baú persistente distribui itens e moedas 
  const combate=enviarParaCombate(combateVazio(),original);
  const goblin=(nome:string)=>combate.combatentes.find(c=>c.nome===nome)!.id;
  const feridos=alterarPv(alterarPv(combate,goblin('Goblin 1'),-7),goblin('Goblin 2'),-4);
- const enc=sincronizarComCombate(marcarEnviado(original,original),feridos);
+ const aposCombate=sincronizarComCombate(marcarEnviado(original,original),feridos);
+ const espada=aposCombate.atual!.loot!.find(l=>l.id==='c:g1#1|espada')!;
+ expect(podeDistribuirLoot(aposCombate,espada)).toBe(false);
+ const enc=registrarObtencao(aposCombate,'g1#1',17,OBTENCAO_PADRAO);
+ expect(podeDistribuirLoot(enc,espada)).toBe(true);
  expect(enc.atual!.criaturas).toHaveLength(6);
  expect(enc.atual!.criaturas.find(c=>c.participanteId==='g1')).toMatchObject({pv:0,situacao:'derrotada'});
  expect(enc.atual!.criaturas.find(c=>c.participanteId==='g2')).toMatchObject({pv:3,situacao:'viva'});
@@ -189,6 +193,8 @@ it('encontro com cinco goblins, NPC e baú persistente distribui itens e moedas 
  expect((await invDaCampanha(guia)).items).toEqual([]);
  const depois=await ler();
  const linhaLoot=(id:string)=>depois.atual!.loot!.find(l=>l.id===id)!;
+ expect(linhaLoot('c:g1#1|espada')).toMatchObject({cd:15,entregue:1});
+ expect(depois.atual?.criaturas.find(c=>c.id==='g1#1')?.resultadosObtencao).toEqual([17]);
  expect(restante(linhaLoot('c:g1#1|ouro'))).toBe(2);
  expect(restante(linhaLoot('c:g2#1|ouro'))).toBe(3);
  expect(linhaLoot('g|geral')).toMatchObject({quantidade:10,distribuida:9,entregue:9});

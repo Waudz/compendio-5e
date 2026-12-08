@@ -9,9 +9,9 @@ import { MarcaDeOrigem } from "./MarcaDeOrigem";
 import { chaveDaOrigem, nomeDaOrigem, OrigensContext } from "./tesouroDoEncontro";
 import { useEntregaDeLoot } from "./compendio/lootDeDescobertas";
 import { JanelaDistribuicao } from "./itens/Distribuicao";
-import { restante, resumoDoTesouro, ROTULO_MOEDA } from "./loot";
+import { podeDistribuirLoot, resumoDoTesouro, ROTULO_MOEDA } from "./loot";
 import { ListaDeRecipientes } from "./RecipientesDoEncontro";
-import { RecipientesNoEncontro, useRecipientesVinculados } from "./RecipientesNoEncontro";
+import { AdicionarRecipienteAoEncontro, RecipientesNoEncontro, useRecipientesVinculados } from "./RecipientesNoEncontro";
 import { CriaturasEncontro, EnviarAIniciativa } from "./CriaturasEncontro";
 import { MenuDeAcoes, type AcaoDeMenu } from "./ui/MenuDeAcoes";
 import { Modal } from "./ui/Modal";
@@ -26,6 +26,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
   const [renomeando, setRenomeando] = useState(renomearAoAbrir || enc.nome === "Novo encontro"), [novoNome, setNovoNome] = useState(enc.nome);   // recém-criado: já pede o nome
   const [iniciando, setIniciando] = useState<"escolha" | "combate">(), [criandoRecipiente, setCriandoRecipiente] = useState(false);
   const estado = estadoDe(enc), emCombate = estado === "em_combate";
+  const numeroCriaturas = enc.participantes.reduce((n, p) => n + p.quantidade, 0);
   const concluir = () => { const pend = pendencias(enc); if (pend.length && !window.confirm(`Ainda há pendências (${pend.join("; ")}). Concluir mesmo assim?`)) return; salvar(concluirEncontro(enc)); };
   const restaurar = () => { if (window.confirm(`Restaurar "${enc.nome}" à configuração original? O estado atual (sobreviventes, PV, andamento e tesouro) será descartado.${avisoEntregas(enc) || " Itens já entregues a personagens não são desfeitos."}`)) salvar(restaurarOriginal(enc)); };
   const acoes: AcaoDeMenu[] = [
@@ -40,6 +41,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
   const recompensas = enc.recompensas ?? [], recipientes = enc.recipientes ?? [];
   const entrega = useEntregaDeLoot(coleta);
   const vinculados = useRecipientesVinculados(enc);
+  const [adicionandoOrigem, setAdicionandoOrigem] = useState(false);
   const [selecionando, setSelecionando] = useState(false), [marcadas, setMarcadas] = useState<ReadonlySet<string>>(new Set()), [continuar, setContinuar] = useState(false);
   const alternar = (chave: string) => setMarcadas(m => { const n = new Set(m); if (!n.delete(chave)) n.add(chave); return n; });
   const definir = (chaves: readonly string[], marcar: boolean) => setMarcadas(m => {
@@ -51,7 +53,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
     return novas;
   });
   const sairDaSelecao = () => { setSelecionando(false); setMarcadas(new Set()); setContinuar(false); };
-  const disponiveis = [...enc.atual?.loot ?? [], ...vinculados.linhas].filter(l => restante(l) > 0);
+  const disponiveis = [...enc.atual?.loot ?? [], ...vinculados.linhas].filter(l => podeDistribuirLoot(enc, l));
   const escolhidas = disponiveis.filter(l => marcadas.has(chaveDaOrigem(l)));
   return <section ref={raiz} className="enc-pagina" aria-label={`Página do encontro ${enc.nome}`}>
     <button type="button" className="btn-link" onClick={voltar}><ArrowLeft size={14} aria-hidden="true"/> Voltar à lista de encontros</button>
@@ -60,7 +62,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
         <label>Novo nome<input value={novoNome} onChange={e => setNovoNome(e.target.value)} required maxLength={80}/></label>
         <button type="submit" className="btn-secondary">Salvar nome</button><button type="button" className="btn-secondary" onClick={() => setRenomeando(false)}>Cancelar</button></form>
       : <div className="enc-cabecalho">
-        <h2>{enc.nome}</h2><span className="enc-estado" data-estado={estado}>{ROTULO_ESTADO[estado]}</span>
+        <div className="enc-titulo"><h1>{enc.nome}</h1><p className="muted"><span className="enc-estado" data-estado={estado}>{ROTULO_ESTADO[estado]}</span> · {numeroCriaturas} {numeroCriaturas === 1 ? "criatura" : "criaturas"}</p></div>
         <span className="enc-cabecalho-acoes">
           {estado === "preparado" && <button type="button" className="btn-primary" onClick={() => setIniciando("escolha")}>Iniciar encontro</button>}
           {estado === "em_andamento" && <button type="button" className="btn-primary" onClick={concluir}>Concluir encontro</button>}
@@ -73,7 +75,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
       <button type="button" className="btn-primary" disabled={!escolhidas.length} onClick={() => setContinuar(true)}>Continuar ({escolhidas.length})</button>
       <button type="button" className="btn-secondary" onClick={sairDaSelecao}>Cancelar</button></div>}
     {continuar && coleta && entrega && <JanelaDistribuicao encontroId={enc.id} linhas={escolhidas} nomeDe={l => (l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome)} subtitulo={`Recompensas de ${enc.nome}`} origemDe={l => nomeDaOrigem(enc, l)} coleta={coleta} onFechar={() => setContinuar(false)} onConcluido={sairDaSelecao}/>}
-    <SecaoRecolhivel titulo="Descrição" rotulo="Descrição do encontro" resumo={enc.descricao}>
+    <SecaoRecolhivel titulo="Descrição" rotulo="Descrição do encontro" inicial={!!enc.descricao}>
       <label className="enc-descricao">Descrição<textarea rows={3} maxLength={2000} defaultValue={enc.descricao ?? ""} key={enc.descricao ?? ""} placeholder="O que acontece, onde, como começa…"
         onBlur={e => { if (e.target.value.trim() !== (enc.descricao ?? "")) salvar(definirDescricao(enc, e.target.value)); }}/></label>
     </SecaoRecolhivel>
@@ -84,8 +86,10 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
       <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} semTitulo filtro={l => l.origem.tipo === "recompensa" && !l.origem.armazenamentoId}
         configuracao={{ itens: recompensas, rotulo: "tesouro geral", editar: itens => salvar({ ...enc, recompensas: itens }) }}/>
     </SecaoRecolhivel>
-    <SecaoRecolhivel titulo="Recipientes" abrir={criandoRecipiente || selecionando} inicial={(enc.atual?.loot ?? []).some(l => l.origem.tipo === "recipiente")} resumo={recipientes.length || undefined}
-      acoes={<button type="button" className="btn-secondary" aria-label="Adicionar recipiente" onClick={() => setCriandoRecipiente(true)}><Plus size={15} aria-hidden="true"/> Adicionar</button>}>
+    <SecaoRecolhivel titulo="Recipientes" abrir={criandoRecipiente || adicionandoOrigem || selecionando} inicial={(enc.atual?.loot ?? []).some(l => l.origem.tipo === "recipiente")} resumo={recipientes.length || undefined}
+      acoes={<button type="button" className="btn-secondary" aria-label="Adicionar recipiente" onClick={() => vinculados.disponivel ? setAdicionandoOrigem(true) : setCriandoRecipiente(true)}><Plus size={15} aria-hidden="true"/> Adicionar</button>}>
+      {adicionandoOrigem && <AdicionarRecipienteAoEncontro dados={vinculados} enc={enc} salvar={salvar}
+        onFechar={() => setAdicionandoOrigem(false)} onPreparar={() => { setAdicionandoOrigem(false); setCriandoRecipiente(true); }}/>}
       <ListaDeRecipientes enc={enc} salvar={salvar} criando={criandoRecipiente} onCriado={() => setCriandoRecipiente(false)}/>
       {recipientes.map(r => <section key={r.id} className="enc-origem-recipiente" aria-label={`Tesouro de ${r.nome}`}>
         {(enc.atual?.loot ?? []).some(l => l.origem.tipo === "recipiente" && l.origem.recipienteId === r.id) && <><h5>{r.nome}</h5><MarcaDeOrigem chave={`r:${r.id}`} nome={r.nome}/>
