@@ -212,6 +212,7 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
   const editar = () => abrirDialogo({ tipo: "editar", ids: [p.id] });
   const acoes: AcaoDeMenu[] = [
     ...(ficha && p.ref?.tipo !== "monstro" && nav.disponivel ? [{ rotulo: "Consultar ficha", icone: FileText, acao: () => nav.abrir(ficha) }] : []),
+    ...(ficha && p.ref?.tipo === "monstro" && nav.disponivel ? [{ rotulo: "Criatura-base no Bestiário", icone: FileText, acao: () => nav.abrir({ ...ficha, title: undefined }) }] : []),
     { rotulo: "Editar criatura", icone: Pencil, acao: editar },
     ...(!unico && p.quantidade === 1 ? [{ rotulo: "Duplicar criatura", icone: Copy, acao: () => salvar(duplicarParticipante(enc, p.id)) }] : []),
     { rotulo: "Remover criatura", icone: Trash2, perigo: true, separa: true, acao: () => { if (window.confirm(`Remover ${p.nome} de ${enc.nome}?`)) salvar(removerParticipante(enc, p.id)); } },
@@ -227,7 +228,7 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
   </ul>;
   return <li className={"enc-criatura clicavel" + (marcada ? " marcada" : "")} aria-label={p.nome} onClickCapture={alternarPeloCartao(selecionando ? onMarcar : undefined)} onClick={noCorpo(editar)} data-situacao={derrotada ? "derrotada" : undefined}>
     {selecionando && <MarcaDeSelecao marcado={marcada} onAlternar={onMarcar} rotulo={`Selecionar ${p.nome}`}/>}
-    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }} className="enc-criatura-info"
+    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={{ ...(agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }), tesouro: (linhas.length ? linhas : p.loot ?? []).map(textoLoot) }} className="enc-criatura-info"
       detalhes={<>{p.quantidade > 1 ? ` · ×${p.quantidade}` : ""}{noCombate ? (p.quantidade > 1 ? " · no combate" : "No combate") : ""}</>}/>
     {solo && vida && <span className="enc-pv"><BarraDeVida atual={vida.atual} maximo={vida.max} temporarios={vida.temp}/></span>}
     <Valores ca={agora?.ca ?? p.ca} />

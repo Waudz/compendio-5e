@@ -249,13 +249,15 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 | Moldura das páginas (padrão, leitura, trabalho), botão principal, três tamanhos de janela | V | revisão tela a tela no celular |
 | Cartões sem imagem com fundo sólido e rodapé integrado | V | |
 | Início sem capa: cabeçalho compacto | V | |
+| Navegar na própria aba pelo menu (fixadas preservadas) | V | |
+| Ficha completa da criatura individual (Iniciativa e Encontros) | V | atributos e habilidades alterados por instância não existem no modelo de dados |
 | Consulta em janela: menu "Abrir", voltar e avançar, magias | P | documentos e entradas do Diário ainda abrem como página; menu de contexto ainda não em todos os registros |
-| Menu do computador por Mesa, Campanha e Regras; Pesquisar (Ctrl+K) | V | |
+| Menu compacto: Mesa, Campanha, Referência (submenu Regras); Pesquisar (Ctrl+K) | V | |
 | Criaturas do encontro sem agrupamento | V | |
 | Tesouro do combate em janela | V | |
-| Personagens numa única página (aventureiros e NPCs) | N | |
-| Locais por níveis, com caminho de navegação | N | |
-| Cartões da Iniciativa compactados | N | |
+| Personagens numa única página (aventureiros e NPCs) | P | o menu do mestre já abre a lista única; falta o filtro "com ficha" e retirar a lista antiga do índice |
+| Locais por níveis, com caminho de navegação | V | |
+| Cartões da Iniciativa compactados | P | mais cartões por linha; botões ainda não revistos |
 | Catálogos, Diário, Anotações e Documentos revistos | N | |
 
 Migrações novas nesta etapa: nenhuma.
