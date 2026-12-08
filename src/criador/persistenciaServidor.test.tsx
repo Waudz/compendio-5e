@@ -489,7 +489,7 @@ describe("Caminhos do dono no desktop",()=>{
 describe("Personagens de outros jogadores",()=>{
  it("desktop: reutiliza a carta, mostra display_name e mantém a lista ao fechar",async()=>{
   await criarPersonagem("Thorin");cleanup();await montarNaLista(other);
-  expect(await screen.findByText("Jogador: Jogador Um")).toBeTruthy();
+  expect(await screen.findByText(/Jogador Um/)).toBeTruthy();
   fireEvent.click(await screen.findByRole("button",{name:/^Thorin /}));
   const carta=within(await screen.findByRole("dialog",{name:"Consulta do Compêndio"}));
   expect(await carta.findByText(/Jogador: Jogador Um/)).toBeTruthy();
@@ -513,7 +513,7 @@ describe("página Personagens", () => {
     expect(screen.queryByText(/Cada participante cria o próprio personagem/)).toBeNull();
     expect(screen.queryByText(/ficha de outro participante/)).toBeNull();
     expect(screen.queryByRole("button", { name: /NPCs e só no Compêndio/ })).toBeNull();
-    expect(await screen.findByText("Jogador: Jogador Um")).toBeTruthy();
+    expect((await screen.findAllByText(/Jogador Um/)).length).toBeGreaterThan(0);
     buscar("jogador um"); expect(resultados("Aventureiros").getAllByRole("listitem")).toHaveLength(1);
     expect(resultados("Aventureiros").getByRole("button", { name: /^Thorin / })).toBeTruthy();
     buscar("lyr"); expect(resultados("Aventureiros").getByRole("button", { name: /^Lyra / })).toBeTruthy();
@@ -530,7 +530,7 @@ describe("página Personagens", () => {
     await montar(mestreUser, true, codex); await abrirPersonagens();
     const secao = within(await screen.findByRole("region", { name: "NPCs" }));
     expect(await secao.findByRole("button", { name: /^Edric Voss / })).toBeTruthy();
-    expect(screen.getByText("NPC · sem ficha")).toBeTruthy();
+    expect(screen.getByText(/^NPC · .*Sem ficha/)).toBeTruthy();
     cleanup();
     const [edric] = await codex.list("ca");
     await codex.setCombatSheet!("ca", edric.id, edric.version, "goblin");

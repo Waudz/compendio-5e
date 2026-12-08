@@ -13,9 +13,9 @@ const MOEDAS: readonly string[] = ["cp", "sp", "gp"];
 /** Item (ou moeda) configurado no encontro. `id` é estável dentro do encontro. */
 export type ItemLoot = { id: string; cd?: number; itemId?: string; /** Base mundana de item genérico, definida na preparação (ou depois, na entrega). */ baseItemId?: string; moeda?: Moeda; nome: string; quantidade: number; descricao?: string; /** Descoberta física: exemplar único, sempre 1. */ descobertaId?: string };
 /** Recipiente identificável (baú, armário, saco) com inventário próprio. `id` estável: futura ligação com salas/Anotações. */
-export const TIPOS_DE_RECIPIENTE = ["bau", "armario", "cofre", "saco", "barril", "caixa", "outro"] as const;
+export const TIPOS_DE_RECIPIENTE = ["bau", "armario", "cofre", "saco", "barril", "caixa", "cadaver", "outro"] as const;
 export type TipoDeRecipiente = (typeof TIPOS_DE_RECIPIENTE)[number];
-export const ROTULO_RECIPIENTE: Record<TipoDeRecipiente, string> = { bau: "Baú", armario: "Armário", cofre: "Cofre", saco: "Saco", barril: "Barril", caixa: "Caixa", outro: "Outro" };
+export const ROTULO_RECIPIENTE: Record<TipoDeRecipiente, string> = { bau: "Baú", armario: "Armário", cofre: "Cofre", saco: "Saco", barril: "Barril", caixa: "Caixa", cadaver: "Cadáver", outro: "Outro" };
 /** As CDs são só referência do mestre durante a exploração: nada é rolado nem bloqueado. */
 export type Recipiente = { id: string; nome: string; descricao?: string; itens: ItemLoot[]; tipo?: TipoDeRecipiente; cdDescobrir?: number; cdAbrir?: number };
 export const cdValida = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 1 && v <= 40;

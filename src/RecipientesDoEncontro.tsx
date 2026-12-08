@@ -1,5 +1,5 @@
 // Recipientes do próprio encontro: cartões compactos (ícone pelo tipo, CDs de referência, resumo do tesouro) e uma só janela de edição.
-import { Archive, Box, Copy, Cylinder, Package, Pencil, ShoppingBag, Trash2, Vault, type LucideIcon } from "lucide-react";
+import { Archive, Box, Copy, Cylinder, Package, Pencil, ShoppingBag, Trash2, Vault, type LucideIcon, Skull } from "lucide-react";
 import { useState } from "react";
 import { novoId, type Encontro } from "./combate";
 import { LootEditor } from "./LootEditor";
@@ -8,7 +8,7 @@ import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import { Modal } from "./ui/Modal";
 import { RodapeFormulario } from "./ui/RodapeFormulario";
 
-const ICONE: Record<TipoDeRecipiente, LucideIcon> = { bau: Box, armario: Archive, cofre: Vault, saco: ShoppingBag, barril: Cylinder, caixa: Package, outro: Package };
+const ICONE: Record<TipoDeRecipiente, LucideIcon> = { bau: Box, armario: Archive, cofre: Vault, saco: ShoppingBag, barril: Cylinder, caixa: Package, cadaver: Skull, outro: Package };
 export const cdsDoRecipiente = (r: Recipiente) => [r.cdDescobrir && `Descobrir CD ${r.cdDescobrir}`, r.cdAbrir && `Abrir CD ${r.cdAbrir}`].filter(Boolean).join(" · ");
 
 function Janela({ inicial, novo, onSalvar, onFechar }: { inicial: Recipiente; novo: boolean; onSalvar: (r: Recipiente) => void; onFechar: () => void }) {

@@ -61,5 +61,5 @@ const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
   ],
 };
 const nomeConhecido: Campo = { id: 'knownName', label: 'Nome conhecido', banco0026: true, ajuda: 'Como os jogadores o chamam enquanto o nome verdadeiro está oculto.' };
-const rumor: Campo = { id: 'rumor', label: 'Rumor', long: true, banco0026: true, ajuda: 'O que se comenta. É independente da descrição: nada é copiado dela.' };
+const rumor: Campo = { id: 'rumor', label: 'Rumores', long: true, banco0026: true, ajuda: 'O que se comenta. É independente da descrição: nada é copiado dela.' };
 export const CAMPOS = Object.fromEntries(Object.entries(CAMPOS_DA_CATEGORIA).map(([categoria, campos]) => [categoria, categoria === 'discovery' || categoria === 'item' ? campos : [nomeConhecido, categoria === 'npc' || categoria === 'location' ? { ...rumor, label: 'Rumores' } : rumor, ...campos]])) as Record<CodexCategoria, Campo[]>;

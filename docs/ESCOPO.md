@@ -240,3 +240,30 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 - PR #184, branch `codex/estabilizacao-2-0`. Última alteração de teste antes deste registro: `ddf22c4`, com 14 cenários locais aprovados e quatro exclusivos de desktop omitidos no celular. Build final e 457 testes locais direcionados passaram.
 - Produção: 0042 aplicada como `20261207164301` e 0043 aplicada como `20261207212935`. A capacidade da 0043 e seus privilégios foram conferidos. O cenário de entrega em várias origens foi executado em banco descartável.
 - Retomar pelos checks do PR. Após aprovação, integrar e conferir a publicação. Permanecem a abertura de Gibraltar pela conta Jogador Teste, a validação da distribuição na aplicação publicada, o fluxo direto para o inventário real de NPC, a baixa automática de materiais e a revisão restante de galeria, identidade e responsividade.
+
+
+## Controle de conclusão (08/12/2026, complemento definitivo)
+
+Legenda: **V** concluída e validada em testes locais; **I** implementada, sem validação real; **P** parcial; **N** pendente; **B** bloqueada. "Validada" nunca significa testada com a campanha real.
+
+| Área | Situação | O que falta |
+|---|---|---|
+| Consulta da instância (PV, CA, nome) e ficha-base separada | I | conferir em Encontros e Iniciativa com dados reais |
+| Encontro numa página só, painel com criaturas ao lado do tesouro | V | layouts em grupo dividido e celular revistos tela a tela |
+| Descrição narrativa com edição contextual | V | |
+| Seleção, edição coletiva, obtenção e distribuição coletivas | I | simulação completa das aranhas (CD 15/18/20) pelo mestre |
+| CD de obtenção validada no servidor | N | exige migração |
+| Janela única de distribuição, opções na própria linha | I | agrupamento visual de itens equivalentes não conferido |
+| Tesouro individual como inventário selecionável | I | |
+| Notas longas fora dos cartões da Iniciativa (recolhidas) | V | |
+| Vincular inventário de local ao encontro | N | a 0043 só distribui `kind='deposito'`: precisa de migração 0047 e ajuste do seletor |
+| Locais: campos, tipos, ícones, índice, elegibilidade, Rumores | I | página do local com identidade própria (layout) não revista |
+| Inventário e Comércio de locais; comércio por ofertas | B | aplicar 0044, 0045 e 0046 e converter as duas lojas legadas (com backup) |
+| NPCs: Rumores, naturalidade Desconhecida | I | alinhamento de Ocupação/Naturalidade/Residência não conferido; criar comércio no cadastro depende da 0045 |
+| Recipientes: tipo Cadáver | V | |
+| Recipientes: imagem, descrição, consulta sem editar (layout 09) | P | revisar contra o layout |
+| Seletor de itens lado a lado (layout 08) | N | |
+| Cartões da Iniciativa e carrossel (layout 07) | P | compactação visual não refeita |
+| Fichas, criador, documentos e Diário (item 11) | P | ficha própria de Gibraltar e conta Jogador Teste (dados reais); War Caster não é detectado; galerias e navegação por abas não revistas |
+
+**Próxima ação**: aplicar 0044–0046 (ChatGPT) e validar o comércio; depois a migração 0047 (inventário de local no encontro) e os layouts 08, 09 e 07.

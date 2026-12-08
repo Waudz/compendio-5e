@@ -59,7 +59,7 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
         {rolagem && balao && <span className="ini-balao" role="status" aria-label={`Resultado da rolagem de ${c.nome}`}>{textoRolagem(rolagem)}</span>}</span>
     </div>
     <div className="ini-v2-menu"><MenuDeAcoes rotulo={`Ações de ${c.nome}`} titulo={c.nome} acoes={acoes}/></div>
-    {c.notas && <small className="ini-v2-notas muted">{c.notas}</small>}
+    {c.notas && <details className="ini-v2-notas muted"><summary>Notas</summary><small>{c.notas}</small></details>}
     {c.pvMax ? <div className="ini-v2-pv">
       <span className="ini-pv-texto"><BarraDeVida atual={c.pv ?? 0} maximo={c.pvMax} morto={exaustao >= 6} rotulo={`Barra de PV de ${c.nome}`} texto={<span aria-label={`PV de ${c.nome}`}>PV {c.pv}/{c.pvMax}{c.pv === 0 ? " · caído" : ""}</span>}/></span>
       <ControleNumerico campo={{ "aria-label": `Quantidade de dano ou cura de ${c.nome}`, value: valor, onChange: e => setValor(e.target.value), placeholder: "1" }} menos={{ rotulo: `Causar dano a ${c.nome}`, titulo: "Dano", acao: () => acao(-1) }} mais={{ rotulo: `Curar ${c.nome}`, titulo: "Cura", acao: () => acao(1) }}/>
