@@ -43,7 +43,7 @@ describe("tela Encontros: lista e página", () => {
     fireEvent.click(within(cartao).getByRole("button", { name: "Abrir encontro Covil" }));
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
     expect(screen.queryByRole("region", { name: "Encontro Covil" })).toBeNull();
-    expect((within(pagina).getByLabelText("Descrição") as HTMLTextAreaElement).value).toBe("Sala dos goblins");
+    expect(within(pagina).getByText("Sala dos goblins", { selector: "p" })).toBeTruthy();
     fireEvent.click(within(pagina).getByRole("button", { name: /Voltar à lista/ }));
     expect(await screen.findByRole("region", { name: "Encontro Covil" })).toBeTruthy();
   });

@@ -1382,3 +1382,26 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
   .enc-obtencao-lista > li { grid-template-columns: minmax(0, 1fr) 95px; }
   .enc-obtencao-lista > li > ul { grid-column: 1 / -1; }
 }
+
+/* Página do encontro como painel: números, criaturas à esquerda e tesouro ao lado */
+.enc-pagina { container: encontro / inline-size; }
+.enc-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+.enc-numeros > div { background: var(--panel); border-radius: 10px; padding: 10px 14px; min-width: 0; }
+.enc-numeros dt { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); }
+.enc-numeros dd { margin: 4px 0 0; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.enc-colunas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; align-items: start; }
+.enc-coluna { min-width: 0; }
+@container encontro (min-width: 780px) { .enc-colunas { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+.enc-pagina .secao-rec { border: 0; border-radius: 12px; background: var(--panel); padding: 4px 12px; }
+.enc-pagina .enc-criaturas { display: grid; gap: 8px; }
+.enc-pagina .enc-criatura { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; row-gap: 4px; align-items: center; }
+.enc-pagina .enc-criatura.marcada { border-color: var(--accent); }
+.enc-pagina .enc-pv { flex: 0 1 15rem; min-width: 7rem; }
+.enc-pagina .enc-pv .barra-vida { width: 100%; max-width: none; }
+.enc-pagina .enc-loot-origem { gap: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
+.enc-pagina .enc-tesouro-resumo { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--text-2); }
+.enc-pagina .enc-tesouro-resumo li:not(:last-child)::after { content: "·"; margin: 0 6px; }
+.enc-pagina .enc-loot-origem .enc-instancia > small:not(.muted) { color: var(--warning, #d9b066); }
+@container encontro (max-width: 520px) { .enc-numeros dd { font-size: 16px; } .enc-pagina .enc-pv { flex-basis: 100%; order: 5; } }
+.enc-narrativa { display: flex; align-items: flex-start; gap: 8px; }
+.enc-narrativa p { margin: 0; flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }

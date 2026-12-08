@@ -223,6 +223,8 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
   const [tesouro, abrirTesouro] = useState<string>();
   const linhas = (enc.atual?.loot ?? []).filter(l => l.origem.tipo === "criatura" && instancias.some(c => l.origem.tipo === "criatura" && c.id === l.origem.criaturaId));
   const alvoTesouro = instancias.find(c => c.id === tesouro);
+  // uma criatura só: a vida fica na própria linha do nome
+  const solo = instancias.length <= 1, vida = agora?.pvMax ? { atual: agora.pv ?? agora.pvMax, max: agora.pvMax, temp: agora.temp } : !instancias.length && p.pv ? { atual: p.pv, max: p.pv, temp: undefined } : undefined;
   const resumo = (itens: { id: string; nome: string; quantidade: number; moeda?: ItemLoot["moeda"]; cd?: number }[]) => <ul className="enc-tesouro-resumo" aria-label="Resumo do tesouro">
     {itens.map(i => <li key={i.id}>{textoLoot(i)}{i.cd !== undefined ? ` · CD ${i.cd}` : ""}</li>)}
   </ul>;
@@ -230,16 +232,17 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
     {selecionando && <MarcaDeSelecao marcado={marcada} onAlternar={onMarcar} rotulo={`Selecionar ${p.nome}`}/>}
     <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }} className="enc-criatura-info"
       detalhes={<>{p.quantidade > 1 ? ` · ×${p.quantidade}` : ""}{noCombate ? (p.quantidade > 1 ? " · no combate" : "No combate") : ""}</>}/>
+    {solo && vida && <span className="enc-pv"><BarraDeVida atual={vida.atual} maximo={vida.max} temporarios={vida.temp}/></span>}
     <Valores ca={agora?.ca ?? p.ca} />
     <MenuDeAcoes titulo={p.nome} rotulo={`Ações de ${p.nome}`} acoes={acoes}/>
-    {(instancias.length > 0 || !!p.loot?.length || !!p.pv) && <div className="enc-loot-origem">
+    {(instancias.length > 0 || !!p.loot?.length) && <div className="enc-loot-origem">
       {instancias.map(c => {
         const itens = linhas.filter(l => l.origem.tipo === "criatura" && l.origem.criaturaId === c.id);
         const podeDistribuir = itens.some(l => podeDistribuirLoot(enc, l));
         const resultados = c.resultadosObtencao ?? [];
         return <div key={c.id} className="enc-instancia">
           <div className="enc-instancia-topo">{(instancias.length > 1 || c.nome !== p.nome) && <strong>{c.nome}</strong>}
-            {c.pvMax ? <BarraDeVida atual={c.pv ?? c.pvMax} maximo={c.pvMax} temporarios={c.temp}/> : null}
+            {!solo && c.pvMax ? <BarraDeVida atual={c.pv ?? c.pvMax} maximo={c.pvMax} temporarios={c.temp}/> : null}
             <small className="muted">{[c.situacao === "derrotada" ? "Derrotada" : "Viva", c.iniciativa !== undefined ? `Iniciativa ${c.iniciativa}` : undefined, ...(c.condicoes ?? [])].filter(Boolean).join(" · ")}</small>
             {podeDistribuir && <MarcaDeOrigem chave={`c:${c.id}`} nome={c.nome}/>}
           </div>
@@ -249,7 +252,6 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
           {!!itens.length && <>{resumo(itens)}<button type="button" className="btn-link" onClick={() => abrirTesouro(c.id)}>Tesouro de {c.nome}</button></>}
         </div>;
       })}
-      {!instancias.length && p.pv && <div className="enc-instancia-topo"><BarraDeVida atual={p.pv} maximo={p.pv}/></div>}
       {!instancias.length && !!p.loot?.length && resumo(p.loot)}
       {alvoTesouro && <LootDaCriatura enc={enc} criaturaId={alvoTesouro.id} nome={alvoTesouro.nome}
         salvar={salvar} coleta={coleta} onFechar={() => abrirTesouro(undefined)}/>}
