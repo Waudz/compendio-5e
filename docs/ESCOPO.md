@@ -2,6 +2,14 @@
 
 Fonte de verdade de produto. Atualizada em **05/12/2026**. Lançamento: **12/12/2026**. Decisões anteriores incompatíveis estão substituídas; o texto antigo fica no histórico do Git. Aqui está o que foi **decidido**; o estado de implementação está na seção 9. Como o sistema é construído: [ARQUITETURA.md](ARQUITETURA.md).
 
+## Continuidade da preparação de campanha (08/12/2026)
+
+A próxima revisão usa ofertas vinculadas a exemplares de um inventário físico de NPC, local ou recipiente. Cada recipiente tem suas próprias moedas. O comércio poderá aparecer em vários registros e a venda poderá creditar um titular financeiro escolhido.
+
+A primeira etapa inclui seleção de vários itens por inclusão, carteiras independentes dos recipientes na interface, permissões de criação conforme tipo de local, exibição dos locais filhos e ajustes de navegação de encontros. A modelagem de ofertas e vínculos, a compra com pagamento atômico, a conversão dos estoques legados, a hierarquia completa e a criação contextual ainda precisam ser concluídas. O fluxo legado permanece em uso até a conversão.
+
+Produção tem duas lojas legadas com 13 linhas de itens no total e um recipiente vinculado sem itens. As migrações 0042 (`20261207164301`) e 0043 (`20261207212935`) já constam no histórico de produção. Nenhuma migração nova foi aplicada nesta etapa.
+
 ## Regra permanente: preservação de dados (07/12/2026)
 
 O Compêndio é usado em campanhas reais. Vale para toda alteração futura:

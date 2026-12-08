@@ -1,3 +1,4 @@
+import {iconeDoLocal} from './campos';
 import {alternarPeloCartao} from '../ui/SelecaoMultipla';
 import {LayoutGrid,List,ExternalLink,Map as MapIcon,Flag,ScrollText,Backpack,CircleHelp,ArrowUpDown,Check,type LucideIcon} from 'lucide-react';
 import {useRef,useState} from 'react';
@@ -33,7 +34,7 @@ export function ImagemLinha({row,size=160}:{row:LinhaCompendio;size?:number}){co
   const proprio=e.category==='item'&&!e.coverType&&e.imageDefinitionId?imagemDoItem(e.imageDefinitionId):null;
   const url=row.image??proprio??(capa?'item' in capa?capa.item:capa.padrao:null);
   return <RetratoQuadrado src={url} icone={url?undefined:ICONE_SEM_IMAGEM[row.category]} tipo="avulso" tamanho={size}/>;}
- if(e?.imagePath)return <ImagemConhecida path={e.imagePath} framing={e.framing} tamanho={size}/>;const image=row.image??(e?.imageDefinitionId&&e.category==='monster'?imagemDoMonstro(e.imageDefinitionId):null);return <RetratoQuadrado src={image} icone={e&&!e.revealed&&!image?CircleHelp:ICONE_SEM_IMAGEM[row.category]} tipo={row.category==='monster'?'monstro':row.category==='npc'||row.category==='character'?'personagem':'avulso'} tamanho={size}/>;}
+ if(e?.imagePath)return <ImagemConhecida path={e.imagePath} framing={e.framing} tamanho={size}/>;const image=row.image??(e?.imageDefinitionId&&e.category==='monster'?imagemDoMonstro(e.imageDefinitionId):null);return <RetratoQuadrado src={image} icone={row.category==='location'?iconeDoLocal(e?.fields?.type):e&&!e.revealed&&!image?CircleHelp:ICONE_SEM_IMAGEM[row.category]} tipo={row.category==='monster'?'monstro':row.category==='npc'||row.category==='character'?'personagem':'avulso'} tamanho={size}/>;}
 export function CartoesCategoria({rows,view,onOpen,listLabel="Resultados da categoria",extrasDe,marcacao,enxuto=false}:{/** Retrato genérico pequeno na grade e lista que aproveita a largura. */enxuto?:boolean;rows:LinhaCompendio[];view:'grade'|'lista';onOpen:(s:TabSpec)=>void;/** Sem efeito: a ficha abre pelo próprio clique. */onFicha?:(s:TabSpec)=>void;listLabel?:string;
  /** Ações próprias da linha: entram no menu de reticências e no menu do botão direito. */extrasDe?:(r:LinhaCompendio)=>AcaoDeMenu[];
  /** Seleção múltipla; devolve se a linha pode ser marcada. */marcacao?:{pode:(r:LinhaCompendio)=>boolean;marcado:(r:LinhaCompendio)=>boolean;alternar:(r:LinhaCompendio)=>void}}){

@@ -1,4 +1,5 @@
 /** Campos narrativos opcionais (só o nome é obrigatório). Vínculos entre registros usam IDs na tabela de relações. */
+import { Anchor, BookOpen, Castle, Globe, House, Map as MapIcon, Mountain, Trees, Building2, Store } from 'lucide-react';
 import type { CodexCategoria } from './conhecimento';
 
 export type Campo = { /** Autoria: apresentada e editada à parte. */ autoria?: boolean; id: string; label: string; long?: boolean; opcoes?: readonly string[]; ajuda?: string; /** Só é gravado com a 0026. */ banco0026?: boolean; /** No formulário só quando já está preenchido. */ sePreenchido?: boolean; /** Fora do formulário; o valor antigo é preservado e continua visível a quem já o via. */ legado?: boolean };
@@ -17,7 +18,21 @@ const descoberta: Campo[] = [
   { sePreenchido: true, id: 'purpose', label: 'Finalidade', long: true },
   { ...historia, sePreenchido: true },
 ];
-export const TIPOS_LOCAL = ['Plano', 'Mundo', 'Continente', 'Região', 'Reino', 'Ilha', 'Floresta', 'Montanha', 'Rio', 'Lago', 'Deserto', 'Caverna', 'Cidade', 'Vila', 'Aldeia', 'Povoado', 'Bairro', 'Distrito', 'Rua', 'Praça', 'Taverna', 'Bar', 'Hospedaria', 'Loja', 'Oficina', 'Castelo', 'Fortaleza', 'Torre', 'Templo', 'Residência', 'Ruína', 'Masmorra', 'Acampamento', 'Esconderijo', 'Outro'] as const;
+export const TIPOS_LOCAL = ['Plano', 'Mundo', 'Continente', 'Região', 'Reino', 'Ilha', 'Floresta', 'Montanha', 'Rio', 'Lago', 'Deserto', 'Caverna', 'Cidade', 'Vila', 'Aldeia', 'Povoado', 'Bairro', 'Distrito', 'Rua', 'Praça', 'Taverna', 'Bar', 'Hospedaria', 'Loja', 'Oficina', 'Castelo', 'Fortaleza', 'Torre', 'Templo', 'Residência', 'Ruína', 'Masmorra', 'Acampamento', 'Esconderijo', 'Localidade', 'Estrada', 'Pântano', 'Cemitério', 'Ponte', 'Biblioteca', 'Porto', 'Fazenda', 'Prisão', 'Mina', 'Estabelecimento', 'Construção', 'Outro'] as const;
+const TIPOS_SEM_INVENTARIO = new Set(['Mundo', 'Plano', 'Continente', 'Região', 'Reino', 'Cidade', 'Vila', 'Povoado', 'Localidade', 'Ilha', 'Aldeia', 'Bairro', 'Distrito']);
+const TIPOS_SEM_COMERCIO = new Set(['Estrada', 'Floresta', 'Pântano', 'Montanha', 'Rio', 'Lago', 'Ponte', 'Cemitério', 'Ruína', 'Masmorra', 'Prisão', 'Deserto', 'Caverna', 'Rua', 'Praça', 'Acampamento', 'Esconderijo']);
+export function capacidadesDoLocal(tipo?: string) {
+  const canonico = tipo === 'Planeta' ? 'Mundo' : tipo === 'Plano de existência' ? 'Plano' : tipo;
+  const inventario = !!canonico && (TIPOS_LOCAL as readonly string[]).includes(canonico) && !TIPOS_SEM_INVENTARIO.has(canonico);
+  return { inventario, comercio: inventario && !TIPOS_SEM_COMERCIO.has(canonico!) };
+}
+const ICONES_LOCAL = new Map([
+  ['Mundo', Globe], ['Planeta', Globe], ['Plano', Globe], ['Plano de existência', Globe],
+  ['Cidade', Building2], ['Vila', House], ['Povoado', House], ['Residência', House],
+  ['Floresta', Trees], ['Montanha', Mountain], ['Fortaleza', Castle], ['Castelo', Castle],
+  ['Biblioteca', BookOpen], ['Porto', Anchor], ['Estabelecimento', Store], ['Loja', Store],
+]);
+export const iconeDoLocal = (tipo?: string) => ICONES_LOCAL.get(tipo ?? '') ?? MapIcon;
 const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
   npc: [
     { id: 'nickname', label: 'Alcunha' }, { id: 'race', label: 'Raça' }, 
@@ -25,7 +40,7 @@ const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
   ],
   // `map` (referência em texto) saiu da interface; valores antigos continuam guardados no registro.
   location: [
-    { id: 'nickname', label: 'Nome alternativo' }, { id: 'type', label: 'Tipo de local', opcoes: TIPOS_LOCAL }, { id: 'region', label: 'Local superior / Região' },
+    { id: 'nickname', label: 'Nome alternativo' }, { id: 'type', label: 'Tipo de local', opcoes: TIPOS_LOCAL }, { id: 'region', label: 'Local superior' },
     historia,
   ],
   organization: [
@@ -47,4 +62,4 @@ const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
 };
 const nomeConhecido: Campo = { id: 'knownName', label: 'Nome conhecido', banco0026: true, ajuda: 'Como os jogadores o chamam enquanto o nome verdadeiro está oculto.' };
 const rumor: Campo = { id: 'rumor', label: 'Rumor', long: true, banco0026: true, ajuda: 'O que se comenta. É independente da descrição: nada é copiado dela.' };
-export const CAMPOS = Object.fromEntries(Object.entries(CAMPOS_DA_CATEGORIA).map(([categoria, campos]) => [categoria, categoria === 'discovery' || categoria === 'item' ? campos : [nomeConhecido, rumor, ...campos]])) as Record<CodexCategoria, Campo[]>;
+export const CAMPOS = Object.fromEntries(Object.entries(CAMPOS_DA_CATEGORIA).map(([categoria, campos]) => [categoria, categoria === 'discovery' || categoria === 'item' ? campos : [nomeConhecido, categoria === 'npc' || categoria === 'location' ? { ...rumor, label: 'Rumores' } : rumor, ...campos]])) as Record<CodexCategoria, Campo[]>;

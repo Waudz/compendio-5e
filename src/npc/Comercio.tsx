@@ -1,3 +1,4 @@
+import { capacidadesDoLocal } from '../compendio/campos';
 import { nomeDeExibicao } from "../rules/nome-exibicao";
 // Armazenamentos do mestre (0033/0040): comércios (estoque à venda) e recipientes (baú, cofre, barril…).
 // Um armazenamento é um registro independente, com NPC e local opcionais; o NPC e o local leem as MESMAS linhas, então o estoque é um só.
@@ -12,13 +13,12 @@ import { useExemplares } from "../compendio/exemplares";
 import { useIdentidades } from "../compendio/consulta";
 import { useDocumentoDoExemplar } from "../documentos/Leitor";
 import { srdItem } from "../catalogue/srd-2014-items";
-import { baseDoItem, nomeIdentificado, precisaDeBase } from "../itens/identificacao";
+import { nomeIdentificado } from "../itens/identificacao";
 import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaDeImagensDoItem, useGaleriaDeItens } from "../itens/GaleriaDoItem";
 import { itemDaGaleria } from "../itens/imagensDeItens";
-import { JanelaAdicionarItem } from "../itens/JanelaAdicionarItem";
-import { JanelaDeBase } from "../itens/SeletorBase";
+import { JanelaAdicionarItem, type ItemParaAdicionar } from "../itens/JanelaAdicionarItem";
 import { Quantidade } from "../itens/Entrega";
 import { JanelaMovimentacao, type LinhaMov, type ModoMov, type PedidoMov } from "../itens/Movimentacao";
 import { BarraDeSelecao, MarcaDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
@@ -84,13 +84,13 @@ export function useArmazenamentos({ noteId, locationId }: { noteId?: string; loc
 export type Armazenamentos = ReturnType<typeof useArmazenamentos>;
 
 /** Painel de um tipo de armazenamento: cartões clicáveis; o clique abre a loja ou o recipiente. */
-export function PainelDeArmazenamentos({ armz, finalidade }: { armz: Armazenamentos; finalidade: Finalidade; nome?: string }) {
+export function PainelDeArmazenamentos({ armz, finalidade, podeCriar = true }: { armz: Armazenamentos; finalidade: Finalidade; nome?: string; podeCriar?: boolean }) {
   const itens = useConhecimento().items, [aberto, abrir] = useState<string>(), [editando, setEditando] = useState<Deposito | "novo">(), [vinculando, setVinculando] = useState(false), texto = TEXTO[finalidade];
   const { lista, executar, api, cid, v2, erro } = armz, daFinalidade = lista.filter(d => d.kind === finalidade), atual = daFinalidade.find(d => d.id === aberto);
   const titulo = (id: string | null) => (id ? itens.find(x => x.id === id)?.title : undefined);
   const excluir = (d: Deposito) => { if (window.confirm(`Excluir ${texto.singular} ${d.name}?`)) void executar(() => api!.excluirDeposito!(cid!, d.id)); };
-  if (armz.suportado !== true) return null;
-  const criar = <CriarOuVincular armz={armz} finalidade={finalidade} setEditando={setEditando} setVinculando={setVinculando} variante="botoes"/>;
+  if (armz.suportado !== true || (!podeCriar && !daFinalidade.length)) return null;
+  const criar = podeCriar && <CriarOuVincular armz={armz} finalidade={finalidade} setEditando={setEditando} setVinculando={setVinculando} variante="botoes"/>;
   return <section className="arm-painel" aria-label={texto.plural}>
     <div className="arm-painel-topo">
       <h2>{texto.plural}</h2>
@@ -159,22 +159,26 @@ function CartaoDeArmazenamento({ d, npc, local, onAbrir, acoes }: { d: Deposito;
 /** A loja (ou o recipiente) por dentro: vínculos, moedas e mercadorias à vista, sem seções para expandir. Serve na janela e na página do NPC. */
 export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz: Armazenamentos; d: Deposito; emJanela?: boolean; onFechar?: () => void }) {
   const { api, cid, executar, erro, rev } = armz, itens = useConhecimento().items, nomeDe = useNomeDoItem(), comGaleria = useGaleriaDeItens(), { ativas } = useMoedasDaCampanha(cid);
-  const [precificando, setPrecificando] = useState<ItemDeNpc>(), [base, setBase] = useState<string>(), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>();
+  const [precificando, setPrecificando] = useState<ItemDeNpc>(), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>();
   const [movendo, setMovendo] = useState<{ modo: "venda" | "transferencia"; itens: string[] } | { modo: "compra" | "receber" }>(), [editando, setEditando] = useState(false), [moedasDoNpc, setMoedasDoNpc] = useState<InventarioDeNpc["coins"]>();
   const [vista, setVista] = useState<VistaInv>("lista"), [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<FiltroInv>("todos");
   const sel = useSelecaoDe(d.items.map(i => i.id)), comercio = d.kind === "estoque", npc = itens.find(x => x.id === d.noteId)?.title, local = itens.find(x => x.id === d.locationId)?.title;
   // com NPC responsável, o dinheiro do negócio é o dele (a venda cai no inventário do NPC); sem NPC, é o do próprio armazenamento
   useEffect(() => {
     let vivo = true; setMoedasDoNpc(undefined);
-    if (d.noteId && api?.guardador && cid) void api.guardador(cid, d.noteId).then(r => { if (vivo) setMoedasDoNpc(r.coins); }, () => undefined);
+    if (comercio && d.noteId && api?.guardador && cid) void api.guardador(cid, d.noteId).then(r => { if (vivo) setMoedasDoNpc(r.coins); }, () => undefined);
     return () => { vivo = false; };
-  }, [api, cid, d.noteId, rev]);
+  }, [api, cid, comercio, d.noteId, rev]);
+  const saldoDoNpc = comercio && d.noteId;
   const gravar = (items: ItemDeNpc[], prices: Deposito["prices"], coins = d.coins) => executar(() => api!.conteudoDoDeposito!(cid!, { ...d, coins }, items, prices));
-  const adicionar = (itemId: string, _rotulo?: string, escolhida?: string) => {
-    if (precisaDeBase(itemId, escolhida)) { setBase(itemId); return; }
-    setBase(undefined);
-    const baseItemId = baseDoItem(itemId, escolhida), id = crypto.randomUUID(), preco = comercio ? precoDoCatalogo(itemId) : null;
-    void gravar([...d.items, { id, itemId, quantity: 1, equipped: false, origin: "acquired", ...(baseItemId ? { baseItemId } : {}) }], preco ? { ...d.prices, [id]: preco } : d.prices);
+  const adicionar = async (selecionados: ItemParaAdicionar[]) => {
+    const novos: ItemDeNpc[] = selecionados.map(({ nome, ...item }) => ({ ...item, id: crypto.randomUUID(), equipped: false, origin: "acquired" }));
+    const prices = { ...d.prices };
+    if (comercio) for (const item of novos) {
+      const preco = precoDoCatalogo(item.itemId);
+      if (preco) prices[item.id] = preco;
+    }
+    return gravar([...d.items, ...novos], prices);
   };
 
   const vinculos = [comercio ? "Comércio" : "Recipiente", npc && `NPC: ${npc}`, local && `Local: ${local}`, contar(d)].filter(Boolean).join(" · ");
@@ -187,9 +191,9 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
       ]}/>
     </header>
     {erro && <Aviso erro t={erro}/>}
-    <section className="ficha-bloco ficha-moedas-area" aria-label={d.noteId ? `Moedas de ${npc ?? "NPC"}` : `Moedas de ${d.name}`}>
-      <div className="ficha-titulo"><h2>Moedas</h2>{d.noteId && <small className="muted">Saldo de {npc ?? "NPC"}</small>}</div>
-      {d.noteId
+    <section className="ficha-bloco ficha-moedas-area" aria-label={saldoDoNpc ? `Moedas de ${npc ?? "NPC"}` : `Moedas de ${d.name}`}>
+      <div className="ficha-titulo"><h2>Moedas</h2>{saldoDoNpc && <small className="muted">Saldo de {npc ?? "NPC"}</small>}</div>
+      {saldoDoNpc
         ? (moedasDoNpc ? <CartaoMoedas leitura carteira={moedasDoNpc} ativas={ativas} onDefinir={() => undefined}/> : <p className="muted" role="status">Carregando moedas…</p>)
         : <CartaoMoedas carteira={d.coins} ativas={ativas} onDefinir={(k, n) => void gravar(d.items, d.prices, { ...d.coins, [k]: n })}/>}
     </section>
@@ -213,10 +217,9 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
           { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => { if (window.confirm(`Descartar ${nomeDe(i)}?`)) void gravar(d.items.filter(x => x.id !== i.id), d.prices); } },
         ]}/>)}</ul></>}
     </section>
-    {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${d.name}`} nomeDoCampo={`Adicionar item a ${d.name}`} onAdicionar={(id, rotulo) => { adicionar(id, rotulo); avisarSucesso(`Adicionado: ${rotulo}`); }} onFechar={() => setAdicionando(false)}/>}
+    {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${d.name}`} nomeDoCampo={`Adicionar item a ${d.name}`} onAdicionar={adicionar} onFechar={() => setAdicionando(false)}/>}
     {imagens && d.items.find(x => x.id === imagens) && <JanelaDeImagensDoItem itemId={itemDaGaleria(d.items.find(x => x.id === imagens)!)} nome={nomeDe(d.items.find(x => x.id === imagens)!)} escolhida={d.items.find(x => x.id === imagens)!.imageId}
       onEscolher={id => void gravar(d.items.map(x => (x.id === imagens ? { ...x, imageId: id } : x)), d.prices)} onFechar={() => setImagens(undefined)}/>}
-    {base && <JanelaDeBase itemId={base} onEscolher={b => adicionar(base, undefined, b)} onFechar={() => setBase(undefined)}/>}
     {precificando && <JanelaDePreco item={precificando} nome={nomeDe(precificando)} atual={d.prices[precificando.id]} semPreco={!comercio} onFechar={() => setPrecificando(undefined)}
       onSalvar={async (quantity, preco) => {
         const prices = { ...d.prices };
@@ -270,12 +273,13 @@ function JanelaDeVinculo({ armz, finalidade, onFechar }: { armz: Armazenamentos;
 }
 
 /** Local: os comércios e os recipientes vinculados a ele, nas duas visões (janela de consulta e página). */
-export function ArmazenamentosDoLocal({ locationId, nome }: { locationId: string; nome: string }) {
+export function ArmazenamentosDoLocal({ locationId, nome, tipo }: { locationId: string; nome: string; tipo?: string }) {
   const armz = useArmazenamentos({ locationId });
+  const capacidades = capacidadesDoLocal(tipo);
   if (armz.suportado !== true) return null;
   return <div className="arm-secoes" aria-label={`Comércios e recipientes de ${nome}`}>
-    <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome}/>
-    <PainelDeArmazenamentos armz={armz} finalidade="deposito" nome={nome}/>
+    <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome} podeCriar={capacidades.comercio}/>
+    <PainelDeArmazenamentos armz={armz} finalidade="deposito" nome={nome} podeCriar={capacidades.inventario}/>
   </div>;
 }
 
@@ -292,7 +296,7 @@ export function AbaComercioNpc({ armz, nome }: { armz: Armazenamentos; nome: str
         {vinculando && <JanelaDeVinculo armz={armz} finalidade="estoque" onFechar={() => setVinculando(false)}/>}
       </section>
       : <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome}/>}
-    <PainelDeArmazenamentos armz={armz} finalidade="deposito" nome={nome}/>
+    <PainelDeArmazenamentos armz={unico ? { ...armz, locationId: unico.locationId ?? armz.locationId } : armz} finalidade="deposito" nome={nome}/>
   </div>;
 }
 

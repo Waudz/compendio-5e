@@ -8,13 +8,12 @@ import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaDeImagensDoItem, useGaleriaDeItens } from "../itens/GaleriaDoItem";
 import { itemDaGaleria } from "../itens/imagensDeItens";
 import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
-import { JanelaAdicionarItem } from "../itens/JanelaAdicionarItem";
-import { JanelaDeBase } from "../itens/SeletorBase";
+import { JanelaAdicionarItem, type ItemParaAdicionar } from "../itens/JanelaAdicionarItem";
 import { Quantidade } from "../itens/Entrega";
 import { JanelaMovimentacao, type LinhaMov, type PedidoMov } from "../itens/Movimentacao";
 import { BarraDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
 import { empilha } from "../itens/exemplar";
-import { baseDoItem, nomeIdentificado, precisaDeBase } from "../itens/identificacao";
+import { nomeIdentificado } from "../itens/identificacao";
 import { ImagemDoDocumento, LeitorDocumento, useDocumentoDoExemplar } from "../documentos/Leitor";
 import { AquisicaoDeDocumento, useDocumentosParaAdicionar } from "../documentos/AquisicaoDeDocumento";
 import type { Documento } from "../compendio/conhecimento";
@@ -60,7 +59,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
   const exemplares = useExemplares();
   const [documentoAberto, setDocumentoAberto] = useState<Documento>();
   const [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>(), comGaleria = useGaleriaDeItens();
-  const [aberto, setAberto] = useState<{ tipo: "detalhes" | "transferir" | "descartar"; id: string }>(), [escolhendoBase, setEscolhendoBase] = useState<string>();
+  const [aberto, setAberto] = useState<{ tipo: "detalhes" | "transferir" | "descartar"; id: string }>();
   const documentos = useDocumentoDoExemplar(), paraAdicionar = useDocumentosParaAdicionar(true);
   const api = useCodexApi(), { active } = useCampaigns(), cid = active?.campaign.id, suportado = useBancoDeInventarioNpc();
   const identidades = useIdentidades(), { ativas } = useMoedasDaCampanha(cid);
@@ -104,11 +103,11 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
   const maisUm = (i: ItemDeNpc) => empilha(i) ? quantidadeDe(i, Math.min(9999, i.quantity + 1)) : void gravar([...inv.items, { id: crypto.randomUUID(), itemId: i.itemId, quantity: 1, equipped: false, origin: "acquired", ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.imageId ? { imageId: i.imageId } : {}) }]);
   const remover = (i: ItemDeNpc) => void gravar(inv.items.filter(x => x.id !== i.id));
   const descartar = (i: ItemDeNpc) => setAberto({ tipo: "descartar", id: i.id });
-  const adicionar = (itemId: string, rotulo: string, base?: string) => {
-    if (precisaDeBase(itemId, base)) { setEscolhendoBase(itemId); return; }
-    const baseItemId = baseDoItem(itemId, base);
-    setEscolhendoBase(undefined);
-    void gravar([...inv.items, { id: crypto.randomUUID(), itemId, quantity: 1, equipped: false, origin: "acquired", ...(baseItemId ? { baseItemId } : {}) }]).then(ok => { if (ok) avisarSucesso(`Adicionado: ${rotulo}`); });
+  const adicionar = async (selecionados: ItemParaAdicionar[]) => {
+    const novos: ItemDeNpc[] = selecionados.map(({ nome, ...item }) => ({ ...item, id: crypto.randomUUID(), equipped: false, origin: "acquired" }));
+    const ok = await gravar([...inv.items, ...novos]);
+    if (ok) avisarSucesso("Itens adicionados.");
+    return ok;
   };
   const acoes = (i: ItemDeNpc): AcaoDeMenu[] => {
     const doc = documentos.de(i), descoberta = exemplares.descobertaDe(i);
@@ -157,7 +156,6 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
     })}</ul>
     </section>
     {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${nome}`} documentos={paraAdicionar} onAdicionar={adicionar} onDocumento={setDocumentoAberto} onFechar={() => setAdicionando(false)}/>}
-    {escolhendoBase && <JanelaDeBase itemId={escolhendoBase} onEscolher={base => adicionar(escolhendoBase, srdItem(escolhendoBase)?.nome ?? escolhendoBase, base)} onFechar={() => setEscolhendoBase(undefined)}/>}
     {documentoAberto && <AquisicaoDeDocumento doc={documentoAberto} destino={{ id: noteId, nome }} mestre onFechar={() => { setDocumentoAberto(undefined); ler(); }}/>}
     {atual && aberto?.tipo === "detalhes" && <JanelaDoExemplar item={atual} nome={nomeDe(atual)} onFechar={() => setAberto(undefined)}
       acoes={acoes(atual).filter(a => !["Ver detalhes", "Ler", "Abrir descoberta"].includes(a.rotulo))}

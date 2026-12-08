@@ -79,7 +79,7 @@ export function EncontrosPanel() {
   const novo = () => { const n = { id: novoId(), nome: "Novo encontro", participantes: [] }; aplicar(l => [...l, n]); setRenomear(false); setAbertoId(n.id); };
   const termo = busca.trim().toLocaleLowerCase("pt-BR");
   const visiveis = (lista ?? []).filter(e => (!termo || e.nome.toLocaleLowerCase("pt-BR").includes(termo)) && (filtro === "todos" || (estadoDe(e) === "em_combate" ? "em_andamento" : estadoDe(e)) === filtro));
-  return <div className="content iniciativa">
+  return <div className="content iniciativa pagina-gestao">
     <div className="eyebrow">PREPARAÇÃO</div>
     <div className="enc-cabecalho"><h1>Encontros</h1>{lista && !aberto && <span className="enc-cabecalho-acoes"><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Novo encontro</button></span>}</div>
     {estado.status === "carregando" && <div className="notice" role="status" aria-live="polite">Carregando os encontros…</div>}

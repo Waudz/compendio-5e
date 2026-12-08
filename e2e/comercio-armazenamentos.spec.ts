@@ -10,6 +10,7 @@ async function criarRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:s
  else await page.getByRole('button',{name:'Novo registro',exact:true}).click();
  const form=page.getByRole('dialog',{name:categoria==='Personagens'?'Novo NPC':'Novo registro',exact:true});
  await form.getByRole('textbox',{name:'Nome',exact:true}).fill(titulo);
+ if(categoria==='Locais')await form.getByLabel('Tipo de local').selectOption('Estabelecimento');
  await form.getByRole('group',{name:'Descrição compartilhada',exact:true}).getByRole('textbox').fill('Descrição de '+titulo);
  await form.getByRole('button',{name:'Salvar',exact:true}).click();await expect(form).toBeHidden();
 }
@@ -52,8 +53,8 @@ test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo 
  await loja.getByRole('button',{name:'Adicionar item',exact:true}).click();
  const busca=page.getByRole('dialog',{name:'Adicionar item a Ferraria',exact:true});
  await busca.getByLabel('Adicionar item a Ferraria').fill('espada longa');
- await busca.getByRole('button',{name:/^Adicionar Espada longa$/i}).click();
- await page.keyboard.press('Escape');
+ await busca.getByRole('button',{name:/^Selecionar Espada longa$/i}).click();
+ await busca.getByRole('button',{name:'Adicionar selecionados (1)',exact:true}).click();
  await expect(loja.getByText('15 po')).toBeVisible();
  await expectNoHorizontalOverflow(page);
  await expectMenuInteiro(page,'Mais ações de Ferraria');
@@ -87,11 +88,13 @@ test('venda em lote: seleciona mercadorias no estoque, ajusta quantidade e preç
  const novo=page.getByRole('dialog',{name:'Novo comércio',exact:true});await novo.getByLabel('Nome',{exact:true}).fill('Tenda');await novo.getByRole('button',{name:'Salvar',exact:true}).click();
  await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Comércio',exact:true}).click();
  const loja=page.getByRole('region',{name:'Comércio de Mercador',exact:true});
+ await loja.getByRole('button',{name:'Adicionar item',exact:true}).click();
+ const busca=page.getByRole('dialog',{name:'Adicionar item a Tenda',exact:true});
  for(const nome of ['espada longa','adaga','tocha']){
-  await loja.getByRole('button',{name:'Adicionar item',exact:true}).click();
-  const busca=page.getByRole('dialog',{name:'Adicionar item a Tenda',exact:true});
-  await busca.getByLabel('Adicionar item a Tenda').fill(nome);await busca.getByRole('button',{name:new RegExp('^Adicionar '+nome+'$','i')}).click();await page.keyboard.press('Escape');
+  await busca.getByLabel('Adicionar item a Tenda').fill(nome);
+  await busca.getByRole('button',{name:new RegExp('^Selecionar '+nome+'$','i')}).click();
  }
+ await busca.getByRole('button',{name:'Adicionar selecionados (3)',exact:true}).click();
  await expect(loja.locator('ul.ficha-itens > li')).toHaveCount(3);
  await expect(loja.getByRole('button',{name:'Vender',exact:true})).toHaveCount(0);
  await loja.getByRole('button',{name:'Selecionar itens',exact:true}).click();await loja.getByRole('button',{name:'Selecionar todos',exact:true}).click();

@@ -20,8 +20,8 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   await janela.getByLabel('Buscar monstro').fill('goblin');
   await janela.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
   await expect(cartao.getByRole('listitem', { name: 'Goblin', exact: true }).getByLabel('PV 7')).toBeVisible();
-  await expect(cartao.getByRole('button', { name: 'Voltar à lista de encontros' })).toHaveCount(0);   // o retorno é o do cabeçalho
-  await page.getByRole('button', { name: /^Voltar( na aba)?$/ }).click();
+  await expect(cartao.getByRole('button', { name: 'Voltar à lista de encontros' })).toBeVisible();
+  await cartao.getByRole('button', { name: 'Voltar à lista de encontros' }).click();
   await page.getByRole('region', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Abrir encontro Emboscada na estrada', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click(); await page.getByRole('button', { name: /^Enviar 1 ao combate/ }).click();
   await expect(page.getByText(/foi enviado para a Iniciativa/)).toBeVisible();
   // 2. conduz o combate

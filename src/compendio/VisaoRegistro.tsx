@@ -9,7 +9,7 @@ import { useVersaoRegistros } from '../registrosStore';
 import { RetratoQuadrado } from '../RetratoCombate';
 import { deBlocos } from '../registros';
 import { imagemDoItem, imagemDoMonstro } from '../ficha/imagensCatalogo';
-import { CAMPOS, type Campo } from './campos';
+import { iconeDoLocal, CAMPOS, type Campo } from './campos';
 import { useCapaPadrao } from './imagensDaCampanha';
 import { DescobertasRelacionadas, citaRegistro, ehDescobertaDoVinculo } from './descobertasRelacionadas';
 import { identidadeSpec, registroSpec } from './navegacao';
@@ -63,7 +63,7 @@ export function ImagemRegistro({ entry, tamanho, ampliar }: { entry: Conheciment
   }
   if (entry.imagePath) return <ImagemConhecida path={entry.imagePath} framing={entry.framing} tamanho={tamanho} ampliar={titulo}/>;
   const catalogo = !entry.imageDefinitionId || entry.systemId !== 'dnd5e-2014' ? null : entry.category === 'monster' ? imagemDoMonstro(entry.imageDefinitionId) : null;
-  return <RetratoQuadrado src={catalogo} icone={catalogo ? undefined : CircleHelp} tamanho={tamanho} ampliar={titulo}/>;
+  return <RetratoQuadrado src={catalogo} icone={catalogo ? undefined : entry.category === 'location' ? iconeDoLocal(entry.fields?.type) : CircleHelp} tamanho={tamanho} ampliar={titulo}/>;
 }
 
 /** Campos curtos que formam a linha abaixo do nome. */
@@ -105,6 +105,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
       const unicos = [...new Map(vaga.links.map(l => [l.targetId, l])).values()];
       fatos.push({ k: f.id, rotulo: f.label, valor: <>{unicos.map((l, i) => <Fragment key={l.targetId}>{i > 0 && ', '}<BotaoReferencia spec={l.category === 'character' ? identidadeSpec(l.targetId, l.title) : registroSpec(l.targetId, l.title)} onAbrir={onOpenContent}>{l.title}</BotaoReferencia></Fragment>)}</> });
     } else if (valor(f.id)) fatos.push({ k:f.id,rotulo:f.label,valor:valor(f.id) });
+    else if (privado && entry.category === 'npc' && f.id === 'birthplace') fatos.push({ k: f.id, rotulo: f.label, valor: 'Desconhecida' });
   }
   // autoria: o registro escolhido (clicável) ou o texto livre; a menção a um registro oculto nunca chega ao jogador
   for (const papel of PAPEIS) {
@@ -122,7 +123,8 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const criatura = entry.category === 'monster';
   const membros = entry.category === 'organization' ? links.filter(l => !l.outgoing && (l.kind === 'member' || l.kind === 'leader')) : [];
   // numa Descoberta, a autoria já está nos campos; nos demais registros, as Descobertas têm uma seção própria e recolhida
-  const outros = links.filter(l => !membros.includes(l) && !vagas.some(v => v.links.includes(l)) && (descobertaPropria ? !(l.outgoing && ehPapel(l.kind)) : !ehDescobertaDoVinculo(l)));
+  const subordinados = entry.category === 'location' ? links.filter(l => l.kind === 'located' && !l.outgoing && l.category === 'location') : [];
+  const outros = links.filter(l => !subordinados.includes(l) && !membros.includes(l) && !vagas.some(v => v.links.includes(l)) && (descobertaPropria ? !(l.outgoing && ehPapel(l.kind)) : !ehDescobertaDoVinculo(l)));
   // O jogador com identificação completa de um item recebe o ID e vê o mesmo componente da definição.
   const carregada = useDefinicao(entry.category, privado || criatura ? undefined : entry.definitionId, entry.systemId);
   // Se a campanha personalizou a definição, vale a ficha liberada pelo servidor, nunca o original do catálogo.
@@ -159,6 +161,10 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
         {/* a contagem vem dos vínculos; liderança é o cargo de um membro */}
         <h2>Membros ({new Set(membros.map(l => l.targetId)).size})</h2>
         <ListaVinculos links={membros} rows={rows} onOpenContent={onOpenContent}/>
+      </section>}
+      {subordinados.length > 0 && <section className="cd-relations" aria-label="Locais subordinados">
+        <h2>Locais subordinados</h2>
+        <ListaVinculos links={subordinados} rows={rows} onOpenContent={onOpenContent}/>
       </section>}
       {outros.length > 0 && <section className="cd-relations" aria-label="Registros relacionados">
         <h2>Registros relacionados</h2>

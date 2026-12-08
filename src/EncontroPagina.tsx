@@ -21,7 +21,7 @@ import type { ColetaNoEncontro } from "./npc/InventarioNpc";
 type Props = { coleta?: Omit<ColetaNoEncontro, "encontroId">; enc: Encontro; salvar: (e: Encontro) => void; voltar: () => void; enviar: (e: Encontro) => void; sincronizar: () => void; duplicarAtual: () => void; duplicar: () => void; excluir: () => void; renomearAoAbrir?: boolean };
 
 export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincronizar, duplicarAtual, duplicar, excluir, coleta, renomearAoAbrir = false }: Props) {
-  const raiz=useRef<HTMLElement>(null);const temCabecalho=useRetornoLocal(voltar,raiz);
+  const raiz=useRef<HTMLElement>(null);useRetornoLocal(voltar,raiz);
   const salvar = (e: Encontro) => salvarBruto(normalizarLoot(e, enc));   // mantém o loot do estado atual em dia com a configuração
   const [renomeando, setRenomeando] = useState(renomearAoAbrir || enc.nome === "Novo encontro"), [novoNome, setNovoNome] = useState(enc.nome);   // recém-criado: já pede o nome
   const [iniciando, setIniciando] = useState<"escolha" | "combate">(), [criandoRecipiente, setCriandoRecipiente] = useState(false);
@@ -54,7 +54,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
   const disponiveis = [...enc.atual?.loot ?? [], ...vinculados.linhas].filter(l => restante(l) > 0);
   const escolhidas = disponiveis.filter(l => marcadas.has(chaveDaOrigem(l)));
   return <section ref={raiz} className="enc-pagina" aria-label={`Página do encontro ${enc.nome}`}>
-    {!temCabecalho&&<button className="btn-link" onClick={voltar}><ArrowLeft size={14} aria-hidden="true"/> Voltar à lista de encontros</button>}
+    <button type="button" className="btn-link" onClick={voltar}><ArrowLeft size={14} aria-hidden="true"/> Voltar à lista de encontros</button>
     {renomeando
       ? <form className="ini-form" aria-label={`Renomear ${enc.nome}`} onSubmit={e => { e.preventDefault(); salvar(renomearEncontro(enc, novoNome)); setRenomeando(false); }}>
         <label>Novo nome<input value={novoNome} onChange={e => setNovoNome(e.target.value)} required maxLength={80}/></label>
