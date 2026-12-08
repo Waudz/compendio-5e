@@ -383,7 +383,7 @@ function Workspace({ userId }: { userId: string }) {
     aoLado,
     navegar: (s:TabSpec,origem?:string)=>visit(s,origem),
     abrir: (s: TabSpec, origem?: string) => openContentLink(s, origem, true),
-    mostrar: (x: number, y: number, s: TabSpec, origem?: string,extras:MenuItem[]=[]) => setMenu({ x, y, items: [{ label: "Abrir", onSelect: () => { if (mobile) openContentLink(s, origem, true); else visit(s, origem); } }, { label: "Abrir em nova aba", onSelect: () => openContentLink(s, origem, true) },
+    mostrar: (x: number, y: number, s: TabSpec, origem?: string,extras:MenuItem[]=[], consultar?: () => void) => setMenu({ x, y, items: [{ label: "Abrir", onSelect: () => { if (consultar) consultar(); else if (mobile) openContentLink(s, origem, true); else visit(s, origem); } }, { label: "Abrir em nova aba", onSelect: () => openContentLink(s, origem, true) },
       ...(!mobile ? [{ label: "Abrir em outro grupo", onSelect: () => openContentLink(s, origem, false) }] : []),...extras] }),
   }), [openContentLink, mobile, model, visit, aoLado]);
 

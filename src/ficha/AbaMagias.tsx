@@ -1,5 +1,6 @@
 // Aba "Magias": atributo/CD/ataque, concentração, espaços de todos os círculos no bloco Conjuração, magias por círculo e as concedidas por outras fontes.
 import { Search } from "lucide-react";
+import { useAbrirConsulta } from "../compendio/ConsultaCarta";
 import { useState } from "react";
 import { avisarSucesso } from "../ui/aviso";
 import { concentrarEm, encerrarConcentracao } from "./acoesDeClasse";
@@ -16,6 +17,7 @@ const FILTROS: [Filtro, string][] = [["todas", "Todas"], ["favoritas", "Favorita
 
 export function AbaMagias({ podeConceder = false, ...p }: PropsAba & { podeConceder?: boolean }) {
   const { draft, estado, onChange, onOpenContent } = p;
+  const consultar = useAbrirConsulta(onOpenContent);
   const [filtro, setFiltro] = useState<Filtro>("todas"), [busca, setBusca] = useState(""), [buscando, setBuscando] = useState(false), [ordenando, setOrdenando] = useState(false);
   const { magias, fontes, espacos } = conjuracaoDaFicha(p);
   const termo = busca.trim().toLocaleLowerCase("pt-BR");
@@ -23,7 +25,7 @@ export function AbaMagias({ podeConceder = false, ...p }: PropsAba & { podeConce
   const visiveis = magias.filter(m => (!termo || m.magia.name.toLocaleLowerCase("pt-BR").includes(termo))
     && (filtro === "todas" || (filtro === "favoritas" ? estado.favoritos.includes(`magia:${m.chave}`) : filtro === "truques" ? m.magia.level === 0 : filtro === "rituais" ? !!m.magia.ritual : preparada(m))));
   const cartao = (m: MagiaDaFicha) => <LinhaMagia key={m.chave} {...p} item={m} favorito={<Favorito {...p} chave={`magia:${m.chave}`} nome={m.magia.name}/>}
-    onAbrir={() => onOpenContent({ kind: "magia", ref: m.magia.id, title: m.magia.name })} onRemover={podeConceder && m.concedida ? () => onChange(comEstado(draft, { concedidos: estado.concedidos.filter(c => c.id !== m.chave) })) : undefined}/>;
+    onAbrir={() => consultar({ kind: "magia", ref: m.magia.id, title: m.magia.name })} onRemover={podeConceder && m.concedida ? () => onChange(comEstado(draft, { concedidos: estado.concedidos.filter(c => c.id !== m.chave) })) : undefined}/>;
   const favoritas = naOrdemDosFavoritos(visiveis.filter(m => estado.favoritos.includes(`magia:${m.chave}`)).map(m => ({ chave: `magia:${m.chave}`, nome: m.magia.name, m })), estado.favoritos);
   const outras = visiveis.filter(m => !estado.favoritos.includes(`magia:${m.chave}`));
   const proprias = outras.filter(m => !m.concedida), concedidas = outras.filter(m => m.concedida);

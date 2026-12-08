@@ -1,3 +1,4 @@
+import { useAbrirConsulta } from './compendio/ConsultaCarta';
 import { apresentarNome, nomeDoRegistro } from './rules/nome-exibicao';
 import { AbaBestiario } from "./compendio/AbaBestiario";
 import { PertencesNpc } from "./npc/PertencesNpc";
@@ -327,7 +328,7 @@ export function NpcFichaPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Ta
 }
 
 function PaginaFichaTecnica({alcunha,definitionId,nome,retrato,memoria,terceira,carregando=false,semAcoes=false,onOpenContent,onEditarFicha,menu,sobre,inventario}:{alcunha?:string|null;onEditarFicha?:()=>void;menu?:ReactNode;sobre?:ReactNode;inventario?:ReactNode;definitionId?:string;nome?:string;retrato?:ReactNode;memoria:string;terceira:AbaExtra;carregando?:boolean;semAcoes?:boolean;onOpenContent:(s:TabSpec)=>void}){
- const {active}=useCampaigns(),voltar=useContext(VoltarPaginaContext),definicoes=useDefinicoes(),previa=useModoJogador().ativa;
+ const {active}=useCampaigns(),voltar=useContext(VoltarPaginaContext),definicoes=useDefinicoes(),previa=useModoJogador().ativa,consultar=useAbrirConsulta(onOpenContent);
  const [data,setData]=useState<{id:string;definicao?:Definicao;error?:string}>();
  useEffect(()=>{let alive=true;if(definitionId&&!definicoes.carregando)void carregarDefinicao('monster',definitionId,definicoes.lista).then(definicao=>{if(alive){setData({id:definitionId,definicao});if(definicao&&!nome)registrarTitulo(definitionId,definicao.nome);}},()=>{if(alive)setData({id:definitionId,error:'Não foi possível carregar a criatura.'});});return()=>{alive=false;};},[definitionId,definicoes.lista,definicoes.carregando]);
  if(active&&(active.role!=='mestre'||previa))return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent}/><Aviso t="A ficha técnica é exclusiva do mestre. Consulte o que seu grupo conhece em Bestiário."/></div>;
@@ -335,7 +336,7 @@ function PaginaFichaTecnica({alcunha,definitionId,nome,retrato,memoria,terceira,
  if(!efetiva)return <div className="content cd-page">{voltar&&<VoltarCompendio onOpenContent={onOpenContent} label="Voltar"/>}{atual?<Aviso erro t={atual.error??'Criatura não encontrada.'}/>:<p role="status">{carregando?'Carregando registro…':'Carregando criatura…'}</p>}</div>;
  return <><FichaMonstro key={memoria} alcunha={alcunha??undefined} onEditarFicha={onEditarFicha} inventario={inventario} monstro={efetiva.monstro} nome={nome} retrato={retrato} personalizado={!!efetiva.campanha} memoria={memoria} terceira={terceira}
   acoes={semAcoes?menu:<AcoesDefinicao definicao={efetiva} onOpenContent={onOpenContent}/>}
-  onAbrirMagia={ref=>onOpenContent({kind:'magia',ref})}/>{sobre}</>;
+  onAbrirMagia={ref=>consultar({kind:'magia',ref})}/>{sobre}</>;
 }
 
 /** Categorias são destinos do mesmo histórico, não páginas escondidas dentro do índice. */

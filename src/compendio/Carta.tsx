@@ -2,7 +2,7 @@
 import { Fragment, useContext, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CabecalhoFicha, CartaEmbutidaContext } from '../ficha/CabecalhoFicha';
-import { ArrowLeft, Maximize2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Maximize2, X } from 'lucide-react';
 import { useNaCarta } from './ConsultaCarta';
 import './carta.css';
 
@@ -31,6 +31,8 @@ export function Carta({ trilha, topo, imagem, formato = 'retrato', nome, alcunha
   return <article className="carta" aria-label={rotulo ?? `Detalhes de ${nome}`}>
     <header className="carta-topo">
       {janela?.voltar && <button type="button" className="carta-icone" aria-label="Voltar à carta anterior" title="Voltar" onClick={janela.voltar}><ArrowLeft size={15} aria-hidden="true"/></button>}
+
+      {janela?.avancar && <button type="button" className="carta-icone" aria-label="Avançar à carta seguinte" title="Avançar" onClick={janela.avancar}><ArrowRight size={15} aria-hidden="true"/></button>}
       <span className="carta-trilha">{trilha}</span>
       {topo}
       {janela && <>
