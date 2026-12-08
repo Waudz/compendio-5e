@@ -7,7 +7,7 @@ describe('histórico independente por aba',()=>{
  it('navega sem criar grupo, volta/avança e corta somente o futuro da aba',()=>{
   const m=createModel(),id='secao:personagens';
   visitPage(m,id,{kind:'item',ref:'dagger',title:'Adaga'});
-  navigate(m,{kind:'secao',ref:'compendio'});
+  navigate(m,{kind:'secao',ref:'compendio'},'new');
   visitPage(m,'secao:compendio',{kind:'magia',ref:'light'});
   stepHistory(m,id,0); expect(currentPage(findTab(m,id)!)).toMatchObject({ref:'personagens'});
   expect(currentPage(findTab(m,'secao:compendio')!)).toMatchObject({ref:'light'});
@@ -35,7 +35,7 @@ describe('histórico independente por aba',()=>{
 });
 it('histórico inválido não é restaurado e a nova aba não duplica registro em uso',()=>{
  const m=createModel();visitPage(m,'secao:personagens',{kind:'item',ref:'dagger'});
- navigate(m,{kind:'secao',ref:'personagens'});
+ navigate(m,{kind:'secao',ref:'personagens'},'new');
  expect(findTab(m,'secao:personagens~2')).toBeTruthy();
  expect(currentPage(findTab(m,'secao:personagens')!).ref).toBe('dagger');
 });

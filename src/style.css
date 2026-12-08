@@ -1434,3 +1434,19 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .cd-niveis-caminho [aria-current]{color:var(--text);font-weight:600}
 .cd-indice-local{grid-template-columns:minmax(0,1fr) auto;min-height:46px}
 .cd-indice-entrar{display:inline-flex;align-items:center;gap:2px;min-width:44px;min-height:40px;justify-content:flex-end;color:var(--text-2)}
+/* Menu lateral compacto: cabe sem rolagem em telas comuns de computador. */
+.sidebar nav{padding-block:6px;gap:1px}
+.sidebar .nav-grupo{gap:0}
+.sidebar .nav-grupo+.nav-grupo{padding-top:3px;margin-top:3px}
+.sidebar .nav-grupo-titulo{padding:2px 11px;font-size:10px}
+.sidebar:not(.collapsed) nav .nav-item{padding-block:0;min-height:29px;height:29px;font-size:13px;gap:10px}
+.sidebar:not(.collapsed) nav .nav-item svg{width:16px;height:16px}
+.sidebar.collapsed nav .nav-item,.sidebar.collapsed .nav-grupo .nav-item{height:29px;min-height:29px}
+.sidebar.collapsed nav .nav-item svg{width:17px;height:17px}
+.sidebar .nav-seta{margin-left:auto}
+.sidebar .nav-submenu[aria-expanded=false] .nav-seta{transform:rotate(-90deg)}
+.sidebar.collapsed .nav-seta{display:none}
+.nav-sub{display:flex;flex-direction:column;width:100%}
+.sidebar:not(.collapsed) .nav-sub .nav-item{padding-left:24px}
+.sidebar.collapsed .nav-sub{align-items:center;background:var(--bg);border-radius:6px}
+@media (min-width:701px){.sidebar .campaign{padding-block:6px!important}.sidebar .brand{min-height:44px;height:44px}.sidebar .collapse{min-height:30px;height:30px;margin-block:4px}}

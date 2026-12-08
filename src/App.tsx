@@ -187,8 +187,9 @@ function Workspace({ userId }: { userId: string }) {
   useEffect(() => {
     const selected = modelRef.current.getActiveTabset()?.getSelectedNode();
     const initial = selected instanceof TabNode ? selected.getId() : null;
-    historySelection.current = initial;
-    if (initial) window.history.replaceState({ ...window.history.state, compendioTab: initial, compendioScope: scopeKey }, "");
+    const indice = selected instanceof TabNode ? historyOf(selected).index : 0;
+    historySelection.current = initial && `${initial}@${indice}`;
+    if (initial) window.history.replaceState({ ...window.history.state, compendioTab: initial, compendioIndex: indice, compendioScope: scopeKey }, "");
     if(mobile)return;
     const onPop = (event: PopStateEvent) => {
       if (consumirVoltar(event)) return;   // ex.: sair da edição da ficha antes de trocar de aba

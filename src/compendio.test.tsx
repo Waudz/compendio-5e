@@ -85,9 +85,9 @@ describe('Compêndio na navegação real', () => {
     expect(within(detalhe).getByText(/Atribuição/)).toBeTruthy();
     expect(await screen.findByRole('heading', { name: 'Espada longa', level: 1 })).toBeTruthy();
     // a carta não troca de página; Expandir leva à apresentação completa na mesma aba
-    expect(abas()).toEqual(['Mesa dos Dragões', 'Itens']);
+    expect(abas()).toEqual(['Itens']);
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Consulta do Compêndio' })).getByRole('button', { name: 'Expandir para página completa' }));
-    await waitFor(() => expect(abas()).toEqual(['Mesa dos Dragões', 'Espada longa']));
+    await waitFor(() => expect(abas()).toEqual(['Espada longa']));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

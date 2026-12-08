@@ -7,11 +7,12 @@ import { emptyLayout, openTab } from "./workspace";
 const ids = (m: ReturnType<typeof createModel>) => groups(m).map(g => g.getChildren().map(t => t.getId()));
 
 describe("navegação que preserva o espaço de trabalho", () => {
-  it("menu não substitui abas existentes, mesmo no modo legado reuse", () => {
+  it("o menu substitui a aba atual; aba nova só quando pedida", () => {
     const m = createModel();
     navigate(m, { kind: "secao", ref: "iniciativa" }, "reuse");
-    navigate(m, { kind: "secao", ref: "compendio" }, "reuse");
-    expect(ids(m)[0]).toEqual(["secao:personagens", "secao:iniciativa", "secao:compendio"]);
+    expect(ids(m)[0]).toEqual(["secao:personagens"]);
+    navigate(m, { kind: "secao", ref: "compendio" }, "new");
+    expect(ids(m)[0]).toEqual(["secao:personagens", "secao:compendio"]);
     expect(isColumnsOnly(m.toJson())).toBe(true);
   });
   it("consultas criam grupos à direita e preservam a origem", () => {

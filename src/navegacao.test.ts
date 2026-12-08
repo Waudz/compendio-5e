@@ -1,6 +1,7 @@
 // Navegação por abas (lógica pura): reutilizar, selecionar, abrir em nova aba, fixar e persistir só ids + `pinned`.
 import { describe, expect, it } from "vitest";
-import { Actions, type Model } from "flexlayout-react";
+import { Actions, type Model, type TabNode } from "flexlayout-react";
+import { currentPage } from "./tabHistory";
 import { isPinned, navigate, openContentLink, otherNormalTabs, setPinned } from "./navigation";
 import { loadLayout, saveLayout, storageKey, type Scope } from "./persistence";
 import { closeTab, createModel, findTab, groups, isColumnsOnly, moveToNewColumn, openTab, sanitizeLayout } from "./workspace";
@@ -8,6 +9,8 @@ import { closeTab, createModel, findTab, groups, isColumnsOnly, moveToNewColumn,
 const sec = (ref: string) => ({ kind: "secao" as const, ref });
 const ids = (m: Model) => groups(m).map(g => g.getChildren().map(c => c.getId()));
 const flat = (m: Model) => ids(m).flat();
+/** O que cada aba mostra agora (a aba mantém o id ao ter o conteúdo substituído). */
+const telas = (m: Model) => groups(m).map(g => g.getChildren().map(c => currentPage(c as TabNode).ref));
 const memory = () => { const d = new Map<string, string>(); return Object.assign({ getItem: (k: string) => d.get(k) ?? null, setItem: (k: string, v: string) => { d.set(k, v); } }, { d }); };
 const scope = (user: string, campaign = "nenhuma"): Scope => ({ user, campaign, device: "navegador" });
 
@@ -15,14 +18,14 @@ describe("clique normal (reutilizar)", () => {
   it("troca o conteúdo da aba atual não fixada, na mesma posição e selecionada", () => {
     const m = createModel(); openTab(m, sec("iniciativa")); openTab(m, sec("encontros"));
     navigate(m, sec("documentos"), "reuse");                                   // aba atual = encontros
-    expect(ids(m)).toEqual([["secao:personagens", "secao:iniciativa", "secao:encontros", "secao:documentos"]]);
-    expect(groups(m)[0].getSelectedNode()?.getId()).toBe("secao:documentos");
+    expect(telas(m)).toEqual([["personagens", "iniciativa", "documentos"]]);
+    expect(groups(m)[0].getSelectedNode()?.getId()).toBe("secao:encontros");
     expect(m.getActiveTabset()).toBe(groups(m)[0]);
   });
   it("exemplo da especificação: Bestiário → Documentos → Iniciativa na mesma aba", () => {
     const m = createModel();
     navigate(m, sec("compendio"), "reuse"); navigate(m, sec("documentos"), "reuse"); navigate(m, sec("iniciativa"), "reuse");
-    expect(flat(m)).toEqual(["secao:personagens", "secao:compendio", "secao:documentos", "secao:iniciativa"]);
+    expect(telas(m).flat()).toEqual(["iniciativa"]);
   });
   it("destino já aberto: seleciona a aba existente (sem duplicar), mesmo em outro painel, que vira o ativo", () => {
     const m = createModel(); openTab(m, sec("iniciativa")); moveToNewColumn(m, "secao:iniciativa", "right");   // [personagens][iniciativa]
@@ -41,14 +44,14 @@ describe("clique normal (reutilizar)", () => {
     const m = createModel(); openTab(m, sec("iniciativa"));
     setPinned(m, "secao:iniciativa", true); m.doAction(Actions.selectTab("secao:iniciativa"));      // selecionada = fixada; personagens = normal
     navigate(m, sec("encontros"), "reuse");
-    expect(flat(m)).toEqual(["secao:personagens", "secao:iniciativa", "secao:encontros"]);
+    expect(telas(m).flat()).toEqual(["encontros", "iniciativa"]);
   });
   it("todas fixadas: cria uma aba normal; a próxima navegação a reutiliza", () => {
     const m = createModel(); openTab(m, sec("iniciativa"));
     setPinned(m, "secao:personagens", true); setPinned(m, "secao:iniciativa", true);
     navigate(m, sec("encontros"), "reuse"); expect(flat(m)).toEqual(["secao:personagens", "secao:iniciativa", "secao:encontros"]);
-    navigate(m, sec("documentos"), "reuse"); expect(flat(m)).toEqual(["secao:personagens", "secao:iniciativa", "secao:encontros", "secao:documentos"]);
-    expect(otherNormalTabs(m, "secao:personagens")).toEqual(["secao:encontros", "secao:documentos"]);
+    navigate(m, sec("documentos"), "reuse"); expect(telas(m).flat()).toEqual(["personagens", "iniciativa", "documentos"]);
+    expect(otherNormalTabs(m, "secao:personagens")).toEqual(["secao:encontros"]);
   });
   it("alvo com alterações não salvas não é substituído: abre em nova aba", () => {
     const m = createModel();
@@ -59,7 +62,7 @@ describe("clique normal (reutilizar)", () => {
     const m = createModel(); openTab(m, sec("iniciativa")); moveToNewColumn(m, "secao:iniciativa", "right");
     m.doAction(Actions.setActiveTabset(groups(m)[0].getId()));
     navigate(m, sec("compendio"), "reuse");
-    expect(ids(m)).toEqual([["secao:personagens", "secao:compendio"], ["secao:iniciativa"]]);
+    expect(telas(m)).toEqual([["compendio"], ["iniciativa"]]);
   });
 });
 

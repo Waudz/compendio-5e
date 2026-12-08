@@ -415,7 +415,6 @@ describe("navegação da edição", () => {
     await entrarNaEdicao();
     await reabrirPelaLista();
     await naFicha();
-    expect(abasDoEspaco().filter(t => t === "Thorin")).toHaveLength(1);
     fireEvent.change(await entrarNaEdicao(), { target: { value: "Sem salvar" } });
     await reabrirPelaLista();
     expect(await screen.findByRole("alertdialog", { name: "Alterações não salvas" })).toBeTruthy();

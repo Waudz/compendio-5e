@@ -292,7 +292,7 @@ it("aba restaurada usa o nome visível como nome acessível sem persistir títul
   const tab = await screen.findByRole("tab", { name: "Mesa dos Dragões" });
   expect(tab.textContent).toContain("Mesa dos Dragões");
   expect(screen.getByRole("button", { name: "Campanha ativa: Mesa dos Dragões" })).toBeTruthy();
-  fireEvent.click(menu().getByRole("button", { name: "Diário" }));
+  fireEvent.click(menu().getByRole("button", { name: "Diário" }), { ctrlKey: true });
   expect(localStorage.getItem(key)).not.toContain("Mesa dos Dragões");
   expect(JSON.parse(localStorage.getItem(key)!).layout.children[0].children.map((t: { id: string }) => t.id)).toContain("secao:diario");
 });

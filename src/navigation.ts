@@ -65,7 +65,15 @@ function focusExisting(m: Model, existing: TabNode, spec: TabSpec, isDirty: (id:
   const g = existing.getParent(); if (g) m.doAction(Actions.setActiveTabset(g.getId()));
 }
 
-/** Navegação pelo menu: foca a aba existente ou cria outra sem remover nenhuma. */
+/** Aba que o clique normal substitui: a selecionada do grupo ativo ou, se ela estiver fixada, outra não fixada do mesmo grupo. */
+export function alvoDaNavegacao(m: Model): TabNode | undefined {
+  const group = activeGroup(m);
+  if (!group) return undefined;
+  const selecionada = group.getSelectedNode();
+  return selecionada instanceof TabNode && !isPinned(selecionada) ? selecionada : tabsOf(group).reverse().find(t => !isPinned(t));
+}
+
+/** Navegação pelo menu: foca a aba que já mostra o destino; senão substitui o conteúdo da aba atual. Aba nova só quando pedida. */
 export function navigate(m: Model, spec: TabSpec, mode: NavMode = "reuse", isDirty: (id: string) => boolean = () => false): NavResult {
   // Anotações: cada comando "nova aba" deve criar uma instância independente,
   // mesmo quando a seção já está aberta em outro grupo.
@@ -79,6 +87,14 @@ export function navigate(m: Model, spec: TabSpec, mode: NavMode = "reuse", isDir
     focusExisting(m, existing, spec, isDirty);
     if (mode === "newPinned") setPinned(m, existing.getId(), true);
     return { action: "selected", tabId: existing.getId() };
+  }
+  const atual = mode === "reuse" ? alvoDaNavegacao(m) : undefined;
+  // com alterações pendentes a aba é preservada: o destino abre ao lado
+  if (atual && !isDirty(atual.getId()) && !isDirty(tabId(currentPage(atual)))) {
+    visitPage(m, atual.getId(), spec);
+    m.doAction(Actions.selectTab(atual.getId()));
+    const g = atual.getParent(); if (g) m.doAction(Actions.setActiveTabset(g.getId()));
+    return { action: "replaced", tabId: atual.getId() };
   }
   let instance=spec.instance??1;while(findTab(m,tabId({...spec,instance})))instance++;
   spec={...spec,instance};

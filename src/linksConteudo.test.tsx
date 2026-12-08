@@ -56,10 +56,11 @@ describe("link de conteúdo (desktop)", () => {
     fireEvent.click(screen.getByRole("button",{name:"Avançar na aba"}));
     expect(await screen.findByLabelText("Texto d1")).toBeTruthy();
   });
-  it("menu lateral abre outra aba e preserva documento e histórico",async()=>{
+  it("menu lateral substitui a aba atual, e Voltar recupera o documento",async()=>{
     await renderApp();link();fireEvent.click(nav("Iniciativa"));
-    expect(tabs()).toEqual(["Resumo da Sessão 3","Iniciativa"]);
-    expect(rawTabs()).not.toContain("Resumo da Sessão 3 (fixada)");
+    expect(tabs()).toEqual(["Iniciativa"]);
+    fireEvent.click(screen.getByRole("button",{name:"Voltar na aba"}));
+    expect(tabs()).toEqual(["Resumo da Sessão 3"]);
   });
   it("registro já aberto é selecionado, sem duplicação",async()=>{
     await renderApp();fireEvent.click(screen.getByRole("button",{name:"abrir d1 pelo menu"}));

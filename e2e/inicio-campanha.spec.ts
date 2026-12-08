@@ -117,7 +117,8 @@ test('larguras de painel, tela dividida e histórico', async ({ page }, info) =>
   const painel = (largura: string) => page.locator('.content:has(>.home)').evaluate((el, w) => { (el as HTMLElement).style.maxWidth = w; }, largura);
   for (const largura of ['720px', '480px', '340px', '260px']) { await painel(largura); await medirInicio(page); await foto(page, info, `painel-${largura}`); }
   await painel('');
-  await navigate(page, 'Diário');   // duas abas, para poder dividir
+  // duas abas, para poder dividir
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Diário', exact: true }).click({ modifiers: ['Control'] });
   await page.getByRole('tab', { name: new RegExp(`^${campaignName}`) }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Abrir em nova coluna à direita', exact: true }).click();
   await expect(page.getByRole('tabpanel')).toHaveCount(2);

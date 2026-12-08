@@ -51,12 +51,11 @@ describe("menu lateral: gestos (desktop)", () => {
   it("clique normal reutiliza a aba atual; seleciona se o destino já está aberto", async () => {
     await renderApp();
     fireEvent.click(nav("Iniciativa"));
-    expect(tabs()).toEqual(["Personagens", "Iniciativa"]);
-    fireEvent.click(nav("Encontros"));
-    expect(tabs()).toEqual(["Personagens", "Iniciativa", "Encontros"]);
-    fireEvent.click(nav("Iniciativa"), { ctrlKey: true });
-    fireEvent.click(nav("Encontros"));                                           // já aberto: seleciona (não duplica nem substitui)
-    expect(tabs()).toEqual(["Personagens", "Iniciativa", "Encontros"]);
+    expect(tabs()).toEqual(["Iniciativa"]);
+    fireEvent.click(nav("Encontros"), { ctrlKey: true });
+    expect(tabs()).toEqual(["Iniciativa", "Encontros"]);
+    fireEvent.click(nav("Iniciativa"));                                          // já aberto: seleciona (não duplica nem substitui)
+    expect(tabs()).toEqual(["Iniciativa", "Encontros"]);
   });
   it("Ctrl+clique, Cmd+clique e botão do meio abrem nova aba interna", async () => {
     await renderApp();
@@ -105,9 +104,9 @@ describe("fixar e desafixar", () => {
     fireEvent.click(nav("Iniciativa"));                                          // fixada: não substitui, cria aba normal
     expect(tabs()).toEqual(["Personagens", "Iniciativa"]);
     fireEvent.click(nav("Encontros"));                                           // a normal é reutilizada
-    expect(tabs()).toEqual(["Personagens", "Iniciativa", "Encontros"]);
+    expect(tabs()).toEqual(["Personagens", "Encontros"]);
     fireEvent.contextMenu(tabEl("Personagens")); expect(menuItems()[0]).toBe("Desafixar aba"); pick("Desafixar aba");
-    expect(rawTabs()).toEqual(["Personagens", "Iniciativa", "Encontros"]);
+    expect(rawTabs()).toEqual(["Personagens", "Encontros"]);
     expect(saved().layout.children[0].children.some((t: { pinned?: boolean }) => t.pinned)).toBe(false);
   });
   it("fixada pode ser fechada manualmente; 'fechar outras abas normais' preserva as fixadas", async () => {

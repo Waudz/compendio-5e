@@ -195,9 +195,9 @@ describe('lista, grade e detalhe', () => {
     await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
     pesquisar('egide'); fireEvent.click(cartao('Égide'));
     await screen.findByRole('article', { name: 'Detalhes de Égide' });
-    expect(abas()).toEqual(['Mesa dos Dragões', 'Magias']);
+    expect(abas()).toEqual(['Magias']);
     fireEvent.click(screen.getByRole('button', { name: 'Expandir para página completa' }));
-    await waitFor(() => expect(abas()).toEqual(['Mesa dos Dragões', 'Égide']));
+    await waitFor(() => expect(abas()).toEqual(['Égide']));
     expect((await screen.findByRole('article', { name: 'Detalhes de Égide' })).closest('.compendio.cat')).toBeNull();
     fireEvent.click(screen.getByRole('button', {name:'Voltar na aba'}));
     expect((screen.getByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('egide');
