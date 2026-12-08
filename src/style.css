@@ -1373,3 +1373,12 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .loot-config-moedas { margin: .65rem 0; }
 .loot-config-moedas h4 { margin: 0 0 .35rem; }
 .enc-editar-topo .enc-criatura-info { display: grid; gap: .15rem; }
+
+.enc-obtencao-lista { list-style: none; margin: 0; padding: 0; }
+.enc-obtencao-lista > li { display: grid; grid-template-columns: 1fr 105px 1.6fr; gap: .75rem; align-items: start; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+.enc-obtencao-lista small { display: block; color: var(--text-2); }
+.enc-obtencao-lista input { width: 100%; }
+@media (max-width: 650px) {
+  .enc-obtencao-lista > li { grid-template-columns: minmax(0, 1fr) 95px; }
+  .enc-obtencao-lista > li > ul { grid-column: 1 / -1; }
+}

@@ -1,3 +1,7 @@
+import { ObtencaoColetiva, criaturasQuePodemObter } from "./ObtencaoColetiva";
+import { JanelaDistribuicao } from "./itens/Distribuicao";
+import { nomeDaOrigem } from "./tesouroDoEncontro";
+import { useEntregaDeLoot } from "./compendio/lootDeDescobertas";
 // Criaturas de um encontro: cada uma é um indivíduo (id, nome, PV, CA, loot, notas). Cartão compacto com menu, seleção em lote
 // e envio à Iniciativa com os modificadores. Só edita o próprio encontro; o Bestiário nunca é alterado.
 import { alternarPeloCartao, BarraDeSelecao, MarcaDeSelecao, useSelecaoDe, type Selecao } from "./ui/SelecaoMultipla";
@@ -9,7 +13,7 @@ import { RetratoQuadrado } from "./RetratoCombate";
 import { InventarioNpc, type ColetaNoEncontro } from "./npc/InventarioNpc";
 import { RodapeFormulario } from "./ui/RodapeFormulario";
 import { SecaoRecolhivel } from "./ui/SecaoRecolhivel";
-import { adicionarCriaturas, adicionarParticipante, duplicarParticipante, editarParticipante, editarVarios, instanciasParaEnviar, lootEmVarios, type CriaturaAtual, removerParticipante, removerVarios, rolarD20, separarGrupo, textoRolagem, type Rolagem, type Encontro, type ParticipanteEncontro, type RefCombate } from "./combate";
+import { adicionarCriaturas, adicionarParticipante, duplicarParticipante, editarParticipante, instanciasParaEnviar, type CriaturaAtual, removerParticipante, removerVarios, rolarD20, separarGrupo, textoRolagem, type Rolagem, type Encontro, type ParticipanteEncontro, type RefCombate } from "./combate";
 import { monstroPorId } from "./catalogue/contratos";
 import type { Monstro } from "./catalogue/sistemas/dnd5e-2014/esquemas";
 import { CriaturaIdentidade } from "./CriaturaIdentidade";
@@ -29,7 +33,7 @@ import { BarraDeVida } from "./ui/BarraDeVida";
 
 type Salvar = (e: Encontro) => void;
 type Coleta = Omit<ColetaNoEncontro, "encontroId">;
-type Dialogo = { tipo: "editar" | "enviar" | "lote"; ids: string[] } | null;
+type Dialogo = { tipo: "editar" | "enviar" | "lote" | "obter" | "distribuir"; ids: string[] } | null;
 const tipoDe = (p: ParticipanteEncontro) => (p.ref?.tipo === "monstro" ? "monstro" : p.ref ? "npc" : "avulso");
 
 const CAMPOS_INVALIDOS = "Confira os valores: nome preenchido, PV e CA positivos (CA até 40).";
@@ -79,26 +83,58 @@ function EditarCriatura({ enc, p, salvar, onFechar, coleta }: { enc: Encontro; p
 
 /** Edição em lote: só o que for preenchido muda; o restante de cada criatura é preservado. */
 function EditarVarias({ enc, ids, salvar, onFechar }: { enc: Encontro; ids: string[]; salvar: Salvar; onFechar: () => void }) {
-  const [pv, setPv] = useState(""), [ca, setCa] = useState(""), [itens, setItens] = useState<ItemLoot[]>([]), [substituir, setSubstituir] = useState(false), [erro, setErro] = useState(false);
+  const participantes = enc.participantes.filter(p => ids.includes(p.id));
+  const chave = (i: ItemLoot) => JSON.stringify([i.itemId, i.baseItemId, i.nome, i.descricao, i.moeda, i.descobertaId]);
+  const comuns = (participantes[0]?.loot ?? []).filter(i => !i.descobertaId && participantes.every(p => {
+    const iguais = p.loot?.filter(x => chave(x) === chave(i)) ?? [];
+    return iguais.length === 1 && iguais[0].cd === i.cd && iguais[0].quantidade === i.quantidade;
+  }));
+  const [pv, setPv] = useState(""), [ca, setCa] = useState(""), [iniciativa, setIniciativa] = useState("");
+  const [teste, setTeste] = useState(""), [tempo, setTempo] = useState(""), [tentativas, setTentativas] = useState("");
+  const [edicoes, setEdicoes] = useState<ItemLoot[]>(comuns), [erro, setErro] = useState(false);
   const gravar = () => {
-    const v = pv.trim() ? numero(pv) : undefined, c = ca.trim() ? numero(ca) : undefined;
-    if ((pv.trim() && v === undefined) || (ca.trim() && c === undefined) || (!pv.trim() && !ca.trim() && !itens.length)) { setErro(true); return; }
-    let novo = enc;
-    if (v !== undefined || c !== undefined) { novo = editarVarios(enc, ids, { ...(v !== undefined ? { pv: v } : {}), ...(c !== undefined ? { ca: c } : {}) }); if (novo === enc) { setErro(true); return; } }
-    if (itens.length) novo = lootEmVarios(novo, ids, itens, substituir);
+    const v = pv.trim() ? numero(pv) : undefined, c = ca.trim() ? numero(ca) : undefined, ini = iniciativa.trim() ? inteiro(iniciativa) : undefined;
+    const n = tentativas.trim() ? numero(tentativas) : undefined;
+    if ((pv.trim() && !v) || (ca.trim() && (!c || c > 40)) || (iniciativa.trim() && ini === undefined) || (tentativas.trim() && (!n || n > 40))) { setErro(true); return; }
+    const porId = new Map(edicoes.map(i => [i.id, i]));
+    const originais = new Map(comuns.map(i => [chave(i), i]));
+    const novos = edicoes.filter(i => !comuns.some(x => x.id === i.id));
+    const novo = enc.participantes.reduce((e, p) => {
+      if (!ids.includes(p.id)) return e;
+      const editado = editarParticipante(e, p.id, { ...(v !== undefined ? { pv: v } : {}), ...(c !== undefined ? { ca: c } : {}), ...(ini !== undefined ? { iniciativa: ini } : {}) });
+      const loot = (p.loot ?? []).flatMap(i => {
+        const original = originais.get(chave(i));
+        if (!original) return [i];
+        const ajustado = porId.get(original.id);
+        return ajustado ? [{ ...ajustado, id: i.id }] : [];
+      });
+      const regra = p.obtencao ?? OBTENCAO_PADRAO;
+      return { ...editado, participantes: editado.participantes.map(x => x.id !== p.id ? x : {
+        ...x, loot: [...loot, ...novos.filter(i => !i.descobertaId).map(i => ({ ...i, id: crypto.randomUUID() }))],
+        ...(teste.trim() || tempo.trim() || n ? { obtencao: { ...regra, ...(teste.trim() ? { teste: teste.trim() } : {}), ...(tempo.trim() ? { tempo: tempo.trim() } : {}), ...(n ? { tentativas: n } : {}) } } : {}),
+      }) };
+    }, enc);
     salvar(novo); onFechar();
   };
-  return <Modal titulo={`Editar ${ids.length} criaturas`} onFechar={onFechar} sistema="sistema-dnd" largura={560}>
-    <p className="muted">Campos vazios não mudam.</p>
+  const limiares = [...new Set(edicoes.flatMap(i => i.cd === undefined ? [] : [i.cd]))].sort((a, b) => a - b);
+  return <Modal titulo={`Editar ${ids.length} criaturas`} onFechar={onFechar} sistema="sistema-dnd" largura={720}
+    acoes={<RodapeFormulario onSalvar={gravar} onCancelar={onFechar} salvar="Aplicar"/>}>
+    <p className="muted">Campos vazios preservam os atributos. A lista reúne os itens em comum; os demais permanecem em cada criatura.</p>
     <div className="enc-editar-numeros">
       <label>PV de cada<input inputMode="numeric" value={pv} onChange={e => setPv(e.target.value)}/></label>
       <label>CA<input inputMode="numeric" value={ca} onChange={e => setCa(e.target.value)}/></label>
+      <label>Iniciativa<input inputMode="numeric" value={iniciativa} onChange={e => setIniciativa(e.target.value)}/></label>
+    </div>
+    <h4>Obtenção de materiais</h4>
+    <div className="loot-regra">
+      <label>Teste<input maxLength={60} value={teste} onChange={e => setTeste(e.target.value)}/></label>
+      <label>Tempo<input maxLength={60} value={tempo} onChange={e => setTempo(e.target.value)}/></label>
+      <label>Tentativas<input type="number" min={1} max={40} value={tentativas} onChange={e => setTentativas(e.target.value)}/></label>
     </div>
     <h4>Tesouro de cada uma</h4>
-    <LootEditor permiteCD rotulo="lote" itens={itens} onChange={setItens}/>
-    {itens.length > 0 && <label className="row"><input type="checkbox" checked={substituir} onChange={e => setSubstituir(e.target.checked)}/> Substituir o tesouro atual</label>}
-    {erro && <p role="alert" className="muted">Informe ao menos um valor válido (PV e CA positivos, CA até 40).</p>}
-    <RodapeFormulario onSalvar={gravar} onCancelar={onFechar} salvar="Aplicar"/>
+    <LootEditor permiteCD rotulo="lote" itens={edicoes} onChange={setEdicoes}/>
+    {!!limiares.length && <section aria-label="Prévia da obtenção cumulativa">{limiares.map(cd => <p key={cd}>CD {cd} · {edicoes.filter(i => i.cd !== undefined && i.cd <= cd).map(textoLoot).join(" · ")}</p>)}</section>}
+    {erro && <p role="alert" className="muted">Confira PV, CA, iniciativa e tentativas.</p>}
   </Modal>;
 }
 
@@ -178,7 +214,7 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
   const ficha = p.ref ? { kind: p.ref.tipo === "personagem" ? "ficha" as const : p.ref.tipo === "npc" ? "npc" as const : "monstro" as const, ref: p.ref.id, title: p.nome } : null;
   const editar = () => abrirDialogo({ tipo: "editar", ids: [p.id] });
   const acoes: AcaoDeMenu[] = [
-    ...(ficha && nav.disponivel ? [{ rotulo: "Consultar ficha", icone: FileText, acao: () => nav.abrir(ficha) }] : []),
+    ...(ficha && p.ref?.tipo !== "monstro" && nav.disponivel ? [{ rotulo: "Consultar ficha", icone: FileText, acao: () => nav.abrir(ficha) }] : []),
     { rotulo: "Editar criatura", icone: Pencil, acao: editar },
     ...(!unico && p.quantidade === 1 ? [{ rotulo: "Duplicar criatura", icone: Copy, acao: () => salvar(duplicarParticipante(enc, p.id)) }] : []),
     { rotulo: "Remover criatura", icone: Trash2, perigo: true, separa: true, acao: () => { if (window.confirm(`Remover ${p.nome} de ${enc.nome}?`)) salvar(removerParticipante(enc, p.id)); } },
@@ -192,7 +228,7 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
   </ul>;
   return <li className={"enc-criatura clicavel" + (marcada ? " marcada" : "")} aria-label={p.nome} onClickCapture={alternarPeloCartao(selecionando ? onMarcar : undefined)} onClick={noCorpo(editar)} data-situacao={derrotada ? "derrotada" : undefined}>
     {selecionando && <MarcaDeSelecao marcado={marcada} onAlternar={onMarcar} rotulo={`Selecionar ${p.nome}`}/>}
-    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} className="enc-criatura-info"
+    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }} className="enc-criatura-info"
       detalhes={<>{p.quantidade > 1 ? ` · ×${p.quantidade}` : ""}{noCombate ? (p.quantidade > 1 ? " · no combate" : "No combate") : ""}</>}/>
     <Valores ca={agora?.ca ?? p.ca} />
     <MenuDeAcoes titulo={p.nome} rotulo={`Ações de ${p.nome}`} acoes={acoes}/>
@@ -249,6 +285,11 @@ export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encont
   const sel = useSelecaoDe(enc.participantes.map(p => p.id), enc.id), [dialogo, setDialogo] = useState<Dialogo>(null);
   const [nome, setNome] = useState(""), [qtd, setQtd] = useState("1"), [pv, setPv] = useState(""), [ca, setCa] = useState(""), [quantidadeBestiario, setQuantidadeBestiario] = useState("1");
   const [adicionando, setAdicionando] = useState(false), [origem, setOrigem] = useState<"Bestiário" | "NPC com ficha" | "Criatura avulsa">("Bestiário");
+  const entrega = useEntregaDeLoot(coleta);
+  const selecao = dialogo?.ids ?? sel.marcados;
+  const elegiveis = criaturasQuePodemObter(enc, selecao);
+  const criaturas = new Set(enc.atual?.criaturas.filter(c => selecao.includes(c.participanteId)).map(c => c.id));
+  const distribuiveis = (enc.atual?.loot ?? []).filter(l => l.origem.tipo === "criatura" && criaturas.has(l.origem.criaturaId) && podeDistribuirLoot(enc, l));
   const existentes = sel.marcados;
   // grupos antigos viram criaturas individuais antes de o jogo começar (depois disso o combate já referencia os ids)
   useEffect(() => {
@@ -266,6 +307,8 @@ export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encont
     {enc.participantes.length > 0 && <BarraDeSelecao selecao={sel} entrada="Selecionar criaturas" acoes={<>
       <button type="button" className="multi-selecao-link" onClick={() => setDialogo({ tipo: "lote", ids: existentes })}>Editar</button>
       <button type="button" className="multi-selecao-link" onClick={() => setDialogo({ tipo: "enviar", ids: existentes })}>Enviar à Iniciativa</button>
+      {!!elegiveis.length && <button type="button" className="multi-selecao-link" onClick={() => setDialogo({ tipo: "obter", ids: existentes })}>Obter materiais ({elegiveis.length})</button>}
+      {entrega && !!distribuiveis.length && <button type="button" className="multi-selecao-link" onClick={() => setDialogo({ tipo: "distribuir", ids: existentes })}>Distribuir tesouro das selecionadas</button>}
       <MenuDeAcoes rotulo="Mais ações da seleção" acoes={[
         { rotulo: "Duplicar", icone: Copy, acao: () => { let r = enc; for (const id of existentes) r = duplicarParticipante(r, id); if (r !== enc) salvar(r); sel.limpar(); } },
         { rotulo: "Remover", icone: Trash2, perigo: true, acao: () => { if (window.confirm(`Remover ${existentes.length} criatura(s) de ${enc.nome}?`)) { salvar(removerVarios(enc, existentes)); sel.limpar(); } } },
@@ -289,6 +332,10 @@ export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encont
         <button type="submit" className="btn-primary">Adicionar criatura</button>
       </form>}
     </Modal>}
+    {dialogo?.tipo === "obter" && <ObtencaoColetiva enc={enc} selecionadas={dialogo.ids} salvar={salvar} fechar={() => setDialogo(null)}/>}
+    {dialogo?.tipo === "distribuir" && coleta && entrega && <JanelaDistribuicao encontroId={enc.id} linhas={distribuiveis}
+      nomeDe={l => l.nome} origemDe={l => nomeDaOrigem(enc, l)} subtitulo={enc.nome} coleta={coleta}
+      onFechar={() => setDialogo(null)} onConcluido={() => { setDialogo(null); sel.limpar(); }}/>}
     {dialogo?.tipo === "editar" && alvo && <EditarCriatura enc={enc} p={alvo} salvar={salvar} coleta={coleta} onFechar={() => setDialogo(null)}/>}
     {dialogo?.tipo === "lote" && <EditarVarias enc={enc} ids={dialogo.ids} salvar={salvar} onFechar={() => setDialogo(null)}/>}
     {dialogo?.tipo === "enviar" && <EnviarAIniciativa enc={enc} ids={dialogo.ids} enviar={enviar} onFechar={() => setDialogo(null)}/>}
