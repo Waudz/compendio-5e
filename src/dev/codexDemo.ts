@@ -177,6 +177,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     // depósitos (0033) da demonstração: uma lista só; o NPC e o local leem as mesmas linhas. Sem fichas de jogador, o comprador é um NPC.
     bancoDeComercio: async () => true,
     depositos: async (cid, noteId, locationId) => { scope(cid); check(); return depositosDemo().filter((d) => (locationId ? d.locationId === locationId : d.noteId === noteId)); },
+    inventarioDosLocais: async () => master,
     todosOsDepositos: async (cid) => { scope(cid); check(); return depositosDemo(); },
     armazenamentos: async () => true,
     vincularDeposito: async (cid, id, noteId, locationId) => {

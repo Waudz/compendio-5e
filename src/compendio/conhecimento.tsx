@@ -174,6 +174,7 @@ export interface CodexApi {
   /** Por dono (NPC) ou por local; os dois caminhos leem as mesmas linhas, então o estoque é um só. */
   depositos?(cid: string, noteId: string | null, locationId?: string): Promise<Deposito[]>;
   /** Todos os armazenamentos da campanha (para vincular um já existente). */
+  inventarioDosLocais?(): Promise<boolean>;
   todosOsDepositos?(cid: string): Promise<Deposito[]>;
   /** 0040: religar o NPC e o local de um armazenamento já criado, e coletar de um recipiente na recompensa de um encontro. Falso enquanto não aplicada. */
   armazenamentos?(): Promise<boolean>;
@@ -378,6 +379,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       if (r.error) throw Error(ERRO_CODEX);
       return (r.data as unknown as (Omit<Deposito, "noteId" | "locationId"> & { note_id: string | null; location_id: string | null })[]).map(({ note_id, location_id, ...d }) => ({ ...d, noteId: note_id, locationId: location_id }));
     },
+    inventarioDosLocais: async () => { const r = await client.rpc("codex_location_inventory_capability"); return !r.error && r.data === true; },
     todosOsDepositos: async (cid) => {
       const r = await client.from("codex_storages").select("id, note_id, name, kind, location_id, items, coins, prices, version").eq("campaign_id", cid).order("name");
       if (r.error) throw Error(ERRO_CODEX);

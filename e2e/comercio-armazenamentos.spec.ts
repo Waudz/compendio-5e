@@ -82,6 +82,20 @@ test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo 
  await seletor.getByRole('button',{name:'Adicionar selecionados (1)',exact:true}).click();
  await expect(bau.getByText('Chave de Julkoun',{exact:true})).toBeVisible();
  await bau.getByRole('button',{name:'Fechar',exact:true}).click();
+ await page.getByRole('button',{name:'Ações do inventário do local',exact:true}).click();
+ await page.getByRole('menuitem',{name:'Criar inventário',exact:true}).click();
+ const inventario=page.getByRole('dialog',{name:'Inventário de Forja de Julkoun',exact:true});
+ await expect(inventario.getByText('Nenhum item.',{exact:true})).toBeVisible();
+ await inventario.getByRole('button',{name:'Adicionar item',exact:true}).click();
+ const itensDoLocal=page.getByRole('dialog',{name:'Adicionar item a Forja de Julkoun',exact:true});
+ await itensDoLocal.getByLabel('Adicionar item a Forja de Julkoun').fill('tocha');
+ await itensDoLocal.getByRole('button',{name:'Selecionar Tocha',exact:true}).click();
+ await itensDoLocal.getByRole('button',{name:'Adicionar selecionados (1)',exact:true}).click();
+ await expect(inventario.getByText('Tocha',{exact:true})).toBeVisible();
+ await expect(inventario.getByText('Chave de Julkoun',{exact:true})).toHaveCount(0);
+ await expectNoHorizontalOverflow(page);
+ await info.attach('inventario-do-local',{body:await page.screenshot(),contentType:'image/png'});
+ await inventario.getByRole('button',{name:'Fechar',exact:true}).click();
  // o NPC lê o mesmo comércio (uma só loja, direto nas mercadorias)
  await abrirRegistro(page,'Personagens','Gundren');
  await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Comércio',exact:true}).click();
@@ -92,6 +106,9 @@ test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo 
  await abrirRegistro(page,'Locais','Forja de Julkoun');
  await expect(page.getByRole('region',{name:'Comércios',exact:true}).getByText('1 mercadoria')).toBeVisible();
  await expect(page.getByRole('region',{name:'Recipientes',exact:true}).getByRole('button',{name:'Abrir Baú da forja',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Abrir inventário do local',exact:true}).click();
+ await expect(page.getByRole('dialog',{name:'Inventário de Forja de Julkoun'}).getByText('Tocha',{exact:true})).toBeVisible();
+ await page.getByRole('dialog',{name:'Inventário de Forja de Julkoun'}).getByRole('button',{name:'Fechar',exact:true}).click();
  await info.attach('local',{body:await page.screenshot(),contentType:'image/png'});
 });
 
