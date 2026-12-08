@@ -7,6 +7,8 @@ import { type LinhaCompendio } from "./consulta";
 import { EVENTO_CODEX, useCodexApi } from "./conhecimento";
 import type { TabSpec } from "../workspace";
 
+const niveis = new Map<string, string>();
+
 export function IndiceDeLocais({ locais, abrir }: { locais: LinhaCompendio[]; abrir: (s: TabSpec) => void }) {
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, nav = useAbrirEmAba();
   const ids = JSON.stringify(locais.map(l => l.id).sort());
@@ -17,7 +19,9 @@ export function IndiceDeLocais({ locais, abrir }: { locais: LinhaCompendio[]; ab
     window.addEventListener(EVENTO_CODEX, atualizar);
     return () => window.removeEventListener(EVENTO_CODEX, atualizar);
   }, []);
-  const [abertos, setAbertos] = useState<Set<string>>(new Set());
+  // um nível por vez; o nível aberto é lembrado ao voltar à lista
+  const [nivel, setNivel] = useState(() => (cid && niveis.get(cid)) || "");
+  const entrar = (id: string) => { if (cid) niveis.set(cid, id); setNivel(id); };
 
   useEffect(() => {
     if (!api || !cid) return;
@@ -60,23 +64,33 @@ export function IndiceDeLocais({ locais, abrir }: { locais: LinhaCompendio[]; ab
     return grupos;
   }, [locais, pais]);
 
-  const renderizar = (grupo: LinhaCompendio[], raiz = false) => <ul className="cd-indice-locais" aria-label={raiz ? "Hierarquia de locais" : undefined}>
-    {grupo.map(local => {
-      const abaixo = filhos.get(local.id) ?? [], aberto = abertos.has(local.id);
-      return <li key={local.id}>
-        <div className="cd-indice-local">
-          {abaixo.length > 0 ? <button className="btn-link cd-indice-expandir" type="button" aria-expanded={aberto} aria-label={`Locais em ${local.title}`}
-            onClick={() => setAbertos(atuais => { const n = new Set(atuais); if (!n.delete(local.id)) n.add(local.id); return n; })}><ChevronRight size={16} aria-hidden="true"/></button> : <span/>}
-          <button type="button" className="cd-card-main" onClick={e => { if (!nav.aoClicar(e, local.spec)) abrir(local.spec); }}
-            onAuxClick={e => nav.aoBotaoDoMeio(e, local.spec)} onContextMenu={e => nav.aoClicarDireito(e, local.spec)}>
-            <ImagemLinha row={local} size={32}/><strong>{local.title}</strong>{" "}
-            <small>{local.entry?.fields?.type}</small>
-          </button>
-        </div>
-        {aberto && abaixo.length > 0 && renderizar(abaixo)}
-      </li>;
-    })}
-  </ul>;
+  const porId = new Map(locais.map(l => [l.id, l]));
+  const atual = porId.has(nivel) ? nivel : "";
+  const caminho: LinhaCompendio[] = [];
+  for (let id = atual; id && porId.has(id) && caminho.length < 20; id = pais?.get(id) ?? "") caminho.unshift(porId.get(id)!);
 
-  return renderizar(filhos.get("") ?? [], true);
+  return <div className="cd-niveis">
+    {caminho.length > 0 && <nav aria-label="Caminho dos locais" className="cd-niveis-caminho">
+      <button type="button" className="btn-link" onClick={() => entrar("")}>Todos os locais</button>
+      {caminho.map((l, i) => <span key={l.id}><ChevronRight size={13} aria-hidden="true"/>{i === caminho.length - 1
+        ? <button type="button" className="btn-link" aria-current="location" onClick={() => abrir(l.spec)}>{l.title}</button>
+        : <button type="button" className="btn-link" onClick={() => entrar(l.id)}>{l.title}</button>}</span>)}
+    </nav>}
+    <ul className="cd-indice-locais" aria-label="Hierarquia de locais">
+      {(filhos.get(atual) ?? []).map(local => {
+        const abaixo = filhos.get(local.id)?.length ?? 0;
+        return <li key={local.id}>
+          <div className="cd-indice-local">
+            <button type="button" className="cd-card-main" onClick={e => { if (!nav.aoClicar(e, local.spec)) abrir(local.spec); }}
+              onAuxClick={e => nav.aoBotaoDoMeio(e, local.spec)} onContextMenu={e => nav.aoClicarDireito(e, local.spec)}>
+              <ImagemLinha row={local} size={32}/><strong>{local.title}</strong>{" "}
+              <small>{local.entry?.fields?.type}</small>
+            </button>
+            {abaixo > 0 && <button className="btn-link cd-indice-entrar" type="button" aria-label={`Locais em ${local.title}`} title={`Locais em ${local.title}`}
+              onClick={() => entrar(local.id)}>{abaixo}<ChevronRight size={16} aria-hidden="true"/></button>}
+          </div>
+        </li>;
+      })}
+    </ul>
+  </div>;
 }

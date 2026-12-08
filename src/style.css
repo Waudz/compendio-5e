@@ -1428,3 +1428,9 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .sidebar.collapsed .nav-grupo{align-items:center}
 .sidebar.collapsed .nav-grupo .nav-item{height:34px;padding:0}
 .sidebar nav>.nav-item.account{flex:none}
+/* Locais: um nível por vez, com caminho e contagem de filhos. */
+.cd-niveis-caminho{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-bottom:6px;font-size:13px}
+.cd-niveis-caminho span{display:inline-flex;align-items:center;gap:4px}
+.cd-niveis-caminho [aria-current]{color:var(--text);font-weight:600}
+.cd-indice-local{grid-template-columns:minmax(0,1fr) auto;min-height:46px}
+.cd-indice-entrar{display:inline-flex;align-items:center;gap:2px;min-width:44px;min-height:40px;justify-content:flex-end;color:var(--text-2)}

@@ -224,7 +224,6 @@ test('índice de locais abre níveis e pesquisa descendentes recolhidos',async({
  await campanha(page);await portal(page,'Locais').click();
  const indice=page.getByRole('list',{name:'Hierarquia de locais'});
  const expandir=indice.getByRole('button',{name:'Locais em Faerûn',exact:true});
- await expect(expandir).toHaveAttribute('aria-expanded','false');
  await expect(indice.getByText('Cabana de Goro',{exact:true})).toHaveCount(0);
  await expandir.click();
  await indice.getByRole('button',{name:'Locais em Costa da Espada',exact:true}).click();
@@ -232,7 +231,8 @@ test('índice de locais abre níveis e pesquisa descendentes recolhidos',async({
  await expect(indice.getByText('Cabana de Goro',{exact:true})).toBeVisible();
  await expectNoHorizontalOverflow(page);
  await page.screenshot({path:info.outputPath('indice-de-locais.png')});
- await expandir.click();
+ await page.getByRole('navigation',{name:'Caminho dos locais'}).getByRole('button',{name:'Todos os locais'}).click();
+ await expect(expandir).toBeVisible();
  await page.getByRole('searchbox',{name:'Pesquisar qualquer local'}).fill('Cabana de Goro');
  await page.locator('.cd-card-main').filter({hasText:'Cabana de Goro'}).click();
  const hierarquia=page.getByRole('navigation',{name:'Hierarquia de locais'});
