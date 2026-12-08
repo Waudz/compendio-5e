@@ -92,14 +92,15 @@ export function LootDoCombate({ encontros, salvar, coleta }: { encontros: readon
   if (!comLoot.length) return null;
   // o que uma criatura viva carrega ainda não é tesouro encontrado
   const pendentes = comLoot.reduce((n, e) => n + (e.atual?.loot ?? []).filter(l => podeDistribuirLoot(e, l)).length, 0);
+  // em janela: abrir e fechar não move combatentes, turno nem rolagem
   return <section className="enc-loot ini-loot" aria-label="Tesouro do combate">
-    <h3><button type="button" className="btn-secondary" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>Tesouro do combate{pendentes ? ` (${pendentes} a distribuir)` : ""}</button></h3>
-    {aberto && comLoot.map(enc => <section key={enc.id} aria-label={`Tesouro de ${enc.nome}`}>
+    <h3><button type="button" className="btn-secondary" aria-haspopup="dialog" aria-expanded={aberto} onClick={() => setAberto(true)}>Tesouro do combate{pendentes ? ` (${pendentes} a distribuir)` : ""}</button></h3>
+    {aberto && <Modal titulo="Tesouro do combate" largura={960} onFechar={() => setAberto(false)}>{comLoot.map(enc => <section key={enc.id} aria-label={`Tesouro de ${enc.nome}`}>
       <h4>{enc.nome}</h4>
       {coleta && npcsDoEncontro(enc).map(p => <section key={p.ref!.id} aria-label={p.nome}><h5>Inventário de {p.nome}</h5><InventarioNpc noteId={p.ref!.id} nome={p.nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>)}
       <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta}/>
       {enc.armazenamentos?.length ? <RecipientesNoCombate enc={enc} salvar={salvar} coleta={coleta}/> : null}
-    </section>)}
+    </section>)}</Modal>}
   </section>;
 }
 

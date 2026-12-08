@@ -242,6 +242,24 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 - Retomar pelos checks do PR. Após aprovação, integrar e conferir a publicação. Permanecem a abertura de Gibraltar pela conta Jogador Teste, a validação da distribuição na aplicação publicada, o fluxo direto para o inventário real de NPC, a baixa automática de materiais e a revisão restante de galeria, identidade e responsividade.
 
 
+## Padronização de interface e navegação (08/12/2026)
+
+| Área | Situação | O que falta |
+|---|---|---|
+| Moldura das páginas (padrão, leitura, trabalho), botão principal, três tamanhos de janela | V | revisão tela a tela no celular |
+| Cartões sem imagem com fundo sólido e rodapé integrado | V | |
+| Início sem capa: cabeçalho compacto | V | |
+| Consulta em janela: menu "Abrir", voltar e avançar, magias | P | documentos e entradas do Diário ainda abrem como página; menu de contexto ainda não em todos os registros |
+| Menu do computador por Mesa, Campanha e Regras; Pesquisar (Ctrl+K) | V | |
+| Criaturas do encontro sem agrupamento | V | |
+| Tesouro do combate em janela | V | |
+| Personagens numa única página (aventureiros e NPCs) | N | |
+| Locais por níveis, com caminho de navegação | N | |
+| Cartões da Iniciativa compactados | N | |
+| Catálogos, Diário, Anotações e Documentos revistos | N | |
+
+Migrações novas nesta etapa: nenhuma.
+
 ## Controle de conclusão (08/12/2026, complemento definitivo)
 
 Legenda: **V** concluída e validada em testes locais; **I** implementada, sem validação real; **P** parcial; **N** pendente; **B** bloqueada. "Validada" nunca significa testada com a campanha real.

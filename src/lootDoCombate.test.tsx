@@ -56,7 +56,7 @@ describe("loot na Iniciativa", () => {
     expect(screen.queryByRole("list")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Tesouro do combate (5 a distribuir)" }));
     expect(abrirDistribuicao(/Anel/).getByRole("radio", { name: "Não identificado" })).toBeTruthy();
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Distribuir tesouro" })).getByRole("button", { name: "Cancelar" }));
     fireEvent.click(within(screen.getByRole("group", { name: "Seleção" })).getByRole("button", { name: "Cancelar" }));
     expect(abrirDistribuicao(/Carta/, /Tocha/, /peças de ouro/).queryByRole("radio")).toBeNull();
   });
