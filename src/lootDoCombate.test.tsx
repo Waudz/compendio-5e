@@ -143,7 +143,7 @@ it("distribui a instância derrotada e permite selecionar explicitamente o tesou
   const noop = () => {};
   render(<EncontroPagina enc={enc} coleta={coleta} salvar={noop} voltar={noop} enviar={noop} sincronizar={noop}
     duplicarAtual={noop} duplicar={noop} excluir={noop}/>);
-  fireEvent.click(screen.getByRole("button", { name: "Grupo Goblin ×5" }));
+  
   expect(within(screen.getByRole("listitem", { name: "Goblin 1" })).getByText("PV 0/7")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Distribuir tesouro de Goblin 2" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Tesouro de Goblin 1" }));
@@ -154,7 +154,7 @@ it("distribui a instância derrotada e permite selecionar explicitamente o tesou
   fireEvent.click(within(screen.getByRole("dialog", { name: "Tesouro de Goblin 1" })).getByRole("button", { name: "Fechar" }));
   fireEvent.click(screen.getByRole("button", { name: /^Distribuir tesouro$/ }));
   expect((screen.getByRole("button", { name: "Continuar (0)" }) as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.click(screen.getByRole("checkbox", { name: "Distribuir tesouro do grupo Goblin" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Distribuir o tesouro de Goblin 1" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "Distribuir o tesouro de tesouro geral" }));
   fireEvent.click(screen.getByRole("button", { name: "Continuar (2)" }));
   const coletivo = within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));

@@ -56,7 +56,7 @@ describe("tela Encontros: lista e página", () => {
     const desc = within(pagina).getByLabelText("Descrição"); fireEvent.change(desc, { target: { value: "Emboscada ao entardecer" } }); fireEvent.blur(desc);
     await waitFor(() => expect(guardado().descricao).toBe("Emboscada ao entardecer"));
     await waitFor(() => expect(guardado().participantes).toHaveLength(2));   // o grupo antigo vira criaturas individuais
-    fireEvent.click(within(pagina).getByRole("button", { name: "Grupo Goblin ×2" }));
+    
     const acao = (nome: string, item: string) => { fireEvent.click(within(pagina).getByRole("button", { name: `Ações de ${nome}` })); fireEvent.click(screen.getByRole("menuitem", { name: item })); };
     acao("Goblin 1", "Editar criatura");
     const form = screen.getByRole("dialog", { name: "Editar criatura Goblin 1" });
@@ -110,7 +110,7 @@ describe("tela Encontros: lista e página", () => {
     render(<EncontrosPanel/>);
     fireEvent.click(await screen.findByRole("button", { name: "Abrir encontro Covil" }));
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
-    fireEvent.click(within(pagina).getByRole("button", { name: "Grupo Goblin ×2" })); fireEvent.click(within(pagina).getByRole("button", { name: "Selecionar criaturas" })); fireEvent.click(within(pagina).getByLabelText("Selecionar grupo Goblin"));
+    fireEvent.click(within(pagina).getByRole("button", { name: "Selecionar criaturas" })); fireEvent.click(within(pagina).getByLabelText("Selecionar Goblin 1")); fireEvent.click(within(pagina).getByLabelText("Selecionar Goblin 2"));
     fireEvent.click(within(pagina).getByRole("button", { name: "Enviar à Iniciativa" }));
     const dialogo = screen.getByRole("dialog", { name: "Enviar à Iniciativa" });
     fireEvent.change(within(dialogo).getByLabelText("Iniciativa de Goblin 1"), { target: { value: "14" } });

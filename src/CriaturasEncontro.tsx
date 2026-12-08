@@ -4,16 +4,14 @@ import { nomeDaOrigem } from "./tesouroDoEncontro";
 import { useEntregaDeLoot } from "./compendio/lootDeDescobertas";
 // Criaturas de um encontro: cada uma é um indivíduo (id, nome, PV, CA, loot, notas). Cartão compacto com menu, seleção em lote
 // e envio à Iniciativa com os modificadores. Só edita o próprio encontro; o Bestiário nunca é alterado.
-import { alternarPeloCartao, BarraDeSelecao, MarcaDeSelecao, useSelecaoDe, type Selecao } from "./ui/SelecaoMultipla";
-import { ChevronDown, Coins, Copy, Dices, FileText, Heart, Pencil, Plus, Shield, Swords, Trash2 } from "lucide-react";
-import { useContext, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
-import { agruparCriaturas, nomeSemNumero, resumoDeCriaturas, type GrupoDeCriaturas } from "./gruposDeCriaturas";
-import { imagemDoMonstro } from "./ficha/imagensCatalogo";
-import { RetratoQuadrado } from "./RetratoCombate";
+import { alternarPeloCartao, BarraDeSelecao, MarcaDeSelecao, useSelecaoDe } from "./ui/SelecaoMultipla";
+import { Coins, Copy, Dices, FileText, Heart, Pencil, Plus, Shield, Swords, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
+import { nomeSemNumero, resumoDeCriaturas } from "./gruposDeCriaturas";
 import { InventarioNpc, type ColetaNoEncontro } from "./npc/InventarioNpc";
 import { RodapeFormulario } from "./ui/RodapeFormulario";
 import { SecaoRecolhivel } from "./ui/SecaoRecolhivel";
-import { adicionarCriaturas, adicionarParticipante, duplicarParticipante, editarParticipante, instanciasParaEnviar, type CriaturaAtual, removerParticipante, removerVarios, rolarD20, separarGrupo, textoRolagem, type Rolagem, type Encontro, type ParticipanteEncontro, type RefCombate } from "./combate";
+import { adicionarCriaturas, adicionarParticipante, duplicarParticipante, editarParticipante, instanciasParaEnviar, removerParticipante, removerVarios, rolarD20, separarGrupo, textoRolagem, type Rolagem, type Encontro, type ParticipanteEncontro, type RefCombate } from "./combate";
 import { monstroPorId } from "./catalogue/contratos";
 import type { Monstro } from "./catalogue/sistemas/dnd5e-2014/esquemas";
 import { CriaturaIdentidade } from "./CriaturaIdentidade";
@@ -28,7 +26,6 @@ import { MenuDeAcoes, type AcaoDeMenu } from "./ui/MenuDeAcoes";
 import { OBTENCAO_PADRAO, lerObtencao, podeDistribuirLoot, textoLoot, type ItemLoot } from "./loot";
 import { LootDaCriatura } from "./LootEncontro";
 import { MarcaDeOrigem } from "./MarcaDeOrigem";
-import { OrigensContext } from "./tesouroDoEncontro";
 import { BarraDeVida } from "./ui/BarraDeVida";
 
 type Salvar = (e: Encontro) => void;
@@ -259,30 +256,6 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
   </li>;
 }
 
-function Grupo({ grupo, selecao, children, criaturas = [], chaves = [] }: { criaturas?: CriaturaAtual[]; chaves?: string[]; grupo: GrupoDeCriaturas; selecao: Selecao; children: ReactNode }) {
-  const [expandido, setAberto] = useState(false), { selecionando, marcadas, definir } = useContext(OrigensContext), aberto = expandido || selecionando;
-  const ids = grupo.membros.map(p => p.id), marcados = ids.filter(id => selecao.marcado(id)).length, p = grupo.membros[0];
-  const igual = <T,>(f: (x: ParticipanteEncontro) => T) => (grupo.membros.every(m => f(m) === f(p)) ? f(p) : undefined);
-  const pv = igual(m => m.pv), tesouro = grupo.membros.reduce((s, m) => s + (m.loot?.length ?? 0), 0);
-  const origensMarcadas = chaves.filter(chave => marcadas.has(chave)).length;
-  const alternarTodos = () => selecao.definirVarios(ids, marcados < ids.length);
-  return <li className="enc-grupo">
-    <div className="enc-criatura">
-      {selecionando && chaves.length > 0 && <input type="checkbox" aria-label={`Distribuir tesouro do grupo ${grupo.nome}`}
-        checked={origensMarcadas === chaves.length} ref={el => { if (el) el.indeterminate = origensMarcadas > 0 && origensMarcadas < chaves.length; }}
-        onChange={() => definir(chaves, origensMarcadas < chaves.length)}/>}
-      {selecao.ativa && <input type="checkbox" className="sel-circulo" aria-label={`Selecionar grupo ${grupo.nome}`} checked={marcados === ids.length} ref={el => { if (el) el.indeterminate = marcados > 0 && marcados < ids.length; }} onChange={alternarTodos}/>}
-      <button type="button" className="enc-grupo-abrir" aria-expanded={aberto} aria-label={`Grupo ${grupo.nome} ×${grupo.total}`} onClick={() => setAberto(a => !a)}>
-        <RetratoQuadrado src={p.ref?.tipo === "monstro" ? imagemDoMonstro(p.ref.id) : null} tipo={tipoDe(p)} tamanho={44}/>
-        <span className="enc-criatura-info"><strong>{grupo.nome} ×{grupo.total}</strong><small>{(() => { const l = criaturas.filter(c => ids.includes(c.participanteId)), mortas = l.filter(c => c.situacao === "derrotada").length; return l.length ? [`${l.length - mortas} vivas`, mortas ? `${mortas} derrotadas` : ""].filter(Boolean).join(" · ") : `${grupo.total} preparadas`; })()}</small></span>
-        <Valores pv={pv ? String(pv) : undefined} ca={igual(m => m.ca)} tesouro={tesouro}/>
-        <ChevronDown size={16} aria-hidden="true" className={aberto ? "virado" : ""}/>
-      </button>
-    </div>
-    {aberto && <ul className="enc-criaturas">{children}</ul>}
-  </li>;
-}
-
 export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encontro; salvar: Salvar; enviar: (e: Encontro) => void; coleta?: Coleta }) {
   const sel = useSelecaoDe(enc.participantes.map(p => p.id), enc.id), [dialogo, setDialogo] = useState<Dialogo>(null);
   const [nome, setNome] = useState(""), [qtd, setQtd] = useState("1"), [pv, setPv] = useState(""), [ca, setCa] = useState(""), [quantidadeBestiario, setQuantidadeBestiario] = useState("1");
@@ -317,9 +290,8 @@ export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encont
       ]}/>
     </>}/>}
     {enc.participantes.length === 0 ? <p className="muted">Sem criaturas.</p>
-      : <ul className="enc-criaturas">{agruparCriaturas(enc.participantes).map(g => (g.membros.length === 1 ? cartao(g.membros[0]) : <Grupo key={g.chave} grupo={g} selecao={sel} criaturas={enc.atual?.criaturas}
-        chaves={(enc.atual?.criaturas ?? []).filter(c => g.membros.some(p => p.id === c.participanteId)
-          && (enc.atual?.loot ?? []).some(l => l.origem.tipo === "criatura" && l.origem.criaturaId === c.id && podeDistribuirLoot(enc, l))).map(c => `c:${c.id}`)}>{g.membros.map(cartao)}</Grupo>))}</ul>}
+      // cada instância é uma linha própria (sem agrupar criaturas iguais)
+      : <ul className="enc-criaturas">{enc.participantes.map(cartao)}</ul>}
     {adicionando && <Modal titulo="Adicionar criatura" onFechar={() => setAdicionando(false)} largura={560}>
       <div className="ini-fontes" role="tablist" aria-label="Origem da criatura">
         {(["Bestiário", "NPC com ficha", "Criatura avulsa"] as const).map(o => <button key={o} type="button" role="tab" aria-selected={origem === o} className={origem === o ? "btn-secondary selecionado" : "btn-secondary"} onClick={() => setOrigem(o)}>{o}</button>)}</div>

@@ -153,7 +153,7 @@ describe("tela: loot e recipientes", () => {
     await waitFor(() => expect(lido().recipientes![0].itens).toMatchObject([{ itemId: expect.any(String) }, { moeda: "gp", quantidade: 30 }]));
     const chefes = () => within(pagina).getByRole("button", { name: "Ações de Goblin 1" });
     await waitFor(() => expect(lido().participantes).toHaveLength(2));   // o grupo antigo vira duas criaturas
-    fireEvent.click(within(pagina).getByRole("button", { name: "Grupo Goblin ×2" })); fireEvent.click(chefes()); fireEvent.click(screen.getByRole("menuitem", { name: "Editar criatura" }));
+    fireEvent.click(chefes()); fireEvent.click(screen.getByRole("menuitem", { name: "Editar criatura" }));
     const janelaCri = within(screen.getByRole("dialog", { name: "Editar criatura Goblin 1" }));
     fireEvent.click(janelaCri.getByRole("button", { name: "Adicionar ao tesouro: Goblin 1" }));
     const cri = within(screen.getByRole("dialog", { name: "Adicionar ao tesouro: Goblin 1" })); fireEvent.change(cri.getByLabelText("Tipo de item em Goblin 1"), { target: { value: "personalizado" } });
