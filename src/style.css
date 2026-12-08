@@ -1418,3 +1418,13 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .home .home-cover:not([data-com-imagem]) .home-name{position:static;text-shadow:none;font-size:clamp(20px,3cqw,28px)}
 .home .home-cover:not([data-com-imagem]) .home-cover-empty{order:2;margin:0;padding:0;flex-direction:row;font-size:12px}
 .home .home-cover:not([data-com-imagem]) .home-cover-empty svg{width:14px;height:14px}
+/* Menu agrupado do desktop. */
+.sidebar nav{min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.nav-grupo{display:flex;flex-direction:column;gap:2px;width:100%}
+.nav-grupo+.nav-grupo{border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+.nav-grupo-titulo{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:4px 11px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.nav-grupo-titulo[aria-expanded=false] svg{transform:rotate(-90deg)}
+.sidebar .nav-grupo .nav-item{padding-block:7px;flex:none}
+.sidebar.collapsed .nav-grupo{align-items:center}
+.sidebar.collapsed .nav-grupo .nav-item{height:34px;padding:0}
+.sidebar nav>.nav-item.account{flex:none}

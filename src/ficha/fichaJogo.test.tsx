@@ -128,7 +128,7 @@ describe("ficha de jogo", () => {
     fireEvent.click(classe().getByRole("button", { name: "Usar Retomar o Fôlego" }));
     await waitFor(() => expect(classe().getByRole("button", { name: /^Recuperar Retomar o Fôlego/ })).toBeTruthy());
     expect(screen.queryByRole("region", { name: "Ações de classe" })).toBeNull(); expect(screen.queryByRole("region", { name: "Recursos de classe" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Magias" })).toBeNull();   // guerreiro sem magia: sem seção vazia
+    expect(abas().queryByRole("button", { name: "Magias" })).toBeNull();   // guerreiro sem magia: sem seção vazia
     irPara("Ficha");
     fireEvent.click(screen.getByRole("button", { name: "Adicionar efeito temporário" }));
     fireEvent.change(screen.getByLabelText("Valor do modificador"), { target: { value: "2" } });
@@ -502,7 +502,7 @@ describe("habilidades: filtros por ação, favoritos e detalhes sem perder a fic
     await salvou(() => expect((draftSalvo().play as { favoritos: string[] }).favoritos).toHaveLength(1));
   });
 
-  it("a magia abre no segundo grupo de abas e a ficha continua aberta na mesma aba", async () => {
+  it("a magia abre em consulta sobre a ficha, sem criar aba nem grupo", async () => {
     await semear();
     banco.fichas[0].draft = { ...banco.fichas[0].draft, classId: "wizard", decisions: [{ id: "cantrips", optionIds: ["fire-bolt"] }] };
     await abrirFicha(); irPara("Magias");
@@ -511,14 +511,12 @@ describe("habilidades: filtros por ação, favoritos e detalhes sem perder a fic
     expect(magia.textContent).toMatch(/1d10 de dano/);
     fireEvent.click(within(magia).getByRole("button", { name: /^Raio de Fogo/ }));
     fireEvent.click(within(magia).getByRole("button", { name: "Abrir no Compêndio: Raio de Fogo" }));
-    expect(await screen.findByRole("heading", { name: "Raio de Fogo", level: 1 })).toBeTruthy();
+    const consulta = await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
+    expect(await within(consulta).findByRole("heading", { name: "Raio de Fogo", level: 1 })).toBeTruthy();
     expect(document.querySelectorAll(".flexlayout__tabset")).toHaveLength(1);
-    expect(screen.queryByTestId("ficha-guiada-leitura")).toBeNull();
-    fireEvent.click(screen.getByRole("button",{name:"Voltar na aba"}));
-    expect(await screen.findByTestId("ficha-guiada-leitura")).toBeTruthy();
-    // cada grupo mantém a sua aba selecionada: a ficha de um lado, a magia do outro (a visibilidade real é conferida no Playwright)
-    const selecionadas = [...document.querySelectorAll(".flexlayout__tab_button--selected .flexlayout__tab_button_content")].map(e => e.textContent?.replace(/\s*\(fixada\)$/, ""));
-    expect(selecionadas.sort()).toEqual(["Ficha"]);
+    fireEvent.keyDown(consulta, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Consulta do Compêndio" })).toBeNull();
+    expect(screen.getByTestId("ficha-guiada-leitura")).toBeTruthy();
   });
 });
 

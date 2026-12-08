@@ -34,6 +34,7 @@ import { registrarTitulo, tituloDe, useVersaoRegistros } from "./registrosStore"
 import { useRegistros } from "./RegistrosContext";
 import { Panel } from "./Panel";
 import { AbrirEmAbaContext, OrigemAbaContext } from "./abrirEmAba";
+import { MenuAgrupado } from "./MenuAgrupado";
 import { CartaHost } from "./compendio/ConsultaCarta";
 import { tituloPrevia, useVersaoTituloPrevia } from "./compendio/tituloPrevia";
 import { hasSavedLayout, loadLayout, saveLayout, type Scope } from "./persistence";
@@ -401,13 +402,19 @@ function Workspace({ userId }: { userId: string }) {
           onClick={e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.left, r.bottom); }}><ChevronsUpDown size={16} aria-hidden="true"/></button>}
       </div>
       <nav aria-label="Menu principal">
-        {(active || !mobile) && <NavItem spec={homeSpec} className={activeId === tabId(homeSpec) ? "nav-item selected" : "nav-item"} title="Início" onNavigate={openMenu} onMenu={showNavMenu}>
-          <HomeIcon size={19}/>{<span className={collapsed?"sr-only":undefined}>Início</span>}
-        </NavItem>}
-        {(mobile ? [campaignsHub, ...visibleSections(active?.role === "mestre")] : desktopSections(active?.role ?? null)).map(({ page, title, icon: Icon }) =>
-        <NavItem key={page} spec={{ kind: "secao", ref: page }} className={sectionId === `secao:${page}` ? "nav-item selected" : "nav-item"} title={title} onNavigate={openMenu} onMenu={showNavMenu}>
-          <Icon size={19}/>{<span className={collapsed?"sr-only":undefined}>{title}</span>}
-        </NavItem>)}
+        {(() => {
+          const inicio = (active || !mobile) && <NavItem spec={homeSpec} className={activeId === tabId(homeSpec) ? "nav-item selected" : "nav-item"} title="Início" onNavigate={openMenu} onMenu={showNavMenu}>
+            <HomeIcon size={19}/>{<span className={collapsed?"sr-only":undefined}>Início</span>}
+          </NavItem>;
+          const item = (spec: TabSpec, title: string, Icon: typeof HomeIcon, selecionado: boolean) =>
+            <NavItem key={tabId(spec)} spec={spec} className={selecionado ? "nav-item selected" : "nav-item"} title={title} onNavigate={openMenu} onMenu={showNavMenu}>
+              <Icon size={19}/>{<span className={collapsed?"sr-only":undefined}>{title}</span>}
+            </NavItem>;
+          if (!mobile && active) return <MenuAgrupado role={active.role} recolhido={collapsed} inicio={inicio} abrirPesquisa={() => openMenu({ kind: "secao", ref: "compendio" })}
+            item={i => item(i.spec, i.titulo, i.icone, activeId === tabId(i.spec) || sectionId === tabId(i.spec))}/>;
+          return <>{inicio}{(mobile ? [campaignsHub, ...visibleSections(active?.role === "mestre")] : desktopSections(active?.role ?? null)).map(({ page, title, icon }) =>
+            item({ kind: "secao", ref: page }, title, icon, sectionId === `secao:${page}`))}</>;
+        })()}
         <NavItem spec={{ kind: "conta", ref: "perfil" }} className={activeId === "conta:perfil" ? "nav-item account selected" : "nav-item account"} title="Conta" onNavigate={openMenu} onMenu={showNavMenu}>
           <UserRound size={19}/>{<span className={collapsed?"sr-only":undefined}>Conta</span>}
         </NavItem></nav>

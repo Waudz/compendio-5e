@@ -60,7 +60,7 @@ describe("menu principal", () => {
     await montar([mA]);
     const n = nomesMenu();
     expect(n).not.toContain("Campanhas");
-    for (const s of ["Personagens", "Iniciativa", "Encontros", "Compêndio", "Conta"]) expect(n).toContain(s);
+    for (const s of ["Personagens", "Iniciativa", "Encontros", "Bestiário", "Pesquisar", "Conta"]) expect(n).toContain(s);
     expect(sections.map(s => s.page)).not.toContain("campanhas");
   });
   it("celular: o funcionamento atual é preservado (Campanhas continua acessível na barra do celular)", async () => {
@@ -114,7 +114,7 @@ describe("seletor de campanha", () => {
   });
   it("alterações não salvas protegem a troca: Cancelar mantém a campanha e o texto; Descartar troca", async () => {
     await montar([mA, mB], "ca");
-    fireEvent.click(within(menu()).getByRole("button", { name: "Compêndio" })); fireEvent.click(screen.getByRole("button", { name: "abrir rascunho" }));
+    fireEvent.click(within(menu()).getByRole("button", { name: "Pesquisar" })); fireEvent.click(screen.getByRole("button", { name: "abrir rascunho" }));
     fireEvent.change(await screen.findByLabelText("Texto d1"), { target: { value: "importante" } });
     abrirSeletor(); escolher("Mesa da Lua");
     const dlg = await screen.findByRole("alertdialog");

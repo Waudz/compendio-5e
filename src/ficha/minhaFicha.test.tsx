@@ -28,7 +28,7 @@ it("abre o personagem ativo, troca dentro da ficha e lembra depois de reabrir", 
   const dados = [pc("p1", "Lydia", "2026-02-01T00:00:00Z"), pc("p2", "Torin", "2026-03-01T00:00:00Z")];
   await montar(dados); await abrirFicha();
   await nome("Torin");
-  expect(within(screen.getByRole("navigation", { name: "Menu principal" })).queryByRole("button", { name: "Personagens" })).toBeNull();
+  expect(within(screen.getByRole("navigation", { name: "Menu principal" })).queryByRole("button", { name: "Personagens" })).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Personagem ativo"), { target: { value: "p1" } });
   await nome("Lydia");
   cleanup(); await montar(dados); await abrirFicha();

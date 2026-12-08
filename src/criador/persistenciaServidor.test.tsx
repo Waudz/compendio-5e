@@ -445,7 +445,7 @@ describe("Acesso autorizado: abas restauradas, sessão e dispositivo", () => {
         if (user.id === me.id) fireEvent.click(nav.getByRole("button", { name: "Ficha" }));
         else {
           // Mesmo pedido de ficha, resolvido pelo contrato autorizado.
-          fireEvent.click(nav.getByRole("button", { name: "Compêndio" }));
+          fireEvent.click(nav.getByRole("button", { name: dispositivo === "mobile" ? "Compêndio" : "Pesquisar" }));
           fireEvent.click(await screen.findByRole("button", { name: /^Personagens / }));
           fireEvent.click(await screen.findByRole("button", { name: /^(O Escudo|Thorin)( |$)/ }));
           if (user.id === other.id) {
@@ -475,7 +475,7 @@ describe("Caminhos do dono no desktop",()=>{
   await criarPersonagem("Thorin");cleanup();await montar(me);
   if(caminho==="lista")await abrirPersonagens();
   if(caminho==="compêndio"){
-   fireEvent.click(menu().getByRole("button",{name:"Compêndio"}));
+   fireEvent.click(menu().getByRole("button",{name:"Pesquisar"}));
    fireEvent.click(await screen.findByRole("button",{name:/^Personagens /}));
    fireEvent.click(await screen.findByRole("button",{name:/^Thorin /}));
    // a origem não muda a consulta: o dono cai direto na ficha, com a aba Identidade

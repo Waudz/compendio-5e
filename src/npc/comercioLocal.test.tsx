@@ -43,7 +43,7 @@ describe("comércio pelo local", () => {
       ofertar, vender: async () => undefined, salvar: async () => c.id,
     };
     await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [{ role: "mestre", campaign }] }) } as unknown as CampaignApi });
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Compêndio" }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Pesquisar" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Locais / }));
     fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
     fireEvent.click(await screen.findByRole("button", { name: "Comércio de Julkoun" }));
@@ -84,7 +84,7 @@ describe("comércio pelo local", () => {
     await codex.link("ca", forja, julkoun, { kind: "located", label: "Local superior", inverse: "Contém" });
     const membership: Membership = { role: "mestre", campaign };
     await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Compêndio" }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Pesquisar" }));
     await screen.findByRole("heading", { name: "Compêndio" });
     fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
     fireEvent.change(await screen.findByRole("searchbox", { name: "Pesquisar qualquer local" }), { target: { value: "Forja" } });
@@ -132,7 +132,7 @@ describe("comércio pelo local", () => {
     expect((await codex.imagensDeItens!("ca", ["longsword"], [propria])).map(i => i.id).sort()).toEqual([padrao, propria].sort());
     const membership: Membership = { role: "mestre", campaign };
     await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Compêndio" }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Pesquisar" }));
     await screen.findByRole("heading", { name: "Compêndio" });
     fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
     fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));

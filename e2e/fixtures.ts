@@ -66,7 +66,8 @@ export async function navigate(page: Page, name: string) {
     await menu.getByRole('button', {name:label, exact:true}).click();
     await expect(menu).toBeHidden();
   } else {
-    await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name, exact: true }).click();
+    // No computador o menu vai direto às categorias; o índice com a pesquisa global é o item Pesquisar.
+    await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: name === 'Compêndio' ? 'Pesquisar' : name, exact: true }).click();
   }
 }
 

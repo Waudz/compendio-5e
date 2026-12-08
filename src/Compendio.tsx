@@ -103,7 +103,7 @@ export function CompendioPanel({
   );
 }
 
-const grupos = {
+export const grupos = {
   Campanha: [
     {
       id: "personagens",

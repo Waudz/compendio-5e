@@ -61,7 +61,7 @@ export async function renderApp(opts: { aventureiros?: FonteAventureiros; codex?
 /** Abre a lista de personagens pelo menu: "Personagens" (mestre) ou "Ficha" → "Gerenciar personagens" (jogador). */
 export async function abrirListaDePersonagens() {
   const menu = () => within(screen.getByRole("navigation", { name: "Menu principal" }));
-  const item = await waitFor(() => menu().queryByRole("button", { name: "Personagens" }) ?? menu().getByRole("button", { name: "Ficha" }));
+  const item = await waitFor(() => menu().queryByRole("button", { name: "Ficha" }) ?? menu().getByRole("button", { name: "Personagens" }));
   const doJogador = item.textContent === "Ficha";
   fireEvent.click(item);
   if (doJogador && !screen.queryByRole("dialog", { name: "Gerenciar personagens" })) fireEvent.click(await screen.findByRole("button", { name: "Gerenciar personagens" }));

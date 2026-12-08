@@ -62,7 +62,7 @@ async function mount(role: "mestre" | "jogador", codex: CodexApi = api(), aventu
   fireEvent.click(
     within(
       screen.getByRole("navigation", { name: "Menu principal" }),
-    ).getByRole("button", { name: "Compêndio" }),
+    ).getByRole("button", { name: "Pesquisar" }),
   );
   await screen.findByRole("heading", { name: "Compêndio" });
   return codex;
@@ -242,7 +242,7 @@ describe("Compêndio unificado", () => {
     fireEvent.click(screen.getByRole('button',{name:'Abrir menu global'}));
     fireEvent.click(screen.getByRole('button',{name:/^(Ver como jogador|Voltar à visão de mestre)$/}));
     await waitFor(()=>expect(screen.queryByRole('dialog',{name:'Menu de navegação'})).toBeNull());
-    fireEvent.click(within(screen.getByRole('navigation',{name:'Menu principal'})).getByRole('button',{name:'Compêndio'}));
+    fireEvent.click(within(screen.getByRole('navigation',{name:'Menu principal'})).getByRole('button',{name:'Pesquisar'}));
     fireEvent.click(await screen.findByRole('button',{name:'Campanha'}));
   };
   const abrirRegistro = async (portalNome: string, nome: string) => {
@@ -375,7 +375,7 @@ describe("Compêndio unificado", () => {
     expect(screen.queryByRole("button", { name: /^Mira / })).toBeNull();
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
     await alternarPrevia();
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Compêndio" }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Pesquisar" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Personagens / }));
     expect(screen.queryByRole("combobox", { name: "Filtrar por conhecimento dos jogadores" })).toBeNull();
     await alternarPrevia();
