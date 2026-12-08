@@ -43,7 +43,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   const temRecipientes = originais.some(l => deRecipiente(l));
   const itens = originais.filter(l => !l.moeda), moedas = originais.filter(l => l.moeda);
   const [emLote, setEmLote] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
-  const [partes, setPartes] = useState<Parte[]>(() => itens.map(l => ({ id: novoId(), linhaId: l.id, quantidade: 1, destino: "" })));
+  const [partes, setPartes] = useState<Parte[]>(() => itens.map(l => ({ id: novoId(), linhaId: l.id, quantidade: restante(l), destino: "" })));
   const [opcoes, setOpcoes] = useState<Record<string, Opcoes>>({});
   const [dividir, setDividir] = useState(true), [escolhidos, setEscolhidos] = useState<string[] | null>(null), [manuais, setManuais] = useState<Record<string, Record<string, number>>>({});
   // sem escolha do mestre, todos recebem: a lista de personagens chega depois que a janela abre
@@ -116,18 +116,24 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
         <div className="mov-tabela dist" role="table" aria-label="Itens a distribuir">
           <div className="mov-cabeca" role="row"><span role="columnheader">Item</span><span role="columnheader">Quantidade</span><span role="columnheader">Destinatário</span><span role="columnheader" className="sr-only">Ações</span></div>
           <div className="mov-corpo">{partes.map(p => {
-            const l = linhaDe(p.linhaId), m = linhasMov[l.id], dividivel = !l.descobertaId && restante(l) - usado(l.id) > 0;
-            return <div key={p.id} className="mov-linha" role="row">
+            const l = linhaDe(p.linhaId), m = linhasMov[l.id];
+            const primeira = partes.find(x => x.linhaId === l.id)?.id === p.id;
+            const livre = restante(l) - usado(l.id);
+            const dividivel = !l.descobertaId && (livre > 0 || p.quantidade > 1);
+            return <div key={p.id} className="dist-linha-com-opcoes"><div className="mov-linha" role="row">
               <span className="mov-nome" role="cell">{m.imagem}<span><strong title={m.nome}>{m.nome}</strong><small>{restante(l)} {restante(l) === 1 ? "disponível" : "disponíveis"} {origemDe ? `· ${origemDe(l)}` : "na origem"}</small></span></span>
               <span className="mov-celula mov-qtd" role="cell"><Passo valor={p.quantidade} min={1} max={teto(p)} rotulo={`Quantidade de ${m.nome}`} onChange={n => mudar(p.id, { quantidade: n })}/></span>
               <span className="dist-destino" role="cell">{alvos(p.destino, v => mudar(p.id, { destino: v }), `Destinatário de ${m.nome}`)}</span>
               <span className="mov-remover dist-acoes" role="cell">
-                {dividivel && <button type="button" className="mov-x" aria-label={`Dividir ${m.nome} entre destinatários`} title="Dividir entre destinatários" onClick={() => setPartes(ps => { const k = ps.findIndex(x => x.id === p.id); return [...ps.slice(0, k + 1), { id: novoId(), linhaId: l.id, quantidade: 1, destino: "" }, ...ps.slice(k + 1)]; })}><Split size={15} aria-hidden="true"/></button>}
+                {<button disabled={!dividivel} type="button" className="mov-x" aria-label={`Dividir ${m.nome} entre destinatários`} title="Dividir entre destinatários" onClick={() => setPartes(ps => { const k = ps.findIndex(x => x.id === p.id); return [...ps.slice(0, k), { ...p, quantidade: p.quantidade - (livre > 0 ? 0 : 1) }, { id: novoId(), linhaId: l.id, quantidade: 1, destino: "" }, ...ps.slice(k + 1)]; })}><Split size={15} aria-hidden="true"/></button>}
                 <button type="button" className="mov-x" aria-label={`Retirar ${m.nome} da operação`} title="Retirar da operação" onClick={() => setPartes(ps => ps.filter(x => x.id !== p.id))}><X size={15} aria-hidden="true"/></button></span>
+            </div>
+              {primeira && !deRecipiente(l) && <OpcoesDaLinha linha={l} nome={nomeDe(l)} quantidade={p.quantidade}
+                onOpcoes={(id, o) => setOpcoes(a => JSON.stringify(a[id]) === JSON.stringify(o) ? a : { ...a, [id]: o })}/>}
             </div>;
           })}</div>
         </div>
-        {itens.map(l => !deRecipiente(l) && partes.some(p => p.linhaId === l.id) && <OpcoesDaLinha key={l.id} linha={l} nome={nomeDe(l)} quantidade={partes.find(p => p.linhaId === l.id)!.quantidade} onOpcoes={(id, o) => setOpcoes(a => (JSON.stringify(a[id]) === JSON.stringify(o) ? a : { ...a, [id]: o }))}/>)}
+
       </>}
       {moedas.length > 0 && <section className="dist-moedas" aria-label="Moedas">
         <h3>Moedas <span>{moedas.map(l => `${restante(l)} ${SIGLA[l.moeda!]}${origemDe ? ` de ${origemDe(l)}` : ""}`).join(" · ")}</span></h3>

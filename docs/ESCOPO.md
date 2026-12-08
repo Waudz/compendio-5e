@@ -20,6 +20,12 @@ A lista de encontros usa linhas com nome, estado e contexto. A página individua
 
 A obtenção usa campos opcionais do JSON privado do encontro e é filtrada na interface. Nenhuma migração nova foi necessária para a persistência destes campos. As migrações comerciais 0044–0046 seguem pendentes no ambiente hospedado.
 
+## Finalização dos encontros (08/12/2026)
+
+A seleção de criaturas abre obtenção coletiva, com uma entrada por criatura derrotada, prévia cumulativa e gravação em lote. A mesma seleção distribui os itens liberados, preservando a origem. A edição coletiva reaproveita os itens idênticos dos selecionados e preserva seus IDs. A ficha de instância abre PV e CA do encontro e permite consultar a base no Bestiário. A distribuição começa com a quantidade disponível e coloca as opções avançadas junto da linha.
+
+Pendências incluem proteção adicional de CD no servidor, ativação e conversão das migrações comerciais, vínculo direto de inventário de local ao encontro e validação com a conta real de jogador.
+
 ## Regra permanente: preservação de dados (07/12/2026)
 
 O Compêndio é usado em campanhas reais. Vale para toda alteração futura:

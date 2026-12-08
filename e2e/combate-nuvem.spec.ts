@@ -179,3 +179,26 @@ test('cria e reabre um recipiente persistente sem exigir local cadastrado', asyn
   await encontro.getByRole('button', { name: 'Abrir inventário de Caixa do acampamento' }).click();
   await expect(ouro).toHaveValue('12');
 });
+
+test('ficha de criatura conserva os atributos da instância personalizada', async ({ page }, info) => {
+  await abrir(page);
+  await navigate(page, 'Encontros');
+  const encontro = await criarEncontro(page, 'Ninho de teste');
+  await encontro.getByRole('button', { name: 'Adicionar criatura', exact: true }).click();
+  const adicionar = page.getByRole('dialog', { name: 'Adicionar criatura', exact: true });
+  await adicionar.getByLabel('Buscar monstro').fill('aranha gigante');
+  await adicionar.getByRole('button', { name: 'Adicionar Aranha Gigante do Bestiário', exact: true }).click();
+  await encontro.getByRole('button', { name: 'Ações de Aranha Gigante', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Editar criatura', exact: true }).click();
+  const editar = page.getByRole('dialog', { name: 'Editar criatura Aranha Gigante', exact: true });
+  await editar.getByLabel('Nome', { exact: true }).fill('Aranha Matriarca');
+  await editar.getByLabel('PV', { exact: true }).fill('85');
+  await editar.getByLabel('CA', { exact: true }).fill('15');
+  await editar.getByRole('button', { name: 'Salvar criatura', exact: true }).click();
+  await encontro.getByRole('button', { name: 'Abrir ficha completa de Aranha Matriarca', exact: true }).click();
+  const ficha = page.getByRole('dialog', { name: 'Ficha de Aranha Matriarca', exact: true });
+  await expect(ficha.getByText('85/85', { exact: true })).toBeVisible();
+  await expect(ficha.getByText('15', { exact: true })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.screenshot({ path: info.outputPath('ficha-da-matriarca.png') });
+});

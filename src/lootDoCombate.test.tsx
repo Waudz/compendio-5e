@@ -187,3 +187,38 @@ it("seleciona o recipiente vinculado e o tesouro geral na mesma distribuição d
     expect.objectContaining({ origemPersistente: expect.objectContaining({ id: bauId, moeda: "gp" }), destino: "darius" }),
   ]) });
 });
+
+it("registra 18 e 16 em um lote e abre a distribuição apenas das instâncias derrotadas", () => {
+  const materiais = [
+    { id: "presas", nome: "Presas", quantidade: 2, cd: 15 },
+    { id: "quitina", nome: "Quitina", quantidade: 2, cd: 15 },
+    { id: "seda", nome: "Seda", quantidade: 2, cd: 18 },
+    { id: "glandula", nome: "Glândula", quantidade: 1, cd: 20 },
+  ];
+  const original: Encontro = { id: "floresta", nome: "Floresta", participantes: [1, 2, 3, 4].map(n => ({
+    id: `a${n}`, nome: `Aranha ${n}`, quantidade: 1, pv: 26, loot: materiais,
+  })) };
+  const inicial = marcarEnviado(original, original);
+  let enc: Encontro = { ...inicial, atual: { ...inicial.atual!, criaturas: inicial.atual!.criaturas.map((c, i) =>
+    i < 2 ? { ...c, pv: 0, situacao: "derrotada" } : c) } };
+  const noop = () => {};
+  const tela = () => <EncontroPagina enc={enc} coleta={coleta}
+    salvar={e => { enc = e; vista.rerender(tela()); }} voltar={noop} enviar={noop} sincronizar={noop} duplicarAtual={noop} duplicar={noop} excluir={noop}/>;
+  const vista = render(tela());
+  fireEvent.click(screen.getByRole("button", { name: "Selecionar criaturas" }));
+  fireEvent.click(screen.getByRole("button", { name: "Selecionar todos" }));
+  fireEvent.click(screen.getByRole("button", { name: "Obter materiais (2)" }));
+  const janela = within(screen.getByRole("dialog", { name: "Obter materiais" }));
+  fireEvent.change(janela.getByLabelText("Resultado de Aranha 1"), { target: { value: "18" } });
+  fireEvent.change(janela.getByLabelText("Resultado de Aranha 2"), { target: { value: "16" } });
+  expect(janela.getByText("4× Presas")).toBeTruthy();
+  expect(janela.getByText("4× Quitina")).toBeTruthy();
+  expect(janela.getByText("2× Seda")).toBeTruthy();
+  fireEvent.click(janela.getByRole("button", { name: "Registrar resultados" }));
+  expect(enc.atual?.criaturas.map(c => c.resultadosObtencao)).toEqual([[18], [16], undefined, undefined]);
+  expect(screen.queryByRole("button", { name: /Obter materiais/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Distribuir tesouro das selecionadas" }));
+  const distribuir = within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));
+  expect(distribuir.getAllByRole("row", { name: /2 disponíveis/ })).toHaveLength(5);
+  expect(distribuir.queryByText(/Glândula|Aranha 3|Aranha 4/)).toBeNull();
+});

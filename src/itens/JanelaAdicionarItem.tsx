@@ -37,13 +37,14 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
     } catch { setErro(true); }
     finally { setOcupado(false); }
   };
-  return <><Modal titulo={titulo} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={620}
+  return <><Modal titulo={titulo} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={880}
     acoes={<button type="button" className="btn-primary" disabled={ocupado || !itens.length || itens.some(i => precisaDeBase(i.itemId, i.baseItemId))}
       onClick={() => void confirmar()}>Adicionar selecionados ({itens.length})</button>}>
     <fieldset disabled={ocupado} className="selecao-inventario">
       <PesquisaDeItens rotulo="Adicionar item ou documento" nomeDoCampo={nomeDoCampo} autoFocus={!window.matchMedia?.("(max-width:700px)").matches}
         permitido={() => true} documentos={documentos} rotuloDoBotao={n => `Selecionar ${n}`} onAdicionar={incluir} onDocumento={onDocumento}
         onCriarItem={active?.role === "mestre" && api?.saveDefinition ? criar : undefined}/>
+      <section className="selecao-inventario-painel" aria-label="Itens selecionados"><h3>Selecionados ({itens.length})</h3>
       {!!itens.length && <ul className="mov-tabela itens-selecionados" aria-label="Itens selecionados">
         {itens.map(i => <li key={i.itemId}>
           <div className="mov-linha">
@@ -59,6 +60,7 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
           {precisaDeBase(i.itemId) && <SeletorBase itemId={i.itemId} valor={i.baseItemId ?? ""} rotulo={`Base de ${i.nome}`} onChange={baseItemId => ajustar(i.itemId, { baseItemId })}/>}
         </li>)}
       </ul>}
+      </section>
       {erro && <p role="alert">Não foi possível salvar os itens. A seleção continua disponível.</p>}
     </fieldset>
   </Modal>

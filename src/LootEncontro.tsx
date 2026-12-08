@@ -16,7 +16,7 @@ import { JanelaDistribuicao } from "./itens/Distribuicao";
 import { BarraDeSelecao, useSelecaoDe } from "./ui/SelecaoMultipla";
 import { ROTULO_MOEDA, OBTENCAO_PADRAO, ajustarDistribuicao, estadoObtencao, podeDistribuirLoot, registrarEntrega, registrarObtencao, situacaoDaEntrega, restante, type ItemLoot, type LinhaLoot } from "./loot";
 
-function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onEditar, narrativa }: { narrativa?: boolean; onEditar?: () => void; l: LinhaLoot; enc: Encontro; salvar: (e: Encontro) => void; /** Com os encontros na campanha, "Distribuir" entrega de verdade. */ entrega: boolean; marcado: boolean; onAlternar?: () => void; onDistribuir: () => void }) {
+function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onEditar, narrativa, selecaoApenas }: { selecaoApenas?: boolean; narrativa?: boolean; onEditar?: () => void; l: LinhaLoot; enc: Encontro; salvar: (e: Encontro) => void; /** Com os encontros na campanha, "Distribuir" entrega de verdade. */ entrega: boolean; marcado: boolean; onAlternar?: () => void; onDistribuir: () => void }) {
   const [qtd, setQtd] = useState("1");
   const falta = restante(l), n = Math.min(Number(qtd), falta), situacao = situacaoDaEntrega(l), nome = l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome, desfazivel = l.distribuida - (l.entregue ?? 0);
   const podeEntregar = podeDistribuirLoot(enc, l, narrativa);
@@ -31,7 +31,7 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
   return <LinhaDeInventario nome={nome} imagem={<ImagemDoTesouro linha={l}/>} acoes={acoes}
     selecao={onAlternar ? { marcado, onAlternar } : undefined}
     controles={<>
-      {podeEntregar && entrega && <button type="button" className="btn-secondary" aria-label={`Distribuir ${nome}`} onClick={onDistribuir}>Distribuir</button>}
+      {!selecaoApenas && podeEntregar && entrega && <button type="button" className="btn-secondary" aria-label={`Distribuir ${nome}`} onClick={onDistribuir}>Distribuir</button>}
       {podeEntregar && !entrega && !l.descobertaId && <>
         {l.quantidade > 1 && <Quantidade valor={qtd} onChange={setQtd} max={falta} rotulo={`Quantidade a mover de ${nome}`}/>}
         <button type="button" className="btn-secondary" onClick={() => salvar(registrarEntrega(enc, l.id, n))} aria-label={`Distribuir ${nome}`}>Distribuir</button>
@@ -47,7 +47,7 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
 /** Andamento do loot, agrupado por origem. Cada grupo é recolhível; grupos resolvidos começam fechados. */
 type ConfiguracaoDeTesouro = { permiteCD?: boolean; itens: readonly ItemLoot[]; rotulo: string; editar: (itens: ItemLoot[]) => void };
 
-export function AndamentoLoot({ enc, salvar, coleta, filtro, semTitulo, distribuirOrigem, configuracao, narrativa = false }: { narrativa?: boolean; configuracao?: ConfiguracaoDeTesouro; distribuirOrigem?: string; enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta; /** Mostra só as linhas que passam; o encontro inteiro continua sendo o que se salva. */ filtro?: (l: LinhaLoot) => boolean; /** Já está dentro da origem (criatura, tesouro geral, recipiente). */ semTitulo?: boolean }) {
+export function AndamentoLoot({ enc, salvar, coleta, filtro, semTitulo, distribuirOrigem, configuracao, narrativa = false, selecaoApenas = false }: { selecaoApenas?: boolean; narrativa?: boolean; configuracao?: ConfiguracaoDeTesouro; distribuirOrigem?: string; enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta; /** Mostra só as linhas que passam; o encontro inteiro continua sendo o que se salva. */ filtro?: (l: LinhaLoot) => boolean; /** Já está dentro da origem (criatura, tesouro geral, recipiente). */ semTitulo?: boolean }) {
   const linhas = (enc.atual?.loot ?? []).filter(l => !filtro || filtro(l));
   const disponiveis = linhas.filter(l => podeDistribuirLoot(enc, l, narrativa));
   const entrega = useEntregaDeLoot(coleta), sel = useSelecaoDe(entrega ? disponiveis.map(l => l.id) : []), [distribuindo, setDistribuindo] = useState<string[]>();
@@ -64,13 +64,11 @@ export function AndamentoLoot({ enc, salvar, coleta, filtro, semTitulo, distribu
   if (!grupos.size) return configuracao ? <LootEditor permiteCD={configuracao.permiteCD} rotulo={configuracao.rotulo} itens={configuracao.itens} onChange={configuracao.editar}/> : null;
   return <div className="loot-andamento" role="group" aria-label={semTitulo ? "Itens e moedas" : "Tesouro"}>
     {distribuirOrigem && entrega && disponiveis.length > 0 && <button type="button" className="btn-secondary"
-      aria-label={`Distribuir tesouro de ${distribuirOrigem}`} onClick={() => setDistribuindo(disponiveis.map(l => l.id))}>Distribuir tesouro</button>}
-    {!semTitulo && entrega && <BarraDeSelecao selecao={sel} acoes={<>
-      <button type="button" className="btn-primary" onClick={() => setDistribuindo([...sel.marcados])}>Distribuir</button>
-    </>}/>}
+      aria-label={`Distribuir tesouro de ${distribuirOrigem}`} disabled={sel.ativa && !sel.n} onClick={() => setDistribuindo(sel.ativa ? sel.marcados : disponiveis.map(l => l.id))}>{sel.ativa ? `Distribuir selecionados (${sel.n})` : "Distribuir tesouro"}</button>}
+    {(!semTitulo || selecaoApenas) && entrega && <BarraDeSelecao selecao={sel} acoes={!selecaoApenas ? <button type="button" className="btn-primary" onClick={() => setDistribuindo([...sel.marcados])}>Distribuir</button> : undefined}/>}
     {[...grupos.entries()].map(([k, g]) => <section key={k} className="loot-grupo">
       {!semTitulo && <h4>{g.titulo} <small className="muted">({g.linhas.filter(l => restante(l) <= 0).length}/{g.linhas.length} distribuídos)</small></h4>}
-      <ul className="ficha-itens lista tesouro-itens">{g.linhas.map(l => <Linha key={l.id} l={l} enc={enc} salvar={salvar} entrega={entrega} narrativa={narrativa} marcado={sel.marcado(l.id)} onAlternar={sel.ativa && disponiveis.includes(l) ? () => sel.alternar(l.id) : undefined} onDistribuir={() => setDistribuindo([l.id])} onEditar={configuracao?.itens.some(i => i.id === l.lootId) ? () => setEditando(l.lootId) : undefined}/>)}</ul>
+      <ul className="ficha-itens lista tesouro-itens">{g.linhas.map(l => <Linha key={l.id} l={l} enc={enc} salvar={salvar} entrega={entrega} narrativa={narrativa} selecaoApenas={selecaoApenas} marcado={sel.marcado(l.id)} onAlternar={sel.ativa && disponiveis.includes(l) ? () => sel.alternar(l.id) : undefined} onDistribuir={() => setDistribuindo([l.id])} onEditar={configuracao?.itens.some(i => i.id === l.lootId) ? () => setEditando(l.lootId) : undefined}/>)}</ul>
     </section>)}
     {configuracao && <LootEditor permiteCD={configuracao.permiteCD} rotulo={configuracao.rotulo} itens={configuracao.itens} onChange={configuracao.editar} modo="adicionar"/>}
     {configuracao && alvo && <Modal titulo={`Editar ${alvo.nome}`} onFechar={() => setEditando(undefined)} largura={520}>
@@ -152,7 +150,7 @@ export function LootDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta, o
       </>}
       {criatura?.situacao === "viva" && <label className="mov-pagar"><input type="checkbox" checked={narrativa} onChange={e => setNarrativa(e.target.checked)}/> Permitir entrega narrativa desta criatura</label>}
     </div>
-    <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} filtro={doCorpo} semTitulo narrativa={narrativa} distribuirOrigem={nome}
+    <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} filtro={doCorpo} semTitulo selecaoApenas narrativa={narrativa} distribuirOrigem={nome}
       configuracao={!npcId && participante ? { itens: atuais, rotulo: `loot de ${nome}`, editar, permiteCD: true } : undefined}/>
   </Modal>;
 }

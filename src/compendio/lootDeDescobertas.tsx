@@ -66,8 +66,8 @@ export function useOpcoesDeEntrega(linha: LinhaLoot, nome: string, quantidade: n
     : semNome ? { nome: aparente, ...(descricao.trim() ? { descricao: descricao.trim() } : {}), ...(item?.peso != null ? { peso: item.peso } : {}) } : null;
   const envio: Mascara | null = imagemId && !linha.descobertaId ? { ...(mask ?? { nome: '', identificado: true }), imageId: imagemId } : mask;
   const tem = doCatalogo || magico || !!item;
-  const painel = tem ? <details className="entrega-secao dist-opcoes" open={faltaBase || semNome || undefined}>
-    <summary>Opções de entrega: {nome}{faltaBase ? ' (escolha a base)' : semNome ? ' (não identificado)' : ''}</summary>
+  const painel = tem ? <details className="entrega-secao dist-opcoes" open={faltaBase || undefined}>
+    <summary aria-label={`Opções de entrega: ${nome}`}>Opções de entrega{faltaBase ? ' (escolha a base)' : semNome ? ' (não identificado)' : ''}</summary>
     <div className="entrega-loot">
       {doCatalogo && !preparada && <SeletorBase itemId={linha.itemId!} valor={escolhida} onChange={setBase} rotulo={`Base de ${nome}`} vazio="Base…"/>}
       {magico && <Identificacao oculto={semNome} onChange={setEscolha} nome={nome}/>}

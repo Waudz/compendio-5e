@@ -97,3 +97,10 @@
 
 .selecao-inventario { border:0; padding:0; margin:0; min-inline-size:0; }
 .itens-selecionados { list-style:none; padding:0; }
+
+.selecao-inventario-painel { padding: .65rem; border-radius: .45rem; background: var(--bg); min-width: 0; }
+.selecao-inventario-painel h3 { margin: 0 0 .45rem; font-size: 1rem; }
+@media (min-width: 760px) {
+  .selecao-inventario { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .8rem; align-items: start; }
+}
+.dist-linha-com-opcoes > .dist-opcoes { margin: 0 0 .55rem .7rem; padding: .1rem .3rem; }
