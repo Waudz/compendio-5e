@@ -50,7 +50,12 @@ describe("comércio pelo local", () => {
   });
 
   it("a consulta do local mostra o comércio e o responsável para o mestre; recipiente sem NPC também funciona", async () => {
-    const { codex } = await preparar();
+    const { codex, forja } = await preparar();
+    const local = (title: string, type: string) => codex.save("ca", null, 0, { category: "location", systemId: "dnd5e-2014", title, description: [], fields: { type }, secret: "" });
+    const costa = await local("Costa da Espada", "Região");
+    const julkoun = await local("Julkoun", "Vila");
+    await codex.link("ca", julkoun, costa, { kind: "located", label: "Local superior", inverse: "Contém" });
+    await codex.link("ca", forja, julkoun, { kind: "located", label: "Local superior", inverse: "Contém" });
     const membership: Membership = { role: "mestre", campaign };
     await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
     fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Compêndio" }));
@@ -58,6 +63,10 @@ describe("comércio pelo local", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
     fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
     await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
+    const caminho = within(await screen.findByRole("navigation", { name: "Hierarquia de locais" }));
+    expect(await caminho.findByRole("button", { name: "Costa da Espada" })).toBeTruthy();
+    expect(caminho.getByRole("button", { name: "Julkoun" })).toBeTruthy();
+    expect(caminho.getByText("Forja de Julkoun").getAttribute("aria-current")).toBe("page");
     // o comércio aparece na própria janela de consulta do local, como cartão clicável (sem seções para expandir)
     const comercios = within(await screen.findByRole("region", { name: "Comércios" }));
     expect(await comercios.findByText("Estoque da forja")).toBeTruthy();

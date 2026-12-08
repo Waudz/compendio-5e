@@ -66,6 +66,22 @@ test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo 
  await novoRec.getByLabel('Nome',{exact:true}).fill('Baú da forja');await novoRec.getByRole('button',{name:'Salvar',exact:true}).click();
  await expect(recipientes.getByRole('button',{name:'Abrir Baú da forja',exact:true})).toBeVisible();
  await expect(recipientes.getByText(/NPC:/)).toHaveCount(0);
+ await recipientes.getByRole('button',{name:'Abrir Baú da forja',exact:true}).click();
+ const bau=page.getByRole('dialog',{name:'Baú da forja',exact:true});
+ await bau.getByRole('button',{name:'Adicionar item',exact:true}).click();
+ const seletor=page.getByRole('dialog',{name:'Adicionar item a Baú da forja',exact:true});
+ await seletor.getByLabel('Adicionar item a Baú da forja').fill('Chave de Julkoun');
+ await seletor.getByRole('button',{name:'Criar item personalizado'}).click();
+ const editor=page.getByRole('dialog',{name:'Criar item personalizado'});
+ await expect(editor.getByLabel('Nome',{exact:true})).toHaveValue('Chave de Julkoun');
+ await editor.getByRole('button',{name:'Salvar',exact:true}).click();
+ await expect(editor).toBeHidden();
+ await expect(seletor.getByRole('list',{name:'Itens selecionados'})).toContainText('Chave de Julkoun');
+ await expectNoHorizontalOverflow(page);
+ await info.attach('seletor-item-personalizado',{body:await page.screenshot(),contentType:'image/png'});
+ await seletor.getByRole('button',{name:'Adicionar selecionados (1)',exact:true}).click();
+ await expect(bau.getByText('Chave de Julkoun',{exact:true})).toBeVisible();
+ await bau.getByRole('button',{name:'Fechar',exact:true}).click();
  // o NPC lê o mesmo comércio (uma só loja, direto nas mercadorias)
  await abrirRegistro(page,'Personagens','Gundren');
  await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Comércio',exact:true}).click();

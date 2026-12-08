@@ -1,6 +1,9 @@
 /** Seleção de itens e documentos compartilhada por NPCs e armazenamentos. */
 import { useState } from "react";
-import type { Documento } from "../compendio/conhecimento";
+import { useCampaigns } from "../CampaignsContext";
+import { EditorDefinicao, definicaoEmBranco } from "../compendio/EditorDefinicao";
+import { useCodexApi, type Documento } from "../compendio/conhecimento";
+import type { Definicao } from "../compendio/definicoes";
 import { Modal } from "../ui/Modal";
 import { ImagemDoExemplar } from "./ImagemDoExemplar";
 import { Passo } from "./Movimentacao";
@@ -14,6 +17,13 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
   titulo?: string; nomeDoCampo?: string; documentos?: Documento[]; onAdicionar: (itens: ItemParaAdicionar[]) => Promise<boolean>;
   onDocumento?: (d: Documento) => void; onFechar: () => void;
 }) {
+  const { active } = useCampaigns();
+  const api = useCodexApi();
+  const [novo, setNovo] = useState<Definicao>();
+  const criar = (nome: string) => {
+    const branco = definicaoEmBranco("item");
+    if (branco.kind === "item") setNovo({ ...branco, nome, item: { ...branco.item, nome } });
+  };
   const [itens, setItens] = useState<ItemParaAdicionar[]>([]), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(false);
   const incluir = (itemId: string, nome: string) => setItens(atuais => atuais.some(i => i.itemId === itemId)
     ? atuais : [...atuais, { itemId, nome, quantity: 1, baseItemId: baseDoItem(itemId) }]);
@@ -27,12 +37,13 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
     } catch { setErro(true); }
     finally { setOcupado(false); }
   };
-  return <Modal titulo={titulo} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={620}
+  return <><Modal titulo={titulo} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={620}
     acoes={<button type="button" className="btn-primary" disabled={ocupado || !itens.length || itens.some(i => precisaDeBase(i.itemId, i.baseItemId))}
       onClick={() => void confirmar()}>Adicionar selecionados ({itens.length})</button>}>
     <fieldset disabled={ocupado} className="selecao-inventario">
       <PesquisaDeItens rotulo="Adicionar item ou documento" nomeDoCampo={nomeDoCampo} autoFocus={!window.matchMedia?.("(max-width:700px)").matches}
-        permitido={() => true} documentos={documentos} rotuloDoBotao={n => `Selecionar ${n}`} onAdicionar={incluir} onDocumento={onDocumento}/>
+        permitido={() => true} documentos={documentos} rotuloDoBotao={n => `Selecionar ${n}`} onAdicionar={incluir} onDocumento={onDocumento}
+        onCriarItem={active?.role === "mestre" && api?.saveDefinition ? criar : undefined}/>
       {!!itens.length && <ul className="mov-tabela itens-selecionados" aria-label="Itens selecionados">
         {itens.map(i => <li key={i.itemId}>
           <div className="mov-linha">
@@ -45,5 +56,8 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
       </ul>}
       {erro && <p role="alert">Não foi possível salvar os itens. A seleção continua disponível.</p>}
     </fieldset>
-  </Modal>;
+  </Modal>
+    {novo && <EditorDefinicao inicial={novo} titulo="Criar item personalizado" onFechar={() => setNovo(undefined)}
+      onSalvo={(id, _registro, definicao) => { incluir(id, definicao.nome); setNovo(undefined); }}/>}
+  </>;
 }

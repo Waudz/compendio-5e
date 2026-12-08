@@ -70,6 +70,46 @@ export function ImagemRegistro({ entry, tamanho, ampliar }: { entry: Conheciment
 const LINHA: Record<string, string[]> = { npc: ['race'], monster: ['classification'], location: ['type', 'region'], organization: ['type'], discovery: ['type'], item: ['type'] };
 const PAPEIS: readonly Papel[] = ['author', 'recipient', 'creator'];
 
+function superiores(links: CodexLink[]) {
+  return [...new Map(links.filter(l => l.kind === 'located' && l.outgoing && l.category === 'location')
+    .map(l => [l.targetId, l])).values()];
+}
+
+function CaminhoDoLocal({ entry, pai, revisao, onAbrir }: { entry: Conhecimento; pai: CodexLink; revisao: Conhecimento[]; onAbrir: (s: TabSpec) => void }) {
+  const api = useCodexApi(), { active } = useCampaigns();
+  const cid = active?.campaign.id;
+  const [caminho, setCaminho] = useState<{ api: typeof api; links: CodexLink[] }>();
+  const ancestrais = caminho?.api === api ? caminho.links : [];
+
+  useEffect(() => {
+    if (!api || !cid) return;
+    let vigente = true;
+    const buscar = async () => {
+      const vistos = new Set([entry.id, pai.targetId]);
+      const caminho: CodexLink[] = [];
+      let atual = pai.targetId;
+      while (vigente) {
+        const acima = superiores(await api.links(cid, atual));
+        if (!vigente || acima.length !== 1 || vistos.has(acima[0].targetId)) break;
+        caminho.unshift(acima[0]);
+        atual = acima[0].targetId;
+        vistos.add(atual);
+      }
+      return caminho;
+    };
+    void buscar().then(caminho => { if (vigente) setCaminho({ api, links: caminho }); }, () => { if (vigente) setCaminho(undefined); });
+    return () => { vigente = false; };
+  }, [api, cid, entry.id, pai.targetId, revisao]);
+
+  return <nav aria-label="Hierarquia de locais" className="cd-caminho-local">
+    {[...ancestrais, pai].map(l => <Fragment key={l.targetId}>
+      <BotaoReferencia spec={registroSpec(l.targetId, l.title)} onAbrir={onAbrir}>{l.title}</BotaoReferencia>
+      <span aria-hidden="true">›</span>
+    </Fragment>)}
+    <span aria-current="page">{entry.title}</span>
+  </nav>;
+}
+
 export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links, rows, trilha, topo, acoes, privado, complemento, estado, onOpenContent }: {
   complemento?: ReactNode;
   /** Estado de conhecimento (só o mestre), logo abaixo do cabeçalho. */ estado?: ReactNode;
@@ -87,6 +127,9 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const campo = (id: string) => campos.find(f => f.id === id);
   const valor = (id: string) => (campo(id) ? entry.fields?.[id]?.trim() : '') || '';
   const { vagas } = separarVinculos(entry.category, links);
+  const pais = entry.category === 'location' ? superiores(links) : [];
+  const pai = pais.length === 1 ? pais[0] : undefined;
+  const { active } = useCampaigns();
   const { items } = useConhecimento();
   const capaDoRegistro = useCapaDoRegistro(entry);
   const noLinha = LINHA[entry.category] ?? [];
@@ -98,6 +141,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const fatos: Fato[] = [];
   const descobertaPropria = entry.category === 'discovery' || entry.category === 'item';
   for (const f of curtos) {
+    if (f.id === 'region' && pai) continue;
     // A relação não duplica o mesmo destino em um fato e na lista de relacionados.
     // um campo preenchido por vínculo (naturalidade, residência) mostra direto o nome do registro vinculado, clicável; nunca vira um cartão à parte
     const vaga = vagas.find(v => v.campo === f.id);
@@ -142,6 +186,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
     imagem={capaDoRegistro === null ? undefined : <ImagemRegistro entry={entry} tamanho={128} ampliar/>}>
     {(mostrar || !!estado) && <>
       {estado}
+      {pai && <CaminhoDoLocal key={`${active?.campaign.id}:${active?.role}:${entry.id}:${pai.targetId}`} entry={entry} pai={pai} revisao={items} onAbrir={onOpenContent}/>}
       <FatosCarta fatos={fatos}/>
       {comPosse && <Posse id={entry.id} versao={versaoPosse}>{nomes => <p>Em posse de {nomes}</p>}</Posse>}
       {tipo === 'Mapa' && (mapaSemImagem

@@ -56,7 +56,7 @@ export function comCategoria(item: SrdItem, categoria: SrdItem['categoria']): Sr
 }
 
 export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, onGravar }: {
-  inicial: Definicao; titulo: string; baseId?: string; onFechar: () => void; onSalvo: (id: string, registro?: string) => void;
+  inicial: Definicao; titulo: string; baseId?: string; onFechar: () => void; onSalvo: (id: string, registro: string | undefined, pronta: Definicao) => void;
   /** Gravação própria de quem chama (ex.: ficha exclusiva de um NPC), em vez de salvar a definição no catálogo da campanha. */
   onGravar?: (pronta: Definicao) => Promise<void>;
 }) {
@@ -87,7 +87,7 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
       let registro: string | undefined;
       if (registrar) registro = await garantirRegistro(api, active.campaign.id, conhecimento.items, inicial.kind, inicial.id);
       avisarConhecimento();
-      onSalvo(inicial.id, registro);
+      onSalvo(inicial.id, registro, pronta);
     } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível salvar.'); }
     finally { setBusy(false); }
   };

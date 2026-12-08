@@ -1316,3 +1316,5 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .enc-distribuir-barra { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; margin: 8px 0; background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; }
 .loot-nome { display: grid; min-width: 0; }
 .enc-editar-tesouro > summary { cursor: pointer; color: var(--accent); font-size: 13px; padding: 6px 0; }
+
+.cd-caminho-local { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .5rem; overflow-wrap: anywhere; }

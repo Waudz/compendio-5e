@@ -35,10 +35,10 @@ export function linhasDoItem(id: string): string[] {
   ].filter(Boolean);
 }
 
-export function PesquisaDeItens({ rotulo, nomeDoCampo = rotulo, extras = [], permitido, documentos, rotuloDoBotao, onAdicionar, onDocumento, autoFocus }: {
+export function PesquisaDeItens({ rotulo, nomeDoCampo = rotulo, extras = [], permitido, documentos, rotuloDoBotao, onAdicionar, onDocumento, autoFocus, onCriarItem }: {
   rotulo: string; nomeDoCampo?: string; /** Itens fora do catálogo de itens (equipamento de origem). */ extras?: { id: string; nome: string }[];
   permitido: (id: string) => boolean; documentos: Documento[]; rotuloDoBotao: (nome: string) => string;
-  onAdicionar: (id: string, nome: string) => void; /** Abre a aquisição ou entrega do documento; sem isto, mostra só a leitura. */ onDocumento?: (d: Documento) => void; autoFocus?: boolean;
+  onAdicionar: (id: string, nome: string) => void; /** Abre a aquisição ou entrega do documento; sem isto, mostra só a leitura. */ onDocumento?: (d: Documento) => void; autoFocus?: boolean; onCriarItem?: (nome: string) => void;
 }) {
   const [texto, setTexto] = useState(''), [filtro, setFiltro] = useState<Filtro>('todos'), [consulta, setConsulta] = useState<{ item?: { id: string; nome: string }; doc?: Documento }>();
   useVersaoCatalogo();
@@ -66,7 +66,9 @@ export function PesquisaDeItens({ rotulo, nomeDoCampo = rotulo, extras = [], per
           <span><strong>{i.nome}</strong>{linhasDoItem(i.id).map(l => <small key={l}>{l}</small>)}</span></button>
         <button type="button" className="btn-secondary pesquisa-mais" aria-label={rotuloDoBotao(i.nome)} onClick={() => adicionar(i.id, i.nome)}><Plus size={14} aria-hidden="true"/></button>
       </li>)}
-      {!itens.length && !docs.length && <li className="muted" role="status">Nenhum item disponível com esse nome.</li>}
+      {!itens.length && !docs.length && <li className="muted" role="status">Nenhum item disponível com esse nome.
+        {filtro !== 'documentos' && onCriarItem && <button type="button" className="btn-secondary" onClick={() => onCriarItem(texto.trim())}>Criar item personalizado</button>}
+      </li>}
     </ul>}
     {consulta?.item && <Modal titulo={consulta.item.nome} onFechar={() => setConsulta(undefined)} sistema="sistema-dnd" largura={560}
       acoes={<button type="button" className="btn-primary" onClick={() => adicionar(consulta.item!.id, consulta.item!.nome)}><Plus size={14} aria-hidden="true"/> {rotuloDoBotao(consulta.item.nome)}</button>}>
