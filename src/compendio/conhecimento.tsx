@@ -1,6 +1,6 @@
 /** Contrato da projeção autorizada. Nunca carrega notes/meta privados para filtrar no cliente. */
 import type { InventarioDeNpc, ItemDeNpc } from "../npc/InventarioNpc";
-import type { Deposito, EntradaDeColeta, EntradaDeLoot, LoteDeNegocio, Negocio } from "../npc/Comercio";
+import type { Deposito, EntradaDeColeta, EntradaDeLoot, LoteDeNegocio, Negocio, Preco } from "../npc/Comercio";
 import {
   createContext,
   useContext,
@@ -92,6 +92,17 @@ export type CodexAviso = {
   read_at: string | null;
   created_at: string;
 };
+export type ComercioPorOfertas = { id: string; nome: string; financeiro: string | null; version: number; vinculos: string[] };
+export type OfertaDoInventario = { exemplar: ItemDeNpc; oferta: string | null; valor: number | null; moeda: Preco["u"] | null };
+export type OrigemComercial = { id: string; nome: string; itens: OfertaDoInventario[] };
+export type EdicaoDeOferta = { origem: string; exemplar: string; disponivel: boolean; valor: number | null; moeda: Preco["u"] | null };
+export interface ApiComercial {
+  listar(cid: string, registro: string | null): Promise<ComercioPorOfertas[] | undefined>;
+  inventarios(cid: string, id: string): Promise<OrigemComercial[]>;
+  salvar(cid: string, dados: Omit<ComercioPorOfertas, "id"> & { id: string | null }): Promise<string>;
+  ofertar(cid: string, comercio: ComercioPorOfertas, linhas: EdicaoDeOferta[]): Promise<void>;
+  vender(cid: string, comercio: ComercioPorOfertas, destino: string, linhas: { oferta: string; quantidade: number; valor?: number; moeda?: Preco["u"] }[], pagar: boolean, operacao: string): Promise<void>;
+}
 export type CodexLink = {
   id: string;
   targetId: string;
@@ -174,6 +185,7 @@ export interface CodexApi {
   /** Por dono (NPC) ou por local; os dois caminhos leem as mesmas linhas, então o estoque é um só. */
   depositos?(cid: string, noteId: string | null, locationId?: string): Promise<Deposito[]>;
   /** Todos os armazenamentos da campanha (para vincular um já existente). */
+  comercioPorOfertas?: ApiComercial;
   inventarioDosLocais?(): Promise<boolean>;
   todosOsDepositos?(cid: string): Promise<Deposito[]>;
   /** 0040: religar o NPC e o local de um armazenamento já criado, e coletar de um recipiente na recompensa de um encontro. Falso enquanto não aplicada. */
@@ -285,6 +297,10 @@ const RECUSAS_DE_COMERCIO: Record<string, string> = {
   moedas_insuficientes: "Quem recebe não tem moedas suficientes. Nada foi alterado.",
   quantidade_insuficiente: "Não há essa quantidade. Nada foi alterado.",
   conflito_de_versao: "Outra sessão alterou este comércio ou recipiente. Confira e repita.",
+  comercio_desatualizado: "O comércio mudou em outra sessão. Feche e abra novamente para atualizar.",
+  saldo_comercial_invalido: "Escolha um inventário financeiro elegível, diferente do comprador.",
+  exemplar_indisponivel: "O exemplar deixou de estar disponível neste inventário.",
+  vinculos_invalidos: "Revise os NPCs e locais vinculados ao comércio.",
   deposito_com_conteudo: "Esvazie antes de excluir.",
   deposito_indisponivel: "Este comércio ou recipiente não existe mais.",
   npc_indisponivel: "O NPC escolhido não está disponível.",
@@ -378,6 +394,28 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       const r = await (locationId ? q.eq("location_id", locationId) : q.eq("note_id", noteId!)).order("name");
       if (r.error) throw Error(ERRO_CODEX);
       return (r.data as unknown as (Omit<Deposito, "noteId" | "locationId"> & { note_id: string | null; location_id: string | null })[]).map(({ note_id, location_id, ...d }) => ({ ...d, noteId: note_id, locationId: location_id }));
+    },
+    comercioPorOfertas: {
+      listar: async (cid, registro) => {
+        const r = await client.rpc("codex_comercio_listar", { p_campaign: cid, p_registro: registro });
+        if (r.error?.code === "PGRST202") return undefined;
+        conferirComercio(r);
+        return r.data as ComercioPorOfertas[];
+      },
+      inventarios: async (cid, id) => {
+        const r = await client.rpc("codex_comercio_inventarios", { p_campaign: cid, p_comercio: id });
+        conferirComercio(r);
+        return r.data as OrigemComercial[];
+      },
+      salvar: async (cid, c) => {
+        const r = await client.rpc("codex_comercio_salvar", { p_campaign: cid, p_comercio: c.id, p_version: c.version, p_nome: c.nome, p_vinculos: c.vinculos, p_financeiro: c.financeiro });
+        conferirComercio(r);
+        return r.data as string;
+      },
+      ofertar: async (cid, c, linhas) => conferirComercio(await client.rpc("codex_comercio_ofertar", { p_campaign: cid, p_comercio: c.id, p_version: c.version, p_linhas: linhas })),
+      vender: async (cid, c, destino, linhas, pagar, operacao) => conferirComercio(await client.rpc("codex_comercio_vender", {
+        p_campaign: cid, p_comercio: c.id, p_version: c.version, p_destino: destino, p_linhas: linhas, p_pagar: pagar, p_operation: operacao,
+      })),
     },
     inventarioDosLocais: async () => { const r = await client.rpc("codex_location_inventory_capability"); return !r.error && r.data === true; },
     todosOsDepositos: async (cid) => {

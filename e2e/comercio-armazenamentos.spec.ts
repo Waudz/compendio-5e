@@ -168,3 +168,43 @@ test('NPC sem comércio: opção discreta no Inventário, sem aba vazia; o jogad
  await page.goto('?demo=jogador');await expect(page.getByRole('navigation',{name:/^(Menu principal|Navegação mobile)$/})).toBeVisible();
  await expect(page.getByText('Cofre de Sildar')).toHaveCount(0);
 });
+
+test('ofertas agrupadas pelo inventário mostram a quantidade física e permitem editar o preço',async({page},info)=>{
+ test.setTimeout(90000);
+ await page.route(/\/src\/dev\/codexDemo\.ts(?:\?|$)/,async route=>{
+  const response=await route.fetch();
+  const source=(await response.text()).replace('export function codexDemo(', 'function codexDemoBase(');
+  await route.fulfill({response,body:source+`
+export function codexDemo(...args) {
+ const api=codexDemoBase(...args);
+ let preco=2, version=1;
+ api.comercioPorOfertas={
+  listar:async (_cid,id)=>[{id:'ofertas',nome:'Mercado de Julkoun',version,vinculos:[id],financeiro:'bau'}],
+  inventarios:async()=>[{id:'bau',nome:'Baú do mercado',itens:[
+    {exemplar:{id:'a',itemId:'dagger',quantity:4},oferta:'a',valor:preco,moeda:'gp'}
+  ]}],
+  ofertar:async(_cid,_comercio,linhas)=>{ preco=linhas[0].valor; version++; }
+ };
+ return api;
+}
+`});
+ });
+ await openDemo(page,'mestre');
+ await criarRegistro(page,'Locais','Mercado');
+ await abrirRegistro(page,'Locais','Mercado');
+ await page.getByRole('button',{name:'Mercado de Julkoun',exact:true}).click();
+ const loja=page.getByRole('dialog',{name:'Mercado de Julkoun',exact:true});
+ const origem=loja.getByRole('region',{name:'Baú do mercado',exact:true});
+ await expect(origem.getByText('Adaga',{exact:true})).toBeVisible();
+ await expect(origem.getByLabel('Quantidade: 4')).toBeVisible();
+ await expect(origem.getByText('2 po',{exact:true})).toBeVisible();
+ await expect(loja.getByLabel('Inventário financeiro')).toHaveValue('bau');
+ await loja.getByRole('button',{name:'Editar ofertas e preços',exact:true}).click();
+ const editor=page.getByRole('dialog',{name:'Editar ofertas e preços'});
+ await editor.getByRole('spinbutton',{name:'Preço de Adaga'}).fill('3');
+ await editor.getByRole('button',{name:'Salvar ofertas',exact:true}).click();
+ await expect(editor).toBeHidden();
+ await expect(origem.getByText('3 po',{exact:true})).toBeVisible();
+ await expectNoHorizontalOverflow(page);
+ await info.attach('comercio-por-ofertas',{body:await page.screenshot(),contentType:'image/png'});
+});

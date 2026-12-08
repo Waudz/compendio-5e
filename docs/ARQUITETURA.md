@@ -81,3 +81,12 @@ Identidade pública: só `name` e `race` aceitam `custom`; `publicIdentityCard` 
 ### Inventário físico do local
 
 A migração 0044 usa o mesmo armazenamento e operações dos recipientes para o inventário próprio do local. A categoria `inventario_local` distingue a linha dos recipientes e do estoque comercial legado. O banco valida o tipo do local, fixa seu vínculo e garante um inventário próprio por local. Cada saldo é independente e a consulta continua exclusiva do mestre. O cliente consulta `codex_location_inventory_capability` antes de oferecer a criação, preservando o comportamento do banco anterior. A 0044 não converte os estoques comerciais.
+
+
+### Comércio por ofertas e transição dos estoques
+
+A 0045 guarda nome, vínculos e titular financeiro em tabelas privadas. Uma oferta referencia o par de origem física e ID do exemplar. A consulta agrupa as ofertas por origem e usa as quantidades atuais do inventário. Os inventários disponíveis vêm dos NPCs, dos locais e dos recipientes vinculados a esses registros. A venda usa a movimentação já existente e grava débito e crédito na mesma transação, com identificador de operação para repetição segura.
+
+A ordem é [0044](../supabase/migrations/0044_inventario_dos_locais.sql), [0045](../supabase/migrations/0045_ofertas_comerciais.sql) e [0046](../supabase/migrations/0046_conversao_de_estoques.sql). Após backup verificável e autorização para aplicar no ambiente hospedado, confirme que o cliente publicado abre os novos comércios. Antes de converter, registre por campanha a quantidade de lojas, as linhas de itens com seus IDs, quantidades, preços e moedas. Execute `codex_converter_estoques(campanha)` na sessão autenticada do mestre durante a janela de transição, com os editores de estoque fechados, e confira vínculos, origens, saldos e totais. O retorno informa comércios convertidos, exemplares, exemplares movidos e recipientes preservados. Uma repetição sem novos estoques deve retornar contadores zerados.
+
+A conversão prefere inventário de local permitido. Se o comércio tiver apenas NPC, usa o inventário dele. Quando faltar uma origem inequívoca ou houver conflito, a linha antiga permanece como um recipiente físico, sem copiar o conteúdo. O comércio herda o ID antigo e os preços dos exemplares passam para as ofertas. A aplicação das migrações preserva o funcionamento dos estoques até chamar a conversão.

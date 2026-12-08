@@ -133,15 +133,15 @@ function CriarOuVincular({ armz, finalidade, setEditando, setVinculando, variant
 }
 
 /** Opção discreta, sem aba vazia: aparece no Inventário do NPC enquanto ele não tem comércio nem recipiente. */
-export function OpcaoDeArmazenamento({ armz, nome }: { armz: Armazenamentos; nome: string }) {
+export function OpcaoDeArmazenamento({ armz, nome, ofertasAtivas = false }: { armz: Armazenamentos; nome: string; ofertasAtivas?: boolean }) {
   const [editando, setEditando] = useState<"novo">(), [finalidade, setFinalidade] = useState<Finalidade>("estoque"), [vinculando, setVinculando] = useState(false);
   if (armz.suportado !== true || armz.lista.length > 0) return null;
   const podeVincular = armz.v2 && !!armz.noteId;
   return <p className="muted arm-opcao">
-    <span>{nome} não tem comércio nem recipiente.</span>{" "}
+    {!ofertasAtivas && <><span>{nome} não tem comércio nem recipiente.</span>{" "}
     <button type="button" className="btn-link" onClick={() => { setFinalidade("estoque"); setEditando("novo"); }}>Criar comércio</button>
     {podeVincular && <> · <button type="button" className="btn-link" onClick={() => { setFinalidade("estoque"); setVinculando(true); }}>Vincular comércio</button></>}
-    {" · "}<button type="button" className="btn-link" onClick={() => { setFinalidade("deposito"); setEditando("novo"); }}>Criar recipiente</button>
+    {" · "}</>}<button type="button" className="btn-link" onClick={() => { setFinalidade("deposito"); setEditando("novo"); }}>Criar recipiente</button>
     {editando && <JanelaDoArmazenamento armz={armz} d={undefined} finalidade={finalidade} onFechar={() => setEditando(undefined)}/>}
     {vinculando && <JanelaDeVinculo armz={armz} finalidade={finalidade} onFechar={() => setVinculando(false)}/>}
   </p>;
@@ -241,24 +241,23 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
 /** Criar e editar: nome, uso e os dois vínculos opcionais (NPC responsável e local). */
 function JanelaDoArmazenamento({ armz, d, finalidade, onFechar }: { armz: Armazenamentos; d?: Deposito; finalidade: Finalidade; onFechar: () => void }) {
   const itens = useConhecimento().items, locais = itens.filter(x => x.category === "location"), npcs = itens.filter(x => x.category === "npc"), { api, cid, executar, erro, v2 } = armz;
-  const [nome, setNome] = useState(d?.name ?? ""), [tipo, setTipo] = useState<Finalidade>(finalidade);
+  const [nome, setNome] = useState(d?.name ?? "");
   const [npc, setNpc] = useState(d ? d.noteId ?? "" : armz.noteId ?? ""), [local, setLocal] = useState(d ? d.locationId ?? "" : armz.locationId ?? "");
   // antes da 0040 o banco só aceita o NPC na criação; na edição só o local muda
   const npcEditavel = !d || v2;
   const salvar = async () => {
     const ok = await executar(async () => {
       const npcFinal = npcEditavel ? npc || null : d!.noteId, localFinal = local || null;
-      await api!.salvarDeposito!(cid!, d?.id ?? null, d ? d.noteId : npcFinal, { nome: nome.trim(), tipo, local: localFinal });
+      await api!.salvarDeposito!(cid!, d?.id ?? null, d ? d.noteId : npcFinal, { nome: nome.trim(), tipo: finalidade, local: localFinal });
       if (d && v2 && npcFinal !== d.noteId) await api!.vincularDeposito!(cid!, d.id, npcFinal, localFinal);
     });
     if (ok) onFechar();
   };
-  return <Modal titulo={d ? `Editar ${TEXTO[finalidade].singular}` : TEXTO[tipo].novo} onFechar={onFechar} sistema="sistema-dnd"
+  return <Modal titulo={d ? `Editar ${TEXTO[finalidade].singular}` : TEXTO[finalidade].novo} onFechar={onFechar} sistema="sistema-dnd"
     acoes={<button type="button" className="btn-primary" disabled={!nome.trim()} onClick={() => void salvar()}>Salvar</button>}>
     <label>Nome<input value={nome} maxLength={80} onChange={e => setNome(e.target.value)}/></label>
-    <label>Uso<select value={tipo} onChange={e => setTipo(e.target.value as Finalidade)}><option value="estoque">Comércio</option><option value="deposito">Recipiente</option></select></label>
     <label>NPC responsável (opcional)<select value={npc} disabled={!npcEditavel} onChange={e => setNpc(e.target.value)}><option value="">Nenhum</option>{npcs.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
-    <label>Local (opcional)<select value={local} onChange={e => setLocal(e.target.value)}><option value="">Nenhum</option>{locais.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
+    <label>Local (opcional)<select value={local} onChange={e => setLocal(e.target.value)}><option value="">Nenhum</option>{locais.filter(l => l.id === d?.locationId || (finalidade === "estoque" ? capacidadesDoLocal(l.fields?.type).comercio : capacidadesDoLocal(l.fields?.type).inventario)).map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
     {!npcEditavel && <p className="muted">Para trocar o NPC responsável, aguarde a atualização 0040 do banco.</p>}
     {erro && <Aviso erro t={erro}/>}
   </Modal>;
@@ -280,7 +279,7 @@ function JanelaDeVinculo({ armz, finalidade, onFechar }: { armz: Armazenamentos;
 }
 
 /** Local: os comércios e os recipientes vinculados a ele, nas duas visões (janela de consulta e página). */
-export function ArmazenamentosDoLocal({ locationId, nome, tipo }: { locationId: string; nome: string; tipo?: string }) {
+export function ArmazenamentosDoLocal({ locationId, nome, tipo, ofertasAtivas = false }: { locationId: string; nome: string; tipo?: string; ofertasAtivas?: boolean }) {
   const armz = useArmazenamentos({ locationId });
   const capacidades = capacidadesDoLocal(tipo);
   const { api, cid, lista, executar } = armz;
@@ -311,24 +310,24 @@ export function ArmazenamentosDoLocal({ locationId, nome, tipo }: { locationId: 
         <ConteudoDoArmazenamento armz={armz} d={proprio} emJanela onFechar={() => setAberto(false)}/>
       </Modal>}
     </section>}
-    <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome} podeCriar={capacidades.comercio}/>
+    <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome} podeCriar={capacidades.comercio && !ofertasAtivas}/>
     <PainelDeArmazenamentos armz={armz} finalidade="deposito" nome={nome} podeCriar={capacidades.inventario}/>
   </div>;
 }
 
 /** Aba Comércio do NPC: um comércio só abre direto nas mercadorias; vários aparecem como cartões. Os recipientes ficam logo abaixo. */
-export function AbaComercioNpc({ armz, nome }: { armz: Armazenamentos; nome: string }) {
+export function AbaComercioNpc({ armz, nome, ofertasAtivas = false }: { armz: Armazenamentos; nome: string; ofertasAtivas?: boolean }) {
   const comercios = armz.lista.filter(d => d.kind === "estoque"), unico = comercios.length === 1 ? comercios[0] : undefined;
   const [editando, setEditando] = useState<"novo">(), [vinculando, setVinculando] = useState(false);
   return <div className="arm-aba">
     {unico
       ? <section aria-label={`Comércio de ${nome}`}>
         <ConteudoDoArmazenamento armz={armz} d={unico}/>
-        <p className="arm-opcao muted"><CriarOuVincular armz={armz} finalidade="estoque" setEditando={setEditando} setVinculando={setVinculando} variante="links"/></p>
+        {!ofertasAtivas && <p className="arm-opcao muted"><CriarOuVincular armz={armz} finalidade="estoque" setEditando={setEditando} setVinculando={setVinculando} variante="links"/></p>}
         {editando && <JanelaDoArmazenamento armz={armz} d={undefined} finalidade="estoque" onFechar={() => setEditando(undefined)}/>}
         {vinculando && <JanelaDeVinculo armz={armz} finalidade="estoque" onFechar={() => setVinculando(false)}/>}
       </section>
-      : <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome}/>}
+      : <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome} podeCriar={!ofertasAtivas}/>}
     <PainelDeArmazenamentos armz={unico ? { ...armz, locationId: unico.locationId ?? armz.locationId } : armz} finalidade="deposito" nome={nome}/>
   </div>;
 }

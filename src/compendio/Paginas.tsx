@@ -9,7 +9,6 @@ import {useModoJogador} from "../modoJogador";
 /** Páginas de consulta do Compêndio. São o mesmo conteúdo da janela de consulta (desktop) e da página completa. */
 import {FichaDoNpc} from '../npc/FichaDoNpc';
 import {PaginaNpc} from '../npc/PaginaNpc';
-import {ArmazenamentosDoLocal} from '../npc/Comercio';
 import {ControleVital,JanelaDeEstado} from '../npc/ControleVital';
 import {temFicha,useBancoDeNpcs} from '../npc/estado';
 import {FilePlus2,Backpack} from 'lucide-react';
@@ -30,6 +29,7 @@ import {presentation,type PublicIdentityCard} from '../rules/public-identity';
 import {registrarTitulo} from '../registrosStore';
 import {avisarConhecimento,type Conhecimento,type Divulgacao} from './conhecimento';
 import {EditorConhecimento,RegistrarDescoberta} from './RegistrosCampanha';
+import {ComercioEInventarioDoLocal} from '../npc/ComerciosPorOferta';
 import {VisaoRegistro} from './VisaoRegistro';
 import {JanelaDeConhecimento} from './GerenciarConhecimento';
 import {nivelDe,rotuloDoNivel} from './niveis';
@@ -138,7 +138,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  {edit&&<EditorConhecimento entry={entry} category={entry.category} onDone={()=>{setEdit(false);vinculos.reload();data.refresh();}}/>}</>;
  const conteudo=<>
  {(error||acoes.error||vinculos.error)&&<Aviso erro t={error||acoes.error||vinculos.error!}/>}
- <VisaoRegistro estado={master&&(doc?<EstadoDaLiberacao liberado={entry.visible}/>:<p className="cd-nivel"><span>Conhecimento dos jogadores: {rotuloDoNivel(nivelDe(entry),entry.category)}</span><button type="button" className="btn-link" onClick={()=>setGerenciando(true)}>Gerenciar conhecimento</button></p>)} entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{master&&!previa&&entry.category==='location'&&<ArmazenamentosDoLocal key={entry.id} locationId={entry.id} nome={entry.title} tipo={entry.fields?.type}/>}{complemento}</>}/>
+ <VisaoRegistro estado={master&&(doc?<EstadoDaLiberacao liberado={entry.visible}/>:<p className="cd-nivel"><span>Conhecimento dos jogadores: {rotuloDoNivel(nivelDe(entry),entry.category)}</span><button type="button" className="btn-link" onClick={()=>setGerenciando(true)}>Gerenciar conhecimento</button></p>)} entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{master&&!previa&&entry.category==='location'&&<ComercioEInventarioDoLocal key={entry.id} registro={entry.id} nome={entry.title} tipo={entry.fields?.type}/>}{complemento}</>}/>
  {dialogos}
 </>;
  const janelaFicha=fichando&&<FichaDoNpc entry={entry} onFechar={()=>setFichando(false)} onOpenContent={onOpenContent}/>;

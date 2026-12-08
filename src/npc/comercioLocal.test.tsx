@@ -33,6 +33,32 @@ async function preparar() {
 }
 
 describe("comércio pelo local", () => {
+  it("edita a oferta a partir do inventário vinculado sem gravar outra cópia do exemplar", async () => {
+    const { codex, forja, gundren } = await preparar();
+    const item = { id: "adaga-fisica", itemId: "dagger", quantity: 4 };
+    const c = { id: "c1", nome: "Comércio de Julkoun", vinculos: [forja, gundren], financeiro: null, version: 1 };
+    const ofertar = vi.fn(async () => undefined);
+    codex.comercioPorOfertas = {
+      listar: async () => [c], inventarios: async () => [{ id: gundren, nome: "Gundren", itens: [{ exemplar: item, oferta: null, valor: null, moeda: null }] }],
+      ofertar, vender: async () => undefined, salvar: async () => c.id,
+    };
+    await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [{ role: "mestre", campaign }] }) } as unknown as CampaignApi });
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Compêndio" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Locais / }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
+    fireEvent.click(await screen.findByRole("button", { name: "Comércio de Julkoun" }));
+    const editar = await screen.findByRole<HTMLButtonElement>("button", { name: "Editar ofertas e preços" });
+    await waitFor(() => expect(editar.disabled).toBe(false));
+    fireEvent.click(editar);
+    const dialogo = within(await screen.findByRole("dialog", { name: "Editar ofertas e preços" }));
+    fireEvent.click(dialogo.getByRole("checkbox", { name: "Adaga" }));
+    fireEvent.change(dialogo.getByRole("spinbutton", { name: "Preço de Adaga" }), { target: { value: "3" } });
+    fireEvent.click(dialogo.getByRole("button", { name: "Salvar ofertas" }));
+    await waitFor(() => expect(ofertar).toHaveBeenCalledWith("ca", c, [{
+      origem: gundren, exemplar: "adaga-fisica", disponivel: true, valor: 3, moeda: "gp",
+    }]));
+  });
+
   it("o mesmo depósito aparece pelo NPC e pelo local; a venda baixa o estoque dos dois lados e move as moedas", async () => {
     const { codex, forja, gundren, comprador } = await preparar();
     // as duas consultas devolvem as mesmas linhas (nada é duplicado)

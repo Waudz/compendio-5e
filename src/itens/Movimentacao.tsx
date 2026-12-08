@@ -80,11 +80,11 @@ export type PedidoMov = { contraparte: string; pagar: boolean; linhas: { chave: 
 
 /** Venda, compra e transferência: a mesma janela, com as colunas de preço só onde há dinheiro. A origem é a do contexto (o comércio ou
  *  recipiente aberto, o inventário); o mestre escolhe só o outro lado. Uma única confirmação, uma única operação no servidor. */
-export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInicial, travada, rotuloContraparte, linhas: iniciais, emLote, onConfirmar, onFechar, sentidoRotulo }: {
+export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInicial, travada, rotuloContraparte, linhas: iniciais, emLote, onConfirmar, onFechar, sentidoRotulo, semPagamento = false }: {
   modo: ModoMov; /** Nome do comércio, recipiente ou inventário de origem. */ origem: string;
   contrapartes: { id: string; nome: string }[]; contraparteInicial?: string; /** O outro lado já foi escolhido numa etapa anterior. */ travada?: boolean; rotuloContraparte: string; linhas: LinhaMov[];
   /** Falso (banco sem a 0041): só uma linha por operação. */ emLote: boolean;
-  onConfirmar: (pedido: PedidoMov, operacao: string) => Promise<void>; onFechar: () => void; sentidoRotulo?: string;
+  onConfirmar: (pedido: PedidoMov, operacao: string) => Promise<void>; onFechar: () => void; sentidoRotulo?: string; semPagamento?: boolean;
 }) {
   const t = TEXTOS[modo], comPreco = modo !== "transferencia";
   const [linhas, setLinhas] = useState(iniciais), [contraparte, setContraparte] = useState(contraparteInicial ?? ""), [pagar, setPagar] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
@@ -95,7 +95,7 @@ export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInic
   const unico = emLote || linhas.length <= 1;
   const ok = linhas.length > 0 && !!contraparte && unico && linhas.every(l => Number.isInteger(l.quantidade) && l.quantidade >= 1 && l.quantidade <= l.disponivel && (!comPreco || (l.preco && l.preco.v >= 0)));
   const confirmar = async () => {
-    const pedido: PedidoMov = { contraparte, pagar: comPreco && pagar, linhas: linhas.map(l => ({ chave: l.chave, quantidade: l.quantidade, preco: comPreco && l.preco ? l.preco : null })) };
+    const pedido: PedidoMov = { contraparte, pagar: comPreco && !semPagamento && pagar, linhas: linhas.map(l => ({ chave: l.chave, quantidade: l.quantidade, preco: comPreco && l.preco ? l.preco : null })) };
     const assinatura = JSON.stringify(pedido);
     if (operacao.current.pedido !== assinatura) operacao.current = { pedido: assinatura, id: crypto.randomUUID() };
     setOcupado(true); setErro("");
@@ -115,7 +115,7 @@ export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInic
       <div className="mov-rodape">
         <div className="mov-resumo"><div><strong>{t.total}</strong><small>{unidades} {unidades === 1 ? "unidade" : "unidades"}</small></div>
           {comPreco && <span className="mov-total" aria-label={t.total}>{textoDoTotal(total)}</span>}</div>
-        {t.pagar && t.ajuda && <><label className="mov-pagar"><input type="checkbox" checked={pagar} onChange={e => setPagar(e.target.checked)}/> {t.pagar}</label>
+        {!semPagamento && t.pagar && t.ajuda && <><label className="mov-pagar"><input type="checkbox" checked={pagar} onChange={e => setPagar(e.target.checked)}/> {t.pagar}</label>
           <p className="mov-ajuda">{pagar ? t.ajuda[1] : t.ajuda[0]}</p></>}
         {!unico && <p className="mov-ajuda" role="status">Mover vários itens de uma vez exige a atualização 0041 do banco. Retire as outras linhas e repita para cada item.</p>}
         {erro && <Aviso erro t={erro}/>}
