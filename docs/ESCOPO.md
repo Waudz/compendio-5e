@@ -255,7 +255,7 @@ Migrações: situação em [../supabase/migrations/LEIA-ME.md](../supabase/migra
 | Menu compacto: Mesa, Campanha, Referência (submenu Regras); Pesquisar (Ctrl+K) | V | |
 | Criaturas do encontro sem agrupamento | V | |
 | Tesouro do combate em janela | V | |
-| Personagens numa única página (aventureiros e NPCs) | P | o menu do mestre já abre a lista única; falta o filtro "com ficha" e retirar a lista antiga do índice |
+| Personagens numa única página (aventureiros e NPCs) | P | o menu do mestre abre a lista única, com filtro de ficha; falta retirar a lista antiga do índice de pesquisa |
 | Locais por níveis, com caminho de navegação | V | |
 | Cartões da Iniciativa compactados | P | mais cartões por linha; botões ainda não revistos |
 | Catálogos, Diário, Anotações e Documentos revistos | N | |

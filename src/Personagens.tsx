@@ -75,7 +75,7 @@ const chaveDaVisao = (userId: string | null) => `compendio5e:personagens:visao:$
 const lerVisao = (userId: string | null): Visao => { try { return localStorage.getItem(chaveDaVisao(userId)) === "grade" ? "grade" : "lista"; } catch { return "lista"; } };
 
 /** Linha da lista: um personagem (ficha ou rascunho) ou um NPC do Compêndio com ficha. */
-type LinhaDePersonagem = LinhaCompendio & { busca: string; situacaoDaLinha: Exclude<Situacao, "todos">; npc: boolean; personagem?: PersonagemCampanha };
+type LinhaDePersonagem = LinhaCompendio & { busca: string; situacaoDaLinha: Exclude<Situacao, "todos">; npc: boolean; semFicha?: boolean; personagem?: PersonagemCampanha };
 
 /** NPCs criados no Compêndio com ficha de criatura. Só o mestre recebe essa informação do banco. */
 const rotulosDoNpc = (e: { title: string; fields?: Record<string, string> }) => {
@@ -96,7 +96,7 @@ function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[]): { linhas:
       return { id: e.id, ...rotulosDoNpc(e), subtitle: dados || "Ficha de personagem", category: "npc", body: "", entry: e, image: f?.retrato ?? null,
         spec: { kind: "ficha" as const, ref: e.id, title: nomeDoRegistro(e) }, rodape: "NPC · ficha de personagem", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     }
-    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), subtitle: ["NPC", e.fields?.race, e.fields?.occupation || "Sem ficha"].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
+    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), subtitle: ["NPC", e.fields?.race, e.fields?.occupation || "Sem ficha"].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true, semFicha: true };
     const m = monstros.find(x => x.id === e.combatDefinitionId);
     const detalhe = m ? `${rotuloTipoCriatura(m.tipo)} · ND ${formatarND(m.nd)}` : "Ficha de criatura";
     return { id: e.id, ...rotulosDoNpc(e), subtitle: detalhe, category: "npc", body: "", entry: e, spec: npcSpec(e.id, e.title), rodape: "NPC · ficha de criatura", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
@@ -110,6 +110,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const [aviso, setAviso] = useState<{ ok: boolean; t: string } | null>(null), [descartando, setDescartando] = useState<string | null>(null), [enviando, setEnviando] = useState<string | null>(null);
   const consultar = useAbrirConsulta(onOpenContent), jogador = useJogadoresCampanha(), ciclo = useCiclo();
   const [situacao, setSituacao] = useState<Situacao>("todos"), [criandoNpc, setCriandoNpc] = useState(false);
+  const [comFicha, setComFicha] = useState<"todos" | "com" | "sem">("todos");
   const cid = active?.campaign.id, userId = user?.id ?? null, mestre = active?.role === "mestre";
   const [pesquisa, setPesquisa] = useState(""), [ordem, setOrdem] = useState("nome"), [visao, setVisao] = useState<Visao>(() => lerVisao(userId));
   useEffect(() => { setVisao(lerVisao(userId)); }, [userId]);
@@ -179,7 +180,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     const vital = vit.ver(l.id), vitalidade = vidas.estadoDe(l.id);
     return vital || (vitalidade && vitalidade !== "vivo") ? { ...l, estado: <EstadoNoCartao vital={vital} maximo={maximos.get(l.id)} vitalidade={vitalidade}/> } : l;
   };
-  const linhas = universo.map(comEstado).filter(l => (situacao === "todos" || l.situacaoDaLinha === situacao) && termos.every(t => l.busca.includes(t)))
+  const linhas = universo.map(comEstado).filter(l => (situacao === "todos" || l.situacaoDaLinha === situacao) && (comFicha === "todos" || !!l.semFicha === (comFicha === "sem")) && termos.every(t => l.busca.includes(t)))
     .sort((a, b) => compararPersonagens({ nome: a.title, meu: !a.npc && a.personagem?.meu }, { nome: b.title, meu: !b.npc && b.personagem?.meu }, ordem === "inverso"));
   const mostraSecoes = mestre && !somenteMeus;
   const vazio = !!dados && universo.length === 0;
@@ -224,6 +225,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
       filters={mostraSecoes && comCiclo ? <>
         <div className="cd-filters" role="group" aria-label="Situação dos personagens">{SITUACOES.map(([id, rotulo]) => <button key={id} type="button" aria-pressed={situacao === id} onClick={() => setSituacao(id)}>{rotulo}</button>)}</div>
         <label className="cd-filtro-compacto"><span className="sr-only">Situação</span><select aria-label="Filtrar por situação" value={situacao} onChange={e => setSituacao(e.target.value as Situacao)}>{SITUACOES.map(([id, rotulo]) => <option key={id} value={id}>{rotulo}</option>)}</select></label>
+        <select aria-label="Filtrar por ficha" value={comFicha} onChange={e => setComFicha(e.target.value as typeof comFicha)}><option value="todos">Ficha: todos</option><option value="com">Com ficha</option><option value="sem">Sem ficha</option></select>
       </> : undefined}/>
     {vazio && !dados?.avisoFichas && <p className="muted" data-testid="personagens-vazio">Nenhum personagem ainda. Crie o primeiro.</p>}
     {!!dados && !vazio && !linhas.length && <p className="muted" role="status">{termos.length ? "Nenhum personagem encontrado nesta pesquisa." : "Nenhum personagem neste filtro."}</p>}
