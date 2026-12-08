@@ -22,7 +22,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 async function preparar() {
   const codex = codexDemo(true, "ca");
-  const forja = await codex.save("ca", null, 0, { category: "location", systemId: "dnd5e-2014", title: "Forja de Julkoun", description: [], fields: {}, secret: "" });
+  const forja = await codex.save("ca", null, 0, { category: "location", systemId: "dnd5e-2014", title: "Forja de Julkoun", description: [], fields: { type: "Estabelecimento" }, secret: "" });
   const gundren = await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Gundren", description: [], fields: {}, secret: "" });
   const comprador = await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Sildar", description: [], fields: {}, secret: "" });
   await codex.salvarDeposito!("ca", null, gundren, { nome: "Estoque da forja", tipo: "estoque", local: forja });
