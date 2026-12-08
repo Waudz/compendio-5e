@@ -22,7 +22,7 @@ async function medirInicio(page: Page) {
     const sobrepoe = (a: DOMRect, b: DOMRect) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
     const dentro = (a: DOMRect, b: DOMRect) => a.left >= b.left - .5 && a.right <= b.right + .5;
     return {
-      capaDeBordaABorda: Math.abs(capa.left - painel.left) <= 1 && Math.abs(capa.width - painel.width) <= 1,
+      capaDeBordaABorda: Math.abs(capa.left - painel.left) <= 1 && Math.abs(capa.width - painel.width) <= 2.5, // a moldura da página tem borda de 1px
       nomeDentroDaCapa: dentro(nome, capa) && nome.bottom <= capa.bottom + .5 && nome.top >= capa.top,
       nomeNaoEncostaNoEditar: !editar || !sobrepoe(nome, r(editar)),
       editarCompacto: !editar || (r(editar).height <= 32 && r(editar).width <= 110),

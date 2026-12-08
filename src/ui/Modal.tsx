@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import "./ui.css";
 
-export function Modal({ titulo, onFechar, children, acoes, ocupado = false, largura = 440, sistema }: {
+export function Modal({ titulo, onFechar, children, acoes, ocupado = false, largura: pedida = 440, sistema }: {
   titulo: string; onFechar: () => void; children: ReactNode; acoes?: ReactNode; ocupado?: boolean; largura?: number;
   /** Classe do sistema de jogo (ex.: `sistema-dnd`), para a janela manter a identidade de quem a abriu. */ sistema?: string;
 }) {
@@ -26,6 +26,8 @@ export function Modal({ titulo, onFechar, children, acoes, ocupado = false, larg
     else if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo?.focus(); }
     else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro?.focus(); }
   };
+  // Só existem três tamanhos de janela: compacta, padrão e larga.
+  const largura = pedida <= 480 ? 440 : pedida <= 720 ? 720 : 960;
   return createPortal(<div className={"modal-fundo" + (sistema ? ` ${sistema}` : "")} onKeyDown={tecla} onPointerDown={e => { if (e.target === e.currentTarget && !ocupado) onFechar(); }}>
     <div ref={caixa} className={"modal-caixa" + (largura >= 600 ? " modal-extensa" : "")} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} style={{ maxWidth: largura }}>
       <div className="modal-topo"><h2 id={id}>{titulo}</h2><button type="button" className="modal-fechar" aria-label="Fechar" onClick={onFechar} disabled={ocupado}><X size={16} aria-hidden="true"/></button></div>

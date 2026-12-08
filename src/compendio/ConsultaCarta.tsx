@@ -75,7 +75,7 @@ export function CartaHost({ children, onOpenContent, renderizar }: {
       <div className="carta-fundo-conteudo" {...(aberta ? ({ inert: "" } as object) : {})}>{children}</div>
     </AbrirCartaContext.Provider>
     {topo && <div className="carta-camada" onPointerDown={e => { if (e.target === e.currentTarget) fechar(); }}>
-      <div ref={caixa} className={ehFichaDeCriatura(topo) ? 'carta-janela carta-janela-ficha' : 'carta-janela'} role="dialog" aria-label="Consulta do Compêndio" tabIndex={-1}
+      <div ref={caixa} className={ehFichaDeCriatura(topo) || topo.kind === 'ficha' ? 'carta-janela carta-janela-ficha' : 'carta-janela'} role="dialog" aria-label="Consulta do Compêndio" tabIndex={-1}
         onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } }}>
         {ehFichaDeCriatura(topo) && controles && <BarraDaConsulta titulo={topo.title} controles={controles}/>}
         {/* a ficha usa só a barra acima: a carta narrativa dentro dela não repete os controles */}

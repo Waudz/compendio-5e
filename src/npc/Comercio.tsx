@@ -303,7 +303,7 @@ export function ArmazenamentosDoLocal({ locationId, nome, tipo, ofertasAtivas = 
     } finally { setCriando(false); }
   };
   if (armz.suportado !== true) return null;
-  return <div className="arm-secoes" aria-label={`Comércios e recipientes de ${nome}`}>
+  return <div className="arm-secoes" role="group" aria-label={`Comércios e recipientes de ${nome}`}>
     {habilitado && (proprio || capacidades.inventario) && <section aria-label={`Inventário de ${nome}`}>
       {proprio
         ? <button type="button" className="btn-secondary" onClick={() => setAberto(true)}>Abrir inventário do local</button>

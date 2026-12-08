@@ -175,7 +175,8 @@ test('cria e reabre um recipiente persistente sem exigir local cadastrado', asyn
   await page.reload();
   await navigate(page, 'Encontros');
   await page.getByRole('button', { name: 'Abrir encontro Acampamento sem local' }).click();
-  await encontro.getByRole('button', { name: /^Recipientes/ }).first().click();
+  // a seção já abre sozinha quando o encontro tem recipientes
+  await expect(encontro.getByRole('button', { name: 'Abrir inventário de Caixa do acampamento' })).toBeVisible();
   await encontro.getByRole('button', { name: 'Abrir inventário de Caixa do acampamento' }).click();
   await expect(ouro).toHaveValue('12');
 });

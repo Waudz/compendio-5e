@@ -273,3 +273,8 @@
   .cd-cards.enxuto.lista > li.cd-com-estado .cd-card-estado { grid-column:3; grid-row:1; padding:0; }
   .cd-cards.enxuto.lista > li.cd-com-estado footer > .cd-card-fim { grid-column:4; grid-row:1; justify-self:end; padding-right:6px; }
 }
+/* Sem imagem: fundo sólido, ícone da categoria e rodapé integrado, na mesma paleta da lista. */
+.cd-cards .retrato-q:has(.retrato-q-vazio) { background:var(--hover); }
+.cd-cards.grade li .cd-card-main:has(.retrato-q-vazio) > span:last-child { background:var(--panel); border-top:1px solid var(--line); color:var(--text); padding:8px 12px 10px; min-height:60px; justify-content:center; }
+.cd-cards.grade li .cd-card-main:has(.retrato-q-vazio) :is(.nome-alcunha-apelido,.cd-card-legenda) { color:var(--text-2); }
+.cd-cards.grade li .cd-card-main .retrato-q-vazio { box-sizing:border-box; padding-bottom:60px; }

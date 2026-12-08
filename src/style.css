@@ -161,9 +161,9 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .auth label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text-2)}
 .auth input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px 11px;font:inherit;font-size:14px}
 .auth input:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
-.btn-primary{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px 14px;font-weight:600}
-.btn-primary:hover:not(:disabled){background:var(--hover);border-color:var(--accent)}.btn-primary:disabled{opacity:.55;cursor:default}
-.btn-secondary{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px 13px}.btn-secondary:hover:not(:disabled){border-color:var(--accent)}
+.btn-primary{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);border-radius:7px;min-height:34px;padding:6px 13px;font-weight:600}
+.btn-primary:hover:not(:disabled){filter:brightness(1.1)}.btn-primary:disabled{opacity:.55;cursor:default}
+.btn-secondary{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;min-height:32px;padding:5px 12px}.btn-secondary:hover:not(:disabled){border-color:var(--accent)}
 .btn-link{background:none;border:0;color:var(--accent);padding:2px 0;text-align:left;font-size:13px}.btn-link:hover{text-decoration:underline}
 .auth .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px}
 .notice{border-radius:7px;padding:10px 12px;font-size:13px;margin-top:14px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
@@ -1405,3 +1405,16 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 @container encontro (max-width: 520px) { .enc-numeros dd { font-size: 16px; } .enc-pagina .enc-pv { flex-basis: 100%; order: 5; } }
 .enc-narrativa { display: flex; align-items: flex-start; gap: 8px; }
 .enc-narrativa p { margin: 0; flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+/* ===== Moldura das páginas (desktop): superfície delimitada em três larguras, medidas pelo grupo de abas. ===== */
+:root{--raio:8px;--superficie:color-mix(in srgb,var(--panel) 42%,var(--bg));--janela-compacta:440px;--janela-padrao:720px;--janela-larga:960px}
+@media (min-width:701px){
+  .flexlayout__tab .content:not(.content .content,.carta-janela .content){--moldura:clamp(6px,1.2%,14px);--recuo:clamp(12px,2.4%,24px);width:calc(100% - 2 * var(--moldura));max-width:1200px;height:calc(100% - 2 * var(--moldura));margin:var(--moldura) auto;background:var(--superficie);border:1px solid var(--line);border-radius:10px}
+  .flexlayout__tab .content:is(.diario,.anotacoes,.diario-edicao,.npc-secao):not(.content .content,.carta-janela .content){max-width:850px}
+  .flexlayout__tab .content:is(.iniciativa:not(.pagina-gestao),.ficha):not(.content .content,.carta-janela .content){max-width:none}
+}
+/* Sem capa: cabeçalho compacto e sólido, sem degradê nem área vazia. */
+.home .home-cover:not([data-com-imagem]){height:auto;min-height:0;flex-direction:column;align-items:flex-start;gap:2px;padding:16px var(--home-recuo) 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.home .home-cover:not([data-com-imagem])::after{content:none}
+.home .home-cover:not([data-com-imagem]) .home-name{position:static;text-shadow:none;font-size:clamp(20px,3cqw,28px)}
+.home .home-cover:not([data-com-imagem]) .home-cover-empty{order:2;margin:0;padding:0;flex-direction:row;font-size:12px}
+.home .home-cover:not([data-com-imagem]) .home-cover-empty svg{width:14px;height:14px}

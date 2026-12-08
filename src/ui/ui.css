@@ -144,3 +144,8 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 .secao-rec-topo h3 svg.virado { transform:rotate(180deg); }
 .secao-rec-corpo { padding:4px 0 8px; }
 .secao-rec-corpo[hidden] { display:none; }
+/* Três tamanhos de janela; cabeçalho e rodapé permanecem visíveis durante a rolagem. */
+.modal-caixa { padding-block: 0; }
+.modal-topo { position: sticky; top: 0; z-index: 2; background: var(--panel); padding-top: 14px; }
+.modal-corpo:last-child { padding-bottom: 16px; }
+.modal-acoes { position: sticky; bottom: 0; z-index: 2; background: var(--panel); padding-bottom: 16px; }
