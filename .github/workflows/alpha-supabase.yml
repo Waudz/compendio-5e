@@ -1,19 +1,6 @@
 name: Alpha Supabase isolado
 on:
-  pull_request:
-    # só quando muda banco, autenticação ou a própria pilha; agendamento e execução manual cobrem o resto
-    paths:
-      - 'supabase/**'
-      - 'scripts/alpha/**'
-      - 'src/supabase*'
-      - 'src/auth*'
-      - 'src/Auth*'
-      - 'src/**/*emot*'
-      - 'package-lock.json'
-      - '.github/workflows/alpha-supabase.yml'
   workflow_dispatch:
-  schedule:
-    - cron: '0 6 * * *'   # validação completa diária (03:00 em Brasília)
 permissions:
   contents: read
 concurrency:

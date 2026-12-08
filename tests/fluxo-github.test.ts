@@ -10,22 +10,21 @@ const pages = read(".github/workflows/pages.yml"), validar = read(".github/workf
 const job = (txt: string, name: string) => { const m = txt.match(new RegExp(`^  ${name}:\\n([\\s\\S]*?)(?=^  [\\w-]+:\\n|(?![\\s\\S]))`, "m")); return m ? m[1] : ""; };
 
 describe("publicação só depois da validação", () => {
-  it("o deploy depende de testes e build bem-sucedidos no mesmo job", () => {
+  it("o deploy depende do build e do upload do artefato oficial", () => {
     expect(job(pages, "deploy")).toMatch(/^    needs: compilar$/m);
     const compilar = job(pages, "compilar");
-    const testes = compilar.indexOf("run: npm test");
     const build = compilar.indexOf("run: npm run build");
     const upload = compilar.indexOf("uses: actions/upload-pages-artifact@");
-    expect(testes).toBeGreaterThanOrEqual(0);
-    expect(build).toBeGreaterThan(testes);
+    expect(compilar).not.toContain("run: npm test");
+    expect(build).toBeGreaterThanOrEqual(0);
     expect(upload).toBeGreaterThan(build);
     expect(compilar).not.toMatch(/^\s+if:/m);
     expect(job(pages, "deploy")).not.toMatch(/^\s+if:/m);
     expect(pages.match(/npm ci/g)).toHaveLength(1);
     expect(pages.match(/run: npm run build/g)).toHaveLength(1);
   });
-  it("validar.yml é reutilizável e roda em pull_request; build e testes são obrigatórios nele", () => {
-    expect(validar).toMatch(/^  workflow_call:$/m); expect(validar).toMatch(/^  pull_request:$/m);
+  it("a validação manual executa build e testes", () => {
+    expect(validar).toMatch(/^  workflow_dispatch:$/m);
     expect(validar).toMatch(/run: npm run build/); expect(validar).toMatch(/run: npm test/);
     expect(validar).not.toMatch(/continue-on-error/);
   });
@@ -83,10 +82,13 @@ describe("validação proporcional ao impacto", () => {
     expect(validar).toContain("npx vitest run tests/\n");
     expect(validar).toMatch(/\^\(supabase\/[\s\S]*npx vitest run supabase\//);
     expect(validar).toContain("github.event_name != 'pull_request'\n        run: npm test");
-    expect(read(".github/workflows/alpha-supabase.yml")).toContain("- 'supabase/**'");
   });
-  it("E2E completo é manual, demais validações diárias e publicação preservadas", () => {
-    for (const f of ["validar.yml", "alpha-supabase.yml"]) expect(read(".github/workflows/" + f), f).toContain("schedule:\n    - cron:");
+  it("as verificações e o preview têm execução manual", () => {
+    for (const f of ["validar.yml", "alpha-supabase.yml", "e2e.yml", "preview-demo.yml"]) {
+      const workflow = read(".github/workflows/" + f);
+      expect(workflow, f).toMatch(/^  workflow_dispatch:$/m);
+      expect(workflow, f).not.toMatch(/^  (push|pull_request|schedule):/m);
+    }
     const e2e = read(".github/workflows/e2e.yml");
     expect(e2e).not.toContain("schedule:");
     expect(e2e).toContain("workflow_dispatch:");

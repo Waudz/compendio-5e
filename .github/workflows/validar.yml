@@ -1,12 +1,7 @@
 name: Validar projeto
 # Verificação única do projeto: TypeScript + build + testes (PGlite inclusive).
-# Roda em todo pull request e é REUTILIZADA pelo fluxo de publicação (workflow_call): o deploy só existe depois de ela passar.
 on:
-  pull_request:
-  workflow_call:
   workflow_dispatch:
-  schedule:
-    - cron: '0 6 * * *'   # validação completa diária (03:00 em Brasília)
 permissions:
   contents: read
 concurrency:

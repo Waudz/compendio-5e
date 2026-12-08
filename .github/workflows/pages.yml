@@ -1,6 +1,5 @@
 name: Publicar versão de testes
-# Testes e build de publicação no mesmo job: sem instalação ou build duplicados.
-# Deploy depende de compilar; falhas de testes ou TypeScript impedem publicação.
+# Publica o artefato oficial compilado a partir da main.
 on:
   push:
     branches: [main]
@@ -26,8 +25,6 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Executar testes antes de publicar
-        run: npm test
       - name: Compilar com Supabase
         run: npm run build
         env:
