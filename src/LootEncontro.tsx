@@ -95,19 +95,24 @@ export function LootDoCombate({ encontros, salvar, coleta }: { encontros: readon
   // em janela: abrir e fechar não move combatentes, turno nem rolagem
   return <section className="enc-loot ini-loot" aria-label="Tesouro do combate">
     <h3><button type="button" className="btn-secondary" aria-haspopup="dialog" aria-expanded={aberto} onClick={() => setAberto(true)}>Tesouro do combate{pendentes ? ` (${pendentes} a distribuir)` : ""}</button></h3>
-    {aberto && <Modal titulo="Tesouro do combate" largura={960} onFechar={() => setAberto(false)}>{comLoot.map(enc => <section key={enc.id} aria-label={`Tesouro de ${enc.nome}`}>
-      <h4>{enc.nome}</h4>
-      {coleta && npcsDoEncontro(enc).map(p => <section key={p.ref!.id} aria-label={p.nome}><h5>Inventário de {p.nome}</h5><InventarioNpc noteId={p.ref!.id} nome={p.nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>)}
-      <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta}/>
-      {enc.armazenamentos?.length ? <RecipientesNoCombate enc={enc} salvar={salvar} coleta={coleta}/> : null}
-    </section>)}</Modal>}
+    {aberto && <Modal titulo="Tesouro do combate" largura={960} onFechar={() => setAberto(false)}>{comLoot.map(enc => <TesouroDoEncontroNoCombate key={enc.id} enc={enc} salvar={salvar} coleta={coleta}/>)}</Modal>}
   </section>;
 }
 
 
-function RecipientesNoCombate({ enc, salvar, coleta }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta }) {
-  const dados = useRecipientesVinculados(enc);
-  return <RecipientesNoEncontro enc={enc} salvar={salvar} coleta={coleta} dados={dados}/>;
+/** Um encontro dentro do combate: cada origem continua separada, e "Distribuir tudo" leva criaturas, tesouro geral e recipientes numa única janela. */
+function TesouroDoEncontroNoCombate({ enc, salvar, coleta }: { enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta }) {
+  const dados = useRecipientesVinculados(enc), entrega = useEntregaDeLoot(coleta), [todos, setTodos] = useState(false);
+  const disponiveis = [...(enc.atual?.loot ?? []), ...dados.linhas].filter(l => podeDistribuirLoot(enc, l));
+  return <section aria-label={`Tesouro de ${enc.nome}`}>
+    <h4>{enc.nome}</h4>
+    {coleta && entrega && disponiveis.length > 0 && <button type="button" className="btn-secondary" onClick={() => setTodos(true)}>Distribuir tudo de {enc.nome}</button>}
+    {coleta && npcsDoEncontro(enc).map(p => <section key={p.ref!.id} aria-label={p.nome}><h5>Inventário de {p.nome}</h5><InventarioNpc noteId={p.ref!.id} nome={p.nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>)}
+    <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta}/>
+    {enc.armazenamentos?.length ? <RecipientesNoEncontro enc={enc} salvar={salvar} coleta={coleta} dados={dados}/> : null}
+    {todos && coleta && <JanelaDistribuicao encontroId={enc.id} linhas={disponiveis} nomeDe={l => (l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome)} origemDe={l => nomeDaOrigem(enc, l)} subtitulo={`Recompensas de ${enc.nome}`} coleta={coleta}
+      onFechar={() => setTodos(false)} onConcluido={() => { setTodos(false); dados.ler(); }}/>}
+  </section>;
 }
 
 /** Tesouro privado de uma instância, na página do encontro ou na Iniciativa. */
