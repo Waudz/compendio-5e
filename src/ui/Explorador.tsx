@@ -9,25 +9,27 @@ const ler = (chave: string) => { try { return JSON.parse(localStorage.getItem(ch
 const rolagens = new Map<string, number>();
 const limitar = (n: number) => Math.min(MAX, Math.max(MIN, Math.round(n)));
 
-export function Explorador({ id, titulo, criar, busca, onBusca, rotuloBusca, aberto, onFechar, lateral, children, testid }: {
+export function Explorador({ id, titulo, criar, busca, onBusca, rotuloBusca, aberto, onFechar, lateral, children, testid, estreito = "lista" }: {
   /** identifica a largura, o recolhimento e a rolagem guardados */
   id: string; titulo: string; criar?: ReactNode;
   busca?: string; onBusca?: (v: string) => void; rotuloBusca?: string;
   /** há um registro aberto: em grupo estreito o painel principal toma o lugar da lista */
   aberto: boolean; onFechar: () => void;
   lateral: ReactNode; children: ReactNode; testid?: string;
+  /** o que um grupo estreito mostra sem registro aberto; "principal" quando o painel já é a própria lista (e traz o título da página) */
+  estreito?: "lista" | "principal";
 }) {
   const chave = `compendio5e:explorador:${id}`;
   const [{ largura = PADRAO, recolhida = false }, definir] = useState(() => ler(chave));
   const guardar = (p: { largura?: number; recolhida?: boolean }) => definir(a => { const n = { ...a, ...p }; try { localStorage.setItem(chave, JSON.stringify(n)); } catch { /* só não lembra */ } return n; });
   const inicio = useRef<{ x: number; l: number } | null>(null);
-  return <div className={`explorador${recolhida ? " recolhido" : ""}${aberto ? " aberto" : ""}`} data-testid={testid}>
+  return <div className={`explorador${recolhida ? " recolhido" : ""}${aberto ? " aberto" : ""}${estreito === "principal" ? " painel-lista" : ""}`} data-testid={testid}>
     <div className="explorador-quadro">
       <aside className="explorador-lateral" aria-label={`Lista de ${titulo.toLowerCase()}`} style={recolhida ? undefined : { width: largura }}>
         <div className="explorador-topo">
           <button type="button" className="icon explorador-recolher" aria-label={recolhida ? "Expandir a lista" : "Recolher a lista"} aria-expanded={!recolhida} onClick={() => guardar({ recolhida: !recolhida })}>
             {recolhida ? <PanelLeftOpen size={16} aria-hidden="true"/> : <PanelLeftClose size={16} aria-hidden="true"/>}</button>
-          <h1>{titulo}</h1>
+          {estreito === "principal" ? <strong>{titulo}</strong> : <h1>{titulo}</h1>}
           {criar}
         </div>
         {onBusca && <label className="explorador-busca"><span className="sr-only">{rotuloBusca}</span><input type="search" placeholder="Pesquisar" value={busca} onChange={e => onBusca(e.target.value)}/></label>}

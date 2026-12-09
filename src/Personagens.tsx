@@ -42,6 +42,7 @@ import { cartaoPublico, ehGuiado, type ResumoFicha } from "./fichas";
 import { presentation } from "./rules/public-identity";
 import { listarPersonagens, rotuloPrivacidade, type ListaPersonagens, type PersonagemCampanha } from "./personagensCampanha";
 import { RetratoQuadrado } from "./RetratoCombate";
+import { ExploradorDeRegistros, useRegistroAberto } from "./ui/ExploradorDeRegistros";
 import { EditorEnquadramento } from "./imagem/EditorEnquadramento";
 import { estiloEnquadramento, juntar, separar, type Enquadramento } from "./imagem/enquadramento";
 import type { TabSpec } from "./workspace";
@@ -112,6 +113,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const [situacao, setSituacao] = useState<Situacao>("todos"), [criandoNpc, setCriandoNpc] = useState(false);
   const [comFicha, setComFicha] = useState<"todos" | "com" | "sem">("todos");
   const cid = active?.campaign.id, userId = user?.id ?? null, mestre = active?.role === "mestre";
+  const [aberto, abrirAqui] = useRegistroAberto("personagens");
   const [pesquisa, setPesquisa] = useState(""), [ordem, setOrdem] = useState("nome"), [visao, setVisao] = useState<Visao>(() => lerVisao(userId));
   useEffect(() => { setVisao(lerVisao(userId)); }, [userId]);
   const trocarVisao = (nova: Visao) => { setVisao(nova); try { localStorage.setItem(chaveDaVisao(userId), nova); } catch { /* só não lembra */ } };
@@ -208,12 +210,12 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   };
   const marcacao = selecao.ativa && podeSelecionar ? { pode: (l: LinhaCompendio) => selecionavel(l as LinhaDePersonagem), marcado: (l: LinhaCompendio) => selecao.marcado(l.id), alternar: (l: LinhaCompendio) => selecao.alternar(l.id) } : undefined;
   // ficha própria ou do mestre abre direto; os demais consultam a apresentação na carta do Compêndio
-  const abrir = (s: TabSpec) => (s.kind === "identidade" ? consultar(s) : onOpenContent(s));
+  const abrir = (s: TabSpec) => (s.kind === "criador" || (emJanela && s.kind !== "identidade") ? onOpenContent(s) : emJanela ? consultar(s) : abrirAqui(s));
   const cartoes = (rows: LinhaDePersonagem[], rotulo: string) => <CartoesCategoria rows={rows} view={visao} onOpen={abrir} listLabel={rotulo} extrasDe={extrasDe} marcacao={marcacao} enxuto/>;
   const criacao: OpcaoDeCriacao[] = [{ rotulo: "Criar aventureiro", icone: UserRound, acao: novo },
     ...(mestre && codex && !somenteMeus ? [{ rotulo: "Criar NPC", icone: Drama, acao: () => setCriandoNpc(true) }] : [])];
 
-  return <div className="content personagens cd-page pagina-gestao">
+  const pagina = <div className="content personagens cd-page pagina-gestao">
     <div className="row-between">{emJanela ? <span/> : <h1>{somenteMeus ? "Meus personagens" : "Personagens"}</h1>}<BotaoCriar opcoes={criacao}/></div>
     {aviso && <Aviso erro={!aviso.ok} t={aviso.t}/>}
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
@@ -247,6 +249,12 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     {criandoNpc && <EditorConhecimento category="npc" entry={null} onDone={id => { setCriandoNpc(false); avisarRegistros(); if (!id) return; avisarConhecimento(); setAviso(null); onOpenContent(registroSpec(id)); }}/>}
     {falha && <Aviso erro t={falha}/>}{janelas}
   </div>;
+  if (emJanela) return pagina;
+  return <ExploradorDeRegistros id="personagens" titulo={somenteMeus ? "Meus personagens" : "Personagens"} aberto={aberto} abrir={abrirAqui} onOpenContent={onOpenContent}
+    busca={pesquisa} onBusca={setPesquisa} rotuloBusca="Buscar personagem"
+    grupos={[{ titulo: "Jogadores", itens: linhas.filter(l => !l.npc && !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }, { titulo: "NPCs", itens: linhas.filter(l => l.npc && !!l.spec).map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]}>
+    {pagina}
+  </ExploradorDeRegistros>;
 }
 
 /** Retratos de perfis simples, guardados no armazenamento da campanha. */

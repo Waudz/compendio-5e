@@ -64,6 +64,9 @@ export async function abrirListaDePersonagens() {
   const item = await waitFor(() => menu().queryByRole("button", { name: "Ficha" }) ?? menu().getByRole("button", { name: "Personagens" }));
   const doJogador = item.textContent === "Ficha";
   fireEvent.click(item);
+  // com um personagem aberto no painel, a lista volta pela lateral
+  const completa = screen.queryByRole("button", { name: "Ver lista completa" });
+  if (completa && completa.getAttribute("aria-current") !== "true") fireEvent.click(completa);
   if (doJogador && !screen.queryByRole("dialog", { name: "Gerenciar personagens" })) fireEvent.click(await screen.findByRole("button", { name: "Gerenciar personagens" }));
 }
 

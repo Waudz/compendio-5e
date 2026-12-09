@@ -190,7 +190,7 @@ describe("quem vê o quê", () => {
     cleanup(); await montarNaLista(other);
     expect(screen.queryByRole("button", { name: /sua ficha|ficha de outro participante/ })).toBeNull();            // não lê a ficha de ninguém
     fireEvent.click(await screen.findByRole("button", { name: /^Thorin(?! O Escudo)/ }));
-    const cartao = await screen.findByRole("dialog", { name:"Consulta do Compêndio" });
+    const cartao = (await screen.findByRole("article",{name:/^Identidade pública de/}));
     expect(cartao.textContent).toMatch(/Thorin/); expect(cartao.textContent).not.toMatch(/O Escudo/);   // apresentação "Nome": sem alcunha
     expect(cartao.textContent).not.toMatch(/PV|Cota de malha|Anão|atributo/i);
     expect(within(cartao).getByText("Nível").nextSibling?.textContent).toBe("1");
@@ -491,12 +491,12 @@ describe("Personagens de outros jogadores",()=>{
   await criarPersonagem("Thorin");cleanup();await montarNaLista(other);
   expect(await screen.findByText(/Jogador Um/)).toBeTruthy();
   fireEvent.click(await screen.findByRole("button",{name:/^Thorin /}));
-  const carta=within(await screen.findByRole("dialog",{name:"Consulta do Compêndio"}));
+  const carta=within(await screen.findByRole("article",{name:/^Identidade pública de/}));
   expect(await carta.findByText(/Jogador: Jogador Um/)).toBeTruthy();
   expect(carta.queryByRole("button",{name:"Ver ficha"})).toBeNull();
   expect(screen.queryByText("Os detalhes da ficha são privados do jogador e do mestre.")).toBeNull();
   expect(screen.queryByText(me.email!)).toBeNull();
-  fireEvent.click(carta.getByRole("button",{name:"Fechar consulta"}));
+  fireEvent.click(screen.getByRole("button",{name:"Ver lista completa"}));
   expect(screen.queryByRole("dialog")).toBeNull();expect(screen.getByRole("heading",{name:"Personagens"})).toBeTruthy();
  });
 });

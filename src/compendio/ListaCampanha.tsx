@@ -19,17 +19,27 @@ import {temPosse,usePosses} from './PosseDaDescoberta';
 import {BarraDeSelecao,useSelecao} from '../ui/SelecaoMultipla';
 import {FiltroConhecimento,passaNoConhecimento,type FiltroDeConhecimento} from './FiltroConhecimento';
 import {LocaisExplorador} from './LocaisExplorador';
+import {ExploradorDeRegistros,useRegistroAberto} from '../ui/ExploradorDeRegistros';
 import {useAbrirConsulta} from './ConsultaCarta';
 import type {TabSpec} from '../workspace';
 import type {CodexCategoria} from './conhecimento';
 const categories:Record<string,CodexCategoria>={personagens:'npc',monstros:'monster',locais:'location',organizacoes:'organization',descobertas:'discovery'};
 const labels:Record<string,string>={personagens:'Personagens',monstros:'Bestiário',locais:'Locais',organizacoes:'Organizações',descobertas:'Documentos'};
 type Preferences={query:string;view:'lista'|'grade';order:string;filter:string;limit?:number;saber?:FiltroDeConhecimento;liberacao?:string};const sessions=new WeakMap<object,Map<string,Preferences>>();
-type Props={category:string;onBack:()=>void;onOpenContent:(s:TabSpec)=>void;/** painel "Todos os locais" dentro do explorador */embutido?:boolean;abrirLocal?:(id:string)=>void};
+type Props={category:string;onBack:()=>void;onOpenContent:(s:TabSpec)=>void;/** painel "Todos os locais" dentro do explorador */embutido?:boolean;abrirLocal?:(id:string)=>void;abrirRegistro?:(s:TabSpec)=>void};
 export function ListaCampanha(props:Props){
- return props.category==='locais'&&!props.embutido?<LocaisExplorador onOpenContent={props.onOpenContent}/>:<Lista {...props}/>;
+ if(!props.embutido&&props.category==='locais')return <LocaisExplorador onOpenContent={props.onOpenContent}/>;
+ return !props.embutido&&(props.category==='organizacoes'||props.category==='descobertas')?<ComExplorador {...props}/>:<Lista {...props}/>;
 }
-function Lista({category,onBack,onOpenContent,abrirLocal}:Props){
+function ComExplorador(props:Props){
+ const data=useLinhasCampanha(),[aberto,abrir]=useRegistroAberto(props.category),[busca,setBusca]=useState('');
+ const categorias=props.category==='descobertas'?['discovery','item']:[categories[props.category]];
+ const itens=pesquisarLinhas(data.rows.filter(r=>categorias.includes(r.category)&&r.entry?.registered!==false),busca).sort((a,b)=>a.title.localeCompare(b.title,'pt-BR')).map(r=>({id:r.id,nome:r.title,spec:r.spec}));
+ return <ExploradorDeRegistros id={props.category} titulo={labels[props.category]} aberto={aberto} abrir={abrir} onOpenContent={props.onOpenContent} grupos={[{itens}]} busca={busca} onBusca={setBusca} rotuloBusca={`Buscar em ${labels[props.category]}`}>
+  <Lista {...props} abrirRegistro={abrir}/>
+ </ExploradorDeRegistros>;
+}
+function Lista({category,onBack,onOpenContent,abrirLocal,abrirRegistro}:Props){
  const previa=useModoJogador().ativa,{active}=useCampaigns(),{client,user}=useAuth(),data=useLinhasCampanha(),consultar=useAbrirConsulta(onOpenContent);
  const origin=useContext(OrigemAbaContext);
  const cache=useMemo(()=>{if(!client)return new Map<string,Preferences>();let c=sessions.get(client);if(!c){c=new Map();sessions.set(client,c);}return c;},[client]);const key=`${user?.id}:${active?.campaign.id}:${origin}:${category}`,pref=cache.get(key);
@@ -59,7 +69,7 @@ function Lista({category,onBack,onOpenContent,abrirLocal}:Props){
  {!data.loading&&!shown.length&&<p className="muted">{query?'Nenhum resultado para esta pesquisa.':'Nenhum registro disponível nesta categoria.'}</p>}
  <p role="status" className="muted">{shown.length} {shown.length===1?'resultado':'resultados'}{shown.length>limit?` (mostrando ${limit})`:""}</p>
  {(falha||aviso)&&<Aviso erro t={falha||aviso}/>}
- <><CartoesCategoria extrasDe={r=>acoesDe({titulo:r.title,entry:r.entry})} rows={visiveis} marcacao={selecao.ativa?{pode:r=>!!r.entry,marcado:r=>selecao.marcado(r.id),alternar:r=>selecao.alternar(r.id)}:undefined} view={view} onOpen={abrirLocal?s=>abrirLocal(s.ref):consultar} onFicha={onOpenContent} listLabel="Resultados do Compêndio"/>{shown.length>limit&&<button className="btn-secondary" onClick={()=>setLimit(v=>v+60)}>Mostrar mais</button>}</>
+ <><CartoesCategoria extrasDe={r=>acoesDe({titulo:r.title,entry:r.entry})} rows={visiveis} marcacao={selecao.ativa?{pode:r=>!!r.entry,marcado:r=>selecao.marcado(r.id),alternar:r=>selecao.alternar(r.id)}:undefined} view={view} onOpen={abrirLocal?s=>abrirLocal(s.ref):abrirRegistro??consultar} onFicha={onOpenContent} listLabel="Resultados do Compêndio"/>{shown.length>limit&&<button className="btn-secondary" onClick={()=>setLimit(v=>v+60)}>Mostrar mais</button>}</>
  {create&&<EditorConhecimento category={categories[category]} entry={null} onDone={id=>{setCreate(false);data.refresh();if(id)onOpenContent(registroSpec(id));}}/>}
  {janelas}
  </div>;

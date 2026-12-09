@@ -339,7 +339,7 @@ describe("ficha de jogo", () => {
     await semear();
     semearAbaDePersonagens(other.id); await montar(other);
     fireEvent.click(await screen.findByRole("button", { name: /^Thorin Escudo de Pedra/ }));
-    const cartao = await screen.findByRole("dialog",{name:"Consulta do Compêndio"});
+    const cartao = await screen.findByRole("article",{name:/^Identidade pública de/});
     expect(cartao.querySelector("img")?.getAttribute("src")).toBe(RETRATO);
     expect(cartao.textContent).toMatch(/Thorin.*Escudo de Pedra/);
     expect(cartao.textContent).not.toMatch(/PV \d|CA \d|Força|Cota de malha|Mochila/);
@@ -353,7 +353,7 @@ describe("navegação da edição", () => {
   const entrarNaEdicao = async () => { fireEvent.click(screen.getByRole("button", { name: "Editar personagem" })); return screen.findByLabelText("Nome do personagem") as Promise<HTMLInputElement>; };
   const naFicha = async () => { await screen.findByTestId("ficha-guiada-leitura"); expect(editor()).toBeNull(); };
   const abasDoEspaco = () => [...document.querySelectorAll(".flexlayout__tabset_tabbar_inner .flexlayout__tab_button_content")].map(e => e.textContent?.replace(/\s*\(fixada\)$/, ""));
-  const reabrirPelaLista = async () => { await abrirLista(); fireEvent.click(await within(await screen.findByRole("region", { name: "Personagens da campanha" })).findByRole("button", { name: /^Thorin/ })); };
+  const reabrirPelaLista = async () => { await abrirLista(); const todos = screen.queryByRole("button", { name: "Ver lista completa" }); if (todos) fireEvent.click(todos); fireEvent.click(await within(await screen.findByRole("region", { name: "Personagens da campanha" })).findByRole("button", { name: /^Thorin/ })); };
 
   it("Cancelar sem alterações volta à ficha, mantendo a aba escolhida", async () => {
     await semear(); await abrirFicha(); irPara("Inventário");
@@ -416,10 +416,10 @@ describe("navegação da edição", () => {
     await reabrirPelaLista();
     await naFicha();
     fireEvent.change(await entrarNaEdicao(), { target: { value: "Sem salvar" } });
-    await reabrirPelaLista();
+    fireEvent.click(screen.getByRole("button", { name: "Ver lista completa" }));   // sair do editor pelo painel pergunta antes
     expect(await screen.findByRole("alertdialog", { name: "Alterações não salvas" })).toBeTruthy();
     expect(editor()!.value).toBe("Sem salvar");
-    expect(abasDoEspaco().filter(t => t === "Thorin" || t === "Sem salvar")).toHaveLength(1);
+    expect(abasDoEspaco().filter(t => t === "Personagens")).toHaveLength(1);
   });
 
   it("depois de recarregar o aplicativo, o personagem reabre na ficha mesmo que tenha sido deixado na edição", async () => {
