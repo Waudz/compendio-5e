@@ -4,8 +4,9 @@ import { imagemDoMonstro } from "./ficha/imagensCatalogo";
 import { PesquisaCatalogo } from "./PesquisaCatalogo";
 import { RetratoQuadrado } from "./RetratoCombate";
 import { CONDICOES_5E } from "./rules/condicoes-5e";
-import { Download } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Download, Plus } from "lucide-react";
+import { AbrirCartaContext } from "./compendio/ConsultaCarta";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useAventureiros } from "./AventureirosContext";
 import { useAuth } from "./AuthContext";
 import { useCampaigns } from "./CampaignsContext";
@@ -121,7 +122,7 @@ export function BackupLocal({ chave, rotulo }: { chave: string; rotulo: string }
 // ---------------------------------------------------------------- seletores de conteúdo canônico (sem bancos paralelos)
 export const modAtributo = (v: number) => Math.floor((v - 10) / 2);
 export function SeletorMonstro({ rotulo, onEscolher, buscaControlada, ocultarVazio = false, acao = "Adicionar" }: { acao?: "Adicionar" | "Vincular"; ocultarVazio?: boolean; rotulo: string; onEscolher: (m: Monstro) => void; buscaControlada?: string }) {
-  const [buscaLocal, setBusca] = useState("");
+  const [buscaLocal, setBusca] = useState(""), carta = useContext(AbrirCartaContext);
   const busca = buscaControlada ?? buscaLocal;
   const [dados, setDados] = useState<{ status: "carregando" } | { status: "erro" } | { status: "pronto"; lista: readonly Monstro[] }>({ status: "carregando" });
   const carregar = useCallback(() => { setDados(d => d.status === "pronto" ? d : { status: "carregando" }); import("./catalogue/contratos").then(c => c.todosOsMonstros()).then(lista => setDados({ status: "pronto", lista }), () => setDados({ status: "erro" })); }, []);
@@ -139,7 +140,7 @@ export function SeletorMonstro({ rotulo, onEscolher, buscaControlada, ocultarVaz
     {dados.status === "carregando" && <p className="muted" role="status">Carregando o Bestiário…</p>}
     {dados.status === "erro" && <Aviso erro t="Não foi possível carregar o Bestiário." onRetry={carregar}/>}
     {dados.status === "pronto" && <>
-      <PesquisaCatalogo somenteResultados={buscaControlada !== undefined} rotulo="Buscar monstro" valor={busca} onChange={setBusca} vazio={!achados.length} resultados={achados.map(m => <li key={m.id}><button type="button" className="btn-secondary" onClick={() => { onEscolher(m); setBusca(""); }} aria-label={`${acao} ${m.nome} do Bestiário`}><span className="pesquisa-criatura"><RetratoQuadrado tipo="monstro" tamanho={36} src={imagemDoMonstro(m.id)}/><span><strong>{m.nome}</strong><small>ND {m.nd >= 1 ? m.nd : m.nd === 0.5 ? "1/2" : m.nd === 0.25 ? "1/4" : m.nd === 0.125 ? "1/8" : m.nd} · PV {m.pv} · CA {m.ca}</small></span></span></button></li>)}/>
+      <PesquisaCatalogo somenteResultados={buscaControlada !== undefined} rotulo="Buscar monstro" valor={busca} onChange={setBusca} vazio={!achados.length} resultados={achados.map(m => <li key={m.id} className="pesquisa-linha"><button type="button" className="btn-secondary" onClick={() => carta ? carta({ kind: "monstro", ref: m.id, title: m.nome }) : undefined} aria-label={`Consultar ${m.nome}`} title="Consultar a ficha"><span className="pesquisa-criatura"><RetratoQuadrado tipo="monstro" tamanho={36} src={imagemDoMonstro(m.id)}/><span><strong>{m.nome}</strong><small>ND {m.nd >= 1 ? m.nd : m.nd === 0.5 ? "1/2" : m.nd === 0.25 ? "1/4" : m.nd === 0.125 ? "1/8" : m.nd} · PV {m.pv} · CA {m.ca}</small></span></span></button><button type="button" className="btn-primary pesquisa-mais" onClick={() => { onEscolher(m); setBusca(""); }} aria-label={`${acao} ${m.nome} do Bestiário`} title={acao}><Plus size={16} aria-hidden="true"/></button></li>)}/>
     </>}
   </section>;
 }

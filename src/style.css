@@ -1470,3 +1470,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .pwa-aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:3400;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:min(560px,calc(100vw - 24px));padding:8px 12px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0 / .35);font-size:13px}
 @media (max-width:700px){.pwa-aviso{bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom))}}
 .carta-host,.carta-fundo-conteudo{display:flow-root}   /* a margem da moldura não pode vazar para fora e criar uma segunda rolagem */
+/* Seletor de criaturas: nome e imagem consultam; o botão "+" adiciona. */
+.ini-achados .pesquisa-linha{display:flex;gap:6px;align-items:stretch;list-style:none}
+.ini-achados .pesquisa-linha>button:first-child{flex:1;min-width:0;text-align:left}
+.ini-achados .pesquisa-linha .pesquisa-mais{flex:0 0 auto;min-width:40px;display:grid;place-items:center}

@@ -42,7 +42,7 @@ test('NPC sem ficha e com ficha: cabeçalho idêntico em todas as abas; a ficha 
  const janela=page.getByRole('dialog',{name:'Ficha de Aldric'});
  await janela.getByRole('button',{name:'Modelo do Bestiário',exact:true}).click();
  await janela.getByRole('searchbox',{name:/Nome em português ou inglês|Buscar monstro/}).fill('Guarda');
- await janela.getByRole('button',{name:/Guarda/}).first().click();
+ await janela.getByRole('button',{name:/^Vincular Guarda/}).first().click();
  await expect(janela).toBeHidden();
  const comFicha='Seções da ficha';
  await expect(page.getByRole('navigation',{name:comFicha}).getByRole('button')).toHaveText(['Ficha','Habilidades','Inventário','Identidade']);
