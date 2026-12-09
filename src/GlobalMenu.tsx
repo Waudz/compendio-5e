@@ -7,8 +7,8 @@ import {useUnsaved} from "./unsaved";
 import {APP_PHASE, APP_VERSION} from "./version";
 import type {TabSpec} from "./workspace";
 
-/** Mesmas ações e permissões em ambos os tamanhos de tela. */
-export function GlobalMenu({onNavigate, onClose}: {onNavigate: (s: TabSpec) => void; onClose: () => void}) {
+/** Mesmas permissões em ambos os tamanhos. No computador o menu lateral já leva às páginas, então elas não se repetem aqui. */
+export function GlobalMenu({onNavigate, onClose, comMenuLateral}: {onNavigate: (s: TabSpec) => void; onClose: () => void; comMenuLateral?: boolean}) {
   const {active} = useCampaigns(), {api} = useAuth(), unsaved = useUnsaved();
   const previa = useModoJogador();
   const master = active?.role === "mestre";
@@ -39,7 +39,7 @@ export function GlobalMenu({onNavigate, onClose}: {onNavigate: (s: TabSpec) => v
       {previa.permitida && <section className="global-menu-group" aria-label="Visualização"><button onClick={async () => { if (await unsaved.confirmAll()) { previa.alternar(); onClose(); } }}><Eye size={18}/>{previa.ativa ? "Voltar à visão de mestre" : "Ver como jogador"}</button></section>}
       <section className="global-menu-group" aria-label="Campanha"><h2>Campanha</h2>
         <button onClick={() => go({kind:"secao", ref:"campanhas"})}><Castle size={18}/>{master ? "Gerenciar campanhas" : "Minhas campanhas"}</button>
-        {active && <>{master && <button onClick={() => go({kind:"secao", ref:"personagens"})}><Users size={18}/>Personagens</button>}
+        {active && !comMenuLateral && <>{master && <button onClick={() => go({kind:"secao", ref:"personagens"})}><Users size={18}/>Personagens</button>}
           <button onClick={() => go({kind:"secao", ref:"diario"})}><BookMarked size={18}/>Diário</button>
           {master && <button onClick={() => go({kind:"secao", ref:"encontros"})}><Shield size={18}/>Encontros</button>}</>}
       </section>

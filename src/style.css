@@ -1402,7 +1402,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 /* ===== Moldura das páginas (desktop): superfície delimitada em três larguras, medidas pelo grupo de abas. ===== */
 :root{--raio:8px;--superficie:color-mix(in srgb,var(--panel) 42%,var(--bg));--janela-compacta:440px;--janela-padrao:720px;--janela-larga:960px}
 @media (min-width:701px){
-  .flexlayout__tab .content:not(.content .content,.carta-janela .content){--moldura:clamp(6px,1.2%,14px);--recuo:clamp(12px,2.4%,24px);width:calc(100% - 2 * var(--moldura));max-width:1200px;height:calc(100% - 2 * var(--moldura));margin:var(--moldura) auto;background:var(--superficie);border:1px solid var(--line);border-radius:10px}
+  .flexlayout__tab .content:not(.content .content,.carta-janela .content){--moldura:clamp(6px,.8vw,14px);--recuo:clamp(12px,2.4%,24px);width:calc(100% - 2 * var(--moldura));max-width:1200px;height:calc(100% - 2 * var(--moldura));margin:var(--moldura) auto;background:var(--superficie);border:1px solid var(--line);border-radius:10px}
   .flexlayout__tab .content:is(.diario,.anotacoes,.diario-edicao,.npc-secao):not(.content .content,.carta-janela .content){max-width:850px}
   .flexlayout__tab .content:is(.iniciativa:not(.pagina-gestao),.ficha):not(.content .content,.carta-janela .content){max-width:none}
 }

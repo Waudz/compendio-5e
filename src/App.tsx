@@ -354,7 +354,7 @@ function Workspace({ userId }: { userId: string }) {
   const activeTab = model.getActiveTabset()?.getSelectedNode();
   const activePage=activeTab instanceof TabNode?currentPage(activeTab):null;
   const activeId=activePage?tabId(activePage):"";
-  const sectionId=activePage&&["categoria","registro","identidade","monstro","npc","regra","item","magia"].includes(activePage.kind)?"secao:compendio"
+  const sectionId=activePage&&["registro","identidade","monstro","npc","regra","item","magia"].includes(activePage.kind)?"secao:compendio"
     :activePage&&["ficha","criador"].includes(activePage.kind)?(active?.role==="jogador"?"secao:meus-personagens":"secao:personagens"):activeId;
   // Painel vazio (criado por divisão): clicar nele o torna o painel ativo, para onde vai a próxima seção aberta pelo menu.
   const placeholder = useCallback((g: TabSetNode) => <div className="empty" onPointerDown={() => { model.doAction(Actions.setActiveTabset(g.getId())); refresh(); }}>
@@ -432,7 +432,7 @@ function Workspace({ userId }: { userId: string }) {
             onRenderTab={renderTab} onRenderTabSet={renderSet} onTabSetPlaceHolder={placeholder} supportsPopout={false} realtimeResize
             icons={ICONES}/>}
     </main>
-    {!mobile && globalMenuOpen && <GlobalMenu onNavigate={openMenu} onClose={() => setGlobalMenuOpen(false)}/>}
+    {!mobile && globalMenuOpen && <GlobalMenu comMenuLateral={!!active} onNavigate={openMenu} onClose={() => setGlobalMenuOpen(false)}/>}
     {menu && <ContextMenu menu={menu} onClose={closeMenu}/>}
     {unsaved.dialog}
   </div></UnsavedContext.Provider></AbrirEmAbaContext.Provider></NotificacoesProvider>;

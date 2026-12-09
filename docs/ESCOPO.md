@@ -289,3 +289,24 @@ Legenda: **V** concluída e validada em testes locais; **I** implementada, sem v
 | Fichas, criador, documentos e Diário (item 11) | P | ficha própria de Gibraltar e conta Jogador Teste (dados reais); War Caster não é detectado; galerias e navegação por abas não revistas |
 
 **Próxima ação**: aplicar 0044–0046 (ChatGPT) e validar o comércio; depois a migração 0047 (inventário de local no encontro) e os layouts 08, 09 e 07.
+
+## Explorador, combate e comércio (09/12/2026, issue 186)
+
+Decisão: a barra lateral global no estilo AFFiNE está **descartada**. Valem o menu compacto, os grupos de abas independentes, o explorador lateral dentro das páginas e pop-ups só para ações pontuais e consultas durante o combate.
+
+| Item | Situação |
+|---|---|
+| Explorador compartilhado (`src/ui/Explorador.tsx`): recolher, redimensionar, busca, rolagem própria, um lado por vez em grupo estreito | feito: Anotações, Diário, Locais, Personagens, Organizações, Documentos |
+| Locais em árvore pelos vínculos reais, conteúdo do local no painel e "Sobre" abrindo a ficha | feito |
+| Encontros e Regras no explorador; Bestiário, Itens e Magias consultando no painel | **falta** |
+| Turnos pulam adversários e neutros a 0 PV (aliados continuam, por testes de morte) | feito |
+| Quem entra pela Iniciativa num combate de um único encontro passa a ser do encontro | feito |
+| Confirmação de quantidade e iniciativa antes de incluir criatura; janela própria ao finalizar (com "Salvar como encontro" para combate avulso) | feito. Não há "descartar" para combate de encontro: ele já acompanha o combate em tempo real |
+| Preço da oferta no clique e ajuste em lote (valor, percentual, catálogo, a negociar, retirar) | feito nas ofertas; quantidade continua sendo a do inventário de origem |
+| Recipiente: resumo horizontal e consulta separada da edição | feito; **falta** imagem própria |
+| Seletor de itens lado a lado (`JanelaAdicionarItem`) | já existia em inventário, comércio, recipiente e tesouro |
+| Menu do ícone sem repetir o menu lateral; destaque duplo Locais/Pesquisar; rolagem dupla pela margem em porcentagem | feito; **não reproduzida** a dificuldade de acessar outra campanha |
+| Ficha contextual da criatura (CA duplicada, posições, tesouro), compactação da Iniciativa, seleção e distribuição de tesouro | **falta** |
+| Encontros e itens personalizados entre dispositivos | **não investigado** (a demonstração é local; precisa de conta real) |
+
+Migrações novas: nenhuma. Testes: Vitest 2141, E2E padrão 108. Sem validação com a campanha real.
