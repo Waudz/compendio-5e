@@ -198,6 +198,9 @@ it('encontro com cinco goblins, NPC e baú persistente distribui itens e moedas 
  expect(restante(linhaLoot('c:g1#1|ouro'))).toBe(2);
  expect(restante(linhaLoot('c:g2#1|ouro'))).toBe(3);
  expect(linhaLoot('g|geral')).toMatchObject({quantidade:10,distribuida:9,entregue:9});
+ // 0047: sem resultado que alcance a CD, o servidor recusa a entrega do tesouro condicionado
+ await como(master,()=>db.query("update public.campaign_encounters set state=jsonb_set(state,'{encontros,0,atual,criaturas}',(select jsonb_agg(case when c->>'id'='g1#1' then c-'resultadosObtencao' else c end) from jsonb_array_elements(state#>'{encontros,0,atual,criaturas}') c)),version=version+1 where campaign_id=$1",[campanha]));
+ await expect(rpc(master,'codex_loot_deliver',campanha,enc.id,'c:g1#1|espada',guia,1,null,op(60),(await linha()).version)).rejects.toThrow(/loot_nao_obtido/);
  expect(depois.recompensas).toEqual(original.recompensas);
  expect(depois.atual?.distribuicoes).toEqual([op(51)]);
  expect(linhaLoot(`s:${bau}|${op(49)}`)).toMatchObject({entregue:1,origem:{tipo:'recompensa',armazenamentoId:bau}});

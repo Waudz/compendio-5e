@@ -85,7 +85,7 @@ function RecipienteLigado({ d, titulo, ocupado, coleta, nomeDe, onColetar, onRem
 
 export function useRecipientesVinculados(enc: Encontro) {
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, nomeDe = useNomeDoItem();
-  const [emLote, setEmLote] = useState(false), [disponivel, setDisponivel] = useState(false), [capacidade, setCapacidade] = useState(false);
+  const [emLote, setEmLote] = useState(false), [disponivel, setDisponivel] = useState(false), [capacidade, setCapacidade] = useState(false), [local, setLocal] = useState(false);
   const [todos, setTodos] = useState<Deposito[]>([]), [erro, setErro] = useState("");
   const ids = enc.armazenamentos ?? [];
   useEffect(() => {
@@ -95,6 +95,7 @@ export function useRecipientesVinculados(enc: Encontro) {
     ler(api?.armazenamentos?.(), setDisponivel);
     ler(api?.movimentacao?.(), setEmLote);
     ler(api?.distribuirRecipientes?.(), setCapacidade);
+    ler(api?.inventarioDeLocalEmEncontros?.(), setLocal);
     return () => { vivo = false; };
   }, [api]);
   const ler = useCallback(() => {
@@ -103,7 +104,7 @@ export function useRecipientesVinculados(enc: Encontro) {
     }
   }, [api, cid, disponivel]);
   useEffect(() => { ler(); window.addEventListener(EVENTO_CODEX, ler); return () => window.removeEventListener(EVENTO_CODEX, ler); }, [ler]);
-  const ligados = ids.map(id => todos.find(d => d.id === id && d.kind === "deposito")).filter((d): d is Deposito => !!d);
+  const ligados = ids.map(id => todos.find(d => d.id === id && (d.kind === "deposito" || (local && d.kind === "inventario_local")))).filter((d): d is Deposito => !!d);
   const direto = capacidade && !!api?.distribuirOrigens && !!enc.atual;
   const linhas = direto ? ligados.flatMap((d): LinhaLoot[] => {
     const origem: OrigemLoot = { tipo: "recompensa", armazenamentoId: d.id, nome: d.name };
@@ -115,7 +116,7 @@ export function useRecipientesVinculados(enc: Encontro) {
         .map((m: Moeda) => ({ ...disponivel(`moeda:${m}`, ROTULO_MOEDA[m], d.coins[m]!), moeda: m })),
     ];
   }) : [];
-  return { ligados, direto, linhas, emLote, disponivel, ler, nomeDe, erro, todos };
+  return { ligados, direto, linhas, emLote, disponivel, ler, nomeDe, erro, todos, local };
 }
 
 export function AdicionarRecipienteAoEncontro({ dados, enc, salvar, onFechar, onPreparar }: {
@@ -123,7 +124,7 @@ export function AdicionarRecipienteAoEncontro({ dados, enc, salvar, onFechar, on
 }) {
   const [passo, setPasso] = useState<"criar" | "vincular">(), [escolhido, setEscolhido] = useState("");
   const armz = useArmazenamentos({});
-  const disponiveis = dados.todos.filter(d => d.kind === "deposito" && !enc.armazenamentos?.includes(d.id));
+  const disponiveis = dados.todos.filter(d => (d.kind === "deposito" || (dados.local && d.kind === "inventario_local")) && !enc.armazenamentos?.includes(d.id));
   const vincular = (id: string) => {
     salvar({ ...enc, armazenamentos: [...(enc.armazenamentos ?? []), id] });
     dados.ler();

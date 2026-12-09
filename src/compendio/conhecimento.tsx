@@ -202,6 +202,8 @@ export interface CodexApi {
   negociarEmLote?(cid: string, lote: LoteDeNegocio, operacao: string): Promise<void>;
   distribuirLote?(cid: string, pedido: { encontroId: string; entradas: EntradaDeLoot[]; versao: number }): Promise<{ encounterVersion: number }>;
   distribuirRecipientes?(): Promise<boolean>;
+  /** 0047: o inventário de um local pode ser vinculado a um encontro. */
+  inventarioDeLocalEmEncontros?(): Promise<boolean>;
   distribuirOrigens?(cid: string, pedido: { encontroId: string; entradas: EntradaDeLoot[]; versao: number; operacao: string }): Promise<{ encounterVersion: number }>;
   coletarLoteDoDeposito?(cid: string, id: string, entradas: EntradaDeColeta[], encontro: { id: string; versao: number }): Promise<{ items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number }>;
   inventarioNpc?(): Promise<boolean>;
@@ -449,6 +451,10 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     },
     distribuirRecipientes: async () => {
       const r = await client.rpc("codex_encounter_distribution_capability");
+      return !r.error && r.data === true;
+    },
+    inventarioDeLocalEmEncontros: async () => {
+      const r = await client.rpc("codex_encounter_location_inventory_capability");
       return !r.error && r.data === true;
     },
     distribuirOrigens: async (cid, p) => {
