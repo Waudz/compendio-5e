@@ -257,7 +257,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     {falha && <Aviso erro t={falha}/>}{janelas}
   </div>;
   if (emJanela) return pagina;
-  return <ExploradorDeRegistros id="personagens" titulo={somenteMeus ? "Meus personagens" : "Personagens"} aberto={aberto} abrir={abrirAqui} onOpenContent={onOpenContent}
+  return <ExploradorDeRegistros rotuloLista={somenteMeus ? "Todos os meus personagens" : "Todos os personagens"} id="personagens" titulo={somenteMeus ? "Meus personagens" : "Personagens"} aberto={aberto} abrir={abrirAqui} onOpenContent={onOpenContent}
     busca={pesquisa} onBusca={setPesquisa} rotuloBusca="Buscar personagem"
     grupos={[{ titulo: "Jogadores", itens: linhas.filter(l => !l.npc && !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }, { titulo: "NPCs", itens: linhas.filter(l => l.npc && !!l.spec).map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]}>
     {pagina}

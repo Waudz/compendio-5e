@@ -496,7 +496,7 @@ describe("Personagens de outros jogadores",()=>{
   expect(carta.queryByRole("button",{name:"Ver ficha"})).toBeNull();
   expect(screen.queryByText("Os detalhes da ficha são privados do jogador e do mestre.")).toBeNull();
   expect(screen.queryByText(me.email!)).toBeNull();
-  fireEvent.click(screen.getByRole("button",{name:"Ver lista completa"}));
+  fireEvent.click(screen.getByRole("button",{name:/^Todos os (meus )?personagens$/}));
   expect(screen.queryByRole("dialog")).toBeNull();expect(screen.getByRole("heading",{name:"Personagens"})).toBeTruthy();
  });
 });

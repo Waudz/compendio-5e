@@ -36,7 +36,7 @@ function ComExplorador(props:Props){
  const data=useLinhasCampanha(),[aberto,abrir]=useRegistroAberto(props.category),[busca,setBusca]=useState('');
  const categorias=props.category==='descobertas'?['discovery','item']:[categories[props.category]];
  const itens=pesquisarLinhas(data.rows.filter(r=>categorias.includes(r.category)&&r.entry?.registered!==false),busca).sort((a,b)=>a.title.localeCompare(b.title,'pt-BR')).map(r=>({id:r.id,nome:r.title,spec:r.spec}));
- return <ExploradorDeRegistros id={props.category} titulo={labels[props.category]} aberto={aberto} abrir={abrir} onOpenContent={props.onOpenContent} grupos={[{itens}]} busca={busca} onBusca={setBusca} rotuloBusca={`Buscar em ${labels[props.category]}`}>
+ return <ExploradorDeRegistros rotuloLista={({personagens:'Todos os personagens',monstros:'Todo o Bestiário',locais:'Todos os locais',organizacoes:'Todas as organizações',descobertas:'Todos os documentos'} as Record<string,string>)[props.category]} id={props.category} titulo={labels[props.category]} aberto={aberto} abrir={abrir} onOpenContent={props.onOpenContent} grupos={[{itens}]} busca={busca} onBusca={setBusca} rotuloBusca={`Buscar em ${labels[props.category]}`}>
   <Lista {...props} abrirRegistro={abrir}/>
  </ExploradorDeRegistros>;
 }

@@ -25,7 +25,8 @@ export function useRegistroAberto(id: string) {
 
 export type GrupoLateral = { titulo?: string; itens: { id: string; nome: string; spec: TabSpec }[] };
 
-export function ExploradorDeRegistros({ id, titulo, aberto, abrir, grupos, busca, onBusca, rotuloBusca, criar, onOpenContent, children }: {
+export function ExploradorDeRegistros({ rotuloLista, id, titulo, aberto, abrir, grupos, busca, onBusca, rotuloBusca, criar, onOpenContent, children }: {
+  /** Nome contextual do atalho para a lista inteira ("Todos os personagens"). */ rotuloLista?: string;
   id: string; titulo: string; aberto: TabSpec | undefined; abrir: (s: TabSpec | undefined) => void; grupos: GrupoLateral[];
   busca: string; onBusca: (v: string) => void; rotuloBusca: string; criar?: ReactNode; onOpenContent: (s: TabSpec) => void; children: ReactNode;
 }) {
@@ -33,7 +34,7 @@ export function ExploradorDeRegistros({ id, titulo, aberto, abrir, grupos, busca
   return <Explorador id={id} titulo={titulo} estreito="principal" aberto={!!aberto} onFechar={() => abrir(undefined)} criar={criar}
     // com a lista no painel, a busca é a dela; a lateral só ganha a sua enquanto um registro ocupa o painel
     busca={busca} onBusca={aberto ? onBusca : undefined} rotuloBusca={rotuloBusca}
-    lateral={<><ul className="explorador-nomes"><li><button type="button" aria-current={aberto ? undefined : "true"} onClick={() => abrir(undefined)}>Ver lista completa</button></li></ul>{grupos.map((g, i) => g.itens.length > 0 && <section key={g.titulo ?? i}>
+    lateral={<><ul className="explorador-nomes"><li><button type="button" aria-current={aberto ? undefined : "true"} onClick={() => abrir(undefined)}>{rotuloLista ?? `Todos: ${titulo}`}</button></li></ul>{grupos.map((g, i) => g.itens.length > 0 && <section key={g.titulo ?? i}>
       {g.titulo && <h2 className="explorador-grupo">{g.titulo}</h2>}
       <ul className="explorador-nomes">{g.itens.map(x => <li key={x.id}><button type="button" aria-label={`Na lista: ${x.nome}`} aria-current={aberto?.ref === x.spec.ref ? "true" : undefined}
         onClick={e => { if (!nav.aoClicar(e, x.spec)) abrir(x.spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, x.spec)} onContextMenu={e => nav.aoClicarDireito(e, x.spec)}>{x.nome}</button></li>)}</ul>
