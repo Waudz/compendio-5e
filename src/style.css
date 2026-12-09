@@ -164,7 +164,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .btn-primary{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);border-radius:7px;min-height:34px;padding:6px 13px;font-weight:600}
 .btn-primary:hover:not(:disabled){filter:brightness(1.1)}.btn-primary:disabled{opacity:.55;cursor:default}
 .btn-secondary{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;min-height:32px;padding:5px 12px}.btn-secondary:hover:not(:disabled){border-color:var(--accent)}
-.btn-link{background:none;border:0;color:var(--accent);padding:2px 0;text-align:left;font-size:13px}.btn-link:hover{text-decoration:underline}
+.btn-link{background:none;border:0;color:var(--accent-text);padding:2px 0;text-align:left;font-size:13px}.btn-link:hover{text-decoration:underline}
 .auth .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px}
 .notice{border-radius:7px;padding:10px 12px;font-size:13px;margin-top:14px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 .notice.err{border-color:var(--danger);color:var(--danger)}.notice.ok{border-color:var(--accent)}
@@ -1469,3 +1469,4 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 /* Avisos do aplicativo instalável (versão nova, sem conexão). */
 .pwa-aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:3400;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:min(560px,calc(100vw - 24px));padding:8px 12px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0 / .35);font-size:13px}
 @media (max-width:700px){.pwa-aviso{bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom))}}
+.carta-host,.carta-fundo-conteudo{display:flow-root}   /* a margem da moldura não pode vazar para fora e criar uma segunda rolagem */

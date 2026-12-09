@@ -1,6 +1,7 @@
 import { test, expect, openDemo, navigate, mobile } from './helpers';
 
 test('barras mobile não interceptam o criador e liberam o espaço ao ocultar', async ({page},info)=>{
+ if(mobile(page)) await page.setViewportSize({width:page.viewportSize()!.width,height:640});   // altura baixa garante conteúdo maior que a tela
  await openDemo(page,'jogador'); await navigate(page,'Ficha');
  await page.getByRole('button',{name:'Gerenciar personagens',exact:true}).click();
  await page.getByRole('button',{name:'Criar',exact:true}).click(); await page.getByRole('menuitem',{name:'Criar aventureiro',exact:true}).click();
@@ -9,7 +10,7 @@ test('barras mobile não interceptam o criador e liberam o espaço ao ocultar', 
  if(!mobile(page)){
    const panel=page.locator('.flexlayout__tab:visible').filter({has:creator});
    const a=await creator.boundingBox(),b=await panel.boundingBox();
-   expect(a).not.toBeNull();expect(b).not.toBeNull();expect(Math.abs(a!.width-b!.width)).toBeLessThanOrEqual(2);
+   expect(a).not.toBeNull();expect(b).not.toBeNull();expect(b!.width-a!.width).toBeLessThanOrEqual(34);   // a moldura da página deixa uma margem pequena nos dois lados
    return;
  }
  const root=page.locator('.mobile-simple'), screen=page.locator('.mobile-screen');
