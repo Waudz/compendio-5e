@@ -1,5 +1,5 @@
 // Locais como um explorador de arquivos: a árvore vem dos vínculos reais "Localizado em"; o painel mostra o que há no local.
-import { ChevronDown, ChevronRight, LayoutGrid, List, Plus } from "lucide-react";
+import { ChevronDown, ChevronRight, LayoutGrid, List, MapPin, Pencil, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { normalizar } from "../catalogue/nucleo/busca";
 import { useCampaigns } from "../CampaignsContext";
@@ -20,7 +20,9 @@ import { ListaCampanha } from "./ListaCampanha";
 import { RegistroCompendioPagina } from "./Paginas";
 import { EditorConhecimento } from "./RegistrosCampanha";
 import { Modal } from "../ui/Modal";
-import { CartaEmbutidaContext } from "../ficha/CabecalhoFicha";
+import { CabecalhoFicha, CartaEmbutidaContext } from "../ficha/CabecalhoFicha";
+import { RetratoQuadrado } from "../RetratoCombate";
+import "../ficha/ficha.css";
 import { ImagemRegistro } from "./VisaoRegistro";
 import { avisarConhecimento } from "./conhecimento";
 
@@ -158,12 +160,13 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSel
       {caminho.map((l, i) => <span key={l.id}><ChevronRight size={13} aria-hidden="true"/>
         <button type="button" className="btn-link" aria-current={i === caminho.length - 1 ? "location" : undefined} onClick={() => onSelecionar(l.id)}>{l.title}</button></span>)}
     </nav>
-    <div className="local-cabeca">
-      {local.entry?.imagePath && <span className="local-imagem"><ImagemRegistro entry={local.entry} tamanho={96} ampliar/></span>}
-      <div className="local-titulo-texto"><h2>{local.title}</h2>{local.entry?.fields?.type && <p className="muted">{local.entry.fields.type}</p>}</div>
-      {mestre && local.entry && <button type="button" className="btn-secondary" onClick={() => setEditando(true)}>Editar</button>}
-    </div>
-    <div className="ficha-subnav" role="tablist" aria-label={`Seções de ${local.title}`}>
+    {/* a mesma identidade das fichas de personagem, NPC, criatura e recipiente */}
+    <div className="ficha ficha-jogo local-ficha"><section className="ficha-cabecalho" aria-label="Resumo do local">
+      <CabecalhoFicha nome={local.title} linhas={local.entry?.fields?.type ? <p className="ficha-linha-origem">{local.entry.fields.type}</p> : null}
+        retrato={<span className="ficha-retrato">{local.entry?.imagePath ? <ImagemRegistro entry={local.entry} tamanho={104} ampliar/> : <RetratoQuadrado icone={MapPin} tamanho={104}/>}</span>}
+        acoes={mestre && local.entry ? <button type="button" className="ficha-botao" onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button> : undefined}/>
+    </section></div>
+    <div className="ficha-subnav abas-padrao" role="tablist" aria-label={`Seções de ${local.title}`}>
       {visiveis.map(([id, rotulo]) => <button key={id} type="button" role="tab" aria-selected={ativa === id} className={ativa === id ? "active" : undefined} onClick={() => onAba(id)}>{rotulo}</button>)}
     </div>
     {ativa === "sobre" && <CartaEmbutidaContext.Provider value={null}><RegistroCompendioPagina key={local.id} id={local.id} onOpenContent={onOpenContent}/></CartaEmbutidaContext.Provider>}

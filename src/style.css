@@ -1604,9 +1604,9 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .ficha-jogo.ficha-criatura .ficha-cabecalho { padding: 12px; border-radius: 12px; gap: 12px; }
 .ficha-jogo.ficha-criatura .ficha-cabecalho .dnd-indicador { background: var(--panel); border: 1px solid var(--line); }
 /* abas da ficha de recipiente: o mesmo visual das fichas de personagens e NPCs (largura total, sublinhado, sem cartões) */
-.ficha-recipiente .ficha-subnav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 0; max-width: none; width: 100%; margin: 4px 0 12px; border-bottom: 1px solid var(--line); background: none; box-shadow: none; overflow-x: auto; scrollbar-width: none; }
-.ficha-recipiente .ficha-subnav button { width: 100%; margin: 0; padding: 8px 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none; color: var(--text-2); font: inherit; font-size: 13px; font-weight: 650; white-space: nowrap; cursor: pointer; }
-.ficha-recipiente .ficha-subnav button.active { border-bottom-color: var(--accent); color: var(--text); }
+:is(.ficha-recipiente .ficha-subnav, .ficha-subnav.abas-padrao) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 0; max-width: none; width: 100%; margin: 4px 0 12px; border-bottom: 1px solid var(--line); background: none; box-shadow: none; overflow-x: auto; scrollbar-width: none; }
+:is(.ficha-recipiente .ficha-subnav, .ficha-subnav.abas-padrao) button { width: 100%; margin: 0; padding: 8px 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none; color: var(--text-2); font: inherit; font-size: 13px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+:is(.ficha-recipiente .ficha-subnav, .ficha-subnav.abas-padrao) button.active { border-bottom-color: var(--accent); color: var(--text); }
 .modal-caixa.modal-altura-fixa { height: min(780px, calc(100vh - 48px)); max-height: none; }
 .modal-caixa.modal-altura-fixa > .modal-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 /* ficha de recipiente na mesma estrutura da ficha de criatura: cabeçalho e abas parados, só o conteúdo rola */
@@ -1629,3 +1629,4 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
   .modal-altura-fixa .ficha-criatura > .ficha-largura > .ficha-conteudo { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 }
 @media (max-height: 699px) { .modal-corpo > .ficha-recipiente { height: auto; overflow: visible; } .ficha-recip-conteudo { overflow: visible; } }
+.local-conteudo > .local-ficha { padding: 0; margin: 4px 0 0; max-width: none; height: auto; overflow: visible; background: none; }

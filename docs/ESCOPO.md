@@ -279,7 +279,7 @@ Legenda: **V** concluída e validada em testes locais; **I** implementada, sem v
 | Tesouro individual como inventário selecionável | I | |
 | Notas longas fora dos cartões da Iniciativa (recolhidas) | V | |
 | Vincular inventário de local ao encontro | I | cliente pronto e condicionado à capacidade; depende de aplicar a 0047 |
-| Locais: campos, tipos, ícones, índice, elegibilidade, Rumores | I | página do local com identidade própria (layout) não revista |
+| Locais: campos, tipos, ícones, índice, elegibilidade, Rumores | I | página do local com a identidade das fichas (retrato ou ícone, nome, tipo, Editar e abas sublinhadas), conferida na demonstração (09/12) |
 | Inventário e Comércio de locais; comércio por ofertas | B | aplicar 0044, 0045 e 0046 e converter as duas lojas legadas (com backup) |
 | NPCs: Rumores, naturalidade Desconhecida | I | alinhamento de Ocupação/Naturalidade/Residência não conferido; criar comércio no cadastro depende da 0045 |
 | Recipientes: tipo Cadáver | V | |
