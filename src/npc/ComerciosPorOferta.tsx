@@ -11,6 +11,7 @@ import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaMovimentacao, SeletorDeMoeda } from "../itens/Movimentacao";
 import { Modal } from "../ui/Modal";
 import { BarraDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
+import { JanelaDePrecos, type OfertaComOrigem } from "./PrecosEmLote";
 import { ArmazenamentosDoLocal, precoDoCatalogo, textoDoPreco, useNomeDoItem, type Preco } from "./Comercio";
 
 const erroDe = (e: unknown) => e instanceof Error ? e.message : "Não foi possível concluir a operação.";
@@ -135,6 +136,7 @@ function JanelaComercial({ contexto, comercio, onFechar }: { contexto: Contexto;
   const [erro, setErro] = useState(""), [ocupado, setOcupado] = useState(false);
   const [consulta, consultar] = useState<OfertaDoInventario>();
   const [editar, setEditar] = useState(false), [venda, setVenda] = useState(false);
+  const [precos, setPrecos] = useState<OfertaComOrigem[]>();
   const [rascunhos, setRascunhos] = useState<Record<string, EdicaoDeOferta>>(), [rev, setRev] = useState(0);
   const ofertas = (origens ?? []).flatMap(o => o.itens.filter(i => i.oferta !== null));
   const selecao = useSelecaoDe(ofertas.map(i => i.oferta!), comercio.id);
@@ -149,6 +151,7 @@ function JanelaComercial({ contexto, comercio, onFechar }: { contexto: Contexto;
     catch (e) { setErro(erroDe(e)); return false; }
     finally { setOcupado(false); }
   };
+  const comOrigem = (origens ?? []).flatMap(o => o.itens.filter(i => i.oferta !== null).map(i => ({ ...i, origem: o.id })));
   const preco = (valor: number | null, moeda: Preco["u"] | null) => valor === null || moeda === null ? undefined : { v: valor, u: moeda };
   return <>
     <Modal titulo={comercio.nome} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={760}>
@@ -169,11 +172,11 @@ function JanelaComercial({ contexto, comercio, onFechar }: { contexto: Contexto;
         {erro && <Aviso erro t={erro}/>}
         {!origens && !erro && <p role="status">Carregando inventários…</p>}
         {origens && !ofertas.length && <p>Nenhum exemplar disponível para venda.</p>}
-        <BarraDeSelecao selecao={selecao} acoes={<button className="btn-primary" onClick={() => setVenda(true)}>Vender</button>}/>
+        <BarraDeSelecao selecao={selecao} acoes={<><button className="btn-secondary" onClick={() => setPrecos(comOrigem.filter(i => selecao.marcado(i.oferta!)))}>Alterar preços</button><button className="btn-primary" onClick={() => setVenda(true)}>Vender</button></>}/>
         {origens?.filter(o => o.itens.some(i => i.oferta)).map(o => <section key={o.id} aria-label={o.nome}>
           <h3>{o.nome}</h3><ul className="ficha-itens lista">{o.itens.filter(i => i.oferta).map(i =>
             <CartaoDoExemplar key={i.oferta} item={i.exemplar} nome={nomeDe(i.exemplar)} imagem={<ImagemDoExemplar itemId={i.exemplar.itemId} baseItemId={i.exemplar.baseItemId} imageId={i.exemplar.imageId}/>}
-              extra={textoDoPreco(preco(i.valor, i.moeda))} onAbrir={() => consultar(i)} acoes={[{ rotulo: "Selecionar para venda", icone: Plus, acao: () => {
+              extra={<button type="button" className="btn-link oferta-preco" aria-label={`Preço de ${nomeDe(i.exemplar)}: ${textoDoPreco(preco(i.valor, i.moeda))}`} disabled={ocupado} onClick={() => setPrecos([{ ...i, origem: o.id }])}>{textoDoPreco(preco(i.valor, i.moeda))}</button>} onAbrir={() => consultar(i)} acoes={[{ rotulo: "Selecionar para venda", icone: Plus, acao: () => {
                 if (selecao.ativa) selecao.alternar(i.oferta!); else selecao.definirVarios([i.oferta!], true);
               } }]} selecao={selecao.ativa ? { marcado: selecao.marcado(i.oferta!), onAlternar: () => selecao.alternar(i.oferta!) } : undefined}/>)}</ul>
         </section>)}
@@ -200,6 +203,8 @@ function JanelaComercial({ contexto, comercio, onFechar }: { contexto: Contexto;
       </fieldset>)}
       {erro && <Aviso erro t={erro}/>}
     </Modal>}
+    {precos && <JanelaDePrecos titulo={precos.length === 1 ? `Preço de ${nomeDe(precos[0].exemplar)}` : `Preços de ${precos.length} ofertas`} ofertas={precos} ocupado={ocupado} erro={erro}
+      onFechar={() => setPrecos(undefined)} onSalvar={linhas => void executar(() => api.ofertar(cid, comercio, linhas)).then(ok => { if (ok) { setPrecos(undefined); selecao.limpar(); } })}/>}
     {venda && <JanelaMovimentacao modo="venda" origem={comercio.nome} emLote semPagamento={!comercio.financeiro} rotuloContraparte="Personagem"
       contrapartes={identidades.filter(i => i.id !== comercio.financeiro).map(i => ({ id: i.id, nome: i.nome }))}
       linhas={ofertas.filter(i => selecao.marcado(i.oferta!)).map(i => ({

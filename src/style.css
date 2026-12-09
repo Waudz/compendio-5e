@@ -1252,7 +1252,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .rec-icone{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:var(--hover);flex:none}
 .rec-texto{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 .rec-texto small,.rec-resumo{color:var(--text-2);font-size:12px}
-.rec-resumo{margin-left:auto;text-align:right}
+.iniciativa button.rec-abrir{flex-wrap:wrap}.rec-abrir .rec-texto{flex:1}.rec-resumo{flex-basis:100%;border-top:1px solid var(--line);padding-top:6px}
 .rec-form{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:end}
 .rec-form .rec-largo{grid-column:1/-1}
 @media(max-width:520px){.rec-form{grid-template-columns:1fr 1fr}.rec-form .rec-icone{display:none}}

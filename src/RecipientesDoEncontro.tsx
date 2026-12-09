@@ -35,14 +35,14 @@ function Janela({ inicial, novo, onSalvar, onFechar }: { inicial: Recipiente; no
 }
 
 export function ListaDeRecipientes({ enc, salvar, criando, onCriado }: { enc: Encontro; salvar: (e: Encontro) => void; criando: boolean; onCriado: () => void }) {
-  const [editando, setEditando] = useState<string>();
-  const lista = enc.recipientes ?? [], alvo = lista.find(r => r.id === editando);
+  const [editando, setEditando] = useState<string>(), [vendo, setVendo] = useState<string>();
+  const lista = enc.recipientes ?? [], alvo = lista.find(r => r.id === editando), visto = lista.find(r => r.id === vendo);
   const gravar = (recipientes: Recipiente[]) => salvar({ ...enc, recipientes });
   return <>
     {lista.length === 0 && <p className="muted">Nenhum recipiente.</p>}
     <ul className="rec-lista">{lista.map(r => { const Icone = ICONE[r.tipo ?? "bau"], cds = cdsDoRecipiente(r);
       return <li key={r.id} aria-label={`Recipiente ${r.nome}`}>
-        <button type="button" className="rec-abrir" aria-label={`Editar ${r.nome}`} onClick={() => setEditando(r.id)}>
+        <button type="button" className="rec-abrir" aria-label={`Consultar ${r.nome}`} onClick={() => setVendo(r.id)}>
           <span className="rec-icone" aria-hidden="true"><Icone size={20}/></span>
           <span className="rec-texto"><strong>{r.nome}</strong><small>{ROTULO_RECIPIENTE[r.tipo ?? "bau"]}</small>{cds && <small>{cds}</small>}{r.descricao && <small className="rec-descricao">{r.descricao}</small>}</span>
           <small className="rec-resumo">{resumoDoTesouro(r.itens)}</small>
@@ -54,6 +54,12 @@ export function ListaDeRecipientes({ enc, salvar, criando, onCriado }: { enc: En
           { rotulo: "Remover", icone: Trash2, perigo: true, separa: true, acao: () => { if (window.confirm(`Remover o recipiente "${r.nome}" e os itens configurados nele? O que já foi coletado ou distribuído continua registrado.`)) gravar(lista.filter(x => x.id !== r.id)); } },
         ]}/>
       </li>; })}</ul>
+    {visto && <Modal titulo={visto.nome} onFechar={() => setVendo(undefined)} largura={720} acoes={<button type="button" className="btn-secondary" onClick={() => { setVendo(undefined); setEditando(visto.id); }}><Pencil size={14} aria-hidden="true"/> Editar</button>}>
+      <p className="muted">{[ROTULO_RECIPIENTE[visto.tipo ?? "bau"], cdsDoRecipiente(visto)].filter(Boolean).join(" · ")}</p>
+      {visto.descricao && <p>{visto.descricao}</p>}
+      <p>{resumoDoTesouro(visto.itens)}</p>
+      <ul>{visto.itens.map(i => <li key={i.id}>{i.nome} ×{i.quantidade}</li>)}</ul>
+    </Modal>}
     {criando && <Janela novo inicial={{ id: novoId(), nome: "", tipo: "bau", itens: [] }} onFechar={onCriado} onSalvar={r => { gravar([...lista, r]); onCriado(); }}/>}
     {alvo && <Janela novo={false} inicial={alvo} onFechar={() => setEditando(undefined)} onSalvar={r => { gravar(lista.map(x => (x.id === r.id ? r : x))); setEditando(undefined); }}/>}
   </>;

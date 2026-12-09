@@ -117,7 +117,9 @@ test("Compêndio: mestre cria local e revela somente a descrição autorizada ao
   await page.getByRole('button',{name:celular(page)?'Menu':'Abrir menu global',exact:true}).click();
   await page.getByRole('button',{name:'Ver como jogador',exact:true}).click();
   await navigate(page,'Compêndio');await area(page,'Campanha');await page.getByRole('button',{name:/^Locais /}).click();
+  if(await page.getByRole('button',{name:'Todos os locais',exact:true}).isVisible())await page.getByRole('button',{name:'Todos os locais',exact:true}).click();
   await page.locator('.cd-card-main').filter({hasText:'Porto E2E',visible:true}).click();
+  await page.getByRole('button',{name:'Sobre Porto E2E'}).click();
   const preview=page.getByRole('article',{name:'Detalhes de Porto E2E'});
   await expect(preview).toContainText('Um porto autorizado.');await expect(preview).not.toContainText('SEGREDO NÃO PUBLICÁVEL');
   await page.getByRole('button',{name:celular(page)?'Menu':'Abrir menu global',exact:true}).click();
@@ -130,7 +132,9 @@ test("Compêndio: mestre cria local e revela somente a descrição autorizada ao
   await navigate(page, "Compêndio");
   await area(page, "Campanha");
   await page.getByRole("button", { name: /^Locais / }).click();
-  await page.getByRole("button", { name: /^Porto E2E(?: |$)/ }).click();
+  if(await page.getByRole('button',{name:'Todos os locais',exact:true}).isVisible())await page.getByRole('button',{name:'Todos os locais',exact:true}).click();
+  await page.locator(".cd-card-main").filter({ hasText: "Porto E2E", visible: true }).click();
+  await page.getByRole("button", { name: "Sobre Porto E2E" }).click();
   await expect(
     page.getByText("Um porto autorizado.", { exact: true }),
   ).toBeVisible();

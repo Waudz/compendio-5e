@@ -56,14 +56,14 @@ test('mestre só descarta combate ao confirmar Finalizar; F5 mantém o combate a
   await navigate(page, 'Iniciativa');
   await expect(page.getByRole('group', { name: 'Combatentes' }).getByText('Sentinela', { exact: true })).toBeVisible();
 
-  page.once('dialog', dialog => dialog.dismiss());
   await page.getByRole('button', { name: 'Mais ações do combate', exact: true }).click();
   await page.getByRole('button', { name: 'Finalizar combate', exact: true }).click();
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await expect(page.getByRole('group', { name: 'Combatentes' }).getByText('Sentinela', { exact: true })).toBeVisible();
 
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Mais ações do combate', exact: true }).click();
   await page.getByRole('button', { name: 'Finalizar combate', exact: true }).click();
+  await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
   await expect(page.getByText('Nenhum combatente ainda', { exact: true })).toBeVisible();
   await page.reload();
   await navigate(page, 'Iniciativa');
@@ -79,9 +79,9 @@ test('finalizar combate preserva encontros preparados para reutilização', asyn
   await page.getByRole('region', { name: 'Encontro Emboscada de teste' }).getByRole('button', { name: 'Abrir encontro Emboscada de teste', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click(); await page.getByRole('button', { name: /^Enviar 1 ao combate/ }).click();
   await navigate(page, 'Iniciativa');
   await expect(page.getByRole('group', { name: 'Combatentes' }).getByText('Goblin', { exact: true })).toBeVisible();
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Mais ações do combate', exact: true }).click();
   await page.getByRole('button', { name: 'Finalizar combate', exact: true }).click();
+  await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
   await expect(page.getByText('Nenhum combatente ainda', { exact: true })).toBeVisible();
   await navigate(page, 'Encontros');
   await expect(page.getByRole('region', { name: 'Encontro Emboscada de teste' })).toBeVisible();   // cartão na lista de encontros

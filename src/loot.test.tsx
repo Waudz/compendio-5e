@@ -141,7 +141,8 @@ describe("tela: loot e recipientes", () => {
     fireEvent.change(novo.getByLabelText("Nome"), { target: { value: "Baú" } }); fireEvent.change(novo.getByLabelText("CD para abrir"), { target: { value: "15" } }); fireEvent.click(novo.getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(lido().recipientes).toMatchObject([{ nome: "Baú", tipo: "bau", cdAbrir: 15 }]));
     expect(within(pagina).getByText("Abrir CD 15")).toBeTruthy();
-    fireEvent.click(within(pagina).getByRole("button", { name: "Editar Baú" }));
+    fireEvent.click(within(pagina).getByRole("button", { name: "Consultar Baú" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Baú" })).getByRole("button", { name: "Editar" }));
     const edicao = within(screen.getByRole("dialog", { name: "Editar recipiente" }));
     fireEvent.click(edicao.getByRole("button", { name: "Adicionar ao tesouro: Baú" }));
     const bau = within(screen.getByRole("dialog", { name: "Adicionar ao tesouro: Baú" }));
