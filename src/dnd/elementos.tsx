@@ -1,7 +1,7 @@
 // Elementos da ficha D&D 5e (2014): nível, cartão de atributo, dados de vida e os indicadores do cabeçalho. Visual simples, com as cores
 // e a tipografia do Compêndio (sem molduras nem ornamentos). Não calculam regras; recebem valores prontos.
 import { BarraDeVida } from "../ui/BarraDeVida";
-import { Award, Eye, Footprints, Heart, Shield, Zap, type LucideIcon } from "lucide-react";
+import { Award, Coins, Eye, Footprints, Heart, Layers, Package, Shield, Zap, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import "./dnd.css";
 
@@ -12,7 +12,7 @@ export function SeloNivel({ nivel }: { nivel: number }) {
   return <span className="selo-nivel">Nível {nivel}</span>;
 }
 
-const ICONES: Record<"ca" | "pv" | "iniciativa" | "percepcao" | "deslocamento" | "proficiencia", LucideIcon> = { ca: Shield, pv: Heart, iniciativa: Zap, percepcao: Eye, deslocamento: Footprints, proficiencia: Award };
+const ICONES: Record<"ca" | "pv" | "iniciativa" | "percepcao" | "deslocamento" | "proficiencia" | "tipos" | "unidades" | "patrimonio", LucideIcon> = { ca: Shield, pv: Heart, iniciativa: Zap, percepcao: Eye, deslocamento: Footprints, proficiencia: Award, tipos: Package, unidades: Layers, patrimonio: Coins };
 /** Um dos seis indicadores do cabeçalho: ícone e rótulo em cima, valor embaixo. Todos com o mesmo tamanho. */
 export function Indicador({ rotulo, valor, tipo, extra, classe = "" }: { rotulo: string; valor: ReactNode; tipo: keyof typeof ICONES; extra?: ReactNode; classe?: string }) {
   const Icone = ICONES[tipo];

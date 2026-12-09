@@ -6,7 +6,7 @@ import type { Deposito } from "./npc/Comercio";
 import type { ItemDeNpc } from "./npc/InventarioNpc";
 import { srdItem } from "./catalogue/srd-2014-items";
 
-const MOEDAS_DO_LOOT: Moeda[] = ["gp", "sp", "cp"];
+const MOEDAS_DO_LOOT: Moeda[] = ["cp", "sp", "ep", "gp", "pp"];
 
 export function depositoDoPreparado(r: Pick<Recipiente, "id" | "nome" | "itens">): Deposito {
   const coins: Deposito["coins"] = {};

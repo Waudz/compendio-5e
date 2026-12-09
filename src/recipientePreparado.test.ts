@@ -23,7 +23,7 @@ describe("recipiente preparado no inventário compartilhado", () => {
     expect(novo.find(i => i.id === "c")).toMatchObject({ descobertaId: "d1", quantidade: 1 });
     expect(novo.find(i => i.id === "f")).toMatchObject({ quantidade: 5, imageId: "img" });
     expect(novo.some(i => i.id === "b")).toBe(false);
-    expect(novo.filter(i => i.moeda).map(i => [i.moeda, i.quantidade, i.id === "m1" || undefined])).toEqual([["gp", 40, true], ["sp", 47, undefined], ["cp", 3, undefined]]);
+    expect(novo.filter(i => i.moeda).map(i => [i.moeda, i.quantidade, i.id === "m1" || undefined])).toEqual([["cp", 3, undefined], ["sp", 47, undefined], ["gp", 40, true]]);
   });
 });
 

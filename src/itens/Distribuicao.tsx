@@ -20,7 +20,7 @@ import "./movimentacao.css";
 
 type Parte = { id: string; linhaId: string; quantidade: number; destino: string };
 type Opcoes = { envio: Mascara | null; faltaBase: boolean; semNome: boolean };
-const SIGLA: Record<Moeda, string> = { cp: "PC", sp: "PP", gp: "PO" };
+const SIGLA: Record<Moeda, string> = { cp: "PC", sp: "PP", ep: "PE", gp: "PO", pp: "PL" };
 const novoId = () => crypto.randomUUID();
 
 /** Reporta ao pai o que a linha pede (máscara, base faltando); o painel é a mesma interface de sempre, uma vez por linha. */

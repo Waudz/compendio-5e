@@ -46,7 +46,7 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
         acoes={registro
           // cabeçalho permanente: o Editar muda de ação conforme a aba, mas não de lugar, e o menu é o mesmo em todas
           ? <>{(aba === terceira?.id ? registro.editar : onEditarFicha) && <button type="button" className="ficha-botao" aria-label={aba === terceira?.id ? "Editar identidade" : "Editar ficha"} onClick={aba === terceira?.id ? registro.editar : onEditarFicha}><Pencil size={13} aria-hidden="true"/> Editar</button>}<MenuDeAcoes rotulo="Mais ações do NPC" acoes={registro.menu}/></>
-          : aba !== terceira?.id && aba !== "inventario" && !extras.some(e => e.id === aba) ? <>{onEditarFicha && <button type="button" className="ficha-botao" aria-label="Editar ficha" onClick={onEditarFicha}><Pencil size={13} aria-hidden="true"/> Editar</button>}{acoes}</> : undefined}/>
+          : aba !== terceira?.id && aba !== "inventario" && !extras.some(e => e.id === aba) ? <>{onEditarFicha && <button type="button" className="ficha-botao" aria-label="Editar ficha" onClick={onEditarFicha}><Pencil size={13} aria-hidden="true"/> Editar</button>}{acoes}</> : acoes}/>
       <div className="ficha-numeros">
         <Indicador tipo="ca" rotulo="CA" valor={m.ca} extra={m.caDetalhe ? <small className="muted">{m.caDetalhe}</small> : undefined}/>
         {instancia?.pv !== undefined ? <Indicador tipo="pv" rotulo="PV" valor={`${instancia.pv}/${m.pv}`} extra={<small className="muted">{instancia.temp ? `+${instancia.temp} temporários · ` : ""}{m.dadosVida}</small>}/> : <Indicador tipo="pv" rotulo="PV máximos" valor={m.pv} extra={<small className="muted">{m.dadosVida}</small>}/>}

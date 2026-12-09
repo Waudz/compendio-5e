@@ -42,7 +42,7 @@ const inteiro = (t: string) => (/^-?\d{1,3}$/.test(t.trim()) ? Number(t) : undef
 /** "4 tipos de itens · 7 unidades · 12 PO": o que a criatura carrega, sem listar nome por nome. */
 export function resumoCompacto(itens: { quantidade: number; moeda?: ItemLoot["moeda"]; nome: string; id: string }[]) {
   const objetos = itens.filter(i => !i.moeda), moedas = itens.filter(i => i.moeda);
-  const partes = [objetos.length ? `${objetos.length} ${objetos.length === 1 ? "tipo de item" : "tipos de itens"} · ${objetos.reduce((s, i) => s + i.quantidade, 0)} un.` : "", ...(["gp", "sp", "cp"] as const).flatMap(k => moedas.filter(m => m.moeda === k).map(m => `${m.quantidade} ${({ gp: "PO", sp: "PP", cp: "PC" })[k]}`))].filter(Boolean);
+  const partes = [objetos.length ? `${objetos.length} ${objetos.length === 1 ? "tipo de item" : "tipos de itens"} · ${objetos.reduce((s, i) => s + i.quantidade, 0)} un.` : "", ...(["pp", "gp", "ep", "sp", "cp"] as const).flatMap(k => moedas.filter(m => m.moeda === k).map(m => `${m.quantidade} ${({ pp: "PL", gp: "PO", ep: "PE", sp: "PP", cp: "PC" })[k]}`))].filter(Boolean);
   return partes.join(" · ") || "Sem tesouro";
 }
 const origemDe = (p: ParticipanteEncontro) => (p.ref?.tipo === "monstro" ? "Bestiário" : p.ref ? "Ficha própria" : "Avulsa");

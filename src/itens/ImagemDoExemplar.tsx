@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+import { ImagemDoDocumento } from "../documentos/Leitor";
+import { useDocumentosParaAdicionar } from "../documentos/AquisicaoDeDocumento";
 import { Backpack, Coins, FlaskConical, Package, ScrollText, Shield, Swords } from 'lucide-react';
 import { useState } from 'react';
 import { categoriaDoItem } from '../ficha/estadoJogo';
@@ -12,8 +15,14 @@ export function ImagemDoExemplar({ itemId, baseItemId, imageId }: { itemId: stri
   const [falhou, setFalhou] = useState<string>(), propria = useImagemDeItem(itemId, imageId);
   const url = propria === undefined ? null : propria ?? imagemDoExemplar({ itemId, baseItemId }), cat = categoriaDoItem(idDasRegras({ itemId, baseItemId }));
   const Icone = cat === 'armas' ? Swords : cat === 'protecao' ? Shield : cat === 'consumiveis' ? FlaskConical : Backpack;
-  if (propria === undefined) return <span className="item-imagem item-imagem-carregando" aria-hidden="true"/>;
+  if (propria === undefined && (itemId || imageId)) return <span className="item-imagem item-imagem-carregando" aria-hidden="true"/>;   // item avulso, sem catálogo nem aparência: o ícone padrão já serve
   return <span className="item-imagem">{url && falhou !== url ? <img src={url} alt="" loading="lazy" onError={() => setFalhou(url)}/> : <Icone aria-hidden="true"/>}</span>;
 }
 
-export const ImagemDoTesouro = ({ linha: l }: { linha: Pick<LinhaLoot, "itemId" | "baseItemId" | "descobertaId" | "moeda" | "imageId"> }) => l.itemId && !l.descobertaId ? <ImagemDoExemplar itemId={l.itemId} baseItemId={l.baseItemId} imageId={l.imageId}/> : <span className="item-imagem" aria-hidden="true">{l.descobertaId ? <ScrollText aria-hidden="true"/> : l.moeda ? <Coins aria-hidden="true"/> : <Package aria-hidden="true"/>}</span>;
+/** Documento no loot: a capa ou o ícone do tipo (Diário, Carta, Mapa…), como em qualquer inventário. */
+function ImagemDeDocumentoDoLoot({ descobertaId, reserva }: { descobertaId: string; reserva: ReactNode }) {
+  const doc = useDocumentosParaAdicionar(true).find(d => d.entryId === descobertaId);
+  return <>{doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : reserva}</>;
+}
+const ImagemComum = ({ linha: l }: { linha: Pick<LinhaLoot, "itemId" | "baseItemId" | "descobertaId" | "moeda" | "imageId"> }) => l.itemId && !l.descobertaId ? <ImagemDoExemplar itemId={l.itemId} baseItemId={l.baseItemId} imageId={l.imageId}/> : <span className="item-imagem" aria-hidden="true">{l.descobertaId ? <ScrollText aria-hidden="true"/> : l.moeda ? <Coins aria-hidden="true"/> : <Package aria-hidden="true"/>}</span>;
+export const ImagemDoTesouro = (p: Parameters<typeof ImagemComum>[0]) => (p.linha.descobertaId ? <ImagemDeDocumentoDoLoot descobertaId={p.linha.descobertaId} reserva={<ImagemComum {...p}/>}/> : <ImagemComum {...p}/>);

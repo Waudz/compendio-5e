@@ -1609,3 +1609,23 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .ficha-recipiente .ficha-subnav button.active { border-bottom-color: var(--accent); color: var(--text); }
 .modal-caixa.modal-altura-fixa { height: min(780px, calc(100vh - 48px)); max-height: none; }
 .modal-caixa.modal-altura-fixa > .modal-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* ficha de recipiente na mesma estrutura da ficha de criatura: cabeçalho e abas parados, só o conteúdo rola */
+.modal-corpo > .ficha-recipiente { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 0; max-width: none; margin: 0; background: none; overflow: hidden; }
+.ficha-recipiente > .ficha-cabecalho, .ficha-recipiente > .ficha-subnav { flex: 0 0 auto; }
+.ficha-recipiente > .ficha-subnav { position: static; margin: 8px 0 10px; max-width: none; }
+.ficha-recip-conteudo { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.ficha-jogo.ficha-recipiente .ficha-cabecalho { padding: 12px; border-radius: 12px; gap: 12px; }
+.ficha-jogo.ficha-recipiente .ficha-cabecalho .dnd-indicador { background: var(--panel); border: 1px solid var(--line); }
+.ficha-recipiente .ficha-numeros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ficha-recip-descricao { white-space: pre-line; }
+.notas-mestre { display: block; }
+.notas-mestre textarea { width: 100%; }
+/* fichas em janela: título genérico, abas sem fundo próprio e, com altura de sobra, cabeçalho e abas parados (só o conteúdo rola) */
+.modal-corpo .ficha-jogo .ficha-subnav { background: transparent; }
+@media (min-height: 700px) {
+  .modal-altura-fixa .modal-corpo .content.ficha-criatura { height: 100%; overflow: hidden; display: flex; flex-direction: column; }
+  .modal-altura-fixa .ficha-criatura > .ficha-largura { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+  .modal-altura-fixa .ficha-criatura > .ficha-largura > :is(.ficha-cabecalho, .ficha-subnav) { flex: 0 0 auto; position: static; }
+  .modal-altura-fixa .ficha-criatura > .ficha-largura > .ficha-conteudo { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+}
+@media (max-height: 699px) { .modal-corpo > .ficha-recipiente { height: auto; overflow: visible; } .ficha-recip-conteudo { overflow: visible; } }

@@ -76,7 +76,7 @@ export function LootEditor({ itens, onChange, rotulo, modo = "completo", permite
     {permiteCD && modo !== "adicionar" && itens.some(i => !i.moeda) && <p className="muted loot-cd-ajuda">CD vazia libera o item sem teste de obtenção.</p>}
     {modo === "completo" && <section className="loot-config-moedas" aria-label="Moedas do tesouro">
       <h4>Moedas</h4>
-      <div className="enc-editar-numeros">{([["cp", "PC"], ["sp", "PP"], ["gp", "PO"]] as const).map(([moeda, sigla]) => {
+      <div className="enc-editar-numeros">{([["cp", "PC"], ["sp", "PP"], ["ep", "PE"], ["gp", "PO"], ["pp", "PL"]] as const).map(([moeda, sigla]) => {
         const total = moedas.filter(i => i.moeda === moeda).reduce((n, i) => n + i.quantidade, 0);
         return <label key={moeda}>{sigla}<input type="number" inputMode="numeric" min={0} max={9999} aria-label={`Moedas do tesouro em ${sigla}`}
           key={total} defaultValue={total} onBlur={e => {

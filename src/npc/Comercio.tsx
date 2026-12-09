@@ -13,7 +13,8 @@ import { FichaDeRecipiente } from "../ui/FichaDeRecipiente";
 import { RetratoQuadrado } from "../RetratoCombate";
 import { useExemplares } from "../compendio/exemplares";
 import { useIdentidades } from "../compendio/consulta";
-import { useDocumentoDoExemplar } from "../documentos/Leitor";
+import { ImagemDoDocumento, LeitorDocumento, useDocumentoDoExemplar } from "../documentos/Leitor";
+import type { Documento } from "../compendio/conhecimento";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { nomeIdentificado } from "../itens/identificacao";
 import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
@@ -173,20 +174,20 @@ export function FichaDoDeposito({ armz, d, onFechar, rodape, titulo }: { armz: A
   const itens = useConhecimento().items, dono = itens.find(x => x.id === d.noteId), npc = dono?.title, local = itens.find(x => x.id === d.locationId)?.title;
   const tipo = d.kind === "estoque" ? "Comércio" : d.kind === "inventario_local" ? "Inventário do local" : "Recipiente";
   const [editando, setEditando] = useState(false);
-  return <><FichaDeRecipiente nome={titulo ?? d.name} tipo={tipo} resumo={contar(d)} largura={940}
-    acoes={d.kind !== "inventario_local" ? <button type="button" className="icon" aria-label={`Editar ${d.name}`} title="Editar" onClick={() => setEditando(true)}><Pencil size={15} aria-hidden="true"/></button> : undefined}
-    imagem={dono ? <ImagemRegistro entry={dono} tamanho={44}/> : <RetratoQuadrado icone={Package} tamanho={44}/>}
-    campos={[...(npc ? [["NPC responsável", npc] as [string, ReactNode]] : []), ...(local ? [["Local", local] as [string, ReactNode]] : [])]}
+  return <><FichaDeRecipiente nome={titulo ?? d.name} tipo={tipo} vinculo={[npc && `NPC: ${npc}`, local && `Local: ${local}`].filter(Boolean).join(" · ") || undefined}
+    tipos={d.items.length} unidades={d.items.reduce((n, i) => n + i.quantity, 0)} moedas={d.coins}
+    acoes={d.kind !== "inventario_local" ? <button type="button" className="ficha-botao" aria-label={`Editar ${d.name}`} onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button> : undefined}
+    imagem={dono ? <ImagemRegistro entry={dono} tamanho={104}/> : <RetratoQuadrado icone={Package} tamanho={104}/>}
     inventario={<ConteudoDoArmazenamento armz={armz} d={d} emJanela onFechar={onFechar}/>} onFechar={onFechar} rodape={rodape}/>
     {editando && <JanelaDoArmazenamento armz={armz} d={d} finalidade={d.kind as "estoque" | "deposito"} onFechar={() => setEditando(false)}/>}</>;
 }
 
 /** Recipiente preparado num encontro: os dados ficam no encontro (`salvar`), a apresentação é a deste mesmo inventário. Sem transferência entre guardadores. */
-export type PreparadoNoEncontro = { salvar: (items: ItemDeNpc[], coins: Deposito["coins"]) => void; distribuir?: () => void; /** Detalhe extra de cada linha (ex.: CD de obtenção). */ extra?: (id: string) => ReactNode };
+export type PreparadoNoEncontro = { salvar: (items: ItemDeNpc[], coins: Deposito["coins"]) => void; distribuir?: () => void; /** Detalhe extra de cada linha (ex.: CD de obtenção). */ extra?: (id: string) => ReactNode; /** O documento (Descoberta) que a linha representa, para ler o conteúdo e mostrar o tipo. */ documentoDe?: (id: string) => Documento | undefined };
 
 export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado }: { armz?: Armazenamentos; d: Deposito; emJanela?: boolean; onFechar?: () => void; preparado?: PreparadoNoEncontro }) {
   const campanhaAtiva = useCampaigns().active?.campaign.id;
-  const { api, cid, executar, erro, rev } = armz ?? { api: undefined, cid: campanhaAtiva, executar: async (f: () => Promise<unknown>) => { await f(); return true; }, erro: "", rev: 0 } as unknown as Armazenamentos, itens = useConhecimento().items, nomeDe = useNomeDoItem(), comGaleria = useGaleriaDeItens(), { ativas: todasAtivas } = useMoedasDaCampanha(cid), ativas = preparado ? todasAtivas.filter(k => k === "cp" || k === "sp" || k === "gp") : todasAtivas;
+  const { api, cid, executar, erro, rev } = armz ?? { api: undefined, cid: campanhaAtiva, executar: async (f: () => Promise<unknown>) => { await f(); return true; }, erro: "", rev: 0 } as unknown as Armazenamentos, itens = useConhecimento().items, nomeDe = useNomeDoItem(), comGaleria = useGaleriaDeItens(), { ativas } = useMoedasDaCampanha(cid);
   const [confirmacao, pedirConfirmacao] = useConfirmar();
   const [precificando, setPrecificando] = useState<ItemDeNpc>(), [loteAberto, setLoteAberto] = useState(false), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>();
   const [movendo, setMovendo] = useState<{ modo: "venda" | "transferencia"; itens: string[] } | { modo: "compra" | "receber" }>(), [editando, setEditando] = useState(false), [moedasDoNpc, setMoedasDoNpc] = useState<InventarioDeNpc["coins"]>();
@@ -213,10 +214,11 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
   };
 
   const vinculos = [comercio ? "Comércio" : d.kind === "deposito" ? "Recipiente" : null, npc && `NPC: ${npc}`, local && `Local: ${local}`, contar(d)].filter(Boolean).join(" · ");
-  const [consultando, setConsultando] = useState<ItemDeNpc>();
+  const [consultando, setConsultando] = useState<ItemDeNpc>(), documentosDoExemplar = useDocumentoDoExemplar();
+  const docDe = (i: ItemDeNpc): Documento | undefined => (preparado ? preparado.documentoDe?.(i.id) : documentosDoExemplar.de(i));
   return <div className="arm-conteudo ficha ficha-jogo">
     {!preparado && <header className="arm-cabecalho">
-      <div>{!emJanela && <h3>{d.name}</h3>}<p className="muted arm-vinculos">{vinculos}</p></div>
+      <div>{!emJanela && <><h3>{d.name}</h3><p className="muted arm-vinculos">{vinculos}</p></>}</div>
       <MenuDeAcoes rotulo={`Mais ações de ${d.name}`} acoes={[
         ...(d.kind !== "inventario_local" ? [{ rotulo: "Editar", icone: Pencil, acao: () => setEditando(true) }] : []),
         ...(d.items.length === 0 ? [{ rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => pedirConfirmacao({ titulo: `Excluir ${TEXTO[d.kind].singular}`, texto: `Excluir ${TEXTO[d.kind].singular} ${d.name}?`, acao: "Excluir", perigo: true, fazer: () => executar(() => api!.excluirDeposito!(cid!, d.id)).then(ok => { if (ok) onFechar?.(); }) }) }] : []),
@@ -242,17 +244,17 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
         {!preparado && <button type="button" className="btn-primary" onClick={() => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [...sel.marcados] })}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Vender" : "Transferir"}</button>}
         <button type="button" className="btn-secondary" onClick={() => setLoteAberto(true)}><Tag size={14} aria-hidden="true"/> {comercio ? "Preços e quantidades" : "Quantidades"}</button>
       </>}/>
-      <ul className={"ficha-itens " + vista}>{filtrarItens(d.items, { texto: busca, filtro, nome: nomeDe, documento: () => false }).map(i => <CartaoDoExemplar key={i.id} item={i} nome={nomeDe(i)} imagem={<ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
-        onAbrir={() => (preparado ? setConsultando(i) : setPrecificando(i))} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : preparado?.extra?.(i.id)}
+      <ul className={"ficha-itens " + vista}>{filtrarItens(d.items, { texto: busca, filtro, nome: i => docDe(i)?.title ?? nomeDe(i), documento: i => docDe(i) }).map(i => <CartaoDoExemplar key={i.id} item={i} nome={docDe(i)?.title ?? nomeDe(i)} documento={docDe(i)?.type} imagem={docDe(i) ? <ImagemDoDocumento doc={docDe(i)!} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
+        onAbrir={() => (preparado || docDe(i) ? setConsultando(i) : setPrecificando(i))} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : preparado?.extra?.(i.id)}
         acoes={[
           ...(preparado ? [{ rotulo: "Consultar", icone: Eye, acao: () => setConsultando(i) }, ...(preparado.distribuir ? [{ rotulo: "Distribuir tesouro", icone: Share2, acao: () => preparado.distribuir!() }] : [])]
             : [{ rotulo: comercio ? "Vender" : "Transferir", icone: ArrowLeftRight, acao: () => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [i.id] }) }]),
           { rotulo: comercio ? "Preço e quantidade" : "Quantidade", icone: Tag, acao: () => setPrecificando(i) },
-          ...(comGaleria ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
+          ...(comGaleria && !docDe(i) ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
           { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) },
         ]}/>)}</ul></>}
     </section>
-    {consultando && <JanelaDoExemplar item={consultando} nome={nomeDe(consultando)} acoes={[]} onFechar={() => setConsultando(undefined)}/>}
+    {consultando && <JanelaDoExemplar item={consultando} nome={docDe(consultando)?.title ?? nomeDe(consultando)} acoes={[]} onFechar={() => setConsultando(undefined)} documento={docDe(consultando) && <LeitorDocumento doc={docDe(consultando)!}/>}/>}
     {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${d.name}`} nomeDoCampo={`Adicionar item a ${d.name}`} onAdicionar={adicionar} onFechar={() => setAdicionando(false)}/>}
     {imagens && d.items.find(x => x.id === imagens) && <JanelaDeImagensDoItem itemId={itemDaGaleria(d.items.find(x => x.id === imagens)!)} nome={nomeDe(d.items.find(x => x.id === imagens)!)} escolhida={d.items.find(x => x.id === imagens)!.imageId}
       onEscolher={id => void gravar(d.items.map(x => (x.id === imagens ? { ...x, imageId: id } : x)), d.prices)} onFechar={() => setImagens(undefined)}/>}

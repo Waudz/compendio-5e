@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import "./ui.css";
 
-export function Modal({ titulo, onFechar, children, acoes, ocupado = false, largura: pedida = 440, sistema, cabecalho, alturaFixa = false }: {
+export function Modal({ titulo, onFechar, children, acoes, ocupado = false, largura: pedida = 440, sistema, cabecalho, alturaFixa = false, rotulo }: {
+  /** Nome acessível da janela quando o título visível é genérico (ex.: "Ficha de recipiente"). */ rotulo?: string;
   /** Mesma altura em todas as abas: o rodapé e os botões não mudam de lugar ao trocar de aba. */ alturaFixa?: boolean;
   /** Cabeçalho de identidade (imagem, nome e ações) no lugar do título simples; o título continua nomeando a janela. */ cabecalho?: ReactNode;
   titulo: string; onFechar: () => void; children: ReactNode; acoes?: ReactNode; ocupado?: boolean; largura?: number;
@@ -31,7 +32,7 @@ export function Modal({ titulo, onFechar, children, acoes, ocupado = false, larg
   // Só existem três tamanhos de janela: compacta, padrão e larga.
   const largura = pedida <= 480 ? 440 : pedida <= 720 ? 720 : 960;
   return createPortal(<div className={"modal-fundo" + (sistema ? ` ${sistema}` : "")} onKeyDown={tecla} onPointerDown={e => { if (e.target === e.currentTarget && !ocupado) onFechar(); }}>
-    <div ref={caixa} className={"modal-caixa" + (largura >= 600 ? " modal-extensa" : "") + (alturaFixa ? " modal-altura-fixa" : "")} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} style={{ maxWidth: largura }}>
+    <div ref={caixa} className={"modal-caixa" + (largura >= 600 ? " modal-extensa" : "") + (alturaFixa ? " modal-altura-fixa" : "")} role="dialog" aria-modal="true" aria-labelledby={rotulo ? undefined : id} aria-label={rotulo} tabIndex={-1} style={{ maxWidth: largura }}>
       <div className={"modal-topo" + (cabecalho ? " com-cabecalho" : "")}><h2 id={id} className={cabecalho ? "sr-only" : undefined}>{titulo}</h2>{cabecalho}<button type="button" className="modal-fechar" aria-label="Fechar" onClick={onFechar} disabled={ocupado}><X size={16} aria-hidden="true"/></button></div>
       <div className="modal-corpo">{children}</div>
       {acoes && <div className="modal-acoes">{acoes}</div>}

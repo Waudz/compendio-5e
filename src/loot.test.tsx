@@ -49,7 +49,7 @@ describe("modelo de loot", () => {
   it("valida itens: quantidade 1..9999, nome obrigatório, moeda conhecida, ids únicos", () => {
     expect(itemLootValido({ id: "a", nome: " Corda ", quantidade: 2 })).toEqual({ id: "a", nome: "Corda", quantidade: 2 });
     expect(itemLootValido({ id: "a", nome: "", quantidade: 2 })).toBeUndefined(); expect(itemLootValido({ id: "a", nome: "x", quantidade: 0 })).toBeUndefined();
-    expect(itemLootValido({ id: "a", nome: "x", quantidade: 10000 })).toBeUndefined(); expect(itemLootValido({ id: "a", nome: "x", quantidade: 1, moeda: "pp" as never })).toBeUndefined();
+    expect(itemLootValido({ id: "a", nome: "x", quantidade: 10000 })).toBeUndefined(); expect(itemLootValido({ id: "a", nome: "x", quantidade: 1, moeda: "xx" as never })).toBeUndefined();
     expect(() => lerItensLoot([{ id: "a", nome: "x", quantidade: 1 }, { id: "a", nome: "y", quantidade: 1 }])).toThrow();
   });
   it("estado atual nasce com uma linha por criatura individual, recipiente e recompensa (ids estáveis)", () => {
