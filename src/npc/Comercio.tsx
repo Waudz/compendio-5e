@@ -295,7 +295,8 @@ function JanelaDeVinculo({ armz, finalidade, onFechar }: { armz: Armazenamentos;
 }
 
 /** Local: os comércios e os recipientes vinculados a ele, nas duas visões (janela de consulta e página). */
-export function ArmazenamentosDoLocal({ locationId, nome, tipo, ofertasAtivas = false }: { locationId: string; nome: string; tipo?: string; ofertasAtivas?: boolean }) {
+export type ParteDoLocal = "tudo" | "inventario" | "comercio" | "recipientes";
+export function ArmazenamentosDoLocal({ locationId, nome, tipo, ofertasAtivas = false, parte = "tudo" }: { locationId: string; nome: string; tipo?: string; ofertasAtivas?: boolean; parte?: ParteDoLocal }) {
   const armz = useArmazenamentos({ locationId });
   const capacidades = capacidadesDoLocal(tipo);
   const { api, cid, lista, executar } = armz;
@@ -316,7 +317,7 @@ export function ArmazenamentosDoLocal({ locationId, nome, tipo, ofertasAtivas = 
   };
   if (armz.suportado !== true) return null;
   return <div className="arm-secoes" role="group" aria-label={`Comércios e recipientes de ${nome}`}>
-    {habilitado && (proprio || capacidades.inventario) && <section aria-label={`Inventário de ${nome}`}>
+    {(parte === "tudo" || parte === "inventario") && habilitado && (proprio || capacidades.inventario) && <section aria-label={`Inventário de ${nome}`}>
       {proprio
         ? <button type="button" className="btn-secondary" onClick={() => setAberto(true)}>Abrir inventário do local</button>
         : <MenuDeAcoes rotulo="Ações do inventário do local"
@@ -326,8 +327,8 @@ export function ArmazenamentosDoLocal({ locationId, nome, tipo, ofertasAtivas = 
         <ConteudoDoArmazenamento armz={armz} d={proprio} emJanela onFechar={() => setAberto(false)}/>
       </Modal>}
     </section>}
-    <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome} podeCriar={capacidades.comercio && !ofertasAtivas}/>
-    <PainelDeArmazenamentos armz={armz} finalidade="deposito" nome={nome} podeCriar={capacidades.inventario}/>
+    {(parte === "tudo" || parte === "comercio") && <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome} podeCriar={capacidades.comercio && !ofertasAtivas}/>}
+    {(parte === "tudo" || parte === "recipientes") && <PainelDeArmazenamentos armz={armz} finalidade="deposito" nome={nome} podeCriar={capacidades.inventario}/>}
   </div>;
 }
 

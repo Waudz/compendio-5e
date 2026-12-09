@@ -12,7 +12,7 @@ import { JanelaMovimentacao, SeletorDeMoeda } from "../itens/Movimentacao";
 import { Modal } from "../ui/Modal";
 import { BarraDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
 import { JanelaDePrecos, type OfertaComOrigem } from "./PrecosEmLote";
-import { ArmazenamentosDoLocal, precoDoCatalogo, textoDoPreco, useNomeDoItem, type Preco } from "./Comercio";
+import { ArmazenamentosDoLocal, type ParteDoLocal, precoDoCatalogo, textoDoPreco, useNomeDoItem, type Preco } from "./Comercio";
 
 const erroDe = (e: unknown) => e instanceof Error ? e.message : "Não foi possível concluir a operação.";
 type Contexto = { api: ApiComercial; cid: string; registro: string };
@@ -40,11 +40,11 @@ export function useOfertasDoRegistro(registro: string) {
   return { contexto, lista: atual?.lista, erro: atual?.erro, recarregar };
 }
 
-export function ComercioEInventarioDoLocal({ registro, nome, tipo }: { registro: string; nome: string; tipo?: string }) {
+export function ComercioEInventarioDoLocal({ registro, nome, tipo, parte = "tudo" }: { registro: string; nome: string; tipo?: string; parte?: ParteDoLocal }) {
   const dados = useOfertasDoRegistro(registro);
   return <>
-    <ComerciosPorOferta dados={dados} podeCriar={capacidadesDoLocal(tipo).comercio}/>
-    <ArmazenamentosDoLocal locationId={registro} nome={nome} tipo={tipo} ofertasAtivas={!!dados.lista}/>
+    {(parte === "tudo" || parte === "comercio") && <ComerciosPorOferta dados={dados} podeCriar={capacidadesDoLocal(tipo).comercio}/>}
+    <ArmazenamentosDoLocal locationId={registro} nome={nome} tipo={tipo} ofertasAtivas={!!dados.lista} parte={parte}/>
   </>;
 }
 

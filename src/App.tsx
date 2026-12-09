@@ -395,13 +395,16 @@ function Workspace({ userId }: { userId: string }) {
     <aside className={collapsed ? "sidebar collapsed" : "sidebar"}>
       <div className="brand"><button className="brand-menu" aria-label="Abrir menu global" title="Menu" aria-expanded={globalMenuOpen} onClick={() => setGlobalMenuOpen(true)}><img src={logo} width={24} height={24} alt=""/></button>{!collapsed && <strong>Compêndio <span>5e</span></strong>}<SinoNotificacoes onOpenContent={s => { const origem = model.getActiveTabset()?.getSelectedNode()?.getId(); if (!mobile && origem) visit(s,origem); else openContentLink(s, origem, true); }}/></div>
       <div className="campaign">
-        <NavItem spec={homeSpec}
+        {collapsed ? <button type="button" className="campaign-main campaign-icone" aria-haspopup="menu" aria-label={active ? `Campanha ativa: ${active.campaign.name}. Trocar ou gerenciar campanhas` : "Escolher campanha"}
+          title={active ? `Campanha: ${active.campaign.name} (trocar ou gerenciar)` : "Escolher campanha"}
+          onClick={e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.right, r.top); }}><BookOpen size={21} aria-hidden="true"/></button>
+        : <NavItem spec={homeSpec}
           className={activeId === (active ? `campanha:${active.campaign.id}` : `secao:${campaignsHub.page}`) ? "campaign-main selected" : "campaign-main"}
           title={active ? `Campanha ativa: ${active.campaign.name} (abrir o Início)` : "Nenhuma campanha ativa: escolher ou criar"}
           ariaLabel={active ? `Campanha ativa: ${active.campaign.name}` : "Nenhuma campanha ativa: escolher ou criar"} onNavigate={openMenu} onMenu={showNavMenu}>
           <BookOpen size={19} aria-hidden="true"/><span className={collapsed?"sr-only":"campaign-nome"}><strong>{active ? active.campaign.name : "Escolher campanha"}</strong></span>
-        </NavItem>
-        {<button className="campaign-switch" aria-label="Trocar ou gerenciar campanhas" aria-haspopup="menu" title="Trocar ou gerenciar campanhas"
+        </NavItem>}
+        {!collapsed && <button className="campaign-switch" aria-label="Trocar ou gerenciar campanhas" aria-haspopup="menu" title="Trocar ou gerenciar campanhas"
           onClick={e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.left, r.bottom); }}><ChevronsUpDown size={16} aria-hidden="true"/></button>}
       </div>
       <nav aria-label="Menu principal">

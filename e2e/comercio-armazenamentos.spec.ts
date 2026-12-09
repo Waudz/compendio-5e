@@ -233,8 +233,8 @@ test('índice de locais abre níveis e pesquisa descendentes recolhidos',async({
  await arvore.getByRole('button',{name:'Julkoun',exact:true}).click();
  const caminho=page.getByRole('navigation',{name:'Caminho dos locais'});
  await expect(caminho.getByRole('button',{name:'Faerûn',exact:true})).toBeVisible();
+ await expect(page.getByRole('tab',{name:'Sobre',exact:true})).toHaveAttribute('aria-selected','true');   // a aba inicial
+ await page.getByRole('tablist',{name:'Seções de Julkoun'}).getByRole('tab',{name:'Locais',exact:true}).click();
  await expect(page.getByRole('list',{name:'Locais',exact:true}).getByText('Cabana de Goro',{exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Sobre Julkoun'}).click();
- await page.getByRole('button',{name:'Voltar ao conteúdo de Julkoun'}).click();
  await page.screenshot({path:info.outputPath('local-com-hierarquia.png')});
 });
