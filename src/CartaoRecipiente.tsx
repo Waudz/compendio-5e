@@ -13,6 +13,7 @@ export function CartaoRecipiente({ nome, tipo, descricao, imagem, icone, imagemN
   resumo: string; /** Chave da origem no modo "Distribuir tesouro". */ origem?: string; onConsultar: () => void; acoes: AcaoDeMenu[];
 }) {
   return <li className="enc-criatura enc-recipiente clicavel" aria-label={`Recipiente ${nome}`} onClick={noCorpo(onConsultar)}>
+    {origem && <MarcaDeOrigem chave={origem} nome={nome}/>}
     {imagemNo ?? <RetratoQuadrado src={imagem} icone={icone} tamanho={44}/>}
     <div className="enc-criatura-info">
       <button type="button" className="btn-link criatura-ficha" aria-label={`Consultar ${nome}`} onClick={onConsultar}><strong>{nome}</strong></button>
@@ -22,7 +23,6 @@ export function CartaoRecipiente({ nome, tipo, descricao, imagem, icone, imagemN
     <MenuDeAcoes titulo={nome} rotulo={`Ações de ${nome}`} acoes={acoes}/>
     <div className="enc-loot-origem">
       <small className="enc-tesouro-resumo">{resumo}</small>
-      {origem && <MarcaDeOrigem chave={origem} nome={nome}/>}
     </div>
   </li>;
 }

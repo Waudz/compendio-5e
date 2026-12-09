@@ -55,7 +55,9 @@ describe("loot na Iniciativa", () => {
     render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
     expect(screen.queryByRole("list")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Tesouro do combate (5 a distribuir)" }));
-    expect(abrirDistribuicao(/Anel/).getByRole("radio", { name: "Não identificado" })).toBeTruthy();
+    const dAnel = abrirDistribuicao(/Anel/);
+    fireEvent.click(dAnel.getByRole("button", { name: "Ações de Anel" })); fireEvent.click(screen.getByRole("menuitem", { name: "Configurar identificação" }));   // as opções ficam sob demanda
+    expect(dAnel.getByRole("radio", { name: "Não identificado" })).toBeTruthy();
     fireEvent.click(within(screen.getByRole("dialog", { name: "Distribuir tesouro" })).getByRole("button", { name: "Cancelar" }));
     fireEvent.click(within(screen.getByRole("group", { name: "Seleção" })).getByRole("button", { name: "Cancelar" }));
     expect(abrirDistribuicao(/Carta/, /Tocha/, /peças de ouro/).queryByRole("radio")).toBeNull();
@@ -89,7 +91,7 @@ describe("loot na Iniciativa", () => {
   it("divide as unidades de um item entre personagens sem passar do que resta, e as moedas deixam a sobra no tesouro", async () => {
     render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
     const j = abrirDistribuicao(/Tocha/, /peças de ouro/);
-    fireEvent.click(j.getByRole("button", { name: "Dividir Tocha entre destinatários" }));
+    fireEvent.click(j.getByRole("button", { name: "Ações de Tocha" })); fireEvent.click(screen.getByRole("menuitem", { name: "Dividir entre destinatários" }));
     const qtd = j.getAllByRole("spinbutton", { name: "Quantidade de Tocha" }) as HTMLInputElement[];
     fireEvent.change(qtd[0], { target: { value: "99" } });
     expect(qtd[0].value).toBe("4");   // 5 disponíveis, 1 já reservada na outra parte
@@ -153,10 +155,10 @@ it("distribui a instância derrotada e permite selecionar explicitamente o tesou
   fireEvent.click(individual.getByRole("button", { name: "Cancelar" }));
   fireEvent.click(within(screen.getByRole("dialog", { name: "Tesouro de Goblin 1" })).getByRole("button", { name: "Fechar" }));
   fireEvent.click(screen.getByRole("button", { name: /^Distribuir tesouro$/ }));
-  expect((screen.getByRole("button", { name: "Continuar (0)" }) as HTMLButtonElement).disabled).toBe(true);
+  expect((screen.getByRole("button", { name: "Continuar para distribuição (0)" }) as HTMLButtonElement).disabled).toBe(true);
   fireEvent.click(screen.getByRole("checkbox", { name: "Distribuir o tesouro de Goblin 1" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "Distribuir o tesouro de tesouro geral" }));
-  fireEvent.click(screen.getByRole("button", { name: "Continuar (2)" }));
+  fireEvent.click(screen.getByRole("button", { name: "Continuar para distribuição (2)" }));
   const coletivo = within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));
   expect(coletivo.getByText(/disponível · Goblin 1/)).toBeTruthy();
   expect(coletivo.queryByText(/disponível · Goblin 5/)).toBeNull();
@@ -173,7 +175,7 @@ it("seleciona o recipiente vinculado e o tesouro geral na mesma distribuição d
   fireEvent.click(await screen.findByRole("checkbox", { name: "Distribuir o tesouro de Baú vinculado" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "Distribuir o tesouro de tesouro geral" }));
   expect(screen.queryByRole("button", { name: /^Coletar / })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Continuar (3)" }));
+  fireEvent.click(screen.getByRole("button", { name: "Continuar para distribuição (3)" }));
   const janela = within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));
   expect(janela.getByText(/disponíveis · Baú vinculado/)).toBeTruthy();
   fireEvent.change(janela.getByLabelText("Destinatário geral"), { target: { value: "lydia" } });

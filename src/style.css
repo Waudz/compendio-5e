@@ -1543,3 +1543,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
   .enc-em-lista li.enc-criatura > .menu-acoes { order: 5; }
   .enc-em-lista li.enc-criatura:not(:has(.enc-previa)) > .enc-loot-origem { margin-left: auto; }
 }
+/* Seleção de origens: a caixa fica no próprio cartão; origens indisponíveis ficam visíveis com a razão */
+:is(.enc-pagina,.enc-visao) li.enc-criatura > .enc-marca-origem { order: 0; flex: 0 0 auto; }
+.enc-marca-origem.indisponivel { color: var(--text-2); opacity: .8; }
+.enc-distribuir-barra .enc-cabecalho-acoes { margin-left: auto; }

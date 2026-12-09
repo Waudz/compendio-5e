@@ -46,7 +46,7 @@ export function useAlvosDeLoot() {
 
 /** O que a entrega de uma linha de loot pede além de destinatário e quantidade: identificação, base de item genérico, aparência e imagem
  *  do exemplar. É a mesma regra de sempre; a janela de distribuição só a mostra uma vez por linha, ao lado das linhas dela. */
-export function useOpcoesDeEntrega(linha: LinhaLoot, nome: string, quantidade: number) {
+export function useOpcoesDeEntrega(linha: LinhaLoot, nome: string, quantidade: number, aberto = false) {
   const { items } = useConhecimento();
   const entry = linha.descobertaId ? items.find(e => e.id === linha.descobertaId) : undefined;
   const item = !linha.descobertaId && linha.itemId ? srdItem(linha.itemId) : undefined;
@@ -66,7 +66,7 @@ export function useOpcoesDeEntrega(linha: LinhaLoot, nome: string, quantidade: n
     : semNome ? { nome: aparente, ...(descricao.trim() ? { descricao: descricao.trim() } : {}), ...(item?.peso != null ? { peso: item.peso } : {}) } : null;
   const envio: Mascara | null = imagemId && !linha.descobertaId ? { ...(mask ?? { nome: '', identificado: true }), imageId: imagemId } : mask;
   const tem = doCatalogo || magico || !!item;
-  const painel = tem ? <details className="entrega-secao dist-opcoes" open={faltaBase || undefined}>
+  const painel = tem ? <details className="entrega-secao dist-opcoes" open={faltaBase || aberto || undefined}>
     <summary aria-label={`Opções de entrega: ${nome}`}>Opções de entrega{faltaBase ? ' (escolha a base)' : semNome ? ' (não identificado)' : ''}</summary>
     <div className="entrega-loot">
       {doCatalogo && !preparada && <SeletorBase itemId={linha.itemId!} valor={escolhida} onChange={setBase} rotulo={`Base de ${nome}`} vazio="Base…"/>}

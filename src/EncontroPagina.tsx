@@ -7,7 +7,7 @@ import { ROTULO_ESTADO, avisoEntregas, concluirEncontro, estadoDe, iniciarSemCom
 import { AndamentoLoot } from "./LootEncontro";
 import { LootEditor } from "./LootEditor";
 import { MarcaDeOrigem } from "./MarcaDeOrigem";
-import { chaveDaOrigem, DistribuirContext, nomeDaOrigem, OrigensContext } from "./tesouroDoEncontro";
+import { chaveDaOrigem, DistribuirContext, nomeDaOrigem, OrigensContext, origensIndisponiveis } from "./tesouroDoEncontro";
 import { useDistribuicaoDoEncontro } from "./DistribuicaoDoEncontro";
 import { useEntregaDeLoot } from "./compendio/lootDeDescobertas";
 import { JanelaDistribuicao } from "./itens/Distribuicao";
@@ -60,6 +60,8 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
   const sairDaSelecao = () => { setSelecionando(false); setMarcadas(new Set()); setContinuar(false); };
   const { pedir, janela, disponiveis } = useDistribuicaoDoEncontro({ enc, salvar, coleta, linhasVinculadas: vinculados.linhas, aoConcluir: vinculados.ler });
   const escolhidas = disponiveis.filter(l => marcadas.has(chaveDaOrigem(l)));
+  const chavesDisponiveis = [...new Set(disponiveis.map(chaveDaOrigem))], indisponiveis = origensIndisponiveis(enc, [...(enc.atual?.loot ?? []), ...vinculados.linhas], new Set(chavesDisponiveis));
+  const nOrigens = marcadas.size;
   return <section ref={raiz} className="enc-pagina" aria-label={`Página do encontro ${enc.nome}`}>
     <button type="button" className="btn-link" onClick={voltar}><ArrowLeft size={14} aria-hidden="true"/> Voltar à lista de encontros</button>
     {renomeando
@@ -72,13 +74,15 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
           {estado === "preparado" && <button type="button" className="btn-primary" onClick={() => setIniciando("escolha")}>Iniciar encontro</button>}
           {estado === "em_andamento" && <button type="button" className="btn-primary" onClick={concluir}>Concluir encontro</button>}
           {estado === "concluido" && <button type="button" className="btn-primary" onClick={restaurar}>Restaurar encontro</button>}
-          {entrega && !selecionando && disponiveis.length > 0 && <button type="button" className="btn-secondary" onClick={() => setSelecionando(true)}>Distribuir tesouro</button>}
+          {entrega && !selecionando && <button type="button" className="btn-secondary" onClick={() => setSelecionando(true)}>Distribuir tesouro</button>}
           <MenuDeAcoes titulo={enc.nome} rotulo={`Ações de ${enc.nome}`} acoes={acoes}/>
         </span>
       </div>}
-    {selecionando && <div className="enc-distribuir-barra" role="status"><span>Marque criaturas, tesouro geral ou recipientes.</span>
-      <button type="button" className="btn-primary" disabled={!escolhidas.length} onClick={() => setContinuar(true)}>Continuar ({escolhidas.length})</button>
-      <button type="button" className="btn-secondary" onClick={sairDaSelecao}>Cancelar</button></div>}
+    {selecionando && <div className="enc-distribuir-barra" role="status"><span><strong>{nOrigens}</strong> {nOrigens === 1 ? "origem selecionada" : "origens selecionadas"}</span>
+      <button type="button" className="btn-link" disabled={!chavesDisponiveis.length} onClick={() => definir(chavesDisponiveis, true)}>Selecionar todas as disponíveis</button>
+      <button type="button" className="btn-link" disabled={!nOrigens} onClick={() => setMarcadas(new Set())}>Limpar seleção</button>
+      <span className="enc-cabecalho-acoes"><button type="button" className="btn-secondary" onClick={sairDaSelecao}>Cancelar</button>
+      <button type="button" className="btn-primary" disabled={!escolhidas.length} onClick={() => setContinuar(true)}>Continuar para distribuição ({escolhidas.length})</button></span></div>}
     {continuar && coleta && entrega && <JanelaDistribuicao encontroId={enc.id} linhas={escolhidas} nomeDe={l => (l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome)} subtitulo={`Recompensas de ${enc.nome}`} origemDe={l => nomeDaOrigem(enc, l)} coleta={coleta} onFechar={() => setContinuar(false)} onConcluido={sairDaSelecao}/>}
     <dl className="enc-numeros">
       <div><dt><Swords size={14} aria-hidden="true"/> Criaturas</dt><dd>{numeroCriaturas}</dd></div>
@@ -94,7 +98,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
         </>}
     </SecaoRecolhivel>
     {janela}
-    <DistribuirContext.Provider value={pedir}><OrigensContext.Provider value={{ selecionando, marcadas, alternar, definir }}>
+    <DistribuirContext.Provider value={pedir}><OrigensContext.Provider value={{ selecionando, marcadas, alternar, definir, indisponiveis }}>
     <CriaturasEncontro enc={enc} salvar={salvar} enviar={enviar} coleta={coleta}/>
     <div className="enc-duas">
     <div className="enc-coluna">
@@ -111,8 +115,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
     </div>
     <div className="enc-coluna">
     <SecaoRecolhivel titulo="Tesouro geral" resumo={resumoDoTesouro(recompensas)} abrir={selecionando} inicial={recompensas.length > 0}
-      acoes={<button type="button" className="btn-secondary" aria-label="Editar tesouro geral" onClick={() => setEditandoTesouro(true)}><Pencil size={14} aria-hidden="true"/> Editar</button>}>
-      <MarcaDeOrigem chave="g" nome="tesouro geral"/>
+      acoes={<><MarcaDeOrigem chave="g" nome="tesouro geral"/><button type="button" className="btn-secondary" aria-label="Editar tesouro geral" onClick={() => setEditandoTesouro(true)}><Pencil size={14} aria-hidden="true"/> Editar</button></>}>
       {!recompensas.length && <p className="muted">Sem itens nem moedas.</p>}
       <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} semTitulo filtro={l => l.origem.tipo === "recompensa" && !l.origem.armazenamentoId}/>
     </SecaoRecolhivel>

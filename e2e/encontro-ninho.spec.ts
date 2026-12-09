@@ -91,8 +91,8 @@ test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter 
   await expect(dist.getByRole('row', { name: /Espada longa/ })).toBeVisible();
   await expect(dist.getByRole('row', { name: /Cota de malha/ })).toBeVisible();
   await page.screenshot({ path: info.outputPath('03-distribuir-antes-do-combate.png') });
-  await dist.getByRole('button', { name: 'Retirar Cota de malha da operação' }).click();
-  await dist.getByRole('button', { name: 'Retirar Poção de cura da operação' }).click();
+  await dist.getByRole('button', { name: 'Ações de Cota de malha', exact: true }).click(); await page.getByRole('menuitem', { name: 'Remover da distribuição' }).click();
+  await dist.getByRole('button', { name: 'Ações de Poção de cura', exact: true }).click(); await page.getByRole('menuitem', { name: 'Remover da distribuição' }).click();
   const alvo = dist.getByLabel('Destinatário de Espada longa');
   await alvo.selectOption({ index: 1 });
   await page.screenshot({ path: info.outputPath('04-distribuicao-parcial.png') });
@@ -155,6 +155,11 @@ test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter 
   // distribuição coletiva das demais origens pela janela do encontro: o recipiente (cota de malha, poção e o troco de moedas)
   await tesouro.getByRole('button', { name: 'Fechar', exact: true }).click();
   await encontro.getByRole('button', { name: 'Distribuir tesouro', exact: true }).click();
+  await page.screenshot({ path: info.outputPath('08b-modo-selecao-de-origens.png') });
+  await encontro.getByRole('button', { name: 'Selecionar todas as disponíveis' }).click();
+  await expect(encontro.getByText('1 origem selecionada')).toBeVisible();   // só o recipiente está elegível; as demais mostram o motivo
+  await expect(encontro.getByText('Obtenção sem sucesso').first()).toBeVisible();
+  await encontro.getByRole('button', { name: 'Limpar seleção' }).click();
   await encontro.getByLabel('Distribuir o tesouro de Cadáver de Aventureiro').check();
   await encontro.getByRole('button', { name: /^Continuar/ }).click();
   const dTudo = page.getByRole('dialog', { name: 'Distribuir tesouro', exact: true });
