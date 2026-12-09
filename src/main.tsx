@@ -8,8 +8,10 @@ import { RegistrosProvider } from "./RegistrosContext";
 import "./style.css";
 import { preCarregarEditor } from "./EditorLazy";
 import { iniciarTema } from "./tema";
+import { registrarPwa } from "./pwa";
 
 iniciarTema();
+registrarPwa();
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 preCarregarEditor();
 const demo = __PREVIEW_DEMO__ ? (new URLSearchParams(window.location.search).get("demo") === "jogador" ? "jogador" : "mestre") : import.meta.env.DEV ? new URLSearchParams(window.location.search).get("demo") : null;
