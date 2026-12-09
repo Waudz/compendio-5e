@@ -18,6 +18,8 @@ import { useLinhasCampanha, type LinhaCompendio } from "./consulta";
 import { ListaCampanha } from "./ListaCampanha";
 import { RegistroCompendioPagina } from "./Paginas";
 import { EditorConhecimento } from "./RegistrosCampanha";
+import { Modal } from "../ui/Modal";
+import { avisarConhecimento } from "./conhecimento";
 
 type Estado = { sel: string; todos?: boolean; ficha: boolean; abertos: string[]; visao: "lista" | "grade" };
 const memoria = new Map<string, Estado>();
@@ -121,6 +123,10 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSel
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, consultar = useAbrirConsulta(onOpenContent);
   const { acoesDe, janelas } = useAcoesDoRegistro(onOpenContent);
   const [links, setLinks] = useState<CodexLink[]>();
+  const [criandoFilho, setCriandoFilho] = useState(false), [vinculando, setVinculando] = useState(false), [escolhido, setEscolhido] = useState(""), [erroFilho, setErroFilho] = useState("");
+  /** O novo local fica dentro deste: o vínculo é o mesmo "Local superior" do cadastro. */
+  const ligarAoPai = async (filho: string) => { if (!api || !cid) return false; try { await api.link(cid, filho, local.id, { kind: "located", label: "Local superior", inverse: "Contém" }); avisarConhecimento(); return true; } catch (e) { setErroFilho(e instanceof Error ? e.message : "Não foi possível vincular."); return false; } };
+  const elegiveis = linhas.filter(r => r.category === "location" && r.id !== local.id && !caminho.some(c => c.id === r.id) && !filhos.some(c => c.id === r.id));
   useEffect(() => {
     let vivo = true;
     const ler = () => { if (api && cid) void api.links(cid, local.id).then(l => { if (vivo) setLinks(l); }, () => { if (vivo) setLinks([]); }); };
@@ -142,17 +148,23 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSel
       {caminho.map((l, i) => <span key={l.id}><ChevronRight size={13} aria-hidden="true"/>
         <button type="button" className="btn-link" aria-current={i === caminho.length - 1 ? "location" : undefined} onClick={() => onSelecionar(l.id)}>{l.title}</button></span>)}
     </nav>
-    <h2>{local.title}</h2>
-    <button type="button" className="btn-secondary local-sobre" onClick={onSobre}><ClipboardList size={15} aria-hidden="true"/> Sobre {local.title}</button>
-    {filhos.length > 0 && <section aria-label="Locais dentro deste">
+    <div className="row-between local-titulo"><h2>{local.title}</h2>
+      <button type="button" className="btn-secondary local-sobre" aria-label={`Sobre ${local.title}`} onClick={onSobre}><ClipboardList size={15} aria-hidden="true"/> Sobre</button></div>
+    {(filhos.length > 0 || mestre) && <section aria-label="Locais dentro deste">
       <div className="row-between"><h3>Locais</h3><div>
+        {mestre && <><button type="button" className="btn-secondary" onClick={() => setCriandoFilho(true)}><Plus size={14} aria-hidden="true"/> Criar</button> <button type="button" className="btn-secondary" onClick={() => setVinculando(true)}>Vincular</button> </>}
         <button type="button" className="icon" aria-label="Ver em lista" aria-pressed={visao === "lista"} onClick={() => onVisao("lista")}><List size={15} aria-hidden="true"/></button>
         <button type="button" className="icon" aria-label="Ver em galeria" aria-pressed={visao === "grade"} onClick={() => onVisao("grade")}><LayoutGrid size={15} aria-hidden="true"/></button></div></div>
-      <CartoesCategoria rows={filhos} view={visao} listLabel="Locais" extrasDe={extras} onOpen={s => onSelecionar(s.ref)} onFicha={onOpenContent}/>
+      {filhos.length > 0 ? <CartoesCategoria rows={filhos} view={visao} listLabel="Locais" extrasDe={extras} onOpen={s => onSelecionar(s.ref)} onFicha={onOpenContent}/> : <p className="muted">Nenhum local dentro deste ainda.</p>}
     </section>}
     {grupos.map(([titulo, rows]) => rows.length > 0 && <section key={titulo} aria-label={titulo}><h3>{titulo}</h3>
       <CartoesCategoria rows={rows} view="lista" listLabel={titulo} extrasDe={extras} onOpen={consultar} onFicha={onOpenContent}/></section>)}
     {mestre && <ComercioEInventarioDoLocal key={local.id} registro={local.id} nome={local.title} tipo={local.entry?.fields?.type}/>}
+    {erroFilho && <Aviso erro t={erroFilho}/>}
+    {criandoFilho && <EditorConhecimento category="location" entry={null} onDone={id => { setCriandoFilho(false); if (id) void ligarAoPai(id); }}/>}
+    {vinculando && <Modal titulo={`Vincular local a ${local.title}`} onFechar={() => setVinculando(false)} acoes={<button type="button" className="btn-primary" disabled={!escolhido} onClick={() => void ligarAoPai(escolhido).then(ok => { if (ok) { setVinculando(false); setEscolhido(""); } })}>Vincular</button>}>
+      <label>Local existente<select value={escolhido} onChange={e => setEscolhido(e.target.value)}><option value="">Escolher…</option>{elegiveis.map(r => <option key={r.id} value={r.id}>{r.title}</option>)}</select></label>
+      <p className="muted">O local escolhido passa a ficar dentro de {local.title}.</p></Modal>}
     {!links && <p role="status" className="muted">Carregando vínculos…</p>}
     {links && !filhos.length && !vinculos.length && !mestre && <p className="muted">Nada vinculado a este local.</p>}
     {janelas}

@@ -235,7 +235,7 @@ it("Iniciativa: 'Distribuir tudo' leva tesouro geral e recipiente numa só opera
   fireEvent.change(janela.getByLabelText("Destinatário de Corda de cânhamo"), { target: { value: "lydia" } });
   fireEvent.click(janela.getByRole("button", { name: "Confirmar distribuição" }));
   await waitFor(() => expect(distribuirOrigens).toHaveBeenCalledTimes(1));
-  const entradas = (distribuirOrigens.mock.calls[0][1] as { entradas: { linhaId: string; destino: string; quantidade: number; origemPersistente?: { moeda?: string } }[] }).entradas;
+  const entradas = (distribuirOrigens.mock.calls[0][1] as { entradas: { linhaId: string; destino: string; quantidade: number; operacao: string; origemPersistente?: { moeda?: string } }[] }).entradas;
   expect(entradas.find(e => e.linhaId === "Tocha")).toMatchObject({ destino: "darius", quantidade: 3 });
   const moedas = entradas.filter(e => e.origemPersistente?.moeda === "gp");
   expect(moedas.reduce((n, e) => n + e.quantidade, 0)).toBeLessThanOrEqual(4);   // nunca cria moedas

@@ -1455,7 +1455,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .arvore-seta{flex:none;width:24px;height:30px;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;padding:0;min-height:0;color:var(--text-2)}
 .arvore-nome,.arvore-todos{flex:1;min-width:0;min-height:30px;text-align:left;background:none;border:0;padding:4px 6px;color:var(--text);overflow-wrap:anywhere}
 .arvore-todos{display:flex;align-items:center;gap:6px;width:100%;border-radius:6px}
-.local-sobre{width:100%;justify-content:center;margin:4px 0 12px}
+.local-titulo{align-items:center;gap:12px}.local-titulo h2{margin:0;min-width:0;overflow-wrap:anywhere}.local-sobre{flex:0 0 auto;margin:0}
 .local-conteudo h3{font-size:14px;margin:14px 0 6px}
 .local-volta{padding:8px 12px 0}
 @media (max-width:700px){.arvore-seta,.arvore-nome,.arvore-todos{min-height:40px}.arvore-seta{width:36px}}

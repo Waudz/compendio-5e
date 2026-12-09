@@ -666,7 +666,7 @@ export function useConhecimento() {
     api.list(active.campaign.id).then(
       (items) => {
         // sem mudança, a tela não é redesenhada
-        if (alive) setState((anterior) => (anterior?.scope === scope && !anterior.error && JSON.stringify(anterior.items) === JSON.stringify(items) ? anterior : { scope, items }));
+        if (alive) setState({ scope, items });
       },
       () => {
         // uma falha de rede na releitura mantém o que já estava na tela
