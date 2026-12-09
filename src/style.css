@@ -1562,3 +1562,6 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .ficha-recipiente .ficha-subnav { width: 100%; }
 .ficha-recipiente .arm-vinculos { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* já está na aba Identidade; fica para leitores de tela */
 .ficha-recipiente .arm-cabecalho { justify-content: flex-end; }
+.enc-pagina .enc-cabecalho-acoes { flex-wrap: wrap; }
+.enc-pagina .enc-cabecalho-acoes .btn-primary, .enc-pagina .enc-cabecalho-acoes .btn-secondary { white-space: nowrap; }
+.enc-filtros .ficha-filtro-acao button { padding: 6px 10px; font-size: 14px; }

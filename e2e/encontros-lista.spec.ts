@@ -20,9 +20,11 @@ test('Seleção de encontros: indicadores, filtros, lista e grade, e retorno pre
   await expectNoHorizontalOverflow(page);
   await page.getByRole('button', { name: 'Ver em lista' }).click();
   await page.screenshot({ path: info.outputPath('lista-lista.png') });
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.screenshot({ path: info.outputPath('lista-lista-1920.png') });
-  await page.setViewportSize({ width: 1440, height: 900 });
+  if ((page.viewportSize()?.width ?? 1440) > 700) {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.screenshot({ path: info.outputPath('lista-lista-1920.png') });
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
   await page.getByRole('button', { name: 'Em andamento', exact: true }).click();
   await expect(page.getByText('Nenhum encontro com esse filtro.')).toBeVisible();
   await page.getByRole('button', { name: 'Todos', exact: true }).click();

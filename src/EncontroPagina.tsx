@@ -102,7 +102,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
     <CriaturasEncontro enc={enc} salvar={salvar} enviar={enviar} coleta={coleta}/>
     <div className="enc-duas">
     <div className="enc-coluna">
-    <SecaoRecolhivel titulo="Recipientes" abrir={criandoRecipiente || adicionandoOrigem || selecionando} inicial={recipientes.length + (enc.armazenamentos?.length ?? 0) > 0} resumo={recipientes.length || undefined}
+    <SecaoRecolhivel titulo="Recipientes" abrir={criandoRecipiente || adicionandoOrigem || selecionando} inicial resumo={recipientes.length || undefined}
       acoes={<button type="button" className="btn-secondary" aria-label="Adicionar recipiente" onClick={() => vinculados.disponivel ? setAdicionandoOrigem(true) : setCriandoRecipiente(true)}><Plus size={15} aria-hidden="true"/> Adicionar</button>}>
       {adicionandoOrigem && <AdicionarRecipienteAoEncontro dados={vinculados} enc={enc} salvar={salvar}
         onFechar={() => setAdicionandoOrigem(false)} onPreparar={() => { setAdicionandoOrigem(false); setCriandoRecipiente(true); }}/>}
@@ -114,7 +114,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
     </SecaoRecolhivel>
     </div>
     <div className="enc-coluna">
-    <SecaoRecolhivel titulo="Tesouro geral" resumo={resumoDoTesouro(recompensas)} abrir={selecionando} inicial={recompensas.length > 0}
+    <SecaoRecolhivel titulo="Tesouro geral" resumo={resumoDoTesouro(recompensas)} abrir={selecionando} inicial
       acoes={<><MarcaDeOrigem chave="g" nome="tesouro geral"/><button type="button" className="btn-secondary" aria-label="Editar tesouro geral" onClick={() => setEditandoTesouro(true)}><Pencil size={14} aria-hidden="true"/> Editar</button></>}>
       {!recompensas.length && <p className="muted">Sem itens nem moedas.</p>}
       <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} semTitulo filtro={l => l.origem.tipo === "recompensa" && !l.origem.armazenamentoId}/>

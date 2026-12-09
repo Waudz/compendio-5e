@@ -9,6 +9,7 @@ async function abrir(page: import('@playwright/test').Page) {
 
 test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter materiais e distribuir', async ({ page }, info) => {
   test.setTimeout(180_000);
+  const mobile = (page.viewportSize()?.width ?? 1440) <= 700;   // no celular a janela não é redimensionada
   await abrir(page);
   await navigate(page, 'Encontros');
   const encontro = await criarEncontro(page, 'Ninho das Aranhas');
@@ -70,13 +71,13 @@ test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter 
   await page.screenshot({ path: info.outputPath('01-consulta-do-recipiente.png') });
   // grade com imagens grandes: a janela rola, o último cartão fica inteiro e nada vaza na horizontal
   await consulta.getByRole('button', { name: /grade/i }).first().click().catch(() => undefined);
-  await page.setViewportSize({ width: 1366, height: 768 });
-  await consulta.evaluate(e => e.scrollTo(0, e.scrollHeight));
+  if (!mobile) await page.setViewportSize({ width: 1366, height: 768 });
+  await consulta.evaluate(e => { for (const el of [e, ...e.querySelectorAll<HTMLElement>('*')]) if (el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== 'visible') el.scrollTop = el.scrollHeight; });
   const cartaoFinal = await consulta.locator('.item-cartao').last().boundingBox(), rodapeJanela = await consulta.locator('.modal-acoes').boundingBox();
   expect(cartaoFinal && rodapeJanela && cartaoFinal.y + cartaoFinal.height <= rodapeJanela.y + 1).toBeTruthy();   // o último cartão fica inteiro acima do rodapé
   expect(await consulta.evaluate(e => e.scrollWidth <= e.clientWidth + 1)).toBeTruthy();
   await page.screenshot({ path: info.outputPath('01b-grade-rolada-1366.png') });
-  await page.setViewportSize({ width: 1440, height: 900 });
+  if (!mobile) await page.setViewportSize({ width: 1440, height: 900 });
   await consulta.getByRole('button', { name: 'Fechar', exact: true }).click();
   // cartão: sem listagem permanente, sem coleta manual, resumo no rodapé
   await expect(encontro.getByRole('button', { name: /^Coletar/ })).toHaveCount(0);
@@ -176,7 +177,7 @@ test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter 
   await expectNoHorizontalOverflow(page);
   await page.screenshot({ path: info.outputPath('11-encontro-final.png') });
   // meia tela (dois grupos lado a lado) e janelas estreitas: nada vaza na horizontal
-  await page.setViewportSize({ width: 960, height: 800 });
+  if (!mobile) await page.setViewportSize({ width: 960, height: 800 });
   await expectNoHorizontalOverflow(page);
   await page.screenshot({ path: info.outputPath('12-meia-tela.png') });
   await cartao.getByRole('button', { name: 'Consultar Cadáver de Aventureiro' }).click();
