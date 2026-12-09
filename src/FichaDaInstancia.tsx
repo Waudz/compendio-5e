@@ -8,9 +8,18 @@ import { Modal } from "./ui/Modal";
 
 export type Instancia = { pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; tesouro?: string[]; situacao?: string };
 
-export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEditar, tesouro, abrirNoTesouro }: {
-  monstroId: string; nome: string; instancia: Instancia; onFechar: () => void; onEditar?: () => void;
-  /** Conteúdo da aba Tesouro (o mesmo do tesouro da criatura). */ tesouro?: ReactNode; /** Nos Encontros a ficha abre no Tesouro; na Iniciativa, na ficha. */ abrirNoTesouro?: boolean;
+/** Notas do mestre sobre esta criatura: lidas e, quando há como gravar, editadas na própria aba. */
+function NotasDaCriatura({ texto, onSalvar }: { texto: string; onSalvar?: (t: string) => void }) {
+  const [valor, setValor] = useState(texto);
+  if (!onSalvar) return <p>{texto || "Sem notas."}</p>;
+  return <><label>Notas do mestre<textarea rows={5} maxLength={2000} value={valor} placeholder="Táticas, segredos, lembretes…" onChange={e => setValor(e.target.value)} onBlur={() => { if (valor.trim() !== texto.trim()) onSalvar(valor.trim()); }}/></label>
+    <small className="muted">Só o mestre vê estas notas. Salvam ao sair do campo.</small></>;
+}
+
+export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEditar, onNotas, tesouro, abrirNoTesouro, rodape }: {
+  /** Ações no rodapé da janela (por exemplo, "Adicionar" ao consultar a criatura de um seletor). */ rodape?: ReactNode;
+  monstroId: string; nome: string; instancia: Instancia; onFechar: () => void; onEditar?: () => void; /** Grava as notas da criatura (o mestre edita na aba Notas). */ onNotas?: (texto: string) => void;
+  /** Conteúdo da aba Tesouro (o mesmo do tesouro da criatura). */ tesouro?: ReactNode; /** Abre direto na aba Tesouro (a ação usada foi o tesouro); nas demais, abre na Ficha. */ abrirNoTesouro?: boolean;
 }) {
   const definicoes = useDefinicoes();
   const [dados, setDados] = useState<{ definicao?: Definicao; erro?: string }>();
@@ -26,8 +35,8 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
   const max = instancia.pvMax ?? base?.pv;
   const monstro = base && { ...base, ...(max ? { pv: max } : {}), ...(instancia.ca !== undefined ? { ca: instancia.ca } : {}) };
   const extras: AbaExtra[] = [...(tesouro ? [{ id: "tesouro", rotulo: "Tesouro", conteudo: <div className="ficha-pilha">{tesouro}</div> }] : []),
-    ...(instancia.notas ? [{ id: "notas", rotulo: "Notas", conteudo: <div className="ficha-pilha"><p>{instancia.notas}</p></div> }] : [])];
-  return <Modal titulo={`Ficha de ${nome}`} onFechar={onFechar} largura={1040} sistema="sistema-dnd">
+    ...(instancia.notas || onNotas ? [{ id: "notas", rotulo: "Notas", conteudo: <div className="ficha-pilha"><NotasDaCriatura texto={instancia.notas ?? ""} onSalvar={onNotas}/></div> }] : [])];
+  return <Modal titulo={`Ficha de ${nome}`} onFechar={onFechar} largura={1040} sistema="sistema-dnd" acoes={rodape}>
     {monstro ? <AbasExtrasContext.Provider value={extras}>
       <FichaMonstro monstro={monstro} nome={nome} personalizado memoria={`instancia:${monstroId}:${abrirNoTesouro ? "t" : "f"}`} abaInicial={abrirNoTesouro && tesouro ? "tesouro" : undefined}
         instancia={{ pv: instancia.pv ?? max, temp: instancia.temp, iniciativa: instancia.iniciativa, condicoes: instancia.condicoes, situacao: instancia.situacao }}

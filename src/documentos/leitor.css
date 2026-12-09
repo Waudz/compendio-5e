@@ -1,6 +1,6 @@
 .documento-leitor { display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
 .documento-leitor > .muted { text-align: center; }
-.documento-leitor > .item-imagem { align-self: center; border-radius: 10px; max-width: 100%; }
+.documento-leitor > .item-imagem { width: auto; height: auto; align-self: center; border-radius: 10px; max-width: 100%; }
 .documento-leitor > .item-imagem img { max-width: 160px; height: auto; }
 .documento-leitor p { margin: 0; }
 .documento-texto h2 { font-size: 14px; margin: 4px 0; }

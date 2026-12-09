@@ -15,7 +15,7 @@ export function CartaoRecipiente({ nome, tipo, descricao, imagem, icone, imagemN
   return <li className="enc-criatura enc-recipiente clicavel" aria-label={`Recipiente ${nome}`} onClick={noCorpo(onConsultar)}>
     {imagemNo ?? <RetratoQuadrado src={imagem} icone={icone} tamanho={44}/>}
     <div className="enc-criatura-info">
-      <button type="button" className="btn-link criatura-ficha" aria-label={`Consultar ${nome}`} onClick={onConsultar}>{nome}</button>
+      <button type="button" className="btn-link criatura-ficha" aria-label={`Consultar ${nome}`} onClick={onConsultar}><strong>{nome}</strong></button>
       <small className="muted">{tipo}</small>
       {descricao && <small className="muted rec-descricao">{descricao}</small>}
     </div>

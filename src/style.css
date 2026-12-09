@@ -1496,3 +1496,13 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
   .explorador-principal > .content:is(.diario,.anotacoes,.diario-edicao,.npc-secao):not(.content .content){max-width:none;margin-inline:var(--moldura,10px)}
   .explorador-lateral select{font-size:13px;padding:6px 8px;min-height:32px}
 }
+.retrato-abrir{display:inline-flex;cursor:pointer;flex:none}
+/* seletor de criaturas: mesma linha dos seletores de itens (imagem, nome e dados à esquerda; botão de adicionar separado, pequeno e secundário) */
+.ini-achados .pesquisa-linha:has(> .pesquisa-abrir) { align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 5px 0; }
+.ini-achados .pesquisa-linha > button.pesquisa-abrir { flex: 1; min-width: 0; margin: 0; padding: 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ini-achados .pesquisa-linha:has(> .pesquisa-abrir) .pesquisa-mais { flex: none; width: 30px; min-width: 30px; height: 30px; padding: 0; margin: 0; }
+.ini-achados .pesquisa-abrir strong { font-size: 13.5px; }
+.ini-achados .pesquisa-abrir small { color: var(--text-2); font-size: 12px; }
+.ini-achados .pesquisa-linha > button.pesquisa-abrir { display: flex; align-items: center; justify-content: flex-start; }
+.ini-achados:has(> .pesquisa-linha > .pesquisa-abrir) { padding: 0; margin: 0; }
+.ini-achados .pesquisa-abrir > .pesquisa-criatura { flex-direction: row; align-items: center; }

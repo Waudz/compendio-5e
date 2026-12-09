@@ -133,7 +133,7 @@ test('materiais por CD: edição compacta, derrota, teste cumulativo e persistê
   await expect(encontro.getByText('Obtenção: aguardando teste')).toBeVisible();
   await page.screenshot({ path: info.outputPath('encontro-em-combate.png') });
   await encontro.getByRole('button', { name: 'Tesouro de Aranha Gigante', exact: true }).click();
-  const tesouro = page.getByRole('dialog', { name: 'Tesouro de Aranha Gigante', exact: true });
+  const tesouro = page.getByRole('dialog', { name: 'Ficha de Aranha Gigante', exact: true });
   await tesouro.getByLabel('Resultado total do teste').fill('17');
   await tesouro.getByRole('button', { name: 'Registrar resultado', exact: true }).click();
   await expect(tesouro.getByText('Sobrevivência: 17', { exact: true })).toBeVisible();

@@ -229,7 +229,7 @@
 @container (min-width: 560px) { .ficha-itens.grade { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; } }
 .ficha-itens.grade .item-cartao { display: flex; flex-direction: column; }
 .ficha.ficha-jogo .ficha-itens.grade button.item-abrir { display: flex; flex-direction: column; gap: 6px; }
-.ficha-itens.grade .item-imagem { width: 100%; aspect-ratio: 1 / 1; border-radius: 8px 8px 0 0; }
+.ficha-itens.grade .item-imagem { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 8px 8px 0 0; }
 .ficha-itens.grade .item-imagem svg { width: 38%; height: 38%; }
 .ficha-itens.grade .item-nome { padding: 0 7px; }
 .ficha-itens.grade .item-dados { padding: 3px 7px 6px; }

@@ -3,6 +3,7 @@
 import { ClipboardList, Pencil, Undo2 } from "lucide-react";
 import { LinhaDeInventario } from "./itens/CartaoDoExemplar";
 import { ImagemDoTesouro } from "./itens/ImagemDoExemplar";
+import { JanelaDoExemplar } from "./itens/JanelaDoExemplar";
 import { RecipientesNoEncontro, useRecipientesVinculados } from "./RecipientesNoEncontro";
 import { InventarioNpc } from "./npc/InventarioNpc";
 import { Modal } from "./ui/Modal";
@@ -18,7 +19,7 @@ import { BarraDeSelecao, useSelecaoDe } from "./ui/SelecaoMultipla";
 import { ROTULO_MOEDA, OBTENCAO_PADRAO, ajustarDistribuicao, estadoObtencao, podeDistribuirLoot, registrarEntrega, registrarObtencao, situacaoDaEntrega, restante, type ItemLoot, type LinhaLoot } from "./loot";
 
 function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onEditar, narrativa, selecaoApenas }: { selecaoApenas?: boolean; narrativa?: boolean; onEditar?: () => void; l: LinhaLoot; enc: Encontro; salvar: (e: Encontro) => void; /** Com os encontros na campanha, "Distribuir" entrega de verdade. */ entrega: boolean; marcado: boolean; onAlternar?: () => void; onDistribuir: () => void }) {
-  const [qtd, setQtd] = useState("1");
+  const [qtd, setQtd] = useState("1"), [vendo, setVendo] = useState(false);
   const falta = restante(l), n = Math.min(Number(qtd), falta), situacao = situacaoDaEntrega(l), nome = l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome, desfazivel = l.distribuida - (l.entregue ?? 0);
   const podeEntregar = podeDistribuirLoot(enc, l, narrativa);
   const obtencao = estadoObtencao(enc, l);
@@ -29,7 +30,8 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
     ...(!l.descobertaId && entrega && podeEntregar ? [{ rotulo: "Só registrar (sem inventário)", icone: ClipboardList, acao: () => salvar(registrarEntrega(enc, l.id, falta)) }] : []),
     ...(!l.descobertaId && desfazivel > 0 ? [{ rotulo: "Desfazer distribuição", icone: Undo2, acao: () => salvar(ajustarDistribuicao(enc, l.id, -desfazivel)) }] : []),
   ];
-  return <LinhaDeInventario nome={nome} imagem={<ImagemDoTesouro linha={l}/>} acoes={acoes}
+  const consultavel = !l.moeda && !l.descobertaId;
+  return <><LinhaDeInventario nome={nome} imagem={<ImagemDoTesouro linha={l}/>} acoes={acoes} onAbrir={consultavel ? () => setVendo(true) : undefined}
     selecao={onAlternar ? { marcado, onAlternar } : undefined}
     controles={<>
       {!selecaoApenas && podeEntregar && entrega && <button type="button" className="btn-secondary" aria-label={`Distribuir ${nome}`} onClick={onDistribuir}>Distribuir</button>}
@@ -41,7 +43,11 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
     <span><span className="item-quantidade">×{l.quantidade}</span> · {l.cd !== undefined && `CD ${l.cd} · `}{estado}{l.distribuida > 0 && falta > 0 ? ` · restam ${falta}` : ""}</span>
     {l.descricao && <span>{l.descricao}</span>}
     {l.descobertaId && !entrega && falta > 0 && <span>Distribuir um documento exige os encontros salvos na campanha e a migração 0027.</span>}
-  </LinhaDeInventario>;
+  </LinhaDeInventario>
+  {vendo && (l.itemId
+    ? <JanelaDoExemplar item={{ id: l.id, itemId: l.itemId, baseItemId: l.baseItemId, imageId: l.imageId, quantity: l.quantidade, customName: l.nome, description: l.descricao }} nome={nome} acoes={[]} onFechar={() => setVendo(false)}/>
+    : <Modal titulo={nome} onFechar={() => setVendo(false)} largura={480} sistema="sistema-dnd"><div className="janela-exemplar"><ImagemDoTesouro linha={l}/>{l.descricao && <p>{l.descricao}</p>}<p>Quantidade: {l.quantidade}{l.cd !== undefined ? ` · CD ${l.cd}` : ""} · {estado}</p></div></Modal>)}
+  </>;
 
 }
 

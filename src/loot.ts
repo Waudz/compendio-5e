@@ -90,7 +90,7 @@ export function registrarEntrega<E extends FonteLoot>(enc: E, id: string, quanti
   const falta = quantidade - (l.coletada - l.distribuida);
   return ajustarDistribuicao(falta > 0 ? ajustarColeta(enc, id, falta) : enc, id, quantidade);
 }
-export const textoLoot = (i: { nome: string; quantidade: number; moeda?: Moeda }) => (i.moeda ? `${i.quantidade} ${ROTULO_MOEDA[i.moeda]}` : `${i.quantidade}× ${i.nome}`);
+export const textoLoot = (i: { nome: string; quantidade: number; moeda?: Moeda }) => (i.moeda ? `${i.quantidade} ${i.quantidade === 1 ? ROTULO_MOEDA[i.moeda].replace("peças", "peça") : ROTULO_MOEDA[i.moeda]}` : `${i.quantidade}× ${i.nome}`);
 
 /** Valida um item novo: nome obrigatório (ou moeda), quantidade 1..9999. Devolve undefined se inválido. */
 export function itemLootValido(i: { id: string; cd?: number; itemId?: string; baseItemId?: string; moeda?: Moeda; nome: string; quantidade: number; descricao?: string; descobertaId?: string }): ItemLoot | undefined {

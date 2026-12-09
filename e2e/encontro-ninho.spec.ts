@@ -17,6 +17,13 @@ test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter 
   const adicionar = page.getByRole('dialog', { name: 'Adicionar criatura', exact: true });
   await adicionar.getByLabel('Quantidade').first().fill('3');
   await adicionar.getByLabel('Buscar monstro').fill('aranha gigante');
+  await page.screenshot({ path: info.outputPath('00-seletor-de-criaturas.png') });
+  await adicionar.getByRole('button', { name: 'Consultar Aranha Gigante', exact: true }).click();   // nome e imagem consultam; o botão + adiciona
+  const previa = page.getByRole('dialog', { name: 'Ficha de Aranha Gigante', exact: true });
+  await expect(previa.getByText('Aranha Gigante', { exact: true }).first()).toBeVisible();
+  await page.screenshot({ path: info.outputPath('00b-consulta-no-seletor.png') });
+  await previa.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await adicionar.getByLabel('Buscar monstro').fill('aranha gigante');
   await adicionar.getByRole('button', { name: 'Adicionar Aranha Gigante do Bestiário', exact: true }).click();
   if (await page.getByRole('button', { name: 'Adicionar ao combate' }).count()) await page.getByRole('button', { name: 'Adicionar ao combate' }).click();
   await expect(encontro.getByRole('listitem', { name: 'Aranha Gigante 1', exact: true })).toBeVisible();
@@ -61,6 +68,15 @@ test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter 
   await expect(consulta.getByRole('button', { name: 'Distribuir tesouro' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await page.screenshot({ path: info.outputPath('01-consulta-do-recipiente.png') });
+  // grade com imagens grandes: a janela rola, o último cartão fica inteiro e nada vaza na horizontal
+  await consulta.getByRole('button', { name: /grade/i }).first().click().catch(() => undefined);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await consulta.evaluate(e => e.scrollTo(0, e.scrollHeight));
+  const cartaoFinal = await consulta.locator('.item-cartao').last().boundingBox(), rodapeJanela = await consulta.locator('.modal-acoes').boundingBox();
+  expect(cartaoFinal && rodapeJanela && cartaoFinal.y + cartaoFinal.height <= rodapeJanela.y + 1).toBeTruthy();   // o último cartão fica inteiro acima do rodapé
+  expect(await consulta.evaluate(e => e.scrollWidth <= e.clientWidth + 1)).toBeTruthy();
+  await page.screenshot({ path: info.outputPath('01b-grade-rolada-1366.png') });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await consulta.getByRole('button', { name: 'Fechar', exact: true }).click();
   // cartão: sem listagem permanente, sem coleta manual, resumo no rodapé
   await expect(encontro.getByRole('button', { name: /^Coletar/ })).toHaveCount(0);
@@ -90,4 +106,75 @@ test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter 
   await page.screenshot({ path: info.outputPath('05-recipiente-apos-distribuir.png') });
   await consulta.getByRole('button', { name: 'Fechar', exact: true }).click();
   await expect(encontro.getByText('Preparado', { exact: true }).first()).toBeVisible();   // distribuir não inicia o encontro
+  // ficha completa: abre na Ficha, Tesouro e Notas são abas; nome e imagem abrem a mesma consulta
+  const matriarca = encontro.getByRole('listitem', { name: 'Aranha Matriarca', exact: true });
+  await matriarca.getByRole('button', { name: 'Abrir ficha completa de Aranha Matriarca' }).click();
+  const ficha = page.getByRole('dialog', { name: 'Ficha de Aranha Matriarca', exact: true });
+  await expect(ficha.getByText('85/85')).toBeVisible();
+  await expect(ficha.getByRole('button', { name: 'Tesouro', exact: true })).toBeVisible();
+  await ficha.getByRole('button', { name: 'Notas', exact: true }).click();
+  await ficha.getByLabel('Notas do mestre').fill('Foge para o teto com menos de 20 PV.');
+  await ficha.getByLabel('Notas do mestre').blur();
+  await page.screenshot({ path: info.outputPath('06-ficha-notas.png') });
+  await ficha.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await matriarca.locator('.retrato-abrir').click();   // a imagem abre a mesma consulta
+  await expect(page.getByRole('dialog', { name: 'Ficha de Aranha Matriarca', exact: true })).toBeVisible();
+  await page.getByRole('dialog', { name: 'Ficha de Aranha Matriarca', exact: true }).getByRole('button', { name: 'Notas', exact: true }).click();
+  await expect(page.getByLabel('Notas do mestre')).toHaveValue('Foge para o teto com menos de 20 PV.');
+  await page.getByRole('dialog', { name: 'Ficha de Aranha Matriarca', exact: true }).getByRole('button', { name: 'Fechar', exact: true }).click();
+  // combate: envia, derrota todas
+  await encontro.getByRole('button', { name: 'Iniciar encontro', exact: true }).click();
+  await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click();
+  await page.getByRole('button', { name: /^Enviar [0-9]+ ao combate/ }).click();
+  await navigate(page, 'Iniciativa');
+  for (const n of ['Aranha Matriarca', 'Aranha Gigante 2', 'Aranha Gigante 3']) {
+    await page.getByLabel(`Quantidade de dano ou cura de ${n}`, { exact: true }).fill('99');
+    await page.getByRole('button', { name: `Causar dano a ${n}`, exact: true }).click();
+    await expect(page.getByLabel(`PV de ${n}`, { exact: true })).toContainText('PV 0/');
+  }
+  await page.screenshot({ path: info.outputPath('07-iniciativa-derrotadas.png') });
+  await navigate(page, 'Encontros');
+  if (!(await encontro.isVisible())) await page.getByRole('button', { name: 'Abrir encontro Ninho das Aranhas' }).click();
+  await expect(matriarca.getByText('Obtenção: aguardando teste')).toBeVisible();
+  // obtenção individual por teste (CD 15, 18 e 20): resultado 19 libera presas e seda, mas não a glândula
+  await matriarca.getByRole('button', { name: 'Tesouro de Aranha Matriarca', exact: true }).click();
+  const tesouro = page.getByRole('dialog', { name: 'Ficha de Aranha Matriarca', exact: true });
+  await tesouro.getByLabel('Resultado total do teste').fill('19');
+  await tesouro.getByRole('button', { name: 'Registrar resultado', exact: true }).click();
+  await expect(tesouro.getByText(/CD 20 · Não obtido/)).toBeVisible();
+  await page.screenshot({ path: info.outputPath('08-obtencao-materiais.png') });
+  // distribuição individual da criatura: só o obtido
+  await tesouro.getByRole('button', { name: 'Distribuir tesouro de Aranha Matriarca' }).click();
+  const dMat = page.getByRole('dialog', { name: 'Distribuir tesouro', exact: true });
+  await expect(dMat.getByRole('row', { name: /Presa de Aranha/ })).toBeVisible();
+  await expect(dMat.getByRole('row', { name: /Seda de Aranha/ })).toBeVisible();
+  await expect(dMat.getByRole('row', { name: /Glândula/ })).toHaveCount(0);
+  await dMat.getByLabel('Destinatário geral').selectOption({ index: 1 });
+  await dMat.getByRole('button', { name: 'Confirmar distribuição' }).click();
+  await expect(page.getByText('Tesouro distribuído.')).toBeVisible();
+  // distribuição coletiva das demais origens pela janela do encontro: o recipiente (cota de malha, poção e o troco de moedas)
+  await tesouro.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await encontro.getByRole('button', { name: 'Distribuir tesouro', exact: true }).click();
+  await encontro.getByLabel('Distribuir o tesouro de Cadáver de Aventureiro').check();
+  await encontro.getByRole('button', { name: /^Continuar/ }).click();
+  const dTudo = page.getByRole('dialog', { name: 'Distribuir tesouro', exact: true });
+  await expect(dTudo.getByRole('row', { name: /Cota de malha/ })).toBeVisible();
+  await dTudo.getByLabel('Destinatário geral').selectOption({ index: 1 });
+  await page.screenshot({ path: info.outputPath('09-distribuicao-coletiva.png') });
+  await dTudo.getByRole('button', { name: 'Confirmar distribuição' }).click();
+  await expect(page.getByText('Tesouro distribuído.')).toBeVisible();
+  // sobras: o recipiente ficou só com o que não saiu; concluir o encontro avisa da glândula não obtida
+  await cartao.getByRole('button', { name: 'Consultar Cadáver de Aventureiro' }).click();
+  await expect(consulta.getByText('Cota de malha')).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('10-sobras-do-recipiente.png') });
+  await consulta.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await expectNoHorizontalOverflow(page);
+  await page.screenshot({ path: info.outputPath('11-encontro-final.png') });
+  // meia tela (dois grupos lado a lado) e janelas estreitas: nada vaza na horizontal
+  await page.setViewportSize({ width: 960, height: 800 });
+  await expectNoHorizontalOverflow(page);
+  await page.screenshot({ path: info.outputPath('12-meia-tela.png') });
+  await cartao.getByRole('button', { name: 'Consultar Cadáver de Aventureiro' }).click();
+  await expectNoHorizontalOverflow(page);
+  await page.screenshot({ path: info.outputPath('13-meia-tela-consulta.png') });
 });
