@@ -222,3 +222,22 @@ it("registra 18 e 16 em um lote e abre a distribuição apenas das instâncias d
   expect(distribuir.getAllByRole("row", { name: /2 disponíveis/ })).toHaveLength(5);
   expect(distribuir.queryByText(/Glândula|Aranha 3|Aranha 4/)).toBeNull();
 });
+
+it("Iniciativa: 'Distribuir tudo' leva tesouro geral e recipiente numa só operação, com quantidade parcial e moedas divididas sem sobra criada", async () => {
+  const enc: Encontro = { id: "covil", nome: "Covil", participantes: [], armazenamentos: [bauId],
+    atual: { criaturas: [], loot: [linha("Tocha", { itemId: "torch", quantidade: 5 })] } };
+  render(<LootDoCombate encontros={[enc]} salvar={() => {}} coleta={coleta}/>);
+  fireEvent.click(screen.getByRole("button", { name: /Tesouro do combate/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "Distribuir tudo de Covil" }));
+  const janela = within(await screen.findByRole("dialog", { name: "Distribuir tesouro" }));
+  fireEvent.change(janela.getByLabelText("Quantidade de Tocha"), { target: { value: "3" } });   // parcial: sobram 2
+  fireEvent.change(janela.getByLabelText("Destinatário de Tocha"), { target: { value: "darius" } });
+  fireEvent.change(janela.getByLabelText("Destinatário de Corda de cânhamo"), { target: { value: "lydia" } });
+  fireEvent.click(janela.getByRole("button", { name: "Confirmar distribuição" }));
+  await waitFor(() => expect(distribuirOrigens).toHaveBeenCalledTimes(1));
+  const entradas = (distribuirOrigens.mock.calls[0][1] as { entradas: { linhaId: string; destino: string; quantidade: number; origemPersistente?: { moeda?: string } }[] }).entradas;
+  expect(entradas.find(e => e.linhaId === "Tocha")).toMatchObject({ destino: "darius", quantidade: 3 });
+  const moedas = entradas.filter(e => e.origemPersistente?.moeda === "gp");
+  expect(moedas.reduce((n, e) => n + e.quantidade, 0)).toBeLessThanOrEqual(4);   // nunca cria moedas
+  expect(new Set(entradas.map(e => e.operacao)).size).toBe(entradas.length);   // uma operação idempotente por entrega
+});
