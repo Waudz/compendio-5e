@@ -100,7 +100,13 @@
 
 .selecao-inventario-painel { padding: .65rem; border-radius: .45rem; background: var(--bg); min-width: 0; }
 .selecao-inventario-painel h3 { margin: 0 0 .45rem; font-size: 1rem; }
-@media (min-width: 760px) {
+@media (min-width: 940px) {
   .selecao-inventario { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .8rem; align-items: start; }
 }
 .dist-linha-com-opcoes > .dist-opcoes { margin: 0 0 .55rem .7rem; padding: .1rem .3rem; }
+
+/* Grupos estreitos e celular: o selecionado fica no topo (com rolagem própria) para o catálogo não escondê-lo. */
+@media (max-width: 939px) {
+  .selecao-inventario { display: flex; flex-direction: column; gap: .6rem; }
+  .selecao-inventario-painel:has(.itens-selecionados) { order: -1; max-height: 38vh; overflow: auto; }
+}

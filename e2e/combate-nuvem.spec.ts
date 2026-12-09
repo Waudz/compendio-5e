@@ -201,7 +201,7 @@ test('ficha de criatura conserva os atributos da instância personalizada', asyn
   await editar.getByRole('button', { name: 'Salvar criatura', exact: true }).click();
   await encontro.getByRole('button', { name: 'Abrir ficha completa de Aranha Matriarca', exact: true }).click();
   const ficha = page.getByRole('dialog', { name: 'Ficha de Aranha Matriarca', exact: true });
-  const instancia = ficha.getByRole('region', { name: 'Nesta criatura' });
+  const instancia = ficha.getByLabel('Nesta criatura');
   await expect(instancia.getByText('85/85', { exact: true })).toBeVisible();
   await expect(ficha.getByRole('region', { name: 'Resumo da criatura' })).toBeVisible();
   await expect(ficha.getByRole('region', { name: 'Resumo da criatura' })).toContainText('15');   // a CA da instância aparece uma só vez, na ficha

@@ -65,9 +65,10 @@ export function useDefinicoes() {
   }, []);
   useEffect(() => {
     let vivo = true;
+    // leitura periódica: não muda a tela se nada mudou e, se falhar, mantém o que já estava (só a primeira leitura mostra erro)
     if (api?.definitions && cid) void api.definitions(cid).then(
-      lista => { if (vivo) setState({ cid: escopo, lista }); },
-      () => { if (vivo) setState(anterior => ({ cid: escopo, lista: anterior?.cid === escopo ? anterior.lista : [], erro: true })); });
+      lista => { if (vivo) setState(anterior => (anterior?.cid === escopo && !anterior.erro && JSON.stringify(anterior.lista) === JSON.stringify(lista) ? anterior : { cid: escopo, lista })); },
+      () => { if (vivo) setState(anterior => (anterior?.cid === escopo ? (anterior.erro ? anterior : anterior) : { cid: escopo, lista: [], erro: true })); });
     return () => { vivo = false; };
   }, [api, escopo, versao]);
   const atual = cid && state?.cid === escopo ? state : undefined;

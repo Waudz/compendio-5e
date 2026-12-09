@@ -32,6 +32,19 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 describe("useLinhaRemota", () => {
+  it("a leitura periódica não sobrepõe requisições nem apaga alteração local pendente", async () => {
+    const { s, api } = servidor({ itens: ["a"] });
+    let leituras = 0, solta!: () => void; const original = api.carregar;
+    api.carregar = async (id) => { leituras++; await new Promise<void>(r => { solta = r; }); return original(id); };
+    const r = montar(api); await waitFor(() => expect(leituras).toBe(1)); solta();
+    await waitFor(() => expect(valorDe(r)).toEqual(["a"]));
+    const antes = leituras;
+    s.linha = { valor: { itens: ["a", "remoto"] }, versao: 2 };
+    act(() => { window.dispatchEvent(new Event("online")); window.dispatchEvent(new Event("online")); window.dispatchEvent(new Event("focus")); });
+    expect(leituras - antes).toBe(1);   // três gatilhos seguidos, uma só requisição em voo
+    solta();
+    await waitFor(() => expect(valorDe(r)).toEqual(["a", "remoto"]));
+  });
   it("traz sozinho o que outro aparelho gravou (a janela continua aberta), ao voltar a rede e sem apagar alteração local pendente", async () => {
     const { s, api } = servidor({ itens: ["a"] }); const r = montar(api); await waitFor(() => expect(valorDe(r)).toEqual(["a"]));
     s.linha = { valor: { itens: ["a", "criado-no-desktop"] }, versao: 2 };

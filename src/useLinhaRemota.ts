@@ -105,11 +105,15 @@ export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoB
 
   // outro aparelho pode ter gravado: ao voltar à janela, relê se não há nada pendente (nunca por cima de alteração local)
   /** Relê só se o servidor tem versão mais nova e não há nada pendente (nunca por cima de alteração local). */
+  const lendo = useRef(false);
   const reler = useCallback(async () => {
-    if (pendente.current || emVoo.current || syncRef.current !== "salvo" || !apiRef.current || !camp) return;
+    if (lendo.current || pendente.current || emVoo.current || syncRef.current !== "salvo" || !apiRef.current || !camp) return;
+    lendo.current = true;
+    try {
       const meuEscopo = escopo.current, r = await apiRef.current.carregar(camp);
       if (!r.ok || meuEscopo !== escopo.current || pendente.current || emVoo.current || r.data.versao <= versao.current) return;
       valor.current = r.data.valor; versao.current = r.data.versao; setCarga({ status: "pronto", valor: r.data.valor });
+    } finally { lendo.current = false; }
   }, [camp, api]);
   useEffect(() => {
     const aoVoltar = () => { if (document.visibilityState !== "hidden") void reler(); };
