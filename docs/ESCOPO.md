@@ -310,3 +310,5 @@ Decisão: a barra lateral global no estilo AFFiNE está **descartada**. Valem o 
 | Encontros e itens personalizados entre dispositivos | **não investigado** (a demonstração é local; precisa de conta real) |
 
 Migrações novas: nenhuma. Testes: Vitest 2141, E2E padrão 108. Sem validação com a campanha real.
+
+Falhas que já existem na main (conferidas em 09/12/2026, fora desta rodada): 5 de `test:quality` (contraste no Início; largura do criador) e 5 de `test:creator`.
