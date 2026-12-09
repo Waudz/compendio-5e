@@ -278,3 +278,12 @@
 .cd-cards.grade li .cd-card-main:has(.retrato-q-vazio) > span:last-child { background:var(--panel); border-top:1px solid var(--line); color:var(--text); padding:8px 12px 10px; min-height:60px; justify-content:center; }
 .cd-cards.grade li .cd-card-main:has(.retrato-q-vazio) :is(.nome-alcunha-apelido,.cd-card-legenda) { color:var(--text-2); }
 .cd-cards.grade li .cd-card-main .retrato-q-vazio { box-sizing:border-box; padding-bottom:60px; }
+
+.cd-filtros-barra{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
+.cd-filtro-select{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)}
+.cd-filtro-select select{width:auto;padding:6px 8px}
+@container (max-width:700px) {
+  .cd-tools.compacta .cd-filtros-barra{flex:1 1 auto;flex-wrap:nowrap;gap:6px}
+  .cd-tools.compacta .cd-filtro-select span{display:none}
+  .cd-tools.compacta .cd-filtro-select{flex:1 1 0;min-width:0}.cd-tools.compacta .cd-filtro-select select{width:100%}
+}

@@ -15,7 +15,7 @@ import { ROTULO_SITUACAO, useCiclo } from "./CicloPersonagens";
 import { Drama, Settings2, Trash2, UserRound } from "lucide-react";
 import { BotaoCriar, type OpcaoDeCriacao } from "./ui/BotaoCriar";
 import { BarraDeSelecao, useSelecao } from "./ui/SelecaoMultipla";
-import { CartoesCategoria, FerramentasCategoria } from "./compendio/ComponentesCategoria";
+import { CartoesCategoria, FerramentasCategoria, FiltroCompacto, FiltroSegmentado } from "./compendio/ComponentesCategoria";
 import { useAcoesDoRegistro } from "./compendio/acoesDoRegistro";
 import type { LinhaCompendio } from "./compendio/consulta";
 import { EditorConhecimento } from "./compendio/RegistrosCampanha";
@@ -72,6 +72,8 @@ function RetratoDaFicha({ caminho, nome, tamanho }: { caminho: string | null; no
 type Situacao = "todos" | "ativos" | "aguardando" | "arquivados";
 const SITUACOES: [Situacao, string][] = [["todos", "Todos"], ["ativos", "Ativos"], ["aguardando", "Aguardando decisão"], ["arquivados", "Arquivados"]];
 const situacaoDe = (p: PersonagemCampanha): Exclude<Situacao, "todos"> => (p.situacao === "aguardando" ? "aguardando" : p.situacao === "arquivado" ? "arquivados" : "ativos");
+const TIPOS: ["todos" | "personagens" | "npcs", string][] = [["todos", "Todos"], ["personagens", "Personagens"], ["npcs", "NPCs"]];
+const FICHAS: ["todos" | "com" | "sem", string][] = [["todos", "Todas"], ["com", "Com ficha"], ["sem", "Sem ficha"]];
 type Visao = "lista" | "grade";
 const chaveDaVisao = (userId: string | null) => `compendio5e:personagens:visao:${userId ?? "anonimo"}`;
 const lerVisao = (userId: string | null): Visao => { try { return localStorage.getItem(chaveDaVisao(userId)) === "grade" ? "grade" : "lista"; } catch { return "lista"; } };
@@ -96,12 +98,12 @@ function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[]): { linhas:
       const f = fichasDeNpc?.find(x => x.id === e.id);
       const dados = f ? [f.classId ? rotuloClasse(f.classId) : null, f.nivel != null ? `nível ${f.nivel}` : null].filter(Boolean).join(" · ") : "";
       return { id: e.id, ...rotulosDoNpc(e), subtitle: dados || "Ficha de personagem", category: "npc", body: "", entry: e, image: f?.retrato ?? null,
-        spec: { kind: "ficha" as const, ref: e.id, title: nomeDoRegistro(e) }, rodape: "NPC · ficha de personagem", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
+        spec: { kind: "ficha" as const, ref: e.id, title: nomeDoRegistro(e) }, rodape: "Com ficha de personagem", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     }
-    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), subtitle: ["NPC", e.fields?.race, e.fields?.occupation || "Sem ficha"].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true, semFicha: true };
+    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), subtitle: [e.fields?.race, e.fields?.occupation || "Sem ficha"].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true, semFicha: true };
     const m = monstros.find(x => x.id === e.combatDefinitionId);
     const detalhe = m ? `${rotuloTipoCriatura(m.tipo)} · ND ${formatarND(m.nd)}` : "Ficha de criatura";
-    return { id: e.id, ...rotulosDoNpc(e), subtitle: detalhe, category: "npc", body: "", entry: e, spec: npcSpec(e.id, e.title), rodape: "NPC · ficha de criatura", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
+    return { id: e.id, ...rotulosDoNpc(e), subtitle: detalhe, category: "npc", body: "", entry: e, spec: npcSpec(e.id, e.title), rodape: "Com ficha de criatura", busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
   }) };
 }
 
@@ -112,7 +114,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const [aviso, setAviso] = useState<{ ok: boolean; t: string } | null>(null), [descartando, setDescartando] = useState<string | null>(null), [enviando, setEnviando] = useState<string | null>(null);
   const consultar = useAbrirConsulta(onOpenContent), jogador = useJogadoresCampanha(), ciclo = useCiclo();
   const [situacao, setSituacao] = useState<Situacao>("todos"), [criandoNpc, setCriandoNpc] = useState(false);
-  const [comFicha, setComFicha] = useState<"todos" | "com" | "sem">("todos");
+  const [comFicha, setComFicha] = useState<"todos" | "com" | "sem">("todos"), [tipo, setTipo] = useState<"todos" | "personagens" | "npcs">("todos");
   const cid = active?.campaign.id, userId = user?.id ?? null, mestre = active?.role === "mestre";
   const [aberto, abrirAqui] = useRegistroAberto("personagens");
   const [pesquisa, setPesquisa] = useState(""), [ordem, setOrdem] = useState("nome"), [visao, setVisao] = useState<Visao>(() => lerVisao(userId));
@@ -166,7 +168,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     const npc = p.situacao === "npc";
     const responsavel = p.situacao === "ativo" ? jogador(p.ownerId) : undefined;
     const aviso = rotuloPrivacidade(p, mestre);
-    const rodape = [npc ? "NPC · ficha de personagem" : null, !npc && p.situacao !== "ativo" ? ROTULO_SITUACAO[p.situacao] : null,
+    const rodape = [npc ? "Com ficha de personagem" : null, !npc && p.situacao !== "ativo" ? ROTULO_SITUACAO[p.situacao] : null,
       p.pendenteDe ? `Transferência aguardando ${jogador(p.pendenteDe) ?? "aceite"}` : null, aviso].filter(Boolean).join(" · ");
     return { id: p.id, title: p.nome, category: npc ? "npc" : "character", body: "", image: p.retratoUrl ?? caminhos.get(p.id) ?? null,
       alcunha: p.alcunha, subtitle: [responsavel, p.raca, p.classeNaLista ?? p.classe, p.nivel != null ? `nível ${p.nivel}` : null, p.meu ? (p.comFicha ? "sua ficha" : "seu") : null].filter(Boolean).join(" · "),
@@ -183,9 +185,9 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     const vital = vit.ver(l.id), vitalidade = vidas.estadoDe(l.id);
     return vital || (vitalidade && vitalidade !== "vivo") ? { ...l, estado: <EstadoNoCartao vital={vital} maximo={maximos.get(l.id)} vitalidade={vitalidade}/> } : l;
   };
-  const linhas = universo.map(comEstado).filter(l => (situacao === "todos" || l.situacaoDaLinha === situacao) && (comFicha === "todos" || !!l.semFicha === (comFicha === "sem")) && termos.every(t => l.busca.includes(t)))
+  const linhas = universo.map(comEstado).filter(l => (tipo === "todos" || (tipo === "npcs") === l.npc) && (situacao === "todos" || l.situacaoDaLinha === situacao) && (comFicha === "todos" || !!l.semFicha === (comFicha === "sem")) && termos.every(t => l.busca.includes(t)))
     .sort((a, b) => compararPersonagens({ nome: a.title, meu: !a.npc && a.personagem?.meu }, { nome: b.title, meu: !b.npc && b.personagem?.meu }, ordem === "inverso"));
-  const mostraSecoes = mestre && !somenteMeus;
+  const mostraSecoes = mestre && !somenteMeus && tipo === "todos";
   const vazio = !!dados && universo.length === 0;
   // elegível: quem o usuário pode gerenciar E está visível com os filtros e a pesquisa atuais
   const podeSelecionar = mestre && comCiclo && !somenteMeus;
@@ -231,11 +233,11 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     {ciclo.ofertas.map(o => <p key={o.id} className="notice" role="note">O mestre quer transferir <strong>{o.title}</strong> para você.{" "}<button type="button" className="btn-secondary" onClick={() => ciclo.abrirOferta(o)}>Responder</button></p>)}
     <FerramentasCategoria compacta acoes={podeSelecionar ? <BarraDeSelecao selecao={selecao} rotulo="Seleção de personagens" entrada="Selecionar personagens" acoes={<>{marcadosDe(true).length > 0 && <button type="button" className="btn-secondary danger" onClick={() => ciclo.excluirVarios(marcadosDe(true).map(l => l.id))}>Excluir selecionados ({marcadosDe(true).length})</button>}
       {marcadosDe(false).length > 0 && <button type="button" className="btn-secondary danger" onClick={excluirNpcs}>Excluir NPCs ({marcadosDe(false).length})</button>}</>}/> : undefined} searchLabel="Pesquisar por personagem ou jogador" placeholder="Pesquisar por personagem ou jogador…" query={pesquisa} onQuery={setPesquisa} view={visao} onView={trocarVisao} order={ordem} onOrder={setOrdem}
-      filters={mostraSecoes && comCiclo ? <>
-        <div className="cd-filters" role="group" aria-label="Situação dos personagens">{SITUACOES.map(([id, rotulo]) => <button key={id} type="button" aria-pressed={situacao === id} onClick={() => setSituacao(id)}>{rotulo}</button>)}</div>
-        <label className="cd-filtro-compacto"><span className="sr-only">Situação</span><select aria-label="Filtrar por situação" value={situacao} onChange={e => setSituacao(e.target.value as Situacao)}>{SITUACOES.map(([id, rotulo]) => <option key={id} value={id}>{rotulo}</option>)}</select></label>
-        <select aria-label="Filtrar por ficha" value={comFicha} onChange={e => setComFicha(e.target.value as typeof comFicha)}><option value="todos">Ficha: todos</option><option value="com">Com ficha</option><option value="sem">Sem ficha</option></select>
-      </> : undefined}/>
+      filters={mestre && !somenteMeus && comCiclo ? <div className="cd-filtros-barra">
+        <FiltroSegmentado rotulo="Tipo de registro" valor={tipo} opcoes={TIPOS} onEscolher={v => { setTipo(v); if (v === "npcs") setSituacao("todos"); }}/>
+        <FiltroCompacto rotulo="Ficha" valor={comFicha} opcoes={FICHAS} onEscolher={setComFicha}/>
+        {tipo !== "npcs" && <FiltroSegmentado rotulo="Situação dos personagens" rotuloDoSeletor="Filtrar por situação" valor={situacao} opcoes={SITUACOES} onEscolher={setSituacao}/>}
+      </div> : undefined}/>
     {vazio && !dados?.avisoFichas && <p className="muted" data-testid="personagens-vazio">Nenhum personagem ainda. Crie o primeiro.</p>}
     {!!dados && !vazio && !linhas.length && <p className="muted" role="status">{termos.length ? "Nenhum personagem encontrado nesta pesquisa." : "Nenhum personagem neste filtro."}</p>}
     <section className="personagens-lista" aria-label="Personagens da campanha">
