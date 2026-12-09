@@ -85,7 +85,7 @@ describe("Iniciativa na nuvem", () => {
     montar(<IniciativaPanel/>, combate, encontros); await screen.findByText("Nenhum combatente ainda");
     preencher("Nome", "Goblin"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" })); await waitFor(() => expect(combate.s.linhas.has("c1")).toBe(true));
     fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" }));
-    fireEvent.click(screen.getByRole("button", { name: /Finalizar combate/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Finalizar combate/ })); fireEvent.click(screen.getByRole("button", { name: "Finalizar" }));
     await waitFor(() => expect(combate.s.finalizados).toBe(1)); expect(combate.s.linhas.has("c1")).toBe(false);
     expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy(); expect(encontros.s.linhas.get("c1")?.valor).toHaveLength(1);
   });
@@ -94,7 +94,7 @@ describe("Iniciativa na nuvem", () => {
     const { combate } = montar(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
     preencher("Nome", "Goblin"); fireEvent.click(screen.getByRole("button", { name: /Adicionar/ })); await waitFor(() => expect(combate.s.linhas.get("c1")?.valor.combatentes).toHaveLength(1));
     removerCombatente("Goblin"); await waitFor(() => expect(combate.s.linhas.get("c1")?.valor.combatentes).toHaveLength(0));
-    fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" })); fireEvent.click(screen.getByRole("button", { name: /Finalizar combate/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" })); fireEvent.click(screen.getByRole("button", { name: /Finalizar combate/ })); fireEvent.click(screen.getByRole("button", { name: "Finalizar" }));
     await waitFor(() => expect(combate.s.finalizados).toBe(1)); expect(combate.s.linhas.has("c1")).toBe(false);
   });
   it("condições, rolar iniciativa e turno anterior", async () => {
@@ -116,7 +116,7 @@ describe("Iniciativa na nuvem", () => {
     render(<AventureirosContext.Provider value={fonte}><NuvemContext.Provider value={{ combate: combate.api, encontros: servidor<Encontro[]>([]).api }}><RegistrosProvider api={null} fichas={fichasTeste()}><IniciativaPanel/></RegistrosProvider></NuvemContext.Provider></AventureirosContext.Provider>);
     await screen.findByText("Nenhum combatente ainda");
     abrirBusca("Bestiário"); fireEvent.change(await screen.findByLabelText(/Buscar (monstro|combatentes)/), { target: { value: "goblin" } });
-    fireEvent.click(await screen.findByRole("button", { name: "Adicionar Goblin do Bestiário" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Adicionar Goblin do Bestiário" })); fireEvent.click(await screen.findByRole("button", { name: "Adicionar ao combate" }));
     abrirBusca("Personagens"); fireEvent.focus(await screen.findByLabelText("Buscar combatentes")); fireEvent.click(await screen.findByRole("button", { name: "Adicionar Lydia Valenmoor (personagem)" }));
     await waitFor(() => expect(combate.s.linhas.get("c1")?.valor.combatentes).toHaveLength(2));
     const cs = combate.s.linhas.get("c1")!.valor.combatentes;
@@ -142,7 +142,7 @@ describe("Encontros na nuvem", () => {
     await waitFor(() => expect(combate.s.linhas.get("c1")?.valor.combatentes[0]?.encontro).toEqual({ encontroId: "e1", criaturaId: "p#1" }));
     expect((await screen.findAllByText("Em combate")).length).toBeGreaterThan(0);                   // o painel Encontros também já vê
     fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" }));
-    fireEvent.click(screen.getByRole("button", { name: /Finalizar combate/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Finalizar combate/ })); fireEvent.click(screen.getByRole("button", { name: "Finalizar" }));
     await waitFor(() => expect(encontros.s.linhas.get("c1")?.valor[0].estado).toBe("em_andamento"));
     expect(encontros.s.linhas.get("c1")?.valor[0].atual?.criaturas.map(c => [c.id, c.pv, c.noCombate])).toEqual([["p#1", 7, undefined], ["p#2", 7, undefined]]);
     expect((await screen.findAllByText("Em andamento")).length).toBeGreaterThan(0);
@@ -237,7 +237,7 @@ describe("PV e condições do personagem vêm da ficha (fonte única)", () => {
   it("monstros e combatentes genéricos não tocam em ficha nem no Bestiário", async () => {
     const { fichas } = montarComFichas(); const antes = JSON.stringify(fichas.banco.fichas); await screen.findByText("Nenhum combatente ainda");
     preencher("Nome", "Orc"); preencher("PV (opcional)", "15"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
-    abrirBusca("Bestiário"); fireEvent.change(await screen.findByLabelText(/Buscar (monstro|combatentes)/), { target: { value: "goblin" } }); fireEvent.click(await screen.findByRole("button", { name: "Adicionar Goblin do Bestiário" }));
+    abrirBusca("Bestiário"); fireEvent.change(await screen.findByLabelText(/Buscar (monstro|combatentes)/), { target: { value: "goblin" } }); fireEvent.click(await screen.findByRole("button", { name: "Adicionar Goblin do Bestiário" })); fireEvent.click(await screen.findByRole("button", { name: "Adicionar ao combate" }));
     fireEvent.change(screen.getByLabelText("Quantidade de dano ou cura de Goblin"), { target: { value: "3" } }); fireEvent.click(screen.getByRole("button", { name: "Causar dano a Goblin" }));
     await waitFor(() => expect(screen.getByLabelText("PV de Goblin").textContent).toBe("PV 4/7"));
     expect(JSON.stringify(fichas.banco.fichas)).toBe(antes);

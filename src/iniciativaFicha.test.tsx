@@ -62,7 +62,7 @@ describe("a ficha é atualizada durante o combate, não ao finalizar", () => {
     fireEvent.change(screen.getByLabelText("Quantidade de dano ou cura de Lydia"), { target: { value: "5" } }); fireEvent.click(screen.getByRole("button", { name: "Causar dano a Lydia" }));
     await waitFor(() => expect(fichaDe("p1").draft.currentHp).toBe(3));   // 3 temporários absorvem primeiro
   };
-  const finalizar = () => { fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" })); fireEvent.click(screen.getByRole("button", { name: /Finalizar combate/ })); };
+  const finalizar = () => { fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" })); fireEvent.click(screen.getByRole("button", { name: /Finalizar combate/ })); fireEvent.click(screen.getByRole("button", { name: "Finalizar" })); };
   it("o dano consome os temporários e grava só o estado vital, sem avançar a revisão", async () => {
     await comDano();
     expect(fichaDe("p1").draft).toMatchObject({ name: "Lydia", temporaryHp: 0 }); expect(fichaDe("p1").revision).toBe(1);
@@ -70,9 +70,9 @@ describe("a ficha é atualizada durante o combate, não ao finalizar", () => {
   });
   it("finalizar não grava nada a mais e a ficha permanece como no fim do combate, mesmo sem rede", async () => {
     await comDano(); const antes = JSON.stringify(banco.fichas); banco.rede.caida = true;
-    const conf = vi.spyOn(window, "confirm").mockReturnValue(true); finalizar();
+    finalizar();
     expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy();
-    expect(conf).toHaveBeenCalledTimes(1); expect(JSON.stringify(banco.fichas)).toBe(antes);
+    expect(JSON.stringify(banco.fichas)).toBe(antes);
   });
   it("remover e adicionar de novo traz os PV atuais da ficha, sem confirmações", async () => {
     await comDano(); const conf = vi.spyOn(window, "confirm");
@@ -90,7 +90,7 @@ describe("a ficha é atualizada durante o combate, não ao finalizar", () => {
     montar(); await screen.findByText("Nenhum combatente ainda");
     abrirAvulso(); fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Goblin" } }); fireEvent.change(screen.getByLabelText("PV (opcional)"), { target: { value: "7" } });
     fireEvent.click(screen.getByRole("button", { name: "Adicionar" })); await screen.findByLabelText("PV de Goblin");
-    vi.spyOn(window, "confirm").mockReturnValue(true); const antes = JSON.stringify(banco.fichas);
+    const antes = JSON.stringify(banco.fichas);
     finalizar(); await screen.findByText("Nenhum combatente ainda");
     expect(JSON.stringify(banco.fichas)).toBe(antes);
   });
@@ -118,7 +118,7 @@ describe("combate ativo sem participantes", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" }));
     expect((screen.getByRole("button", { name: "Reiniciar rodadas" }) as HTMLButtonElement).disabled).toBe(true);
     const fim = screen.getByRole("button", { name: "Finalizar combate" }) as HTMLButtonElement; expect(fim.disabled).toBe(false);
-    vi.spyOn(window, "confirm").mockReturnValue(true); fireEvent.click(fim);
+    fireEvent.click(fim); fireEvent.click(screen.getByRole("button", { name: "Finalizar" }));
     await waitFor(() => expect(screen.getByText("Rodada 1")).toBeTruthy());
   });
 });

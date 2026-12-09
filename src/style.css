@@ -1459,3 +1459,5 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .local-conteudo h3{font-size:14px;margin:14px 0 6px}
 .local-volta{padding:8px 12px 0}
 @media (max-width:700px){.arvore-seta,.arvore-nome,.arvore-todos{min-height:40px}.arvore-seta{width:36px}}
+
+.ini-incluir{display:grid;gap:10px}.ini-incluir fieldset{display:grid;gap:6px;border:0;padding:0;margin:0}

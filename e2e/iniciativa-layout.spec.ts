@@ -47,6 +47,7 @@ async function preparar(page: Page) {
   await abrirBusca(page);
   await page.getByLabel('Buscar combatentes', { exact: true }).fill('goblin');
   await page.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
+  if (await page.getByRole('button', { name: 'Adicionar ao combate' }).count()) await page.getByRole('button', { name: 'Adicionar ao combate' }).click();
   await abrirBusca(page); // a busca fecha após adicionar; reabre para medir as categorias
 }
 
@@ -131,7 +132,7 @@ test('menu de ações do turno cabe no painel (tela cheia e celular) e fecha por
   await gatilho.click(); await gatilho.click(); await expect(menu).toHaveCount(0);
   // escolher fecha o menu e preserva a confirmação de finalizar
   await gatilho.click(); await page.getByRole('button', { name: 'Reiniciar rodadas', exact: true }).click(); await expect(menu).toHaveCount(0);
-  await gatilho.click(); page.once('dialog', d => d.dismiss()); await page.getByRole('button', { name: 'Finalizar combate', exact: true }).click();
+  await gatilho.click(); await page.getByRole('button', { name: 'Finalizar combate', exact: true }).click(); await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await expect(menu).toHaveCount(0); await expect(page.getByRole('button', { name: 'Abrir ficha completa de Goblin', exact: true })).toBeVisible();
 });
 

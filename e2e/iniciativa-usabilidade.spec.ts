@@ -62,6 +62,7 @@ test('faixa fixa cobre as bordas e usa controles compactos em meia tela', async 
    await abrirBusca(page);
    await page.getByLabel('Buscar combatentes').fill('goblin');
    await page.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
+   if (await page.getByRole('button', { name: 'Adicionar ao combate' }).count()) await page.getByRole('button', { name: 'Adicionar ao combate' }).click();
  }
  await expect(page.getByRole('group', { name: 'Combatentes' }).locator('.ini-item')).toHaveCount(8);
  await page.getByRole('tab', { name: /^Iniciativa/ }).click({ button: 'right' });
@@ -88,6 +89,7 @@ test('retratos ampliados ficam separados e turno centralizado ao avançar e volt
    await abrirBusca(page);
    await page.getByLabel('Buscar combatentes').fill('goblin');
    await page.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
+   if (await page.getByRole('button', { name: 'Adicionar ao combate' }).count()) await page.getByRole('button', { name: 'Adicionar ao combate' }).click();
  }
  await expectFaixaGeometry(page); await expectTurnControls(page);
  await page.screenshot({ path: info.outputPath('retratos-ampliados.png') });

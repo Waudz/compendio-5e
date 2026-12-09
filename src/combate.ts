@@ -59,20 +59,33 @@ export function alterarPv(e: EstadoCombate, id: string, delta: number): EstadoCo
   if (!Number.isFinite(delta)) return e;
   return { ...e, combatentes: e.combatentes.map(c => (c.id === id && c.pvMax ? { ...c, pv: Math.min(c.pvMax, Math.max(0, (c.pv ?? c.pvMax) + Math.trunc(delta))) } : c)) };
 }
-/** Passa o turno; ao voltar ao primeiro da ordem, a rodada aumenta. */
-export function proximoTurno(e: EstadoCombate): EstadoCombate {
-  const ordem = ordenar(e.combatentes); if (!ordem.length) return e;
+/** Quem ainda age: inimigo ou neutro sem PV sai da ordem de turnos (continua na lista). Aliados a 0 PV seguem, pelos testes de morte. */
+export const apto = (c: Combatente) => c.lado === "aliado" || !c.pvMax || (c.pv ?? c.pvMax) > 0;
+/** Passa o turno, pulando quem não age; ao dar a volta na ordem, a rodada aumenta. Sem ninguém apto, nada muda.
+ *  `inaptos` traz quem a tela já sabe que não age (PV vindos da ficha, mais recentes que os do combate). */
+export function proximoTurno(e: EstadoCombate, inaptos?: ReadonlySet<string>): EstadoCombate {
+  const ordem = ordenar(e.combatentes), age = (c: Combatente) => (inaptos ? !inaptos.has(c.id) : apto(c));
+  if (!ordem.some(age)) return e;
   const i = ordem.findIndex(c => c.id === e.turno);
-  if (i < 0) return { ...e, turno: ordem[0].id };
-  return i + 1 >= ordem.length ? { ...e, turno: ordem[0].id, rodada: e.rodada + 1 } : { ...e, turno: ordem[i + 1].id };
+  for (let k = i + 1; k < i + 1 + ordem.length; k++) {
+    const c = ordem[k % ordem.length];
+    if (age(c)) return { ...e, turno: c.id, rodada: e.rodada + (i >= 0 && k >= ordem.length ? 1 : 0) };
+  }
+  return e;
 }
 /** Volta ao turno anterior; ao recuar do primeiro da ordem, vai ao último e a rodada diminui (nunca abaixo de 1). */
-export function turnoAnterior(e: EstadoCombate): EstadoCombate {
-  const ordem = ordenar(e.combatentes); if (!ordem.length) return e;
+export function turnoAnterior(e: EstadoCombate, inaptos?: ReadonlySet<string>): EstadoCombate {
+  const ordem = ordenar(e.combatentes), age = (c: Combatente) => (inaptos ? !inaptos.has(c.id) : apto(c));
+  if (!ordem.some(age)) return e;
   const i = ordem.findIndex(c => c.id === e.turno);
-  if (i < 0) return { ...e, turno: ordem[0].id };
-  if (i > 0) return { ...e, turno: ordem[i - 1].id };
-  return e.rodada > 1 ? { ...e, turno: ordem[ordem.length - 1].id, rodada: e.rodada - 1 } : e;
+  if (i < 0) return { ...e, turno: ordem.find(age)!.id };
+  for (let k = i - 1; k > i - 1 - ordem.length; k--) {
+    const c = ordem[(k + ordem.length) % ordem.length];
+    if (!age(c)) continue;
+    // recuar além do primeiro volta uma rodada; na primeira não há para onde voltar
+    return k >= 0 ? { ...e, turno: c.id } : e.rodada > 1 ? { ...e, turno: c.id, rodada: e.rodada - 1 } : e;
+  }
+  return e;
 }
 /** Liga/desliga uma condição (texto livre curto, sem repetição). A lista de condições de cada sistema fica na interface, não aqui. */
 export function alternarCondicao(e: EstadoCombate, id: string, condicao: string): EstadoCombate {

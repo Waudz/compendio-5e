@@ -115,9 +115,9 @@ test('ficha e iniciativa são o mesmo estado: dano, cura, temporários e condiç
   // recarregar o jogador e finalizar o combate não mudam nada
   await page.reload();   // o aplicativo reabre onde estava, já com o estado do servidor
   await expect(page.getByTestId('ficha-pv')).toHaveText('7 / 12');
-  mestre.once('dialog', d => void d.accept());
   await mestre.getByRole('button', { name: 'Mais ações do combate' }).click();
   await mestre.getByRole('button', { name: /Finalizar combate/ }).click();
+  await mestre.getByRole('button', { name: 'Finalizar', exact: true }).click();
   await expect(mestre.getByText('Nenhum combatente ainda')).toBeVisible();
   await expect(page.getByTestId('ficha-pv')).toHaveText('7 / 12');
   await expectNoHorizontalOverflow(mestre);

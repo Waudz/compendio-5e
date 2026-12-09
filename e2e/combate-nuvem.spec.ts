@@ -19,6 +19,7 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   const janela = page.getByRole('dialog', { name: 'Adicionar criatura', exact: true });
   await janela.getByLabel('Buscar monstro').fill('goblin');
   await janela.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
+  if (await page.getByRole('button', { name: 'Adicionar ao combate' }).count()) await page.getByRole('button', { name: 'Adicionar ao combate' }).click();
   await expect(cartao.getByRole('listitem', { name: 'Goblin', exact: true }).getByText('PV 7/7', { exact: true })).toBeVisible();
   await expect(cartao.getByRole('button', { name: 'Voltar à lista de encontros' })).toBeVisible();
   await cartao.getByRole('button', { name: 'Voltar à lista de encontros' }).click();
@@ -64,9 +65,9 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   const outra = await context.newPage(); await outra.goto('?demo=mestre&nuvem=1'); await navigate(outra, 'Iniciativa');
   await expect(outra.getByLabel('PV de Goblin', { exact: true })).toHaveText('PV 4/7'); await outra.close();
   // 4. finaliza explicitamente; o encontro continua salvo e pode ser reutilizado
-  page.once('dialog', d => d.accept());
   await page.getByRole('button', { name: 'Mais ações do combate', exact: true }).click();
   await page.getByRole('button', { name: 'Finalizar combate', exact: true }).click();
+  await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
   await expect(page.getByText('Nenhum combatente ainda')).toBeVisible();
   await navigate(page, 'Encontros');
   await expect(page.getByRole('region', { name: 'Encontro Emboscada na estrada' })).toBeVisible();
@@ -93,6 +94,7 @@ test('materiais por CD: edição compacta, derrota, teste cumulativo e persistê
   const adicionar = page.getByRole('dialog', { name: 'Adicionar criatura', exact: true });
   await adicionar.getByLabel('Buscar monstro').fill('aranha gigante');
   await adicionar.getByRole('button', { name: 'Adicionar Aranha Gigante do Bestiário', exact: true }).click();
+  if (await page.getByRole('button', { name: 'Adicionar ao combate' }).count()) await page.getByRole('button', { name: 'Adicionar ao combate' }).click();
   await encontro.getByRole('button', { name: 'Ações de Aranha Gigante', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Editar criatura', exact: true }).click();
   const editor = page.getByRole('dialog', { name: 'Editar criatura Aranha Gigante', exact: true });
@@ -189,6 +191,7 @@ test('ficha de criatura conserva os atributos da instância personalizada', asyn
   const adicionar = page.getByRole('dialog', { name: 'Adicionar criatura', exact: true });
   await adicionar.getByLabel('Buscar monstro').fill('aranha gigante');
   await adicionar.getByRole('button', { name: 'Adicionar Aranha Gigante do Bestiário', exact: true }).click();
+  if (await page.getByRole('button', { name: 'Adicionar ao combate' }).count()) await page.getByRole('button', { name: 'Adicionar ao combate' }).click();
   await encontro.getByRole('button', { name: 'Ações de Aranha Gigante', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Editar criatura', exact: true }).click();
   const editar = page.getByRole('dialog', { name: 'Editar criatura Aranha Gigante', exact: true });
