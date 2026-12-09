@@ -1,4 +1,5 @@
 import { RodapeFormulario } from "../ui/RodapeFormulario";
+import { confirmarApp } from "../ui/ConfirmarGlobal";
 import {useState} from "react";
 import {Modal} from "../ui/Modal";
 import {MenuDeAcoes,type AcaoDeMenu} from "../ui/MenuDeAcoes";
@@ -18,7 +19,7 @@ export function JanelaDeEstado({ noteId, atual, onFechar }: { noteId: string; at
   const estado = vidas.mapa.get(noteId)?.estado ?? atual ?? "vivo";
   const [rascunho, setRascunho] = useState<EstadoVitalidade>(estado), [salvando, setSalvando] = useState(false);
   return <Modal titulo="Alterar estado" onFechar={onFechar} ocupado={salvando} acoes={<RodapeFormulario ocupado={salvando} onCancelar={onFechar} onSalvar={async () => {
-    if (rascunho === 'morto' && estado !== 'morto' && !window.confirm('Confirmar morte? A ficha, os PV e as condições serão preservados.')) return;
+    if (rascunho === 'morto' && estado !== 'morto' && !(await confirmarApp('Confirmar morte? A ficha, os PV e as condições serão preservados.', { titulo: 'Confirmar morte', acao: 'Confirmar morte', perigo: true }))) return;
     setSalvando(true); const ok = rascunho === estado || await vidas.definir(noteId, rascunho); setSalvando(false); if (ok) onFechar();
   }}/>}>
     <SecaoNarrativa titulo="Estado do personagem"><label>Estado<select value={rascunho} onChange={e => setRascunho(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label></SecaoNarrativa>

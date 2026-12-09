@@ -34,6 +34,7 @@ import { registrarTitulo, tituloDe, useVersaoRegistros } from "./registrosStore"
 import { useRegistros } from "./RegistrosContext";
 import { Panel } from "./Panel";
 import { AbrirEmAbaContext, OrigemAbaContext } from "./abrirEmAba";
+import { AnfitriaoDeConfirmacao } from "./ui/ConfirmarGlobal";
 import { BarraDePwa } from "./BarraDePwa";
 import { MenuAgrupado } from "./MenuAgrupado";
 import { CartaHost } from "./compendio/ConsultaCarta";
@@ -435,7 +436,7 @@ function Workspace({ userId }: { userId: string }) {
     </main>
     {!mobile && globalMenuOpen && <GlobalMenu comMenuLateral={!!active} onNavigate={openMenu} onClose={() => setGlobalMenuOpen(false)}/>}
     {menu && <ContextMenu menu={menu} onClose={closeMenu}/>}
-    <BarraDePwa/>
+    <BarraDePwa/><AnfitriaoDeConfirmacao/>
     {unsaved.dialog}
   </div></UnsavedContext.Provider></AbrirEmAbaContext.Provider></NotificacoesProvider>;
 }

@@ -159,6 +159,6 @@ test('layout aprovado: descrição e aventureiros na largura toda; Diário e Par
   expect(await sair.evaluate(b => { const r = b.getBoundingClientRect(); const alvo = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return alvo === b || b.contains(alvo); })).toBe(true);
   await expect.poll(medir).toMatchObject({ membrosIguais: true });
   await foto(page, info, 'menu-participante');
-  page.once('dialog', d => d.dismiss()); await sair.click();
+  await sair.click(); await page.getByRole('dialog').getByRole('button', { name: 'Cancelar', exact: true }).click();
   await expect(sair).toHaveCount(0); await expect(mais).toBeVisible();
 });

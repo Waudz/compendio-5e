@@ -1,6 +1,7 @@
 // A ficha técnica de um NPC num só lugar: adicionar, editar, trocar e remover. A identidade (nome, retrato, história, vínculos,
 // divulgação) não muda aqui. Criatura e editor são os do Bestiário; a ficha de personagem é feita no criador dos aventureiros.
 import { useEffect, useRef, useState } from "react";
+import { confirmarApp } from "../ui/ConfirmarGlobal";
 import { ClipboardList, Pencil, Trash2 } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
 import { useFichas } from "../RegistrosContext";
@@ -84,7 +85,7 @@ export function FichaDoNpc({ entry, onFechar, onOpenContent, iniciarEditando = f
     onSalvo={() => { setEditor(null); avisarVida(); onFechar(); }}
     onGravar={editor.propria ? undefined : async pronta => {
       if (pronta.kind !== "monster") return;
-      if (perde && !window.confirm(`Substituir a ficha de ${entry.title}? ${AVISO_PERDA}`)) throw Error("Substituição não confirmada. A ficha anterior continua no NPC.");
+      if (perde && !(await confirmarApp(`Substituir a ficha de ${entry.title}? ${AVISO_PERDA}`, { titulo: 'Substituir ficha', acao: 'Substituir', perigo: true }))) throw Error("Substituição não confirmada. A ficha anterior continua no NPC.");
       if (!(await aplicar({ tipo: "criatura", definicao: pronta.monstro, base: editor.base, secoes: secoesDaDefinicao(pronta) }))) throw Error("Não foi possível gravar a ficha. Nada foi alterado.");
     }}/>;
 

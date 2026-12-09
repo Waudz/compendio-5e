@@ -639,8 +639,8 @@ describe("página Personagens", () => {
     await dano("Garra", "50");
     await waitFor(async () => expect((await vida())?.pv).toBe(0));
     expect((await vida())!.estado).toBe("vivo");
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     fireEvent.click(await screen.findByRole("button", { name: "Confirmar morte de Garra" }));
+    fireEvent.click(within(await screen.findByRole("dialog", { name: "Confirmar morte" })).getByRole("button", { name: "Confirmar morte" }));
     await waitFor(async () => expect((await vida())!.estado).toBe("morto"));
     await abrirPersonagens();
     await waitFor(async () => expect((await linha("Garra")).textContent).toMatch(/Morto/));

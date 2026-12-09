@@ -3,6 +3,7 @@
 // O cartão é só o texto: título no cabeçalho, conteúdo inteiro abaixo; clique no texto para editar ali mesmo (salva sozinho). O rascunho vive aqui no painel:
 // mover, arrastar, trocar de planejamento ou clicar em outro cartão nunca perde o que foi digitado; se o salvamento falhar o texto continua na tela.
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCorners, pointerWithin, rectIntersection, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { confirmarApp } from "./ui/ConfirmarGlobal";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ClipboardList, GripVertical, MoreHorizontal, Pin, Plus, Trash2, Type } from "lucide-react";
@@ -174,7 +175,7 @@ export function PlanningPanel({ initialBoardId, onOpenContent }: { initialBoardI
   /** Troca de planejamento: salva o que estiver pendente; se não der, pergunta antes de descartar. */
   const trocarPlano = async (id: string) => {
     if (id === boardIdRef.current) return;
-    if (!(await salvarTodos()) && !window.confirm("Há alterações que não puderam ser salvas neste planejamento. Trocar mesmo assim e descartá-las?")) return;
+    if (!(await salvarTodos()) && !(await confirmarApp("Há alterações que não puderam ser salvas neste planejamento. Trocar mesmo assim e descartá-las?", { titulo: "Descartar alterações", acao: "Trocar e descartar", perigo: true }))) return;
     timers.current.forEach(clearTimeout); timers.current.clear();
     setEd({}); setSel([]); setAviso(null); boardIdRef.current = id; setBoardId(id); gravarPlanoSalvo(chave, id);
   };

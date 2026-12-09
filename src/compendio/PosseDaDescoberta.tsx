@@ -1,6 +1,7 @@
 /** Posse de uma Descoberta física. Ela não é guardada na Descoberta: vem dos inventários que têm o objeto associado, então
  *  transferências, perdas e destruição aparecem sozinhas, e a Descoberta continua existindo. O catálogo global não muda. */
 import { useEffect, useMemo, useState } from 'react';
+import { confirmarApp } from "../ui/ConfirmarGlobal";
 import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
 import { useVersaoRegistros } from '../registrosStore';
@@ -73,7 +74,7 @@ export function JanelaDePosse({ id, onFechar }: { id: string; onFechar: () => vo
           {entregando && <JanelaEntrega objeto={{ entryId: entry.id }} definitionId={objeto} nome={entry.title} nomeAparente={aparente === 'Descoberta sem nome' ? undefined : aparente} ocultoInicial={nomeOculto} onFechar={() => setEntregando(false)}/>}
         </> : <EntregarItem definitionId={objeto} nome={entry.title} nomeAparente={aparente === 'Descoberta sem nome' ? undefined : aparente} ocultoInicial={nomeOculto}/>}
         <p className="muted">Para transferir ou retirar, use o inventário do personagem: a posse aqui acompanha sozinha.</p>
-        {entry.category === 'discovery' && api?.definirObjeto && <button type="button" className="btn-link" disabled={ocupado} onClick={() => { if (window.confirm('Desassociar o objeto? Ele continua nos inventários e a Descoberta é preservada.')) associar(null); }}>Desassociar o objeto</button>}
+        {entry.category === 'discovery' && api?.definirObjeto && <button type="button" className="btn-link" disabled={ocupado} onClick={() => { void confirmarApp('Desassociar o objeto? Ele continua nos inventários e a Descoberta é preservada.', { titulo: 'Desassociar objeto', acao: 'Desassociar', perigo: true }).then(ok => { if (ok) associar(null); }); }}>Desassociar o objeto</button>}
       </> : !banco || !api?.definirObjeto ? <p className="muted">A posse de uma Descoberta fica disponível depois da atualização 0026 do banco.</p> : <>
         <p>Esta Descoberta ainda não tem um objeto de inventário.</p>
         {api.saveDefinition && <button type="button" className="btn-primary" disabled={ocupado} onClick={criar}>Criar o objeto desta Descoberta</button>}

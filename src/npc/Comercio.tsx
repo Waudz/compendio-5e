@@ -26,6 +26,7 @@ import { CartaoMoedas } from "../moedas/CartaoMoedas";
 import { MOEDAS, type ChaveMoeda } from "../moedas/moedas";
 import { useMoedasDaCampanha } from "../RegistrosContext";
 import { Modal } from "../ui/Modal";
+import { useConfirmar } from "../ui/Confirmar";
 import { MenuDeAcoes, type AcaoDeMenu } from "../ui/MenuDeAcoes";
 import { avisarSucesso } from "../ui/aviso";
 import { Aviso } from "../Diario";
@@ -95,10 +96,12 @@ export function PainelDeArmazenamentos({ armz, finalidade, podeCriar = true }: {
   const itens = useConhecimento().items, [aberto, abrir] = useState<string>(), [editando, setEditando] = useState<Deposito | "novo">(), [vinculando, setVinculando] = useState(false), texto = TEXTO[finalidade];
   const { lista, executar, api, cid, v2, erro } = armz, daFinalidade = lista.filter(d => d.kind === finalidade), atual = daFinalidade.find(d => d.id === aberto);
   const titulo = (id: string | null) => (id ? itens.find(x => x.id === id)?.title : undefined);
-  const excluir = (d: Deposito) => { if (window.confirm(`Excluir ${texto.singular} ${d.name}?`)) void executar(() => api!.excluirDeposito!(cid!, d.id)); };
+  const [confirmar, pedir] = useConfirmar();
+  const excluir = (d: Deposito) => pedir({ titulo: `Excluir ${texto.singular}`, texto: `Excluir ${texto.singular} ${d.name}?`, acao: "Excluir", perigo: true, fazer: () => executar(() => api!.excluirDeposito!(cid!, d.id)).then(() => undefined) });
   if (armz.suportado !== true || (!podeCriar && !daFinalidade.length)) return null;
   const criar = podeCriar && <CriarOuVincular armz={armz} finalidade={finalidade} setEditando={setEditando} setVinculando={setVinculando} variante="botoes"/>;
   return <section className="arm-painel" aria-label={texto.plural}>
+    {confirmar}
     <div className="arm-painel-topo">
       <h2>{texto.plural}</h2>
       {daFinalidade.length > 0 && criar}
@@ -166,6 +169,7 @@ function CartaoDeArmazenamento({ d, npc, local, onAbrir, acoes }: { d: Deposito;
 /** A loja (ou o recipiente) por dentro: vínculos, moedas e mercadorias à vista, sem seções para expandir. Serve na janela e na página do NPC. */
 export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz: Armazenamentos; d: Deposito; emJanela?: boolean; onFechar?: () => void }) {
   const { api, cid, executar, erro, rev } = armz, itens = useConhecimento().items, nomeDe = useNomeDoItem(), comGaleria = useGaleriaDeItens(), { ativas } = useMoedasDaCampanha(cid);
+  const [confirmacao, pedirConfirmacao] = useConfirmar();
   const [precificando, setPrecificando] = useState<ItemDeNpc>(), [loteAberto, setLoteAberto] = useState(false), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>();
   const [movendo, setMovendo] = useState<{ modo: "venda" | "transferencia"; itens: string[] } | { modo: "compra" | "receber" }>(), [editando, setEditando] = useState(false), [moedasDoNpc, setMoedasDoNpc] = useState<InventarioDeNpc["coins"]>();
   const [vista, setVista] = useState<VistaInv>("lista"), [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<FiltroInv>("todos");
@@ -194,9 +198,10 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
       <div>{!emJanela && <h3>{d.name}</h3>}<p className="muted arm-vinculos">{vinculos}</p></div>
       <MenuDeAcoes rotulo={`Mais ações de ${d.name}`} acoes={[
         ...(d.kind !== "inventario_local" ? [{ rotulo: "Editar", icone: Pencil, acao: () => setEditando(true) }] : []),
-        ...(d.items.length === 0 ? [{ rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => { if (window.confirm(`Excluir ${TEXTO[d.kind].singular} ${d.name}?`)) void executar(() => api!.excluirDeposito!(cid!, d.id)).then(ok => { if (ok) onFechar?.(); }); } }] : []),
+        ...(d.items.length === 0 ? [{ rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => pedirConfirmacao({ titulo: `Excluir ${TEXTO[d.kind].singular}`, texto: `Excluir ${TEXTO[d.kind].singular} ${d.name}?`, acao: "Excluir", perigo: true, fazer: () => executar(() => api!.excluirDeposito!(cid!, d.id)).then(ok => { if (ok) onFechar?.(); }) }) }] : []),
       ]}/>
     </header>
+    {confirmacao}
     {erro && <Aviso erro t={erro}/>}
     <section className="ficha-bloco ficha-moedas-area" aria-label={saldoDoNpc ? `Moedas de ${npc ?? "NPC"}` : `Moedas de ${d.name}`}>
       <div className="ficha-titulo"><h2>Moedas</h2>{saldoDoNpc && <small className="muted">Saldo de {npc ?? "NPC"}</small>}</div>
@@ -222,7 +227,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
           { rotulo: comercio ? "Vender" : "Transferir", icone: ArrowLeftRight, acao: () => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [i.id] }) },
           { rotulo: comercio ? "Preço e quantidade" : "Quantidade", icone: Tag, acao: () => setPrecificando(i) },
           ...(comGaleria ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
-          { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => { if (window.confirm(`Descartar ${nomeDe(i)}?`)) void gravar(d.items.filter(x => x.id !== i.id), d.prices); } },
+          { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) },
         ]}/>)}</ul></>}
     </section>
     {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${d.name}`} nomeDoCampo={`Adicionar item a ${d.name}`} onAdicionar={adicionar} onFechar={() => setAdicionando(false)}/>}

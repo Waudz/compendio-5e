@@ -46,6 +46,7 @@ import { ExploradorDeRegistros, useRegistroAberto } from "./ui/ExploradorDeRegis
 import { EditorEnquadramento } from "./imagem/EditorEnquadramento";
 import { estiloEnquadramento, juntar, separar, type Enquadramento } from "./imagem/enquadramento";
 import type { TabSpec } from "./workspace";
+import { useConfirmar } from "./ui/Confirmar";
 
 /** URL temporária de um caminho do armazenamento (o enquadramento no fim do caminho é aplicado na exibição). */
 function useUrlDoCaminho(caminho: string | null) {
@@ -192,9 +193,14 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const selecionavel = (l: LinhaDePersonagem) => !!l.personagem || (l.npc && !!l.entry);
   const selecao = selecaoDe(podeSelecionar ? linhas.filter(selecionavel).map(l => l.id) : []);
   const marcadosDe = (comCicloProprio: boolean) => linhas.filter(l => selecao.marcado(l.id) && !!l.personagem === comCicloProprio);
-  const excluirNpcs = async () => {
+  const [confirmar, pedirConfirmacao] = useConfirmar();
+  const excluirNpcs = () => {
     const alvo = marcadosDe(false);
-    if (!codex || !alvo.length || !window.confirm(`Excluir ${alvo.length} NPC(s) do Compêndio? NPC com ficha própria precisa ter a ficha removida antes.`)) return;
+    if (!codex || !alvo.length) return;
+    pedirConfirmacao({ titulo: "Excluir NPCs", texto: `Excluir ${alvo.length} NPC(s) do Compêndio? NPC com ficha própria precisa ter a ficha removida antes.`, acao: "Excluir", perigo: true, fazer: () => excluirConfirmados(alvo) });
+  };
+  const excluirConfirmados = async (alvo: ReturnType<typeof marcadosDe>) => {
+    if (!codex) return;
     const falhas: string[] = [];
     for (const l of alvo) { try { await codex.remove(campanhaId, l.id, l.entry!.version); } catch (e) { falhas.push(`${l.title}: ${e instanceof Error ? e.message : "não foi possível excluir"}`); } }
     selecao.cancelar(); avisarConhecimento(); avisarRegistros();
@@ -216,6 +222,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     ...(mestre && codex && !somenteMeus ? [{ rotulo: "Criar NPC", icone: Drama, acao: () => setCriandoNpc(true) }] : [])];
 
   const pagina = <div className="content personagens cd-page pagina-gestao">
+    {confirmar}
     <div className="row-between">{emJanela ? <span/> : <h1>{somenteMeus ? "Meus personagens" : "Personagens"}</h1>}<BotaoCriar opcoes={criacao}/></div>
     {aviso && <Aviso erro={!aviso.ok} t={aviso.t}/>}
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
@@ -223,7 +230,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     {!dados && !erro && <p className="muted" role="status">Carregando personagens…</p>}
     {ciclo.ofertas.map(o => <p key={o.id} className="notice" role="note">O mestre quer transferir <strong>{o.title}</strong> para você.{" "}<button type="button" className="btn-secondary" onClick={() => ciclo.abrirOferta(o)}>Responder</button></p>)}
     <FerramentasCategoria compacta acoes={podeSelecionar ? <BarraDeSelecao selecao={selecao} rotulo="Seleção de personagens" entrada="Selecionar personagens" acoes={<>{marcadosDe(true).length > 0 && <button type="button" className="btn-secondary danger" onClick={() => ciclo.excluirVarios(marcadosDe(true).map(l => l.id))}>Excluir selecionados ({marcadosDe(true).length})</button>}
-      {marcadosDe(false).length > 0 && <button type="button" className="btn-secondary danger" onClick={() => void excluirNpcs()}>Excluir NPCs ({marcadosDe(false).length})</button>}</>}/> : undefined} searchLabel="Pesquisar por personagem ou jogador" placeholder="Pesquisar por personagem ou jogador…" query={pesquisa} onQuery={setPesquisa} view={visao} onView={trocarVisao} order={ordem} onOrder={setOrdem}
+      {marcadosDe(false).length > 0 && <button type="button" className="btn-secondary danger" onClick={excluirNpcs}>Excluir NPCs ({marcadosDe(false).length})</button>}</>}/> : undefined} searchLabel="Pesquisar por personagem ou jogador" placeholder="Pesquisar por personagem ou jogador…" query={pesquisa} onQuery={setPesquisa} view={visao} onView={trocarVisao} order={ordem} onOrder={setOrdem}
       filters={mostraSecoes && comCiclo ? <>
         <div className="cd-filters" role="group" aria-label="Situação dos personagens">{SITUACOES.map(([id, rotulo]) => <button key={id} type="button" aria-pressed={situacao === id} onClick={() => setSituacao(id)}>{rotulo}</button>)}</div>
         <label className="cd-filtro-compacto"><span className="sr-only">Situação</span><select aria-label="Filtrar por situação" value={situacao} onChange={e => setSituacao(e.target.value as Situacao)}>{SITUACOES.map(([id, rotulo]) => <option key={id} value={id}>{rotulo}</option>)}</select></label>

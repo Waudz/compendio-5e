@@ -1,6 +1,7 @@
 /** Capas das Descobertas: padrão do tipo (o original do aplicativo ou o enviado pela campanha), outro padrão, capa do item de origem,
  *  imagem própria ou nenhuma. A mesma resolução vale na Descoberta, nas listas e nos inventários, e só usa o que a projeção entregou. */
 import { useEffect, useRef, useState } from 'react';
+import { confirmarApp } from "../ui/ConfirmarGlobal";
 import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
 import { Modal } from '../ui/Modal';
@@ -78,8 +79,8 @@ export function JanelaDeImagensPadrao({ onFechar, tipoInicial }: { onFechar: () 
   };
   const alterados = Object.keys(imagens.dados).length, todasDesativadas = TIPOS_DESCOBERTA.every(t => imagens.dados[t] === SEM_IMAGEM);
   return <Modal titulo="Imagens padrão" largura={720} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<>
-    <button type="button" className="btn-secondary" disabled={!api?.definirImagemPadrao || todasDesativadas || ocupado} onClick={() => { if (window.confirm('Desativar as imagens padrão de todos os tipos?')) gravar(null, async () => SEM_IMAGEM); }}>Desativar todas</button>
-    <button type="button" className="btn-secondary" disabled={!alterados || ocupado} onClick={() => { if (window.confirm('Restaurar as imagens originais de todos os tipos?')) gravar(null, async () => null); }}>Restaurar todas</button>
+    <button type="button" className="btn-secondary" disabled={!api?.definirImagemPadrao || todasDesativadas || ocupado} onClick={() => { void confirmarApp('Desativar as imagens padrão de todos os tipos?', { titulo: 'Desativar imagens', acao: 'Desativar', perigo: true }).then(ok => { if (ok) gravar(null, async () => SEM_IMAGEM); }); }}>Desativar todas</button>
+    <button type="button" className="btn-secondary" disabled={!alterados || ocupado} onClick={() => { void confirmarApp('Restaurar as imagens originais de todos os tipos?', { titulo: 'Restaurar imagens', acao: 'Restaurar' }).then(ok => { if (ok) gravar(null, async () => null); }); }}>Restaurar todas</button>
     <button type="button" className="btn-primary" onClick={onFechar}>Fechar</button></>}>
     <p className="muted">Valem só para esta campanha. Descobertas com imagem própria não mudam.</p>
     {erro && <Aviso erro t={erro}/>}
@@ -101,7 +102,7 @@ export function JanelaDeImagensPadrao({ onFechar, tipoInicial }: { onFechar: () 
             <img src={g.image} alt={g.name}/>
             <input defaultValue={g.name} maxLength={80} aria-label={`Nome da imagem ${g.name}`} onBlur={e => { const n = e.target.value.trim(); if (n && n !== g.name && cid) executar(() => api!.renomearNaGaleria!(cid, g.id, n)); }}/>
             {g.isDefault ? <small>Padrão</small> : <button type="button" className="btn-secondary" disabled={ocupado} aria-label={`Usar ${g.name} como padrão de ${tipo}`} onClick={() => cid && executar(() => api!.padraoDaGaleria!(cid, tipo, g.id))}>Usar como padrão</button>}
-            <button type="button" className="btn-link" disabled={ocupado} aria-label={`Excluir imagem ${g.name}`} onClick={() => { if (cid && window.confirm(`Excluir a imagem "${g.name}" da galeria?${g.isDefault ? ' Ela é o padrão: o tipo volta à imagem original.' : ''}`)) executar(() => api!.removerDaGaleria!(cid, g.id)); }}>Excluir</button>
+            <button type="button" className="btn-link" disabled={ocupado} aria-label={`Excluir imagem ${g.name}`} onClick={() => { if (!cid) return; void confirmarApp(`Excluir a imagem "${g.name}" da galeria?${g.isDefault ? ' Ela é o padrão: o tipo volta à imagem original.' : ''}`, { titulo: 'Excluir imagem', acao: 'Excluir', perigo: true }).then(ok => { if (ok) executar(() => api!.removerDaGaleria!(cid, g.id)); }); }}>Excluir</button>
           </li>)}
         </ul>}
       </li>;

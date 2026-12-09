@@ -1,4 +1,5 @@
 import { rotuloDasClasses2014 } from "./regras-2014";
+import { confirmarApp } from "../ui/ConfirmarGlobal";
 import { avisarSucesso } from "../ui/aviso";
 import { gravarFichaAtiva } from "../ficha/fichaAtiva";
 import { historiaComLugares, useLugaresDoPersonagem } from "../ficha/lugares";
@@ -93,7 +94,7 @@ export function CriadorGuiado({ id, onOpenContent, initialView = false }: { id: 
     if (!entry) throw new Error("A página deste NPC não está mais disponível. Nada foi gravado.");
     const atual = entry.characterSheet ? await fichas?.carregar(npcId) : undefined;
     // a confirmação vem só agora, com a ficha nova pronta; recusar mantém a anterior intacta
-    if (trocar && !window.confirm("Substituir a ficha atual deste NPC pela que você montou? Uma cópia privada da anterior fica guardada por 30 dias. Identidade, vínculos e inventário do NPC continuam.")) throw new Error("Substituição não confirmada. A ficha anterior continua no NPC.");
+    if (trocar && !(await confirmarApp("Substituir a ficha atual deste NPC pela que você montou? Uma cópia privada da anterior fica guardada por 30 dias. Identidade, vínculos e inventário do NPC continuam.", { titulo: "Substituir ficha", acao: "Substituir", perigo: true }))) throw new Error("Substituição não confirmada. A ficha anterior continua no NPC.");
     if (atual?.ok && atual.data && temPertences(pertencesDaFicha(atual.data.ficha.draft)) && !(await codex.inventarioNpc?.())) throw new Error(RECUSA_SEM_INVENTARIO);
     await codex.definirFichaNpc!(campaignId, npcId, entry.version, { tipo: "personagem", draft }, { operacao: crypto.randomUUID(), confirmar: trocar, revisao: atual?.ok ? atual.data?.ficha.revision : undefined });
     avisarConhecimento();

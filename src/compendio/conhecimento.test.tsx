@@ -663,14 +663,14 @@ describe("Compêndio unificado", () => {
     fireEvent.click(editarNaCarta());
     const editor=()=>within(screen.getByRole('dialog',{name: /^Editar (registro|NPC)$/ }));
     fireEvent.change(await editor().findByRole('combobox',{name:'Estado'}),{target:{value:'morto'}});
-    const confirmar=vi.spyOn(window,'confirm').mockReturnValue(false);
+    const responder=async(botao:string)=>fireEvent.click(within(await screen.findByRole('dialog',{name:'Confirmar morte'})).getByRole('button',{name:botao}));
     fireEvent.click(editor().getByRole('button',{name:'Salvar'}));
-    expect(confirmar).toHaveBeenCalled();expect((await codex.list('ca'))[0].vitalStatus??'vivo').toBe('vivo');
+    await responder('Cancelar');expect((await codex.list('ca'))[0].vitalStatus??'vivo').toBe('vivo');
     fireEvent.click(editor().getByRole('button',{name:'Cancelar'}));
     fireEvent.click(editarNaCarta());
     expect((await editor().findByRole('combobox',{name:'Estado'}) as HTMLSelectElement).value).toBe('vivo');
-    fireEvent.change(editor().getByRole('combobox',{name:'Estado'}),{target:{value:'morto'}});confirmar.mockReturnValue(true);
-    fireEvent.click(editor().getByRole('button',{name:'Salvar'}));
+    fireEvent.change(editor().getByRole('combobox',{name:'Estado'}),{target:{value:'morto'}});
+    fireEvent.click(editor().getByRole('button',{name:'Salvar'}));await responder('Confirmar morte');
     await waitFor(()=>expect(screen.queryByRole('dialog',{name: /^Editar (registro|NPC)$/ })).toBeNull());
     expect((await codex.list('ca'))[0].vitalStatus).toBe('morto');
   });

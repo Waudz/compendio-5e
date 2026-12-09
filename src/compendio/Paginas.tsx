@@ -1,4 +1,5 @@
 import type {CharacterDraft} from '../rules/character-domain';
+import { confirmarApp } from "../ui/ConfirmarGlobal";
 import {ConsultaIdentidade} from '../ficha/FormularioIdentidade';
 import {useLugaresDoPersonagem,historiaComLugares} from '../ficha/lugares';
 import {useVersaoRegistros} from '../registrosStore';
@@ -82,7 +83,7 @@ function useDivulgacao(vinculos:ReturnType<typeof useVinculos>){
  const busy=!!pending&&pending.items===items;
  const executar=(op:()=>Promise<unknown>,depois?:()=>void)=>{if(busy)return;setPending({items});setError('');void op().then(()=>{depois?.();vinculos.reload();avisarConhecimento();},e=>{setPending(undefined);setError(e instanceof Error?e.message:'Não foi possível alterar a visibilidade.');avisarConhecimento();});};
  const revelar=(entry:Conhecimento,data:Partial<Divulgacao>,depois?:()=>void)=>{if(!api||!active)return;executar(()=>api.reveal(active.campaign.id,entry.id,entry.version,{visible:entry.visible,revealed:entry.revealed??[],...data}),depois);};
- const controlesVinculo:ControlesVinculo={busy,onRemover:link=>{if(api&&active&&window.confirm(`Remover o vínculo com ${link.title}? Os registros são preservados.`))executar(()=>api.unlink(active.campaign.id,link.id));}};
+ const controlesVinculo:ControlesVinculo={busy,onRemover:link=>{if(!api||!active)return;void confirmarApp(`Remover o vínculo com ${link.title}? Os registros são preservados.`,{titulo:'Remover vínculo',acao:'Remover',perigo:true}).then(ok=>{if(ok)executar(()=>api.unlink(active.campaign.id,link.id));});}};
  return {busy,error,revelar,executar,controlesVinculo};
 }
 export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complemento}:{id:string;onOpenContent:(s:TabSpec)=>void;/** Já está dentro da ficha deste registro. */semFicha?:boolean;/** Informações de apoio mostradas ao fim da carta. */complemento?:ReactNode}){
@@ -102,7 +103,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  useEffect(()=>{const chave=`${id}:${entry?.version}`;if(master&&entry&&desatualizada&&tentativa.current!==chave){tentativa.current=chave;acoes.revelar(entry,{sheet:secoes});}},[master,desatualizada,entry?.version]);
  if(data.loading&&!entry)return <div className="content cd-page"><p role="status">Carregando registro…</p></div>;
  if(!entry||!row)return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent}/><Aviso t={data.error??'Registro indisponível para esta campanha e este usuário.'}/></div>;
- const remove=()=>{if(!data.api||!active||!window.confirm(entry.category==='monster'?`Remover ${entry.title} desta campanha? A criatura continua no catálogo.`:`Excluir ${entry.title}? Os registros relacionados serão preservados.`))return;void data.api.remove(active.campaign.id,id,entry.version).then(()=>{avisarConhecimento();onOpenContent({kind:'secao',ref:'compendio'});},()=>setError('Não foi possível remover. Recarregue a versão atual.'));};
+ const remove=async()=>{if(!data.api||!active||!(await confirmarApp(entry.category==='monster'?`Remover ${entry.title} desta campanha? A criatura continua no catálogo.`:`Excluir ${entry.title}? Os registros relacionados serão preservados.`,{titulo:entry.category==='monster'?'Remover da campanha':'Excluir registro',acao:entry.category==='monster'?'Remover':'Excluir',perigo:true})))return;void data.api.remove(active.campaign.id,id,entry.version).then(()=>{avisarConhecimento();onOpenContent({kind:'secao',ref:'compendio'});},()=>setError('Não foi possível remover. Recarregue a versão atual.'));};
  const atual:Conhecimento=secoes?{...entry,sheet:secoes}:entry;
  const npcDireto=entry.category==='npc'&&!semFicha&&!embutida;
  // com ficha, quem pode vê-la entra nela (aba Ficha); sem ficha, a mesma moldura abre direto na Identidade, sem barra de abas
@@ -116,7 +117,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
   ...(temPosse(entry)?[{rotulo:doc?'Gerenciar posse':'Entregar ou gerenciar posse',icone:Backpack,acao:()=>setPosse(true)}]:[]),
   ...(bancoDeNpcs&&entry.category==='npc'?[{rotulo:temFicha(entry)?'Gerenciar ficha':'Adicionar ficha',icone:FilePlus2,acao:()=>setFichando(true)}]:[]),
   ...(entry.category==='npc'&&!bancoDeNpcs&&!entry.characterSheet&&data.api?.setCombatSheet?[{rotulo:entry.combatDefinitionId?'Trocar ficha de combate':'Vincular ficha de combate',icone:Link2,acao:()=>setEscolhendo(true)},
-   ...(entry.combatDefinitionId?[{rotulo:'Desvincular ficha de combate',icone:Unlink,acao:()=>{if(window.confirm('Desvincular a ficha de combate deste NPC? A criatura continua no Bestiário.'))ficharNpc(null);}}]:[])]:[]),
+   ...(entry.combatDefinitionId?[{rotulo:'Desvincular ficha de combate',icone:Unlink,acao:()=>{void confirmarApp('Desvincular a ficha de combate deste NPC? A criatura continua no Bestiário.',{titulo:'Desvincular ficha',acao:'Desvincular',perigo:true}).then(ok=>{if(ok)ficharNpc(null);});}}]:[])]:[]),
   ...(entry.definitionId&&entry.category==='item'?[{rotulo:'Consultar definição original',icone:ExternalLink,acao:()=>onOpenContent({kind:'item',ref:entry.definitionId!})}]:[]),
   {rotulo:entry.category==='monster'?'Remover da campanha':'Excluir',icone:Trash2,perigo:true,acao:remove},
  ];

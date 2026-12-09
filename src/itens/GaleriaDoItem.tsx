@@ -2,6 +2,7 @@
  *  documentos (mesma tabela, mesmas funções de nome e exclusão, mesmo redimensionamento). Com `onEscolher`, a mesma janela também
  *  define a aparência de UM exemplar, sem alterar o item do catálogo. Só o mestre abre. */
 import { MoreVertical, Plus } from 'lucide-react';
+import { confirmarApp } from "../ui/ConfirmarGlobal";
 import { useEffect, useRef, useState } from 'react';
 import { Aviso } from '../Diario';
 import { useCampaigns } from '../CampaignsContext';
@@ -63,7 +64,7 @@ export function JanelaDeImagensDoItem({ itemId, nome, escolhida, onEscolher, onF
           <div>
             <button type="button" disabled={ocupado} onClick={e => { fecharMenu(e.currentTarget); setRenomeando(g.id); }}>Renomear</button>
             {!g.isDefault && <button type="button" disabled={ocupado} onClick={e => { fecharMenu(e.currentTarget); if (cid) executar(() => api!.padraoDeItem!(cid, itemId, g.id)); }}>Definir como padrão</button>}
-            <button type="button" disabled={ocupado} onClick={e => { fecharMenu(e.currentTarget); if (cid && window.confirm(`Excluir a imagem "${g.name}" da galeria?${g.isDefault ? ' Ela é o padrão: o item volta à imagem original.' : ''} Exemplares que a usam voltam à imagem padrão.`)) executar(() => api!.removerDaGaleria!(cid, g.id)); }}>Excluir</button>
+            <button type="button" disabled={ocupado} onClick={e => { fecharMenu(e.currentTarget); if (!cid) return; void confirmarApp(`Excluir a imagem "${g.name}" da galeria?${g.isDefault ? ' Ela é o padrão: o item volta à imagem original.' : ''} Exemplares que a usam voltam à imagem padrão.`, { titulo: 'Excluir imagem', acao: 'Excluir', perigo: true }).then(ok => { if (ok) executar(() => api!.removerDaGaleria!(cid, g.id)); }); }}>Excluir</button>
           </div>
         </details>
         {renomeando === g.id && <input autoFocus defaultValue={g.name} maxLength={80} aria-label={`Nome da imagem ${g.name}`}

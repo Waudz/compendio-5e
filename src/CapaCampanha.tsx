@@ -1,6 +1,7 @@
 // Capa da campanha: faixa de destaque (com o nome sobre um gradiente) e o editor de imagem e enquadramento, usado no diálogo "Editar".
 // Com a migração 0012 o enquadramento é NÃO destrutivo (só ponto de foco e zoom). Sem ela, mantém o comportamento anterior: o recorte substitui a imagem.
 import { Image as ImageIcon } from "lucide-react";
+import { confirmarApp } from "./ui/ConfirmarGlobal";
 import { useEffect, useState, type ReactNode } from "react";
 import { ENQUADRAMENTO_PADRAO, estiloEnquadramento, validarCapa, type Enquadramento } from "./capa";
 import { EditorEnquadramento } from "./imagem/EditorEnquadramento";
@@ -100,7 +101,7 @@ export function EditorCapa({ capa }: { capa: EstadoCapa }) {
     <div className="row">
       <label className="btn-secondary file-btn">{capa.url ? "Substituir capa" : "Adicionar capa"}<input type="file" aria-label="Arquivo da capa" accept="image/jpeg,image/png,image/webp" className="arquivo-invisivel" disabled={capa.busy} onChange={ev => { const f = ev.target.files?.[0]; ev.target.value = ""; if (f) { capa.escolher(f); if (!validarCapa(f)) setAberto(true); } }}/></label>
       {capa.urlMostrada && <button type="button" className="btn-secondary" disabled={capa.busy} onClick={() => setAberto(true)}>Ajustar enquadramento</button>}
-      {capa.url && <button type="button" className="btn-secondary" disabled={capa.busy} onClick={() => { if (window.confirm("Remover a capa da campanha?")) void capa.remover(); }}>Remover capa</button>}
+      {capa.url && <button type="button" className="btn-secondary" disabled={capa.busy} onClick={() => { void confirmarApp("Remover a capa da campanha?", { titulo: "Remover capa", acao: "Remover", perigo: true }).then(ok => { if (ok) void capa.remover(); }); }}>Remover capa</button>}
     </div>
     {aberto && capa.urlMostrada && <EditorEnquadramento titulo="Enquadrar capa da campanha" src={capa.urlMostrada} inicial={e} proporcao={PROPORCAO_CAPA} ocupado={capa.busy} erro={capa.msg} confirmar="Salvar enquadramento"
       nota={capa.suportado ? "A imagem original é preservada; o ponto em foco é mantido em qualquer tamanho de tela." : "O enquadramento salvo substitui a imagem da capa."}

@@ -1,4 +1,5 @@
 import {MenuDeAcoes,type AcaoDeMenu} from "../ui/MenuDeAcoes";
+import { confirmarApp } from "../ui/ConfirmarGlobal";
 /** Edição de monstros e itens da campanha. Parte sempre de uma definição válida (original, cópia ou modelo em branco),
  *  e o resultado passa pelo mesmo esquema do catálogo antes de gravar. */
 import { useState } from 'react';
@@ -179,7 +180,7 @@ export function AcoesDefinicao({ definicao, onOpenContent }: { definicao: Defini
     setEditor({ inicial, titulo: 'Duplicar', baseId: id });
   };
   const remover = async () => {
-    if (!campanha || !window.confirm(criacao ? `Excluir "${definicao.nome}" desta campanha?` : `Restaurar o padrão de "${definicao.nome}"? As alterações desta campanha serão descartadas.`)) return;
+    if (!campanha || !(await confirmarApp(criacao ? `Excluir "${definicao.nome}" desta campanha?` : `Restaurar o padrão de "${definicao.nome}"? As alterações desta campanha serão descartadas.`, { titulo: criacao ? 'Excluir da campanha' : 'Restaurar o padrão', acao: criacao ? 'Excluir' : 'Restaurar', perigo: true }))) return;
     setBusy(true); setError('');
     try {
       const padrao = criacao ? undefined : await definicaoPadrao(kind, id);

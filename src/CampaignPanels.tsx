@@ -1,4 +1,5 @@
 import { PERFIL_ATUALIZADO } from "./profiles";
+import { confirmarApp } from "./ui/ConfirmarGlobal";
 import { Ellipsis, LogOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useFecharMenu } from "./useFecharMenu";
@@ -197,7 +198,7 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false }
       <div className="row">
         {isMaster && !readOnly && m.user_id !== user?.id && <>
           <button className="btn-secondary" disabled={people.busy} onClick={() => leave(m.user_id)}>Remover</button></>}
-        {m.user_id === user?.id && !isMaster && <MenuParticipante desativado={people.busy} sair={() => { if (window.confirm(`Sair da campanha "${c.name}"? Você deixará de ter acesso a ela e precisará de um novo convite para voltar.`)) void leave(m.user_id); }}/>}
+        {m.user_id === user?.id && !isMaster && <MenuParticipante desativado={people.busy} sair={() => { void confirmarApp(`Sair da campanha "${c.name}"? Você deixará de ter acesso a ela e precisará de um novo convite para voltar.`, { titulo: 'Sair da campanha', acao: 'Sair', perigo: true }).then(ok => { if (ok) void leave(m.user_id); }); }}/>}
       </div></li>)}</ul>
     <Notice m={people.msg}/>
 

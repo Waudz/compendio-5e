@@ -1,5 +1,6 @@
 // Peças de magia compartilhadas pela aba Magias e pelos favoritos: o mesmo cartão, os mesmos espaços e a mesma fonte de dados.
 import { useState, type ReactNode } from "react";
+import { confirmarApp } from "../ui/ConfirmarGlobal";
 import { resourceLabel2014 } from "../criador/regras-2014";
 import { rotuloAtributo } from "../criador/rotulos";
 import { RolagensDeAtaque } from "../dnd/CartaoAtaque";
@@ -60,10 +61,10 @@ export function LinhaMagia({ item, favorito, onAbrir, onRemover, ...p }: Base & 
     : impedimentoDasMaos(componentes, sheet.inventory, classeDaMagia, temConjuradorDeGuerra(concedidosAtivos(draft, estado)));
   const material = !item.concedida && componentes.m && (componentes.custoso || componentes.consumido)
     ? `O componente exigido é ${componentes.material}\n\nConfirme que você o tem${componentes.consumido ? " e vai consumi-lo" : ""}.` : "";
-  const lancar = () => {
+  const lancar = async () => {
     if (!forma) return;
     const avisos = [impedimento, material].filter(Boolean);
-    if (avisos.length && !window.confirm([...avisos, impedimento ? "Conjurar mesmo assim por decisão do mestre?" : "Conjurar com este componente?"].join("\n\n"))) return;
+    if (avisos.length && !(await confirmarApp([...avisos, impedimento ? "Conjurar mesmo assim por decisão do mestre?" : "Conjurar com este componente?"].join("\n\n"), { titulo: "Conjurar", acao: "Conjurar" }))) return;
     const r = conjurar(draft, sheet, item, forma.id);
     if (!r.ok) { avisarAtencao(r.motivo); return; }
     onChange(r.draft); avisarSucesso(r.texto);

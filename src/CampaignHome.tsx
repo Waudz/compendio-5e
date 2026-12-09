@@ -2,6 +2,7 @@
 // Capa, Diário e Personagens ainda não têm módulo/persistência: cada seção recebe uma fonte opcional (ver inicio.ts) e,
 // sem ela, mostra um estado honesto "ainda não disponível". Nada aqui inventa dados nem cria um segundo Diário.
 import { NomeComAlcunha } from "./ui/NomeComAlcunha";
+import { confirmarApp } from "./ui/ConfirmarGlobal";
 import { Pencil, ScrollText, Users, X } from "lucide-react";
 import { useContext, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "./AuthContext";
@@ -68,7 +69,7 @@ function EditarCampanha({ id, capa, onOpen, fechar, sujo, aoSujar }: { id: strin
   useEffect(() => { if (!dialogo.current?.open) dialogo.current?.showModal(); }, []);
   const sair = () => { capa.descartar(); fechar(); };
   // fechar pelo X ou por Escape confirma antes de descartar o que não foi salvo
-  const pedirSaida = () => { if ((sujo || capa.alterado) && !window.confirm("Descartar as alterações não salvas?")) return; sair(); };
+  const pedirSaida = () => { if (!(sujo || capa.alterado)) { sair(); return; } void confirmarApp("Descartar as alterações não salvas?", { titulo: "Descartar alterações", acao: "Descartar", perigo: true }).then(ok => { if (ok) sair(); }); };
   return <dialog ref={dialogo} className="ini-dialogo campanha-dialogo" aria-label="Editar campanha" onCancel={e => { e.preventDefault(); pedirSaida(); }}>
     <header><h2>Editar campanha</h2><button type="button" className="btn-secondary ini-icone" aria-label="Fechar edição" title="Fechar" onClick={pedirSaida}><X size={16} aria-hidden="true"/></button></header>
     <section aria-label="Informações da campanha"><h3>Informações</h3><InformacoesForm id={id} onOpen={onOpen} fechar={sair} aoSujar={aoSujar}/></section>

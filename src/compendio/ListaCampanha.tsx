@@ -1,4 +1,5 @@
 import {compararPersonagens} from '../ordemPersonagens';
+import { confirmarApp } from "../ui/ConfirmarGlobal";
 import {OrigemAbaContext} from '../abrirEmAba';
 import { registroSpec } from "./navegacao";
 import {useContext,useEffect,useMemo,useState} from 'react';
@@ -59,7 +60,7 @@ function Lista({category,onBack,onOpenContent,abrirLocal,abrirRegistro}:Props){
  const selecaoDe=useSelecao(`${user?.id}:${active?.campaign.id}:${category}`),selecao=selecaoDe(descobertas&&mestre?visiveis.filter(r=>r.entry).map(r=>r.id):[]);
  const excluirMarcadas=async()=>{
   const alvo=visiveis.filter(r=>selecao.marcado(r.id)&&r.entry);
-  if(!data.api||!active||!alvo.length||!window.confirm(`Excluir ${alvo.length} descoberta(s) desta campanha? Os objetos nos inventários e o catálogo são preservados.`))return;
+  if(!data.api||!active||!alvo.length||!(await confirmarApp(`Excluir ${alvo.length} descoberta(s) desta campanha? Os objetos nos inventários e o catálogo são preservados.`,{titulo:'Excluir descobertas',acao:'Excluir',perigo:true})))return;
   let falhas=0;for(const r of alvo){try{await data.api.remove(active.campaign.id,r.entry!.id,r.entry!.version);}catch{falhas++;}}
   selecao.cancelar();data.refresh();setAviso(falhas?`${falhas} registro(s) não puderam ser excluídos. Recarregue e tente de novo.`:'');
  };

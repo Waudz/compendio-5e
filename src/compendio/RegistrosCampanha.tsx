@@ -1,4 +1,5 @@
 import { RodapeFormulario } from "../ui/RodapeFormulario";
+import { confirmarApp } from "../ui/ConfirmarGlobal";
 import { ExibicaoDoNome } from "../ui/ExibicaoDoNome";
 import { capacidadesDoLocal } from "./campos";
 import { ComerciosPorOferta, useOfertasDoRegistro } from "../npc/ComerciosPorOferta";
@@ -203,8 +204,8 @@ export function EditorConhecimento({
     // naturalidade não aceita estabelecimentos; o local superior respeita a escala dos tipos
     && !(v.campo === "birthplace" && ESTABELECIMENTOS.includes(r.entry?.fields?.type ?? ""))
     && !(v.campo === "region" && !podeConterLocal(r.entry?.fields?.type, fields.type)));
-  const removerVinculo = (link: string, titulo: string) => {
-    if (!window.confirm(`Remover o vínculo com ${titulo} ao salvar? Os registros serão preservados.`)) return;
+  const removerVinculo = async (link: string, titulo: string) => {
+    if (!(await confirmarApp(`Remover o vínculo com ${titulo} ao salvar? Os registros serão preservados.`, { titulo: 'Remover vínculo', acao: 'Remover', perigo: true }))) return;
     if(adicionados.some(a=>a.linha.id===link))setAdicionados(xs=>xs.filter(a=>a.linha.id!==link));
     else setRemovidos(xs=>[...xs,link]);
   };
@@ -235,7 +236,7 @@ export function EditorConhecimento({
   const releaseGuard=useUnsavedGuard(origin ?? "secao:compendio", mudouVital || mudouRegistro);
   const save = async () => {
     if (!api || !active || busy) return;
-    if(mudouVital&&estadoVital==="morto"&&!window.confirm(`Confirmar a morte de ${title}? Isso altera o estado vital, sem excluir a ficha.`))return;
+    if(mudouVital&&estadoVital==="morto"&&!(await confirmarApp(`Confirmar a morte de ${title}? Isso altera o estado vital, sem excluir a ficha.`,{titulo:"Confirmar morte",acao:"Confirmar morte",perigo:true})))return;
     setBusy(true);
     setError("");
     try {
@@ -398,8 +399,8 @@ export function EditorConhecimento({
     );
   };
   const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado && !(f.autoria && novaForma) && (!f.sePreenchido || !!entry?.fields?.[f.id]) && (!f.banco0026 || comRumor || !!entry?.fields?.[f.id]));
-  const remover = () => {
-    if (!entry || !api || !active || !window.confirm("Remover este registro do Compêndio?")) return;
+  const remover = async () => {
+    if (!entry || !api || !active || !(await confirmarApp("Remover este registro do Compêndio?", { titulo: "Remover registro", acao: "Remover", perigo: true }))) return;
     setBusy(true);
     void api.remove(active.campaign.id, entry.id, entry.version).then(
       () => onDone(),
