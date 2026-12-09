@@ -63,7 +63,7 @@ describe("tela Encontros", () => {
   });
   it("encontro persiste ao remontar e armazenamento corrompido mostra erro com nova tentativa", async () => {
     localStorage.setItem("compendio5e:encontros:u1:c1", JSON.stringify([{ id: "e1", nome: "Ruínas", participantes: [] }]));
-    render(<EncontrosPanel/>); expect(await screen.findByRole("region", { name: "Encontro Ruínas" })).toBeTruthy(); cleanup();
+    render(<EncontrosPanel/>); expect(await screen.findByRole("listitem", { name: "Encontro Ruínas" })).toBeTruthy(); cleanup();
     localStorage.setItem("compendio5e:encontros:u1:c1", "[1,2"); render(<EncontrosPanel/>);
     expect((await screen.findByRole("alert")).textContent).toMatch(/Não foi possível ler os encontros/);
   });

@@ -38,14 +38,14 @@ describe("tela Encontros: lista e página", () => {
   it("lista mostra resumo; Abrir leva à página na mesma tela; Voltar retorna", async () => {
     localStorage.setItem(chaveEncontros("u1", "c1"), JSON.stringify([{ ...base, descricao: "Sala dos goblins" }]));
     render(<EncontrosPanel/>);
-    const cartao = await screen.findByRole("region", { name: "Encontro Covil" });
+    const cartao = await screen.findByRole("listitem", { name: "Encontro Covil" });
     expect(within(cartao).getByText(/2× Goblin/)).toBeTruthy();
     fireEvent.click(within(cartao).getByRole("button", { name: "Abrir encontro Covil" }));
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
-    expect(screen.queryByRole("region", { name: "Encontro Covil" })).toBeNull();
+    expect(screen.queryByRole("listitem", { name: "Encontro Covil" })).toBeNull();
     expect(within(pagina).getByText("Sala dos goblins", { selector: "p" })).toBeTruthy();
     fireEvent.click(within(pagina).getByRole("button", { name: /Voltar à lista/ }));
-    expect(await screen.findByRole("region", { name: "Encontro Covil" })).toBeTruthy();
+    expect(await screen.findByRole("listitem", { name: "Encontro Covil" })).toBeTruthy();
   });
   it("descrição, edição individual, quantidade compacta e remoção persistem", async () => {
     localStorage.setItem(chaveEncontros("u1", "c1"), JSON.stringify([base]));

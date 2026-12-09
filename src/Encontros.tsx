@@ -1,7 +1,8 @@
 import { avisarAtencao, avisarSucesso } from "./ui/aviso";
-import { Coins, Copy, Package, Pencil, Plus, RotateCcw, Swords, Trash2 } from "lucide-react";
+import { Coins, Copy, LayoutGrid, List, Package, Pencil, Plus, RotateCcw, Swords, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Explorador } from "./ui/Explorador";
+import { RetratoQuadrado } from "./RetratoCombate";
 import { Confirmar, type Confirmacao } from "./ui/Confirmar";
 import { Aviso } from "./Diario";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
@@ -47,6 +48,8 @@ export function EncontrosPanel() {
   const { estado, aplicar } = loja;
   useUnsavedGuard("secao:encontros", loja.sujo, loja.salvar);
   const [abertoId, setAbertoId] = useState<string | null>(null);
+  const [visao, setVisao] = useState<"lista" | "grade">(() => (localStorage.getItem("compendio5e:encontros-visao") === "lista" ? "lista" : "grade"));
+  const mudarVisao = (v: "lista" | "grade") => { setVisao(v); try { localStorage.setItem("compendio5e:encontros-visao", v); } catch { /* preferência opcional */ } };
   const [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<Filtro>("todos"), [renomear, setRenomear] = useState(false), [confirmacao, setConfirmacao] = useState<Confirmacao>();
   if (!userId || !campaignId) return <SemCampanha titulo="Encontros"/>;
   if (!podeGerenciar) return <AcessoRestrito titulo="Encontros"/>;
@@ -98,14 +101,20 @@ export function EncontrosPanel() {
       {(!loja.nuvem || loja.sync === "falha" || loja.sync === "conflito" || loja.sync === "permissao") && <ModoArmazenamento nuvem={loja.nuvem} sync={loja.sync} mensagem={loja.mensagem} o="os encontros" onTentar={loja.tentar} onRecarregar={() => void loja.recarregar()} dados={lista} arquivo="encontros-nuvem"/>}
       {loja.nuvem && <BackupLocal chave={chaveEncontros(userId, campaignId)} rotulo="encontros"/>}
       {aberto ? <EncontroPagina coleta={loja.coleta} enc={aberto} salvar={n => aplicar(l => l.map(x => (x.id === aberto.id ? n : x)))} voltar={() => setAbertoId(null)} enviar={e => void enviar(e)} sincronizar={() => void sincronizar(aberto)} duplicarAtual={() => duplicarAtual(aberto)} duplicar={() => duplicar(aberto)} excluir={() => excluir(aberto)} renomearAoAbrir={renomear} key={aberto.id}/> : <>
-      {lista.length > 0 && <div className="enc-filtros">
+      {lista.length > 0 && <>
+      <dl className="enc-numeros" aria-label="Resumo dos encontros">{CONTADORES.map(([v, r, Icone]) => <div key={v}><dt><Icone size={14} aria-hidden="true"/> {r}</dt><dd>{lista.filter(e => (estadoDe(e) === "em_combate" ? "em_andamento" : estadoDe(e)) === v).length}</dd></div>)}</dl>
+      <div className="enc-filtros">
         <div className="ficha-filtro-acao" role="group" aria-label="Filtrar por estado">{FILTROS.map(([v, r]) => <button key={v} type="button" className={filtro === v ? "ativo" : ""} aria-pressed={filtro === v} onClick={() => setFiltro(v)}>{r}</button>)}</div>
-      </div>}
+        <span className="ficha-vistas" role="group" aria-label="Exibição dos encontros">
+          <button type="button" className={"ficha-botao" + (visao === "lista" ? " ativo" : "")} aria-pressed={visao === "lista"} aria-label="Ver em lista" onClick={() => mudarVisao("lista")}><List size={14} aria-hidden="true"/></button>
+          <button type="button" className={"ficha-botao" + (visao === "grade" ? " ativo" : "")} aria-pressed={visao === "grade"} aria-label="Ver em grade" onClick={() => mudarVisao("grade")}><LayoutGrid size={14} aria-hidden="true"/></button>
+        </span>
+      </div></>}
       {lista.length === 0
         ? <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum encontro preparado</strong></div>
         : visiveis.length === 0 ? <p className="muted" role="status">Nenhum encontro com esse filtro.</p>
-        : visiveis.map(enc => <Cartao key={enc.id} enc={enc} abrir={() => { setRenomear(false); setAbertoId(enc.id); }} renomear={() => { setRenomear(true); setAbertoId(enc.id); }}
-          duplicar={() => duplicar(enc)} excluir={() => excluir(enc)} restaurar={() => restaurar(enc)}/>)}
+        : <div className="enc-visao"><ul className={"enc-criaturas" + (visao === "lista" ? " enc-em-lista" : "")}>{visiveis.map(enc => <Cartao key={enc.id} enc={enc} abrir={() => { setRenomear(false); setAbertoId(enc.id); }} renomear={() => { setRenomear(true); setAbertoId(enc.id); }}
+          duplicar={() => duplicar(enc)} excluir={() => excluir(enc)} restaurar={() => restaurar(enc)}/>)}</ul></div>}
       </>}
     </>}
   </div>
@@ -113,27 +122,26 @@ export function EncontrosPanel() {
   </Explorador>;
 }
 type Filtro = "todos" | "preparado" | "em_andamento" | "concluido";
+const CONTADORES: [Exclude<Filtro, "todos">, string, typeof Swords][] = [["preparado", "Preparados", Package], ["em_andamento", "Em andamento", Swords], ["concluido", "Concluídos", Coins]];
 const FILTROS: [Filtro, string][] = [["todos", "Todos"], ["preparado", "Preparados"], ["em_andamento", "Em andamento"], ["concluido", "Concluídos"]];
-/** Cartão da lista: o cartão inteiro abre o encontro; a administração fica nas reticências. */
+/** Cartão da lista: o mesmo cartão das criaturas e recipientes (`enc-criatura`); o cartão inteiro abre o encontro e a administração fica nas reticências. */
 function Cartao({ enc, abrir, renomear, excluir, duplicar, restaurar }: { enc: Encontro; abrir: () => void; renomear: () => void; excluir: () => void; duplicar: () => void; restaurar: () => void }) {
-  const total = enc.participantes.reduce((s, p) => s + p.quantidade, 0);
-  const comTesouro = !!enc.recompensas?.length || enc.participantes.some(p => p.loot?.length);
-  return <section className="enc-lista-linha" aria-label={`Encontro ${enc.nome}`}>
-    <button type="button" className="enc-lista-abrir" onClick={abrir} aria-label={`Abrir encontro ${enc.nome}`}>
-      <Swords size={22} aria-hidden="true"/>
-      <span className="enc-lista-identidade"><strong>{enc.nome}</strong>
-        <small>{total === 0 ? "Sem criaturas" : resumoDeCriaturas(enc.participantes)}</small>
-        {(comTesouro || !!(enc.recipientes?.length || enc.armazenamentos?.length)) && <span className="enc-valores">
-          {comTesouro && <span><Coins size={13} aria-hidden="true"/> Tesouro</span>}
-          {!!(enc.recipientes?.length || enc.armazenamentos?.length) && <span><Package size={13} aria-hidden="true"/> {(enc.recipientes?.length ?? 0) + (enc.armazenamentos?.length ?? 0)} recipiente(s)</span>}
-        </span>}
-      </span>
-      <span className="enc-estado" data-estado={estadoDe(enc)}>{ROTULO_ESTADO[estadoDe(enc)]}</span>
-    </button>
-    <MenuDeAcoes rotulo={`Ações de ${enc.nome}`} acoes={[
+  const total = enc.participantes.reduce((s, p) => s + p.quantidade, 0), estado = estadoDe(enc);
+  const nRec = (enc.recipientes?.length ?? 0) + (enc.armazenamentos?.length ?? 0);
+  const comTesouro = !!enc.recompensas?.length || !!nRec || enc.participantes.some(p => p.loot?.length) || !!enc.atual?.loot?.length;
+  const rodape = [total === 0 ? "Sem criaturas" : resumoDeCriaturas(enc.participantes), [nRec ? `${nRec} ${nRec === 1 ? "recipiente" : "recipientes"}` : "", comTesouro ? "Tesouro disponível" : "Sem tesouro"].filter(Boolean).join(" · ")];
+  return <li className="enc-criatura enc-resumo clicavel" aria-label={`Encontro ${enc.nome}`} onClick={e => { if (!(e.target as HTMLElement).closest("button, a, [role=menu]")) abrir(); }}>
+    <span className="retrato-abrir" onClick={abrir}><RetratoQuadrado icone={Swords} tamanho={44}/></span>
+    <div className="enc-criatura-info">
+      <button type="button" className="btn-link criatura-ficha" onClick={abrir} aria-label={`Abrir encontro ${enc.nome}`}><strong>{enc.nome}</strong></button>
+      <small><span className="enc-estado" data-estado={estado}>{ROTULO_ESTADO[estado]}</span></small>
+    </div>
+    <MenuDeAcoes titulo={enc.nome} rotulo={`Ações de ${enc.nome}`} acoes={[
       { rotulo: "Renomear", icone: Pencil, acao: renomear },
       { rotulo: "Duplicar", icone: Copy, acao: duplicar },
       ...(podeRestaurar(enc) ? [{ rotulo: "Restaurar original", icone: RotateCcw, acao: restaurar }] : []),
       { rotulo: "Excluir encontro", icone: Trash2, perigo: true, separa: true, acao: excluir }]}/>
-  </section>;
+    {enc.descricao && <p className="enc-previa muted">{enc.descricao}</p>}
+    <div className="enc-loot-origem">{rodape.map(l => <small key={l} className="enc-tesouro-resumo">{l}</small>)}</div>
+  </li>;
 }

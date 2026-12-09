@@ -157,8 +157,8 @@ describe("Encontros na nuvem", () => {
     fireEvent.click(within(dlg).getByRole("button", { name: "Adicionar criatura" }));
     await waitFor(() => expect(encontros.s.linhas.get("c1")?.valor[0].participantes).toMatchObject([{ nome: "Goblin 1", quantidade: 1 }, { nome: "Goblin 2", quantidade: 1 }]));
     fireEvent.click(screen.getByRole("button", { name: /Voltar à lista/ }));
-    fireEvent.click(within(await screen.findByRole("region", { name: "Encontro Emboscada" })).getByRole("button", { name: "Ações de Emboscada" })); fireEvent.click(screen.getByRole("menuitem", { name: "Duplicar" }));
-    await screen.findByRole("region", { name: "Encontro Emboscada (cópia)" });
+    fireEvent.click(within(await screen.findByRole("listitem", { name: "Encontro Emboscada" })).getByRole("button", { name: "Ações de Emboscada" })); fireEvent.click(screen.getByRole("menuitem", { name: "Duplicar" }));
+    await screen.findByRole("listitem", { name: "Encontro Emboscada (cópia)" });
     fireEvent.click(screen.getByRole("button", { name: "Abrir encontro Emboscada" }));
     const pagina = await screen.findByRole("region", { name: "Página do encontro Emboscada" });
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Emboscada" })); fireEvent.click(screen.getByRole("menuitem", { name: "Renomear" })); fireEvent.change(within(pagina).getByLabelText("Novo nome"), { target: { value: "Ruínas" } }); fireEvent.click(within(pagina).getByRole("button", { name: "Salvar nome" }));

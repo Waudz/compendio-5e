@@ -128,7 +128,8 @@ describe("tela: loot e recipientes", () => {
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
     const lido = () => lerEncontros(localStorage.getItem(chaveEncontros("u1", "c1")))[0];
     fireEvent.click(within(pagina).getByRole("button", { name: /^Tesouro geral/ }));
-    const sec = within(within(pagina).getByRole("region", { name: "Tesouro geral" }));
+    fireEvent.click(within(pagina).getByRole("button", { name: "Editar tesouro geral" }));   // o editor só abre sob demanda
+    const sec = within(screen.getByRole("dialog", { name: "Editar tesouro geral" }));
     fireEvent.click(sec.getByRole("button", { name: "Adicionar ao tesouro: tesouro geral" }));
     const rec = within(screen.getByRole("dialog", { name: "Adicionar ao tesouro: tesouro geral" }));
     fireEvent.change(rec.getByLabelText("Tipo de item em tesouro geral"), { target: { value: "personalizado" } });

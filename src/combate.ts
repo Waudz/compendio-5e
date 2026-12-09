@@ -139,6 +139,11 @@ export const removerParticipante = (enc: Encontro, id: string): Encontro => ({ .
 // ---------------------------------------------------------------- criaturas individuais do encontro
 const baseDoNome = (nome: string) => nome.replace(/ \d+$/, "");
 /** Próximo nome livre da base ("Goblin" → "Goblin 1", "Goblin 2"…): um nome sem número conta como o 1. */
+/** A primeira criatura sem número vira "Nome 1" quando uma repetida entra: a numeração fica consistente. */
+function numerarPrimeira(enc: Encontro, base: string): Encontro {
+  if (!enc.participantes.some(p => p.nome === base && p.ref?.tipo !== "npc" && p.ref?.tipo !== "personagem")) return enc;
+  return { ...enc, participantes: enc.participantes.map(p => (p.nome === base && p.ref?.tipo !== "npc" && p.ref?.tipo !== "personagem" ? { ...p, nome: `${base} 1` } : p)) };
+}
 function proximoNumero(enc: Encontro, base: string): number {
   let maior = 0;
   for (const p of enc.participantes) {
@@ -154,7 +159,7 @@ export function adicionarCriaturas(enc: Encontro, p: { nome: string; pv?: number
   if (!nome || !Number.isSafeInteger(quantidade) || quantidade < 1 || quantidade > 50 || (p.ref && p.ref.tipo !== "monstro" && quantidade > 1)) return enc;
   const ref = p.ref?.tipo === "monstro" || !p.ref ? p.ref : undefined;
   if (p.ref && p.ref.tipo !== "monstro") return adicionarParticipante(enc, { ...p, quantidade: 1 });   // NPC e personagem são únicos
-  let r = enc, inicio = proximoNumero(enc, baseDoNome(nome));
+  let r = numerarPrimeira(enc, baseDoNome(nome)), inicio = proximoNumero(enc, baseDoNome(nome));
   if (quantidade === 1 && inicio === 1) return adicionarParticipante(enc, { ...p, ...(ref ? { ref } : {}), quantidade: 1 });
   for (let i = 0; i < quantidade; i++) {
     const antes = r.participantes.length;
@@ -169,6 +174,7 @@ export function duplicarParticipante(enc: Encontro, id: string): Encontro {
   const i = enc.participantes.findIndex(x => x.id === id), p = enc.participantes[i];
   if (!p || p.quantidade !== 1 || (p.ref && p.ref.tipo !== "monstro")) return enc;
   const base = baseDoNome(p.nome), { individuais: _i, ...resto } = participanteSemDescobertas(p); void _i;
+  if (p.nome === base) { const n = numerarPrimeira(enc, base); return duplicarParticipante(n, n.participantes[i].id); }
   const copia: ParticipanteEncontro = { ...resto, id: novoId(), nome: `${base} ${proximoNumero(enc, base)}`.slice(0, 60), ...(resto.loot ? { loot: resto.loot.map(l => ({ ...l, id: novoId() })) } : {}) };
   return { ...enc, participantes: [...enc.participantes.slice(0, i + 1), copia, ...enc.participantes.slice(i + 1)] };
 }

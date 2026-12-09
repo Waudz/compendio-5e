@@ -126,7 +126,7 @@ describe("telas: fim do combate e página do encontro", () => {
     expect(within(pagina).getAllByText("Em andamento").length).toBeGreaterThan(0);
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Duplicar estado atual" }));
     fireEvent.click(within(pagina).getByRole("button", { name: /Voltar à lista/ }));
-    expect(await screen.findByRole("region", { name: "Encontro Covil (estado atual)" })).toBeTruthy();
+    expect(await screen.findByRole("listitem", { name: "Encontro Covil (estado atual)" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Abrir encontro Covil" })); pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
     const restauro = () => within(screen.getByRole("dialog", { name: "Restaurar encontro" }));
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Restaurar original" })); fireEvent.click(restauro().getByRole("button", { name: "Cancelar" })); expect(lido()[0].estado).toBe("em_andamento");   // recusou: nada muda

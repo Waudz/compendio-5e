@@ -76,7 +76,7 @@ test('finalizar combate preserva encontros preparados para reutilização', asyn
   await criarEncontro(page, 'Emboscada de teste');
   await adicionarCriaturaAvulsa(page, 'Emboscada de teste', { nome: 'Goblin' });
   await page.getByRole('button',{name:(page.viewportSize()?.width??1440)<=700?'Voltar':'Voltar na aba',exact:true}).click();
-  await page.getByRole('region', { name: 'Encontro Emboscada de teste' }).getByRole('button', { name: 'Abrir encontro Emboscada de teste', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click(); await page.getByRole('button', { name: /^Enviar 1 ao combate/ }).click();
+  await page.getByRole('listitem', { name: 'Encontro Emboscada de teste' }).getByRole('button', { name: 'Abrir encontro Emboscada de teste', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click(); await page.getByRole('button', { name: /^Enviar 1 ao combate/ }).click();
   await navigate(page, 'Iniciativa');
   await expect(page.getByRole('group', { name: 'Combatentes' }).getByText('Goblin', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Mais ações do combate', exact: true }).click();
@@ -84,8 +84,8 @@ test('finalizar combate preserva encontros preparados para reutilização', asyn
   await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
   await expect(page.getByText('Nenhum combatente ainda', { exact: true })).toBeVisible();
   await navigate(page, 'Encontros');
-  await expect(page.getByRole('region', { name: 'Encontro Emboscada de teste' })).toBeVisible();   // cartão na lista de encontros
+  await expect(page.getByRole('listitem', { name: 'Encontro Emboscada de teste' })).toBeVisible();   // cartão na lista de encontros
   await page.reload();
   await navigate(page, 'Encontros');
-  await expect(page.getByRole('region', { name: 'Encontro Emboscada de teste' })).toBeVisible();   // cartão na lista de encontros
+  await expect(page.getByRole('listitem', { name: 'Encontro Emboscada de teste' })).toBeVisible();   // cartão na lista de encontros
 });

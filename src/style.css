@@ -1378,7 +1378,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 }
 
 /* Página do encontro como painel: números, criaturas à esquerda e tesouro ao lado */
-.enc-pagina { container: encontro / inline-size; }
+.enc-pagina, .enc-visao { container: encontro / inline-size; }
 .enc-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
 .enc-numeros > div { background: var(--panel); border-radius: 10px; padding: 10px 14px; min-width: 0; }
 .enc-numeros dt { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); }
@@ -1506,3 +1506,40 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .ini-achados .pesquisa-linha > button.pesquisa-abrir { display: flex; align-items: center; justify-content: flex-start; }
 .ini-achados:has(> .pesquisa-linha > .pesquisa-abrir) { padding: 0; margin: 0; }
 .ini-achados .pesquisa-abrir > .pesquisa-criatura { flex-direction: row; align-items: center; }
+/* Página do encontro: criaturas em largura total (duas colunas conforme a largura do grupo) e, abaixo, Recipientes e Tesouro geral lado a lado */
+.enc-colunas { display: block; }
+:is(.enc-pagina,.enc-visao) .enc-criaturas { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
+@container encontro (min-width: 640px) { :is(.enc-pagina,.enc-visao) .enc-criaturas:not(.enc-em-lista) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.enc-duas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; align-items: start; }
+@container encontro (min-width: 640px) { .enc-duas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Cartão único (criaturas e recipientes): mesma superfície, borda, arredondamento e espaçamento; sem caixa dentro de caixa */
+:is(.enc-pagina,.enc-visao) .secao-rec { background: none; border: 0; padding: 0; margin-block: 14px 4px; }
+.enc-pagina .secao-rec-topo h3 > button { padding: 6px 0; font-size: 16px; }
+.enc-pagina .secao-rec-corpo { padding: 2px 0 6px; }
+:is(.enc-pagina,.enc-visao) li.enc-criatura { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: none; }
+:is(.enc-pagina,.enc-visao) li.enc-criatura > .enc-criatura-info { flex: 1 1 0; min-width: 0; order: 2; }
+:is(.enc-pagina,.enc-visao) li.enc-criatura > .retrato-abrir, .enc-pagina li.enc-criatura > .retrato-q, .enc-pagina li.enc-criatura > :is(span,div).retrato-q { order: 1; }
+:is(.enc-pagina,.enc-visao) li.enc-criatura > .enc-valores { order: 3; }
+:is(.enc-pagina,.enc-visao) li.enc-criatura > .menu-acoes { order: 4; }
+:is(.enc-pagina,.enc-visao) li.enc-criatura > .enc-pv { order: 5; flex: 1 0 100%; }
+:is(.enc-pagina,.enc-visao) li.enc-criatura > .enc-loot-origem { order: 6; flex: 1 0 100%; border-top: 1px solid var(--line); padding-top: 6px; background: none; }
+:is(.enc-pagina,.enc-visao) li.enc-criatura .enc-criatura-info strong { overflow-wrap: anywhere; }
+@container encontro (min-width: 640px) { .enc-pagina .enc-duas .enc-criaturas { grid-template-columns: minmax(0, 1fr); } }
+.enc-pagina .enc-duas .enc-criaturas + .enc-criaturas, .enc-pagina .enc-duas .enc-criaturas + * { margin-top: 8px; }
+.enc-visao { margin-top: 8px; }
+.enc-previa { order: 5; flex: 1 0 100%; margin: 0; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.enc-em-lista .enc-previa { -webkit-line-clamp: 1; }
+.enc-resumo .enc-loot-origem { display: flex; flex-direction: column; gap: 2px; }
+.enc-resumo .enc-tesouro-resumo { display: block; }
+.enc-filtros .ficha-vistas { margin-left: auto; }
+.enc-visao ~ .enc-numeros, .content > .enc-numeros { margin-top: 8px; }
+:is(.content.pagina-gestao) > .enc-cabecalho { margin-bottom: 12px; }
+/* Lista compacta: uma linha por encontro (a descrição e o resumo cabem ao lado do nome); em espaços estreitos volta a empilhar */
+@container encontro (min-width: 760px) {
+  .enc-em-lista li.enc-criatura { flex-wrap: nowrap; }
+  .enc-em-lista li.enc-criatura > .enc-criatura-info { flex: 0 0 220px; }
+  .enc-em-lista .enc-previa { order: 3; flex: 1 1 0; min-width: 0; -webkit-line-clamp: 1; }
+  .enc-em-lista li.enc-criatura > .enc-loot-origem { order: 4; flex: 0 0 240px; border-top: 0; padding-top: 0; }
+  .enc-em-lista li.enc-criatura > .menu-acoes { order: 5; }
+  .enc-em-lista li.enc-criatura:not(:has(.enc-previa)) > .enc-loot-origem { margin-left: auto; }
+}
