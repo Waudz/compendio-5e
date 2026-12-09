@@ -1461,3 +1461,8 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 @media (max-width:700px){.arvore-seta,.arvore-nome,.arvore-todos{min-height:40px}.arvore-seta{width:36px}}
 
 .ini-incluir{display:grid;gap:10px}.ini-incluir fieldset{display:grid;gap:6px;border:0;padding:0;margin:0}
+.rec-inventario{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rec-inventario li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.rec-inventario .rec-item-nome{flex:1;min-width:0;overflow-wrap:anywhere}
+.enc-tesouro-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-2);text-decoration:none}
+.ini-loot{margin:6px 0}.ini-loot h3{margin:0;font-size:inherit;font-weight:inherit}.ini-loot h3 .btn-secondary{min-height:36px;padding:6px 12px;font-size:13px;width:auto}

@@ -312,3 +312,10 @@ Decisão: a barra lateral global no estilo AFFiNE está **descartada**. Valem o 
 Migrações novas: nenhuma. Testes: Vitest 2141, E2E padrão 108. Sem validação com a campanha real.
 
 Falhas que já existem na main (conferidas em 09/12/2026, fora desta rodada): 5 de `test:quality` (contraste no Início; largura do criador) e 5 de `test:creator`.
+
+### Atualização 09/12/2026 (2ª rodada)
+- Encontros no explorador lateral (busca, criar, rolagem própria); layout interno dos cartões preservado, como pedido.
+- Confirmações nativas trocadas por janelas do aplicativo em Encontros, criaturas e recipientes (`useConfirmar`).
+- Nome e imagem da criatura abrem a consulta da instância (CA uma só vez, botões Editar e Tesouro); a edição não abre mais a ficha atrás. Cartão mostra "N tipos de itens · M un." em vez de listar os itens e o link "Tesouro de X".
+- Recipiente: consulta com moedas em seção própria e inventário com imagens.
+- Pendente: imagem própria de recipiente; Regras e catálogos no explorador; seleção/distribuição de tesouro (origens, moedas); investigação de sincronização entre aparelhos; confirmações nativas restantes em outras páginas (Compêndio, Comércio, Personagens).

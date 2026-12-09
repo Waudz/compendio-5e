@@ -4,7 +4,8 @@ import { Archive, Box, Copy, Cylinder, Package, Pencil, ShoppingBag, Trash2, Vau
 import { useState } from "react";
 import { novoId, type Encontro } from "./combate";
 import { LootEditor } from "./LootEditor";
-import { resumoDoTesouro, ROTULO_RECIPIENTE, semDescobertas, TIPOS_DE_RECIPIENTE, type Recipiente, type TipoDeRecipiente } from "./loot";
+import { ImagemDoTesouro } from "./itens/ImagemDoExemplar";
+import { resumoDoTesouro, textoLoot, ROTULO_RECIPIENTE, semDescobertas, TIPOS_DE_RECIPIENTE, type Recipiente, type TipoDeRecipiente } from "./loot";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import { Modal } from "./ui/Modal";
 import { RodapeFormulario } from "./ui/RodapeFormulario";
@@ -59,8 +60,10 @@ export function ListaDeRecipientes({ enc, salvar, criando, onCriado }: { enc: En
     {visto && <Modal titulo={visto.nome} onFechar={() => setVendo(undefined)} largura={720} acoes={<button type="button" className="btn-secondary" onClick={() => { setVendo(undefined); setEditando(visto.id); }}><Pencil size={14} aria-hidden="true"/> Editar</button>}>
       <p className="muted">{[ROTULO_RECIPIENTE[visto.tipo ?? "bau"], cdsDoRecipiente(visto)].filter(Boolean).join(" · ")}</p>
       {visto.descricao && <p>{visto.descricao}</p>}
-      <p>{resumoDoTesouro(visto.itens)}</p>
-      <ul>{visto.itens.map(i => <li key={i.id}>{i.nome} ×{i.quantidade}</li>)}</ul>
+      {visto.itens.some(i => i.moeda) && <section aria-label="Moedas"><h4>Moedas</h4><p className="rec-moedas">{visto.itens.filter(i => i.moeda).map(i => textoLoot(i)).join(" · ")}</p></section>}
+      <section aria-label="Inventário"><h4>Inventário · {visto.itens.filter(i => !i.moeda).length} {visto.itens.filter(i => !i.moeda).length === 1 ? "registro" : "registros"}</h4>
+        {!visto.itens.some(i => !i.moeda) && <p className="muted">Sem itens.</p>}
+        <ul className="rec-inventario">{visto.itens.filter(i => !i.moeda).map(i => <li key={i.id}><ImagemDoTesouro linha={i}/><span className="rec-item-nome"><strong>{i.nome}</strong>{i.descobertaId && <small className="muted"> Documento</small>}{i.cd !== undefined && <small className="muted"> · CD {i.cd}</small>}</span><span>×{i.quantidade}</span></li>)}</ul></section>
     </Modal>}
     {criando && <Janela novo inicial={{ id: novoId(), nome: "", tipo: "bau", itens: [] }} onFechar={onCriado} onSalvar={r => { gravar([...lista, r]); onCriado(); }}/>}
     {alvo && <Janela novo={false} inicial={alvo} onFechar={() => setEditando(undefined)} onSalvar={r => { gravar(lista.map(x => (x.id === r.id ? r : x))); setEditando(undefined); }}/>}
