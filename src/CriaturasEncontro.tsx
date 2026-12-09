@@ -26,7 +26,7 @@ import { FichaDaInstancia } from "./FichaDaInstancia";
 import { useCampaigns } from "./CampaignsContext";
 import { Modal } from "./ui/Modal";
 import { MenuDeAcoes, type AcaoDeMenu } from "./ui/MenuDeAcoes";
-import { OBTENCAO_PADRAO, lerObtencao, podeDistribuirLoot, textoLoot, type ItemLoot } from "./loot";
+import { OBTENCAO_PADRAO, ROTULO_MOEDA, restante, lerObtencao, podeDistribuirLoot, textoLoot, type ItemLoot } from "./loot";
 import { LootDaCriatura } from "./LootEncontro";
 import { MarcaDeOrigem } from "./MarcaDeOrigem";
 import { BarraDeVida } from "./ui/BarraDeVida";
@@ -264,7 +264,8 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
     </div>}
   </li>{confirmarRemocao}
   {consulta && p.ref && <FichaDaInstancia monstroId={p.ref.id} nome={agora?.nome ?? p.nome} instancia={agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }} onFechar={() => setConsulta(false)}
-    onEditar={() => { setConsulta(false); editar(); }} onTesouro={agora && linhas.length ? () => { setConsulta(false); abrirTesouro(agora.id); } : undefined} resumoTesouro={resumoCompacto(linhas.length ? linhas : p.loot ?? [])}/>}</>;
+    onEditar={() => { setConsulta(false); editar(); }} onTesouro={agora && linhas.length ? () => { setConsulta(false); abrirTesouro(agora.id); } : undefined} resumoTesouro={resumoCompacto(linhas.length ? linhas : p.loot ?? [])}
+    tesouroLista={(linhas.length ? linhas.map(l => ({ id: l.id, texto: `${l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome} ×${l.quantidade}${l.cd !== undefined ? ` · CD ${l.cd}` : ""}${restante(l) < l.quantidade ? ` · restam ${restante(l)}` : ""}` })) : (p.loot ?? []).map(l => ({ id: l.id, texto: `${l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome} ×${l.quantidade}${l.cd !== undefined ? ` · CD ${l.cd}` : ""}` })))}/>}</>;
 }
 
 export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encontro; salvar: Salvar; enviar: (e: Encontro) => void; coleta?: Coleta }) {

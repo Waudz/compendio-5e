@@ -6,7 +6,7 @@ import { Modal } from "./ui/Modal";
 
 export type Instancia = { pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; tesouro?: string[] };
 
-export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEditar, onTesouro, resumoTesouro }: { monstroId: string; nome: string; instancia: Instancia; onFechar: () => void; onEditar?: () => void; onTesouro?: () => void; resumoTesouro?: string }) {
+export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEditar, onTesouro, resumoTesouro, tesouroLista }: { /** Nos Encontros o tesouro e as condições de obtenção vêm primeiro; na Iniciativa, a ficha. */ tesouroLista?: { id: string; texto: string }[]; monstroId: string; nome: string; instancia: Instancia; onFechar: () => void; onEditar?: () => void; onTesouro?: () => void; resumoTesouro?: string }) {
   const definicoes = useDefinicoes();
   const [dados, setDados] = useState<{ definicao?: Definicao; erro?: string }>();
   useEffect(() => {
@@ -22,6 +22,7 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
   const monstro = base && { ...base, ...(max ? { pv: max } : {}), ...(instancia.ca !== undefined ? { ca: instancia.ca } : {}) };
   return <Modal titulo={`Ficha de ${nome}`} onFechar={onFechar} largura={960} sistema="sistema-dnd">
     <section className="ficha-instancia" aria-label="Nesta criatura">
+      {tesouroLista && <section aria-label="Tesouro desta criatura"><h3>Tesouro</h3>{tesouroLista.length ? <ul>{tesouroLista.map(l => <li key={l.id}>{l.texto}</li>)}</ul> : <p className="muted">Sem tesouro definido.</p>}</section>}
       <dl className="enc-editar-numeros">
         {max !== undefined && <div><dt>PV</dt><dd>{pv}/{max}{instancia.temp ? ` (+${instancia.temp})` : ""}</dd></div>}
         {instancia.iniciativa !== undefined && <div><dt>Iniciativa</dt><dd>{instancia.iniciativa}</dd></div>}
