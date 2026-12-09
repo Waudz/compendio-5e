@@ -11,7 +11,7 @@ export const ROTULO_MOEDA: Record<Moeda, string> = { cp: "peças de cobre", sp: 
 const MOEDAS: readonly string[] = ["cp", "sp", "gp"];
 
 /** Item (ou moeda) configurado no encontro. `id` é estável dentro do encontro. */
-export type ItemLoot = { id: string; cd?: number; itemId?: string; /** Base mundana de item genérico, definida na preparação (ou depois, na entrega). */ baseItemId?: string; moeda?: Moeda; nome: string; quantidade: number; descricao?: string; /** Descoberta física: exemplar único, sempre 1. */ descobertaId?: string };
+export type ItemLoot = { id: string; cd?: number; /** Aparência escolhida do exemplar. */ imageId?: string; itemId?: string; /** Base mundana de item genérico, definida na preparação (ou depois, na entrega). */ baseItemId?: string; moeda?: Moeda; nome: string; quantidade: number; descricao?: string; /** Descoberta física: exemplar único, sempre 1. */ descobertaId?: string };
 /** Recipiente identificável (baú, armário, saco) com inventário próprio. `id` estável: futura ligação com salas/Anotações. */
 export const TIPOS_DE_RECIPIENTE = ["bau", "armario", "cofre", "saco", "barril", "caixa", "cadaver", "outro"] as const;
 export type TipoDeRecipiente = (typeof TIPOS_DE_RECIPIENTE)[number];
@@ -93,13 +93,13 @@ export function registrarEntrega<E extends FonteLoot>(enc: E, id: string, quanti
 export const textoLoot = (i: { nome: string; quantidade: number; moeda?: Moeda }) => (i.moeda ? `${i.quantidade} ${i.quantidade === 1 ? ROTULO_MOEDA[i.moeda].replace("peças", "peça") : ROTULO_MOEDA[i.moeda]}` : `${i.quantidade}× ${i.nome}`);
 
 /** Valida um item novo: nome obrigatório (ou moeda), quantidade 1..9999. Devolve undefined se inválido. */
-export function itemLootValido(i: { id: string; cd?: number; itemId?: string; baseItemId?: string; moeda?: Moeda; nome: string; quantidade: number; descricao?: string; descobertaId?: string }): ItemLoot | undefined {
+export function itemLootValido(i: { id: string; cd?: number; itemId?: string; baseItemId?: string; imageId?: string; moeda?: Moeda; nome: string; quantidade: number; descricao?: string; descobertaId?: string }): ItemLoot | undefined {
   const nome = i.nome.trim().slice(0, 80), d = i.descricao?.trim().slice(0, 300);
   if (!i.id || !nome || !Number.isSafeInteger(i.quantidade) || i.quantidade < 1 || i.quantidade > 9999) return undefined;
   if (i.moeda !== undefined && !MOEDAS.includes(i.moeda)) return undefined;
   if (i.descobertaId && (i.quantidade !== 1 || i.moeda)) return undefined;
   if (i.cd !== undefined && (i.moeda || !cdValida(i.cd))) return undefined;
-  return { id: i.id, ...(i.cd !== undefined ? { cd: i.cd } : {}), ...(i.itemId ? { itemId: i.itemId } : {}), ...(i.itemId && i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.moeda ? { moeda: i.moeda } : {}), nome, quantidade: i.quantidade, ...(d ? { descricao: d } : {}), ...(i.descobertaId ? { descobertaId: i.descobertaId } : {}) };
+  return { id: i.id, ...(i.cd !== undefined ? { cd: i.cd } : {}), ...(i.itemId ? { itemId: i.itemId } : {}), ...(i.itemId && i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.itemId && i.imageId ? { imageId: i.imageId } : {}), ...(i.moeda ? { moeda: i.moeda } : {}), nome, quantidade: i.quantidade, ...(d ? { descricao: d } : {}), ...(i.descobertaId ? { descobertaId: i.descobertaId } : {}) };
 }
 
 // ---------------------------------------------------------------- leitura segura (dado salvo nunca é confiável)
