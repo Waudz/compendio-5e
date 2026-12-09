@@ -32,6 +32,13 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 describe("useLinhaRemota", () => {
+  it("traz sozinho o que outro aparelho gravou (a janela continua aberta), ao voltar a rede e sem apagar alteração local pendente", async () => {
+    const { s, api } = servidor({ itens: ["a"] }); const r = montar(api); await waitFor(() => expect(valorDe(r)).toEqual(["a"]));
+    s.linha = { valor: { itens: ["a", "criado-no-desktop"] }, versao: 2 };
+    act(() => { window.dispatchEvent(new Event("online")); });
+    await waitFor(() => expect(valorDe(r)).toEqual(["a", "criado-no-desktop"]));
+    expect(r.result.current.sync).toBe("salvo");
+  });
   it("carrega o que está no servidor e começa 'salvo'; sem linha, começa vazio na versão 0", async () => {
     const { api } = servidor({ itens: ["a"] }); const r = montar(api);
     expect(r.result.current.carga.status).toBe("carregando");

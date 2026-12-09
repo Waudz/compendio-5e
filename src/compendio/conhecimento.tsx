@@ -648,12 +648,16 @@ export function useConhecimento() {
     window.addEventListener(EVENTO_CODEX, f);
     window.addEventListener("focus", f);
     document.addEventListener("visibilitychange", f);
+    window.addEventListener("online", f);
+    window.addEventListener("pageshow", f);
     const timer = window.setInterval(f, 30000);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener(EVENTO_CODEX, f);
       window.removeEventListener("focus", f);
       document.removeEventListener("visibilitychange", f);
+      window.removeEventListener("online", f);
+      window.removeEventListener("pageshow", f);
     };
   }, []);
   useEffect(() => {

@@ -58,9 +58,10 @@ export function useDefinicoes() {
   useEffect(() => {
     const f = () => setVersao(v => v + 1);
     window.addEventListener(EVENTO_CODEX, f);
-    window.addEventListener('focus', f);
-    const timer = window.setInterval(() => { if (document.visibilityState !== 'hidden') f(); }, 30000);
-    return () => { window.clearInterval(timer); window.removeEventListener(EVENTO_CODEX, f); window.removeEventListener('focus', f); };
+    const ao = () => { if (document.visibilityState !== 'hidden') f(); };
+    window.addEventListener('focus', f); document.addEventListener('visibilitychange', ao); window.addEventListener('online', f); window.addEventListener('pageshow', f);
+    const timer = window.setInterval(ao, 30000);
+    return () => { window.clearInterval(timer); window.removeEventListener(EVENTO_CODEX, f); window.removeEventListener('focus', f); document.removeEventListener('visibilitychange', ao); window.removeEventListener('online', f); window.removeEventListener('pageshow', f); };
   }, []);
   useEffect(() => {
     let vivo = true;

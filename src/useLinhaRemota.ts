@@ -8,6 +8,8 @@ export type SyncRemoto = "salvo" | "salvando" | "falha" | "conflito" | "permissa
 export type CargaRemota<T> = { status: "carregando" } | { status: "erro"; mensagem: string } | { status: "pronto"; valor: T };
 type Falha = Extract<ResultadoLinha<unknown>, { ok: false }>;
 
+/** A cada tanto, com a janela visível, o que mudou em outro aparelho aparece sem recarregar (só se não há alteração local pendente). */
+const INTERVALO_DE_LEITURA = 20_000;
 export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoBase = 2000, aoSalvar }: {
   api: ApiLinha<T> | null; campaignId: string | null; vazio: () => T; chaveBackup: string | null; atrasoBase?: number; aoSalvar?: () => void;
 }) {
@@ -111,8 +113,10 @@ export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoB
   }, [camp, api]);
   useEffect(() => {
     const aoVoltar = () => { if (document.visibilityState !== "hidden") void reler(); };
-    document.addEventListener("visibilitychange", aoVoltar); window.addEventListener("focus", aoVoltar);
-    return () => { document.removeEventListener("visibilitychange", aoVoltar); window.removeEventListener("focus", aoVoltar); };
+    // voltar à janela, recuperar a rede, retomar o aplicativo instalado ou simplesmente esperar: outro aparelho pode ter gravado
+    const periodico = window.setInterval(aoVoltar, INTERVALO_DE_LEITURA);
+    document.addEventListener("visibilitychange", aoVoltar); window.addEventListener("focus", aoVoltar); window.addEventListener("online", aoVoltar); window.addEventListener("pageshow", aoVoltar);
+    return () => { window.clearInterval(periodico); document.removeEventListener("visibilitychange", aoVoltar); window.removeEventListener("focus", aoVoltar); window.removeEventListener("online", aoVoltar); window.removeEventListener("pageshow", aoVoltar); };
   }, [reler]);
   useEffect(() => {
     const aoSair = (e: BeforeUnloadEvent) => { if (pendente.current || emVoo.current || syncRef.current === "falha" || syncRef.current === "conflito") { e.preventDefault(); e.returnValue = ""; } };
