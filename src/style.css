@@ -1600,3 +1600,10 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .ficha-recip-topo .ficha-nomes h1 { font-size: 16px; margin: 0; overflow-wrap: anywhere; }
 .ficha-recip-topo .ficha-linha-origem { margin: 0; font-size: 12.5px; color: var(--text-2); }
 .ficha-recip-topo .ficha-retrato-caixa { display: inline-flex; }
+/* ficha de criatura: os indicadores ficam dentro da moldura do cabeçalho (antes pareciam soltos, com a cor da janela) */
+.ficha-jogo.ficha-criatura .ficha-cabecalho { padding: 12px; border-radius: 12px; gap: 12px; }
+.ficha-jogo.ficha-criatura .ficha-cabecalho .dnd-indicador { background: var(--panel); border: 1px solid var(--line); }
+/* abas da ficha de recipiente: o mesmo visual das fichas de personagens e NPCs (largura total, sublinhado, sem cartões) */
+.ficha-recipiente .ficha-subnav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 0; max-width: none; width: 100%; margin: 4px 0 12px; border-bottom: 1px solid var(--line); background: none; box-shadow: none; overflow-x: auto; scrollbar-width: none; }
+.ficha-recipiente .ficha-subnav button { width: 100%; margin: 0; padding: 8px 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none; color: var(--text-2); font: inherit; font-size: 13px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.ficha-recipiente .ficha-subnav button.active { border-bottom-color: var(--accent); color: var(--text); }
