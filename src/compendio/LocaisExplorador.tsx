@@ -109,7 +109,7 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
           <RegistroCompendioPagina key={atual.id} id={atual.id} onOpenContent={onOpenContent}/></>
       : <ConteudoDoLocal key={atual.id} local={atual} caminho={caminho} filhos={filhos.get(atual.id) ?? []} linhas={data.rows} visao={e.visao}
           onVisao={visao => mudar({ visao })} onSelecionar={selecionar} onSobre={() => mudar({ ficha: true })} onOpenContent={onOpenContent} mestre={mestre}/>}
-    {criando && <EditorConhecimento category="location" entry={null} onDone={id => { setCriando(false); data.refresh(); }}/>}
+    {criando && <EditorConhecimento category="location" entry={null} onDone={() => { setCriando(false); data.refresh(); }}/>}
   </Explorador>;
 }
 
