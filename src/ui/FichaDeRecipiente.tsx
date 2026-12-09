@@ -15,16 +15,15 @@ export function FichaDeRecipiente({ nome, imagem, tipo, descricao, campos = [], 
 }) {
   const [aba, setAba] = useState<Aba>(abaInicial);
   const abas: [Aba, string][] = [["identidade", "Identidade"], ["inventario", "Inventário"], ...(notas !== undefined ? [["notas", "Notas"] as [Aba, string]] : [])];
-  return <Modal titulo={nome} onFechar={onFechar} largura={largura} sistema="sistema-dnd" acoes={rodape}>
+  const cabecalho = <div className="ficha-recip-topo">{imagem}<div className="ficha-recip-id"><strong>{nome}</strong><small className="muted">{[tipo, resumo].filter(Boolean).join(" · ")}</small></div><span className="ficha-recip-acoes">{acoes}</span></div>;
+  return <Modal titulo={nome} onFechar={onFechar} largura={largura} sistema="sistema-dnd" acoes={rodape} cabecalho={cabecalho}>
     <div className="ficha-recipiente">
-      <header className="ficha-recip-topo">{imagem}<div className="ficha-recip-id"><p>{tipo}</p>{resumo && <small className="muted">{resumo}</small>}</div><span className="ficha-recip-acoes">{acoes}</span></header>
       <div className="ficha-subnav" role="tablist" aria-label={`Abas de ${nome}`}>
         {abas.map(([id, r]) => <button key={id} type="button" role="tab" id={`rec-aba-${id}`} aria-selected={aba === id} aria-controls={`rec-painel-${id}`} className={aba === id ? "active" : ""} onClick={() => setAba(id)}>{r}</button>)}
       </div>
       <div role="tabpanel" id="rec-painel-identidade" aria-labelledby="rec-aba-identidade" hidden={aba !== "identidade"}>
-        {descricao && <p>{descricao}</p>}
-        <dl className="ficha-recip-campos">{[["Nome", nome] as [string, ReactNode], ["Tipo", tipo] as [string, ReactNode], ...campos].map(([r, v]) => <div key={r}><dt>{r}</dt><dd>{v}</dd></div>)}</dl>
-        {resumo && <p className="muted">Conteúdo: {resumo}</p>}
+        {descricao ? <p>{descricao}</p> : <p className="muted">Sem descrição.</p>}
+        {campos.length > 0 && <dl className="ficha-recip-campos">{campos.map(([r, v]) => <div key={r}><dt>{r}</dt><dd>{v}</dd></div>)}</dl>}
       </div>
       <div role="tabpanel" id="rec-painel-inventario" aria-labelledby="rec-aba-inventario" hidden={aba !== "inventario"}>{inventario}</div>
       {notas !== undefined && <div role="tabpanel" id="rec-painel-notas" aria-labelledby="rec-aba-notas" hidden={aba !== "notas"}><NotasDoMestre texto={notas} onSalvar={onNotas}/></div>}

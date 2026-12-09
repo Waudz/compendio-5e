@@ -1565,3 +1565,29 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .enc-pagina .enc-cabecalho-acoes { flex-wrap: wrap; }
 .enc-pagina .enc-cabecalho-acoes .btn-primary, .enc-pagina .enc-cabecalho-acoes .btn-secondary { white-space: nowrap; }
 .enc-filtros .ficha-filtro-acao button { padding: 6px 10px; font-size: 14px; }
+.dist-moeda-origem { display: grid; gap: 4px; }
+.dist-moeda-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; }
+.dist-moeda-chips span { text-align: center; padding: 6px 8px; border-radius: 8px; background: var(--hover, #8882); font-weight: 600; }
+.dist-moeda-chips [data-moeda="gp"] { color: var(--gold, #e0c070); }
+.dist-moeda-chips [data-moeda="cp"] { color: #d08a5a; }
+.dist-origens { list-style: none; margin: 4px 0 0; padding: 0 0 0 10px; font-size: 12.5px; color: var(--text-2); }
+.dist-origens-botao { padding: 0; font-size: inherit; }
+/* seleção de origens: caixa de largura fixa e motivo numa linha própria */
+.enc-marca-origem { flex: 0 0 22px; width: 22px; justify-content: center; }
+.enc-motivo-origem { order: 5; flex: 1 0 100%; color: var(--text-2); font-size: 12.5px; margin-top: -2px; }
+/* cartões mais baixos: PV em uma linha (texto + barra fina) */
+.enc-pagina li.enc-criatura { gap: 4px 10px; padding: 8px 12px; }
+.enc-pagina .enc-pv .barra-vida { display: flex; align-items: center; gap: 8px; }
+.enc-pagina .enc-pv .barra-vida-texto { flex: 0 0 auto; font-size: 12.5px; white-space: nowrap; }
+.enc-pagina .enc-pv .barra-vida progress { flex: 1 1 auto; height: 6px; margin: 0; }
+.enc-pagina li.enc-criatura > .enc-loot-origem { padding-top: 4px; }
+.modal-topo.com-cabecalho { align-items: center; }
+.modal-topo.com-cabecalho > .ficha-recip-topo { flex: 1; min-width: 0; }
+.ficha-recip-id { display: grid; gap: 2px; }
+.ficha-recip-id strong { font-size: 16px; overflow-wrap: anywhere; }
+.ficha-recip-id small { font-size: 12.5px; }
+.ficha-recipiente .ficha-subnav { margin-top: 0; }
+.loot-rapida { display: inline-flex; gap: 8px; align-items: center; }
+.loot-rapida label { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 4px !important; font-size: 12px; color: var(--text-2); }
+.loot-rapida input { width: 56px !important; min-height: 30px; text-align: center; }
+.loot-config { margin: 0; font-weight: 600; }

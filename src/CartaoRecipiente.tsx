@@ -18,9 +18,9 @@ export function CartaoRecipiente({ nome, tipo, descricao, imagem, icone, imagemN
     <div className="enc-criatura-info">
       <button type="button" className="btn-link criatura-ficha" aria-label={`Consultar ${nome}`} onClick={onConsultar}><strong>{nome}</strong></button>
       <small className="muted">{tipo}</small>
-      {descricao && <small className="muted rec-descricao">{descricao}</small>}
     </div>
     <MenuDeAcoes titulo={nome} rotulo={`Ações de ${nome}`} acoes={acoes}/>
+    {descricao && <small className="muted rec-descricao enc-previa">{descricao}</small>}
     <div className="enc-loot-origem">
       <small className="enc-tesouro-resumo">{resumo}</small>
     </div>

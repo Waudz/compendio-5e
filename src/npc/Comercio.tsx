@@ -154,7 +154,7 @@ function CartaoDeArmazenamento({ d, npc, local, onAbrir, acoes }: { d: Deposito;
   const entrada = useConhecimento().items.find(x => x.id === d.noteId), Icone = d.kind === "estoque" ? Store : Package;
   return <li className="arm-cartao">
     <button type="button" className="arm-cartao-corpo" aria-label={`Abrir ${d.name}`} onClick={onAbrir}>
-      <span className="arm-cartao-imagem">{entrada ? <ImagemRegistro entry={entrada} tamanho={56}/> : <Icone size={26} aria-hidden="true"/>}</span>
+      <span className="arm-cartao-imagem">{entrada ? <ImagemRegistro entry={entrada} tamanho={44}/> : <Icone size={26} aria-hidden="true"/>}</span>
       <span className="arm-cartao-texto">
         <strong>{d.name}</strong>
         {npc && <small>NPC: {npc}</small>}
@@ -171,10 +171,13 @@ function CartaoDeArmazenamento({ d, npc, local, onAbrir, acoes }: { d: Deposito;
 export function FichaDoDeposito({ armz, d, onFechar, rodape, titulo }: { armz: Armazenamentos; d: Deposito; onFechar: () => void; rodape?: ReactNode; titulo?: string }) {
   const itens = useConhecimento().items, dono = itens.find(x => x.id === d.noteId), npc = dono?.title, local = itens.find(x => x.id === d.locationId)?.title;
   const tipo = d.kind === "estoque" ? "Comércio" : d.kind === "inventario_local" ? "Inventário do local" : "Recipiente";
-  return <FichaDeRecipiente nome={titulo ?? d.name} tipo={tipo} resumo={contar(d)} largura={940}
-    imagem={dono ? <ImagemRegistro entry={dono} tamanho={56}/> : <RetratoQuadrado icone={Package} tamanho={56}/>}
+  const [editando, setEditando] = useState(false);
+  return <><FichaDeRecipiente nome={titulo ?? d.name} tipo={tipo} resumo={contar(d)} largura={940}
+    acoes={d.kind !== "inventario_local" ? <button type="button" className="icon" aria-label={`Editar ${d.name}`} title="Editar" onClick={() => setEditando(true)}><Pencil size={15} aria-hidden="true"/></button> : undefined}
+    imagem={dono ? <ImagemRegistro entry={dono} tamanho={44}/> : <RetratoQuadrado icone={Package} tamanho={44}/>}
     campos={[...(npc ? [["NPC responsável", npc] as [string, ReactNode]] : []), ...(local ? [["Local", local] as [string, ReactNode]] : [])]}
-    inventario={<ConteudoDoArmazenamento armz={armz} d={d} emJanela onFechar={onFechar}/>} onFechar={onFechar} rodape={rodape}/>;
+    inventario={<ConteudoDoArmazenamento armz={armz} d={d} emJanela onFechar={onFechar}/>} onFechar={onFechar} rodape={rodape}/>
+    {editando && <JanelaDoArmazenamento armz={armz} d={d} finalidade={d.kind as "estoque" | "deposito"} onFechar={() => setEditando(false)}/>}</>;
 }
 
 export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz: Armazenamentos; d: Deposito; emJanela?: boolean; onFechar?: () => void }) {

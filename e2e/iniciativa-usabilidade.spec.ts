@@ -50,7 +50,7 @@ test('loot de criatura e baú aparece sem expandir; escolha abre janela contextu
  await novo.getByRole('button', { name: 'Salvar', exact: true }).click();
  const bau = enc.getByRole('listitem', { name: 'Recipiente Baú dourado', exact: true });
  await expect(bau.getByText(/Abrir CD 15/)).toBeVisible();
- await expect(bau.getByText(/25 peças de ouro/)).toBeVisible();
+ await expect(bau.getByText(/25 PO/)).toBeVisible();
  await expectNoHorizontalOverflow(page);
  await page.screenshot({ path: info.outputPath('loot-visivel.png'), fullPage: true });
 });
@@ -73,7 +73,8 @@ test('faixa fixa cobre as bordas e usa controles compactos em meia tela', async 
  await expect.poll(async () => {
    return faixa.evaluate(el => {
      const r = el.getBoundingClientRect(), pai = el.parentElement!.getBoundingClientRect();
-     const ponta = document.elementFromPoint(r.left + 2, r.top + Math.min(20, r.height / 2));
+     // a faixa gruda acima da borda visível (top negativo): a sondagem vale no trecho visível dela, não na parte rolada para fora
+     const ponta = document.elementFromPoint(r.left + 2, Math.max(r.top, pai.top) + Math.min(20, r.height / 2));
      return { cobertura: r.top <= pai.top + 1 && r.left <= pai.left + 1 && r.right >= pai.left + el.parentElement!.clientWidth - 2, opaca: ponta === el || el.contains(ponta), compacto: Array.from(el.querySelectorAll('.ini-turno-icone')).every(b => b.getBoundingClientRect().width <= 38) && el.querySelectorAll('.ini-turno-icone').length === 2 };
    });
  }).toEqual({ cobertura: true, opaca: true, compacto: true });

@@ -42,7 +42,7 @@ const inteiro = (t: string) => (/^-?\d{1,3}$/.test(t.trim()) ? Number(t) : undef
 /** "4 tipos de itens · 7 unidades · 12 PO": o que a criatura carrega, sem listar nome por nome. */
 export function resumoCompacto(itens: { quantidade: number; moeda?: ItemLoot["moeda"]; nome: string; id: string }[]) {
   const objetos = itens.filter(i => !i.moeda), moedas = itens.filter(i => i.moeda);
-  const partes = [objetos.length ? `${objetos.length} ${objetos.length === 1 ? "tipo de item" : "tipos de itens"} · ${objetos.reduce((s, i) => s + i.quantidade, 0)} un.` : "", ...moedas.map(m => textoLoot(m))].filter(Boolean);
+  const partes = [objetos.length ? `${objetos.length} ${objetos.length === 1 ? "tipo de item" : "tipos de itens"} · ${objetos.reduce((s, i) => s + i.quantidade, 0)} un.` : "", ...(["gp", "sp", "cp"] as const).flatMap(k => moedas.filter(m => m.moeda === k).map(m => `${m.quantidade} ${({ gp: "PO", sp: "PP", cp: "PC" })[k]}`))].filter(Boolean);
   return partes.join(" · ") || "Sem tesouro";
 }
 const origemDe = (p: ParticipanteEncontro) => (p.ref?.tipo === "monstro" ? "Bestiário" : p.ref ? "Ficha própria" : "Avulsa");
@@ -214,7 +214,11 @@ const Valores = ({ pv, ca, tesouro }: { pv?: string; ca?: number; tesouro?: numb
 /** Clique no corpo do cartão (fora de botões, campos e menus). */
 const noCorpo = (fazer: () => void) => (e: MouseEvent<HTMLElement>) => { if (!(e.target as HTMLElement).closest("button, a, input, label, select, summary, .enc-loot-origem, .retrato-abrir, [role=menu]") && e.currentTarget.contains(e.target as Node)) fazer(); };
 
-function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo, coleta }: { coleta?: Coleta; enc: Encontro; p: ParticipanteEncontro; marcada: boolean; selecionando: boolean; onMarcar: () => void; salvar: Salvar; abrirDialogo: (d: NonNullable<Dialogo>) => void }) {
+/** Encontros antigos têm a primeira criatura repetida sem número: ela aparece como "Nome 1" (o nome gravado não muda, e nomes personalizados ficam como estão). */
+const nomeExibido = (enc: Encontro, p: ParticipanteEncontro) => (p.ref?.tipo === "monstro" && !/ d+$/.test(p.nome) && enc.participantes.some(q => q.id !== p.id && q.ref?.tipo === "monstro" && q.nome.startsWith(p.nome + " ") && /^d+$/.test(q.nome.slice(p.nome.length + 1))) ? `${p.nome} 1` : p.nome);
+
+function Cartao({ enc, p: pBruto, marcada, selecionando, onMarcar, salvar, abrirDialogo, coleta }: { coleta?: Coleta; enc: Encontro; p: ParticipanteEncontro; marcada: boolean; selecionando: boolean; onMarcar: () => void; salvar: Salvar; abrirDialogo: (d: NonNullable<Dialogo>) => void }) {
+  const p = { ...pBruto, nome: nomeExibido(enc, pBruto) };
   const nav = useAbrirEmAba(), unico = !!p.ref && p.ref.tipo !== "monstro", [confirmarRemocao, pedirRemocao] = useConfirmar();
   const instancias = enc.atual?.criaturas.filter(c => c.participanteId === p.id) ?? [], noCombate = instancias.some(c => c.noCombate), derrotada = instancias.length > 0 && instancias.every(c => c.situacao === "derrotada");
   const ficha = p.ref ? { kind: p.ref.tipo === "personagem" ? "ficha" as const : p.ref.tipo === "npc" ? "npc" as const : "monstro" as const, ref: p.ref.id, title: p.nome } : null;

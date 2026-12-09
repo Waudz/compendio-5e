@@ -85,7 +85,7 @@ export function ListaDeRecipientes({ enc, salvar, criando, onCriado, vinculados,
           { rotulo: "Remover", icone: Trash2, perigo: true, separa: true, acao: () => pedir({ titulo: "Remover recipiente", texto: `Remover o recipiente "${r.nome}" e os itens configurados nele? O que já foi distribuído continua registrado.`, acao: "Remover", perigo: true, fazer: () => gravar(lista.filter(x => x.id !== r.id)) }) },
         ]}/>; })}{vinculados}</ul>
     {visto && <FichaDeRecipiente nome={visto.nome} tipo={ROTULO_RECIPIENTE[visto.tipo ?? "bau"]} descricao={visto.descricao} resumo={resumoCompacto(visto.itens)}
-      imagem={<RetratoQuadrado src={visto.imagem} icone={ICONE[visto.tipo ?? "bau"]} tamanho={56} ampliar={visto.nome}/>}
+      imagem={<RetratoQuadrado src={visto.imagem} icone={ICONE[visto.tipo ?? "bau"]} tamanho={44} ampliar={visto.nome}/>}
       campos={[...(cdsDoRecipiente(visto) ? [["Descoberta e abertura", cdsDoRecipiente(visto)] as [string, ReactNode]] : []), ["Origem", "Preparado neste encontro"]]}
       inventario={<><InventarioPreparado r={visto}/>{!distribuir && enc.atual && <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} semTitulo filtro={l => l.origem.tipo === "recipiente" && l.origem.recipienteId === visto.id}/>}</>}
       notas={visto.notas ?? ""} onNotas={texto => gravar(lista.map(x => { if (x.id !== visto.id) return x; const { notas: _n, ...resto } = x; void _n; return texto ? { ...resto, notas: texto } : resto; }))}

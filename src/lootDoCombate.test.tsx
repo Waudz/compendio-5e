@@ -28,6 +28,7 @@ import { EncontroPagina } from "./EncontroPagina";
 import { marcarEnviado, sincronizarComCombate } from "./estadoEncontro";
 import { alterarPv, combateVazio, enviarParaCombate } from "./combate";
 import { LootDoCombate } from "./LootEncontro";
+import { JanelaDistribuicao } from "./itens/Distribuicao";
 import type { Encontro } from "./combate";
 import type { LinhaLoot } from "./loot";
 
@@ -72,8 +73,8 @@ describe("loot na Iniciativa", () => {
     fireEvent.change(j.getByLabelText("Destinatário de Carta lacrada"), { target: { value: "darius" } });
     fireEvent.change(j.getByLabelText("Destinatário geral"), { target: { value: "lydia" } });   // define para todos...
     fireEvent.change(j.getByLabelText("Destinatário de Carta lacrada"), { target: { value: "darius" } });   // ...e o ajuste individual vale depois
-    expect(j.getByText(/15 PO para cada personagem/)).toBeTruthy();
-    expect(j.getByText(/0 PO permanecem no tesouro/)).toBeTruthy();
+    expect(j.getByText(/Cada personagem: 15 PO/)).toBeTruthy();
+    expect(j.getByText(/Nada permanece na origem/)).toBeTruthy();
     await waitFor(() => expect(confirmar.disabled).toBe(false));
     fireEvent.click(confirmar);
     await waitFor(() => expect(distribuirLote).toHaveBeenCalledTimes(1));
@@ -100,7 +101,7 @@ describe("loot na Iniciativa", () => {
     fireEvent.change(j.getAllByLabelText("Destinatário de Tocha")[1], { target: { value: "lydia" } });
     fireEvent.click(j.getByLabelText(/Dividir igualmente/)); fireEvent.click(j.getByLabelText(/Dividir igualmente/));
     fireEvent.click(j.getByLabelText("Lydia"));   // só Darius recebe moedas
-    expect(j.getByText(/30 PO permanecem|0 PO permanecem/)).toBeTruthy();
+    expect(j.getByText(/Nada permanece na origem|Permanecem na origem/)).toBeTruthy();
     await waitFor(() => expect((j.getByRole("button", { name: "Confirmar distribuição" }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(j.getByRole("button", { name: "Confirmar distribuição" }));
     await waitFor(() => expect(distribuirLote).toHaveBeenCalledTimes(1));
@@ -221,7 +222,7 @@ it("registra 18 e 16 em um lote e abre a distribuição apenas das instâncias d
   expect(screen.queryByRole("button", { name: /Obter materiais/ })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Distribuir tesouro das selecionadas" }));
   const distribuir = within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));
-  expect(distribuir.getAllByRole("row", { name: /2 disponíveis/ })).toHaveLength(5);
+  expect(distribuir.getAllByRole("row", { name: /4 disponíveis/ })).toHaveLength(2);   // as duas criaturas derrotadas têm os mesmos materiais: quatro linhas viram duas
   expect(distribuir.queryByText(/Glândula|Aranha 3|Aranha 4/)).toBeNull();
 });
 
@@ -242,4 +243,32 @@ it("Iniciativa: 'Distribuir tudo' leva tesouro geral e recipiente numa só opera
   const moedas = entradas.filter(e => e.origemPersistente?.moeda === "gp");
   expect(moedas.reduce((n, e) => n + e.quantidade, 0)).toBeLessThanOrEqual(4);   // nunca cria moedas
   expect(new Set(entradas.map(e => e.operacao)).size).toBe(entradas.length);   // uma operação idempotente por entrega
+});
+
+describe("distribuição coletiva de várias origens", () => {
+  const de = (id: string, criatura: string, extra: Partial<LinhaLoot>) => linha(id, { origem: { tipo: "criatura", criaturaId: criatura }, ...extra });
+  const linhas = [de("t1", "c1", { itemId: "torch", quantidade: 2 }), de("t2", "c2", { itemId: "torch", quantidade: 2 }), de("a1", "c1", { itemId: "abacus", quantidade: 1 }),
+    de("r1", "c1", { itemId: "ring-of-protection" }), de("r2", "c2", { itemId: "ring-of-protection", baseItemId: "outro" })];
+  const nomes: Record<string, string> = { c1: "Aranha 1", c2: "Aranha 2" };
+  const abrir = () => { render(<JanelaDistribuicao encontroId="e" linhas={linhas} nomeDe={l => l.nome} origemDe={l => nomes[(l.origem as { criaturaId: string }).criaturaId]} subtitulo="Ninho" coleta={coleta} onFechar={() => {}} onConcluido={() => {}}/>); return within(screen.getByRole("dialog", { name: "Distribuir tesouro" })); };
+  it("agrupa equivalentes (soma e origens), separa exemplares diferentes e permite desagrupar", () => {
+    const j = abrir();
+    expect(j.getAllByRole("row").length).toBe(1 + 4);   // cabeçalho + (tochas juntas, ábaco, anel, anel com outra base)
+    expect(j.getByText(/4 disponíveis/)).toBeTruthy(); expect(j.getByText(/2 origens/)).toBeTruthy();
+    fireEvent.click(j.getByRole("button", { name: /2 origens/ }));
+    expect(j.getByText("Aranha 1: 2 unidades")).toBeTruthy();
+    fireEvent.click(j.getByLabelText("Agrupar itens idênticos"));
+    expect(j.getAllByRole("row").length).toBe(1 + 5);
+  });
+  it("confirma só o que tem destinatário e consome as origens em ordem", async () => {
+    const j = abrir();
+    expect((j.getByRole("button", { name: "Confirmar distribuição" }) as HTMLButtonElement).disabled).toBe(true);   // ninguém escolhido ainda
+    fireEvent.change(j.getAllByRole("combobox", { name: /^Destinatário de / })[0], { target: { value: "darius" } });
+    fireEvent.change(j.getAllByRole("spinbutton", { name: /Quantidade de/ })[0], { target: { value: "3" } });
+    await waitFor(() => expect((j.getByRole("button", { name: "Confirmar distribuição" }) as HTMLButtonElement).disabled).toBe(false));   // os demais itens ficam na origem
+    fireEvent.click(j.getByRole("button", { name: "Confirmar distribuição" }));
+    await waitFor(() => expect(distribuirLote).toHaveBeenCalledTimes(1));
+    const e = (distribuirLote.mock.calls[0][1] as { entradas: { linhaId: string; destino: string; quantidade: number }[] }).entradas;
+    expect(e.map(x => [x.linhaId, x.destino, x.quantidade])).toEqual([["t1", "darius", 2], ["t2", "darius", 1]]);
+  });
 });
