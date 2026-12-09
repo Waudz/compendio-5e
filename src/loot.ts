@@ -17,7 +17,7 @@ export const TIPOS_DE_RECIPIENTE = ["bau", "armario", "cofre", "saco", "barril",
 export type TipoDeRecipiente = (typeof TIPOS_DE_RECIPIENTE)[number];
 export const ROTULO_RECIPIENTE: Record<TipoDeRecipiente, string> = { bau: "Baú", armario: "Armário", cofre: "Cofre", saco: "Saco", barril: "Barril", caixa: "Caixa", cadaver: "Cadáver", outro: "Outro" };
 /** As CDs são só referência do mestre durante a exploração: nada é rolado nem bloqueado. */
-export type Recipiente = { id: string; nome: string; descricao?: string; itens: ItemLoot[]; tipo?: TipoDeRecipiente; cdDescobrir?: number; cdAbrir?: number };
+export type Recipiente = { id: string; nome: string; descricao?: string; itens: ItemLoot[]; tipo?: TipoDeRecipiente; cdDescobrir?: number; cdAbrir?: number; /** Imagem própria (mesmo sistema do retrato: `storage:` ou endereço, com enquadramento). Sem ela, o ícone do tipo. */ imagem?: string };
 export const cdValida = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 1 && v <= 40;
 /** "3 itens · 50 PO", ou vazio quando não há nada. */
 export function resumoDoTesouro(itens: readonly ItemLoot[]): string {
@@ -122,7 +122,7 @@ export function lerRecipientes(v: unknown): Recipiente[] | undefined {
     if (!obj(x) || typeof x.id !== "string" || !x.id || typeof x.nome !== "string" || !x.nome.trim()) throw new Error("recipiente inválido");
     const d = typeof x.descricao === "string" && x.descricao.trim() ? x.descricao.trim().slice(0, 300) : undefined;
     const tipo = TIPOS_DE_RECIPIENTE.find(t => t === x.tipo);
-    return { id: x.id, nome: x.nome.trim().slice(0, 60), ...(d ? { descricao: d } : {}), itens: lerItensLoot(x.itens ?? []) ?? [], ...(tipo ? { tipo } : {}), ...(cdValida(x.cdDescobrir) ? { cdDescobrir: x.cdDescobrir } : {}), ...(cdValida(x.cdAbrir) ? { cdAbrir: x.cdAbrir } : {}) };
+    return { id: x.id, nome: x.nome.trim().slice(0, 60), ...(d ? { descricao: d } : {}), itens: lerItensLoot(x.itens ?? []) ?? [], ...(tipo ? { tipo } : {}), ...(typeof x.imagem === "string" && x.imagem.length <= 600 && (x.imagem.startsWith("storage:") || x.imagem.startsWith("https:")) ? { imagem: x.imagem } : {}), ...(cdValida(x.cdDescobrir) ? { cdDescobrir: x.cdDescobrir } : {}), ...(cdValida(x.cdAbrir) ? { cdAbrir: x.cdAbrir } : {}) };
   });
   if (new Set(r.map(x => x.id)).size !== r.length) throw new Error("recipientes repetidos");
   return r;

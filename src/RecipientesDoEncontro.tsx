@@ -8,6 +8,9 @@ import { ImagemDoTesouro } from "./itens/ImagemDoExemplar";
 import { resumoDoTesouro, textoLoot, ROTULO_RECIPIENTE, semDescobertas, TIPOS_DE_RECIPIENTE, type Recipiente, type TipoDeRecipiente } from "./loot";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import { Modal } from "./ui/Modal";
+import { CampoRetrato } from "./criador/CampoRetrato";
+import { RetratoQuadrado } from "./RetratoCombate";
+import { useCampaigns } from "./CampaignsContext";
 import { RodapeFormulario } from "./ui/RodapeFormulario";
 
 const ICONE: Record<TipoDeRecipiente, LucideIcon> = { bau: Box, armario: Archive, cofre: Vault, saco: ShoppingBag, barril: Cylinder, caixa: Package, cadaver: Skull, outro: Package };
@@ -17,16 +20,17 @@ function Janela({ inicial, novo, onSalvar, onFechar }: { inicial: Recipiente; no
   const [r, setR] = useState(inicial), [descobrir, setDescobrir] = useState(inicial.cdDescobrir ? String(inicial.cdDescobrir) : ""), [abrir, setAbrir] = useState(inicial.cdAbrir ? String(inicial.cdAbrir) : "");
   const cd = (t: string) => { const n = Number(t); return !t.trim() ? undefined : Number.isSafeInteger(n) && n >= 1 && n <= 40 ? n : null; };
   const d = cd(descobrir), a = cd(abrir), ok = !!r.nome.trim() && d !== null && a !== null;
-  const Icone = ICONE[r.tipo ?? "bau"];
+  const Icone = ICONE[r.tipo ?? "bau"], campanha = useCampaigns().active?.campaign.id;
   const salvar = () => { if (!ok) return; const { cdDescobrir: _d, cdAbrir: _a, descricao, ...resto } = r; void _d; void _a;
     onSalvar({ ...resto, nome: r.nome.trim(), ...(descricao?.trim() ? { descricao: descricao.trim() } : {}), ...(d ? { cdDescobrir: d } : {}), ...(a ? { cdAbrir: a } : {}) }); };
   return <Modal titulo={novo ? "Novo recipiente" : "Editar recipiente"} onFechar={onFechar} sistema="sistema-dnd" largura={600}>
     <div className="rec-form">
-      <span className="rec-icone" aria-hidden="true"><Icone size={22}/></span>
+      <span className="rec-icone" aria-hidden="true"><RetratoQuadrado src={r.imagem} icone={Icone} tamanho={48}/></span>
       <label>Nome<input value={r.nome} maxLength={60} autoFocus={novo} onChange={e => setR({ ...r, nome: e.target.value })}/></label>
       <label>Tipo<select value={r.tipo ?? "bau"} onChange={e => setR({ ...r, tipo: e.target.value as TipoDeRecipiente })}>{TIPOS_DE_RECIPIENTE.map(t => <option key={t} value={t}>{ROTULO_RECIPIENTE[t]}</option>)}</select></label>
       <label>CD para descobrir<input inputMode="numeric" placeholder="Opcional" value={descobrir} onChange={e => setDescobrir(e.target.value)}/></label>
       <label>CD para abrir<input inputMode="numeric" placeholder="Opcional" value={abrir} onChange={e => setAbrir(e.target.value)}/></label>
+      {campanha && <div className="rec-largo"><CampoRetrato rotulo="Imagem do recipiente" valor={r.imagem ?? ""} campaignId={campanha} onChange={v => setR(x => { const { imagem: _i, ...resto } = x; void _i; return v ? { ...resto, imagem: v } : resto; })}/></div>}
       <label className="rec-largo">Descrição (opcional)<textarea rows={2} maxLength={300} value={r.descricao ?? ""} onChange={e => setR({ ...r, descricao: e.target.value })}/></label>
     </div>
     {(d === null || a === null) && <p role="alert" className="muted">As CDs vão de 1 a 40.</p>}
@@ -46,7 +50,7 @@ export function ListaDeRecipientes({ enc, salvar, criando, onCriado }: { enc: En
     <ul className="rec-lista">{lista.map(r => { const Icone = ICONE[r.tipo ?? "bau"], cds = cdsDoRecipiente(r);
       return <li key={r.id} aria-label={`Recipiente ${r.nome}`}>
         <button type="button" className="rec-abrir" aria-label={`Consultar ${r.nome}`} onClick={() => setVendo(r.id)}>
-          <span className="rec-icone" aria-hidden="true"><Icone size={20}/></span>
+          <span className="rec-icone" aria-hidden="true"><RetratoQuadrado src={r.imagem} icone={Icone} tamanho={44}/></span>
           <span className="rec-texto"><strong>{r.nome}</strong><small>{ROTULO_RECIPIENTE[r.tipo ?? "bau"]}</small>{cds && <small>{cds}</small>}{r.descricao && <small className="rec-descricao">{r.descricao}</small>}</span>
           <small className="rec-resumo">{resumoDoTesouro(r.itens)}</small>
         </button>
@@ -58,7 +62,7 @@ export function ListaDeRecipientes({ enc, salvar, criando, onCriado }: { enc: En
         ]}/>
       </li>; })}</ul>
     {visto && <Modal titulo={visto.nome} onFechar={() => setVendo(undefined)} largura={720} acoes={<button type="button" className="btn-secondary" onClick={() => { setVendo(undefined); setEditando(visto.id); }}><Pencil size={14} aria-hidden="true"/> Editar</button>}>
-      <p className="muted">{[ROTULO_RECIPIENTE[visto.tipo ?? "bau"], cdsDoRecipiente(visto)].filter(Boolean).join(" · ")}</p>
+      <div className="rec-form"><RetratoQuadrado src={visto.imagem} icone={ICONE[visto.tipo ?? "bau"]} tamanho={72} ampliar={visto.nome}/><p className="muted">{[ROTULO_RECIPIENTE[visto.tipo ?? "bau"], cdsDoRecipiente(visto)].filter(Boolean).join(" · ")}</p></div>
       {visto.descricao && <p>{visto.descricao}</p>}
       {visto.itens.some(i => i.moeda) && <section aria-label="Moedas"><h4>Moedas</h4><p className="rec-moedas">{visto.itens.filter(i => i.moeda).map(i => textoLoot(i)).join(" · ")}</p></section>}
       <section aria-label="Inventário"><h4>Inventário · {visto.itens.filter(i => !i.moeda).length} {visto.itens.filter(i => !i.moeda).length === 1 ? "registro" : "registros"}</h4>

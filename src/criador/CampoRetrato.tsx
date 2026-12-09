@@ -13,7 +13,7 @@ import { SeletorRetrato } from "../ui/SeletorRetrato";
 const PREVIAS = [96, 56, 36];
 const NOTA = "A imagem original é preservada: você pode refazer o enquadramento depois.";
 
-export function CampoRetrato({ valor, campaignId, onChange }: { valor: string; campaignId: string; onChange: (v: string) => void }) {
+export function CampoRetrato({ valor, campaignId, onChange, rotulo = "Retrato do personagem" }: { rotulo?: string; valor: string; campaignId: string; onChange: (v: string) => void }) {
   const capa = useCapa();
   const [arquivo, setArquivo] = useState<File | null>(null), [urlArquivo, setUrlArquivo] = useState<string | null>(null), [ajustando, setAjustando] = useState(false);
   const [enviando, setEnviando] = useState(false), [erro, setErro] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export function CampoRetrato({ valor, campaignId, onChange }: { valor: string; c
     onChange(juntar(`storage:${r.data}`, e)); setArquivo(null);
   };
   const endereco = valor.startsWith("storage:") ? "" : separar(valor).base;
-  return <div className="campo-retrato" role="group" aria-label="Retrato do personagem">
+  return <div className="campo-retrato" role="group" aria-label={rotulo}>
     <SeletorRetrato rotulo="Retrato" rotuloDoArquivo="Arquivo do retrato" accept={CAPA_TIPOS.join(",")} desabilitado={!capa} temImagem={!!valor}
       imagem={<RetratoQuadrado tipo="personagem" tamanho={160} src={retratoValido(valor) ? valor : null}/>} onArquivo={escolher}
       onEnquadrar={retratoValido(valor) && enderecoAtual ? () => { setErro(null); setAjustando(true); } : undefined}
