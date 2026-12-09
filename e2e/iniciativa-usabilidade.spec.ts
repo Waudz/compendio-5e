@@ -49,8 +49,8 @@ test('loot de criatura e baú aparece sem expandir; escolha abre janela contextu
  await dialogo.getByRole('button', { name: 'Incluir moeda', exact: true }).click(); await dialogo.getByRole('button', { name: 'Concluir seleção', exact: true }).click();
  await novo.getByRole('button', { name: 'Salvar', exact: true }).click();
  const bau = enc.getByRole('listitem', { name: 'Recipiente Baú dourado', exact: true });
- await expect(bau.getByText('Abrir CD 15', { exact: true })).toBeVisible();
- await expect(bau.getByText('25 PO', { exact: true })).toBeVisible();
+ await expect(bau.getByText(/Abrir CD 15/)).toBeVisible();
+ await expect(bau.getByText(/25 peças de ouro/)).toBeVisible();
  await expectNoHorizontalOverflow(page);
  await page.screenshot({ path: info.outputPath('loot-visivel.png'), fullPage: true });
 });

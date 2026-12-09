@@ -165,7 +165,7 @@ test('cria e reabre um recipiente persistente sem exigir local cadastrado', asyn
   const criacao = page.getByRole('dialog', { name: 'Novo recipiente', exact: true });
   await criacao.getByLabel('Nome', { exact: true }).fill('Caixa do acampamento');
   await criacao.getByRole('button', { name: 'Salvar', exact: true }).click();
-  await encontro.getByRole('button', { name: 'Abrir inventário de Caixa do acampamento', exact: true }).click();
+  await encontro.getByRole('button', { name: 'Consultar Caixa do acampamento', exact: true }).click();
   const caixa = page.getByRole('dialog', { name: 'Caixa do acampamento', exact: true });
   const ouro = caixa.locator('input[data-moeda=gp]');
   await ouro.fill('12');
@@ -178,8 +178,8 @@ test('cria e reabre um recipiente persistente sem exigir local cadastrado', asyn
   await navigate(page, 'Encontros');
   await page.getByRole('button', { name: 'Abrir encontro Acampamento sem local' }).click();
   // a seção já abre sozinha quando o encontro tem recipientes
-  await expect(encontro.getByRole('button', { name: 'Abrir inventário de Caixa do acampamento' })).toBeVisible();
-  await encontro.getByRole('button', { name: 'Abrir inventário de Caixa do acampamento' }).click();
+  await expect(encontro.getByRole('button', { name: 'Consultar Caixa do acampamento' })).toBeVisible();
+  await encontro.getByRole('button', { name: 'Consultar Caixa do acampamento' }).click();
   await expect(ouro).toHaveValue('12');
 });
 

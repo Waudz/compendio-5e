@@ -283,6 +283,36 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       for (const e of entradas.slice(1)) { versao = ultima.encounterVersion; ultima = await api.coletarDoDeposito!(cid, id, e.item ? { item: e.item } : { moeda: e.moeda }, e.quantidade, e.operacao, { ...encontro, versao, nome: e.nome }); }
       return ultima;
     },
+    // distribuição por origens (0043) simulada: tira do recipiente persistente e marca a linha; a entrega a fichas é do servidor real
+    distribuirRecipientes: async () => true,
+    inventarioDeLocalEmEncontros: async () => true,
+    distribuirOrigens: async (cid, p) => {
+      check(); scope(cid);
+      if (!encontros) throw Error("Este encontro não está salvo na campanha. Nada foi movido.");
+      const linha = await encontros.carregar(cid);
+      if (!linha.ok) throw Error(linha.mensagem);
+      if (linha.data.versao !== p.versao) throw Error("Os encontros mudaram em outra sessão. Nada foi movido; recarregue e distribua de novo.");
+      const enc = linha.data.valor.find((e) => e.id === p.encontroId);
+      if (!enc?.atual) throw Error("Este encontro ainda não tem estado atual. Nada foi movido.");
+      let loot = [...(enc.atual.loot ?? [])];
+      const dep = new Map(depositosDemo().map((d) => [d.id, { ...d, items: [...d.items], coins: { ...d.coins } as Record<string, number> }]));
+      for (const e of p.entradas) {
+        const o = e.origemPersistente;
+        if (o) {
+          const d = dep.get(o.id); if (!d) throw Error("Este armazenamento não existe mais.");
+          if (o.item) { const i = d.items.find((x) => x.id === o.item); if (!i || i.quantity < e.quantidade) throw Error("O item mudou. Nada foi movido."); d.items = d.items.flatMap((x) => (x.id !== i.id ? [x] : x.quantity > e.quantidade ? [{ ...x, quantity: x.quantity - e.quantidade }] : [])); }
+          else { if ((d.coins[o.moeda!] ?? 0) < e.quantidade) throw Error("Moedas insuficientes. Nada foi movido."); d.coins[o.moeda!] -= e.quantidade; }
+          loot = [...loot, { id: `s:${o.id}|${e.operacao}`, lootId: e.operacao, origem: { tipo: "recompensa", armazenamentoId: o.id, nome: d.name }, nome: o.nome, quantidade: e.quantidade, coletada: e.quantidade, distribuida: e.quantidade, entregue: e.quantidade, encontrado: true, ...(o.moeda ? { moeda: o.moeda } : {}) } as never];
+        } else {
+          const l = loot.find((x) => x.id === e.linhaId); if (!l || e.quantidade > l.quantidade - l.distribuida) throw Error("Não há mais essa quantidade neste loot. Nada foi movido.");
+          loot = loot.map((x) => (x.id === l.id ? { ...x, encontrado: true, coletada: Math.max(x.coletada, x.distribuida + e.quantidade), distribuida: x.distribuida + e.quantidade, entregue: (x.entregue ?? 0) + e.quantidade } : x));
+        }
+      }
+      const salvo = await encontros.salvar(cid, linha.data.valor.map((x) => (x.id === p.encontroId ? { ...x, atual: { ...x.atual!, loot } } : x)), p.versao);
+      if (!salvo.ok) throw Error(salvo.mensagem);
+      store(key + ":depositos", depositosDemo().map((d) => { const n = dep.get(d.id)!; return { ...n, version: d.version + 1, prices: Object.fromEntries(Object.entries(d.prices).filter(([k]) => n.items.some((i) => i.id === k))) }; }));
+      return { encounterVersion: salvo.data.versao };
+    },
     inventarioNpc: async()=>true,
     lerInventarioNpc: async (cid, noteId) => { check(); scope(cid); return lerInv(noteId); },
     salvarInventarioNpc: async (cid, noteId, version, items, coins) => {

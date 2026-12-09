@@ -140,7 +140,7 @@ describe("tela: loot e recipientes", () => {
     const novo = within(screen.getByRole("dialog", { name: "Novo recipiente" }));
     fireEvent.change(novo.getByLabelText("Nome"), { target: { value: "Baú" } }); fireEvent.change(novo.getByLabelText("CD para abrir"), { target: { value: "15" } }); fireEvent.click(novo.getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(lido().recipientes).toMatchObject([{ nome: "Baú", tipo: "bau", cdAbrir: 15 }]));
-    expect(within(pagina).getByText("Abrir CD 15")).toBeTruthy();
+    expect(within(pagina).getByText(/Abrir CD 15/)).toBeTruthy();
     fireEvent.click(within(pagina).getByRole("button", { name: "Consultar Baú" }));
     fireEvent.click(within(screen.getByRole("dialog", { name: "Baú" })).getByRole("button", { name: "Editar" }));
     const edicao = within(screen.getByRole("dialog", { name: "Editar recipiente" }));
@@ -171,7 +171,8 @@ describe("tela: loot e recipientes", () => {
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
     const lido = () => lerEncontros(localStorage.getItem(chaveEncontros("u1", "c1")))[0];
     expect(within(pagina).queryByText("Andamento do tesouro")).toBeNull();
-    const bau = within(within(pagina).getByRole("region", { name: "Tesouro de Baú trancado" }));
+    fireEvent.click(within(pagina).getByRole("button", { name: "Consultar Baú trancado" }));
+    const bau = within(screen.getByRole("dialog", { name: "Baú trancado" }));
     expect(bau.queryByRole("button", { name: /Coletar|Marcar encontrado/ })).toBeNull();   // não há coleta manual
     fireEvent.change(bau.getAllByLabelText("Quantidade a mover de Poção de cura")[0], { target: { value: "1" } });
     fireEvent.click(bau.getByRole("button", { name: "Distribuir Poção de cura" })); await waitFor(() => expect(linha(lido(), "r:r1|b1")).toMatchObject({ coletada: 1, distribuida: 1 }));

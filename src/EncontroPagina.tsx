@@ -6,10 +6,11 @@ import { definirDescricao, renomearEncontro, type Encontro } from "./combate";
 import { ROTULO_ESTADO, avisoEntregas, concluirEncontro, estadoDe, iniciarSemCombate, normalizarLoot, pendencias, podeRestaurar, reabrirEncontro, restaurarOriginal } from "./estadoEncontro";
 import { AndamentoLoot } from "./LootEncontro";
 import { MarcaDeOrigem } from "./MarcaDeOrigem";
-import { chaveDaOrigem, nomeDaOrigem, OrigensContext } from "./tesouroDoEncontro";
+import { chaveDaOrigem, DistribuirContext, nomeDaOrigem, OrigensContext } from "./tesouroDoEncontro";
+import { useDistribuicaoDoEncontro } from "./DistribuicaoDoEncontro";
 import { useEntregaDeLoot } from "./compendio/lootDeDescobertas";
 import { JanelaDistribuicao } from "./itens/Distribuicao";
-import { restante, podeDistribuirLoot, resumoDoTesouro, ROTULO_MOEDA } from "./loot";
+import { restante, resumoDoTesouro, ROTULO_MOEDA } from "./loot";
 import { ListaDeRecipientes } from "./RecipientesDoEncontro";
 import { AdicionarRecipienteAoEncontro, RecipientesNoEncontro, useRecipientesVinculados } from "./RecipientesNoEncontro";
 import { CriaturasEncontro, EnviarAIniciativa } from "./CriaturasEncontro";
@@ -56,7 +57,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
     return novas;
   });
   const sairDaSelecao = () => { setSelecionando(false); setMarcadas(new Set()); setContinuar(false); };
-  const disponiveis = [...enc.atual?.loot ?? [], ...vinculados.linhas].filter(l => podeDistribuirLoot(enc, l));
+  const { pedir, janela, disponiveis } = useDistribuicaoDoEncontro({ enc, salvar, coleta, linhasVinculadas: vinculados.linhas, aoConcluir: vinculados.ler });
   const escolhidas = disponiveis.filter(l => marcadas.has(chaveDaOrigem(l)));
   return <section ref={raiz} className="enc-pagina" aria-label={`Página do encontro ${enc.nome}`}>
     <button type="button" className="btn-link" onClick={voltar}><ArrowLeft size={14} aria-hidden="true"/> Voltar à lista de encontros</button>
@@ -81,7 +82,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
     <dl className="enc-numeros">
       <div><dt><Swords size={14} aria-hidden="true"/> Criaturas</dt><dd>{numeroCriaturas}</dd></div>
       <div><dt><Package size={14} aria-hidden="true"/> Recipientes</dt><dd>{recipientes.length + (enc.armazenamentos?.length ?? 0)}</dd></div>
-      <div><dt><Gem size={14} aria-hidden="true"/> Tesouro</dt><dd>{disponiveis.length ? "Disponível" : (enc.atual?.loot ?? []).some(l => l.distribuida > 0) && !(enc.atual?.loot ?? []).some(l => restante(l) > 0) ? "Distribuído" : recompensas.length || recipientes.length || enc.participantes.some(p => p.loot?.length) ? "Preparado" : "Nenhum"}</dd></div>
+      <div><dt><Gem size={14} aria-hidden="true"/> Tesouro</dt><dd>{disponiveis.length ? "Disponível" : (enc.atual?.loot ?? []).some(l => l.distribuida > 0) && !(enc.atual?.loot ?? []).some(l => restante(l) > 0) ? "Distribuído" : recompensas.length || recipientes.length || vinculados.linhas.length || enc.participantes.some(p => p.loot?.length) ? "Preparado" : "Nenhum"}</dd></div>
     </dl>
     <SecaoRecolhivel titulo="Descrição" rotulo="Descrição do encontro" inicial={!!enc.descricao}>
       {enc.descricao && !editandoDescricao
@@ -91,7 +92,8 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
         autoFocus={editandoDescricao} onBlur={e => { setEditandoDescricao(false); if (e.target.value.trim() !== (enc.descricao ?? "")) salvar(definirDescricao(enc, e.target.value)); }}/></label>
         </>}
     </SecaoRecolhivel>
-    <OrigensContext.Provider value={{ selecionando, marcadas, alternar, definir }}>
+    {janela}
+    <DistribuirContext.Provider value={pedir}><OrigensContext.Provider value={{ selecionando, marcadas, alternar, definir }}>
     <div className="enc-colunas">
     <div className="enc-coluna">
     <CriaturasEncontro enc={enc} salvar={salvar} enviar={enviar} coleta={coleta}/>
@@ -106,19 +108,15 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
       acoes={<button type="button" className="btn-secondary" aria-label="Adicionar recipiente" onClick={() => vinculados.disponivel ? setAdicionandoOrigem(true) : setCriandoRecipiente(true)}><Plus size={15} aria-hidden="true"/> Adicionar</button>}>
       {adicionandoOrigem && <AdicionarRecipienteAoEncontro dados={vinculados} enc={enc} salvar={salvar}
         onFechar={() => setAdicionandoOrigem(false)} onPreparar={() => { setAdicionandoOrigem(false); setCriandoRecipiente(true); }}/>}
-      <ListaDeRecipientes enc={enc} salvar={salvar} criando={criandoRecipiente} onCriado={() => setCriandoRecipiente(false)}/>
-      {recipientes.map(r => <section key={r.id} className="enc-origem-recipiente" aria-label={`Tesouro de ${r.nome}`}>
-        {(enc.atual?.loot ?? []).some(l => l.origem.tipo === "recipiente" && l.origem.recipienteId === r.id) && <><h5>{r.nome}</h5><MarcaDeOrigem chave={`r:${r.id}`} nome={r.nome}/>
-          <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} semTitulo filtro={l => l.origem.tipo === "recipiente" && l.origem.recipienteId === r.id}/></>}
-      </section>)}
-      <RecipientesNoEncontro enc={enc} salvar={salvar} coleta={coleta} dados={vinculados}/>
+      <ListaDeRecipientes coleta={coleta} enc={enc} salvar={salvar} criando={criandoRecipiente} onCriado={() => setCriandoRecipiente(false)}
+        vinculados={<RecipientesNoEncontro enc={enc} salvar={salvar} dados={vinculados}/>}/>
       {(enc.atual?.loot ?? []).some(l => l.origem.tipo === "recompensa" && l.origem.armazenamentoId) &&
         <details><summary>Histórico de recipientes vinculados</summary><AndamentoLoot enc={enc} salvar={salvar} coleta={coleta}
           filtro={l => l.origem.tipo === "recompensa" && !!l.origem.armazenamentoId}/></details>}
     </SecaoRecolhivel>
     </div>
     </div>
-    </OrigensContext.Provider>
+    </OrigensContext.Provider></DistribuirContext.Provider>
     {iniciando === "escolha" && <Modal titulo="Iniciar encontro" onFechar={() => setIniciando(undefined)} sistema="sistema-dnd">
       <div className="ini-barra">
         <button type="button" className="btn-primary" disabled={!enc.participantes.length} onClick={() => setIniciando("combate")}><Swords size={15} aria-hidden="true"/> Iniciar com combate</button>

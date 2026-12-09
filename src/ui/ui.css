@@ -11,7 +11,7 @@
 .modal-acoes { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .modal-acoes button { display: inline-flex; align-items: center; gap: 6px; }
 /* formulário longo no computador: Salvar e Cancelar continuam à vista durante a rolagem */
-@media (min-width:701px) { .modal-extensa > .modal-acoes { position:sticky; bottom:-16px; z-index:2; margin:0 -16px -16px; padding:10px 16px 14px; background:var(--panel); border-top:1px solid var(--line); } }
+@media (min-width:701px) { .modal-extensa > .modal-acoes { position:sticky; bottom:0; z-index:2; margin:0 -16px; padding:10px 16px 14px; background:var(--panel); border-top:1px solid var(--line); } }
 
 .menu-acoes { position: relative; display: inline-flex; }
 .menu-acoes-gatilho { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 0; }

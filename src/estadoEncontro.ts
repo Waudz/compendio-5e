@@ -75,6 +75,9 @@ export function sincronizarComCombate(enc: Encontro, combate: Omit<EstadoCombate
   return { ...novo, estado: pendencias(novo).length ? "em_andamento" : "concluido" };
 }
 
+/** Cria o estado atual SEM iniciar nada (o encontro continua "Preparado"): é o que o servidor exige para distribuir tesouro antes, durante ou depois do combate. */
+export const garantirAtual = (enc: Encontro): Encontro => (enc.atual ? enc : normalizarLoot({ ...enc, atual: { criaturas: criaturasIniciais(enc) } }));
+
 /** Começa o encontro sem combate (sala, exploração, armadilha, cena narrativa). */
 export function iniciarSemCombate(enc: Encontro): Encontro {
   return estadoDe(enc) === "preparado" ? normalizarLoot({ ...enc, estado: "em_andamento", atual: enc.atual ?? { criaturas: criaturasIniciais(enc) } }) : enc;
