@@ -260,6 +260,12 @@ describe("distribuição coletiva de várias origens", () => {
     fireEvent.click(j.getByLabelText("Agrupar itens idênticos"));
     expect(j.getAllByRole("row").length).toBe(1 + 5);
   });
+  it("exemplares com aparência ou descrição diferentes não se fundem, e a identificação escolhida vale por linha", () => {
+    const outras = [de("p1", "c1", { itemId: "torch", quantidade: 1 }), de("p2", "c2", { itemId: "torch", quantidade: 1, imageId: "img-2" }), de("p3", "c2", { itemId: "torch", quantidade: 1, descricao: "Chamuscada" }), de("p4", "c1", { itemId: "torch", quantidade: 1 })];
+    render(<JanelaDistribuicao encontroId="e" linhas={outras} nomeDe={l => l.nome} origemDe={l => nomes[(l.origem as { criaturaId: string }).criaturaId]} subtitulo="Ninho" coleta={coleta} onFechar={() => {}} onConcluido={() => {}}/>);
+    const j = within(screen.getByRole("dialog", { name: "Distribuir tesouro" }));
+    expect(j.getAllByRole("row").length).toBe(1 + 3);   // p1+p4 juntos; p2 e p3 separados
+  });
   it("confirma só o que tem destinatário e consome as origens em ordem", async () => {
     const j = abrir();
     expect((j.getByRole("button", { name: "Confirmar distribuição" }) as HTMLButtonElement).disabled).toBe(true);   // ninguém escolhido ainda

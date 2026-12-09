@@ -9,6 +9,7 @@ import type { CampaignApi, Membership } from "./campaigns";
 import type { Aventureiro, EntradaDiario, FonteAventureiros, FonteDiario } from "./inicio";
 import { storageKey } from "./persistence";
 import { fakeAuth, me, memoryStorage, renderApp } from "./testUtils";
+const expandirMenu = () => { const b = screen.queryByRole("button", { name: "Expandir menu" }); if (b) fireEvent.click(b); };   // o menu nasce recolhido
 import { UnsavedContext } from "./unsaved";
 import { desktopSections, visibleSections } from "./workspace";
 
@@ -228,7 +229,7 @@ describe("Início no aplicativo", () => {
   });
   it("troca de campanha mostra o Início da outra campanha", async () => {
     await abrir([mestre(), jogador()]);
-    fireEvent.click(screen.getByRole("button", { name: "Trocar ou gerenciar campanhas" }));
+    expandirMenu(); fireEvent.click(screen.getByRole("button", { name: "Trocar ou gerenciar campanhas" }));
     fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Mesa da Lua" }));
     expect(await screen.findByRole("heading", { name: "Mesa da Lua" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Editar informações" })).toBeNull();
@@ -279,7 +280,7 @@ describe("restauração (F5) e abas do Início", () => {
     localStorage.setItem(activeKey(me.id), "ca"); salvar("ca", ["secao:compendio"]); salvar("cb", ["secao:personagens"]);
     await renderApp({ api: apiCom([mestre(), jogador()]) });
     await waitFor(() => expect(abas()).toEqual(["Compêndio"]));
-    fireEvent.click(screen.getByRole("button", { name: "Trocar ou gerenciar campanhas" }));
+    expandirMenu(); fireEvent.click(screen.getByRole("button", { name: "Trocar ou gerenciar campanhas" }));
     fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Mesa da Lua" }));
     await waitFor(() => expect(abas()).toEqual(["Personagens"]));
   });
@@ -291,6 +292,7 @@ it("aba restaurada usa o nome visível como nome acessível sem persistir títul
   await renderApp({ api: apiCom([mestre()]) });
   const tab = await screen.findByRole("tab", { name: "Mesa dos Dragões" });
   expect(tab.textContent).toContain("Mesa dos Dragões");
+  expandirMenu();
   expect(screen.getByRole("button", { name: "Campanha ativa: Mesa dos Dragões" })).toBeTruthy();
   fireEvent.click(menu().getByRole("button", { name: "Diário" }), { ctrlKey: true });
   expect(localStorage.getItem(key)).not.toContain("Mesa dos Dragões");

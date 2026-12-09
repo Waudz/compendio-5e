@@ -1,6 +1,6 @@
 import { avisarAtencao, avisarSucesso } from "./ui/aviso";
 import { Coins, Copy, LayoutGrid, List, Package, Pencil, Plus, RotateCcw, Swords, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Explorador } from "./ui/Explorador";
 import { RetratoQuadrado } from "./RetratoCombate";
 import { Confirmar, type Confirmacao } from "./ui/Confirmar";
@@ -87,12 +87,23 @@ export function EncontrosPanel() {
   const excluir = (enc: Encontro) => setConfirmacao({ titulo: "Excluir encontro", texto: `Excluir o encontro "${enc.nome}"? Criaturas, tesouro e recipientes preparados nele serão removidos.`, acao: "Excluir", perigo: true, fazer: () => { aplicar(l => l.filter(x => x.id !== enc.id)); } });
   const restaurar = (enc: Encontro) => setConfirmacao({ titulo: "Restaurar encontro", texto: `Restaurar "${enc.nome}" à configuração original? O estado atual será descartado.${avisoEntregas(enc) || " Itens já entregues a personagens não são desfeitos."}`, acao: "Restaurar", fazer: () => { aplicar(l => l.map(x => (x.id === enc.id ? restaurarOriginal(x) : x))); } });
   const novo = () => { const n = { id: novoId(), nome: "Novo encontro", participantes: [] }; aplicar(l => [...l, n]); setRenomear(false); setAbertoId(n.id); };
+  // a rolagem da lista é guardada ao abrir um encontro e devolvida ao voltar
+  const raiz = useRef<HTMLDivElement>(null), rolagem = useRef(0), eraAberto = useRef(false);
+  const rolavel = () => { for (let e = raiz.current?.parentElement ?? null; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) return e; return raiz.current; };
+  useEffect(() => {   // enquanto a lista aparece, acompanha a rolagem (ao abrir um encontro o recipiente já foi encurtado)
+    const e = rolavel(); if (!e || aberto) return;
+    const guardar = () => { rolagem.current = e.scrollTop; }; guardar(); e.addEventListener("scroll", guardar, { passive: true }); return () => e.removeEventListener("scroll", guardar);
+  }, [aberto, lista?.length]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (!aberto && eraAberto.current) { const alvo = rolagem.current; const e = rolavel(); if (e) e.scrollTop = alvo; requestAnimationFrame(() => { const r = rolavel(); if (r) r.scrollTop = alvo; }); }
+    eraAberto.current = !!aberto;
+  }, [aberto]);   // eslint-disable-line react-hooks/exhaustive-deps
   const termo = busca.trim().toLocaleLowerCase("pt-BR");
   const visiveis = (lista ?? []).filter(e => (!termo || e.nome.toLocaleLowerCase("pt-BR").includes(termo)) && (filtro === "todos" || (estadoDe(e) === "em_combate" ? "em_andamento" : estadoDe(e)) === filtro));
   const lateral = <ul className="explorador-nomes">{visiveis.map(e => <li key={e.id}><button type="button" aria-label={`Na lista: ${e.nome}`} aria-current={abertoId === e.id ? "true" : undefined} onClick={() => { setRenomear(false); setAbertoId(e.id); }}>{e.nome}</button></li>)}{!visiveis.length && <li className="muted">Nenhum encontro.</li>}</ul>;
   return <Explorador id="encontros" titulo="Encontros" estreito="principal" busca={busca} onBusca={setBusca} rotuloBusca="Buscar nos encontros" aberto={!!aberto} onFechar={() => setAbertoId(null)} lateral={lateral}
     criar={lista && <button type="button" className="icon" aria-label="Criar encontro" title="Criar encontro" onClick={novo}><Plus size={16} aria-hidden="true"/></button>}>
-  <div className="content iniciativa pagina-gestao">
+  <div ref={raiz} className="content iniciativa pagina-gestao">
     {!aberto && <div className="enc-cabecalho"><h1>Encontros</h1>{lista && !aberto && <span className="enc-cabecalho-acoes"><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Novo encontro</button></span>}</div>}
     {estado.status === "carregando" && <div className="notice" role="status" aria-live="polite">Carregando os encontros…</div>}
     {estado.status === "erro" && (nuvem ? <Aviso erro t={estado.mensagem ?? "Não foi possível carregar os encontros no servidor."} onRetry={loja.tentar}/> : <ErroArmazenamento onTentar={loja.tentar} onDescartar={loja.descartar} o="os encontros"/>)}

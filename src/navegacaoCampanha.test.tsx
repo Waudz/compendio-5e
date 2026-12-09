@@ -32,6 +32,7 @@ const montar = async (data: Membership[], ativa: string | null = data[0]?.campai
   if (ativa) localStorage.setItem(activeKey(me.id), ativa);
   const r = await renderApp({ api: api(data) });
   if (ativa) await waitFor(() => expect(screen.getByRole("button", { name: /campanha ativa/i })).toBeTruthy());
+  const expandir = screen.queryByRole("button", { name: "Expandir menu" }); if (expandir) fireEvent.click(expandir);   // o menu nasce recolhido
   return r;
 };
 

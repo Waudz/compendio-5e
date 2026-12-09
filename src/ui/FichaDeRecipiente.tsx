@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Modal } from "./Modal";
 import { NotasDoMestre } from "./NotasDoMestre";
+import { CabecalhoFicha } from "../ficha/CabecalhoFicha";
 
 type Aba = "identidade" | "inventario" | "notas";
 
@@ -15,7 +16,8 @@ export function FichaDeRecipiente({ nome, imagem, tipo, descricao, campos = [], 
 }) {
   const [aba, setAba] = useState<Aba>(abaInicial);
   const abas: [Aba, string][] = [["identidade", "Identidade"], ["inventario", "Inventário"], ...(notas !== undefined ? [["notas", "Notas"] as [Aba, string]] : [])];
-  const cabecalho = <div className="ficha-recip-topo">{imagem}<div className="ficha-recip-id"><strong>{nome}</strong><small className="muted">{[tipo, resumo].filter(Boolean).join(" · ")}</small></div><span className="ficha-recip-acoes">{acoes}</span></div>;
+  // o mesmo cabeçalho de identidade das fichas de personagens, NPCs e criaturas
+  const cabecalho = <div className="ficha-recip-topo"><CabecalhoFicha nome={nome} retrato={imagem} linhas={<p className="ficha-linha-origem">{[tipo, resumo].filter(Boolean).join(" · ")}</p>} acoes={acoes}/></div>;
   return <Modal titulo={nome} onFechar={onFechar} largura={largura} sistema="sistema-dnd" acoes={rodape} cabecalho={cabecalho}>
     <div className="ficha-recipiente">
       <div className="ficha-subnav" role="tablist" aria-label={`Abas de ${nome}`}>
