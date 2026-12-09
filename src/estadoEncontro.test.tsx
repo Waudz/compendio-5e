@@ -128,13 +128,12 @@ describe("telas: fim do combate e página do encontro", () => {
     fireEvent.click(within(pagina).getByRole("button", { name: /Voltar à lista/ }));
     expect(await screen.findByRole("region", { name: "Encontro Covil (estado atual)" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Abrir encontro Covil" })); pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
-    const confirma = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
-    fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Restaurar original" })); expect(lido()[0].estado).toBe("em_andamento");   // recusou: nada muda
-    fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Restaurar original" })); await waitFor(() => expect(lido()[0].estado).toBe("preparado")); expect(confirma).toHaveBeenCalledTimes(2);
+    const restauro = () => within(screen.getByRole("dialog", { name: "Restaurar encontro" }));
+    fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Restaurar original" })); fireEvent.click(restauro().getByRole("button", { name: "Cancelar" })); expect(lido()[0].estado).toBe("em_andamento");   // recusou: nada muda
+    fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Restaurar original" })); fireEvent.click(restauro().getByRole("button", { name: "Restaurar" })); await waitFor(() => expect(lido()[0].estado).toBe("preparado"));
     expect(lido()[0].atual).toBeUndefined(); expect(lido()[0].participantes.map(p => p.nome)).toEqual(["Goblin 1", "Goblin 2", "Chefe"]);   // o grupo antigo virou criaturas individuais
     fireEvent.click(within(pagina).getByRole("button", { name: "Iniciar encontro" })); fireEvent.click(screen.getByRole("button", { name: "Iniciar sem combate" }));
-    confirma.mockReturnValueOnce(true);
-    fireEvent.click(within(pagina).getByRole("button", { name: "Concluir encontro" })); await waitFor(() => expect(lido()[0].estado).toBe("concluido"));
+    fireEvent.click(within(pagina).getByRole("button", { name: "Concluir encontro" })); const pergunta = screen.queryByRole("dialog", { name: "Concluir encontro" }); if (pergunta) fireEvent.click(within(pergunta).getByRole("button", { name: "Concluir" })); await waitFor(() => expect(lido()[0].estado).toBe("concluido"));
   });
   it("em combate: restaurar e concluir ficam bloqueados; atualizar a partir do combate encerra quando o combate acabou", async () => {
     const e = marcarEnviado(goblins(), goblins());

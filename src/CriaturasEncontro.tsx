@@ -21,6 +21,7 @@ import { SeletorNpc, type NpcEscolhido } from "./npc/SeletorNpc";
 import { useFichas } from "./RegistrosContext";
 import { useCriaturasDeNpc } from "./npc/estado";
 import { useAbrirEmAba } from "./abrirEmAba";
+import { useConfirmar } from "./ui/Confirmar";
 import { Modal } from "./ui/Modal";
 import { MenuDeAcoes, type AcaoDeMenu } from "./ui/MenuDeAcoes";
 import { OBTENCAO_PADRAO, lerObtencao, podeDistribuirLoot, textoLoot, type ItemLoot } from "./loot";
@@ -206,7 +207,7 @@ const Valores = ({ pv, ca, tesouro }: { pv?: string; ca?: number; tesouro?: numb
 const noCorpo = (fazer: () => void) => (e: MouseEvent<HTMLElement>) => { if (!(e.target as HTMLElement).closest("button, a, input, label, select, summary, .enc-loot-origem, [role=menu]") && e.currentTarget.contains(e.target as Node)) fazer(); };
 
 function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo, coleta }: { coleta?: Coleta; enc: Encontro; p: ParticipanteEncontro; marcada: boolean; selecionando: boolean; onMarcar: () => void; salvar: Salvar; abrirDialogo: (d: NonNullable<Dialogo>) => void }) {
-  const nav = useAbrirEmAba(), unico = !!p.ref && p.ref.tipo !== "monstro";
+  const nav = useAbrirEmAba(), unico = !!p.ref && p.ref.tipo !== "monstro", [confirmarRemocao, pedirRemocao] = useConfirmar();
   const instancias = enc.atual?.criaturas.filter(c => c.participanteId === p.id) ?? [], noCombate = instancias.some(c => c.noCombate), derrotada = instancias.length > 0 && instancias.every(c => c.situacao === "derrotada");
   const ficha = p.ref ? { kind: p.ref.tipo === "personagem" ? "ficha" as const : p.ref.tipo === "npc" ? "npc" as const : "monstro" as const, ref: p.ref.id, title: p.nome } : null;
   const editar = () => abrirDialogo({ tipo: "editar", ids: [p.id] });
@@ -215,7 +216,7 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
     ...(ficha && p.ref?.tipo === "monstro" && nav.disponivel ? [{ rotulo: "Criatura-base no Bestiário", icone: FileText, acao: () => nav.abrir({ ...ficha, title: undefined }) }] : []),
     { rotulo: "Editar criatura", icone: Pencil, acao: editar },
     ...(!unico && p.quantidade === 1 ? [{ rotulo: "Duplicar criatura", icone: Copy, acao: () => salvar(duplicarParticipante(enc, p.id)) }] : []),
-    { rotulo: "Remover criatura", icone: Trash2, perigo: true, separa: true, acao: () => { if (window.confirm(`Remover ${p.nome} de ${enc.nome}?`)) salvar(removerParticipante(enc, p.id)); } },
+    { rotulo: "Remover criatura", icone: Trash2, perigo: true, separa: true, acao: () => pedirRemocao({ titulo: "Remover criatura", texto: `Remover ${p.nome} de ${enc.nome}?`, acao: "Remover", perigo: true, fazer: () => salvar(removerParticipante(enc, p.id)) }) },
   ];
   const agora = instancias.length === 1 ? instancias[0] : undefined;
   const [tesouro, abrirTesouro] = useState<string>();
@@ -226,7 +227,7 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
   const resumo = (itens: { id: string; nome: string; quantidade: number; moeda?: ItemLoot["moeda"]; cd?: number }[]) => <ul className="enc-tesouro-resumo" aria-label="Resumo do tesouro">
     {itens.map(i => <li key={i.id}>{textoLoot(i)}{i.cd !== undefined ? ` · CD ${i.cd}` : ""}</li>)}
   </ul>;
-  return <li className={"enc-criatura clicavel" + (marcada ? " marcada" : "")} aria-label={p.nome} onClickCapture={alternarPeloCartao(selecionando ? onMarcar : undefined)} onClick={noCorpo(editar)} data-situacao={derrotada ? "derrotada" : undefined}>
+  return <><li className={"enc-criatura clicavel" + (marcada ? " marcada" : "")} aria-label={p.nome} onClickCapture={alternarPeloCartao(selecionando ? onMarcar : undefined)} onClick={noCorpo(editar)} data-situacao={derrotada ? "derrotada" : undefined}>
     {selecionando && <MarcaDeSelecao marcado={marcada} onAlternar={onMarcar} rotulo={`Selecionar ${p.nome}`}/>}
     <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={{ ...(agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }), tesouro: (linhas.length ? linhas : p.loot ?? []).map(textoLoot) }} className="enc-criatura-info"
       detalhes={<>{p.quantidade > 1 ? ` · ×${p.quantidade}` : ""}{noCombate ? (p.quantidade > 1 ? " · no combate" : "No combate") : ""}</>}/>
@@ -254,11 +255,11 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
       {alvoTesouro && <LootDaCriatura enc={enc} criaturaId={alvoTesouro.id} nome={alvoTesouro.nome}
         salvar={salvar} coleta={coleta} onFechar={() => abrirTesouro(undefined)}/>}
     </div>}
-  </li>;
+  </li>{confirmarRemocao}</>;
 }
 
 export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encontro; salvar: Salvar; enviar: (e: Encontro) => void; coleta?: Coleta }) {
-  const sel = useSelecaoDe(enc.participantes.map(p => p.id), enc.id), [dialogo, setDialogo] = useState<Dialogo>(null);
+  const sel = useSelecaoDe(enc.participantes.map(p => p.id), enc.id), [dialogo, setDialogo] = useState<Dialogo>(null), [confirmarVarias, pedirVarias] = useConfirmar();
   const [nome, setNome] = useState(""), [qtd, setQtd] = useState("1"), [pv, setPv] = useState(""), [ca, setCa] = useState(""), [quantidadeBestiario, setQuantidadeBestiario] = useState("1");
   const [adicionando, setAdicionando] = useState(false), [origem, setOrigem] = useState<"Bestiário" | "NPC com ficha" | "Criatura avulsa">("Bestiário");
   const entrega = useEntregaDeLoot(coleta);
@@ -278,7 +279,7 @@ export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encont
   const adicionarNpc = (n: NpcEscolhido) => { if (!enc.participantes.some(p => p.ref?.id === n.id)) salvar(adicionarParticipante(enc, { nome: n.nome, quantidade: 1, pv: n.pvMax, ...(n.tipo === "npc" ? { ca: n.ca } : {}), ref: { tipo: n.tipo, id: n.id } })); };
   const alvo = dialogo ? enc.participantes.find(p => p.id === dialogo.ids[0]) : undefined;
   const cartao = (p: ParticipanteEncontro) => <Cartao key={p.id} enc={enc} p={p} marcada={sel.marcado(p.id)} selecionando={sel.ativa} onMarcar={() => sel.alternar(p.id)} salvar={salvar} abrirDialogo={setDialogo} coleta={coleta}/>;
-  return <SecaoRecolhivel titulo="Criaturas" rotulo="Criaturas do encontro" inicial resumo={resumoDeCriaturas(enc.participantes)}
+  return <>{confirmarVarias}<SecaoRecolhivel titulo="Criaturas" rotulo="Criaturas do encontro" inicial resumo={resumoDeCriaturas(enc.participantes)}
     acoes={<button type="button" className="btn-secondary" aria-label="Adicionar criatura" onClick={() => setAdicionando(true)}><Plus size={15} aria-hidden="true"/> Adicionar</button>}>
     {enc.participantes.length > 0 && <BarraDeSelecao selecao={sel} entrada="Selecionar criaturas" acoes={<>
       <button type="button" className="multi-selecao-link" onClick={() => setDialogo({ tipo: "lote", ids: existentes })}>Editar</button>
@@ -287,7 +288,7 @@ export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encont
       {entrega && !!distribuiveis.length && <button type="button" className="multi-selecao-link" onClick={() => setDialogo({ tipo: "distribuir", ids: existentes })}>Distribuir tesouro das selecionadas</button>}
       <MenuDeAcoes rotulo="Mais ações da seleção" acoes={[
         { rotulo: "Duplicar", icone: Copy, acao: () => { let r = enc; for (const id of existentes) r = duplicarParticipante(r, id); if (r !== enc) salvar(r); sel.limpar(); } },
-        { rotulo: "Remover", icone: Trash2, perigo: true, acao: () => { if (window.confirm(`Remover ${existentes.length} criatura(s) de ${enc.nome}?`)) { salvar(removerVarios(enc, existentes)); sel.limpar(); } } },
+        { rotulo: "Remover", icone: Trash2, perigo: true, acao: () => pedirVarias({ titulo: "Remover criaturas", texto: `Remover ${existentes.length} criatura(s) de ${enc.nome}?`, acao: "Remover", perigo: true, fazer: () => { salvar(removerVarios(enc, existentes)); sel.limpar(); } }) },
       ]}/>
     </>}/>}
     {enc.participantes.length === 0 ? <p className="muted">Sem criaturas.</p>
@@ -314,5 +315,5 @@ export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encont
     {dialogo?.tipo === "editar" && alvo && <EditarCriatura enc={enc} p={alvo} salvar={salvar} coleta={coleta} onFechar={() => setDialogo(null)}/>}
     {dialogo?.tipo === "lote" && <EditarVarias enc={enc} ids={dialogo.ids} salvar={salvar} onFechar={() => setDialogo(null)}/>}
     {dialogo?.tipo === "enviar" && <EnviarAIniciativa enc={enc} ids={dialogo.ids} enviar={enviar} onFechar={() => setDialogo(null)}/>}
-  </SecaoRecolhivel>;
+  </SecaoRecolhivel></>;
 }

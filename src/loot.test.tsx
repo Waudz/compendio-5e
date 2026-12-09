@@ -176,11 +176,11 @@ describe("tela: loot e recipientes", () => {
     fireEvent.change(bau.getAllByLabelText("Quantidade a mover de Poção de cura")[0], { target: { value: "1" } });
     fireEvent.click(bau.getByRole("button", { name: "Distribuir Poção de cura" })); await waitFor(() => expect(linha(lido(), "r:r1|b1")).toMatchObject({ coletada: 1, distribuida: 1 }));
     expect(bau.getByText(/Parcialmente distribuído · restam 1/)).toBeTruthy();
-    const confirma = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const dialogo = (nome: string) => within(screen.getByRole("dialog", { name: nome }));
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Restaurar original" }));
-    expect(confirma.mock.calls[0][0]).toMatch(/continuam com os personagens/); expect(lido().estado).toBe("em_andamento");
+    expect(dialogo("Restaurar encontro").getByText(/continuam com os personagens/)).toBeTruthy(); fireEvent.click(dialogo("Restaurar encontro").getByRole("button", { name: "Cancelar" })); expect(lido().estado).toBe("em_andamento");
     fireEvent.click(within(pagina).getByRole("button", { name: "Concluir encontro" }));
-    expect(confirma.mock.calls[1][0]).toMatch(/sem distribuir/);
+    expect(dialogo("Concluir encontro").getByText(/sem distribuir/)).toBeTruthy();
   });
 });
 

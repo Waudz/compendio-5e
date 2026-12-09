@@ -70,8 +70,8 @@ describe("tela Encontros: lista e página", () => {
     fireEvent.click(screen.getByRole("button", { name: "Salvar criatura" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/Confira os valores/); expect(guardado().participantes[0].pv).toBe(15);
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     acao("Goblin chefe", "Remover criatura");
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Remover criatura" })).getByRole("button", { name: "Remover" }));
     await waitFor(() => expect(guardado().participantes.map(p => p.nome)).toEqual(["Goblin 2"]));
   });
   it("monstro do Bestiário entra como cópia com PV, CA e referência; editar não toca o catálogo", async () => {

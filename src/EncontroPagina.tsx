@@ -15,6 +15,7 @@ import { AdicionarRecipienteAoEncontro, RecipientesNoEncontro, useRecipientesVin
 import { CriaturasEncontro, EnviarAIniciativa } from "./CriaturasEncontro";
 import { MenuDeAcoes, type AcaoDeMenu } from "./ui/MenuDeAcoes";
 import { Modal } from "./ui/Modal";
+import { Confirmar, type Confirmacao } from "./ui/Confirmar";
 import { SecaoRecolhivel } from "./ui/SecaoRecolhivel";
 import type { ColetaNoEncontro } from "./npc/InventarioNpc";
 
@@ -28,8 +29,9 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
   const [editandoDescricao, setEditandoDescricao] = useState(false);
   const estado = estadoDe(enc), emCombate = estado === "em_combate";
   const numeroCriaturas = enc.participantes.reduce((n, p) => n + p.quantidade, 0);
-  const concluir = () => { const pend = pendencias(enc); if (pend.length && !window.confirm(`Ainda há pendências (${pend.join("; ")}). Concluir mesmo assim?`)) return; salvar(concluirEncontro(enc)); };
-  const restaurar = () => { if (window.confirm(`Restaurar "${enc.nome}" à configuração original? O estado atual (sobreviventes, PV, andamento e tesouro) será descartado.${avisoEntregas(enc) || " Itens já entregues a personagens não são desfeitos."}`)) salvar(restaurarOriginal(enc)); };
+  const [confirmacao, setConfirmacao] = useState<Confirmacao>();
+  const concluir = () => { const pend = pendencias(enc); if (pend.length) setConfirmacao({ titulo: "Concluir encontro", texto: `Ainda há pendências (${pend.join("; ")}). Concluir mesmo assim?`, acao: "Concluir", fazer: () => salvar(concluirEncontro(enc)) }); else salvar(concluirEncontro(enc)); };
+  const restaurar = () => setConfirmacao({ titulo: "Restaurar encontro", texto: `Restaurar "${enc.nome}" à configuração original? O estado atual (sobreviventes, PV, andamento e tesouro) será descartado.${avisoEntregas(enc) || " Itens já entregues a personagens não são desfeitos."}`, acao: "Restaurar", fazer: () => salvar(restaurarOriginal(enc)) });
   const acoes: AcaoDeMenu[] = [
     { rotulo: "Renomear", icone: Pencil, acao: () => { setNovoNome(enc.nome); setRenomeando(true); } },
     { rotulo: "Duplicar", icone: Copy, acao: duplicar },
@@ -123,6 +125,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
         <button type="button" className="btn-secondary" onClick={() => { salvar(iniciarSemCombate(enc)); setIniciando(undefined); }}>Iniciar sem combate</button>
       </div>
     </Modal>}
+    {confirmacao && <Confirmar {...confirmacao} onFechar={() => setConfirmacao(undefined)}/>}
     {iniciando === "combate" && <EnviarAIniciativa enc={enc} ids={enc.participantes.map(p => p.id)} enviar={enviar} onFechar={() => setIniciando(undefined)}/>}
   </section>;
 }

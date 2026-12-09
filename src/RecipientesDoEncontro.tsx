@@ -1,3 +1,4 @@
+import { useConfirmar } from "./ui/Confirmar";
 // Recipientes do próprio encontro: cartões compactos (ícone pelo tipo, CDs de referência, resumo do tesouro) e uma só janela de edição.
 import { Archive, Box, Copy, Cylinder, Package, Pencil, ShoppingBag, Trash2, Vault, type LucideIcon, Skull } from "lucide-react";
 import { useState } from "react";
@@ -35,10 +36,11 @@ function Janela({ inicial, novo, onSalvar, onFechar }: { inicial: Recipiente; no
 }
 
 export function ListaDeRecipientes({ enc, salvar, criando, onCriado }: { enc: Encontro; salvar: (e: Encontro) => void; criando: boolean; onCriado: () => void }) {
-  const [editando, setEditando] = useState<string>(), [vendo, setVendo] = useState<string>();
+  const [editando, setEditando] = useState<string>(), [vendo, setVendo] = useState<string>(), [confirmar, pedir] = useConfirmar();
   const lista = enc.recipientes ?? [], alvo = lista.find(r => r.id === editando), visto = lista.find(r => r.id === vendo);
   const gravar = (recipientes: Recipiente[]) => salvar({ ...enc, recipientes });
   return <>
+    {confirmar}
     {lista.length === 0 && <p className="muted">Nenhum recipiente.</p>}
     <ul className="rec-lista">{lista.map(r => { const Icone = ICONE[r.tipo ?? "bau"], cds = cdsDoRecipiente(r);
       return <li key={r.id} aria-label={`Recipiente ${r.nome}`}>
@@ -51,7 +53,7 @@ export function ListaDeRecipientes({ enc, salvar, criando, onCriado }: { enc: En
           { rotulo: "Editar", icone: Pencil, acao: () => setEditando(r.id) },
           // a cópia não leva documentos: cada um é um exemplar único
           { rotulo: "Duplicar", icone: Copy, acao: () => gravar([...lista, { ...r, id: novoId(), nome: `${r.nome} (cópia)`.slice(0, 60), itens: semDescobertas(r.itens).map(i => ({ ...i, id: novoId() })) }]) },
-          { rotulo: "Remover", icone: Trash2, perigo: true, separa: true, acao: () => { if (window.confirm(`Remover o recipiente "${r.nome}" e os itens configurados nele? O que já foi coletado ou distribuído continua registrado.`)) gravar(lista.filter(x => x.id !== r.id)); } },
+          { rotulo: "Remover", icone: Trash2, perigo: true, separa: true, acao: () => pedir({ titulo: "Remover recipiente", texto: `Remover o recipiente "${r.nome}" e os itens configurados nele? O que já foi coletado ou distribuído continua registrado.`, acao: "Remover", perigo: true, fazer: () => gravar(lista.filter(x => x.id !== r.id)) }) },
         ]}/>
       </li>; })}</ul>
     {visto && <Modal titulo={visto.nome} onFechar={() => setVendo(undefined)} largura={720} acoes={<button type="button" className="btn-secondary" onClick={() => { setVendo(undefined); setEditando(visto.id); }}><Pencil size={14} aria-hidden="true"/> Editar</button>}>

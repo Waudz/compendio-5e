@@ -1,6 +1,8 @@
 import { avisarAtencao, avisarSucesso } from "./ui/aviso";
 import { Coins, Copy, Package, Pencil, Plus, RotateCcw, Swords, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Explorador } from "./ui/Explorador";
+import { Confirmar, type Confirmacao } from "./ui/Confirmar";
 import { Aviso } from "./Diario";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import "./anotacoes.css";
@@ -45,7 +47,7 @@ export function EncontrosPanel() {
   const { estado, aplicar } = loja;
   useUnsavedGuard("secao:encontros", loja.sujo, loja.salvar);
   const [abertoId, setAbertoId] = useState<string | null>(null);
-  const [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<Filtro>("todos"), [renomear, setRenomear] = useState(false);
+  const [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<Filtro>("todos"), [renomear, setRenomear] = useState(false), [confirmacao, setConfirmacao] = useState<Confirmacao>();
   if (!userId || !campaignId) return <SemCampanha titulo="Encontros"/>;
   if (!podeGerenciar) return <AcessoRestrito titulo="Encontros"/>;
   const lista = estado.status === "pronto" ? estado.valor : null;
@@ -79,12 +81,15 @@ export function EncontrosPanel() {
   };
   const duplicarAtual = (enc: Encontro) => aplicar(l => { const i = l.findIndex(x => x.id === enc.id); return i < 0 ? l : [...l.slice(0, i + 1), duplicarEstadoAtual(enc), ...l.slice(i + 1)]; });
   const duplicar = (enc: Encontro) => aplicar(l => { const i = l.findIndex(x => x.id === enc.id); const copia = duplicarEncontro(enc); return i < 0 ? l : [...l.slice(0, i + 1), copia, ...l.slice(i + 1)]; });
-  const excluir = (enc: Encontro) => { if (window.confirm(`Excluir o encontro "${enc.nome}"?`)) aplicar(l => l.filter(x => x.id !== enc.id)); };
-  const restaurar = (enc: Encontro) => { if (window.confirm(`Restaurar "${enc.nome}" à configuração original? O estado atual será descartado.${avisoEntregas(enc) || " Itens já entregues a personagens não são desfeitos."}`)) aplicar(l => l.map(x => (x.id === enc.id ? restaurarOriginal(x) : x))); };
+  const excluir = (enc: Encontro) => setConfirmacao({ titulo: "Excluir encontro", texto: `Excluir o encontro "${enc.nome}"? Criaturas, tesouro e recipientes preparados nele serão removidos.`, acao: "Excluir", perigo: true, fazer: () => { aplicar(l => l.filter(x => x.id !== enc.id)); } });
+  const restaurar = (enc: Encontro) => setConfirmacao({ titulo: "Restaurar encontro", texto: `Restaurar "${enc.nome}" à configuração original? O estado atual será descartado.${avisoEntregas(enc) || " Itens já entregues a personagens não são desfeitos."}`, acao: "Restaurar", fazer: () => { aplicar(l => l.map(x => (x.id === enc.id ? restaurarOriginal(x) : x))); } });
   const novo = () => { const n = { id: novoId(), nome: "Novo encontro", participantes: [] }; aplicar(l => [...l, n]); setRenomear(false); setAbertoId(n.id); };
   const termo = busca.trim().toLocaleLowerCase("pt-BR");
   const visiveis = (lista ?? []).filter(e => (!termo || e.nome.toLocaleLowerCase("pt-BR").includes(termo)) && (filtro === "todos" || (estadoDe(e) === "em_combate" ? "em_andamento" : estadoDe(e)) === filtro));
-  return <div className="content iniciativa pagina-gestao">
+  const lateral = <ul className="explorador-nomes">{visiveis.map(e => <li key={e.id}><button type="button" aria-label={`Na lista: ${e.nome}`} aria-current={abertoId === e.id ? "true" : undefined} onClick={() => { setRenomear(false); setAbertoId(e.id); }}>{e.nome}</button></li>)}{!visiveis.length && <li className="muted">Nenhum encontro.</li>}</ul>;
+  return <Explorador id="encontros" titulo="Encontros" estreito="principal" busca={busca} onBusca={setBusca} rotuloBusca="Buscar nos encontros" aberto={!!aberto} onFechar={() => setAbertoId(null)} lateral={lateral}
+    criar={lista && <button type="button" className="icon" aria-label="Criar encontro" title="Criar encontro" onClick={novo}><Plus size={16} aria-hidden="true"/></button>}>
+  <div className="content iniciativa pagina-gestao">
     {!aberto && <div className="enc-cabecalho"><h1>Encontros</h1>{lista && !aberto && <span className="enc-cabecalho-acoes"><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Novo encontro</button></span>}</div>}
     {estado.status === "carregando" && <div className="notice" role="status" aria-live="polite">Carregando os encontros…</div>}
     {estado.status === "erro" && (nuvem ? <Aviso erro t={estado.mensagem ?? "Não foi possível carregar os encontros no servidor."} onRetry={loja.tentar}/> : <ErroArmazenamento onTentar={loja.tentar} onDescartar={loja.descartar} o="os encontros"/>)}
@@ -94,7 +99,6 @@ export function EncontrosPanel() {
       {loja.nuvem && <BackupLocal chave={chaveEncontros(userId, campaignId)} rotulo="encontros"/>}
       {aberto ? <EncontroPagina coleta={loja.coleta} enc={aberto} salvar={n => aplicar(l => l.map(x => (x.id === aberto.id ? n : x)))} voltar={() => setAbertoId(null)} enviar={e => void enviar(e)} sincronizar={() => void sincronizar(aberto)} duplicarAtual={() => duplicarAtual(aberto)} duplicar={() => duplicar(aberto)} excluir={() => excluir(aberto)} renomearAoAbrir={renomear} key={aberto.id}/> : <>
       {lista.length > 0 && <div className="enc-filtros">
-        <input type="search" aria-label="Pesquisar encontros" placeholder="Pesquisar encontros" value={busca} onChange={e => setBusca(e.target.value)}/>
         <div className="ficha-filtro-acao" role="group" aria-label="Filtrar por estado">{FILTROS.map(([v, r]) => <button key={v} type="button" className={filtro === v ? "ativo" : ""} aria-pressed={filtro === v} onClick={() => setFiltro(v)}>{r}</button>)}</div>
       </div>}
       {lista.length === 0
@@ -104,7 +108,9 @@ export function EncontrosPanel() {
           duplicar={() => duplicar(enc)} excluir={() => excluir(enc)} restaurar={() => restaurar(enc)}/>)}
       </>}
     </>}
-  </div>;
+  </div>
+  {confirmacao && <Confirmar {...confirmacao} onFechar={() => setConfirmacao(undefined)}/>}
+  </Explorador>;
 }
 type Filtro = "todos" | "preparado" | "em_andamento" | "concluido";
 const FILTROS: [Filtro, string][] = [["todos", "Todos"], ["preparado", "Preparados"], ["em_andamento", "Em andamento"], ["concluido", "Concluídos"]];
