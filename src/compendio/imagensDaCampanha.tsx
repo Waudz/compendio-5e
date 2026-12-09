@@ -82,7 +82,7 @@ export function JanelaDeImagensPadrao({ onFechar, tipoInicial }: { onFechar: () 
     <button type="button" className="btn-secondary" disabled={!api?.definirImagemPadrao || todasDesativadas || ocupado} onClick={() => { void confirmarApp('Desativar as imagens padrão de todos os tipos?', { titulo: 'Desativar imagens', acao: 'Desativar', perigo: true }).then(ok => { if (ok) gravar(null, async () => SEM_IMAGEM); }); }}>Desativar todas</button>
     <button type="button" className="btn-secondary" disabled={!alterados || ocupado} onClick={() => { void confirmarApp('Restaurar as imagens originais de todos os tipos?', { titulo: 'Restaurar imagens', acao: 'Restaurar' }).then(ok => { if (ok) gravar(null, async () => null); }); }}>Restaurar todas</button>
     <button type="button" className="btn-primary" onClick={onFechar}>Fechar</button></>}>
-    <p className="muted">Valem só para esta campanha. Descobertas com imagem própria não mudam.</p>
+    <p className="muted">Valem só para esta campanha. Documentos com imagem própria não mudam.</p>
     {erro && <Aviso erro t={erro}/>}
     {!api?.definirImagemPadrao ? <p className="muted">Disponível depois da atualização 0027 do banco.</p> : <ul className="cd-imagens-padrao">{TIPOS_DESCOBERTA.map(tipo => {
       const atual = imagens.dados[tipo], desativada = atual === SEM_IMAGEM, doTipo = galeria.filter(g => g.tipo === tipo);

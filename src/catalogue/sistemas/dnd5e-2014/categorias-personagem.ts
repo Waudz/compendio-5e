@@ -38,7 +38,7 @@ export const categoriaRacas:CategoriaDef<Raca> = {
  id:'racas',rotulo:'Raças',rotuloItem:'Raça',
  carregar:async()=>dados.races,dadosEmMemoria:()=>dados.races,
  idDe:r=>r.index,nomeDe:nomeRaca,nomesAlternativos:r=>[r.name],
- subtituloDe:r=>`Deslocamento: ${r.speed} pés · Tamanho: ${r.size}`,
+ subtituloDe:r=>`Deslocamento: ${(r.speed*0.3).toLocaleString('pt-BR')} m · Tamanho: ${({Small:'Pequeno',Medium:'Médio',Large:'Grande'} as Record<string,string>)[r.size]??r.size}`,
  resumoDe:r=>`${r.traits.length} características raciais`,
  corpoDe:r=>r.traits.map(t=>t.name).join(' '),
  filtros:[],ordenacoes:ordenacao(nomeRaca)

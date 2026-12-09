@@ -45,6 +45,7 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
         permitido={() => true} documentos={documentos} rotuloDoBotao={n => `Selecionar ${n}`} onAdicionar={incluir} onDocumento={onDocumento}
         onCriarItem={active?.role === "mestre" && api?.saveDefinition ? criar : undefined}/>
       <section className="selecao-inventario-painel" aria-label="Itens selecionados"><h3>Selecionados ({itens.length})</h3>
+      {!itens.length && <p className="muted">Nada selecionado. Escolha itens no catálogo ao lado; quantidade e CD ficam aqui.</p>}
       {!!itens.length && <ul className="mov-tabela itens-selecionados" aria-label="Itens selecionados">
         {itens.map(i => <li key={i.itemId}>
           <div className="mov-linha">

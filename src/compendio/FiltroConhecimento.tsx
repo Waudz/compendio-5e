@@ -9,7 +9,7 @@ export function FiltroConhecimento({ value, onChange, descobertas }: { value: Fi
   return <label className="cd-filtro-conhecimento"><span className="sr-only">Filtrar por conhecimento dos jogadores</span>
     <select value={value} onChange={e => onChange(e.target.value as FiltroDeConhecimento)}>
       <option value="todos">Conhecimento: todos</option>
-      <option value="conhecidos">{descobertas ? 'Descobertas' : 'Conhecidos'}</option>
-      <option value="desconhecidos">{descobertas ? 'Não descobertas' : 'Desconhecidos'}</option>
+      <option value="conhecidos">{descobertas ? 'Documentos liberados' : 'Conhecidos'}</option>
+      <option value="desconhecidos">{descobertas ? 'Documentos não liberados' : 'Desconhecidos'}</option>
     </select></label>;
 }

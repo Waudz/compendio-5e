@@ -270,21 +270,21 @@ Legenda: **V** concluída e validada em testes locais; **I** implementada, sem v
 
 | Área | Situação | O que falta |
 |---|---|---|
-| Consulta da instância (PV, CA, nome) e ficha-base separada | I | conferir em Encontros e Iniciativa com dados reais |
+| Consulta da instância (PV, CA, nome) e ficha-base separada | I | Encontros priorizam o Tesouro e a Iniciativa a ficha; seletor de criaturas consulta por nome/imagem e adiciona pelo botão + |
 | Encontro numa página só, painel com criaturas ao lado do tesouro | V | layouts em grupo dividido e celular revistos tela a tela |
 | Descrição narrativa com edição contextual | V | |
 | Seleção, edição coletiva, obtenção e distribuição coletivas | I | simulação completa das aranhas (CD 15/18/20) pelo mestre |
-| CD de obtenção validada no servidor | N | exige migração |
+| CD de obtenção validada no servidor | I | migração 0047 publicada no repositório, **não aplicada** (ChatGPT) |
 | Janela única de distribuição, opções na própria linha | I | agrupamento visual de itens equivalentes não conferido |
 | Tesouro individual como inventário selecionável | I | |
 | Notas longas fora dos cartões da Iniciativa (recolhidas) | V | |
-| Vincular inventário de local ao encontro | N | a 0043 só distribui `kind='deposito'`: precisa de migração 0047 e ajuste do seletor |
+| Vincular inventário de local ao encontro | I | cliente pronto e condicionado à capacidade; depende de aplicar a 0047 |
 | Locais: campos, tipos, ícones, índice, elegibilidade, Rumores | I | página do local com identidade própria (layout) não revista |
 | Inventário e Comércio de locais; comércio por ofertas | B | aplicar 0044, 0045 e 0046 e converter as duas lojas legadas (com backup) |
 | NPCs: Rumores, naturalidade Desconhecida | I | alinhamento de Ocupação/Naturalidade/Residência não conferido; criar comércio no cadastro depende da 0045 |
 | Recipientes: tipo Cadáver | V | |
-| Recipientes: imagem, descrição, consulta sem editar (layout 09) | P | revisar contra o layout |
-| Seletor de itens lado a lado (layout 08) | N | |
+| Recipientes: imagem, descrição, consulta sem editar (layout 09) | I | imagem própria (retrato reaproveitado) no cartão, na consulta e na edição; ícone do tipo como reserva |
+| Seletor de itens lado a lado (layout 08) | I | catálogo e selecionados lado a lado em tela larga (`JanelaAdicionarItem`), empilhado no celular; estado vazio explicado |
 | Cartões da Iniciativa e carrossel (layout 07) | P | compactação visual não refeita |
 | Fichas, criador, documentos e Diário (item 11) | P | ficha própria de Gibraltar e conta Jogador Teste (dados reais); War Caster não é detectado; galerias e navegação por abas não revistas |
 
@@ -332,3 +332,7 @@ Falhas que já existem na main (conferidas em 09/12/2026, fora desta rodada): 5 
 - **0047 (proposta, não aplicada):** `supabase/migrations/0047_inventario_de_local_em_encontros_e_cds.sql`. Finalidade: vincular o inventário de um local a um encontro e validar as CDs de obtenção no servidor. Depende de 0035, 0043 e 0044; aplicar depois da 0046; não altera dados. Para o ChatGPT: aplicar o arquivo inteiro no SQL Editor de produção e conferir `select public.codex_encounter_location_inventory_capability();` = true. Sem aplicar, o app continua funcionando (o vínculo de local fica oculto).
 - **Tesouro/consulta (09/12):** "Distribuir tudo" do encontro na Iniciativa (criaturas, tesouro geral e recipientes numa janela); consulta de criatura nos Encontros prioriza o Tesouro; seletor de criaturas: nome/imagem consultam e o botão + adiciona; recipientes ganham imagem própria (reaproveita o retrato; ícone do tipo como reserva).
 - **Sincronização entre sessões (09/12):** causas prováveis de "só aparece depois do refresh": o combate/encontros (`useLinhaRemota`) só relia ao voltar o foco (sem leitura periódica nem ao recuperar a rede), e as definições/itens personalizados (`useDefinicoes`) não reagiam a `visibilitychange`/`online`/`pageshow` (o aplicativo instalado retoma sem `focus`). Agora: leitura a cada 20 s (combate/encontros) e 30 s (registros e definições) com a janela visível, e releitura ao voltar à aba, ao recuperar a rede e ao retomar o app. Nunca sobrescreve alteração local pendente (conflito continua indo para backup). Teste: `useLinhaRemota.test.tsx`. Validação manual pendente: criar encontro/item no desktop e conferir no celular sem recarregar.
+
+- **Confirmações (09/12):** todas as janelas nativas do navegador (`window.confirm`) foram trocadas pela janela do aplicativo (`ui/ConfirmarGlobal.tsx` para fluxos assíncronos, `ui/Confirmar.tsx` nos componentes); restam só as de `dev/` (piloto interno).
+- **Textos:** filtro "Documentos liberados/não liberados"; páginas de raças mostram tamanho em português e deslocamento em metros.
+- **Validação manual pendente (ChatGPT/William):** PWA em aparelhos reais; edição em lote de preços no navegador; sincronização desktop ↔ celular; aplicar a 0047; layouts 07 (cartões da Iniciativa), Locais e exploradores revistos tela a tela.
