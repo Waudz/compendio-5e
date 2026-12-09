@@ -336,3 +336,12 @@ Falhas que já existem na main (conferidas em 09/12/2026, fora desta rodada): 5 
 - **Confirmações (09/12):** todas as janelas nativas do navegador (`window.confirm`) foram trocadas pela janela do aplicativo (`ui/ConfirmarGlobal.tsx` para fluxos assíncronos, `ui/Confirmar.tsx` nos componentes); restam só as de `dev/` (piloto interno).
 - **Textos:** filtro "Documentos liberados/não liberados"; páginas de raças mostram tamanho em português e deslocamento em metros.
 - **Validação manual pendente (ChatGPT/William):** PWA em aparelhos reais; edição em lote de preços no navegador; sincronização desktop ↔ celular; aplicar a 0047; layouts 07 (cartões da Iniciativa), Locais e exploradores revistos tela a tela.
+
+## Rodada de 09/12/2026 (após e58653e2)
+- Sincronização periódica: `useLinhaRemota.reler` não sobrepõe leituras (guarda `lendo`) e nunca sobrescreve alteração pendente; `useDefinicoes` não redesenha quando a lista é idêntica e mantém o que já estava se a releitura falhar. `useConhecimento` continua trocando a referência (posses e vínculos dependem dela). Teste direcionado em `useLinhaRemota.test.tsx`.
+- Consulta da criatura (`FichaDaInstancia`): cabeçalho único (instância: PV, iniciativa, condições, ações) + abas Tesouro / Ficha completa / Notas, sem repetir PV e CA.
+- Seletor de itens: lado a lado só em contêiner largo (≥940px); em grupo estreito/celular empilha, com o selecionado no topo e rolagem própria.
+- Distribuição multi-origem: teste direcionado em `lootDoCombate.test.tsx` (quantidade parcial, moedas sem criar sobra, operação idempotente por entrega).
+- Locais: "Sobre" ao lado do título; "Criar" e "Vincular" no cabeçalho da seção Locais (vínculo "Local superior"); cartões mostram o tipo específico do local.
+- Exploradores: atalho da lista com nome contextual ("Todos os personagens", "Todos os documentos"…) no lugar de "Ver lista completa".
+- Pendente de validação manual: PWA em aparelhos, edição coletiva de vendedores, sincronização desktop↔celular. Migração 0047 a cargo do ChatGPT.
