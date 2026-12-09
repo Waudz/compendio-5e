@@ -166,7 +166,7 @@ function CartaoDeArmazenamento({ d, npc, local, onAbrir, acoes }: { d: Deposito;
 /** A loja (ou o recipiente) por dentro: vínculos, moedas e mercadorias à vista, sem seções para expandir. Serve na janela e na página do NPC. */
 export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz: Armazenamentos; d: Deposito; emJanela?: boolean; onFechar?: () => void }) {
   const { api, cid, executar, erro, rev } = armz, itens = useConhecimento().items, nomeDe = useNomeDoItem(), comGaleria = useGaleriaDeItens(), { ativas } = useMoedasDaCampanha(cid);
-  const [precificando, setPrecificando] = useState<ItemDeNpc>(), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>();
+  const [precificando, setPrecificando] = useState<ItemDeNpc>(), [loteAberto, setLoteAberto] = useState(false), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>();
   const [movendo, setMovendo] = useState<{ modo: "venda" | "transferencia"; itens: string[] } | { modo: "compra" | "receber" }>(), [editando, setEditando] = useState(false), [moedasDoNpc, setMoedasDoNpc] = useState<InventarioDeNpc["coins"]>();
   const [vista, setVista] = useState<VistaInv>("lista"), [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<FiltroInv>("todos");
   const sel = useSelecaoDe(d.items.map(i => i.id)), comercio = d.kind === "estoque", npc = itens.find(x => x.id === d.noteId)?.title, local = itens.find(x => x.id === d.locationId)?.title;
@@ -214,6 +214,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
       : <>
       <BarraDeSelecao selecao={sel} acoes={<>
         <button type="button" className="btn-primary" onClick={() => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [...sel.marcados] })}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Vender" : "Transferir"}</button>
+        <button type="button" className="btn-secondary" onClick={() => setLoteAberto(true)}><Tag size={14} aria-hidden="true"/> {comercio ? "Preços e quantidades" : "Quantidades"}</button>
       </>}/>
       <ul className={"ficha-itens " + vista}>{filtrarItens(d.items, { texto: busca, filtro, nome: nomeDe, documento: () => false }).map(i => <CartaoDoExemplar key={i.id} item={i} nome={nomeDe(i)} imagem={<ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
         onAbrir={() => setPrecificando(i)} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : undefined}
@@ -232,6 +233,12 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz:
         const prices = { ...d.prices };
         if (preco) prices[precificando.id] = preco; else delete prices[precificando.id];
         if (await gravar(d.items.map(x => (x.id === precificando.id ? { ...x, quantity } : x)), prices)) setPrecificando(undefined);
+      }}/>}
+    {loteAberto && <JanelaDeLote itens={d.items.filter(i => sel.marcado(i.id))} nomeDe={nomeDe} precos={d.prices} semPreco={!comercio} onFechar={() => setLoteAberto(false)}
+      onSalvar={async linhas => {
+        const prices = { ...d.prices }, por = new Map(linhas.map(l => [l.id, l]));
+        for (const l of linhas) { if (l.preco) prices[l.id] = l.preco; else if (!semPrecoDoLote(comercio)) delete prices[l.id]; }
+        if (await gravar(d.items.map(x => (por.has(x.id) ? { ...x, quantity: por.get(x.id)!.quantidade } : x)), prices)) { setLoteAberto(false); sel.limpar(); }
       }}/>}
     {editando && d.kind !== "inventario_local" && <JanelaDoArmazenamento armz={armz} d={d} finalidade={d.kind} onFechar={() => setEditando(false)}/>}
     {movendo && <Movimentar armz={armz} d={d} {...movendo} onFechar={() => setMovendo(undefined)} onConcluir={() => { setMovendo(undefined); sel.limpar(); armz.ler(); }}/>}
@@ -343,6 +350,26 @@ function CampoDePreco({ valor, moeda, onValor, onMoeda }: { valor: string; moeda
   </div>;
 }
 const lerPreco = (texto: string, u: ChaveMoeda): Preco | null | undefined => (!texto.trim() ? null : /^\d{1,9}$/.test(texto.trim()) ? { v: Number(texto), u } : undefined);
+
+const semPrecoDoLote = (comercio: unknown) => !comercio;
+type LinhaDeLote = { id: string; quantidade: number; preco: Preco | null };
+/** Edição em lote: cada item selecionado com quantidade e preço digitáveis; a mesma gravação da edição individual (estoque = inventário de origem). */
+function JanelaDeLote({ itens, nomeDe, precos, semPreco, onSalvar, onFechar }: { itens: ItemDeNpc[]; nomeDe: (i: ItemDeNpc) => string; precos: Deposito["prices"]; semPreco: boolean; onSalvar: (l: LinhaDeLote[]) => void | Promise<void>; onFechar: () => void }) {
+  const [rasc, setRasc] = useState<Record<string, { q: string; v: string; u: ChaveMoeda }>>(() => Object.fromEntries(itens.map(i => [i.id, { q: String(i.quantity), v: precos[i.id] ? String(precos[i.id].v) : "", u: precos[i.id]?.u ?? "gp" }])));
+  const [moedaTodos, setMoedaTodos] = useState<ChaveMoeda>("gp"), [valorTodos, setValorTodos] = useState("");
+  const linhas = itens.map(i => { const r = rasc[i.id], n = Number(r.q), p = semPreco ? null : lerPreco(r.v, r.u); return { id: i.id, ok: Number.isInteger(n) && n >= 1 && n <= 9999 && p !== undefined, quantidade: n, preco: p ?? null }; });
+  const ok = linhas.length > 0 && linhas.every(l => l.ok);
+  const mudar = (id: string, d: Partial<{ q: string; v: string; u: ChaveMoeda }>) => setRasc(a => ({ ...a, [id]: { ...a[id], ...d } }));
+  return <Modal titulo={`${semPreco ? "Quantidades" : "Preços e quantidades"} de ${itens.length} ${itens.length === 1 ? "item" : "itens"}`} onFechar={onFechar} largura={720}
+    acoes={<><button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button><button type="button" className="btn-primary" disabled={!ok} onClick={() => void onSalvar(linhas.map(({ id, quantidade, preco }) => ({ id, quantidade, preco })))}>Aplicar</button></>}>
+    {!semPreco && <div className="row" aria-label="Aplicar a todos"><CampoDePreco valor={valorTodos} moeda={moedaTodos} onValor={setValorTodos} onMoeda={setMoedaTodos}/>
+      <button type="button" className="btn-secondary" disabled={lerPreco(valorTodos, moedaTodos) === undefined || !valorTodos.trim()} onClick={() => setRasc(a => Object.fromEntries(Object.entries(a).map(([id, r]) => [id, { ...r, v: valorTodos.trim(), u: moedaTodos }])))}>Aplicar preço a todos</button></div>}
+    <ul className="ficha-pilha">{itens.map(i => { const r = rasc[i.id]; return <li key={i.id} className="row"><strong>{nomeDe(i)}</strong>
+      {!i.objectId && <Quantidade rotulo={`Quantidade de ${nomeDe(i)}`} valor={r.q} onChange={q => mudar(i.id, { q })} max={9999}/>}
+      {!semPreco && <><label>Preço de {nomeDe(i)}<input type="number" inputMode="numeric" min={0} value={r.v} onChange={e => mudar(i.id, { v: e.target.value })}/></label>
+        <label>Moeda de {nomeDe(i)}<select value={r.u} onChange={e => mudar(i.id, { u: e.target.value as ChaveMoeda })}>{MOEDAS.map(m => <option key={m.chave} value={m.chave}>{m.nome}</option>)}</select></label></>}</li>; })}</ul>
+  </Modal>;
+}
 
 function JanelaDePreco({ item, nome, atual, semPreco, onSalvar, onFechar }: { item: ItemDeNpc; nome: string; atual?: Preco; semPreco?: boolean; onSalvar: (quantidade: number, preco: Preco | null) => void; onFechar: () => void }) {
   const [valor, setValor] = useState(atual ? String(atual.v) : ""), [moeda, setMoeda] = useState<ChaveMoeda>(atual?.u ?? "gp"), [q, setQ] = useState(String(item.quantity));

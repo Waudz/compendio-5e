@@ -66,6 +66,23 @@ describe("venda e compra em lote", () => {
     expect(pagina.queryByRole("status")).toBeNull();   // a seleção foi limpa
   });
 
+  it("edita preços e quantidades de vários itens de uma vez, sem mexer nos demais nem no catálogo", async () => {
+    const { codex, pagina } = await abrirLoja();
+    fireEvent.click(pagina.getByRole("button", { name: "Selecionar itens" })); fireEvent.click(pagina.getByRole("checkbox", { name: "Selecionar Adaga" })); fireEvent.click(pagina.getByRole("checkbox", { name: "Selecionar Tocha" }));
+    fireEvent.click(pagina.getByRole("button", { name: "Preços e quantidades" }));
+    const j = within(await screen.findByRole("dialog", { name: /Preços e quantidades de 2 itens/ }));
+    expect((j.getByRole("spinbutton", { name: "Quantidade de Adaga" }) as HTMLInputElement).value).toBe("5");
+    fireEvent.change(j.getByRole("spinbutton", { name: "Quantidade de Adaga" }), { target: { value: "8" } });
+    fireEvent.change(j.getByRole("spinbutton", { name: "Preço de Tocha" }), { target: { value: "4" } });
+    fireEvent.change(j.getByLabelText("Moeda de Tocha"), { target: { value: "sp" } });
+    fireEvent.click(j.getByRole("button", { name: "Aplicar" }));
+    await waitFor(async () => { const d = (await codex.todosOsDepositos!("ca"))[0]; expect(d.items.find(i => i.id === "a")!.quantity).toBe(8); });
+    const d = (await codex.todosOsDepositos!("ca"))[0];
+    expect(d.prices.t).toEqual({ v: 4, u: "sp" });
+    expect(d.prices.a).toEqual({ v: 2, u: "gp" });
+    expect(d.items.find(i => i.id === "l")!.quantity).toBe(3);
+  });
+
   it("a ação individual do menu usa a mesma janela, com um item", async () => {
     const { codex, pagina } = await abrirLoja();
     const lote = vi.spyOn(codex, "negociarEmLote");
