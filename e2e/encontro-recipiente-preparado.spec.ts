@@ -29,6 +29,11 @@ test('recipiente preparado abre o inventário compartilhado completo e grava no 
   await expect(ficha.getByRole('button', { name: /Ações de Pedra da boa sorte|Mais ações de Pedra da boa sorte/ }).first()).toBeVisible();
   await expect(ficha.getByRole('button', { name: 'Receber itens' })).toHaveCount(0);   // sem transferência entre guardadores
   await expect(ficha.getByRole('button', { name: 'Distribuir tesouro' })).toBeVisible();
+  // a janela mantém tamanho e posição ao trocar de aba (os botões não saem do lugar)
+  const caixas: unknown[] = [];
+  for (const a of ['Identidade', 'Inventário', 'Notas']) { await ficha.getByRole('tab', { name: a }).click(); caixas.push(await ficha.boundingBox()); }
+  expect(caixas[0]).toEqual(caixas[1]); expect(caixas[1]).toEqual(caixas[2]);
+  await ficha.getByRole('tab', { name: 'Inventário' }).click();
   // alterar a moeda grava no próprio encontro
   const ouro = ficha.locator('input[data-moeda=gp]'); await ouro.fill('40'); await ouro.blur();
   await expectNoHorizontalOverflow(page);
