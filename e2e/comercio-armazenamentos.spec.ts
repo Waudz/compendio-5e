@@ -21,6 +21,7 @@ async function criarRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:s
 async function abrirRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:string){
  await campanha(page);await portal(page,categoria).click();
  if(categoria==='Personagens'){const filtro=page.getByRole('combobox',{name:'Filtrar registros'});if(await filtro.isVisible())await filtro.selectOption('NPCs');else await page.getByRole('button',{name:'NPCs',exact:true}).click();}
+ if(categoria==='Locais'){const todos=page.getByRole('button',{name:'Todos os locais',exact:true});if(await todos.isVisible())await todos.click();}
  await page.locator('.cd-card-main').filter({hasText:titulo}).click();
 }
 /** O menu de reticências abre inteiro dentro da tela e não cria barra de rolagem na janela. */
@@ -222,21 +223,18 @@ test('índice de locais abre níveis e pesquisa descendentes recolhidos',async({
  await criarRegistro(page,'Locais','Julkoun','Vila','Costa da Espada');
  await criarRegistro(page,'Locais','Cabana de Goro','Residência','Julkoun');
  await campanha(page);await portal(page,'Locais').click();
- const indice=page.getByRole('list',{name:'Hierarquia de locais'});
- const expandir=indice.getByRole('button',{name:'Locais em Faerûn',exact:true});
- await expect(indice.getByText('Cabana de Goro',{exact:true})).toHaveCount(0);
- await expandir.click();
- await indice.getByRole('button',{name:'Locais em Costa da Espada',exact:true}).click();
- await indice.getByRole('button',{name:'Locais em Julkoun',exact:true}).click();
- await expect(indice.getByText('Cabana de Goro',{exact:true})).toBeVisible();
+ const arvore=page.getByRole('tree',{name:'Árvore de locais'});
+ await expect(arvore).toBeVisible();
+ await expect(arvore.getByText('Cabana de Goro',{exact:true})).toHaveCount(0);
+ for(const nome of ['Faerûn','Costa da Espada','Julkoun'])await arvore.getByRole('button',{name:`Expandir ${nome}`,exact:true}).click();
+ await expect(arvore.getByText('Cabana de Goro',{exact:true})).toBeVisible();
  await expectNoHorizontalOverflow(page);
  await page.screenshot({path:info.outputPath('indice-de-locais.png')});
- await page.getByRole('navigation',{name:'Caminho dos locais'}).getByRole('button',{name:'Todos os locais'}).click();
- await expect(expandir).toBeVisible();
- await page.getByRole('searchbox',{name:'Pesquisar qualquer local'}).fill('Cabana de Goro');
- await page.locator('.cd-card-main').filter({hasText:'Cabana de Goro'}).click();
- const hierarquia=page.getByRole('navigation',{name:'Hierarquia de locais'});
- await expect(hierarquia.getByRole('button',{name:'Faerûn',exact:true})).toBeVisible();
- await expect(hierarquia.getByRole('button',{name:'Julkoun',exact:true})).toBeVisible();
+ await arvore.getByRole('button',{name:'Julkoun',exact:true}).click();
+ const caminho=page.getByRole('navigation',{name:'Caminho dos locais'});
+ await expect(caminho.getByRole('button',{name:'Faerûn',exact:true})).toBeVisible();
+ await expect(page.getByRole('list',{name:'Locais',exact:true}).getByText('Cabana de Goro',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Sobre Julkoun'}).click();
+ await page.getByRole('button',{name:'Voltar ao conteúdo de Julkoun'}).click();
  await page.screenshot({path:info.outputPath('local-com-hierarquia.png')});
 });

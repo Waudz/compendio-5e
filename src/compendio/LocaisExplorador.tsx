@@ -1,0 +1,159 @@
+// Locais como um explorador de arquivos: a árvore vem dos vínculos reais "Localizado em"; o painel mostra o que há no local.
+import { ChevronDown, ChevronRight, ClipboardList, LayoutGrid, List, Plus } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { normalizar } from "../catalogue/nucleo/busca";
+import { useCampaigns } from "../CampaignsContext";
+import { useAbrirEmAba } from "../abrirEmAba";
+import { Aviso } from "../Diario";
+import { useModoJogador } from "../modoJogador";
+import { ComercioEInventarioDoLocal } from "../npc/ComerciosPorOferta";
+import { Explorador } from "../ui/Explorador";
+import type { TabSpec } from "../workspace";
+import { useAcoesDoRegistro } from "./acoesDoRegistro";
+import { CartoesCategoria } from "./ComponentesCategoria";
+import { EVENTO_CODEX, useCodexApi, type CodexLink } from "./conhecimento";
+import { useAbrirConsulta } from "./ConsultaCarta";
+import { useLinhasCampanha, type LinhaCompendio } from "./consulta";
+import { ListaCampanha } from "./ListaCampanha";
+import { RegistroCompendioPagina } from "./Paginas";
+import { EditorConhecimento } from "./RegistrosCampanha";
+
+type Estado = { sel: string; todos?: boolean; ficha: boolean; abertos: string[]; visao: "lista" | "grade" };
+const memoria = new Map<string, Estado>();
+const paisLidos = new Map<string, Map<string, string>>();
+
+/** Local superior de cada local, lido dos vínculos que o servidor autoriza. Até a primeira leitura não há árvore provisória. */
+function usePais(cid: string | undefined, locais: LinhaCompendio[]) {
+  const api = useCodexApi(), ids = JSON.stringify(locais.map(l => l.id).sort()), chave = `${cid}:${ids}`;
+  const [pais, setPais] = useState<{ chave: string; mapa: Map<string, string> }>();
+  const [revisao, revisar] = useState(0);
+  useEffect(() => {
+    const atualizar = () => revisar(n => n + 1);
+    window.addEventListener(EVENTO_CODEX, atualizar);
+    return () => window.removeEventListener(EVENTO_CODEX, atualizar);
+  }, []);
+  useEffect(() => {
+    if (!api || !cid) return;
+    const registros = JSON.parse(ids) as string[], visiveis = new Set(registros), mapa = new Map<string, string>();
+    let vivo = true;
+    void (async () => {
+      for (let i = 0; vivo && i < registros.length; i += 8) await Promise.all(registros.slice(i, i + 8).map(async id => {
+        const links = await api.links(cid, id).catch(() => [] as CodexLink[]);
+        const acima = [...new Set(links.filter(l => l.outgoing && l.kind === "located" && l.category === "location" && visiveis.has(l.targetId)).map(l => l.targetId))];
+        if (acima.length === 1) mapa.set(id, acima[0]);
+      }));
+      // vínculos antigos em ciclo não podem esconder um registro
+      for (const id of registros) {
+        const vistos = new Set<string>();
+        for (let atual: string | undefined = id; atual && mapa.has(atual); atual = mapa.get(atual)) {
+          if (vistos.has(atual)) { mapa.delete(atual); break; }
+          vistos.add(atual);
+        }
+      }
+      if (vivo) { paisLidos.set(chave, mapa); setPais({ chave, mapa }); }
+    })();
+    return () => { vivo = false; };
+  }, [api, cid, ids, revisao, chave]);
+  return pais?.chave === chave ? pais.mapa : paisLidos.get(chave);
+}
+
+export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec) => void }) {
+  const { active } = useCampaigns(), previa = useModoJogador().ativa, data = useLinhasCampanha(), cid = active?.campaign.id;
+  const mestre = active?.role === "mestre" && !previa, chave = `${cid}:${active?.role}:${previa}`;
+  const [guardado, setGuardado] = useState<{ chave: string; e: Estado }>();
+  const e = guardado?.chave === chave ? guardado.e : memoria.get(chave) ?? { sel: "", ficha: false, abertos: [], visao: "lista" as const };
+  const mudar = (p: Partial<Estado>) => { const n = { ...e, ...p }; memoria.set(chave, n); setGuardado({ chave, e: n }); };
+  const [busca, setBusca] = useState(""), [criando, setCriando] = useState(false);
+  const locais = useMemo(() => data.rows.filter(r => r.category === "location").sort((a, b) => a.title.localeCompare(b.title, "pt-BR")), [data.rows]);
+  const pais = usePais(cid, locais);
+  const porId = new Map(locais.map(l => [l.id, l]));
+  const filhos = new Map<string, LinhaCompendio[]>();
+  for (const l of locais) { const p = pais?.get(l.id) ?? ""; filhos.set(p, [...filhos.get(p) ?? [], l]); }
+  const atual = porId.get(e.sel);
+  const caminho: LinhaCompendio[] = [];
+  for (let id = atual?.id; id && porId.has(id) && caminho.length < 20; id = pais?.get(id)) caminho.unshift(porId.get(id)!);
+  const abertos = new Set([...e.abertos, ...caminho.slice(0, -1).map(l => l.id)]);
+  const nav = useAbrirEmAba();
+  const selecionar = (id: string) => mudar({ sel: id, todos: false, ficha: false, abertos: [...abertos] });
+  const alternar = (id: string) => {
+    if (!abertos.has(id)) { mudar({ abertos: [...abertos, id] }); return; }
+    // recolher um ancestral da seleção leva a seleção até ele, senão o nível reabriria sozinho
+    mudar({ abertos: [...abertos].filter(x => x !== id), ...(caminho.slice(0, -1).some(l => l.id === id) ? { sel: id, ficha: false } : {}) });
+  };
+
+  const linha = (l: LinhaCompendio, nivel: number, plana = false): JSX.Element => {
+    const abaixo = plana ? [] : filhos.get(l.id) ?? [], aberto = abertos.has(l.id);
+    return <li key={l.id} role="treeitem" aria-expanded={abaixo.length ? aberto : undefined} aria-selected={atual?.id === l.id}>
+      <div className={`arvore-linha${atual?.id === l.id ? " selecionada" : ""}`} style={{ paddingInlineStart: nivel * 14 }}>
+        {abaixo.length ? <button type="button" className="arvore-seta" aria-label={`${aberto ? "Recolher" : "Expandir"} ${l.title}`} onClick={() => alternar(l.id)}>
+          {aberto ? <ChevronDown size={14} aria-hidden="true"/> : <ChevronRight size={14} aria-hidden="true"/>}</button> : <span className="arvore-seta"/>}
+        <button type="button" className="arvore-nome" onClick={ev => { if (!nav.aoClicar(ev, l.spec)) selecionar(l.id); }}
+          onAuxClick={ev => nav.aoBotaoDoMeio(ev, l.spec)} onContextMenu={ev => nav.aoClicarDireito(ev, l.spec)}>{l.title}</button>
+      </div>
+      {abaixo.length > 0 && aberto && <ul role="group">{abaixo.map(f => linha(f, nivel + 1))}</ul>}
+    </li>;
+  };
+  const alvo = normalizar(busca.trim());
+  const lateral = <>
+    <button type="button" className={`arvore-todos${atual ? "" : " selecionada"}`} aria-current={atual ? undefined : "true"} onClick={() => mudar({ sel: "", todos: true, ficha: false })}><List size={14} aria-hidden="true"/> Todos os locais</button>
+    {data.error && <Aviso erro t={data.error} onRetry={data.refresh}/>}
+    {data.loading || (!pais && locais.length > 0) ? <p role="status" className="muted">Carregando locais…</p>
+      : <ul role="tree" aria-label="Árvore de locais" className="arvore">{(alvo ? locais.filter(l => normalizar(l.title).includes(alvo)) : filhos.get("") ?? []).map(l => linha(l, 0, !!alvo))}</ul>}
+  </>;
+
+  return <Explorador id="locais" testid="locais" titulo="Locais" busca={busca} onBusca={setBusca} rotuloBusca="Pesquisar qualquer local"
+    aberto={!!atual || !!e.todos} onFechar={() => selecionar("")} lateral={lateral}
+    criar={mestre ? <button type="button" className="icon" aria-label="Novo registro" title="Novo local" disabled={!!data.error || data.loading} onClick={() => setCriando(true)}><Plus size={16} aria-hidden="true"/></button> : undefined}>
+    {!atual ? <ListaCampanha category="locais" embutido abrirLocal={selecionar} onBack={() => {}} onOpenContent={onOpenContent}/>
+      : e.ficha ? <><div className="local-volta"><button type="button" className="btn-link" onClick={() => mudar({ ficha: false })}>Voltar ao conteúdo de {atual.title}</button></div>
+          <RegistroCompendioPagina key={atual.id} id={atual.id} onOpenContent={onOpenContent}/></>
+      : <ConteudoDoLocal key={atual.id} local={atual} caminho={caminho} filhos={filhos.get(atual.id) ?? []} linhas={data.rows} visao={e.visao}
+          onVisao={visao => mudar({ visao })} onSelecionar={selecionar} onSobre={() => mudar({ ficha: true })} onOpenContent={onOpenContent} mestre={mestre}/>}
+    {criando && <EditorConhecimento category="location" entry={null} onDone={id => { setCriando(false); data.refresh(); }}/>}
+  </Explorador>;
+}
+
+function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSelecionar, onSobre, onOpenContent, mestre }: {
+  local: LinhaCompendio; caminho: LinhaCompendio[]; filhos: LinhaCompendio[]; linhas: LinhaCompendio[]; visao: "lista" | "grade";
+  onVisao: (v: "lista" | "grade") => void; onSelecionar: (id: string) => void; onSobre: () => void; onOpenContent: (s: TabSpec) => void; mestre: boolean;
+}) {
+  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, consultar = useAbrirConsulta(onOpenContent);
+  const { acoesDe, janelas } = useAcoesDoRegistro(onOpenContent);
+  const [links, setLinks] = useState<CodexLink[]>();
+  useEffect(() => {
+    let vivo = true;
+    const ler = () => { if (api && cid) void api.links(cid, local.id).then(l => { if (vivo) setLinks(l); }, () => { if (vivo) setLinks([]); }); };
+    ler(); window.addEventListener(EVENTO_CODEX, ler);
+    return () => { vivo = false; window.removeEventListener(EVENTO_CODEX, ler); };
+  }, [api, cid, local.id]);
+  // o local superior já está no caminho e os subordinados na árvore; o resto são os vínculos do local
+  const ligados = new Set(links?.filter(l => !(l.kind === "located" && l.category === "location")).map(l => l.targetId));
+  const vinculos = linhas.filter(r => r.category !== "location" && ligados.has(r.id));
+  const grupos: [string, LinhaCompendio[]][] = [
+    ["Personagens e NPCs", vinculos.filter(r => r.category === "npc" || r.category === "character")],
+    ["Organizações", vinculos.filter(r => r.category === "organization")],
+    ["Outros registros", vinculos.filter(r => !["npc", "character", "organization"].includes(r.category))],
+  ];
+  const extras = (r: LinhaCompendio) => acoesDe({ titulo: r.title, entry: r.entry });
+  return <div className="content cd-page local-conteudo">
+    <nav aria-label="Caminho dos locais" className="cd-niveis-caminho">
+      <button type="button" className="btn-link" onClick={() => onSelecionar("")}>Locais</button>
+      {caminho.map((l, i) => <span key={l.id}><ChevronRight size={13} aria-hidden="true"/>
+        <button type="button" className="btn-link" aria-current={i === caminho.length - 1 ? "location" : undefined} onClick={() => onSelecionar(l.id)}>{l.title}</button></span>)}
+    </nav>
+    <h2>{local.title}</h2>
+    <button type="button" className="btn-secondary local-sobre" onClick={onSobre}><ClipboardList size={15} aria-hidden="true"/> Sobre {local.title}</button>
+    {filhos.length > 0 && <section aria-label="Locais dentro deste">
+      <div className="row-between"><h3>Locais</h3><div>
+        <button type="button" className="icon" aria-label="Ver em lista" aria-pressed={visao === "lista"} onClick={() => onVisao("lista")}><List size={15} aria-hidden="true"/></button>
+        <button type="button" className="icon" aria-label="Ver em galeria" aria-pressed={visao === "grade"} onClick={() => onVisao("grade")}><LayoutGrid size={15} aria-hidden="true"/></button></div></div>
+      <CartoesCategoria rows={filhos} view={visao} listLabel="Locais" extrasDe={extras} onOpen={s => onSelecionar(s.ref)} onFicha={onOpenContent}/>
+    </section>}
+    {grupos.map(([titulo, rows]) => rows.length > 0 && <section key={titulo} aria-label={titulo}><h3>{titulo}</h3>
+      <CartoesCategoria rows={rows} view="lista" listLabel={titulo} extrasDe={extras} onOpen={consultar} onFicha={onOpenContent}/></section>)}
+    {mestre && <ComercioEInventarioDoLocal key={local.id} registro={local.id} nome={local.title} tipo={local.entry?.fields?.type}/>}
+    {!links && <p role="status" className="muted">Carregando vínculos…</p>}
+    {links && !filhos.length && !vinculos.length && !mestre && <p className="muted">Nada vinculado a este local.</p>}
+    {janelas}
+  </div>;
+}

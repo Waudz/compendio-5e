@@ -88,13 +88,12 @@ describe("comércio pelo local", () => {
     await screen.findByRole("heading", { name: "Compêndio" });
     fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
     fireEvent.change(await screen.findByRole("searchbox", { name: "Pesquisar qualquer local" }), { target: { value: "Forja" } });
-    fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
-    await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
-    const caminho = within(await screen.findByRole("navigation", { name: "Hierarquia de locais" }));
+    fireEvent.click(await within(await screen.findByRole("tree", { name: "Árvore de locais" })).findByRole("button", { name: "Forja de Julkoun" }));
+    const caminho = within(await screen.findByRole("navigation", { name: "Caminho dos locais" }));
     expect(await caminho.findByRole("button", { name: "Costa da Espada" })).toBeTruthy();
     expect(caminho.getByRole("button", { name: "Julkoun" })).toBeTruthy();
-    expect(caminho.getByText("Forja de Julkoun").getAttribute("aria-current")).toBe("page");
-    // o comércio aparece na própria janela de consulta do local, como cartão clicável (sem seções para expandir)
+    expect(caminho.getByText("Forja de Julkoun").getAttribute("aria-current")).toBe("location");
+    // o comércio aparece no próprio painel do local, como cartão clicável (sem janela intermediária)
     const comercios = within(await screen.findByRole("region", { name: "Comércios" }));
     expect(await comercios.findByText("Estoque da forja")).toBeTruthy();
     expect(comercios.getByText("NPC: Gundren")).toBeTruthy();
@@ -135,8 +134,7 @@ describe("comércio pelo local", () => {
     fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Pesquisar" }));
     await screen.findByRole("heading", { name: "Compêndio" });
     fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
-    fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
-    await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
+    fireEvent.click(await within(await screen.findByRole("tree", { name: "Árvore de locais" })).findByRole("button", { name: "Forja de Julkoun" }));
     const comercios = within(await screen.findByRole("region", { name: "Comércios" }));
     fireEvent.click(await comercios.findByRole("button", { name: "Abrir Estoque da forja" }));
     const fontes = () => [...document.querySelectorAll<HTMLImageElement>(".arm-conteudo .item-imagem img")].map(i => i.getAttribute("src"));

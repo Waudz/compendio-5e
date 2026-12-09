@@ -1,0 +1,35 @@
+.explorador { height: 100%; min-height: 0; width: 100%; container: explorador / inline-size; }
+.explorador-quadro { display: flex; height: 100%; min-height: 0; }
+.explorador-lateral { flex: none; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); }
+.explorador-topo { display: flex; align-items: center; gap: 6px; padding: 8px 8px 6px; }
+.explorador .explorador-topo h1 { flex: 1; min-width: 0; margin: 0; font-size: 15px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.explorador-busca { display: block; padding: 0 8px 6px; }
+.explorador-busca input { width: 100%; box-sizing: border-box; }
+.explorador-lista { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 8px 12px; }
+.explorador-lista .registro-lista { margin: 0; gap: 2px; max-width: none; }
+.explorador-lista .registro-item { padding: 7px 10px; background: transparent; border-color: transparent; }
+.explorador-lista .registro-linha.selecionada .registro-item { background: var(--accent-soft); }
+.explorador-alca { flex: none; width: 5px; margin-left: -3px; margin-right: -2px; cursor: col-resize; touch-action: none; z-index: 1; }
+.explorador-alca:is(:hover, :focus-visible) { background: var(--accent-soft); }
+.explorador-principal { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.explorador-principal > .content { flex: 1; min-height: 0; height: auto; }
+.explorador-voltar { display: none; align-self: flex-start; margin: 8px 12px 0; }
+.explorador.recolhido .explorador-lateral { width: 48px; }
+.explorador.recolhido :is(.explorador-topo h1, .explorador-topo > :not(.explorador-recolher), .explorador-busca, .explorador-lista) { display: none; }
+.explorador-vazio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 55%; text-align: center; }
+.explorador-vazio svg { color: var(--text-2); }
+
+@container explorador (max-width: 620px) {
+  .explorador-quadro .explorador-lateral { width: 100% !important; border-right: 0; }
+  .explorador-quadro :is(.explorador-alca, .explorador-recolher) { display: none; }
+  .explorador.recolhido :is(.explorador-topo h1, .explorador-topo > :not(.explorador-recolher), .explorador-busca) { display: block; }
+  .explorador.recolhido .explorador-lista { display: block; }
+  .explorador-principal { display: none; }
+  .explorador.aberto .explorador-lateral { display: none; }
+  .explorador.aberto .explorador-principal { display: flex; }
+  .explorador-voltar { display: inline-flex; }
+}
+@media (max-width: 700px) {
+  .mobile-simple .mobile-screen > .explorador { height: auto; min-height: 100%; }
+  .explorador-principal > .content { overflow: visible; }
+}
