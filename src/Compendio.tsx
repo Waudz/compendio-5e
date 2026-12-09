@@ -30,7 +30,6 @@ import { useAuth } from "./AuthContext";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   Users,
-  Shield,
   Map as MapIcon,
   Flag,
   ScrollText,
@@ -40,6 +39,7 @@ import {
   Wand,
   ChevronRight,
   Swords,
+  Skull,
 } from "lucide-react";
 import "./compendio/compendio-categorias.css";
 // Compêndio: ponto de entrada da seção (painel do catálogo) e da página de item (aba `item:<id>`, aberta pelo inventário do criador e pelos pacotes).
@@ -115,7 +115,7 @@ export const grupos = {
       id: "monstros",
       nome: "Bestiário",
       descricao: "Criaturas e monstros",
-      Icon: Shield,
+      Icon: Skull,
     },
     {
       id: "locais",

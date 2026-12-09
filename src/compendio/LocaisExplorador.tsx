@@ -104,6 +104,7 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
   const lateral = <>
     <button type="button" className={`arvore-todos${atual ? "" : " selecionada"}`} aria-current={atual ? undefined : "true"} onClick={() => mudar({ sel: "", todos: true, aba: "sobre" })}><List size={14} aria-hidden="true"/> Todos os locais</button>
     {data.error && <Aviso erro t={data.error} onRetry={data.refresh}/>}
+    {!data.loading && !data.error && locais.length === 0 && <p className="muted explorador-vazio-texto">Nenhum local cadastrado{mestre ? ". Use + para criar o primeiro." : " ainda."}</p>}
     {data.loading || (!pais && locais.length > 0) ? <p role="status" className="muted">Carregando locais…</p>
       : <ul role="tree" aria-label="Árvore de locais" className="arvore">{(alvo ? locais.filter(l => normalizar(l.title).includes(alvo)) : filhos.get("") ?? []).map(l => linha(l, 0, !!alvo))}</ul>}
   </>;

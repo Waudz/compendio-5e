@@ -1,6 +1,6 @@
 import {iconeDoLocal} from './campos';
 import {alternarPeloCartao} from '../ui/SelecaoMultipla';
-import {LayoutGrid,List,ExternalLink,Map as MapIcon,Flag,ScrollText,Backpack,CircleHelp,ArrowUpDown,Check,type LucideIcon} from 'lucide-react';
+import {LayoutGrid,List,ExternalLink,Map as MapIcon,Flag,ScrollText,Backpack,CircleHelp,ArrowUpDown,Check,Skull,Sparkles,type LucideIcon} from 'lucide-react';
 import {useRef,useState} from 'react';
 import {useFecharMenu} from '../useFecharMenu';
 import {NomeComAlcunha} from '../ui/NomeComAlcunha';
@@ -20,7 +20,7 @@ export function FerramentasCategoria({query,onQuery,view,onView,order,onOrder,fi
  const opcoes=sortOptions??[{value:"nome",label:"Nome A–Z"},{value:"inverso",label:"Nome Z–A"}];
  return <><label className="cd-search"><span className="sr-only">{searchLabel}</span><input type="search" value={query} placeholder={placeholder} onChange={e=>onQuery(e.target.value)}/></label><div className={compacta?"cd-tools compacta":"cd-tools"}>{filters}<label className="cd-order">Ordenar<select aria-label="Ordenar por" value={order} onChange={e=>onOrder(e.target.value)}>{opcoes.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></label>{compacta&&<MenuDeOrdem opcoes={opcoes} valor={order} onEscolher={onOrder}/>}{acoes}<div className="cd-views" role="group" aria-label="Visualização"><button aria-label={view==='grade'?'Visualizar em lista':'Visualizar em grade'} title={view==='grade'?'Visualizar em lista':'Visualizar em grade'} onClick={()=>onView(view==='grade'?'lista':'grade')}>{view==='grade'?<List size={16}/>:<LayoutGrid size={16}/>}</button></div></div></>;
 }
-const ICONE_SEM_IMAGEM:Record<string,LucideIcon>={location:MapIcon,organization:Flag,discovery:ScrollText,item:Backpack};
+const ICONE_SEM_IMAGEM:Record<string,LucideIcon>={location:MapIcon,organization:Flag,discovery:ScrollText,item:Backpack,itens:Backpack,monster:Skull,monstros:Skull,magias:Sparkles};
 function MenuDeOrdem({opcoes,valor,onEscolher}:{opcoes:{value:string;label:string}[];valor:string;onEscolher:(v:string)=>void}){
  const [aberto,setAberto]=useState(false),menu=useRef<HTMLDivElement>(null),gatilho=useRef<HTMLButtonElement>(null);
  useFecharMenu(aberto,menu,gatilho,()=>setAberto(false));

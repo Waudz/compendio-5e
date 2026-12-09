@@ -1491,3 +1491,8 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .local-titulo-texto{flex:1;min-width:0}.local-imagem{flex:none;display:block;border-radius:8px;overflow:hidden}
 .local-conteudo .ficha-subnav{overflow-x:auto;scrollbar-width:thin}.local-conteudo .ficha-subnav button{white-space:nowrap}
 .local-conteudo .ficha-subnav{max-width:none}.local-conteudo .carta-na-ficha .carta-corpo,.local-conteudo .carta-na-ficha{padding-inline:0}
+/* Painel de explorador: o conteúdo usa a largura do painel (sem caixa centralizada); só o texto corrido mantém medida de leitura. */
+@media (min-width:701px){
+  .explorador-principal > .content:is(.diario,.anotacoes,.diario-edicao,.npc-secao):not(.content .content){max-width:none;margin-inline:var(--moldura,10px)}
+  .explorador-lateral select{font-size:13px;padding:6px 8px;min-height:32px}
+}
