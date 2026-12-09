@@ -21,8 +21,11 @@ test('consulta normal preserva grupo e retorna à pesquisa pelo navegador',async
  }
  await page.goBack();await expect(page.getByRole('searchbox',{name:'Pesquisar no Compêndio'})).toHaveValue('adaga');
  await page.goBack();await expect(page.getByRole('heading',{name:'Compêndio',exact:true})).toBeVisible();
- await page.goForward();await expect(page.getByRole('searchbox',{name:'Pesquisar no Compêndio'})).toHaveValue('adaga');
- await page.goForward();await expect(page.getByRole('heading',{name:'Adaga',exact:true})).toBeVisible();
+ // Avançar é da aba atual (botão da barra do grupo); o Avançar do navegador não troca de aba
+ if(desktop(page)){
+  await page.getByRole('button',{name:'Avançar na aba'}).click();await expect(page.getByRole('searchbox',{name:'Pesquisar no Compêndio'})).toHaveValue('adaga');
+  await page.getByRole('button',{name:'Avançar na aba'}).click();await expect(page.getByRole('heading',{name:'Adaga',exact:true})).toBeVisible();
+ }
 });
 test('contexto na ordem aprovada, grupo explícito e recuperação da aba',async({page})=>{
  test.skip(!desktop(page),'Abas e grupos pertencem ao desktop.');

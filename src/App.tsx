@@ -114,7 +114,6 @@ function Workspace({ userId }: { userId: string }) {
   const closed = useRef<ReturnType<TabNode["toJson"]>[]>([]);
   const handled = useRef<Event | null>(null);
   const historySelection = useRef<string | null>(null);
-  const restoringHistory = useRef(false);
   const refresh = useCallback(() => redraw(n => n + 1), []);
   const labelRef = useRef<(id: string) => string>(id => id);
   const unsaved = useUnsavedRegistry(id => labelRef.current(id));   // alterações não salvas por aba (editores registram)
@@ -138,7 +137,6 @@ function Workspace({ userId }: { userId: string }) {
     const selectedId = selected instanceof TabNode ? `${selected.getId()}@${historyOf(selected).index}` : null;
     if (selectedId && selectedId !== historySelection.current) {
       historySelection.current = selectedId;
-      if (!restoringHistory.current) window.history.pushState({ ...window.history.state, compendioTab: selected instanceof TabNode ? selected.getId() : null, compendioIndex: selected instanceof TabNode ? historyOf(selected).index : 0, compendioScope: scopeKey }, "");
     }
     refresh();
   }, [refresh, scopeKey]);
@@ -191,24 +189,20 @@ function Workspace({ userId }: { userId: string }) {
     const initial = selected instanceof TabNode ? selected.getId() : null;
     const indice = selected instanceof TabNode ? historyOf(selected).index : 0;
     historySelection.current = initial && `${initial}@${indice}`;
-    if (initial) window.history.replaceState({ ...window.history.state, compendioTab: initial, compendioIndex: indice, compendioScope: scopeKey }, "");
+    // Voltar do navegador (e o botão do mouse) usa só o histórico da ABA ATUAL: duas entradas fixas (base e atual) e nenhuma por troca de aba.
+    if (initial) { window.history.replaceState({ ...window.history.state, compendioTab: initial, compendioIndex: indice, compendioScope: scopeKey, compendioBase: true }, ""); window.history.pushState({ ...window.history.state, compendioTab: initial, compendioIndex: indice, compendioScope: scopeKey, compendioBase: false }, ""); }
     if(mobile)return;
     const onPop = (event: PopStateEvent) => {
       if (consumirVoltar(event)) return;   // ex.: sair da edição da ficha antes de trocar de aba
-      const state = event.state as { compendioTab?: string; compendioScope?: string; compendioIndex?: number } | null;
-      if (state?.compendioScope !== scopeKey || !state.compendioTab) return;
-      const target = findTab(modelRef.current, state.compendioTab);
-      if (!target) return;
-      unsaved.api.guard("all",()=>{
-      restoringHistory.current = true;
-      modelRef.current.doAction(Actions.selectTab(target.getId()));
-      const group = target.getParent();
-      if (group instanceof TabSetNode) modelRef.current.doAction(Actions.setActiveTabset(group.getId()));
-      if(state.compendioIndex!==undefined)stepHistory(modelRef.current,target.getId(),state.compendioIndex);
-      historySelection.current = `${target.getId()}@${historyOf(target).index}`;
-      onModelChange(modelRef.current);
-      restoringHistory.current = false;
-      });
+      const state = event.state as { compendioScope?: string; compendioBase?: boolean } | null;
+      if (state?.compendioScope !== scopeKey || !state.compendioBase) return;
+      // chegou à entrada-base: recua a aba atual (se houver passo) e recria a entrada atual
+      const aba = modelRef.current.getActiveTabset()?.getSelectedNode();
+      window.history.pushState({ ...state, compendioBase: false }, "");
+      if (!(aba instanceof TabNode)) return;
+      const local = retornoLocal(aba.getId()), indiceAtual = historyOf(aba).index;
+      if (local) unsaved.api.guard([aba.getId()], local);
+      else if (indiceAtual > 0) unsaved.api.guard([aba.getId()], () => { stepHistory(modelRef.current, aba.getId(), indiceAtual - 1); onModelChange(modelRef.current); });
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
