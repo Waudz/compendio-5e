@@ -6,7 +6,7 @@ import { Modal } from "./ui/Modal";
 
 export type Instancia = { pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; tesouro?: string[] };
 
-export function FichaDaInstancia({ monstroId, nome, instancia, onFechar }: { monstroId: string; nome: string; instancia: Instancia; onFechar: () => void }) {
+export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEditar, onTesouro, resumoTesouro }: { monstroId: string; nome: string; instancia: Instancia; onFechar: () => void; onEditar?: () => void; onTesouro?: () => void; resumoTesouro?: string }) {
   const definicoes = useDefinicoes();
   const [dados, setDados] = useState<{ definicao?: Definicao; erro?: string }>();
   useEffect(() => {
@@ -24,12 +24,13 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar }: { mon
     <section className="ficha-instancia" aria-label="Nesta criatura">
       <dl className="enc-editar-numeros">
         {max !== undefined && <div><dt>PV</dt><dd>{pv}/{max}{instancia.temp ? ` (+${instancia.temp})` : ""}</dd></div>}
-        {monstro && <div><dt>CA</dt><dd>{monstro.ca}</dd></div>}
         {instancia.iniciativa !== undefined && <div><dt>Iniciativa</dt><dd>{instancia.iniciativa}</dd></div>}
         {!!instancia.condicoes?.length && <div><dt>Condições</dt><dd>{instancia.condicoes.join(", ")}</dd></div>}
       </dl>
       {instancia.notas && <p>{instancia.notas}</p>}
-      {!!instancia.tesouro?.length && <p><strong>Tesouro:</strong> {instancia.tesouro.join(", ")}</p>}
+      {(onEditar || onTesouro) && <div className="enc-cabecalho-acoes">
+        {onTesouro && <button type="button" className="btn-secondary" onClick={onTesouro}>Tesouro{resumoTesouro ? ` · ${resumoTesouro}` : ""}</button>}
+        {onEditar && <button type="button" className="btn-secondary" onClick={onEditar}>Editar</button>}</div>}
     </section>
     {monstro ? <FichaMonstro monstro={monstro} nome={nome} personalizado memoria={`instancia:${monstroId}`}
       terceira={{ id: "bestiario", rotulo: "Bestiário", conteudo: <p className="muted">{monstro.nome}: criatura-base desta instância.</p> }}/>

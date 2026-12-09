@@ -22,6 +22,8 @@ import { useFichas } from "./RegistrosContext";
 import { useCriaturasDeNpc } from "./npc/estado";
 import { useAbrirEmAba } from "./abrirEmAba";
 import { useConfirmar } from "./ui/Confirmar";
+import { FichaDaInstancia } from "./FichaDaInstancia";
+import { useCampaigns } from "./CampaignsContext";
 import { Modal } from "./ui/Modal";
 import { MenuDeAcoes, type AcaoDeMenu } from "./ui/MenuDeAcoes";
 import { OBTENCAO_PADRAO, lerObtencao, podeDistribuirLoot, textoLoot, type ItemLoot } from "./loot";
@@ -37,6 +39,12 @@ const tipoDe = (p: ParticipanteEncontro) => (p.ref?.tipo === "monstro" ? "monstr
 const CAMPOS_INVALIDOS = "Confira os valores: nome preenchido, PV e CA positivos (CA até 40).";
 const comTesouro = (enc: Encontro, id: string, loot: ItemLoot[]): Encontro => ({ ...enc, participantes: enc.participantes.map(x => { if (x.id !== id) return x; const { loot: _l, ...resto } = x; void _l; return loot.length ? { ...resto, loot } : resto; }) });
 const inteiro = (t: string) => (/^-?\d{1,3}$/.test(t.trim()) ? Number(t) : undefined);
+/** "4 tipos de itens · 7 unidades · 12 PO": o que a criatura carrega, sem listar nome por nome. */
+export function resumoCompacto(itens: { quantidade: number; moeda?: ItemLoot["moeda"]; nome: string; id: string }[]) {
+  const objetos = itens.filter(i => !i.moeda), moedas = itens.filter(i => i.moeda);
+  const partes = [objetos.length ? `${objetos.length} ${objetos.length === 1 ? "tipo de item" : "tipos de itens"} · ${objetos.reduce((s, i) => s + i.quantidade, 0)} un.` : "", ...moedas.map(m => textoLoot(m))].filter(Boolean);
+  return partes.join(" · ") || "Sem tesouro";
+}
 const origemDe = (p: ParticipanteEncontro) => (p.ref?.tipo === "monstro" ? "Bestiário" : p.ref ? "Ficha própria" : "Avulsa");
 
 /** A única janela de edição de uma criatura: identidade, valores, tesouro do encontro e, para NPC, o inventário real. */
@@ -54,7 +62,7 @@ function EditarCriatura({ enc, p, salvar, onFechar, coleta }: { enc: Encontro; p
     salvar(comTesouro(comRegra, p.id, loot)); onFechar();
   };
   return <Modal titulo={`Editar criatura ${p.nome}`} onFechar={onFechar} sistema="sistema-dnd" largura={700} acoes={<RodapeFormulario onSalvar={gravar} onCancelar={onFechar} salvar="Salvar criatura"/>}>
-    <div className="enc-editar-topo"><CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} detalhes={origemDe(p)} className="enc-criatura-info"/></div>
+    <div className="enc-editar-topo"><CriaturaIdentidade semLink preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} detalhes={origemDe(p)} className="enc-criatura-info"/></div>
     <label>Nome<input value={f.nome} onChange={e => setF({ ...f, nome: e.target.value })} maxLength={60}/></label>
     <div className="enc-editar-numeros">
       <label>PV<input inputMode="numeric" value={f.pv} onChange={e => setF({ ...f, pv: e.target.value })}/></label>
@@ -219,17 +227,16 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
     { rotulo: "Remover criatura", icone: Trash2, perigo: true, separa: true, acao: () => pedirRemocao({ titulo: "Remover criatura", texto: `Remover ${p.nome} de ${enc.nome}?`, acao: "Remover", perigo: true, fazer: () => salvar(removerParticipante(enc, p.id)) }) },
   ];
   const agora = instancias.length === 1 ? instancias[0] : undefined;
-  const [tesouro, abrirTesouro] = useState<string>();
+  const [tesouro, abrirTesouro] = useState<string>(), [consulta, setConsulta] = useState(false);
+  const papel = useCampaigns().active?.role, consultavel = p.ref?.tipo === "monstro" && papel !== "jogador";
   const linhas = (enc.atual?.loot ?? []).filter(l => l.origem.tipo === "criatura" && instancias.some(c => l.origem.tipo === "criatura" && c.id === l.origem.criaturaId));
   const alvoTesouro = instancias.find(c => c.id === tesouro);
   // uma criatura só: a vida fica na própria linha do nome
   const solo = instancias.length <= 1, vida = agora?.pvMax ? { atual: agora.pv ?? agora.pvMax, max: agora.pvMax, temp: agora.temp } : !instancias.length && p.pv ? { atual: p.pv, max: p.pv, temp: undefined } : undefined;
-  const resumo = (itens: { id: string; nome: string; quantidade: number; moeda?: ItemLoot["moeda"]; cd?: number }[]) => <ul className="enc-tesouro-resumo" aria-label="Resumo do tesouro">
-    {itens.map(i => <li key={i.id}>{textoLoot(i)}{i.cd !== undefined ? ` · CD ${i.cd}` : ""}</li>)}
-  </ul>;
-  return <><li className={"enc-criatura clicavel" + (marcada ? " marcada" : "")} aria-label={p.nome} onClickCapture={alternarPeloCartao(selecionando ? onMarcar : undefined)} onClick={noCorpo(editar)} data-situacao={derrotada ? "derrotada" : undefined}>
+  const resumo = (itens: { id: string; nome: string; quantidade: number; moeda?: ItemLoot["moeda"] }[]) => <small className="enc-tesouro-resumo">{resumoCompacto(itens)}</small>;
+  return <><li className={"enc-criatura clicavel" + (marcada ? " marcada" : "")} aria-label={p.nome} onClickCapture={alternarPeloCartao(selecionando ? onMarcar : undefined)} onClick={noCorpo(consultavel ? () => setConsulta(true) : editar)} data-situacao={derrotada ? "derrotada" : undefined}>
     {selecionando && <MarcaDeSelecao marcado={marcada} onAlternar={onMarcar} rotulo={`Selecionar ${p.nome}`}/>}
-    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={{ ...(agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }), tesouro: (linhas.length ? linhas : p.loot ?? []).map(textoLoot) }} className="enc-criatura-info"
+    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }} aoConsultar={consultavel ? () => setConsulta(true) : undefined} className="enc-criatura-info"
       detalhes={<>{p.quantidade > 1 ? ` · ×${p.quantidade}` : ""}{noCombate ? (p.quantidade > 1 ? " · no combate" : "No combate") : ""}</>}/>
     {solo && vida && <span className="enc-pv"><BarraDeVida atual={vida.atual} maximo={vida.max} temporarios={vida.temp}/></span>}
     <Valores ca={agora?.ca ?? p.ca} />
@@ -248,14 +255,16 @@ function Cartao({ enc, p, marcada, selecionando, onMarcar, salvar, abrirDialogo,
           {itens.some(i => i.cd !== undefined) && c.situacao === "derrotada" && <small>
             {resultados.length ? `Obtenção: ${Math.max(...resultados)}` : "Obtenção: aguardando teste"}
           </small>}
-          {!!itens.length && <>{resumo(itens)}<button type="button" className="btn-link" onClick={() => abrirTesouro(c.id)}>Tesouro de {c.nome}</button></>}
+          {!!itens.length && <button type="button" className="btn-link enc-tesouro-chip" aria-label={`Tesouro de ${c.nome}`} onClick={() => abrirTesouro(c.id)}><Coins size={13} aria-hidden="true"/> {resumoCompacto(itens)}</button>}
         </div>;
       })}
       {!instancias.length && !!p.loot?.length && resumo(p.loot)}
       {alvoTesouro && <LootDaCriatura enc={enc} criaturaId={alvoTesouro.id} nome={alvoTesouro.nome}
         salvar={salvar} coleta={coleta} onFechar={() => abrirTesouro(undefined)}/>}
     </div>}
-  </li>{confirmarRemocao}</>;
+  </li>{confirmarRemocao}
+  {consulta && p.ref && <FichaDaInstancia monstroId={p.ref.id} nome={agora?.nome ?? p.nome} instancia={agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }} onFechar={() => setConsulta(false)}
+    onEditar={() => { setConsulta(false); editar(); }} onTesouro={agora && linhas.length ? () => { setConsulta(false); abrirTesouro(agora.id); } : undefined} resumoTesouro={resumoCompacto(linhas.length ? linhas : p.loot ?? [])}/>}</>;
 }
 
 export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encontro; salvar: Salvar; enviar: (e: Encontro) => void; coleta?: Coleta }) {

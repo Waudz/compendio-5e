@@ -204,7 +204,7 @@ test('ficha de criatura conserva os atributos da instância personalizada', asyn
   const instancia = ficha.getByRole('region', { name: 'Nesta criatura' });
   await expect(instancia.getByText('85/85', { exact: true })).toBeVisible();
   await expect(ficha.getByRole('region', { name: 'Resumo da criatura' })).toBeVisible();
-  await expect(instancia.getByText('15', { exact: true })).toBeVisible();
+  await expect(ficha.getByRole('region', { name: 'Resumo da criatura' })).toContainText('15');   // a CA da instância aparece uma só vez, na ficha
   await expectNoHorizontalOverflow(page);
   await page.screenshot({ path: info.outputPath('ficha-da-matriarca.png') });
 });
