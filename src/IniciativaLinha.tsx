@@ -2,7 +2,7 @@
 // condições em janelas flutuantes, resultado da rolagem em balão e ações no menu de reticências.
 import { RodapeFormulario } from "./ui/RodapeFormulario";
 import { Dices, Heart, Skull, Swords, Pencil, Gift, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { alterarPv, alternarCondicao, definirIniciativa, definirPvCombatente, mudarLado, renomearCombatente, rolarD20, textoRolagem, type EstadoCombate, type Lado, type Rolagem } from "./combate";
 import { numero, rotuloLado } from "./CombateCompartilhado";
 import { ControleNumerico } from "./ControleNumerico";
@@ -23,9 +23,9 @@ const LADOS: Lado[] = ["aliado", "inimigo", "neutro"];
 
 type Props = { /** Quem tem identidade persistente: 0 PV não é morte; o mestre confirma. */ vital?: { estado: EstadoVitalidade; confirmarMorte: () => void };
   c: CombatenteVivo; atual: boolean; aplicar: Aplicar; naFicha: (c: CombatenteVivo, a: AcaoVital) => boolean; aguardandoFicha: boolean; aoRemover: () => void; bonus: number; retrato: string | null;
-  rolagem?: Rolagem; aoRolar: (r: Rolagem) => void; /** Abre o loot da criatura (só quando veio de um encontro). */ aoLoot?: () => void; /** Grava o nível de exaustão na ficha do personagem. */ aoExaustao?: (nivel: number) => void };
+  rolagem?: Rolagem; aoRolar: (r: Rolagem) => void; /** Abre o loot da criatura (só quando veio de um encontro). */ aoLoot?: () => void; /** Aba Tesouro da ficha da criatura. */ tesouro?: ReactNode; /** Grava o nível de exaustão na ficha do personagem. */ aoExaustao?: (nivel: number) => void };
 
-export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, vital, bonus, retrato, rolagem, aoRolar, aoLoot, aoExaustao }: Props) {
+export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, vital, bonus, retrato, rolagem, aoRolar, aoLoot, aoExaustao, tesouro }: Props) {
   const [valor, setValor] = useState("1"), [renomeando, setRenomeando] = useState<string | null>(null), [balao, setBalao] = useState(false);
   const exaustao = c.exaustao ?? 0;
   const quantia = () => { const n = valor.trim() === "" ? 1 : numero(valor); return n !== undefined && Number.isInteger(n) && n > 0 ? n : null; };
@@ -49,7 +49,7 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
     { rotulo: "Remover da iniciativa", icone: Trash2, perigo: true, separa: true, acao: aoRemover }];
   return <li className={`ini-item ini-v2 lado-${c.lado}${c.pvMax && c.pv === 0 ? " derrotado" : ""}${atual ? " atual" : ""}`} aria-current={atual ? "true" : undefined}>
     <div className="ini-v2-id" title={c.nome}>
-      <CriaturaIdentidade preservarAba nome={c.nome} tipo={c.ref?.tipo ?? "avulso"} retrato={retrato} referencia={c.ref} instancia={c}
+      <CriaturaIdentidade preservarAba nome={c.nome} tipo={c.ref?.tipo ?? "avulso"} retrato={retrato} referencia={c.ref} instancia={c} tesouro={tesouro}
         detalhes={<>{rotuloLado[c.lado]}{c.ref ? (c.ref.tipo === "monstro" ? " · Bestiário" : c.ref.tipo === "npc" ? " · NPC" : " · personagem") : ""}{c.ca ? ` · CA ${c.ca}` : ""}</>}/>
     </div>
     <div className="ini-v2-ini">

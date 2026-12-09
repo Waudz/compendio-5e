@@ -1,12 +1,17 @@
-// Ficha completa de uma criatura em jogo: o mesmo componente do Bestiário, com os dados desta instância por cima.
-import { useEffect, useState } from "react";
+// Ficha completa de uma criatura em jogo: o MESMO componente do Bestiário, com os dados reais da instância (PV, iniciativa, condições,
+// CA e PV máximos ajustados) e, como abas da própria ficha, o Tesouro e as Notas. Não há janela intermediária.
+import { useEffect, useState, type ReactNode } from "react";
 import { carregarDefinicao, useDefinicoes, type Definicao } from "./compendio/definicoes";
 import { FichaMonstro } from "./compendio/FichaMonstro";
+import { AbasExtrasContext, type AbaExtra } from "./ficha/abasExtras";
 import { Modal } from "./ui/Modal";
 
-export type Instancia = { pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; tesouro?: string[] };
+export type Instancia = { pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; tesouro?: string[]; situacao?: string };
 
-export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEditar, onTesouro, resumoTesouro, tesouroLista }: { /** Nos Encontros o tesouro e as condições de obtenção vêm primeiro; na Iniciativa, a ficha. */ tesouroLista?: { id: string; texto: string }[]; monstroId: string; nome: string; instancia: Instancia; onFechar: () => void; onEditar?: () => void; onTesouro?: () => void; resumoTesouro?: string }) {
+export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEditar, tesouro, abrirNoTesouro }: {
+  monstroId: string; nome: string; instancia: Instancia; onFechar: () => void; onEditar?: () => void;
+  /** Conteúdo da aba Tesouro (o mesmo do tesouro da criatura). */ tesouro?: ReactNode; /** Nos Encontros a ficha abre no Tesouro; na Iniciativa, na ficha. */ abrirNoTesouro?: boolean;
+}) {
   const definicoes = useDefinicoes();
   const [dados, setDados] = useState<{ definicao?: Definicao; erro?: string }>();
   useEffect(() => {
@@ -18,29 +23,15 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
     return () => { vivo = false; };
   }, [monstroId, definicoes.carregando, definicoes.lista]);
   const base = dados?.definicao?.kind === "monster" ? dados.definicao.monstro : undefined;
-  const max = instancia.pvMax ?? base?.pv, pv = instancia.pv ?? max;
+  const max = instancia.pvMax ?? base?.pv;
   const monstro = base && { ...base, ...(max ? { pv: max } : {}), ...(instancia.ca !== undefined ? { ca: instancia.ca } : {}) };
-  const temTesouro = !!tesouroLista || !!onTesouro, [aba, setAba] = useState<"tesouro" | "ficha" | "notas">(tesouroLista?.length ? "tesouro" : "ficha");
-  const abas = [...(temTesouro ? [["tesouro", "Tesouro"] as const] : []), ["ficha", "Ficha completa"] as const, ...(instancia.notas ? [["notas", "Notas"] as const] : [])];
-  // um só cabeçalho: o que é desta instância (vida, iniciativa, condições) e as ações; a ficha-base e o tesouro ficam nas abas, sem repetir PV e CA
-  return <Modal titulo={`Ficha de ${nome}`} onFechar={onFechar} largura={960} sistema="sistema-dnd">
-    <header className="ficha-instancia" aria-label="Nesta criatura">
-      <dl className="enc-editar-numeros">
-        {max !== undefined && <div><dt>PV</dt><dd>{pv}/{max}{instancia.temp ? ` (+${instancia.temp})` : ""}</dd></div>}
-        {instancia.iniciativa !== undefined && <div><dt>Iniciativa</dt><dd>{instancia.iniciativa}</dd></div>}
-        {!!instancia.condicoes?.length && <div><dt>Condições</dt><dd>{instancia.condicoes.join(", ")}</dd></div>}
-      </dl>
-      {(onEditar || onTesouro) && <div className="enc-cabecalho-acoes">
-        {onTesouro && <button type="button" className="btn-secondary" onClick={onTesouro}>Gerenciar tesouro{resumoTesouro ? ` · ${resumoTesouro}` : ""}</button>}
-        {onEditar && <button type="button" className="btn-secondary" onClick={onEditar}>Editar</button>}</div>}
-    </header>
-    <div role="tablist" aria-label="Seções da consulta" className="ini-fontes">
-      {abas.map(([id, rotulo]) => <button key={id} type="button" role="tab" aria-selected={aba === id} className={aba === id ? "btn-secondary selecionado" : "btn-secondary"} onClick={() => setAba(id)}>{rotulo}</button>)}
-    </div>
-    {aba === "tesouro" && <section aria-label="Tesouro desta criatura">{tesouroLista?.length ? <ul>{tesouroLista.map(l => <li key={l.id}>{l.texto}</li>)}</ul> : <p className="muted">Sem tesouro definido.</p>}</section>}
-    {aba === "notas" && instancia.notas && <p>{instancia.notas}</p>}
-    {aba === "ficha" && (monstro ? <FichaMonstro monstro={monstro} nome={nome} personalizado memoria={`instancia:${monstroId}`}
-      terceira={{ id: "bestiario", rotulo: "Bestiário", conteudo: <p className="muted">{monstro.nome}: criatura-base desta instância.</p> }}/>
-      : <p role="status">{dados?.erro ?? (dados ? "Criatura-base não encontrada." : "Carregando ficha…")}</p>)}
+  const extras: AbaExtra[] = [...(tesouro ? [{ id: "tesouro", rotulo: "Tesouro", conteudo: <div className="ficha-pilha">{tesouro}</div> }] : []),
+    ...(instancia.notas ? [{ id: "notas", rotulo: "Notas", conteudo: <div className="ficha-pilha"><p>{instancia.notas}</p></div> }] : [])];
+  return <Modal titulo={`Ficha de ${nome}`} onFechar={onFechar} largura={1040} sistema="sistema-dnd">
+    {monstro ? <AbasExtrasContext.Provider value={extras}>
+      <FichaMonstro monstro={monstro} nome={nome} personalizado memoria={`instancia:${monstroId}:${abrirNoTesouro ? "t" : "f"}`} abaInicial={abrirNoTesouro && tesouro ? "tesouro" : undefined}
+        instancia={{ pv: instancia.pv ?? max, temp: instancia.temp, iniciativa: instancia.iniciativa, condicoes: instancia.condicoes, situacao: instancia.situacao }}
+        acoes={onEditar ? <button type="button" className="ficha-botao" onClick={onEditar}>Editar criatura</button> : undefined}/>
+    </AbasExtrasContext.Provider> : <p role="status">{dados?.erro ?? (dados ? "Criatura-base não encontrada." : "Carregando ficha…")}</p>}
   </Modal>;
 }

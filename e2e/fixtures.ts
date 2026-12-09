@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import { deflateSync } from 'node:zlib';
 import { origin } from './environment';
 
 export type DemoRole = 'mestre' | 'jogador';
@@ -6,7 +7,17 @@ export const campaignName = 'Sociedade do Véu Negro';
 
 /** Imagens cadastradas no Compêndio 1.0: o teste as responde localmente (nada sai da máquina). Qualquer outro endereço continua bloqueado. */
 const IMAGENS_DO_1_0 = /^(https:\/\/pdjzahpxjrlbqqtzkfdr\.supabase\.co\/storage\/v1\/object\/public\/catalogos\/(itens|monstros)\/[0-9a-f-]{36}\.(jpg|png|webp)|https:\/\/waudz\.github\.io\/rastreador-dnd\/fotos\/srd_[a-z-]+\.jpg)$/;
-const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+/** Imagem de teste GRANDE (800×800, gradiente): se algum componente não limitar o tamanho da imagem, o problema aparece na captura. */
+function pngDeTeste(lado = 800): Buffer {
+  const crcTabela = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (b: Buffer) => { let c = 0xffffffff; for (const x of b) c = crcTabela[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const bloco = (tipo: string, dados: Buffer) => { const n = Buffer.alloc(4); n.writeUInt32BE(dados.length); const corpo = Buffer.concat([Buffer.from(tipo), dados]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(corpo)); return Buffer.concat([n, corpo, c]); };
+  const cab = Buffer.alloc(13); cab.writeUInt32BE(lado, 0); cab.writeUInt32BE(lado, 4); cab[8] = 8; cab[9] = 2;
+  const linhas = Buffer.alloc((lado * 3 + 1) * lado);
+  for (let y = 0; y < lado; y++) for (let x = 0; x < lado; x++) { const o = y * (lado * 3 + 1) + 1 + x * 3; linhas[o] = 60 + (x * 120) / lado; linhas[o + 1] = 90 + (y * 100) / lado; linhas[o + 2] = 170; }
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloco('IHDR', cab), bloco('IDAT', deflateSync(linhas)), bloco('IEND', Buffer.alloc(0))]);
+}
+const PIXEL = pngDeTeste();
 
 /** Contexto descartável por teste; qualquer saída para outra origem falha fechada.
  * Não usar request/APIRequestContext, contas, tokens ou storageState de usuários aqui.

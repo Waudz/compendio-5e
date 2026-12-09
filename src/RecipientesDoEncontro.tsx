@@ -46,7 +46,7 @@ export function ListaDeRecipientes({ enc, salvar, criando, onCriado }: { enc: En
   const gravar = (recipientes: Recipiente[]) => salvar({ ...enc, recipientes });
   return <>
     {confirmar}
-    {lista.length === 0 && <p className="muted">Nenhum recipiente.</p>}
+    {lista.length === 0 && !enc.armazenamentos?.length && <p className="muted">Nenhum recipiente.</p>}
     <ul className="rec-lista">{lista.map(r => { const Icone = ICONE[r.tipo ?? "bau"], cds = cdsDoRecipiente(r);
       return <li key={r.id} aria-label={`Recipiente ${r.nome}`}>
         <button type="button" className="rec-abrir" aria-label={`Consultar ${r.nome}`} onClick={() => setVendo(r.id)}>

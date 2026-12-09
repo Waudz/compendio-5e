@@ -60,12 +60,13 @@ function JanelaDeColeta({ d, chaves, enc, coleta, emLote, onFechar, onConcluir }
 }
 
 /** Um recipiente ligado ao encontro, com seleção múltipla para coletar vários itens e moedas numa só operação. */
-function RecipienteLigado({ d, titulo, ocupado, coleta, nomeDe, onColetar, onRemover, onColetarUm, direto }: { direto: boolean; d: Deposito; titulo: (id: string | null) => string | undefined; ocupado: boolean; coleta?: Omit<ColetaNoEncontro, "encontroId">; nomeDe: (i: Deposito["items"][number]) => string; onColetar: (chaves: string[]) => void; onRemover: () => void; onColetarUm: (chave: string, alvo: { item?: string; moeda?: string }, quantidade: number, rotulo: string) => void }) {
+function RecipienteLigado({ onAbrir, d, titulo, ocupado, coleta, nomeDe, onColetar, onRemover, onColetarUm, direto }: { onAbrir: () => void; direto: boolean; d: Deposito; titulo: (id: string | null) => string | undefined; ocupado: boolean; coleta?: Omit<ColetaNoEncontro, "encontroId">; nomeDe: (i: Deposito["items"][number]) => string; onColetar: (chaves: string[]) => void; onRemover: () => void; onColetarUm: (chave: string, alvo: { item?: string; moeda?: string }, quantidade: number, rotulo: string) => void }) {
   const coins = d.coins as Record<string, number>, moedas = MOEDAS.filter(m => (coins[m.chave] ?? 0) > 0 && ["cp", "sp", "gp"].includes(m.chave));
   const chaves = [...d.items.map(i => `item:${i.id}`), ...moedas.map(m => `moeda:${m.chave}`)], sel = useSelecaoDe(chaves), [vendo, setVendo] = useState<string>();
   const acao = direto ? "Distribuir" : "Coletar";
   return <section className="loot-recipiente" aria-label={`Recipiente ${d.name}`}>
     <div className="row"><h5>{d.name}</h5><small className="muted">{[titulo(d.locationId) && `Local: ${titulo(d.locationId)}`, titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`].filter(Boolean).join(" · ")}</small>
+      <button type="button" className="btn-secondary" aria-label={`Abrir inventário de ${d.name}`} onClick={onAbrir}>Abrir inventário</button>
       <button type="button" className="btn-link" aria-label={`Remover ${d.name} do encontro`} onClick={onRemover}><Unlink size={13} aria-hidden="true"/> Remover do encontro</button></div>
     {direto && chaves.length > 0 && <MarcaDeOrigem chave={`s:${d.id}`} nome={d.name}/>}
     {chaves.length === 0 && <p className="muted">Vazio.</p>}
@@ -167,14 +168,10 @@ export function RecipientesNoEncontro({ enc, salvar, coleta, dados }: { enc: Enc
     finally { setOcupado(false); ler(); avisarConhecimento(); await coleta.reler(); }   // o local e o NPC do recipiente se atualizam na hora
   };
   return <section className="enc-loot" aria-label="Recipientes vinculados">
-    <div className="row">
-      <h4>Recipientes vinculados</h4>
-    </div>
     {(erro || erroLeitura) && <Aviso erro t={erro || erroLeitura}/>}
     {coleta && !coleta.pronto && <p className="muted" role="status">Aguardando os encontros serem salvos antes de movimentar o tesouro.</p>}
     {ligados.map(d => <div key={d.id} className="enc-recipiente-vinculado">
-      <button type="button" className="btn-link" onClick={() => abrir(d.id)}>Abrir inventário de {d.name}</button>
-      <RecipienteLigado d={d} titulo={titulo} ocupado={ocupado} coleta={coleta} direto={direto} nomeDe={nomeDe} onColetar={chaves => setColetando({ d, chaves })}
+      <RecipienteLigado onAbrir={() => abrir(d.id)} d={d} titulo={titulo} ocupado={ocupado} coleta={coleta} direto={direto} nomeDe={nomeDe} onColetar={chaves => setColetando({ d, chaves })}
       onRemover={() => mudar(ids.filter(x => x !== d.id))} onColetarUm={(chave, alvo, quantidade, rotulo) => direto ? setColetando({ d, chaves: [chave] }) : void coletar(d, chave, alvo, quantidade, rotulo)}/></div>)}
     {inventario && <Modal titulo={inventario.name} onFechar={() => abrir(undefined)} largura={800} sistema="sistema-dnd">
       <ConteudoDoArmazenamento armz={armz} d={inventario} emJanela onFechar={() => abrir(undefined)}/>

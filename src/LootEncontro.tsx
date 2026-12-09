@@ -115,8 +115,13 @@ function TesouroDoEncontroNoCombate({ enc, salvar, coleta }: { enc: Encontro; sa
   </section>;
 }
 
-/** Tesouro privado de uma instância, na página do encontro ou na Iniciativa. */
+/** Tesouro privado de uma instância numa janela própria (atalho do chip de tesouro). */
 export function LootDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta, onFechar }: { enc: Encontro; criaturaId: string; nome: string; npcId?: string; salvar: (e: Encontro) => void; coleta?: Coleta; onFechar: () => void }) {
+  return <Modal titulo={`Tesouro de ${nome}`} onFechar={onFechar} largura={620}><TesouroDaCriatura enc={enc} criaturaId={criaturaId} nome={nome} npcId={npcId} salvar={salvar} coleta={coleta}/></Modal>;
+}
+
+/** O tesouro de uma instância (obtenção, resultados, distribuição): a aba Tesouro da ficha e a janela acima usam este mesmo conteúdo. */
+export function TesouroDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta }: { enc: Encontro; criaturaId: string; nome: string; npcId?: string; salvar: (e: Encontro) => void; coleta?: Coleta }) {
   const [entrada, total] = useState(""), [narrativa, setNarrativa] = useState(false), [corrigindo, corrigir] = useState(false);
   const criatura = enc.atual?.criaturas.find(c => c.id === criaturaId);
   const doCorpo = (l: LinhaLoot) => l.origem.tipo === "criatura" && l.origem.criaturaId === criaturaId;
@@ -138,7 +143,7 @@ export function LootDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta, o
     if (x.quantidade > 1) return { ...x, individuais: { ...x.individuais, [n]: { ...x.individuais?.[n], loot } } };
     const { loot: _l, ...resto } = x; void _l; return loot.length ? { ...resto, loot } : resto;
   }) });
-  return <Modal titulo={`Tesouro de ${nome}`} onFechar={onFechar} largura={620}>
+  return <div className="tesouro-criatura">
     {npcId && coleta && <section aria-label={`Inventário de ${nome}`}><h5>Inventário de {nome}</h5><InventarioNpc noteId={npcId} nome={nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>}
     <div className="loot-obtencao">
       {criatura && <strong>{criatura.situacao === "derrotada" ? "Derrotada" : "Viva"}</strong>}
@@ -158,5 +163,5 @@ export function LootDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta, o
     </div>
     <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} filtro={doCorpo} semTitulo selecaoApenas narrativa={narrativa} distribuirOrigem={nome}
       configuracao={!npcId && participante ? { itens: atuais, rotulo: `loot de ${nome}`, editar, permiteCD: true } : undefined}/>
-  </Modal>;
+  </div>;
 }
