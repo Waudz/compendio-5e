@@ -10,7 +10,7 @@ import { idLinha, ROTULO_MOEDA, type ItemLoot, type LinhaLoot, type Moeda, type 
 import { DistribuirContext } from "./tesouroDoEncontro";
 import { useCampaigns } from "./CampaignsContext";
 import { EVENTO_CODEX, useCodexApi, useConhecimento } from "./compendio/conhecimento";
-import { ConteudoDoArmazenamento, JanelaDoArmazenamento, useArmazenamentos, useNomeDoItem, type Deposito } from "./npc/Comercio";
+import { FichaDoDeposito, JanelaDoArmazenamento, useArmazenamentos, useNomeDoItem, type Deposito } from "./npc/Comercio";
 import type { Encontro } from "./combate";
 import { Modal } from "./ui/Modal";
 import type { AcaoDeMenu } from "./ui/MenuDeAcoes";
@@ -101,9 +101,7 @@ export function RecipientesNoEncontro({ enc, salvar, dados }: { enc: Encontro; s
         imagemNo={dono ? <ImagemRegistro entry={dono} tamanho={44}/> : <RetratoQuadrado icone={Package} tamanho={44}/>}
         descricao={[titulo(d.locationId) && `Local: ${titulo(d.locationId)}`, titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`].filter(Boolean).join(" · ") || undefined}
         resumo={resumoDe(d)} origem={`s:${d.id}`} onConsultar={() => abrir(d.id)} acoes={acoesDe(d)}/>; })}
-    {inventario && <Modal titulo={inventario.name} onFechar={() => abrir(undefined)} largura={800} sistema="sistema-dnd"
-      acoes={pedir ? <button type="button" className="btn-primary" onClick={() => { abrir(undefined); pedir([`s:${inventario.id}`]); }}><Share2 size={14} aria-hidden="true"/> Distribuir tesouro</button> : undefined}>
-      <ConteudoDoArmazenamento armz={armz} d={inventario} emJanela onFechar={() => abrir(undefined)}/>
-    </Modal>}
+    {inventario && <FichaDoDeposito armz={armz} d={inventario} onFechar={() => abrir(undefined)}
+      rodape={pedir ? <button type="button" className="btn-primary" onClick={() => { abrir(undefined); pedir([`s:${inventario.id}`]); }}><Share2 size={14} aria-hidden="true"/> Distribuir tesouro</button> : undefined}/>}
   </>;
 }

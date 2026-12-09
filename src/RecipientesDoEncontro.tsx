@@ -10,8 +10,11 @@ import type { ColetaDoEncontro } from "./compendio/lootDeDescobertas";
 import { novoId, type Encontro } from "./combate";
 import { LootEditor } from "./LootEditor";
 import { ImagemDoTesouro } from "./itens/ImagemDoExemplar";
-import { resumoDoTesouro, textoLoot, ROTULO_RECIPIENTE, semDescobertas, TIPOS_DE_RECIPIENTE, type Recipiente, type TipoDeRecipiente } from "./loot";
+import { resumoDoTesouro, textoLoot, type ItemLoot, ROTULO_RECIPIENTE, semDescobertas, TIPOS_DE_RECIPIENTE, type Recipiente, type TipoDeRecipiente } from "./loot";
 import { Modal } from "./ui/Modal";
+import { FichaDeRecipiente } from "./ui/FichaDeRecipiente";
+import { LinhaDeInventario } from "./itens/CartaoDoExemplar";
+import { JanelaDoExemplar } from "./itens/JanelaDoExemplar";
 import { CampoRetrato } from "./criador/CampoRetrato";
 import { RetratoQuadrado } from "./RetratoCombate";
 import { useCampaigns } from "./CampaignsContext";
@@ -44,6 +47,26 @@ function Janela({ inicial, novo, onSalvar, onFechar }: { inicial: Recipiente; no
   </Modal>;
 }
 
+/** Inventário de um recipiente preparado: as mesmas linhas de inventário dos demais, com imagem, quantidade e consulta do item pelo nome ou imagem. */
+function ItemPreparado({ i }: { i: ItemLoot }) {
+  const [vendo, setVendo] = useState(false);
+  return <><LinhaDeInventario nome={i.nome} imagem={<ImagemDoTesouro linha={i}/>} acoes={[]} onAbrir={() => setVendo(true)}>
+    <span><span className="item-quantidade">×{i.quantidade}</span>{i.cd !== undefined ? ` · CD ${i.cd}` : ""}{i.descobertaId ? " · Documento" : ""}</span>
+    {i.descricao && <span>{i.descricao}</span>}
+  </LinhaDeInventario>
+  {vendo && (i.itemId && !i.descobertaId
+    ? <JanelaDoExemplar item={{ id: i.id, itemId: i.itemId, baseItemId: i.baseItemId, quantity: i.quantidade, customName: i.nome, description: i.descricao }} nome={i.nome} acoes={[]} onFechar={() => setVendo(false)}/>
+    : <Modal titulo={i.nome} onFechar={() => setVendo(false)} largura={480} sistema="sistema-dnd"><div className="janela-exemplar"><ImagemDoTesouro linha={i}/>{i.descricao && <p>{i.descricao}</p>}<p>Quantidade: {i.quantidade}{i.cd !== undefined ? ` · CD ${i.cd}` : ""}</p></div></Modal>)}</>;
+}
+function InventarioPreparado({ r }: { r: Recipiente }) {
+  const moedas = r.itens.filter(i => i.moeda), itens = r.itens.filter(i => !i.moeda);
+  return <div className="ficha-pilha">
+    {moedas.length > 0 && <section aria-label="Moedas"><h4>Moedas</h4><p className="rec-moedas">{moedas.map(i => textoLoot(i)).join(" · ")}</p></section>}
+    <section aria-label="Inventário"><h4>Itens · {itens.length} {itens.length === 1 ? "registro" : "registros"}</h4>
+      {!itens.length ? <p className="muted">Sem itens.</p> : <ul className="ficha-itens lista">{itens.map(i => <ItemPreparado key={i.id} i={i}/>)}</ul>}</section>
+  </div>;
+}
+
 export function ListaDeRecipientes({ enc, salvar, criando, onCriado, vinculados, coleta }: { coleta?: ColetaDoEncontro; enc: Encontro; salvar: (e: Encontro) => void; criando: boolean; onCriado: () => void; /** Cartões dos recipientes vinculados, na mesma lista. */ vinculados?: ReactNode }) {
   const [editando, setEditando] = useState<string>(), [vendo, setVendo] = useState<string>(), [confirmar, pedir] = useConfirmar(), distribuir = useContext(DistribuirContext);
   const lista = enc.recipientes ?? [], alvo = lista.find(r => r.id === editando), visto = lista.find(r => r.id === vendo);
@@ -61,17 +84,14 @@ export function ListaDeRecipientes({ enc, salvar, criando, onCriado, vinculados,
           { rotulo: "Duplicar", icone: Copy, acao: () => gravar([...lista, { ...r, id: novoId(), nome: `${r.nome} (cópia)`.slice(0, 60), itens: semDescobertas(r.itens).map(i => ({ ...i, id: novoId() })) }]) },
           { rotulo: "Remover", icone: Trash2, perigo: true, separa: true, acao: () => pedir({ titulo: "Remover recipiente", texto: `Remover o recipiente "${r.nome}" e os itens configurados nele? O que já foi distribuído continua registrado.`, acao: "Remover", perigo: true, fazer: () => gravar(lista.filter(x => x.id !== r.id)) }) },
         ]}/>; })}{vinculados}</ul>
-    {visto && <Modal titulo={visto.nome} onFechar={() => setVendo(undefined)} largura={720} acoes={<>
-      <button type="button" className="btn-secondary" onClick={() => { setVendo(undefined); setEditando(visto.id); }}><Pencil size={14} aria-hidden="true"/> Editar</button>
-      {distribuir && <button type="button" className="btn-primary" onClick={() => { setVendo(undefined); distribuir([`r:${visto.id}`]); }}><Share2 size={14} aria-hidden="true"/> Distribuir tesouro</button>}</>}>
-      <div className="rec-form"><RetratoQuadrado src={visto.imagem} icone={ICONE[visto.tipo ?? "bau"]} tamanho={72} ampliar={visto.nome}/><p className="muted">{[ROTULO_RECIPIENTE[visto.tipo ?? "bau"], cdsDoRecipiente(visto)].filter(Boolean).join(" · ")}</p></div>
-      {visto.descricao && <p>{visto.descricao}</p>}
-      {visto.itens.some(i => i.moeda) && <section aria-label="Moedas"><h4>Moedas</h4><p className="rec-moedas">{visto.itens.filter(i => i.moeda).map(i => textoLoot(i)).join(" · ")}</p></section>}
-      <section aria-label="Inventário"><h4>Inventário · {visto.itens.filter(i => !i.moeda).length} {visto.itens.filter(i => !i.moeda).length === 1 ? "registro" : "registros"}</h4>
-        {!visto.itens.some(i => !i.moeda) && <p className="muted">Sem itens.</p>}
-        <ul className="rec-inventario">{visto.itens.filter(i => !i.moeda).map(i => <li key={i.id}><ImagemDoTesouro linha={i}/><span className="rec-item-nome"><strong>{i.nome}</strong>{i.descobertaId && <small className="muted"> Documento</small>}{i.cd !== undefined && <small className="muted"> · CD {i.cd}</small>}</span><span>×{i.quantidade}</span></li>)}</ul></section>
-    {!distribuir && enc.atual && <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} semTitulo filtro={l => l.origem.tipo === "recipiente" && l.origem.recipienteId === visto.id}/>}
-    </Modal>}
+    {visto && <FichaDeRecipiente nome={visto.nome} tipo={ROTULO_RECIPIENTE[visto.tipo ?? "bau"]} descricao={visto.descricao} resumo={resumoCompacto(visto.itens)}
+      imagem={<RetratoQuadrado src={visto.imagem} icone={ICONE[visto.tipo ?? "bau"]} tamanho={56} ampliar={visto.nome}/>}
+      campos={[...(cdsDoRecipiente(visto) ? [["Descoberta e abertura", cdsDoRecipiente(visto)] as [string, ReactNode]] : []), ["Origem", "Preparado neste encontro"]]}
+      inventario={<><InventarioPreparado r={visto}/>{!distribuir && enc.atual && <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} semTitulo filtro={l => l.origem.tipo === "recipiente" && l.origem.recipienteId === visto.id}/>}</>}
+      notas={visto.notas ?? ""} onNotas={texto => gravar(lista.map(x => { if (x.id !== visto.id) return x; const { notas: _n, ...resto } = x; void _n; return texto ? { ...resto, notas: texto } : resto; }))}
+      onFechar={() => setVendo(undefined)}
+      acoes={<button type="button" className="btn-secondary" onClick={() => { setVendo(undefined); setEditando(visto.id); }}><Pencil size={14} aria-hidden="true"/> Editar</button>}
+      rodape={distribuir ? <button type="button" className="btn-primary" onClick={() => { setVendo(undefined); distribuir([`r:${visto.id}`]); }}><Share2 size={14} aria-hidden="true"/> Distribuir tesouro</button> : undefined}/>}
     {criando && <Janela novo inicial={{ id: novoId(), nome: "", tipo: "bau", itens: [] }} onFechar={onCriado} onSalvar={r => { gravar([...lista, r]); onCriado(); }}/>}
     {alvo && <Janela novo={false} inicial={alvo} onFechar={() => setEditando(undefined)} onSalvar={r => { gravar(lista.map(x => (x.id === r.id ? r : x))); setEditando(undefined); }}/>}
   </>;

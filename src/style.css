@@ -1547,3 +1547,18 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 :is(.enc-pagina,.enc-visao) li.enc-criatura > .enc-marca-origem { order: 0; flex: 0 0 auto; }
 .enc-marca-origem.indisponivel { color: var(--text-2); opacity: .8; }
 .enc-distribuir-barra .enc-cabecalho-acoes { margin-left: auto; }
+/* Ficha única de recipiente */
+.ficha-recip-topo { display: flex; align-items: center; gap: 12px; }
+.ficha-recip-id { flex: 1; min-width: 0; }
+.ficha-recip-id p { margin: 0; font-weight: 600; }
+.ficha-recip-acoes { display: inline-flex; align-items: center; gap: 6px; }
+.ficha-recipiente .ficha-subnav { margin: 10px 0 12px; }
+.ficha-recip-campos { display: grid; gap: 6px; margin: 8px 0; }
+.ficha-recip-campos > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 8px; }
+.ficha-recip-campos dt { color: var(--text-2); font-size: 13px; }
+.ficha-recip-campos dd { margin: 0; overflow-wrap: anywhere; }
+.ficha-recipiente [role=tabpanel][hidden] { display: none; }
+.ficha-recipiente { display: block; width: 100%; }
+.ficha-recipiente .ficha-subnav { width: 100%; }
+.ficha-recipiente .arm-vinculos { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* já está na aba Identidade; fica para leitores de tela */
+.ficha-recipiente .arm-cabecalho { justify-content: flex-end; }

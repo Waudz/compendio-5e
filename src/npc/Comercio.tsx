@@ -4,11 +4,13 @@ import { nomeDeExibicao } from "../rules/nome-exibicao";
 // Um armazenamento é um registro independente, com NPC e local opcionais; o NPC e o local leem as MESMAS linhas, então o estoque é um só.
 // Só o mestre. Item e dinheiro mudam juntos no servidor.
 import { CabecalhoDoInventario, filtrarItens, FiltrosDoInventario, type FiltroInv, type VistaInv } from "../itens/CabecalhoDoInventario";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeftRight, HandCoins, Images, Link2, Package, Pencil, Plus, Store, Tag, Trash2, Unlink } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
 import { avisarConhecimento, EVENTO_CODEX, useCodexApi, useConhecimento } from "../compendio/conhecimento";
 import { ImagemRegistro } from "../compendio/VisaoRegistro";
+import { FichaDeRecipiente } from "../ui/FichaDeRecipiente";
+import { RetratoQuadrado } from "../RetratoCombate";
 import { useExemplares } from "../compendio/exemplares";
 import { useIdentidades } from "../compendio/consulta";
 import { useDocumentoDoExemplar } from "../documentos/Leitor";
@@ -117,9 +119,7 @@ export function PainelDeArmazenamentos({ armz, finalidade, podeCriar = true }: {
           ...(v2 && armz.locationId && d.locationId === armz.locationId ? [{ rotulo: "Desvincular deste local", icone: Unlink, acao: () => void executar(() => api!.vincularDeposito!(cid!, d.id, d.noteId, null)) }] : []),
           ...(d.items.length === 0 ? [{ rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => excluir(d) }] : []),
         ]}/>)}</ul>}
-    {atual && <Modal titulo={atual.name} onFechar={() => abrir(undefined)} sistema="sistema-dnd" largura={940}>
-      <ConteudoDoArmazenamento armz={armz} d={atual} emJanela onFechar={() => abrir(undefined)}/>
-    </Modal>}
+    {atual && <FichaDoDeposito armz={armz} d={atual} onFechar={() => abrir(undefined)}/>}
     {editando && <JanelaDoArmazenamento armz={armz} d={editando === "novo" ? undefined : editando} finalidade={finalidade} onFechar={() => setEditando(undefined)}/>}
     {vinculando && <JanelaDeVinculo armz={armz} finalidade={finalidade} onFechar={() => setVinculando(false)}/>}
   </section>;
@@ -167,6 +167,16 @@ function CartaoDeArmazenamento({ d, npc, local, onAbrir, acoes }: { d: Deposito;
 }
 
 /** A loja (ou o recipiente) por dentro: vínculos, moedas e mercadorias à vista, sem seções para expandir. Serve na janela e na página do NPC. */
+/** Ficha única de qualquer armazenamento persistente (recipiente, comércio ou inventário de local): a mesma consulta em NPCs, Locais, Comércios e Encontros. */
+export function FichaDoDeposito({ armz, d, onFechar, rodape, titulo }: { armz: Armazenamentos; d: Deposito; onFechar: () => void; rodape?: ReactNode; titulo?: string }) {
+  const itens = useConhecimento().items, dono = itens.find(x => x.id === d.noteId), npc = dono?.title, local = itens.find(x => x.id === d.locationId)?.title;
+  const tipo = d.kind === "estoque" ? "Comércio" : d.kind === "inventario_local" ? "Inventário do local" : "Recipiente";
+  return <FichaDeRecipiente nome={titulo ?? d.name} tipo={tipo} resumo={contar(d)} largura={940}
+    imagem={dono ? <ImagemRegistro entry={dono} tamanho={56}/> : <RetratoQuadrado icone={Package} tamanho={56}/>}
+    campos={[...(npc ? [["NPC responsável", npc] as [string, ReactNode]] : []), ...(local ? [["Local", local] as [string, ReactNode]] : [])]}
+    inventario={<ConteudoDoArmazenamento armz={armz} d={d} emJanela onFechar={onFechar}/>} onFechar={onFechar} rodape={rodape}/>;
+}
+
 export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar }: { armz: Armazenamentos; d: Deposito; emJanela?: boolean; onFechar?: () => void }) {
   const { api, cid, executar, erro, rev } = armz, itens = useConhecimento().items, nomeDe = useNomeDoItem(), comGaleria = useGaleriaDeItens(), { ativas } = useMoedasDaCampanha(cid);
   const [confirmacao, pedirConfirmacao] = useConfirmar();
@@ -323,9 +333,7 @@ export function ArmazenamentosDoLocal({ locationId, nome, tipo, ofertasAtivas = 
         : <MenuDeAcoes rotulo="Ações do inventário do local"
           acoes={[{ rotulo: "Criar inventário", icone: Plus, desabilitada: criando, acao: () => void criar() }]}/>}
       {armz.erro && !proprio && <Aviso erro t={armz.erro}/>}
-      {aberto && proprio && <Modal titulo={`Inventário de ${nome}`} onFechar={() => setAberto(false)} sistema="sistema-dnd" largura={940}>
-        <ConteudoDoArmazenamento armz={armz} d={proprio} emJanela onFechar={() => setAberto(false)}/>
-      </Modal>}
+      {aberto && proprio && <FichaDoDeposito armz={armz} d={proprio} titulo={`Inventário de ${nome}`} onFechar={() => setAberto(false)}/>}
     </section>}
     {(parte === "tudo" || parte === "comercio") && <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome} podeCriar={capacidades.comercio && !ofertasAtivas}/>}
     {(parte === "tudo" || parte === "recipientes") && <PainelDeArmazenamentos armz={armz} finalidade="deposito" nome={nome} podeCriar={capacidades.inventario}/>}

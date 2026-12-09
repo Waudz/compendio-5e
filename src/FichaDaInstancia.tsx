@@ -5,16 +5,10 @@ import { carregarDefinicao, useDefinicoes, type Definicao } from "./compendio/de
 import { FichaMonstro } from "./compendio/FichaMonstro";
 import { AbasExtrasContext, type AbaExtra } from "./ficha/abasExtras";
 import { Modal } from "./ui/Modal";
+import { NotasDoMestre as NotasDaCriatura } from "./ui/NotasDoMestre";
 
 export type Instancia = { pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; tesouro?: string[]; situacao?: string };
 
-/** Notas do mestre sobre esta criatura: lidas e, quando há como gravar, editadas na própria aba. */
-function NotasDaCriatura({ texto, onSalvar }: { texto: string; onSalvar?: (t: string) => void }) {
-  const [valor, setValor] = useState(texto);
-  if (!onSalvar) return <p>{texto || "Sem notas."}</p>;
-  return <><label>Notas do mestre<textarea rows={5} maxLength={2000} value={valor} placeholder="Táticas, segredos, lembretes…" onChange={e => setValor(e.target.value)} onBlur={() => { if (valor.trim() !== texto.trim()) onSalvar(valor.trim()); }}/></label>
-    <small className="muted">Só o mestre vê estas notas. Salvam ao sair do campo.</small></>;
-}
 
 export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEditar, onNotas, tesouro, abrirNoTesouro, rodape }: {
   /** Ações no rodapé da janela (por exemplo, "Adicionar" ao consultar a criatura de um seletor). */ rodape?: ReactNode;
