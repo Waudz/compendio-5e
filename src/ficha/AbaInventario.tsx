@@ -112,7 +112,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   useEffect(() => { if (semDefinicao) avisarConhecimento(); }, [semDefinicao]);
 
   const definirQuantidade = (i: InventoryEntry, n: number) => onChange(registrarMovimento(changeInventoryInstanceQuantity(draft, i.id, n - i.quantity), `${nome(i)}: quantidade de ${i.quantity} para ${n}`));
-  const excluir = (i: InventoryEntry) => onChange(registrarMovimento(changeInventoryInstanceQuantity(draft, i.id, -i.quantity), `Removido: ${i.quantity > 1 ? `${i.quantity}× ` : ""}${nome(i)}`));
+  const excluir = (i: InventoryEntry) => onChange(registrarMovimento(changeInventoryInstanceQuantity(draft, i.id, -i.quantity), `Removido: ${i.quantity > 1 ? `${i.quantity}× ` : ""}${nome(i)}`, new Date(), novos.has(i.id) ? i.itemId : undefined));
   const equipar = (i: InventoryEntry, equipped: boolean) => onChange(registrarMovimento({ ...draft, inventory: draft.inventory.map(x => (x.id === i.id ? { ...x, equipped } : x)) }, `${equipped ? "Equipado" : "Desequipado"}: ${nome(i)}`));
   const adicionar = (itemId: string, rotulo: string, base?: string) => { if (!permitido(itemId)) return;
     if (mestre && bancoDeItens && personagemId && ehItemMagico(itemId) && !base) { setEntregando(itemId); return; }
@@ -185,7 +185,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       <FiltrosDoInventario texto={texto} onTexto={setTexto} filtro={filtro} onFiltro={onFiltro}/>
       {sheet.inventory.length > 0 && <BarraDeSelecao selecao={sel} acoes={<>
         {loteDoMestre && (destinos?.length ?? 0) > 0 && <button type="button" className="btn-primary" onClick={() => setMovendo([...sel.marcados])}><ArrowLeftRight size={14} aria-hidden="true"/> Transferir</button>}
-        <button type="button" className="btn-secondary danger" onClick={() => setConfirmar({ titulo: "Descartar itens", texto: `Descartar ${sel.n} ${sel.n === 1 ? "item" : "itens"} selecionados? Eles saem do inventário.`, acao: "Descartar", fazer: () => { const ids = new Set(sel.marcados); onChange(registrarMovimento(sheet.inventory.filter(i => ids.has(i.id)).reduce((d, i) => changeInventoryInstanceQuantity(d, i.id, -i.quantity), draft), `Descartados: ${ids.size} ${ids.size === 1 ? "item" : "itens"}`)); sel.limpar(); } })}>Descartar</button>
+        <button type="button" className="btn-secondary danger" onClick={() => setConfirmar({ titulo: "Descartar itens", texto: `Descartar ${sel.n} ${sel.n === 1 ? "item" : "itens"} selecionados? Eles saem do inventário.`, acao: "Descartar", fazer: () => { const ids = new Set(sel.marcados); onChange(registrarMovimento(sheet.inventory.filter(i => ids.has(i.id)).reduce((d, i) => { const sem = changeInventoryInstanceQuantity(d, i.id, -i.quantity); return novos.has(i.id) ? registrarMovimento(sem, `Removido: ${nome(i)}`, new Date(), i.itemId) : sem; }, draft), `Descartados: ${ids.size} ${ids.size === 1 ? "item" : "itens"}`)); sel.limpar(); } })}>Descartar</button>
       </>}/>}
       {sheet.inventory.length === 0 ? <p className="muted">Inventário vazio.</p> : itens.length === 0 ? <p className="muted" role="status">Nenhum item com esse filtro.</p> :
         <ul className={"ficha-itens " + vista}>{itens.map(i => {

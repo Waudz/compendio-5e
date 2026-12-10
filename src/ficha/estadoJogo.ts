@@ -85,7 +85,7 @@ export function concedidosAtivos(draft: { inventory: { id: string; itemId: strin
 }
 export const comEstado = (draft: CharacterDraft, patch: Partial<EstadoJogo>): CharacterDraft => ({ ...draft, play: { ...lerEstadoJogo(draft), ...patch } });
 export const somaTemporaria = (estado: EstadoJogo, alvo: AlvoMod) => estado.modificadores.filter(m => m.alvo === alvo).reduce((s, m) => s + m.valor, 0);
-export const registrarMovimento = (draft: CharacterDraft, textoMov: string, agora = new Date()): CharacterDraft => comEstado(draft, { historico: [{ em: agora.toISOString(), texto: textoMov.slice(0, 160) }, ...lerEstadoJogo(draft).historico].slice(0, MAX_HISTORICO) });
+export const registrarMovimento = (draft: CharacterDraft, textoMov: string, agora = new Date(), itemId?: string): CharacterDraft => comEstado(draft, { historico: [{ em: agora.toISOString(), texto: textoMov.slice(0, 160), ...(itemId ? { itemId } : {}) }, ...lerEstadoJogo(draft).historico].slice(0, MAX_HISTORICO) });
 
 // ---------------------------------------------------------------- pontos de vida
 /** Dano: consome primeiro os PV temporários. */

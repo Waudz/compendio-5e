@@ -4,7 +4,8 @@ import type { CharacterDraft } from "../rules/character-domain";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { lerEstadoJogo } from "./estadoJogo";
 
-const recebimentos = (draft: CharacterDraft) => lerEstadoJogo(draft).historico.filter(m => m.itemId && /^(Recebeu|Comprou) \d+× \{item\}/.test(m.texto));   // cura e moedas também dizem "Recebeu"
+const ehRecebimento = (texto: string) => /^(Recebeu|Comprou) \d+× \{item\}/.test(texto);   // cura e moedas também dizem "Recebeu"
+const recebimentos = (draft: CharacterDraft) => lerEstadoJogo(draft).historico.filter(m => m.itemId && ehRecebimento(m.texto));
 
 /** Nomes (os aparentes, se o item for oculto) recebidos a partir do aviso; uma entrega com várias linhas gera um aviso só. */
 export function nomesRecebidos(draft: CharacterDraft, avisoEm: string): string[] {
@@ -13,12 +14,17 @@ export function nomesRecebidos(draft: CharacterDraft, avisoEm: string): string[]
   return [...new Set(nomes)].reverse();
 }
 
-/** Exemplares recebidos nas últimas 24 horas. O banco acrescenta no fim do inventário, então vale o último de cada item. */
-export function exemplaresNovos(draft: CharacterDraft, inventario: readonly { id: string; itemId: string }[], agora = Date.now()): Set<string> {
-  const novos = new Set<string>();
-  for (const m of recebimentos(draft)) {
-    if (!(agora - Date.parse(m.em) < 86_400_000)) continue;
-    const alvo = [...inventario].reverse().find(i => i.itemId === m.itemId && !novos.has(i.id));
+/** Exemplares recebidos nas últimas 24 horas. O banco acrescenta no fim do inventário, então vale o último adquirido de cada item
+ *  (o equipamento inicial nunca é novidade). Descartar o que era novo deixa "Removido:" com o item, que anula o recebimento. */
+export function exemplaresNovos(draft: CharacterDraft, inventario: readonly { id: string; itemId: string; origin?: string }[], agora = Date.now()): Set<string> {
+  const novos = new Set<string>(), descartados = new Map<string, number>();
+  for (const m of lerEstadoJogo(draft).historico) {   // do mais recente para o mais antigo
+    if (!m.itemId) continue;
+    if (m.texto.startsWith("Removido:")) { descartados.set(m.itemId, (descartados.get(m.itemId) ?? 0) + 1); continue; }
+    if (!ehRecebimento(m.texto) || !(agora - Date.parse(m.em) < 86_400_000)) continue;
+    const anulados = descartados.get(m.itemId) ?? 0;
+    if (anulados) { descartados.set(m.itemId, anulados - 1); continue; }
+    const alvo = [...inventario].reverse().find(i => i.itemId === m.itemId && i.origin !== "starting" && !novos.has(i.id));
     if (alvo) novos.add(alvo.id);
   }
   return novos;

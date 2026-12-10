@@ -38,3 +38,10 @@ it('item não identificado aparece só pelo nome que o jogador conhece; sem nome
 it('na pilha que recebeu mais unidades também aparece a marca', () => {
   expect([...exemplaresNovos(draft, [{ id: 'pilha', itemId: 'torch' }], Date.parse(em) + 1000)]).toEqual(['pilha']);
 });
+
+it('descartar o item novo não passa a marca para a pilha antiga', () => {
+  const inventario = [{ id: 'antiga', itemId: 'torch', origin: 'starting' }];
+  expect(exemplaresNovos(draft, inventario, Date.parse(em) + 1000).size).toBe(0);
+  const descartado = { play: { historico: [{ em, texto: 'Removido: Tocha', itemId: 'torch' }, { em, texto: 'Recebeu 1× {item} do mestre', itemId: 'torch' }] } } as unknown as CharacterDraft;
+  expect(exemplaresNovos(descartado, [{ id: 'outra', itemId: 'torch', origin: 'acquired' }], Date.parse(em) + 1000).size).toBe(0);
+});
