@@ -160,7 +160,8 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
     } else if (texto) fatos.push({ k: papel, rotulo: ROTULO_DO_PAPEL[papel], valor: texto });
   }
   // estado vital: o jogador só o recebe se revelado; 'desconhecido' é um valor, não a falta de informação
-  if (entry.category === 'npc' && entry.vitalStatus && entry.vitalStatus!=='vivo') fatos.push({ k: 'vitalStatus', rotulo: 'Estado', valor: <RotuloVital estado={entry.vitalStatus}/> });
+  const estadoDoNpc = entry.category === 'npc' ? entry.vitalStatus ?? (privado ? 'vivo' as const : undefined) : undefined;
+  if (estadoDoNpc) fatos.push({ k: 'vitalStatus', rotulo: 'Estado', valor: <RotuloVital estado={estadoDoNpc}/> });
   const descricao = deBlocos(entry.description ?? []).trim();
   const longos = campos.filter(f => f.long && f.id !== 'inhabitants' && valor(f.id));
   const textoHabitantes = valor('inhabitants');

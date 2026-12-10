@@ -10,13 +10,13 @@ import {useModoJogador} from "../modoJogador";
 /** Páginas de consulta do Compêndio. São o mesmo conteúdo da janela de consulta (desktop) e da página completa. */
 import {FichaDoNpc} from '../npc/FichaDoNpc';
 import {PaginaNpc} from '../npc/PaginaNpc';
-import {ControleVital,JanelaDeEstado} from '../npc/ControleVital';
+import {ControleVital} from '../npc/ControleVital';
 import {temFicha,useBancoDeNpcs} from '../npc/estado';
 import {FilePlus2,Backpack} from 'lucide-react';
 import {useCiclo} from '../CicloPersonagens';
 import {useJogadoresCampanha} from "../jogadoresCampanha";
 import {useContext,useEffect,useMemo,useRef,useState,lazy,Suspense} from 'react';
-import {ClipboardList,Link2,Pencil,Trash2,Unlink,ExternalLink,HeartPulse} from 'lucide-react';
+import {ClipboardList,Link2,Pencil,Trash2,Unlink,ExternalLink} from 'lucide-react';
 import {useCampaigns} from '../CampaignsContext';
 import {useAuth} from '../AuthContext';
 import {useRegistros} from '../RegistrosContext';
@@ -90,7 +90,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const data=useLinhasCampanha(),{active}=useCampaigns(),[edit,setEdit]=useState(false),[error,setError]=useState(''),[gerenciando,setGerenciando]=useState(false),[escolhendo,setEscolhendo]=useState(false),[posse,setPosse]=useState(false);
  const vinculos=useVinculos(id,data),acoes=useDivulgacao(vinculos),semDefinicoes=useDefinicoes().indisponivel;
  const row=data.rows.find(r=>r.entry?.id===id),entry=row?.entry;
- const bancoDeNpcs=useBancoDeNpcs(),[fichando,setFichando]=useState(false),[alterandoEstado,setEstado]=useState(false);
+ const bancoDeNpcs=useBancoDeNpcs(),[fichando,setFichando]=useState(false);
  const master=active?.role==='mestre';
  const embutida=useContext(CartaEmbutidaContext)!==undefined,cabecalhoDaFicha=useContext(AcoesDoRegistroContext)!==null;
  const previa=useModoJogador().ativa,janela=useNaCarta();
@@ -113,7 +113,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const doc=ehRegistroDeDocumento(entry);
  const menu:AcaoDeMenu[]=[
   ...(doc?[{rotulo:'Editar',icone:Pencil,acao:()=>setEdit(true)},...acaoDeLiberacao(data.api,active!.campaign.id,entry,setError)]:[]),
-  ...(bancoDeNpcs&&entry.category==='npc'?[{rotulo:'Alterar estado',icone:HeartPulse,acao:()=>setEstado(true)}]:[]),
+
   ...(temPosse(entry)?[{rotulo:doc?'Gerenciar posse':'Entregar ou gerenciar posse',icone:Backpack,acao:()=>setPosse(true)}]:[]),
   ...(bancoDeNpcs&&entry.category==='npc'?[{rotulo:temFicha(entry)?'Gerenciar ficha':'Adicionar ficha',icone:FilePlus2,acao:()=>setFichando(true)}]:[]),
   ...(entry.category==='npc'&&!bancoDeNpcs&&!entry.characterSheet&&data.api?.setCombatSheet?[{rotulo:entry.combatDefinitionId?'Trocar ficha de combate':'Vincular ficha de combate',icone:Link2,acao:()=>setEscolhendo(true)},
@@ -130,7 +130,6 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const dialogos=<>
  {master&&gerenciando&&<JanelaDeConhecimento id={id} onFechar={()=>setGerenciando(false)} onSalvo={vinculos.reload}/>}
  {posse&&<JanelaDePosse id={id} onFechar={()=>setPosse(false)}/>}
- {alterandoEstado&&<JanelaDeEstado noteId={entry.id} atual={entry.vitalStatus} onFechar={()=>setEstado(false)}/>}
 
  {escolhendo&&<Modal titulo={`Ficha de combate de ${entry.title}`} onFechar={()=>setEscolhendo(false)} largura={520}>
    <p className="muted">Reutiliza uma criatura do Bestiário ou criada nesta campanha. Os jogadores não recebem a ficha.</p>
