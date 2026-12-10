@@ -42,6 +42,10 @@
   .carta-cabecalho .ficha-identidade:not(:has(.carta-imagem)) { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; }
   .carta-cabecalho .ficha-identidade:not(:has(.carta-imagem)) > .ficha-nomes { grid-column: 1; grid-row: 1; }
   .carta-cabecalho .ficha-identidade:not(:has(.carta-imagem)) > .ficha-acoes { grid-column: 2; grid-row: 1; }
+  /* dois botões ou mais não cabem ao lado do retrato: o nome fica ao lado e eles descem para uma linha própria */
+  .carta-cabecalho .ficha-identidade:has(.carta-imagem):has(.carta-acoes > :nth-child(2)) > .ficha-nomes { grid-row: 1 / span 2; align-self: center; }
+  .carta-cabecalho .ficha-identidade:has(.carta-imagem):has(.carta-acoes > :nth-child(2)) > .ficha-acoes { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 4px; }
+  .carta-cabecalho .ficha-identidade:has(.carta-imagem):has(.carta-acoes > :nth-child(2)) .carta-acoes { max-width: none; justify-content: flex-start; }
   .carta-imagem .retrato-q { width: 92px !important; height: 92px !important; }
   .carta-imagem[data-formato=panorama] .retrato-q { width: 104px !important; height: 74px !important; }
 }
