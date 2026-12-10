@@ -215,6 +215,54 @@ describe('lista, grade e detalhe', () => {
 });
 
 describe('acessibilidade (WCAG 2.5.3) e celular', () => {
+  it('consulta progressão de classe e abre a habilidade pela subclasse', async () => {
+    await montar();
+    await abrirCompendio();
+    categoria('Classes');
+    pesquisar('bárbaro');
+    fireEvent.click(cartao('Bárbaro'));
+    const classe = within(await screen.findByRole('article', { name: 'Regra: Bárbaro' }));
+    expect(classe.getByText('Dado de Vida').nextSibling?.textContent).toBe('d12');
+    expect(classe.getByRole('heading', { name: 'Equipamento inicial' })).toBeTruthy();
+    expect(classe.getByText('Nível 20').nextSibling?.textContent).toContain('Bônus de proficiência +6');
+    fireEvent.click(classe.getByRole('button', { name: 'Fechar consulta' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Categorias de classe' })).getByRole('button', { name: 'Subclasses' }));
+    pesquisar('berserker');
+    fireEvent.click(cartao('Berserker'));
+    const sub = within(await screen.findByRole('article', { name: 'Regra: Berserker' }));
+    expect(sub.getByRole('heading', { name: 'Nível 3' })).toBeTruthy();
+    fireEvent.click(sub.getByRole('button', { name: 'Frenesi' }));
+    const habilidade = within(await screen.findByRole('article', { name: 'Regra: Frenesi' }));
+    expect(habilidade.getByText('Nível').nextSibling?.textContent).toBe('3');
+    expect(habilidade.getByRole('heading', { name: 'Efeitos' })).toBeTruthy();
+  });
+  it('celular: Acólito e Anão têm um único título e exibem a mecânica em campos independentes', async () => {
+    mobile = true;
+    await montar();
+    const barra = within(screen.getByRole('navigation', { name: 'Navegação mobile' }));
+    fireEvent.click(barra.getByRole('button', { name: 'Compêndio' }));
+    await screen.findByRole('heading', { name: 'Compêndio' });
+    categoria('Origens');
+    pesquisar('acólito');
+    fireEvent.click(cartao('Acólito'));
+    const origem = within(await screen.findByRole('article', { name: 'Regra: Acólito' }));
+    expect(screen.getAllByText('Acólito')).toHaveLength(1);
+    expect(origem.getByText('Intuição, Religião').previousSibling?.textContent).toBe('Proficiências em perícias');
+    expect(origem.getByText('15 PO').previousSibling?.textContent).toBe('Ouro inicial');
+    expect(origem.getByText('Símbolo sagrado à escolha')).toBeTruthy();
+    expect(origem.getAllByText('Abrigo dos Fiéis')).toHaveLength(1);
+    expect(origem.queryByText('Proficiências em ferramentas')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
+    await screen.findByLabelText('Pesquisar no Compêndio');
+    categoria('Raças');
+    pesquisar('anão');
+    fireEvent.click(cartao('Anão'));
+    const raca = within(await screen.findByRole('article', { name: 'Regra: Anão' }));
+    expect(screen.getAllByText('Anão')).toHaveLength(1);
+    expect(raca.getByText('Deslocamento').nextSibling?.textContent).toBe('7,5 m');
+    expect(raca.getByText('Tamanho').nextSibling?.textContent).toBe('Médio');
+    expect(raca.getByRole('heading', { name: 'Sub-raças' })).toBeTruthy();
+  });
   const divergentes = (raiz: ParentNode) => [...raiz.querySelectorAll('button[aria-label]')].filter(b => {
     const v = (b.textContent ?? '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('pt-BR'); return v !== '' && !(b.getAttribute('aria-label') ?? '').toLocaleLowerCase('pt-BR').includes(v);
   }).map(b => `"${b.textContent?.trim()}" → "${b.getAttribute('aria-label')}"`);

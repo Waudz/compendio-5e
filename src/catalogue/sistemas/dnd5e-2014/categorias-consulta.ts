@@ -3,8 +3,7 @@ import type { CategoriaDef } from "../../nucleo/tipos";
 import dados from "../../../criador/data/character-2014.json";
 import { ORIGENS_2014 } from "../../../criador/origens-2014";
 import { CONDICOES_5E, CONDICOES_TEXTO } from "../../../rules/condicoes-5e";
-import { rotuloPericia } from "./rotulos";
-import { origemDaHabilidade } from "./origens-habilidades";
+import { origemDaHabilidade, type Origem } from "./origens-habilidades";
 import { textoEditorial } from "../../editorial";
 export type ConsultaRegra = {
   id: string;
@@ -12,7 +11,7 @@ export type ConsultaRegra = {
   texto: string;
   fonte: string;
   /** Habilidades: classe, subclasse e nível em que são recebidas. */
-  origem?: { texto: string; classes: string[]; niveis: number[] };
+  origem?: Origem;
 };
 function categoria(
   id: string,
@@ -27,7 +26,7 @@ function categoria(
     dadosEmMemoria: () => itens,
     idDe: (x) => x.id,
     nomeDe: (x) => x.nome,
-    subtituloDe: (x) => x.origem?.texto ?? x.fonte,
+    subtituloDe: () => "",
     corpoDe: (x) => x.texto,
     resumoDe: (x) => x.texto.slice(0, 160),
     filtros: [],
@@ -40,22 +39,14 @@ function categoria(
     ],
   };
 }
-const periciasDaOrigem = (pericias: readonly string[]) => pericias.map((p) => rotuloPericia(p.replaceAll("-", "_"))).join(", ") || "à escolha";
 export const categoriaOrigens = categoria(
   "origens",
   "Origens",
   ORIGENS_2014.map((o) => ({
     id: o.id,
     nome: o.nome,
-    texto: [
-      textoEditorial("origens", o.id),
-      o.resumo,
-      `Característica: ${o.caracteristica}. Perícias: ${periciasDaOrigem(o.pericias)}. Idiomas adicionais: ${o.idiomas}. Ouro inicial: ${o.ouro} PO.`,
-      o.fonte === "compendio" ? "Resumo próprio do Compêndio, não o texto do livro: confirme os detalhes com o mestre." : o.fonte === "personalizada" ? "Origem personalizada: combine com o mestre." : "",
-    ].filter(Boolean).join("\n\n"),
+    texto: textoEditorial("origens", o.id) ?? "",
     fonte: "",
-    // na lista, o que distingue uma origem da outra
-    origem: { texto: `${o.caracteristica} · ${periciasDaOrigem(o.pericias)}`, classes: [], niveis: [] },
   })),
 );
 const habilidades = dados.features.map((f) => ({

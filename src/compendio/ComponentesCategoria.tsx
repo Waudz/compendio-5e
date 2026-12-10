@@ -1,5 +1,5 @@
 import {iconeDoLocal} from './campos';
-import {iconeDeItem,iconeDeMagia,iconeDeCriatura} from '../ui/iconesDeEntidade';
+import {iconeDeItem,iconeDeMagia,iconeDeCriatura,iconeDeRegra} from '../ui/iconesDeEntidade';
 import {alternarPeloCartao} from '../ui/SelecaoMultipla';
 import {LayoutGrid,List,ExternalLink,Map as MapIcon,Flag,ScrollText,Backpack,CircleHelp,ArrowUpDown,Check,Skull,Sparkles,type LucideIcon} from 'lucide-react';
 import {useRef,useState} from 'react';
@@ -27,7 +27,7 @@ function iconeDaLinha(row:LinhaCompendio):LucideIcon|undefined{
  if(row.category==='item'||row.category==='itens')return iconeDeItem(row.title,row.subtitle);
  if(row.category==='magias')return iconeDeMagia(row.subtitle);
  if(row.category==='monster'||row.category==='monstros')return iconeDeCriatura(row.subtitle||row.legenda);
- return ICONE_SEM_IMAGEM[row.category];
+ return iconeDeRegra(row.category) ?? ICONE_SEM_IMAGEM[row.category];
 }
 function MenuDeOrdem({opcoes,valor,onEscolher}:{opcoes:{value:string;label:string}[];valor:string;onEscolher:(v:string)=>void}){
  const [aberto,setAberto]=useState(false),menu=useRef<HTMLDivElement>(null),gatilho=useRef<HTMLButtonElement>(null);

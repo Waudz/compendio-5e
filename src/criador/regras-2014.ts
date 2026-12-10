@@ -8,6 +8,7 @@ import type {
   CharacterCatalog,
   CharacterDraft,
   CharacterSheet,
+  InventoryEntry,
   StableChoice,
 } from '../rules/character-domain';
 import { createCharacterSheet } from '../rules/character-domain';
@@ -144,6 +145,9 @@ const data = snapshot as unknown as {
   >;
 };
 export const classes2014 = data.classes;
+export const escolhaDeAtributosRaciais2014 = (raca: string) => raca === 'half-elf'
+  ? { quantidade: 2, atributos: ['str', 'dex', 'con', 'int', 'wis'] as Ability[] }
+  : undefined;
 export const spells2014 = [...data.spells].sort(
   (a, b) => a.level - b.level || a.name.localeCompare(b.name, 'pt-BR'),
 );
@@ -455,13 +459,14 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
             : e.choose!;
       add(f.id + ':' + e.id, label2014(f.id), n, kind, ids);
     }
-  if (race.index === 'half-elf') {
+  const atributosRaciais = escolhaDeAtributosRaciais2014(race.index);
+  if (atributosRaciais) {
     add(
       'racial-abilities',
       'Versatilidade de atributos (exceto Carisma)',
-      2,
+      atributosRaciais.quantidade,
       'ability',
-      ['str', 'dex', 'con', 'int', 'wis'],
+      atributosRaciais.atributos,
     );
     add('racial-skills', 'Versatilidade em perícias', 2, 'skill', allSkills);
   }
@@ -1534,6 +1539,17 @@ export function removerOrigem2014(d: CharacterDraft): CharacterDraft {
   };
 }
 
+/** Inventário do Acólito, compartilhado pela criação e pela consulta da origem. */
+export function equipamentoAcolito2014(simbolo = 'amulet'): InventoryEntry[] {
+  return [
+    { id: 'background-acolyte:symbol', itemId: canonicalItem2014('srd51:item/' + simbolo), quantity: 1 },
+    { id: 'background-acolyte:clothes', itemId: canonicalItem2014('srd51:item/clothes-common'), quantity: 1 },
+    { id: 'background-acolyte:book', itemId: 'background-prayer-book', quantity: 1, customName: 'Livro de orações' },
+    { id: 'background-acolyte:incense', itemId: 'background-incense', quantity: 5, customName: 'Vareta de incenso' },
+    { id: 'background-acolyte:vestments', itemId: 'background-vestments', quantity: 1, customName: 'Vestes sacerdotais' },
+  ].map(item => ({ ...item, equipped: false, origin: 'starting' }));
+}
+
 /** Origem é uma transação idempotente, independente do equipamento da classe. */
 export function grantBackground2014(
   d: CharacterDraft,
@@ -1571,27 +1587,7 @@ export function grantBackground2014(
   }
   if (!SIMBOLOS.includes(holySymbol))
     throw Error('Escolha um símbolo sagrado do catálogo.');
-  const inventory = [...d.inventory];
-  const add = (
-    key: string,
-    itemId: string,
-    quantity: number,
-    customName?: string,
-  ) => {
-    inventory.push({
-      id: 'background-acolyte:' + key,
-      itemId,
-      quantity,
-      equipped: false,
-      origin: 'starting',
-      ...(customName ? { customName } : {}),
-    });
-  };
-  add('symbol', canonicalItem2014('srd51:item/' + holySymbol), 1);
-  add('clothes', canonicalItem2014('srd51:item/clothes-common'), 1);
-  add('book', 'background-prayer-book', 1, 'Livro de orações');
-  add('incense', 'background-incense', 5, 'Vareta de incenso');
-  add('vestments', 'background-vestments', 1, 'Vestes sacerdotais');
+  const inventory = [...d.inventory, ...equipamentoAcolito2014(holySymbol)];
   return decide2014(
     {
       ...d,

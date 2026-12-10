@@ -2,7 +2,7 @@
 import dados from "../../../criador/data/character-2014.json";
 import { label2014 } from "../../../criador/regras-2014";
 
-export type Origem = { texto: string; classes: string[]; niveis: number[] };
+export type Origem = { fontes: { rotulo: string; niveis: number[] }[]; texto: string; classes: string[]; niveis: number[] };
 type Nivel = { level: number; features: string[] };
 const classe = (id: string) => `srd51:class/${id}`;
 /** Opções que não aparecem nos níveis: [prefixo do identificador, classe, complemento]. */
@@ -28,6 +28,7 @@ export function origemDaHabilidade(id: string): Origem | undefined {
     const porRotulo = new Map<string, number[]>();
     for (const f of fontes) porRotulo.set(f.rotulo, [...(porRotulo.get(f.rotulo) ?? []), f.nivel]);
     return {
+      fontes: [...porRotulo].map(([rotulo, niveis]) => ({ rotulo, niveis: [...new Set(niveis)] })),
       texto: [...porRotulo].map(([r, n]) => `${r} · Nível ${[...new Set(n)].join(", ")}`).join(" / "),
       classes: [...new Set(fontes.map(f => f.classe))], niveis: [...new Set(fontes.map(f => f.nivel))],
     };
@@ -35,5 +36,5 @@ export function origemDaHabilidade(id: string): Origem | undefined {
   const curto = id.replace("srd51:feature/", ""), opcao = OPCOES.find(([p]) => curto.startsWith(p));
   if (!opcao) return undefined;
   const nome = label2014(classe(opcao[1]));
-  return { texto: `${nome} · ${opcao[2]}`, classes: [nome], niveis: [] };
+  return { fontes: [{ rotulo: `${nome} · ${opcao[2]}`, niveis: [] }], texto: `${nome} · ${opcao[2]}`, classes: [nome], niveis: [] };
 }

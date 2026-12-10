@@ -1,6 +1,6 @@
 /** Ícone de quem não tem imagem: um por categoria ou subcategoria, num lugar só. A ordem de apresentação é imagem autorizada, este ícone e,
  *  por fim, o genérico da entidade. Interrogação é outra coisa: significa aparência ainda desconhecida. */
-import { Axe, Backpack, BookOpen, BowArrow, Bug, CircleDot, Cog, Coins, Droplet, Eye, Flame, FlaskConical, Gem, Ghost, Hammer, Heart, Leaf, Mountain, Music, PawPrint, RefreshCw, Scroll, Shield, Shirt, Skull, Sparkles, Sun, Sword, User, Wand2, Wind, Wrench, type LucideIcon } from "lucide-react";
+import { Axe, Backpack, BookOpen, BowArrow, Bug, CircleDot, Cog, Coins, Droplet, Eye, Feather, Flame, FlaskConical, Gem, Ghost, Hammer, Heart, Leaf, Mountain, Music, PawPrint, RefreshCw, Scroll, Shield, Shirt, Skull, Sparkles, Sun, Sword, Swords, User, UsersRound, Wand2, Wind, Wrench, type LucideIcon } from "lucide-react";
 
 const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const primeiro = (texto: string, regras: [RegExp, LucideIcon][]) => regras.find(([r]) => r.test(texto))?.[1];
@@ -16,9 +16,14 @@ const ITENS: [RegExp, LucideIcon][] = [
   [/\b(alaude|flauta|tambor|lira|trompa|viola|instrumento musical)\b/, Music], [/\b(ferramenta|ferramentas|kit|suprimentos|utensilios)\b/, Wrench],
 ];
 const MAGIAS: [RegExp, LucideIcon][] = [[/abjuracao/, Shield], [/adivinhacao/, Eye], [/conjuracao/, Wand2], [/encantamento/, Heart], [/evocacao/, Flame], [/ilusao/, Ghost], [/necromancia/, Skull], [/transmutacao/, RefreshCw]];
-const CRIATURAS: [RegExp, LucideIcon][] = [[/^aberracao/, Eye], [/^celestial/, Sun], [/^constructo/, Cog], [/^corruptor/, Flame], [/^dragao/, Flame], [/^elemental/, Wind], [/^fada/, Sparkles], [/^fera|^besta|^enxame/, PawPrint], [/^gigante/, Mountain], [/^gosma|^limo/, Droplet], [/^humanoide/, User], [/^monstruosidade/, Bug], [/^morto/, Skull], [/^planta/, Leaf]];
+const CRIATURAS: [RegExp, LucideIcon][] = [[/^aberracao/, Eye], [/^celestial/, Sun], [/^constructo/, Cog], [/^corruptor|^infero/, Flame], [/^dragao/, Flame], [/^elemental/, Wind], [/^fada|^feerico/, Sparkles], [/^fera|^besta|^enxame/, PawPrint], [/^gigante/, Mountain], [/^gosma|^limo/, Droplet], [/^humanoide/, User], [/^monstruosidade/, Bug], [/^morto/, Skull], [/^planta/, Leaf]];
 
 /** `texto` é o nome seguido do tipo que a lista já mostra (por exemplo, "Adaga Arma"). O nome vem primeiro porque é mais específico. */
 export const iconeDeItem = (nome: string, tipo = ""): LucideIcon => primeiro(semAcento(nome), ITENS) ?? primeiro(semAcento(tipo), ITENS) ?? Backpack;
 export const iconeDeMagia = (resumo = ""): LucideIcon => primeiro(semAcento(resumo), MAGIAS) ?? Sparkles;
 export const iconeDeCriatura = (resumo = ""): LucideIcon => primeiro(semAcento(resumo), CRIATURAS) ?? Skull;
+
+const REGRAS: Readonly<Partial<Record<string, LucideIcon>>> = {
+  origens: Feather, racas: UsersRound, classes: Swords, subclasses: Shield, talentos: Sparkles, regras: BookOpen,
+};
+export const iconeDeRegra = (categoria: string) => REGRAS[categoria];

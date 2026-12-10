@@ -13,14 +13,13 @@ import {useAbrirEmAba} from '../abrirEmAba';
 import {useAbrirConsulta} from './ConsultaCarta';
 import {ImagemLinha} from './ComponentesCategoria';
 import {RetratoQuadrado} from '../RetratoCombate';
-import {iconeDeItem,iconeDeMagia} from '../ui/iconesDeEntidade';
+import {iconeDeItem,iconeDeMagia,iconeDeRegra} from '../ui/iconesDeEntidade';
 import {normalizar} from '../catalogue/nucleo/busca';
-import {BookOpen,Map,Sparkles,Swords,Users,type LucideIcon} from 'lucide-react';
+import {BookOpen} from 'lucide-react';
 type Loaded={cat:CategoriaDef<unknown>;items:readonly unknown[]}[];
-const POR_CATEGORIA:Record<string,LucideIcon>={racas:Users,classes:Swords,subclasses:Swords,origens:Map,talentos:Sparkles,regras:BookOpen};
 function figura(row:LinhaCompendio&{catId?:string}){
  if(!row.catId)return <ImagemLinha row={row} size={36}/>;
- const icone=row.catId==='itens'?iconeDeItem(row.title,row.subtitle):row.catId==='magias'?iconeDeMagia(row.subtitle):POR_CATEGORIA[row.catId]??BookOpen;
+ const icone=row.catId==='itens'?iconeDeItem(row.title,row.subtitle):row.catId==='magias'?iconeDeMagia(row.subtitle):iconeDeRegra(row.catId)??BookOpen;
  return <RetratoQuadrado icone={icone} tamanho={36}/>;
 }
 export function PesquisaGlobal({query,onQuery,onOpenContent}:{query:string;onQuery:(v:string)=>void;onOpenContent:(s:TabSpec)=>void}){

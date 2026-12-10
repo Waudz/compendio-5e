@@ -1,3 +1,4 @@
+import { iconeDeRegra } from "../ui/iconesDeEntidade";
 import { iconeDeCriatura } from '../ui/iconesDeEntidade';
 import { Carregando } from "../ui/Carregando";
 import type {CharacterDraft} from '../rules/character-domain';
@@ -232,5 +233,11 @@ function RegraDoCatalogo({refId,onOpenContent}:{refId:string;onOpenContent:(s:Ta
  const current=loaded?.ref===refId?loaded:undefined;
  const visibilidade=useVisibilidadeDeItens();
  if(ref&&ref.category==='itens'&&!visibilidade.podeVer(ref.id))return <div className="content cd-page cd-rule-page"><Aviso t="Item não descoberto nesta campanha."/></div>;
- return <div className="content cd-page cd-rule-page"><VoltarCompendio onOpenContent={onOpenContent}/>{current?<Carta trilha={`Regras / ${current.cat.rotulo}`} nome={current.cat.nomeDe(current.item)} rotulo={`Regra: ${current.cat.nomeDe(current.item)}`}><Detalhe cat={current.cat} item={current.item}/></Carta>:error?<Aviso erro t={error}/>:<p role="status">Carregando regra…</p>}</div>;
+ const Icone = current && iconeDeRegra(current.cat.id);
+ return <div className="content cd-page cd-rule-page"><VoltarCompendio onOpenContent={onOpenContent}/>{current
+  ? <Carta trilha={current.cat.rotulo} nome={current.cat.nomeDe(current.item)} rotulo={`Regra: ${current.cat.nomeDe(current.item)}`}
+      imagem={Icone && <RetratoQuadrado icone={Icone} tamanho={44}/>}>
+      <Detalhe cat={current.cat} item={current.item} onOpenContent={onOpenContent}/>
+    </Carta>
+  : error ? <Aviso erro t={error}/> : <p role="status">Carregando regra…</p>}</div>;
 }

@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import { useAventureiros } from "./AventureirosContext";
 import { useCapa, useFichas } from "./RegistrosContext";
 import { estiloEnquadramento, juntar, separar } from "./imagem/enquadramento";
+import { iconeDeCriatura } from "./ui/iconesDeEntidade";
+import { rotuloTipoCriatura } from "./catalogue/sistemas/dnd5e-2014/rotulos";
+import { imagemDoMonstro } from "./ficha/imagensCatalogo";
+import { useVersaoCatalogo } from "./catalogue/campanha";
 import { VisualizadorImagem } from "./imagem/VisualizadorImagem";
 
 export type TipoRetrato = "personagem" | "npc" | "monstro" | "avulso";
@@ -73,4 +77,21 @@ export function useRetratosPersonagens(campaignId: string | null): ReadonlyMap<s
     return () => { vivo = false; };
   }, [fonte, fichas, campaignId]);
   return mapa;
+}
+
+/** Consulta o mesmo tipo de criatura usado pela ficha, inclusive definições da campanha e IDs antigos. */
+export function RetratoDeCriatura({ id, src, tamanho, tipoCriatura }: { id?: string; src?: string | null; tamanho?: number; tipoCriatura?: string }) {
+  const versao = useVersaoCatalogo();
+  const [resolvido, setResolvido] = useState<{ id: string; versao: number; tipo: string }>();
+  useEffect(() => {
+    if (!id || tipoCriatura) return;
+    let ativo = true;
+    void import("./catalogue/contratos").then(m => m.monstroPorId(id)).then(m => {
+      if (ativo && m) setResolvido({ id, versao, tipo: m.tipo });
+    }, () => {});
+    return () => { ativo = false; };
+  }, [id, tipoCriatura, versao]);
+  const tipo = tipoCriatura ?? (resolvido?.id === id && resolvido?.versao === versao ? resolvido.tipo : undefined);
+  return <RetratoQuadrado tipo="monstro" src={src ?? (id ? imagemDoMonstro(id) : undefined)} tamanho={tamanho}
+    icone={tipo ? iconeDeCriatura(rotuloTipoCriatura(tipo)) : Swords}/>;
 }

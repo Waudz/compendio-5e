@@ -86,10 +86,11 @@ export const simboloDaOrigem = (d: CharacterDraft): string => {
 };
 /** Origens cujo equipamento inclui a ferramenta escolhida como proficiência (PHB 2014). */
 const ENTREGA_A_FERRAMENTA = ["entertainer", "guild-artisan", "folk-hero", "soldier"];
+export const origemIncluiFerramenta = (id: string) => ENTREGA_A_FERRAMENTA.includes(id);
 const ID_FERRAMENTA = "background-ferramenta";
 function comFerramentaDaOrigem(d: CharacterDraft): CharacterDraft {
   const escolha = selected2014(d, "background-tool")[0]?.replace(/^tool:/, "");
-  const itemId = escolha && ENTREGA_A_FERRAMENTA.includes(pacoteDaOrigem2014(d)) && d.backgroundId !== "custom" && srdItem(escolha) ? escolha : null;
+  const itemId = escolha && origemIncluiFerramenta(pacoteDaOrigem2014(d)) && d.backgroundId !== "custom" && srdItem(escolha) ? escolha : null;
   const atual = d.inventory.find(i => i.id === ID_FERRAMENTA);
   if ((atual?.itemId ?? null) === itemId) return d;
   const resto = d.inventory.filter(i => i.id !== ID_FERRAMENTA);

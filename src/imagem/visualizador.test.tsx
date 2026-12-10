@@ -1,13 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { RetratoQuadrado } from "../RetratoCombate";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { RetratoDeCriatura, RetratoQuadrado } from "../RetratoCombate";
 import { ampliar, ZOOM_MAXIMO } from "./VisualizadorImagem";
 import { juntar } from "./enquadramento";
 
 afterEach(cleanup);
 const zoom = () => screen.getByRole("status").textContent;
 const original = "https://exemplo.invalid/original.png";
+
+it("usa o tipo do Bestiário quando uma criatura em combate fica sem imagem", async () => {
+  render(<RetratoDeCriatura id="donkey" src={original}/>);
+  fireEvent.error(screen.getByRole("presentation"));
+  await waitFor(() => expect(screen.getByTestId("retrato-placeholder").querySelector(".lucide-paw-print")).toBeTruthy());
+});
 
 describe("visualizador de imagens", () => {
   it("escala limitada, ponto sob o cursor parado e retorno ao centro em 100%", () => {

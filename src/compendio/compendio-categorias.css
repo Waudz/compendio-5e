@@ -306,3 +306,11 @@
 .cat-nota { font-size:12px; margin:12px 0 0; }
 .cd-result { grid-template-columns:36px minmax(0,1fr); align-items:center; column-gap:10px; padding:7px 10px; }
 .cd-result-texto { display:grid; gap:1px; min-width:0; }
+
+.cat-regras-detalhe .carta-fatos > div { background: var(--bg); border-radius: 8px; padding: 8px 12px; }
+.cat-progressao { margin: 8px 0 0; }
+.cat-progressao > div { display: grid; grid-template-columns: minmax(60px, max-content) 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cat-progressao dt { font-weight: 600; }
+.cat-progressao dd { margin: 0; min-width: 0; }
+.cat-progressao dd span { display: block; }
+.cat-progressao ul { margin: 0; }

@@ -10,8 +10,6 @@ import {consultar,type Consulta,type Indice} from '../catalogue/nucleo/busca';
 import {carregarIndice,indiceDisponivel} from '../catalogue/nucleo/registro';
 import type {CategoriaDef} from '../catalogue/nucleo/tipos';
 import {garantirSistemaDnd5e2014,sistemaDnd5e2014} from '../catalogue/sistemas/dnd5e-2014';
-import dadosPersonagem from '../criador/data/character-2014.json';
-import type {ConsultaRegra} from '../catalogue/sistemas/dnd5e-2014/categorias-consulta';
 import {raridadeRotulo} from '../catalogue/srd-2014-items';
 import {useVisibilidadeDeItens} from './dadosDaCampanha';
 import {imagemDoItem,imagemDoMonstro} from '../ficha/imagensCatalogo';
@@ -25,8 +23,6 @@ import {useConhecimento} from './conhecimento';
 import {regraSpec,monstroSpec,registroSpec} from './navegacao';
 import {CabecalhoCategoria,FerramentasCategoria,CartoesCategoria} from './ComponentesCategoria';
 import {useAbrirConsulta} from './ConsultaCarta';
-import {textoEditorial} from '../catalogue/editorial';
-import {label2014,nomeDoTraco2014,textoDoTraco2014} from '../criador/regras-2014';
 import {useAcoesDoRegistro} from './acoesDoRegistro';
 import {FiltroConhecimento,passaNoConhecimento,type FiltroDeConhecimento} from './FiltroConhecimento';
 import './compendio-categorias.css';
@@ -68,84 +64,5 @@ export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVolt
  {cat.id==='talentos'&&<p className="muted cat-nota">Esta consulta não é um catálogo completo de talentos de suplementos.</p>}
  {falha&&<p role="alert" className="notice err">{falha}</p>}{janelas}</div>;
 }
-export function Detalhe({ cat, item }: { cat: Qualquer; item: unknown }) {
-  const nome = cat.nomeDe(item);
-  return (
-    <article
-      className="cat-detalhe-conteudo"
-      aria-label={`Detalhes de ${nome}`}
-    >
-      {["origens", "talentos", "regras"].includes(cat.id) && (
-        <>
-          {cat.subtituloDe(item) && <p className="muted">{cat.subtituloDe(item)}</p>}
-          <p style={{ whiteSpace: "pre-line" }}>
-            {(item as ConsultaRegra).texto}
-          </p>
-        </>
-      )}
-      {["racas", "classes", "subclasses"].includes(cat.id) && (
-        <div className="cat-regras-detalhe">
-          {cat.subtituloDe(item) && <p className="muted">{cat.subtituloDe(item)}</p>}
-          {cat.id !== "subclasses" && textoEditorial(cat.id === "racas" ? "racas" : "classes", cat.idDe(item)) && (
-            <p style={{ whiteSpace: "pre-line" }}>{textoEditorial(cat.id === "racas" ? "racas" : "classes", cat.idDe(item))}</p>
-          )}
-          {cat.id === "racas" && (
-            <>
-              <h2>Características</h2>
-              {(item as { traits: { index: string }[] }).traits.map((t) => (
-                <section key={t.index}>
-                  <h3>{nomeDoTraco2014(t.index)}</h3>
-                  {textoDoTraco2014(t.index) && <p>{textoDoTraco2014(t.index)}</p>}
-                </section>
-              ))}
-              {dadosPersonagem.subraces.filter((s) => s.race.index === cat.idDe(item)).map((s) => (
-                <section key={s.index}>
-                  <h2>{label2014(s.index)}</h2>
-                  {textoEditorial("racas", s.index) && <p style={{ whiteSpace: "pre-line" }}>{textoEditorial("racas", s.index)}</p>}
-                  {s.racial_traits.map((t) => (
-                    <section key={t.index}>
-                      <h3>{nomeDoTraco2014(t.index)}</h3>
-                      {textoDoTraco2014(t.index) && <p>{textoDoTraco2014(t.index)}</p>}
-                    </section>
-                  ))}
-                </section>
-              ))}
-            </>
-          )}
-          {cat.id === "classes" && (
-            <>
-              <h2>Progressão de classe</h2>
-              <p>
-                Dado de Vida: d
-                {(item as { data: { hitDie: number } }).data.hitDie}
-              </p>
-              <ol>
-                {(
-                  item as {
-                    data: { levels: { level: number; features: string[] }[] };
-                  }
-                ).data.levels.map((l) => (
-                  <li key={l.level}>
-                    Nível {l.level}:{" "}
-                    {l.features
-                      .map(
-                        (x) =>
-                          dadosPersonagem.features.find((f) => f.id === x)
-                            ?.nome ?? x.split("/").pop(),
-                      )
-                      .join(", ") || "—"}
-                  </li>
-                ))}
-              </ol>
-            </>
-          )}
-          {cat.id === "subclasses" && (
-            <p style={{ whiteSpace: "pre-line" }}>{textoEditorial("classes", cat.idDe(item)) ?? (item as { descricao: string }).descricao}</p>
-          )}
-        </div>
-      )}
-    </article>
-  );
-}
-
+export { DetalheRegra as Detalhe } from "./DetalheRegra";
 export { raridadeRotulo };

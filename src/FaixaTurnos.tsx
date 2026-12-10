@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
-import { RetratoQuadrado } from "./RetratoCombate";
-import { imagemDoMonstro } from "./ficha/imagensCatalogo";
+import { RetratoDeCriatura, RetratoQuadrado } from "./RetratoCombate";
 import type { EstadoCombate } from "./combate";
 
 /** Posição de cada combatente em relação ao ativo (0), em ordem circular: anteriores à esquerda (negativos), próximos à direita.
@@ -21,6 +20,6 @@ export function FaixaTurnos({ ordem, turno, retratos }: { ordem: EstadoCombate["
     const d = posicoes.get(c.id)!, antes = anteriores.current.get(c.id);
     // quem dá a volta (de uma ponta à outra) reaparece no lugar, sem atravessar a faixa
     const volta = antes !== undefined && Math.abs(d - antes) > 1 && Math.sign(d) !== Math.sign(antes);
-    return <div key={c.id} style={{ ["--d" as string]: d }} data-posicao={d} className={`faixa-personagem${i === atual ? " ativo" : d < 0 ? " passado" : ""}${c.pvMax && c.pv === 0 ? " derrotado" : ""}${volta ? " volta" : ""}`} aria-current={i === atual ? "step" : undefined} title={c.nome}><RetratoQuadrado tipo={c.ref?.tipo ?? "avulso"} src={c.ref?.tipo === "personagem" ? retratos.get(c.ref.id) : c.ref?.tipo === "monstro" ? imagemDoMonstro(c.ref.id) : undefined} tamanho={60}/><small>{c.nome}</small><span>{c.iniciativa}</span></div>;
+    return <div key={c.id} style={{ ["--d" as string]: d }} data-posicao={d} className={`faixa-personagem${i === atual ? " ativo" : d < 0 ? " passado" : ""}${c.pvMax && c.pv === 0 ? " derrotado" : ""}${volta ? " volta" : ""}`} aria-current={i === atual ? "step" : undefined} title={c.nome}>{c.ref?.tipo === "monstro" ? <RetratoDeCriatura id={c.ref.id} tamanho={60}/> : <RetratoQuadrado tipo={c.ref?.tipo ?? "avulso"} src={c.ref?.tipo === "personagem" ? retratos.get(c.ref.id) : undefined} tamanho={60}/>}<small>{c.nome}</small><span>{c.iniciativa}</span></div>;
   })}</div></div>;
 }

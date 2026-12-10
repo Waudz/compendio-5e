@@ -1,9 +1,8 @@
 import { useBancoDeNpcs, useVidas } from "./npc/estado";
 import { useVersaoCatalogo } from "./catalogue/campanha";
-import { imagemDoMonstro } from "./ficha/imagensCatalogo";
 import { PesquisaCatalogo } from "./PesquisaCatalogo";
 import { FichaDaInstancia } from "./FichaDaInstancia";
-import { RetratoQuadrado } from "./RetratoCombate";
+import { RetratoDeCriatura, RetratoQuadrado } from "./RetratoCombate";
 import { CONDICOES_5E } from "./rules/condicoes-5e";
 import { Download, Plus } from "lucide-react";
 import { AbrirCartaContext } from "./compendio/ConsultaCarta";
@@ -145,7 +144,7 @@ export function SeletorMonstro({ rotulo, onEscolher, buscaControlada, ocultarVaz
     {dados.status === "carregando" && <p className="muted" role="status">Carregando o Bestiário…</p>}
     {dados.status === "erro" && <Aviso erro t="Não foi possível carregar o Bestiário." onRetry={carregar}/>}
     {dados.status === "pronto" && <>
-      <PesquisaCatalogo somenteResultados={buscaControlada !== undefined} rotulo="Buscar monstro" valor={busca} onChange={setBusca} vazio={!achados.length} resultados={achados.map(m => <li key={m.id} className="pesquisa-linha"><button type="button" className="pesquisa-abrir" onClick={e => (carta && !e.currentTarget.closest(".modal-caixa") ? carta({ kind: "monstro", ref: m.id, title: m.nome }) : setVendo(m))} aria-label={`Consultar ${m.nome}`} title="Consultar a ficha"><span className="pesquisa-criatura"><RetratoQuadrado tipo="monstro" tamanho={36} src={imagemDoMonstro(m.id)}/><span><strong>{m.nome}</strong><small>ND {m.nd >= 1 ? m.nd : m.nd === 0.5 ? "1/2" : m.nd === 0.25 ? "1/4" : m.nd === 0.125 ? "1/8" : m.nd} · PV {m.pv} · CA {m.ca}</small></span></span></button><button type="button" className="btn-secondary pesquisa-mais" onClick={() => { onEscolher(m); setBusca(""); }} aria-label={`${acao} ${m.nome} do Bestiário`} title={acao}><Plus size={16} aria-hidden="true"/></button></li>)}/>
+      <PesquisaCatalogo somenteResultados={buscaControlada !== undefined} rotulo="Buscar monstro" valor={busca} onChange={setBusca} vazio={!achados.length} resultados={achados.map(m => <li key={m.id} className="pesquisa-linha"><button type="button" className="pesquisa-abrir" onClick={e => (carta && !e.currentTarget.closest(".modal-caixa") ? carta({ kind: "monstro", ref: m.id, title: m.nome }) : setVendo(m))} aria-label={`Consultar ${m.nome}`} title="Consultar a ficha"><span className="pesquisa-criatura"><RetratoDeCriatura id={m.id} tipoCriatura={m.tipo} tamanho={36}/><span><strong>{m.nome}</strong><small>ND {m.nd >= 1 ? m.nd : m.nd === 0.5 ? "1/2" : m.nd === 0.25 ? "1/4" : m.nd === 0.125 ? "1/8" : m.nd} · PV {m.pv} · CA {m.ca}</small></span></span></button><button type="button" className="btn-secondary pesquisa-mais" onClick={() => { onEscolher(m); setBusca(""); }} aria-label={`${acao} ${m.nome} do Bestiário`} title={acao}><Plus size={16} aria-hidden="true"/></button></li>)}/>
     </>}
   </section>;
 }
