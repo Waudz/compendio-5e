@@ -338,6 +338,7 @@ describe("capacidade e reversão", () => {
     try {
       await preparar(db); await criarContas();
       const id = await criar(ana, "Antes");
+      await db.exec(sql("rollback", "0051_aviso_de_item_recebido_down.sql"));
       await db.exec(sql("rollback", "0021_personagens_ciclo_de_vida_down.sql"));
       expect((await chamar(mestre, "codex_capabilities")).rows[0].r).toBe(20);
       expect((await salvar(ana, id, await revisao(id), "Depois")).error).toBeUndefined();

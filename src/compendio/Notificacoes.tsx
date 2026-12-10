@@ -43,7 +43,7 @@ export function NotificacoesProvider({children}:{children:ReactNode}){
  return <Ctx.Provider value={{scope,busy:pending===scope,seenAll,feed:state?.scope===scope?state.feed:EMPTY,error:state?.scope===scope?state.error:undefined,refresh,seen:async id=>{if(!api)return;await api.seen(id);refresh();}}}><CicloProvider>{children}</CicloProvider></Ctx.Provider>;
 }
 const ROTULO_DA_CATEGORIA:Record<string,string>={monster:'Bestiário',npc:'Personagens',location:'Locais',organization:'Organizações',discovery:'Documentos',item:'Documentos'};
-const TEXTO_AVISO:Record<AvisoPersonagem['kind'],string>={'renuncia':'O jogador deixou o personagem. Decida o destino','oferta':'Transferência para você aguardando resposta','oferta-aceita':'Transferência aceita','oferta-recusada':'Transferência recusada'};
+const TEXTO_AVISO:Record<AvisoPersonagem['kind'],string>={'renuncia':'O jogador deixou o personagem. Decida o destino','oferta':'Transferência para você aguardando resposta','item-recebido':'Item novo no inventário','oferta-aceita':'Transferência aceita','oferta-recusada':'Transferência recusada'};
 export function SinoNotificacoes({onOpenContent}:{onOpenContent:(s:TabSpec)=>void}){
  const previa=useModoJogador().ativa;
  const data=useNotificacoes(),ciclo=useCiclo(),{active}=useCampaigns(),[open,setOpen]=useState(false),[error,setError]=useState(''),[consulta,setConsulta]=useState<TabSpec>(),sino=useRef<HTMLButtonElement>(null);
@@ -54,7 +54,8 @@ export function SinoNotificacoes({onOpenContent}:{onOpenContent:(s:TabSpec)=>voi
  const abrirAviso=(a:AvisoPersonagem)=>{
   if(!a.readAt)ler(a.id);if(!ehCelular())setOpen(false);
   const oferta=ciclo.ofertas.find(o=>o.characterId===a.characterId);
-  if(a.kind==='oferta'&&oferta)ciclo.abrirOferta(oferta);
+  if(a.kind==='item-recebido'){setOpen(false);onOpenContent({kind:'ficha',ref:a.characterId,title:`Ficha: ${a.title}`});}
+  else if(a.kind==='oferta'&&oferta)ciclo.abrirOferta(oferta);
   else if(active?.role==='mestre')ciclo.gerenciar(a.characterId);
   else abrirConsulta(identidadeSpec(a.characterId,a.title));
  };
