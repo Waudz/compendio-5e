@@ -36,6 +36,7 @@ export function NotificacoesProvider({children}:{children:ReactNode}){
    }
  };
 
+ useEffect(()=>api&&active?api.assinarMudancas?.(active.campaign.id,()=>window.dispatchEvent(new Event(EVENTO_CODEX))):undefined,[api,active?.campaign.id]);
  useEffect(()=>{const handler=()=>{if(document.visibilityState!=='hidden')refresh();};window.addEventListener(EVENTO_CODEX,handler);window.addEventListener('focus',handler);const timer=setInterval(handler,30000);return()=>{clearInterval(timer);window.removeEventListener(EVENTO_CODEX,handler);window.removeEventListener('focus',handler);};},[]);
  useEffect(()=>{let alive=true;if(pending===scope)return;if(api&&active)void api.feed(active.campaign.id).then(feed=>{if(alive)setState({scope,feed});},()=>{if(alive)setState({scope,feed:EMPTY,error:'Não foi possível carregar as notificações. Tente novamente.'});});return()=>{alive=false;};},[api,scope,version,pending]);
  return <Ctx.Provider value={{scope,busy:pending===scope,seenAll,feed:state?.scope===scope?state.feed:EMPTY,error:state?.scope===scope?state.error:undefined,refresh,seen:async id=>{if(!api)return;await api.seen(id);refresh();}}}><CicloProvider>{children}</CicloProvider></Ctx.Provider>;

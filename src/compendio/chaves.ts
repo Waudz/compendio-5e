@@ -1,6 +1,7 @@
 /** Chaves de divulgação de um registro. Tudo nasce oculto; o servidor é quem aplica a lista na projeção do jogador. */
 import { deBlocos } from '../registros';
 import { CAMPOS } from './campos';
+import { ehBloco } from './conhecimentoDaCriatura';
 import type { Conhecimento } from './conhecimento';
 
 export type Chave = { k: string; l: string };
@@ -15,7 +16,7 @@ export function gruposDeChaves(e: Conhecimento): GrupoChaves[] {
     { id: 'identidade', titulo: 'Identidade', chaves: [{ k: 'name', l: 'Nome' }, ...um('knownName'), ...um('nickname'), ...(e.imagePath || e.imageDefinitionId ? [{ k: 'image', l: 'Imagem' }] : []), ...(e.category === 'npc' && e.vitalStatus ? [{ k: 'vitalStatus', l: 'Estado vital' }] : [])] },
     { id: 'descricao', titulo: 'Descrição', chaves: [...um('rumor'), ...(deBlocos(e.description ?? []).trim() ? [{ k: 'description', l: 'Descrição' }] : []), ...preenchidos(false)] },
     { id: 'detalhes', titulo: 'Detalhes', chaves: preenchidos(true) },
-    { id: 'ficha', titulo: 'Propriedades', chaves: e.category === 'monster' ? [] : (e.sheet ?? []).map(s => ({ k: 'sheet:' + s.k, l: s.l })) },
+    { id: 'ficha', titulo: e.category === 'monster' ? 'Ficha de jogo' : 'Propriedades', chaves: (e.sheet ?? []).filter(s => e.category !== 'monster' || ehBloco(s.k)).map(s => ({ k: 'sheet:' + s.k, l: s.l })) },
     { id: 'posse', titulo: 'Posse', chaves: e.category === 'item' || (e.category === 'discovery' && e.objectDefinitionId) ? [{ k: 'holders', l: 'Quem está com o item' }] : [] },
   ];
   return grupos.filter(g => g.chaves.length > 0);

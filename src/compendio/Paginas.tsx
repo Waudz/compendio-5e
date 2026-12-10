@@ -10,6 +10,7 @@ import type {ReactNode} from 'react';
 import {useModoJogador} from "../modoJogador";
 /** Páginas de consulta do Compêndio. São o mesmo conteúdo da janela de consulta (desktop) e da página completa. */
 import {FichaDoNpc} from '../npc/FichaDoNpc';
+import {CriaturaConhecida} from './CriaturaConhecida';
 import {PaginaNpc} from '../npc/PaginaNpc';
 import {ControleVital} from '../npc/ControleVital';
 import {temFicha,useBancoDeNpcs} from '../npc/estado';
@@ -145,6 +146,12 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const janelaFicha=fichando&&<FichaDoNpc entry={entry} onFechar={()=>setFichando(false)} onOpenContent={onOpenContent}/>;
  const paginaIdentidade=<div className="content cd-page cd-record-page"><VoltarCompendio onOpenContent={onOpenContent}/>
  {conteudo}</div>;
+ // jogador (e prévia): a mesma ficha de criatura do mestre, montada só com o que foi liberado
+ if(entry.category==='monster'&&!semFicha&&(!master||previa)){
+  const temTexto=!!(entry.description?.length||Object.keys(entry.fields??{}).some(k=>k!=='nickname'&&k!=='knownName')||vinculos.links.length);
+  return naJanela(<div className="content cd-page cd-record-page"><VoltarCompendio onOpenContent={onOpenContent}/><CriaturaConhecida entry={atual} memoria={`conhecida:${entry.id}`}
+   identidade={temTexto?<div className="ficha-embutida">{conteudo}</div>:undefined}/></div>);
+ }
  const visto=apresentarNome(entry.title,entry.fields?.nickname,entry.fields?.nameDisplay);
  const cabecalhoNpc=<CabecalhoFicha nome={visto.nome} onEditarRetrato={master?()=>setEdit(true):undefined} retrato={<span className="ficha-retrato"><ImagemRegistro entry={entry} tamanho={144} ampliar/></span>} linhas={<>{visto.alcunha&&<p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}{entry.fields?.occupation&&<p className="ficha-linha-origem">{entry.fields.occupation}</p>}</>} acoes={master?<><button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> Editar</button><MenuDeAcoes rotulo="Mais ações do NPC" acoes={menu}/></>:undefined}/>;
  if(npcDireto&&master&&!previa){const temFichaNpc=!!(entry.characterSheet||entry.combatDefinitionId),Ficha=entry.characterSheet?FichaDePersonagem:FichaDeCriaturaDoNpc;

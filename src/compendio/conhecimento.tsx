@@ -180,6 +180,10 @@ export interface CodexApi {
   edicaoAtomica?(): Promise<boolean>;
   /** Nível guardado, Rumor, nome conhecido, objeto e Diário de Descobertas (0026). Falso enquanto não aplicada. */
   compendio?(): Promise<boolean>;
+  /** Migração 0049: o conhecimento de uma criatura pode liberar blocos da ficha de jogo. */
+  conhecimentoDeCriaturas?(): Promise<boolean>;
+  /** Avisa quando o mestre muda o conhecimento em outro aparelho. */
+  assinarMudancas?(cid: string, aoMudar: () => void): () => void;
   /** Inventário e moedas de NPC (0025), só do mestre. */
   bancoDeComercio?(): Promise<boolean>;
   /** Por dono (NPC) ou por local; os dois caminhos leem as mesmas linhas, então o estoque é um só. */
@@ -333,6 +337,9 @@ export function validarImagemConhecimento(file: File): void {
     throw Error("Use JPEG, PNG ou WebP de até 5 MiB.");
 }
 export function createCodexApi(client: SupabaseClient): CodexApi {
+  // aviso entre aparelhos, sem dados: quem recebe só relê o que o próprio servidor lhe permite
+  const canais = new Map<string, ReturnType<SupabaseClient["channel"]>>(), tema = (cid: string) => `conhecimento:${cid}`;
+  const avisar = (cid: string) => { try { void (canais.get(cid) ?? client.channel(tema(cid))).send({ type: "broadcast", event: "mudou", payload: {} }); } catch { /* sem tempo real: vale a releitura periódica */ } };
   const exigirBanco = async () => {
     const capability = conferir(await client.rpc("codex_capabilities"));
     if (typeof capability !== "number" || capability < VERSAO_BANCO_CODEX)
@@ -537,6 +544,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     itensConhecidos: async (cid) => conferir(await client.rpc("codex_known_items", { p_campaign: cid })) as string[],
     definirItemConhecido: async (cid, definitionId, conhecido) => semErro(await client.rpc("codex_item_knowledge_set", { p_campaign: cid, p_definition_id: definitionId, p_known: conhecido })),
     compendio: async () => { const r = await client.rpc("codex_compendium_capability"); return !r.error && r.data === true; },
+    conhecimentoDeCriaturas: async () => { const r = await client.rpc("codex_monster_knowledge_capability"); return !r.error && r.data === true; },
     definirObjeto: async (cid, id, version, definitionId) => semErro(await client.rpc("codex_discovery_object", { p_campaign: cid, p_entry: id, p_version: version, p_definition_id: definitionId })),
     vinculosDeDiario: async (cid) => conferir(await client.rpc("codex_diary_links_for", { p_campaign: cid })) as VinculoDeDiario[],
     vincularDiario: async (cid, entryId, diaryId, ligado) => semErro(await client.rpc("codex_diary_link", { p_campaign: cid, p_entry: entryId, p_diary: diaryId, p_linked: ligado })),
@@ -559,9 +567,18 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     feed: async (cid) => conferir(await client.rpc("codex_notification_feed", { p_campaign: cid })) as NotificationFeed,
     list: async (cid) =>
       conferir(await client.rpc("codex_list", { p_campaign: cid })) as Conhecimento[],
+    assinarMudancas: (cid, aoMudar) => {
+      try {
+        const canal = client.channel(tema(cid)).on("broadcast", { event: "mudou" }, aoMudar).subscribe();
+        canais.set(cid, canal);
+        return () => { canais.delete(cid); void client.removeChannel(canal); };
+      } catch { return () => {}; }
+    },
     save: async (cid, id, version, data) => {
       await exigirBanco();
-      return conferir(await client.rpc("codex_save", { p_campaign: cid, p_entry: id, p_version: version, p_data: data })) as string;
+      const novo = conferir(await client.rpc("codex_save", { p_campaign: cid, p_entry: id, p_version: version, p_data: data })) as string;
+      avisar(cid);
+      return novo;
     },
     reveal: async (cid, id, version, data) => {
       await exigirBanco();
@@ -569,6 +586,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       if (data.level && (await client.rpc("codex_compendium_capability")).data === true)
         semErro(await client.rpc("codex_knowledge_set", { ...dados, p_level: data.level }));
       else semErro(await client.rpc("codex_reveal", { ...dados, p_visible: data.visible }));
+      avisar(cid);
     },
     preview: async (cid, id) => conferir(await client.rpc("codex_preview", { p_campaign: cid, p_entry: id })) as Previa,
     remove: async (cid, id, version) => {
@@ -579,6 +597,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       });
       if ((r.error as { message?: string } | null)?.message?.includes("npc_com_ficha")) throw Error("Este NPC tem uma ficha própria. Remova a ficha antes de remover a página.");
       if (r.error) throw Error(ERRO_CODEX);
+      avisar(cid);
     },
     upload: async (cid, id, file) => {
       validarImagemConhecimento(file);

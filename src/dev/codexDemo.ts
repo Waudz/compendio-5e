@@ -49,7 +49,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
   const project = (e: Salvo): Conhecimento => {
     const has = (k: string) => e.revealed.includes(k);
     const fields = Object.fromEntries(Object.entries(e.fields ?? {}).filter(([k]) => has(k)));
-    const sheet = e.category === "monster" ? [] : (e.sheet ?? []).filter((s) => has("sheet") || has("sheet:" + s.k));
+    const sheet = (e.sheet ?? []).filter((s) => e.category === "monster" ? s.k.startsWith("bloco-") && has("sheet:" + s.k) : has("sheet") || has("sheet:" + s.k));
     const related = linksOf(e.id, true).map((l) => l.title);
     // Chaves ocultas ficam ausentes da resposta, como na projeção do servidor.
     return JSON.parse(JSON.stringify({
@@ -112,6 +112,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     edicaoAtomica: async()=>true,
     identidade: async()=>true,
     compendio: async()=>true,
+    conhecimentoDeCriaturas: async()=>true,
     itens: async()=>true,
     documentos: async (cid) => { scope(cid); const guardados = invs(); return read().filter((e) => e.category === "discovery" && ehDocumento(e.fields?.type) && (master || e.visible)).map((e) => {
       const holders = guardados.filter((g) => g.items.some((i) => !!e.objectInstance && i.objectId === e.objectInstance)).map((g) => g.noteId);

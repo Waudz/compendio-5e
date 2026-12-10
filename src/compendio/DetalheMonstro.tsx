@@ -51,7 +51,7 @@ function Habilidade({ h, onAbrirMagia, acao = null }: { h: Texto; onAbrirMagia?:
 export const linhaDeTipo = (m: Monstro) => `${rotuloTipoCriatura(m.tipo)} ${tamanhoDoTipo(m.tipo, m.tamanho).toLocaleLowerCase("pt-BR")}${m.tendencia ? `, ${m.tendencia.toLocaleLowerCase("pt-BR")}` : ""}`;
 
 /** Aba "Ficha": o que complementa o cabeçalho (atributos, salvaguardas, perícias, defesas, sentidos, idiomas). */
-export function FichaDoMonstro({ monstro: m }: { monstro: Monstro }) {
+export function FichaDoMonstro({ monstro: m, semAtributos }: { monstro: Monstro; /** Visão do jogador sem esse bloco liberado. */ semAtributos?: boolean }) {
   const bonus = (r: Record<string, number> | undefined, nome: (id: string) => string) => Object.entries(r ?? {}).map(([a, v]) => [nome(a), formatarModificador(v)] as const);
   const salvaguardas = bonus(m.salvaguardas as Record<string, number> | undefined, siglaAtributo), pericias = bonus(m.pericias, rotuloPericia);
   const linhas: [string, string][] = [];
@@ -66,16 +66,16 @@ export function FichaDoMonstro({ monstro: m }: { monstro: Monstro }) {
   if (m.ambientes.length) linhas.push(["Ambientes", m.ambientes.map(rotuloAmbiente).join(", ")]);
   const pares = (lista: readonly (readonly [string, string])[]) => <ul className="ficha-duas-colunas">{lista.map(([r, v]) => <li key={r}><span className="ficha-marca ativa" aria-hidden="true"/><span>{r}</span><strong>{v}</strong></li>)}</ul>;
   return <>
-    <section className="ficha-bloco ficha-bloco-aberto" aria-label="Atributos">
+    {!semAtributos && <section className="ficha-bloco ficha-bloco-aberto" aria-label="Atributos">
       <h2>Atributos</h2>
       <div className="ficha-atributos">{ORDEM.map(a => <MolduraAtributo key={a} nome={rotuloAtributo(a)} valor={m.atributos[a]} modificador={modificadorDe(m.atributos[a])}/>)}</div>
-    </section>
+    </section>}
     {salvaguardas.length > 0 && <section className="ficha-bloco" aria-label="Testes de resistência"><h2>Testes de resistência</h2>{pares(salvaguardas)}</section>}
     {pericias.length > 0 && <section className="ficha-bloco" aria-label="Perícias"><h2>Perícias</h2>{pares(pericias)}</section>}
-    <section className="ficha-bloco" aria-label="Defesas, sentidos e idiomas">
+    {linhas.length > 0 && <section className="ficha-bloco" aria-label="Defesas, sentidos e idiomas">
       <h2>Defesas, sentidos e idiomas</h2>
       <dl className="ficha-dados">{linhas.map(([r, v]) => <div key={r} className="ficha-par"><dt>{r}</dt><dd>{v}</dd></div>)}</dl>
-    </section>
+    </section>}
   </>;
 }
 

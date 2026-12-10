@@ -33,3 +33,5 @@
 .vinculos-diario li .btn-link { text-align: left; overflow-wrap: anywhere; }
 .vinculos-diario-remover { display: inline-flex; padding: 4px; border: 0; border-radius: 6px; background: none; color: var(--text-2); cursor: pointer; }
 .conhecimento-niveis label { justify-content: center !important; }
+.conhecimento-grupo { margin: 8px 0 4px; font-size: 12px; color: var(--muted); }
+.conhecimento-previa .content.ficha { padding: 0; height: auto; overflow: visible; }

@@ -27,11 +27,13 @@ const AMPLOS: Partial<Record<CodexCategoria, string[]>> = {
 export function presetDe(nivel: Nivel, e: Conhecimento): string[] {
   const disponiveis = new Set(gruposDeChaves(e).flatMap(g => g.chaves.map(c => c.k)));
   const so = (ks: string[]) => ks.filter(k => disponiveis.has(k));
+  const criatura = e.category === 'monster';
   if (nivel === 'desconhecido') return [];
   // o nome conhecido, quando preenchido, é o nome autorizado; senão a alcunha identifica o rumor
   if (nivel === 'rumor') return [...so([disponiveis.has('knownName') ? 'knownName' : 'nickname']), ...so(['rumor'])];
-  if (nivel === 'identificado') return so(['name', 'nickname', 'description']);
-  if (nivel === 'conhecido') return so(['name', 'nickname', 'image', 'description', 'history', ...(AMPLOS[e.category] ?? [])]);
+  if (nivel === 'identificado') return so(['name', 'nickname', 'description', ...(criatura ? ['image'] : [])]);
+  // a criatura "conhecida" inclui os blocos da ficha de jogo (0049)
+  if (nivel === 'conhecido') return so(['name', 'nickname', 'image', 'description', 'history', ...(AMPLOS[e.category] ?? []), ...(criatura ? [...disponiveis].filter(k => k.startsWith('sheet:bloco-')) : [])]);
   return so(['name', 'nickname', 'image', 'description', 'history', 'type', 'origin', 'context', 'purpose']);
 }
 
