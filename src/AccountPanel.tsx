@@ -1,7 +1,7 @@
 import { APP_PHASE, APP_VERSION } from "./version";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "./AuthContext";
-import { createProfileApi, PERFIL_ATUALIZADO } from "./profiles";
+import { createProfileApi, PERFIL_ATUALIZADO, validarNomePerfil } from "./profiles";
 import { useUnsavedGuard } from "./unsaved";
 import { useUnsaved } from "./unsaved";
 import { validateEmail, validatePassword, type Result } from "./auth";
@@ -43,7 +43,7 @@ export function NewPasswordForm({ primary = false }: { primary?: boolean }) {
 export function AuthForms() {
   const { loadError, api } = useAuth();
   const [mode, setMode] = useState<"login" | "forgot" | "signup">("login");
-  const [email, setEmail] = useState(""), [password, setPassword] = useState("");
+  const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [nome, setNome] = useState("");
   const [needsConfirm, setNeedsConfirm] = useState(false);
   const f = useForm();
   const go = (m: typeof mode) => { setMode(m); f.setMsg(null); setNeedsConfirm(false); };
@@ -54,9 +54,10 @@ export function AuthForms() {
     <form noValidate onSubmit={f.submit(() => {
       const e = validateEmail(email);
       if (mode === "forgot") return f.run(e, () => api!.requestReset(email));
-      if (mode === "signup") return f.run(e ?? validatePassword(password), () => api!.signUp(email, password), r => { if (r.ok) { setPassword(""); setNeedsConfirm(true); } });
+      if (mode === "signup") return f.run(e ?? validatePassword(password) ?? validarNomePerfil(nome), () => api!.signUp(email, password, nome), r => { if (r.ok) { setPassword(""); setNeedsConfirm(true); } });
       return f.run(e ?? (password ? null : "Informe a senha."), () => api!.signIn(email, password), r => { if (!r.ok && /Confirme seu e-mail/.test(r.error)) setNeedsConfirm(true); });
     })}>
+      {mode === "signup" && <label>Seu nome (como o grupo vai te ver)<input autoComplete="nickname" maxLength={60} value={nome} onChange={e => setNome(e.target.value)}/></label>}
       <label>E-mail<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)}/></label>
       {mode !== "forgot" && <label>Senha<input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)}/></label>}
       <button className="btn-primary" disabled={f.busy}>{f.busy ? "Aguarde…" : title}</button>

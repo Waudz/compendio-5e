@@ -2,6 +2,7 @@ import { BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import { AuthForms, NewPasswordForm } from "./AccountPanel";
 import { useAuth } from "./AuthContext";
+import { NomeDaConta } from "./NomeDaConta";
 
 const Screen = ({ children }: { children: ReactNode }) => <div className="gate">
   <div className="gate-card">
@@ -20,5 +21,5 @@ export function AuthGate({ children }: { children: ReactNode }) {
     {hasInvite && <div className="notice ok" role="status">Você recebeu um convite de campanha. Entre ou crie sua conta; o convite será mantido e aceito após o acesso. Criar uma conta não concede acesso a outras campanhas privadas.</div>}
     <AuthForms/></Screen>;
   if (recovery) return <Screen><div className="auth"><h1>Definir nova senha</h1><NewPasswordForm primary/></div></Screen>;
-  return <>{children}</>;
+  return <>{children}<NomeDaConta/></>;
 }

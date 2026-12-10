@@ -34,7 +34,7 @@ const guard = async (fn: () => Promise<Result>): Promise<Result> => { try { retu
 
 export type AuthApi = {
   signIn(email: string, password: string): Promise<Result>;
-  signUp(email: string, password: string): Promise<Result>;
+  signUp(email: string, password: string, nome?: string): Promise<Result>;
   signOut(): Promise<Result>;
   requestReset(email: string): Promise<Result>;
   changePassword(password: string): Promise<Result>;
@@ -49,10 +49,10 @@ export function createAuthApi(client: SupabaseClient): AuthApi {
       const { error } = await auth.signInWithPassword({ email: email.trim(), password });
       return error ? { ok: false, error: traduzirErro(error) } : { ok: true };
     }),
-    signUp: (email, password) => guard(async () => {
+    signUp: (email, password, nome) => guard(async () => {
       const invalid = validateEmail(email) ?? validatePassword(password);
       if (invalid) return { ok: false, error: invalid };
-      const { data, error } = await auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: redirect(), ...(convitePendente() ? { data: { convite: convitePendente() } } : {}) } });
+      const { data, error } = await auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: redirect(), ...(convitePendente() || nome?.trim() ? { data: { ...(nome?.trim() ? { nome: nome.trim() } : {}), ...(convitePendente() ? { convite: convitePendente() } : {}) } } : {}) } });
       if (error) return { ok: false, error: traduzirErro(error) };
       // Resposta neutra também para contas existentes: não revela quais e-mails estão cadastrados.
       return { ok: true, message: data.session ? "Conta criada. Bem-vindo ao Compêndio!" : "Verifique seu e-mail para confirmar o cadastro. Se já possui uma conta, entre ou recupere a senha." };

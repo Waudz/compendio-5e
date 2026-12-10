@@ -601,3 +601,4 @@ Substitui o que valia antes sobre barras fixas nas fichas e gesto próprio das f
 - Menu de reticências desenhado fora do cartão (abria fora da tela nas listas). O mestre vê em cada linha o selo do que os jogadores enxergam; o documento tem botão de liberar à vista; "Editar registro" tem "Escolher o que os jogadores veem (salva antes)".
 - Convite: basta abrir o link (código guardado no aparelho e na conta criada, `src/convite.ts`). Novos convites valem 7 dias e até 30 pessoas (o banco permite 50). Convites antigos mantêm o limite com que foram criados.
 - A lista de personagens marca "Criação incompleta" (mestre e dono): escolhas pendentes, equipamento inicial por aceitar ou atributos ainda todos em 8 (`src/criador/incompleta.ts`).
+- O cadastro pede o nome; conta que ainda usa o começo do e-mail é perguntada uma vez ao entrar (`src/NomeDaConta.tsx`, sem migração).

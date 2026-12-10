@@ -120,7 +120,7 @@ describe("AuthProvider + AccountPanel", () => {
     fireEvent.click(screen.getByRole("button", {name: "Criar conta"}));
     expect((await screen.findByRole("alert")).textContent).toMatch(/8 caracteres/);
     expect(f.auth.signUp).not.toHaveBeenCalled();
-    fill("Senha", "senhasegura123"); fireEvent.click(screen.getByRole("button", {name: "Criar conta"}));
+    fill("Senha", "senhasegura123"); fill("Seu nome (como o grupo vai te ver)", "Nova Pessoa"); fireEvent.click(screen.getByRole("button", {name: "Criar conta"}));
     expect((await screen.findByRole("status")).textContent).toMatch(/Verifique seu e-mail/);
     fireEvent.click(screen.getByRole("button", {name: "Reenviar e-mail de confirmação"}));
     await waitFor(() => expect(f.auth.resend).toHaveBeenCalled());
