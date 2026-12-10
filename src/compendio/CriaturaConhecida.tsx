@@ -11,6 +11,7 @@ import type { Conhecimento } from './conhecimento';
 import { criaturaConhecida } from './conhecimentoDaCriatura';
 import { ImagemRegistro } from './VisaoRegistro';
 import '../ficha/ficha.css';
+import './conhecimento.css';
 
 const ORDEM = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 
@@ -35,7 +36,7 @@ export function CriaturaConhecida({ entry, identidade, memoria }: { entry: Conhe
     </section>
     {abas.length > 1 && <nav className="ficha-subnav" aria-label="Seções da ficha">{abas.map(([a, rotulo]) => <button key={a} type="button" className={aba === a ? 'active' : ''} aria-current={aba === a ? 'true' : undefined} onClick={() => trocar(a)}>{rotulo}</button>)}</nav>}
     {aba && <div className="ficha-conteudo" role="region" aria-label={`Detalhes de ${entry.title}`}><div className="ficha-pilha">
-      {aba === 'identidade' && <>{c.textos.map(s => <section key={s.k} className="ficha-bloco" aria-label={s.l}><h2>{s.l}</h2><p className="ficha-texto">{s.v}</p></section>)}{identidade}</>}
+      {aba === 'identidade' && <>{c.textos.length > 0 && <div className="enciclopedia">{c.textos.map(s => <section key={s.k} aria-label={s.l}><h2>{s.l}</h2><p className="ficha-texto">{s.v}</p></section>)}</div>}{identidade}</>}
       {aba === 'caracteristicas' && <>
         {c.atributos && <section className="ficha-bloco ficha-bloco-aberto" aria-label="Atributos"><h2>Atributos</h2>
           <div className="ficha-atributos">{ORDEM.map(a => <MolduraAtributo key={a} nome={rotuloAtributo(a)} valor={c.atributos![a]} modificador={modificadorDe(c.atributos![a])}/>)}</div></section>}

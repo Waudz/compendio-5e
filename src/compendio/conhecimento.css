@@ -21,7 +21,7 @@
 .conhecimento-previa p { margin: 6px 0; font-size: 13.5px; }
 .conhecimento-previa ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
 .conhecimento-previa .conhecimento-previa-nome { font-size: 16px; font-weight: 650; }
-@container (min-width: 640px) { .conhecimento-janela > * { grid-row: 1; } .conhecimento-janela { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+@container (min-width: 640px) { .conhecimento-janela > * { grid-row: 1; } .conhecimento-janela { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 /* indicador discreto do nível na consulta do mestre */
 .cd-nivel { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; font-size: 12.5px; color: var(--text-2); }
 /* links em texto normal sublinhado: o azul sobre o fundo da janela não tem contraste suficiente */
@@ -42,3 +42,12 @@
 .conhecimento-item textarea { flex-basis: 100%; width: 100%; }
 .conhecimento-faltam { display: flex; flex-wrap: wrap; gap: 4px 12px; padding-top: 6px; }
 .conhecimento-faltam label { flex-basis: 100%; }
+.conhecimento-editar { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-2); cursor: pointer; }
+.conhecimento-editar:hover, .conhecimento-editar[aria-expanded=true] { background: var(--hover); color: var(--text); }
+/* consulta de enciclopédia: subtítulos e um filete entre eles, sem um cartão por parágrafo */
+.enciclopedia { display: grid; gap: 14px; padding: 2px 2px 6px; }
+.enciclopedia section + section { border-top: 1px solid var(--line); padding-top: 12px; }
+.ficha-jogo .enciclopedia h2 { margin: 0 0 4px; font-size: 14px; }
+.enciclopedia p { margin: 0; line-height: 1.55; }
+/* a janela da enciclopédia acompanha o conteúdo, até o limite da tela */
+@media (min-width: 701px) { .carta-janela.carta-janela-ficha:has(.criatura-conhecida) { height: auto; max-height: 100%; min-height: 420px; } }

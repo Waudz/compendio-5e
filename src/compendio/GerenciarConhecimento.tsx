@@ -1,3 +1,4 @@
+import { Pencil, X } from 'lucide-react';
 /** Janela "Gerenciar conhecimento": nível, o que fica liberado (inclusive cada vínculo) e uma prévia do que o jogador vê.
  *  Tudo é rascunho até salvar; salvar é uma única operação no servidor (no máximo um aviso) e cancelar não grava nada. */
 import { useContext, useEffect, useMemo, useState } from 'react';
@@ -92,7 +93,7 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
             const marcas = g.chaves.map(c => {
               const k = c.k.slice(6), livre = entry.category === 'monster' && c.k.startsWith('sheet:') && ehTextoLivre(k), aberto = editando.includes(k);
               return <div key={c.k} className="conhecimento-item"><label><input type="checkbox" checked={!escondido && ve(c.k)} onChange={e => setLiberadas(x => alternarChaves(x, [c.k], e.target.checked, registro))}/><span>{rotulo(c.k, c.l)}</span></label>
-                {livre && <button type="button" className="btn-link" aria-expanded={aberto} aria-label={`Texto de ${c.l}`} onClick={() => setEditando(x => aberto ? x.filter(y => y !== k) : [...x, k])}>{aberto ? 'Fechar' : 'Texto'}</button>}
+                {livre && <button type="button" className="conhecimento-editar" title={aberto ? 'Fechar o texto' : 'Ajustar o texto'} aria-expanded={aberto} aria-label={`Texto de ${c.l}`} onClick={() => setEditando(x => aberto ? x.filter(y => y !== k) : [...x, k])}>{aberto ? <X size={14} aria-hidden="true"/> : <Pencil size={14} aria-hidden="true"/>}</button>}
                 {livre && aberto && <textarea rows={3} aria-label={`${c.l}: texto para os jogadores`} placeholder="Sem texto: os jogadores veem só o nome" value={textos[k] ?? secoesBase.find(s => s.k === k)?.v ?? ''} onChange={e => setTextos(x => ({ ...x, [k]: e.target.value }))}/>}</div>;
             });
             const faltam = entry.category === 'monster' && g.id === 'ecologia' && secoesBase.some(s => ehConhecimento(s.k)) ? TOPICOS.filter(x => x.texto && !secoesBase.some(s => s.k === x.k) && !(x.k === 'con-descricao' && chaves.some(c => c.k === 'description'))) : [];
