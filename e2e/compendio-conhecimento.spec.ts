@@ -4,8 +4,7 @@ import {
   expect,
   openDemo,
   navigate,
-  expectNoHorizontalOverflow,
-} from "./fixtures";
+  expectNoHorizontalOverflow, alternarPrevia } from './fixtures';
 import type { Page } from "@playwright/test";
 
 const celular = (page: Page) => (page.viewportSize()?.width ?? 1440) <= 700;
@@ -114,15 +113,13 @@ test("Compêndio: mestre cria local e revela somente a descrição autorizada ao
   await info.attach("gerenciar-conhecimento", { body: await page.screenshot({ path: info.outputPath("gerenciar.png") }), contentType: "image/png" });
   await janela.getByRole("button", { name: "Salvar conhecimento", exact: true }).click();
   await expect(janela).toBeHidden();
-  await page.getByRole('button',{name:celular(page)?'Menu':'Configurações',exact:true}).click();
-  await page.getByRole('button',{name:'Ver como jogador',exact:true}).click();
+  await alternarPrevia(page);
   await navigate(page,'Compêndio');await area(page,'Campanha');await page.getByRole('button',{name:/^Locais /}).click();
   if(await page.getByRole('button',{name:'Todos os locais',exact:true}).isVisible())await page.getByRole('button',{name:'Todos os locais',exact:true}).click();
   await page.locator('.cd-card-main').filter({hasText:'Porto E2E',visible:true}).click();
   const preview=page.getByRole('article',{name:'Detalhes de Porto E2E'});
   await expect(preview).toContainText('Um porto autorizado.');await expect(preview).not.toContainText('SEGREDO NÃO PUBLICÁVEL');
-  await page.getByRole('button',{name:celular(page)?'Menu':'Configurações',exact:true}).click();
-  await page.getByRole('button',{name:'Voltar à visão de mestre'}).click();
+  await alternarPrevia(page);
   await expectNoHorizontalOverflow(page);
   const masterAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(masterAxe.violations).toEqual([]);

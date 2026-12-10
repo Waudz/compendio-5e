@@ -144,3 +144,10 @@ export async function fecharBusca(page: Page) {
   if (await janela.isVisible()) await janela.locator('.modal-fechar').click();
   await expect(janela).toHaveCount(0);
 }
+
+/** "Ver como jogador" / "Voltar à visão de mestre": no celular fica no Menu; no computador, no seletor da campanha. */
+export async function alternarPrevia(page: Page) {
+  const mobile = (page.viewportSize()?.width ?? 1440) <= 700;
+  await page.getByRole('button', mobile ? { name: 'Menu', exact: true } : { name: /gerenciar campanhas/i }).click();
+  await page.getByRole(mobile ? 'button' : 'menuitem', { name: /^(Ver como jogador|Voltar à visão de mestre)$/ }).click();
+}

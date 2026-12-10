@@ -1,8 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import {test,expect,openDemo,navigate,expectNoHorizontalOverflow} from './fixtures';
+import {test,expect,openDemo,navigate,expectNoHorizontalOverflow, alternarPrevia } from './fixtures';
 import type {Page} from '@playwright/test';
 async function campanha(page:Page){await navigate(page,'Compêndio');const area=page.getByRole('button',{name:'Campanha',exact:true});if(await area.count())await area.click();}
-async function menu(page:Page){await page.getByRole('button',{name:(page.viewportSize()?.width??1440)<=700?'Menu':'Configurações',exact:true}).click();return page.getByRole((page.viewportSize()?.width??1440)<=700?'region':'dialog',{name:'Menu de navegação'});}
 async function criar(page:Page){
  await campanha(page);await page.getByRole('button',{name:/^Personagens /}).click();
  await page.getByRole('button',{name:'Criar',exact:true}).click();await page.getByRole('menuitem',{name:'Criar NPC',exact:true}).click();
@@ -28,7 +27,7 @@ test('prévia global mantém nome público em lista, carta e título da aba',asy
  await openDemo(page);const form=await criar(page);await form.getByRole('button',{name:'Salvar',exact:true}).click();await expect(form).toBeHidden();
  await page.getByRole('button',{name:'Gerenciar conhecimento',exact:true}).click();const janela=page.getByRole('dialog',{name:'Gerenciar conhecimento',exact:true});
  await janela.getByRole('radio',{name:'Relatado',exact:true}).check();await expect(janela.getByRole('checkbox',{name:'Alcunha',exact:true})).toBeChecked();await janela.getByRole('button',{name:'Salvar conhecimento'}).click();await expect(janela).toBeHidden();
- await (await menu(page)).getByRole('button',{name:'Ver como jogador',exact:true}).click();
+ await alternarPrevia(page);
  await campanha(page);await page.getByRole('button',{name:/^Personagens /}).click();
  await expect(page.getByRole('button',{name:/^Mercador velado/})).toBeVisible();await expect(page.getByRole('button',{name:/^Varyn/})).toHaveCount(0);
  await page.locator('.cd-card-main').filter({hasText:'Mercador velado',visible:true}).click();await expect(page.getByRole('heading',{name:'Mercador velado',exact:true})).toBeVisible();
@@ -37,5 +36,5 @@ test('prévia global mantém nome público em lista, carta e título da aba',asy
  await expect(page.locator((page.viewportSize()?.width??1440)>700?'.workspace-tab-title':'.mobile-page-title').filter({hasText:'Varyn'})).toHaveCount(0);
  await expectNoHorizontalOverflow(page);expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
  await info.attach('previa',{body:await page.screenshot({path:info.outputPath('previa.png')}),contentType:'image/png'});
- await (await menu(page)).getByRole('button',{name:'Voltar à visão de mestre'}).click();await expect(page.locator('.previa-global-indicador')).toHaveCount(0);
+ await alternarPrevia(page);await expect(page.locator('.previa-global-indicador')).toHaveCount(0);
 });
