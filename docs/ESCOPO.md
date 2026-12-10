@@ -554,3 +554,9 @@ Migrações `0047`–`0050` aplicadas (confirmado pelo William). Conferido sem a
 - Nos itens, o texto substitui o resumo estruturado; dano, CA e demais números continuam nos atributos.
 - A importação não altera o conhecimento dos jogadores. Textos de regras: SRD 5.1, CC BY 4.0.
 - Aviso de item recebido: depende da migração `0051` (proposta). Antes dela o app funciona igual, sem esse aviso.
+
+### Integração e PWA (10/12/2026, tarde)
+
+- `0051` aplicada em produção; segunda unidade do "Item de teste" entregue à Gibraltar. Falta confirmar a notificação no aparelho do jogador; depois, remover os itens de teste.
+- Reorganização de Regras e ícones de criaturas (`46e0a9d`, Codex): na `main`, publicada, 1.656 testes aprovados.
+- PWA: os arquivos do app não eram guardados e ele abria em branco sem rede (corrigido em `e6638de`, conferido em build local).
