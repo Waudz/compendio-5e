@@ -1,0 +1,2067 @@
+{
+ "categoria": "habilidades",
+ "commit": "8c58fcc",
+ "lote": 1,
+ "registros": [
+  {
+   "id": "srd51:feature/rage",
+   "nome": "Fúria",
+   "nomeOriginal": "Rage",
+   "classificacao": "Bárbaro · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Em batalha, você luta com ferocidade primitiva. No seu turno, você pode entrar em fúria como uma ação bônus.\n\nEnquanto estiver em fúria, você recebe os benefícios a seguir se não estiver usando armadura pesada:\n\n* Você tem vantagem em testes de Força e em salvaguardas de Força.\n* Quando você faz um ataque corpo a corpo com arma usando Força, você recebe um bônus na rolagem de dano que aumenta conforme você sobe de nível como bárbaro, como mostra a coluna Dano da Fúria da tabela do Bárbaro.\n* Você tem resistência a dano contundente, perfurante e cortante.\n\nSe você é capaz de conjurar magias, não pode conjurá-las nem se concentrar nelas enquanto estiver em fúria.\n\nSua fúria dura 1 minuto. Ela termina antes se você for nocauteado ou se o seu turno terminar e você não tiver atacado uma criatura hostil desde o seu último turno nem sofrido dano desde então. Você também pode encerrar a fúria no seu turno como uma ação bônus.\n\nDepois de entrar em fúria o número de vezes indicado para o seu nível de bárbaro na coluna Fúrias da tabela do Bárbaro, você precisa terminar um descanso longo antes de poder entrar em fúria de novo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "7d1dd456e41e03c2"
+  },
+  {
+   "id": "srd51:feature/barbarian-unarmored-defense",
+   "nome": "Defesa sem Armadura",
+   "nomeOriginal": "Unarmored Defense",
+   "classificacao": "Bárbaro · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto você não estiver usando armadura, a sua Classe de Armadura é igual a 10 + o seu modificador de Destreza + o seu modificador de Constituição. Você pode usar um escudo e ainda receber esse benefício."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "unarmoredDefense",
+      "base": 10,
+      "add": [
+       "con"
+      ],
+      "shield": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "1ee86d5d35666afb"
+  },
+  {
+   "id": "srd51:feature/reckless-attack",
+   "nome": "Ataque Descuidado",
+   "nomeOriginal": "Reckless Attack",
+   "classificacao": "Bárbaro · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode deixar de lado qualquer preocupação com a defesa para atacar com desespero feroz. Quando você faz o seu primeiro ataque no seu turno, pode decidir atacar de forma descuidada. Isso lhe dá vantagem nas jogadas de ataque corpo a corpo com arma usando Força durante este turno, mas as jogadas de ataque contra você têm vantagem até o seu próximo turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "3f36baba9c71ea80"
+  },
+  {
+   "id": "srd51:feature/danger-sense",
+   "nome": "Sentido de Perigo",
+   "nomeOriginal": "Danger Sense",
+   "classificacao": "Bárbaro · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você adquire um sentido sobrenatural de quando algo por perto não está como deveria, o que lhe dá vantagem ao se esquivar do perigo.\n\nVocê tem vantagem em salvaguardas de Destreza contra efeitos que possa ver, como armadilhas e magias. Para receber esse benefício, você não pode estar cego, surdo ou incapacitado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c6e06681cfd62531"
+  },
+  {
+   "id": "srd51:feature/primal-path",
+   "nome": "Caminho Primitivo",
+   "nomeOriginal": "Primal Path",
+   "classificacao": "Bárbaro · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um caminho que molda a natureza da sua fúria. Escolha o Caminho do Berserker ou o Caminho do Guerreiro Totêmico, ambos detalhados no fim da descrição da classe. A sua escolha lhe concede características no 3º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "4486c5ae813c149a"
+  },
+  {
+   "id": "srd51:feature/frenzy",
+   "nome": "Frenesi",
+   "nomeOriginal": "Frenzy",
+   "classificacao": "Bárbaro · Berserker · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do momento em que você escolhe este caminho, no 3º nível, você pode entrar em frenesi quando entra em fúria. Se fizer isso, pela duração da fúria você pode fazer um único ataque corpo a corpo com arma como ação bônus em cada um dos seus turnos depois deste. Quando a fúria termina, você sofre um nível de exaustão (como descrito no apêndice A)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "43075cf2ad26734e"
+  },
+  {
+   "id": "srd51:feature/barbarian-ability-score-improvement-1",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bárbaro · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/barbarian-extra-attack",
+   "nome": "Ataque Extra",
+   "nomeOriginal": "Extra Attack",
+   "classificacao": "Bárbaro · Nível 5",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, você pode atacar duas vezes, em vez de uma, sempre que realizar a ação de Atacar no seu turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "12c0ef63ff563551"
+  },
+  {
+   "id": "srd51:feature/fast-movement",
+   "nome": "Movimento Rápido",
+   "nomeOriginal": "Fast Movement",
+   "classificacao": "Bárbaro · Nível 5",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, o seu deslocamento aumenta em 3 metros enquanto você não estiver usando armadura pesada."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "modifier",
+      "target": "speed",
+      "value": 10,
+      "when": "noHeavyArmor"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "6bd5a5553b0b6ed1"
+  },
+  {
+   "id": "srd51:feature/mindless-rage",
+   "nome": "Fúria Inconsciente",
+   "nomeOriginal": "Mindless Rage",
+   "classificacao": "Bárbaro · Berserker · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 6º nível, você não pode ser enfeitiçado nem amedrontado enquanto estiver em fúria. Se você estiver enfeitiçado ou amedrontado quando entrar em fúria, o efeito fica suspenso pela duração da fúria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "0fa15739bf73b7c7"
+  },
+  {
+   "id": "srd51:feature/primal-path-improvement-1",
+   "nome": "Traço da Trilha Primitiva",
+   "nomeOriginal": "Path feature",
+   "classificacao": "Bárbaro · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um caminho que molda a natureza da sua fúria. Escolha o Caminho do Berserker ou o Caminho do Guerreiro Totêmico, ambos detalhados no fim da descrição da classe. A sua escolha lhe concede características no 3º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "4486c5ae813c149a"
+  },
+  {
+   "id": "srd51:feature/feral-instinct",
+   "nome": "Instinto Selvagem",
+   "nomeOriginal": "Feral Instinct",
+   "classificacao": "Bárbaro · Nível 7",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 7º nível, os seus instintos estão tão aguçados que você tem vantagem nas jogadas de iniciativa.\n\nAlém disso, se você for surpreendido no início do combate e não estiver incapacitado, pode agir normalmente no seu primeiro turno, mas só se entrar em fúria antes de fazer qualquer outra coisa nesse turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "653e36e11387623d"
+  },
+  {
+   "id": "srd51:feature/barbarian-ability-score-improvement-2",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bárbaro · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/brutal-critical-1-die",
+   "nome": "Crítico Brutal",
+   "nomeOriginal": "Brutal Critical (1 die)",
+   "classificacao": "Bárbaro · Nível 9",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 9º nível, você pode rolar um dado de dano de arma adicional ao determinar o dano extra de um acerto crítico com um ataque corpo a corpo.\n\nIsso aumenta para dois dados adicionais no 13º nível e três dados adicionais no 17º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "ff6c23658c999ee5"
+  },
+  {
+   "id": "srd51:feature/intimidating-presence",
+   "nome": "Presença Intimidante",
+   "nomeOriginal": "Intimidating Presence",
+   "classificacao": "Bárbaro · Berserker · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 10º nível, você pode usar a sua ação para amedrontar alguém com a sua presença ameaçadora. Quando fizer isso, escolha uma criatura que você possa ver a até 9 metros de você. Se a criatura puder ver ou ouvir você, ela deve ser bem-sucedida em uma salvaguarda de Sabedoria (CD igual a 8 + o seu bônus de proficiência + o seu modificador de Carisma) ou ficará amedrontada com você até o fim do seu próximo turno. Nos turnos seguintes, você pode usar a sua ação para estender a duração desse efeito sobre a criatura amedrontada até o fim do seu próximo turno. Esse efeito termina se a criatura terminar o turno fora da sua linha de visão ou a mais de 18 metros de você.\n\nSe a criatura for bem-sucedida na salvaguarda, você não pode usar essa característica contra ela de novo por 24 horas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "0cf2ceeff662257b"
+  },
+  {
+   "id": "srd51:feature/primal-path-improvement-2",
+   "nome": "Traço da Trilha Primitiva",
+   "nomeOriginal": "Path feature",
+   "classificacao": "Bárbaro · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um caminho que molda a natureza da sua fúria. Escolha o Caminho do Berserker ou o Caminho do Guerreiro Totêmico, ambos detalhados no fim da descrição da classe. A sua escolha lhe concede características no 3º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "4486c5ae813c149a"
+  },
+  {
+   "id": "srd51:feature/relentless-rage",
+   "nome": "Fúria Implacável",
+   "nomeOriginal": "Relentless Rage",
+   "classificacao": "Bárbaro · Nível 11",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 11º nível, a sua fúria pode mantê-lo lutando apesar de ferimentos graves. Se você cair a 0 pontos de vida enquanto estiver em fúria e não morrer na hora, pode fazer uma salvaguarda de Constituição com CD 10. Se for bem-sucedido, você fica com 1 ponto de vida em vez disso.\n\nCada vez que você usar essa característica depois da primeira, a CD aumenta em 5. Quando você termina um descanso curto ou longo, a CD volta para 10."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "88e29a99478edbc9"
+  },
+  {
+   "id": "srd51:feature/barbarian-ability-score-improvement-3",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bárbaro · Nível 12",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/brutal-critical-2-dice",
+   "nome": "Crítico Brutal",
+   "nomeOriginal": "Brutal Critical (2 dice)",
+   "classificacao": "Bárbaro · Nível 13",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 9º nível, você pode rolar um dado de dano de arma adicional ao determinar o dano extra de um acerto crítico com um ataque corpo a corpo.\n\nIsso aumenta para dois dados adicionais no 13º nível e três dados adicionais no 17º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "ff6c23658c999ee5"
+  },
+  {
+   "id": "srd51:feature/retaliation",
+   "nome": "Retaliação",
+   "nomeOriginal": "Retaliation",
+   "classificacao": "Bárbaro · Berserker · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 14º nível, quando você sofrer dano de uma criatura que esteja a até 1,5 metro de você, pode usar a sua reação para fazer um ataque corpo a corpo com arma contra essa criatura."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "ec2b8e91ebb5f4bb"
+  },
+  {
+   "id": "srd51:feature/primal-path-improvement-3",
+   "nome": "Traço da Trilha Primitiva",
+   "nomeOriginal": "Path feature",
+   "classificacao": "Bárbaro · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um caminho que molda a natureza da sua fúria. Escolha o Caminho do Berserker ou o Caminho do Guerreiro Totêmico, ambos detalhados no fim da descrição da classe. A sua escolha lhe concede características no 3º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "4486c5ae813c149a"
+  },
+  {
+   "id": "srd51:feature/persistent-rage",
+   "nome": "Fúria Persistente",
+   "nomeOriginal": "Persistent Rage",
+   "classificacao": "Bárbaro · Nível 15",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 15º nível, a sua fúria é tão feroz que só termina antes do tempo se você cair inconsciente ou se escolher encerrá-la."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "30825da1d9e7c9d7"
+  },
+  {
+   "id": "srd51:feature/barbarian-ability-score-improvement-4",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bárbaro · Nível 16",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/brutal-critical-3-dice",
+   "nome": "Crítico Brutal",
+   "nomeOriginal": "Brutal Critical (3 dice)",
+   "classificacao": "Bárbaro · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 9º nível, você pode rolar um dado de dano de arma adicional ao determinar o dano extra de um acerto crítico com um ataque corpo a corpo.\n\nIsso aumenta para dois dados adicionais no 13º nível e três dados adicionais no 17º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "ff6c23658c999ee5"
+  },
+  {
+   "id": "srd51:feature/indomitable-might",
+   "nome": "Força Indomável",
+   "nomeOriginal": "Indomitable Might",
+   "classificacao": "Bárbaro · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 18º nível, se o total de um teste de Força seu for menor que o seu valor de Força, você pode usar esse valor no lugar do total."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c5e05846ba52487a"
+  },
+  {
+   "id": "srd51:feature/barbarian-ability-score-improvement-5",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bárbaro · Nível 19",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/primal-champion",
+   "nome": "Campeão Primitivo",
+   "nomeOriginal": "Primal Champion",
+   "classificacao": "Bárbaro · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 20º nível, você encarna o poder dos ermos. Os seus valores de Força e Constituição aumentam em 4. O máximo para esses valores passa a ser 24."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "abilityBonus",
+      "ability": "str",
+      "value": 4,
+      "max": 24
+     },
+     {
+      "type": "abilityBonus",
+      "ability": "con",
+      "value": 4,
+      "max": 24
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "9c91c92a4e9bf690"
+  },
+  {
+   "id": "srd51:feature/spellcasting-bard",
+   "nome": "Conjuração",
+   "nomeOriginal": "Spellcasting: Bard",
+   "classificacao": "Bardo · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você aprendeu a desembaraçar e remodelar o tecido da realidade em harmonia com os seus desejos e a sua música.\n\nAs suas magias fazem parte do seu vasto repertório, uma magia que você pode ajustar a diferentes situações.\n\n###Truques\n\nVocê conhece dois truques à sua escolha da lista de magias de bardo. Você aprende truques de bardo adicionais à sua escolha em níveis mais altos, como mostra a coluna Truques Conhecidos da tabela do Bardo.\n\n###Espaços de Magia\n\nA tabela do Bardo mostra quantos espaços de magia você tem para conjurar as suas magias de 1º círculo ou superior. Para conjurar uma dessas magias, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\n\nPor exemplo, se você conhece a magia de 1º círculo curar ferimentos e tem um espaço de magia de 1º círculo e um de 2º círculo disponíveis, pode conjurar curar ferimentos usando qualquer um dos espaços.\n\n###Magias Conhecidas de 1º Círculo ou Superior\n\nVocê conhece quatro magias de 1º círculo à sua escolha da lista de magias de bardo.\n\nA coluna Magias Conhecidas da tabela do Bardo mostra quando você aprende mais magias de bardo à sua escolha. Cada uma dessas magias deve ser de um círculo para o qual você tenha espaços de magia, como mostra a tabela. Por exemplo, quando você alcança o 3º nível nesta classe, pode aprender uma nova magia de 1º ou 2º círculo.\n\nAlém disso, quando você ganha um nível nesta classe, pode escolher uma das magias de bardo que conhece e substituí-la por outra magia da lista de magias de bardo, que também deve ser de um círculo para o qual você tenha espaços de magia.\n\n###Atributo de Conjuração\n\nCarisma é o seu atributo de conjuração para as suas magias de bardo. A sua magia vem do coração e da alma que você coloca na execução da sua música ou oratória. Você usa o seu Carisma sempre que uma magia se refere ao seu atributo de conjuração. Além disso, você usa o seu modificador de Carisma ao definir a CD de salvaguarda de uma magia de bardo que conjurar e ao fazer uma jogada de ataque com ela.\n\n*CD da salvaguarda de magia* = 8 + o seu bônus de proficiência + o seu modificador de Carisma\n\n*Modificador de ataque de magia* = o seu bônus de proficiência + o seu modificador de Carisma\n\n###Conjuração de Rituais\n\nVocê pode conjurar como ritual qualquer magia de bardo que conheça se ela tiver a etiqueta ritual.\n\n###Foco de Conjuração\n\nVocê pode usar um instrumento musical (veja o capítulo 5, “Equipamento”) como foco de conjuração para as suas magias de bardo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "2e2fd2849cc045f4"
+  },
+  {
+   "id": "srd51:feature/bardic-inspiration-d6",
+   "nome": "Inspiração de Bardo",
+   "nomeOriginal": "Bardic Inspiration (d6)",
+   "classificacao": "Bardo · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você pode inspirar os outros com palavras ou música emocionantes. Para isso, você usa uma ação bônus no seu turno para escolher uma criatura, que não seja você, a até 18 metros de você e que possa ouvi-lo. Essa criatura ganha um dado de Inspiração de Bardo, um d6.\n\nUma vez nos próximos 10 minutos, a criatura pode rolar o dado e somar o resultado a um teste de atributo, jogada de ataque ou salvaguarda que fizer. A criatura pode esperar até depois de rolar o d20 antes de decidir usar o dado de Inspiração de Bardo, mas deve decidir antes de o Mestre dizer se a rolagem é bem-sucedida ou falha. Depois que o dado de Inspiração de Bardo é rolado, ele é perdido. Uma criatura só pode ter um dado de Inspiração de Bardo por vez.\n\nVocê pode usar essa característica um número de vezes igual ao seu modificador de Carisma (no mínimo uma vez). Você recupera os usos gastos quando termina um descanso longo.\n\nO seu dado de Inspiração de Bardo muda quando você alcança certos níveis nesta classe. O dado se torna um d8 no 5º nível, um d10 no 10º nível e um d12 no 15º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "bardicInspiration"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "52ceae107a27d054"
+  },
+  {
+   "id": "srd51:feature/jack-of-all-trades",
+   "nome": "Versatilidade",
+   "nomeOriginal": "Jack of All Trades",
+   "classificacao": "Bardo · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode somar metade do seu bônus de proficiência, arredondado para baixo, a qualquer teste de atributo que fizer e que ainda não inclua o seu bônus de proficiência."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "halfProficiency",
+      "round": "down"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "4c0d76395bfae491"
+  },
+  {
+   "id": "srd51:feature/song-of-rest-d6",
+   "nome": "Canção de Descanso",
+   "nomeOriginal": "Song of Rest (d6)",
+   "classificacao": "Bardo · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode usar música ou oratória reconfortantes para ajudar a revigorar os seus aliados feridos durante um descanso curto. Se você ou qualquer criatura amiga que possa ouvir a sua apresentação recuperar pontos de vida no fim do descanso curto gastando um ou mais Dados de Vida, cada uma dessas criaturas recupera 1d6 pontos de vida extras.\n\nOs pontos de vida extras aumentam quando você alcança certos níveis nesta classe: para 1d8 no 9º nível, para 1d10 no 13º nível e para 1d12 no 17º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "1a7a4de1a630260f"
+  },
+  {
+   "id": "srd51:feature/bard-college",
+   "nome": "Colégio de Bardo",
+   "nomeOriginal": "Bard College",
+   "classificacao": "Bardo · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você se aprofunda nas técnicas avançadas de um colégio de bardo à sua escolha: o Colégio do Conhecimento ou o Colégio da Bravura, ambos detalhados no fim da descrição da classe. A sua escolha lhe concede características no 3º nível e de novo no 6º e no 14º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "1b8a79b7d41ce009"
+  },
+  {
+   "id": "srd51:feature/bonus-proficiencies",
+   "nome": "Proficiência Adicional",
+   "nomeOriginal": "Bonus Proficiencies",
+   "classificacao": "Bardo · Conhecimento · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você entra no Colégio do Conhecimento, no 3º nível, você ganha proficiência em três perícias à sua escolha."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "skills",
+      "choose": 3,
+      "grants": "proficiency",
+      "from": [
+       "skill:acrobatics",
+       "skill:animal-handling",
+       "skill:arcana",
+       "skill:athletics",
+       "skill:deception",
+       "skill:history",
+       "skill:insight",
+       "skill:intimidation",
+       "skill:investigation",
+       "skill:medicine",
+       "skill:nature",
+       "skill:perception",
+       "skill:performance",
+       "skill:persuasion",
+       "skill:religion",
+       "skill:sleight-of-hand",
+       "skill:stealth",
+       "skill:survival"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "4f6376cd713003e7"
+  },
+  {
+   "id": "srd51:feature/cutting-words",
+   "nome": "Palavras de Interrupção",
+   "nomeOriginal": "Cutting Words",
+   "classificacao": "Bardo · Conhecimento · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Também no 3º nível, você aprende a usar a sua perspicácia para distrair, confundir e minar a confiança e a competência dos outros. Quando uma criatura que você pode ver a até 18 metros de você faz uma jogada de ataque, um teste de atributo ou uma jogada de dano, você pode usar a sua reação para gastar um dos seus usos de Inspiração de Bardo, rolando um dado de Inspiração de Bardo e subtraindo o resultado da jogada da criatura. Você pode escolher usar essa característica depois que a criatura faz a jogada, mas antes de o Mestre determinar se a jogada de ataque ou o teste de atributo é bem-sucedido ou falha, ou antes de a criatura causar o dano. A criatura é imune se não puder ouvi-lo ou se for imune a ser enfeitiçada."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "bardicInspiration"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "607b39f1a79501d7"
+  },
+  {
+   "id": "srd51:feature/bard-expertise-1",
+   "nome": "Aptidão",
+   "nomeOriginal": "Expertise",
+   "classificacao": "Bardo · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, escolha duas das suas proficiências em perícias. O seu bônus de proficiência é dobrado em qualquer teste de atributo que usar uma das proficiências escolhidas.\n\nNo 10º nível, você pode escolher outras duas proficiências em perícias para receber esse benefício."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "expertise",
+      "choose": 2,
+      "grants": "expertise",
+      "from": [
+       "acrobatics",
+       "animal-handling",
+       "arcana",
+       "athletics",
+       "deception",
+       "history",
+       "insight",
+       "intimidation",
+       "investigation",
+       "medicine",
+       "nature",
+       "perception",
+       "performance",
+       "persuasion",
+       "religion",
+       "sleight-of-hand",
+       "stealth",
+       "survival"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5ce3f58c9c1e68f8"
+  },
+  {
+   "id": "srd51:feature/bard-ability-score-improvement-1",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bardo · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/bardic-inspiration-d8",
+   "nome": "Inspiração de Bardo",
+   "nomeOriginal": "Bardic Inspiration (d8)",
+   "classificacao": "Bardo · Nível 5",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você pode inspirar os outros com palavras ou música emocionantes. Para isso, você usa uma ação bônus no seu turno para escolher uma criatura, que não seja você, a até 18 metros de você e que possa ouvi-lo. Essa criatura ganha um dado de Inspiração de Bardo, um d6.\n\nUma vez nos próximos 10 minutos, a criatura pode rolar o dado e somar o resultado a um teste de atributo, jogada de ataque ou salvaguarda que fizer. A criatura pode esperar até depois de rolar o d20 antes de decidir usar o dado de Inspiração de Bardo, mas deve decidir antes de o Mestre dizer se a rolagem é bem-sucedida ou falha. Depois que o dado de Inspiração de Bardo é rolado, ele é perdido. Uma criatura só pode ter um dado de Inspiração de Bardo por vez.\n\nVocê pode usar essa característica um número de vezes igual ao seu modificador de Carisma (no mínimo uma vez). Você recupera os usos gastos quando termina um descanso longo.\n\nO seu dado de Inspiração de Bardo muda quando você alcança certos níveis nesta classe. O dado se torna um d8 no 5º nível, um d10 no 10º nível e um d12 no 15º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "bardicInspiration"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "52ceae107a27d054"
+  },
+  {
+   "id": "srd51:feature/font-of-inspiration",
+   "nome": "Fonte de Inspiração",
+   "nomeOriginal": "Font of Inspiration",
+   "classificacao": "Bardo · Nível 5",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do momento em que alcança o 5º nível, você recupera todos os seus usos gastos de Inspiração de Bardo quando termina um descanso curto ou longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "4af2923ffc1c4d0f"
+  },
+  {
+   "id": "srd51:feature/countercharm",
+   "nome": "Canção de Proteção",
+   "nomeOriginal": "Countercharm",
+   "classificacao": "Bardo · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 6º nível, você ganha a capacidade de usar notas musicais ou palavras de poder para interromper efeitos que influenciam a mente. Com uma ação, você pode iniciar uma apresentação que dura até o fim do seu próximo turno. Durante esse tempo, você e quaisquer criaturas amigas a até 9 metros de você têm vantagem em salvaguardas contra ficar amedrontado ou enfeitiçado. Uma criatura precisa conseguir ouvi-lo para receber esse benefício. A apresentação termina antes se você ficar incapacitado ou silenciado ou se encerrá-la voluntariamente (não requer ação)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "ae5c17596b49325f"
+  },
+  {
+   "id": "srd51:feature/bard-college-improvement-1",
+   "nome": "Traço do Colégio de Bardo",
+   "nomeOriginal": "Bard College feature",
+   "classificacao": "Bardo · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você se aprofunda nas técnicas avançadas de um colégio de bardo à sua escolha: o Colégio do Conhecimento ou o Colégio da Bravura, ambos detalhados no fim da descrição da classe. A sua escolha lhe concede características no 3º nível e de novo no 6º e no 14º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "1b8a79b7d41ce009"
+  },
+  {
+   "id": "srd51:feature/additional-magical-secrets",
+   "nome": "Segredos Mágicos Adicionais",
+   "nomeOriginal": "Additional Magical Secrets",
+   "classificacao": "Bardo · Conhecimento · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 6º nível, você aprende duas magias à sua escolha de qualquer classe. Uma magia que você escolher deve ser de um círculo que você possa conjurar, como mostra a tabela do Bardo, ou um truque. As magias escolhidas contam como magias de bardo para você, mas não contam no número de magias de bardo que você conhece."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "secrets",
+      "choose": 2,
+      "grants": "spell",
+      "from": [],
+      "spellUpTo": 3
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "4ae6ebfa68bb771a"
+  },
+  {
+   "id": "srd51:feature/bard-ability-score-improvement-2",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bardo · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/song-of-rest-d8",
+   "nome": "Canção de Descanso",
+   "nomeOriginal": "Song of Rest (d8)",
+   "classificacao": "Bardo · Nível 9",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode usar música ou oratória reconfortantes para ajudar a revigorar os seus aliados feridos durante um descanso curto. Se você ou qualquer criatura amiga que possa ouvir a sua apresentação recuperar pontos de vida no fim do descanso curto gastando um ou mais Dados de Vida, cada uma dessas criaturas recupera 1d6 pontos de vida extras.\n\nOs pontos de vida extras aumentam quando você alcança certos níveis nesta classe: para 1d8 no 9º nível, para 1d10 no 13º nível e para 1d12 no 17º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "1a7a4de1a630260f"
+  },
+  {
+   "id": "srd51:feature/bardic-inspiration-d10",
+   "nome": "Inspiração de Bardo",
+   "nomeOriginal": "Bardic Inspiration (d10)",
+   "classificacao": "Bardo · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você pode inspirar os outros com palavras ou música emocionantes. Para isso, você usa uma ação bônus no seu turno para escolher uma criatura, que não seja você, a até 18 metros de você e que possa ouvi-lo. Essa criatura ganha um dado de Inspiração de Bardo, um d6.\n\nUma vez nos próximos 10 minutos, a criatura pode rolar o dado e somar o resultado a um teste de atributo, jogada de ataque ou salvaguarda que fizer. A criatura pode esperar até depois de rolar o d20 antes de decidir usar o dado de Inspiração de Bardo, mas deve decidir antes de o Mestre dizer se a rolagem é bem-sucedida ou falha. Depois que o dado de Inspiração de Bardo é rolado, ele é perdido. Uma criatura só pode ter um dado de Inspiração de Bardo por vez.\n\nVocê pode usar essa característica um número de vezes igual ao seu modificador de Carisma (no mínimo uma vez). Você recupera os usos gastos quando termina um descanso longo.\n\nO seu dado de Inspiração de Bardo muda quando você alcança certos níveis nesta classe. O dado se torna um d8 no 5º nível, um d10 no 10º nível e um d12 no 15º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "bardicInspiration"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "52ceae107a27d054"
+  },
+  {
+   "id": "srd51:feature/bard-expertise-2",
+   "nome": "Aptidão",
+   "nomeOriginal": "Expertise",
+   "classificacao": "Bardo · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, escolha duas das suas proficiências em perícias. O seu bônus de proficiência é dobrado em qualquer teste de atributo que usar uma das proficiências escolhidas.\n\nNo 10º nível, você pode escolher outras duas proficiências em perícias para receber esse benefício."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "expertise",
+      "choose": 2,
+      "grants": "expertise",
+      "from": [
+       "acrobatics",
+       "animal-handling",
+       "arcana",
+       "athletics",
+       "deception",
+       "history",
+       "insight",
+       "intimidation",
+       "investigation",
+       "medicine",
+       "nature",
+       "perception",
+       "performance",
+       "persuasion",
+       "religion",
+       "sleight-of-hand",
+       "stealth",
+       "survival"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5ce3f58c9c1e68f8"
+  },
+  {
+   "id": "srd51:feature/magical-secrets-1",
+   "nome": "Segredos Mágicos",
+   "nomeOriginal": "Magical Secrets",
+   "classificacao": "Bardo · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 10º nível, você saqueou conhecimento mágico de um amplo espectro de disciplinas. Escolha duas magias de qualquer classe, inclusive esta. Uma magia que você escolher deve ser de um círculo que você possa conjurar, como mostra a tabela do Bardo, ou um truque.\n\nAs magias escolhidas contam como magias de bardo para você e estão incluídas no número da coluna Magias Conhecidas da tabela do Bardo.\n\nVocê aprende duas magias adicionais de qualquer classe no 14º nível e de novo no 18º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "secrets",
+      "choose": 2,
+      "grants": "spell",
+      "from": [],
+      "spellUpTo": 5
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "a67c0bbb195bca6d"
+  },
+  {
+   "id": "srd51:feature/bard-ability-score-improvement-3",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bardo · Nível 12",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/song-of-rest-d10",
+   "nome": "Canção de Descanso",
+   "nomeOriginal": "Song of Rest (d10)",
+   "classificacao": "Bardo · Nível 13",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode usar música ou oratória reconfortantes para ajudar a revigorar os seus aliados feridos durante um descanso curto. Se você ou qualquer criatura amiga que possa ouvir a sua apresentação recuperar pontos de vida no fim do descanso curto gastando um ou mais Dados de Vida, cada uma dessas criaturas recupera 1d6 pontos de vida extras.\n\nOs pontos de vida extras aumentam quando você alcança certos níveis nesta classe: para 1d8 no 9º nível, para 1d10 no 13º nível e para 1d12 no 17º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "1a7a4de1a630260f"
+  },
+  {
+   "id": "srd51:feature/magical-secrets-2",
+   "nome": "Segredos Mágicos",
+   "nomeOriginal": "Magical Secrets",
+   "classificacao": "Bardo · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 10º nível, você saqueou conhecimento mágico de um amplo espectro de disciplinas. Escolha duas magias de qualquer classe, inclusive esta. Uma magia que você escolher deve ser de um círculo que você possa conjurar, como mostra a tabela do Bardo, ou um truque.\n\nAs magias escolhidas contam como magias de bardo para você e estão incluídas no número da coluna Magias Conhecidas da tabela do Bardo.\n\nVocê aprende duas magias adicionais de qualquer classe no 14º nível e de novo no 18º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "secrets",
+      "choose": 2,
+      "grants": "spell",
+      "from": [],
+      "spellUpTo": 7
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "a67c0bbb195bca6d"
+  },
+  {
+   "id": "srd51:feature/bard-college-improvement-2",
+   "nome": "Traço do Colégio de Bardo",
+   "nomeOriginal": "Bard College feature",
+   "classificacao": "Bardo · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você se aprofunda nas técnicas avançadas de um colégio de bardo à sua escolha: o Colégio do Conhecimento ou o Colégio da Bravura, ambos detalhados no fim da descrição da classe. A sua escolha lhe concede características no 3º nível e de novo no 6º e no 14º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "1b8a79b7d41ce009"
+  },
+  {
+   "id": "srd51:feature/peerless-skill",
+   "nome": "Perícia Inigualável",
+   "nomeOriginal": "Peerless Skill",
+   "classificacao": "Bardo · Conhecimento · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 14º nível, quando você faz um teste de atributo, pode gastar um uso de Inspiração de Bardo. Role um dado de Inspiração de Bardo e some o resultado ao seu teste de atributo. Você pode escolher fazer isso depois de rolar o dado do teste de atributo, mas antes de o Mestre dizer se você é bem-sucedido ou falha."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "bardicInspiration"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "a4657ccf212f8a69"
+  },
+  {
+   "id": "srd51:feature/bardic-inspiration-d12",
+   "nome": "Inspiração de Bardo",
+   "nomeOriginal": "Bardic Inspiration (d12)",
+   "classificacao": "Bardo · Nível 15",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você pode inspirar os outros com palavras ou música emocionantes. Para isso, você usa uma ação bônus no seu turno para escolher uma criatura, que não seja você, a até 18 metros de você e que possa ouvi-lo. Essa criatura ganha um dado de Inspiração de Bardo, um d6.\n\nUma vez nos próximos 10 minutos, a criatura pode rolar o dado e somar o resultado a um teste de atributo, jogada de ataque ou salvaguarda que fizer. A criatura pode esperar até depois de rolar o d20 antes de decidir usar o dado de Inspiração de Bardo, mas deve decidir antes de o Mestre dizer se a rolagem é bem-sucedida ou falha. Depois que o dado de Inspiração de Bardo é rolado, ele é perdido. Uma criatura só pode ter um dado de Inspiração de Bardo por vez.\n\nVocê pode usar essa característica um número de vezes igual ao seu modificador de Carisma (no mínimo uma vez). Você recupera os usos gastos quando termina um descanso longo.\n\nO seu dado de Inspiração de Bardo muda quando você alcança certos níveis nesta classe. O dado se torna um d8 no 5º nível, um d10 no 10º nível e um d12 no 15º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "bardicInspiration"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "52ceae107a27d054"
+  },
+  {
+   "id": "srd51:feature/bard-ability-score-improvement-4",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bardo · Nível 16",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/song-of-rest-d12",
+   "nome": "Canção de Descanso",
+   "nomeOriginal": "Song of Rest (d12)",
+   "classificacao": "Bardo · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode usar música ou oratória reconfortantes para ajudar a revigorar os seus aliados feridos durante um descanso curto. Se você ou qualquer criatura amiga que possa ouvir a sua apresentação recuperar pontos de vida no fim do descanso curto gastando um ou mais Dados de Vida, cada uma dessas criaturas recupera 1d6 pontos de vida extras.\n\nOs pontos de vida extras aumentam quando você alcança certos níveis nesta classe: para 1d8 no 9º nível, para 1d10 no 13º nível e para 1d12 no 17º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "1a7a4de1a630260f"
+  },
+  {
+   "id": "srd51:feature/magical-secrets-3",
+   "nome": "Segredos Mágicos",
+   "nomeOriginal": "Magical Secrets",
+   "classificacao": "Bardo · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 10º nível, você saqueou conhecimento mágico de um amplo espectro de disciplinas. Escolha duas magias de qualquer classe, inclusive esta. Uma magia que você escolher deve ser de um círculo que você possa conjurar, como mostra a tabela do Bardo, ou um truque.\n\nAs magias escolhidas contam como magias de bardo para você e estão incluídas no número da coluna Magias Conhecidas da tabela do Bardo.\n\nVocê aprende duas magias adicionais de qualquer classe no 14º nível e de novo no 18º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "secrets",
+      "choose": 2,
+      "grants": "spell",
+      "from": [],
+      "spellUpTo": 9
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "a67c0bbb195bca6d"
+  },
+  {
+   "id": "srd51:feature/bard-ability-score-improvement-5",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bardo · Nível 19",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/superior-inspiration",
+   "nome": "Inspiração Superior",
+   "nomeOriginal": "Superior Inspiration",
+   "classificacao": "Bardo · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 20º nível, quando você rola iniciativa e não tem mais usos de Inspiração de Bardo, você recupera um uso."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "a6b386886e8c720a"
+  },
+  {
+   "id": "srd51:feature/spellcasting-cleric",
+   "nome": "Conjuração",
+   "nomeOriginal": "Spellcasting: Cleric",
+   "classificacao": "Clérigo · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Como canal de poder divino, você pode conjurar magias de clérigo.\n\n###Truques\n\nNo 1º nível, você conhece três truques à sua escolha da lista de magias de clérigo. Você aprende truques de clérigo adicionais à sua escolha em níveis mais altos, como mostra a coluna Truques Conhecidos da tabela do Clérigo.\n\n###Preparando e Conjurando Magias\n\nA tabela do Clérigo mostra quantos espaços de magia você tem para conjurar as suas magias de 1º círculo ou superior. Para conjurar uma dessas magias, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\n\nVocê prepara a lista de magias de clérigo que ficam disponíveis para você conjurar, escolhendo da lista de magias de clérigo. Ao fazer isso, escolha um número de magias de clérigo igual ao seu modificador de Sabedoria + o seu nível de clérigo (no mínimo uma magia). As magias devem ser de um círculo para o qual você tenha espaços de magia.\n\nPor exemplo, se você é um clérigo de 3º nível, tem quatro espaços de magia de 1º círculo e dois de 2º círculo. Com Sabedoria 16, a sua lista de magias preparadas pode incluir seis magias de 1º ou 2º círculo, em qualquer combinação. Se você preparar a magia de 1º círculo curar ferimentos, pode conjurá-la usando um espaço de 1º ou de 2º círculo. Conjurar a magia não a remove da sua lista de magias preparadas.\n\nVocê pode mudar a sua lista de magias preparadas quando termina um descanso longo. Preparar uma nova lista de magias de clérigo exige tempo gasto em oração e meditação: pelo menos 1 minuto por círculo de magia para cada magia da sua lista.\n\n###Atributo de Conjuração\n\nSabedoria é o seu atributo de conjuração para as suas magias de clérigo. O poder das suas magias vem da sua devoção à sua divindade. Você usa a sua Sabedoria sempre que uma magia de clérigo se refere ao seu atributo de conjuração. Além disso, você usa o seu modificador de Sabedoria ao definir a CD de salvaguarda de uma magia de clérigo que conjurar e ao fazer uma jogada de ataque com ela.\n\n**CD da salvaguarda de magia** = 8 + o seu bônus de proficiência + o seu modificador de Sabedoria\n\n**Modificador de ataque de magia** = o seu bônus de proficiência + o seu modificador de Sabedoria\n\n###Conjuração de Rituais\n\nVocê pode conjurar uma magia de clérigo como ritual se ela tiver a etiqueta ritual e você a tiver preparada.\n\n###Foco de Conjuração\n\nVocê pode usar um símbolo sagrado (veja o capítulo 5, “Equipamento”) como foco de conjuração para as suas magias de clérigo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c7182de42dc83b4a"
+  },
+  {
+   "id": "srd51:feature/divine-domain",
+   "nome": "Domínio Divino",
+   "nomeOriginal": "Divine Domain",
+   "classificacao": "Clérigo · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um domínio relacionado à sua divindade, como Vida. Cada domínio é detalhado no fim da descrição da classe, e cada um traz exemplos de deuses associados a ele. A sua escolha lhe concede magias de domínio e outras características quando você a faz, no 1º nível. Ela também lhe concede maneiras adicionais de usar Canalizar Divindade quando você ganha essa característica no 2º nível, e benefícios adicionais no 6º, 8º e 17º níveis.\n\n### Magias de Domínio\nCada domínio tem uma lista de magias, as suas magias de domínio, que você ganha nos níveis de clérigo indicados na descrição do domínio. Depois que você ganha uma magia de domínio, ela está sempre preparada e não conta no número de magias que você pode preparar por dia.\nSe você tem uma magia de domínio que não aparece na lista de magias de clérigo, ela é, ainda assim, uma magia de clérigo para você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "710f3655d649aebb"
+  },
+  {
+   "id": "srd51:feature/domain-spells-1",
+   "nome": "Magias de Domínio",
+   "nomeOriginal": "Domain Spells",
+   "classificacao": "Clérigo · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um domínio relacionado à sua divindade, como Vida. Cada domínio é detalhado no fim da descrição da classe, e cada um traz exemplos de deuses associados a ele. A sua escolha lhe concede magias de domínio e outras características quando você a faz, no 1º nível. Ela também lhe concede maneiras adicionais de usar Canalizar Divindade quando você ganha essa característica no 2º nível, e benefícios adicionais no 6º, 8º e 17º níveis.\n\n### Magias de Domínio\nCada domínio tem uma lista de magias, as suas magias de domínio, que você ganha nos níveis de clérigo indicados na descrição do domínio. Depois que você ganha uma magia de domínio, ela está sempre preparada e não conta no número de magias que você pode preparar por dia.\nSe você tem uma magia de domínio que não aparece na lista de magias de clérigo, ela é, ainda assim, uma magia de clérigo para você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "710f3655d649aebb"
+  },
+  {
+   "id": "srd51:feature/bonus-proficiency",
+   "nome": "Proficiência Adicional",
+   "nomeOriginal": "Bonus Proficiency",
+   "classificacao": "Clérigo · Vida · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você escolhe este domínio, no 1º nível, ganha proficiência com armadura pesada."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "proficiency",
+      "category": "armor",
+      "target": "heavy-armor"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b9af75e3629c0503"
+  },
+  {
+   "id": "srd51:feature/disciple-of-life",
+   "nome": "Discípulo da Vida",
+   "nomeOriginal": "Disciple of Life",
+   "classificacao": "Clérigo · Vida · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Também a partir do 1º nível, as suas magias de cura são mais eficazes. Sempre que você usa uma magia de 1º círculo ou superior para restaurar pontos de vida de uma criatura, ela recupera pontos de vida adicionais iguais a 2 + o círculo da magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spellHealing",
+      "plusSlotLevel": 2
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "1fa806458680367b"
+  },
+  {
+   "id": "srd51:feature/channel-divinity-1-rest",
+   "nome": "Canalizar Divindade",
+   "nomeOriginal": "Channel Divinity (1/rest)",
+   "classificacao": "Clérigo · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você ganha a capacidade de canalizar energia divina diretamente da sua divindade, usando essa energia para alimentar efeitos mágicos. Você começa com dois desses efeitos: Expulsar Mortos-Vivos e um efeito determinado pelo seu domínio. Alguns domínios lhe concedem efeitos adicionais conforme você avança de nível, como indicado na descrição do domínio.\n\nQuando usa Canalizar Divindade, você escolhe qual efeito criar. Você deve então terminar um descanso curto ou longo para usar Canalizar Divindade de novo.\n\nAlguns efeitos de Canalizar Divindade exigem salvaguardas. Quando você usa um efeito assim desta classe, a CD é igual à CD de salvaguarda das suas magias de clérigo.\n\nA partir do 6º nível, você pode usar Canalizar Divindade duas vezes entre descansos, e a partir do 18º nível pode usá-lo três vezes entre descansos. Quando termina um descanso curto ou longo, você recupera os usos gastos.\n\n### Canalizar Divindade: Expulsar Mortos-Vivos\n\nComo uma ação, você apresenta o seu símbolo sagrado e profere uma oração que repreende os mortos-vivos. Cada morto-vivo que possa ver ou ouvir você a até 9 metros deve fazer uma salvaguarda de Sabedoria. Se a criatura falhar na salvaguarda, ela fica expulsa por 1 minuto ou até sofrer qualquer dano.\n\nUma criatura expulsa deve gastar os seus turnos tentando se afastar de você o máximo que puder, e não pode se mover voluntariamente para um espaço a até 9 metros de você. Ela também não pode realizar reações. Com a sua ação, ela só pode usar a ação de Correr ou tentar escapar de um efeito que a impeça de se mover. Se não houver para onde se mover, a criatura pode usar a ação de Esquivar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "0ff7e3190054f613"
+  },
+  {
+   "id": "srd51:feature/channel-divinity-turn-undead",
+   "nome": "Canalizar Divindade: Expulsar Mortos-Vivos",
+   "nomeOriginal": "Channel Divinity: Turn Undead",
+   "classificacao": "Clérigo · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você ganha a capacidade de canalizar energia divina diretamente da sua divindade, usando essa energia para alimentar efeitos mágicos. Você começa com dois desses efeitos: Expulsar Mortos-Vivos e um efeito determinado pelo seu domínio. Alguns domínios lhe concedem efeitos adicionais conforme você avança de nível, como indicado na descrição do domínio.\n\nQuando usa Canalizar Divindade, você escolhe qual efeito criar. Você deve então terminar um descanso curto ou longo para usar Canalizar Divindade de novo.\n\nAlguns efeitos de Canalizar Divindade exigem salvaguardas. Quando você usa um efeito assim desta classe, a CD é igual à CD de salvaguarda das suas magias de clérigo.\n\nA partir do 6º nível, você pode usar Canalizar Divindade duas vezes entre descansos, e a partir do 18º nível pode usá-lo três vezes entre descansos. Quando termina um descanso curto ou longo, você recupera os usos gastos.\n\n### Canalizar Divindade: Expulsar Mortos-Vivos\n\nComo uma ação, você apresenta o seu símbolo sagrado e profere uma oração que repreende os mortos-vivos. Cada morto-vivo que possa ver ou ouvir você a até 9 metros deve fazer uma salvaguarda de Sabedoria. Se a criatura falhar na salvaguarda, ela fica expulsa por 1 minuto ou até sofrer qualquer dano.\n\nUma criatura expulsa deve gastar os seus turnos tentando se afastar de você o máximo que puder, e não pode se mover voluntariamente para um espaço a até 9 metros de você. Ela também não pode realizar reações. Com a sua ação, ela só pode usar a ação de Correr ou tentar escapar de um efeito que a impeça de se mover. Se não houver para onde se mover, a criatura pode usar a ação de Esquivar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "channelDivinity"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "0ff7e3190054f613"
+  },
+  {
+   "id": "srd51:feature/divine-domain-improvement-1",
+   "nome": "Traço do Domínio Divino",
+   "nomeOriginal": "Divine Domain feature",
+   "classificacao": "Clérigo · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um domínio relacionado à sua divindade, como Vida. Cada domínio é detalhado no fim da descrição da classe, e cada um traz exemplos de deuses associados a ele. A sua escolha lhe concede magias de domínio e outras características quando você a faz, no 1º nível. Ela também lhe concede maneiras adicionais de usar Canalizar Divindade quando você ganha essa característica no 2º nível, e benefícios adicionais no 6º, 8º e 17º níveis.\n\n### Magias de Domínio\nCada domínio tem uma lista de magias, as suas magias de domínio, que você ganha nos níveis de clérigo indicados na descrição do domínio. Depois que você ganha uma magia de domínio, ela está sempre preparada e não conta no número de magias que você pode preparar por dia.\nSe você tem uma magia de domínio que não aparece na lista de magias de clérigo, ela é, ainda assim, uma magia de clérigo para você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "710f3655d649aebb"
+  },
+  {
+   "id": "srd51:feature/channel-divinity-preserve-life",
+   "nome": "Canalizar Divindade: Preservar a Vida",
+   "nomeOriginal": "Channel Divinity: Preserve Life",
+   "classificacao": "Clérigo · Vida · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode usar Canalizar Divindade para curar os gravemente feridos.\n\nComo uma ação, você apresenta o seu símbolo sagrado e evoca energia curativa que pode restaurar um número de pontos de vida igual a cinco vezes o seu nível de clérigo. Escolha quaisquer criaturas a até 9 metros de você e divida esses pontos de vida entre elas. Essa característica pode restaurar uma criatura a no máximo metade do seu máximo de pontos de vida. Você não pode usar essa característica em um morto-vivo ou em um constructo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "channelDivinity"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "54bf9f054b11a879"
+  },
+  {
+   "id": "srd51:feature/domain-spells-2",
+   "nome": "Magias de Domínio",
+   "nomeOriginal": "Domain Spells",
+   "classificacao": "Clérigo · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um domínio relacionado à sua divindade, como Vida. Cada domínio é detalhado no fim da descrição da classe, e cada um traz exemplos de deuses associados a ele. A sua escolha lhe concede magias de domínio e outras características quando você a faz, no 1º nível. Ela também lhe concede maneiras adicionais de usar Canalizar Divindade quando você ganha essa característica no 2º nível, e benefícios adicionais no 6º, 8º e 17º níveis.\n\n### Magias de Domínio\nCada domínio tem uma lista de magias, as suas magias de domínio, que você ganha nos níveis de clérigo indicados na descrição do domínio. Depois que você ganha uma magia de domínio, ela está sempre preparada e não conta no número de magias que você pode preparar por dia.\nSe você tem uma magia de domínio que não aparece na lista de magias de clérigo, ela é, ainda assim, uma magia de clérigo para você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "710f3655d649aebb"
+  },
+  {
+   "id": "srd51:feature/cleric-ability-score-improvement-1",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Clérigo · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/domain-spells-3",
+   "nome": "Magias de Domínio",
+   "nomeOriginal": "Domain Spells",
+   "classificacao": "Clérigo · Nível 5",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um domínio relacionado à sua divindade, como Vida. Cada domínio é detalhado no fim da descrição da classe, e cada um traz exemplos de deuses associados a ele. A sua escolha lhe concede magias de domínio e outras características quando você a faz, no 1º nível. Ela também lhe concede maneiras adicionais de usar Canalizar Divindade quando você ganha essa característica no 2º nível, e benefícios adicionais no 6º, 8º e 17º níveis.\n\n### Magias de Domínio\nCada domínio tem uma lista de magias, as suas magias de domínio, que você ganha nos níveis de clérigo indicados na descrição do domínio. Depois que você ganha uma magia de domínio, ela está sempre preparada e não conta no número de magias que você pode preparar por dia.\nSe você tem uma magia de domínio que não aparece na lista de magias de clérigo, ela é, ainda assim, uma magia de clérigo para você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "710f3655d649aebb"
+  },
+  {
+   "id": "srd51:feature/destroy-undead-cr-1-2-or-below",
+   "nome": "Destruir Mortos-Vivos",
+   "nomeOriginal": "Destroy Undead (CR 1/2 or below)",
+   "classificacao": "Clérigo · Nível 5",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, quando um morto-vivo falha na salvaguarda contra a sua característica Expulsar Mortos-Vivos, a criatura é destruída instantaneamente se o seu nível de desafio for igual ou inferior a um certo limite, como mostra a tabela Destruir Mortos-Vivos.\n\n### Destruir Mortos-Vivos (tabela)\n\n| Nível de Clérigo | Destrói Mortos-Vivos de ND... |\n|---|---|\n| 5º | 1/2 ou menos |\n| 8º | 1 ou menos |\n| 11º | 2 ou menos |\n| 14º | 3 ou menos |\n| 17º | 4 ou menos |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "2efcd86e15610b76"
+  },
+  {
+   "id": "srd51:feature/channel-divinity-2-rest",
+   "nome": "Canalizar Divindade",
+   "nomeOriginal": "Channel Divinity (2/rest)",
+   "classificacao": "Clérigo · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você ganha a capacidade de canalizar energia divina diretamente da sua divindade, usando essa energia para alimentar efeitos mágicos. Você começa com dois desses efeitos: Expulsar Mortos-Vivos e um efeito determinado pelo seu domínio. Alguns domínios lhe concedem efeitos adicionais conforme você avança de nível, como indicado na descrição do domínio.\n\nQuando usa Canalizar Divindade, você escolhe qual efeito criar. Você deve então terminar um descanso curto ou longo para usar Canalizar Divindade de novo.\n\nAlguns efeitos de Canalizar Divindade exigem salvaguardas. Quando você usa um efeito assim desta classe, a CD é igual à CD de salvaguarda das suas magias de clérigo.\n\nA partir do 6º nível, você pode usar Canalizar Divindade duas vezes entre descansos, e a partir do 18º nível pode usá-lo três vezes entre descansos. Quando termina um descanso curto ou longo, você recupera os usos gastos.\n\n### Canalizar Divindade: Expulsar Mortos-Vivos\n\nComo uma ação, você apresenta o seu símbolo sagrado e profere uma oração que repreende os mortos-vivos. Cada morto-vivo que possa ver ou ouvir você a até 9 metros deve fazer uma salvaguarda de Sabedoria. Se a criatura falhar na salvaguarda, ela fica expulsa por 1 minuto ou até sofrer qualquer dano.\n\nUma criatura expulsa deve gastar os seus turnos tentando se afastar de você o máximo que puder, e não pode se mover voluntariamente para um espaço a até 9 metros de você. Ela também não pode realizar reações. Com a sua ação, ela só pode usar a ação de Correr ou tentar escapar de um efeito que a impeça de se mover. Se não houver para onde se mover, a criatura pode usar a ação de Esquivar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "0ff7e3190054f613"
+  },
+  {
+   "id": "srd51:feature/divine-domain-improvement-2",
+   "nome": "Traço do Domínio Divino",
+   "nomeOriginal": "Divine Domain feature",
+   "classificacao": "Clérigo · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um domínio relacionado à sua divindade, como Vida. Cada domínio é detalhado no fim da descrição da classe, e cada um traz exemplos de deuses associados a ele. A sua escolha lhe concede magias de domínio e outras características quando você a faz, no 1º nível. Ela também lhe concede maneiras adicionais de usar Canalizar Divindade quando você ganha essa característica no 2º nível, e benefícios adicionais no 6º, 8º e 17º níveis.\n\n### Magias de Domínio\nCada domínio tem uma lista de magias, as suas magias de domínio, que você ganha nos níveis de clérigo indicados na descrição do domínio. Depois que você ganha uma magia de domínio, ela está sempre preparada e não conta no número de magias que você pode preparar por dia.\nSe você tem uma magia de domínio que não aparece na lista de magias de clérigo, ela é, ainda assim, uma magia de clérigo para você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "710f3655d649aebb"
+  },
+  {
+   "id": "srd51:feature/blessed-healer",
+   "nome": "Curandeiro Abençoado",
+   "nomeOriginal": "Blessed Healer",
+   "classificacao": "Clérigo · Vida · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 6º nível, as magias de cura que você conjura nos outros também curam você. Quando você conjura uma magia de 1º círculo ou superior que restaura pontos de vida de uma criatura que não seja você, recupera pontos de vida iguais a 2 + o círculo da magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spellHealing",
+      "selfPlusSlotLevel": 2
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "a3f7066b8c50c1db"
+  },
+  {
+   "id": "srd51:feature/domain-spells-4",
+   "nome": "Magias de Domínio",
+   "nomeOriginal": "Domain Spells",
+   "classificacao": "Clérigo · Nível 7",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um domínio relacionado à sua divindade, como Vida. Cada domínio é detalhado no fim da descrição da classe, e cada um traz exemplos de deuses associados a ele. A sua escolha lhe concede magias de domínio e outras características quando você a faz, no 1º nível. Ela também lhe concede maneiras adicionais de usar Canalizar Divindade quando você ganha essa característica no 2º nível, e benefícios adicionais no 6º, 8º e 17º níveis.\n\n### Magias de Domínio\nCada domínio tem uma lista de magias, as suas magias de domínio, que você ganha nos níveis de clérigo indicados na descrição do domínio. Depois que você ganha uma magia de domínio, ela está sempre preparada e não conta no número de magias que você pode preparar por dia.\nSe você tem uma magia de domínio que não aparece na lista de magias de clérigo, ela é, ainda assim, uma magia de clérigo para você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "710f3655d649aebb"
+  },
+  {
+   "id": "srd51:feature/cleric-ability-score-improvement-2",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Clérigo · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/destroy-undead-cr-1-or-below",
+   "nome": "Destruir Mortos-Vivos",
+   "nomeOriginal": "Destroy Undead (CR 1 or below)",
+   "classificacao": "Clérigo · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, quando um morto-vivo falha na salvaguarda contra a sua característica Expulsar Mortos-Vivos, a criatura é destruída instantaneamente se o seu nível de desafio for igual ou inferior a um certo limite, como mostra a tabela Destruir Mortos-Vivos.\n\n### Destruir Mortos-Vivos (tabela)\n\n| Nível de Clérigo | Destrói Mortos-Vivos de ND... |\n|---|---|\n| 5º | 1/2 ou menos |\n| 8º | 1 ou menos |\n| 11º | 2 ou menos |\n| 14º | 3 ou menos |\n| 17º | 4 ou menos |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "2efcd86e15610b76"
+  },
+  {
+   "id": "srd51:feature/divine-domain-improvement-3",
+   "nome": "Traço do Domínio Divino",
+   "nomeOriginal": "Divine Domain feature",
+   "classificacao": "Clérigo · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um domínio relacionado à sua divindade, como Vida. Cada domínio é detalhado no fim da descrição da classe, e cada um traz exemplos de deuses associados a ele. A sua escolha lhe concede magias de domínio e outras características quando você a faz, no 1º nível. Ela também lhe concede maneiras adicionais de usar Canalizar Divindade quando você ganha essa característica no 2º nível, e benefícios adicionais no 6º, 8º e 17º níveis.\n\n### Magias de Domínio\nCada domínio tem uma lista de magias, as suas magias de domínio, que você ganha nos níveis de clérigo indicados na descrição do domínio. Depois que você ganha uma magia de domínio, ela está sempre preparada e não conta no número de magias que você pode preparar por dia.\nSe você tem uma magia de domínio que não aparece na lista de magias de clérigo, ela é, ainda assim, uma magia de clérigo para você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "710f3655d649aebb"
+  },
+  {
+   "id": "srd51:feature/divine-strike",
+   "nome": "Golpe Divino",
+   "nomeOriginal": "Divine Strike",
+   "classificacao": "Clérigo · Vida · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 8º nível, você ganha a capacidade de imbuir os seus golpes com arma de energia divina. Uma vez em cada um dos seus turnos, quando você acerta uma criatura com um ataque com arma, pode fazer o ataque causar 1d8 de dano radiante extra ao alvo. Quando você alcança o 14º nível, o dano extra aumenta para 2d8."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "extraDamage",
+      "damageType": "radiant",
+      "steps": [
+       {
+        "minLevel": 8,
+        "dice": "1d8"
+       },
+       {
+        "minLevel": 14,
+        "dice": "2d8"
+       }
+      ],
+      "note": "oncePerTurn"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "304209009e36a948"
+  },
+  {
+   "id": "srd51:feature/domain-spells-5",
+   "nome": "Magias de Domínio",
+   "nomeOriginal": "Domain Spells",
+   "classificacao": "Clérigo · Nível 9",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um domínio relacionado à sua divindade, como Vida. Cada domínio é detalhado no fim da descrição da classe, e cada um traz exemplos de deuses associados a ele. A sua escolha lhe concede magias de domínio e outras características quando você a faz, no 1º nível. Ela também lhe concede maneiras adicionais de usar Canalizar Divindade quando você ganha essa característica no 2º nível, e benefícios adicionais no 6º, 8º e 17º níveis.\n\n### Magias de Domínio\nCada domínio tem uma lista de magias, as suas magias de domínio, que você ganha nos níveis de clérigo indicados na descrição do domínio. Depois que você ganha uma magia de domínio, ela está sempre preparada e não conta no número de magias que você pode preparar por dia.\nSe você tem uma magia de domínio que não aparece na lista de magias de clérigo, ela é, ainda assim, uma magia de clérigo para você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "710f3655d649aebb"
+  },
+  {
+   "id": "srd51:feature/divine-intervention",
+   "nome": "Intervenção Divina",
+   "nomeOriginal": "Divine Intervention",
+   "classificacao": "Clérigo · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 10º nível, você pode pedir à sua divindade que intervenha em seu favor quando a sua necessidade é grande.\n\nImplorar a ajuda da sua divindade exige que você use a sua ação. Descreva a ajuda que busca e role dados percentuais. Se você tirar um número igual ou menor que o seu nível de clérigo, a sua divindade intervém. O Mestre escolhe a natureza da intervenção; o efeito de qualquer magia de clérigo ou magia de domínio de clérigo seria apropriado.\n\nSe a sua divindade intervir, você não pode usar essa característica de novo por 7 dias. Caso contrário, pode usá-la de novo depois de terminar um descanso longo.\n\nNo 20º nível, o seu pedido de intervenção é bem-sucedido automaticamente, sem necessidade de rolagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "af5ba8e0e76f1ea4"
+  },
+  {
+   "id": "srd51:feature/destroy-undead-cr-2-or-below",
+   "nome": "Destruir Mortos-Vivos",
+   "nomeOriginal": "Destroy Undead (CR 2 or below)",
+   "classificacao": "Clérigo · Nível 11",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, quando um morto-vivo falha na salvaguarda contra a sua característica Expulsar Mortos-Vivos, a criatura é destruída instantaneamente se o seu nível de desafio for igual ou inferior a um certo limite, como mostra a tabela Destruir Mortos-Vivos.\n\n### Destruir Mortos-Vivos (tabela)\n\n| Nível de Clérigo | Destrói Mortos-Vivos de ND... |\n|---|---|\n| 5º | 1/2 ou menos |\n| 8º | 1 ou menos |\n| 11º | 2 ou menos |\n| 14º | 3 ou menos |\n| 17º | 4 ou menos |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "2efcd86e15610b76"
+  },
+  {
+   "id": "srd51:feature/cleric-ability-score-improvement-3",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Clérigo · Nível 12",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/destroy-undead-cr-3-or-below",
+   "nome": "Destruir Mortos-Vivos",
+   "nomeOriginal": "Destroy Undead (CR 3 or below)",
+   "classificacao": "Clérigo · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, quando um morto-vivo falha na salvaguarda contra a sua característica Expulsar Mortos-Vivos, a criatura é destruída instantaneamente se o seu nível de desafio for igual ou inferior a um certo limite, como mostra a tabela Destruir Mortos-Vivos.\n\n### Destruir Mortos-Vivos (tabela)\n\n| Nível de Clérigo | Destrói Mortos-Vivos de ND... |\n|---|---|\n| 5º | 1/2 ou menos |\n| 8º | 1 ou menos |\n| 11º | 2 ou menos |\n| 14º | 3 ou menos |\n| 17º | 4 ou menos |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "2efcd86e15610b76"
+  },
+  {
+   "id": "srd51:feature/cleric-ability-score-improvement-4",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Clérigo · Nível 16",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/destroy-undead-cr-4-or-below",
+   "nome": "Destruir Mortos-Vivos",
+   "nomeOriginal": "Destroy Undead (CR 4 or below)",
+   "classificacao": "Clérigo · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, quando um morto-vivo falha na salvaguarda contra a sua característica Expulsar Mortos-Vivos, a criatura é destruída instantaneamente se o seu nível de desafio for igual ou inferior a um certo limite, como mostra a tabela Destruir Mortos-Vivos.\n\n### Destruir Mortos-Vivos (tabela)\n\n| Nível de Clérigo | Destrói Mortos-Vivos de ND... |\n|---|---|\n| 5º | 1/2 ou menos |\n| 8º | 1 ou menos |\n| 11º | 2 ou menos |\n| 14º | 3 ou menos |\n| 17º | 4 ou menos |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "2efcd86e15610b76"
+  },
+  {
+   "id": "srd51:feature/divine-domain-improvement-4",
+   "nome": "Traço do Domínio Divino",
+   "nomeOriginal": "Divine Domain feature",
+   "classificacao": "Clérigo · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um domínio relacionado à sua divindade, como Vida. Cada domínio é detalhado no fim da descrição da classe, e cada um traz exemplos de deuses associados a ele. A sua escolha lhe concede magias de domínio e outras características quando você a faz, no 1º nível. Ela também lhe concede maneiras adicionais de usar Canalizar Divindade quando você ganha essa característica no 2º nível, e benefícios adicionais no 6º, 8º e 17º níveis.\n\n### Magias de Domínio\nCada domínio tem uma lista de magias, as suas magias de domínio, que você ganha nos níveis de clérigo indicados na descrição do domínio. Depois que você ganha uma magia de domínio, ela está sempre preparada e não conta no número de magias que você pode preparar por dia.\nSe você tem uma magia de domínio que não aparece na lista de magias de clérigo, ela é, ainda assim, uma magia de clérigo para você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "710f3655d649aebb"
+  },
+  {
+   "id": "srd51:feature/supreme-healing",
+   "nome": "Cura Suprema",
+   "nomeOriginal": "Supreme Healing",
+   "classificacao": "Clérigo · Vida · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 17º nível, quando você normalmente rolaria um ou mais dados para restaurar pontos de vida com uma magia, usa em vez disso o maior número possível em cada dado. Por exemplo, em vez de restaurar 2d6 pontos de vida a uma criatura, você restaura 12."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spellHealing",
+      "maxDice": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "6dd9a9c4861223ba"
+  },
+  {
+   "id": "srd51:feature/channel-divinity-3-rest",
+   "nome": "Canalizar Divindade",
+   "nomeOriginal": "Channel Divinity (3/rest)",
+   "classificacao": "Clérigo · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você ganha a capacidade de canalizar energia divina diretamente da sua divindade, usando essa energia para alimentar efeitos mágicos. Você começa com dois desses efeitos: Expulsar Mortos-Vivos e um efeito determinado pelo seu domínio. Alguns domínios lhe concedem efeitos adicionais conforme você avança de nível, como indicado na descrição do domínio.\n\nQuando usa Canalizar Divindade, você escolhe qual efeito criar. Você deve então terminar um descanso curto ou longo para usar Canalizar Divindade de novo.\n\nAlguns efeitos de Canalizar Divindade exigem salvaguardas. Quando você usa um efeito assim desta classe, a CD é igual à CD de salvaguarda das suas magias de clérigo.\n\nA partir do 6º nível, você pode usar Canalizar Divindade duas vezes entre descansos, e a partir do 18º nível pode usá-lo três vezes entre descansos. Quando termina um descanso curto ou longo, você recupera os usos gastos.\n\n### Canalizar Divindade: Expulsar Mortos-Vivos\n\nComo uma ação, você apresenta o seu símbolo sagrado e profere uma oração que repreende os mortos-vivos. Cada morto-vivo que possa ver ou ouvir você a até 9 metros deve fazer uma salvaguarda de Sabedoria. Se a criatura falhar na salvaguarda, ela fica expulsa por 1 minuto ou até sofrer qualquer dano.\n\nUma criatura expulsa deve gastar os seus turnos tentando se afastar de você o máximo que puder, e não pode se mover voluntariamente para um espaço a até 9 metros de você. Ela também não pode realizar reações. Com a sua ação, ela só pode usar a ação de Correr ou tentar escapar de um efeito que a impeça de se mover. Se não houver para onde se mover, a criatura pode usar a ação de Esquivar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "0ff7e3190054f613"
+  },
+  {
+   "id": "srd51:feature/cleric-ability-score-improvement-5",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Clérigo · Nível 19",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/divine-intervention-improvement",
+   "nome": "Intervenção Divina Aprimorada",
+   "nomeOriginal": "Divine Intervention Improvement",
+   "classificacao": "Clérigo · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 10º nível, você pode pedir à sua divindade que intervenha em seu favor quando a sua necessidade é grande.\n\nImplorar a ajuda da sua divindade exige que você use a sua ação. Descreva a ajuda que busca e role dados percentuais. Se você tirar um número igual ou menor que o seu nível de clérigo, a sua divindade intervém. O Mestre escolhe a natureza da intervenção; o efeito de qualquer magia de clérigo ou magia de domínio de clérigo seria apropriado.\n\nSe a sua divindade intervir, você não pode usar essa característica de novo por 7 dias. Caso contrário, pode usá-la de novo depois de terminar um descanso longo.\n\nNo 20º nível, o seu pedido de intervenção é bem-sucedido automaticamente, sem necessidade de rolagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "af5ba8e0e76f1ea4"
+  },
+  {
+   "id": "srd51:feature/spellcasting-druid",
+   "nome": "Conjuração",
+   "nomeOriginal": "Spellcasting: Druid",
+   "classificacao": "Druida · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Recorrendo à essência divina da própria natureza, você pode conjurar magias para moldar essa essência à sua vontade.\n\n###Truques\n\nNo 1º nível, você conhece dois truques à sua escolha da lista de magias de druida. Você aprende truques de druida adicionais à sua escolha em níveis mais altos, como mostra a coluna Truques Conhecidos da tabela do Druida.\n\n###Preparando e Conjurando Magias\n\nA tabela do Druida mostra quantos espaços de magia você tem para conjurar as suas magias de 1º círculo ou superior. Para conjurar uma dessas magias de druida, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\n\nVocê prepara a lista de magias de druida que ficam disponíveis para você conjurar, escolhendo da lista de magias de druida. Ao fazer isso, escolha um número de magias de druida igual ao seu modificador de Sabedoria + o seu nível de druida (no mínimo uma magia). As magias devem ser de um círculo para o qual você tenha espaços de magia.\n\nPor exemplo, se você é um druida de 3º nível, tem quatro espaços de magia de 1º círculo e dois de 2º círculo. Com Sabedoria 16, a sua lista de magias preparadas pode incluir seis magias de 1º ou 2º círculo, em qualquer combinação. Se você preparar a magia de 1º círculo curar ferimentos, pode conjurá-la usando um espaço de 1º ou de 2º círculo. Conjurar a magia não a remove da sua lista de magias preparadas.\n\nVocê também pode mudar a sua lista de magias preparadas quando termina um descanso longo. Preparar uma nova lista de magias de druida exige tempo gasto em oração e meditação: pelo menos 1 minuto por círculo de magia para cada magia da sua lista.\n\n###Atributo de Conjuração\n\nSabedoria é o seu atributo de conjuração para as suas magias de druida, já que a sua magia vem da sua devoção e sintonia com a natureza. Você usa a sua Sabedoria sempre que uma magia se refere ao seu atributo de conjuração. Além disso, você usa o seu modificador de Sabedoria ao definir a CD de salvaguarda de uma magia de druida que conjurar e ao fazer uma jogada de ataque com ela.\n\n**CD da salvaguarda de magia** = 8 + o seu bônus de proficiência + o seu modificador de Sabedoria\n\n**Modificador de ataque de magia** = o seu bônus de proficiência + o seu modificador de Sabedoria\n\n###Conjuração de Rituais\n\nVocê pode conjurar uma magia de druida como ritual se ela tiver a etiqueta ritual e você a tiver preparada.\n\n###Foco de Conjuração\n\nVocê pode usar um foco druídico (veja o capítulo 5, “Equipamento”) como foco de conjuração para as suas magias de druida."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "b55a33192ebed273"
+  },
+  {
+   "id": "srd51:feature/druidic",
+   "nome": "Druídico",
+   "nomeOriginal": "Druidic",
+   "classificacao": "Druida · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você conhece o Druídico, o idioma secreto dos druidas. Você pode falar esse idioma e usá-lo para deixar mensagens ocultas. Você e outros que conhecem o idioma percebem automaticamente essas mensagens. Os demais percebem a presença da mensagem com um teste de Sabedoria (Percepção) bem-sucedido contra CD 15, mas não conseguem decifrá-la sem magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "58028aba40cc7d6c"
+  },
+  {
+   "id": "srd51:feature/wild-shape-cr-1-4-or-below-no-flying-or-swim-speed",
+   "nome": "Forma Selvagem",
+   "nomeOriginal": "Wild Shape (CR 1/4 or below, no flying or swim speed)",
+   "classificacao": "Druida · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode usar a sua ação para assumir magicamente a forma de uma fera que já tenha visto. Você pode usar essa característica duas vezes. Você recupera os usos gastos quando termina um descanso curto ou longo.\n\nO seu nível de druida determina as feras nas quais você pode se transformar, como mostra a tabela Formas de Fera. No 2º nível, por exemplo, você pode se transformar em qualquer fera com nível de desafio 1/4 ou menor que não tenha deslocamento de voo ou de natação.\n\n| Nível | ND Máx. | Limitações | Exemplo |\n| --- | --- | --- | --- |\n| 2º | 1/4 | Sem deslocamento de voo ou natação | Lobo |\n| 4º | 1/2 | Sem deslocamento de voo | Crocodilo |\n| 8º | 1 | - | Águia Gigante |\n\nVocê pode permanecer na forma de fera por um número de horas igual à metade do seu nível de druida (arredondado para baixo). Depois disso, volta à sua forma normal, a menos que gaste outro uso dessa característica. Você pode voltar à forma normal antes usando uma ação bônus no seu turno. Você volta automaticamente se cair inconsciente, chegar a 0 pontos de vida ou morrer.\n\nEnquanto estiver transformado, valem as regras a seguir:\n\nAs suas estatísticas de jogo são substituídas pelas da fera, mas você mantém a sua tendência, personalidade e valores de Inteligência, Sabedoria e Carisma. Você também mantém todas as suas proficiências em perícias e salvaguardas, além de receber as da criatura. Se a criatura tem a mesma proficiência que você e o bônus no bloco de estatísticas dela é maior que o seu, use o bônus da criatura no lugar do seu. Se a criatura tem ações lendárias ou de covil, você não pode usá-las.\n\nQuando você se transforma, assume os pontos de vida e os Dados de Vida da fera. Quando volta à forma normal, retorna ao número de pontos de vida que tinha antes de se transformar. Porém, se você volta por ter chegado a 0 pontos de vida, qualquer dano excedente passa para a sua forma normal. Por exemplo, se você sofre 10 de dano na forma animal e só tem 1 ponto de vida restante, volta à forma normal e sofre 9 de dano. Contanto que o dano excedente não reduza a sua forma normal a 0 pontos de vida, você não é nocauteado.\n\nVocê não pode conjurar magias, e a sua capacidade de falar ou de realizar qualquer ação que exija mãos fica limitada às capacidades da sua forma de fera. Transformar-se, porém, não quebra a sua concentração em uma magia que você já conjurou, nem o impede de realizar ações que fazem parte de uma magia, como convocar relâmpago, que você já conjurou.\n\nVocê mantém o benefício de quaisquer características da sua classe, raça ou outra fonte e pode usá-las se a nova forma for fisicamente capaz de fazê-lo. Porém, você não pode usar nenhum dos seus sentidos especiais, como visão no escuro, a menos que a nova forma também tenha esse sentido.\n\nVocê escolhe se o seu equipamento cai no chão no seu espaço, se funde com a nova forma ou é vestido por ela. O equipamento vestido funciona normalmente, mas o Mestre decide se é prático para a nova forma vestir uma peça de equipamento, com base no formato e no tamanho da criatura. O seu equipamento não muda de tamanho nem de formato para se adaptar à nova forma, e qualquer equipamento que a nova forma não possa vestir deve cair no chão ou se fundir com ela. O equipamento que se funde com a forma não tem efeito até você deixar a forma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "wildShape"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "d95b1f4b64433829"
+  },
+  {
+   "id": "srd51:feature/druid-circle",
+   "nome": "Círculo Druídico",
+   "nomeOriginal": "Druid Circle",
+   "classificacao": "Druida · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você escolhe se identificar com um círculo de druidas, como o Círculo da Terra. A sua escolha lhe concede características no 2º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "6764cd9b8050a091"
+  },
+  {
+   "id": "srd51:feature/circle-of-the-land",
+   "nome": "Círculo da Terra",
+   "nomeOriginal": "Circle of the Land",
+   "classificacao": "Druida · Terra · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua conexão mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar por dia. Se você ganha acesso a uma magia que não aparece na lista de magias de druida, ela é, ainda assim, uma magia de druida para você.\n\n**Ártico (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imobilizar pessoa, crescer espinhos |\n| 5º | tempestade de granizo, lentidão |\n| 7º | liberdade de movimento, tempestade de gelo |\n| 9º | comunhão com a natureza, cone de frio |\n\n**Costa (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imagem espelhada, passo nebuloso |\n| 5º | respirar na água, andar na água |\n| 7º | controlar água, liberdade de movimento |\n| 9º | conjurar elemental, vidência |\n\n**Deserto (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | nublar, silêncio |\n| 5º | criar alimentos, proteção contra energia |\n| 7º | definhar, terreno alucinatório |\n| 9º | praga de insetos, muralha de pedra |\n\n**Floresta (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | pele de árvore, patas de aranha |\n| 5º | convocar relâmpago, crescimento vegetal |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | comunhão com a natureza, caminhar em árvores |\n\n**Pradaria (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | invisibilidade, passos sem pegadas |\n| 5º | luz do dia, velocidade |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | sonho, praga de insetos |\n\n**Montanha (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | patas de aranha, crescer espinhos |\n| 5º | relâmpago, fundir-se à pedra |\n| 7º | moldar pedra, pele de pedra |\n| 9º | passa-parede, muralha de pedra |\n\n**Pântano (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | flecha ácida, escuridão |\n| 5º | andar na água, nuvem fétida |\n| 7º | liberdade de movimento, localizar criatura |\n| 9º | praga de insetos, vidência |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 1,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/circle-of-the-land-arctic",
+       "srd51:feature/circle-of-the-land-coast",
+       "srd51:feature/circle-of-the-land-desert",
+       "srd51:feature/circle-of-the-land-forest",
+       "srd51:feature/circle-of-the-land-grassland",
+       "srd51:feature/circle-of-the-land-mountain",
+       "srd51:feature/circle-of-the-land-swamp"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b70d3b1894e1cb4c"
+  },
+  {
+   "id": "srd51:feature/circle-of-the-land-arctic",
+   "nome": "Ártico (tabela)",
+   "nomeOriginal": "Circle of the Land: Arctic",
+   "classificacao": "Druida · Círculo da Terra",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua conexão mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar por dia. Se você ganha acesso a uma magia que não aparece na lista de magias de druida, ela é, ainda assim, uma magia de druida para você.\n\n**Ártico (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imobilizar pessoa, crescer espinhos |\n| 5º | tempestade de granizo, lentidão |\n| 7º | liberdade de movimento, tempestade de gelo |\n| 9º | comunhão com a natureza, cone de frio |\n\n**Costa (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imagem espelhada, passo nebuloso |\n| 5º | respirar na água, andar na água |\n| 7º | controlar água, liberdade de movimento |\n| 9º | conjurar elemental, vidência |\n\n**Deserto (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | nublar, silêncio |\n| 5º | criar alimentos, proteção contra energia |\n| 7º | definhar, terreno alucinatório |\n| 9º | praga de insetos, muralha de pedra |\n\n**Floresta (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | pele de árvore, patas de aranha |\n| 5º | convocar relâmpago, crescimento vegetal |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | comunhão com a natureza, caminhar em árvores |\n\n**Pradaria (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | invisibilidade, passos sem pegadas |\n| 5º | luz do dia, velocidade |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | sonho, praga de insetos |\n\n**Montanha (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | patas de aranha, crescer espinhos |\n| 5º | relâmpago, fundir-se à pedra |\n| 7º | moldar pedra, pele de pedra |\n| 9º | passa-parede, muralha de pedra |\n\n**Pântano (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | flecha ácida, escuridão |\n| 5º | andar na água, nuvem fétida |\n| 7º | liberdade de movimento, localizar criatura |\n| 9º | praga de insetos, vidência |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/hold-person",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/spike-growth",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/sleet-storm",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/slow",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/freedom-of-movement",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/ice-storm",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/commune-with-nature",
+      "minLevel": 9
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/cone-of-cold",
+      "minLevel": 9
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b70d3b1894e1cb4c"
+  },
+  {
+   "id": "srd51:feature/circle-of-the-land-coast",
+   "nome": "Costa (tabela)",
+   "nomeOriginal": "Circle of the Land: Coast",
+   "classificacao": "Druida · Círculo da Terra",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua conexão mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar por dia. Se você ganha acesso a uma magia que não aparece na lista de magias de druida, ela é, ainda assim, uma magia de druida para você.\n\n**Ártico (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imobilizar pessoa, crescer espinhos |\n| 5º | tempestade de granizo, lentidão |\n| 7º | liberdade de movimento, tempestade de gelo |\n| 9º | comunhão com a natureza, cone de frio |\n\n**Costa (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imagem espelhada, passo nebuloso |\n| 5º | respirar na água, andar na água |\n| 7º | controlar água, liberdade de movimento |\n| 9º | conjurar elemental, vidência |\n\n**Deserto (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | nublar, silêncio |\n| 5º | criar alimentos, proteção contra energia |\n| 7º | definhar, terreno alucinatório |\n| 9º | praga de insetos, muralha de pedra |\n\n**Floresta (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | pele de árvore, patas de aranha |\n| 5º | convocar relâmpago, crescimento vegetal |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | comunhão com a natureza, caminhar em árvores |\n\n**Pradaria (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | invisibilidade, passos sem pegadas |\n| 5º | luz do dia, velocidade |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | sonho, praga de insetos |\n\n**Montanha (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | patas de aranha, crescer espinhos |\n| 5º | relâmpago, fundir-se à pedra |\n| 7º | moldar pedra, pele de pedra |\n| 9º | passa-parede, muralha de pedra |\n\n**Pântano (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | flecha ácida, escuridão |\n| 5º | andar na água, nuvem fétida |\n| 7º | liberdade de movimento, localizar criatura |\n| 9º | praga de insetos, vidência |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/mirror-image",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/misty-step",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/water-breathing",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/water-walk",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/control-water",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/freedom-of-movement",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/conjure-elemental",
+      "minLevel": 9
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/scrying",
+      "minLevel": 9
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b70d3b1894e1cb4c"
+  },
+  {
+   "id": "srd51:feature/circle-of-the-land-desert",
+   "nome": "Deserto (tabela)",
+   "nomeOriginal": "Circle of the Land: Desert",
+   "classificacao": "Druida · Círculo da Terra",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua conexão mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar por dia. Se você ganha acesso a uma magia que não aparece na lista de magias de druida, ela é, ainda assim, uma magia de druida para você.\n\n**Ártico (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imobilizar pessoa, crescer espinhos |\n| 5º | tempestade de granizo, lentidão |\n| 7º | liberdade de movimento, tempestade de gelo |\n| 9º | comunhão com a natureza, cone de frio |\n\n**Costa (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imagem espelhada, passo nebuloso |\n| 5º | respirar na água, andar na água |\n| 7º | controlar água, liberdade de movimento |\n| 9º | conjurar elemental, vidência |\n\n**Deserto (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | nublar, silêncio |\n| 5º | criar alimentos, proteção contra energia |\n| 7º | definhar, terreno alucinatório |\n| 9º | praga de insetos, muralha de pedra |\n\n**Floresta (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | pele de árvore, patas de aranha |\n| 5º | convocar relâmpago, crescimento vegetal |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | comunhão com a natureza, caminhar em árvores |\n\n**Pradaria (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | invisibilidade, passos sem pegadas |\n| 5º | luz do dia, velocidade |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | sonho, praga de insetos |\n\n**Montanha (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | patas de aranha, crescer espinhos |\n| 5º | relâmpago, fundir-se à pedra |\n| 7º | moldar pedra, pele de pedra |\n| 9º | passa-parede, muralha de pedra |\n\n**Pântano (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | flecha ácida, escuridão |\n| 5º | andar na água, nuvem fétida |\n| 7º | liberdade de movimento, localizar criatura |\n| 9º | praga de insetos, vidência |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/blur",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/silence",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/create-food-and-water",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/protection-from-energy",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/blight",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/hallucinatory-terrain",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/insect-plague",
+      "minLevel": 9
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/wall-of-stone",
+      "minLevel": 9
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b70d3b1894e1cb4c"
+  },
+  {
+   "id": "srd51:feature/circle-of-the-land-forest",
+   "nome": "Floresta (tabela)",
+   "nomeOriginal": "Circle of the Land: Forest",
+   "classificacao": "Druida · Círculo da Terra",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua conexão mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar por dia. Se você ganha acesso a uma magia que não aparece na lista de magias de druida, ela é, ainda assim, uma magia de druida para você.\n\n**Ártico (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imobilizar pessoa, crescer espinhos |\n| 5º | tempestade de granizo, lentidão |\n| 7º | liberdade de movimento, tempestade de gelo |\n| 9º | comunhão com a natureza, cone de frio |\n\n**Costa (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imagem espelhada, passo nebuloso |\n| 5º | respirar na água, andar na água |\n| 7º | controlar água, liberdade de movimento |\n| 9º | conjurar elemental, vidência |\n\n**Deserto (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | nublar, silêncio |\n| 5º | criar alimentos, proteção contra energia |\n| 7º | definhar, terreno alucinatório |\n| 9º | praga de insetos, muralha de pedra |\n\n**Floresta (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | pele de árvore, patas de aranha |\n| 5º | convocar relâmpago, crescimento vegetal |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | comunhão com a natureza, caminhar em árvores |\n\n**Pradaria (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | invisibilidade, passos sem pegadas |\n| 5º | luz do dia, velocidade |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | sonho, praga de insetos |\n\n**Montanha (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | patas de aranha, crescer espinhos |\n| 5º | relâmpago, fundir-se à pedra |\n| 7º | moldar pedra, pele de pedra |\n| 9º | passa-parede, muralha de pedra |\n\n**Pântano (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | flecha ácida, escuridão |\n| 5º | andar na água, nuvem fétida |\n| 7º | liberdade de movimento, localizar criatura |\n| 9º | praga de insetos, vidência |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/barkskin",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/spider-climb",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/call-lightning",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/plant-growth",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/divination",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/freedom-of-movement",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/commune-with-nature",
+      "minLevel": 9
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/tree-stride",
+      "minLevel": 9
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b70d3b1894e1cb4c"
+  },
+  {
+   "id": "srd51:feature/circle-of-the-land-grassland",
+   "nome": "Pradaria (tabela)",
+   "nomeOriginal": "Circle of the Land: Grassland",
+   "classificacao": "Druida · Círculo da Terra",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua conexão mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar por dia. Se você ganha acesso a uma magia que não aparece na lista de magias de druida, ela é, ainda assim, uma magia de druida para você.\n\n**Ártico (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imobilizar pessoa, crescer espinhos |\n| 5º | tempestade de granizo, lentidão |\n| 7º | liberdade de movimento, tempestade de gelo |\n| 9º | comunhão com a natureza, cone de frio |\n\n**Costa (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imagem espelhada, passo nebuloso |\n| 5º | respirar na água, andar na água |\n| 7º | controlar água, liberdade de movimento |\n| 9º | conjurar elemental, vidência |\n\n**Deserto (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | nublar, silêncio |\n| 5º | criar alimentos, proteção contra energia |\n| 7º | definhar, terreno alucinatório |\n| 9º | praga de insetos, muralha de pedra |\n\n**Floresta (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | pele de árvore, patas de aranha |\n| 5º | convocar relâmpago, crescimento vegetal |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | comunhão com a natureza, caminhar em árvores |\n\n**Pradaria (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | invisibilidade, passos sem pegadas |\n| 5º | luz do dia, velocidade |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | sonho, praga de insetos |\n\n**Montanha (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | patas de aranha, crescer espinhos |\n| 5º | relâmpago, fundir-se à pedra |\n| 7º | moldar pedra, pele de pedra |\n| 9º | passa-parede, muralha de pedra |\n\n**Pântano (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | flecha ácida, escuridão |\n| 5º | andar na água, nuvem fétida |\n| 7º | liberdade de movimento, localizar criatura |\n| 9º | praga de insetos, vidência |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/invisibility",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/pass-without-trace",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/daylight",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/haste",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/divination",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/freedom-of-movement",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/dream",
+      "minLevel": 9
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/insect-plague",
+      "minLevel": 9
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b70d3b1894e1cb4c"
+  }
+ ]
+}

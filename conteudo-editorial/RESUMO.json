@@ -1,0 +1,69 @@
+{
+ "commit": "8c58fcc",
+ "categorias": [
+  {
+   "categoria": "criaturas",
+   "total": 323,
+   "concluido": 30,
+   "incompleto": 2,
+   "sem-conteudo": 291,
+   "revisar": 0
+  },
+  {
+   "categoria": "itens",
+   "total": 581,
+   "concluido": 498,
+   "incompleto": 0,
+   "sem-conteudo": 83,
+   "revisar": 0
+  },
+  {
+   "categoria": "magias",
+   "total": 319,
+   "concluido": 319,
+   "incompleto": 0,
+   "sem-conteudo": 0,
+   "revisar": 0
+  },
+  {
+   "categoria": "racas",
+   "total": 51,
+   "concluido": 28,
+   "incompleto": 0,
+   "sem-conteudo": 23,
+   "revisar": 0
+  },
+  {
+   "categoria": "classes",
+   "total": 24,
+   "concluido": 0,
+   "incompleto": 12,
+   "sem-conteudo": 12,
+   "revisar": 0
+  },
+  {
+   "categoria": "origens",
+   "total": 14,
+   "concluido": 0,
+   "incompleto": 0,
+   "sem-conteudo": 14,
+   "revisar": 0
+  },
+  {
+   "categoria": "habilidades",
+   "total": 407,
+   "concluido": 407,
+   "incompleto": 0,
+   "sem-conteudo": 0,
+   "revisar": 0
+  },
+  {
+   "categoria": "regras",
+   "total": 15,
+   "concluido": 15,
+   "incompleto": 0,
+   "sem-conteudo": 0,
+   "revisar": 0
+  }
+ ]
+}

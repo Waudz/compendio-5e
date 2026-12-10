@@ -1,0 +1,202 @@
+{
+ "categoria": "regras",
+ "commit": "8c58fcc",
+ "lote": 1,
+ "registros": [
+  {
+   "id": "Cego",
+   "nome": "Cego",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A criatura não enxerga e falha automaticamente em testes de habilidade que exijam visão. Ataques contra ela têm vantagem, e os ataques dela têm desvantagem."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "6199a17d9556a96d"
+  },
+  {
+   "id": "Enfeitiçado",
+   "nome": "Enfeitiçado",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A criatura não pode atacar quem a enfeitiçou nem escolhê-lo como alvo de habilidades ou efeitos mágicos nocivos. Quem a enfeitiçou tem vantagem em testes de habilidade para interagir socialmente com ela."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "a7ab345f8d0814c3"
+  },
+  {
+   "id": "Surdo",
+   "nome": "Surdo",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A criatura não ouve e falha automaticamente em testes de habilidade que exijam audição."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "c9b99e180da681a4"
+  },
+  {
+   "id": "Amedrontado",
+   "nome": "Amedrontado",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A criatura tem desvantagem em testes de habilidade e jogadas de ataque enquanto a fonte do medo estiver na sua linha de visão. Ela não pode se aproximar voluntariamente da fonte do medo."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "3355461e33d68b58"
+  },
+  {
+   "id": "Agarrado",
+   "nome": "Agarrado",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "O deslocamento da criatura passa a 0 e não recebe bônus de deslocamento. A condição termina se quem agarra ficar incapacitado, ou se um efeito afastar a criatura agarrada do alcance de quem a agarra ou do efeito que a prende."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "a80753fa51b38ea4"
+  },
+  {
+   "id": "Incapacitado",
+   "nome": "Incapacitado",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A criatura não pode realizar ações nem reações."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "1d333d63a3707f6f"
+  },
+  {
+   "id": "Invisível",
+   "nome": "Invisível",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A criatura não pode ser vista sem magia ou um sentido especial; para se esconder, conta como totalmente obscurecida, mas pode ser localizada por ruídos ou rastros. Ataques contra ela têm desvantagem, e os ataques dela têm vantagem."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "70a6b37dfa8fd06d"
+  },
+  {
+   "id": "Paralisado",
+   "nome": "Paralisado",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A criatura está incapacitada e não pode se mover nem falar. Falha automaticamente em salvaguardas de Força e Destreza. Ataques contra ela têm vantagem, e um ataque que acerte é crítico se o atacante estiver a até 1,5 m."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "a22575afcf58e26f"
+  },
+  {
+   "id": "Petrificado",
+   "nome": "Petrificado",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A criatura e o que ela veste ou carrega de não mágico viram uma substância sólida inanimada, como pedra; o peso é multiplicado por dez e ela deixa de envelhecer. Fica incapacitada, não se move nem fala e não percebe o que acontece ao redor. Ataques contra ela têm vantagem. Falha automaticamente em salvaguardas de Força e Destreza. Tem resistência a todo dano e é imune a veneno e doença; um veneno ou doença já presente fica suspenso, sem ser neutralizado."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "47f29d979ffb04ff"
+  },
+  {
+   "id": "Envenenado",
+   "nome": "Envenenado",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A criatura tem desvantagem em jogadas de ataque e testes de habilidade."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "0e65052dd6b3250f"
+  },
+  {
+   "id": "Caído",
+   "nome": "Caído",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A criatura só pode se mover rastejando, a menos que se levante; levantar-se custa metade do deslocamento. Ela tem desvantagem em jogadas de ataque. Um ataque contra ela tem vantagem se o atacante estiver a até 1,5 m; caso contrário, tem desvantagem."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "43e2786fa41a5c97"
+  },
+  {
+   "id": "Contido",
+   "nome": "Contido",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "O deslocamento da criatura passa a 0 e não recebe bônus de deslocamento. Ataques contra ela têm vantagem, e os ataques dela têm desvantagem. Ela tem desvantagem em salvaguardas de Destreza."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "70cc1058b8693976"
+  },
+  {
+   "id": "Atordoado",
+   "nome": "Atordoado",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A criatura está incapacitada, não pode se mover e só fala de maneira hesitante. Falha automaticamente em salvaguardas de Força e Destreza. Ataques contra ela têm vantagem."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "c4134cfd251e2499"
+  },
+  {
+   "id": "Inconsciente",
+   "nome": "Inconsciente",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A criatura está incapacitada, não pode se mover nem falar e não percebe o que acontece ao redor. Larga o que estiver segurando e cai. Falha automaticamente em salvaguardas de Força e Destreza. Ataques contra ela têm vantagem, e um ataque que acerte é crítico se o atacante estiver a até 1,5 m."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "3ed247126da44d3a"
+  },
+  {
+   "id": "Exaustão",
+   "nome": "Exaustão",
+   "classificacao": "condição",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Os efeitos se acumulam por nível. 1: desvantagem em testes de habilidade. 2: deslocamento reduzido à metade. 3: desvantagem em jogadas de ataque e salvaguardas. 4: máximo de pontos de vida reduzido à metade. 5: deslocamento reduzido a 0. 6: morte. Terminar um descanso longo reduz a exaustão em 1 nível, desde que a criatura também tenha comido e bebido. Os efeitos terminam quando o nível baixa de 1."
+   },
+   "estado": "concluido",
+   "referencia": {},
+   "camposPendentes": [],
+   "base": "aee87170ba61fec8"
+  }
+ ]
+}

@@ -1,0 +1,340 @@
+{
+ "categoria": "origens",
+ "commit": "8c58fcc",
+ "lote": 1,
+ "registros": [
+  {
+   "id": "acolyte",
+   "nome": "Acólito",
+   "classificacao": "srd",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Sua comunidade religiosa oferece acolhimento e apoio básico a você e aos companheiros, respeitando a sua ligação com a fé.",
+    "caracteristica": "Abrigo dos Fiéis",
+    "pericias": [
+     "insight",
+     "religion"
+    ],
+    "idiomas": 2,
+    "ouro": 15
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "entertainer",
+   "nome": "Artista",
+   "classificacao": "compendio",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Você costuma obter alimentação e alojamento modestos ao se apresentar em locais que apreciam seu trabalho.",
+    "caracteristica": "Pela demanda popular",
+    "pericias": [
+     "acrobatics",
+     "performance"
+    ],
+    "idiomas": 0,
+    "ouro": 15
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "guild-artisan",
+   "nome": "Artesão de Guilda",
+   "classificacao": "compendio",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Sua guilda fornece contatos e apoio profissional. Os deveres e a contribuição à guilda continuam fazendo parte dessa relação.",
+    "caracteristica": "Membro de guilda",
+    "pericias": [
+     "insight",
+     "persuasion"
+    ],
+    "idiomas": 1,
+    "ouro": 15
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "charlatan",
+   "nome": "Charlatão",
+   "classificacao": "compendio",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Você mantém uma segunda identidade, com documentos e relações de apoio, e sabe produzir falsificações que sustentam seus golpes.",
+    "caracteristica": "Identidade falsa",
+    "pericias": [
+     "deception",
+     "sleight-of-hand"
+    ],
+    "idiomas": 0,
+    "ouro": 15
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "criminal",
+   "nome": "Criminoso",
+   "classificacao": "compendio",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Você dispõe de um contato confiável que pode transmitir mensagens e conectar você ao submundo local.",
+    "caracteristica": "Contato criminal",
+    "pericias": [
+     "deception",
+     "stealth"
+    ],
+    "idiomas": 0,
+    "ouro": 15
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "hermit",
+   "nome": "Eremita",
+   "classificacao": "compendio",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Seu isolamento revelou um conhecimento importante. Defina a descoberta e seus efeitos na história com o mestre.",
+    "caracteristica": "Descoberta",
+    "pericias": [
+     "medicine",
+     "religion"
+    ],
+    "idiomas": 1,
+    "ouro": 5
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "outlander",
+   "nome": "Forasteiro",
+   "classificacao": "compendio",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Você se orienta bem por mapas e terreno e consegue procurar alimento e água para o grupo onde o ambiente oferece esses recursos.",
+    "caracteristica": "Andarilho",
+    "pericias": [
+     "athletics",
+     "survival"
+    ],
+    "idiomas": 1,
+    "ouro": 10
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "folk-hero",
+   "nome": "Herói do Povo",
+   "classificacao": "compendio",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Pessoas comuns costumam oferecer abrigo e ajuda, inclusive para escondê-lo quando isso não as coloca em perigo imediato.",
+    "caracteristica": "Hospitalidade rústica",
+    "pericias": [
+     "animal-handling",
+     "survival"
+    ],
+    "idiomas": 0,
+    "ouro": 10
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "sailor",
+   "nome": "Marinheiro",
+   "classificacao": "compendio",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Seus contatos marítimos ajudam a conseguir passagem para você e seus companheiros, normalmente com trabalho a bordo.",
+    "caracteristica": "Passagem de navio",
+    "pericias": [
+     "athletics",
+     "perception"
+    ],
+    "idiomas": 0,
+    "ouro": 10
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "noble",
+   "nome": "Nobre",
+   "classificacao": "compendio",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Seu título abre portas na alta sociedade e facilita o acesso a pessoas de posição, conforme os costumes locais.",
+    "caracteristica": "Posição privilegiada",
+    "pericias": [
+     "history",
+     "persuasion"
+    ],
+    "idiomas": 1,
+    "ouro": 25
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "urchin",
+   "nome": "Órfão",
+   "classificacao": "compendio",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Você conhece atalhos urbanos e consegue guiar o grupo por deslocamentos fora de combate com mais rapidez.",
+    "caracteristica": "Segredos da cidade",
+    "pericias": [
+     "sleight-of-hand",
+     "stealth"
+    ],
+    "idiomas": 0,
+    "ouro": 10
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "sage",
+   "nome": "Sábio",
+   "classificacao": "compendio",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Quando não conhece uma informação, você normalmente sabe onde procurar ou quem pode saber a resposta.",
+    "caracteristica": "Pesquisador",
+    "pericias": [
+     "arcana",
+     "history"
+    ],
+    "idiomas": 2,
+    "ouro": 10
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "soldier",
+   "nome": "Soldado",
+   "classificacao": "compendio",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Sua antiga patente é reconhecida por aliados da organização militar e pode facilitar o uso de instalações e contatos.",
+    "caracteristica": "Patente militar",
+    "pericias": [
+     "athletics",
+     "intimidation"
+    ],
+    "idiomas": 0,
+    "ouro": 10
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "custom",
+   "nome": "Origem personalizada",
+   "classificacao": "personalizada",
+   "fonte": "Resumo próprio do Compêndio (não é o texto do livro)",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "resumo": "Escolha duas perícias e uma combinação de dois idiomas ou ferramentas; combine a característica com o mestre e escolha um pacote de equipamento.",
+    "caracteristica": "Característica combinada com o mestre",
+    "pericias": [],
+    "idiomas": 0,
+    "ouro": 0
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  }
+ ]
+}

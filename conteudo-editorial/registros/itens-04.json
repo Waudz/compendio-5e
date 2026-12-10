@@ -1,0 +1,4262 @@
+{
+ "categoria": "itens",
+ "commit": "8c58fcc",
+ "lote": 4,
+ "registros": [
+  {
+   "id": "rope-silk-50-feet",
+   "nome": "Corda de seda (15 m)",
+   "nomeOriginal": "Rope, silk (50 feet)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Tem 2 pontos de vida e pode ser rompida com teste de Força CD 17."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 10 po. Peso 2,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "2,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a0e25090616f4926"
+  },
+  {
+   "id": "rowboat",
+   "nome": "Bote a remo",
+   "nomeOriginal": "Rowboat",
+   "classificacao": "montaria-veiculo · waterborne-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Veículo aquático: 2,4 km/h. Com proficiência em veículos aquáticos, some o bônus de proficiência para controlá-lo em dificuldades. Usado em lagos e rios: a favor da corrente, some a velocidade dela; não rema contra corrente forte."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 50 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "50 po"
+     ],
+     [
+      "Velocidade",
+      "2,4 km/h"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "bb404375c3297d8f"
+  },
+  {
+   "id": "sack",
+   "nome": "Saco",
+   "nomeOriginal": "Sack",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Capacidade: 0,03 m³ ou 15 kg."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 pc. Peso 0,25 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 pc"
+     ],
+     [
+      "Peso",
+      "0,25 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "4074c15852818522"
+  },
+  {
+   "id": "saddle-exotic",
+   "nome": "Sela exótica",
+   "nomeOriginal": "Saddle, Exotic",
+   "classificacao": "montaria-veiculo · tack-harness-and-drawn-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Necessária para montar criaturas aquáticas ou voadoras."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 60 po. Peso 25 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "60 po"
+     ],
+     [
+      "Peso",
+      "25 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "c866e384f9f2f3b4"
+  },
+  {
+   "id": "saddle-military",
+   "nome": "Sela militar",
+   "nomeOriginal": "Saddle, Military",
+   "classificacao": "montaria-veiculo · tack-harness-and-drawn-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sela militar: vantagem em testes para permanecer montado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 20 po. Peso 15 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "20 po"
+     ],
+     [
+      "Peso",
+      "15 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0da61d525ac88292"
+  },
+  {
+   "id": "saddle-pack",
+   "nome": "Sela de carga",
+   "nomeOriginal": "Saddle, Pack",
+   "classificacao": "montaria-veiculo · tack-harness-and-drawn-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 5 po. Peso 7,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "7,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "saddle-riding",
+   "nome": "Sela de montaria",
+   "nomeOriginal": "Saddle, Riding",
+   "classificacao": "montaria-veiculo · tack-harness-and-drawn-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 10 po. Peso 12,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "12,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "saddlebags",
+   "nome": "Alforjes",
+   "nomeOriginal": "Saddlebags",
+   "classificacao": "montaria-veiculo · tack-harness-and-drawn-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 4 po. Peso 4 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "4 po"
+     ],
+     [
+      "Peso",
+      "4 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "sailing-ship",
+   "nome": "Veleiro",
+   "nomeOriginal": "Sailing ship",
+   "classificacao": "montaria-veiculo · waterborne-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Veículo aquático: 3,2 km/h. Com proficiência em veículos aquáticos, some o bônus de proficiência para controlá-lo em dificuldades."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 10000 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10000 po"
+     ],
+     [
+      "Velocidade",
+      "3,2 km/h"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "69523128c54dbea2"
+  },
+  {
+   "id": "scale-mail",
+   "nome": "Brunea",
+   "nomeOriginal": "Scale Mail",
+   "classificacao": "armadura · medium · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Armadura média: soma o modificador de Destreza (máximo +2) à CA base. Casaco e perneiras de couro cobertos de placas sobrepostas como escamas; inclui manoplas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Armadura. Armadura média, CA 14 + Des (máx. 2). Desvantagem em Furtividade. Custo 50 po. Peso 22,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Armadura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "50 po"
+     ],
+     [
+      "Peso",
+      "22,5 kg"
+     ],
+     [
+      "Classe de Armadura",
+      "14 + Des (máx. 2)"
+     ],
+     [
+      "Furtividade",
+      "Desvantagem"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "6d23f8e55dbd1027"
+  },
+  {
+   "id": "scale-merchants",
+   "nome": "Balança de mercador",
+   "nomeOriginal": "Scale, merchant's",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Balança com pratos e pesos de até 1 kg, para medir o peso exato de pequenos objetos e avaliar seu valor."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9553405860e810f4"
+  },
+  {
+   "id": "scarab-of-protection",
+   "nome": "Escaravelho de proteção",
+   "nomeOriginal": "Scarab of Protection",
+   "classificacao": "magico · neck · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Segurado por 1 rodada, revela uma inscrição. Portando-o: vantagem em salvaguardas contra magias. 12 cargas: ao falhar numa salvaguarda contra magia de necromancia ou efeito de morto-vivo, use a reação e gaste 1 para passar. Vira pó ao gastar a última."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "9075b90943c0b3d5"
+  },
+  {
+   "id": "scholars-pack",
+   "nome": "Pacote de Estudioso",
+   "nomeOriginal": "Scholar's Pack",
+   "classificacao": "pacote · equipment-packs · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Contém: mochila, livro de estudo, vidro de tinta, pena, 10 folhas de pergaminho, saquinho de areia e faca pequena."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pacote de equipamento. 7 tipos de item. Custo 40 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pacote de equipamento"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "40 po"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "b8f3a71cfc05d736"
+  },
+  {
+   "id": "scimitar",
+   "nome": "Cimitarra",
+   "nomeOriginal": "Scimitar",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d6 cortante. Propriedades: acuidade, leve. Custo 25 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "25 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d6 cortante"
+     ],
+     [
+      "Propriedades",
+      "acuidade, leve"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "scimitar-of-speed",
+   "nome": "Cimitarra de velocidade",
+   "nomeOriginal": "Scimitar of Speed",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "+2 nas jogadas de ataque e de dano; pode atacar com ela uma vez como ação bônus em cada turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "122a53e946a98ab1"
+  },
+  {
+   "id": "sealing-wax",
+   "nome": "Lacre",
+   "nomeOriginal": "Sealing wax",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 pp. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 pp"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "shawm",
+   "nome": "Charamela",
+   "nomeOriginal": "Shawm",
+   "classificacao": "ferramenta · musical-instrument · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instrumento musical. Com proficiência, some o bônus de proficiência aos testes para tocá-lo; um bardo pode usá-lo como foco de conjuração. Cada instrumento exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 2 po. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 po"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "47d70de72438965b"
+  },
+  {
+   "id": "shield",
+   "nome": "Escudo",
+   "nomeOriginal": "Shield",
+   "classificacao": "escudo · shield · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Feito de madeira ou metal, carregado em uma mão. Aumenta a CA em 2. Só se beneficia de um escudo por vez."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Escudo. +2 de CA. Custo 10 po. Peso 3 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Escudo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "3 kg"
+     ],
+     [
+      "Classe de Armadura",
+      "+2"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "edb2d5f4094890ba"
+  },
+  {
+   "id": "shield-1",
+   "nome": "Escudo, +1",
+   "nomeOriginal": "Shield, +1",
+   "classificacao": "magico · shield · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Empunhando o escudo, +1 na CA, além do bônus normal do escudo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9ec3a8af1130317d"
+  },
+  {
+   "id": "shield-2",
+   "nome": "Escudo, +2",
+   "nomeOriginal": "Shield, +2",
+   "classificacao": "magico · shield · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Empunhando o escudo, +2 na CA, além do bônus normal do escudo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "f64bac5c40155406"
+  },
+  {
+   "id": "shield-3",
+   "nome": "Escudo, +3",
+   "nomeOriginal": "Shield, +3",
+   "classificacao": "magico · shield · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Empunhando o escudo, +3 na CA, além do bônus normal do escudo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "130ac3298832e6cf"
+  },
+  {
+   "id": "shield-of-missile-attraction",
+   "nome": "Escudo de atração de projéteis",
+   "nomeOriginal": "Shield of Missile Attraction",
+   "classificacao": "magico · shield · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Empunhando-o, resistência a dano de ataques com arma à distância."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "2d51770797babc77"
+  },
+  {
+   "id": "shortbow",
+   "nome": "Arco curto",
+   "nomeOriginal": "Shortbow",
+   "classificacao": "arma · simple-ranged · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma simples à distância. Dano 1d6 perfurante. Propriedades: munição, duas mãos. Custo 25 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "25 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Simples, à distância"
+     ],
+     [
+      "Dano",
+      "1d6 perfurante"
+     ],
+     [
+      "Propriedades",
+      "munição, duas mãos"
+     ],
+     [
+      "Alcance",
+      "24 m / 96 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "shortsword",
+   "nome": "Espada curta",
+   "nomeOriginal": "Shortsword",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d6 perfurante. Propriedades: acuidade, leve, arma de monge. Custo 10 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d6 perfurante"
+     ],
+     [
+      "Propriedades",
+      "acuidade, leve, arma de monge"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "shovel",
+   "nome": "Pá",
+   "nomeOriginal": "Shovel",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 po. Peso 2,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 po"
+     ],
+     [
+      "Peso",
+      "2,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "sickle",
+   "nome": "Foice curta",
+   "nomeOriginal": "Sickle",
+   "classificacao": "arma · simple-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma simples corpo a corpo. Dano 1d4 cortante. Propriedades: leve, arma de monge. Custo 1 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Simples, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d4 cortante"
+     ],
+     [
+      "Propriedades",
+      "leve, arma de monge"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "signal-whistle",
+   "nome": "Apito de sinalização",
+   "nomeOriginal": "Signal whistle",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 pc. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 pc"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "signet-ring",
+   "nome": "Anel de sinete",
+   "nomeOriginal": "Signet ring",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 po. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "sled",
+   "nome": "Trenó",
+   "nomeOriginal": "Sled",
+   "classificacao": "montaria-veiculo · tack-harness-and-drawn-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Veículo puxado: o animal move até cinco vezes sua capacidade de carga, incluindo o veículo; vários animais somam capacidades."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 20 po. Peso 150 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "20 po"
+     ],
+     [
+      "Peso",
+      "150 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "17675607c7b5aaab"
+  },
+  {
+   "id": "sling",
+   "nome": "Funda",
+   "nomeOriginal": "Sling",
+   "classificacao": "arma · simple-ranged · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma simples à distância. Dano 1d4 contundente. Propriedades: munição. Custo 1 pp. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 pp"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Simples, à distância"
+     ],
+     [
+      "Dano",
+      "1d4 contundente"
+     ],
+     [
+      "Propriedades",
+      "munição"
+     ],
+     [
+      "Alcance",
+      "9 m / 36 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "sling-bullet",
+   "nome": "Bala de funda (20)",
+   "nomeOriginal": "Sling bullet (20)",
+   "classificacao": "municao · ammunition · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Munição. Custo 4 pc. Peso 0,75 kg. Vendido em lotes de 20.",
+    "fatos": [
+     [
+      "Categoria",
+      "Munição"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "4 pc"
+     ],
+     [
+      "Peso",
+      "0,75 kg"
+     ],
+     [
+      "Lote",
+      "20 unidades"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "slippers-of-spider-climbing",
+   "nome": "Chinelos de escalada de aranha",
+   "nomeOriginal": "Slippers of Spider Climbing",
+   "classificacao": "magico · feet · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Move-se por superfícies verticais e tetos com as mãos livres, com deslocamento de escalada igual ao de caminhada. Não funciona em superfícies escorregadias (gelo, óleo)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "a415808e817eade8"
+  },
+  {
+   "id": "small-knife",
+   "nome": "Faca Pequena",
+   "nomeOriginal": "Small knife",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "smiths-tools",
+   "nome": "Ferramentas de ferreiro",
+   "nomeOriginal": "Smith's Tools",
+   "classificacao": "ferramenta · artisans-tools · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ferramentas de artesão de um ofício. Com proficiência, some o bônus de proficiência aos testes de habilidade que usem as ferramentas no ofício. Cada tipo exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 20 po. Peso 4 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "20 po"
+     ],
+     [
+      "Peso",
+      "4 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0ecff39e4534f052"
+  },
+  {
+   "id": "soap",
+   "nome": "Sabão",
+   "nomeOriginal": "Soap",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 pc. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 pc"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "sovereign-glue",
+   "nome": "Cola soberana",
+   "nomeOriginal": "Sovereign Glue",
+   "classificacao": "magico · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Substância leitosa que cola permanentemente dois objetos; guardada em pote forrado com óleo escorregadio; recipiente achado com 1d6+1 doses de 30 ml, cada uma cobrindo 30 × 30 cm. Seca em 1 minuto. Só se desfaz com solvente universal, óleo da forma etérea ou desejo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "33eac55c72a803ee"
+  },
+  {
+   "id": "spear",
+   "nome": "Lança",
+   "nomeOriginal": "Spear",
+   "classificacao": "arma · simple-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma simples corpo a corpo. Dano 1d6 perfurante. 1d8 com duas mãos. Propriedades: arremesso, versátil, arma de monge. Custo 1 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Simples, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d6 perfurante (1d8 com duas mãos)"
+     ],
+     [
+      "Propriedades",
+      "arremesso, versátil, arma de monge"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ],
+     [
+      "Arremesso",
+      "6 m / 18 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "spell-scroll-1st",
+   "nome": "Pergaminho de magia (1º círculo)",
+   "nomeOriginal": "Spell Scroll (1st)",
+   "classificacao": "pergaminho · common",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Magia de 1º círculo. CD da salvaguarda 13, bônus de ataque +5."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pergaminho. Raridade comum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pergaminho"
+     ],
+     [
+      "Raridade",
+      "comum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "97e38743850aa755"
+  },
+  {
+   "id": "spell-scroll-2nd",
+   "nome": "Pergaminho de magia (2º círculo)",
+   "nomeOriginal": "Spell Scroll (2nd)",
+   "classificacao": "pergaminho · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Magia de 2º círculo. CD da salvaguarda 13, bônus de ataque +5."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pergaminho. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pergaminho"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "8873f65e9f7ec05a"
+  },
+  {
+   "id": "spell-scroll-3rd",
+   "nome": "Pergaminho de magia (3º círculo)",
+   "nomeOriginal": "Spell Scroll (3rd)",
+   "classificacao": "pergaminho · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Magia de 3º círculo. CD da salvaguarda 15, bônus de ataque +7."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pergaminho. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pergaminho"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "44a55d792d14aad3"
+  },
+  {
+   "id": "spell-scroll-4th",
+   "nome": "Pergaminho de magia (4º círculo)",
+   "nomeOriginal": "Spell Scroll (4th)",
+   "classificacao": "pergaminho · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Magia de 4º círculo. CD da salvaguarda 15, bônus de ataque +7."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pergaminho. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pergaminho"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a67c5a0c429f1b20"
+  },
+  {
+   "id": "spell-scroll-5th",
+   "nome": "Pergaminho de magia (5º círculo)",
+   "nomeOriginal": "Spell Scroll (5th)",
+   "classificacao": "pergaminho · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Magia de 5º círculo. CD da salvaguarda 17, bônus de ataque +9."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pergaminho. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pergaminho"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9ab6aeafa70842a9"
+  },
+  {
+   "id": "spell-scroll-6th",
+   "nome": "Pergaminho de magia (6º círculo)",
+   "nomeOriginal": "Spell Scroll (6th)",
+   "classificacao": "pergaminho · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Magia de 6º círculo. CD da salvaguarda 17, bônus de ataque +9."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pergaminho. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pergaminho"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "4eb338faa53ba3ce"
+  },
+  {
+   "id": "spell-scroll-7th",
+   "nome": "Pergaminho de magia (7º círculo)",
+   "nomeOriginal": "Spell Scroll (7th)",
+   "classificacao": "pergaminho · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Magia de 7º círculo. CD da salvaguarda 18, bônus de ataque +10."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pergaminho. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pergaminho"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "7aa00f1cd41d7290"
+  },
+  {
+   "id": "spell-scroll-8th",
+   "nome": "Pergaminho de magia (8º círculo)",
+   "nomeOriginal": "Spell Scroll (8th)",
+   "classificacao": "pergaminho · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Magia de 8º círculo. CD da salvaguarda 18, bônus de ataque +10."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pergaminho. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pergaminho"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "e7efbe5f4646af07"
+  },
+  {
+   "id": "spell-scroll-9th",
+   "nome": "Pergaminho de magia (9º círculo)",
+   "nomeOriginal": "Spell Scroll (9th)",
+   "classificacao": "pergaminho · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Magia de 9º círculo. CD da salvaguarda 19, bônus de ataque +11."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pergaminho. Raridade lendário.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pergaminho"
+     ],
+     [
+      "Raridade",
+      "lendário"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "db0c25d4b18a985a"
+  },
+  {
+   "id": "spell-scroll-cantrip",
+   "nome": "Pergaminho de magia (truque)",
+   "nomeOriginal": "Spell Scroll (Cantrip)",
+   "classificacao": "pergaminho · common",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Truque. CD da salvaguarda 13, bônus de ataque +5."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pergaminho. Raridade comum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pergaminho"
+     ],
+     [
+      "Raridade",
+      "comum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "ae327203ca20f5bb"
+  },
+  {
+   "id": "spellbook",
+   "nome": "Grimório",
+   "nomeOriginal": "Spellbook",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Essencial aos magos: tomo encadernado em couro com 100 folhas de velino em branco para registrar magias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 50 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "50 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "24cf4bb15dd2f5f3"
+  },
+  {
+   "id": "spellguard-shield",
+   "nome": "Escudo protetor contra magia",
+   "nomeOriginal": "Spellguard Shield",
+   "classificacao": "magico · shield · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Empunhando-o, vantagem em salvaguardas contra magias e efeitos mágicos, e ataques com magia contra você têm desvantagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "c1a431049c40c14a"
+  },
+  {
+   "id": "sphere-of-annihilation",
+   "nome": "Esfera de aniquilação",
+   "nomeOriginal": "Sphere of Annihilation",
+   "classificacao": "magico · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Esfera negra de 60 cm que oblitera toda matéria que a atravessa (artefatos passam ilesos, salvo se vulneráveis); o que a toca sem ser engolido sofre 4d10 de dano de energia. Fica parada até ser controlada: a até 18 m, use uma ação para Inteligência (Arcanismo) CD 25: sucesso, levita numa direção até 1,5 m × modificador de Inteligência (mínimo 1,5 m); falha, avança 3 m na sua direção. Criatura cujo espaço ela invada faz salvaguarda de Destreza CD 13 ou sofre 4d10. Controlada por outro, dispute Inteligência (Arcanismo). Em contato com portal planar ou espaço extradimensional (d100): 01–50 é destruída; 51–85 passa para lá; 86–00 uma fenda leva ela e tudo a até 54 m a um plano aleatório."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "ed3bdb42b6149c36"
+  },
+  {
+   "id": "spike-iron",
+   "nome": "Espeto de ferro",
+   "nomeOriginal": "Spike, iron",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 pp. Peso 2,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 pp"
+     ],
+     [
+      "Peso",
+      "2,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "splint-armor",
+   "nome": "Armadura de talas",
+   "nomeOriginal": "Splint Armor",
+   "classificacao": "armadura · heavy · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Armadura pesada: não soma Destreza à CA (nem penaliza Destreza negativa). Tiras verticais de metal rebitadas em couro sobre acolchoado, com malha nas juntas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Armadura. Armadura pesada, CA 17. Força mínima 15. Desvantagem em Furtividade. Custo 200 po. Peso 30 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Armadura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "200 po"
+     ],
+     [
+      "Peso",
+      "30 kg"
+     ],
+     [
+      "Classe de Armadura",
+      "17"
+     ],
+     [
+      "Força mínima",
+      "15"
+     ],
+     [
+      "Furtividade",
+      "Desvantagem"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "e8f00db85f104e02"
+  },
+  {
+   "id": "sprig-of-mistletoe",
+   "nome": "Ramo de visco",
+   "nomeOriginal": "Sprig of mistletoe",
+   "classificacao": "foco · druidic-foci · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Foco druídico: um druida pode usá-lo como foco de conjuração."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Foco de conjuração. Custo 1 po. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Foco de conjuração"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "eda313bbba1f4149"
+  },
+  {
+   "id": "spyglass",
+   "nome": "Luneta",
+   "nomeOriginal": "Spyglass",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Objetos vistos são ampliados ao dobro do tamanho."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1000 po. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1000 po"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "8187cf1c5bb9c10e"
+  },
+  {
+   "id": "stabling-1-day",
+   "nome": "Estábulo (1 dia)",
+   "nomeOriginal": "Stabling (1 day)",
+   "classificacao": "montaria-veiculo · tack-harness-and-drawn-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 5 pp. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 pp"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "staff",
+   "nome": "Cajado",
+   "nomeOriginal": "Staff",
+   "classificacao": "foco · arcane-foci · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Foco arcano (cajado especialmente construído): feiticeiros, bruxos e magos podem usá-lo como foco de conjuração."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Foco de conjuração. Custo 5 po. Peso 2 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Foco de conjuração"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "2 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "69d06a8f350fde41"
+  },
+  {
+   "id": "staff-of-charming",
+   "nome": "Cajado de encantamento",
+   "nomeOriginal": "Staff of Charming",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por bardo, clérigo, druida, feiticeiro, bruxo ou mago. 10 cargas. Com uma ação, gaste 1 para conjurar enfeitiçar pessoa, comando ou compreender idiomas (sua CD). Serve como bordão mágico. Se falhar numa salvaguarda contra encantamento que mire só você, pode passar (uma vez até o próximo amanhecer). Ao passar numa dessas, use a reação e 1 carga para devolver a magia ao conjurador. Recupera 1d8+2 no amanhecer; ao gastar a última, d20: no 1, vira bordão comum."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "e4a2aa3e5e8896ec"
+  },
+  {
+   "id": "staff-of-fire",
+   "nome": "Cajado de fogo",
+   "nomeOriginal": "Staff of Fire",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por druida, feiticeiro, bruxo ou mago. Resistência a dano de fogo. 10 cargas; com uma ação, conjure (sua CD): mãos flamejantes (1 carga), bola de fogo (3) ou muralha de fogo (4). Recupera 1d6+4 no amanhecer; ao gastar a última, d20: no 1, é destruído."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "65ed738dbf935fdf"
+  },
+  {
+   "id": "staff-of-frost",
+   "nome": "Cajado de gelo",
+   "nomeOriginal": "Staff of Frost",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por druida, feiticeiro, bruxo ou mago. Resistência a dano de frio. 10 cargas; com uma ação, conjure (sua CD): cone de frio (5 cargas), nuvem de névoa (1), tempestade de gelo (4) ou muralha de gelo (4). Recupera 1d6+4 no amanhecer; ao gastar a última, d20: no 1, vira água e é destruído."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "871f177e23ad7054"
+  },
+  {
+   "id": "staff-of-healing",
+   "nome": "Cajado de cura",
+   "nomeOriginal": "Staff of Healing",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por bardo, clérigo ou druida. 10 cargas; com uma ação, conjure (sua CD e modificador): curar ferimentos (1 carga por círculo, até 4º), restauração menor (2) ou curar ferimentos em massa (5). Recupera 1d6+4 no amanhecer; ao gastar a última, d20: no 1, some para sempre num clarão."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "7e7b9fd3ecf1a985"
+  },
+  {
+   "id": "staff-of-power",
+   "nome": "Cajado de poder",
+   "nomeOriginal": "Staff of Power",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por feiticeiro, bruxo ou mago. Bordão mágico +2; empunhando, +2 na CA, salvaguardas e ataques com magia. 20 cargas (recupera 2d8+4 no amanhecer; ao gastar a última, d20: no 1, mantém só o +2 de bordão; no 20, recupera 1d8+2)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "0ac71db05e64b9d2"
+  },
+  {
+   "id": "staff-of-striking",
+   "nome": "Cajado de golpear",
+   "nomeOriginal": "Staff of Striking",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Bordão mágico +3. 10 cargas: num acerto corpo a corpo, gaste até 3, cada uma +1d6 de dano de energia. Recupera 1d6+4 no amanhecer; ao gastar a última, d20: no 1, vira bordão comum."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "071ed3e97f4a9449"
+  },
+  {
+   "id": "staff-of-swarming-insects",
+   "nome": "Cajado de enxame de insetos",
+   "nomeOriginal": "Staff of Swarming Insects",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por bardo, clérigo, druida, feiticeiro, bruxo ou mago. 10 cargas (recupera 1d6+4 no amanhecer; ao gastar a última, d20: no 1, um enxame o destrói)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "324fbb67fa17a1a3"
+  },
+  {
+   "id": "staff-of-the-magi",
+   "nome": "Cajado dos magos",
+   "nomeOriginal": "Staff of the Magi",
+   "classificacao": "magico · oneHand · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por feiticeiro, bruxo ou mago. Bordão mágico +2; +2 em ataques com magia. 50 cargas (recupera 4d6+2 no amanhecer; ao gastar a última, d20: no 20, recupera 1d12+1)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "a55d0b551215340f"
+  },
+  {
+   "id": "staff-of-the-python",
+   "nome": "Cajado da pitão",
+   "nomeOriginal": "Staff of the Python",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por clérigo, druida ou bruxo. Com uma ação e a palavra de comando, jogue-o a até 3 m: vira uma cobra constritora gigante sob seu controle, com iniciativa própria; ação bônus com a palavra o traz de volta. No seu turno, comande-a mentalmente a até 18 m (não incapacitado). A 0 PV morre, volta a cajado e se estilhaça; voltando antes, recupera todos os PV."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "77318df93bbbacff"
+  },
+  {
+   "id": "staff-of-the-woodlands",
+   "nome": "Cajado das florestas",
+   "nomeOriginal": "Staff of the Woodlands",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por druida. Bordão mágico +2; +2 em ataques com magia. 10 cargas (recupera 1d6+4 no amanhecer; ao gastar a última, d20: no 1, vira bordão comum)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "4b00f534f0a812f4"
+  },
+  {
+   "id": "staff-of-thunder-and-lightning",
+   "nome": "Cajado de trovão e relâmpago",
+   "nomeOriginal": "Staff of Thunder and Lightning",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Bordão mágico +2. Cada propriedade só volta no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "ad1f9a71d12ae03d"
+  },
+  {
+   "id": "staff-of-withering",
+   "nome": "Cajado de definhamento",
+   "nomeOriginal": "Staff of Withering",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por clérigo, druida ou bruxo. 3 cargas (recupera 1d3 no amanhecer). Bordão mágico; num acerto, gaste 1 carga para +2d10 necrótico, e o alvo faz salvaguarda de Constituição CD 15 ou tem desvantagem por 1 hora em testes e salvaguardas de Força ou Constituição."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "e0d55b5fa1b99079"
+  },
+  {
+   "id": "stone-of-controlling-earth-elementals",
+   "nome": "Pedra de controle dos elementais da terra",
+   "nomeOriginal": "Stone of Controlling Earth Elementals",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com a pedra (2,5 kg) tocando o chão, use uma ação e a palavra de comando para invocar um elemental da terra, como em conjurar elemental. Só no próximo amanhecer de novo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "42eb64a67d56446e"
+  },
+  {
+   "id": "stone-of-good-luck-luckstone",
+   "nome": "Pedra da boa sorte",
+   "nomeOriginal": "Stone of Good Luck (Luckstone)",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Portando a ágata polida, +1 em testes de habilidade e salvaguardas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "198144e4d647756c"
+  },
+  {
+   "id": "string-10-feet",
+   "nome": "Barbante (3 m)",
+   "nomeOriginal": "String (10 feet)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "studded-leather-armor",
+   "nome": "Couro batido",
+   "nomeOriginal": "Studded Leather Armor",
+   "classificacao": "armadura · light · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Armadura leve: soma o modificador de Destreza à CA base. Couro resistente e flexível reforçado com rebites ou cravos próximos."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Armadura. Armadura leve, CA 12 + Des. Custo 45 po. Peso 6,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Armadura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "45 po"
+     ],
+     [
+      "Peso",
+      "6,5 kg"
+     ],
+     [
+      "Classe de Armadura",
+      "12 + Des"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "1db0323e0564d6e2"
+  },
+  {
+   "id": "sun-blade",
+   "nome": "Lâmina solar",
+   "nomeOriginal": "Sun Blade",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cabo de espada longa. Segurando-o, use ação bônus para criar ou recolher uma lâmina de pura radiância. Com a lâmina: propriedade acuidade; proficiência com espada curta ou longa vale; +2 no ataque e no dano; dano radiante em vez de cortante; +1d8 radiante contra mortos-vivos. Emite luz solar plena em 4,5 m e penumbra por mais 4,5 m; com uma ação, aumente ou reduza cada raio em 1,5 m (entre 3 e 9 m)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "c4cb6a02c95a8d7c"
+  },
+  {
+   "id": "sword-of-life-stealing",
+   "nome": "Espada de roubo de vida",
+   "nomeOriginal": "Sword of Life Stealing",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Num 20 no ataque contra criatura que não seja constructo nem morto-vivo, +3d6 de dano necrótico, e você ganha pontos de vida temporários iguais a esse dano."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "f27856ffafe09d19"
+  },
+  {
+   "id": "sword-of-sharpness",
+   "nome": "Espada afiada",
+   "nomeOriginal": "Sword of Sharpness",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Arma que cause dano cortante. Contra objetos, os dados de dano da arma contam no máximo. Num 20 no ataque contra criatura, +4d6 cortante; então role outro d20: com 20, decepa um membro (efeito a critério do mestre; sem membros, uma parte do corpo). Com a palavra de comando, emite luz plena em 3 m e penumbra por mais 3 m; repetir o comando ou embainhar apaga."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "dcf689acd31dedc4"
+  },
+  {
+   "id": "sword-of-wounding",
+   "nome": "Espada de ferimentos",
+   "nomeOriginal": "Sword of Wounding",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "PV perdidos por esta arma só voltam com descanso curto ou longo. Uma vez por turno, ao acertar, pode ferir o alvo: no início de cada turno dele, 1d4 necrótico por ferimento, e então salvaguarda de Constituição CD 15 para encerrar todos. Ele, ou alguém a até 1,5 m, pode usar uma ação para Sabedoria (Medicina) CD 15 e encerrá-los."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "8dcd0342795fe774"
+  },
+  {
+   "id": "talisman-of-pure-good",
+   "nome": "Talismã do bem puro",
+   "nomeOriginal": "Talisman of Pure Good",
+   "classificacao": "magico · neck · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por criatura de alinhamento bom. Criatura nem boa nem má sofre 6d6 de dano radiante ao tocá-lo; criatura má sofre 8d6; de novo a cada vez que terminar o turno segurando-o. Clérigo ou paladino bom pode usá-lo como símbolo sagrado, com +2 em ataques com magia. 7 cargas: usando ou segurando, gaste 1 com uma ação contra criatura má que veja no chão a até 36 m: uma fenda flamejante se abre; salvaguarda de Destreza CD 20 ou cai e é destruída sem restos. Ao gastar a última, dispersa-se em luz dourada."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "d0a82120d4a11796"
+  },
+  {
+   "id": "talisman-of-the-sphere",
+   "nome": "Talismã da esfera",
+   "nomeOriginal": "Talisman of the Sphere",
+   "classificacao": "magico · neck · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Segurando-o, o bônus de proficiência é dobrado em Inteligência (Arcanismo) para controlar uma esfera da aniquilação. Começando o turno no controle dela, pode usar uma ação para levitá-la 3 m mais 3 m × modificador de Inteligência."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "e03857d5817f2dd7"
+  },
+  {
+   "id": "talisman-of-ultimate-evil",
+   "nome": "Talismã do mal supremo",
+   "nomeOriginal": "Talisman of Ultimate Evil",
+   "classificacao": "magico · neck · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por criatura de alinhamento mau. Criatura nem boa nem má sofre 6d6 de dano necrótico ao tocá-lo; criatura boa sofre 8d6; de novo a cada vez que terminar o turno segurando-o. Clérigo ou paladino mau pode usá-lo como símbolo sagrado, com +2 em ataques com magia. 6 cargas: usando ou segurando, gaste 1 com uma ação contra criatura boa que veja no chão a até 36 m: uma fenda flamejante se abre; salvaguarda de Destreza CD 20 ou cai e é destruída sem restos. Ao gastar a última, dissolve-se em lodo fétido."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "1e8d408fad418c8f"
+  },
+  {
+   "id": "tent-two-person",
+   "nome": "Tenda (duas pessoas)",
+   "nomeOriginal": "Tent, two-person",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Abrigo de lona simples e portátil para duas pessoas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 po. Peso 10 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 po"
+     ],
+     [
+      "Peso",
+      "10 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0851a8d7583623ff"
+  },
+  {
+   "id": "thieves-tools",
+   "nome": "Ferramentas de Ladrão",
+   "nomeOriginal": "Thieves' Tools",
+   "classificacao": "ferramenta · other-tools · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Lima, gazuas, espelho com cabo, tesoura fina e alicate. Com proficiência, some o bônus de proficiência aos testes para desarmar armadilhas ou abrir fechaduras."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 25 po. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "25 po"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "1377e778de13f9d0"
+  },
+  {
+   "id": "tinderbox",
+   "nome": "Caixa de fogo",
+   "nomeOriginal": "Tinderbox",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pederneira, fuzil e isca. Acender uma tocha (ou algo com combustível exposto) leva uma ação; outro fogo, 1 minuto."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 pp. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 pp"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "d5f0a54b9cce950f"
+  },
+  {
+   "id": "tinkers-tools",
+   "nome": "Ferramentas de funileiro",
+   "nomeOriginal": "Tinker's Tools",
+   "classificacao": "ferramenta · artisans-tools · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ferramentas de artesão de um ofício. Com proficiência, some o bônus de proficiência aos testes de habilidade que usem as ferramentas no ofício. Cada tipo exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 50 po. Peso 5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "50 po"
+     ],
+     [
+      "Peso",
+      "5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0ecff39e4534f052"
+  },
+  {
+   "id": "tome-of-clear-thought",
+   "nome": "Tomo de pensamento claro",
+   "nomeOriginal": "Tome of Clear Thought",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com 48 horas de estudo e prática em no máximo 6 dias, sua Inteligência e o máximo dela aumentam em 2. O livro perde a magia e a recupera em um século."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "b3be6da118a7fd55"
+  },
+  {
+   "id": "tome-of-leadership-and-influence",
+   "nome": "Tomo de liderança e influência",
+   "nomeOriginal": "Tome of Leadership and Influence",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com 48 horas de estudo e prática em no máximo 6 dias, sua Carisma e o máximo dela aumentam em 2. O livro perde a magia e a recupera em um século."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "8364a3549551f318"
+  },
+  {
+   "id": "tome-of-understanding",
+   "nome": "Tomo de compreensão",
+   "nomeOriginal": "Tome of Understanding",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com 48 horas de estudo e prática em no máximo 6 dias, sua Sabedoria e o máximo dela aumentam em 2. O livro perde a magia e a recupera em um século."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "45577c289e353fae"
+  },
+  {
+   "id": "torch",
+   "nome": "Tocha",
+   "nomeOriginal": "Torch",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Queima 1 hora: luz plena em 6 m e penumbra por mais 6 m. Um ataque corpo a corpo com a tocha acesa causa 1 de dano de fogo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 pc. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 pc"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "85e1e0539ebf254f"
+  },
+  {
+   "id": "totem",
+   "nome": "Totem",
+   "nomeOriginal": "Totem",
+   "classificacao": "foco · druidic-foci · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Foco druídico: um druida pode usá-lo como foco de conjuração."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Foco de conjuração. Custo 1 po. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Foco de conjuração"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "eda313bbba1f4149"
+  },
+  {
+   "id": "trident",
+   "nome": "Tridente",
+   "nomeOriginal": "Trident",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d6 perfurante. 1d8 com duas mãos. Propriedades: arremesso, versátil. Custo 5 po. Peso 2 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "2 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d6 perfurante (1d8 com duas mãos)"
+     ],
+     [
+      "Propriedades",
+      "arremesso, versátil"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ],
+     [
+      "Arremesso",
+      "6 m / 18 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "trident-of-fish-command",
+   "nome": "Tridente de comando de peixes",
+   "nomeOriginal": "Trident of Fish Command",
+   "classificacao": "magico · oneHand · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "3 cargas. Portando-o, gaste 1 com uma ação para conjurar dominar besta (CD 15) numa besta com deslocamento de natação inato. Recupera 1d3 no amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "78ca6be56fd17da1"
+  },
+  {
+   "id": "universal-solvent",
+   "nome": "Solvente universal",
+   "nomeOriginal": "Universal Solvent",
+   "classificacao": "magico · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, derrame o líquido numa superfície ao alcance: dissolve na hora até 30 × 30 cm de adesivo, inclusive cola soberana."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9acbe020fee83726"
+  },
+  {
+   "id": "vestments",
+   "nome": "Vestes",
+   "nomeOriginal": "Vestments",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "vial",
+   "nome": "Frasco",
+   "nomeOriginal": "Vial",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Capacidade: cerca de 120 ml de líquido."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 po. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "7fd8a564e625c43a"
+  },
+  {
+   "id": "vicious-weapon",
+   "nome": "Arma cruel",
+   "nomeOriginal": "Vicious Weapon",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Num 20 no ataque, o acerto crítico causa 2d6 de dano extra do tipo da arma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "aa7604b14df05247"
+  },
+  {
+   "id": "viol",
+   "nome": "Viola",
+   "nomeOriginal": "Viol",
+   "classificacao": "ferramenta · musical-instrument · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instrumento musical. Com proficiência, some o bônus de proficiência aos testes para tocá-lo; um bardo pode usá-lo como foco de conjuração. Cada instrumento exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 30 po. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "30 po"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "47d70de72438965b"
+  },
+  {
+   "id": "vorpal-sword",
+   "nome": "Espada vorpal",
+   "nomeOriginal": "Vorpal Sword",
+   "classificacao": "magico · oneHand · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Arma que cause dano cortante. +3 no ataque e no dano; ignora resistência a dano cortante. Num 20 no ataque contra criatura com ao menos uma cabeça, decepa uma; ela morre se não sobreviver sem ela. Imunes (sofrem 6d8 cortante extra): quem é imune a cortante, não tem ou não precisa de cabeça, tem ações lendárias ou é grande demais, a critério do mestre."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "90efbfb7fb995857"
+  },
+  {
+   "id": "wagon",
+   "nome": "Carroção",
+   "nomeOriginal": "Wagon",
+   "classificacao": "montaria-veiculo · tack-harness-and-drawn-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Veículo puxado: o animal move até cinco vezes sua capacidade de carga, incluindo o veículo; vários animais somam capacidades."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 35 po. Peso 200 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "35 po"
+     ],
+     [
+      "Peso",
+      "200 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "17675607c7b5aaab"
+  },
+  {
+   "id": "wand",
+   "nome": "Varinha",
+   "nomeOriginal": "Wand",
+   "classificacao": "foco · arcane-foci · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Foco arcano: canaliza magias arcanas; feiticeiros, bruxos e magos podem usá-lo como foco de conjuração."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Foco de conjuração. Custo 10 po. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Foco de conjuração"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "287a138cba753f0c"
+  },
+  {
+   "id": "wand-of-binding",
+   "nome": "Varinha de aprisionamento",
+   "nomeOriginal": "Wand of Binding",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por conjurador. 7 cargas (recupera 1d6+1 no amanhecer; ao gastar a última, d20: no 1, vira cinzas)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "9a437b19ffe1b98d"
+  },
+  {
+   "id": "wand-of-enemy-detection",
+   "nome": "Varinha de detecção de inimigos",
+   "nomeOriginal": "Wand of Enemy Detection",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "7 cargas. Com uma ação, gaste 1 e diga a palavra de comando: por 1 minuto sabe a direção (não a distância) da criatura hostil mais próxima a até 18 m, mesmo etérea, invisível, disfarçada ou escondida; termina se soltar a varinha. Recupera 1d6+1 no amanhecer; ao gastar a última, d20: no 1, a varinha vira cinzas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "865ae79f297b7f6f"
+  },
+  {
+   "id": "wand-of-fear",
+   "nome": "Varinha de medo",
+   "nomeOriginal": "Wand of Fear",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "7 cargas. Recupera 1d6+1 no amanhecer; ao gastar a última, d20: no 1, a varinha vira cinzas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "9a0bb62e68d942a0"
+  },
+  {
+   "id": "wand-of-fireballs",
+   "nome": "Varinha de bolas de fogo",
+   "nomeOriginal": "Wand of Fireballs",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por conjurador. 7 cargas: com uma ação, conjure bola de fogo (CD 15): 1 carga em 3º círculo, +1 círculo por carga extra. Recupera 1d6+1 no amanhecer; ao gastar a última, d20: no 1, a varinha vira cinzas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "47ae5233beb5f077"
+  },
+  {
+   "id": "wand-of-lightning-bolts",
+   "nome": "Varinha de relâmpagos",
+   "nomeOriginal": "Wand of Lightning Bolts",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por conjurador. 7 cargas: com uma ação, conjure relâmpago (CD 15): 1 carga em 3º círculo, +1 círculo por carga extra. Recupera 1d6+1 no amanhecer; ao gastar a última, d20: no 1, a varinha vira cinzas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "5f8e1130c50b23a6"
+  },
+  {
+   "id": "wand-of-magic-detection",
+   "nome": "Varinha de detecção de magia",
+   "nomeOriginal": "Wand of Magic Detection",
+   "classificacao": "magico · oneHand · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "3 cargas. Gaste 1 com uma ação para conjurar detectar magia. Recupera 1d3 no amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "d80d2f3a552b398c"
+  },
+  {
+   "id": "wand-of-magic-missiles",
+   "nome": "Varinha de mísseis mágicos",
+   "nomeOriginal": "Wand of Magic Missiles",
+   "classificacao": "magico · oneHand · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "7 cargas: com uma ação, conjure mísseis mágicos: 1 carga em 1º círculo, +1 círculo por carga extra. Recupera 1d6+1 no amanhecer; ao gastar a última, d20: no 1, a varinha vira cinzas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0efdee53206094dd"
+  },
+  {
+   "id": "wand-of-paralysis",
+   "nome": "Varinha de paralisia",
+   "nomeOriginal": "Wand of Paralysis",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por conjurador. 7 cargas: ação e 1 carga: raio numa criatura que veja a até 18 m; salvaguarda de Constituição CD 15 ou paralisada por 1 minuto (repete no fim de cada turno). Recupera 1d6+1 no amanhecer; ao gastar a última, d20: no 1, a varinha vira cinzas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "87d27729aa777add"
+  },
+  {
+   "id": "wand-of-polymorph",
+   "nome": "Varinha de polimorfia",
+   "nomeOriginal": "Wand of Polymorph",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por conjurador. 7 cargas: ação e 1 carga para conjurar metamorfose (CD 15). Recupera 1d6+1 no amanhecer; ao gastar a última, d20: no 1, a varinha vira cinzas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "ae2996404485d90c"
+  },
+  {
+   "id": "wand-of-secrets",
+   "nome": "Varinha de segredos",
+   "nomeOriginal": "Wand of Secrets",
+   "classificacao": "magico · oneHand · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "3 cargas. Ação e 1 carga: se houver porta secreta ou armadilha a até 9 m, a varinha pulsa e aponta a mais próxima. Recupera 1d3 no amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "ba58dac4bc74b9d4"
+  },
+  {
+   "id": "wand-of-the-war-mage-1",
+   "nome": "Varinha do mago de guerra, +1",
+   "nomeOriginal": "Wand of the War Mage, +1",
+   "classificacao": "magico · oneHand · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por conjurador. Empunhando-a, +1 em ataques com magia e você ignora meia cobertura neles."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "633a5c08ff01688c"
+  },
+  {
+   "id": "wand-of-the-war-mage-2",
+   "nome": "Varinha do mago de guerra, +2",
+   "nomeOriginal": "Wand of the War Mage, +2",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por conjurador. Empunhando-a, +2 em ataques com magia e você ignora meia cobertura neles."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "d7003b7b59495987"
+  },
+  {
+   "id": "wand-of-the-war-mage-3",
+   "nome": "Varinha do mago de guerra, +3",
+   "nomeOriginal": "Wand of the War Mage, +3",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por conjurador. Empunhando-a, +3 em ataques com magia e você ignora meia cobertura neles."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "f39b7f1a532a6b7e"
+  },
+  {
+   "id": "wand-of-web",
+   "nome": "Varinha de teia",
+   "nomeOriginal": "Wand of Web",
+   "classificacao": "magico · oneHand · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por conjurador. 7 cargas: ação e 1 carga para conjurar teia (CD 15). Recupera 1d6+1 no amanhecer; ao gastar a última, d20: no 1, a varinha vira cinzas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "a9d839d938fa25f3"
+  },
+  {
+   "id": "wand-of-wonder",
+   "nome": "Varinha de prodígios",
+   "nomeOriginal": "Wand of Wonder",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por conjurador. 7 cargas: ação e 1 carga; escolha criatura, objeto ou ponto a até 36 m e role d100. Magias: CD 15, alcance 36 m, incluindo o alvo na área; múltiplos alvos possíveis são sorteados pelo mestre. Recupera 1d6+1 no amanhecer; ao gastar a última, d20: no 1, a varinha vira cinzas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "6308e9fbb2d93811"
+  },
+  {
+   "id": "war-pick",
+   "nome": "Picareta de guerra",
+   "nomeOriginal": "War pick",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d8 perfurante. Custo 5 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d8 perfurante"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "warhammer",
+   "nome": "Martelo de guerra",
+   "nomeOriginal": "Warhammer",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d8 contundente. 1d10 com duas mãos. Propriedades: versátil. Custo 15 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "15 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d8 contundente (1d10 com duas mãos)"
+     ],
+     [
+      "Propriedades",
+      "versátil"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "warhorse",
+   "nome": "Cavalo de guerra",
+   "nomeOriginal": "Warhorse",
+   "classificacao": "montaria-veiculo · mounts-and-other-animals · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Montaria ou animal de carga: deslocamento 18 m, capacidade de carga 270 kg. Puxando um veículo, move até cinco vezes essa carga, incluindo o peso do veículo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 400 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "400 po"
+     ],
+     [
+      "Velocidade",
+      "18 m/rodada"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "5461766e4b6b0236"
+  },
+  {
+   "id": "warship",
+   "nome": "Navio de guerra",
+   "nomeOriginal": "Warship",
+   "classificacao": "montaria-veiculo · waterborne-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Veículo aquático: 4 km/h. Com proficiência em veículos aquáticos, some o bônus de proficiência para controlá-lo em dificuldades."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 25000 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "25000 po"
+     ],
+     [
+      "Velocidade",
+      "4 km/h"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "b559c2e9eb821843"
+  },
+  {
+   "id": "waterskin",
+   "nome": "Odre",
+   "nomeOriginal": "Waterskin",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Capacidade: cerca de 2 L de líquido."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 pp. Peso 2,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 pp"
+     ],
+     [
+      "Peso",
+      "2,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "fa487ac210432b5a"
+  },
+  {
+   "id": "weapon-1",
+   "nome": "Arma, +1",
+   "nomeOriginal": "Weapon, +1",
+   "classificacao": "magico · oneHand · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Arma mágica: +1 nas jogadas de ataque e de dano."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "fbb71508d9383a58"
+  },
+  {
+   "id": "weapon-2",
+   "nome": "Arma, +2",
+   "nomeOriginal": "Weapon, +2",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Arma mágica: +2 nas jogadas de ataque e de dano."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "086a76e757367c9b"
+  },
+  {
+   "id": "weapon-3",
+   "nome": "Arma, +3",
+   "nomeOriginal": "Weapon, +3",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Arma mágica: +3 nas jogadas de ataque e de dano."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "15b4b7eaccc0818a"
+  },
+  {
+   "id": "weavers-tools",
+   "nome": "Ferramentas de tecelão",
+   "nomeOriginal": "Weaver's Tools",
+   "classificacao": "ferramenta · artisans-tools · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ferramentas de artesão de um ofício. Com proficiência, some o bônus de proficiência aos testes de habilidade que usem as ferramentas no ofício. Cada tipo exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 1 po. Peso 2,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "2,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0ecff39e4534f052"
+  },
+  {
+   "id": "well-of-many-worlds",
+   "nome": "Poço de muitos mundos",
+   "nomeOriginal": "Well of Many Worlds",
+   "classificacao": "magico · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pano negro do tamanho de um lenço que se abre em círculo de 1,8 m. Com uma ação, abra-o sobre superfície sólida: cria um portal de mão dupla para outro mundo ou plano, definido pelo mestre. Com uma ação, dobre-o para fechar. Depois, só abre outro após 1d8 horas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "afa1b7c70fca5fb1"
+  },
+  {
+   "id": "whetstone",
+   "nome": "Pedra de amolar",
+   "nomeOriginal": "Whetstone",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 pc. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 pc"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "whip",
+   "nome": "Chicote",
+   "nomeOriginal": "Whip",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d4 cortante. Propriedades: acuidade, alcance. Custo 2 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d4 cortante"
+     ],
+     [
+      "Propriedades",
+      "acuidade, alcance"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "wind-fan",
+   "nome": "Leque de vento",
+   "nomeOriginal": "Wind Fan",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, conjure lufada de vento (CD 13). Usar de novo antes do próximo amanhecer tem 20% de chance cumulativa de falhar e rasgar o leque, que vira farrapos."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "5850b2c9099fee4b"
+  },
+  {
+   "id": "winged-boots",
+   "nome": "Botas aladas",
+   "nomeOriginal": "Winged Boots",
+   "classificacao": "magico · feet · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Deslocamento de voo igual ao de caminhada por até 4 horas, em um ou vários voos (mínimo 1 minuto cada). Acabando no ar, desce 9 m por rodada. Recupera 2 horas de voo a cada 12 sem uso."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "21643ca819254528"
+  },
+  {
+   "id": "wings-of-flying",
+   "nome": "Asas de voo",
+   "nomeOriginal": "Wings of Flying",
+   "classificacao": "magico · shoulders · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação e a palavra de comando, o manto vira asas de morcego ou ave por 1 hora ou até repetir o comando; voo de 18 m. Ao sumirem, só voltam após 1d12 horas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "9ead6facd53eab50"
+  },
+  {
+   "id": "woodcarvers-tools",
+   "nome": "Ferramentas de entalhador",
+   "nomeOriginal": "Woodcarver's Tools",
+   "classificacao": "ferramenta · artisans-tools · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ferramentas de artesão de um ofício. Com proficiência, some o bônus de proficiência aos testes de habilidade que usem as ferramentas no ofício. Cada tipo exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 1 po. Peso 2,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "2,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0ecff39e4534f052"
+  },
+  {
+   "id": "wooden-staff",
+   "nome": "Cajado de madeira",
+   "nomeOriginal": "Wooden staff",
+   "classificacao": "foco · druidic-foci · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Foco druídico: um druida pode usá-lo como foco de conjuração."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Foco de conjuração. Custo 5 po. Peso 2 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Foco de conjuração"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "2 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "eda313bbba1f4149"
+  },
+  {
+   "id": "yew-wand",
+   "nome": "Varinha de teixo",
+   "nomeOriginal": "Yew wand",
+   "classificacao": "foco · druidic-foci · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Foco druídico: um druida pode usá-lo como foco de conjuração."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Foco de conjuração. Custo 10 po. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Foco de conjuração"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "eda313bbba1f4149"
+  }
+ ]
+}

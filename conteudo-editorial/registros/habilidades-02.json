@@ -1,0 +1,1975 @@
+{
+ "categoria": "habilidades",
+ "commit": "8c58fcc",
+ "lote": 2,
+ "registros": [
+  {
+   "id": "srd51:feature/circle-of-the-land-mountain",
+   "nome": "Montanha (tabela)",
+   "nomeOriginal": "Circle of the Land: Mountain",
+   "classificacao": "Druida · Círculo da Terra",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua conexão mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar por dia. Se você ganha acesso a uma magia que não aparece na lista de magias de druida, ela é, ainda assim, uma magia de druida para você.\n\n**Ártico (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imobilizar pessoa, crescer espinhos |\n| 5º | tempestade de granizo, lentidão |\n| 7º | liberdade de movimento, tempestade de gelo |\n| 9º | comunhão com a natureza, cone de frio |\n\n**Costa (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imagem espelhada, passo nebuloso |\n| 5º | respirar na água, andar na água |\n| 7º | controlar água, liberdade de movimento |\n| 9º | conjurar elemental, vidência |\n\n**Deserto (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | nublar, silêncio |\n| 5º | criar alimentos, proteção contra energia |\n| 7º | definhar, terreno alucinatório |\n| 9º | praga de insetos, muralha de pedra |\n\n**Floresta (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | pele de árvore, patas de aranha |\n| 5º | convocar relâmpago, crescimento vegetal |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | comunhão com a natureza, caminhar em árvores |\n\n**Pradaria (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | invisibilidade, passos sem pegadas |\n| 5º | luz do dia, velocidade |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | sonho, praga de insetos |\n\n**Montanha (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | patas de aranha, crescer espinhos |\n| 5º | relâmpago, fundir-se à pedra |\n| 7º | moldar pedra, pele de pedra |\n| 9º | passa-parede, muralha de pedra |\n\n**Pântano (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | flecha ácida, escuridão |\n| 5º | andar na água, nuvem fétida |\n| 7º | liberdade de movimento, localizar criatura |\n| 9º | praga de insetos, vidência |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/spider-climb",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/spike-growth",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/lightning-bolt",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/meld-into-stone",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/stone-shape",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/stoneskin",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/passwall",
+      "minLevel": 9
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/wall-of-stone",
+      "minLevel": 9
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b70d3b1894e1cb4c"
+  },
+  {
+   "id": "srd51:feature/circle-of-the-land-swamp",
+   "nome": "Pântano (tabela)",
+   "nomeOriginal": "Circle of the Land: Swamp",
+   "classificacao": "Druida · Círculo da Terra",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua conexão mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar por dia. Se você ganha acesso a uma magia que não aparece na lista de magias de druida, ela é, ainda assim, uma magia de druida para você.\n\n**Ártico (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imobilizar pessoa, crescer espinhos |\n| 5º | tempestade de granizo, lentidão |\n| 7º | liberdade de movimento, tempestade de gelo |\n| 9º | comunhão com a natureza, cone de frio |\n\n**Costa (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imagem espelhada, passo nebuloso |\n| 5º | respirar na água, andar na água |\n| 7º | controlar água, liberdade de movimento |\n| 9º | conjurar elemental, vidência |\n\n**Deserto (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | nublar, silêncio |\n| 5º | criar alimentos, proteção contra energia |\n| 7º | definhar, terreno alucinatório |\n| 9º | praga de insetos, muralha de pedra |\n\n**Floresta (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | pele de árvore, patas de aranha |\n| 5º | convocar relâmpago, crescimento vegetal |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | comunhão com a natureza, caminhar em árvores |\n\n**Pradaria (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | invisibilidade, passos sem pegadas |\n| 5º | luz do dia, velocidade |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | sonho, praga de insetos |\n\n**Montanha (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | patas de aranha, crescer espinhos |\n| 5º | relâmpago, fundir-se à pedra |\n| 7º | moldar pedra, pele de pedra |\n| 9º | passa-parede, muralha de pedra |\n\n**Pântano (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | flecha ácida, escuridão |\n| 5º | andar na água, nuvem fétida |\n| 7º | liberdade de movimento, localizar criatura |\n| 9º | praga de insetos, vidência |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/acid-arrow",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/darkness",
+      "minLevel": 3
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/water-walk",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/stinking-cloud",
+      "minLevel": 5
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/freedom-of-movement",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/locate-creature",
+      "minLevel": 7
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/insect-plague",
+      "minLevel": 9
+     },
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/scrying",
+      "minLevel": 9
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b70d3b1894e1cb4c"
+  },
+  {
+   "id": "srd51:feature/bonus-cantrip",
+   "nome": "Truque Adicional",
+   "nomeOriginal": "Bonus Cantrip",
+   "classificacao": "Druida · Terra · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você escolhe este círculo, no 2º nível, aprende um truque de druida adicional à sua escolha."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "cantrip",
+      "choose": 1,
+      "grants": "spell",
+      "from": [],
+      "spellLevel": 0,
+      "spellClass": "srd51:class/druid"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "198c2ce9c9e7c5ad"
+  },
+  {
+   "id": "srd51:feature/natural-recovery",
+   "nome": "Recuperação Natural",
+   "nomeOriginal": "Natural Recovery",
+   "classificacao": "Druida · Terra · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode recuperar parte da sua energia mágica sentando-se em meditação e comungando com a natureza. Durante um descanso curto, você escolhe espaços de magia gastos para recuperar. Os espaços de magia podem ter um círculo combinado igual ou inferior à metade do seu nível de druida (arredondado para cima), e nenhum dos espaços pode ser de 6º círculo ou superior. Você não pode usar essa característica de novo até terminar um descanso longo.\n\nPor exemplo, quando você é um druida de 4º nível, pode recuperar até dois círculos de espaços de magia. Pode recuperar um espaço de 2º círculo ou dois espaços de 1º círculo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "34eae7dfb454cb45"
+  },
+  {
+   "id": "srd51:feature/circle-spells-1",
+   "nome": "Magias de Círculo",
+   "nomeOriginal": "Circle Spells",
+   "classificacao": "Druida · Círculo da Terra",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua conexão mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar por dia. Se você ganha acesso a uma magia que não aparece na lista de magias de druida, ela é, ainda assim, uma magia de druida para você.\n\n**Ártico (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imobilizar pessoa, crescer espinhos |\n| 5º | tempestade de granizo, lentidão |\n| 7º | liberdade de movimento, tempestade de gelo |\n| 9º | comunhão com a natureza, cone de frio |\n\n**Costa (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imagem espelhada, passo nebuloso |\n| 5º | respirar na água, andar na água |\n| 7º | controlar água, liberdade de movimento |\n| 9º | conjurar elemental, vidência |\n\n**Deserto (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | nublar, silêncio |\n| 5º | criar alimentos, proteção contra energia |\n| 7º | definhar, terreno alucinatório |\n| 9º | praga de insetos, muralha de pedra |\n\n**Floresta (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | pele de árvore, patas de aranha |\n| 5º | convocar relâmpago, crescimento vegetal |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | comunhão com a natureza, caminhar em árvores |\n\n**Pradaria (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | invisibilidade, passos sem pegadas |\n| 5º | luz do dia, velocidade |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | sonho, praga de insetos |\n\n**Montanha (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | patas de aranha, crescer espinhos |\n| 5º | relâmpago, fundir-se à pedra |\n| 7º | moldar pedra, pele de pedra |\n| 9º | passa-parede, muralha de pedra |\n\n**Pântano (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | flecha ácida, escuridão |\n| 5º | andar na água, nuvem fétida |\n| 7º | liberdade de movimento, localizar criatura |\n| 9º | praga de insetos, vidência |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "b70d3b1894e1cb4c"
+  },
+  {
+   "id": "srd51:feature/wild-shape-cr-1-2-or-below-no-flying-speed",
+   "nome": "Forma Selvagem",
+   "nomeOriginal": "Wild Shape (CR 1/2 or below, no flying speed)",
+   "classificacao": "Druida · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode usar a sua ação para assumir magicamente a forma de uma fera que já tenha visto. Você pode usar essa característica duas vezes. Você recupera os usos gastos quando termina um descanso curto ou longo.\n\nO seu nível de druida determina as feras nas quais você pode se transformar, como mostra a tabela Formas de Fera. No 2º nível, por exemplo, você pode se transformar em qualquer fera com nível de desafio 1/4 ou menor que não tenha deslocamento de voo ou de natação.\n\n| Nível | ND Máx. | Limitações | Exemplo |\n| --- | --- | --- | --- |\n| 2º | 1/4 | Sem deslocamento de voo ou natação | Lobo |\n| 4º | 1/2 | Sem deslocamento de voo | Crocodilo |\n| 8º | 1 | - | Águia Gigante |\n\nVocê pode permanecer na forma de fera por um número de horas igual à metade do seu nível de druida (arredondado para baixo). Depois disso, volta à sua forma normal, a menos que gaste outro uso dessa característica. Você pode voltar à forma normal antes usando uma ação bônus no seu turno. Você volta automaticamente se cair inconsciente, chegar a 0 pontos de vida ou morrer.\n\nEnquanto estiver transformado, valem as regras a seguir:\n\nAs suas estatísticas de jogo são substituídas pelas da fera, mas você mantém a sua tendência, personalidade e valores de Inteligência, Sabedoria e Carisma. Você também mantém todas as suas proficiências em perícias e salvaguardas, além de receber as da criatura. Se a criatura tem a mesma proficiência que você e o bônus no bloco de estatísticas dela é maior que o seu, use o bônus da criatura no lugar do seu. Se a criatura tem ações lendárias ou de covil, você não pode usá-las.\n\nQuando você se transforma, assume os pontos de vida e os Dados de Vida da fera. Quando volta à forma normal, retorna ao número de pontos de vida que tinha antes de se transformar. Porém, se você volta por ter chegado a 0 pontos de vida, qualquer dano excedente passa para a sua forma normal. Por exemplo, se você sofre 10 de dano na forma animal e só tem 1 ponto de vida restante, volta à forma normal e sofre 9 de dano. Contanto que o dano excedente não reduza a sua forma normal a 0 pontos de vida, você não é nocauteado.\n\nVocê não pode conjurar magias, e a sua capacidade de falar ou de realizar qualquer ação que exija mãos fica limitada às capacidades da sua forma de fera. Transformar-se, porém, não quebra a sua concentração em uma magia que você já conjurou, nem o impede de realizar ações que fazem parte de uma magia, como convocar relâmpago, que você já conjurou.\n\nVocê mantém o benefício de quaisquer características da sua classe, raça ou outra fonte e pode usá-las se a nova forma for fisicamente capaz de fazê-lo. Porém, você não pode usar nenhum dos seus sentidos especiais, como visão no escuro, a menos que a nova forma também tenha esse sentido.\n\nVocê escolhe se o seu equipamento cai no chão no seu espaço, se funde com a nova forma ou é vestido por ela. O equipamento vestido funciona normalmente, mas o Mestre decide se é prático para a nova forma vestir uma peça de equipamento, com base no formato e no tamanho da criatura. O seu equipamento não muda de tamanho nem de formato para se adaptar à nova forma, e qualquer equipamento que a nova forma não possa vestir deve cair no chão ou se fundir com ela. O equipamento que se funde com a forma não tem efeito até você deixar a forma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "wildShape"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "d95b1f4b64433829"
+  },
+  {
+   "id": "srd51:feature/druid-ability-score-improvement-1",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Druida · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/circle-spells-2",
+   "nome": "Magias de Círculo",
+   "nomeOriginal": "Circle Spells",
+   "classificacao": "Druida · Círculo da Terra",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua conexão mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar por dia. Se você ganha acesso a uma magia que não aparece na lista de magias de druida, ela é, ainda assim, uma magia de druida para você.\n\n**Ártico (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imobilizar pessoa, crescer espinhos |\n| 5º | tempestade de granizo, lentidão |\n| 7º | liberdade de movimento, tempestade de gelo |\n| 9º | comunhão com a natureza, cone de frio |\n\n**Costa (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imagem espelhada, passo nebuloso |\n| 5º | respirar na água, andar na água |\n| 7º | controlar água, liberdade de movimento |\n| 9º | conjurar elemental, vidência |\n\n**Deserto (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | nublar, silêncio |\n| 5º | criar alimentos, proteção contra energia |\n| 7º | definhar, terreno alucinatório |\n| 9º | praga de insetos, muralha de pedra |\n\n**Floresta (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | pele de árvore, patas de aranha |\n| 5º | convocar relâmpago, crescimento vegetal |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | comunhão com a natureza, caminhar em árvores |\n\n**Pradaria (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | invisibilidade, passos sem pegadas |\n| 5º | luz do dia, velocidade |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | sonho, praga de insetos |\n\n**Montanha (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | patas de aranha, crescer espinhos |\n| 5º | relâmpago, fundir-se à pedra |\n| 7º | moldar pedra, pele de pedra |\n| 9º | passa-parede, muralha de pedra |\n\n**Pântano (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | flecha ácida, escuridão |\n| 5º | andar na água, nuvem fétida |\n| 7º | liberdade de movimento, localizar criatura |\n| 9º | praga de insetos, vidência |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "b70d3b1894e1cb4c"
+  },
+  {
+   "id": "srd51:feature/druid-circle-improvement-1",
+   "nome": "Traço do Círculo Druídico",
+   "nomeOriginal": "Druid Circle feature",
+   "classificacao": "Druida · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você escolhe se identificar com um círculo de druidas, como o Círculo da Terra. A sua escolha lhe concede características no 2º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "6764cd9b8050a091"
+  },
+  {
+   "id": "srd51:feature/druid-lands-stride",
+   "nome": "Caminho da Floresta",
+   "nomeOriginal": "Land's Stride",
+   "classificacao": "Druida · Terra · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 6º nível, mover-se por terreno difícil não mágico não lhe custa movimento extra. Você também pode atravessar plantas não mágicas sem ser retardado por elas e sem sofrer dano delas se tiverem espinhos, farpas ou um perigo semelhante.\n\nAlém disso, você tem vantagem em salvaguardas contra plantas criadas ou manipuladas magicamente para impedir o movimento, como as criadas pela magia constrição."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "323616e3976dc351"
+  },
+  {
+   "id": "srd51:feature/circle-spells-3",
+   "nome": "Magias de Círculo",
+   "nomeOriginal": "Circle Spells",
+   "classificacao": "Druida · Círculo da Terra",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua conexão mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar por dia. Se você ganha acesso a uma magia que não aparece na lista de magias de druida, ela é, ainda assim, uma magia de druida para você.\n\n**Ártico (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imobilizar pessoa, crescer espinhos |\n| 5º | tempestade de granizo, lentidão |\n| 7º | liberdade de movimento, tempestade de gelo |\n| 9º | comunhão com a natureza, cone de frio |\n\n**Costa (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imagem espelhada, passo nebuloso |\n| 5º | respirar na água, andar na água |\n| 7º | controlar água, liberdade de movimento |\n| 9º | conjurar elemental, vidência |\n\n**Deserto (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | nublar, silêncio |\n| 5º | criar alimentos, proteção contra energia |\n| 7º | definhar, terreno alucinatório |\n| 9º | praga de insetos, muralha de pedra |\n\n**Floresta (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | pele de árvore, patas de aranha |\n| 5º | convocar relâmpago, crescimento vegetal |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | comunhão com a natureza, caminhar em árvores |\n\n**Pradaria (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | invisibilidade, passos sem pegadas |\n| 5º | luz do dia, velocidade |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | sonho, praga de insetos |\n\n**Montanha (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | patas de aranha, crescer espinhos |\n| 5º | relâmpago, fundir-se à pedra |\n| 7º | moldar pedra, pele de pedra |\n| 9º | passa-parede, muralha de pedra |\n\n**Pântano (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | flecha ácida, escuridão |\n| 5º | andar na água, nuvem fétida |\n| 7º | liberdade de movimento, localizar criatura |\n| 9º | praga de insetos, vidência |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "b70d3b1894e1cb4c"
+  },
+  {
+   "id": "srd51:feature/wild-shape-cr-1-or-below",
+   "nome": "Forma Selvagem",
+   "nomeOriginal": "Wild Shape (CR 1 or below)",
+   "classificacao": "Druida · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode usar a sua ação para assumir magicamente a forma de uma fera que já tenha visto. Você pode usar essa característica duas vezes. Você recupera os usos gastos quando termina um descanso curto ou longo.\n\nO seu nível de druida determina as feras nas quais você pode se transformar, como mostra a tabela Formas de Fera. No 2º nível, por exemplo, você pode se transformar em qualquer fera com nível de desafio 1/4 ou menor que não tenha deslocamento de voo ou de natação.\n\n| Nível | ND Máx. | Limitações | Exemplo |\n| --- | --- | --- | --- |\n| 2º | 1/4 | Sem deslocamento de voo ou natação | Lobo |\n| 4º | 1/2 | Sem deslocamento de voo | Crocodilo |\n| 8º | 1 | - | Águia Gigante |\n\nVocê pode permanecer na forma de fera por um número de horas igual à metade do seu nível de druida (arredondado para baixo). Depois disso, volta à sua forma normal, a menos que gaste outro uso dessa característica. Você pode voltar à forma normal antes usando uma ação bônus no seu turno. Você volta automaticamente se cair inconsciente, chegar a 0 pontos de vida ou morrer.\n\nEnquanto estiver transformado, valem as regras a seguir:\n\nAs suas estatísticas de jogo são substituídas pelas da fera, mas você mantém a sua tendência, personalidade e valores de Inteligência, Sabedoria e Carisma. Você também mantém todas as suas proficiências em perícias e salvaguardas, além de receber as da criatura. Se a criatura tem a mesma proficiência que você e o bônus no bloco de estatísticas dela é maior que o seu, use o bônus da criatura no lugar do seu. Se a criatura tem ações lendárias ou de covil, você não pode usá-las.\n\nQuando você se transforma, assume os pontos de vida e os Dados de Vida da fera. Quando volta à forma normal, retorna ao número de pontos de vida que tinha antes de se transformar. Porém, se você volta por ter chegado a 0 pontos de vida, qualquer dano excedente passa para a sua forma normal. Por exemplo, se você sofre 10 de dano na forma animal e só tem 1 ponto de vida restante, volta à forma normal e sofre 9 de dano. Contanto que o dano excedente não reduza a sua forma normal a 0 pontos de vida, você não é nocauteado.\n\nVocê não pode conjurar magias, e a sua capacidade de falar ou de realizar qualquer ação que exija mãos fica limitada às capacidades da sua forma de fera. Transformar-se, porém, não quebra a sua concentração em uma magia que você já conjurou, nem o impede de realizar ações que fazem parte de uma magia, como convocar relâmpago, que você já conjurou.\n\nVocê mantém o benefício de quaisquer características da sua classe, raça ou outra fonte e pode usá-las se a nova forma for fisicamente capaz de fazê-lo. Porém, você não pode usar nenhum dos seus sentidos especiais, como visão no escuro, a menos que a nova forma também tenha esse sentido.\n\nVocê escolhe se o seu equipamento cai no chão no seu espaço, se funde com a nova forma ou é vestido por ela. O equipamento vestido funciona normalmente, mas o Mestre decide se é prático para a nova forma vestir uma peça de equipamento, com base no formato e no tamanho da criatura. O seu equipamento não muda de tamanho nem de formato para se adaptar à nova forma, e qualquer equipamento que a nova forma não possa vestir deve cair no chão ou se fundir com ela. O equipamento que se funde com a forma não tem efeito até você deixar a forma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "wildShape"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "d95b1f4b64433829"
+  },
+  {
+   "id": "srd51:feature/druid-ability-score-improvement-2",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Druida · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/circle-spells-4",
+   "nome": "Magias de Círculo",
+   "nomeOriginal": "Circle Spells",
+   "classificacao": "Druida · Círculo da Terra",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua conexão mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar por dia. Se você ganha acesso a uma magia que não aparece na lista de magias de druida, ela é, ainda assim, uma magia de druida para você.\n\n**Ártico (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imobilizar pessoa, crescer espinhos |\n| 5º | tempestade de granizo, lentidão |\n| 7º | liberdade de movimento, tempestade de gelo |\n| 9º | comunhão com a natureza, cone de frio |\n\n**Costa (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | imagem espelhada, passo nebuloso |\n| 5º | respirar na água, andar na água |\n| 7º | controlar água, liberdade de movimento |\n| 9º | conjurar elemental, vidência |\n\n**Deserto (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | nublar, silêncio |\n| 5º | criar alimentos, proteção contra energia |\n| 7º | definhar, terreno alucinatório |\n| 9º | praga de insetos, muralha de pedra |\n\n**Floresta (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | pele de árvore, patas de aranha |\n| 5º | convocar relâmpago, crescimento vegetal |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | comunhão com a natureza, caminhar em árvores |\n\n**Pradaria (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | invisibilidade, passos sem pegadas |\n| 5º | luz do dia, velocidade |\n| 7º | adivinhação, liberdade de movimento |\n| 9º | sonho, praga de insetos |\n\n**Montanha (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | patas de aranha, crescer espinhos |\n| 5º | relâmpago, fundir-se à pedra |\n| 7º | moldar pedra, pele de pedra |\n| 9º | passa-parede, muralha de pedra |\n\n**Pântano (tabela)**\n| Nível de Druida | Magias de Círculo |\n|---|---|\n| 3º | flecha ácida, escuridão |\n| 5º | andar na água, nuvem fétida |\n| 7º | liberdade de movimento, localizar criatura |\n| 9º | praga de insetos, vidência |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "b70d3b1894e1cb4c"
+  },
+  {
+   "id": "srd51:feature/druid-circle-improvement-2",
+   "nome": "Traço do Círculo Druídico",
+   "nomeOriginal": "Druid Circle feature",
+   "classificacao": "Druida · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você escolhe se identificar com um círculo de druidas, como o Círculo da Terra. A sua escolha lhe concede características no 2º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "6764cd9b8050a091"
+  },
+  {
+   "id": "srd51:feature/natures-ward",
+   "nome": "Proteção Natural",
+   "nomeOriginal": "Nature's Ward",
+   "classificacao": "Druida · Terra · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 10º nível, não pode ser enfeitiçado nem amedrontado por elementais ou feéricos, e é imune a veneno e doenças."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "defense",
+      "kind": "immunity",
+      "damage": "poison"
+     },
+     {
+      "type": "conditionImmunity",
+      "condition": "poisoned"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "38fbbfc24bdbe67c"
+  },
+  {
+   "id": "srd51:feature/druid-ability-score-improvement-3",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Druida · Nível 12",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/druid-circle-improvement-3",
+   "nome": "Traço do Círculo Druídico",
+   "nomeOriginal": "Druid Circle feature",
+   "classificacao": "Druida · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você escolhe se identificar com um círculo de druidas, como o Círculo da Terra. A sua escolha lhe concede características no 2º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "6764cd9b8050a091"
+  },
+  {
+   "id": "srd51:feature/natures-sanctuary",
+   "nome": "Santuário Natural",
+   "nomeOriginal": "Nature's Sanctuary",
+   "classificacao": "Druida · Terra · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 14º nível, as criaturas do mundo natural sentem a sua conexão com a natureza e hesitam em atacá-lo. Quando uma fera ou uma criatura planta ataca você, ela deve fazer uma salvaguarda de Sabedoria contra a CD de salvaguarda das suas magias de druida. Se falhar, a criatura deve escolher outro alvo, ou o ataque erra automaticamente. Se for bem-sucedida, a criatura fica imune a esse efeito por 24 horas.\n\nA criatura tem ciência desse efeito antes de fazer o ataque contra você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "be1ba6b99da53de9"
+  },
+  {
+   "id": "srd51:feature/druid-ability-score-improvement-4",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Druida · Nível 16",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/druid-timeless-body",
+   "nome": "Corpo Atemporal",
+   "nomeOriginal": "Timeless Body",
+   "classificacao": "Druida · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 18º nível, a magia primitiva que você manipula faz com que você envelheça mais devagar. A cada 10 anos que passam, o seu corpo envelhece apenas 1 ano."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "57d4c5fb4bf7ccf1"
+  },
+  {
+   "id": "srd51:feature/beast-spells",
+   "nome": "Magias da Besta",
+   "nomeOriginal": "Beast Spells",
+   "classificacao": "Druida · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 18º nível, você pode conjurar muitas das suas magias de druida em qualquer forma que assuma usando Forma Selvagem. Você pode realizar os componentes somáticos e verbais de uma magia de druida na forma de fera, mas não consegue fornecer componentes materiais."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "71bd498f710d347b"
+  },
+  {
+   "id": "srd51:feature/druid-ability-score-improvement-5",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Druida · Nível 19",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/archdruid",
+   "nome": "Arquidruida",
+   "nomeOriginal": "Archdruid",
+   "classificacao": "Druida · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 20º nível, você pode usar a sua Forma Selvagem um número ilimitado de vezes.\n\nAlém disso, você pode ignorar os componentes verbais e somáticos das suas magias de druida, bem como quaisquer componentes materiais que não tenham custo e não sejam consumidos pela magia. Você recebe esse benefício tanto na sua forma normal quanto na forma de fera da Forma Selvagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "88f80602ddab7fc4"
+  },
+  {
+   "id": "srd51:feature/fighter-fighting-style",
+   "nome": "Estilo de Luta",
+   "nomeOriginal": "Fighting Style",
+   "classificacao": "Guerreiro · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você adota um estilo de luta específico como a sua especialidade. Escolha uma das opções a seguir. Você não pode escolher uma opção de Estilo de Luta mais de uma vez, mesmo que mais tarde possa escolher de novo.\n\n###Arquearia\n\nVocê recebe um bônus de +2 nas jogadas de ataque que fizer com armas à distância.\n\n###Defesa\n\nEnquanto estiver usando armadura, você recebe um bônus de +1 na CA.\n\n###Duelo\n\nQuando você empunha uma arma corpo a corpo em uma mão e nenhuma outra arma, recebe um bônus de +2 nas jogadas de dano com essa arma.\n\n###Combate com Arma Grande\n\nQuando você tira 1 ou 2 em um dado de dano de um ataque que faz com uma arma corpo a corpo empunhada com as duas mãos, pode rolar o dado de novo e deve usar a nova rolagem, mesmo que seja 1 ou 2. A arma deve ter a propriedade de duas mãos ou versátil para você receber esse benefício.\n\n###Proteção\n\nQuando uma criatura que você pode ver ataca um alvo que não seja você e que esteja a até 1,5 metro de você, você pode usar a sua reação para impor desvantagem na jogada de ataque. Você deve estar empunhando um escudo.\n\n###Combate com Duas Armas\n\nQuando você luta com duas armas, pode somar o seu modificador de atributo ao dano do segundo ataque."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 1,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/fighter-fighting-style-archery",
+       "srd51:feature/fighter-fighting-style-defense",
+       "srd51:feature/fighter-fighting-style-dueling",
+       "srd51:feature/fighter-fighting-style-great-weapon-fighting",
+       "srd51:feature/fighter-fighting-style-protection",
+       "srd51:feature/fighter-fighting-style-two-weapon-fighting"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "260319fb57809369"
+  },
+  {
+   "id": "srd51:feature/fighter-fighting-style-archery",
+   "nome": "Arquearia",
+   "nomeOriginal": "Fighting Style: Archery",
+   "classificacao": "Guerreiro · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você recebe um bônus de +2 nas jogadas de ataque que fizer com armas à distância."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "modifier",
+      "target": "attack",
+      "value": 2,
+      "when": "ranged"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "3a5f20ec0ccbcd84"
+  },
+  {
+   "id": "srd51:feature/fighter-fighting-style-defense",
+   "nome": "Defesa",
+   "nomeOriginal": "Fighting Style: Defense",
+   "classificacao": "Guerreiro · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto estiver usando armadura, você recebe um bônus de +1 na CA."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "modifier",
+      "target": "ac",
+      "value": 1,
+      "when": "wearingArmor"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "dd0f42a8784564b2"
+  },
+  {
+   "id": "srd51:feature/fighter-fighting-style-dueling",
+   "nome": "Duelo",
+   "nomeOriginal": "Fighting Style: Dueling",
+   "classificacao": "Guerreiro · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você empunha uma arma corpo a corpo em uma mão e nenhuma outra arma, recebe um bônus de +2 nas jogadas de dano com essa arma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "modifier",
+      "target": "damage",
+      "value": 2,
+      "when": "dueling"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5af53cca7cc41496"
+  },
+  {
+   "id": "srd51:feature/fighter-fighting-style-great-weapon-fighting",
+   "nome": "Combate com Arma Grande",
+   "nomeOriginal": "Fighting Style: Great Weapon Fighting",
+   "classificacao": "Guerreiro · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você tira 1 ou 2 em um dado de dano de um ataque que faz com uma arma corpo a corpo empunhada com as duas mãos, pode rolar o dado de novo e deve usar a nova rolagem. A arma deve ter a propriedade de duas mãos ou versátil para você receber esse benefício."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "a3d2e5d667cd6558"
+  },
+  {
+   "id": "srd51:feature/fighter-fighting-style-protection",
+   "nome": "Proteção",
+   "nomeOriginal": "Fighting Style: Protection",
+   "classificacao": "Guerreiro · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando uma criatura que você pode ver ataca um alvo que não seja você e que esteja a até 1,5 metro de você, você pode usar a sua reação para impor desvantagem na jogada de ataque. Você deve estar empunhando um escudo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "2adc12d57b6a4cfd"
+  },
+  {
+   "id": "srd51:feature/fighter-fighting-style-two-weapon-fighting",
+   "nome": "Combate com Duas Armas",
+   "nomeOriginal": "Fighting Style: Two-Weapon Fighting",
+   "classificacao": "Guerreiro · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você luta com duas armas, pode somar o seu modificador de atributo ao dano do segundo ataque."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "flag",
+      "id": "two-weapon-fighting"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "6bb4d633964134ad"
+  },
+  {
+   "id": "srd51:feature/second-wind",
+   "nome": "Retomar o Fôlego",
+   "nomeOriginal": "Second Wind",
+   "classificacao": "Guerreiro · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você tem uma reserva limitada de vigor que pode usar para se proteger de ferimentos. No seu turno, você pode usar uma ação bônus para recuperar pontos de vida iguais a 1d10 + o seu nível de guerreiro. Depois de usar essa característica, você precisa terminar um descanso curto ou longo antes de poder usá-la de novo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "short"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "47f8c3225e904e18"
+  },
+  {
+   "id": "srd51:feature/action-surge-1-use",
+   "nome": "Surto de Ação",
+   "nomeOriginal": "Action Surge (1 use)",
+   "classificacao": "Guerreiro · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode se forçar além dos seus limites normais por um momento. No seu turno, você pode realizar uma ação adicional além da sua ação normal e de uma possível ação bônus.\n\nDepois de usar essa característica, você precisa terminar um descanso curto ou longo antes de poder usá-la de novo. A partir do 17º nível, você pode usá-la duas vezes antes de um descanso, mas só uma vez no mesmo turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "aa53f7da9525df6e"
+  },
+  {
+   "id": "srd51:feature/martial-archetype",
+   "nome": "Arquétipo Marcial",
+   "nomeOriginal": "Martial Archetype",
+   "classificacao": "Guerreiro · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que se esforça para imitar nos seus estilos e técnicas de combate, como o Campeão. O arquétipo escolhido lhe concede características no 3º nível e de novo no 7º, 10º, 15º e 18º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "80a7dc155fe5eccb"
+  },
+  {
+   "id": "srd51:feature/improved-critical",
+   "nome": "Crítico Aprimorado",
+   "nomeOriginal": "Improved Critical",
+   "classificacao": "Guerreiro · Campeão · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do momento em que você escolhe este arquétipo, no 3º nível, os seus ataques com arma causam um acerto crítico com um resultado de 19 ou 20 no dado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "critRange",
+      "min": 19
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "92553b8196740ef5"
+  },
+  {
+   "id": "srd51:feature/fighter-ability-score-improvement-1",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Guerreiro · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/extra-attack-1",
+   "nome": "Ataque Extra",
+   "nomeOriginal": "Extra Attack",
+   "classificacao": "Guerreiro · Nível 5",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, você pode atacar duas vezes, em vez de uma, sempre que realizar a ação de Atacar no seu turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "12c0ef63ff563551"
+  },
+  {
+   "id": "srd51:feature/fighter-ability-score-improvement-2",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Guerreiro · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/remarkable-athlete",
+   "nome": "Atletismo Extraordinário",
+   "nomeOriginal": "Remarkable Athlete",
+   "classificacao": "Guerreiro · Campeão · Nível 7",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 7º nível, você pode somar metade do seu bônus de proficiência (arredondado para cima) a qualquer teste de Força, Destreza ou Constituição que fizer e que ainda não use o seu bônus de proficiência.\n\nAlém disso, quando você faz um salto em distância com corrida, a distância que pode percorrer aumenta em 0,3 metro por ponto do seu modificador de Força."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "halfProficiency",
+      "round": "up",
+      "abilities": [
+       "str",
+       "dex",
+       "con"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b1264b8ef0c743c2"
+  },
+  {
+   "id": "srd51:feature/martial-archetype-improvement-1",
+   "nome": "Traço do Arquétipo Marcial",
+   "nomeOriginal": "Martial Archetype feature",
+   "classificacao": "Guerreiro · Nível 7",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que se esforça para imitar nos seus estilos e técnicas de combate, como o Campeão. O arquétipo escolhido lhe concede características no 3º nível e de novo no 7º, 10º, 15º e 18º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "80a7dc155fe5eccb"
+  },
+  {
+   "id": "srd51:feature/fighter-ability-score-improvement-3",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Guerreiro · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/indomitable-1-use",
+   "nome": "Indomável",
+   "nomeOriginal": "Indomitable (1 use)",
+   "classificacao": "Guerreiro · Nível 9",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 9º nível, você pode rolar de novo uma salvaguarda que falhar. Se fizer isso, deve usar a nova rolagem, e não pode usar essa característica de novo até terminar um descanso longo.\n\nVocê pode usar essa característica duas vezes entre descansos longos a partir do 13º nível e três vezes entre descansos longos a partir do 17º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "ab1d4b6a5d9b019c"
+  },
+  {
+   "id": "srd51:feature/additional-fighting-style",
+   "nome": "Estilo de Luta Adicional",
+   "nomeOriginal": "Additional Fighting Style",
+   "classificacao": "Guerreiro · Campeão · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 10º nível, você pode escolher uma segunda opção da característica de classe Estilo de Luta."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 1,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/fighter-fighting-style-archery",
+       "srd51:feature/fighter-fighting-style-defense",
+       "srd51:feature/fighter-fighting-style-dueling",
+       "srd51:feature/fighter-fighting-style-great-weapon-fighting",
+       "srd51:feature/fighter-fighting-style-protection",
+       "srd51:feature/fighter-fighting-style-two-weapon-fighting"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "675fb86b9816cc97"
+  },
+  {
+   "id": "srd51:feature/martial-archetype-improvement-2",
+   "nome": "Traço do Arquétipo Marcial",
+   "nomeOriginal": "Martial Archetype feature",
+   "classificacao": "Guerreiro · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que se esforça para imitar nos seus estilos e técnicas de combate, como o Campeão. O arquétipo escolhido lhe concede características no 3º nível e de novo no 7º, 10º, 15º e 18º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "80a7dc155fe5eccb"
+  },
+  {
+   "id": "srd51:feature/extra-attack-2",
+   "nome": "Ataque Extra",
+   "nomeOriginal": "Extra Attack (2)",
+   "classificacao": "Guerreiro · Nível 11",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, você pode atacar duas vezes, em vez de uma, sempre que realizar a ação de Atacar no seu turno.\n\nO número de ataques aumenta para três quando você alcança o 11º nível nesta classe e para quatro quando alcança o 20º nível nesta classe."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "42efbb2538e65049"
+  },
+  {
+   "id": "srd51:feature/fighter-ability-score-improvement-4",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Guerreiro · Nível 12",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/indomitable-2-uses",
+   "nome": "Indomável",
+   "nomeOriginal": "Indomitable (2 uses)",
+   "classificacao": "Guerreiro · Nível 13",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 9º nível, você pode rolar de novo uma salvaguarda que falhar. Se fizer isso, deve usar a nova rolagem, e não pode usar essa característica de novo até terminar um descanso longo.\n\nVocê pode usar essa característica duas vezes entre descansos longos a partir do 13º nível e três vezes entre descansos longos a partir do 17º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "ab1d4b6a5d9b019c"
+  },
+  {
+   "id": "srd51:feature/fighter-ability-score-improvement-5",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Guerreiro · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/superior-critical",
+   "nome": "Crítico Superior",
+   "nomeOriginal": "Superior Critical",
+   "classificacao": "Guerreiro · Campeão · Nível 15",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 15º nível, os seus ataques com arma causam um acerto crítico com um resultado de 18 a 20 no dado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "critRange",
+      "min": 18
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "ab2c8c4fabd2bebb"
+  },
+  {
+   "id": "srd51:feature/martial-archetype-improvement-3",
+   "nome": "Traço do Arquétipo Marcial",
+   "nomeOriginal": "Martial Archetype feature",
+   "classificacao": "Guerreiro · Nível 15",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que se esforça para imitar nos seus estilos e técnicas de combate, como o Campeão. O arquétipo escolhido lhe concede características no 3º nível e de novo no 7º, 10º, 15º e 18º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "80a7dc155fe5eccb"
+  },
+  {
+   "id": "srd51:feature/fighter-ability-score-improvement-6",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Guerreiro · Nível 16",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/action-surge-2-uses",
+   "nome": "Surto de Ação",
+   "nomeOriginal": "Action Surge (2 uses)",
+   "classificacao": "Guerreiro · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode se forçar além dos seus limites normais por um momento. No seu turno, você pode realizar uma ação adicional além da sua ação normal e de uma possível ação bônus.\n\nDepois de usar essa característica, você precisa terminar um descanso curto ou longo antes de poder usá-la de novo. A partir do 17º nível, você pode usá-la duas vezes antes de um descanso, mas só uma vez no mesmo turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "aa53f7da9525df6e"
+  },
+  {
+   "id": "srd51:feature/indomitable-3-uses",
+   "nome": "Indomável",
+   "nomeOriginal": "Indomitable (3 uses)",
+   "classificacao": "Guerreiro · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 9º nível, você pode rolar de novo uma salvaguarda que falhar. Se fizer isso, deve usar a nova rolagem, e não pode usar essa característica de novo até terminar um descanso longo.\n\nVocê pode usar essa característica duas vezes entre descansos longos a partir do 13º nível e três vezes entre descansos longos a partir do 17º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "ab1d4b6a5d9b019c"
+  },
+  {
+   "id": "srd51:feature/martial-archetype-improvement-4",
+   "nome": "Traço do Arquétipo Marcial",
+   "nomeOriginal": "Martial Archetype feature",
+   "classificacao": "Guerreiro · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que se esforça para imitar nos seus estilos e técnicas de combate, como o Campeão. O arquétipo escolhido lhe concede características no 3º nível e de novo no 7º, 10º, 15º e 18º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "80a7dc155fe5eccb"
+  },
+  {
+   "id": "srd51:feature/survivor",
+   "nome": "Sobrevivente",
+   "nomeOriginal": "Survivor",
+   "classificacao": "Guerreiro · Campeão · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 18º nível, você alcança o auge da resiliência em batalha. No início de cada um dos seus turnos, você recupera pontos de vida iguais a 5 + o seu modificador de Constituição se tiver no máximo metade dos seus pontos de vida restantes. Você não recebe esse benefício se estiver com 0 pontos de vida."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "2b017f373304d59f"
+  },
+  {
+   "id": "srd51:feature/fighter-ability-score-improvement-7",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Guerreiro · Nível 19",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/extra-attack-3",
+   "nome": "Ataque Extra",
+   "nomeOriginal": "Extra Attack (3)",
+   "classificacao": "Guerreiro · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, você pode atacar duas vezes, em vez de uma, sempre que realizar a ação de Atacar no seu turno.\n\nO número de ataques aumenta para três quando você alcança o 11º nível nesta classe e para quatro quando alcança o 20º nível nesta classe."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "42efbb2538e65049"
+  },
+  {
+   "id": "srd51:feature/monk-unarmored-defense",
+   "nome": "Defesa sem Armadura",
+   "nomeOriginal": "Unarmored Defense",
+   "classificacao": "Monge · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto você não estiver usando armadura, a sua Classe de Armadura é igual a 10 + o seu modificador de Destreza + o seu modificador de Constituição. Você pode usar um escudo e ainda receber esse benefício."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "unarmoredDefense",
+      "base": 10,
+      "add": [
+       "wis"
+      ],
+      "shield": false
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "1ee86d5d35666afb"
+  },
+  {
+   "id": "srd51:feature/martial-arts",
+   "nome": "Artes Marciais",
+   "nomeOriginal": "Martial Arts",
+   "classificacao": "Monge · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 1º nível, a sua prática de artes marciais lhe dá domínio de estilos de combate que usam ataques desarmados e armas de monge, que são espadas curtas e quaisquer armas simples corpo a corpo que não tenham a propriedade duas mãos ou pesada.\n\nVocê recebe os benefícios a seguir enquanto estiver desarmado ou empunhando apenas armas de monge, sem armadura e sem escudo:\n\n* Você pode usar Destreza em vez de Força nas jogadas de ataque e de dano dos seus ataques desarmados e armas de monge.\n* Você pode rolar um d4 no lugar do dano normal do seu ataque desarmado ou arma de monge. Esse dado muda conforme você sobe de nível de monge, como mostra a coluna Artes Marciais da tabela do Monge.\n* Quando você usa a ação de Atacar com um ataque desarmado ou uma arma de monge no seu turno, pode fazer um ataque desarmado como ação bônus. Por exemplo, se você realiza a ação de Atacar e ataca com um bordão, também pode fazer um ataque desarmado como ação bônus, supondo que ainda não tenha usado uma ação bônus neste turno.\n\nCertos monastérios usam formas especializadas das armas de monge. Por exemplo, você pode usar uma clava feita de duas varas de madeira ligadas por uma corrente curta (chamada nunchaku) ou uma foice com lâmina mais curta e reta (chamada kama). Seja qual for o nome que você use para uma arma de monge, pode usar as estatísticas de jogo fornecidas para essa arma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "11ea85e2d805cd26"
+  },
+  {
+   "id": "srd51:feature/ki",
+   "nome": "Chi",
+   "nomeOriginal": "Ki",
+   "classificacao": "Monge · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, o seu treinamento permite que você canalize a energia mística do chi. O seu acesso a essa energia é representado por um número de pontos de chi. O seu nível de monge determina quantos pontos você tem, como mostra a coluna Pontos de Chi da tabela do Monge.\n\nVocê pode gastar esses pontos para alimentar várias características de chi. Você começa conhecendo três delas: Rajada de Golpes, Defesa Paciente e Passo do Vento. Você aprende mais características de chi conforme sobe de nível nesta classe.\n\nQuando você gasta um ponto de chi, ele fica indisponível até você terminar um descanso curto ou longo, ao fim do qual você puxa de volta para si todo o chi gasto. Você deve passar pelo menos 30 minutos do descanso meditando para recuperar os seus pontos de chi.\n\nAlgumas das suas características de chi exigem que o alvo faça uma salvaguarda para resistir aos efeitos da característica. A CD da salvaguarda é calculada assim:\n\n*CD da salvaguarda de chi* = 8 + o seu bônus de proficiência + o seu modificador de Sabedoria\n\n### Rajada de Golpes\n\nLogo depois de realizar a ação de Atacar no seu turno, você pode gastar 1 ponto de chi para fazer dois ataques desarmados como ação bônus.\n\n### Defesa Paciente\n\nVocê pode gastar 1 ponto de chi para realizar a ação de Esquivar como ação bônus no seu turno.\n\n### Passo do Vento\n\nVocê pode gastar 1 ponto de chi para realizar a ação de Desengajar ou de Correr como ação bônus no seu turno, e a sua distância de salto é dobrada nesse turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "867d8c8657229da2"
+  },
+  {
+   "id": "srd51:feature/flurry-of-blows",
+   "nome": "Rajada de Golpes",
+   "nomeOriginal": "Flurry of Blows",
+   "classificacao": "Monge · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, o seu treinamento permite que você canalize a energia mística do chi. O seu acesso a essa energia é representado por um número de pontos de chi. O seu nível de monge determina quantos pontos você tem, como mostra a coluna Pontos de Chi da tabela do Monge.\n\nVocê pode gastar esses pontos para alimentar várias características de chi. Você começa conhecendo três delas: Rajada de Golpes, Defesa Paciente e Passo do Vento. Você aprende mais características de chi conforme sobe de nível nesta classe.\n\nQuando você gasta um ponto de chi, ele fica indisponível até você terminar um descanso curto ou longo, ao fim do qual você puxa de volta para si todo o chi gasto. Você deve passar pelo menos 30 minutos do descanso meditando para recuperar os seus pontos de chi.\n\nAlgumas das suas características de chi exigem que o alvo faça uma salvaguarda para resistir aos efeitos da característica. A CD da salvaguarda é calculada assim:\n\n*CD da salvaguarda de chi* = 8 + o seu bônus de proficiência + o seu modificador de Sabedoria\n\n### Rajada de Golpes\n\nLogo depois de realizar a ação de Atacar no seu turno, você pode gastar 1 ponto de chi para fazer dois ataques desarmados como ação bônus.\n\n### Defesa Paciente\n\nVocê pode gastar 1 ponto de chi para realizar a ação de Esquivar como ação bônus no seu turno.\n\n### Passo do Vento\n\nVocê pode gastar 1 ponto de chi para realizar a ação de Desengajar ou de Correr como ação bônus no seu turno, e a sua distância de salto é dobrada nesse turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "ki"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "867d8c8657229da2"
+  },
+  {
+   "id": "srd51:feature/patient-defense",
+   "nome": "Defesa Paciente",
+   "nomeOriginal": "Patient Defense",
+   "classificacao": "Monge · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, o seu treinamento permite que você canalize a energia mística do chi. O seu acesso a essa energia é representado por um número de pontos de chi. O seu nível de monge determina quantos pontos você tem, como mostra a coluna Pontos de Chi da tabela do Monge.\n\nVocê pode gastar esses pontos para alimentar várias características de chi. Você começa conhecendo três delas: Rajada de Golpes, Defesa Paciente e Passo do Vento. Você aprende mais características de chi conforme sobe de nível nesta classe.\n\nQuando você gasta um ponto de chi, ele fica indisponível até você terminar um descanso curto ou longo, ao fim do qual você puxa de volta para si todo o chi gasto. Você deve passar pelo menos 30 minutos do descanso meditando para recuperar os seus pontos de chi.\n\nAlgumas das suas características de chi exigem que o alvo faça uma salvaguarda para resistir aos efeitos da característica. A CD da salvaguarda é calculada assim:\n\n*CD da salvaguarda de chi* = 8 + o seu bônus de proficiência + o seu modificador de Sabedoria\n\n### Rajada de Golpes\n\nLogo depois de realizar a ação de Atacar no seu turno, você pode gastar 1 ponto de chi para fazer dois ataques desarmados como ação bônus.\n\n### Defesa Paciente\n\nVocê pode gastar 1 ponto de chi para realizar a ação de Esquivar como ação bônus no seu turno.\n\n### Passo do Vento\n\nVocê pode gastar 1 ponto de chi para realizar a ação de Desengajar ou de Correr como ação bônus no seu turno, e a sua distância de salto é dobrada nesse turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "ki"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "867d8c8657229da2"
+  },
+  {
+   "id": "srd51:feature/step-of-the-wind",
+   "nome": "Passo do Vento",
+   "nomeOriginal": "Step of the Wind",
+   "classificacao": "Monge · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, o seu treinamento permite que você canalize a energia mística do chi. O seu acesso a essa energia é representado por um número de pontos de chi. O seu nível de monge determina quantos pontos você tem, como mostra a coluna Pontos de Chi da tabela do Monge.\n\nVocê pode gastar esses pontos para alimentar várias características de chi. Você começa conhecendo três delas: Rajada de Golpes, Defesa Paciente e Passo do Vento. Você aprende mais características de chi conforme sobe de nível nesta classe.\n\nQuando você gasta um ponto de chi, ele fica indisponível até você terminar um descanso curto ou longo, ao fim do qual você puxa de volta para si todo o chi gasto. Você deve passar pelo menos 30 minutos do descanso meditando para recuperar os seus pontos de chi.\n\nAlgumas das suas características de chi exigem que o alvo faça uma salvaguarda para resistir aos efeitos da característica. A CD da salvaguarda é calculada assim:\n\n*CD da salvaguarda de chi* = 8 + o seu bônus de proficiência + o seu modificador de Sabedoria\n\n### Rajada de Golpes\n\nLogo depois de realizar a ação de Atacar no seu turno, você pode gastar 1 ponto de chi para fazer dois ataques desarmados como ação bônus.\n\n### Defesa Paciente\n\nVocê pode gastar 1 ponto de chi para realizar a ação de Esquivar como ação bônus no seu turno.\n\n### Passo do Vento\n\nVocê pode gastar 1 ponto de chi para realizar a ação de Desengajar ou de Correr como ação bônus no seu turno, e a sua distância de salto é dobrada nesse turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "ki"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "867d8c8657229da2"
+  },
+  {
+   "id": "srd51:feature/unarmored-movement-1",
+   "nome": "Movimento sem Armadura",
+   "nomeOriginal": "Unarmored Movement",
+   "classificacao": "Monge · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, o seu deslocamento aumenta em 3 metros enquanto você não estiver usando armadura nem empunhando escudo. Esse bônus aumenta quando você alcança certos níveis de monge, como mostra a tabela do Monge.\n\nNo 9º nível, você ganha a capacidade de se mover por superfícies verticais e sobre líquidos no seu turno sem cair durante o movimento."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "modifier",
+      "target": "speed",
+      "value": 10,
+      "when": "unarmoredNoShield",
+      "minLevel": 2
+     },
+     {
+      "type": "modifier",
+      "target": "speed",
+      "value": 5,
+      "when": "unarmoredNoShield",
+      "minLevel": 6
+     },
+     {
+      "type": "modifier",
+      "target": "speed",
+      "value": 5,
+      "when": "unarmoredNoShield",
+      "minLevel": 10
+     },
+     {
+      "type": "modifier",
+      "target": "speed",
+      "value": 5,
+      "when": "unarmoredNoShield",
+      "minLevel": 14
+     },
+     {
+      "type": "modifier",
+      "target": "speed",
+      "value": 5,
+      "when": "unarmoredNoShield",
+      "minLevel": 18
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "dd40d8aebcc71972"
+  },
+  {
+   "id": "srd51:feature/monastic-tradition",
+   "nome": "Tradição Monástica",
+   "nomeOriginal": "Monastic Tradition",
+   "classificacao": "Monge · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 3º nível, compromete-se com uma tradição monástica, como o Caminho da Mão Aberta. A sua tradição lhe concede características no 3º nível e de novo no 6º, 11º e 17º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "31ceed6cfce726bc"
+  },
+  {
+   "id": "srd51:feature/deflect-missiles",
+   "nome": "Defletir Projéteis",
+   "nomeOriginal": "Deflect Missiles",
+   "classificacao": "Monge · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 3º nível, você pode usar a sua reação para desviar ou agarrar o projétil quando for atingido por um ataque com arma à distância. Quando fizer isso, o dano que você sofre do ataque é reduzido em 1d10 + o seu modificador de Destreza + o seu nível de monge.\n\nSe você reduzir o dano a 0, pode agarrar o projétil se ele for pequeno o bastante para segurar com uma mão e você tiver pelo menos uma mão livre. Se agarrar um projétil dessa forma, pode gastar 1 ponto de chi para fazer um ataque à distância com a arma ou munição que acabou de agarrar, como parte da mesma reação. Você faz esse ataque com proficiência, independentemente das suas proficiências com armas, e o projétil conta como uma arma de monge para o ataque, que tem alcance normal de 6 metros e alcance longo de 18 metros."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "bd82df50f4b21700"
+  },
+  {
+   "id": "srd51:feature/open-hand-technique",
+   "nome": "Técnica da Mão Aberta",
+   "nomeOriginal": "Open Hand Technique",
+   "classificacao": "Monge · Mão Espalmada · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do momento em que você escolhe esta tradição, no 3º nível, pode manipular o chi do seu inimigo enquanto canaliza o seu. Sempre que você acerta uma criatura com um dos ataques concedidos pela sua Rajada de Golpes, pode impor ao alvo um dos efeitos a seguir:\n\n* Ele deve ser bem-sucedido em uma salvaguarda de Destreza ou cairá no chão.\n* Ele deve fazer uma salvaguarda de Força. Se falhar, você pode empurrá-lo até 4,5 metros para longe de você.\n* Ele não pode realizar reações até o fim do seu próximo turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "abe9d2f3ca9116a7"
+  },
+  {
+   "id": "srd51:feature/monk-ability-score-improvement-1",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Monge · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/slow-fall",
+   "nome": "Queda Lenta",
+   "nomeOriginal": "Slow Fall",
+   "classificacao": "Monge · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 4º nível, você pode usar a sua reação quando cai para reduzir qualquer dano de queda que sofra em um valor igual a cinco vezes o seu nível de monge."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "27fec1f6d32f3496"
+  },
+  {
+   "id": "srd51:feature/monk-extra-attack",
+   "nome": "Ataque Extra",
+   "nomeOriginal": "Extra Attack",
+   "classificacao": "Monge · Nível 5",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, você pode atacar duas vezes, em vez de uma, sempre que realizar a ação de Atacar no seu turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "12c0ef63ff563551"
+  },
+  {
+   "id": "srd51:feature/stunning-strike",
+   "nome": "Ataque Atordoante",
+   "nomeOriginal": "Stunning Strike",
+   "classificacao": "Monge · Nível 5",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, você pode interferir no fluxo de chi no corpo de um oponente. Quando você acerta outra criatura com um ataque corpo a corpo com arma, pode gastar 1 ponto de chi para tentar um ataque atordoante. O alvo deve ser bem-sucedido em uma salvaguarda de Constituição ou ficará atordoado até o fim do seu próximo turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "ki"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "797641198572cf59"
+  },
+  {
+   "id": "srd51:feature/ki-empowered-strikes",
+   "nome": "Golpes de Chi",
+   "nomeOriginal": "Ki Empowered Strikes",
+   "classificacao": "Monge · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 6º nível, os seus ataques desarmados contam como mágicos para o propósito de superar resistência e imunidade a ataques e danos não mágicos."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "674cabc5224906eb"
+  },
+  {
+   "id": "srd51:feature/monastic-tradition-improvement-1",
+   "nome": "Traço da Tradição Monástica",
+   "nomeOriginal": "Monastic Tradition feature",
+   "classificacao": "Monge · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 3º nível, compromete-se com uma tradição monástica, como o Caminho da Mão Aberta. A sua tradição lhe concede características no 3º nível e de novo no 6º, 11º e 17º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "31ceed6cfce726bc"
+  },
+  {
+   "id": "srd51:feature/wholeness-of-body",
+   "nome": "Integridade Corporal",
+   "nomeOriginal": "Wholeness of Body",
+   "classificacao": "Monge · Mão Espalmada · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 6º nível, você ganha a capacidade de curar a si mesmo. Com uma ação, você pode recuperar pontos de vida iguais a três vezes o seu nível de monge. Você precisa terminar um descanso longo antes de poder usar essa característica de novo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "90e4dc17cf3d9949"
+  },
+  {
+   "id": "srd51:feature/monk-evasion",
+   "nome": "Evasão",
+   "nomeOriginal": "Evasion",
+   "classificacao": "Monge · Nível 7",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 7º nível, a sua agilidade instintiva permite que você se esquive de certos efeitos de área, como o sopro de relâmpago de um dragão azul ou a magia bola de fogo. Quando você é alvo de um efeito que permite fazer uma salvaguarda de Destreza para sofrer só metade do dano, você não sofre nenhum dano se for bem-sucedido na salvaguarda, e sofre só metade do dano se falhar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "ad2ab66683906b2e"
+  },
+  {
+   "id": "srd51:feature/stillness-of-mind",
+   "nome": "Mente Tranquila",
+   "nomeOriginal": "Stillness of Mind",
+   "classificacao": "Monge · Nível 7",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 7º nível, você pode usar a sua ação para encerrar um efeito sobre você que esteja deixando-o enfeitiçado ou amedrontado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c4525d6398823f4f"
+  },
+  {
+   "id": "srd51:feature/monk-ability-score-improvement-2",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Monge · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/unarmored-movement-2",
+   "nome": "Movimento sem Armadura",
+   "nomeOriginal": "Unarmored Movement",
+   "classificacao": "Monge · Nível 9",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, o seu deslocamento aumenta em 3 metros enquanto você não estiver usando armadura nem empunhando escudo. Esse bônus aumenta quando você alcança certos níveis de monge, como mostra a tabela do Monge.\n\nNo 9º nível, você ganha a capacidade de se mover por superfícies verticais e sobre líquidos no seu turno sem cair durante o movimento."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "dd40d8aebcc71972"
+  },
+  {
+   "id": "srd51:feature/purity-of-body",
+   "nome": "Pureza Corporal",
+   "nomeOriginal": "Purity of Body",
+   "classificacao": "Monge · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 10º nível, o seu domínio do chi que flui por você o torna imune a doenças e veneno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "defense",
+      "kind": "immunity",
+      "damage": "poison"
+     },
+     {
+      "type": "conditionImmunity",
+      "condition": "poisoned"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "9352cb1f04379a87"
+  },
+  {
+   "id": "srd51:feature/monastic-tradition-improvement-2",
+   "nome": "Traço da Tradição Monástica",
+   "nomeOriginal": "Monastic Tradition feature",
+   "classificacao": "Monge · Nível 11",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 3º nível, compromete-se com uma tradição monástica, como o Caminho da Mão Aberta. A sua tradição lhe concede características no 3º nível e de novo no 6º, 11º e 17º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "31ceed6cfce726bc"
+  },
+  {
+   "id": "srd51:feature/tranquility",
+   "nome": "Tranquilidade",
+   "nomeOriginal": "Tranquility",
+   "classificacao": "Monge · Mão Espalmada · Nível 11",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 11º nível, você pode entrar em uma meditação especial que o envolve com uma aura de paz. No fim de um descanso longo, você recebe o efeito da magia santuário, que dura até o início do seu próximo descanso longo (a magia pode terminar antes, como de costume). A CD da salvaguarda da magia é igual a 8 + o seu modificador de Sabedoria + o seu bônus de proficiência."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "f2eb7897b94951f1"
+  },
+  {
+   "id": "srd51:feature/monk-ability-score-improvement-3",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Monge · Nível 12",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/tongue-of-the-sun-and-moon",
+   "nome": "Idiomas do Sol e da Lua",
+   "nomeOriginal": "Tongue of the Sun and Moon",
+   "classificacao": "Monge · Nível 13",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 13º nível, você aprende a tocar o chi de outras mentes de modo que entende todos os idiomas falados. Além disso, qualquer criatura que consiga entender um idioma entende o que você diz."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "8238850123231afb"
+  },
+  {
+   "id": "srd51:feature/diamond-soul",
+   "nome": "Alma de Diamante",
+   "nomeOriginal": "Diamond Soul",
+   "classificacao": "Monge · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 14º nível, o seu domínio do chi lhe concede proficiência em todas as salvaguardas.\n\nAlém disso, sempre que você faz uma salvaguarda e falha, pode gastar 1 ponto de chi para rolar de novo e ficar com o segundo resultado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "proficiency",
+      "category": "save",
+      "target": "str"
+     },
+     {
+      "type": "proficiency",
+      "category": "save",
+      "target": "dex"
+     },
+     {
+      "type": "proficiency",
+      "category": "save",
+      "target": "con"
+     },
+     {
+      "type": "proficiency",
+      "category": "save",
+      "target": "int"
+     },
+     {
+      "type": "proficiency",
+      "category": "save",
+      "target": "wis"
+     },
+     {
+      "type": "proficiency",
+      "category": "save",
+      "target": "cha"
+     },
+     {
+      "type": "spends",
+      "pool": "ki"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "cbf0fbb2e9c2398a"
+  },
+  {
+   "id": "srd51:feature/monk-timeless-body",
+   "nome": "Corpo Atemporal",
+   "nomeOriginal": "Timeless Body",
+   "classificacao": "Monge · Nível 15",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 18º nível, a magia primitiva que você manipula faz com que você envelheça mais devagar. A cada 10 anos que passam, o seu corpo envelhece apenas 1 ano."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "57d4c5fb4bf7ccf1"
+  },
+  {
+   "id": "srd51:feature/monk-ability-score-improvement-4",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Monge · Nível 16",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/monastic-tradition-improvement-3",
+   "nome": "Traço da Tradição Monástica",
+   "nomeOriginal": "Monastic Tradition feature",
+   "classificacao": "Monge · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 3º nível, compromete-se com uma tradição monástica, como o Caminho da Mão Aberta. A sua tradição lhe concede características no 3º nível e de novo no 6º, 11º e 17º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "31ceed6cfce726bc"
+  },
+  {
+   "id": "srd51:feature/quivering-palm",
+   "nome": "Palma Vibrante",
+   "nomeOriginal": "Quivering Palm",
+   "classificacao": "Monge · Mão Espalmada · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 17º nível, você ganha a capacidade de gerar vibrações letais no corpo de alguém. Quando você acerta uma criatura com um ataque desarmado, pode gastar 3 pontos de chi para iniciar essas vibrações imperceptíveis, que duram um número de dias igual ao seu nível de monge. As vibrações são inofensivas a menos que você use a sua ação para encerrá-las. Para isso, você e o alvo devem estar no mesmo plano de existência. Quando você usa essa ação, a criatura deve fazer uma salvaguarda de Constituição. Se falhar, é reduzida a 0 pontos de vida. Se for bem-sucedida, sofre 10d10 de dano necrótico.\n\nVocê só pode ter uma criatura sob o efeito dessa característica por vez. Você pode escolher encerrar as vibrações de forma inofensiva sem usar uma ação."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "ki",
+      "cost": 3
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "d5743469ff575321"
+  },
+  {
+   "id": "srd51:feature/empty-body",
+   "nome": "Corpo Vazio",
+   "nomeOriginal": "Empty Body",
+   "classificacao": "Monge · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 18º nível, você pode usar a sua ação e gastar 4 pontos de chi para ficar invisível por 1 minuto. Durante esse tempo, você também tem resistência a todo dano, exceto dano energético.\n\nAlém disso, você pode gastar 8 pontos de chi para conjurar a magia projeção astral, sem precisar de componentes materiais. Quando fizer isso, não pode levar outras criaturas com você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "ki",
+      "cost": 4
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "7b3d0531de6bb70d"
+  },
+  {
+   "id": "srd51:feature/monk-ability-score-improvement-5",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Monge · Nível 19",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/perfect-self",
+   "nome": "Auto Aperfeiçoamento",
+   "nomeOriginal": "Perfect Self",
+   "classificacao": "Monge · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 20º nível, quando você rola iniciativa e não tem nenhum ponto de chi restante, recupera 4 pontos de chi."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "825c10a6dabf38c4"
+  },
+  {
+   "id": "srd51:feature/divine-sense",
+   "nome": "Sentido Divino",
+   "nomeOriginal": "Divine Sense",
+   "classificacao": "Paladino · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A presença de um mal poderoso se registra nos seus sentidos como um odor nocivo, e um bem poderoso soa como música celestial nos seus ouvidos. Com uma ação, você pode abrir a sua percepção para detectar essas forças. Até o fim do seu próximo turno, você sabe a localização de qualquer celestial, ínfero ou morto-vivo a até 18 metros de você que não esteja atrás de cobertura total. Você sabe o tipo (celestial, ínfero ou morto-vivo) de qualquer ser cuja presença perceba, mas não a sua identidade (o vampiro Conde Strahd von Zarovich, por exemplo). Dentro do mesmo raio, você também detecta a presença de qualquer lugar ou objeto que tenha sido consagrado ou profanado, como pela magia santificar.\n\nVocê pode usar essa característica um número de vezes igual a 1 + o seu modificador de Carisma. Quando termina um descanso longo, recupera todos os usos gastos."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     },
+     {
+      "type": "uses",
+      "term": {
+       "mod": "cha"
+      },
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "a9f9b7f522ab1d89"
+  },
+  {
+   "id": "srd51:feature/lay-on-hands",
+   "nome": "Cura Pelas Mãos",
+   "nomeOriginal": "Lay on Hands",
+   "classificacao": "Paladino · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "O seu toque abençoado pode curar ferimentos. Você tem uma reserva de poder de cura que se renova quando você faz um descanso longo. Com essa reserva, pode restaurar um total de pontos de vida igual ao seu nível de paladino × 5.\n\nCom uma ação, você pode tocar uma criatura e tirar poder da reserva para restaurar pontos de vida a ela, até o máximo restante na sua reserva.\n\nComo alternativa, você pode gastar 5 pontos de vida da sua reserva de cura para curar o alvo de uma doença ou neutralizar um veneno que o afete. Você pode curar várias doenças e neutralizar vários venenos com um único uso de Mãos Consagradas, gastando pontos de vida separadamente para cada um.\n\nEssa característica não tem efeito em mortos-vivos e constructos."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "2d7a156402224924"
+  },
+  {
+   "id": "srd51:feature/paladin-fighting-style",
+   "nome": "Estilo de Luta",
+   "nomeOriginal": "Fighting Style",
+   "classificacao": "Paladino · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você adota um estilo de luta específico como a sua especialidade. Escolha uma das opções a seguir. Você não pode escolher uma opção de Estilo de Luta mais de uma vez, mesmo que mais tarde possa escolher de novo.\n\n###Arquearia\n\nVocê recebe um bônus de +2 nas jogadas de ataque que fizer com armas à distância.\n\n###Defesa\n\nEnquanto estiver usando armadura, você recebe um bônus de +1 na CA.\n\n###Duelo\n\nQuando você empunha uma arma corpo a corpo em uma mão e nenhuma outra arma, recebe um bônus de +2 nas jogadas de dano com essa arma.\n\n###Combate com Arma Grande\n\nQuando você tira 1 ou 2 em um dado de dano de um ataque que faz com uma arma corpo a corpo empunhada com as duas mãos, pode rolar o dado de novo e deve usar a nova rolagem, mesmo que seja 1 ou 2. A arma deve ter a propriedade de duas mãos ou versátil para você receber esse benefício.\n\n###Proteção\n\nQuando uma criatura que você pode ver ataca um alvo que não seja você e que esteja a até 1,5 metro de você, você pode usar a sua reação para impor desvantagem na jogada de ataque. Você deve estar empunhando um escudo.\n\n###Combate com Duas Armas\n\nQuando você luta com duas armas, pode somar o seu modificador de atributo ao dano do segundo ataque."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 1,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/fighting-style-defense",
+       "srd51:feature/fighting-style-dueling",
+       "srd51:feature/fighting-style-great-weapon-fighting",
+       "srd51:feature/fighting-style-protection"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "260319fb57809369"
+  },
+  {
+   "id": "srd51:feature/fighting-style-defense",
+   "nome": "Defesa",
+   "nomeOriginal": "Fighting Style: Defense",
+   "classificacao": "Paladino · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto estiver usando armadura, você recebe um bônus de +1 na CA."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "modifier",
+      "target": "ac",
+      "value": 1,
+      "when": "wearingArmor"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "dd0f42a8784564b2"
+  },
+  {
+   "id": "srd51:feature/fighting-style-dueling",
+   "nome": "Duelo",
+   "nomeOriginal": "Fighting Style: Dueling",
+   "classificacao": "Paladino · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você empunha uma arma corpo a corpo em uma mão e nenhuma outra arma, recebe um bônus de +2 nas jogadas de dano com essa arma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "modifier",
+      "target": "damage",
+      "value": 2,
+      "when": "dueling"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5af53cca7cc41496"
+  },
+  {
+   "id": "srd51:feature/fighting-style-great-weapon-fighting",
+   "nome": "Combate com Arma Grande",
+   "nomeOriginal": "Fighting Style: Great Weapon Fighting",
+   "classificacao": "Paladino · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você tira 1 ou 2 em um dado de dano de um ataque que faz com uma arma corpo a corpo empunhada com as duas mãos, pode rolar o dado de novo e deve usar a nova rolagem. A arma deve ter a propriedade de duas mãos ou versátil para você receber esse benefício."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "a3d2e5d667cd6558"
+  },
+  {
+   "id": "srd51:feature/fighting-style-protection",
+   "nome": "Proteção",
+   "nomeOriginal": "Fighting Style: Protection",
+   "classificacao": "Paladino · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando uma criatura que você pode ver ataca um alvo que não seja você e que esteja a até 1,5 metro de você, você pode usar a sua reação para impor desvantagem na jogada de ataque. Você deve estar empunhando um escudo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "2adc12d57b6a4cfd"
+  },
+  {
+   "id": "srd51:feature/spellcasting-paladin",
+   "nome": "Conjuração",
+   "nomeOriginal": "Spellcasting: Paladin",
+   "classificacao": "Paladino · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você aprendeu a recorrer à magia divina por meio de meditação e oração para conjurar magias como um clérigo.\n\n### Preparando e Conjurando Magias\n\nA tabela do Paladino mostra quantos espaços de magia você tem para conjurar as suas magias. Para conjurar uma das suas magias de paladino de 1º círculo ou superior, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\n\nVocê prepara a lista de magias de paladino que ficam disponíveis para você conjurar, escolhendo da lista de magias de paladino. Ao fazer isso, escolha um número de magias de paladino igual ao seu modificador de Carisma + metade do seu nível de paladino, arredondado para baixo (no mínimo uma magia). As magias devem ser de um círculo para o qual você tenha espaços de magia.\n\nPor exemplo, se você é um paladino de 5º nível, tem quatro espaços de magia de 1º círculo e dois de 2º círculo. Com Carisma 14, a sua lista de magias preparadas pode incluir quatro magias de 1º ou 2º círculo, em qualquer combinação. Se você preparar a magia de 1º círculo curar ferimentos, pode conjurá-la usando um espaço de 1º ou de 2º círculo. Conjurar a magia não a remove da sua lista de magias preparadas.\n\nVocê pode mudar a sua lista de magias preparadas quando termina um descanso longo. Preparar uma nova lista de magias de paladino exige tempo gasto em oração e meditação: pelo menos 1 minuto por círculo de magia para cada magia da sua lista.\n\n### Atributo de Conjuração\n\nCarisma é o seu atributo de conjuração para as suas magias de paladino, já que o poder delas deriva da força das suas convicções. Você usa o seu Carisma sempre que uma magia se refere ao seu atributo de conjuração. Além disso, você usa o seu modificador de Carisma ao definir a CD de salvaguarda de uma magia de paladino que conjurar e ao fazer uma jogada de ataque com ela.\n\n**CD da salvaguarda de magia** = 8 + o seu bônus de proficiência + o seu modificador de Carisma\n\n**Modificador de ataque de magia** = o seu bônus de proficiência + o seu modificador de Carisma\n\n### Foco de Conjuração\n\nVocê pode usar um símbolo sagrado como foco de conjuração para as suas magias de paladino."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "5ed0794f279a06c5"
+  },
+  {
+   "id": "srd51:feature/divine-smite",
+   "nome": "Destruição Divina",
+   "nomeOriginal": "Divine Smite",
+   "classificacao": "Paladino · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, quando você acerta uma criatura com um ataque corpo a corpo com arma, pode gastar um espaço de magia para causar dano radiante ao alvo, além do dano da arma. O dano extra é 2d8 para um espaço de magia de 1º círculo, mais 1d8 para cada círculo acima do 1º, até um máximo de 5d8. O dano aumenta em 1d8 se o alvo for um morto-vivo ou um ínfero."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "eb761dd0a1ac3066"
+  }
+ ]
+}

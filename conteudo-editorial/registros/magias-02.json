@@ -1,0 +1,3221 @@
+{
+ "categoria": "magias",
+ "commit": "8c58fcc",
+ "lote": 2,
+ "registros": [
+  {
+   "id": "enlarge-reduce",
+   "nome": "Aumentar/Reduzir",
+   "nomeOriginal": "Enlarge/Reduce",
+   "classificacao": "círculo 2 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você faz com que uma criatura ou um objeto, à sua vista e dentro do alcance da magia, fique maior ou menor enquanto a magia durar. Escolha uma criatura ou um objeto que não esteja sendo usado ou carregado. Se o alvo não for voluntário, ele pode fazer uma salvaguarda de Constituição. Em caso de sucesso, a magia não surte efeito.\n\nSe o alvo for uma criatura, tudo o que estiver usando e carregando muda de tamanho junto com ela. Qualquer item descartado por uma criatura afetada por esta magia retorna, imediatamente, ao tamanho normal.\n\nAumentar. O tamanho do alvo dobra em todas as dimensões, e o peso é multiplicado por oito. O tamanho aumenta em uma categoria - de Médio para Grande, por exemplo. Se não houver espaço suficiente para o alvo dobrar o próprio tamanho, ele atinge o tamanho máximo possível no espaço disponível. Enquanto a magia durar, o alvo também tem vantagem em testes de Força e salvaguardas de Força. As armas dele também crescem para combinar com o novo tamanho. Se o alvo realizar um ataque bem-sucedido com essas armas, elas causam 1d4 pontos de dano a mais do que o normal da arma enquanto estiverem ampliadas.\n\nReduzir. O tamanho do alvo é reduzido à metade em todas as dimensões, e o peso é reduzido para um oitavo do normal. Essa redução diminui o tamanho do alvo em uma categoria - de Médio para Pequeno, por exemplo. Enquanto a magia durar, o alvo tem desvantagem em testes de Força e salvaguardas de Força. As armas dele também encolhem para combinar com o novo tamanho. Se o alvo realizar um ataque bem-sucedido com essas armas, elas causam 1d4 pontos de dano a menos que o normal da arma enquanto estiverem reduzidas (o dano mínimo é 1).",
+    "material": "A pinch iron powder."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 30
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "58aeced47ea81e36"
+  },
+  {
+   "id": "arcanists-magic-aura",
+   "nome": "Aura Mágica do Arcanista",
+   "nomeOriginal": "Arcanist's Magic Aura",
+   "classificacao": "círculo 2 · illusion",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você toca uma criatura ou objeto, criando uma ilusão sobre o alvo e fazendo com que magias de adivinhação revelem informações falsas sobre ele. O alvo pode ser uma criatura voluntária ou um objeto que não esteja sendo carregado ou usado por outra criatura.\n\nAo conjurar a magia, escolha um ou ambos os efeitos a seguir. O efeito fica ativo enquanto a magia durar. Se você conjurar esta magia na mesma criatura ou objeto todos os dias durante 30 dias, colocando o mesmo efeito toda vez, a ilusão dura até ser dissipada.\n\nFalsa Aura. Você altera a maneira como o alvo parece para magias e efeitos mágicos, como Detectar Magia, que detectam auras mágicas. Você pode fazer um objeto não mágico parecer mágico, um objeto mágico parecer não mágico ou alterar a aura mágica do objeto, de modo que ele pareça pertencer a uma escola específica de magia que você escolher. Quando usar este efeito em um objeto, você pode fazer com que a magia falsa fique aparente para qualquer criatura que manipule o item.\n\nMáscara. Você altera a maneira como o alvo parece para magias e efeitos mágicos que detectam tipos de criatura, como o Sentido Divino de um paladino ou o gatilho de uma magia Símbolo. Você escolhe um tipo de criatura e outras magias e efeitos mágicos passam a tratar o alvo como se este pertencesse ao tipo ou alinhamento da criatura escolhida.",
+    "material": "A small square of silk."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 24,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "115a1d8490608150"
+  },
+  {
+   "id": "aid",
+   "nome": "Auxílio",
+   "nomeOriginal": "Aid",
+   "classificacao": "círculo 2 · abjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Esta magia reforça seus aliados com tenacidade e determinação. Escolha até três criaturas dentro do alcance. Os pontos de vida máximos e os pontos de vida atuais de cada alvo aumentam em 5 enquanto a magia durar.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 3º círculo ou superior, os pontos de vida do alvo aumentam em 5 pontos adicionais para cada círculo do espaço acima do 2º.",
+    "material": "A tiny strip of white cloth."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric",
+     "paladin"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 30
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 8,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "8a15c5a612839d46"
+  },
+  {
+   "id": "magic-mouth",
+   "nome": "Boca Encantada",
+   "nomeOriginal": "Magic Mouth",
+   "classificacao": "círculo 2 · illusion",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você implanta uma mensagem em um objeto que esteja no alcance da magia. Essa mensagem é revelada quando uma circunstância de disparo ocorrer. Escolha um objeto à sua vista e que não esteja sendo usado ou carregado por outra criatura. Fale, então, a mensagem, que deve ter 25 palavras ou menos, embora ela possa ser emitida ao longo de um período de até 10 minutos. Por fim, determine a circunstância de disparo para magia revelar a mensagem.\n\nQuando tal circunstância ocorrer, uma boca encantada aparece no objeto e recita a mensagem com a sua voz e no mesmo volume que você falou. Se o objeto escolhido tiver uma boca ou algo que se assemelhe (por exemplo, a boca de uma estátua), a boca encantada se sobrepõe de forma a parecer que as palavras saem da boca do próprio objeto. Ao conjurar a magia, você determina se ela se encerra após entregar a mensagem ou se permanece para repetir o conteúdo sempre que a circunstância de disparo ocorrer.\n\nA circunstância de disparo pode ser tão abrangente ou específica quanto você quiser, mas deve ser baseada em condições visuais ou auditivas que ocorram a até 9 metros [30 ft.] do objeto. Por exemplo, você pode instruir a boca a falar sempre que uma criatura se aproxime a até 9 metros [30 ft.] do objeto, ou quando um sino de prata soar a até 9 metros [30 ft.] de distância do objeto.",
+    "material": "A honeycomb and jade dust of at least 10 inches, the spell consumes."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "wizard"
+    ],
+    "ritual": true,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "minute",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 30
+    },
+    "duracao": {
+     "tipo": "until-dispelled"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "e6cba46d228b7211"
+  },
+  {
+   "id": "enthrall",
+   "nome": "Cativar",
+   "nomeOriginal": "Enthrall",
+   "classificacao": "círculo 2 · enchantment",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você dita uma sequência de palavras dispersivas, fazendo com que criaturas à sua escolha, à sua vista, dentro do alcance da magia e que possam ouvi-lo, façam uma salvaguarda de Sabedoria. Qualquer criatura que não possa ser enfeitiçada é automaticamente bem-sucedida na salvaguarda, e se você ou seus companheiros estiverem combatendo a criatura alvo, ela tem vantagem nesse teste. Se falhar, o alvo tem desvantagem nos testes de Sabedoria (Percepção) para perceber qualquer outra criatura que não seja o conjurador, enquanto a magia durar ou até que o alvo não consiga mais ouvi-lo. A magia termina se você estiver incapacitado ou se não puder mais falar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "warlock"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "fa7083f5740d6d9f"
+  },
+  {
+   "id": "blindness-deafness",
+   "nome": "Cegueira/Surdez",
+   "nomeOriginal": "Blindness/Deafness",
+   "classificacao": "círculo 2 · necromancy",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você pode cegar ou ensurdecer um inimigo. Escolha um alvo à sua vista e que esteja no alcance desta magia. Ele deve fazer uma salvaguarda de Constituição. Se falhar, fica cego ou surdo (à sua escolha) enquanto a magia durar. No final de cada um dos turnos dele, o alvo pode realizar uma salvaguarda de Constituição. Se for bem-sucedido, a magia se encerra.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 3º círculo ou superior, você pode atingir uma criatura adicional para cada círculo do espaço acima do 2º."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "cleric",
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 30
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute"
+    },
+    "componentes": {
+     "v": true,
+     "s": false,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "ca9de2a05eabe864"
+  },
+  {
+   "id": "continual-flame",
+   "nome": "Chama Contínua",
+   "nomeOriginal": "Continual Flame",
+   "classificacao": "círculo 2 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Uma chama, brilhante como uma tocha, surge de um objeto que você toca. O efeito assemelha-se ao de uma chama comum, exceto pelo fato de não emitir calor nem consumir oxigênio. Uma chama contínua pode ser coberta ou escondida, mas não apagada ou abafada.",
+    "material": "Ruby dust worth 50 gp, which the spell consumes."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "until-dispelled"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "83f3a98da4ed4817"
+  },
+  {
+   "id": "find-steed",
+   "nome": "Convocar Montaria",
+   "nomeOriginal": "Find Steed",
+   "classificacao": "círculo 2 · conjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você invoca um espírito que assume a forma de uma montaria especialmente inteligente, forte e fiel, criando um vínculo de longa duração com ela. Aparecendo em um espaço desocupado dentro do alcance, a montaria toma uma forma à sua escolha: um alce, um camelo, um cavalo de guerra, um mastim ou um pônei (seu DM pode permitir que outros animais sejam conjurados como montarias). A montaria tem as estatísticas da forma escolhida, mas é um celestial, feérico ou ínfero (à sua escolha), em vez do tipo normal. Além disso, se a criatura tiver uma Inteligência igual ou menor que 5, esta se torna 6 e ela adquire a capacidade de entender um idioma que você possa falar, à sua escolha.\n\nEla serve como sua montaria, tanto em combate quanto fora dele, e vocês têm um elo instintivo que lhes permite lutar como uma unidade perfeita. Enquanto estiver montado na criatura, qualquer magia que você conjurar e que tenha a si mesmo como alvo, afeta também a sua montaria.\n\nQuando a criatura ficar com 0 pontos de vida, ela desaparece, não deixando corpo algum para trás. Você também pode dispensar sua montaria a qualquer momento com uma ação, fazendo-a desaparecer. Em ambos os casos, conjurar esta magia novamente invoca o mesmo animal, restaurado com pontos de vida máximos.\n\nEnquanto sua montaria estiver a até 1,5 quilômetro [1 mile] de você, é possível se comunicar telepaticamente com ela.\n\nNão é possível ter mais de uma montaria vinculada por esta magia ao mesmo tempo. Com uma ação, você pode liberar a montaria de seu vínculo a qualquer momento, fazendo-a desaparecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "paladin"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "minute",
+     "qtd": 10
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 30
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "afe2185cf43cf4d0"
+  },
+  {
+   "id": "rope-trick",
+   "nome": "Corda Extradimensional",
+   "nomeOriginal": "Rope Trick",
+   "classificacao": "círculo 2 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você toca um pedaço de corda de até 18 metros [60 ft.] de comprimento. Uma extremidade da corda, em seguida, sobe para o ar, até ficar perpendicular ao solo. Na extremidade superior da corda, uma entrada invisível se abre para um espaço extradimensional enquanto a magia durar.\n\nO espaço extradimensional pode ser alcançado escalando-se a corda até o topo. O espaço pode conter até oito criaturas de tamanho Médio ou menores. A corda pode ser puxada para o espaço, fazendo com que desapareça de vista para quem está de fora do espaço.\n\nAtaques e magias não podem atravessar a entrada, seja para dentro ou para fora do espaço extradimensional, mas quem está dentro pode ver do lado de fora, como se olhasse através de uma janela de 1,00 x 1,50 metro [3-foot-by-5-foot], tendo a corda como centro.\n\nQualquer coisa dentro do espaço extradimensional cai quando a magia termina.",
+    "material": "Powdered corn extract and a twisted loop of parchment."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "8a04985931459ef9"
+  },
+  {
+   "id": "spike-growth",
+   "nome": "Crescer Espinhos",
+   "nomeOriginal": "Spike Growth",
+   "classificacao": "círculo 2 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "O chão, em um raio de 6 metros [20-foot radius] centrado em um ponto no alcance da magia, é revirado e dele brotam espigões e espinhos. A área se torna terreno difícil enquanto a magia durar. Quando uma criatura se mover para dentro ou para fora da área, ela sofre 2d4 pontos de dano perfurante para cada 1,5 metro [5 ft.] que se mover.\n\nA transformação do solo é camuflada para parecer natural. Qualquer criatura que não possa ver a área no momento da conjuração da magia deve fazer um teste de Sabedoria (Percepção) contra a CD para evitar sua magia para perceber o terreno como perigoso antes de entrar nele.",
+    "material": "Seven sharp thorns or seven small twigs, each sharpened to a point."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "druid",
+     "ranger"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 150
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "7bb09699960d4977"
+  },
+  {
+   "id": "shatter",
+   "nome": "Despedaçar",
+   "nomeOriginal": "Shatter",
+   "classificacao": "círculo 2 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Um ruído súbito e estridente, dolorosamente intenso, irrompe a partir de um ponto à sua escolha, no alcance da magia. Cada criatura em uma esfera de 3 metros de raio [10-foot-radius sphere] centrado naquele ponto deve fazer uma salvaguarda de Constituição. Se falhar, sofre 3d8 pontos de dano trovejante, ou metade do dano em caso de sucesso. Uma criatura feita de material inorgânico, como pedra, cristal ou metal tem desvantagem nesta salvaguarda.\n\nUm objeto não-mágico que não esteja sendo usado ou carregado também sofre o dano se estiver na área da magia.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 3º círculo ou superior, o dano aumenta em 1d8 para cada círculo do espaço acima do 2º.",
+    "material": "A burst of mica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "640614681b3cf468"
+  },
+  {
+   "id": "detect-thoughts",
+   "nome": "Detectar Pensamentos",
+   "nomeOriginal": "Detect Thoughts",
+   "classificacao": "círculo 2 · divination",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto a magia durar, você pode ler os pensamentos de certas criaturas. Ao conjurar esta magia, e com uma ação em cada um de seus turnos enquanto a magia durar, você pode focar sua mente em qualquer criatura à sua vista e que esteja a até 9 metros [30 ft.] de distância de você. Se a criatura que você escolher tiver uma Inteligência igual ou menor que 3, ou não falar qualquer idioma, ela não é afetada.\n\nInicialmente, você descobre os pensamentos superficiais da criatura - o que está mais evidente na mente dela naquele momento. Com uma ação, você pode mudar sua atenção para os pensamentos de outra criatura ou tentar sondar mais profundamente a mente da mesma criatura. Se sondar mais profundamente, o alvo deve fazer uma salvaguarda de Sabedoria. Se falhar, você ganha acesso aos raciocínios (se houver), estado emocional e qualquer coisa que ocupe grande parte da mente dele (como alguma coisa com a qual ele se preocupa, ame ou odeie). Se o alvo for bem-sucedido, a magia se encerra. De qualquer forma, o alvo sabe que você está sondando a mente dele e, a menos que você mude sua atenção para os pensamentos de outra criatura, a criatura pode usar uma ação para fazer um teste de Inteligência resistido por um teste de Inteligência seu; se ela for bem-sucedida, a magia se encerra.\n\nPerguntas verbais dirigidas à criatura alvo moldam naturalmente o curso dos pensamentos dela, o que torna esta magia particularmente eficaz como parte de um interrogatório.\n\nVocê também pode usar esta magia para detectar a presença de criaturas pensantes que você não possa ver. Ao conjurar esta magia ou como sua ação, enquanto a magia durar, você pode procurar por pensamentos em uma área de 9 metros [30 ft.] de distância de você. A magia pode penetrar barreiras,sendo bloqueada, no entanto, por 60 centímetros [2 ft.] de rocha, 5 centímetros [2 inches] de qualquer metal ou uma folha fina de chumbo. Você não pode detectar uma criatura com Inteligência igual a 3 ou menor, ou que não fale nenhum idioma.\n\nDepois de detectar a presença de uma criatura desse modo, você pode ler os pensamentos dela pelo restante da duração da magia, conforme descrito acima, mesmo que não possa vê-la, embora ela ainda precise estar dentro do alcance da magia.",
+    "material": "A copper coin."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "1550201b01e7462f"
+  },
+  {
+   "id": "find-traps",
+   "nome": "Encontrar Armadilhas",
+   "nomeOriginal": "Find Traps",
+   "classificacao": "círculo 2 · divination",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você sente a presença de qualquer armadilha em sua linha de visão e no alcance da magia. Uma armadilha, para os fins desta magia, inclui qualquer coisa que causaria um efeito repentino ou inesperado que você considera danoso ou indesejado, e que tenha sido especificamente projetada como tal por quem a criou. Assim, a magia sentiria uma área afetada pelas magias Alarme, Glifo de Proteção ou uma armadilha mecânica de fosso, mas não revela uma fraqueza natural no piso, um teto instável ou um sumidouro escondido.\n\nO efeito revela apenas se há uma armadilha presente. Você não descobre a localização de cada armadilha, mas passa a saber a natureza geral do perigo imposto pela armadilha que você sente."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric",
+     "druid",
+     "ranger"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 120
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "5ba3d3b6a19af388"
+  },
+  {
+   "id": "spider-climb",
+   "nome": "Escalada de Aranha",
+   "nomeOriginal": "Spider Climb",
+   "classificacao": "círculo 2 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto a magia durar, uma criatura voluntária tocada por você ganha a habilidade de se mover para cima, para baixo e ao longo de superfícies verticais e de cabeça para baixo através de tetos, mantendo suas mãos livres. O alvo também ganha um deslocamento de escalada idêntico ao próprio deslocamento de caminhada.",
+    "material": "A drop of bitumen and a spider."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "89c9a44964442805"
+  },
+  {
+   "id": "darkness",
+   "nome": "Escuridão",
+   "nomeOriginal": "Darkness",
+   "classificacao": "círculo 2 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Uma esfera de escuridão mágica, com raio de 4,5 m [15-foot radius], se alastra a partir de um ponto à sua escolha, no alcance da magia e permanece enquanto a magia durar. A escuridão se alastra, contornando os cantos. Uma criatura com visão no escuro não pode ver através dessa escuridão, e uma luz não mágica não pode iluminá-la.\n\nSe o ponto escolhido estiver em um objeto que você está segurando ou que não esteja sendo usado ou carregado, a escuridão emana do objeto e move-se com ele. Cobrir completamente a origem da escuridão com um objeto opaco, como uma tigela ou elmo, bloqueia a escuridão.\n\nSe alguma parte da área da magia se sobrepuser a uma área de luz criada por uma magia de 2º círculo ou inferior, a magia que criou a luz é anulada.",
+    "material": "Bat fur and a drop of pitch or piece of coal."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": false,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "2c2cceddeb48ff79"
+  },
+  {
+   "id": "flaming-sphere",
+   "nome": "Esfera Flamejante",
+   "nomeOriginal": "Flaming Sphere",
+   "classificacao": "círculo 2 · conjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Uma esfera de fogo com 1,5 metro de diâmetro [5-foot-diameter sphere] aparece em um espaço desocupado à sua escolha, no alcance da magia e permanece enquanto esta durar. Qualquer criatura que termine seu próprio turno no alcance de 1,5 metro [5 ft.] da esfera deve fazer uma salvaguarda de Destreza. Se falhar, sofre 2d6 pontos de dano ígneo, ou metade do dano em caso de sucesso.\n\nCom uma ação bônus, você pode mover a esfera até 9 metros [30 ft.]. Se forçá-la contra uma criatura, esta deve fazer uma salvaguarda contra o dano da esfera, que fica imóvel neste turno.\n\nAo mover a esfera, você pode direcioná-la sobre barreiras de até 1,5 metro [5 ft.] de altura e fazê-la saltar sobre fossos de até 3 metros [10 ft.] de largura. A esfera incendeia objetos inflamáveis que não estejam sendo usados ou carregados, emitindo luz plena em um raio de 6 metros e meia-luz por mais 6 metros.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 3º círculo ou superior, o dano aumenta em 1d6 para cada círculo do espaço acima do 2º.",
+    "material": "A bit of tallow, a pinch of brimstone, and a dusting of powdered iron."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "druid",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "d83bb4bc442706a6"
+  },
+  {
+   "id": "heat-metal",
+   "nome": "Esquentar Metal",
+   "nomeOriginal": "Heat Metal",
+   "classificacao": "círculo 2 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um objeto metálico manufaturado, como uma arma de metal ou uma armadura de metal pesada ou média, à sua vista e no alcance da magia. Você faz com que o objeto brilhe em um tom vermelho incandescente. Qualquer criatura que esteja em contato físico com o objeto sofre 2d8 pontos de dano ígneo no momento da conjuração. Enquanto a magia durar, você pode usar sua ação bônus em cada um dos seus turnos subsequentes para causar esse dano novamente.\n\nSe uma criatura estiver segurando ou usando o objeto e sofrer o dano, ela deve ser bem-sucedida em uma salvaguarda de Constituição ou derruba o objeto, se puder. Caso não o faça, ela tem desvantagem nas jogadas de ataque e em testes de atributo até o início do próximo turno do conjurador desta magia.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 3º círculo ou superior, o dano aumenta em 1d8 para cada círculo do espaço acima do 2º.",
+    "material": "A piece of iron and a flame."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "druid"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "d381bcef1d2313d3"
+  },
+  {
+   "id": "acid-arrow",
+   "nome": "Flecha Ácida",
+   "nomeOriginal": "Acid Arrow",
+   "classificacao": "círculo 2 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Uma flecha com um rastro verde cintilante voa em direção ao alvo dentro do alcance e explode, borrifando ácido. Faça um ataque mágico à distância contra o alvo. Em caso de acerto, o alvo sofre 4d4 pontos de dano ácido imediatamente e 2d4 pontos de dano ácido ao final do próximo turno dele. Se errar, a flecha borrifa ácido no alvo causando metade do dano inicial e não causa dano ao final do próximo turno dele.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 3º círculo ou superior, o dano (tanto o inicial quanto o final) aumenta em 1d4 para cada círculo do espaço acima do 2º.",
+    "material": "Powdered rhubarb leaf and an adder's stomach."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 90
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "4279e8e58664e48d"
+  },
+  {
+   "id": "hold-person",
+   "nome": "Imobilizar Pessoa",
+   "nomeOriginal": "Hold Person",
+   "classificacao": "círculo 2 · enchantment",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um humanoide à sua vista e no alcance da magia. O alvo deve ser bem-sucedido em uma salvaguarda de Sabedoria ou fica paralisado enquanto a magia durar. No final de cada um dos turnos dele, o alvo pode fazer outra salvaguarda de Sabedoria. Em caso de sucesso, a magia se encerra sobre o alvo.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 3º círculo ou superior, você pode atingir um humanoide adicional para cada círculo do espaço acima do 2º. Os humanoides devem estar a até de 9 metros [30 ft.] uns dos outros quando você os atingir.",
+    "material": "A small, straight piece of iron."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "cleric",
+     "druid",
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "cd1f3398f02e9cc0"
+  },
+  {
+   "id": "invisibility",
+   "nome": "Invisibilidade",
+   "nomeOriginal": "Invisibility",
+   "classificacao": "círculo 2 · illusion",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Uma criatura que você tocar torna-se invisível enquanto a magia durar. Qualquer coisa que o alvo estiver usando ou carregando torna-se invisível enquanto estiver em sua posse. A magia se encerra quando o alvo efetuar um ataque ou conjurar uma magia.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 3º círculo ou superior, você pode atingir uma criatura adicional para cada círculo do espaço acima do 2º.",
+    "material": "An eyelash encased in gum arabic."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "7bbfbc6ee91e1eb2"
+  },
+  {
+   "id": "flame-blade",
+   "nome": "Lâmina Flamejante",
+   "nomeOriginal": "Flame Blade",
+   "classificacao": "círculo 2 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você evoca uma lâmina de fogo em sua mão livre. A lâmina é semelhante em tamanho e forma a uma cimitarra e permanece enquanto a magia durar. Se você soltar a lâmina, ela desaparece, mas você pode evocá-la novamente com uma ação bônus.\n\nA lâmina de fogo pode ser usada para fazer um ataque mágico corpo a corpo, usando uma ação. Se acertar, o alvo sofre 3d6 pontos de dano ígneo.\n\nA lâmina flamejante emite luz plena em um raio de 3 metros [10 ft.] e cria meia-luz por 3 metros adicionais.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 4º círculo ou superior, o dano aumenta em 1d6 para cada dois círculos do espaço de magia acima do 2º.",
+    "material": "Leaf of sumac."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "druid"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "bonus-action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "24165d48505b3afe"
+  },
+  {
+   "id": "levitate",
+   "nome": "Levitação",
+   "nomeOriginal": "Levitate",
+   "classificacao": "círculo 2 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha um criatura ou objeto à sua vista e no alcance da magia. O alvo sobe verticalmente a até 6 metros [20 ft.] de altura, permanecendo suspenso enquanto a magia durar. A magia pode levitar um alvo que pese até 225 quilos [500 pounds]. Uma criatura involuntária que seja bem-sucedida em uma salvaguarda de Constituição não é afetada.\n\nO alvo pode se mover apenas ao empurrar ou puxar um objeto fixo ou superfície ao alcance dele (como uma parede ou teto), o que permite que ele se mova como se estivesse escalando. No seu turno, você pode mudar a altitude do alvo em até 6 metros [20 ft.] em qualquer direção. Se você for o alvo, pode mover-se para cima ou para baixo como parte do seu deslocamento. Caso contrário, você pode usar sua ação para mover o alvo, que deve permanecer no alcance da magia.\n\nQuando esta magia terminar, caso ainda esteja no ar, o alvo inicia uma descida suave, flutuando em direção ao solo.",
+    "material": "Either a small leather loop or a piece of golden wire bent into a cup shape with a long shank on one end."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "683b3141f13e8a01"
+  },
+  {
+   "id": "locate-animals-or-plants",
+   "nome": "Localizar Animais ou Plantas",
+   "nomeOriginal": "Locate Animals or Plants",
+   "classificacao": "círculo 2 · divination",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Descreva ou nomeie um tipo específico de animal ou planta. Concentrando-se na voz da natureza ao seu redor, você descobre a direção e a distância (até 7,5 quilômetros [5 miles]) em que a criatura ou planta mais próxima daquele tipo se encontra, caso exista alguma na área.",
+    "material": "A bit of fur from a bloodhound."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "druid",
+     "ranger"
+    ],
+    "ritual": true,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "cfed66f8af2164d0"
+  },
+  {
+   "id": "locate-object",
+   "nome": "Localizar Objeto",
+   "nomeOriginal": "Locate Object",
+   "classificacao": "círculo 2 · divination",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Descreva ou nomeie um objeto que lhe seja familiar. Você sente a direção do local onde ele se encontra, caso esteja a, no máximo, 300 metros [1000 ft.] de distância. Se o objeto estiver se movendo, você sabe em que direção.\n\nA magia pode localizar um objeto específico que você conheça, desde que você já o tenha visto de perto - a até 9 metros [30 ft.] - ao menos uma vez. Se preferir, a magia pode localizar um objeto de um tipo específico, como certo tipo de traje, joia, mobília, ferramenta ou arma.\n\nEsta magia não pode localizar um objeto se qualquer espessura de chumbo, até mesmo uma folha fina, bloquear o caminho direto entre você ele.",
+    "material": "A forked twig."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "cleric",
+     "druid",
+     "paladin",
+     "ranger",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "cf0e06ad8bda595f"
+  },
+  {
+   "id": "gust-of-wind",
+   "nome": "Lufada de Vento",
+   "nomeOriginal": "Gust of Wind",
+   "classificacao": "círculo 2 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Uma linha de vento forte, com 18 metros [60 ft.] de comprimento e 3 metros [10 ft.] de largura, é soprada a partir de você em uma direção à sua escolha, enquanto a magia durar. Cada criatura que comece seu próprio turno na linha deve ser bem-sucedida em uma salvaguarda de Força ou é empurrada 4,5 metros [15 ft.] para longe de você, a favor da linha de vento.\n\nQualquer criatura na linha deve gastar 3 metros [10 ft.] de deslocamento para cada 1,5 metro [5 ft.] que se movimentar na sua direção.\n\nA lufada dispersa gases ou vapor e apaga velas, tochas e chamas semelhantes que estejam desprotegidas na área. Ela faz com que chamas protegidas, como as de lanternas, oscilem descontroladamente e tenham 50 por cento de chance de se extinguirem.\n\nCom uma ação bônus em cada um dos seus turnos antes do final da magia, você pode mudar a direção na qual a linha sopra a partir de você.",
+    "material": "A legume seed."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "druid",
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "2435b45e24f0a07e"
+  },
+  {
+   "id": "branding-smite",
+   "nome": "Marca da Punição",
+   "nomeOriginal": "Branding Smite",
+   "classificacao": "círculo 2 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto durar esta magia, na próxima vez que você atingir uma criatura com uma arma, ela brilhará com radiação astral conforme você acerta. O ataque causa 2d6 pontos de dano radiante adicionais ao alvo, que torna-se visível (caso esteja invisível), emitindo uma luz fraca, criando meia-luz num raio de 1,5 metro [5 ft.] e não podendo retornar à condição invisível enquanto a magia durar.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 3º círculo ou superior, o dano aumenta em 1d6 para cada círculo do espaço acima do 2º."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "paladin"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "bonus-action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": false,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "21d15af25b28b322"
+  },
+  {
+   "id": "animal-messenger",
+   "nome": "Mensageiro Animal",
+   "nomeOriginal": "Animal Messenger",
+   "classificacao": "círculo 2 · enchantment",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por meio desta magia, você usa um animal para entregar uma mensagem. Escolha uma fera Minúscula à sua vista e no alcance da magia, como um esquilo, uma gralha azul ou um morcego. Você especifica uma localização que já tenha visitado e um destinatário que combine com uma descrição geral, tal como: \"uma mulher ou um homem vestido com o uniforme da guarda da cidade\" ou \"um anão ruivo usando um chapéu pontudo\". Você também deve falar uma mensagem de até vinte e cinco palavras. Enquanto a magia durar, a fera alvo viaja em direção à localização especificada, cobrindo cerca de 80 quilômetros [50 miles] durante 24 horas para um mensageiro voador, ou 40 quilômetros [25 miles] para outros animais.\n\nQuando o mensageiro chegar, ele entrega a mensagem para a criatura que você descreveu, replicando o som da sua voz. O mensageiro fala somente com a criatura que combina com a descrição que você forneceu. Se o mensageiro não alcançar o destino antes do fim da duração da magia, a mensagem se perde e a fera refaz o caminho de volta para o lugar onde você conjurou a magia.",
+    "superiores": "Se você conjurar essa magia usando um espaço de magia de 3º círculo ou superior, a duração da magia aumenta em 48 horas para cada círculo do espaço acima do 2º.",
+    "material": "A morsel of food."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "druid",
+     "ranger"
+    ],
+    "ritual": true,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 30
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 24,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "8f7afe44682a2b8a"
+  },
+  {
+   "id": "prayer-of-healing",
+   "nome": "Oração de Cura",
+   "nomeOriginal": "Prayer of Healing",
+   "classificacao": "círculo 2 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha até seis criaturas à sua vista e no alcance da magia. Elas recuperam uma quantidade de pontos de vida igual a 2d8 + seu modificador de atributo de conjuração. Esta magia não tem efeito sobre mortos-vivos ou constructos.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 3º círculo ou superior, a cura aumenta em 1d8 para cada círculo do espaço acima do 2º."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "minute",
+     "qtd": 10
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 30
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": false,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "32849bc6f4fd5e20"
+  },
+  {
+   "id": "misty-step",
+   "nome": "Passo Nebuloso",
+   "nomeOriginal": "Misty Step",
+   "classificacao": "círculo 2 · conjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Rodeado brevemente por uma névoa prateada, você se teleporta a até 9 metros [30 ft.] para um espaço desocupado à sua vista."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "bonus-action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": false,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "3d14fa33a2e738af"
+  },
+  {
+   "id": "pass-without-trace",
+   "nome": "Passo sem Rastro",
+   "nomeOriginal": "Pass Without Trace",
+   "classificacao": "círculo 2 · abjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Um véu de sombras e silêncio irradia de você, mascarando você e seus aliados contra detecção. Enquanto a magia durar, cada criatura à sua escolha no alcance de 9 metros [30 ft.] (incluindo você) tem um bônus de +10 nos testes de Destreza (Furtividade) e não pode ser rastreada a não ser por meios mágicos. Uma criatura com este bônus não deixa rastros ou outros traços de sua passagem.",
+    "material": "Ashes from a burned leaf of mistletoe and a sprig of spruce."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "druid",
+     "ranger"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "09b6c81e4331c09e"
+  },
+  {
+   "id": "barkskin",
+   "nome": "Pele-casca",
+   "nomeOriginal": "Barkskin",
+   "classificacao": "círculo 2 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você toca uma criatura voluntária. A magia transforma a pele do alvo, tornando-a áspera e com a aparência de casca de árvore. Enquanto a magia durar, o alvo tem uma CA que não pode ser menor do que 16, independente do tipo de armadura vestida.",
+    "material": "A handful of oak bark."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "druid",
+     "ranger"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "1041ce6ab01a7db4"
+  },
+  {
+   "id": "protection-from-poison",
+   "nome": "Proteção Contra Veneno",
+   "nomeOriginal": "Protection from Poison",
+   "classificacao": "círculo 2 · abjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você toca uma criatura. Se ela estiver envenenada, você neutraliza o veneno. Se mais de um veneno afligir o alvo, você neutraliza o veneno que sabe estar presente, ou neutraliza um deles, ao acaso.\n\nEnquanto a magia durar, o alvo tem vantagem nas salvaguardas contra ser envenenado, e resistência a dano venenoso."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric",
+     "druid",
+     "paladin",
+     "ranger"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "122a280439cb9576"
+  },
+  {
+   "id": "scorching-ray",
+   "nome": "Raio Ardente",
+   "nomeOriginal": "Scorching Ray",
+   "classificacao": "círculo 2 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você cria três raios de fogo e os dispara em alvos que estejam no alcance da magia. Você pode dispará-los contra um alvo ou vários.\n\nFaça um ataque mágico à distância para cada raio. Se acertar, o alvo sofre 2d6 pontos de dano ígneo.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 3º círculo ou superior, você cria um raio adicional para cada círculo do espaço acima do 2º."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 120
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "231ff93da9403333"
+  },
+  {
+   "id": "ray-of-enfeeblement",
+   "nome": "Raio do Enfraquecimento",
+   "nomeOriginal": "Ray of Enfeeblement",
+   "classificacao": "círculo 2 · necromancy",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Um feixe negro de energia debilitante brota do seu dedo em direção a uma criatura no alcance da magia. Faça um ataque mágico à distância contra o alvo. Se acertar, enquanto a magia durar, o alvo passa a causar apenas metade do dano em ataques armados que usem Força.\n\nNo final de cada um dos próprios turnos, o alvo pode fazer uma salvaguarda de Constituição contra a magia. Em caso de sucesso, a magia se encerra."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "6f8ff7de6ba6d63e"
+  },
+  {
+   "id": "moonbeam",
+   "nome": "Raio Lunar",
+   "nomeOriginal": "Moonbeam",
+   "classificacao": "círculo 2 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Um feixe pálido de luz prateada brilha em um cilindro de 1,5 metro de raio e 12 metros de altura [5-foot-radius, 40-foot-high cilinder], centrado em um ponto no alcance da magia. O cilindro é preenchido por meia-luz enquanto a magia durar.\n\nQuando uma criatura entra pela primeira vez ou inicia o próprio turno na área da magia, ela será engolfada em chamas fantasmagóricas que causam dor lancinante, e deve fazer uma salvaguarda de Constituição. Se falhar, sofre 2d10 pontos de dano radiante, ou metade do dano em caso de sucesso.\n\nUm metamorfo faz esta salvaguarda com desvantagem. Se falhar, ele também reverte para própria forma original, permanecendo incapaz de assumir uma forma diferente até sair da luz da magia.\n\nEm cada um de seus turnos após conjurar esta magia, você pode usar uma ação para mover o feixe a até 18 metros [60 ft.] em qualquer direção.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 3º círculo ou superior, o dano aumenta em 1d10 para cada círculo do espaço acima do 2º.",
+    "material": "Several seeds of any moonseed plant and a piece of opalescent feldspar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "druid"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 120
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "7833496ff53ddc49"
+  },
+  {
+   "id": "mirror-image",
+   "nome": "Reflexos",
+   "nomeOriginal": "Mirror Image",
+   "classificacao": "círculo 2 · illusion",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Três duplicatas ilusórias de você aparecem no seu espaço. Até a magia acabar, as duplicatas se movem com você e copiam as suas ações, trocando de posição, tornando impossível rastrear qual imagem é real. Você pode usar sua ação para dissipar as duplicatas ilusórias.\n\nCada vez que uma criatura mirar você com um ataque enquanto a magia durar, role um d20 para determinar se o ataque, em vez de você, mira uma das suas duplicatas.\n\nSe você tiver três duplicatas, você deve rolar um 6 ou maior para mudar o alvo do ataque para uma duplicata. Com duas duplicatas, você deve rolar um 8 ou maior. Com uma duplicata, você deve rolar um 11 ou maior.\n\nA CA de uma duplicata é igual a 10 + seu modificador de Destreza. Se um ataque atingir uma duplicata, ela é destruída. Uma duplicata só pode ser destruída por um ataque que a atinja. Ela ignora todos os outros danos e efeitos. A magia acaba quando todas as três duplicatas forem destruídas.\n\nUma criatura não pode ser afetada por essa magia se não puder enxergar, se ela contar com outros sentidos além da visão, como percepção às cegas, ou se ela puder perceber ilusões como falsas, como com visão verdadeira."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "cb26f605c70531bf"
+  },
+  {
+   "id": "gentle-repose",
+   "nome": "Repouso Tranquilo",
+   "nomeOriginal": "Gentle Repose",
+   "classificacao": "círculo 2 · necromancy",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você toca um cadáver ou outros restos mortais. Enquanto a magia durar, o alvo está protegido da decomposição e não pode se tornar um morto-vivo.\n\nA magia também estende efetivamente o tempo limite para trazer o alvo dos mortos, pois os dias passados sob a influência desta magia não contam contra o tempo limite de magias como Reviver os Mortos.",
+    "material": "A pinch of salt and one copper piece placed on each of the corpse's eyes, which must remain there for the duration."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric",
+     "wizard"
+    ],
+    "ritual": true,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "day"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "91942d31026f9d51"
+  },
+  {
+   "id": "lesser-restoration",
+   "nome": "Restauração Menor",
+   "nomeOriginal": "Lesser Restoration",
+   "classificacao": "círculo 2 · abjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você toca uma criatura e pode tanto curar uma doença quanto remover uma condição que a aflija. A condição pode ser cego, envenenado, paralisado ou surdo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "cleric",
+     "druid",
+     "paladin",
+     "ranger"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "a5a691494ae69bc9"
+  },
+  {
+   "id": "silence",
+   "nome": "Silêncio",
+   "nomeOriginal": "Silence",
+   "classificacao": "círculo 2 · illusion",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto a magia durar, nenhum som pode ser criado dentro ou passar através de uma esfera de 6 metros de raio, centrado em um ponto à sua escolha e no alcance da magia. Qualquer criatura ou objeto inteiramente dentro da esfera é imune a dano trovejante, e criaturas ficam surdas enquanto estiverem totalmente dentro dela. Conjurar uma magia que inclua um componente verbal é impossível dentro da área de efeito."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "cleric",
+     "ranger"
+    ],
+    "ritual": true,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 120
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "e301629641985314"
+  },
+  {
+   "id": "suggestion",
+   "nome": "Sugestão",
+   "nomeOriginal": "Suggestion",
+   "classificacao": "círculo 2 · enchantment",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você sugere um curso de ação (limitado a uma sentença ou duas) e influencia magicamente uma criatura à sua vista no alcance da magia e que possa lhe ouvir e compreender. Criaturas que não podem ser enfeitiçadas são imunes a este efeito. A sugestão precisa ser dita de uma forma que faça o curso de ação parecer razoável. Pedir à criatura que se esfaqueie, jogue-se contra uma lança, imole-se ou faça algum outro ato evidentemente danoso, automaticamente cancela o efeito da magia.\n\nO alvo deve fazer uma salvaguarda de Sabedoria. Se falhar, ele segue os atos sugeridos da melhor forma possível, segundo suas habilidades. A continuidade dos atos será feita enquanto a magia durar. Se a atividade sugerida pode ser completada em um período menor, a magia se encerra quando o sujeito termina aquilo que lhe foi sugerido.\n\nTambém podem ser especificadas condições que disparam uma atividade especial enquanto estiver dentro da duração da magia. Por exemplo, pode ser sugerido que uma cavaleira dê sua montaria ao primeiro mendigo que ela encontrar. Se a condição não for preenchida antes do fim dos efeitos, a atividade não é concluída.\n\nSe você ou qualquer de seus companheiros causarem dano ao alvo, a magia se encerra.",
+    "material": "A snake's tongue and either a bit of honeycomb or a drop of sweet oil."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 30
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 8,
+     "unidade": "hour",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": false,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "f800a0d399d11e7f"
+  },
+  {
+   "id": "web",
+   "nome": "Teia",
+   "nomeOriginal": "Web",
+   "classificacao": "círculo 2 · conjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você conjura uma massa de teia espessa e pegajosa em um ponto à sua escolha e no alcance da magia. A teia preenche um cubo de 6 metros [20 ft.] a partir daquele ponto enquanto a magia durar. A teia é considerada terreno difícil e torna a área parcialmente obscurecida.\n\nSe a teia não estiver sendo sustentada por duas massas sólidas (como paredes ou árvores) ou estiver em camadas, cobrindo o chão, parede ou teto, ela colapsa sobre si mesma, e a magia se encerra no início do seu próximo turno. A cobertura de teias sobre uma superfície possui uma profundidade de 1,5 metro [5 ft.].\n\nCada criatura que entrar ou iniciar o próprio turno na teia deve fazer uma salvaguarda de Destreza. Se falhar, a criatura está contida enquanto estiver na teia ou até que consiga se soltar.\n\nUma criatura contida pela teia pode usar a própria ação para fazer uma salvaguarda de Força contra a CD para evitar sua magia. Se for bem-sucedida, ela não estará mais contida.\n\nAs teias são inflamáveis. Qualquer cubo de teia de 1,5 metro [5 ft.] que for exposto ao fogo, queima em 1 rodada e causa 2d4 pontos de dano ígneo a qualquer criatura que comece o próprio turno no fogo.",
+    "material": "A bit of spiderweb."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "122d773ce91f7d48"
+  },
+  {
+   "id": "arcane-lock",
+   "nome": "Tranca Arcana",
+   "nomeOriginal": "Arcane Lock",
+   "classificacao": "círculo 2 · abjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você toca uma porta, janela, portão, baú, ou outro tipo de entrada que já esteja fechada, tornando-a bloqueada enquanto a magia durar. Você e as criaturas que designar ao realizar a conjuração podem abrir o objeto normalmente. Você também pode definir uma senha que, quando dita a até 1,5 metro [5 ft.] do objeto, suprima esta magia durante 1 minuto. Caso contrário, o objeto fica trancado até que seja quebrado ou a magia seja dissipada ou suprimida. Conjurar Arrombar no objeto suprime a tranca arcana por 10 minutos.\n\nEnquanto afetado por esta magia, o objeto é mais difícil de quebrar ou arrombar; a CD para quebrá-lo ou arrombar qualquer fechadura contida nele aumenta em 10.",
+    "material": "Gold dust worth at least 25gp, which the spell consumes."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "until-dispelled"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "06947e88be3047b6"
+  },
+  {
+   "id": "blur",
+   "nome": "Turvar",
+   "nomeOriginal": "Blur",
+   "classificacao": "círculo 2 · illusion",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Seu corpo torna-se turvo, mudando e oscilando para todos os que possam vê-lo. Ao longo da duração desta magia, qualquer criatura tem desvantagem em jogadas de ataque contra você. Um atacante é imune a este efeito se não depender da visão, como alguém com percepção às cegas, ou se puder ver através de ilusões, como alguém com visão verdadeira."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": false,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "b691c217d4514523"
+  },
+  {
+   "id": "see-invisibility",
+   "nome": "Ver o Invisível",
+   "nomeOriginal": "See Invisibility",
+   "classificacao": "círculo 2 · divination",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto a magia durar, você vê criaturas e objetos invisíveis, como se eles fossem visíveis, além de poder ver no Plano Etéreo. Criaturas e objetos etéreos parecem fantasmagóricos e translúcidos.",
+    "material": "A dash of talc and a small amount of silver powder."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "1c23e757a8e08e8d"
+  },
+  {
+   "id": "warding-bond",
+   "nome": "Vínculo de Proteção",
+   "nomeOriginal": "Warding Bond",
+   "classificacao": "círculo 2 · abjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Esta magia protege uma criatura voluntária que você toca, criando uma conexão mística entre o alvo e você enquanto a magia durar. Enquanto o alvo estiver no alcance de 18 metros [60 ft.] do conjurador, ele ganha +1 de bônus na CA e em salvaguardas, e tem resistência contra todo tipo de dano. Além disso, cada vez que ele sofre dano, você sofre a mesma quantidade de dano.\n\nA magia se encerra se você cair a 0 pontos de vida ou se vocês se afastarem a mais de 18 metros [60 ft.] um do outro. Ela também se encerra se for conjurada novamente em qualquer uma das criaturas conectadas. Você também pode dispensar a magia com uma ação.",
+    "material": "A pair of platinum rings worth at least 50gp each, which you and the target must wear for the duration."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "3a06e1e3d742f3f1"
+  },
+  {
+   "id": "darkvision",
+   "nome": "Visão no Escuro",
+   "nomeOriginal": "Darkvision",
+   "classificacao": "círculo 2 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao tocar uma criatura voluntária você lhe concede a capacidade de enxergar no escuro. O alvo ganha visão no escuro com alcance de até 18 metros [60 ft.] enquanto a magia durar.",
+    "material": "Either a pinch of dried carrot or an agate."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "druid",
+     "ranger",
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 8,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "efe9c3eb11a5a437"
+  },
+  {
+   "id": "zone-of-truth",
+   "nome": "Zona da Verdade",
+   "nomeOriginal": "Zone of Truth",
+   "classificacao": "círculo 2 · enchantment",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você cria uma zona mágica, protegendo contra enganação uma área de esfera com 4,5 metros de raio [15-foot-radius sphere] centrada em um ponto à sua escolha, no alcance da magia. Enquanto a magia durar, quando uma criatura entra pela primeira vez ou inicia o turno na área da magia, ela deve fazer uma salvaguarda de Carisma. Se falhar, a criatura não pode falar uma mentira deliberada enquanto estiver no raio da magia. Você sabe se cada criatura é bem-sucedida ou se falhou na salvaguarda.\n\nUma criatura afetada por esta magia está ciente dos efeitos dela e, portanto, pode evitar responder às perguntas que normalmente responderia com uma mentira. A criatura pode ser evasiva em suas respostas enquanto permanecer dentro dos limites da zona da verdade."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "cleric",
+     "paladin"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "d39d30277b7bfe1b"
+  },
+  {
+   "id": "animate-dead",
+   "nome": "Animar Mortos",
+   "nomeOriginal": "Animate Dead",
+   "classificacao": "círculo 3 · necromancy",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Esta magia cria um servo morto-vivo. Escolha uma pilha de ossos ou o cadáver de um humanoide Médio ou Pequeno, dentro do alcance da magia. Você infunde o alvo com uma perversa imitação de vida, fazendo-o se erguer como uma criatura morta-viva. O alvo se torna um esqueleto, se você escolheu ossos, ou um zumbi, se você escolheu um cadáver (o DM fornece as estatísticas da criatura).\n\nEm cada um de seus turnos, você pode usar uma ação bônus para comandar mentalmente qualquer criatura que tenha criado com esta magia, e que esteja a até 18 metros [60 ft.] de você (se controlar múltiplas criaturas, você pode comandar uma ou todas simultaneamente, emitindo o mesmo comando para todas). Você decide qual ação a criatura tomará e para onde ela se moverá durante o próximo turno dela, ou você pode emitir um comando mais genérico, como manter a guarda de uma câmara ou corredor. Se você não emitir nenhum comando, a criatura apenas se defende de criaturas hostis. Uma vez dada a ordem, a criatura continuará seguindo-a até que a tarefa esteja completa.\n\nA criatura fica sob seu controle por 24 horas, período após o qual ela para de obedecer aos seus comandos. Para manter o controle por mais 24 horas, é necessário conjurar novamente esta magia na criatura antes que o período de controle atual de 24 horas acabe. Isso restabelece o seu controle sobre até quatro criaturas que você tenha animado com esta magia em vez de animar uma nova.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 4º círculo ou maior, você pode animar ou restabelecer o controle sobre mais dois mortos-vivos para cada círculo do espaço acima do 3º. Cada uma das criaturas precisa ter vindo de uma pilha de ossos ou cadáver único.",
+    "material": "A drop of blood, a piece of flesh, and a pinch of bone dust."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "minute",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 10
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "2b5a657cd99ec9be"
+  },
+  {
+   "id": "fireball",
+   "nome": "Bola de Fogo",
+   "nomeOriginal": "Fireball",
+   "classificacao": "círculo 3 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Um rastro brilhante lampeja do seu dedo apontado para um local à sua escolha e no alcance da magia, onde desabrocha com um estrondo grave em uma explosão de chamas. Cada criatura em uma esfera com raio de 6 metros [20-foot-radius sphere], centrada naquele ponto, deve fazer uma salvaguarda de Destreza. Se falhar, sofre 8d6 pontos de dano ígneo, ou metade do dano em caso de sucesso.\n\nO fogo se alastra, contornando os cantos. Ele incendeia objetos inflamáveis na área que não estejam sendo usados ou carregados.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 4º círculo ou superior, o dano aumenta em 1d6 para cada círculo do espaço acima do 3º.",
+    "material": "A tiny ball of bat guano and sulfur."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 150
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "6bf0e9d6806f7842"
+  },
+  {
+   "id": "water-walk",
+   "nome": "Caminhar Sobre as Águas",
+   "nomeOriginal": "Water Walk",
+   "classificacao": "círculo 3 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Esta magia concede a capacidade de deslocamento sobre qualquer superfície líquida - como água, ácido, lama, neve, areia movediça ou lava - como se fosse terra firme e inofensiva (criaturas cruzando lava derretida ainda podem sofrer dano devido ao calor). Enquanto esta magia durar, até dez criaturas voluntárias, à sua vista e no alcance da magia, ganham esta habilidade.\n\nSe você escolher uma criatura submersa como alvo, a magia carrega o alvo até a superfície do líquido a uma taxa de 18 metros [60 ft.] por rodada.",
+    "material": "A piece of cork."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric",
+     "druid",
+     "ranger",
+     "sorcerer"
+    ],
+    "ritual": true,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 30
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "e2d4fe763b4d5b34"
+  },
+  {
+   "id": "haste",
+   "nome": "Celeridade",
+   "nomeOriginal": "Haste",
+   "classificacao": "círculo 3 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha uma criatura voluntária, à sua vista e dentro do alcance da magia. Enquanto a magia durar, o alvo tem deslocamento dobrado, ganha +2 na CA, tem vantagem nas salvaguardas de Destreza e ganha uma ação adicional em cada um dos próprios turnos. Essa ação pode ser usada apenas como as ações Atacar (ataque armado, apenas), Correr, Desengajar, Esconder ou Usar um Objeto.\n\nQuando a magia termina, o alvo é dominado por uma onda de letargia e não pode se mover ou executar ações até o final do próximo turno dele.",
+    "material": "A shaving of licorice root."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 30
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "1e7163bb0cb8f02b"
+  },
+  {
+   "id": "magic-circle",
+   "nome": "Círculo Mágico",
+   "nomeOriginal": "Magic Circle",
+   "classificacao": "círculo 3 · abjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você cria um cilindro de 3 metros de raio e 6 metros de altura [10-foot-radius, 20-foot-tall cylinder] feito de energia mágica, centrado em um ponto no solo à sua vista e no alcance da magia. Runas brilhantes aparecem onde quer que o cilindro toque, seja o solo ou outra superfície.\n\nEscolha um ou mais dentre os seguintes tipos de criaturas: celestiais, elementais, feéricos, ínferos ou mortos-vivos. O círculo afeta criaturas do(s) tipo(s) escolhido(s) dos seguintes modos:\n\nA criatura não pode entrar voluntariamente no cilindro por meios não-mágicos. Caso tente usar teleporte ou viagem interplanar para fazê-lo, ela precisa primeiro ser bem-sucedida em uma salvaguarda de Carisma.\n\nA criatura tem desvantagem nas jogadas de ataque contra alvos dentro do cilindro.\n\nAlvos dentro do cilindro não podem ser amedrontados, enfeitiçados ou possuídos pela criatura.\n\nAo conjurar esta magia, você pode escolher que ela funcione na direção reversa, evitando que uma criatura do tipo especificado saia do cilindro, protegendo alvos fora dele.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 4º círculo ou superior, a duração aumenta em 1 hora para cada círculo do espaço acima do 3º.",
+    "material": "Holy water or powdered silver and iron worth at least 100 gp, which the spell consumes."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric",
+     "paladin",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "minute",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 10
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "5aebd9f3a4d75887"
+  },
+  {
+   "id": "clairvoyance",
+   "nome": "Clarividência",
+   "nomeOriginal": "Clairvoyance",
+   "classificacao": "círculo 3 · divination",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você cria um sensor invisível em um local que lhe seja familiar (um lugar que visitou ou que já tenha visto) ou em uma localidade óbvia, mas que não lhe seja familiar (como atrás de uma porta, contornando uma esquina ou em um bosque), ambos dentro do alcance da magia. O sensor permanece no local enquanto a magia durar, não podendo ser atacado nem ser alvo de qualquer outro tipo de interação.\n\nAo conjurar a magia, você escolhe ver ou ouvir. Você pode usar o sentido escolhido por meio do sensor como se estivesse no espaço ocupado por ele. Com uso de uma ação, você pode alternar entre ver e ouvir.\n\nUma criatura que possa ver o sensor (como aquelas que se beneficiam de Ver o Invisível ou visão verdadeira), enxerga um orbe luminoso e intangível do tamanho de um punho.",
+    "material": "A focus worth at least 100gp, either a jeweled horn for hearing or a glass eye for seeing."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "cleric",
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "minute",
+     "qtd": 10
+    },
+    "alcance": {
+     "tipo": "distance",
+     "milhas": 1
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "7ad01e79652a702f"
+  },
+  {
+   "id": "conjure-animals",
+   "nome": "Conjurar Animais",
+   "nomeOriginal": "Conjure Animals",
+   "classificacao": "círculo 3 · conjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você invoca espíritos feéricos que assumem a forma de feras e surgem em espaços desocupados à sua vista, no alcance da magia. Escolha o que aparece entre as opções a seguir:\n\nUma fera com nível de desafio 2 ou menor\n\nDuas feras com nível de desafio 1 ou menor\n\nQuatro feras com nível de desafio 1/2 ou menor\n\nOito feras com nível de desafio 1/4 ou menor\n\nCada fera também é considerada feérica, desaparecendo ao ficar com 0 pontos de vida ou ao término da magia.\n\nAs criaturas invocadas são amistosas com você e seus companheiros. Jogue a iniciativa para as criaturas invocadas como um grupo, que tem seu próprio turno. As criaturas invocadas obedecem a qualquer comando verbal que você lhes direcione (não requer ação sua). Caso não seja dado comando algum, elas se defendem de seres hostis, não executando nenhuma outra ação.",
+    "superiores": "Ao conjurar esta magia utilizando espaços de magia de círculos superiores, escolha uma das opções de invocação apresentadas anteriormente, e mais criaturas aparecem: o dobro com um espaço de 5º círculo, o triplo com um espaço de 7º círculo e o quádruplo com um espaço de 9º círculo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "druid",
+     "ranger"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "6e07265f41d51a0b"
+  },
+  {
+   "id": "counterspell",
+   "nome": "Contramagia",
+   "nomeOriginal": "Counterspell",
+   "classificacao": "círculo 3 · abjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você tenta interromper uma criatura no processo de conjurar uma magia. Se ela estiver conjurando uma magia de 3º círculo ou inferior, a magia falha e não tem efeito. Se ela estiver conjurando uma magia de 4º círculo ou superior, faça um teste de atributo usando o seu atributo de conjuração. A CD é igual a 10 + o círculo da magia conjurada pela criatura. Em caso de sucesso, a magia da criatura falha e não surte efeito.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 4º círculo ou superior, a magia interrompida não tem efeito se o círculo dela for menor ou igual ao círculo do espaço de magia que você usou."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "reaction",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": false,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "86b2a4ac0d73c01c"
+  },
+  {
+   "id": "call-lightning",
+   "nome": "Convocar Relâmpagos",
+   "nomeOriginal": "Call Lightning",
+   "classificacao": "círculo 3 · conjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Uma nuvem de tempestade aparece na forma de um cilindro de 3 metros de altura [10 ft. tall cilinder] com um raio de 18 metros [60 ft. radius], centralizado em um ponto à sua vista, dentro do alcance diretamente acima de você. A magia falha se você não puder ver um ponto no ar onde a nuvem de tempestade possa aparecer (por exemplo, se você estiver em uma sala que não possa acomodar a nuvem).\n\nAo conjurar a magia, escolha um ponto que você possa ver sob a nuvem. Um raio de eletricidade parte da nuvem até esse ponto. Cada criatura a uma distância de até 1,5 metro [5 ft.] desse ponto deve fazer uma salvaguarda de Destreza. Se falhar, sofre 3d10 pontos de dano elétrico, ou metade do dano em caso de sucesso. Em cada um de seus turnos, enquanto a magia durar, você pode usar sua ação para convocar relâmpagos dessa maneira, atingindo o mesmo ponto ou outro.\n\nSe você estiver ao ar livre e em condições tempestuosas ao conjurar esta magia, ela lhe confere o controle sobre a tempestade existente, em vez de criar uma nova. Sob essas condições, o dano da magia aumenta em 1d10.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 4º círculo ou superior, o dano aumenta em 1d10 para cada círculo do espaço acima do 3º."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "druid"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 120
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "e78a5fee842adcc2"
+  },
+  {
+   "id": "plant-growth",
+   "nome": "Crescimento de Plantas",
+   "nomeOriginal": "Plant Growth",
+   "classificacao": "círculo 3 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Esta magia canaliza vitalidade para as plantas dentro de uma área específica. Existem dois usos possíveis para a magia, garantindo tanto benefícios imediatos quanto de longa duração.\n\nSe você conjurar esta magia usando uma ação, escolha um ponto dentro do alcance. Todas as plantas normais em um raio de 30 metros [100-foot radius] centradas neste ponto tornam-se espessas e super desenvolvidas. Uma criatura se movendo através da área deve gastar 6 metros [20 ft.] de movimento para cada 1,5 metro [5 ft.] que se mover.\n\nVocê pode excluir uma ou mais áreas de qualquer tamanho dentro de área da magia a ser afetada.\n\nSe você conjurar esta magia ao longo de 8 horas, você enriquece a terra. Todas as plantas em um raio de 1 quilômetro [0,5 mile] centradas em um ponto dentro do alcance se tornam enriquecidas durante 1 ano. As plantas produzem duas vezes a quantidade normal de alimento quando colhidas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "druid",
+     "ranger"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 150
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "3056e43fc2f4c549"
+  },
+  {
+   "id": "create-food-and-water",
+   "nome": "Criar Comida e Água",
+   "nomeOriginal": "Create Food and Water",
+   "classificacao": "círculo 3 · conjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você cria 20 quilos [45 pounds] de comida e 120 litros [30 gallons] de água no chão ou em recipientes no alcance da magia, o suficiente para sustentar até quinze humanoides ou cinco montarias por 24 horas. A comida não é temperada, mas é nutritiva e estraga se não for ingerida dentro de 24 horas. A água é limpa e não estraga."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric",
+     "paladin"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 30
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "6c446b4f06d89a75"
+  },
+  {
+   "id": "dispel-magic",
+   "nome": "Dissipar Magia",
+   "nomeOriginal": "Dispel Magic",
+   "classificacao": "círculo 3 · abjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha uma criatura, objeto ou efeito mágico no alcance da magia. Quaisquer magias de 3º círculo ou inferiores que afetam o alvo se encerram. Para cada magia de 4º círculo ou superior que esteja afetando o alvo, faça um teste de atributo usando seu atributo de conjuração. A CD é igual a 10 + o círculo desta magia. Em caso de sucesso, a magia se encerra.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 4º círculo ou superior, você automaticamente encerra os efeitos de uma magia que esteja afetando o alvo, se o círculo da magia for igual ou menor ao círculo do espaço de magia que você usou."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "cleric",
+     "druid",
+     "paladin",
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 120
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "c304f19d3990b6e9"
+  },
+  {
+   "id": "speak-with-dead",
+   "nome": "Falar com Mortos",
+   "nomeOriginal": "Speak with Dead",
+   "classificacao": "círculo 3 · necromancy",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você concede um arremedo de vida e inteligência a um cadáver à sua escolha, no alcance da magia, permitindo-lhe responder às perguntas feitas a ele. O cadáver ainda deve ter uma boca e não pode ser um morto-vivo. A magia falha se ele já foi alvo desta magia nos últimos 10 dias.\n\nEnquanto a magia durar, você pode fazer até cinco perguntas. O cadáver sabe apenas o que sabia em vida, incluindo idiomas que conhecia. As respostas são normalmente curtas, enigmáticas ou repetitivas, e o cadáver não é compelido a dar uma resposta verdadeira se você for hostil ou se ele o reconhecer como um inimigo. Esta magia não devolve a alma ao corpo da criatura, apenas seu espírito animado. Assim, o cadáver não pode aprender novas informações, não compreende qualquer coisa que aconteceu desde que morreu, e não pode especular sobre eventos futuros.",
+    "material": "Burning incense."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "cleric"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 10
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "2988fcd7a74efe05"
+  },
+  {
+   "id": "speak-with-plants",
+   "nome": "Falar com Plantas",
+   "nomeOriginal": "Speak with Plants",
+   "classificacao": "círculo 3 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você é capaz de imbuir plantas a até 9 metros [30 ft.] de distância com intelecto limitado e razão, dando-lhes a habilidade de se comunicar e seguir comandos simples. Podem ser feitas perguntas a elas sobre eventos até o dia anterior, na área da magia, sendo possível receber informações sobre as criaturas que passaram, o clima e outras circunstâncias.\n\nPode-se tornar terreno difícil criado por Crescimento de Plantas (como moitas e vegetação rasteira) em terreno comum enquanto a magia durar. Ou você pode tornar um terreno comum, onde há plantas presentes, em terreno difícil, enquanto a magia durar, fazendo com que vinhas e galhos atrapalhem perseguidores, por exemplo.\n\nPlantas podem praticar outras tarefas para você, a critério do DM. A magia não possibilita que as plantas se soltem de suas raízes ou se desloquem, mas elas podem mover galhos, caules e gavinhas livremente.\n\nSe uma criatura do tipo planta está na área, você pode se comunicar com ela, como se vocês compartilhassem um idioma comum, mas isso não dá nenhuma habilidade mágica de influenciá-la.\n\nEsta magia faz com que plantas criadas pela magia Emaranhar soltem uma criatura contida."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "druid",
+     "ranger"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "416f0c58a1ad4c94"
+  },
+  {
+   "id": "gaseous-form",
+   "nome": "Forma Gasosa",
+   "nomeOriginal": "Gaseous Form",
+   "classificacao": "círculo 3 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você toca uma criatura voluntária. O alvo, junto com tudo aquilo que estiver usando e carregando, é transformado em uma nuvem de neblina, enquanto a magia durar. A magia termina se os pontos de vida da criatura forem reduzidos a 0. Criaturas incorpóreas não são afetadas.\n\nEnquanto estiver nesta forma, o único método de movimento do alvo é o voo com deslocamento de 3 metros [10 ft.]. O alvo pode entrar e ocupar o espaço de outra criatura. O alvo tem resistência a danos não-mágicos e vantagem em salvaguardas de Força, Destreza e Constituição. O alvo pode passar através de pequenos orifícios, aberturas estreitas e até mesmo por meras rachaduras, embora trate líquidos como se fossem superfícies sólidas. O alvo não é afetado por queda, e continua pairando no ar mesmo quando atordoado ou incapacitado.\n\nEnquanto estiver sob a forma de nuvem, o alvo não pode falar ou manipular objetos, aqueles que estiver carregando ou segurando não podem ser descartados ou usados, e nenhuma forma de interação pode ser estabelecida com eles. O alvo não pode atacar ou conjurar magias.",
+    "material": "A bit of gauze and a wisp of smoke."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "897329c9e16db167"
+  },
+  {
+   "id": "glyph-of-warding",
+   "nome": "Glifo de Proteção",
+   "nomeOriginal": "Glyph of Warding",
+   "classificacao": "círculo 3 · abjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao conjurar esta magia, você inscreve um glifo que mais tarde desencadeia um efeito mágico. Você o inscreve em uma superfície (como uma mesa, uma seção de piso ou parede) ou dentro de um objeto que possa ser fechado (como um livro, um pergaminho ou uma arca de tesouro) e onde o glifo possa ser escondido. O símbolo pode cobrir uma área de até 3 metros de diâmetro [10-foot diameter]. Se a superfície ou objeto for movido mais de 3 metros [10 ft.] de onde você conjurou esta magia, o símbolo é quebrado e a magia se encerra, sem efeito.\n\nO glifo é quase invisível, exigindo um teste de Inteligência (Investigação) contra a CD para evitar sua magia para encontrá-lo.\n\nAo conjurar esta magia, você decide o gatilho do glifo. Para os glifos que foram inscritos em uma superfície, os gatilhos mais típicos incluem tocar ou pisar no glifo, remover um objeto que o cubra, aproximar-se a uma certa distância dele ou manipular um objeto que o contenha. Para os que forem inscritos dentro de um objeto, as condições podem ser a abertura deste, aproximar-se a uma certa distância, ou ainda ver ou ler o glifo. Uma vez que um glifo seja disparado, esta magia termina.\n\nVocê pode refinar o gatilho para que a magia seja ativada apenas sob certas circunstâncias ou de acordo com as características físicas (como altura ou peso), tipo de criatura (por exemplo, a proteção poderia ser programada para afetar aberrações ou drow) ou alinhamento. Podem também ser especificadas condições para que não se dispare o glifo, como dizer uma palavra-chave, por exemplo.\n\nQuando você inscrever o glifo, escolha entre runas explosivas ou glifo arcano.\n\nRunas Explosivas. Quando acionada, a runa explode com energia mística em uma esfera de 6 metros [20 ft.] centrada no glifo. A esfera se alastra, contornando os cantos. Cada criatura na área deve fazer uma salvaguarda de Destreza. Se falhar, sofre 5d8 pontos de dano ácido, elétrico, gélido, ígneo ou trovejante (à sua escolha, ao conjurar a magia), ou metade do dano em caso de sucesso.\n\nGlifo Arcano. Você pode armazenar uma magia preparada de 3º círculo ou inferior junto ao glifo, se conjurar esta magia como parte do processo. Ela deve ter como alvo uma única criatura, ou uma área. A magia que foi conjurada não tem efeito imediato nesta modalidade. Ela se ativa quando o glifo for disparado. Se a magia tiver um alvo, quem acionou o glifo é atingido. Se a magia afetar uma área, o centro é a criatura. Se a magia invocar criaturas hostis ou criar objetos nocivos ou armadilhas, eles surgem o mais próximo possível do intruso e o atacam. Se a magia exigir concentra­ção, ela permanece até o fim de sua duração total.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 4º círculo ou superior, o dano por um símbolo de runas explosivas aumenta em 1d8 para cada círculo do espaço acima do 3º. Se criar um glifo arcano, você pode armazenar qualquer magia até o mesmo círculo que o espaço que foi usado para conjurar o Glifo de Proteção.",
+    "material": "Incense and powdered diamond worth at least 200 gp, which the spell consumes."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "cleric",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "hour",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "until-dispelled"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "269b8e702f1c7e6e"
+  },
+  {
+   "id": "spirit-guardians",
+   "nome": "Guardiões Espirituais",
+   "nomeOriginal": "Spirit Guardians",
+   "classificacao": "círculo 3 · conjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você convoca espíritos para lhe proteger. Eles vagueiam ao seu redor a uma distância de até 4,5 metros [15 ft.] enquanto a magia durar. Se você for bom ou neutro, os espíritos assumem formas angelicais ou feéricas (à sua escolha). Se seu alinhamento for maligno, eles se assemelham a ínferos.\n\nAo conjurar esta magia, você pode designar qualquer número de criaturas à sua vista para não serem afetadas por ela. Uma criatura afetada por esta magia possui apenas metade do deslocamento na área. Ao entrar na área pela primeira vez ou iniciar o turno nela, a criatura deve fazer uma salvaguarda de Sabedoria. Se falhar, sofre 3d8 pontos de dano radiante (se você for bom ou neutro) ou 3d8 pontos de dano necrótico (se for mau). Em caso de sucesso, a criatura sofre metade do dano.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 4º círculo ou superior, o dano aumenta em 1d8 para cada círculo do espaço acima do 3º.",
+    "material": "A holy symbol."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "20d338c12845dec1"
+  },
+  {
+   "id": "major-image",
+   "nome": "Imagem Maior",
+   "nomeOriginal": "Major Image",
+   "classificacao": "círculo 3 · illusion",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você cria a imagem de um objeto, criatura ou algum fenômeno visível que não seja maior do que um cubo de 6 metros [20-foot cube]. A imagem surge em um ponto à sua vista dentro do alcance da magia e permanece enquanto a magia durar. Ela parece ser real, incluindo sons, cheiros e temperatura apropriados à coisa retratada. Você não pode criar calor ou frio suficientes a ponto de causar dano, um som tão alto que cause dano trovejante ou que deixe uma criatura surda, ou um odor tão forte que cause enjoo (como o fedor de um troglodita).\n\nEnquanto você estiver no alcance da ilusão, você pode usar sua ação para fazer a imagem se mover para qualquer outro local dentro do alcance da magia. À medida que a imagem muda de lugar, é possível alterar a aparência dela para que os movimentos pareçam naturais. Por exemplo, se você criar a imagem de uma criatura e movê-la, é possível alterar a imagem para que ela pareça estar andando. De forma semelhante, é possível fazer a ilusão emitir sons diferentes em momentos distintos, possibilitando inclusive que ela participe de uma conversa, por exemplo.\n\nInteração física com a imagem revelará que se trata de uma ilusão porque coisas podem passar através dela. Uma criatura que usar sua ação para examinar a imagem, pode determinar que é uma ilusão com um teste bem-sucedido de Inteligência (Investigação) contra a CD para evitar sua magia. Se uma criatura discernir a ilusão pelo que ela é, a criatura enxerga através da imagem e qualquer som emitido torna-se abafado para a criatura.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 6º círculo ou superior, ela dura até ser dissipada, não necessitando de concentração.",
+    "material": "A bit of fleece."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 120
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 10,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "01621a2a9c0c1d34"
+  },
+  {
+   "id": "nondetection",
+   "nome": "Indetectável",
+   "nomeOriginal": "Nondetection",
+   "classificacao": "círculo 3 · abjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto a magia durar, você oculta um alvo que você toque de magias de adivinhação. O alvo pode ser uma criatura voluntária, um local ou um objeto que não ultrapasse 3 metros em qualquer dimensão. O alvo não pode ser afetado por qualquer magia de adivinhação ou percebido por sensores mágicos de vidência.",
+    "material": "A pinch of diamond dust worth 25 gp sprinkled over the target, which the spell consumes."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "ranger",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 8,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "c845dbf496346a5a"
+  },
+  {
+   "id": "slow",
+   "nome": "Lentidão",
+   "nomeOriginal": "Slow",
+   "classificacao": "círculo 3 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você altera o tempo ao redor para até seis criaturas à sua escolha em um cubo de 12 metros [40-foot cube] no alcance da magia. Cada alvo deve ser bem-sucedido em uma salvaguarda de Sabedoria ou sofre os efeitos enquanto a magia durar.\n\nUm alvo afetado tem seu deslocamento reduzido à metade, tem uma penalidade de -2 em sua CA e salvaguardas de Destreza, e não pode usar reações. No turno dele, ele pode usar uma ação ou ação bônus, mas não ambas. A despeito dos atributos ou dos itens mágicos de uma criatura, ela não pode fazer mais do que um ataque corpo a corpo ou à distância durante o turno dela.\n\nSe a criatura tentar conjurar uma magia com um tempo de conjuração de 1 ação, jogue 1d20. Em um resultado de 11 ou mais, a magia não tem efeito até o próximo turno da criatura, e ela deve usar sua ação naquele turno para completar a magia. Se não puder, a magia é desperdiçada.\n\nUma criatura afetada por esta magia faz uma nova salvaguarda de Sabedoria no final de cada um dos turnos dela. Em um sucesso,o efeito se encerra sobre ela.",
+    "material": "A drop of molasses."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 120
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "a03c369be06d93d5"
+  },
+  {
+   "id": "tongues",
+   "nome": "Línguas",
+   "nomeOriginal": "Tongues",
+   "classificacao": "círculo 3 · divination",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A magia concede à uma criatura que você toque a habilidade de compreender e falar qualquer idioma que ela escute. Além disso, quando o alvo falar, qualquer criatura que conheça ao menos um idioma e conseguir ouvir o alvo, compreende o que ele diz.",
+    "material": "A small clay model of a ziggurat."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "cleric",
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": false,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "2aae06c6a37dd714"
+  },
+  {
+   "id": "daylight",
+   "nome": "Luz do Dia",
+   "nomeOriginal": "Daylight",
+   "classificacao": "círculo 3 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Uma esfera de luz com raio de 18 metros [60 ft.] se expande a partir de um ponto à sua escolha e no alcance da magia. A esfera é de luz plena e emite meia-luz por mais 18 metros [60 ft.].\n\nSe o ponto escolhido for um objeto que você está segurando ou que não esteja sendo usado ou carregado, a luz brilha a partir do objeto e move-se com ele. Cobrir completamente o objeto afetado com algo opaco, como uma tigela ou um elmo, bloqueia a luz.\n\nSe qualquer área desta magia se sobrepuser a uma área de escuridão criada por uma magia de 3º círculo ou inferior, a magia que criou a escuridão é anulada."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric",
+     "druid",
+     "paladin",
+     "ranger",
+     "sorcerer"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "344c2ce1c31d4947"
+  },
+  {
+   "id": "fear",
+   "nome": "Medo",
+   "nomeOriginal": "Fear",
+   "classificacao": "círculo 3 · illusion",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você projeta uma imagem fantasmagórica dos piores medos de uma criatura. Cada criatura num cone de 9 metros [30 ft.] deve ser bem-sucedida numa salvaguarda de Sabedoria ou derrubará o que estiver segurando e ficará amedrontada enquanto a magia durar.\n\nEm cada um dos turnos dela, a criatura deve executar a ação Correr e distanciar-se o máximo que puder de você pela rota mais segura disponível, a menos que não haja para onde ir. Se a criatura finalizar o turno dela em um local onde não possa mais vê-lo, ela pode fazer uma salvaguarda de Sabedoria. Em caso de sucesso, a magia se encerra para ela.",
+    "material": "A white feather or the heart of a hen."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "f9e4186346655baf"
+  },
+  {
+   "id": "meld-into-stone",
+   "nome": "Mesclar-se às Rochas",
+   "nomeOriginal": "Meld Into Stone",
+   "classificacao": "círculo 3 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você pisa em um objeto ou superfície de pedra grande o suficiente para conter o seu corpo totalmente, mesclando a si mesmo e a todo o equipamento que estiver carregando enquanto a magia durar. Usando seu movimento, você pisa na pedra, tornando sua presença totalmente invisível ou indetectável por sentidos não-mágicos.\n\nEnquanto fundido à rocha, você não pode ver o que acontece fora dela, e quaisquer testes de Sabedoria (Percepção) que você fizer para ouvir sons do lado de fora são feitos com desvantagem. Você permanece ciente da passagem do tempo e pode conjurar magias em si mesmo enquanto mesclado à pedra. Você pode usar seu movimento para sair da pedra a qual se mesclou, encerrando a magia. Exceto isso, você não pode se mover.\n\nDano físico menor causado à rocha não lhe fere, mas a destruição parcial ou mudança no formato desta (de maneira que você não caiba mais dentro dela) o expele, causando 6d6 pontos de dano contundente. A completa destruição da pedra (ou transformação dela em uma substância diferente) também o expele, causando-lhe 50 pontos de dano contundente. Se expelido, você fica caído no espaço desocupado mais próximo de onde entrou na rocha."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric",
+     "druid"
+    ],
+    "ritual": true,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 8,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "349a1686800c8fcc"
+  },
+  {
+   "id": "phantom-steed",
+   "nome": "Montaria Fantasmagórica",
+   "nomeOriginal": "Phantom Steed",
+   "classificacao": "círculo 3 · illusion",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Uma criatura Grande, quase real, similar a um cavalo, aparece no solo, surgindo num espaço desocupado à sua escolha e no alcance da magia. Você decide a aparência da montaria, mas ela é equipada com sela, estribo e arreio. Qualquer equipamento criado pela magia desaparece em uma nuvem de fumaça se movido a mais de 3 metros [10 ft.] de distância da mesma.\n\nEnquanto a magia durar,uma criatura à sua escolha pode fazer uso da montaria. Utilize as estatísticas de um cavalo de montaria, exceto por seu deslocamento de 30 metros [100 ft.] e por poder viajar 16 quilômetros [10 miles] em uma hora ou 20 quilômetros [13 miles] em trote rápido. Quando a magia termina, a montaria desaparece gradualmente, dando ao cavaleiro 1 minuto para desmontar. A magia se encerra se você dispensa a montaria ou se ela sofrer qualquer dano."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "wizard"
+    ],
+    "ritual": true,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "minute",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 30
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "a70a7312f754736a"
+  },
+  {
+   "id": "wind-wall",
+   "nome": "Muralha de Vento",
+   "nomeOriginal": "Wind Wall",
+   "classificacao": "círculo 3 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Uma muralha de ventos fortes surge do chão em um ponto à sua escolha, no alcance da magia e permanece enquanto a magia durar. Ela pode ter até 15 metros [50 ft.] de comprimento, 4,5 metros [15 ft.] de altura e 30 centímetros [1 foot] de espessura. Você pode moldá-la à sua escolha, desde que ela percorra um caminho contínuo no chão.\n\nQuando a muralha surge, cada criatura dentro da área deve fazer uma salvaguarda de Força. Se falhar, sofre 3d8 pontos de dano contundente, ou metade do dano em caso de sucesso.\n\nO vento forte mantém névoa, fumaça e outros gases à distância. Objetos e criaturas voadoras Pequenas ou menores não conseguem atravessar a muralha. Materiais leves e soltos, trazidos para dentro da muralha, voam para cima. Flechas, virotes e outros projéteis comuns, disparados contra alvos atrás da muralha, são defletidos para cima e erram automaticamente (pedras arremessadas por gigantes, máquinas de sítio ou projéteis similares não são afetados). Criaturas em forma gasosa não conseguem passar através da muralha.",
+    "material": "A tiny fan and a feather of exotic origin."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "druid",
+     "ranger"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 120
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "3534ac6b9b070dcf"
+  },
+  {
+   "id": "sleet-storm",
+   "nome": "Nevasca",
+   "nomeOriginal": "Sleet Storm",
+   "classificacao": "círculo 3 · conjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto a magia durar, uma chuva congelante e granizo caem sobre um cilindro de 6 metros de altura [20-foot tall] com um raio de 12 metros [40-foot radius], centralizado em um ponto à sua escolha e no alcance da magia. A área fica totalmente obscurecida e as chamas expostas (caso existam na área) são extintas.\n\nO solo da área é coberto com gelo liso, tornando-o terreno difícil. Quando uma criatura entra na área da magia pela primeira vez ou inicia o próprio turno ali, ela deve fazer uma salvaguarda de Destreza. Se falhar, ela fica caída.\n\nSe uma criatura começar o próprio turno na área da magia e estiver se concentrando em uma magia, a criatura deve ser bem-sucedida em uma salvaguarda de Constituição contra a sua CD para evitar magia ou perderá a concentração.",
+    "material": "A pinch of dust and a few drops of water."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "druid",
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 150
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "30c154cc4a022466"
+  },
+  {
+   "id": "stinking-cloud",
+   "nome": "Nuvem Fétida",
+   "nomeOriginal": "Stinking Cloud",
+   "classificacao": "círculo 3 · conjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você cria uma esfera com raio de 6 metros [20-foot-radius sphere], feita de um gás amarelo e nauseabundo, centrado em um ponto à sua escolha e no alcance da magia. A nuvem se alastra, contornando os cantos e a área afetada fica totalmente obscurecida. Ela persiste enquanto a magia durar.\n\nCada criatura que estiver totalmente dentro da nuvem no início do próprio turno, deve fazer uma salvaguarda de Constituição contra veneno. Se falhar, a criatura gasta uma ação naquele turno vomitando e cambaleando. Criaturas que não precisam respirar ou são imunes a veneno têm sucesso automático nesta salvaguarda.\n\nUm vento moderado (de pelo menos 15 quilômetros [10 miles] por hora) dispersa a nuvem após 4 rodadas. Um vento forte (de pelo menos 30 quilômetros [20 miles] por hora) a dispersa após 1 rodada.",
+    "material": "A rotten egg or several skunk cabbage leaves."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 90
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "d1c0ea7cca20e866"
+  },
+  {
+   "id": "hypnotic-pattern",
+   "nome": "Padrão Hipnótico",
+   "nomeOriginal": "Hypnotic Pattern",
+   "classificacao": "círculo 3 · illusion",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você cria um padrão distorcido de cores o qual serpenteia no ar dentro de um cubo de 9 metros de lado [30-foot cube], no alcance da magia. O padrão aparece por um momento e desaparece. Cada criatura na área, e que seja capaz de ver o padrão, deve fazer uma salvaguarda de Sabedoria. Se falhar, a criatura fica enfeitiçada enquanto a magia durar. Criaturas afetadas por esta magia estão incapacitadas e tem deslocamento igual a 0.\n\nUma criatura afetada por esta magia terá os efeitos encerrados sobre si caso venha a sofrer qualquer tipo de dano ou se alguém usar uma ação para sacudi-la, removendo-a de seu estupor.",
+    "material": "A glowing stick of incense or a crystal vial filled with phosphorescent material."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "sorcerer",
+     "warlock",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 120
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute",
+     "ate": true
+    },
+    "componentes": {
+     "v": false,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "d4699321e1b59bed"
+  },
+  {
+   "id": "mass-healing-word",
+   "nome": "Palavra Curativa em Massa",
+   "nomeOriginal": "Mass Healing Word",
+   "classificacao": "círculo 3 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Conforme você diz palavras de restauração, até seis criaturas à sua escolha, à sua vista e no alcance da magia, recuperam uma quantidade de pontos de vida igual a 1d4 + seu modificador de atributo de conjuração. Essa magia não tem efeito sobre mortos-vivos ou constructos.",
+    "superiores": "Ao conjurar esta magia usando um espaço de magia de 4º círculo ou superior, a cura aumenta em 1d4 para cada círculo do espaço acima do 3º."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "bonus-action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "distance",
+     "pes": 60
+    },
+    "duracao": {
+     "tipo": "instant"
+    },
+    "componentes": {
+     "v": true,
+     "s": false,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "c5dc72313c117d99"
+  },
+  {
+   "id": "tiny-hut",
+   "nome": "Pequeno Refúgio",
+   "nomeOriginal": "Tiny Hut",
+   "classificacao": "círculo 3 · evocation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Um domo imóvel com 3 metros de raio [10-foot-radius dome], feito de energia, surge ao redor e acima de você, permanecendo estacionário enquanto a magia durar. A magia termina se você deixar a área do domo.\n\nAlém de você, até nove criaturas de tamanho Médio cabem dentro do domo. Se uma criatura maior ou mais do que nove criaturas encontrarem-se dentro da área da magia, ela falha. Criaturas e objetos dentro do domo no ato da conjuração podem se mover através dele livremente. Todas as outras criaturas e objetos são impedidos de atravessá-lo, o mesmo valendo para magias e outros efeitos mágicos. A atmosfera interna é confortável e seca, independentemente do clima externo.\n\nAté o fim da magia, você pode determinar se no interior reina a meia-luz ou a escuridão. Do lado de fora o domo é de uma cor opaca, à sua escolha, mas é transparente para quem estiver dentro.",
+    "material": "A small crystal bead."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "bard",
+     "wizard"
+    ],
+    "ritual": true,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "minute",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 8,
+     "unidade": "hour"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": true
+    }
+   },
+   "camposPendentes": [],
+   "base": "378e1d5b2729aca9"
+  },
+  {
+   "id": "blink",
+   "nome": "Piscar",
+   "nomeOriginal": "Blink",
+   "classificacao": "círculo 3 · transmutation",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Jogue 1d20 no final de cada um de seus turnos enquanto a magia durar. Com um resultado igual ou maior que 11, você desaparece do seu plano de existência atual e aparece no Plano Etéreo (a magia falha e a conjuração é desperdiçada se você já estiver nesse plano). No início do seu próximo turno, e quando a magia terminar, se você estiver no Plano Etéreo, você retorna para um espaço desocupado à sua escolha, à sua vista e que esteja a até 3 metros [10 ft.] do espaço de onde você desapareceu. Se não houver espaço desocupado disponível dentro desse alcance, você aparece no próximo espaço desocupado (escolhido aleatoriamente, se mais do que um espaço estiver igualmente próximo). Você pode encerrar esta magia com uma ação.\n\nEnquanto estiver no Plano Etéreo, você pode ver (em tons de cinza, a uma distância de até 18 metros [60 ft.]) e ouvir seu plano de origem. Você só pode afetar e ser afetado por criaturas que estejam no Plano Etéreo. Criaturas que não estejam nesse plano não podem percebê-lo ou interagir com você, a menos que tenham uma habilidade específica que lhes permita fazê-lo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": false,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "self"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "minute"
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "ec64af32ddcdde5e"
+  },
+  {
+   "id": "protection-from-energy",
+   "nome": "Proteção Contra Energia",
+   "nomeOriginal": "Protection From Energy",
+   "classificacao": "círculo 3 · abjuration",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você toca uma criatura voluntária. Enquanto a magia durar, o alvo passa a ter resistência a um tipo de dano à sua escolha: ácido, elétrico, ígneo, gélido ou trovejante."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "classes": [
+     "cleric",
+     "druid",
+     "ranger",
+     "sorcerer",
+     "wizard"
+    ],
+    "ritual": false,
+    "concentracao": true,
+    "tempo": {
+     "tipo": "action",
+     "qtd": 1
+    },
+    "alcance": {
+     "tipo": "touch"
+    },
+    "duracao": {
+     "tipo": "timed",
+     "qtd": 1,
+     "unidade": "hour",
+     "ate": true
+    },
+    "componentes": {
+     "v": true,
+     "s": true,
+     "m": false
+    }
+   },
+   "camposPendentes": [],
+   "base": "dcfcd30a3d21211e"
+  }
+ ]
+}

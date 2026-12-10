@@ -1,0 +1,1830 @@
+{
+ "categoria": "habilidades",
+ "commit": "8c58fcc",
+ "lote": 3,
+ "registros": [
+  {
+   "id": "srd51:feature/divine-health",
+   "nome": "Saúde Divina",
+   "nomeOriginal": "Divine Health",
+   "classificacao": "Paladino · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, a magia divina que flui por você o torna imune a doenças."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "69df9b06915c12dc"
+  },
+  {
+   "id": "srd51:feature/sacred-oath",
+   "nome": "Juramento Sagrado",
+   "nomeOriginal": "Sacred Oath",
+   "classificacao": "Paladino · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 3º nível, faz o juramento que o liga como paladino para sempre. Até aqui você esteve em uma fase preparatória, comprometido com o caminho mas ainda sem tê-lo jurado. Agora você escolhe o Juramento de Devoção, o Juramento dos Anciões ou o Juramento de Vingança, todos detalhados no fim da descrição da classe.\n\nA sua escolha lhe concede características no 3º nível e de novo no 7º, 15º e 20º níveis. Essas características incluem magias de juramento e a característica Canalizar Divindade.\n\n### Magias de Juramento\n\nCada juramento tem uma lista de magias associadas. Você ganha acesso a essas magias nos níveis especificados na descrição do juramento. Depois que você ganha acesso a uma magia de juramento, ela está sempre preparada. As magias de juramento não contam no número de magias que você pode preparar por dia.\n\nSe você ganha uma magia de juramento que não aparece na lista de magias de paladino, ela é, ainda assim, uma magia de paladino para você.\n\n### Canalizar Divindade\n\nO seu juramento permite que você canalize energia divina para alimentar efeitos mágicos. Cada opção de Canalizar Divindade fornecida pelo seu juramento explica como usá-la.\n\nQuando usa Canalizar Divindade, você escolhe qual opção usar. Você deve então terminar um descanso curto ou longo para usar Canalizar Divindade de novo.\n\nAlguns efeitos de Canalizar Divindade exigem salvaguardas. Quando você usa um efeito assim desta classe, a CD é igual à CD de salvaguarda das suas magias de paladino."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c298a63dd7577d7d"
+  },
+  {
+   "id": "srd51:feature/oath-spells",
+   "nome": "Magias de Juramento",
+   "nomeOriginal": "Oath Spells",
+   "classificacao": "Paladino · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você ganha magias de juramento nos níveis de paladino indicados.\n\n### Magias do Juramento de Devoção\n| Nível de Paladino | Magias |\n| --- | --- |\n| 3º | proteção contra o bem e o mal, santuário |\n| 5º | restauração menor, zona da verdade |\n| 9º | farol da esperança, dissipar magia |\n| 13º | liberdade de movimento, guardião da fé |\n| 17º | comunhão, coluna de chamas |"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "1aa77afd215baa0b"
+  },
+  {
+   "id": "srd51:feature/channel-divinity",
+   "nome": "Canalizar Divindade",
+   "nomeOriginal": "Channel Divinity",
+   "classificacao": "Paladino · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você ganha a capacidade de canalizar energia divina diretamente da sua divindade, usando essa energia para alimentar efeitos mágicos. Você começa com dois desses efeitos: Expulsar Mortos-Vivos e um efeito determinado pelo seu domínio. Alguns domínios lhe concedem efeitos adicionais conforme você avança de nível, como indicado na descrição do domínio.\n\nQuando usa Canalizar Divindade, você escolhe qual efeito criar. Você deve então terminar um descanso curto ou longo para usar Canalizar Divindade de novo.\n\nAlguns efeitos de Canalizar Divindade exigem salvaguardas. Quando você usa um efeito assim desta classe, a CD é igual à CD de salvaguarda das suas magias de clérigo.\n\nA partir do 6º nível, você pode usar Canalizar Divindade duas vezes entre descansos, e a partir do 18º nível pode usá-lo três vezes entre descansos. Quando termina um descanso curto ou longo, você recupera os usos gastos.\n\n### Canalizar Divindade: Expulsar Mortos-Vivos\n\nComo uma ação, você apresenta o seu símbolo sagrado e profere uma oração que repreende os mortos-vivos. Cada morto-vivo que possa ver ou ouvir você a até 9 metros deve fazer uma salvaguarda de Sabedoria. Se a criatura falhar na salvaguarda, ela fica expulsa por 1 minuto ou até sofrer qualquer dano.\n\nUma criatura expulsa deve gastar os seus turnos tentando se afastar de você o máximo que puder, e não pode se mover voluntariamente para um espaço a até 9 metros de você. Ela também não pode realizar reações. Com a sua ação, ela só pode usar a ação de Correr ou tentar escapar de um efeito que a impeça de se mover. Se não houver para onde se mover, a criatura pode usar a ação de Esquivar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "0ff7e3190054f613"
+  },
+  {
+   "id": "srd51:feature/channel-divinity-sacred-weapon",
+   "nome": "Arma Sagrada",
+   "nomeOriginal": "Channel Divinity: Sacred Weapon",
+   "classificacao": "Paladino · Devoção · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você faz este juramento, no 3º nível, ganha as duas opções de Canalizar Divindade a seguir.\n\n**Arma Sagrada.** Com uma ação, você pode imbuir uma arma que esteja empunhando com energia positiva, usando Canalizar Divindade. Por 1 minuto, você soma o seu modificador de Carisma às jogadas de ataque feitas com essa arma (com um bônus mínimo de +1). A arma também emite luz plena em um raio de 6 metros e penumbra por mais 6 metros além disso. Se a arma ainda não for mágica, ela se torna mágica pela duração.\n\nVocê pode encerrar esse efeito no seu turno como parte de qualquer outra ação. Se você não estiver mais empunhando ou carregando a arma, ou se cair inconsciente, o efeito termina.\n\n**Expulsar o Profano.** Com uma ação, você apresenta o seu símbolo sagrado e profere uma oração que repreende ínferos e mortos-vivos, usando Canalizar Divindade. Cada ínfero ou morto-vivo que possa ver ou ouvir você a até 9 metros deve fazer uma salvaguarda de Sabedoria. Se a criatura falhar na salvaguarda, ela fica expulsa por 1 minuto ou até sofrer dano.\n\nUma criatura expulsa deve gastar os seus turnos tentando se afastar de você o máximo que puder, e não pode se mover voluntariamente para um espaço a até 9 metros de você. Ela também não pode realizar reações. Com a sua ação, ela só pode usar a ação de Correr ou tentar escapar de um efeito que a impeça de se mover. Se não houver para onde se mover, a criatura pode usar a ação de Esquivar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "channelDivinity"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "c610f6b75c11cc15"
+  },
+  {
+   "id": "srd51:feature/channel-divinity-turn-the-unholy",
+   "nome": "Expulsar o Profano",
+   "nomeOriginal": "Channel Divinity: Turn the Unholy",
+   "classificacao": "Paladino · Devoção · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você faz este juramento, no 3º nível, ganha as duas opções de Canalizar Divindade a seguir.\n\n**Arma Sagrada.** Com uma ação, você pode imbuir uma arma que esteja empunhando com energia positiva, usando Canalizar Divindade. Por 1 minuto, você soma o seu modificador de Carisma às jogadas de ataque feitas com essa arma (com um bônus mínimo de +1). A arma também emite luz plena em um raio de 6 metros e penumbra por mais 6 metros além disso. Se a arma ainda não for mágica, ela se torna mágica pela duração.\n\nVocê pode encerrar esse efeito no seu turno como parte de qualquer outra ação. Se você não estiver mais empunhando ou carregando a arma, ou se cair inconsciente, o efeito termina.\n\n**Expulsar o Profano.** Com uma ação, você apresenta o seu símbolo sagrado e profere uma oração que repreende ínferos e mortos-vivos, usando Canalizar Divindade. Cada ínfero ou morto-vivo que possa ver ou ouvir você a até 9 metros deve fazer uma salvaguarda de Sabedoria. Se a criatura falhar na salvaguarda, ela fica expulsa por 1 minuto ou até sofrer dano.\n\nUma criatura expulsa deve gastar os seus turnos tentando se afastar de você o máximo que puder, e não pode se mover voluntariamente para um espaço a até 9 metros de você. Ela também não pode realizar reações. Com a sua ação, ela só pode usar a ação de Correr ou tentar escapar de um efeito que a impeça de se mover. Se não houver para onde se mover, a criatura pode usar a ação de Esquivar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "channelDivinity"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "c610f6b75c11cc15"
+  },
+  {
+   "id": "srd51:feature/paladin-ability-score-improvement-1",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Paladino · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/paladin-extra-attack",
+   "nome": "Ataque Extra",
+   "nomeOriginal": "Extra Attack",
+   "classificacao": "Paladino · Nível 5",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, você pode atacar duas vezes, em vez de uma, sempre que realizar a ação de Atacar no seu turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "12c0ef63ff563551"
+  },
+  {
+   "id": "srd51:feature/aura-of-protection",
+   "nome": "Aura de Proteção",
+   "nomeOriginal": "Aura of Protection",
+   "classificacao": "Paladino · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 6º nível, sempre que você ou uma criatura amiga a até 3 metros de você precisar fazer uma salvaguarda, a criatura recebe um bônus na salvaguarda igual ao seu modificador de Carisma (com um bônus mínimo de +1). Você precisa estar consciente para conceder esse bônus.\n\nNo 18º nível, o alcance dessa aura aumenta para 9 metros."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "modifier",
+      "target": "save",
+      "value": 0,
+      "plus": "cha",
+      "min": 1
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "a2a48f1a4412c288"
+  },
+  {
+   "id": "srd51:feature/sacred-oath-improvement-1",
+   "nome": "Traço do Juramento Sagrado",
+   "nomeOriginal": "Sacred Oath feature",
+   "classificacao": "Paladino · Nível 7",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 3º nível, faz o juramento que o liga como paladino para sempre. Até aqui você esteve em uma fase preparatória, comprometido com o caminho mas ainda sem tê-lo jurado. Agora você escolhe o Juramento de Devoção, o Juramento dos Anciões ou o Juramento de Vingança, todos detalhados no fim da descrição da classe.\n\nA sua escolha lhe concede características no 3º nível e de novo no 7º, 15º e 20º níveis. Essas características incluem magias de juramento e a característica Canalizar Divindade.\n\n### Magias de Juramento\n\nCada juramento tem uma lista de magias associadas. Você ganha acesso a essas magias nos níveis especificados na descrição do juramento. Depois que você ganha acesso a uma magia de juramento, ela está sempre preparada. As magias de juramento não contam no número de magias que você pode preparar por dia.\n\nSe você ganha uma magia de juramento que não aparece na lista de magias de paladino, ela é, ainda assim, uma magia de paladino para você.\n\n### Canalizar Divindade\n\nO seu juramento permite que você canalize energia divina para alimentar efeitos mágicos. Cada opção de Canalizar Divindade fornecida pelo seu juramento explica como usá-la.\n\nQuando usa Canalizar Divindade, você escolhe qual opção usar. Você deve então terminar um descanso curto ou longo para usar Canalizar Divindade de novo.\n\nAlguns efeitos de Canalizar Divindade exigem salvaguardas. Quando você usa um efeito assim desta classe, a CD é igual à CD de salvaguarda das suas magias de paladino."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c298a63dd7577d7d"
+  },
+  {
+   "id": "srd51:feature/aura-of-devotion",
+   "nome": "Aura de Devoção",
+   "nomeOriginal": "Aura of Devotion",
+   "classificacao": "Paladino · Devoção · Nível 7",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 7º nível, você e as criaturas amigas a até 3 metros de você não podem ser enfeitiçados enquanto você estiver consciente.\n\nNo 18º nível, o alcance dessa aura aumenta para 9 metros."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "af239a353e26ae09"
+  },
+  {
+   "id": "srd51:feature/paladin-ability-score-improvement-2",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Paladino · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/aura-of-courage",
+   "nome": "Aura de Coragem",
+   "nomeOriginal": "Aura of Courage",
+   "classificacao": "Paladino · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 10º nível, você e as criaturas amigas a até 3 metros de você não podem ser amedrontados enquanto você estiver consciente.\n\nNo 18º nível, o alcance dessa aura aumenta para 9 metros."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "conditionImmunity",
+      "condition": "frightened"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5c937d64ffb97572"
+  },
+  {
+   "id": "srd51:feature/improved-divine-smite",
+   "nome": "Destruição Divina Aprimorada",
+   "nomeOriginal": "Improved Divine Smite",
+   "classificacao": "Paladino · Nível 11",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 11º nível, você está tão imbuído de poder justo que todos os seus golpes com arma corpo a corpo carregam poder divino. Sempre que você acerta uma criatura com uma arma corpo a corpo, ela sofre 1d8 de dano radiante extra. Se você também usar a sua Destruição Divina com um ataque, soma esse dano ao dano extra da Destruição Divina."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "5c12cbff960887d9"
+  },
+  {
+   "id": "srd51:feature/paladin-ability-score-improvement-3",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Paladino · Nível 12",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/cleansing-touch",
+   "nome": "Toque Purificador",
+   "nomeOriginal": "Cleansing Touch",
+   "classificacao": "Paladino · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 14º nível, você pode usar a sua ação para encerrar uma magia sobre você ou sobre uma criatura voluntária que você tocar.\n\nVocê pode usar essa característica um número de vezes igual ao seu modificador de Carisma (no mínimo uma vez). Você recupera os usos gastos quando termina um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "uses",
+      "term": {
+       "mod": "cha"
+      },
+      "recharge": "long",
+      "min": 1
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "9a7cbf6241184b84"
+  },
+  {
+   "id": "srd51:feature/sacred-oath-improvement-2",
+   "nome": "Traço do Juramento Sagrado",
+   "nomeOriginal": "Sacred Oath feature",
+   "classificacao": "Paladino · Nível 15",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 3º nível, faz o juramento que o liga como paladino para sempre. Até aqui você esteve em uma fase preparatória, comprometido com o caminho mas ainda sem tê-lo jurado. Agora você escolhe o Juramento de Devoção, o Juramento dos Anciões ou o Juramento de Vingança, todos detalhados no fim da descrição da classe.\n\nA sua escolha lhe concede características no 3º nível e de novo no 7º, 15º e 20º níveis. Essas características incluem magias de juramento e a característica Canalizar Divindade.\n\n### Magias de Juramento\n\nCada juramento tem uma lista de magias associadas. Você ganha acesso a essas magias nos níveis especificados na descrição do juramento. Depois que você ganha acesso a uma magia de juramento, ela está sempre preparada. As magias de juramento não contam no número de magias que você pode preparar por dia.\n\nSe você ganha uma magia de juramento que não aparece na lista de magias de paladino, ela é, ainda assim, uma magia de paladino para você.\n\n### Canalizar Divindade\n\nO seu juramento permite que você canalize energia divina para alimentar efeitos mágicos. Cada opção de Canalizar Divindade fornecida pelo seu juramento explica como usá-la.\n\nQuando usa Canalizar Divindade, você escolhe qual opção usar. Você deve então terminar um descanso curto ou longo para usar Canalizar Divindade de novo.\n\nAlguns efeitos de Canalizar Divindade exigem salvaguardas. Quando você usa um efeito assim desta classe, a CD é igual à CD de salvaguarda das suas magias de paladino."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c298a63dd7577d7d"
+  },
+  {
+   "id": "srd51:feature/purity-of-spirit",
+   "nome": "Pureza de Espírito",
+   "nomeOriginal": "Purity of Spirit",
+   "classificacao": "Paladino · Devoção · Nível 15",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 15º nível, você está sempre sob os efeitos da magia *proteção contra o bem e o mal*."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "24c615f73d0a086b"
+  },
+  {
+   "id": "srd51:feature/paladin-ability-score-improvement-4",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Paladino · Nível 16",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/aura-improvements",
+   "nome": "Auras Aprimoradas",
+   "nomeOriginal": "Aura improvements",
+   "classificacao": "Paladino · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 6º nível, sempre que você ou uma criatura amiga a até 3 metros de você precisar fazer uma salvaguarda, a criatura recebe um bônus na salvaguarda igual ao seu modificador de Carisma (com um bônus mínimo de +1). Você precisa estar consciente para conceder esse bônus.\n\nNo 18º nível, o alcance dessa aura aumenta para 9 metros."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "a2a48f1a4412c288"
+  },
+  {
+   "id": "srd51:feature/paladin-ability-score-improvement-5",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Paladino · Nível 19",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/sacred-oath-improvement-3",
+   "nome": "Traço do Juramento Sagrado",
+   "nomeOriginal": "Sacred Oath feature",
+   "classificacao": "Paladino · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 3º nível, faz o juramento que o liga como paladino para sempre. Até aqui você esteve em uma fase preparatória, comprometido com o caminho mas ainda sem tê-lo jurado. Agora você escolhe o Juramento de Devoção, o Juramento dos Anciões ou o Juramento de Vingança, todos detalhados no fim da descrição da classe.\n\nA sua escolha lhe concede características no 3º nível e de novo no 7º, 15º e 20º níveis. Essas características incluem magias de juramento e a característica Canalizar Divindade.\n\n### Magias de Juramento\n\nCada juramento tem uma lista de magias associadas. Você ganha acesso a essas magias nos níveis especificados na descrição do juramento. Depois que você ganha acesso a uma magia de juramento, ela está sempre preparada. As magias de juramento não contam no número de magias que você pode preparar por dia.\n\nSe você ganha uma magia de juramento que não aparece na lista de magias de paladino, ela é, ainda assim, uma magia de paladino para você.\n\n### Canalizar Divindade\n\nO seu juramento permite que você canalize energia divina para alimentar efeitos mágicos. Cada opção de Canalizar Divindade fornecida pelo seu juramento explica como usá-la.\n\nQuando usa Canalizar Divindade, você escolhe qual opção usar. Você deve então terminar um descanso curto ou longo para usar Canalizar Divindade de novo.\n\nAlguns efeitos de Canalizar Divindade exigem salvaguardas. Quando você usa um efeito assim desta classe, a CD é igual à CD de salvaguarda das suas magias de paladino."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c298a63dd7577d7d"
+  },
+  {
+   "id": "srd51:feature/holy-nimbus",
+   "nome": "Halo Sagrado",
+   "nomeOriginal": "Holy Nimbus",
+   "classificacao": "Paladino · Devoção · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 20º nível, com uma ação, você pode emanar uma aura de luz solar. Por 1 minuto, luz plena brilha a partir de você em um raio de 9 metros, e penumbra brilha por mais 9 metros além disso.\n\nSempre que uma criatura inimiga começa o turno na luz plena, ela sofre 10 de dano radiante.\n\nAlém disso, pela duração, você tem vantagem em salvaguardas contra magias conjuradas por ínferos ou mortos-vivos.\n\nDepois de usar essa característica, você não pode usá-la de novo até terminar um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "4d61c477660eb521"
+  },
+  {
+   "id": "srd51:feature/favored-enemy-1-type",
+   "nome": "Inimigo Favorito",
+   "nomeOriginal": "Favored Enemy (1 type)",
+   "classificacao": "Patrulheiro · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 1º nível, você tem experiência considerável em estudar, rastrear, caçar e até conversar com um certo tipo de inimigo.\n\nEscolha um tipo de inimigo favorito: aberrações, feras, celestiais, constructos, dragões, elementais, feéricos, ínferos, gigantes, monstruosidades, gosmas, plantas ou mortos-vivos. Como alternativa, você pode escolher duas raças de humanoides (como gnolls e orcs) como inimigos favoritos.\n\nVocê tem vantagem em testes de Sabedoria (Sobrevivência) para rastrear os seus inimigos favoritos, assim como em testes de Inteligência para se lembrar de informações sobre eles.\n\nQuando ganha essa característica, você também aprende um idioma à sua escolha falado pelos seus inimigos favoritos, se eles falarem algum.\n\nVocê escolhe um inimigo favorito adicional, com um idioma associado, no 6º e no 14º nível. Conforme sobe de nível, as suas escolhas devem refletir os tipos de monstros que você encontrou nas suas aventuras."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "759a4d7789042ac5"
+  },
+  {
+   "id": "srd51:feature/natural-explorer-1-terrain-type",
+   "nome": "Explorador Natural",
+   "nomeOriginal": "Natural Explorer (1 terrain type)",
+   "classificacao": "Patrulheiro · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você é particularmente familiarizado com um tipo de ambiente natural e é hábil em viajar e sobreviver nessas regiões. Escolha um tipo de terreno favorito: ártico, costa, deserto, floresta, pradaria, montanha ou pântano. Quando você faz um teste de Inteligência ou Sabedoria relacionado ao seu terreno favorito, o seu bônus de proficiência é dobrado se você usar uma perícia na qual tem proficiência.\n\nEnquanto viaja por uma hora ou mais no seu terreno favorito, você recebe os benefícios a seguir:\n\n* Terreno difícil não retarda a viagem do seu grupo.\n* O seu grupo não pode se perder, exceto por meios mágicos.\n* Mesmo quando está envolvido em outra atividade durante a viagem (como forragear, navegar ou rastrear), você permanece alerta ao perigo.\n* Se você viaja sozinho, pode se mover furtivamente em ritmo normal.\n* Quando forrageia, encontra o dobro de comida que normalmente encontraria.\n* Ao rastrear outras criaturas, você também descobre o número exato delas, os seus tamanhos e há quanto tempo passaram pela área.\n\nVocê escolhe tipos de terreno favorito adicionais no 6º e no 10º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "419058a0bfabed82"
+  },
+  {
+   "id": "srd51:feature/ranger-fighting-style",
+   "nome": "Estilo de Luta",
+   "nomeOriginal": "Fighting Style",
+   "classificacao": "Patrulheiro · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você adota um estilo de luta específico como a sua especialidade. Escolha uma das opções a seguir. Você não pode escolher uma opção de Estilo de Luta mais de uma vez, mesmo que mais tarde possa escolher de novo.\n\n###Arquearia\n\nVocê recebe um bônus de +2 nas jogadas de ataque que fizer com armas à distância.\n\n###Defesa\n\nEnquanto estiver usando armadura, você recebe um bônus de +1 na CA.\n\n###Duelo\n\nQuando você empunha uma arma corpo a corpo em uma mão e nenhuma outra arma, recebe um bônus de +2 nas jogadas de dano com essa arma.\n\n###Combate com Arma Grande\n\nQuando você tira 1 ou 2 em um dado de dano de um ataque que faz com uma arma corpo a corpo empunhada com as duas mãos, pode rolar o dado de novo e deve usar a nova rolagem, mesmo que seja 1 ou 2. A arma deve ter a propriedade de duas mãos ou versátil para você receber esse benefício.\n\n###Proteção\n\nQuando uma criatura que você pode ver ataca um alvo que não seja você e que esteja a até 1,5 metro de você, você pode usar a sua reação para impor desvantagem na jogada de ataque. Você deve estar empunhando um escudo.\n\n###Combate com Duas Armas\n\nQuando você luta com duas armas, pode somar o seu modificador de atributo ao dano do segundo ataque."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 1,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/ranger-fighting-style-archery",
+       "srd51:feature/ranger-fighting-style-defense",
+       "srd51:feature/ranger-fighting-style-dueling",
+       "srd51:feature/ranger-fighting-style-two-weapon-fighting"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "260319fb57809369"
+  },
+  {
+   "id": "srd51:feature/ranger-fighting-style-archery",
+   "nome": "Arquearia",
+   "nomeOriginal": "Fighting Style: Archery",
+   "classificacao": "Patrulheiro · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você recebe um bônus de +2 nas jogadas de ataque que fizer com armas à distância."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "modifier",
+      "target": "attack",
+      "value": 2,
+      "when": "ranged"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "3a5f20ec0ccbcd84"
+  },
+  {
+   "id": "srd51:feature/ranger-fighting-style-defense",
+   "nome": "Defesa",
+   "nomeOriginal": "Fighting Style: Defense",
+   "classificacao": "Patrulheiro · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto estiver usando armadura, você recebe um bônus de +1 na CA."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "modifier",
+      "target": "ac",
+      "value": 1,
+      "when": "wearingArmor"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "dd0f42a8784564b2"
+  },
+  {
+   "id": "srd51:feature/ranger-fighting-style-dueling",
+   "nome": "Duelo",
+   "nomeOriginal": "Fighting Style: Dueling",
+   "classificacao": "Patrulheiro · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você empunha uma arma corpo a corpo em uma mão e nenhuma outra arma, recebe um bônus de +2 nas jogadas de dano com essa arma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "modifier",
+      "target": "damage",
+      "value": 2,
+      "when": "dueling"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5af53cca7cc41496"
+  },
+  {
+   "id": "srd51:feature/ranger-fighting-style-two-weapon-fighting",
+   "nome": "Combate com Duas Armas",
+   "nomeOriginal": "Fighting Style: Two-Weapon Fighting",
+   "classificacao": "Patrulheiro · Estilo de combate",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você luta com duas armas, pode somar o seu modificador de atributo ao dano do segundo ataque."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "flag",
+      "id": "two-weapon-fighting"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "6bb4d633964134ad"
+  },
+  {
+   "id": "srd51:feature/spellcasting-ranger",
+   "nome": "Conjuração",
+   "nomeOriginal": "Spellcasting: Ranger",
+   "classificacao": "Patrulheiro · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No momento em que alcança o 2º nível, você aprendeu a usar a essência mágica da natureza para conjurar magias, de forma semelhante a um druida. Veja o capítulo 10 para as regras gerais de conjuração e o capítulo 11 para a lista de magias de patrulheiro.\n\n### Espaços de Magia\n\nA tabela do Patrulheiro mostra quantos espaços de magia você tem para conjurar as suas magias de 1º círculo ou superior. Para conjurar uma dessas magias, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\n\nPor exemplo, se você conhece a magia de 1º círculo amizade animal e tem um espaço de magia de 1º círculo e um de 2º círculo disponíveis, pode conjurar amizade animal usando qualquer um dos espaços.\n\n### Magias Conhecidas de 1º Círculo ou Superior\n\nVocê conhece duas magias de 1º círculo à sua escolha da lista de magias de patrulheiro.\n\nA coluna Magias Conhecidas da tabela do Patrulheiro mostra quando você aprende mais magias de patrulheiro à sua escolha. Cada uma dessas magias deve ser de um círculo para o qual você tenha espaços de magia. Por exemplo, quando você alcança o 5º nível nesta classe, pode aprender uma nova magia de 1º ou 2º círculo.\n\nAlém disso, quando você ganha um nível nesta classe, pode escolher uma das magias de patrulheiro que conhece e substituí-la por outra magia da lista de magias de patrulheiro, que também deve ser de um círculo para o qual você tenha espaços de magia.\n\n### Atributo de Conjuração\n\nSabedoria é o seu atributo de conjuração para as suas magias de patrulheiro, já que a sua magia se baseia na sua sintonia com a natureza. Você usa a sua Sabedoria sempre que uma magia se refere ao seu atributo de conjuração. Além disso, você usa o seu modificador de Sabedoria ao definir a CD de salvaguarda de uma magia de patrulheiro que conjurar e ao fazer uma jogada de ataque com ela.\n\n**CD da salvaguarda de magia** = 8 + o seu bônus de proficiência + o seu modificador de Sabedoria\n\n**Modificador de ataque de magia** = o seu bônus de proficiência + o seu modificador de Sabedoria"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "f3e638e1b1f2ce87"
+  },
+  {
+   "id": "srd51:feature/ranger-archetype",
+   "nome": "Conclave de Patrulheiro",
+   "nomeOriginal": "Ranger Archetype",
+   "classificacao": "Patrulheiro · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que se esforça para imitar: Caçador ou Mestre das Feras, ambos detalhados no fim da descrição da classe. A sua escolha lhe concede características no 3º nível e de novo no 7º, 11º e 15º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "b981c050f034f09c"
+  },
+  {
+   "id": "srd51:feature/hunters-prey",
+   "nome": "Presa do Caçador",
+   "nomeOriginal": "Hunter's Prey",
+   "classificacao": "Patrulheiro · Caçador · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você ganha uma das características a seguir à sua escolha.\n\n***Matador de Colossos.*** A sua tenacidade pode desgastar os inimigos mais poderosos. Quando você acerta uma criatura com um ataque com arma, ela sofre 1d8 de dano extra se estiver abaixo do seu máximo de pontos de vida. Você só pode causar esse dano extra uma vez por turno.\n\n***Matador de Gigantes.*** Quando uma criatura Grande ou maior a até 1,5 metro de você o acerta ou erra com um ataque, você pode usar a sua reação para atacar essa criatura imediatamente depois do ataque dela, desde que possa vê-la.\n\n***Destruidor de Hordas.*** Uma vez em cada um dos seus turnos em que faz um ataque com arma, você pode fazer outro ataque com a mesma arma contra uma criatura diferente que esteja a até 1,5 metro do alvo original e ao alcance da sua arma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 1,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/hunters-prey-colossus-slayer",
+       "srd51:feature/hunters-prey-giant-killer",
+       "srd51:feature/hunters-prey-horde-breaker"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "abace2a0646bb912"
+  },
+  {
+   "id": "srd51:feature/hunters-prey-colossus-slayer",
+   "nome": "Matador de Colossos",
+   "nomeOriginal": "Hunter's Prey: Colossus Slayer",
+   "classificacao": "Patrulheiro · Caçador",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você ganha uma das características a seguir à sua escolha.\n\n***Matador de Colossos.*** A sua tenacidade pode desgastar os inimigos mais poderosos. Quando você acerta uma criatura com um ataque com arma, ela sofre 1d8 de dano extra se estiver abaixo do seu máximo de pontos de vida. Você só pode causar esse dano extra uma vez por turno.\n\n***Matador de Gigantes.*** Quando uma criatura Grande ou maior a até 1,5 metro de você o acerta ou erra com um ataque, você pode usar a sua reação para atacar essa criatura imediatamente depois do ataque dela, desde que possa vê-la.\n\n***Destruidor de Hordas.*** Uma vez em cada um dos seus turnos em que faz um ataque com arma, você pode fazer outro ataque com a mesma arma contra uma criatura diferente que esteja a até 1,5 metro do alvo original e ao alcance da sua arma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "abace2a0646bb912"
+  },
+  {
+   "id": "srd51:feature/hunters-prey-giant-killer",
+   "nome": "Matador de Gigantes",
+   "nomeOriginal": "Hunter's Prey: Giant Killer",
+   "classificacao": "Patrulheiro · Caçador",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você ganha uma das características a seguir à sua escolha.\n\n***Matador de Colossos.*** A sua tenacidade pode desgastar os inimigos mais poderosos. Quando você acerta uma criatura com um ataque com arma, ela sofre 1d8 de dano extra se estiver abaixo do seu máximo de pontos de vida. Você só pode causar esse dano extra uma vez por turno.\n\n***Matador de Gigantes.*** Quando uma criatura Grande ou maior a até 1,5 metro de você o acerta ou erra com um ataque, você pode usar a sua reação para atacar essa criatura imediatamente depois do ataque dela, desde que possa vê-la.\n\n***Destruidor de Hordas.*** Uma vez em cada um dos seus turnos em que faz um ataque com arma, você pode fazer outro ataque com a mesma arma contra uma criatura diferente que esteja a até 1,5 metro do alvo original e ao alcance da sua arma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "abace2a0646bb912"
+  },
+  {
+   "id": "srd51:feature/hunters-prey-horde-breaker",
+   "nome": "Destruidor de Hordas",
+   "nomeOriginal": "Hunter's Prey: Horde Breaker",
+   "classificacao": "Patrulheiro · Caçador",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você ganha uma das características a seguir à sua escolha.\n\n***Matador de Colossos.*** A sua tenacidade pode desgastar os inimigos mais poderosos. Quando você acerta uma criatura com um ataque com arma, ela sofre 1d8 de dano extra se estiver abaixo do seu máximo de pontos de vida. Você só pode causar esse dano extra uma vez por turno.\n\n***Matador de Gigantes.*** Quando uma criatura Grande ou maior a até 1,5 metro de você o acerta ou erra com um ataque, você pode usar a sua reação para atacar essa criatura imediatamente depois do ataque dela, desde que possa vê-la.\n\n***Destruidor de Hordas.*** Uma vez em cada um dos seus turnos em que faz um ataque com arma, você pode fazer outro ataque com a mesma arma contra uma criatura diferente que esteja a até 1,5 metro do alvo original e ao alcance da sua arma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "abace2a0646bb912"
+  },
+  {
+   "id": "srd51:feature/primeval-awareness",
+   "nome": "Consciência Primitiva",
+   "nomeOriginal": "Primeval Awareness",
+   "classificacao": "Patrulheiro · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 3º nível, você pode usar a sua ação e gastar um espaço de magia de patrulheiro para concentrar a sua percepção na região ao seu redor. Por 1 minuto por círculo do espaço de magia gasto, você pode sentir se os tipos de criaturas a seguir estão presentes a até 1,6 quilômetro de você (ou a até 9,6 quilômetros se estiver no seu terreno favorito): aberrações, celestiais, dragões, elementais, feéricos, ínferos e mortos-vivos. Essa característica não revela a localização nem o número das criaturas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "bd82ac6afeea8248"
+  },
+  {
+   "id": "srd51:feature/ranger-ability-score-improvement-1",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Patrulheiro · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/ranger-extra-attack",
+   "nome": "Ataque Extra",
+   "nomeOriginal": "Extra Attack",
+   "classificacao": "Patrulheiro · Nível 5",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, você pode atacar duas vezes, em vez de uma, sempre que realizar a ação de Atacar no seu turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "12c0ef63ff563551"
+  },
+  {
+   "id": "srd51:feature/favored-enemy-2-types",
+   "nome": "Inimigo Favorito",
+   "nomeOriginal": "Favored Enemy (2 types)",
+   "classificacao": "Patrulheiro · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 1º nível, você tem experiência considerável em estudar, rastrear, caçar e até conversar com um certo tipo de inimigo.\n\nEscolha um tipo de inimigo favorito: aberrações, feras, celestiais, constructos, dragões, elementais, feéricos, ínferos, gigantes, monstruosidades, gosmas, plantas ou mortos-vivos. Como alternativa, você pode escolher duas raças de humanoides (como gnolls e orcs) como inimigos favoritos.\n\nVocê tem vantagem em testes de Sabedoria (Sobrevivência) para rastrear os seus inimigos favoritos, assim como em testes de Inteligência para se lembrar de informações sobre eles.\n\nQuando ganha essa característica, você também aprende um idioma à sua escolha falado pelos seus inimigos favoritos, se eles falarem algum.\n\nVocê escolhe um inimigo favorito adicional, com um idioma associado, no 6º e no 14º nível. Conforme sobe de nível, as suas escolhas devem refletir os tipos de monstros que você encontrou nas suas aventuras."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "759a4d7789042ac5"
+  },
+  {
+   "id": "srd51:feature/natural-explorer-2-terrain-types",
+   "nome": "Explorador Natural",
+   "nomeOriginal": "Natural Explorer (2 terrain types)",
+   "classificacao": "Patrulheiro · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você é particularmente familiarizado com um tipo de ambiente natural e é hábil em viajar e sobreviver nessas regiões. Escolha um tipo de terreno favorito: ártico, costa, deserto, floresta, pradaria, montanha ou pântano. Quando você faz um teste de Inteligência ou Sabedoria relacionado ao seu terreno favorito, o seu bônus de proficiência é dobrado se você usar uma perícia na qual tem proficiência.\n\nEnquanto viaja por uma hora ou mais no seu terreno favorito, você recebe os benefícios a seguir:\n\n* Terreno difícil não retarda a viagem do seu grupo.\n* O seu grupo não pode se perder, exceto por meios mágicos.\n* Mesmo quando está envolvido em outra atividade durante a viagem (como forragear, navegar ou rastrear), você permanece alerta ao perigo.\n* Se você viaja sozinho, pode se mover furtivamente em ritmo normal.\n* Quando forrageia, encontra o dobro de comida que normalmente encontraria.\n* Ao rastrear outras criaturas, você também descobre o número exato delas, os seus tamanhos e há quanto tempo passaram pela área.\n\nVocê escolhe tipos de terreno favorito adicionais no 6º e no 10º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "419058a0bfabed82"
+  },
+  {
+   "id": "srd51:feature/ranger-archetype-improvement-1",
+   "nome": "Traço do Arquétipo de Patrulheiro",
+   "nomeOriginal": "Ranger Archetype feature",
+   "classificacao": "Patrulheiro · Nível 7",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que se esforça para imitar: Caçador ou Mestre das Feras, ambos detalhados no fim da descrição da classe. A sua escolha lhe concede características no 3º nível e de novo no 7º, 11º e 15º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "b981c050f034f09c"
+  },
+  {
+   "id": "srd51:feature/defensive-tactics",
+   "nome": "Táticas Defensivas",
+   "nomeOriginal": "Defensive Tactics",
+   "classificacao": "Patrulheiro · Caçador · Nível 7",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 7º nível, você ganha uma das características a seguir à sua escolha.\n\n***Escapar da Horda.*** Ataques de oportunidade contra você são feitos com desvantagem.\n\n***Defesa contra Ataques Múltiplos.*** Quando uma criatura o acerta com um ataque, você recebe um bônus de +4 na CA contra todos os ataques seguintes feitos por essa criatura pelo resto do turno.\n\n***Vontade de Aço.*** Você tem vantagem em salvaguardas contra ficar amedrontado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 1,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/defensive-tactics-escape-the-horde",
+       "srd51:feature/defensive-tactics-multiattack-defense",
+       "srd51:feature/defensive-tactics-steel-will"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "579815e8549ce4fa"
+  },
+  {
+   "id": "srd51:feature/defensive-tactics-escape-the-horde",
+   "nome": "Escapar da Horda",
+   "nomeOriginal": "Defensive Tactics: Escape the Horde",
+   "classificacao": "Patrulheiro · Caçador",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 7º nível, você ganha uma das características a seguir à sua escolha.\n\n***Escapar da Horda.*** Ataques de oportunidade contra você são feitos com desvantagem.\n\n***Defesa contra Ataques Múltiplos.*** Quando uma criatura o acerta com um ataque, você recebe um bônus de +4 na CA contra todos os ataques seguintes feitos por essa criatura pelo resto do turno.\n\n***Vontade de Aço.*** Você tem vantagem em salvaguardas contra ficar amedrontado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "579815e8549ce4fa"
+  },
+  {
+   "id": "srd51:feature/defensive-tactics-multiattack-defense",
+   "nome": "Defesa contra Ataques Múltiplos",
+   "nomeOriginal": "Defensive Tactics: Multiattack Defense",
+   "classificacao": "Patrulheiro · Caçador",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 7º nível, você ganha uma das características a seguir à sua escolha.\n\n***Escapar da Horda.*** Ataques de oportunidade contra você são feitos com desvantagem.\n\n***Defesa contra Ataques Múltiplos.*** Quando uma criatura o acerta com um ataque, você recebe um bônus de +4 na CA contra todos os ataques seguintes feitos por essa criatura pelo resto do turno.\n\n***Vontade de Aço.*** Você tem vantagem em salvaguardas contra ficar amedrontado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "579815e8549ce4fa"
+  },
+  {
+   "id": "srd51:feature/defensive-tactics-steel-will",
+   "nome": "Vontade de Aço",
+   "nomeOriginal": "Defensive Tactics: Steel Will",
+   "classificacao": "Patrulheiro · Caçador",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 7º nível, você ganha uma das características a seguir à sua escolha.\n\n***Escapar da Horda.*** Ataques de oportunidade contra você são feitos com desvantagem.\n\n***Defesa contra Ataques Múltiplos.*** Quando uma criatura o acerta com um ataque, você recebe um bônus de +4 na CA contra todos os ataques seguintes feitos por essa criatura pelo resto do turno.\n\n***Vontade de Aço.*** Você tem vantagem em salvaguardas contra ficar amedrontado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "579815e8549ce4fa"
+  },
+  {
+   "id": "srd51:feature/ranger-ability-score-improvement-2",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Patrulheiro · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/ranger-lands-stride",
+   "nome": "Caminho da Floresta",
+   "nomeOriginal": "Land's Stride",
+   "classificacao": "Patrulheiro · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 6º nível, mover-se por terreno difícil não mágico não lhe custa movimento extra. Você também pode atravessar plantas não mágicas sem ser retardado por elas e sem sofrer dano delas se tiverem espinhos, farpas ou um perigo semelhante.\n\nAlém disso, você tem vantagem em salvaguardas contra plantas criadas ou manipuladas magicamente para impedir o movimento, como as criadas pela magia constrição."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "323616e3976dc351"
+  },
+  {
+   "id": "srd51:feature/natural-explorer-3-terrain-types",
+   "nome": "Explorador Natural",
+   "nomeOriginal": "Natural Explorer (3 terrain types)",
+   "classificacao": "Patrulheiro · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você é particularmente familiarizado com um tipo de ambiente natural e é hábil em viajar e sobreviver nessas regiões. Escolha um tipo de terreno favorito: ártico, costa, deserto, floresta, pradaria, montanha ou pântano. Quando você faz um teste de Inteligência ou Sabedoria relacionado ao seu terreno favorito, o seu bônus de proficiência é dobrado se você usar uma perícia na qual tem proficiência.\n\nEnquanto viaja por uma hora ou mais no seu terreno favorito, você recebe os benefícios a seguir:\n\n* Terreno difícil não retarda a viagem do seu grupo.\n* O seu grupo não pode se perder, exceto por meios mágicos.\n* Mesmo quando está envolvido em outra atividade durante a viagem (como forragear, navegar ou rastrear), você permanece alerta ao perigo.\n* Se você viaja sozinho, pode se mover furtivamente em ritmo normal.\n* Quando forrageia, encontra o dobro de comida que normalmente encontraria.\n* Ao rastrear outras criaturas, você também descobre o número exato delas, os seus tamanhos e há quanto tempo passaram pela área.\n\nVocê escolhe tipos de terreno favorito adicionais no 6º e no 10º nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "419058a0bfabed82"
+  },
+  {
+   "id": "srd51:feature/hide-in-plain-sight",
+   "nome": "Mimetismo",
+   "nomeOriginal": "Hide in Plain Sight",
+   "classificacao": "Patrulheiro · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 10º nível, você pode gastar 1 minuto criando uma camuflagem para si. Você deve ter acesso a lama fresca, terra, plantas, fuligem e outros materiais naturais com os quais criar a camuflagem.\n\nDepois de estar camuflado dessa forma, você pode tentar se esconder encostando-se em uma superfície sólida, como uma árvore ou parede, que seja pelo menos tão alta e larga quanto você. Você recebe um bônus de +10 em testes de Destreza (Furtividade) enquanto permanecer ali sem se mover ou realizar ações. Depois de se mover ou de realizar uma ação ou reação, você precisa se camuflar de novo para receber esse benefício."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "06fffa1bfc2c9abf"
+  },
+  {
+   "id": "srd51:feature/ranger-archetype-improvement-2",
+   "nome": "Traço do Arquétipo de Patrulheiro",
+   "nomeOriginal": "Ranger Archetype feature",
+   "classificacao": "Patrulheiro · Nível 11",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que se esforça para imitar: Caçador ou Mestre das Feras, ambos detalhados no fim da descrição da classe. A sua escolha lhe concede características no 3º nível e de novo no 7º, 11º e 15º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "b981c050f034f09c"
+  },
+  {
+   "id": "srd51:feature/multiattack",
+   "nome": "Ataque Múltiplo",
+   "nomeOriginal": "Multiattack",
+   "classificacao": "Patrulheiro · Caçador · Nível 11",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 11º nível, você ganha uma das características a seguir à sua escolha.\n\n***Saraivada.*** Você pode usar a sua ação para fazer um ataque à distância contra qualquer número de criaturas a até 3 metros de um ponto que você possa ver dentro do alcance da sua arma. Você deve ter munição para cada alvo, como de costume, e faz uma jogada de ataque separada para cada alvo.\n\n***Ataque Giratório.*** Você pode usar a sua ação para fazer um ataque corpo a corpo contra qualquer número de criaturas a até 1,5 metro de você, com uma jogada de ataque separada para cada alvo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 1,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/multiattack-volley",
+       "srd51:feature/multiattack-whirlwind-attack"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "f5d43ee47168b35e"
+  },
+  {
+   "id": "srd51:feature/multiattack-volley",
+   "nome": "Saraivada",
+   "nomeOriginal": "Multiattack: Volley",
+   "classificacao": "Patrulheiro · Caçador",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 11º nível, você ganha uma das características a seguir à sua escolha.\n\n***Saraivada.*** Você pode usar a sua ação para fazer um ataque à distância contra qualquer número de criaturas a até 3 metros de um ponto que você possa ver dentro do alcance da sua arma. Você deve ter munição para cada alvo, como de costume, e faz uma jogada de ataque separada para cada alvo.\n\n***Ataque Giratório.*** Você pode usar a sua ação para fazer um ataque corpo a corpo contra qualquer número de criaturas a até 1,5 metro de você, com uma jogada de ataque separada para cada alvo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "f5d43ee47168b35e"
+  },
+  {
+   "id": "srd51:feature/multiattack-whirlwind-attack",
+   "nome": "Ataque Giratório",
+   "nomeOriginal": "Multiattack: Whirlwind Attack",
+   "classificacao": "Patrulheiro · Caçador",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 11º nível, você ganha uma das características a seguir à sua escolha.\n\n***Saraivada.*** Você pode usar a sua ação para fazer um ataque à distância contra qualquer número de criaturas a até 3 metros de um ponto que você possa ver dentro do alcance da sua arma. Você deve ter munição para cada alvo, como de costume, e faz uma jogada de ataque separada para cada alvo.\n\n***Ataque Giratório.*** Você pode usar a sua ação para fazer um ataque corpo a corpo contra qualquer número de criaturas a até 1,5 metro de você, com uma jogada de ataque separada para cada alvo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "f5d43ee47168b35e"
+  },
+  {
+   "id": "srd51:feature/ranger-ability-score-improvement-3",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Patrulheiro · Nível 12",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/favored-enemy-3-enemies",
+   "nome": "Inimigo Favorito",
+   "nomeOriginal": "Favored Enemy (3 enemies)",
+   "classificacao": "Patrulheiro · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 1º nível, você tem experiência considerável em estudar, rastrear, caçar e até conversar com um certo tipo de inimigo.\n\nEscolha um tipo de inimigo favorito: aberrações, feras, celestiais, constructos, dragões, elementais, feéricos, ínferos, gigantes, monstruosidades, gosmas, plantas ou mortos-vivos. Como alternativa, você pode escolher duas raças de humanoides (como gnolls e orcs) como inimigos favoritos.\n\nVocê tem vantagem em testes de Sabedoria (Sobrevivência) para rastrear os seus inimigos favoritos, assim como em testes de Inteligência para se lembrar de informações sobre eles.\n\nQuando ganha essa característica, você também aprende um idioma à sua escolha falado pelos seus inimigos favoritos, se eles falarem algum.\n\nVocê escolhe um inimigo favorito adicional, com um idioma associado, no 6º e no 14º nível. Conforme sobe de nível, as suas escolhas devem refletir os tipos de monstros que você encontrou nas suas aventuras."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "759a4d7789042ac5"
+  },
+  {
+   "id": "srd51:feature/vanish",
+   "nome": "Desaparecer",
+   "nomeOriginal": "Vanish",
+   "classificacao": "Patrulheiro · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 14º nível, você pode usar a ação de Esconder-se como ação bônus no seu turno. Além disso, você não pode ser rastreado por meios não mágicos, a menos que escolha deixar uma trilha."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "d30ea0aaeee291fa"
+  },
+  {
+   "id": "srd51:feature/ranger-archetype-improvement-3",
+   "nome": "Traço do Arquétipo de Patrulheiro",
+   "nomeOriginal": "Ranger Archetype feature",
+   "classificacao": "Patrulheiro · Nível 15",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que se esforça para imitar: Caçador ou Mestre das Feras, ambos detalhados no fim da descrição da classe. A sua escolha lhe concede características no 3º nível e de novo no 7º, 11º e 15º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "b981c050f034f09c"
+  },
+  {
+   "id": "srd51:feature/superior-hunters-defense",
+   "nome": "Defesa de Caçador Superior",
+   "nomeOriginal": "Superior Hunter's Defense",
+   "classificacao": "Patrulheiro · Caçador · Nível 15",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 15º nível, você ganha uma das características a seguir à sua escolha.\n\n***Evasão.*** Quando você é alvo de um efeito, como o sopro flamejante de um dragão vermelho ou a magia relâmpago, que permite fazer uma salvaguarda de Destreza para sofrer só metade do dano, você não sofre nenhum dano se for bem-sucedido na salvaguarda, e sofre só metade do dano se falhar.\n\n***Resistir à Maré.*** Quando uma criatura hostil erra você com um ataque corpo a corpo, você pode usar a sua reação para forçar essa criatura a repetir o mesmo ataque contra outra criatura (que não seja ela mesma) à sua escolha.\n\n***Esquiva Sobrenatural.*** Quando um atacante que você pode ver o acerta com um ataque, você pode usar a sua reação para reduzir à metade o dano desse ataque contra você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 1,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/superior-hunters-defense-evasion",
+       "srd51:feature/superior-hunters-defense-stand-against-the-tide",
+       "srd51:feature/superior-hunters-defense-uncanny-dodge"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5e2b1901cae5f6e7"
+  },
+  {
+   "id": "srd51:feature/superior-hunters-defense-evasion",
+   "nome": "Evasão",
+   "nomeOriginal": "Superior Hunter's Defense: Evasion",
+   "classificacao": "Patrulheiro · Caçador",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 15º nível, você ganha uma das características a seguir à sua escolha.\n\n***Evasão.*** Quando você é alvo de um efeito, como o sopro flamejante de um dragão vermelho ou a magia relâmpago, que permite fazer uma salvaguarda de Destreza para sofrer só metade do dano, você não sofre nenhum dano se for bem-sucedido na salvaguarda, e sofre só metade do dano se falhar.\n\n***Resistir à Maré.*** Quando uma criatura hostil erra você com um ataque corpo a corpo, você pode usar a sua reação para forçar essa criatura a repetir o mesmo ataque contra outra criatura (que não seja ela mesma) à sua escolha.\n\n***Esquiva Sobrenatural.*** Quando um atacante que você pode ver o acerta com um ataque, você pode usar a sua reação para reduzir à metade o dano desse ataque contra você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "5e2b1901cae5f6e7"
+  },
+  {
+   "id": "srd51:feature/superior-hunters-defense-stand-against-the-tide",
+   "nome": "Resistir à Maré",
+   "nomeOriginal": "Superior Hunter's Defense: Stand Against the Tide",
+   "classificacao": "Patrulheiro · Caçador",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 15º nível, você ganha uma das características a seguir à sua escolha.\n\n***Evasão.*** Quando você é alvo de um efeito, como o sopro flamejante de um dragão vermelho ou a magia relâmpago, que permite fazer uma salvaguarda de Destreza para sofrer só metade do dano, você não sofre nenhum dano se for bem-sucedido na salvaguarda, e sofre só metade do dano se falhar.\n\n***Resistir à Maré.*** Quando uma criatura hostil erra você com um ataque corpo a corpo, você pode usar a sua reação para forçar essa criatura a repetir o mesmo ataque contra outra criatura (que não seja ela mesma) à sua escolha.\n\n***Esquiva Sobrenatural.*** Quando um atacante que você pode ver o acerta com um ataque, você pode usar a sua reação para reduzir à metade o dano desse ataque contra você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "5e2b1901cae5f6e7"
+  },
+  {
+   "id": "srd51:feature/superior-hunters-defense-uncanny-dodge",
+   "nome": "Esquiva Sobrenatural",
+   "nomeOriginal": "Superior Hunter's Defense: Uncanny Dodge",
+   "classificacao": "Patrulheiro · Caçador",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 15º nível, você ganha uma das características a seguir à sua escolha.\n\n***Evasão.*** Quando você é alvo de um efeito, como o sopro flamejante de um dragão vermelho ou a magia relâmpago, que permite fazer uma salvaguarda de Destreza para sofrer só metade do dano, você não sofre nenhum dano se for bem-sucedido na salvaguarda, e sofre só metade do dano se falhar.\n\n***Resistir à Maré.*** Quando uma criatura hostil erra você com um ataque corpo a corpo, você pode usar a sua reação para forçar essa criatura a repetir o mesmo ataque contra outra criatura (que não seja ela mesma) à sua escolha.\n\n***Esquiva Sobrenatural.*** Quando um atacante que você pode ver o acerta com um ataque, você pode usar a sua reação para reduzir à metade o dano desse ataque contra você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "5e2b1901cae5f6e7"
+  },
+  {
+   "id": "srd51:feature/ranger-ability-score-improvement-4",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Patrulheiro · Nível 16",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/feral-senses",
+   "nome": "Sentidos Selvagens",
+   "nomeOriginal": "Feral Senses",
+   "classificacao": "Patrulheiro · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 18º nível, você ganha sentidos sobrenaturais que o ajudam a combater criaturas que não pode ver. Quando você ataca uma criatura que não pode ver, a sua incapacidade de vê-la não impõe desvantagem nas suas jogadas de ataque contra ela.\n\nVocê também sabe a localização de qualquer criatura invisível a até 9 metros de você, desde que a criatura não esteja escondida de você e você não esteja cego ou surdo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "a3410b7f15390857"
+  },
+  {
+   "id": "srd51:feature/ranger-ability-score-improvement-5",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Patrulheiro · Nível 19",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/foe-slayer",
+   "nome": "Matador de Inimigos",
+   "nomeOriginal": "Foe Slayer",
+   "classificacao": "Patrulheiro · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 20º nível, você se torna um caçador incomparável dos seus inimigos. Uma vez em cada um dos seus turnos, você pode somar o seu modificador de Sabedoria à jogada de ataque ou à jogada de dano de um ataque que fizer contra um dos seus inimigos favoritos. Você pode escolher usar essa característica antes ou depois da rolagem, mas antes de quaisquer efeitos da rolagem serem aplicados."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "7beeee8a50373b7e"
+  },
+  {
+   "id": "srd51:feature/rogue-expertise-1",
+   "nome": "Aptidão",
+   "nomeOriginal": "Expertise",
+   "classificacao": "Ladino · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, escolha duas das suas proficiências em perícias. O seu bônus de proficiência é dobrado em qualquer teste de atributo que usar uma das proficiências escolhidas.\n\nNo 10º nível, você pode escolher outras duas proficiências em perícias para receber esse benefício."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "expertise",
+      "choose": 2,
+      "grants": "expertise",
+      "from": [
+       "acrobatics",
+       "animal-handling",
+       "arcana",
+       "athletics",
+       "deception",
+       "history",
+       "insight",
+       "intimidation",
+       "investigation",
+       "medicine",
+       "nature",
+       "perception",
+       "performance",
+       "persuasion",
+       "religion",
+       "sleight-of-hand",
+       "stealth",
+       "survival",
+       "thieves-tools"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5ce3f58c9c1e68f8"
+  },
+  {
+   "id": "srd51:feature/sneak-attack",
+   "nome": "Ataque Furtivo",
+   "nomeOriginal": "Sneak Attack",
+   "classificacao": "Ladino · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 1º nível, você sabe golpear de forma sutil e explorar a distração de um inimigo. Uma vez por turno, você pode causar 1d6 de dano extra a uma criatura que acertar com um ataque se tiver vantagem na jogada de ataque. O ataque deve usar uma arma de acuidade ou à distância.\n\nVocê não precisa de vantagem na jogada de ataque se outro inimigo do alvo estiver a até 1,5 metro dele, esse inimigo não estiver incapacitado e você não tiver desvantagem na jogada de ataque.\n\nA quantidade de dano extra aumenta conforme você sobe de nível nesta classe, como mostra a coluna Ataque Furtivo da tabela do Ladino."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "1c8e695c8668d4ee"
+  },
+  {
+   "id": "srd51:feature/thieves-cant",
+   "nome": "Gíria de Ladrão",
+   "nomeOriginal": "Thieves' Cant",
+   "classificacao": "Ladino · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Durante o seu treinamento de ladino, você aprendeu a gíria de ladrão, uma mistura secreta de dialeto, jargão e código que permite esconder mensagens em conversas aparentemente normais. Só outra criatura que conheça a gíria de ladrão entende essas mensagens. Leva quatro vezes mais tempo para transmitir uma mensagem assim do que para dizer a mesma ideia de forma direta.\n\nAlém disso, você entende um conjunto de sinais e símbolos secretos usados para transmitir mensagens curtas e simples, como se uma área é perigosa ou território de uma guilda de ladrões, se há saque por perto, ou se as pessoas de uma região são vítimas fáceis ou oferecerão abrigo seguro para ladrões em fuga."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "0e388383333efe4d"
+  },
+  {
+   "id": "srd51:feature/cunning-action",
+   "nome": "Ação Ardilosa",
+   "nomeOriginal": "Cunning Action",
+   "classificacao": "Ladino · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, o seu raciocínio rápido e a sua agilidade permitem que você se mova e aja depressa. Você pode realizar uma ação bônus em cada um dos seus turnos em combate. Essa ação só pode ser usada para realizar a ação de Correr, Desengajar ou Esconder-se."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "b0cdeaa6e6a5dc06"
+  },
+  {
+   "id": "srd51:feature/roguish-archetype",
+   "nome": "Arquétipo de Ladino",
+   "nomeOriginal": "Roguish Archetype",
+   "classificacao": "Ladino · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que imita no exercício das suas habilidades de ladino: Ladrão, Assassino ou Trapaceiro Arcano, todos detalhados no fim da descrição da classe. A sua escolha de arquétipo lhe concede características no 3º nível e depois de novo no 9º, 13º e 17º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "0e57e91e7737f56a"
+  },
+  {
+   "id": "srd51:feature/fast-hands",
+   "nome": "Mãos Rápidas",
+   "nomeOriginal": "Fast Hands",
+   "classificacao": "Ladino · Ladrão · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 3º nível, você pode usar a ação bônus concedida pela sua Ação Ardilosa para fazer um teste de Destreza (Prestidigitação), usar as suas ferramentas de ladrão para desarmar uma armadilha ou abrir uma fechadura, ou realizar a ação de Usar um Objeto."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "7ef091ac210dfd78"
+  },
+  {
+   "id": "srd51:feature/second-story-work",
+   "nome": "Andarilho de Telhados",
+   "nomeOriginal": "Second-Story Work",
+   "classificacao": "Ladino · Ladrão · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você escolhe este arquétipo, no 3º nível, você ganha a capacidade de escalar mais rápido que o normal; escalar não lhe custa mais movimento extra.\n\nAlém disso, quando você faz um salto com corrida, a distância que percorre aumenta em 0,3 metro por ponto do seu modificador de Destreza."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "movement",
+      "mode": "climb",
+      "feet": "walk"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "4c670db1e5d1ab15"
+  },
+  {
+   "id": "srd51:feature/rogue-ability-score-improvement-1",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Ladino · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/uncanny-dodge",
+   "nome": "Esquiva Sobrenatural",
+   "nomeOriginal": "Uncanny Dodge",
+   "classificacao": "Ladino · Nível 5",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 5º nível, quando um atacante que você pode ver o acerta com um ataque, você pode usar a sua reação para reduzir à metade o dano desse ataque contra você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "9e89eb33f29c1329"
+  },
+  {
+   "id": "srd51:feature/rogue-expertise-2",
+   "nome": "Aptidão",
+   "nomeOriginal": "Expertise",
+   "classificacao": "Ladino · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, escolha duas das suas proficiências em perícias. O seu bônus de proficiência é dobrado em qualquer teste de atributo que usar uma das proficiências escolhidas.\n\nNo 10º nível, você pode escolher outras duas proficiências em perícias para receber esse benefício."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "expertise",
+      "choose": 2,
+      "grants": "expertise",
+      "from": [
+       "acrobatics",
+       "animal-handling",
+       "arcana",
+       "athletics",
+       "deception",
+       "history",
+       "insight",
+       "intimidation",
+       "investigation",
+       "medicine",
+       "nature",
+       "perception",
+       "performance",
+       "persuasion",
+       "religion",
+       "sleight-of-hand",
+       "stealth",
+       "survival",
+       "thieves-tools"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5ce3f58c9c1e68f8"
+  },
+  {
+   "id": "srd51:feature/rogue-evasion",
+   "nome": "Evasão",
+   "nomeOriginal": "Evasion",
+   "classificacao": "Ladino · Nível 7",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 7º nível, a sua agilidade instintiva permite que você se esquive de certos efeitos de área, como o sopro de relâmpago de um dragão azul ou a magia bola de fogo. Quando você é alvo de um efeito que permite fazer uma salvaguarda de Destreza para sofrer só metade do dano, você não sofre nenhum dano se for bem-sucedido na salvaguarda, e sofre só metade do dano se falhar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "ad2ab66683906b2e"
+  },
+  {
+   "id": "srd51:feature/rogue-ability-score-improvement-2",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Ladino · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/roguish-archetype-improvement-1",
+   "nome": "Traço do Arquétipo de Ladino",
+   "nomeOriginal": "Roguish Archetype feature",
+   "classificacao": "Ladino · Nível 9",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que imita no exercício das suas habilidades de ladino: Ladrão, Assassino ou Trapaceiro Arcano, todos detalhados no fim da descrição da classe. A sua escolha de arquétipo lhe concede características no 3º nível e depois de novo no 9º, 13º e 17º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "0e57e91e7737f56a"
+  },
+  {
+   "id": "srd51:feature/supreme-sneak",
+   "nome": "Furtividade Suprema",
+   "nomeOriginal": "Supreme Sneak",
+   "classificacao": "Ladino · Ladrão · Nível 9",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 9º nível, você tem vantagem em um teste de Destreza (Furtividade) se não se mover mais que metade do seu deslocamento no mesmo turno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "e5d92be289fff50c"
+  },
+  {
+   "id": "srd51:feature/rogue-ability-score-improvement-3",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Ladino · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/reliable-talent",
+   "nome": "Talento Confiável",
+   "nomeOriginal": "Reliable Talent",
+   "classificacao": "Ladino · Nível 11",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 11º nível, você refinou as perícias escolhidas até quase a perfeição. Sempre que fizer um teste de atributo que permita somar o seu bônus de proficiência, você pode tratar um resultado de 9 ou menos no d20 como 10."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "d20Floor",
+      "value": 10,
+      "on": "proficientSkills"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b0a83c2d602332cd"
+  },
+  {
+   "id": "srd51:feature/rogue-ability-score-improvement-4",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Ladino · Nível 12",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/roguish-archetype-improvement-2",
+   "nome": "Traço do Arquétipo de Ladino",
+   "nomeOriginal": "Roguish Archetype feature",
+   "classificacao": "Ladino · Nível 13",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que imita no exercício das suas habilidades de ladino: Ladrão, Assassino ou Trapaceiro Arcano, todos detalhados no fim da descrição da classe. A sua escolha de arquétipo lhe concede características no 3º nível e depois de novo no 9º, 13º e 17º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "0e57e91e7737f56a"
+  },
+  {
+   "id": "srd51:feature/use-magic-device",
+   "nome": "Usar Instrumento Mágico",
+   "nomeOriginal": "Use Magic Device",
+   "classificacao": "Ladino · Ladrão · Nível 13",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 13º nível, você aprendeu o suficiente sobre o funcionamento da magia para improvisar o uso de itens mesmo quando eles não foram feitos para você. Você ignora todos os requisitos de classe, raça e nível para o uso de itens mágicos."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c74dd42043c145ac"
+  },
+  {
+   "id": "srd51:feature/blindsense",
+   "nome": "Sentido Cego",
+   "nomeOriginal": "Blindsense",
+   "classificacao": "Ladino · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 14º nível, se você consegue ouvir, está ciente da localização de qualquer criatura escondida ou invisível a até 3 metros de você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "sense",
+      "sense": "blindsight",
+      "range": 10
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "f0182bdbf25eb3e9"
+  },
+  {
+   "id": "srd51:feature/slippery-mind",
+   "nome": "Mente Escorregadia",
+   "nomeOriginal": "Slippery Mind",
+   "classificacao": "Ladino · Nível 15",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 15º nível, você adquiriu maior força mental. Você ganha proficiência em salvaguardas de Sabedoria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "proficiency",
+      "category": "save",
+      "target": "wis"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "1f6e9a16f0b845aa"
+  },
+  {
+   "id": "srd51:feature/rogue-ability-score-improvement-5",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Ladino · Nível 16",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/roguish-archetype-improvement-3",
+   "nome": "Traço do Arquétipo de Ladino",
+   "nomeOriginal": "Roguish Archetype feature",
+   "classificacao": "Ladino · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você escolhe um arquétipo que imita no exercício das suas habilidades de ladino: Ladrão, Assassino ou Trapaceiro Arcano, todos detalhados no fim da descrição da classe. A sua escolha de arquétipo lhe concede características no 3º nível e depois de novo no 9º, 13º e 17º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "0e57e91e7737f56a"
+  },
+  {
+   "id": "srd51:feature/thiefs-reflexes",
+   "nome": "Reflexos de Ladrão",
+   "nomeOriginal": "Thief's Reflexes",
+   "classificacao": "Ladino · Ladrão · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 17º nível, torna-se hábil em preparar emboscadas e escapar rapidamente do perigo. Você pode realizar dois turnos durante a primeira rodada de qualquer combate. Você faz o primeiro turno na sua iniciativa normal e o segundo turno na sua iniciativa menos 10. Você não pode usar essa característica quando estiver surpreendido."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "33cd3e482ec2e9e6"
+  },
+  {
+   "id": "srd51:feature/elusive",
+   "nome": "Elusivo",
+   "nomeOriginal": "Elusive",
+   "classificacao": "Ladino · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 18º nível, você é tão evasivo que os atacantes raramente levam vantagem sobre você. Nenhuma jogada de ataque tem vantagem contra você enquanto você não estiver incapacitado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "db6658cb03461897"
+  },
+  {
+   "id": "srd51:feature/rogue-ability-score-improvement-6",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Ladino · Nível 19",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/stroke-of-luck",
+   "nome": "Golpe de Sorte",
+   "nomeOriginal": "Stroke of Luck",
+   "classificacao": "Ladino · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 20º nível, você tem um talento sobrenatural para ter sucesso quando precisa. Se o seu ataque errar um alvo ao alcance, você pode transformar o erro em um acerto. Como alternativa, se você falhar em um teste de atributo, pode tratar a rolagem do d20 como um 20.\n\nDepois de usar essa característica, você não pode usá-la de novo até terminar um descanso curto ou longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "short"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "f2ca5ecd7de7503b"
+  },
+  {
+   "id": "srd51:feature/spellcasting-sorcerer",
+   "nome": "Conjuração",
+   "nomeOriginal": "Spellcasting: Sorcerer",
+   "classificacao": "Feiticeiro · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Um evento no seu passado, ou na vida de um pai ou ancestral, deixou uma marca indelével em você, infundindo-o com magia arcana. Essa fonte de magia, qualquer que seja a sua origem, alimenta as suas magias.\n\n### Truques\n\nNo 1º nível, você conhece quatro truques à sua escolha da lista de magias de feiticeiro. Você aprende truques de feiticeiro adicionais à sua escolha em níveis mais altos, como mostra a coluna Truques Conhecidos da tabela do Feiticeiro.\n\n### Espaços de Magia\n\nA tabela do Feiticeiro mostra quantos espaços de magia você tem para conjurar as suas magias de 1º círculo ou superior. Para conjurar uma dessas magias de feiticeiro, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\n\nPor exemplo, se você conhece a magia de 1º círculo mãos flamejantes e tem um espaço de magia de 1º círculo e um de 2º círculo disponíveis, pode conjurar mãos flamejantes usando qualquer um dos espaços.\n\n### Magias Conhecidas de 1º Círculo ou Superior\n\nVocê conhece duas magias de 1º círculo à sua escolha da lista de magias de feiticeiro.\n\nA coluna Magias Conhecidas da tabela do Feiticeiro mostra quando você aprende mais magias de feiticeiro à sua escolha. Cada uma dessas magias deve ser de um círculo para o qual você tenha espaços de magia. Por exemplo, quando você alcança o 3º nível nesta classe, pode aprender uma nova magia de 1º ou 2º círculo.\n\nAlém disso, quando você ganha um nível nesta classe, pode escolher uma das magias de feiticeiro que conhece e substituí-la por outra magia da lista de magias de feiticeiro, que também deve ser de um círculo para o qual você tenha espaços de magia.\n\n### Atributo de Conjuração\n\nCarisma é o seu atributo de conjuração para as suas magias de feiticeiro, já que o poder da sua magia depende da sua capacidade de projetar a sua vontade no mundo. Você usa o seu Carisma sempre que uma magia se refere ao seu atributo de conjuração. Além disso, você usa o seu modificador de Carisma ao definir a CD de salvaguarda de uma magia de feiticeiro que conjurar e ao fazer uma jogada de ataque com ela.\n\n**CD da salvaguarda de magia** = 8 + o seu bônus de proficiência + o seu modificador de Carisma\n\n**Modificador de ataque de magia** = o seu bônus de proficiência + o seu modificador de Carisma\n\n### Foco de Conjuração\n\nVocê pode usar um foco arcano como foco de conjuração para as suas magias de feiticeiro."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "1bdd29323daca290"
+  },
+  {
+   "id": "srd51:feature/sorcerous-origin",
+   "nome": "Origem de Feitiçaria",
+   "nomeOriginal": "Sorcerous Origin",
+   "classificacao": "Feiticeiro · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha uma origem de feitiçaria, que descreve a fonte do seu poder mágico inato: Linhagem Dracônica ou Magia Selvagem, ambas detalhadas no fim da descrição da classe.\n\nA sua escolha lhe concede características quando você a faz, no 1º nível, e de novo no 6º, 14º e 18º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c66a3158e9d13cb2"
+  },
+  {
+   "id": "srd51:feature/dragon-ancestor",
+   "nome": "Ancestral Dracônico",
+   "nomeOriginal": "Dragon Ancestor",
+   "classificacao": "Feiticeiro · Linhagem Dracônica · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 1º nível, você escolhe um tipo de dragão como seu ancestral. O tipo de dano associado a cada dragão é usado pelas características que você ganha mais tarde.\n\n### Ancestralidade Dracônica (tabela)\n| Dragão | Tipo de Dano |\n| --- | --- |\n| Negro | Ácido |\n| Azul | Elétrico |\n| Latão | Ígneo |\n| Bronze | Elétrico |\n| Cobre | Ácido |\n| Ouro | Ígneo |\n| Verde | Venenoso |\n| Vermelho | Ígneo |\n| Prata | Gélido |\n| Branco | Gélido |\n\nVocê pode falar, ler e escrever Dracônico. Além disso, sempre que faz um teste de Carisma ao interagir com dragões, o seu bônus de proficiência é dobrado se ele se aplicar ao teste."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 1,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/dragon-ancestor-black---acid-damage",
+       "srd51:feature/dragon-ancestor-blue---lightning-damage",
+       "srd51:feature/dragon-ancestor-brass---fire-damage",
+       "srd51:feature/dragon-ancestor-bronze---lightning-damage",
+       "srd51:feature/dragon-ancestor-copper---acid-damage",
+       "srd51:feature/dragon-ancestor-gold---fire-damage",
+       "srd51:feature/dragon-ancestor-green---poison-damage",
+       "srd51:feature/dragon-ancestor-red---fire-damage",
+       "srd51:feature/dragon-ancestor-silver---cold-damage",
+       "srd51:feature/dragon-ancestor-white---cold-damage"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "140fa8916782df05"
+  },
+  {
+   "id": "srd51:feature/dragon-ancestor-black---acid-damage",
+   "nome": "Negro · Ácido",
+   "nomeOriginal": "Dragon Ancestor: Black - Acid Damage",
+   "classificacao": "Feiticeiro · Linhagem Dracônica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ancestral dracônico negro. O dano associado à sua linhagem é ácido. Esse tipo é usado pelas características da sua linhagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "02c12e778ddcc2df"
+  },
+  {
+   "id": "srd51:feature/dragon-ancestor-blue---lightning-damage",
+   "nome": "Azul · Elétrico",
+   "nomeOriginal": "Dragon Ancestor: Blue - Lightning Damage",
+   "classificacao": "Feiticeiro · Linhagem Dracônica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ancestral dracônico azul. O dano associado à sua linhagem é elétrico. Esse tipo é usado pelas características da sua linhagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "4ed55ab3d58e2a0f"
+  },
+  {
+   "id": "srd51:feature/dragon-ancestor-brass---fire-damage",
+   "nome": "Latão · Ígneo",
+   "nomeOriginal": "Dragon Ancestor: Brass - Fire Damage",
+   "classificacao": "Feiticeiro · Linhagem Dracônica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ancestral dracônico latão. O dano associado à sua linhagem é ígneo. Esse tipo é usado pelas características da sua linhagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "b6c1faed59296a4d"
+  },
+  {
+   "id": "srd51:feature/dragon-ancestor-bronze---lightning-damage",
+   "nome": "Bronze · Elétrico",
+   "nomeOriginal": "Dragon Ancestor: Bronze - Lightning Damage",
+   "classificacao": "Feiticeiro · Linhagem Dracônica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ancestral dracônico bronze. O dano associado à sua linhagem é elétrico. Esse tipo é usado pelas características da sua linhagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "6df89c7970453e97"
+  }
+ ]
+}

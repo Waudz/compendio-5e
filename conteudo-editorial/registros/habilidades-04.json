@@ -1,0 +1,2058 @@
+{
+ "categoria": "habilidades",
+ "commit": "8c58fcc",
+ "lote": 4,
+ "registros": [
+  {
+   "id": "srd51:feature/dragon-ancestor-copper---acid-damage",
+   "nome": "Cobre · Ácido",
+   "nomeOriginal": "Dragon Ancestor: Copper - Acid Damage",
+   "classificacao": "Feiticeiro · Linhagem Dracônica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ancestral dracônico cobre. O dano associado à sua linhagem é ácido. Esse tipo é usado pelas características da sua linhagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "d80030fb7a039b6f"
+  },
+  {
+   "id": "srd51:feature/dragon-ancestor-gold---fire-damage",
+   "nome": "Ouro · Ígneo",
+   "nomeOriginal": "Dragon Ancestor: Gold - Fire Damage",
+   "classificacao": "Feiticeiro · Linhagem Dracônica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ancestral dracônico ouro. O dano associado à sua linhagem é ígneo. Esse tipo é usado pelas características da sua linhagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "6a0f65b33e2375df"
+  },
+  {
+   "id": "srd51:feature/dragon-ancestor-green---poison-damage",
+   "nome": "Verde · Venenoso",
+   "nomeOriginal": "Dragon Ancestor: Green - Poison Damage",
+   "classificacao": "Feiticeiro · Linhagem Dracônica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ancestral dracônico verde. O dano associado à sua linhagem é venenoso. Esse tipo é usado pelas características da sua linhagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "4a3a273f6b8de623"
+  },
+  {
+   "id": "srd51:feature/dragon-ancestor-red---fire-damage",
+   "nome": "Vermelho · Ígneo",
+   "nomeOriginal": "Dragon Ancestor: Red - Fire Damage",
+   "classificacao": "Feiticeiro · Linhagem Dracônica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ancestral dracônico vermelho. O dano associado à sua linhagem é ígneo. Esse tipo é usado pelas características da sua linhagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "8aca29fea3d083b2"
+  },
+  {
+   "id": "srd51:feature/dragon-ancestor-silver---cold-damage",
+   "nome": "Prata · Gélido",
+   "nomeOriginal": "Dragon Ancestor: Silver - Cold Damage",
+   "classificacao": "Feiticeiro · Linhagem Dracônica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ancestral dracônico prata. O dano associado à sua linhagem é gélido. Esse tipo é usado pelas características da sua linhagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "45ea61b0d9430d10"
+  },
+  {
+   "id": "srd51:feature/dragon-ancestor-white---cold-damage",
+   "nome": "Branco · Gélido",
+   "nomeOriginal": "Dragon Ancestor: White - Cold Damage",
+   "classificacao": "Feiticeiro · Linhagem Dracônica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ancestral dracônico branco. O dano associado à sua linhagem é gélido. Esse tipo é usado pelas características da sua linhagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "f783336de473d115"
+  },
+  {
+   "id": "srd51:feature/draconic-resilience",
+   "nome": "Resiliência Dracônica",
+   "nomeOriginal": "Draconic Resilience",
+   "classificacao": "Feiticeiro · Linhagem Dracônica · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Conforme a magia flui pelo seu corpo, ela faz traços físicos dos seus ancestrais dracônicos emergirem. No 1º nível, o seu máximo de pontos de vida aumenta em 1 e aumenta em 1 de novo sempre que você ganha um nível nesta classe.\n\nAlém disso, partes da sua pele ficam cobertas por um fino brilho de escamas de dragão. Quando você não estiver usando armadura, a sua CA é igual a 13 + o seu modificador de Destreza."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "unarmoredDefense",
+      "base": 13,
+      "add": [],
+      "shield": true
+     },
+     {
+      "type": "modifier",
+      "target": "hpPerLevel",
+      "value": 1
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "3fc4eb07fe11986f"
+  },
+  {
+   "id": "srd51:feature/font-of-magic",
+   "nome": "Fonte de Magia",
+   "nomeOriginal": "Font of Magic",
+   "classificacao": "Feiticeiro · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você acessa uma fonte profunda de magia dentro de si. Essa fonte é representada por pontos de feitiçaria, que permitem criar uma variedade de efeitos mágicos.\n\n### Pontos de Feitiçaria\n\nVocê tem 2 pontos de feitiçaria e ganha mais conforme alcança níveis mais altos, como mostra a coluna Pontos de Feitiçaria da tabela do Feiticeiro. Você nunca pode ter mais pontos de feitiçaria do que o mostrado na tabela para o seu nível. Você recupera todos os pontos de feitiçaria gastos quando termina um descanso longo.\n\n### Conjuração Flexível\n\nVocê pode usar os seus pontos de feitiçaria para ganhar espaços de magia adicionais, ou sacrificar espaços de magia para ganhar pontos de feitiçaria adicionais. Você aprende outras maneiras de usar os seus pontos de feitiçaria conforme alcança níveis mais altos.\n\n***Criando Espaços de Magia.*** Você pode transformar pontos de feitiçaria não gastos em um espaço de magia como ação bônus no seu turno. A tabela Criando Espaços de Magia mostra o custo de criar um espaço de magia de determinado círculo. Você não pode criar espaços de magia de círculo acima do 5º.\n\nQualquer espaço de magia que você criar com essa característica desaparece quando você termina um descanso longo.\n\n### Criando Espaços de Magia (tabela)\n| Círculo do Espaço de Magia | Custo em Pontos de Feitiçaria |\n| --- | --- |\n| 1º | 2 |\n| 2º | 3 |\n| 3º | 5 |\n| 4º | 6 |\n| 5º | 7 |\n\n***Convertendo um Espaço de Magia em Pontos de Feitiçaria.*** Com uma ação bônus no seu turno, você pode gastar um espaço de magia e ganhar um número de pontos de feitiçaria igual ao círculo do espaço."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "499591daeb0a0fde"
+  },
+  {
+   "id": "srd51:feature/flexible-casting-creating-spell-slots",
+   "nome": "Criando Espaços de Magia (tabela)",
+   "nomeOriginal": "Flexible Casting: Creating Spell Slots",
+   "classificacao": "Feiticeiro · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você acessa uma fonte profunda de magia dentro de si. Essa fonte é representada por pontos de feitiçaria, que permitem criar uma variedade de efeitos mágicos.\n\n### Pontos de Feitiçaria\n\nVocê tem 2 pontos de feitiçaria e ganha mais conforme alcança níveis mais altos, como mostra a coluna Pontos de Feitiçaria da tabela do Feiticeiro. Você nunca pode ter mais pontos de feitiçaria do que o mostrado na tabela para o seu nível. Você recupera todos os pontos de feitiçaria gastos quando termina um descanso longo.\n\n### Conjuração Flexível\n\nVocê pode usar os seus pontos de feitiçaria para ganhar espaços de magia adicionais, ou sacrificar espaços de magia para ganhar pontos de feitiçaria adicionais. Você aprende outras maneiras de usar os seus pontos de feitiçaria conforme alcança níveis mais altos.\n\n***Criando Espaços de Magia.*** Você pode transformar pontos de feitiçaria não gastos em um espaço de magia como ação bônus no seu turno. A tabela Criando Espaços de Magia mostra o custo de criar um espaço de magia de determinado círculo. Você não pode criar espaços de magia de círculo acima do 5º.\n\nQualquer espaço de magia que você criar com essa característica desaparece quando você termina um descanso longo.\n\n### Criando Espaços de Magia (tabela)\n| Círculo do Espaço de Magia | Custo em Pontos de Feitiçaria |\n| --- | --- |\n| 1º | 2 |\n| 2º | 3 |\n| 3º | 5 |\n| 4º | 6 |\n| 5º | 7 |\n\n***Convertendo um Espaço de Magia em Pontos de Feitiçaria.*** Com uma ação bônus no seu turno, você pode gastar um espaço de magia e ganhar um número de pontos de feitiçaria igual ao círculo do espaço."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "499591daeb0a0fde"
+  },
+  {
+   "id": "srd51:feature/flexible-casting-converting-spell-slot",
+   "nome": "Conversão de Espaços em Pontos de Feitiçaria",
+   "nomeOriginal": "Flexible Casting: Converting Spell Slot",
+   "classificacao": "Feiticeiro · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 2º nível, você acessa uma fonte profunda de magia dentro de si. Essa fonte é representada por pontos de feitiçaria, que permitem criar uma variedade de efeitos mágicos.\n\n### Pontos de Feitiçaria\n\nVocê tem 2 pontos de feitiçaria e ganha mais conforme alcança níveis mais altos, como mostra a coluna Pontos de Feitiçaria da tabela do Feiticeiro. Você nunca pode ter mais pontos de feitiçaria do que o mostrado na tabela para o seu nível. Você recupera todos os pontos de feitiçaria gastos quando termina um descanso longo.\n\n### Conjuração Flexível\n\nVocê pode usar os seus pontos de feitiçaria para ganhar espaços de magia adicionais, ou sacrificar espaços de magia para ganhar pontos de feitiçaria adicionais. Você aprende outras maneiras de usar os seus pontos de feitiçaria conforme alcança níveis mais altos.\n\n***Criando Espaços de Magia.*** Você pode transformar pontos de feitiçaria não gastos em um espaço de magia como ação bônus no seu turno. A tabela Criando Espaços de Magia mostra o custo de criar um espaço de magia de determinado círculo. Você não pode criar espaços de magia de círculo acima do 5º.\n\nQualquer espaço de magia que você criar com essa característica desaparece quando você termina um descanso longo.\n\n### Criando Espaços de Magia (tabela)\n| Círculo do Espaço de Magia | Custo em Pontos de Feitiçaria |\n| --- | --- |\n| 1º | 2 |\n| 2º | 3 |\n| 3º | 5 |\n| 4º | 6 |\n| 5º | 7 |\n\n***Convertendo um Espaço de Magia em Pontos de Feitiçaria.*** Com uma ação bônus no seu turno, você pode gastar um espaço de magia e ganhar um número de pontos de feitiçaria igual ao círculo do espaço."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "499591daeb0a0fde"
+  },
+  {
+   "id": "srd51:feature/metamagic-1",
+   "nome": "Metamágica",
+   "nomeOriginal": "Metamagic",
+   "classificacao": "Feiticeiro · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você ganha a capacidade de torcer as suas magias para atender às suas necessidades. Você ganha duas das opções de Metamagia a seguir à sua escolha. Você ganha outra no 10º e no 17º nível.\n\nVocê só pode usar uma opção de Metamagia em uma magia quando a conjura, a menos que se indique o contrário.\n\n### Magia Cuidadosa\n\nQuando você conjura uma magia que força outras criaturas a fazer uma salvaguarda, pode proteger algumas dessas criaturas da força total da magia. Para isso, gasta 1 ponto de feitiçaria e escolhe um número dessas criaturas até o seu modificador de Carisma (no mínimo uma criatura). Uma criatura escolhida é automaticamente bem-sucedida na salvaguarda contra a magia.\n\n### Magia Distante\n\nQuando você conjura uma magia com alcance de 1,5 metro ou mais, pode gastar 1 ponto de feitiçaria para dobrar o alcance da magia.\n\nQuando você conjura uma magia com alcance de toque, pode gastar 1 ponto de feitiçaria para tornar o alcance da magia 9 metros.\n\n### Magia Potencializada\n\nQuando você rola o dano de uma magia, pode gastar 1 ponto de feitiçaria para rolar de novo um número de dados de dano até o seu modificador de Carisma (no mínimo um). Você deve usar as novas rolagens.\n\nVocê pode usar Magia Potencializada mesmo que já tenha usado uma opção diferente de Metamagia durante a conjuração da magia.\n\n### Magia Estendida\n\nQuando você conjura uma magia com duração de 1 minuto ou mais, pode gastar 1 ponto de feitiçaria para dobrar a duração dela, até uma duração máxima de 24 horas.\n\n### Magia Aumentada\n\nQuando você conjura uma magia que força uma criatura a fazer uma salvaguarda para resistir aos seus efeitos, pode gastar 3 pontos de feitiçaria para dar a um alvo da magia desvantagem na primeira salvaguarda que fizer contra ela.\n\n### Magia Acelerada\n\nQuando você conjura uma magia com tempo de conjuração de 1 ação, pode gastar 2 pontos de feitiçaria para mudar o tempo de conjuração para 1 ação bônus nesta conjuração.\n\n### Magia Sutil\n\nQuando você conjura uma magia, pode gastar 1 ponto de feitiçaria para conjurá-la sem nenhum componente somático ou verbal.\n\n### Magia Duplicada\n\nQuando você conjura uma magia que tem como alvo apenas uma criatura e não tem alcance pessoal, pode gastar um número de pontos de feitiçaria igual ao círculo da magia para ter como alvo uma segunda criatura ao alcance com a mesma magia (1 ponto de feitiçaria se a magia for um truque).\n\nPara ser elegível, uma magia deve ser incapaz de ter como alvo mais de uma criatura no círculo atual da magia. Por exemplo, mísseis mágicos e raio ardente não são elegíveis, mas raio de gelo e orbe cromática são."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 2,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/metamagic-careful-spell",
+       "srd51:feature/metamagic-distant-spell",
+       "srd51:feature/metamagic-empowered-spell",
+       "srd51:feature/metamagic-extended-spell",
+       "srd51:feature/metamagic-heightened-spell",
+       "srd51:feature/metamagic-quickened-spell",
+       "srd51:feature/metamagic-subtle-spell",
+       "srd51:feature/metamagic-twinned-spell"
+      ],
+      "chooseBy": "metamagicKnown"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "118bba988adaf2d0"
+  },
+  {
+   "id": "srd51:feature/metamagic-careful-spell",
+   "nome": "Magia Cuidadosa",
+   "nomeOriginal": "Metamagic: Careful Spell",
+   "classificacao": "Feiticeiro · Metamágica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você conjura uma magia que força outras criaturas a fazer uma salvaguarda, pode proteger algumas dessas criaturas da força total da magia. Para isso, gasta 1 ponto de feitiçaria e escolhe um número dessas criaturas até o seu modificador de Carisma (no mínimo uma criatura). Uma criatura escolhida é automaticamente bem-sucedida na salvaguarda contra a magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "sorceryPoints"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "83a5cb80f57b3bec"
+  },
+  {
+   "id": "srd51:feature/metamagic-distant-spell",
+   "nome": "Magia Distante",
+   "nomeOriginal": "Metamagic: Distant Spell",
+   "classificacao": "Feiticeiro · Metamágica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você conjura uma magia com alcance de 1,5 metro ou mais, pode gastar 1 ponto de feitiçaria para dobrar o alcance da magia.\n\nQuando você conjura uma magia com alcance de toque, pode gastar 1 ponto de feitiçaria para tornar o alcance da magia 9 metros."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "sorceryPoints"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "6e7b1df02e84147c"
+  },
+  {
+   "id": "srd51:feature/metamagic-empowered-spell",
+   "nome": "Magia Potencializada",
+   "nomeOriginal": "Metamagic: Empowered Spell",
+   "classificacao": "Feiticeiro · Metamágica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você rola o dano de uma magia, pode gastar 1 ponto de feitiçaria para rolar de novo um número de dados de dano até o seu modificador de Carisma (no mínimo um). Você deve usar as novas rolagens.\n\nVocê pode usar Magia Potencializada mesmo que já tenha usado uma opção diferente de Metamagia durante a conjuração da magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "sorceryPoints"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5ad7b066d4d79286"
+  },
+  {
+   "id": "srd51:feature/metamagic-extended-spell",
+   "nome": "Magia Estendida",
+   "nomeOriginal": "Metamagic: Extended Spell",
+   "classificacao": "Feiticeiro · Metamágica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você conjura uma magia com duração de 1 minuto ou mais, pode gastar 1 ponto de feitiçaria para dobrar a duração dela, até uma duração máxima de 24 horas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "sorceryPoints"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "505d025cdda3ca30"
+  },
+  {
+   "id": "srd51:feature/metamagic-heightened-spell",
+   "nome": "Magia Aumentada",
+   "nomeOriginal": "Metamagic: Heightened Spell",
+   "classificacao": "Feiticeiro · Metamágica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você conjura uma magia que força uma criatura a fazer uma salvaguarda para resistir aos seus efeitos, pode gastar 3 pontos de feitiçaria para dar a um alvo da magia desvantagem na primeira salvaguarda que fizer contra ela."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "sorceryPoints",
+      "cost": 3
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "971a90c6771efea0"
+  },
+  {
+   "id": "srd51:feature/metamagic-quickened-spell",
+   "nome": "Magia Acelerada",
+   "nomeOriginal": "Metamagic: Quickened Spell",
+   "classificacao": "Feiticeiro · Metamágica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você conjura uma magia com tempo de conjuração de 1 ação, pode gastar 2 pontos de feitiçaria para mudar o tempo de conjuração para 1 ação bônus nesta conjuração."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "sorceryPoints",
+      "cost": 2
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "42ff3ce79fb9341d"
+  },
+  {
+   "id": "srd51:feature/metamagic-subtle-spell",
+   "nome": "Magia Sutil",
+   "nomeOriginal": "Metamagic: Subtle Spell",
+   "classificacao": "Feiticeiro · Metamágica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você conjura uma magia, pode gastar 1 ponto de feitiçaria para conjurá-la sem nenhum componente somático ou verbal."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "sorceryPoints"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "ec549d0a504d0042"
+  },
+  {
+   "id": "srd51:feature/metamagic-twinned-spell",
+   "nome": "Magia Duplicada",
+   "nomeOriginal": "Metamagic: Twinned Spell",
+   "classificacao": "Feiticeiro · Metamágica",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você ganha a capacidade de torcer as suas magias para atender às suas necessidades. Você ganha duas das opções de Metamagia a seguir à sua escolha. Você ganha outra no 10º e no 17º nível.\n\nVocê só pode usar uma opção de Metamagia em uma magia quando a conjura, a menos que se indique o contrário.\n\n### Magia Cuidadosa\n\nQuando você conjura uma magia que força outras criaturas a fazer uma salvaguarda, pode proteger algumas dessas criaturas da força total da magia. Para isso, gasta 1 ponto de feitiçaria e escolhe um número dessas criaturas até o seu modificador de Carisma (no mínimo uma criatura). Uma criatura escolhida é automaticamente bem-sucedida na salvaguarda contra a magia.\n\n### Magia Distante\n\nQuando você conjura uma magia com alcance de 1,5 metro ou mais, pode gastar 1 ponto de feitiçaria para dobrar o alcance da magia.\n\nQuando você conjura uma magia com alcance de toque, pode gastar 1 ponto de feitiçaria para tornar o alcance da magia 9 metros.\n\n### Magia Potencializada\n\nQuando você rola o dano de uma magia, pode gastar 1 ponto de feitiçaria para rolar de novo um número de dados de dano até o seu modificador de Carisma (no mínimo um). Você deve usar as novas rolagens.\n\nVocê pode usar Magia Potencializada mesmo que já tenha usado uma opção diferente de Metamagia durante a conjuração da magia.\n\n### Magia Estendida\n\nQuando você conjura uma magia com duração de 1 minuto ou mais, pode gastar 1 ponto de feitiçaria para dobrar a duração dela, até uma duração máxima de 24 horas.\n\n### Magia Aumentada\n\nQuando você conjura uma magia que força uma criatura a fazer uma salvaguarda para resistir aos seus efeitos, pode gastar 3 pontos de feitiçaria para dar a um alvo da magia desvantagem na primeira salvaguarda que fizer contra ela.\n\n### Magia Acelerada\n\nQuando você conjura uma magia com tempo de conjuração de 1 ação, pode gastar 2 pontos de feitiçaria para mudar o tempo de conjuração para 1 ação bônus nesta conjuração.\n\n### Magia Sutil\n\nQuando você conjura uma magia, pode gastar 1 ponto de feitiçaria para conjurá-la sem nenhum componente somático ou verbal.\n\n### Magia Duplicada\n\nQuando você conjura uma magia que tem como alvo apenas uma criatura e não tem alcance pessoal, pode gastar um número de pontos de feitiçaria igual ao círculo da magia para ter como alvo uma segunda criatura ao alcance com a mesma magia (1 ponto de feitiçaria se a magia for um truque).\n\nPara ser elegível, uma magia deve ser incapaz de ter como alvo mais de uma criatura no círculo atual da magia. Por exemplo, mísseis mágicos e raio ardente não são elegíveis, mas raio de gelo e orbe cromática são."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "sorceryPoints"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "118bba988adaf2d0"
+  },
+  {
+   "id": "srd51:feature/sorcerer-ability-score-improvement-1",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Feiticeiro · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/sorcerous-origin-improvement-1",
+   "nome": "Traço da Origem de Feitiçaria",
+   "nomeOriginal": "Sorcerous Origin feature",
+   "classificacao": "Feiticeiro · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha uma origem de feitiçaria, que descreve a fonte do seu poder mágico inato: Linhagem Dracônica ou Magia Selvagem, ambas detalhadas no fim da descrição da classe.\n\nA sua escolha lhe concede características quando você a faz, no 1º nível, e de novo no 6º, 14º e 18º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c66a3158e9d13cb2"
+  },
+  {
+   "id": "srd51:feature/elemental-affinity",
+   "nome": "Afinidade Elemental",
+   "nomeOriginal": "Elemental Affinity",
+   "classificacao": "Feiticeiro · Linhagem Dracônica · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 6º nível, quando você conjura uma magia que causa dano do tipo associado à sua ancestralidade dracônica, pode somar o seu modificador de Carisma a uma jogada de dano dessa magia. Ao mesmo tempo, você pode gastar 1 ponto de feitiçaria para ganhar resistência a esse tipo de dano por 1 hora."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "when",
+      "requires": "srd51:feature/dragon-ancestor-black---acid-damage||srd51:feature/dragon-ancestor-copper---acid-damage",
+      "effects": [
+       {
+        "type": "spellDamage",
+        "plus": "cha",
+        "damageType": "acid",
+        "once": true
+       }
+      ]
+     },
+     {
+      "type": "when",
+      "requires": "srd51:feature/dragon-ancestor-blue---lightning-damage||srd51:feature/dragon-ancestor-bronze---lightning-damage",
+      "effects": [
+       {
+        "type": "spellDamage",
+        "plus": "cha",
+        "damageType": "lightning",
+        "once": true
+       }
+      ]
+     },
+     {
+      "type": "when",
+      "requires": "srd51:feature/dragon-ancestor-brass---fire-damage||srd51:feature/dragon-ancestor-gold---fire-damage||srd51:feature/dragon-ancestor-red---fire-damage",
+      "effects": [
+       {
+        "type": "spellDamage",
+        "plus": "cha",
+        "damageType": "fire",
+        "once": true
+       }
+      ]
+     },
+     {
+      "type": "when",
+      "requires": "srd51:feature/dragon-ancestor-green---poison-damage",
+      "effects": [
+       {
+        "type": "spellDamage",
+        "plus": "cha",
+        "damageType": "poison",
+        "once": true
+       }
+      ]
+     },
+     {
+      "type": "when",
+      "requires": "srd51:feature/dragon-ancestor-silver---cold-damage||srd51:feature/dragon-ancestor-white---cold-damage",
+      "effects": [
+       {
+        "type": "spellDamage",
+        "plus": "cha",
+        "damageType": "cold",
+        "once": true
+       }
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "225dde70478c04a4"
+  },
+  {
+   "id": "srd51:feature/sorcerer-ability-score-improvement-2",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Feiticeiro · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/metamagic-2",
+   "nome": "Metamágica",
+   "nomeOriginal": "Metamagic",
+   "classificacao": "Feiticeiro · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você ganha a capacidade de torcer as suas magias para atender às suas necessidades. Você ganha duas das opções de Metamagia a seguir à sua escolha. Você ganha outra no 10º e no 17º nível.\n\nVocê só pode usar uma opção de Metamagia em uma magia quando a conjura, a menos que se indique o contrário.\n\n### Magia Cuidadosa\n\nQuando você conjura uma magia que força outras criaturas a fazer uma salvaguarda, pode proteger algumas dessas criaturas da força total da magia. Para isso, gasta 1 ponto de feitiçaria e escolhe um número dessas criaturas até o seu modificador de Carisma (no mínimo uma criatura). Uma criatura escolhida é automaticamente bem-sucedida na salvaguarda contra a magia.\n\n### Magia Distante\n\nQuando você conjura uma magia com alcance de 1,5 metro ou mais, pode gastar 1 ponto de feitiçaria para dobrar o alcance da magia.\n\nQuando você conjura uma magia com alcance de toque, pode gastar 1 ponto de feitiçaria para tornar o alcance da magia 9 metros.\n\n### Magia Potencializada\n\nQuando você rola o dano de uma magia, pode gastar 1 ponto de feitiçaria para rolar de novo um número de dados de dano até o seu modificador de Carisma (no mínimo um). Você deve usar as novas rolagens.\n\nVocê pode usar Magia Potencializada mesmo que já tenha usado uma opção diferente de Metamagia durante a conjuração da magia.\n\n### Magia Estendida\n\nQuando você conjura uma magia com duração de 1 minuto ou mais, pode gastar 1 ponto de feitiçaria para dobrar a duração dela, até uma duração máxima de 24 horas.\n\n### Magia Aumentada\n\nQuando você conjura uma magia que força uma criatura a fazer uma salvaguarda para resistir aos seus efeitos, pode gastar 3 pontos de feitiçaria para dar a um alvo da magia desvantagem na primeira salvaguarda que fizer contra ela.\n\n### Magia Acelerada\n\nQuando você conjura uma magia com tempo de conjuração de 1 ação, pode gastar 2 pontos de feitiçaria para mudar o tempo de conjuração para 1 ação bônus nesta conjuração.\n\n### Magia Sutil\n\nQuando você conjura uma magia, pode gastar 1 ponto de feitiçaria para conjurá-la sem nenhum componente somático ou verbal.\n\n### Magia Duplicada\n\nQuando você conjura uma magia que tem como alvo apenas uma criatura e não tem alcance pessoal, pode gastar um número de pontos de feitiçaria igual ao círculo da magia para ter como alvo uma segunda criatura ao alcance com a mesma magia (1 ponto de feitiçaria se a magia for um truque).\n\nPara ser elegível, uma magia deve ser incapaz de ter como alvo mais de uma criatura no círculo atual da magia. Por exemplo, mísseis mágicos e raio ardente não são elegíveis, mas raio de gelo e orbe cromática são."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "118bba988adaf2d0"
+  },
+  {
+   "id": "srd51:feature/sorcerer-ability-score-improvement-3",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Feiticeiro · Nível 12",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/sorcerous-origin-improvement-2",
+   "nome": "Traço da Origem de Feitiçaria",
+   "nomeOriginal": "Sorcerous Origin feature",
+   "classificacao": "Feiticeiro · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha uma origem de feitiçaria, que descreve a fonte do seu poder mágico inato: Linhagem Dracônica ou Magia Selvagem, ambas detalhadas no fim da descrição da classe.\n\nA sua escolha lhe concede características quando você a faz, no 1º nível, e de novo no 6º, 14º e 18º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c66a3158e9d13cb2"
+  },
+  {
+   "id": "srd51:feature/dragon-wings",
+   "nome": "Asas de Dragão",
+   "nomeOriginal": "Dragon Wings",
+   "classificacao": "Feiticeiro · Linhagem Dracônica · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 14º nível, você ganha a capacidade de fazer brotar um par de asas de dragão nas suas costas, recebendo um deslocamento de voo igual ao seu deslocamento atual. Você pode criar essas asas como ação bônus no seu turno. Elas duram até você dispensá-las com uma ação bônus no seu turno.\n\nVocê não pode manifestar as asas enquanto usa armadura, a menos que a armadura tenha sido feita para acomodá-las, e roupas não feitas para acomodar as suas asas podem ser destruídas quando você as manifestar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "movement",
+      "mode": "fly",
+      "feet": "walk"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "440101b433a27b0c"
+  },
+  {
+   "id": "srd51:feature/sorcerer-ability-score-improvement-4",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Feiticeiro · Nível 16",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/metamagic-3",
+   "nome": "Metamágica",
+   "nomeOriginal": "Metamagic",
+   "classificacao": "Feiticeiro · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, você ganha a capacidade de torcer as suas magias para atender às suas necessidades. Você ganha duas das opções de Metamagia a seguir à sua escolha. Você ganha outra no 10º e no 17º nível.\n\nVocê só pode usar uma opção de Metamagia em uma magia quando a conjura, a menos que se indique o contrário.\n\n### Magia Cuidadosa\n\nQuando você conjura uma magia que força outras criaturas a fazer uma salvaguarda, pode proteger algumas dessas criaturas da força total da magia. Para isso, gasta 1 ponto de feitiçaria e escolhe um número dessas criaturas até o seu modificador de Carisma (no mínimo uma criatura). Uma criatura escolhida é automaticamente bem-sucedida na salvaguarda contra a magia.\n\n### Magia Distante\n\nQuando você conjura uma magia com alcance de 1,5 metro ou mais, pode gastar 1 ponto de feitiçaria para dobrar o alcance da magia.\n\nQuando você conjura uma magia com alcance de toque, pode gastar 1 ponto de feitiçaria para tornar o alcance da magia 9 metros.\n\n### Magia Potencializada\n\nQuando você rola o dano de uma magia, pode gastar 1 ponto de feitiçaria para rolar de novo um número de dados de dano até o seu modificador de Carisma (no mínimo um). Você deve usar as novas rolagens.\n\nVocê pode usar Magia Potencializada mesmo que já tenha usado uma opção diferente de Metamagia durante a conjuração da magia.\n\n### Magia Estendida\n\nQuando você conjura uma magia com duração de 1 minuto ou mais, pode gastar 1 ponto de feitiçaria para dobrar a duração dela, até uma duração máxima de 24 horas.\n\n### Magia Aumentada\n\nQuando você conjura uma magia que força uma criatura a fazer uma salvaguarda para resistir aos seus efeitos, pode gastar 3 pontos de feitiçaria para dar a um alvo da magia desvantagem na primeira salvaguarda que fizer contra ela.\n\n### Magia Acelerada\n\nQuando você conjura uma magia com tempo de conjuração de 1 ação, pode gastar 2 pontos de feitiçaria para mudar o tempo de conjuração para 1 ação bônus nesta conjuração.\n\n### Magia Sutil\n\nQuando você conjura uma magia, pode gastar 1 ponto de feitiçaria para conjurá-la sem nenhum componente somático ou verbal.\n\n### Magia Duplicada\n\nQuando você conjura uma magia que tem como alvo apenas uma criatura e não tem alcance pessoal, pode gastar um número de pontos de feitiçaria igual ao círculo da magia para ter como alvo uma segunda criatura ao alcance com a mesma magia (1 ponto de feitiçaria se a magia for um truque).\n\nPara ser elegível, uma magia deve ser incapaz de ter como alvo mais de uma criatura no círculo atual da magia. Por exemplo, mísseis mágicos e raio ardente não são elegíveis, mas raio de gelo e orbe cromática são."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "118bba988adaf2d0"
+  },
+  {
+   "id": "srd51:feature/sorcerous-origin-improvement-3",
+   "nome": "Traço da Origem de Feitiçaria",
+   "nomeOriginal": "Sorcerous Origin feature",
+   "classificacao": "Feiticeiro · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha uma origem de feitiçaria, que descreve a fonte do seu poder mágico inato: Linhagem Dracônica ou Magia Selvagem, ambas detalhadas no fim da descrição da classe.\n\nA sua escolha lhe concede características quando você a faz, no 1º nível, e de novo no 6º, 14º e 18º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "c66a3158e9d13cb2"
+  },
+  {
+   "id": "srd51:feature/draconic-presence",
+   "nome": "Presença Dracônica",
+   "nomeOriginal": "Draconic Presence",
+   "classificacao": "Feiticeiro · Linhagem Dracônica · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 18º nível, você pode canalizar a presença aterrorizante do seu ancestral dracônico, fazendo com que os que estão ao seu redor fiquem maravilhados ou amedrontados. Com uma ação, você pode gastar 5 pontos de feitiçaria para recorrer a esse poder e emanar uma aura de admiração ou medo (à sua escolha) a uma distância de 18 metros. Por 1 minuto ou até perder a concentração (como se estivesse conjurando uma magia de concentração), cada criatura hostil que comece o turno nessa aura deve ser bem-sucedida em uma salvaguarda de Sabedoria ou ficará enfeitiçada (se você escolheu admiração) ou amedrontada (se escolheu medo) até a aura terminar. Uma criatura que seja bem-sucedida nessa salvaguarda fica imune à sua aura por 24 horas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spends",
+      "pool": "sorceryPoints",
+      "cost": 5
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "a5d5c6ca8c89ec08"
+  },
+  {
+   "id": "srd51:feature/sorcerer-ability-score-improvement-5",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Feiticeiro · Nível 19",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/sorcerous-restoration",
+   "nome": "Restauração Mística",
+   "nomeOriginal": "Sorcerous Restoration",
+   "classificacao": "Feiticeiro · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 20º nível, você recupera 4 pontos de feitiçaria gastos sempre que termina um descanso curto."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "94f3aa5a4273367e"
+  },
+  {
+   "id": "srd51:feature/otherworldly-patron",
+   "nome": "Patrono Transcendental",
+   "nomeOriginal": "Otherworldly Patron",
+   "classificacao": "Bruxo · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 1º nível, você fez um acordo com um ser transcendental à sua escolha: o Arquifeérico, o Ínfero ou o Grande Antigo, cada um detalhado no fim da descrição da classe. A sua escolha lhe concede características no 1º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "3954ea4ef7b233d4"
+  },
+  {
+   "id": "srd51:feature/dark-ones-blessing",
+   "nome": "Bênção do Obscuro",
+   "nomeOriginal": "Dark One's Blessing",
+   "classificacao": "Bruxo · Corruptor · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 1º nível, quando você reduz uma criatura hostil a 0 pontos de vida, ganha pontos de vida temporários iguais ao seu modificador de Carisma + o seu nível de bruxo (no mínimo 1)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "305af6f622e32392"
+  },
+  {
+   "id": "srd51:feature/pact-magic",
+   "nome": "Magia de Pacto",
+   "nomeOriginal": "Pact Magic",
+   "classificacao": "Bruxo · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A sua pesquisa arcana e a magia concedida pelo seu patrono lhe deram facilidade com magias.\n\n### Truques\n\nVocê conhece dois truques à sua escolha da lista de magias de bruxo. Você aprende truques de bruxo adicionais à sua escolha em níveis mais altos, como mostra a coluna Truques Conhecidos da tabela do Bruxo.\n\n### Espaços de Magia\n\nA tabela do Bruxo mostra quantos espaços de magia você tem. A tabela também mostra qual é o círculo desses espaços; todos os seus espaços de magia são do mesmo círculo. Para conjurar uma das suas magias de bruxo de 1º círculo ou superior, você deve gastar um espaço de magia. Você recupera todos os espaços de magia gastos quando termina um descanso curto ou longo.\n\nPor exemplo, quando você está no 5º nível, tem dois espaços de magia de 3º círculo. Para conjurar a magia de 1º círculo onda trovejante, deve gastar um desses espaços, e a conjura como uma magia de 3º círculo.\n\n### Magias Conhecidas de 1º Círculo ou Superior\n\nNo 1º nível, você conhece duas magias de 1º círculo à sua escolha da lista de magias de bruxo.\n\nA coluna Magias Conhecidas da tabela do Bruxo mostra quando você aprende mais magias de bruxo à sua escolha de 1º círculo ou superior. Uma magia que você escolher deve ser de um círculo não superior ao mostrado na coluna Círculo do Espaço da tabela para o seu nível. Quando você alcança o 6º nível, por exemplo, aprende uma nova magia de bruxo, que pode ser de 1º, 2º ou 3º círculo.\n\nAlém disso, quando você ganha um nível nesta classe, pode escolher uma das magias de bruxo que conhece e substituí-la por outra magia da lista de magias de bruxo, que também deve ser de um círculo para o qual você tenha espaços de magia.\n\n### Atributo de Conjuração\n\nCarisma é o seu atributo de conjuração para as suas magias de bruxo, então você usa o seu Carisma sempre que uma magia se refere ao seu atributo de conjuração. Além disso, você usa o seu modificador de Carisma ao definir a CD de salvaguarda de uma magia de bruxo que conjurar e ao fazer uma jogada de ataque com ela.\n\n**CD da salvaguarda de magia** = 8 + o seu bônus de proficiência + o seu modificador de Carisma\n\n**Modificador de ataque de magia** = o seu bônus de proficiência + o seu modificador de Carisma\n\n### Foco de Conjuração\n\nVocê pode usar um foco arcano como foco de conjuração para as suas magias de bruxo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "2a585209791e22b9"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocations",
+   "nome": "Invocações Místicas",
+   "nomeOriginal": "Eldritch Invocations",
+   "classificacao": "Bruxo · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No seu estudo do conhecimento oculto, você desenterrou invocações místicas, fragmentos de conhecimento proibido que o imbuem com uma habilidade mágica duradoura.\n\nNo 2º nível, você ganha duas invocações místicas à sua escolha. As suas opções de invocação estão detalhadas no fim da descrição da classe. Quando você alcança certos níveis de bruxo, ganha invocações adicionais à sua escolha, como mostra a coluna Invocações Conhecidas da tabela do Bruxo.\n\nAlém disso, quando você ganha um nível nesta classe, pode escolher uma das invocações que conhece e substituí-la por outra invocação que poderia aprender nesse nível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 1,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/eldritch-invocation-agonizing-blast",
+       "srd51:feature/eldritch-invocation-armor-of-shadows",
+       "srd51:feature/eldritch-invocation-ascendant-step",
+       "srd51:feature/eldritch-invocation-beast-speech",
+       "srd51:feature/eldritch-invocation-beguiling-influence",
+       "srd51:feature/eldritch-invocation-bewitching-whispers",
+       "srd51:feature/eldritch-invocation-book-of-ancient-secrets",
+       "srd51:feature/eldritch-invocation-chains-of-carceri",
+       "srd51:feature/eldritch-invocation-devils-sight",
+       "srd51:feature/eldritch-invocation-dreadful-word",
+       "srd51:feature/eldritch-invocation-eldritch-sight",
+       "srd51:feature/eldritch-invocation-eldritch-spear",
+       "srd51:feature/eldritch-invocation-eyes-of-the-rune-keeper",
+       "srd51:feature/eldritch-invocation-fiendish-vigor",
+       "srd51:feature/eldritch-invocation-gaze-of-two-minds",
+       "srd51:feature/eldritch-invocation-lifedrinker",
+       "srd51:feature/eldritch-invocation-mask-of-many-faces",
+       "srd51:feature/eldritch-invocation-master-of-myriad-forms",
+       "srd51:feature/eldritch-invocation-minions-of-chaos",
+       "srd51:feature/eldritch-invocation-mire-the-mind",
+       "srd51:feature/eldritch-invocation-misty-visions",
+       "srd51:feature/eldritch-invocation-one-with-shadows",
+       "srd51:feature/eldritch-invocation-otherworldly-leap",
+       "srd51:feature/eldritch-invocation-repelling-blast",
+       "srd51:feature/eldritch-invocation-sculptor-of-flesh",
+       "srd51:feature/eldritch-invocation-sign-of-ill-omen",
+       "srd51:feature/eldritch-invocation-thief-of-five-fates",
+       "srd51:feature/eldritch-invocation-thirsting-blade",
+       "srd51:feature/eldritch-invocation-visions-of-distant-realms",
+       "srd51:feature/eldritch-invocation-voice-of-the-chain-master",
+       "srd51:feature/eldritch-invocation-whispers-of-the-grave",
+       "srd51:feature/eldritch-invocation-witch-sight"
+      ],
+      "chooseBy": "invocationsKnown"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "90d9d98b2e8fb667"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-agonizing-blast",
+   "nome": "Rajada Agonizante",
+   "nomeOriginal": "Eldritch Invocation: Agonizing Blast",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao acertar Rajada Mística, some seu modificador de Carisma ao dano."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spellDamage",
+      "plus": "cha",
+      "spell": "srd51:spell/eldritch-blast"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "c3f85a0459867f16"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-armor-of-shadows",
+   "nome": "Armadura de Sombras",
+   "nomeOriginal": "Eldritch Invocation: Armor of Shadows",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Armadura Arcana em si à vontade, sem gastar espaço de magia nem componentes materiais."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/mage-armor",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "1d5a23fc8593a550"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-beast-speech",
+   "nome": "Fala Bestial",
+   "nomeOriginal": "Eldritch Invocation: Beast Speech",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Falar com Animais à vontade, sem gastar espaço de magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/speak-with-animals",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "706a2bec0bbea5c6"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-beguiling-influence",
+   "nome": "Influência Sedutora",
+   "nomeOriginal": "Eldritch Invocation: Beguiling Influence",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ganha proficiência em Enganação e Persuasão."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "proficiency",
+      "category": "skill",
+      "target": "deception"
+     },
+     {
+      "type": "proficiency",
+      "category": "skill",
+      "target": "persuasion"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "e8a21157ee33eb47"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-book-of-ancient-secrets",
+   "nome": "Livro de Segredos Antigos",
+   "nomeOriginal": "Eldritch Invocation: Book of Ancient Secrets",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha dois rituais de 1º círculo de qualquer classe para o Livro das Sombras. Pode conjurá-los como rituais com o livro em mãos. Eles não contam nas magias conhecidas. Pode copiar outros rituais de círculo até metade do nível de bruxo, arredondada para cima: cada círculo exige 2 horas e 50 PO."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "rituals",
+      "choose": 2,
+      "grants": "spell",
+      "from": [],
+      "spellLevel": 1,
+      "ritual": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "bbed4d827f3f34aa"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-devils-sight",
+   "nome": "Visão Diabólica",
+   "nomeOriginal": "Eldritch Invocation: Devil's Sight",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enxerga normalmente na escuridão mágica e comum até 36 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "85cc40ec458e1db8"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-eldritch-sight",
+   "nome": "Visão Mística",
+   "nomeOriginal": "Eldritch Invocation: Eldritch Sight",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Detectar Magia à vontade, sem gastar espaço de magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/detect-magic",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "c2335252a1ce9068"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-eldritch-spear",
+   "nome": "Lança Mística",
+   "nomeOriginal": "Eldritch Invocation: Eldritch Spear",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "O alcance de Rajada Mística passa a ser 90 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "e79760c575de640f"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-eyes-of-the-rune-keeper",
+   "nome": "Olhos do Guardião das Runas",
+   "nomeOriginal": "Eldritch Invocation: Eyes of the Rune Keeper",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode ler qualquer escrita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "f664a328af783dda"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-fiendish-vigor",
+   "nome": "Vigor Diabólico",
+   "nomeOriginal": "Eldritch Invocation: Fiendish Vigor",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Vitalidade Falsa em si à vontade como magia de 1º círculo, sem espaço de magia nem componentes materiais."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/false-life",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "82abdffdb6ecdb25"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-gaze-of-two-minds",
+   "nome": "Olhar de Duas Mentes",
+   "nomeOriginal": "Eldritch Invocation: Gaze of Two Minds",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, toque um humanoide voluntário para perceber pelos sentidos dele até o fim do seu próximo turno. Pode renovar a ligação com ações enquanto estiverem no mesmo plano. Usa os sentidos especiais da criatura e fica cego e surdo para o seu próprio entorno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "005cae39e401e9bd"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-mask-of-many-faces",
+   "nome": "Máscara de Muitas Faces",
+   "nomeOriginal": "Eldritch Invocation: Mask of Many Faces",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Disfarçar-se à vontade, sem gastar espaço de magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/disguise-self",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "30f19f5d36c09ea3"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-misty-visions",
+   "nome": "Visões Nebulosas",
+   "nomeOriginal": "Eldritch Invocation: Misty Visions",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Imagem Silenciosa à vontade, sem espaço de magia nem componentes materiais."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/silent-image",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "c3a4c925c30e40af"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-repelling-blast",
+   "nome": "Rajada Repulsiva",
+   "nomeOriginal": "Eldritch Invocation: Repelling Blast",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao acertar uma criatura com Rajada Mística, pode empurrá-la até 3 m em linha reta para longe de você."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "5d630368ca8697a4"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-thief-of-five-fates",
+   "nome": "Ladrão de Cinco Destinos",
+   "nomeOriginal": "Eldritch Invocation: Thief of Five Fates",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Perdição uma vez usando um espaço de bruxo. Recupera esse uso após um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/bane"
+     },
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "6d47e54302b9700d"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-voice-of-the-chain-master",
+   "nome": "Voz do Mestre das Correntes",
+   "nomeOriginal": "Eldritch Invocation: Voice of the Chain Master",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Comunica-se telepaticamente com seu familiar e percebe pelos sentidos dele enquanto estiverem no mesmo plano. Ao usar esses sentidos, pode falar por ele com sua própria voz."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "cc75fe1ed05bd286"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-mire-the-mind",
+   "nome": "Lentidão da Mente",
+   "nomeOriginal": "Eldritch Invocation: Mire the Mind",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Lentidão uma vez usando um espaço de bruxo. Recupera esse uso após um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/slow"
+     },
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "a58c239ca1918e4e"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-one-with-shadows",
+   "nome": "Uno com as Sombras",
+   "nomeOriginal": "Eldritch Invocation: One with Shadows",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Na penumbra ou escuridão, pode usar uma ação para ficar invisível até se mover ou realizar uma ação ou reação."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "e106d215a2a76317"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-sign-of-ill-omen",
+   "nome": "Sinal de Mau Agouro",
+   "nomeOriginal": "Eldritch Invocation: Sign of Ill Omen",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Rogar Maldição uma vez usando um espaço de bruxo. Recupera esse uso após um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/bestow-curse"
+     },
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "11a75691050f3543"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-thirsting-blade",
+   "nome": "Lâmina Sedenta",
+   "nomeOriginal": "Eldritch Invocation: Thirsting Blade",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao realizar a ação Atacar no seu turno, pode atacar duas vezes com a arma do pacto."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "179c151694dc9f36"
+  },
+  {
+   "id": "srd51:feature/otherworldly-patron-improvement-1",
+   "nome": "Traço do Patrono Sobrenatural",
+   "nomeOriginal": "Otherworldly Patron feature",
+   "classificacao": "Bruxo · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 1º nível, você fez um acordo com um ser transcendental à sua escolha: o Arquifeérico, o Ínfero ou o Grande Antigo, cada um detalhado no fim da descrição da classe. A sua escolha lhe concede características no 1º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "3954ea4ef7b233d4"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-bewitching-whispers",
+   "nome": "Sussurros Enfeitiçantes",
+   "nomeOriginal": "Eldritch Invocation: Bewitching Whispers",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Compulsão uma vez usando um espaço de bruxo. Recupera esse uso após um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/compulsion"
+     },
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "6669bb0f0daf18ef"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-dreadful-word",
+   "nome": "Palavra Terrível",
+   "nomeOriginal": "Eldritch Invocation: Dreadful Word",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Confusão uma vez usando um espaço de bruxo. Recupera esse uso após um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/confusion"
+     },
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "6d8285faca3a6276"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-sculptor-of-flesh",
+   "nome": "Escultor de Carne",
+   "nomeOriginal": "Eldritch Invocation: Sculptor of Flesh",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Polimorfia uma vez usando um espaço de bruxo. Recupera esse uso após um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/polymorph"
+     },
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "be27b3b22255c820"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-ascendant-step",
+   "nome": "Passo Ascendente",
+   "nomeOriginal": "Eldritch Invocation: Ascendant Step",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Levitação em si à vontade, sem espaço de magia nem componentes materiais."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/levitate",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "f0c3e0f3c2827a6d"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-minions-of-chaos",
+   "nome": "Servos do Caos",
+   "nomeOriginal": "Eldritch Invocation: Minions of Chaos",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Conjurar Elemental uma vez usando um espaço de bruxo. Recupera esse uso após um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/conjure-elemental"
+     },
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5424ee3b9e683bdf"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-otherworldly-leap",
+   "nome": "Salto Sobrenatural",
+   "nomeOriginal": "Eldritch Invocation: Otherworldly Leap",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Salto em si à vontade, sem espaço de magia nem componentes materiais."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/jump",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "45925ae691e062a0"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-whispers-of-the-grave",
+   "nome": "Sussurros do Túmulo",
+   "nomeOriginal": "Eldritch Invocation: Whispers of the Grave",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Falar com Mortos à vontade, sem gastar espaço de magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/speak-with-dead",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "f043fb0c8dc9290e"
+  },
+  {
+   "id": "srd51:feature/otherworldly-patron-improvement-2",
+   "nome": "Traço do Patrono Sobrenatural",
+   "nomeOriginal": "Otherworldly Patron feature",
+   "classificacao": "Bruxo · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 1º nível, você fez um acordo com um ser transcendental à sua escolha: o Arquifeérico, o Ínfero ou o Grande Antigo, cada um detalhado no fim da descrição da classe. A sua escolha lhe concede características no 1º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "3954ea4ef7b233d4"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-lifedrinker",
+   "nome": "Bebedor de Vida",
+   "nomeOriginal": "Eldritch Invocation: Lifedrinker",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao acertar uma criatura com a arma do pacto, causa dano necrótico extra igual ao modificador de Carisma, mínimo 1."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "503ce208b6758f2e"
+  },
+  {
+   "id": "srd51:feature/otherworldly-patron-improvement-3",
+   "nome": "Traço do Patrono Sobrenatural",
+   "nomeOriginal": "Otherworldly Patron feature",
+   "classificacao": "Bruxo · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 1º nível, você fez um acordo com um ser transcendental à sua escolha: o Arquifeérico, o Ínfero ou o Grande Antigo, cada um detalhado no fim da descrição da classe. A sua escolha lhe concede características no 1º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "3954ea4ef7b233d4"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-chains-of-carceri",
+   "nome": "Correntes de Cárceri",
+   "nomeOriginal": "Eldritch Invocation: Chains of Carceri",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Imobilizar Monstro em um celestial, corruptor ou elemental, sem espaço de magia nem componentes materiais. Precisa de um descanso longo para usar novamente na mesma criatura."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/hold-monster",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "e5b2473d0f4ea1a1"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-master-of-myriad-forms",
+   "nome": "Mestre de Inúmeras Formas",
+   "nomeOriginal": "Eldritch Invocation: Master of Myriad Forms",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Alterar-se à vontade, sem gastar espaço de magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/alter-self",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "d940a5fb177ede09"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-visions-of-distant-realms",
+   "nome": "Visões de Reinos Distantes",
+   "nomeOriginal": "Eldritch Invocation: Visions of Distant Realms",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar Olho Arcano à vontade, sem gastar espaço de magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/arcane-eye",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "4902d611f25e7763"
+  },
+  {
+   "id": "srd51:feature/eldritch-invocation-witch-sight",
+   "nome": "Visão de Bruxo",
+   "nomeOriginal": "Eldritch Invocation: Witch Sight",
+   "classificacao": "Bruxo · Invocação mística",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enxerga a forma verdadeira de metamorfos e criaturas ocultas por ilusão ou transmutação até 9 m, dentro da sua linha de visão."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "622ecd804e4d2092"
+  },
+  {
+   "id": "srd51:feature/pact-boon",
+   "nome": "Dádiva do Pacto",
+   "nomeOriginal": "Pact Boon",
+   "classificacao": "Bruxo · Nível 3",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 3º nível, o seu patrono transcendental lhe concede uma dádiva pelo seu serviço leal. Você ganha uma das características a seguir à sua escolha.\n\n### Pacto da Corrente\n\nVocê aprende a magia convocar familiar e pode conjurá-la como ritual. A magia não conta no seu número de magias conhecidas.\n\nQuando conjura a magia, você pode escolher uma das formas normais para o seu familiar ou uma das formas especiais a seguir: diabrete, pseudodragão, quasit ou sprite.\n\nAlém disso, quando você realiza a ação de Atacar, pode abrir mão de um dos seus ataques para permitir que o seu familiar faça um ataque próprio com a reação dele.\n\n### Pacto da Lâmina\n\nVocê pode usar a sua ação para criar uma arma de pacto na sua mão vazia. Você pode escolher a forma que essa arma corpo a corpo assume cada vez que a cria. Você tem proficiência com ela enquanto a empunha. Essa arma conta como mágica para o propósito de superar resistência e imunidade a ataques e danos não mágicos.\n\nA sua arma de pacto desaparece se ficar a mais de 1,5 metro de você por 1 minuto ou mais. Ela também desaparece se você usar essa característica de novo, se a dispensar (não requer ação) ou se você morrer.\n\nVocê pode transformar uma arma mágica na sua arma de pacto realizando um ritual especial enquanto segura a arma. Você realiza o ritual ao longo de 1 hora, o que pode ser feito durante um descanso curto. Você pode então dispensar a arma, enviando-a para um espaço extradimensional, e ela aparece sempre que você criar a sua arma de pacto daí em diante. Você não pode afetar um artefato ou uma arma senciente dessa maneira. A arma deixa de ser a sua arma de pacto se você morrer, se realizar o ritual de 1 hora em outra arma ou se usar um ritual de 1 hora para romper o vínculo com ela. A arma aparece aos seus pés se estiver no espaço extradimensional quando o vínculo se rompe.\n\n### Pacto do Tomo\n\nO seu patrono lhe dá um grimório chamado Livro das Sombras. Quando você ganha essa característica, escolha três truques da lista de magias de qualquer classe (os três não precisam ser da mesma lista). Enquanto o livro estiver com você, pode conjurar esses truques à vontade. Eles não contam no seu número de truques conhecidos. Se não aparecerem na lista de magias de bruxo, são, ainda assim, magias de bruxo para você.\n\nSe você perder o seu Livro das Sombras, pode realizar uma cerimônia de 1 hora para receber um substituto do seu patrono. Essa cerimônia pode ser realizada durante um descanso curto ou longo, e destrói o livro anterior. O livro vira cinzas quando você morre."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "option",
+      "choose": 1,
+      "grants": "trait",
+      "from": [
+       "srd51:feature/pact-of-the-blade",
+       "srd51:feature/pact-of-the-chain",
+       "srd51:feature/pact-of-the-tome"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "4d81b85c64c9f7f0"
+  },
+  {
+   "id": "srd51:feature/pact-of-the-chain",
+   "nome": "Pacto da Corrente",
+   "nomeOriginal": "Pact of the Chain",
+   "classificacao": "Bruxo · Dádiva do pacto",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você aprende a magia convocar familiar e pode conjurá-la como ritual. A magia não conta no seu número de magias conhecidas.\n\nQuando conjura a magia, você pode escolher uma das formas normais para o seu familiar ou uma das formas especiais a seguir: diabrete, pseudodragão, quasit ou sprite.\n\nAlém disso, quando você realiza a ação de Atacar, pode abrir mão de um dos seus ataques para permitir que o seu familiar faça um ataque próprio com a reação dele."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "grantSpell",
+      "spell": "srd51:spell/find-familiar"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "d5a163c518ff4f1b"
+  },
+  {
+   "id": "srd51:feature/pact-of-the-blade",
+   "nome": "Pacto da Lâmina",
+   "nomeOriginal": "Pact of the Blade",
+   "classificacao": "Bruxo · Dádiva do pacto",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você pode usar a sua ação para criar uma arma de pacto na sua mão vazia. Você pode escolher a forma que essa arma corpo a corpo assume cada vez que a cria. Você tem proficiência com ela enquanto a empunha. Essa arma conta como mágica para o propósito de superar resistência e imunidade a ataques e danos não mágicos.\n\nA sua arma de pacto desaparece se ficar a mais de 1,5 metro de você por 1 minuto ou mais. Ela também desaparece se você usar essa característica de novo, se a dispensar (não requer ação) ou se você morrer.\n\nVocê pode transformar uma arma mágica na sua arma de pacto realizando um ritual especial enquanto segura a arma. Você realiza o ritual ao longo de 1 hora, o que pode ser feito durante um descanso curto. Você pode então dispensar a arma, enviando-a para um espaço extradimensional, e ela aparece sempre que você criar a sua arma de pacto daí em diante. Você não pode afetar um artefato ou uma arma senciente dessa maneira. A arma deixa de ser a sua arma de pacto se você morrer, se realizar o ritual de 1 hora em outra arma ou se usar um ritual de 1 hora para romper o vínculo com ela. A arma aparece aos seus pés se estiver no espaço extradimensional quando o vínculo se rompe."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "ab21f1469824b7da"
+  },
+  {
+   "id": "srd51:feature/pact-of-the-tome",
+   "nome": "Pacto do Tomo",
+   "nomeOriginal": "Pact of the Tome",
+   "classificacao": "Bruxo · Dádiva do pacto",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "O seu patrono lhe dá um grimório chamado Livro das Sombras. Quando você ganha essa característica, escolha três truques da lista de magias de qualquer classe (os três não precisam ser da mesma lista). Enquanto o livro estiver com você, pode conjurar esses truques à vontade. Eles não contam no seu número de truques conhecidos. Se não aparecerem na lista de magias de bruxo, são, ainda assim, magias de bruxo para você.\n\nSe você perder o seu Livro das Sombras, pode realizar uma cerimônia de 1 hora para receber um substituto do seu patrono. Essa cerimônia pode ser realizada durante um descanso curto ou longo, e destrói o livro anterior. O livro vira cinzas quando você morre."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "cantrip",
+      "choose": 3,
+      "grants": "spell",
+      "from": [],
+      "spellLevel": 0
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "7c8c49d889c40444"
+  },
+  {
+   "id": "srd51:feature/warlock-ability-score-improvement-1",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bruxo · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/dark-ones-own-luck",
+   "nome": "Sorte do Próprio Obscuro",
+   "nomeOriginal": "Dark One's Own Luck",
+   "classificacao": "Bruxo · Corruptor · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 6º nível, você pode pedir ao seu patrono que altere o destino a seu favor. Quando faz um teste de atributo ou uma salvaguarda, pode usar essa característica para somar um d10 à sua rolagem. Você pode fazer isso depois de ver a rolagem inicial, mas antes de qualquer efeito dela ocorrer.\n\nDepois de usar essa característica, você não pode usá-la de novo até terminar um descanso curto ou longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "short"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "e8fbfb5aa5af5574"
+  },
+  {
+   "id": "srd51:feature/warlock-ability-score-improvement-2",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bruxo · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/fiendish-resilience",
+   "nome": "Resistência Demoníaca",
+   "nomeOriginal": "Fiendish Resilience",
+   "classificacao": "Bruxo · Corruptor · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 10º nível, você pode escolher um tipo de dano quando termina um descanso curto ou longo. Você ganha resistência a esse tipo de dano até escolher um tipo diferente com essa característica. O dano de armas mágicas ou de armas de prata ignora essa resistência."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "76120d79cb541047"
+  },
+  {
+   "id": "srd51:feature/mystic-arcanum-6th-level",
+   "nome": "Arcana Mística",
+   "nomeOriginal": "Mystic Arcanum (6th level)",
+   "classificacao": "Bruxo · Nível 11",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 11º nível, o seu patrono lhe concede um segredo mágico chamado arcana. Escolha uma magia de 6º círculo da lista de magias de bruxo como essa arcana.\n\nVocê pode conjurar a sua magia de arcana uma vez sem gastar um espaço de magia. Precisa terminar um descanso longo antes de poder fazê-lo de novo.\n\nEm níveis mais altos, você ganha mais magias de bruxo à sua escolha que podem ser conjuradas dessa forma: uma magia de 7º círculo no 13º nível, uma de 8º círculo no 15º nível e uma de 9º círculo no 17º nível. Você recupera todos os usos da sua Arcana Mística quando termina um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "arcanum",
+      "choose": 1,
+      "grants": "spell",
+      "from": [],
+      "free": true,
+      "spellLevel": 6,
+      "spellClass": "srd51:class/warlock"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "14bc6f06400e7896"
+  },
+  {
+   "id": "srd51:feature/warlock-ability-score-improvement-3",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bruxo · Nível 12",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/mystic-arcanum-7th-level",
+   "nome": "Arcana Mística",
+   "nomeOriginal": "Mystic Arcanum (7th level)",
+   "classificacao": "Bruxo · Nível 13",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 11º nível, o seu patrono lhe concede um segredo mágico chamado arcana. Escolha uma magia de 6º círculo da lista de magias de bruxo como essa arcana.\n\nVocê pode conjurar a sua magia de arcana uma vez sem gastar um espaço de magia. Precisa terminar um descanso longo antes de poder fazê-lo de novo.\n\nEm níveis mais altos, você ganha mais magias de bruxo à sua escolha que podem ser conjuradas dessa forma: uma magia de 7º círculo no 13º nível, uma de 8º círculo no 15º nível e uma de 9º círculo no 17º nível. Você recupera todos os usos da sua Arcana Mística quando termina um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "arcanum",
+      "choose": 1,
+      "grants": "spell",
+      "from": [],
+      "free": true,
+      "spellLevel": 7,
+      "spellClass": "srd51:class/warlock"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "14bc6f06400e7896"
+  },
+  {
+   "id": "srd51:feature/hurl-through-hell",
+   "nome": "Lançar no Inferno",
+   "nomeOriginal": "Hurl Through Hell",
+   "classificacao": "Bruxo · Corruptor · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 14º nível, quando você acerta uma criatura com um ataque, pode usar essa característica para transportar instantaneamente o alvo pelos planos inferiores. A criatura desaparece e é arremessada por uma paisagem de pesadelo.\n\nNo fim do seu próximo turno, o alvo retorna ao espaço que ocupava antes, ou ao espaço desocupado mais próximo. Se o alvo não for um ínfero, ele sofre 10d10 de dano psíquico, abalado pela experiência horrenda.\n\nDepois de usar essa característica, você não pode usá-la de novo até terminar um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "56d09cb3725e7c7f"
+  },
+  {
+   "id": "srd51:feature/mystic-arcanum-8th-level",
+   "nome": "Arcana Mística",
+   "nomeOriginal": "Mystic Arcanum (8th level)",
+   "classificacao": "Bruxo · Nível 15",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 11º nível, o seu patrono lhe concede um segredo mágico chamado arcana. Escolha uma magia de 6º círculo da lista de magias de bruxo como essa arcana.\n\nVocê pode conjurar a sua magia de arcana uma vez sem gastar um espaço de magia. Precisa terminar um descanso longo antes de poder fazê-lo de novo.\n\nEm níveis mais altos, você ganha mais magias de bruxo à sua escolha que podem ser conjuradas dessa forma: uma magia de 7º círculo no 13º nível, uma de 8º círculo no 15º nível e uma de 9º círculo no 17º nível. Você recupera todos os usos da sua Arcana Mística quando termina um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "arcanum",
+      "choose": 1,
+      "grants": "spell",
+      "from": [],
+      "free": true,
+      "spellLevel": 8,
+      "spellClass": "srd51:class/warlock"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "14bc6f06400e7896"
+  },
+  {
+   "id": "srd51:feature/warlock-ability-score-improvement-4",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bruxo · Nível 16",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/mystic-arcanum-9th-level",
+   "nome": "Arcana Mística",
+   "nomeOriginal": "Mystic Arcanum (9th level)",
+   "classificacao": "Bruxo · Nível 17",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 11º nível, o seu patrono lhe concede um segredo mágico chamado arcana. Escolha uma magia de 6º círculo da lista de magias de bruxo como essa arcana.\n\nVocê pode conjurar a sua magia de arcana uma vez sem gastar um espaço de magia. Precisa terminar um descanso longo antes de poder fazê-lo de novo.\n\nEm níveis mais altos, você ganha mais magias de bruxo à sua escolha que podem ser conjuradas dessa forma: uma magia de 7º círculo no 13º nível, uma de 8º círculo no 15º nível e uma de 9º círculo no 17º nível. Você recupera todos os usos da sua Arcana Mística quando termina um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "arcanum",
+      "choose": 1,
+      "grants": "spell",
+      "from": [],
+      "free": true,
+      "spellLevel": 9,
+      "spellClass": "srd51:class/warlock"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "14bc6f06400e7896"
+  },
+  {
+   "id": "srd51:feature/warlock-ability-score-improvement-5",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Bruxo · Nível 19",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/eldritch-master",
+   "nome": "Mestre Místico",
+   "nomeOriginal": "Eldritch Master",
+   "classificacao": "Bruxo · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 20º nível, você pode recorrer à sua reserva interior de poder místico enquanto implora ao seu patrono para recuperar espaços de magia gastos. Você pode gastar 1 minuto implorando ajuda ao seu patrono para recuperar todos os seus espaços de magia gastos da característica Magia de Pacto. Depois de recuperar espaços de magia com essa característica, você precisa terminar um descanso longo antes de poder fazê-lo de novo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "ce7b8c6d52f2498d"
+  },
+  {
+   "id": "srd51:feature/spellcasting-wizard",
+   "nome": "Conjuração",
+   "nomeOriginal": "Spellcasting: Wizard",
+   "classificacao": "Mago · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Como estudante de magia arcana, você tem um grimório contendo magias que mostram os primeiros vislumbres do seu verdadeiro poder.\n\n### Truques\n\nNo 1º nível, você conhece três truques à sua escolha da lista de magias de mago. Você aprende truques de mago adicionais à sua escolha em níveis mais altos, como mostra a coluna Truques Conhecidos da tabela do Mago.\n\n### Grimório\n\nNo 1º nível, você tem um grimório contendo seis magias de mago de 1º círculo à sua escolha. O seu grimório é o repositório das magias de mago que você conhece, exceto os truques, que ficam fixos na sua mente.\n\n### Preparando e Conjurando Magias\n\nA tabela do Mago mostra quantos espaços de magia você tem para conjurar as suas magias de 1º círculo ou superior. Para conjurar uma dessas magias, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\n\nVocê prepara a lista de magias de mago que ficam disponíveis para você conjurar. Para isso, escolha um número de magias de mago do seu grimório igual ao seu modificador de Inteligência + o seu nível de mago (no mínimo uma magia). As magias devem ser de um círculo para o qual você tenha espaços de magia.\n\nPor exemplo, se você é um mago de 3º nível, tem quatro espaços de magia de 1º círculo e dois de 2º círculo. Com Inteligência 16, a sua lista de magias preparadas pode incluir seis magias de 1º ou 2º círculo, em qualquer combinação, escolhidas do seu grimório. Se você preparar a magia de 1º círculo mísseis mágicos, pode conjurá-la usando um espaço de 1º ou de 2º círculo. Conjurar a magia não a remove da sua lista de magias preparadas.\n\nVocê pode mudar a sua lista de magias preparadas quando termina um descanso longo. Preparar uma nova lista de magias de mago exige tempo gasto estudando o seu grimório e memorizando as palavras e os gestos necessários para conjurar a magia: pelo menos 1 minuto por círculo de magia para cada magia da sua lista.\n\n### Atributo de Conjuração\n\nInteligência é o seu atributo de conjuração para as suas magias de mago, já que você aprende as suas magias por estudo dedicado e memorização. Você usa a sua Inteligência sempre que uma magia se refere ao seu atributo de conjuração. Além disso, você usa o seu modificador de Inteligência ao definir a CD de salvaguarda de uma magia de mago que conjurar e ao fazer uma jogada de ataque com ela.\n\n**CD da salvaguarda de magia** = 8 + o seu bônus de proficiência + o seu modificador de Inteligência\n\n**Modificador de ataque de magia** = o seu bônus de proficiência + o seu modificador de Inteligência\n\n### Conjuração de Rituais\n\nVocê pode conjurar uma magia de mago como ritual se ela tiver a etiqueta ritual e estiver no seu grimório. Você não precisa tê-la preparada.\n\n### Foco de Conjuração\n\nVocê pode usar um foco arcano como foco de conjuração para as suas magias de mago.\n\n### Aprendendo Magias de 1º Círculo ou Superior\n\nCada vez que você ganha um nível de mago, pode acrescentar duas magias de mago à sua escolha ao seu grimório, sem custo. Cada uma dessas magias deve ser de um círculo para o qual você tenha espaços de magia, como mostra a tabela do Mago. Nas suas aventuras, você pode encontrar outras magias que pode acrescentar ao seu grimório (veja a barra lateral “O Seu Grimório”)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "4cb28ab5e87f58d9"
+  },
+  {
+   "id": "srd51:feature/arcane-recovery",
+   "nome": "Recuperação Arcana",
+   "nomeOriginal": "Arcane Recovery",
+   "classificacao": "Mago · Nível 1",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você aprendeu a recuperar parte da sua energia mágica estudando o seu grimório. Uma vez por dia, quando terminar um descanso curto, você pode escolher espaços de magia gastos para recuperar. Os espaços de magia podem ter um círculo combinado igual ou inferior à metade do seu nível de mago (arredondado para cima), e nenhum dos espaços pode ser de 6º círculo ou superior.\n\nPor exemplo, se você é um mago de 4º nível, pode recuperar até dois círculos de espaços de magia. Pode recuperar um espaço de magia de 2º círculo ou dois de 1º círculo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "uses",
+      "term": 1,
+      "recharge": "long"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b0b7042c7f029466"
+  },
+  {
+   "id": "srd51:feature/arcane-tradition",
+   "nome": "Tradição Arcana",
+   "nomeOriginal": "Arcane Tradition",
+   "classificacao": "Mago · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 2º nível, escolhe uma tradição arcana, moldando a sua prática de magia por meio de uma de oito escolas: Abjuração, Conjuração, Adivinhação, Encantamento, Evocação, Ilusão, Necromancia ou Transmutação, todas detalhadas no fim da descrição da classe.\n\nA sua escolha lhe concede características no 2º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "06960ff300b4beb5"
+  },
+  {
+   "id": "srd51:feature/evocation-savant",
+   "nome": "Evocação Instruída",
+   "nomeOriginal": "Evocation Savant",
+   "classificacao": "Mago · Evocação · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do momento em que você escolhe esta escola, no 2º nível, o ouro e o tempo que você precisa gastar para copiar uma magia de evocação para o seu grimório são reduzidos à metade."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "86ad7661f77f8ca9"
+  },
+  {
+   "id": "srd51:feature/sculpt-spells",
+   "nome": "Esculpir Magias",
+   "nomeOriginal": "Sculpt Spells",
+   "classificacao": "Mago · Evocação · Nível 2",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 2º nível, você pode criar bolsões de relativa segurança dentro dos efeitos das suas magias de evocação. Quando você conjura uma magia de evocação que afeta outras criaturas que você pode ver, pode escolher um número delas igual a 1 + o círculo da magia. As criaturas escolhidas são automaticamente bem-sucedidas nas salvaguardas contra a magia, e não sofrem dano se normalmente sofreriam metade do dano em uma salvaguarda bem-sucedida."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "156711a67e0cbd86"
+  },
+  {
+   "id": "srd51:feature/wizard-ability-score-improvement-1",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Mago · Nível 4",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/arcane-tradition-improvement-1",
+   "nome": "Traço da Tradição Arcana",
+   "nomeOriginal": "Arcane Tradition feature",
+   "classificacao": "Mago · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 2º nível, escolhe uma tradição arcana, moldando a sua prática de magia por meio de uma de oito escolas: Abjuração, Conjuração, Adivinhação, Encantamento, Evocação, Ilusão, Necromancia ou Transmutação, todas detalhadas no fim da descrição da classe.\n\nA sua escolha lhe concede características no 2º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "06960ff300b4beb5"
+  },
+  {
+   "id": "srd51:feature/potent-cantrip",
+   "nome": "Truque Potente",
+   "nomeOriginal": "Potent Cantrip",
+   "classificacao": "Mago · Evocação · Nível 6",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 6º nível, os seus truques de dano afetam até criaturas que evitam o grosso do efeito. Quando uma criatura é bem-sucedida em uma salvaguarda contra o seu truque, ela sofre metade do dano do truque (se houver), mas não sofre nenhum efeito adicional dele."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "38c5ee21d401f3cd"
+  },
+  {
+   "id": "srd51:feature/wizard-ability-score-improvement-2",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Mago · Nível 8",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/arcane-tradition-improvement-2",
+   "nome": "Traço da Tradição Arcana",
+   "nomeOriginal": "Arcane Tradition feature",
+   "classificacao": "Mago · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 2º nível, escolhe uma tradição arcana, moldando a sua prática de magia por meio de uma de oito escolas: Abjuração, Conjuração, Adivinhação, Encantamento, Evocação, Ilusão, Necromancia ou Transmutação, todas detalhadas no fim da descrição da classe.\n\nA sua escolha lhe concede características no 2º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "06960ff300b4beb5"
+  },
+  {
+   "id": "srd51:feature/empowered-evocation",
+   "nome": "Evocação Potencializada",
+   "nomeOriginal": "Empowered Evocation",
+   "classificacao": "Mago · Evocação · Nível 10",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 10º nível, você pode somar o seu modificador de Inteligência a uma jogada de dano de qualquer magia de evocação de mago que conjurar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "spellDamage",
+      "plus": "int",
+      "school": "evocation",
+      "once": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "26190f0705e38af5"
+  }
+ ]
+}

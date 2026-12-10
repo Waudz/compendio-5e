@@ -1,0 +1,4769 @@
+{
+ "categoria": "itens",
+ "commit": "8c58fcc",
+ "lote": 2,
+ "registros": [
+  {
+   "id": "dragon-scale-mail-black",
+   "nome": "Brunea de escamas de dragão negro",
+   "nomeOriginal": "Black Dragon Scale Mail",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cota de escamas de dragão negro. +1 na CA; vantagem em salvaguardas contra a Presença Aterradora e os sopros de dragões; resistência a dano ácido. Com uma ação, percebe a distância e a direção do dragão do mesmo tipo mais próximo a até 48 km; só volta no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "b6bc66154193a46d"
+  },
+  {
+   "id": "dragon-scale-mail-blue",
+   "nome": "Brunea de escamas de dragão azul",
+   "nomeOriginal": "Blue Dragon Scale Mail",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cota de escamas de dragão azul. +1 na CA; vantagem em salvaguardas contra a Presença Aterradora e os sopros de dragões; resistência a dano elétrico. Com uma ação, percebe a distância e a direção do dragão do mesmo tipo mais próximo a até 48 km; só volta no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "1c0016918d095f0d"
+  },
+  {
+   "id": "dragon-scale-mail-brass",
+   "nome": "Brunea de escamas de dragão de latão",
+   "nomeOriginal": "Brass Dragon Scale Mail",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cota de escamas de dragão de latão. +1 na CA; vantagem em salvaguardas contra a Presença Aterradora e os sopros de dragões; resistência a dano de fogo. Com uma ação, percebe a distância e a direção do dragão do mesmo tipo mais próximo a até 48 km; só volta no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "1e5c41841a9289a8"
+  },
+  {
+   "id": "dragon-scale-mail-bronze",
+   "nome": "Brunea de escamas de dragão de bronze",
+   "nomeOriginal": "Bronze Dragon Scale Mail",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cota de escamas de dragão de bronze. +1 na CA; vantagem em salvaguardas contra a Presença Aterradora e os sopros de dragões; resistência a dano elétrico. Com uma ação, percebe a distância e a direção do dragão do mesmo tipo mais próximo a até 48 km; só volta no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "0d7351923b7dea24"
+  },
+  {
+   "id": "dragon-scale-mail-copper",
+   "nome": "Brunea de escamas de dragão de cobre",
+   "nomeOriginal": "Copper Dragon Scale Mail",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cota de escamas de dragão de cobre. +1 na CA; vantagem em salvaguardas contra a Presença Aterradora e os sopros de dragões; resistência a dano ácido. Com uma ação, percebe a distância e a direção do dragão do mesmo tipo mais próximo a até 48 km; só volta no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "c6c065f4985c95ac"
+  },
+  {
+   "id": "dragon-scale-mail-gold",
+   "nome": "Brunea de escamas de dragão de ouro",
+   "nomeOriginal": "Gold Dragon Scale Mail",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cota de escamas de dragão de ouro. +1 na CA; vantagem em salvaguardas contra a Presença Aterradora e os sopros de dragões; resistência a dano de fogo. Com uma ação, percebe a distância e a direção do dragão do mesmo tipo mais próximo a até 48 km; só volta no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "fdf3e7e4c0fe7eee"
+  },
+  {
+   "id": "dragon-scale-mail-green",
+   "nome": "Brunea de escamas de dragão verde",
+   "nomeOriginal": "Green Dragon Scale Mail",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cota de escamas de dragão verde. +1 na CA; vantagem em salvaguardas contra a Presença Aterradora e os sopros de dragões; resistência a dano de veneno. Com uma ação, percebe a distância e a direção do dragão do mesmo tipo mais próximo a até 48 km; só volta no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "049d2bbe9b56e568"
+  },
+  {
+   "id": "dragon-scale-mail-red",
+   "nome": "Brunea de escamas de dragão vermelho",
+   "nomeOriginal": "Red Dragon Scale Mail",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cota de escamas de dragão vermelho. +1 na CA; vantagem em salvaguardas contra a Presença Aterradora e os sopros de dragões; resistência a dano de fogo. Com uma ação, percebe a distância e a direção do dragão do mesmo tipo mais próximo a até 48 km; só volta no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "3534bef451aca4aa"
+  },
+  {
+   "id": "dragon-scale-mail-silver",
+   "nome": "Brunea de escamas de dragão de prata",
+   "nomeOriginal": "Silver Dragon Scale Mail",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cota de escamas de dragão de prata. +1 na CA; vantagem em salvaguardas contra a Presença Aterradora e os sopros de dragões; resistência a dano de frio. Com uma ação, percebe a distância e a direção do dragão do mesmo tipo mais próximo a até 48 km; só volta no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "0c4dddf835284270"
+  },
+  {
+   "id": "dragon-scale-mail-white",
+   "nome": "Brunea de escamas de dragão branco",
+   "nomeOriginal": "White Dragon Scale Mail",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cota de escamas de dragão branco. +1 na CA; vantagem em salvaguardas contra a Presença Aterradora e os sopros de dragões; resistência a dano de frio. Com uma ação, percebe a distância e a direção do dragão do mesmo tipo mais próximo a até 48 km; só volta no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "7a50b464a3ae7e74"
+  },
+  {
+   "id": "dragon-slayer",
+   "nome": "Matadora de dragões",
+   "nomeOriginal": "Dragon Slayer",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "+1 nas jogadas de ataque e de dano. Ao acertar um dragão, ele sofre 3d6 de dano extra do tipo da arma. Conta qualquer criatura do tipo dragão, inclusive tartarugas dragão e serpes."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "f8892e8b09fcc339"
+  },
+  {
+   "id": "drum",
+   "nome": "Tambor",
+   "nomeOriginal": "Drum",
+   "classificacao": "ferramenta · musical-instrument · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instrumento musical. Com proficiência, some o bônus de proficiência aos testes para tocá-lo; um bardo pode usá-lo como foco de conjuração. Cada instrumento exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 6 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "6 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "47d70de72438965b"
+  },
+  {
+   "id": "dulcimer",
+   "nome": "Saltério",
+   "nomeOriginal": "Dulcimer",
+   "classificacao": "ferramenta · musical-instrument · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instrumento musical. Com proficiência, some o bônus de proficiência aos testes para tocá-lo; um bardo pode usá-lo como foco de conjuração. Cada instrumento exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 25 po. Peso 5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "25 po"
+     ],
+     [
+      "Peso",
+      "5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "47d70de72438965b"
+  },
+  {
+   "id": "dungeoneers-pack",
+   "nome": "Pacote de Aventureiro",
+   "nomeOriginal": "Dungeoneer's Pack",
+   "classificacao": "pacote · equipment-packs · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Contém: mochila, pé de cabra, martelo, 10 pítons, 10 tochas, pederneira, 10 dias de rações, odre e 15 m de corda de cânhamo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pacote de equipamento. 9 tipos de item. Custo 12 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pacote de equipamento"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "12 po"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a30d35ebc72c8111"
+  },
+  {
+   "id": "dust-of-disappearance",
+   "nome": "Pó do desaparecimento",
+   "nomeOriginal": "Dust of Disappearance",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pó para um uso. Com uma ação, jogue-o no ar: você e cada criatura e objeto a até 3 m ficam invisíveis por 2d4 minutos (a mesma duração para todos); o pó é consumido. Se uma criatura afetada atacar ou conjurar uma magia, a invisibilidade dela termina."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9c6133e43deabf68"
+  },
+  {
+   "id": "dust-of-dryness",
+   "nome": "Pó da secura",
+   "nomeOriginal": "Dust of Dryness",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pacote com 1d6+4 pitadas. Com uma ação, polvilhe uma sobre água: um cubo de água de 4,5 m de lado vira uma conta do tamanho de uma bola de gude, de peso desprezível. Quem usar uma ação para esmagá-la contra superfície dura libera a água, encerrando a magia da conta. Um elemental feito principalmente de água exposto a uma pitada faz salvaguarda de Constituição CD 13, sofrendo 10d6 de dano necrótico se falhar, ou metade se passar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a2a8c665f7622f9b"
+  },
+  {
+   "id": "dust-of-sneezing-and-choking",
+   "nome": "Pó de espirros e sufocamento",
+   "nomeOriginal": "Dust of Sneezing and Choking",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Parece pó do desaparecimento (e identificação o revela como tal); serve para um uso. Com uma ação, jogue um punhado no ar: você e cada criatura que precise respirar a até 9 m fazem salvaguarda de Constituição CD 15 ou ficam sem conseguir respirar, espirrando: incapacitadas e sufocando. Consciente, a criatura repete a salvaguarda no fim de cada turno, encerrando o efeito ao passar. Restauração menor também o encerra."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "5e61e73b26e9eed9"
+  },
+  {
+   "id": "dwarven-plate",
+   "nome": "Armadura de placas anã",
+   "nomeOriginal": "Dwarven Plate",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "+2 na CA. Se um efeito mover você pelo chão contra a vontade, pode usar a reação para reduzir a distância em até 3 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "5b6d16d17b54e023"
+  },
+  {
+   "id": "dwarven-thrower",
+   "nome": "Arremessador anão",
+   "nomeOriginal": "Dwarven Thrower",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por anão. +3 nas jogadas de ataque e de dano. Ganha a propriedade arremesso (6/18 m). Num acerto à distância causa 1d8 extra (2d8 contra gigantes) e volta imediatamente à sua mão."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "e302cafecc68bf0a"
+  },
+  {
+   "id": "efficient-quiver",
+   "nome": "Aljava eficiente",
+   "nomeOriginal": "Efficient Quiver",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Três compartimentos ligados a um espaço extradimensional; nunca pesa mais de 1 kg. O curto guarda até sessenta flechas, virotes ou similares; o médio, dezoito azagaias ou similares; o longo, seis objetos longos (arcos, bordões, lanças). Sacar um item é como sacar de uma aljava ou bainha comum."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "89e817d549ffa019"
+  },
+  {
+   "id": "efreeti-bottle",
+   "nome": "Garrafa do efreeti",
+   "nomeOriginal": "Efreeti Bottle",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Garrafa de latão pintado (0,5 kg). Com uma ação, destampe: sai fumaça e, no fim do seu turno, surge um efreeti num espaço livre a até 9 m. Na primeira abertura o mestre rola d100: 01–10 o efreeti o ataca; após 5 rodadas some e a garrafa perde a magia. 11–90 serve você por 1 hora e volta à garrafa, com nova tampa que não sai por 24 horas; o mesmo ocorre nas duas aberturas seguintes; na quarta, escapa e a garrafa perde a magia. 91–00 conjura desejo três vezes para você; some após o último desejo ou após 1 hora, e a garrafa perde a magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "87aa493c43188ac0"
+  },
+  {
+   "id": "elemental-gem-air",
+   "nome": "Gema elemental do ar",
+   "nomeOriginal": "Air Elemental Gem",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Gema (safira azul) com energia elemental. Com uma ação, quebre-a: um elemental do ar é invocado como em conjurar elemental, e a magia da gema se perde."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "66cdba1af1cc650e"
+  },
+  {
+   "id": "elemental-gem-earth",
+   "nome": "Gema elemental da terra",
+   "nomeOriginal": "Earth Elemental Gem",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Gema (diamante amarelo) com energia elemental. Com uma ação, quebre-a: um elemental da terra é invocado como em conjurar elemental, e a magia da gema se perde."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "188e7f555e518db9"
+  },
+  {
+   "id": "elemental-gem-fire",
+   "nome": "Gema elemental do fogo",
+   "nomeOriginal": "Fire Elemental Gem",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Gema (coríndon vermelho) com energia elemental. Com uma ação, quebre-a: um elemental do fogo é invocado como em conjurar elemental, e a magia da gema se perde."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "b8f5f48601d13cf2"
+  },
+  {
+   "id": "elemental-gem-water",
+   "nome": "Gema elemental da água",
+   "nomeOriginal": "Water Elemental Gem",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Gema (esmeralda) com energia elemental. Com uma ação, quebre-a: um elemental da água é invocado como em conjurar elemental, e a magia da gema se perde."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "747e2663ac055d5d"
+  },
+  {
+   "id": "elephant",
+   "nome": "Elefante",
+   "nomeOriginal": "Elephant",
+   "classificacao": "montaria-veiculo · mounts-and-other-animals · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Montaria ou animal de carga: deslocamento 12 m, capacidade de carga 660 kg. Puxando um veículo, move até cinco vezes essa carga, incluindo o peso do veículo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 200 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "200 po"
+     ],
+     [
+      "Velocidade",
+      "12 m/rodada"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "6e7ffcdd1234d0d9"
+  },
+  {
+   "id": "elven-chain",
+   "nome": "Cota de malha élfica",
+   "nomeOriginal": "Elven Chain",
+   "classificacao": "magico · body · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "+1 na CA. Você é considerado proficiente com esta armadura mesmo sem proficiência em armaduras médias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "1ec2a6329661343e"
+  },
+  {
+   "id": "emblem",
+   "nome": "Emblema",
+   "nomeOriginal": "Emblem",
+   "classificacao": "foco · holy-symbols · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Símbolo sagrado: representa um deus ou panteão. Clérigos e paladinos podem usá-lo como foco de conjuração, segurando-o, vestindo-o à vista ou levando-o num escudo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Foco de conjuração. Custo 5 po. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Foco de conjuração"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "5f51a17c7ec1aafc"
+  },
+  {
+   "id": "entertainers-pack",
+   "nome": "Pacote de Artista",
+   "nomeOriginal": "Entertainer's Pack",
+   "classificacao": "pacote · equipment-packs · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Contém: mochila, saco de dormir, 2 fantasias, 5 velas, 5 dias de rações, odre e kit de disfarce."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pacote de equipamento. 7 tipos de item. Custo 40 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pacote de equipamento"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "40 po"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "ba9cab24585f4586"
+  },
+  {
+   "id": "eversmoking-bottle",
+   "nome": "Garrafa de fumaça eterna",
+   "nomeOriginal": "Eversmoking Bottle",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Garrafa de latão com tampa de chumbo (0,5 kg). Com uma ação, destampe: fumaça espessa se espalha num raio de 18 m, área fortemente obscurecida; a cada minuto aberta dentro da nuvem, o raio cresce 3 m, até 36 m. A nuvem persiste enquanto aberta. Fechar exige uma ação com a palavra de comando; a nuvem se dispersa após 10 minutos. Vento moderado (18 a 32 km/h) a dispersa em 1 minuto; vento forte (34 km/h ou mais), em 1 rodada."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "281cef7a92d18fee"
+  },
+  {
+   "id": "explorers-pack",
+   "nome": "Pacote de Explorador",
+   "nomeOriginal": "Explorer's Pack",
+   "classificacao": "pacote · equipment-packs · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Contém: mochila, saco de dormir, kit de refeição, pederneira, 10 tochas, 10 dias de rações, odre e 15 m de corda de cânhamo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pacote de equipamento. 8 tipos de item. Custo 10 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pacote de equipamento"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "1aceed275e60cb51"
+  },
+  {
+   "id": "eyes-of-charming",
+   "nome": "Olhos de encantamento",
+   "nomeOriginal": "Eyes of Charming",
+   "classificacao": "magico · head · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Lentes com 3 cargas. Usando-as, gaste 1 carga com uma ação para conjurar enfeitiçar pessoa (CD 13) num humanoide a até 9 m, desde que vocês se vejam. Recuperam todas as cargas no amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "b6240be934e001af"
+  },
+  {
+   "id": "eyes-of-minute-seeing",
+   "nome": "Olhos de visão minuciosa",
+   "nomeOriginal": "Eyes of Minute Seeing",
+   "classificacao": "magico · head · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando as lentes, enxerga muito melhor até 30 cm: vantagem em testes de Inteligência (Investigação) baseados em visão ao revistar uma área ou estudar um objeto nesse alcance."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "31cf25587d47c4dc"
+  },
+  {
+   "id": "eyes-of-the-eagle",
+   "nome": "Olhos de águia",
+   "nomeOriginal": "Eyes of the Eagle",
+   "classificacao": "magico · head · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando as lentes, vantagem em testes de Sabedoria (Percepção) baseados em visão. Com boa visibilidade, distingue detalhes de criaturas e objetos muito distantes de até 60 cm."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "b8a6c8ea3825b9dc"
+  },
+  {
+   "id": "feather-token-anchor",
+   "nome": "Pena de âncora",
+   "nomeOriginal": "Anchor Feather Token",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pequeno objeto em forma de pena, de uso único. Com uma ação, toque-a num barco ou navio: por 24 horas ele não pode ser movido por nenhum meio. Tocar de novo encerra o efeito; ao terminar, a pena some."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "137f5338683c49d6"
+  },
+  {
+   "id": "feather-token-bird",
+   "nome": "Pena de pássaro",
+   "nomeOriginal": "Bird Feather Token",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pequeno objeto em forma de pena, de uso único. Com uma ação, jogue-a 1,5 m para o alto: surge uma enorme ave colorida, com as estatísticas de um roca, que obedece comandos simples e não ataca. Carrega até 250 kg no deslocamento máximo (25 km/h, até 230 km por dia, com 1 hora de descanso a cada 3 de voo) ou 500 kg à metade. Some após voar a distância máxima do dia ou ao chegar a 0 PV; pode dispensá-la com uma ação."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "d0cb4726e51f5ec6"
+  },
+  {
+   "id": "feather-token-fan",
+   "nome": "Pena de leque",
+   "nomeOriginal": "Fan Feather Token",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pequeno objeto em forma de pena, de uso único. Estando num barco ou navio, use uma ação para jogá-la até 3 m no ar: surge um leque gigante flutuante que gera vento capaz de encher as velas de um navio, aumentando a velocidade em 8 km/h por 8 horas. Pode dispensá-lo com uma ação."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "26c0ebe81ea16b12"
+  },
+  {
+   "id": "feather-token-swan-boat",
+   "nome": "Pena de barco-cisne",
+   "nomeOriginal": "Swan Boat Feather Token",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pequeno objeto em forma de pena, de uso único. Com uma ação, toque-a num corpo d'água de ao menos 18 m de diâmetro: surge um barco em forma de cisne (15 × 6 m), autopropulsado, a 10 km/h. A bordo, use uma ação para mandá-lo mover-se ou virar até 90 graus. Leva até 32 criaturas Médias ou menores (Grande conta como 4, Enorme como 9). Dura 24 horas; pode dispensá-lo com uma ação."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "76c56f6b9291ac85"
+  },
+  {
+   "id": "feather-token-tree",
+   "nome": "Pena de árvore",
+   "nomeOriginal": "Tree Feather Token",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pequeno objeto em forma de pena, de uso único. Ao ar livre, use uma ação para tocá-la num espaço livre do chão: surge um carvalho não mágico de 18 m, tronco de 1,5 m e copa com 6 m de raio."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "949121e8cbeb5c06"
+  },
+  {
+   "id": "feather-token-whip",
+   "nome": "Pena de chicote",
+   "nomeOriginal": "Whip Feather Token",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pequeno objeto em forma de pena, de uso único. Com uma ação, jogue-a num ponto a até 3 m: surge um chicote flutuante. Com uma ação bônus, faça um ataque corpo a corpo com magia (+9) contra criatura a até 3 m dele: 1d6+5 de dano de energia. Com ação bônus no seu turno, mova-o até 6 m e repita o ataque. Dura 1 hora, até você dispensá-lo com uma ação ou ficar incapacitado ou morrer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "63efa59bd0f20c0d"
+  },
+  {
+   "id": "figurine-of-wondrous-power-bronze-griffon",
+   "nome": "Estatueta de poder maravilhoso: grifo de bronze",
+   "nomeOriginal": "Bronze Griffon Figurine of Wondrous Power",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Estatueta de animal que cabe no bolso. Com uma ação, diga a palavra de comando e jogue-a no chão a até 18 m: vira uma criatura viva (não se o espaço estiver ocupado ou for pequeno). Ela é amistosa, entende seus idiomas e obedece ordens faladas; sem ordens, só se defende. Volta a estatueta no fim da duração, ao chegar a 0 PV ou se você tocá-la e usar uma ação com a palavra de comando. Vira um grifo por até 6 horas; depois de usada, só após 5 dias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "b45b65b8ea1bb842"
+  },
+  {
+   "id": "figurine-of-wondrous-power-ebony-fly",
+   "nome": "Estatueta de poder maravilhoso: mosca de ébano",
+   "nomeOriginal": "Ebony Fly Figurine of Wondrous Power",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Estatueta de animal que cabe no bolso. Com uma ação, diga a palavra de comando e jogue-a no chão a até 18 m: vira uma criatura viva (não se o espaço estiver ocupado ou for pequeno). Ela é amistosa, entende seus idiomas e obedece ordens faladas; sem ordens, só se defende. Volta a estatueta no fim da duração, ao chegar a 0 PV ou se você tocá-la e usar uma ação com a palavra de comando. Vira uma mosca gigante por até 12 horas e pode ser montada; depois de usada, só após 2 dias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "f3b3d0e52d0b42a3"
+  },
+  {
+   "id": "figurine-of-wondrous-power-golden-lions",
+   "nome": "Estatueta de poder maravilhoso: leões dourados",
+   "nomeOriginal": "Golden Lions Figurine of Wondrous Power",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Estatueta de animal que cabe no bolso. Com uma ação, diga a palavra de comando e jogue-a no chão a até 18 m: vira uma criatura viva (não se o espaço estiver ocupado ou for pequeno). Ela é amistosa, entende seus idiomas e obedece ordens faladas; sem ordens, só se defende. Volta a estatueta no fim da duração, ao chegar a 0 PV ou se você tocá-la e usar uma ação com a palavra de comando. Par de estatuetas, usadas juntas ou separadas; cada uma vira um leão por até 1 hora e, depois de usada, só após 7 dias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "3b8a1ade6cb048be"
+  },
+  {
+   "id": "figurine-of-wondrous-power-ivory-goats",
+   "nome": "Estatueta de poder maravilhoso: cabras de marfim",
+   "nomeOriginal": "Ivory Goats Figurine of Wondrous Power",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Estatueta de animal que cabe no bolso. Com uma ação, diga a palavra de comando e jogue-a no chão a até 18 m: vira uma criatura viva (não se o espaço estiver ocupado ou for pequeno). Ela é amistosa, entende seus idiomas e obedece ordens faladas; sem ordens, só se defende. Volta a estatueta no fim da duração, ao chegar a 0 PV ou se você tocá-la e usar uma ação com a palavra de comando. Conjunto de três bodes."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "5d0b38c377d32da9"
+  },
+  {
+   "id": "figurine-of-wondrous-power-marble-elephant",
+   "nome": "Estatueta de poder maravilhoso: elefante de mármore",
+   "nomeOriginal": "Marble Elephant Figurine of Wondrous Power",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Estatueta de animal que cabe no bolso. Com uma ação, diga a palavra de comando e jogue-a no chão a até 18 m: vira uma criatura viva (não se o espaço estiver ocupado ou for pequeno). Ela é amistosa, entende seus idiomas e obedece ordens faladas; sem ordens, só se defende. Volta a estatueta no fim da duração, ao chegar a 0 PV ou se você tocá-la e usar uma ação com a palavra de comando. Estatueta de 10 cm; vira um elefante por até 24 horas; depois de usada, só após 7 dias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "04c9a6d4303a4e3e"
+  },
+  {
+   "id": "figurine-of-wondrous-power-obsidian-steed",
+   "nome": "Estatueta de poder maravilhoso: corcel de obsidiana",
+   "nomeOriginal": "Obsidian Steed Figurine of Wondrous Power",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Estatueta de animal que cabe no bolso. Com uma ação, diga a palavra de comando e jogue-a no chão a até 18 m: vira uma criatura viva (não se o espaço estiver ocupado ou for pequeno). Ela é amistosa, entende seus idiomas e obedece ordens faladas; sem ordens, só se defende. Volta a estatueta no fim da duração, ao chegar a 0 PV ou se você tocá-la e usar uma ação com a palavra de comando. Vira um pesadelo por até 24 horas, que luta apenas para se defender; depois de usada, só após 5 dias. Se você for de alinhamento bom, a cada uso há 10% de chance de ele ignorar suas ordens, inclusive a de voltar a estatueta; montá-lo nesse estado leva ambos a um local aleatório de Hades, onde volta a estatueta."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "1e773081a61295ab"
+  },
+  {
+   "id": "figurine-of-wondrous-power-onyx-dog",
+   "nome": "Estatueta de poder maravilhoso: cão de ônix",
+   "nomeOriginal": "Onyx Dog Figurine of Wondrous Power",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Estatueta de animal que cabe no bolso. Com uma ação, diga a palavra de comando e jogue-a no chão a até 18 m: vira uma criatura viva (não se o espaço estiver ocupado ou for pequeno). Ela é amistosa, entende seus idiomas e obedece ordens faladas; sem ordens, só se defende. Volta a estatueta no fim da duração, ao chegar a 0 PV ou se você tocá-la e usar uma ação com a palavra de comando. Vira um mastim por até 6 horas, com Inteligência 8, fala comum, visão no escuro de 18 m e enxerga criaturas e objetos invisíveis nesse alcance; depois de usada, só após 7 dias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "01f8d5e875a39b04"
+  },
+  {
+   "id": "figurine-of-wondrous-power-serpentine-owl",
+   "nome": "Estatueta de poder maravilhoso: coruja de serpentina",
+   "nomeOriginal": "Serpentine Owl Figurine of Wondrous Power",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Estatueta de animal que cabe no bolso. Com uma ação, diga a palavra de comando e jogue-a no chão a até 18 m: vira uma criatura viva (não se o espaço estiver ocupado ou for pequeno). Ela é amistosa, entende seus idiomas e obedece ordens faladas; sem ordens, só se defende. Volta a estatueta no fim da duração, ao chegar a 0 PV ou se você tocá-la e usar uma ação com a palavra de comando. Vira uma coruja gigante por até 8 horas; comunica-se telepaticamente com você a qualquer distância no mesmo plano. Depois de usada, só após 2 dias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "122b19f49742b3a6"
+  },
+  {
+   "id": "figurine-of-wondrous-power-silver-raven",
+   "nome": "Estatueta de poder maravilhoso: corvo de prata",
+   "nomeOriginal": "Silver Raven Figurine of Wondrous Power",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Estatueta de animal que cabe no bolso. Com uma ação, diga a palavra de comando e jogue-a no chão a até 18 m: vira uma criatura viva (não se o espaço estiver ocupado ou for pequeno). Ela é amistosa, entende seus idiomas e obedece ordens faladas; sem ordens, só se defende. Volta a estatueta no fim da duração, ao chegar a 0 PV ou se você tocá-la e usar uma ação com a palavra de comando. Vira um corvo por até 12 horas; depois de usada, só após 2 dias. Como corvo, permite conjurar mensageiro animal nele à vontade."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "7fbe725cc79f6302"
+  },
+  {
+   "id": "fishing-tackle",
+   "nome": "Equipamento de pesca",
+   "nomeOriginal": "Fishing tackle",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Vara de madeira, linha de seda, boias, anzóis, chumbadas, iscas e rede estreita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 po. Peso 2 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "2 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a6ee7c4188a05b79"
+  },
+  {
+   "id": "flail",
+   "nome": "Mangual",
+   "nomeOriginal": "Flail",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d8 contundente. Custo 10 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d8 contundente"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "flame-tongue",
+   "nome": "Língua de fogo",
+   "nomeOriginal": "Flame Tongue",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação bônus e a palavra de comando, a lâmina se incendeia: luz plena em 12 m e penumbra por mais 12 m, e causa 2d6 de dano de fogo extra em quem acertar. As chamas duram até repetir o comando com ação bônus, largar ou embainhar a espada."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "2b57e97629d2ca34"
+  },
+  {
+   "id": "flask-or-tankard",
+   "nome": "Frasco ou caneca",
+   "nomeOriginal": "Flask or tankard",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Capacidade: cerca de 0,5 L de líquido."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 pc. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 pc"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "dc4923973d00d1b5"
+  },
+  {
+   "id": "flute",
+   "nome": "Flauta",
+   "nomeOriginal": "Flute",
+   "classificacao": "ferramenta · musical-instrument · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instrumento musical. Com proficiência, some o bônus de proficiência aos testes para tocá-lo; um bardo pode usá-lo como foco de conjuração. Cada instrumento exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 2 po. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 po"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "47d70de72438965b"
+  },
+  {
+   "id": "folding-boat",
+   "nome": "Barco dobrável",
+   "nomeOriginal": "Folding Boat",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Caixa de madeira de 30 × 15 × 15 cm (2 kg) que flutua e guarda objetos. Três palavras de comando, cada uma com uma ação. A primeira abre um barco (3 × 1,2 × 0,6 m) com um par de remos, âncora, mastro e vela latina, para quatro criaturas Médias. A segunda abre um navio (7,2 × 2,4 × 1,8 m) com convés, bancos, cinco pares de remos, remo de leme, âncora, cabine e vela quadrada, para quinze criaturas Médias. Como embarcação, pesa como uma normal e o que estava na caixa permanece. A terceira o dobra de volta, sem criaturas a bordo; objetos que não couberem ficam de fora."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "b7da631835076d34"
+  },
+  {
+   "id": "forgery-kit",
+   "nome": "Kit de falsificação",
+   "nomeOriginal": "Forgery Kit",
+   "classificacao": "kit · kits · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Papéis, pergaminhos, penas, tintas, selos, lacre e folhas de ouro e prata para falsificações. Com proficiência, some o bônus de proficiência aos testes para falsificar um documento físico."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Kit. Custo 15 po. Peso 2,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Kit"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "15 po"
+     ],
+     [
+      "Peso",
+      "2,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "1ba19a8cd1ca7792"
+  },
+  {
+   "id": "frost-brand",
+   "nome": "Marca do gelo",
+   "nomeOriginal": "Frost Brand",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao acertar, +1d6 de dano de frio. Empunhando-a, resistência a dano de fogo. Em temperaturas congelantes emite luz plena em 3 m e penumbra por mais 3 m. Ao sacá-la, pode apagar todas as chamas não mágicas a até 9 m, no máximo uma vez por hora."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "3b219d6f4ee4f9df"
+  },
+  {
+   "id": "galley",
+   "nome": "Galé",
+   "nomeOriginal": "Galley",
+   "classificacao": "montaria-veiculo · waterborne-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Veículo aquático: 6,4 km/h. Com proficiência em veículos aquáticos, some o bônus de proficiência para controlá-lo em dificuldades."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 30000 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "30000 po"
+     ],
+     [
+      "Velocidade",
+      "6,4 km/h"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "19c9fcfb79656a09"
+  },
+  {
+   "id": "gauntlets-of-ogre-power",
+   "nome": "Manoplas de poder de ogro",
+   "nomeOriginal": "Gauntlets of Ogre Power",
+   "classificacao": "magico · hands · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto usa as manoplas, sua Força é 19. Sem efeito se já for 19 ou maior."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "a72b0de3de26d559"
+  },
+  {
+   "id": "gem-of-brightness",
+   "nome": "Gema de brilho",
+   "nomeOriginal": "Gem of Brightness",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Prisma com 50 cargas. Segurando-o, use uma ação e uma palavra de comando: 1ª) luz plena em 9 m e penumbra por mais 9 m, sem gastar carga, até repetir com ação bônus ou usar outra função; 2ª) 1 carga: facho numa criatura que veja a até 18 m, salvaguarda de Constituição CD 15 ou cega por 1 minuto (repete no fim de cada turno); 3ª) 5 cargas: clarão em cone de 9 m, cada criatura faz a mesma salvaguarda. Sem cargas, vira uma joia comum de 50 po."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "55b0eb30a2d873ae"
+  },
+  {
+   "id": "gem-of-seeing",
+   "nome": "Gema de visão",
+   "nomeOriginal": "Gem of Seeing",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "3 cargas. Com uma ação, diga a palavra de comando e gaste 1 carga: por 10 minutos tem visão verdadeira até 36 m ao olhar pela gema. Recupera 1d3 cargas no amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "00826f7a5368b94a"
+  },
+  {
+   "id": "giant-slayer",
+   "nome": "Matadora de gigantes",
+   "nomeOriginal": "Giant Slayer",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "+1 nas jogadas de ataque e de dano. Ao acertar um gigante, ele sofre 2d6 de dano extra do tipo da arma e faz salvaguarda de Força CD 15 ou cai. Conta qualquer criatura do tipo gigante, inclusive ettins e trolls."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "78ab19a0e66b80d6"
+  },
+  {
+   "id": "glaive",
+   "nome": "Glaive",
+   "nomeOriginal": "Glaive",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d10 cortante. Propriedades: pesada, alcance, duas mãos. Custo 20 po. Peso 3 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "20 po"
+     ],
+     [
+      "Peso",
+      "3 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d10 cortante"
+     ],
+     [
+      "Propriedades",
+      "pesada, alcance, duas mãos"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "glamoured-studded-leather-armor",
+   "nome": "Armadura de couro batido encantada",
+   "nomeOriginal": "Glamoured Studded Leather Armor",
+   "classificacao": "magico · body · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "+1 na CA. Com uma ação bônus e a palavra de comando, a armadura assume a aparência de roupas comuns ou de outra armadura, à sua escolha (cor, estilo, acessórios), mantendo volume e peso. Dura até usar de novo a propriedade ou tirar a armadura."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "be4955678006db4d"
+  },
+  {
+   "id": "glassblowers-tools",
+   "nome": "Ferramentas de soprador de vidro",
+   "nomeOriginal": "Glassblower's Tools",
+   "classificacao": "ferramenta · artisans-tools · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ferramentas de artesão de um ofício. Com proficiência, some o bônus de proficiência aos testes de habilidade que usem as ferramentas no ofício. Cada tipo exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 30 po. Peso 2,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "30 po"
+     ],
+     [
+      "Peso",
+      "2,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0ecff39e4534f052"
+  },
+  {
+   "id": "gloves-of-missile-snaring",
+   "nome": "Luvas de captura de projéteis",
+   "nomeOriginal": "Gloves of Missile Snaring",
+   "classificacao": "magico · hands · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando um ataque com arma à distância o acertar, use a reação para reduzir o dano em 1d10 + modificador de Destreza, se tiver uma mão livre. Se reduzir a 0, pode apanhar o projétil se couber na mão."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "c7f46d3a26aca258"
+  },
+  {
+   "id": "gloves-of-swimming-and-climbing",
+   "nome": "Luvas de natação e escalada",
+   "nomeOriginal": "Gloves of Swimming and Climbing",
+   "classificacao": "magico · hands · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escalar e nadar não custam movimento extra, e você tem +5 em testes de Força (Atletismo) para isso."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "b09441b9d0004437"
+  },
+  {
+   "id": "goggles-of-night",
+   "nome": "Óculos da noite",
+   "nomeOriginal": "Goggles of Night",
+   "classificacao": "magico · head · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando as lentes escuras, tem visão no escuro de 18 m; se já tiver, o alcance aumenta em 18 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "2530e2cd42fdcbbf"
+  },
+  {
+   "id": "grappling-hook",
+   "nome": "Gancho de escalada",
+   "nomeOriginal": "Grappling hook",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 po. Peso 2 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 po"
+     ],
+     [
+      "Peso",
+      "2 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "greataxe",
+   "nome": "Machado grande",
+   "nomeOriginal": "Greataxe",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d12 cortante. Propriedades: pesada, duas mãos. Custo 30 po. Peso 3,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "30 po"
+     ],
+     [
+      "Peso",
+      "3,5 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d12 cortante"
+     ],
+     [
+      "Propriedades",
+      "pesada, duas mãos"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "greatclub",
+   "nome": "Clava grande",
+   "nomeOriginal": "Greatclub",
+   "classificacao": "arma · simple-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma simples corpo a corpo. Dano 1d8 contundente. Propriedades: duas mãos. Custo 2 pp. Peso 5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 pp"
+     ],
+     [
+      "Peso",
+      "5 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Simples, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d8 contundente"
+     ],
+     [
+      "Propriedades",
+      "duas mãos"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "greatsword",
+   "nome": "Espada grande",
+   "nomeOriginal": "Greatsword",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 2d6 cortante. Propriedades: pesada, duas mãos. Custo 50 po. Peso 3 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "50 po"
+     ],
+     [
+      "Peso",
+      "3 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "2d6 cortante"
+     ],
+     [
+      "Propriedades",
+      "pesada, duas mãos"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "halberd",
+   "nome": "Alabarda",
+   "nomeOriginal": "Halberd",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d10 cortante. Propriedades: pesada, alcance, duas mãos. Custo 20 po. Peso 3 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "20 po"
+     ],
+     [
+      "Peso",
+      "3 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d10 cortante"
+     ],
+     [
+      "Propriedades",
+      "pesada, alcance, duas mãos"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "half-plate-armor",
+   "nome": "Meia armadura",
+   "nomeOriginal": "Half Plate Armor",
+   "classificacao": "armadura · medium · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Armadura média: soma o modificador de Destreza (máximo +2) à CA base. Placas moldadas cobrindo a maior parte do corpo; nas pernas, apenas grevas simples."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Armadura. Armadura média, CA 15 + Des (máx. 2). Desvantagem em Furtividade. Custo 750 po. Peso 20 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Armadura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "750 po"
+     ],
+     [
+      "Peso",
+      "20 kg"
+     ],
+     [
+      "Classe de Armadura",
+      "15 + Des (máx. 2)"
+     ],
+     [
+      "Furtividade",
+      "Desvantagem"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "43969c8be9c6bac9"
+  },
+  {
+   "id": "hammer",
+   "nome": "Martelo",
+   "nomeOriginal": "Hammer",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "hammer-of-thunderbolts",
+   "nome": "Martelo dos trovões",
+   "nomeOriginal": "Hammer of Thunderbolts",
+   "classificacao": "magico · twoHands · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "+1 nas jogadas de ataque e de dano."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "70949f0fc6bcd469"
+  },
+  {
+   "id": "hammer-sledge",
+   "nome": "Marreta",
+   "nomeOriginal": "Hammer, sledge",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 po. Peso 5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 po"
+     ],
+     [
+      "Peso",
+      "5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "handaxe",
+   "nome": "Machadinha",
+   "nomeOriginal": "Handaxe",
+   "classificacao": "arma · simple-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma simples corpo a corpo. Dano 1d6 cortante. Propriedades: leve, arremesso, arma de monge. Custo 5 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Simples, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d6 cortante"
+     ],
+     [
+      "Propriedades",
+      "leve, arremesso, arma de monge"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ],
+     [
+      "Arremesso",
+      "6 m / 18 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "handy-haversack",
+   "nome": "Mochila prática",
+   "nomeOriginal": "Handy Haversack",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Mochila com bolso central e dois laterais extradimensionais; cada lateral guarda até 10 kg e 0,06 m³, o central até 40 kg e 0,23 m³. Pesa sempre 2,5 kg. Guardar segue as regras normais de interação; retirar exige uma ação, e o item procurado está sempre por cima. Sobrecarregada, furada ou rasgada, rompe-se e o conteúdo se perde para sempre (artefatos reaparecem em algum lugar). Do avesso, despeja o conteúdo ileso e precisa ser desvirada. Criatura que respira sobrevive até 10 minutos antes de sufocar. Colocá-la num espaço extradimensional (bolsa de contenção, buraco portátil) destrói os dois e abre um portal de mão única para o Plano Astral, sugando criaturas a até 3 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "ca877f76e2bf63c4"
+  },
+  {
+   "id": "hat-of-disguise",
+   "nome": "Chapéu de disfarce",
+   "nomeOriginal": "Hat of Disguise",
+   "classificacao": "magico · head · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o chapéu, pode usar uma ação para conjurar disfarçar-se à vontade. A magia termina se o chapéu for removido."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "7338152954f85895"
+  },
+  {
+   "id": "headband-of-intellect",
+   "nome": "Bandana de intelecto",
+   "nomeOriginal": "Headband of Intellect",
+   "classificacao": "magico · head · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto usa a tiara, sua Inteligência é 19. Sem efeito se já for 19 ou maior."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "d782f19cc4a0ae64"
+  },
+  {
+   "id": "healers-kit",
+   "nome": "Kit de curandeiro",
+   "nomeOriginal": "Healer's Kit",
+   "classificacao": "kit · kits · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Bolsa com bandagens, unguentos e talas; dez usos. Com uma ação, gaste um uso para estabilizar criatura com 0 PV sem teste de Sabedoria (Medicina)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Kit. Custo 5 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Kit"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "7a9ccfc04f9b0a52"
+  },
+  {
+   "id": "helm-of-brilliance",
+   "nome": "Elmo de brilhantismo",
+   "nomeOriginal": "Helm of Brilliance",
+   "classificacao": "magico · head · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Elmo com 1d10 diamantes, 2d10 rubis, 3d10 opalas de fogo e 4d10 opalas; gema arrancada vira pó, e sem gemas o elmo perde a magia. Usando-o:"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "dffd98c8f8b5bf5c"
+  },
+  {
+   "id": "helm-of-comprehending-languages",
+   "nome": "Elmo de compreensão de idiomas",
+   "nomeOriginal": "Helm of Comprehending Languages",
+   "classificacao": "magico · head · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o elmo, pode usar uma ação para conjurar compreender idiomas à vontade."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9d19c00548036643"
+  },
+  {
+   "id": "helm-of-telepathy",
+   "nome": "Elmo de telepatia",
+   "nomeOriginal": "Helm of Telepathy",
+   "classificacao": "magico · head · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o elmo, use uma ação para conjurar detectar pensamentos (CD 13). Mantendo a concentração, com ação bônus envie uma mensagem telepática à criatura focada; ela pode responder com ação bônus enquanto o foco durar. Focando uma criatura, use uma ação para conjurar sugestão (CD 13) nela; a sugestão só volta no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "e918d93b2bc6ce65"
+  },
+  {
+   "id": "helm-of-teleportation",
+   "nome": "Elmo de teletransporte",
+   "nomeOriginal": "Helm of Teleportation",
+   "classificacao": "magico · head · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "3 cargas. Usando o elmo, gaste 1 carga com uma ação para conjurar teletransporte. Recupera 1d3 cargas no amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "d49f8b06324bb9a4"
+  },
+  {
+   "id": "herbalism-kit",
+   "nome": "Kit de herbalismo",
+   "nomeOriginal": "Herbalism Kit",
+   "classificacao": "kit · kits · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Tesouras, pilão, bolsas e frascos para remédios e poções. Com proficiência, some o bônus de proficiência aos testes para identificar ou aplicar ervas. A proficiência é necessária para criar antitoxina e poções de cura."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Kit. Custo 5 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Kit"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "6a66016fcf52df9b"
+  },
+  {
+   "id": "hide-armor",
+   "nome": "Gibão de peles",
+   "nomeOriginal": "Hide Armor",
+   "classificacao": "armadura · medium · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Armadura média: soma o modificador de Destreza (máximo +2) à CA base. Peles grossas e rústicas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Armadura. Armadura média, CA 12 + Des (máx. 2). Custo 10 po. Peso 6 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Armadura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "6 kg"
+     ],
+     [
+      "Classe de Armadura",
+      "12 + Des (máx. 2)"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "b7d527bf71e2501d"
+  },
+  {
+   "id": "holy-avenger",
+   "nome": "Vingadora sagrada",
+   "nomeOriginal": "Holy Avenger",
+   "classificacao": "magico · oneHand · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por paladino. +3 nas jogadas de ataque e de dano. Ínferos e mortos-vivos acertados sofrem 2d10 de dano radiante extra. Empunhando a espada desembainhada, cria aura de 3 m: você e criaturas amistosas nela têm vantagem em salvaguardas contra magias e efeitos mágicos. Com 17 ou mais níveis de paladino, a aura é de 9 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "c460c7b70b7c36a9"
+  },
+  {
+   "id": "holy-water-flask",
+   "nome": "Água benta (frasco)",
+   "nomeOriginal": "Holy water (flask)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue numa criatura a até 1,5 m ou arremesse até 6 m (ataque à distância, arma improvisada): ínferos e mortos-vivos sofrem 2d6 de dano radiante. Clérigo ou paladino pode criá-la em um ritual de 1 hora, com 25 po de pó de prata e um espaço de 1º círculo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 25 po. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "25 po"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0f3ecd01db7a390d"
+  },
+  {
+   "id": "horn",
+   "nome": "Trompa",
+   "nomeOriginal": "Horn",
+   "classificacao": "ferramenta · musical-instrument · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instrumento musical. Com proficiência, some o bônus de proficiência aos testes para tocá-lo; um bardo pode usá-lo como foco de conjuração. Cada instrumento exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 3 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "3 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "47d70de72438965b"
+  },
+  {
+   "id": "horn-of-blasting",
+   "nome": "Trompa de explosão",
+   "nomeOriginal": "Horn of Blasting",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, diga a palavra de comando e sopre: estrondo em cone de 9 m, audível a 180 m. Cada criatura faz salvaguarda de Constituição CD 15: falha, 5d6 de dano trovejante e surda por 1 minuto; sucesso, metade, sem surdez. Criaturas e objetos de vidro ou cristal têm desvantagem e sofrem 10d6. Cada uso tem 20% de chance de explodir a trombeta: 10d6 de dano de fogo em quem sopra, destruindo-a."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9b7c9b8ebb2874a0"
+  },
+  {
+   "id": "horn-of-valhalla-brass",
+   "nome": "Trompa de Valhalla de latão",
+   "nomeOriginal": "Brass Horn of Valhalla",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, sopre: surgem 3d4+3 espíritos guerreiros (estatísticas de furioso) a até 18 m; voltam a Valhalla após 1 hora ou ao chegar a 0 PV. Exige proficiência com todas as armas simples; sem cumpri-lo, os furiosos atacam você; cumprindo, são amistosos e obedecem. Só pode ser usada de novo após 7 dias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9215d7db6ddc4dd1"
+  },
+  {
+   "id": "horn-of-valhalla-bronze",
+   "nome": "Trompa de Valhalla de bronze",
+   "nomeOriginal": "Bronze Horn of Valhalla",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, sopre: surgem 4d4+4 espíritos guerreiros (estatísticas de furioso) a até 18 m; voltam a Valhalla após 1 hora ou ao chegar a 0 PV. Exige proficiência com todas as armaduras médias; sem cumpri-lo, os furiosos atacam você; cumprindo, são amistosos e obedecem. Só pode ser usada de novo após 7 dias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "8b3fce578084d28d"
+  },
+  {
+   "id": "horn-of-valhalla-iron",
+   "nome": "Trompa de Valhalla de ferro",
+   "nomeOriginal": "Iron Horn of Valhalla",
+   "classificacao": "magico · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, sopre: surgem 5d4+5 espíritos guerreiros (estatísticas de furioso) a até 18 m; voltam a Valhalla após 1 hora ou ao chegar a 0 PV. Exige proficiência com todas as armas marciais; sem cumpri-lo, os furiosos atacam você; cumprindo, são amistosos e obedecem. Só pode ser usada de novo após 7 dias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "2d8593f37a8d7967"
+  },
+  {
+   "id": "horn-of-valhalla-silver",
+   "nome": "Trompa de Valhalla de prata",
+   "nomeOriginal": "Silver Horn of Valhalla",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, sopre: surgem 2d4+2 espíritos guerreiros (estatísticas de furioso) a até 18 m; voltam a Valhalla após 1 hora ou ao chegar a 0 PV. Sem requisito; sem cumpri-lo, os furiosos atacam você; cumprindo, são amistosos e obedecem. Só pode ser usada de novo após 7 dias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "5833791f18b47c6b"
+  },
+  {
+   "id": "horse-draft",
+   "nome": "Cavalo de tração",
+   "nomeOriginal": "Horse, draft",
+   "classificacao": "montaria-veiculo · mounts-and-other-animals · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Montaria ou animal de carga: deslocamento 12 m, capacidade de carga 270 kg. Puxando um veículo, move até cinco vezes essa carga, incluindo o peso do veículo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 50 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "50 po"
+     ],
+     [
+      "Velocidade",
+      "12 m/rodada"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "220ccfc8cdaf834c"
+  },
+  {
+   "id": "horse-riding",
+   "nome": "Cavalo de montaria",
+   "nomeOriginal": "Horse, riding",
+   "classificacao": "montaria-veiculo · mounts-and-other-animals · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Montaria ou animal de carga: deslocamento 18 m, capacidade de carga 240 kg. Puxando um veículo, move até cinco vezes essa carga, incluindo o peso do veículo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 75 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "75 po"
+     ],
+     [
+      "Velocidade",
+      "18 m/rodada"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "103253ed6ed997fd"
+  },
+  {
+   "id": "horseshoes-of-a-zephyr",
+   "nome": "Ferraduras do zéfiro",
+   "nomeOriginal": "Horseshoes of a Zephyr",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Jogo de quatro ferraduras. Com as quatro num cavalo ou similar, a criatura se move normalmente flutuando 10 cm acima do chão (cruza água ou lava), não deixa rastros, ignora terreno difícil e pode viajar até 12 horas por dia sem exaustão por marcha forçada."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "8190a1add3c4b711"
+  },
+  {
+   "id": "horseshoes-of-speed",
+   "nome": "Ferraduras de velocidade",
+   "nomeOriginal": "Horseshoes of Speed",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Jogo de quatro ferraduras. Com as quatro num cavalo ou similar, o deslocamento de caminhada aumenta em 9 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "ee76bfca2a54af64"
+  },
+  {
+   "id": "hourglass",
+   "nome": "Ampulheta",
+   "nomeOriginal": "Hourglass",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 25 po. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "25 po"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "hunting-trap",
+   "nome": "Armadilha de caça",
+   "nomeOriginal": "Hunting trap",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Armada com uma ação, fecha dentes de aço quando pisada; presa por corrente a algo imóvel. Quem pisa faz salvaguarda de Destreza CD 13 ou sofre 1d4 perfurante e para, ficando limitado à corrente (em geral 90 cm). Ação com Força CD 13 liberta; cada falha causa 1 perfurante."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 po. Peso 12,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "12,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "18204f5d2f26e0ab"
+  },
+  {
+   "id": "immovable-rod",
+   "nome": "Bastão imóvel",
+   "nomeOriginal": "Immovable Rod",
+   "classificacao": "magico · oneHand · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Barra de ferro com um botão. Com uma ação, aperte-o: a barra fica fixa no lugar, mesmo desafiando a gravidade, até alguém usar uma ação para apertar de novo. Sustenta até 4.000 kg; mais que isso a desativa. Com uma ação, teste de Força CD 30 move a barra fixa até 3 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "4c99dd287c05247e"
+  },
+  {
+   "id": "ink-1-ounce-bottle",
+   "nome": "Tinta (Frasco)",
+   "nomeOriginal": "Ink (1 ounce bottle)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 10 po. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "ink-pen",
+   "nome": "Caneta de Tinta",
+   "nomeOriginal": "Ink pen",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 pc. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 pc"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "instant-fortress",
+   "nome": "Fortaleza instantânea",
+   "nomeOriginal": "Instant Fortress",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, coloque o cubo de metal (2,5 cm) no chão e diga a palavra de comando: cresce uma torre quadrada de adamante (6 m de lado, 9 m de altura), com seteiras, ameias, dois andares, escada e alçapão. A porta, voltada para você, só abre ao seu comando (ação bônus) e é imune a arrombar e magias similares. Cada criatura na área faz salvaguarda de Destreza CD 15: 10d10 de dano contundente se falhar, metade se passar, e é empurrada para fora; objetos soltos sofrem o dano. Não pode ser tombada. Telhado, porta e paredes têm 100 PV cada, imunidade a armas não mágicas (exceto de cerco) e resistência ao resto. Só desejo repara (50 PV por conjuração). Some com uma ação e a palavra de comando, se estiver vazia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "92320a15999b6db9"
+  },
+  {
+   "id": "ioun-stone-of-absorption",
+   "nome": "Pedra de Ioun de absorção",
+   "nomeOriginal": "Ioun Stone of Absorption",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-agility",
+   "nome": "Pedra de Ioun de agilidade",
+   "nomeOriginal": "Ioun Stone of Agility",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-awareness",
+   "nome": "Pedra de Ioun de percepção",
+   "nomeOriginal": "Ioun Stone of Awareness",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-fortitude",
+   "nome": "Pedra de Ioun de fortitude",
+   "nomeOriginal": "Ioun Stone of Fortitude",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-greater-absorption",
+   "nome": "Pedra de Ioun de absorção maior",
+   "nomeOriginal": "Ioun Stone of Greater Absorption",
+   "classificacao": "magico · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-insight",
+   "nome": "Pedra de Ioun de intuição",
+   "nomeOriginal": "Ioun Stone of Insight",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-intellect",
+   "nome": "Pedra de Ioun de intelecto",
+   "nomeOriginal": "Ioun Stone of Intellect",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-leadership",
+   "nome": "Pedra de Ioun de liderança",
+   "nomeOriginal": "Ioun Stone of Leadership",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-mastery",
+   "nome": "Pedra de Ioun de maestria",
+   "nomeOriginal": "Ioun Stone of Mastery",
+   "classificacao": "magico · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-protection",
+   "nome": "Pedra de Ioun de proteção",
+   "nomeOriginal": "Ioun Stone of Protection",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-regeneration",
+   "nome": "Pedra de Ioun de regeneração",
+   "nomeOriginal": "Ioun Stone of Regeneration",
+   "classificacao": "magico · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-reserve",
+   "nome": "Pedra de Ioun de reserva",
+   "nomeOriginal": "Ioun Stone of Reserve",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-strength",
+   "nome": "Pedra de Ioun de força",
+   "nomeOriginal": "Ioun Stone of Strength",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "ioun-stone-of-sustenance",
+   "nome": "Pedra de Ioun de sustento",
+   "nomeOriginal": "Ioun Stone of Sustenance",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue a pedra no ar: ela orbita sua cabeça a 1d3 × 30 cm e concede o benefício. Para tirá-la, outra criatura usa uma ação (ataque contra CA 24 ou Destreza (Acrobacia) CD 24); você pode usar uma ação para pegá-la e guardá-la, encerrando o efeito. Pedra: CA 24, 10 PV, resistência a todo dano; conta como objeto vestido enquanto orbita."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "48238591a1c13281"
+  },
+  {
+   "id": "iron-bands-of-binding",
+   "nome": "Faixas de ferro de aprisionamento",
+   "nomeOriginal": "Iron Bands of Binding",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Esfera de ferro (7,5 cm, 0,5 kg). Com uma ação e a palavra de comando, arremesse-a numa criatura Enorme ou menor que veja a até 18 m; faça um ataque à distância (Destreza + proficiência). Se acertar, o alvo fica impedido até você repetir o comando com ação bônus. Isso, ou errar, faz as tiras voltarem a esfera. Qualquer criatura, inclusive a presa, pode usar uma ação para Força CD 20: se passar, destrói o item e liberta; se falhar, suas tentativas falham por 24 horas. Depois de usada, só no próximo amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "bf241567bfdd676b"
+  },
+  {
+   "id": "iron-flask",
+   "nome": "Frasco de ferro",
+   "nomeOriginal": "Iron Flask",
+   "classificacao": "magico · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação e a palavra de comando, mire uma criatura que veja a até 18 m: se for de outro plano, salvaguarda de Sabedoria CD 17 ou fica presa no frasco (vantagem se já foi presa antes), uma por vez, sem respirar, comer, beber ou envelhecer. Com uma ação, destampe para soltá-la: ela é amistosa e obedece por 1 hora (sem ordens ou com ordem suicida, só se defende); depois age conforme sua natureza. Identificação revela que há uma criatura, mas só abrindo se sabe qual."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a79b1eddfb650a17"
+  },
+  {
+   "id": "javelin",
+   "nome": "Azagaia",
+   "nomeOriginal": "Javelin",
+   "classificacao": "arma · simple-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma simples corpo a corpo. Dano 1d6 perfurante. Propriedades: arremesso, arma de monge. Custo 5 pp. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 pp"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Simples, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d6 perfurante"
+     ],
+     [
+      "Propriedades",
+      "arremesso, arma de monge"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ],
+     [
+      "Arremesso",
+      "9 m / 36 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "javelin-of-lightning",
+   "nome": "Azagaia de relâmpagos",
+   "nomeOriginal": "Javelin of Lightning",
+   "classificacao": "magico · oneHand · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Azagaia mágica. Ao arremessá-la com a palavra de comando, vira um relâmpago em linha de 1,5 m de largura até um alvo a até 36 m: cada criatura na linha, exceto você e o alvo, faz salvaguarda de Destreza CD 13, sofrendo 4d6 de dano elétrico ou metade. Ao chegar, volta a ser azagaia: ataque à distância contra o alvo; se acertar, dano da azagaia mais 4d6 elétrico. A propriedade só volta no próximo amanhecer (a azagaia continua mágica)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "39df5b586edb2e90"
+  },
+  {
+   "id": "jewelers-tools",
+   "nome": "Ferramentas de joalheiro",
+   "nomeOriginal": "Jeweler's Tools",
+   "classificacao": "ferramenta · artisans-tools · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ferramentas de artesão de um ofício. Com proficiência, some o bônus de proficiência aos testes de habilidade que usem as ferramentas no ofício. Cada tipo exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 25 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "25 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0ecff39e4534f052"
+  },
+  {
+   "id": "jug-or-pitcher",
+   "nome": "Jarro ou jarra",
+   "nomeOriginal": "Jug or pitcher",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Capacidade: cerca de 4 L de líquido."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 pc. Peso 2 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 pc"
+     ],
+     [
+      "Peso",
+      "2 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "8d0898e8cab605a4"
+  },
+  {
+   "id": "keelboat",
+   "nome": "Barco fluvial",
+   "nomeOriginal": "Keelboat",
+   "classificacao": "montaria-veiculo · waterborne-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Veículo aquático: 1,6 km/h. Com proficiência em veículos aquáticos, some o bônus de proficiência para controlá-lo em dificuldades. Usado em lagos e rios: a favor da corrente, some a velocidade dela; não rema contra corrente forte."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 3000 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "3000 po"
+     ],
+     [
+      "Velocidade",
+      "1,6 km/h"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "2f699d30ba6f2fa6"
+  },
+  {
+   "id": "ladder-10-foot",
+   "nome": "Escada (3 m)",
+   "nomeOriginal": "Ladder (10-foot)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 pp. Peso 12,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 pp"
+     ],
+     [
+      "Peso",
+      "12,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "lamp",
+   "nome": "Lamparina",
+   "nomeOriginal": "Lamp",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Luz plena em 4,5 m e penumbra por mais 9 m; queima 6 horas com um frasco de óleo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 pp. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 pp"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "134550aa808c479e"
+  },
+  {
+   "id": "lance",
+   "nome": "Lança de montaria",
+   "nomeOriginal": "Lance",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Desvantagem ao atacar alvo a até 1,5 m. Exige duas mãos quando você não está montado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d12 perfurante. Propriedades: alcance, especial. Custo 10 po. Peso 3 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "3 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d12 perfurante"
+     ],
+     [
+      "Propriedades",
+      "alcance, especial"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "cc0cef53735d6a3f"
+  },
+  {
+   "id": "lantern-bullseye",
+   "nome": "Lanterna de foco",
+   "nomeOriginal": "Lantern, bullseye",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Luz plena em cone de 18 m e penumbra por mais 18 m; queima 6 horas com um frasco de óleo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 10 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "f60e8854d22aac9c"
+  },
+  {
+   "id": "lantern-hooded",
+   "nome": "Lanterna Coberta",
+   "nomeOriginal": "Lantern, hooded",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Luz plena em 9 m e penumbra por mais 9 m; queima 6 horas com um frasco de óleo. Com uma ação, baixe o capuz: penumbra em 1,5 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "1f5d7ba6d7e8b72a"
+  },
+  {
+   "id": "lantern-of-revealing",
+   "nome": "Lanterna de revelação",
+   "nomeOriginal": "Lantern of Revealing",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Acesa, queima 6 horas com 0,5 L de óleo: luz plena em 9 m e penumbra por mais 9 m. Criaturas e objetos invisíveis ficam visíveis na luz plena. Com uma ação, baixe o capuz para penumbra de 1,5 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "d6376d8cd9c6d2a8"
+  },
+  {
+   "id": "leather-armor",
+   "nome": "Armadura de couro",
+   "nomeOriginal": "Leather Armor",
+   "classificacao": "armadura · light · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Armadura leve: soma o modificador de Destreza à CA base. Peitoral e ombreiras de couro endurecido em óleo fervente; o resto é de material flexível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Armadura. Armadura leve, CA 11 + Des. Custo 10 po. Peso 5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Armadura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "5 kg"
+     ],
+     [
+      "Classe de Armadura",
+      "11 + Des"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "13f8f9ba39c7a06e"
+  },
+  {
+   "id": "leatherworkers-tools",
+   "nome": "Ferramentas de curtidor",
+   "nomeOriginal": "Leatherworker's Tools",
+   "classificacao": "ferramenta · artisans-tools · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ferramentas de artesão de um ofício. Com proficiência, some o bônus de proficiência aos testes de habilidade que usem as ferramentas no ofício. Cada tipo exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 5 po. Peso 2,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "2,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0ecff39e4534f052"
+  },
+  {
+   "id": "light-hammer",
+   "nome": "Martelo leve",
+   "nomeOriginal": "Light hammer",
+   "classificacao": "arma · simple-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma simples corpo a corpo. Dano 1d4 contundente. Propriedades: leve, arremesso, arma de monge. Custo 2 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Simples, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d4 contundente"
+     ],
+     [
+      "Propriedades",
+      "leve, arremesso, arma de monge"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ],
+     [
+      "Arremesso",
+      "6 m / 18 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "little-bag-of-sand",
+   "nome": "Saco Pequeno de Areia",
+   "nomeOriginal": "Little bag of sand",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "lock",
+   "nome": "Cadeado",
+   "nomeOriginal": "Lock",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Vem com uma chave. Sem ela, quem é proficiente com ferramentas de ladrão abre com Destreza CD 15."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 10 po. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "697a66bc16d93fbe"
+  },
+  {
+   "id": "longbow",
+   "nome": "Arco longo",
+   "nomeOriginal": "Longbow",
+   "classificacao": "arma · martial-ranged · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial à distância. Dano 1d8 perfurante. Propriedades: munição, pesada, duas mãos. Custo 50 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "50 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, à distância"
+     ],
+     [
+      "Dano",
+      "1d8 perfurante"
+     ],
+     [
+      "Propriedades",
+      "munição, pesada, duas mãos"
+     ],
+     [
+      "Alcance",
+      "45 m / 180 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "longship",
+   "nome": "Barco longo",
+   "nomeOriginal": "Longship",
+   "classificacao": "montaria-veiculo · waterborne-vehicles · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Veículo aquático: 4,8 km/h. Com proficiência em veículos aquáticos, some o bônus de proficiência para controlá-lo em dificuldades."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 10000 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10000 po"
+     ],
+     [
+      "Velocidade",
+      "4,8 km/h"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "752f4b053b99a9c7"
+  },
+  {
+   "id": "longsword",
+   "nome": "Espada longa",
+   "nomeOriginal": "Longsword",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d8 cortante. 1d10 com duas mãos. Propriedades: versátil. Custo 15 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "15 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d8 cortante (1d10 com duas mãos)"
+     ],
+     [
+      "Propriedades",
+      "versátil"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "luck-blade",
+   "nome": "Lâmina da sorte",
+   "nomeOriginal": "Luck Blade",
+   "classificacao": "magico · oneHand · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "+1 nas jogadas de ataque e de dano e, portando-a, +1 em salvaguardas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "12cd93bbb10ba9b9"
+  },
+  {
+   "id": "lute",
+   "nome": "Alaúde",
+   "nomeOriginal": "Lute",
+   "classificacao": "ferramenta · musical-instrument · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instrumento musical. Com proficiência, some o bônus de proficiência aos testes para tocá-lo; um bardo pode usá-lo como foco de conjuração. Cada instrumento exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 35 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "35 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "47d70de72438965b"
+  },
+  {
+   "id": "lyre",
+   "nome": "Lira",
+   "nomeOriginal": "Lyre",
+   "classificacao": "ferramenta · musical-instrument · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instrumento musical. Com proficiência, some o bônus de proficiência aos testes para tocá-lo; um bardo pode usá-lo como foco de conjuração. Cada instrumento exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 30 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "30 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "47d70de72438965b"
+  },
+  {
+   "id": "mace",
+   "nome": "Maça",
+   "nomeOriginal": "Mace",
+   "classificacao": "arma · simple-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma simples corpo a corpo. Dano 1d6 contundente. Propriedades: arma de monge. Custo 5 po. Peso 2 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "2 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Simples, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d6 contundente"
+     ],
+     [
+      "Propriedades",
+      "arma de monge"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "mace-of-disruption",
+   "nome": "Maça de ruptura",
+   "nomeOriginal": "Mace of Disruption",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ínferos e mortos-vivos acertados sofrem 2d6 de dano radiante extra. Se o alvo ficar com 25 PV ou menos, salvaguarda de Sabedoria CD 15 ou é destruído; se passar, fica amedrontado de você até o fim do seu próximo turno. Empunhada, emite luz plena em 6 m e penumbra por mais 6 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "50f48a4f706927bb"
+  },
+  {
+   "id": "mace-of-smiting",
+   "nome": "Maça de golpear",
+   "nomeOriginal": "Mace of Smiting",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "+1 nas jogadas de ataque e de dano (+3 contra constructos). Num 20 no ataque, +2d6 de dano contundente (4d6 contra constructo); constructo que ficar com 25 PV ou menos é destruído."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "79b57dd4c89ae252"
+  },
+  {
+   "id": "mace-of-terror",
+   "nome": "Maça de terror",
+   "nomeOriginal": "Mace of Terror",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "3 cargas. Empunhando-a, gaste 1 carga com uma ação: cada criatura que escolher a até 9 m faz salvaguarda de Sabedoria CD 15 ou fica amedrontada por 1 minuto. Amedrontada, gasta os turnos fugindo o máximo possível, não se aproxima voluntariamente a menos de 9 m, não tem reações e só pode usar Disparada ou tentar escapar do que a impede de se mover (sem para onde ir, pode Esquivar). Repete a salvaguarda no fim de cada turno. Recupera 1d3 cargas no amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "015b2684459762cc"
+  },
+  {
+   "id": "magnifying-glass",
+   "nome": "Lupa",
+   "nomeOriginal": "Magnifying glass",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Vantagem em testes para avaliar ou inspecionar itens pequenos ou muito detalhados. Acende fogo com luz forte como a do sol, isca e cerca de 5 minutos."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 100 po. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "100 po"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "3288620f0f369e59"
+  },
+  {
+   "id": "manacles",
+   "nome": "Algemas",
+   "nomeOriginal": "Manacles",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Prendem criatura Pequena ou Média. Escapar: Destreza CD 20; quebrar: Força CD 20; 15 PV. Vêm com uma chave; sem ela, ferramentas de ladrão abrem com Destreza CD 15."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 po. Peso 3 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 po"
+     ],
+     [
+      "Peso",
+      "3 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "5e8c035a304810f8"
+  }
+ ]
+}

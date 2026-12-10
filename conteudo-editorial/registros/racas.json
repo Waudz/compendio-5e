@@ -1,0 +1,1019 @@
+{
+ "categoria": "racas",
+ "commit": "8c58fcc",
+ "lote": 1,
+ "registros": [
+  {
+   "id": "dwarf",
+   "nome": "Anão",
+   "classificacao": "raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "nomeOriginal": "Dwarf",
+    "deslocamentoEmPes": 25,
+    "tamanho": "Medium",
+    "caracteristicas": [
+     "Visão no Escuro",
+     "Resiliência Anã",
+     "Especialista em Rochas",
+     "Treinamento de Combate Anão",
+     "Proficiência com Ferramentas"
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "elf",
+   "nome": "Elfo",
+   "classificacao": "raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "nomeOriginal": "Elf",
+    "deslocamentoEmPes": 30,
+    "tamanho": "Medium",
+    "caracteristicas": [
+     "Visão no Escuro",
+     "Ancestralidade Feérica",
+     "Transe",
+     "Sentidos Aguçados"
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "halfling",
+   "nome": "Halfling",
+   "classificacao": "raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "nomeOriginal": "Halfling",
+    "deslocamentoEmPes": 25,
+    "tamanho": "Small",
+    "caracteristicas": [
+     "Bravura",
+     "Agilidade Halfling",
+     "Sortudo"
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "human",
+   "nome": "Humano",
+   "classificacao": "raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "nomeOriginal": "Human",
+    "deslocamentoEmPes": 30,
+    "tamanho": "Medium",
+    "caracteristicas": []
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "dragonborn",
+   "nome": "Draconato",
+   "classificacao": "raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "nomeOriginal": "Dragonborn",
+    "deslocamentoEmPes": 30,
+    "tamanho": "Medium",
+    "caracteristicas": [
+     "Ancestralidade Dracônica",
+     "Arma de Sopro",
+     "Resistência a Dano"
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "gnome",
+   "nome": "Gnomo",
+   "classificacao": "raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "nomeOriginal": "Gnome",
+    "deslocamentoEmPes": 25,
+    "tamanho": "Small",
+    "caracteristicas": [
+     "Visão no Escuro",
+     "Esperteza Gnômica"
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "half-elf",
+   "nome": "Meio-elfo",
+   "classificacao": "raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "nomeOriginal": "Half-Elf",
+    "deslocamentoEmPes": 30,
+    "tamanho": "Medium",
+    "caracteristicas": [
+     "Visão no Escuro",
+     "Ancestralidade Feérica",
+     "Versatilidade em Perícias"
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "half-orc",
+   "nome": "Meio-orc",
+   "classificacao": "raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "nomeOriginal": "Half-Orc",
+    "deslocamentoEmPes": 30,
+    "tamanho": "Medium",
+    "caracteristicas": [
+     "Visão no Escuro",
+     "Ataques Selvagens",
+     "Resistência Implacável",
+     "Ameaçador"
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "tiefling",
+   "nome": "Tiefling",
+   "classificacao": "raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "nomeOriginal": "Tiefling",
+    "deslocamentoEmPes": 30,
+    "tamanho": "Medium",
+    "caracteristicas": [
+     "Visão no Escuro",
+     "Resistência Infernal",
+     "Legado Infernal"
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "hill-dwarf",
+   "nome": "Anão da Colina",
+   "classificacao": "sub-raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "raca": "Anão",
+    "original": "As a hill dwarf, you have keen senses, deep intuition, and remarkable resilience.",
+    "caracteristicas": [
+     "Robustez Anã"
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "high-elf",
+   "nome": "Elfo Alto",
+   "classificacao": "sub-raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "raca": "Elfo",
+    "original": "As a high elf, you have a keen mind and a mastery of at least the basics of magic. In many fantasy gaming worlds, there are two kinds of high elves. One type is haughty and reclusive, believing themselves to be superior to non-elves and even other elves. The other type is more common and more friendly, and often encountered among humans and other races.",
+    "caracteristicas": [
+     "Treinamento Élfico com Armas",
+     "Truque de Alto Elfo",
+     "Idioma Adicional"
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "lightfoot-halfling",
+   "nome": "Halfling Pés Leves",
+   "classificacao": "sub-raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "raca": "Halfling",
+    "original": "As a lightfoot halfling, you can easily hide from notice, even using other people as cover. You're inclined to be affable and get along well with others. Lightfoots are more prone to wanderlust than other halflings, and often dwell alongside other races or take up a nomadic life.",
+    "caracteristicas": [
+     "Furtividade Natural"
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "rock-gnome",
+   "nome": "Gnomo da Rocha",
+   "classificacao": "sub-raça",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "raca": "Gnomo",
+    "original": "As a rock gnome, you have a natural inventiveness and hardiness beyond that of other gnomes.",
+    "caracteristicas": [
+     "Conhecimento de Artífice",
+     "Engenhoqueiro"
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "traco:darkvision",
+   "nome": "Visão no Escuro",
+   "nomeOriginal": "Darkvision",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Até 18 m, penumbra é tratada como luz plena e escuridão como penumbra. Na escuridão, você distingue tons de cinza, não cores."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "74141bbb3ce6be2d"
+  },
+  {
+   "id": "traco:dwarven-resilience",
+   "nome": "Resiliência Anã",
+   "nomeOriginal": "Dwarven Resilience",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Vantagem nos testes de resistência contra veneno e resistência a dano de veneno. Não é um bônus permanente a todos os testes."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You have advantage on saving throws against poison, and you have resistance against poison damage."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "b119f46609972c30"
+  },
+  {
+   "id": "traco:dwarven-combat-training",
+   "nome": "Treinamento de Combate Anão",
+   "nomeOriginal": "Dwarven Combat Training",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Proficiência com machado de batalha, machadinha, martelo leve e martelo de guerra."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You have proficiency with the battleaxe, handaxe, light hammer, and warhammer."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "42bba4333dbf053f"
+  },
+  {
+   "id": "traco:tool-proficiency",
+   "nome": "Proficiência com Ferramentas",
+   "nomeOriginal": "Tool Proficiency",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha ferramentas de ferreiro, suprimentos de cervejeiro ou ferramentas de pedreiro."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You gain proficiency with the artisan's tools of your choice: smith's tools, brewer's supplies, or mason's tools."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "3397a04526c8b90d"
+  },
+  {
+   "id": "traco:stonecunning",
+   "nome": "Especialista em Rochas",
+   "nomeOriginal": "Stonecunning",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Em testes de História sobre a origem de trabalhos em pedra, você é considerado proficiente e soma o dobro do bônus de proficiência."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "Whenever you make an Intelligence (History) check related to the origin of stonework, you are considered proficient in the History skill and add double your proficiency bonus to the check, instead of your normal proficiency bonus."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5fd51b796d9883e7"
+  },
+  {
+   "id": "traco:dwarven-toughness",
+   "nome": "Robustez Anã",
+   "nomeOriginal": "Dwarven Toughness",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Seu máximo de PV aumenta em 1 no primeiro nível e em mais 1 a cada nível. Esse aumento já está incluído na ficha calculada."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "Your hit point maximum increases by 1, and it increases by 1 every time you gain a level."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "e8083ec13316669f"
+  },
+  {
+   "id": "traco:keen-senses",
+   "nome": "Sentidos Aguçados",
+   "nomeOriginal": "Keen Senses",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Proficiência em Percepção, já incluída nas perícias calculadas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You have proficiency in the Perception skill."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "0d11930036507c08"
+  },
+  {
+   "id": "traco:fey-ancestry",
+   "nome": "Ancestralidade Feérica",
+   "nomeOriginal": "Fey Ancestry",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Vantagem em testes de resistência contra ser enfeitiçado. Magia não pode colocar você para dormir."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You have advantage on saving throws against being charmed, and magic cannot put you to sleep."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "582df096e4b7a5ae"
+  },
+  {
+   "id": "traco:trance",
+   "nome": "Transe",
+   "nomeOriginal": "Trance",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Elfos meditam profundamente por quatro horas em vez de dormir. A meditação concede os benefícios do sono."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "Elves do not need to sleep. Instead, they meditate deeply, remaining semiconscious, for 4 hours a day. (The Common word for such meditation is \"trance.\") While meditating, you can dream after a fashion; such dreams are actually mental exercises that have become reflexive through years of practice. After resting this way, you gain the same benefit that a human does from 8 hours of sleep."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "0df5fad7f265da59"
+  },
+  {
+   "id": "traco:elf-weapon-training",
+   "nome": "Treinamento Élfico com Armas",
+   "nomeOriginal": "Elf Weapon Training",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Proficiência com espada longa, espada curta, arco curto e arco longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You have proficiency with the longsword, shortsword, shortbow, and longbow."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "bc25548b02e77fcd"
+  },
+  {
+   "id": "traco:high-elf-cantrip",
+   "nome": "Truque de Alto Elfo",
+   "nomeOriginal": "High Elf Cantrip",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você conhece um truque à sua escolha da lista de magias de mago. Inteligência é o seu atributo de conjuração para ele."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You know one cantrip of your choice form the wizard spell list. Intelligence is your spellcasting ability for it."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "5635b2e34ee545c3"
+  },
+  {
+   "id": "traco:extra-language",
+   "nome": "Idioma Adicional",
+   "nomeOriginal": "Extra Language",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha mais um idioma."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You can speak, read, and write one extra language of your choice."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "3935e73428511fd4"
+  },
+  {
+   "id": "traco:lucky",
+   "nome": "Sortudo",
+   "nomeOriginal": "Lucky",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando obtiver 1 no d20 de um ataque, teste de atributo ou teste de resistência, role novamente e use o novo resultado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "When you roll a 1 on the d20 for an attack roll, ability check, or saving throw, you can reroll the die and must use the new roll."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "fb92551b226ecc6b"
+  },
+  {
+   "id": "traco:brave",
+   "nome": "Bravura",
+   "nomeOriginal": "Brave",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Vantagem em testes de resistência contra ficar amedrontado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You have advantage on saving throw against being frightened."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "29dd43bb6c16436f"
+  },
+  {
+   "id": "traco:halfling-nimbleness",
+   "nome": "Agilidade Halfling",
+   "nomeOriginal": "Halfling Nimbleness",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você pode atravessar o espaço de criaturas de tamanho maior que o seu."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You can move through the space of any creature that is of a size larger than yours."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "164734f9bc455853"
+  },
+  {
+   "id": "traco:naturally-stealthy",
+   "nome": "Furtividade Natural",
+   "nomeOriginal": "Naturally Stealthy",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você pode tentar se esconder mesmo quando estiver obscurecido apenas por uma criatura de tamanho maior que o seu."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You can attempt to hide even when you are obscured only by a creature that is at least one size larger than you."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "83f4721fd9d38c53"
+  },
+  {
+   "id": "traco:draconic-ancestry",
+   "nome": "Ancestralidade Dracônica",
+   "nomeOriginal": "Draconic Ancestry",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você tem ancestralidade dracônica. Escolha um tipo de dragão da tabela de Ancestralidade Dracônica. Sua arma de sopro e sua resistência a dano são determinadas pelo tipo de dragão, conforme a tabela."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "291ac83f24844359"
+  },
+  {
+   "id": "traco:draconic-ancestry-black",
+   "nome": "Draconic Ancestry (Black)",
+   "nomeOriginal": "Draconic Ancestry (Black)",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "original": [
+     "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "traco:draconic-ancestry-blue",
+   "nome": "Draconic Ancestry (Blue)",
+   "nomeOriginal": "Draconic Ancestry (Blue)",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "original": [
+     "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "traco:draconic-ancestry-brass",
+   "nome": "Draconic Ancestry (Brass)",
+   "nomeOriginal": "Draconic Ancestry (Brass)",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "original": [
+     "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "traco:draconic-ancestry-bronze",
+   "nome": "Draconic Ancestry (Bronze)",
+   "nomeOriginal": "Draconic Ancestry (Bronze)",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "original": [
+     "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "traco:draconic-ancestry-copper",
+   "nome": "Draconic Ancestry (Copper)",
+   "nomeOriginal": "Draconic Ancestry (Copper)",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "original": [
+     "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "traco:draconic-ancestry-gold",
+   "nome": "Draconic Ancestry (Gold)",
+   "nomeOriginal": "Draconic Ancestry (Gold)",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "original": [
+     "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "traco:draconic-ancestry-green",
+   "nome": "Draconic Ancestry (Green)",
+   "nomeOriginal": "Draconic Ancestry (Green)",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "original": [
+     "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "traco:draconic-ancestry-red",
+   "nome": "Draconic Ancestry (Red)",
+   "nomeOriginal": "Draconic Ancestry (Red)",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "original": [
+     "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "traco:draconic-ancestry-silver",
+   "nome": "Draconic Ancestry (Silver)",
+   "nomeOriginal": "Draconic Ancestry (Silver)",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "original": [
+     "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "traco:draconic-ancestry-white",
+   "nome": "Draconic Ancestry (White)",
+   "nomeOriginal": "Draconic Ancestry (White)",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "original": [
+     "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "traco:breath-weapon",
+   "nome": "Arma de Sopro",
+   "nomeOriginal": "Breath Weapon",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você pode usar sua ação para exalar energia destrutiva. Sua ancestralidade dracônica determina o tamanho, a forma e o tipo de dano da exalação. Cada criatura na área deve fazer uma salvaguarda, do tipo determinado pela ancestralidade. A CD é 8 + seu modificador de Constituição + seu bônus de proficiência. Uma criatura sofre 2d6 de dano se falhar, ou metade em caso de sucesso. O dano aumenta para 3d6 no 6º nível, 4d6 no 11º e 5d6 no 16º. Depois de usar a arma de sopro, você não pode usá-la novamente até terminar um descanso curto ou longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You can use your action to exhale destructive energy. Your draconic ancestry determines the size, shape, and damage type of the exhalation.",
+     "When you use your breath weapon, each creature in the area of the exhalation must make a saving throw, the type of which is determined by your draconic ancestry. The DC for this saving throw equals 8 + your Constitution modifier + your proficiency bonus. A creature takes 2d6 damage on a failed save, and half as much damage on a successful one. The damage increases to 3d6 at 6th level, 4d6 at 11th level, and 5d6 at 16th level.",
+     "After you use your breath weapon, you cannot use it again until you complete a short or long rest."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "4d6521956ad580a3"
+  },
+  {
+   "id": "traco:damage-resistance",
+   "nome": "Resistência a Dano",
+   "nomeOriginal": "Damage Resistance",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Você tem resistência ao tipo de dano associado à sua ancestralidade dracônica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You have resistance to the damage type associated with your draconic ancestry."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "474a59e87fd3c766"
+  },
+  {
+   "id": "traco:gnome-cunning",
+   "nome": "Esperteza Gnômica",
+   "nomeOriginal": "Gnome Cunning",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Vantagem em testes de resistência de Inteligência, Sabedoria e Carisma contra magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You have advantage on all Intelligence, Wisdom, and Charisma saving throws against magic."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "624aafb2d622be4a"
+  },
+  {
+   "id": "traco:artificers-lore",
+   "nome": "Conhecimento de Artífice",
+   "nomeOriginal": "Artificer's Lore",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Use o dobro da proficiência em testes de História ligados a itens mágicos, objetos alquímicos e dispositivos tecnológicos."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "Whenever you make an Intelligence (History) check related to magic items, alchemical objects, or technological devices, you can add twice your proficiency bonus, instead of any proficiency bonus you normally apply."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "98598623a8ea9a5d"
+  },
+  {
+   "id": "traco:tinker",
+   "nome": "Engenhoqueiro",
+   "nomeOriginal": "Tinker",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Proficiência com ferramentas de funileiro. Com 1 hora e 10 po em materiais, crie um dispositivo minúsculo de relojoaria entre três opções; no máximo três dispositivos ativos. Combine o efeito descritivo com o mestre."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You have proficiency with artisan's tools (tinker's tools). Using those tools, you can spend 1 hour and 10 gp worth of materials to construct a Tiny clockwork device (AC 5, 1 hp). The device ceases to function after 24 hours (unless you spend 1 hour repairing it to keep the device functioning), or when you use your action to dismantle it; at that time, you can reclaim the materials used to create it. You can have up to three such devices active at a time.",
+     "When you create a device, choose one of the following options:",
+     "Clockwork Toy: This toy is a clockwork animal, monster, or person, such as a frog, mouse, bird, dragon, or soldier. When placed on the ground, the toy moves 5 feet across the ground on each of your turns in a random direction. It makes noises as appropriate to the creature it represents.",
+     "Fire Starter: The device produces a miniature flame, which you can use to light a candle, torch, or campfire. Using the device requires your action.",
+     "Music Box: When opened, this music box plays a single song at a moderate volume. The box stops playing when it reaches the song's end or when it is closed."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "82524c8517d0d4f1"
+  },
+  {
+   "id": "traco:skill-versatility",
+   "nome": "Versatilidade em Perícias",
+   "nomeOriginal": "Skill Versatility",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Escolha duas perícias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You gain proficiency in two skills of your choice."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "1139f2d8b8f3db44"
+  },
+  {
+   "id": "traco:menacing",
+   "nome": "Ameaçador",
+   "nomeOriginal": "Menacing",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Proficiência em Intimidação, já incluída na ficha calculada."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You gain proficiency in the Intimidation skill."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "1f7a23b723b30c51"
+  },
+  {
+   "id": "traco:relentless-endurance",
+   "nome": "Resistência Implacável",
+   "nomeOriginal": "Relentless Endurance",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando cair a 0 PV sem morrer instantaneamente, você pode ficar com 1 PV. Só pode usar novamente após um descanso longo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "When you are reduced to 0 hit points but not killed outright, you can drop to 1 hit point instead. you cannot use this feature again until you finish a long rest."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "af8c7b3c4f93b82c"
+  },
+  {
+   "id": "traco:savage-attacks",
+   "nome": "Ataques Selvagens",
+   "nomeOriginal": "Savage Attacks",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Num crítico com arma corpo a corpo, role mais um dado de dano da arma e some ao dano extra do crítico."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "When you score a critical hit with a melee weapon attack, you can roll one of the weapon's damage dice one additional time and add it to the extra damage of the critical hit."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "aa4edbae8eb5783e"
+  },
+  {
+   "id": "traco:hellish-resistance",
+   "nome": "Resistência Infernal",
+   "nomeOriginal": "Hellish Resistance",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Resistência a dano de fogo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You have resistance to fire damage."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "044322ba07624882"
+  },
+  {
+   "id": "traco:infernal-legacy",
+   "nome": "Legado Infernal",
+   "nomeOriginal": "Infernal Legacy",
+   "classificacao": "característica racial",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Conhece Taumaturgia. No nível 3, pode conjurar Repreensão Infernal como magia de 2º círculo uma vez por descanso longo; no nível 5, também Escuridão uma vez por descanso longo. Carisma é o atributo dessas magias raciais."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "original": [
+     "You know the thaumaturgy cantrip. When you reach 3rd level, you can cast the hellish rebuke spell as a 2nd-level spell once with this trait and regain the ability to do so when you finish a long rest. When you reach 5th level, you can cast the darkness spell once with this trait and regain the ability to do so when you finish a long rest. Charisma is your spellcasting ability for these spells."
+    ]
+   },
+   "camposPendentes": [],
+   "base": "768fc542c8702c9e"
+  }
+ ]
+}

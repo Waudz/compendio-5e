@@ -1,0 +1,152 @@
+{
+ "categoria": "habilidades",
+ "commit": "8c58fcc",
+ "lote": 5,
+ "registros": [
+  {
+   "id": "srd51:feature/wizard-ability-score-improvement-3",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Mago · Nível 12",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/arcane-tradition-improvement-3",
+   "nome": "Traço da Tradição Arcana",
+   "nomeOriginal": "Arcane Tradition feature",
+   "classificacao": "Mago · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 2º nível, escolhe uma tradição arcana, moldando a sua prática de magia por meio de uma de oito escolas: Abjuração, Conjuração, Adivinhação, Encantamento, Evocação, Ilusão, Necromancia ou Transmutação, todas detalhadas no fim da descrição da classe.\n\nA sua escolha lhe concede características no 2º nível e de novo no 6º, 10º e 14º níveis."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "06960ff300b4beb5"
+  },
+  {
+   "id": "srd51:feature/overchannel",
+   "nome": "Sobrecarga",
+   "nomeOriginal": "Overchannel",
+   "classificacao": "Mago · Evocação · Nível 14",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "A partir do 14º nível, você pode aumentar o poder das suas magias mais simples. Quando você conjura uma magia de mago de 1º a 5º círculo que cause dano, pode causar o dano máximo com essa magia.\n\nNa primeira vez que fizer isso, você não sofre nenhum efeito adverso. Se usar essa característica de novo antes de terminar um descanso longo, sofre 2d12 de dano necrótico por cada círculo da magia, imediatamente depois de conjurá-la. Cada vez que usar essa característica de novo antes de terminar um descanso longo, o dano necrótico por círculo da magia aumenta em 1d12. Esse dano ignora resistência e imunidade."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "94a4f254833ec690"
+  },
+  {
+   "id": "srd51:feature/wizard-ability-score-improvement-4",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Mago · Nível 16",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/spell-mastery",
+   "nome": "Dominar Magia",
+   "nomeOriginal": "Spell Mastery",
+   "classificacao": "Mago · Nível 18",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "No 18º nível, você alcançou tamanho domínio sobre certas magias que pode conjurá-las à vontade. Escolha uma magia de mago de 1º círculo e uma magia de mago de 2º círculo que estejam no seu grimório. Você pode conjurar essas magias no círculo mais baixo sem gastar um espaço de magia quando as tiver preparadas. Se quiser conjurar qualquer uma delas em um círculo mais alto, deve gastar um espaço de magia como de costume.\n\nGastando 8 horas de estudo, você pode trocar uma ou ambas as magias escolhidas por magias diferentes dos mesmos círculos."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "first",
+      "choose": 1,
+      "grants": "spell",
+      "from": [],
+      "spellLevel": 1,
+      "spellClass": "srd51:class/wizard",
+      "atWill": true
+     },
+     {
+      "type": "choice",
+      "id": "second",
+      "choose": 1,
+      "grants": "spell",
+      "from": [],
+      "spellLevel": 2,
+      "spellClass": "srd51:class/wizard",
+      "atWill": true
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "234e61d9f07ba021"
+  },
+  {
+   "id": "srd51:feature/wizard-ability-score-improvement-5",
+   "nome": "Incremento no Valor de Habilidade",
+   "nomeOriginal": "Ability Score Improvement",
+   "classificacao": "Mago · Nível 19",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 4º nível, e de novo no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de atributo à sua escolha em 2, ou aumentar dois valores de atributo à sua escolha em 1. Como de costume, você não pode aumentar um valor de atributo acima de 20 com essa característica."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": []
+   },
+   "camposPendentes": [],
+   "base": "34ee935efaadc3c8"
+  },
+  {
+   "id": "srd51:feature/signature-spell",
+   "nome": "Magias de Assinatura",
+   "nomeOriginal": "Signature Spell",
+   "classificacao": "Mago · Nível 20",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Quando você alcança o 20º nível, ganha domínio sobre duas magias poderosas e pode conjurá-las com pouco esforço. Escolha duas magias de mago de 3º círculo no seu grimório como as suas magias de assinatura. Você sempre tem essas magias preparadas, elas não contam no número de magias que você tem preparadas, e você pode conjurar cada uma delas uma vez no 3º círculo sem gastar um espaço de magia. Quando fizer isso, não poderá fazê-lo de novo até terminar um descanso curto ou longo.\n\nSe quiser conjurar qualquer uma delas em um círculo mais alto, deve gastar um espaço de magia como de costume."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "efeitos": [
+     {
+      "type": "choice",
+      "id": "signature",
+      "choose": 2,
+      "grants": "spell",
+      "from": [],
+      "free": true,
+      "spellLevel": 3,
+      "spellClass": "srd51:class/wizard",
+      "rest": "short"
+     }
+    ]
+   },
+   "camposPendentes": [],
+   "base": "c840e8345b615896"
+  }
+ ]
+}

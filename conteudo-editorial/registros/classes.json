@@ -1,0 +1,2194 @@
+{
+ "categoria": "classes",
+ "commit": "8c58fcc",
+ "lote": 1,
+ "registros": [
+  {
+   "id": "srd51:class/barbarian",
+   "nome": "Bárbaro",
+   "classificacao": "classe",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "dadoDeVida": 12,
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Fúria",
+       "Defesa sem Armadura"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Ataque Descuidado",
+       "Sentido de Perigo"
+      ]
+     },
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Caminho Primitivo"
+      ]
+     },
+     {
+      "nivel": 4,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 5,
+      "habilidades": [
+       "Ataque Extra",
+       "Movimento Rápido"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Traço da Trilha Primitiva"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": [
+       "Instinto Selvagem"
+      ]
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": [
+       "Crítico Brutal"
+      ]
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Traço da Trilha Primitiva"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": [
+       "Fúria Implacável"
+      ]
+     },
+     {
+      "nivel": 12,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": [
+       "Crítico Brutal"
+      ]
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Traço da Trilha Primitiva"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": [
+       "Fúria Persistente"
+      ]
+     },
+     {
+      "nivel": 16,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": [
+       "Crítico Brutal"
+      ]
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Força Indomável"
+      ]
+     },
+     {
+      "nivel": 19,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Campeão Primitivo"
+      ]
+     }
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "srd51:class/bard",
+   "nome": "Bardo",
+   "classificacao": "classe",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "dadoDeVida": 8,
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Conjuração",
+       "Inspiração de Bardo"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Versatilidade",
+       "Canção de Descanso"
+      ]
+     },
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Aptidão",
+       "Colégio de Bardo"
+      ]
+     },
+     {
+      "nivel": 4,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 5,
+      "habilidades": [
+       "Inspiração de Bardo",
+       "Fonte de Inspiração"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Canção de Proteção",
+       "Traço do Colégio de Bardo"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": []
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": [
+       "Canção de Descanso"
+      ]
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Aptidão",
+       "Inspiração de Bardo",
+       "Segredos Mágicos"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": []
+     },
+     {
+      "nivel": 12,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": [
+       "Canção de Descanso"
+      ]
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Segredos Mágicos",
+       "Traço do Colégio de Bardo"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": [
+       "Inspiração de Bardo"
+      ]
+     },
+     {
+      "nivel": 16,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": [
+       "Canção de Descanso"
+      ]
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Segredos Mágicos"
+      ]
+     },
+     {
+      "nivel": 19,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Inspiração Superior"
+      ]
+     }
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "srd51:class/cleric",
+   "nome": "Clérigo",
+   "classificacao": "classe",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "dadoDeVida": 8,
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Conjuração",
+       "Domínio Divino",
+       "Magias de Domínio"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Canalizar Divindade",
+       "Canalizar Divindade: Expulsar Mortos-Vivos",
+       "Traço do Domínio Divino"
+      ]
+     },
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Magias de Domínio"
+      ]
+     },
+     {
+      "nivel": 4,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 5,
+      "habilidades": [
+       "Magias de Domínio",
+       "Destruir Mortos-Vivos"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Canalizar Divindade",
+       "Traço do Domínio Divino"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": [
+       "Magias de Domínio"
+      ]
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Incremento no Valor de Habilidade",
+       "Destruir Mortos-Vivos",
+       "Traço do Domínio Divino"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": [
+       "Magias de Domínio"
+      ]
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Intervenção Divina"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": [
+       "Destruir Mortos-Vivos"
+      ]
+     },
+     {
+      "nivel": 12,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": []
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Destruir Mortos-Vivos"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": []
+     },
+     {
+      "nivel": 16,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": [
+       "Destruir Mortos-Vivos",
+       "Traço do Domínio Divino"
+      ]
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Canalizar Divindade"
+      ]
+     },
+     {
+      "nivel": 19,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Intervenção Divina Aprimorada"
+      ]
+     }
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "srd51:class/druid",
+   "nome": "Druida",
+   "classificacao": "classe",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "dadoDeVida": 8,
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Conjuração",
+       "Druídico"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Forma Selvagem",
+       "Círculo Druídico"
+      ]
+     },
+     {
+      "nivel": 3,
+      "habilidades": []
+     },
+     {
+      "nivel": 4,
+      "habilidades": [
+       "Forma Selvagem",
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 5,
+      "habilidades": []
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Traço do Círculo Druídico"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": []
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Forma Selvagem",
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": []
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Traço do Círculo Druídico"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": []
+     },
+     {
+      "nivel": 12,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": []
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Traço do Círculo Druídico"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": []
+     },
+     {
+      "nivel": 16,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": []
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Corpo Atemporal",
+       "Magias da Besta"
+      ]
+     },
+     {
+      "nivel": 19,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Arquidruida"
+      ]
+     }
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "srd51:class/fighter",
+   "nome": "Guerreiro",
+   "classificacao": "classe",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "dadoDeVida": 10,
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Estilo de Luta",
+       "Retomar o Fôlego"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Surto de Ação"
+      ]
+     },
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Arquétipo Marcial"
+      ]
+     },
+     {
+      "nivel": 4,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 5,
+      "habilidades": [
+       "Ataque Extra"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": [
+       "Traço do Arquétipo Marcial"
+      ]
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": [
+       "Indomável"
+      ]
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Traço do Arquétipo Marcial"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": [
+       "Ataque Extra"
+      ]
+     },
+     {
+      "nivel": 12,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": [
+       "Indomável"
+      ]
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": [
+       "Traço do Arquétipo Marcial"
+      ]
+     },
+     {
+      "nivel": 16,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": [
+       "Surto de Ação",
+       "Indomável"
+      ]
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Traço do Arquétipo Marcial"
+      ]
+     },
+     {
+      "nivel": 19,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Ataque Extra"
+      ]
+     }
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "srd51:class/monk",
+   "nome": "Monge",
+   "classificacao": "classe",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "dadoDeVida": 8,
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Defesa sem Armadura",
+       "Artes Marciais"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Chi",
+       "Rajada de Golpes",
+       "Defesa Paciente",
+       "Passo do Vento",
+       "Movimento sem Armadura"
+      ]
+     },
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Tradição Monástica",
+       "Defletir Projéteis"
+      ]
+     },
+     {
+      "nivel": 4,
+      "habilidades": [
+       "Incremento no Valor de Habilidade",
+       "Queda Lenta"
+      ]
+     },
+     {
+      "nivel": 5,
+      "habilidades": [
+       "Ataque Extra",
+       "Ataque Atordoante"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Golpes de Chi",
+       "Traço da Tradição Monástica"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": [
+       "Evasão",
+       "Mente Tranquila"
+      ]
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": [
+       "Movimento sem Armadura"
+      ]
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Pureza Corporal"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": [
+       "Traço da Tradição Monástica"
+      ]
+     },
+     {
+      "nivel": 12,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": [
+       "Idiomas do Sol e da Lua"
+      ]
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Alma de Diamante"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": [
+       "Corpo Atemporal"
+      ]
+     },
+     {
+      "nivel": 16,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": [
+       "Traço da Tradição Monástica"
+      ]
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Corpo Vazio"
+      ]
+     },
+     {
+      "nivel": 19,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Auto Aperfeiçoamento"
+      ]
+     }
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "srd51:class/paladin",
+   "nome": "Paladino",
+   "classificacao": "classe",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "dadoDeVida": 10,
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Sentido Divino",
+       "Cura Pelas Mãos"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Estilo de Luta",
+       "Conjuração",
+       "Destruição Divina"
+      ]
+     },
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Saúde Divina",
+       "Juramento Sagrado",
+       "Magias de Juramento",
+       "Canalizar Divindade"
+      ]
+     },
+     {
+      "nivel": 4,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 5,
+      "habilidades": [
+       "Ataque Extra"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Aura de Proteção"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": [
+       "Traço do Juramento Sagrado"
+      ]
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": []
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Aura de Coragem"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": [
+       "Destruição Divina Aprimorada"
+      ]
+     },
+     {
+      "nivel": 12,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": []
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Toque Purificador"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": [
+       "Traço do Juramento Sagrado"
+      ]
+     },
+     {
+      "nivel": 16,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": []
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Auras Aprimoradas"
+      ]
+     },
+     {
+      "nivel": 19,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Traço do Juramento Sagrado"
+      ]
+     }
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "srd51:class/ranger",
+   "nome": "Patrulheiro",
+   "classificacao": "classe",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "dadoDeVida": 10,
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Inimigo Favorito",
+       "Explorador Natural"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Estilo de Luta",
+       "Conjuração"
+      ]
+     },
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Conclave de Patrulheiro",
+       "Consciência Primitiva"
+      ]
+     },
+     {
+      "nivel": 4,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 5,
+      "habilidades": [
+       "Ataque Extra"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Inimigo Favorito",
+       "Explorador Natural"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": [
+       "Traço do Arquétipo de Patrulheiro"
+      ]
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Incremento no Valor de Habilidade",
+       "Caminho da Floresta"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": []
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Explorador Natural",
+       "Mimetismo"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": [
+       "Traço do Arquétipo de Patrulheiro"
+      ]
+     },
+     {
+      "nivel": 12,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": []
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Inimigo Favorito",
+       "Desaparecer"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": [
+       "Traço do Arquétipo de Patrulheiro"
+      ]
+     },
+     {
+      "nivel": 16,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": []
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Sentidos Selvagens"
+      ]
+     },
+     {
+      "nivel": 19,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Matador de Inimigos"
+      ]
+     }
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "srd51:class/rogue",
+   "nome": "Ladino",
+   "classificacao": "classe",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "dadoDeVida": 8,
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Aptidão",
+       "Ataque Furtivo",
+       "Gíria de Ladrão"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Ação Ardilosa"
+      ]
+     },
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Arquétipo de Ladino"
+      ]
+     },
+     {
+      "nivel": 4,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 5,
+      "habilidades": [
+       "Esquiva Sobrenatural"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Aptidão"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": [
+       "Evasão"
+      ]
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": [
+       "Traço do Arquétipo de Ladino"
+      ]
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": [
+       "Talento Confiável"
+      ]
+     },
+     {
+      "nivel": 12,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": [
+       "Traço do Arquétipo de Ladino"
+      ]
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Sentido Cego"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": [
+       "Mente Escorregadia"
+      ]
+     },
+     {
+      "nivel": 16,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": [
+       "Traço do Arquétipo de Ladino"
+      ]
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Elusivo"
+      ]
+     },
+     {
+      "nivel": 19,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Golpe de Sorte"
+      ]
+     }
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "srd51:class/sorcerer",
+   "nome": "Feiticeiro",
+   "classificacao": "classe",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "dadoDeVida": 6,
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Conjuração",
+       "Origem de Feitiçaria"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Fonte de Magia",
+       "Criando Espaços de Magia (tabela)",
+       "Conversão de Espaços em Pontos de Feitiçaria"
+      ]
+     },
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Metamágica"
+      ]
+     },
+     {
+      "nivel": 4,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 5,
+      "habilidades": []
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Traço da Origem de Feitiçaria"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": []
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": []
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Metamágica"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": []
+     },
+     {
+      "nivel": 12,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": []
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Traço da Origem de Feitiçaria"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": []
+     },
+     {
+      "nivel": 16,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": [
+       "Metamágica"
+      ]
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Traço da Origem de Feitiçaria"
+      ]
+     },
+     {
+      "nivel": 19,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Restauração Mística"
+      ]
+     }
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "srd51:class/warlock",
+   "nome": "Bruxo",
+   "classificacao": "classe",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "dadoDeVida": 8,
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Patrono Transcendental",
+       "Magia de Pacto"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Invocações Místicas"
+      ]
+     },
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Dádiva do Pacto"
+      ]
+     },
+     {
+      "nivel": 4,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 5,
+      "habilidades": []
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Traço do Patrono Sobrenatural"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": []
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": []
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Traço do Patrono Sobrenatural"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": [
+       "Arcana Mística"
+      ]
+     },
+     {
+      "nivel": 12,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": [
+       "Arcana Mística"
+      ]
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Traço do Patrono Sobrenatural"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": [
+       "Arcana Mística"
+      ]
+     },
+     {
+      "nivel": 16,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": [
+       "Arcana Mística"
+      ]
+     },
+     {
+      "nivel": 18,
+      "habilidades": []
+     },
+     {
+      "nivel": 19,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Mestre Místico"
+      ]
+     }
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "srd51:class/wizard",
+   "nome": "Mago",
+   "classificacao": "classe",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": ""
+   },
+   "referencia": {
+    "dadoDeVida": 6,
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Conjuração",
+       "Recuperação Arcana"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Tradição Arcana"
+      ]
+     },
+     {
+      "nivel": 3,
+      "habilidades": []
+     },
+     {
+      "nivel": 4,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 5,
+      "habilidades": []
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Traço da Tradição Arcana"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": []
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": []
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Traço da Tradição Arcana"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": []
+     },
+     {
+      "nivel": 12,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": []
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Traço da Tradição Arcana"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": []
+     },
+     {
+      "nivel": 16,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": []
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Dominar Magia"
+      ]
+     },
+     {
+      "nivel": 19,
+      "habilidades": [
+       "Incremento no Valor de Habilidade"
+      ]
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Magias de Assinatura"
+      ]
+     }
+    ]
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "srd51:subclass/berserker",
+   "nome": "Berserker",
+   "classificacao": "subclasse",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Um bárbaro que canaliza a fúria em frenesi, avançando sobre seus inimigos e resistindo ao medo."
+   },
+   "estado": "incompleto",
+   "referencia": {
+    "classe": "Bárbaro",
+    "niveis": [
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Frenesi"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Fúria Inconsciente"
+      ]
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Presença Intimidante"
+      ]
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Retaliação"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "6c32f357705af485"
+  },
+  {
+   "id": "srd51:subclass/lore",
+   "nome": "Conhecimento",
+   "classificacao": "subclasse",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Um bardo dedicado ao conhecimento e à versatilidade, com perícias adicionais e novas opções de magia."
+   },
+   "estado": "incompleto",
+   "referencia": {
+    "classe": "Bardo",
+    "niveis": [
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Proficiência Adicional",
+       "Palavras de Interrupção"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Segredos Mágicos Adicionais"
+      ]
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Perícia Inigualável"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "60154e95870db357"
+  },
+  {
+   "id": "srd51:subclass/life",
+   "nome": "Vida",
+   "classificacao": "subclasse",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Um clérigo voltado à preservação da vida, com curas fortalecidas e treinamento adicional com armadura."
+   },
+   "estado": "incompleto",
+   "referencia": {
+    "classe": "Clérigo",
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Proficiência Adicional",
+       "Discípulo da Vida"
+      ]
+     },
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Canalizar Divindade: Preservar a Vida"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Curandeiro Abençoado"
+      ]
+     },
+     {
+      "nivel": 8,
+      "habilidades": [
+       "Golpe Divino"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": [
+       "Cura Suprema"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "92ed7c6f876dae97"
+  },
+  {
+   "id": "srd51:subclass/land",
+   "nome": "Terra",
+   "classificacao": "subclasse",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Um druida ligado a um tipo de terreno, com recuperação de energia mágica e magias da terra escolhida."
+   },
+   "estado": "incompleto",
+   "referencia": {
+    "classe": "Druida",
+    "niveis": [
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Truque Adicional",
+       "Recuperação Natural",
+       "Círculo da Terra"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Caminho da Floresta"
+      ]
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Proteção Natural"
+      ]
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Santuário Natural"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "c0e473d903496d77"
+  },
+  {
+   "id": "srd51:subclass/champion",
+   "nome": "Campeão",
+   "classificacao": "subclasse",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Um guerreiro focado na excelência física, em acertos críticos e no aperfeiçoamento de seus estilos de luta."
+   },
+   "estado": "incompleto",
+   "referencia": {
+    "classe": "Guerreiro",
+    "niveis": [
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Crítico Aprimorado"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": [
+       "Atletismo Extraordinário"
+      ]
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Estilo de Luta Adicional"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": [
+       "Crítico Superior"
+      ]
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Sobrevivente"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "fdfaf9daf9da2370"
+  },
+  {
+   "id": "srd51:subclass/open-hand",
+   "nome": "Mão Espalmada",
+   "classificacao": "subclasse",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Um monge que usa o chi para controlar o movimento dos adversários e aperfeiçoar seus golpes."
+   },
+   "estado": "incompleto",
+   "referencia": {
+    "classe": "Monge",
+    "niveis": [
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Técnica da Mão Aberta"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Integridade Corporal"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": [
+       "Tranquilidade"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": [
+       "Palma Vibrante"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "e30b8f31a2f3d9eb"
+  },
+  {
+   "id": "srd51:subclass/devotion",
+   "nome": "Devoção",
+   "classificacao": "subclasse",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Um paladino que segue um juramento de honra e proteção, com magia sagrada e poder contra o mal."
+   },
+   "estado": "incompleto",
+   "referencia": {
+    "classe": "Paladino",
+    "niveis": [
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Arma Sagrada",
+       "Expulsar o Profano"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": [
+       "Aura de Devoção"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": [
+       "Pureza de Espírito"
+      ]
+     },
+     {
+      "nivel": 18,
+      "habilidades": []
+     },
+     {
+      "nivel": 20,
+      "habilidades": [
+       "Halo Sagrado"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "13371f12501135d0"
+  },
+  {
+   "id": "srd51:subclass/hunter",
+   "nome": "Caçador",
+   "classificacao": "subclasse",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Um patrulheiro que escolhe técnicas de combate contra presas poderosas, hordas e outros perigos."
+   },
+   "estado": "incompleto",
+   "referencia": {
+    "classe": "Patrulheiro",
+    "niveis": [
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Presa do Caçador"
+      ]
+     },
+     {
+      "nivel": 7,
+      "habilidades": [
+       "Táticas Defensivas"
+      ]
+     },
+     {
+      "nivel": 11,
+      "habilidades": [
+       "Ataque Múltiplo"
+      ]
+     },
+     {
+      "nivel": 15,
+      "habilidades": [
+       "Defesa de Caçador Superior"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "0be43b63b794431b"
+  },
+  {
+   "id": "srd51:subclass/thief",
+   "nome": "Ladrão",
+   "classificacao": "subclasse",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Um ladino especializado em agilidade, furtividade e uso rápido de objetos."
+   },
+   "estado": "incompleto",
+   "referencia": {
+    "classe": "Ladino",
+    "niveis": [
+     {
+      "nivel": 3,
+      "habilidades": [
+       "Mãos Rápidas",
+       "Andarilho de Telhados"
+      ]
+     },
+     {
+      "nivel": 9,
+      "habilidades": [
+       "Furtividade Suprema"
+      ]
+     },
+     {
+      "nivel": 13,
+      "habilidades": [
+       "Usar Instrumento Mágico"
+      ]
+     },
+     {
+      "nivel": 17,
+      "habilidades": [
+       "Reflexos de Ladrão"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "3451ca6fb97b3749"
+  },
+  {
+   "id": "srd51:subclass/draconic",
+   "nome": "Linhagem Dracônica",
+   "classificacao": "subclasse",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Um feiticeiro cuja magia vem de um ancestral dracônico, com resistência física e afinidade elemental."
+   },
+   "estado": "incompleto",
+   "referencia": {
+    "classe": "Feiticeiro",
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Ancestral Dracônico",
+       "Resiliência Dracônica"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Afinidade Elemental"
+      ]
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Asas de Dragão"
+      ]
+     },
+     {
+      "nivel": 18,
+      "habilidades": [
+       "Presença Dracônica"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "7aea022c89036dcc"
+  },
+  {
+   "id": "srd51:subclass/fiend",
+   "nome": "Corruptor",
+   "classificacao": "subclasse",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Um bruxo cujo pacto com um corruptor concede proteção e poder destrutivo."
+   },
+   "estado": "incompleto",
+   "referencia": {
+    "classe": "Bruxo",
+    "niveis": [
+     {
+      "nivel": 1,
+      "habilidades": [
+       "Bênção do Obscuro"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Sorte do Próprio Obscuro"
+      ]
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Resistência Demoníaca"
+      ]
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Lançar no Inferno"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "d5f78cb7595ac861"
+  },
+  {
+   "id": "srd51:subclass/evocation",
+   "nome": "Evocação",
+   "classificacao": "subclasse",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Um mago que aperfeiçoa magias de evocação e aprende a proteger aliados de seus efeitos."
+   },
+   "estado": "incompleto",
+   "referencia": {
+    "classe": "Mago",
+    "niveis": [
+     {
+      "nivel": 2,
+      "habilidades": [
+       "Evocação Instruída",
+       "Esculpir Magias"
+      ]
+     },
+     {
+      "nivel": 6,
+      "habilidades": [
+       "Truque Potente"
+      ]
+     },
+     {
+      "nivel": 10,
+      "habilidades": [
+       "Evocação Potencializada"
+      ]
+     },
+     {
+      "nivel": 14,
+      "habilidades": [
+       "Sobrecarga"
+      ]
+     }
+    ]
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "c85d0b6837448aa4"
+  }
+ ]
+}

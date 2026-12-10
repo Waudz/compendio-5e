@@ -1,0 +1,3814 @@
+{
+ "categoria": "criaturas",
+ "commit": "8c58fcc",
+ "lote": 1,
+ "registros": [
+  {
+   "id": "gibbering-mouther",
+   "nome": "Abocanhador Matraqueante",
+   "nomeOriginal": "Gibbering Mouther",
+   "classificacao": "aberration · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Solo Aberrante": "",
+     "Tagarelice": "",
+     "Mordidas": "",
+     "Cusparada Cegante": "",
+     "Ataque Múltiplo": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 2,
+    "tendencia": "Neutro",
+    "idiomas": "",
+    "ambientes": [
+     "caves",
+     "laboratory",
+     "sewer",
+     "astral-plane",
+     "underworld"
+    ],
+    "capacidades": [
+     {
+      "nome": "Solo Aberrante",
+      "nomeOriginal": "Aberrant Ground",
+      "regra": "O solo fica pegajoso e torna-se terreno difícil em um raio de 3 metros em torno do Abocanhador Matraqueante.\nCada criatura que inicie o turno nessa área deve ser bem-sucedida em uma salvaguarda de Força CD 10, ou tem o deslocamento reduzido para 0 até o começo do seu próximo turno.",
+      "original": "The ground in a 10-foot radius around the mouther is doughlike difficult terrain. Each creature that starts its turn in that area must succeed on a DC 10 Strength saving throw or have its speed reduced to 0 until the start of its next turn."
+     },
+     {
+      "nome": "Tagarelice",
+      "nomeOriginal": "Gibbering",
+      "regra": "A criatura balbucia de modo incoerente enquanto puder ver qualquer criatura e não estiver incapacitada. Cada criatura que começar seu turno a até 6 metros da criatura e puder ouvir o balbucio deve ser bem-sucedida em uma salvaguarda de Sabedoria CD 10. Em caso de falha, a criatura não pode realizar reações até o início do seu próximo turno e rola um d8 para determinar o que faz em seu turno. Com 1 a 4, a criatura não faz nada. Com 5 ou 6, a criatura não realiza ação nem ação bônus e usa todo o seu movimento para se mover em uma direção determinada aleatoriamente. Com 7 ou 8, a criatura faz um ataque corpo a corpo contra uma criatura determinada aleatoriamente dentro de seu alcance ou não faz nada se não puder fazer tal ataque.",
+      "original": "The mouther babbles incoherently while it can see any creature and isn't incapacitated. Each creature that starts its turn within 20 feet of the mouther and can hear the gibbering must succeed on a DC 10 Wisdom saving throw. On a failure, the creature can't take reactions until the start of its next turn and rolls a d8 to determine what it does during its turn. On a 1 to 4, the creature does nothing. On a 5 or 6, the creature takes no action or bonus action and uses all its movement to move in a randomly determined direction. On a 7 or 8, the creature makes a melee attack against a randomly determined creature within its reach or does nothing if it can't make such an attack."
+     },
+     {
+      "nome": "Mordidas",
+      "nomeOriginal": "Bites",
+      "regra": "Ataque Corpo a Corpo com Arma: +2 para atingir, alcance 1,5 m, uma criatura. Acerto: 17 (5d6) de dano perfurante. Se o alvo for Médio ou menor, deve ser bem-sucedido em uma salvaguarda de Força CD 10 ou será derrubado. Se o alvo for morto por este dano, é absorvido pelo monstro.",
+      "original": "Melee Weapon Attack: +2 to hit, reach 5 ft., one creature. Hit: 17 (5d6) piercing damage. If the target is Medium or smaller, it must succeed on a DC 10 Strength saving throw or be knocked prone. If the target is killed by this damage, it is absorbed into the mouther."
+     },
+     {
+      "nome": "Cusparada Cegante",
+      "nomeOriginal": "Blinding Spittle",
+      "regra": "O Abocanhador Matraqueante cospe uma bolha química em um ponto à vista e a até 4,5 metros. A bolha explode em um clarão de luz cegante no momento do impacto.\nCada criatura a até 1,5 metro da explosão deve ser bem-sucedida em uma salvaguarda de Destreza CD 13 ou fica cega até o final do próximo turno do Abocanhador Matraqueante.",
+      "original": "The mouther spits a chemical glob at a point it can see within 15 feet of it. The glob explodes in a blinding flash of light on impact. Each creature within 5 feet of the flash must succeed on a DC 13 Dexterity saving throw or be blinded until the end of the mouther's next turn."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz um ataque de mordida e, se puder, usa Cusparada Cegante.",
+      "original": "The gibbering mouther makes one bite attack and, if it can, uses its Blinding Spittle."
+     }
+    ]
+   },
+   "base": "29964fe187b425fb"
+  },
+  {
+   "id": "aboleth",
+   "nome": "Abolete",
+   "nomeOriginal": "Aboleth",
+   "classificacao": "aberration · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Anfíbio": "",
+     "Nuvem de Muco": "",
+     "Sondagem Telepática": "",
+     "Detectar": "",
+     "Escravizar (3/dia)": "",
+     "Ataque Múltiplo": "",
+     "Dreno Psíquico (Custa 2 ações)": "",
+     "Cauda": "",
+     "Golpe de Cauda": "",
+     "Tentáculo": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 10,
+    "tendencia": "Leal e mau",
+    "idiomas": "Dialeto Obscuro, telepatia 36 m",
+    "ambientes": [
+     "caves",
+     "ocean",
+     "sewer",
+     "plane-of-water",
+     "underworld"
+    ],
+    "capacidades": [
+     {
+      "nome": "Anfíbio",
+      "nomeOriginal": "Amphibious",
+      "regra": "O Abolete pode respirar ar e água.",
+      "original": "The aboleth can breathe air and water."
+     },
+     {
+      "nome": "Nuvem de Muco",
+      "nomeOriginal": "Mucous Cloud",
+      "regra": "Enquanto estiver debaixo d'água, a criatura é envolta por um muco transformador. Uma criatura que tocar a criatura ou que a atingir com um ataque corpo a corpo estando a até 1,5 metro dela deve fazer uma salvaguarda de Constituição CD 14. Em caso de falha, a criatura fica doente por 1d4 horas. A criatura doente só consegue respirar debaixo d'água.",
+      "original": "While underwater, the aboleth is surrounded by transformative mucus. A creature that touches the aboleth or that hits it with a melee attack while within 5 ft. of it must make a DC 14 Constitution saving throw. On a failure, the creature is diseased for 1d4 hours. The diseased creature can breathe only underwater."
+     },
+     {
+      "nome": "Sondagem Telepática",
+      "nomeOriginal": "Probing Telepathy",
+      "regra": "Se uma criatura se comunicar telepaticamente com o Abolete, este toma conhecimento dos maiores desejos dela, se puder vê-la.",
+      "original": "If a creature communicates telepathically with the aboleth, the aboleth learns the creature's greatest desires if the aboleth can see the creature."
+     },
+     {
+      "nome": "Detectar",
+      "nomeOriginal": "Detect",
+      "regra": "A criatura faz um teste de Sabedoria (Percepção).",
+      "original": "The aboleth makes a Wisdom (Perception) check."
+     },
+     {
+      "nome": "Escravizar (3/dia)",
+      "nomeOriginal": "Enslave",
+      "regra": "O aboleth escolhe como alvo uma criatura que possa ver a até 9 m dele. O alvo deve ser bem-sucedido em uma salvaguarda de Sabedoria CD 14 ou ficará enfeitiçado magicamente pelo aboleth até que ele morra ou até que esteja em um plano de existência diferente do alvo. O alvo enfeitiçado fica sob o controle do aboleth e não pode realizar reações, e o aboleth e o alvo podem se comunicar telepaticamente a qualquer distância.\nSempre que o alvo enfeitiçado sofrer dano, ele pode repetir a salvaguarda. Em caso de sucesso, o efeito termina. No máximo uma vez a cada 24 horas, o alvo também pode repetir a salvaguarda quando estiver a pelo menos 1,6 km do aboleth.",
+      "original": "The aboleth targets one creature it can see within 30 ft. of it. The target must succeed on a DC 14 Wisdom saving throw or be magically charmed by the aboleth until the aboleth dies or until it is on a different plane of existence from the target. The charmed target is under the aboleth's control and can't take reactions, and the aboleth and the target can communicate telepathically with each other over any distance.\nWhenever the charmed target takes damage, the target can repeat the saving throw. On a success, the effect ends. No more than once every 24 hours, the target can also repeat the saving throw when it is at least 1 mile away from the aboleth."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz três ataques de tentáculo.",
+      "original": "The aboleth makes three tentacle attacks."
+     },
+     {
+      "nome": "Dreno Psíquico (Custa 2 ações)",
+      "nomeOriginal": "Psychic Drain",
+      "regra": "Uma criatura enfeitiçada pelo Abolete sofre 10 (3d6) pontos de dano psíquico, e o Abolete recupera uma quantidade de pontos de vida iguais ao dano que a criatura sofreu.",
+      "original": "One creature charmed by the aboleth takes 10 (3d6) psychic damage, and the aboleth regains hit points equal to the damage the creature takes."
+     },
+     {
+      "nome": "Cauda",
+      "nomeOriginal": "Tail",
+      "regra": "Ataque Corpo a Corpo com Arma: +9 para atingir, alcance 3 m, um alvo. Acerto: 15 (3d6 + 5) de dano contundente.",
+      "original": "Melee Weapon Attack: +9 to hit, reach 10 ft., one target. Hit: 15 (3d6 + 5) bludgeoning damage."
+     },
+     {
+      "nome": "Golpe de Cauda",
+      "nomeOriginal": "Tail Swipe",
+      "regra": "A criatura faz um ataque de cauda.",
+      "original": "The aboleth makes one tail attack."
+     },
+     {
+      "nome": "Tentáculo",
+      "nomeOriginal": "Tentacle",
+      "regra": "Ataque Corpo a Corpo com Arma: +9 para atingir, alcance 3 m, um alvo. Acerto: 12 (2d6 + 5) de dano contundente. Se o alvo for uma criatura, deve ser bem-sucedida em uma salvaguarda de Constituição CD 14 ou ficará doente. A doença não tem efeito por 1 minuto e pode ser removida por qualquer magia que cure doenças. Após 1 minuto, a pele da criatura doente se torna translúcida e viscosa, a criatura não pode recuperar pontos de vida a menos que esteja debaixo d'água, e a doença só pode ser removida por curar ou outra magia que cure doenças de 6º círculo ou superior. Quando a criatura está fora de um corpo de água, sofre 6 (1d12) de dano ácido a cada 10 minutos, a menos que umidade seja aplicada à pele antes de passarem 10 minutos.",
+      "original": "Melee Weapon Attack: +9 to hit, reach 10 ft., one target. Hit: 12 (2d6 + 5) bludgeoning damage. If the target is a creature, it must succeed on a DC 14 Constitution saving throw or become diseased. The disease has no effect for 1 minute and can be removed by any magic that cures disease. After 1 minute, the diseased creature's skin becomes translucent and slimy, the creature can't regain hit points unless it is underwater, and the disease can be removed only by heal or another disease-curing spell of 6th level or higher. When the creature is outside a body of water, it takes 6 (1d12) acid damage every 10 minutes unless moisture is applied to the skin before 10 minutes have passed."
+     }
+    ]
+   },
+   "base": "5a75f31aa08fa2ec"
+  },
+  {
+   "id": "vulture",
+   "nome": "Abutre",
+   "nomeOriginal": "Vulture",
+   "classificacao": "beast · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Visão e Olfato Aguçados": "",
+     "Táticas de Grupo": "",
+     "Bico": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "desert",
+     "grassland",
+     "hills"
+    ],
+    "capacidades": [
+     {
+      "nome": "Visão e Olfato Aguçados",
+      "nomeOriginal": "Keen Sight and Smell",
+      "regra": "A criatura tem vantagem em testes de Sabedoria (Percepção) que dependam de visão ou olfato.",
+      "original": "The vulture has advantage on Wisdom (Perception) checks that rely on sight or smell."
+     },
+     {
+      "nome": "Táticas de Grupo",
+      "nomeOriginal": "Pack Tactics",
+      "regra": "A criatura Abutre tem vantagem em uma jogada de ataque contra uma criatura se ao menos um dos seus aliados, não incapacitados, estiver a até 1,5 metro da mesma criatura.",
+      "original": "The vulture has advantage on an attack roll against a creature if at least one of the vulture's allies is within 5 ft. of the creature and the ally isn't incapacitated."
+     },
+     {
+      "nome": "Bico",
+      "nomeOriginal": "Beak",
+      "regra": "Ataque Corpo a Corpo com Arma: +2 para atingir, alcance 1,5 m, um alvo. Acerto: 2 (1d4) de dano perfurante.",
+      "original": "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d4) piercing damage."
+     }
+    ]
+   },
+   "base": "610b3b98859b1ba2"
+  },
+  {
+   "id": "giant-vulture",
+   "nome": "Abutre Gigante",
+   "nomeOriginal": "Giant Vulture",
+   "classificacao": "beast · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Visão e Olfato Aguçados": "",
+     "Táticas de Grupo": "",
+     "Bico": "",
+     "Ataque Múltiplo": "",
+     "Garras": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 1,
+    "tendencia": "Neutro e mau",
+    "idiomas": "entende Comum, mas não fala",
+    "ambientes": [
+     "desert",
+     "grassland"
+    ],
+    "capacidades": [
+     {
+      "nome": "Visão e Olfato Aguçados",
+      "nomeOriginal": "Keen Sight and Smell",
+      "regra": "A criatura tem vantagem em testes de Sabedoria (Percepção) que dependam de visão ou olfato.",
+      "original": "The vulture has advantage on Wisdom (Perception) checks that rely on sight or smell."
+     },
+     {
+      "nome": "Táticas de Grupo",
+      "nomeOriginal": "Pack Tactics",
+      "regra": "A criatura Abutre Gigante tem vantagem em uma jogada de ataque contra uma criatura se ao menos um dos seus aliados, não incapacitados, estiver a até 1,5 metro da mesma criatura.",
+      "original": "The vulture has advantage on an attack roll against a creature if at least one of the vulture's allies is within 5 ft. of the creature and the ally isn't incapacitated."
+     },
+     {
+      "nome": "Bico",
+      "nomeOriginal": "Beak",
+      "regra": "Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, um alvo. Acerto: 7 (2d4 + 2) de dano perfurante.",
+      "original": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) piercing damage."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz dois ataques: um com o bico e um com as garras.",
+      "original": "The vulture makes two attacks: one with its beak and one with its talons."
+     },
+     {
+      "nome": "Garras",
+      "nomeOriginal": "Talons",
+      "regra": "Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, um alvo. Acerto: 9 (2d6 + 2) de dano cortante.",
+      "original": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 9 (2d6 + 2) slashing damage."
+     }
+    ]
+   },
+   "base": "a1084fa4a112b81e"
+  },
+  {
+   "id": "acolyte",
+   "nome": "Acólito",
+   "nomeOriginal": "Acolyte",
+   "classificacao": "humanoid · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Conjuração": "",
+     "Clava": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.25,
+    "tendencia": "Qualquer tendência",
+    "idiomas": "qualquer um idioma (geralmente Comum)",
+    "ambientes": [
+     "desert",
+     "hills",
+     "temple",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Conjuração",
+      "nomeOriginal": "Spellcasting",
+      "regra": "A criatura é um conjurador de 1º nível. Seu atributo de conjuração é Sabedoria (CD de resistência de magia 12, +4 para atingir com ataques de magia). Tem as seguintes magias de clérigo preparadas:\nTruques (à vontade): luz, chama sagrada, taumaturgia\n1º círculo (3 espaços): bênção, curar ferimentos, santuário",
+      "original": "The acolyte is a 1st-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). The acolyte has following cleric spells prepared:\n\n Cantrips (at will): light, sacred flame, thaumaturgy\n 1st level (3 slots): bless, cure wounds, sanctuary"
+     },
+     {
+      "nome": "Clava",
+      "nomeOriginal": "Club",
+      "regra": "Ataque Corpo a Corpo com Arma: +2 para atingir, alcance 1,5 m, um alvo. Acerto: 2 (1d4) de dano contundente.",
+      "original": "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d4) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "62823c8971bf6c87"
+  },
+  {
+   "id": "eagle",
+   "nome": "Águia",
+   "nomeOriginal": "Eagle",
+   "classificacao": "beast · small",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Visão Aguçada": "",
+     "Garras": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "coast",
+     "desert",
+     "grassland",
+     "hills",
+     "mountain"
+    ],
+    "capacidades": [
+     {
+      "nome": "Visão Aguçada",
+      "nomeOriginal": "Keen Sight",
+      "regra": "A criatura tem vantagem em testes de Sabedoria (Percepção) que dependam de visão.",
+      "original": "The eagle has advantage on Wisdom (Perception) checks that rely on sight."
+     },
+     {
+      "nome": "Garras",
+      "nomeOriginal": "Talons",
+      "regra": "Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, um alvo. Acerto: 4 (1d4 + 2) de dano cortante.",
+      "original": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) slashing damage."
+     }
+    ]
+   },
+   "base": "27818af5414c4a1f"
+  },
+  {
+   "id": "giant-eagle",
+   "nome": "Águia Gigante",
+   "nomeOriginal": "Giant Eagle",
+   "classificacao": "beast · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Visão Aguçada": "",
+     "Bico": "",
+     "Ataque Múltiplo": "",
+     "Garras": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 1,
+    "tendencia": "Neutro e bom",
+    "idiomas": "Águia Gigante, entende Comum e Auran, mas não fala",
+    "ambientes": [
+     "coast",
+     "desert",
+     "grassland",
+     "hills",
+     "mountain",
+     "feywild"
+    ],
+    "capacidades": [
+     {
+      "nome": "Visão Aguçada",
+      "nomeOriginal": "Keen Sight",
+      "regra": "A criatura tem vantagem em testes de Sabedoria (Percepção) que dependam de visão.",
+      "original": "The eagle has advantage on Wisdom (Perception) checks that rely on sight."
+     },
+     {
+      "nome": "Bico",
+      "nomeOriginal": "Beak",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 6 (1d6 + 3) de dano perfurante.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz dois ataques: um com o bico e um com as garras.",
+      "original": "The eagle makes two attacks: one with its beak and one with its talons."
+     },
+     {
+      "nome": "Garras",
+      "nomeOriginal": "Talons",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 10 (2d6 + 3) de dano cortante.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage."
+     }
+    ]
+   },
+   "base": "de248914150dfc24"
+  },
+  {
+   "id": "elk",
+   "nome": "Alce",
+   "nomeOriginal": "Elk",
+   "classificacao": "beast · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Carga": "",
+     "Cascos": "",
+     "Cabeçada": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.25,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "arctic",
+     "forest",
+     "grassland",
+     "hills"
+    ],
+    "capacidades": [
+     {
+      "nome": "Carga",
+      "nomeOriginal": "Charge",
+      "regra": "Se o alce se mover pelo menos 6 m em linha reta em direção a um alvo e então o atingir com um ataque de cabeçada no mesmo turno, o alvo sofre 7 (2d6) de dano extra. Se o alvo for uma criatura, deve ser bem-sucedido em uma salvaguarda de Força CD 13 ou será derrubado.",
+      "original": "If the elk moves at least 20 ft. straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 7 (2d6) damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone."
+     },
+     {
+      "nome": "Cascos",
+      "nomeOriginal": "Hooves",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, uma criatura caída. Acerto: 8 (2d4 + 3) de dano contundente.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one prone creature. Hit: 8 (2d4 + 3) bludgeoning damage."
+     },
+     {
+      "nome": "Cabeçada",
+      "nomeOriginal": "Ram",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 6 (1d6 + 3) de dano contundente.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "c47e87334950cde7"
+  },
+  {
+   "id": "giant-elk",
+   "nome": "Alce Gigante",
+   "nomeOriginal": "Giant Elk",
+   "classificacao": "beast · huge",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Carga": "",
+     "Cascos": "",
+     "Cabeçada": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 2,
+    "tendencia": "Sem tendência",
+    "idiomas": "Alce Gigante, entende Comum, Élfico e Silvestre, mas não fala",
+    "ambientes": [
+     "arctic",
+     "forest",
+     "grassland",
+     "hills",
+     "mountain"
+    ],
+    "capacidades": [
+     {
+      "nome": "Carga",
+      "nomeOriginal": "Charge",
+      "regra": "Se o alce se mover pelo menos 6 m em linha reta em direção a um alvo e então o atingir com um ataque de cabeçada no mesmo turno, o alvo sofre 7 (2d6) de dano extra. Se o alvo for uma criatura, deve ser bem-sucedido em uma salvaguarda de Força CD 14 ou será derrubado.",
+      "original": "If the elk moves at least 20 ft. straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 7 (2d6) damage. If the target is a creature, it must succeed on a DC 14 Strength saving throw or be knocked prone."
+     },
+     {
+      "nome": "Cascos",
+      "nomeOriginal": "Hooves",
+      "regra": "Ataque Corpo a Corpo com Arma: +6 para atingir, alcance 1,5 m, uma criatura caída. Acerto: 22 (4d8 + 4) de dano contundente.",
+      "original": "Melee Weapon Attack: +6 to hit, reach 5 ft., one prone creature. Hit: 22 (4d8 + 4) bludgeoning damage."
+     },
+     {
+      "nome": "Cabeçada",
+      "nomeOriginal": "Ram",
+      "regra": "Ataque Corpo a Corpo com Arma: +6 para atingir, alcance 3 m, um alvo. Acerto: 11 (2d6 + 4) de dano contundente.",
+      "original": "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "c47e87334950cde7"
+  },
+  {
+   "id": "androsphinx",
+   "nome": "Androesfinge",
+   "nomeOriginal": "Androsphinx",
+   "classificacao": "monstrosity · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Inescrutável": "",
+     "Armas Mágicas": "",
+     "Conjuração": "",
+     "Conjurar Magia (Custa 3 ações)": "",
+     "Garra": "",
+     "Ataque com Garras": "",
+     "Ataque Múltiplo": "",
+     "Rugido (3/dia)": "",
+     "Teleporte (Custa 2 ações)": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 17,
+    "tendencia": "Leal e neutro",
+    "idiomas": "Comum, Sphinx",
+    "ambientes": [
+     "desert",
+     "ruins"
+    ],
+    "capacidades": [
+     {
+      "nome": "Inescrutável",
+      "nomeOriginal": "Inscrutable",
+      "regra": "A criatura Androesfinge é imune a qualquer efeito capaz de sentir suas emoções ou ler seus pensamentos, sendo igualmente imune a todas as magias de adivinhação. Testes de Sabedoria (Intuição) feitos para averiguar as intenções ou a sinceridade da criatura Androesfinge tem desvantagem.",
+      "original": "The sphinx is immune to any effect that would sense its emotions or read its thoughts, as well as any divination spell that it refuses. Wisdom (Insight) checks made to ascertain the sphinx's intentions or sincerity have disadvantage."
+     },
+     {
+      "nome": "Armas Mágicas",
+      "nomeOriginal": "Magic Weapons",
+      "regra": "Os ataques armados desta criatura Androesfinge são mágicos.",
+      "original": "The sphinx's weapon attacks are magical."
+     },
+     {
+      "nome": "Conjuração",
+      "nomeOriginal": "Spellcasting",
+      "regra": "A criatura é um conjurador de 12º nível. Seu atributo de conjuração é Sabedoria (CD de resistência de magia 18, +10 para atingir com ataques de magia). Não precisa de componentes materiais para conjurar suas magias. Tem as seguintes magias de clérigo preparadas:\nTruques (à vontade): chama sagrada, acudir os moribundos, taumaturgia\n1º círculo (4 espaços): comando, detectar o bem e o mal, detectar magia\n2º círculo (3 espaços): restauração menor, zona da verdade\n3º círculo (3 espaços): dissipar magia, línguas\n4º círculo (3 espaços): banimento, movimentação livre\n5º círculo (2 espaços): coluna de chamas, restauração maior\n6º círculo (1 espaço): banquete de heróis",
+      "original": "The sphinx is a 12th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 18, +10 to hit with spell attacks). It requires no material components to cast its spells. The sphinx has the following cleric spells prepared:\n\n Cantrips (at will): sacred flame, spare the dying, thaumaturgy\n 1st level (4 slots): command, detect evil and good, detect magic\n 2nd level (3 slots): lesser restoration, zone of truth\n 3rd level (3 slots): dispel magic, tongues\n 4th level (3 slots): banishment, freedom of movement\n 5th level (2 slots): flame strike, greater restoration\n 6th level (1 slot): heroes' feast"
+     },
+     {
+      "nome": "Conjurar Magia (Custa 3 ações)",
+      "nomeOriginal": "Cast a Spell",
+      "regra": "A criatura Androesfinge conjura uma magia da sua lista de magias preparadas, usando um espaço de magia normalmente.",
+      "original": "The sphinx casts a spell from its list of prepared spells, using a spell slot as normal."
+     },
+     {
+      "nome": "Garra",
+      "nomeOriginal": "Claw",
+      "regra": "Ataque Corpo a Corpo com Arma: +12 para atingir, alcance 1,5 m, um alvo. Acerto: 17 (2d10 + 6) de dano cortante.",
+      "original": "Melee Weapon Attack: +12 to hit, reach 5 ft., one target. Hit: 17 (2d10 + 6) slashing damage."
+     },
+     {
+      "nome": "Ataque com Garras",
+      "nomeOriginal": "Claw Attack",
+      "regra": "A criatura Androesfinge faz um ataque de garra.",
+      "original": "The sphinx makes one claw attack."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz dois ataques de garra.",
+      "original": "The sphinx makes two claw attacks."
+     },
+     {
+      "nome": "Rugido (3/dia)",
+      "nomeOriginal": "Roar",
+      "regra": "A criatura Androesfinge emite um rugido mágico. Sempre que o faz antes de terminar um descanso longo, o rugido é mais alto e o efeito é diferente, como detalhado a seguir. Cada criatura a até 150 metros da criatura Androesfinge capaz de ouvir o rugido deve fazer uma salvaguarda.\n**Primeiro Rugido**. Cada criatura que falhe em uma salvaguarda de Sabedoria CD 18 fica amedrontada por 1 minuto. Uma criatura amedrontada pode repetir a salvaguarda no final de cada um de seus turnos, encerrando o efeito sobre si em caso de sucesso.\n**Segundo Rugido**. Cada criatura que falhe em uma salvaguarda de Sabedoria CD 18 fica surda e amedrontada por 1 minuto. Uma criatura amedrontada fica paralisada e pode repetir a salvaguarda no final de cada um dos seus turnos, encerrando o efeito sobre si em caso de sucesso.\n**Terceiro Rugido.** Cada criatura faz uma salvaguarda de Constituição CD 18. Se falhar, a criatura sofre 44 (8d10) pontos de dano trovejante e fica caída. Em caso de sucesso, a criatura sofre metade do dano e não fica caída.",
+      "original": "The sphinx emits a magical roar. Each time it roars before finishing a long rest, the roar is louder and the effect is different, as detailed below. Each creature within 500 feet of the sphinx and able to hear the roar must make a saving throw.\nFirst Roar. Each creature that fails a DC 18 Wisdom saving throw is frightened for 1 minute. A frightened creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.\nSecond Roar. Each creature that fails a DC 18 Wisdom saving throw is deafened and frightened for 1 minute. A frightened creature is paralyzed and can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.\nThird Roar. Each creature makes a DC 18 Constitution saving throw. On a failed save, a creature takes 44 (8d10) thunder damage and is knocked prone. On a successful save, the creature takes half as much damage and isn't knocked prone."
+     },
+     {
+      "nome": "Teleporte (Custa 2 ações)",
+      "nomeOriginal": "Teleport",
+      "regra": "A criatura Androesfinge se teleporta magicamente, junto com todo o equipamento que estiver usando ou carregando, até 36 metros para um espaço desocupado à vista dele.",
+      "original": "The sphinx magically teleports, along with any equipment it is wearing or carrying, up to 120 feet to an unoccupied space it can see."
+     }
+    ]
+   },
+   "base": "9fb4587eb63ccfda"
+  },
+  {
+   "id": "ankheg",
+   "nome": "Ankheg",
+   "nomeOriginal": "Ankheg",
+   "classificacao": "monstrosity · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Jato Ácido": "",
+     "Mordida": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 2,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "desert",
+     "forest",
+     "grassland",
+     "hills",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Jato Ácido",
+      "nomeOriginal": "Acid Spray",
+      "regra": "A criatura Ankheg cospe ácido em uma linha de 9 metros de comprimento e 1,5 metro de largura, desde que ele não esteja agarrando nenhuma criatura.\nCada criatura na linha deve fazer uma salvaguarda de Destreza CD 13, sofrendo 10 (3d6) pontos de dano ácido se falhar, ou metade do dano em caso de sucesso.",
+      "original": "The ankheg spits acid in a line that is 30 ft. long and 5 ft. wide, provided that it has no creature grappled. Each creature in that line must make a DC 13 Dexterity saving throw, taking 10 (3d6) acid damage on a failed save, or half as much damage on a successful one."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 10 (2d6 + 3) de dano cortante mais 3 (1d6) de dano ácido. Se o alvo for uma criatura Grande ou menor, ela fica agarrada (CD 13 para escapar). Até que esta agarrada termine, o ankheg só pode morder a criatura agarrada e tem vantagem nas jogadas de ataque para isso.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage plus 3 (1d6) acid damage. If the target is a Large or smaller creature, it is grappled (escape DC 13). Until this grapple ends, the ankheg can bite only the grappled creature and has advantage on attack rolls to do so."
+     }
+    ]
+   },
+   "base": "6fac3ed5208be8fb"
+  },
+  {
+   "id": "wraith",
+   "nome": "Aparição",
+   "nomeOriginal": "Wraith",
+   "classificacao": "undead · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Movimento Incorpóreo": "",
+     "Sensibilidade à Luz Solar": "",
+     "Criar Espectro": "",
+     "Drenar Vida": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 5,
+    "tendencia": "Neutro e mau",
+    "idiomas": "os idiomas que conhecia em vida",
+    "ambientes": [
+     "underworld"
+    ],
+    "capacidades": [
+     {
+      "nome": "Movimento Incorpóreo",
+      "nomeOriginal": "Incorporeal Movement",
+      "regra": "A criatura Aparição pode se mover através de outras criaturas e objetos como se estes fossem terreno difícil.\nEla sofre 5 (1d10) pontos de dano energético se terminar o turno dentro de um objeto.",
+      "original": "The wraith can move through other creatures and objects as if they were difficult terrain. It takes 5 (1d10) force damage if it ends its turn inside an object."
+     },
+     {
+      "nome": "Sensibilidade à Luz Solar",
+      "nomeOriginal": "Sunlight Sensitivity",
+      "regra": "Enquanto estiver sob a luz do sol, a criatura Aparição tem desvantagem em jogadas de ataque, assim como em testes de Sabedoria (Percepção) que dependam da visão.",
+      "original": "While in sunlight, the wraith has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight."
+     },
+     {
+      "nome": "Criar Espectro",
+      "nomeOriginal": "Create Specter",
+      "regra": "A criatura Aparição escolhem um humanoide a uma distância de até 3 metros que esteja morto há não mais de 1 minuto e tenha morrido de forma violenta.\nO espírito do alvo ergue-se como um espectro no espaço do seu cadáver ou no espaço desocupado mais próximo. O espectro fica sob controle da criatura Aparição. A criatura Aparição não pode ter mais do que sete espectros sob seu controle de uma vez.",
+      "original": "The wraith targets a humanoid within 10 feet of it that has been dead for no longer than 1 minute and died violently. The target's spirit rises as a specter in the space of its corpse or in the nearest unoccupied space. The specter is under the wraith's control. The wraith can have no more than seven specters under its control at one time."
+     },
+     {
+      "nome": "Drenar Vida",
+      "nomeOriginal": "Life Drain",
+      "regra": "Ataque Corpo a Corpo com Arma: +6 para atingir, alcance 1,5 m, uma criatura. Acerto: 21 (4d8 + 3) de dano necrótico. O alvo deve ser bem-sucedido em uma salvaguarda de Constituição CD 14 ou terá seu máximo de pontos de vida reduzido em uma quantidade igual ao dano sofrido. Esta redução dura até o alvo terminar um descanso longo. O alvo morre se este efeito reduzir seu máximo de pontos de vida a 0.",
+      "original": "Melee Weapon Attack: +6 to hit, reach 5 ft., one creature. Hit: 21 (4d8 + 3) necrotic damage. The target must succeed on a DC 14 Constitution saving throw or its hit point maximum is reduced by an amount equal to the damage taken. This reduction lasts until the target finishes a long rest. The target dies if this effect reduces its hit point maximum to 0."
+     }
+    ]
+   },
+   "base": "1187f7a9005d16cf"
+  },
+  {
+   "id": "spider",
+   "nome": "Aranha",
+   "nomeOriginal": "Spider",
+   "classificacao": "beast · tiny",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Escalada de Aranha": "",
+     "Sentido de Teia": "",
+     "Escalada Aracnídea": "",
+     "Mordida": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "caves",
+     "forest",
+     "ruins"
+    ],
+    "capacidades": [
+     {
+      "nome": "Escalada de Aranha",
+      "nomeOriginal": "Spider Climb",
+      "regra": "A criatura Aranha pode escalar superfícies difíceis, incluindo ficar de cabeça para baixo no teto, sem precisar fazer um teste de atributo.",
+      "original": "The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check."
+     },
+     {
+      "nome": "Sentido de Teia",
+      "nomeOriginal": "Web Sense",
+      "regra": "Enquanto estiver em contato com uma teia, a criatura Aranha sabe a localização exata de qualquer outra criatura em contato com a mesma teia.",
+      "original": "While in contact with a web, the spider knows the exact location of any other creature in contact with the same web."
+     },
+     {
+      "nome": "Escalada Aracnídea",
+      "nomeOriginal": "Web Walker",
+      "regra": "A Aranha ignora restrições de movimento causadas por teias.",
+      "original": "The spider ignores movement restrictions caused by webbing."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, uma criatura. Acerto: 1 de dano perfurante, e o alvo deve ser bem-sucedido em uma salvaguarda de Constituição CD 9 ou sofrerá 2 (1d4) de dano venenoso.",
+      "original": "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 1 piercing damage, and the target must succeed on a DC 9 Constitution saving throw or take 2 (1d4) poison damage."
+     }
+    ]
+   },
+   "base": "9f348f813b47c883"
+  },
+  {
+   "id": "giant-spider",
+   "nome": "Aranha Gigante",
+   "nomeOriginal": "Giant Spider",
+   "classificacao": "beast · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Aranha do tamanho de um animal de carga, com pernas longas, cerdas escuras e vários olhos que refletem a luz das tochas. Espreita imóvel entre teias espessas, em tetos e fendas. Casulos pendurados e silêncio incomum costumam ser o primeiro sinal de que o lugar tem dona.",
+    "habitat": "Cavernas, florestas densas, ruínas, subterrâneos, esgotos",
+    "comportamento": "Embosca em vez de perseguir. Prende a vítima na teia, envenena e espera que ela pare de se debater.",
+    "alimentacao": "Insetos grandes, animais, goblinoides e aventureiros capturados, guardados em casulos.",
+    "sociedade": "Em geral solitária, embora ninhadas possam dividir um mesmo território farto.",
+    "origem": "",
+    "habilidades": {
+     "Escalada de Aranha": "Anda por paredes e tetos como se fossem chão.",
+     "Sentido de Teia": "Quem toca a teia denuncia a própria posição.",
+     "Escalada Aracnídea": "Atravessa teias sem ficar presa.",
+     "Mordida": "As presas injetam um veneno perigoso, capaz de paralisar uma vítima já enfraquecida.",
+     "Teia": "Lança fios pegajosos que prendem a presa no lugar; o fogo ajuda a destruí-los."
+    }
+   },
+   "estado": "concluido",
+   "camposPendentes": [],
+   "referencia": {
+    "nd": 1,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "caves",
+     "forest",
+     "ruins",
+     "shadowfell",
+     "feywild",
+     "swamp",
+     "underworld",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Escalada de Aranha",
+      "nomeOriginal": "Spider Climb",
+      "regra": "A criatura Aranha Gigante pode escalar superfícies difíceis, incluindo ficar de cabeça para baixo no teto, sem precisar fazer um teste de atributo.",
+      "original": "The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check."
+     },
+     {
+      "nome": "Sentido de Teia",
+      "nomeOriginal": "Web Sense",
+      "regra": "Enquanto estiver em contato com uma teia, a criatura Aranha Gigante sabe a localização exata de qualquer outra criatura em contato com a mesma teia.",
+      "original": "While in contact with a web, the spider knows the exact location of any other creature in contact with the same web."
+     },
+     {
+      "nome": "Escalada Aracnídea",
+      "nomeOriginal": "Web Walker",
+      "regra": "A Aranha Gigante ignora restrições de movimento causadas por teias.",
+      "original": "The spider ignores movement restrictions caused by webbing."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, uma criatura. Acerto: 7 (1d8 + 3) de dano perfurante, e o alvo deve fazer uma salvaguarda de Constituição CD 11, sofrendo 9 (2d8) de dano venenoso em caso de falha, ou metade desse dano em caso de sucesso. Se o dano de veneno reduzir o alvo a 0 pontos de vida, o alvo fica estável, mas envenenado por 1 hora, mesmo depois de recuperar pontos de vida, e paralisado enquanto estiver envenenado dessa forma.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 7 (1d8 + 3) piercing damage, and the target must make a DC 11 Constitution saving throw, taking 9 (2d8) poison damage on a failed save, or half as much damage on a successful one. If the poison damage reduces the target to 0 hit points, the target is stable but poisoned for 1 hour, even after regaining hit points, and is paralyzed while poisoned in this way."
+     },
+     {
+      "nome": "Teia",
+      "nomeOriginal": "Web",
+      "regra": "Ataque à Distância com Arma: +5 para atingir, alcance 9/18 m, uma criatura. Acerto: O alvo fica contido pela teia. Como ação, o alvo contido pode fazer um teste de Força CD 12, rompendo a teia em caso de sucesso. A teia também pode ser atacada e destruída (CA 10; pv 5; vulnerabilidade a dano de fogo; imunidade a dano contundente, venenoso e psíquico).",
+      "original": "Ranged Weapon Attack: +5 to hit, range 30/60 ft., one creature. Hit: The target is restrained by webbing. As an action, the restrained target can make a DC 12 Strength check, bursting the webbing on a success. The webbing can also be attacked and destroyed (AC 10; hp 5; vulnerability to fire damage; immunity to bludgeoning, poison, and psychic damage)."
+     }
+    ]
+   },
+   "base": "e2d41fd665b9b740"
+  },
+  {
+   "id": "phase-spider",
+   "nome": "Aranha Planar",
+   "nomeOriginal": "Phase Spider",
+   "classificacao": "monstrosity · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Salto Etéreo": "",
+     "Escalada de Aranha": "",
+     "Escalada Aracnídea": "",
+     "Mordida": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 3,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "caves",
+     "forest",
+     "grassland",
+     "hills",
+     "mountain",
+     "ruins",
+     "shadowfell",
+     "astral-plane",
+     "ethereal-plane",
+     "feywild",
+     "underworld",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Salto Etéreo",
+      "nomeOriginal": "Ethereal Jaunt",
+      "regra": "Com uma ação bônus, a Aranha Planar pode magicamente mudar do Plano Material para o Plano Etéreo, ou vice-versa.",
+      "original": "As a bonus action, the spider can magically shift from the Material Plane to the Ethereal Plane, or vice versa."
+     },
+     {
+      "nome": "Escalada de Aranha",
+      "nomeOriginal": "Spider Climb",
+      "regra": "A criatura Aranha Planar pode escalar superfícies difíceis, incluindo ficar de cabeça para baixo no teto, sem precisar fazer um teste de atributo.",
+      "original": "The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check."
+     },
+     {
+      "nome": "Escalada Aracnídea",
+      "nomeOriginal": "Web Walker",
+      "regra": "A Aranha Planar ignora restrições de movimento causadas por teias.",
+      "original": "The spider ignores movement restrictions caused by webbing."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, uma criatura. Acerto: 7 (1d10 + 2) de dano perfurante, e o alvo deve fazer uma salvaguarda de Constituição CD 11, sofrendo 18 (4d8) de dano venenoso em caso de falha, ou metade desse dano em caso de sucesso. Se o dano de veneno reduzir o alvo a 0 pontos de vida, o alvo fica estável, mas envenenado por 1 hora, mesmo depois de recuperar pontos de vida, e paralisado enquanto estiver envenenado dessa forma.",
+      "original": "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 7 (1d10 + 2) piercing damage, and the target must make a DC 11 Constitution saving throw, taking 18 (4d8) poison damage on a failed save, or half as much damage on a successful one. If the poison damage reduces the target to 0 hit points, the target is stable but poisoned for 1 hour, even after regaining hit points, and is paralyzed while poisoned in this way."
+     }
+    ]
+   },
+   "base": "0dfb24208ad4e1cc"
+  },
+  {
+   "id": "giant-wolf-spider",
+   "nome": "Aranha-Lobo Gigante",
+   "nomeOriginal": "Giant Wolf Spider",
+   "classificacao": "beast · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Aranha caçadora grande como um cão de guarda, peluda, de pernas fortes e olhos brilhantes dispostos em fileiras. Não depende de teias para apanhar a presa: espera escondida em tocas e fendas e salta quando algo passa.",
+    "habitat": "Planícies, florestas, desertos, cavernas",
+    "comportamento": "Persegue e salta sobre a presa, preferindo alvos isolados.",
+    "alimentacao": "Insetos grandes, roedores, pequenos animais e viajantes desatentos.",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Escalada de Aranha": "Sobe paredes e anda por tetos.",
+     "Sentido de Teia": "Sente a presença de quem toca uma teia.",
+     "Escalada Aracnídea": "Atravessa teias sem se prender.",
+     "Mordida": "A picada é venenosa e pode paralisar uma vítima já debilitada."
+    }
+   },
+   "estado": "concluido",
+   "camposPendentes": [],
+   "referencia": {
+    "nd": 0.25,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "coast",
+     "desert",
+     "forest",
+     "grassland",
+     "hills",
+     "ruins",
+     "feywild"
+    ],
+    "capacidades": [
+     {
+      "nome": "Escalada de Aranha",
+      "nomeOriginal": "Spider Climb",
+      "regra": "A criatura Aranha-Lobo Gigante pode escalar superfícies difíceis, incluindo ficar de cabeça para baixo no teto, sem precisar fazer um teste de atributo.",
+      "original": "The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check."
+     },
+     {
+      "nome": "Sentido de Teia",
+      "nomeOriginal": "Web Sense",
+      "regra": "Enquanto estiver em contato com uma teia, a criatura Aranha-Lobo Gigante sabe a localização exata de qualquer outra criatura em contato com a mesma teia.",
+      "original": "While in contact with a web, the spider knows the exact location of any other creature in contact with the same web."
+     },
+     {
+      "nome": "Escalada Aracnídea",
+      "nomeOriginal": "Web Walker",
+      "regra": "A Aranha-Lobo Gigante ignora restrições de movimento causadas por teias.",
+      "original": "The spider ignores movement restrictions caused by webbing."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +3 para atingir, alcance 1,5 m, uma criatura. Acerto: 4 (1d6 + 1) de dano perfurante, e o alvo deve fazer uma salvaguarda de Constituição CD 11, sofrendo 7 (2d6) de dano venenoso em caso de falha, ou metade desse dano em caso de sucesso. Se o dano de veneno reduzir o alvo a 0 pontos de vida, o alvo fica estável, mas envenenado por 1 hora, mesmo depois de recuperar pontos de vida, e paralisado enquanto estiver envenenado dessa forma.",
+      "original": "Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 4 (1d6 + 1) piercing damage, and the target must make a DC 11 Constitution saving throw, taking 7 (2d6) poison damage on a failed save, or half as much damage on a successful one. If the poison damage reduces the target to 0 hit points, the target is stable but poisoned for 1 hour, even after regaining hit points, and is paralyzed while poisoned in this way."
+     }
+    ]
+   },
+   "base": "6c1f24cb0a8d5a69"
+  },
+  {
+   "id": "awakened-shrub",
+   "nome": "Arbusto Desperto",
+   "nomeOriginal": "Awakened Shrub",
+   "classificacao": "plant · small",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Aparência Falsa": "",
+     "Rasgar": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0,
+    "tendencia": "Sem tendência",
+    "idiomas": "um idioma conhecido por seu criador",
+    "ambientes": [
+     "forest",
+     "laboratory",
+     "swamp"
+    ],
+    "capacidades": [
+     {
+      "nome": "Aparência Falsa",
+      "nomeOriginal": "False Appearance",
+      "regra": "Enquanto a Arbusto Desperto permanecer imóvel, ele é indistinguível de uma armadura comum.",
+      "original": "While the shrub remains motionless, it is indistinguishable from a normal shrub."
+     },
+     {
+      "nome": "Rasgar",
+      "nomeOriginal": "Rake",
+      "regra": "Ataque Corpo a Corpo com Arma: +1 para atingir, alcance 1,5 m, um alvo. Acerto: 1 (1d4 - 1) de dano cortante.",
+      "original": "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 1 (1d4 - 1) slashing damage."
+     }
+    ]
+   },
+   "base": "d0d874ab8f0a2557"
+  },
+  {
+   "id": "animated-armor",
+   "nome": "Armadura Animada",
+   "nomeOriginal": "Animated Armor",
+   "classificacao": "construct · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Suscetibilidade a Antimagia": "",
+     "Aparência Falsa": "",
+     "Ataque Múltiplo": "",
+     "Pancada": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 1,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "laboratory",
+     "ruins",
+     "temple"
+    ],
+    "capacidades": [
+     {
+      "nome": "Suscetibilidade a Antimagia",
+      "nomeOriginal": "Antimagic Susceptibility",
+      "regra": "A criatura Armadura Animada fica incapacitada enquanto estiver na área de um campo antimagia.\n Se for alvo de dissipar magia, ela deve ser bem-sucedida em uma salvaguarda de Constituição contra a CD para evitar a magia do conjurador, ou fica inconsciente por 1 minuto.",
+      "original": "The armor is incapacitated while in the area of an antimagic field. If targeted by dispel magic, the armor must succeed on a Constitution saving throw against the caster's spell save DC or fall unconscious for 1 minute."
+     },
+     {
+      "nome": "Aparência Falsa",
+      "nomeOriginal": "False Appearance",
+      "regra": "Enquanto a Armadura Animada permanecer imóvel, ele é indistinguível de uma armadura comum.",
+      "original": "While the armor remains motionless, it is indistinguishable from a normal suit of armor."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz dois ataques corpo a corpo.",
+      "original": "The armor makes two melee attacks."
+     },
+     {
+      "nome": "Pancada",
+      "nomeOriginal": "Slam",
+      "regra": "Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, um alvo. Acerto: 5 (1d6 + 2) de dano contundente.",
+      "original": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "9c2aae2935fecae3"
+  },
+  {
+   "id": "archmage",
+   "nome": "Arquimago",
+   "nomeOriginal": "Archmage",
+   "classificacao": "humanoid · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Resistência à Magia": "",
+     "Conjuração": "",
+     "Adaga": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 12,
+    "tendencia": "Qualquer tendência",
+    "idiomas": "quaisquer seis idiomas",
+    "ambientes": [
+     "forest",
+     "laboratory",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Resistência à Magia",
+      "nomeOriginal": "Magic Resistance",
+      "regra": "O Arquimago tem vantagem em salvaguardas contra magias e outros efeitos mágicos.",
+      "original": "The archmage has advantage on saving throws against spells and other magical effects."
+     },
+     {
+      "nome": "Conjuração",
+      "nomeOriginal": "Spellcasting",
+      "regra": "A criatura é um conjurador de 18º nível. Seu atributo de conjuração é Inteligência (CD de resistência de magia 17, +9 para atingir com ataques de magia). Pode conjurar disfarçar-se e invisibilidade à vontade e tem as seguintes magias de mago preparadas:\nTruques (à vontade): raio de fogo, luz, mãos mágicas, prestidigitação arcana, toque chocante\n1º círculo (4 espaços): detectar magia, identificar, armadura arcana, mísseis mágicos\n2º círculo (3 espaços): detectar pensamentos, reflexos, passo nebuloso\n3º círculo (3 espaços): contramagia, voo, relâmpago\n4º círculo (3 espaços): banimento, escudo ardente, pele-rocha\n5º círculo (3 espaços): cone de frio, vidência, muralha de energia\n6º círculo (1 espaço): globo de invulnerabilidade\n7º círculo (1 espaço): teleporte\n8º círculo (1 espaço): limpar a mente\n9º círculo (1 espaço): parar o tempo\nA criatura conjura essas magias em si mesma antes do combate.",
+      "original": "The archmage is an 18th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 17, +9 to hit with spell attacks). The archmage can cast disguise self and invisibility at will and has the following wizard spells prepared:\n\n Cantrips (at will): fire bolt, light, mage hand, prestidigitation, shocking grasp\n 1st level (4 slots): detect magic, identify, mage armor, magic missile\n 2nd level (3 slots): detect thoughts, mirror image, misty step\n 3rd level (3 slots): counterspell,fly, lightning bolt\n 4th level (3 slots): banishment, fire shield, stoneskin\n 5th level (3 slots): cone of cold, scrying, wall of force\n 6th level (1 slot): globe of invulnerability\n 7th level (1 slot): teleport\n 8th level (1 slot): mind blank\n 9th level (1 slot): time stop\n The archmage casts these spells on itself before combat."
+     },
+     {
+      "nome": "Adaga",
+      "nomeOriginal": "Dagger",
+      "regra": "Ataque Corpo a Corpo ou à Distância com Arma: +6 para atingir, alcance 1,5 m ou distância 6/18 m, um alvo. Acerto: 4 (1d4 + 2) de dano perfurante.",
+      "original": "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4 + 2) piercing damage."
+     }
+    ]
+   },
+   "base": "21f9e8cafcb97afc"
+  },
+  {
+   "id": "awakened-tree",
+   "nome": "Árvore Desperta",
+   "nomeOriginal": "Awakened Tree",
+   "classificacao": "plant · huge",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Aparência Falsa": "",
+     "Pancada": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 2,
+    "tendencia": "Sem tendência",
+    "idiomas": "um idioma conhecido por seu criador",
+    "ambientes": [
+     "forest",
+     "swamp"
+    ],
+    "capacidades": [
+     {
+      "nome": "Aparência Falsa",
+      "nomeOriginal": "False Appearance",
+      "regra": "Enquanto a Árvore Desperta permanecer imóvel, ele é indistinguível de uma armadura comum.",
+      "original": "While the tree remains motionless, it is indistinguishable from a normal tree."
+     },
+     {
+      "nome": "Pancada",
+      "nomeOriginal": "Slam",
+      "regra": "Ataque Corpo a Corpo com Arma: +6 para atingir, alcance 3 m, um alvo. Acerto: 14 (3d6 + 4) de dano contundente.",
+      "original": "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 14 (3d6 + 4) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "401d685bea2f2b53"
+  },
+  {
+   "id": "assassin",
+   "nome": "Assassino",
+   "nomeOriginal": "Assassin",
+   "classificacao": "humanoid · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Assassinar": "",
+     "Evasão": "",
+     "Ataque Furtivo (1/Turn)": "",
+     "Besta Leve": "",
+     "Ataque Múltiplo": "",
+     "Espada Curta": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 8,
+    "tendencia": "Qualquer tendência não boa",
+    "idiomas": "Gíria dos Ladrões e quaisquer dois idiomas",
+    "ambientes": [
+     "desert",
+     "forest",
+     "sewer",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Assassinar",
+      "nomeOriginal": "Assassinate",
+      "regra": "Durante o primeiro turno da criatura Assassino, ele tem vantagem em jogadas de ataque contra qualquer criatura que ainda não tenha iniciado o próprio turno. Qualquer acerto da criatura Assassino contra uma criatura surpreendida é um acerto crítico.",
+      "original": "During its first turn, the assassin has advantage on attack rolls against any creature that hasn't taken a turn. Any hit the assassin scores against a surprised creature is a critical hit."
+     },
+     {
+      "nome": "Evasão",
+      "nomeOriginal": "Evasion",
+      "regra": "Se o Assassino for submetido a um efeito que lhe permita realizar uma salvaguarda de Destreza para reduzir o dano à metade, se for bem-sucedido, ele não sofre dano algum, e apenas metade em caso de falha.",
+      "original": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the saving throw, and only half damage if it fails."
+     },
+     {
+      "nome": "Ataque Furtivo (1/Turn)",
+      "nomeOriginal": "Sneak Attack (1/Turn)",
+      "regra": "O(a) Assassino causa 13 (4d6) pontos de dano adicionais ao atingir o alvo com um ataque armado no qual tenha vantagem na jogada de ataque, ou quando o alvo estiver a até 1,5 metro de um aliado do(a) Assassino que não esteja incapacitado, caso o(a) Assassino não tenha desvantagem na jogada de ataque.",
+      "original": "The assassin deals an extra 13 (4d6) damage when it hits a target with a weapon attack and has advantage on the attack roll, or when the target is within 5 ft. of an ally of the assassin that isn't incapacitated and the assassin doesn't have disadvantage on the attack roll."
+     },
+     {
+      "nome": "Besta Leve",
+      "nomeOriginal": "Light Crossbow",
+      "regra": "Ataque à Distância com Arma: +6 para atingir, alcance 24/96 m, um alvo. Acerto: 7 (1d8 + 3) de dano perfurante, e o alvo deve fazer uma salvaguarda de Constituição CD 15, sofrendo 24 (7d6) de dano venenoso em caso de falha, ou metade desse dano em caso de sucesso.",
+      "original": "Ranged Weapon Attack: +6 to hit, range 80/320 ft., one target. Hit: 7 (1d8 + 3) piercing damage, and the target must make a DC 15 Constitution saving throw, taking 24 (7d6) poison damage on a failed save, or half as much damage on a successful one."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz dois ataques de espada curta.",
+      "original": "The assassin makes two shortsword attacks."
+     },
+     {
+      "nome": "Espada Curta",
+      "nomeOriginal": "Shortsword",
+      "regra": "Ataque Corpo a Corpo com Arma: +6 para atingir, alcance 1,5 m, um alvo. Acerto: 6 (1d6 + 3) de dano perfurante, e o alvo deve fazer uma salvaguarda de Constituição CD 15, sofrendo 24 (7d6) de dano venenoso em caso de falha, ou metade desse dano em caso de sucesso.",
+      "original": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage, and the target must make a DC 15 Constitution saving throw, taking 24 (7d6) poison damage on a failed save, or half as much damage on a successful one."
+     }
+    ]
+   },
+   "base": "1f253324da95ee34"
+  },
+  {
+   "id": "azer",
+   "nome": "Azer",
+   "nomeOriginal": "Azer",
+   "classificacao": "elemental · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Corpo Aquecido": "",
+     "Armas Aquecidas": "",
+     "Iluminação": "",
+     "Martelo de Guerra": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 2,
+    "tendencia": "Leal e neutro",
+    "idiomas": "Ignan",
+    "ambientes": [
+     "caves",
+     "plane-of-fire"
+    ],
+    "capacidades": [
+     {
+      "nome": "Corpo Aquecido",
+      "nomeOriginal": "Heated Body",
+      "regra": "Uma criatura que toque a criatura criatura Azer ou o acerte com um ataque corpo a corpo enquanto estiver a 1,5 metro dele, sofre 5 (1d10) pontos de dano ígneo.",
+      "original": "A creature that touches the azer or hits it with a melee attack while within 5 ft. of it takes 5 (1d10) fire damage."
+     },
+     {
+      "nome": "Armas Aquecidas",
+      "nomeOriginal": "Heated Weapons",
+      "regra": "Qualquer arma corpo a corpo de metal que a criatura Azer empunhe causa 3 (1d6) pontos de dano ígneo adicionais em um acerto (inclusos no ataque).",
+      "original": "When the azer hits with a metal melee weapon, it deals an extra 3 (1d6) fire damage (included in the attack)."
+     },
+     {
+      "nome": "Iluminação",
+      "nomeOriginal": "Illumination",
+      "regra": "A criatura Azer lança luz plena em um raio de 3 metros e meia-luz por mais 3 metros.",
+      "original": "The azer sheds bright light in a 10-foot radius and dim light for an additional 10 ft.."
+     },
+     {
+      "nome": "Martelo de Guerra",
+      "nomeOriginal": "Warhammer",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 7 (1d8 + 3) de dano contundente, ou 8 (1d10 + 3) de dano contundente se usada com duas mãos para fazer um ataque corpo a corpo, mais 3 (1d6) de dano de fogo.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) bludgeoning damage, or 8 (1d10 + 3) bludgeoning damage if used with two hands to make a melee attack, plus 3 (1d6) fire damage."
+     }
+    ]
+   },
+   "base": "3a7b196a20037290"
+  },
+  {
+   "id": "baboon",
+   "nome": "Babuíno",
+   "nomeOriginal": "Baboon",
+   "classificacao": "beast · small",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Táticas de Grupo": "",
+     "Mordida": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "forest",
+     "grassland",
+     "hills"
+    ],
+    "capacidades": [
+     {
+      "nome": "Táticas de Grupo",
+      "nomeOriginal": "Pack Tactics",
+      "regra": "A criatura Babuíno tem vantagem em uma jogada de ataque contra uma criatura se ao menos um dos seus aliados, não incapacitados, estiver a até 1,5 metro da mesma criatura.",
+      "original": "The baboon has advantage on an attack roll against a creature if at least one of the baboon's allies is within 5 ft. of the creature and the ally isn't incapacitated."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +1 para atingir, alcance 1,5 m, um alvo. Acerto: 1 (1d4 - 1) de dano perfurante.",
+      "original": "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 1 (1d4 - 1) piercing damage."
+     }
+    ]
+   },
+   "base": "26ee135ab4314bac"
+  },
+  {
+   "id": "killer-whale",
+   "nome": "Baleia Assassina",
+   "nomeOriginal": "Killer Whale",
+   "classificacao": "beast · huge",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Ecolocalização": "",
+     "Prender a Respiração": "",
+     "Audição Aguçada": "",
+     "Mordida": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 3,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "ocean"
+    ],
+    "capacidades": [
+     {
+      "nome": "Ecolocalização",
+      "nomeOriginal": "Echolocation",
+      "regra": "A criatura não pode usar sua percepção às cegas enquanto estiver surda.",
+      "original": "The whale can't use its blindsight while deafened."
+     },
+     {
+      "nome": "Prender a Respiração",
+      "nomeOriginal": "Hold Breath",
+      "regra": "A criatura pode prender a respiração por 30 minutos.",
+      "original": "The whale can hold its breath for 30 minutes"
+     },
+     {
+      "nome": "Audição Aguçada",
+      "nomeOriginal": "Keen Hearing",
+      "regra": "A criatura tem vantagem em testes de Sabedoria (Percepção) que dependam de audição.",
+      "original": "The whale has advantage on Wisdom (Perception) checks that rely on hearing."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +6 para atingir, alcance 1,5 m, um alvo. Acerto: 21 (5d6 + 4) de dano perfurante.",
+      "original": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 21 (5d6 + 4) piercing damage."
+     }
+    ]
+   },
+   "base": "1de65176a4f3ed06"
+  },
+  {
+   "id": "balor",
+   "nome": "Balor",
+   "nomeOriginal": "Balor",
+   "classificacao": "fiend · huge",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Espasmos de Morte": "",
+     "Aura Flamejante": "",
+     "Resistência à Magia": "",
+     "Armas Mágicas": "",
+     "Espada Longa": "",
+     "Ataque Múltiplo": "",
+     "Teleporte": "",
+     "Variant: Summon Demon (1/dia)": "",
+     "Chicote": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 19,
+    "tendencia": "Caótico e mau",
+    "idiomas": "Abissal, telepatia 36 m",
+    "ambientes": [
+     "abyss"
+    ],
+    "capacidades": [
+     {
+      "nome": "Espasmos de Morte",
+      "nomeOriginal": "Death Throes",
+      "regra": "Quando a criatura Balor morre, ela explode, e cada criatura a até 9 metros dele deve fazer uma salvaguarda de Destreza CD 20, sofrendo 70 (20d6) pontos de dano ígneo se falhar, ou metade do dano em caso de sucesso.\nA explosão incendeia objetos inflamáveis na área, que não estejam sendo usados ou carregados, e destrói as armas da criatura Balor.",
+      "original": "When the balor dies, it explodes, and each creature within 30 feet of it must make a DC 20 Dexterity saving throw, taking 70 (20d6) fire damage on a failed save, or half as much damage on a successful one. The explosion ignites flammable objects in that area that aren't being worn or carried, and it destroys the balor's weapons."
+     },
+     {
+      "nome": "Aura Flamejante",
+      "nomeOriginal": "Fire Aura",
+      "regra": "No início de cada turno da criatura Balor, cada criatura a até 1,5 metro dele sofre 10 (3d6) pontos de dano ígneo, e objetos inflamáveis na aura, que não estejam sendo usados ou carregados, se incendeiam.\nUma criatura que toque a criatura Balor ou a acerte com um ataque corpo a corpo enquanto estiver a até 1,5 metro dele, sofre 10 (3d6) pontos de dano ígneo.",
+      "original": "At the start of each of the balor's turns, each creature within 5 feet of it takes 10 (3d6) fire damage, and flammable objects in the aura that aren't being worn or carried ignite. A creature that touches the balor or hits it with a melee attack while within 5 feet of it takes 10 (3d6) fire damage."
+     },
+     {
+      "nome": "Resistência à Magia",
+      "nomeOriginal": "Magic Resistance",
+      "regra": "O Balor tem vantagem em salvaguardas contra magias e outros efeitos mágicos.",
+      "original": "The balor has advantage on saving throws against spells and other magical effects."
+     },
+     {
+      "nome": "Armas Mágicas",
+      "nomeOriginal": "Magic Weapons",
+      "regra": "Os ataques armados desta criatura Balor são mágicos.",
+      "original": "The balor's weapon attacks are magical."
+     },
+     {
+      "nome": "Espada Longa",
+      "nomeOriginal": "Longsword",
+      "regra": "Ataque Corpo a Corpo com Arma: +14 para atingir, alcance 3 m, um alvo. Acerto: 21 (3d8 + 8) de dano cortante mais 13 (3d8) de dano elétrico. Se a criatura causar um acerto crítico, rola os dados de dano três vezes, em vez de duas.",
+      "original": "Melee Weapon Attack: +14 to hit, reach 10 ft., one target. Hit: 21 (3d8 + 8) slashing damage plus 13 (3d8) lightning damage. If the balor scores a critical hit, it rolls damage dice three times, instead of twice."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz dois ataques: um com a espada longa e um com o chicote.",
+      "original": "The balor makes two attacks: one with its longsword and one with its whip."
+     },
+     {
+      "nome": "Teleporte",
+      "nomeOriginal": "Teleport",
+      "regra": "A criatura Balor se teleporta magicamente, junto com todo o equipamento que estiver usando ou carregando, até 36 metros para um espaço desocupado à vista dele.",
+      "original": "The balor magically teleports, along with any equipment it is wearing or carrying, up to 120 feet to an unoccupied space it can see."
+     },
+     {
+      "nome": "Variant: Summon Demon (1/dia)",
+      "nomeOriginal": "Variant: Summon Demon",
+      "regra": "O demônio escolhe o que invocar e tenta uma invocação mágica.\nUm balor tem 50 por cento de chance de invocar 1d8 vrocks, 1d6 hezrous, 1d4 glabrezus, 1d3 nalfeshnees, 1d2 mariliths ou um goristro.\nUm demônio invocado aparece em um espaço desocupado a até 18 metros de seu invocador, age como aliado dele e não pode invocar outros demônios. Permanece por 1 minuto, até que ele ou seu invocador morra, ou até que o invocador o dispense com uma ação.",
+      "original": "The demon chooses what to summon and attempts a magical summoning.\nA balor has a 50 percent chance of summoning 1d8 vrocks, 1d6 hezrous, 1d4 glabrezus, 1d3 nalfeshnees, 1d2 mariliths, or one goristro.\nA summoned demon appears in an unoccupied space within 60 feet of its summoner, acts as an ally of its summoner, and can't summon other demons. It remains for 1 minute, until it or its summoner dies, or until its summoner dismisses it as an action."
+     },
+     {
+      "nome": "Chicote",
+      "nomeOriginal": "Whip",
+      "regra": "Ataque Corpo a Corpo com Arma: +14 para atingir, alcance 9 m, um alvo. Acerto: 15 (2d6 + 8) de dano cortante mais 10 (3d6) de dano de fogo, e o alvo deve ser bem-sucedido em uma salvaguarda de Força CD 20 ou será puxado até 7,5 m em direção ao balor.",
+      "original": "Melee Weapon Attack: +14 to hit, reach 30 ft., one target. Hit: 15 (2d6 + 8) slashing damage plus 10 (3d6) fire damage, and the target must succeed on a DC 20 Strength saving throw or be pulled up to 25 feet toward the balor."
+     }
+    ]
+   },
+   "base": "0a4217bbbe8d31fb"
+  },
+  {
+   "id": "bandit",
+   "nome": "Bandido",
+   "nomeOriginal": "Bandit",
+   "classificacao": "humanoid · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Pessoa que vive de tomar o que é dos outros, de capuz, roupas gastas e armas variadas. Pode ser um camponês arruinado, um desertor ou um criminoso experiente. Costuma vigiar estradas, pontes e passagens estreitas, escolhendo viajantes que pareçam carregar mais do que conseguem proteger.",
+    "habitat": "Estradas, florestas, colinas, becos, esconderijos próximos a vilas",
+    "comportamento": "Exige antes de atacar quando acredita ter vantagem. Quer lucro, não morte: foge ou se rende quando o assalto custa caro.",
+    "alimentacao": "O que compra, caça ou rouba.",
+    "sociedade": "Anda em bandos sob um chefe que divide o saque. A lealdade dura enquanto houver ganho.",
+    "origem": "",
+    "habilidades": {
+     "Besta Leve": "Atira de cobertura para obrigar a vítima a parar.",
+     "Cimitarra": "Parte para o corpo a corpo com lâmina curta e curva."
+    }
+   },
+   "estado": "concluido",
+   "camposPendentes": [],
+   "referencia": {
+    "nd": 0.125,
+    "tendencia": "Qualquer tendência não leal",
+    "idiomas": "qualquer um idioma (geralmente Comum)",
+    "ambientes": [
+     "arctic",
+     "caves",
+     "coast",
+     "desert",
+     "forest",
+     "grassland",
+     "hills",
+     "laboratory",
+     "mountain",
+     "ruins",
+     "sewer",
+     "swamp",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Besta Leve",
+      "nomeOriginal": "Light Crossbow",
+      "regra": "Ataque à Distância com Arma: +3 para atingir, alcance 24/96 m, um alvo. Acerto: 5 (1d8 + 1) de dano perfurante.",
+      "original": "Ranged Weapon Attack: +3 to hit, range 80/320 ft., one target. Hit: 5 (1d8 + 1) piercing damage."
+     },
+     {
+      "nome": "Cimitarra",
+      "nomeOriginal": "Scimitar",
+      "regra": "Ataque Corpo a Corpo com Arma: +3 para atingir, alcance 1,5 m, um alvo. Acerto: 4 (1d6 + 1) de dano cortante.",
+      "original": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) slashing damage."
+     }
+    ]
+   },
+   "base": "d931edcfc0a32167"
+  },
+  {
+   "id": "bandit-captain",
+   "nome": "Bandido Capitão",
+   "nomeOriginal": "Bandit Captain",
+   "classificacao": "humanoid · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Líder de um bando, com roupas melhores que as dos subordinados, armas cuidadas e uma confiança que mantém os outros na linha. Sabe falar, ameaçar e negociar, nessa ordem.",
+    "habitat": "Esconderijos, estradas, portos, becos",
+    "comportamento": "Mede o risco antes de lutar, usa o próprio bando como escudo e foge com o que puder carregar.",
+    "alimentacao": "",
+    "sociedade": "Mantém o comando por carisma, medo e partilha do saque.",
+    "origem": "",
+    "habilidades": {
+     "Adaga": "Usa a adaga de perto ou a arremessa.",
+     "Ataque Múltiplo": "Encadeia vários golpes sem dar fôlego.",
+     "Aparar": "Desvia um golpe no último instante.",
+     "Cimitarra": "Golpeia com lâmina curva e treinada."
+    }
+   },
+   "estado": "concluido",
+   "camposPendentes": [],
+   "referencia": {
+    "nd": 2,
+    "tendencia": "Qualquer tendência não leal",
+    "idiomas": "quaisquer dois idiomas",
+    "ambientes": [
+     "arctic",
+     "caves",
+     "coast",
+     "desert",
+     "forest",
+     "grassland",
+     "hills",
+     "laboratory",
+     "mountain",
+     "ruins",
+     "sewer",
+     "swamp",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Adaga",
+      "nomeOriginal": "Dagger",
+      "regra": "Ataque Corpo a Corpo ou à Distância com Arma: +5 para atingir, alcance 1,5 m ou distância 6/18 m, um alvo. Acerto: 5 (1d4 + 3) de dano perfurante.",
+      "original": "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d4 + 3) piercing damage."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz três ataques corpo a corpo: dois com a cimitarra e um com a adaga. Ou faz dois ataques à distância com as adagas.",
+      "original": "The captain makes three melee attacks: two with its scimitar and one with its dagger. Or the captain makes two ranged attacks with its daggers."
+     },
+     {
+      "nome": "Aparar",
+      "nomeOriginal": "Parry",
+      "regra": "O Bandido Capitão ganha um bônus de +2 na própria CA contra um ataque corpo a corpo que o tenha como alvo. Para tanto, ele deve ver o atacante e estar empunhando uma arma de combate corpo a corpo.",
+      "original": "The captain adds 2 to its AC against one melee attack that would hit it. To do so, the captain must see the attacker and be wielding a melee weapon."
+     },
+     {
+      "nome": "Cimitarra",
+      "nomeOriginal": "Scimitar",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 6 (1d6 + 3) de dano cortante.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) slashing damage."
+     }
+    ]
+   },
+   "base": "6a574472f52c2914"
+  },
+  {
+   "id": "basilisk",
+   "nome": "Basilisco",
+   "nomeOriginal": "Basilisk",
+   "classificacao": "monstrosity · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Olhar Petrificante": "",
+     "Mordida": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 3,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "caves",
+     "desert",
+     "forest",
+     "hills",
+     "mountain",
+     "ruins",
+     "plane-of-earth"
+    ],
+    "capacidades": [
+     {
+      "nome": "Olhar Petrificante",
+      "nomeOriginal": "Petrifying Gaze",
+      "regra": "Se uma criatura começar seu turno a até 9 metros do Basilisco e ambos puderem ver um ao outro, caso não esteja incapacitado, o Basilisco pode forçar a criatura a fazer uma salvaguarda de Constituição CD 12. Se falhar, a criatura magicamente começa a se transformar em pedra e fica contida. Ela deve repetir a salvaguarda no fim de seu próximo turno. Em caso de sucesso, o efeito se encerra. Se falhar, a criatura fica petrificada até ser libertada por uma magia restauração maior ou outra magia.\nUma criatura que não esteja surpresa pode desviar o olhar para evitar a salvaguarda no início do seu turno. Se fizer isto, ela não poderá ver o Basilisco até o início do próximo turno dela, quando então pode desviar o olhar novamente. Se a criatura olhar para o Basilisco nesse meio-tempo, deve fazer a salvaguarda imediatamente. Se a criatura Basilisco vir o próprio reflexo a até 9 metros, em luz plena, ele se confunde, pensando ser um rival e atinge a si próprio com o olhar.",
+      "original": "If a creature starts its turn within 30 ft. of the basilisk and the two of them can see each other, the basilisk can force the creature to make a DC 12 Constitution saving throw if the basilisk isn't incapacitated. On a failed save, the creature magically begins to turn to stone and is restrained. It must repeat the saving throw at the end of its next turn. On a success, the effect ends. On a failure, the creature is petrified until freed by the greater restoration spell or other magic.\nA creature that isn't surprised can avert its eyes to avoid the saving throw at the start of its turn. If it does so, it can't see the basilisk until the start of its next turn, when it can avert its eyes again. If it looks at the basilisk in the meantime, it must immediately make the save.\nIf the basilisk sees its reflection within 30 ft. of it in bright light, it mistakes itself for a rival and targets itself with its gaze."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 10 (2d6 + 3) de dano perfurante mais 7 (2d6) de dano venenoso.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) piercing damage plus 7 (2d6) poison damage."
+     }
+    ]
+   },
+   "base": "0f44f9237eb404bf"
+  },
+  {
+   "id": "scout",
+   "nome": "Batedor",
+   "nomeOriginal": "Scout",
+   "classificacao": "humanoid · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Audição e Visão Aguçadas": "",
+     "Arco Longo": "",
+     "Ataque Múltiplo": "",
+     "Espada Curta": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.5,
+    "tendencia": "Qualquer tendência",
+    "idiomas": "qualquer um idioma (geralmente Comum)",
+    "ambientes": [
+     "arctic",
+     "caves",
+     "coast",
+     "desert",
+     "forest",
+     "grassland",
+     "hills",
+     "mountain",
+     "feywild",
+     "swamp",
+     "underworld"
+    ],
+    "capacidades": [
+     {
+      "nome": "Audição e Visão Aguçadas",
+      "nomeOriginal": "Keen Hearing and Sight",
+      "regra": "A criatura tem vantagem em testes de Sabedoria (Percepção) que dependam de audição ou visão.",
+      "original": "The scout has advantage on Wisdom (Perception) checks that rely on hearing or sight."
+     },
+     {
+      "nome": "Arco Longo",
+      "nomeOriginal": "Longbow",
+      "regra": "Ataque à Distância com Arma: +4 para atingir, alcance 45/180 m, um alvo. Acerto: 6 (1d8 + 2) de dano perfurante.",
+      "original": "Ranged Weapon Attack: +4 to hit, range 150/600 ft., one target. Hit: 6 (1d8 + 2) piercing damage."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz dois ataques corpo a corpo ou dois ataques à distância.",
+      "original": "The scout makes two melee attacks or two ranged attacks."
+     },
+     {
+      "nome": "Espada Curta",
+      "nomeOriginal": "Shortsword",
+      "regra": "Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, um alvo. Acerto: 5 (1d6 + 2) de dano perfurante.",
+      "original": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage."
+     }
+    ]
+   },
+   "base": "4f7923ae5ed0c422"
+  },
+  {
+   "id": "behir",
+   "nome": "Beír",
+   "nomeOriginal": "Behir",
+   "classificacao": "monstrosity · huge",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Mordida": "",
+     "Constringir": "",
+     "Sopro Elétrico (Recarga 5–6)": "",
+     "Ataque Múltiplo": "",
+     "Engolir": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 11,
+    "tendencia": "Neutro e mau",
+    "idiomas": "Dracônico",
+    "ambientes": [
+     "caves",
+     "ruins",
+     "plane-of-earth",
+     "underworld"
+    ],
+    "capacidades": [
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +10 para atingir, alcance 3 m, um alvo. Acerto: 22 (3d10 + 6) de dano perfurante.",
+      "original": "Melee Weapon Attack: +10 to hit, reach 10 ft., one target. Hit: 22 (3d10 + 6) piercing damage."
+     },
+     {
+      "nome": "Constringir",
+      "nomeOriginal": "Constrict",
+      "regra": "Ataque Corpo a Corpo com Arma: +10 para atingir, alcance 1,5 m, uma criatura Grande ou menor. Acerto: 17 (2d10 + 6) de dano contundente mais 17 (2d10 + 6) de dano cortante. O alvo fica agarrado (CD 16 para escapar) se o behir ainda não estiver constringindo uma criatura, e o alvo fica contido até que a agarrada termine.",
+      "original": "Melee Weapon Attack: +10 to hit, reach 5 ft., one Large or smaller creature. Hit: 17 (2d10 + 6) bludgeoning damage plus 17 (2d10 + 6) slashing damage. The target is grappled (escape DC 16) if the behir isn't already constricting a creature, and the target is restrained until this grapple ends."
+     },
+     {
+      "nome": "Sopro Elétrico (Recarga 5–6)",
+      "nomeOriginal": "Lightning Breath",
+      "regra": "A criatura monstruosidade exala eletricidade em uma linha de 6 metros por 1,5 metro de largura. Cada criatura na linha deve fazer uma salvaguarda de Destreza CD 16, sofrendo 66 (12d10) pontos de dano elétrico se falhar, ou metade do dano em caso de sucesso.",
+      "original": "The behir exhales a line of lightning that is 20 ft. long and 5 ft. wide. Each creature in that line must make a DC 16 Dexterity saving throw, taking 66 (12d10) lightning damage on a failed save, or half as much damage on a successful one."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz dois ataques: um com a mordida e um para constringir.",
+      "original": "The behir makes two attacks: one with its bite and one to constrict."
+     },
+     {
+      "nome": "Engolir",
+      "nomeOriginal": "Swallow",
+      "regra": "A criatura Beír faz um ataque de mordida contra um alvo Médio ou menor que ele já esteja agarrando. Em caso de sucesso, o alvo também é engolido e o agarramento termina. Enquanto estiver engolido, o alvo fica cego e contido, tem cobertura total contra ataques e outros efeitos vindos do lado de fora da criatura Beír, e sofre 21 (6d6) pontos de dano ácido no início de cada um dos turnos da criatura Beír. Uma criatura Beír só pode ter um inimigo engolido por vez.\n Se a criatura Beír sofrer 30 ou mais pontos de dano proveniente da criatura engolida em um único turno, ela deve fazer uma salvaguarda de Constituição com CD 14 no final daquele turno. Se falhar, regurgita a criatura, que fica caída em um espaço a até 3 metros da criatura Beír. Se a criatura Beír morrer, a criatura engolida não está mais contida e pode escapar do cadáver usando 4,5 metros de movimento, ficando caída ao sair.",
+      "original": "The behir makes one bite attack against a Medium or smaller target it is grappling. If the attack hits, the target is also swallowed, and the grapple ends. While swallowed, the target is blinded and restrained, it has total cover against attacks and other effects outside the behir, and it takes 21 (6d6) acid damage at the start of each of the behir's turns. A behir can have only one creature swallowed at a time.\nIf the behir takes 30 damage or more on a single turn from the swallowed creature, the behir must succeed on a DC 14 Constitution saving throw at the end of that turn or regurgitate the creature, which falls prone in a space within 10 ft. of the behir. If the behir dies, a swallowed creature is no longer restrained by it and can escape from the corpse by using 15 ft. of movement, exiting prone."
+     }
+    ]
+   },
+   "base": "0f29bb0174cc669f"
+  },
+  {
+   "id": "berserker",
+   "nome": "Berserker",
+   "nomeOriginal": "Berserker",
+   "classificacao": "humanoid · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Imprudente": "",
+     "Machado Grande": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 2,
+    "tendencia": "Qualquer tendência caótica",
+    "idiomas": "qualquer um idioma (geralmente Comum)",
+    "ambientes": [
+     "arctic",
+     "coast",
+     "desert",
+     "forest",
+     "grassland",
+     "hills",
+     "mountain",
+     "swamp"
+    ],
+    "capacidades": [
+     {
+      "nome": "Imprudente",
+      "nomeOriginal": "Reckless",
+      "regra": "No início do seu turno, o Berserker pode ganhar vantagem em todas as jogadas de ataque com armas de combate corpo a corpo que fizer durante neste turno, mas as jogadas de ataque contra ele tem vantagem até o início do seu próximo turno.",
+      "original": "At the start of its turn, the berserker can gain advantage on all melee weapon attack rolls during that turn, but attack rolls against it have advantage until the start of its next turn."
+     },
+     {
+      "nome": "Machado Grande",
+      "nomeOriginal": "Greataxe",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 9 (1d12 + 3) de dano cortante.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 9 (1d12 + 3) slashing damage."
+     }
+    ]
+   },
+   "base": "5b29741a35859ee0"
+  },
+  {
+   "id": "giant-fire-beetle",
+   "nome": "Besouro de Fogo Gigante",
+   "nomeOriginal": "Giant Fire Beetle",
+   "classificacao": "beast · small",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Iluminação": "",
+     "Mordida": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "caves",
+     "underworld"
+    ],
+    "capacidades": [
+     {
+      "nome": "Iluminação",
+      "nomeOriginal": "Illumination",
+      "regra": "A criatura Besouro de Fogo Gigante lança luz plena em um raio de 3 metros e meia-luz por mais 3 metros.",
+      "original": "The beetle sheds bright light in a 10-foot radius and dim light for an additional 10 ft.."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +1 para atingir, alcance 1,5 m, um alvo. Acerto: 2 (1d6 - 1) de dano cortante.",
+      "original": "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 2 (1d6 - 1) slashing damage."
+     }
+    ]
+   },
+   "base": "8727c455ff9188fb"
+  },
+  {
+   "id": "axe-beak",
+   "nome": "Bico de Machado",
+   "nomeOriginal": "Axe Beak",
+   "classificacao": "beast · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Bico": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.25,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "forest",
+     "grassland",
+     "hills",
+     "swamp"
+    ],
+    "capacidades": [
+     {
+      "nome": "Bico",
+      "nomeOriginal": "Beak",
+      "regra": "Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, um alvo. Acerto: 6 (1d8 + 2) de dano cortante.",
+      "original": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) slashing damage."
+     }
+    ]
+   },
+   "base": "32fbef6073e442f2"
+  },
+  {
+   "id": "night-hag",
+   "nome": "Bruxa da Noite",
+   "nomeOriginal": "Night Hag",
+   "classificacao": "fiend · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Clã de Bruxas": "",
+     "Olho de Bruxa (Apenas Clã)": "",
+     "Conjuração Inata": "",
+     "Resistência à Magia": "",
+     "Itens da Bruxa da Noite": "",
+     "Conjuração Compartilhada (Apenas Clã)": "",
+     "Alterar Forma": "",
+     "Garras": "",
+     "Forma Etérea": "",
+     "Pesadelo Assombrado (1/dia)": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 5,
+    "tendencia": "Neutro e mau",
+    "idiomas": "Abissal, Comum, Infernal, Primordial",
+    "ambientes": [
+     "caves",
+     "forest",
+     "ruins",
+     "shadowfell",
+     "feywild",
+     "hell",
+     "swamp",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Clã de Bruxas",
+      "nomeOriginal": "Hag Coven",
+      "regra": "Quando bruxas precisam trabalhar juntas, formam clãs, apesar de sua natureza egoísta. Um clã é formado por bruxas de qualquer tipo, todas iguais dentro do grupo. No entanto, cada uma das bruxas continua desejando mais poder pessoal.\nUm clã é formado por três bruxas, de modo que qualquer discussão entre duas delas possa ser resolvida pela terceira. Se mais de três bruxas se reunirem, como pode acontecer se dois clãs entrarem em conflito, o resultado costuma ser o caos.",
+      "original": "When hags must work together, they form covens, in spite of their selfish natures. A coven is made up of hags of any type, all of whom are equals within the group. However, each of the hags continues to desire more personal power.\nA coven consists of three hags so that any arguments between two hags can be settled by the third. If more than three hags ever come together, as might happen if two covens come into conflict, the result is usually chaos."
+     },
+     {
+      "nome": "Olho de Bruxa (Apenas Clã)",
+      "nomeOriginal": "Hag Eye (Coven Only)",
+      "regra": "Um clã de bruxas pode fabricar um item mágico chamado olho de bruxa, feito de um olho verdadeiro coberto de verniz e frequentemente preso a um pingente ou outro item vestível. O olho de bruxa costuma ser confiado a um lacaio para guarda e transporte. Uma bruxa do clã pode usar uma ação para ver o que o olho de bruxa vê, se ele estiver no mesmo plano de existência. Um olho de bruxa tem CA 10, 1 ponto de vida e visão no escuro com alcance de 18 metros. Se for destruído, cada membro do clã sofre 3d10 de dano psíquico e fica cego por 24 horas.\nUm clã de bruxas só pode ter um olho de bruxa por vez, e criar um novo exige que as três integrantes do clã realizem um ritual. O ritual leva 1 hora, e as bruxas não podem realizá-lo estando cegas. Durante o ritual, se as bruxas realizarem qualquer ação que não seja o ritual, devem recomeçar.",
+      "original": "A hag coven can craft a magic item called a hag eye, which is made from a real eye coated in varnish and often fitted to a pendant or other wearable item. The hag eye is usually entrusted to a minion for safekeeping and transport. A hag in the coven can take an action to see what the hag eye sees if the hag eye is on the same plane of existence. A hag eye has AC 10, 1 hit point, and darkvision with a radius of 60 feet. If it is destroyed, each coven member takes 3d10 psychic damage and is blinded for 24 hours.\nA hag coven can have only one hag eye at a time, and creating a new one requires all three members of the coven to perform a ritual. The ritual takes 1 hour, and the hags can't perform it while blinded. During the ritual, if the hags take any action other than performing the ritual, they must start over."
+     },
+     {
+      "nome": "Conjuração Inata",
+      "nomeOriginal": "Innate Spellcasting",
+      "regra": "Seu atributo de conjuração inata é Carisma (CD de resistência de magia 14, +6 para atingir com ataques de magia). Pode conjurar inatamente as seguintes magias, sem precisar de componentes materiais:\nÀ vontade: detectar magia, mísseis mágicos\n2/dia cada: transição planar (apenas em si mesma), raio do enfraquecimento, sono",
+      "original": "The hag's innate spellcasting ability is Charisma (spell save DC 14, +6 to hit with spell attacks). She can innately cast the following spells, requiring no material components:\n\nAt will: detect magic, magic missile\n2/day each: plane shift (self only), ray of enfeeblement, sleep"
+     },
+     {
+      "nome": "Resistência à Magia",
+      "nomeOriginal": "Magic Resistance",
+      "regra": "O Bruxa da Noite tem vantagem em salvaguardas contra magias e outros efeitos mágicos.",
+      "original": "The hag has advantage on saving throws against spells and other magical effects."
+     },
+     {
+      "nome": "Itens da Bruxa da Noite",
+      "nomeOriginal": "Night Hag Items",
+      "regra": "Uma bruxa da noite carrega dois itens mágicos muito raros que ela mesma precisa fabricar. Se qualquer um dos objetos se perder, a bruxa da noite fará de tudo para recuperá-lo, pois criar uma nova ferramenta exige tempo e esforço.\nPedra do Coração: Esta gema negra e lustrosa permite que a bruxa da noite se torne etérea enquanto a possuir. O toque de uma pedra do coração também cura qualquer doença. Fabricar uma pedra do coração leva 30 dias.\nBolsa de Almas: Quando um humanoide mau morre em decorrência do Pesadelo Assombrado da bruxa da noite, ela captura a alma nesta bolsa negra feita de carne costurada. Uma bolsa de almas só pode conter uma alma má por vez, e somente a bruxa da noite que fabricou a bolsa pode capturar uma alma com ela. Fabricar uma bolsa de almas leva 7 dias e um sacrifício humanoide (cuja carne é usada para fazer a bolsa).",
+      "original": "A night hag carries two very rare magic items that she must craft for herself If either object is lost, the night hag will go to great lengths to retrieve it, as creating a new tool takes time and effort.\nHeartstone: This lustrous black gem allows a night hag to become ethereal while it is in her possession. The touch of a heartstone also cures any disease. Crafting a heartstone takes 30 days.\nSoul Bag: When an evil humanoid dies as a result of a night hag's Nightmare Haunting, the hag catches the soul in this black sack made of stitched flesh. A soul bag can hold only one evil soul at a time, and only the night hag who crafted the bag can catch a soul with it. Crafting a soul bag takes 7 days and a humanoid sacrifice (whose flesh is used to make the bag)."
+     },
+     {
+      "nome": "Conjuração Compartilhada (Apenas Clã)",
+      "nomeOriginal": "Shared Spellcasting (Coven Only)",
+      "regra": "Enquanto os três membros de um clã de bruxas estiverem a até 9 metros uns dos outros, cada uma pode conjurar as seguintes magias da lista de magias de mago, mas devem dividir os espaços de magia entre si:\n1º círculo (4 espaços): identificar, raio nauseante\n2º círculo (3 espaços): imobilizar pessoa, localizar objeto\n3º círculo (3 espaços): rogar maldição, contramagia, relâmpago\n4º círculo (3 espaços): assassino fantasmagórico, polimorfia\n5º círculo (2 espaços): contato extraplanar, vidência\n6º círculo (1 espaço): mau olhado\nPara conjurar essas magias, cada bruxa é uma conjuradora de 12º nível que usa Inteligência como atributo de conjuração. A CD de resistência de magia é 12 + o modificador de Inteligência da bruxa, e o bônus de ataque de magia é 4 + o modificador de Inteligência da bruxa.",
+      "original": "While all three members of a hag coven are within 30 feet of one another, they can each cast the following spells from the wizard's spell list but must share the spell slots among themselves:\n\n 1st level (4 slots): identify, ray of sickness\n 2nd level (3 slots): hold person, locate object\n 3rd level (3 slots): bestow curse, counterspell, lightning bolt\n 4th level (3 slots): phantasmal killer, polymorph\n 5th level (2 slots): contact other plane, scrying\n 6th level (1 slot): eye bite\n\nFor casting these spells, each hag is a 12th-level spellcaster that uses Intelligence as her spellcasting ability. The spell save DC is 12+the hag's Intelligence modifier, and the spell attack bonus is 4+the hag's Intelligence modifier."
+     },
+     {
+      "nome": "Alterar Forma",
+      "nomeOriginal": "Change Shape",
+      "regra": "A bruxa se transforma magicamente em uma humanoide feminina Pequena ou Média, ou retorna à sua forma verdadeira. Suas estatísticas são as mesmas em cada forma. Qualquer equipamento que esteja vestindo ou carregando não se transforma. Ela volta à sua forma verdadeira se morrer.",
+      "original": "The hag magically polymorphs into a Small or Medium female humanoid, or back into her true form. Her statistics are the same in each form. Any equipment she is wearing or carrying isn't transformed. She reverts to her true form if she dies."
+     },
+     {
+      "nome": "Garras",
+      "nomeOriginal": "Claws",
+      "regra": "Ataque Corpo a Corpo com Arma: +7 para atingir, alcance 1,5 m, um alvo. Acerto: 13 (2d8 + 4) de dano cortante.",
+      "original": "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) slashing damage."
+     },
+     {
+      "nome": "Forma Etérea",
+      "nomeOriginal": "Etherealness",
+      "regra": "O Bruxa da Noite entra no Plano Etéreo a partir do Plano Material, ou vice-versa. Ele é visível no Plano Material enquanto estiver na Fronteira Etérea e vice-versa, mas não pode afetar ou ser afetado por qualquer coisa no outro plano.",
+      "original": "The hag magically enters the Ethereal Plane from the Material Plane, or vice versa. To do so, the hag must have a heartstone in her possession."
+     },
+     {
+      "nome": "Pesadelo Assombrado (1/dia)",
+      "nomeOriginal": "Nightmare Haunting",
+      "regra": "Enquanto estiver no Plano Etéreo, a bruxa toca magicamente um humanoide adormecido no Plano Material. Uma magia proteção contra o bem e o mal conjurada no alvo impede esse contato, assim como um círculo mágico. Enquanto o contato persistir, o alvo tem visões terríveis. Se essas visões durarem pelo menos 1 hora, o alvo não recebe nenhum benefício de seu descanso, e seu máximo de pontos de vida é reduzido em 5 (1d10). Se esse efeito reduzir o máximo de pontos de vida do alvo a 0, o alvo morre e, se o alvo era mau, sua alma fica presa na bolsa de almas da bruxa. A redução do máximo de pontos de vida do alvo dura até ser removida pela magia restauração maior ou magia similar.",
+      "original": "While on the Ethereal Plane, the hag magically touches a sleeping humanoid on the Material Plane. A protection from evil and good spell cast on the target prevents this contact, as does a magic circle. As long as the contact persists, the target has dreadful visions. If these visions last for at least 1 hour, the target gains no benefit from its rest, and its hit point maximum is reduced by 5 (1d10). If this effect reduces the target's hit point maximum to 0, the target dies, and if the target was evil, its soul is trapped in the hag's soul bag. The reduction to the target's hit point maximum lasts until removed by the greater restoration spell or similar magic."
+     }
+    ]
+   },
+   "base": "36d00876a992f14e"
+  },
+  {
+   "id": "sea-hag",
+   "nome": "Bruxa do Mar",
+   "nomeOriginal": "Sea Hag",
+   "classificacao": "fey · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Anfíbio": "",
+     "Clã de Bruxas": "",
+     "Olho de Bruxa (Apenas Clã)": "",
+     "Aparência Horrenda": "",
+     "Conjuração Compartilhada (Apenas Clã)": "",
+     "Garras": "",
+     "Olhar Mortal": "",
+     "Aparência Ilusória": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 2,
+    "tendencia": "Caótico e mau",
+    "idiomas": "Aquan, Comum, Gigante",
+    "ambientes": [
+     "coast",
+     "desert",
+     "ocean",
+     "feywild",
+     "plane-of-water"
+    ],
+    "capacidades": [
+     {
+      "nome": "Anfíbio",
+      "nomeOriginal": "Amphibious",
+      "regra": "O Bruxa do Mar pode respirar ar e água.",
+      "original": "The hag can breathe air and water."
+     },
+     {
+      "nome": "Clã de Bruxas",
+      "nomeOriginal": "Hag Coven",
+      "regra": "Quando bruxas precisam trabalhar juntas, formam clãs, apesar de sua natureza egoísta. Um clã é formado por bruxas de qualquer tipo, todas iguais dentro do grupo. No entanto, cada uma das bruxas continua desejando mais poder pessoal.\nUm clã é formado por três bruxas, de modo que qualquer discussão entre duas delas possa ser resolvida pela terceira. Se mais de três bruxas se reunirem, como pode acontecer se dois clãs entrarem em conflito, o resultado costuma ser o caos.",
+      "original": "When hags must work together, they form covens, in spite of their selfish natures. A coven is made up of hags of any type, all of whom are equals within the group. However, each of the hags continues to desire more personal power.\nA coven consists of three hags so that any arguments between two hags can be settled by the third. If more than three hags ever come together, as might happen if two covens come into conflict, the result is usually chaos."
+     },
+     {
+      "nome": "Olho de Bruxa (Apenas Clã)",
+      "nomeOriginal": "Hag Eye (Coven Only)",
+      "regra": "Um clã de bruxas pode fabricar um item mágico chamado olho de bruxa, feito de um olho verdadeiro coberto de verniz e frequentemente preso a um pingente ou outro item vestível. O olho de bruxa costuma ser confiado a um lacaio para guarda e transporte. Uma bruxa do clã pode usar uma ação para ver o que o olho de bruxa vê, se ele estiver no mesmo plano de existência. Um olho de bruxa tem CA 10, 1 ponto de vida e visão no escuro com alcance de 18 metros. Se for destruído, cada membro do clã sofre 3d10 de dano psíquico e fica cego por 24 horas.\nUm clã de bruxas só pode ter um olho de bruxa por vez, e criar um novo exige que as três integrantes do clã realizem um ritual. O ritual leva 1 hora, e as bruxas não podem realizá-lo estando cegas. Durante o ritual, se as bruxas realizarem qualquer ação que não seja o ritual, devem recomeçar.",
+      "original": "A hag coven can craft a magic item called a hag eye, which is made from a real eye coated in varnish and often fitted to a pendant or other wearable item. The hag eye is usually entrusted to a minion for safekeeping and transport. A hag in the coven can take an action to see what the hag eye sees if the hag eye is on the same plane of existence. A hag eye has AC 10, 1 hit point, and darkvision with a radius of 60 feet. If it is destroyed, each coven member takes 3d10 psychic damage and is blinded for 24 hours.\nA hag coven can have only one hag eye at a time, and creating a new one requires all three members of the coven to perform a ritual. The ritual takes 1 hour, and the hags can't perform it while blinded. During the ritual, if the hags take any action other than performing the ritual, they must start over."
+     },
+     {
+      "nome": "Aparência Horrenda",
+      "nomeOriginal": "Horrific Appearance",
+      "regra": "Qualquer humanoide que comece o seu turno a até 9 metros da criatura Bruxa do Mar e possa ver a verdadeira forma dela deve fazer uma salvaguarda de Sabedoria CD 11. Se falhar, fica amedrontado por 1 minuto. Uma criatura pode repetir a salvaguarda no final de cada um dos próprios turnos, com desvantagem se criatura Bruxa do Mar estiver dentro da sua linha de visão, encerrando o efeito sobre si em caso de sucesso.\nA criatura fica imune à Aparência Horrenda da criatura Bruxa do Mar pelas próximas 24 horas caso seja bem-sucedida na salvaguarda ou se o efeito terminar para ela. A menos que o alvo esteja surpreso ou que a revelação da forma verdadeira da criatura Bruxa do Mar seja repentina, ele pode desviar seus olhos e evitar fazer a salvaguarda inicial. Uma criatura que desvie os olhos tem desvantagem em ataques contra a criatura Bruxa do Mar até o começo de seu próximo turno.",
+      "original": "Any humanoid that starts its turn within 30 feet of the hag and can see the hag's true form must make a DC 11 Wisdom saving throw. On a failed save, the creature is frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, with disadvantage if the hag is within line of sight, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the hag's Horrific Appearance for the next 24 hours.\nUnless the target is surprised or the revelation of the hag's true form is sudden, the target can avert its eyes and avoid making the initial saving throw. Until the start of its next turn, a creature that averts its eyes has disadvantage on attack rolls against the hag."
+     },
+     {
+      "nome": "Conjuração Compartilhada (Apenas Clã)",
+      "nomeOriginal": "Shared Spellcasting (Coven Only)",
+      "regra": "Enquanto os três membros de um clã de bruxas estiverem a até 9 metros uns dos outros, cada uma pode conjurar as seguintes magias da lista de magias de mago, mas devem dividir os espaços de magia entre si:\n1º círculo (4 espaços): identificar, raio nauseante\n2º círculo (3 espaços): imobilizar pessoa, localizar objeto\n3º círculo (3 espaços): rogar maldição, contramagia, relâmpago\n4º círculo (3 espaços): assassino fantasmagórico, polimorfia\n5º círculo (2 espaços): contato extraplanar, vidência\n6º círculo (1 espaço): mau olhado\nPara conjurar essas magias, cada bruxa é uma conjuradora de 12º nível que usa Inteligência como atributo de conjuração. A CD de resistência de magia é 12 + o modificador de Inteligência da bruxa, e o bônus de ataque de magia é 4 + o modificador de Inteligência da bruxa.",
+      "original": "While all three members of a hag coven are within 30 feet of one another, they can each cast the following spells from the wizard's spell list but must share the spell slots among themselves:\n\n 1st level (4 slots): identify, ray of sickness\n 2nd level (3 slots): hold person, locate object\n 3rd level (3 slots): bestow curse, counterspell, lightning bolt\n 4th level (3 slots): phantasmal killer, polymorph\n 5th level (2 slots): contact other plane, scrying\n 6th level (1 slot): eye bite\n\nFor casting these spells, each hag is a 12th-level spellcaster that uses Intelligence as her spellcasting ability. The spell save DC is 12+the hag's Intelligence modifier, and the spell attack bonus is 4+the hag's Intelligence modifier."
+     },
+     {
+      "nome": "Garras",
+      "nomeOriginal": "Claws",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 10 (2d6 + 3) de dano cortante.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage."
+     },
+     {
+      "nome": "Olhar Mortal",
+      "nomeOriginal": "Death Glare",
+      "regra": "A bruxa escolhe como alvo uma criatura amedrontada que possa ver a até 9 m dela. Se o alvo puder ver a bruxa, deve ser bem-sucedido em uma salvaguarda de Sabedoria CD 11 contra esta magia ou cairá a 0 pontos de vida.",
+      "original": "The hag targets one frightened creature she can see within 30 ft. of her. If the target can see the hag, it must succeed on a DC 11 Wisdom saving throw against this magic or drop to 0 hit points."
+     },
+     {
+      "nome": "Aparência Ilusória",
+      "nomeOriginal": "Illusory Appearance",
+      "regra": "A criatura Bruxa do Mar cobre a si mesma e tudo o que estiver vestindo ou carregando com uma ilusão mágica que a faz parecer com outra criatura, de tamanho aproximado e de forma humanoide. A ilusão termina se a criatura Bruxa do Mar usar uma ação bônus para encerrá-la ou se ela morrer.\nAs alterações feitas por este efeito não se sustentam diante de uma inspeção física. Por exemplo, a criatura Bruxa do Mar pode parecer ter uma pele macia, mas alguém que a toque sente a pele áspera. Caso contrário, uma criatura deve usar uma ação para inspecionar visualmente a ilusão e ser bem-sucedida em um teste de Inteligência CD 16 (Investigação) para perceber que a criatura Bruxa do Mar está disfarçada.",
+      "original": "The hag covers herself and anything she is wearing or carrying with a magical illusion that makes her look like an ugly creature of her general size and humanoid shape. The effect ends if the hag takes a bonus action to end it or if she dies.\nThe changes wrought by this effect fail to hold up to physical inspection. For example, the hag could appear to have no claws, but someone touching her hand might feel the claws. Otherwise, a creature must take an action to visually inspect the illusion and succeed on a DC 16 Intelligence (Investigation) check to discern that the hag is disguised."
+     }
+    ]
+   },
+   "base": "8b3a651ec72ff8cc"
+  },
+  {
+   "id": "green-hag",
+   "nome": "Bruxa Verde",
+   "nomeOriginal": "Green Hag",
+   "classificacao": "fey · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Anfíbio": "",
+     "Clã de Bruxas": "",
+     "Olho de Bruxa (Apenas Clã)": "",
+     "Conjuração Inata": "",
+     "Mimetismo": "",
+     "Conjuração Compartilhada (Apenas Clã)": "",
+     "Garras": "",
+     "Aparência Ilusória": "",
+     "Passagem Invisível": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 3,
+    "tendencia": "Neutro e mau",
+    "idiomas": "Comum, Dracônico, Silvestre",
+    "ambientes": [
+     "caves",
+     "forest",
+     "hills",
+     "ruins",
+     "shadowfell",
+     "feywild",
+     "swamp",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Anfíbio",
+      "nomeOriginal": "Amphibious",
+      "regra": "O Bruxa Verde pode respirar ar e água.",
+      "original": "The hag can breathe air and water."
+     },
+     {
+      "nome": "Clã de Bruxas",
+      "nomeOriginal": "Hag Coven",
+      "regra": "Quando bruxas precisam trabalhar juntas, formam clãs, apesar de sua natureza egoísta. Um clã é formado por bruxas de qualquer tipo, todas iguais dentro do grupo. No entanto, cada uma das bruxas continua desejando mais poder pessoal.\nUm clã é formado por três bruxas, de modo que qualquer discussão entre duas delas possa ser resolvida pela terceira. Se mais de três bruxas se reunirem, como pode acontecer se dois clãs entrarem em conflito, o resultado costuma ser o caos.",
+      "original": "When hags must work together, they form covens, in spite of their selfish natures. A coven is made up of hags of any type, all of whom are equals within the group. However, each of the hags continues to desire more personal power.\nA coven consists of three hags so that any arguments between two hags can be settled by the third. If more than three hags ever come together, as might happen if two covens come into conflict, the result is usually chaos."
+     },
+     {
+      "nome": "Olho de Bruxa (Apenas Clã)",
+      "nomeOriginal": "Hag Eye (Coven Only)",
+      "regra": "Um clã de bruxas pode fabricar um item mágico chamado olho de bruxa, feito de um olho verdadeiro coberto de verniz e frequentemente preso a um pingente ou outro item vestível. O olho de bruxa costuma ser confiado a um lacaio para guarda e transporte. Uma bruxa do clã pode usar uma ação para ver o que o olho de bruxa vê, se ele estiver no mesmo plano de existência. Um olho de bruxa tem CA 10, 1 ponto de vida e visão no escuro com alcance de 18 metros. Se for destruído, cada membro do clã sofre 3d10 de dano psíquico e fica cego por 24 horas.\nUm clã de bruxas só pode ter um olho de bruxa por vez, e criar um novo exige que as três integrantes do clã realizem um ritual. O ritual leva 1 hora, e as bruxas não podem realizá-lo estando cegas. Durante o ritual, se as bruxas realizarem qualquer ação que não seja o ritual, devem recomeçar.",
+      "original": "A hag coven can craft a magic item called a hag eye, which is made from a real eye coated in varnish and often fitted to a pendant or other wearable item. The hag eye is usually entrusted to a minion for safekeeping and transport. A hag in the coven can take an action to see what the hag eye sees if the hag eye is on the same plane of existence. A hag eye has AC 10, 1 hit point, and darkvision with a radius of 60 feet. If it is destroyed, each coven member takes 3d10 psychic damage and is blinded for 24 hours.\nA hag coven can have only one hag eye at a time, and creating a new one requires all three members of the coven to perform a ritual. The ritual takes 1 hour, and the hags can't perform it while blinded. During the ritual, if the hags take any action other than performing the ritual, they must start over."
+     },
+     {
+      "nome": "Conjuração Inata",
+      "nomeOriginal": "Innate Spellcasting",
+      "regra": "Seu atributo de conjuração inata é Carisma (CD de resistência de magia 12). Pode conjurar inatamente as seguintes magias, sem precisar de componentes materiais:\nÀ vontade: luzes dançantes, ilusão menor, zombaria perversa",
+      "original": "The hag's innate spellcasting ability is Charisma (spell save DC 12). She can innately cast the following spells, requiring no material components:\n\nAt will: dancing lights, minor illusion, vicious mockery"
+     },
+     {
+      "nome": "Mimetismo",
+      "nomeOriginal": "Mimicry",
+      "regra": "A Bruxa Verde pode imitar sons de animais e vozes humanoides. Uma criatura que ouça tais sons pode percebe-los como imitações com um teste bem-sucedido de Sabedoria CD 14 (Intuição).",
+      "original": "The hag can mimic animal sounds and humanoid voices. A creature that hears the sounds can tell they are imitations with a successful DC 14 Wisdom (Insight) check."
+     },
+     {
+      "nome": "Conjuração Compartilhada (Apenas Clã)",
+      "nomeOriginal": "Shared Spellcasting (Coven Only)",
+      "regra": "Enquanto os três membros de um clã de bruxas estiverem a até 9 metros uns dos outros, cada uma pode conjurar as seguintes magias da lista de magias de mago, mas devem dividir os espaços de magia entre si:\n1º círculo (4 espaços): identificar, raio nauseante\n2º círculo (3 espaços): imobilizar pessoa, localizar objeto\n3º círculo (3 espaços): rogar maldição, contramagia, relâmpago\n4º círculo (3 espaços): assassino fantasmagórico, polimorfia\n5º círculo (2 espaços): contato extraplanar, vidência\n6º círculo (1 espaço): mau olhado\nPara conjurar essas magias, cada bruxa é uma conjuradora de 12º nível que usa Inteligência como atributo de conjuração. A CD de resistência de magia é 12 + o modificador de Inteligência da bruxa, e o bônus de ataque de magia é 4 + o modificador de Inteligência da bruxa.",
+      "original": "While all three members of a hag coven are within 30 feet of one another, they can each cast the following spells from the wizard's spell list but must share the spell slots among themselves:\n\n 1st level (4 slots): identify, ray of sickness\n 2nd level (3 slots): hold person, locate object\n 3rd level (3 slots): bestow curse, counterspell, lightning bolt\n 4th level (3 slots): phantasmal killer, polymorph\n 5th level (2 slots): contact other plane, scrying\n 6th level (1 slot): eye bite\n\nFor casting these spells, each hag is a 12th-level spellcaster that uses Intelligence as her spellcasting ability. The spell save DC is 12+the hag's Intelligence modifier, and the spell attack bonus is 4+the hag's Intelligence modifier."
+     },
+     {
+      "nome": "Garras",
+      "nomeOriginal": "Claws",
+      "regra": "Ataque Corpo a Corpo com Arma: +6 para atingir, alcance 1,5 m, um alvo. Acerto: 13 (2d8 + 4) de dano cortante.",
+      "original": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) slashing damage."
+     },
+     {
+      "nome": "Aparência Ilusória",
+      "nomeOriginal": "Illusory Appearance",
+      "regra": "A criatura Bruxa Verde cobre a si mesma e tudo o que estiver vestindo ou carregando com uma ilusão mágica que a faz parecer com outra criatura, de tamanho aproximado e de forma humanoide. A ilusão termina se a criatura Bruxa Verde usar uma ação bônus para encerrá-la ou se ela morrer.\nAs alterações feitas por este efeito não se sustentam diante de uma inspeção física. Por exemplo, a criatura Bruxa Verde pode parecer ter uma pele macia, mas alguém que a toque sente a pele áspera. Caso contrário, uma criatura deve usar uma ação para inspecionar visualmente a ilusão e ser bem-sucedida em um teste de Inteligência CD 20 (Investigação) para perceber que a criatura Bruxa Verde está disfarçada.",
+      "original": "The hag covers herself and anything she is wearing or carrying with a magical illusion that makes her look like another creature of her general size and humanoid shape. The illusion ends if the hag takes a bonus action to end it or if she dies.\nThe changes wrought by this effect fail to hold up to physical inspection. For example, the hag could appear to have smooth skin, but someone touching her would feel her rough flesh. Otherwise, a creature must take an action to visually inspect the illusion and succeed on a DC 20 Intelligence (Investigation) check to discern that the hag is disguised."
+     },
+     {
+      "nome": "Passagem Invisível",
+      "nomeOriginal": "Invisible Passage",
+      "regra": "A criatura Bruxa Verde fica magicamente invisível até que ataque ou conjure uma magia, ou até perder a concentração (como se estivesse se concentrando em uma magia). Enquanto estiver invisível, ela não deixa nenhuma evidência física de sua passagem, portanto só pode ser rastreada por magia. Qualquer equipamento que esteja vestindo ou carregando fica invisível com ela.",
+      "original": "The hag magically turns invisible until she attacks or casts a spell, or until her concentration ends (as if concentrating on a spell). While invisible, she leaves no physical evidence of her passage, so she can be tracked only by magic. Any equipment she wears or carries is invisible with her."
+     }
+    ]
+   },
+   "base": "c19b2bebddd92c53"
+  },
+  {
+   "id": "bugbear",
+   "nome": "Bugurso",
+   "nomeOriginal": "Bugbear",
+   "classificacao": "humanoid · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Goblinoide grande e peludo, de braços longos, focinho achatado e orelhas pontudas. Apesar do tamanho, consegue mover-se sem ruído e esperar muito tempo imóvel. Carrega armas pesadas e troféus de antigas vítimas, e o cheiro costuma denunciá-lo apenas quando já está perto demais.",
+    "habitat": "Florestas fechadas, cavernas, ruínas, colinas",
+    "comportamento": "Prefere surpreender e esmagar o primeiro alvo antes que ele reaja. É preguiçoso fora da caça, intimida os mais fracos e abandona a luta quando ela deixa de compensar.",
+    "alimentacao": "Caça grande e pequena, além de comida tomada de goblins e viajantes.",
+    "sociedade": "Vive em bandos pequenos, frequentemente como capanga ou campeão de grupos goblinoides. Respeita força demonstrada, não títulos.",
+    "origem": "",
+    "habilidades": {
+     "Bruto": "Seus golpes corpo a corpo carregam uma força brutal.",
+     "Ataque Surpresa": "Quem é pego desprevenido sofre um ataque especialmente devastador.",
+     "Azagaia": "Arremessa azagaias ou as usa para estocar de perto.",
+     "Maça Estrela": "Golpeia com uma maça cravejada de pontas."
+    }
+   },
+   "estado": "concluido",
+   "camposPendentes": [],
+   "referencia": {
+    "nd": 1,
+    "tendencia": "Caótico e mau",
+    "idiomas": "Comum, Goblin",
+    "ambientes": [
+     "desert",
+     "forest",
+     "grassland",
+     "hills",
+     "mountain",
+     "swamp",
+     "underworld"
+    ],
+    "capacidades": [
+     {
+      "nome": "Bruto",
+      "nomeOriginal": "Brute",
+      "regra": "Uma arma de combate corpo a corpo causa um dado de dano adicional quando o Bugurso acerta um ataque com ela (incluso no ataque).",
+      "original": "A melee weapon deals one extra die of its damage when the bugbear hits with it (included in the attack)."
+     },
+     {
+      "nome": "Ataque Surpresa",
+      "nomeOriginal": "Surprise Attack",
+      "regra": "Se o Bugurso surpreender uma criatura e acertá-la com um ataque na primeira rodada de combate, o alvo sofre 7 (2d6) pontos de dano adicionais desse ataque.",
+      "original": "If the bugbear surprises a creature and hits it with an attack during the first round of combat, the target takes an extra 7 (2d6) damage from the attack."
+     },
+     {
+      "nome": "Azagaia",
+      "nomeOriginal": "Javelin",
+      "regra": "Ataque Corpo a Corpo ou à Distância com Arma: +4 para atingir, alcance 1,5 m ou distância 9/36 m, um alvo. Acerto: 9 (2d6 + 2) de dano perfurante em combate corpo a corpo ou 5 (1d6 + 2) de dano perfurante à distância.",
+      "original": "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 9 (2d6 + 2) piercing damage in melee or 5 (1d6 + 2) piercing damage at range."
+     },
+     {
+      "nome": "Maça Estrela",
+      "nomeOriginal": "Morningstar",
+      "regra": "Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, um alvo. Acerto: 11 (2d8 + 2) de dano perfurante.",
+      "original": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 11 (2d8 + 2) piercing damage."
+     }
+    ]
+   },
+   "base": "a90737b5a3899315"
+  },
+  {
+   "id": "bulette",
+   "nome": "Bulete",
+   "nomeOriginal": "Bulette",
+   "classificacao": "monstrosity · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Salto Parado": "",
+     "Mordida": "",
+     "Salto Mortal": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 5,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "desert",
+     "forest",
+     "grassland",
+     "hills",
+     "mountain",
+     "ruins",
+     "plane-of-earth",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Salto Parado",
+      "nomeOriginal": "Standing Leap",
+      "regra": "O salto em distância da criatura Bulete é de até 9 metros e seu salto em altura é de até 4,5 metros, com ou sem uma corrida inicial.",
+      "original": "The bulette's long jump is up to 30 ft. and its high jump is up to 15 ft., with or without a running start."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +7 para atingir, alcance 1,5 m, um alvo. Acerto: 30 (4d12 + 4) de dano perfurante.",
+      "original": "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 30 (4d12 + 4) piercing damage."
+     },
+     {
+      "nome": "Salto Mortal",
+      "nomeOriginal": "Deadly Leap",
+      "regra": "Se a criatura Bulete saltar ao menos 4,5 metros como parte do movimento, ele pode, então, usar uma ação para cair em pé em um espaço que contenha uma ou mais criaturas.\n Cada uma das criaturas deve ser bem-sucedida em uma salvaguarda de Força ou Destreza CD 16 (à escolha do alvo) ou fica caída e sofre 14 (3d6 + 4) pontos de dano contundente mais 14 (3d6 + 4) pontos de dano cortante. Em caso de sucesso, a criatura sofre apenas metade do dano, não fica caída e é empurrada 1,5 metro para fora do espaço da criatura Bulete, até um espaço desocupado à escolha da criatura. Se nenhum espaço desocupado estiver dentro do alcance, a criatura fica caída no espaço da criatura Bulete.",
+      "original": "If the bulette jumps at least 15 ft. as part of its movement, it can then use this action to land on its ft. in a space that contains one or more other creatures. Each of those creatures must succeed on a DC 16 Strength or Dexterity saving throw (target's choice) or be knocked prone and take 14 (3d6 + 4) bludgeoning damage plus 14 (3d6 + 4) slashing damage. On a successful save, the creature takes only half the damage, isn't knocked prone, and is pushed 5 ft. out of the bulette's space into an unoccupied space of the creature's choice. If no unoccupied space is within range, the creature instead falls prone in the bulette's space."
+     }
+    ]
+   },
+   "base": "07a7c605c390b0c9"
+  },
+  {
+   "id": "donkey",
+   "nome": "Burro",
+   "nomeOriginal": "Donkey",
+   "classificacao": "beast · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {}
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [],
+    "capacidades": []
+   },
+   "base": "440852f934c4ffc7"
+  },
+  {
+   "id": "goat",
+   "nome": "Cabra",
+   "nomeOriginal": "Goat",
+   "classificacao": "beast · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Carga": "",
+     "Estabilidade": "",
+     "Cabeçada": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "grassland",
+     "hills",
+     "mountain",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Carga",
+      "nomeOriginal": "Charge",
+      "regra": "Se a cabra se mover pelo menos 6 m em linha reta em direção a um alvo e então o atingir com um ataque de cabeçada no mesmo turno, o alvo sofre 2 (1d4) de dano contundente extra. Se o alvo for uma criatura, deve ser bem-sucedido em uma salvaguarda de Força CD 10 ou será derrubado.",
+      "original": "If the goat moves at least 20 ft. straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 2 (1d4) bludgeoning damage. If the target is a creature, it must succeed on a DC 10 Strength saving throw or be knocked prone."
+     },
+     {
+      "nome": "Estabilidade",
+      "nomeOriginal": "Sure-Footed",
+      "regra": "O Cabra tem vantagem em salvaguardas de Força ou Destreza feitos contra efeitos que o deixariam caído.",
+      "original": "The goat has advantage on Strength and Dexterity saving throws made against effects that would knock it prone."
+     },
+     {
+      "nome": "Cabeçada",
+      "nomeOriginal": "Ram",
+      "regra": "Ataque Corpo a Corpo com Arma: +3 para atingir, alcance 1,5 m, um alvo. Acerto: 3 (1d4 + 1) de dano contundente.",
+      "original": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "aa3f98b6081b992c"
+  },
+  {
+   "id": "giant-goat",
+   "nome": "Cabra Gigante",
+   "nomeOriginal": "Giant Goat",
+   "classificacao": "beast · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Carga": "",
+     "Estabilidade": "",
+     "Cabeçada": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.5,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "grassland",
+     "hills",
+     "mountain"
+    ],
+    "capacidades": [
+     {
+      "nome": "Carga",
+      "nomeOriginal": "Charge",
+      "regra": "Se a cabra se mover pelo menos 6 m em linha reta em direção a um alvo e então o atingir com um ataque de cabeçada no mesmo turno, o alvo sofre 5 (2d4) de dano contundente extra. Se o alvo for uma criatura, deve ser bem-sucedido em uma salvaguarda de Força CD 13 ou será derrubado.",
+      "original": "If the goat moves at least 20 ft. straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 5 (2d4) bludgeoning damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone."
+     },
+     {
+      "nome": "Estabilidade",
+      "nomeOriginal": "Sure-Footed",
+      "regra": "O Cabra Gigante tem vantagem em salvaguardas de Força ou Destreza feitos contra efeitos que o deixariam caído.",
+      "original": "The goat has advantage on Strength and Dexterity saving throws made against effects that would knock it prone."
+     },
+     {
+      "nome": "Cabeçada",
+      "nomeOriginal": "Ram",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 8 (2d4 + 3) de dano contundente.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (2d4 + 3) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "aa3f98b6081b992c"
+  },
+  {
+   "id": "invisible-stalker",
+   "nome": "Caçador Invisivel",
+   "nomeOriginal": "Invisible Stalker",
+   "classificacao": "elemental · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Rastreador Implacável": "",
+     "Invisibilidade": "",
+     "Ataque Múltiplo": "",
+     "Pancada": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 6,
+    "tendencia": "Neutro",
+    "idiomas": "Auran, entende Comum, mas não fala",
+    "ambientes": [
+     "grassland",
+     "laboratory",
+     "plane-of-air",
+     "swamp",
+     "temple",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Rastreador Implacável",
+      "nomeOriginal": "Faultless Tracker",
+      "regra": "O perseguidor recebe uma presa de seu invocador. Ele conhece a direção e a distância até a presa enquanto ambos estiverem no mesmo plano de existência. O perseguidor também conhece a localização de seu invocador.",
+      "original": "The stalker is given a quarry by its summoner. The stalker knows the direction and distance to its quarry as long as the two of them are on the same plane of existence. The stalker also knows the location of its summoner."
+     },
+     {
+      "nome": "Invisibilidade",
+      "nomeOriginal": "Invisibility",
+      "regra": "O perseguidor está invisível.",
+      "original": "The stalker is invisible."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz dois ataques de pancada.",
+      "original": "The stalker makes two slam attacks."
+     },
+     {
+      "nome": "Pancada",
+      "nomeOriginal": "Slam",
+      "regra": "Ataque Corpo a Corpo com Arma: +6 para atingir, alcance 1,5 m, um alvo. Acerto: 10 (2d6 + 3) de dano contundente.",
+      "original": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "c35cf67c0df70668"
+  },
+  {
+   "id": "camel",
+   "nome": "Camelo",
+   "nomeOriginal": "Camel",
+   "classificacao": "beast · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Mordida": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.125,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "desert",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 2 (1d4) de dano contundente.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 2 (1d4) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "eefa859d8f602269"
+  },
+  {
+   "id": "death-dog",
+   "nome": "Cão de Morte",
+   "nomeOriginal": "Death Dog",
+   "classificacao": "monstrosity · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Duas Cabeças": "",
+     "Mordida": "",
+     "Ataque Múltiplo": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 1,
+    "tendencia": "Neutro e mau",
+    "idiomas": "",
+    "ambientes": [
+     "desert",
+     "grassland",
+     "shadowfell",
+     "abyss",
+     "hell"
+    ],
+    "capacidades": [
+     {
+      "nome": "Duas Cabeças",
+      "nomeOriginal": "Two-Headed",
+      "regra": "O Cão de Morte tem vantagem em testes de Sabedoria (Percepção) e em salvaguardas contra ser amedrontado, atordoado, cego, enfeitiçado, inconsciente e surdo.",
+      "original": "The dog has advantage on Wisdom (Perception) checks and on saving throws against being blinded, charmed, deafened, frightened, stunned, or knocked unconscious."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, um alvo. Acerto: 5 (1d6 + 2) de dano perfurante. Se o alvo for uma criatura, deve ser bem-sucedida em uma salvaguarda de Constituição CD 12 contra doença ou ficará envenenada até que a doença seja curada. A cada 24 horas que passam, a criatura deve repetir a salvaguarda, tendo seu máximo de pontos de vida reduzido em 5 (1d10) em caso de falha. Esta redução dura até a doença ser curada. A criatura morre se a doença reduzir seu máximo de pontos de vida a 0.",
+      "original": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage. If the target is a creature, it must succeed on a DC 12 Constitution saving throw against disease or become poisoned until the disease is cured. Every 24 hours that elapse, the creature must repeat the saving throw, reducing its hit point maximum by 5 (1d10) on a failure. This reduction lasts until the disease is cured. The creature dies if the disease reduces its hit point maximum to 0."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz dois ataques de mordida.",
+      "original": "The dog makes two bite attacks."
+     }
+    ]
+   },
+   "base": "00fd8242b30a1112"
+  },
+  {
+   "id": "hell-hound",
+   "nome": "Cão Infernal",
+   "nomeOriginal": "Hell Hound",
+   "classificacao": "fiend · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Audição e Olfato Aguçados": "",
+     "Táticas de Grupo": "",
+     "Mordida": "",
+     "Sopro de Fogo (Recarga 5–6)": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 3,
+    "tendencia": "Leal e mau",
+    "idiomas": "entende Infernal, mas não fala",
+    "ambientes": [
+     "desert",
+     "laboratory",
+     "mountain",
+     "shadowfell",
+     "astral-plane",
+     "hell",
+     "plane-of-fire",
+     "underworld"
+    ],
+    "capacidades": [
+     {
+      "nome": "Audição e Olfato Aguçados",
+      "nomeOriginal": "Keen Hearing and Smell",
+      "regra": "A criatura tem vantagem em testes de Sabedoria (Percepção) que dependam de audição ou olfato.",
+      "original": "The hound has advantage on Wisdom (Perception) checks that rely on hearing or smell."
+     },
+     {
+      "nome": "Táticas de Grupo",
+      "nomeOriginal": "Pack Tactics",
+      "regra": "A criatura Cão Infernal tem vantagem em uma jogada de ataque contra uma criatura se ao menos um dos seus aliados, não incapacitados, estiver a até 1,5 metro da mesma criatura.",
+      "original": "The hound has advantage on an attack roll against a creature if at least one of the hound's allies is within 5 ft. of the creature and the ally isn't incapacitated."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 7 (1d8 + 3) de dano perfurante mais 7 (2d6) de dano de fogo.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) piercing damage plus 7 (2d6) fire damage."
+     },
+     {
+      "nome": "Sopro de Fogo (Recarga 5–6)",
+      "nomeOriginal": "Fire Breath",
+      "regra": "**Sopro de Fogo.** A criatura do tipo diabo exala fogo em um cone de 4,5 metros. Cada criatura na área deve fazer uma salvaguarda de Destreza CD 12, sofrendo 21 (6d6) pontos de dano ígneo se falhar, ou metade do dano em caso de sucesso.",
+      "original": "The hound exhales fire in a 15-foot cone. Each creature in that area must make a DC 12 Dexterity saving throw, taking 21 (6d6) fire damage on a failed save, or half as much damage on a successful one."
+     }
+    ]
+   },
+   "base": "fa72106c09f50d1c"
+  },
+  {
+   "id": "blink-dog",
+   "nome": "Cão Teleportador",
+   "nomeOriginal": "Blink Dog",
+   "classificacao": "fey · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Audição e Olfato Aguçados": "",
+     "Mordida": "",
+     "Teleporte": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.25,
+    "tendencia": "Leal e bom",
+    "idiomas": "Cão Teleportador, entende Silvestre, mas não fala",
+    "ambientes": [
+     "forest",
+     "grassland",
+     "feywild"
+    ],
+    "capacidades": [
+     {
+      "nome": "Audição e Olfato Aguçados",
+      "nomeOriginal": "Keen Hearing and Smell",
+      "regra": "A criatura tem vantagem em testes de Sabedoria (Percepção) que dependam de audição ou olfato.",
+      "original": "The dog has advantage on Wisdom (Perception) checks that rely on hearing or smell."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +3 para atingir, alcance 1,5 m, um alvo. Acerto: 4 (1d6 + 1) de dano perfurante.",
+      "original": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) piercing damage."
+     },
+     {
+      "nome": "Teleporte",
+      "nomeOriginal": "Teleport",
+      "regra": "A criatura Cão Teleportador se teleporta magicamente, junto com todo o equipamento que estiver usando ou carregando, até 12 metros para um espaço desocupado à vista dele.",
+      "original": "The dog magically teleports, along with any equipment it is wearing or carrying, up to 40 ft. to an unoccupied space it can see. Before or after teleporting, the dog can make one bite attack."
+     }
+    ]
+   },
+   "base": "265b827ac12a7604"
+  },
+  {
+   "id": "crab",
+   "nome": "Caranguejo",
+   "nomeOriginal": "Crab",
+   "classificacao": "beast · tiny",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Anfíbio": "",
+     "Garra": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "coast",
+     "desert",
+     "ocean"
+    ],
+    "capacidades": [
+     {
+      "nome": "Anfíbio",
+      "nomeOriginal": "Amphibious",
+      "regra": "O Caranguejo pode respirar ar e água.",
+      "original": "The crab can breathe air and water."
+     },
+     {
+      "nome": "Garra",
+      "nomeOriginal": "Claw",
+      "regra": "Ataque Corpo a Corpo com Arma: +0 para atingir, alcance 1,5 m, um alvo. Acerto: 1 de dano contundente.",
+      "original": "Melee Weapon Attack: +0 to hit, reach 5 ft., one target. Hit: 1 bludgeoning damage."
+     }
+    ]
+   },
+   "base": "8428bc9a9dbb17f4"
+  },
+  {
+   "id": "giant-crab",
+   "nome": "Caranguejo Gigante",
+   "nomeOriginal": "Giant Crab",
+   "classificacao": "beast · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Anfíbio": "",
+     "Garra": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.125,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "coast",
+     "desert",
+     "ocean"
+    ],
+    "capacidades": [
+     {
+      "nome": "Anfíbio",
+      "nomeOriginal": "Amphibious",
+      "regra": "O Caranguejo Gigante pode respirar ar e água.",
+      "original": "The crab can breathe air and water."
+     },
+     {
+      "nome": "Garra",
+      "nomeOriginal": "Claw",
+      "regra": "Ataque Corpo a Corpo com Arma: +3 para atingir, alcance 1,5 m, um alvo. Acerto: 4 (1d6 + 1) de dano contundente, e o alvo fica agarrado (CD 11 para escapar). O caranguejo tem duas garras, cada uma capaz de agarrar apenas um alvo.",
+      "original": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) bludgeoning damage, and the target is grappled (escape DC 11). The crab has two claws, each of which can grapple only one target."
+     }
+    ]
+   },
+   "base": "8428bc9a9dbb17f4"
+  },
+  {
+   "id": "ghast",
+   "nome": "Carneçal",
+   "nomeOriginal": "Ghast",
+   "classificacao": "undead · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Parente mais astuto do carniçal, de pele lívida e olhar atento. O fedor que o cerca revira o estômago. Costuma liderar bandos famintos e lembrar táticas que um morto comum não teria.",
+    "habitat": "Catacumbas, cemitérios, campos de batalha, ruínas",
+    "comportamento": "Dirige os carniçais, escolhe alvos e explora quem fica enjoado ou imóvel.",
+    "alimentacao": "Carne morta.",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Fedor": "O cheiro que exala pode deixar quem se aproxima passando mal.",
+     "Proteção contra Expulsão": "Ele e os carniçais próximos resistem melhor ao poder sagrado.",
+     "Mordida": "Mordida violenta.",
+     "Garras": "O toque das garras pode paralisar, até mesmo elfos."
+    }
+   },
+   "estado": "concluido",
+   "camposPendentes": [],
+   "referencia": {
+    "nd": 2,
+    "tendencia": "Caótico e mau",
+    "idiomas": "Comum",
+    "ambientes": [
+     "arctic",
+     "caves",
+     "desert",
+     "forest",
+     "grassland",
+     "hills",
+     "mountain",
+     "ruins",
+     "sewer",
+     "shadowfell",
+     "abyss",
+     "swamp",
+     "temple",
+     "tomb",
+     "underworld",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Fedor",
+      "nomeOriginal": "Stench",
+      "regra": "Qualquer criatura que inicie seu turno a até 1,5 metro da criatura Carneçal deve ser bem-sucedida em uma salvaguarda de Constituição CD 10 ou fica envenenada até o início do próximo turno dela. Em caso de sucesso, a criatura fica imune ao Fedor da criatura Carneçal por 24 horas.",
+      "original": "Any creature that starts its turn within 5 ft. of the ghast must succeed on a DC 10 Constitution saving throw or be poisoned until the start of its next turn. On a successful saving throw, the creature is immune to the ghast's Stench for 24 hours."
+     },
+     {
+      "nome": "Proteção contra Expulsão",
+      "nomeOriginal": "Turn Defiance",
+      "regra": "O Carneçal e quaisquer carniçais a até 9 metros dele têm vantagem em salvaguardas contra efeitos que expulsam mortos-vivos.",
+      "original": "The ghast and any ghouls within 30 ft. of it have advantage on saving throws against effects that turn undead."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +3 para atingir, alcance 1,5 m, uma criatura. Acerto: 12 (2d8 + 3) de dano perfurante.",
+      "original": "Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 12 (2d8 + 3) piercing damage."
+     },
+     {
+      "nome": "Garras",
+      "nomeOriginal": "Claws",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 10 (2d6 + 3) de dano cortante. Se o alvo for uma criatura que não seja um morto-vivo, deve ser bem-sucedida em uma salvaguarda de Constituição CD 10 ou ficará paralisada por 1 minuto. O alvo pode repetir a salvaguarda ao final de cada um de seus turnos, encerrando o efeito sobre si em caso de sucesso.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage. If the target is a creature other than an undead, it must succeed on a DC 10 Constitution saving throw or be paralyzed for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+     }
+    ]
+   },
+   "base": "53bf2a9412a2ccca"
+  },
+  {
+   "id": "ghoul",
+   "nome": "Carniçal",
+   "nomeOriginal": "Ghoul",
+   "classificacao": "undead · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "Morto-vivo curvado e magro, de pele esticada, unhas longas e língua inquieta. Exala o cheiro das sepulturas que revira. Diferente de um zumbi, é rápido, astuto o bastante para esperar no escuro e movido por uma fome que nada consegue saciar.",
+    "habitat": "Cemitérios, catacumbas, ruínas, campos de batalha",
+    "comportamento": "Ataca em bando, concentra-se em quem fica imóvel e arrasta os caídos para longe.",
+    "alimentacao": "Devora carne morta, de preferência humanoide.",
+    "sociedade": "Reúne-se em pequenos grupos em torno de uma fonte de cadáveres, sem verdadeira organização.",
+    "origem": "Relatos o ligam a pessoas que se entregaram a apetites proibidos, ou a maldições que persistem em necrópoles abandonadas.",
+    "habilidades": {
+     "Mordida": "Morde com violência, sobretudo quem já não consegue se defender.",
+     "Garras": "O toque das garras pode paralisar. Elfos parecem imunes a isso."
+    }
+   },
+   "estado": "concluido",
+   "camposPendentes": [],
+   "referencia": {
+    "nd": 1,
+    "tendencia": "Caótico e mau",
+    "idiomas": "Comum",
+    "ambientes": [
+     "arctic",
+     "caves",
+     "desert",
+     "forest",
+     "grassland",
+     "hills",
+     "mountain",
+     "ruins",
+     "sewer",
+     "shadowfell",
+     "abyss",
+     "swamp",
+     "temple",
+     "tomb",
+     "underworld",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +2 para atingir, alcance 1,5 m, uma criatura. Acerto: 9 (2d6 + 2) de dano perfurante.",
+      "original": "Melee Weapon Attack: +2 to hit, reach 5 ft., one creature. Hit: 9 (2d6 + 2) piercing damage."
+     },
+     {
+      "nome": "Garras",
+      "nomeOriginal": "Claws",
+      "regra": "Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, um alvo. Acerto: 7 (2d4 + 2) de dano cortante. Se o alvo for uma criatura que não seja um elfo nem um morto-vivo, deve ser bem-sucedida em uma salvaguarda de Constituição CD 10 ou ficará paralisada por 1 minuto. O alvo pode repetir a salvaguarda ao final de cada um de seus turnos, encerrando o efeito sobre si em caso de sucesso.",
+      "original": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) slashing damage. If the target is a creature other than an elf or undead, it must succeed on a DC 10 Constitution saving throw or be paralyzed for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+     }
+    ]
+   },
+   "base": "3f905f5fdb54c3c5"
+  },
+  {
+   "id": "knight",
+   "nome": "Cavaleiro",
+   "nomeOriginal": "Knight",
+   "classificacao": "humanoid · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Bravura": "",
+     "Montante": "",
+     "Besta Pesada": "",
+     "Liderança": "",
+     "Ataque Múltiplo": "",
+     "Aparar": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 3,
+    "tendencia": "Qualquer tendência",
+    "idiomas": "qualquer um idioma (geralmente Comum)",
+    "ambientes": [
+     "grassland",
+     "hills",
+     "mountain",
+     "temple",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Bravura",
+      "nomeOriginal": "Brave",
+      "regra": "O Cavaleiro tem vantagem em salvaguardas contra ficar amedrontado.",
+      "original": "The knight has advantage on saving throws against being frightened."
+     },
+     {
+      "nome": "Montante",
+      "nomeOriginal": "Greatsword",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 10 (2d6 + 3) de dano cortante.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage."
+     },
+     {
+      "nome": "Besta Pesada",
+      "nomeOriginal": "Heavy Crossbow",
+      "regra": "Ataque à Distância com Arma: +2 para atingir, alcance 30/120 m, um alvo. Acerto: 5 (1d10) de dano perfurante.",
+      "original": "Ranged Weapon Attack: +2 to hit, range 100/400 ft., one target. Hit: 5 (1d10) piercing damage."
+     },
+     {
+      "nome": "Liderança",
+      "nomeOriginal": "Leadership",
+      "regra": "Por 1 minuto, o cavaleiro pode proferir uma ordem ou advertência especial sempre que uma criatura não hostil que ele possa ver a até 9 metros fizer uma jogada de ataque ou uma salvaguarda. A criatura pode somar um d4 à jogada, desde que possa ouvir e entender o cavaleiro. Uma criatura só pode se beneficiar de um dado de Liderança por vez. Este efeito termina se o cavaleiro ficar incapacitado.",
+      "original": "For 1 minute, the knight can utter a special command or warning whenever a nonhostile creature that it can see within 30 ft. of it makes an attack roll or a saving throw. The creature can add a d4 to its roll provided it can hear and understand the knight. A creature can benefit from only one Leadership die at a time. This effect ends if the knight is incapacitated."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz dois ataques corpo a corpo.",
+      "original": "The knight makes two melee attacks."
+     },
+     {
+      "nome": "Aparar",
+      "nomeOriginal": "Parry",
+      "regra": "O Cavaleiro ganha um bônus de +2 na própria CA contra um ataque corpo a corpo que o tenha como alvo. Para tanto, ele deve ver o atacante e estar empunhando uma arma de combate corpo a corpo.",
+      "original": "The knight adds 2 to its AC against one melee attack that would hit it. To do so, the knight must see the attacker and be wielding a melee weapon."
+     }
+    ]
+   },
+   "base": "6aafad7317ab5451"
+  },
+  {
+   "id": "draft-horse",
+   "nome": "Cavalo de Carga",
+   "nomeOriginal": "Draft Horse",
+   "classificacao": "beast · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Cascos": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.25,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Cascos",
+      "nomeOriginal": "Hooves",
+      "regra": "Ataque Corpo a Corpo com Arma: +6 para atingir, alcance 1,5 m, um alvo. Acerto: 9 (2d4 + 4) de dano contundente.",
+      "original": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 9 (2d4 + 4) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "a07a8207d8526e37"
+  },
+  {
+   "id": "warhorse",
+   "nome": "Cavalo de Guerra",
+   "nomeOriginal": "Warhorse",
+   "classificacao": "beast · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Atropelar em Carga": "",
+     "Cascos": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.5,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Atropelar em Carga",
+      "nomeOriginal": "Trampling Charge",
+      "regra": "Se o Cavalo de Guerra se mover ao menos 6 metros em linha reta em direção a uma criatura e, em seguida, atingi-la com um ataque de presas, o alvo deve ser bem-sucedido em uma salvaguarda de Força CD 14 ou fica caído. Se o alvo ficar caído, o Cavalo de Guerra pode fazer um ataque de pisão contra ele com uma ação bônus.",
+      "original": "If the horse moves at least 20 ft. straight toward a creature and then hits it with a hooves attack on the same turn, that target must succeed on a DC 14 Strength saving throw or be knocked prone. If the target is prone, the horse can make another attack with its hooves against it as a bonus action."
+     },
+     {
+      "nome": "Cascos",
+      "nomeOriginal": "Hooves",
+      "regra": "Ataque Corpo a Corpo com Arma: +6 para atingir, alcance 1,5 m, um alvo. Acerto: 11 (2d6 + 4) de dano contundente.",
+      "original": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "688436d9980ab7f5"
+  },
+  {
+   "id": "riding-horse",
+   "nome": "Cavalo de Montaria",
+   "nomeOriginal": "Riding Horse",
+   "classificacao": "beast · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Cascos": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.25,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "grassland",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Cascos",
+      "nomeOriginal": "Hooves",
+      "regra": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 m, um alvo. Acerto: 8 (2d4 + 3) de dano contundente.",
+      "original": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (2d4 + 3) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "a07a8207d8526e37"
+  },
+  {
+   "id": "sea-horse",
+   "nome": "Cavalo Marinho",
+   "nomeOriginal": "Sea Horse",
+   "classificacao": "beast · tiny",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Respirar na Água": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "lake",
+     "ocean",
+     "plane-of-water"
+    ],
+    "capacidades": [
+     {
+      "nome": "Respirar na Água",
+      "nomeOriginal": "Water Breathing",
+      "regra": "A criatura Cavalo Marinho só pode respirar debaixo d'água.",
+      "original": "The sea horse can breathe only underwater."
+     }
+    ]
+   },
+   "base": "1acf83f031983360"
+  },
+  {
+   "id": "giant-sea-horse",
+   "nome": "Cavalo Marinho Gigante",
+   "nomeOriginal": "Giant Sea Horse",
+   "classificacao": "beast · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Carga": "",
+     "Respirar na Água": "",
+     "Cabeçada": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.5,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "ocean"
+    ],
+    "capacidades": [
+     {
+      "nome": "Carga",
+      "nomeOriginal": "Charge",
+      "regra": "Se o cavalo-marinho se mover pelo menos 6 m em linha reta em direção a um alvo e então o atingir com um ataque de cabeçada no mesmo turno, o alvo sofre 7 (2d6) de dano contundente extra. Se o alvo for uma criatura, deve ser bem-sucedido em uma salvaguarda de Força CD 11 ou será derrubado.",
+      "original": "If the sea horse moves at least 20 ft. straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 7 (2d6) bludgeoning damage. If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone."
+     },
+     {
+      "nome": "Respirar na Água",
+      "nomeOriginal": "Water Breathing",
+      "regra": "A criatura Cavalo Marinho Gigante só pode respirar debaixo d'água.",
+      "original": "The sea horse can breathe only underwater."
+     },
+     {
+      "nome": "Cabeçada",
+      "nomeOriginal": "Ram",
+      "regra": "Ataque Corpo a Corpo com Arma: +3 para atingir, alcance 1,5 m, um alvo. Acerto: 4 (1d6 + 1) de dano contundente.",
+      "original": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) bludgeoning damage."
+     }
+    ]
+   },
+   "base": "6e0e63743026b990"
+  },
+  {
+   "id": "centaur",
+   "nome": "Centauro",
+   "nomeOriginal": "Centaur",
+   "classificacao": "monstrosity · large",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Carga": "",
+     "Cascos": "",
+     "Arco Longo": "",
+     "Ataque Múltiplo": "",
+     "Pique": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 2,
+    "tendencia": "Neutro e bom",
+    "idiomas": "Élfico, Silvestre",
+    "ambientes": [
+     "forest",
+     "grassland",
+     "feywild"
+    ],
+    "capacidades": [
+     {
+      "nome": "Carga",
+      "nomeOriginal": "Charge",
+      "regra": "Se a criatura se mover pelo menos 9 m em linha reta em direção a um alvo e então o atingir com um ataque de pique no mesmo turno, o alvo sofre 10 (3d6) de dano perfurante extra.",
+      "original": "If the centaur moves at least 30 ft. straight toward a target and then hits it with a pike attack on the same turn, the target takes an extra 10 (3d6) piercing damage."
+     },
+     {
+      "nome": "Cascos",
+      "nomeOriginal": "Hooves",
+      "regra": "Ataque Corpo a Corpo com Arma: +6 para atingir, alcance 1,5 m, um alvo. Acerto: 11 (2d6 + 4) de dano contundente.",
+      "original": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage."
+     },
+     {
+      "nome": "Arco Longo",
+      "nomeOriginal": "Longbow",
+      "regra": "Ataque à Distância com Arma: +4 para atingir, alcance 45/180 m, um alvo. Acerto: 6 (1d8 + 2) de dano perfurante.",
+      "original": "Ranged Weapon Attack: +4 to hit, range 150/600 ft., one target. Hit: 6 (1d8 + 2) piercing damage."
+     },
+     {
+      "nome": "Ataque Múltiplo",
+      "nomeOriginal": "Multiattack",
+      "regra": "A criatura faz dois ataques: um com o pique e um com os cascos, ou dois com o arco longo.",
+      "original": "The centaur makes two attacks: one with its pike and one with its hooves or two with its longbow."
+     },
+     {
+      "nome": "Pique",
+      "nomeOriginal": "Pike",
+      "regra": "Ataque Corpo a Corpo com Arma: +6 para atingir, alcance 3 m, um alvo. Acerto: 9 (1d10 + 4) de dano perfurante.",
+      "original": "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 9 (1d10 + 4) piercing damage."
+     }
+    ]
+   },
+   "base": "973af6673f21abb3"
+  },
+  {
+   "id": "giant-centipede",
+   "nome": "Centopeia Gigante",
+   "nomeOriginal": "Giant Centipede",
+   "classificacao": "beast · small",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Mordida": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0.25,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "caves",
+     "ruins",
+     "underworld",
+     "urban"
+    ],
+    "capacidades": [
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, uma criatura. Acerto: 4 (1d4 + 2) de dano perfurante, e o alvo deve ser bem-sucedido em uma salvaguarda de Constituição CD 11 ou sofrerá 10 (3d6) de dano venenoso. Se o dano de veneno reduzir o alvo a 0 pontos de vida, o alvo fica estável, mas envenenado por 1 hora, mesmo depois de recuperar pontos de vida, e paralisado enquanto estiver envenenado dessa forma.",
+      "original": "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 4 (1d4 + 2) piercing damage, and the target must succeed on a DC 11 Constitution saving throw or take 10 (3d6) poison damage. If the poison damage reduces the target to 0 hit points, the target is stable but poisoned for 1 hour, even after regaining hit points, and is paralyzed while poisoned in this way."
+     }
+    ]
+   },
+   "base": "eefa859d8f602269"
+  },
+  {
+   "id": "deer",
+   "nome": "Cervo",
+   "nomeOriginal": "Deer",
+   "classificacao": "beast · medium",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Mordida": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "forest",
+     "grassland",
+     "feywild"
+    ],
+    "capacidades": [
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +2 para atingir, alcance 1,5 m, um alvo. Acerto: 2 (1d4) de dano perfurante.",
+      "original": "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d4) piercing damage."
+     }
+    ]
+   },
+   "base": "eefa859d8f602269"
+  },
+  {
+   "id": "jackal",
+   "nome": "Chacal",
+   "nomeOriginal": "Jackal",
+   "classificacao": "beast · small",
+   "fonte": "Texto autoral do Compêndio sobre dados do SRD 5.1",
+   "campos": {
+    "descricao": "",
+    "habitat": "",
+    "comportamento": "",
+    "alimentacao": "",
+    "sociedade": "",
+    "origem": "",
+    "habilidades": {
+     "Audição e Olfato Aguçados": "",
+     "Táticas de Grupo": "",
+     "Mordida": ""
+    }
+   },
+   "estado": "sem-conteudo",
+   "camposPendentes": [
+    "descricao",
+    "habitat",
+    "comportamento",
+    "habilidades"
+   ],
+   "referencia": {
+    "nd": 0,
+    "tendencia": "Sem tendência",
+    "idiomas": "",
+    "ambientes": [
+     "desert",
+     "grassland",
+     "ruins",
+     "shadowfell"
+    ],
+    "capacidades": [
+     {
+      "nome": "Audição e Olfato Aguçados",
+      "nomeOriginal": "Keen Hearing and Smell",
+      "regra": "A criatura tem vantagem em testes de Sabedoria (Percepção) que dependam de audição ou olfato.",
+      "original": "The jackal has advantage on Wisdom (Perception) checks that rely on hearing or smell."
+     },
+     {
+      "nome": "Táticas de Grupo",
+      "nomeOriginal": "Pack Tactics",
+      "regra": "A criatura Chacal tem vantagem em uma jogada de ataque contra uma criatura se ao menos um dos seus aliados, não incapacitados, estiver a até 1,5 metro da mesma criatura.",
+      "original": "The jackal has advantage on an attack roll against a creature if at least one of the jackal's allies is within 5 ft. of the creature and the ally isn't incapacitated."
+     },
+     {
+      "nome": "Mordida",
+      "nomeOriginal": "Bite",
+      "regra": "Ataque Corpo a Corpo com Arma: +1 para atingir, alcance 1,5 m, um alvo. Acerto: 1 (1d4 - 1) de dano perfurante.",
+      "original": "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 1 (1d4 - 1) piercing damage."
+     }
+    ]
+   },
+   "base": "fa5b106b185fa413"
+  }
+ ]
+}

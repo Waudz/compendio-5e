@@ -1,0 +1,4539 @@
+{
+ "categoria": "itens",
+ "commit": "8c58fcc",
+ "lote": 3,
+ "registros": [
+  {
+   "id": "mantle-of-spell-resistance",
+   "nome": "Manto de resistência a magia",
+   "nomeOriginal": "Mantle of Spell Resistance",
+   "classificacao": "magico · shoulders · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Enquanto usa o manto, vantagem em salvaguardas contra magias."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "4ffbb30c5af40d44"
+  },
+  {
+   "id": "manual-of-bodily-health",
+   "nome": "Manual de saúde corporal",
+   "nomeOriginal": "Manual of Bodily Health",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com 48 horas de estudo e prática em no máximo 6 dias, sua Constituição e o máximo dela aumentam em 2. O manual perde a magia e a recupera em um século."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a327c3c31fa78d31"
+  },
+  {
+   "id": "manual-of-gainful-exercise",
+   "nome": "Manual de exercício proveitoso",
+   "nomeOriginal": "Manual of Gainful Exercise",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com 48 horas de estudo e prática em no máximo 6 dias, sua Força e o máximo dela aumentam em 2. O manual perde a magia e a recupera em um século."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "df4489cdb5c9f1d3"
+  },
+  {
+   "id": "manual-of-golems-clay",
+   "nome": "Manual de golens de barro",
+   "nomeOriginal": "Manual of Clay Golems",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instruções para criar um golem de argila. Para usá-lo é preciso ser conjurador com ao menos dois espaços de 5º círculo; quem não pode e tenta ler sofre 6d6 de dano psíquico. Criação: 30 dias de trabalho ininterrupto com o manual (descanso de no máximo 8 horas por dia) e 65.000 po em materiais. Ao terminar, o livro se consome em chamas; espalhando as cinzas sobre o golem, ele se anima, sob seu controle, entendendo e obedecendo ordens faladas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "35a291e65a0b0b98"
+  },
+  {
+   "id": "manual-of-golems-flesh",
+   "nome": "Manual de golens de carne",
+   "nomeOriginal": "Manual of Flesh Golems",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instruções para criar um golem de carne. Para usá-lo é preciso ser conjurador com ao menos dois espaços de 5º círculo; quem não pode e tenta ler sofre 6d6 de dano psíquico. Criação: 60 dias de trabalho ininterrupto com o manual (descanso de no máximo 8 horas por dia) e 50.000 po em materiais. Ao terminar, o livro se consome em chamas; espalhando as cinzas sobre o golem, ele se anima, sob seu controle, entendendo e obedecendo ordens faladas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "35528f0a16dd98c0"
+  },
+  {
+   "id": "manual-of-golems-iron",
+   "nome": "Manual de golens de ferro",
+   "nomeOriginal": "Manual of Iron Golems",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instruções para criar um golem de ferro. Para usá-lo é preciso ser conjurador com ao menos dois espaços de 5º círculo; quem não pode e tenta ler sofre 6d6 de dano psíquico. Criação: 120 dias de trabalho ininterrupto com o manual (descanso de no máximo 8 horas por dia) e 100.000 po em materiais. Ao terminar, o livro se consome em chamas; espalhando as cinzas sobre o golem, ele se anima, sob seu controle, entendendo e obedecendo ordens faladas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "f2eff5b48aad3f0e"
+  },
+  {
+   "id": "manual-of-golems-stone",
+   "nome": "Manual de golens de pedra",
+   "nomeOriginal": "Manual of Stone Golems",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instruções para criar um golem de pedra. Para usá-lo é preciso ser conjurador com ao menos dois espaços de 5º círculo; quem não pode e tenta ler sofre 6d6 de dano psíquico. Criação: 90 dias de trabalho ininterrupto com o manual (descanso de no máximo 8 horas por dia) e 80.000 po em materiais. Ao terminar, o livro se consome em chamas; espalhando as cinzas sobre o golem, ele se anima, sob seu controle, entendendo e obedecendo ordens faladas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "ee0566816e8ee4b3"
+  },
+  {
+   "id": "manual-of-quickness-of-action",
+   "nome": "Manual de rapidez de ação",
+   "nomeOriginal": "Manual of Quickness of Action",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com 48 horas de estudo e prática em no máximo 6 dias, sua Destreza e o máximo dela aumentam em 2. O manual perde a magia e a recupera em um século."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "2ae2177e959254ac"
+  },
+  {
+   "id": "marvelous-pigments",
+   "nome": "Pigmentos maravilhosos",
+   "nomeOriginal": "Marvelous Pigments",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Em geral 1d4 potes com pincel (0,5 kg). Pintando em duas dimensões, concentrado na imagem, você cria objetos inanimados ou terreno (porta, poço, árvores, salas, armas) de até 280 m³; cada pote cobre 93 m²; 10 minutos a cada 9 m². Ao terminar, o que foi pintado vira real e não mágico (porta numa parede abre para o que há além; a profundidade de um poço conta no volume). Nada pode valer mais de 25 po: itens mais valiosos parecem autênticos, mas são de material sem valor. Energia pintada aparece e se dissipa sem causar dano."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "ce0d851978007321"
+  },
+  {
+   "id": "masons-tools",
+   "nome": "Ferramentas de pedreiro",
+   "nomeOriginal": "Mason's Tools",
+   "classificacao": "ferramenta · artisans-tools · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ferramentas de artesão de um ofício. Com proficiência, some o bônus de proficiência aos testes de habilidade que usem as ferramentas no ofício. Cada tipo exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 10 po. Peso 4 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "4 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0ecff39e4534f052"
+  },
+  {
+   "id": "mastiff",
+   "nome": "Mastim",
+   "nomeOriginal": "Mastiff",
+   "classificacao": "montaria-veiculo · mounts-and-other-animals · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Montaria ou animal de carga: deslocamento 12 m, capacidade de carga 97 kg. Puxando um veículo, move até cinco vezes essa carga, incluindo o peso do veículo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 25 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "25 po"
+     ],
+     [
+      "Velocidade",
+      "12 m/rodada"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "296cf54b4b508197"
+  },
+  {
+   "id": "maul",
+   "nome": "Malho",
+   "nomeOriginal": "Maul",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 2d6 contundente. Propriedades: pesada, duas mãos. Custo 10 po. Peso 5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "5 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "2d6 contundente"
+     ],
+     [
+      "Propriedades",
+      "pesada, duas mãos"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "medallion-of-thoughts",
+   "nome": "Medalhão de pensamentos",
+   "nomeOriginal": "Medallion of Thoughts",
+   "classificacao": "magico · neck · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "3 cargas. Usando-o, gaste 1 carga com uma ação para conjurar detectar pensamentos (CD 13). Recupera 1d3 cargas no amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "1113b33538425733"
+  },
+  {
+   "id": "mess-kit",
+   "nome": "Kit de refeição",
+   "nomeOriginal": "Mess Kit",
+   "classificacao": "kit · kits · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Caixa de lata com caneca e talheres; as metades servem de panela e prato."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Kit. Custo 2 pp. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Kit"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 pp"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "57e2c7d5c93b9859"
+  },
+  {
+   "id": "mirror-of-life-trapping",
+   "nome": "Espelho de aprisionamento de vida",
+   "nomeOriginal": "Mirror of Life Trapping",
+   "classificacao": "magico · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Espelho de 1,2 m (25 kg; CA 11, 10 PV, vulnerável a contundente; a 0 PV quebra). Pendurado e estando a até 1,5 m, ative-o ou desative-o com uma ação e a palavra de comando. Ativo, qualquer outra criatura que veja o reflexo a até 9 m faz salvaguarda de Carisma CD 15 (vantagem se conhecer o espelho; constructos passam) ou é presa, com tudo o que carrega, numa das doze celas extradimensionais, cheias de névoa (visibilidade 3 m), sem envelhecer, comer, beber ou dormir. Sai com magia de viagem planar. Com as celas cheias, solta uma ao acaso para a nova. Quebrado, liberta todos. A até 1,5 m, use uma ação para chamar um preso (ou cela) e conversar, ou, com uma segunda palavra de comando, libertar um."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "c505d3894039719b"
+  },
+  {
+   "id": "mirror-steel",
+   "nome": "Espelho de aço",
+   "nomeOriginal": "Mirror, steel",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 po. Peso 0,25 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "0,25 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "mithral-armor",
+   "nome": "Armadura de mithral",
+   "nomeOriginal": "Mithral Armor",
+   "classificacao": "magico · body · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Armadura de mithral, leve e flexível. Camisão de malha ou peitoral pode ser usado sob roupas. Se a armadura comum impõe desvantagem em Furtividade ou exige Força, esta não."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "20c76d1f3402891b"
+  },
+  {
+   "id": "morningstar",
+   "nome": "Maça estrela",
+   "nomeOriginal": "Morningstar",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d8 perfurante. Custo 15 po. Peso 2 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "15 po"
+     ],
+     [
+      "Peso",
+      "2 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d8 perfurante"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "mule",
+   "nome": "Mula",
+   "nomeOriginal": "Mule",
+   "classificacao": "montaria-veiculo · mounts-and-other-animals · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Montaria ou animal de carga: deslocamento 12 m, capacidade de carga 210 kg. Puxando um veículo, move até cinco vezes essa carga, incluindo o peso do veículo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 8 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "8 po"
+     ],
+     [
+      "Velocidade",
+      "12 m/rodada"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "631bc686c5fda4fa"
+  },
+  {
+   "id": "navigators-tools",
+   "nome": "Ferramentas de navegador",
+   "nomeOriginal": "Navigator's Tools",
+   "classificacao": "ferramenta · other-tools · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instrumentos de navegação marítima. Com proficiência, traça o curso de um navio e segue cartas náuticas, e soma o bônus de proficiência para não se perder no mar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 25 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "25 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9c9c3d2ec391bc12"
+  },
+  {
+   "id": "necklace-of-adaptation",
+   "nome": "Colar de adaptação",
+   "nomeOriginal": "Necklace of Adaptation",
+   "classificacao": "magico · neck · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o colar, respira normalmente em qualquer ambiente e tem vantagem em salvaguardas contra gases e vapores nocivos (névoa mortal, névoa fétida, venenos inalados, certos sopros de dragão)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "7ce7ea2ce5a1de2a"
+  },
+  {
+   "id": "necklace-of-fireballs",
+   "nome": "Colar de bolas de fogo",
+   "nomeOriginal": "Necklace of Fireballs",
+   "classificacao": "magico · neck · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Colar com 1d6+3 contas. Com uma ação, arranque uma e arremesse até 18 m: explode como bola de fogo de 3º círculo (CD 15). Pode arremessar várias (ou o colar inteiro) numa ação, aumentando o círculo em 1 por conta além da primeira."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "e0dbe8d6b439b402"
+  },
+  {
+   "id": "necklace-of-prayer-beads",
+   "nome": "Colar de contas de oração",
+   "nomeOriginal": "Necklace of Prayer Beads",
+   "classificacao": "magico · neck · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por clérigo, druida ou paladino. Tem 1d4+2 contas mágicas (além de comuns); retirada, a conta perde a magia. Usando o colar, conjure a magia de uma conta com ação bônus (sua CD); cada conta só volta no próximo amanhecer. Tipos (d20): 1–6 Bênção: bênção; 7–12 Cura: curar ferimentos (2º círculo) ou restauração menor; 13–16 Favor: restauração maior; 17–18 Destruição: destruição marcante; 19 Invocação: aliado planar; 20 Vento: caminhar no vento."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "1d7b20cba71d0cc5"
+  },
+  {
+   "id": "net",
+   "nome": "Rede",
+   "nomeOriginal": "Net",
+   "classificacao": "arma · martial-ranged · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Criatura Grande ou menor atingida fica impedida até se libertar (sem efeito em criaturas sem forma ou Enormes ou maiores). Com uma ação, teste de Força CD 10 liberta a si ou outra ao alcance. 5 de dano cortante na rede (CA 10) também liberta, destruindo-a. Só um ataque com a rede por ação, ação bônus ou reação."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Arma marcial à distância. Propriedades: arremesso, especial. Custo 1 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, à distância"
+     ],
+     [
+      "Propriedades",
+      "arremesso, especial"
+     ],
+     [
+      "Alcance",
+      "1,5 m / 4,5 m"
+     ],
+     [
+      "Arremesso",
+      "1,5 m / 4,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "d0530c9fe51874ad"
+  },
+  {
+   "id": "nine-lives-stealer",
+   "nome": "Ladra de nove vidas",
+   "nomeOriginal": "Nine Lives Stealer",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "+2 nas jogadas de ataque e de dano. 1d8+1 cargas. Num acerto crítico em criatura com menos de 100 PV, ela faz salvaguarda de Constituição CD 15 ou morre na hora (constructos e mortos-vivos são imunes). Gasta 1 carga se a matar; sem cargas, perde essa propriedade."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "f9e345da04d9c552"
+  },
+  {
+   "id": "oathbow",
+   "nome": "Arco do juramento",
+   "nomeOriginal": "Oathbow",
+   "classificacao": "magico · twoHands · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao encaixar a flecha, o arco sussurra em élfico. Num ataque à distância, diga a frase de comando para tornar o alvo seu inimigo jurado até ele morrer ou até o amanhecer sete dias depois (um por vez; após a morte, novo só depois do próximo amanhecer). Contra ele: vantagem no ataque, ele não se beneficia de cobertura (exceto total), sem desvantagem por longa distância, e acertos causam 3d6 perfurantes extras. Enquanto ele viver, você tem desvantagem com todas as outras armas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "75a7b936128060a4"
+  },
+  {
+   "id": "oil-flask",
+   "nome": "Óleo (Frasco)",
+   "nomeOriginal": "Oil (flask)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, jogue numa criatura a até 1,5 m ou arremesse até 6 m (arma improvisada): o alvo fica coberto; se sofrer fogo antes de secar (1 minuto), mais 5 de fogo. No chão, cobre 1,5 m; aceso, queima 2 rodadas, 5 de fogo em quem entrar ou terminar o turno (uma vez por turno)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 pp. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 pp"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "17fcf34d7332a3a9"
+  },
+  {
+   "id": "oil-of-etherealness",
+   "nome": "Óleo de etereidade",
+   "nomeOriginal": "Oil of Etherealness",
+   "classificacao": "pocao · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Óleo para cobrir uma criatura Média ou menor com seu equipamento (um frasco a mais por categoria de tamanho acima). Aplicar leva 10 minutos; o alvo recebe o efeito de forma etérea por 1 hora."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "92b33c509589cfa2"
+  },
+  {
+   "id": "oil-of-sharpness",
+   "nome": "Óleo de afiamento",
+   "nomeOriginal": "Oil of Sharpness",
+   "classificacao": "pocao · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cobre uma arma cortante ou perfurante, ou até 5 munições desses tipos (1 minuto para aplicar). Por 1 hora o item é mágico, com +3 no ataque e no dano."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "93d7b71f23002165"
+  },
+  {
+   "id": "oil-of-slipperiness",
+   "nome": "Óleo de escorregadio",
+   "nomeOriginal": "Oil of Slipperiness",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cobre uma criatura Média ou menor com seu equipamento (um frasco a mais por tamanho acima; 10 minutos): efeito de movimentação livre por 8 horas. Ou, com uma ação, derrame no chão: quadrado de 3 m com o efeito de área escorregadia por 8 horas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9fcd8bfcd35d0b0a"
+  },
+  {
+   "id": "orb",
+   "nome": "Orbe",
+   "nomeOriginal": "Orb",
+   "classificacao": "foco · arcane-foci · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Foco arcano: canaliza magias arcanas; feiticeiros, bruxos e magos podem usá-lo como foco de conjuração."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Foco de conjuração. Custo 20 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Foco de conjuração"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "20 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "287a138cba753f0c"
+  },
+  {
+   "id": "orb-of-dragonkind",
+   "nome": "Orbe dos dragões",
+   "nomeOriginal": "Orb of Dragonkind",
+   "classificacao": "magico · artifact",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Artefato: globo de cristal gravado (25 cm; 50 cm quando usado). Com uma ação, olhe dentro e diga a palavra de comando; teste de Carisma CD 15: se passar, você controla o orbe enquanto sintonizado; se falhar, fica enfeitiçado por ele: não pode encerrar a sintonização e ele conjura sugestão em você à vontade (CD 18)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade artefato, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "artefato (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "19991be11b3935ed"
+  },
+  {
+   "id": "padded-armor",
+   "nome": "Acolchoada",
+   "nomeOriginal": "Padded Armor",
+   "classificacao": "armadura · light · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Armadura leve: soma o modificador de Destreza à CA base. Camadas acolchoadas de tecido e enchimento."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Armadura. Armadura leve, CA 11 + Des. Desvantagem em Furtividade. Custo 5 po. Peso 4 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Armadura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "4 kg"
+     ],
+     [
+      "Classe de Armadura",
+      "11 + Des"
+     ],
+     [
+      "Furtividade",
+      "Desvantagem"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "438af4bfb48cbc6b"
+  },
+  {
+   "id": "painters-supplies",
+   "nome": "Suprimentos de pintor",
+   "nomeOriginal": "Painter's Supplies",
+   "classificacao": "ferramenta · artisans-tools · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ferramentas de artesão de um ofício. Com proficiência, some o bônus de proficiência aos testes de habilidade que usem as ferramentas no ofício. Cada tipo exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 10 po. Peso 2,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "2,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0ecff39e4534f052"
+  },
+  {
+   "id": "pan-flute",
+   "nome": "Flauta de pã",
+   "nomeOriginal": "Pan flute",
+   "classificacao": "ferramenta · musical-instrument · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Instrumento musical. Com proficiência, some o bônus de proficiência aos testes para tocá-lo; um bardo pode usá-lo como foco de conjuração. Cada instrumento exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 12 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "12 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "47d70de72438965b"
+  },
+  {
+   "id": "paper-one-sheet",
+   "nome": "Papel (Folha)",
+   "nomeOriginal": "Paper (one sheet)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 pp. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 pp"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "parchment-one-sheet",
+   "nome": "Pergaminho (Folha)",
+   "nomeOriginal": "Parchment (one sheet)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 pp. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 pp"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "pearl-of-power",
+   "nome": "Pérola de poder",
+   "nomeOriginal": "Pearl of Power",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por conjurador. Portando-a, use uma ação e a palavra de comando para recuperar um espaço de magia gasto; se era de 4º círculo ou maior, o recuperado é de 3º. Só no próximo amanhecer de novo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "37cc39ed90f66739"
+  },
+  {
+   "id": "perfume-vial",
+   "nome": "Perfume (Frasco)",
+   "nomeOriginal": "Perfume (vial)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 po. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "periapt-of-health",
+   "nome": "Amuleto de saúde perene",
+   "nomeOriginal": "Periapt of Health",
+   "classificacao": "magico · neck · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o pingente, é imune a contrair doenças; doenças que já tiver ficam suprimidas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a03a4b735b6abf97"
+  },
+  {
+   "id": "periapt-of-proof-against-poison",
+   "nome": "Amuleto de proteção contra veneno",
+   "nomeOriginal": "Periapt of Proof against Poison",
+   "classificacao": "magico · neck · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando-o, venenos não o afetam: imune à condição envenenado e a dano de veneno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "37a28ea6e94fc154"
+  },
+  {
+   "id": "periapt-of-wound-closure",
+   "nome": "Amuleto de fechamento de ferimentos",
+   "nomeOriginal": "Periapt of Wound Closure",
+   "classificacao": "magico · neck · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando-o, você se estabiliza se estiver morrendo no início do turno, e dobra os PV recuperados ao rolar Dados de Vida."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "aad423c74ce52933"
+  },
+  {
+   "id": "philter-of-love",
+   "nome": "Filtro de amor",
+   "nomeOriginal": "Philter of Love",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Na próxima criatura que vir em até 10 minutos após beber, você fica enfeitiçado por ela por 1 hora. Se for de espécie e gênero que costuma atraí-lo, você a considera seu verdadeiro amor enquanto enfeitiçado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "4e35c208e172bcca"
+  },
+  {
+   "id": "pick-miners",
+   "nome": "Picareta de mineiro",
+   "nomeOriginal": "Pick, miner's",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 po. Peso 5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 po"
+     ],
+     [
+      "Peso",
+      "5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "pike",
+   "nome": "Pique",
+   "nomeOriginal": "Pike",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d10 perfurante. Propriedades: pesada, alcance, duas mãos. Custo 5 po. Peso 9 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "9 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d10 perfurante"
+     ],
+     [
+      "Propriedades",
+      "pesada, alcance, duas mãos"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "pipes-of-haunting",
+   "nome": "Flauta assombrosa",
+   "nomeOriginal": "Pipes of Haunting",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Exigem proficiência com instrumentos de sopro. 3 cargas. Com uma ação, toque e gaste 1: cada criatura a até 9 m que ouvir faz salvaguarda de Sabedoria CD 15 ou fica amedrontada por 1 minuto (se quiser, não hostis passam automaticamente); repete no fim de cada turno. Quem passa fica imune por 24 horas. Recupera 1d3 cargas no amanhecer."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "c982e999e950ba21"
+  },
+  {
+   "id": "pipes-of-the-sewers",
+   "nome": "Flauta dos esgotos",
+   "nomeOriginal": "Pipes of the Sewers",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Exigem proficiência com instrumentos de sopro. Sintonizado, ratos e ratos gigantes são indiferentes a você, salvo se ameaçados. 3 cargas: tocando com uma ação, gaste 1 a 3 com ação bônus para chamar um enxame de ratos por carga, se houver ratos suficientes a até 800 m (senão a carga se perde); os enxames vêm pela rota mais curta, sem estar sob controle. Recupera 1d3 no amanhecer. Quando um enxame não controlado chegar a até 9 m enquanto você toca, dispute Carisma contra Sabedoria do enxame: se perder, ele age normalmente e ignora a música por 24 horas; se vencer, fica amistoso e obedece enquanto você tocar (uma ação por rodada); sem ordens, só se defende. Se começar o turno sem ouvir, o controle termina e ele ignora a música por 24 horas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "2ee741102c749126"
+  },
+  {
+   "id": "piton",
+   "nome": "Píton",
+   "nomeOriginal": "Piton",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 pc. Peso 0,125 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 pc"
+     ],
+     [
+      "Peso",
+      "0,125 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "plate-armor",
+   "nome": "Armadura de placas",
+   "nomeOriginal": "Plate Armor",
+   "classificacao": "armadura · heavy · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Armadura pesada: não soma Destreza à CA (nem penaliza Destreza negativa). Placas de metal encaixadas cobrindo o corpo todo, com manoplas, botas, elmo com viseira e acolchoamento."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Armadura. Armadura pesada, CA 18. Força mínima 15. Desvantagem em Furtividade. Custo 1500 po. Peso 32,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Armadura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1500 po"
+     ],
+     [
+      "Peso",
+      "32,5 kg"
+     ],
+     [
+      "Classe de Armadura",
+      "18"
+     ],
+     [
+      "Força mínima",
+      "15"
+     ],
+     [
+      "Furtividade",
+      "Desvantagem"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "18aacc90f9996bd0"
+  },
+  {
+   "id": "plate-armor-of-etherealness",
+   "nome": "Armadura de placas de etereidade",
+   "nomeOriginal": "Plate Armor of Etherealness",
+   "classificacao": "magico · body · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação e a palavra de comando, ganha o efeito de forma etérea por 10 minutos, até tirar a armadura ou repetir o comando com uma ação. Só no próximo amanhecer de novo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "07818d1f9c589ab9"
+  },
+  {
+   "id": "playing-card-set",
+   "nome": "Baralho",
+   "nomeOriginal": "Playing Card Set",
+   "classificacao": "ferramenta · gaming-sets · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Jogo. Com proficiência, some o bônus de proficiência aos testes para jogá-lo. Cada tipo de jogo exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 5 pp. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 pp"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9ff310b3febe0367"
+  },
+  {
+   "id": "poison-basic-vial",
+   "nome": "Veneno básico (frasco)",
+   "nomeOriginal": "Poison, basic (vial)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Cobre uma arma cortante ou perfurante, ou até três munições (uma ação). Quem for atingido faz salvaguarda de Constituição CD 10 ou sofre 1d4 de veneno. Potente por 1 minuto."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 100 po. Peso 0 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "100 po"
+     ],
+     [
+      "Peso",
+      "0 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "d7bab5c83246c4b0"
+  },
+  {
+   "id": "poisoners-kit",
+   "nome": "Kit de envenenador",
+   "nomeOriginal": "Poisoner's Kit",
+   "classificacao": "kit · kits · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Frascos, químicos e equipamento para criar venenos. Com proficiência, some o bônus de proficiência aos testes para preparar ou usar venenos."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Kit. Custo 50 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Kit"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "50 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "b69daf4b79a159e1"
+  },
+  {
+   "id": "pole-10-foot",
+   "nome": "Vara (3 m)",
+   "nomeOriginal": "Pole (10-foot)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 pc. Peso 3,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 pc"
+     ],
+     [
+      "Peso",
+      "3,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "pony",
+   "nome": "Pônei",
+   "nomeOriginal": "Pony",
+   "classificacao": "montaria-veiculo · mounts-and-other-animals · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Montaria ou animal de carga: deslocamento 12 m, capacidade de carga 112 kg. Puxando um veículo, move até cinco vezes essa carga, incluindo o peso do veículo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Montaria ou veículo. Custo 30 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Montaria ou veículo"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "30 po"
+     ],
+     [
+      "Velocidade",
+      "12 m/rodada"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "f119b9756ce95037"
+  },
+  {
+   "id": "portable-hole",
+   "nome": "Buraco portátil",
+   "nomeOriginal": "Portable Hole",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pano negro do tamanho de um lenço que se abre em círculo de 1,8 m. Com uma ação, abra-o sobre uma superfície sólida: cria um buraco extradimensional de 3 m de profundidade (não serve para abrir passagens). Quem está dentro sai escalando. Com uma ação, dobre-o pelas bordas; o conteúdo fica no espaço extradimensional e o peso é desprezível. Dobrado, quem está dentro pode usar uma ação para Força CD 10 e sair a até 1,5 m do pano; criatura que respira sobrevive até 10 minutos. Colocá-lo num espaço extradimensional (bolsa de contenção, mochila prática) destrói os dois e abre um portal de mão única para o Plano Astral, sugando criaturas a até 3 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "7ae3abf710dd2c39"
+  },
+  {
+   "id": "pot-iron",
+   "nome": "Panela de ferro",
+   "nomeOriginal": "Pot, iron",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Capacidade: cerca de 4 L de líquido."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 2 po. Peso 5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 po"
+     ],
+     [
+      "Peso",
+      "5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "8d0898e8cab605a4"
+  },
+  {
+   "id": "potion-of-animal-friendship",
+   "nome": "Poção de amizade animal",
+   "nomeOriginal": "Potion of Animal Friendship",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao beber, pode conjurar amizade animal (CD 13) à vontade por 1 hora."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a2ad67144766466a"
+  },
+  {
+   "id": "potion-of-clairvoyance",
+   "nome": "Poção de clarividência",
+   "nomeOriginal": "Potion of Clairvoyance",
+   "classificacao": "pocao · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao beber, ganha o efeito de clarividência."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "473aab2ab4002eb4"
+  },
+  {
+   "id": "potion-of-climbing",
+   "nome": "Poção de escalada",
+   "nomeOriginal": "Potion of Climbing",
+   "classificacao": "pocao · common",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, deslocamento de escalada igual ao de caminhada e vantagem em testes de Força (Atletismo) para escalar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade comum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "comum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "1cca960e0c4f24ba"
+  },
+  {
+   "id": "potion-of-diminution",
+   "nome": "Poção de diminuição",
+   "nomeOriginal": "Potion of Diminution",
+   "classificacao": "pocao · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ganha o efeito \"reduzir\" de aumentar/reduzir por 1d4 horas, sem concentração."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "142e2b11f65453e9"
+  },
+  {
+   "id": "potion-of-flying",
+   "nome": "Poção de voo",
+   "nomeOriginal": "Potion of Flying",
+   "classificacao": "pocao · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, deslocamento de voo igual ao de caminhada e pode pairar. Se acabar no ar, você cai, salvo outro meio de se manter."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "700b6e65776ea03b"
+  },
+  {
+   "id": "potion-of-gaseous-form",
+   "nome": "Poção de forma gasosa",
+   "nomeOriginal": "Potion of Gaseous Form",
+   "classificacao": "pocao · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ganha o efeito de forma gasosa por 1 hora (sem concentração) ou até encerrar com ação bônus."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "3d0faba9b7808c8b"
+  },
+  {
+   "id": "potion-of-giant-strength-cloud",
+   "nome": "Poção de força de gigante das nuvens",
+   "nomeOriginal": "Potion of Cloud Giant Strength",
+   "classificacao": "pocao · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, sua Força passa a 27 (gigante das nuvens). Sem efeito se sua Força já for igual ou maior."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "3561145c6fa84f0c"
+  },
+  {
+   "id": "potion-of-giant-strength-fire",
+   "nome": "Poção de força de gigante do fogo",
+   "nomeOriginal": "Potion of Fire Giant Strength",
+   "classificacao": "pocao · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, sua Força passa a 25 (gigante do fogo). Sem efeito se sua Força já for igual ou maior."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "bda21eb1a73de603"
+  },
+  {
+   "id": "potion-of-giant-strength-frost",
+   "nome": "Poção de força de gigante do gelo",
+   "nomeOriginal": "Potion of Frost Giant Strength",
+   "classificacao": "pocao · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, sua Força passa a 23 (gigante do gelo). Sem efeito se sua Força já for igual ou maior."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "d05f9b63a9ad009d"
+  },
+  {
+   "id": "potion-of-giant-strength-hill",
+   "nome": "Poção de força de gigante da colina",
+   "nomeOriginal": "Potion of Hill Giant Strength",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, sua Força passa a 21 (gigante da colina). Sem efeito se sua Força já for igual ou maior."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "6dcd43a88fe5a43e"
+  },
+  {
+   "id": "potion-of-giant-strength-stone",
+   "nome": "Poção de força de gigante da pedra",
+   "nomeOriginal": "Potion of Stone Giant Strength",
+   "classificacao": "pocao · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, sua Força passa a 23 (gigante de pedra). Sem efeito se sua Força já for igual ou maior."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a7b6c150bdd0e708"
+  },
+  {
+   "id": "potion-of-giant-strength-storm",
+   "nome": "Poção de força de gigante da tempestade",
+   "nomeOriginal": "Potion of Storm Giant Strength",
+   "classificacao": "pocao · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, sua Força passa a 29 (gigante das tempestades). Sem efeito se sua Força já for igual ou maior."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade lendário.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "lendário"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "4d289572dbcd9c62"
+  },
+  {
+   "id": "potion-of-growth",
+   "nome": "Poção de crescimento",
+   "nomeOriginal": "Potion of Growth",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ganha o efeito \"aumentar\" de aumentar/reduzir por 1d4 horas, sem concentração."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "f0f2be55dec33c0f"
+  },
+  {
+   "id": "potion-of-healing-common",
+   "nome": "Poção de cura",
+   "nomeOriginal": "Potion of Healing",
+   "classificacao": "pocao · common",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao beber, você recupera 2d4+2 pontos de vida. O líquido vermelho cintila quando agitado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Cura 2d4+2. Raridade comum. Custo 50 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "comum"
+     ],
+     [
+      "Custo",
+      "50 po"
+     ],
+     [
+      "Cura",
+      "2d4+2"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "8cb66d4b974afed1"
+  },
+  {
+   "id": "potion-of-healing-greater",
+   "nome": "Poção de cura maior",
+   "nomeOriginal": "Potion of Greater Healing",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao beber, você recupera 4d4+4 pontos de vida. O líquido vermelho cintila quando agitado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Cura 4d4+4. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ],
+     [
+      "Cura",
+      "4d4+4"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "8efe32bf47a6d089"
+  },
+  {
+   "id": "potion-of-healing-superior",
+   "nome": "Poção de cura superior",
+   "nomeOriginal": "Potion of Superior Healing",
+   "classificacao": "pocao · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao beber, você recupera 8d4+8 pontos de vida. O líquido vermelho cintila quando agitado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Cura 8d4+8. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ],
+     [
+      "Cura",
+      "8d4+8"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "eba414dfd055fc71"
+  },
+  {
+   "id": "potion-of-healing-supreme",
+   "nome": "Poção de cura suprema",
+   "nomeOriginal": "Potion of Supreme Healing",
+   "classificacao": "pocao · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao beber, você recupera 10d4+20 pontos de vida. O líquido vermelho cintila quando agitado."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Cura 10d4+20. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ],
+     [
+      "Cura",
+      "10d4+20"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "ba39bc9ef3046286"
+  },
+  {
+   "id": "potion-of-heroism",
+   "nome": "Poção de heroísmo",
+   "nomeOriginal": "Potion of Heroism",
+   "classificacao": "pocao · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora: 10 pontos de vida temporários e o efeito de bênção (sem concentração)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a29ca2a2a8a2deca"
+  },
+  {
+   "id": "potion-of-invisibility",
+   "nome": "Poção de invisibilidade",
+   "nomeOriginal": "Potion of Invisibility",
+   "classificacao": "pocao · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao beber, fica invisível por 1 hora, com o que veste e carrega. Termina se atacar ou conjurar uma magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "55148054a7aeed98"
+  },
+  {
+   "id": "potion-of-mind-reading",
+   "nome": "Poção de leitura mental",
+   "nomeOriginal": "Potion of Mind Reading",
+   "classificacao": "pocao · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao beber, ganha o efeito de detectar pensamentos (CD 13)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "7365ec4a8d983006"
+  },
+  {
+   "id": "potion-of-poison",
+   "nome": "Poção de veneno",
+   "nomeOriginal": "Potion of Poison",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Parece uma poção benéfica, mas é veneno disfarçado por ilusão (identificação revela). Ao beber, sofre 3d6 de dano de veneno e faz salvaguarda de Constituição CD 13 ou fica envenenado, sofrendo 3d6 no início de cada turno. No fim de cada turno repete a salvaguarda; a cada sucesso o dano seguinte diminui 1d6; o veneno acaba quando chega a 0."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "b62ad9e1e57213eb"
+  },
+  {
+   "id": "potion-of-resistance-acid",
+   "nome": "Poção de resistência a ácido",
+   "nomeOriginal": "Potion of Acid Resistance",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, resistência a dano de tipo ácido."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "d6927d270f724aa1"
+  },
+  {
+   "id": "potion-of-resistance-cold",
+   "nome": "Poção de resistência a frio",
+   "nomeOriginal": "Potion of Cold Resistance",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, resistência a dano de tipo frio."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "653462313ddb42fb"
+  },
+  {
+   "id": "potion-of-resistance-fire",
+   "nome": "Poção de resistência a fogo",
+   "nomeOriginal": "Potion of Fire Resistance",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, resistência a dano de tipo fogo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0f30770eaea18b30"
+  },
+  {
+   "id": "potion-of-resistance-force",
+   "nome": "Poção de resistência a energia",
+   "nomeOriginal": "Potion of Force Resistance",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, resistência a dano de tipo energia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "6e3c851cb023a002"
+  },
+  {
+   "id": "potion-of-resistance-lightning",
+   "nome": "Poção de resistência a elétrico",
+   "nomeOriginal": "Potion of Lightning Resistance",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, resistência a dano de tipo elétrico."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "e0578f14aae0eada"
+  },
+  {
+   "id": "potion-of-resistance-necrotic",
+   "nome": "Poção de resistência a necrótico",
+   "nomeOriginal": "Potion of Necrotic Resistance",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, resistência a dano de tipo necrótico."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "7f0037017da20e2d"
+  },
+  {
+   "id": "potion-of-resistance-poison",
+   "nome": "Poção de resistência a veneno",
+   "nomeOriginal": "Potion of Poison Resistance",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, resistência a dano de tipo veneno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "d30bb978c34affdc"
+  },
+  {
+   "id": "potion-of-resistance-psychic",
+   "nome": "Poção de resistência a psíquico",
+   "nomeOriginal": "Potion of Psychic Resistance",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, resistência a dano de tipo psíquico."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "072c385835f1f8de"
+  },
+  {
+   "id": "potion-of-resistance-radiant",
+   "nome": "Poção de resistência a radiante",
+   "nomeOriginal": "Potion of Radiant Resistance",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, resistência a dano de tipo radiante."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "ffc618833d4680b9"
+  },
+  {
+   "id": "potion-of-resistance-thunder",
+   "nome": "Poção de resistência a trovejante",
+   "nomeOriginal": "Potion of Thunder Resistance",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Por 1 hora, resistência a dano de tipo trovejante."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "e1ebc0f9687082e7"
+  },
+  {
+   "id": "potion-of-speed",
+   "nome": "Poção de velocidade",
+   "nomeOriginal": "Potion of Speed",
+   "classificacao": "pocao · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ganha o efeito de velocidade por 1 minuto, sem concentração."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9fa4b13ec8c63a2e"
+  },
+  {
+   "id": "potion-of-water-breathing",
+   "nome": "Poção de respiração aquática",
+   "nomeOriginal": "Potion of Water Breathing",
+   "classificacao": "pocao · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Respira debaixo d'água por 1 hora."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Poção. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Poção"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "4d5d79279ce6bf2d"
+  },
+  {
+   "id": "potters-tools",
+   "nome": "Ferramentas de oleiro",
+   "nomeOriginal": "Potter's Tools",
+   "classificacao": "ferramenta · artisans-tools · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ferramentas de artesão de um ofício. Com proficiência, some o bônus de proficiência aos testes de habilidade que usem as ferramentas no ofício. Cada tipo exige proficiência própria."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Ferramenta. Custo 10 po. Peso 1,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Ferramenta"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "1,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "0ecff39e4534f052"
+  },
+  {
+   "id": "pouch",
+   "nome": "Algibeira",
+   "nomeOriginal": "Pouch",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pano ou couro; comporta, por exemplo, até 20 balas de funda ou 50 agulhas de zarabatana (cerca de 6 L ou 3 kg)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 pp. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 pp"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "90021b16f2aa99d8"
+  },
+  {
+   "id": "priests-pack",
+   "nome": "Pacote de Sacerdote",
+   "nomeOriginal": "Priest's Pack",
+   "classificacao": "pacote · equipment-packs · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Contém: mochila, cobertor, 10 velas, pederneira, caixa de esmolas, 2 blocos de incenso, turíbulo, vestes, 2 dias de rações e odre."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Pacote de equipamento. 10 tipos de item. Custo 19 po.",
+    "fatos": [
+     [
+      "Categoria",
+      "Pacote de equipamento"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "19 po"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "72de7fad0d22b389"
+  },
+  {
+   "id": "quarterstaff",
+   "nome": "Bastão",
+   "nomeOriginal": "Quarterstaff",
+   "classificacao": "arma · simple-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma simples corpo a corpo. Dano 1d6 contundente. 1d8 com duas mãos. Propriedades: versátil, arma de monge. Custo 2 pp. Peso 2 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "2 pp"
+     ],
+     [
+      "Peso",
+      "2 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Simples, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d6 contundente (1d8 com duas mãos)"
+     ],
+     [
+      "Propriedades",
+      "versátil, arma de monge"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "quiver",
+   "nome": "Aljava",
+   "nomeOriginal": "Quiver",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Comporta até 20 flechas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 po. Peso 0,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "0,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "183c3eebe7a63113"
+  },
+  {
+   "id": "ram-portable",
+   "nome": "Aríete portátil",
+   "nomeOriginal": "Ram, portable",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Para arrombar portas: +4 no teste de Força; um ajudante lhe dá vantagem."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 4 po. Peso 17,5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "4 po"
+     ],
+     [
+      "Peso",
+      "17,5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "86d3939c8ed319be"
+  },
+  {
+   "id": "rapier",
+   "nome": "Rapieira",
+   "nomeOriginal": "Rapier",
+   "classificacao": "arma · martial-melee · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Arma marcial corpo a corpo. Dano 1d8 perfurante. Propriedades: acuidade. Custo 25 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Arma"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "25 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ],
+     [
+      "Tipo de arma",
+      "Marcial, corpo a corpo"
+     ],
+     [
+      "Dano",
+      "1d8 perfurante"
+     ],
+     [
+      "Propriedades",
+      "acuidade"
+     ],
+     [
+      "Alcance",
+      "1,5 m"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "rations-1-day",
+   "nome": "Rações (1 dia)",
+   "nomeOriginal": "Rations (1 day)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Alimentos secos para viagens longas: carne seca, frutas secas, biscoito duro e nozes."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 5 pp. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 pp"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "9a0753b15375883d"
+  },
+  {
+   "id": "reliquary",
+   "nome": "Relicário",
+   "nomeOriginal": "Reliquary",
+   "classificacao": "foco · holy-symbols · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Símbolo sagrado: representa um deus ou panteão. Clérigos e paladinos podem usá-lo como foco de conjuração, segurando-o, vestindo-o à vista ou levando-o num escudo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Foco de conjuração. Custo 5 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Foco de conjuração"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "5 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "5f51a17c7ec1aafc"
+  },
+  {
+   "id": "restorative-ointment",
+   "nome": "Unguento restaurador",
+   "nomeOriginal": "Restorative Ointment",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pote (0,25 kg) com 1d4+1 doses. Com uma ação, uma dose é engolida ou aplicada na pele: a criatura recupera 2d8+2 PV, deixa de estar envenenada e é curada de doenças."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "6589c28031201170"
+  },
+  {
+   "id": "ring-mail",
+   "nome": "Cota de anéis",
+   "nomeOriginal": "Ring Mail",
+   "classificacao": "armadura · heavy · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Armadura pesada: não soma Destreza à CA (nem penaliza Destreza negativa). Couro com anéis pesados costurados; inferior à cota de malha."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Armadura. Armadura pesada, CA 14. Desvantagem em Furtividade. Custo 30 po. Peso 20 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Armadura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "30 po"
+     ],
+     [
+      "Peso",
+      "20 kg"
+     ],
+     [
+      "Classe de Armadura",
+      "14"
+     ],
+     [
+      "Furtividade",
+      "Desvantagem"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "3c5969a69b59d68e"
+  },
+  {
+   "id": "ring-of-animal-influence",
+   "nome": "Anel de influência animal",
+   "nomeOriginal": "Ring of Animal Influence",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "3 cargas (recupera 1d3 no amanhecer). Com uma ação, gaste 1 para conjurar: amizade animal (CD 13); medo (CD 13), só em bestas de Inteligência 3 ou menos; ou falar com animais."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "caa04f22e292eb1c"
+  },
+  {
+   "id": "ring-of-djinni-summoning",
+   "nome": "Anel de invocação de djinni",
+   "nomeOriginal": "Ring of Djinni Summoning",
+   "classificacao": "magico · ring · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação e a palavra de comando, invoca um djinni específico do Plano do Ar num espaço livre a até 36 m, enquanto você se concentrar (máximo 1 hora) ou até ele cair a 0 PV. É amistoso e obedece em qualquer idioma; sem ordens, só se defende. Depois, só após 24 horas; se o djinni morrer, o anel perde a magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "8775600c8a3656da"
+  },
+  {
+   "id": "ring-of-elemental-command-air",
+   "nome": "Anel de comando elemental do ar",
+   "nomeOriginal": "Ring of Air Elemental Command",
+   "classificacao": "magico · ring · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ligado a um Plano Elemental. Vantagem em ataques contra elementais dele, e eles têm desvantagem contra você. 5 cargas (recupera 1d4+1 no amanhecer); magias com CD 17. Gaste 2 cargas para conjurar dominar monstro num elemental desse plano. (Ar.) Ao cair, desce 18 m por rodada sem dano; fala e entende auran."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "71c6e1cb95614bd5"
+  },
+  {
+   "id": "ring-of-elemental-command-earth",
+   "nome": "Anel de comando elemental da terra",
+   "nomeOriginal": "Ring of Earth Elemental Command",
+   "classificacao": "magico · ring · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ligado a um Plano Elemental. Vantagem em ataques contra elementais dele, e eles têm desvantagem contra você. 5 cargas (recupera 1d4+1 no amanhecer); magias com CD 17. Gaste 2 cargas para conjurar dominar monstro num elemental desse plano. (Terra.) Terreno difícil de entulho, rochas ou terra não custa extra; fala e entende terran."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "4a06ce96a7d60b66"
+  },
+  {
+   "id": "ring-of-elemental-command-fire",
+   "nome": "Anel de comando elemental do fogo",
+   "nomeOriginal": "Ring of Fire Elemental Command",
+   "classificacao": "magico · ring · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ligado a um Plano Elemental. Vantagem em ataques contra elementais dele, e eles têm desvantagem contra você. 5 cargas (recupera 1d4+1 no amanhecer); magias com CD 17. Gaste 2 cargas para conjurar dominar monstro num elemental desse plano. (Fogo.) Resistência a dano de fogo; fala e entende ignan."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "cefa203942501991"
+  },
+  {
+   "id": "ring-of-elemental-command-water",
+   "nome": "Anel de comando elemental da água",
+   "nomeOriginal": "Ring of Water Elemental Command",
+   "classificacao": "magico · ring · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ligado a um Plano Elemental. Vantagem em ataques contra elementais dele, e eles têm desvantagem contra você. 5 cargas (recupera 1d4+1 no amanhecer); magias com CD 17. Gaste 2 cargas para conjurar dominar monstro num elemental desse plano. (Água.) Fica de pé e anda sobre líquidos como em solo; fala e entende aquan."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "55fce1b765625565"
+  },
+  {
+   "id": "ring-of-evasion",
+   "nome": "Anel de evasão",
+   "nomeOriginal": "Ring of Evasion",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "3 cargas (recupera 1d3 no amanhecer). Ao falhar numa salvaguarda de Destreza, use a reação e gaste 1 carga para passar."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "02d902fd576912ef"
+  },
+  {
+   "id": "ring-of-feather-falling",
+   "nome": "Anel de queda suave",
+   "nomeOriginal": "Ring of Feather Falling",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Ao cair, desce 18 m por rodada e não sofre dano de queda."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "0bbff644a1ed61de"
+  },
+  {
+   "id": "ring-of-free-action",
+   "nome": "Anel de ação livre",
+   "nomeOriginal": "Ring of Free Action",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Terreno difícil não custa movimento extra, e magia não pode reduzir seu deslocamento nem deixá-lo paralisado ou impedido."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "ec910703fe87f4bd"
+  },
+  {
+   "id": "ring-of-invisibility",
+   "nome": "Anel de invisibilidade",
+   "nomeOriginal": "Ring of Invisibility",
+   "classificacao": "magico · ring · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, fica invisível, com o que veste e carrega, até tirar o anel, atacar, conjurar uma magia ou usar ação bônus para ficar visível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "4455a32d46090851"
+  },
+  {
+   "id": "ring-of-jumping",
+   "nome": "Anel de salto",
+   "nomeOriginal": "Ring of Jumping",
+   "classificacao": "magico · ring · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Pode conjurar salto em si mesmo com ação bônus, à vontade."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "0221b80e5c8e24c8"
+  },
+  {
+   "id": "ring-of-mind-shielding",
+   "nome": "Anel de proteção mental",
+   "nomeOriginal": "Ring of Mind Shielding",
+   "classificacao": "magico · ring · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Imune a magia que leia pensamentos, detecte mentiras, alinhamento ou tipo de criatura; só se comunicam telepaticamente com você se permitir. Com uma ação, torna o anel invisível até outra ação, removê-lo ou morrer. Se morrer usando-o, sua alma entra nele (se não houver outra); pode ficar ou seguir para o além, e comunica-se telepaticamente com quem o usar, sem que possa impedir."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "d9910afa55fdaaa4"
+  },
+  {
+   "id": "ring-of-protection",
+   "nome": "Anel de proteção",
+   "nomeOriginal": "Ring of Protection",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "+1 na CA e nas salvaguardas."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "d7b1111a381f873a"
+  },
+  {
+   "id": "ring-of-regeneration",
+   "nome": "Anel de regeneração",
+   "nomeOriginal": "Ring of Regeneration",
+   "classificacao": "magico · ring · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Recupera 1d6 PV a cada 10 minutos se tiver ao menos 1 PV. Parte do corpo perdida volta a crescer e funcionar após 1d6+1 dias, se tiver ao menos 1 PV o tempo todo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "07451884e1a18594"
+  },
+  {
+   "id": "ring-of-resistance-acid",
+   "nome": "Anel de resistência a ácido",
+   "nomeOriginal": "Ring of Acid Resistance",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o anel, resistência a dano de tipo ácido."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "a5bd75cae6ef52c6"
+  },
+  {
+   "id": "ring-of-resistance-cold",
+   "nome": "Anel de resistência a frio",
+   "nomeOriginal": "Ring of Cold Resistance",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o anel, resistência a dano de tipo frio."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "ae62d4722bb2eaf0"
+  },
+  {
+   "id": "ring-of-resistance-fire",
+   "nome": "Anel de resistência a fogo",
+   "nomeOriginal": "Ring of Fire Resistance",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o anel, resistência a dano de tipo fogo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "4c861f59b8b21663"
+  },
+  {
+   "id": "ring-of-resistance-force",
+   "nome": "Anel de resistência a energia",
+   "nomeOriginal": "Ring of Force Resistance",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o anel, resistência a dano de tipo energia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "7a5df9cdcf4329ed"
+  },
+  {
+   "id": "ring-of-resistance-lightning",
+   "nome": "Anel de resistência a elétrico",
+   "nomeOriginal": "Ring of Lightning Resistance",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o anel, resistência a dano de tipo elétrico."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "409745e34d140991"
+  },
+  {
+   "id": "ring-of-resistance-necrotic",
+   "nome": "Anel de resistência a necrótico",
+   "nomeOriginal": "Ring of Necrotic Resistance",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o anel, resistência a dano de tipo necrótico."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "fe29415c09584292"
+  },
+  {
+   "id": "ring-of-resistance-poison",
+   "nome": "Anel de resistência a veneno",
+   "nomeOriginal": "Ring of Poison Resistance",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o anel, resistência a dano de tipo veneno."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "7205758387e8f487"
+  },
+  {
+   "id": "ring-of-resistance-psychic",
+   "nome": "Anel de resistência a psíquico",
+   "nomeOriginal": "Ring of Psychic Resistance",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o anel, resistência a dano de tipo psíquico."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "e2cfb2bb5bec141d"
+  },
+  {
+   "id": "ring-of-resistance-radiant",
+   "nome": "Anel de resistência a radiante",
+   "nomeOriginal": "Ring of Radiant Resistance",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o anel, resistência a dano de tipo radiante."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "fa695ff88109f14a"
+  },
+  {
+   "id": "ring-of-resistance-thunder",
+   "nome": "Anel de resistência a trovejante",
+   "nomeOriginal": "Ring of Thunder Resistance",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o anel, resistência a dano de tipo trovejante."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "d321c4a29fc387cc"
+  },
+  {
+   "id": "ring-of-shooting-stars",
+   "nome": "Anel de estrelas cadentes",
+   "nomeOriginal": "Ring of Shooting Stars",
+   "classificacao": "magico · ring · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização ao ar livre, à noite. Em penumbra ou escuridão, conjure globos de luz e luz à vontade (uma ação cada). 6 cargas (recupera 1d6 no amanhecer):"
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "090fcea8d233ea7e"
+  },
+  {
+   "id": "ring-of-spell-storing",
+   "nome": "Anel de armazenamento de magias",
+   "nomeOriginal": "Ring of Spell Storing",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Armazena até 5 círculos de magias (achado com 1d6−1, escolhidas pelo mestre). Qualquer criatura conjura uma magia de 1º a 5º círculo nele tocando-o (só armazena; se não couber, é gasta sem efeito); o espaço usado define quanto ocupa. Usando o anel, conjure as magias guardadas com o círculo, CD, ataque e habilidade do conjurador original; a magia usada libera espaço."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "39f3c899c79c69af"
+  },
+  {
+   "id": "ring-of-spell-turning",
+   "nome": "Anel de reflexão de magias",
+   "nomeOriginal": "Ring of Spell Turning",
+   "classificacao": "magico · ring · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Vantagem em salvaguardas contra magias que tenham só você como alvo. Com 20 na salvaguarda contra magia de 7º círculo ou menor, ela não o afeta e volta ao conjurador, com círculo, CD, ataque e habilidade dele."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "3ad0d49faf5bcf21"
+  },
+  {
+   "id": "ring-of-swimming",
+   "nome": "Anel de natação",
+   "nomeOriginal": "Ring of Swimming",
+   "classificacao": "magico · ring · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Deslocamento de natação de 12 m."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "ac95680d37b672ef"
+  },
+  {
+   "id": "ring-of-telekinesis",
+   "nome": "Anel de telecinesia",
+   "nomeOriginal": "Ring of Telekinesis",
+   "classificacao": "magico · ring · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Conjura telecinese à vontade, apenas em objetos que não estejam vestidos ou carregados."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "684a1426dd955022"
+  },
+  {
+   "id": "ring-of-the-ram",
+   "nome": "Anel do carneiro",
+   "nomeOriginal": "Ring of the Ram",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "3 cargas (recupera 1d3 no amanhecer). Com uma ação, gaste 1 a 3 para atacar (+7) uma criatura que veja a até 18 m: por carga, 2d10 de dano de energia e empurrada 1,5 m. Ou gaste 1 a 3 para tentar quebrar um objeto solto que veja a até 18 m: teste de Força com +5 por carga."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "a64dad519800d6ed"
+  },
+  {
+   "id": "ring-of-three-wishes",
+   "nome": "Anel de três desejos",
+   "nomeOriginal": "Ring of Three Wishes",
+   "classificacao": "magico · ring · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, gaste 1 das 3 cargas para conjurar desejo. Perde a magia ao usar a última."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a705796ab9b48912"
+  },
+  {
+   "id": "ring-of-warmth",
+   "nome": "Anel de calor",
+   "nomeOriginal": "Ring of Warmth",
+   "classificacao": "magico · ring · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Resistência a dano de frio; você e o que carrega não são afetados por temperaturas até −46 °C."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "ca001693a0a71d0b"
+  },
+  {
+   "id": "ring-of-water-walking",
+   "nome": "Anel de caminhar sobre a água",
+   "nomeOriginal": "Ring of Water Walking",
+   "classificacao": "magico · ring · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Fica de pé e anda sobre qualquer superfície líquida como em solo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "ca9e6da0378a66d2"
+  },
+  {
+   "id": "ring-of-x-ray-vision",
+   "nome": "Anel de visão de raio X",
+   "nomeOriginal": "Ring of X-ray Vision",
+   "classificacao": "magico · ring · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação e a palavra de comando, enxerga através de matéria sólida por 1 minuto, num raio de 9 m. Penetra 30 cm de pedra, 2,5 cm de metal comum ou 90 cm de madeira ou terra; mais espesso, ou uma folha fina de chumbo, bloqueia. Usar de novo antes de um descanso longo exige salvaguarda de Constituição CD 15 ou um nível de exaustão."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "96569b1e3de18d2e"
+  },
+  {
+   "id": "robe-of-eyes",
+   "nome": "Robe de olhos",
+   "nomeOriginal": "Robe of Eyes",
+   "classificacao": "magico · body · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Usando o manto: vê em todas as direções, com vantagem em Sabedoria (Percepção) por visão; visão no escuro de 36 m; vê invisíveis e o Plano Etéreo a até 36 m. Os olhos não se fecham nem desviam (você nunca é considerado de olhos fechados ou desviados). Luz conjurada no manto ou luz do dia a até 1,5 m cega você por 1 minuto; salvaguarda de Constituição no fim de cada turno (CD 11 luz, 15 luz do dia)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "c52a6acdc4a19187"
+  },
+  {
+   "id": "robe-of-scintillating-colors",
+   "nome": "Robe de cores cintilantes",
+   "nomeOriginal": "Robe of Scintillating Colors",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "3 cargas (recupera 1d3 no amanhecer). Com uma ação, gaste 1: até o fim do seu próximo turno o manto exibe cores deslumbrantes, com luz plena em 9 m e penumbra por mais 9 m; quem o vê tem desvantagem nos ataques contra você, e criaturas na luz plena que o vejam ao ativar fazem salvaguarda de Sabedoria CD 15 ou ficam atordoadas até o fim do efeito."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "0f1b3236fe5a31b2"
+  },
+  {
+   "id": "robe-of-stars",
+   "nome": "Robe de estrelas",
+   "nomeOriginal": "Robe of Stars",
+   "classificacao": "magico · body · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "+1 nas salvaguardas. Com uma ação, arranque uma das seis estrelas grandes para conjurar mísseis mágicos em 5º círculo; 1d6 estrelas removidas reaparecem a cada anoitecer. Com uma ação, entra no Plano Astral com o que carrega e fica até usar uma ação para voltar ao último espaço (ou o livre mais próximo)."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "3c0dafb39e372d2d"
+  },
+  {
+   "id": "robe-of-the-archmagi",
+   "nome": "Robe do arquimago",
+   "nomeOriginal": "Robe of the Archmagi",
+   "classificacao": "magico · body · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Sintonização apenas por feiticeiro, bruxo ou mago de alinhamento correspondente à cor (branco bom, cinza neutro, preto mau). Sem armadura, CA base 15 + Destreza; vantagem em salvaguardas contra magias e efeitos mágicos; CD de magia e bônus de ataque com magia +2."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "0dde9a0d182a6779"
+  },
+  {
+   "id": "robe-of-useful-items",
+   "nome": "Robe de itens úteis",
+   "nomeOriginal": "Robe of Useful Items",
+   "classificacao": "magico · body · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, destaque um remendo, que vira o objeto ou criatura representado; sem remendos, é um manto comum. Tem dois de cada: adaga, lanterna furta-fogo (cheia e acesa), espelho de aço, vara de 3 m, corda de cânhamo (15 m) e saco; mais 4d4 sorteados (d100): 01–08 bolsa com 100 po; 09–15 cofre de prata de 500 po; 16–22 porta de ferro (até 3 × 3 m, trancada de um lado) que se ajusta a uma abertura; 23–30 10 gemas de 100 po; 31–44 escada de madeira de 7 m; 45–51 cavalo de montaria com alforjes; 52–59 poço cúbico de 3 m no chão a até 3 m; 60–68 4 poções de cura; 69–75 barco a remo de 3,6 m; 76–83 pergaminho com magia de 1º a 3º círculo; 84–90 2 mastins; 91–96 janela de 0,6 × 1,2 m (até 0,6 m de profundidade) numa superfície vertical; 97–00 aríete portátil."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "d9806780acceb8c2"
+  },
+  {
+   "id": "robes",
+   "nome": "Robe",
+   "nomeOriginal": "Robes",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": ""
+   },
+   "estado": "sem-conteudo",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 po. Peso 2 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "2 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [
+    "descricao"
+   ],
+   "base": "71c12a48bb36c054"
+  },
+  {
+   "id": "rod",
+   "nome": "Bastão",
+   "nomeOriginal": "Rod",
+   "classificacao": "foco · arcane-foci · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Foco arcano: canaliza magias arcanas; feiticeiros, bruxos e magos podem usá-lo como foco de conjuração."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Foco de conjuração. Custo 10 po. Peso 1 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Foco de conjuração"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "10 po"
+     ],
+     [
+      "Peso",
+      "1 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "287a138cba753f0c"
+  },
+  {
+   "id": "rod-of-absorption",
+   "nome": "Bastão de absorção",
+   "nomeOriginal": "Rod of Absorption",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Use a reação para absorver uma magia que tenha só você como alvo: ela é cancelada e a energia (no círculo conjurado) fica no bastão. Absorve até 50 círculos na existência; o que não puder armazenar não é afetado. Ao sintonizar, você sabe quanto já absorveu e quanto guarda. Conjurador pode converter a energia em espaços (até o seu maior, máximo 5º) para magias preparadas ou conhecidas. Achado com 1d10 círculos. Sem poder absorver e vazio, perde a magia."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "f7a151060a21531e"
+  },
+  {
+   "id": "rod-of-alertness",
+   "nome": "Bastão de alerta",
+   "nomeOriginal": "Rod of Alertness",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Empunhando: vantagem em Sabedoria (Percepção) e em iniciativa. Com uma ação, conjure detectar o bem e o mal, detectar magia, detectar veneno e doença ou ver o invisível."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "c12dfa0c9c64021c"
+  },
+  {
+   "id": "rod-of-lordly-might",
+   "nome": "Bastão do poder senhorial",
+   "nomeOriginal": "Rod of Lordly Might",
+   "classificacao": "magico · oneHand · legendary",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Funciona como maça mágica +3. Seis botões (ação bônus; o efeito dura até apertar outro ou o mesmo, voltando ao normal): 1) vira uma língua flamejante na ponta oposta; 2) vira machado de batalha +3; 3) vira lança +3 com cabo de 1,8 m; 4) vira vara de escalada de até 15 m, com degraus, que se ancora até em granito e suporta 2.000 kg; 5) vira aríete portátil, +10 em Força para arrombar; 6) forma normal, indica o norte magnético e sua profundidade ou altura."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade lendário, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "lendário (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "443561e30ce2714d"
+  },
+  {
+   "id": "rod-of-rulership",
+   "nome": "Bastão de governo",
+   "nomeOriginal": "Rod of Rulership",
+   "classificacao": "magico · oneHand · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, apresente o cetro: cada criatura que escolher e veja a até 36 m faz salvaguarda de Sabedoria CD 15 ou fica enfeitiçada por 8 horas, vendo-o como líder de confiança; deixa de estar se ferida por você ou aliados ou mandada agir contra a natureza. Só no próximo amanhecer de novo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro, requer sintonização.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro (requer sintonização)"
+     ]
+    ],
+    "sintonia": true
+   },
+   "camposPendentes": [],
+   "base": "640bb072dcd76856"
+  },
+  {
+   "id": "rod-of-security",
+   "nome": "Bastão de segurança",
+   "nomeOriginal": "Rod of Security",
+   "classificacao": "magico · oneHand · very-rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Com uma ação, transporta você e até 199 criaturas voluntárias que veja para um paraíso extraplanar na forma que escolher, com água e comida suficientes; o que há nele só existe lá. A cada hora, recupera PV como se gastasse 1 Dado de Vida; não se envelhece. Permanência de até 200 dias divididos pelo número de criaturas; ao acabar (ou com uma ação), todos voltam de onde saíram. Só após dez dias de novo."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade muito raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "muito raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "734f4fbdbd9aa07d"
+  },
+  {
+   "id": "rope-hempen-50-feet",
+   "nome": "Corda de cânhamo (15 m)",
+   "nomeOriginal": "Rope, hempen (50 feet)",
+   "classificacao": "equipamento · standard-gear · mundano",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Tem 2 pontos de vida e pode ser rompida com teste de Força CD 17."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Equipamento de aventura. Custo 1 po. Peso 5 kg.",
+    "fatos": [
+     [
+      "Categoria",
+      "Equipamento de aventura"
+     ],
+     [
+      "Raridade",
+      "mundano"
+     ],
+     [
+      "Custo",
+      "1 po"
+     ],
+     [
+      "Peso",
+      "5 kg"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "a0e25090616f4926"
+  },
+  {
+   "id": "rope-of-climbing",
+   "nome": "Corda de escalada",
+   "nomeOriginal": "Rope of Climbing",
+   "classificacao": "magico · uncommon",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Corda de seda de 18 m (1,5 kg; suporta 1.500 kg). Segurando uma ponta, use uma ação e a palavra de comando para animá-la; com ação bônus, mande a outra ponta ir a um destino (3 m por turno), prender-se ou soltar-se, dar ou desfazer nós, enrolar-se. Com nós a cada 30 cm fica com 15 m e dá vantagem para escalar. CA 20, 20 PV, recupera 1 a cada 5 minutos; a 0 é destruída."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade incomum.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "incomum"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "3856e4decbf405c8"
+  },
+  {
+   "id": "rope-of-entanglement",
+   "nome": "Corda de enredamento",
+   "nomeOriginal": "Rope of Entanglement",
+   "classificacao": "magico · rare",
+   "fonte": "SRD 5.1 (CC BY 4.0)",
+   "campos": {
+    "descricao": "Corda de 9 m (1,5 kg). Segurando uma ponta, use uma ação e a palavra de comando: a outra enlaça uma criatura que veja a até 6 m, salvaguarda de Destreza CD 15 ou impedida. Solte-a com ação bônus e outra palavra. O preso pode usar uma ação para Força ou Destreza CD 15. CA 20, 20 PV, recupera 1 a cada 5 minutos; a 0 é destruída."
+   },
+   "estado": "concluido",
+   "referencia": {
+    "resumo": "Item mágico. Raridade raro.",
+    "fatos": [
+     [
+      "Categoria",
+      "Item mágico"
+     ],
+     [
+      "Raridade",
+      "raro"
+     ]
+    ],
+    "sintonia": false
+   },
+   "camposPendentes": [],
+   "base": "59b1562d58e4a7eb"
+  }
+ ]
+}
