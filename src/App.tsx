@@ -9,6 +9,7 @@ import logo from "../compendio-logo.svg";
 import { VoltarPaginaContext } from "./voltarPagina";
 import { currentPage, historyOf, visitPage, stepHistory } from "./tabHistory";
 import { NotificacoesProvider, SinoNotificacoes } from "./compendio/Notificacoes";
+import { secaoDaConsulta } from "./compendio/secaoDaConsulta";
 import { CatalogoDaCampanha } from "./compendio/CatalogoDaCampanha";
 import { useVersaoCatalogo } from "./catalogue/campanha";
 import { useConhecimento, itemConhecido } from "./compendio/conhecimento";
@@ -351,7 +352,7 @@ function Workspace({ userId }: { userId: string }) {
   const activeTab = model.getActiveTabset()?.getSelectedNode();
   const activePage=activeTab instanceof TabNode?currentPage(activeTab):null;
   const activeId=activePage?tabId(activePage):"";
-  const sectionId=activePage&&["registro","identidade","monstro","npc","regra","item","magia"].includes(activePage.kind)?"secao:compendio"
+  const sectionId=activePage&&["registro","identidade","monstro","npc","regra","item","magia"].includes(activePage.kind)?secaoDaConsulta(activePage)
     :activePage&&["ficha","criador"].includes(activePage.kind)?(active?.role==="jogador"?"secao:meus-personagens":"secao:personagens"):activeId;
   // Painel vazio (criado por divisão): clicar nele o torna o painel ativo, para onde vai a próxima seção aberta pelo menu.
   const placeholder = useCallback((g: TabSetNode) => <div className="empty" onPointerDown={() => { model.doAction(Actions.setActiveTabset(g.getId())); refresh(); }}>
@@ -388,7 +389,7 @@ function Workspace({ userId }: { userId: string }) {
 
   return <NotificacoesProvider><CatalogoDaCampanha/><AbrirEmAbaContext.Provider value={abrirEmAba}><UnsavedContext.Provider value={unsaved.api}><div className={chromeHidden ? "app chrome-hidden" : "app"}>
     <aside className={collapsed ? "sidebar collapsed" : "sidebar"}>
-      <div className="brand"><span className="brand-marca"><img src={logo} width={24} height={24} alt=""/></span>{!collapsed && <strong>Compêndio <span>5e</span></strong>}<SinoNotificacoes onOpenContent={s => { const origem = model.getActiveTabset()?.getSelectedNode()?.getId(); if (!mobile && origem) visit(s,origem); else openContentLink(s, origem, true); }}/></div>
+      <div className="brand"><span className="brand-marca"><img src={logo} width={24} height={24} alt=""/></span>{!collapsed && <strong>Compêndio <span>5e</span></strong>}<SinoNotificacoes onOpenContent={s => openContentLink(s, model.getActiveTabset()?.getSelectedNode()?.getId(), true)}/></div>
       <div className="campaign">
         {collapsed ? <button type="button" className="campaign-main campaign-icone" aria-haspopup="menu" aria-label={active ? `Campanha ativa: ${active.campaign.name}. Trocar ou gerenciar campanhas` : "Escolher campanha"}
           title={active ? `Campanha: ${active.campaign.name} (trocar ou gerenciar)` : "Escolher campanha"}

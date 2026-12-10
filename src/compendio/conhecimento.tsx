@@ -1,5 +1,6 @@
 /** Contrato da projeção autorizada. Nunca carrega notes/meta privados para filtrar no cliente. */
 import type { InventarioDeNpc, ItemDeNpc } from "../npc/InventarioNpc";
+import { lembrarCategorias } from './secaoDaConsulta';
 import type { Deposito, EntradaDeColeta, EntradaDeLoot, LoteDeNegocio, Negocio, Preco } from "../npc/Comercio";
 import {
   createContext,
@@ -685,6 +686,7 @@ export function useConhecimento() {
     api.list(active.campaign.id).then(
       (items) => {
         // sem mudança, a tela não é redesenhada
+        lembrarCategorias(items);
         if (alive) setState({ scope, items });
       },
       () => {

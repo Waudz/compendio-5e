@@ -73,7 +73,7 @@ test('marcar todas como lidas persiste após recarregar e atualiza Descobertas',
  const dialog=page.getByRole('dialog',{name:'Notificações',exact:true});
  await dialog.getByRole('button',{name:'Marcar todas como lidas',exact:true}).click();
  await expect(dialog.getByRole('button',{name:'Marcar todas como lidas',exact:true})).toHaveCount(0);
- await expect(dialog.getByText(/^Lida ·/)).toHaveCount(2);
+ await expect(dialog.getByText('Não lida',{exact:true})).toHaveCount(0);await expect(dialog.getByText(/^Nova descoberta ·/)).toHaveCount(2);
  await info.attach('notificacoes-lidas',{body:await page.screenshot(),contentType:'image/png'});
  await page.reload();await navigate(page,'Compêndio');await campaign(page);
  await expect(portal(page,'Documentos').locator('.cd-badge')).toHaveCount(0);
