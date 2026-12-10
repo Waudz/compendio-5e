@@ -161,8 +161,8 @@ describe("Início: edição protegida", () => {
     fireEvent.click(screen.getByRole("button", { name: "Editar informações" }));
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Outro" } });
     await waitFor(() => expect(register).toHaveBeenLastCalledWith(expect.stringMatching(/^campanha:ca::guard:/), expect.objectContaining({ dirty: true })));
+    vi.spyOn(window, "confirm").mockReturnValue(true);   // cancelar com alteração pede confirmação
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Descartar" }));   // cancelar com alteração pede confirmação
     await waitFor(() => expect(register).toHaveBeenLastCalledWith(expect.stringMatching(/^campanha:ca::guard:/), expect.objectContaining({ dirty: false })));
   });
 });
