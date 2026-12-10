@@ -307,7 +307,7 @@ function Workspace({ userId }: { userId: string }) {
   const titleOf = useCallback((n: TabNode) => {
     const c = currentPage(n);
     if(previa&&c.kind==="identidade")return identidadesPublicas.find(p=>p.id===c.ref)?.nome??"Personagem";
-    if(previa && ["documento","ficha","criador","npc","monstro","identidade"].includes(c.kind))return "Visão de jogador";
+    if(previa && ["documento","ficha","criador","npc","monstro","criatura","identidade"].includes(c.kind))return "Visão de jogador";
     const fallback = (n.getConfig() as {history?:unknown}).history ? defaultTitle(c) : n.getName();
     if(c.kind==="categoria")return tituloCategoria(c.ref);
     if ((c?.kind === "documento" || c?.kind === "ficha" || c?.kind === "magia") && c.ref) return tituloDe(c.ref) ?? fallback;
@@ -315,6 +315,7 @@ function Workspace({ userId }: { userId: string }) {
     if (c?.kind === "registro" && c.ref) return tituloPrevia(c.ref)??conhecidosCatalogo.find(x=>x.id===c.ref)?.title??"Registro";
     if (c?.kind === "npc" && c.ref) { const n=conhecidosCatalogo.find(x=>x.id===c.ref); return n?nomeDoRegistro(n):"NPC"; }
     if (c?.kind === "monstro" && c.ref) return active?.role === "mestre" ? tituloDe(c.ref)??"Criatura" : conhecidosCatalogo.find(x=>x.category==="monster"&&x.definitionId===c.ref)?.title??"Criatura";
+    if (c?.kind === "criatura" && c.ref) return tituloDe(c.ref) ?? fallback;
     if (c?.kind === "regra" && c.ref) return tituloDe(c.ref)??"Regra";
     if (c?.kind === "item" && c.ref) return active?.role === "mestre" || jogadorPodeAdicionar(c.ref) || itemConhecido(conhecidosCatalogo,c.ref) ? (active?.role === "mestre" ? tituloDe(c.ref) : undefined) ?? srdItem(c.ref)?.nome ?? fallback : "Item";
     return c?.kind === "campanha" ? memberships.find(m => m.campaign.id === c.ref)?.campaign.name ?? fallback : fallback;

@@ -5,10 +5,10 @@
 .barra-vida-morto { color:var(--danger); }
 .barra-vida progress { appearance:none; -webkit-appearance:none; display:block; width:100%; height:8px; border:0; border-radius:99px; overflow:hidden; background:var(--hover); }
 .barra-vida progress::-webkit-progress-bar { background:var(--hover); }
-.barra-vida progress::-webkit-progress-value { background:var(--vida, #3fa45b); border-radius:99px; }
-.barra-vida progress::-moz-progress-bar { background:var(--vida, #3fa45b); }
-.barra-vida[data-faixa="media"] { --vida:#d6a92f; }
-.barra-vida[data-faixa="baixa"] { --vida:#d9534f; }
+.barra-vida progress::-webkit-progress-value { background:var(--vida, var(--vida-alta)); border-radius:99px; }
+.barra-vida progress::-moz-progress-bar { background:var(--vida, var(--vida-alta)); }
+.barra-vida[data-faixa="media"] { --vida:var(--vida-media); }
+.barra-vida[data-faixa="baixa"] { --vida:var(--vida-baixa); }
 @media (max-width:700px) { .barra-vida { width:160px; } }
 
 .combate-botao, .ficha.ficha-jogo button.combate-botao, .iniciativa button.combate-botao { display:inline-flex; align-items:center; justify-content:center; gap:5px; width:auto; min-height:30px; margin:0; padding:4px 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--text); font:inherit; font-size:12px; cursor:pointer; white-space:nowrap; }

@@ -1,3 +1,4 @@
+import type { AcaoCriatura } from "./vitais/criatura";
 import {useRetornoLocal} from "./retornoLocal";
 // Página de um encontro: cabeçalho (estado, uma ação principal e o menu) e quatro seções recolhíveis. Só edita o próprio encontro.
 import { ArrowLeft, Copy, CopyPlus, Pencil, Plus, RotateCcw, Swords, Trash2, Gem, Package } from "lucide-react";
@@ -21,9 +22,9 @@ import { Confirmar, type Confirmacao } from "./ui/Confirmar";
 import { SecaoRecolhivel } from "./ui/SecaoRecolhivel";
 import type { ColetaNoEncontro } from "./npc/InventarioNpc";
 
-type Props = { coleta?: Omit<ColetaNoEncontro, "encontroId">; enc: Encontro; salvar: (e: Encontro) => void; voltar: () => void; enviar: (e: Encontro) => void; sincronizar: () => void; duplicarAtual: () => void; duplicar: () => void; excluir: () => void; renomearAoAbrir?: boolean };
+type Props = { /** Controles de combate de uma criatura do encontro. */ onAgir?: (criaturaId: string, acao: AcaoCriatura) => void; coleta?: Omit<ColetaNoEncontro, "encontroId">; enc: Encontro; salvar: (e: Encontro) => void; voltar: () => void; enviar: (e: Encontro) => void; sincronizar: () => void; duplicarAtual: () => void; duplicar: () => void; excluir: () => void; renomearAoAbrir?: boolean };
 
-export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincronizar, duplicarAtual, duplicar, excluir, coleta, renomearAoAbrir = false }: Props) {
+export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincronizar, duplicarAtual, duplicar, excluir, coleta, renomearAoAbrir = false, onAgir }: Props) {
   const raiz=useRef<HTMLElement>(null);useRetornoLocal(voltar,raiz);
   const salvar = (e: Encontro) => salvarBruto(normalizarLoot(e, enc));   // mantém o loot do estado atual em dia com a configuração
   const [renomeando, setRenomeando] = useState(renomearAoAbrir || enc.nome === "Novo encontro"), [novoNome, setNovoNome] = useState(enc.nome);   // recém-criado: já pede o nome
@@ -99,7 +100,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
     </SecaoRecolhivel>
     {janela}
     <DistribuirContext.Provider value={pedir}><OrigensContext.Provider value={{ selecionando, marcadas, alternar, definir, indisponiveis }}>
-    <CriaturasEncontro enc={enc} salvar={salvar} enviar={enviar} coleta={coleta}/>
+    <CriaturasEncontro enc={enc} salvar={salvar} enviar={enviar} coleta={coleta} onAgir={onAgir}/>
     <div className="enc-duas">
     <div className="enc-coluna">
     <SecaoRecolhivel titulo="Recipientes" abrir={criandoRecipiente || adicionandoOrigem || selecionando} inicial resumo={recipientes.length || undefined}

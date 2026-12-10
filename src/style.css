@@ -1,5 +1,7 @@
 /* Paleta central: azul discreto sobre azul-grafite, ações comuns neutras. */
 :root{
+  /* indicadores de estado e cartões das fichas: um valor só para todas as telas */
+  --vida-alta:#3fa45b; --vida-media:#d6a92f; --vida-baixa:#d9534f; --raio-cartao:10px;
   --bg:#141D27;            /* fundo principal */
   --panel:#202C39;         /* painéis, menu lateral, faixa de abas */
   --accent:#3B82F6;        /* destaque azul */
@@ -1216,8 +1218,10 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .ini-balao{position:absolute;z-index:30;top:calc(100% + 6px);right:0;white-space:nowrap;padding:6px 10px;border:1px solid var(--accent);border-radius:8px;background:var(--panel);color:var(--text);font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .ini-v2-menu{grid-area:menu;justify-self:end}
 .ini-v2-notas{grid-column:1/-1}
-.ini-v2-pv{grid-area:pv;display:grid;grid-template-columns:84px auto 1fr;gap:6px 10px;align-items:center}
-.ini-v2-temp{justify-self:end;display:inline-flex}
+.ini-v2-pv{grid-area:pv;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.ini-v2-pv>.ini-pv-texto{flex:0 0 84px;min-width:0}
+.ini-v2-pv>small{flex-basis:100%}
+.ini-v2-temp{margin-left:auto;display:inline-flex}
 .ini-v2-temp .ini-temp-botao{white-space:nowrap;min-width:92px;justify-content:center}
 .iniciativa .ini-item.ini-v2 .ini-vital{grid-column:1/-1;justify-self:start}
 .ini-v2-cond{grid-area:cond;display:flex;flex-wrap:wrap;align-items:center;gap:6px}

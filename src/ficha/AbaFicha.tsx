@@ -1,14 +1,15 @@
 // Aba "Ficha", na ordem aprovada: atributos, modificadores temporários, testes de resistência, perícias, inspiração, dados de vida e
 // testes contra a morte, defesas e sentidos, proficiências e idiomas, história. Os valores vêm do motor 2014; nada aqui duplica regras.
-import { ChevronDown, Plus, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ChevronDown, Plus, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { ehMulticlasse, niveisPorClasse } from "../criador/classes-do-personagem";
 import { dadosDeVida } from "../criador/multiclasse-2014";
 import { label2014, proficiency2014, proficiencyLabel2014, raceTraits2014, selected2014 } from "../criador/regras-2014";
 import { rotuloAtributo, rotuloPericia } from "../criador/rotulos";
 import { ABILITY_ORDER } from "../rules/ability-generation-2014";
-import { comEstado, defesasDerivadas, ROTULO_ALVO, ROTULO_DEFESA, sentidosEspeciais, somaTemporaria, usarRecurso, type AlvoMod, type TipoDefesa } from "./estadoJogo";
+import { comEstado, defesasDerivadas, ROTULO_DEFESA, sentidosEspeciais, somaTemporaria, usarRecurso, type TipoDefesa } from "./estadoJogo";
 import { Marcadores } from "./Marcadores";
+import { ModificadoresTemporarios } from "../ui/ModificadoresTemporarios";
 import { MolduraAtributo } from "../dnd/elementos";
 import { novoId, sinal, type PropsAba } from "./tipos";
 
@@ -36,7 +37,7 @@ export function AbaFicha({ draft, sheet, stats, estado, onChange, vital }: Props
       <div className="ficha-atributos">{ABILITY_ORDER.map(a => <MolduraAtributo key={a} nome={rotuloAtributo(a)} valor={sheet.abilities[a]} modificador={Math.floor((sheet.abilities[a] - 10) / 2)}/>)}</div>
     </section>
 
-    <Temporarios draft={draft} estado={estado} onChange={onChange}/>
+    <ModificadoresTemporarios lista={estado.modificadores} onMudar={modificadores => onChange(comEstado(draft, { modificadores }))}/>
 
     <section className="ficha-bloco" aria-label="Testes de resistência">
       <h2>Testes de resistência {testesTemp !== 0 && <small className="ficha-temp">{sinal(testesTemp)} temporário</small>}</h2>
@@ -87,26 +88,6 @@ export function AbaFicha({ draft, sheet, stats, estado, onChange, vital }: Props
 }
 
 const Marca = ({ ativa }: { ativa: boolean }) => <span className={"ficha-marca" + (ativa ? " ativa" : "")} aria-hidden="true"/>;
-
-function Temporarios({ draft, estado, onChange }: Pick<PropsAba, "draft" | "estado" | "onChange">) {
-  const [aberto, setAberto] = useState(false), [nome, setNome] = useState(""), [alvo, setAlvo] = useState<AlvoMod>("ac"), [valor, setValor] = useState("1");
-  const n = Number(valor), valido = Number.isInteger(n) && n !== 0 && Math.abs(n) <= 30;
-  const total = estado.modificadores.length;
-  return <section className="ficha-bloco" aria-label="Modificadores temporários">
-    <details className="ficha-recolhivel" open={total > 0 || undefined}>
-      <summary><SlidersHorizontal size={14} aria-hidden="true"/> <span>Modificadores temporários{total > 0 ? ` (${total})` : ""}</span> <ChevronDown size={14} aria-hidden="true"/></summary>
-      {total > 0 && <ul className="ficha-chips">{estado.modificadores.map(m => <li key={m.id} className="ficha-chip"><span>{m.nome || "Efeito"} · {ROTULO_ALVO[m.alvo]} {sinal(m.valor)}</span>
-        <button type="button" aria-label={`Remover modificador ${m.nome || ROTULO_ALVO[m.alvo]}`} onClick={() => onChange(comEstado(draft, { modificadores: estado.modificadores.filter(x => x.id !== m.id) }))}><X size={12} aria-hidden="true"/></button></li>)}</ul>}
-      {!aberto && <button type="button" className="ficha-acao-discreta" aria-label="Adicionar efeito temporário" disabled={total >= 20} onClick={() => setAberto(true)}><Plus size={13} aria-hidden="true"/> Adicionar efeito</button>}
-      {aberto && <form className="ficha-campos" onSubmit={e => { e.preventDefault(); if (!valido) return; onChange(comEstado(draft, { modificadores: [...estado.modificadores, { id: novoId(), nome: nome.trim(), alvo, valor: n }] })); setNome(""); setAberto(false); }}>
-        <label>Afeta<select aria-label="Alvo do modificador" value={alvo} onChange={e => setAlvo(e.target.value as AlvoMod)}>{Object.entries(ROTULO_ALVO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label>Valor<input aria-label="Valor do modificador" type="number" min={-30} max={30} value={valor} onChange={e => setValor(e.target.value)}/></label>
-        <label className="ficha-campo-largo">Nome (opcional)<input aria-label="Nome do efeito temporário" placeholder="Ex.: Escudo da Fé" maxLength={60} value={nome} onChange={e => setNome(e.target.value)}/></label>
-        <div className="ficha-campo-largo row"><button type="submit" className="btn-primary" disabled={!valido}>Aplicar</button><button type="button" className="btn-secondary" onClick={() => setAberto(false)}>Cancelar</button></div>
-      </form>}
-    </details>
-  </section>;
-}
 
 function Defesas({ draft, estado, onChange }: Pick<PropsAba, "draft" | "estado" | "onChange">) {
   const [aberto, setAberto] = useState(false), [tipo, setTipo] = useState<TipoDefesa>("resistencia"), [texto, setTexto] = useState("");

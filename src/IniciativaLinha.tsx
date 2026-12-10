@@ -3,13 +3,16 @@
 import { RodapeFormulario } from "./ui/RodapeFormulario";
 import { Dices, Heart, Skull, Swords, Pencil, Gift, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { alterarPv, alternarCondicao, definirIniciativa, definirPvCombatente, mudarLado, renomearCombatente, rolarD20, textoRolagem, type EstadoCombate, type Lado, type Rolagem } from "./combate";
+import { agirNoCombatente, definirIniciativa, definirPvCombatente, mudarLado, renomearCombatente, rolarD20, textoRolagem, type EstadoCombate, type Lado, type Rolagem } from "./combate";
 import { numero, rotuloLado } from "./CombateCompartilhado";
 import { ControleNumerico } from "./ControleNumerico";
 import { CriaturaIdentidade } from "./CriaturaIdentidade";
+import { criaturaEmJogoSpec } from "./compendio/navegacao";
 import { BarraDeVida } from "./ui/BarraDeVida";
 import { Condicoes } from "./ui/Condicoes";
 import { Exaustao } from "./ui/Exaustao";
+import { pvMaximoComExaustao } from "./ficha/estadoJogo";
+import type { AcaoCriatura } from "./vitais/criatura";
 import { PvTemporarios } from "./ui/PvTemporarios";
 import { RotuloVital } from "./npc/ControleVital";
 import type { EstadoVitalidade } from "./npc/estado";
@@ -32,10 +35,14 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
   const acao = (sinal: 1 | -1) => {
     const n = quantia(); if (n === null || aguardandoFicha) return;
     if (naFicha(c, sinal < 0 ? { tipo: "dano", valor: n } : { tipo: "cura", valor: n, maximo: c.pvMax! })) { setValor("1"); return; }
-    if (aplicar(e => alterarPv(e, c.id, sinal * n))) setValor("1");
+    if (aplicar(e => agirNoCombatente(e, c.id, { tipo: sinal < 0 ? "dano" : "cura", valor: n }))) setValor("1");
   };
-  const condicao = (k: string, ativa: boolean) => { if (!aguardandoFicha && !naFicha(c, { tipo: "condicao", nome: k, ativa })) aplicar(e => alternarCondicao(e, c.id, k)); };
-  const rolar = () => { const r = rolarD20(bonus, undefined, exaustao >= 1);   // iniciativa é um teste de Destreza
+  // criatura sem ficha: o estado de combate fica no próprio combatente, com as mesmas regras da ficha de personagem
+  const agir = (a: AcaoCriatura) => void aplicar(e => agirNoCombatente(e, c.id, a));
+  const pvMax = c.daFicha || !c.pvMax ? c.pvMax : pvMaximoComExaustao(c.pvMax, exaustao);
+  const comNiveis = !!c.daFicha || (!!c.pvMax && !(c.ref?.tipo === "personagem"));
+  const condicao = (k: string, ativa: boolean) => { if (!aguardandoFicha && !naFicha(c, { tipo: "condicao", nome: k, ativa })) agir({ tipo: "condicao", nome: k, ativa }); };
+  const rolar = () => { const r = rolarD20(bonus + (c.modificadores ?? []).reduce((s, m) => s + (m.alvo === "initiative" ? m.valor : 0), 0), undefined, exaustao >= 1);   // iniciativa é um teste de Destreza
     aoRolar(r); aplicar(e => definirIniciativa(e, c.id, r.total)); };
   // o resultado aparece num balão junto ao dado e some sozinho
   useEffect(() => { if (!rolagem) return; setBalao(true); const t = setTimeout(() => setBalao(false), 4000); return () => clearTimeout(t); }, [rolagem]);
@@ -49,8 +56,9 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
     { rotulo: "Remover da iniciativa", icone: Trash2, perigo: true, separa: true, acao: aoRemover }];
   return <li className={`ini-item ini-v2 lado-${c.lado}${c.pvMax && c.pv === 0 ? " derrotado" : ""}${atual ? " atual" : ""}`} aria-current={atual ? "true" : undefined}>
     <div className="ini-v2-id" title={c.nome}>
-      <CriaturaIdentidade preservarAba nome={c.nome} tipo={c.ref?.tipo ?? "avulso"} retrato={retrato} referencia={c.ref} instancia={c} tesouro={tesouro}
-        detalhes={<>{rotuloLado[c.lado]}{c.ref ? (c.ref.tipo === "monstro" ? " · Bestiário" : c.ref.tipo === "npc" ? " · NPC" : " · personagem") : ""}{c.ca ? ` · CA ${c.ca}` : ""}</>}/>
+      <CriaturaIdentidade preservarAba nome={c.nome} tipo={c.ref?.tipo ?? "avulso"} retrato={retrato} referencia={c.ref} instancia={c} tesouro={tesouro} onAgir={c.ref?.tipo === "monstro" ? agir : undefined}
+        aba={c.ref?.tipo === "monstro" ? criaturaEmJogoSpec(c.encontro ? { encontro: c.encontro.encontroId, criatura: c.encontro.criaturaId } : { combatente: c.id }, c.nome) : undefined}
+        detalhes={<>{rotuloLado[c.lado]}{c.ref ? (c.ref.tipo === "monstro" ? " · Bestiário" : c.ref.tipo === "npc" ? " · NPC" : " · personagem") : ""}{c.ca ? ` · CA ${c.ca + (c.modificadores ?? []).reduce((s, m) => s + (m.alvo === "ac" ? m.valor : 0), 0)}` : ""}</>}/>
     </div>
     <div className="ini-v2-ini">
       <label className="ini-valor"><span>Iniciativa</span><input aria-label={`Iniciativa de ${c.nome}`} inputMode="decimal" defaultValue={c.iniciativa} key={c.iniciativa}
@@ -61,15 +69,15 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
     <div className="ini-v2-menu"><MenuDeAcoes rotulo={`Ações de ${c.nome}`} titulo={c.nome} acoes={acoes}/></div>
     {c.notas && <details className="ini-v2-notas muted"><summary>Notas</summary><small>{c.notas}</small></details>}
     {c.pvMax ? <div className="ini-v2-pv">
-      <span className="ini-pv-texto"><BarraDeVida atual={c.pv ?? 0} maximo={c.pvMax} morto={exaustao >= 6} rotulo={`Barra de PV de ${c.nome}`} texto={<span aria-label={`PV de ${c.nome}`}>PV {c.pv}/{c.pvMax}{c.pv === 0 ? " · caído" : ""}</span>}/></span>
+      <span className="ini-pv-texto"><BarraDeVida atual={c.pv ?? 0} maximo={pvMax!} temporarios={c.daFicha ? undefined : c.temp} morto={exaustao >= 6} rotulo={`Barra de PV de ${c.nome}`} texto={<span aria-label={`PV de ${c.nome}`}>PV {c.pv}/{pvMax}{c.pv === 0 ? " · caído" : ""}</span>}/></span>
       <ControleNumerico campo={{ "aria-label": `Quantidade de dano ou cura de ${c.nome}`, value: valor, onChange: e => setValor(e.target.value), placeholder: "1" }} menos={{ rotulo: `Causar dano a ${c.nome}`, titulo: "Dano", acao: () => acao(-1) }} mais={{ rotulo: `Curar ${c.nome}`, titulo: "Cura", acao: () => acao(1) }}/>
-      <span className="ini-v2-temp">{c.daFicha && <PvTemporarios de={c.nome} atual={c.temp ?? 0} onDefinir={valor => void naFicha(c, { tipo: "temporarios", valor })}/>}</span>
+      <span className="ini-v2-temp">{comNiveis && <PvTemporarios de={c.nome} atual={c.temp ?? 0} onDefinir={valor => { if (!aguardandoFicha && !naFicha(c, { tipo: "temporarios", valor })) agir({ tipo: "temporarios", valor }); }}/>}</span>
       {aguardandoFicha && <small className="muted" role="status">lendo a ficha…</small>}
       </div> : <span className="muted ini-v2-pv">Sem PV</span>}
     {vital && (vital.estado === "morto" ? <small className="ini-vital"><RotuloVital estado="morto"/></small> : c.pvMax && c.pv === 0 ? <button type="button" className="btn-secondary ini-vital" onClick={vital.confirmarMorte} aria-label={`Confirmar morte de ${c.nome}`}>Confirmar morte</button> : null)}
     <div className="ini-v2-cond">
-      {(exaustao > 0 || aoExaustao) && c.daFicha && <Exaustao de={c.nome} nivel={exaustao} onNivel={aoExaustao}/>}
-      <Condicoes de={c.nome} ativas={condicoes} semExaustao={!!c.daFicha} onAlternar={condicao}/>
+      {comNiveis && (c.daFicha ? (exaustao > 0 || aoExaustao) && <Exaustao de={c.nome} nivel={exaustao} onNivel={aoExaustao}/> : <Exaustao de={c.nome} nivel={exaustao} onNivel={nivel => agir({ tipo: "exaustao", nivel })}/>)}
+      <Condicoes de={c.nome} ativas={condicoes} semExaustao={comNiveis} onAlternar={condicao}/>
     </div>
     {renomeando !== null && <Modal titulo="Renomear combatente" onFechar={() => setRenomeando(null)} largura={380}
       acoes={<RodapeFormulario podeSalvar={!!renomeando.trim()} onSalvar={() => { aplicar(e => renomearCombatente(e, c.id, renomeando)); setRenomeando(null); }} onCancelar={() => setRenomeando(null)}/>}>

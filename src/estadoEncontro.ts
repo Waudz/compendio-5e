@@ -1,8 +1,9 @@
 // Ciclo de vida do encontro (funções puras): configuração original x estado atual, vínculo com o combate, conclusão, restauração e duplicação.
 // A configuração original (`participantes`, nome, descrição) nunca é alterada pelo jogo; o que acontece fica em `estado` e `atual`.
 import type { CombatenteVivo } from "./vitais/combate";
+import { agirNaCriatura, type AcaoCriatura } from "./vitais/criatura";
 import { completarLinhas, idLinha, linhasPrevistas, pendenciasLoot, totalDistribuido, type LinhaLoot, participanteSemDescobertas, semDescobertas } from "./loot";
-import { duplicarEncontro, instanciasParaEnviar, novoId, type CriaturaAtual, type Encontro, type EstadoCombate, type EstadoEncontro } from "./combate";
+import { duplicarEncontro, instanciasParaEnviar, novoId, type Combatente, type CriaturaAtual, type Encontro, type EstadoCombate, type EstadoEncontro } from "./combate";
 
 export const ROTULO_ESTADO: Record<EstadoEncontro, string> = { preparado: "Preparado", em_andamento: "Em andamento", em_combate: "Em combate", concluido: "Concluído" };
 /** Encontros antigos não têm o campo: contam como preparados. */
@@ -66,13 +67,35 @@ export function sincronizarComCombate(enc: Encontro, combate: Omit<EstadoCombate
     const k = combate.combatentes.find(x => x.encontro?.encontroId === enc.id && x.encontro.criaturaId === c.id);
     if (!k) return base;
     const pvMax = k.pvMax ?? c.pvMax, pv = k.pv ?? c.pv;
-    const { temp: _temp, ...semTemp } = base;
-    const temp = k.daFicha ? k.temp : _temp;
-    return { ...semTemp, ...(temp ? { temp } : {}), nome: k.nome || c.nome, iniciativa: k.iniciativa, condicoes: k.condicoes, ca: k.ca ?? c.ca, notas: k.notas ?? c.notas, ...(pvMax ? { pvMax } : {}), ...(pv !== undefined ? { pv } : {}), situacao: pvMax && pv === 0 ? "derrotada" : "viva", ...(encerrado ? {} : { noCombate: true as const }) };
+    // o combate é a fonte enquanto a criatura está nele: o que ele não tem (temporários, exaustão, modificadores) sai do encontro
+    const { temp: _temp, exaustao: _exaustao, modificadores: _modificadores, ...semCombate } = base; void _temp; void _exaustao; void _modificadores;
+    return { ...semCombate, ...(k.temp ? { temp: k.temp } : {}), ...(k.exaustao ? { exaustao: k.exaustao } : {}), ...(k.modificadores?.length ? { modificadores: k.modificadores } : {}), nome: k.nome || c.nome, iniciativa: k.iniciativa, condicoes: k.condicoes, ca: k.ca ?? c.ca, notas: k.notas ?? c.notas, ...(pvMax ? { pvMax } : {}), ...(pv !== undefined ? { pv } : {}), situacao: pvMax && pv === 0 ? "derrotada" : "viva", ...(encerrado ? {} : { noCombate: true as const }) };
   });
   const novo: Encontro = { ...enc, atual: { ...enc.atual, criaturas } };
   if (estadoDe(enc) !== "em_combate" || criaturas.some(c => c.noCombate)) return novo;
   return { ...novo, estado: pendencias(novo).length ? "em_andamento" : "concluido" };
+}
+
+/** Altera o estado de combate de UMA criatura do encontro (criando o estado atual, se ainda não houver, sem iniciar o encontro). */
+export function agirNoEncontro(enc: Encontro, criaturaId: string, acao: AcaoCriatura): Encontro {
+  const base = garantirAtual(enc);
+  if (!base.atual?.criaturas.some(c => c.id === criaturaId)) return enc;
+  return { ...base, atual: { ...base.atual, criaturas: base.atual.criaturas.map((c): CriaturaAtual => {
+    if (c.id !== criaturaId) return c;
+    const n = agirNaCriatura(c, acao);
+    return { ...n, situacao: n.pvMax && n.pv === 0 ? "derrotada" : "viva" };
+  }) } };
+}
+
+/** A criatura do encontro passa a mostrar o que acabou de ser gravado no combate (só ela; as demais não são tocadas). */
+export function espelharDoCombate(enc: Encontro, criaturaId: string, k: Combatente): Encontro {
+  if (!enc.atual) return enc;
+  return { ...enc, atual: { ...enc.atual, criaturas: enc.atual.criaturas.map((c): CriaturaAtual => {
+    if (c.id !== criaturaId) return c;
+    const { temp: _temp, exaustao: _exaustao, modificadores: _modificadores, condicoes: _condicoes, ...resto } = c; void _temp; void _exaustao; void _modificadores; void _condicoes;
+    const pv = k.pv ?? c.pv;
+    return { ...resto, ...(pv !== undefined ? { pv } : {}), ...(k.temp ? { temp: k.temp } : {}), ...(k.exaustao ? { exaustao: k.exaustao } : {}), ...(k.modificadores?.length ? { modificadores: k.modificadores } : {}), ...(k.condicoes?.length ? { condicoes: k.condicoes } : {}), situacao: resto.pvMax && pv === 0 ? "derrotada" : "viva" };
+  }) } };
 }
 
 /** Cria o estado atual SEM iniciar nada (o encontro continua "Preparado"): é o que o servidor exige para distribuir tesouro antes, durante ou depois do combate. */

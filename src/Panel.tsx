@@ -1,3 +1,4 @@
+import { CriaturaPagina } from "./CriaturaPagina";
 import { FalhaDePagina } from "./FalhaDePagina";
 import {ListaCampanha} from "./compendio/ListaCampanha";
 import { RegistroCompendioPagina, IdentidadePagina, RegraPagina } from "./compendio/Paginas";
@@ -37,6 +38,7 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
   if (kind === "registro") return <RegistroCompendioPagina id={id} onOpenContent={onOpenContent}/>;
   if (kind === "identidade") return <IdentidadePagina id={id} onOpenContent={onOpenContent}/>;
   if (kind === "monstro") return <MonstroPagina id={id} onOpenContent={onOpenContent}/>;
+  if (kind === "criatura") return <CriaturaPagina id={id} onOpenContent={onOpenContent}/>;
   if (kind === "npc") return <NpcFichaPagina id={id} onOpenContent={onOpenContent}/>;
   if (kind === "regra") return <RegraPagina refId={id} onOpenContent={onOpenContent}/>;
   if (kind === "conta" && id === "configuracoes") return <div className="content"><SettingsPanel/></div>;

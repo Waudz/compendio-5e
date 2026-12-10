@@ -4,18 +4,17 @@ import { avisarAtencao, avisarSucesso } from "../ui/aviso";
 // rolagem de cada aba e a exibição do inventário são lembradas nesta sessão do navegador, por personagem.
 import { Condicoes } from "../ui/Condicoes";
 import { Exaustao } from "../ui/Exaustao";
-import { PvTemporarios } from "../ui/PvTemporarios";
+import { AjusteDePv } from "../ui/AjusteDePv";
 import { ehMulticlasse } from "../criador/classes-do-personagem";
 import { rotuloDasClasses2014 } from "../criador/regras-2014";
 import { useConhecimento } from "../compendio/conhecimento";
-import { avisosDeDano } from "../vitais/regrasDeDano";
 import { apresentarNome } from "../rules/nome-exibicao";
 import { HeartPulse } from "lucide-react";
 import { useVidas } from "../npc/estado";
 import { JanelaDeEstado } from "../npc/ControleVital";
 import {useCiclo} from "../CicloPersonagens";
 import './ficha.css';
-import { ChevronsUp, Coffee, Droplet, Flame, Image as ImageIcon, Minus, Moon, MoreHorizontal, Pencil, Plus, Shield, Skull, Snowflake, Zap, type LucideIcon } from "lucide-react";
+import { ChevronsUp, Coffee, Droplet, Flame, Image as ImageIcon, Moon, MoreVertical, Pencil, Shield, Skull, Snowflake, Zap, type LucideIcon } from "lucide-react";
 import { Indicador, IndicadorPV } from "../dnd/elementos";
 import { CampoRetrato } from "../criador/CampoRetrato";
 import { Modal } from "../ui/Modal";
@@ -168,7 +167,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
       </div>
       <div className="ficha-painel-jogo">
         <div className="ficha-controles">
-          <Vida draft={draft} maximo={pvMax} vital={vital}/>
+          <AjusteDePv pv={draft.currentHp} temp={draft.temporaryHp} maximo={pvMax} concentracao={estado.concentracao} onAcao={vital}/>
         </div>
         {/* condições crescem para baixo: a calculadora de PV não sai do lugar */}
         <div className="ficha-estados">
@@ -202,30 +201,13 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   </div></div>;
 }
 
-/** Ajuste de PV: campo vazio vale 1 ao executar uma ação. */
-function Vida({ draft, maximo, vital }: { draft: CharacterDraft; maximo: number; vital: (a: AcaoVital) => void }) {
-  const [valor, setValor] = useState("1");
-  const n = valor.trim() === "" ? 1 : Number(valor), inteiro = Number.isSafeInteger(n) && n >= 0 && n <= 999, valido = inteiro && n > 0 && !!draft;
-  const aplicar = (a: AcaoVital) => {
-    const consequencias = a.tipo === "dano" ? avisosDeDano(draft.currentHp, draft.temporaryHp, maximo, a.valor, lerEstadoJogo(draft).concentracao) : [];
-    if (consequencias.length) avisarAtencao(consequencias.join(" "));
-    vital(a); setValor("1");
-  };
-  return <form className="ficha-vida-ajuste" onSubmit={e => e.preventDefault()}>
-    <button type="button" className="ficha-passo dano" disabled={!valido} aria-label="Aplicar dano" title="Aplicar dano" onClick={() => aplicar({ tipo: "dano", valor: n })}><Minus size={16} aria-hidden="true"/></button>
-    <input type="number" inputMode="numeric" min={0} max={999} placeholder="1" aria-label="Quantidade de pontos de vida" value={valor} onFocus={e => e.target.select()} onChange={e => setValor(e.target.value)} onBlur={() => { if (!inteiro) setValor("1"); }}/>
-    <button type="button" className="ficha-passo cura" disabled={!valido} aria-label="Curar" title="Curar (até o máximo)" onClick={() => aplicar({ tipo: "cura", valor: n, maximo })}><Plus size={16} aria-hidden="true"/></button>
-    <PvTemporarios atual={draft.temporaryHp} onDefinir={valor => aplicar({ tipo: "temporarios", valor })}/>
-  </form>;
-}
-
 /** Reticências do cabeçalho: ações que não precisam ficar à vista. */
 function MenuAcoes({ onRetrato, ciclo, nivel, onEstado }: { /** Só o mestre, quando o banco guarda o estado vital. */ onEstado?: () => void; nivel: { maximo: boolean; acao: () => void }; onRetrato: () => void; ciclo?: { rotulo: string; perigo?: boolean; acao: () => void } }) {
   const [aberto, setAberto] = useState(false), registro = useContext(AcoesDoRegistroContext);
   const menu = useRef<HTMLDivElement>(null), gatilho = useRef<HTMLButtonElement>(null);
   useFecharMenu(aberto, menu, gatilho, () => setAberto(false));
   return <div className="ficha-menu">
-    <button ref={gatilho} type="button" className="ficha-botao" aria-haspopup="true" aria-expanded={aberto} aria-label="Mais ações do personagem" title="Mais ações" onClick={() => setAberto(a => !a)}><MoreHorizontal size={15} aria-hidden="true"/></button>
+    <button ref={gatilho} type="button" className="ficha-botao" aria-haspopup="true" aria-expanded={aberto} aria-label="Mais ações do personagem" title="Mais ações" onClick={() => setAberto(a => !a)}><MoreVertical size={15} aria-hidden="true"/></button>
     {aberto && <div ref={menu} className="barra-menu ficha-menu-lista" role="group" aria-label="Ações do personagem">
       <button type="button" className="barra-item" disabled={nivel.maximo} onClick={() => { setAberto(false); nivel.acao(); }}><ChevronsUp size={14} aria-hidden="true"/> Subir de nível</button>
       <button type="button" className="barra-item" onClick={() => { setAberto(false); onRetrato(); }}><ImageIcon size={14} aria-hidden="true"/> Alterar retrato</button>{onEstado && <button type="button" className="barra-item" onClick={() => { setAberto(false); onEstado(); }}><HeartPulse size={14} aria-hidden="true"/> Alterar estado</button>}{registro && <><hr/>{registro.menu.map(a => <button key={a.rotulo} type="button" className={"barra-item" + (a.perigo ? " danger" : "")} disabled={a.desabilitada} onClick={() => { setAberto(false); a.acao(); }}><a.icone size={14} aria-hidden="true"/> {a.rotulo}</button>)}</>}{ciclo && <><hr/><button type="button" className={"barra-item" + (ciclo.perigo ? " danger" : "")} onClick={() => { setAberto(false); ciclo.acao(); }}>{ciclo.rotulo}</button></>}

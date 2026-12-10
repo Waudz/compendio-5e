@@ -8,10 +8,11 @@ import { Aviso } from "./Diario";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import "./anotacoes.css";
 import { useUnsavedGuard } from "./unsaved";
-import { chaveCombate, chaveEncontros, duplicarEncontro, enviarParaCombate, lerCombate, lerEncontros, novoId, type Encontro, type EstadoCombate } from "./combate";
+import { chaveCombate, chaveEncontros, duplicarEncontro, enviarParaCombate, lerCombate, lerEncontros, novoId, type Combatente, type Encontro, type EstadoCombate, agirNoCombatente } from "./combate";
+import type { AcaoCriatura } from "./vitais/criatura";
 import { EncontroPagina } from "./EncontroPagina";
 import { resumoDeCriaturas } from "./gruposDeCriaturas";
-import { ROTULO_ESTADO, avisoEntregas, duplicarEstadoAtual, estadoDe, marcarEnviado, podeRestaurar, restaurarOriginal, sincronizarComCombate } from "./estadoEncontro";
+import { ROTULO_ESTADO, agirNoEncontro, espelharDoCombate, avisoEntregas, duplicarEstadoAtual, estadoDe, marcarEnviado, podeRestaurar, restaurarOriginal, sincronizarComCombate } from "./estadoEncontro";
 import { useNuvem, type ApisNuvem } from "./nuvem";
 import { useLinhaRemota, type SyncRemoto } from "./useLinhaRemota";
 import { EVENTO, type Estado, useArmazenado, useEscopo, SemCampanha, AcessoRestrito, ErroArmazenamento, ModoArmazenamento, BackupLocal } from "./CombateCompartilhado";
@@ -45,6 +46,8 @@ export function EncontrosPanel() {
   const { userId, campaignId, podeGerenciar } = useEscopo();
   const nuvem = useNuvem();
   const loja = useLojaEncontros(userId, campaignId, podeGerenciar, nuvem);
+  /** Gravações no combate feitas a partir dos Encontros, em fila. */
+  const fila = useRef<Promise<void>>(Promise.resolve());
   const { estado, aplicar } = loja;
   useUnsavedGuard("secao:encontros", loja.sujo, loja.salvar);
   const [abertoId, setAbertoId] = useState<string | null>(null);
@@ -72,6 +75,32 @@ export function EncontrosPanel() {
       aplicar(l => l.map(x => (x.id === enc.id ? marcarEnviado(x, enc) : x)));
       avisarSucesso(`"${enc.nome}" foi enviado para a Iniciativa.`);
     } catch { avisarAtencao("Não foi possível enviar: o combate guardado neste aparelho está ilegível. Abra a Iniciativa para tentar de novo ou descartá-lo."); }
+  };
+  // Controles de combate usados nos Encontros. Enquanto a criatura está na Iniciativa, o combate é a única fonte: grava-se nele e o
+  // encontro só espelha. As gravações vão em fila (uma versão por vez).
+  const agirNaCriaturaDoEncontro = (enc: Encontro, criaturaId: string, acao: AcaoCriatura) => {
+    const soNoEncontro = () => aplicar(l => l.map(x => (x.id === enc.id ? agirNoEncontro(x, criaturaId, acao) : x)));
+    if (estadoDe(enc) !== "em_combate" && !enc.atual?.criaturas.some(c => c.id === criaturaId && c.noCombate)) { soNoEncontro(); return; }
+    const doEncontro = (c: Combatente) => c.encontro?.encontroId === enc.id && c.encontro.criaturaId === criaturaId;
+    const gravar = async () => {
+      let combate: EstadoCombate, versao = 0;
+      if (nuvem) { const r = await nuvem.combate.carregar(campaignId!); if (!r.ok) { avisarAtencao(`Não foi possível ler o combate: ${r.mensagem}`); return; } combate = r.data.valor; versao = r.data.versao; }
+      else { try { combate = lerCombate(localStorage.getItem(chaveCombate(userId!, campaignId!))); } catch { avisarAtencao("Não foi possível ler o combate guardado neste aparelho."); return; } }
+      const alvo = combate.combatentes.find(doEncontro);
+      if (!alvo) { soNoEncontro(); return; }
+      const novo = agirNoCombatente(combate, alvo.id, acao);
+      if (nuvem) {
+        const s = await nuvem.combate.salvar(campaignId!, novo, versao);
+        if (!s.ok) { avisarAtencao(`Não foi possível gravar no combate: ${s.mensagem}`); return; }
+        window.dispatchEvent(new CustomEvent(EVENTO, { detail: `nuvem:combate:${campaignId}` }));
+      } else {
+        const k = chaveCombate(userId!, campaignId!);
+        try { localStorage.setItem(k, JSON.stringify(novo)); } catch { avisarAtencao("Não foi possível gravar o combate neste aparelho."); return; }
+        window.dispatchEvent(new CustomEvent(EVENTO, { detail: k }));
+      }
+      aplicar(l => l.map(x => (x.id === enc.id ? espelharDoCombate(x, criaturaId, novo.combatentes.find(c => c.id === alvo.id)!) : x)));
+    };
+    fila.current = fila.current.then(gravar, gravar);
   };
   /** Lê o combate em andamento (nuvem ou local) e atualiza PV, derrotados e quem saiu neste encontro. Sem combate, equivale a "o combate acabou". */
   const sincronizar = async (enc: Encontro) => {
@@ -111,7 +140,7 @@ export function EncontrosPanel() {
     {lista && <>
       {(!loja.nuvem || loja.sync === "falha" || loja.sync === "conflito" || loja.sync === "permissao") && <ModoArmazenamento nuvem={loja.nuvem} sync={loja.sync} mensagem={loja.mensagem} o="os encontros" onTentar={loja.tentar} onRecarregar={() => void loja.recarregar()} dados={lista} arquivo="encontros-nuvem"/>}
       {loja.nuvem && <BackupLocal chave={chaveEncontros(userId, campaignId)} rotulo="encontros"/>}
-      {aberto ? <EncontroPagina coleta={loja.coleta} enc={aberto} salvar={n => aplicar(l => l.map(x => (x.id === aberto.id ? n : x)))} voltar={() => setAbertoId(null)} enviar={e => void enviar(e)} sincronizar={() => void sincronizar(aberto)} duplicarAtual={() => duplicarAtual(aberto)} duplicar={() => duplicar(aberto)} excluir={() => excluir(aberto)} renomearAoAbrir={renomear} key={aberto.id}/> : <>
+      {aberto ? <EncontroPagina onAgir={(criaturaId, acao) => agirNaCriaturaDoEncontro(aberto, criaturaId, acao)} coleta={loja.coleta} enc={aberto} salvar={n => aplicar(l => l.map(x => (x.id === aberto.id ? n : x)))} voltar={() => setAbertoId(null)} enviar={e => void enviar(e)} sincronizar={() => void sincronizar(aberto)} duplicarAtual={() => duplicarAtual(aberto)} duplicar={() => duplicar(aberto)} excluir={() => excluir(aberto)} renomearAoAbrir={renomear} key={aberto.id}/> : <>
       {lista.length > 0 && <>
       <dl className="enc-numeros" aria-label="Resumo dos encontros">{CONTADORES.map(([v, r, Icone]) => <div key={v}><dt><Icone size={14} aria-hidden="true"/> {r}</dt><dd>{lista.filter(e => (estadoDe(e) === "em_combate" ? "em_andamento" : estadoDe(e)) === v).length}</dd></div>)}</dl>
       <div className="enc-filtros">

@@ -48,7 +48,7 @@
 .ficha .ficha-vida-ajuste input { width: 56px; min-width: 0; text-align: center; padding: 6px 4px; font-variant-numeric: tabular-nums; background: var(--bg); }
 .ficha .ficha-passo { display: inline-flex; align-items: center; justify-content: center; width: auto; margin: 0; min-width: 36px; min-height: 34px; background: transparent; border: 1px solid var(--line); border-radius: 7px; cursor: pointer; }
 .ficha .ficha-passo.dano:not(:disabled) { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
-.ficha .ficha-passo.cura:not(:disabled) { color: #4fc38a; border-color: color-mix(in srgb, #4fc38a 55%, var(--line)); }
+.ficha .ficha-passo.cura:not(:disabled) { color: var(--vida-alta); border-color: color-mix(in srgb, var(--vida-alta) 55%, var(--line)); }
 .ficha .ficha-passo:disabled { opacity: .45; cursor: default; }
 .ficha .barra-menu.ficha-lista-condicoes { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; min-width: 180px; right: 50%; transform: translateX(50%); }
 .ficha-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
@@ -108,8 +108,8 @@
 .ficha-morte > div { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
 .ficha-morte > div > span { min-width: 70px; }
 .ficha .ficha-morte input.ficha-circulo-morte { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin: 0; padding: 0; border-radius: 50%; border: 2px solid var(--text-2); background: transparent; cursor: pointer; flex: none; }
-.ficha .ficha-morte input.ficha-circulo-morte.sucessos:checked { background: #2bb673; border-color: #2bb673; box-shadow: inset 0 0 0 3px var(--panel); }
-.ficha .ficha-morte input.ficha-circulo-morte.falhas:checked { background: #dc5656; border-color: #dc5656; box-shadow: inset 0 0 0 3px var(--panel); }
+.ficha .ficha-morte input.ficha-circulo-morte.sucessos:checked { background: var(--vida-alta); border-color: var(--vida-alta); box-shadow: inset 0 0 0 3px var(--panel); }
+.ficha .ficha-morte input.ficha-circulo-morte.falhas:checked { background: var(--vida-baixa); border-color: var(--vida-baixa); box-shadow: inset 0 0 0 3px var(--panel); }
 .ficha-dados { margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .ficha-dados dt { color: var(--text-2); font-size: 12px; }
 .ficha-dados dd { margin: 0; overflow-wrap: anywhere; }
@@ -195,8 +195,8 @@
 .ficha-carga > p { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .ficha-carga-rotulo { color: var(--text-2); }
 .ficha-barra { height: 6px; border-radius: 4px; background: var(--bg); overflow: hidden; }
-.ficha-barra > span { display: block; height: 100%; background: #4fa985; }
-.ficha-barra > span.excesso { background: #dc5656; }
+.ficha-barra > span { display: block; height: 100%; background: var(--vida-alta); }
+.ficha-barra > span.excesso { background: var(--vida-baixa); }
 .ficha-sintonia { border-top: 1px solid var(--line); padding-top: 8px; }
 .ficha-sintonia-contador { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; }
 .ficha-sintonia > summary > svg:last-child { margin-left: 0; }
@@ -220,7 +220,7 @@
 .item-quantidade { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .item-rodape { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
 .ficha.ficha-jogo button.item-acao { width: auto; min-width: 0; margin: 0; display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 12px; font-weight: 650; color: var(--accent-text); cursor: pointer; }
-.ficha.ficha-jogo button.item-acao.ativa { color: #4fc38a; }
+.ficha.ficha-jogo button.item-acao.ativa { color: var(--vida-alta); }
 .ficha.ficha-jogo button.item-acao:disabled { color: var(--muted); cursor: default; }
 .item-tipo { font-size: 11px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ficha-itens .menu-acoes-gatilho { width: 28px; height: 28px; border: 0; background: none; }
@@ -439,3 +439,16 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .ficha-estados { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; min-width: 0; }
 .ficha-estados .condicoes { display: contents; }
 .ficha-estados .ficha-etiqueta { max-width: 100%; overflow-wrap: anywhere; }
+
+/* ---------------------------------------------------------------- aparência única das fichas
+   Personagens, NPCs, monstros, criaturas em jogo e recipientes: mesmo fundo, cartões, bordas, arredondamento e botões do cabeçalho.
+   Cor própria só quando tem significado (dano, cura, seleção, perigo). */
+.modal-fundo.sistema-dnd > .modal-caixa:has(.ficha-jogo), .carta-janela:has(.ficha-jogo) { background: var(--bg); }
+.modal-fundo.sistema-dnd > .modal-caixa:has(.ficha-jogo) > :is(.modal-topo, .modal-acoes) { background: var(--bg); }
+.carta-janela .ficha-jogo .ficha-subnav, .modal-corpo .ficha-jogo .ficha-subnav { background: var(--bg); }
+.ficha-jogo :is(.dnd-indicador, .ficha-painel-jogo, .ficha-bloco:not(.ficha-bloco-aberto), .dnd-atributo, .item-cartao, .hab-linha, .cartao-ataque, .ficha-cabecalho) { border-radius: var(--raio-cartao); box-shadow: none; }
+.ficha-jogo :is(.dnd-indicador, .ficha-painel-jogo) { border: 1px solid var(--line); }
+.ficha.ficha-jogo .ficha-acoes :is(button.ficha-botao, .menu-acoes-gatilho) { height: 30px; min-width: 30px; border-radius: 7px; border: 1px solid var(--line); background: var(--hover); box-shadow: none; }
+.ficha.ficha-jogo .ficha-acoes .menu-acoes-gatilho { width: 30px; margin: 0; padding: 0; }
+/* a janela de uma instância ou de um recipiente aberto fora da ficha de personagem usa os mesmos cartões */
+.sistema-dnd .ficha-jogo { color: var(--text); }

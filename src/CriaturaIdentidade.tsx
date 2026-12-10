@@ -4,12 +4,14 @@ import { AbrirCartaContext, ehConsulta } from "./compendio/ConsultaCarta";
 import { useCampaigns } from "./CampaignsContext";
 import { useAbrirEmAba } from "./abrirEmAba";
 import type { RefCombate } from "./combate";
+import type { TabSpec } from "./workspace";
+import type { AcaoCriatura } from "./vitais/criatura";
 import type { ReactNode } from "react";
 import { imagemDoMonstro } from "./ficha/imagensCatalogo";
 import { RetratoQuadrado, type TipoRetrato } from "./RetratoCombate";
 
 /** Identidade visual compartilhada; ações permanecem específicas de cada contexto. */
-export function CriaturaIdentidade({ semLink = false, aoConsultar, nome, tipo, retrato, detalhes, children, className, referencia, instancia, preservarAba = false, tesouro }: { /** Só mostra nome e imagem, sem abrir nada (dentro de uma janela de edição). */ semLink?: boolean; /** Quando dado, nome e imagem pedem a consulta ao contexto em vez de abrir a ficha por conta própria. */ aoConsultar?: () => void; /** Preserva o combate ou encontro enquanto a ficha é consultada. */ preservarAba?: boolean; nome: string; tipo: TipoRetrato; retrato?: string | null; detalhes?: ReactNode; children?: ReactNode; className?: string; referencia?: RefCombate; instancia?: Instancia; /** Conteúdo da aba Tesouro da ficha (criatura vinda de um encontro). */ tesouro?: ReactNode }) {
+export function CriaturaIdentidade({ semLink = false, aoConsultar, nome, tipo, retrato, detalhes, children, className, referencia, instancia, preservarAba = false, tesouro, onAgir, aba }: { /** Aba da própria instância (nunca a do monstro do catálogo). */ aba?: TabSpec; /** Controles de combate na ficha da instância. */ onAgir?: (a: AcaoCriatura) => void; /** Só mostra nome e imagem, sem abrir nada (dentro de uma janela de edição). */ semLink?: boolean; /** Quando dado, nome e imagem pedem a consulta ao contexto em vez de abrir a ficha por conta própria. */ aoConsultar?: () => void; /** Preserva o combate ou encontro enquanto a ficha é consultada. */ preservarAba?: boolean; nome: string; tipo: TipoRetrato; retrato?: string | null; detalhes?: ReactNode; children?: ReactNode; className?: string; referencia?: RefCombate; instancia?: Instancia; /** Conteúdo da aba Tesouro da ficha (criatura vinda de um encontro). */ tesouro?: ReactNode }) {
   const nav = useAbrirEmAba();
   const [aberta, setAberta] = useState(false);
   const carta = useContext(AbrirCartaContext), mestre = useCampaigns().active?.role !== "jogador";
@@ -21,7 +23,7 @@ export function CriaturaIdentidade({ semLink = false, aoConsultar, nome, tipo, r
   // nome e imagem abrem exatamente a mesma consulta
   const abrirConsulta = (e: MouseEvent<HTMLElement>) => { if(aoConsultar) { aoConsultar(); return; } if(fichaDaInstancia) { setAberta(true); return; } if(spec && !nav.aoClicar(e,spec)) { if (carta && ehConsulta(spec)) carta(spec); else (preservarAba ? (spec.kind === "monstro" ? nav.aoLado : nav.abrir) : nav.navegar)(spec); } };
   const imagemRetrato = <RetratoQuadrado src={imagem} tipo={tipo} tamanho={44}/>;
-  return <>{clicavel ? <span className="retrato-abrir" onClick={abrirConsulta}>{imagemRetrato}</span> : imagemRetrato}<div className={className ?? "ini-nome"}>{clicavel ? <button type="button" className="btn-link criatura-ficha" onClick={abrirConsulta} onAuxClick={e=>{ if(spec && !fichaDaInstancia) nav.aoBotaoDoMeio(e,spec); }} onContextMenu={e=>{ if(spec) nav.aoClicarDireito(e, fichaDaInstancia ? { ...spec, title: undefined } : spec); }} aria-label={`Abrir ficha completa de ${nome}`}><strong>{nome}</strong></button> : <strong>{nome}</strong>}{detalhes && <small>{detalhes}</small>}{children}</div>
-    {aberta && fichaDaInstancia && <FichaDaInstancia monstroId={referencia!.id} nome={nome} instancia={fichaDaInstancia} tesouro={tesouro} onFechar={() => setAberta(false)}/>}
+  return <>{clicavel ? <span className="retrato-abrir" onClick={abrirConsulta}>{imagemRetrato}</span> : imagemRetrato}<div className={className ?? "ini-nome"}>{clicavel ? <button type="button" className="btn-link criatura-ficha" onClick={abrirConsulta} onAuxClick={e=>{ if(spec && !fichaDaInstancia) nav.aoBotaoDoMeio(e,spec); }} onContextMenu={e=>{ if(spec) nav.aoClicarDireito(e, fichaDaInstancia ? aba ?? { ...spec, title: undefined } : spec); }} aria-label={`Abrir ficha completa de ${nome}`}><strong>{nome}</strong></button> : <strong>{nome}</strong>}{detalhes && <small>{detalhes}</small>}{children}</div>
+    {aberta && fichaDaInstancia && <FichaDaInstancia monstroId={referencia!.id} nome={nome} instancia={fichaDaInstancia} tesouro={tesouro} onAgir={onAgir} aba={aba} onFechar={() => setAberta(false)}/>}
   </>;
 }

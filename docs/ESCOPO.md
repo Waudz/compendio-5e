@@ -409,21 +409,29 @@ Regra geral: corrigir nos componentes compartilhados, sem variantes novas nem im
 
 | # | Ajuste | Situação |
 |---|---|---|
-| 1 | Iniciativa e Encontros com as abas simples das fichas (texto e sublinhado); sem sombras nos botões de Encontros | pendente |
-| 2 | Menu do celular com um pouco mais de espaço entre as opções | pendente |
-| 3 | Iniciativa no desktop: "Adicionar combatentes" compacto, na linha dos controles de visão (lados opostos), sem "COMBATE", estado vazio compacto | pendente |
-| 4 | Barra lateral: nome da campanha como seletor (trocar e gerenciar), "Opções" no rodapé (sai o menu no ícone), separadores com mais contraste e ~8 px entre grupos, tooltips quando recolhida | pendente |
-| 5 | Estado de carregamento compartilhado das consultas (margens, centralizado, tamanho estável, tentar novamente) | pendente |
-| 6 | Locais vazio: revisar o estado e achar a causa, sem criar nem recriar dados | pendente |
-| 7 | Encontros em "modo local": identificar o que impede a sincronização | pendente |
-| 8 | Cabeçalho único das fichas (retrato, nome, subtítulo, Editar na mesma posição, um só menu), abas com o nome da entidade, retrato substituto por categoria | pendente |
-| 9 | Cartões de combate na ordem CA, PV, Iniciativa, Percepção passiva, Deslocamento, Proficiência/ND; mesmos componentes de atributos, defesas e sentidos | pendente |
-| 10 | Controles de combate compartilhados (PV, PV temporários, condições, exaustão, modificadores, descansos); nenhum no catálogo | pendente |
-| 11 | Habilidades de criaturas no componente das habilidades de personagem | pendente |
-| 12 | Aba "Bestiário" da criatura vira "Identidade"; editor único por seções (catálogo, campanha e instância distintos), sem botões de edição redundantes | pendente |
-| 13 | Inventários e comércio: mesmos componentes; por que Goro não tem transferência de moedas; sem "comércio por ofertas" | pendente |
-| 14 | Fichas respondendo à largura do próprio grupo (6→3 colunas), barras de rolagem discretas | pendente |
-| 15 | Avisos de tradução e conversão de distâncias consolidados, sem repetir em cada aba | pendente |
-| 16 | Criatura instanciada (Encontros e Iniciativa): mesma ficha do Bestiário com os dados da instância por cima; nome como título da janela; Editar e menu padrão; abrir em aba ou no outro grupo; barra de PV e controles dos personagens; deslocamento sem repetição; aba Identidade; Tesouro com ação compacta; notas privadas com salvamento automático; altura estável; instância nunca altera o catálogo nem as outras; Encontros e Iniciativa no mesmo estado | pendente |
+| 1 | Iniciativa e Encontros com as abas simples das fichas (texto e sublinhado); sem sombras nos botões de Encontros | parcial: abas simples feitas; sombras dos botões de Encontros não revisadas na tela |
+| 2 | Menu do celular com um pouco mais de espaço entre as opções | feita |
+| 3 | Iniciativa no desktop: "Adicionar combatentes" compacto, na linha dos controles de visão (lados opostos), sem "COMBATE", estado vazio compacto | feita |
+| 4 | Barra lateral: nome da campanha como seletor (trocar e gerenciar), "Opções" no rodapé (sai o menu no ícone), separadores com mais contraste e ~8 px entre grupos, tooltips quando recolhida | feita |
+| 5 | Estado de carregamento compartilhado das consultas (margens, centralizado, tamanho estável, tentar novamente) | feita |
+| 6 | Locais vazio: revisar o estado e achar a causa, sem criar nem recriar dados | parcial: a tela explica o filtro que esconde registros e oferece limpar; causa em produção não confirmada |
+| 7 | Encontros em "modo local": identificar o que impede a sincronização | parcial: só ocorre em versão sem nuvem; falta confirmar no aparelho onde foi visto |
+| 8 | Cabeçalho único das fichas (retrato, nome, subtítulo, Editar na mesma posição, um só menu), abas com o nome da entidade, retrato substituto por categoria | parcial: criaturas com um Editar e um menu; faltam NPC, nomes de aba e retratos por categoria |
+| 9 | Cartões de combate na ordem CA, PV, Iniciativa, Percepção passiva, Deslocamento, Proficiência/ND; mesmos componentes de atributos, defesas e sentidos | feita (ordem dos cartões) |
+| 10 | Controles de combate compartilhados (PV, PV temporários, condições, exaustão, modificadores, descansos); nenhum no catálogo | feita para criaturas em jogo (PV, temporários, condições, exaustão, modificadores); nenhum no catálogo. Descansos ficam só nos personagens |
+| 11 | Habilidades de criaturas no componente das habilidades de personagem | pendente (busca, filtros e favoritos nas habilidades de criatura) |
+| 12 | Aba "Bestiário" da criatura vira "Identidade"; editor único por seções (catálogo, campanha e instância distintos), sem botões de edição redundantes | feita para o Bestiário; o editor único do NPC com ficha está pendente |
+| 13 | Inventários e comércio: mesmos componentes; por que Goro não tem transferência de moedas; sem "comércio por ofertas" | parcial: sem "comércio por ofertas". Transferência de moedas entre personagens depende de operação no banco que não existe (a janela continua desativada) |
+| 14 | Fichas respondendo à largura do próprio grupo (6→3 colunas), barras de rolagem discretas | parcial: ficha conferida em grupo dividido; falta revisar as demais telas |
+| 15 | Avisos de tradução e conversão de distâncias consolidados, sem repetir em cada aba | feita |
+| 16 | Criatura instanciada (Encontros e Iniciativa): mesma ficha do Bestiário com os dados da instância por cima; nome como título da janela; Editar e menu padrão; abrir em aba ou no outro grupo; barra de PV e controles dos personagens; deslocamento sem repetição; aba Identidade; Tesouro com ação compacta; notas privadas com salvamento automático; altura estável; instância nunca altera o catálogo nem as outras; Encontros e Iniciativa no mesmo estado | feita: mesma ficha com os dados da instância, controles dos personagens, aba própria e outro grupo, Encontros e Iniciativa no mesmo estado. No celular não há abas |
 
 Validação (10/12): Vitest 2153, E2E 118, typecheck e build; conferência por imagem (1366×768 e 390×844) de Iniciativa, Menu, ficha e editor de monstro. Em `test:quality` segue falhando "trocar papéis sintéticos" (anterior a estas rodadas). Nenhuma migração nova; nada validado em produção.
+
+### Ficha de combate das criaturas e aparência única (10/12/2026)
+
+- Estado da criatura sem ficha em `src/vitais/criatura.ts`, com as regras da ficha de personagem; fica no combatente e na criatura do encontro (sem migração: o banco aceita as chaves novas porque não as valida). Enquanto ela está no combate, o que se faz nos Encontros grava no combate.
+- Aba própria da instância (`criatura`, `src/CriaturaPagina.tsx`).
+- Aparência única (pedido do William): fundo, cartões, arredondamento, botões do cabeçalho e cores de PV em variáveis compartilhadas; paleta inalterada. Aplicar também nas próximas telas de inventário e comércio, que ainda não foram revisadas uma a uma.
+
+Validação: Vitest 2158, typecheck, build e os E2E relacionados (combate, encontros, iniciativa, NPC, comércio, responsivo e o novo `criatura-instancia`, desktop e celular). A suíte E2E completa não foi repetida. Sem migração nova; nada validado em produção.

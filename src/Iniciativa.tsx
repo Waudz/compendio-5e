@@ -35,16 +35,19 @@ export { EncontrosPanel } from "./Encontros";
 /** Compara o conteúdo, sem depender da ordem das chaves (o que é lido do servidor vem reordenado). */
 const mesmoConteudo = (a: unknown, b: unknown) => estavel(a) === estavel(b);
 const estavel = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([p], [q]) => p.localeCompare(q))) : x));
-function useLojaCombate(userId: string | null, campaignId: string | null, podeGerenciar: boolean, nuvem: ApisNuvem | null) {
+export function useLojaCombate(userId: string | null, campaignId: string | null, podeGerenciar: boolean, nuvem: ApisNuvem | null) {
   const ativo = !!(userId && campaignId && podeGerenciar);
   const local = useArmazenado<EstadoCombate>(ativo && !nuvem ? chaveCombate(userId!, campaignId!) : null, lerCombate);
-  const remoto = useLinhaRemota<EstadoCombate>({ api: ativo && nuvem ? nuvem.combate : null, campaignId: ativo && nuvem ? campaignId : null, vazio: combateVazio, chaveBackup: ativo && nuvem ? `compendio5e:combate-nuvem:${userId}:${campaignId}` : null });
+  const aviso = campaignId ? `nuvem:combate:${campaignId}` : null;
+  const remoto = useLinhaRemota<EstadoCombate>({ api: ativo && nuvem ? nuvem.combate : null, campaignId: ativo && nuvem ? campaignId : null, vazio: combateVazio, chaveBackup: ativo && nuvem ? `compendio5e:combate-nuvem:${userId}:${campaignId}` : null,
+    // a mesma criatura pode estar aberta em outro painel: quem grava avisa, e os demais releem
+    aoSalvar: () => { if (aviso) window.dispatchEvent(new CustomEvent(EVENTO, { detail: aviso })); } });
   // um envio de encontro (outra aba/painel) avisa por evento: relê, a não ser que haja alteração minha ainda não gravada
   useEffect(() => {
     if (!nuvem || !campaignId) return;
-    const aoMudar = (e: Event) => { if ((e as CustomEvent<string>).detail === `nuvem:combate:${campaignId}` && !remoto.sujo) void remoto.recarregar(); };
+    const aoMudar = (e: Event) => { if ((e as CustomEvent<string>).detail === `nuvem:combate:${campaignId}`) void remoto.reler(); };
     window.addEventListener(EVENTO, aoMudar); return () => window.removeEventListener(EVENTO, aoMudar);
-  }, [nuvem, campaignId, remoto.sujo, remoto.recarregar]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [nuvem, campaignId, remoto.reler]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (nuvem) {
     const estado: Estado<EstadoCombate> = remoto.carga.status === "pronto" ? { status: "pronto", valor: remoto.carga.valor } : remoto.carga.status === "erro" ? { status: "erro", mensagem: remoto.carga.mensagem } : { status: "carregando" };
     return { nuvem: true as const, estado, aplicar: (fn: (e: EstadoCombate) => EstadoCombate) => remoto.alterar(fn), sync: remoto.sync, mensagem: remoto.mensagem, sujo: remoto.sujo, salvar: async () => { remoto.tentarAgora(); return remoto.sync === "salvo"; },

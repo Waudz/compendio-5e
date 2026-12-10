@@ -1,4 +1,6 @@
 import { lerObtencao, lerResultados, type Obtencao } from "./loot";
+import type { ModTemporario } from "./ficha/estadoJogo";
+import { agirNaCriatura, lerExaustao, lerModificadores, type AcaoCriatura } from "./vitais/criatura";
 // Lógica do rastreador de iniciativa e dos encontros preparados: pura, sem cálculo de regras de D&D e sem React; CA é só um dado opcional de exibição.
 // Comportamento reaproveitado do Compêndio 1.0 (js/iniciativa.js): ordem por iniciativa, turno e rodada, dano/cura limitados ao PV máximo, remoção e limpeza.
 import { lerItensLoot, lerLinhasLoot, lerRecipientes, participanteSemDescobertas, semDescobertas, type ItemLoot, type LinhaLoot, type Recipiente } from "./loot";
@@ -8,7 +10,7 @@ export type Lado = "aliado" | "inimigo" | "neutro";
 export type RefCombate = { tipo: "monstro" | "personagem" | "npc"; id: string };
 /** Vínculo estável entre um combatente e a criatura do encontro que o originou (ids, nunca nomes). Um combate pode misturar criaturas de vários encontros. */
 export type VinculoEncontro = { encontroId: string; criaturaId: string };
-export type Combatente = { id: string; nome: string; iniciativa: number; lado: Lado; pv?: number; pvMax?: number; ca?: number; notas?: string; condicoes?: string[]; ref?: RefCombate; encontro?: VinculoEncontro };
+export type Combatente = { id: string; nome: string; iniciativa: number; lado: Lado; pv?: number; pvMax?: number; ca?: number; notas?: string; condicoes?: string[]; ref?: RefCombate; encontro?: VinculoEncontro; /** Só criaturas sem ficha (a ficha é a fonte de personagens e NPCs). */ temp?: number; exaustao?: number; modificadores?: ModTemporario[] };
 export type EstadoCombate = { combatentes: Combatente[]; turno: string | null; rodada: number };
 /** Criatura de um encontro: cópia editável (nome, quantidade, PV, CA, notas); nunca altera o catálogo. `ref` guarda só a origem (Bestiário). */
 export type PersonalizacaoCriatura = { nome?: string; pv?: number; ca?: number; notas?: string; obtencao?: Obtencao; loot?: ItemLoot[] };
@@ -16,7 +18,7 @@ export type ParticipanteEncontro = { id: string; nome: string; quantidade: numbe
 /** Ciclo de vida do encontro. Ausente em encontros antigos = "preparado". */
 export type EstadoEncontro = "preparado" | "em_andamento" | "em_combate" | "concluido";
 /** Uma criatura concreta (instância) do estado atual. `id` é estável (`<participanteId>#<n>`) e é o que o combate referencia. */
-export type CriaturaAtual = { id: string; participanteId: string; nome: string; pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; situacao: "viva" | "derrotada"; noCombate?: boolean; resultadosObtencao?: number[] };
+export type CriaturaAtual = { id: string; participanteId: string; nome: string; pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; exaustao?: number; modificadores?: ModTemporario[]; situacao: "viva" | "derrotada"; noCombate?: boolean; resultadosObtencao?: number[] };
 /** Estado atual (jogo em andamento), separado da configuração original (`participantes`). A entrega de loot/recipientes acrescenta aqui os campos de itens. */
 export type SituacaoAtual = { criaturas: CriaturaAtual[]; loot?: LinhaLoot[]; distribuicoes?: string[] };
 /** Configuração original = nome, descrição e `participantes`; estado atual = `estado` e `atual`. Jogar nunca altera a configuração original. */
@@ -32,7 +34,7 @@ export function adicionar(e: EstadoCombate, c: Omit<Combatente, "id"> & { id?: s
   const nome = c.nome.trim(); if (!nome) return e;
   if ((c.pvMax !== undefined && (!Number.isSafeInteger(c.pvMax) || c.pvMax < 1)) || (c.pv !== undefined && !Number.isSafeInteger(c.pv)) || (c.id !== undefined && (!c.id.trim() || e.combatentes.some(x => x.id === c.id)))) return e;
   const pvMax = c.pvMax;
-  const novo: Combatente = { id: c.id ?? novoId(), nome, iniciativa: Number.isFinite(c.iniciativa) ? c.iniciativa : 0, lado: c.lado, ...(pvMax ? { pv: Math.min(Math.max(0, Math.floor(c.pv ?? pvMax)), pvMax), pvMax } : {}), ...(c.ca ? { ca: c.ca } : {}), ...(c.notas ? { notas: c.notas } : {}), ...(c.condicoes?.length ? { condicoes: [...c.condicoes] } : {}), ...(c.ref ? { ref: c.ref } : {}), ...(c.encontro ? { encontro: c.encontro } : {}) };
+  const novo: Combatente = { id: c.id ?? novoId(), nome, iniciativa: Number.isFinite(c.iniciativa) ? c.iniciativa : 0, lado: c.lado, ...(pvMax ? { pv: Math.min(Math.max(0, Math.floor(c.pv ?? pvMax)), pvMax), pvMax } : {}), ...(c.ca ? { ca: c.ca } : {}), ...(c.notas ? { notas: c.notas } : {}), ...(c.condicoes?.length ? { condicoes: [...c.condicoes] } : {}), ...(c.ref ? { ref: c.ref } : {}), ...(c.encontro ? { encontro: c.encontro } : {}), ...(c.temp ? { temp: c.temp } : {}), ...(c.exaustao ? { exaustao: c.exaustao } : {}), ...(c.modificadores?.length ? { modificadores: c.modificadores } : {}) };
   const primeiroAntes = ordenar(e.combatentes)[0]?.id, combatentes = ordenar([...e.combatentes, novo]);
   // antes de qualquer turno passar (rodada 1, ninguém avançou), o turno acompanha quem tem a maior iniciativa
   const turno = e.turno === null || (e.rodada === 1 && e.turno === primeiroAntes) ? combatentes[0].id : e.turno;
@@ -60,7 +62,7 @@ export function alterarPv(e: EstadoCombate, id: string, delta: number): EstadoCo
   return { ...e, combatentes: e.combatentes.map(c => (c.id === id && c.pvMax ? { ...c, pv: Math.min(c.pvMax, Math.max(0, (c.pv ?? c.pvMax) + Math.trunc(delta))) } : c)) };
 }
 /** Quem ainda age: inimigo ou neutro sem PV sai da ordem de turnos (continua na lista). Aliados a 0 PV seguem, pelos testes de morte. */
-export const apto = (c: Combatente) => c.lado === "aliado" || !c.pvMax || (c.pv ?? c.pvMax) > 0;
+export const apto = (c: Combatente) => c.lado === "aliado" || !c.pvMax || ((c.pv ?? c.pvMax) > 0 && (c.exaustao ?? 0) < 6);
 /** Passa o turno, pulando quem não age; ao dar a volta na ordem, a rodada aumenta. Sem ninguém apto, nada muda.
  *  `inaptos` traz quem a tela já sabe que não age (PV vindos da ficha, mais recentes que os do combate). */
 export function proximoTurno(e: EstadoCombate, inaptos?: ReadonlySet<string>): EstadoCombate {
@@ -87,6 +89,8 @@ export function turnoAnterior(e: EstadoCombate, inaptos?: ReadonlySet<string>): 
   }
   return e;
 }
+/** Ação de combate sobre uma criatura sem ficha (dano, cura, temporários, condições, exaustão, modificadores). */
+export const agirNoCombatente = (e: EstadoCombate, id: string, acao: AcaoCriatura): EstadoCombate => ({ ...e, combatentes: e.combatentes.map(c => (c.id === id ? agirNaCriatura(c, acao) : c)) });
 /** Liga/desliga uma condição (texto livre curto, sem repetição). A lista de condições de cada sistema fica na interface, não aqui. */
 export function alternarCondicao(e: EstadoCombate, id: string, condicao: string): EstadoCombate {
   const nome = condicao.trim(); if (!nome || nome.length > 40) return e;
@@ -226,7 +230,7 @@ export function personalizarCriatura(enc: Encontro, id: string, n: number, valor
   return { ...enc, participantes: enc.participantes.map(x => x.id === id ? { ...x, individuais: { ...x.individuais, [String(n)]: individual } } : x) };
 }
 /** Instância concreta de uma criatura de encontro, pronta para entrar no combate. */
-export type InstanciaEncontro = { criaturaId: string; participanteId: string; nome: string; pv?: number; pvMax?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; ref?: RefCombate };
+export type InstanciaEncontro = { criaturaId: string; participanteId: string; nome: string; pv?: number; pvMax?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; temp?: number; exaustao?: number; modificadores?: ModTemporario[]; ref?: RefCombate };
 /** Quem entra no combate: se o encontro já tem estado atual, as criaturas vivas e fora do combate (com os PV atuais); senão, a configuração original expandida em ids estáveis (`<participante>#<n>`). */
 export function instanciasParaEnviar(enc: Encontro): InstanciaEncontro[] {
   return enc.participantes.flatMap(p => {
@@ -239,7 +243,7 @@ export function instanciasParaEnviar(enc: Encontro): InstanciaEncontro[] {
     const candidatos: InstanciaEncontro[] = doEstado.length
       ? doEstado.filter(c => c.situacao === "viva" && !c.noCombate).map(c => {
         const n = Number(c.id.slice(c.id.lastIndexOf("#") + 1)), config = configurarCriatura(p, n);
-        return { criaturaId: c.id, participanteId: p.id, nome: c.nome, ...(c.pvMax ? { pv: c.pv ?? c.pvMax, pvMax: c.pvMax } : {}), ca: c.ca ?? config.ca, notas: c.notas ?? config.notas, iniciativa: enc.iniciativas?.[c.id] ?? c.iniciativa, condicoes: c.condicoes, ...(p.ref ? { ref: p.ref } : {}) };
+        return { criaturaId: c.id, participanteId: p.id, nome: c.nome, ...(c.pvMax ? { pv: c.pv ?? c.pvMax, pvMax: c.pvMax } : {}), ca: c.ca ?? config.ca, notas: c.notas ?? config.notas, iniciativa: enc.iniciativas?.[c.id] ?? c.iniciativa, condicoes: c.condicoes, ...(c.temp ? { temp: c.temp } : {}), ...(c.exaustao ? { exaustao: c.exaustao } : {}), ...(c.modificadores ? { modificadores: c.modificadores } : {}), ...(p.ref ? { ref: p.ref } : {}) };
       })
       : Array.from({ length: p.quantidade }, (_, i) => { const config = configurarCriatura(p, i + 1); return { criaturaId: `${p.id}#${i + 1}`, participanteId: p.id, nome: config.nome ?? p.nome, ...(config.pv ? { pv: config.pv, pvMax: config.pv } : {}), ca: config.ca, notas: config.notas, ...((enc.iniciativas?.[`${p.id}#${i + 1}`] ?? p.iniciativa) !== undefined ? { iniciativa: enc.iniciativas?.[`${p.id}#${i + 1}`] ?? p.iniciativa } : {}), ...(p.ref ? { ref: p.ref } : {}) }; });
     return candidatos.filter(c => !enc.selecao || enc.selecao.includes(c.criaturaId)).slice(0, p.quantidade);
@@ -260,7 +264,7 @@ export function enviarParaCombate(e: EstadoCombate, enc: Encontro): EstadoCombat
     if (r.combatentes.some(c => c.encontro?.encontroId === enc.id && c.encontro.criaturaId === i.criaturaId)) continue;
     // uma ficha permanente (personagem ou NPC) não entra duas vezes no mesmo combate
     if (i.ref && i.ref.tipo !== "monstro" && r.combatentes.some(c => c.ref?.tipo === i.ref!.tipo && c.ref.id === i.ref!.id)) continue;
-    r = adicionar(r, { nome: nomeCombatenteDisponivel(r, i.nome), iniciativa: i.iniciativa ?? 0, lado: "inimigo", ca: i.ca, notas: i.notas, condicoes: i.condicoes, ...(i.pvMax ? { pv: i.pv, pvMax: i.pvMax } : {}), ...(i.ref ? { ref: i.ref } : {}), encontro: { encontroId: enc.id, criaturaId: i.criaturaId } });
+    r = adicionar(r, { nome: nomeCombatenteDisponivel(r, i.nome), iniciativa: i.iniciativa ?? 0, lado: "inimigo", ca: i.ca, notas: i.notas, condicoes: i.condicoes, temp: i.temp, exaustao: i.exaustao, modificadores: i.modificadores, ...(i.pvMax ? { pv: i.pv, pvMax: i.pvMax } : {}), ...(i.ref ? { ref: i.ref } : {}), encontro: { encontroId: enc.id, criaturaId: i.criaturaId } });
   }
   return r;
 }
@@ -288,7 +292,7 @@ export function lerCombate(bruto: string | null): EstadoCombate {
     if (c.pvMax !== undefined && (typeof c.pvMax !== "number" || !Number.isSafeInteger(c.pvMax) || c.pvMax < 1)) throw new Error("PV máximo inválido");
     if (c.pv !== undefined && (typeof c.pv !== "number" || !Number.isSafeInteger(c.pv) || c.pv < 0 || c.pvMax === undefined || c.pv > (c.pvMax as number))) throw new Error("PV inválido");
     const pvMax = c.pvMax as number | undefined;
-    return { id: c.id, nome: c.nome, iniciativa: c.iniciativa, lado: c.lado as Lado, ...(pvMax ? { pvMax, pv: typeof c.pv === "number" ? Math.min(pvMax, Math.max(0, c.pv)) : pvMax } : {}), ...(typeof c.ca === "number" && Number.isSafeInteger(c.ca) && c.ca > 0 && c.ca <= 40 ? { ca: c.ca } : {}), ...(textoOpc(c.notas, 500) ? { notas: textoOpc(c.notas, 500) } : {}), ...(lerCondicoes(c.condicoes) ? { condicoes: lerCondicoes(c.condicoes) } : {}), ...(lerRef(c.ref) ? { ref: lerRef(c.ref) } : {}), ...(lerVinculo(c.encontro) ? { encontro: lerVinculo(c.encontro) } : {}) };
+    return { id: c.id, nome: c.nome, iniciativa: c.iniciativa, lado: c.lado as Lado, ...(pvMax ? { pvMax, pv: typeof c.pv === "number" ? Math.min(pvMax, Math.max(0, c.pv)) : pvMax } : {}), ...(typeof c.ca === "number" && Number.isSafeInteger(c.ca) && c.ca > 0 && c.ca <= 40 ? { ca: c.ca } : {}), ...(textoOpc(c.notas, 500) ? { notas: textoOpc(c.notas, 500) } : {}), ...(lerCondicoes(c.condicoes) ? { condicoes: lerCondicoes(c.condicoes) } : {}), ...(lerRef(c.ref) ? { ref: lerRef(c.ref) } : {}), ...(lerVinculo(c.encontro) ? { encontro: lerVinculo(c.encontro) } : {}), ...(typeof c.temp === "number" && Number.isSafeInteger(c.temp) && c.temp > 0 && c.temp <= 999 ? { temp: c.temp } : {}), ...(lerExaustao(c.exaustao) ? { exaustao: lerExaustao(c.exaustao) } : {}), ...(lerModificadores(c.modificadores).length ? { modificadores: lerModificadores(c.modificadores) } : {}) };
   });
   if (new Set(combatentes.map(c => c.id)).size !== combatentes.length) throw new Error("ids repetidos");
   const turno = typeof v.turno === "string" && combatentes.some(c => c.id === v.turno) ? v.turno : combatentes.length ? ordenar(combatentes)[0].id : null;
@@ -312,7 +316,7 @@ function lerAtual(v: unknown): SituacaoAtual | undefined {
     if (!obj(c) || typeof c.id !== "string" || !c.id || typeof c.participanteId !== "string" || typeof c.nome !== "string" || !c.nome.trim() || (c.situacao !== "viva" && c.situacao !== "derrotada")) throw new Error("criatura do estado atual inválida");
     const pvMax = typeof c.pvMax === "number" && Number.isSafeInteger(c.pvMax) && c.pvMax > 0 ? c.pvMax : undefined;
     const pv = pvMax && typeof c.pv === "number" && Number.isSafeInteger(c.pv) ? Math.min(pvMax, Math.max(0, c.pv)) : undefined;
-    return { id: c.id, participanteId: c.participanteId, nome: c.nome, ...(typeof c.iniciativa === "number" && Number.isFinite(c.iniciativa) ? { iniciativa: c.iniciativa } : {}), ...(lerCondicoes(c.condicoes) ? { condicoes: lerCondicoes(c.condicoes) } : {}), ...(typeof c.ca === "number" && Number.isSafeInteger(c.ca) && c.ca > 0 && c.ca <= 40 ? { ca: c.ca } : {}), ...(textoOpc(c.notas, 500) ? { notas: textoOpc(c.notas, 500) } : {}), ...(pvMax ? { pvMax } : {}), ...(pv !== undefined ? { pv } : {}), ...(typeof c.temp === "number" && Number.isSafeInteger(c.temp) && c.temp > 0 ? { temp: c.temp } : {}), situacao: c.situacao, ...(Array.isArray(c.resultadosObtencao) ? { resultadosObtencao: lerResultados(c.resultadosObtencao) } : {}), ...(c.noCombate === true ? { noCombate: true } : {}) };
+    return { id: c.id, participanteId: c.participanteId, nome: c.nome, ...(typeof c.iniciativa === "number" && Number.isFinite(c.iniciativa) ? { iniciativa: c.iniciativa } : {}), ...(lerCondicoes(c.condicoes) ? { condicoes: lerCondicoes(c.condicoes) } : {}), ...(typeof c.ca === "number" && Number.isSafeInteger(c.ca) && c.ca > 0 && c.ca <= 40 ? { ca: c.ca } : {}), ...(textoOpc(c.notas, 500) ? { notas: textoOpc(c.notas, 500) } : {}), ...(pvMax ? { pvMax } : {}), ...(pv !== undefined ? { pv } : {}), ...(typeof c.temp === "number" && Number.isSafeInteger(c.temp) && c.temp > 0 ? { temp: c.temp } : {}), ...(lerExaustao(c.exaustao) ? { exaustao: lerExaustao(c.exaustao) } : {}), ...(lerModificadores(c.modificadores).length ? { modificadores: lerModificadores(c.modificadores) } : {}), situacao: c.situacao, ...(Array.isArray(c.resultadosObtencao) ? { resultadosObtencao: lerResultados(c.resultadosObtencao) } : {}), ...(c.noCombate === true ? { noCombate: true } : {}) };
   });
   if (new Set(criaturas.map(c => c.id)).size !== criaturas.length) throw new Error("criaturas repetidas");
   const loot = lerLinhasLoot(v.loot);
