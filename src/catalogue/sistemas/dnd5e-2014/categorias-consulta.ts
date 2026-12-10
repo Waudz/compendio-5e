@@ -3,6 +3,7 @@ import type { CategoriaDef } from "../../nucleo/tipos";
 import dados from "../../../criador/data/character-2014.json";
 import { ORIGENS_2014 } from "../../../criador/origens-2014";
 import { CONDICOES_5E, CONDICOES_TEXTO } from "../../../rules/condicoes-5e";
+import { rotuloPericia } from "./rotulos";
 import { origemDaHabilidade } from "./origens-habilidades";
 export type ConsultaRegra = {
   id: string;
@@ -38,19 +39,21 @@ function categoria(
     ],
   };
 }
+const periciasDaOrigem = (pericias: readonly string[]) => pericias.map((p) => rotuloPericia(p.replaceAll("-", "_"))).join(", ") || "à escolha";
 export const categoriaOrigens = categoria(
   "origens",
   "Origens",
   ORIGENS_2014.map((o) => ({
     id: o.id,
     nome: o.nome,
-    texto: `${o.resumo}\nCaracterística: ${o.caracteristica}. Perícias: ${o.pericias.join(", ") || "à escolha"}. Idiomas adicionais: ${o.idiomas}. Ouro inicial: ${o.ouro} PO.`,
-    fonte:
-      o.fonte === "srd"
-        ? ""
-        : o.fonte === "personalizada"
-          ? "Personalizada · combinar com o mestre"
-          : "Compêndio · adaptação parcial; consulte o mestre",
+    texto: [
+      o.resumo,
+      `Característica: ${o.caracteristica}. Perícias: ${periciasDaOrigem(o.pericias)}. Idiomas adicionais: ${o.idiomas}. Ouro inicial: ${o.ouro} PO.`,
+      o.fonte === "compendio" ? "Resumo próprio do Compêndio, não o texto do livro: confirme os detalhes com o mestre." : o.fonte === "personalizada" ? "Origem personalizada: combine com o mestre." : "",
+    ].filter(Boolean).join("\n"),
+    fonte: "",
+    // na lista, o que distingue uma origem da outra
+    origem: { texto: `${o.caracteristica} · ${periciasDaOrigem(o.pericias)}`, classes: [], niveis: [] },
   })),
 );
 const habilidades = dados.features.map((f) => ({
