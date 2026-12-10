@@ -1,6 +1,8 @@
 /* Paleta central: azul discreto sobre azul-grafite, ações comuns neutras. */
 :root{
   /* indicadores de estado e cartões das fichas: um valor só para todas as telas */
+  /* fundo único de imagens e ícones de entidades (o do Diário de Aventureiro no inventário de um recipiente) */
+  --fundo-entidade:var(--panel);
   --vida-alta:#3fa45b; --vida-media:#d6a92f; --vida-baixa:#d9534f; --raio-cartao:10px;
   --bg:#141D27;            /* fundo principal */
   --panel:#202C39;         /* painéis, menu lateral, faixa de abas */
@@ -277,7 +279,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .registro .campo-editor{display:flex;flex-direction:column;gap:5px}.campo-rotulo{font-size:12px;color:var(--text-2)}
 .registro-corpo .page-editor{border:0;background:transparent;padding:0}
 
-.retrato{flex:none;border-radius:50%;object-fit:cover;background:var(--hover)}.retrato-inicial{display:inline-flex;align-items:center;justify-content:center;font-weight:650}
+.retrato{flex:none;border-radius:50%;object-fit:cover;background:var(--fundo-entidade)}.retrato-inicial{display:inline-flex;align-items:center;justify-content:center;font-weight:650}
 .ficha-topo{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}.ficha-topo h1{margin:0}
 .ficha label.check{flex-direction:row;align-items:center;gap:8px}.ficha input[type=number]{max-width:120px}
 .cartao{position:relative}.alca{position:absolute;top:6px;right:6px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--muted);cursor:grab;touch-action:none;border-radius:5px}.alca:hover{background:var(--hover);color:var(--text)}
@@ -767,7 +769,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 
 /* ===== Iniciativa: layout pela largura do PAINEL (container query), retratos padronizados, controles compactos ===== */
 .iniciativa{container-type:inline-size;container-name:ini}
-.retrato-q{flex:none;display:inline-flex;border-radius:8px;overflow:hidden;background:var(--hover,#8882);border:1px solid var(--line,#8884)}
+.retrato-q{flex:none;display:inline-flex;border-radius:8px;overflow:hidden;background:var(--fundo-entidade);border:1px solid var(--line,#8884)}
 .retrato-q img{width:100%;height:100%;object-fit:cover;display:block}
 .retrato-q-vazio{display:flex;width:100%;height:100%;align-items:center;justify-content:center;color:var(--muted,#888)}
 .iniciativa .ini-item{grid-template-columns:44px minmax(0,1fr) auto auto;gap:6px 10px;align-items:center}

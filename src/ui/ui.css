@@ -81,7 +81,7 @@ li.selecionado, li.enc-criatura.marcada { border-color: var(--accent); }
 .secao-narrativa > section > .etapa-historia { grid-column:1/-1; }
 /* seletor de retrato: quadrado grande e clicável, ícones discretos abaixo */
 .seletor-retrato { display:flex; flex-direction:column; align-items:center; gap:4px; width:160px; max-width:100%; flex:none; }
-.seletor-retrato label.seletor-retrato-quadro, .modal-corpo .seletor-retrato label.seletor-retrato-quadro { position:relative; display:flex; align-items:center; justify-content:center; width:160px; max-width:100%; aspect-ratio:1; margin:0; padding:0; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:var(--bg); cursor:pointer; }
+.seletor-retrato label.seletor-retrato-quadro, .modal-corpo .seletor-retrato label.seletor-retrato-quadro { position:relative; display:flex; align-items:center; justify-content:center; width:160px; max-width:100%; aspect-ratio:1; margin:0; padding:0; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:var(--fundo-entidade); cursor:pointer; }
 .seletor-retrato-quadro:hover { border-color:var(--accent); }
 .seletor-retrato-quadro:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
 .seletor-retrato-quadro.desabilitado { cursor:default; opacity:.65; }
