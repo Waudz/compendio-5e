@@ -16,6 +16,14 @@ function rolaDeLado(el: Element | null, raiz: Element) {
 }
 const ativa = (b: HTMLButtonElement) => b.getAttribute("aria-selected") === "true" || b.getAttribute("aria-pressed") === "true" || b.getAttribute("aria-current") === "page" || b.classList.contains("ativo") || b.classList.contains("active");
 const rotulo = (b: Element) => b.textContent ?? "";
+/** Roda depois de alguns quadros desenhados; sem quadros (app em segundo plano), roda por tempo, para o gesto nunca travar. */
+function depoisDeDesenhar(quadros: number, fazer: () => void) {
+  let feito = false;
+  const rodar = () => { if (!feito) { feito = true; fazer(); } };
+  const proximo = () => { if (--quadros <= 0) rodar(); else requestAnimationFrame(proximo); };
+  requestAnimationFrame(proximo);
+  window.setTimeout(rodar, 250);
+}
 const reduzido = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 type Barra = { barra: HTMLElement; botoes: HTMLButtonElement[]; i: number; principal: boolean };
@@ -104,11 +112,11 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
     const devolverPosicao = (info: Barra, destino: HTMLButtonElement, antes: number) => {
       if (info.principal || antes <= 0) return;
       const alvo = retratos.get(info.barra)?.get(rotulo(destino))?.escondido; if (alvo === undefined) return;
-      requestAnimationFrame(() => requestAnimationFrame(() => {
+      depoisDeDesenhar(2, () => {
         const conteudo = conteudoDe(info, el)[0]; if (!conteudo) return;
         const agora = info.barra.getBoundingClientRect().bottom - conteudo.getBoundingClientRect().top;
         el.scrollTop += alvo - agora;
-      }));
+      });
     };
 
     const limpar = (a: Arrasto) => {
@@ -156,7 +164,7 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
         // a prévia segura a tela enquanto a aba de verdade monta
         for (const c of a.conteudo) { c.style.transition = ""; c.style.transform = ""; }
         trocar(a, destino, antes);
-        requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { limpar(a); ocupado = false; })));
+        depoisDeDesenhar(3, () => { limpar(a); ocupado = false; });
       }, 230);
     };
     const trocar = (info: Barra, destino: HTMLButtonElement, antes: number) => {
