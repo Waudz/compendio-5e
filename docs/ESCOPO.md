@@ -440,7 +440,7 @@ Editor único de NPC (10/12/2026): reaproveita `EditorDeCriatura`. Corrigidos no
 
 ## Revisão para a sessão de 12/12 e enciclopédia (10/12/2026, pedido do William)
 
-Commits na `main`: 0921388, 1f07996, bcd558d, a9eb05a, 19dafa6, 4852eb9, 9d73167, fd8a5d8, e5206cf. Substitui os níveis Rumor/Identificado/Conhecido descritos antes.
+Commits na `main`: 0921388, 1f07996, bcd558d, a9eb05a, 19dafa6, 4852eb9, 9d73167, fd8a5d8, e5206cf, 2be030f, 748157f. Substitui os níveis Rumor/Identificado/Conhecido descritos antes.
 
 ### Decisões permanentes
 
@@ -459,6 +459,8 @@ Commits na `main`: 0921388, 1f07996, bcd558d, a9eb05a, 19dafa6, 4852eb9, 9d73167
 - Menu: Itens, Magias, Regras (página própria) e Pesquisar; Configurações sem janela central; Conta em blocos.
 - Texto completo das 15 condições (SRD 5.1), fonte única do Compêndio, ficha e Iniciativa.
 - Celular: Editar campanha em tela cheia; cabeçalho sem o ícone de livro.
+- Celular: a troca de tela e de aba desliza em vez de piscar (a causa era a página ser remontada mostrando "Carregando"); Anotações lembra lista e busca; listas do Compêndio mais baixas, sem "Filtros" quando não há filtros. Falta conferir em aparelho real.
+- Consulta pública de outro aventureiro: conferida no código, mostra todos os campos do cartão autorizado.
 - Textos narrativos: 14 criaturas (goblin, hobgoblin, bugbear, lobo, lobo atroz, aranha gigante, rato gigante, esqueleto, zumbi, carniçal, bandido, cultista, orc, kobold).
 
 ### Implementado mas não validado em produção
@@ -469,9 +471,8 @@ Commits na `main`: 0921388, 1f07996, bcd558d, a9eb05a, 19dafa6, 4852eb9, 9d73167
 
 ### Pendente
 
-- Gesto de deslizar sem a tela piscar.
-- Listagens e filtros no celular, consultas compactas de itens e magias, refinamentos de Iniciativa/Encontros no celular, áreas seguras dos cabeçalhos.
-- Consulta pública de outro aventureiro: revisar se reúne todos os campos autorizados.
+- Consultas compactas de itens e magias, refinamentos de Iniciativa/Encontros no celular, áreas seguras dos cabeçalhos.
+- Habilidades com nomes repetidos na lista (ex.: "Aptidão"): mostrar a origem para distinguir.
 - Textos narrativos das demais criaturas; revisão de itens, magias, habilidades, talentos, raças, classes, origens e regras.
 - Histórico de descobertas (quando, como e por qual acontecimento): melhoria futura, não iniciar antes da sessão.
 
