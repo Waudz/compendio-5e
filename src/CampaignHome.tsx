@@ -39,7 +39,7 @@ function useFonte<T>(chave: string, carregar: (() => Promise<Res<T>>) | null): (
   return carregar ? { ...st, recarregar: () => setTick(n => n + 1) } : null;
 }
 
-function InformacoesForm({ id, onOpen, fechar, aoSujar }: { id: string; onOpen: (s: TabSpec, mode?: NavMode) => void; fechar: () => void; aoSujar: (sujo: boolean) => void }) {
+function InformacoesForm({ id, onOpen, salvo, cancelar, aoSujar }: { id: string; onOpen: (s: TabSpec, mode?: NavMode) => void; salvo: () => void; cancelar: () => void; aoSujar: (sujo: boolean) => void }) {
   const { api, memberships, refresh } = useCampaigns();
   const c = memberships.find(m => m.campaign.id === id)?.campaign;
   const [name, setName] = useState(c?.name ?? ""), [desc, setDesc] = useState(c?.description ?? "");
@@ -52,13 +52,13 @@ function InformacoesForm({ id, onOpen, fechar, aoSujar }: { id: string; onOpen: 
     const bad = validateCampaign(name, desc); if (bad) { save.setMsg({ kind: "err", text: bad }); return; }
     if (!api) return;
     const r = await save.run(() => api.update(id, name, desc), "Informações salvas.");
-    if (r?.ok) { await refresh(); onOpen({ kind: "campanha", ref: id, title: r.data.name }); fechar(); }
+    if (r?.ok) { await refresh(); onOpen({ kind: "campanha", ref: id, title: r.data.name }); salvo(); }
   };
   return <form noValidate onSubmit={onSave} className="home-form">
     <label>Nome<input value={name} maxLength={MAX_NAME} onChange={e => setName(e.target.value)}/></label>
     <label>Descrição<textarea value={desc} maxLength={MAX_DESCRIPTION} rows={4} onChange={e => setDesc(e.target.value)}/></label>
     <div className="row"><button className="btn-secondary" disabled={save.busy}>{save.busy ? "Salvando…" : "Salvar informações"}</button>
-      <button type="button" className="btn-secondary" onClick={fechar}>Cancelar</button></div>
+      <button type="button" className="btn-secondary" onClick={cancelar}>Cancelar</button></div>
     <Notice m={save.msg}/>
   </form>;
 }
@@ -67,14 +67,17 @@ function InformacoesForm({ id, onOpen, fechar, aoSujar }: { id: string; onOpen: 
 function EditarCampanha({ id, capa, onOpen, fechar, sujo, aoSujar }: { id: string; capa: EstadoCapa; onOpen: (s: TabSpec, mode?: NavMode) => void; fechar: () => void; sujo: boolean; aoSujar: (v: boolean) => void }) {
   const dialogo = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (!dialogo.current?.open) dialogo.current?.showModal(); }, []);
+  const [moedasSujas, setMoedasSujas] = useState(false);
   const sair = () => { capa.descartar(); fechar(); };
+  // salvar uma seção não pode descartar o que ainda está pendente nas outras: só fecha se não sobrar nada
+  const salvo = () => { if (!capa.alterado && !moedasSujas) sair(); };
   // fechar pelo X ou por Escape confirma antes de descartar o que não foi salvo
-  const pedirSaida = () => { if (!(sujo || capa.alterado)) { sair(); return; } void confirmarApp("Descartar as alterações não salvas?", { titulo: "Descartar alterações", acao: "Descartar", perigo: true }).then(ok => { if (ok) sair(); }); };
+  const pedirSaida = () => { if (!(sujo || capa.alterado || moedasSujas)) { sair(); return; } void confirmarApp("Descartar as alterações não salvas?", { titulo: "Descartar alterações", acao: "Descartar", perigo: true }).then(ok => { if (ok) sair(); }); };
   return <dialog ref={dialogo} className="ini-dialogo campanha-dialogo" aria-label="Editar campanha" onCancel={e => { e.preventDefault(); pedirSaida(); }}>
     <header><h2>Editar campanha</h2><button type="button" className="btn-secondary ini-icone" aria-label="Fechar edição" title="Fechar" onClick={pedirSaida}><X size={16} aria-hidden="true"/></button></header>
-    <section aria-label="Informações da campanha"><h3>Informações</h3><InformacoesForm id={id} onOpen={onOpen} fechar={sair} aoSujar={aoSujar}/></section>
+    <section aria-label="Informações da campanha"><h3>Informações</h3><InformacoesForm id={id} onOpen={onOpen} salvo={salvo} cancelar={pedirSaida} aoSujar={aoSujar}/></section>
     <section aria-label="Imagem e enquadramento"><h3>Imagem da capa</h3><EditorCapa capa={capa}/></section>
-    <section aria-label="Moedas da campanha"><h3>Moedas da campanha</h3><ConfigMoedas campaignId={id}/></section>
+    <section aria-label="Moedas da campanha"><h3>Moedas da campanha</h3><ConfigMoedas campaignId={id} aoSujar={setMoedasSujas}/></section>
     <section aria-label="Participantes e convites"><CampaignPanel id={id} onOpen={onOpen} embedded/></section>
   </dialog>;
 }

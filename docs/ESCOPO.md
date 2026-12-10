@@ -493,6 +493,7 @@ Decisões: só a barra da janela é fixa; identidade e indicadores rolam, as aba
 - Habilidades com classe, subclasse e nível e filtros; origens com característica e perícias.
 - Notificações compactas, com "Marcar como lida" no menu da linha.
 - Gerenciar conhecimento: prévia mais larga e edição por ícone; consulta da criatura em subtítulos.
+- Editar campanha: salvar o nome não descarta mais capa ou moedas pendentes; Cancelar confirma.
 - Personagens sem a marca repetida; títulos duplicados retirados de Personagens e Conta no celular.
 - Jogador não lê mecânica de criatura por leitura direta das tabelas (teste SQL).
 
@@ -510,8 +511,7 @@ Decisões: só a barra da janela é fixa; identidade e indicadores rolam, as aba
 
 ### Pendente
 
-- Editar campanha: conferir salvar, capa, moedas e saída com alteração não salva.
-- Itens personalizados criados no computador que não apareciam no celular: não investigado.
+- Itens personalizados que não apareciam no celular: pelo código, ficam no servidor e se atualizam sozinhos; a causa provável era o encontro salvo só no aparelho. Confirmar em uso real.
 - Falha ao carregar o perfil: reproduzida só na demonstração (corrigida); nome, e-mail e senha não testados com conta real.
 - Talentos de suplementos, histórico de descobertas, push externo e imagens em lote (depois da sessão).
 
