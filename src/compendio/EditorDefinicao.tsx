@@ -161,7 +161,7 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
       <label className="cd-check"><input type="checkbox" checked={!!item.sintonia} onChange={e => i({ sintonia: e.target.checked || undefined })}/> Requer sintonização</label>
       <label>Descrição e efeitos (cargas, conteúdo de carta ou livro…)<textarea value={descricao} maxLength={5000} onChange={e => setDescricao(e.target.value)}/></label>
     </>}
-    {criando && !onGravar && !embutido && <label className="cd-check"><input type="checkbox" checked={registrar} onChange={e => setRegistrar(e.target.checked)}/> {inicial.kind === 'item' ? 'Registrar como descoberta' : 'Registrar na campanha'}</label>}
+    {criando && !onGravar && !embutido && inicial.kind !== 'item' && <label className="cd-check"><input type="checkbox" checked={registrar} onChange={e => setRegistrar(e.target.checked)}/> Registrar na campanha</label>}
     {error && <Aviso erro t={error}/>}
     <div className="row">
       <button className="btn-primary" disabled={busy || !(monstro ?? item)!.nome.trim()} onClick={() => void salvar()}>{busy ? 'Salvando…' : 'Salvar'}</button>
@@ -174,9 +174,10 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
 const especificacao = (kind: TipoDefinicao, id: string, nome?: string): TabSpec => kind === 'item' ? { kind: 'item', ref: id, title: nome } : monstroSpec(id, nome);
 
 /** Ações do mestre numa página de item ou monstro: editar na campanha, duplicar, restaurar o padrão ou excluir a criação. */
-export function AcoesDefinicao({ definicao, onOpenContent }: { definicao: Definicao; onOpenContent: (s: TabSpec) => void }) {
+export function AcoesDefinicao({ definicao, onOpenContent, noCabecalho = false }: { definicao: Definicao; onOpenContent: (s: TabSpec) => void; /** Só o menu: o cabeçalho não comporta o aviso nem a margem. */ noCabecalho?: boolean }) {
   const { acoes, janelas, personalizado, disponivel } = useAcoesDefinicao(definicao, onOpenContent);
   if (!disponivel) return null;
+  if (noCabecalho) return disponivel ? <><MenuDeAcoes rotulo="Ações do catálogo" acoes={acoes}/>{janelas}</> : null;
   return <div className="cd-definition-actions">
     {personalizado && <p className="muted">{personalizado}</p>}
     <MenuDeAcoes rotulo="Ações do catálogo" acoes={acoes}/>

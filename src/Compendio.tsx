@@ -17,7 +17,8 @@ import { RetratoQuadrado } from "./RetratoCombate";
 import { registrarTitulo } from "./registrosStore";
 import { VoltarCompendio, RegistroCompendioPagina } from "./compendio/Paginas";
 import { ehMagico, useVisibilidadeDeItens } from "./compendio/dadosDaCampanha";
-import { ConhecimentoDoItem, RegistrarDoCatalogo } from "./compendio/RegistrarComoDescoberta";
+import { ConhecimentoDoItem } from "./compendio/RegistrarComoDescoberta";
+import { iconeDeItem } from "./ui/iconesDeEntidade";
 import { RegistrarDescoberta } from "./compendio/RegistrosCampanha";
 import { Carta } from "./compendio/Carta";
 import { FichaMonstro, type AbaExtra } from "./compendio/FichaMonstro";
@@ -219,15 +220,15 @@ function CompendioInicio({
   );
   const links=useAbrirEmAba();
   const categoriaSpec=(id:string):TabSpec=>({kind:"categoria",ref:id,title:tituloCategoria(id)});
-  const toque = useRef<{x:number;y:number}|null>(null), root=useRef<HTMLDivElement>(null);
+  const root=useRef<HTMLDivElement>(null);
   const [wide,setWide]=useState(false),[query,setQuery]=useState(inicial&&'query' in inicial?String(inicial.query??''):'');
   const notices=useNotificacoes();
   useEffect(()=>{const el=root.current;if(!el||typeof ResizeObserver==='undefined')return;const observer=new ResizeObserver(entries=>setWide((entries[0]?.contentRect.width??0)>=760));observer.observe(el);return()=>observer.disconnect();},[]);
   useEffect(()=>{navegacao.set(scope,{grupo,query});},[scope,grupo,query]);
-  return <div className="content compendio-inicio cd-home" ref={root} data-wide={wide} onTouchStart={e=>{if((e.target as HTMLElement).closest('input,textarea,select'))return;const t=e.touches[0];toque.current={x:t.clientX,y:t.clientY};}} onTouchCancel={()=>{toque.current=null;}} onTouchEnd={e=>{const start=toque.current;toque.current=null;if(!start||wide)return;const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>65&&Math.abs(dx)>1.4*Math.abs(dy))setGrupo(dx<0?'Regras':'Campanha');}}>
+  return <div className="content compendio-inicio cd-home" ref={root} data-wide={wide}>
    <h1>Compêndio</h1><PesquisaGlobal query={query} onQuery={setQuery} onOpenContent={onOpenContent}/>
-   {!query.trim()&&<>{!wide&&<div className="cat-categorias" role="group" aria-label="Áreas do Compêndio">{(['Campanha','Regras'] as const).map(g=><button key={g} aria-pressed={grupo===g} onClick={()=>setGrupo(g)}>{g}</button>)}</div>}
-   <div className="cd-home-groups">{(wide?['Campanha','Regras'] as const:[grupo]).map(g=><section key={g} aria-label={g}><h2>{g}</h2><div className="compendio-portais">{grupos[g].map(({id,nome,descricao,Icon})=><button key={id} className="compendio-portal" onClick={e=>{const s=categoriaSpec(id);if(!links.aoClicar(e,s))onOpenContent(s);}} onAuxClick={e=>links.aoBotaoDoMeio(e,categoriaSpec(id))} onContextMenu={e=>links.aoClicarDireito(e,categoriaSpec(id))}><span><strong>{nome}{id==='descobertas'&&notices.feed.discoveries>0&&<span className="cd-badge">{notices.feed.discoveries}<span className="sr-only"> {notices.feed.discoveries===1?'novidade':'novidades'}</span></span>}</strong>{' '}<small>{descricao}</small></span><Icon className="compendio-portal-arte" aria-hidden="true"/><ChevronRight size={18} aria-hidden="true"/></button>)}</div></section>)}</div></>}
+   {!query.trim()&&<>{!wide&&<div className="ficha-subnav abas-padrao compendio-abas" role="group" aria-label="Áreas do Compêndio">{(['Campanha','Regras'] as const).map(g=><button key={g} type="button" className={grupo===g?'active':''} aria-pressed={grupo===g} onClick={()=>setGrupo(g)}>{g}</button>)}</div>}
+   <div className="cd-home-groups">{(wide?['Campanha','Regras'] as const:[grupo]).map(g=><section key={g} aria-label={g}>{wide&&<h2>{g}</h2>}<div className="compendio-portais">{grupos[g].map(({id,nome,descricao,Icon})=><button key={id} className="compendio-portal" onClick={e=>{const s=categoriaSpec(id);if(!links.aoClicar(e,s))onOpenContent(s);}} onAuxClick={e=>links.aoBotaoDoMeio(e,categoriaSpec(id))} onContextMenu={e=>links.aoClicarDireito(e,categoriaSpec(id))}><span><strong>{nome}{id==='descobertas'&&notices.feed.discoveries>0&&<span className="cd-badge">{notices.feed.discoveries}<span className="sr-only"> {notices.feed.discoveries===1?'novidade':'novidades'}</span></span>}</strong>{' '}<small>{descricao}</small></span><Icon className="compendio-portal-arte" aria-hidden="true"/><ChevronRight size={18} aria-hidden="true"/></button>)}</div></section>)}</div></>}
   </div>;
 }
 
@@ -322,12 +323,12 @@ export function ItemPagina({
     );
   return (
     <div className="content cd-page item-pagina"><VoltarCompendio onOpenContent={onOpenContent}/>
-      <Carta trilha="Regras / Item" nome={item.nome} linha={item.en} rotulo={`Detalhes de ${item.nome}`}
-        imagem={imagemDoItem(id) ? <RetratoQuadrado src={imagemDoItem(id)} tipo="avulso" tamanho={200} ampliar={item.nome}/> : undefined}
-        acoes={active?.role === "mestre" && !previa ? <>{visibilidade.banco ? <RegistrarDoCatalogo item={item} onOpenContent={onOpenContent}/> : <RegistrarDescoberta category="item" id={id} onOpenContent={onOpenContent}/>}<EntregarItem definitionId={id} nome={item.nome}/></> : undefined}>
+      <Carta trilha="Item" nome={item.nome} linha={item.en} rotulo={`Detalhes de ${item.nome}`}
+        imagem={<RetratoQuadrado src={imagemDoItem(id)} icone={iconeDeItem(item.nome, item.categoria)} tipo="avulso" tamanho={200} ampliar={item.nome}/>}
+        acoes={active?.role === "mestre" && !previa ? <><RegistrarDescoberta category="item" id={id} onOpenContent={onOpenContent}/><EntregarItem definitionId={id} nome={item.nome}/>{efetiva && <AcoesDefinicao definicao={efetiva} onOpenContent={onOpenContent} noCabecalho/>}</> : undefined}>
         {visibilidade.banco && visibilidade.mestre && ehMagico(item) && <ConhecimentoDoItem id={id} conhecido={visibilidade.conhecido(id)} onMudou={visibilidade.reler}/>}
+        {efetiva?.campanha && <p className="muted">Personalizado nesta campanha.</p>}
         <DetalheItem item={item} descricao={efetiva?.descricao} personalizado={!!efetiva?.campanha} onOpenContent={onOpenContent} mostrarImagem={false}/>
-        {efetiva && <AcoesDefinicao definicao={efetiva} onOpenContent={onOpenContent}/>}
       </Carta>
     </div>
   );

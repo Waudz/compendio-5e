@@ -147,7 +147,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
     </>}/>}
     <ul className={"ficha-itens " + (coleta ? "lista" : vista)}>{(coleta ? inv.items : filtrarItens(inv.items, { texto: busca, filtro, nome: nomeDe, documento: i => documentos.de(i) })).map(i => {
       const doc = documentos.de(i), rotulo = nomeDe(i), capa = exemplares.imagem(i), abrir = () => setAberto({ tipo: "detalhes", id: i.id });
-      return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} documento={doc?.type} acoes={coleta ? [] : acoes(i)} onAbrir={abrir} selecao={janelaUnica && personagens.length > 0 && sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined}
+      return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} quantidade={coleta || doc || i.objectId ? undefined : { max: 9999, onAjustar: d => quantidadeDe(i, Math.max(1, Math.min(9999, i.quantity + d))), onZerar: () => descartar(i) }} documento={doc?.type} acoes={coleta ? [] : acoes(i)} onAbrir={abrir} selecao={janelaUnica && personagens.length > 0 && sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined}
         imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : capa === undefined ? <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : capa}
         acaoRapida={coleta
           ? <button type="button" className="btn-secondary" disabled={ocupado || !coleta.pronto} onClick={() => void coletar(`item:${i.id}`, { item: i.id }, i.quantity, rotulo)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button>

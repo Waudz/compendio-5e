@@ -4,6 +4,7 @@ import { LeitorDocumento } from "./documentos/Leitor";
 // O mesmo andamento aparece na Iniciativa durante o combate. Com os encontros na campanha, distribuir entrega no inventário.
 import { ClipboardList, Pencil, Undo2 } from "lucide-react";
 import { LinhaDeInventario } from "./itens/CartaoDoExemplar";
+import { ControleDeQuantidade } from "./ui/ControleDeQuantidade";
 import { ImagemDoTesouro } from "./itens/ImagemDoExemplar";
 import { JanelaDoExemplar } from "./itens/JanelaDoExemplar";
 import { RecipientesNoEncontro, useRecipientesVinculados } from "./RecipientesNoEncontro";
@@ -39,8 +40,8 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
     selecao={onAlternar ? { marcado, onAlternar } : undefined}
     controles={<>
       {rapida && <span className="loot-rapida" key={`${rapida.quantidade}:${rapida.cd ?? ""}`}>
-        <label>Qtd<input type="number" inputMode="numeric" min={Math.max(1, l.distribuida)} max={999} defaultValue={rapida.quantidade} aria-label={`Quantidade de ${nome}`}
-          onBlur={e => { const n = Number(e.target.value); if (Number.isInteger(n) && n >= Math.max(1, l.distribuida) && n <= 999 && n !== rapida.quantidade) rapida.mudar({ quantidade: n }); }}/></label>
+        <span className="loot-qtd">Qtd <ControleDeQuantidade valor={rapida.quantidade} min={Math.max(1, l.distribuida)} max={999} rotulo={nome}
+          onAjustar={d => rapida.mudar({ quantidade: Math.max(1, l.distribuida, Math.min(999, rapida.quantidade + d)) })}/></span>
         <label>CD<input type="number" inputMode="numeric" min={1} max={40} defaultValue={rapida.cd ?? ""} placeholder="—" aria-label={`CD de obtenção de ${nome}`}
           onBlur={e => { const t = e.target.value.trim(), n = Number(t); if (!t) { if (rapida.cd !== undefined) rapida.mudar({ cd: null }); } else if (Number.isInteger(n) && n >= 1 && n <= 40 && n !== rapida.cd) rapida.mudar({ cd: n }); }}/></label></span>}
       {!selecaoApenas && podeEntregar && entrega && <button type="button" className="btn-secondary" aria-label={`Distribuir ${nome}`} onClick={onDistribuir}>Distribuir</button>}

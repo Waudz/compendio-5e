@@ -640,7 +640,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .compendio-lista.lista{grid-template-columns:1fr}.compendio-lista.grade{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .compendio-item{width:100%;text-align:left;display:flex;flex-direction:column;gap:3px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer}
 .compendio-item:hover{border-color:var(--accent)}.compendio-item small{color:var(--muted)}
-.item-fatos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:14px 0}
+.item-fatos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:8px;margin:14px 0}
 .item-fatos div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}.item-fatos dt{font-size:12px;color:var(--text-2)}.item-fatos dd{margin:2px 0 0}
 .item-pagina .fonte{font-size:12px;margin-top:18px}
 .item-pagina button.link{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
@@ -1596,7 +1596,8 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .ficha-recipiente .ficha-subnav { margin-top: 0; }
 .loot-rapida { display: inline-flex; gap: 8px; align-items: center; }
 .loot-rapida label { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 4px !important; font-size: 12px; color: var(--text-2); }
-.loot-rapida input { width: 56px !important; min-height: 30px; text-align: center; }
+.loot-rapida label input { width: 56px !important; min-height: 30px; text-align: center; }
+.loot-qtd { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-2); }
 .loot-config { margin: 0; font-weight: 600; }
 /* cabeçalho da ficha de recipiente: o mesmo CabecalhoFicha, sem a moldura da ficha completa e com a imagem em 44 px */
 .modal-topo .ficha-recip-topo { flex: 1; min-width: 0; }
@@ -1710,3 +1711,8 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .home:has([data-carregando]):not(:has([role=dialog])){position:relative;min-height:60vh}
 .home:has([data-carregando]):not(:has([role=dialog]))>*{visibility:hidden}
 .home:has([data-carregando]):not(:has([role=dialog]))::after{content:"Carregando campanha…";position:absolute;top:30vh;left:0;right:0;text-align:center;color:var(--muted)}
+
+/* abas durante o arrasto: a linha segue o dedo no lugar da borda da aba ativa */
+.ficha-subnav.arrastando, [role="tablist"].arrastando { position: relative; }
+.arrastando > button { border-bottom-color: transparent !important; }
+.abas-indicador { position: absolute; left: 0; bottom: 0; z-index: 1; height: 2px; background: var(--accent); pointer-events: none; }

@@ -122,11 +122,13 @@ export function RegistrarDescoberta({ category, id, onOpenContent }: { category:
       (e) => { setBusy(false); setFailure(e instanceof Error ? e.message : "Não foi possível registrar."); },
     );
   };
+  // itens não se registram mais como Descoberta: só se abre o registro que já existe
+  if (category === "item" && !registered) return null;
   return (
     <div className="cd-registrar">
       <button className="btn-secondary" disabled={!!error || loading || busy} title={error} onClick={open}>
         {registered ? <ExternalLink size={15} aria-hidden="true" /> : <ScrollText size={15} aria-hidden="true" />}{" "}
-        {registered ? "Abrir registro da campanha" : category === "item" ? "Registrar como descoberta" : "Registrar na campanha"}
+        {registered ? "Abrir registro da campanha" : "Registrar na campanha"}
       </button>
       {failure && <Aviso erro t={failure} />}
     </div>

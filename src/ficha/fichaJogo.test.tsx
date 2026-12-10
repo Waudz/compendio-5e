@@ -627,7 +627,7 @@ describe("itens: usar, transferir e excluir", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(banco.fichas.find(f => f.id === origem)!.draft.inventory).toMatchObject([{ id: "f", quantity: 15 }]);
     expect(banco.fichas.find(f => f.id === outra.data.id)!.draft.inventory).toMatchObject([{ itemId: "arrow", quantity: 5, equipped: false }]);
-    expect(screen.getByRole("listitem", { name: "Flecha" }).textContent).toContain("×15");
+    expect((within(screen.getByRole("listitem", { name: "Flecha" })).getByLabelText("Quantidade: Flecha") as HTMLInputElement).value).toBe("15");
   });
 
   it("excluir pede confirmação; cancelar mantém o item", async () => {

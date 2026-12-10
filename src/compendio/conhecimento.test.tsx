@@ -724,7 +724,7 @@ describe("Compêndio unificado", () => {
     expect(screen.queryByRole("navigation", { name: "Seções da ficha" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/Classe de Armadura|Pontos de vida/);
   });
-  it("criar item com 'Registrar como descoberta' gera a definição da campanha e a página secreta ligada a ela", async () => {
+  it("criar item gera só a definição da campanha: não se registra mais como Descoberta", async () => {
     const codex = codexDemo(true, "ca");
     await mount("mestre", codex);
     fireEvent.click(within(screen.getByRole('group', { name: 'Áreas do Compêndio' })).getByRole('button', { name: 'Regras' }));
@@ -733,13 +733,12 @@ describe("Compêndio unificado", () => {
     const janela = screen.getByRole("dialog", { name: "Novo item" });
     fireEvent.change(within(janela).getByLabelText("Nome"), { target: { value: "Chave do Corvo" } });
     fireEvent.change(within(janela).getByLabelText(/^Descrição e efeitos/), { target: { value: "Abre o entreposto" } });
-    fireEvent.click(within(janela).getByLabelText("Registrar como descoberta"));
+    expect(within(janela).queryByLabelText("Registrar como descoberta")).toBeNull();
     fireEvent.click(within(janela).getByRole("button", { name: "Salvar" }));
     expect(await screen.findByRole("heading", { name: "Chave do Corvo" })).toBeTruthy();
     const [definicao] = await codex.definitions!("ca");
-    const [registro] = await codex.list("ca");
-    expect(registro).toMatchObject({ category: "item", definitionId: definicao.definitionId, visible: false });
-    expect(registro.sheet!.at(-1)).toMatchObject({ k: "effects", v: "Abre o entreposto" });
+    expect(definicao).toBeTruthy();
+    expect(await codex.list("ca")).toEqual([]);
   });
   it("item personalizado identificado aparece ao jogador em Regras → Itens; o não revelado e o não identificado ficam fora", async () => {
     const definicao = (id: string, nome: string, mask?: boolean) => ({ kind: "item" as const, definitionId: id, version: 1, mask, data: { definition: { id, en: "Custom", nome, categoria: "equipamento", raridade: "mundano" } } });

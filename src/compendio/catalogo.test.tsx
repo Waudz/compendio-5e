@@ -205,12 +205,12 @@ describe('lista, grade e detalhe', () => {
     fireEvent.click(cartao('Égide')); await screen.findByRole('dialog'); expect(abas().filter(a => a === 'Égide')).toHaveLength(0);
   });
 
-  it('página de item: conteúdo de pacote clicável (mesma definição do criador) e o mestre pode registrar o item como descoberta', async () => {
+  it('página de item: conteúdo de pacote clicável (mesma definição do criador) e o item não se registra mais como Descoberta', async () => {
     await montar(); await abrirCompendio();
     pesquisar('pacote de explorador'); fireEvent.click(cartao('Pacote de Explorador'));
     const det = within(await screen.findByRole('article', { name: 'Detalhes de Pacote de Explorador' }));
     expect(det.getByRole('region', { name: 'Conteúdo do pacote' })).toBeTruthy();
-    expect(det.getByRole('button', { name: 'Registrar como descoberta' })).toBeTruthy();
+    expect(det.queryByRole('button', { name: 'Registrar como descoberta' })).toBeNull();
   });
 });
 

@@ -27,7 +27,7 @@ export function EntregarItem({ definitionId, nome, nomeAparente, ocultoInicial }
   const [open, setOpen] = useState(false);
   if (active?.role !== 'mestre' || !api?.grantItem) return null;
   return <>
-    <button type="button" className="btn-secondary" onClick={() => setOpen(true)}><Gift size={15} aria-hidden="true"/> Entregar a um personagem</button>
+    <button type="button" className="btn-secondary" aria-label="Entregar a um personagem" title="Entregar a um personagem" onClick={() => setOpen(true)}><Gift size={15} aria-hidden="true"/> Entregar</button>
     {open && <JanelaEntrega definitionId={definitionId} nome={nome} nomeAparente={nomeAparente} ocultoInicial={ocultoInicial} onFechar={() => setOpen(false)}/>}
   </>;
 }

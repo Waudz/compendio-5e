@@ -569,3 +569,12 @@ Migrações `0047`–`0050` aplicadas (confirmado pelo William). Conferido sem a
 - Início da campanha com um carregamento só.
 - O aviso rola até o item recebido; o selo "Novo" fica no canto do cartão, sem mudar a altura, e o aviso usa só o nome que o jogador conhece.
 - Cabeçalho das consultas em tela estreita: nome ao lado do retrato (valia para todas as entidades).
+
+### Refinamentos de inventário, consultas e abas (10/12/2026)
+
+- Quantidade editável no cartão (−, campo, +) em personagem, NPC, depósito/local e tesouro (`src/ui/ControleDeQuantidade.tsx`); cliques seguidos gravam uma vez; zero só digitando, com confirmação.
+- Consulta de item: sem o caminho "Regras / Item", "Entregar" e reticências no cabeçalho, ícone de categoria sem imagem, fatos em duas colunas, fonte/licença recolhidas.
+- Item não se registra mais como Descoberta (nem na criação); registros existentes continuam acessíveis.
+- Abas Campanha/Regras no padrão das fichas; o gesto compartilhado acompanha o dedo (as fichas mantêm o gesto próprio).
+- Falham sem relação com este bloco: dois casos de `e2e/compendio-conhecimento.spec.ts` no celular (rótulo da regra "Acólito"; contraste de botão primário).
+- Aguardam especificação: recolhimento dos menus, centralização dos títulos, desempenho e Skeleton Loading.

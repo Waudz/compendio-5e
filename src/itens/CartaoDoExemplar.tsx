@@ -4,21 +4,24 @@ import { MenuDeAcoes, type AcaoDeMenu } from '../ui/MenuDeAcoes';
 import { srdItem, raridadeRotulo } from '../catalogue/srd-2014-items';
 import { rotuloDoTipo } from '../compendio/tiposDescoberta';
 import { bonusMagico, ehItemMagico } from './identificacao';
-import { efeitoDoExemplar, kg, naoIdentificado, pesoDoExemplar, type ItemDoInventario } from './exemplar';
+import { efeitoDoExemplar, empilha, kg, naoIdentificado, pesoDoExemplar, type ItemDoInventario } from './exemplar';
+import { ControleDeQuantidade } from '../ui/ControleDeQuantidade';
 import { dadosDaArma } from '../ficha/regrasFicha';
 import { idDasRegras } from '../catalogue/srd-2014-items';
 import { alternarPeloCartao, MarcaDeSelecao } from '../ui/SelecaoMultipla';
 
 const capitalizar = (t: string) => t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1);
 
-export function CartaoDoExemplar({ item, nome, novo, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao }: {
+export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao }: {
   item: ItemDoInventario; nome: string; imagem: ReactNode; /** Tipo, quando o exemplar é um documento. */ documento?: string;
   acaoRapida?: ReactNode; acoes: AcaoDeMenu[]; onAbrir: () => void; extra?: ReactNode;
+  /** Quem pode mudar a quantidade; só vale para item que empilha. */ quantidade?: { max: number; onAjustar: (diferenca: number) => void; onZerar: () => void };
   /** Recebido há pouco; "recente" é o último, para onde o aviso rola. */ novo?: "recente" | "sim";
   /** Seleção múltipla (movimentações): a caixa fica no canto e não interfere no clique que abre os detalhes. */ selecao?: { marcado: boolean; onAlternar: () => void };
 }) {
   const def = srdItem(item.itemId), peso = pesoDoExemplar(item), efeito = documento ? null : efeitoDoExemplar(item), oculto = naoIdentificado(item);
   const duasMaos = documento ? undefined : dadosDaArma(idDasRegras(item))?.duasMaos;
+  const detalhes = [!oculto && def && ehItemMagico(item.itemId) ? capitalizar(raridadeRotulo(def.raridade)) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ');
   return <LinhaDeInventario nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped}
     selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
@@ -27,8 +30,9 @@ export function CartaoDoExemplar({ item, nome, novo, imagem, documento, acaoRapi
         {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
         {item.equipped && !acaoRapida && <p className="item-estado">Equipado</p>}
         {item.attuned ? <p className="item-estado">Sintonizado</p> : !oculto && def?.sintonia && <p className="item-estado">Requer sintonização</p>}
-        <p>{[!oculto && def && ehItemMagico(item.itemId) ? capitalizar(raridadeRotulo(def.raridade)) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ')}{' '}
-          <span className="item-quantidade" aria-label={`Quantidade: ${item.quantity}`}>×{item.quantity}</span></p>
+        {quantidade && !selecao && empilha(item)
+          ? <p className="item-linha-qtd">{detalhes && <span>{detalhes}</span>}<ControleDeQuantidade valor={item.quantity} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/></p>
+          : <p>{detalhes}{' '}<span className="item-quantidade" aria-label={`Quantidade: ${item.quantity}`}>×{item.quantity}</span></p>}
       </>}
   </LinhaDeInventario>;
 }

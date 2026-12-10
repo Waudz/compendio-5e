@@ -12,7 +12,7 @@ export function FatosCarta({ fatos }: { fatos: Fato[] }) {
   return fatos.length ? <dl className="carta-fatos">{fatos.map(f => <Fragment key={f.k}><div><dt>{f.rotulo}</dt><dd>{f.valor}</dd></div></Fragment>)}</dl> : null;
 }
 
-export function Carta({ trilha, topo, imagem, formato = 'retrato', nome, alcunha, linha, acoes, rotulo, children }: {
+export function Carta({ topo, imagem, formato = 'retrato', nome, alcunha, linha, acoes, rotulo, children }: {
   trilha: string;
   /** Controles extras do cabeçalho (ex.: seletor Mestre/Jogador). */
   topo?: ReactNode;
@@ -29,17 +29,18 @@ export function Carta({ trilha, topo, imagem, formato = 'retrato', nome, alcunha
     {children && <div className="carta-corpo">{children}</div>}
   </article>;
   return <article className="carta" aria-label={rotulo ?? `Detalhes de ${nome}`}>
-    <header className="carta-topo">
+    {/* sem janela nem controle próprio não há o que mostrar: o nome já está logo abaixo e no título da tela */}
+    {(janela || topo) && <header className="carta-topo">
       {janela?.voltar && <button type="button" className="carta-icone" aria-label="Voltar à carta anterior" title="Voltar" onClick={janela.voltar}><ArrowLeft size={15} aria-hidden="true"/></button>}
 
       {janela?.avancar && <button type="button" className="carta-icone" aria-label="Avançar à carta seguinte" title="Avançar" onClick={janela.avancar}><ArrowRight size={15} aria-hidden="true"/></button>}
-      <span className="carta-trilha">{trilha}</span>
+      <span className="carta-trilha"/>
       {topo}
       {janela && <>
         <button type="button" className="carta-icone" aria-label="Expandir para página completa" title="Expandir" onClick={janela.expandir}><Maximize2 size={14} aria-hidden="true"/></button>
         <button type="button" className="carta-icone" aria-label="Fechar consulta" title="Fechar" onClick={janela.fechar}><X size={16} aria-hidden="true"/></button>
       </>}
-    </header>
+    </header>}
     {/* o mesmo cabeçalho das fichas: retrato à esquerda, identificação ao lado e as ações à direita */}
     <div className="carta-cabecalho">
       <CabecalhoFicha nome={nome}
