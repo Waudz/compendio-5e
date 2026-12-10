@@ -46,6 +46,7 @@ function fontesDasClasses(draft: CharacterDraft, sheet: CharacterSheet) {
 function fonteRacial(draft: CharacterDraft, sheet: CharacterSheet): FonteConjuracao | null {
   if (draft.raceId === "tiefling") return fonte("raca", `${label2014(draft.raceId)} (racial)`, "cha", sheet, draft.level);
   if (draft.raceId === "drow") return fonte("raca", `${label2014(draft.raceId)} (racial)`, "cha", sheet, draft.level);
+  if (draft.raceId === "fairy") { const a = selected2014(draft, "racial-spell-ability")[0]; return fonte("raca", `${label2014(draft.raceId)} (racial)`, a === "wis" || a === "cha" ? a : "int", sheet, draft.level); }
   if (draft.raceId === "high-elf" || draft.raceId === "forest-gnome") return fonte("raca", `${label2014(draft.raceId)} (racial)`, "int", sheet, draft.level);
   return null;
 }
@@ -127,7 +128,7 @@ export function resumoDe(descricao: string): string {
 const RECURSO_DE: [recurso: string, caracteristica: RegExp][] = [
   ["rageCount", /^rage$/], ["kiPoints", /^ki$/], ["actionSurges", /^action-surge/], ["indomitableUses", /^indomitable-\d/], ["sorceryPoints", /^font-of-magic$/],
   ["second-wind", /^second-wind$/], ["lay-on-hands", /^lay-on-hands$/], ["divine-sense", /^divine-sense$/], ["channel-divinity", /^channel-divinity/], ["channelDivinityCharges", /^channel-divinity/],
-  ["bardic-inspiration", /^bardic-inspiration/], ["wild-shape", /^wild-shape/], ["arcane-recovery", /^arcane-recovery$/], ["divine-intervention", /^divine-intervention$/], ["cleansing-touch", /^cleansing-touch$/], ["stroke-of-luck", /^stroke-of-luck$/], ["breath-weapon", /^breath-weapon$/], ["infernal-rebuke", /^infernal-legacy$/], ["infernal-darkness", /^infernal-legacy$/], ["drow-faerie-fire", /^drow-magic$/], ["drow-darkness", /^drow-magic$/], ["relentless-endurance", /^relentless-endurance$/],
+  ["bardic-inspiration", /^bardic-inspiration/], ["wild-shape", /^wild-shape/], ["arcane-recovery", /^arcane-recovery$/], ["divine-intervention", /^divine-intervention$/], ["cleansing-touch", /^cleansing-touch$/], ["stroke-of-luck", /^stroke-of-luck$/], ["breath-weapon", /^breath-weapon$/], ["infernal-rebuke", /^infernal-legacy$/], ["infernal-darkness", /^infernal-legacy$/], ["drow-faerie-fire", /^drow-magic$/], ["drow-darkness", /^drow-magic$/], ["fairy-faerie-fire", /^fairy-magic$/], ["fairy-enlarge", /^fairy-magic$/], ["relentless-endurance", /^relentless-endurance$/],
 ];
 const SOPRO: Record<string, [tipo: string, salvaguarda: Ability, area: string]> = {
   black: ["ácido", "dex", "linha de 1,5 m por 9 m"], blue: ["elétrico", "dex", "linha de 1,5 m por 9 m"], brass: ["fogo", "dex", "linha de 1,5 m por 9 m"], bronze: ["elétrico", "dex", "linha de 1,5 m por 9 m"], copper: ["ácido", "dex", "linha de 1,5 m por 9 m"],

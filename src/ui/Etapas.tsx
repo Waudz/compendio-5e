@@ -50,6 +50,13 @@ export function Etapas<T extends string>({ etapas, atual, onIr, rotulo, sequenci
   </div>;
 }
 
+/** Grade compacta de escolha única: ícone e nome. A descrição fica ao lado (ou abaixo) da grade. */
+export function GradeDeEscolha({ rotulo, opcoes, valor, onEscolher, variantes }: { rotulo: string; valor: string; onEscolher: (id: string) => void; opcoes: { id: string; nome: string; icone?: ReactNode }[]; /** Fileira de sub-raças: botões largos, sem ícone. */ variantes?: boolean }) {
+  return <div className={variantes ? "variantes" : "grade-escolha"} role="radiogroup" aria-label={rotulo}>{opcoes.map(o => <button key={o.id} type="button" role="radio" aria-checked={o.id === valor} className={o.id === valor ? "marcado" : ""} onClick={() => onEscolher(o.id)}>
+    {o.icone && <span aria-hidden="true">{o.icone}</span>}<span>{o.nome}</span>
+  </button>)}</div>;
+}
+
 /** Cartões de escolha única (raça, classe, origem): ícone, nome, resumo e seleção evidente. */
 export function CartoesDeEscolha({ rotulo, opcoes, valor, onEscolher, recolher = true }: { /** Escolhido, mostra só o resumo com "Alterar". */ recolher?: boolean; rotulo: string; valor: string; onEscolher: (id: string) => void; opcoes: { id: string; nome: string; resumo: string; icone: ReactNode; selo?: string }[] }) {
   const [aberto, setAberto] = useState(false), escolheu = useRef(false);   // depois de escolher, o foco vai para "Alterar"

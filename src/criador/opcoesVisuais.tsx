@@ -2,6 +2,7 @@
 // (bônus, dado de vida, deslocamento, salvaguardas) vêm dos dados SRD usados pelo motor.
 import { Axe, Cog, Cross, Drama, Eye, Feather, Flame, Footprints, Hand, Leaf, Moon, Mountain, Music, Shield, Sparkles, Swords, Target, TreePine, User, VenetianMask, Wand2, type LucideIcon } from "lucide-react";
 import dados from "./data/character-2014.json";
+import "./racas-extra";
 import { rotuloAtributo } from "./rotulos";
 
 export const CLASSE_VISUAL: Record<string, { icone: LucideIcon; resumo: string }> = {
@@ -19,6 +20,10 @@ export const CLASSE_VISUAL: Record<string, { icone: LucideIcon; resumo: string }
   wizard: { icone: Wand2, resumo: "Estudioso que registra magias no grimório." },
 };
 export const RACA_VISUAL: Record<string, { icone: LucideIcon; resumo: string }> = {
+  dwarf: { icone: Mountain, resumo: "Anão." },
+  elf: { icone: Leaf, resumo: "Elfo." },
+  halfling: { icone: Footprints, resumo: "Halfling." },
+  gnome: { icone: Cog, resumo: "Gnomo." },
   "hill-dwarf": { icone: Mountain, resumo: "Anão robusto e atento." },
   "mountain-dwarf": { icone: Mountain, resumo: "Anão forte, treinado com armaduras." },
   "wood-elf": { icone: Leaf, resumo: "Elfo veloz que se esconde na natureza." },
@@ -33,6 +38,7 @@ export const RACA_VISUAL: Record<string, { icone: LucideIcon; resumo: string }> 
   "rock-gnome": { icone: Cog, resumo: "Pequeno inventor de mente afiada." },
   "half-elf": { icone: Moon, resumo: "Entre dois mundos, hábil e carismático." },
   "half-orc": { icone: Axe, resumo: "Forte e implacável na batalha." },
+  fairy: { icone: Sparkles, resumo: "Pequeno ser do mundo feérico, com asas e magia." },
   tiefling: { icone: Drama, resumo: "Marcado por uma herança infernal." },
 };
 export const iconeDaRaca = (id: string) => RACA_VISUAL[id]?.icone ?? Feather;
@@ -47,5 +53,5 @@ export function numerosDaRaca(id: string): string {
   const raca = (dados.races as unknown as Raca[]).find(r => r.index === (sub?.race.index ?? id));
   if (!raca) return "";
   const bonus = (sub?.substituiAtributos ? [] : [...raca.ability_bonuses, ...(sub?.ability_bonuses ?? [])]).map(b => `+${b.bonus} ${rotuloAtributo(b.ability_score.index)}`);
-  return [sub?.substituiAtributos ? "+1 em dois atributos" : bonus.join(", "), `${((sub?.speed ?? raca.speed) * 0.3).toLocaleString("pt-BR")} m`, raca.size === "Small" ? "Pequeno" : "Médio"].filter(Boolean).join(" · ");
+  return [raca.index === "fairy" ? "bônus à escolha" : sub?.substituiAtributos ? "+1 em dois atributos" : bonus.join(", "), `${((sub?.speed ?? raca.speed) * 0.3).toLocaleString("pt-BR")} m`, raca.size === "Small" ? "Pequeno" : "Médio"].filter(Boolean).join(" · ");
 }

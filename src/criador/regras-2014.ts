@@ -1,5 +1,6 @@
 /** Regras de personagem versionadas; não publica nem altera o catálogo geral. */
 import { textoEditorial } from '../catalogue/editorial';
+import { TRACOS_EXTRA } from './racas-extra';
 import snapshot from './data/character-2014.json';
 import { IDS_DE_TALENTO, TALENTOS_2014 } from './talentos-2014';
 import { ataqueDesarmado, valoresDeClasse, type ValorDeClasse } from './valoresDeClasse';
@@ -159,6 +160,8 @@ export const escolhaDeAtributosRaciais2014 = (raca: string) => raca === 'half-el
   : raca === 'variant-human'
     ? { quantidade: 2, atributos: ['str', 'dex', 'con', 'int', 'wis', 'cha'] as Ability[] }
     : undefined;
+/** Bônus de atributo escolhidos pela raça: cada escolha vale o número indicado. */
+const BONUS_ESCOLHIDOS: [id: string, valor: number][] = [['racial-abilities', 1], ['racial-ability-major', 2]];
 export const spells2014 = [...data.spells].sort(
   (a, b) => a.level - b.level || a.name.localeCompare(b.name, 'pt-BR'),
 );
@@ -184,6 +187,9 @@ export const nomes2014: Record<string, string> = {
   'mountain-dwarf': 'Anão da Montanha',
   'wood-elf': 'Elfo da Floresta',
   drow: 'Drow',
+  fairy: 'Fada',
+  'two-and-one': '+2 em um atributo e +1 em outro',
+  'one-each': '+1 em três atributos',
   'stout-halfling': 'Halfling Robusto',
   'forest-gnome': 'Gnomo da Floresta',
   'variant-human': 'Humano Variante',
@@ -266,6 +272,30 @@ export const races2014 = data.races.flatMap((r) => {
   const base = !sub.length || sub.some((s) => s.mantemBase) ? [{ id: r.index, name: label2014(r.index) }] : [];
   return [...base, ...sub.map((s) => ({ id: s.index, name: label2014(s.index) }))];
 });
+/** Raças como aparecem na grade, cada uma com as sub-raças ou variantes. */
+export const racasBase2014 = data.races.map((r) => ({
+  id: r.index,
+  name: label2014(r.index),
+  opcoes: races2014.filter((o) => o.id === r.index || data.subraces.some((s) => s.index === o.id && s.race.index === r.index))
+    .map((o) => (o.id === 'human' ? { id: o.id, name: 'Humano Padrão' } : o)),
+}));
+export const grupoDaRaca = (raceId: string) => racasBase2014.find((g) => g.opcoes.some((o) => o.id === raceId)) ?? racasBase2014[0];
+/** Resumo da raça escolhida, para o criador. */
+export function detalhesDaRaca2014(d: CharacterDraft) {
+  const { race, sub } = race2014(d);
+  const bonus = d.raceId === 'fairy' ? '+2 e +1, ou +1 em três, à escolha'
+    : [...bonusRaciais(d).map((b) => '+' + b.bonus + ' ' + rotuloAtributo(b.ability_score.index)), ...(escolhaDeAtributosRaciais2014(d.raceId) ? ['+1 em dois à escolha'] : [])].join(', ');
+  const tracos = raceTraits2014(d).map((t) => t.index);
+  const metros = (pes: number) => (pes * 0.3).toLocaleString('pt-BR') + ' m';
+  return {
+    descricao: textoEditorial('racas', d.raceId) ?? textoEditorial('racas', race.index) ?? '',
+    bonus,
+    tamanho: race.size === 'Small' ? 'Pequeno' : 'Médio',
+    deslocamento: metros(sub?.speed ?? race.speed) + (d.raceId === 'fairy' ? '; voo igual, sem armadura média ou pesada' : ''),
+    visao: tracos.includes('superior-darkvision') ? '36 m' : tracos.includes('darkvision') ? '18 m' : '',
+    idiomas: [...race.languages.map((l) => label2014(l.index)), ...(race.index === 'human' || race.language_options || d.raceId === 'high-elf' ? ['mais 1 à escolha'] : [])].join(', '),
+  };
+}
 /** Bônus de atributo que a raça e a sub-raça dão sem escolha. */
 function bonusRaciais(d: CharacterDraft) {
   const { race, sub } = race2014(d);
@@ -277,6 +307,7 @@ export function magiasRaciais2014(d: Pick<CharacterDraft, 'raceId' | 'level'>): 
     tiefling: [['thaumaturgy', 1], ['hellish-rebuke', 3], ['darkness', 5]],
     drow: [['dancing-lights', 1], ['faerie-fire', 3], ['darkness', 5]],
     'forest-gnome': [['minor-illusion', 1]],
+    fairy: [['druidcraft', 1], ['faerie-fire', 3], ['enlarge-reduce', 5]],
   };
   return (tabela[d.raceId] ?? []).filter(([, nivel]) => d.level >= nivel).map(([id]) => id);
 }
@@ -505,6 +536,17 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
       atributosRaciais.atributos,
     );
     add('racial-skills', d.raceId === 'half-elf' ? 'Versatilidade em perícias' : 'Perícia da raça', d.raceId === 'half-elf' ? 2 : 1, 'skill', allSkills);
+  }
+  if (d.raceId === 'fairy') {
+    const todos: Ability[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+    add('racial-ability-mode', 'Bônus de atributo da raça', 1, 'feature', ['two-and-one', 'one-each']);
+    const modo = selected2014(d, 'racial-ability-mode')[0];
+    if (modo === 'two-and-one') {
+      add('racial-ability-major', 'Atributo que recebe +2', 1, 'ability', todos);
+      add('racial-abilities', 'Atributo que recebe +1', 1, 'ability', todos.filter((a) => a !== selected2014(d, 'racial-ability-major')[0]));
+    }
+    if (modo === 'one-each') add('racial-abilities', 'Três atributos diferentes (+1 em cada)', 3, 'ability', todos);
+    add('racial-spell-ability', 'Atributo de conjuração da magia das fadas', 1, 'feature', ['int', 'wis', 'cha']);
   }
   if (d.raceId === 'variant-human') add('racial-feat', 'Talento', 1, 'feature', IDS_DE_TALENTO);
   if (race.index === 'dwarf') add('racial-tool', 'Ferramentas de artesão dos anões', 1, 'proficiency', ['tool:smiths-tools', 'tool:brewers-supplies', 'tool:masons-tools']);
@@ -781,7 +823,7 @@ function grantsForChoice(ch: Choice2014, id: string): Grant[] {
       : ch.kind === 'language'
         ? [{ type: 'language', language: id, source }]
         : ch.kind === 'ability'
-          ? [{ type: 'ability', ability: id as Ability, amount: 1, source }]
+          ? [{ type: 'ability', ability: id as Ability, amount: BONUS_ESCOLHIDOS.find(([c]) => c === ch.id)?.[1] ?? 1, source }]
           : ch.kind === 'spell' || ch.kind === 'expertise'
             ? []
             : [{ type: 'feature', feature: id, source }];
@@ -937,6 +979,9 @@ export function catalog2014(d: CharacterDraft): CharacterCatalog {
     raceGrants.push({ type: 'resource', resource: 'relentless-endurance', uses: 1, source: d.raceId });
   if (d.raceId === 'drow')
     for (const [nivel, resource] of [[3, 'drow-faerie-fire'], [5, 'drow-darkness']] as const)
+      if (d.level >= nivel) raceGrants.push({ type: 'resource', resource, uses: 1, source: d.raceId });
+  if (d.raceId === 'fairy')
+    for (const [nivel, resource] of [[3, 'fairy-faerie-fire'], [5, 'fairy-enlarge']] as const)
       if (d.level >= nivel) raceGrants.push({ type: 'resource', resource, uses: 1, source: d.raceId });
   if (race.index === 'tiefling' && d.level >= 3)
     raceGrants.push({
@@ -1184,7 +1229,7 @@ export function activate2014(d: CharacterDraft): CharacterDraft {
   });
 }
 /** Nome e texto em português de uma característica racial (usados na ficha, no criador e na consulta de raças). */
-export const nomeDoTraco2014 = (index: string) => traitPt[index]?.[0] ?? data.traits.find((x) => x.index === index)?.name ?? index;
+export const nomeDoTraco2014 = (index: string) => traitPt[index]?.[0] ?? TRACOS_EXTRA[index]?.[0] ?? data.traits.find((x) => x.index === index)?.name ?? index;
 export const textoDoTraco2014 = (index: string): string | undefined => textoEditorial('racas', 'traco:' + index) ?? traitPt[index]?.[1];
 export function raceTraits2014(d: CharacterDraft) {
   const { race, sub } = race2014(d);
@@ -1193,7 +1238,7 @@ export function raceTraits2014(d: CharacterDraft) {
     .filter((t): t is (typeof data.traits)[number] => !!t)
     .map((t) => ({
       ...t,
-      name: traitPt[t.index]?.[0] ?? t.name,
+      name: nomeDoTraco2014(t.index),
       desc: textoDoTraco2014(t.index) ? [textoDoTraco2014(t.index)!] : t.desc,
     }));
 }
@@ -1298,9 +1343,10 @@ export function effectiveAbilities2014(d: CharacterDraft) {
       20,
       scores[b.ability_score.index] + b.bonus,
     );
-  for (const id of selected2014(d, 'racial-abilities'))
-    if (id in scores)
-      scores[id as Ability] = Math.min(20, scores[id as Ability] + 1);
+  for (const [escolha, valor] of BONUS_ESCOLHIDOS)
+    for (const id of selected2014(d, escolha))
+      if (id in scores)
+        scores[id as Ability] = Math.min(20, scores[id as Ability] + valor);
   for (const a of niveisParaAtributos(d).flatMap((x) => coreClassAsiAdvancements(x.classId as CoreClass).filter((a) => a.level <= x.level)))
     for (const ch of a.choices ?? [])
       for (const id of selected2014(d, ch.id))
@@ -1497,6 +1543,8 @@ export function statistics2014(d: CharacterDraft) {
     spellDc: cast ? 8 + prof + modifier(sheet.abilities[cast.ability]) : null,
     spellAttack: cast ? prof + modifier(sheet.abilities[cast.ability]) : null,
     speed: feet * 0.3,
+    // voo da fada: igual ao deslocamento, suspenso por armadura média ou pesada
+    flight: d.raceId === 'fairy' ? (armors.some((i) => i.armadura?.categoria !== 'light') ? 0 : feet * 0.3) : undefined,
     ambiguousArmor: armors.length > 1,
     armorWithoutProficiency,
   };
@@ -1775,6 +1823,8 @@ export function resourceLabel2014(id: string) {
     'infernal-darkness': 'Escuridão racial',
     'drow-faerie-fire': 'Fogo das Fadas racial',
     'drow-darkness': 'Escuridão racial',
+    'fairy-faerie-fire': 'Fogo das Fadas racial',
+    'fairy-enlarge': 'Aumentar/Reduzir racial',
     'relentless-endurance': 'Resistência Implacável',
     'arcane-recovery': 'Recuperação Arcana',
     'divine-intervention': 'Intervenção Divina',

@@ -11,7 +11,7 @@ import { entregarNasAtivas, type ChaveMoeda } from "../moedas/moedas";
 import { ABILITY_ORDER, POINT_BUY_BUDGET, POINT_BUY_COSTS, pointBuySpent } from "../rules/ability-generation-2014";
 import type { CharacterDraft, CharacterSheet } from "../rules/character-domain";
 import { publicIdentityCard, type PublicIdentity, type SheetPublicSource } from "../rules/public-identity";
-import { CartoesDeEscolha, Etapas, type EtapaInfo } from "../ui/Etapas";
+import { CartoesDeEscolha, GradeDeEscolha, Etapas, type EtapaInfo } from "../ui/Etapas";
 import { Modal } from "../ui/Modal";
 import { RetratoQuadrado } from "../RetratoCombate";
 import { retratoValido } from "../fichas";
@@ -20,14 +20,16 @@ import { FormularioIdentidade } from "../ficha/FormularioIdentidade";
 import { ListaDeEscolhas } from "./Opcoes2014";
 import { ComecarEquipado, ConsultaDeItem, EscolhasDeEquipamento, LinhaItemInicial } from "./EscolhasEquipamento";
 import { simboloDaOrigem, sincronizarEquipamentoDaClasse, sincronizarOrigem, temEquipamentoDeOutraFonte } from "./equipamentoInicial";
-import { CLASSE_VISUAL, iconeDaClasse, iconeDaRaca, numerosDaRaca, RACA_VISUAL } from "./opcoesVisuais";
+import { CLASSE_VISUAL, iconeDaClasse, iconeDaRaca, RACA_VISUAL } from "./opcoesVisuais";
 import { ferramentasDaCategoria, origem2014, ORIGENS_2014, ROTULO_VEICULO } from "./origens-2014";
 import { equipamentoDaClasseAceito, etapaDaEscolha, pendencias2014, type EtapaId, type Pendencia } from "./pendencias";
 import {
   automaticSpells2014, canonicalItem2014, change2014, choices2014, class2014, classes2014, decide2014, featureDescription2014, hpMode2014, hpRoll2014,
-  label2014, origemEntregue2014, pacoteDaOrigem2014, proficiencyLabel2014, races2014, raceTraits2014, selected2014, shortId, statistics2014,
+  detalhesDaRaca2014, grupoDaRaca, label2014, origemEntregue2014, pacoteDaOrigem2014, proficiencyLabel2014, racasBase2014, raceTraits2014, selected2014, shortId, statistics2014,
 } from "./regras-2014";
 import { rotuloAtributo, rotuloPericia } from "./rotulos";
+import { textoEditorial } from "../catalogue/editorial";
+import { SecaoRecolhivel } from "../ui/SecaoRecolhivel";
 import { TALENTOS_2014 } from "./talentos-2014";
 
 export type Etapa = EtapaId;
@@ -111,15 +113,36 @@ function EtapaRaca({ draft, onChange }: PropsAssistente) {
     try { onChange(change2014(escolhido(draft, "raca"), { raceId, decisions: draft.decisions.filter(c => etapaDaEscolha(c.id) !== "raca" && !/^background-replacement-/.test(c.id)) })); setErro(""); }
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível trocar a raça."); }
   };
+  const escolheu = !falta(draft, "raca");
+  const grupo = grupoDaRaca(draft.raceId), numeros = escolheu ? detalhesDaRaca2014(draft) : null;
+  const talento = TALENTOS_2014[selected2014(draft, "racial-feat")[0]];
   return <>
-    <Titulo ajuda="A raça define bônus de atributo, deslocamento e traços.">Raça</Titulo>
+    <Titulo>Raça</Titulo>
     {erro && <p role="alert" className="notice err">{erro}</p>}
-    <CartoesDeEscolha rotulo="Raça" valor={falta(draft, "raca") ? "" : draft.raceId} onEscolher={trocar} opcoes={races2014.map(r => { const Icone = iconeDaRaca(r.id); return { id: r.id, nome: r.name, resumo: RACA_VISUAL[r.id]?.resumo ?? "", selo: numerosDaRaca(r.id), icone: <Icone size={20}/> }; })}/>
-    {!falta(draft, "raca") && <section className="etapa-detalhes" aria-label={`Detalhes: ${label2014(draft.raceId)}`}>
-      <Escolhas draft={draft} onChange={onChange} etapa="raca"/>
-      {TALENTOS_2014[selected2014(draft, "racial-feat")[0]] && <p className="muted">{TALENTOS_2014[selected2014(draft, "racial-feat")[0]][1]} Aumentos de atributo e outras escolhas do talento são anotados por você.</p>}
-      <div className="etapa-tracos">{raceTraits2014(draft).map(t => <details key={t.index}><summary>{t.name}</summary><p className="ficha-texto">{t.desc.join("\n\n")}</p></details>)}</div>
-    </section>}
+    <div className="escolha-lado">
+      <div>
+        <GradeDeEscolha rotulo="Raça" valor={escolheu ? grupo.id : ""} onEscolher={id => { const g = racasBase2014.find(r => r.id === id)!; trocar(g.id === grupo.id ? draft.raceId : g.opcoes[0].id); }}
+          opcoes={racasBase2014.map(r => { const Icone = iconeDaRaca(r.id); return { id: r.id, nome: r.name, icone: <Icone size={20}/> }; })}/>
+        {escolheu && grupo.opcoes.length > 1 && <>
+          <p className="escolha-divisor">{grupo.id === "human" ? "Variante" : "Sub-raça"}</p>
+          <GradeDeEscolha variantes rotulo={grupo.id === "human" ? "Variante" : "Sub-raça"} valor={draft.raceId} onEscolher={trocar} opcoes={grupo.opcoes.map(o => ({ id: o.id, nome: o.name }))}/>
+        </>}
+      </div>
+      {numeros && <section className="etapa-detalhes" aria-label={`Detalhes: ${label2014(draft.raceId)}`}>
+        <h3>{label2014(draft.raceId)}</h3>
+        <p className="muted">{numeros.descricao || RACA_VISUAL[draft.raceId]?.resumo}</p>
+        <dl className="classe-resumo">
+          <dt>Atributos</dt><dd>{numeros.bonus}</dd>
+          <dt>Tamanho</dt><dd>{numeros.tamanho}</dd>
+          <dt>Deslocamento</dt><dd>{numeros.deslocamento}</dd>
+          {numeros.visao && <><dt>Visão no escuro</dt><dd>{numeros.visao}</dd></>}
+          <dt>Idiomas</dt><dd>{numeros.idiomas}</dd>
+        </dl>
+        <Escolhas draft={draft} onChange={onChange} etapa="raca"/>
+        {talento && <p className="muted">{talento[1]} Aumentos de atributo e outras escolhas do talento são anotados por você.</p>}
+        <div className="etapa-tracos">{raceTraits2014(draft).map(t => <SecaoRecolhivel key={draft.raceId + t.index} titulo={t.name}><p className="ficha-texto">{t.desc.join("\n\n")}</p></SecaoRecolhivel>)}</div>
+      </section>}
+    </div>
   </>;
 }
 
@@ -139,27 +162,43 @@ function EtapaClasse(p: PropsAssistente) {
   const trocar = (id: string) => { if (id === draft.classId) { onChange(escolhido(draft, "classe")); return; } if (temEscolhas && !falta(draft, "classe")) setPedido(id); else aplicar(id); };
   const dado = class2014(draft).data.hitDie;
   return <>
-    <Titulo ajuda="A classe define dado de vida, proficiências e habilidades.">{p.modo === "editar" ? "Classe e nível" : "Classe"}</Titulo>
+    <Titulo>{p.modo === "editar" ? "Classe e nível" : "Classe"}</Titulo>
     {erro && <p role="alert" className="notice err">{erro}</p>}
-    <CartoesDeEscolha rotulo="Classe" valor={falta(draft, "classe") ? "" : draft.classId} onEscolher={trocar} opcoes={classes2014.map(c => { const id = shortId(c.id), Icone = iconeDaClasse(id), d = c as unknown as { data: { hitDie: number } }; return { id, nome: label2014(c.id), resumo: CLASSE_VISUAL[id]?.resumo ?? "", selo: `Dado de vida d${d.data.hitDie}`, icone: <Icone size={20}/> }; })}/>
     {pedido && <Modal titulo={`Trocar para ${label2014(pedido)}?`} onFechar={() => setPedido(null)} sistema="sistema-dnd"
       acoes={<><button type="button" className="btn-secondary" data-foco onClick={() => setPedido(null)}>Cancelar troca de classe</button><button type="button" className="btn-primary" onClick={() => aplicar(pedido)}>Confirmar troca de classe</button></>}>
       <p>As escolhas de {label2014(draft.classId)}, os recursos e as rolagens de PV são reiniciados. Nome, atributos, raça, origem e inventário continuam.</p>
     </Modal>}
-    {!falta(draft, "classe") && <section className="etapa-detalhes" aria-label={`Detalhes: ${label2014(draft.classId)}`}>
-      <div className="etapa-nivel">
-        <label>Nível<select aria-label="Nível" value={draft.level} onChange={e => p.onNivel(Number(e.target.value))}>{Array.from({ length: 20 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}</select></label>
-        <label>PV a cada nível<select aria-label="Ganho de PV por nível" value={draft.hpRolls ? "rolled" : "fixed"} onChange={e => onChange(hpMode2014(draft, e.target.value === "rolled"))}><option value="fixed">Valor fixo (média do d{dado})</option><option value="rolled">Rolagens informadas</option></select></label>
-        <p className="muted">PV máximo: <strong>{sheet.maxHp}</strong></p>
+    <div className="escolha-lado">
+      <div>
+        <GradeDeEscolha rotulo="Classe" valor={falta(draft, "classe") ? "" : draft.classId} onEscolher={trocar} opcoes={classes2014.map(c => { const id = shortId(c.id), Icone = iconeDaClasse(id); return { id, nome: label2014(c.id), icone: <Icone size={20}/> }; })}/>
       </div>
-      {draft.hpRolls && <RolagensDePV draft={draft} onChange={onChange}/>}
-      <dl className="classe-resumo"><dt>Salvaguardas</dt><dd>{proficienciasDaClasse(draft, true)}</dd><dt>Proficiências</dt><dd>{proficienciasDaClasse(draft, false)}</dd></dl>
-      <Escolhas draft={draft} onChange={onChange} etapa="classe"/>
-      {sheet.features.some(id => featureDescription2014(id)) && <details><summary>Características da classe até o nível {draft.level}</summary>{sheet.features.filter(id => featureDescription2014(id)).map(id => <details key={id}><summary>{label2014(id)}</summary><p className="ficha-texto">{featureDescription2014(id)}</p></details>)}</details>}
-      {automaticSpells2014(draft).length > 0 && <p className="muted">Magias concedidas pela raça ou subclasse (não contam no preparo): {automaticSpells2014(draft).map(m => m.name).join(", ")}.</p>}
-    </section>}
+      {!falta(draft, "classe") && <section className="etapa-detalhes" aria-label={`Detalhes: ${label2014(draft.classId)}`}>
+        <h3>{label2014(draft.classId)}</h3>
+        <p className="muted">{textoEditorial("classes", class2014(draft).id) || CLASSE_VISUAL[draft.classId]?.resumo}</p>
+        <div className="etapa-nivel">
+          <label>Nível<select aria-label="Nível" value={draft.level} onChange={e => p.onNivel(Number(e.target.value))}>{Array.from({ length: 20 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+          <label>PV a cada nível<select aria-label="Ganho de PV por nível" value={draft.hpRolls ? "rolled" : "fixed"} onChange={e => onChange(hpMode2014(draft, e.target.value === "rolled"))}><option value="fixed">Valor fixo (média do d{dado})</option><option value="rolled">Rolagens informadas</option></select></label>
+          <p className="muted">PV máximo: <strong>{sheet.maxHp}</strong></p>
+        </div>
+        {draft.hpRolls && <RolagensDePV draft={draft} onChange={onChange}/>}
+        <dl className="classe-resumo">
+          <dt>Dado de vida</dt><dd>d{dado}</dd>
+          <dt>Salvaguardas</dt><dd>{proficienciasDaClasse(draft, true)}</dd>
+          <dt>Proficiências</dt><dd>{proficienciasDaClasse(draft, false)}</dd>
+          <dt>Conjuração</dt><dd>{conjuracaoDaClasse(draft)}</dd>
+          <dt>Equipamento</dt><dd>escolhido na etapa Equipamentos iniciais</dd>
+        </dl>
+        <Escolhas draft={draft} onChange={onChange} etapa="classe"/>
+        {sheet.features.some(id => featureDescription2014(id)) && <>
+          <p className="escolha-divisor">Características até o nível {draft.level}</p>
+          <div className="etapa-tracos">{sheet.features.filter(id => featureDescription2014(id)).map(id => <SecaoRecolhivel key={draft.classId + id} titulo={label2014(id)}><p className="ficha-texto">{featureDescription2014(id)}</p></SecaoRecolhivel>)}</div>
+        </>}
+        {automaticSpells2014(draft).length > 0 && <p className="muted">Magias concedidas pela raça ou subclasse (não contam no preparo): {automaticSpells2014(draft).map(m => m.name).join(", ")}.</p>}
+      </section>}
+    </div>
   </>;
 }
+const conjuracaoDaClasse = (d: CharacterDraft) => { const s = class2014(d).data.spellcasting; return s ? `${rotuloAtributo(s.ability)}, a partir do nível ${s.startsAtLevel}` : "não conjura"; };
 const proficienciasDaClasse = (d: CharacterDraft, salvaguardas: boolean) => class2014(d).effects.flatMap(e => e.type === "proficiency" && (e.category === "save") === salvaguardas ? [proficiencyLabel2014(`${e.category}: ${e.target}`).replace(/^Resistência: /, "")] : []).join(", ") || "nenhuma";
 
 export function RolagensDePV({ draft, onChange, niveis }: { draft: CharacterDraft; onChange: (d: CharacterDraft) => void; niveis?: number[] }) {

@@ -165,7 +165,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
         <IndicadorPV atual={Math.min(draft.currentHp, pvMax)} maximo={pvMax} temporarios={draft.temporaryHp} morto={estado.exaustao >= 6}/>
         <Indicador tipo="iniciativa" rotulo="Iniciativa" valor={sinal(stats.initiative + temp("initiative"))} extra={<>{extra("initiative")}{estado.exaustao >= 1 && <abbr className="ficha-desv" title="desvantagem">D</abbr>}</>}/>
         <Indicador tipo="percepcao" rotulo="Percepção passiva" valor={stats.passivePerception + temp("passivePerception")} extra={extra("passivePerception")}/>
-        <Indicador tipo="deslocamento" rotulo="Deslocamento" valor={metros(deslocamentoComExaustao(Math.max(0, stats.speed + temp("speed")), estado.exaustao))} extra={extra("speed")}/>
+        <Indicador tipo="deslocamento" rotulo="Deslocamento" valor={metros(deslocamentoComExaustao(Math.max(0, stats.speed + temp("speed")), estado.exaustao))} extra={<>{stats.flight !== undefined && <small>{stats.flight ? `voo ${metros(deslocamentoComExaustao(Math.max(0, stats.flight + temp("speed")), estado.exaustao))}` : "sem voo com essa armadura"}</small>}{extra("speed")}</>}/>
         <Indicador tipo="proficiencia" rotulo="Proficiência" valor={sinal(stats.prof)}/>
       </div>
       <div className="ficha-painel-jogo">

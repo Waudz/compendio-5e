@@ -13,6 +13,7 @@ export const espacosDaFicha = (sheet: CharacterSheet): Espaco[] => Object.keys(s
 
 const RACIAL: Record<string, string> = { "hellish-rebuke": "infernal-rebuke", darkness: "infernal-darkness" };
 const DROW: Record<string, string> = { "faerie-fire": "drow-faerie-fire", darkness: "drow-darkness" };
+const FADA: Record<string, string> = { "faerie-fire": "fairy-faerie-fire", "enlarge-reduce": "fairy-enlarge" };
 const COM_RITUAL = new Set(["bard", "cleric", "druid", "wizard"]);
 export const pedeConcentracao = (item: MagiaDaFicha) => /concentra/i.test(dadosDaMagia(item.magia).duracao ?? "");
 
@@ -20,7 +21,7 @@ export const pedeConcentracao = (item: MagiaDaFicha) => /concentra/i.test(dadosD
 export function formasDeConjurar(draft: CharacterDraft, sheet: CharacterSheet, item: MagiaDaFicha): Forma[] {
   const { magia } = item, formas: Forma[] = [], resta = (id: string) => (sheet.resources[id]?.remaining ?? 0) > 0;
   if (magia.level === 0) return [{ id: "truque", rotulo: "Truque", circulo: 0, disponivel: true }];
-  const racial = draft.raceId === "drow" ? DROW[magia.id] : RACIAL[magia.id];
+  const racial = draft.raceId === "drow" ? DROW[magia.id] : draft.raceId === "fairy" ? FADA[magia.id] : RACIAL[magia.id];
   if (item.origem.includes("raça") && racial && sheet.resources[racial]) formas.push({ id: racial, rotulo: "Uso racial", recurso: racial, circulo: magia.level, disponivel: resta(racial) });
   if (item.concedida) formas.push({ id: "concessao", rotulo: "Pela concessão (sem espaço)", circulo: magia.level, disponivel: true });
   for (const e of espacosDaFicha(sheet).filter(e => e.circulo >= magia.level)) formas.push({ id: e.id, rotulo: `${e.circulo}º círculo${e.pacto ? " (pacto)" : ""}`, recurso: e.id, circulo: e.circulo, disponivel: resta(e.id) });

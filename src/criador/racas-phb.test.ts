@@ -9,7 +9,7 @@ const bonus = (raceId: string) => Object.fromEntries(Object.entries(effectiveAbi
 
 describe("raças do Livro do Jogador de 2014", () => {
   it("cobre todas as raças e sub-raças", () => {
-    expect(races2014.map(r => r.id).sort()).toEqual(["dragonborn", "drow", "forest-gnome", "half-elf", "half-orc", "high-elf", "hill-dwarf", "human", "lightfoot-halfling", "mountain-dwarf", "rock-gnome", "stout-halfling", "tiefling", "variant-human", "wood-elf"]);
+    expect(races2014.map(r => r.id).sort()).toEqual(["dragonborn", "drow", "fairy", "forest-gnome", "half-elf", "half-orc", "high-elf", "hill-dwarf", "human", "lightfoot-halfling", "mountain-dwarf", "rock-gnome", "stout-halfling", "tiefling", "variant-human", "wood-elf"]);
   });
   it("aplica os bônus de atributo", () => {
     expect(bonus("hill-dwarf")).toEqual({ con: 2, wis: 1 });
@@ -67,5 +67,23 @@ describe("raças do Livro do Jogador de 2014", () => {
     expect(Object.keys(sheet2014(base("half-orc")).resources)).toContain("relentless-endurance");
     expect(Object.keys(sheet2014(base("tiefling", 5)).resources)).toEqual(expect.arrayContaining(["infernal-rebuke", "infernal-darkness"]));
     expect(catalog2014(base("half-orc")).races["half-orc"]).toBeTruthy();
+  });
+});
+
+describe("Fada", () => {
+  const com = (extra: [string, string[]][], level = 1) => ({ ...base("fairy", level), decisions: extra.map(([id, optionIds]) => ({ id, optionIds })) }) as CharacterDraft;
+  it("distribui +2/+1 ou +1 em três", () => {
+    const a = effectiveAbilities2014(com([["racial-ability-mode", ["two-and-one"]], ["racial-ability-major", ["dex"]], ["racial-abilities", ["wis"]]]));
+    expect([a.dex, a.wis, a.str]).toEqual([12, 11, 10]);
+    const b = effectiveAbilities2014(com([["racial-ability-mode", ["one-each"]], ["racial-abilities", ["dex", "wis", "cha"]]]));
+    expect([b.dex, b.wis, b.cha]).toEqual([11, 11, 11]);
+    expect(sheet2014(com([["racial-ability-mode", ["two-and-one"]], ["racial-ability-major", ["dex"]], ["racial-abilities", ["wis"]]])).abilities.dex).toBe(12);
+  });
+  it("concede magias e usos por nível, voo e tamanho pequeno", () => {
+    expect(magiasRaciais2014(base("fairy"))).toEqual(["druidcraft"]);
+    expect(magiasRaciais2014(base("fairy", 5))).toEqual(["druidcraft", "faerie-fire", "enlarge-reduce"]);
+    expect(Object.keys(sheet2014(base("fairy", 5)).resources)).toEqual(expect.arrayContaining(["fairy-faerie-fire", "fairy-enlarge"]));
+    expect(statistics2014(base("fairy")).flight).toBeCloseTo(9);
+    expect(raceTraits2014(base("fairy")).map(t => t.name)).toEqual(["Criatura feérica", "Voo", "Magia das fadas"]);
   });
 });
