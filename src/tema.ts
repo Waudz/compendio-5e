@@ -10,6 +10,8 @@ const consulta = () => (typeof window.matchMedia === "function" ? window.matchMe
 export function aplicarTema(tema: Tema = lerTema()) {
   const claro = tema === "claro" || (tema === "sistema" && !!consulta()?.matches);
   document.documentElement.dataset.tema = claro ? "claro" : "escuro";
+  // barra de status e área dos gestos do aparelho na mesma cor das barras do app (a `--panel` de cada tema)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", claro ? "#FFFFFF" : "#202C39");
 }
 export function salvarTema(tema: Tema) {
   try { localStorage.setItem(CHAVE_TEMA, tema); } catch { /* vale só nesta sessão */ }
