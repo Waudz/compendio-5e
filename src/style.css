@@ -1091,6 +1091,9 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
   /* o cabeçalho fixo da Iniciativa continua colado ao topo visível */
   .mobile-simple .iniciativa .ini-turnos-topo{transition:top .22s ease}
   .chrome-hidden .mobile-simple .iniciativa .ini-turnos-topo{top:-74px}
+  /* abas das fichas: continuam coladas ao topo visível quando o cabeçalho principal recolhe (compensa o respiro de 52px) */
+  .mobile-simple .ficha-jogo .ficha-subnav{transition:top .22s ease}
+  .chrome-hidden .mobile-simple .ficha-jogo .ficha-subnav{top:-52px}
 }
 @media(max-width:700px) and (prefers-reduced-motion:reduce){.mobile-simple .mobile-screen,.mobile-simple .iniciativa .ini-turnos-topo{transition:none}}
 
