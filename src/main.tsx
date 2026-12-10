@@ -9,6 +9,9 @@ import "./style.css";
 import { preCarregarEditor } from "./EditorLazy";
 import { iniciarTema } from "./tema";
 import { registrarPwa } from "./pwa";
+import { manterAbasNoTopo } from "./ui/abasFixas";
+
+manterAbasNoTopo();
 
 iniciarTema();
 registrarPwa();

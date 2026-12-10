@@ -402,15 +402,16 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 /* abas da ficha: acompanham a rolagem do mesmo jeito em personagens, NPCs e criaturas */
 .ficha-jogo .ficha-subnav { position: sticky; top: 0; z-index: 4; background: var(--bg); padding-block: 4px; }
 .carta-janela .ficha-jogo .ficha-subnav { top: 42px; background: var(--panel); }
+/* quem rola decide onde as abas grudam: no computador é a própria ficha (desconta o recuo); no celular, na janela e na consulta, o contêiner */
+@media (min-width: 701px) { .content.ficha-jogo .ficha-subnav { top: calc(-1 * var(--recuo)); } }
+.carta-janela .content.ficha-jogo .ficha-subnav { top: 42px; }
+.modal-corpo .content.ficha-jogo .ficha-subnav, .modal-corpo .ficha-jogo .ficha-subnav { top: 0; }
+.ficha-recipiente .ficha-subnav, .local-conteudo .ficha-subnav, .carta .ficha-subnav { position: sticky; top: 0; z-index: 4; background: var(--bg); }
+.carta-janela .carta .ficha-subnav { top: 42px; }
 .arm-conteudo.ficha.ficha-jogo, .inventario-npc.ficha.ficha-jogo { padding: 0; }
 .favoritos-ordem { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .favoritos-ordem li { display: flex; align-items: center; gap: 6px; }
 .favoritos-ordem li span { flex: 1; min-width: 0; }
-/* A faixa de abas encosta no topo visível: o sticky descontava o recuo do contêiner e deixava uma fresta com conteúdo passando. */
-.content.ficha-jogo .ficha-subnav { top: calc(-1 * var(--recuo)); }
-.mobile .content.ficha-jogo .ficha-subnav { top: -16px; }
-.mobile.has-groups .content.ficha-jogo .ficha-subnav { top: -22px; }
-.mobile-simple :is(.mobile-screen, .mobile-conteudo) > .content.ficha-jogo .ficha-subnav { top: -12px; }
 /* Cabeçalho compacto no celular. */
 @media (max-width: 700px) {
   .ficha-cabecalho .ficha-retrato .retrato-q, .ficha-cabecalho .ficha-retrato-caixa .retrato-q { width: 76px !important; height: 76px !important; }
@@ -418,10 +419,8 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 }
 /* Na "Ficha" do jogador a barra já fica abaixo do cabeçalho: a ficha não repete o recuo dele. */
 .mobile .minha-ficha > .content, .mobile.has-groups .minha-ficha > .content { padding-top: 8px; }
-.mobile .minha-ficha > .content.ficha-jogo .ficha-subnav, .mobile.has-groups .minha-ficha > .content.ficha-jogo .ficha-subnav { top: -8px; }
 /* No celular quem rola é a tela, não a ficha embutida: um overflow intermediário impedia a faixa de abas de fixar. */
 .mobile-simple .minha-ficha > .content { height: auto; min-height: 0; overflow: visible; padding-bottom: 20px; }
-.mobile-simple .minha-ficha > .content.ficha-jogo .ficha-subnav { top: 0 !important; }
 .mag-cabeca h2 { white-space: nowrap; }
 .mag-manual summary { cursor: pointer; font-size: 12px; color: var(--text-2); }
 .mag-manual select { margin-top: 6px; }
@@ -431,11 +430,6 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .mag-espacos { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
 .mag-espacos h3 { margin: 0 0 2px; font-size: 14px; }
 .mag-espaco { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
-/* Com o cabeçalho do app recolhido, a tela passa a ter recuo de 52px no topo: sem descontá-lo, o conteúdo passava acima das abas. */
-.chrome-hidden .mobile-simple .minha-ficha > .content.ficha-jogo .ficha-subnav { top: -52px !important; }
-.chrome-hidden .mobile-simple :is(.mobile-screen, .mobile-conteudo) > .content.ficha-jogo .ficha-subnav { top: -64px; }
-@media (max-width: 700px) { .mobile-simple .content.ficha-jogo .ficha-subnav { transition: top .22s ease; } }
-
 .ficha-estados { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; min-width: 0; }
 .ficha-estados .condicoes { display: contents; }
 .ficha-estados .ficha-etiqueta { max-width: 100%; overflow-wrap: anywhere; }
@@ -452,3 +446,6 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .ficha.ficha-jogo .ficha-acoes .menu-acoes-gatilho { width: 30px; margin: 0; padding: 0; }
 /* a janela de uma instância ou de um recipiente aberto fora da ficha de personagem usa os mesmos cartões */
 .sistema-dnd .ficha-jogo { color: var(--text); }
+
+/* a faixa de abas grudada encosta exatamente no topo da ficha */
+@media (min-width: 701px) { .content.ficha.ficha-jogo { padding-top: var(--recuo) !important; } }

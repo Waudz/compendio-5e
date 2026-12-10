@@ -19,14 +19,15 @@ async function arrastar(page: Page, dx: number) {
 }
 
 test('ficha de jogo: quatro abas, inventário na CA, sem estouro horizontal e com nomes acessíveis', async ({ page }, info) => {
+  test.setTimeout(75000);
   await abrirFichaDeJogo(page);
-  const aligned=async()=>{
+  const aligned=()=>expect(async()=>{   // a tela entra deslizando: mede quando assentar
     const header=await page.getByRole('region',{name:'Resumo do personagem'}).boundingBox();
     for(const locator of [abas(page),page.locator('.ficha-conteudo')]){
       const box=await locator.boundingBox();expect(box).not.toBeNull();
       expect(Math.abs(box!.x-header!.x)).toBeLessThan(2);expect(Math.abs(box!.width-header!.width)).toBeLessThan(2);
     }
-  };
+  }).toPass({timeout:5000});
   await aligned();
   await expect(abas(page).getByRole('button')).toHaveText(['Ficha', 'Habilidades', 'Inventário', 'Identidade']);
   const topo = page.getByRole('region', { name: 'Resumo do personagem' });

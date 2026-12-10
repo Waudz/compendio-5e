@@ -43,6 +43,8 @@ export function useChromeHidden(enabled: boolean): boolean {
       if (el?.classList.contains("mobile-screen") && el.scrollHeight <= el.clientHeight + 1) { setHidden(false); return; }   // o conteúdo encolheu: sem rolagem, não haveria como trazer as barras de volta
       if (!el || el.scrollHeight <= el.clientHeight + 1) return; // ignora faixas só horizontais
       if (interactionActive()) { setHidden(false); return; }
+      // numa ficha a navegação de cima e a de baixo ficam paradas: quem se move é o cabeçalho da própria ficha
+      if ([...el.querySelectorAll(".ficha-subnav:not(.mobile-abas-combate)")].some(n => n.getClientRects().length)) { setHidden(false); return; }
       const altura = el.clientHeight, top = posicaoUtil(el.scrollTop, el.scrollHeight, altura);
       const prev = state.get(el) ?? { hidden: false, last: top, altura };
       const next = passoDeRolagem(prev, top, altura, Math.max(0, el.scrollHeight - altura));
