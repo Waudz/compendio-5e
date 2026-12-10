@@ -567,3 +567,5 @@ Migrações `0047`–`0050` aplicadas (confirmado pelo William). Conferido sem a
 - O aviso mostra o nome do item (lido do histórico da ficha) e abre no Inventário; recebidos nas últimas 24 h levam a marca "Novo".
 - Corrigidos: caixa de seleção abaixo do nome e menu de ações fora da tela entre 480 e 700 px.
 - Início da campanha com um carregamento só.
+- O aviso rola até o item recebido; o selo "Novo" fica no canto do cartão, sem mudar a altura, e o aviso usa só o nome que o jogador conhece.
+- Cabeçalho das consultas em tela estreita: nome ao lado do retrato (valia para todas as entidades).

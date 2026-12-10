@@ -14,16 +14,15 @@ const capitalizar = (t: string) => t.charAt(0).toLocaleUpperCase('pt-BR') + t.sl
 export function CartaoDoExemplar({ item, nome, novo, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao }: {
   item: ItemDoInventario; nome: string; imagem: ReactNode; /** Tipo, quando o exemplar é um documento. */ documento?: string;
   acaoRapida?: ReactNode; acoes: AcaoDeMenu[]; onAbrir: () => void; extra?: ReactNode;
-  /** Recebido há pouco. */ novo?: boolean;
+  /** Recebido há pouco; "recente" é o último, para onde o aviso rola. */ novo?: "recente" | "sim";
   /** Seleção múltipla (movimentações): a caixa fica no canto e não interfere no clique que abre os detalhes. */ selecao?: { marcado: boolean; onAlternar: () => void };
 }) {
   const def = srdItem(item.itemId), peso = pesoDoExemplar(item), efeito = documento ? null : efeitoDoExemplar(item), oculto = naoIdentificado(item);
   const duasMaos = documento ? undefined : dadosDaArma(idDasRegras(item))?.duasMaos;
   return <LinhaDeInventario nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped}
-    selecao={selecao} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}</>}>
+    selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
         {efeito && <p className="item-efeito">{efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}{duasMaos && <span className="item-duas-maos"> ({duasMaos} com duas mãos)</span>}</p>}
-        {novo && <p className="item-estado item-novo">Novo</p>}
         {oculto && <p className="item-estado">Não identificado</p>}
         {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
         {item.equipped && !acaoRapida && <p className="item-estado">Equipado</p>}
@@ -34,14 +33,15 @@ export function CartaoDoExemplar({ item, nome, novo, imagem, documento, acaoRapi
   </LinhaDeInventario>;
 }
 
-export function LinhaDeInventario({ nome, imagem, onAbrir, equipamento, selecao, acoes = [], controles, children }: {
+export function LinhaDeInventario({ nome, imagem, onAbrir, equipamento, novo, selecao, acoes = [], controles, children }: {
   nome: string; imagem: ReactNode; onAbrir?: () => void; equipamento?: boolean;
-  selecao?: { marcado: boolean; onAlternar: () => void }; acoes?: AcaoDeMenu[];
+  novo?: "recente" | "sim"; selecao?: { marcado: boolean; onAlternar: () => void }; acoes?: AcaoDeMenu[];
   controles?: ReactNode; children: ReactNode;
 }) {
   const identidade = <>{imagem}<span className="item-nome">{nome}</span></>;
   return <li className={'item-cartao' + (equipamento ? ' equipado' : '') + (selecao ? ' com-selecao' : '') + (selecao?.marcado ? ' selecionado' : '')}
-    aria-label={nome} onClickCapture={alternarPeloCartao(selecao?.onAlternar)}>
+    data-novo={novo} aria-label={nome} onClickCapture={alternarPeloCartao(selecao?.onAlternar)}>
+    {novo && <span className="selo-novo">Novo</span>}
     {selecao && <MarcaDeSelecao marcado={selecao.marcado} onAlternar={selecao.onAlternar} rotulo={`Selecionar ${nome}`}/>}
     {onAbrir ? <button type="button" className="item-abrir" aria-label={`Detalhes de ${nome}`} onClick={onAbrir}>{identidade}</button>
       : <div className="item-abrir">{identidade}</div>}

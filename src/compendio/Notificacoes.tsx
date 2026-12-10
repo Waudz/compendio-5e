@@ -1,3 +1,4 @@
+import {useVersaoCatalogo} from '../catalogue/campanha';
 import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import {Bell} from 'lucide-react';
 import {useFichas} from '../RegistrosContext';
@@ -48,17 +49,17 @@ const ROTULO_DA_CATEGORIA:Record<string,string>={monster:'Bestiário',npc:'Perso
 const TEXTO_AVISO:Record<AvisoPersonagem['kind'],string>={'renuncia':'O jogador deixou o personagem. Decida o destino','oferta':'Transferência para você aguardando resposta','item-recebido':'Item novo no inventário','oferta-aceita':'Transferência aceita','oferta-recusada':'Transferência recusada'};
 /** O aviso não leva o nome do item: com o painel aberto, ele sai do histórico da própria ficha. */
 function useNomesRecebidos(avisos:{id:number;characterId:string;kind:string;createdAt:string}[],aberto:boolean){
- const fichas=useFichas(),[nomes,setNomes]=useState<Record<number,string>>({});
+ const fichas=useFichas(),[drafts,setDrafts]=useState<Map<string,Parameters<typeof nomesRecebidos>[0]>>(new Map());
+ useVersaoCatalogo();   // o nome aparente de um item não identificado vem do catálogo da campanha, que pode chegar depois
  const itens=avisos.filter(a=>a.kind==='item-recebido'),chave=itens.map(a=>a.id).join();
  useEffect(()=>{
   if(!aberto||!fichas||!chave)return;let vivo=true;
   void Promise.all([...new Set(itens.map(a=>a.characterId))].map(async id=>[id,await fichas.carregar(id)] as const)).then(lidas=>{
-   if(!vivo)return;const draft=new Map(lidas.map(([id,r])=>[id,r.ok?r.data?.ficha.draft:undefined]));
-   setNomes(Object.fromEntries(itens.flatMap(a=>{const d=draft.get(a.characterId),n=d?nomesRecebidos(d,a.createdAt).join(', '):'';return n?[[a.id,n]]:[];})));
+   if(vivo)setDrafts(new Map(lidas.flatMap(([id,r])=>r.ok&&r.data?[[id,r.data.ficha.draft]]:[])));
   },()=>{});
   return()=>{vivo=false;};
  },[aberto,fichas,chave]);
- return nomes;
+ return Object.fromEntries(itens.flatMap(a=>{const d=drafts.get(a.characterId),n=d?nomesRecebidos(d,a.createdAt).join(', '):'';return n?[[a.id,n]]:[];})) as Record<number,string>;
 }
 export function SinoNotificacoes({onOpenContent}:{onOpenContent:(s:TabSpec)=>void}){
  const previa=useModoJogador().ativa;

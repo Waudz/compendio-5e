@@ -4,12 +4,12 @@ import type { CharacterDraft } from "../rules/character-domain";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { lerEstadoJogo } from "./estadoJogo";
 
-const recebimentos = (draft: CharacterDraft) => lerEstadoJogo(draft).historico.filter(m => m.itemId && m.texto.startsWith("Recebeu"));
+const recebimentos = (draft: CharacterDraft) => lerEstadoJogo(draft).historico.filter(m => m.itemId && /^(Recebeu|Comprou) \d+× \{item\}/.test(m.texto));   // cura e moedas também dizem "Recebeu"
 
 /** Nomes (os aparentes, se o item for oculto) recebidos a partir do aviso; uma entrega com várias linhas gera um aviso só. */
 export function nomesRecebidos(draft: CharacterDraft, avisoEm: string): string[] {
   const t = Date.parse(avisoEm);
-  const nomes = recebimentos(draft).filter(m => { const d = Date.parse(m.em) - t; return d >= -5000 && d <= 125000; }).map(m => srdItem(m.itemId!)?.nome ?? "item");
+  const nomes = recebimentos(draft).filter(m => { const d = Date.parse(m.em) - t; return d >= -5000 && d <= 125000; }).flatMap(m => srdItem(m.itemId!)?.nome ?? []);   // sem nome conhecido, nada: nunca o identificador
   return [...new Set(nomes)].reverse();
 }
 
@@ -25,12 +25,19 @@ export function exemplaresNovos(draft: CharacterDraft, inventario: readonly { id
 }
 
 export const EVENTO_ABA_DA_FICHA = "compendio:aba-da-ficha";
+let pedido = 0;
+/** Um toque no aviso rola até o item; o pedido vale por pouco tempo (a ficha pode ainda estar carregando). */
+export const rolagemPedida = () => Date.now() - pedido < 15_000;
+export const rolagemFeita = () => { pedido = 0; };
+
 /** A ficha lembra a aba nesta sessão: grava antes de abrir e avisa a que já estiver aberta. */
 export function pedirInventario(memoria: string): void {
   const chave = `compendio5e:ficha:${memoria}`;
   try {
     const antes = JSON.parse(sessionStorage.getItem(chave) ?? "null") as object | null;
-    sessionStorage.setItem(chave, JSON.stringify({ rolagem: {}, ...antes, aba: "inventario" }));
+    // filtro limpo e sem a rolagem antiga, para o item recebido poder aparecer
+    sessionStorage.setItem(chave, JSON.stringify({ ...antes, rolagem: {}, filtro: "todos", aba: "inventario" }));
   } catch { /* sem armazenamento: só o evento */ }
+  pedido = Date.now();
   window.dispatchEvent(new CustomEvent(EVENTO_ABA_DA_FICHA, { detail: chave }));
 }

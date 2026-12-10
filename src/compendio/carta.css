@@ -33,9 +33,12 @@
 /* estreito: as ações continuam no canto superior direito, ao lado do retrato, sem uma linha extra */
 @container (max-width: 520px) {
   .carta-cabecalho .ficha-identidade { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 10px; row-gap: 4px; }
-  .carta-cabecalho .ficha-identidade > .carta-imagem { grid-column: 1; grid-row: 1 / span 2; }
+  .carta-cabecalho .ficha-identidade > .ficha-retrato-caixa { grid-column: 1; grid-row: 1 / span 2; }
+  .carta-cabecalho .ficha-retrato-caixa:empty { display: none; }
   .carta-cabecalho .ficha-identidade > .ficha-acoes { grid-column: 2; grid-row: 1; justify-self: end; }
   .carta-cabecalho .ficha-identidade > .ficha-nomes { grid-column: 2; grid-row: 2; align-self: start; }
+  /* sem ações, o nome fica centrado ao lado do retrato */
+  .carta-cabecalho .ficha-identidade:has(> .ficha-acoes:empty) > .ficha-nomes { grid-row: 1 / span 2; align-self: center; }
   .carta-cabecalho .ficha-identidade:not(:has(.carta-imagem)) { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; }
   .carta-cabecalho .ficha-identidade:not(:has(.carta-imagem)) > .ficha-nomes { grid-column: 1; grid-row: 1; }
   .carta-cabecalho .ficha-identidade:not(:has(.carta-imagem)) > .ficha-acoes { grid-column: 2; grid-row: 1; }
