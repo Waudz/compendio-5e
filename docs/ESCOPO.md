@@ -385,3 +385,18 @@ Aplicar às próximas telas trabalhadas (sem auditoria geral agora):
 - Indicadores e cartões de atributos contidos na própria seção, sem sobreposição.
 - Reutilizar componentes completos (não só os elementos visuais).
 - Validar registros existentes e novos, por todas as origens e caminhos de acesso.
+
+## Usabilidade no celular (10/12/2026, pedido do William)
+
+Decisões permanentes: a seta do cabeçalho só volta dentro da seção; seções da barra inferior (e Encontros) não formam histórico entre si; um único botão de voltar no celular; o Menu é uma página, com a campanha ativa e o seletor no topo ("Gerenciar campanhas" continua separado); Iniciativa e Encontros se alternam por abas internas; ações de abas e grupos não aparecem no celular; abas internas passam com gesto lateral (`ui/deslizarAbas.ts`); Diário usa "Privado" e "Compartilhado" (a visibilidade, não o estágio de edição).
+
+| Item do pedido | Situação |
+|---|---|
+| Voltar contextual, botões duplicados, Menu em página, seletor de campanha, Encontros na Iniciativa, "Adicionar combatentes" visível, ações de aba ocultas, gestos, Diário privado/compartilhado | implementado e testado localmente; **validar no aparelho** (gesto e voltar do Android/iOS) |
+| Espaços vazios no topo no celular | **não verificado tela a tela** |
+| Estado do NPC sempre visível na identidade; Bestiário (cabeçalho, um só menu, edição unificada, retrato, repetições, concordância); padronização das páginas de entidade | **pendente** |
+| Locais: abrir direto na listagem no celular | **pendente** |
+| Tesouro/distribuição, inventários e comércio (itens 17 e 18) | parte já feita em rodadas anteriores; **pendente revisão** |
+| PWA | já publicada em rodada anterior; **pendente validação em aparelho** |
+
+Testes: Vitest 2153; E2E padrão 118; build. Em `test:quality` continua falhando "trocar papéis sintéticos" (falha também no computador, não é desta rodada).

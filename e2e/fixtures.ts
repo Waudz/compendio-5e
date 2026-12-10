@@ -72,10 +72,10 @@ export async function navigate(page: Page, name: string) {
       await nav.getByRole('button', {name, exact:true}).click(); return;
     }
     await nav.getByRole('button', {name:'Menu', exact:true}).click();
-    const menu = page.getByRole('dialog', {name:'Menu de navegação'});
+    const menu = page.getByRole('region', {name:'Menu de navegação'});
     const label = name === 'Conta' ? 'Minha conta' : name === 'Personagens' ? /^(Meus personagens|Personagens)$/ : name === 'Campanhas' || name === 'Gerenciar campanhas' ? /^(Minhas|Gerenciar) campanhas$/ : name;
     await menu.getByRole('button', {name:label, exact:true}).click();
-    await expect(menu).toBeHidden();
+    await expect(menu).toHaveCount(0);
   } else {
     // No computador o menu vai direto às categorias; o índice com a pesquisa global é o item Pesquisar.
     await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: name === 'Compêndio' ? 'Pesquisar' : name, exact: true }).click();
@@ -130,4 +130,10 @@ export async function adicionarCriaturaAvulsa(page: Page, nomeDoEncontro: string
   if (c.pv) await form.getByLabel('PV de cada (opcional)', { exact: true }).fill(c.pv);
   if (c.ca) await form.getByLabel('CA (opcional)', { exact: true }).fill(c.ca);
   await form.getByRole('button', { name: 'Adicionar criatura', exact: true }).click();
+}
+
+/** Volta da página do encontro: no celular a única seta é a do cabeçalho. */
+export async function voltarAosEncontros(page: Page) {
+  const celular = (page.viewportSize()?.width ?? 1440) <= 700;
+  await page.getByRole('button', { name: celular ? 'Voltar' : 'Voltar à lista de encontros', exact: true }).click();
 }

@@ -1,6 +1,6 @@
 // Diário: lista de registros de sessão (mestre: rascunhos e publicados; jogador: só publicados) e página de cada registro.
 // A mesma página (`RegistroPagina`) edita as cenas do Planejamento. O Diário é redigido manualmente pelo mestre; nada é resumido nem publicado sozinho.
-import { ChevronLeft, ChevronRight, Eye, EyeOff, ListOrdered, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ListOrdered, Lock, Share2, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BlocosComReferencias, MencoesDoTexto, semReferencias, useCitaveis } from "./compendio/referencias";
 import { normalizar } from "./catalogue/nucleo/busca";
@@ -9,6 +9,7 @@ import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import { useAutossalvar } from "./useAutossalvar";
 import "./anotacoes.css";
 import { Explorador } from "./ui/Explorador";
+import { FiltroCompacto } from "./compendio/ComponentesCategoria";
 import { useAbrirEmAba } from "./abrirEmAba";
 import { VinculosDoDiario } from "./compendio/VinculosDoDiario";
 import { ConflitoAviso } from "./ConflitoAviso";
@@ -25,6 +26,12 @@ import type { TabSpec } from "./workspace";
 
 export const Aviso = ({ t, erro, onRetry }: { t: string; erro?: boolean; onRetry?: () => void }) =>
   <div className={erro ? "notice err" : "notice"} role={erro ? "alert" : "status"}>{t}{onRetry && <> <button className="btn-link" onClick={onRetry}>Tentar de novo</button></>}</div>;
+
+/** Quem vê a entrada: só o mestre (Privado) ou todos os jogadores da campanha (Compartilhado). */
+export function Visibilidade({ compartilhada }: { compartilhada: boolean }) {
+  const Icone = compartilhada ? Share2 : Lock, ajuda = compartilhada ? "Todos os jogadores da campanha podem ver" : "Somente o mestre pode ver";
+  return <span className={compartilhada ? "badge on diario-visibilidade" : "badge diario-visibilidade"} title={ajuda}><Icone size={12} aria-hidden="true"/> {compartilhada ? "Compartilhado" : "Privado"}<span className="sr-only">: {ajuda}</span></span>;
+}
 
 /** Pedido de abrir um registro já em edição (menu "Editar" e registro novo). */
 const emEdicao = new Set<string>();
@@ -63,7 +70,7 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     else onOpenContent(s);
   };
   const listaJsx = <>
-    {mestre && <label><span className="sr-only">Filtrar por publicação</span><select aria-label="Filtrar por publicação" value={filtro} onChange={e => setFiltro(e.target.value)}><option value="todos">Todos</option><option value="publicados">Publicados</option><option value="rascunhos">Rascunhos</option></select></label>}
+    {mestre && <FiltroCompacto rotulo="Visibilidade" valor={filtro} onEscolher={setFiltro} opcoes={[["todos", "Todas as entradas"], ["rascunhos", "Privadas"], ["publicados", "Compartilhadas"]]}/>}
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
     {!lista && !erro && <p role="status" className="muted">Carregando o Diário…</p>}
     {lista && lista.length === 0 && <p className="muted" data-testid="diario-lista-vazia">{mestre ? "Nenhum registro ainda. Crie o primeiro registro de sessão." : "O mestre ainda não publicou registros."}</p>}
@@ -73,11 +80,11 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
       const spec = { kind: "documento" as const, ref: r.id, title: r.title };
       return <li key={r.id} className={`registro-linha${aberto === r.id ? " selecionada" : ""}`}><button className="registro-item" aria-current={aberto === r.id ? "true" : undefined} onClick={e => { if (!aoClicar(e, spec)) setSel({ cid: cid!, id: r.id }); }} onAuxClick={e => aoBotaoDoMeio(e, spec)} onContextMenu={e => aoClicarDireito(e, spec)}>
         <strong>{r.title}</strong>
-        <span className="muted">{d ?? "Sem data de sessão"}{mestre && <span className={publicado(r) ? "badge on" : "badge"}>{publicado(r) ? "Publicado" : "Rascunho"}</span>}</span>
+        <span className="muted">{d ?? "Sem data de sessão"}{mestre && <Visibilidade compartilhada={publicado(r)}/>}</span>
         {t && <span className="registro-previa">{resumirTexto(t, 80)}</span>}</button>
         {mestre && <MenuDeAcoes rotulo={`Ações de ${r.title}`} acoes={[
           { rotulo: "Editar", icone: Pencil, acao: () => { pedirEdicao(r.id); setSel({ cid: cid!, id: r.id }); } },
-          { rotulo: publicado(r) ? "Despublicar" : "Publicar para os jogadores", icone: publicado(r) ? EyeOff : Eye, acao: () => void mudarPublicacao(r) },
+          { rotulo: publicado(r) ? "Tornar privado" : "Compartilhar com os jogadores", icone: publicado(r) ? Lock : Share2, acao: () => void mudarPublicacao(r) },
           { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setExcluindo(r) }]}/>}
       </li>;
     })}</ul>
@@ -180,7 +187,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
       if (/alterou/i.test(r.error)) { const g = await api.get(reg.id); if (g.ok) sinc.sinalizar(g.data); }   // conflito com o servidor: mesmo caminho seguro
       setMsg({ ok: false, t: r.error }); return;
     }
-    aplicar(r.data); setMsg({ ok: true, t: patch.visibility ? (patch.visibility === "campaign" ? "Publicado para os jogadores." : "Voltou a ser rascunho.") : "Registro salvo." }); publicarRegistro(r.data, origem);
+    aplicar(r.data); setMsg({ ok: true, t: patch.visibility ? (patch.visibility === "campaign" ? "Compartilhado com os jogadores." : "A entrada voltou a ser privada.") : "Registro salvo." }); publicarRegistro(r.data, origem);
   };
   const excluir = async () => { setBusy(true); const r = await api.remove(reg.id); setBusy(false); if (!r.ok) { setMsg({ ok: false, t: r.error }); return; } setReg(null); publicarExclusao(reg.id, origem); };
 
@@ -191,10 +198,10 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   if (lendo) {
     const d = formatarDataHarptos(dataSessao(reg));
     return <div className="content registro diario">
-      <div className="row-between"><div className="eyebrow">{mestre ? `DIÁRIO · ${publicado(reg) ? "PUBLICADO PARA OS JOGADORES" : "RASCUNHO (SÓ VOCÊ VÊ)"}` : "DIÁRIO"}</div>
+      <div className="row-between diario-topo">{mestre ? <Visibilidade compartilhada={publicado(reg)}/> : <span/>}
         {mestre && <MenuDeAcoes rotulo="Ações do registro" acoes={[
           { rotulo: "Editar", icone: Pencil, acao: () => setEditando(true) },
-          { rotulo: publicado(reg) ? "Despublicar" : "Publicar para os jogadores", icone: publicado(reg) ? EyeOff : Eye, acao: () => void salvar({ visibility: publicado(reg) ? "private" : "campaign" }) },
+          { rotulo: publicado(reg) ? "Tornar privado" : "Compartilhar com os jogadores", icone: publicado(reg) ? Lock : Share2, acao: () => void salvar({ visibility: publicado(reg) ? "private" : "campaign" }) },
           { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setConfirmar(true) }]}/>}</div>
       <h1>{reg.title}</h1>{d && <time className="muted">{d}</time>}
       <div className="registro-corpo leitura-confortavel"><BlocosComReferencias blocos={reg.content} onAbrir={onOpenContent}/></div>
@@ -209,9 +216,9 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   const estado = busy ? "Salvando…" : msg && !msg.ok ? "Não salvou" : sujo ? "Alterações não salvas" : "Salvo";
   const publicar = async () => { if (sujo && !(await automatico())) return; await salvar({ visibility: publicado(reg) ? "private" : "campaign" }); };
   return <div className="content registro auth diario-edicao">
-    <div className="row-between"><div className="eyebrow">{diario ? `DIÁRIO · ${publicado(reg) ? "PUBLICADO PARA OS JOGADORES" : "RASCUNHO (SÓ VOCÊ VÊ)"}` : "PLANEJAMENTO · CENA (PRIVADA)"}</div>
+    <div className="row-between diario-topo">{diario ? <Visibilidade compartilhada={publicado(reg)}/> : <div className="eyebrow">PLANEJAMENTO · CENA (PRIVADA)</div>}
       <div className="row">{diario && <><span role="status" className="nota-estado muted">{estado}</span>
-        <button type="button" className="btn-secondary" disabled={busy} onClick={() => void publicar()}>{publicado(reg) ? <><EyeOff size={15} aria-hidden="true"/> Despublicar</> : <><Eye size={15} aria-hidden="true"/> Publicar</>}</button>
+        <button type="button" className="btn-secondary" disabled={busy} onClick={() => void publicar()}>{publicado(reg) ? <><Lock size={15} aria-hidden="true"/> Tornar privado</> : <><Share2 size={15} aria-hidden="true"/> Compartilhar</>}</button>
         <button type="button" className="btn-primary" disabled={busy} onClick={() => void automatico().then(() => setEditando(false))}>Concluir edição</button></>}
         <MenuDeAcoes rotulo="Ações do registro" acoes={[{ rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setConfirmar(true) }]}/></div></div>
     <form noValidate onSubmit={e => { e.preventDefault(); void salvar(); }}>

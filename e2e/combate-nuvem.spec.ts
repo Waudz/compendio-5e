@@ -1,4 +1,4 @@
-import { criarEncontro, test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria } from './fixtures';
+import { criarEncontro, test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria , voltarAosEncontros } from './fixtures';
 
 // Interface do modo NUVEM exercitada com o servidor FALSO do modo de demonstração (`?demo=mestre&nuvem=1`, só em dev). Isto valida a tela, o salvamento automático e a retomada;
 // a segurança do banco é validada à parte (supabase/*-rls.test.ts em PostgreSQL isolado) e o Supabase hospedado NÃO é tocado.
@@ -21,8 +21,7 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   await janela.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
   if (await page.getByRole('button', { name: 'Adicionar ao combate' }).count()) await page.getByRole('button', { name: 'Adicionar ao combate' }).click();
   await expect(cartao.getByRole('listitem', { name: 'Goblin', exact: true }).getByText('PV 7/7', { exact: true })).toBeVisible();
-  await expect(cartao.getByRole('button', { name: 'Voltar à lista de encontros' })).toBeVisible();
-  await cartao.getByRole('button', { name: 'Voltar à lista de encontros' }).click();
+  await voltarAosEncontros(page);
   await page.getByRole('listitem', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Abrir encontro Emboscada na estrada', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click(); await page.getByRole('button', { name: /^Enviar 1 ao combate/ }).click();
   await expect(page.getByText(/foi enviado para a Iniciativa/)).toBeVisible();
   // 2. conduz o combate
@@ -117,7 +116,7 @@ test('materiais por CD: edição compacta, derrota, teste cumulativo e persistê
   await editor.getByLabel('Moedas do tesouro em PO', { exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('editor-itens-e-moedas.png') });
   await editor.getByRole('button', { name: 'Salvar criatura' }).click();
-  await encontro.getByRole('button', { name: 'Voltar à lista de encontros' }).click();
+  await voltarAosEncontros(page);
   await page.screenshot({ path: info.outputPath('lista-de-encontros.png') });
   await page.getByRole('button', { name: 'Abrir encontro Ninho das Aranhas' }).click();
   await page.screenshot({ path: info.outputPath('encontro-preparado.png') });

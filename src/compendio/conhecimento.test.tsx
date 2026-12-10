@@ -241,7 +241,7 @@ describe("Compêndio unificado", () => {
   const alternarPrevia = async () => {
     fireEvent.click(screen.getByRole('button',{name:'Abrir menu global'}));
     fireEvent.click(screen.getByRole('button',{name:/^(Ver como jogador|Voltar à visão de mestre)$/}));
-    await waitFor(()=>expect(screen.queryByRole('dialog',{name:'Menu de navegação'})).toBeNull());
+    await waitFor(()=>expect(screen.queryByRole('region',{name:'Menu de navegação'})).toBeNull());
     fireEvent.click(within(screen.getByRole('navigation',{name:'Menu principal'})).getByRole('button',{name:'Pesquisar'}));
     fireEvent.click(await screen.findByRole('button',{name:'Campanha'}));
   };

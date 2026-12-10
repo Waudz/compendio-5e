@@ -1,6 +1,8 @@
 // Explorador lateral + painel principal, o mesmo para Anotações, Diário, Locais, Personagens e demais registros.
 // A lateral existe mesmo vazia; cada lado tem a própria rolagem. Em grupo estreito (ou celular) mostra um lado por vez.
 import { ArrowLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useRetornoLocal } from "../retornoLocal";
+import { ehCelular } from "./celular";
 import { useRef, useState, type ReactNode } from "react";
 import "./explorador.css";
 
@@ -41,9 +43,17 @@ export function Explorador({ id, titulo, criar, busca, onBusca, rotuloBusca, abe
         onPointerMove={e => { if (inicio.current) guardar({ largura: limitar(inicio.current.l + e.clientX - inicio.current.x) }); }}
         onPointerUp={() => { inicio.current = null; }} onPointerCancel={() => { inicio.current = null; }}/>}
       <div className="explorador-principal">
+        {aberto && ehCelular() && <RetornoDoCelular fechar={onFechar}/>}
         {aberto && <button type="button" className="btn-link explorador-voltar" onClick={onFechar}><ArrowLeft size={16} aria-hidden="true"/> {titulo}</button>}
         {children}
       </div>
     </div>
   </div>;
+}
+
+/** No celular o registro aberto volta pela seta do cabeçalho: um só botão de voltar. */
+function RetornoDoCelular({ fechar }: { fechar: () => void }) {
+  const raiz = useRef<HTMLSpanElement>(null);
+  useRetornoLocal(fechar, raiz);
+  return <span ref={raiz} className="sr-only" aria-hidden="true"/>;
 }

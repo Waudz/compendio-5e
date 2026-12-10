@@ -3,6 +3,7 @@ import { MoreVertical, type LucideIcon } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useFecharMenu } from "../useFecharMenu";
 import "./ui.css";
+import { acaoDeAbas, ehCelular } from "./celular";
 
 export type AcaoDeMenu = { rotulo: string; icone: LucideIcon; acao: () => void; perigo?: boolean; desabilitada?: boolean; motivo?: string; /** Linha divisória antes deste item. */ separa?: boolean };
 
@@ -21,6 +22,7 @@ export function MenuDeAcoes({ rotulo, acoes, titulo }: { rotulo: string; acoes: 
     el.style.top = `${abaixo + caixa.height <= window.innerHeight - margem ? abaixo : Math.max(margem, g.top - caixa.height - 4)}px`;
   };
   useEffect(() => { if (!aberto) return; window.addEventListener("scroll", posicionar, true); window.addEventListener("resize", posicionar); return () => { window.removeEventListener("scroll", posicionar, true); window.removeEventListener("resize", posicionar); }; }, [aberto]);
+  if (ehCelular()) acoes = acoes.filter(a => !acaoDeAbas(a.rotulo));
   if (!acoes.length) return null;
   return <span className="menu-acoes">
     <button ref={gatilho} type="button" className="menu-acoes-gatilho" aria-label={rotulo} title={rotulo} aria-haspopup="menu" aria-expanded={aberto} onClick={() => setAberto(a => !a)}><MoreVertical size={16} aria-hidden="true"/></button>

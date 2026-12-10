@@ -110,7 +110,7 @@ describe("workspace (interface)", () => {
     expect(screen.queryByRole("tablist")).toBeNull();                                            // sem abas nem colunas no celular
     expect(document.querySelector(".mobile-simple")).toBeTruthy();
     fireEvent.click(within(screen.getByRole("navigation", { name: "Navegação mobile" })).getByRole("button", { name: "Menu" }));
-    fireEvent.click(within(await screen.findByRole("dialog", { name: "Menu de navegação" })).getByRole("button", { name: "Minha conta" }));
+    fireEvent.click(within(await screen.findByRole("region", { name: "Menu de navegação" })).getByRole("button", { name: "Minha conta" }));
     expect(await screen.findByRole("heading", { name: "Perfil" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Voltar" }));                             // histórico próprio (botão Voltar)
     await waitFor(() => expect(screen.queryByRole("heading", { name: "Perfil" })).toBeNull());

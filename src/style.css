@@ -412,7 +412,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
   .mobile-simple .mobile-page-title{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0;font-size:15px;font-weight:600}
   .mobile-simple .mobile-page-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mobile-simple .mobile-screen{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-top:52px;padding-bottom:calc(64px + env(safe-area-inset-bottom));box-sizing:border-box}
-  .mobile-simple .mobile-screen>.content{height:auto;min-height:100%;padding:12px var(--recuo) 20px!important;overflow:visible}
+  .mobile-simple :is(.mobile-screen,.mobile-conteudo)>.content{height:auto;min-height:100%;padding:12px var(--recuo) 20px!important;overflow:visible}
   .mobile-simple .mobile-bottom-nav{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:none;height:64px;padding-bottom:env(safe-area-inset-bottom);box-sizing:content-box;background:var(--panel);border-top:1px solid var(--line);z-index:4}
   .mobile-simple .mobile-bottom-nav button{border:0;background:none;color:var(--text-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;min-width:0}
   .mobile-simple .mobile-bottom-nav button.active{color:var(--accent);background:var(--accent-faint)}
@@ -1043,7 +1043,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .capa-nota{margin:0;font-size:12px}
 
 /* celular: a capa também vai de borda a borda */
-.mobile-simple .mobile-screen>.content:has(>.home){padding:0 0 24px!important}
+.mobile-simple :is(.mobile-screen,.mobile-conteudo)>.content:has(>.home){padding:0 0 24px!important}
 /* sem imagem não há o que destacar: faixa baixa, sem vazio; participantes como selos compactos */
 .home .home-cover:not([data-com-imagem]){height:clamp(150px,20cqw,210px);min-height:0}
 .home .home-cover:not([data-com-imagem]) .home-cover-empty{margin-top:28px}
@@ -1630,3 +1630,17 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 }
 @media (max-height: 699px) { .modal-corpo > .ficha-recipiente { height: auto; overflow: visible; } .ficha-recip-conteudo { overflow: visible; } }
 .local-conteudo > .local-ficha { padding: 0; margin: 4px 0 0; max-width: none; height: auto; overflow: visible; background: none; }
+
+/* ===== Celular: Menu em página, combate com abas e um só botão de voltar ===== */
+.mobile-conteudo{display:contents}.mobile-conteudo[hidden]{display:none}
+.menu-pagina{display:flex;flex-direction:column;gap:12px}
+.menu-pagina .global-menu-group{display:flex;flex-direction:column;gap:2px}
+.menu-pagina .global-menu-group h2{font-size:12px;text-transform:uppercase;color:var(--text-2);margin:0 0 2px}
+.menu-pagina .global-menu-group button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:0 12px}
+.menu-campanha{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)}
+.menu-campanha select{min-height:44px;font-size:16px;width:100%}
+.mobile-abas-combate{display:flex;gap:4px;margin:6px 10px 0}
+.mobile-abas-combate button{flex:1;min-height:36px;background:none;border:0;border-bottom:2px solid transparent;color:var(--text-2)}
+.mobile-abas-combate button[aria-pressed=true]{border-bottom-color:var(--accent);color:var(--text);font-weight:600}
+.mobile-simple :is(.explorador-voltar,.enc-pagina>.btn-link:first-child){display:none}
+.ini-abrir-busca{display:inline-flex;align-items:center;gap:6px;min-height:40px}

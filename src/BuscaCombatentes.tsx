@@ -1,5 +1,5 @@
 import { SeletorNpc, type NpcEscolhido } from "./npc/SeletorNpc";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronUp, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { SeletorMonstro, SeletorPersonagem } from "./CombateCompartilhado";
 import { BarraExcedente } from "./BarraExcedente";
@@ -17,7 +17,7 @@ export function BuscaCombatentes({ campaignId, encontros, monstro, personagem, e
   const [recolhida, setRecolhida] = useState(true), [aba, setAba] = useState<typeof abas[number]>("Todos"), [busca, setBusca] = useState(""), [aberto, setAberto] = useState(false);
   const [selecionado, setSelecionado] = useState<Encontro | null>(null);
   const visivel = (v: typeof aba) => aba === v || (aba === "Todos" && busca.trim().length > 0);
-  if (recolhida) return <div className="ini-adicionar"><button type="button" className="ini-expandir" aria-expanded="false" onClick={() => setRecolhida(false)}><ChevronDown size={15} aria-hidden="true"/> Adicionar combatentes</button></div>;
+  if (recolhida) return <div className="ini-adicionar"><button type="button" className="btn-primary ini-abrir-busca" aria-expanded="false" onClick={() => setRecolhida(false)}><Plus size={16} aria-hidden="true"/> Adicionar combatentes</button></div>;
   return <section className="ini-busca-unica" aria-label="Adicionar ao combate">
     <div className="ini-adicionar"><button type="button" className="ini-expandir" aria-expanded="true" aria-label="Recolher a busca de combatentes" onClick={() => setRecolhida(true)}><ChevronUp size={15} aria-hidden="true"/> Adicionar combatentes</button></div>
     <BarraExcedente className="ini-fontes" rotulo="Fontes de combatentes" itens={abas} ativo={aba} onSelecionar={v => { setAba(v); setBusca(""); setAberto(false); }}/>

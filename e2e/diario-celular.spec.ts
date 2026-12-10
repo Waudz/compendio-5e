@@ -6,17 +6,19 @@ async function criarEntradas(page: import('@playwright/test').Page, titulos: str
     await irAoDiario(page);
     await page.getByRole('button', { name: /Novo registro/ }).click();
     await page.getByLabel('Título', { exact: true }).fill(titulos[i]);
-    if (publicar[i]) await page.getByRole('button', { name: 'Publicar', exact: true }).click();
+    if (publicar[i]) await page.getByRole('button', { name: 'Compartilhar', exact: true }).click();
     await page.getByRole('button', { name: 'Concluir edição' }).click();
     await expect(page.getByRole('heading', { name: titulos[i] })).toBeVisible();
   }
 }
 
-// a entrada aberta fica no painel; no celular volta-se à lista pelo botão do explorador
+// a entrada aberta fica no painel; no celular volta-se à lista pela seta do cabeçalho
 async function irAoDiario(page: Parameters<typeof navigate>[0]) {
   await navigate(page, 'Diário');
-  const voltar = page.locator('.explorador-voltar:visible');
-  if (await voltar.count()) await voltar.click();
+  const celular = (page.viewportSize()?.width ?? 1440) <= 700;
+  await expect(page.getByTestId('diario')).toBeVisible();
+  const voltar = celular ? page.locator('.explorador.aberto').and(page.getByTestId('diario')) : page.locator('.explorador-voltar:visible');
+  if (await voltar.count()) { if (celular) { await page.getByRole('button', { name: 'Voltar', exact: true }).click(); await expect(voltar).toHaveCount(0); } else await voltar.click(); }
 }
 
 test('mestre cria 5 entradas (4 publicadas, 1 rascunho); a lista, a página inicial e a navegação abrem todas', async ({ page }) => {
@@ -42,7 +44,7 @@ test('mestre cria 5 entradas (4 publicadas, 1 rascunho); a lista, a página inic
   await expect(page.locator('.registro.diario h1:visible')).not.toHaveText(titulo1!);
   await page.getByRole('button', { name: /Entrada seguinte/ }).click();
   await expect(page.locator('.registro.diario h1:visible')).toHaveText(titulo1!);
-  await page.getByRole('button', { name: 'Todas as entradas' }).click();
+  await page.getByRole('button', { name: (page.viewportSize()?.width ?? 1440) <= 700 ? 'Voltar' : 'Todas as entradas', exact: true }).click();
   await expect(page.locator('.registro-item:visible').first()).toBeVisible();
   // pela página inicial
   await navigate(page, 'Início');
@@ -66,7 +68,7 @@ test('jogador: só vê entradas publicadas e abre todas, pela lista e pela pági
     await irAoDiario(page);
     await page.locator('.registro-item:visible').nth(i).click();
     await expect(page.locator('.registro.diario h1:visible')).toBeVisible();
-    await expect(page.getByText('RASCUNHO')).toHaveCount(0);
+    await expect(page.getByText('Privado')).toHaveCount(0);
   }
   await expectNoHorizontalOverflow(page);
 });

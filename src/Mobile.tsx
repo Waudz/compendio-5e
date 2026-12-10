@@ -4,6 +4,7 @@ import {useIdentidades} from "./compendio/consulta";
 import { CICLO_ACESSO, type DetalheAcesso } from "./CicloPersonagens";
 import { lerMapaAba } from "./criador/recuperacao";
 import { GlobalMenu } from "./GlobalMenu";
+import { useDeslizarAbas } from "./ui/deslizarAbas";
 import {tituloDe,useVersaoRegistros} from "./registrosStore";
 import { useConhecimento } from "./compendio/conhecimento";
 import { VoltarPaginaContext } from "./voltarPagina";
@@ -68,6 +69,9 @@ export function Mobile(_props: Props) {
   // Título de registro vem somente da projeção autorizada, nunca de um nome guardado em memória.
   const pageTitle=previa&&screen.kind==="identidade"?identidadesPublicas.find(p=>p.id===screen.ref)?.nome??"Personagem":previa&&["documento","ficha","criador","npc","monstro","identidade"].includes(screen.kind)?"Visão de jogador":screen.kind==="registro"?conhecidos.find(x=>x.id===screen.ref)?.title??"Registro":screen.kind==="npc"?conhecidos.find(x=>x.id===screen.ref)?.title??"NPC":["documento","ficha","criador","monstro"].includes(screen.kind)?tituloDe(screen.ref)??defaultTitle(screen):defaultTitle(screen);
   const current = tabId(screen);
+  useDeslizarAbas(scroll);
+  // seções da barra inferior (e Encontros, irmã da Iniciativa) não formam histórico entre si
+  const ehRaiz = (s: TabSpec) => s.kind === "campanha" || (s.kind === "secao" && ["planejamento", "iniciativa", "encontros", "meus-personagens", "compendio", "campanhas"].includes(s.ref));
   const currentRef=useRef(current);currentRef.current=current;
   const menuRef=useRef(menuOpen);menuRef.current=menuOpen;
   const scope = active?.campaign.id ?? "sem-campanha";
@@ -83,11 +87,12 @@ export function Mobile(_props: Props) {
     if (tabId(spec) === current) return;
     unsaved.guard("all", () => {
       if (spec.kind === "ficha" || spec.kind === "criador") pedirFicha(spec.ref);
-      positions.current.set(current, scroll.current?.scrollTop ?? 0);
-      setHistory(h => [...h.slice(-39), screen]);
+      if (!menuRef.current) positions.current.set(current, scroll.current?.scrollTop ?? 0);
+      const anteriores = ehRaiz(spec) && spec.ref !== "campanhas" ? [] : [...history.slice(-39), screen];
+      setHistory(anteriores);
       const id=crypto.randomUUID();entry.current=id;
-      snapshots.current.set(id,{screen:spec,history:[...history.slice(-39),screen]});
-      window.history.pushState({ compendioMobile: true, compendioMobileEntry:id, compendioMobileScope:scope }, "", window.location.href);
+      snapshots.current.set(id,{screen:spec,history:anteriores});
+      window.history[anteriores.length ? "pushState" : "replaceState"]({ compendioMobile: true, compendioMobileEntry:id, compendioMobileScope:scope }, "", window.location.href);
       setScreen(spec);
       if (spec.kind === "ficha" && user && active) gravarFichaAtiva(user.id, active.campaign.id, spec.ref);
     });
@@ -149,13 +154,14 @@ export function Mobile(_props: Props) {
     window.addEventListener(EVENTO_FECHAR_TELA, fechar); return () => window.removeEventListener(EVENTO_FECHAR_TELA, fechar);
   }, []);
   useEffect(() => { window.dispatchEvent(new Event(EVENTO_TELA)); return restaurarRolagem(scroll.current, positions.current.get(current) ?? 0); }, [current]);
+  const abrirMenu = () => { if (menuOpen) return; positions.current.set(current, scroll.current?.scrollTop ?? 0); if (scroll.current) scroll.current.scrollTop = 0; setMenuOpen(true); };
   const isPage = (ref: string) => screen.kind === "secao" && screen.ref === ref;
   const isMaster = active?.role === "mestre";
   const navItems = [
     { label: "Início", icon: House, spec: home, selected: current === tabId(home) },
     { label: "Anotações", icon: NotebookPen, spec: { kind: "secao", ref: "planejamento" } as TabSpec, selected: isPage("planejamento") },
     isMaster
-      ? { label: "Iniciativa", icon: Swords, spec: { kind: "secao", ref: "iniciativa" } as TabSpec, selected: isPage("iniciativa") }
+      ? { label: "Iniciativa", icon: Swords, spec: { kind: "secao", ref: "iniciativa" } as TabSpec, selected: isPage("iniciativa") || isPage("encontros") }
       : { label: "Ficha", icon: UserRound, spec: { kind: "secao", ref: "meus-personagens" } as TabSpec, selected: isPage("personagens") || isPage("meus-personagens") || screen.kind === "ficha" },
     { label: "Compêndio", icon: ScrollText, spec: { kind: "secao", ref: "compendio" } as TabSpec, selected: isPage("compendio") },
   ];
@@ -172,21 +178,27 @@ export function Mobile(_props: Props) {
   const fichaPropria = !isMaster && screen.kind === "ficha" && !!user && !!active && propriedade === escopoFicha;
   return <AbrirEmAbaContext.Provider value={{navegar:s=>navigate(s),abrir:s=>navigate(s),mostrar:(x,y,s,_origem,extras)=>{if(extras?.length)setAcoes({x,y,items:[{label:"Abrir",onSelect:()=>navigate(s)},...extras]});else navigate(s);}}}><div className="mobile mobile-simple">
     {<header className="mobile-topbar">
-      <button hidden={!history.length && current === tabId(home)&&!retornoLocal(current)} className="mobile-icon-btn" aria-label="Voltar" onClick={goBack}><ArrowLeft size={20}/></button>
-      <div className="mobile-page-title"><BookOpen size={18} aria-hidden="true"/><span>{pageTitle}</span></div>
+      <button hidden={menuOpen || (!history.length && ehRaiz(screen) && !retornoLocal(current))} className="mobile-icon-btn" aria-label="Voltar" onClick={goBack}><ArrowLeft size={20}/></button>
+      <div className="mobile-page-title"><BookOpen size={18} aria-hidden="true"/><span>{menuOpen ? "Menu" : pageTitle}</span></div>
       <SinoNotificacoes onOpenContent={navigate}/>
     </header>}
     <div className="mobile-screen" ref={scroll}>
+      {menuOpen && <GlobalMenu pagina onNavigate={navigate} onClose={() => setMenuOpen(false)}/>}
+      {/* a tela fica montada sob o Menu: voltar a ela não perde estado */}
+      <div className="mobile-conteudo" hidden={menuOpen}>
+      {isMaster && (isPage("iniciativa") || isPage("encontros")) && <div className="mobile-abas-combate" role="group" aria-label="Combate">
+        {([["iniciativa", "Iniciativa"], ["encontros", "Encontros"]] as const).map(([ref, nome]) => <button key={ref} type="button" aria-pressed={isPage(ref)} onClick={() => navigate({ kind: "secao", ref })}>{nome}</button>)}
+      </div>}
       <VoltarPaginaContext.Provider value={goBack}><OrigemAbaContext.Provider value={current}>
 
         <Panel key={current} kind={screen.kind} entity={screen.ref} onOpen={navigate} onOpenContent={navigate}/>
       </OrigemAbaContext.Provider></VoltarPaginaContext.Provider>
+      </div>
     </div>
     <nav className="mobile-bottom-nav" aria-label="Navegação mobile">
       {navItems.map(item => <button key={item.label} className={!menuOpen && item.selected ? "active" : ""} aria-current={!menuOpen && item.selected ? "page" : undefined} onClick={() => navigate(item.spec)}><item.icon size={22}/><span>{item.label}</span></button>)}
-      <button className={menuOpen ? "active" : ""} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}><Menu size={22}/><span>Menu</span></button>
+      <button className={menuOpen ? "active" : ""} aria-current={menuOpen ? "page" : undefined} onClick={abrirMenu}><Menu size={22}/><span>Menu</span></button>
     </nav>
-    {menuOpen && <GlobalMenu onNavigate={navigate} onClose={() => setMenuOpen(false)}/>}
     {acoes && <ContextMenu menu={acoes} onClose={() => setAcoes(null)}/>}
   </div></AbrirEmAbaContext.Provider>;
 }

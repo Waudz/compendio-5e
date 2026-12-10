@@ -37,6 +37,6 @@
   .explorador.painel-lista .explorador-principal { display: flex; }
 }
 @media (max-width: 700px) {
-  .mobile-simple .mobile-screen > .explorador { height: auto; min-height: 100%; }
+  .mobile-simple .mobile-conteudo > .explorador { height: auto; min-height: 100%; }
   .explorador-principal > .content { overflow: visible; }
 }

@@ -49,3 +49,7 @@
 .mencoes-do-texto summary { cursor: pointer; }
 .mencoes-do-texto p { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 0; }
 .mencoes-do-texto p > span { font-weight: 700; }
+
+.diario-visibilidade{display:inline-flex;align-items:center;gap:4px}
+.diario-topo{align-items:center;gap:8px;flex-wrap:wrap}
+@media (max-width:700px){.mobile-simple .diario-nav button:not(:first-child):not(:last-child){display:none}}

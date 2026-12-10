@@ -45,8 +45,8 @@ const openMobile = async (section: string) => {
   const direct = within(await screen.findByRole("navigation", {name:"Navegação mobile"})).queryByRole("button", {name: section});
   if (direct) {fireEvent.click(direct); return;}
   // visão simples: as demais telas ficam no menu; a tela remonta ao carregar as campanhas, então tenta até o menu aparecer
-  await waitFor(() => { const m = document.querySelector<HTMLElement>(".mobile-simple"); if (!m) throw new Error("visão simples ausente"); if (!document.querySelector('[role="dialog"][aria-label="Menu de navegação"]')) fireEvent.click(within(m).getByRole("button", { name: "Menu" })); expect(document.querySelector('[role="dialog"][aria-label="Menu de navegação"]')).toBeTruthy(); });
-  fireEvent.click(within(await screen.findByRole("dialog", { name: "Menu de navegação" })).getByRole("button", { name: section === "Campanhas" ? /^(Gerenciar|Minhas) campanhas$/ : section }));
+  await waitFor(() => { const m = document.querySelector<HTMLElement>(".mobile-simple"); if (!m) throw new Error("visão simples ausente"); if (!document.querySelector('[role="region"][aria-label="Menu de navegação"]')) fireEvent.click(within(m).getByRole("button", { name: "Menu" })); expect(document.querySelector('[role="region"][aria-label="Menu de navegação"]')).toBeTruthy(); });
+  fireEvent.click(within(await screen.findByRole("region", { name: "Menu de navegação" })).getByRole("button", { name: section === "Campanhas" ? /^(Gerenciar|Minhas) campanhas$/ : section }));
 };
 const fill = (label: string | RegExp, v: string) => fireEvent.change(screen.getByLabelText(label), { target: { value: v } });
 
@@ -112,12 +112,12 @@ describe("campanhas (interface)", () => {
     mount(api); await openMobile("Campanhas");
     const first = await within(document.querySelector(".mobile-screen") as HTMLElement).findByText("Festival da Lua");
     expect(within(first.closest("li")!).getByText("Ativa")).toBeTruthy();
-    await waitFor(() => expect(document.querySelector(".campaign strong")?.textContent).toBe("Festival da Lua"));
+    await waitFor(() => expect(document.querySelector(".campaign-main")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Festival da Lua"));
     expect(localStorage.getItem(activeKey("me"))).toBe("c1");
     await openMobile("Campanhas"); // trocar de campanha troca o espaço de trabalho; a nova campanha começa com o layout padrão
     const second = await screen.findByText("Costa Rubra");
     fireEvent.click(within(second.closest("li")!).getByRole("button", { name: "Tornar ativa" }));
-    await waitFor(() => expect(document.querySelector(".campaign strong")?.textContent).toBe("Costa Rubra"));
+    await waitFor(() => expect(document.querySelector(".campaign-main")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Costa Rubra"));
     await openMobile("Campanhas");
     await waitFor(() => expect(screen.getAllByText("Ativa")).toHaveLength(1));
     expect(localStorage.getItem(activeKey("me"))).toBe("c2");   // a escolha vale para a conta; o layout por campanha (desktop) é coberto em navegacaoCampanha.test.tsx e etapa1.test.tsx
@@ -127,10 +127,10 @@ describe("campanhas (interface)", () => {
   it("campanha salva é restaurada; se removida, outra válida é selecionada", async () => {
     localStorage.setItem(activeKey("me"), "c2");
     mount(fakeApi({ memberships: [{ role: "jogador", campaign: camp("c2", "Costa Rubra") }] }));
-    await waitFor(() => expect(document.querySelector(".campaign strong")?.textContent).toBe("Costa Rubra"));
+    await waitFor(() => expect(document.querySelector(".campaign-main")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Costa Rubra"));
     cleanup(); localStorage.setItem(activeKey("me"), "removida");
     mount(fakeApi({ memberships: [{ role: "jogador", campaign: camp("c2", "Costa Rubra") }] }));
-    await waitFor(() => expect(document.querySelector(".campaign strong")?.textContent).toBe("Costa Rubra"));
+    await waitFor(() => expect(document.querySelector(".campaign-main")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Costa Rubra"));
   });
 });
 
@@ -221,7 +221,7 @@ describe("convites por link", () => {
     expect(api.join).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole("heading", { name: "Mesa do Caio" })).toBeTruthy();   // entrou, ficou ativa e a aba dela abriu
     expect(window.location.search).toBe("");
-    expect(document.querySelector(".campaign strong")?.textContent).toBe("Mesa do Caio");
+    expect(document.querySelector(".campaign-main")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Mesa do Caio");
   });
 
   it("sem sessão com link: a porta de entrada mantém o convite e aceita automaticamente após autenticar", async () => {

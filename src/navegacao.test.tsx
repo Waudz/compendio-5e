@@ -236,17 +236,16 @@ describe("celular (375 px): navegação independente", () => {
     activePage("Anotações");
     fireEvent.click(bottom().getByRole("button", { name: "Compêndio" }));
     activePage("Compêndio");
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
-    activePage("Anotações");
+    expect(screen.queryByRole("button", { name: "Voltar" })).toBeNull();   // seções principais não têm nível anterior
     expect(screen.queryByRole("tablist")).toBeNull();
   });
 
   it("menu oferece acesso às seções e fecha ao escolher uma", async () => {
     await renderApp();
     fireEvent.click(bottom().getByRole("button", { name: "Menu" }));
-    const menu = screen.getByRole("dialog", { name: "Menu de navegação" });
+    const menu = screen.getByRole("region", { name: "Menu de navegação" });
     fireEvent.click(within(menu).getByRole("button", { name: "Minhas campanhas" }));
-    expect(screen.queryByRole("dialog", { name: "Menu de navegação" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Menu de navegação" })).toBeNull();
   });
 
   it("os controles de navegação possuem nomes acessíveis", async () => {

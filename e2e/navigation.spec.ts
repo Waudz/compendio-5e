@@ -40,7 +40,7 @@ test('jogador não acessa o conteúdo de iniciativa', async ({ page }) => {
     return;
   }
   await page.getByRole('navigation', {name:'Navegação mobile'}).getByRole('button', {name:'Menu',exact:true}).click();
-  const menu = page.getByRole('dialog', {name:'Menu de navegação'});
+  const menu = page.getByRole('region', {name:'Menu de navegação'});
   await expect(menu.getByRole('button', {name:'Iniciativa',exact:true})).toHaveCount(0);
   await expect(menu.getByRole('button', {name:'Encontros',exact:true})).toHaveCount(0);
   await expect(page.getByRole('form', { name: 'Adicionar combatente' })).toHaveCount(0);

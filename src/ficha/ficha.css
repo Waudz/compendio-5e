@@ -410,7 +410,7 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .content.ficha-jogo .ficha-subnav { top: calc(-1 * var(--recuo)); }
 .mobile .content.ficha-jogo .ficha-subnav { top: -16px; }
 .mobile.has-groups .content.ficha-jogo .ficha-subnav { top: -22px; }
-.mobile-simple .mobile-screen > .content.ficha-jogo .ficha-subnav { top: -12px; }
+.mobile-simple :is(.mobile-screen, .mobile-conteudo) > .content.ficha-jogo .ficha-subnav { top: -12px; }
 /* Cabeçalho compacto no celular. */
 @media (max-width: 700px) {
   .ficha-cabecalho .ficha-retrato .retrato-q, .ficha-cabecalho .ficha-retrato-caixa .retrato-q { width: 76px !important; height: 76px !important; }
@@ -433,7 +433,7 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .mag-espaco { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
 /* Com o cabeçalho do app recolhido, a tela passa a ter recuo de 52px no topo: sem descontá-lo, o conteúdo passava acima das abas. */
 .chrome-hidden .mobile-simple .minha-ficha > .content.ficha-jogo .ficha-subnav { top: -52px !important; }
-.chrome-hidden .mobile-simple .mobile-screen > .content.ficha-jogo .ficha-subnav { top: -64px; }
+.chrome-hidden .mobile-simple :is(.mobile-screen, .mobile-conteudo) > .content.ficha-jogo .ficha-subnav { top: -64px; }
 @media (max-width: 700px) { .mobile-simple .content.ficha-jogo .ficha-subnav { transition: top .22s ease; } }
 
 .ficha-estados { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; min-width: 0; }

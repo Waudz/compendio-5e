@@ -1,6 +1,6 @@
 // Revisão visual autônoma (não faz parte da suíte): REVISAO_VISUAL=1 REVISAO_PASTA=<pasta fora do repositório> npx playwright test e2e/revisao-visual.spec.ts --project=desktop
 // Percorre o menu global em três tamanhos, no modo demonstração local (sem conta, sem rede), e salva uma imagem por tela.
-import { test, expect, openDemo, expectNoHorizontalOverflow } from './fixtures';
+import { test, openDemo, expectNoHorizontalOverflow } from './fixtures';
 import type { Page } from '@playwright/test';
 
 const TAMANHOS = [['1920x1080', 1920, 1080], ['1366x768', 1366, 768], ['390x844', 390, 844]] as const;

@@ -16,7 +16,7 @@ describe("criaturas individuais do encontro", () => {
     let e = adicionarCriaturas(vazio(), monstro, 1);
     e = lootEmVarios(e, [e.participantes[0].id], [{ id: "l", nome: "Dente", quantidade: 1 }]);
     const d = duplicarParticipante(e, e.participantes[0].id);
-    expect(d.participantes.map(p => p.nome)).toEqual(["Goblin", "Goblin 2"]);
+    expect(d.participantes.map(p => p.nome)).toEqual(["Goblin 1", "Goblin 2"]);
     expect(d.participantes[1].loot?.[0]).toMatchObject({ nome: "Dente" }); expect(d.participantes[1].loot?.[0].id).not.toBe(d.participantes[0].loot?.[0].id);
     const npc: Encontro = { ...vazio(), participantes: [{ id: "n", nome: "Aldric", quantidade: 1, ref: { tipo: "npc", id: "x" } }] };
     expect(duplicarParticipante(npc, "n")).toBe(npc);

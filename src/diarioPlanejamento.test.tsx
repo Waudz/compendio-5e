@@ -53,8 +53,8 @@ describe("Diário (mestre)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Concluir edição" }));
     await screen.findByRole("heading", { name: "4ª Sessão — Caverna" });
     expect(registros.dados[0].visibility).toBe("private");                       // salvar não publica
-    fireEvent.click(screen.getByRole("button", { name: "Ações do registro" })); fireEvent.click(screen.getByRole("menuitem", { name: "Publicar para os jogadores" }));
-    await screen.findByText("Publicado para os jogadores.");
+    fireEvent.click(screen.getByRole("button", { name: "Ações do registro" })); fireEvent.click(screen.getByRole("menuitem", { name: "Compartilhar com os jogadores" }));
+    await screen.findByText("Compartilhado com os jogadores.");
     expect(registros.dados[0].visibility).toBe("campaign");
     expect(registros.dados[0].meta).toEqual({ sessao: { dia: 3, mes: 12, ano: 1491 } });
     fireEvent.click(menu().getByRole("button", { name: "Início" }));

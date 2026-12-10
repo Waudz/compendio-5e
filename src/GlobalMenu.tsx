@@ -8,13 +8,14 @@ import {APP_PHASE, APP_VERSION} from "./version";
 import type {TabSpec} from "./workspace";
 
 /** Mesmas permissões em ambos os tamanhos. No computador o menu lateral já leva às páginas, então elas não se repetem aqui. */
-export function GlobalMenu({onNavigate, onClose, comMenuLateral}: {onNavigate: (s: TabSpec) => void; onClose: () => void; comMenuLateral?: boolean}) {
-  const {active} = useCampaigns(), {api} = useAuth(), unsaved = useUnsaved();
+export function GlobalMenu({onNavigate, onClose, comMenuLateral, pagina}: {onNavigate: (s: TabSpec) => void; onClose: () => void; comMenuLateral?: boolean; /** Celular: o Menu é uma página, não uma janela. */ pagina?: boolean}) {
+  const {active, memberships, setActive} = useCampaigns(), {api} = useAuth(), unsaved = useUnsaved();
   const previa = useModoJogador();
   const master = active?.role === "mestre";
   const dialog = useRef<HTMLDivElement>(null), close = useRef(onClose); close.current = onClose;
   const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
   useEffect(() => {
+    if (pagina) return;
     const previous = document.activeElement as HTMLElement | null;
     const buttons = () => [...(dialog.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? [])];
     buttons()[0]?.focus();
@@ -33,9 +34,11 @@ export function GlobalMenu({onNavigate, onClose, comMenuLateral}: {onNavigate: (
     return () => {document.removeEventListener("keydown", key, true); if (previous?.isConnected) previous.focus({preventScroll:true});};
   }, []);
   const go = (s: TabSpec) => {onClose(); onNavigate(s);};
-  return <div className="global-menu-overlay mobile-menu-overlay" onClick={onClose}>
-    <div className="global-menu-sheet mobile-menu-sheet" role="dialog" aria-modal="true" aria-label="Menu de navegação" ref={dialog} onClick={e => e.stopPropagation()}>
-      <div className="mobile-menu-heading"><strong>Menu</strong><button aria-label="Fechar menu" onClick={onClose}><X size={20}/></button></div>
+  const conteudo = <>
+      {pagina && memberships.length > 0 && <label className="menu-campanha">Campanha ativa
+        <select value={active?.campaign.id ?? ""} onChange={async e => { const id = e.target.value; if (await unsaved.confirmAll()) setActive(id); }}>
+          {memberships.map(m => <option key={m.campaign.id} value={m.campaign.id}>{m.campaign.name}</option>)}
+        </select></label>}
       {previa.permitida && <section className="global-menu-group" aria-label="Visualização"><button onClick={async () => { if (await unsaved.confirmAll()) { previa.alternar(); onClose(); } }}><Eye size={18}/>{previa.ativa ? "Voltar à visão de mestre" : "Ver como jogador"}</button></section>}
       <section className="global-menu-group" aria-label="Campanha"><h2>Campanha</h2>
         <button onClick={() => go({kind:"secao", ref:"campanhas"})}><Castle size={18}/>{master ? "Gerenciar campanhas" : "Minhas campanhas"}</button>
@@ -55,6 +58,12 @@ export function GlobalMenu({onNavigate, onClose, comMenuLateral}: {onNavigate: (
       }}><LogOut size={18}/>{busy ? "Saindo…" : "Sair"}</button>
         {error && <p role="alert">{error}</p>}<small>Compêndio {APP_VERSION} · {APP_PHASE}</small>
       </footer>
+  </>;
+  if (pagina) return <div className="content menu-pagina" role="region" aria-label="Menu de navegação">{conteudo}</div>;
+  return <div className="global-menu-overlay mobile-menu-overlay" onClick={onClose}>
+    <div className="global-menu-sheet mobile-menu-sheet" role="dialog" aria-modal="true" aria-label="Menu de navegação" ref={dialog} onClick={e => e.stopPropagation()}>
+      <div className="mobile-menu-heading"><strong>Menu</strong><button aria-label="Fechar menu" onClick={onClose}><X size={20}/></button></div>
+      {conteudo}
     </div>
   </div>;
 }

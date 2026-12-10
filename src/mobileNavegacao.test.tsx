@@ -57,10 +57,11 @@ describe("celular: estrutura independente do FlexLayout", () => {
     expect(screen.queryByRole("button",{name:"Voltar"})).toBeNull();
     fireEvent.click(barra().getByRole("button", { name: "Anotações" }));
     await waitFor(() => expect(titulo()).toBe("Anotações"));
-    fireEvent.click(barra().getByRole("button", { name: "Compêndio" }));
-    await waitFor(() => expect(titulo()).toBe("Compêndio"));
-    fireEvent.click(voltar()); await waitFor(() => expect(titulo()).toBe("Anotações"));
-    fireEvent.click(voltar()); await waitFor(() => expect(screen.queryByRole("button",{name:"Voltar"})).toBeNull());
+    expect(screen.queryByRole("button",{name:"Voltar"})).toBeNull();   // seções da barra não formam histórico entre si
+    fireEvent.click(barra().getByRole("button", { name: "Menu" }));
+    fireEvent.click(within(screen.getByRole("region", { name: "Menu de navegação" })).getByRole("button", { name: "Minha conta" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Voltar" })); await waitFor(() => expect(titulo()).toBe("Anotações"));
+    expect(screen.queryByRole("button",{name:"Voltar"})).toBeNull(); void voltar;
   });
   it("gesto Voltar do Android retorna do atalho à campanha sem sair do aplicativo", async () => {
     await montar(mestre);
@@ -81,8 +82,11 @@ describe("celular: estrutura independente do FlexLayout", () => {
       topo = 420;
       fireEvent.click(barra().getByRole("button", { name: "Anotações" })); await waitFor(() => expect(titulo()).toBe("Anotações"));
       expect(area()).toBeTruthy();
+      topo = 420;
+      fireEvent.click(barra().getByRole("button", { name: "Menu" }));
+      fireEvent.click(within(screen.getByRole("region", { name: "Menu de navegação" })).getByRole("button", { name: "Minha conta" }));
       topo = 0;                                                              // a tela nova começa no topo
-      fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Voltar" }));
       await waitFor(() => expect(topo).toBe(420));
     } finally { delete (HTMLElement.prototype as unknown as { scrollTop?: number }).scrollTop; }
   });
@@ -93,13 +97,12 @@ describe("celular: menu e barra inferior", () => {
     await montar(mestre);
     const botao = barra().getByRole("button", { name: "Menu" });
     fireEvent.click(botao);
-    const dialogo = screen.getByRole("dialog", { name: "Menu de navegação" });
-    expect(dialogo.closest(".mobile-menu-overlay")).toBeTruthy();
-    expect(botao.getAttribute("aria-expanded")).toBe("true");
-    expect(barra().getByRole("button", { name: "Início" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Fechar menu" }));
-    expect(screen.queryByRole("dialog", { name: "Menu de navegação" })).toBeNull();
-    expect(botao.getAttribute("aria-expanded")).toBe("false");
+    const dialogo = screen.getByRole("region", { name: "Menu de navegação" });
+    expect(dialogo.closest(".mobile-menu-overlay")).toBeNull();   // é uma página, não uma janela
+    expect(botao.getAttribute("aria-current")).toBe("page");
+    fireEvent.click(barra().getByRole("button", { name: "Início" }));
+    expect(screen.queryByRole("region", { name: "Menu de navegação" })).toBeNull();
+    expect(botao.getAttribute("aria-current")).toBeNull();
   });
 });
 
@@ -109,7 +112,7 @@ describe("celular: Ficha do jogador", () => {
     await montar(jogador, dados());
     fireEvent.click(barra().getByRole("button", { name: "Ficha" }));
     await aguardarFicha("Torin");
-    expect(screen.getByRole("button",{name:"Voltar"})).toBeTruthy();
+    expect(screen.queryByRole("button",{name:"Voltar"})).toBeNull();   // Ficha é uma seção principal
   });
   it("um ID recente adulterado não prova propriedade da ficha alheia", async () => {
     await montar(jogador, dados());
@@ -117,7 +120,6 @@ describe("celular: Ficha do jogador", () => {
     fireEvent.click(barra().getByRole("button", {name:"Ficha"}));
     await aguardarFicha("Torin");
     expect(titulo()).not.toBe("Alheio");
-    expect(screen.getByRole("button",{name:"Voltar"})).toBeTruthy();
   });
   it("lembra a última ficha aberta e volta a ela", async () => {
     await montar(jogador, dados());
@@ -187,9 +189,9 @@ describe("celular: alterações não salvas", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect((screen.getByLabelText("Nome") as HTMLInputElement).value).toBe("Lydia Editada");
   });
-  it("o botão Voltar também respeita a proteção; Descartar alterações conclui a navegação", async () => {
+  it("Descartar alterações conclui a navegação", async () => {
     await abrirFichaSuja();
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    fireEvent.click(barra().getByRole("button", { name: "Início" }));
     expect(await screen.findByRole("alertdialog")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Descartar alterações" }));
     await waitFor(() => expect(screen.queryByLabelText("Nome")).toBeNull());

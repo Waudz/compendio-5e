@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, openDemo, navigate, mobile, evidence, insideFocus } from './helpers';
+import { test, expect, openDemo, navigate, mobile, evidence } from './helpers';
 
 test('semântica WCAG da campanha e do Diário (axe + árvore acessível)', async ({ page }, info) => {
   await openDemo(page, 'jogador');
@@ -53,21 +53,15 @@ test('Escape fecha o menu contextual e devolve foco ao acionador', async ({ page
   await expect(page.getByRole('menu')).toHaveCount(0); await expect(trigger).toBeFocused();
 });
 
-test('diálogo do menu mobile recebe foco, contém Tab e fecha com Escape', async ({ page }, info) => {
+test('Menu mobile é uma página: sem sobreposição, alcançável por teclado e com a barra disponível', async ({ page }, info) => {
   test.skip(!mobile(page), 'Menu mobile não existe no desktop.');
   await openDemo(page);
-  const trigger = page.getByRole('button', { name: 'Menu', exact: true });
-  await trigger.focus(); await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Menu de navegação' });
-  await expect(dialog).toBeVisible(); await evidence(page, info, 'menu-mobile');
-  await insideFocus(dialog);
-  const buttons = dialog.getByRole('button');
-  await expect(buttons.first()).toBeFocused();
-  await page.keyboard.press('Shift+Tab'); await expect(buttons.last()).toBeFocused();
-  await page.keyboard.press('Tab'); await expect(buttons.first()).toBeFocused();
-  const count = await dialog.getByRole('button').count();
-  for (let i = 0; i <= count; i++) { await page.keyboard.press('Tab'); await insideFocus(dialog); }
-  await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0); await expect(trigger).toBeFocused();
+  const barra = page.getByRole('navigation', { name: 'Navegação mobile' });
+  await barra.getByRole('button', { name: 'Menu', exact: true }).focus(); await page.keyboard.press('Enter');
+  const menu = page.getByRole('region', { name: 'Menu de navegação' });
+  await expect(menu).toBeVisible(); await evidence(page, info, 'menu-mobile');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await barra.getByRole('button', { name: 'Início', exact: true }).click(); await expect(menu).toHaveCount(0);
 });
 
 test('nomes acessíveis acompanham texto visível e títulos não entram na persistência', async ({ page }) => {
@@ -76,7 +70,7 @@ test('nomes acessíveis acompanham texto visível e títulos não entram na pers
   await expect(hero).toBeVisible();
   await expect(hero).toHaveAttribute('title','Abrir ficha de Lydia Valenmoor');
   if (!mobile(page)) {
-    await expect(page.getByRole('button', {name:'Campanha ativa: Sociedade do Véu Negro',exact:true})).toBeVisible();
+    await expect(page.getByRole('button', {name:/^Campanha ativa: Sociedade do Véu Negro/})).toBeVisible();
     await expect(page.getByRole('tab', {name:'Sociedade do Véu Negro',exact:true})).toBeVisible();
   }
   await navigate(page,'Conta'); await navigate(page,'Início');
