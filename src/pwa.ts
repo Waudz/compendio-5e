@@ -20,7 +20,7 @@ export function registrarPwa(): void {
   const base = import.meta.env.BASE_URL;
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (aplicando) window.location.reload(); });
   void navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).then(reg => {
-    const avisar = () => { const espera = reg.waiting; if (espera && navigator.serviceWorker.controller) { atualizacao = () => { aplicando = true; espera.postMessage("ATUALIZAR"); }; ouvintes.forEach(f => f()); } };
+    const avisar = () => { const espera = reg.waiting; if (espera && navigator.serviceWorker.controller) { atualizacao = () => { aplicando = true; (reg.waiting ?? espera).postMessage("ATUALIZAR"); window.setTimeout(() => window.location.reload(), 4000); /* se a troca não vier, recarregar já traz a versão nova da rede */ }; ouvintes.forEach(f => f()); } };
     avisar();
     reg.addEventListener("updatefound", () => { const novo = reg.installing; novo?.addEventListener("statechange", () => { if (novo.state === "installed") avisar(); }); });
     const verificar = () => { void reg.update().catch(() => {}); };
