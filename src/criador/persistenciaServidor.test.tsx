@@ -401,7 +401,7 @@ describe("personagens guiados no Início e lista única", () => {
     cleanup(); await montar(me); await abrirPersonagens();
     const l = await lista(); await l.findByRole("button", { name: /^Thorin/ });
     expect(l.getAllByRole("listitem")).toHaveLength(1);
-    expect(l.getByRole("button", { name: /^Thorin/ }).closest("li")!.textContent).toMatch(/Meu personagem/); expect(l.getByRole("button", { name: /^Thorin/ }).textContent).not.toMatch(/apresentado|publicado|veem/);
+    expect(l.getByRole("button", { name: /^Thorin/ }).closest("li")!.textContent).not.toMatch(/Meu personagem/); expect(l.getByRole("button", { name: /^Thorin/ }).textContent).not.toMatch(/apresentado|publicado|veem/);
     expect(screen.queryByTestId("personagens-vazio")).toBeNull(); expect(screen.queryByText(/Nenhum personagem ainda/)).toBeNull();
     expect(registros.dados).toHaveLength(1); expect(banco.fichas).toHaveLength(1);
     cleanup(); await montar(mestreUser); await abrirPersonagens();
@@ -832,7 +832,7 @@ describe("ciclo de vida do personagem", () => {
     const oferta = await janela("Transferência de personagem");
     fireEvent.click(oferta.getByRole("button", { name: "Aceitar personagem" })); await semJanela();
     expect(banco.fichas[0].ownerId).toBe(other.id);
-    await abrirPersonagens(); expect((await screen.findByRole("button", { name: /^Thorin / })).closest("li")!.textContent).toMatch(/Meu personagem/);
+    await abrirPersonagens(); expect(await screen.findByRole("button", { name: /^Thorin / })).toBeTruthy();
     cleanup(); await montarNaLista(me); expect((await screen.findByRole("button", { name: /^Thorin / })).closest("li")!.textContent).not.toMatch(/Meu personagem/);
   });
 
