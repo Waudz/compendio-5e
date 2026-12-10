@@ -87,14 +87,15 @@ const rotulosDoNpc = (e: { title: string; fields?: Record<string, string> }) => 
   const visto = apresentarNome(e.title, e.fields?.nickname, e.fields?.nameDisplay);
   return { title: visto.nome, alcunha: visto.alcunha ?? undefined };
 };
-function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[]): { linhas: LinhaDePersonagem[]; carregando: boolean } {
+function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[], /** Jogador: só os NPCs que o servidor entrega, abertos na consulta pública. */ jogador = false): { linhas: LinhaDePersonagem[]; carregando: boolean } {
   const conhecimento = useConhecimento(), definicoes = useDefinicoes();
-  const comFicha = ativo ? conhecimento.items.filter(e => e.category === "npc") : [];   // todos os NPCs: o inventário e o comércio não dependem de ficha
+  const comFicha = ativo ? conhecimento.items.filter(e => e.category === "npc" && (!jogador || e.visible)) : [];   // todos os NPCs: o inventário e o comércio não dependem de ficha
   const precisa = comFicha.some(e => e.combatDefinitionId);
   const [padrao, setPadrao] = useState<Awaited<ReturnType<typeof import("./catalogue/contratos").todosOsMonstros>>>([]);
   useEffect(() => { if (!precisa) return; let vivo = true; void import("./catalogue/contratos").then(c => c.todosOsMonstros()).then(ms => { if (vivo) setPadrao(ms); }, () => {}); return () => { vivo = false; }; }, [precisa]);
   const monstros = useMemo(() => (padrao.length ? aplicarDaCampanha("monster", padrao, definicoes.lista) : padrao), [padrao, definicoes.lista]);
   return { carregando: ativo && conhecimento.loading, linhas: comFicha.map(e => {
+    if (jogador) return { id: e.id, ...rotulosDoNpc(e), subtitle: [e.fields?.race, e.fields?.occupation, e.fields?.residence].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     if (e.characterSheet) {
       const f = fichasDeNpc?.find(x => x.id === e.id);
       const dados = f ? [f.classId ? rotuloClasse(f.classId) : null, f.nivel != null ? `nível ${f.nivel}` : null].filter(Boolean).join(" · ") : "";
@@ -129,7 +130,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   }, [api, fichas, cid, userId, v, tentativa]);
   const locais = useMemo<ResumoPersonagemGuiado[]>(() => { try { return userId && cid ? armazenamentoLocalExperimental(userId, cid).listar() : []; } catch { return []; } }, [userId, cid, v, tentativa]);
   useEffect(() => { locais.forEach(g => registrarTitulo(g.id, g.nome)); dados?.personagens.forEach(p => registrarTitulo(p.id, p.nome)); }, [locais, dados]);   // abas restauradas mostram o nome
-  const { linhas: npcsDoCompendio, carregando: carregandoNpcs } = useNpcsComFicha(!!mestre && !somenteMeus, dados?.fichasDeNpc);
+  const { linhas: npcsDoCompendio, carregando: carregandoNpcs } = useNpcsComFicha(!somenteMeus, dados?.fichasDeNpc, !mestre);
   const selecaoDe = useSelecao(`${userId}:${cid}:${active?.role}`);
   const caminhos = useUrlsDosCaminhos(dados?.personagens ?? []);
   // PV e condições vêm da mesma fonte da ficha (e, nos NPCs de criatura, da mesma fila)
@@ -172,11 +173,11 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     const rodape = [npc ? "Com ficha de personagem" : null, !npc && p.situacao !== "ativo" ? ROTULO_SITUACAO[p.situacao] : null,
       p.pendenteDe ? `Transferência aguardando ${jogador(p.pendenteDe) ?? "aceite"}` : null, aviso].filter(Boolean).join(" · ");
     return { id: p.id, title: p.nome, category: npc ? "npc" : "character", body: "", image: p.retratoUrl ?? caminhos.get(p.id) ?? null,
-      alcunha: p.alcunha, subtitle: [responsavel, p.raca, p.classeNaLista ?? p.classe, p.nivel != null ? `nível ${p.nivel}` : null, p.meu ? (p.comFicha ? "sua ficha" : "seu") : null].filter(Boolean).join(" · "),
-      rodape: rodape || undefined, spec: abreFicha(p) ? { kind: "ficha", ref: p.id, title: p.nome } : identidadeSpec(p.id, p.nome),
+      alcunha: p.alcunha, subtitle: [p.meu ? null : responsavel, p.raca, p.classeNaLista ?? p.classe, p.nivel != null ? `nível ${p.nivel}` : null].filter(Boolean).join(" · "),
+      meu: !npc && p.meu, rodape: [!npc && p.meu ? "Meu personagem" : null, rodape].filter(Boolean).join(" · ") || undefined, spec: abreFicha(p) ? { kind: "ficha", ref: p.id, title: p.nome } : identidadeSpec(p.id, p.nome),
       busca: normalizar(`${p.nome} ${p.busca ?? p.alcunha ?? ""} ${responsavel ?? ""}`), situacaoDaLinha: situacaoDe(p), npc, personagem: p };
   };
-  // o jogador só vê aventureiros em jogo; NPCs e personagens fora de jogo são assunto do mestre (a narrativa continua no Compêndio)
+  // o jogador vê aventureiros em jogo e os NPCs que conhece; personagens fora de jogo são assunto do mestre
   const doGrupo = todos.filter(p => p.situacao !== "compendio" && (somenteMeus ? p.meu : mestre || p.situacao === "ativo"));
   const rascunhos: LinhaDePersonagem[] = (fichas ? [] : locais).map(g => ({ id: g.id, title: g.nome, category: "character", body: "", subtitle: `${rotuloClasse(g.classId)} · nível ${g.nivel} · guiado (neste navegador)`,
     rodape: "Rascunho", spec: { kind: "criador", ref: g.id, title: g.nome }, busca: normalizar(g.nome), situacaoDaLinha: "ativos", npc: false }));
@@ -188,7 +189,8 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   };
   const linhas = universo.map(comEstado).filter(l => (tipo === "todos" || (tipo === "npcs") === l.npc) && (situacao === "todos" || l.situacaoDaLinha === situacao) && (comFicha === "todos" || !!l.semFicha === (comFicha === "sem")) && termos.every(t => l.busca.includes(t)))
     .sort((a, b) => compararPersonagens({ nome: a.title, meu: !a.npc && a.personagem?.meu }, { nome: b.title, meu: !b.npc && b.personagem?.meu }, ordem === "inverso"));
-  const mostraSecoes = mestre && !somenteMeus && tipo === "todos";
+  const mostraSecoes = !somenteMeus && tipo === "todos";
+  const meus = linhas.filter(l => !l.npc && !!l.meu), outros = linhas.filter(l => !l.npc && !l.meu), tituloOutros = meus.length ? "Outros aventureiros" : "Aventureiros";
   const vazio = !!dados && universo.length === 0;
   // elegível: quem o usuário pode gerenciar E está visível com os filtros e a pesquisa atuais
   const podeSelecionar = mestre && comCiclo && !somenteMeus;
@@ -243,8 +245,9 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     {!!dados && !vazio && !linhas.length && <p className="muted" role="status">{termos.length ? "Nenhum personagem encontrado nesta pesquisa." : "Nenhum personagem neste filtro."}</p>}
     <section className="personagens-lista" aria-label="Personagens da campanha">
       {mostraSecoes ? <>
-        {linhas.some(l => !l.npc) && <section aria-label="Aventureiros"><h2 className="personagens-secao">Aventureiros</h2>{cartoes(linhas.filter(l => !l.npc), "Aventureiros")}</section>}
-        {!!dados && !vazio && linhas.length > 0 && <section aria-label="NPCs"><h2 className="personagens-secao">NPCs</h2>
+        {meus.length > 0 && <section aria-label="Meus personagens"><h2 className="personagens-secao">{meus.length === 1 ? "Meu personagem" : "Meus personagens"}</h2>{cartoes(meus, "Meus personagens")}</section>}
+        {outros.length > 0 && <section aria-label={tituloOutros}><h2 className="personagens-secao">{tituloOutros}</h2>{cartoes(outros, tituloOutros)}</section>}
+        {!!dados && !vazio && linhas.length > 0 && (mestre || linhas.some(l => l.npc)) && <section aria-label="NPCs"><h2 className="personagens-secao">NPCs</h2>
           {linhas.some(l => l.npc) ? cartoes(linhas.filter(l => l.npc), "NPCs")
             : !carregandoNpcs && <p className="muted personagens-sem-npc">{termos.length || situacao !== "todos" ? "Nenhum NPC neste filtro." : "Nenhum NPC ainda."}</p>}</section>}
       </> : cartoes(linhas, somenteMeus ? "Meus personagens" : "Aventureiros")}
@@ -262,7 +265,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   if (emJanela) return pagina;
   return <ExploradorDeRegistros rotuloLista={somenteMeus ? "Todos os meus personagens" : "Todos os personagens"} id="personagens" titulo={somenteMeus ? "Meus personagens" : "Personagens"} aberto={aberto} abrir={abrirAqui} onOpenContent={onOpenContent}
     busca={pesquisa} onBusca={setPesquisa} rotuloBusca="Buscar personagem"
-    grupos={[{ titulo: "Jogadores", itens: linhas.filter(l => !l.npc && !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }, { titulo: "NPCs", itens: linhas.filter(l => l.npc && !!l.spec).map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]}>
+    grupos={[...(somenteMeus ? [] : [{ titulo: "Meus personagens", itens: meus.filter(l => !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]), { titulo: somenteMeus ? "Jogadores" : tituloOutros, itens: (somenteMeus ? linhas.filter(l => !l.npc) : outros).filter(l => !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }, { titulo: "NPCs", itens: linhas.filter(l => l.npc && !!l.spec).map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]}>
     {pagina}
   </ExploradorDeRegistros>;
 }

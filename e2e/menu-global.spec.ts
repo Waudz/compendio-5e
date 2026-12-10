@@ -12,7 +12,7 @@ for (const role of ['mestre','jogador'] as const) {
     await expect(menu).toBeVisible();
     const expected = role === 'mestre'
       ? ['Fechar menu','Ver como jogador','Gerenciar campanhas','Personagens','Diário','Encontros','Minha conta','Configurações','Sobre o Compêndio','Sair']
-      : ['Fechar menu','Minhas campanhas','Diário','Minha conta','Configurações','Sobre o Compêndio','Sair'];
+      : ['Fechar menu','Minhas campanhas','Personagens','Diário','Minha conta','Configurações','Sobre o Compêndio','Sair'];
     // no computador as páginas ficam só no menu lateral
     await expect(menu.getByRole('button')).toHaveText(expected.filter(x => mobile ? x !== 'Fechar menu' : !['Personagens','Diário','Encontros'].includes(x)).map(x => x === 'Fechar menu' ? '' : x));
     await expect(menu.locator('footer')).toContainText(/Compêndio \d+\.\d+\.\d+ · Alpha/);

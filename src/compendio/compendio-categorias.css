@@ -287,3 +287,5 @@
   .cd-tools.compacta .cd-filtro-select span{display:none}
   .cd-tools.compacta .cd-filtro-select{flex:1 1 0;min-width:0}.cd-tools.compacta .cd-filtro-select select{width:100%}
 }
+.cd-cards > li.cd-meu { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.cd-cards > li.cd-meu footer small { color: var(--accent); font-weight: 600; }

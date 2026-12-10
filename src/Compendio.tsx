@@ -9,6 +9,7 @@ import { AbaBestiario } from "./compendio/AbaBestiario";
 import { PertencesNpc } from "./npc/PertencesNpc";
 import { useNpcEmAbas } from "./npc/PaginaNpc";
 import { FilePlus2 } from "lucide-react";
+import { PersonagensPanel } from "./Personagens";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import { FichaDoNpc } from "./npc/FichaDoNpc";
 import {VoltarPaginaContext} from "./voltarPagina";
@@ -374,11 +375,14 @@ function FichaDoCatalogo({efetiva,registro,ficha,onOpenContent}:{efetiva:Definic
 
 /** Categorias são destinos do mesmo histórico, não páginas escondidas dentro do índice. */
 export function CategoriaCompendio({id,onOpenContent}:{id:string;onOpenContent:(s:TabSpec)=>void}){
+ const previa=useModoJogador().ativa;
  const {active}=useCampaigns(),back=useContext(VoltarPaginaContext);
  const gate=useCatalogueCampaign(onOpenContent);if(gate)return gate;
  const definition=Object.values(grupos).flat().find(c=>c.id===id);
  if(!definition)return <div className="content"><Aviso t="Categoria indisponível."/></div>;
  const voltar=()=>back?back():onOpenContent({kind:"secao",ref:"compendio"});
+ // o jogador usa a mesma página de Personagens do mestre, com o explorador lateral
+ if(id==='personagens'&&active?.role==='jogador'&&!previa)return <PersonagensPanel onOpenContent={onOpenContent}/>;
  return ['personagens','locais','organizacoes','descobertas'].includes(id)||(id==='monstros'&&active?.role!=='mestre')
   ?<ListaCampanha category={id} onBack={voltar} onOpenContent={onOpenContent}/>
   :<CompendioCatalogo categoriaInicial={id} onVoltar={voltar} onOpenContent={onOpenContent}/>;

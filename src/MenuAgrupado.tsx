@@ -19,7 +19,7 @@ export function itensDoMenu(role: "mestre" | "jogador"): { titulo: string; itens
   const categoria = (c: (typeof grupos)["Regras"][number]): ItemDoMenu => ({ spec: { kind: "categoria", ref: c.id, title: c.nome }, titulo: c.id === "classes" ? "Classes e subclasses" : c.nome, icone: c.Icon });
   return [
     { titulo: "Mesa", itens: secoes.map(s => ({ spec: { kind: "secao" as const, ref: s.page }, titulo: s.title, icone: s.icon })) },
-    { titulo: "Campanha", itens: grupos.Campanha.map(c => role === "mestre" && c.id === "personagens" ? { spec: { kind: "secao" as const, ref: "personagens" }, titulo: personagens.title, icone: personagens.icon } : categoria(c)) },
+    { titulo: "Campanha", itens: grupos.Campanha.map(c => c.id === "personagens" ? { spec: { kind: "secao" as const, ref: "personagens" }, titulo: personagens.title, icone: personagens.icon } : categoria(c)) },
     { titulo: "Referência", itens: DIRETOS.map(id => categoria(grupos.Regras.find(c => c.id === id)!)), submenu: grupos.Regras.filter(c => !DIRETOS.includes(c.id)).map(categoria) },
   ];
 }
