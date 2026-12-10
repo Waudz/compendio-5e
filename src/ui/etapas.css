@@ -51,8 +51,6 @@
 .grade-escolha > button.marcado, .variantes > button.marcado { border-color: var(--dnd-ouro, var(--accent)); box-shadow: inset 0 0 0 1px var(--dnd-ouro, var(--accent)); background: color-mix(in srgb, var(--dnd-ouro, var(--accent)) 14%, var(--panel)); }
 .variantes { display: flex; flex-wrap: wrap; gap: 6px; }
 .criador.sistema-dnd .variantes > button, .variantes > button { margin: 0; width: auto; flex: 1 1 130px; min-height: 40px; padding: 8px 10px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 13px; }
-.escolha-divisor { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; font-size: 13px; font-weight: 650; color: var(--dnd-ouro-claro, var(--text)); }
-.escolha-divisor::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .escolha-lado { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
 .escolha-lado > * { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 @container (min-width: 700px) { .escolha-lado { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); } }

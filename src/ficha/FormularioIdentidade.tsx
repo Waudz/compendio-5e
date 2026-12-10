@@ -6,9 +6,9 @@ import type { CharacterDraft } from "../rules/character-domain";
 import { ehVisivel, ORIGEM_PUBLICA, publicIdentityCard, type ChaveVisivel, type PublicIdentity, type SheetPublicSource } from "../rules/public-identity";
 import { races2014 } from "../criador/regras-2014";
 import { Marca, VisibilidadeAvancada } from "../ui/Visibilidade";
+import "../ui/ui.css";
 import { CamposDeOrigem } from "../ui/CamposHistoria";
 import { ExibicaoDoNome } from "../ui/ExibicaoDoNome";
-import { CAMPOS_HISTORIA } from "./campos";
 import { BotaoReferencia } from "../compendio/referencias";
 import { registroSpec } from "../compendio/navegacao";
 import type { TabSpec } from "../workspace";
@@ -46,6 +46,7 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
   const comoAparece = (k: "name" | "race") => !somenteFicha && identity[k].mode === "custom" && identity[k].value?.trim()
     ? <small className="visivel-como">Visível: {identity[k].value!.trim()}</small> : null;
   return <div className="formulario-identidade">
+    <h3 className="escolha-divisor">Identidade principal</h3>
     <div className="identidade-topo">
       {comRetrato && <CampoRetrato valor={draft.portrait ?? ""} campaignId={campaignId} onChange={portrait => onDraft({ ...draft, portrait })}/>}
       <div className="identidade-coluna">
@@ -68,13 +69,18 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
       <div><dt>Classe</dt><dd>{origem.characterClass || "—"}</dd></div>
       <div><dt>Nível</dt><dd>{origem.level || "—"}</dd></div>
     </dl>
+    <h3 className="escolha-divisor">Informações pessoais <small>opcional</small></h3>
     <div className="identidade-origem"><CamposDeOrigem value={historia} onChange={contar} marca={id => marca(ORIGEM_PUBLICA[id], id === "ocupacao" ? "Ocupação" : id === "naturalidade" ? "Naturalidade" : "Residência")}/></div>
+    <h3 className="escolha-divisor">Descrição e história <small>opcional</small></h3>
     <div className="campo-visivel"><label>Descrição
-      <textarea aria-label="Descrição" rows={3} maxLength={4000} disabled={somenteFicha && descricaoPublica} value={descricaoPublica ? identity.description : historia.descricao ?? ""}
+      <textarea aria-label="Descrição" rows={2} maxLength={4000} disabled={somenteFicha && descricaoPublica} value={descricaoPublica ? identity.description : historia.descricao ?? ""}
         onChange={e => descricaoPublica ? onIdentity({ ...identity, description: e.target.value }) : contar({ ...historia, descricao: e.target.value })}/></label>
       {marca("description", "Descrição")}</div>
-    {CAMPOS_HISTORIA.map(([id, rotulo]) => <div key={id}>{texto(id, rotulo, id === "historia" ? 6 : 3, id === "historia" ? 8000 : 1500)}</div>)}
-    {texto("observacoes", "Observações", 3, 1500)}
+    {texto("historia", "História", 3, 8000)}
+    <h3 className="escolha-divisor">Vínculos e observações <small>opcional</small></h3>
+    {texto("vinculos", "Vínculos pessoais", 2, 1500)}
+    {texto("observacoes", "Observações", 2, 1500)}
+    <p className="muted identidade-depois">O que for opcional pode ser preenchido depois, na ficha.</p>
     {somenteFicha && <p className="notice identidade-largo" role="note">A apresentação aos outros jogadores pertence ao dono do personagem. Como mestre, você edita a ficha, mas não a altera.</p>}
   </div>;
 }

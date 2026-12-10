@@ -183,3 +183,5 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 
 /* atalho de gestão sob a lista de participantes: com respiro, sem encostar no último cartão */
 .home-people .btn-convidar { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; }
+.escolha-divisor { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; font-size: 13px; font-weight: 650; color: var(--dnd-ouro-claro, var(--text)); }
+.escolha-divisor::after { content: ""; flex: 1; height: 1px; background: var(--line); }

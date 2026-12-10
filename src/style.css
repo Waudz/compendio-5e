@@ -1723,3 +1723,11 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 
 /* um único item no pé do menu lateral */
 .sidebar nav>.nav-item.account{margin-top:auto}
+
+/* Expansíveis do aplicativo: título alinhado, seta discreta à direita e boa área de toque. Menus em <details> ficam de fora. */
+details:not(.galeria-menu) > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+details:not(.galeria-menu) > summary::-webkit-details-marker { display: none; }
+details:not(.galeria-menu) > summary::marker { content: ""; }
+details:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { content: ""; flex: none; margin-left: auto; margin-right: 4px; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: .65; transform: translateY(-2px) rotate(45deg); transition: transform .18s ease; }
+details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { transform: translateY(2px) rotate(225deg); }
+@media (prefers-reduced-motion: reduce) { details > summary::after { transition: none !important; } }

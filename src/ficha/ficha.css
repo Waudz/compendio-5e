@@ -448,3 +448,12 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 
 /* a faixa de abas grudada encosta exatamente no topo da ficha */
 @media (min-width: 701px) { .content.ficha.ficha-jogo { padding-top: var(--recuo) !important; } }
+
+/* identidade: blocos com título, textos que crescem conforme a escrita */
+.formulario-identidade h3.escolha-divisor small { font-weight: 400; font-size: 11px; color: var(--text-2); }
+.formulario-identidade textarea { field-sizing: content; max-height: 16em; }
+.formulario-identidade .identidade-depois { margin: 0; font-size: 12px; }
+/* painel estreito: o retrato é opcional e não pode empurrar o nome para fora da tela */
+@container (max-width: 639px) {
+  .formulario-identidade .seletor-retrato label.seletor-retrato-quadro { width: 112px !important; height: 112px !important; }
+}
