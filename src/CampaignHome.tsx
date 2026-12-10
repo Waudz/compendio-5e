@@ -159,7 +159,7 @@ export function CampaignHome({ id, onOpen, onOpenContent, diario, aventureiros }
   return <div className="home" data-testid="campanha-inicio">
     <FaixaCapa capa={capa} nome={mem.campaign.name} acao={isMaster && <button type="button" className="home-edit" aria-label="Gerenciar campanha" title="Gerenciar campanha" aria-haspopup="dialog" onClick={() => { setNaGente(false); setEditing(true); }}><Settings size={14} aria-hidden="true"/> Gerenciar</button>}/>
     {capa.msg && !editing && <div className="notice err" role="alert">{capa.msg}</div>}
-    <p className={descricao ? "home-desc" : "home-desc muted"}>{descricao || "Sem descrição."}</p>
+    {descricao && <p className="home-desc">{descricao}</p>}
     <Aventureiros campaignId={id} fonte={aventureiros ?? fonteAv ?? undefined} onOpenContent={onOpenContent} mestre={isMaster} memoria={memoria("aventureiros")}/>
     <div className="home-columns">
       <DiarioPrevia campaignId={id} isMaster={isMaster} fonte={diarioFonte} onOpenContent={onOpenContent} onOpen={onOpen} memoria={memoria("diario")}/>

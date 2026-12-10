@@ -57,9 +57,9 @@ describe("Início: mestre", () => {
     await waitFor(() => expect(api.update).toHaveBeenCalledWith("ca", "Mesa Renomeada", "Nova."));
     await waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: "campanha", ref: "ca", title: "Mesa Renomeada" }));
   });
-  it("campanha sem descrição mostra estado vazio; nome inválido é recusado sem chamar a API", async () => {
+  it("campanha sem descrição não mostra texto no lugar; nome inválido é recusado sem chamar a API", async () => {
     const { api } = await montarHome(mestre(""));
-    expect(screen.getByText("Sem descrição.")).toBeTruthy();
+    expect(screen.queryByText("Sem descrição.")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Gerenciar campanha" }));
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "  " } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar informações" }));

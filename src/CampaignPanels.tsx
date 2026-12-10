@@ -198,7 +198,7 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false, 
       <label>Nome<input value={name} maxLength={MAX_NAME} onChange={e => setName(e.target.value)}/></label>
       <label>Descrição<textarea value={desc} maxLength={MAX_DESCRIPTION} rows={3} onChange={e => setDesc(e.target.value)}/></label>
       <button className="btn-secondary" disabled={save.busy}>{save.busy ? "Salvando…" : "Salvar informações"}</button></form>
-      : <p>{c.description || "Sem descrição."}</p>}
+      : c.description && <p>{c.description}</p>}
     <Notice m={save.msg}/>
 
 </>}
