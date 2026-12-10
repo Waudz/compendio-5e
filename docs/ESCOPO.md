@@ -479,3 +479,42 @@ Commits na `main`: 0921388, 1f07996, bcd558d, a9eb05a, 19dafa6, 4852eb9, 9d73167
 ### Notificações push
 
 Não existe push do sistema operacional: há notificações internas e atualização com o aplicativo aberto. Com o aplicativo fechado nada é enviado. Faltaria service worker com `push`, chaves VAPID, tabela de inscrições, função de envio no Supabase e o pedido de permissão (alguns dias de trabalho, com teste em aparelho real).
+
+## Finalização e estabilização (10/12/2026, pedido do William)
+
+Migrações: `0044`–`0046` aplicadas; **`0047`–`0050` pendentes** (aplicação pelo ChatGPT, na ordem). Nenhuma nova foi criada nesta rodada.
+
+Decisões: só a barra da janela é fixa; identidade e indicadores rolam, as abas param no topo e há uma única rolagem por ficha. Listas de consulta compactas, com ícone por categoria quando não há imagem. Textos de enciclopédia em subtítulos, sem um cartão por parágrafo. No celular o título da tela fica só na barra do alto.
+
+### Concluída e validada (testes e demonstração local, computador e celular emulado)
+
+- Rolagem única das fichas e abas fixas, inclusive a ficha do jogador a 390 px.
+- Listas compactas; ícones por categoria; pesquisa global com ícone e nome antes do texto.
+- Habilidades com classe, subclasse e nível e filtros; origens com característica e perícias.
+- Notificações compactas, com "Marcar como lida" no menu da linha.
+- Gerenciar conhecimento: prévia mais larga e edição por ícone; consulta da criatura em subtítulos.
+- Personagens sem a marca repetida; títulos duplicados retirados de Personagens e Conta no celular.
+- Jogador não lê mecânica de criatura por leitura direta das tabelas (teste SQL).
+
+### Implementada, não validada em produção
+
+- Envio dos encontros antigos do aparelho para a campanha (não apaga nada): conferir no computador onde foram criados.
+- Níveis e liberação item a item de criaturas, NPCs, locais e organizações; criaturas dependem de `0049` e `0050`.
+- Sessões reais de mestre e jogador ao mesmo tempo, atualização entre aparelhos, contador de notificações entre aparelhos e PWA instalada.
+
+### Parcialmente concluída
+
+- Textos de criaturas: **32 de 323**; faltam 291.
+- Referências: condições completas; origens fora do SRD continuam como resumo próprio; itens, magias, raças, classes e regras sem revisão.
+- Revisão funcional para 12/12: coberta pelos testes automatizados, sem roteiro manual completo.
+
+### Pendente
+
+- Editar campanha: conferir salvar, capa, moedas e saída com alteração não salva.
+- Itens personalizados criados no computador que não apareciam no celular: não investigado.
+- Falha ao carregar o perfil: reproduzida só na demonstração (corrigida); nome, e-mail e senha não testados com conta real.
+- Talentos de suplementos, histórico de descobertas, push externo e imagens em lote (depois da sessão).
+
+### Bloqueada
+
+- Abertura da própria ficha (Gibraltar Carissian): exige a conta real do jogador.

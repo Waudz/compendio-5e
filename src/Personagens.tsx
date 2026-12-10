@@ -230,7 +230,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
 
   const pagina = <div className="content personagens cd-page pagina-gestao">
     {confirmar}
-    <div className="row-between">{emJanela ? <span/> : <h1>{somenteMeus ? "Meus personagens" : "Personagens"}</h1>}<BotaoCriar opcoes={criacao}/></div>
+    <div className="row-between">{emJanela ? <span/> : <h1 className="titulo-repetido">{somenteMeus ? "Meus personagens" : "Personagens"}</h1>}<BotaoCriar opcoes={criacao}/></div>
     {aviso && <Aviso erro={!aviso.ok} t={aviso.t}/>}
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
     {dados?.avisoFichas && <Aviso erro t={`${dados.avisoFichas} A lista pode estar incompleta.`} onRetry={() => setTentativa(n => n + 1)}/>}

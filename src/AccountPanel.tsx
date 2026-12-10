@@ -81,7 +81,7 @@ export function AccountPanel() {
   const unsaved = useUnsaved();
   const f = useForm();
   if (status !== "authenticated") return null;   // a porta de entrada garante a sessão; nada de conta sem login
-  return <div className="auth conta"><h1>Conta</h1>
+  return <div className="auth conta"><h1 className="titulo-repetido">Conta</h1>
     <div className="conta-bloco"><ProfileName key={user?.id} client={client} userId={user?.id}/></div>
     <div className="conta-bloco"><p>Conectado como <strong>{user?.email}</strong>.</p><EmailForm key={`email:${user?.id}`}/></div>
     <div className="conta-bloco"><h2>Alterar senha</h2><NewPasswordForm/></div>
