@@ -1704,3 +1704,5 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
   .titulo-repetido { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .row-between > .titulo-repetido + * { margin-left: auto; }
 }
+/* Android: a área dos gestos usa a cor do fundo da raiz. No celular ela acompanha o menu inferior; o app mantém o próprio fundo. */
+@media(max-width:700px){:root:has(.mobile-simple){background:var(--panel)}.mobile-simple{background:var(--bg)}}
