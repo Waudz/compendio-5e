@@ -301,3 +301,6 @@
 .cd-tools{margin:8px 0}
 .cd-page .cat-filtros{margin:0 0 8px;padding:6px 12px}
 .cd-page .cat-filtros + p,.cd-page .cat-filtros + .muted{margin:6px 0}
+
+/* aviso informativo discreto, depois da lista */
+.cat-nota { font-size:12px; margin:12px 0 0; }
