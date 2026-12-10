@@ -11,8 +11,13 @@ test('arrastar de lado acompanha o dedo, mostra a vizinha e não deixa sobras', 
   await toque('touchStart', 320);
   for (const x of [280, 240, 190]) await toque('touchMove', x);
   await expect(page.locator('.gesto-previa')).toHaveCount(1);
-  expect(await page.locator('.mobile-conteudo').evaluate(e => (e as HTMLElement).style.transform)).toContain('translateX(-');
+  expect(await page.locator('.mobile-conteudo>.content').evaluate(e => (e as HTMLElement).style.transform)).toContain('translateX(-');
   await toque('touchMove', 120); await toque('touchEnd');
   await expect(titulo).toHaveText('Anotações');
   await expect(page.locator('.gesto-previa, .abas-indicador')).toHaveCount(0);
+  // a tela que chegou arrastando não repete a animação de entrada (era a piscada), nem depois de um tempo
+  const animacao = () => page.locator('.mobile-conteudo>*').first().evaluate(e => getComputedStyle(e).animationName);
+  expect(await animacao()).toBe('none');
+  await page.waitForTimeout(900);
+  expect(await animacao()).toBe('none');
 });

@@ -24,6 +24,14 @@ function depoisDeDesenhar(quadros: number, fazer: () => void) {
   requestAnimationFrame(proximo);
   window.setTimeout(rodar, 250);
 }
+const CARREGANDO = '.esq, .cat-esq, [aria-busy="true"], [data-carregando], .carregando-suave';
+/** O destino já pode ser visto: nada carregando à vista e imagens visíveis decodificadas. */
+function pronto(conteudo: HTMLElement[]) {
+  return conteudo.every(c => {
+    if ([c, ...c.querySelectorAll<HTMLElement>(CARREGANDO)].some(e => e.matches(CARREGANDO) && e.getClientRects().length)) return false;
+    return [...c.querySelectorAll("img")].every(i => { if (i.complete) return true; const r = i.getBoundingClientRect(); return !r.width || r.top > window.innerHeight || r.bottom < 0; });
+  });
+}
 const reduzido = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 type Barra = { barra: HTMLElement; botoes: HTMLButtonElement[]; i: number; principal: boolean };
@@ -47,33 +55,48 @@ function barraDe(el: Element, raiz: Element): Barra | null {
 }
 /** O que muda de uma aba para outra: tudo que vem depois da barra; na navegação principal, a tela inteira. */
 function conteudoDe(info: Barra, raiz: Element): HTMLElement[] {
-  if (info.principal) { const c = raiz.querySelector<HTMLElement>(":scope > .mobile-conteudo"); return c ? [c] : []; }
+  if (info.principal) {
+    const c = raiz.querySelector<HTMLElement>(":scope > .mobile-conteudo");
+    return !c ? [] : getComputedStyle(c).display === "contents" ? ([...c.children] as HTMLElement[]) : [c];
+  }
   const l: HTMLElement[] = [];
   for (let s = info.barra.nextElementSibling; s; s = s.nextElementSibling) l.push(s as HTMLElement);
   return l;
 }
 
+/** Linha onde o conteúdo trocado começa a aparecer: topo da tela ou, nas abas internas, a base da barra. */
+const limiteDe = (info: Barra, raiz: Element) => { const topo = raiz.getBoundingClientRect().top; return info.principal ? topo : Math.max(topo, info.barra.getBoundingClientRect().bottom); };
+const topoDe = (e: Element) => e.getBoundingClientRect().top - (parseFloat(getComputedStyle(e).marginTop) || 0);
+/** Onde o conteúdo está em relação a essa linha: positivo é respiro; negativo é o quanto já rolou para cima. */
+const deslocDe = (info: Barra, raiz: Element) => { const c = conteudoDe(info, raiz)[0]; return c ? topoDe(c) - limiteDe(info, raiz) : 0; };
+
 /** Retrato de uma aba já visitada: serve de prévia ao lado e para devolver a posição vertical. Nada é remontado para produzi-lo. */
-type Retrato = { nos: HTMLElement[]; escondido: number; esquerda: number; largura: number };
+type Retrato = { nos: HTMLElement[]; desloc: number; esquerda: number; largura: number };
 function retratar(info: Barra, raiz: Element): Retrato | null {
   const conteudo = conteudoDe(info, raiz); if (!conteudo.length) return null;
   const caixa = raiz.getBoundingClientRect(), primeiro = conteudo[0].getBoundingClientRect();
-  const limite = info.principal ? caixa.top : Math.max(caixa.top, info.barra.getBoundingClientRect().bottom);
   const nos = conteudo.map(c => {
     const copia = c.cloneNode(true) as HTMLElement;
     // cópia inerte: sem identificadores nem nomes (um radio copiado desmarcaria o verdadeiro)
     [copia, ...copia.querySelectorAll<HTMLElement>("[id], [name], [data-testid]")].forEach(e => { e.removeAttribute("id"); e.removeAttribute("name"); e.removeAttribute("data-testid"); });
     const originais = c.querySelectorAll<HTMLInputElement>("input, textarea, select");
     copia.querySelectorAll<HTMLInputElement>("input, textarea, select").forEach((campo, k) => { if (originais[k] && originais[k].type !== "file") campo.value = originais[k].value; });
+    copia.querySelectorAll("img").forEach(img => { img.loading = "eager"; img.decoding = "sync"; });
     return copia;
   });
-  return { nos, escondido: Math.max(0, limite - primeiro.top), esquerda: primeiro.left - caixa.left, largura: primeiro.width };
+  return { nos, desloc: topoDe(conteudo[0]) - limiteDe(info, raiz), esquerda: primeiro.left - caixa.left, largura: primeiro.width };
 }
 
-function montarPrevia(info: Barra, raiz: HTMLElement, retrato: Retrato | undefined): HTMLElement {
+/** Onde a vizinha vai aparecer depois da troca, para a prévia já nascer ali. */
+function destinoEm(info: Barra, atual: number, retrato: Retrato | undefined): number {
+  if (info.principal) return retrato?.desloc ?? atual;
+  return atual < 0 ? Math.min(0, retrato?.desloc ?? 0) : atual;   // barra parada no topo: a aba volta ao seu ponto (ou começa do início)
+}
+
+function montarPrevia(info: Barra, raiz: HTMLElement, retrato: Retrato | undefined, desloc: number): HTMLElement {
   const caixa = raiz.getBoundingClientRect();
   const conteudo = conteudoDe(info, raiz);
-  const topo = info.principal ? caixa.top : Math.max(caixa.top, info.barra.getBoundingClientRect().bottom);
+  const topo = limiteDe(info, raiz);
   const previa = document.createElement("div");
   previa.className = "gesto-previa"; previa.setAttribute("aria-hidden", "true"); previa.setAttribute("inert", "");
   Object.assign(previa.style, { left: `${caixa.left}px`, width: `${caixa.width}px`, top: `${topo}px`, height: `${Math.max(0, caixa.bottom - topo)}px` });
@@ -82,17 +105,16 @@ function montarPrevia(info: Barra, raiz: HTMLElement, retrato: Retrato | undefin
   const cadeia: Element[] = [];
   for (let a = conteudo[0]?.parentElement ?? null; a; a = a.parentElement) { cadeia.unshift(a); if (a === raiz) break; }
   for (const a of cadeia) { const d = document.createElement("div"); d.className = `gesto-casca ${a.className}`; dentro.append(d); dentro = d; }
-  const folha = document.createElement("div");
-  dentro.append(folha);
+  const folha = dentro;
   if (retrato) {
-    Object.assign(folha.style, { marginTop: `${-retrato.escondido}px`, marginLeft: `${retrato.esquerda}px`, width: `${retrato.largura}px` });
+    Object.assign(folha.style, { position: "relative", top: `${desloc}px`, marginLeft: `${retrato.esquerda}px`, width: `${retrato.largura}px` });
     folha.append(...retrato.nos.map(n => n.cloneNode(true)));
   } else folha.innerHTML = '<div class="esq esq-cartoes gesto-esqueleto">' + '<div class="esq-topo esq-cartao"><span class="esq-imagem"></span><span class="esq-textos"><span class="esq-barra alta" style="width:55%"></span><span class="esq-barra" style="width:35%"></span></span></div>'.repeat(4) + "</div>";
   (raiz.parentElement ?? document.body).append(previa);
   return previa;
 }
 
-type Arrasto = Barra & { linha: HTMLElement; conteudo: HTMLElement[]; previa?: HTMLElement; lado: 1 | -1 | 0; x: number; t: number; velocidade: number };
+type Arrasto = Barra & { atual: number; linha: HTMLElement; conteudo: HTMLElement[]; previa?: HTMLElement; lado: 1 | -1 | 0; x: number; t: number; velocidade: number };
 
 /** Um gesto horizontal passa para a aba vizinha acompanhando o dedo, com a vizinha entrando pela lateral. As bordas ficam livres para o
  *  "voltar" do sistema. `escopo` muda com usuário, campanha e visão: retratos de um nunca aparecem no outro. */
@@ -101,6 +123,7 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
     const el = raiz.current; if (!el) return;
     const retratos = new WeakMap<Element, Map<string, Retrato>>();
     let inicio: { x: number; y: number; alvo: Element; eixo?: "x" | "y" } | null = null, arrasto: Arrasto | null = null, ocupado = false;
+    let revelar: (() => void) | null = null;   // prévia ainda por cima, à espera do conteúdo definitivo
 
     const guardar = (info: Barra) => {
       if (info.i < 0) return;
@@ -108,15 +131,9 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
       let m = retratos.get(info.barra); if (!m) retratos.set(info.barra, (m = new Map()));
       m.set(rotulo(info.botoes[info.i]), r);
     };
-    /** Depois da troca: se a barra estava parada no topo, a aba volta para onde a pessoa a deixou. */
-    const devolverPosicao = (info: Barra, destino: HTMLButtonElement, antes: number) => {
-      if (info.principal || antes <= 0) return;
-      const alvo = retratos.get(info.barra)?.get(rotulo(destino))?.escondido; if (alvo === undefined) return;
-      depoisDeDesenhar(2, () => {
-        const conteudo = conteudoDe(info, el)[0]; if (!conteudo) return;
-        const agora = info.barra.getBoundingClientRect().bottom - conteudo.getBoundingClientRect().top;
-        el.scrollTop += alvo - agora;
-      });
+    /** Barra parada no topo: leva a aba de destino ao ponto em que a pessoa a deixou (ou ao começo dela). */
+    const devolverPosicao = (info: Barra, alvo: number) => {
+      if (conteudoDe(info, el).length) el.scrollTop += deslocDe(info, el) - alvo;
     };
 
     const limpar = (a: Arrasto) => {
@@ -133,7 +150,7 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
       if (getComputedStyle(info.barra).position === "static") info.barra.classList.add("arrastando-relativa");
       info.barra.classList.add("arrastando"); info.barra.append(linha);
       el.classList.add("em-gesto");
-      return { ...info, linha, conteudo, lado: 0, x: 0, t: 0, velocidade: 0 };
+      return { ...info, atual: deslocDe(info, el), linha, conteudo, lado: 0, x: 0, t: 0, velocidade: 0 };
     };
     /** Posição atual do arrasto: conteúdo, vizinha e indicador juntos. `dx` negativo anda para a direita. */
     const posicionar = (a: Arrasto, dx: number, transicao: string) => {
@@ -141,7 +158,8 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
       const passo = vizinha ? Math.max(-largura, Math.min(largura, dx)) : dx * .18;   // na ponta, resiste
       if (a.lado !== lado) {
         a.previa?.remove();
-        a.previa = vizinha ? montarPrevia(a, el, retratos.get(a.barra)?.get(rotulo(vizinha))) : undefined;
+        const retrato = vizinha ? retratos.get(a.barra)?.get(rotulo(vizinha)) : undefined;
+        a.previa = vizinha ? montarPrevia(a, el, retrato, destinoEm(a, a.atual, retrato)) : undefined;
         a.lado = lado;
       }
       for (const c of a.conteudo) { c.style.transition = transicao; c.style.transform = `translateX(${passo}px)`; }
@@ -158,34 +176,48 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
     };
     const concluir = (a: Arrasto, destino: HTMLButtonElement) => {
       ocupado = true;
-      const largura = el.clientWidth || window.innerWidth || 360, antes = retratos.get(a.barra)?.get(rotulo(a.botoes[a.i]))?.escondido ?? 0;
+      const largura = el.clientWidth || window.innerWidth || 360;
+      const alvo = destinoEm(a, a.atual, retratos.get(a.barra)?.get(rotulo(destino)));
       posicionar(a, -a.lado * largura, SUAVE);
       window.setTimeout(() => {
-        // a prévia segura a tela enquanto a aba de verdade monta
+        // a prévia segura a tela até o conteúdo de verdade estar montado, carregado e no lugar
         for (const c of a.conteudo) { c.style.transition = ""; c.style.transform = ""; }
-        trocar(a, destino, antes);
-        depoisDeDesenhar(3, () => { limpar(a); ocupado = false; });
+        trocar(destino);
+        let acabou = false;
+        const fim = () => { if (acabou) return; acabou = true; revelar = null; limpar(a); ocupado = false; };
+        revelar = fim;
+        const limite = Date.now() + 1500;
+        const conferir = () => {
+          if (acabou) return;
+          const montado = pronto(conteudoDe(a, el));
+          if (montado && !a.principal && a.atual < 0) devolverPosicao(a, alvo);
+          const noLugar = !a.principal || alvo >= 0 || Math.abs(deslocDe(a, el) - alvo) < 2;
+          if ((montado && noLugar) || Date.now() > limite) depoisDeDesenhar(2, fim); else window.setTimeout(conferir, 40);
+        };
+        depoisDeDesenhar(2, conferir);
       }, 230);
     };
-    const trocar = (info: Barra, destino: HTMLButtonElement, antes: number) => {
-      ultimaTroca = Date.now();
-      el.classList.add("sem-entrada");   // sem a animação de entrada: a tela já chegou com o dedo
-      window.setTimeout(() => el.classList.remove("sem-entrada"), 600);
-      porGesto = true; destino.click(); porGesto = false;
-      devolverPosicao(info, destino, antes);
-    };
+    const trocar = (destino: HTMLButtonElement) => { ultimaTroca = Date.now(); porGesto = true; destino.click(); porGesto = false; };
     let porGesto = false;
     // toque numa aba também guarda o retrato da que está saindo, para a prévia do próximo gesto
     const aoTocarAba = (e: Event) => {
       if (porGesto) return;
+      revelar?.();
       const botao = (e.target as Element | null)?.closest?.("button"); if (!botao) return;
       const app = el.parentElement, principal = botao.closest<HTMLElement>(".mobile-bottom-nav"), interna = botao.closest<HTMLElement>(BARRAS);
       if (principal && app?.contains(principal)) guardar(lerBarra(principal, true));
-      else if (interna && el.contains(interna)) { const info = lerBarra(interna, false), antes = info.i >= 0; if (antes && info.botoes[info.i] !== botao) { guardar(info); devolverPosicao(info, botao as HTMLButtonElement, retratos.get(interna)?.get(rotulo(info.botoes[info.i]))?.escondido ?? 0); } }
+      else if (interna && el.contains(interna)) {
+        const info = lerBarra(interna, false);
+        if (info.i < 0 || info.botoes[info.i] === botao) return;
+        guardar(info);
+        const atual = deslocDe(info, el), alvo = destinoEm(info, atual, retratos.get(interna)?.get(rotulo(botao)));
+        if (atual < 0) depoisDeDesenhar(2, () => devolverPosicao(info, alvo));
+      }
     };
 
     const largar = () => { if (arrasto) limpar(arrasto); arrasto = null; };
     const comecar = (e: TouchEvent) => {
+      revelar?.();
       if (ocupado) return;
       largar();
       const t = e.touches[0], alvo = e.target as Element;
@@ -222,7 +254,9 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
       const vizinha = info.botoes[info.i + (dx < 0 ? 1 : -1)];
       if (!vizinha) return;
       guardar(info);
-      trocar(info, vizinha, retratos.get(info.barra)?.get(rotulo(info.botoes[info.i]))?.escondido ?? 0);
+      const atual = deslocDe(info, el), alvo = destinoEm(info, atual, retratos.get(info.barra)?.get(rotulo(vizinha)));
+      trocar(vizinha);
+      if (!info.principal && atual < 0) depoisDeDesenhar(2, () => devolverPosicao(info, alvo));
     };
     const cancelar = () => { inicio = null; largar(); };
     const app = el.parentElement ?? el;
@@ -231,6 +265,6 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
     el.addEventListener("touchmove", mover, { passive: true });
     el.addEventListener("touchend", terminar, { passive: true });
     el.addEventListener("touchcancel", cancelar, { passive: true });
-    return () => { largar(); app.removeEventListener("click", aoTocarAba, true); el.removeEventListener("touchstart", comecar); el.removeEventListener("touchmove", mover); el.removeEventListener("touchend", terminar); el.removeEventListener("touchcancel", cancelar); };
+    return () => { revelar?.(); largar(); app.removeEventListener("click", aoTocarAba, true); el.removeEventListener("touchstart", comecar); el.removeEventListener("touchmove", mover); el.removeEventListener("touchend", terminar); el.removeEventListener("touchcancel", cancelar); };
   }, [raiz, escopo]);
 }

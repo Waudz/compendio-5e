@@ -7,6 +7,6 @@
 .gesto-previa { position: fixed; overflow: hidden; z-index: 2; background: var(--bg); pointer-events: none; will-change: transform; }
 .gesto-previa * { animation: none !important; transition: none !important; }
 .mobile-simple .gesto-previa .gesto-casca { display: block; height: auto; min-height: 0; flex: none; margin: 0; padding: 0; overflow: visible; }
-.mobile-simple .gesto-previa .content.gesto-casca > * { margin-top: 0; }
 .gesto-esqueleto { padding: 14px; }
-.sem-entrada :is(.content, .explorador) { animation: none !important; }
+/* nada de rolagem lateral na tela do celular */
+@media (max-width: 700px) { .mobile-simple .mobile-screen { overflow-x: hidden; } }

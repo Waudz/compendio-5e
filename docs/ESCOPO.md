@@ -590,3 +590,4 @@ Substitui o que valia antes sobre barras fixas nas fichas e gesto próprio das f
 - Início: cada seção aparece assim que a própria leitura termina (antes tudo esperava a mais lenta); o que já foi visto reaparece na hora e é relido ao fundo (`src/memoria.ts`, só em memória, por usuário, campanha e papel); endereço assinado de imagem reaproveitado por 50 min.
 - Esqueletos (`src/ui/Esqueleto.tsx`) no lugar de "Carregando…", com "Tentar de novo" após 20 s.
 - Verificado em emulação (Chromium, toque emulado). Falta conferir na PWA instalada no Android. Não houve medição de tempo em rede real.
+- Correção da piscada ao soltar: a animação de entrada não se repete em troca por gesto; a prévia só sai com o conteúdo definitivo montado, carregado e posicionado (limite de 1,5 s); prévia e tela final alinhadas. Sem rolagem lateral na tela do celular. Iniciativa/Encontros: abas afastadas do cabeçalho, margem lateral de 16 px e sem título repetido.

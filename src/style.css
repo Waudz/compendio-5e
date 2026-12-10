@@ -1640,7 +1640,9 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .menu-pagina .global-menu-group button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:0 12px}
 .menu-campanha{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2)}
 .menu-campanha select{min-height:44px;font-size:16px;width:100%}
-.ficha-subnav.abas-padrao.mobile-abas-combate{width:auto;margin:4px 10px 0}
+.ficha-subnav.abas-padrao.mobile-abas-combate{width:auto;margin:12px 16px 0}
+/* combate no celular: o conteúdo não encosta nas bordas */
+@media(max-width:700px){.mobile-simple .mobile-screen .content.iniciativa{--ini-recuo:16px;padding-inline:16px!important}}
 .ficha-subnav.abas-padrao.mobile-abas-combate button{min-height:38px}
 .mobile-simple :is(.explorador-voltar,.enc-pagina>.btn-link:first-child){display:none}
 .ini-abrir-busca{display:inline-flex;align-items:center;gap:6px;min-height:40px}
@@ -1695,8 +1697,9 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 
 /* celular: a nova tela entra de lado, sem piscar; o aviso de carregamento só aparece se demorar */
 @media (prefers-reduced-motion:no-preference){
- .mobile-conteudo>:is(.content,.explorador){animation:tela-direita .18s ease-out}
- .mobile-conteudo[data-lado=esquerda]>:is(.content,.explorador){animation-name:tela-esquerda}
+ /* quem chegou arrastando já veio animado: repetir a entrada seria uma piscada */
+ .mobile-conteudo:not([data-gesto])>:is(.content,.explorador){animation:tela-direita .18s ease-out}
+ .mobile-conteudo:not([data-gesto])[data-lado=esquerda]>:is(.content,.explorador){animation-name:tela-esquerda}
 }
 @keyframes tela-direita{from{opacity:.35;transform:translateX(22px)}}
 @keyframes tela-esquerda{from{opacity:.35;transform:translateX(-22px)}}
