@@ -1,6 +1,7 @@
 /** Categorias de D&D 5e 2014 no catálogo: itens, magias e monstros. Magias e monstros são pedaços separados do pacote (`import()` dinâmico), baixados só quando
  * a categoria é aberta. Os dados vêm de `scripts/catalogo/*` e são validados por inteiro nos testes (esquemas Zod, hash e conferência com a SRD API).
  */
+import { textoEditorial } from '../../editorial';
 import { categoriasDeItem, raridades, type SrdItem } from '../../item-schema';
 import { categoriaDoItemRotulo, descricaoDoItem, raridadeRotulo, srdItemFile } from '../../srd-2014-items';
 import type { CategoriaDef, Opcao } from '../../nucleo/tipos';
@@ -43,9 +44,13 @@ export const categoriaItens: CategoriaDef<SrdItem> = {
 const niveisMagia = Array.from({ length: 10 }, (_, i) => String(i));
 const alcanceTipo = (m: Magia) => (m.alcance.tipo === 'distance' ? 'distancia' : m.alcance.tipo === 'self' ? 'pessoal' : m.alcance.tipo === 'touch' ? 'toque' : m.alcance.tipo === 'sight' ? 'visao' : 'outro');
 const duracaoTipo = (m: Magia) => (m.concentracao ? 'concentracao' : m.duracao.tipo === 'instant' ? 'instantanea' : m.duracao.tipo === 'timed' ? 'tempo' : m.duracao.tipo === 'until-dispelled' ? 'dissipada' : 'outra');
+function comTextoEditorial(m: Magia): Magia {
+  const descricao = textoEditorial('magias', m.id), superiores = textoEditorial('magias', m.id, 'superiores'), material = textoEditorial('magias', m.id, 'material');
+  return descricao || superiores || material ? { ...m, ...(descricao ? { descricao: descricao.split(/\n\n+/) } : {}), ...(superiores ? { superiores } : {}), ...(material ? { material } : {}) } : m;
+}
 export const categoriaMagias: CategoriaDef<Magia> = {
   id: 'magias', rotulo: 'Magias', rotuloItem: 'Magia',
-  carregar: async () => conferir((await import('./data/magias.json')).default as unknown as ArquivoMagias, 'magias').itens,
+  carregar: async () => conferir((await import('./data/magias.json')).default as unknown as ArquivoMagias, 'magias').itens.map(comTextoEditorial),
   idDe: m => m.id, nomeDe: m => m.nome, nomesAlternativos: m => [m.en],
   resumoDe: m => `${formatarTempo(m.tempo)} · ${formatarAlcance(m.alcance)}`,
   subtituloDe: m => `${formatarCirculo(m.nivel)} · ${rotuloEscola(m.escola)}${m.ritual ? ' · Ritual' : ''}${m.concentracao ? ' · Concentração' : ''}`,

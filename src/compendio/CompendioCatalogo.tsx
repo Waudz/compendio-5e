@@ -25,6 +25,8 @@ import {useConhecimento} from './conhecimento';
 import {regraSpec,monstroSpec,registroSpec} from './navegacao';
 import {CabecalhoCategoria,FerramentasCategoria,CartoesCategoria} from './ComponentesCategoria';
 import {useAbrirConsulta} from './ConsultaCarta';
+import {textoEditorial} from '../catalogue/editorial';
+import {label2014,nomeDoTraco2014,textoDoTraco2014} from '../criador/regras-2014';
 import {useAcoesDoRegistro} from './acoesDoRegistro';
 import {FiltroConhecimento,passaNoConhecimento,type FiltroDeConhecimento} from './FiltroConhecimento';
 import './compendio-categorias.css';
@@ -84,19 +86,30 @@ export function Detalhe({ cat, item }: { cat: Qualquer; item: unknown }) {
       {["racas", "classes", "subclasses"].includes(cat.id) && (
         <div className="cat-regras-detalhe">
           {cat.subtituloDe(item) && <p className="muted">{cat.subtituloDe(item)}</p>}
+          {cat.id !== "subclasses" && textoEditorial(cat.id === "racas" ? "racas" : "classes", cat.idDe(item)) && (
+            <p style={{ whiteSpace: "pre-line" }}>{textoEditorial(cat.id === "racas" ? "racas" : "classes", cat.idDe(item))}</p>
+          )}
           {cat.id === "racas" && (
             <>
               <h2>Características</h2>
-              <ul>
-                {(item as { traits: { name: string }[] }).traits.map((t, i) => (
-                  <li key={i}>
-                    {dadosPersonagem.traits.find(
-                      (r) =>
-                        r.index === t.name.toLowerCase().replaceAll(" ", "-"),
-                    )?.name ?? t.name}
-                  </li>
-                ))}
-              </ul>
+              {(item as { traits: { index: string }[] }).traits.map((t) => (
+                <section key={t.index}>
+                  <h3>{nomeDoTraco2014(t.index)}</h3>
+                  {textoDoTraco2014(t.index) && <p>{textoDoTraco2014(t.index)}</p>}
+                </section>
+              ))}
+              {dadosPersonagem.subraces.filter((s) => s.race.index === cat.idDe(item)).map((s) => (
+                <section key={s.index}>
+                  <h2>{label2014(s.index)}</h2>
+                  {textoEditorial("racas", s.index) && <p style={{ whiteSpace: "pre-line" }}>{textoEditorial("racas", s.index)}</p>}
+                  {s.racial_traits.map((t) => (
+                    <section key={t.index}>
+                      <h3>{nomeDoTraco2014(t.index)}</h3>
+                      {textoDoTraco2014(t.index) && <p>{textoDoTraco2014(t.index)}</p>}
+                    </section>
+                  ))}
+                </section>
+              ))}
             </>
           )}
           {cat.id === "classes" && (
@@ -127,12 +140,8 @@ export function Detalhe({ cat, item }: { cat: Qualquer; item: unknown }) {
             </>
           )}
           {cat.id === "subclasses" && (
-            <p>{(item as { descricao: string }).descricao}</p>
+            <p style={{ whiteSpace: "pre-line" }}>{textoEditorial("classes", cat.idDe(item)) ?? (item as { descricao: string }).descricao}</p>
           )}
-          <p className="muted">
-            Alguns nomes técnicos ainda estão no idioma
-            original.
-          </p>
         </div>
       )}
     </article>

@@ -5,6 +5,7 @@
 import dados from './data/srd-2014-items.json';
 import textos from './data/srd-2014-item-descriptions.json';
 import { itemDaCampanha } from './campanha';
+import { textoEditorial } from './editorial';
 import { parseItemCatalogueFile, type ItemCatalogueFile, type SrdItem } from './item-schema';
 import type { ContentRef } from '../rules/content-registry';
 import { validateRulesCatalogue, type RulesCatalogue } from '../rules/rules-catalogue';
@@ -27,7 +28,7 @@ const moeda = { cp: 'pc', sp: 'pp', gp: 'po' } as const;
 const numero = (n: number) => String(n).replace('.', ',');
 
 /** A descrição do item, de uma fonte só: o texto do SRD 5.1 adaptado em português; sem texto próprio no SRD, o resumo estruturado. */
-export const descricaoDoItem = (item: SrdItem): string => (textos.descricoes as Record<string, string>)[item.id] ?? describeItem(item);
+export const descricaoDoItem = (item: SrdItem): string => textoEditorial('itens', item.id) ?? (textos.descricoes as Record<string, string>)[item.id] ?? describeItem(item);
 
 /** Resumo em pt-BR derivado SOMENTE dos campos estruturados. */
 export function describeItem(item: SrdItem): string {

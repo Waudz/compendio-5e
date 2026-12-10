@@ -1,4 +1,5 @@
 /** Regras de personagem versionadas; não publica nem altera o catálogo geral. */
+import { textoEditorial } from '../catalogue/editorial';
 import snapshot from './data/character-2014.json';
 import { ataqueDesarmado, valoresDeClasse, type ValorDeClasse } from './valoresDeClasse';
 import { classesPorNivel, ehMulticlasse, escolhaGenerica, nivelNaClasse, niveisParaAtributos, niveisPorClasse, prefixoDaClasse, semPrefixo, visoes } from './classes-do-personagem';
@@ -1134,6 +1135,9 @@ export function activate2014(d: CharacterDraft): CharacterDraft {
     spentResources: {},
   });
 }
+/** Nome e texto em português de uma característica racial (usados na ficha, no criador e na consulta de raças). */
+export const nomeDoTraco2014 = (index: string) => traitPt[index]?.[0] ?? data.traits.find((x) => x.index === index)?.name ?? index;
+export const textoDoTraco2014 = (index: string): string | undefined => textoEditorial('racas', 'traco:' + index) ?? traitPt[index]?.[1];
 export function raceTraits2014(d: CharacterDraft) {
   const { race, sub } = race2014(d);
   return [...race.traits, ...(sub?.racial_traits ?? [])]
@@ -1142,7 +1146,7 @@ export function raceTraits2014(d: CharacterDraft) {
     .map((t) => ({
       ...t,
       name: traitPt[t.index]?.[0] ?? t.name,
-      desc: traitPt[t.index] ? [traitPt[t.index][1]] : t.desc,
+      desc: textoDoTraco2014(t.index) ? [textoDoTraco2014(t.index)!] : t.desc,
     }));
 }
 /** Proficiências ganhas ao tomar uma classe depois da primeira (sem salvaguardas). */
@@ -1222,6 +1226,7 @@ export function equipmentCategory2014(category: string) {
 }
 export const featureDescription2014 = (id: string) =>
   (
+    textoEditorial('habilidades', id) ??
     data.features.find((f) => f.id === id)?.descricao ??
     data.features.find((f) => f.id === id)?.desc ??
     ''

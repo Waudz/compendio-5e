@@ -1,8 +1,9 @@
+import { textoEditorial } from '../catalogue/editorial';
 /** Condições do SRD 5.1 (2014), compartilhadas pelo combate e pela ficha. */
 export const CONDICOES_5E = ["Cego", "Enfeitiçado", "Surdo", "Amedrontado", "Agarrado", "Incapacitado", "Invisível", "Paralisado", "Petrificado", "Envenenado", "Caído", "Contido", "Atordoado", "Inconsciente", "Exaustão"];
 
 /** Efeitos completos (SRD 5.1, 2014). Fonte única do Compêndio, da ficha e da Iniciativa. */
-export const CONDICOES_TEXTO: Readonly<Record<string, string>> = {
+const TEXTOS_BASE: Readonly<Record<string, string>> = {
   Agarrado: "O deslocamento da criatura passa a 0 e não recebe bônus de deslocamento. A condição termina se quem agarra ficar incapacitado, ou se um efeito afastar a criatura agarrada do alcance de quem a agarra ou do efeito que a prende.",
   Amedrontado: "A criatura tem desvantagem em testes de habilidade e jogadas de ataque enquanto a fonte do medo estiver na sua linha de visão. Ela não pode se aproximar voluntariamente da fonte do medo.",
   Atordoado: "A criatura está incapacitada, não pode se mover e só fala de maneira hesitante. Falha automaticamente em salvaguardas de Força e Destreza. Ataques contra ela têm vantagem.",
@@ -19,3 +20,5 @@ export const CONDICOES_TEXTO: Readonly<Record<string, string>> = {
   Petrificado: "A criatura e o que ela veste ou carrega de não mágico viram uma substância sólida inanimada, como pedra; o peso é multiplicado por dez e ela deixa de envelhecer. Fica incapacitada, não se move nem fala e não percebe o que acontece ao redor. Ataques contra ela têm vantagem. Falha automaticamente em salvaguardas de Força e Destreza. Tem resistência a todo dano e é imune a veneno e doença; um veneno ou doença já presente fica suspenso, sem ser neutralizado.",
   "Exaustão": "Os efeitos se acumulam por nível. 1: desvantagem em testes de habilidade. 2: deslocamento reduzido à metade. 3: desvantagem em jogadas de ataque e salvaguardas. 4: máximo de pontos de vida reduzido à metade. 5: deslocamento reduzido a 0. 6: morte. Terminar um descanso longo reduz a exaustão em 1 nível, desde que a criatura também tenha comido e bebido. Os efeitos terminam quando o nível baixa de 1.",
 };
+/** Fonte única das condições: o texto revisado (importação editorial) vale em todas as telas. */
+export const CONDICOES_TEXTO: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(TEXTOS_BASE).map(([nome, texto]) => [nome, textoEditorial('regras', nome) ?? texto]));

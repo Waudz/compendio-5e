@@ -5,6 +5,7 @@ import { ORIGENS_2014 } from "../../../criador/origens-2014";
 import { CONDICOES_5E, CONDICOES_TEXTO } from "../../../rules/condicoes-5e";
 import { rotuloPericia } from "./rotulos";
 import { origemDaHabilidade } from "./origens-habilidades";
+import { textoEditorial } from "../../editorial";
 export type ConsultaRegra = {
   id: string;
   nome: string;
@@ -47,6 +48,7 @@ export const categoriaOrigens = categoria(
     id: o.id,
     nome: o.nome,
     texto: [
+      textoEditorial("origens", o.id),
       o.resumo,
       `Característica: ${o.caracteristica}. Perícias: ${periciasDaOrigem(o.pericias)}. Idiomas adicionais: ${o.idiomas}. Ouro inicial: ${o.ouro} PO.`,
       o.fonte === "compendio" ? "Resumo próprio do Compêndio, não o texto do livro: confirme os detalhes com o mestre." : o.fonte === "personalizada" ? "Origem personalizada: combine com o mestre." : "",
@@ -59,7 +61,7 @@ export const categoriaOrigens = categoria(
 const habilidades = dados.features.map((f) => ({
   id: f.id,
   nome: f.nome,
-  texto: f.descricao,
+  texto: textoEditorial("habilidades", f.id) ?? f.descricao,
   fonte: "",
   origem: origemDaHabilidade(f.id),
 }));
