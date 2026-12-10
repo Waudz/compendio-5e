@@ -11,9 +11,10 @@ import { alternarPeloCartao, MarcaDeSelecao } from '../ui/SelecaoMultipla';
 
 const capitalizar = (t: string) => t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1);
 
-export function CartaoDoExemplar({ item, nome, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao }: {
+export function CartaoDoExemplar({ item, nome, novo, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao }: {
   item: ItemDoInventario; nome: string; imagem: ReactNode; /** Tipo, quando o exemplar é um documento. */ documento?: string;
   acaoRapida?: ReactNode; acoes: AcaoDeMenu[]; onAbrir: () => void; extra?: ReactNode;
+  /** Recebido há pouco. */ novo?: boolean;
   /** Seleção múltipla (movimentações): a caixa fica no canto e não interfere no clique que abre os detalhes. */ selecao?: { marcado: boolean; onAlternar: () => void };
 }) {
   const def = srdItem(item.itemId), peso = pesoDoExemplar(item), efeito = documento ? null : efeitoDoExemplar(item), oculto = naoIdentificado(item);
@@ -22,6 +23,7 @@ export function CartaoDoExemplar({ item, nome, imagem, documento, acaoRapida, ac
     selecao={selecao} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
         {efeito && <p className="item-efeito">{efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}{duasMaos && <span className="item-duas-maos"> ({duasMaos} com duas mãos)</span>}</p>}
+        {novo && <p className="item-estado item-novo">Novo</p>}
         {oculto && <p className="item-estado">Não identificado</p>}
         {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
         {item.equipped && !acaoRapida && <p className="item-estado">Equipado</p>}

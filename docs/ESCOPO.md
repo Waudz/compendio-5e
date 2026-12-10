@@ -560,3 +560,10 @@ Migrações `0047`–`0050` aplicadas (confirmado pelo William). Conferido sem a
 - `0051` aplicada em produção; segunda unidade do "Item de teste" entregue à Gibraltar. Falta confirmar a notificação no aparelho do jogador; depois, remover os itens de teste.
 - Reorganização de Regras e ícones de criaturas (`46e0a9d`, Codex): na `main`, publicada, 1.656 testes aprovados.
 - PWA: os arquivos do app não eram guardados e ele abria em branco sem rede (corrigido em `e6638de`, conferido em build local).
+
+### Aviso de item, inventário e carregamento (10/12/2026)
+
+- Validado em aparelho de jogador: o aviso de item chega. Itens de teste removidos da ficha e da campanha.
+- O aviso mostra o nome do item (lido do histórico da ficha) e abre no Inventário; recebidos nas últimas 24 h levam a marca "Novo".
+- Corrigidos: caixa de seleção abaixo do nome e menu de ações fora da tela entre 480 e 700 px.
+- Início da campanha com um carregamento só.

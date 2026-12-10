@@ -1,5 +1,7 @@
 import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import {Bell} from 'lucide-react';
+import {useFichas} from '../RegistrosContext';
+import {nomesRecebidos,pedirInventario} from '../ficha/recebidos';
 import {ehCelular} from '../ui/celular';
 import {ConsultaSobreposta,PainelDeNotificacoes,type Acontecimento} from './PainelDeNotificacoes';
 import {useAuth} from '../AuthContext';
@@ -44,9 +46,24 @@ export function NotificacoesProvider({children}:{children:ReactNode}){
 }
 const ROTULO_DA_CATEGORIA:Record<string,string>={monster:'Bestiário',npc:'Personagens',location:'Locais',organization:'Organizações',discovery:'Documentos',item:'Documentos'};
 const TEXTO_AVISO:Record<AvisoPersonagem['kind'],string>={'renuncia':'O jogador deixou o personagem. Decida o destino','oferta':'Transferência para você aguardando resposta','item-recebido':'Item novo no inventário','oferta-aceita':'Transferência aceita','oferta-recusada':'Transferência recusada'};
+/** O aviso não leva o nome do item: com o painel aberto, ele sai do histórico da própria ficha. */
+function useNomesRecebidos(avisos:{id:number;characterId:string;kind:string;createdAt:string}[],aberto:boolean){
+ const fichas=useFichas(),[nomes,setNomes]=useState<Record<number,string>>({});
+ const itens=avisos.filter(a=>a.kind==='item-recebido'),chave=itens.map(a=>a.id).join();
+ useEffect(()=>{
+  if(!aberto||!fichas||!chave)return;let vivo=true;
+  void Promise.all([...new Set(itens.map(a=>a.characterId))].map(async id=>[id,await fichas.carregar(id)] as const)).then(lidas=>{
+   if(!vivo)return;const draft=new Map(lidas.map(([id,r])=>[id,r.ok?r.data?.ficha.draft:undefined]));
+   setNomes(Object.fromEntries(itens.flatMap(a=>{const d=draft.get(a.characterId),n=d?nomesRecebidos(d,a.createdAt).join(', '):'';return n?[[a.id,n]]:[];})));
+  },()=>{});
+  return()=>{vivo=false;};
+ },[aberto,fichas,chave]);
+ return nomes;
+}
 export function SinoNotificacoes({onOpenContent}:{onOpenContent:(s:TabSpec)=>void}){
  const previa=useModoJogador().ativa;
  const data=useNotificacoes(),ciclo=useCiclo(),{active}=useCampaigns(),[open,setOpen]=useState(false),[error,setError]=useState(''),[consulta,setConsulta]=useState<TabSpec>(),sino=useRef<HTMLButtonElement>(null);
+ const {user}=useAuth(),nomes=useNomesRecebidos(ciclo.avisos,open);
  const current=useRef(data.scope);current.current=data.scope;useEffect(()=>{setOpen(false);setError('');setConsulta(undefined);},[data.scope]);
  const pendentes=ciclo.avisos.filter(a=>!a.readAt),naoLidas=data.feed.unread+pendentes.length;
  const markAll=async()=>{const scope=data.scope;setError('');const ids=pendentes.map(a=>a.id);try{await data.seenAll();if(!(await ciclo.lerAvisos(ids)))throw Error('avisos');}catch{if(current.current===scope)setError('Não foi possível marcar todas como lidas. Confira sua conexão e tente novamente.');}};
@@ -54,7 +71,7 @@ export function SinoNotificacoes({onOpenContent}:{onOpenContent:(s:TabSpec)=>voi
  const abrirAviso=(a:AvisoPersonagem)=>{
   if(!a.readAt)ler(a.id);if(!ehCelular())setOpen(false);
   const oferta=ciclo.ofertas.find(o=>o.characterId===a.characterId);
-  if(a.kind==='item-recebido'){setOpen(false);onOpenContent({kind:'ficha',ref:a.characterId,title:`Ficha: ${a.title}`});}
+  if(a.kind==='item-recebido'){setOpen(false);if(user&&active)pedirInventario(`${user.id}:${active.campaign.id}:${a.characterId}`);onOpenContent({kind:'ficha',ref:a.characterId,title:`Ficha: ${a.title}`});}
   else if(a.kind==='oferta'&&oferta)ciclo.abrirOferta(oferta);
   else if(active?.role==='mestre')ciclo.gerenciar(a.characterId);
   else abrirConsulta(identidadeSpec(a.characterId,a.title));
@@ -65,7 +82,7 @@ export function SinoNotificacoes({onOpenContent}:{onOpenContent:(s:TabSpec)=>voi
  const itens:Acontecimento[]=[...data.feed.items.map(n=>({chave:'c'+n.id,quando:n.created_at,titulo:n.title,categoria:n.category,lida:!!n.read_at,
    texto:`${n.is_new?'Nova descoberta':'Novas informações'} · ${ROTULO_DA_CATEGORIA[n.category]??'Compêndio'}`,
    abrir:()=>{abrirConsulta(registroSpec(n.entry_id,n.title));if(!n.read_at)marcar(n.id);},ler:()=>marcar(n.id)})),
-  ...ciclo.avisos.map(a=>({chave:'p'+a.id,quando:a.createdAt,titulo:a.title,categoria:'character',lida:!!a.readAt,texto:TEXTO_AVISO[a.kind],abrir:()=>abrirAviso(a),ler:()=>ler(a.id)}))].sort((x,y)=>y.quando.localeCompare(x.quando));
+  ...ciclo.avisos.map(a=>({chave:'p'+a.id,quando:a.createdAt,titulo:a.title,categoria:'character',lida:!!a.readAt,texto:nomes[a.id]?`${TEXTO_AVISO[a.kind]}: ${nomes[a.id]}`:TEXTO_AVISO[a.kind],abrir:()=>abrirAviso(a),ler:()=>ler(a.id)}))].sort((x,y)=>y.quando.localeCompare(x.quando));
  if(previa)return null;
  return <><button ref={sino} className="cd-bell" aria-label={`Notificações${naoLidas?', '+naoLidas+' não lidas':''}`} aria-expanded={open} onClick={()=>{setOpen(v=>!v);data.refresh();}}><Bell size={18}/>{naoLidas>0&&<span className="cd-badge">{naoLidas>99?'99+':naoLidas}</span>}</button>
  {open&&<PainelDeNotificacoes ancora={sino} itens={itens} naoLidas={naoLidas} ocupado={data.busy} erro={error||data.error} onTodas={()=>void markAll()} onFechar={()=>setOpen(false)}/>}

@@ -2,6 +2,7 @@
 // ação principal discreta e reticências) ou em lista; histórico recolhido. Armas equipadas geram ataques em Habilidades e armaduras e
 // escudos entram na CA pelo motor 2014: nada aqui soma bônus por conta própria. O que o jogador pode adicionar segue
 // `catalogue/disponibilidade` (o banco aplica a mesma lista).
+import { exemplaresNovos } from "./recebidos";
 import { useItensAbertos } from "../compendio/dadosDaCampanha";
 import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
@@ -63,6 +64,7 @@ type Props = PropsAba & {
 type Janela = { tipo: "detalhes" | "usar" | "transferir" | "quantidade" | "excluir" | "cargas" | "identificar" | "sintonizar" | "aparencia"; item: InventoryEntry; daJanela?: boolean } | null;
 
 export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenContent, vista, onVista, filtro: filtroGuardado, onFiltro, moedas = TODAS_AS_MOEDAS, mestre = false, usarItem, usarEmOutro, transferir, transferirMoedas, identificarExemplar, sintonizar, personagemId, campaignId }: Props) {
+  const novos = exemplaresNovos(draft, sheet.inventory);
   const [texto, setTexto] = useState(""), [adicionando, setAdicionando] = useState(false), [janela, setJanela] = useState<Janela>(null), [moedasAbertas, setMoedasAbertas] = useState(false);
   const filtro: FiltroInv = FILTROS.some(([v]) => v === filtroGuardado) ? filtroGuardado : "todos";   // preferência antiga não vale mais
   const codex = useCodexApi(), [falha, setFalha] = useState("");
@@ -180,7 +182,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       {sheet.inventory.length === 0 ? <p className="muted">Inventário vazio.</p> : itens.length === 0 ? <p className="muted" role="status">Nenhum item com esse filtro.</p> :
         <ul className={"ficha-itens " + vista}>{itens.map(i => {
           const doc = docDe(i), capa = exemplares.imagem(i), rotulo = nomeNaFicha(i), abrir = () => setJanela({ tipo: "detalhes", item: i });
-          return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} documento={doc?.type} acoes={acoes(i)} onAbrir={abrir} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined}
+          return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} novo={novos.has(i.id)} documento={doc?.type} acoes={acoes(i)} onAbrir={abrir} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined}
             imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : capa === undefined ? <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : capa}
             acaoRapida={doc ? <button type="button" className="item-acao" aria-label={`Ler ${rotulo}`} onClick={abrir}>Ler</button>
               : <AcaoPrincipal item={i} nome={rotulo} onEquipar={() => equipar(i, !i.equipped)} onUsar={() => setJanela({ tipo: "usar", item: i })} onIdentificar={oculto(i) && bancoDeItens && identificarExemplar ? () => setJanela({ tipo: "identificar", item: i }) : undefined}

@@ -88,7 +88,7 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, onOpe
   const st = useFonte(`${campaignId}|${papel}|${v}`, fonte ? () => fonte.maisRecente(campaignId, papel) : null);
   let corpo;
   if (!st) corpo = <p className="muted" data-testid="diario-indisponivel">O Diário ainda não está disponível nesta versão.</p>;
-  else if (st.s === "carregando") corpo = <p className="muted" role="status">Carregando o Diário…</p>;
+  else if (st.s === "carregando") corpo = <p className="muted" role="status" data-carregando="">Carregando o Diário…</p>;
   else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
   else {
     const e: EntradaDiario | null = st.data ? maisRecenteVisivel([st.data], papel) : null;   // defesa: jogador nunca vê não publicada
@@ -113,7 +113,7 @@ export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false 
   const st = useFonte(`${campaignId}|${useVersaoRegistros()}`, fonte ? () => fonte.listar(campaignId) : null);
   let corpo;
   if (!st) corpo = <p className="muted" data-testid="aventureiros-indisponivel">Os personagens ainda não estão disponíveis nesta versão.</p>;
-  else if (st.s === "carregando") corpo = <p className="muted" role="status">Carregando aventureiros…</p>;
+  else if (st.s === "carregando") corpo = <p className="muted" role="status" data-carregando="">Carregando aventureiros…</p>;
   else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
   else if (st.data.length === 0) corpo = <p className="muted" data-testid="aventureiros-vazio">Nenhum aventureiro vinculado a esta campanha.</p>;
   else corpo = <ul className="home-party">{st.data.map((a: Aventureiro) => <li key={a.id}>

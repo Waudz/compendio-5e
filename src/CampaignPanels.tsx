@@ -192,7 +192,7 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false }
 
     <h2>Participantes</h2>
     {loadErr && <div className="notice err" role="alert">{loadErr} <button className="btn-link" onClick={() => void load()}>Tentar de novo</button></div>}
-    {!members && !loadErr && <p role="status">Carregando participantes…</p>}
+    {!members && !loadErr && <p role="status" data-carregando="">Carregando participantes…</p>}
     <ul className="camp-list">{members?.map(m => <li key={m.user_id} className="camp">
       <div><strong>{m.display_name}</strong>{m.user_id === user?.id && " (você)"} <span className="badge">{m.role === "mestre" ? "Mestre" : "Jogador"}</span></div>
       <div className="row">

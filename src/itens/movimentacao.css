@@ -64,7 +64,7 @@
 .ficha-itens.lista .item-cartao.com-selecao { padding-left: 96px; }
 .ficha-itens.lista .item-cartao.com-selecao .sel-circulo { top: 50%; left: 7px; transform: translateY(-50%); }
 .item-cartao.com-selecao { cursor: pointer; }
-.item-cartao > .sel-circulo { position: absolute; top: 7px; left: 7px; z-index: 2; }
+.item-cartao > input[type=checkbox].sel-circulo { position: absolute; top: 7px; left: 7px; z-index: 2; }
 .ficha-itens.lista .item-cartao.com-selecao .item-imagem { left: 30px; }
 
 /* distribuição de loot */
@@ -110,3 +110,4 @@
   .selecao-inventario { display: flex; flex-direction: column; gap: .6rem; }
   .selecao-inventario-painel:has(.itens-selecionados) { order: -1; max-height: 38vh; overflow: auto; }
 }
+.ficha-itens .item-estado.item-novo { color: var(--accent-text); font-weight: 600; }

@@ -1,3 +1,4 @@
+import { EVENTO_ABA_DA_FICHA } from "./recebidos";
 import { avisarAtencao, avisarSucesso } from "../ui/aviso";
 // Ficha de jogo (D&D 5e 2014): cabeçalho compartilhado e exatamente três abas (Ficha, Habilidades, Inventário), iguais no computador e no
 // celular. Os cálculos vêm do motor `regras-2014`; o que muda durante o jogo é guardado no próprio rascunho (`estadoJogo`). A aba, a
@@ -102,6 +103,11 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   const guardar = useCallback((m: Memoria) => { guardada.current = m; try { sessionStorage.setItem(chave, JSON.stringify(m)); } catch { /* sem armazenamento: só não lembra */ } }, [chave]);
   const mudarMemoria = (patch: Partial<Memoria>) => { const m = { ...guardada.current, ...patch }; guardar(m); setMem(m); };
   const raiz = useRef<HTMLDivElement>(null);
+  // um aviso de item recebido pede o Inventário com a ficha já aberta
+  useEffect(() => {
+    const ir = (e: Event) => { if ((e as CustomEvent<string>).detail === chave) { const m: Memoria = { ...guardada.current, aba: "inventario" }; guardar(m); setMem(m); } };
+    window.addEventListener(EVENTO_ABA_DA_FICHA, ir); return () => window.removeEventListener(EVENTO_ABA_DA_FICHA, ir);
+  }, [chave, guardar]);
 
   useEffect(() => {
     const el = raiz.current; if (!el) return;

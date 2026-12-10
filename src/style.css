@@ -1706,3 +1706,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 }
 /* Android: a área dos gestos usa a cor do fundo da raiz. No celular ela acompanha o menu inferior; o app mantém o próprio fundo. */
 @media(max-width:700px){:root:has(.mobile-simple){background:var(--panel)}.mobile-simple{background:var(--bg)}}
+/* Início da campanha: um carregamento só; as partes continuam montadas e aparecem juntas. */
+.home:has([data-carregando]):not(:has([role=dialog])){position:relative;min-height:60vh}
+.home:has([data-carregando]):not(:has([role=dialog]))>*{visibility:hidden}
+.home:has([data-carregando]):not(:has([role=dialog]))::after{content:"Carregando campanha…";position:absolute;top:30vh;left:0;right:0;text-align:center;color:var(--muted)}
