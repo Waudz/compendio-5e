@@ -393,10 +393,12 @@ Decisões permanentes: a seta do cabeçalho só volta dentro da seção; seçõe
 | Item do pedido | Situação |
 |---|---|
 | Voltar contextual, botões duplicados, Menu em página, seletor de campanha, Encontros na Iniciativa, "Adicionar combatentes" visível, ações de aba ocultas, gestos, Diário privado/compartilhado | implementado e testado localmente; **validar no aparelho** (gesto e voltar do Android/iOS) |
-| Espaços vazios no topo no celular | **não verificado tela a tela** |
-| Estado do NPC sempre visível na identidade; Bestiário (cabeçalho, um só menu, edição unificada, retrato, repetições, concordância); padronização das páginas de entidade | **pendente** |
-| Locais: abrir direto na listagem no celular | **pendente** |
+| Espaços vazios no topo e títulos repetidos no celular | corrigidos na causa (conteúdo aninhado herdava o recuo do cabeçalho) e conferidos por imagem a 390 px em Encontros, Anotações, Diário, Locais, Menu e Compêndio; **demais telas não conferidas** |
+| Estado do NPC sempre visível na identidade | implementado; edição pela edição da identidade |
+| Locais abrindo direto na listagem no celular | implementado e testado localmente |
+| Bestiário: concordância ("Fera média"), retrato do catálogo no editor, ambientes sem repetição | implementado e testado localmente |
+| Bestiário: uma única interface de edição com seções; padronização das demais páginas de entidade | **pendente** |
 | Tesouro/distribuição, inventários e comércio (itens 17 e 18) | parte já feita em rodadas anteriores; **pendente revisão** |
 | PWA | já publicada em rodada anterior; **pendente validação em aparelho** |
 
-Testes: Vitest 2153; E2E padrão 118; build. Em `test:quality` continua falhando "trocar papéis sintéticos" (falha também no computador, não é desta rodada).
+Testes: Vitest 2153; E2E padrão 118; typecheck e build. Migração 0047 continua **proposta e não aplicada** (conferir antes com `select public.codex_encounter_location_inventory_capability();`). Em `test:quality` continua falhando "trocar papéis sintéticos" (já falhava em 006b533, antes desta rodada).

@@ -1,5 +1,5 @@
-/** Aba Bestiário da ficha de criatura (só o mestre chega aqui): a narrativa da campanha, o que os jogadores sabem e os dados
- *  de apoio do catálogo. O catálogo não traz descrição narrativa: nada é inventado nem copiado das regras. */
+/** Aba Bestiário da ficha de criatura (só o mestre chega aqui): a narrativa da campanha, o que os jogadores sabem e, sem
+ *  página própria, os dados de apoio do catálogo. O catálogo não traz descrição narrativa: nada é inventado nem copiado das regras. */
 import type { TabSpec } from '../workspace';
 import { rotuloAmbiente } from '../catalogue/sistemas/dnd5e-2014/rotulos';
 import { useAcoesDoRegistro } from './acoesDoRegistro';
@@ -18,8 +18,9 @@ export function AbaBestiario({ definitionId, registro, onOpenContent }: { defini
   const semTexto = !registro || !deBlocos(registro.description ?? []).trim();
   const apoio = <>
     {semTexto && <p className="muted">Sem descrição narrativa. O catálogo não traz esse texto; use Editar para escrever o da sua campanha.</p>}
-    {!!monstro?.ambientes.length && <section aria-label="Ambientes"><h2>Ambientes</h2><p>{monstro.ambientes.map(rotuloAmbiente).join(', ')}</p></section>}
-    {monstro && <FonteDoMonstro monstro={monstro} personalizado={definicao?.kind === 'monster' && !!definicao.campanha}/>}
+    {/* com página na campanha, ambientes e fonte ficam só na aba Ficha, sem repetir */}
+    {!registro && !!monstro?.ambientes.length && <section aria-label="Ambientes"><h2>Ambientes</h2><p>{monstro.ambientes.map(rotuloAmbiente).join(', ')}</p></section>}
+    {!registro && monstro && <FonteDoMonstro monstro={monstro} personalizado={definicao?.kind === 'monster' && !!definicao.campanha}/>}
   </>;
   // a janela fica fora das duas formas da aba: criar o registro troca uma pela outra sem fechá-la
   return <>{registro ? <div className="ficha-embutida"><RegistroCompendioPagina id={registro.id} onOpenContent={onOpenContent} semFicha complemento={apoio}/></div> : <section className="ficha-bloco aba-bestiario" aria-label="Bestiário">

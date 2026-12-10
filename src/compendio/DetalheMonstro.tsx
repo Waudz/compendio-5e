@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import type { Monstro } from "../catalogue/sistemas/dnd5e-2014/esquemas";
 import { formatarDeslocamento, formatarModificador, formatarSentidos, modificadorDe } from "../catalogue/sistemas/dnd5e-2014/formatar";
-import { rotuloAmbiente, rotuloGrupoAcao, rotuloPericia, rotuloTamanho, rotuloTipoCriatura, siglaAtributo } from "../catalogue/sistemas/dnd5e-2014/rotulos";
+import { rotuloAmbiente, rotuloGrupoAcao, rotuloPericia, tamanhoDoTipo, rotuloTipoCriatura, siglaAtributo } from "../catalogue/sistemas/dnd5e-2014/rotulos";
 import { MolduraAtributo } from "../dnd/elementos";
 import { RolagensDeAtaque } from "../dnd/CartaoAtaque";
 import { formulaDaOpcao, lerAtaque } from "../dnd/rolagens";
@@ -47,7 +47,7 @@ function Habilidade({ h, onAbrirMagia, acao = null }: { h: Texto; onAbrirMagia?:
   </LinhaHabilidade>;
 }
 
-export const linhaDeTipo = (m: Monstro) => `${rotuloTipoCriatura(m.tipo)} ${rotuloTamanho(m.tamanho).toLocaleLowerCase("pt-BR")}${m.tendencia ? `, ${m.tendencia.toLocaleLowerCase("pt-BR")}` : ""}`;
+export const linhaDeTipo = (m: Monstro) => `${rotuloTipoCriatura(m.tipo)} ${tamanhoDoTipo(m.tipo, m.tamanho).toLocaleLowerCase("pt-BR")}${m.tendencia ? `, ${m.tendencia.toLocaleLowerCase("pt-BR")}` : ""}`;
 
 /** Aba "Ficha": o que complementa o cabeçalho (atributos, salvaguardas, perícias, defesas, sentidos, idiomas). */
 export function FichaDoMonstro({ monstro: m }: { monstro: Monstro }) {

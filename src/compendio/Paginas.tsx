@@ -56,7 +56,7 @@ import {useLinhasCampanha,useIdentidades,nomesCategoria,nomesRegistro} from './c
 import {lerRegra,monstroSpec,npcSpec,regraSpec} from './navegacao';
 import {Carta,FatosCarta,type Fato} from './Carta';
 import {imagemDoMonstro} from '../ficha/imagensCatalogo';
-import {rotuloTamanho,rotuloTipoCriatura} from '../catalogue/sistemas/dnd5e-2014/rotulos';
+import {tamanhoDoTipo,rotuloTipoCriatura} from '../catalogue/sistemas/dnd5e-2014/rotulos';
 import type {TabSpec} from '../workspace';
 import {carregarIndice,categoria} from '../catalogue/nucleo/registro';
 import type {CategoriaDef} from '../catalogue/nucleo/tipos';
@@ -206,7 +206,7 @@ function CriaturaDoBestiario({id,onOpenContent}:{id:string;onOpenContent:(s:TabS
  const m=definicao?.kind==='monster'?definicao.monstro:undefined;
  return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent} label="Bestiário"/>
   {active?.role!=='mestre'?<Aviso t={data.loading?'Verificando conhecimento…':'Criatura não revelada nesta campanha.'}/>:!m?<p role="status">Carregando criatura…</p>
-  :<Carta trilha="Bestiário / Criatura" nome={m.nome} linha={`${rotuloTipoCriatura(m.tipo)} · ${rotuloTamanho(m.tamanho)}`}
+  :<Carta trilha="Bestiário / Criatura" nome={m.nome} linha={`${rotuloTipoCriatura(m.tipo)} · ${tamanhoDoTipo(m.tipo,m.tamanho)}`}
     imagem={<RetratoQuadrado src={imagemDoMonstro(id)} tipo="monstro" tamanho={128} ampliar={m.nome}/>}
     acoes={<><button type="button" className="btn-primary" onClick={()=>onOpenContent(monstroSpec(id,m.nome))}><ClipboardList size={14} aria-hidden="true"/> Ver ficha</button><RegistrarDescoberta category="monster" id={id} onOpenContent={onOpenContent}/></>}>
     <p className="muted">Esta criatura ainda não tem história registrada na campanha. Os jogadores não a veem.</p>

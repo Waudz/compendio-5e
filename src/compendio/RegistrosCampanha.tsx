@@ -14,6 +14,7 @@ import { ENQUADRAMENTO_PADRAO, juntar, type Enquadramento } from "../imagem/enqu
 import { CAMPOS, type Campo } from "./campos";
 import { nomeAparentePadrao, useBancoDeItens } from "./dadosDaCampanha";
 import { itemComImagem, SeletorDeCapa, useCapaPadrao } from "./imagensDaCampanha";
+import { imagemDoMonstro } from "../ficha/imagensCatalogo";
 import { secoesDoItem } from "./ficha";
 import { itemSchema, type SrdItem } from "../catalogue/item-schema";
 import { avisarRegistros } from "../registrosStore";
@@ -212,6 +213,8 @@ export function EditorConhecimento({
   const bancoDeItens = useBancoDeItens(), novaForma = category === "discovery" && bancoDeItens && !!api?.salvarDescoberta;
   const capaPadrao = useCapaPadrao(), identidades = useIdentidades();
   // '', outro tipo, 'item' (imagem do item de origem) ou 'nenhuma'
+  /* sem imagem própria, a criatura mostra a do catálogo: não é preciso enviá-la de novo */
+  const herdado = category === "monster" && entry?.definitionId ? imagemDoMonstro(entry.definitionId) : undefined;
   const doItem = entry?.coverItem ?? itemComImagem(inicial?.modelo?.id);
   const [capaEscolhida, setCapaEscolhida] = useState(entry?.coverType ?? (doItem && (entry?.coverItem || !entry) ? "item" : ""));
   const capaInicial = useRef(capaEscolhida).current;
@@ -424,7 +427,7 @@ export function EditorConhecimento({
         <SeletorRetrato rotulo={category==="organization"?"Símbolo":category==="npc"||category==="monster"?"Retrato":"Imagem"} icone={category==="location"?MapPin:category==="organization"?Flag:category==="npc"?UserRound:ImageIcon}
           rotuloDoArquivo="Escolher imagem privada (JPEG, PNG, WebP; até 5 MiB)" accept="image/jpeg,image/png,image/webp" desabilitado={busy}
           temImagem={!!preview&&!removeImage}
-          imagem={preview&&!removeImage?<RetratoQuadrado src={juntar(preview,framing)} tamanho={160}/>:capa?<RetratoQuadrado src={capa} tamanho={160}/>:undefined}
+          imagem={preview&&!removeImage?<RetratoQuadrado src={juntar(preview,framing)} tamanho={160}/>:capa?<RetratoQuadrado src={capa} tamanho={160}/>:herdado?<RetratoQuadrado src={herdado} tipo="monstro" tamanho={160}/>:undefined}
           onArquivo={(f)=>{setFile(f);setRemoveImage(false);setFraming(ENQUADRAMENTO_PADRAO);}}
           onEnquadrar={preview&&!removeImage?()=>setCrop(true):undefined}
           onRemover={()=>{if(file){setFile(undefined);setFraming(entry?.framing??ENQUADRAMENTO_PADRAO);}else setRemoveImage(true);}}/>

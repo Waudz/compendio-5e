@@ -25,3 +25,8 @@ export const rotuloSentido = rotulo({ visaoNoEscuro: 'Visão no escuro', percepc
 export const rotuloGrupoAcao = rotulo({ ACTION: 'Ações', BONUS_ACTION: 'Ações bônus', REACTION: 'Reações', LEGENDARY_ACTION: 'Ações lendárias', LAIR_ACTION: 'Ações de covil' });
 export const rotuloArea = rotulo({ cube: 'Cubo', sphere: 'Esfera', line: 'Linha', cone: 'Cone', cylinder: 'Cilindro' });
 export const rotuloEfeitoSalvaguarda = rotulo({ none: 'sem efeito em caso de sucesso', half: 'metade do dano em caso de sucesso', other: 'efeito especial em caso de sucesso' });
+
+/** Tamanho concordando com o tipo: "Fera média", "Humanoide médio". */
+const TIPOS_FEMININOS = new Set(['aberration', 'beast', 'monstrosity', 'ooze', 'plant']);
+const TAMANHOS_FEMININOS: Record<string, string> = { tiny: 'Miúda', small: 'Pequena', medium: 'Média', gargantuan: 'Imensa' };
+export const tamanhoDoTipo = (tipo: string, tamanho: Parameters<typeof rotuloTamanho>[0]) => (TIPOS_FEMININOS.has(tipo) && TAMANHOS_FEMININOS[tamanho]) || rotuloTamanho(tamanho);
