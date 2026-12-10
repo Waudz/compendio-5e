@@ -290,8 +290,14 @@
 .cd-cards > li.cd-meu { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
 .cd-cards > li.cd-meu footer small { color: var(--accent); font-weight: 600; }
 
-/* celular: linhas mais baixas nas listas do Compêndio */
-@media (max-width:700px){
- .cd-cards:not(.grade) .cd-card-main{padding:8px 10px;gap:10px}
- .cd-cards:not(.grade){gap:6px}
-}
+/* listas de referência compactas (cerca de 56 px; crescem quando há mais informação) e menos espaço antes da primeira linha */
+.cd-cards:not(.grade){gap:6px}
+.cd-cards:not(.grade) .cd-card-main{padding:7px 10px;gap:10px;align-items:center;min-height:54px;box-sizing:border-box}
+.cd-cards:not(.grade) .cd-card-main .retrato-q{width:40px !important;height:40px !important}
+.cd-cards:not(.grade) .cd-card-main > span:last-child{gap:1px}
+.cd-cards.lista footer{top:50%;transform:translateY(-50%)}
+.cd-cards.enxuto.lista footer{transform:none}
+.cd-search{margin-bottom:8px}
+.cd-tools{margin:8px 0}
+.cd-page .cat-filtros{margin:0 0 8px;padding:6px 12px}
+.cd-page .cat-filtros + p,.cd-page .cat-filtros + .muted{margin:6px 0}

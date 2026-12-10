@@ -1,4 +1,5 @@
 import {iconeDoLocal} from './campos';
+import {iconeDeItem,iconeDeMagia,iconeDeCriatura} from '../ui/iconesDeEntidade';
 import {alternarPeloCartao} from '../ui/SelecaoMultipla';
 import {LayoutGrid,List,ExternalLink,Map as MapIcon,Flag,ScrollText,Backpack,CircleHelp,ArrowUpDown,Check,Skull,Sparkles,type LucideIcon} from 'lucide-react';
 import {useRef,useState} from 'react';
@@ -21,6 +22,13 @@ export function FerramentasCategoria({query,onQuery,view,onView,order,onOrder,fi
  return <><label className="cd-search"><span className="sr-only">{searchLabel}</span><input type="search" value={query} placeholder={placeholder} onChange={e=>onQuery(e.target.value)}/></label><div className={compacta?"cd-tools compacta":"cd-tools"}>{filters}<label className="cd-order">Ordenar<select aria-label="Ordenar por" value={order} onChange={e=>onOrder(e.target.value)}>{opcoes.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></label>{compacta&&<MenuDeOrdem opcoes={opcoes} valor={order} onEscolher={onOrder}/>}{acoes}<div className="cd-views" role="group" aria-label="Visualização"><button aria-label={view==='grade'?'Visualizar em lista':'Visualizar em grade'} title={view==='grade'?'Visualizar em lista':'Visualizar em grade'} onClick={()=>onView(view==='grade'?'lista':'grade')}>{view==='grade'?<List size={16}/>:<LayoutGrid size={16}/>}</button></div></div></>;
 }
 const ICONE_SEM_IMAGEM:Record<string,LucideIcon>={location:MapIcon,organization:Flag,discovery:ScrollText,item:Backpack,itens:Backpack,monster:Skull,monstros:Skull,magias:Sparkles};
+/** Ícone de uma linha sem imagem, pela categoria e pelo que a própria lista já informa dela. */
+function iconeDaLinha(row:LinhaCompendio):LucideIcon|undefined{
+ if(row.category==='item'||row.category==='itens')return iconeDeItem(row.title,row.subtitle);
+ if(row.category==='magias')return iconeDeMagia(row.subtitle);
+ if(row.category==='monster'||row.category==='monstros')return iconeDeCriatura(row.subtitle||row.legenda);
+ return ICONE_SEM_IMAGEM[row.category];
+}
 function MenuDeOrdem({opcoes,valor,onEscolher}:{opcoes:{value:string;label:string}[];valor:string;onEscolher:(v:string)=>void}){
  const [aberto,setAberto]=useState(false),menu=useRef<HTMLDivElement>(null),gatilho=useRef<HTMLButtonElement>(null);
  useFecharMenu(aberto,menu,gatilho,()=>setAberto(false));
@@ -33,8 +41,8 @@ export function ImagemLinha({row,size=160}:{row:LinhaCompendio;size?:number}){co
   if(capa&&'arquivo' in capa)return <ImagemConhecida path={capa.arquivo} framing={capa.framing} tamanho={size}/>;
   const proprio=e.category==='item'&&!e.coverType&&e.imageDefinitionId?imagemDoItem(e.imageDefinitionId):null;
   const url=row.image??proprio??(capa?'item' in capa?capa.item:capa.padrao:null);
-  return <RetratoQuadrado src={url} icone={url?undefined:ICONE_SEM_IMAGEM[row.category]} tipo="avulso" tamanho={size}/>;}
- if(e?.imagePath)return <ImagemConhecida path={e.imagePath} framing={e.framing} tamanho={size}/>;const image=row.image??(e?.imageDefinitionId&&e.category==='monster'?imagemDoMonstro(e.imageDefinitionId):null);return <RetratoQuadrado src={image} icone={row.category==='location'?iconeDoLocal(e?.fields?.type):e&&!e.revealed&&!image?CircleHelp:ICONE_SEM_IMAGEM[row.category]} tipo={row.category==='monster'?'monstro':row.category==='npc'||row.category==='character'?'personagem':'avulso'} tamanho={size}/>;}
+  return <RetratoQuadrado src={url} icone={url?undefined:iconeDaLinha(row)} tipo="avulso" tamanho={size}/>;}
+ if(e?.imagePath)return <ImagemConhecida path={e.imagePath} framing={e.framing} tamanho={size}/>;const image=row.image??(e?.imageDefinitionId&&e.category==='monster'?imagemDoMonstro(e.imageDefinitionId):null);return <RetratoQuadrado src={image} icone={row.category==='location'?iconeDoLocal(e?.fields?.type):e&&!e.revealed&&!image?CircleHelp:iconeDaLinha(row)} tipo={row.category==='monster'?'monstro':row.category==='npc'||row.category==='character'?'personagem':'avulso'} tamanho={size}/>;}
 export function CartoesCategoria({rows,view,onOpen,listLabel="Resultados da categoria",extrasDe,marcacao,enxuto=false}:{/** Retrato genérico pequeno na grade e lista que aproveita a largura. */enxuto?:boolean;rows:LinhaCompendio[];view:'grade'|'lista';onOpen:(s:TabSpec)=>void;/** Sem efeito: a ficha abre pelo próprio clique. */onFicha?:(s:TabSpec)=>void;listLabel?:string;
  /** Ações próprias da linha: entram no menu de reticências e no menu do botão direito. */extrasDe?:(r:LinhaCompendio)=>AcaoDeMenu[];
  /** Seleção múltipla; devolve se a linha pode ser marcada. */marcacao?:{pode:(r:LinhaCompendio)=>boolean;marcado:(r:LinhaCompendio)=>boolean;alternar:(r:LinhaCompendio)=>void}}){

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { ImagemDoDocumento } from "../documentos/Leitor";
 import { useDocumentosParaAdicionar } from "../documentos/AquisicaoDeDocumento";
-import { Backpack, Coins, FlaskConical, Package, ScrollText, Shield, Swords } from 'lucide-react';
+import { Coins, Package, ScrollText } from 'lucide-react';
 import { useState } from 'react';
 import { categoriaDoItem } from '../ficha/estadoJogo';
-import { idDasRegras } from '../catalogue/srd-2014-items';
+import { idDasRegras, srdItem } from '../catalogue/srd-2014-items';
+import { iconeDeItem } from '../ui/iconesDeEntidade';
 import type { LinhaLoot } from '../loot';
 import { imagemDoExemplar } from './exemplar';
 import { useImagemDeItem } from './imagensDeItens';
@@ -14,7 +15,8 @@ import { useImagemDeItem } from './imagensDeItens';
 export function ImagemDoExemplar({ itemId, baseItemId, imageId }: { itemId: string; baseItemId?: string; imageId?: string }) {
   const [falhou, setFalhou] = useState<string>(), propria = useImagemDeItem(itemId, imageId);
   const url = propria === undefined ? null : propria ?? imagemDoExemplar({ itemId, baseItemId }), cat = categoriaDoItem(idDasRegras({ itemId, baseItemId }));
-  const Icone = cat === 'armas' ? Swords : cat === 'protecao' ? Shield : cat === 'consumiveis' ? FlaskConical : Backpack;
+  const nome = srdItem(idDasRegras({ itemId, baseItemId }))?.nome ?? '';
+  const Icone = iconeDeItem(nome, cat === 'armas' ? 'Arma' : cat === 'protecao' ? 'Armadura' : cat === 'consumiveis' ? 'Poção' : '');
   if (propria === undefined && (itemId || imageId)) return <span className="item-imagem item-imagem-carregando" aria-hidden="true"/>;   // item avulso, sem catálogo nem aparência: o ícone padrão já serve
   return <span className="item-imagem">{url && falhou !== url ? <img src={url} alt="" loading="lazy" onError={() => setFalhou(url)}/> : <Icone aria-hidden="true"/>}</span>;
 }
