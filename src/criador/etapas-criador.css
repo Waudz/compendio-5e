@@ -3,7 +3,7 @@
 .criador-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .criador-acoes { display: flex; gap: 8px; margin-left: auto; }
 /* o título já aparece na barra do celular e na aba do computador */
-.criador.sistema-dnd .criador-topo h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.criador.sistema-dnd:not(.subir-nivel) .criador-topo h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* Criação por etapas: cabeçalho, conteúdo que rola e rodapé próprio, cada um com o seu espaço. */
 .criador.sistema-dnd:has(.etapas-passos), .mobile-simple :is(.mobile-screen, .mobile-conteudo) > .content.criador:has(.etapas-passos) { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; gap: 8px; padding-bottom: 0 !important; }
 .criador.sistema-dnd:has(.etapas-passos) > .etapas-raiz { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -89,3 +89,7 @@
 .classe-resumo dt { color: var(--text-2); }
 .classe-resumo dd { margin: 0; }
 .etapa-atributo-controle > small.etapa-atributo-custo { grid-column: 1 / -1; text-align: center; }
+/* dentro de "Minha ficha": o fluxo em etapas ocupa a tela toda e o rodapé fica embaixo mesmo com pouco conteúdo */
+.minha-ficha:has(.etapas-passos) { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.minha-ficha:has(.etapas-passos) > .minha-ficha-barra { display: none; }
+.mobile-simple .mobile-screen .minha-ficha > .content.criador:has(.etapas-passos) { flex: 1; height: auto; }

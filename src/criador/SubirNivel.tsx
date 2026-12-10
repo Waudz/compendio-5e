@@ -2,6 +2,7 @@
 // aplicado até "Confirmar"; a gravação usa a revisão da ficha (alterações concorrentes geram aviso, nunca são sobrescritas) e o PV atual
 // acompanha o ganho por operação, sem apagar dano recente do combate.
 import { ChevronsUp } from "lucide-react";
+import { useVoltarPorEtapas } from "./voltarPorEtapas";
 import { useMemo, useState } from "react";
 import { SeloNivel } from "../dnd/elementos";
 import "../dnd/dnd.css";
@@ -27,6 +28,7 @@ export function SubirNivel({ atual, ocupado, onCancelar, onConfirmar }: { atual:
     return { id, tem, faltam: tem ? [] : prerequisitosDeMulticlasse(atributos, minhas.map(m => m.classId), id).faltam.map(f => f.replace(/\((\w+)\)/, (_, c: string) => `(${label2014(c)})`)) }; });
   const ganhos = entrando ? proficienciasAoEntrar(classe, false) : null;
   const [passo, setPasso] = useState<Passo>("nivel");
+  const sair = useVoltarPorEtapas(passo, setPasso, onCancelar);
   const [modo, setModo] = useState<"fixo" | "rolado">("fixo"), [rolagem, setRolagem] = useState("");
   const [escolhas, setEscolhas] = useState<Record<string, string[]>>({});
   const valor = Number(rolagem), rolagemValida = rolagem.trim() !== "" && Number.isInteger(valor) && valor >= 1 && valor <= dado;
@@ -68,10 +70,10 @@ export function SubirNivel({ atual, ocupado, onCancelar, onConfirmar }: { atual:
   const concedidas = automaticSpells2014(proximo).filter(m => !automaticSpells2014(atual).some(x => x.id === m.id)).map(m => m.name);
 
   return <div className="content criador sistema-dnd subir-nivel">
-    <div className="criador-topo"><h1><ChevronsUp size={22} aria-hidden="true"/> Subir de nível</h1><div className="criador-acoes"><button type="button" className="btn-secondary" onClick={onCancelar} disabled={ocupado}>Cancelar</button></div></div>
+    <div className="criador-topo"><h1><ChevronsUp size={22} aria-hidden="true"/> Subir de nível</h1><div className="criador-acoes"><button type="button" className="btn-secondary" onClick={() => { sair.largar(); onCancelar(); }} disabled={ocupado}>Cancelar</button></div></div>
     <p className="muted">{atual.name || "Personagem"} · {rotuloDasClasses2014(atual)} · nível {atual.level} para {nivel}</p>
-    <Etapas rotulo="Etapas da subida de nível" etapas={etapas} atual={etapas.some(e => e.id === passo) ? passo : "revisao"} onIr={setPasso}
-      rodape={<button type="button" className="btn-primary" disabled={ocupado || pvPendente || faltam.length > 0} onClick={() => onConfirmar(proximo)}>{ocupado ? "Aplicando…" : `Confirmar nível ${nivel}`}</button>}>
+    <Etapas rotulo="Etapas da subida de nível" etapas={etapas} atual={etapas.some(e => e.id === passo) ? passo : "revisao"} onIr={sair.irPara}
+      rodape={<button type="button" className="btn-primary" disabled={ocupado || pvPendente || faltam.length > 0} onClick={() => { sair.largar(); onConfirmar(proximo); }}>{ocupado ? "Aplicando…" : `Confirmar nível ${nivel}`}</button>}>
       {passo === "nivel" && <>
         <div className="subida-niveis"><SeloNivel nivel={atual.level}/><span aria-hidden="true">→</span><SeloNivel nivel={nivel}/></div>
         <label>Classe deste nível<select aria-label="Classe deste nível" value={classe} onChange={e => { setClasse(e.target.value); setEscolhas({}); setRolagem(""); }}>
