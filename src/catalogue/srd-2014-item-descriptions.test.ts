@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import textos from './data/srd-2014-item-descriptions.json';
 import { definirCatalogoDaCampanha } from './campanha';
-import { descricaoDoItem, srdItem, srdItemFile, srdItemsCatalogue } from './srd-2014-items';
+import { descricaoDoItem, itemFacts, srdItem, srdItemFile, srdItemsCatalogue } from './srd-2014-items';
 import { descricaoDoExemplar } from '../itens/exemplar';
 
 const descricoes = textos.descricoes as Record<string, string>;
@@ -21,7 +21,9 @@ describe('descrições do SRD 5.1', () => {
   it('é o texto das consultas; sem texto próprio, vale o resumo estruturado', () => {
     expect(descricaoDoExemplar({ id: 'a', itemId: 'sword-of-sharpness', quantity: 1 })).toMatch(/decepa um membro/);
     expect(srdItemsCatalogue().definitions.find(d => d.ref.id === 'rope-hempen-50-feet')!.description).toMatch(/CD 17/);
-    expect(descricaoDoItem(srdItem('longsword')!)).toMatch(/Dano 1d8/);
+    // o texto editorial substitui o resumo; os números continuam nos atributos
+    expect(descricaoDoItem(srdItem('longsword')!)).toMatch(/lâmina/);
+    expect(new Map(itemFacts(srdItem('longsword')!)).get('Dano')).toMatch(/1d8/);
   });
   it('não identificado não revela o efeito; descrição própria da mesa e do exemplar são preservadas', () => {
     definirCatalogoDaCampanha([{ item: { id: 'unid-1', en: 'Unidentified', nome: 'Espada', categoria: 'arma', raridade: 'mundano' }, descricao: 'Sem identificação.', mascara: true }], []);

@@ -1,1 +1,71 @@
-{}
+{
+ "dwarf": {
+  "descricao": "Anões são humanoides de estatura baixa, compleição robusta e presença difícil de ignorar. Em muitas comunidades, objetos bem feitos carregam o nome de quem os produziu e as histórias de quem os usou. Um anão aventureiro pode buscar o artesão cujo trabalho aprendeu a reconhecer ou levar consigo a última peça de uma oficina perdida."
+ },
+ "elf": {
+  "descricao": "Elfos costumam ter feições angulosas, orelhas pontudas e movimentos comedidos. Uma vida longa permite que vejam uma fronteira mudar de lugar várias vezes ou reencontrem em outra geração os efeitos de uma promessa. Ao criar um elfo, decida qual lembrança ainda lhe serve de guia e qual o mundo já tratou de esquecer."
+ },
+ "halfling": {
+  "descricao": "Pequeninos são humanoides baixos, muitas vezes reconhecidos pelo passo leve entre bancos, cozinhas e corredores estreitos. Podem construir laços duradouros tanto com vizinhos quanto com companheiros encontrados na estrada. Um aventureiro talvez anote o nome de toda casa que lhe deu abrigo ou procure um parente de quem ainda recebe cartas sem endereço."
+ },
+ "human": {
+  "descricao": "Humanos vivem em comunidades tão variadas quanto os caminhos que percorrem, de famílias que trabalham no mesmo vale há gerações a companhias formadas numa única estação. A passagem rápida de uma geração torna urgente ensinar, construir ou mudar alguma coisa. Escolha a pessoa ou o lugar que seu personagem ainda consegue chamar de casa depois de partir."
+ },
+ "dragonborn": {
+  "descricao": "Draconatos têm escamas, focinho e uma postura que costuma chamar atenção antes de qualquer palavra. Sua herança pode ser assunto de prestígio, curiosidade ou desconfiança, dependendo de onde chegam. Um draconato aventureiro pode preservar um compromisso público da família ou viajar para descobrir o que fazer com uma reputação que lhe atribuíram ao nascer."
+ },
+ "gnome": {
+  "descricao": "Gnomos são humanoides pequenos, de feições expressivas e grande variedade de sotaques e costumes. Em alguns círculos, uma pergunta bem feita vale mais que uma resposta dada depressa. Um personagem gnomo pode tomar notas sobre uma anomalia que ninguém mais percebeu ou seguir uma trilha só para conferir uma história que parece boa demais."
+ },
+ "half-elf": {
+  "descricao": "Meio-elfos podem ter orelhas discretamente pontudas, feições élficas e traços herdados da família humana. Em viagem, às vezes lhes pedem que expliquem costumes que eles próprios aprenderam de formas muito diferentes. Escolha uma tradição que seu personagem adotou por afeto e uma expectativa alheia que ele prefere questionar."
+ },
+ "half-orc": {
+  "descricao": "Presas visíveis, maxilar marcado e compleição firme podem fazer um meio-orc ser reconhecido de longe. As reações a essa aparência dizem tanto sobre o lugar quanto sobre a pessoa que chega. Seu personagem pode cultivar um ofício minucioso, dever lealdade a uma comunidade ou viajar para escutar a versão de uma história que só ouviu por um lado."
+ },
+ "tiefling": {
+  "descricao": "Chifres e cauda tornam a herança infernal visível de maneiras que variam de pessoa para pessoa. Em alguns lugares, estranhos tratam essa aparência como motivo de curiosidade ou suspeita. Ao criar um tiefling, escolha o que ele gosta que sua presença anuncie e para quem faz questão de apresentar primeiro o próprio nome."
+ },
+ "hill-dwarf": {
+  "descricao": "Anões das colinas podem viver junto a vales, pedreiras e encostas onde a estrada corta antigas terras de trabalho. A atenção ao clima e à qualidade do solo pode aparecer até na maneira de organizar uma viagem. Um personagem vindo dessas comunidades talvez conheça caminhos de pastoreio ausentes dos mapas ou carregue notícias entre famílias separadas por um deslizamento."
+ },
+ "high-elf": {
+  "descricao": "Altos elfos podem crescer entre bibliotecas, oficinas e casas de estudo onde a disciplina arcana faz parte da formação. Alguns aprendem a encontrar beleza no esforço paciente de repetir um gesto até entendê-lo. Um aventureiro pode levar uma pergunta para além dos livros ou buscar alguém que contestou publicamente a tradição em que se formou."
+ },
+ "lightfoot-halfling": {
+  "descricao": "Pés-leves podem ser encontrados entre mercados, famílias viajantes e comunidades que receberam gente de muitas procedências. A facilidade de acompanhar conversas e deslocamentos faz com que conheçam lugares por seus encontros tanto quanto por seus mapas. Escolha um contato improvável que seu personagem fez na estrada e uma história que só ele ouviu até o fim."
+ },
+ "rock-gnome": {
+  "descricao": "Gnomos das rochas podem reunir oficinas em lugares onde o ruído das ferramentas encontra eco na pedra. Alguns aperfeiçoam peças delicadas; outros preferem descobrir para que servia uma máquina desmontada há muito tempo. Seu personagem pode viajar atrás da matéria-prima ausente num projeto ou levar um protótipo cuja primeira demonstração saiu melhor que a segunda."
+ },
+ "traco:draconic-ancestry-black": {
+  "descricao": "A ancestralidade de dragão negro concede resistência a dano ácido. A arma de sopro causa dano ácido em uma linha de 1,5 m por 9 m e exige uma salvaguarda de Destreza."
+ },
+ "traco:draconic-ancestry-blue": {
+  "descricao": "A ancestralidade de dragão azul concede resistência a dano elétrico. A arma de sopro causa dano elétrico em uma linha de 1,5 m por 9 m e exige uma salvaguarda de Destreza."
+ },
+ "traco:draconic-ancestry-brass": {
+  "descricao": "A ancestralidade de dragão de latão concede resistência a dano ígneo. A arma de sopro causa dano ígneo em uma linha de 1,5 m por 9 m e exige uma salvaguarda de Destreza."
+ },
+ "traco:draconic-ancestry-bronze": {
+  "descricao": "A ancestralidade de dragão de bronze concede resistência a dano elétrico. A arma de sopro causa dano elétrico em uma linha de 1,5 m por 9 m e exige uma salvaguarda de Destreza."
+ },
+ "traco:draconic-ancestry-copper": {
+  "descricao": "A ancestralidade de dragão de cobre concede resistência a dano ácido. A arma de sopro causa dano ácido em uma linha de 1,5 m por 9 m e exige uma salvaguarda de Destreza."
+ },
+ "traco:draconic-ancestry-gold": {
+  "descricao": "A ancestralidade de dragão de ouro concede resistência a dano ígneo. A arma de sopro causa dano ígneo em um cone de 4,5 m e exige uma salvaguarda de Destreza."
+ },
+ "traco:draconic-ancestry-green": {
+  "descricao": "A ancestralidade de dragão verde concede resistência a dano venenoso. A arma de sopro causa dano venenoso em um cone de 4,5 m e exige uma salvaguarda de Constituição."
+ },
+ "traco:draconic-ancestry-red": {
+  "descricao": "A ancestralidade de dragão vermelho concede resistência a dano ígneo. A arma de sopro causa dano ígneo em um cone de 4,5 m e exige uma salvaguarda de Destreza."
+ },
+ "traco:draconic-ancestry-silver": {
+  "descricao": "A ancestralidade de dragão de prata concede resistência a dano gélido. A arma de sopro causa dano gélido em um cone de 4,5 m e exige uma salvaguarda de Constituição."
+ },
+ "traco:draconic-ancestry-white": {
+  "descricao": "A ancestralidade de dragão branco concede resistência a dano gélido. A arma de sopro causa dano gélido em um cone de 4,5 m e exige uma salvaguarda de Constituição."
+ }
+}

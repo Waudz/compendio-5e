@@ -12,7 +12,9 @@ describe('textos narrativos do Bestiário', () => {
       expect(m, id).toBeTruthy();
       const nomes = new Set([...m!.tracos, ...m!.acoes].map(h => h.n));
       for (const h of Object.keys(n.habilidades ?? {})) expect(nomes.has(h), `${id}: ${h}`).toBe(true);
-      expect(JSON.stringify(n), id).not.toMatch(/\d/);
+      // só os textos: o nome original de uma habilidade pode ter número ("Recarga 5–6")
+      const textos = Object.values(n).flatMap(v => typeof v === 'string' ? [v] : Object.values(v ?? {}));
+      expect(textos.join(' '), id).not.toMatch(/\d/);
     }
   });
 });

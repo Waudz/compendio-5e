@@ -546,3 +546,11 @@ O Codex produz os textos; o Claude corrige, integra e publica. Pacote em `conteu
 
 Migrações `0047`–`0050` aplicadas (confirmado pelo William). Conferido sem alterar dados: visitante sem login é recusado nas tabelas e funções testadas; com a sessão real do mestre, as 5 abas da ficha de Gibraltar abrem, Encontros e Bestiário carregam e a prévia de jogador mostra as 2 criaturas reveladas só pelo nome. Com conta real de jogador no Android (app instalado), em 10/12: a própria ficha de Gibraltar abre (item antes bloqueado, resolvido); a notificação do Acólito liberado chega; a consulta, a expandida e o Bestiário mostram só nome, imagem e tipo/tamanho, sem estatísticas. Faltam iPhone, itens personalizados, documentos, encontro e tesouro.
 
+
+### Textos do Codex importados (10/12/2026)
+
+- 437 registros aplicados em `src/catalogue/editorial/dados` (293 criaturas, 83 itens, 23 raças, 24 classes, 14 origens); 1.297 sem mudança, 0 conflitos, 0 erros.
+- Importador: a recusa de números nas criaturas vale só para os textos; os nomes originais das habilidades ("Recarga 5–6") são preservados.
+- Nos itens, o texto substitui o resumo estruturado; dano, CA e demais números continuam nos atributos.
+- A importação não altera o conhecimento dos jogadores. Textos de regras: SRD 5.1, CC BY 4.0.
+- Aviso de item recebido: depende da migração `0051` (proposta). Antes dela o app funciona igual, sem esse aviso.

@@ -1,1 +1,44 @@
-{}
+{
+ "acolyte": {
+  "descricao": "Antes das viagens, você mantinha um lugar de culto em funcionamento. Preparava ritos, aprendia as histórias por trás dos símbolos e ajudava a receber gente que chegava com dúvidas ou urgências. Talvez tenha partido para levar uma mensagem, investigar uma relíquia discutida ou cumprir uma tarefa que o responsável pelo templo preferiu confiar só a você."
+ },
+ "entertainer": {
+  "descricao": "Você conhece a diferença entre uma apresentação planejada e a que nasce depois que tudo dá errado. Aprendeu a avaliar um público antes do primeiro verso e sabe quanto trabalho há nas horas que antecedem a cena. Uma antiga parceria, um espetáculo cancelado ou um convite que demorou a chegar ainda pode fazer você mudar o rumo da viagem."
+ },
+ "guild-artisan": {
+  "descricao": "Você aprendeu um ofício lidando com materiais difíceis, prazos e clientes que mudavam de ideia. A oficina lhe deu relações que podem ser tão duradouras quanto as peças que saíram de suas mãos. Talvez tenha partido com uma encomenda por concluir ou reconheça no primeiro povoado uma marca de fabricação que deveria estar esquecida."
+ },
+ "charlatan": {
+  "descricao": "Você aprendeu a fazer uma promessa soar como a resposta que o outro procurava. Com o tempo, guardou nomes, roupas ou maneiras de falar para ocasiões diferentes. Uma pessoa pode ainda procurar a versão de você que conheceu, ou uma história inventada para ganhar tempo pode encontrar alguém disposto a tratá-la como verdadeira."
+ },
+ "criminal": {
+  "descricao": "Você já conheceu horários e caminhos que raramente aparecem nas versões oficiais de uma cidade. O trabalho pode ter sido contrabando, roubo ou intermediação de recados que ninguém queria assinar. Ao partir, talvez tenha deixado uma promessa com um cúmplice, uma prova escondida ou alguém que ainda espera sua parte do acordo."
+ },
+ "hermit": {
+  "descricao": "Você passou uma parte da vida longe da circulação habitual de pessoas e notícias. Aprendeu a reconhecer a passagem das estações e a cuidar das coisas que só você podia reparar. Decida o que interrompeu a reclusão: uma visita, uma mudança no lugar ou uma descoberta que deixou de fazer sentido guardar em silêncio."
+ },
+ "outlander": {
+  "descricao": "Você cresceu ou trabalhou longe das rotas que a maioria considera seguras. Conhece lugares por seus contornos e por sinais sazonais que um mapa desenhado de passagem não registra. Talvez uma rota antiga tenha desaparecido ou alguém que depende do seu conhecimento tenha partido por um trecho que você aprendera a evitar."
+ },
+ "folk-hero": {
+  "descricao": "Em algum lugar, as pessoas contam a história do dia em que você tomou uma decisão enquanto todos ainda discutiam o que fazer. Cada pessoa se lembra de um detalhe diferente, e alguns nem concordam sobre o que veio depois. Escolha o que aconteceu de fato e quem se sentiu esquecido quando a lembrança virou uma história do povoado."
+ },
+ "sailor": {
+  "descricao": "O trabalho no convés ensinou você a ouvir o clima e as pessoas sob o barulho das ondas. Portos diferentes ficaram ligados a dívidas, reencontros e despedidas que às vezes duraram menos que a escala. Pense no nome de uma embarcação que você ainda procura ao chegar ao cais e no motivo para subir ou não a bordo."
+ },
+ "noble": {
+  "descricao": "Você cresceu entre nomes e acordos que abriam portas antes de uma apresentação pessoal. Aprendeu a distinguir um convite sincero de uma obrigação e a perceber os custos de um privilégio aceito em público. Sua viagem pode ter começado com uma disputa, uma responsabilidade assumida pela família ou a escolha de construir uma reputação própria."
+ },
+ "urchin": {
+  "descricao": "Você aprendeu a circular por uma cidade cujo funcionamento era explicado por quem precisava viver nas ruas. Uma porta deixada entreaberta, água limpa num pátio ou gente que fazia perguntas demais podiam mudar o caminho de volta. Escolha quem dividiu abrigo com você e qual lugar ainda merece uma visita quando a cidade volta ao mapa."
+ },
+ "sage": {
+  "descricao": "Você passou anos aprendendo a ler fontes que discordam entre si e a fazer perguntas que continuam interessantes depois da primeira resposta. Talvez tenha organizado registros, trocado cartas com gente distante ou ouvido histórias de quem nunca teve acesso aos livros. Uma nota de margem ou uma testemunha esquecida pode ter provocado sua partida."
+ },
+ "soldier": {
+  "descricao": "Você aprendeu a preparar o equipamento no escuro, dividir a atenção com quem fazia guarda e reconhecer ordens que chegavam tarde demais. A guerra ou o serviço de patrulha deixou contatos, divergências e hábitos que o acompanham fora do uniforme. Escolha a última ordem de que se lembra palavra por palavra e quem mais estava lá para ouvi-la."
+ },
+ "custom": {
+  "descricao": "Antes de se tornar aventureiro, você tinha uma rotina, conhecia pessoas que contavam com sua presença e fazia algo que sabia explicar com as próprias palavras. Combine um ofício ou ambiente com o acontecimento que interrompeu aquela vida. Dê nome a alguém do passado e escolha um objeto que seu personagem ainda usa do mesmo jeito."
+ }
+}

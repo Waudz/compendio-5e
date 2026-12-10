@@ -168,7 +168,8 @@ export async function planejarImportacao(arquivos: { arquivo: string; conteudo: 
       if (!Object.keys(mudados).length) { r.ignorados++; continue; }
       const alterado = FIXOS.find(k => !igual(novo[k], hoje[k]));
       if (alterado) { erro(`campo protegido alterado: ${alterado}`); continue; }
-      if (categoria === 'criaturas' && /\d/.test(JSON.stringify(Object.values(mudados)))) { erro('texto narrativo de criatura não pode ter números'); continue; }
+      if (categoria === 'criaturas' && /* só os textos: as chaves são os nomes originais das habilidades ("Recarga 5–6") */
+        Object.values(mudados).flatMap(v => typeof v === 'string' ? [v] : Object.values(v as Record<string, string>)).some(t => /\d/.test(t))) { erro('texto narrativo de criatura não pode ter números'); continue; }
       if (novo.base !== hoje.base) { r.conflitos.push(`${chave}: o texto mudou no aplicativo depois da exportação`); continue; }
       const destino = (r.gravar[categoria] ??= structuredClone(anterior[categoria] ?? {}) as Record<string, unknown>) as Record<string, Record<string, unknown>>;
       destino[novo.id] = { ...destino[novo.id], ...mudados, ...(mudados.habilidades ? { habilidades: { ...(destino[novo.id]?.habilidades as object), ...(mudados.habilidades as object) } } : {}) };

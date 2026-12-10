@@ -3,7 +3,8 @@
 import { apresentarNome } from '../rules/nome-exibicao';
 import { RotuloVital } from '../npc/ControleVital';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
-import { CircleHelp, Skull } from 'lucide-react';
+import { CircleHelp } from 'lucide-react';
+import { iconeDeCriatura } from '../ui/iconesDeEntidade';
 import { useCampaigns } from '../CampaignsContext';
 import { useVersaoRegistros } from '../registrosStore';
 import { RetratoQuadrado } from '../RetratoCombate';
@@ -63,7 +64,7 @@ export function ImagemRegistro({ entry, tamanho, ampliar }: { entry: Conheciment
   }
   if (entry.imagePath) return <ImagemConhecida path={entry.imagePath} framing={entry.framing} tamanho={tamanho} ampliar={titulo}/>;
   const catalogo = !entry.imageDefinitionId || entry.systemId !== 'dnd5e-2014' ? null : entry.category === 'monster' ? imagemDoMonstro(entry.imageDefinitionId) : null;
-  return <RetratoQuadrado src={catalogo} icone={catalogo ? undefined : entry.category === 'location' ? iconeDoLocal(entry.fields?.type) : entry.category === 'monster' && (entry.imageDefinitionId || entry.revealed) ? Skull : CircleHelp} tamanho={tamanho} ampliar={titulo}/>;
+  return <RetratoQuadrado src={catalogo} icone={catalogo ? undefined : entry.category === 'location' ? iconeDoLocal(entry.fields?.type) : entry.category === 'monster' && (entry.imageDefinitionId || entry.revealed) ? iconeDeCriatura(String(entry.fields?.classification ?? '')) : CircleHelp} tamanho={tamanho} ampliar={titulo}/>;
 }
 
 /** Campos curtos que formam a linha abaixo do nome. */

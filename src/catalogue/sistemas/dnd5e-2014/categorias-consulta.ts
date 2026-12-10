@@ -52,7 +52,7 @@ export const categoriaOrigens = categoria(
       o.resumo,
       `Característica: ${o.caracteristica}. Perícias: ${periciasDaOrigem(o.pericias)}. Idiomas adicionais: ${o.idiomas}. Ouro inicial: ${o.ouro} PO.`,
       o.fonte === "compendio" ? "Resumo próprio do Compêndio, não o texto do livro: confirme os detalhes com o mestre." : o.fonte === "personalizada" ? "Origem personalizada: combine com o mestre." : "",
-    ].filter(Boolean).join("\n"),
+    ].filter(Boolean).join("\n\n"),
     fonte: "",
     // na lista, o que distingue uma origem da outra
     origem: { texto: `${o.caracteristica} · ${periciasDaOrigem(o.pericias)}`, classes: [], niveis: [] },

@@ -1,1 +1,251 @@
-{}
+{
+ "abacus": {
+  "descricao": "Quadro de hastes e contas móveis usado para calcular valores e conferir somas."
+ },
+ "alms-box": {
+  "descricao": "Caixa destinada a recolher esmolas e outras doações. Faz parte do pacote de sacerdote."
+ },
+ "animal-feed-1-day": {
+  "descricao": "Provisão de alimento para um animal por um dia."
+ },
+ "arrow": {
+  "descricao": "Projétil de haste longa e empenada, próprio para disparo com arco."
+ },
+ "battleaxe": {
+  "descricao": "Machado de combate de lâmina larga. A empunhadura permite usá-lo com uma ou duas mãos."
+ },
+ "bedroll": {
+  "descricao": "Leito portátil que se desenrola para dormir no chão e pode ser preso do lado de fora da mochila."
+ },
+ "bell": {
+  "descricao": "Peça metálica oca com badalo, usada para produzir um toque audível quando movimentada."
+ },
+ "bit-and-bridle": {
+  "descricao": "O freio se ajusta à boca da montaria e integra o conjunto de correias que permite guiá-la pelas rédeas."
+ },
+ "blanket": {
+  "descricao": "Peça de tecido usada para se cobrir no acampamento ou repousar sem contato direto com o chão."
+ },
+ "block-of-incense": {
+  "descricao": "Porção sólida de incenso que libera fumaça aromática ao queimar, própria para uso em um incensário."
+ },
+ "blowgun": {
+  "descricao": "Tubo estreito que lança agulhas pelo impulso de um sopro."
+ },
+ "blowgun-needle": {
+  "descricao": "Agulha leve usada como munição de zarabatana."
+ },
+ "censer": {
+  "descricao": "Recipiente próprio para conter incenso aceso e deixar a fumaça escapar."
+ },
+ "chalk-1-piece": {
+  "descricao": "Pedaço de giz para traçar marcas claras em superfícies ásperas."
+ },
+ "clothes-common": {
+  "descricao": "Conjunto de roupas simples para o trabalho e os afazeres diários."
+ },
+ "clothes-costume": {
+  "descricao": "Traje de apresentação, preparado para representar um papel ou produzir um efeito de cena."
+ },
+ "clothes-fine": {
+  "descricao": "Conjunto de roupas de acabamento cuidadoso para recepções, cerimônias e encontros formais."
+ },
+ "clothes-travelers": {
+  "descricao": "Roupas de viagem com corte prático para caminhar e se movimentar durante o percurso."
+ },
+ "club": {
+  "descricao": "Peça de madeira manejada pelo cabo para desferir golpes contundentes."
+ },
+ "crossbow-bolt": {
+  "descricao": "Projétil curto e rígido que se acomoda no sulco de disparo de uma besta."
+ },
+ "crossbow-hand": {
+  "descricao": "Besta de porte compacto que pode ser disparada com uma mão. Uma mão livre é necessária para carregá-la."
+ },
+ "crossbow-heavy": {
+  "descricao": "Besta pesada manejada com as duas mãos, com uma estrutura robusta ao redor do mecanismo de disparo."
+ },
+ "crossbow-light": {
+  "descricao": "Besta de duas mãos de porte mais leve, que dispara um virote apoiado no sulco da arma."
+ },
+ "dagger": {
+  "descricao": "Lâmina curta de ponta afiada, adequada para golpes próximos ou para arremesso."
+ },
+ "dart": {
+  "descricao": "Projétil leve de ponta aguda, preparado para ser arremessado à mão."
+ },
+ "flail": {
+  "descricao": "Arma de impacto cuja cabeça é ligada ao cabo por uma articulação flexível."
+ },
+ "glaive": {
+  "descricao": "Arma de haste comprida com uma lâmina cortante na extremidade, empunhada com as duas mãos."
+ },
+ "grappling-hook": {
+  "descricao": "Gancho de pontas recurvas que pode ser amarrado a uma corda para buscar apoio em uma borda."
+ },
+ "greataxe": {
+  "descricao": "Machado de combate de cabo longo e lâmina pesada, manejado com as duas mãos."
+ },
+ "greatclub": {
+  "descricao": "Clava volumosa que exige as duas mãos para conduzir o golpe."
+ },
+ "greatsword": {
+  "descricao": "Espada de lâmina comprida, com empunhadura para as duas mãos."
+ },
+ "halberd": {
+  "descricao": "Arma de haste com lâmina de machado e ponta, manejada com as duas mãos para alcançar além de uma espada comum."
+ },
+ "hammer": {
+  "descricao": "Ferramenta de cabeça rígida e cabo curto, usada para pregar, ajustar peças ou bater em pítons."
+ },
+ "hammer-sledge": {
+  "descricao": "Marreta de cabeça larga e cabo comprido para trabalhos que exigem golpes pesados."
+ },
+ "handaxe": {
+  "descricao": "Machado de mão de cabo curto que pode ser usado de perto ou arremessado."
+ },
+ "hourglass": {
+  "descricao": "Dois compartimentos de vidro ligados por um gargalo deixam a areia cair aos poucos para marcar a passagem do tempo."
+ },
+ "ink-1-ounce-bottle": {
+  "descricao": "Frasco de tinta destinado à escrita com pena. Pode acompanhar o material de registro ou de correspondência."
+ },
+ "ink-pen": {
+  "descricao": "Pena de escrita que recebe tinta na ponta para traçar letras, linhas e sinais."
+ },
+ "javelin": {
+  "descricao": "Haste com ponta feita para arremesso, que também pode ser usada de perto."
+ },
+ "ladder-10-foot": {
+  "descricao": "Escada portátil de 3 metros, com degraus entre duas hastes para apoiar a subida."
+ },
+ "light-hammer": {
+  "descricao": "Martelo de combate compacto e leve o suficiente para ser arremessado."
+ },
+ "little-bag-of-sand": {
+  "descricao": "Saquinho de areia fina usado em trabalhos de escrita para ajudar a secar a tinta sobre o papel ou o pergaminho."
+ },
+ "longbow": {
+  "descricao": "Arco alto que se empunha com as duas mãos e lança flechas a distâncias maiores que um arco curto."
+ },
+ "longsword": {
+  "descricao": "Espada de lâmina reta com empunhadura que pode ser usada com uma ou duas mãos."
+ },
+ "mace": {
+  "descricao": "Arma contundente com uma cabeça rígida fixada a um cabo de uma mão."
+ },
+ "maul": {
+  "descricao": "Martelo de combate pesado, com cabeça maciça e cabo para as duas mãos."
+ },
+ "mirror-steel": {
+  "descricao": "Peça de aço polido que reflete a imagem sem depender de vidro."
+ },
+ "morningstar": {
+  "descricao": "Arma de uma mão cuja cabeça rígida tem pontas capazes de perfurar."
+ },
+ "paper-one-sheet": {
+  "descricao": "Folha avulsa para escrever cartas, fazer esboços ou tomar notas."
+ },
+ "parchment-one-sheet": {
+  "descricao": "Folha feita de pele preparada para escrita e desenho."
+ },
+ "perfume-vial": {
+  "descricao": "Frasco pequeno com líquido aromático para perfumar o corpo ou a roupa."
+ },
+ "pick-miners": {
+  "descricao": "Picareta de mineração com uma ponta própria para golpear rocha e soltar fragmentos."
+ },
+ "pike": {
+  "descricao": "Arma de haste comprida com ponta perfurante, empunhada com as duas mãos."
+ },
+ "piton": {
+  "descricao": "Peça de metal cravada com martelo numa fenda para servir de ponto de fixação."
+ },
+ "pole-10-foot": {
+  "descricao": "Vara rígida de 3 metros, útil para sondar um ponto sem precisar alcançá-lo com a mão."
+ },
+ "quarterstaff": {
+  "descricao": "Bastão reto de combate, manejado com uma mão ou com ambas."
+ },
+ "rapier": {
+  "descricao": "Espada esguia feita para estocadas, com guarda que protege a mão."
+ },
+ "robes": {
+  "descricao": "Veste comprida e solta, usada sobre o corpo ou como camada externa."
+ },
+ "saddle-pack": {
+  "descricao": "Armação ajustada à montaria para acomodar volumes e prender a carga."
+ },
+ "saddle-riding": {
+  "descricao": "Sela com assento para o cavaleiro, presa por correias à montaria."
+ },
+ "saddlebags": {
+  "descricao": "Bolsas que pendem junto à sela para levar provisões e pequenos objetos dos dois lados da montaria."
+ },
+ "scimitar": {
+  "descricao": "Espada leve de lâmina curva, manejada com uma mão para desferir cortes."
+ },
+ "sealing-wax": {
+  "descricao": "Cera que amolece com o calor e pode receber a impressão de um selo no fecho de uma carta."
+ },
+ "shortbow": {
+  "descricao": "Arco compacto de duas mãos, próprio para lançar flechas."
+ },
+ "shortsword": {
+  "descricao": "Espada leve de lâmina curta e ponta voltada para a estocada."
+ },
+ "shovel": {
+  "descricao": "Ferramenta de lâmina larga usada para cavar e mover terra solta."
+ },
+ "sickle": {
+  "descricao": "Lâmina pequena em forma de gancho, empunhada pelo cabo para executar cortes próximos."
+ },
+ "signal-whistle": {
+  "descricao": "Apito de sopro usado para transmitir um aviso sonoro combinado."
+ },
+ "signet-ring": {
+  "descricao": "Anel com um emblema gravado que pode deixar sua impressão na cera de um selo."
+ },
+ "sling": {
+  "descricao": "Cordão com uma bolsa central que sustenta o projétil até o momento do lançamento."
+ },
+ "sling-bullet": {
+  "descricao": "Projétil compacto que se acomoda na bolsa de uma funda."
+ },
+ "small-knife": {
+  "descricao": "Faca utilitária de lâmina pequena, incluída no pacote de estudioso."
+ },
+ "soap": {
+  "descricao": "Porção de sabão para lavar as mãos, o corpo ou peças de tecido."
+ },
+ "spear": {
+  "descricao": "Haste com ponta perfurante que pode ser usada com uma ou duas mãos, ou arremessada."
+ },
+ "spike-iron": {
+  "descricao": "Estaca de ferro que pode ser cravada para travar ou firmar peças."
+ },
+ "stabling-1-day": {
+  "descricao": "Serviço de guarda de uma montaria em estábulo por um dia."
+ },
+ "string-10-feet": {
+  "descricao": "Trecho de 3 metros de cordão fino para amarrar objetos e preparar pequenas montagens."
+ },
+ "trident": {
+  "descricao": "Arma de haste com três pontas, manejada com uma ou duas mãos ou arremessada."
+ },
+ "vestments": {
+  "descricao": "Trajes usados para conduzir cerimônias religiosas. Fazem parte do pacote de sacerdote."
+ },
+ "war-pick": {
+  "descricao": "Arma de combate com ponta metálica rígida que concentra a força da batida."
+ },
+ "warhammer": {
+  "descricao": "Martelo de combate que pode ser empunhado com uma ou duas mãos."
+ },
+ "whetstone": {
+  "descricao": "Pedra abrasiva de mão, usada para assentar e afiar o fio de lâminas."
+ },
+ "whip": {
+  "descricao": "Tira flexível presa a um cabo, conduzida num estalo para atingir além do alcance do braço."
+ }
+}

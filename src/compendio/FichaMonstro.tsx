@@ -1,5 +1,7 @@
 /** Ficha técnica de criatura, na mesma família visual da ficha de personagem: cabeçalho compacto, indicadores, cartões de
  *  atributo e abas internas. Só apresentação: os dados e traduções são os da definição. */
+import { rotuloTipoCriatura } from '../catalogue/sistemas/dnd5e-2014/rotulos';
+import { iconeDeCriatura } from '../ui/iconesDeEntidade';
 import { useContext, useState, type ReactNode } from "react";
 import { AbasExtrasContext } from "../ficha/abasExtras";
 import { AcoesDoRegistroContext } from "../ficha/acoesDoRegistro";
@@ -61,7 +63,7 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
     {voltar}
     <section className="ficha-cabecalho" aria-label="Resumo da criatura">
       <CabecalhoFicha nome={titulo} onEditarRetrato={registro?.semRetrato ? undefined : registro?.editar} encaixe={registro ? undefined : setEncaixe}
-        retrato={<span className="ficha-retrato">{retrato ?? <RetratoQuadrado src={imagemDoMonstro(m.id)} tipo="monstro" tamanho={TAMANHO_RETRATO_FICHA} ampliar={titulo}/>}</span>}
+        retrato={<span className="ficha-retrato">{retrato ?? <RetratoQuadrado src={imagemDoMonstro(m.id)} tipo="monstro" icone={iconeDeCriatura(rotuloTipoCriatura(m.tipo))} tamanho={TAMANHO_RETRATO_FICHA} ampliar={titulo}/>}</span>}
         linhas={<>{(nome ? alcunha : titulo !== m.nome ? m.nome : undefined) && <p className="identidade-alcunha"><em>{nome ? alcunha : m.nome}</em></p>}<p className="ficha-linha-origem">{linhaDeTipo(m)}</p>{nota && <p className="ficha-linha-origem">{nota}</p>}{!!(instancia?.situacao || (!emJogo && instancia?.condicoes?.length)) && <p className="ficha-linha-origem">{[instancia?.situacao, ...(emJogo ? [] : instancia?.condicoes ?? [])].filter(Boolean).join(" · ")}</p>}</>}
         acoes={registro
           // cabeçalho permanente: o Editar muda de ação conforme a aba, mas não de lugar, e o menu é o mesmo em todas

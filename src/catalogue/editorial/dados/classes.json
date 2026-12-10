@@ -1,1 +1,74 @@
-{}
+{
+ "srd51:class/barbarian": {
+  "descricao": "Bárbaros desenvolvem uma maneira própria de enfrentar o perigo com o corpo inteiro. A fúria pode ser um grito que se ouve do outro lado da sala ou um silêncio reconhecível por quem viaja ao lado deles. Ao jogar, escolha o que põe seu personagem em movimento e quem sabe chamá-lo de volta quando a briga termina."
+ },
+ "srd51:class/bard": {
+  "descricao": "Bardos praticam uma arte capaz de mudar o curso de uma sala antes mesmo de recorrer à magia. Uma história guardada de memória, um diálogo afiado ou uma música familiar podem fazer estranhos baixar a guarda. Escolha de quem seu bardo aprendeu a se apresentar e qual história ele prefere ouvir a contar."
+ },
+ "srd51:class/cleric": {
+  "descricao": "Clérigos levam a prática da fé a lugares onde um templo, um símbolo ou uma oração pode ter significados diferentes. Uma missão pode começar com um pedido de ajuda, um rito que precisa ser cumprido ou uma dúvida nascida da própria devoção. Decida o que seu clérigo faz todos os dias pela fé, mesmo onde ninguém reconhece seus sinais."
+ },
+ "srd51:class/druid": {
+  "descricao": "Druidas aprendem a perceber mudanças no mundo vivo antes que elas se tornem evidentes. Uma nascente fora de época ou uma trilha que os animais abandonaram pode ter o mesmo peso que uma notícia trazida por mensageiro. Escolha a paisagem que ensinou seu personagem a prestar atenção e o que ainda o desconcerta longe dela."
+ },
+ "srd51:class/fighter": {
+  "descricao": "Guerreiros desenvolvem sua técnica pela repetição, pelo confronto e pelas lições que ficaram de uma falha. Uma pessoa pode reconhecer a origem do treinamento pela posição dos pés, pelo cuidado com o equipamento ou pelo hábito de observar saídas. Ao jogar, decida qual treino virou instinto e em quem o personagem confia para vigiar seu flanco."
+ },
+ "srd51:class/monk": {
+  "descricao": "Monges levam a disciplina do corpo e da atenção para situações em que só alguns instantes separam intenção e movimento. O treino pode ter acontecido num claustro, numa casa de mestres ou na estrada com uma única pessoa. Escolha uma prática que seu monge mantém ao acordar e uma situação em que lhe custa conservar a concentração."
+ },
+ "srd51:class/paladin": {
+  "descricao": "Paladinos fundam sua conduta num juramento que ganha sentido quando cumpri-lo custa alguma coisa. Companheiros podem reconhecer esse compromisso pela decisão de ficar, pela palavra mantida ou pela recusa em deixar alguém para trás. Defina a promessa que seu personagem assumiu em voz alta e quem teria motivo para cobrá-la."
+ },
+ "srd51:class/ranger": {
+  "descricao": "Patrulheiros conhecem terrenos pelo que o caminho deixa à mostra: sinais de passagem, mudanças no tempo e lugares onde é possível parar sem se expor. Em grupo, podem guiar viajantes por territórios que mapas amplos mal registram. Escolha o trecho que seu patrulheiro sabe percorrer de memória e o perigo que aprendeu a perceber primeiro."
+ },
+ "srd51:class/rogue": {
+  "descricao": "Ladinos encontram oportunidades em fechaduras, conversas, horários e espaços que passam despercebidos na pressa. O mesmo cuidado que abre uma rota de fuga pode revelar o engano numa versão oficial. Escolha um trabalho antigo do qual seu personagem ainda se orgulha e uma habilidade que aprendeu fora dele."
+ },
+ "srd51:class/sorcerer": {
+  "descricao": "Feiticeiros convivem com uma magia que se manifesta como parte da própria presença. Podem reconhecê-la pelo arrepio que antecede uma explosão de poder ou por uma lembrança da primeira vez em que algo respondeu à sua voz. Escolha quem viu essa primeira manifestação e que explicação seu personagem passou a dar para ela."
+ },
+ "srd51:class/warlock": {
+  "descricao": "Bruxos têm acesso a poderes atravessados pela relação com uma entidade fora da vida comum. O vínculo pode envolver correspondência, dívidas pouco claras ou sinais que levam tempo para serem reconhecidos. Decida o que seu personagem acreditava estar aceitando e qual pedido do patrono ainda o faria hesitar."
+ },
+ "srd51:class/wizard": {
+  "descricao": "Magos registram e testam o que aprendem para transformar estudo em prática. O livro de magias de um aventureiro pode guardar correções de um mestre, páginas recuperadas de uma viagem e problemas que ainda estão sem solução. Escolha a descoberta que seu mago quer demonstrar e o lugar onde espera encontrar gente disposta a discuti-la."
+ },
+ "srd51:subclass/berserker": {
+  "descricao": "O berserker aceita levar a fúria até o ponto em que o confronto se torna seu centro de atenção. Pode reconhecer a chegada desse estado pela respiração ou pela distância que os companheiros passam a manter. Jogue com o instante em que seu bárbaro decide travar a luta e com a maneira como reage ao silêncio que vem depois."
+ },
+ "srd51:subclass/lore": {
+  "descricao": "Bardos do Conhecimento dão o mesmo valor a um manuscrito difícil e a uma história que alguém quase deixou de contar. Gostam de reunir versões que circulam separadas, mesmo quando isso lhes rende pouco prestígio. Uma boa razão para viajar é procurar a pessoa que sabe por que duas testemunhas descrevem o mesmo acontecimento de modos incompatíveis."
+ },
+ "srd51:subclass/life": {
+  "descricao": "Clérigos da Vida convivem com o cuidado prestado aos feridos, o nascimento, o luto e o trabalho de manter uma comunidade de pé durante uma crise. Seus símbolos podem ser tão comuns quanto uma faixa limpa ou uma tigela deixada pronta. Escolha quem ensinou seu personagem a cuidar dos outros e qual situação ainda o faz pedir ajuda."
+ },
+ "srd51:subclass/land": {
+  "descricao": "Druidas da Terra se formam em relação estreita com uma paisagem e com quem sabe viver nela. Um visitante pode ver só pedra, água ou árvores, enquanto o druida reconhece sinais de mudança e marcas de antigas perturbações. Escolha uma estação que seu personagem conhece particularmente bem e uma mudança na região que lhe deu motivo para partir."
+ },
+ "srd51:subclass/champion": {
+  "descricao": "O campeão persegue excelência no trabalho com o corpo e a arma. O progresso aparece no equilíbrio preservado sob pressão e na capacidade de repetir um movimento bem feito mesmo com os braços cansados. Dê ao personagem um rival, um mestre ou uma antiga derrota que ainda defina o padrão que ele tenta alcançar."
+ },
+ "srd51:subclass/open-hand": {
+  "descricao": "Monges da Mão Espalmada prestam atenção ao apoio do adversário e ao espaço entre um movimento e o seguinte. Um gesto curto pode mudar a posição de uma luta antes que alguém perceba de onde veio a força. Escolha uma lição que seu monge aprendeu pela observação e a ocasião em que finalmente conseguiu colocá-la em prática."
+ },
+ "srd51:subclass/devotion": {
+  "descricao": "O juramento da Devoção aparece na maneira de cumprir a palavra e de acolher quem depende de proteção. Quem o assume pode tornar seu compromisso público, deixando que testemunhas o invoquem quando houver impasse. Defina a situação em que a franqueza e a lealdade parecem exigir decisões diferentes do seu paladino."
+ },
+ "srd51:subclass/hunter": {
+  "descricao": "O Caçador adapta o preparo à presa, pois o que funciona contra um animal sozinho pode falhar diante de um bando ou de uma criatura muito maior. Examina hábitos, terreno e rotas antes de decidir como se aproximar. Escolha a presa que ensinou seu patrulheiro a esperar e a que ele só conhece pelo rastro incompleto."
+ },
+ "srd51:subclass/thief": {
+  "descricao": "O ladrão trata muros, gavetas, beirais e objetos deixados à mão como parte do terreno que precisa ler. É fácil imaginá-lo recuperando algo roubado, encontrando uma passagem para os companheiros ou entrando numa sala antes de o dono voltar. Escolha a pessoa que ainda se lembra da primeira vez em que seu ladino improvisou uma saída."
+ },
+ "srd51:subclass/draconic": {
+  "descricao": "A Linhagem Dracônica dá uma origem à magia que surge no próprio corpo, como um brilho entre escamas ou uma mudança no ar em momentos de tensão. A história do vínculo pode ser celebrada pela família ou conhecida apenas em fragmentos. Decida qual pista seu feiticeiro tem sobre a origem e se realmente deseja completá-la."
+ },
+ "srd51:subclass/fiend": {
+  "descricao": "Um pacto com um Corruptor pode começar por necessidade, tentação ou uma proposta cujas consequências só aparecem mais tarde. O patrono costuma ter seus próprios motivos para oferecer poder e pode cobrar por meio de gente que o bruxo nunca viu. Escolha o primeiro favor recebido e o preço que seu personagem espera evitar."
+ },
+ "srd51:subclass/evocation": {
+  "descricao": "Evocadores estudam a maneira como calor, frio e outras forças se espalham depois de manifestadas. Em viagem, conhecem o peso de conjurar num espaço onde os companheiros e o perigo ocupam o mesmo terreno. Escolha o experimento que levou seu mago a estudar a contenção com o mesmo cuidado que dedica à potência."
+ }
+}
