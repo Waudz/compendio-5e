@@ -1,3 +1,4 @@
+import { Carregando, FalhaDeConsulta } from "./ui/Carregando";
 import { useEffect, useState } from "react";
 import { useCampaigns } from "./CampaignsContext";
 import { useFichas } from "./RegistrosContext";
@@ -25,8 +26,8 @@ export function FichaRoteada({ id, onOpenContent }: { id: string; onOpenContent:
     }).catch(() => { if (ativo) setResultado("erro"); });
     return () => { ativo = false; };
   }, [fichas, campaignId, id, tentativa, npc?.characterSheet]);
-  if (resultado === "carregando") return <div className="content" role="status">Carregando ficha…</div>;
-  if (resultado === "erro") return <div className="content" role="alert">Não foi possível verificar a ficha. Confira sua conexão e tente abrir novamente. <button type="button" className="btn-secondary" onClick={() => setTentativa(n => n + 1)}>Tentar de novo</button></div>;
+  if (resultado === "carregando") return <Carregando texto="Carregando ficha…"/>;
+  if (resultado === "erro") return <FalhaDeConsulta texto="Não foi possível verificar a ficha. Confira sua conexão e tente abrir novamente." onTentar={() => setTentativa(n => n + 1)}/>;
   if (resultado === "guiada") return <CriadorGuiado id={id} onOpenContent={onOpenContent} initialView/>;
   if (npc && !npc.characterSheet) return <RegistroCompendioPagina id={id} onOpenContent={onOpenContent}/>;
   return <FichaPagina id={id} onOpenContent={onOpenContent}/>;

@@ -1,3 +1,4 @@
+import { Carregando } from "./Carregando";
 // Explorador de uma lista que já existe (Personagens, Organizações, Documentos): a lista completa fica no painel,
 // os nomes na lateral, e o registro escolhido abre no próprio painel. Ctrl/botão do meio continuam abrindo outra aba.
 import { lazy, Suspense, useContext, useState, type ReactNode } from "react";
@@ -39,7 +40,7 @@ export function ExploradorDeRegistros({ rotuloLista, id, titulo, aberto, abrir, 
       <ul className="explorador-nomes">{g.itens.map(x => <li key={x.id}><button type="button" aria-label={`Na lista: ${x.nome}`} aria-current={aberto?.ref === x.spec.ref ? "true" : undefined}
         onClick={e => { if (!nav.aoClicar(e, x.spec)) abrir(x.spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, x.spec)} onContextMenu={e => nav.aoClicarDireito(e, x.spec)}>{x.nome}</button></li>)}</ul>
     </section>)}</>}>
-    {aberto ? <Suspense fallback={<div className="content"><p role="status">Carregando…</p></div>}>
+    {aberto ? <Suspense fallback={<Carregando/>}>
       <Panel key={`${aberto.kind}:${aberto.ref}`} kind={aberto.kind} entity={aberto.ref} onOpen={onOpenContent} onOpenContent={onOpenContent}/>
     </Suspense> : children}
   </Explorador>;

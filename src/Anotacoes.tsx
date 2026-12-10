@@ -1,3 +1,4 @@
+import { Carregando } from "./ui/Carregando";
 // Anotações privadas (mestre e jogadores, desktop e celular): lista com busca e a anotação aberta, com salvamento automático.
 // Cada anotação é um registro `scene` já existente: as antigas, feitas nos quadros, aparecem aqui sem cópia nem migração.
 // Os quadros (Planning.tsx) continuam no código e nos dados, desativados: nada os cria, altera ou apaga.
@@ -102,7 +103,7 @@ export function Nota({ id, onVoltar, tabId, menu }: { id: string; onVoltar?: () 
     return r.data;
   }, (r, atual) => { setReg(r); if (atual) { setEditou(false); setTitulo(r.title); } });
   const voltar = onVoltar && <button type="button" className="btn-link diario-voltar so-celular" onClick={() => void salvar().then(ok => { if (ok) onVoltar(); })}><ArrowLeft size={16} aria-hidden="true"/> Anotações</button>;
-  if (reg === undefined) return <div className="content">{erro ? <Aviso erro t={erro}/> : <p role="status" className="muted">Carregando…</p>}</div>;
+  if (reg === undefined) return <div className="content">{erro ? <Aviso erro t={erro}/> : <Carregando/>}</div>;
   if (reg === null) return <div className="content">{voltar}<Aviso t="Anotação não encontrada ou excluída."/></div>;
   return <div className="nota">
     {voltar}

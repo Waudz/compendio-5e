@@ -149,3 +149,10 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 .modal-topo { position: sticky; top: 0; z-index: 2; background: var(--panel); padding-top: 14px; }
 .modal-corpo:last-child { padding-bottom: 16px; }
 .modal-acoes { position: sticky; bottom: 0; z-index: 2; background: var(--panel); padding-bottom: 16px; }
+
+/* carregamento e falha das consultas */
+.estado-consulta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: min(320px, 50dvh); padding: 24px; text-align: center; color: var(--text-2); }
+.estado-consulta p { margin: 0; max-width: 42ch; }
+.estado-giro { animation: estado-giro 1s linear infinite; }
+@keyframes estado-giro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .estado-giro { animation: none; } }

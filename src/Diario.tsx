@@ -1,3 +1,4 @@
+import { Carregando } from "./ui/Carregando";
 // Diário: lista de registros de sessão (mestre: rascunhos e publicados; jogador: só publicados) e página de cada registro.
 // A mesma página (`RegistroPagina`) edita as cenas do Planejamento. O Diário é redigido manualmente pelo mestre; nada é resumido nem publicado sozinho.
 import { ChevronLeft, ChevronRight, ListOrdered, Lock, Share2, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
@@ -166,7 +167,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
 
   if (!api) return <div className="content"><Aviso t="Conta necessária."/></div>;
   if (erro) return <div className="content"><Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/></div>;
-  if (reg === undefined) return <div className="content"><p role="status" className="muted">Carregando…</p></div>;
+  if (reg === undefined) return <Carregando/>;
   if (reg === null) return <div className="content"><h1>Registro</h1><Aviso t="Registro não encontrado, excluído ou sem permissão para vê-lo."/></div>;
 
   const dataMontada = (): { ok: true; d: DataHarptos | null } | { ok: false; t: string } => {

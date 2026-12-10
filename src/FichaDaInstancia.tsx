@@ -1,3 +1,4 @@
+import { Carregando, FalhaDeConsulta } from "./ui/Carregando";
 // Ficha completa de uma criatura em jogo: o MESMO componente do Bestiário, com os dados reais da instância (PV, iniciativa, condições,
 // CA e PV máximos ajustados) e, como abas da própria ficha, o Tesouro e as Notas. Não há janela intermediária.
 import { useEffect, useState, type ReactNode } from "react";
@@ -29,6 +30,7 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
   const abrir = (como: (s: ReturnType<typeof monstroSpec>) => void) => { como(monstroSpec(monstroId)); onFechar(); };
   const menu = abas.disponivel && mestre ? [{ rotulo: "Abrir no Bestiário", icone: ExternalLink, acao: () => abrir(abas.navegar) }, { rotulo: "Abrir no outro grupo", icone: PanelRight, acao: () => abrir(abas.aoLado) }] : [];
   const [dados, setDados] = useState<{ definicao?: Definicao; erro?: string }>();
+  const [tentativa, setTentativa] = useState(0);
   useEffect(() => {
     if (definicoes.carregando) return;
     let vivo = true;
@@ -36,7 +38,7 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
       definicao => { if (vivo) setDados({ definicao }); },
       () => { if (vivo) setDados({ erro: "Não foi possível carregar a ficha desta criatura." }); });
     return () => { vivo = false; };
-  }, [monstroId, definicoes.carregando, definicoes.lista]);
+  }, [monstroId, definicoes.carregando, definicoes.lista, tentativa]);
   const base = dados?.definicao?.kind === "monster" ? dados.definicao.monstro : undefined;
   const max = instancia.pvMax ?? base?.pv;
   const monstro = base && { ...base, ...(max ? { pv: max } : {}), ...(instancia.ca !== undefined ? { ca: instancia.ca } : {}) };
@@ -48,6 +50,6 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
         instancia={{ pv: instancia.pv ?? max, temp: instancia.temp, iniciativa: instancia.iniciativa, condicoes: instancia.condicoes, situacao: instancia.situacao }}
         onEditarFicha={onEditar ? () => onEditar() : undefined}
         terceira={mestre ? { id: "identidade", rotulo: "Identidade", conteudo: <AbaBestiario definitionId={monstroId} registro={registro} onOpenContent={s => abrir(() => abas.navegar(s))}/> } : undefined}/>
-    </AcoesDoRegistroContext.Provider></AbasExtrasContext.Provider> : <p role="status">{dados?.erro ?? (dados ? "Criatura-base não encontrada." : "Carregando ficha…")}</p>}
+    </AcoesDoRegistroContext.Provider></AbasExtrasContext.Provider> : !dados ? <Carregando texto="Carregando ficha…"/> : <FalhaDeConsulta texto={dados.erro ?? "Criatura-base não encontrada."} onTentar={dados.erro ? () => { setDados(undefined); setTentativa(n => n + 1); } : undefined}/>}
   </Modal>;
 }

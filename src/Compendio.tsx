@@ -1,3 +1,4 @@
+import { Carregando } from "./ui/Carregando";
 import { EditorDeCriatura, type SecaoDaCriatura } from "./compendio/EditorDeCriatura";
 import { useAcoesDoRegistro } from "./compendio/acoesDoRegistro";
 import { AcoesDoRegistroContext } from "./ficha/acoesDoRegistro";
@@ -282,7 +283,7 @@ export function ItemPagina({
   const efetiva = definicao?.kind === "item" ? definicao : undefined;
   const item = efetiva?.item ?? srdItem(id);
   if (!item && (definicoes.carregando || (id.startsWith("custom-") && definicoes.lista.some((d) => d.definitionId === id))))
-    return <div className="content"><p role="status">Carregando item…</p></div>;
+    return <Carregando texto="Carregando item…"/>;
   if (!item)
     return (
       <div className="content">
@@ -336,7 +337,7 @@ function PaginaFichaTecnica({alcunha,definitionId,nome,retrato,memoria,terceira,
  useEffect(()=>{let alive=true;if(definitionId&&!definicoes.carregando)void carregarDefinicao('monster',definitionId,definicoes.lista).then(definicao=>{if(alive){setData({id:definitionId,definicao});if(definicao&&!nome)registrarTitulo(definitionId,definicao.nome);}},()=>{if(alive)setData({id:definitionId,error:'Não foi possível carregar a criatura.'});});return()=>{alive=false;};},[definitionId,definicoes.lista,definicoes.carregando]);
  if(active&&(active.role!=='mestre'||previa))return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent}/><Aviso t="A ficha técnica é exclusiva do mestre. Consulte o que seu grupo conhece em Bestiário."/></div>;
  const atual=data&&data.id===definitionId?data:undefined,efetiva=atual?.definicao?.kind==='monster'?atual.definicao:undefined;
- if(!efetiva)return <div className="content cd-page">{voltar&&<VoltarCompendio onOpenContent={onOpenContent} label="Voltar"/>}{atual?<Aviso erro t={atual.error??'Criatura não encontrada.'}/>:<p role="status">{carregando?'Carregando registro…':'Carregando criatura…'}</p>}</div>;
+ if(!efetiva)return <div className="content cd-page">{voltar&&<VoltarCompendio onOpenContent={onOpenContent} label="Voltar"/>}{atual?<Aviso erro t={atual.error??'Criatura não encontrada.'}/>:<Carregando texto={carregando?'Carregando registro…':'Carregando criatura…'}/>}</div>;
  const ficha={alcunha:alcunha??undefined,inventario,monstro:efetiva.monstro,nome,retrato,personalizado:!!efetiva.campanha,memoria,terceira,onAbrirMagia:(ref:string)=>consultar({kind:'magia',ref})};
  if(!semAcoes)return <FichaDoCatalogo key={memoria} efetiva={efetiva} registro={registro} ficha={ficha} onOpenContent={onOpenContent}/>;
  return <><FichaMonstro key={memoria} {...ficha} onEditarFicha={onEditarFicha} acoes={menu}/>{sobre}</>;
