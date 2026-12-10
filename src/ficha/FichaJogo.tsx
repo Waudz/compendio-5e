@@ -196,7 +196,6 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
       {aba === "ficha" && <AbaFicha {...propsAba}/>}
       {aba === "habilidades" && <AbaHabilidades {...propsAba} curarComMaos={curarComMaos} campaignId={campaignId} personagemId={personagemId} pvMaximo={pvMax} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
       {aba === "magias" && <AbaMagias {...propsAba} podeConceder={podeConceder}/>}
-      {(aba === "habilidades" || aba === "magias") && <Descansos draft={draft} maximo={pvMax} onChange={onChange} vital={vital}/>}
       {aba === "inventario" && <AbaInventario {...propsAba} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} transferirMoedas={transferirMoedas} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>}
       {extras.find(e => e.id === aba)?.conteudo}
       {aba === "identidade" && <><div className="ficha-acoes-encaixe ficha-identidade-acoes" ref={setEncaixe}/><CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider></>}
