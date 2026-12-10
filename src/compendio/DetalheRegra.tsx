@@ -74,7 +74,7 @@ function Tracos({ tracos }: { tracos: { index: string }[] }) {
   })}</>;
 }
 
-const atributos = (bonus: Raca["ability_bonuses"]) =>
+const atributos = (bonus: { ability_score: { index: string }; bonus: number }[]) =>
   bonus.map(a => `${rotuloAtributo(a.ability_score.index)} ${a.bonus > 0 ? "+" : ""}${a.bonus}`).join(", ");
 
 function RacaDetalhe({ raca }: { raca: Raca }) {
@@ -100,7 +100,10 @@ function RacaDetalhe({ raca }: { raca: Raca }) {
       return <section key={s.index}>
         <h3>{label2014(s.index)}</h3>
         {descricao && <Texto texto={descricao}/>}
-        <FatosCarta fatos={fatosDosCampos([["Modificadores de atributos", atributos(s.ability_bonuses)]])}/>
+        <FatosCarta fatos={fatosDosCampos([
+          ["Modificadores de atributos", "substituiAtributos" in s ? "+1 em dois atributos distintos (no lugar dos da raça), uma perícia e um talento" : atributos(s.ability_bonuses)],
+          ["Deslocamento", "speed" in s ? `${(Number(s.speed) * 0.3).toLocaleString("pt-BR")} m` : ""],
+        ])}/>
         <Tracos tracos={s.racial_traits}/>
       </section>;
     })}</Secao>}

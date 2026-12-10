@@ -149,7 +149,7 @@ test('teclado: identidade em ordem e etapas ativadas sem mouse', async ({ page }
   // a navegação das etapas se adapta à largura do PAINEL (não da janela): a 700 px o celular já mostra a coluna de etapas
   if (await etapasNav(page).getByRole('combobox').isHidden()) {
     await keyboardActivate(page, etapasNav(page).getByRole('button', { name: /^Raça/ }));
-    await keyboardActivate(page, page.getByRole('radio', { name: /^Humano/ }));
+    await keyboardActivate(page, page.getByRole('radio', { name: /^Humano(?! Variante)/ }));
     await expect(page.getByRole('button', { name: 'Alterar raça', exact: true })).toBeFocused();
   } else {
     await etapasNav(page).getByRole('combobox').focus(); await expect(etapasNav(page).getByRole('combobox')).toBeFocused();

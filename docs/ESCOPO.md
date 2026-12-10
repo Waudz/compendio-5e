@@ -607,3 +607,7 @@ Substitui o que valia antes sobre barras fixas nas fichas e gesto próprio das f
 - "Adicionar combatentes" abre uma janela única (personagens, NPCs, Bestiário, encontros e avulso) com várias escolhas e uma só confirmação; nada se expande na página.
 - Encontro preparado: uma linha por criatura, com PV, CA e o motivo quando não pode entrar. Sem quantidades nem agrupamentos.
 - Cabeçalho das fichas é compartilhado: trocar de aba (toque ou arrasto) não o mexe; cada aba guarda o ponto do próprio conteúdo (`src/ui/abasFixas.ts`). Tocar numa aba não faz as barras reaparecerem.
+
+## Raças do Livro do Jogador de 2014 (10/12/2026)
+- Todas as raças e sub-raças do criador: as do SRD mais anão da montanha, elfo da floresta, drow, halfling robusto, gnomo da floresta e humano variante (só mecânica, textos próprios).
+- Talentos: escolhidos pelo humano variante. Entram sozinhos nas contas apenas Alerta, Duro de Matar, Móvel e Observador; aumentos de atributo e escolhas internas dos demais são anotados à mão. Talento no lugar do aumento de atributo (níveis 4+) continua entregue pelo mestre.

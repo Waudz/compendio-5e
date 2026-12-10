@@ -3,7 +3,8 @@
 // descrições cadastradas (nada é inventado: o que a descrição não diz não aparece).
 import { nivelNaClasse, semPrefixo, visoes } from "../criador/classes-do-personagem";
 import { srdItem } from "../catalogue/srd-2014-items";
-import { automaticSpells2014, choices2014, class2014, featureDescription2014, label2014, raceTraits2014, selected2014, shortId, spells2014, subclassFeatureIds2014, type Spell2014 } from "../criador/regras-2014";
+import { automaticSpells2014, choices2014, class2014, featureDescription2014, label2014, raceTraits2014, selected2014, shortId, spells2014, subclassFeatureIds2014, type Spell2014, magiasRaciais2014 } from "../criador/regras-2014";
+import { TALENTOS_2014 } from "../criador/talentos-2014";
 import { rotuloAtributo, rotuloOpcao } from "../criador/rotulos";
 import { origem2014 } from "../criador/origens-2014";
 import type { Ability } from "../rules/character-build-pilot";
@@ -44,12 +45,12 @@ function fontesDasClasses(draft: CharacterDraft, sheet: CharacterSheet) {
 /** Truques e magias raciais têm atributo próprio: Tiefling usa Carisma; o truque do Alto Elfo usa Inteligência. */
 function fonteRacial(draft: CharacterDraft, sheet: CharacterSheet): FonteConjuracao | null {
   if (draft.raceId === "tiefling") return fonte("raca", `${label2014(draft.raceId)} (racial)`, "cha", sheet, draft.level);
-  if (draft.raceId === "high-elf") return fonte("raca", `${label2014(draft.raceId)} (racial)`, "int", sheet, draft.level);
+  if (draft.raceId === "drow") return fonte("raca", `${label2014(draft.raceId)} (racial)`, "cha", sheet, draft.level);
+  if (draft.raceId === "high-elf" || draft.raceId === "forest-gnome") return fonte("raca", `${label2014(draft.raceId)} (racial)`, "int", sheet, draft.level);
   return null;
 }
 
 export type MagiaDaFicha = { chave: string; magia: Spell2014; origem: string; fonte: FonteConjuracao | null; cdFixa?: number; ataqueFixo?: number; concedida?: Concedido };
-const RACIAIS_TIEFLING = ["thaumaturgy", "hellish-rebuke", "darkness"];
 /** Magias escolhidas, automáticas e concedidas, cada uma com a sua origem e o atributo que vale para ela. */
 export function magiasDaFicha(draft: CharacterDraft, sheet: CharacterSheet, concedidos: readonly Concedido[] = []): MagiaDaFicha[] {
   const fontes = fontesDasClasses(draft, sheet), classe = fontes[0]?.fonte ?? null, raca = fonteRacial(draft, sheet);
@@ -61,7 +62,7 @@ export function magiasDaFicha(draft: CharacterDraft, sheet: CharacterSheet, conc
   }
   const daClasse = new Set(automaticSpells2014(draft, false).map(m => m.id));
   for (const m of automaticSpells2014(draft)) {
-    const racial = !daClasse.has(m.id) && draft.raceId === "tiefling" && RACIAIS_TIEFLING.includes(m.id);
+    const racial = !daClasse.has(m.id) && magiasRaciais2014(draft).includes(m.id);
     add(m.id, racial ? "raça" : "concedida pela classe", racial);
   }
   // cada magia usa o atributo da classe que a escolheu ou concedeu
@@ -126,7 +127,7 @@ export function resumoDe(descricao: string): string {
 const RECURSO_DE: [recurso: string, caracteristica: RegExp][] = [
   ["rageCount", /^rage$/], ["kiPoints", /^ki$/], ["actionSurges", /^action-surge/], ["indomitableUses", /^indomitable-\d/], ["sorceryPoints", /^font-of-magic$/],
   ["second-wind", /^second-wind$/], ["lay-on-hands", /^lay-on-hands$/], ["divine-sense", /^divine-sense$/], ["channel-divinity", /^channel-divinity/], ["channelDivinityCharges", /^channel-divinity/],
-  ["bardic-inspiration", /^bardic-inspiration/], ["wild-shape", /^wild-shape/], ["arcane-recovery", /^arcane-recovery$/], ["divine-intervention", /^divine-intervention$/], ["cleansing-touch", /^cleansing-touch$/], ["stroke-of-luck", /^stroke-of-luck$/], ["breath-weapon", /^breath-weapon$/], ["infernal-rebuke", /^infernal-legacy$/], ["infernal-darkness", /^infernal-legacy$/],
+  ["bardic-inspiration", /^bardic-inspiration/], ["wild-shape", /^wild-shape/], ["arcane-recovery", /^arcane-recovery$/], ["divine-intervention", /^divine-intervention$/], ["cleansing-touch", /^cleansing-touch$/], ["stroke-of-luck", /^stroke-of-luck$/], ["breath-weapon", /^breath-weapon$/], ["infernal-rebuke", /^infernal-legacy$/], ["infernal-darkness", /^infernal-legacy$/], ["drow-faerie-fire", /^drow-magic$/], ["drow-darkness", /^drow-magic$/], ["relentless-endurance", /^relentless-endurance$/],
 ];
 const SOPRO: Record<string, [tipo: string, salvaguarda: Ability, area: string]> = {
   black: ["ácido", "dex", "linha de 1,5 m por 9 m"], blue: ["elétrico", "dex", "linha de 1,5 m por 9 m"], brass: ["fogo", "dex", "linha de 1,5 m por 9 m"], bronze: ["elétrico", "dex", "linha de 1,5 m por 9 m"], copper: ["ácido", "dex", "linha de 1,5 m por 9 m"],
@@ -170,7 +171,8 @@ export function caracteristicasDaFicha(draft: CharacterDraft, sheet: CharacterSh
     const recursos = recursosDe(id).filter(r => !usados.has(r)); recursos.forEach(r => usados.add(r));
     out.push({ ...resto, recursos, resumo: resumoDe(resto.descricao), acao: acaoDaCaracteristica(id) });
   };
-  for (const f of sheet.features) add({ id: shortId(f), chave: f, nome: nomeDaCaracteristica(f), origem: daSubclasse.has(f) ? "Subclasse" : "Classe", detalheOrigem: label2014(draft.classId), descricao: featureDescription2014(f), valores: valoresDe(shortId(f), draft, sheet) });
+  for (const f of sheet.features.filter(f => TALENTOS_2014[f])) add({ id: f, chave: f, nome: TALENTOS_2014[f][0], origem: "Talento", detalheOrigem: label2014(draft.raceId), descricao: TALENTOS_2014[f][1], valores: [] });
+  for (const f of sheet.features.filter(f => !TALENTOS_2014[f])) add({ id: shortId(f), chave: f, nome: nomeDaCaracteristica(f), origem: daSubclasse.has(f) ? "Subclasse" : "Classe", detalheOrigem: label2014(draft.classId), descricao: featureDescription2014(f), valores: valoresDe(shortId(f), draft, sheet) });
   for (const t of raceTraits2014(draft)) add({ id: t.index, chave: "raca:" + t.index, nome: t.name, origem: "Raça", detalheOrigem: label2014(draft.raceId), descricao: t.desc.join("\n\n"), valores: valoresDe(t.index, draft, sheet) });
   const origem = origem2014(draft.backgroundId);
   const combinada = draft.backgroundId === "custom" ? selected2014(draft, "background-feature")[0]?.trim() : "";

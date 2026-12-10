@@ -1,6 +1,7 @@
 /** Regras de personagem versionadas; não publica nem altera o catálogo geral. */
 import { textoEditorial } from '../catalogue/editorial';
 import snapshot from './data/character-2014.json';
+import { IDS_DE_TALENTO, TALENTOS_2014 } from './talentos-2014';
 import { ataqueDesarmado, valoresDeClasse, type ValorDeClasse } from './valoresDeClasse';
 import { classesPorNivel, ehMulticlasse, escolhaGenerica, nivelNaClasse, niveisParaAtributos, niveisPorClasse, prefixoDaClasse, semPrefixo, visoes } from './classes-do-personagem';
 import { espacosDeMagia, magiaDePacto, proficienciasAoEntrar } from './multiclasse-2014';
@@ -103,6 +104,14 @@ type Subrace = {
   race: { index: string };
   ability_bonuses: Race['ability_bonuses'];
   racial_traits: { index: string }[];
+  /** Deslocamento próprio (em pés), quando difere do da raça. */
+  speed?: number;
+  /** Humano variante: os bônus da sub-raça entram no lugar dos da raça. */
+  substituiAtributos?: boolean;
+  /** A raça sem sub-raça continua sendo uma opção ao lado desta. */
+  mantemBase?: boolean;
+  /** Características da raça que esta sub-raça troca por outra. */
+  substitui?: string[];
 };
 export type Spell2014 = {
   id: string;
@@ -147,7 +156,9 @@ const data = snapshot as unknown as {
 export const classes2014 = data.classes;
 export const escolhaDeAtributosRaciais2014 = (raca: string) => raca === 'half-elf'
   ? { quantidade: 2, atributos: ['str', 'dex', 'con', 'int', 'wis'] as Ability[] }
-  : undefined;
+  : raca === 'variant-human'
+    ? { quantidade: 2, atributos: ['str', 'dex', 'con', 'int', 'wis', 'cha'] as Ability[] }
+    : undefined;
 export const spells2014 = [...data.spells].sort(
   (a, b) => a.level - b.level || a.name.localeCompare(b.name, 'pt-BR'),
 );
@@ -166,6 +177,12 @@ export const nomes2014: Record<string, string> = {
   wizard: 'Mago',
   dwarf: 'Anão',
   'hill-dwarf': 'Anão da Colina',
+  'mountain-dwarf': 'Anão da Montanha',
+  'wood-elf': 'Elfo da Floresta',
+  drow: 'Drow',
+  'stout-halfling': 'Halfling Robusto',
+  'forest-gnome': 'Gnomo da Floresta',
+  'variant-human': 'Humano Variante',
   elf: 'Elfo',
   'high-elf': 'Elfo Alto',
   halfling: 'Halfling',
@@ -212,7 +229,9 @@ const idioma2014: Record<string, string> = {
   undercommon: 'Subcomum',
 };
 export const label2014 = (id: string): string =>
-  id.startsWith('language:')
+  TALENTOS_2014[id]
+    ? TALENTOS_2014[id][0]
+    : id.startsWith('language:')
     ? (idioma2014[id.slice(9)] ?? id)
     : id.startsWith('tool:')
       ? (srdItem(data.itemIds['srd51:item/' + id.slice(5)])?.nome ?? id)
@@ -240,10 +259,23 @@ export const class2014 = (d: CharacterDraft) => {
 };
 export const races2014 = data.races.flatMap((r) => {
   const sub = data.subraces.filter((s) => s.race.index === r.index);
-  return sub.length
-    ? sub.map((s) => ({ id: s.index, name: label2014(s.index) }))
-    : [{ id: r.index, name: label2014(r.index) }];
+  const base = !sub.length || sub.some((s) => s.mantemBase) ? [{ id: r.index, name: label2014(r.index) }] : [];
+  return [...base, ...sub.map((s) => ({ id: s.index, name: label2014(s.index) }))];
 });
+/** Bônus de atributo que a raça e a sub-raça dão sem escolha. */
+function bonusRaciais(d: CharacterDraft) {
+  const { race, sub } = race2014(d);
+  return sub?.substituiAtributos ? sub.ability_bonuses : [...race.ability_bonuses, ...(sub?.ability_bonuses ?? [])];
+}
+/** Magias que a própria raça concede, por nível do personagem. */
+export function magiasRaciais2014(d: Pick<CharacterDraft, 'raceId' | 'level'>): string[] {
+  const tabela: Record<string, [string, number][]> = {
+    tiefling: [['thaumaturgy', 1], ['hellish-rebuke', 3], ['darkness', 5]],
+    drow: [['dancing-lights', 1], ['faerie-fire', 3], ['darkness', 5]],
+    'forest-gnome': [['minor-illusion', 1]],
+  };
+  return (tabela[d.raceId] ?? []).filter(([, nivel]) => d.level >= nivel).map(([id]) => id);
+}
 function race2014(d: CharacterDraft) {
   const sub = data.subraces.find((s) => s.index === d.raceId);
   const race = data.races.find(
@@ -349,7 +381,7 @@ const languages = [
   'undercommon',
 ];
 /** Perícias que a própria raça concede (para a regra de não repetir). */
-const raceSkills = (raceId: string, base: string) => [...(base === 'half-orc' ? ['intimidation'] : []), ...(base === 'elf' || raceId === 'high-elf' ? ['perception'] : [])];
+const raceSkills = (base: string) => [...(base === 'half-orc' ? ['intimidation'] : []), ...(base === 'elf' ? ['perception'] : [])];
 /** Ferramentas que a classe e a raça já dão, sem escolha. */
 function ferramentasFixas2014(d: CharacterDraft): string[] {
   const daClasse = [...class2014(d).effects, ...features2014(d).flatMap((f) => f.effects)]
@@ -459,17 +491,19 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
             : e.choose!;
       add(f.id + ':' + e.id, label2014(f.id), n, kind, ids);
     }
-  const atributosRaciais = escolhaDeAtributosRaciais2014(race.index);
+  const atributosRaciais = escolhaDeAtributosRaciais2014(d.raceId);
   if (atributosRaciais) {
     add(
       'racial-abilities',
-      'Versatilidade de atributos (exceto Carisma)',
+      d.raceId === 'half-elf' ? 'Versatilidade de atributos (exceto Carisma)' : 'Dois atributos diferentes (+1 em cada)',
       atributosRaciais.quantidade,
       'ability',
       atributosRaciais.atributos,
     );
-    add('racial-skills', 'Versatilidade em perícias', 2, 'skill', allSkills);
+    add('racial-skills', d.raceId === 'half-elf' ? 'Versatilidade em perícias' : 'Perícia da raça', d.raceId === 'half-elf' ? 2 : 1, 'skill', allSkills);
   }
+  if (d.raceId === 'variant-human') add('racial-feat', 'Talento', 1, 'feature', IDS_DE_TALENTO);
+  if (race.index === 'dwarf') add('racial-tool', 'Ferramentas de artesão dos anões', 1, 'proficiency', ['tool:smiths-tools', 'tool:brewers-supplies', 'tool:masons-tools']);
   const extra =
     race.index === 'human' ? 1 : (race.language_options?.choose ?? 0);
   if (extra)
@@ -599,14 +633,14 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
       ferramentasDaCategoria(origem.escolhaFerramenta).map((id) => 'tool:' + id),
     );
   // 2014: uma perícia que a raça já dá não se repete; a origem dá então outra à escolha
-  const repetidas = (origem?.pericias ?? []).filter((p) => raceSkills(d.raceId, race.index).includes(p));
+  const repetidas = (origem?.pericias ?? []).filter((p) => raceSkills(race.index).includes(p));
   if (repetidas.length)
     add(
       'background-replacement-skill',
       'Perícia no lugar da repetida pela origem',
       repetidas.length,
       'skill',
-      allSkills.filter((s) => !origem!.pericias.includes(s) && !raceSkills(d.raceId, race.index).includes(s)),
+      allSkills.filter((s) => !origem!.pericias.includes(s) && !raceSkills(race.index).includes(s)),
     );
   // mesma regra para ferramenta: a que classe ou raça já dão é trocada por outra do mesmo tipo
   const fixas = ferramentasFixas2014(d);
@@ -863,13 +897,10 @@ function recursosDaMulticlasse(d: CharacterDraft): Grant[] {
   return [...espacos, ...usos.values()];
 }
 export function catalog2014(d: CharacterDraft): CharacterCatalog {
-  const { race, sub } = race2014(d),
+  const { race } = race2014(d),
     features = features2014(d),
     choices = choices2014(d);
-  const raceGrants: Grant[] = [
-    ...race.ability_bonuses,
-    ...(sub?.ability_bonuses ?? []),
-  ].map((b) => ({
+  const raceGrants: Grant[] = bonusRaciais(d).map((b) => ({
     type: 'ability',
     ability: b.ability_score.index,
     amount: b.bonus,
@@ -896,6 +927,13 @@ export function catalog2014(d: CharacterDraft): CharacterCatalog {
       uses: 1,
       source: d.raceId,
     });
+  if (selected2014(d, 'racial-feat')[0] === 'feat-tough')
+    raceGrants.push({ type: 'hp-per-level', amount: 2, source: 'feat-tough' });
+  if (race.index === 'half-orc')
+    raceGrants.push({ type: 'resource', resource: 'relentless-endurance', uses: 1, source: d.raceId });
+  if (d.raceId === 'drow')
+    for (const [nivel, resource] of [[3, 'drow-faerie-fire'], [5, 'drow-darkness']] as const)
+      if (d.level >= nivel) raceGrants.push({ type: 'resource', resource, uses: 1, source: d.raceId });
   if (race.index === 'tiefling' && d.level >= 3)
     raceGrants.push({
       type: 'resource',
@@ -1014,7 +1052,7 @@ export function sheet2014(d: CharacterDraft): CharacterSheet {
     sheet.pending.push('background-feature');
   const trained = new Set<string>(origem2014(d.backgroundId)?.pericias ?? []);
   if (d.raceId === 'half-orc') trained.add('intimidation');
-  if (['elf', 'high-elf'].includes(d.raceId)) trained.add('perception');
+  if (race2014(d).race.index === 'elf') trained.add('perception');
   const acquiredProficiencies = new Set(
     class2014(d)
       .effects.filter((e) => e.type === 'proficiency')
@@ -1088,7 +1126,8 @@ export function sheet2014(d: CharacterDraft): CharacterSheet {
       new Set(ids).size !== ids.length ||
       ids.some((id) => !ch.options.some((o) => o.id === id))
     )
-      if (!sheet.pending.includes(ch.id)) sheet.pending.push(ch.id);
+      // a ferramenta dos anões entrou depois: não marca como incompleta a ficha de quem já tinha sido criado
+      if (!sheet.pending.includes(ch.id) && !(ch.id === 'racial-tool' && !ids.length)) sheet.pending.push(ch.id);
   }
   return sheet;
 }
@@ -1097,7 +1136,7 @@ export function sheet2014(d: CharacterDraft): CharacterSheet {
 export function semRepetidas2014(d: CharacterDraft): CharacterDraft {
   if (!modern2014(d)) return d;
   const { race } = race2014(d), origem = origem2014(d.backgroundId);
-  const pericias = new Set([...(origem?.pericias ?? []), ...raceSkills(d.raceId, race.index)]);
+  const pericias = new Set([...(origem?.pericias ?? []), ...raceSkills(race.index)]);
   const idiomas = new Set(race.languages.map((l) => l.index));
   const ferramentas = new Set([...(origem?.ferramentas ?? []), ...ferramentasFixas2014(d)].map((f) => 'tool:' + f));
   const tipos = new Map(choices2014(d).map((c) => [c.id, c.kind]));
@@ -1145,7 +1184,7 @@ export const nomeDoTraco2014 = (index: string) => traitPt[index]?.[0] ?? data.tr
 export const textoDoTraco2014 = (index: string): string | undefined => textoEditorial('racas', 'traco:' + index) ?? traitPt[index]?.[1];
 export function raceTraits2014(d: CharacterDraft) {
   const { race, sub } = race2014(d);
-  return [...race.traits, ...(sub?.racial_traits ?? [])]
+  return [...race.traits.filter((x) => !sub?.substitui?.includes(x.index)), ...(sub?.racial_traits ?? [])]
     .map((t) => data.traits.find((x) => x.index === t.index))
     .filter((t): t is (typeof data.traits)[number] => !!t)
     .map((t) => ({
@@ -1169,14 +1208,16 @@ export function proficiency2014(d: CharacterDraft): string[] {
     .filter((c) => c.kind === 'proficiency')
     .flatMap((c) => selected2014(d, c.id));
   chosen.push(...(origem2014(d.backgroundId)?.ferramentas ?? []).map((id) => 'tool:' + id));
-  if (['hill-dwarf', 'dwarf'].includes(d.raceId))
+  if (race2014(d).race.index === 'dwarf')
     chosen.push(
       'weapon: battleaxes',
       'weapon: handaxes',
       'weapon: light-hammers',
       'weapon: warhammers',
     );
-  if (d.raceId === 'high-elf')
+  if (d.raceId === 'mountain-dwarf') chosen.push('armor: light-armor', 'armor: medium-armor');
+  if (d.raceId === 'drow') chosen.push('weapon: rapiers', 'weapon: shortswords', 'weapon: hand-crossbows');
+  if (d.raceId === 'high-elf' || d.raceId === 'wood-elf')
     chosen.push(
       'weapon: longswords',
       'weapon: shortswords',
@@ -1248,8 +1289,7 @@ export function decisionsWithout2014(
 
 export function effectiveAbilities2014(d: CharacterDraft) {
   const scores = { ...d.baseAbilities };
-  const { race, sub } = race2014(d);
-  for (const b of [...race.ability_bonuses, ...(sub?.ability_bonuses ?? [])])
+  for (const b of bonusRaciais(d))
     scores[b.ability_score.index] = Math.min(
       20,
       scores[b.ability_score.index] + b.bonus,
@@ -1406,7 +1446,9 @@ export function statistics2014(d: CharacterDraft) {
     tipo: desarmado.tipo + (desarmado.magico ? ' (mágico)' : '') as string | undefined,
     notas: (desarmado.artesMarciais ? 'Artes Marciais: usa Força ou Destreza (o maior) e o dado de Artes Marciais.' : 'Sem dado: 1 de dano contundente mais o modificador de Força.') as string | undefined,
   }];
-  let feet = race2014(d).race.speed;
+  let feet = race2014(d).sub?.speed ?? race2014(d).race.speed;
+  const talento = selected2014(d, 'racial-feat')[0];
+  if (talento === 'feat-mobile') feet += 10;
   if (
     nivelNaClasse(d, 'barbarian') >= 5 &&
     !armors.some((i) => i.armadura?.categoria === 'heavy')
@@ -1438,9 +1480,10 @@ export function statistics2014(d: CharacterDraft) {
     skills,
     saves,
     attacks,
-    passivePerception: 10 + skills.perception,
+    passivePerception: 10 + skills.perception + (talento === 'feat-observant' ? 5 : 0),
     initiative:
       dex +
+      (talento === 'feat-alert' ? 5 : 0) +
       (nivelNaClasse(d, 'bard') >= 2
         ? Math.floor(prof / 2)
         : physical
@@ -1470,7 +1513,7 @@ export function prerequisite2014(d: CharacterDraft, id: string) {
 export function automaticSpells2014(d: CharacterDraft, includeRacial = true): Spell2014[] {
   if (ehMulticlasse(d)) {
     const daClasse = visoes(d).flatMap((v) => automaticSpells2014(v, false));
-    const raciais = includeRacial && d.raceId === 'tiefling' ? ['thaumaturgy', ...(d.level >= 3 ? ['hellish-rebuke'] : []), ...(d.level >= 5 ? ['darkness'] : [])].flatMap((id) => spells2014.find((s) => s.id === id) ?? []) : [];
+    const raciais = includeRacial ? magiasRaciais2014(d).flatMap((id) => spells2014.find((s) => s.id === id) ?? []) : [];
     return [...new Map([...daClasse, ...raciais].map((s) => [s.id, s])).values()];
   }
   const c = class2014(d),
@@ -1485,11 +1528,7 @@ export function automaticSpells2014(d: CharacterDraft, includeRacial = true): Sp
     for (const e of f.effects)
       if (e.type === 'grantSpell' && (e.minLevel ?? 1) <= d.level && e.spell)
         ids.push(shortId(e.spell));
-  if (includeRacial && d.raceId === 'tiefling') {
-    ids.push('thaumaturgy');
-    if (d.level >= 3) ids.push('hellish-rebuke');
-    if (d.level >= 5) ids.push('darkness');
-  }
+  if (includeRacial) ids.push(...magiasRaciais2014(d));
   return [...new Set(ids)]
     .map((id) => spells2014.find((s) => s.id === id))
     .filter((s): s is Spell2014 => !!s);
@@ -1605,6 +1644,17 @@ export function grantBackground2014(
 }
 
 const traitPt: Record<string, [string, string]> = {
+  'dwarven-armor-training': ['Treinamento Anão com Armaduras', 'Você é proficiente com armaduras leves e médias.'],
+  'fleet-of-foot': ['Pés Ligeiros', 'Seu deslocamento base é de 10,5 m.'],
+  'mask-of-the-wild': ['Máscara da Natureza', 'Você pode tentar se esconder mesmo só levemente obscurecido por folhagem, chuva forte, neve, névoa e outros fenômenos naturais.'],
+  'superior-darkvision': ['Visão no Escuro Superior', 'Até 36 m, penumbra é tratada como luz plena e escuridão como penumbra. Na escuridão, você distingue tons de cinza, não cores.'],
+  'sunlight-sensitivity': ['Sensibilidade à Luz Solar', 'Sob luz solar direta (você ou o alvo), você tem desvantagem nas jogadas de ataque e nos testes de Sabedoria (Percepção) que dependem da visão.'],
+  'drow-magic': ['Magia Drow', 'Você conhece o truque Globos de Luz. No 3º nível pode conjurar Fogo das Fadas e, no 5º, Escuridão, cada uma uma vez por descanso longo. Carisma é o atributo de conjuração.'],
+  'drow-weapon-training': ['Treinamento Drow com Armas', 'Você é proficiente com rapieiras, espadas curtas e bestas de mão.'],
+  'stout-resilience': ['Resiliência dos Robustos', 'Você tem vantagem nas salvaguardas contra veneno e resistência a dano de veneno.'],
+  'natural-illusionist': ['Ilusionista Nato', 'Você conhece o truque Ilusão Menor. Inteligência é o seu atributo de conjuração para ele.'],
+  'speak-with-small-beasts': ['Falar com Bestas Pequenas', 'Com sons e gestos, você transmite ideias simples a bestas Pequenas ou menores.'],
+  'human-variant': ['Humano Variante', 'Em vez de +1 em todos os atributos, você recebe +1 em dois atributos diferentes, uma perícia e um talento.'],
   'high-elf-cantrip': ['Truque de Alto Elfo', 'Você conhece um truque à sua escolha da lista de magias de mago. Inteligência é o seu atributo de conjuração para ele.'],
   'draconic-ancestry': ['Ancestralidade Dracônica', 'Você tem ancestralidade dracônica. Escolha um tipo de dragão da tabela de Ancestralidade Dracônica. Sua arma de sopro e sua resistência a dano são determinadas pelo tipo de dragão, conforme a tabela.'],
   'breath-weapon': ['Arma de Sopro', 'Você pode usar sua ação para exalar energia destrutiva. Sua ancestralidade dracônica determina o tamanho, a forma e o tipo de dano da exalação. Cada criatura na área deve fazer uma salvaguarda, do tipo determinado pela ancestralidade. A CD é 8 + seu modificador de Constituição + seu bônus de proficiência. Uma criatura sofre 2d6 de dano se falhar, ou metade em caso de sucesso. O dano aumenta para 3d6 no 6º nível, 4d6 no 11º e 5d6 no 16º. Depois de usar a arma de sopro, você não pode usá-la novamente até terminar um descanso curto ou longo.'],
@@ -1719,6 +1769,9 @@ export function resourceLabel2014(id: string) {
     'breath-weapon': 'Arma de Sopro',
     'infernal-rebuke': 'Repreensão Infernal racial',
     'infernal-darkness': 'Escuridão racial',
+    'drow-faerie-fire': 'Fogo das Fadas racial',
+    'drow-darkness': 'Escuridão racial',
+    'relentless-endurance': 'Resistência Implacável',
     'arcane-recovery': 'Recuperação Arcana',
     'divine-intervention': 'Intervenção Divina',
     'cleansing-touch': 'Toque Purificador',

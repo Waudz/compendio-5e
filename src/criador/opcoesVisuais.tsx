@@ -20,8 +20,14 @@ export const CLASSE_VISUAL: Record<string, { icone: LucideIcon; resumo: string }
 };
 export const RACA_VISUAL: Record<string, { icone: LucideIcon; resumo: string }> = {
   "hill-dwarf": { icone: Mountain, resumo: "Anão robusto e atento." },
+  "mountain-dwarf": { icone: Mountain, resumo: "Anão forte, treinado com armaduras." },
+  "wood-elf": { icone: Leaf, resumo: "Elfo veloz que se esconde na natureza." },
+  drow: { icone: Moon, resumo: "Elfo das profundezas, com magia própria." },
   "high-elf": { icone: TreePine, resumo: "Elfo gracioso com dom arcano." },
   "lightfoot-halfling": { icone: Footprints, resumo: "Pequeno, sortudo e difícil de notar." },
+  "stout-halfling": { icone: Shield, resumo: "Pequeno, resistente a venenos." },
+  "forest-gnome": { icone: TreePine, resumo: "Gnomo ilusionista amigo dos animais." },
+  "variant-human": { icone: User, resumo: "Dois atributos, uma perícia e um talento." },
   human: { icone: User, resumo: "Versátil em tudo o que faz." },
   dragonborn: { icone: Flame, resumo: "Herdeiro de dragões, com arma de sopro." },
   "rock-gnome": { icone: Cog, resumo: "Pequeno inventor de mente afiada." },
@@ -34,12 +40,12 @@ export const iconeDaClasse = (id: string) => CLASSE_VISUAL[id]?.icone ?? Sparkle
 
 type Bonus = { ability_score: { index: string }; bonus: number };
 type Raca = { index: string; speed: number; size: string; ability_bonuses: Bonus[] };
-type SubRaca = { index: string; race: { index: string }; ability_bonuses: Bonus[] };
+type SubRaca = { index: string; race: { index: string }; ability_bonuses: Bonus[]; speed?: number; substituiAtributos?: boolean };
 /** Bônus de atributo e deslocamento da raça (com a sub-raça), dos dados SRD. */
 export function numerosDaRaca(id: string): string {
   const sub = (dados.subraces as unknown as SubRaca[]).find(s => s.index === id);
   const raca = (dados.races as unknown as Raca[]).find(r => r.index === (sub?.race.index ?? id));
   if (!raca) return "";
-  const bonus = [...raca.ability_bonuses, ...(sub?.ability_bonuses ?? [])].map(b => `+${b.bonus} ${rotuloAtributo(b.ability_score.index)}`);
-  return [bonus.join(", "), `${(raca.speed * 0.3).toLocaleString("pt-BR")} m`, raca.size === "Small" ? "Pequeno" : "Médio"].filter(Boolean).join(" · ");
+  const bonus = (sub?.substituiAtributos ? [] : [...raca.ability_bonuses, ...(sub?.ability_bonuses ?? [])]).map(b => `+${b.bonus} ${rotuloAtributo(b.ability_score.index)}`);
+  return [sub?.substituiAtributos ? "+1 em dois atributos" : bonus.join(", "), `${((sub?.speed ?? raca.speed) * 0.3).toLocaleString("pt-BR")} m`, raca.size === "Small" ? "Pequeno" : "Médio"].filter(Boolean).join(" · ");
 }

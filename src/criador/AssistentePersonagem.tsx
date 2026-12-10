@@ -28,6 +28,7 @@ import {
   label2014, origemEntregue2014, pacoteDaOrigem2014, proficiencyLabel2014, races2014, raceTraits2014, selected2014, shortId, statistics2014,
 } from "./regras-2014";
 import { rotuloAtributo, rotuloPericia } from "./rotulos";
+import { TALENTOS_2014 } from "./talentos-2014";
 
 export type Etapa = EtapaId;
 const ETAPAS_DE_CRIACAO: [Etapa, string][] = [["identidade", "Identidade"], ["raca", "Raça"], ["classe", "Classe"], ["origem", "Origem"], ["atributos", "Atributos"], ["equipamento", "Equipamentos iniciais"], ["revisao", "Revisão"]];
@@ -116,6 +117,7 @@ function EtapaRaca({ draft, onChange }: PropsAssistente) {
     <CartoesDeEscolha rotulo="Raça" valor={falta(draft, "raca") ? "" : draft.raceId} onEscolher={trocar} opcoes={races2014.map(r => { const Icone = iconeDaRaca(r.id); return { id: r.id, nome: r.name, resumo: RACA_VISUAL[r.id]?.resumo ?? "", selo: numerosDaRaca(r.id), icone: <Icone size={20}/> }; })}/>
     {!falta(draft, "raca") && <section className="etapa-detalhes" aria-label={`Detalhes: ${label2014(draft.raceId)}`}>
       <Escolhas draft={draft} onChange={onChange} etapa="raca"/>
+      {TALENTOS_2014[selected2014(draft, "racial-feat")[0]] && <p className="muted">{TALENTOS_2014[selected2014(draft, "racial-feat")[0]][1]} Aumentos de atributo e outras escolhas do talento são anotados por você.</p>}
       <div className="etapa-tracos">{raceTraits2014(draft).map(t => <details key={t.index}><summary>{t.name}</summary><p className="ficha-texto">{t.desc.join("\n\n")}</p></details>)}</div>
     </section>}
   </>;

@@ -48,7 +48,7 @@ const confirmarEquipamentoDaClasse = async () => {
 };
 /** Um personagem novo começa sem raça, classe nem origem. */
 const escolherBasico = async () => {
-  for (const [etapa, grupo, opcao] of [["Raça", "Raça", /^Anão/], ["Classe", "Classe", /^Guerreiro/], ["Origem", "Origem", /^Acólito/]] as const) {
+  for (const [etapa, grupo, opcao] of [["Raça", "Raça", /^Anão da Colina/], ["Classe", "Classe", /^Guerreiro/], ["Origem", "Origem", /^Acólito/]] as const) {
     irEtapa(etapa);
     await screen.findByRole("button", { name: new RegExp("^Próxima") }).catch(() => null);
     const lista = screen.queryByRole("radiogroup", { name: grupo });

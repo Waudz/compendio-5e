@@ -41,7 +41,7 @@ export async function escolher(page: Page, grupo: 'Raça' | 'Classe' | 'Origem',
 }
 /** Um personagem novo começa sem raça, classe nem origem. */
 export async function escolherBasico(page: Page) {
-  for (const [etapa, opcao] of [['Raça', /^Anão/], ['Classe', /^Guerreiro/], ['Origem', /^Acólito/]] as const) {
+  for (const [etapa, opcao] of [['Raça', /^Anão da Colina/], ['Classe', /^Guerreiro/], ['Origem', /^Acólito/]] as const) {
     await irEtapa(page, etapa);
     await escolher(page, etapa, opcao);
   }

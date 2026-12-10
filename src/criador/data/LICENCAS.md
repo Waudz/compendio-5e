@@ -45,3 +45,5 @@ A expansão de subclasses não automatiza toda decisão de mesa, a tabela de Mag
 
 Snapshot de personagens v2: tabelas e traduções reaproveitadas do Compêndio 1.0; raças/subraças/traços e IDs de magias conferidos em https://github.com/5e-bits/5e-database/tree/main/src/2014/en. Conteúdo SRD 5.1 / CC BY 4.0. Não inclui subclasses extras nem opções 2024.
 This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+- Sub-raças e características marcadas com `fonte: "compendio"` em `character-2014.json` (anão da montanha, elfo da floresta, drow, halfling robusto, gnomo da floresta, humano variante) não são do SRD 5.1: usam só a mecânica, com textos próprios do Compêndio. O mesmo vale para a lista de talentos (`../talentos-2014.ts`).

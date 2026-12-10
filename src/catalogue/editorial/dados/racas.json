@@ -67,5 +67,23 @@
  },
  "traco:draconic-ancestry-white": {
   "descricao": "A ancestralidade de dragão branco concede resistência a dano gélido. A arma de sopro causa dano gélido em um cone de 4,5 m e exige uma salvaguarda de Constituição."
+ },
+ "mountain-dwarf": {
+  "descricao": "Anões da montanha costumam crescer entre passos estreitos e fortalezas talhadas na pedra, onde carregar armadura é parte da rotina. Quem sai de lá pode levar um ofício de família ou a lembrança de um posto de guarda que ficou sem substituto."
+ },
+ "wood-elf": {
+  "descricao": "Elfos da floresta vivem em matas antigas e aprendem cedo a andar sem anunciar a própria passagem. Um aventureiro pode partir para seguir um rastro que saiu das árvores ou para descobrir o que anda cortando a fronteira do seu povo."
+ },
+ "drow": {
+  "descricao": "Drows têm raízes em cidades e caminhos muito abaixo da superfície, onde a visão no escuro é rotina e o sol incomoda. Na superfície, um drow pode precisar decidir o que contar sobre o lugar que deixou e em quem confiar primeiro."
+ },
+ "stout-halfling": {
+  "descricao": "Halflings robustos são conhecidos pelo estômago firme e pela disposição de encarar viagens que outros adiariam. Muitos guardam receitas, remédios caseiros e histórias de parentes que sobreviveram ao que não deviam."
+ },
+ "forest-gnome": {
+  "descricao": "Gnomos da floresta constroem vidas discretas entre raízes e tocas, usando pequenas ilusões e conversando com os animais vizinhos. Quando saem pelo mundo, costumam observar bastante antes de se apresentar."
+ },
+ "variant-human": {
+  "descricao": "Em vez de um pouco de cada coisa, este humano chega com um talento próprio: algo que treinou, herdou de um mestre ou precisou aprender para sobreviver. Vale escolher de onde veio."
  }
 }
