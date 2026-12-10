@@ -12,7 +12,7 @@ import { SinoNotificacoes } from "./compendio/Notificacoes";
 import { EVENTO_TELA } from "./chromeHide";
 import { useEffect, useRef, useState } from "react";
 import { type Model, TabNode } from "flexlayout-react";
-import { ArrowLeft, BookOpen, House, Menu, NotebookPen, Swords, UserRound, ScrollText } from "lucide-react";
+import { ArrowLeft, House, Menu, NotebookPen, Swords, UserRound, ScrollText } from "lucide-react";
 import { type NavMode } from "./navigation";
 import { consumirVoltar, EVENTO_FECHAR_TELA, pedirFicha } from "./voltarInterno";
 import { Panel } from "./Panel";
@@ -179,7 +179,7 @@ export function Mobile(_props: Props) {
   return <AbrirEmAbaContext.Provider value={{navegar:s=>navigate(s),abrir:s=>navigate(s),mostrar:(x,y,s,_origem,extras)=>{if(extras?.length)setAcoes({x,y,items:[{label:"Abrir",onSelect:()=>navigate(s)},...extras]});else navigate(s);}}}><div className="mobile mobile-simple">
     {<header className="mobile-topbar">
       <button hidden={menuOpen || (!history.length && ehRaiz(screen) && !retornoLocal(current))} className="mobile-icon-btn" aria-label="Voltar" onClick={goBack}><ArrowLeft size={20}/></button>
-      <div className="mobile-page-title"><BookOpen size={18} aria-hidden="true"/><span>{menuOpen ? "Menu" : pageTitle}</span></div>
+      <div className="mobile-page-title"><span>{menuOpen ? "Menu" : pageTitle}</span></div>
       <SinoNotificacoes onOpenContent={navigate}/>
     </header>}
     <div className="mobile-screen" ref={scroll}>

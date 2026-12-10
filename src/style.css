@@ -1691,3 +1691,9 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .auth.conta{width:min(560px,100%);max-width:560px;margin-inline:auto}
 .conta-bloco{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;text-align:left}
 .conta-bloco h2{margin-top:0;font-size:15px}
+
+/* celular: editar a campanha ocupa a tela, com o cabeçalho sempre à mão */
+@media (max-width:700px){
+ dialog.campanha-dialogo{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;overflow-y:auto;overscroll-behavior:contain;padding-top:env(safe-area-inset-top);padding-bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box}
+ dialog.campanha-dialogo>header{position:sticky;top:0;z-index:2;background:var(--panel)}
+}
