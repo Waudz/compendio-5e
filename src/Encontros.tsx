@@ -17,6 +17,10 @@ import { useNuvem, type ApisNuvem } from "./nuvem";
 import { useLinhaRemota, type SyncRemoto } from "./useLinhaRemota";
 import { EVENTO, type Estado, useArmazenado, useEscopo, SemCampanha, AcessoRestrito, ErroArmazenamento, ModoArmazenamento, BackupLocal } from "./CombateCompartilhado";
 // ---------------------------------------------------------------- Encontros
+/** Encontros criados neste aparelho antes de a campanha gravar no servidor e que ainda não estão nela. Enviar só acrescenta: nada é substituído nem apagado. */
+export function soNoAparelho(bruto: string, naCampanha: readonly Encontro[]): Encontro[] {
+  try { return lerEncontros(bruto).filter(x => !naCampanha.some(y => y.id === x.id)); } catch { return []; }
+}
 export function useLojaEncontros(userId: string | null, campaignId: string | null, podeGerenciar: boolean, nuvem: ApisNuvem | null) {
   const ativo = !!(userId && campaignId && podeGerenciar);
   const local = useArmazenado<Encontro[]>(ativo && !nuvem ? chaveEncontros(userId!, campaignId!) : null, lerEncontros);
@@ -139,7 +143,7 @@ export function EncontrosPanel() {
     {estado.status === "pronto" && !nuvem && estado.falhaGravacao && <Aviso erro t="Não foi possível salvar os encontros. As alterações continuam nesta tela; tente salvar novamente antes de sair." onRetry={loja.tentar}/>}
     {lista && <>
       {(!loja.nuvem || loja.sync === "falha" || loja.sync === "conflito" || loja.sync === "permissao") && <ModoArmazenamento nuvem={loja.nuvem} sync={loja.sync} mensagem={loja.mensagem} o="os encontros" onTentar={loja.tentar} onRecarregar={() => void loja.recarregar()} dados={lista} arquivo="encontros-nuvem"/>}
-      {loja.nuvem && <BackupLocal chave={chaveEncontros(userId, campaignId)} rotulo="encontros"/>}
+      {loja.nuvem && loja.estado.status === "pronto" && <BackupLocal chave={chaveEncontros(userId, campaignId)} rotulo="encontros" pendentes={bruto => soNoAparelho(bruto, lista).length} onImportar={bruto => void aplicar(atual => [...atual, ...soNoAparelho(bruto, atual)])}/>}
       {aberto ? <EncontroPagina onAgir={(criaturaId, acao) => agirNaCriaturaDoEncontro(aberto, criaturaId, acao)} coleta={loja.coleta} enc={aberto} salvar={n => aplicar(l => l.map(x => (x.id === aberto.id ? n : x)))} voltar={() => setAbertoId(null)} enviar={e => void enviar(e)} sincronizar={() => void sincronizar(aberto)} duplicarAtual={() => duplicarAtual(aberto)} duplicar={() => duplicar(aberto)} excluir={() => excluir(aberto)} renomearAoAbrir={renomear} key={aberto.id}/> : <>
       {lista.length > 0 && <>
       <dl className="enc-numeros" aria-label="Resumo dos encontros">{CONTADORES.map(([v, r, Icone]) => <div key={v}><dt><Icone size={14} aria-hidden="true"/> {r}</dt><dd>{lista.filter(e => (estadoDe(e) === "em_combate" ? "em_andamento" : estadoDe(e)) === v).length}</dd></div>)}</dl>

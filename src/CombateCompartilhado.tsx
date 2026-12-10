@@ -110,14 +110,16 @@ export function ModoArmazenamento({ nuvem, sync, mensagem, o, onTentar, onRecarr
   if (sync === "falha") return <div className="notice err" role="alert" data-modo="nuvem" data-sync="falha">{mensagem ?? "Sem conexão com o servidor."} As alterações continuam nesta tela e serão enviadas assim que a conexão voltar. <button className="btn-link" onClick={onTentar}>Tentar agora</button></div>;
   return <p className="muted ini-modo" role="status" data-modo="nuvem" data-sync={sync}>{sync === "salvando" ? "Salvando na nuvem…" : `Nuvem · ${o}`} {baixar}</p>;
 }
-export function BackupLocal({ chave, rotulo }: { chave: string; rotulo: string }) {
+export function BackupLocal({ chave, rotulo, pendentes, onImportar }: { chave: string; rotulo: string; /** Quantos registros guardados aqui ainda não estão na campanha. */ pendentes?: (bruto: string) => number; onImportar?: (bruto: string) => void }) {
   const [bruto, setBruto] = useState<string | null>(null);
   const [dispensado, setDispensado] = useState(false);
   useEffect(() => { try { setBruto(localStorage.getItem(chave)); setDispensado(localStorage.getItem(`${chave}:aviso-backup-dispensado`) === "1"); } catch { setBruto(null); setDispensado(false); } }, [chave]);
   const dispensar = () => { try { localStorage.setItem(`${chave}:aviso-backup-dispensado`, "1"); } catch { /* mantém a preferência nesta sessão */ } setDispensado(true); };
   if (!bruto || dispensado) return null;
+  const faltam = pendentes?.(bruto) ?? 0;
+  if (pendentes && !faltam) return null;
   const baixar = () => { const url = URL.createObjectURL(new Blob([bruto], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = `${rotulo}-backup-local.json`; a.click(); URL.revokeObjectURL(url); };
-  return <p className="muted" role="note">Há {rotulo} guardado neste aparelho (de antes da nuvem). Ele <strong>não foi importado nem apagado</strong>. <button className="btn-link" onClick={baixar}><Download size={13} aria-hidden="true"/> Baixar backup</button> <button className="btn-link" onClick={dispensar}>Dispensar aviso</button></p>;
+  return <p className="muted" role="note">Há {rotulo} guardado neste aparelho (de antes da nuvem). Ele <strong>não foi importado nem apagado</strong>. {onImportar && faltam > 0 && <button type="button" className="btn-link" onClick={() => onImportar(bruto)}>Enviar {faltam} para a campanha</button>} <button className="btn-link" onClick={baixar}><Download size={13} aria-hidden="true"/> Baixar backup</button> <button className="btn-link" onClick={dispensar}>Dispensar aviso</button></p>;
 }
 
 // ---------------------------------------------------------------- seletores de conteúdo canônico (sem bancos paralelos)
