@@ -6,6 +6,7 @@ import { ArrowLeft, Backpack, Bell, CheckCheck, Flag, Map as Mapa, ScrollText, S
 import { ehCelular } from '../ui/celular';
 import { registrarVoltar } from '../voltarInterno';
 import { Carregando } from '../ui/Carregando';
+import { MenuDeAcoes } from '../ui/MenuDeAcoes';
 import type { TabSpec } from '../workspace';
 import { AbrirCartaContext, ehConsulta, NaCartaContext } from './ConsultaCarta';
 import './carta.css';
@@ -63,7 +64,7 @@ export function PainelDeNotificacoes({ ancora, itens, naoLidas, ocupado, erro, o
             <span className="cd-notif-texto"><strong>{i.titulo}</strong><small>{i.texto}</small><time dateTime={i.quando}>{horario(i.quando)}</time></span>
             {!i.lida && <span className="cd-notif-ponto"><span className="sr-only">Não lida</span></span>}
           </button>
-          {!i.lida && <button type="button" className="btn-link cd-notif-ler" onClick={i.ler}>Marcar como lida</button>}
+          {!i.lida && <MenuDeAcoes rotulo={`Ações da notificação ${i.titulo}`} acoes={[{ rotulo: 'Marcar como lida', icone: CheckCheck, acao: i.ler }]}/>}
         </article>;
       })}</section>)}
     </div>

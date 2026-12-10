@@ -15,14 +15,16 @@
 .cd-notif-lista > p { padding: 8px 14px; margin: 0; }
 .cd-notif-lista h3 { margin: 10px 14px 4px; font-size: 12px; color: var(--muted); }
 .cd-notif article.nova { background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.cd-notif .cd-notice-link { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px 14px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; }
+.cd-notif .cd-notice-link { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 6px 8px 6px 14px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; }
 .cd-notif .cd-notice-link:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
-.cd-notif-figura { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 8px; background: var(--fundo-entidade); color: var(--muted); }
+.cd-notif-figura { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: var(--fundo-entidade); color: var(--muted); }
 .cd-notif-texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .cd-notif-texto strong { overflow-wrap: anywhere; font-size: 14px; }
 .cd-notif-texto small, .cd-notif-texto time { color: var(--muted); font-size: 12px; }
 .cd-notif-ponto { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--accent); }
-.cd-notif-ler { margin: 0 14px 6px 62px; font-size: 12px; }
+.cd-notif article { display: flex; align-items: center; }
+.cd-notif article .cd-notice-link { flex: 1; min-width: 0; }
+.cd-notif article .menu-acoes { flex: none; margin-right: 6px; }
 .cd-consulta-global { position: fixed !important; inset: 0; z-index: 950; }
 @media (max-width: 700px) {
   .cd-consulta-global { padding: 0 !important; }
