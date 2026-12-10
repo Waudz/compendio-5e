@@ -27,7 +27,7 @@ test('formulário sem teclado automático, navegação única e cartões quadrad
 test('prévia global mantém nome público em lista, carta e título da aba',async({page},info)=>{
  await openDemo(page);const form=await criar(page);await form.getByRole('button',{name:'Salvar',exact:true}).click();await expect(form).toBeHidden();
  await page.getByRole('button',{name:'Gerenciar conhecimento',exact:true}).click();const janela=page.getByRole('dialog',{name:'Gerenciar conhecimento',exact:true});
- await janela.getByRole('radio',{name:'Rumor',exact:true}).check();await expect(janela.getByRole('checkbox',{name:'Alcunha',exact:true})).toBeChecked();await janela.getByRole('button',{name:'Salvar conhecimento'}).click();await expect(janela).toBeHidden();
+ await janela.getByRole('radio',{name:'Relatado',exact:true}).check();await expect(janela.getByRole('checkbox',{name:'Alcunha',exact:true})).toBeChecked();await janela.getByRole('button',{name:'Salvar conhecimento'}).click();await expect(janela).toBeHidden();
  await (await menu(page)).getByRole('button',{name:'Ver como jogador',exact:true}).click();
  await campanha(page);await page.getByRole('button',{name:/^Personagens /}).click();
  await expect(page.getByRole('button',{name:/^Mercador velado/})).toBeVisible();await expect(page.getByRole('button',{name:/^Varyn/})).toHaveCount(0);

@@ -33,17 +33,18 @@ describe('chaves de divulgação', () => {
   });
   const edgar: Conhecimento = { ...base, category: 'npc', title: 'Edgar Voss', description: [{ type: 'paragraph', content: [{ type: 'text', text: 'd' }] }], imagePath: 'p', secret: 'S', vitalStatus: 'morto', sheet: [],
     fields: { nickname: 'O Corvo Negro', rumor: 'r', race: 'Humano', occupation: 'Comerciante', history: 'h' } };
-  it('predefinições: rumor sem nome verdadeiro; identificado sem retrato; conhecido amplo; nunca posse, estado vital ou notas', () => {
-    expect(presetDe('rumor', edgar)).toEqual(['nickname', 'rumor']);
-    expect(presetDe('identificado', edgar)).toEqual(['name', 'nickname', 'description']);
-    expect(presetDe('conhecido', edgar)).toEqual(['name', 'nickname', 'image', 'description', 'history', 'race', 'occupation']);
+  it('predefinições: relatado sem nome verdadeiro; reconhecido com retrato; conhecido amplo; nunca posse, estado vital ou notas', () => {
+    expect(presetDe('relatado', edgar)).toEqual(['nickname', 'rumor']);
+    expect(presetDe('reconhecido', edgar)).toEqual(['name', 'nickname', 'image', 'rumor', 'race']);
+    expect(presetDe('conhecido', edgar)).toEqual(['name', 'nickname', 'image', 'rumor', 'description', 'race', 'occupation']);
+    expect(presetDe('aprofundado', edgar)).toContain('history');
     expect(presetDe('desconhecido', edgar)).toEqual([]);
     expect(niveisDe('discovery')).toEqual(['desconhecido', 'descoberta']);
     expect(presetDe('descoberta', { ...base, category: 'item' }).some(k => k.startsWith('sheet') || k === 'holders')).toBe(false);
   });
   it('nome conhecido é o nome autorizado, independente do verdadeiro e da alcunha', () => {
     const darian: Conhecimento = { ...edgar, title: 'Darian Holloway', fields: { knownName: 'Darian', nickname: 'Faca Cega' } };
-    expect(presetDe('rumor', darian)).toEqual(['knownName']);
+    expect(presetDe('relatado', darian)).toEqual(['knownName']);
     expect(tituloAutorizado(darian, ['knownName'])).toBe('Darian');
     expect(tituloAutorizado(edgar, ['nickname'])).toBe('O Corvo Negro');
     expect(tituloAutorizado(edgar, [])).toBe('Pessoa desconhecida');
@@ -51,8 +52,8 @@ describe('chaves de divulgação', () => {
   });
   it('registro antigo: o nível é deduzido sem mudar o que está liberado', () => {
     const de = (revealed: string[], visible = true) => nivelDe({ category: 'npc', visible, revealed });
-    expect([de([], false), de(['nickname']), de(['name']), de(['name', 'image'])]).toEqual(['desconhecido', 'rumor', 'identificado', 'conhecido']);
-    expect(nivelDe({ category: 'npc', visible: true, revealed: ['name', 'image'], knowledgeLevel: 'rumor' })).toBe('rumor');
+    expect([de([], false), de(['nickname']), de(['name']), de(['name', 'image'])]).toEqual(['desconhecido', 'relatado', 'reconhecido', 'reconhecido']);
+    expect(nivelDe({ category: 'npc', visible: true, revealed: ['name', 'image'], knowledgeLevel: 'rumor' })).toBe('relatado');
     expect(nivelDe({ category: 'discovery', visible: true, revealed: [] })).toBe('descoberta');
   });
 });

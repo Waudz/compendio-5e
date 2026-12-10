@@ -1,4 +1,4 @@
-// Migração 0049 (PROPOSTA) em PostgreSQL em memória (PGlite). Dados FICTÍCIOS; não é o Supabase hospedado.
+// Migração 0050 (PROPOSTA) em PostgreSQL em memória (PGlite). Dados FICTÍCIOS; não é o Supabase hospedado.
 import {readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {PGlite} from '@electric-sql/pglite';
@@ -24,7 +24,7 @@ async function rpc(who:string,fn:string,...args:unknown[]){
 }
 type Ent={id:string;title:string;sheet?:{k:string;v:string}[]};
 const doJogador=async()=>(await rpc(player,'codex_list',cid) as Ent[]).find(e=>e.id===bicho);
-const ficha=JSON.stringify([{k:'bloco-ca',l:'Classe de armadura',v:'{"ca":13}'},{k:'bloco-acoes',l:'Ações e reações',v:'{"acoes":[{"n":"Mordida SECRETA"}]}'}]);
+const ficha=JSON.stringify([{k:'bloco-ca',l:'Classe de armadura',v:'{"ca":13}'},{k:'ac',l:'Classe de Armadura',v:'13 SECRETA'},{k:'con-habitat',l:'Habitat',v:'Pântanos'},{k:'hab-mordida',l:'Mordida',v:'Morde com muitas bocas.'}]);
 const nivel=async(n:string,chaves:string[])=>rpc(master,'codex_knowledge_set',cid,bicho,(await db.query<{version:number}>('select version from public.campaign_codex where id=$1',[bicho])).rows[0].version,n,'{'+chaves.join(',')+'}','{}',ficha);
 const avisos=async()=>(await db.query<{n:number}>('select count(*)::int as n from public.codex_notifications where entry_id=$1',[bicho])).rows[0].n;
 beforeAll(async()=>{
@@ -37,19 +37,17 @@ beforeAll(async()=>{
 });
 afterAll(async()=>{await db?.close();});
 
-it('o jogador recebe só os blocos liberados da criatura, sem a definição, e é avisado uma vez',async()=>{
- expect(await doJogador()).toBeUndefined();
- await nivel('conhecido',['name','sheet:bloco-ca']);
- const parcial=(await doJogador())!;
- expect(parcial.sheet?.map(s=>s.k)).toEqual(['bloco-ca']);
- expect(JSON.stringify(parcial)).not.toMatch(/SECRETA|definitionId|gibbering/i);
- const antes=await avisos();
- await nivel('conhecido',['name','sheet:bloco-ca']);
- expect(await avisos()).toBe(antes);
- await nivel('conhecido',['name','sheet:bloco-ca','sheet:bloco-acoes']);
- expect((await doJogador())!.sheet?.map(s=>s.k)).toEqual(['bloco-ca','bloco-acoes']);
- expect(await avisos()).toBe(antes+1);
- await nivel('identificado',['name']);
+it('o jogador recebe só conhecimento enciclopédico, nunca mecânica, e os textos sobrevivem à edição do registro',async()=>{
+ await nivel('especializado',['name','sheet:bloco-ca','sheet:ac','sheet:con-habitat','sheet:hab-mordida']);
+ const visto=(await doJogador())!;
+ expect(visto.sheet?.map(s=>s.k)).toEqual(['con-habitat','hab-mordida']);
+ expect(JSON.stringify(visto)).not.toMatch(/SECRETA|definitionId|"ca"/);
+ const versao=(await db.query<{version:number}>('select version from public.campaign_codex where id=$1',[bicho])).rows[0].version;
+ await rpc(master,'codex_save',cid,bicho,versao,JSON.stringify({category:'monster',systemId:'dnd5e-2014',definitionId:'gibbering-mouther',title:'Abocanhador',fields:{},sheet:[{k:'ac',l:'Classe de Armadura',v:'13'}]}));
+ expect((await doJogador())!.sheet?.map(s=>s.k)).toEqual(['con-habitat','hab-mordida']);
+ await nivel('relatado',['name']);
  expect((await doJogador())!.sheet).toBeUndefined();
- await expect(rpc(player,'codex_monster_knowledge_capability')).resolves.toBe(true);
+ expect((await db.query<{n:string}>('select knowledge_level as n from public.campaign_codex where id=$1',[bicho])).rows[0].n).toBe('relatado');
+ await expect(nivel('especialista',['name'])).rejects.toThrow('nivel_invalido');
+ await expect(rpc(player,'codex_encyclopedia_capability')).resolves.toBe(true);
 });

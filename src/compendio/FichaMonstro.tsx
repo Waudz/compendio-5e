@@ -25,8 +25,7 @@ import { FichaDoMonstro, FonteDoMonstro, HabilidadesDoMonstro, conjuraNoBloco, l
 export type AbaExtra = { id: "identidade"; rotulo: string; conteudo: ReactNode };
 type Aba = string;
 
-export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado, memoria, terceira, voltar, acoes, onAbrirMagia, onEditarFicha, inventario, instancia, abaInicial, nota, onAgir, blocos }: {
-  /** Visão do jogador (0049): só os blocos liberados aparecem. Ausente = ficha completa. */ blocos?: ReadonlySet<string>;
+export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado, memoria, terceira, voltar, acoes, onAbrirMagia, onEditarFicha, inventario, instancia, abaInicial, nota, onAgir }: {
   /** Controles de combate: só existem para a criatura em jogo (encontro ou Iniciativa), nunca para o monstro do catálogo. */ onAgir?: (a: AcaoCriatura) => void;
   /** Aba aberta na primeira vez (quando não há uma lembrada). */ abaInicial?: string;
   /** Editar a ficha técnica; recebe a aba aberta, para o editor abrir na seção correspondente. */ onEditarFicha?: (aba: string) => void;
@@ -39,13 +38,11 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
   memoria: string; terceira?: AbaExtra; /** Dados desta instância em jogo: substituem PV, iniciativa e mostram condições. */ instancia?: { pv?: number; temp?: number; iniciativa?: number; condicoes?: string[]; situacao?: string; exaustao?: number; modificadores?: ModTemporario[] }; voltar?: ReactNode; acoes?: ReactNode; onAbrirMagia?: (id: string) => void;
 }) {
   const extras = useContext(AbasExtrasContext), registro = useContext(AcoesDoRegistroContext);
-  const tem = (b: string) => !blocos || blocos.has(`bloco-${b}`);
-  const temFicha = ["atributos", "pericias", "sentidos", "defesas"].some(tem), temNumeros = ["ca", "pv", "atributos", "sentidos", "deslocamento", "nd"].some(tem);
-  const abas: [Aba, string][] = [...(temFicha ? [["ficha", "Ficha"] as [Aba, string]] : []), ...(!blocos || m.tracos.length + m.acoes.length > 0 ? [["habilidades", "Habilidades"] as [Aba, string]] : []), ...(conjuraNoBloco(m) ? [["magias", "Magias"] as [Aba, string]] : []), ...(inventario ? [["inventario", "Inventário"] as [Aba, string]] : []), ...(terceira ? [[terceira.id, terceira.rotulo] as [Aba, string]] : []), ...extras.map((e): [Aba, string] => [e.id, e.rotulo])];
+  const abas: [Aba, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ...(conjuraNoBloco(m) ? [["magias", "Magias"] as [Aba, string]] : []), ...(inventario ? [["inventario", "Inventário"] as [Aba, string]] : []), ...(terceira ? [[terceira.id, terceira.rotulo] as [Aba, string]] : []), ...extras.map((e): [Aba, string] => [e.id, e.rotulo])];
   const [encaixe, setEncaixe] = useState<HTMLElement | null>(null);
   const chave = `compendio5e:ficha-criatura:${memoria}`;
   const [escolhida, setAba] = useState<Aba>(() => { try { const v = sessionStorage.getItem(chave); return abas.find(([a]) => a === v)?.[0] ?? abas.find(([a]) => a === abaInicial)?.[0] ?? "ficha"; } catch { return abaInicial ?? "ficha"; } });
-  const aba: Aba = abas.some(([a]) => a === escolhida) ? escolhida : abas[0]?.[0] ?? "";   // a aba aberta pode deixar de existir
+  const aba: Aba = abas.some(([a]) => a === escolhida) ? escolhida : "ficha";   // a aba aberta pode deixar de existir
   const trocar = (a: Aba) => { setAba(a); try { sessionStorage.setItem(chave, a); } catch { /* só não lembra */ } };
   const gesto = useGestoAbas(abas.map(([a]) => a), aba, trocar);
   const titulo = nome ?? m.nome;
@@ -65,19 +62,19 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
     <section className="ficha-cabecalho" aria-label="Resumo da criatura">
       <CabecalhoFicha nome={titulo} onEditarRetrato={registro?.semRetrato ? undefined : registro?.editar} encaixe={registro ? undefined : setEncaixe}
         retrato={<span className="ficha-retrato">{retrato ?? <RetratoQuadrado src={imagemDoMonstro(m.id)} tipo="monstro" tamanho={TAMANHO_RETRATO_FICHA} ampliar={titulo}/>}</span>}
-        linhas={<>{(nome ? alcunha : titulo !== m.nome ? m.nome : undefined) && <p className="identidade-alcunha"><em>{nome ? alcunha : m.nome}</em></p>}{tem("tipo") && <p className="ficha-linha-origem">{linhaDeTipo(m)}</p>}{nota && <p className="ficha-linha-origem">{nota}</p>}{!!(instancia?.situacao || (!emJogo && instancia?.condicoes?.length)) && <p className="ficha-linha-origem">{[instancia?.situacao, ...(emJogo ? [] : instancia?.condicoes ?? [])].filter(Boolean).join(" · ")}</p>}</>}
+        linhas={<>{(nome ? alcunha : titulo !== m.nome ? m.nome : undefined) && <p className="identidade-alcunha"><em>{nome ? alcunha : m.nome}</em></p>}<p className="ficha-linha-origem">{linhaDeTipo(m)}</p>{nota && <p className="ficha-linha-origem">{nota}</p>}{!!(instancia?.situacao || (!emJogo && instancia?.condicoes?.length)) && <p className="ficha-linha-origem">{[instancia?.situacao, ...(emJogo ? [] : instancia?.condicoes ?? [])].filter(Boolean).join(" · ")}</p>}</>}
         acoes={registro
           // cabeçalho permanente: o Editar muda de ação conforme a aba, mas não de lugar, e o menu é o mesmo em todas
           ? <>{editar && <button type="button" className="ficha-botao" aria-label={aba === terceira?.id ? "Editar identidade" : "Editar ficha"} onClick={editar}><Pencil size={13} aria-hidden="true"/> Editar</button>}{registro.menu.length > 0 && <MenuDeAcoes rotulo={registro.rotulo ?? "Mais ações do NPC"} acoes={registro.menu}/>}</>
           : aba !== terceira?.id && aba !== "inventario" && !extras.some(e => e.id === aba) ? <>{onEditarFicha && <button type="button" className="ficha-botao" aria-label="Editar ficha" onClick={() => onEditarFicha(aba)}><Pencil size={13} aria-hidden="true"/> Editar</button>}{acoes}</> : acoes}/>
-      {temNumeros && <div className="ficha-numeros">
-        {tem("ca") && <Indicador tipo="ca" rotulo="CA" valor={m.ca + mod("ac")} extra={temp("ac") ?? (m.caDetalhe ? <small className="muted">{m.caDetalhe}</small> : undefined)}/>}
-        {tem("pv") && (instancia?.pv !== undefined ? <IndicadorPV atual={Math.min(instancia.pv, pvMax)} maximo={pvMax} temporarios={instancia.temp ?? 0} morto={exaustao >= 6} detalhe={<small className="muted">{m.dadosVida}</small>}/> : <Indicador tipo="pv" rotulo="PV máximos" valor={m.pv} extra={<small className="muted">{m.dadosVida}</small>}/>)}
-        {tem("atributos") && <Indicador tipo="iniciativa" rotulo="Iniciativa" valor={instancia?.iniciativa !== undefined ? instancia.iniciativa : formatarModificador(modificadorDe(m.atributos.dex))} extra={<>{instancia?.iniciativa !== undefined ? <small className="muted">no combate</small> : temp("initiative")}{exaustao >= 1 && <abbr className="ficha-desv" title="desvantagem">D</abbr>}</>}/>}
-        {tem("sentidos") && <Indicador tipo="percepcao" rotulo="Percepção passiva" valor={m.percepcaoPassiva + mod("passivePerception")} extra={temp("passivePerception")}/>}
-        {tem("deslocamento") && <Indicador tipo="deslocamento" rotulo="Deslocamento" valor={principal} extra={<>{temp("speed")}{outros && outros !== base ? <small className="muted">{outros}</small> : null}</>}/>}
-        {tem("nd") && <Indicador tipo="proficiencia" rotulo="Nível de desafio" valor={formatarND(m.nd)} extra={<small className="muted">{formatarXP(m.xp)} XP</small>}/>}
-      </div>}
+      <div className="ficha-numeros">
+        <Indicador tipo="ca" rotulo="CA" valor={m.ca + mod("ac")} extra={temp("ac") ?? (m.caDetalhe ? <small className="muted">{m.caDetalhe}</small> : undefined)}/>
+        {instancia?.pv !== undefined ? <IndicadorPV atual={Math.min(instancia.pv, pvMax)} maximo={pvMax} temporarios={instancia.temp ?? 0} morto={exaustao >= 6} detalhe={<small className="muted">{m.dadosVida}</small>}/> : <Indicador tipo="pv" rotulo="PV máximos" valor={m.pv} extra={<small className="muted">{m.dadosVida}</small>}/>}
+        <Indicador tipo="iniciativa" rotulo="Iniciativa" valor={instancia?.iniciativa !== undefined ? instancia.iniciativa : formatarModificador(modificadorDe(m.atributos.dex))} extra={<>{instancia?.iniciativa !== undefined ? <small className="muted">no combate</small> : temp("initiative")}{exaustao >= 1 && <abbr className="ficha-desv" title="desvantagem">D</abbr>}</>}/>
+        <Indicador tipo="percepcao" rotulo="Percepção passiva" valor={m.percepcaoPassiva + mod("passivePerception")} extra={temp("passivePerception")}/>
+        <Indicador tipo="deslocamento" rotulo="Deslocamento" valor={principal} extra={<>{temp("speed")}{outros && outros !== base ? <small className="muted">{outros}</small> : null}</>}/>
+        <Indicador tipo="proficiencia" rotulo="Nível de desafio" valor={formatarND(m.nd)} extra={<small className="muted">{formatarXP(m.xp)} XP</small>}/>
+      </div>
       {emJogo && <div className="ficha-painel-jogo">
         <div className="ficha-controles">
           <AjusteDePv pv={instancia!.pv!} temp={instancia!.temp ?? 0} maximo={pvMax} onAcao={a => onAgir!({ tipo: a.tipo, valor: a.valor })}/>
@@ -92,7 +89,7 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
     </section>
     <nav className="ficha-subnav" aria-label="Seções da ficha">{abas.map(([a, rotulo]) => <button key={a} type="button" className={aba === a ? "active" : ""} aria-current={aba === a ? "true" : undefined} onClick={() => trocar(a)}>{rotulo}</button>)}</nav>
     <div className="ficha-conteudo" data-aba={aba} role="region" aria-label={`Detalhes de ${titulo}`}>
-      {aba === "ficha" && <div className="ficha-pilha">{emJogo && <ModificadoresTemporarios lista={instancia!.modificadores ?? []} onMudar={lista => onAgir!({ tipo: "modificadores", lista })}/>}<FichaDoMonstro monstro={m} semAtributos={!tem("atributos")}/>{(!blocos || blocos.size > 0) && <FonteDoMonstro monstro={m} personalizado={personalizado}/>}</div>}
+      {aba === "ficha" && <div className="ficha-pilha">{emJogo && <ModificadoresTemporarios lista={instancia!.modificadores ?? []} onMudar={lista => onAgir!({ tipo: "modificadores", lista })}/>}<FichaDoMonstro monstro={m}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
       {aba === "habilidades" && <div className="ficha-pilha"><HabilidadesDoMonstro monstro={m} parte="resto" onAbrirMagia={onAbrirMagia}/></div>}
       {aba === "magias" && <div className="ficha-pilha"><HabilidadesDoMonstro monstro={m} parte="magias" onAbrirMagia={onAbrirMagia}/></div>}
       {aba === "inventario" && inventario}

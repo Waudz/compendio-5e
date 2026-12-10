@@ -1,5 +1,6 @@
 /** Contrato da projeção autorizada. Nunca carrega notes/meta privados para filtrar no cliente. */
 import type { InventarioDeNpc, ItemDeNpc } from "../npc/InventarioNpc";
+import { nivelAntigo } from './niveis';
 import { lembrarCategorias } from './secaoDaConsulta';
 import type { Deposito, EntradaDeColeta, EntradaDeLoot, LoteDeNegocio, Negocio, Preco } from "../npc/Comercio";
 import {
@@ -39,7 +40,7 @@ export type Conhecimento = {
   /** Chaves reveladas; só o mestre recebe. */
   revealed?: string[];
   /** Nível escolhido pelo mestre (0026); só o mestre recebe. */
-  knowledgeLevel?: "rumor" | "identificado" | "conhecido";
+  knowledgeLevel?: import("./niveis").Nivel | import("./niveis").NivelAntigo;
   /** Objeto de inventário que uma Descoberta representa (0026); só o mestre recebe. */
   objectDefinitionId?: string;
   /** Marca do exemplar que a Descoberta representa (0027); só o mestre recebe. */
@@ -77,6 +78,8 @@ export type Divulgacao = {
   revealed: string[];
   /** Guardado com a 0026; sem ela, o nível é deduzido do que está liberado. */
   level?: import("./niveis").Nivel;
+  /** Categoria do registro, para traduzir o nível num banco sem a 0050. */
+  category?: CodexCategoria;
   /** Vínculos do próprio registro: id do vínculo -> revelado. */
   links?: Record<string, boolean>;
   /** Seções atuais da definição, quando o servidor está desatualizado. */
@@ -545,7 +548,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     itensConhecidos: async (cid) => conferir(await client.rpc("codex_known_items", { p_campaign: cid })) as string[],
     definirItemConhecido: async (cid, definitionId, conhecido) => semErro(await client.rpc("codex_item_knowledge_set", { p_campaign: cid, p_definition_id: definitionId, p_known: conhecido })),
     compendio: async () => { const r = await client.rpc("codex_compendium_capability"); return !r.error && r.data === true; },
-    conhecimentoDeCriaturas: async () => { const r = await client.rpc("codex_monster_knowledge_capability"); return !r.error && r.data === true; },
+    conhecimentoDeCriaturas: async () => { const r = await client.rpc("codex_encyclopedia_capability"); return !r.error && r.data === true; },
     definirObjeto: async (cid, id, version, definitionId) => semErro(await client.rpc("codex_discovery_object", { p_campaign: cid, p_entry: id, p_version: version, p_definition_id: definitionId })),
     vinculosDeDiario: async (cid) => conferir(await client.rpc("codex_diary_links_for", { p_campaign: cid })) as VinculoDeDiario[],
     vincularDiario: async (cid, entryId, diaryId, ligado) => semErro(await client.rpc("codex_diary_link", { p_campaign: cid, p_entry: entryId, p_diary: diaryId, p_linked: ligado })),
@@ -584,8 +587,10 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     reveal: async (cid, id, version, data) => {
       await exigirBanco();
       const dados = { p_campaign: cid, p_entry: id, p_version: version, p_revealed: data.revealed, p_links: data.links ?? {}, p_sheet: data.sheet ?? null };
-      if (data.level && (await client.rpc("codex_compendium_capability")).data === true)
-        semErro(await client.rpc("codex_knowledge_set", { ...dados, p_level: data.level }));
+      if (data.level && (await client.rpc("codex_compendium_capability")).data === true) {
+        const nova = (await client.rpc("codex_encyclopedia_capability")).data === true;
+        semErro(await client.rpc("codex_knowledge_set", { ...dados, p_level: nova || !data.category ? data.level : nivelAntigo(data.level, data.category) }));
+      }
       else semErro(await client.rpc("codex_reveal", { ...dados, p_visible: data.visible }));
       avisar(cid);
     },

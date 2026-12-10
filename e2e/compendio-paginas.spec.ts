@@ -16,7 +16,7 @@ async function create(page:Page,category:string,title:string,publish=true,secret
  else if(publish)await revealAll(registro);
 }
 async function revealAll(record:Locator){const page=record.page();await record.getByRole('button',{name:'Gerenciar conhecimento',exact:true}).click();const janela=page.getByRole('dialog',{name:'Gerenciar conhecimento',exact:true});
- await janela.getByRole('radio',{name:/^(Conhecido|Descoberta)$/}).check();
+ await janela.getByRole('radio').last().check();
  const marcas=janela.getByRole('checkbox');await expect(marcas.first()).toBeEnabled();for(let i=0;i<await marcas.count();i++)await marcas.nth(i).check();
  await janela.getByRole('button',{name:'Salvar conhecimento',exact:true}).click();await expect(janela).toBeHidden();}
 /** Sai de uma consulta aberta pela lista: no computador é a carta; no celular, uma página. */

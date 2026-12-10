@@ -49,7 +49,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
   const project = (e: Salvo): Conhecimento => {
     const has = (k: string) => e.revealed.includes(k);
     const fields = Object.fromEntries(Object.entries(e.fields ?? {}).filter(([k]) => has(k)));
-    const sheet = (e.sheet ?? []).filter((s) => e.category === "monster" ? s.k.startsWith("bloco-") && has("sheet:" + s.k) : has("sheet") || has("sheet:" + s.k));
+    const sheet = (e.sheet ?? []).filter((s) => e.category === "monster" ? /^(con|hab)-/.test(s.k) && has("sheet:" + s.k) : has("sheet") || has("sheet:" + s.k));
     const related = linksOf(e.id, true).map((l) => l.title);
     // Chaves ocultas ficam ausentes da resposta, como na projeção do servidor.
     return JSON.parse(JSON.stringify({
@@ -394,7 +394,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       const xs = read(), old = id ? find(id, version) : undefined;
       if (!id && data.definitionId && xs.some((x) => x.category === data.category && x.definitionId === data.definitionId)) throw Error("Já existe um registro para essa definição.");
       const eid = id ?? crypto.randomUUID();
-      store(key, [...xs.filter((x) => x.id !== eid), { ...old, ...data, sheet: data.sheet ?? old?.sheet, id: eid, version: version + 1, visible: old?.visible ?? false, revealed: old?.revealed ?? [], announced: old?.announced ?? [], registered: !!(old?.registered || (data.registered ?? true)) }]);
+      store(key, [...xs.filter((x) => x.id !== eid), { ...old, ...data, sheet: old?.category === "monster" && data.sheet ? [...data.sheet, ...(old.sheet ?? []).filter((o) => /^(con|hab)-/.test(o.k) && !data.sheet!.some((n) => n.k === o.k))] : data.sheet ?? old?.sheet, id: eid, version: version + 1, visible: old?.visible ?? false, revealed: old?.revealed ?? [], announced: old?.announced ?? [], registered: !!(old?.registered || (data.registered ?? true)) }]);
       announce(eid);
       return eid;
     },
@@ -402,7 +402,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       check(); scope(cid);
       const old = find(id, version);
       if (data.links) store(key + ":links", links().map((l) => (l.id in data.links! ? { ...l, revealed: data.links![l.id] } : l)));
-      const nivel = !data.level ? old.knowledgeLevel : data.level === "rumor" || data.level === "identificado" || data.level === "conhecido" ? data.level : undefined;
+      const nivel = !data.level ? old.knowledgeLevel : data.level === "desconhecido" || data.level === "descoberta" ? undefined : data.level;
       store(key, read().map((x) => (x.id === id ? { ...old, knowledgeLevel: nivel, visible: data.visible, revealed: [...data.revealed], sheet: data.sheet ?? old.sheet, registered: old.registered || data.visible, version: version + 1 } : x)));
       announce(id);
     },

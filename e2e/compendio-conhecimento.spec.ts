@@ -101,12 +101,12 @@ test("Compêndio: mestre cria local e revela somente a descrição autorizada ao
   await editor.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(editor).toBeHidden();
   await expect(page.getByRole("heading", { name: "Porto E2E", exact: true })).toBeVisible();
-  // consulta limpa; o registro nasce desconhecido; o nível "Conhecido" publica sem as notas privadas
+  // consulta limpa; o registro nasce desconhecido; o nível "Visitado" publica sem as notas privadas
   await expect(page.locator(".cd-record-page .cd-eye")).toHaveCount(0);
   await page.getByRole("button", { name: "Gerenciar conhecimento", exact: true }).click();
   const janela = page.getByRole("dialog", { name: "Gerenciar conhecimento", exact: true });
   await expect(janela.getByRole("radio", { name: "Desconhecido", exact: true })).toBeChecked();
-  await janela.getByRole("radio", { name: "Conhecido", exact: true }).check();
+  await janela.getByRole("radio", { name: "Visitado", exact: true }).check();
   await expect(janela.getByRole("region", { name: "O que o jogador vê" })).not.toContainText("SEGREDO NÃO PUBLICÁVEL");
   await expectNoHorizontalOverflow(page);
   const manageAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();

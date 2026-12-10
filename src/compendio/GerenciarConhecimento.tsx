@@ -7,8 +7,9 @@ import { Aviso } from '../Diario';
 import { deBlocos } from '../registros';
 import { Modal } from '../ui/Modal';
 import { useUnsavedGuard } from '../unsaved';
-import { alternarChaves, estaRevelada, gruposDeChaves } from './chaves';
-import { ehBloco, secoesDaCriatura } from './conhecimentoDaCriatura';
+import { alternarChaves, CAMPOS_EM_TOPICOS, estaRevelada, gruposDeChaves } from './chaves';
+import { ehConhecimento, ehTextoLivre, secoesDaCriatura, TOPICOS } from './conhecimentoDaCriatura';
+import { carregarNarrativa, type Narrativa } from '../catalogue/sistemas/dnd5e-2014/narrativas';
 import { CriaturaConhecida } from './CriaturaConhecida';
 import { CAMPOS } from './campos';
 import { avisarConhecimento, type CodexLink, type Conhecimento, type Divulgacao } from './conhecimento';
@@ -21,7 +22,7 @@ import { ImagemRegistro } from './VisaoRegistro';
 import { useVinculos } from './Vinculos';
 import './conhecimento.css';
 
-export type Rascunho = Pick<Divulgacao, 'visible' | 'revealed' | 'level'> & { links: Record<string, boolean> };
+export type Rascunho = Pick<Divulgacao, 'visible' | 'revealed' | 'level' | 'sheet'> & { links: Record<string, boolean> };
 const rotulo = (k: string, l: string) => (k === 'name' ? 'Nome verdadeiro' : k === 'image' ? 'Imagem' : l);
 
 export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, aviso, origem, onCancelar, onSalvar }: {
@@ -33,35 +34,47 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
   onCancelar: () => void; onSalvar: (r: Rascunho) => void;
 }) {
   const [base] = useState(() => ({ nivel: nivelDe(entry), revealed: [...(entry.revealed ?? [])].sort(), links: Object.fromEntries(links.map(l => [l.id, !!l.revealed])) as Record<string, boolean> }));
-  // criatura marcada como conhecida antes da 0049: os blocos da ficha já vêm marcados, para o mestre só salvar
-  const [blocosNovos] = useState(() => entry.category === 'monster' && base.nivel === 'conhecido' && !base.revealed.some(k => k.startsWith('sheet:'))
-    ? (entry.sheet ?? []).filter(s => ehBloco(s.k)).map(s => 'sheet:' + s.k) : []);
-  const [nivel, setNivel] = useState<Nivel>(base.nivel), [liberadas, setLiberadas] = useState<string[]>(() => [...base.revealed, ...blocosNovos].sort()), [vinculos, setVinculos] = useState<Record<string, boolean>>(base.links);
+  // um campo antigo já liberado (Habitat, Comportamento…) passa a ser o tópico correspondente, sem revelar nada novo
+  const [inicial] = useState(() => {
+    if (entry.category !== 'monster') return base.revealed;
+    const secoes = new Set((entry.sheet ?? []).map(s => 'sheet:' + s.k));
+    return [...new Set(base.revealed.map(k => CAMPOS_EM_TOPICOS.find(([campo, secao]) => campo === k && secoes.has(secao))?.[1] ?? k))].sort();
+  });
+  const [nivel, setNivel] = useState<Nivel>(base.nivel), [liberadas, setLiberadas] = useState<string[]>(inicial), [vinculos, setVinculos] = useState<Record<string, boolean>>(base.links);
+  // textos narrativos ajustados pelo mestre nesta janela, e quais estão abertos para edição
+  const [textos, setTextos] = useState<Record<string, string>>({}), [editando, setEditando] = useState<string[]>([]);
+  const secoesBase = entry.sheet ?? [];
+  const secoesAtuais = entry.category !== 'monster' ? secoesBase : [
+    ...secoesBase.map(s => textos[s.k] === undefined ? s : { ...s, v: textos[s.k]! }),
+    ...TOPICOS.filter(x => x.texto && textos[x.k]?.trim() && !secoesBase.some(s => s.k === x.k)).map(x => ({ k: x.k, l: x.l, v: textos[x.k]! }))];
+  const registro = entry.category === 'monster' ? { ...entry, sheet: secoesAtuais } : entry;
   // vínculos que chegam depois da abertura entram com o estado atual, sem apagar o que já foi marcado
   const ligado = (l: CodexLink) => vinculos[l.id] ?? !!l.revealed;
-  const alterado = nivel !== base.nivel || liberadas.join() !== base.revealed.join() || links.some(l => ligado(l) !== (base.links[l.id] ?? !!l.revealed));
+  const textoMudou = Object.entries(textos).some(([k, v]) => v !== (secoesBase.find(s => s.k === k)?.v ?? ''));
+  const alterado = textoMudou || nivel !== base.nivel || liberadas.join() !== base.revealed.join() || links.some(l => ligado(l) !== (base.links[l.id] ?? !!l.revealed));
   useUnsavedGuard(origem, alterado);
   const escondido = nivel === 'desconhecido';
-  const grupos = gruposDeChaves(entry), chaves = grupos.flatMap(g => g.chaves);
+  const grupos = gruposDeChaves(registro), chaves = grupos.flatMap(g => g.chaves);
   const total = chaves.length + links.length;
   const marcadas = escondido ? 0 : chaves.filter(c => estaRevelada(liberadas, c.k)).length + links.filter(ligado).length;
   const escolher = (n: Nivel) => {
     setNivel(n);
     // voltar ao nível salvo recupera a personalização; os vínculos nunca mudam por causa do nível
-    setLiberadas(atuais => n === base.nivel ? base.revealed : n === 'desconhecido' ? atuais : presetDe(n, entry).sort());
+    // o que já tinha sido descoberto continua; o nível só acrescenta
+    setLiberadas(atuais => n === base.nivel ? inicial : n === 'desconhecido' ? atuais : [...new Set([...inicial, ...presetDe(n, registro)])].sort());
   };
-  const textoBruto = (k: string) => (k === 'description' ? deBlocos(entry.description ?? []) : k.startsWith('sheet:') ? entry.sheet?.find(s => 'sheet:' + s.k === k)?.v ?? '' : k === 'name' ? '' : entry.fields?.[k] ?? '');
+  const textoBruto = (k: string) => (k === 'description' ? deBlocos(entry.description ?? []) : k.startsWith('sheet:') ? secoesAtuais.find(s => 'sheet:' + s.k === k)?.v ?? '' : k === 'name' ? '' : entry.fields?.[k] ?? '');
   // nome verdadeiro oculto citado em texto que será liberado: só avisa, o texto continua como o mestre escreveu
   const vazamentos = escondido || estaRevelada(liberadas, 'name') ? [] : chaves.filter(c => estaRevelada(liberadas, c.k) && citaNome(textoBruto(c.k), entry.title, entry.id)).map(c => c.l);
   const oculto = (l: CodexLink) => outros.some(e => e.id === l.targetId && !e.visible);
   const titulo = tituloAutorizado(entry, liberadas);
   const ve = (k: string) => estaRevelada(liberadas, k);
   const campos = (CAMPOS[entry.category] ?? []).filter(c => ve(c.id) && entry.fields?.[c.id]?.trim() && c.id !== 'knownName' && !(c.id === 'nickname' && entry.fields.nickname!.trim() === titulo));
-  const secoes = entry.category === 'monster' ? [] : (entry.sheet ?? []).filter(s => ve('sheet:' + s.k));
+  const secoes = entry.category === 'monster' ? [] : secoesBase.filter(s => ve('sheet:' + s.k));
   const vistos = links.filter(l => ligado(l) && !oculto(l));
   const nomeAutorizadoDe = (l: CodexLink) => { const e = outros.find(x => x.id === l.targetId); return e ? tituloAutorizado(e, e.revealed ?? []) : l.title; };
   return <Modal titulo="Gerenciar conhecimento" largura={940} sistema="sistema-dnd" ocupado={busy} onFechar={onCancelar} acoes={<>
-    <button type="button" className="btn-primary" disabled={busy || !alterado} onClick={() => onSalvar({ visible: !escondido, level: nivel, revealed: liberadas, links: Object.fromEntries(links.map(l => [l.id, ligado(l)])) })}>{busy ? 'Salvando…' : 'Salvar conhecimento'}</button>
+    <button type="button" className="btn-primary" disabled={busy || !alterado} onClick={() => onSalvar({ visible: !escondido, level: nivel, revealed: liberadas, links: Object.fromEntries(links.map(l => [l.id, ligado(l)])), ...(textoMudou ? { sheet: secoesAtuais.filter(s => s.v.trim() || s.k.startsWith('hab-')) } : {}) })}>{busy ? 'Salvando…' : 'Salvar conhecimento'}</button>
     <button type="button" className="btn-secondary" disabled={busy} onClick={onCancelar}>Cancelar</button></>}>
     {erro && <Aviso erro t={erro}/>}
     <div className="conhecimento-janela">
@@ -70,14 +83,25 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
         <div className="conhecimento-niveis" role="radiogroup" aria-label="Nível de conhecimento">{niveisDe(entry.category).map(n =>
           <label key={n}><input type="radio" name="nivel-conhecimento" checked={nivel === n} disabled={busy} onChange={() => escolher(n)}/><span>{rotuloDoNivel(n, entry.category)}</span></label>)}</div>
         <div className="conhecimento-resumo"><span role="status">{marcadas} de {total} informações liberadas</span>
-          <button type="button" className="btn-link" disabled={busy || escondido} onClick={() => setLiberadas(presetDe(nivel, entry).sort())}>Restaurar padrão do nível</button></div>
+          <button type="button" className="btn-link" disabled={busy || escondido} onClick={() => setLiberadas(presetDe(nivel, registro).sort())}>Restaurar padrão do nível</button></div>
         {escondido && <p className="muted">{ehDescoberta(entry.category) ? 'Os jogadores não sabem que esta descoberta existe.' : 'Os jogadores não sabem que este registro existe.'}</p>}
         {aviso && <p className="muted" role="note">{aviso}</p>}
-        {blocosNovos.length > 0 && !escondido && <p className="muted" role="note">Os blocos da ficha foram marcados; salve para liberá-los aos jogadores.</p>}
         {vazamentos.length > 0 && <p className="conhecimento-aviso" role="note">O nome verdadeiro está oculto, mas aparece no texto liberado em: {vazamentos.join(', ')}. O texto não será alterado.</p>}
         <fieldset disabled={busy || escondido}><legend>Informações</legend>
-          {grupos.map(g => <div key={g.id} role="group" aria-label={g.titulo}>{grupos.length > 1 && <p className="conhecimento-grupo">{g.titulo}</p>}<div className="conhecimento-marcas">{g.chaves.map(c =>
-            <label key={c.k}><input type="checkbox" checked={!escondido && ve(c.k)} onChange={e => setLiberadas(x => alternarChaves(x, [c.k], e.target.checked, entry))}/><span>{rotulo(c.k, c.l)}</span></label>)}</div></div>)}
+          {grupos.map(g => {
+            const marcas = g.chaves.map(c => {
+              const k = c.k.slice(6), livre = entry.category === 'monster' && c.k.startsWith('sheet:') && ehTextoLivre(k), aberto = editando.includes(k);
+              return <div key={c.k} className="conhecimento-item"><label><input type="checkbox" checked={!escondido && ve(c.k)} onChange={e => setLiberadas(x => alternarChaves(x, [c.k], e.target.checked, registro))}/><span>{rotulo(c.k, c.l)}</span></label>
+                {livre && <button type="button" className="btn-link" aria-expanded={aberto} aria-label={`Texto de ${c.l}`} onClick={() => setEditando(x => aberto ? x.filter(y => y !== k) : [...x, k])}>{aberto ? 'Fechar' : 'Texto'}</button>}
+                {livre && aberto && <textarea rows={3} aria-label={`${c.l}: texto para os jogadores`} placeholder="Sem texto: os jogadores veem só o nome" value={textos[k] ?? secoesBase.find(s => s.k === k)?.v ?? ''} onChange={e => setTextos(x => ({ ...x, [k]: e.target.value }))}/>}</div>;
+            });
+            const faltam = entry.category === 'monster' && g.id === 'ecologia' && secoesBase.some(s => ehConhecimento(s.k)) ? TOPICOS.filter(x => x.texto && !secoesBase.some(s => s.k === x.k) && !(x.k === 'con-descricao' && chaves.some(c => c.k === 'description'))) : [];
+            return <details key={g.id} open className="conhecimento-secao" aria-label={g.titulo}><summary>{g.titulo}</summary><div className="conhecimento-marcas">{marcas}</div>
+              {faltam.length > 0 && <div className="conhecimento-faltam">{faltam.map(x => editando.includes(x.k)
+                ? <label key={x.k}>{x.l}<textarea rows={3} aria-label={`${x.l}: texto para os jogadores`} value={textos[x.k] ?? ''} onChange={e => { const v = e.target.value; setTextos(y => ({ ...y, [x.k]: v })); setLiberadas(y => alternarChaves(y, ['sheet:' + x.k], !!v.trim(), registro)); }}/></label>
+                : <button key={x.k} type="button" className="btn-link" onClick={() => setEditando(y => [...y, x.k])}>+ {x.l}</button>)}</div>}
+            </details>;
+          })}
         </fieldset>
         {links.length > 0 && <fieldset disabled={busy || escondido}><legend>Vínculos</legend>
           <div className="conhecimento-marcas conhecimento-vinculos">{links.map(l =>
@@ -88,7 +112,7 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
       <section className="conhecimento-previa" aria-label="O que o jogador vê">
         <h3>O que o jogador vê</h3>
         {escondido ? <p className="muted">Nada: o registro não aparece.</p> : entry.category === 'monster' ? <CriaturaConhecida memoria={`previa:${entry.id}`} entry={{ ...entry, title: titulo,
-          sheet: (entry.sheet ?? []).filter(s => ve('sheet:' + s.k)), imagePath: ve('image') ? entry.imagePath : undefined, imageDefinitionId: ve('image') && ve('name') ? entry.imageDefinitionId : undefined }}
+          sheet: secoesAtuais.filter(s => ve('sheet:' + s.k)), imagePath: ve('image') ? entry.imagePath : undefined, imageDefinitionId: ve('image') && ve('name') ? entry.imageDefinitionId : undefined, revealed: undefined }}
           identidade={ve('description') || campos.length > 0 || vistos.length > 0 ? <div className="conhecimento-previa-texto">
             {ve('description') && <p className="cd-texto">{semReferencias(deBlocos(entry.description ?? []))}</p>}
             {campos.map(c => <p key={c.id}><strong>{c.label}:</strong> {semReferencias(entry.fields![c.id]!)}</p>)}
@@ -116,19 +140,23 @@ export function JanelaDeConhecimento({ id, onFechar, onSalvo }: { id: string; on
   const [criaturas, setCriaturas] = useState<boolean>();
   useEffect(() => { let vivo = true; void (data.api?.conhecimentoDeCriaturas?.() ?? Promise.resolve(false)).then(v => { if (vivo) setCriaturas(v); }, () => { if (vivo) setCriaturas(false); }); return () => { vivo = false; }; }, [!!data.api]);
   const definicao = useDefinicao(entry?.category ?? '', entry?.category === 'item' || (entry?.category === 'monster' && criaturas) ? entry.definitionId : undefined, entry?.systemId), semDefinicoes = useDefinicoes().indisponivel;
-  const secoes = useMemo(() => definicao && !semDefinicoes ? definicao.kind === 'monster' ? secoesDaCriatura(definicao.monstro) : secoesDaDefinicao(definicao) : undefined, [definicao, semDefinicoes]);
+  const [narrativa, setNarrativa] = useState<{ de: string; n: Narrativa }>();
+  const modelo = entry?.category === 'monster' ? entry.definitionId : undefined;
+  useEffect(() => { let vivo = true; if (modelo) void carregarNarrativa(modelo).then(n => { if (vivo) setNarrativa({ de: modelo, n }); }, () => { if (vivo) setNarrativa({ de: modelo, n: {} }); }); return () => { vivo = false; }; }, [modelo]);
+  const secoes = useMemo(() => !definicao || semDefinicoes ? undefined : definicao.kind !== 'monster' ? secoesDaDefinicao(definicao)
+    : narrativa?.de === modelo && narrativa ? secoesDaCriatura(definicao.monstro, { narrativa: narrativa.n, fields: entry?.fields, atuais: entry?.sheet }) : undefined, [definicao, semDefinicoes, narrativa, entry?.sheet, entry?.fields]);
   const [gravando, setGravando] = useState(false), [erro, setErro] = useState('');
   const sumiu = !data.loading && !entry;
   useEffect(() => { if (sumiu) onFechar(); }, [sumiu]);
   if (!entry || !active || active.role !== 'mestre') return null;
-  const desatualizada = !!secoes && !mesmasSecoes(secoes, entry.sheet);
+  const desatualizada = !!secoes && !mesmasSecoes(secoes, entry.category === 'monster' ? entry.sheet?.filter(s => ehConhecimento(s.k)) : entry.sheet);
   const salvar = (r: Rascunho) => {
     if (!data.api || gravando) return;
     setGravando(true); setErro('');
-    void data.api.reveal(active.campaign.id, entry.id, entry.version, { ...r, ...(desatualizada ? { sheet: secoes } : {}) }).then(
+    void data.api.reveal(active.campaign.id, entry.id, entry.version, { ...r, category: entry.category, ...(desatualizada && !r.sheet ? { sheet: secoes } : {}) }).then(
       () => { avisarConhecimento(); onSalvo?.(); onFechar(); },
       e => { setGravando(false); setErro(e instanceof Error ? e.message : 'Não foi possível salvar o conhecimento.'); avisarConhecimento(); });
   };
   const semFicha = entry.category === 'monster' && criaturas === false;
-  return <GerenciarConhecimento key={`${entry.id}:${secoes ? 'ficha' : ''}`} aviso={semFicha ? 'A ficha de jogo da criatura poderá ser liberada depois que o banco for atualizado (migração 0049).' : undefined} entry={desatualizada ? { ...entry, sheet: secoes } : entry} links={vinculos.links} outros={data.items} busy={gravando} erro={erro || vinculos.error} origem={origem} onCancelar={onFechar} onSalvar={salvar}/>;
+  return <GerenciarConhecimento key={`${entry.id}:${secoes ? 'ficha' : ''}`} aviso={semFicha ? 'Habitat, atributos, defesas e habilidades poderão ser liberados depois que o banco for atualizado (migrações 0049 e 0050).' : undefined} entry={desatualizada ? { ...entry, sheet: secoes } : entry} links={vinculos.links} outros={data.items} busy={gravando} erro={erro || vinculos.error} origem={origem} onCancelar={onFechar} onSalvar={salvar}/>;
 }

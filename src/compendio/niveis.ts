@@ -3,38 +3,57 @@
 import { gruposDeChaves } from './chaves';
 import type { CodexCategoria, Conhecimento } from './conhecimento';
 
-export type Nivel = 'desconhecido' | 'rumor' | 'identificado' | 'conhecido' | 'descoberta';
-export const NOMES_NIVEL: Record<Nivel, string> = { desconhecido: 'Desconhecido', rumor: 'Rumor', identificado: 'Identificado', conhecido: 'Conhecido', descoberta: 'Descoberta' };
+export type Nivel = 'desconhecido' | 'relatado' | 'reconhecido' | 'estudado' | 'especializado' | 'conhecido' | 'aprofundado' | 'localizado' | 'visitado' | 'explorado' | 'identificado' | 'descoberta';
+/** Rótulos gravados antes da 0050; o banco sem ela só aceita estes. */
+export type NivelAntigo = 'rumor' | 'identificado' | 'conhecido';
+export const NOMES_NIVEL: Record<Nivel, string> = { desconhecido: 'Desconhecido', relatado: 'Relatado', reconhecido: 'Reconhecido', estudado: 'Estudado', especializado: 'Especializado', conhecido: 'Conhecido', aprofundado: 'Aprofundado', localizado: 'Localizado', visitado: 'Visitado', explorado: 'Explorado', identificado: 'Identificado', descoberta: 'Descoberta' };
+const ESCADA: Partial<Record<CodexCategoria, Nivel[]>> = {
+  monster: ['desconhecido', 'relatado', 'reconhecido', 'estudado', 'especializado'],
+  npc: ['desconhecido', 'relatado', 'reconhecido', 'conhecido', 'aprofundado'],
+  location: ['desconhecido', 'relatado', 'localizado', 'visitado', 'explorado'],
+  organization: ['desconhecido', 'relatado', 'identificado', 'conhecido', 'aprofundado'],
+};
 /** Descobertas (e páginas de item) têm só dois estados. */
 export const ehDescoberta = (c: CodexCategoria) => c === 'discovery' || c === 'item';
-export const niveisDe = (c: CodexCategoria): Nivel[] => ehDescoberta(c) ? ['desconhecido', 'descoberta'] : ['desconhecido', 'rumor', 'identificado', 'conhecido'];
+export const niveisDe = (c: CodexCategoria): Nivel[] => ehDescoberta(c) ? ['desconhecido', 'descoberta'] : ESCADA[c]!;
 export const rotuloDoNivel = (n: Nivel, c: CodexCategoria) => ehDescoberta(c) && n === 'desconhecido' ? 'Não descoberta' : NOMES_NIVEL[n];
+/** Para o banco que ainda não tem os níveis novos. */
+export const nivelAntigo = (n: Nivel, c: CodexCategoria): Nivel | NivelAntigo => ehDescoberta(c) || n === 'desconhecido' ? n
+  : n === 'relatado' ? 'rumor' : n === niveisDe(c)[2] ? 'identificado' : 'conhecido';
 
-/** Registros antigos não têm nível guardado: ele é deduzido do que já está liberado, sem alterar nada. */
-export function nivelDe(e: Pick<Conhecimento, 'category' | 'visible' | 'revealed' | 'knowledgeLevel'>): Nivel {
+/** O nível é só um rótulo: registros antigos são traduzidos sem alterar o que está liberado. */
+export function nivelDe(e: { category: CodexCategoria; visible: boolean; revealed?: string[]; knowledgeLevel?: Nivel | NivelAntigo }): Nivel {
   if (!e.visible) return 'desconhecido';
   if (ehDescoberta(e.category)) return 'descoberta';
-  if (e.knowledgeLevel) return e.knowledgeLevel;
-  const r = e.revealed ?? [];
-  return r.includes('name') ? (r.includes('image') ? 'conhecido' : 'identificado') : 'rumor';
+  const escada = niveisDe(e.category), guardado = e.knowledgeLevel;
+  if (guardado === 'rumor') return 'relatado';
+  if (guardado && escada.includes(guardado as Nivel)) return guardado as Nivel;
+  if (guardado === 'identificado') return escada[2];
+  if (guardado === 'conhecido') return escada[3];
+  return (e.revealed ?? []).includes('name') ? escada[2] : 'relatado';
 }
 
-const AMPLOS: Partial<Record<CodexCategoria, string[]>> = {
-  npc: ['race', 'occupation', 'birthplace', 'residence'], location: ['type', 'region'], organization: ['type', 'headquarters'], monster: ['classification'],
+/** O que cada degrau acrescenta. Vínculos, observações privadas, posse, estado vital e mecânica nunca entram. */
+const DEGRAUS: Partial<Record<CodexCategoria, string[][]>> = {
+  monster: [
+    ['knownName', 'nickname', 'description', 'sheet:con-descricao', 'rumor'],
+    ['name', 'image', 'sheet:con-tipo', 'sheet:con-tamanho'],
+    ['sheet:con-habitat', 'sheet:con-tendencia', 'sheet:con-comportamento', 'sheet:con-alimentacao', 'sheet:con-sociedade', 'sheet:con-origem', 'sheet:con-idiomas'],
+    ['sheet:con-atributos', 'sheet:con-resistencias', 'sheet:con-imunidades', 'sheet:con-vulnerabilidades', 'sheet:con-sentidos', 'sheet:hab-*'],
+  ],
+  npc: [['knownName', 'rumor'], ['name', 'image', 'race'], ['nickname', 'occupation', 'birthplace', 'residence', 'description'], ['history']],
+  location: [['knownName', 'rumor'], ['name', 'type', 'region'], ['nickname', 'image', 'description'], ['history']],
+  organization: [['knownName', 'rumor'], ['name', 'image', 'type'], ['nickname', 'description', 'headquarters'], ['history']],
 };
-/** Ponto de partida de cada nível, só com o que tem conteúdo. Nunca inclui observações privadas, ficha técnica, posse,
- *  estado vital nem vínculos: cada um desses é uma escolha do mestre. */
+/** Ponto de partida de cada nível, só com o que tem conteúdo. */
 export function presetDe(nivel: Nivel, e: Conhecimento): string[] {
-  const disponiveis = new Set(gruposDeChaves(e).flatMap(g => g.chaves.map(c => c.k)));
-  const so = (ks: string[]) => ks.filter(k => disponiveis.has(k));
-  const criatura = e.category === 'monster';
+  const disponiveis = gruposDeChaves(e).flatMap(g => g.chaves.map(c => c.k));
   if (nivel === 'desconhecido') return [];
-  // o nome conhecido, quando preenchido, é o nome autorizado; senão a alcunha identifica o rumor
-  if (nivel === 'rumor') return [...so([disponiveis.has('knownName') ? 'knownName' : 'nickname']), ...so(['rumor'])];
-  if (nivel === 'identificado') return so(['name', 'nickname', 'description', ...(criatura ? ['image'] : [])]);
-  // a criatura "conhecida" inclui os blocos da ficha de jogo (0049)
-  if (nivel === 'conhecido') return so(['name', 'nickname', 'image', 'description', 'history', ...(AMPLOS[e.category] ?? []), ...(criatura ? [...disponiveis].filter(k => k.startsWith('sheet:bloco-')) : [])]);
-  return so(['name', 'nickname', 'image', 'description', 'history', 'type', 'origin', 'context', 'purpose']);
+  if (nivel === 'descoberta') return ['name', 'nickname', 'image', 'description', 'history', 'type', 'origin', 'context', 'purpose'].filter(k => disponiveis.includes(k));
+  const pedidas = DEGRAUS[e.category]!.slice(0, niveisDe(e.category).indexOf(nivel)).flat();
+  // sem nome conhecido, é a alcunha que identifica quem foi apenas relatado
+  if (!disponiveis.includes('knownName')) pedidas.push('nickname');
+  return [...new Set(disponiveis.filter(k => pedidas.includes(k) || (pedidas.includes('sheet:hab-*') && k.startsWith('sheet:hab-'))))];
 }
 
 const NEUTROS: Record<CodexCategoria, string> = { npc: 'Pessoa desconhecida', location: 'Local desconhecido', organization: 'Organização desconhecida', monster: 'Criatura desconhecida', discovery: 'Descoberta sem nome', item: 'Descoberta sem nome' };
