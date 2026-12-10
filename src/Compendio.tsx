@@ -1,3 +1,6 @@
+import { EditorDeCriatura, type SecaoDaCriatura } from "./compendio/EditorDeCriatura";
+import { useAcoesDoRegistro } from "./compendio/acoesDoRegistro";
+import { AcoesDoRegistroContext } from "./ficha/acoesDoRegistro";
 import { useAbrirConsulta } from './compendio/ConsultaCarta';
 import { apresentarNome, nomeDoRegistro } from './rules/nome-exibicao';
 import { AbaBestiario } from "./compendio/AbaBestiario";
@@ -16,16 +19,16 @@ import { RegistrarDescoberta } from "./compendio/RegistrosCampanha";
 import { Carta } from "./compendio/Carta";
 import { FichaMonstro, type AbaExtra } from "./compendio/FichaMonstro";
 import { imagemDoItem } from "./ficha/imagensCatalogo";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { VisaoRegistro, ImagemRegistro } from "./compendio/VisaoRegistro";
-import { AcoesDefinicao } from "./compendio/EditorDefinicao";
+import { AcoesDefinicao, useAcoesDefinicao } from "./compendio/EditorDefinicao";
 import { EntregarItem } from "./compendio/EntregarItem";
 import { carregarDefinicao, useDefinicao, useDefinicoes, type Definicao } from "./compendio/definicoes";
 import { PesquisaGlobal } from "./compendio/PesquisaGlobal";
 import { ListaCampanha } from "./compendio/ListaCampanha";
 import { useNotificacoes } from "./compendio/Notificacoes";
 import { useAbrirEmAba, OrigemAbaContext } from "./abrirEmAba";
-import { useConhecimento } from "./compendio/conhecimento";
+import { useConhecimento, type Conhecimento } from "./compendio/conhecimento";
 import { useAuth } from "./AuthContext";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -309,7 +312,7 @@ export function MonstroPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Tab
  const registro=knowledge.items.find(x=>x.systemId==='dnd5e-2014'&&x.category==='monster'&&x.definitionId===id&&x.registered!==false);
  // o cabeçalho usa o nome e a imagem que a campanha deu à criatura
  return <PaginaFichaTecnica definitionId={master?id:undefined} nome={registro?.title} retrato={registro?.imagePath?<ImagemRegistro entry={registro} tamanho={144} ampliar/>:undefined} memoria={`${active?.campaign.id}:${id}`} onOpenContent={onOpenContent}
-  terceira={{id:'bestiario',rotulo:'Bestiário',conteudo:<AbaBestiario definitionId={id} registro={registro} onOpenContent={onOpenContent}/>}}/>;
+  registro={registro} terceira={{id:'identidade',rotulo:'Identidade',conteudo:<AbaBestiario definitionId={id} registro={registro} onOpenContent={onOpenContent}/>}}/>;
 }
 
 /** Ficha de combate de um NPC: o mesmo modelo de criatura, com a identidade narrativa do próprio NPC. */
@@ -327,16 +330,31 @@ export function NpcFichaPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Ta
   terceira={{id:'identidade',rotulo:'Identidade',conteudo:<div className="ficha-embutida"><RegistroCompendioPagina id={id} onOpenContent={onOpenContent} semFicha/></div>}}/>;
 }
 
-function PaginaFichaTecnica({alcunha,definitionId,nome,retrato,memoria,terceira,carregando=false,semAcoes=false,onOpenContent,onEditarFicha,menu,sobre,inventario}:{alcunha?:string|null;onEditarFicha?:()=>void;menu?:ReactNode;sobre?:ReactNode;inventario?:ReactNode;definitionId?:string;nome?:string;retrato?:ReactNode;memoria:string;terceira:AbaExtra;carregando?:boolean;semAcoes?:boolean;onOpenContent:(s:TabSpec)=>void}){
+function PaginaFichaTecnica({alcunha,definitionId,nome,retrato,memoria,terceira,carregando=false,semAcoes=false,onOpenContent,onEditarFicha,menu,sobre,inventario,registro}:{registro?:Conhecimento;alcunha?:string|null;onEditarFicha?:()=>void;menu?:ReactNode;sobre?:ReactNode;inventario?:ReactNode;definitionId?:string;nome?:string;retrato?:ReactNode;memoria:string;terceira:AbaExtra;carregando?:boolean;semAcoes?:boolean;onOpenContent:(s:TabSpec)=>void}){
  const {active}=useCampaigns(),voltar=useContext(VoltarPaginaContext),definicoes=useDefinicoes(),previa=useModoJogador().ativa,consultar=useAbrirConsulta(onOpenContent);
  const [data,setData]=useState<{id:string;definicao?:Definicao;error?:string}>();
  useEffect(()=>{let alive=true;if(definitionId&&!definicoes.carregando)void carregarDefinicao('monster',definitionId,definicoes.lista).then(definicao=>{if(alive){setData({id:definitionId,definicao});if(definicao&&!nome)registrarTitulo(definitionId,definicao.nome);}},()=>{if(alive)setData({id:definitionId,error:'Não foi possível carregar a criatura.'});});return()=>{alive=false;};},[definitionId,definicoes.lista,definicoes.carregando]);
  if(active&&(active.role!=='mestre'||previa))return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent}/><Aviso t="A ficha técnica é exclusiva do mestre. Consulte o que seu grupo conhece em Bestiário."/></div>;
  const atual=data&&data.id===definitionId?data:undefined,efetiva=atual?.definicao?.kind==='monster'?atual.definicao:undefined;
  if(!efetiva)return <div className="content cd-page">{voltar&&<VoltarCompendio onOpenContent={onOpenContent} label="Voltar"/>}{atual?<Aviso erro t={atual.error??'Criatura não encontrada.'}/>:<p role="status">{carregando?'Carregando registro…':'Carregando criatura…'}</p>}</div>;
- return <><FichaMonstro key={memoria} alcunha={alcunha??undefined} onEditarFicha={onEditarFicha} inventario={inventario} monstro={efetiva.monstro} nome={nome} retrato={retrato} personalizado={!!efetiva.campanha} memoria={memoria} terceira={terceira}
-  acoes={semAcoes?menu:<AcoesDefinicao definicao={efetiva} onOpenContent={onOpenContent}/>}
-  onAbrirMagia={ref=>consultar({kind:'magia',ref})}/>{sobre}</>;
+ const ficha={alcunha:alcunha??undefined,inventario,monstro:efetiva.monstro,nome,retrato,personalizado:!!efetiva.campanha,memoria,terceira,onAbrirMagia:(ref:string)=>consultar({kind:'magia',ref})};
+ if(!semAcoes)return <FichaDoCatalogo key={memoria} efetiva={efetiva} registro={registro} ficha={ficha} onOpenContent={onOpenContent}/>;
+ return <><FichaMonstro key={memoria} {...ficha} onEditarFicha={onEditarFicha} acoes={menu}/>{sobre}</>;
+}
+
+/** Criatura do Bestiário: um só Editar (o editor por seções) e um só menu, iguais em todas as abas. */
+function FichaDoCatalogo({efetiva,registro,ficha,onOpenContent}:{efetiva:Definicao;registro?:Conhecimento;ficha:ComponentProps<typeof FichaMonstro>;onOpenContent:(s:TabSpec)=>void}){
+ const [secao,setSecao]=useState<SecaoDaCriatura>();
+ const catalogo=useAcoesDefinicao(efetiva,onOpenContent),daCampanha=useAcoesDoRegistro(onOpenContent);
+ const doRegistro=daCampanha.acoesDe({titulo:registro?.title??efetiva.nome,criatura:efetiva.id,entry:registro});
+ const editarRegistro=doRegistro.find(a=>a.rotulo==='Editar')?.acao;
+ const menu=[...doRegistro.filter(a=>a.rotulo!=='Editar'),...catalogo.acoes.filter(a=>a.rotulo!=='Editar nesta campanha')];
+ return <><AcoesDoRegistroContext.Provider value={{editar:catalogo.disponivel?()=>setSecao('identidade'):editarRegistro,menu,rotulo:'Mais ações da criatura'}}>
+   <FichaMonstro {...ficha} nota={catalogo.personalizado} onEditarFicha={catalogo.disponivel?aba=>setSecao(aba==='habilidades'||aba==='magias'?'habilidades':'estatisticas'):undefined}/>
+  </AcoesDoRegistroContext.Provider>
+  {daCampanha.falha&&<p role="alert" className="notice err">{daCampanha.falha}</p>}
+  {catalogo.janelas}{daCampanha.janelas}
+  {secao&&<EditorDeCriatura definicao={efetiva} registro={registro} inicial={secao} onFechar={()=>setSecao(undefined)}/>}</>;
 }
 
 /** Categorias são destinos do mesmo histórico, não páginas escondidas dentro do índice. */

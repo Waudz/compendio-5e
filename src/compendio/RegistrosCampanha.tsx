@@ -146,7 +146,10 @@ export function EditorConhecimento({
   category,
   onDone,
   inicial,
+  embutido = false,
 }: {
+  /** Dentro do editor de criatura: o mesmo formulário, sem janela própria. */
+  embutido?: boolean;
   inicial?: InicialDeDescoberta;
   entry: Conhecimento | null;
   category: CodexCategoria;
@@ -415,9 +418,9 @@ export function EditorConhecimento({
     {ofertasCadastro.lista === undefined && !ofertasCadastro.erro && <p className="muted">Carregando as opções do comércio…</p>}
     <button type="button" className="btn-secondary" onClick={() => onDone(registroParaComercio)}>Concluir cadastro</button>
   </Modal>;
-  const acoes = <RodapeFormulario ocupado={busy} podeSalvar={!!title.trim()} onSalvar={() => void save()} onCancelar={() => onDone()} onRemover={entry ? remover : undefined}/>;
-  return (
-    <Modal titulo={documento?(entry?"Editar documento":"Novo documento"):category==="npc"?(entry?"Editar NPC":"Novo NPC"):entry?"Editar registro":"Novo registro"} onFechar={()=>onDone()} ocupado={busy} largura={940} acoes={acoes}><section className="codex-editor cd-form" aria-label={documento?"Editar documento":"Editar conhecimento"}>
+  const acoes = <RodapeFormulario ocupado={busy} podeSalvar={!!title.trim()} onSalvar={() => void save()} onCancelar={() => onDone()} onRemover={entry && !embutido ? remover : undefined}/>;
+  const titulo = documento?(entry?"Editar documento":"Novo documento"):category==="npc"?(entry?"Editar NPC":"Novo NPC"):entry?"Editar registro":"Novo registro";
+  const forma = <section className="codex-editor cd-form" aria-label={documento?"Editar documento":"Editar conhecimento"}>
     {!entry && (category === "npc" || (category === "location" && capacidadesDoLocal(fields.type).comercio)) && comercioDisponivel &&
       <label className="check"><input type="checkbox" checked={comercioNoCadastro} onChange={e => setComercioNoCadastro(e.target.checked)}/> Configurar comércio depois de salvar</label>}
 
@@ -486,6 +489,7 @@ export function EditorConhecimento({
       </section>}
       <CampoRico label={documento ? "Anotações privadas do mestre" : "Observações privadas do mestre"} value={secret} maxLength={4000} onChange={setSecret} citaveis={citaveis} />
       {error && <Aviso erro t={error} />}
-    </section></Modal>
-  );
+    </section>;
+  if (embutido) return <>{forma}{acoes}</>;
+  return <Modal titulo={titulo} onFechar={()=>onDone()} ocupado={busy} largura={940} acoes={acoes}>{forma}</Modal>;
 }

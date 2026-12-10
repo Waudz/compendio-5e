@@ -1,6 +1,14 @@
 // Ficha completa de uma criatura em jogo: o MESMO componente do Bestiário, com os dados reais da instância (PV, iniciativa, condições,
 // CA e PV máximos ajustados) e, como abas da própria ficha, o Tesouro e as Notas. Não há janela intermediária.
 import { useEffect, useState, type ReactNode } from "react";
+import { useCampaigns } from "./CampaignsContext";
+import { useAbrirEmAba } from "./abrirEmAba";
+import { AbaBestiario } from "./compendio/AbaBestiario";
+import { useConhecimento } from "./compendio/conhecimento";
+import { monstroSpec } from "./compendio/navegacao";
+import { useModoJogador } from "./modoJogador";
+import { AcoesDoRegistroContext } from "./ficha/acoesDoRegistro";
+import { ExternalLink, PanelRight } from "lucide-react";
 import { carregarDefinicao, useDefinicoes, type Definicao } from "./compendio/definicoes";
 import { FichaMonstro } from "./compendio/FichaMonstro";
 import { AbasExtrasContext, type AbaExtra } from "./ficha/abasExtras";
@@ -15,7 +23,11 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
   monstroId: string; nome: string; instancia: Instancia; onFechar: () => void; onEditar?: () => void; /** Grava as notas da criatura (o mestre edita na aba Notas). */ onNotas?: (texto: string) => void;
   /** Conteúdo da aba Tesouro (o mesmo do tesouro da criatura). */ tesouro?: ReactNode; /** Abre direto na aba Tesouro (a ação usada foi o tesouro); nas demais, abre na Ficha. */ abrirNoTesouro?: boolean;
 }) {
-  const definicoes = useDefinicoes();
+  const definicoes = useDefinicoes(), { active } = useCampaigns(), previa = useModoJogador().ativa, abas = useAbrirEmAba(), { items } = useConhecimento();
+  const mestre = active?.role === "mestre" && !previa;
+  const registro = items.find(x => x.category === "monster" && x.definitionId === monstroId && x.registered !== false);
+  const abrir = (como: (s: ReturnType<typeof monstroSpec>) => void) => { como(monstroSpec(monstroId)); onFechar(); };
+  const menu = abas.disponivel && mestre ? [{ rotulo: "Abrir no Bestiário", icone: ExternalLink, acao: () => abrir(abas.navegar) }, { rotulo: "Abrir no outro grupo", icone: PanelRight, acao: () => abrir(abas.aoLado) }] : [];
   const [dados, setDados] = useState<{ definicao?: Definicao; erro?: string }>();
   useEffect(() => {
     if (definicoes.carregando) return;
@@ -30,11 +42,12 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
   const monstro = base && { ...base, ...(max ? { pv: max } : {}), ...(instancia.ca !== undefined ? { ca: instancia.ca } : {}) };
   const extras: AbaExtra[] = [...(tesouro ? [{ id: "tesouro", rotulo: "Tesouro", conteudo: <div className="ficha-pilha">{tesouro}</div> }] : []),
     ...(instancia.notas || onNotas ? [{ id: "notas", rotulo: "Notas", conteudo: <div className="ficha-pilha"><NotasDaCriatura texto={instancia.notas ?? ""} onSalvar={onNotas}/></div> }] : [])];
-  return <Modal titulo="Ficha de criatura" rotulo={`Ficha de ${nome}`} onFechar={onFechar} largura={1040} sistema="sistema-dnd" acoes={rodape} alturaFixa>
-    {monstro ? <AbasExtrasContext.Provider value={extras}>
+  return <Modal titulo={nome} rotulo={`Ficha de ${nome}`} onFechar={onFechar} largura={1040} sistema="sistema-dnd" acoes={rodape} alturaFixa>
+    {monstro ? <AbasExtrasContext.Provider value={extras}><AcoesDoRegistroContext.Provider value={{ menu, rotulo: "Mais ações da criatura", semRetrato: true }}>
       <FichaMonstro monstro={monstro} nome={nome} personalizado memoria={`instancia:${monstroId}:${abrirNoTesouro ? "t" : "f"}`} abaInicial={abrirNoTesouro && tesouro ? "tesouro" : undefined}
         instancia={{ pv: instancia.pv ?? max, temp: instancia.temp, iniciativa: instancia.iniciativa, condicoes: instancia.condicoes, situacao: instancia.situacao }}
-        acoes={onEditar ? <button type="button" className="ficha-botao" onClick={onEditar}>Editar criatura</button> : undefined}/>
-    </AbasExtrasContext.Provider> : <p role="status">{dados?.erro ?? (dados ? "Criatura-base não encontrada." : "Carregando ficha…")}</p>}
+        onEditarFicha={onEditar ? () => onEditar() : undefined}
+        terceira={mestre ? { id: "identidade", rotulo: "Identidade", conteudo: <AbaBestiario definitionId={monstroId} registro={registro} onOpenContent={s => abrir(() => abas.navegar(s))}/> } : undefined}/>
+    </AcoesDoRegistroContext.Provider></AbasExtrasContext.Provider> : <p role="status">{dados?.erro ?? (dados ? "Criatura-base não encontrada." : "Carregando ficha…")}</p>}
   </Modal>;
 }

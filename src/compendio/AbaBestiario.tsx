@@ -1,4 +1,4 @@
-/** Aba Bestiário da ficha de criatura (só o mestre chega aqui): a narrativa da campanha, o que os jogadores sabem e, sem
+/** Aba Identidade da ficha de criatura (só o mestre chega aqui): a narrativa da campanha, o que os jogadores sabem e, sem
  *  página própria, os dados de apoio do catálogo. O catálogo não traz descrição narrativa: nada é inventado nem copiado das regras. */
 import type { TabSpec } from '../workspace';
 import { rotuloAmbiente } from '../catalogue/sistemas/dnd5e-2014/rotulos';
@@ -23,10 +23,9 @@ export function AbaBestiario({ definitionId, registro, onOpenContent }: { defini
     {!registro && monstro && <FonteDoMonstro monstro={monstro} personalizado={definicao?.kind === 'monster' && !!definicao.campanha}/>}
   </>;
   // a janela fica fora das duas formas da aba: criar o registro troca uma pela outra sem fechá-la
-  return <>{registro ? <div className="ficha-embutida"><RegistroCompendioPagina id={registro.id} onOpenContent={onOpenContent} semFicha complemento={apoio}/></div> : <section className="ficha-bloco aba-bestiario" aria-label="Bestiário">
+  return <>{registro ? <div className="ficha-embutida"><RegistroCompendioPagina id={registro.id} onOpenContent={onOpenContent} semFicha complemento={apoio}/></div> : <section className="ficha-bloco aba-bestiario" aria-label="Identidade">
     <p className="cd-nivel"><span>Conhecimento dos jogadores: Desconhecido</span>
       <button type="button" className="btn-link" disabled={!acoes.length} onClick={() => executar('Gerenciar conhecimento')}>Gerenciar conhecimento</button></p>
-    <div className="row"><button type="button" className="btn-secondary" disabled={!acoes.length} onClick={() => executar('Editar')}>Escrever descrição e rumor</button></div>
     {apoio}
   </section>}
   {falha && <p role="alert" className="notice err">{falha}</p>}

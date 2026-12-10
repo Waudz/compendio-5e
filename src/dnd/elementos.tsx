@@ -19,9 +19,9 @@ export function Indicador({ rotulo, valor, tipo, extra, classe = "" }: { rotulo:
   return <div className={("ficha-numero dnd-indicador " + classe).trim()}><span className="dnd-indicador-rotulo"><Icone size={13} aria-hidden="true"/><span>{rotulo}</span></span><strong>{valor}</strong>{extra}</div>;
 }
 
-export function IndicadorPV({ atual, maximo, temporarios, morto = false }: { atual: number; maximo: number; temporarios: number; morto?: boolean }) {
+export function IndicadorPV({ atual, maximo, temporarios, morto = false, detalhe }: { atual: number; maximo: number; temporarios: number; morto?: boolean; /** Informação própria da entidade (ex.: dados de vida). */ detalhe?: ReactNode }) {
   return <Indicador tipo="pv" rotulo="PV" classe={"dnd-pv" + (atual === 0 || morto ? " caido" : atual <= maximo / 4 ? " baixo" : "")} valor={<span data-testid="ficha-pv">{atual} / {maximo}</span>}
-    extra={<BarraDeVida atual={atual} maximo={maximo} morto={morto} texto={temporarios > 0 ? <small className="ficha-pv-temp" data-testid="ficha-pv-temp">+{temporarios} temporários</small> : <span aria-hidden="true">{" "}</span>}/>}/>;
+    extra={<BarraDeVida atual={atual} maximo={maximo} morto={morto} texto={temporarios > 0 ? <small className="ficha-pv-temp" data-testid="ficha-pv-temp">+{temporarios} temporários</small> : detalhe ?? <span aria-hidden="true">{" "}</span>}/>}/>;
 }
 
 /** Cartão de atributo: nome, valor em destaque e modificador. Usado na ficha, na criação, na edição e na subida de nível (`controles`

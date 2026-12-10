@@ -56,7 +56,9 @@ export function comCategoria(item: SrdItem, categoria: SrdItem['categoria']): Sr
   return novo;
 }
 
-export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, onGravar }: {
+export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, onGravar, embutido }: {
+  /** Dentro do editor de criatura: sem janela própria, mostrando só a seção escolhida (o rascunho é um só). */
+  embutido?: 'estatisticas' | 'habilidades' | 'oculto';
   inicial: Definicao; titulo: string; baseId?: string; onFechar: () => void; onSalvo: (id: string, registro: string | undefined, pronta: Definicao) => void;
   /** Gravação própria de quem chama (ex.: ficha exclusiva de um NPC), em vez de salvar a definição no catálogo da campanha. */
   onGravar?: (pronta: Definicao) => Promise<void>;
@@ -103,9 +105,11 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
     </div>)}
     <button type="button" className="btn-link" onClick={() => m({ [chave]: [...monstro![chave], { n: '', en: 'Custom', t: '', tr: true, ...(chave === 'acoes' ? { grupo: 'ACTION' as const } : {}) }] })}><Plus size={14}/> Adicionar</button>
   </fieldset>;
-  return <Modal titulo={titulo} onFechar={onFechar} ocupado={busy} largura={640}><section className="codex-editor cd-form" aria-label="Editar definição">
+  const secao = (parte: 'estatisticas' | 'habilidades') => ({ display: embutido && embutido !== parte ? 'none' : 'contents' });
+  const forma = <section className="codex-editor cd-form" aria-label="Editar definição" hidden={embutido === 'oculto'}>
     <p className="muted">Vale somente para esta campanha. O catálogo original não é alterado.</p>
     {monstro && <>
+      <div style={secao('estatisticas')}>
       {texto('Nome', monstro.nome, v => m({ nome: v }))}
       <div className="cd-grade-campos">
         <label>Tipo<select value={monstro.tipo} onChange={e => m({ tipo: e.target.value as Monstro['tipo'] })}>{tiposDeCriatura.map(t => <option key={t} value={t}>{rotuloTipoCriatura(t)}</option>)}</select></label>
@@ -133,8 +137,11 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
       </div></fieldset>
       {DEFESAS.map(([k, r]) => <div key={k}>{texto(r, monstro.defesas[k], v => m({ defesas: { ...monstro.defesas, [k]: v } }), 500)}</div>)}
       {texto('Idiomas', monstro.idiomas, v => m({ idiomas: v }), 300)}
+      </div>
+      <div style={secao('habilidades')}>
       {lista('Características', 'tracos')}
       {lista('Ações', 'acoes')}
+      </div>
     </>}
     {item && <>
       {texto('Nome', item.nome, v => i({ nome: v }))}
@@ -154,22 +161,34 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
       <label className="cd-check"><input type="checkbox" checked={!!item.sintonia} onChange={e => i({ sintonia: e.target.checked || undefined })}/> Requer sintonização</label>
       <label>Descrição e efeitos (cargas, conteúdo de carta ou livro…)<textarea value={descricao} maxLength={5000} onChange={e => setDescricao(e.target.value)}/></label>
     </>}
-    {criando && !onGravar && <label className="cd-check"><input type="checkbox" checked={registrar} onChange={e => setRegistrar(e.target.checked)}/> {inicial.kind === 'item' ? 'Registrar como descoberta' : 'Registrar na campanha'}</label>}
+    {criando && !onGravar && !embutido && <label className="cd-check"><input type="checkbox" checked={registrar} onChange={e => setRegistrar(e.target.checked)}/> {inicial.kind === 'item' ? 'Registrar como descoberta' : 'Registrar na campanha'}</label>}
     {error && <Aviso erro t={error}/>}
     <div className="row">
       <button className="btn-primary" disabled={busy || !(monstro ?? item)!.nome.trim()} onClick={() => void salvar()}>{busy ? 'Salvando…' : 'Salvar'}</button>
       <button className="btn-secondary" disabled={busy} onClick={onFechar}>Cancelar</button>
     </div>
-  </section></Modal>;
+  </section>;
+  return embutido ? forma : <Modal titulo={titulo} onFechar={onFechar} ocupado={busy} largura={640}>{forma}</Modal>;
 }
 
 const especificacao = (kind: TipoDefinicao, id: string, nome?: string): TabSpec => kind === 'item' ? { kind: 'item', ref: id, title: nome } : monstroSpec(id, nome);
 
 /** Ações do mestre numa página de item ou monstro: editar na campanha, duplicar, restaurar o padrão ou excluir a criação. */
 export function AcoesDefinicao({ definicao, onOpenContent }: { definicao: Definicao; onOpenContent: (s: TabSpec) => void }) {
+  const { acoes, janelas, personalizado, disponivel } = useAcoesDefinicao(definicao, onOpenContent);
+  if (!disponivel) return null;
+  return <div className="cd-definition-actions">
+    {personalizado && <p className="muted">{personalizado}</p>}
+    <MenuDeAcoes rotulo="Ações do catálogo" acoes={acoes}/>
+    {janelas}
+  </div>;
+}
+
+/** As ações do catálogo (editar, duplicar, restaurar) para quem monta o próprio menu, como o cabeçalho da ficha. */
+export function useAcoesDefinicao(definicao: Definicao | undefined, onOpenContent: (s: TabSpec) => void) {
   const api = useCodexApi(), { active } = useCampaigns();
   const [editor, setEditor] = useState<{ inicial: Definicao; titulo: string; baseId?: string }>(), [busy, setBusy] = useState(false), [error, setError] = useState('');
-  if (active?.role !== 'mestre' || !api?.saveDefinition) return null;
+  if (!definicao || active?.role !== 'mestre' || !api?.saveDefinition) return { acoes: [] as AcaoDeMenu[], janelas: null, personalizado: undefined, disponivel: false };
   const { id, kind, campanha } = definicao, criacao = ehCriacao(id);
   const duplicar = () => {
     const novo = novoIdPersonalizado(), nome = `${definicao.nome} (cópia)`.slice(0, 120);
@@ -190,19 +209,19 @@ export function AcoesDefinicao({ definicao, onOpenContent }: { definicao: Defini
     } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível concluir.'); }
     finally { setBusy(false); }
   };
-  return <div className="cd-definition-actions">
-    {campanha && <p className="muted">{criacao ? 'Criação desta campanha.' : 'Personalizado nesta campanha.'}</p>}
-    <MenuDeAcoes rotulo="Ações do catálogo" acoes={[
-      {rotulo:'Editar nesta campanha',icone:Pencil,desabilitada:busy,acao:()=>setEditor({inicial:definicao,titulo:'Editar nesta campanha'})},
-      {rotulo:'Duplicar',icone:Copy,desabilitada:busy,acao:duplicar},
-      ...(campanha?[{rotulo:criacao?'Excluir criação':'Restaurar padrão',icone:criacao?Trash2:RotateCcw,perigo:criacao,desabilitada:busy,acao:()=>void remover()}] as AcaoDeMenu[]:[])
-    ]}/>
+  const acoes: AcaoDeMenu[] = [
+    {rotulo:'Editar nesta campanha',icone:Pencil,desabilitada:busy,acao:()=>setEditor({inicial:definicao,titulo:'Editar nesta campanha'})},
+    {rotulo:'Duplicar',icone:Copy,desabilitada:busy,acao:duplicar},
+    ...(campanha?[{rotulo:criacao?'Excluir criação':'Restaurar padrão',icone:criacao?Trash2:RotateCcw,perigo:criacao,desabilitada:busy,acao:()=>void remover()}] as AcaoDeMenu[]:[])
+  ];
+  const janelas = <>
     {error && <Aviso erro t={error}/>}
     {editor && <EditorDefinicao {...editor} onFechar={() => setEditor(undefined)} onSalvo={(novo, registro) => {
       setEditor(undefined);
       if (registro) onOpenContent(registroSpec(registro)); else if (novo !== id) onOpenContent(especificacao(kind, novo));
     }}/>}
-  </div>;
+  </>;
+  return { acoes, janelas, disponivel: true, personalizado: campanha ? criacao ? 'Criação desta campanha.' : 'Personalizado nesta campanha.' : undefined };
 }
 
 export function CriarDefinicao({ kind, onOpenContent }: { kind: TipoDefinicao; onOpenContent: (s: TabSpec) => void }) {
