@@ -54,7 +54,7 @@ export function useChromeHidden(enabled: boolean): boolean {
     const show = () => mudar(false);
     document.addEventListener("scroll", onScroll, { capture: true, passive: true }); // scroll não borbulha: captura pega os contêineres internos
     // troca por gesto mantém as barras como estavam; a rolagem restaurada da nova tela decide depois (no topo, aparecem)
-    const novaTela = (e: Event) => { state = new WeakMap(); if (!(e as CustomEvent<{ porGesto?: boolean }>).detail?.porGesto) setHidden(false); };
+    const novaTela = (e: Event) => { state = new WeakMap(); if (!(e as CustomEvent<{ porGesto?: boolean }>).detail?.porGesto) mudar(false); };
     window.addEventListener(EVENTO_TELA, novaTela);
     document.addEventListener("focusin", show); // foco por teclado/toque em controle traz tudo de volta
     return () => { window.removeEventListener(EVENTO_TELA, novaTela); document.removeEventListener("scroll", onScroll, true); document.removeEventListener("focusin", show); };
