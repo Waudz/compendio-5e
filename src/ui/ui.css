@@ -15,7 +15,7 @@
 
 .menu-acoes { position: relative; display: inline-flex; }
 .menu-acoes-gatilho { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 0; }
-.menu-acoes-lista { position: absolute; top: calc(100% + 4px); right: 0; z-index: 40; min-width: 180px; display: flex; flex-direction: column; gap: 2px; padding: 5px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px #0006; }
+.menu-acoes-lista { position: fixed; z-index: 1000; min-width: 180px; display: flex; flex-direction: column; gap: 2px; padding: 5px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px #0006; }
 .menu-acoes-lista button { display: flex; align-items: center; gap: 8px; background: none; border: 0; border-radius: 5px; color: var(--text); font: inherit; font-size: 13px; text-align: left; padding: 8px 9px; white-space: nowrap; width: 100%; margin: 0; }
 .menu-acoes-lista button:hover:not(:disabled), .menu-acoes-lista button:focus-visible { background: var(--hover); }
 .menu-acoes-lista button:disabled { color: var(--muted); cursor: default; }
@@ -170,3 +170,13 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 @keyframes esq-brilho { from { background-position: 150% 0; } to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .esq-imagem, .esq-barra { animation: none; } }
 .home-cover-wrap[data-carregando] .home-cover { background: linear-gradient(90deg, var(--panel) 25%, var(--hover) 50%, var(--panel) 75%); background-size: 300% 100%; animation: esq-brilho 1.4s linear infinite; }
+
+/* o que os jogadores veem */
+.selo-ver { display: inline-flex; align-items: center; gap: 4px; width: fit-content; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.selo-ver.sim { border-color: var(--accent); color: var(--text); }
+.selo-ver.sim svg { color: var(--accent); }
+.selo-ver.nao { color: var(--text-2); border-style: dashed; }
+.cd-liberacao { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.cd-liberacao .btn-secondary { margin-left: auto; }
+.cd-editor-saber { display: grid; gap: 6px; justify-items: start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.cd-editor-saber p { margin: 0; }

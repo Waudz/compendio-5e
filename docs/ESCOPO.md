@@ -598,3 +598,4 @@ Substitui o que valia antes sobre barras fixas nas fichas e gesto próprio das f
 - Chega-se a ela pelo botão "Gerenciar" no Início, pelo "Gerenciar" de cada campanha na lista de Campanhas (só mestre) e por "Convidar ou remover jogadores" sob os participantes.
 - Remover participante pede confirmação e relê a lista.
 - Nome exibido do aplicativo: **Compêndio** (sem "5e"), na página, no menu, na entrada, no "Sobre" e no app instalado. Endereço, repositório e identificadores técnicos não mudam. Quem já instalou pode precisar reinstalar para o nome do ícone atualizar.
+- Menu de reticências desenhado fora do cartão (abria fora da tela nas listas). O mestre vê em cada linha o selo do que os jogadores enxergam; o documento tem botão de liberar à vista; "Editar registro" tem "Escolher o que os jogadores veem (salva antes)".

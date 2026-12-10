@@ -1,3 +1,5 @@
+import { nivelDe, rotuloDoNivel } from "./niveis";
+import { JanelaDeConhecimento } from "./GerenciarConhecimento";
 import { RodapeFormulario } from "../ui/RodapeFormulario";
 import { confirmarApp } from "../ui/ConfirmarGlobal";
 import { ExibicaoDoNome } from "../ui/ExibicaoDoNome";
@@ -5,7 +7,7 @@ import { capacidadesDoLocal } from "./campos";
 import { ComerciosPorOferta, useOfertasDoRegistro } from "../npc/ComerciosPorOferta";
 import { ComboboxRegistro } from "../ui/ComboboxRegistro";
 import { SeletorRetrato } from "../ui/SeletorRetrato";
-import { Flag, Image as ImageIcon, MapPin, UserRound } from "lucide-react";
+import { Eye, Flag, Image as ImageIcon, MapPin, UserRound } from "lucide-react";
 import {VITALIDADES,avisarVida,useBancoDeNpcs,type EstadoVitalidade} from "../npc/estado";
 import {novaOperacao} from "../vitais/vitais";
 import { Modal } from "../ui/Modal";
@@ -163,6 +165,9 @@ export function EditorConhecimento({
   const definition = semDefinicoes ? undefined : carregada;
   const [comercioNoCadastro, setComercioNoCadastro] = useState(false);
   const [registroParaComercio, setRegistroParaComercio] = useState("");
+  // "salvar e escolher o que os jogadores veem": a janela de conhecimento abre depois de salvar, sem disputar a versão do registro
+  const verDepois = useRef(false);
+  const [registroParaSaber, setRegistroParaSaber] = useState("");
   const ofertasCadastro = useOfertasDoRegistro(registroParaComercio);
   const [comercioDisponivel, setComercioDisponivel] = useState(false);
   const campanha = active?.campaign.id, apiComercial = api?.comercioPorOfertas;
@@ -304,7 +309,7 @@ export function EditorConhecimento({
       } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
       releaseGuard();
       avisarConhecimento();avisarVida();
-      if (comercioNoCadastro && id && (category === "npc" || capacidadesDoLocal(fields.type).comercio)) setRegistroParaComercio(id); else onDone(id??undefined);
+      if (comercioNoCadastro && id && (category === "npc" || capacidadesDoLocal(fields.type).comercio)) setRegistroParaComercio(id); else if (verDepois.current && id) setRegistroParaSaber(id); else onDone(id??undefined);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível salvar.");
     } finally {
@@ -344,7 +349,7 @@ export function EditorConhecimento({
     id = await api.salvarDescoberta(active.campaign.id, id, version, { ...data, imagePath }, final);
     // vínculos antigos continuam preservados; só saem os que o mestre removeu aqui
     for (const link of removidos) await api.unlink(active.campaign.id, link);
-    releaseGuard(); avisarConhecimento(); avisarRegistros(); if (comercioNoCadastro && id && (category === "npc" || capacidadesDoLocal(fields.type).comercio)) setRegistroParaComercio(id); else onDone(id);
+    releaseGuard(); avisarConhecimento(); avisarRegistros(); if (comercioNoCadastro && id && (category === "npc" || capacidadesDoLocal(fields.type).comercio)) setRegistroParaComercio(id); else if (verDepois.current && id) setRegistroParaSaber(id); else onDone(id);
   };
   const campoDeAutoria = (papel: Papel) => {
     const opcoes = dados.rows.filter((r) => r.id !== entry?.id && (r.category === "npc" || r.category === "character")).map((r) => ({ id: r.id, title: r.title }));
@@ -490,8 +495,13 @@ export function EditorConhecimento({
             setAdicionados(xs=>[...xs,{source,target,relation,linha:{id:'draft:'+crypto.randomUUID(),targetId:chosen.id,title:chosen.title,category:(chosen.category==='catalog-item'?'item':chosen.category) as CodexLink['category'],kind:relation.kind,relation:source===idDaPagina?relation.label:relation.inverse,outgoing:source===idDaPagina,revealed:relation.revealed}}]);}} />}
       </section>}
       <CampoRico label={documento ? "Anotações privadas do mestre" : "Observações privadas do mestre"} value={secret} maxLength={4000} onChange={setSecret} citaveis={citaveis} />
+      {!documento && <div className="cd-editor-saber"><strong>O que os jogadores veem</strong>
+        <p className="muted">{entry ? `Hoje: ${rotuloDoNivel(nivelDe(entry), entry.category)}.` : "Um registro novo fica oculto dos jogadores até você liberar."} Escolha o nível e confira a prévia do jogador.</p>
+        <button type="button" className="btn-secondary" disabled={busy || !title.trim()} onClick={() => { verDepois.current = true; void save().finally(() => { verDepois.current = false; }); }}><Eye size={14} aria-hidden="true"/> Escolher o que os jogadores veem (salva antes)</button></div>}
+      {documento && entry && <p className="muted">{entry.visible ? "Documento liberado: os jogadores veem." : "Documento não liberado: só você vê. Use Liberar documento na página dele."}</p>}
       {error && <Aviso erro t={error} />}
     </section>;
+  if (registroParaSaber) return <JanelaDeConhecimento id={registroParaSaber} onFechar={() => onDone(registroParaSaber)}/>;
   if (embutido) return <>{forma}{acoes}</>;
   return <Modal titulo={titulo} onFechar={()=>onDone()} ocupado={busy} largura={940} acoes={acoes}>{forma}</Modal>;
 }

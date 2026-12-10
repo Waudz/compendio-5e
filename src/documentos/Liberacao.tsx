@@ -15,4 +15,11 @@ export function acaoDeLiberacao(api: CodexApi | null | undefined, campanha: stri
   } }];
 }
 
-export const EstadoDaLiberacao = ({ liberado }: { liberado: boolean }) => <p className="cd-nivel"><span>{liberado ? 'Liberado' : 'Não liberado'}</span></p>;
+/** Selo de "os jogadores veem ou não": mesmo desenho na lista e na página. */
+export const SeloDeVisibilidade = ({ visivel, texto }: { visivel: boolean; texto: string }) => <span className={'selo-ver ' + (visivel ? 'sim' : 'nao')}>
+  {visivel ? <Eye size={12} aria-hidden="true"/> : <EyeOff size={12} aria-hidden="true"/>} <span>{texto}</span></span>;
+
+export const EstadoDaLiberacao = ({ liberado, acao }: { liberado: boolean; acao?: AcaoDeMenu }) => <p className="cd-nivel cd-liberacao">
+  <SeloDeVisibilidade visivel={liberado} texto={liberado ? 'Liberado' : 'Não liberado'}/>
+  <small className="muted">{liberado ? 'Os jogadores veem este documento.' : 'Só você vê este documento.'}</small>
+  {acao && <button type="button" className="btn-secondary" onClick={acao.acao}><acao.icone size={14} aria-hidden="true"/> {acao.rotulo}</button>}</p>;

@@ -1,3 +1,5 @@
+import {nivelDe,rotuloDoNivel} from './niveis';
+import {ehRegistroDeDocumento} from './tiposDescoberta';
 import {compararPersonagens} from '../ordemPersonagens';
 import { confirmarApp } from "../ui/ConfirmarGlobal";
 import {OrigemAbaContext} from '../abrirEmAba';
@@ -58,6 +60,8 @@ function Lista({category,onBack,onOpenContent,abrirLocal,abrirRegistro,complemen
  // a posse vem dos inventários e é consultada só para os objetos mostrados
  const posses=usePosses(descobertas?shown.slice(0,limit).filter(r=>r.entry&&temPosse(r.entry)).map(r=>r.id):[]);
  const visiveis=shown.slice(0,limit).map(r=>posses[r.id]?.length?{...r,subtitle:`${r.subtitle} · Em posse de ${posses[r.id].join(', ')}`}:complemento?.(r.id)?{...r,subtitle:[r.subtitle,complemento(r.id)].filter(Boolean).join(' · ')}:r);
+ // o mestre vê em cada linha se os jogadores enxergam aquilo
+ const comSelo=mestre?visiveis.map(r=>!r.entry||r.entry.registered===false||r.category==='character'?r:{...r,selo:ehRegistroDeDocumento(r.entry)?{visivel:!!r.entry.visible,texto:r.entry.visible?'Liberado':'Não liberado'}:{visivel:!!r.entry.visible,texto:r.entry.visible?`Jogadores: ${rotuloDoNivel(nivelDe(r.entry),r.entry.category)}`:'Oculto dos jogadores'}}):visiveis;
  const selecaoDe=useSelecao(`${user?.id}:${active?.campaign.id}:${category}`),selecao=selecaoDe(descobertas&&mestre?visiveis.filter(r=>r.entry).map(r=>r.id):[]);
  const excluirMarcadas=async()=>{
   const alvo=visiveis.filter(r=>selecao.marcado(r.id)&&r.entry);
@@ -72,7 +76,7 @@ function Lista({category,onBack,onOpenContent,abrirLocal,abrirRegistro,complemen
   :<p className="muted">{mestre?`Nenhum registro nesta categoria na campanha ${active!.campaign.name}.`:'Nada desta categoria foi revelado a você ainda.'}</p>)}
  {shown.length>0&&<p role="status" className="muted">{shown.length} {shown.length===1?'resultado':'resultados'}{shown.length>limit?` (mostrando ${limit})`:""}</p>}
  {(falha||aviso)&&<Aviso erro t={falha||aviso}/>}
- <><CartoesCategoria extrasDe={r=>acoesDe({titulo:r.title,entry:r.entry})} rows={visiveis} marcacao={selecao.ativa?{pode:r=>!!r.entry,marcado:r=>selecao.marcado(r.id),alternar:r=>selecao.alternar(r.id)}:undefined} view={view} onOpen={abrirLocal?s=>abrirLocal(s.ref):abrirRegistro??consultar} onFicha={onOpenContent} listLabel="Resultados do Compêndio"/>{shown.length>limit&&<button className="btn-secondary" onClick={()=>setLimit(v=>v+60)}>Mostrar mais</button>}</>
+ <><CartoesCategoria extrasDe={r=>acoesDe({titulo:r.title,entry:r.entry})} rows={comSelo} marcacao={selecao.ativa?{pode:r=>!!r.entry,marcado:r=>selecao.marcado(r.id),alternar:r=>selecao.alternar(r.id)}:undefined} view={view} onOpen={abrirLocal?s=>abrirLocal(s.ref):abrirRegistro??consultar} onFicha={onOpenContent} listLabel="Resultados do Compêndio"/>{shown.length>limit&&<button className="btn-secondary" onClick={()=>setLimit(v=>v+60)}>Mostrar mais</button>}</>
  {create&&<EditorConhecimento category={categories[category]} entry={null} onDone={id=>{setCreate(false);data.refresh();if(id)onOpenContent(registroSpec(id));}}/>}
  {janelas}
  </div>;
