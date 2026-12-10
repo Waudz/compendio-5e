@@ -60,6 +60,8 @@ export function fichasDemo(uid: string, campaignId: string, registros: { ler: ()
     curarComMaos: (id, alvo, p, m, op) => chamar(a => a.curarComMaos!(id, alvo, p, m, op)),
     usarConsumivelEm: (id, i, c, alvo, op) => chamar(a => a.usarConsumivelEm!(id, i, c, alvo, op)),
     transferirItem: (o, d, i, q, op) => chamar(a => a.transferirItem(o, d, i, q, op)),
+    moedasTransferiveis: async () => true,
+    transferirMoedas: (o, d, m, q, op) => chamar(a => a.transferirMoedas!(o, d, m, q, op)),
     assinar: (_f, aoMudar) => {
       const outraAba = (e: StorageEvent) => { if (e.key === CHAVE) aoMudar(); };
       ouvintes.add(aoMudar); window.addEventListener("storage", outraAba);

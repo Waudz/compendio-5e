@@ -143,6 +143,21 @@ export function fichasEmMemoria(uid: string, banco: BancoFichas): FichasApi & { 
       }
       return { ok: true, data: itemDe(o) };
     },
+    moedasTransferiveis: async () => true,
+    transferirMoedas: async (origem, destino, moeda, quantidade, operacao) => {
+      if (banco.rede.caida) return semRede;
+      const o = acessivel(origem); if (!o) return { ok: false, error: ERRO_SEM_FICHA };
+      if (!o.operacoes?.includes(operacao)) {
+        const t = banco.fichas.find(x => x.id === destino && x.campaignId === o.campaignId && x.id !== origem && (!x.npc || mestre(o.campaignId)));
+        if (!t) return { ok: false, error: "O destinatário não é um personagem desta campanha. Nada foi alterado." };
+        const saldo = o.draft.currency?.[moeda] ?? 0;
+        if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > saldo) return { ok: false, error: "Moedas insuficientes. Nada foi alterado." };
+        const vazia = { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 };
+        marcar(t, { ...t.draft, currency: { ...vazia, ...t.draft.currency, [moeda]: (t.draft.currency?.[moeda] ?? 0) + quantidade } }, operacao, false);
+        marcar(o, { ...o.draft, currency: { ...vazia, ...o.draft.currency, [moeda]: saldo - quantidade } }, operacao, false); avisar();
+      }
+      return { ok: true, data: itemDe(o) };
+    },
     assinar: (_filtro, aoMudar) => { ouvintes.add(aoMudar); return () => { ouvintes.delete(aoMudar); }; },
     ciclo: cicloEmMemoria(uid, banco, avisar),
     listar: async cid => banco.rede.caida ? semRede : { ok: true, data: banco.fichas.filter(f => f.campaignId === cid && le(f)).map(f => ({ ...(f.npc ? { npc: true } : {}), id: f.id, ownerId: f.ownerId, nome: f.draft.name.trim() || "Sem nome", ...extrasDaFicha(f.draft), classId: f.draft.classId, nivel: f.draft.level, revision: f.revision, updatedAt: f.updatedAt })) },

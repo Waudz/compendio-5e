@@ -1,3 +1,4 @@
+import type { ChaveMoeda } from "./moedas/moedas";
 // Fichas PRIVADAS dos personagens guiados no Supabase (tabela `character_sheets`) + identidade pública na linha `notes` do personagem.
 // Exige a migração `supabase/migrations/0008_character_sheets_persistencia.sql` (registrada no remoto em 21/11/2026; consulta de metadados em 22/11): sem ela as funções não existem e a
 // interface mostra a mensagem de "atualização do banco necessária" (ERRO_SCHEMA), sem perder o que foi digitado.
@@ -50,6 +51,9 @@ export type FichasApi = {
   sintonizar?: (id: string, instancia: string, ativa: boolean, operacao: string) => Promise<Res<ResultadoItem>>;
   /** Move unidades para outro personagem guiado da mesma campanha, de forma atômica. Devolve a ficha de ORIGEM. */
   transferirItem: (origem: string, destino: string, instancia: string, quantidade: number, operacao: string) => Promise<Res<ResultadoItem>>;
+  /** Migração 0048: sem ela a janela de moedas continua desativada. */
+  moedasTransferiveis?: () => Promise<boolean>;
+  transferirMoedas?: (origem: string, destino: string, moeda: ChaveMoeda, quantidade: number, operacao: string) => Promise<Res<ResultadoItem>>;
   /** Tempo real: chama `aoMudar` quando uma ficha legível muda. Devolve a função que cancela. */
   assinar: (filtro: FiltroAssinatura, aoMudar: () => void) => () => void;
 };
@@ -191,6 +195,8 @@ export function createFichasApi(client: SupabaseClient): FichasApi {
     identificarItem: (id, instancia, operacao) => funcao("codex_identify_instance", { p_character_id: id, p_instancia: instancia, p_operacao: operacao }, resultadoItem),
     sintonizar: (id, instancia, ativa, operacao) => funcao("codex_attune", { p_character_id: id, p_instancia: instancia, p_ativa: ativa, p_operacao: operacao }, resultadoItem),
     transferirItem: (origem, destino, instancia, quantidade, operacao) => funcao("transferir_item", { p_origem: origem, p_destino: destino, p_instancia: instancia, p_quantidade: quantidade, p_operacao: operacao }, resultadoItem),
+    moedasTransferiveis: async () => (await client.rpc("codex_coin_transfer_capability")).data === true,
+    transferirMoedas: (origem, destino, moeda, quantidade, operacao) => funcao("codex_coin_transfer", { p_origem: origem, p_destino: destino, p_moeda: moeda, p_quantidade: quantidade, p_operacao: operacao }, resultadoItem),
     assinar: (filtro, aoMudar) => {
       try {
         const regra = "characterId" in filtro ? `character_id=eq.${filtro.characterId}` : `campaign_id=eq.${filtro.campaignId}`;

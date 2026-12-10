@@ -1,3 +1,4 @@
+import type { ChaveMoeda } from "../moedas/moedas";
 import { Carregando } from "../ui/Carregando";
 import { rotuloDasClasses2014 } from "./regras-2014";
 import { confirmarApp } from "../ui/ConfirmarGlobal";
@@ -244,6 +245,12 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     ? (destino: string, instancia: string, quantidade: number) => operarNoServidor(`transferir:${instancia}:${destino}:${quantidade}`, op => fichas.transferirItem(idReal, destino, instancia, quantidade, op))
     : undefined;
 
+  const [moedasNoBanco, setMoedasNoBanco] = useState(false);
+  useEffect(() => { let vivo = true; void fichas?.moedasTransferiveis?.().then(v => { if (vivo) setMoedasNoBanco(v); }).catch(() => {}); return () => { vivo = false; }; }, [fichas]);
+  const transferirMoedas = sincronizado && moedasNoBanco && fichas?.transferirMoedas
+    ? (destino: string, moeda: ChaveMoeda, quantidade: number) => operarNoServidor(`moedas:${moeda}:${destino}:${quantidade}`, op => fichas.transferirMoedas!(idReal, destino, moeda, quantidade, op))
+    : undefined;
+
   const identificarExemplar = sincronizado && fichas?.identificarItem
     ? async (instancia: string) => { const r = await operarNoServidor(`identificar:${instancia}`, op => fichas.identificarItem!(idReal, instancia, op)); if (!r) avisarConhecimento(); return r; }
     : undefined;
@@ -473,7 +480,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       <button type="button" className="btn-primary" onClick={() => editar()}>Editar personagem</button></div>;
     const naoSalvo = sujo && !salvando && falhou.current === retrato;
     return <Suspense fallback={<Carregando texto="Carregando ficha…"/>}>
-      <FichaJogo identificarExemplar={identificarExemplar} sintonizar={!sincronizado || bancoDeItens ? sintonizar : undefined} semCiclo={deNpc} identidade={deNpc ? <Suspense fallback={<p role="status">Carregando identidade…</p>}><IdentidadeDoNpc id={idReal} onOpenContent={onOpenContent}/></Suspense> : <AbaIdentidade onOpenContent={onOpenContent} relacionados={<Suspense fallback={null}><RelacoesDoAventureiro id={idReal} onOpenContent={onOpenContent}/></Suspense>} personagemId={idReal} campaignId={campaignId} draft={draft} onDraft={mudarNaFicha} identity={identity} source={origem} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
+      <FichaJogo identificarExemplar={identificarExemplar} sintonizar={!sincronizado || bancoDeItens ? sintonizar : undefined} semCiclo={deNpc} identidade={deNpc ? <Suspense fallback={<p role="status">Carregando identidade…</p>}><IdentidadeDoNpc id={idReal} onOpenContent={onOpenContent}/></Suspense> : <AbaIdentidade onOpenContent={onOpenContent} relacionados={<Suspense fallback={null}><RelacoesDoAventureiro id={idReal} onOpenContent={onOpenContent}/></Suspense>} personagemId={idReal} campaignId={campaignId} draft={draft} onDraft={mudarNaFicha} identity={identity} source={origem} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} transferirMoedas={transferirMoedas} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
         onEditar={() => editar()} onResolver={() => editar("pendencia" as Etapa)} curarComMaos={curarComMaos} onProgredir={() => { setMsg(null); setSubindo(true); }} podeConceder={mestre} moedas={configMoedas.pronto ? moedas : null}
         salvamento={<p className={"muted ficha-salvamento" + (!salvando && !conflito && !naoSalvo && !sujo ? " sr-only" : "")} role="status" data-testid="estado-salvamento">{salvando ? "Salvando…" : conflito ? "Alterações não salvas: há um conflito." : naoSalvo ? "Não foi possível salvar." : sujo ? "Alterações pendentes…" : "Tudo salvo."}
           {naoSalvo && <>{" "}<button type="button" className="btn-secondary" onClick={() => void salvar(true)}>Tentar salvar de novo</button></>}</p>}

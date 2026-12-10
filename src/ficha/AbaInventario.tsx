@@ -53,6 +53,8 @@ type Props = PropsAba & {
   usarItem: (instancia: string, cura: number) => Promise<string | null>;
   usarEmOutro?: (instancia: string, cura: number, alvo: string) => Promise<string | null>;
   transferir?: (destino: string, instancia: string, quantidade: number) => Promise<string | null>;
+  /** Ausente enquanto o banco não tiver a 0048: a janela abre, mas não envia. */
+  transferirMoedas?: (destino: string, moeda: ChaveMoeda, quantidade: number) => Promise<string | null>;
   /** Identificação (0027) e sintonização de um exemplar; ausentes onde não há como gravá-las. */
   identificarExemplar?: (instancia: string) => Promise<string | null>;
   sintonizar?: (instancia: string, ativa: boolean) => Promise<string | null>;
@@ -60,7 +62,7 @@ type Props = PropsAba & {
 };
 type Janela = { tipo: "detalhes" | "usar" | "transferir" | "quantidade" | "excluir" | "cargas" | "identificar" | "sintonizar" | "aparencia"; item: InventoryEntry; daJanela?: boolean } | null;
 
-export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenContent, vista, onVista, filtro: filtroGuardado, onFiltro, moedas = TODAS_AS_MOEDAS, mestre = false, usarItem, usarEmOutro, transferir, identificarExemplar, sintonizar, personagemId, campaignId }: Props) {
+export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenContent, vista, onVista, filtro: filtroGuardado, onFiltro, moedas = TODAS_AS_MOEDAS, mestre = false, usarItem, usarEmOutro, transferir, transferirMoedas, identificarExemplar, sintonizar, personagemId, campaignId }: Props) {
   const [texto, setTexto] = useState(""), [adicionando, setAdicionando] = useState(false), [janela, setJanela] = useState<Janela>(null), [moedasAbertas, setMoedasAbertas] = useState(false);
   const filtro: FiltroInv = FILTROS.some(([v]) => v === filtroGuardado) ? filtroGuardado : "todos";   // preferência antiga não vale mais
   const codex = useCodexApi(), [falha, setFalha] = useState("");
@@ -200,7 +202,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     {escolhendoBase && <JanelaDeBase itemId={escolhendoBase} onEscolher={base => adicionar(escolhendoBase, srdItem(escolhendoBase)!.nome, base)} onFechar={() => setEscolhendoBase(null)}/>}
     {documentoAberto && personagemId && <AquisicaoDeDocumento doc={documentoAberto} destino={{ id: personagemId, nome: draft.name.trim() || "este personagem" }} mestre={mestre} onFechar={() => setDocumentoAberto(undefined)}/>}
     {entregando && personagemId && <JanelaEntrega definitionId={entregando} nome={srdItem(entregando)?.nome ?? entregando} destinoInicial={{ id: personagemId, nome: draft.name.trim() || "este personagem" }} onFechar={() => setEntregando(null)}/>}
-    {moedasAbertas && moedas && <TransferirMoedas carteira={draft.currency} ativas={moedas} campaignId={campaignId} personagemId={personagemId} onFechar={() => setMoedasAbertas(false)}/>}
+    {moedasAbertas && moedas && <TransferirMoedas onTransferir={transferirMoedas} carteira={draft.currency} ativas={moedas} campaignId={campaignId} personagemId={personagemId} onFechar={() => setMoedasAbertas(false)}/>}
     {janela && doDialogo && <>
       {janela.tipo === "identificar" && identificarExemplar && <IdentificarItem nome={nome(doDialogo)} onIdentificar={() => identificarExemplar(doDialogo.id)} onFechar={voltarAosDetalhes}/>}
       {janela.tipo === "sintonizar" && sintonizar && <SintonizarItem nome={nome(doDialogo)} ativos={sintonizados.length} onSintonizar={() => sintonizar(doDialogo.id, true)} onFechar={voltarAosDetalhes}/>}

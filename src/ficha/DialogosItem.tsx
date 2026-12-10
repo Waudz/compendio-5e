@@ -131,18 +131,28 @@ export function RecuperarCargas({ item, onFechar }: Comum) {
   </Modal>;
 }
 
-/** Janela preparada: a transferência de moedas precisa de uma operação protegida no banco. */
-export function TransferirMoedas({ carteira, ativas, campaignId, personagemId, onFechar }: { carteira: Carteira | undefined; ativas: readonly ChaveMoeda[]; campaignId?: string; personagemId?: string; onFechar: () => void }) {
+/** Sem `onTransferir` (banco sem a 0048) a janela só mostra o saldo: nada é alterado. */
+export function TransferirMoedas({ carteira, ativas, campaignId, personagemId, onTransferir, onFechar }: { carteira: Carteira | undefined; ativas: readonly ChaveMoeda[]; campaignId?: string; personagemId?: string; onTransferir?: (destino: string, moeda: ChaveMoeda, quantidade: number) => Promise<string | null>; onFechar: () => void }) {
   const { lista } = useDestinos(campaignId, personagemId);
   const [moeda, setMoeda] = useState<ChaveMoeda>(ativas.includes("gp") ? "gp" : ativas[0]), [quantidade, setQuantidade] = useState("1"), [destino, setDestino] = useState("");
   const saldo = carteira?.[moeda] ?? 0;
-  return <Modal titulo="Transferir moedas" onFechar={onFechar} sistema="sistema-dnd">
-    <p className="janela-pendente">A transferência de moedas ainda não está disponível. Nada é alterado por esta janela.</p>
+  const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState<string | null>(null);
+  const q = Number(quantidade), alvo = lista?.find(p => p.id === destino), valido = Number.isInteger(q) && q >= 1 && q <= saldo && !!alvo;
+  const enviar = async () => {
+    if (!onTransferir || !valido || ocupado) return;
+    setOcupado(true); setErro(null);
+    const r = await onTransferir(destino, moeda, q);
+    setOcupado(false);
+    if (r) setErro(r); else { avisarSucesso(`${alvo.nome} recebeu ${q} ${MOEDAS.find(m => m.chave === moeda)!.sigla}.`); onFechar(); }
+  };
+  return <Modal titulo="Transferir moedas" onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd">
+    {!onTransferir && <p className="janela-pendente">A transferência de moedas ainda não está disponível. Nada é alterado por esta janela.</p>}
     <label>Moeda<select value={moeda} onChange={e => setMoeda(e.target.value as ChaveMoeda)}>{MOEDAS.filter(m => ativas.includes(m.chave)).map(m => <option key={m.chave} value={m.chave}>{m.nome} ({m.sigla})</option>)}</select></label>
     <p>Saldo disponível: {saldo}</p>
     <label>Quantidade<span className="janela-linha"><input type="number" min={1} max={saldo} value={quantidade} onChange={e => setQuantidade(e.target.value)}/><button type="button" className="btn-secondary" onClick={() => setQuantidade(String(saldo))}>Todas</button></span></label>
     {lista && lista.length > 0 && <Opcoes rotulo="Destinatário" nome="destino-moedas" valor={destino} onEscolher={setDestino} opcoes={lista.map(p => ({ id: p.id, rotulo: p.nome }))}/>}
-    <button type="button" className="btn-primary janela-principal" disabled>Transferir moedas</button>
+    {erro && <p role="alert" className="notice err">{erro}</p>}
+    <button type="button" className="btn-primary janela-principal" disabled={!onTransferir || !valido || ocupado} onClick={() => void enviar()}>Transferir moedas</button>
   </Modal>;
 }
 

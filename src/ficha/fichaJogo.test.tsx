@@ -44,10 +44,12 @@ const semear = async () => {
   return r.data.id;
 };
 const menu = () => within(screen.getByRole("navigation", { name: "Menu principal" }));
+/** Banco com a migração 0048; desligado nos testes do que ainda não tem operação. */
+let moedasNoBanco = true;
 const montar = async (user: User = me) => {
   const papel: Role = user.id === mestreUser.id ? "mestre" : "jogador";
   localStorage.setItem(activeKey(user.id), "ca");
-  return renderApp({ user, api: apiC(papel), registros: registrosEmMemoria(papel, user.id, [], registros as never), fichas: fichasEmMemoria(user.id, banco) });
+  return renderApp({ user, api: apiC(papel), registros: registrosEmMemoria(papel, user.id, [], registros as never), fichas: { ...fichasEmMemoria(user.id, banco), ...(moedasNoBanco ? {} : { moedasTransferiveis: async () => false }) } });
 };
 const abrirLista = abrirListaDePersonagens;
 const abrirFicha = async (user: User = me) => {
@@ -520,7 +522,9 @@ describe("habilidades: filtros por ação, favoritos e detalhes sem perder a fic
 });
 
 describe("controles ainda sem operação no banco ficam desabilitados e não alteram nada", () => {
-  it("curar outro fica disponível; transferir moedas segue indisponível", async () => {
+  afterEach(() => { moedasNoBanco = true; });
+  it("curar outro fica disponível; sem a migração, transferir moedas segue indisponível", async () => {
+    moedasNoBanco = false;
     const outra = await fichasEmMemoria(me.id, banco).criar("ca", { ...rascunho, name: "Lydia", nickname: "", inventory: [] }, { identity: defaultPublicIdentity(), source: { name: "Lydia", alias: "", race: "Humana", characterClass: "Clériga", level: "3", portrait: "" } });
     if (!outra.ok) throw new Error(outra.error);
     await semear(); banco.fichas.reverse();
@@ -538,6 +542,27 @@ describe("controles ainda sem operação no banco ficam desabilitados e não alt
     expect(moedas.getByText(/ainda não está disponível/)).toBeTruthy();
     fireEvent.click(moedas.getByRole("button", { name: "Fechar" }));
     expect(JSON.stringify(banco.fichas)).toBe(antes);
+  });
+});
+
+describe("moedas, com a migração no banco", () => {
+  it("envia do próprio saldo ao outro personagem", async () => {
+    const outra = await fichasEmMemoria(me.id, banco).criar("ca", { ...rascunho, name: "Lydia", nickname: "", inventory: [] }, { identity: defaultPublicIdentity(), source: { name: "Lydia", alias: "", race: "Humana", characterClass: "Clériga", level: "3", portrait: "" } });
+    if (!outra.ok) throw new Error(outra.error);
+    await semear(); banco.fichas.reverse();
+    banco.fichas[0].draft.currency = { ...banco.fichas[0].draft.currency!, gp: 10 };
+    const antes = banco.fichas[1].draft.currency?.gp ?? 0;
+    await abrirFicha(); irPara("Inventário");
+    fireEvent.click(screen.getByRole("button", { name: "Transferir moedas" }));
+    const janela = within(screen.getByRole("dialog", { name: "Transferir moedas" }));
+    fireEvent.click(await janela.findByRole("radio", { name: "Lydia" }));
+    fireEvent.change(janela.getByRole("spinbutton"), { target: { value: "4" } });
+    const enviar = janela.getByRole("button", { name: "Transferir moedas" }) as HTMLButtonElement;
+    await waitFor(() => expect(enviar.disabled).toBe(false));
+    fireEvent.click(enviar);
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Transferir moedas" })).toBeNull());
+    expect(banco.fichas[0].draft.currency?.gp).toBe(6);
+    expect(banco.fichas[1].draft.currency?.gp).toBe(antes + 4);
   });
 });
 

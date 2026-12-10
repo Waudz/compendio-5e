@@ -83,13 +83,14 @@ export type FichaJogoProps = {
   /** Cura outro personagem (0031); ausente onde não há como gravar. */ usarEmOutro?: (instancia: string, cura: number, alvo: string) => Promise<string | null>;
   /** Transfere unidades a outro personagem da campanha. Ausente quando não há ficha no servidor. */
   transferir?: (destino: string, instancia: string, quantidade: number) => Promise<string | null>;
+  transferirMoedas?: (destino: string, moeda: ChaveMoeda, quantidade: number) => Promise<string | null>;
   /** Identificador deste personagem (para não se oferecer como destino). */
   personagemId?: string; campaignId?: string;
   /** Ficha de NPC: o ciclo de vida dos aventureiros não se aplica. */
   semCiclo?: boolean;
 };
 
-export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onEditar, onProgredir, salvamento, avisos, vital, onResolver, curarComMaos, usarItem, usarEmOutro, transferir, identificarExemplar, sintonizar, personagemId, semCiclo, campaignId, podeConceder, moedas, identidade }: FichaJogoProps) {
+export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onEditar, onProgredir, salvamento, avisos, vital, onResolver, curarComMaos, usarItem, usarEmOutro, transferir, transferirMoedas, identificarExemplar, sintonizar, personagemId, semCiclo, campaignId, podeConceder, moedas, identidade }: FichaJogoProps) {
   const ciclo=useCiclo();
   const catalogo = useVersaoCatalogo();
   const sheet = useMemo(() => sheet2014({ ...draft, name: draft.name.trim() || "Sem nome" }), [draft, catalogo]);
@@ -194,7 +195,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
       {aba === "habilidades" && <AbaHabilidades {...propsAba} curarComMaos={curarComMaos} campaignId={campaignId} personagemId={personagemId} pvMaximo={pvMax} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
       {aba === "magias" && <AbaMagias {...propsAba} podeConceder={podeConceder}/>}
       {(aba === "habilidades" || aba === "magias") && <Descansos draft={draft} maximo={pvMax} onChange={onChange} vital={vital}/>}
-      {aba === "inventario" && <AbaInventario {...propsAba} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>}
+      {aba === "inventario" && <AbaInventario {...propsAba} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} transferirMoedas={transferirMoedas} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>}
       {extras.find(e => e.id === aba)?.conteudo}
       {aba === "identidade" && <><div className="ficha-acoes-encaixe ficha-identidade-acoes" ref={setEncaixe}/><CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider></>}
     </div>
