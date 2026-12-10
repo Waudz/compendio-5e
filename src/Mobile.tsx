@@ -186,8 +186,8 @@ export function Mobile(_props: Props) {
       {menuOpen && <GlobalMenu pagina onNavigate={navigate} onClose={() => setMenuOpen(false)}/>}
       {/* a tela fica montada sob o Menu: voltar a ela não perde estado */}
       <div className="mobile-conteudo" hidden={menuOpen}>
-      {isMaster && (isPage("iniciativa") || isPage("encontros")) && <div className="mobile-abas-combate" role="group" aria-label="Combate">
-        {([["iniciativa", "Iniciativa"], ["encontros", "Encontros"]] as const).map(([ref, nome]) => <button key={ref} type="button" aria-pressed={isPage(ref)} onClick={() => navigate({ kind: "secao", ref })}>{nome}</button>)}
+      {isMaster && (isPage("iniciativa") || isPage("encontros")) && <div className="ficha-subnav abas-padrao mobile-abas-combate" role="group" aria-label="Combate">
+        {([["iniciativa", "Iniciativa"], ["encontros", "Encontros"]] as const).map(([ref, nome]) => <button key={ref} type="button" aria-pressed={isPage(ref)} className={isPage(ref) ? "active" : ""} onClick={() => navigate({ kind: "secao", ref })}>{nome}</button>)}
       </div>}
       <VoltarPaginaContext.Provider value={goBack}><OrigemAbaContext.Provider value={current}>
 

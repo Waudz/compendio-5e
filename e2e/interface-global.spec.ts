@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import {test,expect,openDemo,navigate,expectNoHorizontalOverflow} from './fixtures';
 import type {Page} from '@playwright/test';
 async function campanha(page:Page){await navigate(page,'Compêndio');const area=page.getByRole('button',{name:'Campanha',exact:true});if(await area.count())await area.click();}
-async function menu(page:Page){await page.getByRole('button',{name:(page.viewportSize()?.width??1440)<=700?'Menu':'Abrir menu global',exact:true}).click();return page.getByRole((page.viewportSize()?.width??1440)<=700?'region':'dialog',{name:'Menu de navegação'});}
+async function menu(page:Page){await page.getByRole('button',{name:(page.viewportSize()?.width??1440)<=700?'Menu':'Opções',exact:true}).click();return page.getByRole((page.viewportSize()?.width??1440)<=700?'region':'dialog',{name:'Menu de navegação'});}
 async function criar(page:Page){
  await campanha(page);await page.getByRole('button',{name:/^Personagens /}).click();
  await page.getByRole('button',{name:'Criar',exact:true}).click();await page.getByRole('menuitem',{name:'Criar NPC',exact:true}).click();

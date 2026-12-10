@@ -15,7 +15,7 @@ import { useConhecimento, itemConhecido } from "./compendio/conhecimento";
 import { jogadorPodeAdicionar } from "./catalogue/disponibilidade";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Action, Actions, Layout, DockLocation, type Model, TabNode, TabSetNode } from "flexlayout-react";
-import { Plus, RotateCcw, Maximize, ArrowLeft, ArrowRight, House as HomeIcon, ChevronLeft, ChevronRight, ChevronsUpDown, Pin, UserRound, X, BookOpen } from "lucide-react";
+import { Plus, RotateCcw, Maximize, ArrowLeft, ArrowRight, House as HomeIcon, ChevronLeft, ChevronRight, Pin, UserRound, X, BookOpen, ChevronDown, Settings } from "lucide-react";
 import "flexlayout-react/style/dark.css";
 import { useAuth } from "./AuthContext";
 import { ModoJogadorProvider,  useCampaigns } from "./CampaignsContext";
@@ -387,19 +387,16 @@ function Workspace({ userId }: { userId: string }) {
 
   return <NotificacoesProvider><CatalogoDaCampanha/><AbrirEmAbaContext.Provider value={abrirEmAba}><UnsavedContext.Provider value={unsaved.api}><div className={chromeHidden ? "app chrome-hidden" : "app"}>
     <aside className={collapsed ? "sidebar collapsed" : "sidebar"}>
-      <div className="brand"><button className="brand-menu" aria-label="Abrir menu global" title="Menu" aria-expanded={globalMenuOpen} onClick={() => setGlobalMenuOpen(true)}><img src={logo} width={24} height={24} alt=""/></button>{!collapsed && <strong>Compêndio <span>5e</span></strong>}<SinoNotificacoes onOpenContent={s => { const origem = model.getActiveTabset()?.getSelectedNode()?.getId(); if (!mobile && origem) visit(s,origem); else openContentLink(s, origem, true); }}/></div>
+      <div className="brand"><span className="brand-marca"><img src={logo} width={24} height={24} alt=""/></span>{!collapsed && <strong>Compêndio <span>5e</span></strong>}<SinoNotificacoes onOpenContent={s => { const origem = model.getActiveTabset()?.getSelectedNode()?.getId(); if (!mobile && origem) visit(s,origem); else openContentLink(s, origem, true); }}/></div>
       <div className="campaign">
         {collapsed ? <button type="button" className="campaign-main campaign-icone" aria-haspopup="menu" aria-label={active ? `Campanha ativa: ${active.campaign.name}. Trocar ou gerenciar campanhas` : "Escolher campanha"}
           title={active ? `Campanha: ${active.campaign.name} (trocar ou gerenciar)` : "Escolher campanha"}
           onClick={e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.right, r.top); }}><BookOpen size={21} aria-hidden="true"/></button>
-        : <NavItem spec={homeSpec}
-          className={activeId === (active ? `campanha:${active.campaign.id}` : `secao:${campaignsHub.page}`) ? "campaign-main selected" : "campaign-main"}
-          title={active ? `Campanha ativa: ${active.campaign.name} (abrir o Início)` : "Nenhuma campanha ativa: escolher ou criar"}
-          ariaLabel={active ? `Campanha ativa: ${active.campaign.name}` : "Nenhuma campanha ativa: escolher ou criar"} onNavigate={openMenu} onMenu={showNavMenu}>
-          <BookOpen size={19} aria-hidden="true"/><span className={collapsed?"sr-only":"campaign-nome"}><strong>{active ? active.campaign.name : "Escolher campanha"}</strong></span>
-        </NavItem>}
-        {!collapsed && <button className="campaign-switch" aria-label="Trocar ou gerenciar campanhas" aria-haspopup="menu" title="Trocar ou gerenciar campanhas"
-          onClick={e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.left, r.bottom); }}><ChevronsUpDown size={16} aria-hidden="true"/></button>}
+        : <button type="button" className="campaign-main campaign-seletor" aria-haspopup="menu"
+          aria-label={active ? `Campanha ativa: ${active.campaign.name}. Trocar ou gerenciar campanhas` : "Nenhuma campanha ativa: escolher ou criar"}
+          title="Trocar ou gerenciar campanhas" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.left, r.bottom); }}>
+          <BookOpen size={19} aria-hidden="true"/><span className="campaign-nome"><strong>{active ? active.campaign.name : "Escolher campanha"}</strong></span><ChevronDown size={16} aria-hidden="true"/>
+        </button>}
       </div>
       <nav aria-label="Menu principal">
         {(() => {
@@ -415,6 +412,9 @@ function Workspace({ userId }: { userId: string }) {
           return <>{inicio}{(mobile ? [campaignsHub, ...visibleSections(active?.role === "mestre")] : desktopSections(active?.role ?? null)).map(({ page, title, icon }) =>
             item({ kind: "secao", ref: page }, title, icon, sectionId === `secao:${page}`))}</>;
         })()}
+        {!mobile && <button type="button" className="nav-item opcoes" aria-label="Opções" title="Opções" aria-haspopup="dialog" aria-expanded={globalMenuOpen} onClick={() => setGlobalMenuOpen(true)}>
+          <Settings size={19} aria-hidden="true"/><span className={collapsed?"sr-only":undefined}>Opções</span>
+        </button>}
         <NavItem spec={{ kind: "conta", ref: "perfil" }} className={activeId === "conta:perfil" ? "nav-item account selected" : "nav-item account"} title="Conta" onNavigate={openMenu} onMenu={showNavMenu}>
           <UserRound size={19}/>{<span className={collapsed?"sr-only":undefined}>Conta</span>}
         </NavItem></nav>

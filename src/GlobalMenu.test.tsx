@@ -28,12 +28,12 @@ it.each(["mestre", "jogador"] as const)("menu %s contém só ações disponívei
   expect(bottom.getByRole("button",{name:"Início"}).getAttribute("aria-current")).toBe("page");
 });
 it("desktop usa o mesmo menu e devolve foco ao fechar", async () => {
-  mobile = false; await renderApp(); const trigger = screen.getByRole("button",{name:"Abrir menu global"}); trigger.focus(); fireEvent.click(trigger);
+  mobile = false; await renderApp(); const trigger = screen.getByRole("button",{name:"Opções"}); trigger.focus(); fireEvent.click(trigger);
   expect(within(screen.getByRole("dialog",{name:"Menu de navegação"})).getByRole("button",{name:"Configurações"})).toBeTruthy();
   fireEvent.click(screen.getByRole("button",{name:"Fechar menu"})); expect(document.activeElement).toBe(trigger);
 });
 it("a confirmação de alterações não salvas recebe teclado acima do menu", async () => {
-  mobile = false; await renderApp(); fireEvent.click(screen.getByRole("button",{name:"Abrir menu global"}));
+  mobile = false; await renderApp(); fireEvent.click(screen.getByRole("button",{name:"Opções"}));
   const confirmation = document.createElement("div"); confirmation.setAttribute("role","alertdialog"); confirmation.setAttribute("aria-modal","true");
   const cancel = document.createElement("button"); cancel.textContent = "Cancelar saída"; confirmation.append(cancel); document.body.append(confirmation);
   try {

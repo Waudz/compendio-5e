@@ -52,7 +52,7 @@ const tabs = () => [...document.querySelectorAll(strip)].map(e => e.textContent?
 const rawTabs = () => [...document.querySelectorAll(strip)].map(e => e.textContent);
 const tabEl = (n: string) => screen.getByText(n, { selector: strip+" .workspace-tab-title" });
 const campanhaAtiva = () => screen.getByRole("button", { name: /campanha ativa|nenhuma campanha ativa/i });
-const abrirSeletor = () => fireEvent.click(screen.getByRole("button", { name: "Trocar ou gerenciar campanhas" }));
+const abrirSeletor = () => fireEvent.click(screen.getByRole("button", { name: /gerenciar campanhas/i }));
 const itens = () => within(screen.getByRole("menu")).getAllByRole("menuitem").map(i => i.textContent);
 const escolher = (n: string | RegExp) => fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: n }));
 
@@ -71,10 +71,13 @@ describe("menu principal", () => {
 });
 
 describe("campanha ativa clicável", () => {
-  it("o nome da campanha ativa é um botão acessível e abre o Início (aba da campanha)", async () => {
+  it("o nome da campanha ativa é o seletor; o Início continua no menu", async () => {
     await montar([mA, mB], "ca");
     expect(campanhaAtiva().tagName).toBe("BUTTON"); expect(campanhaAtiva().textContent).toContain("Mesa dos Dragões");
     fireEvent.click(campanhaAtiva());
+    expect(itens()).toContain("Gerenciar campanhas…");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    fireEvent.click(within(menu()).getByRole("button", { name: "Início" }));
     expect(tabs()).toContain("Mesa dos Dragões");
     expect(JSON.parse(localStorage.getItem(storageKey({ user: me.id, campaign: "ca", device: "navegador" }))!).layout.children[0].children.map((t: { id: string }) => t.id)).toContain("campanha:ca");
   });
@@ -82,13 +85,13 @@ describe("campanha ativa clicável", () => {
     await montar([mA]); localStorage.removeItem(storageKey({ user: me.id, campaign: "ca", device: "navegador" }));
     fireEvent.click(within(menu()).getByRole("button", { name: "Personagens" }));
     fireEvent.contextMenu(tabEl("Personagens")); fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Fixar aba" }));
-    fireEvent.click(campanhaAtiva());
+    fireEvent.click(within(menu()).getByRole("button", { name: "Início" }));
     expect(rawTabs().some(t => t === "Personagens (fixada)")).toBe(true); expect(tabs()).toContain("Mesa dos Dragões");
   });
   it("sem campanha ativa: o botão oferece escolher ou criar e abre a gestão de campanhas", async () => {
     await montar([], null);
-    expect(campanhaAtiva().textContent).toContain("Escolher campanha"); expect(campanhaAtiva().getAttribute("title")).toMatch(/escolher ou criar/);
-    fireEvent.click(campanhaAtiva());
+    expect(campanhaAtiva().textContent).toContain("Escolher campanha"); expect(campanhaAtiva().getAttribute("aria-label")).toMatch(/escolher ou criar/);
+    fireEvent.click(campanhaAtiva()); escolher("Gerenciar campanhas…");
     expect(tabs()).toContain("Campanhas");
   });
 });

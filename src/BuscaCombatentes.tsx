@@ -9,7 +9,8 @@ import type { Monstro } from "./catalogue/sistemas/dnd5e-2014/esquemas";
 
 const abas = ["Todos", "Personagens", "Bestiário", "Encontros preparados", "Combatente avulso"] as const;
 const normalizar = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
-export function BuscaCombatentes({ campaignId, encontros, monstro, personagem, enviar, avulso, npc }: {
+export function BuscaCombatentes({ campaignId, encontros, monstro, personagem, enviar, avulso, npc, lateral }: {
+  /** Controles que ficam na mesma linha do botão, no lado oposto. */ lateral?: ReactNode;
   campaignId: string; encontros: readonly Encontro[] | null; monstro: (m: Monstro) => void;
   personagem: (p: { id: string; nome: string }, max?: number, atual?: number) => void;
   enviar: (enc: Encontro) => void; avulso: ReactNode; npc?: (n: NpcEscolhido) => void;
@@ -17,9 +18,9 @@ export function BuscaCombatentes({ campaignId, encontros, monstro, personagem, e
   const [recolhida, setRecolhida] = useState(true), [aba, setAba] = useState<typeof abas[number]>("Todos"), [busca, setBusca] = useState(""), [aberto, setAberto] = useState(false);
   const [selecionado, setSelecionado] = useState<Encontro | null>(null);
   const visivel = (v: typeof aba) => aba === v || (aba === "Todos" && busca.trim().length > 0);
-  if (recolhida) return <div className="ini-adicionar"><button type="button" className="btn-primary ini-abrir-busca" aria-expanded="false" onClick={() => setRecolhida(false)}><Plus size={16} aria-hidden="true"/> Adicionar combatentes</button></div>;
+  if (recolhida) return <div className="ini-adicionar"><button type="button" className="btn-primary ini-abrir-busca" aria-expanded="false" onClick={() => setRecolhida(false)}><Plus size={16} aria-hidden="true"/> Adicionar combatentes</button>{lateral}</div>;
   return <section className="ini-busca-unica" aria-label="Adicionar ao combate">
-    <div className="ini-adicionar"><button type="button" className="ini-expandir" aria-expanded="true" aria-label="Recolher a busca de combatentes" onClick={() => setRecolhida(true)}><ChevronUp size={15} aria-hidden="true"/> Adicionar combatentes</button></div>
+    <div className="ini-adicionar"><button type="button" className="ini-expandir" aria-expanded="true" aria-label="Recolher a busca de combatentes" onClick={() => setRecolhida(true)}><ChevronUp size={15} aria-hidden="true"/> Adicionar combatentes</button>{lateral}</div>
     <BarraExcedente className="ini-fontes" rotulo="Fontes de combatentes" itens={abas} ativo={aba} onSelecionar={v => { setAba(v); setBusca(""); setAberto(false); }}/>
     {aba === "Combatente avulso" ? <><p className="muted">Crie um combatente que não está no catálogo.</p>{avulso}</> : <div className="pesquisa-catalogo" onFocus={e => { if (e.target instanceof HTMLInputElement) setAberto(true); }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setAberto(false); }} onKeyDown={e => { if (e.key === "Escape") { setAberto(false); e.stopPropagation(); } }}>
       <label>Buscar combatentes<input type="search" value={busca} placeholder="Personagens, monstros ou encontros…" onChange={e => { setBusca(e.target.value); setAberto(true); }}/></label>

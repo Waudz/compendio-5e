@@ -16,7 +16,7 @@ describe("tela Iniciativa", () => {
   it("mostra carregamento, depois o estado vazio com orientação", async () => {
     render(<IniciativaPanel/>);
     expect(screen.getByText("Carregando o combate…")).toBeTruthy();
-    expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy(); expect(screen.getByText(/aba Encontros/)).toBeTruthy();
+    expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy(); expect(screen.getByText(/envie um encontro preparado/)).toBeTruthy();
   });
   it("adiciona combatentes, ordena, avança turno/rodada, aplica dano e persiste ao trocar de aba (remontar)", async () => {
     const { unmount } = render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");

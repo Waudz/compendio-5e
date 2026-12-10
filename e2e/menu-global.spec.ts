@@ -5,7 +5,7 @@ for (const role of ['mestre','jogador'] as const) {
     const mobile = (page.viewportSize()?.width ?? 1440) <= 700;
     const trigger = mobile
       ? page.getByRole('navigation',{name:'Navegação mobile'}).getByRole('button',{name:'Menu',exact:true})
-      : page.getByRole('button',{name:'Abrir menu global',exact:true});
+      : page.getByRole('button',{name:'Opções',exact:true});
     if (mobile) await expect(page.locator('.mobile-topbar').getByRole('button',{name:'Abrir menu',exact:true})).toHaveCount(0);
     await trigger.click();
     const menu = page.getByRole(mobile ? 'region' : 'dialog',{name:'Menu de navegação'});
