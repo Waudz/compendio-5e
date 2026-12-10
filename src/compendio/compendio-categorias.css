@@ -195,7 +195,7 @@
 @container (min-width:600px) { .cd-cards.enxuto.grade { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); } }
 .cd-cards.enxuto.grade footer { box-sizing:border-box; min-height:48px; margin-top:auto; }
 .cd-cards.enxuto.lista > li { display:grid; min-height:66px; }
-@container (max-width:759px) { .cd-cards.enxuto.lista > li { min-height:98px; align-content:center; } }
+@container (max-width:759px) { .cd-cards.enxuto.lista > li { min-height:64px; align-content:center; } }
 
 /* Grade narrativa compartilhada: imagem quadrada e identidade sobre degradê.
    O estado operacional permanece fora da imagem; retratos individuais não mudam. */
