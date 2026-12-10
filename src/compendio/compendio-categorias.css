@@ -304,3 +304,5 @@
 
 /* aviso informativo discreto, depois da lista */
 .cat-nota { font-size:12px; margin:12px 0 0; }
+.cd-result { grid-template-columns:36px minmax(0,1fr); align-items:center; column-gap:10px; padding:7px 10px; }
+.cd-result-texto { display:grid; gap:1px; min-width:0; }
