@@ -162,6 +162,7 @@ describe("Início: edição protegida", () => {
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Outro" } });
     await waitFor(() => expect(register).toHaveBeenLastCalledWith(expect.stringMatching(/^campanha:ca::guard:/), expect.objectContaining({ dirty: true })));
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Descartar" }));   // cancelar com alteração pede confirmação
     await waitFor(() => expect(register).toHaveBeenLastCalledWith(expect.stringMatching(/^campanha:ca::guard:/), expect.objectContaining({ dirty: false })));
   });
 });
