@@ -55,6 +55,17 @@ test('NPC sem ficha e com ficha: cabeçalho idêntico em todas as abas; a ficha 
  expect(base.retrato).toEqual(inicial.retrato);
  for(const aba of ['Habilidades','Inventário','Identidade']){await trocar(page,comFicha,aba);expect(await cabecalho(page)).toEqual(base);}
  await expectNoHorizontalOverflow(page);
+ // um só editor para identidade e ficha, o mesmo do Bestiário
+ await trocar(page,comFicha,'Ficha');
+ await page.locator('.ficha-identidade').getByRole('button',{name:/Editar/}).click();
+ const editor=page.getByRole('dialog',{name:'Editar Aldric',exact:true});
+ await expect(editor.getByRole('tab')).toHaveText(['Identidade','Estatísticas','Habilidades']);
+ await editor.getByRole('tab',{name:'Estatísticas',exact:true}).click();
+ const ca=editor.getByRole('spinbutton',{name:'Classe de Armadura',exact:true});await ca.fill('19');
+ await editor.getByRole('button',{name:/^Salvar/}).filter({visible:true}).click();
+ await expect(editor).toBeHidden();
+ await expect(page.locator('.dnd-indicador').filter({hasText:'CA'}).first()).toContainText('19');
+ await expect(page.locator('.ficha-identidade').getByText('O Guardião').first()).toBeVisible();
  // continua sendo UM registro
  await irParaPersonagens(page);
  const filtro=page.getByRole('combobox',{name:'Filtrar registros'});if(await filtro.isVisible())await filtro.selectOption('NPCs');else await page.getByRole('button',{name:'NPCs',exact:true}).click();

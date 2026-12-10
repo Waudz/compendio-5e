@@ -1678,3 +1678,6 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 /* telas baixas: Opções e Conta continuam visíveis sem rolar a barra */
 @media (min-width:701px) and (max-height:860px){.sidebar.collapsed nav .nav-item,.sidebar.collapsed .nav-grupo .nav-item,.sidebar:not(.collapsed) nav .nav-item{height:30px;min-height:30px}.sidebar nav .nav-grupo+.nav-grupo{margin-top:6px;padding-top:6px}}
 @media (min-width:701px){.iniciativa .ini-barra.ini-controles-turno .ini-rodada,.iniciativa .ini-turnos-topo .ini-barra.ini-controles-turno .ini-rodada{font-size:14px}}
+
+/* Abas de uma janela não encolhem quando o conteúdo rola. */
+.modal-corpo > .ficha-subnav { flex-shrink: 0; min-height: max-content; }

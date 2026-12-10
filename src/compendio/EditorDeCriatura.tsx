@@ -14,11 +14,12 @@ export type SecaoDaCriatura = 'identidade' | 'estatisticas' | 'habilidades';
 const SECOES: [SecaoDaCriatura, string][] = [['identidade', 'Identidade'], ['estatisticas', 'Estatísticas'], ['habilidades', 'Habilidades']];
 type Camada = 'identidade' | 'ficha';
 
-export function EditorDeCriatura({ definicao, registro, inicial, onFechar }: { definicao: Definicao; registro?: Conhecimento; inicial: SecaoDaCriatura; onFechar: () => void }) {
+export function EditorDeCriatura({ definicao, registro, inicial, onFechar, onFichaSalva }: { definicao: Definicao; /** Registro narrativo da campanha: a criatura do Bestiário ou o NPC dono da ficha. */ registro?: Conhecimento; inicial: SecaoDaCriatura; onFechar: () => void; onFichaSalva?: () => void }) {
   const api = useCodexApi(), { active } = useCampaigns(), { items } = useConhecimento();
   const [secao, setSecao] = useState<SecaoDaCriatura>(inicial);
   const [mudadas, setMudadas] = useState<Camada[]>([]), [salvas, setSalvas] = useState<Camada[]>([]);
   const [criando, setCriando] = useState(false), [erro, setErro] = useState('');
+  // na fase de subida: na captura, a marcação re-renderizava antes do campo ler o valor e desfazia a primeira alteração
   const marcar = (camada: Camada) => () => setMudadas(x => (x.includes(camada) ? x : [...x, camada]));
   // salvar uma camada não pode descartar o rascunho da outra: a janela só fecha quando não há mais nada pendente
   const salvou = (camada: Camada) => {
@@ -35,18 +36,19 @@ export function EditorDeCriatura({ definicao, registro, inicial, onFechar }: { d
     finally { setCriando(false); }
   };
   const naFicha = secao !== 'identidade';
-  return <Modal titulo="Editar criatura" rotulo={`Editar ${registro?.title ?? definicao.nome}`} onFechar={onFechar} largura={940} alturaFixa>
+  const categoria = registro?.category === 'npc' ? 'npc' : 'monster', titulo = categoria === 'npc' ? 'Editar NPC' : 'Editar criatura';
+  return <Modal titulo={titulo} rotulo={`Editar ${registro?.title ?? definicao.nome}`} onFechar={onFechar} largura={940} alturaFixa>
     <div className="ficha-subnav abas-padrao" role="tablist" aria-label="Seções da edição">{SECOES.map(([id, rotulo]) => <button key={id} type="button" role="tab" aria-selected={secao === id} className={secao === id ? 'active' : ''} onClick={() => setSecao(id)}>{rotulo}</button>)}</div>
-    <div hidden={naFicha} onInputCapture={marcar('identidade')} onChangeCapture={marcar('identidade')}>
+    <div hidden={naFicha} onInput={marcar('identidade')} onChange={marcar('identidade')}>
       {salvas.includes('identidade') ? <p role="status" className="muted">Identidade salva.</p>
-        : registro ? <EditorConhecimento embutido entry={registro} category="monster" onDone={id => (id ? salvou('identidade') : onFechar())}/>
+        : registro ? <EditorConhecimento embutido entry={registro} category={categoria} onDone={id => (id ? salvou('identidade') : onFechar())}/>
         : <section className="ficha-bloco"><p className="muted">Esta criatura ainda não tem identidade na campanha. Criar não revela nada aos jogadores nem altera o catálogo.</p>
             <button type="button" className="btn-primary" disabled={criando || !api} onClick={() => void criar()}>{criando ? 'Criando…' : 'Criar identidade na campanha'}</button></section>}
       {erro && <Aviso erro t={erro}/>}
     </div>
-    <div hidden={!naFicha} onInputCapture={marcar('ficha')} onChangeCapture={marcar('ficha')}>
+    <div hidden={!naFicha} onInput={marcar('ficha')} onChange={marcar('ficha')}>
       {salvas.includes('ficha') ? <p role="status" className="muted">Ficha salva.</p>
-        : api?.saveDefinition ? <EditorDefinicao embutido={secao === 'identidade' ? 'oculto' : secao} inicial={definicao} titulo="Editar criatura" onFechar={onFechar} onSalvo={() => salvou('ficha')}/>
+        : api?.saveDefinition ? <EditorDefinicao embutido={secao === 'identidade' ? 'oculto' : secao} inicial={definicao} titulo={titulo} onFechar={onFechar} onSalvo={() => { onFichaSalva?.(); salvou('ficha'); }}/>
         : <p className="muted">A ficha só pode ser personalizada em uma campanha com o catálogo disponível.</p>}
     </div>
   </Modal>;

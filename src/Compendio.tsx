@@ -2,6 +2,7 @@ import { Carregando } from "./ui/Carregando";
 import { EditorDeCriatura, type SecaoDaCriatura } from "./compendio/EditorDeCriatura";
 import { useAcoesDoRegistro } from "./compendio/acoesDoRegistro";
 import { AcoesDoRegistroContext } from "./ficha/acoesDoRegistro";
+import { avisarVida, tipoDeFicha } from "./npc/estado";
 import { useAbrirConsulta } from './compendio/ConsultaCarta';
 import { apresentarNome, nomeDoRegistro } from './rules/nome-exibicao';
 import { AbaBestiario } from "./compendio/AbaBestiario";
@@ -324,14 +325,14 @@ export function NpcFichaPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Ta
  if(!knowledge.loading&&npc&&(!npc.combatDefinitionId||(master&&!emAbas)))return <RegistroCompendioPagina id={id} onOpenContent={onOpenContent}/>;
  return <PaginaFichaTecnica alcunha={npc?apresentarNome(npc.title,npc.fields?.nickname,npc.fields?.nameDisplay).alcunha:undefined} definitionId={master?npc?.combatDefinitionId:undefined} nome={npc?nomeDoRegistro(npc):undefined} retrato={npc?<ImagemRegistro entry={npc} tamanho={144} ampliar/>:undefined} carregando={knowledge.loading}
   memoria={`${active?.campaign.id}:npc:${id}`} onOpenContent={onOpenContent} semAcoes
-  onEditarFicha={master&&npc?()=>setFichando('editar'):undefined}
+  onEditarFicha={master&&npc?()=>setFichando('editar'):undefined} donoDaFicha={master&&npc&&tipoDeFicha(npc)==='criatura'?npc:undefined}
   inventario={master&&npc?<PertencesNpc key={npc.id} entry={npc} onOpenContent={onOpenContent}/>:undefined}
   menu={master&&npc?<MenuDeAcoes rotulo="Mais ações da ficha" acoes={[{rotulo:'Gerenciar ficha',icone:FilePlus2,acao:()=>setFichando('gerenciar')}]}/>:undefined}
   sobre={fichando&&npc?<FichaDoNpc entry={npc} iniciarEditando={fichando==='editar'} onFechar={()=>setFichando(null)} onOpenContent={onOpenContent}/>:undefined}
   terceira={{id:'identidade',rotulo:'Identidade',conteudo:<div className="ficha-embutida"><RegistroCompendioPagina id={id} onOpenContent={onOpenContent} semFicha/></div>}}/>;
 }
 
-function PaginaFichaTecnica({alcunha,definitionId,nome,retrato,memoria,terceira,carregando=false,semAcoes=false,onOpenContent,onEditarFicha,menu,sobre,inventario,registro}:{registro?:Conhecimento;alcunha?:string|null;onEditarFicha?:()=>void;menu?:ReactNode;sobre?:ReactNode;inventario?:ReactNode;definitionId?:string;nome?:string;retrato?:ReactNode;memoria:string;terceira:AbaExtra;carregando?:boolean;semAcoes?:boolean;onOpenContent:(s:TabSpec)=>void}){
+function PaginaFichaTecnica({alcunha,definitionId,nome,retrato,memoria,terceira,carregando=false,semAcoes=false,onOpenContent,onEditarFicha,menu,sobre,inventario,registro,donoDaFicha}:{/** NPC com ficha própria: edita identidade e ficha no mesmo editor do Bestiário. */donoDaFicha?:Conhecimento;registro?:Conhecimento;alcunha?:string|null;onEditarFicha?:()=>void;menu?:ReactNode;sobre?:ReactNode;inventario?:ReactNode;definitionId?:string;nome?:string;retrato?:ReactNode;memoria:string;terceira:AbaExtra;carregando?:boolean;semAcoes?:boolean;onOpenContent:(s:TabSpec)=>void}){
  const {active}=useCampaigns(),voltar=useContext(VoltarPaginaContext),definicoes=useDefinicoes(),previa=useModoJogador().ativa,consultar=useAbrirConsulta(onOpenContent);
  const [data,setData]=useState<{id:string;definicao?:Definicao;error?:string}>();
  useEffect(()=>{let alive=true;if(definitionId&&!definicoes.carregando)void carregarDefinicao('monster',definitionId,definicoes.lista).then(definicao=>{if(alive){setData({id:definitionId,definicao});if(definicao&&!nome)registrarTitulo(definitionId,definicao.nome);}},()=>{if(alive)setData({id:definitionId,error:'Não foi possível carregar a criatura.'});});return()=>{alive=false;};},[definitionId,definicoes.lista,definicoes.carregando]);
@@ -340,7 +341,20 @@ function PaginaFichaTecnica({alcunha,definitionId,nome,retrato,memoria,terceira,
  if(!efetiva)return <div className="content cd-page">{voltar&&<VoltarCompendio onOpenContent={onOpenContent} label="Voltar"/>}{atual?<Aviso erro t={atual.error??'Criatura não encontrada.'}/>:<Carregando texto={carregando?'Carregando registro…':'Carregando criatura…'}/>}</div>;
  const ficha={alcunha:alcunha??undefined,inventario,monstro:efetiva.monstro,nome,retrato,personalizado:!!efetiva.campanha,memoria,terceira,onAbrirMagia:(ref:string)=>consultar({kind:'magia',ref})};
  if(!semAcoes)return <FichaDoCatalogo key={memoria} efetiva={efetiva} registro={registro} ficha={ficha} onOpenContent={onOpenContent}/>;
+ if(donoDaFicha)return <FichaDeNpcComEditor key={memoria} efetiva={efetiva} npc={donoDaFicha} ficha={ficha} menu={menu} sobre={sobre}/>;
  return <><FichaMonstro key={memoria} {...ficha} onEditarFicha={onEditarFicha} acoes={menu}/>{sobre}</>;
+}
+
+/** NPC com ficha de criatura própria: o Editar do cabeçalho e o das seções abrem o editor único, como no Bestiário. */
+function FichaDeNpcComEditor({efetiva,npc,ficha,menu,sobre}:{efetiva:Definicao;npc:Conhecimento;ficha:ComponentProps<typeof FichaMonstro>;menu?:ReactNode;sobre?:ReactNode}){
+ const [secao,setSecao]=useState<SecaoDaCriatura>(),acoes=useContext(AcoesDoRegistroContext);
+ // "Editar identidade" no menu repetiria o Editar
+ const unicas=acoes?{...acoes,editar:()=>setSecao('identidade'),menu:acoes.menu.filter(a=>a.rotulo!=='Editar identidade')}:null;
+ return <><AcoesDoRegistroContext.Provider value={unicas}>
+   <FichaMonstro {...ficha} acoes={menu} onEditarFicha={aba=>setSecao(aba==='habilidades'||aba==='magias'?'habilidades':'estatisticas')}/>
+  </AcoesDoRegistroContext.Provider>
+  {sobre}
+  {secao&&<EditorDeCriatura definicao={efetiva} registro={npc} inicial={secao} onFechar={()=>setSecao(undefined)} onFichaSalva={avisarVida}/>}</>;
 }
 
 /** Criatura do Bestiário: um só Editar (o editor por seções) e um só menu, iguais em todas as abas. */

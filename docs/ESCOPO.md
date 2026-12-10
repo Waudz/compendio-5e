@@ -416,11 +416,11 @@ Regra geral: corrigir nos componentes compartilhados, sem variantes novas nem im
 | 5 | Estado de carregamento compartilhado das consultas (margens, centralizado, tamanho estável, tentar novamente) | feita |
 | 6 | Locais vazio: revisar o estado e achar a causa, sem criar nem recriar dados | parcial: a tela explica o filtro que esconde registros e oferece limpar; causa em produção não confirmada |
 | 7 | Encontros em "modo local": identificar o que impede a sincronização | parcial: só ocorre em versão sem nuvem; falta confirmar no aparelho onde foi visto |
-| 8 | Cabeçalho único das fichas (retrato, nome, subtítulo, Editar na mesma posição, um só menu), abas com o nome da entidade, retrato substituto por categoria | parcial: criaturas com um Editar e um menu; faltam NPC, nomes de aba e retratos por categoria |
+| 8 | Cabeçalho único das fichas (retrato, nome, subtítulo, Editar na mesma posição, um só menu), abas com o nome da entidade, retrato substituto por categoria | parcial: criaturas e NPC com ficha de criatura com um Editar e um menu; faltam NPC sem ficha/de personagem, nomes de aba e retratos por categoria |
 | 9 | Cartões de combate na ordem CA, PV, Iniciativa, Percepção passiva, Deslocamento, Proficiência/ND; mesmos componentes de atributos, defesas e sentidos | feita (ordem dos cartões) |
 | 10 | Controles de combate compartilhados (PV, PV temporários, condições, exaustão, modificadores, descansos); nenhum no catálogo | feita para criaturas em jogo (PV, temporários, condições, exaustão, modificadores); nenhum no catálogo. Descansos ficam só nos personagens |
 | 11 | Habilidades de criaturas no componente das habilidades de personagem | pendente (busca, filtros e favoritos nas habilidades de criatura) |
-| 12 | Aba "Bestiário" da criatura vira "Identidade"; editor único por seções (catálogo, campanha e instância distintos), sem botões de edição redundantes | feita para o Bestiário; o editor único do NPC com ficha está pendente |
+| 12 | Aba "Bestiário" da criatura vira "Identidade"; editor único por seções (catálogo, campanha e instância distintos), sem botões de edição redundantes | feita para o Bestiário e para o NPC com ficha de criatura (mesmo editor por seções: Identidade, Estatísticas, Habilidades). NPC com ficha de personagem usa o criador; vínculo antigo continua criando a cópia própria |
 | 13 | Inventários e comércio: mesmos componentes; por que Goro não tem transferência de moedas; sem "comércio por ofertas" | parcial: sem "comércio por ofertas". Transferência de moedas entre personagens depende de operação no banco que não existe (a janela continua desativada) |
 | 14 | Fichas respondendo à largura do próprio grupo (6→3 colunas), barras de rolagem discretas | parcial: ficha conferida em grupo dividido; falta revisar as demais telas |
 | 15 | Avisos de tradução e conversão de distâncias consolidados, sem repetir em cada aba | feita |
@@ -435,3 +435,5 @@ Validação (10/12): Vitest 2153, E2E 118, typecheck e build; conferência por i
 - Aparência única (pedido do William): fundo, cartões, arredondamento, botões do cabeçalho e cores de PV em variáveis compartilhadas; paleta inalterada. Aplicar também nas próximas telas de inventário e comércio, que ainda não foram revisadas uma a uma.
 
 Validação: Vitest 2158, typecheck, build e os E2E relacionados (combate, encontros, iniciativa, NPC, comércio, responsivo e o novo `criatura-instancia`, desktop e celular). A suíte E2E completa não foi repetida. Sem migração nova; nada validado em produção.
+
+Editor único de NPC (10/12/2026): reaproveita `EditorDeCriatura`. Corrigidos no próprio editor (afetavam também o Bestiário): abas esmagadas quando o formulário rolava e primeira alteração de um campo desfeita. Coberto por `e2e/npc-unificado`.
