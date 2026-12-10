@@ -5,12 +5,15 @@ import { idDasRegras, itemFacts, itemParaRegras, srdItem, srdItemsCatalogue } fr
 import { imagemDoItem } from '../ficha/imagensCatalogo';
 import { baseDoItem, bonusMagico, ehItemMagico } from './identificacao';
 import { dadosDaArma } from '../ficha/regrasFicha';
+import { rotuloDaCategoriaPropria, type DadosProprios } from './proprio';
+import { MOEDAS } from '../moedas/moedas';
 
-export type ItemDoInventario = { id: string; itemId: string; quantity: number; baseItemId?: string; equipped?: boolean; attuned?: boolean; objectId?: string; imageId?: string; customName?: unknown; description?: unknown };
+export type ItemDoInventario = { id: string; itemId: string; quantity: number; baseItemId?: string; equipped?: boolean; attuned?: boolean; objectId?: string; imageId?: string; customName?: unknown; description?: unknown; proprio?: DadosProprios };
 export const kg = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} kg`;
 const baseDo = (i: { itemId: string; baseItemId?: string }) => i.baseItemId ?? baseDoItem(i.itemId);
 export const imagemDoExemplar = (i: { itemId: string; baseItemId?: string }): string | null => { const base = baseDo(i); return imagemDoItem(i.itemId) ?? (base ? imagemDoItem(base) : null); };
-export function pesoDoExemplar(i: { itemId: string; baseItemId?: string }): number | undefined {
+export function pesoDoExemplar(i: { itemId: string; baseItemId?: string; proprio?: DadosProprios }): number | undefined {
+  if (i.proprio) return i.proprio.peso;
   const base = baseDo(i);
   return srdItem(i.itemId)?.peso ?? srdItem(idDasRegras(i))?.peso ?? (base ? srdItem(base)?.peso : undefined);
 }
@@ -34,6 +37,10 @@ export function descricaoDoExemplar(i: ItemDoInventario): string {
 
 /** Atributos de jogo, sem campo vazio nem repetido. Exemplar não identificado leva só o que é mundano. */
 export function atributosDoExemplar(i: ItemDoInventario): [string, string][] {
+  if (i.proprio) {
+    const v = i.proprio.valor;
+    return [['Categoria', rotuloDaCategoriaPropria(i.proprio.categoria)], ...(v ? [['Valor', `${v.v.toLocaleString('pt-BR')} ${MOEDAS.find(m => m.chave === v.u)?.sigla ?? v.u} cada`] as [string, string]] : [])];
+  }
   const proprio = srdItem(i.itemId), regras = itemParaRegras(i), oculto = naoIdentificado(i);
   if (!proprio || !regras) return [];
   const fatos: [string, string][] = [];

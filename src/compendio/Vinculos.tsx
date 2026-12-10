@@ -5,7 +5,7 @@ import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
 import { Modal } from '../ui/Modal';
 import { useAbrirEmAba } from '../abrirEmAba';
-import { srdItemFile } from '../catalogue/srd-2014-items';
+import { itensDoCatalogo } from '../catalogue/srd-2014-items';
 import { imagemDoItem } from '../ficha/imagensCatalogo';
 import { avisarConhecimento, useBancoDeIdentidade, type NovoVinculo, type CodexLink } from './conhecimento';
 import { ImagemLinha } from './ComponentesCategoria';
@@ -22,7 +22,7 @@ const CATALOGO = 'catalog:';
 /** Itens do catálogo ainda sem página na campanha. Escolher um cria só a referência secreta: sem descoberta e sem inventário. */
 export function linhasDoCatalogo(rows: readonly LinhaCompendio[], daMesa: readonly LinhaDefinicao[] = []): LinhaCompendio[] {
   const usados = new Set(rows.flatMap(r => (r.entry?.category === 'item' && r.entry.definitionId ? [r.entry.definitionId] : [])));
-  return aplicarDaCampanha('item', srdItemFile().items, daMesa).filter(i => !usados.has(i.id)).map(i => ({
+  return aplicarDaCampanha('item', itensDoCatalogo(), daMesa).filter(i => !usados.has(i.id)).map(i => ({
     id: CATALOGO + i.id, title: i.nome, category: 'catalog-item', subtitle: 'Item do catálogo', body: i.en, image: imagemDoItem(i.id), spec: { kind: 'item', ref: i.id, title: i.nome },
   }));
 }

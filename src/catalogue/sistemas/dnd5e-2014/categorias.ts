@@ -3,7 +3,7 @@
  */
 import { textoEditorial } from '../../editorial';
 import { categoriasDeItem, raridades, type SrdItem } from '../../item-schema';
-import { categoriaDoItemRotulo, descricaoDoItem, raridadeRotulo, srdItemFile } from '../../srd-2014-items';
+import { categoriaDoItemRotulo, descricaoDoItem, raridadeRotulo, itensDoCatalogo } from '../../srd-2014-items';
 import type { CategoriaDef, Opcao } from '../../nucleo/tipos';
 import type { ArquivoMagias, ArquivoMonstros, Magia, Monstro } from './esquemas';
 import { classesConjuradoras, escolas, tamanhos, tiposDeCriatura } from './esquemas';
@@ -24,7 +24,7 @@ const propriedadesArma = ['light', 'finesse', 'thrown', 'two-handed', 'versatile
 const rotuloPropriedadeArma: Record<string, string> = { light: 'Leve', finesse: 'Acuidade', thrown: 'Arremesso', 'two-handed': 'Duas mãos', versatile: 'Versátil', ammunition: 'Munição', loading: 'Recarga', heavy: 'Pesada', reach: 'Alcance', special: 'Especial' };
 export const categoriaItens: CategoriaDef<SrdItem> = {
   id: 'itens', rotulo: 'Itens', rotuloItem: 'Item',
-  carregar: async () => srdItemFile().items, dadosEmMemoria: () => srdItemFile().items,
+  carregar: async () => itensDoCatalogo(), dadosEmMemoria: () => itensDoCatalogo(),
   resumoDe: i => [i.custo ? `${i.custo.v} ${({ cp: 'pc', sp: 'pp', gp: 'po' } as const)[i.custo.u]}` : '', i.peso != null ? `${i.peso} kg` : ''].filter(Boolean).join(' · '),
   idDe: i => i.id, nomeDe: i => i.nome, nomesAlternativos: i => [i.en, ...(i.alias ?? [])],
   subtituloDe: i => `${categoriaDoItemRotulo(i.categoria)}${i.raridade !== 'mundano' ? ` · ${raridadeRotulo(i.raridade)}` : ''}`,

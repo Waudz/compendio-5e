@@ -12,9 +12,10 @@ export const FILTROS: [FiltroInv, string][] = [["todos", "Todos"], ["armas", "Ar
 const magico = (id: string) => { const r = srdItem(id)?.raridade; return !!r && r !== "mundano"; };
 
 /** Aplica busca e categoria. `nome` e `documento` dependem do contexto (nome identificado, documento ligado ao exemplar). */
-export function filtrarItens<T extends { itemId: string; baseItemId?: string }>(itens: readonly T[], o: { texto: string; filtro: FiltroInv; nome: (i: T) => string; documento: (i: T) => unknown }): T[] {
+const categoriaDoProprio = (c: string) => c === 'arma' ? 'armas' : c === 'armadura' ? 'protecao' : ['pocao', 'alimento', 'pergaminho'].includes(c) ? 'consumiveis' : 'outros';
+export function filtrarItens<T extends { itemId: string; baseItemId?: string; proprio?: { categoria: string } }>(itens: readonly T[], o: { texto: string; filtro: FiltroInv; nome: (i: T) => string; documento: (i: T) => unknown }): T[] {
   const termo = o.texto.trim().toLocaleLowerCase("pt-BR");
-  return itens.filter(i => (!termo || o.nome(i).toLocaleLowerCase("pt-BR").includes(termo)) && (o.filtro === "todos" || (o.filtro === "documentos" ? !!o.documento(i) : !o.documento(i) && (o.filtro === "magicos" ? magico(i.itemId) : categoriaDoItem(idDasRegras(i)) === o.filtro))));
+  return itens.filter(i => (!termo || o.nome(i).toLocaleLowerCase("pt-BR").includes(termo)) && (o.filtro === "todos" || (o.filtro === "documentos" ? !!o.documento(i) : !o.documento(i) && (o.filtro === "magicos" ? magico(i.itemId) : (i.proprio ? categoriaDoProprio(i.proprio.categoria) : categoriaDoItem(idDasRegras(i))) === o.filtro))));
 }
 
 export function CabecalhoDoInventario({ titulo = "Inventário", adicionando, onAdicionar, vista, onVista, extra }: {

@@ -3,8 +3,9 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { normalizar } from '../catalogue/nucleo/busca';
+import { combinaComABusca } from './buscaDeItens';
 import { itensDaCampanha, useVersaoCatalogo } from '../catalogue/campanha';
-import { categoriaDoItemRotulo, raridadeRotulo, srdItem, srdItemFile } from '../catalogue/srd-2014-items';
+import { categoriaDoItemRotulo, itensDoCatalogo, raridadeRotulo, srdItem } from '../catalogue/srd-2014-items';
 import type { Documento } from '../compendio/conhecimento';
 import { rotuloDoTipo } from '../compendio/tiposDescoberta';
 import { LeitorDocumento, ImagemDoDocumento } from '../documentos/Leitor';
@@ -40,20 +41,22 @@ export function PesquisaDeItens({ rotulo, nomeDoCampo = rotulo, extras = [], per
   permitido: (id: string) => boolean; documentos: Documento[]; rotuloDoBotao: (nome: string) => string;
   onAdicionar: (id: string, nome: string) => void; /** Abre a aquisição ou entrega do documento; sem isto, mostra só a leitura. */ onDocumento?: (d: Documento) => void; autoFocus?: boolean; onCriarItem?: (nome: string) => void;
 }) {
+  const [limite, setLimite] = useState(30);
   const [texto, setTexto] = useState(''), [filtro, setFiltro] = useState<Filtro>('todos'), [consulta, setConsulta] = useState<{ item?: { id: string; nome: string }; doc?: Documento }>();
   useVersaoCatalogo();
   const termo = normalizar(texto.trim()), ativa = termo.length >= 2;
   // criações e substituições da campanha primeiro; aparências não identificadas não são entradas de catálogo
   const daMesa = ativa ? itensDaCampanha().filter(x => !x.mascara).map(x => x.item) : [];
-  const catalogo = ativa ? [...daMesa, ...srdItemFile().items.filter(i => !daMesa.some(m => m.id === i.id))].filter(i => normalizar(i.nome).includes(termo) || normalizar(i.en).includes(termo)).map(i => ({ id: i.id, nome: i.nome })) : [];
-  const itens = [...catalogo, ...(ativa ? extras.filter(e => normalizar(e.nome).includes(termo) && !catalogo.some(c => c.id === e.id)) : [])]
+  const catalogo = ativa ? [...daMesa, ...itensDoCatalogo().filter(i => !daMesa.some(m => m.id === i.id))].filter(i => combinaComABusca(i, termo)).map(i => ({ id: i.id, nome: i.nome })) : [];
+  const itens = [...catalogo, ...(ativa ? extras.filter(e => combinaComABusca(e, termo) && !catalogo.some(c => c.id === e.id)) : [])]
     .filter(i => permitido(i.id) && filtro !== 'documentos' && (filtro === 'todos' || (filtro === 'magicos') === ehItemMagico(i.id)))
-    .sort((a, b) => Number(normalizar(b.nome).startsWith(termo)) - Number(normalizar(a.nome).startsWith(termo)) || a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, 30);
+    .sort((a, b) => Number(normalizar(b.nome).startsWith(termo)) - Number(normalizar(a.nome).startsWith(termo)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  const mostrados = itens.slice(0, limite);
   const docs = ativa && (filtro === 'todos' || filtro === 'documentos') ? documentos.filter(d => normalizar(d.title).includes(termo)).slice(0, 8) : [];
   const adicionar = (id: string, nome: string) => { setConsulta(undefined); onAdicionar(id, nome); };
   const abrirDoc = (d: Documento) => (onDocumento ? onDocumento(d) : setConsulta({ doc: d }));
   return <div className="pesquisa-itens">
-    <label>{rotulo}<input type="search" aria-label={nomeDoCampo} placeholder="Digite ao menos 2 letras" autoFocus={autoFocus} value={texto} onChange={e => setTexto(e.target.value)}/></label>
+    <label>{rotulo}<input type="search" aria-label={nomeDoCampo} placeholder="Digite ao menos 2 letras" autoFocus={autoFocus} value={texto} onChange={e => { setTexto(e.target.value); setLimite(30); }}/></label>
     <div className="pesquisa-filtros" role="group" aria-label="Filtrar resultados">{FILTROS.map(([v, r]) => <button key={v} type="button" className={filtro === v ? 'ativo' : ''} aria-pressed={filtro === v} onClick={() => setFiltro(v)}>{r}</button>)}</div>
     {ativa && <ul className="pesquisa-lista" aria-label="Resultados da pesquisa de itens">
       {docs.map(d => <li key={d.entryId}>
@@ -61,11 +64,12 @@ export function PesquisaDeItens({ rotulo, nomeDoCampo = rotulo, extras = [], per
           <span><strong>{d.title}</strong><small>Documento · {rotuloDoTipo(d.type)}</small><small>{d.owner ? `Com ${d.owner}` : 'Sem proprietário'}</small></span></button>
         {onDocumento && <button type="button" className="btn-secondary pesquisa-mais" aria-label={rotuloDoBotao(d.title)} onClick={() => abrirDoc(d)}><Plus size={14} aria-hidden="true"/></button>}
       </li>)}
-      {itens.map(i => <li key={i.id}>
+      {mostrados.map(i => <li key={i.id}>
         <button type="button" className="pesquisa-abrir" aria-label={`Consultar ${i.nome}`} onClick={() => setConsulta({ item: i })}><ImagemDoExemplar itemId={i.id}/>
           <span><strong>{i.nome}</strong>{linhasDoItem(i.id).map(l => <small key={l}>{l}</small>)}</span></button>
         <button type="button" className="btn-secondary pesquisa-mais" aria-label={rotuloDoBotao(i.nome)} onClick={() => adicionar(i.id, i.nome)}><Plus size={14} aria-hidden="true"/></button>
       </li>)}
+      {itens.length > mostrados.length && <li className="pesquisa-resto"><button type="button" className="btn-link" onClick={() => setLimite(l => l + 60)}>Mostrar mais ({itens.length - mostrados.length})</button></li>}
       {!itens.length && !docs.length && <li className="muted" role="status">Nenhum item disponível com esse nome.
         {filtro !== 'documentos' && onCriarItem && <button type="button" className="btn-secondary" onClick={() => onCriarItem(texto.trim())}>Criar item personalizado</button>}
       </li>}

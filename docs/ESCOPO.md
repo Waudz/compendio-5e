@@ -666,3 +666,16 @@ Este é o registro mais recente: onde seções anteriores disserem outra coisa (
 
 ### Estado da `main`
 - Último commit de código e testes: `03dc619`. Este registro entra no commit "chore: concluir atividades de 10/12/2026 e registrar encerramento", o último do dia. Tudo está na `main` de `Waudz/compendio-5e`; o GitHub Pages publicou `03dc619` com sucesso e publica este registro sem mudar o aplicativo.
+
+## Inventário dos jogadores: catálogo e itens personalizados (10/12/2026)
+
+**Causa do "não encontro":** o catálogo não tinha pedras preciosas, joias, objetos de arte, mercadorias, bebidas nem comida além de rações; a busca não aceitava plural nem termos como "comida"; e cortava em 30 resultados sem avisar. Poções já estavam liberadas no banco (`0028` aplicada: a `0029` e a `0030` só entram depois dela).
+
+- 121 itens mundanos novos (`src/catalogue/itensDoCompendio.ts`, textos próprios): 22 comidas e bebidas, 22 mercadorias e animais, 44 pedras preciosas (10 a 5.000 PO), 11 joias, 7 objetos de arte, 5 pós de componente, 14 venenos e 2 jogos. Categorias novas: Alimento ou bebida; Joia, pedra ou arte; Material ou mercadoria. Total do catálogo: 702.
+- Busca sem acento, no singular ou plural e por categoria; "Mostrar mais" em vez de corte silencioso.
+- Regra: o jogador consulta e acrescenta todo o catálogo público, mágicos inclusive (entram identificados, pois ele escolheu pelo nome). Itens não identificados continuam vindo só da entrega do mestre.
+- **Criar item personalizado** no próprio inventário (nome obrigatório; quantidade, categoria, peso, valor, descrição e imagem). Não entra no catálogo e não tem efeito mecânico. Funciona no banco atual, sem migração: é um exemplar sobre o objeto de origem (`background-trinket`) com os dados em `proprio`. Os itens novos do catálogo chegam ao inventário da mesma forma, com valor de referência.
+- Alimentos, poções e pergaminhos próprios têm "Consumir" (baixa a quantidade, sem cura automática; para a poção de cura use a do catálogo).
+- Mestre: **Vincular ao catálogo** no menu do item (mesmo exemplar, quantidade, descrição e imagem; permite criar a definição).
+- **Migração 0052 (proposta, não aplicada):** sem ela, vender ou guardar um item próprio em depósito ou comércio conserva o nome, mas perde categoria, peso, valor e imagem.
+- Limitação: loot distribuído de um recipiente (0047) ainda conserva só o nome desses dados.

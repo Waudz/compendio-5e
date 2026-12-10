@@ -9,7 +9,8 @@ export type InventoryEntry = { id: string; itemId: string; quantity: number; equ
   /** Base mundana de um item mágico: ataque, dano e CA continuam valendo (0027). */ baseItemId?: string;
   /** Aparência própria: imagem da galeria do item da campanha (0035); nunca altera o item do catálogo. */ imageId?: string;
   /** Marca do exemplar ligado a uma Descoberta; viaja com a instância (0027). */ objectId?: string;
-  /** Sintonizado com ESTE personagem; só muda pela operação própria (0027). */ attuned?: boolean };
+  /** Sintonizado com ESTE personagem; só muda pela operação própria (0027). */ attuned?: boolean;
+  /** Item criado pelo jogador sobre o objeto de origem (ver `itens/proprio`). */ proprio?: import('../itens/proprio').DadosProprios; description?: string };
 export type CharacterDraft = {
   id: string; name: string; ruleset: '5e-2014'; catalogueVersion: string;
   baseAbilities: Abilities; raceId: string; backgroundId: string; classId: string;

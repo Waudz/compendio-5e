@@ -71,3 +71,13 @@ it('troco: paga com outra moeda quando falta a do preço',async()=>{
  expect((await inv(outro)).coins).toMatchObject({sp:5});
  expect((await inv(npc)).coins).toMatchObject({gp:2,sp:5});
 });
+
+it('item criado pelo jogador (0052) passa por depósito e venda sem perder categoria, peso, valor e descrição',async()=>{
+ const proprio={categoria:'tesouro',peso:0.1,valor:{v:5000,u:'gp'}};
+ const de=await rpc(master,'codex_save',cid,null,0,JSON.stringify({category:'npc',systemId:'dnd5e-2014',title:'Dora',description:[],fields:{},sheet:[]})) as string;
+ const para=await rpc(master,'codex_save',cid,null,0,JSON.stringify({category:'npc',systemId:'dnd5e-2014',title:'Elmo',description:[],fields:{},sheet:[]})) as string;
+ await rpc(master,'codex_npc_inventory_save',cid,de,0,JSON.stringify([{id:'r',itemId:'background-trinket',quantity:3,customName:'Rubi',description:'Do baú',proprio}]),'{}');
+ await trade(master,de,para,'r',2,null,30);
+ expect((await inv(para)).items).toMatchObject([{itemId:'background-trinket',quantity:2,customName:'Rubi',description:'Do baú',proprio}]);
+ await expect(rpc(master,'codex_npc_inventory_save',cid,de,2,JSON.stringify([{id:'x',itemId:'background-trinket',quantity:1,proprio:'texto'}]),'{}')).rejects.toThrow();
+});

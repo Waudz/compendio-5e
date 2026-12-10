@@ -438,12 +438,56 @@ describe("inventário: moedas da campanha, poções e informações dos itens", 
   };
   const oferecidos = () => within(screen.getByRole("list", { name: "Resultados da pesquisa de itens" })).queryAllByRole("button").map(b => b.getAttribute("aria-label"));
 
-  it("poções são mágicas: o jogador não as acrescenta; o equipamento mundano continua liberado", async () => {
+  it("o jogador encontra e acrescenta poções, no singular ou no plural", async () => {
     await semear(); await abrirFicha(); irPara("Inventário");
-    await buscarNoCatalogo("poção");
-    await waitFor(() => expect(screen.getByText("Nenhum item disponível com esse nome.")).toBeTruthy());
-    fireEvent.change(screen.getByRole("searchbox", { name: "Adicionar item do catálogo" }), { target: { value: "tocha" } });
-    await waitFor(() => expect(oferecidos()).toContain("Adicionar Tocha"));
+    await buscarNoCatalogo("pocoes de cura");
+    await waitFor(() => expect(oferecidos()).toContain("Adicionar Poção de cura"));
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar Poção de cura" }));
+    await waitFor(() => expect(draftSalvo().inventory.some(i => i.itemId === "potion-of-healing-common")).toBe(true));
+  });
+
+  it("comida e pedras preciosas entram como exemplar próprio, com valor de referência, e repetir soma", async () => {
+    await semear(); await abrirFicha(); irPara("Inventário");
+    await buscarNoCatalogo("rubis");
+    await waitFor(() => expect(oferecidos()).toContain("Adicionar Rubi"));
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar Rubi" }));
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar Rubi" }));
+    await waitFor(() => expect(draftSalvo().inventory.find(i => i.customName === "Rubi")).toMatchObject({ itemId: "background-trinket", quantity: 2, proprio: { categoria: "tesouro", ref: "gema-rubi", valor: { v: 5000, u: "gp" } } }));
+    fireEvent.change(screen.getByRole("searchbox", { name: "Adicionar item do catálogo" }), { target: { value: "comida" } });
+    await waitFor(() => expect(oferecidos()).toContain("Adicionar Pão (um)"));
+  });
+
+  it("o jogador cria um item personalizado só com o nome, e consome o que for alimento", async () => {
+    await semear(); await abrirFicha(); irPara("Inventário");
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Criar item personalizado" }));
+    const janela = within(screen.getByRole("dialog", { name: "Criar item personalizado" }));
+    fireEvent.change(janela.getByLabelText("Nome"), { target: { value: "Bolo da avó" } });
+    fireEvent.change(janela.getByLabelText("Quantidade"), { target: { value: "3" } });
+    fireEvent.change(janela.getByLabelText("Categoria"), { target: { value: "alimento" } });
+    fireEvent.change(janela.getByLabelText(/^Peso por unidade/), { target: { value: "0,5" } });
+    fireEvent.click(janela.getByRole("button", { name: "Adicionar ao inventário" }));
+    const cartao = await screen.findByRole("listitem", { name: "Bolo da avó" });
+    expect(within(cartao).getByText(/0,5 kg/)).toBeTruthy();
+    await waitFor(() => expect(draftSalvo().inventory.find(i => i.customName === "Bolo da avó")).toMatchObject({ itemId: "background-trinket", quantity: 3, equipped: false, proprio: { categoria: "alimento", peso: 0.5 } }));
+    acaoDoItem("Bolo da avó", "Consumir");
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Consumir" })).getByRole("button", { name: "Consumir" }));
+    await waitFor(() => expect(draftSalvo().inventory.find(i => i.customName === "Bolo da avó")!.quantity).toBe(2));
+  });
+
+  it("o mestre vincula o item personalizado a uma definição, mantendo o exemplar e a quantidade", async () => {
+    await semear();
+    banco.fichas[0].draft.inventory = [{ id: "r", itemId: "background-trinket", customName: "Rubi do jogador", quantity: 3, equipped: false, origin: "acquired", proprio: { categoria: "tesouro" }, description: "Veio do baú" }];
+    await montar(mestreUser); await abrirLista();
+    fireEvent.click(await within(await screen.findByRole("region", { name: "Personagens da campanha" })).findByRole("button", { name: /^Thorin/ }));
+    await screen.findByTestId("ficha-guiada-leitura"); irPara("Inventário");
+    acaoDoItem("Rubi do jogador", "Vincular ao catálogo");
+    const janela = within(screen.getByRole("dialog", { name: "Vincular ao catálogo" }));
+    fireEvent.change(janela.getByRole("searchbox", { name: "Pesquisar no catálogo" }), { target: { value: "rubi" } });
+    fireEvent.click(await janela.findByRole("button", { name: "Escolher Rubi" }));
+    fireEvent.click(janela.getByRole("button", { name: "Confirmar vínculo" }));
+    await waitFor(() => expect(draftSalvo().inventory).toEqual([expect.objectContaining({ id: "r", itemId: "gema-rubi", quantity: 3, description: "Veio do baú" })]));
+    expect(draftSalvo().inventory[0]).not.toHaveProperty("proprio");
   });
 
   it("o mestre pode entregar qualquer item", async () => {

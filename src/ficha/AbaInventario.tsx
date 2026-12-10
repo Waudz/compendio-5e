@@ -3,11 +3,13 @@
 // escudos entram na CA pelo motor 2014: nada aqui soma bônus por conta própria. O que o jogador pode adicionar segue
 // `catalogue/disponibilidade` (o banco aplica a mesma lista).
 import { EVENTO_ABA_DA_FICHA, exemplaresNovos, rolagemFeita, rolagemPedida } from "./recebidos";
-import { useItensAbertos } from "../compendio/dadosDaCampanha";
 import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
 import { JanelaDeBase } from "../itens/SeletorBase";
+import { ItemPessoal, VincularAoCatalogo, type ItemPessoalPronto } from "../itens/ItemPessoal";
+import { ITEM_PROPRIO, ehProprio, proprioConsumivel } from "../itens/proprio";
+import { ehDoCompendio } from "../catalogue/itensDoCompendio";
 import { empilha } from "../itens/exemplar";
 import { LeitorDocumento, ImagemDoDocumento, useDocumentoDoExemplar } from "../documentos/Leitor";
 import { PesquisaDeItens } from "../itens/PesquisaDeItens";
@@ -17,7 +19,6 @@ import type { Documento } from "../compendio/conhecimento";
 import { lerEstadoJogo } from "./estadoJogo";
 import { JanelaEntrega } from "../compendio/EntregarItem";
 import { baseDoItem, ehItemMagico, nomeIdentificado, precisaDeBase } from "../itens/identificacao";
-import { itemComRaridade } from "../catalogue/disponibilidade";
 import {BookOpenText, ScanSearch, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, Dices, FlaskConical, Hash, History, Info, Link2, RefreshCw, ShieldCheck, ShieldOff, Sparkles, Trash2, BookOpen, Pencil, ScrollText} from "lucide-react";
 import { useEffect, useState } from "react";
 import { itemDaCampanha, useVersaoCatalogo } from "../catalogue/campanha";
@@ -37,7 +38,7 @@ import { ExcluirItem, kg, useDestinos, nomeDaInstancia as nome, podeUsar, Quanti
 import { LIMITE_SINTONIA } from "./inventarioAcoes";
 import { Confirmar, type Confirmacao } from "../ui/Confirmar";
 import { EditarAparencia, IdentificarItem, SintonizarItem } from "./JanelasMagicas";
-import { idDasRegras } from "../catalogue/srd-2014-items";
+import { descricaoDoItem, idDasRegras } from "../catalogue/srd-2014-items";
 import { useBancoDeItens } from "../compendio/dadosDaCampanha";
 import { useExemplares } from "../compendio/exemplares";
 import { registroSpec } from "../compendio/navegacao";
@@ -61,7 +62,7 @@ type Props = PropsAba & {
   sintonizar?: (instancia: string, ativa: boolean) => Promise<string | null>;
   personagemId?: string; campaignId?: string;
 };
-type Janela = { tipo: "detalhes" | "usar" | "transferir" | "quantidade" | "excluir" | "cargas" | "identificar" | "sintonizar" | "aparencia"; item: InventoryEntry; daJanela?: boolean } | null;
+type Janela = { tipo: "detalhes" | "usar" | "transferir" | "quantidade" | "excluir" | "cargas" | "identificar" | "sintonizar" | "aparencia" | "editar" | "vincular"; item: InventoryEntry; daJanela?: boolean } | null;
 
 export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenContent, vista, onVista, filtro: filtroGuardado, onFiltro, moedas = TODAS_AS_MOEDAS, mestre = false, usarItem, usarEmOutro, transferir, transferirMoedas, identificarExemplar, sintonizar, personagemId, campaignId }: Props) {
   const novos = exemplaresNovos(draft, sheet.inventory), recente = novos.values().next().value as string | undefined;
@@ -87,6 +88,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const exigeSintonia = (i: InventoryEntry) => !oculto(i) && !!srdItem(i.itemId)?.sintonia;
   const sintonizados = sheet.inventory.filter(i => i.attuned);
   const [confirmar, setConfirmar] = useState<Confirmacao | null>(null);
+  const [criando, setCriando] = useState<string>();
   const sel = useSelecaoDe(sheet.inventory.map(i => i.id)), [movendo, setMovendo] = useState<string[]>();
   // transferir vários de uma vez é operação do mestre (uma só no servidor); o jogador transfere um item por vez
   const loteDoMestre = mestre && !!codex?.negociarEmLote && !!personagemId && !!campaignId;
@@ -96,7 +98,10 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const peso = pesoCarregado(draft), capacidade = capacidadeDeCarga(sheet.abilities.str);
   const itens = filtrarItens(sheet.inventory, { texto, filtro, nome: nomeNaFicha, documento: docDe });
   const comSintonia = sheet.inventory.filter(i => exigeSintonia(i) || i.attuned);
-  const abertos = useItensAbertos(), permitido = (id: string) => mestre || (jogadorPodeAdicionar(id) && (abertos || !itemComRaridade(id)));
+  // o catálogo público inteiro, mágicos inclusive, está à disposição do jogador (o banco aplica a mesma lista desde a 0028)
+  const permitido = (id: string) => mestre || ehDoCompendio(id) || jogadorPodeAdicionar(id);
+  // a quantidade de um item que o banco ainda não libera ao jogador (entregue pelo mestre) só diminui
+  const podeAumentar = (id: string) => mestre || (!ehDoCompendio(id) && permitido(id));
   // item genérico pede a base; item mágico dado pelo mestre passa pela entrega (que começa não identificada)
   const [escolhendoBase, setEscolhendoBase] = useState<string | null>(null), [entregando, setEntregando] = useState<string | null>(null);
   const identificar = (i: InventoryEntry) => {
@@ -114,7 +119,21 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const definirQuantidade = (i: InventoryEntry, n: number) => onChange(registrarMovimento(changeInventoryInstanceQuantity(draft, i.id, n - i.quantity), `${nome(i)}: quantidade de ${i.quantity} para ${n}`));
   const excluir = (i: InventoryEntry) => onChange(registrarMovimento(changeInventoryInstanceQuantity(draft, i.id, -i.quantity), `Removido: ${i.quantity > 1 ? `${i.quantity}× ` : ""}${nome(i)}`, new Date(), novos.has(i.id) ? i.itemId : undefined));
   const equipar = (i: InventoryEntry, equipped: boolean) => onChange(registrarMovimento({ ...draft, inventory: draft.inventory.map(x => (x.id === i.id ? { ...x, equipped } : x)) }, `${equipped ? "Equipado" : "Desequipado"}: ${nome(i)}`));
+  const criarProprio = (novo: ItemPessoalPronto) => {
+    onChange(registrarMovimento(addInventoryInstance(draft, { id: novoId(), itemId: ITEM_PROPRIO, equipped: false, origin: "acquired", ...novo }), `Adicionado: ${novo.quantity > 1 ? `${novo.quantity}× ` : ""}${novo.customName}`));
+    setCriando(undefined); avisarSucesso(`Adicionado: ${novo.customName}`);
+  };
+  // item da lista do Compêndio: vira um exemplar próprio, com os dados da lista; repetir soma no mesmo
+  const adicionarDoCompendio = (id: string) => {
+    const d = srdItem(id)!, igual = sheet.inventory.find(i => i.itemId === ITEM_PROPRIO && i.proprio?.ref === id && i.customName === d.nome);
+    if (igual) { definirQuantidade(igual, igual.quantity + 1); avisarSucesso(`Adicionado: ${d.nome}`); return; }
+    criarProprio({ customName: d.nome, quantity: 1, description: descricaoDoItem(d),
+      proprio: { categoria: d.categoria, ref: id, ...(d.peso != null ? { peso: d.peso } : {}), ...(d.custo ? { valor: { v: d.custo.v, u: d.custo.u } } : {}) } });
+  };
+  const consumir = (i: InventoryEntry) => setConfirmar({ titulo: "Consumir", texto: `Consumir 1 de ${nome(i)}?`, acao: "Consumir",
+    fazer: () => onChange(registrarMovimento(changeInventoryInstanceQuantity(draft, i.id, -1), `Usou ${nome(i)}`)) });
   const adicionar = (itemId: string, rotulo: string, base?: string) => { if (!permitido(itemId)) return;
+    if (ehDoCompendio(itemId)) { adicionarDoCompendio(itemId); return; }
     if (mestre && bancoDeItens && personagemId && ehItemMagico(itemId) && !base) { setEntregando(itemId); return; }
     if (precisaDeBase(itemId, base)) { setEscolhendoBase(itemId); return; }
     const baseItemId = baseDoItem(itemId, base);
@@ -132,6 +151,9 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     ...(bancoDeItens && mestre && oculto(i) ? [{ rotulo: "Editar aparência", icone: Pencil, acao: () => setJanela({ tipo: "aparencia", item: i }) }] : []),
     ...(podeEquipar(idDasRegras(i)) ? [{ rotulo: i.equipped ? "Desequipar" : "Equipar", icone: i.equipped ? ShieldOff : ShieldCheck, acao: () => equipar(i, !i.equipped) }] : []),
     ...(podeUsar(i.itemId) ? [{ rotulo: "Usar", icone: Sparkles, acao: () => setJanela({ tipo: "usar", item: i }) }] : []),
+    ...(ehProprio(i) && proprioConsumivel(i.proprio) ? [{ rotulo: "Consumir", icone: Sparkles, acao: () => consumir(i) }] : []),
+    ...(ehProprio(i) ? [{ rotulo: "Editar item", icone: Pencil, acao: () => setJanela({ tipo: "editar", item: i }) }] : []),
+    ...(ehProprio(i) && mestre ? [{ rotulo: "Vincular ao catálogo", icone: Link2, acao: () => setJanela({ tipo: "vincular", item: i }) }] : []),
     ...(temCargas(i.itemId) ? [{ rotulo: "Recuperar cargas", icone: RefreshCw, acao: () => setJanela({ tipo: "cargas", item: i }) }] : []),
     ...(i.attuned ? [{ rotulo: "Encerrar sintonização", icone: Link2, acao: () => void encerrar(i), desabilitada: !sintonizar, motivo: "Disponível depois da atualização 0027" }]
       : exigeSintonia(i) ? [{ rotulo: "Sintonizar", icone: Link2, acao: () => setJanela({ tipo: "sintonizar", item: i }), desabilitada: !sintonizar, motivo: "Disponível depois da atualização 0027" }] : []),
@@ -144,8 +166,8 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const acoesDaJanela = (i: InventoryEntry) => acoes(i).filter(a => !["Ver detalhes", "Ler", "Abrir descoberta", "Alterar quantidade"].includes(a.rotulo));
   // exemplar com estado próprio nunca empilha: a unidade nova entra separada
   const maisUm = (i: InventoryEntry) => empilha(i) ? definirQuantidade(i, i.quantity + 1)
-    : onChange(registrarMovimento(addInventoryInstance(draft, { id: novoId(), itemId: i.itemId, quantity: 1, equipped: false, origin: "acquired", ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.imageId ? { imageId: i.imageId } : {}) }), `Adicionado: ${nome(i)}`));
-  const quantidadeDe = (i: InventoryEntry) => i.objectId ? undefined : { menos: i.quantity > 1 ? () => definirQuantidade(i, i.quantity - 1) : undefined, mais: permitido(i.itemId) ? () => maisUm(i) : undefined };
+    : onChange(registrarMovimento(addInventoryInstance(draft, { id: novoId(), itemId: i.itemId, quantity: 1, equipped: false, origin: "acquired", ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.imageId ? { imageId: i.imageId } : {}), ...(i.proprio ? { proprio: i.proprio, customName: i.customName, description: i.description } : {}) }), `Adicionado: ${nome(i)}`));
+  const quantidadeDe = (i: InventoryEntry) => i.objectId ? undefined : { menos: i.quantity > 1 ? () => definirQuantidade(i, i.quantity - 1) : undefined, mais: podeAumentar(i.itemId) ? () => maisUm(i) : undefined };
   // o item da janela é sempre o atual (a quantidade pode ter mudado enquanto ela estava aberta)
   const doDialogo = janela ? sheet.inventory.find(i => i.id === janela.item.id) ?? janela.item : null;
 
@@ -180,7 +202,8 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       {adicionando && <div className="ficha-adicionar">
         <PesquisaDeItens rotulo="Adicionar item ou documento" nomeDoCampo="Adicionar item do catálogo" autoFocus={!window.matchMedia("(max-width:700px)").matches} permitido={permitido}
           extras={searchCompendium(criadorRules, { kind: "item" }).map(l => ({ id: l.ref.id, nome: l.name }))} documentos={personagemId ? paraAdicionar : []}
-          rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar} onDocumento={setDocumentoAberto}/>
+          rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar} onDocumento={setDocumentoAberto} onCriarItem={setCriando}/>
+        <div className="ficha-adicionar-proprio"><button type="button" className="btn-secondary" onClick={() => setCriando("")}><Pencil size={14} aria-hidden="true"/> Criar item personalizado</button></div>
       </div>}
       <FiltrosDoInventario texto={texto} onTexto={setTexto} filtro={filtro} onFiltro={onFiltro}/>
       {sheet.inventory.length > 0 && <BarraDeSelecao selecao={sel} acoes={<>
@@ -190,8 +213,8 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       {sheet.inventory.length === 0 ? <p className="muted">Inventário vazio.</p> : itens.length === 0 ? <p className="muted" role="status">Nenhum item com esse filtro.</p> :
         <ul className={"ficha-itens " + vista}>{itens.map(i => {
           const doc = docDe(i), capa = exemplares.imagem(i), rotulo = nomeNaFicha(i), abrir = () => setJanela({ tipo: "detalhes", item: i });
-          return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} quantidade={doc || i.objectId ? undefined : { max: permitido(i.itemId) ? 9999 : i.quantity, onAjustar: d => definirQuantidade(i, Math.max(1, i.quantity + d)), onZerar: () => setJanela({ tipo: "excluir", item: i }) }} novo={novos.has(i.id) ? (i.id === recente ? "recente" : "sim") : undefined} documento={doc?.type} acoes={acoes(i)} onAbrir={abrir} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined}
-            imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : capa === undefined ? <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : capa}
+          return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} quantidade={doc || i.objectId ? undefined : { max: podeAumentar(i.itemId) ? 9999 : i.quantity, onAjustar: d => definirQuantidade(i, Math.max(1, i.quantity + d)), onZerar: () => setJanela({ tipo: "excluir", item: i }) }} novo={novos.has(i.id) ? (i.id === recente ? "recente" : "sim") : undefined} documento={doc?.type} acoes={acoes(i)} onAbrir={abrir} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined}
+            imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : capa === undefined || i.proprio ? <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId} proprio={i.proprio} nome={rotulo}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : capa}
             acaoRapida={doc ? <button type="button" className="item-acao" aria-label={`Ler ${rotulo}`} onClick={abrir}>Ler</button>
               : <AcaoPrincipal item={i} nome={rotulo} onEquipar={() => equipar(i, !i.equipped)} onUsar={() => setJanela({ tipo: "usar", item: i })} onIdentificar={oculto(i) && bancoDeItens && identificarExemplar ? () => setJanela({ tipo: "identificar", item: i }) : undefined}
                 onSintonizar={exigeSintonia(i) && !i.attuned && sintonizar ? () => setJanela({ tipo: "sintonizar", item: i }) : undefined}/>}/>;
@@ -209,6 +232,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       onConfirmar={async (p, operacao) => { await codex.negociarEmLote!(campaignId!, { de: personagemId!, para: p.contraparte, pagar: false, linhas: p.linhas.map(x => ({ item: x.chave, quantidade: x.quantidade, preco: null })) }, operacao); avisarSucesso("Itens transferidos."); avisarConhecimento(); avisarRegistros(); setMovendo(undefined); sel.limpar(); }}
       onFechar={() => setMovendo(undefined)}/>}
 
+    {criando !== undefined && <ItemPessoal nomeSugerido={criando} moedas={moedas ?? TODAS_AS_MOEDAS} onSalvar={criarProprio} onFechar={() => setCriando(undefined)}/>}
     {escolhendoBase && <JanelaDeBase itemId={escolhendoBase} onEscolher={base => adicionar(escolhendoBase, srdItem(escolhendoBase)!.nome, base)} onFechar={() => setEscolhendoBase(null)}/>}
     {documentoAberto && personagemId && <AquisicaoDeDocumento doc={documentoAberto} destino={{ id: personagemId, nome: draft.name.trim() || "este personagem" }} mestre={mestre} onFechar={() => setDocumentoAberto(undefined)}/>}
     {entregando && personagemId && <JanelaEntrega definitionId={entregando} nome={srdItem(entregando)?.nome ?? entregando} destinoInicial={{ id: personagemId, nome: draft.name.trim() || "este personagem" }} onFechar={() => setEntregando(null)}/>}
@@ -216,6 +240,8 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     {janela && doDialogo && <>
       {janela.tipo === "identificar" && identificarExemplar && <IdentificarItem nome={nome(doDialogo)} onIdentificar={() => identificarExemplar(doDialogo.id)} onFechar={voltarAosDetalhes}/>}
       {janela.tipo === "sintonizar" && sintonizar && <SintonizarItem nome={nome(doDialogo)} ativos={sintonizados.length} onSintonizar={() => sintonizar(doDialogo.id, true)} onFechar={voltarAosDetalhes}/>}
+      {janela.tipo === "editar" && <ItemPessoal inicial={doDialogo} moedas={moedas ?? TODAS_AS_MOEDAS} onFechar={() => setJanela(null)} onSalvar={novo => { onChange({ ...draft, inventory: draft.inventory.map(x => x.id === doDialogo.id ? { ...x, ...novo } : x) }); setJanela(null); }}/>}
+      {janela.tipo === "vincular" && <VincularAoCatalogo item={doDialogo} campaignId={campaignId} onFechar={() => setJanela(null)} onVincular={v => { onChange(registrarMovimento({ ...draft, inventory: draft.inventory.map(x => x.id === v.id ? v : x) }, `Vinculado ao catálogo: ${nome(doDialogo)}`)); setJanela(null); avisarSucesso("Item vinculado ao catálogo."); }}/>}
       {janela.tipo === "aparencia" && <EditarAparencia item={doDialogo} onFechar={() => setJanela(null)}/>}
       {janela.tipo === "cargas" && <RecuperarCargas item={doDialogo} onFechar={() => setJanela(null)}/>}
       {janela.tipo === "detalhes" && sheet.inventory.some(i => i.id === doDialogo.id) && <JanelaDoExemplar item={doDialogo} nome={nomeNaFicha(doDialogo)} acoes={acoesDaJanela(doDialogo).map(a => (a.rotulo === "Identificar" || a.rotulo === "Sintonizar" ? { ...a, acao: () => setJanela({ tipo: a.rotulo === "Identificar" ? "identificar" : "sintonizar", item: doDialogo, daJanela: true }) } : a))} onFechar={() => setJanela(null)}
@@ -223,7 +249,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
         notas={(() => { const c = lerEstadoJogo(draft).concedidos.filter(x => x.itemInstancia === doDialogo.id); return c.length ? <p>Concede enquanto estiver no inventário: {c.map(x => x.nome).join(", ")}.</p> : null; })()}/>}
       {janela.tipo === "usar" && <UsarItem item={doDialogo} nomeProprio={draft.name.trim() || "este personagem"} campaignId={campaignId} personagemId={personagemId} vida={draft.currentHp} maximo={sheet.maxHp} onUsar={cura => usarItem(doDialogo.id, cura)} onUsarEm={usarEmOutro && ((cura, alvo) => usarEmOutro(doDialogo.id, cura, alvo))} onFechar={() => setJanela(null)}/>}
       {janela.tipo === "transferir" && transferir && <TransferirItem item={doDialogo} campaignId={campaignId} personagemId={personagemId} onTransferir={(destino, q) => transferir(destino, doDialogo.id, q)} onFechar={() => setJanela(null)}/>}
-      {janela.tipo === "quantidade" && <QuantidadeItem item={doDialogo} podeAumentar={permitido(doDialogo.itemId)} onDefinir={n => definirQuantidade(doDialogo, n)} onFechar={() => setJanela(null)}/>}
+      {janela.tipo === "quantidade" && <QuantidadeItem item={doDialogo} podeAumentar={podeAumentar(doDialogo.itemId)} onDefinir={n => definirQuantidade(doDialogo, n)} onFechar={() => setJanela(null)}/>}
       {janela.tipo === "excluir" && <ExcluirItem item={doDialogo} restrito={!permitido(doDialogo.itemId)} onExcluir={() => excluir(doDialogo)} onFechar={() => setJanela(null)}/>}
     </>}
   </div>;

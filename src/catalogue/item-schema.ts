@@ -29,7 +29,7 @@ const armadura = z.object({
   furtividade: z.boolean(),
 }).strict();
 
-export const categoriasDeItem = ['arma', 'armadura', 'escudo', 'equipamento', 'municao', 'foco', 'kit', 'pacote', 'ferramenta', 'montaria-veiculo', 'magico', 'pocao', 'pergaminho'] as const;
+export const categoriasDeItem = ['arma', 'armadura', 'escudo', 'equipamento', 'municao', 'foco', 'kit', 'pacote', 'ferramenta', 'montaria-veiculo', 'magico', 'pocao', 'pergaminho', 'alimento', 'tesouro', 'mercadoria'] as const;
 export const raridades = ['mundano', 'common', 'uncommon', 'rare', 'very-rare', 'legendary', 'artifact'] as const;
 
 export const itemSchema = z.object({

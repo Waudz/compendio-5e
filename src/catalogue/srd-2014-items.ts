@@ -6,6 +6,7 @@ import dados from './data/srd-2014-items.json';
 import textos from './data/srd-2014-item-descriptions.json';
 import { itemDaCampanha } from './campanha';
 import { textoEditorial } from './editorial';
+import { itensDoCompendio, textosDoCompendio } from './itensDoCompendio';
 import { parseItemCatalogueFile, type ItemCatalogueFile, type SrdItem } from './item-schema';
 import type { ContentRef } from '../rules/content-registry';
 import { validateRulesCatalogue, type RulesCatalogue } from '../rules/rules-catalogue';
@@ -14,7 +15,7 @@ export const SRD_2014_SOURCE_ID = 'srd-2014';
 
 const rotuloCategoria: Record<SrdItem['categoria'], string> = {
   arma: 'Arma', armadura: 'Armadura', escudo: 'Escudo', equipamento: 'Equipamento de aventura', municao: 'Munição', foco: 'Foco de conjuração',
-  kit: 'Kit', pacote: 'Pacote de equipamento', ferramenta: 'Ferramenta', 'montaria-veiculo': 'Montaria ou veículo', magico: 'Item mágico', pocao: 'Poção', pergaminho: 'Pergaminho',
+  kit: 'Kit', pacote: 'Pacote de equipamento', ferramenta: 'Ferramenta', 'montaria-veiculo': 'Montaria ou veículo', magico: 'Item mágico', pocao: 'Poção', pergaminho: 'Pergaminho', alimento: 'Alimento ou bebida', tesouro: 'Joia, pedra ou arte', mercadoria: 'Material ou mercadoria',
 };
 const rotuloRaridade: Record<SrdItem['raridade'], string> = {
   mundano: 'mundano', common: 'comum', uncommon: 'incomum', rare: 'raro', 'very-rare': 'muito raro', legendary: 'lendário', artifact: 'artefato',
@@ -28,7 +29,7 @@ const moeda = { cp: 'pc', sp: 'pp', gp: 'po' } as const;
 const numero = (n: number) => String(n).replace('.', ',');
 
 /** A descrição do item, de uma fonte só: o texto do SRD 5.1 adaptado em português; sem texto próprio no SRD, o resumo estruturado. */
-export const descricaoDoItem = (item: SrdItem): string => textoEditorial('itens', item.id) ?? (textos.descricoes as Record<string, string>)[item.id] ?? describeItem(item);
+export const descricaoDoItem = (item: SrdItem): string => textoEditorial('itens', item.id) ?? (textos.descricoes as Record<string, string>)[item.id] ?? textosDoCompendio[item.id] ?? describeItem(item);
 
 /** Resumo em pt-BR derivado SOMENTE dos campos estruturados. */
 export function describeItem(item: SrdItem): string {
@@ -90,18 +91,23 @@ export function srdItemFile(): ItemCatalogueFile {
   return arquivo ??= parseItemCatalogueFile(dados);
 }
 
+let completo: readonly SrdItem[] | undefined;
+/** Todos os itens do catálogo público: os do arquivo SRD e os acrescentados pelo Compêndio. */
+export const itensDoCatalogo = (): readonly SrdItem[] => (completo ??= [...srdItemFile().items, ...itensDoCompendio]);
+
 /** O catálogo canônico de itens: uma entrada e uma definição por item, na mesma revisão do arquivo. */
 export function srdItemsCatalogue(): RulesCatalogue {
   if (catalogo) return catalogo;
   const file = srdItemFile();
-  const entries = file.items.map(item => ({ ref: srdItemRef(item.id), name: item.nome, ruleset: '5e-2014' as const }));
-  const definitions = file.items.map(item => ({ ref: srdItemRef(item.id), description: descricaoDoItem(item), data: Object.freeze({ ...item }) as Readonly<Record<string, unknown>> }));
+  const todos = itensDoCatalogo();
+  const entries = todos.map(item => ({ ref: srdItemRef(item.id), name: item.nome, ruleset: '5e-2014' as const }));
+  const definitions = todos.map(item => ({ ref: srdItemRef(item.id), description: descricaoDoItem(item), data: Object.freeze({ ...item }) as Readonly<Record<string, unknown>> }));
   const built: RulesCatalogue = {
     registry: { sources: [{ id: file.source.id, origin: 'srd-2014', title: file.source.title, ruleset: '5e-2014', license: file.source.license }], entries },
     definitions,
   };
   validateRulesCatalogue(built);
-  porId = new Map(file.items.map(i => [i.id, i]));
+  porId = new Map(todos.map(i => [i.id, i]));
   aliases = new Map(file.items.flatMap(i => (i.alias ?? []).map(a => [a, i.id] as const)));
   return catalogo = built;
 }

@@ -186,7 +186,7 @@ export const capacidadeDeCarga = (forca: number) => forca * 7;
 export type CategoriaInv = "armas" | "protecao" | "consumiveis" | "outros";
 export function categoriaDoItem(itemId: string): CategoriaInv {
   const d = srdItem(itemId);
-  return d?.arma ? "armas" : d?.armadura ? "protecao" : d?.categoria === "pocao" || d?.categoria === "municao" || d?.categoria === "pergaminho" ? "consumiveis" : "outros";
+  return d?.arma ? "armas" : d?.armadura ? "protecao" : d?.categoria === "pocao" || d?.categoria === "alimento" || d?.categoria === "municao" || d?.categoria === "pergaminho" ? "consumiveis" : "outros";
 }
 /** Só armas, armaduras, escudos e acessórios vestíveis podem ser equipados. */
 export function podeEquipar(itemId: string): boolean {
