@@ -545,3 +545,7 @@ O Codex produz os textos; o Claude corrige, integra e publica. Pacote em `conteu
 9. Jogador: conferir inventário e moedas; recarregar e conferir de novo.
 10. Desligar a rede do celular: aparece o aviso; religar e conferir que tudo volta.
 
+### Validação em produção (10/12/2026)
+
+Migrações `0047`–`0050` aplicadas (confirmado pelo William). Conferido sem alterar dados: visitante sem login é recusado nas tabelas e funções testadas; com a sessão real do mestre, as 5 abas da ficha de Gibraltar abrem, Encontros e Bestiário carregam e a prévia de jogador mostra as 2 criaturas reveladas só pelo nome. Falta a sessão real de jogador (celular).
+
