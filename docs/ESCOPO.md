@@ -515,9 +515,6 @@ Decisões: só a barra da janela é fixa; identidade e indicadores rolam, as aba
 - Falha ao carregar o perfil: reproduzida só na demonstração (corrigida); nome, e-mail e senha não testados com conta real.
 - Talentos de suplementos, histórico de descobertas, push externo e imagens em lote (depois da sessão).
 
-### Bloqueada
-
-- Abertura da própria ficha (Gibraltar Carissian): exige a conta real do jogador.
 
 ## Desenvolvimento paralelo com o Codex (10/12/2026)
 
@@ -547,5 +544,5 @@ O Codex produz os textos; o Claude corrige, integra e publica. Pacote em `conteu
 
 ### Validação em produção (10/12/2026)
 
-Migrações `0047`–`0050` aplicadas (confirmado pelo William). Conferido sem alterar dados: visitante sem login é recusado nas tabelas e funções testadas; com a sessão real do mestre, as 5 abas da ficha de Gibraltar abrem, Encontros e Bestiário carregam e a prévia de jogador mostra as 2 criaturas reveladas só pelo nome. Falta a sessão real de jogador (celular).
+Migrações `0047`–`0050` aplicadas (confirmado pelo William). Conferido sem alterar dados: visitante sem login é recusado nas tabelas e funções testadas; com a sessão real do mestre, as 5 abas da ficha de Gibraltar abrem, Encontros e Bestiário carregam e a prévia de jogador mostra as 2 criaturas reveladas só pelo nome. Com conta real de jogador no Android (app instalado), em 10/12: a própria ficha de Gibraltar abre (item antes bloqueado, resolvido); a notificação do Acólito liberado chega; a consulta, a expandida e o Bestiário mostram só nome, imagem e tipo/tamanho, sem estatísticas. Faltam iPhone, itens personalizados, documentos, encontro e tesouro.
 
