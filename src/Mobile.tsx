@@ -69,6 +69,15 @@ export function Mobile(_props: Props) {
   // Título de registro vem somente da projeção autorizada, nunca de um nome guardado em memória.
   const pageTitle=previa&&screen.kind==="identidade"?identidadesPublicas.find(p=>p.id===screen.ref)?.nome??"Personagem":previa&&["documento","ficha","criador","npc","monstro","identidade"].includes(screen.kind)?"Visão de jogador":screen.kind==="registro"?conhecidos.find(x=>x.id===screen.ref)?.title??"Registro":screen.kind==="npc"?conhecidos.find(x=>x.id===screen.ref)?.title??"NPC":["documento","ficha","criador","monstro"].includes(screen.kind)?tituloDe(screen.ref)??defaultTitle(screen):defaultTitle(screen);
   const current = tabId(screen);
+  // de que lado a nova tela entra: segue a ordem da barra inferior; telas abertas por cima entram pela direita e o Voltar pela esquerda
+  const anterior = useRef({ id: current, tela: screen, fundo: history.length });
+  const lado = useRef("direita");
+  if (anterior.current.id !== current) {
+    const ordem = (s: TabSpec) => s.kind === "campanha" ? 0 : s.kind === "secao" ? ["planejamento", "iniciativa", "encontros", "meus-personagens", "compendio"].indexOf(s.ref) + 1 : 0;
+    const de = ordem(anterior.current.tela), para = ordem(screen);
+    lado.current = history.length < anterior.current.fundo || (de > 0 || para > 0) && history.length === 0 && para < de ? "esquerda" : "direita";
+    anterior.current = { id: current, tela: screen, fundo: history.length };
+  }
   useDeslizarAbas(scroll);
   // seções da barra inferior (e Encontros, irmã da Iniciativa) não formam histórico entre si
   const ehRaiz = (s: TabSpec) => s.kind === "campanha" || (s.kind === "secao" && ["planejamento", "iniciativa", "encontros", "meus-personagens", "compendio", "campanhas"].includes(s.ref));
@@ -185,7 +194,7 @@ export function Mobile(_props: Props) {
     <div className="mobile-screen" ref={scroll}>
       {menuOpen && <GlobalMenu pagina onNavigate={navigate} onClose={() => setMenuOpen(false)}/>}
       {/* a tela fica montada sob o Menu: voltar a ela não perde estado */}
-      <div className="mobile-conteudo" hidden={menuOpen}>
+      <div className="mobile-conteudo" data-lado={lado.current} hidden={menuOpen}>
       {isMaster && (isPage("iniciativa") || isPage("encontros")) && <div className="ficha-subnav abas-padrao mobile-abas-combate" role="group" aria-label="Combate">
         {([["iniciativa", "Iniciativa"], ["encontros", "Encontros"]] as const).map(([ref, nome]) => <button key={ref} type="button" aria-pressed={isPage(ref)} className={isPage(ref) ? "active" : ""} onClick={() => navigate({ kind: "secao", ref })}>{nome}</button>)}
       </div>}

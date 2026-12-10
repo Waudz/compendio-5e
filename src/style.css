@@ -1697,3 +1697,13 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
  dialog.campanha-dialogo{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;overflow-y:auto;overscroll-behavior:contain;padding-top:env(safe-area-inset-top);padding-bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box}
  dialog.campanha-dialogo>header{position:sticky;top:0;z-index:2;background:var(--panel)}
 }
+
+/* celular: a nova tela entra de lado, sem piscar; o aviso de carregamento só aparece se demorar */
+@media (prefers-reduced-motion:no-preference){
+ .mobile-conteudo>:is(.content,.explorador){animation:tela-direita .18s ease-out}
+ .mobile-conteudo[data-lado=esquerda]>:is(.content,.explorador){animation-name:tela-esquerda}
+}
+@keyframes tela-direita{from{opacity:.35;transform:translateX(22px)}}
+@keyframes tela-esquerda{from{opacity:.35;transform:translateX(-22px)}}
+.mobile-conteudo .estado-consulta,.mobile-conteudo .carregando-suave{animation:aparecer-depois .2s ease .25s both}
+@keyframes aparecer-depois{from{opacity:0}to{opacity:1}}

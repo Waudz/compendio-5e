@@ -20,6 +20,11 @@ function abasDe(el: Element, raiz: Element): HTMLButtonElement[] {
 }
 const ativa = (b: HTMLButtonElement) => b.getAttribute("aria-selected") === "true" || b.getAttribute("aria-pressed") === "true" || b.getAttribute("aria-current") === "page" || b.classList.contains("ativo") || b.classList.contains("selecionado") || b.classList.contains("active");
 
+/** Só o que está abaixo da barra de abas entra de lado; cabeçalho e navegação ficam parados. */
+function deslizarConteudo(barra: Element, daDireita: boolean) {
+  for (let s = barra.nextElementSibling; s; s = s.nextElementSibling) (s as HTMLElement).animate?.([{ opacity: .35, transform: `translateX(${daDireita ? 22 : -22}px)` }, { opacity: 1, transform: "none" }], { duration: 180, easing: "ease-out" });
+}
+
 /** Um gesto horizontal passa para a aba interna vizinha. As bordas ficam livres para o "voltar" do sistema. */
 export function useDeslizarAbas(raiz: RefObject<HTMLElement>) {
   useEffect(() => {
@@ -34,7 +39,11 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>) {
       const dx = t.clientX - de.x, dy = t.clientY - de.y;
       if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
       const abas = abasDe(de.alvo, el), i = abas.findIndex(ativa);
-      if (i >= 0) abas[i + (dx < 0 ? 1 : -1)]?.click();
+      const vizinha = i >= 0 ? abas[i + (dx < 0 ? 1 : -1)] : undefined;
+      if (!vizinha) return;
+      const barra = vizinha.closest(BARRAS);
+      vizinha.click();
+      if (barra && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(() => deslizarConteudo(barra, dx < 0));
     };
     el.addEventListener("touchstart", comecar, { passive: true });
     el.addEventListener("touchend", terminar, { passive: true });

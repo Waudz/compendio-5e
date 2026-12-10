@@ -27,16 +27,21 @@ const SEM_TITULO = "Sem título";
 export const textoDaNota = (r: Registro) => semReferencias(previaTexto(r.content, 2000, " ") ?? "");
 const quando = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }); };
 
+/** Última lista e busca de cada pessoa em cada campanha: voltar à tela não a esvazia enquanto a consulta é refeita. */
+const lembradas = new Map<string, { notas: Registro[]; busca: string }>();
+
 export function AnotacoesPanel({ onOpenContent }: { onOpenContent?: (s: TabSpec) => void }) {
   const api = useRegistros(), { active } = useCampaigns(), { user } = useAuth(), versao = useVersaoRegistros(), cid = active?.campaign.id;
-  const [lista, setLista] = useState<{ cid: string; notas: Registro[] }>(), [erro, setErro] = useState(""), [tentativa, setTentativa] = useState(0);
-  const [aberta, setAberta] = useState<{ cid: string; id: string }>(), [busca, setBusca] = useState(""), [criando, setCriando] = useState(false);
+  const chave = `${user?.id}:${cid}`, antes = lembradas.get(chave);
+  const [lista, setLista] = useState<{ cid: string; notas: Registro[] } | undefined>(antes && cid ? { cid, notas: antes.notas } : undefined), [erro, setErro] = useState(""), [tentativa, setTentativa] = useState(0);
+  const [aberta, setAberta] = useState<{ cid: string; id: string }>(), [busca, setBusca] = useState(antes?.busca ?? ""), [criando, setCriando] = useState(false);
   const [excluindo, setExcluindo] = useState<Registro>();
   useEffect(() => {
     if (!api || !cid) return; let vivo = true;
     void api.list(cid, "scene").then(r => { if (!vivo) return; if (r.ok) { setLista({ cid, notas: r.data }); setErro(""); } else setErro(r.error); });
     return () => { vivo = false; };
   }, [api, cid, versao, tentativa, aberta]);
+  useEffect(() => { if (lista && lista.cid === cid) lembradas.set(chave, { notas: lista.notas, busca }); }, [lista, busca, chave, cid]);
   if (!active) return <div className="content"><h1>Anotações</h1><Aviso t="As anotações pertencem a uma campanha. Escolha uma campanha ativa na barra lateral."/></div>;
   if (!api) return <div className="content"><h1>Anotações</h1><Aviso t="Conta necessária para usar Anotações."/></div>;
   const notas = lista?.cid === cid ? lista!.notas.filter(r => r.ownerId === user?.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) : null;
@@ -53,7 +58,7 @@ export function AnotacoesPanel({ onOpenContent }: { onOpenContent?: (s: TabSpec)
   const abertaAqui = aberta && aberta.cid === cid ? aberta : undefined;
   const listaJsx = <>
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
-    {!notas && !erro && <p role="status" className="muted">Carregando anotações…</p>}
+    {!notas && !erro && <p role="status" className="muted carregando-suave">Carregando anotações…</p>}
     {vistas && !vistas.length && <p className="muted">{alvo ? "Nenhum resultado para esta busca." : "Nenhuma anotação ainda."}</p>}
     <ul className="registro-lista">{vistas?.map(r => { const t = textoDaNota(r); return <li key={r.id} className={`registro-linha${abertaAqui?.id === r.id ? " selecionada" : ""}`}>
       <button type="button" className="registro-item" aria-current={abertaAqui?.id === r.id ? "true" : undefined} onClick={() => setAberta({ cid: cid ?? "", id: r.id })}>
