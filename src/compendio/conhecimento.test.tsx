@@ -239,9 +239,9 @@ describe("Compêndio unificado", () => {
   const editarNaCarta = () => carta().getByRole('button', { name: /^Editar (identidade|registro)$/ });
   const gerenciar = async () => { fireEvent.click(carta().getByRole("button", { name: "Gerenciar conhecimento" })); await screen.findByRole("dialog", { name: "Gerenciar conhecimento" }); };
   const alternarPrevia = async () => {
-    fireEvent.click(screen.getByRole('button',{name:'Configurações'}));
-    fireEvent.click(screen.getByRole('button',{name:/^(Ver como jogador|Voltar à visão de mestre)$/}));
-    await waitFor(()=>expect(screen.queryByRole('region',{name:'Menu de navegação'})).toBeNull());
+    fireEvent.click(screen.getByRole('button',{name:/gerenciar campanhas/i}));
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem',{name:/^(Ver como jogador|Voltar à visão de mestre)$/}));
+    await waitFor(()=>expect(screen.queryByRole('menu')).toBeNull());
     fireEvent.click(within(screen.getByRole('navigation',{name:'Menu principal'})).getByRole('button',{name:'Pesquisar'})); fireEvent.click(await screen.findByRole("button", { name: "Ver o Compêndio completo" }));
     fireEvent.click(await screen.findByRole('button',{name:'Campanha'}));
   };

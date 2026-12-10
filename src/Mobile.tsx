@@ -199,7 +199,7 @@ export function Mobile(_props: Props) {
       <SinoNotificacoes onOpenContent={navigate}/>
     </header>}
     <div className="mobile-screen" ref={scroll}>
-      {menuOpen && <GlobalMenu pagina onNavigate={navigate} onClose={() => setMenuOpen(false)}/>}
+      {menuOpen && <GlobalMenu onNavigate={navigate} onClose={() => setMenuOpen(false)}/>}
       {/* a tela fica montada sob o Menu: voltar a ela não perde estado */}
       <div className="mobile-conteudo" data-lado={lado.current} data-gesto={porGesto.current || undefined} hidden={menuOpen}>
       {isMaster && (isPage("iniciativa") || isPage("encontros")) && <div className="ficha-subnav abas-padrao mobile-abas-combate" role="group" aria-label="Combate">

@@ -18,8 +18,8 @@ it.each(["mestre", "jogador"] as const)("menu %s contém só ações disponívei
   expect(document.querySelector('.mobile-topbar [aria-label="Abrir menu"]')).toBeNull();
   fireEvent.click(bottom.getByRole("button",{name:"Menu"}));
   const menu = within(await screen.findByRole("region",{name:"Menu de navegação"},{timeout:8000}));
-  for (const label of ["Minha conta","Configurações","Sobre o Compêndio","Sair","Diário"]) expect(menu.getByRole("button",{name:label})).toBeTruthy();
-  for (const label of ["Início","Anotações","Iniciativa","Compêndio"]) expect(menu.queryByRole("button",{name:label})).toBeNull();
+  for (const label of ["Perfil","Diário"]) expect(menu.getByRole("button",{name:label})).toBeTruthy();
+  for (const label of ["Início","Anotações","Iniciativa","Compêndio","Configurações","Minha conta","Sair"]) expect(menu.queryByRole("button",{name:label})).toBeNull();
   expect(menu.queryByRole("button",{name:"Encontros"}) !== null).toBe(role === "mestre");
   expect(menu.queryByRole("button",{name: "Personagens"})).not.toBeNull();
   expect(menu.queryByRole("button",{name: "Meus personagens"})).toBeNull();
@@ -27,32 +27,21 @@ it.each(["mestre", "jogador"] as const)("menu %s contém só ações disponívei
   fireEvent.click(bottom.getByRole("button",{name:"Início"})); await waitFor(() => expect(screen.queryByRole("region",{name:"Menu de navegação"})).toBeNull());
   expect(bottom.getByRole("button",{name:"Início"}).getAttribute("aria-current")).toBe("page");
 });
-it("desktop usa o mesmo menu e devolve foco ao fechar", async () => {
-  mobile = false; await renderApp(); const trigger = screen.getByRole("button",{name:"Configurações"}); trigger.focus(); fireEvent.click(trigger);
-  expect(within(screen.getByRole("dialog",{name:"Menu de navegação"})).getByRole("button",{name:"Aparência"})).toBeTruthy();
-  fireEvent.click(screen.getByRole("button",{name:"Fechar menu"})); expect(document.activeElement).toBe(trigger);
+it("no computador há um único item Perfil no menu lateral", async () => {
+  mobile = false; await renderApp();
+  expect(await screen.findByRole("button",{name:"Perfil"})).toBeTruthy();
+  for (const label of ["Configurações","Conta"]) expect(screen.queryByRole("button",{name:label})).toBeNull();
 });
-it("a confirmação de alterações não salvas recebe teclado acima do menu", async () => {
-  mobile = false; await renderApp(); fireEvent.click(screen.getByRole("button",{name:"Configurações"}));
-  const confirmation = document.createElement("div"); confirmation.setAttribute("role","alertdialog"); confirmation.setAttribute("aria-modal","true");
-  const cancel = document.createElement("button"); cancel.textContent = "Cancelar saída"; confirmation.append(cancel); document.body.append(confirmation);
-  try {
-    cancel.focus();
-    const tab = new KeyboardEvent("keydown",{key:"Tab",bubbles:true,cancelable:true});
-    expect(document.dispatchEvent(tab)).toBe(true);
-    fireEvent.keyDown(cancel,{key:"Escape"});
-    expect(screen.getByRole("dialog",{name:"Menu de navegação"})).toBeTruthy(); expect(document.activeElement).toBe(cancel);
-  } finally {confirmation.remove();}
-});
-it("configurações preservam o tema salvo e Sobre usa a versão do menu", async () => {
+it("o Perfil preserva o tema salvo e Sobre usa a versão do menu", async () => {
   localStorage.setItem("compendio5e:preferencia-tema","claro"); await renderApp();
   const open = () => fireEvent.click(within(screen.getByRole("navigation",{name:"Navegação mobile"})).getByRole("button",{name:"Menu"}));
   open(); const version = screen.getByText(/^Compêndio [0-9].*Alpha$/).textContent;
-  fireEvent.click(screen.getByRole("button",{name:"Configurações"}));
+  fireEvent.click(within(screen.getByRole("region",{name:"Menu de navegação"})).getByRole("button",{name:"Perfil"}));
   const select = await screen.findByLabelText("Tema neste aparelho"); expect((select as HTMLSelectElement).value).toBe("claro");
   fireEvent.change(select,{target:{value:"escuro"}}); expect(localStorage.getItem("compendio5e:preferencia-tema")).toBe("escuro");
   open(); expect(screen.getByText(/^Compêndio [0-9].*Alpha$/).textContent).toBe(version);
-  fireEvent.click(screen.getByRole("button",{name:"Sobre o Compêndio"}));
+  fireEvent.click(within(screen.getByRole("region",{name:"Menu de navegação"})).getByRole("button",{name:"Perfil"}));
+  fireEvent.click(await screen.findByRole("button",{name:"Sobre o Compêndio"}));
   expect(await screen.findByRole("heading",{name:"Sobre o Compêndio"})).toBeTruthy();
   expect(screen.getByRole("link",{name:"Repositório e documentação do projeto"}).getAttribute("href")).toBe("https://github.com/Waudz/compendio-5e");
 });

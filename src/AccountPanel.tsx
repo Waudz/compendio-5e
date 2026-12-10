@@ -1,12 +1,16 @@
 import { APP_PHASE, APP_VERSION } from "./version";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "./AuthContext";
 import { createProfileApi, PERFIL_ATUALIZADO, validarNomePerfil } from "./profiles";
 import { useUnsavedGuard } from "./unsaved";
 import { useUnsaved } from "./unsaved";
 import { validateEmail, validatePassword, type Result } from "./auth";
 import { lerTema, salvarTema, TEMAS, type Tema } from "./tema";
-import { InstalarAplicativo } from "./InstalarAplicativo";
+import { AplicativoNoPerfil } from "./AplicativoNoPerfil";
+import { ChevronRight } from "lucide-react";
+import { Modal } from "./ui/Modal";
+import { OrigemAbaContext } from "./abrirEmAba";
+import "./perfil.css";
 
 type Msg = { kind: "ok" | "err"; text: string } | null;
 
@@ -73,21 +77,49 @@ export function AuthForms() {
 
 function SeletorTema() {
   const [tema, setTema] = useState<Tema>(lerTema);
-  return <><h2>Aparência</h2><label>Tema neste aparelho<select value={tema} onChange={e => { const t = e.target.value as Tema; setTema(t); salvarTema(t); }}>{TEMAS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label></>;
+  return <><label>Tema neste aparelho<select value={tema} onChange={e => { const t = e.target.value as Tema; setTema(t); salvarTema(t); }}>{TEMAS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label></>;
 }
 
-/** Aba Conta (já autenticado): e-mail, alterar senha e sair. */
+/** Perfil (já autenticado): conta, preferências, aplicativo e sessão. Os formulários abrem em janela. */
 export function AccountPanel() {
   const { status, user, api, client } = useAuth();
-  const unsaved = useUnsaved();
+  const unsaved = useUnsaved(), origem = useContext(OrigemAbaContext);
   const f = useForm();
+  const [janela, setJanela] = useState<"nome" | "email" | "senha" | "sobre" | null>(null);
+  const nome = useNomeDeExibicao(client, user?.id);
   if (status !== "authenticated") return null;   // a porta de entrada garante a sessão; nada de conta sem login
-  return <div className="auth conta"><h1 className="titulo-repetido">Conta</h1>
-    <div className="conta-bloco"><ProfileName key={user?.id} client={client} userId={user?.id}/></div>
-    <div className="conta-bloco"><p>Conectado como <strong>{user?.email}</strong>.</p><EmailForm key={`email:${user?.id}`}/></div>
-    <div className="conta-bloco"><h2>Alterar senha</h2><NewPasswordForm/></div>
-    <div className="conta-bloco"><h2>Sessão</h2><button className="btn-secondary" disabled={f.busy} onClick={async () => { if (await unsaved.confirmAll()) await f.run(null, () => api!.signOut()); }}>Sair</button></div>
-    {f.notice}</div>;
+  const fechar = () => unsaved.guard([origem ?? "conta:perfil"], () => setJanela(null));
+  const linha = (rotulo: string, valor: string | undefined, abrir: () => void) =>
+    <button type="button" className="perfil-linha" aria-haspopup="dialog" onClick={abrir}><span>{rotulo}</span>{valor && <small>{valor}</small>}<ChevronRight size={16} aria-hidden="true"/></button>;
+  return <div className="auth conta perfil"><h1>{nome || "Perfil"}</h1>
+    <section className="conta-bloco" aria-label="Conta"><h2>Conta</h2>
+      {linha("Nome de exibição", nome, () => setJanela("nome"))}
+      {linha("E-mail", user?.email, () => setJanela("email"))}
+      {linha("Alterar senha", undefined, () => setJanela("senha"))}
+    </section>
+    <section className="conta-bloco" aria-label="Preferências"><h2>Preferências</h2><SeletorTema/></section>
+    <section className="conta-bloco" aria-label="Aplicativo"><h2>Aplicativo</h2><AplicativoNoPerfil/>{linha("Sobre o Compêndio", undefined, () => setJanela("sobre"))}</section>
+    <section className="conta-bloco" aria-label="Sessão"><h2>Sessão</h2>
+      <button type="button" className="btn-secondary" disabled={f.busy} onClick={async () => { if (await unsaved.confirmAll()) await f.run(null, () => api!.signOut()); }}>Sair da conta</button>
+    </section>
+    {f.notice}
+    {janela === "nome" && <Modal titulo="Nome de exibição" onFechar={fechar} sistema="sistema-dnd"><ProfileName key={user?.id} client={client} userId={user?.id}/></Modal>}
+    {janela === "email" && <Modal titulo="E-mail" onFechar={fechar} sistema="sistema-dnd"><p>Conectado como <strong>{user?.email}</strong>.</p><EmailForm key={`email:${user?.id}`}/></Modal>}
+    {janela === "senha" && <Modal titulo="Alterar senha" onFechar={fechar} sistema="sistema-dnd"><NewPasswordForm/></Modal>}
+    {janela === "sobre" && <Modal titulo="Sobre o Compêndio" onFechar={fechar} sistema="sistema-dnd" largura={640}><AboutPanel semTitulo/></Modal>}
+  </div>;
+}
+
+function useNomeDeExibicao(client: ReturnType<typeof useAuth>["client"], userId?: string) {
+  const [nome, setNome] = useState("");
+  useEffect(() => {
+    if (!client || !userId) return;
+    let vivo = true;
+    const ler = () => void createProfileApi(client, userId).load().then(r => { if (vivo && r.ok) setNome(r.data); });
+    ler(); window.addEventListener(PERFIL_ATUALIZADO, ler);
+    return () => { vivo = false; window.removeEventListener(PERFIL_ATUALIZADO, ler); };
+  }, [client, userId]);
+  return nome;
 }
 
 function ProfileName({client, userId}: {client: ReturnType<typeof useAuth>["client"]; userId?: string}) {
@@ -123,7 +155,7 @@ function ProfileName({client, userId}: {client: ReturnType<typeof useAuth>["clie
     return latestName.current !== snapshot ? {ok:false,error:"O nome anterior foi salvo. Há alterações mais recentes para salvar."} : {ok:true,message:"Nome atualizado."};
   };
   useUnsavedGuard("conta:perfil", loaded && name !== saved, async () => (await save()).ok);
-  return <section><h2>Nome de exibição</h2><p className="muted">Este nome identifica sua conta nas campanhas. Os nomes dos personagens não mudam.</p>
+  return <section><p className="muted">Este nome identifica sua conta nas campanhas. Os nomes dos personagens não mudam.</p>
     <form onSubmit={f.submit(() => f.run(null, save))}>
       <label>Nome de exibição<input autoComplete="nickname" maxLength={60} value={name} disabled={!loaded || loading} onChange={e => setName(e.target.value)}/></label>
       <button className="btn-primary" disabled={!loaded || loading || f.busy || name === saved}>{f.busy ? "Salvando…" : "Salvar nome"}</button>
@@ -135,7 +167,7 @@ function EmailForm() {
   const [email, setEmail] = useState(""); const f = useForm();
   const rawProviders: unknown = user?.app_metadata?.providers;
   const providers = Array.isArray(rawProviders) ? rawProviders.filter((p): p is string => typeof p === "string") : [];
-  return <section><h2>E-mail da conta</h2>
+  return <section>
     {providers?.length ? <p className="muted">Método de acesso: {providers.map(p => p === "email" ? "E-mail e senha" : p).join(", ")}</p> : null}
     <form onSubmit={f.submit(() => f.run(validateEmail(email), () => api!.changeEmail(email), r => {if (r.ok) setEmail("");}))}>
       <label>Novo e-mail<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)}/></label>
@@ -143,13 +175,9 @@ function EmailForm() {
     </form>{f.notice}</section>;
 }
 
-export function SettingsPanel() {
-  return <div className="auth"><h1>Configurações</h1><SeletorTema/></div>;
-}
-export function AboutPanel() {
-  return <div className="auth"><h1>Sobre o Compêndio</h1><p><strong>Compêndio 2.0</strong> · {APP_PHASE} · versão {APP_VERSION}</p>
+export function AboutPanel({ semTitulo }: { semTitulo?: boolean } = {}) {
+  return <div className="auth">{!semTitulo && <h1>Sobre o Compêndio</h1>}<p><strong>Compêndio 2.0</strong> · {APP_PHASE} · versão {APP_VERSION}</p>
     <p>Ferramenta gratuita para organizar campanhas, personagens e consultas de D&amp;D 5e (2014).</p>
-    <InstalarAplicativo/>
     <h2>Créditos e licenças</h2><p>Projeto de William de Almeida dos Santos e colaboradores.</p>
     <p>Este trabalho inclui material do System Reference Document 5.1 de Wizards of the Coast LLC, disponível em <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener noreferrer">SRD 5.1</a>. Esse material é licenciado sob <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a>.</p>
     <p>Interface: React, FlexLayout, dnd-kit, Mantine e Supabase JS (MIT); BlockNote (MPL-2.0); Lucide (ISC). As licenças dos dados e atribuições adicionais estão documentadas no repositório.</p>

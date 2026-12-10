@@ -14,13 +14,25 @@ export const instalado = () => window.matchMedia?.("(display-mode: standalone)")
 /** Função que aplica a versão nova (recarrega a página), quando há uma esperando. */
 let atualizacao: (() => void) | null = null;
 export const atualizacaoDisponivel = () => atualizacao;
-export const dispensarAtualizacao = () => { atualizacao = null; ouvintes.forEach(f => f()); };
+/** "Depois" só esconde o aviso: a versão nova continua esperando e pode ser aplicada pelo Perfil. */
+let adiada = false;
+export const avisoDeAtualizacao = () => (adiada ? null : atualizacao);
+export const dispensarAtualizacao = () => { adiada = true; ouvintes.forEach(f => f()); };
+/** Pergunta ao servidor se há versão nova. `null`: não deu para conferir (sem service worker ou sem rede). */
+let registro: ServiceWorkerRegistration | null = null;
+export async function verificarAtualizacao(): Promise<"atualizado" | "disponivel" | null> {
+  if (atualizacao) return "disponivel";
+  if (!registro) return null;
+  try { await registro.update(); } catch { return null; }
+  return atualizacao || registro.waiting || registro.installing ? "disponivel" : "atualizado";
+}
 export function registrarPwa(): void {
   if (!("serviceWorker" in navigator) || !import.meta.env.PROD || __PREVIEW_DEMO__) return;
   const base = import.meta.env.BASE_URL;
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (aplicando) window.location.reload(); });
   void navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).then(reg => {
-    const avisar = () => { const espera = reg.waiting; if (espera && navigator.serviceWorker.controller) { atualizacao = () => { aplicando = true; (reg.waiting ?? espera).postMessage("ATUALIZAR"); window.setTimeout(() => window.location.reload(), 4000); /* se a troca não vier, recarregar já traz a versão nova da rede */ }; ouvintes.forEach(f => f()); } };
+    const avisar = () => { const espera = reg.waiting; if (espera && navigator.serviceWorker.controller) { adiada = false; atualizacao = () => { aplicando = true; (reg.waiting ?? espera).postMessage("ATUALIZAR"); window.setTimeout(() => window.location.reload(), 4000); /* se a troca não vier, recarregar já traz a versão nova da rede */ }; ouvintes.forEach(f => f()); } };
+    registro = reg;
     avisar();
     reg.addEventListener("updatefound", () => { const novo = reg.installing; novo?.addEventListener("statechange", () => { if (novo.state === "installed") avisar(); }); });
     const verificar = () => { void reg.update().catch(() => {}); };

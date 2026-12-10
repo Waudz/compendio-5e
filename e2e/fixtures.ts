@@ -73,7 +73,7 @@ export async function navigate(page: Page, name: string) {
     }
     await nav.getByRole('button', {name:'Menu', exact:true}).click();
     const menu = page.getByRole('region', {name:'Menu de navegação'});
-    const label = name === 'Conta' ? 'Minha conta' : name === 'Personagens' ? /^(Meus personagens|Personagens)$/ : name === 'Campanhas' || name === 'Gerenciar campanhas' ? /^(Minhas|Gerenciar) campanhas$/ : name;
+    const label = name === 'Personagens' ? /^(Meus personagens|Personagens)$/ : name === 'Campanhas' || name === 'Gerenciar campanhas' ? /^(Minhas|Gerenciar) campanhas$/ : name;
     await menu.getByRole('button', {name:label, exact:true}).click();
     await expect(menu).toHaveCount(0);
   } else {

@@ -3,7 +3,6 @@ import { nomeDoRegistro } from "./rules/nome-exibicao";
 import {retornoLocal,useVersaoRetornoLocal} from "./retornoLocal";
 import {useIdentidades} from "./compendio/consulta";
 import { CICLO_ACESSO, type DetalheAcesso } from "./CicloPersonagens";
-import { GlobalMenu } from "./GlobalMenu";
 import {tituloCategoria} from "./Compendio";
 import { PageViewport } from "./PageViewport";
 import logo from "../compendio-logo.svg";
@@ -18,7 +17,7 @@ import { useConhecimento, itemConhecido } from "./compendio/conhecimento";
 import { jogadorPodeAdicionar } from "./catalogue/disponibilidade";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Action, Actions, Layout, DockLocation, type Model, TabNode, TabSetNode } from "flexlayout-react";
-import { Plus, RotateCcw, Maximize, ArrowLeft, ArrowRight, House as HomeIcon, ChevronLeft, ChevronRight, Pin, UserRound, X, BookOpen, ChevronDown, Settings } from "lucide-react";
+import { Plus, RotateCcw, Maximize, ArrowLeft, ArrowRight, House as HomeIcon, ChevronLeft, ChevronRight, Pin, UserRound, X, BookOpen, ChevronDown } from "lucide-react";
 import "flexlayout-react/style/dark.css";
 import { useAuth } from "./AuthContext";
 import { Carregando } from "./ui/Carregando";
@@ -91,7 +90,7 @@ function Workspace({ userId }: { userId: string }) {
   // Espaço de trabalho por usuário + campanha ativa + dispositivo: ao trocar, carrega o layout daquele escopo.
   const { status } = useAuth();
   const retornoVersao=useVersaoRetornoLocal();
-  const previa = useModoJogador().ativa;
+  const visao = useModoJogador(), previa = visao.ativa;
   const {items:identidadesPublicas}=useIdentidades();
   const { active, activeId: campaignId, memberships, setActive } = useCampaigns();
   const {items: conhecidosCatalogo}=useConhecimento();
@@ -107,7 +106,6 @@ function Workspace({ userId }: { userId: string }) {
   const [modelKey, setModelKey] = useState(scopeKey);
   const [, redraw] = useState(0);
   const [collapsed, setCollapsed] = useState(true);
-  const [globalMenuOpen, setGlobalMenuOpen] = useState(false);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const registrosApi = useRegistros(), pedidos = useRef(new Set<string>());
   const registrosV = useVersaoRegistros();   // títulos de registros abertos mudam o rótulo das abas
@@ -235,6 +233,7 @@ function Workspace({ userId }: { userId: string }) {
       onSelect: () => { void unsaved.api.confirmAll().then(ok => { if (ok) setActive(m.campaign.id); }); } })),
     ...(memberships.length ? ["-" as const] : []),
     { label: "Gerenciar campanhas…", onSelect: () => openMenu({ kind: "secao", ref: campaignsHub.page }) },
+    ...(visao.permitida ? [{ label: visao.ativa ? "Voltar à visão de mestre" : "Ver como jogador", onSelect: () => { void unsaved.api.confirmAll().then(ok => { if (ok) visao.alternar(); }); } }] : []),
   ] });
 
   const contextMenu = useCallback((node: TabNode | TabSetNode | { getType(): string }, e: React.MouseEvent) => {
@@ -419,11 +418,8 @@ function Workspace({ userId }: { userId: string }) {
           return <>{inicio}{(mobile ? [campaignsHub, ...visibleSections(active?.role === "mestre")] : desktopSections(active?.role ?? null)).map(({ page, title, icon }) =>
             item({ kind: "secao", ref: page }, title, icon, sectionId === `secao:${page}`))}</>;
         })()}
-        {!mobile && <button type="button" className="nav-item opcoes" aria-label="Configurações" title="Configurações" aria-haspopup="dialog" aria-expanded={globalMenuOpen} onClick={() => setGlobalMenuOpen(true)}>
-          <Settings size={19} aria-hidden="true"/><span className={collapsed?"sr-only":undefined}>Configurações</span>
-        </button>}
-        <NavItem spec={{ kind: "conta", ref: "perfil" }} className={activeId === "conta:perfil" ? "nav-item account selected" : "nav-item account"} title="Conta" onNavigate={openMenu} onMenu={showNavMenu}>
-          <UserRound size={19}/>{<span className={collapsed?"sr-only":undefined}>Conta</span>}
+        <NavItem spec={{ kind: "conta", ref: "perfil" }} className={activeId === "conta:perfil" ? "nav-item account selected" : "nav-item account"} title="Perfil" onNavigate={openMenu} onMenu={showNavMenu}>
+          <UserRound size={19}/>{<span className={collapsed?"sr-only":undefined}>Perfil</span>}
         </NavItem></nav>
       <button className="collapse" onClick={() => setCollapsed(v => !v)} aria-label={collapsed ? "Expandir menu" : "Recolher menu"}>
         {collapsed ? <ChevronRight size={18}/> : <><ChevronLeft size={18}/> Recolher menu</>}
@@ -438,7 +434,6 @@ function Workspace({ userId }: { userId: string }) {
             onRenderTab={renderTab} onRenderTabSet={renderSet} onTabSetPlaceHolder={placeholder} supportsPopout={false} realtimeResize
             icons={ICONES}/>}
     </main>
-    {!mobile && globalMenuOpen && <GlobalMenu comMenuLateral={!!active} onNavigate={openMenu} onClose={() => setGlobalMenuOpen(false)}/>}
     {menu && <ContextMenu menu={menu} onClose={closeMenu}/>}
     <BarraDePwa/><AnfitriaoDeConfirmacao/>
     {unsaved.dialog}

@@ -1,0 +1,8 @@
+/* Perfil: linhas compactas que abrem os formulários */
+.perfil .conta-bloco h2 { margin: 0 0 6px; }
+.perfil .perfil-linha { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; margin: 0 0 4px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; text-align: left; box-shadow: none; }
+.perfil button.perfil-linha { cursor: pointer; }
+.perfil .perfil-linha > span { margin-right: auto; }
+.perfil .perfil-linha small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.perfil .perfil-linha .btn-primary { width: auto; margin: 0; }
+.perfil .perfil-nota { margin: 4px 0; font-size: 12.5px; }

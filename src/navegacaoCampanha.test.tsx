@@ -61,7 +61,7 @@ describe("menu principal", () => {
     await montar([mA]);
     const n = nomesMenu();
     expect(n).not.toContain("Campanhas");
-    for (const s of ["Personagens", "Iniciativa", "Encontros", "Bestiário", "Pesquisar", "Conta"]) expect(n).toContain(s);
+    for (const s of ["Personagens", "Iniciativa", "Encontros", "Bestiário", "Pesquisar", "Perfil"]) expect(n).toContain(s);
     expect(sections.map(s => s.page)).not.toContain("campanhas");
   });
   it("celular: o funcionamento atual é preservado (Campanhas continua acessível na barra do celular)", async () => {
@@ -100,7 +100,7 @@ describe("seletor de campanha", () => {
   it("lista as campanhas, marca a ativa e dá acesso à gestão", async () => {
     await montar([mA, mB], "ca");
     abrirSeletor();
-    expect(itens()).toEqual(["Mesa dos Dragões (ativa)", "Mesa da Lua", "Gerenciar campanhas…"]);
+    expect(itens()).toEqual(["Mesa dos Dragões (ativa)", "Mesa da Lua", "Gerenciar campanhas…", "Ver como jogador"]);
     expect((within(screen.getByRole("menu")).getByRole("menuitem", { name: "Mesa dos Dragões (ativa)" }) as HTMLButtonElement).disabled).toBe(true);
     escolher("Gerenciar campanhas…"); expect(tabs()).toContain("Campanhas");
   });

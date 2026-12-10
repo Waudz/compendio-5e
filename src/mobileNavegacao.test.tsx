@@ -59,7 +59,7 @@ describe("celular: estrutura independente do FlexLayout", () => {
     await waitFor(() => expect(titulo()).toBe("Anotações"));
     expect(screen.queryByRole("button",{name:"Voltar"})).toBeNull();   // seções da barra não formam histórico entre si
     fireEvent.click(barra().getByRole("button", { name: "Menu" }));
-    fireEvent.click(within(screen.getByRole("region", { name: "Menu de navegação" })).getByRole("button", { name: "Minha conta" }));
+    fireEvent.click(within(screen.getByRole("region", { name: "Menu de navegação" })).getByRole("button", { name: "Perfil" }));
     fireEvent.click(await screen.findByRole("button", { name: "Voltar" })); await waitFor(() => expect(titulo()).toBe("Anotações"));
     expect(screen.queryByRole("button",{name:"Voltar"})).toBeNull(); void voltar;
   });
@@ -84,7 +84,7 @@ describe("celular: estrutura independente do FlexLayout", () => {
       expect(area()).toBeTruthy();
       topo = 420;
       fireEvent.click(barra().getByRole("button", { name: "Menu" }));
-      fireEvent.click(within(screen.getByRole("region", { name: "Menu de navegação" })).getByRole("button", { name: "Minha conta" }));
+      fireEvent.click(within(screen.getByRole("region", { name: "Menu de navegação" })).getByRole("button", { name: "Perfil" }));
       topo = 0;                                                              // a tela nova começa no topo
       fireEvent.click(await screen.findByRole("button", { name: "Voltar" }));
       await waitFor(() => expect(topo).toBe(420));

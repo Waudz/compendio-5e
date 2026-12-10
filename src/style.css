@@ -1720,3 +1720,6 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
   .mobile-simple .mobile-topbar>.mobile-page-title{grid-column:2;grid-row:1}
   .mobile-simple .mobile-topbar>:last-child{grid-column:3;grid-row:1;justify-self:end}
 }
+
+/* um único item no pé do menu lateral */
+.sidebar nav>.nav-item.account{margin-top:auto}

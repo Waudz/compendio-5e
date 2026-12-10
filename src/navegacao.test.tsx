@@ -197,11 +197,11 @@ describe("alterações não salvas", () => {
     const signOut = vi.fn(async () => ({ error: null }));
     (auth.client as unknown as { auth: Record<string, unknown> }).auth.signOut = signOut;
     await renderApp({ auth }); await abrirDoc("d1", "rascunho");
-    fireEvent.click(nav("Conta"), { ctrlKey: true });
-    fireEvent.click(await screen.findByRole("button", { name: "Sair" }));
+    fireEvent.click(nav("Perfil"), { ctrlKey: true });
+    fireEvent.click(await screen.findByRole("button", { name: "Sair da conta" }));
     expect(await screen.findByRole("alertdialog")).toBeTruthy(); expect(signOut).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" })); expect(signOut).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sair da conta" }));
     fireEvent.click(await screen.findByRole("button", { name: "Descartar alterações" }));
     await vi.waitFor(() => expect(signOut).toHaveBeenCalled());
   });

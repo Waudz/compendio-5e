@@ -611,3 +611,9 @@ Substitui o que valia antes sobre barras fixas nas fichas e gesto próprio das f
 ## Raças do Livro do Jogador de 2014 (10/12/2026)
 - Todas as raças e sub-raças do criador: as do SRD mais anão da montanha, elfo da floresta, drow, halfling robusto, gnomo da floresta e humano variante (só mecânica, textos próprios).
 - Talentos: escolhidos pelo humano variante. Entram sozinhos nas contas apenas Alerta, Duro de Matar, Móvel e Observador; aumentos de atributo e escolhas internas dos demais são anotados à mão. Talento no lugar do aumento de atributo (níveis 4+) continua entregue pelo mestre.
+
+## Perfil e aplicativo instalável (10/12/2026)
+- "Conta" e "Configurações" viraram um único item "Perfil" (menu lateral e menu do celular). No computador, "Gerenciar campanhas" e "Ver como jogador" ficam no seletor ao lado do nome da campanha.
+- Perfil: Conta (nome, e-mail e senha em janelas), Preferências (tema), Aplicativo (instalar, atualizar, versão, Sobre) e Sessão.
+- "Depois" no aviso de versão nova só esconde o aviso: o botão "Atualizar" continua no Perfil. "Aplicativo atualizado" só aparece quando a conferência com o servidor funciona.
+- Futuro, não implementado: notificações do sistema (push). As notificações internas continuam como estavam.

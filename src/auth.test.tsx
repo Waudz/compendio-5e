@@ -150,7 +150,7 @@ describe("AuthProvider + AccountPanel", () => {
   it("sessão persistida: abre já logado, e sair volta à porta de entrada", async () => {
     const f = fakeClient({}, { user }); mount(f);
     expect(await screen.findByText("ana@exemplo.com")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sair da conta" }));
     await waitFor(() => expect(f.auth.signOut).toHaveBeenCalled());
     await f.emit("SIGNED_OUT", null);
     expect(await screen.findByRole("heading", { name: "Entrar" })).toBeTruthy();
@@ -158,22 +158,24 @@ describe("AuthProvider + AccountPanel", () => {
   it("edita o nome da conta e preserva edições feitas durante o salvamento", async () => {
     let finish!: (value: unknown) => void;
     const delayed = new Promise(resolve => {finish = resolve;});
-    const query = {select: vi.fn(() => query), eq: vi.fn(() => query), update: vi.fn(() => query), single: vi.fn().mockResolvedValueOnce({data:{display_name:"Ana"},error:null}).mockImplementationOnce(() => delayed)};
+    let salvando = false;   // o perfil é lido por mais de uma tela: só a gravação fica pendente
+    const query = {select: vi.fn(() => query), eq: vi.fn(() => query), update: vi.fn(() => { salvando = true; return query; }), single: vi.fn(() => salvando ? delayed : Promise.resolve({data:{display_name:"Ana"},error:null}))};
     const f = fakeClient({}, {user}); Object.assign(f.client, {from:vi.fn(() => query)});
-    mount(f); await waitFor(() => expect((screen.getByLabelText("Nome de exibição") as HTMLInputElement).value).toBe("Ana"));
-    fill("Nome de exibição", "Ana nova"); fireEvent.click(screen.getByRole("button", {name:"Salvar nome"}));
-    fill("Nome de exibição", "Ana mais recente");
+    mount(f); fireEvent.click(await screen.findByRole("button", { name: /^Nome de exibição/ })); await waitFor(() => expect((screen.getByRole("textbox", { name: "Nome de exibição" }) as HTMLInputElement).value).toBe("Ana"));
+    fireEvent.change(screen.getByRole("textbox", { name: "Nome de exibição" }), { target: { value: "Ana nova" } }); fireEvent.click(screen.getByRole("button", {name:"Salvar nome"}));
+    fireEvent.change(screen.getByRole("textbox", { name: "Nome de exibição" }), { target: { value: "Ana mais recente" } });
     await act(async () => {finish({data:{display_name:"Ana nova"},error:null}); await delayed;});
-    expect((screen.getByLabelText("Nome de exibição") as HTMLInputElement).value).toBe("Ana mais recente");
+    expect((screen.getByRole("textbox", { name: "Nome de exibição" }) as HTMLInputElement).value).toBe("Ana mais recente");
     expect((screen.getByRole("button", {name:"Salvar nome"}) as HTMLButtonElement).disabled).toBe(false);
     expect(query.update).toHaveBeenCalledWith({display_name:"Ana nova"});
   });
   it("alteração de e-mail solicita confirmação e mantém o endereço atual", async () => {
     const f = fakeClient({}, {user}); mount(f); await screen.findByText(user.email!);
+    fireEvent.click(await screen.findByRole("button", { name: /^E-mail/ })); 
     fill("Novo e-mail", "outro@exemplo.com"); fireEvent.click(screen.getByRole("button", {name:"Solicitar alteração de e-mail"}));
     expect((await screen.findByRole("status")).textContent).toMatch(/Confirme a alteração/);
     expect(f.auth.updateUser).toHaveBeenCalledWith({email:"outro@exemplo.com"}, {emailRedirectTo:expect.any(String)});
-    expect(screen.getByText(user.email!)).toBeTruthy();
+    expect(screen.getAllByText(user.email!).length).toBeGreaterThan(0);
   });
   it("evento PASSWORD_RECOVERY abre a tela de nova senha e valida confirmação", async () => {
     const f = fakeClient(); mount(f); await screen.findByRole("heading", { name: "Entrar" });
@@ -192,8 +194,8 @@ describe("AuthProvider + AccountPanel", () => {
   });
   it("o app abre a aba Conta pelo menu lateral (autenticado)", async () => {
     await renderApp();
-    fireEvent.click(screen.getByRole("button", { name: "Conta" }));
-    expect(document.querySelector(".flexlayout__tabset_tabbar_inner")?.textContent).toMatch(/Conta/);
+    fireEvent.click(screen.getByRole("button", { name: "Perfil" }));
+    expect(document.querySelector(".flexlayout__tabset_tabbar_inner")?.textContent).toMatch(/Perfil/);
   });
   it.each(["SIGNED_IN", "SIGNED_OUT"])("resposta inicial atrasada não desfaz evento mais recente: %s", async event => {
     type SessionResult = { data: { session: { user: User } | null }; error: null };

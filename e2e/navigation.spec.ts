@@ -1,14 +1,14 @@
-import { test, expect, openDemo, navigate, campaignName, escolherCategoria, criarEncontro, adicionarCriaturaAvulsa } from './fixtures';
+import { test, expect, openDemo, navigate, campaignName, escolherCategoria, criarEncontro, adicionarCriaturaAvulsa, fecharBusca } from './fixtures';
 
 for (const role of ['mestre', 'jogador'] as const) {
-  test(`navegação ${role}: Diário, Conta e retorno à campanha`, async ({ page }) => {
+  test(`navegação ${role}: Diário, Perfil e retorno à campanha`, async ({ page }) => {
     await openDemo(page, role);
     await navigate(page, 'Diário');
     await expect(page.getByRole('heading', { name: 'Diário', exact: true })).toBeVisible();
     await expect(page.getByText('3ª Sessão — O Festival', { exact: true })).toBeVisible();
-    await navigate(page, 'Conta');
-    await expect(page.getByRole('heading', { name: 'Conta', exact: true })).toBeVisible();
-    await expect(page.getByText(`${role}@demo.local`, { exact: true })).toBeVisible();
+    await navigate(page, 'Perfil');
+    await expect(page.getByRole('region', { name: 'Sessão', exact: true })).toBeVisible();
+    await expect(page.getByText(`${role}@demo.local`, { exact: true }).first()).toBeVisible();
     await navigate(page, 'Início');
     await expect(page.getByRole('heading', { name: campaignName, exact: true })).toBeVisible();
   });
@@ -24,6 +24,7 @@ test('mestre usa iniciativa local, preserva PV e rodada ao recarregar', async ({
   await page.getByLabel('PV (opcional)', { exact: true }).fill('7');
   await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
   await page.getByLabel('Quantidade de dano ou cura de Goblin de teste').fill('3');
+  await fecharBusca(page);
   await page.getByRole('button', { name: 'Causar dano a Goblin de teste' }).click();
   await page.getByRole('button', { name: 'Próximo turno', exact: true }).click();
   await expect(page.getByLabel('PV de Goblin de teste', { exact: true })).toHaveText('PV 4/7');

@@ -8,7 +8,7 @@ export const MAX_GROUPS = 2;
 export const MIN_GROUP_WIDTH = 220;
 
 // Um único lugar define os tipos de aba: para criar um novo (ex.: cena, encontro) basta acrescentar uma linha aqui e o painel correspondente.
-const kindLabel = { categoria: "Categoria", nova: "Nova aba", registro:"Registro", identidade:"Personagem", monstro:"Criatura", criatura:"Criatura", regra:"Regra", secao: "", conta: "Conta", campanha: "Campanha", ficha: "Ficha", npc: "NPC", documento: "Documento", item: "Item", magia: "Magia", criador: "Personagem" } as const;
+const kindLabel = { categoria: "Categoria", nova: "Nova aba", registro:"Registro", identidade:"Personagem", monstro:"Criatura", criatura:"Criatura", regra:"Regra", secao: "", conta: "Perfil", campanha: "Campanha", ficha: "Ficha", npc: "NPC", documento: "Documento", item: "Item", magia: "Magia", criador: "Personagem" } as const;
 export type Kind = keyof typeof kindLabel;
 export type TabSpec = { kind: Kind; ref: string; title?: string; pinned?: boolean; instance?: number };
 export type Page = "meus-personagens" | "campanhas" | "planejamento" | "diario" | "personagens" | "iniciativa" | "encontros" | "enciclopedia" | "compendio" | "documentos" | "regras" | "pesquisa";
@@ -53,7 +53,7 @@ export const parseTabId = (id: unknown): { kind: Kind; ref: string } | null => {
   return { kind, ref, ...(instance && Number.isSafeInteger(instance) ? { instance } : {}) };
 };
 export const defaultTitle = (s: TabSpec) =>
-  s.title?.trim().slice(0, 40) || (s.kind === "conta" ? (s.ref === "configuracoes" ? "Configurações" : s.ref === "sobre" ? "Sobre o Compêndio" : "Conta") : s.kind === "campanha" ? "Campanha" : s.kind === "criatura" ? "Criatura" : s.kind === "secao" ? knownSections.find(x => x.page === s.ref)?.title ?? s.ref : /^(custom-)?[0-9a-f]{8}-[0-9a-f]{4}-/i.test(s.ref) ? kindLabel[s.kind] : `${kindLabel[s.kind]} ${s.ref}`);   // nunca mostra o identificador interno
+  s.title?.trim().slice(0, 40) || (s.kind === "conta" ? (s.ref === "sobre" ? "Sobre o Compêndio" : "Perfil") : s.kind === "campanha" ? "Campanha" : s.kind === "criatura" ? "Criatura" : s.kind === "secao" ? knownSections.find(x => x.page === s.ref)?.title ?? s.ref : /^(custom-)?[0-9a-f]{8}-[0-9a-f]{4}-/i.test(s.ref) ? kindLabel[s.kind] : `${kindLabel[s.kind]} ${s.ref}`);   // nunca mostra o identificador interno
 
 const global: IJsonModel["global"] = {
   tabEnableClose: true, tabEnableRename: false, tabEnablePopout: false, tabEnablePopoutIcon: false, tabEnableFloat: false,

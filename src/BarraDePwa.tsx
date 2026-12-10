@@ -1,11 +1,11 @@
 // Avisos discretos do aplicativo instalável: versão nova disponível e falta de conexão.
 import { useEffect, useState } from "react";
-import { aoMudarInstalacao, atualizacaoDisponivel, dispensarAtualizacao } from "./pwa";
+import { aoMudarInstalacao, avisoDeAtualizacao, dispensarAtualizacao } from "./pwa";
 import { useUnsaved } from "./unsaved";
 
 export function BarraDePwa() {
   const unsaved = useUnsaved();
-  const [, atualizar] = useState(0), [online, setOnline] = useState(() => navigator.onLine), aplicar = atualizacaoDisponivel();
+  const [, atualizar] = useState(0), [online, setOnline] = useState(() => navigator.onLine), aplicar = avisoDeAtualizacao();
   useEffect(() => aoMudarInstalacao(() => atualizar(n => n + 1)), []);
   useEffect(() => {
     const mudou = () => setOnline(navigator.onLine);
