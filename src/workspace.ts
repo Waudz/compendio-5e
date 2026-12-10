@@ -1,7 +1,7 @@
 // Estado e operações puras do workspace (sem React, sem localStorage).
 // O layout é SEMPRE: linha raiz -> de 1 a 2 grupos (tabsets) lado a lado -> abas.
 // Nunca há linha dentro de coluna (grupos empilhados), popout, flutuantes ou bordas.
-import { BookMarked, BookOpen, Castle, ClipboardList, FileText, ScrollText, Shield, Swords, UserRound, Users } from "lucide-react";
+import { BookMarked, BookOpen, Castle, ClipboardList, FileText, ScrollText, Shield, Swords, UserRound, Users, Search } from "lucide-react";
 import { Action, Actions, DockLocation, Model, RowNode, TabNode, TabSetNode, type DropInfo, type IJsonModel, type IJsonTabNode, type IJsonTabSetNode, type Node } from "flexlayout-react";
 
 export const MAX_GROUPS = 2;
@@ -11,7 +11,7 @@ export const MIN_GROUP_WIDTH = 220;
 const kindLabel = { categoria: "Categoria", nova: "Nova aba", registro:"Registro", identidade:"Personagem", monstro:"Criatura", criatura:"Criatura", regra:"Regra", secao: "", conta: "Conta", campanha: "Campanha", ficha: "Ficha", npc: "NPC", documento: "Documento", item: "Item", magia: "Magia", criador: "Personagem" } as const;
 export type Kind = keyof typeof kindLabel;
 export type TabSpec = { kind: Kind; ref: string; title?: string; pinned?: boolean; instance?: number };
-export type Page = "meus-personagens" | "campanhas" | "planejamento" | "diario" | "personagens" | "iniciativa" | "encontros" | "enciclopedia" | "compendio" | "documentos";
+export type Page = "meus-personagens" | "campanhas" | "planejamento" | "diario" | "personagens" | "iniciativa" | "encontros" | "enciclopedia" | "compendio" | "documentos" | "regras" | "pesquisa";
 
 export type Section = { page: Page; title: string; icon: typeof Users; masterOnly?: boolean };
 /** Itens do menu principal. "Campanhas" NÃO está aqui: a gestão de campanhas fica no seletor junto à campanha ativa (ver `campaignsHub`). */
@@ -27,7 +27,7 @@ export const sections: Section[] = [
 ];
 /** Gestão de campanhas (criar, entrar, ativar): continua sendo uma seção válida (abas salvas, convites, seletor), mas não é item do menu principal do desktop. */
 export const campaignsHub: Section = { page: "campanhas", title: "Campanhas", icon: Castle };
-const knownSections: Section[] = [campaignsHub, ...sections, {page:"meus-personagens",title:"Ficha",icon:UserRound}];
+const knownSections: Section[] = [campaignsHub, ...sections, {page:"meus-personagens",title:"Ficha",icon:UserRound}, {page:"regras",title:"Regras",icon:BookOpen}, {page:"pesquisa",title:"Pesquisar",icon:Search}];
 /** Seções do menu para o papel atual. Anotações são acessíveis a ambos os papéis. */
 export const visibleSections = (isMaster: boolean): Section[] => sections.filter(s => s.page !== "enciclopedia" && s.page !== "documentos" && (!s.masterOnly || isMaster));
 /** Ordem do menu do desktop por papel (Início vem antes, separado). Sem campanha ativa (papel null) mantém todas as seções comuns. */

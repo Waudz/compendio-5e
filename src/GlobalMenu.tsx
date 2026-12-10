@@ -48,7 +48,7 @@ export function GlobalMenu({onNavigate, onClose, comMenuLateral, pagina}: {onNav
       </section>
       <section className="global-menu-group" aria-label="Conta e preferências"><h2>Conta e preferências</h2>
         <button onClick={() => go({kind:"conta", ref:"perfil"})}><UserRound size={18}/>Minha conta</button>
-        <button onClick={() => go({kind:"conta", ref:"configuracoes"})}><Settings size={18}/>Configurações</button>
+        <button onClick={() => go({kind:"conta", ref:"configuracoes"})}><Settings size={18}/>{pagina ? "Configurações" : "Aparência"}</button>
         <button onClick={() => go({kind:"conta", ref:"sobre"})}><Info size={18}/>Sobre o Compêndio</button>
       </section>
       <footer className="global-menu-group"><button disabled={busy || !api} onClick={async () => {
@@ -60,9 +60,9 @@ export function GlobalMenu({onNavigate, onClose, comMenuLateral, pagina}: {onNav
       </footer>
   </>;
   if (pagina) return <div className="content menu-pagina" role="region" aria-label="Menu de navegação">{conteudo}</div>;
-  return <div className="global-menu-overlay mobile-menu-overlay" onClick={onClose}>
+  return <div className={"global-menu-overlay mobile-menu-overlay" + (comMenuLateral !== undefined ? " menu-ancorado" : "")} onClick={onClose}>
     <div className="global-menu-sheet mobile-menu-sheet" role="dialog" aria-modal="true" aria-label="Menu de navegação" ref={dialog} onClick={e => e.stopPropagation()}>
-      <div className="mobile-menu-heading"><strong>Menu</strong><button aria-label="Fechar menu" onClick={onClose}><X size={20}/></button></div>
+      <div className="mobile-menu-heading"><strong>{comMenuLateral !== undefined ? "Configurações" : "Menu"}</strong><button aria-label="Fechar menu" onClick={onClose}><X size={20}/></button></div>
       {conteudo}
     </div>
   </div>;

@@ -79,6 +79,7 @@ export async function navigate(page: Page, name: string) {
   } else {
     // No computador o menu vai direto às categorias; o índice com a pesquisa global é o item Pesquisar.
     await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: name === 'Compêndio' ? 'Pesquisar' : name, exact: true }).click();
+    if (name === 'Compêndio') await page.getByRole('button', { name: 'Ver o Compêndio completo', exact: true }).filter({ visible: true }).click();
   }
 }
 

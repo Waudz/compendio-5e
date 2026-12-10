@@ -209,7 +209,7 @@ describe("Início no aplicativo", () => {
   });
   it("Início e o nome da campanha abrem a MESMA aba campanha:<id> (sem duplicar)", async () => {
     await abrir([mestre()]);
-    fireEvent.click(menu().getByRole("button", { name: "Pesquisar" }));
+    fireEvent.click(menu().getByRole("button", { name: "Pesquisar" })); fireEvent.click(await screen.findByRole("button", { name: "Ver o Compêndio completo" }));
     fireEvent.click(menu().getByRole("button", { name: "Início" }));
     await screen.findByTestId("campanha-inicio");
     fireEvent.click(screen.getByRole("button", { name: /campanha ativa/i }));

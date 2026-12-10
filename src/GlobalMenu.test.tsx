@@ -21,19 +21,19 @@ it.each(["mestre", "jogador"] as const)("menu %s contém só ações disponívei
   for (const label of ["Minha conta","Configurações","Sobre o Compêndio","Sair","Diário"]) expect(menu.getByRole("button",{name:label})).toBeTruthy();
   for (const label of ["Início","Anotações","Iniciativa","Compêndio"]) expect(menu.queryByRole("button",{name:label})).toBeNull();
   expect(menu.queryByRole("button",{name:"Encontros"}) !== null).toBe(role === "mestre");
-  expect(menu.queryByRole("button",{name: "Personagens"}) !== null).toBe(role === "mestre");
+  expect(menu.queryByRole("button",{name: "Personagens"})).not.toBeNull();
   expect(menu.queryByRole("button",{name: "Meus personagens"})).toBeNull();
   expect(document.querySelectorAll('.mobile-bottom-nav [aria-current="page"]')).toHaveLength(1);   // o próprio Menu
   fireEvent.click(bottom.getByRole("button",{name:"Início"})); await waitFor(() => expect(screen.queryByRole("region",{name:"Menu de navegação"})).toBeNull());
   expect(bottom.getByRole("button",{name:"Início"}).getAttribute("aria-current")).toBe("page");
 });
 it("desktop usa o mesmo menu e devolve foco ao fechar", async () => {
-  mobile = false; await renderApp(); const trigger = screen.getByRole("button",{name:"Opções"}); trigger.focus(); fireEvent.click(trigger);
-  expect(within(screen.getByRole("dialog",{name:"Menu de navegação"})).getByRole("button",{name:"Configurações"})).toBeTruthy();
+  mobile = false; await renderApp(); const trigger = screen.getByRole("button",{name:"Configurações"}); trigger.focus(); fireEvent.click(trigger);
+  expect(within(screen.getByRole("dialog",{name:"Menu de navegação"})).getByRole("button",{name:"Aparência"})).toBeTruthy();
   fireEvent.click(screen.getByRole("button",{name:"Fechar menu"})); expect(document.activeElement).toBe(trigger);
 });
 it("a confirmação de alterações não salvas recebe teclado acima do menu", async () => {
-  mobile = false; await renderApp(); fireEvent.click(screen.getByRole("button",{name:"Opções"}));
+  mobile = false; await renderApp(); fireEvent.click(screen.getByRole("button",{name:"Configurações"}));
   const confirmation = document.createElement("div"); confirmation.setAttribute("role","alertdialog"); confirmation.setAttribute("aria-modal","true");
   const cancel = document.createElement("button"); cancel.textContent = "Cancelar saída"; confirmation.append(cancel); document.body.append(confirmation);
   try {

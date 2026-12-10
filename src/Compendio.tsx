@@ -151,7 +151,7 @@ export const grupos = {
     },
     {
       id: "classes",
-      nome: "Classes",
+      nome: "Classes e subclasses",
       descricao: "Classes e progressão",
       Icon: Swords,
     },
@@ -229,6 +229,30 @@ function CompendioInicio({
    {!query.trim()&&<>{!wide&&<div className="cat-categorias" role="group" aria-label="Áreas do Compêndio">{(['Campanha','Regras'] as const).map(g=><button key={g} aria-pressed={grupo===g} onClick={()=>setGrupo(g)}>{g}</button>)}</div>}
    <div className="cd-home-groups">{(wide?['Campanha','Regras'] as const:[grupo]).map(g=><section key={g} aria-label={g}><h2>{g}</h2><div className="compendio-portais">{grupos[g].map(({id,nome,descricao,Icon})=><button key={id} className="compendio-portal" onClick={e=>{const s=categoriaSpec(id);if(!links.aoClicar(e,s))onOpenContent(s);}} onAuxClick={e=>links.aoBotaoDoMeio(e,categoriaSpec(id))} onContextMenu={e=>links.aoClicarDireito(e,categoriaSpec(id))}><span><strong>{nome}{id==='descobertas'&&notices.feed.discoveries>0&&<span className="cd-badge">{notices.feed.discoveries}<span className="sr-only"> {notices.feed.discoveries===1?'novidade':'novidades'}</span></span>}</strong>{' '}<small>{descricao}</small></span><Icon className="compendio-portal-arte" aria-hidden="true"/><ChevronRight size={18} aria-hidden="true"/></button>)}</div></section>)}</div></>}
   </div>;
+}
+
+/** Menu lateral "Regras": as consultas de regra em uma página (Itens e Magias já estão no menu). */
+export const ehCategoriaDeRegra = (id: string) => id !== "itens" && id !== "magias" && grupos.Regras.some(c => c.id === id);
+export function PaginaRegras({ onOpenContent }: { onOpenContent: (s: TabSpec) => void }) {
+  const unavailable = useCatalogueCampaign(onOpenContent);
+  const links = useAbrirEmAba();
+  if (unavailable) return unavailable;
+  return <div className="content compendio-inicio cd-home">
+    <h1>Regras</h1>
+    <div className="compendio-portais">{grupos.Regras.filter(c => ehCategoriaDeRegra(c.id)).map(({ id, nome, descricao, Icon }) => {
+      const spec: TabSpec = { kind: "categoria", ref: id, title: nome };
+      return <button key={id} type="button" className="compendio-portal" onClick={e => { if (!links.aoClicar(e, spec)) onOpenContent(spec); }} onAuxClick={e => links.aoBotaoDoMeio(e, spec)} onContextMenu={e => links.aoClicarDireito(e, spec)}>
+        <span><strong>{nome}</strong>{" "}<small>{descricao}</small></span><Icon className="compendio-portal-arte" aria-hidden="true"/><ChevronRight size={18} aria-hidden="true"/></button>;
+    })}</div>
+  </div>;
+}
+/** "Pesquisar" do menu: o campo de busca global, direto. */
+export function PaginaPesquisa({ onOpenContent }: { onOpenContent: (s: TabSpec) => void }) {
+  const unavailable = useCatalogueCampaign(onOpenContent);
+  const [query, setQuery] = useState(""), raiz = useRef<HTMLDivElement>(null);
+  useEffect(() => { raiz.current?.querySelector("input")?.focus(); }, [!!unavailable]);
+  return unavailable ?? <div className="content compendio-inicio cd-home" ref={raiz}><h1>Pesquisar</h1><PesquisaGlobal query={query} onQuery={setQuery} onOpenContent={onOpenContent}/>
+    {!query.trim() && <button type="button" className="btn-link" onClick={() => onOpenContent({ kind: "secao", ref: "compendio" })}>Ver o Compêndio completo</button>}</div>;
 }
 
 /** Aba `item:<id>`: definição completa do item. Também é o destino de "Consultar no Compêndio" no inventário. */

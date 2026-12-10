@@ -63,7 +63,7 @@ async function mount(role: "mestre" | "jogador", codex: CodexApi = api(), aventu
     within(
       screen.getByRole("navigation", { name: "Menu principal" }),
     ).getByRole("button", { name: "Pesquisar" }),
-  );
+  ); fireEvent.click(await screen.findByRole("button", { name: "Ver o Compêndio completo" }));
   await screen.findByRole("heading", { name: "Compêndio" });
   return codex;
 }
@@ -115,7 +115,7 @@ describe("Compêndio unificado", () => {
         .map((x) => x.textContent),
     ).toEqual(["Campanha", "Regras"]);
     expect(document.querySelectorAll(".compendio-portal")).toHaveLength(5);
-    fireEvent.click(screen.getByRole("button", { name: "Regras" }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Áreas do Compêndio' })).getByRole('button', { name: 'Regras' }));
     expect(document.querySelectorAll(".compendio-portal")).toHaveLength(7);
     expect(
       document.querySelectorAll(".compendio-portal:disabled"),
@@ -167,7 +167,7 @@ describe("Compêndio unificado", () => {
         }),
       ]),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Regras" }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Áreas do Compêndio' })).getByRole('button', { name: 'Regras' }));
     fireEvent.click(portal("Itens"));
     fireEvent.change(screen.getByLabelText("Pesquisar no Compêndio"), {
       target: { value: "ring of invisibility" },
@@ -239,10 +239,10 @@ describe("Compêndio unificado", () => {
   const editarNaCarta = () => carta().getByRole('button', { name: /^Editar (identidade|registro)$/ });
   const gerenciar = async () => { fireEvent.click(carta().getByRole("button", { name: "Gerenciar conhecimento" })); await screen.findByRole("dialog", { name: "Gerenciar conhecimento" }); };
   const alternarPrevia = async () => {
-    fireEvent.click(screen.getByRole('button',{name:'Opções'}));
+    fireEvent.click(screen.getByRole('button',{name:'Configurações'}));
     fireEvent.click(screen.getByRole('button',{name:/^(Ver como jogador|Voltar à visão de mestre)$/}));
     await waitFor(()=>expect(screen.queryByRole('region',{name:'Menu de navegação'})).toBeNull());
-    fireEvent.click(within(screen.getByRole('navigation',{name:'Menu principal'})).getByRole('button',{name:'Pesquisar'}));
+    fireEvent.click(within(screen.getByRole('navigation',{name:'Menu principal'})).getByRole('button',{name:'Pesquisar'})); fireEvent.click(await screen.findByRole("button", { name: "Ver o Compêndio completo" }));
     fireEvent.click(await screen.findByRole('button',{name:'Campanha'}));
   };
   const abrirRegistro = async (portalNome: string, nome: string) => {
@@ -375,7 +375,7 @@ describe("Compêndio unificado", () => {
     expect(screen.queryByRole("button", { name: /^Mira / })).toBeNull();
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
     await alternarPrevia();
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Pesquisar" }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Pesquisar" })); fireEvent.click(await screen.findByRole("button", { name: "Ver o Compêndio completo" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Personagens / }));
     expect(screen.queryByRole("combobox", { name: "Filtrar por conhecimento dos jogadores" })).toBeNull();
     await alternarPrevia();
@@ -727,7 +727,7 @@ describe("Compêndio unificado", () => {
   it("criar item com 'Registrar como descoberta' gera a definição da campanha e a página secreta ligada a ela", async () => {
     const codex = codexDemo(true, "ca");
     await mount("mestre", codex);
-    fireEvent.click(screen.getByRole("button", { name: "Regras" }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Áreas do Compêndio' })).getByRole('button', { name: 'Regras' }));
     fireEvent.click(portal("Itens"));
     fireEvent.click(await screen.findByRole("button", { name: "Criar item" }));
     const janela = screen.getByRole("dialog", { name: "Novo item" });
@@ -746,7 +746,7 @@ describe("Compêndio unificado", () => {
     const codex = { ...api([row({ category: "item", definitionId: "custom-revelado", title: "Chave revelada" })]),
       definitions: vi.fn(async () => [definicao("custom-revelado", "Chave revelada"), definicao("custom-possuido", "Chave apenas possuida"), definicao("unid-abc", "Chave estranha", true)]) };
     await mount("jogador", codex);
-    fireEvent.click(screen.getByRole("button", { name: "Regras" }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Áreas do Compêndio' })).getByRole('button', { name: 'Regras' }));
     fireEvent.click(portal("Itens"));
     fireEvent.change(screen.getByLabelText("Pesquisar no Compêndio"), { target: { value: "chave" } });
     expect(await screen.findByRole("button", { name: /^Chave revelada / })).toBeTruthy();
@@ -758,7 +758,7 @@ describe("Compêndio unificado", () => {
     const codex = { ...api(), definitions: vi.fn(async () => []), grantItem: vi.fn(async () => {}) };
     const fonte = { listar: vi.fn(async () => ({ ok: true as const, data: [{ id: "pj1", nome: "Lyra", classe: "Ladina", nivel: 3, alcunha: null, descricao: null, retratoUrl: null }] })) };
     await mount("mestre", codex, fonte as unknown as FonteAventureiros);
-    fireEvent.click(screen.getByRole("button", { name: "Regras" }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Áreas do Compêndio' })).getByRole('button', { name: 'Regras' }));
     fireEvent.click(portal("Itens"));
     fireEvent.change(screen.getByLabelText("Pesquisar no Compêndio"), { target: { value: "espada longa" } });
     fireEvent.click((await screen.findAllByRole("button", { name: /^Espada longa / }))[0]);

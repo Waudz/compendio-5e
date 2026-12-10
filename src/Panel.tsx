@@ -2,7 +2,7 @@ import { CriaturaPagina } from "./CriaturaPagina";
 import { FalhaDePagina } from "./FalhaDePagina";
 import {ListaCampanha} from "./compendio/ListaCampanha";
 import { RegistroCompendioPagina, IdentidadePagina, RegraPagina } from "./compendio/Paginas";
-import { CategoriaCompendio, MonstroPagina, NpcFichaPagina } from "./Compendio";
+import { CategoriaCompendio, MonstroPagina, NpcFichaPagina, PaginaRegras, PaginaPesquisa } from "./Compendio";
 import { BookOpen } from "lucide-react";
 import { AccountPanel, SettingsPanel, AboutPanel } from "./AccountPanel";
 import type { NavMode } from "./navigation";
@@ -30,7 +30,7 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
 }) {
   const {ativa} = useModoJogador();
   // A prévia representa um jogador genérico, sem ficha própria nem notas pessoais.
-  if (ativa && !['registro','identidade','categoria','regra','item','magia','campanha'].includes(kind) && !(kind === 'secao' && ['compendio','personagens','campanhas'].includes(id)))
+  if (ativa && !['registro','identidade','categoria','regra','item','magia','campanha'].includes(kind) && !(kind === 'secao' && ['compendio','personagens','campanhas','regras','pesquisa'].includes(id)))
     return <div className="content"><h1>Visão de jogador</h1><p>Esta área é pessoal ou administrativa. Volte à visão de mestre pelo Menu para acessá-la.</p></div>;
   if (ativa && ((kind === 'secao' && id === 'personagens') || kind === 'campanha')) return <ListaCampanha category="personagens" onBack={()=>{}} onOpenContent={onOpenContent}/>;
   if (kind === "categoria") return <CategoriaCompendio id={id} onOpenContent={onOpenContent}/>;
@@ -54,6 +54,8 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
   if (kind === "magia") return <MagiaPagina id={id} onOpenContent={onOpenContent}/>;
   if (kind === "criador") return <CriadorGuiado id={id} onOpenContent={onOpenContent}/>;
   if (kind === "secao" && id === "compendio") return <CompendioPanel onOpenContent={onOpenContent}/>;
+  if (kind === "secao" && id === "regras") return <PaginaRegras onOpenContent={onOpenContent}/>;
+  if (kind === "secao" && id === "pesquisa") return <PaginaPesquisa onOpenContent={onOpenContent}/>;
   if (kind === "secao" && id === "meus-personagens") return <MinhaFicha onOpenContent={onOpenContent}/>;
   if (kind === "secao" && id === "personagens") return <PersonagensPanel onOpenContent={onOpenContent}/>;
   if (kind === "secao" && id === "iniciativa") return <IniciativaPanel/>;

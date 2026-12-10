@@ -28,11 +28,12 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 const menu = () => within(screen.getByRole('navigation', { name: 'Menu principal' }));
 const montar = () => renderApp({ api: apiC(mestre) });
-const abrirCompendio = async () => { await waitFor(() => expect(menu().getByRole('button', { name: 'Pesquisar' })).toBeTruthy()); fireEvent.click(menu().getByRole('button', { name: 'Pesquisar' })); await screen.findByRole('heading', { name: 'Compêndio' }); categoria('Itens'); };
+const abrirCompendio = async () => { await waitFor(() => expect(menu().getByRole('button', { name: 'Pesquisar' })).toBeTruthy()); fireEvent.click(menu().getByRole('button', { name: 'Pesquisar' })); fireEvent.click(await screen.findByRole('button', { name: 'Ver o Compêndio completo' })); await screen.findByRole('heading', { name: 'Compêndio' }); categoria('Itens'); };
 const voltarDoCatalogo = () => document.querySelector('.compendio.cat') ? screen.queryByRole<HTMLButtonElement>('button',{name:mobile?'Voltar':'Voltar na aba'}) : null;
 const categoria = (nome: string) => {
   const back = voltarDoCatalogo(); if (back) fireEvent.click(back);
-  const area = screen.queryByRole('button', { name: nome === 'Monstros' ? 'Campanha' : 'Regras' }); if (area) fireEvent.click(area);
+  const areas = screen.queryByRole('group', { name: 'Áreas do Compêndio' });
+  const area = areas && within(areas).queryByRole('button', { name: nome === 'Monstros' ? 'Campanha' : 'Regras' }); if (area) fireEvent.click(area);
   fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + (nome === 'Monstros' ? 'Bestiário' : nome) + ' ') }));
 };
 const abas = () => [...document.querySelectorAll('.flexlayout__tabset_tabbar_inner .flexlayout__tab_button_content')].map(e => e.textContent?.replace(/\s*\(fixada\)$/, ''));

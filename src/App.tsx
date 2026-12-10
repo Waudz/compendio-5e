@@ -10,6 +10,7 @@ import { VoltarPaginaContext } from "./voltarPagina";
 import { currentPage, historyOf, visitPage, stepHistory } from "./tabHistory";
 import { NotificacoesProvider, SinoNotificacoes } from "./compendio/Notificacoes";
 import { secaoDaConsulta } from "./compendio/secaoDaConsulta";
+import { ehCategoriaDeRegra } from "./Compendio";
 import { CatalogoDaCampanha } from "./compendio/CatalogoDaCampanha";
 import { useVersaoCatalogo } from "./catalogue/campanha";
 import { useConhecimento, itemConhecido } from "./compendio/conhecimento";
@@ -354,6 +355,8 @@ function Workspace({ userId }: { userId: string }) {
   const activeId=activePage?tabId(activePage):"";
   const sectionId=activePage&&["registro","identidade","monstro","npc","regra","item","magia"].includes(activePage.kind)?secaoDaConsulta(activePage)
     :activePage&&["ficha","criador"].includes(activePage.kind)?(active?.role==="jogador"?"secao:meus-personagens":"secao:personagens"):activeId;
+  // as páginas de regra pertencem ao item "Regras" do menu
+  const itemDoMenu=sectionId.startsWith("categoria:")&&ehCategoriaDeRegra(sectionId.slice(10))?"secao:regras":sectionId;
   // Painel vazio (criado por divisão): clicar nele o torna o painel ativo, para onde vai a próxima seção aberta pelo menu.
   const placeholder = useCallback((g: TabSetNode) => <div className="empty" onPointerDown={() => { model.doAction(Actions.setActiveTabset(g.getId())); refresh(); }}>
     <h1>Painel vazio</h1><p>Escolha uma seção no menu lateral ou arraste uma aba para cá.</p></div>, [model, refresh]);
@@ -409,13 +412,13 @@ function Workspace({ userId }: { userId: string }) {
             <NavItem key={tabId(spec)} spec={spec} className={selecionado ? "nav-item selected" : "nav-item"} title={title} onNavigate={openMenu} onMenu={showNavMenu}>
               <Icon size={19}/>{<span className={collapsed?"sr-only":undefined}>{title}</span>}
             </NavItem>;
-          if (!mobile && active) return <MenuAgrupado role={active.role} recolhido={collapsed} inicio={inicio} abrirPesquisa={() => openMenu({ kind: "secao", ref: "compendio" })}
-            item={i => item(i.spec, i.titulo, i.icone, activeId === tabId(i.spec) || sectionId === tabId(i.spec))}/>;
+          if (!mobile && active) return <MenuAgrupado role={active.role} recolhido={collapsed} inicio={inicio} abrirPesquisa={() => openMenu({ kind: "secao", ref: "pesquisa" })}
+            item={i => item(i.spec, i.titulo, i.icone, activeId === tabId(i.spec) || itemDoMenu === tabId(i.spec))}/>;
           return <>{inicio}{(mobile ? [campaignsHub, ...visibleSections(active?.role === "mestre")] : desktopSections(active?.role ?? null)).map(({ page, title, icon }) =>
             item({ kind: "secao", ref: page }, title, icon, sectionId === `secao:${page}`))}</>;
         })()}
-        {!mobile && <button type="button" className="nav-item opcoes" aria-label="Opções" title="Opções" aria-haspopup="dialog" aria-expanded={globalMenuOpen} onClick={() => setGlobalMenuOpen(true)}>
-          <Settings size={19} aria-hidden="true"/><span className={collapsed?"sr-only":undefined}>Opções</span>
+        {!mobile && <button type="button" className="nav-item opcoes" aria-label="Configurações" title="Configurações" aria-haspopup="dialog" aria-expanded={globalMenuOpen} onClick={() => setGlobalMenuOpen(true)}>
+          <Settings size={19} aria-hidden="true"/><span className={collapsed?"sr-only":undefined}>Configurações</span>
         </button>}
         <NavItem spec={{ kind: "conta", ref: "perfil" }} className={activeId === "conta:perfil" ? "nav-item account selected" : "nav-item account"} title="Conta" onNavigate={openMenu} onMenu={showNavMenu}>
           <UserRound size={19}/>{<span className={collapsed?"sr-only":undefined}>Conta</span>}

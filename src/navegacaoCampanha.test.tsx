@@ -118,7 +118,7 @@ describe("seletor de campanha", () => {
   });
   it("alterações não salvas protegem a troca: Cancelar mantém a campanha e o texto; Descartar troca", async () => {
     await montar([mA, mB], "ca");
-    fireEvent.click(within(menu()).getByRole("button", { name: "Pesquisar" })); fireEvent.click(screen.getByRole("button", { name: "abrir rascunho" }));
+    fireEvent.click(within(menu()).getByRole("button", { name: "Pesquisar" })); fireEvent.click(await screen.findByRole("button", { name: "Ver o Compêndio completo" })); fireEvent.click(screen.getByRole("button", { name: "abrir rascunho" }));
     fireEvent.change(await screen.findByLabelText("Texto d1"), { target: { value: "importante" } });
     abrirSeletor(); escolher("Mesa da Lua");
     const dlg = await screen.findByRole("alertdialog");

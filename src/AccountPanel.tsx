@@ -81,13 +81,11 @@ export function AccountPanel() {
   const unsaved = useUnsaved();
   const f = useForm();
   if (status !== "authenticated") return null;   // a porta de entrada garante a sessão; nada de conta sem login
-  return <div className="auth"><h1>Conta</h1>
-    <p>Conectado como <strong>{user?.email}</strong>.</p>
-    <ProfileName key={user?.id} client={client} userId={user?.id}/>
-    <EmailForm key={`email:${user?.id}`}/>
-    <h2>Alterar senha</h2>
-    <NewPasswordForm/>
-    <div className="links"><button className="btn-secondary" disabled={f.busy} onClick={async () => { if (await unsaved.confirmAll()) await f.run(null, () => api!.signOut()); }}>Sair</button></div>
+  return <div className="auth conta"><h1>Conta</h1>
+    <div className="conta-bloco"><ProfileName key={user?.id} client={client} userId={user?.id}/></div>
+    <div className="conta-bloco"><p>Conectado como <strong>{user?.email}</strong>.</p><EmailForm key={`email:${user?.id}`}/></div>
+    <div className="conta-bloco"><h2>Alterar senha</h2><NewPasswordForm/></div>
+    <div className="conta-bloco"><h2>Sessão</h2><button className="btn-secondary" disabled={f.busy} onClick={async () => { if (await unsaved.confirmAll()) await f.run(null, () => api!.signOut()); }}>Sair</button></div>
     {f.notice}</div>;
 }
 
