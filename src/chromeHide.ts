@@ -37,19 +37,21 @@ export function useChromeHidden(enabled: boolean): boolean {
   useEffect(() => {
     if (!enabled) { setHidden(false); return; }
     let state = new WeakMap<EventTarget, { hidden: boolean; last: number; altura: number }>();
+    let agora = false;   // estado visível das barras: é o ponto de partida quando a referência é reiniciada
+    const mudar = (v: boolean) => { agora = v; setHidden(v); };
     const onScroll = (e: Event) => {
       const t = e.target;
       const el = t instanceof Element ? t : (document.scrollingElement as Element | null);
-      if (el?.classList.contains("mobile-screen") && el.scrollHeight <= el.clientHeight + 1) { setHidden(false); return; }   // o conteúdo encolheu: sem rolagem, não haveria como trazer as barras de volta
+      if (el?.classList.contains("mobile-screen") && el.scrollHeight <= el.clientHeight + 1) { mudar(false); return; }   // o conteúdo encolheu: sem rolagem, não haveria como trazer as barras de volta
       if (!el || el.scrollHeight <= el.clientHeight + 1) return; // ignora faixas só horizontais
-      if (interactionActive()) { setHidden(false); return; }
+      if (interactionActive()) { mudar(false); return; }
       const altura = el.clientHeight, top = posicaoUtil(el.scrollTop, el.scrollHeight, altura);
-      const prev = state.get(el) ?? { hidden: false, last: top, altura };
+      const prev = state.get(el) ?? { hidden: agora, last: top, altura };
       const next = passoDeRolagem(prev, top, altura, Math.max(0, el.scrollHeight - altura));
       state.set(el, next);
-      setHidden(next.hidden);
+      mudar(next.hidden);
     };
-    const show = () => setHidden(false);
+    const show = () => mudar(false);
     document.addEventListener("scroll", onScroll, { capture: true, passive: true }); // scroll não borbulha: captura pega os contêineres internos
     // troca por gesto mantém as barras como estavam; a rolagem restaurada da nova tela decide depois (no topo, aparecem)
     const novaTela = (e: Event) => { state = new WeakMap(); if (!(e as CustomEvent<{ porGesto?: boolean }>).detail?.porGesto) setHidden(false); };
