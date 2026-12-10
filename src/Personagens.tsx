@@ -223,6 +223,8 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   // ficha própria ou do mestre abre direto; os demais consultam a apresentação na carta do Compêndio
   const abrir = (s: TabSpec) => (s.kind === "criador" || (emJanela && s.kind !== "identidade") ? onOpenContent(s) : emJanela ? consultar(s) : abrirAqui(s));
   const cartoes = (rows: LinhaDePersonagem[], rotulo: string) => <CartoesCategoria rows={rows} view={visao} onOpen={abrir} listLabel={rotulo} extrasDe={extrasDe} marcacao={marcacao} enxuto/>;
+  // sob o título "Meus personagens" a marca em cada cartão só repetiria o agrupamento
+  const semMarca = (rows: LinhaDePersonagem[]) => rows.map(l => ({ ...l, meu: false, rodape: l.rodape?.replace(/^Meu personagem( · )?/, "") || undefined }));
   const criacao: OpcaoDeCriacao[] = [{ rotulo: "Criar aventureiro", icone: UserRound, acao: novo },
     ...(mestre && codex && !somenteMeus ? [{ rotulo: "Criar NPC", icone: Drama, acao: () => setCriandoNpc(true) }] : [])];
 
@@ -245,12 +247,12 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     {!!dados && !vazio && !linhas.length && <p className="muted" role="status">{termos.length ? "Nenhum personagem encontrado nesta pesquisa." : "Nenhum personagem neste filtro."}</p>}
     <section className="personagens-lista" aria-label="Personagens da campanha">
       {mostraSecoes ? <>
-        {meus.length > 0 && <section aria-label="Meus personagens"><h2 className="personagens-secao">{meus.length === 1 ? "Meu personagem" : "Meus personagens"}</h2>{cartoes(meus, "Meus personagens")}</section>}
+        {meus.length > 0 && <section aria-label="Meus personagens"><h2 className="personagens-secao">{meus.length === 1 ? "Meu personagem" : "Meus personagens"}</h2>{cartoes(semMarca(meus), "Meus personagens")}</section>}
         {outros.length > 0 && <section aria-label={tituloOutros}><h2 className="personagens-secao">{tituloOutros}</h2>{cartoes(outros, tituloOutros)}</section>}
         {!!dados && !vazio && linhas.length > 0 && (mestre || linhas.some(l => l.npc)) && <section aria-label="NPCs"><h2 className="personagens-secao">NPCs</h2>
           {linhas.some(l => l.npc) ? cartoes(linhas.filter(l => l.npc), "NPCs")
             : !carregandoNpcs && <p className="muted personagens-sem-npc">{termos.length || situacao !== "todos" ? "Nenhum NPC neste filtro." : "Nenhum NPC ainda."}</p>}</section>}
-      </> : cartoes(linhas, somenteMeus ? "Meus personagens" : "Aventureiros")}
+      </> : cartoes(somenteMeus ? semMarca(linhas) : linhas, somenteMeus ? "Meus personagens" : "Aventureiros")}
     </section>
     {fichas && locais.length > 0 && <div data-testid="rascunhos-locais"><h2>Rascunhos neste navegador <small className="muted">(experimental)</small></h2>
       <p className="muted">Criados antes do salvamento na campanha. Nada é enviado nem apagado sozinho: envie cada um quando quiser; a cópia local só é removida depois que o servidor confirmar.</p>
