@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from "react";
-import { EVENTO_TELA } from "../chromeHide";
+import { conteudoRolado, rolagemAlemDoCabecalho } from "./abasFixas";
 import "./deslizar.css";
 
 /** Barras de abas internas das fichas e janelas. Sem nenhuma à vista, o gesto anda pela barra inferior do aplicativo. */
@@ -72,7 +72,7 @@ const topoDe = (e: Element) => e.getBoundingClientRect().top - (parseFloat(getCo
 const deslocDe = (info: Barra, raiz: Element) => { const c = conteudoDe(info, raiz)[0]; return c ? topoDe(c) - limiteDe(info, raiz) : 0; };
 
 /** Retrato de uma aba já visitada: serve de prévia ao lado e para devolver a posição vertical. Nada é remontado para produzi-lo. */
-type Retrato = { nos: HTMLElement[]; rolagem: number; desloc: number; esquerda: number; largura: number };
+type Retrato = { nos: HTMLElement[]; desloc: number; esquerda: number; largura: number };
 function retratar(info: Barra, raiz: Element): Retrato | null {
   const conteudo = conteudoDe(info, raiz); if (!conteudo.length) return null;
   const caixa = raiz.getBoundingClientRect(), primeiro = conteudo[0].getBoundingClientRect();
@@ -85,19 +85,15 @@ function retratar(info: Barra, raiz: Element): Retrato | null {
     copia.querySelectorAll("img").forEach(img => { img.loading = "eager"; img.decoding = "sync"; });
     return copia;
   });
-  return { nos, rolagem: raiz.scrollTop, desloc: topoDe(conteudo[0]) - limiteDe(info, raiz), esquerda: primeiro.left - caixa.left, largura: primeiro.width };
+  return { nos, desloc: topoDe(conteudo[0]) - limiteDe(info, raiz), esquerda: primeiro.left - caixa.left, largura: primeiro.width };
 }
 
-/** Onde a vizinha vai aparecer depois da troca, para a prévia já nascer ali. */
-function destinoEm(info: Barra, raiz: Element, atual: number, retrato: Retrato | undefined): number {
+/** Onde a vizinha vai aparecer depois da troca, para a prévia já nascer ali. Nas fichas o cabeçalho não se mexe: com ele fora, cada aba
+ *  volta ao próprio ponto do conteúdo; com ele à vista, começa onde a atual começa. */
+function destinoEm(info: Barra, atual: number, destino: HTMLButtonElement, retrato: Retrato | undefined): number {
   if (info.principal) return retrato?.desloc ?? atual;
-  return atual - (rolagemDe(raiz, atual, retrato) - raiz.scrollTop);
-}
-/** Rolagem da aba de destino. Com as abas paradas no topo, volta exatamente aonde a pessoa a deixou (ou ao começo dela); o valor
- *  guardado é a rolagem, que não muda quando o cabeçalho recolhe ou reaparece. */
-function rolagemDe(raiz: Element, atual: number, retrato: Retrato | undefined): number {
-  if (atual >= 0) return raiz.scrollTop;
-  return retrato && retrato.desloc < 0 ? retrato.rolagem : raiz.scrollTop + atual;
+  const alem = rolagemAlemDoCabecalho(info.barra);
+  return alem === null ? atual : atual + alem - conteudoRolado(info.barra, rotulo(destino));
 }
 
 function montarPrevia(info: Barra, raiz: HTMLElement, retrato: Retrato | undefined, desloc: number): HTMLElement {
@@ -138,13 +134,6 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
       let m = retratos.get(info.barra); if (!m) retratos.set(info.barra, (m = new Map()));
       m.set(rotulo(info.botoes[info.i]), r);
     };
-    /** Barra parada no topo: leva a aba de destino ao ponto em que a pessoa a deixou (ou ao começo dela). */
-    const devolverPosicao = (info: Barra, rolagem: number) => {
-      if (!conteudoDe(info, el).length || Math.abs(el.scrollTop - rolagem) < 1) return;
-      el.scrollTop = rolagem;
-      window.dispatchEvent(new CustomEvent(EVENTO_TELA, { detail: { porGesto: true } }));   // ajuste automático não recolhe nem mostra as barras
-    };
-
     const limpar = (a: Arrasto) => {
       a.previa?.remove(); a.linha.remove(); a.barra.classList.remove("arrastando");
       for (const c of a.conteudo) { c.style.transform = ""; c.style.transition = ""; }
@@ -168,7 +157,7 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
       if (a.lado !== lado) {
         a.previa?.remove();
         const retrato = vizinha ? retratos.get(a.barra)?.get(rotulo(vizinha)) : undefined;
-        a.previa = vizinha ? montarPrevia(a, el, retrato, destinoEm(a, el, a.atual, retrato)) : undefined;
+        a.previa = vizinha ? montarPrevia(a, el, retrato, destinoEm(a, a.atual, vizinha, retrato)) : undefined;
         a.lado = lado;
       }
       for (const c of a.conteudo) { c.style.transition = transicao; c.style.transform = `translateX(${passo}px)`; }
@@ -187,7 +176,7 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
       ocupado = true;
       const largura = el.clientWidth || window.innerWidth || 360;
       const guardado = retratos.get(a.barra)?.get(rotulo(destino));
-      const alvo = destinoEm(a, el, a.atual, guardado), rolagem = rolagemDe(el, a.atual, guardado);
+      const alvo = destinoEm(a, a.atual, destino, guardado);
       posicionar(a, -a.lado * largura, SUAVE);
       window.setTimeout(() => {
         // a prévia segura a tela até o conteúdo de verdade estar montado, carregado e no lugar
@@ -200,8 +189,8 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
         const conferir = () => {
           if (acabou) return;
           const montado = pronto(conteudoDe(a, el));
-          if (montado && !a.principal && a.atual < 0) devolverPosicao(a, rolagem);
-          const noLugar = !a.principal || alvo >= 0 || Math.abs(deslocDe(a, el) - alvo) < 2;
+          // principal: espera a tela voltar à altura em que foi deixada; ficha: o conteúdo assentar onde a prévia o mostrou
+          const noLugar = (a.principal && alvo >= 0) || Math.abs(deslocDe(a, el) - alvo) < 2;
           if ((montado && noLugar) || Date.now() > limite) depoisDeDesenhar(2, fim); else window.setTimeout(conferir, 40);
         };
         depoisDeDesenhar(2, conferir);
@@ -218,10 +207,7 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
       if (principal && app?.contains(principal)) guardar(lerBarra(principal, true));
       else if (interna && el.contains(interna)) {
         const info = lerBarra(interna, false);
-        if (info.i < 0 || info.botoes[info.i] === botao) return;
-        guardar(info);
-        const atual = deslocDe(info, el), rolagem = rolagemDe(el, atual, retratos.get(interna)?.get(rotulo(botao)));
-        if (atual < 0) depoisDeDesenhar(2, () => devolverPosicao(info, rolagem));
+        if (info.i >= 0 && info.botoes[info.i] !== botao) guardar(info);
       }
     };
 
@@ -264,9 +250,7 @@ export function useDeslizarAbas(raiz: RefObject<HTMLElement>, escopo = "") {
       const vizinha = info.botoes[info.i + (dx < 0 ? 1 : -1)];
       if (!vizinha) return;
       guardar(info);
-      const atual = deslocDe(info, el), rolagem = rolagemDe(el, atual, retratos.get(info.barra)?.get(rotulo(vizinha)));
       trocar(vizinha);
-      if (!info.principal && atual < 0) depoisDeDesenhar(2, () => devolverPosicao(info, rolagem));
     };
     const cancelar = () => { inicio = null; largar(); };
     const app = el.parentElement ?? el;

@@ -1,7 +1,6 @@
 import { useBancoDeNpcs, useFichasComNpcs, useVidas } from "./npc/estado";
 import { confirmarApp } from "./ui/ConfirmarGlobal";
-import type { NpcEscolhido } from "./npc/SeletorNpc";
-import { BuscaCombatentes } from "./BuscaCombatentes";
+import { BuscaCombatentes, type EscolhaDeCombatentes } from "./BuscaCombatentes";
 import { useFecharMenu } from "./useFecharMenu";
 import { Linha, type Aplicar } from "./IniciativaLinha";
 import { ChevronLeft, ChevronRight, Ellipsis, LayoutGrid, List, Plus, RotateCcw, Swords, Trash2, Columns2 } from "lucide-react";
@@ -16,11 +15,9 @@ import { comEstadoDasFichas, idDePersonagem, idsDePersonagens, useMaximos, type 
 import { useVitais } from "./vitais/loja";
 import type { AcaoVital } from "./vitais/vitais";
 import { useLinhaRemota, type SyncRemoto } from "./useLinhaRemota";
-import type { Monstro } from "./catalogue/sistemas/dnd5e-2014/esquemas";
 import { rolarD20, type Rolagem } from "./combate";
 import { useLojaEncontros } from "./Encontros";
 import { adotarAvulsos, encontroDoCombateAvulso } from "./avulsos";
-import { IncluirNoCombate } from "./IncluirNoCombate";
 import { Modal } from "./ui/Modal";
 import { LootDaCriatura, LootDoCombate, TesouroDaCriatura } from "./LootEncontro";
 import { normalizarLoot } from "./estadoEncontro";
@@ -80,7 +77,7 @@ export function IniciativaPanel() {
   const [mods, setMods] = useState<Record<string, number>>({});   // bônus de iniciativa por combatente (monstros: Destreza do catálogo)
   const [rolagens, setRolagens] = useState<Record<string, Rolagem>>({});   // última rolagem de cada um (só para mostrar; o resultado já está na iniciativa)
   const retratos = useRetratosPersonagens(campaignId);
-  const [aIncluir, setAIncluir] = useState<Monstro>(), [finalizando, setFinalizando] = useState(false);
+  const [finalizando, setFinalizando] = useState(false);
   const lojaEnc = useLojaEncontros(userId, campaignId, podeGerenciar, nuvem), encontros = lojaEnc.estado;
   useEffect(() => {
     try { setVisualizacao(lerVisualizacaoCombate(localStorage.getItem(chaveVisualizacaoCombate(userId ?? "")))); setSepararLados(localStorage.getItem(`compendio5e:lados-combate:${userId ?? ""}`) !== "unificados"); }
@@ -119,25 +116,32 @@ export function IniciativaPanel() {
     incluir(e => adicionar(e, { nome, iniciativa: valorIni, lado, ...(max && max > 0 ? { pv: max, pvMax: max } : {}) }));
     setNome(""); setIni(""); setPv("");
   };
-  const adicionarMonstro = (m: Monstro) => setAIncluir(m);
-  const incluirMonstros = (m: Monstro, quantidade: number, iniciativa: number | null) => {
-    const bonus = modAtributo(m.atributos.dex);
-    const novos = Array.from({ length: quantidade }, () => ({ id: novoId(), r: iniciativa === null ? rolarD20(bonus) : undefined }));
-    setMods(x => ({ ...x, ...Object.fromEntries(novos.map(n => [n.id, bonus])) }));
-    setRolagens(x => ({ ...x, ...Object.fromEntries(novos.flatMap(n => (n.r ? [[n.id, n.r]] : []))) }));
-    incluir(e => novos.reduce((acc, n) => definirIniciativa(adicionar(acc, { id: n.id, nome: nomeCombatenteDisponivel(acc, quantidade > 1 ? `${m.nome} 1` : m.nome), iniciativa: 0, lado: "inimigo", pv: m.pv, pvMax: m.pv, ca: m.ca, ref: { tipo: "monstro", id: m.id } }), n.id, n.r?.total ?? iniciativa!), e));
-    setAIncluir(undefined);
+  /** Uma confirmação, uma inclusão: personagens primeiro, depois NPCs e criaturas do Bestiário juntos (para entrarem uma só vez no encontro em andamento). */
+  const adicionarEscolhidos = (escolha: EscolhaDeCombatentes) => {
+    for (const p of escolha.personagens) adicionarPersonagem(p, p.pvMax, p.pvAtual);
+    const jaEsta = (e: EstadoCombate, id: string) => e.combatentes.some(c => (c.ref?.tipo === "personagem" || c.ref?.tipo === "npc") && c.ref.id === id);
+    const passos: ((e: EstadoCombate) => EstadoCombate)[] = [], bonusDe: Record<string, number> = {}, rolou: Record<string, Rolagem> = {};
+    /* NPC entra uma única vez; o lado começa neutro e a iniciativa é rolada quando a ficha é de criatura. */
+    for (const n of escolha.npcs) {
+      const id = novoId(), pvs = { pv: n.pvAtual, pvMax: n.pvMax };
+      if (n.tipo === "personagem") { passos.push(e => (jaEsta(e, n.id) ? e : adicionar(e, { id, nome: n.nome, iniciativa: 0, lado: "neutro", ...pvs, ref: { tipo: n.tipo, id: n.id } }))); continue; }
+      const bonus = modAtributo(n.destreza), r = rolarD20(bonus);
+      bonusDe[id] = bonus; rolou[id] = r;
+      passos.push(e => (jaEsta(e, n.id) ? e : definirIniciativa(adicionar(e, { id, nome: nomeCombatenteDisponivel(e, n.nome), iniciativa: 0, lado: "neutro", ...pvs, ca: n.ca, ref: { tipo: n.tipo, id: n.id } }), id, r.total)));
+    }
+    for (const { monstro: m, quantidade } of escolha.monstros) {
+      const bonus = modAtributo(m.atributos.dex);
+      for (let i = 0; i < quantidade; i++) {
+        const id = novoId(), r = escolha.iniciativa === null ? rolarD20(bonus) : undefined;
+        bonusDe[id] = bonus; if (r) rolou[id] = r;
+        passos.push(e => definirIniciativa(adicionar(e, { id, nome: nomeCombatenteDisponivel(e, quantidade > 1 ? `${m.nome} 1` : m.nome), iniciativa: 0, lado: "inimigo", pv: m.pv, pvMax: m.pv, ca: m.ca, ref: { tipo: "monstro", id: m.id } }), id, r?.total ?? escolha.iniciativa!));
+      }
+    }
+    if (!passos.length) return;
+    setMods(x => ({ ...x, ...bonusDe })); setRolagens(x => ({ ...x, ...rolou }));
+    incluir(e => passos.reduce((acc, passo) => passo(acc), e));
   };
   const adicionarPersonagem = (p: { id: string; nome: string }, pvMax?: number, pvAtual?: number) => { if (pvMax === undefined || pvAtual === undefined) return; aplicar(e => e.combatentes.some(c => c.ref?.tipo === "personagem" && c.ref.id === p.id) ? e : adicionar(e, { nome: p.nome, iniciativa: 0, lado: "aliado", ...(pvMax ? { pv: pvAtual ?? pvMax, pvMax } : {}), ref: { tipo: "personagem", id: p.id } })); };
-  /** NPC entra uma única vez; o lado começa neutro e a iniciativa é rolada quando a ficha é de criatura. */
-  const adicionarNpc = (n: NpcEscolhido) => {
-    const tipo = n.tipo, jaEsta = (e: EstadoCombate) => e.combatentes.some(c => (c.ref?.tipo === "personagem" || c.ref?.tipo === "npc") && c.ref.id === n.id);
-    const id = novoId(), pvs = { pv: n.pvAtual, pvMax: n.pvMax };
-    if (n.tipo === "personagem") { incluir(e => (jaEsta(e) ? e : adicionar(e, { id, nome: n.nome, iniciativa: 0, lado: "neutro", ...pvs, ref: { tipo, id: n.id } }))); return; }
-    const bonus = modAtributo(n.destreza), r = rolarD20(bonus);
-    setMods(x => ({ ...x, [id]: bonus })); setRolagens(x => ({ ...x, [id]: r }));
-    incluir(e => (jaEsta(e) ? e : definirIniciativa(adicionar(e, { id, nome: nomeCombatenteDisponivel(e, n.nome), iniciativa: 0, lado: "neutro", ...pvs, ca: n.ca, ref: { tipo, id: n.id } }), id, r.total)));
-  };
   const ordem = vivo ? ordenar(vivo.combatentes) : [];
   const inaptos = new Set(vivo?.combatentes.filter(c => !apto(c)).map(c => c.id));
   const ninguemApto = ordem.length > 0 && inaptos.size === ordem.length;
@@ -214,7 +218,7 @@ export function IniciativaPanel() {
         <button type="button" className={visualizacao === "cartoes" ? "btn-secondary selecionado" : "btn-secondary"} aria-label="Cartões" title="Cartões" aria-pressed={visualizacao === "cartoes"} onClick={() => alterarVisualizacao("cartoes")}><LayoutGrid size={15} aria-hidden="true"/> Cartões</button>
         <button type="button" className={visualizacao === "lista" ? "btn-secondary selecionado" : "btn-secondary"} aria-label="Lista compacta" title="Lista compacta" aria-pressed={visualizacao === "lista"} onClick={() => alterarVisualizacao("lista")}><List size={15} aria-hidden="true"/> Lista compacta</button>
         <button type="button" className="btn-secondary" aria-label={separarLados ? "Lados separados" : "Lados unificados"} title={separarLados ? "Lados separados" : "Lados unificados"} aria-pressed={separarLados} onClick={() => { const v = !separarLados; setSepararLados(v); try { localStorage.setItem(`compendio5e:lados-combate:${userId}`, v ? "separados" : "unificados"); } catch { /* preferência em memória */ } }}><Columns2 size={15} aria-hidden="true"/><span className="sr-only">{separarLados ? "Lados separados" : "Lados unificados"}</span></button>
-      </div>} campaignId={campaignId} encontros={encontros.status === "pronto" ? encontros.valor : null} monstro={adicionarMonstro} personagem={adicionarPersonagem} npc={adicionarNpc} enviar={enc => { if (!aplicar(e => enviarParaCombate(e, enc))) return; lojaEnc.aplicar(l => l.map(x => x.id === enc.id ? marcarEnviado(x, enc) : x)); }} avulso={<form className="ini-form" onSubmit={submeter} aria-label="Adicionar combatente">
+      </div>} campaignId={campaignId} encontros={encontros.status === "pronto" ? encontros.valor : null} adicionar={adicionarEscolhidos} emCombate={new Set(combate.combatentes.flatMap(c => [...(c.encontro ? [`${c.encontro.encontroId}:${c.encontro.criaturaId}`] : []), ...(c.ref ? [`${c.ref.tipo}:${c.ref.id}`] : [])]))} enviar={enc => { if (!aplicar(e => enviarParaCombate(e, enc))) return; lojaEnc.aplicar(l => l.map(x => x.id === enc.id ? marcarEnviado(x, enc) : x)); }} avulso={<form className="ini-form" onSubmit={submeter} aria-label="Adicionar combatente">
         <label>Nome<input value={nome} onChange={e => setNome(e.target.value)} required maxLength={60}/></label>
         <label>Iniciativa<input inputMode="decimal" value={ini} onChange={e => setIni(e.target.value)} placeholder="0"/></label>
         <label>PV (opcional)<input inputMode="numeric" value={pv} onChange={e => setPv(e.target.value)}/></label>
@@ -229,7 +233,6 @@ export function IniciativaPanel() {
         : <div role="group" aria-label="Combatentes" className={separarLados ? "ini-grupos separados" : "ini-grupos"}>{(separarLados ? (["aliado", "inimigo", "neutro"] as Lado[]).map(l => ({ titulo: rotuloLado[l], grupo: (vivo!.combatentes as CombatenteVivo[]).filter(c => c.lado === l) })).filter(g => g.grupo.length) : [{ titulo: "", grupo: vivo!.combatentes as CombatenteVivo[] }]).map(({ titulo, grupo }) => <section key={titulo || "todos"} className="ini-grupo">{titulo && <h3>{titulo}</h3>}<ol className={`ini-lista ${visualizacao === "lista" ? "ini-lista-compacta" : "ini-lista-cartoes"}`} aria-label={titulo || "Ordem de iniciativa"}>{grupo.map(c => <Linha key={c.id} c={c} atual={c.id === combate.turno} aplicar={aplicar} naFicha={naFicha} aguardandoFicha={!!idDePersonagem(c) && !!fichas && !c.daFicha && !vit.carregado} aoRemover={() => removerCombatente(e => remover(e, c.id))} vital={bancoDeNpcs && idDePersonagem(c) ? { estado: vidas.estadoDe(idDePersonagem(c)!), confirmarMorte: () => { void confirmarApp(`Confirmar a morte de ${c.nome}? O estado vital muda para Morto; a ficha, a história e os vínculos continuam.`, { titulo: "Confirmar morte", acao: "Confirmar morte", perigo: true }).then(ok => { if (ok) void vidas.definir(idDePersonagem(c)!, "morto"); }); } } : undefined} bonus={mods[c.id] ?? 0} aoExaustao={c.ref?.tipo === "personagem" && c.daFicha ? n => void mudarExaustao(c.ref!.id, n) : undefined} retrato={c.ref?.tipo === "personagem" ? retratos.get(c.ref.id) ?? null : null} rolagem={rolagens[c.id]} aoLoot={c.encontro && encontros.status === "pronto" ? () => setLootDe({ encontroId: c.encontro!.encontroId, criaturaId: c.encontro!.criaturaId, nome: c.nome, ...(c.ref?.tipo === "npc" ? { npcId: c.ref.id } : {}) }) : undefined} aoRolar={r => setRolagens(x => ({ ...x, [c.id]: r }))} tesouro={tesouroDe(c)}/>)}</ol></section>)}</div>}
     {lootDe && encontros.status === "pronto" && (() => { const enc = encontros.valor.find(x => x.id === lootDe.encontroId); return enc ? <LootDaCriatura enc={enc} criaturaId={lootDe.criaturaId} nome={lootDe.nome} npcId={lootDe.npcId} coleta={lojaEnc.coleta} salvar={n => lojaEnc.aplicar(l => l.map(x => (x.id === n.id ? normalizarLoot(n, x) : x)))} onFechar={() => setLootDe(undefined)}/> : null; })()}
     </>}
-    {aIncluir && <IncluirNoCombate nome={aIncluir.nome} bonus={modAtributo(aIncluir.atributos.dex)} onFechar={() => setAIncluir(undefined)} onIncluir={(q, i) => incluirMonstros(aIncluir, q, i)}/>}
     {finalizando && <Modal titulo="Finalizar combate" onFechar={() => setFinalizando(false)} acoes={<>
       <button type="button" className="btn-secondary" onClick={() => setFinalizando(false)}>Cancelar</button>
       {avulso && <button type="button" className="btn-secondary" onClick={() => void finalizar(avulso)}>Salvar como encontro e finalizar</button>}

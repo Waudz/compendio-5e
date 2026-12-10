@@ -1,5 +1,5 @@
 // Layout da Iniciativa medido no navegador: controles de turno no extremo direito do PAINEL e categorias sem rolagem horizontal.
-import { test, expect, openDemo, navigate, expectNoHorizontalOverflow, abrirBusca } from './fixtures';
+import { test, expect, openDemo, navigate, expectNoHorizontalOverflow, abrirBusca, fecharBusca } from './fixtures';
 import type { Page } from '@playwright/test';
 
 async function medirControles(page: Page) {
@@ -42,46 +42,33 @@ async function medirCategorias(page: Page) {
   })).toEqual({ semRolagem: true, umaLinha: true, inteiros: true, vaoIgual: true, algumVisivel: true });
 }
 
+async function medirNaJanela(page: Page) { await abrirBusca(page); await medirCategorias(page); await fecharBusca(page); }
+
 async function preparar(page: Page) {
   await openDemo(page); await navigate(page, 'Iniciativa');
   await abrirBusca(page);
   await page.getByLabel('Buscar combatentes', { exact: true }).fill('goblin');
-  await page.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
-  if (await page.getByRole('button', { name: 'Adicionar ao combate' }).count()) await page.getByRole('button', { name: 'Adicionar ao combate' }).click();
-  await abrirBusca(page); // a busca fecha após adicionar; reabre para medir as categorias
+  await page.getByRole('checkbox', { name: 'Selecionar Goblin do Bestiário', exact: true }).click();
+  await page.getByRole('button', { name: /^Adicionar \d+ ao combate$/ }).click();
 }
 
 test('controles de turno no extremo direito e categorias sem rolagem na largura da janela', async ({ page }, info) => {
   await preparar(page);
-  await medirControles(page); await medirCategorias(page); await expectNoHorizontalOverflow(page);
+  await medirControles(page); await medirNaJanela(page); await expectNoHorizontalOverflow(page);
   await page.screenshot({ path: info.outputPath('iniciativa-layout.png') });
 });
 
-test('larguras de painel: todas cabem sem reticências; estreitas usam o menu, preservam a seleção e fecham', async ({ page }, info) => {
-  test.skip((page.viewportSize()?.width ?? 0) < 1024, 'Redimensiona o painel no desktop.');
+test('janela estreita: as categorias que não cabem vão para o menu, sem rolagem, e a escolha vale', async ({ page }) => {
+  await page.setViewportSize({ width: 340, height: 740 });
   await preparar(page);
-  const painel = (largura: string) => page.locator('.content.iniciativa').evaluate((el, w) => { (el as HTMLElement).style.maxWidth = w; }, largura);
-  await painel('900px'); await medirControles(page); await medirCategorias(page);
-  await expect(page.getByRole('button', { name: /Mais categorias/ })).toHaveCount(0);
-  for (const largura of ['520px', '420px', '360px', '300px', '240px']) {
-    await painel(largura); await medirControles(page); await medirCategorias(page);
-    await page.screenshot({ path: info.outputPath(`painel-${largura}.png`) });
-  }
-  await painel('360px');
-  const mais = page.getByRole('button', { name: /Mais categorias/ });
-  await mais.click();
+  await abrirBusca(page); await medirCategorias(page);
+  await page.getByRole('button', { name: /Mais categorias/ }).click();
   const menu = page.getByRole('group', { name: 'Categorias restantes' });
-  const caixa = (await menu.boundingBox())!, barra = (await page.locator('.ini-fontes').boundingBox())!;
-  expect(caixa.x).toBeGreaterThanOrEqual(barra.x - 1); expect(caixa.x + caixa.width).toBeLessThanOrEqual(barra.x + barra.width + 1);
   await menu.getByRole('button', { name: 'Combatente avulso', exact: true }).click();
   await expect(menu).toHaveCount(0);
   await expect(page.getByRole('form', { name: 'Adicionar combatente' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mais categorias (selecionada: Combatente avulso)' })).toBeVisible();
-  await painel('900px');
-  await expect(page.getByRole('button', { name: 'Combatente avulso', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await painel('300px');
-  await mais.click(); await page.keyboard.press('Escape'); await expect(menu).toHaveCount(0);
-  await mais.click(); await page.getByRole('heading', { name: 'Iniciativa', exact: true }).click(); await expect(menu).toHaveCount(0);
+  await expectNoHorizontalOverflow(page);
 });
 
 test('em divisão real do workspace os controles seguem a largura do painel', async ({ page }) => {
@@ -89,7 +76,7 @@ test('em divisão real do workspace os controles seguem a largura do painel', as
   await preparar(page);
   await page.getByRole('tab', { name: /^Iniciativa/ }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Abrir em nova coluna à direita', exact: true }).click();
-  await medirControles(page); await medirCategorias(page); await expectNoHorizontalOverflow(page);
+  await medirControles(page); await medirNaJanela(page); await expectNoHorizontalOverflow(page);
 });
 
 /** O menu "…" do turno e cada texto/ícone dentro dele ficam inteiros dentro do painel, abaixo do botão, sem corte nem rolagem. */
@@ -127,7 +114,7 @@ test('menu de ações do turno cabe no painel (tela cheia e celular) e fecha por
   const menu = page.locator('.ini-menu-turno-opcoes'), gatilho = page.getByRole('button', { name: 'Mais ações do combate', exact: true });
   await medirMenuDoTurno(page);
   await page.screenshot({ path: info.outputPath('menu-turno.png') });
-  await page.getByRole('heading', { name: 'Iniciativa', exact: true }).click(); await expect(menu).toHaveCount(0);
+  await page.getByText('Rodada 1', { exact: true }).click(); await expect(menu).toHaveCount(0);
   await gatilho.click(); await page.keyboard.press('Escape'); await expect(menu).toHaveCount(0); await expect(gatilho).toBeFocused();
   await gatilho.click(); await gatilho.click(); await expect(menu).toHaveCount(0);
   // escolher fecha o menu e preserva a confirmação de finalizar

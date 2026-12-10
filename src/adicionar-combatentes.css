@@ -1,0 +1,32 @@
+/* janela de adicionar combatentes e lista de criaturas de um encontro */
+.ac-corpo { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.ac-corpo > .ini-fontes { padding: 0; }
+.ac-corpo h3 { margin: 4px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
+.ac-busca { display: grid; gap: 4px; }
+.ac-busca input { width: 100%; box-sizing: border-box; }
+.ac-lista, .ac-encontros { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.ac-lista > li { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 0 8px 0 0; min-width: 0; }
+.ac-linha { display: flex; flex-direction: row; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 52px; padding: 6px 8px; margin: 0; cursor: pointer; text-align: left; }
+.ac-linha input { flex: none; width: 18px; height: 18px; margin: 0; }
+.ac-linha.indisponivel { opacity: .55; cursor: default; }
+button.ac-abrir { background: none; border: 0; color: inherit; font: inherit; width: 100%; }
+.ac-nome { display: grid; min-width: 0; }
+.ac-nome strong, .ac-nome small { overflow-wrap: anywhere; }
+.ac-nome small { color: var(--text-2); font-size: 12.5px; }
+.ac-extra { display: flex; align-items: center; gap: 4px; flex: none; }
+.ac-iniciativa { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; border: 1px solid var(--line); border-radius: 10px; margin: 0; }
+.ac-iniciativa label { display: flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; }
+.ac-iniciativa input[inputmode] { width: 80px; }
+.ac-encontro { display: grid; gap: 8px; }
+.ac-encontro-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.ac-encontro-topo strong { margin-right: auto; }
+.ac-encontro-acoes { display: flex; justify-content: flex-end; gap: 8px; position: sticky; bottom: -18px; background: var(--bg); padding: 10px 0; }
+.ac-encontro-acoes button { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Iniciativa no celular: estado vazio compacto e o botao de adicionar na altura dos demais controles */
+@media (max-width: 700px) {
+  .iniciativa .placeholder.vazio { min-height: 0; padding: 14px 12px; gap: 4px; margin-top: 8px; }
+  .iniciativa .ini-adicionar .ini-abrir-busca { width: auto; min-height: 36px; padding: 6px 12px; font-size: 13.5px; }
+  .iniciativa .ini-adicionar { margin: 10px 0; }
+}
+.ac-entrou { margin: 8px 0 0; color: var(--text); font-weight: 600; }

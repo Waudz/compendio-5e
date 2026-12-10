@@ -3,6 +3,12 @@ import { fireEvent, screen } from "@testing-library/react";
 export function abrirAdicionar() {
   const b = screen.queryByRole("button", { name: "Adicionar combatentes" }); if (b) fireEvent.click(b);
 }
+/** Marca um combatente na janela e confirma a inclusão. */
+export async function adicionarDaJanela(rotulo: string) {
+  if (!screen.queryByRole("dialog", { name: "Adicionar combatentes" })) abrirAdicionar();
+  fireEvent.click(await screen.findByRole("checkbox", { name: `Selecionar ${rotulo}` }));
+  fireEvent.click(screen.getByRole("button", { name: /^Adicionar \d+ ao combate$/ }));
+}
 export function abrirAvulso() {
   abrirAdicionar();
   if (!screen.queryByRole("form", { name: "Adicionar combatente" })) fireEvent.click(screen.getByRole("button", { name: "Combatente avulso" }));

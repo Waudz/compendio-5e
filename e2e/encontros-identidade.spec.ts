@@ -78,8 +78,8 @@ test('iniciativa permanece utilizável com o painel dividido e abre ficha comple
   await navigate(page, 'Iniciativa');
   await abrirBusca(page);
   await page.getByLabel('Buscar combatentes', { exact: true }).fill('goblin');
-  await page.getByRole('button', { name: 'Adicionar Goblin do Bestiário', exact: true }).click();
-  if (await page.getByRole('button', { name: 'Adicionar ao combate' }).count()) await page.getByRole('button', { name: 'Adicionar ao combate' }).click();
+  await page.getByRole('checkbox', { name: 'Selecionar Goblin do Bestiário', exact: true }).click();
+  await page.getByRole('button', { name: /^Adicionar \d+ ao combate$/ }).click();
   // Divisão pedida explicitamente; nenhum clique normal deve criar um grupo.
   await page.getByRole('tab',{name:/^Iniciativa/}).click({button:'right'});
   await page.getByRole('menuitem',{name:'Abrir em nova coluna à direita',exact:true}).click();

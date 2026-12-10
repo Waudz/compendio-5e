@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { abrirAvulso, abrirBusca, abrirEncontro } from "../tests/combate-ui";
+import { abrirAvulso, abrirBusca, abrirEncontro, adicionarDaJanela } from "../tests/combate-ui";
 // Iniciativa: retratos padronizados, resultado das rolagens, turno atual em destaque e seleção parcial de encontros preparados.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -47,7 +47,7 @@ describe("tela da Iniciativa", () => {
     await screen.findByText("Nenhum combatente ainda");
     adicionarAvulso("Goblin avulso");
     expect(await within(screen.getByRole("group", { name: "Combatentes" })).findAllByTestId("retrato-placeholder")).toHaveLength(1);
-    abrirBusca("Personagens"); fireEvent.focus(await screen.findByLabelText("Buscar combatentes")); fireEvent.click(await screen.findByRole("button", { name: "Adicionar Lydia (personagem)" }));
+    abrirBusca("Personagens"); fireEvent.focus(await screen.findByLabelText("Buscar combatentes")); await adicionarDaJanela("Lydia (personagem)");
     const item = (await within(await screen.findByRole("group", { name: "Combatentes" })).findByText("Lydia", { selector: "strong" })).closest("li")!;
     await waitFor(() => expect(item.querySelector("img")?.getAttribute("src")).toBe("https://exemplo.test/lydia.png"));
     fireEvent.error(item.querySelector("img")!);                                    // imagem quebrada
@@ -85,9 +85,9 @@ describe("tela da Iniciativa", () => {
     render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
     adicionarAvulso("Lydia", "18");
     await abrirEncontro("Emboscada");
-    await screen.findByText("Emboscada");
-    fireEvent.click(screen.getByLabelText("Incluir Lobo de Emboscada"));                                   // desmarca o lobo
-    fireEvent.change(screen.getByLabelText("Quantidade de Goblin a enviar de Emboscada"), { target: { value: "2" } });
+    await screen.findByRole("dialog", { name: "Adicionar encontro preparado" });
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Lobo/ }));                                   // desmarca o lobo
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Goblin 3/ }));   // uma linha por criatura
     fireEvent.click(screen.getByRole("button", { name: "Incluir no combate: Emboscada" }));
     const lista = within(await screen.findByRole("group", { name: "Combatentes" }));
     await waitFor(() => expect(lista.getAllByRole("listitem")).toHaveLength(4));
@@ -100,8 +100,8 @@ describe("tela da Iniciativa", () => {
     abrirBusca("Encontros preparados"); expect(await screen.findByText(/Nenhum encontro preparado/)).toBeTruthy();
     cleanup(); localStorage.setItem(chaveEncontros("u1", "c1"), JSON.stringify(encontros));
     render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
-    await abrirEncontro("Emboscada"); await screen.findByText("Emboscada");
-    for (const n of ["Goblin", "Lobo", "Chefe"]) fireEvent.click(screen.getByLabelText(`Incluir ${n} de Emboscada`));
+    await abrirEncontro("Emboscada"); await screen.findByRole("dialog", { name: "Adicionar encontro preparado" });
+    fireEvent.click(screen.getByRole("button", { name: "Desmarcar todos" }));
     expect((screen.getByRole("button", { name: "Incluir no combate: Emboscada" }) as HTMLButtonElement).disabled).toBe(true);
   });
   it("o jogador não vê nada disso", async () => {

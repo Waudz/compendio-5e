@@ -117,19 +117,15 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
     alvo.addEventListener("scroll", aoRolar, { passive: true });
     return () => alvo.removeEventListener("scroll", aoRolar);
   }, [guardar]);
-  // restaura a posição da aba ao montar (volta de outro menu) e ao trocar de aba
+  // ao montar (volta de outro menu), a ficha reaparece onde estava; entre abas quem cuida é a regra única de `ui/abasFixas`
   useLayoutEffect(() => {
     const el = raiz.current; if (!el) return;
-    const y = guardada.current.rolagem[mem.aba];
+    const y = guardada.current.rolagem[guardada.current.aba];
     if (y !== undefined) quemRola(el).scrollTop = y;
-  }, [mem.aba]);
+  }, []);
 
   const trocarAba = (aba: AbaId) => {
-    if (aba === mem.aba) return;
-    const el = raiz.current, atual = el ? quemRola(el).scrollTop : 0;
-    // aba ainda não visitada: mantém o cabeçalho onde está, sem pular para o meio do conteúdo
-    const abas = el?.querySelector<HTMLElement>(".ficha-subnav");
-    mudarMemoria({ aba, rolagem: { ...guardada.current.rolagem, [mem.aba]: atual, [aba]: guardada.current.rolagem[aba] ?? Math.min(atual, abas?.offsetTop ?? 0) } });
+    if (aba !== mem.aba) mudarMemoria({ aba });
   };
 
   const extras = useContext(AbasExtrasContext);

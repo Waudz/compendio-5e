@@ -56,8 +56,10 @@ export function useChromeHidden(enabled: boolean): boolean {
     // troca por gesto mantém as barras como estavam; a rolagem restaurada da nova tela decide depois (no topo, aparecem)
     const novaTela = (e: Event) => { state = new WeakMap(); if (!(e as CustomEvent<{ porGesto?: boolean }>).detail?.porGesto) mudar(false); };
     window.addEventListener(EVENTO_TELA, novaTela);
-    document.addEventListener("focusin", show); // foco por teclado/toque em controle traz tudo de volta
-    return () => { window.removeEventListener(EVENTO_TELA, novaTela); document.removeEventListener("scroll", onScroll, true); document.removeEventListener("focusin", show); };
+    // foco por teclado/toque em controle traz tudo de volta; tocar numa aba da ficha não, para o cabeçalho não saltar na troca
+    const aoFocar = (e: Event) => { if (!(e.target as Element | null)?.closest?.(".ficha-subnav")) show(); };
+    document.addEventListener("focusin", aoFocar);
+    return () => { window.removeEventListener(EVENTO_TELA, novaTela); document.removeEventListener("scroll", onScroll, true); document.removeEventListener("focusin", aoFocar); };
   }, [enabled]);
   return enabled && hidden;
 }

@@ -623,7 +623,8 @@ describe("página Personagens", () => {
     const adicionar = async (nome: string) => {
       { const b = await screen.findByRole("button", { name: "Adicionar combatentes" }).catch(() => null); if (b) fireEvent.click(b); }
       fireEvent.change(await screen.findByLabelText("Buscar combatentes"), { target: { value: nome } });
-      fireEvent.click(await within(await screen.findByRole("region", { name: "Adicionar NPC da campanha" })).findByRole("button", { name: `Adicionar ${nome}` }));
+      fireEvent.click(await screen.findByRole("checkbox", { name: `Selecionar ${nome}` }));
+      fireEvent.click(screen.getByRole("button", { name: /^Adicionar \d+ ao combate$/ }));
     };
     await adicionar("Garra"); await adicionar("Mira");
     await screen.findByLabelText("PV de Garra");
@@ -648,7 +649,7 @@ describe("página Personagens", () => {
     fireEvent.click(menu().getByRole("button", { name: "Iniciativa" }));
     { const b = await screen.findByRole("button", { name: "Adicionar combatentes" }).catch(() => null); if (b) fireEvent.click(b); }
     fireEvent.change(await screen.findByLabelText("Buscar combatentes"), { target: { value: "Garra" } });
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Adicionar Garra" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("checkbox", { name: "Selecionar Garra" })).toBeNull());
   });
 
   it("a alcunha fica sob o nome, fora do subtítulo, em lista e grade; sem alcunha não sobra elemento", async () => {

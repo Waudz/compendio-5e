@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { abrirAvulso, abrirBusca, removerCombatente } from "../tests/combate-ui";
+import { abrirAvulso, abrirBusca, removerCombatente, adicionarDaJanela } from "../tests/combate-ui";
 // Integração combate x ficha: o combate mostra e altera os PV DA FICHA (fonte única, na hora); remover e finalizar não gravam nada a mais,
 // e o acesso é exclusivo do mestre.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,7 +24,7 @@ let banco: BancoFichas;
 const personagens = { listar: async () => ({ ok: true as const, data: [{ id: "p1", nome: "Lydia", classe: "Guerreira", nivel: 1 }, { id: "p2", nome: "Toran", classe: "Guerreiro", nivel: 1 }] }) };
 const montar = () => render(<AventureirosContext.Provider value={personagens}><RegistrosProvider api={null} fichas={fichasEmMemoria("u1", banco)}><IniciativaPanel/></RegistrosProvider></AventureirosContext.Provider>);
 const fichaDe = (id: string) => banco.fichas.find(f => f.id === id)!;
-const abrirSeletor = async () => { await screen.findByText("Nenhum combatente ainda"); abrirBusca("Personagens"); fireEvent.focus(await screen.findByLabelText("Buscar combatentes")); await screen.findByRole("button", { name: "Adicionar Lydia (personagem)" }); };
+const abrirSeletor = async () => { await screen.findByText("Nenhum combatente ainda"); abrirBusca("Personagens"); fireEvent.focus(await screen.findByLabelText("Buscar combatentes")); await screen.findByRole("checkbox", { name: "Selecionar Lydia (personagem)" }); };
 
 beforeEach(() => {
   localStorage.clear(); escopo = { user: { id: "u1" }, active: { role: "mestre", campaign: { id: "c1", name: "Véu Negro" } } };
@@ -36,19 +36,19 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 describe("adicionar personagem: PV carregados da ficha", () => {
   it("traz PV atuais e máximos automaticamente (sem digitar nada)", async () => {
     montar(); await abrirSeletor();
-    fireEvent.click(screen.getByRole("button", { name: "Adicionar Lydia (personagem)" }));
+    await adicionarDaJanela("Lydia (personagem)");
     expect((await screen.findByLabelText("PV de Lydia")).textContent).toBe(`PV 5/${MAX}`);
   });
   it("personagem sem ficha guiada: bloqueia inclusão e não oferece PV manual", async () => {
     montar(); await abrirSeletor();
     expect(screen.queryByLabelText(/PV máximo manual/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Adicionar Toran (personagem)" }));
+    await adicionarDaJanela("Toran (personagem)");
     expect(await screen.findByText(/Não foi possível adicionar Toran/)).toBeTruthy();
     expect(screen.getByText("Nenhum combatente ainda")).toBeTruthy();
   });
   it("sem rede ao ler a ficha: bloqueia inclusão e avisa", async () => {
     montar(); await abrirSeletor(); banco.rede.caida = true;
-    fireEvent.click(screen.getByRole("button", { name: "Adicionar Lydia (personagem)" }));
+    await adicionarDaJanela("Lydia (personagem)");
     expect(await screen.findByText(/Não foi possível adicionar Lydia/)).toBeTruthy();
     expect(screen.queryByLabelText("PV de Lydia")).toBeNull();
     expect(screen.getByText("Nenhum combatente ainda")).toBeTruthy();
@@ -57,7 +57,7 @@ describe("adicionar personagem: PV carregados da ficha", () => {
 
 describe("a ficha é atualizada durante o combate, não ao finalizar", () => {
   const comDano = async () => {
-    montar(); await abrirSeletor(); fireEvent.click(screen.getByRole("button", { name: "Adicionar Lydia (personagem)" }));
+    montar(); await abrirSeletor(); await adicionarDaJanela("Lydia (personagem)");
     await screen.findByRole("button", { name: "Definir PV temporários de Lydia" });
     fireEvent.change(screen.getByLabelText("Quantidade de dano ou cura de Lydia"), { target: { value: "5" } }); fireEvent.click(screen.getByRole("button", { name: "Causar dano a Lydia" }));
     await waitFor(() => expect(fichaDe("p1").draft.currentHp).toBe(3));   // 3 temporários absorvem primeiro
@@ -78,7 +78,7 @@ describe("a ficha é atualizada durante o combate, não ao finalizar", () => {
     await comDano(); const conf = vi.spyOn(window, "confirm");
     removerCombatente("Lydia"); expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy();
     abrirBusca("Personagens"); fireEvent.focus(screen.getByLabelText("Buscar combatentes"));
-    fireEvent.click(await screen.findByRole("button", { name: "Adicionar Lydia (personagem)" }));
+    await adicionarDaJanela("Lydia (personagem)");
     expect((await screen.findByLabelText("PV de Lydia")).textContent).toBe(`PV 3/${MAX}`); expect(conf).not.toHaveBeenCalled();
   });
   it("recarregar o combate mostra o que está na ficha, não a cópia antiga do combate", async () => {
@@ -109,7 +109,7 @@ describe("acesso exclusivo do mestre", () => {
 
 describe("combate ativo sem participantes", () => {
   it("continua podendo ser finalizado; só o que depende de um turno fica desabilitado", async () => {
-    montar(); await abrirSeletor(); fireEvent.click(screen.getByRole("button", { name: "Adicionar Lydia (personagem)" }));
+    montar(); await abrirSeletor(); await adicionarDaJanela("Lydia (personagem)");
     await screen.findByLabelText("PV de Lydia");
     fireEvent.click(screen.getByRole("button", { name: "Próximo turno" })); expect(screen.getByText("Rodada 2")).toBeTruthy();
     removerCombatente("Lydia"); await screen.findByText("Nenhum combatente ainda");

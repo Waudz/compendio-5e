@@ -1,4 +1,4 @@
-import { criarEncontro, test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria , voltarAosEncontros } from './fixtures';
+import { criarEncontro, test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria , voltarAosEncontros, fecharBusca } from './fixtures';
 
 // Interface do modo NUVEM exercitada com o servidor FALSO do modo de demonstração (`?demo=mestre&nuvem=1`, só em dev). Isto valida a tela, o salvamento automático e a retomada;
 // a segurança do banco é validada à parte (supabase/*-rls.test.ts em PostgreSQL isolado) e o Supabase hospedado NÃO é tocado.
@@ -36,6 +36,7 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   await form.getByRole('combobox', { name: 'Lado' }).selectOption('aliado');
   await form.getByRole('button', { name: 'Adicionar', exact: true }).click();
   await page.getByLabel('Iniciativa de Goblin', { exact: true }).fill('12'); await page.getByLabel('Iniciativa de Goblin', { exact: true }).blur();
+  await fecharBusca(page);
   await page.getByRole('button', { name: 'Próximo turno', exact: true }).click(); await page.getByRole('button', { name: 'Próximo turno', exact: true }).click();
   await expect(page.getByText('Rodada 2', { exact: true })).toBeVisible();
   await page.getByLabel('Quantidade de dano ou cura de Goblin', { exact: true }).fill('3');

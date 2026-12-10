@@ -6,6 +6,7 @@ vi.mock("./CampaignsContext", () => ({ useCampaigns: () => ({ active: { role: "m
 import { RegistrosProvider } from "./RegistrosContext";
 import { registrosEmMemoria } from "./registrosMemoria";
 import { IniciativaPanel } from "./Iniciativa";
+import { adicionarDaJanela } from "../tests/combate-ui";
 afterEach(() => { cleanup(); localStorage.clear(); });
 it("busca personagens pela fonte real de registros, sem injetar AventureirosContext, e mantém isolamento", async () => {
  const api = registrosEmMemoria("mestre");
@@ -15,14 +16,11 @@ it("busca personagens pela fonte real de registros, sem injetar AventureirosCont
  render(<RegistrosProvider api={api}><IniciativaPanel/></RegistrosProvider>);
  await screen.findByText("Nenhum combatente ainda"); fireEvent.click(screen.getByRole("button", { name: "Adicionar combatentes" }));
  expect(screen.queryByRole("form", { name: "Adicionar combatente" })).toBeNull();
- fireEvent.focus(screen.getByLabelText("Buscar combatentes"));
- expect(screen.queryByRole("button", { name: "Adicionar Lydia (personagem)" })).toBeNull();
  fireEvent.click(screen.getByRole("button", { name: "Personagens" }));
- fireEvent.focus(screen.getByLabelText("Buscar combatentes"));
- expect(await screen.findByRole("button", { name: "Adicionar Lydia (personagem)" })).toBeTruthy();
- expect(screen.queryByRole("button", { name: /Adicionar (Outro grupo|Ficha privada)/ })).toBeNull();
+ expect(await screen.findByRole("checkbox", { name: "Selecionar Lydia (personagem)" })).toBeTruthy();
+ expect(screen.queryByRole("checkbox", { name: /Selecionar (Outro grupo|Ficha privada)/ })).toBeNull();
  fireEvent.change(screen.getByLabelText("Buscar combatentes"), { target: { value: "Lydia" } });
- fireEvent.click(await screen.findByRole("button", { name: "Adicionar Lydia (personagem)" }));
+ await adicionarDaJanela("Lydia (personagem)");
  expect(await screen.findByText(/Ficha indisponível/)).toBeTruthy();
  expect(screen.getByText("Nenhum combatente ainda")).toBeTruthy();
 });
@@ -31,7 +29,7 @@ it("uma única pesquisa filtra as fontes selecionadas e só Avulso mostra o form
  expect(screen.getAllByRole("searchbox")).toHaveLength(1);
  fireEvent.click(screen.getByRole("button", { name: "Bestiário" }));
  fireEvent.change(screen.getByLabelText("Buscar combatentes"), { target: { value: "goblin" } });
- expect(await screen.findByRole("button", { name: "Adicionar Goblin do Bestiário" })).toBeTruthy();
+ expect(await screen.findByRole("checkbox", { name: "Selecionar Goblin do Bestiário" })).toBeTruthy();
  fireEvent.click(screen.getByRole("button", { name: "Combatente avulso" }));
  expect(screen.getByRole("form", { name: "Adicionar combatente" })).toBeTruthy();
  fireEvent.click(screen.getByRole("button", { name: "Todos" }));

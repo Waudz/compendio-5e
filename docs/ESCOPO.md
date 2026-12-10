@@ -602,3 +602,8 @@ Substitui o que valia antes sobre barras fixas nas fichas e gesto próprio das f
 - Convite: basta abrir o link (código guardado no aparelho e na conta criada, `src/convite.ts`). Novos convites valem 7 dias e até 30 pessoas (o banco permite 50). Convites antigos mantêm o limite com que foram criados.
 - A lista de personagens marca "Criação incompleta" (mestre e dono): escolhas pendentes, equipamento inicial por aceitar ou atributos ainda todos em 8 (`src/criador/incompleta.ts`).
 - O cadastro pede o nome; conta que ainda usa o começo do e-mail é perguntada uma vez ao entrar (`src/NomeDaConta.tsx`, sem migração).
+
+## Iniciativa e fichas no celular (10/12/2026)
+- "Adicionar combatentes" abre uma janela única (personagens, NPCs, Bestiário, encontros e avulso) com várias escolhas e uma só confirmação; nada se expande na página.
+- Encontro preparado: uma linha por criatura, com PV, CA e o motivo quando não pode entrar. Sem quantidades nem agrupamentos.
+- Cabeçalho das fichas é compartilhado: trocar de aba (toque ou arrasto) não o mexe; cada aba guarda o ponto do próprio conteúdo (`src/ui/abasFixas.ts`). Tocar numa aba não faz as barras reaparecerem.

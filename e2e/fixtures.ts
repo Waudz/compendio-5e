@@ -90,12 +90,12 @@ export async function expectNoHorizontalOverflow(page: Page) {
   }), { message: 'A página não deve ultrapassar horizontalmente a janela' }).toBeLessThanOrEqual(1);
 }
 
-/** A busca de combatentes começa recolhida (e recolhe de novo ao adicionar um combatente): abre quando preciso. */
+/** A janela de combatentes fecha ao confirmar a inclusão: abre quando preciso. */
 export async function abrirBusca(page: Page) {
   const abrir = page.getByRole('button', { name: 'Adicionar combatentes', exact: true });
-  const painel = page.getByRole('region', { name: 'Adicionar ao combate', exact: true });
+  const painel = page.getByRole('dialog', { name: 'Adicionar combatentes', exact: true });
   await expect(abrir.or(painel).first()).toBeVisible();
-  if (await abrir.isVisible()) await abrir.click();
+  if (!(await painel.isVisible())) await abrir.click();
   await expect(painel).toBeVisible();
 }
 
@@ -137,4 +137,10 @@ export async function adicionarCriaturaAvulsa(page: Page, nomeDoEncontro: string
 export async function voltarAosEncontros(page: Page) {
   const celular = (page.viewportSize()?.width ?? 1440) <= 700;
   await page.getByRole('button', { name: celular ? 'Voltar' : 'Voltar à lista de encontros', exact: true }).click();
+}
+
+export async function fecharBusca(page: Page) {
+  const janela = page.getByRole('dialog', { name: 'Adicionar combatentes', exact: true });
+  if (await janela.isVisible()) await janela.locator('.modal-fechar').click();
+  await expect(janela).toHaveCount(0);
 }
