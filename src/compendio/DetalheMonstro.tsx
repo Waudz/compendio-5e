@@ -1,6 +1,7 @@
 // Detalhe (ficha) de um monstro SRD 2014. Textos em português traduzidos pelo tradutor do Compêndio 1.0; o original em inglês fica disponível
 // em cada característica/ação traduzida, e o que não pôde ser traduzido com segurança aparece no original, com aviso.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Search } from "lucide-react";
 import type { Monstro } from "../catalogue/sistemas/dnd5e-2014/esquemas";
 import { formatarDeslocamento, formatarModificador, formatarSentidos, modificadorDe } from "../catalogue/sistemas/dnd5e-2014/formatar";
 import { rotuloAmbiente, rotuloGrupoAcao, rotuloPericia, tamanhoDoTipo, rotuloTipoCriatura, siglaAtributo } from "../catalogue/sistemas/dnd5e-2014/rotulos";
@@ -8,7 +9,7 @@ import { MolduraAtributo } from "../dnd/elementos";
 import { RolagensDeAtaque } from "../dnd/CartaoAtaque";
 import { formulaDaOpcao, lerAtaque } from "../dnd/rolagens";
 import { LinhaHabilidade } from "../ficha/LinhaHabilidade";
-import type { TipoAcao } from "../ficha/regrasFicha";
+import { ROTULO_ACAO, type TipoAcao } from "../ficha/regrasFicha";
 import { rotuloAtributo } from "../criador/rotulos";
 
 const ORDEM = ["str", "dex", "con", "int", "wis", "cha"] as const;
@@ -84,10 +85,25 @@ export const conjuraNoBloco = (m: Monstro) => m.tracos.some(t => /conjura/i.test
 export function HabilidadesDoMonstro({ monstro, onAbrirMagia, parte }: { monstro: Monstro; onAbrirMagia?: (id: string) => void; /** Na ficha em abas, a conjuração fica separada. */ parte?: "magias" | "resto" }) {
   const daParte = (t: Monstro["tracos"][number]) => !parte || /conjura/i.test(t.n) === (parte === "magias");
   const m = { ...monstro, tracos: monstro.tracos.filter(daParte), acoes: parte === "magias" ? [] : monstro.acoes, formas: parte === "magias" ? undefined : monstro.formas };
+  // na aba Habilidades da ficha: a mesma pesquisa e o mesmo filtro por ação das habilidades de personagem
+  const [busca, setBusca] = useState(""), [buscando, setBuscando] = useState(false), [filtro, setFiltro] = useState<TipoAcao | "todas">("todas");
+  const naFicha = parte === "resto", termo = busca.trim().toLocaleLowerCase("pt-BR");
+  const acaoDe = (a: Monstro["tracos"][number]) => ACAO_DO_GRUPO[a.grupo ?? "ACTION"];
+  const presentes = new Set<TipoAcao>([...(m.tracos.length ? ["passiva" as const] : []), ...m.acoes.flatMap(a => acaoDe(a) ?? [])]);
+  const tipos = (Object.keys(ROTULO_ACAO) as TipoAcao[]).filter(t => presentes.has(t));
+  const passa = (a: Monstro["tracos"][number], acao: TipoAcao | null) => (filtro === "todas" || acao === filtro) && (!termo || a.n.toLocaleLowerCase("pt-BR").includes(termo));
+  const tracos = m.tracos.filter(t => passa(t, "passiva")), acoes = m.acoes.filter(a => passa(a, acaoDe(a)));
   return <>
-    {m.tracos.length > 0 && <section aria-label="Características" className="ficha-bloco cat-texto"><h2>Características</h2><ul className="hab-lista">{m.tracos.map((t, i) => <Habilidade key={i} h={t} onAbrirMagia={onAbrirMagia} acao="passiva"/>)}</ul></section>}
-    {GRUPOS.map(g => { const lista = m.acoes.filter(a => (a.grupo ?? "ACTION") === g); return lista.length === 0 ? null :
-      <section key={g} aria-label={rotuloGrupoAcao(g)} className="ficha-bloco cat-texto"><h2>{rotuloGrupoAcao(g)}</h2><ul className="hab-lista">{lista.map((a, i) => <Habilidade key={i} h={a} onAbrirMagia={onAbrirMagia} acao={ACAO_DO_GRUPO[g]}/>)}</ul></section>; })}
+    {naFicha && m.tracos.length + m.acoes.length > 0 && <>
+      <div className="hab-topo-aba"><h2>Habilidades</h2>
+        <button type="button" className="ficha-acao-discreta" aria-label="Pesquisar habilidades" aria-expanded={buscando} onClick={() => { setBuscando(b => !b); setBusca(""); }}><Search size={15} aria-hidden="true"/></button></div>
+      {buscando && <input type="search" className="ficha-busca" aria-label="Pesquisar nas habilidades" placeholder="Nome da habilidade" value={busca} onChange={e => setBusca(e.target.value)}/>}
+      {tipos.length > 1 && <div className="ficha-filtro-acao" role="group" aria-label="Filtrar por tipo de ação">{(["todas", ...tipos] as const).map(t => <button key={t} type="button" className={filtro === t ? "ativo" : ""} aria-pressed={filtro === t} onClick={() => setFiltro(t)}>{t === "todas" ? "Todas" : ROTULO_ACAO[t]}</button>)}</div>}
+      {tracos.length + acoes.length === 0 && <p className="muted" role="status">Nenhuma habilidade corresponde à pesquisa.</p>}
+    </>}
+    {tracos.length > 0 && <section aria-label="Características" className="ficha-bloco cat-texto"><h2>Características</h2><ul className="hab-lista">{tracos.map(t => <Habilidade key={m.tracos.indexOf(t)} h={t} onAbrirMagia={onAbrirMagia} acao="passiva"/>)}</ul></section>}
+    {GRUPOS.map(g => { const lista = acoes.filter(a => (a.grupo ?? "ACTION") === g); return lista.length === 0 ? null :
+      <section key={g} aria-label={rotuloGrupoAcao(g)} className="ficha-bloco cat-texto"><h2>{rotuloGrupoAcao(g)}</h2><ul className="hab-lista">{lista.map(a => <Habilidade key={m.acoes.indexOf(a)} h={a} onAbrirMagia={onAbrirMagia} acao={ACAO_DO_GRUPO[g]}/>)}</ul></section>; })}
     {m.formas && <section aria-label="Formas" className="ficha-bloco cat-texto sem-gesto"><h2>Formas</h2>
       <p className="muted">Esta ficha reúne todas as formas. Dados mecânicos de cada uma:</p>
       <div className="ficha-tabela"><table className="cat-formas"><thead><tr><th scope="col">Forma</th><th scope="col">CA</th><th scope="col">PV</th><th scope="col">Deslocamento</th><th scope="col">Ações</th></tr></thead>
