@@ -617,3 +617,52 @@ Substitui o que valia antes sobre barras fixas nas fichas e gesto próprio das f
 - Perfil: Conta (nome, e-mail e senha em janelas), Preferências (tema), Aplicativo (instalar, atualizar, versão, Sobre) e Sessão.
 - "Depois" no aviso de versão nova só esconde o aviso: o botão "Atualizar" continua no Perfil. "Aplicativo atualizado" só aparece quando a conferência com o servidor funciona.
 - Futuro, não implementado: notificações do sistema (push). As notificações internas continuam como estavam.
+
+## Encerramento de 10/12/2026
+
+**ATIVIDADES ENCERRADAS — TODAS AS ALTERAÇÕES PUBLICADAS NO GITHUB.**
+
+Este é o registro mais recente: onde seções anteriores disserem outra coisa (migrações 0047 a 0051 "propostas", textos de criaturas "32 de 323"), valem esta e `supabase/migrations/LEIA-ME.md`.
+
+### Concluído
+- Janela única "Adicionar combatentes" e encontro preparado em uma linha por criatura; aviso "X entrou no combate".
+- Cabeçalho da ficha parado ao trocar de aba (toque ou arrasto).
+- Raças e sub-raças do Livro do Jogador de 2014, com as seis que faltavam (entre elas o elfo da floresta).
+- Iniciativa no celular sem rolagem lateral e com estado vazio compacto.
+- Quantidade compacta nos inventários; dano versátil como "1d6/1d8".
+- Habilidades: a escolha aparece junto do recurso, ferramentas só nas proficiências, nomes traduzidos; descansos só no cabeçalho.
+- Perfil (une Conta e Configurações), instalação e atualização do aplicativo pelo Perfil.
+
+### Parcial ou fora do escopo
+- Talentos: só Alerta, Duro de Matar, Móvel e Observador entram sozinhos nas contas; talento no lugar do aumento de atributo continua com o mestre.
+- Notificações push do sistema: não implementadas (futuro).
+
+### Correções feitas na validação
+- Dois testes de navegador procuravam o botão "Configurações" no computador; agora usam o seletor da campanha.
+
+### Testes
+- `npx vitest run src`: 194 arquivos, 1682 testes, todos passaram. `npx tsc -b` sem erros.
+- Playwright completo (144): 116 passaram, 21 pulados por projeto, 7 falharam. Duas eram os testes acima (corrigidos e repetidos com sucesso).
+- **Continuam falhando 5, que já falhavam na versão da manhã (`7286fc8`)**:
+  - `compendio-conhecimento.spec.ts:27` (computador e celular): "Detalhes de Acólito" não aparece;
+  - `compendio-conhecimento.spec.ts:78` (celular): contraste 4,19 no botão primário (o mínimo é 4,5), problema real de acessibilidade;
+  - `historico.spec.ts:4` (computador): Voltar do navegador não retorna ao Diário;
+  - `inicio-campanha.spec.ts:114` (computador): larguras de painel, tela dividida e histórico.
+- Instáveis sob carga: testes do criador (`src/criador`) e `src/personagens.test.tsx`; `encontros-identidade.spec.ts` falhou uma vez e passou ao repetir.
+- Conferência em emulação a 360, 390, 430 e 1440 px, mestre e jogador, em demonstração local: sem rolagem lateral e sem tela vazia ou "Carregando" ao alternar Iniciativa, Encontros, Compêndio, Início, Perfil e Diário.
+
+### Conferido no site publicado (só leitura, conta do mestre no computador)
+- Perfil, janela "Adicionar combatentes" (aberta e fechada sem adicionar) e sub-raças no Compêndio.
+- Tela de entrada a 360, 390, 430 e 1440 px em Chromium limpo: service worker ativo, sem erros e sem rolagem lateral. O navegador embutido do assistente recusa registrar o service worker; no Chromium registra.
+
+### Falta validar à mão
+- Aparelho Android real: instalar o aplicativo, "Atualizar" depois de "Depois", gestos e piscada.
+- Criar personagem com as raças novas e salvar em conta real.
+- Nome, e-mail e senha pelo Perfil com conta real.
+- Mestre e jogador ao mesmo tempo, em aparelhos diferentes.
+
+### Banco de dados
+- Nenhuma migração nova hoje; nada a aplicar para estas mudanças. A 0016 (antiga) segue proposta.
+
+### Estado da `main`
+- Último commit de código e testes: `03dc619`. Este registro entra no commit "chore: concluir atividades de 10/12/2026 e registrar encerramento", o último do dia. Tudo está na `main` de `Waudz/compendio-5e`; o GitHub Pages publicou `03dc619` com sucesso e publica este registro sem mudar o aplicativo.
