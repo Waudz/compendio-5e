@@ -1,9 +1,13 @@
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { acaoDeAbas, ehCelular } from "./ui/celular";
 
 export type MenuItem = { label: string; onSelect: () => void; disabled?: boolean; danger?:boolean } | "-";
 export type MenuState = { x: number; y: number; items: MenuItem[] };
 
-export function ContextMenu({ menu, onClose }: { menu: MenuState; onClose: () => void }) {
+export function ContextMenu({ menu: pedido, onClose }: { menu: MenuState; onClose: () => void }) {
+  const itens = ehCelular() ? pedido.items.filter(i => i === "-" || !acaoDeAbas(i.label)) : pedido.items;
+  // sem separadores sobrando depois de retirar as ações de aba
+  const menu = { ...pedido, items: itens.filter((i, n) => i !== "-" || (n > 0 && n < itens.length - 1 && itens[n - 1] !== "-")) };
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = ref.current;

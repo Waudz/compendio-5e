@@ -1,6 +1,7 @@
 import {compararPersonagens} from '../ordemPersonagens';
 import { confirmarApp } from "../ui/ConfirmarGlobal";
 import {OrigemAbaContext} from '../abrirEmAba';
+import {ehCelular} from '../ui/celular';
 import { registroSpec } from "./navegacao";
 import {useContext,useEffect,useMemo,useState} from 'react';
 import {Plus,UserRound,Drama,Images} from 'lucide-react';
@@ -27,7 +28,7 @@ import type {CodexCategoria} from './conhecimento';
 const categories:Record<string,CodexCategoria>={personagens:'npc',monstros:'monster',locais:'location',organizacoes:'organization',descobertas:'discovery'};
 const labels:Record<string,string>={personagens:'Personagens',monstros:'Bestiário',locais:'Locais',organizacoes:'Organizações',descobertas:'Documentos'};
 type Preferences={query:string;view:'lista'|'grade';order:string;filter:string;limit?:number;saber?:FiltroDeConhecimento;liberacao?:string};const sessions=new WeakMap<object,Map<string,Preferences>>();
-type Props={category:string;onBack:()=>void;onOpenContent:(s:TabSpec)=>void;/** painel "Todos os locais" dentro do explorador */embutido?:boolean;abrirLocal?:(id:string)=>void;abrirRegistro?:(s:TabSpec)=>void};
+type Props={category:string;onBack:()=>void;onOpenContent:(s:TabSpec)=>void;/** painel "Todos os locais" dentro do explorador */embutido?:boolean;abrirLocal?:(id:string)=>void;abrirRegistro?:(s:TabSpec)=>void;/** texto extra por linha, como o local superior */complemento?:(id:string)=>string|undefined};
 export function ListaCampanha(props:Props){
  if(!props.embutido&&props.category==='locais')return <LocaisExplorador onOpenContent={props.onOpenContent}/>;
  return !props.embutido&&(props.category==='organizacoes'||props.category==='descobertas')?<ComExplorador {...props}/>:<Lista {...props}/>;
@@ -40,7 +41,7 @@ function ComExplorador(props:Props){
   <Lista {...props} abrirRegistro={abrir}/>
  </ExploradorDeRegistros>;
 }
-function Lista({category,onBack,onOpenContent,abrirLocal,abrirRegistro}:Props){
+function Lista({category,onBack,onOpenContent,abrirLocal,abrirRegistro,complemento}:Props){
  const previa=useModoJogador().ativa,{active}=useCampaigns(),{client,user}=useAuth(),data=useLinhasCampanha(),consultar=useAbrirConsulta(onOpenContent);
  const origin=useContext(OrigemAbaContext);
  const cache=useMemo(()=>{if(!client)return new Map<string,Preferences>();let c=sessions.get(client);if(!c){c=new Map();sessions.set(client,c);}return c;},[client]);const key=`${user?.id}:${active?.campaign.id}:${origin}:${category}`,pref=cache.get(key);
@@ -56,7 +57,7 @@ function Lista({category,onBack,onOpenContent,abrirLocal,abrirRegistro}:Props){
  const descobertas=category==='descobertas',mestre=active?.role==='mestre'&&!previa;
  // a posse vem dos inventários e é consultada só para os objetos mostrados
  const posses=usePosses(descobertas?shown.slice(0,limit).filter(r=>r.entry&&temPosse(r.entry)).map(r=>r.id):[]);
- const visiveis=shown.slice(0,limit).map(r=>posses[r.id]?.length?{...r,subtitle:`${r.subtitle} · Em posse de ${posses[r.id].join(', ')}`}:r);
+ const visiveis=shown.slice(0,limit).map(r=>posses[r.id]?.length?{...r,subtitle:`${r.subtitle} · Em posse de ${posses[r.id].join(', ')}`}:complemento?.(r.id)?{...r,subtitle:[r.subtitle,complemento(r.id)].filter(Boolean).join(' · ')}:r);
  const selecaoDe=useSelecao(`${user?.id}:${active?.campaign.id}:${category}`),selecao=selecaoDe(descobertas&&mestre?visiveis.filter(r=>r.entry).map(r=>r.id):[]);
  const excluirMarcadas=async()=>{
   const alvo=visiveis.filter(r=>selecao.marcado(r.id)&&r.entry);
@@ -64,7 +65,7 @@ function Lista({category,onBack,onOpenContent,abrirLocal,abrirRegistro}:Props){
   let falhas=0;for(const r of alvo){try{await data.api.remove(active.campaign.id,r.entry!.id,r.entry!.version);}catch{falhas++;}}
   selecao.cancelar();data.refresh();setAviso(falhas?`${falhas} registro(s) não puderam ser excluídos. Recarregue e tente de novo.`:'');
  };
- return <div className="content cd-page"><CabecalhoCategoria title={abrirLocal?'Todos os locais':labels[category]} onBack={onBack} actions={previa?undefined:<>{category==='personagens'?<BotaoCriar opcoes={[{rotulo:'Criar aventureiro',icone:UserRound,acao:()=>onOpenContent({kind:'criador',ref:'novo-'+crypto.randomUUID(),title:'Novo personagem'})},...(active?.role==='mestre'?[{rotulo:'Criar NPC',icone:Drama,desabilitada:!!data.error||data.loading,motivo:'Aguarde o Compêndio carregar.',acao:()=>setCreate(true)}]:[])]}/>:<>{active?.role==='mestre'&&category!=='monstros'&&!abrirLocal&&<button className="btn-primary" disabled={!!data.error||data.loading} onClick={()=>setCreate(true)}><Plus size={15}/> Novo registro</button>}</>}{descobertas&&mestre&&<MenuDeAcoes rotulo="Mais ações dos Documentos" acoes={[{rotulo:'Imagens padrão',icone:Images,acao:()=>setImagens(true)}]}/>}{imagens&&<JanelaDeImagensPadrao onFechar={()=>setImagens(false)}/>}</>}/>
+ return <div className="content cd-page"><CabecalhoCategoria title={abrirLocal&&!ehCelular()?'Todos os locais':labels[category]} onBack={onBack} actions={previa?undefined:<>{category==='personagens'?<BotaoCriar opcoes={[{rotulo:'Criar aventureiro',icone:UserRound,acao:()=>onOpenContent({kind:'criador',ref:'novo-'+crypto.randomUUID(),title:'Novo personagem'})},...(active?.role==='mestre'?[{rotulo:'Criar NPC',icone:Drama,desabilitada:!!data.error||data.loading,motivo:'Aguarde o Compêndio carregar.',acao:()=>setCreate(true)}]:[])]}/>:<>{active?.role==='mestre'&&category!=='monstros'&&(!abrirLocal||ehCelular())&&<button className="btn-primary" disabled={!!data.error||data.loading} onClick={()=>setCreate(true)}><Plus size={15}/> Novo registro</button>}</>}{descobertas&&mestre&&<MenuDeAcoes rotulo="Mais ações dos Documentos" acoes={[{rotulo:'Imagens padrão',icone:Images,acao:()=>setImagens(true)}]}/>}{imagens&&<JanelaDeImagensPadrao onFechar={()=>setImagens(false)}/>}</>}/>
  <FerramentasCategoria placeholder={`Pesquisar em ${(abrirLocal?"locais":labels[category]).toLowerCase()}…`} acoes={descobertas&&mestre?<BarraDeSelecao selecao={selecao} rotulo="Seleção de descobertas" entrada="Selecionar descobertas" acoes={<button type="button" className="btn-secondary danger" onClick={()=>void excluirMarcadas()}>Excluir selecionadas</button>}/>:undefined} query={query} onQuery={setQuery} view={view} onView={setView} order={order} onOrder={setOrder} filters={<>{filtraSaber&&<FiltroConhecimento value={saber} onChange={v=>{setSaber(v);setLimit(60);}}/>}{filtraLiberacao&&<label className="cd-filtro-conhecimento"><span className="sr-only">Filtrar por liberação</span><select aria-label="Filtrar por liberação" value={liberacao} onChange={e=>{setLiberacao(e.target.value);setLimit(60);}}><option value="todos">Todos</option><option value="liberados">Liberados</option><option value="fechados">Não liberados</option></select></label>}{filters.length>1&&<><label className="cd-filtro-compacto"><span className="sr-only">Filtrar registros</span><select value={filter} onChange={e=>setFilter(e.target.value)}>{filters.map(f=><option key={f} value={f}>{f==='Todos'?'Tipo: todos':f}</option>)}</select></label><div className="cd-filters" role="group" aria-label="Filtros da categoria">{filters.map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div></>}</>}/>
  {data.loading&&<p role="status">Carregando registros…</p>}{data.error&&<Aviso erro t={data.error} onRetry={data.refresh}/>}{category==='personagens'&&data.pcError&&<Aviso erro t={data.pcError}/>}
  {!data.loading&&!shown.length&&<p className="muted">{query?'Nenhum resultado para esta pesquisa.':'Nenhum registro disponível nesta categoria.'}</p>}

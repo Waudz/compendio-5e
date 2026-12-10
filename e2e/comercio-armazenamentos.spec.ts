@@ -223,6 +223,18 @@ test('índice de locais abre níveis e pesquisa descendentes recolhidos',async({
  await criarRegistro(page,'Locais','Julkoun','Vila','Costa da Espada');
  await criarRegistro(page,'Locais','Cabana de Goro','Residência','Julkoun');
  await campanha(page);await portal(page,'Locais').click();
+ if((page.viewportSize()?.width??1440)<=700){
+  // celular: a listagem completa abre direto, com o local superior em cada linha, sem tela de árvore
+  await expect(page.getByRole('tree',{name:'Árvore de locais'})).toBeHidden();
+  await expect(page.getByText('Cabana de Goro',{exact:true}).first()).toBeVisible();
+  await expect(page.getByText(/Em Julkoun/).first()).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.getByText('Julkoun',{exact:true}).first().click();
+  await expect(page.getByRole('navigation',{name:'Caminho dos locais'}).getByRole('button',{name:'Faerûn',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Voltar',exact:true}).click();
+  await expect(page.getByRole('searchbox',{name:'Pesquisar nesta categoria'})).toBeVisible();
+  return;
+ }
  const arvore=page.getByRole('tree',{name:'Árvore de locais'});
  await expect(arvore).toBeVisible();
  await expect(arvore.getByText('Cabana de Goro',{exact:true})).toHaveCount(0);

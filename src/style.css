@@ -1644,3 +1644,13 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .mobile-abas-combate button[aria-pressed=true]{border-bottom-color:var(--accent);color:var(--text);font-weight:600}
 .mobile-simple :is(.explorador-voltar,.enc-pagina>.btn-link:first-child){display:none}
 .ini-abrir-busca{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+
+/* o cabeçalho do celular já traz o nome da seção: o título repetido fica só para leitores de tela */
+.mobile-simple :is(.explorador-topo h1, .cd-heading h1, .enc-cabecalho h1) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
+.mobile-simple :is(.explorador-topo, .cd-heading, .enc-cabecalho) > :last-child { margin-left: auto; }
+.mobile-simple :is(.cd-heading, .enc-pagina > .enc-cabecalho) { margin-top: 0; min-height: 0; }
+.mobile-simple .mobile-conteudo .enc-pagina { margin-top: 0; padding-top: 8px; }
+/* causa do vazio no topo: um .content aninhado (dentro do explorador, p.ex.) herdava o recuo do cabeçalho e da barra */
+.mobile-simple .mobile-screen .content { padding: 12px var(--recuo) 20px !important; }
+.mobile-simple .mobile-screen .content .content { padding: 0 !important; }
+.mobile-simple .compendio-inicio > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }

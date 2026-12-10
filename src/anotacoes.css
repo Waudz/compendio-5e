@@ -53,3 +53,6 @@
 .diario-visibilidade{display:inline-flex;align-items:center;gap:4px}
 .diario-topo{align-items:center;gap:8px;flex-wrap:wrap}
 @media (max-width:700px){.mobile-simple .diario-nav button:not(:first-child):not(:last-child){display:none}}
+.diario-filtro{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.diario-filtro button{font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.diario-filtro button[aria-pressed="true"]{color:var(--text);border-color:var(--accent);background:var(--panel)}

@@ -11,7 +11,7 @@ const ler = (chave: string) => { try { return JSON.parse(localStorage.getItem(ch
 const rolagens = new Map<string, number>();
 const limitar = (n: number) => Math.min(MAX, Math.max(MIN, Math.round(n)));
 
-export function Explorador({ id, titulo, criar, busca, onBusca, rotuloBusca, aberto, onFechar, lateral, children, testid, estreito = "lista" }: {
+export function Explorador({ id, titulo, criar, busca, onBusca, rotuloBusca, aberto, onFechar, lateral, children, testid, estreito = "lista", semIndiceNoCelular }: {
   /** identifica a largura, o recolhimento e a rolagem guardados */
   id: string; titulo: string; criar?: ReactNode;
   busca?: string; onBusca?: (v: string) => void; rotuloBusca?: string;
@@ -20,12 +20,14 @@ export function Explorador({ id, titulo, criar, busca, onBusca, rotuloBusca, abe
   lateral: ReactNode; children: ReactNode; testid?: string;
   /** o que um grupo estreito mostra sem registro aberto; "principal" quando o painel já é a própria lista (e traz o título da página) */
   estreito?: "lista" | "principal";
+  /** no celular o painel principal já é a listagem completa: sem tela intermediária de índice */
+  semIndiceNoCelular?: boolean;
 }) {
   const chave = `compendio5e:explorador:${id}`;
   const [{ largura = PADRAO, recolhida = false }, definir] = useState(() => ler(chave));
   const guardar = (p: { largura?: number; recolhida?: boolean }) => definir(a => { const n = { ...a, ...p }; try { localStorage.setItem(chave, JSON.stringify(n)); } catch { /* só não lembra */ } return n; });
   const inicio = useRef<{ x: number; l: number } | null>(null);
-  return <div className={`explorador${recolhida ? " recolhido" : ""}${aberto ? " aberto" : ""}${estreito === "principal" ? " painel-lista" : ""}`} data-testid={testid}>
+  return <div className={`explorador${recolhida ? " recolhido" : ""}${aberto || (semIndiceNoCelular && ehCelular()) ? " aberto" : ""}${estreito === "principal" ? " painel-lista" : ""}`} data-testid={testid}>
     <div className="explorador-quadro">
       <aside className="explorador-lateral" aria-label={`Lista de ${titulo.toLowerCase()}`} style={recolhida ? undefined : { width: largura }}>
         <div className="explorador-topo">

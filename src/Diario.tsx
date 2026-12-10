@@ -9,7 +9,6 @@ import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import { useAutossalvar } from "./useAutossalvar";
 import "./anotacoes.css";
 import { Explorador } from "./ui/Explorador";
-import { FiltroCompacto } from "./compendio/ComponentesCategoria";
 import { useAbrirEmAba } from "./abrirEmAba";
 import { VinculosDoDiario } from "./compendio/VinculosDoDiario";
 import { ConflitoAviso } from "./ConflitoAviso";
@@ -70,7 +69,7 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     else onOpenContent(s);
   };
   const listaJsx = <>
-    {mestre && <FiltroCompacto rotulo="Visibilidade" valor={filtro} onEscolher={setFiltro} opcoes={[["todos", "Todas as entradas"], ["rascunhos", "Privadas"], ["publicados", "Compartilhadas"]]}/>}
+    {mestre && <div className="diario-filtro" role="group" aria-label="Filtrar por visibilidade">{([["todos", "Todas as entradas"], ["rascunhos", "Privadas"], ["publicados", "Compartilhadas"]] as const).map(([v, r]) => <button key={v} type="button" aria-pressed={filtro === v} onClick={() => setFiltro(v)}>{r}</button>)}</div>}
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
     {!lista && !erro && <p role="status" className="muted">Carregando o Diário…</p>}
     {lista && lista.length === 0 && <p className="muted" data-testid="diario-lista-vazia">{mestre ? "Nenhum registro ainda. Crie o primeiro registro de sessão." : "O mestre ainda não publicou registros."}</p>}

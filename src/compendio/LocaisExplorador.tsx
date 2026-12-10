@@ -9,6 +9,7 @@ import { useModoJogador } from "../modoJogador";
 import { ComercioEInventarioDoLocal } from "../npc/ComerciosPorOferta";
 import { capacidadesDoLocal } from "./campos";
 import { Explorador } from "../ui/Explorador";
+import { ehCelular } from "../ui/celular";
 import type { TabSpec } from "../workspace";
 import { useAcoesDoRegistro } from "./acoesDoRegistro";
 import { CartoesCategoria } from "./ComponentesCategoria";
@@ -111,10 +112,10 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
       : <ul role="tree" aria-label="Árvore de locais" className="arvore">{(alvo ? locais.filter(l => normalizar(l.title).includes(alvo)) : filhos.get("") ?? []).map(l => linha(l, 0, !!alvo))}</ul>}
   </>;
 
-  return <Explorador id="locais" testid="locais" titulo="Locais" busca={busca} onBusca={setBusca} rotuloBusca="Pesquisar qualquer local"
+  return <Explorador semIndiceNoCelular id="locais" testid="locais" titulo="Locais" busca={busca} onBusca={setBusca} rotuloBusca="Pesquisar qualquer local"
     aberto={!!atual || !!e.todos} onFechar={() => selecionar("")} lateral={lateral}
     criar={mestre ? <button type="button" className="icon" aria-label="Novo registro" title="Novo local" disabled={!!data.error || data.loading} onClick={() => setCriando(true)}><Plus size={16} aria-hidden="true"/></button> : undefined}>
-    {!atual ? <ListaCampanha category="locais" embutido abrirLocal={selecionar} onBack={() => {}} onOpenContent={onOpenContent}/>
+    {!atual ? <ListaCampanha category="locais" embutido abrirLocal={selecionar} complemento={ehCelular() ? id => { const acima = porId.get(pais?.get(id) ?? ""); return acima && `Em ${acima.title}`; } : undefined} onBack={() => {}} onOpenContent={onOpenContent}/>
       : <ConteudoDoLocal key={atual.id} local={atual} caminho={caminho} filhos={filhos.get(atual.id) ?? []} linhas={data.rows} visao={e.visao}
           onVisao={visao => mudar({ visao })} onSelecionar={selecionar} aba={e.aba} onAba={aba => mudar({ aba })} onOpenContent={onOpenContent} mestre={mestre}/>}
     {criando && <EditorConhecimento category="location" entry={null} onDone={id => { setCriando(false); data.refresh(); if (id) onOpenContent(registroSpec(id)); }}/>}
