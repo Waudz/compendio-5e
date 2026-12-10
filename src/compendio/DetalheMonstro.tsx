@@ -98,12 +98,13 @@ export function HabilidadesDoMonstro({ monstro, onAbrirMagia, parte }: { monstro
 
 export function FonteDoMonstro({ monstro: m, personalizado = false }: { monstro: Monstro; personalizado?: boolean }) {
   if (personalizado) return null;
-  return <>
+  // um só aviso, recolhido ao fim da ficha: origem, unidades e tradução
+  return <details className="muted fonte"><summary>Fonte e tradução</summary>
     {m.origem === "legado"
       ? <p className="muted fonte" role="note">Origem: Compêndio 1.0 (legado). <strong>Não confirmado no SRD 5.1</strong>: não é tratado como conteúdo SRD até a origem e a licença serem esclarecidas · identificador <code>{`legado:monster:${m.id}:1`}</code>.</p>
       : <p className="muted fonte">Distâncias em metros (pés × 0,3).</p>}
     <p className="muted fonte" role="note">Tradução para o português produzida com apoio de IA (a partir do Compêndio 1.0 e de complementos), <strong>ainda sem revisão humana</strong>. Em caso de dúvida sobre uma regra, vale o texto original em inglês.</p>
-  </>;
+  </details>;
 }
 
 /** Todas as partes em sequência (sem abas nem o cabeçalho da ficha). */

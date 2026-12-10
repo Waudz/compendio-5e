@@ -55,10 +55,10 @@ export function ComerciosPorOferta({ dados, podeCriar = true }: { dados: ReturnT
   const comercio = lista?.find(c => c.id === aberto);
   if (!contexto || !lista) return erro ? <Aviso erro t={erro}/> : null;
   if (!lista.length && !podeCriar) return null;
-  return <section aria-label="Comércios por ofertas" className="ficha-pilha">
+  return <section aria-label="Comércios" className="ficha-pilha">
     {lista.map(c => <button className="btn-secondary" key={c.id} onClick={() => abrir(c.id)}>{c.nome}</button>)}
-    {podeCriar && <button className="btn-link" onClick={() => criar(true)}><Plus size={14}/> Criar comércio por ofertas</button>}
-    {podeCriar && <button className="btn-link" onClick={() => vincular(true)}>Vincular comércio por ofertas</button>}
+    {podeCriar && <button className="btn-link" onClick={() => criar(true)}><Plus size={14}/> Criar comércio</button>}
+    {podeCriar && <button className="btn-link" onClick={() => vincular(true)}>Vincular comércio</button>}
     {vinculando && <VincularComercio contexto={contexto} onFechar={() => vincular(false)} onSalvo={id => {
       vincular(false); abrir(id); recarregar();
     }}/>}
@@ -89,7 +89,7 @@ function VincularComercio({ contexto: { api, cid, registro }, onFechar, onSalvo 
       avisarConhecimento(); onSalvo(id);
     } catch (e) { setErro(erroDe(e)); } finally { setOcupado(false); }
   };
-  return <Modal titulo="Vincular comércio por ofertas" onFechar={onFechar} ocupado={ocupado}
+  return <Modal titulo="Vincular comércio" onFechar={onFechar} ocupado={ocupado}
     acoes={<button className="btn-primary" disabled={!atual || ocupado} onClick={() => void salvar()}>Vincular</button>}>
     {lista?.length ? <label>Comércio<select value={escolhido} onChange={e => setEscolhido(e.target.value)}>
       <option value="">Escolher…</option>
@@ -117,7 +117,7 @@ function EditarComercio({ contexto: { api, cid, registro }, comercio, onFechar, 
       avisarConhecimento(); onSalvo(id);
     } catch (e) { setErro(erroDe(e)); } finally { setOcupado(false); }
   };
-  return <Modal titulo={comercio ? "Editar comércio por ofertas" : "Novo comércio por ofertas"} onFechar={onFechar} ocupado={ocupado}
+  return <Modal titulo={comercio ? "Editar comércio" : "Novo comércio"} onFechar={onFechar} ocupado={ocupado}
     acoes={<button className="btn-primary" disabled={ocupado || !nome.trim() || (!comercio && !vinculos.length)} onClick={() => void salvar()}>Salvar</button>}>
     <label>Nome<input value={nome} maxLength={80} onChange={e => setNome(e.target.value)}/></label>
     <label>Pesquisar NPC ou local<input type="search" value={busca} onChange={e => setBusca(e.target.value)}/></label>

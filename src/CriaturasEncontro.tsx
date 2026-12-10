@@ -272,7 +272,7 @@ function Cartao({ enc, p: pBruto, marcada, selecionando, onMarcar, salvar, abrir
     onNotas={texto => salvar({ ...enc, participantes: enc.participantes.map(x => (x.id === p.id ? { ...x, notas: texto || undefined } : x)), ...(enc.atual ? { atual: { ...enc.atual, criaturas: enc.atual.criaturas.map(c => (c.participanteId === p.id && (instancias.length <= 1 || c.id === agora?.id) ? { ...c, notas: texto || undefined } : c)) } } : {}) })}
     tesouro={instancias.length ? instancias.map(c => <section key={c.id} aria-label={`Tesouro de ${c.nome}`}>{instancias.length > 1 && <h4>{c.nome}</h4>}<TesouroDaCriatura enc={enc} criaturaId={c.id} nome={c.nome} salvar={salvar} coleta={coleta}/></section>)
       : <><p className="muted">{p.loot?.length ? `Antes de iniciar o encontro: ${resumoCompacto(p.loot)}. Os testes de obtenção e a distribuição ficam disponíveis com o encontro em andamento.` : "Sem tesouro configurado."}</p>
-        <button type="button" className="btn-secondary" onClick={() => { setConsulta(false); editar(); }}>Editar tesouro da criatura</button></>}/>}</>;
+        <button type="button" className="ficha-botao enc-editar-tesouro" onClick={() => { setConsulta(false); editar(); }}><Pencil size={13} aria-hidden="true"/> Editar tesouro</button></>}/>}</>;
 }
 
 export function CriaturasEncontro({ enc, salvar, enviar, coleta }: { enc: Encontro; salvar: Salvar; enviar: (e: Encontro) => void; coleta?: Coleta }) {

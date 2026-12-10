@@ -1666,3 +1666,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .sidebar .campaign-seletor:hover{background:var(--hover)}
 .sidebar nav>.nav-item.opcoes{margin-top:auto;flex:none;border:0;background:transparent;font:inherit;cursor:pointer;box-shadow:none}
 .sidebar:not(.collapsed) nav>.nav-item.opcoes{font-size:14px;width:100%;text-align:left}
+.enc-editar-tesouro { align-self: flex-start; width: auto; display: inline-flex; align-items: center; gap: 6px; }
+
+/* barras de rolagem discretas, sem tirar o alcance */
+@media (pointer: fine) { * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text-2) 35%, transparent) transparent; } }
