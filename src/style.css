@@ -1717,8 +1717,3 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
   .mobile-simple .mobile-topbar>.mobile-page-title{grid-column:2;grid-row:1}
   .mobile-simple .mobile-topbar>:last-child{grid-column:3;grid-row:1;justify-self:end}
 }
-
-/* abas durante o arrasto: a linha segue o dedo no lugar da borda da aba ativa */
-.ficha-subnav.arrastando, [role="tablist"].arrastando { position: relative; }
-.arrastando > button { border-bottom-color: transparent !important; }
-.abas-indicador { position: absolute; left: 0; bottom: 0; z-index: 1; height: 2px; background: var(--accent); pointer-events: none; }

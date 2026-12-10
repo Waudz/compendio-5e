@@ -20,6 +20,7 @@ export function useGestoAbas<T extends string>(ids: readonly T[], atual: T, troc
   return {
     onTouchStart: (e: React.TouchEvent) => {
       const t = e.touches[0];
+      if (e.currentTarget.closest(".mobile-screen")) { toque.current = null; return; }   // no celular quem cuida é o gesto compartilhado
       toque.current = e.touches.length !== 1 || t.clientX < BORDA || t.clientX > window.innerWidth - BORDA || toqueEmControle(e.target, e.currentTarget) ? null : { x: t.clientX, y: t.clientY };
     },
     onTouchEnd: (e: React.TouchEvent) => {

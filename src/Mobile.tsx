@@ -4,7 +4,7 @@ import {useIdentidades} from "./compendio/consulta";
 import { CICLO_ACESSO, type DetalheAcesso } from "./CicloPersonagens";
 import { lerMapaAba } from "./criador/recuperacao";
 import { GlobalMenu } from "./GlobalMenu";
-import { useDeslizarAbas } from "./ui/deslizarAbas";
+import { trocaPorGesto, useDeslizarAbas } from "./ui/deslizarAbas";
 import {tituloDe,useVersaoRegistros} from "./registrosStore";
 import { useConhecimento } from "./compendio/conhecimento";
 import { VoltarPaginaContext } from "./voltarPagina";
@@ -82,7 +82,7 @@ export function Mobile(_props: Props) {
     lado.current = history.length < anterior.current.fundo || (de > 0 || para > 0) && history.length === 0 && para < de ? "esquerda" : "direita";
     anterior.current = { id: current, tela: screen, fundo: history.length };
   }
-  useDeslizarAbas(scroll);
+  useDeslizarAbas(scroll, `${user?.id}:${active?.campaign.id}:${previa}`);
   // seções da barra inferior (e Encontros, irmã da Iniciativa) não formam histórico entre si
   const ehRaiz = (s: TabSpec) => s.kind === "campanha" || (s.kind === "secao" && ["planejamento", "iniciativa", "encontros", "meus-personagens", "compendio", "campanhas"].includes(s.ref));
   const currentRef=useRef(current);currentRef.current=current;
@@ -166,7 +166,7 @@ export function Mobile(_props: Props) {
     const fechar = (e: Event) => fecharTela.current((e as CustomEvent<string>).detail);
     window.addEventListener(EVENTO_FECHAR_TELA, fechar); return () => window.removeEventListener(EVENTO_FECHAR_TELA, fechar);
   }, []);
-  useEffect(() => { window.dispatchEvent(new Event(EVENTO_TELA)); return restaurarRolagem(scroll.current, positions.current.get(current) ?? 0); }, [current]);
+  useEffect(() => { window.dispatchEvent(new CustomEvent(EVENTO_TELA, { detail: { porGesto: trocaPorGesto() } })); return restaurarRolagem(scroll.current, positions.current.get(current) ?? 0); }, [current]);
   const abrirMenu = () => { if (menuOpen) return; positions.current.set(current, scroll.current?.scrollTop ?? 0); if (scroll.current) scroll.current.scrollTop = 0; setMenuOpen(true); };
   const isPage = (ref: string) => screen.kind === "secao" && screen.ref === ref;
   const isMaster = active?.role === "mestre";

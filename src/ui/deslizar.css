@@ -1,0 +1,12 @@
+/* durante o arrasto: nada rola de lado, a aba vizinha entra pela lateral e a linha acompanha */
+.em-gesto { overflow-x: hidden !important; }
+.arrastando-relativa { position: relative; }
+.arrastando > button { border-bottom-color: transparent !important; }
+.abas-indicador { position: absolute; left: 0; bottom: 0; height: 2px; z-index: 1; background: var(--accent); pointer-events: none; }
+.abas-indicador.no-topo { top: 0; bottom: auto; }
+.gesto-previa { position: fixed; overflow: hidden; z-index: 2; background: var(--bg); pointer-events: none; will-change: transform; }
+.gesto-previa * { animation: none !important; transition: none !important; }
+.mobile-simple .gesto-previa .gesto-casca { display: block; height: auto; min-height: 0; flex: none; margin: 0; padding: 0; overflow: visible; }
+.mobile-simple .gesto-previa .content.gesto-casca > * { margin-top: 0; }
+.gesto-esqueleto { padding: 14px; }
+.sem-entrada :is(.content, .explorador) { animation: none !important; }

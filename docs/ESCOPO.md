@@ -577,4 +577,16 @@ Migrações `0047`–`0050` aplicadas (confirmado pelo William). Conferido sem a
 - Item não se registra mais como Descoberta (nem na criação); registros existentes continuam acessíveis.
 - Abas Campanha/Regras no padrão das fichas; o gesto compartilhado acompanha o dedo (as fichas mantêm o gesto próprio).
 - Falham sem relação com este bloco: dois casos de `e2e/compendio-conhecimento.spec.ts` no celular (rótulo da regra "Acólito"; contraste de botão primário).
-- Aguardam especificação: recolhimento dos menus, centralização dos títulos, desempenho e Skeleton Loading.
+
+### Navegação do celular e carregamento (10/12/2026)
+
+Substitui o que valia antes sobre barras fixas nas fichas e gesto próprio das fichas.
+
+- Barras recolhem ao rolar para baixo também nas fichas e no Compêndio; as abas internas ficam coladas ao topo visível. O respiro reservado que evita saltos de posição foi mantido.
+- Um gesto só (`src/ui/deslizarAbas.ts`) para barra inferior, abas das fichas, Campanha/Regras e Iniciativa/Encontros: a tela acompanha o dedo, conclui por distância ou velocidade e a linha da aba anda junto. Respeita movimento reduzido (troca direta).
+- A aba vizinha já visitada entra com um retrato do que estava nela (cópia inerte, descartada ao mudar usuário, campanha ou visão); a nunca visitada entra como esqueleto.
+- Título do cabeçalho centrado na largura total.
+- Quantidade à direita do cartão, antes das reticências, num controle único; Usar/Equipar à esquerda dela.
+- Início: cada seção aparece assim que a própria leitura termina (antes tudo esperava a mais lenta); o que já foi visto reaparece na hora e é relido ao fundo (`src/memoria.ts`, só em memória, por usuário, campanha e papel); endereço assinado de imagem reaproveitado por 50 min.
+- Esqueletos (`src/ui/Esqueleto.tsx`) no lugar de "Carregando…", com "Tentar de novo" após 20 s.
+- Verificado em emulação (Chromium, toque emulado). Falta conferir na PWA instalada no Android. Não houve medição de tempo em rede real.
