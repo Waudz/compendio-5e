@@ -45,6 +45,15 @@ async function trocarCaminho(client: SupabaseClient, campaignId: string, path: s
 }
 
 export function createCapaApi(client: SupabaseClient): CapaApi {
+  /** Endereço temporário vale 1 h: repetido por 50 min, o navegador aproveita a imagem que já baixou. Quem pede o caminho já passou pela regra de leitura. */
+  const assinados = new Map<string, { url: string; ate: number }>();
+  const assinar = async (caminho: string) => {
+    const antes = assinados.get(caminho);
+    if (antes && antes.ate > Date.now()) return { data: { signedUrl: antes.url }, error: null };
+    const s = await client.storage.from(BUCKET).createSignedUrl(caminho, 3600);
+    if (!s.error && s.data) assinados.set(caminho, { url: s.data.signedUrl, ate: Date.now() + 3_000_000 });
+    return s;
+  };
   const BUCKET = "campaign-assets";
   return {
     enquadramento: async campaignId => {
@@ -66,7 +75,7 @@ export function createCapaApi(client: SupabaseClient): CapaApi {
         if (r.error) return falha(r.error);
         const path = (r.data as { cover_path?: string | null } | null)?.cover_path;
         if (!path) return { ok: true, data: null };
-        const s = await client.storage.from(BUCKET).createSignedUrl(path, 3600);
+        const s = await assinar(path);
         return s.error || !s.data ? falha(s.error) : { ok: true, data: s.data.signedUrl };
       } catch (e) { return falha(e); }
     },
@@ -88,7 +97,7 @@ export function createCapaApi(client: SupabaseClient): CapaApi {
       const bad = validarCapa(arquivo); if (bad) return { ok: false, error: bad };
       try { const path = `${campaignId}/${uuid()}`; const up = await client.storage.from(BUCKET).upload(path, arquivo, { contentType: arquivo.type, upsert: false }); return up.error ? falha(up.error) : { ok: true, data: path }; } catch (e) { return falha(e); }
     },
-    urlDe: async caminho => { try { const s = await client.storage.from(BUCKET).createSignedUrl(caminho, 3600); return s.error || !s.data ? falha(s.error) : { ok: true, data: s.data.signedUrl }; } catch (e) { return falha(e); } },
+    urlDe: async caminho => { try { const s = await assinar(caminho); return s.error || !s.data ? falha(s.error) : { ok: true, data: s.data.signedUrl }; } catch (e) { return falha(e); } },
     apagar: async caminho => { try { const r = await client.storage.from(BUCKET).remove([caminho]); return r.error ? falha(r.error) : { ok: true, data: true }; } catch (e) { return falha(e); } },
     remover: async campaignId => {
       try {

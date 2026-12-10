@@ -20,6 +20,7 @@ import { Action, Actions, Layout, DockLocation, type Model, TabNode, TabSetNode 
 import { Plus, RotateCcw, Maximize, ArrowLeft, ArrowRight, House as HomeIcon, ChevronLeft, ChevronRight, Pin, UserRound, X, BookOpen, ChevronDown, Settings } from "lucide-react";
 import "flexlayout-react/style/dark.css";
 import { useAuth } from "./AuthContext";
+import { Carregando } from "./ui/Carregando";
 import { ModoJogadorProvider,  useCampaigns } from "./CampaignsContext";
 import {useModoJogador} from "./modoJogador";
 import { ContextMenu, type MenuItem, type MenuState } from "./ContextMenu";
@@ -71,7 +72,7 @@ export default function App() {
   if (!loading && !error) readyFor.current = user.id;
   if (readyFor.current !== user.id && !active) {
     if (error) return <CampaignLoadError/>;
-    return <div role="status">Carregando suas campanhas…</div>;
+    return <div className="content"><Carregando texto="Carregando suas campanhas…"/></div>;
   }
   return <ModoJogadorProvider key={user.id}><EspacoComPrevia userId={user.id}/></ModoJogadorProvider>;
 }

@@ -22,17 +22,17 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   const def = srdItem(item.itemId), peso = pesoDoExemplar(item), efeito = documento ? null : efeitoDoExemplar(item), oculto = naoIdentificado(item);
   const duasMaos = documento ? undefined : dadosDaArma(idDasRegras(item))?.duasMaos;
   const detalhes = [!oculto && def && ehItemMagico(item.itemId) ? capitalizar(raridadeRotulo(def.raridade)) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ');
+  // quantidade à direita, antes das reticências: alinhada em todos os cartões, com a ação (Usar, Equipar) à esquerda dela
+  const comControle = !!quantidade && !selecao && empilha(item);
   return <LinhaDeInventario nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped}
-    selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}</>}>
+    selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}{comControle && <ControleDeQuantidade valor={item.quantity} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/>}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
         {efeito && <p className="item-efeito">{efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}{duasMaos && <span className="item-duas-maos"> ({duasMaos} com duas mãos)</span>}</p>}
         {oculto && <p className="item-estado">Não identificado</p>}
         {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
         {item.equipped && !acaoRapida && <p className="item-estado">Equipado</p>}
         {item.attuned ? <p className="item-estado">Sintonizado</p> : !oculto && def?.sintonia && <p className="item-estado">Requer sintonização</p>}
-        {quantidade && !selecao && empilha(item)
-          ? <p className="item-linha-qtd">{detalhes && <span>{detalhes}</span>}<ControleDeQuantidade valor={item.quantity} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/></p>
-          : <p>{detalhes}{' '}<span className="item-quantidade" aria-label={`Quantidade: ${item.quantity}`}>×{item.quantity}</span></p>}
+        <p>{detalhes}{!comControle && <>{' '}<span className="item-quantidade" aria-label={`Quantidade: ${item.quantity}`}>×{item.quantity}</span></>}</p>
       </>}
   </LinhaDeInventario>;
 }

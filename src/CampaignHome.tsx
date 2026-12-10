@@ -18,6 +18,8 @@ import { useCapa, useFichas, useRegistros } from "./RegistrosContext";
 import { fonteDiario, useVersaoRegistros } from "./registrosStore";
 import { CampaignPanel, Notice, useAction } from "./CampaignPanels";
 import { useCampaigns } from "./CampaignsContext";
+import { lembrado, lembrar, type Memoria } from "./memoria";
+import { Esqueleto } from "./ui/Esqueleto";
 import { MAX_DESCRIPTION, MAX_NAME, validateCampaign, type Res } from "./campaigns";
 import { formatarDataHarptos, maisRecenteVisivel, primeiroParagrafo, resumirTexto, type Aventureiro, type EntradaDiario, type FonteAventureiros, type FonteDiario } from "./inicio";
 import type { NavMode } from "./navigation";
@@ -27,13 +29,16 @@ import type { TabSpec } from "./workspace";
 type Load<T> = { s: "carregando" } | { s: "erro"; msg: string } | { s: "ok"; data: T };
 
 /** Carrega uma vez por (fonte, campanha); recarrega quando a chave muda. Sem fonte: nunca chama nada. */
-function useFonte<T>(chave: string, carregar: (() => Promise<Res<T>>) | null): (Load<T> & { recarregar: () => void }) | null {
-  const [st, setSt] = useState<Load<T>>({ s: "carregando" }), [tick, setTick] = useState(0);
+function useFonte<T>(chave: string, carregar: (() => Promise<Res<T>>) | null, memoria?: Memoria): (Load<T> & { recarregar: () => void }) | null {
+  const guardado = (): Load<T> => { const d = lembrado<T>(memoria); return d === undefined ? { s: "carregando" } : { s: "ok", data: d }; };
+  const [st, setSt] = useState<Load<T>>(guardado), [tick, setTick] = useState(0);
   useEffect(() => {
     if (!carregar) return;
-    let vivo = true; setSt({ s: "carregando" });
-    carregar().then(r => { if (vivo) setSt(r.ok ? { s: "ok", data: r.data } : { s: "erro", msg: r.error }); })
-      .catch(() => { if (vivo) setSt({ s: "erro", msg: "Não foi possível carregar." }); });
+    let vivo = true; const antes = guardado(); setSt(antes);
+    // com algo já mostrado, a releitura é silenciosa e uma falha de rede não apaga a tela
+    const falhar = (msg: string) => { if (antes.s !== "ok") setSt({ s: "erro", msg }); };
+    carregar().then(r => { if (!vivo) return; if (r.ok) { lembrar(memoria, r.data); setSt({ s: "ok", data: r.data }); } else falhar(r.error); })
+      .catch(() => { if (vivo) falhar("Não foi possível carregar."); });
     return () => { vivo = false; };
   }, [chave, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   return carregar ? { ...st, recarregar: () => setTick(n => n + 1) } : null;
@@ -82,13 +87,13 @@ function EditarCampanha({ id, capa, onOpen, fechar, sujo, aoSujar }: { id: strin
   </dialog>;
 }
 
-export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, onOpen }: { campaignId: string; isMaster: boolean; fonte?: FonteDiario; onOpenContent: (s: TabSpec) => void; onOpen?: (s: TabSpec, mode?: NavMode) => void }) {
+export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, onOpen, memoria }: { memoria?: Memoria; campaignId: string; isMaster: boolean; fonte?: FonteDiario; onOpenContent: (s: TabSpec) => void; onOpen?: (s: TabSpec, mode?: NavMode) => void }) {
   const papel = isMaster ? "mestre" : "jogador", { aoClicarDireito } = useAbrirEmAba();
   const v = useVersaoRegistros();   // recarrega a prévia quando o Diário muda
-  const st = useFonte(`${campaignId}|${papel}|${v}`, fonte ? () => fonte.maisRecente(campaignId, papel) : null);
+  const st = useFonte(`${campaignId}|${papel}|${v}`, fonte ? () => fonte.maisRecente(campaignId, papel) : null, memoria);
   let corpo;
   if (!st) corpo = <p className="muted" data-testid="diario-indisponivel">O Diário ainda não está disponível nesta versão.</p>;
-  else if (st.s === "carregando") corpo = <p className="muted" role="status" data-carregando="">Carregando o Diário…</p>;
+  else if (st.s === "carregando") corpo = <Esqueleto forma="linhas" texto="Carregando o Diário…" onTentar={st.recarregar}/>;
   else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
   else {
     const e: EntradaDiario | null = st.data ? maisRecenteVisivel([st.data], papel) : null;   // defesa: jogador nunca vê não publicada
@@ -106,14 +111,14 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, onOpe
     {st && st.s === "ok" && <button type="button" className="btn-link home-diario-todo" onClick={() => (onOpen ?? onOpenContent)(todo)}>Ver todo o Diário</button>}</section>;
 }
 
-export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false }: { campaignId: string; fonte?: FonteAventureiros; onOpenContent: (s: TabSpec) => void; mestre?: boolean }) {
+export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false, memoria }: { memoria?: Memoria; campaignId: string; fonte?: FonteAventureiros; onOpenContent: (s: TabSpec) => void; mestre?: boolean }) {
   const { aoClicarDireito } = useAbrirEmAba(), consultar = useAbrirConsulta(onOpenContent);
   /** O próprio personagem abre a ficha; os demais (e o mestre) veem a carta de identidade pública. */
   const destino = (a: Aventureiro): TabSpec => (a.meu && !mestre ? { kind: "ficha", ref: a.id, title: `Ficha: ${a.nome}` } : identidadeSpec(a.id, a.nome));
-  const st = useFonte(`${campaignId}|${useVersaoRegistros()}`, fonte ? () => fonte.listar(campaignId) : null);
+  const st = useFonte(`${campaignId}|${useVersaoRegistros()}`, fonte ? () => fonte.listar(campaignId) : null, memoria);
   let corpo;
   if (!st) corpo = <p className="muted" data-testid="aventureiros-indisponivel">Os personagens ainda não estão disponíveis nesta versão.</p>;
-  else if (st.s === "carregando") corpo = <p className="muted" role="status" data-carregando="">Carregando aventureiros…</p>;
+  else if (st.s === "carregando") corpo = <Esqueleto forma="cartoes" n={2} texto="Carregando aventureiros…" onTentar={st.recarregar}/>;
   else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
   else if (st.data.length === 0) corpo = <p className="muted" data-testid="aventureiros-vazio">Nenhum aventureiro vinculado a esta campanha.</p>;
   else corpo = <ul className="home-party">{st.data.map((a: Aventureiro) => <li key={a.id}>
@@ -142,13 +147,14 @@ export function CampaignHome({ id, onOpen, onOpenContent, diario, aventureiros }
   if (!api) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Conta necessária para usar campanhas.</div></div>;
   if (!mem) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Você não participa desta campanha (ou ela foi removida).</div></div>;
   const isMaster = mem.role === "mestre", descricao = mem.campaign.description;
+  const memoria = (parte: string): Memoria | undefined => (regApi ? { dono: regApi, chave: `${parte}|${user?.id}|${id}|${mem.role}` } : undefined);
   return <div className="home" data-testid="campanha-inicio">
     <FaixaCapa capa={capa} nome={mem.campaign.name} acao={isMaster && <button type="button" className="home-edit" aria-label="Editar informações" title="Editar campanha" aria-haspopup="dialog" onClick={() => setEditing(true)}><Pencil size={14} aria-hidden="true"/> Editar</button>}/>
     {capa.msg && !editing && <div className="notice err" role="alert">{capa.msg}</div>}
     <p className={descricao ? "home-desc" : "home-desc muted"}>{descricao || "Sem descrição."}</p>
-    <Aventureiros campaignId={id} fonte={aventureiros ?? fonteAv ?? undefined} onOpenContent={onOpenContent} mestre={isMaster}/>
+    <Aventureiros campaignId={id} fonte={aventureiros ?? fonteAv ?? undefined} onOpenContent={onOpenContent} mestre={isMaster} memoria={memoria("aventureiros")}/>
     <div className="home-columns">
-      <DiarioPrevia campaignId={id} isMaster={isMaster} fonte={diarioFonte} onOpenContent={onOpenContent} onOpen={onOpen}/>
+      <DiarioPrevia campaignId={id} isMaster={isMaster} fonte={diarioFonte} onOpenContent={onOpenContent} onOpen={onOpen} memoria={memoria("diario")}/>
       <div className="home-people">{!editing && <CampaignPanel id={id} onOpen={onOpen} embedded readOnly={isMaster}/>}</div>
     </div>
     {isMaster && editing && <EditarCampanha id={id} capa={capa} onOpen={onOpen} fechar={() => setEditing(false)} sujo={formSujo} aoSujar={setFormSujo}/>}

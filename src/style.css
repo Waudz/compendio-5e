@@ -1707,10 +1707,13 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 }
 /* Android: a área dos gestos usa a cor do fundo da raiz. No celular ela acompanha o menu inferior; o app mantém o próprio fundo. */
 @media(max-width:700px){:root:has(.mobile-simple){background:var(--panel)}.mobile-simple{background:var(--bg)}}
-/* Início da campanha: um carregamento só; as partes continuam montadas e aparecem juntas. */
-.home:has([data-carregando]):not(:has([role=dialog])){position:relative;min-height:60vh}
-.home:has([data-carregando]):not(:has([role=dialog]))>*{visibility:hidden}
-.home:has([data-carregando]):not(:has([role=dialog]))::after{content:"Carregando campanha…";position:absolute;top:30vh;left:0;right:0;text-align:center;color:var(--muted)}
+/* título centrado na tela inteira: as laterais têm a mesma largura, com ou sem o botão Voltar */
+@media(max-width:700px){
+  .mobile-simple .mobile-topbar{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;column-gap:8px}
+  .mobile-simple .mobile-topbar>.mobile-icon-btn:first-child{grid-column:1;grid-row:1}
+  .mobile-simple .mobile-topbar>.mobile-page-title{grid-column:2;grid-row:1}
+  .mobile-simple .mobile-topbar>:last-child{grid-column:3;grid-row:1;justify-self:end}
+}
 
 /* abas durante o arrasto: a linha segue o dedo no lugar da borda da aba ativa */
 .ficha-subnav.arrastando, [role="tablist"].arrastando { position: relative; }

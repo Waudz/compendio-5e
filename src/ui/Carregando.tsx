@@ -1,10 +1,11 @@
 /** Estado de carregamento (e de falha) das consultas e páginas: centralizado, com margem e altura reservada, para a janela
  *  não mudar de tamanho quando o conteúdo chega. */
-import { LoaderCircle, RotateCw, TriangleAlert } from 'lucide-react';
+import { RotateCw, TriangleAlert } from 'lucide-react';
+import { Esqueleto } from './Esqueleto';
 import './ui.css';
 
 export function Carregando({ texto = 'Carregando…' }: { texto?: string }) {
-  return <div className="estado-consulta" role="status"><LoaderCircle size={22} aria-hidden="true" className="estado-giro"/><p>{texto}</p></div>;
+  return <Esqueleto texto={texto}/>;
 }
 
 export function FalhaDeConsulta({ texto, onTentar }: { texto: string; onTentar?: () => void }) {

@@ -1,3 +1,4 @@
+import { Carregando } from '../ui/Carregando';
 import { capacidadesDoLocal } from '../compendio/campos';
 import { nomeDeExibicao } from "../rules/nome-exibicao";
 // Armazenamentos do mestre (0033/0040): comércios (estoque à venda) e recipientes (baú, cofre, barril…).
@@ -313,7 +314,7 @@ function JanelaDeVinculo({ armz, finalidade, onFechar }: { armz: Armazenamentos;
   const rotulo = (d: Deposito) => [d.name, titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`, titulo(d.locationId) && `Local: ${titulo(d.locationId)}`].filter(Boolean).join(" · ");
   const vincular = async (d: Deposito) => { if (await executar(() => api!.vincularDeposito!(cid!, d.id, armz.noteId ?? d.noteId, armz.locationId ?? d.locationId))) onFechar(); };
   return <Modal titulo={`Vincular ${TEXTO[finalidade].singular}`} onFechar={onFechar} sistema="sistema-dnd">
-    {!todos ? <p role="status">Carregando…</p> : candidatos.length === 0 ? <p className="muted" role="status">Nenhum {TEXTO[finalidade].singular} disponível para vincular.</p>
+    {!todos ? <Carregando/> : candidatos.length === 0 ? <p className="muted" role="status">Nenhum {TEXTO[finalidade].singular} disponível para vincular.</p>
       : <ul className="arm-vinculo-lista">{candidatos.map(d => <li key={d.id}><span>{rotulo(d)}</span><button type="button" className="btn-secondary" aria-label={`Vincular ${d.name}`} onClick={() => void vincular(d)}>Vincular</button></li>)}</ul>}
     {erro && <Aviso erro t={erro}/>}
   </Modal>;
@@ -457,7 +458,7 @@ function EscolherDoPersonagem({ armz, personagens, titulo, onContinuar, onFechar
     acoes={<><button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
       <button type="button" className="btn-primary" disabled={sel.n === 0} onClick={() => onContinuar(quem, (lista ?? []).filter(i => sel.marcado(i.id)))}>Continuar{sel.n ? ` (${sel.n})` : ""}</button></>}>
     <label>Personagem<select value={quem} onChange={e => setQuem(e.target.value)}><option value="">Escolher…</option>{personagens.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
-    {quem && !lista && <p role="status">Carregando o inventário…</p>}
+    {quem && !lista && <Carregando texto="Carregando o inventário…"/>}
     {lista && (lista.length === 0 ? <p className="muted" role="status">Este inventário está vazio.</p> : <>
       <BarraDeSelecao selecao={{ ...sel, cancelar: sel.desmarcarTodos }}/>
       <ul className="arm-escolha">{lista.map(i => <li key={i.id} className={sel.marcado(i.id) ? "selecionado" : ""}>

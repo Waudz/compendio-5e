@@ -2,6 +2,8 @@ import { PERFIL_ATUALIZADO } from "./profiles";
 import { confirmarApp } from "./ui/ConfirmarGlobal";
 import { Ellipsis, LogOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { lembrado, lembrar } from "./memoria";
+import { Esqueleto } from "./ui/Esqueleto";
 import { useFecharMenu } from "./useFecharMenu";
 import { useAuth } from "./AuthContext";
 import { useCampaigns } from "./CampaignsContext";
@@ -149,7 +151,8 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false }
   const mem = memberships.find(m => m.campaign.id === id);
   const isMaster = mem?.role === "mestre";
   const [name, setName] = useState(mem?.campaign.name ?? ""), [desc, setDesc] = useState(mem?.campaign.description ?? "");
-  const [members, setMembers] = useState<Member[] | null>(null), [invites, setInvites] = useState<Invite[]>([]);
+  const memoria = api ? { dono: api, chave: `membros|${user?.id}|${id}` } : undefined;
+  const [members, setMembers] = useState<Member[] | null>(() => lembrado<Member[]>(memoria) ?? null), [invites, setInvites] = useState<Invite[]>([]);
   const [loadErr, setLoadErr] = useState<string | null>(null), [confirmDelete, setConfirmDelete] = useState(false);
   useEffect(() => { setName(mem?.campaign.name ?? ""); setDesc(mem?.campaign.description ?? ""); }, [mem?.campaign.name, mem?.campaign.description]);
   const save = useAction(), people = useAction(), inv = useAction(), danger = useAction();
@@ -159,7 +162,7 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false }
     if (typeof api.members !== "function") { setLoadErr("Participantes indisponíveis."); return; }
     const m = await api.members(id);
     if (!m.ok) { setLoadErr(m.error); return; }
-    setLoadErr(null); setMembers(m.data);
+    setLoadErr(null); setMembers(m.data); lembrar({ dono: api, chave: `membros|${user?.id}|${id}` }, m.data);
     if (mem.role === "mestre" && !readOnly) { const i = await api.invites(id); if (i.ok) setInvites(i.data); }
   }, [api, id, mem?.role, readOnly]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const refreshProfile = () => { void load(); }; void load(); window.addEventListener(PERFIL_ATUALIZADO, refreshProfile); return () => window.removeEventListener(PERFIL_ATUALIZADO, refreshProfile); }, [load]);
@@ -192,7 +195,7 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false }
 
     <h2>Participantes</h2>
     {loadErr && <div className="notice err" role="alert">{loadErr} <button className="btn-link" onClick={() => void load()}>Tentar de novo</button></div>}
-    {!members && !loadErr && <p role="status" data-carregando="">Carregando participantes…</p>}
+    {!members && !loadErr && <Esqueleto forma="linhas" texto="Carregando participantes…" onTentar={() => void load()}/>}
     <ul className="camp-list">{members?.map(m => <li key={m.user_id} className="camp">
       <div><strong>{m.display_name}</strong>{m.user_id === user?.id && " (você)"} <span className="badge">{m.role === "mestre" ? "Mestre" : "Jogador"}</span></div>
       <div className="row">

@@ -2,7 +2,8 @@
 // Com a migração 0012 o enquadramento é NÃO destrutivo (só ponto de foco e zoom). Sem ela, mantém o comportamento anterior: o recorte substitui a imagem.
 import { Image as ImageIcon } from "lucide-react";
 import { confirmarApp } from "./ui/ConfirmarGlobal";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lembrado, lembrar } from "./memoria";
 import { ENQUADRAMENTO_PADRAO, estiloEnquadramento, validarCapa, type Enquadramento } from "./capa";
 import { EditorEnquadramento } from "./imagem/EditorEnquadramento";
 import { useCapa } from "./RegistrosContext";
@@ -16,16 +17,21 @@ export function useCapaCampanha(campaignId: string) {
   const [salvo, setSalvo] = useState<Enquadramento>(ENQUADRAMENTO_PADRAO), [suportado, setSuportado] = useState(false);
   const [rascunho, setRascunho] = useState<Enquadramento | null>(null), [arquivo, setArquivo] = useState<File | null>(null), [urlArquivo, setUrlArquivo] = useState<string | null>(null);
 
+  // guarda o que está na tela para a próxima visita (declarado antes da leitura: na troca de campanha ainda não vale para a nova)
+  const deQuem = useRef<string>();
+  useEffect(() => { if (api && pronto && deQuem.current === campaignId) lembrar({ dono: api, chave: campaignId }, { url, salvo, suportado }); }, [api, campaignId, pronto, url, salvo, suportado]);
   useEffect(() => {
-    setUrl(null); setSalvo(ENQUADRAMENTO_PADRAO); setRascunho(null); setArquivo(null); setMsg(null);   // nada de uma campanha aparece em outra
+    const antes = api ? lembrado<{ url: string | null; salvo: Enquadramento; suportado: boolean }>({ dono: api, chave: campaignId }) : undefined;
+    setUrl(antes?.url ?? null); setSalvo(antes?.salvo ?? ENQUADRAMENTO_PADRAO); setRascunho(null); setArquivo(null); setMsg(null);   // nada de uma campanha aparece em outra
     if (!api) { setPronto(true); return; }
-    let vivo = true; setPronto(false);
+    let vivo = true; setPronto(!!antes); if (antes) setSuportado(antes.suportado);
     Promise.all([api.obter(campaignId), api.enquadramento?.(campaignId) ?? null]).then(([r, e]) => {
       if (!vivo) return;
-      if (r.ok) setUrl(r.data); else setMsg(r.error);
-      if (e?.ok) { setSuportado(e.data.suportado); setSalvo(e.data.valor); } else setSuportado(false);
+      deQuem.current = campaignId;
+      if (r.ok) setUrl(r.data); else if (!antes) setMsg(r.error);
+      if (e?.ok) { setSuportado(e.data.suportado); setSalvo(e.data.valor); } else if (!antes) setSuportado(false);
       setPronto(true);
-    }, () => { if (vivo) { setMsg("Não foi possível carregar a capa."); setPronto(true); } });
+    }, () => { if (vivo) { if (!antes) setMsg("Não foi possível carregar a capa."); setPronto(true); } });
     return () => { vivo = false; };
   }, [api, campaignId]);
   useEffect(() => { if (!arquivo) { setUrlArquivo(null); return; } const u = URL.createObjectURL(arquivo); setUrlArquivo(u); return () => URL.revokeObjectURL(u); }, [arquivo]);
@@ -81,7 +87,7 @@ export type EstadoCapa = ReturnType<typeof useCapaCampanha>;
 
 export function FaixaCapa({ capa, nome, acao }: { capa: EstadoCapa; nome: string; acao?: ReactNode }) {
   const [exibida, setExibida] = useState<string | null>(null);
-  // o Início só aparece com a capa pronta: sem faixa vazia entre um estágio e outro
+  // enquanto a imagem não chega, a faixa mostra o brilho de carregamento em vez de ficar vazia
   const carregando = !capa.pronto || (!!capa.urlMostrada && exibida !== capa.urlMostrada);
   return <section className="home-cover-wrap" aria-label="Capa da campanha" data-testid="inicio-capa" data-carregando={carregando || undefined}>
     <div className="home-cover" data-com-imagem={capa.urlMostrada ? "true" : undefined}>

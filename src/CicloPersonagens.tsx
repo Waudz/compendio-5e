@@ -236,7 +236,7 @@ function Lote({ ids, onFechar, onFeito }: { ids: string[]; onFechar: () => void;
   return <Modal titulo="Excluir personagens" largura={520} onFechar={onFechar} ocupado={op.ocupado} acoes={<>
     <button type="button" className="btn-secondary" data-foco disabled={op.ocupado} onClick={onFechar}>Cancelar</button>
     <button type="button" className="btn-secondary danger" disabled={!completos || texto.trim() !== "EXCLUIR" || op.ocupado} onClick={() => void op.executar(ids, "excluir", revisoesDe(alvos)).then(ok => { if (ok) onFeito(); })}>{op.ocupado ? "Excluindo…" : `Excluir ${ids.length}`}</button></>}>
-    {!lista && !falhaDeLeitura && <p role="status">Carregando personagens…</p>}
+    {!lista && !falhaDeLeitura && <Carregando texto="Carregando personagens…"/>}
     {falhaDeLeitura && <p role="alert">{falhaDeLeitura}</p>}
     {lista && !completos && <p role="alert">A lista mudou. Feche esta janela e selecione de novo.</p>}
     {completos && <>

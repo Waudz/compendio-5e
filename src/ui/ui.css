@@ -157,3 +157,16 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 .estado-giro { animation: estado-giro 1s linear infinite; }
 @keyframes estado-giro { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .estado-giro { animation: none; } }
+
+/* esqueleto: mesma estrutura do que vem, com um brilho discreto */
+.esq { display: grid; gap: 14px; width: 100%; padding: 4px 0; }
+.esq-topo { display: flex; gap: 14px; align-items: center; }
+.esq-cartao { border: 1px solid var(--line); border-radius: 10px; padding: 9px; background: var(--panel); }
+.esq-imagem, .esq-barra { display: block; border-radius: 8px; background: linear-gradient(90deg, var(--hover) 25%, var(--line) 50%, var(--hover) 75%); background-size: 300% 100%; animation: esq-brilho 1.4s linear infinite; }
+.esq-imagem { width: 64px; height: 64px; flex: none; }
+.esq-textos, .esq-bloco { display: grid; gap: 8px; flex: 1; min-width: 0; }
+.esq-barra { height: 11px; border-radius: 6px; }
+.esq-barra.alta { height: 16px; }
+@keyframes esq-brilho { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .esq-imagem, .esq-barra { animation: none; } }
+.home-cover-wrap[data-carregando] .home-cover { background: linear-gradient(90deg, var(--panel) 25%, var(--hover) 50%, var(--panel) 75%); background-size: 300% 100%; animation: esq-brilho 1.4s linear infinite; }

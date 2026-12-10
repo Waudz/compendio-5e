@@ -180,7 +180,7 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  const [detail,setDetail]=useState<{scope:string;owner?:string;card:PublicIdentityCard|null}>();const scope=`${user?.id}:${active?.campaign.id}:${id}`;
  useEffect(()=>{let alive=true;if(api&&active)void api.get(id).then(r=>{if(!alive)return;const reg=r.ok&&r.data?.campaignId===active.campaign.id?r.data:null;setDetail({scope,owner:reg?.ownerId,card:reg&&(reg.visibility==='campaign'||reg.ownerId===user?.id)?cartaoPublico(reg.meta):null});},()=>{if(alive)setDetail({scope,card:null});});return()=>{alive=false;};},[api,scope]);
  useEffect(()=>{if(p)registrarTitulo(id,p.nome);},[id,p?.nome]);
- if(loading||(!!api&&detail?.scope!==scope))return <div className="content cd-page"><p role="status">Carregando identidade…</p></div>;
+ if(loading||(!!api&&detail?.scope!==scope))return <div className="content cd-page"><Carregando texto="Carregando identidade…"/></div>;
  const atual=detail?.scope===scope?detail:undefined,card=atual?.card??null;
  const visto=card?presentation(card):p?{nome:p.nome,alcunha:p.alcunha??null}:null;
  const podeFicha=!previa&&(active?.role==='mestre'||!!p?.meu||(!!atual?.owner&&atual.owner===user?.id));
@@ -215,7 +215,7 @@ function CriaturaDoBestiario({id,onOpenContent}:{id:string;onOpenContent:(s:TabS
  if(entry)return <RegistroCompendioPagina id={entry.id} onOpenContent={onOpenContent}/>;
  const m=definicao?.kind==='monster'?definicao.monstro:undefined;
  return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent} label="Bestiário"/>
-  {active?.role!=='mestre'?<Aviso t={data.loading?'Verificando conhecimento…':'Criatura não revelada nesta campanha.'}/>:!m?<p role="status">Carregando criatura…</p>
+  {active?.role!=='mestre'?<Aviso t={data.loading?'Verificando conhecimento…':'Criatura não revelada nesta campanha.'}/>:!m?<Carregando texto="Carregando criatura…"/>
   :<Carta trilha="Bestiário / Criatura" nome={m.nome} linha={`${rotuloTipoCriatura(m.tipo)} · ${tamanhoDoTipo(m.tipo,m.tamanho)}`}
     imagem={<RetratoQuadrado src={imagemDoMonstro(id)} tipo="monstro" icone={iconeDeCriatura(rotuloTipoCriatura(m.tipo))} tamanho={128} ampliar={m.nome}/>}
     acoes={<><button type="button" className="btn-primary" onClick={()=>onOpenContent(monstroSpec(id,m.nome))}><ClipboardList size={14} aria-hidden="true"/> Ver ficha</button><RegistrarDescoberta category="monster" id={id} onOpenContent={onOpenContent}/></>}>
@@ -239,5 +239,5 @@ function RegraDoCatalogo({refId,onOpenContent}:{refId:string;onOpenContent:(s:Ta
       imagem={Icone && <RetratoQuadrado icone={Icone} tamanho={44}/>}>
       <Detalhe cat={current.cat} item={current.item} onOpenContent={onOpenContent}/>
     </Carta>
-  : error ? <Aviso erro t={error}/> : <p role="status">Carregando regra…</p>}</div>;
+  : error ? <Aviso erro t={error}/> : <Carregando texto="Carregando regra…"/>}</div>;
 }
