@@ -18,6 +18,9 @@ import { consumirVoltar, EVENTO_FECHAR_TELA, pedirFicha } from "./voltarInterno"
 import { Panel } from "./Panel";
 import { AbrirEmAbaContext, OrigemAbaContext } from "./abrirEmAba";
 import { ContextMenu, type MenuState } from "./ContextMenu";
+import { itemConhecido } from "./compendio/conhecimento";
+import { jogadorPodeAdicionar } from "./catalogue/disponibilidade";
+import { srdItem } from "./catalogue/srd-2014-items";
 import { tabId, defaultTitle, type TabSpec } from "./workspace";
 import { useAuth } from "./AuthContext";
 import {  useCampaigns } from "./CampaignsContext";
@@ -67,7 +70,8 @@ export function Mobile(_props: Props) {
   useVersaoRegistros();
   const conhecidos=useConhecimento().items;
   // Título de registro vem somente da projeção autorizada, nunca de um nome guardado em memória.
-  const pageTitle=previa&&screen.kind==="identidade"?identidadesPublicas.find(p=>p.id===screen.ref)?.nome??"Personagem":previa&&["documento","ficha","criador","npc","monstro","identidade"].includes(screen.kind)?"Visão de jogador":screen.kind==="registro"?conhecidos.find(x=>x.id===screen.ref)?.title??"Registro":screen.kind==="npc"?conhecidos.find(x=>x.id===screen.ref)?.title??"NPC":["documento","ficha","criador","monstro"].includes(screen.kind)?tituloDe(screen.ref)??defaultTitle(screen):defaultTitle(screen);
+  const isItemVisivel=screen.kind==="item"&&!previa&&(active?.role==="mestre"||jogadorPodeAdicionar(screen.ref)||itemConhecido(conhecidos,screen.ref));
+  const pageTitle=previa&&screen.kind==="identidade"?identidadesPublicas.find(p=>p.id===screen.ref)?.nome??"Personagem":previa&&["documento","ficha","criador","npc","monstro","identidade"].includes(screen.kind)?"Visão de jogador":screen.kind==="item"?(isItemVisivel?(active?.role==="mestre"?tituloDe(screen.ref):undefined)??srdItem(screen.ref)?.nome:undefined)??"Item":screen.kind==="registro"?conhecidos.find(x=>x.id===screen.ref)?.title??"Registro":screen.kind==="npc"?conhecidos.find(x=>x.id===screen.ref)?.title??"NPC":["documento","ficha","criador","monstro"].includes(screen.kind)?tituloDe(screen.ref)??defaultTitle(screen):defaultTitle(screen);
   const current = tabId(screen);
   // de que lado a nova tela entra: segue a ordem da barra inferior; telas abertas por cima entram pela direita e o Voltar pela esquerda
   const anterior = useRef({ id: current, tela: screen, fundo: history.length });
