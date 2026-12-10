@@ -1,7 +1,17 @@
 /* Composição das etapas do criador D&D (usa a largura do painel pelo contêiner das etapas). */
 .criador.sistema-dnd > * { width: 100%; max-width: 1600px; margin-inline: auto; }
 .criador-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.criador-acoes { display: flex; gap: 8px; }
+.criador-acoes { display: flex; gap: 8px; margin-left: auto; }
+/* o título já aparece na barra do celular e na aba do computador */
+.criador.sistema-dnd .criador-topo h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Criação por etapas: cabeçalho, conteúdo que rola e rodapé próprio, cada um com o seu espaço. */
+.criador.sistema-dnd:has(.etapas-passos), .mobile-simple :is(.mobile-screen, .mobile-conteudo) > .content.criador:has(.etapas-passos) { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; gap: 8px; padding-bottom: 0 !important; }
+.criador.sistema-dnd:has(.etapas-passos) > .etapas-raiz { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.criador:has(.etapas-passos) .etapas-grade { flex: 1; min-height: 0; grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
+.criador:has(.etapas-passos) .etapas-conteudo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
+.criador:has(.etapas-passos) .etapas-conteudo > * { flex-shrink: 0; }
+.criador:has(.etapas-passos) .etapas-passos { padding-bottom: 8px; }
+@container (min-width: 620px) { .criador:has(.etapas-passos) .etapas-grade { grid-template-rows: minmax(0, 1fr); } .criador:has(.etapas-passos) .etapas-nav, .criador:has(.etapas-passos) .etapas-resumo { overflow-y: auto; min-height: 0; } }
 .criador.sistema-dnd .criador-acoes button { width: auto; margin: 0; }
 .etapa-cabecalho h2 { margin: 0; font-size: 18px; }
 .etapa-cabecalho p { margin: 4px 0 0; font-size: 13px; }

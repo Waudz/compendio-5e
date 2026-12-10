@@ -31,6 +31,7 @@ import "./compendio/compendio-categorias.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Aviso } from "./Diario";
 import { useAuth } from "./AuthContext";
+import { rascunhoNovoPendente } from "./criador/recuperacao";
 import { useCampaigns } from "./CampaignsContext";
 import { NIVEL_MAX, NIVEL_MIN, lerPerfil, validarPerfil } from "./perfilPersonagem";
 import { validarCapa } from "./capa";
@@ -155,7 +156,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   if (!active) return <div className="content"><h1>Personagens</h1><Aviso t="Os personagens pertencem a uma campanha. Escolha uma campanha ativa na barra lateral."/></div>;
   if (!api) return <div className="content"><h1>Personagens</h1><Aviso t="Conta necessária para usar os personagens."/></div>;
   const campanhaId = active.campaign.id;
-  const novo = () => onOpenContent({ kind: "criador", ref: `novo-${crypto.randomUUID()}`, title: "Novo personagem" });
+  const novo = () => onOpenContent({ kind: "criador", ref: (userId ? rascunhoNovoPendente(userId, campanhaId) : null) ?? `novo-${crypto.randomUUID()}`, title: "Novo personagem" });
   /** Envio explícito de um rascunho local para a campanha: só apaga a cópia local DEPOIS que o servidor confirma. Falhou = continua só local. */
   const enviar = async (g: ResumoPersonagemGuiado) => {
     if (!fichas || !userId || enviando) return; setEnviando(g.id); setAviso(null);

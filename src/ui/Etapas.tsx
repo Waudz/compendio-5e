@@ -20,7 +20,8 @@ export function Etapas<T extends string>({ etapas, atual, onIr, rotulo, sequenci
   // ao trocar de etapa, o começo dela fica visível (na mesma rolagem do painel)
   useEffect(() => {
     if (primeira.current) { primeira.current = false; return; }
-    conteudo.current?.scrollIntoView?.({ block: "start" });
+    if (conteudo.current) conteudo.current.scrollTop = 0;
+    conteudo.current?.scrollIntoView?.({ block: "nearest" });
     conteudo.current?.focus({ preventScroll: true });
   }, [atual]);
   const marca = (e: EtapaInfo, n: number) => <span className={"etapa-marca" + (e.pendencias ? " pendente" : e.concluida ? " concluida" : "")} aria-hidden="true">{e.pendencias ? <AlertCircle size={13}/> : e.concluida ? <Check size={13}/> : semNumeros ? null : n + 1}</span>;
@@ -35,9 +36,11 @@ export function Etapas<T extends string>({ etapas, atual, onIr, rotulo, sequenci
           {sequencial && <div className="etapas-progresso" role="progressbar" aria-label="Progresso" aria-valuemin={1} aria-valuemax={etapas.length} aria-valuenow={i + 1}><span style={{ width: `${((i + 1) / etapas.length) * 100}%` }}/></div>}
         </div>
       </nav>
+      <div className="etapas-principal">
       <div ref={conteudo} className="etapas-conteudo" tabIndex={-1} aria-label={etapas[i]?.nome} role="group">
         {children}
-        {sequencial && <div className="etapas-passos">
+      </div>
+      {sequencial && <div className="etapas-passos">
           <button type="button" className="btn-secondary" disabled={!anterior} onClick={() => anterior && onIr(anterior.id)}><ChevronLeft size={15} aria-hidden="true"/> Anterior</button>
           {proxima ? <button type="button" className="btn-primary" onClick={() => onIr(proxima.id)}>Próxima <ChevronRight size={15} aria-hidden="true"/></button> : rodape}
         </div>}

@@ -1,6 +1,6 @@
 // "Voltar" tratado por uma tela interna (ex.: edição da ficha) antes da navegação por abas (computador) ou por telas (celular).
 // Quem trata devolve true. O mesmo evento é consultado por mais de um ouvinte de `popstate`: a resposta é calculada uma vez só.
-type Interceptor = () => boolean;
+type Interceptor = (evento?: Event) => boolean;
 const pilha: Interceptor[] = [];
 const respondidos = new WeakMap<Event, boolean>();
 
@@ -13,7 +13,7 @@ export function consumirVoltar(evento?: Event): boolean {
   const ja = evento ? respondidos.get(evento) : undefined;
   if (ja !== undefined) return ja;
   let consumido = false;
-  for (let i = pilha.length - 1; i >= 0 && !consumido; i--) consumido = pilha[i]();
+  for (let i = pilha.length - 1; i >= 0 && !consumido; i--) consumido = pilha[i](evento);
   if (evento) respondidos.set(evento, consumido);
   return consumido;
 }

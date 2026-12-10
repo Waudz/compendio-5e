@@ -161,7 +161,13 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
         if (!p && (!novoNaoSalvo || alvo !== id)) { setCarga({ erro: "Personagem não encontrado, removido ou sem acesso (por exemplo, você saiu da campanha). Nada foi alterado." }); return; }   // nunca abre um editor vazio no lugar de um personagem existente
         if (!p || modern2014(p.draft)) { await carregar2014(); if (!vivo) return; }
         if (p) { aplicarCarregado(p); setVisualizando(true); } else { const novo = { ...novoRascunho(id), ...(npcAlvo ? { name: npcAlvo.nome, ...(npcAlvo.alcunha ? { nickname: npcAlvo.alcunha } : {}) } : {}) }; setDraft(novo); registrarTitulo(id, npcAlvo ? `Ficha de ${npcAlvo.nome}` : "Novo personagem"); }
-        if (servidor) setRecuperacao(lerRecuperacao(userId, campaignId, id));   // alterações não enviadas de uma falha anterior
+        const guardado = servidor ? lerRecuperacao(userId, campaignId, id) : null;   // alterações não enviadas
+        if (guardado && !p) {
+          // personagem que nunca chegou ao banco: o rascunho volta como estava, sem perguntar
+          if (modern2014(guardado.estado.draft) && !regras2014) await carregar2014();
+          if (!vivo) return;
+          setDraft(guardado.estado.draft); setIdentity(guardado.estado.identity); setMetodo(metodoPreservado(guardado.estado.draft.baseAbilities, guardado.estado.draft.abilityMethod)); setRecuperacao(null);
+        } else setRecuperacao(guardado);
         setCarga("pronto");
       } catch (e) { if (vivo) setCarga({ erro: e instanceof Error ? e.message : "Não foi possível ler o personagem salvo." }); }
     })();
@@ -305,7 +311,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       // na campanha, só um aviso passageiro; o armazenamento experimental deste navegador continua avisando na tela
       if (servidor) { setMsg(null); avisarSucesso(`${incompleto ? "Rascunho incompleto" : "Personagem"} salvo na campanha.`); }
       else setMsg({ ok: true, t: `${incompleto ? "Rascunho incompleto salvo" : "Personagem salvo"} neste navegador (armazenamento experimental).` });
-      if (!incompleto || base) { setBase(null); setSaida(null); setVisualizando(true); }
+      if (!incompleto || base) { setBase(null); setSaida(null); setVisualizando(true); largarTrilha(); }
 
       return true;
     } catch (e) {
@@ -323,12 +329,12 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   // Uma recuperação anterior tem prioridade e não pode ser sobrescrita pela
   // versão recém-carregada do banco antes de o usuário decidir restaurá-la.
   useEffect(() => {
-    if (!servidor || carga !== "pronto" || !sujo || recuperacao || salvando) return;
+    if (!servidor || carga !== "pronto" || !(sujo || (!existe && retrato !== vazio)) || recuperacao || salvando) return;
     gravarRecuperacao(userId, campaignId, id, {
       estado: { draft, identity }, baseRevisao: revisao,
       motivo: "Rascunho não salvo recuperado deste navegador", em: new Date().toISOString(),
     });
-  }, [servidor, carga, sujo, recuperacao, salvando, userId, campaignId, id, draft, identity, revisao]);
+  }, [servidor, carga, sujo, existe, recuperacao, salvando, userId, campaignId, id, draft, identity, revisao]);
 
   useUnsavedGuard(`criador:${id}`, sujo, salvar);
   // Ficha de jogo: cada mudança é salva sozinha, com a mesma revisão controlada. Conflito ou cópia de recuperação pausam tudo até a pessoa decidir.
@@ -357,6 +363,24 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   // ------------------------------------------------------------ entrar e sair da edição
   const raizEditor = useRef<HTMLDivElement>(null);
   const marca = `edicao:${id}`, ignorarVoltar = useRef(false);
+  // Na criação, cada avanço de etapa é uma entrada do histórico: Voltar (do aparelho, do navegador ou do cabeçalho) e "Anterior"
+  // desfazem a mesma trilha; só na primeira etapa o Voltar sai do criador.
+  const trilha = useRef<Etapa[]>([]);
+  const irParaEtapa = (destino: Etapa) => {
+    if (destino === etapa) return;
+    if (!base) {
+      if (trilha.current[trilha.current.length - 1] === destino) { window.history.back(); return; }
+      trilha.current.push(etapa);
+      window.history.pushState({ ...window.history.state, compendioPasso: `${marca}:${trilha.current.length}` }, "");
+    }
+    setEtapa(destino);
+  };
+  /** Ao sair da criação por um botão, retira do histórico as entradas das etapas. */
+  const largarTrilha = () => {
+    const n = trilha.current.length; trilha.current = [];
+    if (!n || !(window.history.state as { compendioPasso?: string } | null)?.compendioPasso?.startsWith(marca)) return;
+    ignorarVoltar.current = true; window.history.go(-n);
+  };
   const editar = (destino: Etapa = "identidade") => {
     falhou.current = null;
     setBase({ draft, identity }); setEtapa(destino); setHistoriaTocada(false); setVisualizando(false); setMsg(null);
@@ -370,7 +394,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   const alteradoNaEdicao = base ? retrato !== JSON.stringify(base) : sujo;
   /** Sai da edição sem guardar o que foi feito nela. */
   const descartarEdicao = () => {
-    setSaida(null); setMsg(null); setErroAtrib(""); limparRecuperacao(userId, campaignId, id); setRecuperacao(null);
+    setSaida(null); setMsg(null); setErroAtrib(""); limparRecuperacao(userId, campaignId, id); setRecuperacao(null); largarTrilha(); setEtapa("identidade");
     if (!existe) {
       const novo = novoRascunho(id); setDraft(novo); setIdentity(defaultPublicIdentity());
       pedirFechamento(`criador:${id}`); return;
@@ -392,9 +416,13 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   const acoesDeSaida = useRef({ visualizando, base, cancelar: cancelarEdicao, alterado: alteradoNaEdicao });
   acoesDeSaida.current = { visualizando, base, cancelar: cancelarEdicao, alterado: alteradoNaEdicao };
   useEffect(() => {
-    const voltar = () => {
+    const voltar = (evento?: Event) => {
       if (ignorarVoltar.current) { ignorarVoltar.current = false; return true; }
       const a = acoesDeSaida.current;
+      if (!a.visualizando && !a.base && trilha.current.length && estaVisivel(raizEditor.current)) {
+        if (evento) setEtapa(trilha.current.pop()!); else window.history.back();
+        return true;
+      }
       if (a.visualizando || !a.base || !estaVisivel(raizEditor.current)) return false;
       if (a.alterado) { window.history.pushState({ ...window.history.state, compendioEdicao: marca }, ""); setSaida("cancelar"); }
       else a.cancelar();
@@ -512,7 +540,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     {!modern2014(draft)
       ? <Suspense fallback={<p role="status">Carregando opções de personagem…</p>}><p className="muted">Este personagem usa uma versão anterior das regras.</p><AtivarRegras2014 draft={draft} onChange={mudar}/></Suspense>
       : sheet && regras2014 ? <Suspense fallback={<p role="status">Carregando o criador…</p>}>
-        <AssistentePersonagem deNpc={deNpc} modo={base ? "editar" : "criar"} etapa={etapa} onEtapa={setEtapa} draft={draftDoEditor} sheet={sheet} onChange={mudarNoEditor} campaignId={campaignId} moedas={moedas} nomeRef={nameRef}
+        <AssistentePersonagem deNpc={deNpc} modo={base ? "editar" : "criar"} etapa={etapa} onEtapa={irParaEtapa} draft={draftDoEditor} sheet={sheet} onChange={mudarNoEditor} campaignId={campaignId} moedas={moedas} nomeRef={nameRef}
           metodo={metodo} onMetodo={trocarMetodo} onAtributo={alterarAtributo} erroAtributo={erroAtrib} onNivel={alterarNivel}
           identity={identity} onIdentity={x => { setIdentity(x); setMsg(null); }} origemPublica={origem} somenteFicha={somenteFicha}
           concluir={<button type="button" className="btn-primary" disabled={salvando} onClick={() => void salvarEdicao()}>{salvando ? "Salvando…" : "Salvar personagem"}</button>}/>

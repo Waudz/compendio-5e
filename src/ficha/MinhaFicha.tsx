@@ -5,6 +5,7 @@ import { CriadorGuiado } from "../criador/CriadorGuiado";
 import { useEffect, useState } from "react";
 import { Plus, Settings2 } from "lucide-react";
 import { useAuth } from "../AuthContext";
+import { rascunhoNovoPendente } from "../criador/recuperacao";
 import { useCampaigns } from "../CampaignsContext";
 import { useCiclo } from "../CicloPersonagens";
 import { useFichas, useRegistros } from "../RegistrosContext";
@@ -44,7 +45,7 @@ export function MinhaFicha({ onOpenContent }: { onOpenContent: (s: TabSpec) => v
   const lembrado = escolhido ?? lerFichaAtiva(uid, cid);
   const ativo = meus.find(p => p.id === lembrado) ?? [...meus].sort((a, b) => (b.atualizadoEm ?? "").localeCompare(a.atualizadoEm ?? ""))[0];
   if (ativo && lerFichaAtiva(uid, cid) !== ativo.id) gravarFichaAtiva(uid, cid, ativo.id);
-  const criar = () => onOpenContent({ kind: "criador", ref: `novo-${crypto.randomUUID()}`, title: "Novo personagem" });
+  const criar = () => onOpenContent({ kind: "criador", ref: rascunhoNovoPendente(uid, cid) ?? `novo-${crypto.randomUUID()}`, title: "Novo personagem" });
   const escolher = (id: string) => unsaved.guard("all", () => {
     setGerenciando(false);
     // já aberto numa aba própria: vai até ela, sem montar a mesma ficha aqui também

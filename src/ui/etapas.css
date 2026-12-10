@@ -8,7 +8,8 @@
 .etapas-progresso { height: 5px; border-radius: 3px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
 .etapas-progresso > span { display: block; height: 100%; background: var(--dnd-ouro, var(--accent)); }
 .etapas-conteudo { display: flex; flex-direction: column; gap: 12px; min-width: 0; outline: none; scroll-margin-top: 8px; }
-.etapas-passos { display: flex; justify-content: space-between; gap: 8px; position: sticky; bottom: 0; z-index: 5; background: var(--bg); padding: 8px 0; border-top: 1px solid var(--line); }
+.etapas-principal { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.etapas-passos { display: flex; justify-content: space-between; gap: 8px; flex: none; background: var(--bg); padding: 8px 0; border-top: 1px solid var(--line); }
 .etapas-passos button { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; }
 .etapas-resumo { display: none; }
 

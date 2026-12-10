@@ -25,6 +25,20 @@ export function lerRecuperacao(user: string, campaign: string, id: string, store
     return { estado: { draft: p.draft, identity: p.identity }, baseRevisao: Number.isInteger(w.baseRevisao) ? (w.baseRevisao as number) : null, motivo: typeof w.motivo === "string" ? w.motivo : "", em: typeof w.em === "string" ? w.em : p.savedAt };
   } catch { return null; }   // cópia ilegível não é restaurada (nem derruba a tela)
 }
+/** Aba do rascunho de personagem novo ainda não salvo (o mais recente), para "Novo personagem" continuar de onde parou. */
+export function rascunhoNovoPendente(user: string, campaign: string, store: Storage | null = seguro() as Storage | null): string | null {
+  try {
+    const prefixo = chave(user, campaign, "x").slice(0, -1) + "novo-";
+    let melhor: { tab: string; em: string } | null = null;
+    for (let i = 0; store && i < store.length; i++) {
+      const k = store.key(i);
+      if (!k?.startsWith(prefixo) || k.includes(":novo-npc-")) continue;
+      const tab = k.slice(prefixo.length - 5), r = lerRecuperacao(user, campaign, tab, store);
+      if (r && (!melhor || r.em > melhor.em)) melhor = { tab, em: r.em };
+    }
+    return melhor?.tab ?? null;
+  } catch { return null; }
+}
 export function limparRecuperacao(user: string, campaign: string, id: string, store: Store | null = seguro()) { try { store?.removeItem(chave(user, campaign, id)); } catch { /* ignora */ } }
 
 /** Aba de personagem NOVO (`criador:novo-<uuid>`): depois do primeiro salvamento o id passa a ser o do servidor. Guardamos o vínculo para a aba
