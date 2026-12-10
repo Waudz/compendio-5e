@@ -518,3 +518,30 @@ Decisões: só a barra da janela é fixa; identidade e indicadores rolam, as aba
 ### Bloqueada
 
 - Abertura da própria ficha (Gibraltar Carissian): exige a conta real do jogador.
+
+## Desenvolvimento paralelo com o Codex (10/12/2026)
+
+O Codex produz os textos; o Claude corrige, integra e publica. Pacote em `conteudo-editorial/` (instruções, 1734 registros, 437 pendentes na exportação). Importação: `node scripts/editorial.mjs importar <pasta> [--aplicar]`; os textos entram em `src/catalogue/editorial/dados/`, sem tocar nos arquivos do catálogo nem em personalizações de campanha.
+
+### Situação
+
+- Corrigido e testado localmente: raças com características em português e sub-raças; cartões de personagem no celular com a altura dos demais; criatura abre do início (conferido a 390 e 1440 px).
+- Ficha manual antiga: aparece só para personagens que não passaram pelo criador guiado; mantida.
+- Itens personalizados: ficam no servidor e são relidos ao voltar ao app; o jogador só recebe os que possui ou que foram identificados. Não reproduzido; **falta confirmar com contas reais**.
+- Envio de encontros antigos: acrescenta só os que faltam (por identificador), sem duplicar nem apagar.
+- PWA publicada: manifesto, ícones e service worker respondem; instalação em Android e iOS **não testada em aparelho**.
+- Migrações `0047`–`0050`: pendentes no último informe, não reconfirmadas. Nenhuma nova.
+
+### Roteiro de validação (mestre no computador, jogador no celular)
+
+1. Instalar no celular: Android, menu do Chrome, "Instalar app"; iPhone, Safari, Compartilhar, "Adicionar à Tela de Início". Abrir pelo ícone, entrar, fechar e reabrir: continua conectado.
+2. Jogador: abrir a própria ficha pelo Início e pelo Compêndio. Se der erro, fotografar a linha "Detalhe".
+3. Jogador: mudar PV e usar um recurso. Mestre vê a mudança.
+4. Mestre: criar um item personalizado e entregá-lo. Jogador vê o item no inventário e na busca.
+5. Mestre: revelar uma criatura. Jogador recebe a notificação e não vê CA, PV, ND nem dano.
+6. Mestre: abrir um documento para o jogador. Jogador lê.
+7. Mestre: no computador dos encontros antigos, "Enviar para a campanha"; conferir no celular.
+8. Rodar um encontro na Iniciativa até o fim e distribuir tesouro: um item a um jogador, moedas ao grupo e um item deixado em recipiente.
+9. Jogador: conferir inventário e moedas; recarregar e conferir de novo.
+10. Desligar a rede do celular: aparece o aviso; religar e conferir que tudo volta.
+
