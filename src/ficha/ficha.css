@@ -293,7 +293,6 @@
 .dnd-indicador-rotulo > svg { display: inline-block; vertical-align: -2px; margin-right: 4px; }
 .ficha.ficha-jogo .ficha-inspiracao input { appearance: none; -webkit-appearance: none; border-radius: 50%; border: 2px solid var(--text-2); background: transparent; cursor: pointer; padding: 0; }
 .ficha.ficha-jogo .ficha-inspiracao input:checked { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--panel); }
-.ficha-itens.grade .item-duas-maos { display: none; }
 /* celular: botões do cabeçalho numa linha e dano, cura, temporários e condições juntos */
 @container (max-width: 460px) {
   .ficha-retrato .retrato-q { width: 88px !important; height: 88px !important; }

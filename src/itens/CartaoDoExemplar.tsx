@@ -10,6 +10,8 @@ import { dadosDaArma } from '../ficha/regrasFicha';
 import { idDasRegras } from '../catalogue/srd-2014-items';
 import { alternarPeloCartao, MarcaDeSelecao } from '../ui/SelecaoMultipla';
 
+/** Dano versátil na forma curta da mesa, "1d6/1d8 contundente" (o segundo é com duas mãos); o texto completo fica nos detalhes. */
+const comDuasMaos = (efeito: string, dado: string) => efeito.replace(/\d+d\d+/, um => `${um}/${dado}`);
 const capitalizar = (t: string) => t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1);
 
 export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao }: {
@@ -27,7 +29,7 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   return <LinhaDeInventario nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped}
     selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}{comControle && <ControleDeQuantidade valor={item.quantity} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/>}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
-        {efeito && <p className="item-efeito">{efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}{duasMaos && <span className="item-duas-maos"> ({duasMaos} com duas mãos)</span>}</p>}
+        {efeito && <p className="item-efeito" title={duasMaos ? `${duasMaos} com duas mãos` : undefined}>{duasMaos ? comDuasMaos(efeito, duasMaos) : efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}</p>}
         {oculto && <p className="item-estado">Não identificado</p>}
         {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
         {item.equipped && !acaoRapida && <p className="item-estado">Equipado</p>}

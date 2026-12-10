@@ -456,7 +456,7 @@ describe("inventário: moedas da campanha, poções e informações dos itens", 
 
   it("arma mostra o dano básico mesmo sem equipar; armadura mostra a CA", async () => {
     await semear(); await abrirFicha(); irPara("Inventário");
-    expect(within(screen.getByRole("listitem", { name: "Espada longa" })).getByText(/1d8 cortante/).textContent).toBe("1d8 cortante (1d10 com duas mãos)");
+    expect(within(screen.getByRole("listitem", { name: "Espada longa" })).getByText(/1d8\/1d10 cortante/).textContent).toBe("1d8/1d10 cortante");
     expect(within(screen.getByRole("listitem", { name: "Cota de malha" })).getByText(/CA 16/)).toBeTruthy();
   });
 
