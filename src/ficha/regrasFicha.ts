@@ -98,7 +98,7 @@ export function dadosDaMagia(m: Spell2014): DadosDaMagia {
 
 // ---------------------------------------------------------------- características
 export type OrigemCaracteristica = "Classe" | "Subclasse" | "Raça" | "Origem" | "Talento" | "Concedida";
-export type Caracteristica = { chave: string; nome: string; origem: OrigemCaracteristica; detalheOrigem?: string; resumo: string; descricao: string; recursos: string[]; valores: string[]; acao: TipoAcao | null };
+export type Caracteristica = { chave: string; /** Chave do recurso que passou a vir junto deste cartão (mantém o favorito antigo). */ antes?: string; nome: string; origem: OrigemCaracteristica; detalheOrigem?: string; resumo: string; descricao: string; recursos: string[]; valores: string[]; acao: TipoAcao | null };
 
 // ---------------------------------------------------------------- tipo de ação
 export type TipoAcao = "acao" | "bonus" | "reacao" | "passiva" | "especial";
@@ -155,6 +155,11 @@ export function valoresDe(id: string, draft: CharacterDraft, sheet: CharacterShe
   return [];
 }
 
+/** Nome do recurso quando vem acompanhado de uma das escolhas. */
+const NOME_NO_SINGULAR: Record<string, string> = {
+  "fighter-fighting-style": "Estilo de Luta", "paladin-fighting-style": "Estilo de Luta", "ranger-fighting-style": "Estilo de Luta", "additional-fighting-style": "Estilo de Luta",
+  "eldritch-invocations": "Invocação Mística", "metamagic-1": "Metamágica", "metamagic-2": "Metamágica", "metamagic-3": "Metamágica",
+};
 const nomeDaCaracteristica = (id: string) => (label2014(id) === id ? rotuloOpcao(id) : label2014(id));
 /** Características de classe, subclasse, raça, origem, talentos e concedidas, sem repetições e ligadas aos recursos. */
 export function caracteristicasDaFicha(draft: CharacterDraft, sheet: CharacterSheet, concedidos: readonly Concedido[] = []): Caracteristica[] {
@@ -163,6 +168,27 @@ export function caracteristicasDaFicha(draft: CharacterDraft, sheet: CharacterSh
   const usados = new Set<string>(), nomes = new Set<string>(), out: Caracteristica[] = [];
   // a própria escolha de subclasse (já no cabeçalho) não vira um cartão vazio
   const subclasse = selected2014(draft, "subclass")[0];
+  // Escolhas de um recurso aparecem junto dele ("Estilo de Luta: Arquearia"). Proficiências, idiomas, inimigos, terrenos e a cor do
+  // dragão não são habilidades próprias: as primeiras ficam em "Proficiências e idiomas"; as demais completam o nome do recurso.
+  const escolhaDe = new Map<string, string>(), comEscolha = new Set<string>(), naoSaoCartao = new Set<string>();
+  const complemento = (id: string) => selected2014(draft, id).map(label2014).join(", ");
+  for (const c of choices2014(draft)) {
+    const id = c.id.replace(/^mc:[^:]+:(?=srd51)/, ""), semClasse = c.id.replace(/^mc:[^:]+:/, "");
+    if (c.kind === "proficiency" || c.kind === "language" || ["dragon-ancestry", "favored-enemy", "favored-terrain", "humanoid-types"].includes(semClasse))
+      for (const o of selected2014(draft, c.id)) naoSaoCartao.add(o);
+    else if (c.kind === "feature" && id.startsWith("srd51:feature/")) {
+      const pai = id.slice(0, id.lastIndexOf(":"));
+      for (const o of selected2014(draft, c.id)) if (o.startsWith("srd51:feature/")) { escolhaDe.set(o, pai); comEscolha.add(pai); }
+    }
+  }
+  const comEscolhido = (id: string, nome: string) => {
+    const pai = escolhaDe.get(id);
+    if (pai) return `${NOME_NO_SINGULAR[shortId(pai)] ?? nomeDaCaracteristica(pai)}: ${nome.replace(/ \(tabela\)$/, "")}`;
+    const curto = shortId(id);
+    if (curto === "favored-enemy-1-type" && complemento("favored-enemy")) return `${nome}: ${complemento("favored-enemy")}`;
+    if (curto === "natural-explorer-1-terrain-type" && complemento("favored-terrain")) return `${nome}: ${complemento("favored-terrain")}`;
+    return nome;
+  };
   const add = (c: Omit<Caracteristica, "resumo" | "recursos" | "acao"> & { id: string }) => {
     const { id, ...resto } = c, chaveNome = resto.nome.toLocaleLowerCase("pt-BR") + "|" + resto.descricao;
     if (nomes.has(chaveNome)) return;
@@ -172,8 +198,8 @@ export function caracteristicasDaFicha(draft: CharacterDraft, sheet: CharacterSh
     out.push({ ...resto, recursos, resumo: resumoDe(resto.descricao), acao: acaoDaCaracteristica(id) });
   };
   for (const f of sheet.features.filter(f => TALENTOS_2014[f])) add({ id: f, chave: f, nome: TALENTOS_2014[f][0], origem: "Talento", detalheOrigem: label2014(draft.raceId), descricao: TALENTOS_2014[f][1], valores: [] });
-  for (const f of sheet.features.filter(f => !TALENTOS_2014[f])) add({ id: shortId(f), chave: f, nome: nomeDaCaracteristica(f), origem: daSubclasse.has(f) ? "Subclasse" : "Classe", detalheOrigem: label2014(draft.classId), descricao: featureDescription2014(f), valores: valoresDe(shortId(f), draft, sheet) });
-  for (const t of raceTraits2014(draft)) add({ id: t.index, chave: "raca:" + t.index, nome: t.name, origem: "Raça", detalheOrigem: label2014(draft.raceId), descricao: t.desc.join("\n\n"), valores: valoresDe(t.index, draft, sheet) });
+  for (const f of sheet.features.filter(f => !TALENTOS_2014[f] && !naoSaoCartao.has(f) && !comEscolha.has(f))) add({ id: shortId(f), chave: f, antes: escolhaDe.get(f), nome: comEscolhido(f, nomeDaCaracteristica(f)), origem: daSubclasse.has(escolhaDe.get(f) ?? f) ? "Subclasse" : "Classe", detalheOrigem: label2014(draft.classId), descricao: featureDescription2014(f), valores: valoresDe(shortId(f), draft, sheet) });
+  for (const t of raceTraits2014(draft)) add({ id: t.index, chave: "raca:" + t.index, nome: t.index === "draconic-ancestry" && complemento("dragon-ancestry") ? `${t.name}: ${complemento("dragon-ancestry")}` : t.name, origem: "Raça", detalheOrigem: label2014(draft.raceId), descricao: t.desc.join("\n\n"), valores: valoresDe(t.index, draft, sheet) });
   const origem = origem2014(draft.backgroundId);
   const combinada = draft.backgroundId === "custom" ? selected2014(draft, "background-feature")[0]?.trim() : "";
   if (origem) add({ id: "origem", chave: "origem", nome: origem.caracteristica, origem: "Origem", detalheOrigem: origem.nome, descricao: combinada || origem.resumo, valores: [] });

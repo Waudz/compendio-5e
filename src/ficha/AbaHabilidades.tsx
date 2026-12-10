@@ -58,7 +58,7 @@ export function AbaHabilidades(p: PropsHabilidades) {
   const favorito = (chave: string, nome: string) => <Favorito draft={draft} estado={estado} onChange={onChange} chave={chave} nome={nome}/>;
 
   // ------------------------------------------------------------ um cartão por habilidade, juntando característica, ações e recursos
-  const cartoes: Cartao[] = caracteristicasDaFicha(draft, sheet, concedidos).map(c => ({ chave: `carac:${c.chave}`, nome: c.nome, origem: c.origem, carac: c, acoes: [], recursos: [...c.recursos] }));
+  const cartoes: Cartao[] = caracteristicasDaFicha(draft, sheet, concedidos).map(c => ({ chave: `carac:${c.antes && estado.favoritos.includes(`carac:${c.antes}`) ? c.antes : c.chave}`, nome: c.nome, origem: c.origem, carac: c, acoes: [], recursos: [...c.recursos] }));
   for (const a of acoesDeClasse(draft, sheet)) {
     const re = CARACTERISTICA_DA_ACAO[a.id], furia = a.id === "encerrar-furia" ? "furia" : a.id;
     // várias faixas da mesma característica (Inspiração d6/d8...): vale a de nível mais alto

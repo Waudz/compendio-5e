@@ -163,6 +163,10 @@ export const spells2014 = [...data.spells].sort(
   (a, b) => a.level - b.level || a.name.localeCompare(b.name, 'pt-BR'),
 );
 export const nomes2014: Record<string, string> = {
+  aberrations: 'Aberrações', beasts: 'Bestas', celestials: 'Celestiais', constructs: 'Constructos', dragons: 'Dragões', elementals: 'Elementais', fey: 'Fadas', fiends: 'Corruptores', giants: 'Gigantes', monstrosities: 'Monstruosidades', oozes: 'Limos', plants: 'Plantas', undead: 'Mortos-vivos', 'two-humanoids': 'Duas raças humanoides',
+  arctic: 'Ártico', coast: 'Costa', desert: 'Deserto', forest: 'Floresta', grassland: 'Pradaria', mountain: 'Montanha', swamp: 'Pântano', underdark: 'Subterrâneo',
+  gnolls: 'Gnolls', goblinoids: 'Goblinoides', orcs: 'Orcs', elves: 'Elfos', dwarves: 'Anões', gnomes: 'Gnomos', humans: 'Humanos', halflings: 'Halflings', kobolds: 'Kobolds', lizardfolk: 'Povo-lagarto',
+  black: 'Negro', blue: 'Azul', brass: 'Latão', bronze: 'Bronze', copper: 'Cobre', gold: 'Ouro', green: 'Verde', red: 'Vermelho', silver: 'Prata', white: 'Branco',
   barbarian: 'Bárbaro',
   bard: 'Bardo',
   cleric: 'Clérigo',
