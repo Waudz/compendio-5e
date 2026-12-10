@@ -265,7 +265,7 @@ describe("convites por link", () => {
     const resetPasswordForEmail = vi.fn(async () => ({ data: {}, error: null }));
     const api = createAuthApi({ auth: { signUp, resetPasswordForEmail } } as unknown as SupabaseClient);
     await api.signUp("a@b.co", "12345678"); await api.requestReset("a@b.co");
-    expect(signUp).toHaveBeenCalledWith({email: "a@b.co", password: "12345678", options: {emailRedirectTo: expect.stringMatching(/\?convite=ABCDEFGHIJKL$/)}});
+    expect(signUp).toHaveBeenCalledWith({email: "a@b.co", password: "12345678", options: {emailRedirectTo: expect.stringMatching(/\?convite=ABCDEFGHIJKL$/), data: {convite: "ABCDEFGHIJKL"}}});   // o convite vai junto da conta criada
     expect((resetPasswordForEmail.mock.calls[0] as unknown as [string, { redirectTo: string }])[1].redirectTo).toMatch(/\?convite=ABCDEFGHIJKL$/);
     withInvite("x; drop table");   // valor inválido nunca é propagado
     await api.requestReset("a@b.co");

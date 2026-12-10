@@ -1,3 +1,4 @@
+import { convitePendente } from "./convite";
 import { nomeDoRegistro } from "./rules/nome-exibicao";
 import {retornoLocal,useVersaoRetornoLocal} from "./retornoLocal";
 import {useIdentidades} from "./compendio/consulta";
@@ -212,7 +213,7 @@ function Workspace({ userId }: { userId: string }) {
   }, [scopeKey, modelKey, mobile]);
   const inviteOpenedScope = useRef<string | null>(null);
   useEffect(() => {
-    if (!new URLSearchParams(window.location.search).has("convite") || status === "loading") return;
+    if (!convitePendente() || status === "loading") return;
     if (inviteOpenedScope.current === scopeKey) return;
     inviteOpenedScope.current = scopeKey;
     openMenu({ kind: "secao", ref: "campanhas" }, "new");   // abertura automática pelo convite nunca substitui a aba em uso

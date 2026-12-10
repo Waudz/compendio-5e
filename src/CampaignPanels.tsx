@@ -4,6 +4,7 @@ import { Ellipsis, LogOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { lembrado, lembrar } from "./memoria";
 import { pedirGerenciar } from "./gerenciarCampanha";
+import { convitePendente, esquecerConvite } from "./convite";
 import { Esqueleto } from "./ui/Esqueleto";
 import { useFecharMenu } from "./useFecharMenu";
 import { useAuth } from "./AuthContext";
@@ -21,8 +22,8 @@ export const inviteUrl = (code: string) => {
   url.searchParams.set("convite", code);
   return url.toString();
 };
-const incomingInvite = () => new URLSearchParams(window.location.search).get("convite") ?? "";
 const clearIncomingInvite = () => {
+  esquecerConvite();
   const url = new URL(window.location.href);
   url.searchParams.delete("convite");
   window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
@@ -51,12 +52,13 @@ function NeedLogin({ title }: { title: string; onOpen?: (s: TabSpec) => void }) 
 export function CampaignsPanel({ onOpen }: { onOpen: (s: TabSpec, mode?: NavMode) => void }) {
   const { api, memberships, loading, error, activeId, setActive, refresh } = useCampaigns();
   const unsaved = useUnsaved();
-  const [name, setName] = useState(""), [desc, setDesc] = useState(""), [code, setCode] = useState(incomingInvite);
+  const { user } = useAuth();
+  const [name, setName] = useState(""), [desc, setDesc] = useState(""), [code, setCode] = useState(() => convitePendente());
   const create = useAction(), join = useAction();
   const [autoJoinError, setAutoJoinError] = useState<string | null>(null);
   const [autoJoining, setAutoJoining] = useState(false);
   const autoAttempted = useRef<string | null>(null);
-  const invite = incomingInvite();
+  const invite = convitePendente(user?.user_metadata?.convite, !loading && !error && memberships.length === 0);
 
   const acceptInvite = useCallback(async (inviteCode: string) => {
     if (!api) return;
@@ -66,7 +68,7 @@ export function CampaignsPanel({ onOpen }: { onOpen: (s: TabSpec, mode?: NavMode
     setAutoJoinError(null);
     try {
       const result = await api.join(inviteCode);
-      if (!result.ok) { setAutoJoinError(result.error); return; }
+      if (!result.ok) { if (/inv[aá]lido/i.test(result.error)) esquecerConvite(); setAutoJoinError(result.error); return; }
       clearIncomingInvite();
       setCode("");
       await refresh();
@@ -215,7 +217,7 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false, 
     {readOnly && onGerenciar && <button type="button" className="btn-secondary" onClick={onGerenciar}>Convidar ou remover jogadores</button>}
 
     {isMaster && !readOnly && <><h2>Convites</h2>
-      <p>Quem entra por convite é sempre jogador. Compartilhe o link só com quem deve participar.</p>
+      <p>Basta a pessoa abrir o link e entrar na conta (ou criar uma): não há código para digitar. Cada convite vale 7 dias e até 30 pessoas, sempre como jogador. Compartilhe só com quem deve participar.</p>
       <ul className="camp-list">{invites.map(i => <li key={i.id} className="camp">
         <div><code className="code">{inviteUrl(i.code)}</code> <span className="badge">{i.uses}/{i.max_uses} usos</span> <span className="badge">até {dateBr(i.expires_at)}</span></div>
         <div className="row">

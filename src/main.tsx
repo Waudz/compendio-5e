@@ -1,3 +1,4 @@
+import { guardarConvite } from "./convite";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
@@ -10,6 +11,7 @@ import { preCarregarEditor } from "./EditorLazy";
 import { iniciarTema } from "./tema";
 import { registrarPwa } from "./pwa";
 import { manterAbasNoTopo } from "./ui/abasFixas";
+guardarConvite();   // antes de qualquer redirecionamento de entrada
 
 manterAbasNoTopo();
 

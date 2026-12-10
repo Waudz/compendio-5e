@@ -1,4 +1,5 @@
 // Regras de autenticação sem React: validação, tradução de erros e chamadas ao SDK.
+import { convitePendente } from "./convite";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Result = { ok: true; message?: string } | { ok: false; error: string };
@@ -25,7 +26,7 @@ export function traduzirErro(e: unknown): string {
 
 const redirect = () => {
   const url = new URL(import.meta.env.BASE_URL, location.origin);
-  const invite = new URLSearchParams(location.search).get("convite");
+  const invite = convitePendente();
   if (invite && /^[A-Z0-9]{12}$/i.test(invite)) url.searchParams.set("convite", invite.toUpperCase());
   return url.toString();
 };
@@ -51,7 +52,7 @@ export function createAuthApi(client: SupabaseClient): AuthApi {
     signUp: (email, password) => guard(async () => {
       const invalid = validateEmail(email) ?? validatePassword(password);
       if (invalid) return { ok: false, error: invalid };
-      const { data, error } = await auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: redirect() } });
+      const { data, error } = await auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: redirect(), ...(convitePendente() ? { data: { convite: convitePendente() } } : {}) } });
       if (error) return { ok: false, error: traduzirErro(error) };
       // Resposta neutra também para contas existentes: não revela quais e-mails estão cadastrados.
       return { ok: true, message: data.session ? "Conta criada. Bem-vindo ao Compêndio!" : "Verifique seu e-mail para confirmar o cadastro. Se já possui uma conta, entre ou recupere a senha." };

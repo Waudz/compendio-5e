@@ -87,7 +87,7 @@ export function createCampaignApi(client: SupabaseClient, userId: string) {
       return r.error ? { data: null, error: r.error } : r.data?.length ? { data: true as const, error: null } : { data: null, error: { message: "sem_permissao" } };
     }),
     invites: (id: string) => wrap<Invite[]>(async () => client.from("campaign_invites").select("id, code, expires_at, max_uses, uses").eq("campaign_id", id).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false })),
-    createInvite: (id: string, maxUses = 5, days = 7) => wrap<string>(async () => client.rpc("create_invite", { p_campaign_id: id, p_max_uses: maxUses, p_days: days })),
+    createInvite: (id: string, maxUses = 30, days = 7) => wrap<string>(async () => client.rpc("create_invite", { p_campaign_id: id, p_max_uses: maxUses, p_days: days })),
     revokeInvite: (inviteId: string) => wrap<true>(async () => {
       const r = await client.from("campaign_invites").delete().eq("id", inviteId).select("id");
       return r.error ? { data: null, error: r.error } : r.data?.length ? { data: true as const, error: null } : { data: null, error: { message: "sem_permissao" } };

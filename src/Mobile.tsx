@@ -1,3 +1,4 @@
+import { convitePendente } from "./convite";
 import { gravarFichaAtiva } from "./ficha/fichaAtiva";
 import {retornoLocal,useVersaoRetornoLocal} from "./retornoLocal";
 import {useIdentidades} from "./compendio/consulta";
@@ -90,7 +91,8 @@ export function Mobile(_props: Props) {
   const menuRef=useRef(menuOpen);menuRef.current=menuOpen;
   const scope = active?.campaign.id ?? "sem-campanha";
   useEffect(() => {
-    setScreen(active ? { kind: "campanha", ref: active.campaign.id, title: active.campaign.name } : { kind: "secao", ref: "campanhas" });
+    // quem abriu um convite já estando em outra campanha vai direto para a entrada
+    setScreen(active && !convitePendente() ? { kind: "campanha", ref: active.campaign.id, title: active.campaign.name } : { kind: "secao", ref: "campanhas" });
     setHistory([]);
     positions.current.clear();
     setMenuOpen(false);
