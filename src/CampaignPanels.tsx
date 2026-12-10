@@ -1,6 +1,6 @@
 import { PERFIL_ATUALIZADO } from "./profiles";
 import { confirmarApp } from "./ui/ConfirmarGlobal";
-import { Ellipsis, LogOut } from "lucide-react";
+import { Ellipsis, LogOut , UserPlus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { lembrado, lembrar } from "./memoria";
 import { pedirGerenciar } from "./gerenciarCampanha";
@@ -214,7 +214,7 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false, 
         {m.user_id === user?.id && !isMaster && <MenuParticipante desativado={people.busy} sair={() => { void confirmarApp(`Sair da campanha "${c.name}"? Você deixará de ter acesso a ela e precisará de um novo convite para voltar.`, { titulo: 'Sair da campanha', acao: 'Sair', perigo: true }).then(ok => { if (ok) void leave(m.user_id); }); }}/>}
       </div></li>)}</ul>
     <Notice m={people.msg}/>
-    {readOnly && onGerenciar && <button type="button" className="btn-secondary" onClick={onGerenciar}>Convidar ou remover jogadores</button>}
+    {readOnly && onGerenciar && <button type="button" className="btn-secondary btn-convidar" onClick={onGerenciar}><UserPlus size={15} aria-hidden="true"/> Convidar ou remover jogadores</button>}
 
     {isMaster && !readOnly && <><h2>Convites</h2>
       <p>Basta a pessoa abrir o link e entrar na conta (ou criar uma): não há código para digitar. Cada convite vale 7 dias e até 30 pessoas, sempre como jogador. Compartilhe só com quem deve participar.</p>

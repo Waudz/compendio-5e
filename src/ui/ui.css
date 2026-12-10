@@ -180,3 +180,6 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 .cd-liberacao .btn-secondary { margin-left: auto; }
 .cd-editor-saber { display: grid; gap: 6px; justify-items: start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .cd-editor-saber p { margin: 0; }
+
+/* atalho de gestão sob a lista de participantes: com respiro, sem encostar no último cartão */
+.home-people .btn-convidar { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; }
