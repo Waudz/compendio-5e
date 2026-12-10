@@ -30,6 +30,6 @@ self.addEventListener("fetch", evento => {
   }
   if (url.pathname.includes("/assets/")) {
     // arquivos com hash no nome nunca mudam: cache primeiro
-    evento.respondWith(caches.match(pedido).then(guardado => guardado ?? fetch(pedido).then(r => { if (r.ok) caches.open(CACHE).then(c => c.put(pedido, r.clone())); return r; })));
+    evento.respondWith(caches.match(pedido).then(guardado => guardado ?? fetch(pedido).then(r => { if (r.ok) { const copia = r.clone(); /* antes de a resposta ser lida pela página */ evento.waitUntil(caches.open(CACHE).then(c => c.put(pedido, copia))); } return r; })));
   }
 });
