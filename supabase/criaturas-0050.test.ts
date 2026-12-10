@@ -51,3 +51,14 @@ it('o jogador recebe só conhecimento enciclopédico, nunca mecânica, e os text
  await expect(nivel('especialista',['name'])).rejects.toThrow('nivel_invalido');
  await expect(rpc(player,'codex_encyclopedia_capability')).resolves.toBe(true);
 });
+
+it('o jogador não alcança a mecânica lendo as tabelas direto', async () => {
+ await db.exec('set role authenticated');
+ await db.query("select set_config('request.jwt.claim.sub',$1,false)",[player]);
+ try {
+  for (const sql of ['select meta::text as t from public.notes', 'select row_to_json(c)::text as t from public.campaign_codex c', 'select row_to_json(d)::text as t from public.campaign_definitions d']) {
+   const r = await db.query<{ t: string }>(sql).then(x => x.rows.map(l => l.t).join(' '), () => '');
+   expect(r, sql).not.toMatch(/SECRETA|Classe de Armadura|gibbering-mouther/);
+  }
+ } finally { await db.exec('reset role'); }
+});
