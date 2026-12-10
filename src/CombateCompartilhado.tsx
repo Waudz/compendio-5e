@@ -103,7 +103,7 @@ function baixarJson(dados: unknown, nome: string) {
 }
 export function ModoArmazenamento({ nuvem, sync, mensagem, o, onTentar, onRecarregar, dados, arquivo }: { nuvem: boolean; sync: SyncRemoto; mensagem: string | null; o: string; onTentar: () => void; onRecarregar: () => void; dados?: unknown; arquivo?: string }) {
   const baixar = nuvem && dados !== undefined ? <button className="ini-exportar" onClick={() => baixarJson(dados, arquivo ?? "copia-nuvem")} title="Baixar cópia (JSON)" aria-label="Baixar cópia (JSON)"><Download size={13} aria-hidden="true"/></button> : null;
-  if (!nuvem) return <p className="muted ini-modo" role="status" data-modo="local">Modo local: {o} {/^os |^as /.test(o) ? "ficam só neste aparelho e não aparecem" : "fica só neste aparelho e não aparece"} em outros dispositivos.</p>;
+  if (!nuvem) return <p className="muted ini-modo" role="status" data-modo="local">Modo local: {o} {/^os |^as /.test(o) ? "ficam só neste aparelho e não aparecem" : "fica só neste aparelho e não aparece"} em outros dispositivos (esta versão do aplicativo está sem ligação com a nuvem).</p>;
   if (sync === "conflito") return <div className="notice err" role="alert" data-modo="nuvem" data-sync="conflito">
     {mensagem ?? "Outra sessão alterou os dados."} Suas últimas alterações não foram gravadas (uma cópia ficou neste aparelho). <button className="btn-link" onClick={onRecarregar}>Recarregar do servidor</button> (descarta o que não foi gravado).</div>;
   if (sync === "permissao") return <Aviso erro t={mensagem ?? "Sem permissão para gravar."}/>;

@@ -166,7 +166,7 @@ test("Compêndio: jogador não recebe catálogo completo de criaturas; gesto ver
   else await expect(page.getByRole("region", { name: "Campanha", exact: true })).toBeVisible();
   await page.getByRole("button", { name: /^Bestiário / }).click();
   await expect(
-    page.getByText("Nenhum registro disponível nesta categoria.", {
+    page.getByText("Nada desta categoria foi revelado a você ainda.", {
       exact: true,
     }),
   ).toBeVisible();
