@@ -679,3 +679,17 @@ Este é o registro mais recente: onde seções anteriores disserem outra coisa (
 - Mestre: **Vincular ao catálogo** no menu do item (mesmo exemplar, quantidade, descrição e imagem; permite criar a definição).
 - **Migração 0052 (proposta, não aplicada):** sem ela, vender ou guardar um item próprio em depósito ou comércio conserva o nome, mas perde categoria, peso, valor e imagem.
 - Limitação: loot distribuído de um recipiente (0047) ainda conserva só o nome desses dados.
+
+## Sessão e login (10/12/2026)
+
+Causas encontradas para o logout involuntário:
+
+1. "Sair da conta" usava o padrão da biblioteca (`global`), que encerra a conta em **todos** os aparelhos. Agora é `local`.
+2. Abrir o aplicativo com o acesso vencido e sem conseguir renovar (rede fora ou lenta) caía na tela de login, embora a sessão continuasse salva. Agora aparece "Reconectando", com nova tentativa automática.
+3. Erro 429 ou 500 na renovação apagava a sessão. Agora é tratado como falha passageira (`src/sessao.ts`).
+
+A atualização da PWA não toca na sessão: o service worker não intercepta o Supabase e só apaga os próprios caches.
+
+**A conferir pelo ChatGPT responsável pelo Supabase** (Authentication > Sessions): "Single session per user" desligado; "Time-box user sessions" e "Inactivity timeout" sem limite (ou o desejado); detecção de reuso de refresh token com intervalo de 10 s; modelos de e-mail com o nome "Compêndio" (sem "5e"). Nada foi alterado em produção.
+
+Testes: `src/sessao.test.tsx` (inclui a biblioteca real com rede simulada). Falta validar em aparelho real após dias sem uso.

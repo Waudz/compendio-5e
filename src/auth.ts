@@ -57,8 +57,9 @@ export function createAuthApi(client: SupabaseClient): AuthApi {
       // Resposta neutra também para contas existentes: não revela quais e-mails estão cadastrados.
       return { ok: true, message: data.session ? "Conta criada. Bem-vindo ao Compêndio!" : "Verifique seu e-mail para confirmar o cadastro. Se já possui uma conta, entre ou recupere a senha." };
     }),
+    // só este aparelho: o padrão da biblioteca ("global") derrubava a conta no celular quando se saía no computador, e vice-versa
     signOut: () => guard(async () => {
-      const { error } = await auth.signOut();
+      const { error } = await auth.signOut({ scope: "local" });
       return error ? { ok: false, error: traduzirErro(error) } : { ok: true };
     }),
     requestReset: email => guard(async () => {
