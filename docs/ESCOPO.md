@@ -437,3 +437,44 @@ Validação (10/12): Vitest 2153, E2E 118, typecheck e build; conferência por i
 Validação: Vitest 2158, typecheck, build e os E2E relacionados (combate, encontros, iniciativa, NPC, comércio, responsivo e o novo `criatura-instancia`, desktop e celular). A suíte E2E completa não foi repetida. Sem migração nova; nada validado em produção.
 
 Editor único de NPC (10/12/2026): reaproveita `EditorDeCriatura`. Corrigidos no próprio editor (afetavam também o Bestiário): abas esmagadas quando o formulário rolava e primeira alteração de um campo desfeita. Coberto por `e2e/npc-unificado`.
+
+## Revisão para a sessão de 12/12 e enciclopédia (10/12/2026, pedido do William)
+
+Commits na `main`: 0921388, 1f07996, bcd558d, a9eb05a, 19dafa6, 4852eb9, 9d73167, fd8a5d8, e5206cf. Substitui os níveis Rumor/Identificado/Conhecido descritos antes.
+
+### Decisões permanentes
+
+- **Bestiário do jogador é enciclopédia, não ficha de combate.** Nunca chegam ao jogador, em nenhum nível e já no servidor: CA, PV, dados de vida, iniciativa, percepção passiva, deslocamento, ND, XP, bônus de ataque, dano, CD, texto de regra, tesouros e notas do mestre. Não vale para o combate autorizado nem para a ficha do próprio personagem.
+- **Níveis são predefinições**, ajustáveis item a item, e mudar de nível preserva o que já foi descoberto (só "Restaurar padrão do nível" redefine). Criaturas: Relatado, Reconhecido, Estudado, Especializado. NPCs: Relatado, Reconhecido, Conhecido, Aprofundado. Locais: Relatado, Localizado, Visitado, Explorado. Organizações: Relatado, Identificado, Conhecido, Aprofundado. Vínculos nunca são revelados pelo nível.
+- Habilidades são descobertas uma a uma; o jogador lê só a versão narrativa.
+- Textos narrativos gerados ficam em `src/catalogue/sistemas/dnd5e-2014/narrativas/lote-*.ts`: complemento escrito com apoio de IA, não é lore oficial, sem números; o texto ajustado pelo mestre prevalece. Para continuar, criar `lote-02.ts` (o teste confere ids, nomes de capacidade e ausência de números).
+- **Padrão visual:** imagens e ícones de entidades usam um único fundo, `--fundo-entidade` (o do Diário de Aventureiro no inventário de um recipiente). Elementos novos herdam essa variável.
+- Mestre e jogador usam os mesmos componentes e exploradores; mudam dados autorizados e ações.
+
+### Implementado e validado (testes e demonstração local)
+
+- Consulta de criatura do jogador (Identidade, Características, Habilidades; sem abas vazias) e janela de conhecimento em grupos, com prévia e ajuste de texto.
+- Personagens para o jogador com explorador; Meus personagens, Outros aventureiros e NPCs.
+- Notificações: painel junto ao sino no computador, página no celular, filtro de não lidas; a consulta abre por cima, sem trocar a aba.
+- Menu: Itens, Magias, Regras (página própria) e Pesquisar; Configurações sem janela central; Conta em blocos.
+- Texto completo das 15 condições (SRD 5.1), fonte única do Compêndio, ficha e Iniciativa.
+- Celular: Editar campanha em tela cheia; cabeçalho sem o ícone de livro.
+- Textos narrativos: 14 criaturas (goblin, hobgoblin, bugbear, lobo, lobo atroz, aranha gigante, rato gigante, esqueleto, zumbi, carniçal, bandido, cultista, orc, kobold).
+
+### Implementado mas não validado em produção
+
+- Migrações **propostas, não aplicadas**, nesta ordem: `0049` e depois `0050` (além das `0047` e `0048`, conforme `supabase/migrations/LEIA-ME.md`). Sem elas o jogador vê só nome, imagem e texto das criaturas, o aplicativo grava os níveis antigos e avisa o mestre. Nada mecânico é entregue em nenhum dos dois estados.
+- Depois de aplicar, o mestre abre Gerenciar conhecimento e salva as criaturas já reveladas para gravar as novas seções.
+- Atualização quase imediata do jogador (canal Realtime): não testada com duas contas reais.
+
+### Pendente
+
+- Gesto de deslizar sem a tela piscar.
+- Listagens e filtros no celular, consultas compactas de itens e magias, refinamentos de Iniciativa/Encontros no celular, áreas seguras dos cabeçalhos.
+- Consulta pública de outro aventureiro: revisar se reúne todos os campos autorizados.
+- Textos narrativos das demais criaturas; revisão de itens, magias, habilidades, talentos, raças, classes, origens e regras.
+- Histórico de descobertas (quando, como e por qual acontecimento): melhoria futura, não iniciar antes da sessão.
+
+### Notificações push
+
+Não existe push do sistema operacional: há notificações internas e atualização com o aplicativo aberto. Com o aplicativo fechado nada é enviado. Faltaria service worker com `push`, chaves VAPID, tabela de inscrições, função de envio no Supabase e o pedido de permissão (alguns dias de trabalho, com teste em aparelho real).
