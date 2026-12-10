@@ -7,7 +7,7 @@ import type { CategoriaDef, Opcao } from '../../nucleo/tipos';
 import type { ArquivoMagias, ArquivoMonstros, Magia, Monstro } from './esquemas';
 import { classesConjuradoras, escolas, tamanhos, tiposDeCriatura } from './esquemas';
 import { formatarAlcance, formatarCirculo, formatarND, formatarTempo } from './formatar';
-import { rotuloAmbiente, rotuloClasse, rotuloEscola, rotuloTamanho, rotuloTipoCriatura } from './rotulos';
+import { rotuloAmbiente, rotuloClasse, rotuloEscola, rotuloTamanho, rotuloTipoCriatura, tamanhoDoTipo } from './rotulos';
 
 const opcoes = (valores: readonly string[], rotulo: (v: string) => string): Opcao[] => valores.map(valor => ({ valor, rotulo: rotulo(valor) }));
 const porNome = <T,>(nome: (x: T) => string) => (a: T, b: T) => nome(a).localeCompare(nome(b), 'pt-BR');
@@ -76,7 +76,7 @@ export const categoriaMonstros: CategoriaDef<Monstro> = {
   carregar: async () => conferir((await import('./data/monstros.json')).default as unknown as ArquivoMonstros, 'monstros').itens,
   idDe: m => m.id, nomeDe: m => m.nome, nomesAlternativos: m => [m.en],
   resumoDe: m => `CA ${m.ca} · PV ${m.pv}`,
-  subtituloDe: m => `${rotuloTipoCriatura(m.tipo)} ${rotuloTamanho(m.tamanho).toLocaleLowerCase('pt-BR')} · ND ${formatarND(m.nd)}`,
+  subtituloDe: m => `${rotuloTipoCriatura(m.tipo)} ${tamanhoDoTipo(m.tipo, m.tamanho).toLocaleLowerCase('pt-BR')} · ND ${formatarND(m.nd)}`,
   corpoDe: m => `${m.tendencia} ${m.idiomas} ${[...m.tracos, ...m.acoes].map(t => `${t.n} ${t.t}`).join(' ')}`,
   filtros: [
     { id: 'nd', rotulo: 'Nível de desafio', tipo: 'selecao', opcoes: [{ valor: 'nd0', rotulo: 'ND 0' }, { valor: 'nd-fracao', rotulo: 'ND 1/8 a 1/2' }, { valor: 'nd1-4', rotulo: 'ND 1 a 4' }, { valor: 'nd5-10', rotulo: 'ND 5 a 10' }, { valor: 'nd11-16', rotulo: 'ND 11 a 16' }, { valor: 'nd17+', rotulo: 'ND 17 ou mais' }], extrair: m => faixaND(m.nd) },

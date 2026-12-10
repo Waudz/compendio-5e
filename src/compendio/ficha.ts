@@ -2,7 +2,7 @@
  *  recalculadas dela e enviadas ao servidor apenas para que ele entregue ao jogador só as que foram reveladas. */
 import type { Monstro } from '../catalogue/sistemas/dnd5e-2014/esquemas';
 import { formatarDeslocamento, formatarModificador, formatarND, formatarPontosDeVida, formatarSentidos, formatarXP, modificadorDe } from '../catalogue/sistemas/dnd5e-2014/formatar';
-import { rotuloGrupoAcao, rotuloPericia, rotuloTamanho, rotuloTipoCriatura, siglaAtributo } from '../catalogue/sistemas/dnd5e-2014/rotulos';
+import { rotuloGrupoAcao, rotuloPericia, rotuloTipoCriatura, siglaAtributo, tamanhoDoTipo } from '../catalogue/sistemas/dnd5e-2014/rotulos';
 import { itemFacts, srdItem } from '../catalogue/srd-2014-items';
 import type { SrdItem } from '../catalogue/item-schema';
 
@@ -16,7 +16,7 @@ export function secoesDoMonstro(m: Monstro): Secao[] {
     Object.entries(r ?? {}).map(([a, v]) => `${nome(a)} ${formatarModificador(v)}`).join(', ');
   const grupo = (g: NonNullable<Monstro['acoes'][number]['grupo']>) => m.acoes.filter(a => (a.grupo ?? 'ACTION') === g);
   return [
-    ...secao('kind', 'Tipo e tamanho', `${rotuloTipoCriatura(m.tipo)} ${rotuloTamanho(m.tamanho).toLocaleLowerCase('pt-BR')}${m.tendencia ? ', ' + m.tendencia.toLocaleLowerCase('pt-BR') : ''}`),
+    ...secao('kind', 'Tipo e tamanho', `${rotuloTipoCriatura(m.tipo)} ${tamanhoDoTipo(m.tipo, m.tamanho).toLocaleLowerCase('pt-BR')}${m.tendencia ? ', ' + m.tendencia.toLocaleLowerCase('pt-BR') : ''}`),
     ...secao('ac', 'Classe de Armadura', `${m.ca}${m.caDetalhe ? ` (${m.caDetalhe})` : ''}`),
     ...secao('hp', 'Pontos de vida', formatarPontosDeVida(m)),
     ...secao('speed', 'Deslocamento', formatarDeslocamento(m.deslocamento, m.planar)),

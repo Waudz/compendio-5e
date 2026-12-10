@@ -44,7 +44,7 @@ test('mestre cria 5 entradas (4 publicadas, 1 rascunho); a lista, a página inic
   await expect(page.locator('.registro.diario h1:visible')).not.toHaveText(titulo1!);
   await page.getByRole('button', { name: /Entrada seguinte/ }).click();
   await expect(page.locator('.registro.diario h1:visible')).toHaveText(titulo1!);
-  await page.getByRole('button', { name: (page.viewportSize()?.width ?? 1440) <= 700 ? 'Voltar' : 'Todas as entradas', exact: true }).click();
+  await ((page.viewportSize()?.width ?? 1440) <= 700 ? page.getByRole('button', { name: 'Voltar', exact: true }) : page.getByRole('navigation', { name: 'Navegação do Diário' }).getByRole('button', { name: 'Todas as entradas', exact: true })).click();
   await expect(page.locator('.registro-item:visible').first()).toBeVisible();
   // pela página inicial
   await navigate(page, 'Início');

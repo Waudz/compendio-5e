@@ -200,7 +200,7 @@ test('ficha de criatura conserva os atributos da instância personalizada', asyn
   await editar.getByRole('button', { name: 'Salvar criatura', exact: true }).click();
   await encontro.getByRole('button', { name: 'Abrir ficha completa de Aranha Matriarca', exact: true }).click();
   const ficha = page.getByRole('dialog', { name: 'Ficha de Aranha Matriarca', exact: true });
-  await expect(ficha.getByText('85/85', { exact: true })).toBeVisible();   // PV da instância na própria ficha do Bestiário
+  await expect(ficha.getByText('85 / 85', { exact: true })).toBeVisible();   // PV da instância na própria ficha do Bestiário
   await expect(ficha.getByRole('button', { name: 'Ficha completa' })).toHaveCount(0);   // sem janela-resumo intermediária
   await expectNoHorizontalOverflow(page);
   await page.screenshot({ path: info.outputPath('ficha-da-matriarca.png') });

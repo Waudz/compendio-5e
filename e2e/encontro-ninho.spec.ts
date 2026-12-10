@@ -111,7 +111,7 @@ test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter 
   const matriarca = encontro.getByRole('listitem', { name: 'Aranha Matriarca', exact: true });
   await matriarca.getByRole('button', { name: 'Abrir ficha completa de Aranha Matriarca' }).click();
   const ficha = page.getByRole('dialog', { name: 'Ficha de Aranha Matriarca', exact: true });
-  await expect(ficha.getByText('85/85')).toBeVisible();
+  await expect(ficha.getByText('85 / 85')).toBeVisible();
   await expect(ficha.getByRole('button', { name: 'Tesouro', exact: true })).toBeVisible();
   await ficha.getByRole('button', { name: 'Notas', exact: true }).click();
   await ficha.getByLabel('Notas do mestre').fill('Foge para o teto com menos de 20 PV.');
