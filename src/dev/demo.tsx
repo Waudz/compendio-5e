@@ -124,10 +124,21 @@ function apiFalsa<T>(tabela: string, vazio: T): ApiLinha<T> {
 }
 const nuvemDemo: ApisNuvem = { combate: apiFalsa<EstadoCombate>("combate", { combatentes: [], turno: null, rodada: 1 }), encontros: apiFalsa<Encontro[]>("encontros", []) };
 
+/** Só a demonstração: o perfil da conta fica neste navegador (as contas reais usam a tabela `profiles`). */
+function perfilDemo(papel: Role) {
+  const chave = `compendio5e:demo-perfil:${papel}`;
+  return (tabela: string) => {
+    if (tabela !== "profiles") throw new TypeError("tabela fora da demonstração");
+    const linha = () => ({ data: { display_name: localStorage.getItem(chave) ?? (papel === "mestre" ? "Mestre da demonstração" : "Jogador da demonstração") }, error: null });
+    const consulta = { select: () => consulta, eq: () => consulta, single: async () => linha(), update: (v: { display_name: string }) => { localStorage.setItem(chave, v.display_name); return consulta; } };
+    return consulta;
+  };
+}
+
 export function DemoRoot({ papel }: { papel: Role }) {
   const uid = `demo-${papel}`;
   const user = { id: uid, email: `${papel}@demo.local` } as User;
-  const client = { auth: { getSession: async () => ({ data: { session: { user } }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({ error: null }) } } as unknown as SupabaseClient;
+  const client = { auth: { getSession: async () => ({ data: { session: { user } }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({ error: null }) }, from: perfilDemo(papel) } as unknown as SupabaseClient;
   const campanhas = criarCampanhas(papel), registros = criarRegistros(papel, uid);
   try { localStorage.setItem(`compendio5e:active-campaign:${uid}`, CAMP.id); } catch { /* sem armazenamento */ }
   const comFichas = new URLSearchParams(window.location.search).get("fichas") === "1";
