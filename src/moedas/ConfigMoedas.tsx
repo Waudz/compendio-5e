@@ -1,5 +1,5 @@
 import { avisarSucesso } from "../ui/aviso";
-// Configuração das moedas da campanha (só o mestre, dentro de "Editar campanha"). Desativar não apaga valores já guardados.
+// Configuração das moedas da campanha (só o mestre, dentro de "Gerenciar campanha"). Desativar não apaga valores já guardados.
 import { useEffect, useState } from "react";
 import { EVENTO_MOEDAS, useConfigCampanha, useMoedasDaCampanha } from "../RegistrosContext";
 import { IconeMoeda } from "./IconeMoeda";

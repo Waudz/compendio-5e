@@ -40,7 +40,7 @@ test('mestre sem capa e com capa: visão geral, personagens e navegação até a
   await openDemo(page); await medirInicio(page);
   await expect(page.getByText('Sem capa')).toBeVisible();
   await expect(page.locator('.home-char')).toHaveCount(3);
-  await expect(page.getByRole('button', { name: 'Editar informações' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Gerenciar campanha', exact: true })).toHaveCount(1);
   await expect(page.locator('[data-testid="campanha-inicio"] input[type=file], [data-testid="campanha-inicio"] input[type=range]')).toHaveCount(0);
   await foto(page, info, 'inicio-sem-capa');
   await semearCapa(page); await page.reload();
@@ -53,8 +53,8 @@ test('mestre sem capa e com capa: visão geral, personagens e navegação até a
 
 test('edição única: nome longo, zoom e enquadramento persistem ao recarregar e valem para o jogador', async ({ page }, info) => {
   await openDemo(page); await semearCapa(page); await page.reload();
-  await page.getByRole('button', { name: 'Editar informações' }).click();
-  const dialogo = page.getByRole('dialog', { name: 'Editar campanha' });
+  await page.getByRole('button', { name: 'Gerenciar campanha', exact: true }).click();
+  const dialogo = page.getByRole('dialog', { name: 'Gerenciar campanha', exact: true });
   for (const secao of ['Informações da campanha', 'Imagem e enquadramento', 'Participantes e convites']) await expect(dialogo.getByRole('region', { name: secao })).toBeVisible();
   await expect(dialogo.getByRole('button', { name: 'Criar convite' })).toBeAttached();
   // o enquadramento abre no editor único de imagens, por cima da janela (precisa receber clique e teclado)
@@ -95,7 +95,7 @@ test('edição única: nome longo, zoom e enquadramento persistem ao recarregar 
 
   await page.goto('?demo=jogador');
   await expect(page.getByRole('img', { name: 'Capa da campanha' })).toHaveCSS('object-position', '78% 22%');
-  await expect(page.getByRole('button', { name: 'Editar informações' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Gerenciar campanha', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Criar convite' })).toHaveCount(0);
   await expect(page.getByText('Segredo do mestre')).toHaveCount(0);
   await medirInicio(page); await foto(page, info, 'jogador');

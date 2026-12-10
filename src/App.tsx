@@ -393,7 +393,7 @@ function Workspace({ userId }: { userId: string }) {
 
   return <NotificacoesProvider><CatalogoDaCampanha/><AbrirEmAbaContext.Provider value={abrirEmAba}><UnsavedContext.Provider value={unsaved.api}><div className={chromeHidden ? "app chrome-hidden" : "app"}>
     <aside className={collapsed ? "sidebar collapsed" : "sidebar"}>
-      <div className="brand"><span className="brand-marca"><img src={logo} width={24} height={24} alt=""/></span>{!collapsed && <strong>Compêndio <span>5e</span></strong>}<SinoNotificacoes onOpenContent={s => openContentLink(s, model.getActiveTabset()?.getSelectedNode()?.getId(), true)}/></div>
+      <div className="brand"><span className="brand-marca"><img src={logo} width={24} height={24} alt=""/></span>{!collapsed && <strong>Compêndio</strong>}<SinoNotificacoes onOpenContent={s => openContentLink(s, model.getActiveTabset()?.getSelectedNode()?.getId(), true)}/></div>
       <div className="campaign">
         {collapsed ? <button type="button" className="campaign-main campaign-icone" aria-haspopup="menu" aria-label={active ? `Campanha ativa: ${active.campaign.name}. Trocar ou gerenciar campanhas` : "Escolher campanha"}
           title={active ? `Campanha: ${active.campaign.name} (trocar ou gerenciar)` : "Escolher campanha"}

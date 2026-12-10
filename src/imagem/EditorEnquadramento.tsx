@@ -25,7 +25,7 @@ export function EditorEnquadramento({ titulo, src, inicial = ENQUADRAMENTO_PADRA
   const quadro = useRef<HTMLDivElement>(null), caixa = useRef<HTMLDivElement>(null);
   const toques = useRef(new Map<number, { x: number; y: number }>());
   const atual = useRef(enq); atual.current = enq;
-  // Aberto de dentro de uma janela modal (`<dialog>` com showModal, como "Editar campanha"), o popup precisa ficar DENTRO dela: fora, o
+  // Aberto de dentro de uma janela modal (`<dialog>` com showModal, como "Gerenciar campanha"), o popup precisa ficar DENTRO dela: fora, o
   // navegador o desenha atrás e o deixa inerte (sem clique nem teclado).
   const [destino] = useState<HTMLElement>(() => [...document.querySelectorAll<HTMLElement>("dialog[open]")].pop() ?? document.body);
   const natRef = useRef(natural); natRef.current = natural;

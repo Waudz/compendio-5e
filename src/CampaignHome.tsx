@@ -3,7 +3,8 @@
 // sem ela, mostra um estado honesto "ainda não disponível". Nada aqui inventa dados nem cria um segundo Diário.
 import { NomeComAlcunha } from "./ui/NomeComAlcunha";
 import { confirmarApp } from "./ui/ConfirmarGlobal";
-import { Pencil, ScrollText, Users, X } from "lucide-react";
+import { ScrollText, Settings, Users, X } from "lucide-react";
+import { consumirPedido, EVENTO_GERENCIAR } from "./gerenciarCampanha";
 import { useContext, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "./AuthContext";
 import { EditorCapa, FaixaCapa, useCapaCampanha, type EstadoCapa } from "./CapaCampanha";
@@ -78,8 +79,8 @@ function EditarCampanha({ id, capa, onOpen, fechar, sujo, aoSujar }: { id: strin
   const salvo = () => { if (!capa.alterado && !moedasSujas) sair(); };
   // fechar pelo X ou por Escape confirma antes de descartar o que não foi salvo
   const pedirSaida = () => { if (!(sujo || capa.alterado || moedasSujas)) { sair(); return; } void confirmarApp("Descartar as alterações não salvas?", { titulo: "Descartar alterações", acao: "Descartar", perigo: true }).then(ok => { if (ok) sair(); }); };
-  return <dialog ref={dialogo} className="ini-dialogo campanha-dialogo" aria-label="Editar campanha" onCancel={e => { e.preventDefault(); pedirSaida(); }}>
-    <header><h2>Editar campanha</h2><button type="button" className="btn-secondary ini-icone" aria-label="Fechar edição" title="Fechar" onClick={pedirSaida}><X size={16} aria-hidden="true"/></button></header>
+  return <dialog ref={dialogo} className="ini-dialogo campanha-dialogo" aria-label="Gerenciar campanha" onCancel={e => { e.preventDefault(); pedirSaida(); }}>
+    <header><h2>Gerenciar campanha</h2><button type="button" className="btn-secondary ini-icone" aria-label="Fechar edição" title="Fechar" onClick={pedirSaida}><X size={16} aria-hidden="true"/></button></header>
     <section aria-label="Informações da campanha"><h3>Informações</h3><InformacoesForm id={id} onOpen={onOpen} salvo={salvo} cancelar={pedirSaida} aoSujar={aoSujar}/></section>
     <section aria-label="Imagem e enquadramento"><h3>Imagem da capa</h3><EditorCapa capa={capa}/></section>
     <section aria-label="Moedas da campanha"><h3>Moedas da campanha</h3><ConfigMoedas campaignId={id} aoSujar={setMoedasSujas}/></section>
@@ -143,19 +144,26 @@ export function CampaignHome({ id, onOpen, onOpenContent, diario, aventureiros }
   const capa = useCapaCampanha(id);
   const [formSujo, setFormSujo] = useState(false);
   useUnsavedGuard(`campanha:${id}`, editing && (formSujo || capa.alterado));   // texto ou enquadramento ainda não salvos
-  useEffect(() => { setEditing(false); }, [id]);
+  // aberto direto nos participantes quando o atalho é o deles
+  const [naGente, setNaGente] = useState(false);
+  useEffect(() => { setEditing(false); setNaGente(false); }, [id]);
+  useEffect(() => {
+    const abrir = () => { if (consumirPedido(id)) { setNaGente(false); setEditing(true); } };
+    abrir(); window.addEventListener(EVENTO_GERENCIAR, abrir); return () => window.removeEventListener(EVENTO_GERENCIAR, abrir);
+  }, [id]);
+  useEffect(() => { if (editing && naGente) requestAnimationFrame(() => document.querySelector('[aria-label="Participantes e convites"]')?.scrollIntoView?.({ block: "start" })); }, [editing, naGente]);
   if (!api) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Conta necessária para usar campanhas.</div></div>;
   if (!mem) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Você não participa desta campanha (ou ela foi removida).</div></div>;
   const isMaster = mem.role === "mestre", descricao = mem.campaign.description;
   const memoria = (parte: string): Memoria | undefined => (regApi ? { dono: regApi, chave: `${parte}|${user?.id}|${id}|${mem.role}` } : undefined);
   return <div className="home" data-testid="campanha-inicio">
-    <FaixaCapa capa={capa} nome={mem.campaign.name} acao={isMaster && <button type="button" className="home-edit" aria-label="Editar informações" title="Editar campanha" aria-haspopup="dialog" onClick={() => setEditing(true)}><Pencil size={14} aria-hidden="true"/> Editar</button>}/>
+    <FaixaCapa capa={capa} nome={mem.campaign.name} acao={isMaster && <button type="button" className="home-edit" aria-label="Gerenciar campanha" title="Gerenciar campanha" aria-haspopup="dialog" onClick={() => { setNaGente(false); setEditing(true); }}><Settings size={14} aria-hidden="true"/> Gerenciar</button>}/>
     {capa.msg && !editing && <div className="notice err" role="alert">{capa.msg}</div>}
     <p className={descricao ? "home-desc" : "home-desc muted"}>{descricao || "Sem descrição."}</p>
     <Aventureiros campaignId={id} fonte={aventureiros ?? fonteAv ?? undefined} onOpenContent={onOpenContent} mestre={isMaster} memoria={memoria("aventureiros")}/>
     <div className="home-columns">
       <DiarioPrevia campaignId={id} isMaster={isMaster} fonte={diarioFonte} onOpenContent={onOpenContent} onOpen={onOpen} memoria={memoria("diario")}/>
-      <div className="home-people">{!editing && <CampaignPanel id={id} onOpen={onOpen} embedded readOnly={isMaster}/>}</div>
+      <div className="home-people">{!editing && <CampaignPanel id={id} onOpen={onOpen} embedded readOnly={isMaster} onGerenciar={isMaster ? () => { setNaGente(true); setEditing(true); } : undefined}/>}</div>
     </div>
     {isMaster && editing && <EditarCampanha id={id} capa={capa} onOpen={onOpen} fechar={() => setEditing(false)} sujo={formSujo} aoSujar={setFormSujo}/>}
   </div>;

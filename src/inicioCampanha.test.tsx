@@ -50,7 +50,7 @@ describe("Início: mestre", () => {
     const { api, onOpen } = await montarHome(mestre());
     await waitFor(() => expect(screen.getByTestId("inicio-capa").textContent).toMatch(/Sem capa/));
     expect(screen.getByText("Uma campanha em Faerûn.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Editar informações" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gerenciar campanha" }));
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Mesa Renomeada" } });
     fireEvent.change(screen.getByLabelText("Descrição"), { target: { value: "Nova." } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar informações" }));
@@ -60,7 +60,7 @@ describe("Início: mestre", () => {
   it("campanha sem descrição mostra estado vazio; nome inválido é recusado sem chamar a API", async () => {
     const { api } = await montarHome(mestre(""));
     expect(screen.getByText("Sem descrição.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Editar informações" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gerenciar campanha" }));
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "  " } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar informações" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/nome/i);
@@ -69,7 +69,7 @@ describe("Início: mestre", () => {
   it("participantes visíveis e convites consultados apenas na edição", async () => {
     const { api } = await montarHome(mestre());
     await waitFor(() => expect(api.members).toHaveBeenCalled()); expect(api.invites).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", {name:"Editar informações"}));
+    fireEvent.click(screen.getByRole("button", {name:"Gerenciar campanha"}));
     await waitFor(() => expect(api.members).toHaveBeenCalledTimes(2)); expect(api.invites).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole("button", { name: "Criar convite" })).toBeTruthy();
   });
@@ -84,7 +84,7 @@ describe("Início: jogador", () => {
   it("lê nome e descrição sem editar, sem gestão do mestre e sem consultar convites", async () => {
     const { api } = await montarHome(jogador());
     expect(screen.getByText("Para jogadores.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Editar informações" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Gerenciar campanha" })).toBeNull();
     expect(screen.queryByText("Gerenciar campanha")).toBeNull();
     await waitFor(() => expect(api.members).toHaveBeenCalled());
     expect(api.invites).not.toHaveBeenCalled(); expect(screen.queryByRole("button", { name: "Criar convite" })).toBeNull();
@@ -158,7 +158,7 @@ describe("Início: edição protegida", () => {
     render(<UnsavedContext.Provider value={{ register, isDirty: () => false, guard: (_i, p) => p(), confirmAll: async () => true }}>
       <AuthProvider client={auth.client}><CampaignsProvider apiFactory={() => api}><CampaignHome id="ca" onOpen={() => {}} onOpenContent={() => {}}/></CampaignsProvider></AuthProvider></UnsavedContext.Provider>);
     await screen.findByRole("heading", { name: "Mesa dos Dragões" });
-    fireEvent.click(screen.getByRole("button", { name: "Editar informações" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gerenciar campanha" }));
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Outro" } });
     await waitFor(() => expect(register).toHaveBeenLastCalledWith(expect.stringMatching(/^campanha:ca::guard:/), expect.objectContaining({ dirty: true })));
     vi.spyOn(window, "confirm").mockReturnValue(true);   // cancelar com alteração pede confirmação
@@ -233,7 +233,7 @@ describe("Início no aplicativo", () => {
     expandirMenu(); fireEvent.click(screen.getByRole("button", { name: /gerenciar campanhas/i }));
     fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Mesa da Lua" }));
     expect(await screen.findByRole("heading", { name: "Mesa da Lua" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Editar informações" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Gerenciar campanha" })).toBeNull();
   });
 });
 
@@ -311,7 +311,7 @@ it("renomear campanha atualiza também o nome acessível da aba", async () => {
   localStorage.setItem(activeKey(me.id), "ca");
   await renderApp({api});
   await screen.findByRole("tab", {name:"Mesa dos Dragões"});
-  fireEvent.click(screen.getByRole("button", {name:"Editar informações"}));
+  fireEvent.click(screen.getByRole("button", {name:"Gerenciar campanha"}));
   fireEvent.change(screen.getByRole("textbox", {name:"Nome"}), {target:{value:"Mesa com novo nome"}});
   fireEvent.click(screen.getByRole("button", {name:"Salvar informações"}));
   const tab = await screen.findByRole("tab", {name:"Mesa com novo nome"});

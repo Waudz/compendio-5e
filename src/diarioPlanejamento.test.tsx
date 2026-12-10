@@ -164,7 +164,7 @@ describe("Capa da campanha", () => {
     const capa = capaEmMemoria();
     await renderApp({ api: apiC(mestre), capa });
     expect(await screen.findByText("Sem capa")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", {name:"Editar informações"}));
+    fireEvent.click(screen.getByRole("button", {name:"Gerenciar campanha"}));
     vi.stubGlobal("URL", Object.assign(URL, {createObjectURL: (f:File)=>`blob:${f.name}`, revokeObjectURL:()=>{}}));
     const input = () => document.querySelector("input[type=file]") as HTMLInputElement;
     fireEvent.change(input(), { target: { files: [new File(["x"], "capa.png", { type: "image/png" })] } });
@@ -187,7 +187,7 @@ describe("Capa da campanha", () => {
     const capa = capaEmMemoria(); const definir = vi.spyOn(capa, "definir");
     await renderApp({ api: apiC(mestre), capa });
     await screen.findByText("Sem capa");
-    fireEvent.click(screen.getByRole("button", {name:"Editar informações"}));
+    fireEvent.click(screen.getByRole("button", {name:"Gerenciar campanha"}));
     const input = document.querySelector("input[type=file]") as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(["<svg/>"], "a.svg", { type: "image/svg+xml" })] } });
     expect((await screen.findByText(/JPEG, PNG ou WebP/)).getAttribute("role")).toBe("alert");

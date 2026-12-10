@@ -81,11 +81,11 @@ export function useEscopo() {
   return { userId: user?.id ?? null, campaignId: active?.campaign.id ?? null, campanha: active?.campaign.name ?? null, podeGerenciar: active?.role === "mestre" };
 }
 export function SemCampanha({ titulo }: { titulo: string }) {
-  return <div className="content"><div className="eyebrow">COMPÊNDIO 5e</div><h1>{titulo}</h1>
+  return <div className="content"><div className="eyebrow">COMPÊNDIO</div><h1>{titulo}</h1>
     <div className="notice" role="status">Escolha ou entre em uma campanha para usar esta tela: os dados ficam separados por campanha.</div></div>;
 }
 export function AcessoRestrito({ titulo }: { titulo: string }) {
-  return <div className="content"><div className="eyebrow">COMPÊNDIO 5e</div><h1>{titulo}</h1>
+  return <div className="content"><div className="eyebrow">COMPÊNDIO</div><h1>{titulo}</h1>
     <div className="notice" role="status">Somente o mestre da campanha pode acessar este módulo.</div></div>;
 }
 export function ErroArmazenamento({ onTentar, onDescartar, o }: { onTentar: () => void; onDescartar: () => void; o: string }) {

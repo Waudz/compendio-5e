@@ -5,7 +5,7 @@ import { useAuth } from "./AuthContext";
 
 const Screen = ({ children }: { children: ReactNode }) => <div className="gate">
   <div className="gate-card">
-    <div className="gate-brand"><BookOpen size={24}/><strong>Compêndio <span>5e</span></strong></div>
+    <div className="gate-brand"><BookOpen size={24}/><strong>Compêndio</strong></div>
     {children}
   </div></div>;
 

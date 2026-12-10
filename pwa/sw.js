@@ -1,4 +1,4 @@
-/* Service worker do Compêndio 5e. Cuida só do que é seguro: o aplicativo (mesma origem) e uma página de aviso sem conexão.
+/* Service worker do Compêndio. Cuida só do que é seguro: o aplicativo (mesma origem) e uma página de aviso sem conexão.
    Nada do Supabase passa por aqui (outras origens nunca são interceptadas) e nenhum dado de campanha é guardado em cache.
    A constante abaixo é trocada a cada build; a versão nova só assume depois do aviso discreto "Atualizar". */
 const VERSAO = "__VERSAO__";

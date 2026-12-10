@@ -591,3 +591,10 @@ Substitui o que valia antes sobre barras fixas nas fichas e gesto próprio das f
 - Esqueletos (`src/ui/Esqueleto.tsx`) no lugar de "Carregando…", com "Tentar de novo" após 20 s.
 - Verificado em emulação (Chromium, toque emulado). Falta conferir na PWA instalada no Android. Não houve medição de tempo em rede real.
 - Correção da piscada ao soltar: a animação de entrada não se repete em troca por gesto; a prévia só sai com o conteúdo definitivo montado, carregado e posicionado (limite de 1,5 s); prévia e tela final alinhadas. Sem rolagem lateral na tela do celular. Iniciativa/Encontros: abas afastadas do cabeçalho, margem lateral de 16 px e sem título repetido.
+
+### Gestão da campanha num lugar só (10/12/2026)
+
+- Janela **Gerenciar campanha** (antes "Editar campanha"): informações, capa, moedas, participantes, convites e exclusão.
+- Chega-se a ela pelo botão "Gerenciar" no Início, pelo "Gerenciar" de cada campanha na lista de Campanhas (só mestre) e por "Convidar ou remover jogadores" sob os participantes.
+- Remover participante pede confirmação e relê a lista.
+- Nome exibido do aplicativo: **Compêndio** (sem "5e"), na página, no menu, na entrada, no "Sobre" e no app instalado. Endereço, repositório e identificadores técnicos não mudam. Quem já instalou pode precisar reinstalar para o nome do ícone atualizar.

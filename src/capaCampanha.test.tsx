@@ -36,7 +36,7 @@ const montar = (capa: CapaApi, id = "ca", membro = todas) => {
   return { ...r, trocar: (outro: string) => r.rerender(tela(outro)) };
 };
 const faixa = () => screen.getByAltText("Capa da campanha") as HTMLImageElement;
-const abrir = async () => { fireEvent.click(await screen.findByRole("button", { name: "Editar informações" })); return within(await screen.findByRole("dialog", { name: "Editar campanha" })); };
+const abrir = async () => { fireEvent.click(await screen.findByRole("button", { name: "Gerenciar campanha" })); return within(await screen.findByRole("dialog", { name: "Gerenciar campanha" })); };
 
 beforeEach(() => { vi.stubGlobal("localStorage", memoryStorage()); vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: (f: File) => `blob:${f.name}`, revokeObjectURL: () => {} })); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -87,7 +87,7 @@ describe("enquadramento da capa", () => {
     fireEvent.click(d.getByRole("button", { name: "Ajustar enquadramento" }));
     fireEvent.keyDown(screen.getByRole("application", { name: "Posicionar a imagem" }), { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Enquadrar capa da campanha" })).toBeNull();
-    expect(screen.getByRole("dialog", { name: "Editar campanha" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Gerenciar campanha" })).toBeTruthy();
     expect(faixa().style.transform).toBe("scale(1)"); expect(m.salvar).not.toHaveBeenCalled();
     fireEvent.click(d.getByRole("button", { name: "Fechar edição" })); await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
@@ -95,7 +95,7 @@ describe("enquadramento da capa", () => {
     const m = capaNaoDestrutiva(); m.imagens.set("ca", "blob:a.png"); m.enq.set("ca", { zoom: 1.25, x: 30, y: 40 });
     montar(m.capa, "ca", [mesa("ca", "Mesa A", "jogador")]);
     await waitFor(() => expect(faixa().style.objectPosition).toBe("30% 40%"));
-    expect(screen.queryByRole("button", { name: "Editar informações" })).toBeNull(); expect(document.querySelector("input[type=file]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Gerenciar campanha" })).toBeNull(); expect(document.querySelector("input[type=file]")).toBeNull();
   });
 });
 

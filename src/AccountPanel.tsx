@@ -146,7 +146,7 @@ export function SettingsPanel() {
   return <div className="auth"><h1>Configurações</h1><SeletorTema/></div>;
 }
 export function AboutPanel() {
-  return <div className="auth"><h1>Sobre o Compêndio</h1><p><strong>Compêndio 5e 2.0</strong> · {APP_PHASE} · versão {APP_VERSION}</p>
+  return <div className="auth"><h1>Sobre o Compêndio</h1><p><strong>Compêndio 2.0</strong> · {APP_PHASE} · versão {APP_VERSION}</p>
     <p>Ferramenta gratuita para organizar campanhas, personagens e consultas de D&amp;D 5e (2014).</p>
     <InstalarAplicativo/>
     <h2>Créditos e licenças</h2><p>Projeto de William de Almeida dos Santos e colaboradores.</p>
