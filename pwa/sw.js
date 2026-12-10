@@ -23,7 +23,8 @@ self.addEventListener("fetch", evento => {
   if (pedido.method !== "GET" || url.origin !== self.location.origin || !url.href.startsWith(RAIZ)) return;
   if (pedido.mode === "navigate") {
     // sempre a versão mais nova quando há rede; a guardada só serve de reserva
-    evento.respondWith(fetch(pedido).then(r => { if (r.ok) caches.open(CACHE).then(c => c.put(RAIZ, r.clone())); return r; })
+    // `no-cache`: confere com o servidor; sem isso o cache HTTP (10 min) devolve a página antiga logo depois de publicar
+    evento.respondWith(fetch(pedido.url, { cache: "no-cache", credentials: "same-origin" }).then(r => { if (r.ok) { const copia = r.clone(); caches.open(CACHE).then(c => c.put(RAIZ, copia)); } return r; })
       .catch(() => caches.match(RAIZ).then(r => r ?? new Response(SEM_CONEXAO, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }))));
     return;
   }
