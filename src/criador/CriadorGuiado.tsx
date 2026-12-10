@@ -1,3 +1,4 @@
+import { criacaoIncompleta } from "./incompleta";
 import type { ChaveMoeda } from "../moedas/moedas";
 import { Carregando } from "../ui/Carregando";
 import { rotuloDasClasses2014 } from "./regras-2014";
@@ -71,9 +72,7 @@ const novoRascunho = (id: string): CharacterDraft => {
 };
 /** Erros do domínio estão em inglês; a interface mostra a versão em português. */
 const erroDeAtributo = (e: unknown) => { const m = e instanceof Error ? e.message : String(e); return /budget exceeded/i.test(m) ? "A compra de pontos passa de 27 pontos. Reduza outro atributo antes." : /between 8 and 15/i.test(m) ? "Na compra de pontos cada atributo vai de 8 a 15." : m; };
-/** Equipamento inicial da classe e da origem já confirmados (fichas de versão anterior não têm essa etapa). */
-const gruposCompletos = (d: CharacterDraft) => !modern2014(d) || (d.decisions.some(x => x.id === 'equipment-accepted' && x.optionIds.includes('yes')) && d.decisions.some(x => x.id === 'background-equipment' && x.optionIds.includes('accepted')));
-const pendente2014 = (sheet: { pending: string[] }, d: CharacterDraft) => sheet.pending.length > 0 || !gruposCompletos(d);
+const pendente2014 = criacaoIncompleta;
 
 const RelacoesDoAventureiro = lazy(() => import("../compendio/Paginas").then(m => ({ default: m.RelacoesRegistro })));
 // a Identidade de um NPC é o próprio registro dele no Compêndio, mostrado dentro da ficha

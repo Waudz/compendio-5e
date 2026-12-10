@@ -13,6 +13,7 @@ import { origemPublica, rotuloClasse, rotuloRaca } from './criador/rotulos';
 // Personagens da campanha: lista (retrato, nome, classe, nível) e perfil de cada um. Qualquer participante cria o seu; só o dono edita.
 // Ficha completa só para dono/mestre; os demais consultam a identidade pública na carta compartilhada.
 import { ROTULO_SITUACAO, useCiclo } from "./CicloPersonagens";
+import { criacaoIncompleta } from "./criador/incompleta";
 import { Drama, Settings2, Trash2, UserRound } from "lucide-react";
 import { BotaoCriar, type OpcaoDeCriacao } from "./ui/BotaoCriar";
 import { BarraDeSelecao, useSelecao } from "./ui/SelecaoMultipla";
@@ -142,6 +143,15 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const vit = useVitais(comNpcs.api, idsComEstado, cid ?? null);
   const maximos = useMaximos(idsComEstado.flatMap(i => { const l = vit.ver(i); return l ? [l] : []; }));
   const { acoesDe, janelas, falha } = useAcoesDoRegistro(onOpenContent);
+  // quem lê a ficha vê na lista se ela ainda está em criação; as regras só são carregadas quando há ficha para avaliar
+  const [regras, setRegras] = useState<typeof import("./criador/regras-2014")>();
+  const temFicha = idsComEstado.some(i => !!vit.ver(i)?.draft);
+  useEffect(() => { if (!temFicha || regras) return; let vivo = true; void import("./criador/regras-2014").then(m => { if (vivo) setRegras(m); }, () => {}); return () => { vivo = false; }; }, [temFicha, regras]);
+  const emCriacao = (id: string) => {
+    const d = vit.ver(id)?.draft;
+    if (!d || !regras || !regras.modern2014(d)) return false;
+    try { return criacaoIncompleta(regras.sheet2014({ ...d, currentHp: 0 }), d); } catch { return false; }   // ficha que as regras não leem não é acusada
+  };
   if (!active) return <div className="content"><h1>Personagens</h1><Aviso t="Os personagens pertencem a uma campanha. Escolha uma campanha ativa na barra lateral."/></div>;
   if (!api) return <div className="content"><h1>Personagens</h1><Aviso t="Conta necessária para usar os personagens."/></div>;
   const campanhaId = active.campaign.id;
@@ -185,6 +195,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const termos = normalizar(pesquisa).split(/\s+/).filter(Boolean);
   const comEstado = (l: LinhaDePersonagem): LinhaDePersonagem => {
     const vital = vit.ver(l.id), vitalidade = vidas.estadoDe(l.id);
+    if (!l.npc && emCriacao(l.id)) l = { ...l, rodape: [l.rodape, "Criação incompleta"].filter(Boolean).join(" · ") };
     return vital || (vitalidade && vitalidade !== "vivo") ? { ...l, estado: <EstadoNoCartao vital={vital} maximo={maximos.get(l.id)} vitalidade={vitalidade}/> } : l;
   };
   const linhas = universo.map(comEstado).filter(l => (tipo === "todos" || (tipo === "npcs") === l.npc) && (situacao === "todos" || l.situacaoDaLinha === situacao) && (comFicha === "todos" || !!l.semFicha === (comFicha === "sem")) && termos.every(t => l.busca.includes(t)))
