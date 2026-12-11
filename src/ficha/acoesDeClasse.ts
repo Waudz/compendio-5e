@@ -27,6 +27,19 @@ const devolver = (d: CharacterDraft, id: string, n: number): CharacterDraft => {
 };
 const notar = (d: CharacterDraft, texto: string) => registrarMovimento(d, texto);
 
+/** Botões dos domínios de clérigo: o identificador é o da característica, então cartão, tipo e recurso nunca se duplicam. */
+const OPCOES_DE_DOMINIO: [feature: string, nome: string, tipo: AcaoDeClasse["tipo"], descricao: string][] = [
+  ["warding-flare", "Clarão Protetor", "reacao", "Impõe desvantagem no ataque de quem você vê a até 9 m."],
+  ["war-priest", "Sacerdote da Guerra", "bonus", "Um ataque com arma como ação bônus, depois da ação Atacar."],
+  ["channel-divinity-knowledge-of-the-ages", "Saber das Eras", "acao", "Proficiência em uma perícia ou ferramenta por 10 minutos."],
+  ["channel-divinity-read-thoughts", "Ler Pensamentos", "acao", "Salvaguarda de Sabedoria; lê os pensamentos superficiais por 1 minuto."],
+  ["channel-divinity-radiance-of-the-dawn", "Radiância do Amanhecer", "acao", "Dano radiante em área; Constituição para metade."],
+  ["channel-divinity-charm-animals-and-plants", "Encantar Animais e Plantas", "acao", "Salvaguarda de Sabedoria ou ficam enfeitiçados por 1 minuto."],
+  ["channel-divinity-invoke-duplicity", "Invocar Duplicidade", "acao", "Ilusão sua por 1 minuto (concentração)."],
+  ["channel-divinity-cloak-of-shadows", "Manto de Sombras", "acao", "Invisível até o fim do próximo turno."],
+  ["channel-divinity-guided-strike", "Golpe Guiado", "livre", "+10 na jogada de ataque."],
+  ["channel-divinity-war-gods-blessing", "Bênção do Deus da Guerra", "reacao", "+10 no ataque de um aliado a até 9 m."],
+];
 /** O recurso de Canalizar Divindade aparece com um dos dois nomes, conforme a classe. */
 const idCanalizar = (sheet: CharacterSheet) => (sheet.resources["channel-divinity"] ? "channel-divinity" : "channelDivinityCharges");
 /** Custo em pontos de feitiçaria de criar um espaço de magia (SRD): círculo 1 a 5. */
@@ -70,6 +83,11 @@ function acoesDaClasse(draft: CharacterDraft, sheet: CharacterSheet, c: string, 
   }
   if (c === "cleric" && sheet.features.some(f => f.endsWith("/channel-divinity-preserve-life"))) a.push({ id: "preservar-a-vida", nome: "Preservar a Vida", tipo: "acao", recurso: idCanalizar(sheet), custo: 1, descricao: `Distribui ${5 * n} PV entre criaturas a até 9 m, sem passar da metade do máximo de cada uma.` });
   if (c === "cleric" && (tem("channel-divinity") || tem("channelDivinityCharges"))) a.push({ id: "canalizar-divindade", nome: "Expulsar Mortos-Vivos", tipo: "acao", recurso: idCanalizar(sheet), custo: 1, descricao: `Expulsar Mortos-Vivos (CD de magia) ou a opção do domínio.` });
+  if (c === "cleric") for (const [feature, nome, tipo, descricao] of OPCOES_DE_DOMINIO) {
+    if (!sheet.features.some(f => f.endsWith("/" + feature))) continue;
+    const recurso = feature.startsWith("channel-divinity-") ? idCanalizar(sheet) : feature;
+    if (sheet.resources[recurso]) a.push({ id: feature, nome, tipo, recurso, custo: 1, descricao });
+  }
   if (c === "cleric" && tem("wrath-of-the-storm")) a.push({ id: "ira-da-tempestade", nome: "Ira da Tempestade", tipo: "reacao", recurso: "wrath-of-the-storm", custo: 1, descricao: "Quem acerta você a até 1,5 m faz salvaguarda de Destreza: 2d8 elétrico ou trovejante, metade se passar." });
   if (c === "cleric" && sheet.features.some(f => f.endsWith("/channel-divinity-destructive-wrath"))) a.push({ id: "ira-destruidora", nome: "Ira Destruidora", tipo: "especial", recurso: idCanalizar(sheet), custo: 1, descricao: "Ao rolar dano elétrico ou trovejante, causa o máximo. Gasta um uso de Canalizar Divindade." });
   if (c === "bard" && tem("bardic-inspiration")) a.push({ id: "inspiracao-de-bardo", nome: "Inspiração de Bardo", tipo: "bonus", recurso: "bardic-inspiration", custo: 1, descricao: "Um aliado a até 18 m ganha o dado de Inspiração por 10 minutos." });
@@ -133,7 +151,7 @@ export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: s
       const v = rolarDados(Number(m[1]), Number(m[2]), a);
       return fim(draft, `Ataque Furtivo: ${m[1]}d${m[2]} [${v.join(", ")}] = ${soma(v)} de dano extra`);
     }
-    default: return { ok: false, motivo: "Ação sem automação." };
+    default: return OPCOES_DE_DOMINIO.some(o => o[0] === id) ? fim(pago, `${acao.nome} usada`) : { ok: false, motivo: "Ação sem automação." };
   }
 }
 

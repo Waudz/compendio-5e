@@ -3,10 +3,10 @@
 import type { TipoAcao } from "./regrasFicha";
 
 const POR_TIPO: [TipoAcao, RegExp][] = [
-  ["acao", /^(breath-weapon|lay-on-hands|divine-sense|cleansing-touch|wholeness-of-body|holy-nimbus|draconic-presence|empty-body|quivering-palm|stillness-of-mind|countercharm|divine-intervention|primeval-awareness)$|^wild-shape-cr|^channel-divinity(-1-rest)?$|^channel-divinity-(turn|preserve|sacred)/],
-  ["bonus", /^(second-wind|rage|cunning-action|flurry-of-blows|patient-defense|step-of-the-wind|fast-hands|dragon-wings|vanish|flexible-casting-creating-spell-slots|flexible-casting-converting-spell-slot)$|^bardic-inspiration-d/],
-  ["reacao", /^(uncanny-dodge|deflect-missiles|slow-fall|cutting-words|wrath-of-the-storm)$/],
-  ["especial", /^(channel-divinity-destructive-wrath|arcane-recovery|sneak-attack|divine-smite|stunning-strike|reckless-attack|mask-of-the-wild|relentless-endurance|fairy-magic|infernal-legacy|tinker|open-hand-technique|stroke-of-luck|natural-recovery|peerless-skill|dark-ones-own-luck|hurl-through-hell|hide-in-plain-sight)$|^action-surge|^indomitable-\d|^metamagic/],
+  ["acao", /^(blessing-of-the-trickster|corona-of-light|channel-divinity-(knowledge-of-the-ages|read-thoughts|radiance-of-the-dawn|charm-animals-and-plants|invoke-duplicity|cloak-of-shadows))$|^(breath-weapon|lay-on-hands|divine-sense|cleansing-touch|wholeness-of-body|holy-nimbus|draconic-presence|empty-body|quivering-palm|stillness-of-mind|countercharm|divine-intervention|primeval-awareness)$|^wild-shape-cr|^channel-divinity(-1-rest)?$|^channel-divinity-(turn|preserve|sacred)/],
+  ["bonus", /^(war-priest|master-of-nature|second-wind|rage|cunning-action|flurry-of-blows|patient-defense|step-of-the-wind|fast-hands|dragon-wings|vanish|flexible-casting-creating-spell-slots|flexible-casting-converting-spell-slot)$|^bardic-inspiration-d/],
+  ["reacao", /^(uncanny-dodge|deflect-missiles|slow-fall|cutting-words|wrath-of-the-storm|warding-flare|dampen-elements|channel-divinity-war-gods-blessing)$/],
+  ["especial", /^(channel-divinity-destructive-wrath|channel-divinity-guided-strike|arcane-recovery|sneak-attack|divine-smite|stunning-strike|reckless-attack|mask-of-the-wild|relentless-endurance|fairy-magic|infernal-legacy|tinker|open-hand-technique|stroke-of-luck|natural-recovery|peerless-skill|dark-ones-own-luck|hurl-through-hell|hide-in-plain-sight)$|^action-surge|^indomitable-\d|^metamagic/],
 ];
 /** Tudo que não pede ativação é passivo. */
 export const tipoDeUso = (id: string): TipoAcao => POR_TIPO.find(([, re]) => re.test(id))?.[0] ?? "passiva";

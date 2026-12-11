@@ -64,7 +64,7 @@ export function AbaHabilidades(p: PropsHabilidades) {
   for (const a of acoesDeClasse(draft, sheet)) {
     const re = CARACTERISTICA_DA_ACAO[a.id], furia = a.id === "encerrar-furia" ? "furia" : a.id;
     // várias faixas da mesma característica (Inspiração d6/d8...): vale a de nível mais alto
-    let alvo = re ? [...cartoes].reverse().find(c => c.carac && re.test(shortId(c.carac.chave))) : undefined;
+    let alvo = [...cartoes].reverse().find(c => c.carac && (re ? re.test(shortId(c.carac.chave)) : shortId(c.carac.chave) === a.id));
     alvo ??= cartoes.find(c => c.chave === `acao:${furia}`);
     if (!alvo) { alvo = { chave: `acao:${furia}`, nome: a.id === "encerrar-furia" ? "Fúria" : a.nome, origem: "Classe", acoes: [], recursos: [] }; cartoes.push(alvo); }
     // favorito guardado quando a ação ainda tinha cartão próprio continua valendo

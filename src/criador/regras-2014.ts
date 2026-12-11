@@ -503,11 +503,14 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
             ? 'expertise'
             : e.grants === 'proficiency'
               ? 'skill'
-              : 'feature';
+              : (e.grants as string) === 'language'
+                ? 'language'
+                : 'feature';
       let ids = e.from ?? [];
       if (kind === 'expertise' && d.classId === 'rogue')
         ids = [...new Set([...ids, 'thieves-tools'])];
       if (kind === 'skill') ids = ids.map((x) => x.replace(/^skill:/, ''));
+      if (kind === 'language' && !ids.length) ids = languages;
       if (kind === 'spell')
         ids = spells2014
           .filter(
@@ -908,8 +911,8 @@ function recursosDaClasse(d: CharacterDraft): Grant[] {
             : 1,
         source: c.id,
       });
-  if (features.some((f) => shortId(f.id) === 'wrath-of-the-storm'))
-    raceGrants.push({ type: 'resource', resource: 'wrath-of-the-storm', uses: Math.max(1, modifier(effectiveAbilities2014(d).wis)), source: c.id });
+  for (const recurso of ['wrath-of-the-storm', 'warding-flare', 'war-priest']) if (features.some((f) => shortId(f.id) === recurso))
+    raceGrants.push({ type: 'resource', resource: recurso, uses: Math.max(1, modifier(effectiveAbilities2014(d).wis)), source: c.id });
   const specific = c.data.levels[d.level - 1].classSpecific ?? {};
   for (const key of [
     'rageCount',
@@ -1139,7 +1142,8 @@ export function sheet2014(d: CharacterDraft): CharacterSheet {
         acquiredProficiencies.add(id);
       }
       if (ch.kind === 'skill') {
-        if (trained.has(id)) sheet.pending.push('duplicate-skill:' + ch.id);
+        // Bênçãos do Conhecimento pode recair sobre perícia já treinada: o bônus dela passa a ser dobrado
+        if (trained.has(id) && !ch.id.includes('blessings-of-knowledge')) sheet.pending.push('duplicate-skill:' + ch.id);
         trained.add(id);
       }
       if (ch.kind === 'expertise') {
@@ -1422,7 +1426,7 @@ export function statistics2014(d: CharacterDraft) {
   };
   const expertise = new Set(
     choices2014(d)
-      .filter((c) => c.kind === 'expertise')
+      .filter((c) => c.kind === 'expertise' || c.id.includes('blessings-of-knowledge:pericias'))
       .flatMap((c) => selected2014(d, c.id)),
   );
   const skills = Object.fromEntries(
@@ -1829,6 +1833,8 @@ export function resourceLabel2014(id: string) {
     'divine-sense': 'Sentido Divino',
     'channel-divinity': 'Canalizar Divindade',
     'wrath-of-the-storm': 'Ira da Tempestade',
+    'warding-flare': 'Clarão Protetor',
+    'war-priest': 'Sacerdote da Guerra',
     'bardic-inspiration': 'Inspiração de Bardo',
     'wild-shape': 'Forma Selvagem',
     'breath-weapon': 'Arma de Sopro',
