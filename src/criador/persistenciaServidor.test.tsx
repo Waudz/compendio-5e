@@ -121,6 +121,33 @@ async function criarPersonagem(nome = "Thorin", user: User = me) {
 }
 const chavesLocais = (prefixo: string) => [...Array(localStorage.length).keys()].map(i => localStorage.key(i)!).filter(k => k.startsWith(prefixo));
 
+describe("criação interrompida", () => {
+  it("com nome, vai sozinha para a campanha e reabre no criador, sem duplicar", async () => {
+    await montar(); await abrirPersonagens();
+    fireEvent.change(await novoGuiado(), { target: { value: "Brenna" } });
+    await waitFor(() => expect(banco.fichas).toHaveLength(1), { timeout: 5000 });
+    expect(banco.fichas[0].draft.name).toBe("Brenna");
+    cleanup(); await montar(); await abrirPersonagens();
+    fireEvent.click((await screen.findAllByRole("button", { name: /Brenna/ }))[0]);
+    expect(((await screen.findByLabelText("Nome do personagem")) as HTMLInputElement).value).toBe("Brenna");
+    expect(banco.fichas).toHaveLength(1);
+  }, 20000);
+  it("sem nome, fica na lista Em criação até continuar ou excluir com confirmação", async () => {
+    await montar(); await abrirPersonagens(); await novoGuiado(); irEtapa("Raça");
+    irEtapa("Identidade"); fireEvent.change(await nomeInput(), { target: { value: "a" } }); fireEvent.change(await nomeInput(), { target: { value: "" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Alcunha" }), { target: { value: "Sem nome ainda" } });
+    await waitFor(() => expect(chavesLocais("compendio5e:experimental:criador-recuperacao")).toHaveLength(1));
+    cleanup(); await montar(); await abrirPersonagens();
+    const lista = within(await screen.findByTestId("em-criacao"));
+    expect(lista.getByRole("button", { name: /Continuar criação/ })).toBeTruthy();
+    fireEvent.click(lista.getByRole("button", { name: /Excluir rascunho/ }));
+    expect(chavesLocais("compendio5e:experimental:criador-recuperacao")).toHaveLength(1);
+    fireEvent.click(lista.getByRole("button", { name: "Confirmar exclusão" }));
+    expect(chavesLocais("compendio5e:experimental:criador-recuperacao")).toHaveLength(0);
+    expect(banco.fichas).toHaveLength(0);
+  });
+});
+
 describe("salvar e reabrir (servidor)", () => {
   it("cria, salva e reabre sem perder nada; na campanha só vai a identidade pública (nunca ficha, inventário ou atributos)", async () => {
     await criarPersonagem("Thorin");
@@ -283,7 +310,7 @@ describe("falhas de rede e recuperação", () => {
     fireEvent.change(await nomeInput(), { target: { value: "Thorin Editado" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(await screen.findByText(/Sem conexão com o servidor\. Suas alterações continuam na tela e foram guardadas neste navegador\./)).toBeTruthy();
-    expect(screen.getByText("Alterações não salvas.")).toBeTruthy();
+    expect(screen.getByText("Alterações pendentes de sincronização.")).toBeTruthy();
     expect(chavesLocais("compendio5e:experimental:criador-recuperacao")).toHaveLength(1);
     expect(banco.fichas[0].draft.name).toBe("Thorin");
     // a conexão volta e a página é recarregada

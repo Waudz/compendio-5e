@@ -31,7 +31,7 @@ import "./compendio/compendio-categorias.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Aviso } from "./Diario";
 import { useAuth } from "./AuthContext";
-import { rascunhoNovoPendente } from "./criador/recuperacao";
+import { limparRecuperacao, rascunhosPendentes } from "./criador/recuperacao";
 import { useCampaigns } from "./CampaignsContext";
 import { NIVEL_MAX, NIVEL_MIN, lerPerfil, validarPerfil } from "./perfilPersonagem";
 import { validarCapa } from "./capa";
@@ -113,6 +113,7 @@ function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[], /** Jogado
 
 /** Gerenciamento técnico das fichas: aventureiros e, para o mestre, os NPCs que têm ficha. A história de cada um fica no Compêndio. */
 export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela = false }: { onOpenContent: (s: TabSpec) => void; somenteMeus?: boolean; /** Dentro de "Gerenciar personagens": o título é da janela. */ emJanela?: boolean }) {
+  const [excluindo, setExcluindo] = useState<string | null>(null);
   const api = useRegistros(), fichas = useFichas(), { active } = useCampaigns(), { user } = useAuth(), v = useVersaoRegistros(), codex = useCodexApi();
   const [dados, setDados] = useState<ListaPersonagens | null>(null), [erro, setErro] = useState<string | null>(null), [tentativa, setTentativa] = useState(0);
   const [aviso, setAviso] = useState<{ ok: boolean; t: string } | null>(null), [descartando, setDescartando] = useState<string | null>(null), [enviando, setEnviando] = useState<string | null>(null);
@@ -156,7 +157,9 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   if (!active) return <div className="content"><h1>Personagens</h1><Aviso t="Os personagens pertencem a uma campanha. Escolha uma campanha ativa na barra lateral."/></div>;
   if (!api) return <div className="content"><h1>Personagens</h1><Aviso t="Conta necessária para usar os personagens."/></div>;
   const campanhaId = active.campaign.id;
-  const novo = () => onOpenContent({ kind: "criador", ref: (userId ? rascunhoNovoPendente(userId, campanhaId) : null) ?? `novo-${crypto.randomUUID()}`, title: "Novo personagem" });
+  const novo = () => onOpenContent({ kind: "criador", ref: `novo-${crypto.randomUUID()}`, title: "Novo personagem" });
+  /** Criações interrompidas antes de chegarem à campanha (sem nome ou sem conexão): ficam à vista até a pessoa continuar ou excluir. */
+  const emAndamento = fichas && userId ? rascunhosPendentes(userId, campanhaId) : [];
   /** Envio explícito de um rascunho local para a campanha: só apaga a cópia local DEPOIS que o servidor confirma. Falhou = continua só local. */
   const enviar = async (g: ResumoPersonagemGuiado) => {
     if (!fichas || !userId || enviando) return; setEnviando(g.id); setAviso(null);
@@ -196,7 +199,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const termos = normalizar(pesquisa).split(/\s+/).filter(Boolean);
   const comEstado = (l: LinhaDePersonagem): LinhaDePersonagem => {
     const vital = vit.ver(l.id), vitalidade = vidas.estadoDe(l.id);
-    if (!l.npc && emCriacao(l.id)) l = { ...l, rodape: [l.rodape, "Criação incompleta"].filter(Boolean).join(" · ") };
+    if (!l.npc && emCriacao(l.id)) l = { ...l, rodape: [l.rodape, "Em criação"].filter(Boolean).join(" · ") };
     return vital || (vitalidade && vitalidade !== "vivo") ? { ...l, estado: <EstadoNoCartao vital={vital} maximo={maximos.get(l.id)} vitalidade={vitalidade}/> } : l;
   };
   const linhas = universo.map(comEstado).filter(l => (tipo === "todos" || (tipo === "npcs") === l.npc) && (situacao === "todos" || l.situacaoDaLinha === situacao) && (comFicha === "todos" || !!l.semFicha === (comFicha === "sem")) && termos.every(t => l.busca.includes(t)))
@@ -266,6 +269,12 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
             : !carregandoNpcs && <p className="muted personagens-sem-npc">{termos.length || situacao !== "todos" ? "Nenhum NPC neste filtro." : "Nenhum NPC ainda."}</p>}</section>}
       </> : cartoes(somenteMeus ? semMarca(linhas) : linhas, somenteMeus ? "Meus personagens" : "Aventureiros")}
     </section>
+    {emAndamento.length > 0 && <div data-testid="em-criacao"><h2 className="personagens-secao">Em criação</h2>
+      <p className="muted">Ainda não chegaram à campanha. Dê um nome para o personagem passar a ser salvo nela.</p>
+      <ul className="criador-locais">{emAndamento.map(g => <li key={g.tab}><span><strong>{g.nome}</strong> <small className="muted">nível {g.nivel} · {new Date(g.em).toLocaleString("pt-BR")}</small></span>
+        <span className="row"><button type="button" className="btn-primary" onClick={() => onOpenContent({ kind: "criador", ref: g.tab, title: g.nome })} aria-label={`Continuar criação: ${g.nome}`}>Continuar criação</button>
+          {excluindo === g.tab ? <><button type="button" className="btn-secondary danger" onClick={() => { limparRecuperacao(userId!, campanhaId, g.tab); setExcluindo(null); }}>Confirmar exclusão</button><button type="button" className="btn-secondary" onClick={() => setExcluindo(null)}>Cancelar</button></>
+            : <button type="button" className="btn-secondary danger" onClick={() => setExcluindo(g.tab)} aria-label={`Excluir rascunho: ${g.nome}`}>Excluir rascunho</button>}</span></li>)}</ul></div>}
     {fichas && locais.length > 0 && <div data-testid="rascunhos-locais"><h2>Rascunhos neste navegador <small className="muted">(experimental)</small></h2>
       <p className="muted">Criados antes do salvamento na campanha. Nada é enviado nem apagado sozinho: envie cada um quando quiser; a cópia local só é removida depois que o servidor confirmar.</p>
       <ul className="criador-locais">{locais.map(g => <li key={g.id}><span><strong>{g.nome}</strong> <small className="muted">nível {g.nivel}</small></span>

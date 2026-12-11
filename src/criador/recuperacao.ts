@@ -52,3 +52,23 @@ export function gravarMapaAba(user: string, campaign: string, tab: string, idSer
 export function lerMapaAba(user: string, campaign: string, tab: string, store: Store | null = seguro()): string | null {
   try { const v = store?.getItem(chaveMapa(user, campaign, tab)); return v && ID.test(v) ? v : null; } catch { return null; }
 }
+
+/** Etapa em que a criação parou, por ficha já salva: existe só enquanto a criação não terminou. */
+const chaveEtapa = (user: string, campaign: string, id: string) => `compendio5e:experimental:criador-etapa:v1:${user}:${campaign}:${id}`;
+export function gravarEtapa(user: string, campaign: string, id: string, etapa: string, store: Store | null = seguro()) { try { store?.setItem(chaveEtapa(user, campaign, id), etapa); } catch { /* sem armazenamento */ } }
+export function lerEtapa(user: string, campaign: string, id: string, store: Store | null = seguro()): string | null { try { return store?.getItem(chaveEtapa(user, campaign, id)) ?? null; } catch { return null; } }
+export function limparEtapa(user: string, campaign: string, id: string, store: Store | null = seguro()) { try { store?.removeItem(chaveEtapa(user, campaign, id)); } catch { /* ignora */ } }
+
+/** Criações que ainda só existem neste navegador (sem nome ou sem conexão quando foram interrompidas), da mais recente à mais antiga. */
+export function rascunhosPendentes(user: string, campaign: string, store: Storage | null = seguro() as Storage | null): { tab: string; nome: string; nivel: number; em: string }[] {
+  try {
+    const prefixo = chave(user, campaign, "x").slice(0, -1), achados: { tab: string; nome: string; nivel: number; em: string }[] = [];
+    for (let i = 0; store && i < store.length; i++) {
+      const k = store.key(i);
+      if (!k?.startsWith(prefixo + "novo-") || k.startsWith(prefixo + "novo-npc-")) continue;
+      const tab = k.slice(prefixo.length), r = lerRecuperacao(user, campaign, tab, store);
+      if (r && !lerMapaAba(user, campaign, tab, store)) achados.push({ tab, nome: r.estado.draft.name.trim() || "Sem nome", nivel: r.estado.draft.level, em: r.em });
+    }
+    return achados.sort((a, b) => b.em.localeCompare(a.em));
+  } catch { return []; }
+}

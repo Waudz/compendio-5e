@@ -38,7 +38,7 @@ import { estaVisivel, EVENTO_ABRIR_FICHA, pedirFechamento, registrarAliasPersona
 import type { TabSpec } from "../workspace";
 import { armazenamentoLocalExperimental, type ArmazenamentoCriador } from "./armazenamento";
 import { ErroConflito, repositorioLocal, repositorioServidor, type DestinoNpc, type RepositorioPersonagem } from "./repositorio";
-import { ehPersonagemNovo, gravarMapaAba, gravarRecuperacao, lerMapaAba, lerRecuperacao, limparRecuperacao, type Recuperacao } from "./recuperacao";
+import { ehPersonagemNovo, gravarEtapa, gravarMapaAba, gravarRecuperacao, lerEtapa, lerMapaAba, lerRecuperacao, limparEtapa, limparRecuperacao, type Recuperacao } from "./recuperacao";
 import { criadorRefs, criadorRules } from "./catalogo-criador";
 // O snapshot de personagens não entra no carregamento da navegação/catálogos gerais.
 let regras2014: typeof import('./regras-2014') | undefined;
@@ -160,7 +160,9 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
         if (!vivo) return;
         if (!p && (!novoNaoSalvo || alvo !== id)) { setCarga({ erro: "Personagem não encontrado, removido ou sem acesso (por exemplo, você saiu da campanha). Nada foi alterado." }); return; }   // nunca abre um editor vazio no lugar de um personagem existente
         if (!p || modern2014(p.draft)) { await carregar2014(); if (!vivo) return; }
-        if (p) { aplicarCarregado(p); setVisualizando(true); } else { const novo = { ...novoRascunho(id), ...(npcAlvo ? { name: npcAlvo.nome, ...(npcAlvo.alcunha ? { nickname: npcAlvo.alcunha } : {}) } : {}) }; setDraft(novo); registrarTitulo(id, npcAlvo ? `Ficha de ${npcAlvo.nome}` : "Novo personagem"); }
+        // criação interrompida de uma ficha já salva: volta ao criador, na etapa em que parou
+        const parada = servidor && p ? lerEtapa(userId, campaignId, p.draft.id) : null;
+        if (p) { aplicarCarregado(p); setVisualizando(!parada); if (parada) setEtapa(parada as Etapa); } else { const novo = { ...novoRascunho(id), ...(npcAlvo ? { name: npcAlvo.nome, ...(npcAlvo.alcunha ? { nickname: npcAlvo.alcunha } : {}) } : {}) }; setDraft(novo); registrarTitulo(id, npcAlvo ? `Ficha de ${npcAlvo.nome}` : "Novo personagem"); }
         const guardado = servidor ? lerRecuperacao(userId, campaignId, id) : null;   // alterações não enviadas
         if (guardado && !p) {
           // personagem que nunca chegou ao banco: o rascunho volta como estava, sem perguntar
@@ -289,9 +291,9 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     try {
       const r = await repo.salvar({ id: idReal, existe, revisao, estado, somenteFicha, source: origem });
       const gravado = { ...estado.draft, id: r.id };
-      if (!mestre && !existe && !somenteFicha) gravarFichaAtiva(userId, campaignId, r.id);
+      if (!mestre && !somenteFicha && !base && automatico !== true) gravarFichaAtiva(userId, campaignId, r.id);
       // personagem recém-criado: a naturalidade e a residência escolhidas viram vínculos (falha aqui não desfaz a ficha; a aba Identidade permite repetir)
-      if (!existe && codex?.definirLugar && campaignId) {
+      if ((!existe || (automatico !== true && !base && !visualizando)) && codex?.definirLugar && campaignId) {
         const escolhas = ([["originates", estado.draft.story?.naturalidadeLocal], ["resident", estado.draft.story?.residenciaLocal]] as const).filter(([, local]) => !!local);
         if (escolhas.length) void codex.identidade?.().then(async ok => { if (ok) for (const [kind, local] of escolhas) await codex.definirLugar!(campaignId, r.id, kind, local!); }).catch(() => {});
       }
@@ -306,6 +308,9 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       falhou.current = null;
       if (servidor && ehPersonagemNovo(id)) { gravarMapaAba(userId, campaignId, id, r.id); registrarAliasPersonagem(r.id, id); }
       registrarTitulo(id, draft.name.trim()); registrarTitulo(r.id, draft.name.trim()); avisarRegistros();
+      // marca a criação interrompida: só o salvamento automático a deixa "em andamento"; salvar pelo botão encerra a marca
+      if (automatico === true && !visualizando && !base && !somenteFicha) gravarEtapa(userId, campaignId, r.id, etapa);
+      else if (automatico !== true) limparEtapa(userId, campaignId, r.id);
       if (automatico === true) { setMsg(null); return true; }   // não muda de tela nem de aba
       const incompleto = pendente2014(sheet, draft);
       // na campanha, só um aviso passageiro; o armazenamento experimental deste navegador continua avisando na tela
@@ -322,7 +327,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       setMsg({ ok: false, t: `${texto} Suas alterações continuam na tela${guardou ? " e foram guardadas neste navegador" : ""}.` });
       return false;
     } finally { setSalvando(false); }
-  }, [salvando, sheet, draft, identity, repo, idReal, existe, revisao, somenteFicha, servidor, userId, campaignId, id, base, codex, mestre]);
+  }, [salvando, sheet, draft, identity, repo, idReal, existe, revisao, somenteFicha, servidor, userId, campaignId, id, base, codex, mestre, visualizando, etapa]);
   // Proteção local contínua do rascunho: a aba pode ser desmontada ao alternar
   // para outro conteúdo sem que o usuário pressione Salvar. Nunca enviamos
   // essas alterações automaticamente ao servidor: restauração é explícita.
@@ -350,6 +355,23 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   }, [automatico, retrato]);
   // saindo da ficha antes do prazo (ex.: trocando de menu): envia o que estava pendente
   useEffect(() => () => { if (pendente.current) { pendente.current = false; void salvarAtual.current(true); } }, []);
+
+  // Criação: assim que há nome, cada mudança vai sozinha para a campanha; interromper, recarregar ou trocar de aparelho não perde nada.
+  const apresentado = publicIdentityCard(identity, origem);
+  const criando = servidor && !visualizando && !base && !somenteFicha && !deNpc && carga === "pronto" && modern2014(draft);
+  const salvarCriacao = criando && !!sheet && sujo && !salvando && !conflito && !recuperacao && !!draft.name.trim() && (!!apresentado.name || !!apresentado.alias) && (!draft.portrait || !!retratoValido(draft.portrait));
+  const [reconexao, setReconexao] = useState(0);
+  useEffect(() => {
+    const voltou = () => { falhou.current = null; setReconexao(n => n + 1); };
+    window.addEventListener("online", voltou);
+    return () => window.removeEventListener("online", voltou);
+  }, []);
+  useEffect(() => {
+    if (!salvarCriacao || falhou.current === retrato) return;
+    const t = setTimeout(() => void salvarAtual.current(true), 1500);
+    return () => clearTimeout(t);
+  }, [salvarCriacao, retrato, reconexao]);
+  useEffect(() => { if (criando && existe && lerEtapa(userId, campaignId, idReal)) gravarEtapa(userId, campaignId, idReal, etapa); }, [criando, existe, etapa, userId, campaignId, idReal]);
 
   // outra parte da ficha mudou no servidor (item recebido, entrega do mestre, outro aparelho): sem alterações minhas, recarrega sozinho
   const atrasada = !!linha && revisao !== null && linha.revision > revisao && visualizando && !sujo && !salvando && !operando && !conflito;
@@ -535,7 +557,9 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     {recuperacao && <div className="notice" role="status" data-testid="aviso-recuperacao"><p>Há alterações deste personagem que não chegaram ao servidor ({recuperacao.motivo || "falha anterior"}), guardadas neste navegador em {new Date(recuperacao.em).toLocaleString("pt-BR")}.</p><div className="row"><button type="button" className="btn-primary" onClick={restaurar}>Restaurar essas alterações</button><button type="button" className="btn-secondary" onClick={descartarRecuperacao}>Descartar</button></div></div>}
     {msg && <Aviso erro={!msg.ok} t={msg.t}/>}
     {erro && <Aviso erro t={erro}/>}
-    {sujo && <p className="muted" role="status">Alterações não salvas.</p>}
+    {salvando && criando ? <p className="muted" role="status">Salvando…</p>
+      : sujo ? <p className="muted" role="status">{criando && falhou.current === retrato ? "Alterações pendentes de sincronização." : "Alterações não salvas."}</p>
+      : criando && existe ? <p className="muted" role="status">Salvo.</p> : null}
 
     {!modern2014(draft)
       ? <Suspense fallback={<p role="status">Carregando opções de personagem…</p>}><p className="muted">Este personagem usa uma versão anterior das regras.</p><AtivarRegras2014 draft={draft} onChange={mudar}/></Suspense>

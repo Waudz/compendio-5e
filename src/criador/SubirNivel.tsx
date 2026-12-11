@@ -3,7 +3,7 @@
 // acompanha o ganho por operação, sem apagar dano recente do combate.
 import { ChevronsUp } from "lucide-react";
 import { useVoltarPorEtapas } from "./voltarPorEtapas";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SeloNivel } from "../dnd/elementos";
 import "../dnd/dnd.css";
 import "./etapas-criador.css";
@@ -18,19 +18,26 @@ import { comEscolhas, comparar, escolhasNovas, incompletas, prepararSubida, valo
 
 type Passo = "nivel" | "pv" | "escolhas" | "magias" | "revisao";
 
+/** Evolução em andamento, por personagem e nível de partida: sair não perde as escolhas; só "Confirmar" muda a ficha e apaga a cópia. */
+const chaveDaSubida = (d: CharacterDraft) => `compendio5e:experimental:subida:v1:${d.id}:${d.level}`;
+type Guardada = { classe?: string; passo?: Passo; modo?: "fixo" | "rolado"; rolagem?: string; escolhas?: Record<string, string[]> };
+function lerSubida(d: CharacterDraft): Guardada { try { return JSON.parse(localStorage.getItem(chaveDaSubida(d)) ?? "{}") as Guardada; } catch { return {}; } }
+
 export function SubirNivel({ atual, ocupado, onCancelar, onConfirmar }: { atual: CharacterDraft; ocupado?: boolean; onCancelar: () => void; onConfirmar: (proximo: CharacterDraft) => void }) {
   const nivel = atual.level + 1;
-  const [classe, setClasse] = useState(atual.classId);
+  const [guardada] = useState(() => lerSubida(atual));
+  const [classe, setClasse] = useState(guardada.classe ?? atual.classId);
   const minhas = niveisPorClasse(atual), atributos = useMemo(() => effectiveAbilities2014(atual), [atual]);
   const dado = classes2014.find(x => shortId(x.id) === classe)!.data.hitDie;
   const naClasse = nivelNaClasse(atual, classe) + 1, entrando = naClasse === 1;
   const opcoesDeClasse = classes2014.map(x => { const id = shortId(x.id), tem = minhas.some(m => m.classId === id);
     return { id, tem, faltam: tem ? [] : prerequisitosDeMulticlasse(atributos, minhas.map(m => m.classId), id).faltam.map(f => f.replace(/\((\w+)\)/, (_, c: string) => `(${label2014(c)})`)) }; });
   const ganhos = entrando ? proficienciasAoEntrar(classe, false) : null;
-  const [passo, setPasso] = useState<Passo>("nivel");
+  const [passo, setPasso] = useState<Passo>(guardada.passo ?? "nivel");
   const sair = useVoltarPorEtapas(passo, setPasso, onCancelar);
-  const [modo, setModo] = useState<"fixo" | "rolado">("fixo"), [rolagem, setRolagem] = useState("");
-  const [escolhas, setEscolhas] = useState<Record<string, string[]>>({});
+  const [modo, setModo] = useState<"fixo" | "rolado">(guardada.modo ?? "fixo"), [rolagem, setRolagem] = useState(guardada.rolagem ?? "");
+  const [escolhas, setEscolhas] = useState<Record<string, string[]>>(guardada.escolhas ?? {});
+  useEffect(() => { try { localStorage.setItem(chaveDaSubida(atual), JSON.stringify({ classe, passo, modo, rolagem, escolhas })); } catch { /* sem armazenamento */ } }, [atual, classe, passo, modo, rolagem, escolhas]);
   const valor = Number(rolagem), rolagemValida = rolagem.trim() !== "" && Number.isInteger(valor) && valor >= 1 && valor <= dado;
   const base = useMemo(() => prepararSubida(atual, modo === "rolado" ? (rolagemValida ? valor : valorFixoDoDado(dado)) : null, classe), [atual, modo, rolagemValida, valor, dado, classe]);
   const proximo = useMemo(() => comEscolhas(base, escolhas), [base, escolhas]);
@@ -73,7 +80,7 @@ export function SubirNivel({ atual, ocupado, onCancelar, onConfirmar }: { atual:
     <div className="criador-topo"><h1><ChevronsUp size={22} aria-hidden="true"/> Subir de nível</h1><div className="criador-acoes"><button type="button" className="btn-secondary" onClick={() => { sair.largar(); onCancelar(); }} disabled={ocupado}>Cancelar</button></div></div>
     <p className="muted">{atual.name || "Personagem"} · {rotuloDasClasses2014(atual)} · nível {atual.level} para {nivel}</p>
     <Etapas rotulo="Etapas da subida de nível" etapas={etapas} atual={etapas.some(e => e.id === passo) ? passo : "revisao"} onIr={sair.irPara}
-      rodape={<button type="button" className="btn-primary" disabled={ocupado || pvPendente || faltam.length > 0} onClick={() => { sair.largar(); onConfirmar(proximo); }}>{ocupado ? "Aplicando…" : `Confirmar nível ${nivel}`}</button>}>
+      rodape={<button type="button" className="btn-primary" disabled={ocupado || pvPendente || faltam.length > 0} onClick={() => { sair.largar(); try { localStorage.removeItem(chaveDaSubida(atual)); } catch { /* ignora */ } onConfirmar(proximo); }}>{ocupado ? "Aplicando…" : `Confirmar nível ${nivel}`}</button>}>
       {passo === "nivel" && <>
         <div className="subida-niveis"><SeloNivel nivel={atual.level}/><span aria-hidden="true">→</span><SeloNivel nivel={nivel}/></div>
         <label>Classe deste nível<select aria-label="Classe deste nível" value={classe} onChange={e => { setClasse(e.target.value); setEscolhas({}); setRolagem(""); }}>
