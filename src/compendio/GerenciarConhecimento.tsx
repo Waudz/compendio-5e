@@ -1,7 +1,7 @@
 import { Pencil, X } from 'lucide-react';
 /** Janela "Gerenciar conhecimento": nível, o que fica liberado (inclusive cada vínculo) e uma prévia do que o jogador vê.
  *  Tudo é rascunho até salvar; salvar é uma única operação no servidor (no máximo um aviso) e cancelar não grava nada. */
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { OrigemAbaContext } from '../abrirEmAba';
 import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
@@ -26,7 +26,8 @@ import './conhecimento.css';
 export type Rascunho = Pick<Divulgacao, 'visible' | 'revealed' | 'level' | 'sheet'> & { links: Record<string, boolean> };
 const rotulo = (k: string, l: string) => (k === 'name' ? 'Nome verdadeiro' : k === 'image' ? 'Imagem' : l);
 
-export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, aviso, origem, onCancelar, onSalvar }: {
+export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
+  /** Recebe a liberação da proteção: quem grava com sucesso a chama antes de fechar ou navegar. */ aoLiberar?: MutableRefObject<() => void>;
   /** Limitação do que pode ser liberado agora (banco sem a 0049). */ aviso?: string;
   entry: Conhecimento; links: CodexLink[];
   /** Demais registros da campanha: um vínculo só aparece quando o outro lado também é conhecido. */ outros?: readonly Conhecimento[];
@@ -53,7 +54,8 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
   const ligado = (l: CodexLink) => vinculos[l.id] ?? !!l.revealed;
   const textoMudou = Object.entries(textos).some(([k, v]) => v !== (secoesBase.find(s => s.k === k)?.v ?? ''));
   const alterado = textoMudou || nivel !== base.nivel || liberadas.join() !== base.revealed.join() || links.some(l => ligado(l) !== (base.links[l.id] ?? !!l.revealed));
-  useUnsavedGuard(origem, alterado);
+  const liberar = useUnsavedGuard(origem, alterado);
+  if (aoLiberar) aoLiberar.current = liberar;
   const escondido = nivel === 'desconhecido';
   const grupos = gruposDeChaves(registro), chaves = grupos.flatMap(g => g.chaves);
   const total = chaves.length + links.length;
@@ -147,6 +149,7 @@ export function JanelaDeConhecimento({ id, onFechar, onSalvo }: { id: string; on
   const secoes = useMemo(() => !definicao || semDefinicoes ? undefined : definicao.kind !== 'monster' ? secoesDaDefinicao(definicao)
     : narrativa?.de === modelo && narrativa ? secoesDaCriatura(definicao.monstro, { narrativa: narrativa.n, fields: entry?.fields, atuais: entry?.sheet }) : undefined, [definicao, semDefinicoes, narrativa, entry?.sheet, entry?.fields]);
   const [gravando, setGravando] = useState(false), [erro, setErro] = useState('');
+  const liberar = useRef<() => void>(() => {});
   const sumiu = !data.loading && !entry;
   useEffect(() => { if (sumiu) onFechar(); }, [sumiu]);
   if (!entry || !active || active.role !== 'mestre') return null;
@@ -155,9 +158,9 @@ export function JanelaDeConhecimento({ id, onFechar, onSalvo }: { id: string; on
     if (!data.api || gravando) return;
     setGravando(true); setErro('');
     void data.api.reveal(active.campaign.id, entry.id, entry.version, { ...r, category: entry.category, ...(desatualizada && !r.sheet ? { sheet: secoes } : {}) }).then(
-      () => { avisarConhecimento(); onSalvo?.(); onFechar(); },
+      () => { liberar.current(); avisarConhecimento(); onSalvo?.(); onFechar(); },
       e => { setGravando(false); setErro(e instanceof Error ? e.message : 'Não foi possível salvar o conhecimento.'); avisarConhecimento(); });
   };
   const semFicha = entry.category === 'monster' && criaturas === false;
-  return <GerenciarConhecimento key={`${entry.id}:${secoes ? 'ficha' : ''}`} aviso={semFicha ? 'Habitat, atributos, defesas e habilidades poderão ser liberados depois que o banco for atualizado (migrações 0049 e 0050).' : undefined} entry={desatualizada ? { ...entry, sheet: secoes } : entry} links={vinculos.links} outros={data.items} busy={gravando} erro={erro || vinculos.error} origem={origem} onCancelar={onFechar} onSalvar={salvar}/>;
+  return <GerenciarConhecimento aoLiberar={liberar} key={`${entry.id}:${secoes ? 'ficha' : ''}`} aviso={semFicha ? 'Habitat, atributos, defesas e habilidades poderão ser liberados depois que o banco for atualizado (migrações 0049 e 0050).' : undefined} entry={desatualizada ? { ...entry, sheet: secoes } : entry} links={vinculos.links} outros={data.items} busy={gravando} erro={erro || vinculos.error} origem={origem} onCancelar={onFechar} onSalvar={salvar}/>;
 }

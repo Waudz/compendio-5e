@@ -246,7 +246,8 @@ export function EditorConhecimento({
       secret !== (entry?.secret ?? "") ||
       !!file ||
       cargosMudados.length>0 || removeImage || capaEscolhida!==capaInicial || !!arquivoDaCapa || semCapaPropria || Object.keys(pessoas).length>0 || !!destino || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
-  const releaseGuard=useUnsavedGuard(origin ?? "secao:compendio", mudouVital || mudouRegistro);
+  // depois de salvar, o formulário dá lugar à janela de conhecimento ou de comércio: nada dele fica pendente
+  const releaseGuard=useUnsavedGuard(origin ?? "secao:compendio", !registroParaSaber && !registroParaComercio && (mudouVital || mudouRegistro));
   const save = async () => {
     if (!api || !active || busy) return;
     if(mudouVital&&estadoVital==="morto"&&!(await confirmarApp(`Confirmar a morte de ${title}? Isso altera o estado vital, sem excluir a ficha.`,{titulo:"Confirmar morte",acao:"Confirmar morte",perigo:true})))return;
