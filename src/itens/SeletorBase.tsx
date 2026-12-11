@@ -1,6 +1,9 @@
 /** Escolha única da base mundana de um item genérico (+1, +2, +3 e similares), com imagem e números de cada opção. */
-import { useState } from 'react';
-import { Shield, Sword } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { LayoutGrid, List, Shield, Sword } from 'lucide-react';
+import { consultar, indexar } from '../catalogue/nucleo/busca';
+import { categoriaItens } from '../catalogue/sistemas/dnd5e-2014/categorias';
+import { LinhaDeInventario } from './CartaoDoExemplar';
 import { raridadeRotulo } from '../catalogue/srd-2014-items';
 import { Modal } from '../ui/Modal';
 import './entrega.css';
@@ -17,15 +20,41 @@ export function tituloDaEscolha(itemId: string): string {
   return /^ammunition/.test(itemId) ? 'Escolher munição base' : 'Escolher base';
 }
 
+const FILTROS_DA_BASE = ['arma-tipo', 'dano-tipo', 'arma-propriedade', 'armadura-tipo'];
+const ORDENS = ['nome', 'dano-desc', 'ca-desc', 'peso-asc', 'valor-asc'];
+const CHAVE = 'compendio:seletor-base:v1';
+const preferencias = (): { vista?: 'lista' | 'grade'; ordem?: string } => { try { return JSON.parse(localStorage.getItem(CHAVE) ?? '{}'); } catch { return {}; } };
+
+/** O mesmo mecanismo de pesquisa, filtros, ordenação e cartões do catálogo, só com as bases compatíveis com o item. */
 export function JanelaDeBase({ itemId, valor, onEscolher, onFechar }: { itemId: string; valor?: string; onEscolher: (base: string) => void; onFechar: () => void }) {
+  const [texto, setTexto] = useState(''), [filtros, setFiltros] = useState<Record<string, string>>({});
+  const [vista, setVista] = useState(preferencias().vista ?? 'lista'), [ordem, setOrdem] = useState(preferencias().ordem ?? 'nome');
+  const guardar = (p: { vista?: 'lista' | 'grade'; ordem?: string }) => { try { localStorage.setItem(CHAVE, JSON.stringify({ vista, ordem, ...p })); } catch { /* sem armazenamento */ } };
+  const bases = basesEscolhiveis(itemId), indice = useMemo(() => indexar(categoriaItens, basesEscolhiveis(itemId)), [itemId]);
+  // só entram filtros e ordenações que distinguem alguma coisa entre as bases deste item
+  const campos = categoriaItens.filtros.flatMap(f => f.tipo === 'selecao' && FILTROS_DA_BASE.includes(f.id)
+    ? [{ ...f, opcoes: f.opcoes.filter(o => bases.some(x => [f.extrair(x)].flat().includes(o.valor))) }].filter(c => c.opcoes.length > 1) : []);
+  const ordens = categoriaItens.ordenacoes.filter(o => ORDENS.includes(o.id) && (o.id !== 'dano-desc' || bases.some(x => x.arma)) && (o.id !== 'ca-desc' || bases.some(x => x.armadura)));
+  const achados = consultar(indice, { texto, filtros, ordenar: ordem });
   return <Modal titulo={tituloDaEscolha(itemId)} onFechar={onFechar} largura={600} sistema="sistema-dnd">
-    <p className="muted">{srdItem(itemId)?.nome}</p>
-    <ul className="escolha-base" aria-label="Bases compatíveis">{basesEscolhiveis(itemId).map(b => <li key={b.id}>
-      <button type="button" aria-pressed={valor === b.id} aria-label={b.nome} onClick={() => { onEscolher(b.id); onFechar(); }}>
-        <ImagemDoExemplar itemId={b.id}/>
-        <span><strong>{b.nome}</strong><small>{[efeitoDoExemplar({ itemId: b.id }), ...(b.arma?.propriedades.map(rotuloPropriedadeDaArma) ?? [])].filter(Boolean).join(' · ')}</small>
-          {valor === b.id && <em>Selecionada</em>}</span>
-      </button></li>)}</ul>
+    <div className="base-cabecalho">
+      <p className="muted">{srdItem(itemId)?.nome}</p>
+      <div className="base-busca">
+        <input type="search" aria-label="Pesquisar equipamento base" placeholder="Pesquisar" value={texto} onChange={e => setTexto(e.target.value)}/>
+        <button type="button" className="btn-secondary" aria-label={vista === 'lista' ? 'Ver em grade' : 'Ver em lista'} onClick={() => { const v = vista === 'lista' ? 'grade' : 'lista'; setVista(v); guardar({ vista: v }); }}>{vista === 'lista' ? <LayoutGrid size={14} aria-hidden="true"/> : <List size={14} aria-hidden="true"/>}</button>
+      </div>
+      <div className="base-filtros">
+        {campos.map(f => <select key={f.id} aria-label={f.rotulo} value={filtros[f.id] ?? ''} onChange={e => setFiltros(v => ({ ...v, [f.id]: e.target.value }))}>
+          <option value="">{f.rotulo}</option>{f.opcoes.map(o => <option key={o.valor} value={o.valor}>{o.rotulo}</option>)}</select>)}
+        <select aria-label="Ordenar" value={ordem} onChange={e => { setOrdem(e.target.value); guardar({ ordem: e.target.value }); }}>{ordens.map(o => <option key={o.id} value={o.id}>{o.rotulo}</option>)}</select>
+      </div>
+    </div>
+    <ul className={'ficha-itens ' + vista} aria-label="Bases compatíveis">{achados.map(b => <LinhaDeInventario key={b.id} nome={b.nome} semRotulo={false} rotuloAbrir={b.nome} pressionado={valor === b.id}
+      className={valor === b.id ? 'selecionado' : undefined} imagem={<ImagemDoExemplar itemId={b.id}/>} onAbrir={() => { onEscolher(b.id); onFechar(); }}>
+      <p>{[efeitoDoExemplar({ itemId: b.id }), ...(b.arma?.propriedades.map(rotuloPropriedadeDaArma) ?? [])].filter(Boolean).join(' · ')}</p>
+      {valor === b.id && <p className="item-estado">Selecionada</p>}
+    </LinhaDeInventario>)}</ul>
+    {!achados.length && <p className="muted" role="status">Nenhuma base encontrada.</p>}
   </Modal>;
 }
 

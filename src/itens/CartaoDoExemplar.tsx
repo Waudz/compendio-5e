@@ -41,11 +41,11 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
 }
 
 /** A estrutura visual única de um item. Inventários, comércio, tesouros, catálogo e seletores usam esta mesma linha ou cartão. */
-export function LinhaDeInventario({ nome, imagem, onAbrir, equipamento, novo, selecao, acoes = [], controles, children, raridade, contagem, rotuloAbrir, semRotulo, classeAbrir, eventos, className }: {
+export function LinhaDeInventario({ nome, imagem, onAbrir, equipamento, novo, selecao, acoes = [], controles, children, raridade, contagem, rotuloAbrir, semRotulo, classeAbrir, eventos, className, pressionado }: {
   nome: ReactNode; imagem: ReactNode; onAbrir?: (e: MouseEvent) => void; equipamento?: boolean;
   novo?: "recente" | "sim"; selecao?: { marcado: boolean; onAlternar: () => void }; acoes?: AcaoDeMenu[];
   controles?: ReactNode; children?: ReactNode; /** Colore só o nome. */ raridade?: string; /** Aparece sobre a imagem na grade. */ contagem?: number;
-  rotuloAbrir?: string; /** O nome acessível é o texto visível. */ semRotulo?: boolean; classeAbrir?: string; className?: string;
+  rotuloAbrir?: string; pressionado?: boolean; /** O nome acessível é o texto visível. */ semRotulo?: boolean; classeAbrir?: string; className?: string;
   eventos?: { onAuxClick?: (e: MouseEvent) => void; onContextMenu?: (e: MouseEvent) => void; onMouseDown?: (e: MouseEvent) => void };
 }) {
   const texto = typeof nome === "string" ? nome : rotuloAbrir ?? "item";
@@ -54,7 +54,7 @@ export function LinhaDeInventario({ nome, imagem, onAbrir, equipamento, novo, se
     data-novo={novo} data-raridade={raridade} aria-label={semRotulo ? undefined : texto} onClickCapture={alternarPeloCartao(selecao?.onAlternar)}>
     {novo && <span className="selo-novo">Novo</span>}
     {selecao && <MarcaDeSelecao marcado={selecao.marcado} onAlternar={selecao.onAlternar} rotulo={`Selecionar ${texto}`}/>}
-    {onAbrir ? <button type="button" className={'item-abrir' + (classeAbrir ? ' ' + classeAbrir : '')} aria-label={semRotulo ? undefined : rotuloAbrir ?? `Detalhes de ${texto}`} onClick={onAbrir} {...eventos}>{identidade}</button>
+    {onAbrir ? <button type="button" className={'item-abrir' + (classeAbrir ? ' ' + classeAbrir : '')} aria-label={semRotulo ? undefined : rotuloAbrir ?? `Detalhes de ${texto}`} onClick={onAbrir} aria-pressed={pressionado} {...eventos}>{identidade}</button>
       : <div className="item-abrir">{identidade}</div>}
     <div className="item-dados" onClick={onAbrir}>{children}</div>
     <div className="item-rodape">

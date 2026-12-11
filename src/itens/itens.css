@@ -108,3 +108,13 @@
 .consulta-efeitos-texto { border-top: 1px solid var(--line); padding-top: 8px; }
 .consulta-efeitos-texto h3 { margin: 0 0 4px; font-size: 11.5px; font-weight: 600; color: var(--text-2); }
 .consulta-efeitos-texto p { margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.5; }
+
+/* seletor de equipamento base: pesquisa e filtros ficam à vista durante a rolagem */
+.base-cabecalho { position: sticky; top: 0; z-index: 3; background: var(--panel); padding-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+.base-cabecalho p { margin: 0; }
+.base-busca { display: flex; gap: 6px; }
+.base-busca input { flex: 1; min-width: 0; margin: 0; }
+.base-busca button { width: auto; margin: 0; }
+.base-filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+.base-filtros select { width: auto; max-width: 100%; margin: 0; flex: 1 1 130px; }
+.ficha-itens .item-cartao.selecionado { background: var(--accent-faint); }

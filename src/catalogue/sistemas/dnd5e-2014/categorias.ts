@@ -30,6 +30,7 @@ const porNumero = (de: (i: SrdItem) => number | null | undefined, sentido: 1 | -
   if (x == null || y == null) return (x == null ? 1 : 0) - (y == null ? 1 : 0) || a.nome.localeCompare(b.nome, 'pt-BR');
   return (x - y) * sentido || a.nome.localeCompare(b.nome, 'pt-BR');
 };
+const danoMedio = (i: SrdItem) => { const m = /^(\d+)d(\d+)/.exec(i.arma?.dano?.dado ?? ''); return m ? Number(m[1]) * (Number(m[2]) + 1) / 2 : null; };
 const ORDEM_RARIDADE = (i: SrdItem) => raridades.indexOf(i.raridade);
 const emOuro = (i: SrdItem) => { const c = valorEmCobre(i.custo); return c == null ? null : c / 100; };
 export const categoriaItens: CategoriaDef<SrdItem> = {
@@ -43,6 +44,7 @@ export const categoriaItens: CategoriaDef<SrdItem> = {
     { id: 'categoria', rotulo: 'Categoria', tipo: 'selecao', opcoes: opcoes(CATEGORIAS_DA_MESA, nomeDaCategoria), extrair: i => categoriaDaMesa(i) },
     { id: 'raridade', rotulo: 'Raridade', tipo: 'selecao', opcoes: opcoes(raridades, v => raridadeRotulo(v as SrdItem['raridade'])), extrair: i => i.raridade },
     { id: 'arma-tipo', rotulo: 'Tipo de arma', categorias: ['arma'], tipo: 'selecao', opcoes: [{ valor: 'simple-melee', rotulo: 'Simples, corpo a corpo' }, { valor: 'simple-ranged', rotulo: 'Simples, à distância' }, { valor: 'martial-melee', rotulo: 'Marcial, corpo a corpo' }, { valor: 'martial-ranged', rotulo: 'Marcial, à distância' }], extrair: i => i.arma ? `${i.arma.categoria}-${i.arma.alcance}` : null },
+    { id: 'dano-tipo', rotulo: 'Tipo de dano', categorias: ['arma'], tipo: 'selecao', opcoes: [{ valor: 'bludgeoning', rotulo: 'Contundente' }, { valor: 'piercing', rotulo: 'Perfurante' }, { valor: 'slashing', rotulo: 'Cortante' }], extrair: i => i.arma?.dano?.tipo ?? null },
     { id: 'arma-propriedade', rotulo: 'Propriedade de arma', categorias: ['arma'], tipo: 'selecao', opcoes: opcoes(propriedadesArma, v => rotuloPropriedadeArma[v] ?? v), extrair: i => i.arma?.propriedades ?? null },
     { id: 'armadura-tipo', rotulo: 'Tipo de armadura', categorias: ['armadura'], tipo: 'selecao', opcoes: [{ valor: 'light', rotulo: 'Leve' }, { valor: 'medium', rotulo: 'Média' }, { valor: 'heavy', rotulo: 'Pesada' }, { valor: 'shield', rotulo: 'Escudo' }], extrair: i => i.armadura?.categoria ?? null },
     { id: 'sintonia', rotulo: 'Requer sintonização', tipo: 'booleano', extrair: i => i.sintonia === true },
@@ -58,6 +60,8 @@ export const categoriaItens: CategoriaDef<SrdItem> = {
     { id: 'peso-asc', rotulo: 'Menor peso', comparar: porNumero(i => i.peso, 1) },
     { id: 'raridade-desc', rotulo: 'Maior raridade', comparar: porNumero(ORDEM_RARIDADE, -1) },
     { id: 'raridade-asc', rotulo: 'Menor raridade', comparar: porNumero(ORDEM_RARIDADE, 1) },
+    { id: 'dano-desc', rotulo: 'Maior dano', comparar: porNumero(danoMedio, -1) },
+    { id: 'ca-desc', rotulo: 'Maior CA', comparar: porNumero(i => i.armadura?.ca, -1) },
     { id: 'categoria', rotulo: 'Categoria', comparar: (a, b) => nomeDaCategoria(categoriaDaMesa(a)).localeCompare(nomeDaCategoria(categoriaDaMesa(b)), 'pt-BR') || a.nome.localeCompare(b.nome, 'pt-BR') },
   ],
 };
