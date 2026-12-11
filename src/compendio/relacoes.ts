@@ -16,8 +16,37 @@ export const RELACOES = [
   { kind: 'governs', a: 'Governa', b: 'Governante' },
   { kind: 'ally', a: 'Aliado', b: 'Aliado' },
   { kind: 'enemy', a: 'Inimigo', b: 'Inimigo' },
+  // entre pessoas: profissionais, de hierarquia, de família e sociais. "kind" nunca repete os de autoria (author, recipient, creator)
+  { kind: 'employs', a: 'Empregador', b: 'Funcionário' },
+  { kind: 'master', a: 'Mestre', b: 'Aprendiz' },
+  { kind: 'mentor', a: 'Mentor', b: 'Discípulo' },
+  { kind: 'bodyguard', a: 'Guarda-costas', b: 'Protegido' },
+  { kind: 'creditor', a: 'Credor', b: 'Devedor' },
+  { kind: 'trade', a: 'Parceiro comercial', b: 'Parceiro comercial' },
+  { kind: 'superior', a: 'Superior', b: 'Subordinado' },
+  { kind: 'leads', a: 'Líder', b: 'Seguidor' },
+  { kind: 'captor', a: 'Captor', b: 'Prisioneiro' },
+  { kind: 'parent', a: 'Pai/Mãe', b: 'Filho(a)' },
+  { kind: 'sibling', a: 'Irmão(ã)', b: 'Irmão(ã)' },
+  { kind: 'spouse', a: 'Cônjuge', b: 'Cônjuge' },
+  { kind: 'uncle', a: 'Tio(a)', b: 'Sobrinho(a)' },
+  { kind: 'grandparent', a: 'Avô/Avó', b: 'Neto(a)' },
+  { kind: 'cousin', a: 'Primo(a)', b: 'Primo(a)' },
+  { kind: 'friend', a: 'Amigo', b: 'Amigo' },
+  { kind: 'rival', a: 'Rival', b: 'Rival' },
+  { kind: 'acquaintance', a: 'Conhecido', b: 'Conhecido' },
+  { kind: 'maker', a: 'Criador', b: 'Criação' },
   { kind: 'related', a: 'Relacionado', b: 'Relacionado' },
 ] as const;
+export const GRUPOS_DE_RELACAO = ['Profissionais', 'Hierárquicas', 'Familiares', 'Sociais', 'Outras'] as const;
+export type GrupoDeRelacao = (typeof GRUPOS_DE_RELACAO)[number];
+const DO_GRUPO: Record<Exclude<GrupoDeRelacao, 'Outras'>, readonly string[]> = {
+  Profissionais: ['works', 'employs', 'master', 'mentor', 'bodyguard', 'creditor', 'trade'],
+  Hierárquicas: ['superior', 'leads', 'leader', 'governs', 'captor'],
+  Familiares: ['parent', 'sibling', 'spouse', 'uncle', 'grandparent', 'cousin'],
+  Sociais: ['friend', 'ally', 'rival', 'enemy', 'acquaintance'],
+};
+export const grupoDaRelacao = (kind: string): GrupoDeRelacao => GRUPOS_DE_RELACAO.find(g => g !== 'Outras' && DO_GRUPO[g].includes(kind)) ?? 'Outras';
 export const PERSONALIZADA = 'custom';
 /** Vínculos antigos gravaram nomes diferentes para a mesma relação: a leitura usa um só, sem regravar nada. */
 const LEITURA: Record<string, Record<string, string>> = {
@@ -41,6 +70,12 @@ const COMPATIVEIS: Record<string, [string[] | null, string[] | null]> = {
   owner: [[...PESSOAS, 'organization'], [...COISAS, 'location']], 'former-owner': [[...PESSOAS, 'organization'], [...COISAS, 'location']],
   headquarters: [['location'], ['organization']], located: [['location', ...COISAS], ['location']], resident: [PESSOAS, ['location']],
   originates: [[...PESSOAS, ...COISAS], ['location']], represents: [COISAS, null], opens: [COISAS, ['location']], related: [null, null],
+  employs: [PESSOAS, PESSOAS], master: [PESSOAS, PESSOAS], mentor: [PESSOAS, PESSOAS], bodyguard: [PESSOAS, PESSOAS],
+  creditor: [[...PESSOAS, 'organization'], [...PESSOAS, 'organization']], trade: [[...PESSOAS, 'organization'], [...PESSOAS, 'organization']],
+  superior: [PESSOAS, PESSOAS], leads: [PESSOAS, PESSOAS], captor: [[...PESSOAS, 'organization'], PESSOAS],
+  parent: [PESSOAS, PESSOAS], sibling: [PESSOAS, PESSOAS], spouse: [PESSOAS, PESSOAS], uncle: [PESSOAS, PESSOAS], grandparent: [PESSOAS, PESSOAS], cousin: [PESSOAS, PESSOAS],
+  friend: [PESSOAS, PESSOAS], rival: [[...PESSOAS, 'organization'], [...PESSOAS, 'organization']], acquaintance: [PESSOAS, PESSOAS],
+  maker: [PESSOAS, [...PESSOAS, ...COISAS]],
 };
 /** Leitura própria quando a origem é um item ou uma descoberta. */
 function rotulos(kind: string, a: string, b: string, origem?: string) {
@@ -52,7 +87,7 @@ function rotulos(kind: string, a: string, b: string, origem?: string) {
 }
 const cabe = (lista: string[] | null, categoria?: string) => !lista || !categoria || lista.includes(categoria);
 /** Relações em que um cargo ou função em texto livre faz sentido. */
-export const COM_CARGO: readonly string[] = ['member', 'leader', 'founder', 'works', 'governs', 'owner', PERSONALIZADA];
+export const COM_CARGO: readonly string[] = ['member', 'founder', 'owner', ...DO_GRUPO.Profissionais, ...DO_GRUPO.Hierárquicas, PERSONALIZADA];
 export const ESTABELECIMENTOS: readonly string[] = ['Taverna', 'Bar', 'Hospedaria', 'Loja', 'Oficina'];
 /** O tipo do local limita as relações que ele aceita. Sem tipo, nada é limitado. */
 export function relacaoCabeNoTipo(kind: string, tipo?: string): boolean {
@@ -70,16 +105,18 @@ export function podeConterLocal(superior?: string, contido?: string): boolean {
   return pai === undefined || filho === undefined || filho === 4 || filho === 8 || pai <= filho;
 }
 /** Só as relações que fazem sentido entre a página atual e a escolhida (sem destino ainda, todas as da categoria atual). */
-export function opcoesDeRelacao(atual?: string, alvo?: string, tipos: { atual?: string; alvo?: string } = {}): { valor: string; rotulo: string }[] {
+export function opcoesDeRelacao(atual?: string, alvo?: string, tipos: { atual?: string; alvo?: string } = {}): { valor: string; rotulo: string; grupo: GrupoDeRelacao }[] {
   const doLocal = atual === 'location' ? tipos.atual : alvo === 'location' ? tipos.alvo : undefined;
   return RELACOES.filter(r => relacaoCabeNoTipo(r.kind, doLocal)).flatMap(r => {
     const [origem, destino] = COMPATIVEIS[r.kind];
     // entre dois locais, a escala decide quem pode conter quem
     const escala = r.kind === 'located' && atual === 'location' && alvo === 'location';
     const ida = cabe(origem, atual) && cabe(destino, alvo) && (!escala || podeConterLocal(tipos.alvo, tipos.atual)), volta = cabe(destino, atual) && cabe(origem, alvo) && (!escala || podeConterLocal(tipos.atual, tipos.alvo));
+    const grupo = grupoDaRelacao(r.kind);
     return [
-      ...(ida ? [{ valor: r.kind + ':a', rotulo: rotulos(r.kind, r.a, r.b, atual).a }] : []),
-      ...(volta && (r.a as string) !== r.b ? [{ valor: r.kind + ':b', rotulo: rotulos(r.kind, r.a, r.b, alvo).b }] : []),
+      ...(ida ? [{ valor: r.kind + ':a', rotulo: rotulos(r.kind, r.a, r.b, atual).a, grupo }] : []),
+      // relação igual dos dois lados tem uma opção só; se só a volta couber, ela representa as duas
+      ...(volta && ((r.a as string) !== r.b || !ida) ? [{ valor: r.kind + ':b', rotulo: rotulos(r.kind, r.a, r.b, alvo).b, grupo }] : []),
     ];
   });
 }

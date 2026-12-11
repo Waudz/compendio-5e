@@ -17,6 +17,7 @@ import { nomesCategoria, type useLinhasCampanha, type LinhaCompendio } from './c
 import { identidadeSpec, registroSpec } from './navegacao';
 import { COM_CARGO, nomeDaRelacao, montarRelacao, opcoesDeRelacao, PERSONALIZADA } from './relacoes';
 import type { TabSpec } from '../workspace';
+import { OpcoesDeRelacao } from './OpcoesDeRelacao';
 
 const CATALOGO = 'catalog:';
 
@@ -118,7 +119,7 @@ export function NovoVinculoBotao({ id, vinculos, onAdicionar, categoria, embutid
       const corpo = (
       <div className="cd-form">
         <SeletorRegistro rows={candidates} selected={target} onSelect={setTarget} query={query} onQuery={setQuery} loading={data.loading} error={data.error}/>
-        <label>Esta página é<select aria-label="Tipo de relação" value={valor} onChange={e => setRelation(e.target.value)}>{opcoes.map(o => <option key={o.valor} value={o.valor}>{o.rotulo}</option>)}<option value={PERSONALIZADA}>Personalizada…</option></select></label>
+        <label>Esta página é<select aria-label="Tipo de relação" value={valor} onChange={e => setRelation(e.target.value)}><OpcoesDeRelacao opcoes={opcoes}/></select></label>
         {valor === PERSONALIZADA && <>
           <label>Relação<input value={custom.ida} maxLength={80} placeholder="Como esta página se relaciona" onChange={e => setCustom(c => ({ ...c, ida: e.target.value }))}/></label>
           <label>Relação inversa<input value={custom.volta} maxLength={80} placeholder="Como aparece no outro registro" onChange={e => setCustom(c => ({ ...c, volta: e.target.value }))}/></label>

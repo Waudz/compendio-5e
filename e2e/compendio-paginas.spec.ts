@@ -80,3 +80,22 @@ test('marcar todas como lidas persiste após recarregar e atualiza Descobertas',
  await expect(page.getByRole('button',{name:'Notificações',exact:true}).filter({visible:true})).toBeVisible();
  await expectNoHorizontalOverflow(page);
 });
+
+test('relação entre personagens: inversa no outro registro e relação personalizada preservada na edição',async({page})=>{
+ test.setTimeout(90000);
+ await openDemo(page,'mestre');await create(page,'Personagens','Aldren',false);await create(page,'Personagens','Mira',false);
+ const editar=()=>page.getByRole('button',{name:/^Editar( identidade| registro)?$/}).first().click();
+ const editor=page.getByRole('dialog',{name:'Editar NPC',exact:true});
+ await editar();await editor.getByRole('button',{name:'Vincular registro',exact:true}).click();const link=editor.getByRole('group',{name:'Vincular registro',exact:true});
+ await link.getByRole('searchbox',{name:'Pesquisar registro',exact:true}).fill('Aldren');await link.getByRole('list',{name:'Resultados de registros'}).getByRole('button',{name:'Aldren NPC',exact:true}).click();
+ const tipo=link.getByRole('combobox',{name:'Tipo de relação',exact:true});await expect(tipo.locator('optgroup')).toHaveCount(5);
+ await tipo.selectOption({label:'Personalizada…'});await link.getByRole('textbox',{name:'Relação',exact:true}).fill('Tutela');await link.getByRole('textbox',{name:'Relação inversa',exact:true}).fill('Tutelado por');
+ await link.getByRole('button',{name:'Vincular',exact:true}).click();await editor.getByRole('button',{name:'Salvar',exact:true}).click();await expect(editor).toBeHidden();
+ await editar();await editor.getByRole('button',{name:'Editar vínculo com Aldren',exact:true}).click();const vinculo=editor.getByRole('group',{name:'Editar vínculo',exact:true});
+ await expect(vinculo.getByRole('textbox',{name:'Relação',exact:true})).toHaveValue('Tutela');await expect(vinculo.getByRole('textbox',{name:'Relação inversa',exact:true})).toHaveValue('Tutelado por');
+ await vinculo.getByRole('combobox').selectOption({label:'Pai/Mãe'});await vinculo.getByRole('button',{name:'Aplicar',exact:true}).click();await editor.getByRole('button',{name:'Salvar',exact:true}).click();await expect(editor).toBeHidden();
+ const relacionados=page.getByRole('region',{name:'Registros relacionados',exact:true}).filter({visible:true});
+ await expect(relacionados.getByRole('button',{name:/^Aldren Pai\/Mãe/})).toBeVisible();
+ await relacionados.getByRole('button',{name:/^Aldren/}).click();await expect(page.getByRole('heading',{name:'Aldren',exact:true})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Registros relacionados',exact:true}).filter({visible:true}).getByRole('button',{name:/^Mira Filho\(a\)/})).toBeVisible();
+});

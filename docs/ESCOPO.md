@@ -772,3 +772,8 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 ## PV de NPC com ficha de monstro (11/12/2026)
 - A ficha do NPC tem PV atual/máximo com barra, dano, cura, PV temporários, "Definir PV atuais" e condições, usando a mesma fila e a mesma gravação da Iniciativa (`character_life`, por NPC). Sem migração.
 - PV máximo próprio: pelo Editar da ficha (a cópia do NPC; o Bestiário não muda). NPC ligado a criatura compartilhada cria a cópia própria ao editar.
+
+## Relações entre personagens (11/12/2026)
+- Novos tipos entre pessoas (profissionais, hierárquicas, familiares, sociais), seletor por grupos, inversa automática; cargo nos profissionais e hierárquicos. Sem migração (o banco aceita o "kind" livre).
+- Editar relação personalizada recupera a inversa (lida no registro do outro lado, pois o servidor devolve só o lado da página).
+- Lista e grade: a segunda linha é o tipo do registro; o conhecimento fica no olho (tooltip), nos filtros e no gerenciamento.

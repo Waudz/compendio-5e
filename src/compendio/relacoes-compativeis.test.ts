@@ -1,6 +1,6 @@
 // Só as relações que fazem sentido entre as categorias e os tipos são oferecidas; o inverso sai automaticamente.
 import { describe, expect, it } from "vitest";
-import { montarRelacao, opcoesDeRelacao, podeConterLocal } from "./relacoes";
+import { montarRelacao, opcoesDeRelacao, podeConterLocal, RELACOES } from "./relacoes";
 
 const nomes = (a?: string, b?: string, tipos = {}) => opcoesDeRelacao(a, b, tipos).map(o => o.rotulo);
 describe("relações compatíveis", () => {
@@ -14,9 +14,18 @@ describe("relações compatíveis", () => {
     expect(nomes("npc", "location", { alvo: "Residência" })).toEqual(["Fundador de", "Proprietário de", "Antigo proprietário de", "Reside em", "Relacionado"]);
   });
   it("organização: membro (liderança é cargo, não relação), sede, aliado e inimigo sem opção repetida", () => {
-    expect(nomes("npc", "organization")).toEqual(["Integra", "Fundador de", "Trabalha em", "Governa", "Aliado", "Inimigo", "Relacionado"]);
+    expect(nomes("npc", "organization")).toEqual(["Integra", "Fundador de", "Trabalha em", "Governa", "Aliado", "Inimigo", "Credor", "Devedor", "Parceiro comercial", "Prisioneiro", "Rival", "Relacionado"]);
     expect(nomes("organization", "location")).toContain("Sede");
-    expect(nomes("npc", "npc")).toEqual(["Aliado", "Inimigo", "Relacionado"]);
+  });
+  it("entre pessoas: profissionais, hierárquicas, familiares e sociais, com a inversa e sem opção repetida", () => {
+    const opcoes = opcoesDeRelacao("npc", "character"), rotulos = opcoes.map(o => o.rotulo);
+    for (const nome of ["Empregador", "Funcionário", "Superior", "Subordinado", "Mestre", "Aprendiz", "Mentor", "Discípulo", "Líder", "Seguidor", "Guarda-costas", "Protegido", "Criador", "Criação",
+      "Captor", "Prisioneiro", "Credor", "Devedor", "Rival", "Amigo", "Conhecido", "Parceiro comercial", "Pai/Mãe", "Filho(a)", "Irmão(ã)", "Cônjuge", "Tio(a)", "Sobrinho(a)", "Avô/Avó", "Neto(a)", "Primo(a)", "Aliado", "Inimigo", "Relacionado"])
+      expect(rotulos.filter(r => r === nome), nome).toHaveLength(1);
+    expect([...new Set(opcoes.map(o => o.grupo))].sort()).toEqual(["Familiares", "Hierárquicas", "Outras", "Profissionais", "Sociais"]);
+    expect(montarRelacao("parent:b", "filho", "pai", { ida: "", volta: "" })).toEqual({ source: "pai", target: "filho", kind: "parent", label: "Pai/Mãe", inverse: "Filho(a)" });
+    expect(new Set(RELACOES.map(r => r.kind)).size).toBe(RELACOES.length);
+    for (const r of RELACOES) { expect(r.kind).toMatch(/^[a-z-]{1,30}$/); expect(["author", "recipient", "creator"]).not.toContain(r.kind); }
   });
   it("hierarquia: escala não se inverte; natural e construção cabem em qualquer lugar", () => {
     expect(podeConterLocal("Região", "Vila")).toBe(true);

@@ -38,6 +38,7 @@ import type { BlocoTexto } from "../inicio";
 import { useIdentidades, useLinhasCampanha } from "./consulta";
 import { useVinculos, ListaVinculos, NovoVinculoBotao } from "./Vinculos";
 import { ESTABELECIMENTOS, podeConterLocal, RELACOES, VAGAS, opcoesDeRelacao, montarRelacao, PERSONALIZADA, COM_CARGO, type Vaga } from "./relacoes";
+import { OpcoesDeRelacao } from "./OpcoesDeRelacao";
 import type { TabSpec } from "../workspace";
 import {
   validarImagemConhecimento,
@@ -216,11 +217,21 @@ export function EditorConhecimento({
   const [editandoVinculo,setEditandoVinculo]=useState<CodexLink>();
   const [tipoVinculo,setTipoVinculo]=useState('related:a');
   const [cargoVinculo,setCargoVinculo]=useState('');
-  const [customVinculo,setCustomVinculo]=useState({ida:'',volta:''});
-  const abrirVinculo=(l:CodexLink)=>{setEditandoVinculo(l);setTipoVinculo(l.kind==='custom'?'custom':l.kind+':'+(l.outgoing?'a':'b'));setCargoVinculo(cargos[l.id]??l.role??'');setCustomVinculo({ida:l.relation,volta:''});};
+  const [customVinculo,setCustomVinculo]=useState({ida:'',volta:''}),[lendoVinculo,setLendoVinculo]=useState(false),[gravada,setGravada]=useState<{id:string;ida:string;volta:string}>();
+  const abrirVinculo=(l:CodexLink)=>{setEditandoVinculo(l);setTipoVinculo(l.kind==='custom'?'custom':l.kind+':'+(l.outgoing?'a':'b'));setCargoVinculo(cargos[l.id]??l.role??'');
+    const rascunho=adicionados.find(a=>a.linha.id===l.id)?.relation,volta=rascunho?(l.outgoing?rascunho.inverse:rascunho.label):'';
+    setCustomVinculo({ida:l.relation,volta});setGravada(undefined);
+    // o servidor devolve só o lado desta página: o outro é lido no registro vinculado (mesmo vínculo)
+    if(l.kind===PERSONALIZADA&&!rascunho&&dados.api&&active){
+      setLendoVinculo(true);
+      void dados.api.links(active.campaign.id,l.targetId).then(outros=>{const outro=outros.find(x=>x.id===l.id)?.relation??'';setCustomVinculo(c=>c.volta?c:{...c,volta:outro});setGravada({id:l.id,ida:l.relation,volta:outro});},
+        ()=>setGravada(undefined)).finally(()=>setLendoVinculo(false));
+    } else setLendoVinculo(false);
+  };
   const opcoesVinculo=editandoVinculo?opcoesDeRelacao(category,editandoVinculo.category,{atual:fields.type,alvo:dados.rows.find(r=>r.id===editandoVinculo.targetId)?.entry?.fields?.type}):[];
   const salvarVinculo=()=>{const l=editandoVinculo;if(!l)return;
-    if(tipoVinculo===l.kind+':'+(l.outgoing?'a':'b')&& !l.id.startsWith('draft:')){setCargos(x=>({...x,[l.id]:cargoVinculo}));setEditandoVinculo(undefined);return;}
+    const igual=tipoVinculo===PERSONALIZADA?l.kind===PERSONALIZADA&&gravada?.id===l.id&&customVinculo.ida.trim()===gravada.ida&&customVinculo.volta.trim()===gravada.volta:tipoVinculo===l.kind+':'+(l.outgoing?'a':'b');
+    if(igual&& !l.id.startsWith('draft:')){setCargos(x=>({...x,[l.id]:cargoVinculo}));setEditandoVinculo(undefined);return;}
     const novo=montarRelacao(tipoVinculo,idDaPagina,l.targetId,customVinculo,{atual:category,alvo:l.category});if(!novo)return;
     const relation={kind:novo.kind,label:novo.label,inverse:novo.inverse,revealed:l.revealed===true,...(COM_CARGO.includes(novo.kind)&&cargoVinculo.trim()?{role:cargoVinculo.trim()}:{})};
     if(!l.id.startsWith('draft:'))setRemovidos(xs=>[...xs,l.id]);
@@ -508,7 +519,7 @@ export function EditorConhecimento({
             semAbrir
             controles={{ busy, onEditar: abrirVinculo, onRemover: (l) => removerVinculo(l.id, l.title), ...(comCargos && entry ? { onCargo: (l: CodexLink, c: string) => setCargos((x) => ({ ...x, [l.id]: c })) } : {}) }}
           />
-          {editandoVinculo&&<div className="cd-vinculo-embutido cd-form" role="group" aria-label="Editar vínculo"><strong>{editandoVinculo.title}</strong><label>Tipo de relação<select value={tipoVinculo} onChange={e=>setTipoVinculo(e.target.value)}>{!opcoesVinculo.some(o=>o.valor===tipoVinculo)&&tipoVinculo!==PERSONALIZADA&&<option value={tipoVinculo}>{editandoVinculo.relation}</option>}{opcoesVinculo.map(o=><option key={o.valor} value={o.valor}>{o.rotulo}</option>)}<option value={PERSONALIZADA}>Personalizada…</option></select></label>{tipoVinculo===PERSONALIZADA&&<><label>Relação<input value={customVinculo.ida} onChange={e=>setCustomVinculo(c=>({...c,ida:e.target.value}))}/></label><label>Relação inversa<input value={customVinculo.volta} onChange={e=>setCustomVinculo(c=>({...c,volta:e.target.value}))}/></label></>}{comCargos&&COM_CARGO.includes(tipoVinculo.split(':')[0])&&<label>Cargo ou função<input maxLength={80} value={cargoVinculo} onChange={e=>setCargoVinculo(e.target.value)}/></label>}<div className="row"><button type="button" className="btn-primary" onClick={salvarVinculo}>Aplicar</button><button type="button" className="btn-secondary" onClick={()=>setEditandoVinculo(undefined)}>Cancelar</button></div></div>}
+          {editandoVinculo&&<div className="cd-vinculo-embutido cd-form" role="group" aria-label="Editar vínculo"><strong>{editandoVinculo.title}</strong><label>Tipo de relação<select value={tipoVinculo} onChange={e=>setTipoVinculo(e.target.value)}>{!opcoesVinculo.some(o=>o.valor===tipoVinculo)&&tipoVinculo!==PERSONALIZADA&&<option value={tipoVinculo}>{editandoVinculo.relation}</option>}<OpcoesDeRelacao opcoes={opcoesVinculo}/></select></label>{tipoVinculo===PERSONALIZADA&&<><label>Relação<input value={customVinculo.ida} onChange={e=>setCustomVinculo(c=>({...c,ida:e.target.value}))}/></label><label>Relação inversa<input value={customVinculo.volta} onChange={e=>setCustomVinculo(c=>({...c,volta:e.target.value}))}/></label></>}{comCargos&&COM_CARGO.includes(tipoVinculo.split(':')[0])&&<label>Cargo ou função<input maxLength={80} value={cargoVinculo} onChange={e=>setCargoVinculo(e.target.value)}/></label>}<div className="row"><button type="button" className="btn-primary" disabled={lendoVinculo} onClick={salvarVinculo}>Aplicar</button><button type="button" className="btn-secondary" onClick={()=>setEditandoVinculo(undefined)}>Cancelar</button></div></div>}
           {!novaForma && <NovoVinculoBotao id={idDaPagina} categoria={category} embutido vinculos={{...vinculos,links:linksDoRascunho}} onAdicionar={async(source,target,relation,chosen)=>{
             if(chosen.id.startsWith('catalog:')){
               const definitionId=chosen.id.slice('catalog:'.length);
