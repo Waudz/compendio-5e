@@ -1,6 +1,7 @@
 /** Adaptadores de consulta: nenhuma cópia das regras do criador ou do combate. */
 import type { CategoriaDef } from "../../nucleo/tipos";
 import dados from "../../../criador/data/character-2014.json";
+import "../../../criador/dominios-extra";
 import { ORIGENS_2014 } from "../../../criador/origens-2014";
 import { CONDICOES_5E, CONDICOES_TEXTO } from "../../../rules/condicoes-5e";
 import { origemDaHabilidade, type Origem } from "./origens-habilidades";

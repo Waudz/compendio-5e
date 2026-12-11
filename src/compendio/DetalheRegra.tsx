@@ -4,6 +4,7 @@ import { textoEditorial } from "../catalogue/editorial";
 import type { ConsultaRegra } from "../catalogue/sistemas/dnd5e-2014/categorias-consulta";
 import { humanizar, rotuloAtributo, rotuloPericia, rotuloTamanho } from "../catalogue/sistemas/dnd5e-2014/rotulos";
 import dados from "../criador/data/character-2014.json";
+import "../criador/dominios-extra";
 import { nomeDoItemInicial, origemIncluiFerramenta, rotuloDaAlternativa } from "../criador/equipamentoInicial";
 import { origem2014, ROTULO_CATEGORIA, ROTULO_VEICULO } from "../criador/origens-2014";
 import { bonusDeProficiencia } from "../criador/multiclasse-2014";

@@ -205,7 +205,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
         <div className="ficha-barra" role="meter" aria-label="Carga" aria-valuemin={0} aria-valuemax={capacidade} aria-valuenow={Math.min(peso, capacidade)}><span style={{ width: `${Math.min(100, capacidade ? (peso / capacidade) * 100 : 0)}%` }} className={peso > capacidade ? "excesso" : ""}/></div>
         {peso > capacidade && <p role="note" className="notice err">Carga acima da capacidade.</p>}
         {stats.ambiguousArmor && <p role="note" className="notice err">Há mais de uma armadura equipada; revise o equipamento.</p>}
-        {stats.armorWithoutProficiency && <p role="note" className="notice err">Há armadura equipada sem proficiência.</p>}
+        {stats.armorWithoutProficiency && <p role="note" className="notice err">Armadura equipada sem proficiência: desvantagem em testes, salvaguardas e ataques com Força ou Destreza, e não dá para conjurar magias.</p>}
       </div>
       {comSintonia.length > 0 && <details className="ficha-recolhivel ficha-sintonia">
         <summary><Link2 size={14} aria-hidden="true"/> <span>Sintonização</span> <span className="ficha-sintonia-contador"><span aria-hidden="true">{Array.from({ length: LIMITE_SINTONIA }, (_, i) => <span key={i} className={"ficha-ponto" + (i < sintonizados.length ? " cheio" : "")}/>)}</span> {sintonizados.length}/{LIMITE_SINTONIA}</span> <ChevronDown size={14} aria-hidden="true"/></summary>

@@ -1,6 +1,7 @@
 /** Regras de personagem versionadas; não publica nem altera o catálogo geral. */
 import { textoEditorial } from '../catalogue/editorial';
 import { TRACOS_EXTRA } from './racas-extra';
+import { DOMINIOS_EXTRA } from './dominios-extra';
 import snapshot from './data/character-2014.json';
 import { IDS_DE_TALENTO, TALENTOS_2014 } from './talentos-2014';
 import { ataqueDesarmado, valoresDeClasse, type ValorDeClasse } from './valoresDeClasse';
@@ -209,6 +210,7 @@ export const nomes2014: Record<string, string> = {
   berserker: 'Berserker',
   lore: 'Conhecimento',
   life: 'Vida',
+  ...Object.fromEntries(DOMINIOS_EXTRA.map((d) => [d.id, d.nome])),
   land: 'Terra',
   champion: 'Campeão',
   'open-hand': 'Mão Espalmada',
@@ -479,9 +481,9 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
       e.from?.[0]?.startsWith('skill:') ? 'skill' : 'proficiency',
       (e.from ?? []).map((x) => x.replace(/^skill:/, '')),
     );
-  const sub = data.subclasses.find((s) => s.parent === c.id);
-  if (sub && d.level >= sub.data.levels[0].level)
-    add('subclass', 'Subclasse', 1, 'feature', [shortId(sub.id)]);
+  const subs = data.subclasses.filter((s) => s.parent === c.id);
+  if (subs.length && d.level >= subs[0].data.levels[0].level)
+    add('subclass', 'Subclasse', 1, 'feature', subs.map((s) => shortId(s.id)));
   for (const a of coreClassAsiAdvancements(shortId(c.id) as CoreClass))
     if (a.level <= d.level)
       for (const ch of a.choices ?? [])
@@ -906,6 +908,8 @@ function recursosDaClasse(d: CharacterDraft): Grant[] {
             : 1,
         source: c.id,
       });
+  if (features.some((f) => shortId(f.id) === 'wrath-of-the-storm'))
+    raceGrants.push({ type: 'resource', resource: 'wrath-of-the-storm', uses: Math.max(1, modifier(effectiveAbilities2014(d).wis)), source: c.id });
   const specific = c.data.levels[d.level - 1].classSpecific ?? {};
   for (const key of [
     'rageCount',
@@ -1816,6 +1820,7 @@ export function resourceLabel2014(id: string) {
     'lay-on-hands': 'Cura pelas Mãos',
     'divine-sense': 'Sentido Divino',
     'channel-divinity': 'Canalizar Divindade',
+    'wrath-of-the-storm': 'Ira da Tempestade',
     'bardic-inspiration': 'Inspiração de Bardo',
     'wild-shape': 'Forma Selvagem',
     'breath-weapon': 'Arma de Sopro',

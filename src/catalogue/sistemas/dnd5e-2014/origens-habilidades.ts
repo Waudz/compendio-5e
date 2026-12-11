@@ -1,5 +1,6 @@
 /** De onde vem cada habilidade: lido dos próprios níveis de classes e subclasses; as opções escolhidas (invocações, metamágica etc.) pelo identificador. */
 import dados from "../../../criador/data/character-2014.json";
+import "../../../criador/dominios-extra";
 import { label2014 } from "../../../criador/regras-2014";
 
 export type Origem = { fontes: { rotulo: string; niveis: number[] }[]; texto: string; classes: string[]; niveis: number[] };

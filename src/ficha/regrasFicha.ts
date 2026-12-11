@@ -121,7 +121,7 @@ export function resumoDe(descricao: string): string {
 const RECURSO_DE: [recurso: string, caracteristica: RegExp][] = [
   ["rageCount", /^rage$/], ["kiPoints", /^ki$/], ["actionSurges", /^action-surge/], ["indomitableUses", /^indomitable-\d/], ["sorceryPoints", /^font-of-magic$/],
   ["second-wind", /^second-wind$/], ["lay-on-hands", /^lay-on-hands$/], ["divine-sense", /^divine-sense$/], ["channel-divinity", /^channel-divinity/], ["channelDivinityCharges", /^channel-divinity/],
-  ["bardic-inspiration", /^bardic-inspiration/], ["wild-shape", /^wild-shape/], ["arcane-recovery", /^arcane-recovery$/], ["divine-intervention", /^divine-intervention$/], ["cleansing-touch", /^cleansing-touch$/], ["stroke-of-luck", /^stroke-of-luck$/], ["breath-weapon", /^breath-weapon$/], ["infernal-rebuke", /^infernal-legacy$/], ["infernal-darkness", /^infernal-legacy$/], ["drow-faerie-fire", /^drow-magic$/], ["drow-darkness", /^drow-magic$/], ["fairy-faerie-fire", /^fairy-magic$/], ["fairy-enlarge", /^fairy-magic$/], ["relentless-endurance", /^relentless-endurance$/],
+  ["bardic-inspiration", /^bardic-inspiration/], ["wild-shape", /^wild-shape/], ["arcane-recovery", /^arcane-recovery$/], ["divine-intervention", /^divine-intervention$/], ["wrath-of-the-storm", /^wrath-of-the-storm$/], ["cleansing-touch", /^cleansing-touch$/], ["stroke-of-luck", /^stroke-of-luck$/], ["breath-weapon", /^breath-weapon$/], ["infernal-rebuke", /^infernal-legacy$/], ["infernal-darkness", /^infernal-legacy$/], ["drow-faerie-fire", /^drow-magic$/], ["drow-darkness", /^drow-magic$/], ["fairy-faerie-fire", /^fairy-magic$/], ["fairy-enlarge", /^fairy-magic$/], ["relentless-endurance", /^relentless-endurance$/],
 ];
 const SOPRO: Record<string, [tipo: string, salvaguarda: Ability, area: string]> = {
   black: ["ácido", "dex", "linha de 1,5 m por 9 m"], blue: ["elétrico", "dex", "linha de 1,5 m por 9 m"], brass: ["fogo", "dex", "linha de 1,5 m por 9 m"], bronze: ["elétrico", "dex", "linha de 1,5 m por 9 m"], copper: ["ácido", "dex", "linha de 1,5 m por 9 m"],
@@ -142,6 +142,9 @@ export function valoresDe(id: string, draft: CharacterDraft, sheet: CharacterShe
   if (id === "channel-divinity-sacred-weapon") return [`+${Math.max(1, mod("cha"))} nas jogadas de ataque da arma escolhida`, "Duração: 1 minuto"];
   if (id === "channel-divinity-turn-the-unholy") return [`Salvaguarda de Sabedoria · CD ${8 + p + mod("cha")}`];
   if (id === "channel-divinity-turn-undead") return [`Salvaguarda de Sabedoria · CD ${8 + p + mod("wis")}`];
+  if (id === "wrath-of-the-storm") return [`2d8 elétrico ou trovejante · Destreza CD ${8 + p + mod("wis")}`, "Reação"];
+  if (id === "channel-divinity-destructive-wrath") return ["Dano elétrico ou trovejante máximo"];
+  if (id === "divine-strike-tempest") return [`+${n >= 14 ? 2 : 1}d8 trovejante, uma vez por turno`];
   if (id === "breath-weapon") {
     const s = SOPRO[selected2014(draft, "dragon-ancestry")[0] ?? ""]; if (!s) return [];
     return [`${porNivel(n, [[1, 2], [6, 3], [11, 4], [16, 5]])}d6 de dano de ${s[0]}`, `Teste de resistência de ${rotuloAtributo(s[1])} · CD ${8 + p + mod("con")}`, s[2]];

@@ -1,5 +1,6 @@
 /** Pacote editorial: o que vai para a produção de textos e como o que volta é conferido. Só lógica; arquivos ficam no script. */
 import dados from '../../criador/data/character-2014.json';
+import '../../criador/dominios-extra';
 import monstros from '../sistemas/dnd5e-2014/data/monstros.json';
 import magias from '../sistemas/dnd5e-2014/data/magias.json';
 import { carregarNarrativas } from '../sistemas/dnd5e-2014/narrativas';

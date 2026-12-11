@@ -2,13 +2,14 @@
 import type { CategoriaDef } from '../../nucleo/tipos';
 import { textoEditorial } from '../../editorial';
 import dados from '../../../criador/data/character-2014.json';
+import '../../../criador/dominios-extra';
 
 type Classe = (typeof dados.classes)[number];
 type Subclasse = (typeof dados.subclasses)[number];
 type Raca = (typeof dados.races)[number];
 const nomes: Record<string,string> = {
  barbarian:'Bárbaro',bard:'Bardo',cleric:'Clérigo',druid:'Druida',fighter:'Guerreiro',monk:'Monge',paladin:'Paladino',ranger:'Patrulheiro',rogue:'Ladino',sorcerer:'Feiticeiro',warlock:'Bruxo',wizard:'Mago',
- berserker:'Berserker',lore:'Colégio do Conhecimento',life:'Domínio da Vida',land:'Círculo da Terra',champion:'Campeão','open-hand':'Caminho da Mão Aberta',devotion:'Juramento de Devoção',hunter:'Caçador',thief:'Ladrão',draconic:'Linhagem Dracônica',fiend:'O Corruptor',evocation:'Escola de Evocação',
+ berserker:'Berserker',lore:'Colégio do Conhecimento',life:'Domínio da Vida',tempest:'Domínio da Tempestade',land:'Círculo da Terra',champion:'Campeão','open-hand':'Caminho da Mão Aberta',devotion:'Juramento de Devoção',hunter:'Caçador',thief:'Ladrão',draconic:'Linhagem Dracônica',fiend:'O Corruptor',evocation:'Escola de Evocação',
  dwarf:'Anão',elf:'Elfo',halfling:'Halfling',human:'Humano',dragonborn:'Draconato',gnome:'Gnomo','half-elf':'Meio-elfo','half-orc':'Meio-orc',tiefling:'Tiefling'
 };
 const slug = (id:string) => id.split('/').pop() ?? id;
