@@ -11,7 +11,8 @@
 /* lista no celular: o nome e a mecânica ficam com a maior parte da linha; ação, quantidade e reticências ocupam o mínimo confortável */
 @media (max-width: 480px) {
   .ficha-itens.lista .item-cartao { padding-left: 52px; column-gap: 4px; }
-  .ficha-itens.lista .item-imagem { left: 5px; width: 40px; height: 40px; }
+  .ficha-itens.lista .item-figura { left: 5px; }
+  .ficha-itens.lista .item-imagem { width: 40px; height: 40px; }
   .ficha.ficha-jogo .ficha-itens.lista .item-rodape, .ficha-itens.lista .item-rodape { gap: 2px; }
   .ficha-itens.lista .item-rodape .qtd-controle button { width: 24px; }
   .ficha-itens.lista .item-rodape .qtd-controle input { width: 22px; }

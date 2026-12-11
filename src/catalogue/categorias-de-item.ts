@@ -7,13 +7,21 @@ export const NOME_DA_CATEGORIA: Readonly<Record<string, string>> = {
   pacote: 'Equipamentos', magico: 'Equipamentos', 'montaria-veiculo': 'Montarias e veículos',
 };
 export const nomeDaCategoria = (c: string): string => NOME_DA_CATEGORIA[c] ?? 'Diversos';
+type Classificavel = { categoria: string; arma?: unknown; armadura?: unknown; id?: string; naoIdentificado?: { baseId?: string; bases?: readonly string[] } };
+let categoriaDaBase: (id: string) => string | undefined = () => undefined;
+/** O catálogo informa a categoria da base mundana (adaga, cota de malha...) sem criar dependência circular. */
+export const definirBuscaDeBase = (f: (id: string) => string | undefined) => { categoriaDaBase = f; };
 /** Itens maravilhosos que são arma ou armadura entram na categoria do que são. */
-export const categoriaDeExibicao = (i: { categoria: string; arma?: unknown; armadura?: unknown; id?: string }): string =>
-  i.categoria !== 'magico' ? i.categoria : i.arma || /^weapon-[123]$/.test(i.id ?? '') ? 'arma' : i.armadura || /^(armor|shield)-[123]$/.test(i.id ?? '') ? 'armadura' : 'equipamento';
+export const categoriaDeExibicao = (i: Classificavel): string => {
+  if (i.categoria !== 'magico') return i.categoria;
+  const base = i.naoIdentificado?.baseId ?? i.naoIdentificado?.bases?.[0], c = base ? categoriaDaBase(base) : undefined;
+  if (i.arma || c === 'arma' || /^weapon-[123]$/.test(i.id ?? '')) return 'arma';
+  return i.armadura || c === 'armadura' || c === 'escudo' || /^(armor|shield)-[123]$/.test(i.id ?? '') ? 'armadura' : 'equipamento';
+};
 /** As doze categorias que a mesa vê, na ordem dos filtros (montarias só vêm do catálogo). */
 export const CATEGORIAS_DA_MESA = ['arma', 'armadura', 'equipamento', 'ferramenta', 'pocao', 'pergaminho', 'alimento', 'tesouro', 'mercadoria', 'material-criatura', 'missao', 'outro', 'montaria-veiculo'] as const;
 /** Variações (escudo, munição, foco, kit, pacote e item maravilhoso) entram na categoria que a mesa vê. */
-export const categoriaDaMesa = (i: { categoria: string; arma?: unknown; armadura?: unknown; id?: string }): string => {
+export const categoriaDaMesa = (i: Classificavel): string => {
   const c = categoriaDeExibicao(i);
   return c === 'escudo' ? 'armadura' : ['municao', 'foco', 'kit', 'pacote'].includes(c) ? 'equipamento' : c;
 };

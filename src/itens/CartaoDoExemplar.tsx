@@ -1,10 +1,11 @@
 /** Cartão de um exemplar, o mesmo na lista e na grade, no inventário do personagem e no do NPC. */
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
+import './itens.css';
 import { MenuDeAcoes, type AcaoDeMenu } from '../ui/MenuDeAcoes';
 import { srdItem, raridadeRotulo } from '../catalogue/srd-2014-items';
 import { rotuloDoTipo } from '../compendio/tiposDescoberta';
 import { bonusMagico, ehItemMagico } from './identificacao';
-import { efeitoDoExemplar, empilha, kg, naoIdentificado, pesoDoExemplar, textoDoValor, valorDoExemplar, type ItemDoInventario } from './exemplar';
+import { efeitoDoExemplar, empilha, kg, naoIdentificado, raridadeVisivel, pesoDoExemplar, textoDoValor, valorDoExemplar, type ItemDoInventario } from './exemplar';
 import { ControleDeQuantidade } from '../ui/ControleDeQuantidade';
 import { dadosDaArma } from '../ficha/regrasFicha';
 import { exigeSintonia, idDasRegras } from '../catalogue/srd-2014-items';
@@ -26,7 +27,7 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   const detalhes = [!oculto && def && ehItemMagico(item.itemId) ? capitalizar(raridadeRotulo(def.raridade)) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null, valor ? `${textoDoValor(valor)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ');
   // quantidade à direita, antes das reticências: alinhada em todos os cartões, com a ação (Usar, Equipar) à esquerda dela
   const comControle = !!quantidade && !selecao && empilha(item);
-  return <LinhaDeInventario nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped}
+  return <LinhaDeInventario nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item.itemId)} contagem={item.quantity}
     selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}{comControle && <ControleDeQuantidade valor={item.quantity} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/>}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
         {efeito && <p className="item-efeito" title={duasMaos ? `${duasMaos} com duas mãos` : undefined}>{duasMaos ? comDuasMaos(efeito, duasMaos) : efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}</p>}
@@ -39,22 +40,26 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   </LinhaDeInventario>;
 }
 
-export function LinhaDeInventario({ nome, imagem, onAbrir, equipamento, novo, selecao, acoes = [], controles, children }: {
-  nome: string; imagem: ReactNode; onAbrir?: () => void; equipamento?: boolean;
+/** A estrutura visual única de um item. Inventários, comércio, tesouros, catálogo e seletores usam esta mesma linha ou cartão. */
+export function LinhaDeInventario({ nome, imagem, onAbrir, equipamento, novo, selecao, acoes = [], controles, children, raridade, contagem, rotuloAbrir, semRotulo, classeAbrir, eventos, className }: {
+  nome: ReactNode; imagem: ReactNode; onAbrir?: (e: MouseEvent) => void; equipamento?: boolean;
   novo?: "recente" | "sim"; selecao?: { marcado: boolean; onAlternar: () => void }; acoes?: AcaoDeMenu[];
-  controles?: ReactNode; children: ReactNode;
+  controles?: ReactNode; children?: ReactNode; /** Colore só o nome. */ raridade?: string; /** Aparece sobre a imagem na grade. */ contagem?: number;
+  rotuloAbrir?: string; /** O nome acessível é o texto visível. */ semRotulo?: boolean; classeAbrir?: string; className?: string;
+  eventos?: { onAuxClick?: (e: MouseEvent) => void; onContextMenu?: (e: MouseEvent) => void; onMouseDown?: (e: MouseEvent) => void };
 }) {
-  const identidade = <>{imagem}<span className="item-nome">{nome}</span></>;
-  return <li className={'item-cartao' + (equipamento ? ' equipado' : '') + (selecao ? ' com-selecao' : '') + (selecao?.marcado ? ' selecionado' : '')}
-    data-novo={novo} aria-label={nome} onClickCapture={alternarPeloCartao(selecao?.onAlternar)}>
+  const texto = typeof nome === "string" ? nome : rotuloAbrir ?? "item";
+  const identidade = <><span className="item-figura">{imagem}{contagem != null && contagem > 1 && <span className="item-qtd-selo" aria-hidden="true">×{contagem}</span>}</span><span className="item-nome">{nome}</span></>;
+  return <li className={['item-cartao', equipamento && 'equipado', selecao && 'com-selecao', selecao?.marcado && 'selecionado', className].filter(Boolean).join(' ')}
+    data-novo={novo} data-raridade={raridade} aria-label={semRotulo ? undefined : texto} onClickCapture={alternarPeloCartao(selecao?.onAlternar)}>
     {novo && <span className="selo-novo">Novo</span>}
-    {selecao && <MarcaDeSelecao marcado={selecao.marcado} onAlternar={selecao.onAlternar} rotulo={`Selecionar ${nome}`}/>}
-    {onAbrir ? <button type="button" className="item-abrir" aria-label={`Detalhes de ${nome}`} onClick={onAbrir}>{identidade}</button>
+    {selecao && <MarcaDeSelecao marcado={selecao.marcado} onAlternar={selecao.onAlternar} rotulo={`Selecionar ${texto}`}/>}
+    {onAbrir ? <button type="button" className={'item-abrir' + (classeAbrir ? ' ' + classeAbrir : '')} aria-label={semRotulo ? undefined : rotuloAbrir ?? `Detalhes de ${texto}`} onClick={onAbrir} {...eventos}>{identidade}</button>
       : <div className="item-abrir">{identidade}</div>}
     <div className="item-dados" onClick={onAbrir}>{children}</div>
     <div className="item-rodape">
       {controles}
-      {acoes.length > 0 && <span className="item-menu"><MenuDeAcoes titulo={nome} rotulo={`Ações de ${nome}`} acoes={acoes}/></span>}
+      {acoes.length > 0 && <span className="item-menu"><MenuDeAcoes titulo={texto} rotulo={`Ações de ${texto}`} acoes={acoes}/></span>}
     </div>
   </li>;
 }

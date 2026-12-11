@@ -31,6 +31,11 @@ export function valorDoExemplar(i: { itemId: string; proprio?: DadosProprios }):
 }
 const COBRE = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 } as const;
 export const textoDoValor = (v: { v: number; u: string }, vezes = 1) => `${(Math.round(v.v * vezes * 100) / 100).toLocaleString("pt-BR")} ${MOEDAS.find(m => m.chave === v.u)?.sigla ?? v.u}`;
+/** Raridade que pode colorir o nome: nada para item mundano ou ainda não identificado. */
+export const raridadeVisivel = (itemId: string): string | undefined => {
+  const r = srdItem(itemId)?.raridade;
+  return r && r !== "mundano" && !itemDaCampanha(itemId)?.mascara ? r : undefined;
+};
 export const naoIdentificado = (i: { itemId: string }) => !!itemDaCampanha(i.itemId)?.mascara;
 
 /** Dano ou CA: o número que importa na mesa. */

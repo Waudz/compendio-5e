@@ -65,7 +65,7 @@
 .ficha-itens.lista .item-cartao.com-selecao .sel-circulo { top: 50%; left: 7px; transform: translateY(-50%); }
 .item-cartao.com-selecao { cursor: pointer; }
 .item-cartao > input[type=checkbox].sel-circulo { position: absolute; top: 7px; left: 7px; z-index: 2; }
-.ficha-itens.lista .item-cartao.com-selecao .item-imagem { left: 30px; }
+.ficha-itens.lista .item-cartao.com-selecao .item-figura { left: 30px; }
 
 /* distribuição de loot */
 .dist-destino { min-width: 0; }
@@ -110,6 +110,3 @@
   .selecao-inventario { display: flex; flex-direction: column; gap: .6rem; }
   .selecao-inventario-painel:has(.itens-selecionados) { order: -1; max-height: 38vh; overflow: auto; }
 }
-/* recém-recebido: um selo no canto, sem aumentar o cartão */
-.item-cartao { position: relative; }
-.selo-novo { position: absolute; top: 0; right: 0; z-index: 2; padding: 0 6px; font-size: 10px; line-height: 14px; font-weight: 600; color: var(--on-accent); background: var(--accent); border-radius: 0 6px 0 6px; pointer-events: none; }

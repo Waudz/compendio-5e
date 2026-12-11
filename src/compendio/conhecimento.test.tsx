@@ -748,7 +748,7 @@ describe("Compêndio unificado", () => {
     fireEvent.click(within(screen.getByRole('group', { name: 'Áreas do Compêndio' })).getByRole('button', { name: 'Regras' }));
     fireEvent.click(portal("Itens"));
     fireEvent.change(screen.getByLabelText("Pesquisar no Compêndio"), { target: { value: "chave" } });
-    expect(await screen.findByRole("button", { name: /^Chave revelada / })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^Chave revelada$/ })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Chave apenas possuida/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Chave estranha/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Criar item" })).toBeNull();
@@ -760,7 +760,7 @@ describe("Compêndio unificado", () => {
     fireEvent.click(within(screen.getByRole('group', { name: 'Áreas do Compêndio' })).getByRole('button', { name: 'Regras' }));
     fireEvent.click(portal("Itens"));
     fireEvent.change(screen.getByLabelText("Pesquisar no Compêndio"), { target: { value: "espada longa" } });
-    fireEvent.click((await screen.findAllByRole("button", { name: /^Espada longa / }))[0]);
+    fireEvent.click((await screen.findAllByRole("button", { name: /^Espada longa$/ }))[0]);
     fireEvent.click(await screen.findByRole("button", { name: "Entregar a um personagem" }));
     const janela = screen.getByRole("dialog", { name: /^Entregar / });
     await within(janela).findByRole("option", { name: "Lyra" });

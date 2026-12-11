@@ -107,7 +107,7 @@ describe('itens na mesma interface genérica', () => {
     expect(itens.itens).toHaveLength(710); expect(q({ texto: 'espada longa' })[0].id).toBe('longsword'); expect(q({ texto: 'longsword' })[0].id).toBe('longsword');
   });
   it('filtros próprios de itens: categoria, raridade, tipo de arma, propriedade, armadura e sintonia', () => {
-    expect(q({ filtros: { categoria: 'armadura' } })).toHaveLength(19); expect(q({ filtros: { raridade: 'legendary' } })).toHaveLength(42);
+    expect(q({ filtros: { categoria: 'armadura' } })).toHaveLength(43); expect(q({ filtros: { raridade: 'legendary' } })).toHaveLength(42);
     expect(q({ filtros: { 'arma-tipo': 'martial-melee' } }).map(i => i.id)).toContain('longsword'); expect(q({ filtros: { 'arma-propriedade': 'finesse' } }).map(i => i.id)).toContain('rapier');
     expect(q({ filtros: { 'armadura-tipo': 'heavy' } }).map(i => i.id)).toContain('plate-armor'); expect(q({ filtros: { sintonia: true } }).every(i => i.sintonia)).toBe(true);
   });

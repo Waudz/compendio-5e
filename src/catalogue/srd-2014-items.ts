@@ -11,7 +11,7 @@ import { parseItemCatalogueFile, type ItemCatalogueFile, type SrdItem } from './
 import type { ContentRef } from '../rules/content-registry';
 import { validateRulesCatalogue, type RulesCatalogue } from '../rules/rules-catalogue';
 
-import { categoriaDeExibicao, nomeDaCategoria } from './categorias-de-item';
+import { categoriaDeExibicao, definirBuscaDeBase, nomeDaCategoria } from './categorias-de-item';
 export const SRD_2014_SOURCE_ID = 'srd-2014';
 
 const rotuloRaridade: Record<SrdItem['raridade'], string> = {
@@ -139,6 +139,7 @@ export function itemParaRegras(e: { itemId: string; baseItemId?: string; sintoni
   const bonus = e.sintonia && !e.attuned ? 0 : Number(/^(?:weapon|armor|shield|ammunition)-([123])$/.exec(proprio.id)?.[1] ?? 0);
   return { ...d, nome: bonus ? `${d.nome} +${bonus}` : proprio.nome, ...(bonus ? { bonusMagico: bonus } : {}) };
 }
+definirBuscaDeBase(id => srdItemPadrao(id)?.categoria);
 /** Somente o catálogo global, sem as definições da campanha. */
 export function srdItemPadrao(id: string): SrdItem | undefined {
   srdItemsCatalogue();
