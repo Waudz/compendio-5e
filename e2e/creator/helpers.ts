@@ -34,7 +34,7 @@ export async function startCreator(page: Page) {
 /** Escolhe uma opção, reabrindo a lista quando a etapa já mostra só o resumo. */
 export async function escolher(page: Page, grupo: 'Raça' | 'Classe' | 'Origem', nome: RegExp) {
   const alterar = page.getByRole('button', { name: 'Alterar ' + grupo.toLocaleLowerCase('pt-BR'), exact: true });
-  const lista = page.getByRole('radiogroup', { name: grupo });
+  const lista = page.getByRole('radiogroup', { name: grupo, exact: true });
   await expect(alterar.or(lista)).toBeVisible();
   if (await alterar.isVisible()) await alterar.click();
   const alvo = lista.getByRole('radio', { name: nome });
@@ -104,7 +104,8 @@ export async function acaoDoItem(page: Page, item: string, acao: string) {
   await page.getByRole('menuitem', { name: acao, exact: true }).click();
 }
 export async function leaveCreator(page: Page) {
-  if (isMobile(page)) await page.getByRole('button', { name: 'Voltar', exact: true }).click();
+  // no celular o Voltar do topo recua uma etapa: sai-se pela barra inferior
+  if (isMobile(page)) await page.getByRole('navigation', { name: 'Navegação mobile' }).getByRole('button', { name: 'Início', exact: true }).click();
   else {
     // Menu público da aba; o título continua Novo personagem até salvar.
     const tab = page.getByRole('tab').filter({ hasText: 'Novo personagem' });
@@ -134,7 +135,7 @@ export async function expectSingleScroll(page: Page) {
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.workspace *, .mobile-screen, .mobile-screen *')].filter(e => {
     if (!e.getClientRects().length || e.matches('textarea, .flexlayout__tabset_tabbar_inner')) return false;
     return /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1;
-  }).filter(e => !e.matches('.content, .mobile-screen')).map(e => String(e.className))), { message: 'Sem rolagens verticais aninhadas' }).toEqual([]);
+  }).filter(e => !e.matches('.content, .mobile-screen, .etapas-conteudo' /* o criador rola as etapas por dentro, com Anterior e Próxima fixos */)).map(e => String(e.className))), { message: 'Sem rolagens verticais aninhadas' }).toEqual([]);
 }
 export async function evidence(page: Page, info: TestInfo, name: string) {
   await info.attach(name, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });

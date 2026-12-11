@@ -12,7 +12,7 @@ test('Ficha → gerenciar personagens → criador por etapas: atributos, escolha
   const pendentes = page.getByRole('region', { name: 'Escolhas pendentes' });
   await expect(pendentes).toContainText('Escolha o equipamento inicial.');
   await pendentes.getByRole('button', { name: 'Ir para Raça', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Alterar raça', exact: true })).toBeVisible();
+  await expect(page.getByRole('radiogroup', { name: 'Raça', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(page.getByText(/Rascunho incompleto salvo/)).toBeVisible();
   await expect(etapasNav(page)).toBeVisible();
@@ -36,19 +36,19 @@ test('inventário da ficha: adicionar, alterar quantidade, consultar detalhes, u
   await page.getByRole('button', { name: 'Adicionar item', exact: true }).click();
   await page.getByRole('searchbox', { name: 'Adicionar item do catálogo' }).fill('adaga');
   await page.getByRole('button', { name: 'Adicionar Adaga', exact: true }).click();
-  await page.getByRole('button', { name: 'Fechar adição' }).click();
+  await page.getByRole('button', { name: /^Adicionar \(\d+\)$/ }).click();
   const linha = page.getByRole('listitem', { name: 'Adaga', exact: true });
-  await expect(linha).toContainText('×1');
+  await expect(linha.getByRole('spinbutton', { name: 'Quantidade: Adaga' })).toHaveValue('1');
   await acaoDoItem(page, 'Adaga', 'Alterar quantidade');
   await page.getByRole('dialog').getByRole('spinbutton', { name: 'Quantidade' }).fill('3');
   await page.getByRole('button', { name: 'Salvar quantidade' }).click();
-  await expect(linha).toContainText('×3');
+  await expect(linha.getByRole('spinbutton', { name: 'Quantidade: Adaga' })).toHaveValue('3');
   // grade: imagens quadradas, cartões da mesma largura e rodapés alinhados na linha
   await page.getByRole('button', { name: 'Ver em grade', exact: true }).click();
   const medidas = await page.locator('.ficha-itens.grade .item-cartao').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(), i = e.querySelector('.item-imagem')!.getBoundingClientRect(), p = e.querySelector('.item-rodape')!.getBoundingClientRect(); return { w: Math.round(r.width), topo: Math.round(r.top), iw: i.width, ih: i.height, rodape: Math.round(p.bottom) }; }));
   expect(medidas.length).toBeGreaterThan(3);
   for (const m of medidas) {
-    expect(Math.abs(m.iw - m.ih)).toBeLessThanOrEqual(1); expect(Math.abs(m.w - medidas[0].w)).toBeLessThanOrEqual(1);
+    expect(Math.abs(m.iw - m.ih * 4 / 3)).toBeLessThanOrEqual(2); expect(Math.abs(m.w - medidas[0].w)).toBeLessThanOrEqual(1);
     for (const outro of medidas.filter(x => x.topo === m.topo)) expect(Math.abs(outro.rodape - m.rodape)).toBeLessThanOrEqual(1);
   }
   await expectNoHorizontalOverflow(page); await evidence(page, info, 'inventario-grade');
@@ -56,7 +56,7 @@ test('inventário da ficha: adicionar, alterar quantidade, consultar detalhes, u
   // O consumo é exercitado com um consumível mundano.
   await page.getByRole('searchbox', { name: 'Adicionar item do catálogo' }).fill('antitoxina');
   await page.getByRole('button', { name: /^Adicionar Antitoxina/i }).click();
-  await page.getByRole('button', { name: 'Fechar adição' }).click();
+  await page.getByRole('button', { name: /^Adicionar \(\d+\)$/ }).click();
   const pocao = (await page.getByRole('listitem', { name: /^antitoxina/i }).getAttribute('aria-label'))!;
   await acaoDoItem(page, pocao, 'Usar');
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar consumo' }).click();
@@ -150,7 +150,7 @@ test('teclado: identidade em ordem e etapas ativadas sem mouse', async ({ page }
   if (await etapasNav(page).getByRole('combobox').isHidden()) {
     await keyboardActivate(page, etapasNav(page).getByRole('button', { name: /^Raça/ }));
     await keyboardActivate(page, page.getByRole('radio', { name: /^Humano(?! Variante)/ }));
-    await expect(page.getByRole('button', { name: 'Alterar raça', exact: true })).toBeFocused();
+    await expect(page.getByRole('radio', { name: 'Humano', exact: true })).toBeFocused();
   } else {
     await etapasNav(page).getByRole('combobox').focus(); await expect(etapasNav(page).getByRole('combobox')).toBeFocused();
   }

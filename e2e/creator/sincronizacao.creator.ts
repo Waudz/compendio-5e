@@ -75,7 +75,8 @@ test('ficha e iniciativa são o mesmo estado: dano, cura, temporários e condiç
   const busca = mestre.getByLabel('Buscar combatentes');
   await mestre.getByRole('group', { name: 'Fontes de combatentes' }).getByRole('button', { name: 'Personagens' }).click();
   await busca.focus();
-  await mestre.getByRole('button', { name: 'Adicionar Lydia Sync (personagem)' }).click();
+  await mestre.getByRole('checkbox', { name: 'Selecionar Lydia Sync (personagem)' }).check();
+  await mestre.getByRole('button', { name: 'Adicionar 1 ao combate' }).click();
   const pvMestre = mestre.getByLabel('PV de Lydia Sync', { exact: true });
   await expect(pvMestre).toHaveText('PV 12/12');
   await expect(mestre.getByRole('button', { name: 'Definir PV temporários de Lydia Sync' })).toBeVisible();
@@ -139,14 +140,14 @@ test('poção e transferência: curam, baixam a quantidade, vão para o outro pe
   await page.getByRole('dialog').getByRole('spinbutton').fill('3');
   await page.getByRole('dialog').getByRole('button', { name: /^Curar Lydia Sync em 5 PV/ }).dblclick();
   await expect(page.getByTestId('ficha-pv')).toHaveText('8 / 12');
-  await expect(page.getByRole('listitem', { name: pocao, exact: true })).toContainText('×1');
+  await expect(page.getByRole('listitem', { name: pocao, exact: true }).getByRole('spinbutton')).toHaveValue('1');
   await acaoDoItem(page, 'Flecha', 'Transferir');
   const janela = page.getByRole('dialog', { name: 'Transferir itens' });
   await janela.getByRole('combobox', { name: /Destinatário/ }).selectOption({ label: 'Toran Sync' });
   await janela.getByRole('spinbutton', { name: /Quantidade de/ }).fill('5');
   await evidence(page, info, 'transferir');
   await janela.getByRole('button', { name: 'Confirmar transferência' }).click();
-  await expect(page.getByRole('listitem', { name: 'Flecha', exact: true })).toContainText('×15');
+  await expect(page.getByRole('listitem', { name: 'Flecha', exact: true }).getByRole('spinbutton')).toHaveValue('15');
   await page.getByText(/Histórico de movimentações/).click();
   await expect(page.getByRole('region', { name: 'Histórico de movimentações' })).toContainText('Enviou 5× Flecha para Toran Sync');
   const destino = await page.evaluate(() => JSON.parse(localStorage.getItem('demo:fichas:v1')!).fichas[1].draft.inventory as { itemId: string; quantity: number }[]);
@@ -164,7 +165,8 @@ test('exaustão na Iniciativa é a da ficha: grava nos dois lados, reduz o PV m�
   await abrirBusca(mestre);
   await mestre.getByRole('group', { name: 'Fontes de combatentes' }).getByRole('button', { name: 'Personagens' }).click();
   await mestre.getByLabel('Buscar combatentes').focus();
-  await mestre.getByRole('button', { name: 'Adicionar Lydia Sync (personagem)' }).click();
+  await mestre.getByRole('checkbox', { name: 'Selecionar Lydia Sync (personagem)' }).check();
+  await mestre.getByRole('button', { name: 'Adicionar 1 ao combate' }).click();
   await expect(mestre.getByLabel('PV de Lydia Sync', { exact: true })).toHaveText('PV 12/12');
   await mestre.getByRole('button', { name: 'Exaustão de Lydia Sync: nível 0' }).click();
   for (let nivel = 1; nivel <= 4; nivel++) {

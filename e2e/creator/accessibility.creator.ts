@@ -43,10 +43,9 @@ test('responsividade: controles cabem no painel e o Compêndio alterna lista/gra
   await salvarParaFicha(page);
   await abaDaFicha(page, 'Inventário').click();
   await expectInsidePanel(page, '.ficha-jogo'); await expectNoHorizontalOverflow(page); await evidence(page, info, 'inventario-limites');
-  await navigate(page, 'Compêndio');
-  const regras=page.getByRole('button',{name:'Regras',exact:true});
-  if(await regras.count())await regras.click();
-  await page.getByRole('button',{name:/^Itens /}).click();
+  // no celular os itens ficam dentro do Compêndio
+  if ((page.viewportSize()?.width ?? 1440) <= 700) { await navigate(page, 'Compêndio'); const regras = page.getByRole('button', { name: 'Regras', exact: true }); if (await regras.count()) await regras.click(); await page.getByRole('button', { name: /^Itens / }).click(); }
+  else await navigate(page, 'Itens');
   const search = page.getByRole('searchbox', { name: 'Pesquisar no Compêndio', exact: true });
   await expect(search).toBeVisible(); await search.fill('dagger');
   const cartaoAdaga = page.getByRole('button', { name: /^Adaga/ }).first();

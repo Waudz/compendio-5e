@@ -134,7 +134,7 @@ export function AbaHabilidades(p: PropsHabilidades) {
   const porAcao = stats.classValues.find(v => v.chave === "ataques-por-acao")?.valor;
   const linhas = (l: Entrada[], local = "") => <ul className="hab-lista">{l.map(e => e.no(local))}</ul>;
   /** Dentro de cada origem: Recursos, Ações (ação, ação bônus, reação, outros usos) e Passivas. Grupo vazio não aparece. */
-  const subtitulo = (t: string) => <li key={t} role="presentation" className="hab-grupo">{t}</li>;
+  const subtitulo = (t: string) => <li key={t} className="hab-grupo">{t}</li>;
   const agrupadas = (l: Entrada[], recursos: ReactNode[] = []) => {
     const ordem: (TipoAcao | null)[] = ["acao", "bonus", "reacao", "especial"];
     const acoes = l.filter(e => ordem.includes(e.acao)).sort((a, b) => ordem.indexOf(a.acao) - ordem.indexOf(b.acao));

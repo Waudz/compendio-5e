@@ -14,6 +14,7 @@ test('Compêndio: link da conjuração do monstro abre a magia, a ficha continua
   const ficha = page.getByRole('region', { name: 'Detalhes de Arquimago' });
   await expect(ficha).toBeVisible(); await expectNoHorizontalOverflow(page);
   // tudo em português e com o aviso de tradução por IA
+  await ficha.getByText('Fonte e tradução').click();
   await expect(ficha.getByText(/ainda sem revisão humana/)).toBeVisible();
   await page.getByRole('navigation', { name: 'Seções da ficha' }).getByRole('button', { name: 'Magias', exact: true }).click();
   await expectNoHorizontalOverflow(page);

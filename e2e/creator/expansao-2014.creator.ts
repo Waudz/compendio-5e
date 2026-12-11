@@ -136,7 +136,6 @@ test('SRD 2014: progressão até 20 preserva dados e as 12 classes aparecem sem 
   await activate(page);
   await irEtapa(page, 'Identidade'); await nameField(page).fill('Bárbara 2014');
   await irEtapa(page, 'Classe');
-  await page.getByRole('button', { name: 'Alterar classe', exact: true }).click();
   await expect(page.getByRole('radiogroup', { name: 'Classe' }).getByRole('radio')).toHaveCount(12);
   await changeClass(page, 'Bárbaro');
   await page.getByRole('combobox', { name: 'Nível', exact: true }).selectOption('20');
