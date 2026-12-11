@@ -14,7 +14,7 @@ describe('contratos para o criador', () => {
   });
   it('carrega magias e monstros sob demanda, uma vez', async () => {
     const [a, b] = await Promise.all([todasAsMagias(), todasAsMagias()]);
-    expect(a).toBe(b); expect(a).toHaveLength(319); expect(await todosOsMonstros()).toHaveLength(323);
+    expect(a).toBe(b); expect(a).toHaveLength(322); expect(await todosOsMonstros()).toHaveLength(323);
   });
   it('busca por id estável; inexistente devolve undefined (nunca por nome)', async () => {
     expect((await magiaPorId('fireball'))?.nome).toBe('Bola de Fogo'); expect(await magiaPorId('Bola de Fogo')).toBeUndefined();

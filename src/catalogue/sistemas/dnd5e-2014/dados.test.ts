@@ -196,3 +196,11 @@ describe('conciliação do bestiário com a SRD API (334 fichas na API × 323 no
   });
 });
 
+
+describe('magias do Livro do Jogador fora do SRD', () => {
+  it('seguem o esquema e não repetem o arquivo do SRD', async () => {
+    const { MAGIAS_DO_LIVRO } = await import('./magias-extra');
+    const { magiaSchema } = await import('./esquemas');
+    for (const m of MAGIAS_DO_LIVRO) { expect(magiaSchema.safeParse(m).error?.issues ?? []).toEqual([]); expect(magias.itens.some(x => x.id === m.id)).toBe(false); }
+  });
+});

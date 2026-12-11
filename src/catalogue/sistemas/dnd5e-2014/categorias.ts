@@ -2,6 +2,7 @@
  * a categoria é aberta. Os dados vêm de `scripts/catalogo/*` e são validados por inteiro nos testes (esquemas Zod, hash e conferência com a SRD API).
  */
 import { textoEditorial } from '../../editorial';
+import { MAGIAS_DO_LIVRO } from './magias-extra';
 import { categoriasDeItem, raridades, type SrdItem } from '../../item-schema';
 import { categoriaDoItemRotulo, descricaoDoItem, formatarValor, raridadeRotulo, valorEmCobre, itensDoCatalogo } from '../../srd-2014-items';
 import type { CategoriaDef, Opcao } from '../../nucleo/tipos';
@@ -71,7 +72,7 @@ function comTextoEditorial(m: Magia): Magia {
 }
 export const categoriaMagias: CategoriaDef<Magia> = {
   id: 'magias', rotulo: 'Magias', rotuloItem: 'Magia',
-  carregar: async () => conferir((await import('./data/magias.json')).default as unknown as ArquivoMagias, 'magias').itens.map(comTextoEditorial),
+  carregar: async () => conferir((await import('./data/magias.json')).default as unknown as ArquivoMagias, 'magias').itens.concat(MAGIAS_DO_LIVRO).map(comTextoEditorial),
   idDe: m => m.id, nomeDe: m => m.nome, nomesAlternativos: m => [m.en],
   resumoDe: m => `${formatarTempo(m.tempo)} · ${formatarAlcance(m.alcance)}`,
   subtituloDe: m => `${formatarCirculo(m.nivel)} · ${rotuloEscola(m.escola)}${m.ritual ? ' · Ritual' : ''}${m.concentracao ? ' · Concentração' : ''}`,

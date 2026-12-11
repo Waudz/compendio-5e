@@ -73,13 +73,13 @@ describe('categorias e carregamento', () => {
     await montar(); await abrirCompendio(); categoria('Magias');
     expect(await screen.findByText(/Não foi possível carregar magias/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
-    await waitFor(() => expect(contagem()).toBe('319'));
+    await waitFor(() => expect(contagem()).toBe('322'));
   });
 });
 
 describe('magias', () => {
   it('pesquisa por nome em português sem acento e abre o detalhe completo (tempo, alcance em metros, componentes, duração, área, salvaguarda, classes, círculos superiores)', async () => {
-    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
+    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('322'));
     pesquisar('bola de fogo'); fireEvent.click(cartao('Bola de Fogo', '3º círculo · Evocação'));
     const det = within(await screen.findByRole('article', { name: 'Detalhes de Bola de Fogo' }));
     const fato = (r: string) => det.getByText(r).nextSibling?.textContent;
@@ -93,26 +93,26 @@ describe('magias', () => {
   });
 
   it('ritual e concentração aparecem como etiquetas (Detectar Magia)', async () => {
-    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
+    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('322'));
     pesquisar('detectar magia'); fireEvent.click(cartao('Detectar Magia'));
     const det = within(await screen.findByRole('article', { name: 'Detalhes de Detectar Magia' }));
     expect(det.getByText('Ritual')).toBeTruthy(); expect(det.getByText('Concentração')).toBeTruthy(); expect(det.getByText('Concentração, até 10 minutos')).toBeTruthy();
   });
 
   it('filtros próprios das magias: círculo, classe, ritual, concentração; contagem de filtros ativos e "Limpar filtros"', async () => {
-    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
+    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('322'));
     expect(screen.getByRole('button', { name: /^Filtros/ }).textContent).toBe('Filtros');
     filtro('círculo', '0'); expect(contagem()).toBe('24');
     filtro('círculo', ''); marcar('Ritual'); expect(contagem()).toBe('29');
     filtro('classe', 'wizard'); expect(Number(contagem())).toBeGreaterThan(0); expect(Number(contagem())).toBeLessThan(29);
     expect(screen.getByRole('button', { name: /^Filtros/ }).textContent).toBe('Filtros (2)');
     fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
-    expect(contagem()).toBe('319'); expect(screen.getByRole('button', { name: /^Filtros/ }).textContent).toBe('Filtros');
-    marcar('Concentração'); expect(contagem()).toBe('126');
+    expect(contagem()).toBe('322'); expect(screen.getByRole('button', { name: /^Filtros/ }).textContent).toBe('Filtros');
+    marcar('Concentração'); expect(contagem()).toBe('128');
   });
 
   it('ordenar por círculo e paginar com "Mostrar mais"', async () => {
-    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
+    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('322'));
     expect(resultados()).toHaveLength(60);
     fireEvent.change(screen.getByLabelText('Ordenar por'), { target: { value: 'nivel' } });
     expect(resultados()[0].textContent).toMatch(/Truque/);
@@ -120,7 +120,7 @@ describe('magias', () => {
   });
 
   it('nada encontrado: mensagem e contagem zero', async () => {
-    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
+    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('322'));
     pesquisar('zzzz-inexistente'); expect(screen.getByTestId('compendio-vazio')).toBeTruthy(); expect(contagem()).toBe('0');
   });
 });
@@ -174,7 +174,7 @@ describe('monstros', () => {
 
 describe('lista, grade e detalhe', () => {
   it('grade mostra o resumo de cada categoria; lista não', async () => {
-    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
+    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('322'));
     pesquisar('bola de fogo');
     expect(cartao('Bola de Fogo', '3º círculo').textContent).not.toMatch(/45 m/);
     fireEvent.click(screen.getByRole('button', { name: 'Visualizar em grade' })); expect(screen.getByRole('list', { name: 'Resultados do Compêndio' }).getAttribute('data-view')).toBe('grade');
@@ -183,7 +183,7 @@ describe('lista, grade e detalhe', () => {
   });
 
   it('o estado de cada categoria não vaza para a outra e é preservado ao voltar', async () => {
-    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
+    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('322'));
     pesquisar('bola de fogo'); filtro('escola', 'evocation');
     categoria('Monstros'); await waitFor(() => expect(contagem()).toBe('323'));
     expect((screen.getByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('');
@@ -194,7 +194,7 @@ describe('lista, grade e detalhe', () => {
   });
 
   it('o detalhe abre em página própria, sem dividir a lista; abrir de novo não duplica a aba', async () => {
-    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
+    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('322'));
     pesquisar('egide'); fireEvent.click(cartao('Égide'));
     await screen.findByRole('article', { name: 'Detalhes de Égide' });
     expect(abas()).toEqual(['Magias']);
@@ -277,7 +277,7 @@ describe('acessibilidade (WCAG 2.5.3) e celular', () => {
     expect(divergentes(await abrirPrimeiro())).toEqual([]);
   });
   it('controles têm nome acessível: pesquisa, ordenação, filtros, visualização e categorias', async () => {
-    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
+    await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('322'));
     abrirFiltros(); for (const nome of ['Pesquisar no Compêndio', 'Ordenar por', 'Filtrar por círculo', 'Filtrar por escola', 'Filtrar por classe']) expect(screen.getByLabelText(nome)).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Visualização' })).toBeTruthy();
   });
@@ -286,12 +286,12 @@ describe('acessibilidade (WCAG 2.5.3) e celular', () => {
     const barra = () => within(screen.getByRole('navigation', { name: 'Navegação mobile' }));
     await waitFor(() => expect(document.querySelector('.mobile-page-title')?.textContent).toBe(camp.name));
     fireEvent.click(barra().getByRole('button', { name: 'Compêndio' })); await screen.findByRole('heading',{name:'Compêndio'});
-    categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
+    categoria('Magias'); await waitFor(() => expect(contagem()).toBe('322'));
     filtro('círculo', '0'); expect(contagem()).toBe('24');
     pesquisar('luz'); fireEvent.click(cartao('Luz')); await screen.findByRole('article', { name: 'Detalhes de Luz' });
     expect(screen.queryByRole('tablist')).toBeNull();
     fireEvent.click(screen.getByRole('button',{name:'Voltar'}));
-    await waitFor(() => expect(screen.queryByRole('article')).toBeNull()); expect((screen.getByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('luz'); expect(contagem()).not.toBe('319');
+    await waitFor(() => expect(screen.queryByRole('article')).toBeNull()); expect((screen.getByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('luz'); expect(contagem()).not.toBe('322');
   });
 
   it('monstro -> magia: o nome da magia na conjuração abre a magia em consulta e a ficha da criatura continua aberta', async () => {

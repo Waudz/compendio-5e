@@ -58,13 +58,13 @@ describe('magias: pesquisa e filtros', () => {
   it('círculo, escola, classe e tempo', () => {
     expect(q({ filtros: { nivel: '0' } })).toHaveLength(24); expect(q({ filtros: { nivel: '9' } })).toHaveLength(15);
     expect(q({ filtros: { escola: 'necromancy', nivel: '3' } }).map(m => m.id)).toContain('animate-dead');
-    expect(q({ filtros: { classe: 'ranger' } })).toHaveLength(37); expect(q({ filtros: { classe: 'wizard', nivel: '1' } }).length).toBeGreaterThan(20);
+    expect(q({ filtros: { classe: 'ranger' } })).toHaveLength(38); expect(q({ filtros: { classe: 'wizard', nivel: '1' } }).length).toBeGreaterThan(20);
     expect(q({ filtros: { tempo: 'reaction' } }).map(m => m.id)).toEqual(expect.arrayContaining(['counterspell', 'shield']));
     expect(q({ filtros: { tempo: 'bonus-action' } }).map(m => m.id)).toContain('healing-word');
   });
   it('ritual, concentração, material, dano, alcance e duração', () => {
-    expect(q({ filtros: { ritual: true } })).toHaveLength(29); expect(q({ filtros: { concentracao: true } })).toHaveLength(126);
-    expect(q({ filtros: { duracao: 'concentracao' } })).toHaveLength(126); expect(q({ filtros: { material: true } }).every(m => m.componentes.m)).toBe(true);
+    expect(q({ filtros: { ritual: true } })).toHaveLength(29); expect(q({ filtros: { concentracao: true } })).toHaveLength(128);
+    expect(q({ filtros: { duracao: 'concentracao' } })).toHaveLength(128); expect(q({ filtros: { material: true } }).every(m => m.componentes.m)).toBe(true);
     expect(q({ filtros: { dano: true } }).map(m => m.id)).toEqual(expect.arrayContaining(['fireball', 'magic-missile']));
     expect(q({ filtros: { alcance: 'toque' } }).map(m => m.id)).toContain('cure-wounds'); expect(q({ filtros: { alcance: 'pessoal' } }).map(m => m.id)).toContain('shield');
     expect(q({ filtros: { duracao: 'instantanea', nivel: '3' } }).map(m => m.id)).toContain('fireball');
