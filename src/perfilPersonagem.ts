@@ -27,19 +27,20 @@ export function validarPerfil(nome: string, classe: string, nivel: number): stri
 export const ordenarPersonagens = (rs: Registro[]) => [...rs].sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
 
 /** Fonte do Início: personagens PUBLICADOS para a campanha (os privados de cada jogador não aparecem para os outros nem na vitrine). */
-export function fontePersonagens(api: RegistrosApi, capa: CapaApi | null): FonteAventureiros {
+export function fontePersonagens(api: RegistrosApi, capa: CapaApi | null, eu: string | null = null): FonteAventureiros {
   return {
     listar: async (campanhaId: string): Promise<Res<Aventureiro[]>> => {
       const r = await api.list(campanhaId, "character"); if (!r.ok) return r;
       const lista = ordenarPersonagens(r.data.filter(x => x.visibility === "campaign"));
       const out = await Promise.all(lista.map(async x => {
+        const meu = eu && x.ownerId === eu ? { meu: true } : {};
         if (ehGuiado(x.meta)) {   // guiado: só a identidade pública (retrato e, se o dono não ocultar, o nível)
           const c = cartaoPublico(x.meta), visto = c ? presentation(c) : { nome: x.title, alcunha: null };
-          return { id: x.id, nome: visto.nome, ...(c?.description?{descricao:c.description}:{}), ...(visto.alcunha ? { alcunha: visto.alcunha } : {}), classe: [c?.race, c?.characterClass].filter(Boolean).join(" ") || "Aventureiro", nivel: c?.level && Number.isInteger(Number(c.level)) ? Number(c.level) : null, retratoUrl: c?.imageUrl ?? null };
+          return { id: x.id, ...meu, nome: visto.nome, ...(c?.description?{descricao:c.description}:{}), ...(visto.alcunha ? { alcunha: visto.alcunha } : {}), classe: [c?.race, c?.characterClass].filter(Boolean).join(" ") || "Aventureiro", nivel: c?.level && Number.isInteger(Number(c.level)) ? Number(c.level) : null, retratoUrl: c?.imageUrl ?? null };
         }
         const p = lerPerfil(x.meta); let retratoUrl: string | null = null;
         if (p.retrato && capa) { const { base, enquadramento } = separar(p.retrato), u = await capa.urlDe(base); if (u.ok) retratoUrl = juntar(u.data, enquadramento); }   // retrato indisponível: cai na inicial, sem erro
-        return { id: x.id, nome: x.title, classe: p.classe || "Sem classe", nivel: p.nivel, retratoUrl };
+        return { id: x.id, ...meu, nome: x.title, classe: p.classe || "Sem classe", nivel: p.nivel, retratoUrl };
       }));
       return { ok: true, data: out };
     },

@@ -3,8 +3,7 @@ import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 
 import {Bell} from 'lucide-react';
 import {useFichas} from '../RegistrosContext';
 import {nomesRecebidos,pedirInventario} from '../ficha/recebidos';
-import {ehCelular} from '../ui/celular';
-import {ConsultaSobreposta,PainelDeNotificacoes,type Acontecimento} from './PainelDeNotificacoes';
+import {PainelDeNotificacoes,type Acontecimento} from './PainelDeNotificacoes';
 import {useAuth} from '../AuthContext';
 import {useCampaigns} from '../CampaignsContext';
 import {useModoJogador} from '../modoJogador';
@@ -63,29 +62,29 @@ function useNomesRecebidos(avisos:{id:number;characterId:string;kind:string;crea
 }
 export function SinoNotificacoes({onOpenContent}:{onOpenContent:(s:TabSpec)=>void}){
  const previa=useModoJogador().ativa;
- const data=useNotificacoes(),ciclo=useCiclo(),{active}=useCampaigns(),[open,setOpen]=useState(false),[error,setError]=useState(''),[consulta,setConsulta]=useState<TabSpec>(),sino=useRef<HTMLButtonElement>(null);
+ const data=useNotificacoes(),ciclo=useCiclo(),{active}=useCampaigns(),[open,setOpen]=useState(false),[error,setError]=useState(''),sino=useRef<HTMLButtonElement>(null);
  const {user}=useAuth(),nomes=useNomesRecebidos(ciclo.avisos,open);
- const current=useRef(data.scope);current.current=data.scope;useEffect(()=>{setOpen(false);setError('');setConsulta(undefined);},[data.scope]);
+ const current=useRef(data.scope);current.current=data.scope;useEffect(()=>{setOpen(false);setError('');},[data.scope]);
  const pendentes=ciclo.avisos.filter(a=>!a.readAt),naoLidas=data.feed.unread+pendentes.length;
  const markAll=async()=>{const scope=data.scope;setError('');const ids=pendentes.map(a=>a.id);try{await data.seenAll();if(!(await ciclo.lerAvisos(ids)))throw Error('avisos');}catch{if(current.current===scope)setError('Não foi possível marcar todas como lidas. Confira sua conexão e tente novamente.');}};
  const ler=(id:number)=>void ciclo.lerAvisos([id]).then(ok=>{if(!ok)setError('Não foi possível marcar como lida.');});
  const abrirAviso=(a:AvisoPersonagem)=>{
-  if(!a.readAt)ler(a.id);if(!ehCelular())setOpen(false);
+  if(!a.readAt)ler(a.id);setOpen(false);
   const oferta=ciclo.ofertas.find(o=>o.characterId===a.characterId);
-  if(a.kind==='item-recebido'){setOpen(false);if(user&&active)pedirInventario(`${user.id}:${active.campaign.id}:${a.characterId}`);onOpenContent({kind:'ficha',ref:a.characterId,title:`Ficha: ${a.title}`});}
+  if(a.kind==='item-recebido'){if(user&&active)pedirInventario(`${user.id}:${active.campaign.id}:${a.characterId}`);onOpenContent({kind:'ficha',ref:a.characterId,title:`Ficha: ${a.title}`});}
   else if(a.kind==='oferta'&&oferta)ciclo.abrirOferta(oferta);
   else if(active?.role==='mestre')ciclo.gerenciar(a.characterId);
-  else abrirConsulta(identidadeSpec(a.characterId,a.title));
+  else abrirPagina(identidadeSpec(a.characterId,a.title));
  };
  // uma só lista, da mais recente para a mais antiga; ler não troca a descrição original
  const marcar=(id:number)=>void data.seen(id).catch(()=>setError('Não foi possível marcar como lida.'));
- const abrirConsulta=(s:TabSpec)=>{if(!ehCelular())setOpen(false);setConsulta(s);};
+ // a pagina completa, pela navegacao normal: entra no historico e o Voltar retorna de onde a pessoa estava
+ const abrirPagina=(s:TabSpec)=>{setOpen(false);onOpenContent(s);};
  const itens:Acontecimento[]=[...data.feed.items.map(n=>({chave:'c'+n.id,quando:n.created_at,titulo:n.title,categoria:n.category,lida:!!n.read_at,
    texto:`${n.is_new?'Nova descoberta':'Novas informações'} · ${ROTULO_DA_CATEGORIA[n.category]??'Compêndio'}`,
-   abrir:()=>{abrirConsulta(registroSpec(n.entry_id,n.title));if(!n.read_at)marcar(n.id);},ler:()=>marcar(n.id)})),
+   abrir:()=>{abrirPagina(registroSpec(n.entry_id,n.title));if(!n.read_at)marcar(n.id);},ler:()=>marcar(n.id)})),
   ...ciclo.avisos.map(a=>({chave:'p'+a.id,quando:a.createdAt,titulo:a.title,categoria:'character',lida:!!a.readAt,texto:nomes[a.id]?`${TEXTO_AVISO[a.kind]}: ${nomes[a.id]}`:TEXTO_AVISO[a.kind],abrir:()=>abrirAviso(a),ler:()=>ler(a.id)}))].sort((x,y)=>y.quando.localeCompare(x.quando));
  if(previa)return null;
  return <><button ref={sino} className="cd-bell" aria-label={`Notificações${naoLidas?', '+naoLidas+' não lidas':''}`} aria-expanded={open} onClick={()=>{setOpen(v=>!v);data.refresh();}}><Bell size={18}/>{naoLidas>0&&<span className="cd-badge">{naoLidas>99?'99+':naoLidas}</span>}</button>
- {open&&<PainelDeNotificacoes ancora={sino} itens={itens} naoLidas={naoLidas} ocupado={data.busy} erro={error||data.error} onTodas={()=>void markAll()} onFechar={()=>setOpen(false)}/>}
- {consulta&&<ConsultaSobreposta key={`${consulta.kind}:${consulta.ref}`} spec={consulta} onFechar={()=>setConsulta(undefined)} onOpenContent={s=>{setOpen(false);onOpenContent(s);}}/>}</>;
+ {open&&<PainelDeNotificacoes ancora={sino} itens={itens} naoLidas={naoLidas} ocupado={data.busy} erro={error||data.error} onTodas={()=>void markAll()} onFechar={()=>setOpen(false)}/>}</>;
 }

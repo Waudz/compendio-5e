@@ -1,18 +1,12 @@
 /** Apresentação das notificações: painel ancorado ao sino no desktop (sem escurecer a tela) e página inteira no celular.
- *  O conteúdo é o mesmo; a consulta de um acontecimento abre por cima, sem trocar a página nem a aba de origem. */
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+ *  O conteúdo é o mesmo; abrir um acontecimento leva à página completa do registro, pela navegação normal. */
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, Backpack, Bell, CheckCheck, Flag, Map as Mapa, ScrollText, Skull, UserRound, X, type LucideIcon } from 'lucide-react';
 import { ehCelular } from '../ui/celular';
 import { registrarVoltar } from '../voltarInterno';
-import { Carregando } from '../ui/Carregando';
 import { MenuDeAcoes } from '../ui/MenuDeAcoes';
-import type { TabSpec } from '../workspace';
-import { AbrirCartaContext, ehConsulta, NaCartaContext } from './ConsultaCarta';
-import './carta.css';
 import './notificacoes.css';
-
-const Panel = lazy(() => import('../Panel').then(m => ({ default: m.Panel })));
 
 export type Acontecimento = { chave: string; quando: string; titulo: string; texto: string; categoria: string; lida: boolean; abrir: () => void; ler: () => void };
 const ICONES: Record<string, LucideIcon> = { monster: Skull, npc: UserRound, character: UserRound, location: Mapa, organization: Flag, discovery: ScrollText, item: Backpack };
@@ -67,23 +61,6 @@ export function PainelDeNotificacoes({ ancora, itens, naoLidas, ocupado, erro, o
           {!i.lida && <MenuDeAcoes rotulo={`Ações da notificação ${i.titulo}`} acoes={[{ rotulo: 'Marcar como lida', icone: CheckCheck, acao: i.ler }]}/>}
         </article>;
       })}</section>)}
-    </div>
-  </div>, document.body);
-}
-
-/** Consulta compartilhada sobre qualquer tela: a página de origem continua montada por baixo. */
-export function ConsultaSobreposta({ spec, onFechar, onOpenContent }: { spec: TabSpec; onFechar: () => void; /** Navegação explícita (expandir ou ir a uma seção). */ onOpenContent: (s: TabSpec) => void }) {
-  const [pilha, setPilha] = useState<TabSpec[]>([spec]), topo = pilha[pilha.length - 1];
-  const voltar = () => setPilha(p => p.slice(0, -1));
-  const sair = (s: TabSpec) => { onFechar(); onOpenContent(s); };
-  const navegar = (s: TabSpec) => { if (ehConsulta(s)) setPilha(p => [...p, s]); else sair(s); };
-  useEffect(() => registrarVoltar(() => { onFechar(); setTimeout(() => window.history.go(1), 0); return true; }), []);
-  const conteudo: ReactNode = <Suspense fallback={<Carregando/>}><Panel key={`${topo.kind}:${topo.ref}`} kind={topo.kind} entity={topo.ref} onOpen={navegar} onOpenContent={navegar}/></Suspense>;
-  return createPortal(<div className="carta-camada cd-consulta-global" onPointerDown={e => { if (e.target === e.currentTarget) onFechar(); }}>
-    <div className="carta-janela" role="dialog" aria-label="Consulta do Compêndio" tabIndex={-1} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onFechar(); } }}>
-      <NaCartaContext.Provider value={{ fechar: onFechar, expandir: () => sair(topo), voltar: pilha.length > 1 ? voltar : undefined }}>
-        <AbrirCartaContext.Provider value={navegar}>{conteudo}</AbrirCartaContext.Provider>
-      </NaCartaContext.Provider>
     </div>
   </div>, document.body);
 }

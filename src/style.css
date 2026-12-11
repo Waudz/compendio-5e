@@ -236,7 +236,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .home-party{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 .home-char{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .home-char:hover{border-color:var(--accent)}
-.home-char img,.home-portrait{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--hover);display:inline-flex;align-items:center;justify-content:center;font-weight:650}
+.home-char>img,.home-portrait{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--hover);display:inline-flex;align-items:center;justify-content:center;font-weight:650}
 .home-char span:last-child{display:flex;flex-direction:column;min-width:0}.home-char strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-char small{color:var(--muted)}
 .home-manage{border-top:1px solid var(--line);padding-top:12px}.home-manage summary{cursor:pointer;font-size:14px;color:var(--text-2)}
 .campaign-admin{max-width:720px}.campaign-admin h2{font-size:15px;margin:22px 0 8px}
@@ -748,7 +748,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .home-cover .home-name{position:absolute;z-index:1;bottom:16px;left:20px;right:20px;margin:0;color:var(--text);overflow-wrap:anywhere;text-shadow:0 2px 12px #0009}
 .home-edit{position:absolute;z-index:2;top:12px;right:12px;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);cursor:pointer}
 .home-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start}
-.home-columns>*{min-width:0}.home-char{padding:12px}.home-char img,.home-portrait{width:56px;height:56px}
+.home-columns>*{min-width:0}.home-char{padding:12px}.home-char>img,.home-portrait{width:56px;height:56px}
 .home-shortcuts{margin:0}.home-shortcuts button{min-height:40px;padding:8px 12px}
 @container (max-width:720px){.home-columns{grid-template-columns:minmax(0,1fr)}.home-party{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}}
 

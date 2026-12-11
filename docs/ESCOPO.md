@@ -784,3 +784,11 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - **Visibilidade:** "Retrato" (NPC, criatura) / "Imagem" (local, organização) em Gerenciar conhecimento, pela chave `image`; olho sobre o retrato nas páginas do mestre. Aventureiros: retrato público.
 - **Armazenamento (migração 0056):** o jogador deixa de ler no `campaign-assets` os arquivos que são ou foram retrato de ficha de NPC. Arquivos substituídos antes da 0056 e que nenhuma ficha cita mais não são identificáveis. **0056 aplicada em produção em 11/12/2026** (ChatGPT; política, funções, gatilhos e registro conferidos por ele, segundo o William). Não reaplicar.
 - Validação: testes relacionados e SQL com contas sintéticas de mestre e jogador; conferência visual (desktop e celular) com dados fictícios.
+
+## Notificações, retratos do Início e prévia do jogador (11/12/2026)
+
+- Notificação de conhecimento ou de identidade abre a página completa do registro, pela navegação normal (entra no histórico). O pop-up de consulta foi removido; avisos de oferta e de gestão continuam em diálogo.
+
+- Início: a regra antiga de `<img>` redonda do cartão atingia o retrato quadrado; agora vale só para imagem filha direta.
+
+- "Ver como jogador": os aventureiros publicados aparecem na lista de Personagens (os privados não). O Início, na prévia, continua mostrando essa lista.
