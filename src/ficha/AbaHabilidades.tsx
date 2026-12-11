@@ -33,12 +33,14 @@ const CATEGORIAS: { id: string; titulo: string; origens: OrigemCaracteristica[] 
 const CARACTERISTICA_DA_ACAO: Record<string, RegExp> = {
   "retomar-folego": /^second-wind$/, "surto-de-acao": /^action-surge/, indomavel: /^indomitable-\d/, "rajada-de-golpes": /^flurry-of-blows$/, "defesa-paciente": /^patient-defense$/,
   "passo-do-vento": /^step-of-the-wind$/, "ataque-atordoante": /^stunning-strike$/, furia: /^rage$/, "encerrar-furia": /^rage$/, "imposicao-das-maos": /^lay-on-hands$/, "sentido-divino": /^divine-sense$/, "golpe-divino": /^divine-smite$/,
-  "canalizar-divindade": /^channel-divinity/, "inspiracao-de-bardo": /^bardic-inspiration/, "forma-selvagem": /^wild-shape/, "recuperacao-arcana": /^arcane-recovery$/,
+  "canalizar-divindade": /^channel-divinity(-turn-undead)?$/, "preservar-a-vida": /^channel-divinity-preserve-life$/, "ira-da-tempestade": /^wrath-of-the-storm$/, "ira-destruidora": /^channel-divinity-destructive-wrath$/, "inspiracao-de-bardo": /^bardic-inspiration/, "forma-selvagem": /^wild-shape/, "recuperacao-arcana": /^arcane-recovery$/,
   "arma-sagrada": /^channel-divinity-sacred-weapon$/, "encerrar-arma-sagrada": /^channel-divinity-sacred-weapon$/, "expulsar-o-profano": /^channel-divinity-turn-the-unholy$/, "espaco-em-pontos": /^font-of-magic$/, "pontos-em-espaco": /^font-of-magic$/, "ataque-furtivo": /^sneak-attack/,
 };
 const TIPO_DA_ACAO: Record<AcaoDeClasse["tipo"], TipoAcao> = { acao: "acao", bonus: "bonus", reacao: "reacao", livre: "especial", especial: "especial" };
 /** Característica que dá nome (e descrição) a um recurso compartilhado. */
-const CARACTERISTICA_DO_RECURSO: Record<string, string> = { kiPoints: "ki", sorceryPoints: "font-of-magic", "channel-divinity": "channel-divinity" };
+const CARACTERISTICA_DO_RECURSO: Record<string, string> = { kiPoints: "ki", sorceryPoints: "font-of-magic", "channel-divinity": "channel-divinity", channelDivinityCharges: "channel-divinity-1-rest" };
+/** Recursos que são uma reserva com várias formas de gastar: aparecem uma vez, em Recursos, mesmo que hoje só uma opção os use. */
+const SEMPRE_COMPARTILHADOS = ["kiPoints", "channel-divinity", "channelDivinityCharges"];
 
 export type PropsHabilidades = PropsAba & { curarComMaos?: (pontos: number, alvo: string | null, modo: "curar" | "neutralizar") => Promise<string | null>; campaignId?: string; personagemId?: string; pvMaximo?: number; /** Só o mestre entrega talentos, magias e habilidades. */ podeConceder?: boolean; filtro?: FiltroHab; onFiltro?: (f: FiltroHab) => void };
 
@@ -65,12 +67,14 @@ export function AbaHabilidades(p: PropsHabilidades) {
     let alvo = re ? [...cartoes].reverse().find(c => c.carac && re.test(shortId(c.carac.chave))) : undefined;
     alvo ??= cartoes.find(c => c.chave === `acao:${furia}`);
     if (!alvo) { alvo = { chave: `acao:${furia}`, nome: a.id === "encerrar-furia" ? "Fúria" : a.nome, origem: "Classe", acoes: [], recursos: [] }; cartoes.push(alvo); }
+    // favorito guardado quando a ação ainda tinha cartão próprio continua valendo
+    if (estado.favoritos.includes(`acao:${furia}`)) alvo.chave = `acao:${furia}`;
     alvo.acoes.push(a);
   }
   // o recurso fica no cartão que o usa; se vários o usam, o contador vira um cartão próprio (uma só fonte)
   const usadoPor = new Map<string, Cartao[]>();
   for (const c of cartoes) for (const a of c.acoes) { const r = a.recurso ?? (a.id === "encerrar-furia" ? "rageCount" : undefined); if (r) usadoPor.set(r, [...new Set([...(usadoPor.get(r) ?? []), c])]); }
-  const compartilhados = [...usadoPor].filter(([r, l]) => l.length > 1 || r === "kiPoints").map(([r]) => r);
+  const compartilhados = [...usadoPor].filter(([r, l]) => l.length > 1 || SEMPRE_COMPARTILHADOS.includes(r)).map(([r]) => r);
   const donos = new Map(compartilhados.map(r => [r, cartoes.find(c => c.carac && shortId(c.carac.chave) === CARACTERISTICA_DO_RECURSO[r])] as const));
   for (const [r, l] of usadoPor) { for (const c of cartoes) c.recursos = c.recursos.filter(x => x !== r); if (!compartilhados.includes(r)) l[0].recursos.push(r); }
   for (const c of cartoes) c.recursos = c.recursos.filter(r => !compartilhados.includes(r));

@@ -23,7 +23,7 @@ const usar = (nome: string) => fireEvent.click(screen.getByRole("button", { name
 describe("habilidades de classe pela interface", () => {
   const casos: [classe: string, nivel: number, acao: string, recurso: string][] = [
     ["barbarian", 3, "Fúria", "rageCount"], ["fighter", 2, "Retomar o Fôlego", "second-wind"], ["fighter", 2, "Surto de Ação", "actionSurges"],
-    ["monk", 5, "Ataque Atordoante", "kiPoints"], ["monk", 2, "Defesa Paciente", "kiPoints"], ["cleric", 2, "Canalizar Divindade", "channelDivinityCharges"],
+    ["monk", 5, "Ataque Atordoante", "kiPoints"], ["monk", 2, "Defesa Paciente", "kiPoints"], ["cleric", 2, "Expulsar Mortos-Vivos", "channelDivinityCharges"],
     ["bard", 1, "Inspiração de Bardo", "bardic-inspiration"], ["druid", 2, "Forma Selvagem", "wild-shape"],
   ];
   it.each(casos)("%s nível %i: %s gasta o recurso", (classe, nivel, acao, recurso) => {

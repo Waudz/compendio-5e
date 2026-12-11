@@ -68,7 +68,8 @@ function acoesDaClasse(draft: CharacterDraft, sheet: CharacterSheet, c: string, 
       a.push({ id: "expulsar-o-profano", nome: "Expulsar o Profano", tipo: "acao", recurso: "channel-divinity", custo: 1, descricao: "Ínferos e mortos-vivos a até 9 m fazem uma salvaguarda de Sabedoria ou ficam expulsos por 1 minuto ou até sofrerem dano." });
     } else if (tem("channel-divinity")) a.push({ id: "canalizar-divindade", nome: "Canalizar Divindade", tipo: "acao", recurso: "channel-divinity", custo: 1, descricao: "Usa a opção do juramento (consulte a subclasse)." });
   }
-  if (c === "cleric" && (tem("channel-divinity") || tem("channelDivinityCharges"))) a.push({ id: "canalizar-divindade", nome: "Canalizar Divindade", tipo: "acao", recurso: idCanalizar(sheet), custo: 1, descricao: `Expulsar Mortos-Vivos (CD de magia) ou a opção do domínio.` });
+  if (c === "cleric" && sheet.features.some(f => f.endsWith("/channel-divinity-preserve-life"))) a.push({ id: "preservar-a-vida", nome: "Preservar a Vida", tipo: "acao", recurso: idCanalizar(sheet), custo: 1, descricao: `Distribui ${5 * n} PV entre criaturas a até 9 m, sem passar da metade do máximo de cada uma.` });
+  if (c === "cleric" && (tem("channel-divinity") || tem("channelDivinityCharges"))) a.push({ id: "canalizar-divindade", nome: "Expulsar Mortos-Vivos", tipo: "acao", recurso: idCanalizar(sheet), custo: 1, descricao: `Expulsar Mortos-Vivos (CD de magia) ou a opção do domínio.` });
   if (c === "cleric" && tem("wrath-of-the-storm")) a.push({ id: "ira-da-tempestade", nome: "Ira da Tempestade", tipo: "reacao", recurso: "wrath-of-the-storm", custo: 1, descricao: "Quem acerta você a até 1,5 m faz salvaguarda de Destreza: 2d8 elétrico ou trovejante, metade se passar." });
   if (c === "cleric" && sheet.features.some(f => f.endsWith("/channel-divinity-destructive-wrath"))) a.push({ id: "ira-destruidora", nome: "Ira Destruidora", tipo: "especial", recurso: idCanalizar(sheet), custo: 1, descricao: "Ao rolar dano elétrico ou trovejante, causa o máximo. Gasta um uso de Canalizar Divindade." });
   if (c === "bard" && tem("bardic-inspiration")) a.push({ id: "inspiracao-de-bardo", nome: "Inspiração de Bardo", tipo: "bonus", recurso: "bardic-inspiration", custo: 1, descricao: "Um aliado a até 18 m ganha o dado de Inspiração por 10 minutos." });
@@ -100,6 +101,9 @@ export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: s
     case "furia": return fim(comEstado(pago, { furia: true }), "Fúria ativada");
     case "encerrar-furia": return fim(comEstado(draft, { furia: false }), "Fúria encerrada");
     case "canalizar-divindade": return fim(pago, "Canalizar Divindade usada");
+    case "preservar-a-vida": return fim(pago, `Preservar a Vida: ${5 * nivelNaClasse(draft, "cleric")} PV para distribuir (Canalizar Divindade)`);
+    case "ira-da-tempestade": { const v = rolarDados(2, 8, a); return fim(pago, `Ira da Tempestade: 2d8 [${v.join(", ")}] = ${soma(v)} · Destreza CD ${8 + bonusProficiencia(draft.level) + modificador(sheet.abilities.wis)} para metade`); }
+    case "ira-destruidora": return fim(pago, "Ira Destruidora: o dano elétrico ou trovejante desta rolagem é o máximo (Canalizar Divindade)");
     case "sentido-divino": return fim(pago, "Sentido Divino usado");
     case "arma-sagrada": {
       const arma = draft.inventory.find(i => i.id === opcoes.armaId && i.equipped && itemParaRegras(i)?.arma);

@@ -1,7 +1,7 @@
 // O que a ficha mostra para jogar sem calcular à mão: ataques das armas, dados das magias, CD por fonte e valores das características.
 // Funções puras sobre o motor `regras-2014` e o catálogo de itens. Valores numéricos são só os do SRD 5.1 (2014); textos vêm das
 // descrições cadastradas (nada é inventado: o que a descrição não diz não aparece).
-import { ehProgressao, RESUMOS, semNivel, tipoDeUso } from "./classificacaoDeHabilidades";
+import { ehProgressao, RESUMOS, semNivel, tipoDeUso, semFaixasAntigas } from "./classificacaoDeHabilidades";
 import { nivelNaClasse, semPrefixo, visoes } from "../criador/classes-do-personagem";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { automaticSpells2014, choices2014, class2014, featureDescription2014, label2014, raceTraits2014, selected2014, shortId, spells2014, magiasSemprePreparadas2014, subclassFeatureIds2014, type Spell2014, magiasRaciais2014 } from "../criador/regras-2014";
@@ -197,7 +197,12 @@ export function caracteristicasDaFicha(draft: CharacterDraft, sheet: CharacterSh
     out.push({ ...resto, recursos, resumo: RESUMOS[id] ?? semNivel(resumoDe(resto.descricao)), acao: acaoDaCaracteristica(id) });
   };
   for (const f of sheet.features.filter(f => TALENTOS_2014[f])) add({ id: f, chave: f, nome: TALENTOS_2014[f][0], origem: "Talento", detalheOrigem: label2014(draft.raceId), descricao: TALENTOS_2014[f][1], valores: [] });
-  for (const f of sheet.features.filter(f => !TALENTOS_2014[f] && !naoSaoCartao.has(f) && !comEscolha.has(f))) add({ id: shortId(f), chave: f, antes: escolhaDe.get(f), nome: comEscolhido(f, nomeDaCaracteristica(f)), origem: daSubclasse.has(escolhaDe.get(f) ?? f) ? "Subclasse" : "Classe", detalheOrigem: label2014(draft.classId), descricao: featureDescription2014(f), valores: valoresDe(shortId(f), draft, sheet) });
+  const dominio = magiasSemprePreparadas2014(draft);
+  /** "Magias de Domínio" descreve o domínio escolhido, não o texto geral da classe. */
+  const descricaoDe = (f: string) => /^(domain|oath)-spells-/.test(shortId(f)) && dominio.length
+    ? `${label2014(selected2014(draft, "subclass")[0] ?? "")}: sempre preparadas, fora do limite de preparo.\n\n${dominio.map(m => `${m.level}º círculo — ${m.name}`).join("\n")}`
+    : featureDescription2014(f);
+  for (const f of semFaixasAntigas(sheet.features).filter(f => !TALENTOS_2014[f] && !naoSaoCartao.has(f) && !comEscolha.has(f))) add({ id: shortId(f), chave: f, antes: escolhaDe.get(f), nome: comEscolhido(f, nomeDaCaracteristica(f)), origem: daSubclasse.has(escolhaDe.get(f) ?? f) ? "Subclasse" : "Classe", detalheOrigem: label2014(draft.classId), descricao: descricaoDe(f), valores: valoresDe(shortId(f), draft, sheet) });
   for (const t of raceTraits2014(draft)) add({ id: t.index, chave: "raca:" + t.index, nome: t.index === "draconic-ancestry" && complemento("dragon-ancestry") ? `${t.name}: ${complemento("dragon-ancestry")}` : t.name, origem: "Raça", detalheOrigem: label2014(draft.raceId), descricao: t.desc.join("\n\n"), valores: valoresDe(t.index, draft, sheet) });
   const origem = origem2014(draft.backgroundId);
   const combinada = draft.backgroundId === "custom" ? selected2014(draft, "background-feature")[0]?.trim() : "";
