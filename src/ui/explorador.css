@@ -49,3 +49,15 @@
 .lista-fixados > li:hover .fixado-ordem, .lista-fixados > li:focus-within .fixado-ordem { display: inline-flex; }
 .explorador-nomes .fixado-ordem button { width: 22px; min-height: 22px; padding: 2px; display: inline-flex; align-items: center; justify-content: center; }
 .fixado-ordem button:disabled { opacity: .35; }
+
+/* Grupos de NPCs (0057): entradas que filtram a página e janela de gestão */
+.lista-filtros button[aria-pressed="true"] { background: var(--accent-soft); font-weight: 600; }
+.explorador-nomes .explorador-acao { color: var(--muted, inherit); font-size: .9em; }
+.grupo-ativo { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.grupos-npc .row { gap: 8px; flex-wrap: wrap; align-items: center; }
+.grupos-lista, .grupos-integrantes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.grupos-lista > li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.grupos-nome { flex: 1; text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 8px; min-height: 36px; color: var(--text); display: flex; gap: 6px; align-items: center; }
+.grupos-nome:is(:hover, [aria-pressed="true"]) { background: var(--accent-soft); }
+.grupos-detalhe { display: grid; gap: 8px; border-top: 1px solid var(--border, rgba(128,128,128,.3)); padding-top: 10px; }
+.grupos-integrantes { max-height: 260px; overflow: auto; }

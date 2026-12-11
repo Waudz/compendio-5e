@@ -25,5 +25,13 @@ export function apiDePrevia(api: CodexApi): CodexApi {
    definitions: async () => [], bancoDeNpcs: async () => false, vidas: async () => [],
    save: negar, remove: negar, reveal: negar, upload: negar, link: negar, unlink: negar,
    seen: negar, seenAll: negar,
+   // fixados são do próprio usuário; os grupos aparecem como o jogador os veria: só os liberados e só os NPCs que ele conhece
+   fixadosListar: api.fixadosListar, fixadosGravar: api.fixadosGravar,
+   gruposDeNpcs: api.gruposDeNpcs && (async cid => {
+     const grupos = await api.gruposDeNpcs!(cid); if (!grupos) return null;
+     const conhecidos = new Set((await api.list(cid)).filter(e => e.visible && e.category === 'npc').map(e => e.id));
+     return grupos.filter(g => g.visibility === 'jogadores').map(g => ({ ...g, members: g.members.filter(id => conhecidos.has(id)) })).filter(g => g.members.length);
+   }),
+   salvarGrupoDeNpcs: negar, excluirGrupoDeNpcs: negar, ordenarGruposDeNpcs: negar, integrantesDoGrupo: negar,
  };
 }

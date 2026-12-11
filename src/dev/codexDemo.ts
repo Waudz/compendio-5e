@@ -7,7 +7,7 @@ import { juntarPertences, pertencesDaFicha } from "../npc/pertences";
 import type { InventarioDeNpc } from "../npc/InventarioNpc";
 import type { Deposito } from "../npc/Comercio";
 import { TIPOS_DESCOBERTA } from "../compendio/tiposDescoberta";
-import type { CodexApi, CodexLink, Conhecimento, ImagemDaGaleria } from "../compendio/conhecimento";
+import type { CodexApi, CodexLink, Conhecimento, GrupoDeNpcs, ImagemDaGaleria } from "../compendio/conhecimento";
 import type { LinhaDefinicao } from "../compendio/definicoes";
 import type { Secao } from "../compendio/ficha";
 import type { LinhaVida } from "../npc/estado";
@@ -193,6 +193,22 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     bancoDeComercio: async () => true,
     depositos: async (cid, noteId, locationId) => { scope(cid); check(); return depositosDemo().filter((d) => (locationId ? d.locationId === locationId : d.noteId === noteId)); },
     inventarioDosLocais: async () => master,
+    fixadosListar: async (cid) => { scope(cid); try { return JSON.parse(localStorage.getItem(key + ":pins") ?? "{}"); } catch { return {}; } },
+    fixadosGravar: async (cid, secao, ids) => { scope(cid); const atual = JSON.parse(localStorage.getItem(key + ":pins") ?? "{}"); localStorage.setItem(key + ":pins", JSON.stringify({ ...atual, [secao]: ids })); },
+    gruposDeNpcs: async (cid) => { scope(cid); const todos = read(); return parse<GrupoDeNpcs>(key + ":grupos").flatMap((g) => {
+      if (master) return [g];
+      const membros = g.members.filter((id) => todos.some((e) => e.id === id && e.visible && e.category === "npc"));
+      return g.visibility === "jogadores" && membros.length ? [{ ...g, members: membros }] : [];
+    }); },
+    salvarGrupoDeNpcs: async (cid, id, nome, visibilidade) => { scope(cid); check(); const lista = parse<GrupoDeNpcs>(key + ":grupos"), n = nome.trim();
+      if (!n || n.length > 60) throw Error("nome_invalido");
+      if (lista.some((g) => g.id !== id && g.name.trim().toLowerCase() === n.toLowerCase())) throw Error("nome_repetido");
+      if (id) { const g = lista.find((x) => x.id === id); if (!g) throw Error("grupo_inexistente"); g.name = n; g.visibility = visibilidade; store(key + ":grupos", lista); return id; }
+      const novo = { id: crypto.randomUUID(), name: n, visibility: visibilidade, members: [] as string[] }; store(key + ":grupos", [...lista, novo]); return novo.id; },
+    excluirGrupoDeNpcs: async (cid, id) => { scope(cid); check(); store(key + ":grupos", parse<GrupoDeNpcs>(key + ":grupos").filter((g) => g.id !== id)); },
+    ordenarGruposDeNpcs: async (cid, ids) => { scope(cid); check(); const lista = parse<GrupoDeNpcs>(key + ":grupos"); store(key + ":grupos", [...ids.flatMap((i) => lista.find((g) => g.id === i) ?? []), ...lista.filter((g) => !ids.includes(g.id))]); },
+    integrantesDoGrupo: async (cid, id, npcs) => { scope(cid); check(); const lista = parse<GrupoDeNpcs>(key + ":grupos"), g = lista.find((x) => x.id === id); if (!g) throw Error("grupo_inexistente");
+      g.members = [...new Set(npcs)]; store(key + ":grupos", lista); },
     todosOsDepositos: async (cid) => { scope(cid); check(); return depositosDemo(); },
     armazenamentos: async () => true,
     vincularDeposito: async (cid, id, noteId, locationId) => {

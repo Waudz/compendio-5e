@@ -52,7 +52,9 @@ export function useRegistroAberto<T = TabSpec>(id: string) {
   return [h.atual, (s: T | undefined) => mudar(x => abrirNoHistorico(x, s, mesmoRegistro as (a: T, b: T) => boolean))] as const;
 }
 
-export type GrupoLateral = { titulo?: string; itens: { id: string; nome: string; spec: TabSpec }[]; /** Grupo de fixados: pode ser reordenado. */ ordenar?: { mover: (id: string, delta: number) => void; reordenar: (de: string, para: string) => void } };
+/** Entrada lateral que filtra a página principal em vez de abrir um registro (grupos de NPCs). */
+export type FiltroLateral = { id: string; nome: string; atual?: boolean; nota?: string; aoEscolher: () => void };
+export type GrupoLateral = { titulo?: string; itens: { id: string; nome: string; spec: TabSpec }[]; filtros?: FiltroLateral[]; /** Botão no cabeçalho do grupo (ex.: gerenciar). */ acao?: { rotulo: string; aoClicar: () => void }; /** Grupo de fixados: pode ser reordenado. */ ordenar?: { mover: (id: string, delta: number) => void; reordenar: (de: string, para: string) => void } };
 
 export function ExploradorDeRegistros({ rotuloLista, id, titulo, aberto, abrir, grupos, busca, onBusca, rotuloBusca, criar, onOpenContent, children }: {
   /** Nome contextual do atalho para a lista inteira ("Todos os personagens"). */ rotuloLista?: string;
@@ -63,8 +65,10 @@ export function ExploradorDeRegistros({ rotuloLista, id, titulo, aberto, abrir, 
   return <Explorador id={id} titulo={titulo} estreito="principal" aberto={!!aberto} onFechar={() => abrir(undefined)} criar={criar}
     // a lateral não muda de forma ao abrir ou fechar um registro: a busca dela fica sempre no mesmo lugar
     busca={busca} onBusca={onBusca} rotuloBusca={rotuloBusca}
-    lateral={<><ul className="explorador-nomes"><li><button type="button" aria-current={aberto ? undefined : "true"} onClick={() => abrir(undefined)}>{rotuloLista ?? `Todos: ${titulo}`}</button></li></ul>{grupos.map((g, i) => g.itens.length > 0 && <section key={g.titulo ?? i}>
+    lateral={<><ul className="explorador-nomes"><li><button type="button" aria-current={aberto ? undefined : "true"} onClick={() => abrir(undefined)}>{rotuloLista ?? `Todos: ${titulo}`}</button></li></ul>{grupos.map((g, i) => (g.itens.length > 0 || !!g.filtros?.length || !!g.acao) && <section key={g.titulo ?? i}>
       {g.titulo && <h2 className="explorador-grupo">{g.titulo}</h2>}
+      {g.filtros && g.filtros.length > 0 && <ul className="explorador-nomes lista-filtros" aria-label={g.titulo}>{g.filtros.map(f => <li key={f.id}><button type="button" aria-pressed={!!f.atual} aria-current={f.atual ? "true" : undefined} onClick={f.aoEscolher}>{f.nome}{f.nota && <small className="muted"> · {f.nota}</small>}</button></li>)}</ul>}
+      {g.acao && <ul className="explorador-nomes"><li><button type="button" className="explorador-acao" onClick={g.acao.aoClicar}>{g.acao.rotulo}</button></li></ul>}
       {g.ordenar ? <ListaDeFixados rotulo={g.titulo} mover={g.ordenar.mover} reordenar={g.ordenar.reordenar} itens={g.itens.map(x => ({ id: x.id, nome: x.nome, atual: aberto?.ref === x.spec.ref, aoClicar: e => { if (!nav.aoClicar(e, x.spec)) abrir(x.spec); }, aoMeio: e => nav.aoBotaoDoMeio(e, x.spec), aoDireito: e => nav.aoClicarDireito(e, x.spec) }))}/> : <ul className="explorador-nomes">{g.itens.map(x => <li key={x.id}><button type="button" aria-label={`Na lista: ${x.nome}`} aria-current={aberto?.ref === x.spec.ref ? "true" : undefined}
         onClick={e => { if (!nav.aoClicar(e, x.spec)) abrir(x.spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, x.spec)} onContextMenu={e => nav.aoClicarDireito(e, x.spec)}>{x.nome}</button></li>)}</ul>}
     </section>)}</>}>

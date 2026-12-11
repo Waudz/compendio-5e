@@ -1,0 +1,133 @@
+// @vitest-environment jsdom
+// Grupos de NPCs (0057) e sincronização dos fixados com o servidor.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { renderApp, me, memoryStorage } from "../testUtils";
+import { activeKey } from "../CampaignsContext";
+import type { CampaignApi, Membership } from "../campaigns";
+import { codexDemo } from "../dev/codexDemo";
+import { registrosEmMemoria } from "../registrosMemoria";
+import { apiDePrevia } from "./apiDePrevia";
+import { sincronizarFixados } from "./fixados";
+import type { CodexApi } from "./conhecimento";
+
+beforeEach(() => {
+  vi.stubGlobal("localStorage", memoryStorage()); vi.stubGlobal("sessionStorage", memoryStorage());
+  localStorage.setItem(activeKey(me.id), "ca");
+  window.history.pushState({}, "", "/");
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ x: 0, y: 0, left: 0, top: 0, right: 1000, bottom: 800, width: 1000, height: 800, toJSON() {} } as DOMRect);
+});
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+const base = { systemId: "dnd5e-2014", description: [], secret: "", framing: { zoom: 1, x: 50, y: 50 }, registered: true, category: "npc" as const, fields: {} };
+const membership: Membership = { role: "mestre", campaign: { id: "ca", name: "Mesa", description: "", created_at: "" } as never };
+
+describe("grupos de NPCs: interface do mestre", () => {
+  it("cria grupo, escolhe NPCs, filtra a página principal, aparece entre fixados e todos, e excluir não apaga NPCs", async () => {
+    const codex = codexDemo(true, "ca");
+    for (const t of ["Dain", "Brann", "Eira"]) await codex.save("ca", null, 0, { ...base, title: t });
+    await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Personagens" }));
+    await screen.findByRole("region", { name: "NPCs" }, { timeout: 4000 });
+
+    // sem grupos automáticos: só o convite para criar
+    fireEvent.click(await screen.findByRole("button", { name: "Criar grupo de NPCs" }));
+    const janela = await screen.findByRole("dialog", { name: "Grupos de NPCs" });
+    expect(within(janela).getByText(/Nenhum grupo ainda/)).toBeTruthy();
+    fireEvent.change(within(janela).getByLabelText("Nome do novo grupo"), { target: { value: "Daggerford" } });
+    fireEvent.click(within(janela).getByRole("button", { name: /Criar grupo/ }));
+    const detalhe = await within(janela).findByRole("region", { name: "Grupo Daggerford" });
+    expect(within(janela).getByRole("button", { name: /^(Privado do mestre|Visível aos jogadores) Daggerford/ })).toBeTruthy();
+    for (const n of ["Dain", "Eira"]) {
+      fireEvent.click(within(detalhe).getByRole("checkbox", { name: n }));
+      await waitFor(() => expect((within(detalhe).getByRole("checkbox", { name: n }) as HTMLInputElement).checked).toBe(true));
+    }
+    // visibilidade e nome
+    fireEvent.change(within(detalhe).getByLabelText("Visibilidade do grupo"), { target: { value: "jogadores" } });
+    fireEvent.change(within(detalhe).getByLabelText("Nome do grupo"), { target: { value: "Daggerford e arredores" } });
+    fireEvent.click(within(detalhe).getByRole("button", { name: "Salvar grupo" }));
+    await within(janela).findByRole("button", { name: /^(Privado do mestre|Visível aos jogadores) Daggerford e arredores/ });
+    expect(JSON.parse(localStorage.getItem("demo:codex:v2:grupos")!)[0]).toMatchObject({ name: "Daggerford e arredores", visibility: "jogadores" });
+    // nome repetido é recusado
+    fireEvent.change(within(janela).getByLabelText("Nome do novo grupo"), { target: { value: "daggerford e arredores" } });
+    fireEvent.click(within(janela).getByRole("button", { name: /Criar grupo/ }));
+    await within(janela).findByText("Já existe um grupo com este nome.");
+    fireEvent.click(within(janela).getAllByRole("button", { name: "Fechar" }).pop()!);
+
+    // a lateral: Grupos de NPCs antes de Todos os NPCs
+    const lateral = (await screen.findAllByRole("button", { name: "Daggerford e arredores" }))[0];
+    const todos = screen.getAllByRole("heading", { name: "Todos os NPCs" })[0], grupos = screen.getAllByRole("heading", { name: "Grupos de NPCs" })[0];
+    expect(grupos.compareDocumentPosition(todos) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    // clicar no grupo filtra a página principal
+    fireEvent.click(lateral);
+    const lista = await screen.findByRole("status", {}, { timeout: 3000 }).catch(() => null);
+    expect(lista).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^Brann/ })).toBeNull());
+    expect(screen.getAllByRole("button", { name: /^Dain/ }).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar todos" }));
+    await screen.findAllByRole("button", { name: /^Brann/ });
+
+    // excluir o grupo não exclui integrantes
+    fireEvent.click(screen.getByRole("button", { name: "Gerenciar grupos" }));
+    const j2 = await screen.findByRole("dialog", { name: "Grupos de NPCs" });
+    fireEvent.click(within(j2).getByRole("button", { name: /^(Privado do mestre|Visível aos jogadores) Daggerford e arredores/ }));
+    fireEvent.click(await within(j2).findByRole("button", { name: /Excluir grupo/ }));
+    fireEvent.click(within(await screen.findByRole("dialog", { name: "Excluir grupo" })).getByRole("button", { name: "Excluir grupo" }));
+    await waitFor(() => expect(localStorage.getItem("demo:codex:v2:grupos")).toBe("[]"));
+    expect((await codex.list("ca")).filter(e => e.category === "npc").length).toBe(3);
+  }, 60000);
+});
+
+describe("grupos de NPCs: o que o jogador recebe", () => {
+  it("só grupos liberados e só os NPCs que ele conhece; a prévia do mestre mostra o mesmo", async () => {
+    const mestre = codexDemo(true, "ca");
+    const [dain, brann, eira] = [await mestre.save("ca", null, 0, { ...base, title: "Dain" }), await mestre.save("ca", null, 0, { ...base, title: "Brann" }), await mestre.save("ca", null, 0, { ...base, title: "Eira" })];
+    const dados = JSON.parse(localStorage.getItem("demo:codex:v2")!) as { id: string; visible: boolean; revealed: string[] }[];
+    for (const e of dados) if (e.id !== brann) { e.visible = true; e.revealed = ["name"]; }
+    localStorage.setItem("demo:codex:v2", JSON.stringify(dados));
+    const aberto = await mestre.salvarGrupoDeNpcs!("ca", null, "Próxima sessão", "jogadores"), privado = await mestre.salvarGrupoDeNpcs!("ca", null, "Vilões", "mestre");
+    await mestre.integrantesDoGrupo!("ca", aberto, [dain, brann]); await mestre.integrantesDoGrupo!("ca", privado, [eira]);
+    expect((await mestre.gruposDeNpcs!("ca"))!.map(g => g.name)).toEqual(["Próxima sessão", "Vilões"]);
+
+    const jogador = codexDemo(false, "ca");
+    const vistos = await jogador.gruposDeNpcs!("ca");
+    expect(vistos).toEqual([{ id: aberto, name: "Próxima sessão", visibility: "jogadores", members: [dain] }]);
+    await expect(jogador.salvarGrupoDeNpcs!("ca", null, "X", "jogadores")).rejects.toThrow();
+    expect((await apiDePrevia(mestre).gruposDeNpcs!("ca"))).toEqual(vistos);
+    await expect(apiDePrevia(mestre).excluirGrupoDeNpcs!("ca", aberto)).rejects.toThrow(/somente leitura/);
+    await mestre.ordenarGruposDeNpcs!("ca", [privado, aberto]);
+    expect((await mestre.gruposDeNpcs!("ca"))!.map(g => g.name)).toEqual(["Vilões", "Próxima sessão"]);
+    await mestre.excluirGrupoDeNpcs!("ca", aberto);
+    expect((await mestre.list("ca")).length).toBe(3);   // os NPCs ficam
+  });
+});
+
+describe("fixados no servidor", () => {
+  const chave = (s: string) => `compendio:fixados:v1:u9:ca:${s}`;
+  const falso = (guardado: Record<string, string[]> | null) => {
+    const gravados: [string, string[]][] = [];
+    return { gravados, api: { fixadosListar: async () => guardado, fixadosGravar: async (_c: string, s: string, ids: string[]) => { gravados.push([s, ids]); } } as unknown as CodexApi };
+  };
+  it("a primeira vez sobe as preferências locais sem perdê-las; seções já gravadas no servidor prevalecem", async () => {
+    localStorage.setItem(chave("locais"), JSON.stringify(["a", "b"])); localStorage.setItem(chave("personagens"), JSON.stringify(["x"]));
+    const { api, gravados } = falso({ personagens: ["y", "x"] });
+    expect(await sincronizarFixados(api, "u9", "ca")).toBe(true);
+    expect(gravados).toEqual([["locais", ["a", "b"]]]);
+    expect(JSON.parse(localStorage.getItem(chave("personagens"))!)).toEqual(["y", "x"]);
+    expect(JSON.parse(localStorage.getItem(chave("locais"))!)).toEqual(["a", "b"]);
+  });
+  it("sem a migração (servidor devolve nulo) nada muda e nada é enviado; uma lista vazia no servidor também vale", async () => {
+    localStorage.setItem(chave("locais"), JSON.stringify(["a"]));
+    const semMigracao = falso(null);
+    expect(await sincronizarFixados(semMigracao.api, "u9", "ca")).toBe(false);
+    expect(semMigracao.gravados).toEqual([]);
+    expect(JSON.parse(localStorage.getItem(chave("locais"))!)).toEqual(["a"]);
+    const vazio = falso({ locais: [] });
+    await sincronizarFixados(vazio.api, "u9", "ca");
+    expect(JSON.parse(localStorage.getItem(chave("locais"))!)).toEqual([]);
+    expect(await sincronizarFixados(falso({}).api, "anon", "ca")).toBe(false);
+  });
+});

@@ -1,12 +1,13 @@
 // Registros fixados: um atalho por usuário e por campanha, igual em Locais, Personagens (NPCs) e Organizações.
-// Fixar só guarda a ordem dos atalhos neste navegador; nenhum atributo, vínculo ou conhecimento do registro muda, e o que o
+// Fixar só guarda a ordem dos atalhos (neste navegador e, quando a migração 0057 existe, no servidor por usuário e campanha);
+// nenhum atributo, vínculo ou conhecimento do registro muda, e o que o
 // usuário não pode ver nunca chega à lista (ela é filtrada pelos registros que a própria tela já recebeu).
 import { ArrowDown, ArrowUp, Pin, PinOff, type LucideIcon } from "lucide-react";
-import { useMemo, useSyncExternalStore, type DragEvent, type MouseEvent } from "react";
+import { useEffect, useMemo, useSyncExternalStore, type DragEvent, type MouseEvent } from "react";
 import { useAuth } from "../AuthContext";
 import { useCampaigns } from "../CampaignsContext";
 import type { AcaoDeMenu } from "../ui/MenuDeAcoes";
-import type { Conhecimento } from "./conhecimento";
+import { useCodexApi, type CodexApi, type Conhecimento } from "./conhecimento";
 
 export type SecaoFixavel = "locais" | "personagens" | "organizacoes";
 /** Seção de cada categoria de registro. Aventureiros não se fixam; só os NPCs. */
@@ -32,6 +33,50 @@ function gravar(k: string, v: string[]) {
   cache.set(k, v);
   try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* a ordem vale só nesta sessão */ }
   avisar();
+  agendarEnvio(k);
+}
+
+// ---- servidor (0057). O navegador continua sendo a cópia de trabalho: sem a migração ou sem rede nada muda para o usuário.
+type Remoto = { uid: string; cid: string; api: CodexApi };
+let remoto: Remoto | null = null;
+const envios = new Map<string, ReturnType<typeof setTimeout>>();
+const SECOES: SecaoFixavel[] = ["locais", "personagens", "organizacoes"];
+function agendarEnvio(k: string) {
+  const r = remoto, secao = SECOES.find(s => r && k === chaveDe(r.uid, r.cid, s));
+  if (!r || !secao || !r.api.fixadosGravar) return;
+  clearTimeout(envios.get(k));
+  envios.set(k, setTimeout(() => { envios.delete(k); void Promise.resolve(r.api.fixadosGravar!(r.cid, secao, ler(k))).catch(() => { /* fica no navegador; o próximo ajuste tenta de novo */ }); }, 300));
+}
+const igual = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+/** Traz a ordem do servidor. Seção ainda sem linha no servidor sobe com o que já existe neste navegador (migração única, sem perder nada). */
+export async function sincronizarFixados(api: CodexApi, uid: string, cid: string): Promise<boolean> {
+  if (uid === "anon" || !api.fixadosListar || !api.fixadosGravar) return false;
+  const servidor = await api.fixadosListar(cid);
+  if (!servidor) return false;
+  let mudou = false;
+  for (const s of SECOES) {
+    const k = chaveDe(uid, cid, s), remota = servidor[s];
+    if (Array.isArray(remota)) {
+      const v = [...new Set(remota.filter((x): x is string => typeof x === "string" && !!x && x.length <= 100))].slice(0, MAX);
+      if (!igual(v, ler(k))) { cache.set(k, v); try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* só nesta sessão */ } mudou = true; }
+    } else if (ler(k).length) await api.fixadosGravar(cid, s, ler(k));
+  }
+  remoto = { uid, cid, api };
+  if (mudou) avisar();
+  return true;
+}
+/** Monta uma vez no aplicativo: sincroniza ao entrar na campanha e ao voltar para a aba. */
+export function SincronizadorDeFixados() {
+  const api = useCodexApi(), uid = useAuth().user?.id, cid = useCampaigns().active?.campaign.id;
+  useEffect(() => {
+    if (!api || !uid || !cid) return;
+    let vivo = true, ultimo = 0;
+    const rodar = () => { ultimo = Date.now(); void sincronizarFixados(api, uid, cid).catch(() => { /* segue com o navegador */ }); };
+    const volta = () => { if (vivo && document.visibilityState === "visible" && Date.now() - ultimo > 30_000) rodar(); };
+    rodar(); document.addEventListener("visibilitychange", volta);
+    return () => { vivo = false; document.removeEventListener("visibilitychange", volta); if (remoto?.uid === uid && remoto.cid === cid) remoto = null; };
+  }, [api, uid, cid]);
+  return null;
 }
 const mover = (ids: string[], id: string, delta: number) => {
   const de = ids.indexOf(id), para = de + delta;

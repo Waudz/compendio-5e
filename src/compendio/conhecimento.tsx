@@ -257,7 +257,18 @@ export interface CodexApi {
   exemplarPersonalizavel?(): Promise<boolean>;
   propriedadesDoExemplar?(): Promise<boolean>;
   removeDefinition?(cid: string, kind: TipoDefinicao, id: string, version: number, sheet?: Secao[], originalName?: string): Promise<void>;
+  /** 0057: fixados de cada usuário. `null` enquanto a migração não existe; o aplicativo segue só com o navegador. */
+  fixadosListar?(cid: string): Promise<Partial<Record<string, string[]>> | null>;
+  fixadosGravar?(cid: string, secao: string, ids: string[]): Promise<void>;
+  /** 0057: grupos de NPCs. `null` enquanto a migração não existe. O jogador só recebe os grupos liberados e os NPCs que já conhece. */
+  gruposDeNpcs?(cid: string): Promise<GrupoDeNpcs[] | null>;
+  salvarGrupoDeNpcs?(cid: string, id: string | null, nome: string, visibilidade: VisibilidadeDoGrupo): Promise<string>;
+  excluirGrupoDeNpcs?(cid: string, id: string): Promise<void>;
+  ordenarGruposDeNpcs?(cid: string, ids: string[]): Promise<void>;
+  integrantesDoGrupo?(cid: string, id: string, npcs: string[]): Promise<void>;
 }
+export type VisibilidadeDoGrupo = "mestre" | "jogadores";
+export type GrupoDeNpcs = { id: string; name: string; visibility: VisibilidadeDoGrupo; members: string[] };
 export const ERRO_CODEX =
   "Não foi possível acessar o conhecimento da campanha. Verifique a conexão e a configuração da migração do Compêndio.";
 function conferir<T>(r: { data: T | null; error: unknown }): T {
@@ -378,6 +389,13 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     identifyItem: async (cid, token) => semErro(await client.rpc("codex_identify_item", { p_campaign: cid, p_token: token })),
     propriedadesDoExemplar: async () => { const r = await client.rpc("codex_item_props_capability"); return !r.error && r.data === true; },
     exemplarPersonalizavel: async () => { const r = await client.rpc("codex_exemplar_custom_capability"); return !r.error && r.data === true; },
+    fixadosListar: async cid => { const r = await client.rpc("codex_pins_list", { p_campaign: cid }); return r.error || !r.data || typeof r.data !== "object" ? null : (r.data as Record<string, string[]>); },
+    fixadosGravar: async (cid, secao, ids) => semErro(await client.rpc("codex_pins_save", { p_campaign: cid, p_section: secao, p_ids: ids })),
+    gruposDeNpcs: async cid => { const r = await client.rpc("codex_npc_groups_list", { p_campaign: cid }); return r.error || !Array.isArray(r.data) ? null : (r.data as GrupoDeNpcs[]); },
+    salvarGrupoDeNpcs: async (cid, id, nome, visibilidade) => conferir(await client.rpc("codex_npc_group_save", { p_campaign: cid, p_id: id, p_name: nome, p_visibility: visibilidade })) as string,
+    excluirGrupoDeNpcs: async (cid, id) => semErro(await client.rpc("codex_npc_group_delete", { p_campaign: cid, p_id: id })),
+    ordenarGruposDeNpcs: async (cid, ids) => semErro(await client.rpc("codex_npc_group_order", { p_campaign: cid, p_ids: ids })),
+    integrantesDoGrupo: async (cid, id, npcs) => semErro(await client.rpc("codex_npc_group_members_set", { p_campaign: cid, p_id: id, p_npcs: npcs })),
     saveDefinition: async (cid, d, sheet, baseName) =>
       conferir(await client.rpc("codex_definition_save", { p_campaign: cid, p_kind: d.kind, p_definition_id: d.definitionId, p_version: d.version, p_base_id: d.baseId ?? null, p_data: d.data, p_sheet: sheet, p_base_name: baseName ?? null })) as number,
     removeDefinition: async (cid, kind, id, version, sheet, originalName) => {

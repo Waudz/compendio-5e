@@ -9,6 +9,7 @@ import { PageViewport } from "./PageViewport";
 import logo from "../compendio-logo.svg";
 import { VoltarPaginaContext } from "./voltarPagina";
 import { currentPage, historyOf, visitPage, stepHistory } from "./tabHistory";
+import { SincronizadorDeFixados } from "./compendio/fixados";
 import { NotificacoesProvider, SinoNotificacoes } from "./compendio/Notificacoes";
 import { secaoDaConsulta } from "./compendio/secaoDaConsulta";
 import { ehCategoriaDeRegra } from "./Compendio";
@@ -398,7 +399,7 @@ function Workspace({ userId }: { userId: string }) {
       ...(!mobile ? [{ label: "Abrir em outro grupo", onSelect: () => openContentLink(s, origem, false) }] : []),...extras] }),
   }), [openContentLink, mobile, model, visit, aoLado]);
 
-  return <NotificacoesProvider><CatalogoDaCampanha/><AdotarRetratosDosNpcs/><AbrirEmAbaContext.Provider value={abrirEmAba}><UnsavedContext.Provider value={unsaved.api}><div className={chromeHidden ? "app chrome-hidden" : "app"}>
+  return <NotificacoesProvider><CatalogoDaCampanha/><SincronizadorDeFixados/><AdotarRetratosDosNpcs/><AbrirEmAbaContext.Provider value={abrirEmAba}><UnsavedContext.Provider value={unsaved.api}><div className={chromeHidden ? "app chrome-hidden" : "app"}>
     <aside className={collapsed ? "sidebar collapsed" : "sidebar"}>
       <div className="brand"><span className="brand-marca"><img src={logo} width={24} height={24} alt=""/></span>{!collapsed && <strong>Compêndio</strong>}<SinoNotificacoes onOpenContent={s => model.getActiveTabset()?.getSelectedNode() ? visit(s) : openContentLink(s, undefined, true)}/></div>
       <div className="campaign">

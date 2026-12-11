@@ -15,7 +15,8 @@ import { origemPublica, rotuloClasse, rotuloRaca } from './criador/rotulos';
 // Ficha completa só para dono/mestre; os demais consultam a identidade pública na carta compartilhada.
 import { ROTULO_SITUACAO, useCiclo } from "./CicloPersonagens";
 import { criacaoIncompleta } from "./criador/incompleta";
-import { Drama, Settings2, Trash2, UserRound } from "lucide-react";
+import { Drama, Settings2, Trash2, UserRound, Users } from "lucide-react";
+import type { AcaoDeMenu } from "./ui/MenuDeAcoes";
 import { BotaoCriar, type OpcaoDeCriacao } from "./ui/BotaoCriar";
 import { BarraDeSelecao, useSelecao } from "./ui/SelecaoMultipla";
 import { CartoesCategoria, FerramentasCategoria, FiltroCompacto, FiltroSegmentado } from "./compendio/ComponentesCategoria";
@@ -49,6 +50,7 @@ import { listarPersonagens, rotuloPrivacidade, type ListaPersonagens, type Perso
 import { RetratoQuadrado } from "./RetratoCombate";
 import { ExploradorDeRegistros, useRegistroAberto } from "./ui/ExploradorDeRegistros";
 import { useAcoesDeFixar, useFixados } from "./compendio/fixados";
+import { JanelaDeGrupos, JanelaDosGruposDoNpc, ROTULO_VISIBILIDADE, useGruposDeNpcs } from "./compendio/gruposDeNpcs";
 import { EditorEnquadramento } from "./imagem/EditorEnquadramento";
 import { estiloEnquadramento, juntar, separar, type Enquadramento } from "./imagem/enquadramento";
 import type { TabSpec } from "./workspace";
@@ -201,6 +203,9 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const rascunhos: LinhaDePersonagem[] = (fichas ? [] : locais).map(g => ({ id: g.id, title: g.nome, category: "character", body: "", subtitle: `${rotuloClasse(g.classId)} · nível ${g.nivel} · guiado (neste navegador)`,
     rodape: "Rascunho", spec: { kind: "criador", ref: g.id, title: g.nome }, busca: normalizar(g.nome), situacaoDaLinha: "ativos", npc: false }));
   const fx = useFixados("personagens"), acoesDeFixar = useAcoesDeFixar();
+  // grupos de NPCs (0057): só filtram a lista; quem vê cada grupo e cada NPC dentro dele é decidido pelo servidor
+  const gp = useGruposDeNpcs(), [grupoId, setGrupoId] = useState<string | null>(null), [gerenciandoGrupos, setGerenciandoGrupos] = useState(false), [gruposDoNpc, setGruposDoNpc] = useState<{ id: string; nome: string } | null>(null);
+  const grupo = gp.grupos.find(g => g.id === grupoId), emGrupo = new Set(grupo?.members);
   const universo = [...doGrupo.map(linhaDe), ...rascunhos, ...npcsDoCompendio];
   const termos = normalizar(pesquisa).split(/\s+/).filter(Boolean);
   const comEstado = (l: LinhaDePersonagem): LinhaDePersonagem => {
@@ -213,7 +218,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   };
   // com um local escolhido, cada cartão diz por que apareceu
   const comMotivo = (l: LinhaDePersonagem): LinhaDePersonagem => local ? { ...l, rodape: [l.rodape, ...(ligados?.get(l.id) ?? [])].filter(Boolean).join(" · ") } : l;
-  const linhas = universo.map(comEstado).filter(l => (!local || !!ligados?.has(l.id)) && (tipo === "todos" || (tipo === "npcs") === l.npc) && (situacao === "todos" || l.situacaoDaLinha === situacao) && (comFicha === "todos" || !!l.semFicha === (comFicha === "sem")) && termos.every(t => l.busca.includes(t)))
+  const linhas = universo.map(comEstado).filter(l => (!local || !!ligados?.has(l.id)) && (!grupo || (l.npc && emGrupo.has(l.id))) && (tipo === "todos" || (tipo === "npcs") === l.npc) && (situacao === "todos" || l.situacaoDaLinha === situacao) && (comFicha === "todos" || !!l.semFicha === (comFicha === "sem")) && termos.every(t => l.busca.includes(t)))
     .sort((a, b) => compararPersonagens({ nome: a.title, meu: !a.npc && a.personagem?.meu }, { nome: b.title, meu: !b.npc && b.personagem?.meu }, ordem === "inverso")).map(comMotivo);
   // NPCs fixados vêm antes dos demais NPCs; aventureiros ficam sempre acima de todos os NPCs e não se fixam
   const npcsFixos = fx.ordenar(linhas.filter(l => l.npc)), fixosIds = new Set(npcsFixos.map(l => l.id)), npcsResto = linhas.filter(l => l.npc && !fixosIds.has(l.id));
@@ -242,6 +247,11 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   };
 
   const extrasDe = (linha: LinhaCompendio) => {
+    const l = linha as LinhaDePersonagem;
+    const grupos: AcaoDeMenu[] = mestre && l.npc && gp.disponivel ? [{ rotulo: "Grupos de NPCs…", icone: Users, acao: () => setGruposDoNpc({ id: l.id, nome: l.title }) }] : [];
+    return [...extrasBase(linha), ...grupos];
+  };
+  const extrasBase = (linha: LinhaCompendio) => {
     const l = linha as LinhaDePersonagem, p = l.personagem;
     if (!p) return l.entry ? acoesDe({ titulo: l.title, entry: l.entry }) : [];
     const fixar = l.npc ? acoesDeFixar({ id: l.id, category: "npc" }) : [];
@@ -256,7 +266,8 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   // sob o título "Meus personagens" a marca em cada cartão só repetiria o agrupamento
   const semMarca = (rows: LinhaDePersonagem[]) => rows.map(l => ({ ...l, meu: false, rodape: l.rodape?.replace(/^Meu personagem( · )?/, "") || undefined }));
   const criacao: OpcaoDeCriacao[] = [{ rotulo: "Criar aventureiro", icone: UserRound, acao: novo },
-    ...(mestre && codex && !somenteMeus ? [{ rotulo: "Criar NPC", icone: Drama, acao: () => setCriandoNpc(true) }] : [])];
+    ...(mestre && codex && !somenteMeus ? [{ rotulo: "Criar NPC", icone: Drama, acao: () => setCriandoNpc(true) }] : []),
+    ...(mestre && gp.disponivel && !somenteMeus ? [{ rotulo: "Grupos de NPCs", icone: Users, acao: () => setGerenciandoGrupos(true) }] : [])];
 
   const pagina = <div className="content personagens cd-page pagina-gestao">
     {confirmar}
@@ -273,6 +284,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
         <FiltroCompacto rotulo="Ficha" valor={comFicha} opcoes={FICHAS} onEscolher={setComFicha}/>
         {tipo !== "npcs" && <FiltroCompacto rotulo="Situação" valor={situacao} opcoes={SITUACOES} onEscolher={setSituacao}/>}
       </>}<FiltroDeLocal locais={locaisDaCampanha} valor={local} onEscolher={setLocal}/></div>}/>
+    {grupo && <p className="notice grupo-ativo" role="status">Grupo <strong>{grupo.name}</strong>{mestre ? ` · ${ROTULO_VISIBILIDADE[grupo.visibility]}` : ""}. <button type="button" className="btn-secondary" onClick={() => setGrupoId(null)}>Mostrar todos</button></p>}
     {vazio && !dados?.avisoFichas && <p className="muted" data-testid="personagens-vazio">Nenhum personagem ainda. Crie o primeiro.</p>}
     {local && !ligados && <p className="muted" role="status">Procurando vínculos de {local.nome}…</p>}
     {!!dados && !vazio && !linhas.length && (!local || !!ligados) && <p className="muted" role="status">{local ? `Nenhum personagem ligado a ${local.nome} neste filtro.` : termos.length ? "Nenhum personagem encontrado nesta pesquisa." : "Nenhum personagem neste filtro."}</p>}
@@ -303,12 +315,16 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
           {descartando === g.id ? <><button className="btn-secondary danger" onClick={() => descartar(g)}>Confirmar descarte</button><button className="btn-secondary" onClick={() => setDescartando(null)}>Cancelar</button></>
             : <button className="btn-secondary danger" onClick={() => setDescartando(g.id)} aria-label={`Descartar rascunho local ${g.nome}`}>Descartar</button>}</span></li>)}</ul></div>}
     {criandoNpc && <EditorConhecimento category="npc" entry={null} onDone={id => { setCriandoNpc(false); avisarRegistros(); if (!id) return; avisarConhecimento(); setAviso(null); onOpenContent(registroSpec(id)); }}/>}
+    {gerenciandoGrupos && <JanelaDeGrupos npcs={universo.filter(l => l.npc).map(l => ({ id: l.id, nome: l.title })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))} onFechar={() => setGerenciandoGrupos(false)}/>}
+    {gruposDoNpc && <JanelaDosGruposDoNpc npc={gruposDoNpc} onFechar={() => setGruposDoNpc(null)}/>}
     {falha && <Aviso erro t={falha}/>}{janelas}
   </div>;
   if (emJanela) return pagina;
   return <ExploradorDeRegistros rotuloLista={somenteMeus ? "Todos os meus personagens" : "Todos os personagens"} id="personagens" titulo={somenteMeus ? "Meus personagens" : "Personagens"} aberto={aberto} abrir={abrirAqui} onOpenContent={onOpenContent}
     busca={pesquisa} onBusca={setPesquisa} rotuloBusca="Buscar personagem"
-    grupos={[...(somenteMeus ? [] : [{ titulo: "Meus personagens", itens: meus.filter(l => !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]), { titulo: somenteMeus ? "Jogadores" : tituloOutros, itens: (somenteMeus ? linhas.filter(l => !l.npc) : outros).filter(l => !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }, ...(npcsFixos.length ? [{ titulo: "NPCs fixados", itens: npcsFixos.filter(l => !!l.spec).map(l => ({ id: l.id, nome: l.title, spec: l.spec! })), ordenar: { mover: fx.mover, reordenar: fx.reordenar } }] : []), { titulo: npcsFixos.length ? "Demais NPCs" : "NPCs", itens: npcsResto.filter(l => !!l.spec).map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]}>
+    grupos={[...(somenteMeus ? [] : [{ titulo: "Meus personagens", itens: meus.filter(l => !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]), { titulo: somenteMeus ? "Jogadores" : tituloOutros, itens: (somenteMeus ? linhas.filter(l => !l.npc) : outros).filter(l => !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }, ...(npcsFixos.length ? [{ titulo: "NPCs fixados", itens: npcsFixos.filter(l => !!l.spec).map(l => ({ id: l.id, nome: l.title, spec: l.spec! })), ordenar: { mover: fx.mover, reordenar: fx.reordenar } }] : []),
+      ...(!somenteMeus && gp.disponivel && (gp.grupos.length > 0 || mestre) ? [{ titulo: "Grupos de NPCs", itens: [], filtros: gp.grupos.map(g => ({ id: g.id, nome: g.name, atual: g.id === grupoId, nota: mestre && g.visibility === "mestre" ? "privado" : undefined, aoEscolher: () => { abrirAqui(undefined); setGrupoId(g.id === grupoId ? null : g.id); } })), acao: mestre ? { rotulo: gp.grupos.length ? "Gerenciar grupos" : "Criar grupo de NPCs", aoClicar: () => setGerenciandoGrupos(true) } : undefined }] : []),
+      { titulo: "Todos os NPCs", itens: [...npcsFixos, ...npcsResto].filter(l => !!l.spec).map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]}>
     {pagina}
   </ExploradorDeRegistros>;
 }
