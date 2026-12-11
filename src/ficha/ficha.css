@@ -462,3 +462,7 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
   .ficha-itens.lista .item-cartao { grid-template-areas: "nome nome" "dados rodape"; row-gap: 2px; padding-block: 6px; }
   .ficha-itens.lista .item-cartao:has(.item-dados:empty) { grid-template-areas: "nome rodape"; }
 }
+/* A ficha (e a edição dela) não é um cartão dentro da página: o fundo é contínuo e só as seções têm fundo e borda próprios.
+   A largura de leitura continua limitada. */
+.sistema-dnd.content.ficha.auth.wide, .content.ficha.auth.wide.sistema-dnd.ficha-jogo { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.ficha.ficha-jogo .ficha-cabecalho { background: transparent; }
