@@ -5,5 +5,5 @@ const modern2014 = (d: CharacterDraft) => d.catalogueVersion === "character-srd-
 /** Equipamento inicial da classe e da origem já confirmados (fichas de versão anterior não têm essa etapa). */
 export const gruposCompletos = (d: CharacterDraft) => !modern2014(d) || (d.decisions.some(x => x.id === "equipment-accepted" && x.optionIds.includes("yes")) && d.decisions.some(x => x.id === "background-equipment" && x.optionIds.includes("accepted")));
 /** Nenhum ponto de atributo gasto: todos ainda no valor inicial. */
-const semAtributos = (d: CharacterDraft) => d.abilityMethod !== "manual" && Object.values(d.baseAbilities).every(v => v === 8);
+export const semAtributos = (d: CharacterDraft) => d.abilityMethod !== "manual" && Object.values(d.baseAbilities).every(v => v === 8);
 export const criacaoIncompleta = (sheet: { pending: string[] }, d: CharacterDraft) => modern2014(d) && (sheet.pending.length > 0 || !gruposCompletos(d) || semAtributos(d));

@@ -1,4 +1,5 @@
 // Traduz as pendências do motor para linguagem de jogador e diz em que etapa cada uma se resolve.
+import { semAtributos } from "./incompleta";
 import type { CharacterDraft, CharacterSheet } from "../rules/character-domain";
 import { choices2014, origemEntregue2014, selected2014, type Choice2014 } from "./regras-2014";
 
@@ -34,6 +35,7 @@ export function pendencias2014(draft: CharacterDraft, sheet: CharacterSheet): Pe
     else if (tipo === "invalid-expertise") add(etapa, `${escolha.name}: escolha só perícias que você tem.`, p);
     else { const feitas = selected2014(draft, alvo).length; add(etapa, `${escolha.name}: ${feitas} de ${escolha.count} escolhidas.`, p); }
   }
+  if (draft.catalogueVersion === "character-srd-2014-v2" && semAtributos(draft)) add("atributos", "Distribua os pontos de atributo.", "atributos");
   if (!equipamentoDaClasseAceito(draft)) add("equipamento", "Escolha o equipamento inicial.", "equipamento-classe");
   if (!origemEntregue2014(draft)) add("equipamento", "Revise o equipamento da origem.", "equipamento-origem");
   return lista;
