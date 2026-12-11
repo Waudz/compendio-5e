@@ -1,13 +1,11 @@
 import { LinhaDeInventario } from '../itens/CartaoDoExemplar';
-import {MenuFlutuante} from '../ui/MenuFlutuante';
+import {BarraDeFiltros,type FiltroDeEscolha,type FiltroPersonalizado} from '../ui/BarraDeFiltros';
 import { ImagemDoExemplar } from '../itens/ImagemDoExemplar';
 import { raridadeVisivel } from '../itens/exemplar';
 import {iconeDoLocal} from './campos';
 import {iconeDeItem,iconeDeMagia,iconeDeCriatura,iconeDeRegra} from '../ui/iconesDeEntidade';
 import {alternarPeloCartao} from '../ui/SelecaoMultipla';
-import {LayoutGrid,List,ExternalLink,Map as MapIcon,Flag,ScrollText,Backpack,CircleHelp,ArrowUpDown,Check,Skull,Pin,Sparkles,Eye,EyeOff,type LucideIcon} from 'lucide-react';
-import {useRef,useState} from 'react';
-import {useFecharMenu} from '../useFecharMenu';
+import {ExternalLink,Map as MapIcon,Flag,ScrollText,Backpack,CircleHelp,Skull,Pin,Sparkles,Eye,EyeOff,Mail,StickyNote,NotebookText,BookOpen,type LucideIcon} from 'lucide-react';
 import {NomeComAlcunha} from '../ui/NomeComAlcunha';
 import type {ReactNode} from 'react';
 import {useAbrirEmAba} from '../abrirEmAba';
@@ -25,25 +23,23 @@ import {useCampaigns} from '../CampaignsContext';
 import {useModoJogador} from '../modoJogador';
 import type {TabSpec} from '../workspace';
 export function CabecalhoCategoria({title,actions}:{title:string;onBack?:()=>void;actions?:ReactNode}){return <><header className="cd-heading"><h1>{title}</h1><div>{actions}</div></header></>;}
-export function FerramentasCategoria({query,onQuery,view,onView,order,onOrder,filters,sortOptions,acoes,searchLabel="Pesquisar nesta categoria",placeholder="Pesquisar nesta categoria…",compacta=true}:{/** Em painel estreito a ordenação vira um ícone com menu e tudo cabe numa linha. */acoes?:ReactNode;compacta?:boolean;placeholder?:string;query:string;onQuery:(q:string)=>void;view:'lista'|'grade';onView:(v:'lista'|'grade')=>void;order:string;onOrder:(v:string)=>void;filters?:ReactNode;sortOptions?:{value:string;label:string}[];searchLabel?:string}){
- const opcoes=sortOptions??[{value:"nome",label:"Nome A–Z"},{value:"inverso",label:"Nome Z–A"}];
- return <><label className="cd-search"><span className="sr-only">{searchLabel}</span><input type="search" value={query} placeholder={placeholder} onChange={e=>onQuery(e.target.value)}/></label><div className={compacta?"cd-tools compacta":"cd-tools"}>{filters}<label className="cd-order">Ordenar<select aria-label="Ordenar por" value={order} onChange={e=>onOrder(e.target.value)}>{opcoes.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></label>{compacta&&<MenuDeOrdem opcoes={opcoes} valor={order} onEscolher={onOrder}/>}{acoes}<div className="cd-views" role="group" aria-label="Visualização"><button aria-label={view==='grade'?'Visualizar em lista':'Visualizar em grade'} title={view==='grade'?'Visualizar em lista':'Visualizar em grade'} onClick={()=>onView(view==='grade'?'lista':'grade')}>{view==='grade'?<List size={16}/>:<LayoutGrid size={16}/>}</button></div></div></>;
+/** Barra de pesquisa e filtros das categorias: um único componente (BarraDeFiltros) para todas as abas. */
+export function FerramentasCategoria({query,onQuery,view,onView,order,onOrder,sortOptions,searchLabel="Pesquisar nesta categoria",placeholder="Pesquisar nesta categoria…",filtros,personalizados,selecao,barraDeSelecao}:{placeholder?:string;query:string;onQuery:(q:string)=>void;view:'lista'|'grade';onView:(v:'lista'|'grade')=>void;order:string;onOrder:(v:string)=>void;sortOptions?:{value:string;label:string}[];searchLabel?:string;filtros?:FiltroDeEscolha[];personalizados?:FiltroPersonalizado[];selecao?:ReactNode;barraDeSelecao?:ReactNode}){
+ return <BarraDeFiltros busca={query} aoBuscar={onQuery} rotuloBusca={searchLabel} placeholder={placeholder} ordem={order} aoOrdenar={onOrder} opcoesDeOrdem={sortOptions} visao={view} aoVisao={onView} filtros={filtros} personalizados={personalizados} selecao={selecao} barraDeSelecao={barraDeSelecao}/>;
 }
 const ICONE_SEM_IMAGEM:Record<string,LucideIcon>={location:MapIcon,organization:Flag,discovery:ScrollText,item:Backpack,itens:Backpack,monster:Skull,monstros:Skull,magias:Sparkles};
 /** Ícone de uma linha sem imagem, pela categoria e pelo que a própria lista já informa dela. */
+/** Um ícone por tipo de documento: nada de ícone de item ou de classe nos cartões de Documentos. */
+const ICONE_DOCUMENTO:Record<string,LucideIcon>={Carta:Mail,Mapa:MapIcon,Livro:BookOpen,Bilhete:StickyNote,'Diário':NotebookText,Documento:ScrollText};
 function iconeDaLinha(row:LinhaCompendio):LucideIcon|undefined{
+ if((row.category==='discovery'||row.category==='item')&&row.filter&&ICONE_DOCUMENTO[row.filter])return ICONE_DOCUMENTO[row.filter];
+ if(row.category==='discovery')return row.filter==='Itens'?iconeDeItem(row.title,row.subtitle):ScrollText;
  if(row.category==='item'||row.category==='itens')return iconeDeItem(row.title,row.subtitle);
  if(row.category==='magias')return iconeDeMagia(row.subtitle);
  if(row.category==='monster'||row.category==='monstros')return iconeDeCriatura(row.subtitle||row.legenda);
  return iconeDeRegra(row.category) ?? ICONE_SEM_IMAGEM[row.category];
 }
-export function MenuDeOrdem({opcoes,valor,onEscolher}:{opcoes:{value:string;label:string}[];valor:string;onEscolher:(v:string)=>void}){
- const [aberto,setAberto]=useState(false),menu=useRef<HTMLDivElement>(null),gatilho=useRef<HTMLButtonElement>(null);
- useFecharMenu(aberto,menu,gatilho,()=>setAberto(false));
- const atual=opcoes.find(o=>o.value===valor)?.label??opcoes[0]?.label??'';
- return <span className="menu-acoes cd-order-menu"><button ref={gatilho} type="button" className="cd-order-botao" aria-label={`Ordenar: ${atual}`} title={`Ordenar: ${atual}`} aria-haspopup="menu" aria-expanded={aberto} onClick={()=>setAberto(a=>!a)}><ArrowUpDown size={16} aria-hidden="true"/></button>
-  <MenuFlutuante aberto={aberto} ancora={{gatilho}} rotulo="Ordenar" referencia={menu}>{opcoes.map(o=><button key={o.value} type="button" role="menuitemradio" aria-checked={o.value===valor} onClick={()=>{setAberto(false);onEscolher(o.value);gatilho.current?.focus();}}><Check size={14} aria-hidden="true" style={{visibility:o.value===valor?'visible':'hidden'}}/> {o.label}</button>)}</MenuFlutuante></span>;
-}
+export {MenuDeOrdem} from '../ui/MenuDeOrdem';
 export function ImagemLinha({row,size=160}:{row:LinhaCompendio;size?:number}){const capas=useCapaPadrao();const e=row.entry;
  if(e&&(e.category==='discovery'||e.category==='item')){const capa=capas.resolver({...e,tipo:tipoDaDescoberta(e)});
   if(capa&&'arquivo' in capa)return <ImagemConhecida path={capa.arquivo} framing={capa.framing} tamanho={size}/>;

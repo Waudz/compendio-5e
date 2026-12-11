@@ -9,10 +9,11 @@ import { useCampaigns } from "../CampaignsContext";
 import type { AcaoDeMenu } from "../ui/MenuDeAcoes";
 import { useCodexApi, type CodexApi, type Conhecimento } from "./conhecimento";
 
-export type SecaoFixavel = "locais" | "personagens" | "organizacoes";
+/** As três primeiras também sobem para o servidor (0057). As demais ficam neste navegador, por usuário e campanha: a tabela do servidor só aceita aquelas três seções. */
+export type SecaoFixavel = "locais" | "personagens" | "organizacoes" | "documentos" | "itens" | "magias" | "monstros" | "encontros";
 /** Seção de cada categoria de registro. Aventureiros não se fixam; só os NPCs. */
-export const SECAO_DA_CATEGORIA: Record<string, SecaoFixavel | undefined> = { location: "locais", npc: "personagens", organization: "organizacoes" };
-const NOME: Record<SecaoFixavel, string> = { locais: "local", personagens: "NPC", organizacoes: "organização" };
+export const SECAO_DA_CATEGORIA: Record<string, SecaoFixavel | undefined> = { location: "locais", npc: "personagens", organization: "organizacoes", discovery: "documentos", item: "documentos", itens: "itens", magias: "magias", monstros: "monstros" };
+const NOME: Record<SecaoFixavel, string> = { locais: "local", personagens: "NPC", organizacoes: "organização", documentos: "documento", itens: "item", magias: "magia", monstros: "criatura", encontros: "encontro" };
 const MAX = 200, VAZIO: string[] = [];
 
 const ouvintes = new Set<() => void>();
@@ -40,7 +41,7 @@ function gravar(k: string, v: string[]) {
 type Remoto = { uid: string; cid: string; api: CodexApi };
 let remoto: Remoto | null = null;
 const envios = new Map<string, ReturnType<typeof setTimeout>>();
-const SECOES: SecaoFixavel[] = ["locais", "personagens", "organizacoes"];
+const SECOES: SecaoFixavel[] = ["locais", "personagens", "organizacoes"];   // as únicas que o servidor aceita
 function agendarEnvio(k: string) {
   const r = remoto, secao = SECOES.find(s => r && k === chaveDe(r.uid, r.cid, s));
   if (!r || !secao || !r.api.fixadosGravar) return;
@@ -119,15 +120,22 @@ export function useAcoesDeFixar() {
   const { uid, cid } = useDono();
   return (e?: Pick<Conhecimento, "id" | "category"> & { registered?: boolean }): AcaoDeMenu[] => {
     const secao = e && e.registered !== false ? SECAO_DA_CATEGORIA[e.category] : undefined;
-    if (!e || !secao || !cid) return [];
-    const k = chaveDe(uid, cid, secao), ids = ler(k), pos = ids.indexOf(e.id), nome = NOME[secao];
-    if (pos < 0) return [{ rotulo: `Fixar ${nome}`, icone: Pin, acao: () => gravar(k, [...ids, e.id].slice(-MAX)) }];
-    return [
-      { rotulo: `Desafixar ${nome}`, icone: PinOff, acao: () => gravar(k, ids.filter(x => x !== e.id)) },
-      ...(pos > 0 ? [{ rotulo: "Mover fixado para cima", icone: ArrowUp, acao: () => gravar(k, mover(ids, e.id, -1)) }] : []),
-      ...(pos < ids.length - 1 ? [{ rotulo: "Mover fixado para baixo", icone: ArrowDown, acao: () => gravar(k, mover(ids, e.id, 1)) }] : []),
-    ];
+    return e && secao && cid ? acoesDa(chaveDe(uid, cid, secao), e.id, NOME[secao]) : [];
   };
+}
+/** O mesmo menu para uma seção escolhida (encontros, que não são registros do Compêndio). */
+export function useAcoesDeFixarSecao() {
+  const { uid, cid } = useDono();
+  return (secao: SecaoFixavel, id: string): AcaoDeMenu[] => cid ? acoesDa(chaveDe(uid, cid, secao), id, NOME[secao]) : [];
+}
+function acoesDa(k: string, id: string, nome: string): AcaoDeMenu[] {
+  const ids = ler(k), pos = ids.indexOf(id);
+  if (pos < 0) return [{ rotulo: `Fixar ${nome}`, icone: Pin, acao: () => gravar(k, [...ids, id].slice(-MAX)) }];
+  return [
+    { rotulo: `Desafixar ${nome}`, icone: PinOff, acao: () => gravar(k, ids.filter(x => x !== id)) },
+    ...(pos > 0 ? [{ rotulo: "Mover fixado para cima", icone: ArrowUp, acao: () => gravar(k, mover(ids, id, -1)) }] : []),
+    ...(pos < ids.length - 1 ? [{ rotulo: "Mover fixado para baixo", icone: ArrowDown, acao: () => gravar(k, mover(ids, id, 1)) }] : []),
+  ];
 }
 
 export type ItemFixado = { id: string; nome: string; icone?: LucideIcon; atual?: boolean; aoClicar: (e: MouseEvent<HTMLButtonElement>) => void; aoMeio?: (e: MouseEvent<HTMLButtonElement>) => void; aoDireito?: (e: MouseEvent<HTMLButtonElement>) => void };

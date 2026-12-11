@@ -1,20 +1,20 @@
 /** Barra de busca e filtros compartilhada pelas páginas de categoria: busca, Filtros, ordenação, visão e seleção na mesma linha;
  *  os filtros ativos aparecem como chips removíveis logo abaixo. Cada categoria só declara seus filtros. */
 import { LayoutGrid, List, ListChecks, SlidersHorizontal, X } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
-import { MenuDeOrdem } from "../compendio/ComponentesCategoria";
+import { Fragment, useRef, useState, type ReactNode } from "react";
+import { MenuDeOrdem } from "./MenuDeOrdem";
 import { useFecharMenu } from "../useFecharMenu";
 import "./barraDeFiltros.css";
 
 /** Um filtro de escolha única; `padrao` é o valor sem filtro. */
-export type FiltroDeEscolha = { id: string; rotulo: string; valor: string; padrao: string; opcoes: [string, string][]; aoMudar: (v: string) => void; oculto?: boolean };
+export type FiltroDeEscolha = { id: string; rotulo: string; valor: string; padrao: string; opcoes: [string, string][]; aoMudar: (v: string) => void; oculto?: boolean; /** Título da divisão do painel em que o filtro aparece. */ secao?: string };
 /** Um filtro com controle próprio (ex.: local); `texto` é o que o chip mostra quando ativo. */
-export type FiltroPersonalizado = { id: string; rotulo: string; texto?: string; controle: ReactNode; limpar: () => void };
+export type FiltroPersonalizado = { id: string; rotulo: string; texto?: string; controle: ReactNode; limpar: () => void; secao?: string; oculto?: boolean };
 
 export function BarraDeFiltros({ busca, aoBuscar, rotuloBusca, placeholder, filtros = [], personalizados = [], ordem, aoOrdenar, opcoesDeOrdem, visao, aoVisao, selecao, barraDeSelecao }: {
   busca: string; aoBuscar: (v: string) => void; rotuloBusca: string; placeholder?: string;
   filtros?: FiltroDeEscolha[]; personalizados?: FiltroPersonalizado[];
-  ordem: string; aoOrdenar: (v: string) => void; opcoesDeOrdem?: { value: string; label: string }[];
+  /** Sem ordenação a escolher (ex.: encontros, que seguem a ordem da campanha), o menu não aparece. */ ordem?: string; aoOrdenar?: (v: string) => void; opcoesDeOrdem?: { value: string; label: string }[];
   visao: "lista" | "grade"; aoVisao: (v: "lista" | "grade") => void;
   /** Ação compacta de seleção múltipla, na linha. */ selecao?: ReactNode;
   /** Barra da seleção ativa, abaixo da linha. */ barraDeSelecao?: ReactNode;
@@ -23,9 +23,14 @@ export function BarraDeFiltros({ busca, aoBuscar, rotuloBusca, placeholder, filt
   // janelas abertas a partir do painel (ex.: escolher o local) não contam como clique fora
   const dentro = useRef({ contains: (n: Node) => !!painel.current?.contains(n) || !!(n as Element).closest?.(".modal-fundo") } as HTMLElement);
   useFecharMenu(aberto, dentro, gatilho, () => setAberto(false));
+  personalizados = personalizados.filter(p => !p.oculto);
   const visiveis = filtros.filter(f => !f.oculto), ativos = visiveis.filter(f => f.valor !== f.padrao), ativosExtras = personalizados.filter(p => !!p.texto);
   const total = ativos.length + ativosExtras.length;
   const opcoes = opcoesDeOrdem ?? [{ value: "nome", label: "Nome A–Z" }, { value: "inverso", label: "Nome Z–A" }];
+  const campos = [
+    ...visiveis.map(f => ({ chave: "f:" + f.id, secao: f.secao, no: <label className="barra-filtros-campo"><span>{f.rotulo}</span>
+      <select aria-label={`Filtrar por ${f.rotulo.toLowerCase()}`} value={f.valor} onChange={e => f.aoMudar(e.target.value)}>{f.opcoes.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label> })),
+    ...personalizados.map(p => ({ chave: "p:" + p.id, secao: p.secao, no: <div className="barra-filtros-campo"><span>{p.rotulo}</span>{p.controle}</div> }))].sort((a, b) => (a.secao ?? "").localeCompare(b.secao ?? ""));
   const limparTudo = () => { for (const f of ativos) f.aoMudar(f.padrao); for (const p of ativosExtras) p.limpar(); };
   return <div className="barra-filtros">
     <div className="barra-filtros-linha">
@@ -34,14 +39,12 @@ export function BarraDeFiltros({ busca, aoBuscar, rotuloBusca, placeholder, filt
         <button ref={gatilho} type="button" className={"barra-filtros-botao" + (total ? " ativo" : "")} aria-haspopup="true" aria-expanded={aberto} aria-label={total ? `Filtros (${total} ativos)` : "Filtros"} onClick={() => setAberto(a => !a)}>
           <SlidersHorizontal size={15} aria-hidden="true"/><span className="barra-filtros-texto">Filtros</span>{total > 0 && <span className="barra-filtros-contagem" aria-hidden="true">{total}</span>}</button>
         {aberto && <div ref={painel} className="barra-filtros-painel" role="group" aria-label="Filtros">
-          {visiveis.map(f => <label key={f.id} className="barra-filtros-campo"><span>{f.rotulo}</span>
-            <select aria-label={`Filtrar por ${f.rotulo.toLowerCase()}`} value={f.valor} onChange={e => f.aoMudar(e.target.value)}>{f.opcoes.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>)}
-          {personalizados.map(p => <div key={p.id} className="barra-filtros-campo"><span>{p.rotulo}</span>{p.controle}</div>)}
+          {campos.map((c, i) => <Fragment key={c.chave}>{c.secao && c.secao !== campos[i - 1]?.secao && <p className="barra-filtros-secao">{c.secao}</p>}{c.no}</Fragment>)}
           {total > 0 && <button type="button" className="btn-link" onClick={limparTudo}>Limpar filtros</button>}
         </div>}
       </span>}
-      <MenuDeOrdem opcoes={opcoes} valor={ordem} onEscolher={aoOrdenar}/>
-      <button type="button" className="barra-filtros-icone" aria-label={visao === "grade" ? "Visualizar em lista" : "Visualizar em grade"} title={visao === "grade" ? "Visualizar em lista" : "Visualizar em grade"} onClick={() => aoVisao(visao === "grade" ? "lista" : "grade")}>{visao === "grade" ? <List size={16}/> : <LayoutGrid size={16}/>}</button>
+      {aoOrdenar && <MenuDeOrdem opcoes={opcoes} valor={ordem ?? ""} onEscolher={aoOrdenar}/>}
+      <span role="group" aria-label="Visualização" className="barra-filtros-visao"><button type="button" className="barra-filtros-icone" aria-label={visao === "grade" ? "Visualizar em lista" : "Visualizar em grade"} title={visao === "grade" ? "Visualizar em lista" : "Visualizar em grade"} onClick={() => aoVisao(visao === "grade" ? "lista" : "grade")}>{visao === "grade" ? <List size={16}/> : <LayoutGrid size={16}/>}</button></span>
       {selecao}
     </div>
     {total > 0 && <ul className="barra-filtros-chips" aria-label="Filtros ativos">

@@ -62,7 +62,8 @@ describe("Locais fixados", () => {
   it("fixa e desafixa pelo menu: sobe para Fixados, não repete na lista, fica na lateral e na árvore, e some quando não há nenhum", async () => {
     await abrirLocais();
     // filtro e ícone da categoria
-    const filtro = (await screen.findByLabelText("Filtrar registros")) as HTMLSelectElement;
+    await screen.findByRole("button", { name: /^Filtros/ }); fireEvent.click(screen.getByRole("button", { name: /^Filtros/ }));
+    const filtro = screen.getByLabelText("Filtrar por tipo") as HTMLSelectElement;
     expect([...filtro.options].map(o => o.value)).toContain("Sub-região");
     expect(screen.queryByRole("region", { name: "Fixados" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Locais fixados" })).toBeNull();

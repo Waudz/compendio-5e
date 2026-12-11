@@ -309,7 +309,7 @@ describe("Compêndio unificado", () => {
     const cartao = acoesDoAbutre.closest("li")!.querySelector<HTMLButtonElement>(".cd-card-main")!;
     fireEvent.click(acoesDoAbutre);
     const itens = screen.getAllByRole("menuitem").map(x => x.textContent!.trim());
-    expect(itens).toEqual(["Abrir", "Abrir em nova aba", "Abrir em outro grupo", "Editar", "Gerenciar conhecimento"]);
+    expect(itens).toEqual(["Abrir", "Abrir em nova aba", "Abrir em outro grupo", "Editar", "Gerenciar conhecimento", "Fixar criatura"]);
     fireEvent.keyDown(document.body, { key: "Escape" });
     fireEvent.click(cartao);
     const ficha = await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
@@ -330,7 +330,7 @@ describe("Compêndio unificado", () => {
     const codex = codexDemo(true, "ca");
     await mount("mestre", codex);
     fireEvent.click(portal("Documentos"));
-    fireEvent.click(await screen.findByRole("button", { name: "Novo registro" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Criar documento" }));
     const editor = () => within(screen.getByRole("dialog", { name: "Novo documento" }));
     expect((editor().getByRole("combobox", { name: "Tipo de documento" }) as HTMLSelectElement).value).toBe("Documento");
     fireEvent.change(editor().getByLabelText("Nome"), { target: { value: "Carta de Thamlin" } });
@@ -362,7 +362,7 @@ describe("Compêndio unificado", () => {
     await codex.reveal("ca", a, 1, { visible: true, revealed: ["name"] });
     await mount("mestre", codex);
     fireEvent.click(portal("Personagens"));
-    const filtro = () => screen.getByRole("combobox", { name: "Filtrar por conhecimento dos jogadores" });
+    const filtro = () => { if (!screen.queryByLabelText("Filtrar por conhecimento")) fireEvent.click(screen.getByRole("button", { name: /^Filtros/ })); return screen.getByRole("combobox", { name: "Filtrar por conhecimento" }); };
     await screen.findByRole("button", { name: /^Mira/ });
     fireEvent.change(filtro(), { target: { value: "desconhecidos" } });
     expect(screen.queryByRole("button", { name: /^Edric Voss/ })).toBeNull();

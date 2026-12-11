@@ -15,3 +15,8 @@
 .chip-filtro:hover { background: var(--accent-soft); }
 @media (max-width: 480px) { .barra-filtros-busca { flex-basis: 100%; } .barra-filtros-painel { position: fixed; left: 16px; right: 16px; top: auto; width: auto; } .barra-filtros-texto { display: inline; } }
 .barra-filtros .cd-order-menu { display: inline-flex; position: relative; }
+.barra-filtros-painel { max-height: min(70vh, 520px); overflow-y: auto; }
+.barra-filtros-secao { margin: 4px 0 -2px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+.barra-filtros-campo input[type="number"] { width: 100%; box-sizing: border-box; }
+.barra-filtros-campo.check { display: flex; align-items: center; gap: 8px; }
+.barra-filtros-campo.check input { width: auto; }

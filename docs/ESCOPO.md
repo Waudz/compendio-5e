@@ -847,3 +847,10 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - Menu do NPC: "Adicionar a grupos…" (vários grupos, "Criar novo grupo" com nome e visibilidade, NPC entra no novo; funciona sem grupos) antes de Excluir, que fica por último e separado.
 - Lateral: "+" discreto no cabeçalho de Grupos de NPCs; botão direito abre menu (Novo grupo, Gerenciar grupos, Expandir/Recolher todos). Linhas dos grupos com coluna própria para reticências, nome truncado com tooltip, ícone de olho riscado para privado e quantidade à direita.
 - "Gerenciar grupos": duas colunas (lista com arrastar e menu; detalhe com nome, visibilidade e Integrantes com retrato) e uma coluna no celular. Nome, visibilidade e integrantes são rascunho até Salvar; Adicionar abre seletor pesquisável de seleção múltipla.
+
+## Padronização global da interface (11/12/2026)
+- **Barra única de filtros** (`src/ui/BarraDeFiltros.tsx`): Personagens, Locais, Organizações, Documentos, Bestiário, Itens, Magias e Encontros. `FerramentasCategoria` virou adaptador fino (`filtros`, `personalizados` com `secao`, `selecao`, `barraDeSelecao`); `MenuDeOrdem` está em `src/ui/MenuDeOrdem.tsx`.
+- **Lateral única** (`LateralDeGrupos` em `ExploradorDeRegistros.tsx`): atalho "Todos…", Fixados e categorias automáticas. Itens/Magias/Bestiário usam categorias "folha" (só filtram a página; contagem só de registros permitidos); Organizações e Documentos usam o tipo do registro; Encontros usam Preparados/Em andamento/Concluídos e itens que abrem pelo `aoClicar`.
+- **Fixados** estendidos a documentos, itens, magias, criaturas e encontros (`fixados.tsx`, `useAcoesDeFixarSecao`). Ficam só no aparelho: o servidor (migração 0057) aceita apenas locais/personagens/organizações. Sincronizar exigiria relaxar o CHECK de `codex_user_pins` e de `codex_pins_save` numa nova migração, **não proposta nem aplicada**.
+- Nomenclatura por tipo (Criar local/organização/documento/NPC, Novo encontro, "Selecionar documentos") e ícone próprio por tipo de documento.
+- Pendente: Diário/Anotações só herdam o visual compartilhado; "Criar monstro" no Bestiário mantido.
