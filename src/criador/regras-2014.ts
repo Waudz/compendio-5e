@@ -1575,6 +1575,9 @@ export function magiasSemprePreparadas2014(d: CharacterDraft): Spell2014[] {
   if (ehMulticlasse(d)) return [...new Map(visoes(d).flatMap(magiasSemprePreparadas2014).map((s) => [s.id, s])).values()];
   const c = class2014(d), sub = data.subclasses.find((s) => s.parent === c.id && shortId(s.id) === selected2014(d, 'subclass')[0]);
   const ids = new Set((sub?.data.spells ?? []).filter((s) => s.classLevel <= d.level).map((s) => shortId(s.spell)));
+  // Círculo da Terra: as magias do terreno escolhido também ficam sempre preparadas
+  for (const f of features2014(d).filter((f) => shortId(f.id).startsWith('circle-of-the-land-')))
+    for (const e of f.effects) if (e.type === 'grantSpell' && (e.minLevel ?? 1) <= d.level && e.spell) ids.add(shortId(e.spell));
   return spells2014.filter((s) => ids.has(s.id));
 }
 

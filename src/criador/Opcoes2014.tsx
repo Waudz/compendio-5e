@@ -70,7 +70,7 @@ export function ListaDeEscolhas({
 /** Magias de domínio ou juramento: o mesmo bloco das magias preparadas, já marcadas e sem poder desmarcar. */
 function MagiasSemprePreparadas({ draft, magias }: { draft: CharacterDraft; magias: ReturnType<typeof magiasSemprePreparadas2014> }) {
   const [aberta, setAberta] = useState(true), [vista, setVista] = useState('');
-  const id = useId(), titulo = draft.classId === 'paladin' ? 'Magias de juramento' : 'Magias de domínio';
+  const id = useId(), titulo = draft.classId === 'paladin' ? 'Magias de juramento' : draft.classId === 'druid' ? 'Magias do círculo' : 'Magias de domínio';
   const previa = magias.find((m) => m.id === vista);
   return (
     <div className="grupo-magia" role="group" aria-labelledby={id + '-titulo'}>
