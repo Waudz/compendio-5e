@@ -1,5 +1,5 @@
 // Registros fixados: um atalho por usuário e por campanha, igual em Locais, Personagens (NPCs) e Organizações.
-// Fixar só guarda a ordem dos atalhos (neste navegador e, quando a migração 0057 existe, no servidor por usuário e campanha);
+// Fixar só guarda a ordem dos atalhos (neste navegador e, quando as migrações 0057 e 0058 existem, no servidor por usuário e campanha);
 // nenhum atributo, vínculo ou conhecimento do registro muda, e o que o
 // usuário não pode ver nunca chega à lista (ela é filtrada pelos registros que a própria tela já recebeu).
 import { ArrowDown, ArrowUp, Pin, PinOff, type LucideIcon } from "lucide-react";
@@ -9,7 +9,7 @@ import { useCampaigns } from "../CampaignsContext";
 import type { AcaoDeMenu } from "../ui/MenuDeAcoes";
 import { useCodexApi, type CodexApi, type Conhecimento } from "./conhecimento";
 
-/** As três primeiras também sobem para o servidor (0057). As demais ficam neste navegador, por usuário e campanha: a tabela do servidor só aceita aquelas três seções. */
+/** Todas sobem para o servidor, por usuário e campanha (0057 e 0058); o navegador é a cópia de trabalho. */
 export type SecaoFixavel = "locais" | "personagens" | "organizacoes" | "documentos" | "itens" | "magias" | "monstros" | "encontros";
 /** Seção de cada categoria de registro. Aventureiros não se fixam; só os NPCs. */
 export const SECAO_DA_CATEGORIA: Record<string, SecaoFixavel | undefined> = { location: "locais", npc: "personagens", organization: "organizacoes", discovery: "documentos", item: "documentos", itens: "itens", magias: "magias", monstros: "monstros" };
@@ -41,7 +41,9 @@ function gravar(k: string, v: string[]) {
 type Remoto = { uid: string; cid: string; api: CodexApi };
 let remoto: Remoto | null = null;
 const envios = new Map<string, ReturnType<typeof setTimeout>>();
-const SECOES: SecaoFixavel[] = ["locais", "personagens", "organizacoes"];   // as únicas que o servidor aceita
+/** Todas as seções sobem para o servidor (0057 aceita as três primeiras; 0058, as demais). Sem a 0058 as novas ficam só no navegador, sem erro. */
+const SECOES: SecaoFixavel[] = ["locais", "personagens", "organizacoes", "documentos", "itens", "magias", "monstros", "encontros"];
+const marcaDe = (uid: string, cid: string, s: SecaoFixavel) => `compendio:fixados:v1:sync:${uid}:${cid}:${s}`;
 function agendarEnvio(k: string) {
   const r = remoto, secao = SECOES.find(s => r && k === chaveDe(r.uid, r.cid, s));
   if (!r || !secao || !r.api.fixadosGravar) return;
@@ -56,11 +58,17 @@ export async function sincronizarFixados(api: CodexApi, uid: string, cid: string
   if (!servidor) return false;
   let mudou = false;
   for (const s of SECOES) {
-    const k = chaveDe(uid, cid, s), remota = servidor[s];
-    if (Array.isArray(remota)) {
-      const v = [...new Set(remota.filter((x): x is string => typeof x === "string" && !!x && x.length <= 100))].slice(0, MAX);
-      if (!igual(v, ler(k))) { cache.set(k, v); try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* só nesta sessão */ } mudou = true; }
-    } else if (ler(k).length) await api.fixadosGravar(cid, s, ler(k));
+    const k = chaveDe(uid, cid, s), remota = servidor[s], local = ler(k);
+    try {
+      if (Array.isArray(remota)) {
+        const v = [...new Set(remota.filter((x): x is string => typeof x === "string" && !!x && x.length <= 100))].slice(0, MAX);
+        // primeira vez neste aparelho: os fixados guardados só aqui entram depois dos do servidor, sem repetir; depois disso o servidor manda
+        const primeira = (() => { try { return !localStorage.getItem(marcaDe(uid, cid, s)); } catch { return false; } })();
+        const final = primeira ? [...new Set([...v, ...local])].slice(0, MAX) : v;
+        if (!igual(final, local)) { cache.set(k, final); try { localStorage.setItem(k, JSON.stringify(final)); } catch { /* só nesta sessão */ } mudou = true; }
+        if (primeira) { if (!igual(final, v)) await api.fixadosGravar(cid, s, final); try { localStorage.setItem(marcaDe(uid, cid, s), "1"); } catch { /* tenta de novo depois */ } }
+      } else if (local.length) { await api.fixadosGravar(cid, s, local); try { localStorage.setItem(marcaDe(uid, cid, s), "1"); } catch { /* idem */ } }
+    } catch { /* seção que o servidor ainda não aceita (sem a 0058): continua só no navegador */ }
   }
   remoto = { uid, cid, api };
   if (mudou) avisar();

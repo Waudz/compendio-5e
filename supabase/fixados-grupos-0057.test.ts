@@ -67,7 +67,7 @@ describe("0057: fixados por usuário e campanha", () => {
     expect((await como(jogador, "select * from public.codex_user_pins")).length).toBe(1);
     expect((await como(estranho, "select * from public.codex_user_pins")).length).toBe(0);
     await expect(como(jogador, "insert into public.codex_user_pins(campaign_id,user_id,section) values($1,$2,'locais')", [cid, mestre])).rejects.toThrow();
-    await expect(rpc(jogador, "codex_pins_save", cid, "documentos", [a])).rejects.toThrow(/secao_invalida/);
+    await expect(rpc(jogador, "codex_pins_save", cid, "diario", [a])).rejects.toThrow(/secao_invalida/);
   });
 });
 

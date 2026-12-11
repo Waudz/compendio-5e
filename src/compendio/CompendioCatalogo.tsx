@@ -75,6 +75,12 @@ export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVolt
  const contagens=useMemo(()=>{const m=new Map<string,number>();if(defLat&&defLat.tipo==='selecao')for(const x of permitidos){const v=defLat.extrair(x as never);for(const k of v==null?[]:Array.isArray(v)?v:[v as string])m.set(k,(m.get(k)??0)+1);}return m;},[defLat,permitidos]);
  const specDe=(id:string,title:string):TabSpec=>cat.id==='itens'?itemSpec(id,title):cat.id==='magias'?{kind:'magia' as const,ref:id,title}:cat.id==='monstros'?regraSpec('bestiario',id,title):regraSpec(cat.id,id,title);
  const fixos=useMemo(()=>fx.ids.flatMap(id=>{const x=permitidos.find(p=>cat.idDe(p)===id);return x?[{id,nome:cat.nomeDe(x),spec:specDe(id,cat.nomeDe(x))}]:[];}),[fx.ids,permitidos,cat]);   // eslint-disable-line react-hooks/exhaustive-deps
+ const LIMITE_LATERAL=150;
+ const itensDaCategoria=(valor:string)=>{
+  if(!defLat||defLat.tipo!=='selecao')return [];
+  const lista=permitidos.filter(x=>{const v=defLat.extrair(x as never);return (v==null?[]:Array.isArray(v)?v:[v as string]).includes(valor);}).sort((a,b)=>cat.nomeDe(a).localeCompare(cat.nomeDe(b),'pt-BR')).slice(0,LIMITE_LATERAL);
+  return lista.map(x=>({id:cat.idDe(x),nome:cat.nomeDe(x),spec:specDe(cat.idDe(x),cat.nomeDe(x))}));
+ };
  const categoriaAtual=chaveLat?String(filters[chaveLat]??''):'';
  const pagina=<div className="content cd-page compendio cat"><CabecalhoCategoria title={cat.id==='monstros'?'Bestiário':cat.rotulo} onBack={onVoltar??(()=>onOpenContent({kind:'secao',ref:'compendio'}))} actions={tipo&&active?.role==='mestre'&&!definicoes.indisponivel&&knowledge.api?.saveDefinition?<CriarDefinicao kind={tipo} onOpenContent={onOpenContent}/>:undefined}/>
  {categoriaInicial==='classes'&&<div className="cd-filters" role="group" aria-label="Categorias de classe">{['classes','subclasses'].map(id=><button key={id} aria-pressed={catId===id} onClick={()=>{setCatId(id);setQuery('');setFilters({});setOrder('');setLimit(PAGINA);}}>{id==='classes'?'Classes':'Subclasses'}</button>)}</div>}
@@ -87,7 +93,10 @@ export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVolt
  const rotulos:Record<string,string>={itens:'Todos os itens',magias:'Todas as magias',monstros:'Todas as criaturas'};
  return <ExploradorDeRegistros rotuloLista={rotulos[cat.id]} listaAtiva={!categoriaAtual} aoLista={()=>filtrar(chaveLat!,'')} id={'catalogo-'+cat.id} titulo={cat.id==='monstros'?'Bestiário':cat.rotulo} aberto={undefined} abrir={s=>{if(s)abrirConsulta(s);}} onOpenContent={onOpenContent} busca={query} onBusca={pesquisar} rotuloBusca={`Buscar em ${cat.rotulo.toLowerCase()}`}
   grupos={[...(fixos.length?[{titulo:'Fixados',itens:fixos,ordenar:{mover:fx.mover,reordenar:fx.reordenar},pasta:{icone:Pin,aberta:secoes.aberta('fixados',true),aoAlternar:()=>secoes.alternar('fixados',true)}}]:[]),
-   {titulo:'Categorias',itens:[],pastas:defLat.opcoes.filter(o=>(contagens.get(o.valor)??0)>0).map(o=>({id:o.valor,nome:o.rotulo,quantidade:contagens.get(o.valor)??0,folha:true,aberta:false,atual:categoriaAtual===o.valor,itens:[],aoAlternar:()=>filtrar(chaveLat!,o.valor),aoEscolher:()=>filtrar(chaveLat!,o.valor)}))}]}>{pagina}</ExploradorDeRegistros>;
+   {titulo:'Categorias',itens:[],pastas:defLat.opcoes.filter(o=>(contagens.get(o.valor)??0)>0).map(o=>{
+    // pasta de navegação: a seta abre os registros da categoria (só então são montados; recolhida não renderiza nenhum), o nome filtra a página
+    const aberta=secoes.aberta('cat:'+o.valor),registros=aberta?itensDaCategoria(o.valor):[];
+    return {id:o.valor,nome:o.rotulo,quantidade:contagens.get(o.valor)??0,aberta,atual:categoriaAtual===o.valor,itens:registros,prefixoDoItem:'Em '+o.rotulo,vazio:'Nenhum registro.',aoAlternar:()=>secoes.alternar('cat:'+o.valor),aoEscolher:()=>filtrar(chaveLat!,o.valor)};})}]}>{pagina}</ExploradorDeRegistros>;
 }
 export { DetalheRegra as Detalhe } from "./DetalheRegra";
 export { raridadeRotulo };

@@ -192,6 +192,16 @@ describe("fixados no servidor", () => {
     expect(JSON.parse(localStorage.getItem(chave("personagens"))!)).toEqual(["y", "x"]);
     expect(JSON.parse(localStorage.getItem(chave("locais"))!)).toEqual(["a", "b"]);
   });
+  it("seções novas: na primeira vez os fixados locais se juntam aos do servidor sem repetir; depois o servidor manda", async () => {
+    localStorage.removeItem("compendio:fixados:v1:sync:u9:ca:itens");
+    localStorage.setItem(chave("itens"), JSON.stringify(["escudo", "adaga"])); window.dispatchEvent(new StorageEvent("storage", { key: chave("itens") }));
+    const { api, gravados } = falso({ itens: ["adaga", "arco"] });
+    await sincronizarFixados(api, "u9", "ca");
+    expect(JSON.parse(localStorage.getItem(chave("itens"))!)).toEqual(["adaga", "arco", "escudo"]);
+    expect(gravados).toContainEqual(["itens", ["adaga", "arco", "escudo"]]);
+    await sincronizarFixados(falso({ itens: ["arco"] }).api, "u9", "ca");
+    expect(JSON.parse(localStorage.getItem(chave("itens"))!)).toEqual(["arco"]);
+  });
   it("sem a migração (servidor devolve nulo) nada muda e nada é enviado; uma lista vazia no servidor também vale", async () => {
     localStorage.setItem(chave("locais"), JSON.stringify(["a"]));
     const semMigracao = falso(null);
@@ -199,7 +209,9 @@ describe("fixados no servidor", () => {
     expect(semMigracao.gravados).toEqual([]);
     expect(JSON.parse(localStorage.getItem(chave("locais"))!)).toEqual(["a"]);
     const vazio = falso({ locais: [] });
-    await sincronizarFixados(vazio.api, "u9", "ca");
+    await sincronizarFixados(vazio.api, "u9", "ca");   // primeira vez neste aparelho: o que já estava aqui não se perde
+    expect(JSON.parse(localStorage.getItem(chave("locais"))!)).toEqual(["a"]);
+    await sincronizarFixados(vazio.api, "u9", "ca");   // depois, o servidor manda (lista vazia vale)
     expect(JSON.parse(localStorage.getItem(chave("locais"))!)).toEqual([]);
     expect(await sincronizarFixados(falso({}).api, "anon", "ca")).toBe(false);
   });
