@@ -1,10 +1,10 @@
 // Locais como um explorador de arquivos: a árvore vem dos vínculos reais "Localizado em"; o painel mostra o que há no local.
-import { PedidoDeRegistro } from "../ui/pedidoDeRegistro";
+import { PedidoDeRegistro, EVENTO_REVER_REGISTRO, type DetalheRever } from "../ui/pedidoDeRegistro";
 import { ChevronDown, ChevronRight, LayoutGrid, List, MapPin, Pencil, Plus } from "lucide-react";
-import { useEffect, useMemo, useState, useContext } from "react";
+import { useEffect, useMemo, useState, useContext, useRef } from "react";
 import { normalizar } from "../catalogue/nucleo/busca";
 import { useCampaigns } from "../CampaignsContext";
-import { useAbrirEmAba } from "../abrirEmAba";
+import { useAbrirEmAba, OrigemAbaContext } from "../abrirEmAba";
 import { Aviso } from "../Diario";
 import { useModoJogador } from "../modoJogador";
 import { ComercioEInventarioDoLocal } from "../npc/ComerciosPorOferta";
@@ -16,7 +16,6 @@ import { useAcoesDoRegistro } from "./acoesDoRegistro";
 import { CartoesCategoria } from "./ComponentesCategoria";
 import { EVENTO_CODEX, useCodexApi, type CodexLink } from "./conhecimento";
 import { registroSpec } from "./navegacao";
-import { useAbrirConsulta } from "./ConsultaCarta";
 import { useLinhasCampanha, type LinhaCompendio } from "./consulta";
 import { ListaCampanha } from "./ListaCampanha";
 import { RegistroCompendioPagina } from "./Paginas";
@@ -73,10 +72,17 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
   const mestre = active?.role === "mestre" && !previa;
   const pedido = useContext(PedidoDeRegistro), pedida = pedido?.explorador === "locais" ? pedido.spec.ref : "";
   const chave = `${cid}:${active?.role}:${previa}${pedida ? `:${pedida}` : ""}`;
+  // a página de um local abre nele, mesmo que antes outro tenha sido escolhido ali
+  useState(() => { const antes = pedida ? memoria.get(chave) : undefined; if (antes) memoria.set(chave, { ...antes, sel: pedida, todos: false }); });
   const [guardado, setGuardado] = useState<{ chave: string; e: Estado }>();
   const e = guardado?.chave === chave ? guardado.e : memoria.get(chave) ?? { sel: pedida, aba: "sobre" as Aba, abertos: [], visao: "lista" as const };
   const mudar = (p: Partial<Estado>) => { const n = { ...e, ...p }; memoria.set(chave, n); setGuardado({ chave, e: n }); };
   const [busca, setBusca] = useState(""), [criando, setCriando] = useState(false);
+  const origem = useContext(OrigemAbaContext), reverPedida = useRef(() => {}); reverPedida.current = () => selecionar(pedida);
+  useEffect(() => {
+    const rever = (ev: Event) => { const d = (ev as CustomEvent<DetalheRever>).detail; if (pedida && d.origem === origem && d.ref === pedida) reverPedida.current(); };
+    window.addEventListener(EVENTO_REVER_REGISTRO, rever); return () => window.removeEventListener(EVENTO_REVER_REGISTRO, rever);
+  }, [origem, pedida]);
   const locais = useMemo(() => data.rows.filter(r => r.category === "location").sort((a, b) => a.title.localeCompare(b.title, "pt-BR")), [data.rows]);
   const pais = usePais(cid, locais);
   const porId = new Map(locais.map(l => [l.id, l]));
@@ -129,7 +135,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSel
   local: LinhaCompendio; caminho: LinhaCompendio[]; filhos: LinhaCompendio[]; linhas: LinhaCompendio[]; visao: "lista" | "grade";
   onVisao: (v: "lista" | "grade") => void; onSelecionar: (id: string) => void; aba: Aba; onAba: (a: Aba) => void; onOpenContent: (s: TabSpec) => void; mestre: boolean;
 }) {
-  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, consultar = useAbrirConsulta(onOpenContent);
+  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id;
   const { acoesDe, janelas } = useAcoesDoRegistro(onOpenContent);
   const [links, setLinks] = useState<CodexLink[]>();
   const [editando, setEditando] = useState(false), refrescar = () => window.dispatchEvent(new Event(EVENTO_CODEX));
@@ -157,7 +163,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSel
     ["inventario", "Inventário", mestre && cap.inventario], ["comercio", "Comércio", mestre && cap.comercio], ["recipientes", "Recipientes", mestre && cap.inventario],
   ];
   const visiveis = abas.filter(a => a[2]), ativa: Aba = visiveis.some(a => a[0] === aba) ? aba : "sobre";
-  const lista = (rows: LinhaCompendio[], rotulo: string) => rows.length ? <CartoesCategoria rows={rows} view="lista" listLabel={rotulo} extrasDe={extras} onOpen={consultar} onFicha={onOpenContent}/> : <p className="muted">Nada vinculado a este local.</p>;
+  const lista = (rows: LinhaCompendio[], rotulo: string) => rows.length ? <CartoesCategoria rows={rows} view="lista" listLabel={rotulo} extrasDe={extras} onOpen={onOpenContent} onFicha={onOpenContent}/> : <p className="muted">Nada vinculado a este local.</p>;
   return <div className="content cd-page local-conteudo">
     <nav aria-label="Caminho dos locais" className="cd-niveis-caminho">
       <button type="button" className="btn-link" onClick={() => onSelecionar("")}>Locais</button>

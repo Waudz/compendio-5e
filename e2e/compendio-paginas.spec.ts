@@ -15,7 +15,7 @@ async function create(page:Page,category:string,title:string,publish=true,secret
  if(publish&&doc){await registro.getByRole('button',{name:'Mais ações do registro',exact:true}).click();await page.getByRole('menuitem',{name:'Liberar documento',exact:true}).click();await expect(registro.getByText('Liberado',{exact:true})).toBeVisible();}
  else if(publish)await revealAll(registro);
 }
-async function revealAll(record:Locator){const page=record.page();await record.getByRole('button',{name:'Gerenciar conhecimento',exact:true}).click();const janela=page.getByRole('dialog',{name:'Gerenciar conhecimento',exact:true});
+async function revealAll(record:Locator){const page=record.page();await record.getByRole('button',{name:'Gerenciar conhecimento',exact:true}).or(page.locator('.ficha-cabecalho').getByRole('button',{name:'Gerenciar conhecimento',exact:true})).first().click();const janela=page.getByRole('dialog',{name:'Gerenciar conhecimento',exact:true});
  await janela.getByRole('radio').last().check();
  const marcas=janela.getByRole('checkbox');await expect(marcas.first()).toBeEnabled();for(let i=0;i<await marcas.count();i++)await marcas.nth(i).check();
  await janela.getByRole('button',{name:'Salvar conhecimento',exact:true}).click();await expect(janela).toBeHidden();}

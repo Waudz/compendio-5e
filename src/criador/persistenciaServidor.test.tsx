@@ -558,14 +558,13 @@ describe("página Personagens", () => {
     await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Edric Voss", secret: "", fields: {} });
     await montar(mestreUser, true, codex); await abrirPersonagens();
     const secao = within(await screen.findByRole("region", { name: "NPCs" }));
-    expect(await secao.findByRole("button", { name: /^Edric Voss / })).toBeTruthy();
-    expect(screen.getAllByText(/Sem ficha/, { selector: ":not(option)" })[0]).toBeTruthy();
+    expect(await secao.findByRole("button", { name: /^Edric Voss/ })).toBeTruthy();
     cleanup();
     const [edric] = await codex.list("ca");
     await codex.setCombatSheet!("ca", edric.id, edric.version, "goblin");
     await montar(mestreUser, true, codex); await abrirPersonagens();
     const npcs = within(await screen.findByRole("list", { name: "NPCs" }));
-    expect(npcs.getByRole("button", { name: /^Edric Voss / })).toBeTruthy();
+    expect(npcs.getByRole("button", { name: /^Edric Voss/ })).toBeTruthy();
     expect(screen.getByText("Com ficha de criatura")).toBeTruthy();
     expect(screen.queryByText(/Nenhum NPC ainda/)).toBeNull();
     // NPCs entram na seleção junto com os aventureiros, mas nunca usam a exclusão de aventureiros
@@ -591,10 +590,9 @@ describe("página Personagens", () => {
     for (const r of [await inicio.listar("ca"), await inicio.listarTodos!("ca")]) expect(r.ok && r.data.map(a => a.nome)).toEqual(["Thorin"]);
     await montar(mestreUser, true, codex); await abrirPersonagens();
     const npcs = within(await screen.findByRole("list", { name: "NPCs" }));
-    const cartao = await npcs.findByRole("button", { name: /^Edric Voss / });
-    await waitFor(() => expect(cartao.textContent).toMatch(/Guerreiro · nível 1/));
+    const cartao = await npcs.findByRole("button", { name: /^Edric Voss/ });
     expect(screen.getByText("Com ficha de personagem")).toBeTruthy();
-    expect(resultados("Aventureiros").queryByRole("button", { name: /^Edric Voss / })).toBeNull();
+    expect(resultados("Aventureiros").queryByRole("button", { name: /^Edric Voss/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Selecionar personagens" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar Edric Voss" }));
     expect(screen.queryByRole("button", { name: /^Excluir selecionados/ })).toBeNull();
@@ -618,7 +616,7 @@ describe("página Personagens", () => {
     await codex.definirFichaNpc!("ca", id, 1, { tipo: "personagem", draft: { ...structuredClone(banco.fichas[0].draft), name: "Mira", inventory: [], currency: { cp: 0, sp: 0, gp: 25 } } }, { operacao: "op-1" });
     const definir = vi.spyOn(codex, "definirFichaNpc" as never);
     await montar(mestreUser, true, codex); await abrirPersonagens();
-    const cartao = await within(await screen.findByRole("list", { name: "NPCs" })).findByRole("button", { name: /^Mira / });
+    const cartao = await within(await screen.findByRole("list", { name: "NPCs" })).findByRole("button", { name: /^Mira/ });
     fireEvent.click(within(cartao.closest("li")!).getByRole("button", { name: "Ações de Mira" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Gerenciar ficha" }));
     const janela = () => within(screen.getByRole("dialog", { name: "Ficha de Mira" }));
@@ -642,11 +640,11 @@ describe("página Personagens", () => {
     const mira = await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Mira", secret: "", fields: {} });
     await codex.definirFichaNpc!("ca", mira, 1, { tipo: "personagem", draft: { ...structuredClone(banco.fichas[0].draft), name: "Mira" } }, { operacao: "op-m" });
     const vida = async () => (await codex.vidas!("ca")).find(v => v.noteId === garra);
-    const cartao = async (nome: string) => within(await screen.findByRole("list", { name: "NPCs" })).findByRole("button", { name: new RegExp("^" + nome + " ") });
+    const cartao = async (nome: string) => within(await screen.findByRole("list", { name: "NPCs" })).findByRole("button", { name: new RegExp("^" + nome) });
     const linha = async (nome: string) => (await cartao(nome)).closest("li")!;
     await montar(mestreUser, true, codex); await abrirPersonagens();
-    await waitFor(async () => expect((await linha("Garra")).textContent).toMatch(/PV 7\/7/));
-    await waitFor(async () => expect((await linha("Mira")).textContent).toMatch(/PV \d+\/\d+/));
+    // o cartão de NPC é narrativo: PV fica na ficha e na Iniciativa; só a condição de morto aparece nele
+    for (const nome of ["Garra", "Mira"]) expect((await linha(nome)).textContent).not.toMatch(/PV|Morto/);
     fireEvent.click(menu().getByRole("button", { name: "Iniciativa" }));
     const adicionar = async (nome: string) => {
       { const b = await screen.findByRole("button", { name: "Adicionar combatentes" }).catch(() => null); if (b) fireEvent.click(b); }
@@ -691,7 +689,7 @@ describe("página Personagens", () => {
     for (const visao of ["Lista", "Grade"]) {
       const mudar=screen.queryByRole("button",{name:visao==="Lista"?"Visualizar em lista":"Visualizar em grade"}); if(mudar)fireEvent.click(mudar);
       for (const [nome, alcunha] of [["Thorin", "O Corvo"], ["Edric Voss", "A Sombra"]]) {
-        const cartao = screen.getByRole("button", { name: new RegExp("^" + nome + " ") });
+        const cartao = screen.getByRole("button", { name: new RegExp("^" + nome) });
         expect(cartao.querySelector(".nome-alcunha > strong + em.nome-alcunha-apelido")?.textContent).toBe(alcunha);
         expect([...cartao.querySelectorAll("small")].map(s => s.textContent).join(" ")).not.toContain(alcunha);
       }

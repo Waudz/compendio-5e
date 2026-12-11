@@ -29,6 +29,8 @@ export function useAbrirEmAba() {
     aoLado: (s: TabSpec) => (c?.aoLado??c?.navegar??c?.abrir)?.(s,origem),
     /** onContextMenu do item: abre o menu "Abrir em nova aba" (exceto sobre campos de texto/editor). */
     aoClicarDireito: (e: ReactMouseEvent, s: TabSpec,extras?:MenuItem[]) => { if (!c || ehAreaDeEdicao(e.target)) return; e.preventDefault(); mostrar(e.clientX, e.clientY, s, extras); },
+    /** Registro relacionado: "Abrir" segue o mesmo caminho do clique (a própria aba), sem janela de consulta. */
+    aoClicarDireitoRelacionado: (e: ReactMouseEvent, s: TabSpec, ir: (s: TabSpec) => void) => { if (!c || ehAreaDeEdicao(e.target)) return; e.preventDefault(); c.mostrar(e.clientX, e.clientY, s, origem, undefined, () => ir(s)); },
     /** Alternativa sem botão direito (celular/teclado): abre o mesmo menu junto de um botão. */
     abrirMenuEm: (el: Element, s: TabSpec,extras?:MenuItem[]) => { const r = el.getBoundingClientRect(); mostrar(r.left, r.bottom, s, extras); },
   };

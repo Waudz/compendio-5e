@@ -11,7 +11,7 @@ import { useCampaigns } from "../CampaignsContext";
 import type { TabSpec } from "../workspace";
 import { Explorador } from "./Explorador";
 import { selecoesDe } from "./selecoes";
-import { PedidoDeRegistro, SoOConteudo } from "./pedidoDeRegistro";
+import { PedidoDeRegistro, SoOConteudo, EVENTO_REVER_REGISTRO, type DetalheRever } from "./pedidoDeRegistro";
 
 const Panel = lazy(() => import("../Panel").then(m => ({ default: m.Panel })));
 const mesmoRegistro = (a: unknown, b: unknown) => (typeof a === "string" ? a === b : (a as TabSpec).kind === (b as TabSpec).kind && (a as TabSpec).ref === (b as TabSpec).ref);
@@ -21,8 +21,10 @@ export function useRegistroAberto<T = TabSpec>(id: string) {
   const cid = useCampaigns().active?.campaign.id, { client, user } = useAuth(), origem = useContext(OrigemAbaContext), pedido = useContext(PedidoDeRegistro);
   const pedida = pedido?.explorador === id ? pedido.spec : undefined, chave = `${user?.id}:${cid}:${origem}:${id}${pedida ? `:${pedida.ref}` : ""}`;
   const mapa = selecoesDe(client);
-  // quem chega pela página de um registro encontra-o já selecionado; depois disso vale a escolha feita no explorador
-  if (pedida && !mapa.has(chave)) mapa.set(chave, { ...novoHistorico<T>(), atual: pedida as T });
+  // quem chega pela página de um registro encontra-o selecionado, mesmo que antes tenha escolhido outro nela (o título da aba é o dele);
+  // depois de montada vale a escolha feita no explorador
+  const chegou = useRef("");
+  if (pedida && chegou.current !== chave) { chegou.current = chave; mapa.set(chave, { ...novoHistorico<T>(), atual: pedida as T }); }
   const h = (mapa.get(chave) ?? novoHistorico<T>()) as HistoricoDeSelecao<T>;
   const [, mudou] = useState(0);
   const protecao = useUnsaved();
@@ -33,6 +35,14 @@ export function useRegistroAberto<T = TabSpec>(id: string) {
     protecao.guard(origem ? [origem] : "all", () => { mapa.set(chave, novo); mudou(n => n + 1); });
   };
   const agir = useRef(mudar); agir.current = mudar;
+  const aPedida = useRef(pedida); aPedida.current = pedida;
+  useEffect(() => {
+    const rever = (e: Event) => {
+      const d = (e as CustomEvent<DetalheRever>).detail, alvo = aPedida.current;
+      if (alvo && d.origem === origem && d.ref === alvo.ref) agir.current(x => abrirNoHistorico(x, alvo as T, mesmoRegistro as (a: T, b: T) => boolean));
+    };
+    window.addEventListener(EVENTO_REVER_REGISTRO, rever); return () => window.removeEventListener(EVENTO_REVER_REGISTRO, rever);
+  }, [origem]);
   const temPassado = h.passado.length > 0, temFuturo = h.futuro.length > 0;
   useEffect(() => {
     if (!origem) return;

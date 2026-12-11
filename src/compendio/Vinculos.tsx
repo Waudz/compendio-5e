@@ -1,5 +1,4 @@
 /** Vínculos de um registro: seleção com miniaturas, relações tipadas e inversas, divulgação por vínculo. */
-import { useAbrirConsulta } from './ConsultaCarta';
 import { Oculto } from './Oculto';
 import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2, Pencil } from 'lucide-react';
@@ -56,7 +55,7 @@ function agrupados(links: CodexLink[]) {
 
 /** Mesma lista para mestre, jogador e prévia. Sem `controles`, mostra somente o que foi recebido. */
 export function ListaVinculos({ links, rows, controles, onOpenContent, semAbrir = false, marcarOcultos = false }: { /** Visão do mestre: marca os vínculos que os jogadores não veem. */ marcarOcultos?: boolean; links: CodexLink[]; rows: readonly LinhaCompendio[]; controles?: ControlesVinculo; onOpenContent: (s: TabSpec) => void; /** No editor, o vínculo é só identificado: abrir descartaria o que está sendo editado. */ semAbrir?: boolean }) {
-  const context = useAbrirEmAba(), consultar = useAbrirConsulta(onOpenContent);
+  const context = useAbrirEmAba();
   // com controles (edição), cada relação é uma linha própria, pois cada uma se remove e tem seu cargo
   const grupos = controles ? links.map(l => [l]) : agrupados(links);
   return <ul className="cd-relation-list">{grupos.map(grupo => {
@@ -65,7 +64,7 @@ export function ListaVinculos({ links, rows, controles, onOpenContent, semAbrir 
       // A miniatura vem da mesma linha autorizada das listas; a prévia usa o título devolvido pelo servidor.
       const row = rows.find(r => r.id === link.targetId) ?? { id: link.targetId, title: link.title, category: link.category, subtitle: '', body: '', spec };
       return <li key={link.id}>
-        <button type="button" className="cd-relation" disabled={semAbrir} onClick={e => { if (!context.aoClicar(e, spec)) consultar(spec); }} onAuxClick={e => context.aoBotaoDoMeio(e, spec)} onMouseDown={e => { if (e.button === 1) e.preventDefault(); }} onContextMenu={e => context.aoClicarDireito(e, spec)}>
+        <button type="button" className="cd-relation" disabled={semAbrir} onClick={e => { if (!context.aoClicar(e, spec)) onOpenContent(spec); }} onAuxClick={e => context.aoBotaoDoMeio(e, spec)} onMouseDown={e => { if (e.button === 1) e.preventDefault(); }} onContextMenu={e => context.aoClicarDireitoRelacionado(e, spec, onOpenContent)}>
           <ImagemLinha row={rows.length ? row : { ...row, entry: undefined, image: row.category === 'character' ? row.image : null }} size={40}/>
           <span><strong>{link.title}</strong>{" "}<small>{grupo.map(descricaoDoVinculo).join(' · ')} · {nomesCategoria[link.category]}</small></span>
         </button>

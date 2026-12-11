@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Um registro nunca tem página isolada: o vínculo abre a consulta sobre a origem; a página traz o explorador da categoria.
+// Um registro nunca tem página isolada: o vínculo troca a página da própria aba, com o explorador da categoria do destino.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderApp, me, memoryStorage, abrirListaDePersonagens } from "../testUtils";
@@ -21,7 +21,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const base = { systemId: "dnd5e-2014", description: [], secret: "", framing: { zoom: 1, x: 50, y: 50 }, registered: true };
 
 describe("navegação entre registros", () => {
-  it("o vínculo abre a consulta sem trocar a origem, e maximizar leva à página com o explorador da categoria", async () => {
+  it("o vínculo troca a página da própria aba, sem janela, e Voltar devolve a origem", async () => {
     const codex = codexDemo(true, "ca");
     const npc = await codex.save("ca", null, 0, { ...base, category: "npc", title: "Dain", fields: {} });
     const cidade = await codex.save("ca", null, 0, { ...base, category: "location", title: "Daggerford", fields: {} });
@@ -30,12 +30,13 @@ describe("navegação entre registros", () => {
     await abrirListaDePersonagens();
     fireEvent.click((await screen.findAllByRole("button", { name: /Dain/ }, { timeout: 4000 }))[0]!);
     fireEvent.click((await screen.findAllByRole("button", { name: /Daggerford/ }))[0]!);
-    const consulta = within(await screen.findByRole("dialog", { name: "Consulta do Compêndio" }));
-    expect(screen.getByRole("tab", { name: /Personagens|Dain/ })).toBeTruthy();   // a aba de origem não mudou
-    fireEvent.click(await consulta.findByRole("button", { name: /Maximizar|Expandir para página/ }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Consulta do Compêndio" })).toBeNull());
     expect(await screen.findByRole("complementary", { name: "Lista de locais" })).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: "Consulta do Compêndio" })).toBeNull();
     const arvore = await screen.findByRole("tree", { name: "Árvore de locais" });
     await waitFor(() => expect(within(arvore).getByRole("treeitem", { selected: true }).textContent).toContain("Daggerford"));
+    expect(screen.getAllByRole("tab", { name: /Daggerford/ }).length).toBeGreaterThan(0);   // o título da aba acompanha
+    fireEvent.click(screen.getByRole("button", { name: "Voltar na aba" }));
+    await waitFor(() => expect(screen.queryByRole("complementary", { name: "Lista de locais" })).toBeNull());
+    expect(await screen.findByRole("complementary", { name: "Lista de personagens" })).toBeTruthy();
   }, 30000);
 });

@@ -63,3 +63,8 @@ export function tituloAutorizado(e: Pick<Conhecimento, 'category' | 'title' | 'f
   for (const k of ['knownName', 'nickname']) if (liberadas.includes(k) && e.fields?.[k]?.trim()) return e.fields[k]!.trim();
   return NEUTROS[e.category];
 }
+
+/** O que o mestre vê no cartão de um NPC: se os jogadores o enxergam. Sem registro no Compêndio, não enxergam. */
+export const seloDoNpc = (e?: Parameters<typeof nivelDe>[0]) => e?.visible
+  ? { visivel: true, texto: `Jogadores: ${rotuloDoNivel(nivelDe(e), 'npc')}` }
+  : { visivel: false, texto: 'Oculto dos jogadores' };

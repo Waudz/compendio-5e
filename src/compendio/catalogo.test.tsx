@@ -294,7 +294,7 @@ describe('acessibilidade (WCAG 2.5.3) e celular', () => {
     await waitFor(() => expect(screen.queryByRole('article')).toBeNull()); expect((screen.getByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('luz'); expect(contagem()).not.toBe('322');
   });
 
-  it('monstro -> magia: o nome da magia na conjuração abre a magia em consulta e a ficha da criatura continua aberta', async () => {
+  it('monstro -> magia: o nome da magia na conjuração abre a magia na própria aba, e Voltar devolve a ficha da criatura', async () => {
     await montar(); await abrirCompendio(); categoria('Monstros'); await waitFor(() => expect(contagem()).toBe('323'));
     pesquisar('arquimago'); verFicha('Arquimago');
     await screen.findByRole('region', { name: 'Detalhes de Arquimago' });
@@ -306,11 +306,10 @@ describe('acessibilidade (WCAG 2.5.3) e celular', () => {
     expect(ficha.getAttribute('data-aba')).toBe('magias');
     fireEvent.click(within(ficha).getAllByRole('button', { name: /Conjuração/ })[0]);
     fireEvent.click(within(ficha).getByRole('button', { name: 'Abrir a magia parar o tempo' }));
-    const consulta = await screen.findByRole('dialog', { name: 'Consulta do Compêndio' });
-    expect(await within(consulta).findByRole('article', { name: 'Detalhes de Parar o Tempo' })).toBeTruthy();
-    expect(abas()).not.toContain('Parar o Tempo');
-    fireEvent.keyDown(consulta, { key: 'Escape' });
-    expect(screen.getByRole('region', { name: 'Detalhes de Arquimago' })).toBeTruthy();
+    expect(await screen.findByRole('article', { name: 'Detalhes de Parar o Tempo' })).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: 'Consulta do Compêndio' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar na aba' }));
+    expect(await screen.findByRole('region', { name: 'Detalhes de Arquimago' })).toBeTruthy();
   });
 
   it('ficha composta mostra as formas com CA, PV, deslocamento e ações; o Burro é marcado como legado (não SRD); toda ficha avisa que a tradução é de IA sem revisão humana', () => {

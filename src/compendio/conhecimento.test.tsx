@@ -247,7 +247,7 @@ describe("Compêndio unificado", () => {
   };
   const abrirRegistro = async (portalNome: string, nome: string) => {
     fireEvent.click(portal(portalNome));
-    fireEvent.click(await screen.findByRole("button", { name: new RegExp("^" + nome + " ") }));
+    fireEvent.click(await screen.findByRole("button", { name: new RegExp("^" + nome) }));
     await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
     await carta().findByRole("heading", { name: nome, level: 1 });
   };
@@ -279,7 +279,7 @@ describe("Compêndio unificado", () => {
     expect(revelar).toHaveBeenCalledTimes(1);
     expect((await codexDemo(false, "ca").feed("ca")).unread).toBe(1);
     // reabrir mantém o nível escolhido e a personalização
-    await waitFor(() => expect(carta().getByText("Conhecimento dos jogadores: Reconhecido")).toBeTruthy());
+    await waitFor(() => expect(carta().getByRole("button", { name: "Gerenciar conhecimento" })).toBeTruthy());
     await gerenciar();
     expect((janela().getByRole("radio", { name: "Reconhecido" }) as HTMLInputElement).checked).toBe(true);
     expect((janela().getByRole("checkbox", { name: "Ocupação" }) as HTMLInputElement).checked).toBe(true);
@@ -364,15 +364,15 @@ describe("Compêndio unificado", () => {
     await mount("mestre", codex);
     fireEvent.click(portal("Personagens"));
     const filtro = () => screen.getByRole("combobox", { name: "Filtrar por conhecimento dos jogadores" });
-    await screen.findByRole("button", { name: /^Mira / });
+    await screen.findByRole("button", { name: /^Mira/ });
     fireEvent.change(filtro(), { target: { value: "desconhecidos" } });
-    expect(screen.queryByRole("button", { name: /^Edric Voss / })).toBeNull();
-    expect(screen.getByRole("button", { name: /^Mira / })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Edric Voss/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Mira/ })).toBeTruthy();
     fireEvent.change(filtro(), { target: { value: "conhecidos" } });
-    expect(screen.getByRole("button", { name: /^Edric Voss / })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^Mira / })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Edric Voss/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Mira/ })).toBeNull();
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "mira" } });
-    expect(screen.queryByRole("button", { name: /^Mira / })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Mira/ })).toBeNull();
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
     await alternarPrevia();
     fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Pesquisar" })); fireEvent.click(await screen.findByRole("button", { name: "Ver o Compêndio completo" }));
@@ -385,14 +385,14 @@ describe("Compêndio unificado", () => {
     await npc(codex);
     await mount("mestre", codex);
     fireEvent.click(portal("Personagens"));
-    await screen.findByRole("button", { name: /^Edric Voss / });
+    await screen.findByRole("button", { name: /^Edric Voss/ });
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "edric" } });
     fireEvent.click(screen.getByRole("button", { name: "Visualizar em lista" }));
     const antes = document.querySelectorAll(".flexlayout__tab_button").length;
-    fireEvent.click(screen.getByRole("button", { name: /^Edric Voss / }));
+    fireEvent.click(screen.getByRole("button", { name: /^Edric Voss/ }));
     fireEvent.keyDown(await screen.findByRole("dialog", { name: "Consulta do Compêndio" }), { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^Edric Voss / }));
+    fireEvent.click(screen.getByRole("button", { name: /^Edric Voss/ }));
     fireEvent.click(await screen.findByRole("button", { name: "Fechar consulta" }));
     expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("edric");
     expect(screen.getByRole("button", { name: "Visualizar em grade" })).toBeTruthy();

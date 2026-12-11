@@ -127,6 +127,8 @@ export function Mobile(_props: Props) {
   }, [active?.campaign.id, user?.id, current, screen, unsaved]);
   const navigate = irPara;
   const [acoes, setAcoes] = useState<MenuState | null>(null);
+  // o popstate pedido pelo próprio botão não é um "voltar" do aparelho: a tela já foi trocada aqui
+  const peloBotao = useRef(false);
   const goBack = () => {
     const local=retornoLocal(current);if(local){unsaved.guard("all",local);return;}
     if (consumirVoltar()) return;
@@ -136,6 +138,7 @@ export function Mobile(_props: Props) {
       const previous = history[history.length - 1];
       setHistory(h => h.slice(0, -1));
       setScreen(previous);
+      peloBotao.current = true;
       window.history.back();
     });
   };
@@ -147,6 +150,7 @@ export function Mobile(_props: Props) {
     snapshots.current.clear();snapshots.current.set(id,{screen:home,history:[]});
     window.history.replaceState({...window.history.state,compendioMobile:true,compendioMobileEntry:id,compendioMobileScope:scope},"",window.location.href);
     const aoVoltar = (event: PopStateEvent) => {
+      if(peloBotao.current){peloBotao.current=false;return;}
       if(consumirVoltar(event))return;
       const state=event.state as {compendioMobileEntry?:string;compendioMobileScope?:string}|null;
       if(state?.compendioMobileScope!==scope||!state.compendioMobileEntry)return;

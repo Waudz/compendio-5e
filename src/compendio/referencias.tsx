@@ -1,4 +1,3 @@
-import { useAbrirConsulta } from './ConsultaCarta';
 import { nomeDeExibicao } from "../rules/nome-exibicao";
 /** Citações no texto narrativo: `@[texto exibido](id do registro)`. O servidor saneia a projeção do jogador (0020):
  *  destino fechado chega só como texto, sem o ID. */
@@ -17,9 +16,9 @@ export const semReferencias = (t: string) => t.replace(REF, '$1');
 export const montarReferencia = (nome: string, id: string) => `@[${nome.replace(/[[\]\n]/g, ' ').trim().slice(0, 120)}](${id})`;
 
 export function BotaoReferencia({ spec, children, onAbrir }: { spec: TabSpec; children: ReactNode; onAbrir: (s: TabSpec) => void }) {
-  const nav = useAbrirEmAba(), consultar = useAbrirConsulta(onAbrir);
-  return <button type="button" className="carta-ref" onClick={e => { if (!nav.aoClicar(e, spec)) consultar(spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, spec)}
-    onMouseDown={e => { if (e.button === 1) e.preventDefault(); }} onContextMenu={e => nav.aoClicarDireito(e, spec)}>{children}</button>;
+  const nav = useAbrirEmAba();
+  return <button type="button" className="carta-ref" onClick={e => { if (!nav.aoClicar(e, spec)) onAbrir(spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, spec)}
+    onMouseDown={e => { if (e.button === 1) e.preventDefault(); }} onContextMenu={e => nav.aoClicarDireitoRelacionado(e, spec, onAbrir)}>{children}</button>;
 }
 
 /** Destino de uma citação. Registros só quando quem lê os enxerga; itens e magias são regra pública. */
@@ -112,14 +111,14 @@ export function BlocosComReferencias({ blocos, onAbrir }: { blocos: BlocoTexto[]
 
 /** Tudo o que o texto cita, uma vez cada e por tipo, num bloco recolhido. Só entra o que quem lê já pode abrir. */
 export function MencoesDoTexto({ blocos, onAbrir }: { blocos: BlocoTexto[]; onAbrir: (s: TabSpec) => void }) {
-  const citaveis = useCitaveis(), ids = new Set<string>(), consultar = useAbrirConsulta(onAbrir);
+  const citaveis = useCitaveis(), ids = new Set<string>(), nav = useAbrirEmAba();
   const andar = (v: unknown) => { if (typeof v === 'string') for (const m of v.matchAll(/@[[^]]*](([^)s]+))/g)) ids.add(m[1]); else if (v && typeof v === 'object') Object.values(v).forEach(andar); };
   andar(blocos);
   const grupos = new Map<string, Citavel[]>();
   for (const c of citaveis) if (ids.delete(c.id)) (grupos.get(c.detalhe) ?? grupos.set(c.detalhe, []).get(c.detalhe)!).push(c);
   if (!grupos.size) return null;
   return <details className="mencoes-do-texto"><summary>Mencionados ({[...grupos.values()].reduce((n, l) => n + l.length, 0)})</summary>
-    {[...grupos].map(([tipo, lista]) => <p key={tipo}><span>{tipo}</span>{lista.map(c => <button key={c.id} type="button" className="btn-link" onClick={() => consultar(c.spec)}>{c.titulo}</button>)}</p>)}
+    {[...grupos].map(([tipo, lista]) => <p key={tipo}><span>{tipo}</span>{lista.map(c => <button key={c.id} type="button" className="btn-link" onClick={e => { if (!nav.aoClicar(e, c.spec)) onAbrir(c.spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, c.spec)} onMouseDown={e => { if (e.button === 1) e.preventDefault(); }} onContextMenu={e => nav.aoClicarDireitoRelacionado(e, c.spec, onAbrir)}>{c.titulo}</button>)}</p>)}
   </details>;
 }
 

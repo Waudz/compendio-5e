@@ -11,7 +11,6 @@ import { bonusDeProficiencia } from "../criador/multiclasse-2014";
 import { equipamentoAcolito2014, escolhaDeAtributosRaciais2014, label2014, nomeDoTraco2014, proficiencyLabel2014, resourceLabel2014, spells2014, textoDoTraco2014, type Class2014 } from "../criador/regras-2014";
 import type { TabSpec } from "../workspace";
 import { FatosCarta, type Fato } from "./Carta";
-import { useAbrirConsulta } from "./ConsultaCarta";
 import { regraSpec } from "./navegacao";
 
 type Raca = (typeof dados.races)[number];
@@ -221,7 +220,7 @@ function Habilidade({ item }: { item: ConsultaRegra }) {
 }
 
 export function DetalheRegra({ cat, item, onOpenContent }: { cat: CategoriaDef<unknown>; item: unknown; onOpenContent: (s: TabSpec) => void }) {
-  const abrir = useAbrirConsulta(onOpenContent);
+  const abrir = onOpenContent;   // regra relacionada: a própria aba (numa janela de consulta, a própria janela)
   const consulta = item as ConsultaRegra;
   return <div className="cat-regras-detalhe">
     {cat.id === "origens" && <Origem id={consulta.id} texto={consulta.texto}/>}

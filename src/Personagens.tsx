@@ -9,6 +9,8 @@ import { avisarConhecimento } from "./compendio/conhecimento";
 import {useJogadoresCampanha} from "./jogadoresCampanha";
 import {useAbrirConsulta} from "./compendio/ConsultaCarta";
 import {identidadeSpec} from "./compendio/navegacao";
+import { seloDoNpc } from "./compendio/niveis";
+import { RotuloVital } from "./npc/ControleVital";
 import { origemPublica, rotuloClasse, rotuloRaca } from './criador/rotulos';
 // Personagens da campanha: lista (retrato, nome, classe, nível) e perfil de cada um. Qualquer participante cria o seu; só o dono edita.
 // Ficha completa só para dono/mestre; os demais consultam a identidade pública na carta compartilhada.
@@ -203,6 +205,8 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const comEstado = (l: LinhaDePersonagem): LinhaDePersonagem => {
     const vital = vit.ver(l.id), vitalidade = vidas.estadoDe(l.id);
     if (!l.npc && emCriacao(l.id)) l = { ...l, rodape: [l.rodape, "Em criação"].filter(Boolean).join(" · ") };
+    // o cartão de NPC é narrativo: ícone do que os jogadores veem (só mestre) e a condição, quando não está vivo
+    if (l.npc) return { ...l, selo: mestre ? seloDoNpc(l.entry) : undefined, estado: vitalidade && vitalidade !== "vivo" ? <RotuloVital estado={vitalidade}/> : undefined };
     return vital || (vitalidade && vitalidade !== "vivo") ? { ...l, estado: <EstadoNoCartao vital={vital} maximo={maximos.get(l.id)} vitalidade={vitalidade}/> } : l;
   };
   // com um local escolhido, cada cartão diz por que apareceu

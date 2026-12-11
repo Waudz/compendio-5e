@@ -41,7 +41,7 @@ import { AnfitriaoDeConfirmacao } from "./ui/ConfirmarGlobal";
 import { BarraDePwa } from "./BarraDePwa";
 import { MenuAgrupado } from "./MenuAgrupado";
 import { CartaHost } from "./compendio/ConsultaCarta";
-import { SoOConteudo } from "./ui/pedidoDeRegistro";
+import { SoOConteudo, EVENTO_REVER_REGISTRO } from "./ui/pedidoDeRegistro";
 import { tituloPrevia, useVersaoTituloPrevia } from "./compendio/tituloPrevia";
 import { hasSavedLayout, loadLayout, saveLayout, type Scope } from "./persistence";
 import { srdItem } from "./catalogue/srd-2014-items";
@@ -279,11 +279,14 @@ function Workspace({ userId }: { userId: string }) {
     const id=origin??model.getActiveTabset()?.getSelectedNode()?.getId();
     if(!id)return;
     unsaved.api.guard([id],()=>{
-      const existing=abaDoRegistro(model,s,id);
+      // registro ou identidade: o link substitui a página desta aba, mesmo que o registro já esteja aberto em outra
+      const existing=s.kind==="registro"||s.kind==="identidade"?undefined:abaDoRegistro(model,s,id);
+      const no=findTab(model,id),jaNaPagina=!!no&&tabId(currentPage(no))===tabId(s);
       abrindo(s);
       if(existing){model.doAction(Actions.selectTab(existing.getId()));const g=existing.getParent();if(g)model.doAction(Actions.setActiveTabset(g.getId()));}
       else visitPage(model,id,s);
       onModelChange(model);
+      if(jaNaPagina)window.dispatchEvent(new CustomEvent(EVENTO_REVER_REGISTRO,{detail:{origem:id,ref:s.ref}}));
     });
   },[model,unsaved.api,abrindo,onModelChange]);
   const reopen = useCallback(()=>{const tab=closed.current.pop();if(!tab)return;
