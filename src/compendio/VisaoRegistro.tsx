@@ -16,7 +16,7 @@ import { iconeDoLocal, CAMPOS, type Campo } from './campos';
 import { useCapaPadrao } from './imagensDaCampanha';
 import { DescobertasRelacionadas, citaRegistro, ehDescobertaDoVinculo } from './descobertasRelacionadas';
 import { identidadeSpec, registroSpec } from './navegacao';
-import { rotuloDoTipo, ehDocumento, ehPapel, ROTULO_DO_PAPEL, tipoDaDescoberta, type Papel } from './tiposDescoberta';
+import { rotuloDoTipo, ehDocumento, ehPapel, rotuloDoPapel, tipoDaDescoberta, type Papel } from './tiposDescoberta';
 import { objetoDe, temPosse } from './PosseDaDescoberta';
 import { TextoDoDocumento } from '../documentos/Leitor';
 import { useCodexApi, useConhecimento, type CodexLink, type Conhecimento } from './conhecimento';
@@ -159,8 +159,8 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
     const link = descobertaPropria ? links.find(l => l.kind === papel && l.outgoing) : undefined, texto = valor(papel);
     if (link) {
       const spec = link.category === 'character' ? identidadeSpec(link.targetId, link.title) : registroSpec(link.targetId, link.title);
-      fatos.push({ k: papel, rotulo: ROTULO_DO_PAPEL[papel], valor: <BotaoReferencia spec={spec} onAbrir={onOpenContent}>{link.title}</BotaoReferencia> });
-    } else if (texto) fatos.push({ k: papel, rotulo: ROTULO_DO_PAPEL[papel], valor: texto });
+      fatos.push({ k: papel, rotulo: rotuloDoPapel(papel, tipo), valor: <BotaoReferencia spec={spec} onAbrir={onOpenContent}>{link.title}</BotaoReferencia> });
+    } else if (texto) fatos.push({ k: papel, rotulo: rotuloDoPapel(papel, tipo), valor: texto });
   }
   // estado vital: o jogador só o recebe se revelado; 'desconhecido' é um valor, não a falta de informação
   const estadoDoNpc = entry.category === 'npc' ? entry.vitalStatus ?? (privado ? 'vivo' as const : undefined) : undefined;

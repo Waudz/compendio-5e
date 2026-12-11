@@ -50,6 +50,7 @@ function Lista({ blocos, nivel }: { blocos: Bloco[]; nivel: number }) {
     else if (tipo === "checkListItem") no = <div className="cl-item" style={estilo}><span className="cl-marca" aria-hidden="true">{props.checked ? "☑" : "☐"}</span><span>{conteudo}</span></div>;
     else if (tipo === "quote") no = <blockquote style={estilo}>{conteudo}</blockquote>;
     else if (tipo === "codeBlock") no = <pre><code>{conteudo}</code></pre>;
+    else if (tipo === "divider") no = <hr/>;
     else if (b.content) no = <p style={estilo}>{conteudo}</p>;   // tipo desconhecido com texto: mostra o texto
     if (no === null && !filhos.length) return;
     out.push(<div key={i} className="cl-bloco">{no}{filhos.length > 0 && nivel < 8 && <div className="cl-filhos"><Lista blocos={filhos} nivel={nivel + 1}/></div>}</div>);
@@ -64,4 +65,4 @@ export function ConteudoLeve({ blocos, texto }: { blocos: BlocoTexto[] | null | 
   return texto ? <Texto.Provider value={texto}>{corpo}</Texto.Provider> : corpo;
 }
 /** Há algo para mostrar? (evita uma caixa vazia em cartões sem texto) */
-export const temConteudo = (blocos: BlocoTexto[] | null | undefined) => (blocos ?? []).some(b => !!b && (b.type === "image" || b.type === "table" || (Array.isArray(b.content) && b.content.length > 0) || (Array.isArray((b as Bloco).children) && ((b as Bloco).children as unknown[]).length > 0)));
+export const temConteudo = (blocos: BlocoTexto[] | null | undefined) => (blocos ?? []).some(b => !!b && (b.type === "image" || b.type === "table" || b.type === "divider" || (Array.isArray(b.content) && b.content.length > 0) || (Array.isArray((b as Bloco).children) && ((b as Bloco).children as unknown[]).length > 0)));

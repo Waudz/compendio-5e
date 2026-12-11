@@ -19,7 +19,8 @@ import { BotaoCriar, type OpcaoDeCriacao } from "./ui/BotaoCriar";
 import { BarraDeSelecao, useSelecao } from "./ui/SelecaoMultipla";
 import { CartoesCategoria, FerramentasCategoria, FiltroCompacto, FiltroSegmentado } from "./compendio/ComponentesCategoria";
 import { useAcoesDoRegistro } from "./compendio/acoesDoRegistro";
-import type { LinhaCompendio } from "./compendio/consulta";
+import { useLinhasCampanha, type LinhaCompendio } from "./compendio/consulta";
+import { FiltroDeLocal, useLigadosAoLocal, type LocalEscolhido } from "./compendio/FiltroDeLocal";
 import { EditorConhecimento } from "./compendio/RegistrosCampanha";
 import { useCodexApi, useConhecimento } from "./compendio/conhecimento";
 import { npcSpec, registroSpec } from "./compendio/navegacao";
@@ -124,8 +125,10 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const [aberto, abrirAqui] = useRegistroAberto("personagens");
   const [pesquisa, setPesquisa] = useState(""), [ordem, setOrdem] = useState("nome"), [visao, setVisao] = useState<Visao>(() => lerVisao(userId));
   useEffect(() => { setVisao(lerVisao(userId)); }, [userId]);
+  const locaisDaCampanha = useLinhasCampanha().rows.filter(r => r.category === "location");
+  const [local, setLocal] = useState<LocalEscolhido | null>(null), ligados = useLigadosAoLocal(local?.id, locaisDaCampanha);
   const trocarVisao = (nova: Visao) => { setVisao(nova); try { localStorage.setItem(chaveDaVisao(userId), nova); } catch { /* só não lembra */ } };
-  useEffect(() => { setDados(null); setErro(null); setAviso(null); setSituacao("todos"); setPesquisa(""); setCriandoNpc(false); }, [cid]);   // nada de uma campanha aparece em outra
+  useEffect(() => { setDados(null); setErro(null); setAviso(null); setSituacao("todos"); setPesquisa(""); setCriandoNpc(false); setLocal(null); }, [cid]);   // nada de uma campanha aparece em outra
   useEffect(() => {
     if (!api || !cid) return; let vivo = true;
     listarPersonagens(cid, { registros: api, fichas, userId }).then(r => { if (!vivo) return; if (r.ok) { setDados(r.data); setErro(null); } else setErro(r.error); }, () => { if (vivo) setErro("Não foi possível carregar os personagens."); });
@@ -202,8 +205,10 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     if (!l.npc && emCriacao(l.id)) l = { ...l, rodape: [l.rodape, "Em criação"].filter(Boolean).join(" · ") };
     return vital || (vitalidade && vitalidade !== "vivo") ? { ...l, estado: <EstadoNoCartao vital={vital} maximo={maximos.get(l.id)} vitalidade={vitalidade}/> } : l;
   };
-  const linhas = universo.map(comEstado).filter(l => (tipo === "todos" || (tipo === "npcs") === l.npc) && (situacao === "todos" || l.situacaoDaLinha === situacao) && (comFicha === "todos" || !!l.semFicha === (comFicha === "sem")) && termos.every(t => l.busca.includes(t)))
-    .sort((a, b) => compararPersonagens({ nome: a.title, meu: !a.npc && a.personagem?.meu }, { nome: b.title, meu: !b.npc && b.personagem?.meu }, ordem === "inverso"));
+  // com um local escolhido, cada cartão diz por que apareceu
+  const comMotivo = (l: LinhaDePersonagem): LinhaDePersonagem => local ? { ...l, rodape: [l.rodape, ...(ligados?.get(l.id) ?? [])].filter(Boolean).join(" · ") } : l;
+  const linhas = universo.map(comEstado).filter(l => (!local || !!ligados?.has(l.id)) && (tipo === "todos" || (tipo === "npcs") === l.npc) && (situacao === "todos" || l.situacaoDaLinha === situacao) && (comFicha === "todos" || !!l.semFicha === (comFicha === "sem")) && termos.every(t => l.busca.includes(t)))
+    .sort((a, b) => compararPersonagens({ nome: a.title, meu: !a.npc && a.personagem?.meu }, { nome: b.title, meu: !b.npc && b.personagem?.meu }, ordem === "inverso")).map(comMotivo);
   const mostraSecoes = !somenteMeus && tipo === "todos";
   const meus = linhas.filter(l => !l.npc && !!l.meu), outros = linhas.filter(l => !l.npc && !l.meu), tituloOutros = meus.length ? "Outros aventureiros" : "Aventureiros";
   const vazio = !!dados && universo.length === 0;
@@ -253,20 +258,21 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     {ciclo.ofertas.map(o => <p key={o.id} className="notice" role="note">O mestre quer transferir <strong>{o.title}</strong> para você.{" "}<button type="button" className="btn-secondary" onClick={() => ciclo.abrirOferta(o)}>Responder</button></p>)}
     <FerramentasCategoria compacta acoes={podeSelecionar ? <BarraDeSelecao selecao={selecao} rotulo="Seleção de personagens" entrada="Selecionar personagens" acoes={<>{marcadosDe(true).length > 0 && <button type="button" className="btn-secondary danger" onClick={() => ciclo.excluirVarios(marcadosDe(true).map(l => l.id))}>Excluir selecionados ({marcadosDe(true).length})</button>}
       {marcadosDe(false).length > 0 && <button type="button" className="btn-secondary danger" onClick={excluirNpcs}>Excluir NPCs ({marcadosDe(false).length})</button>}</>}/> : undefined} searchLabel="Pesquisar por personagem ou jogador" placeholder="Pesquisar por personagem ou jogador…" query={pesquisa} onQuery={setPesquisa} view={visao} onView={trocarVisao} order={ordem} onOrder={setOrdem}
-      filters={mestre && !somenteMeus && comCiclo ? <div className="cd-filtros-barra">
+      filters={<div className="cd-filtros-barra">{mestre && !somenteMeus && comCiclo && <>
         <FiltroSegmentado rotulo="Tipo de registro" valor={tipo} opcoes={TIPOS} onEscolher={v => { setTipo(v); if (v === "npcs") setSituacao("todos"); }}/>
         <FiltroCompacto rotulo="Ficha" valor={comFicha} opcoes={FICHAS} onEscolher={setComFicha}/>
-        {tipo !== "npcs" && <FiltroSegmentado rotulo="Situação dos personagens" rotuloDoSeletor="Filtrar por situação" valor={situacao} opcoes={SITUACOES} onEscolher={setSituacao}/>}
-      </div> : undefined}/>
+        {tipo !== "npcs" && <FiltroCompacto rotulo="Situação" valor={situacao} opcoes={SITUACOES} onEscolher={setSituacao}/>}
+      </>}<FiltroDeLocal locais={locaisDaCampanha} valor={local} onEscolher={setLocal}/></div>}/>
     {vazio && !dados?.avisoFichas && <p className="muted" data-testid="personagens-vazio">Nenhum personagem ainda. Crie o primeiro.</p>}
-    {!!dados && !vazio && !linhas.length && <p className="muted" role="status">{termos.length ? "Nenhum personagem encontrado nesta pesquisa." : "Nenhum personagem neste filtro."}</p>}
+    {local && !ligados && <p className="muted" role="status">Procurando vínculos de {local.nome}…</p>}
+    {!!dados && !vazio && !linhas.length && (!local || !!ligados) && <p className="muted" role="status">{local ? `Nenhum personagem ligado a ${local.nome} neste filtro.` : termos.length ? "Nenhum personagem encontrado nesta pesquisa." : "Nenhum personagem neste filtro."}</p>}
     <section className="personagens-lista" aria-label="Personagens da campanha">
       {mostraSecoes ? <>
         {meus.length > 0 && <section aria-label="Meus personagens"><h2 className="personagens-secao">{meus.length === 1 ? "Meu personagem" : "Meus personagens"}</h2>{cartoes(semMarca(meus), "Meus personagens")}</section>}
         {outros.length > 0 && <section aria-label={tituloOutros}><h2 className="personagens-secao">{tituloOutros}</h2>{cartoes(outros, tituloOutros)}</section>}
         {!!dados && !vazio && linhas.length > 0 && (mestre || linhas.some(l => l.npc)) && <section aria-label="NPCs"><h2 className="personagens-secao">NPCs</h2>
           {linhas.some(l => l.npc) ? cartoes(linhas.filter(l => l.npc), "NPCs")
-            : !carregandoNpcs && <p className="muted personagens-sem-npc">{termos.length || situacao !== "todos" ? "Nenhum NPC neste filtro." : "Nenhum NPC ainda."}</p>}</section>}
+            : !carregandoNpcs && <p className="muted personagens-sem-npc">{termos.length || local || situacao !== "todos" ? "Nenhum NPC neste filtro." : "Nenhum NPC ainda."}</p>}</section>}
       </> : cartoes(somenteMeus ? semMarca(linhas) : linhas, somenteMeus ? "Meus personagens" : "Aventureiros")}
     </section>
     {emAndamento.length > 0 && <div data-testid="em-criacao"><h2 className="personagens-secao">Em criação</h2>

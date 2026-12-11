@@ -57,7 +57,7 @@ export async function reduzir(arquivo: File): Promise<string> {
   throw Error('Não foi possível reduzir a imagem. Tente outra.');
 }
 
-export function JanelaDeImagensPadrao({ onFechar, tipoInicial }: { onFechar: () => void; /** Abre já com a galeria deste tipo aberta ("Gerenciar imagens" do registro). */ tipoInicial?: string }) {
+export function JanelaDeImagensPadrao({ onFechar, tipoInicial, onUsar }: { onFechar: () => void; /** Abre já com a galeria deste tipo aberta ("Gerenciar imagens" do registro). */ tipoInicial?: string; /** Aberta de um documento: a foto escolhida vai só para ele. */ onUsar?: (foto: File) => void }) {
   const api = useCodexApi(), { active } = useCampaigns(), imagens = useImagensPadrao(), cid = active?.campaign.id;
   const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(''), [aberto, setAberto] = useState<string | undefined>(tipoInicial);
   const [galeria, setGaleria] = useState<ImagemDaGaleria[]>([]), [comGaleria, setComGaleria] = useState(false);
@@ -98,7 +98,7 @@ export function JanelaDeImagensPadrao({ onFechar, tipoInicial }: { onFechar: () 
     <button type="button" className="btn-secondary" disabled={!api?.definirImagemPadrao || todasDesativadas || ocupado} onClick={() => { void confirmarApp('Desativar as imagens padrão de todos os tipos?', { titulo: 'Desativar imagens', acao: 'Desativar', perigo: true }).then(ok => { if (ok) gravarVarios(tipos, SEM_IMAGEM); }); }}>Desativar todas</button>
     <button type="button" className="btn-secondary" disabled={!alterados || ocupado} onClick={() => { void confirmarApp('Restaurar as imagens originais de todos os tipos?', { titulo: 'Restaurar imagens', acao: 'Restaurar' }).then(ok => { if (ok) gravarVarios(tipos.filter(x => imagens.dados[x]), null); }); }}>Restaurar todas</button></>}
     <button type="button" className="btn-primary" onClick={onFechar}>Fechar</button></>}>
-    <p className="muted">Valem só para esta campanha. Documentos com imagem própria não mudam.</p>
+    <p className="muted">{onUsar ? '"Usar neste documento" troca só a imagem dele; "Usar como padrão" vale para todos do mesmo tipo.' : 'Valem só para esta campanha. Documentos com imagem própria não mudam.'}</p>
     {erro && <Aviso erro t={erro}/>}
     {comGaleria && aberto ? (() => {
       const daGaleria = galeria.filter(g => g.tipo === aberto);
@@ -110,7 +110,8 @@ export function JanelaDeImagensPadrao({ onFechar, tipoInicial }: { onFechar: () 
           {daGaleria.map(g => <li key={g.id}>
             <img src={g.image} alt={g.name}/>
             <input defaultValue={g.name} maxLength={80} aria-label={`Nome da imagem ${g.name}`} onBlur={e => { const n = e.target.value.trim(); if (n && n !== g.name && cid) executar(() => api!.renomearNaGaleria!(cid, g.id, n)); }}/>
-            {g.isDefault ? <small>Padrão</small> : <button type="button" className="btn-secondary" disabled={ocupado} aria-label={`Usar ${g.name} como padrão de ${aberto}`} onClick={() => cid && executar(() => api!.padraoDaGaleria!(cid, aberto, g.id))}>Usar como padrão</button>}
+            {onUsar && <button type="button" className="btn-primary" disabled={ocupado} aria-label={`Usar ${g.name} neste documento`} onClick={() => onUsar(arquivoDaGaleria(g))}>Usar neste documento</button>}
+            {g.isDefault ? <small>Padrão do tipo</small> : <button type="button" className="btn-secondary" disabled={ocupado} aria-label={`Usar ${g.name} como padrão de ${aberto}`} onClick={() => cid && executar(() => api!.padraoDaGaleria!(cid, aberto, g.id))}>Usar como padrão</button>}
             <button type="button" className="btn-link" disabled={ocupado} aria-label={`Excluir imagem ${g.name}`} onClick={() => { if (!cid) return; void confirmarApp(`Excluir a imagem "${g.name}" da galeria?${g.isDefault ? ' Ela é o padrão: o tipo volta à imagem original.' : ''}`, { titulo: 'Excluir imagem', acao: 'Excluir', perigo: true }).then(ok => { if (ok) executar(() => api!.removerDaGaleria!(cid, g.id)); }); }}>Excluir</button>
           </li>)}
         </ul>
@@ -144,7 +145,7 @@ function arquivoDaGaleria(g: ImagemDaGaleria): File {
 
 /** Escolha visual da capa, numa janela própria. Vazio acompanha o padrão do tipo; `item` usa a imagem do item de origem; 'nenhuma'
  *  não mostra imagem. Uma foto da galeria vira a imagem própria deste registro. */
-export function SeletorDeCapa({ tipo, escolhida, doItem, onEscolher, onImagem }: { tipo: string; /** '', tipo, 'item' ou 'nenhuma'. */ escolhida: string; doItem?: string; onEscolher: (v: string) => void; onImagem?: (arquivo: File) => void }) {
+export function SeletorDeCapa({ tipo, escolhida, doItem, onEscolher, onImagem, fotoPropria, arquivo }: { tipo: string; /** '', tipo, 'item' ou 'nenhuma'. */ escolhida: string; doItem?: string; onEscolher: (v: string) => void; onImagem?: (arquivo: File) => void; /** O registro usa uma foto só dele: nenhum padrão fica marcado. */ fotoPropria?: boolean; /** Nome do arquivo escolhido agora, para marcar a foto da galeria. */ arquivo?: string }) {
   const capa = useCapaPadrao(), api = useCodexApi(), cid = useCampaigns().active?.campaign.id;
   const [aberto, setAberto] = useState(false), [galeria, setGaleria] = useState<ImagemDaGaleria[]>([]);
   const tipos = ehDocumento(tipo) ? TIPOS_DOCUMENTO : TIPOS_DESCOBERTA;
@@ -154,22 +155,25 @@ export function SeletorDeCapa({ tipo, escolhida, doItem, onEscolher, onImagem }:
     void api.bancoDeGalerias().then(ok => ok ? api.galeria!(cid) : []).then(g => { if (vivo) setGaleria(g); }, () => {});
     return () => { vivo = false; };
   }, [aberto, api, cid]);
-  const daGaleria = galeria.filter(g => tipos.includes(g.tipo)).sort((a, b) => Number(b.tipo === tipo) - Number(a.tipo === tipo));
-  const opcao = (valor: string, rotulo: string, url: string | null) => <button key={valor || 'tipo'} type="button" role="radio" aria-checked={escolhida === valor} onClick={() => { onEscolher(valor); setAberto(false); }}>
+  const daGaleria = galeria.filter(g => tipos.includes(g.tipo));
+  const grupos = [[`Fotos de ${nomeNaTela(tipo)}`, daGaleria.filter(g => g.tipo === tipo)], ['Outras fotos da galeria', daGaleria.filter(g => g.tipo !== tipo)]] as const;
+  const opcao = (valor: string, rotulo: string, url: string | null) => <button key={valor || 'tipo'} type="button" role="radio" aria-checked={!fotoPropria && escolhida === valor} onClick={() => { onEscolher(valor); setAberto(false); }}>
     {url ? <img src={url} alt=""/> : <i className="cd-capa-vazia" aria-hidden="true"/>}<span>{rotulo}</span></button>;
   return <>
     <button type="button" className="btn-secondary cd-capas-abrir" onClick={() => setAberto(true)}><Images size={14} aria-hidden="true"/> Imagens prontas</button>
     {aberto && <Modal titulo="Escolher imagem" largura={640} sistema="sistema-dnd" onFechar={() => setAberto(false)} acoes={<button type="button" className="btn-secondary" onClick={() => setAberto(false)}>Fechar</button>}>
       <div className="cd-capas">
+        {fotoPropria && <p className="muted">Este documento usa uma foto própria. Escolha outra abaixo ou volte a um padrão.</p>}
+        {onImagem && grupos.map(([titulo, fotos]) => fotos.length > 0 && <section key={titulo}><h3>{titulo}</h3>
+          <ul aria-label={titulo}>{fotos.map(g => <li key={g.id}><button type="button" aria-pressed={!!arquivo && arquivoDaGaleria(g).name === arquivo} onClick={() => { onImagem(arquivoDaGaleria(g)); setAberto(false); }}>
+            <img src={g.image} alt=""/><span>{g.name}</span></button></li>)}</ul></section>)}
+        <h3>Padrão de cada tipo</h3>
         <div role="radiogroup" aria-label="Capa da Descoberta">
           {doItem && opcao('item', 'Do item', imagemDoItem(doItem))}
           {opcao('', 'Do tipo', capa.padrao(tipo))}
           {opcao(SEM_IMAGEM, 'Nenhuma', null)}
           {tipos.filter(t => t !== tipo && capa.padrao(t)).map(t => opcao(t, nomeNaTela(t), capa.padrao(t)))}
         </div>
-        {onImagem && daGaleria.length > 0 && <><h3>Da galeria da campanha</h3>
-          <ul aria-label="Galeria da campanha">{daGaleria.map(g => <li key={g.id}><button type="button" onClick={() => { onImagem(arquivoDaGaleria(g)); setAberto(false); }}>
-            <img src={g.image} alt=""/><span>{g.name}</span></button></li>)}</ul></>}
       </div>
     </Modal>}
   </>;

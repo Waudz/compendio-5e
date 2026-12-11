@@ -748,5 +748,12 @@ Em aberto:
 - No celular não há explorador: a página do registro continua em tela cheia, com Voltar para a origem. Bestiário e catálogo não mudaram.
 - Conhecimento a partir do cadastro ("salva antes") não deixa pendência falsa de alterações.
 
-## Próximo pedido registrado: filtro de Local em Personagens
-Depois das pendências prioritárias. Considera todos os vínculos diretos personagem–local (residência, naturalidade e outros), locais subordinados e estabelecimentos do local; sem duplicar; combina com busca e filtros; seletor pesquisável pela hierarquia; mostra o motivo da correspondência; respeita a visibilidade dos vínculos; reutiliza os vínculos existentes (sem campos ou tabelas novas); reorganizar os filtros do cabeçalho.
+## Filtro de Local em Personagens (11/12) — implementado
+Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qualquer vínculo do personagem com o local ou com o que fica dentro dele (distritos, estabelecimentos), sem duplicar; o cartão mostra o motivo ("Reside em: …"). Usa só os vínculos que o servidor entrega a quem pergunta; sem tabela ou campo novo. Combina com pesquisa e filtros; situação virou seletor compacto.
+
+## Ajustes pedidos na véspera da sessão (11/12) — implementados
+- Diário: data pela metade não acusa erro nem trava o salvamento; só é cobrada ao concluir a edição.
+- Leitura: divisores aparecem como no editor.
+- Documentos: "Escrito por" em Livro, Diário e Documento; "Diário encontrado" é exibido como "Diário" em toda a interface; campos de escrita com o mesmo fundo nos formulários.
+- Galeria: "Usar neste documento" (menu Gerenciar imagens) e fotos da galeria em "Imagens prontas".
+- Validado na demonstração; falta conferir na campanha real. Bilhete na galeria segue dependendo da migração 0055 (não aplicada).

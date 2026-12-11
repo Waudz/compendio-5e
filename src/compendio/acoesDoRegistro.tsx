@@ -23,7 +23,7 @@ export type AlvoDeAcoes = { titulo: string; entry?: Conhecimento; /** Criatura d
 export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
   const { active } = useCampaigns(), previa = useModoJogador().ativa, bancoDeNpcs = useBancoDeNpcs();
   const { api, items, refresh } = useConhecimento();
-  const [aberta, setAberta] = useState<{ tipo: 'editar' | 'conhecimento' | 'ficha' | 'posse' | 'imagens'; id: string } | null>(null);
+  const [aberta, setAberta] = useState<{ tipo: 'editar' | 'conhecimento' | 'ficha' | 'posse' | 'imagens'; id: string; foto?: File } | null>(null);
   const [falha, setFalha] = useState('');
   const [confirmacao, setConfirmacao] = useState<Confirmacao | null>(null);
   const mestre = active?.role === 'mestre' && !previa;
@@ -62,9 +62,9 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
   const entry = aberta ? items.find(x => x.id === aberta.id) : undefined;
   const janelas: ReactNode = <>
     {aberta?.tipo === 'conhecimento' && <JanelaDeConhecimento id={aberta.id} onFechar={() => setAberta(null)}/>}
-    {aberta?.tipo === 'editar' && entry && <EditorConhecimento entry={entry} category={entry.category} onDone={() => { setAberta(null); refresh(); }}/>}
+    {aberta?.tipo === 'editar' && entry && <EditorConhecimento entry={entry} category={entry.category} fotoInicial={aberta.foto} onDone={() => { setAberta(null); refresh(); }}/>}
     {aberta?.tipo === 'ficha' && entry && <FichaDoNpc entry={entry} onFechar={() => setAberta(null)} onOpenContent={onOpenContent}/>}
-    {aberta?.tipo === 'imagens' && entry && <JanelaDeImagensPadrao tipoInicial={tipoDaDescoberta(entry)} onFechar={() => setAberta(null)}/>}
+    {aberta?.tipo === 'imagens' && entry && <JanelaDeImagensPadrao tipoInicial={tipoDaDescoberta(entry)} onUsar={foto => setAberta({ tipo: 'editar', id: entry.id, foto })} onFechar={() => setAberta(null)}/>}
     {aberta?.tipo === 'posse' && <JanelaDePosse id={aberta.id} onFechar={() => setAberta(null)}/>}
     {confirmacao && <Confirmar {...confirmacao} onFechar={() => setConfirmacao(null)}/>}
   </>;

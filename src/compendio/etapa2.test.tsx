@@ -25,9 +25,9 @@ const doc = (id: string, title: string, type: string, text = ""): Conhecimento =
 const link = (targetId: string, kind: string, relation: string): CodexLink => ({ id: `${targetId}-${kind}`, targetId, title: targetId, category: "discovery", kind, relation, outgoing: false });
 
 describe("campos por tipo de Descoberta", () => {
-  it("só carta e bilhete têm remetente e destinatário; objetos têm criador; informações não têm campo próprio", () => {
+  it("só carta e bilhete têm destinatário; textos têm autor; objetos têm criador; informações não têm campo próprio", () => {
     expect(papeisDoTipo("Carta")).toEqual(["author", "recipient"]);
-    for (const t of ["Livro", "Diário encontrado", "Documento"]) expect(papeisDoTipo(t)).toEqual([]);
+    for (const t of ["Livro", "Diário encontrado", "Documento"]) expect(papeisDoTipo(t)).toEqual(["author"]);
     for (const t of ["Artefato", "Item mágico", "Objeto relevante"]) expect(papeisDoTipo(t)).toEqual(["creator"]);
     expect(papeisDoTipo("Mapa")).toEqual([]);
     for (const t of ["Pista", "Rumor", "Segredo"]) { expect(papeisDoTipo(t)).toEqual([]); expect(ehFisico(t)).toBe(false); }

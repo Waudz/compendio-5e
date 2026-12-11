@@ -37,3 +37,10 @@ describe("ConteudoLeve", () => {
     expect(temConteudo([{ type: "paragraph", content: [t("a")] }] as never)).toBe(true);
   });
 });
+
+describe("divisor", () => {
+  it("aparece na leitura como no editor", () => {
+    const { container } = render(<ConteudoLeve blocos={[{ type: "paragraph", content: [{ type: "text", text: "a" }] }, { type: "divider" }, { type: "paragraph", content: [{ type: "text", text: "b" }] }]}/>);
+    expect(container.querySelectorAll("hr")).toHaveLength(1);
+  });
+});

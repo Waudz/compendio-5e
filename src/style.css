@@ -339,6 +339,9 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .conteudo-leve blockquote{margin:0 0 6px;padding-left:8px;border-left:3px solid var(--line);color:var(--text-2)}
 .conteudo-leve pre{margin:0 0 6px;padding:6px 8px;background:var(--bg,var(--hover));border-radius:6px;overflow:auto}
 .conteudo-leve .cl-filhos{margin-left:14px}
+.conteudo-leve hr{border:0;border-top:1px solid currentColor;opacity:.35;margin:12px 0}
+/* em formulários, todo lugar de escrever tem o mesmo fundo dos campos */
+.cd-form .page-editor,.modal-caixa .page-editor{background:var(--bg)}
 
 /* cartão simplificado: título no cabeçalho, texto como corpo, rodapé só com excluir */
 .cartao-titulo{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--text);font:inherit;font-weight:650;padding:3px 6px;margin-left:-6px}

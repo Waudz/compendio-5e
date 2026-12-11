@@ -10,7 +10,7 @@ import { useRegistros } from '../RegistrosContext';
 import type { TabSpec } from '../workspace';
 import { avisarConhecimento, EVENTO_CODEX, useBancoDoCompendio, useCodexApi, useConhecimento, type VinculoDeDiario } from './conhecimento';
 import { ImagemLinha } from './ComponentesCategoria';
-import { tipoDaDescoberta } from './tiposDescoberta';
+import { rotuloDoTipo, tipoDaDescoberta } from './tiposDescoberta';
 import { registroSpec } from './navegacao';
 import './conhecimento.css';
 
@@ -48,7 +48,7 @@ export function VinculosDoDiario({ entryId, diaryId, onOpenContent, vinculando, 
   const linha = (id: string) => conhecimento.items.find(e => e.id === id);
   const imagem = (id: string, nome: string) => { const doc = linha(id); return doc
     ? <ImagemLinha row={{ id, title: nome, subtitle: '', body: '', category: doc.category, spec: registroSpec(id, nome), entry: doc }} size={40}/> : <NotebookPen size={20} aria-hidden="true"/>; };
-  const tipo = (id: string) => { const doc = linha(id); return (doc && tipoDaDescoberta(doc)) || 'Documento'; };
+  const tipo = (id: string) => { const doc = linha(id); const t = doc && tipoDaDescoberta(doc); return t ? rotuloDoTipo(t) : 'Documento'; };
   const opcoes = !aberta ? [] : (entryId ? diarios.map(d => ({ id: d.id, titulo: d.title, tipo: 'Diário' }))
     : conhecimento.items.filter(e => e.category === 'discovery' || e.category === 'item').map(e => ({ id: e.id, titulo: e.title, tipo: tipo(e.id) })))
     .filter(o => !ligados.has(o.id)).map(o => ({ ...o, imagem: imagem(o.id, o.titulo) }));

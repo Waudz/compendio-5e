@@ -9,7 +9,7 @@ import type { Documento } from '../compendio/conhecimento';
 import { useDocumentos } from '../compendio/dadosDaCampanha';
 import { useCapaPadrao } from '../compendio/imagensDaCampanha';
 import { ImagemConhecida } from '../compendio/RegistrosCampanha';
-import { ROTULO_DO_PAPEL, rotuloDoTipo } from '../compendio/tiposDescoberta';
+import { rotuloDoPapel, rotuloDoTipo } from '../compendio/tiposDescoberta';
 import { FolhaDePergaminho } from './Folha';
 
 /** O texto do documento, na área de pergaminho. */
@@ -32,7 +32,7 @@ export function LeitorDocumento({ doc }: { doc: Documento }) {
   return <article className="documento-leitor">
     <ImagemDoDocumento doc={doc}/>
     <p className="muted">{rotuloDoTipo(doc.type)}</p>
-    {pessoas.length > 0 && <dl className="ficha-dados">{pessoas.map(p => <div className="ficha-par" key={p}><dt>{ROTULO_DO_PAPEL[p]}</dt><dd>{doc.people![p]}</dd></div>)}</dl>}
+    {pessoas.length > 0 && <dl className="ficha-dados">{pessoas.map(p => <div className="ficha-par" key={p}><dt>{rotuloDoPapel(p, doc.type)}</dt><dd>{doc.people![p]}</dd></div>)}</dl>}
     <TextoDoDocumento blocos={doc.content ?? []} onAbrir={nav.disponivel ? nav.abrir : undefined}/>
   </article>;
 }

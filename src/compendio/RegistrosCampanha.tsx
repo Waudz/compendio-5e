@@ -20,7 +20,7 @@ import { imagemDoMonstro } from "../ficha/imagensCatalogo";
 import { secoesDoItem } from "./ficha";
 import { itemSchema, type SrdItem } from "../catalogue/item-schema";
 import { avisarRegistros } from "../registrosStore";
-import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDoTipo, ROTULO_DO_PAPEL, tipoDaDescoberta, TIPOS_DOCUMENTO, TIPO_PADRAO, ehDocumento, rotuloDoTipo, type Papel } from "./tiposDescoberta";
+import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDoTipo, rotuloDoPapel, tipoDaDescoberta, TIPOS_DOCUMENTO, TIPO_PADRAO, ehDocumento, rotuloDoTipo, type Papel } from "./tiposDescoberta";
 import { useUnsavedGuard } from "../unsaved";
 import { useContext, useEffect, useRef, useState } from "react";
 import { OrigemAbaContext } from "../abrirEmAba";
@@ -151,10 +151,13 @@ export function EditorConhecimento({
   onDone,
   inicial,
   embutido = false,
+  fotoInicial,
 }: {
   /** Dentro do editor de criatura: o mesmo formulário, sem janela própria. */
   embutido?: boolean;
   inicial?: InicialDeDescoberta;
+  /** Foto da galeria escolhida para este documento: já entra no formulário, e vale ao salvar. */
+  fotoInicial?: File;
   entry: Conhecimento | null;
   category: CodexCategoria;
   onDone: (id?:string) => void;
@@ -191,7 +194,7 @@ export function EditorConhecimento({
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const created = useRef<{ id: string; version: number }>();
-  const [file, setFile] = useState<File>(),
+  const [file, setFile] = useState<File | undefined>(() => entry?.fields?.type === "Mapa" ? undefined : fotoInicial),
     [removeImage, setRemoveImage] = useState(false);
   const [fields,setFields]=useState<Record<string,string>>(entry?.fields??(inicial?{type:inicial.tipo}:{}));
   const [framing,setFraming]=useState<Enquadramento>(entry?.framing??ENQUADRAMENTO_PADRAO);
@@ -228,7 +231,7 @@ export function EditorConhecimento({
   const doItem = entry?.coverItem ?? itemComImagem(inicial?.modelo?.id);
   const [capaEscolhida, setCapaEscolhida] = useState(entry?.coverType ?? (doItem && (entry?.coverItem || !entry) ? "item" : ""));
   const capaInicial = useRef(capaEscolhida).current;
-  const [arquivoDaCapa, setArquivoDaCapa] = useState<File>(), [semCapaPropria, setSemCapaPropria] = useState(false);
+  const [arquivoDaCapa, setArquivoDaCapa] = useState<File | undefined>(() => entry?.fields?.type === "Mapa" ? fotoInicial : undefined), [semCapaPropria, setSemCapaPropria] = useState(false);
   // autoria escolhida nesta edição: id, `null` (desfeita) ou ausente (inalterada)
   const [pessoas, setPessoas] = useState<Partial<Record<Papel, string | null>>>({});
   const [destino, setDestino] = useState(""), [semNome, setSemNome] = useState(true), [aparente, setAparente] = useState(""), [operacao] = useState(() => crypto.randomUUID());
@@ -358,7 +361,7 @@ export function EditorConhecimento({
     const escolhido = novo ? opcoes.find((o) => o.id === novo) ?? null : novo === undefined && atual ? { id: atual.targetId, title: atual.title } : null;
     const soltar = () => setPessoas((x) => { const y = { ...x }; if (atual) y[papel] = null; else delete y[papel]; return y; });
     return <div key={papel} className="vinculo-campo">
-      <ComboboxRegistro rotulo={ROTULO_DO_PAPEL[papel]} icone={UserRound} texto={fields[papel] ?? ""} escolhido={escolhido} opcoes={opcoes} maximo={200} grupo="Personagens cadastrados"
+      <ComboboxRegistro rotulo={rotuloDoPapel(papel, tipo)} icone={UserRound} texto={fields[papel] ?? ""} escolhido={escolhido} opcoes={opcoes} maximo={200} grupo="Personagens cadastrados"
         onEscolher={(o) => { setPessoas((x) => { const y = { ...x }; if (o.id === atual?.targetId) delete y[papel]; else y[papel] = o.id; return y; }); setFields((x) => ({ ...x, [papel]: "" })); }}
         onTexto={(t) => { if (escolhido) soltar(); setFields((x) => ({ ...x, [papel]: t })); }}/>
     </div>;
@@ -446,6 +449,7 @@ export function EditorConhecimento({
           onRemover={()=>{if(file){setFile(undefined);setFraming(entry?.framing??ENQUADRAMENTO_PADRAO);}else setRemoveImage(true);}}/>
         <small className="muted">{ehDescoberta && ehMapa ? "Esta é a imagem do mapa (privada). A capa vem das imagens padrão." : "JPEG, PNG ou WebP; até 5 MiB."}</small>
         {novaForma && <SeletorDeCapa tipo={tipo} escolhida={capaEscolhida} doItem={doItem}
+          fotoPropria={!ehMapa && !!(file || (entry?.imagePath && !removeImage))} arquivo={(ehMapa ? arquivoDaCapa : file)?.name}
           onImagem={(f) => { if (ehMapa) { setArquivoDaCapa(f); setSemCapaPropria(false); } else { setFile(f); setRemoveImage(false); setFraming(ENQUADRAMENTO_PADRAO); } }}
           onEscolher={(t) => { setCapaEscolhida(t); setArquivoDaCapa(undefined); setSemCapaPropria(true); if (!ehMapa) { setFile(undefined); setRemoveImage(true); } }}/>}
         {novaForma && ehMapa && <div className="cd-capa-do-mapa">

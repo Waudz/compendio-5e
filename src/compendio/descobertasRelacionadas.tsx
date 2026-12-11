@@ -9,7 +9,7 @@ import { useAbrirEmAba } from '../abrirEmAba';
 import type { CodexLink, Conhecimento } from './conhecimento';
 import { registroSpec } from './navegacao';
 import { nomeDaRelacao } from './relacoes';
-import { tipoDaDescoberta } from './tiposDescoberta';
+import { tipoDaDescoberta, rotuloDoTipo } from './tiposDescoberta';
 import { ImagemLinha } from './ComponentesCategoria';
 
 export const ehDescobertaDoVinculo = (l: Pick<CodexLink, 'category'>) => l.category === 'discovery' || l.category === 'item';
@@ -60,7 +60,7 @@ export function DescobertasRelacionadas({ id, links, items, onOpenContent }: { i
       const remetente = entry && !d.relacoes.includes('Escreveu') ? entry.fields?.author?.trim() : '';
       return <li key={d.id}><button type="button" className="cd-relation" onClick={e => { if (!nav.aoClicar(e, spec)) consultar(spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, spec)} onMouseDown={e => { if (e.button === 1) e.preventDefault(); }} onContextMenu={e => nav.aoClicarDireito(e, spec)}>
         {entry ? <ImagemLinha row={{ id: d.id, title: d.title, subtitle: '', body: '', category: entry.category, spec, entry }} size={40}/> : null}
-        <span><strong>{d.title}</strong>{' '}<small>{[d.tipo, ...d.relacoes].filter(Boolean).join(' · ')}</small>{remetente ? <small className="cd-complemento">Remetente: {remetente}</small> : null}</span>
+        <span><strong>{d.title}</strong>{' '}<small>{[d.tipo && rotuloDoTipo(d.tipo), ...d.relacoes].filter(Boolean).join(' · ')}</small>{remetente ? <small className="cd-complemento">Remetente: {remetente}</small> : null}</span>
       </button></li>;
     })}</ul>
   </section>;

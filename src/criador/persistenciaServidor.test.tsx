@@ -738,7 +738,7 @@ describe("página Personagens", () => {
     expect(nomes()).toEqual(["Thorin", "Lyra"]);
     fireEvent.change(screen.getByLabelText("Filtrar por situação"), { target: { value: "arquivados" } });
     expect(await screen.findByText("Nenhum personagem neste filtro.")).toBeTruthy();
-    expect(within(screen.getByRole("group", { name: "Situação dos personagens" })).getByRole("button", { name: "Arquivados" }).getAttribute("aria-pressed")).toBe("true");
+    expect((screen.getByLabelText("Filtrar por situação") as HTMLSelectElement).value).toBe("arquivados");
   });
 
   it("o mestre vê Aventureiros e NPCs separados; o jogador vê só aventureiros em jogo", async () => {
@@ -754,7 +754,7 @@ describe("página Personagens", () => {
     await screen.findByRole("button", { name: /^Thorin / });
     expect(screen.queryByRole("button", { name: /^Lyra / })).toBeNull();
     expect(screen.queryByRole("heading", { name: "NPCs" })).toBeNull();
-    expect(screen.queryByRole("group", { name: "Situação dos personagens" })).toBeNull();
+    expect(screen.queryByLabelText("Filtrar por situação")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Criar" }));
     expect(screen.getByRole("menuitem", { name: "Criar aventureiro" })).toBeTruthy();
     expect(screen.queryByRole("menuitem", { name: "Criar NPC" })).toBeNull();
@@ -787,7 +787,7 @@ describe("ciclo de vida do personagem", () => {
     if (confirmar) fireEvent.click(d.getByRole("checkbox", { name: confirmar }));
     return d;
   };
-  const grupo = (nome: RegExp) => fireEvent.click(within(screen.getByRole("group", { name: "Situação dos personagens" })).getByRole("button", { name: nome }));
+  const situacao = (value: "ativos" | "aguardando" | "arquivados") => fireEvent.change(screen.getByLabelText("Filtrar por situação"), { target: { value } });
   const sino = async () => { fireEvent.click(await screen.findByRole("button", { name: /^Notificações, \d+ não lidas$/ })); return janela("Notificações"); };
 
   it.each(["ficha", "lista"])("jogador exclui pela %s: perde o controle, a ficha é preservada e o mestre é avisado", async caminho => {
@@ -814,8 +814,8 @@ describe("ciclo de vida do personagem", () => {
     expect(await d.findByText(/Aguardando decisão/)).toBeTruthy();
     fireEvent.click(d.getByRole("button", { name: "Decidir depois" })); await semJanela();
     await abrirPersonagens(); await screen.findByRole("button", { name: /^Thorin / });
-    grupo(/^Ativos$/); await screen.findByText("Nenhum personagem neste filtro.");
-    grupo(/^Aguardando decisão$/); expect(await screen.findByRole("button", { name: /^Thorin / })).toBeTruthy();
+    situacao("ativos"); await screen.findByText("Nenhum personagem neste filtro.");
+    situacao("aguardando"); expect(await screen.findByRole("button", { name: /^Thorin / })).toBeTruthy();
   });
 
   it("mestre arquiva e reativa pela lista; o jogador não recebe a gestão e o arquivado sai das listas de ativos", async () => {
@@ -824,8 +824,8 @@ describe("ciclo de vida do personagem", () => {
     expect(screen.queryByRole("button", { name: "Selecionar" })).toBeNull();
     cleanup(); await montar(mestreUser); await abrirPersonagens(); await abrirAcoes("Thorin", "Gerenciar personagem");
     let d = await decidir(/Arquivar personagem/); fireEvent.click(d.getByRole("button", { name: "Confirmar" })); await semJanela();
-    grupo(/^Ativos$/); await screen.findByText("Nenhum personagem neste filtro.");
-    grupo(/^Arquivados$/); expect(await screen.findByRole("button", { name: /^Thorin / })).toBeTruthy();
+    situacao("ativos"); await screen.findByText("Nenhum personagem neste filtro.");
+    situacao("arquivados"); expect(await screen.findByRole("button", { name: /^Thorin / })).toBeTruthy();
     const fonte = fonteAventureirosDoInicio(registrosEmMemoria("mestre", mestreUser.id, [], registros as never), null, fichasEmMemoria(mestreUser.id, banco), mestreUser.id, true);
     expect(await fonte.listar("ca")).toMatchObject({ ok: true, data: [] });
     expect(await fonte.listarTodos!("ca")).toMatchObject({ ok: true, data: [{ situacao: "arquivado" }] });

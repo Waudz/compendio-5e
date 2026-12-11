@@ -138,7 +138,7 @@
 .cd-capas [role=radiogroup], .cd-capas ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .cd-capas button { display: grid; gap: 4px; justify-items: center; align-content: start; width: 100%; min-width: 0; padding: 8px 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 11px; cursor: pointer; }
 .cd-capas button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cd-capas button[aria-checked=true] { outline: 2px solid var(--accent); }
+.cd-capas button[aria-checked=true], .cd-capas button[aria-pressed=true] { outline: 2px solid var(--accent); }
 .cd-capas img { width: 72px; height: 72px; object-fit: contain; border-radius: 6px; }
 .cd-galeria-topo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .cd-galeria-topo h3 { flex: 1; margin: 0; font-size: 15px; }

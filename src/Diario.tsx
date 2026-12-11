@@ -154,6 +154,8 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   const mestre = active?.role === "mestre";
   const [editando, setEditando] = useState(() => emEdicao.has(id));
   const citaveis = useCitaveis(id);
+  // data pela metade não é erro: só é cobrada ao concluir a edição
+  const [cobrarData, setCobrarData] = useState(false);
   const codex = useCodexApi(), banco = useBancoDoCompendio(), [vinculando, setVinculando] = useState(false);
   useEffect(() => {
     emEdicao.delete(id);
@@ -188,8 +190,8 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
 
   // o texto salva sozinho (rascunho ou publicado); publicar e despublicar são ações separadas e nunca acontecem ao salvar
   const automatico = useAutossalvar(!!api && !!reg && diario && mestre && editando && sujo && !sinc.conflito && !validarTitulo(titulo), [titulo, blocos, dia, mes, anoCampo], async () => {
-    const data = montarData(dia, mes, ano, anoCampo);
-    if (data === undefined) return false;
+    // data pela metade não impede de salvar o texto: a data anterior continua até a nova ficar completa
+    const nova = montarData(dia, mes, ano, anoCampo), data = nova === undefined ? dataSessao(reg!) ?? null : nova;
     const { sessao: _antiga, ...resto } = reg!.meta as { sessao?: unknown };
     setGravando(true);
     const r = await api!.update(reg!.id, reg!.version, { title: titulo, content: blocos, meta: data ? { ...resto, sessao: data } : resto });
@@ -254,17 +256,19 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
       {confirmar && <Confirmar titulo="Excluir registro" texto={`Excluir "${reg.title}" do Diário?`} acao="Excluir" perigo fazer={excluir} onFechar={() => setConfirmar(false)}/>}
     </div>;
   }
-  const invalido = diario ? validarTitulo(titulo) || (() => { const d = dataMontada(); return d.ok ? null : d.t; })() : null;
+  const dataCompleta = !!mes && (ehFesta(mes) || !!dia.trim()) && !!anoCampo.trim();
+  const invalido = diario ? validarTitulo(titulo) || (() => { const d = dataMontada(); return d.ok || !(cobrarData || dataCompleta) ? null : d.t; })() : null;
+  const concluir = () => { if (!dataMontada().ok) { setCobrarData(true); return; } setCobrarData(false); void automatico().then(ok => { if (ok) setEditando(false); }); };
   const publicar = async () => { if (sujo && !(await automatico())) return; await salvar({ visibility: publicado(reg) ? "private" : "campaign" }); };
   return <div className="content registro diario-edicao">
     <div className="row-between diario-topo">{diario ? <Visibilidade compartilhada={publicado(reg)}/> : <div className="eyebrow">PLANEJAMENTO · CENA (PRIVADA)</div>}
       <div className="row diario-acoes">{diario && <><EstadoDeSalvamento salvando={busy || gravando} sujo={sujo} erro={falhou || (!!msg && !msg.ok)}/>
         <button type="button" className="btn-secondary" aria-label={publicado(reg) ? "Tornar privado" : "Compartilhar"} disabled={busy} onClick={() => void publicar()}>{publicado(reg) ? <><Lock size={15} aria-hidden="true"/> <span className="rotulo-longo">Tornar privado</span></> : <><Share2 size={15} aria-hidden="true"/> <span className="rotulo-longo">Compartilhar</span></>}</button>
-        <button type="button" className="btn-primary" aria-label="Concluir edição" disabled={busy} onClick={() => void automatico().then(ok => { if (ok) setEditando(false); })}>Concluir<span className="rotulo-longo"> edição</span></button></>}
+        <button type="button" className="btn-primary" aria-label="Concluir edição" disabled={busy} onClick={concluir}>Concluir<span className="rotulo-longo"> edição</span></button></>}
         <MenuDeAcoes rotulo="Ações do registro" acoes={[...acaoDeVincular, { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setConfirmar(true) }]}/></div></div>
     <form noValidate onSubmit={e => { e.preventDefault(); void salvar(); }}>
       <label className="nota-titulo-campo"><span className="sr-only">Título</span><input ref={el => { if (el && recemCriados.delete(id)) { el.focus(); el.select(); } }} className="nota-titulo" aria-label="Título" value={titulo} maxLength={120} onChange={e => setTitulo(e.target.value)}/></label>
-      {diario && <div className="data-entrada" role="group" aria-label="Data da entrada"><CalendarDays size={15} aria-hidden="true"/>
+      {diario && <div className="data-entrada" role="group" aria-label="Data da entrada" onFocus={() => setCobrarData(false)}><CalendarDays size={15} aria-hidden="true"/>
         {!ehFesta(mes) && <input className="data-dia" placeholder="Dia" inputMode="numeric" maxLength={2} value={dia} onChange={e => setDia(e.target.value.replace(/\D/g, ""))} aria-label="Dia"/>}
         <SeletorDeLista rotulo="Mês" vazio="Mês ou festividade" valor={mes} onChange={setMes} icone={<PartyPopper size={13} aria-hidden="true"/>}
           opcoes={OPCOES_DE_MES.map(o => ({ valor: o.valor, rotulo: o.rotulo, destaque: o.festa, desabilitada: o.valor === "shieldmeet" && !!anoCampo.trim() && !anoDeShieldmeet(num(anoCampo)), motivo: "Shieldmeet acontece a cada quatro anos" }))}/>

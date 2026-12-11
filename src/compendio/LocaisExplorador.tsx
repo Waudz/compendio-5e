@@ -34,7 +34,7 @@ const memoria = new Map<string, Estado>();
 const paisLidos = new Map<string, Map<string, string>>();
 
 /** Local superior de cada local, lido dos vínculos que o servidor autoriza. Até a primeira leitura não há árvore provisória. */
-function usePais(cid: string | undefined, locais: LinhaCompendio[]) {
+export function usePais(cid: string | undefined, locais: LinhaCompendio[]) {
   const api = useCodexApi(), ids = JSON.stringify(locais.map(l => l.id).sort()), chave = `${cid}:${ids}`;
   const [pais, setPais] = useState<{ chave: string; mapa: Map<string, string> }>();
   const [revisao, revisar] = useState(0);

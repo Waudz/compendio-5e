@@ -284,6 +284,15 @@
 .cd-filtros-barra{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
 .cd-filtro-select{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)}
 .cd-filtro-select select{width:auto;padding:6px 8px}
+.cd-filtro-local{display:inline-flex;gap:4px;min-width:0}
+.cd-filtro-local>button{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0;min-width:0;padding:6px 10px;font-size:13px}
+.cd-filtro-local>button span{max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd-filtro-local>button.ativo{border-color:var(--accent)}
+.cd-local-busca{width:100%;box-sizing:border-box}
+.cd-local-lista{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:50vh;overflow-y:auto}
+.cd-local-lista button{width:100%;margin:0;padding:8px 10px;text-align:left;background:none;border:1px solid transparent;border-radius:6px;color:var(--text);cursor:pointer}
+.cd-local-lista button:hover{background:var(--hover)}
+.cd-local-lista button[aria-pressed=true]{border-color:var(--accent)}
 @container (max-width:700px) {
   .cd-tools.compacta .cd-filtros-barra{flex:1 1 auto;flex-wrap:nowrap;gap:6px}
   .cd-tools.compacta .cd-filtro-select span{display:none}

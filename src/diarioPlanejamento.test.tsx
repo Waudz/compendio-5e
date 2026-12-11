@@ -78,6 +78,20 @@ describe("Diário (mestre)", () => {
     expect((await screen.findByText(/título deve ter/i))).toBeTruthy();
     expect(registros.dados[0].version).toBe(1);
   });
+  it("data pela metade não acusa erro, o texto continua salvando e concluir é que cobra", async () => {
+    const registros = registrosEmMemoria("mestre", "u1", [reg({ id: "d1", kind: "diary", title: "X", meta: { sessao: { dia: 2, mes: 12, ano: 1491 } }, content: [par("a")] })]);
+    await renderApp({ api: apiC(mestre), registros });
+    await abrirSecao("Diário"); fireEvent.click(await screen.findByRole("button", { name: /^X/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ações do registro" })); fireEvent.click(screen.getByRole("menuitem", { name: "Editar" }));
+    fireEvent.change(await screen.findByLabelText("Dia"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Título"), { target: { value: "Y" } });
+    await waitFor(() => expect(registros.dados[0].title).toBe("Y"), { timeout: 4000 });
+    expect(registros.dados[0].meta).toEqual({ sessao: { dia: 2, mes: 12, ano: 1491 } });
+    expect(screen.queryByText(/Data inválida/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Concluir edição" }));
+    expect(await screen.findByText(/Data inválida/)).toBeTruthy();
+    expect(screen.getByLabelText("Dia")).toBeTruthy();
+  });
   it("abre em leitura; excluir pede confirmação e vai para a lixeira", async () => {
     const registros = registrosEmMemoria("mestre", "u1", [reg({ id: "d1", kind: "diary", title: "Apagar", content: [par("texto")] })]);
     await renderApp({ api: apiC(mestre), registros });

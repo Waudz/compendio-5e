@@ -44,7 +44,12 @@ export type Papel = 'author' | 'recipient' | 'creator';
 export const ROTULO_DO_PAPEL: Record<Papel, string> = { author: 'Remetente', recipient: 'Destinatário', creator: 'Criado por' };
 export function papeisDoTipo(tipo?: string): Papel[] {
   if (tipo === 'Carta' || tipo === 'Bilhete') return ['author', 'recipient'];
+  if (tipo && ESCRITOS.includes(tipo)) return ['author'];
   return ehDocumento(tipo) ? [] : ehFisico(tipo) ? ['creator'] : [];
 }
+/** Documentos escritos por alguém, sem remetente nem destinatário. */
+const ESCRITOS = ['Livro', 'Diário encontrado', 'Documento'];
+/** Só carta e bilhete têm remetente; nos demais textos o autor é quem escreveu. */
+export const rotuloDoPapel = (papel: Papel, tipo?: string) => papel === 'author' && tipo !== 'Carta' && tipo !== 'Bilhete' ? 'Escrito por' : ROTULO_DO_PAPEL[papel];
 export const ehPapel = (kind: string): kind is Papel => kind === 'author' || kind === 'recipient' || kind === 'creator';
 
