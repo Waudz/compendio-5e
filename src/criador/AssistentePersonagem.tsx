@@ -19,6 +19,7 @@ import { retratoValido } from "../fichas";
 import type { MetodoAtributos } from "./atributos-2014";
 import { FormularioIdentidade } from "../ficha/FormularioIdentidade";
 import { ListaDeEscolhas } from "./Opcoes2014";
+import { PreviaDaClasse } from "./Beneficios";
 import { ComecarEquipado, ConsultaDeItem, EscolhasDeEquipamento, LinhaItemInicial } from "./EscolhasEquipamento";
 import { simboloDaOrigem, sincronizarEquipamentoDaClasse, sincronizarOrigem, temEquipamentoDeOutraFonte } from "./equipamentoInicial";
 import { CLASSE_VISUAL, iconeDaClasse, iconeDaRaca, RACA_VISUAL } from "./opcoesVisuais";
@@ -194,6 +195,7 @@ function EtapaClasse(p: PropsAssistente) {
           <p className="escolha-divisor">Características até o nível {draft.level}</p>
           <div className="etapa-tracos">{caracteristicasDoPasso(sheet.features).map(id => <SecaoRecolhivel key={draft.classId + id} titulo={label2014(id)}><p className="ficha-texto">{featureDescription2014(id)}</p></SecaoRecolhivel>)}</div>
         </>}
+<PreviaDaClasse key={draft.classId} classId={draft.classId} nivelAtual={draft.level} somenteFuturos/>
         {outrasConcedidas(draft).length > 0 && <p className="muted">Magias concedidas pela raça ou subclasse (não contam no preparo): {outrasConcedidas(draft).map(m => m.name).join(", ")}.</p>}
       </section>}
     </div>

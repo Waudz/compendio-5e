@@ -10,6 +10,7 @@ import "./etapas-criador.css";
 import type { CharacterDraft } from "../rules/character-domain";
 import { Etapas, type EtapaInfo } from "../ui/Etapas";
 import { ListaDeEscolhas } from "./Opcoes2014";
+import { PreviaDaClasse } from "./Beneficios";
 import { nivelNaClasse, niveisPorClasse } from "./classes-do-personagem";
 import { prerequisitosDeMulticlasse, proficienciasAoEntrar } from "./multiclasse-2014";
 import { automaticSpells2014, classes2014, effectiveAbilities2014, featureDescription2014, label2014, resourceLabel2014, rotuloDasClasses2014, selected2014, shortId, spells2014 } from "./regras-2014";
@@ -20,7 +21,7 @@ type Passo = "nivel" | "pv" | "escolhas" | "magias" | "revisao";
 
 /** Evolução em andamento, por personagem e nível de partida: sair não perde as escolhas; só "Confirmar" muda a ficha e apaga a cópia. */
 const chaveDaSubida = (d: CharacterDraft) => `compendio5e:experimental:subida:v1:${d.id}:${d.level}`;
-type Guardada = { classe?: string; passo?: Passo; modo?: "fixo" | "rolado"; rolagem?: string; escolhas?: Record<string, string[]> };
+type Guardada = { proprias?: CharacterDraft["subclassesProprias"]; classe?: string; passo?: Passo; modo?: "fixo" | "rolado"; rolagem?: string; escolhas?: Record<string, string[]> };
 function lerSubida(d: CharacterDraft): Guardada { try { return JSON.parse(localStorage.getItem(chaveDaSubida(d)) ?? "{}") as Guardada; } catch { return {}; } }
 
 export function SubirNivel({ atual, ocupado, onCancelar, onConfirmar }: { atual: CharacterDraft; ocupado?: boolean; onCancelar: () => void; onConfirmar: (proximo: CharacterDraft) => void }) {
@@ -37,9 +38,11 @@ export function SubirNivel({ atual, ocupado, onCancelar, onConfirmar }: { atual:
   const sair = useVoltarPorEtapas(passo, setPasso, onCancelar);
   const [modo, setModo] = useState<"fixo" | "rolado">(guardada.modo ?? "fixo"), [rolagem, setRolagem] = useState(guardada.rolagem ?? "");
   const [escolhas, setEscolhas] = useState<Record<string, string[]>>(guardada.escolhas ?? {});
-  useEffect(() => { try { localStorage.setItem(chaveDaSubida(atual), JSON.stringify({ classe, passo, modo, rolagem, escolhas })); } catch { /* sem armazenamento */ } }, [atual, classe, passo, modo, rolagem, escolhas]);
+  // subclasses cadastradas durante a subida: entram na ficha junto com a confirmação
+  const [proprias, setProprias] = useState(guardada.proprias ?? atual.subclassesProprias);
+  useEffect(() => { try { localStorage.setItem(chaveDaSubida(atual), JSON.stringify({ classe, passo, modo, rolagem, escolhas, proprias })); } catch { /* sem armazenamento */ } }, [atual, classe, passo, modo, rolagem, escolhas, proprias]);
   const valor = Number(rolagem), rolagemValida = rolagem.trim() !== "" && Number.isInteger(valor) && valor >= 1 && valor <= dado;
-  const base = useMemo(() => prepararSubida(atual, modo === "rolado" ? (rolagemValida ? valor : valorFixoDoDado(dado)) : null, classe), [atual, modo, rolagemValida, valor, dado, classe]);
+  const base = useMemo(() => { const d = prepararSubida(atual, modo === "rolado" ? (rolagemValida ? valor : valorFixoDoDado(dado)) : null, classe); return proprias ? { ...d, subclassesProprias: proprias } : d; }, [atual, modo, rolagemValida, valor, dado, classe, proprias]);
   const proximo = useMemo(() => comEscolhas(base, escolhas), [base, escolhas]);
   const novas = escolhasNovas(atual, proximo);
   const deMagia = novas.filter(c => c.kind === "spell"), outras = novas.filter(c => c.kind !== "spell");
@@ -51,6 +54,7 @@ export function SubirNivel({ atual, ocupado, onCancelar, onConfirmar }: { atual:
   const mudar = (d: CharacterDraft) => {
     const alteradas = Object.fromEntries(d.decisions.filter(x => JSON.stringify(selected2014(base, x.id)) !== JSON.stringify(x.optionIds)).map(x => [x.id, x.optionIds]));
     setEscolhas(alteradas);
+    setProprias(d.subclassesProprias);
   };
   const etapas: EtapaInfo<Passo>[] = [
     { id: "nivel", nome: "Classe e novo nível", concluida: true },
@@ -89,6 +93,7 @@ export function SubirNivel({ atual, ocupado, onCancelar, onConfirmar }: { atual:
         </select></label>
         <p>{label2014(classe)} {entrando ? "entra no nível 1" : `avança para o nível ${naClasse}`}; o personagem passa ao nível {nivel}. Inventário, moedas, recursos gastos, história e identidade continuam como estão.</p>
         {ganhos && <p className="muted" role="note">Proficiências ao entrar: {[...ganhos.armaduras, ...ganhos.armas, ...ganhos.ferramentas].join(", ") || "nenhuma"}{ganhos.pericias ? "; escolha uma perícia" : ""}. Salvaguardas continuam as da primeira classe.{classe === "bard" ? " O instrumento musical é anotado na ficha pela mesa." : ""}</p>}
+        <section className="etapa-detalhes" aria-label={`O que ${label2014(classe)} traz`}><h3>O que {label2014(classe)} traz</h3><PreviaDaClasse key={classe} classId={classe} nivelAtual={naClasse}/></section>
       </>}
       {passo === "pv" && <section className="etapa-detalhes" aria-label="Aumento de pontos de vida">
         <h3>Pontos de vida do nível {nivel}</h3>

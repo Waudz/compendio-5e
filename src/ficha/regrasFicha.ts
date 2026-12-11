@@ -120,6 +120,8 @@ export function resumoDe(descricao: string): string {
 }
 
 const RECURSO_DE: [recurso: string, caracteristica: RegExp][] = [
+  ["superiority-dice", /^(combat-superiority|maneuver-)/], ["tides-of-chaos", /^tides-of-chaos$/], ["fey-presence", /^fey-presence$/], ["misty-escape", /^misty-escape$/], ["dark-delirium", /^dark-delirium$/],
+  ["entropic-ward", /^entropic-ward$/], ["illusory-self", /^illusory-self$/], ["portent", /^portent$/],
   ["rageCount", /^rage$/], ["kiPoints", /^ki$/], ["actionSurges", /^action-surge/], ["indomitableUses", /^indomitable-\d/], ["sorceryPoints", /^font-of-magic$/],
   ["second-wind", /^second-wind$/], ["lay-on-hands", /^lay-on-hands$/], ["divine-sense", /^divine-sense$/], ["channel-divinity", /^channel-divinity/], ["channelDivinityCharges", /^channel-divinity/],
   ["bardic-inspiration", /^bardic-inspiration/], ["wild-shape", /^wild-shape/], ["arcane-recovery", /^arcane-recovery$/], ["divine-intervention", /^divine-intervention$/], ["wrath-of-the-storm", /^wrath-of-the-storm$/], ["warding-flare", /^warding-flare$/], ["war-priest", /^war-priest$/], ["cleansing-touch", /^cleansing-touch$/], ["stroke-of-luck", /^stroke-of-luck$/], ["breath-weapon", /^breath-weapon$/], ["infernal-rebuke", /^infernal-legacy$/], ["infernal-darkness", /^infernal-legacy$/], ["drow-faerie-fire", /^drow-magic$/], ["drow-darkness", /^drow-magic$/], ["fairy-faerie-fire", /^fairy-magic$/], ["fairy-enlarge", /^fairy-magic$/], ["relentless-endurance", /^relentless-endurance$/],

@@ -126,7 +126,7 @@ export const deslocamentoComExaustao = (base: number, nivel: number) => (nivel >
 
 // ---------------------------------------------------------------- recursos e descansos
 export type Recarga = "curto" | "longo";
-const CURTOS = new Set(["second-wind", "actionSurges", "kiPoints", "channelDivinityCharges", "channel-divinity", "wild-shape", "stroke-of-luck", "breath-weapon"]);
+const CURTOS = new Set(["second-wind", "actionSurges", "kiPoints", "channelDivinityCharges", "channel-divinity", "wild-shape", "stroke-of-luck", "breath-weapon", "superiority-dice", "fey-presence", "misty-escape", "dark-delirium", "entropic-ward", "illusory-self"]);
 /** Quando o recurso volta. Espaços do Bruxo (Pacto) voltam no descanso curto; Inspiração de Bardo também, a partir do nível 5. */
 export function recargaDe(id: string, classe: string, nivel: number): Recarga {
   if (id.startsWith("spell-slot-")) return classe === "warlock" || id.startsWith("spell-slot-pacto-") ? "curto" : "longo";

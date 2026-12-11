@@ -2,6 +2,8 @@
 import { textoEditorial } from '../catalogue/editorial';
 import { TRACOS_EXTRA } from './racas-extra';
 import { DOMINIOS_EXTRA } from './dominios-extra';
+import './subclasses-extra';
+import { ehSubclassePropria, registrarSubclassesProprias } from './subclasses-proprias';
 import snapshot from './data/character-2014.json';
 import { IDS_DE_TALENTO, TALENTOS_2014 } from './talentos-2014';
 import { ataqueDesarmado, valoresDeClasse, type ValorDeClasse } from './valoresDeClasse';
@@ -83,6 +85,7 @@ export type Class2014 = {
     hitDie: number;
     levels: Level[];
     spellcasting?: {
+      /** Lista de magias usada, quando não é a da própria classe. */ lista?: string;
       ability: Ability;
       startsAtLevel: number;
       preparation: { type: string };
@@ -136,6 +139,7 @@ const data = snapshot as unknown as {
       expanded?: string[];
     };
     descricao?: string;
+    nome?: string;
   }[];
   features: Feature[];
   races: Race[];
@@ -240,6 +244,7 @@ const idioma2014: Record<string, string> = {
   sylvan: 'Silvestre',
   undercommon: 'Subcomum',
 };
+const nomeDaSubclasse = (id: string) => data.subclasses.find((s) => s.id === (id.includes('/') ? id : 'srd51:subclass/' + id))?.nome;
 export const label2014 = (id: string): string =>
   TALENTOS_2014[id]
     ? TALENTOS_2014[id][0]
@@ -249,6 +254,7 @@ export const label2014 = (id: string): string =>
       ? (srdItem(data.itemIds['srd51:item/' + id.slice(5)])?.nome ?? id)
       : (idioma2014[id] ??
         nomes2014[shortId(id)] ??
+        nomeDaSubclasse(id) ??
         data.features.find((f) => f.id === id)?.nome ??
         data.features.find((f) => f.id === id)?.en ??
         id.replaceAll('-', ' '));
@@ -264,10 +270,34 @@ export const decide2014 = (
   ...d,
   decisions: [...d.decisions.filter((c) => c.id !== id), { id, optionIds }],
 });
+/** Nível em que a classe escolhe a subclasse (o do catálogo). */
+export const nivelDaSubclasse2014 = (classId: string) => data.subclasses.find((s) => shortId(s.parent) === classId && !ehSubclassePropria(s.id))?.data.levels[0]?.level ?? 3;
+/** Subclasses que este personagem pode escolher na classe: as do catálogo e as próprias guardadas na ficha dele. */
+export function subclassesDisponiveis2014(d: CharacterDraft, classId: string) {
+  registrarSubclassesProprias(d, nivelDaSubclasse2014);
+  const minhas = new Set((d.subclassesProprias ?? []).map((s) => s.id));
+  return data.subclasses.filter((s) => shortId(s.parent) === classId && (!ehSubclassePropria(s.id) || minhas.has(shortId(s.id))));
+}
+// Cavaleiro Místico e Trapaceiro Arcano: a classe passa a conjurar (um terço de conjurador) quando a subclasse é escolhida
+const TERCO: Record<string, string> = { fighter: 'eldritch-knight', rogue: 'arcane-trickster' };
+const CONHECIDAS = [0, 0, 3, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 11, 12, 13];
+const ESPACOS_TERCO = (n: number) => (n < 3 ? [] : n < 4 ? [2] : n < 7 ? [3] : n < 10 ? [4, 2] : n < 13 ? [4, 3] : n < 16 ? [4, 3, 2] : n < 19 ? [4, 3, 3] : [4, 3, 3, 1]);
+export const conjuraUmTerco2014 = (d: CharacterDraft) => d.level >= 3 && !!TERCO[d.classId] && selected2014(d, 'subclass')[0] === TERCO[d.classId];
+const classesDeTerco = new Map<string, Class2014>();
 export const class2014 = (d: CharacterDraft) => {
+  if (d.subclassesProprias) registrarSubclassesProprias(d, nivelDaSubclasse2014);
   const c = data.classes.find((c) => shortId(c.id) === d.classId);
   if (!c) throw Error('Classe desconhecida.');
-  return c;
+  if (!conjuraUmTerco2014(d)) return c;
+  let comMagia = classesDeTerco.get(d.classId);
+  if (!comMagia) {
+    comMagia = { ...c, data: { ...c.data,
+      spellcasting: { startsAtLevel: 3, ability: 'int', preparation: { type: 'known' }, lista: 'wizard' },
+      levels: c.data.levels.map((l, i) => (i < 2 ? l : { ...l, cantripsKnown: (i >= 9 ? 3 : 2), spellsKnown: CONHECIDAS[i]!, spellSlots: ESPACOS_TERCO(i + 1) })),
+    } } as Class2014;
+    classesDeTerco.set(d.classId, comMagia);
+  }
+  return comMagia;
 };
 export const races2014 = data.races.flatMap((r) => {
   const sub = data.subraces.filter((s) => s.race.index === r.index);
@@ -379,6 +409,23 @@ export function subclassFeatureIds2014(d: CharacterDraft): string[] {
     );
   return sub?.data.levels.filter((l) => l.level <= d.level).flatMap((l) => l.features) ?? [];
 }
+export type EscolhaDeBeneficio = { quantidade: number; magia: boolean; de: string[] };
+export type NivelDeBeneficios = { nivel: number; itens: { id: string; escolhas: EscolhaDeBeneficio[] }[]; magias: string[] };
+const escolhasDaCaracteristica = (id: string): EscolhaDeBeneficio[] => (data.features.find((f) => f.id === id)?.effects ?? [])
+  .filter((e) => e.type === 'choice').map((e) => ({ quantidade: e.choose ?? 1, magia: e.grants === 'spell', de: e.grants === 'spell' ? [] : (e.from ?? []) }));
+function niveisDeBeneficio(levels: { level: number; features: string[] }[], magias: { spell: string; classLevel: number }[] = []): NivelDeBeneficios[] {
+  const niveis = [...new Set([...levels.filter((l) => l.features.length).map((l) => l.level), ...magias.map((m) => m.classLevel)])].sort((a, b) => a - b);
+  return niveis.map((nivel) => ({ nivel,
+    itens: levels.filter((l) => l.level === nivel).flatMap((l) => l.features).filter((id) => data.features.some((f) => f.id === id)).map((id) => ({ id, escolhas: escolhasDaCaracteristica(id) })),
+    magias: magias.filter((m) => m.classLevel === nivel).map((m) => shortId(m.spell)) }));
+}
+/** Só para mostrar o que vem: quem concede é `features2014`. */
+export const progressaoDaClasse2014 = (classId: string) => niveisDeBeneficio(data.classes.find((c) => shortId(c.id) === classId)?.data.levels ?? []);
+export function progressaoDaSubclasse2014(d: CharacterDraft, id: string): { niveis: NivelDeBeneficios[]; expandidas: string[] } | null {
+  registrarSubclassesProprias(d, nivelDaSubclasse2014);
+  const sub = data.subclasses.find((s) => shortId(s.id) === id);
+  return sub ? { niveis: niveisDeBeneficio(sub.data.levels, sub.data.spells), expandidas: (sub.data.expanded ?? []).map(shortId) } : null;
+}
 const allSkills = [
   'acrobatics',
   'animal-handling',
@@ -481,7 +528,7 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
       e.from?.[0]?.startsWith('skill:') ? 'skill' : 'proficiency',
       (e.from ?? []).map((x) => x.replace(/^skill:/, '')),
     );
-  const subs = data.subclasses.filter((s) => s.parent === c.id);
+  const subs = subclassesDisponiveis2014(d, d.classId);
   if (subs.length && d.level >= subs[0].data.levels[0].level)
     add('subclass', 'Subclasse', 1, 'feature', subs.map((s) => shortId(s.id)));
   for (const a of coreClassAsiAdvancements(shortId(c.id) as CoreClass))
@@ -732,7 +779,7 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
       level.cantripsKnown,
       'spell',
       spells2014
-        .filter((s) => s.level === 0 && s.classes.includes(d.classId))
+        .filter((s) => s.level === 0 && s.classes.includes(c.data.spellcasting?.lista ?? d.classId))
         .map((s) => s.id),
     );
   if (c.data.spellcasting && d.level >= c.data.spellcasting.startsAtLevel) {
@@ -763,7 +810,7 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
         (s) =>
           s.level > 0 &&
           s.level <= max &&
-          (s.classes.includes(d.classId) || expanded.includes(s.id)) &&
+          (s.classes.includes(c.data.spellcasting?.lista ?? d.classId) || expanded.includes(s.id)) &&
           !automaticSpells2014(d, false).some((a) => a.id === s.id),
       )
       .map((s) => s.id);
@@ -772,6 +819,8 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
         'spells-known',
         mode === 'spellbook'
           ? 'Grimório — seis magias iniciais (nível 1)'
+          : conjuraUmTerco2014(d)
+          ? d.classId === 'fighter' ? 'Magias conhecidas (abjuração ou evocação; livres no 3º, 8º, 14º e 20º)' : 'Magias conhecidas (encantamento ou ilusão; livres no 3º, 8º, 14º e 20º)'
           : 'Magias conhecidas',
         known,
         'spell',
@@ -913,6 +962,11 @@ function recursosDaClasse(d: CharacterDraft): Grant[] {
       });
   for (const recurso of ['wrath-of-the-storm', 'warding-flare', 'war-priest']) if (features.some((f) => shortId(f.id) === recurso))
     raceGrants.push({ type: 'resource', resource: recurso, uses: Math.max(1, modifier(effectiveAbilities2014(d).wis)), source: c.id });
+  // reservas próprias de subclasse (dados de superioridade, presságio...)
+  for (const f of features) for (const e of f.effects) if (e.type === 'pool') {
+    const uses = (e as unknown as { steps: [number, number][] }).steps.filter(([n]) => d.level >= n).at(-1)?.[1];
+    if (uses) raceGrants.push({ type: 'resource', resource: e.id!, uses, source: c.id });
+  }
   const specific = c.data.levels[d.level - 1].classSpecific ?? {};
   for (const key of [
     'rageCount',
@@ -1298,7 +1352,7 @@ export function spellSlots2014(d: CharacterDraft) {
   if (ehMulticlasse(d)) {
     // Magia de Pacto fica à parte; a tabela compartilhada só vale com Conjuração em mais de uma classe
     const conjuradoras = visoes(d).filter((v) => { const s = class2014(v).data.spellcasting; return v.classId !== 'warlock' && !!s && v.level >= s.startsAtLevel; });
-    if (conjuradoras.length > 1) return espacosDeMagia(niveisPorClasse(d)).compartilhados;
+    if (conjuradoras.length > 1) return espacosDeMagia(niveisPorClasse(d), conjuradoras.filter(conjuraUmTerco2014).map((v) => v.classId)).compartilhados;
     return conjuradoras.length ? class2014(conjuradoras[0]).data.levels[conjuradoras[0].level - 1].spellSlots ?? [] : [];
   }
   return class2014(d).data.levels[d.level - 1].spellSlots ?? [];
@@ -1851,6 +1905,14 @@ export function resourceLabel2014(id: string) {
     'divine-intervention': 'Intervenção Divina',
     'cleansing-touch': 'Toque Purificador',
     'stroke-of-luck': 'Golpe de Sorte',
+    'superiority-dice': 'Dados de Superioridade',
+    'tides-of-chaos': 'Marés do Caos',
+    'fey-presence': 'Presença Feérica',
+    'misty-escape': 'Fuga Nebulosa',
+    'dark-delirium': 'Delírio Sombrio',
+    'entropic-ward': 'Proteção Entrópica',
+    'illusory-self': 'Duplo Ilusório',
+    portent: 'Presságio',
   };
   return (
     labels[id] ??

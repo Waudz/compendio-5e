@@ -33,6 +33,8 @@ export type CharacterDraft = {
   /** História e personalidade, escritas pelo jogador (ficha privada). */
   /** PV máximo calculado pelo aplicativo, para operações de outro personagem (cura). */ pvMaximo?: number;
  story?: { /** Descrição guardada enquanto não é publicada. */ descricao?: string; /** Local do Compêndio escolhido; o texto ao lado é a reserva se ele deixar de ser visível. */ naturalidadeLocal?:string; residenciaLocal?:string; idade?:string; ocupacao?:string; naturalidade?:string; residencia?:string; observacoes?:string; personalidade?: string; ideais?: string; vinculos?: string; defeitos?: string; historia?: string };
+  /** Subclasses cadastradas pela mesa para este personagem (ver `criador/subclasses-proprias`). */
+  subclassesProprias?: import('../criador/subclasses-proprias').SubclassePropria[];
   /** Estado de jogo (condições, inspiração, morte, modificadores temporários...), lido por `ficha/estadoJogo.ts`. */
   play?: unknown;
   abilityMethod?: 'point-buy' | 'standard-array' | 'manual';

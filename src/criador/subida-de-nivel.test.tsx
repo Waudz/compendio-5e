@@ -49,7 +49,7 @@ describe("tela de subida de nível", () => {
     expect(botao().disabled).toBe(true);
     expect(screen.getByRole("table").textContent).toMatch(/PV máximos.*Dados de vida \(d10\)23/s);
     fireEvent.click(passos().getByRole("button", { name: /^Características e escolhas/ }));
-    fireEvent.change(screen.getByRole("combobox", { name: "Subclasse" }), { target: { value: "champion" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Campeão" }));
     fireEvent.click(passos().getByRole("button", { name: /^Pontos de vida/ }));
     fireEvent.change(screen.getByLabelText("Aumento de PV"), { target: { value: "rolado" } });
     fireEvent.click(passos().getByRole("button", { name: /^Revisão/ }));

@@ -1,6 +1,7 @@
 /** De onde vem cada habilidade: lido dos próprios níveis de classes e subclasses; as opções escolhidas (invocações, metamágica etc.) pelo identificador. */
 import dados from "../../../criador/data/character-2014.json";
 import "../../../criador/dominios-extra";
+import "../../../criador/subclasses-extra";
 import { label2014 } from "../../../criador/regras-2014";
 
 export type Origem = { fontes: { rotulo: string; niveis: number[] }[]; texto: string; classes: string[]; niveis: number[] };
@@ -12,6 +13,8 @@ const OPCOES: [string, string, string][] = [
   ["fighter-fighting-style-", "fighter", "Estilo de combate"], ["ranger-fighting-style-", "ranger", "Estilo de combate"], ["fighting-style-", "paladin", "Estilo de combate"],
   ["circle-of-the-land-", "druid", "Círculo da Terra"], ["circle-spells-", "druid", "Círculo da Terra"], ["dragon-ancestor-", "sorcerer", "Linhagem Dracônica"],
   ["hunters-prey-", "ranger", "Caçador"], ["defensive-tactics-", "ranger", "Caçador"], ["multiattack-", "ranger", "Caçador"], ["superior-hunters-defense-", "ranger", "Caçador"],
+  ["maneuver-", "fighter", "Manobra"], ["student-of-war-", "fighter", "Estudante da Guerra"], ["discipline-", "monk", "Disciplina elemental"],
+  ["totem-spirit-", "barbarian", "Espírito totêmico"], ["totem-aspect-", "barbarian", "Aspecto da fera"], ["totem-attunement-", "barbarian", "Sintonia totêmica"],
 ];
 
 function montar() {

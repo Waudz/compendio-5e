@@ -1,5 +1,6 @@
 import './personagens-2014.css';
 import { DistribuirAtributos, ehMelhoriaDeAtributo } from './DistribuirAtributos';
+import { EscolhaDeSubclasse, ehEscolhaDeSubclasse } from './Beneficios';
 import { SecaoRecolhivel } from '../ui/SecaoRecolhivel';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useId, useState } from 'react';
@@ -222,7 +223,9 @@ export function Choice({
   const set = (ids: string[]) => onChange(decide2014(draft, choice.id, ids));
   const corpo = (
     <>
-      {ehMelhoriaDeAtributo(choice) ? (
+      {ehEscolhaDeSubclasse(choice) ? (
+        <EscolhaDeSubclasse draft={draft} choice={choice} onChange={onChange} />
+      ) : ehMelhoriaDeAtributo(choice) ? (
         <DistribuirAtributos draft={draft} choice={choice} onChange={onChange} />
       ) : choice.count === 1 && choice.options.every((o) => o.id.includes('fighting-style')) ? (
         <div className="opcoes-descritas" role="radiogroup" aria-label={choice.name}>
@@ -284,6 +287,7 @@ export function Choice({
                   />
                   {name(o.id)}
                 </label>
+                {choice.kind === 'feature' && featureDescription2014(o.id) && <p className="muted opcao-descricao">{featureDescription2014(o.id)}</p>}
                 {choice.kind === 'spell' && (
                   <button
                     type="button"
@@ -316,9 +320,9 @@ export function Choice({
           </button>
         </section>
       )}
-      {selected.map((id) =>
+      {!ehEscolhaDeSubclasse(choice) && selected.map((id) =>
         featureDescription2014(id) ? (
-          <details key={id}>
+          <details key={id} open>
             <summary>{name(id)}</summary>
             <p style={{ whiteSpace: 'pre-wrap' }}>
               {featureDescription2014(id)}

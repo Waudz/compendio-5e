@@ -792,3 +792,15 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - Início: a regra antiga de `<img>` redonda do cartão atingia o retrato quadrado; agora vale só para imagem filha direta.
 
 - "Ver como jogador": os aventureiros publicados aparecem na lista de Personagens (os privados não). O Início, na prévia, é a mesma página do jogador, só de leitura: sem fichas, sem personagem próprio e sem gestão; os participantes vêm de uma leitura própria (`consulta`), porque a prévia não tem API de escrita.
+
+## Subclasses de 2014 e prévia dos benefícios (11/12/2026)
+
+- Catálogo único: `criador/data/character-2014.json` mais `dominios-extra` e `subclasses-extra`, usado por criação, evolução, ficha e Regras. São as 40 subclasses do Livro do Jogador 2014.
+
+- Licença: só o SRD 5.1 é CC BY 4.0. As 22 acrescentadas (como os domínios) trazem apenas a mecânica em resumos próprios; conferir com o livro da mesa. Xanathar, Tasha e outros não estão no catálogo: entram como subclasse própria.
+
+- Subclasse própria: guardada em `draft.subclassesProprias` (na ficha, sem migração); não é compartilhada entre fichas.
+
+- Cavaleiro Místico e Trapaceiro Arcano conjuram como um terço (também na multiclasse). A restrição de escola das magias é informada, não imposta.
+
+- A prévia (`criador/Beneficios`) só mostra; quem concede continua sendo o motor, sem duplicar em evoluções.

@@ -3,17 +3,20 @@ import type { CategoriaDef } from '../../nucleo/tipos';
 import { textoEditorial } from '../../editorial';
 import dados from '../../../criador/data/character-2014.json';
 import '../../../criador/dominios-extra';
+import '../../../criador/subclasses-extra';
+import { label2014 } from '../../../criador/regras-2014';
 
 type Classe = (typeof dados.classes)[number];
 type Subclasse = (typeof dados.subclasses)[number];
 type Raca = (typeof dados.races)[number];
 const nomes: Record<string,string> = {
  barbarian:'Bárbaro',bard:'Bardo',cleric:'Clérigo',druid:'Druida',fighter:'Guerreiro',monk:'Monge',paladin:'Paladino',ranger:'Patrulheiro',rogue:'Ladino',sorcerer:'Feiticeiro',warlock:'Bruxo',wizard:'Mago',
- berserker:'Berserker',lore:'Colégio do Conhecimento',life:'Domínio da Vida',tempest:'Domínio da Tempestade',land:'Círculo da Terra',champion:'Campeão','open-hand':'Caminho da Mão Aberta',devotion:'Juramento de Devoção',hunter:'Caçador',thief:'Ladrão',draconic:'Linhagem Dracônica',fiend:'O Corruptor',evocation:'Escola de Evocação',
+ berserker:'Berserker',lore:'Colégio do Conhecimento',life:'Domínio da Vida',tempest:'Domínio da Tempestade',knowledge:'Domínio do Conhecimento',light:'Domínio da Luz',nature:'Domínio da Natureza',trickery:'Domínio da Enganação',war:'Domínio da Guerra',land:'Círculo da Terra',champion:'Campeão','open-hand':'Caminho da Mão Aberta',devotion:'Juramento de Devoção',hunter:'Caçador',thief:'Ladrão',draconic:'Linhagem Dracônica',fiend:'O Corruptor',evocation:'Escola de Evocação',
  dwarf:'Anão',elf:'Elfo',halfling:'Halfling',human:'Humano',dragonborn:'Draconato',gnome:'Gnomo','half-elf':'Meio-elfo','half-orc':'Meio-orc',tiefling:'Tiefling'
 };
 const slug = (id:string) => id.split('/').pop() ?? id;
-const nome = (id:string) => nomes[slug(id)] ?? slug(id);
+// quem não está na lista acima (raças e subclasses fora do SRD) usa o mesmo nome do criador e da ficha
+const nome = (id:string) => nomes[slug(id)] ?? label2014(id.includes('/') ? id : slug(id));
 const ordenacao = <T,>(nomeDe:(x:T)=>string) => [{id:'nome',rotulo:'Nome',comparar:(a:T,b:T)=>nomeDe(a).localeCompare(nomeDe(b),'pt-BR')}];
 const nomeClasse = (c:Classe) => nome(c.id);
 export const categoriaClasses:CategoriaDef<Classe> = {
@@ -35,7 +38,7 @@ export const categoriaSubclasses:CategoriaDef<Subclasse> = {
  filtros:[{id:'classe',rotulo:'Classe',tipo:'selecao',opcoes:dados.classes.map(c=>({valor:c.id,rotulo:nomeClasse(c)})),extrair:s=>s.parent}],
  ordenacoes:ordenacao(nomeSubclasse)
 };
-const nomeRaca=(r:Raca)=>nomes[r.index]??r.name;
+const nomeRaca=(r:Raca)=>nome(r.index);
 export const categoriaRacas:CategoriaDef<Raca> = {
  id:'racas',rotulo:'Raças',rotuloItem:'Raça',
  carregar:async()=>dados.races,dadosEmMemoria:()=>dados.races,

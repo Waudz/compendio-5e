@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { categoriaClasses, categoriaRacas, categoriaSubclasses } from './categorias-personagem';
 import { DOMINIOS_EXTRA } from '../../../criador/dominios-extra';
+import { SUBCLASSES_EXTRA } from '../../../criador/subclasses-extra';
 
 describe('Categorias de personagens SRD 2014', () => {
   it('compartilha raças, classes e subclasses (SRD e domínios) com o criador', async () => {
     const racas = await categoriaRacas.carregar();
     const classes = await categoriaClasses.carregar();
     const subclasses = await categoriaSubclasses.carregar();
-    expect(racas).toHaveLength(9);
+    expect(racas).toHaveLength(10);
     expect(classes).toHaveLength(12);
-    expect(subclasses).toHaveLength(12 + DOMINIOS_EXTRA.length);
+    expect(subclasses).toHaveLength(12 + DOMINIOS_EXTRA.length + SUBCLASSES_EXTRA.length);
     expect(new Set(classes.map(categoriaClasses.idDe)).size).toBe(12);
-    expect(new Set(racas.map(categoriaRacas.idDe)).size).toBe(9);
-    expect(new Set(subclasses.map(categoriaSubclasses.idDe)).size).toBe(12 + DOMINIOS_EXTRA.length);
+    expect(new Set(racas.map(categoriaRacas.idDe)).size).toBe(10);   // 9 do SRD e a Fada
+    expect(racas.map(categoriaRacas.nomeDe)).toContain('Fada');
+    expect(new Set(subclasses.map(categoriaSubclasses.idDe)).size).toBe(40);
   });
   it('apresenta nomes em português e mantém nomes originais pesquisáveis', async () => {
     const classes = await categoriaClasses.carregar();
