@@ -457,3 +457,8 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 @container (max-width: 639px) {
   .formulario-identidade .seletor-retrato label.seletor-retrato-quadro { width: 112px !important; height: 112px !important; }
 }
+/* celular: o nome usa a linha inteira; os controles ficam ao lado dos dados, sem espremer o texto */
+@container (max-width: 420px) {
+  .ficha-itens.lista .item-cartao { grid-template-areas: "nome nome" "dados rodape"; row-gap: 2px; padding-block: 6px; }
+  .ficha-itens.lista .item-cartao:has(.item-dados:empty) { grid-template-areas: "nome rodape"; }
+}

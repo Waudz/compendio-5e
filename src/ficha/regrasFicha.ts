@@ -175,7 +175,7 @@ export function caracteristicasDaFicha(draft: CharacterDraft, sheet: CharacterSh
   const complemento = (id: string) => selected2014(draft, id).map(label2014).join(", ");
   for (const c of choices2014(draft)) {
     const id = c.id.replace(/^mc:[^:]+:(?=srd51)/, ""), semClasse = c.id.replace(/^mc:[^:]+:/, "");
-    if (c.kind === "proficiency" || c.kind === "language" || ["dragon-ancestry", "favored-enemy", "favored-terrain", "humanoid-types"].includes(semClasse))
+    if (c.kind === "proficiency" || c.kind === "language" || ["dragon-ancestry", "favored-enemy", "favored-terrain", "humanoid-types", "racial-ability-mode", "racial-spell-ability"].includes(semClasse))
       for (const o of selected2014(draft, c.id)) naoSaoCartao.add(o);
     else if (c.kind === "feature" && id.startsWith("srd51:feature/")) {
       const pai = id.slice(0, id.lastIndexOf(":"));

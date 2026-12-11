@@ -87,3 +87,8 @@ describe("Fada", () => {
     expect(raceTraits2014(base("fairy")).map(t => t.name)).toEqual(["Criatura feérica", "Voo", "Magia das fadas"]);
   });
 });
+
+it("as escolhas de montagem da Fada não viram habilidades na ficha", () => {
+  const d = { ...base("fairy", 3), decisions: [{ id: "racial-ability-mode", optionIds: ["two-and-one"] }, { id: "racial-spell-ability", optionIds: ["wis"] }] } as CharacterDraft;
+  expect(caracteristicasDaFicha(d, sheet2014(d)).filter(c => /^\+2|^Wis$/.test(c.nome))).toEqual([]);
+});
