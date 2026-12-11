@@ -11,6 +11,7 @@ const SINONIMOS: Partial<Record<SrdItem['categoria'], string>> = {
   alimento: 'comida alimento bebida mantimento',
   tesouro: 'pedra preciosa gema joia objeto de arte valor tesouro',
   mercadoria: 'mercadoria material comercio',
+  'material-criatura': 'material criatura presa garra escama couro osso chifre glandula veneno parte componente',
   pocao: 'poção elixir',
   pergaminho: 'pergaminho magia',
   ferramenta: 'ferramenta instrumento',

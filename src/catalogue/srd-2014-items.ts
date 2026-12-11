@@ -15,7 +15,7 @@ export const SRD_2014_SOURCE_ID = 'srd-2014';
 
 const rotuloCategoria: Record<SrdItem['categoria'], string> = {
   arma: 'Arma', armadura: 'Armadura', escudo: 'Escudo', equipamento: 'Equipamento de aventura', municao: 'Munição', foco: 'Foco de conjuração',
-  kit: 'Kit', pacote: 'Pacote de equipamento', ferramenta: 'Ferramenta', 'montaria-veiculo': 'Montaria ou veículo', magico: 'Item mágico', pocao: 'Poção', pergaminho: 'Pergaminho', alimento: 'Alimento ou bebida', tesouro: 'Joia, pedra ou arte', mercadoria: 'Material ou mercadoria',
+  kit: 'Kit', pacote: 'Pacote de equipamento', ferramenta: 'Ferramenta', 'montaria-veiculo': 'Montaria ou veículo', magico: 'Item mágico', pocao: 'Poção', pergaminho: 'Pergaminho', alimento: 'Alimento ou bebida', tesouro: 'Joia, pedra ou arte', mercadoria: 'Material ou mercadoria', 'material-criatura': 'Material de criatura',
 };
 const rotuloRaridade: Record<SrdItem['raridade'], string> = {
   mundano: 'Mundano', common: 'Comum', uncommon: 'Incomum', rare: 'Raro', 'very-rare': 'Muito raro', legendary: 'Lendário', artifact: 'Artefato',

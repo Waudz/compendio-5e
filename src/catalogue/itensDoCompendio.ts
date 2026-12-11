@@ -63,10 +63,17 @@ const GRUPOS: { categoria: SrdItem['categoria']; linhas: Linha[]; texto: string 
   { categoria: 'ferramenta', linhas: JOGOS, texto: 'Conjunto de jogo.' },
 ];
 
-export const itensDoCompendio: readonly SrdItem[] = GRUPOS.flatMap(g => g.linhas.map(([id, nome, en, v, u, peso]): SrdItem => ({
-  id, en, nome, categoria: g.categoria, custo: { v, u }, ...(peso ? { peso } : {}), raridade: 'mundano',
-})));
-export const textosDoCompendio: Readonly<Record<string, string>> = Object.fromEntries(GRUPOS.flatMap(g => g.linhas.map(l => [l[0], g.texto])));
+/** Partes colhidas de criaturas: sem valor nem peso de referência, porque dependem da criatura e de quem compra. */
+const MATERIAIS: [string, string, string][] = [
+  ['presa', 'Presa de criatura', 'Fang'], ['garra', 'Garra de criatura', 'Claw'], ['escama', 'Escama de criatura', 'Scale'], ['couro-de-criatura', 'Couro de criatura', 'Creature hide'],
+  ['osso-de-criatura', 'Osso de criatura', 'Creature bone'], ['chifre', 'Chifre de criatura', 'Horn'], ['glandula', 'Glândula de criatura', 'Creature gland'], ['veneno-extraido', 'Veneno extraído', 'Harvested venom'],
+];
+const TEXTO_MATERIAL = 'Material colhido de uma criatura. O valor e o uso dependem da criatura de origem; anote-os na ficha do item.';
+export const itensDoCompendio: readonly SrdItem[] = [
+  ...GRUPOS.flatMap(g => g.linhas.map(([id, nome, en, v, u, peso]): SrdItem => ({ id, en, nome, categoria: g.categoria, custo: { v, u }, ...(peso ? { peso } : {}), raridade: 'mundano' }))),
+  ...MATERIAIS.map(([id, nome, en]): SrdItem => ({ id: `material-${id}`, en, nome, categoria: 'material-criatura', raridade: 'mundano' })),
+];
+export const textosDoCompendio: Readonly<Record<string, string>> = Object.fromEntries([...GRUPOS.flatMap(g => g.linhas.map(l => [l[0], g.texto])), ...MATERIAIS.map(l => [`material-${l[0]}`, TEXTO_MATERIAL])]);
 const ids = new Set(itensDoCompendio.map(i => i.id));
 /** Item desta lista: o jogador o recebe como exemplar próprio (não depende da lista de itens livres do banco). */
 export const ehDoCompendio = (id: string) => ids.has(id);

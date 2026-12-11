@@ -36,7 +36,7 @@ describe('Compêndio na navegação real', () => {
   it('a seção deixa de ser placeholder: mostra o catálogo, pagina a lista e informa a fonte', async () => {
     await montar(); await abrirCompendio();
     expect(screen.queryByText(/ainda não foi desenvolvido/)).toBeNull();
-    expect(screen.getByRole('status').textContent).toBe('702 resultados (mostrando 60)');
+    expect(screen.getByRole('status').textContent).toBe('710 resultados (mostrando 60)');
     expect(resultados()).toHaveLength(60);
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar mais' }));
     expect(resultados()).toHaveLength(120);

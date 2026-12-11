@@ -60,8 +60,8 @@ describe('valores conferidos contra o livro SRD 5.1 (peso em kg = libras × 0,5;
 describe('catálogo canônico (RulesCatalogue)', () => {
   it('uma entrada e uma definição por item, todas na mesma revisão e fonte', () => {
     const c = srdItemsCatalogue();
-    expect(c.registry.entries).toHaveLength(702);
-    expect(c.definitions).toHaveLength(702);
+    expect(c.registry.entries).toHaveLength(710);
+    expect(c.definitions).toHaveLength(710);
     expect(new Set(c.registry.entries.map(e => e.ref.revision))).toEqual(new Set([srdItemFile().revision]));
     expect(srdItemsCatalogue()).toBe(c);   // memoizado: o índice de busca é por objeto
   });

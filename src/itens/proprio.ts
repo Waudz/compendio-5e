@@ -4,10 +4,10 @@ import type { SrdItem } from '../catalogue/item-schema';
 import type { Carteira } from '../moedas/moedas';
 
 export const ITEM_PROPRIO = 'background-trinket';
-export type CategoriaPropria = 'outro' | 'alimento' | 'tesouro' | 'pocao' | 'equipamento' | 'ferramenta' | 'mercadoria' | 'pergaminho' | 'arma' | 'armadura';
+export type CategoriaPropria = 'outro' | 'alimento' | 'tesouro' | 'pocao' | 'equipamento' | 'ferramenta' | 'mercadoria' | 'material-criatura' | 'pergaminho' | 'arma' | 'armadura';
 export const CATEGORIAS_PROPRIAS: readonly [CategoriaPropria, string][] = [
   ['outro', 'Outros'], ['alimento', 'Alimento ou bebida'], ['tesouro', 'Joia, pedra ou arte'], ['pocao', 'Poção'], ['equipamento', 'Equipamento'],
-  ['ferramenta', 'Ferramenta'], ['mercadoria', 'Material ou mercadoria'], ['pergaminho', 'Pergaminho'], ['arma', 'Arma'], ['armadura', 'Armadura'],
+  ['ferramenta', 'Ferramenta'], ['mercadoria', 'Material ou mercadoria'], ['material-criatura', 'Material de criatura'], ['pergaminho', 'Pergaminho'], ['arma', 'Arma'], ['armadura', 'Armadura'],
 ];
 export type DadosProprios = {
   categoria: SrdItem['categoria'] | 'outro'; peso?: number; valor?: { v: number; u: keyof Carteira };
