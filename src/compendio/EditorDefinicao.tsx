@@ -1,3 +1,4 @@
+import { iconeDaCategoria } from '../ui/iconesDeEntidade';
 import {MenuDeAcoes,type AcaoDeMenu} from "../ui/MenuDeAcoes";
 import { confirmarApp } from "../ui/ConfirmarGlobal";
 /** Edição de monstros e itens da campanha. Parte sempre de uma definição válida (original, cópia ou modelo em branco),
@@ -166,7 +167,7 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
         {['pocao', 'magico', 'alimento'].includes(item.categoria) && texto('Cura (ex.: 2d4+2)', item.cura ?? '', v => i({ cura: v || undefined }), 12)}
       </div>
       {MAGICOS.includes(item.categoria) && <label className="cd-check"><input type="checkbox" checked={!!item.sintonia} onChange={e => i({ sintonia: e.target.checked || undefined })}/> Requer sintonização</label>}
-      {criando && api?.adicionarImagemDeItem && <SeletorDeImagem imagem={imagem} lado={320} onChange={setImagem}/>}
+      {criando && api?.adicionarImagemDeItem && <SeletorDeImagem imagem={imagem} lado={320} onChange={setImagem} icone={item && (() => { const Icone = iconeDaCategoria(item.categoria); return <Icone aria-hidden="true"/>; })()}/>}
       <label>Descrição e efeitos<textarea value={descricao} maxLength={5000} onChange={e => setDescricao(e.target.value)}/></label>
     </>}
     {criando && !onGravar && !embutido && inicial.kind !== 'item' && <label className="cd-check"><input type="checkbox" checked={registrar} onChange={e => setRegistrar(e.target.checked)}/> Registrar na campanha</label>}

@@ -5,7 +5,7 @@ import { Coins, Package, ScrollText } from 'lucide-react';
 import { useState } from 'react';
 import { categoriaDoItem } from '../ficha/estadoJogo';
 import { idDasRegras, srdItem } from '../catalogue/srd-2014-items';
-import { iconeDeItem } from '../ui/iconesDeEntidade';
+import { iconeDaCategoria, iconeDeItem } from '../ui/iconesDeEntidade';
 import type { LinhaLoot } from '../loot';
 import { imagemDoExemplar } from './exemplar';
 import { useImagemDeItem } from './imagensDeItens';
@@ -17,9 +17,9 @@ export function ImagemDoExemplar({ itemId, baseItemId, imageId, proprio, nome: n
   const [falhou, setFalhou] = useState<string>(), propria = useImagemDeItem(itemId, imageId);
   const url = propria === undefined ? null : propria ?? imagemDoExemplar({ itemId, baseItemId }), cat = categoriaDoItem(idDasRegras({ itemId, baseItemId }));
   const nome = srdItem(idDasRegras({ itemId, baseItemId }))?.nome ?? '';
-  const Icone = iconeDeItem(nome, cat === 'armas' ? 'Arma' : cat === 'protecao' ? 'Armadura' : cat === 'consumiveis' ? 'Poção' : '');
+  const Icone = iconeDeItem(nome, srdItem(itemId)?.categoria === 'tesouro' ? 'tesouro' : cat === 'armas' ? 'Arma' : cat === 'protecao' ? 'Armadura' : cat === 'consumiveis' ? 'Poção' : '');
   if (proprio) {
-    const DoProprio = iconeDeItem(nomeProprio, proprio.categoria === 'pocao' ? 'Poção' : proprio.categoria === 'arma' ? 'Arma' : proprio.categoria === 'armadura' ? 'Armadura' : '');
+    const DoProprio = proprio.categoria !== 'outro' && !['equipamento', 'arma', 'armadura', 'pocao'].includes(proprio.categoria) ? iconeDaCategoria(proprio.categoria) : iconeDeItem(nomeProprio, proprio.categoria === 'pocao' ? 'Poção' : proprio.categoria === 'arma' ? 'Arma' : proprio.categoria === 'armadura' ? 'Armadura' : '');
     return <span className="item-imagem">{proprio.imagem ? <img src={proprio.imagem} alt="" loading="lazy"/> : <DoProprio aria-hidden="true"/>}</span>;
   }
   if (propria === undefined && (itemId || imageId)) return <span className="item-imagem item-imagem-carregando" aria-hidden="true"/>;   // item avulso, sem catálogo nem aparência: o ícone padrão já serve

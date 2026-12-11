@@ -14,6 +14,7 @@ import { CampoDeValor, SeletorDeImagem } from './CamposDeItem';
 import { precisaDeBase } from './identificacao';
 import { CATEGORIAS_PROPRIAS, ITEM_PROPRIO, type DadosProprios } from './proprio';
 import { cabeNoCatalogo, jaNoCatalogo } from './salvarNoCatalogo';
+import { iconeDaCategoria } from '../ui/iconesDeEntidade';
 import './item-pessoal.css';
 
 export type ItemPessoalPronto = Pick<InventoryEntry, 'customName' | 'quantity' | 'proprio' | 'description'> & { /** Criar também a definição no catálogo da campanha. */ noCatalogo?: boolean };
@@ -33,6 +34,7 @@ export function ItemPessoal({ inicial, nomeSugerido = '', moedas, rotuloSalvar, 
   const [marcado, setMarcado] = useState(false), noCatalogo = catalogo === 'obrigatorio' || (catalogo === 'opcional' && marcado);
   const impedimento = !noCatalogo ? '' : !cabeNoCatalogo(categoria) ? 'Armas e armaduras do catálogo precisam de dano ou CA: crie-as pelo Compêndio.'
     : jaNoCatalogo(nome) ? 'Já existe um item com este nome no catálogo da campanha. Escolha-o na pesquisa ou mude o nome.' : '';
+  const IconeDaCategoria = iconeDaCategoria(categoria);
   const salvar = () => {
     if (!valido || impedimento) return;
     const p = numero(peso), v = numero(valor);
@@ -48,7 +50,7 @@ export function ItemPessoal({ inicial, nomeSugerido = '', moedas, rotuloSalvar, 
       <label>Peso (kg, cada)<input inputMode="decimal" value={peso} placeholder="—" onChange={e => setPeso(e.target.value)}/></label>
       <CampoDeValor valor={valor} moeda={moeda} moedas={MOEDAS.filter(m => moedas.includes(m.chave) || m.chave === moeda).map(m => [m.chave, m.sigla] as const)} onValor={setValor} onMoeda={setMoeda}/>
       <label className="largo">Descrição (opcional)<textarea rows={3} maxLength={500} value={descricao} onChange={e => setDescricao(e.target.value)}/></label>
-      <div className="largo"><SeletorDeImagem imagem={imagem} onChange={setImagem}/></div>
+      <div className="largo"><SeletorDeImagem imagem={imagem} onChange={setImagem} icone={<IconeDaCategoria aria-hidden="true"/>}/></div>
       {catalogo && <div className="largo item-no-catalogo">
         <label className="check"><input type="checkbox" checked={noCatalogo} disabled={catalogo === 'obrigatorio'} onChange={e => setMarcado(e.target.checked)}/> Salvar também no catálogo da campanha</label>
         <p className="muted">{catalogo === 'obrigatorio' ? 'Neste inventário o item precisa estar no catálogo da campanha.' : 'Permite encontrar e adicionar este item novamente em outros inventários.'}</p>
