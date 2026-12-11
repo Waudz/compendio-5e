@@ -123,7 +123,7 @@ test('larguras de painel, tela dividida e histórico', async ({ page }, info) =>
   await page.getByRole('menuitem', { name: 'Abrir em nova coluna à direita', exact: true }).click();
   await expect(page.getByRole('tabpanel')).toHaveCount(2);
   await medirInicio(page); await foto(page, info, 'tela-dividida');
-  await navigate(page, 'Compêndio'); await page.goBack();
+  await navigate(page, 'Compêndio'); await page.goBack(); await page.goBack();   // Pesquisar → Compêndio completo
   await expect(page.getByRole('heading', { name: campaignName, exact: true }).first()).toBeVisible();
 });
 

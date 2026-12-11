@@ -71,6 +71,13 @@ test('mestre só descarta combate ao confirmar Finalizar; F5 mantém o combate a
   await expect(page.getByText('Nenhum combatente ainda', { exact: true })).toBeVisible();
 });
 
+/** O explorador reabre o último encontro: volta para a lista antes de conferir os cartões. */
+async function listaDeEncontros(page: import('@playwright/test').Page) {
+  const cartao = page.getByRole('listitem', { name: /^Encontro / }).first();
+  const voltar = (page.viewportSize()?.width ?? 1440) <= 700 ? page.getByRole('button', { name: 'Voltar', exact: true }) : page.getByText('Voltar à lista de encontros');
+  await expect(voltar.or(cartao).first()).toBeVisible();
+  if (!await cartao.isVisible()) await voltar.click();
+}
 test('finalizar combate preserva encontros preparados para reutilização', async ({ page }) => {
   await openDemo(page);
   await navigate(page, 'Encontros');
@@ -85,8 +92,10 @@ test('finalizar combate preserva encontros preparados para reutilização', asyn
   await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
   await expect(page.getByText('Nenhum combatente ainda', { exact: true })).toBeVisible();
   await navigate(page, 'Encontros');
+  await listaDeEncontros(page);
   await expect(page.getByRole('listitem', { name: 'Encontro Emboscada de teste' })).toBeVisible();   // cartão na lista de encontros
   await page.reload();
   await navigate(page, 'Encontros');
+  await listaDeEncontros(page);
   await expect(page.getByRole('listitem', { name: 'Encontro Emboscada de teste' })).toBeVisible();   // cartão na lista de encontros
 });

@@ -41,7 +41,7 @@ test("Compêndio: cartões panorâmicos, regras compartilhadas, filtros persiste
   await page.getByRole("button", { name: /^Origens / }).click();
   await page.getByRole("searchbox").fill("acólito");
   await page.getByRole("button", { name: /^Acólito/ }).click();
-  await expect(page.getByRole("article", { name: "Detalhes de Acólito" })).toBeVisible();
+  await expect(page.getByRole("article", { name: "Regra: Acólito" })).toBeVisible();
   await expect(page.locator(".cd-rule-page")).not.toContainText("SRD");
   await inicio(page);
   await area(page, "Regras");
@@ -52,10 +52,10 @@ test("Compêndio: cartões panorâmicos, regras compartilhadas, filtros persiste
   });
   await search.fill("adaga");
   await page.getByRole("button", { name: "Visualizar em grade", exact: true }).click();
-  const portrait = page.locator(".cd-cards.grade .retrato-q").first();
+  const portrait = page.locator(".ficha-itens.grade .item-imagem").first();
   const box = await portrait.boundingBox();
   expect(box).not.toBeNull();
-  expect(Math.abs(box!.width - box!.height)).toBeLessThan(2);
+  expect(Math.abs(box!.width - box!.height * 4 / 3)).toBeLessThan(2);
   await page.getByRole("button",{name:celular(page)?"Voltar":"Voltar na aba",exact:true}).click();
   await area(page, "Regras");
   await page.getByRole("button", { name: /^Itens / }).click();

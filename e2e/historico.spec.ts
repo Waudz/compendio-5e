@@ -10,6 +10,8 @@ test('Voltar do navegador percorre as telas da aba atual; Avançar fica na barra
   await expect(page.getByRole('heading', { name: 'Compêndio', exact: true })).toBeVisible();
   const url = page.url();
   await page.goBack();
+  // no computador o Compêndio completo é alcançado por Pesquisar: são duas telas no histórico
+  if ((page.viewportSize()?.width ?? 1440) > 700) { await expect(page.getByRole('heading', { name: 'Pesquisar', exact: true })).toBeVisible(); await page.goBack(); }
   await expect(page.getByRole('heading', { name: 'Diário', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Compêndio', exact: true })).toBeHidden();
   await page.goBack();
@@ -21,6 +23,8 @@ test('Voltar do navegador percorre as telas da aba atual; Avançar fica na barra
   await expect(page.getByRole('button', { name: 'Voltar na aba' })).toBeHidden();   // sem histórico para trás, o botão some
   await page.getByRole('button', { name: 'Avançar na aba' }).click();
   await expect(page.getByRole('heading', { name: 'Diário', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Avançar na aba' }).click();
+  await expect(page.getByRole('heading', { name: 'Pesquisar', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Avançar na aba' }).click();
   await expect(page.getByRole('heading', { name: 'Compêndio', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Avançar na aba' })).toBeDisabled();
