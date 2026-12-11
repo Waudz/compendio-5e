@@ -1,6 +1,7 @@
 {
   "name": "compendio-5e",
   "private": true,
+  "author": "Waudz (https://github.com/Waudz)",
   "version": "0.1.0",
   "type": "module",
   "scripts": {

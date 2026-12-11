@@ -4,6 +4,8 @@ Ferramenta gratuita de apoio à mesa de D&D 5e (regras de 2014), para mestre e j
 
 Site: https://waudz.github.io/compendio-5e/ (exige login).
 
+Desenvolvido por [Waudz](https://github.com/Waudz).
+
 ## Documentação
 
 - [Escopo](docs/ESCOPO.md): funcionalidades, regras, decisões, pendências e o que ficou para depois. **Leia antes de mudar qualquer coisa.**

@@ -178,7 +178,7 @@ function EmailForm() {
 export function AboutPanel({ semTitulo }: { semTitulo?: boolean } = {}) {
   return <div className="auth">{!semTitulo && <h1>Sobre o Compêndio</h1>}<p><strong>Compêndio</strong> · {APP_PHASE} · versão {APP_VERSION}</p>
     <p>Ferramenta gratuita para organizar campanhas, personagens e consultas de D&amp;D 5e (2014).</p>
-    <h2>Créditos e licenças</h2><p>Projeto de William de Almeida dos Santos e colaboradores.</p>
+    <h2>Créditos e licenças</h2><p>Desenvolvido por <a href="https://github.com/Waudz" target="_blank" rel="noopener noreferrer">Waudz</a>.</p>
     <p>Este trabalho inclui material do System Reference Document 5.1 de Wizards of the Coast LLC, disponível em <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener noreferrer">SRD 5.1</a>. Esse material é licenciado sob <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a>.</p>
     <p>Interface: React, FlexLayout, dnd-kit, Mantine e Supabase JS (MIT); BlockNote (MPL-2.0); Lucide (ISC). As licenças dos dados e atribuições adicionais estão documentadas no repositório.</p>
     <p><a href="https://github.com/Waudz/compendio-5e" target="_blank" rel="noopener noreferrer">Repositório e documentação do projeto</a></p>
