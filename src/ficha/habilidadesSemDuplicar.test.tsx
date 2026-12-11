@@ -22,7 +22,7 @@ it("cada habilidade do clérigo da Tempestade aparece uma vez e Canalizar Divind
 });
 it("só as três ativas têm botão e gastam o recurso certo", () => {
   const onChange = montar(clerigo(3, "tempest"));
-  const botoes = screen.getAllByRole("button", { name: /^Usar (Expulsar|Ira)/ });
+  const botoes = screen.getAllByRole("button", { name: /^Usar (Expulsar Mortos-Vivos|Ira da Tempestade|Ira Destruidora)$/ });
   expect(screen.queryAllByRole("button", { name: /^Usar (Proficiências|Conjuração|Magias)/ })).toHaveLength(0);
   expect(botoes.map(b => b.getAttribute("aria-label") ?? b.textContent).join(" | ")).not.toMatch(/Proficiências|Conjuração|Magias/);
   expect(botoes).toHaveLength(3);
