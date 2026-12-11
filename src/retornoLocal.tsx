@@ -4,6 +4,11 @@ import {estaVisivel,registrarVoltar} from './voltarInterno';
 const retornos=new Map<string,()=>void>(),ouvintes=new Set<()=>void>();let versao=0;
 const avisar=()=>{versao++;ouvintes.forEach(f=>f());};
 export const retornoLocal=(id:string)=>retornos.get(id);
+/** Passos dentro de uma tela (registro aberto num explorador): vêm antes do histórico de páginas da aba, nos dois sentidos. */
+export type PassosLocais={voltar?:()=>void;avancar?:()=>void};
+const passos=new Map<string,PassosLocais>();
+export const passosLocais=(id:string)=>passos.get(id);
+export function registrarPassos(id:string,p:PassosLocais){passos.set(id,p);avisar();return()=>{if(passos.get(id)===p){passos.delete(id);avisar();}};}
 export const useVersaoRetornoLocal=()=>useSyncExternalStore(f=>{ouvintes.add(f);return()=>{ouvintes.delete(f);};},()=>versao);
 /** Detalhe interno mantém os dados montados; o único botão fica no cabeçalho do shell. */
 export function useRetornoLocal(fechar:()=>void,raiz:RefObject<HTMLElement>){

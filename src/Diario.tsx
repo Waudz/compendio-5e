@@ -1,4 +1,5 @@
 import { Carregando } from "./ui/Carregando";
+import { useRegistroAberto } from "./ui/ExploradorDeRegistros";
 // Diário: lista de registros de sessão (mestre: rascunhos e publicados; jogador: só publicados) e página de cada registro.
 // A mesma página (`RegistroPagina`) edita as cenas do Planejamento. O Diário é redigido manualmente pelo mestre; nada é resumido nem publicado sozinho.
 import { ChevronLeft, ChevronRight, ListOrdered, Lock, Share2, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
@@ -39,9 +40,10 @@ export const pedirEdicao = (id: string) => { emEdicao.add(id); window.dispatchEv
 
 export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => void }) {
   const api = useRegistros(), { active } = useCampaigns(), v = useVersaoRegistros();
-  const [busca, setBusca] = useState(""), [filtro, setFiltro] = useState("todos"), [sel, setSel] = useState<{ cid: string; id: string }>(), [excluindo, setExcluindo] = useState<Registro>();
+  const [busca, setBusca] = useState(""), [filtro, setFiltro] = useState("todos"), [excluindo, setExcluindo] = useState<Registro>();
   const [lista, setLista] = useState<Registro[] | null>(null), [erro, setErro] = useState<string | null>(null), [busy, setBusy] = useState(false), [tentativa, setTentativa] = useState(0);
-  const cid = active?.campaign.id, mestre = active?.role === "mestre", aberto = sel && sel.cid === cid ? sel.id : undefined, { aoClicarDireito, aoClicar, aoBotaoDoMeio } = useAbrirEmAba();
+  const [aberto, abrirSel] = useRegistroAberto<string>("diario");
+  const cid = active?.campaign.id, mestre = active?.role === "mestre", { aoClicarDireito, aoClicar, aoBotaoDoMeio } = useAbrirEmAba();
   useEffect(() => {
     if (!api || !cid) return; let vivo = true; setLista(null);
     api.list(cid, "diary").then(r => { if (!vivo) return; if (r.ok) { setLista(ordenarDiario(r.data)); setErro(null); } else setErro(r.error); });
@@ -54,7 +56,7 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     const r = await api.create({ kind: "diary", campaignId: cid, title: "Nova sessão", visibility: "private", meta: {} });
     setBusy(false);
     if (!r.ok) { setErro(r.error); return; }
-    pedirEdicao(r.data.id); avisarRegistros(); setSel({ cid, id: r.data.id });
+    pedirEdicao(r.data.id); avisarRegistros(); abrirSel(r.data.id);
   };
   const mudarPublicacao = async (r: Registro) => {
     const x = await api.update(r.id, r.version, { visibility: publicado(r) ? "private" : "campaign" });
@@ -65,8 +67,8 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
   const vistos = lista?.filter(r => (filtro === "todos" || publicado(r) === (filtro === "publicados")) && (!alvo || normalizar(`${r.title} ${semReferencias(previaTexto(r.content, 2000, " ") ?? "")}`).includes(alvo)));
   // as entradas abrem no painel; só pedidos para outros registros seguem a navegação comum
   const abrirAqui = (s: TabSpec) => {
-    if (s.kind === "secao" && s.ref === "diario") setSel(undefined);
-    else if (s.kind === "documento" && lista?.some(r => r.id === s.ref)) setSel({ cid: cid!, id: s.ref });
+    if (s.kind === "secao" && s.ref === "diario") abrirSel(undefined);
+    else if (s.kind === "documento" && lista?.some(r => r.id === s.ref)) abrirSel(s.ref);
     else onOpenContent(s);
   };
   const listaJsx = <>
@@ -78,25 +80,25 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     <ul className="registro-lista">{vistos?.map(r => {
       const d = formatarDataHarptos(dataSessao(r)), t = semReferencias(previaTexto(r.content, 500, "\n") ?? "");
       const spec = { kind: "documento" as const, ref: r.id, title: r.title };
-      return <li key={r.id} className={`registro-linha${aberto === r.id ? " selecionada" : ""}`}><button className="registro-item" aria-current={aberto === r.id ? "true" : undefined} onClick={e => { if (!aoClicar(e, spec)) setSel({ cid: cid!, id: r.id }); }} onAuxClick={e => aoBotaoDoMeio(e, spec)} onContextMenu={e => aoClicarDireito(e, spec)}>
+      return <li key={r.id} className={`registro-linha${aberto === r.id ? " selecionada" : ""}`}><button className="registro-item" aria-current={aberto === r.id ? "true" : undefined} onClick={e => { if (!aoClicar(e, spec)) abrirSel(r.id); }} onAuxClick={e => aoBotaoDoMeio(e, spec)} onContextMenu={e => aoClicarDireito(e, spec)}>
         <strong>{r.title}</strong>
         <span className="muted">{d ?? "Sem data de sessão"}{mestre && <Visibilidade compartilhada={publicado(r)}/>}</span>
         {t && <span className="registro-previa">{resumirTexto(t, 80)}</span>}</button>
         {mestre && <MenuDeAcoes rotulo={`Ações de ${r.title}`} acoes={[
-          { rotulo: "Editar", icone: Pencil, acao: () => { pedirEdicao(r.id); setSel({ cid: cid!, id: r.id }); } },
+          { rotulo: "Editar", icone: Pencil, acao: () => { pedirEdicao(r.id); abrirSel(r.id); } },
           { rotulo: publicado(r) ? "Tornar privado" : "Compartilhar com os jogadores", icone: publicado(r) ? Lock : Share2, acao: () => void mudarPublicacao(r) },
           { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setExcluindo(r) }]}/>}
       </li>;
     })}</ul>
   </>;
   return <Explorador id="diario" testid="diario" titulo="Diário" busca={busca} onBusca={setBusca} rotuloBusca="Buscar no Diário"
-    aberto={!!aberto} onFechar={() => setSel(undefined)} lateral={listaJsx}
+    aberto={!!aberto} onFechar={() => abrirSel(undefined)} lateral={listaJsx}
     criar={mestre ? <button type="button" className="icon" aria-label="Novo registro" title="Novo registro" onClick={novo} disabled={busy}><Plus size={16} aria-hidden="true"/></button> : undefined}>
     {aberto ? <RegistroPagina key={aberto} id={aberto} onOpenContent={abrirAqui}/>
       : <div className="content diario"><div className="explorador-vazio"><NotebookPen size={30} aria-hidden="true"/><p>Selecione um registro para começar.</p>
         {mestre && <button type="button" className="btn-secondary" onClick={novo} disabled={busy}>Criar registro</button>}</div></div>}
     {excluindo && <Confirmar titulo="Excluir registro" texto={`Excluir "${excluindo.title}" do Diário?`} acao="Excluir" perigo onFechar={() => setExcluindo(undefined)}
-      fazer={async () => { const x = await api.remove(excluindo.id); if (!x.ok) setErro(x.error); else { publicarExclusao(excluindo.id, ""); if (aberto === excluindo.id) setSel(undefined); setTentativa(n => n + 1); } }}/>}
+      fazer={async () => { const x = await api.remove(excluindo.id); if (!x.ok) setErro(x.error); else { publicarExclusao(excluindo.id, ""); if (aberto === excluindo.id) abrirSel(undefined); setTentativa(n => n + 1); } }}/>}
   </Explorador>;
 }
 

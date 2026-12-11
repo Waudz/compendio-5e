@@ -7,3 +7,8 @@ if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.sho
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
   HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); };
 }
+
+import { afterEach } from "vitest";
+import { limparSelecoes } from "./src/ui/selecoes";
+// a seleção dos exploradores vale pela sessão; entre testes não
+afterEach(limparSelecoes);

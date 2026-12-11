@@ -2,6 +2,7 @@ import { avisarAtencao, avisarSucesso } from "./ui/aviso";
 import { Coins, Copy, LayoutGrid, List, Package, Pencil, Plus, RotateCcw, Swords, Trash2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Explorador } from "./ui/Explorador";
+import { useRegistroAberto } from "./ui/ExploradorDeRegistros";
 import { RetratoQuadrado } from "./RetratoCombate";
 import { Confirmar, type Confirmacao } from "./ui/Confirmar";
 import { Aviso } from "./Diario";
@@ -54,7 +55,8 @@ export function EncontrosPanel() {
   const fila = useRef<Promise<void>>(Promise.resolve());
   const { estado, aplicar } = loja;
   useUnsavedGuard("secao:encontros", loja.sujo, loja.salvar);
-  const [abertoId, setAbertoId] = useState<string | null>(null);
+  const [abertoGuardado, abrirEncontro] = useRegistroAberto<string>("encontros"), abertoId = abertoGuardado ?? null;
+  const setAbertoId = (id: string | null) => abrirEncontro(id ?? undefined);
   const [visao, setVisao] = useState<"lista" | "grade">(() => (localStorage.getItem("compendio5e:encontros-visao") === "lista" ? "lista" : "grade"));
   const mudarVisao = (v: "lista" | "grade") => { setVisao(v); try { localStorage.setItem("compendio5e:encontros-visao", v); } catch { /* preferência opcional */ } };
   const [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<Filtro>("todos"), [renomear, setRenomear] = useState(false), [confirmacao, setConfirmacao] = useState<Confirmacao>();

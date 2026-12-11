@@ -1,27 +1,39 @@
 import { Carregando } from "./Carregando";
 // Explorador de uma lista que já existe (Personagens, Organizações, Documentos): a lista completa fica no painel,
 // os nomes na lateral, e o registro escolhido abre no próprio painel. Ctrl/botão do meio continuam abrindo outra aba.
-import { lazy, Suspense, useContext, useState, type ReactNode } from "react";
+import { lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { registrarPassos } from "../retornoLocal";
+import { abrirNoHistorico, avancarNoHistorico, novoHistorico, voltarNoHistorico, type HistoricoDeSelecao } from "./historicoDeSelecao";
 import { OrigemAbaContext, useAbrirEmAba } from "../abrirEmAba";
 import { useAuth } from "../AuthContext";
 import { useUnsaved } from "../unsaved";
 import { useCampaigns } from "../CampaignsContext";
 import type { TabSpec } from "../workspace";
 import { Explorador } from "./Explorador";
+import { selecoesDe } from "./selecoes";
 
 const Panel = lazy(() => import("../Panel").then(m => ({ default: m.Panel })));
-// por sessão (cliente), para nada vazar entre contas
-const sessoes = new WeakMap<object, Map<string, TabSpec>>(), semConta = {};
+const mesmoRegistro = (a: unknown, b: unknown) => (typeof a === "string" ? a === b : (a as TabSpec).kind === (b as TabSpec).kind && (a as TabSpec).ref === (b as TabSpec).ref);
 
-/** O registro aberto no painel, lembrado por campanha e por grupo de abas. */
-export function useRegistroAberto(id: string) {
+/** O registro aberto no painel, lembrado por campanha e por aba, com voltar e avançar próprios. */
+export function useRegistroAberto<T = TabSpec>(id: string) {
   const cid = useCampaigns().active?.campaign.id, { client, user } = useAuth(), origem = useContext(OrigemAbaContext), chave = `${user?.id}:${cid}:${origem}:${id}`;
-  let abertos = sessoes.get(client ?? semConta);
-  if (!abertos) sessoes.set(client ?? semConta, abertos = new Map());
+  const mapa = selecoesDe(client), h = (mapa.get(chave) ?? novoHistorico<T>()) as HistoricoDeSelecao<T>;
   const [, mudou] = useState(0);
   const protecao = useUnsaved();
   // trocar o que está no painel desmonta o editor: com alterações pendentes, pergunta antes
-  return [abertos.get(chave), (s: TabSpec | undefined) => protecao.guard(origem ? [origem] : "all", () => { if (s) abertos!.set(chave, s); else abertos!.delete(chave); mudou(n => n + 1); })] as const;
+  const mudar = (passo: (h: HistoricoDeSelecao<T>) => HistoricoDeSelecao<T>) => {
+    const atual = (mapa.get(chave) ?? novoHistorico<T>()) as HistoricoDeSelecao<T>, novo = passo(atual);
+    if (novo === atual) return;
+    protecao.guard(origem ? [origem] : "all", () => { mapa.set(chave, novo); mudou(n => n + 1); });
+  };
+  const agir = useRef(mudar); agir.current = mudar;
+  const temPassado = h.passado.length > 0, temFuturo = h.futuro.length > 0;
+  useEffect(() => {
+    if (!origem) return;
+    return registrarPassos(origem, { voltar: temPassado ? () => agir.current(voltarNoHistorico) : undefined, avancar: temFuturo ? () => agir.current(avancarNoHistorico) : undefined });
+  }, [origem, temPassado, temFuturo]);
+  return [h.atual, (s: T | undefined) => mudar(x => abrirNoHistorico(x, s, mesmoRegistro as (a: T, b: T) => boolean))] as const;
 }
 
 export type GrupoLateral = { titulo?: string; itens: { id: string; nome: string; spec: TabSpec }[] };

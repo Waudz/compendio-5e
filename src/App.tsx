@@ -1,6 +1,6 @@
 import { convitePendente } from "./convite";
 import { nomeDoRegistro } from "./rules/nome-exibicao";
-import {retornoLocal,useVersaoRetornoLocal} from "./retornoLocal";
+import {retornoLocal,passosLocais,useVersaoRetornoLocal} from "./retornoLocal";
 import {useIdentidades} from "./compendio/consulta";
 import { CICLO_ACESSO, type DetalheAcesso } from "./CicloPersonagens";
 import {tituloCategoria} from "./Compendio";
@@ -202,7 +202,7 @@ function Workspace({ userId }: { userId: string }) {
       const aba = modelRef.current.getActiveTabset()?.getSelectedNode();
       window.history.pushState({ ...state, compendioBase: false }, "");
       if (!(aba instanceof TabNode)) return;
-      const local = retornoLocal(aba.getId()), indiceAtual = historyOf(aba).index;
+      const local = retornoLocal(aba.getId()) ?? passosLocais(aba.getId())?.voltar, indiceAtual = historyOf(aba).index;
       if (local) unsaved.api.guard([aba.getId()], local);
       else if (indiceAtual > 0) unsaved.api.guard([aba.getId()], () => { stepHistory(modelRef.current, aba.getId(), indiceAtual - 1); onModelChange(modelRef.current); });
     };
@@ -296,6 +296,8 @@ function Workspace({ userId }: { userId: string }) {
     const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==="t"){e.preventDefault();reopen();return;}if(!e.altKey||e.ctrlKey||e.metaKey||!["ArrowLeft","ArrowRight"].includes(e.key))return;
       const node=model.getActiveTabset()?.getSelectedNode();if(!(node instanceof TabNode))return;
       const h=historyOf(node),next=h.index+(e.key==="ArrowLeft"?-1:1);
+      const passo=passosLocais(node.getId())?.[e.key==="ArrowLeft"?"voltar":"avancar"];
+      if(passo){e.preventDefault();passo();return;}
       if(next>=0&&next<h.pages.length){e.preventDefault();step(node.getId(),next);}
     };
     window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key);
@@ -366,7 +368,7 @@ function Workspace({ userId }: { userId: string }) {
       v.buttons.push(<button key="new" className="grp-close" title="Nova aba" aria-label="Nova aba" onClick={()=>{model.doAction(Actions.setActiveTabset(node.getId()));openMenu({kind:"nova",ref:crypto.randomUUID(),title:"Nova aba"});}}><Plus size={14}/></button>);
     }
     if(node instanceof TabSetNode){const tab=node.getSelectedNode();if(tab instanceof TabNode){const h=historyOf(tab);
-      v.buttons.unshift(<span className="workspace-history" key="history"><button title="Voltar na aba" aria-label="Voltar na aba" hidden={h.index===0&&!retornoLocal(tab.getId())} onClick={()=>{const local=retornoLocal(tab.getId());if(local)unsaved.api.guard([tab.getId()],local);else step(tab.getId(),h.index-1);}}><ArrowLeft size={14}/></button><button title="Avançar na aba" aria-label="Avançar na aba" disabled={h.index===h.pages.length-1} onClick={()=>step(tab.getId(),h.index+1)}><ArrowRight size={14}/></button></span>);
+      v.buttons.unshift(<span className="workspace-history" key="history"><button title="Voltar na aba" aria-label="Voltar na aba" hidden={h.index===0&&!retornoLocal(tab.getId())&&!passosLocais(tab.getId())?.voltar} onClick={()=>{const local=retornoLocal(tab.getId())??passosLocais(tab.getId())?.voltar;if(local)unsaved.api.guard([tab.getId()],local);else step(tab.getId(),h.index-1);}}><ArrowLeft size={14}/></button><button title="Avançar na aba" aria-label="Avançar na aba" disabled={h.index===h.pages.length-1&&!passosLocais(tab.getId())?.avancar} onClick={()=>{const local=passosLocais(tab.getId())?.avancar;if(local)local();else step(tab.getId(),h.index+1);}}><ArrowRight size={14}/></button></span>);
     }}
     if (node instanceof TabSetNode && groupCount(model) > 1)
       v.buttons.push(<button key="fg" className="grp-close" title="Fechar coluna" aria-label="Fechar coluna" onClick={guarded(node.getChildren().map(c => c.getId()), () => closeGroup(model, node.getId()))}><X size={14}/></button>);
