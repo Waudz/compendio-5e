@@ -375,4 +375,6 @@
 /* olho do mestre sobre o retrato na página */
 .ficha-retrato, .ficha-retrato-caixa, .cd-retrato-marcado { position:relative; }
 .cd-retrato-marcado { display:inline-block; }
+/* sem isto a moldura "em linha" posiciona a marca pela linha de texto, no pé da imagem */
+.ficha-retrato:has(> .cd-retrato-olho) { display:inline-block; line-height:0; }
 .cd-retrato-olho { position:absolute; left:5px; top:5px; z-index:2; display:flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:7px; background:rgba(0,0,0,.55); color:#fff; }
