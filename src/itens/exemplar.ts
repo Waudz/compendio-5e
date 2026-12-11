@@ -3,6 +3,7 @@
 import { itemDaCampanha } from '../catalogue/campanha';
 import { idDasRegras, itemFacts, itemParaRegras, srdItem, srdItemsCatalogue } from '../catalogue/srd-2014-items';
 import { imagemDoItem } from '../ficha/imagensCatalogo';
+import { descricaoSubstituta } from './personalizacao';
 import { baseDoItem, bonusMagico, ehItemMagico } from './identificacao';
 import { dadosDaArma } from '../ficha/regrasFicha';
 import { rotuloDaCategoriaPropria, type DadosProprios } from './proprio';
@@ -31,6 +32,8 @@ export function efeitoDoExemplar(i: { itemId: string; baseItemId?: string }): st
 export function descricaoDoExemplar(i: ItemDoInventario): string {
   const daMesa = itemDaCampanha(i.itemId);
   if (daMesa?.mascara) return daMesa.descricao ?? '';
+  const trocada = descricaoSubstituta(i.description);
+  if (trocada != null) return trocada;
   const propria = typeof i.description === 'string' ? i.description : '';
   return [daMesa?.descricao ?? srdItemsCatalogue().definitions.find(d => d.ref.id === i.itemId)?.description ?? '', propria].filter(Boolean).join('\n\n');
 }

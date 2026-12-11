@@ -121,7 +121,7 @@ export type CodexLink = {
 export type NotificationFeed={items:(CodexAviso&{title:string;category:CodexCategoria})[];unread:number;discoveries:number};
 export type EdicaoVinculos = { referencias?:{token:string;data:EdicaoConhecimento}[]; estado?:{anterior:EstadoVitalidade;valor:EstadoVitalidade}; cargos?: { id: string; role: string }[]; remover: string[]; adicionar: { source: string | null; target: string | null; relation: NovoVinculo }[] };
 /** Aparência de um item ainda não identificado. `base` leva só o que é mundano (ataque, dano, CA). */
-export type Mascara = { nome: string; descricao?: string; peso?: number; base?: { categoria: string; arma?: unknown; armadura?: unknown; imagem?: string }; baseItemId?: string; /** Entrega já identificada, só com a base (0028). */ identificado?: boolean; /** Aparência própria do exemplar: imagem da galeria do item (0035). */ imageId?: string };
+export type Mascara = { nome: string; descricao?: string; peso?: number; base?: { categoria: string; arma?: unknown; armadura?: unknown; imagem?: string }; baseItemId?: string; /** Entrega já identificada, só com a base (0028). */ identificado?: boolean; /** Personalização do exemplar identificado (0053). */ customName?: string; description?: string; /** Aparência própria do exemplar: imagem da galeria do item (0035). */ imageId?: string };
 /** O que a gravação de uma Descoberta faz junto, na mesma transação (0027). */
 export type ExtraDeDescoberta = {
   coverType?: string | null;
@@ -253,6 +253,8 @@ export interface CodexApi {
   vidas?(cid: string): Promise<LinhaVida[]>;
   gravarVida?(cid: string, noteId: string, patch: PatchVida, operacao: string, version?: number): Promise<LinhaVida>;
   saveDefinition?(cid: string, d: LinhaDefinicao, sheet: Secao[], baseName?: string): Promise<number>;
+  /** 0053: o servidor leva nome e descrição próprios na entrega e nos tesouros. */
+  exemplarPersonalizavel?(): Promise<boolean>;
   removeDefinition?(cid: string, kind: TipoDefinicao, id: string, version: number, sheet?: Secao[], originalName?: string): Promise<void>;
 }
 export const ERRO_CODEX =
@@ -373,6 +375,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     grantItem: async (cid, character, definition, quantity, mask, operation) =>
       semErro(await client.rpc("codex_grant_item", { p_campaign: cid, p_character: character, p_definition_id: definition, p_quantity: quantity, p_mask: mask, p_operation: operation })),
     identifyItem: async (cid, token) => semErro(await client.rpc("codex_identify_item", { p_campaign: cid, p_token: token })),
+    exemplarPersonalizavel: async () => { const r = await client.rpc("codex_exemplar_custom_capability"); return !r.error && r.data === true; },
     saveDefinition: async (cid, d, sheet, baseName) =>
       conferir(await client.rpc("codex_definition_save", { p_campaign: cid, p_kind: d.kind, p_definition_id: d.definitionId, p_version: d.version, p_base_id: d.baseId ?? null, p_data: d.data, p_sheet: sheet, p_base_name: baseName ?? null })) as number,
     removeDefinition: async (cid, kind, id, version, sheet, originalName) => {

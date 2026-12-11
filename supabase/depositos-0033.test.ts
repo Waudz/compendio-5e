@@ -81,3 +81,13 @@ it('item criado pelo jogador (0052) passa por depósito e venda sem perder categ
  expect((await inv(para)).items).toMatchObject([{itemId:'background-trinket',quantity:2,customName:'Rubi',description:'Do baú',proprio}]);
  await expect(rpc(master,'codex_npc_inventory_save',cid,de,2,JSON.stringify([{id:'x',itemId:'background-trinket',quantity:1,proprio:'texto'}]),'{}')).rejects.toThrow();
 });
+
+it('personalização do exemplar (0053): nome e descrição substituta acompanham a venda e a entrega pelo catálogo',async()=>{
+ const m=String.fromCharCode(0x2063);
+ const de=await rpc(master,'codex_save',cid,null,0,JSON.stringify({category:'npc',systemId:'dnd5e-2014',title:'Faro',description:[],fields:{},sheet:[]})) as string;
+ await rpc(master,'codex_npc_inventory_save',cid,de,0,JSON.stringify([{id:'p',itemId:'dagger-1',baseItemId:'dagger',quantity:1,customName:'Presa da Serpente',description:m+'Lâmina curva'},{id:'n',itemId:'dagger',quantity:1,description:'nota comum'}]),'{}');
+ const jogador=await rpc(master,'codex_save',cid,null,0,JSON.stringify({category:'npc',systemId:'dnd5e-2014',title:'Gil',description:[],fields:{},sheet:[]})) as string;
+ await trade(master,de,jogador,'p',1,null,40);
+ expect((await inv(jogador)).items).toMatchObject([{customName:'Presa da Serpente',description:m+'Lâmina curva',baseItemId:'dagger'}]);
+ expect(await rpc(master,'codex_exemplar_custom_capability')).toBe(true);
+});

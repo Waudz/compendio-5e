@@ -1,6 +1,8 @@
 /** Entrega de um item pelo mestre, identificado ou não, e identificação posterior. As duas operações são atômicas no servidor. */
 import { nomeDeExibicao, nomeDoRegistro } from '../rules/nome-exibicao';
 import { SeletorBase } from '../itens/SeletorBase';
+import { PersonalizarExemplar, useExemplarPersonalizavel } from '../itens/PersonalizarExemplar';
+import type { Personalizacao } from '../itens/personalizacao';
 import { EscolherImagemDoExemplar } from '../itens/GaleriaDoItem';
 import { AtributosReais, Identificacao, PersonalizarAparencia, PreviaDoDestinatario, Quantidade, useAparencia } from '../itens/Entrega';
 import { DESCRICAO_NAO_IDENTIFICADO, baseDoItem, nomeIdentificado } from '../itens/identificacao';
@@ -50,6 +52,7 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
   const aparente = aparencia.nome ?? padrao.nome, descricao = aparencia.descricao ?? padrao.descricao;
   const base = doCatalogo ? baseDoItem(definitionId, baseId) : baseId || undefined;
   const bases = useMemo(() => srdItemFile().items.filter(i => i.raridade === 'mundano' && (i.arma || i.armadura)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), []);
+  const personalizavel = useExemplarPersonalizavel(), [proprias, setProprias] = useState<Personalizacao>({});
   const [busy, setBusy] = useState(false), [erro, setErro] = useState('');
   // A mesma operação repetida (rede instável) não entrega duas vezes.
   const [operacao] = useState(() => crypto.randomUUID());
@@ -69,11 +72,14 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
   const identificada = () => (doCatalogo && abertos ? somenteBase(definitionId, baseId) : null);
   /** A imagem escolhida viaja com o exemplar (identificado ou não); só o item específico de uma Descoberta não a leva. */
   const comImagem = (m: Mascara | null): Mascara | null => (imagemId && !objeto ? { ...(m ?? { nome: '', identificado: true }), imageId: imagemId } : m);
+  /** Só no exemplar identificado: o não identificado usa a aparência, para nada oculto aparecer. */
+  const comPropriedades = (m: Mascara | null): Mascara | null => (!oculto && (proprias.customName || proprias.description)
+    ? { ...(m ?? { nome: '', identificado: true }), ...(proprias.customName ? { customName: proprias.customName } : {}), ...(proprias.description ? { description: proprias.description } : {}) } : m);
   const enviando = useRef(false);
   const entregar = () => {
     if (!api || !active || !valido || enviando.current) return;
     const op = objeto ? api.moverObjeto?.(active.campaign.id, objeto.entryId, destino, oculto ? mascara() : null, operacao)
-      : api.grantItem?.(active.campaign.id, destino, definitionId, q, comImagem(oculto ? mascara() : identificada()), operacao);
+      : api.grantItem?.(active.campaign.id, destino, definitionId, q, comPropriedades(comImagem(oculto ? mascara() : identificada())), operacao);
     if (!op) return;
     enviando.current = true; setBusy(true); setErro('');
     op.then(
@@ -93,6 +99,7 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
         {banco && !doCatalogo && <label>Base mundana (opcional)<select value={baseId} onChange={e => setBaseId(e.target.value)}><option value="">Nenhuma</option>{bases.map(i => <option key={i.id} value={i.id}>{i.nome}</option>)}</select></label>}
       </PersonalizarAparencia>}
       {!objeto && <EscolherImagemDoExemplar galeria={oculto ? base || 'aparencia-generica' : definitionId} nome={oculto ? aparente : nome} valor={imagemId} onChange={setImagemId}/>}
+      {!objeto && !oculto && personalizavel && <PersonalizarExemplar key={base ?? ''} itemId={definitionId} baseItemId={base} comImagem={false} valor={proprias} onChange={setProprias}/>}
       {!objeto && <AtributosReais itemId={definitionId} baseItemId={base}/>}
       {personagens.loading && <p role="status">Carregando personagens…</p>}
       {personagens.error && <Aviso erro t={personagens.error}/>}

@@ -8,6 +8,7 @@ import { ehItemMagico } from "./itens/identificacao";
 import { raridadeRotulo, srdItem } from "./catalogue/srd-2014-items";
 import { useEffect, useRef, useState } from "react";
 import { PesquisaDeItens } from "./itens/PesquisaDeItens";
+import { useExemplarPersonalizavel } from "./itens/PersonalizarExemplar";
 import { useDocumentosParaAdicionar } from "./documentos/AquisicaoDeDocumento";
 import { novoId } from "./combate";
 import { ROTULO_MOEDA, cdValida, itemLootValido, textoLoot, type ItemLoot, type Moeda } from "./loot";
@@ -22,6 +23,7 @@ type Tipo = "catalogo" | "personalizado" | "moeda" | "descoberta";
 export function LootEditor({ itens, onChange, rotulo, modo = "completo", permiteCD = false }: { permiteCD?: boolean; modo?: "completo" | "adicionar" | "editar"; itens: readonly ItemLoot[]; onChange: (i: ItemLoot[]) => void; rotulo: string }) {
   const titulo = `Adicionar ao tesouro: ${rotulo.replace(/^loot de /, "")}`;
   const [detalhes, setDetalhes] = useState<string>();
+  const personalizavel = useExemplarPersonalizavel();
   const [aberto, setAberto] = useState(false), [lote, setLote] = useState(false);
   const dialogo = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (aberto && !dialogo.current?.open) dialogo.current?.showModal(); }, [aberto]);
@@ -88,10 +90,10 @@ export function LootEditor({ itens, onChange, rotulo, modo = "completo", permite
       <button type="button" className="btn-secondary" onClick={() => setLote(true)}><Plus size={15} aria-hidden="true"/> Selecionar itens do catálogo</button>
       <button type="button" className="btn-link" aria-label={titulo} onClick={() => setAberto(true)}>Item avulso, moeda ou documento</button>
     </div>}
-    {lote && <JanelaAdicionarItem titulo={`Itens do catálogo para ${rotulo}`} permiteCD={permiteCD} onFechar={() => setLote(false)}
+    {lote && <JanelaAdicionarItem titulo={`Itens do catálogo para ${rotulo}`} permiteCD={permiteCD} personalizavel={personalizavel} onFechar={() => setLote(false)}
       onAdicionar={async selecionados => {
-        const novos = selecionados.flatMap(({ quantity, ...item }) => {
-          const valido = itemLootValido({ ...item, quantidade: quantity, id: novoId() });
+        const novos = selecionados.flatMap(({ quantity, customName, description, ...item }) => {
+          const valido = itemLootValido({ ...item, ...(customName ? { nome: customName, apelido: customName } : {}), ...(description ? { descricao: description } : {}), quantidade: quantity, id: novoId() });
           return valido ? [valido] : [];
         });
         if (novos.length !== selecionados.length) return false;

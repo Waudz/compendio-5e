@@ -46,7 +46,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   const itens = originais.filter(l => !l.moeda), moedas = originais.filter(l => l.moeda);
   const [emLote, setEmLote] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
   // itens equivalentes (mesmo item, base, aparência e descrição) viram uma linha só; cada quantidade continua ligada à sua origem
-  const chaveEq = (l: LinhaLoot) => JSON.stringify([l.itemId ?? null, l.baseItemId ?? null, l.imageId ?? null, l.itemId ? null : l.nome, l.descricao ?? null, l.descobertaId ? l.id : null, !!deRecipiente(l)]);
+  const chaveEq = (l: LinhaLoot) => JSON.stringify([l.itemId ?? null, l.baseItemId ?? null, l.imageId ?? null, l.itemId ? l.apelido ?? null : l.nome, l.descricao ?? null, l.descobertaId ? l.id : null, !!deRecipiente(l)]);
   const gruposDe = (agrupado: boolean) => { const m = new Map<string, LinhaLoot[]>(); for (const l of itens) (m.get(agrupado ? chaveEq(l) : l.id) ?? m.set(agrupado ? chaveEq(l) : l.id, []).get(agrupado ? chaveEq(l) : l.id)!).push(l); return [...m.values()]; };
   const iniciais = (agrupado: boolean): Parte[] => gruposDe(agrupado).map(g => ({ id: novoId(), linhaId: g[0].id, quantidade: g.reduce((n, l) => n + restante(l), 0), destino: "" }));
   const [agrupar, setAgrupar] = useState(true), [origensAbertas, setOrigensAbertas] = useState<Record<string, boolean>>({});

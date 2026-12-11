@@ -90,7 +90,7 @@ export function AbaHabilidades(p: PropsHabilidades) {
   const armasEquipadas = stats.attacks.filter(a => a.instanciaId);
   const sagradaId = estado.armaSagrada ? estado.armaSagradaItem ?? (armasEquipadas.length === 1 ? armasEquipadas[0].instanciaId : undefined) : undefined;
   const ataques: Entrada[] = [
-    ...stats.attacks.map((a, i): Entrada => { const arma = dadosDaArma(a.id), tipoDoDano = a.tipo ?? arma?.tipo;
+    ...stats.attacks.map((arm, i): Entrada => { const dado = draft.inventory.find(x => x.id === arm.instanciaId)?.customName, a = dado ? { ...arm, name: dado } : arm, arma = dadosDaArma(a.id), tipoDoDano = a.tipo ?? arma?.tipo;
       // Fúria: só ataques corpo a corpo que usam Força
       const daFuria = furia && srdItem(a.id)?.arma?.alcance !== "ranged" && !(arma?.propriedades.includes("acuidade") && sheet.abilities.dex > sheet.abilities.str) ? furia : 0;
       const bonusDano = a.damageBonus + daFuria;
@@ -211,7 +211,7 @@ function CartaoDeHabilidade({ draft, sheet, stats, onChange, vital, curarComMaos
       {a.pedeValor && a.id !== "imposicao-das-maos" && <input type="number" min={1} max={a.pedeValor.max} aria-label={a.pedeValor.rotulo + ": " + a.nome} placeholder={a.pedeValor.rotulo} value={valores[a.id] ?? ""} onChange={e => setValores(v => ({ ...v, [a.id]: e.target.value }))}/>}
       {a.id === "arma-sagrada" && <select aria-label="Arma para Arma Sagrada" value={armaEscolhida ?? ""} onChange={e => setValores(v => ({ ...v, [a.id]: e.target.value }))}>
         <option value="">Escolher arma equipada</option>
-        {armas.map(a => <option key={a.instanciaId} value={a.instanciaId}>{a.name}</option>)}
+        {armas.map(a => <option key={a.instanciaId} value={a.instanciaId}>{draft.inventory.find(x => x.id === a.instanciaId)?.customName || a.name}</option>)}
       </select>}
       {a.id === "golpe-divino" && <><label className="check"><input type="checkbox" checked={golpe.critico} onChange={e => setGolpe(g => ({ ...g, critico: e.target.checked }))}/> Crítico</label><label className="check"><input type="checkbox" checked={golpe.maldito} onChange={e => setGolpe(g => ({ ...g, maldito: e.target.checked }))}/> Morto-vivo ou ínfero</label></>}
       <button type="button" className="combate-botao" disabled={sem || (a.id === "arma-sagrada" && !armas.some(a => a.instanciaId === armaEscolhida))} aria-label={`Usar ${a.nome}`} onClick={() => rodar(a)}>{rotuloDoBotao(a)}</button></span>;

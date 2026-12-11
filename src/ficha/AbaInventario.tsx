@@ -11,6 +11,8 @@ import { ITEM_PROPRIO, ehProprio, proprioConsumivel } from "../itens/proprio";
 import { ehDoCompendio } from "../catalogue/itensDoCompendio";
 import { empilha } from "../itens/exemplar";
 import { LeitorDocumento, ImagemDoDocumento, useDocumentoDoExemplar } from "../documentos/Leitor";
+import { comPersonalizacao, JanelaPersonalizar } from "../itens/PersonalizarExemplar";
+import { descricaoSubstituta } from "../itens/personalizacao";
 import { JanelaAdicionarItem, type ItemParaAdicionar } from "../itens/JanelaAdicionarItem";
 import { avisarSucesso } from "../ui/aviso";
 import { AquisicaoDeDocumento, useDocumentosParaAdicionar } from "../documentos/AquisicaoDeDocumento";
@@ -101,6 +103,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   // a quantidade de um item que o banco ainda não libera ao jogador (entregue pelo mestre) só diminui
   const podeAumentar = (id: string) => mestre || (!ehDoCompendio(id) && permitido(id));
   // item genérico pede a base; item mágico dado pelo mestre passa pela entrega (que começa não identificada)
+  const [personalizando, setPersonalizando] = useState<string>();
   const [entregando, setEntregando] = useState<string[]>([]);
   const identificar = (i: InventoryEntry) => {
     const identificarItem = codex?.identifyItem;
@@ -128,10 +131,17 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       const { noCatalogo: _, ...dados } = novo;
       d = registrarMovimento(addInventoryInstance(d, { id: novoId(), itemId: ITEM_PROPRIO, equipped: false, origin: "acquired", ...dados }), anotar(novo.customName ?? "item", novo.quantity));
     };
-    for (const { itemId, nome: rotulo, quantity, baseItemId: base, imageId, pronto } of selecionados) {
+    for (const { itemId, nome: rotulo, quantity, baseItemId: base, imageId, customName, description, pronto } of selecionados) {
+      const dele = { ...(customName ? { customName } : {}), ...(description ? { description } : {}), ...(imageId ? { imageId } : {}) };
       if (pronto) { proprio({ ...pronto, quantity }); continue; }
       if (!permitido(itemId)) continue;
       // item da lista do Compêndio: vira um exemplar próprio, com os dados da lista; repetir soma no mesmo
+      if (ehDoCompendio(itemId) && (customName || description)) {
+        const def = srdItem(itemId)!;
+        proprio({ customName: customName || def.nome, quantity, description: descricaoSubstituta(description) ?? descricaoDoItem(def),
+          proprio: { categoria: def.categoria, ref: itemId, ...(def.peso != null ? { peso: def.peso } : {}), ...(def.custo ? { valor: { v: def.custo.v, u: def.custo.u } } : {}) } });
+        continue;
+      }
       if (ehDoCompendio(itemId)) {
         const def = srdItem(itemId)!, igual = d.inventory.find(i => i.itemId === ITEM_PROPRIO && i.proprio?.ref === itemId && i.customName === def.nome);
         if (igual) { d = registrarMovimento({ ...d, inventory: d.inventory.map(x => x.id === igual.id ? { ...x, quantity: x.quantity + quantity } : x) }, anotar(def.nome, quantity)); continue; }
@@ -141,7 +151,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       }
       if (mestre && bancoDeItens && personagemId && ehItemMagico(itemId) && !base) { entregas.push(itemId); continue; }
       const baseItemId = baseDoItem(itemId, base);
-      d = registrarMovimento(addInventoryInstance(d, { id: novoId(), itemId, quantity, equipped: false, origin: "acquired", ...(baseItemId ? { baseItemId } : {}), ...(imageId ? { imageId } : {}) }), anotar((baseItemId && nomeIdentificado(itemId, baseItemId)) || rotulo, quantity));
+      d = registrarMovimento(addInventoryInstance(d, { id: novoId(), itemId, quantity, equipped: false, origin: "acquired", ...(baseItemId ? { baseItemId } : {}), ...dele }), anotar(customName || (baseItemId && nomeIdentificado(itemId, baseItemId)) || rotulo, quantity));
     }
     if (d !== draft) onChange(d);
     if (nomes.length) avisarSucesso(`Adicionado: ${nomes.join(", ")}`);
@@ -163,6 +173,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     ...(podeUsar(i.itemId) ? [{ rotulo: "Usar", icone: Sparkles, acao: () => setJanela({ tipo: "usar", item: i }) }] : []),
     ...(ehProprio(i) && proprioConsumivel(i.proprio) ? [{ rotulo: "Consumir", icone: Sparkles, acao: () => consumir(i) }] : []),
     ...(ehProprio(i) ? [{ rotulo: "Editar item", icone: Pencil, acao: () => setJanela({ tipo: "editar", item: i }) }] : []),
+    ...(mestre && !ehProprio(i) && !oculto(i) && !i.objectId && srdItem(i.itemId) ? [{ rotulo: "Personalizar exemplar", icone: Pencil, acao: () => setPersonalizando(i.id) }] : []),
     ...(ehProprio(i) && mestre ? [{ rotulo: "Vincular ao catálogo", icone: Link2, acao: () => setJanela({ tipo: "vincular", item: i }) }] : []),
     ...(temCargas(i.itemId) ? [{ rotulo: "Recuperar cargas", icone: RefreshCw, acao: () => setJanela({ tipo: "cargas", item: i }) }] : []),
     ...(i.attuned ? [{ rotulo: "Encerrar sintonização", icone: Link2, acao: () => void encerrar(i), desabilitada: !sintonizar, motivo: "Disponível depois da atualização 0027" }]
@@ -236,6 +247,8 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       onConfirmar={async (p, operacao) => { await codex.negociarEmLote!(campaignId!, { de: personagemId!, para: p.contraparte, pagar: false, linhas: p.linhas.map(x => ({ item: x.chave, quantidade: x.quantidade, preco: null })) }, operacao); avisarSucesso("Itens transferidos."); avisarConhecimento(); avisarRegistros(); setMovendo(undefined); sel.limpar(); }}
       onFechar={() => setMovendo(undefined)}/>}
 
+    {sheet.inventory.filter(i => i.id === personalizando).map(i => <JanelaPersonalizar key={i.id} item={i} onFechar={() => setPersonalizando(undefined)}
+      onSalvar={v => { onChange({ ...draft, inventory: draft.inventory.map(x => x.id === i.id ? comPersonalizacao(x, v) : x) }); setPersonalizando(undefined); }}/>)}
     {adicionando && <JanelaAdicionarItem permitido={permitido} moedas={moedas ?? TODAS_AS_MOEDAS}
       extras={searchCompendium(criadorRules, { kind: "item" }).map(l => ({ id: l.ref.id, nome: l.name }))} documentos={personagemId ? paraAdicionar : []}
       onAdicionar={adicionarSelecionados} onDocumento={setDocumentoAberto} onFechar={() => setAdicionando(false)}/>}

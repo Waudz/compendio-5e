@@ -20,20 +20,21 @@ import { baseDoItem, precisaDeBase } from "./identificacao";
 import { ImagemDoExemplar } from "./ImagemDoExemplar";
 import { ItemPessoal, type ItemPessoalPronto } from "./ItemPessoal";
 import { Passo } from "./Movimentacao";
+import { PersonalizarExemplar } from "./PersonalizarExemplar";
 import { linhasDoItem } from "./PesquisaDeItens";
 import { SeletorBase } from "./SeletorBase";
 import { salvarNoCatalogo } from "./salvarNoCatalogo";
 import "./janela-adicao.css";
 
-export type ItemParaAdicionar = { itemId: string; nome: string; quantity: number; baseItemId?: string; imageId?: string; cd?: number; /** Item criado na própria janela, para o inventário do personagem. */ pronto?: ItemPessoalPronto };
+export type ItemParaAdicionar = { itemId: string; nome: string; quantity: number; baseItemId?: string; imageId?: string; cd?: number; customName?: string; description?: string; /** Item criado na própria janela, para o inventário do personagem. */ pronto?: ItemPessoalPronto };
 type Selecionado = ItemParaAdicionar & { chave: string };
 
 const PAGINA = 30;
 const porNome = (a: { nome: string }, b: { nome: string }) => a.nome.localeCompare(b.nome, "pt-BR");
 
-export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "Adicionar item do catálogo", documentos = [], extras = [], permitido = () => true, permiteCD = false, moedas, onAdicionar, onDocumento, onFechar }: {
+export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "Adicionar item do catálogo", documentos = [], extras = [], permitido = () => true, permiteCD = false, personalizavel = true, moedas, onAdicionar, onDocumento, onFechar }: {
   titulo?: string; nomeDoCampo?: string; documentos?: Documento[]; /** Itens fora do catálogo de itens (equipamento de origem). */ extras?: { id: string; nome: string }[];
-  permitido?: (id: string) => boolean; permiteCD?: boolean; /** Inventário do personagem: "Criar item personalizado" cria um item dele. */ moedas?: readonly ChaveMoeda[];
+  permitido?: (id: string) => boolean; permiteCD?: boolean; /** Onde o destino guarda nome e descrição do exemplar. */ personalizavel?: boolean; /** Inventário do personagem: "Criar item personalizado" cria um item dele. */ moedas?: readonly ChaveMoeda[];
   onAdicionar: (itens: ItemParaAdicionar[]) => boolean | Promise<boolean>; onDocumento?: (d: Documento) => void; onFechar: () => void;
 }) {
   const { active } = useCampaigns();
@@ -157,6 +158,8 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
             {permiteCD && <label className="loot-config-cd">CD<input type="number" min={1} max={40} aria-label={`CD de ${i.nome}`} value={i.cd ?? ""} onChange={e => { const cd = e.target.valueAsNumber; ajustar(i.chave, { cd: Number.isInteger(cd) && cd >= 1 && cd <= 40 ? cd : undefined }); }}/></label>}
             <button type="button" className="adicao-retirar" aria-label={`Retirar ${i.nome} da seleção`} onClick={() => { retirar(i.chave); if (total === 1) setRevisando(false); }}><X size={14} aria-hidden="true"/></button></span>
           {!i.pronto && precisaDeBase(i.itemId) && <SeletorBase itemId={i.itemId} valor={i.baseItemId ?? ""} rotulo={`Base de ${i.nome}`} onChange={baseItemId => ajustar(i.chave, { baseItemId })}/>}
+          {personalizavel && !i.pronto && <PersonalizarExemplar key={i.baseItemId ?? ""} itemId={i.itemId} baseItemId={i.baseItemId} rotulo={i.nome} valor={{ customName: i.customName, description: i.description, imageId: i.imageId }}
+            onChange={v => ajustar(i.chave, { customName: v.customName, description: v.description, imageId: v.imageId })}/>}
         </li>)}
       </ul>}
     </fieldset>

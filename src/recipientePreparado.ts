@@ -14,7 +14,7 @@ export function depositoDoPreparado(r: Pick<Recipiente, "id" | "nome" | "itens">
   const items: ItemDeNpc[] = r.itens.filter(i => !i.moeda).map(i => ({
     id: i.id, itemId: i.itemId ?? "", quantity: i.quantidade, origin: "acquired", equipped: false,
     ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.imageId ? { imageId: i.imageId } : {}),
-    ...(!i.itemId || i.descobertaId ? { customName: i.nome } : {}), ...(i.descricao ? { description: i.descricao } : {}),
+    ...(!i.itemId || i.descobertaId ? { customName: i.nome } : i.apelido ? { customName: i.apelido } : {}), ...(i.descricao ? { description: i.descricao } : {}),
   }));
   return { id: r.id, noteId: null, name: r.nome, kind: "deposito", locationId: null, items, coins, prices: {}, version: 0 };
 }
@@ -23,9 +23,10 @@ export function depositoDoPreparado(r: Pick<Recipiente, "id" | "nome" | "itens">
 export function lootDoDeposito(atuais: ItemLoot[], items: ItemDeNpc[], coins: Deposito["coins"]): ItemLoot[] {
   const por = new Map(atuais.map(i => [i.id, i]));
   const itens: ItemLoot[] = items.map(n => {
-    const antigo = por.get(n.id), { imageId: _a, baseItemId: _b, ...base } = antigo ?? ({} as Partial<ItemLoot>); void _a; void _b;
-    const nome = antigo?.nome ?? n.customName ?? srdItem(n.itemId)?.nome ?? n.itemId;
-    return { ...base, id: n.id, nome, quantidade: n.quantity, ...(n.itemId ? { itemId: n.itemId } : {}), ...(n.baseItemId ? { baseItemId: n.baseItemId } : {}), ...(n.imageId ? { imageId: n.imageId } : {}) } as ItemLoot;
+    const antigo = por.get(n.id), { imageId: _a, baseItemId: _b, apelido: _c, descricao: _d, ...base } = antigo ?? ({} as Partial<ItemLoot>); void _a; void _b; void _c; void _d;
+    const apelido = n.itemId && !antigo?.descobertaId ? n.customName : undefined;
+    const nome = apelido ?? (antigo?.apelido ? srdItem(n.itemId)?.nome : antigo?.nome) ?? n.customName ?? srdItem(n.itemId)?.nome ?? n.itemId;
+    return { ...base, ...(apelido ? { apelido } : {}), ...(n.description ? { descricao: n.description } : {}), id: n.id, nome, quantidade: n.quantity, ...(n.itemId ? { itemId: n.itemId } : {}), ...(n.baseItemId ? { baseItemId: n.baseItemId } : {}), ...(n.imageId ? { imageId: n.imageId } : {}) } as ItemLoot;
   });
   const moedas: ItemLoot[] = MOEDAS_DO_LOOT.flatMap(m => {
     const total = coins[m] ?? 0; if (total <= 0) return [];

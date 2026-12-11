@@ -1,8 +1,10 @@
+import { comPersonalizacao, JanelaPersonalizar } from "../itens/PersonalizarExemplar";
+import { itemDaCampanha } from "../catalogue/campanha";
 import { nomeDeExibicao } from "../rules/nome-exibicao";
 // Inventário de um NPC com ficha de criatura: pertence ao NPC (não ao modelo do Bestiário) e continua quando a ficha é trocada.
 // Só o mestre. Cada mudança é gravada com versão; a coleta de loot retira daqui por uma operação única no servidor (0025).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, BookOpen, BookOpenText, Images, Info, PackageMinus, ScrollText, ShieldCheck, ShieldOff, Sparkles, Trash2 } from "lucide-react";
+import { Pencil, ArrowLeftRight, BookOpen, BookOpenText, Images, Info, PackageMinus, ScrollText, ShieldCheck, ShieldOff, Sparkles, Trash2 } from "lucide-react";
 import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaDeImagensDoItem, useGaleriaDeItens } from "../itens/GaleriaDoItem";
@@ -60,6 +62,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
   const [documentoAberto, setDocumentoAberto] = useState<Documento>();
   const [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>(), comGaleria = useGaleriaDeItens();
   const [aberto, setAberto] = useState<{ tipo: "detalhes" | "transferir" | "descartar"; id: string }>();
+  const [personalizando, setPersonalizando] = useState<string>();
   const documentos = useDocumentoDoExemplar(), paraAdicionar = useDocumentosParaAdicionar(true);
   const api = useCodexApi(), { active } = useCampaigns(), cid = active?.campaign.id, suportado = useBancoDeInventarioNpc();
   const identidades = useIdentidades(), { ativas } = useMoedasDaCampanha(cid);
@@ -118,6 +121,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
       ...(!doc && podeUsar(i.itemId) ? [{ rotulo: "Usar", icone: Sparkles, acao: () => (i.quantity > 1 ? quantidadeDe(i, i.quantity - 1) : remover(i)) }] : []),
       ...(!doc && !descoberta && comGaleria && !coleta ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
       ...(personagens.length ? [{ rotulo: "Transferir", icone: ArrowLeftRight, acao: () => (janelaUnica ? setTransferindo([i.id]) : setAberto({ tipo: "transferir", id: i.id })) }] : []),
+      ...(!doc && !i.objectId && srdItem(i.itemId) && !itemDaCampanha(i.itemId)?.mascara ? [{ rotulo: "Personalizar exemplar", icone: Pencil, acao: () => setPersonalizando(i.id) }] : []),
       { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => descartar(i) },
     ];
   };
@@ -156,6 +160,8 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
     })}</ul>
     </section>
     {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${nome}`} documentos={paraAdicionar} onAdicionar={adicionar} onDocumento={setDocumentoAberto} onFechar={() => setAdicionando(false)}/>}
+    {inv.items.filter(i => i.id === personalizando).map(i => <JanelaPersonalizar key={i.id} item={i} onFechar={() => setPersonalizando(undefined)}
+      onSalvar={v => { void gravar(inv.items.map(x => x.id === i.id ? comPersonalizacao(x, v) : x)); setPersonalizando(undefined); }}/>)}
     {documentoAberto && <AquisicaoDeDocumento doc={documentoAberto} destino={{ id: noteId, nome }} mestre onFechar={() => { setDocumentoAberto(undefined); ler(); }}/>}
     {atual && aberto?.tipo === "detalhes" && <JanelaDoExemplar item={atual} nome={nomeDe(atual)} onFechar={() => setAberto(undefined)}
       acoes={acoes(atual).filter(a => !["Ver detalhes", "Ler", "Abrir descoberta"].includes(a.rotulo))}

@@ -13,6 +13,8 @@
 .adicao-lista > li { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-top: 1px solid var(--line); }
 .adicao-lista > li.marcado { background: var(--accent-soft); }
 .adicao-lista > li.adicao-revisao { flex-wrap: wrap; }
+.adicao-revisao .personalizar-exemplar { flex: 1 0 100%; }
+.personalizar-exemplar > label { margin-top: 6px; }
 .modal-corpo .adicao-lista button.adicao-abrir, .adicao-abrir { flex: 1 1 180px; min-width: 0; display: flex; align-items: center; gap: 8px; width: auto; margin: 0; padding: 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; }
 .modal-corpo .adicao-lista button.adicao-abrir { cursor: pointer; }
 .adicao-abrir .item-imagem { width: 40px; height: 40px; border-radius: 6px; flex: none; }

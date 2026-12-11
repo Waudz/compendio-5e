@@ -14,7 +14,7 @@ const MOEDAS_DA_LINHA: readonly string[] = ["cp", "sp", "gp"];
 const paraLinha = (i: ItemLoot): Pick<ItemLoot, "moeda" | "quantidade"> => (i.moeda === "ep" ? { moeda: "sp", quantidade: i.quantidade * 5 } : i.moeda === "pp" ? { moeda: "gp", quantidade: i.quantidade * 10 } : { moeda: i.moeda, quantidade: i.quantidade });
 
 /** Item (ou moeda) configurado no encontro. `id` é estável dentro do encontro. */
-export type ItemLoot = { id: string; cd?: number; /** Aparência escolhida do exemplar. */ imageId?: string; itemId?: string; /** Base mundana de item genérico, definida na preparação (ou depois, na entrega). */ baseItemId?: string; moeda?: Moeda; nome: string; quantidade: number; descricao?: string; /** Descoberta física: exemplar único, sempre 1. */ descobertaId?: string };
+export type ItemLoot = { id: string; cd?: number; /** Aparência escolhida do exemplar. */ imageId?: string; itemId?: string; /** Base mundana de item genérico, definida na preparação (ou depois, na entrega). */ baseItemId?: string; moeda?: Moeda; nome: string; quantidade: number; descricao?: string; /** Nome próprio dado a este exemplar. */ apelido?: string; /** Descoberta física: exemplar único, sempre 1. */ descobertaId?: string };
 /** Recipiente identificável (baú, armário, saco) com inventário próprio. `id` estável: futura ligação com salas/Anotações. */
 export const TIPOS_DE_RECIPIENTE = ["bau", "armario", "cofre", "saco", "barril", "caixa", "cadaver", "outro"] as const;
 export type TipoDeRecipiente = (typeof TIPOS_DE_RECIPIENTE)[number];
@@ -31,7 +31,7 @@ export function resumoDoTesouro(itens: readonly ItemLoot[]): string {
 
 export type OrigemLoot = { tipo: "criatura"; criaturaId: string } | { tipo: "recipiente"; recipienteId: string } | { tipo: "recompensa"; armazenamentoId?: string; nome?: string };
 /** Linha do estado atual. Ids estáveis: `id` = origem + id do item configurado. Os dados do item são uma cópia da hora em que a linha foi criada. */
-export type LinhaLoot = { id: string; cd?: number; lootId: string; origem: OrigemLoot; itemId?: string; baseItemId?: string; imageId?: string; moeda?: Moeda; nome: string; descricao?: string; quantidade: number; encontrado?: boolean; coletada: number; distribuida: number; descobertaId?: string; /** Quanto foi mesmo para um inventário: o registro manual não desfaz. */ entregue?: number };
+export type LinhaLoot = { id: string; cd?: number; lootId: string; origem: OrigemLoot; itemId?: string; baseItemId?: string; imageId?: string; moeda?: Moeda; nome: string; descricao?: string; apelido?: string; quantidade: number; encontrado?: boolean; coletada: number; distribuida: number; descobertaId?: string; /** Quanto foi mesmo para um inventário: o registro manual não desfaz. */ entregue?: number };
 export type EstadoLoot = "disponivel" | "encontrado" | "coletado" | "distribuido";
 export const ROTULO_LOOT: Record<EstadoLoot, string> = { disponivel: "Disponível", encontrado: "Encontrado", coletado: "Coletado", distribuido: "Distribuído" };
 
@@ -96,13 +96,13 @@ export function registrarEntrega<E extends FonteLoot>(enc: E, id: string, quanti
 export const textoLoot = (i: { nome: string; quantidade: number; moeda?: Moeda }) => (i.moeda ? `${i.quantidade} ${i.quantidade === 1 ? ROTULO_MOEDA[i.moeda].replace("peças", "peça") : ROTULO_MOEDA[i.moeda]}` : `${i.quantidade}× ${i.nome}`);
 
 /** Valida um item novo: nome obrigatório (ou moeda), quantidade 1..9999. Devolve undefined se inválido. */
-export function itemLootValido(i: { id: string; cd?: number; itemId?: string; baseItemId?: string; imageId?: string; moeda?: Moeda; nome: string; quantidade: number; descricao?: string; descobertaId?: string }): ItemLoot | undefined {
+export function itemLootValido(i: { id: string; cd?: number; itemId?: string; baseItemId?: string; imageId?: string; moeda?: Moeda; nome: string; quantidade: number; descricao?: string; apelido?: string; descobertaId?: string }): ItemLoot | undefined {
   const nome = i.nome.trim().slice(0, 80), d = i.descricao?.trim().slice(0, 300);
   if (!i.id || !nome || !Number.isSafeInteger(i.quantidade) || i.quantidade < 1 || i.quantidade > 9999) return undefined;
   if (i.moeda !== undefined && !MOEDAS.includes(i.moeda)) return undefined;
   if (i.descobertaId && (i.quantidade !== 1 || i.moeda)) return undefined;
   if (i.cd !== undefined && (i.moeda || !cdValida(i.cd))) return undefined;
-  return { id: i.id, ...(i.cd !== undefined ? { cd: i.cd } : {}), ...(i.itemId ? { itemId: i.itemId } : {}), ...(i.itemId && i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.itemId && i.imageId ? { imageId: i.imageId } : {}), ...(i.moeda ? { moeda: i.moeda } : {}), nome, quantidade: i.quantidade, ...(d ? { descricao: d } : {}), ...(i.descobertaId ? { descobertaId: i.descobertaId } : {}) };
+  return { id: i.id, ...(i.cd !== undefined ? { cd: i.cd } : {}), ...(i.itemId ? { itemId: i.itemId } : {}), ...(i.itemId && i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.itemId && i.imageId ? { imageId: i.imageId } : {}), ...(i.moeda ? { moeda: i.moeda } : {}), nome, quantidade: i.quantidade, ...(d ? { descricao: d } : {}), ...(i.itemId && i.apelido?.trim() ? { apelido: i.apelido.trim().slice(0, 120) } : {}), ...(i.descobertaId ? { descobertaId: i.descobertaId } : {}) };
 }
 
 // ---------------------------------------------------------------- leitura segura (dado salvo nunca é confiável)
@@ -111,7 +111,7 @@ export function lerItensLoot(v: unknown): ItemLoot[] | undefined {
   if (v === undefined) return undefined;
   if (!Array.isArray(v)) throw new Error("loot inválido");
   const itens = v.map((x): ItemLoot => {
-    const i = obj(x) ? itemLootValido({ id: String(x.id ?? ""), cd: !x.moeda && cdValida(x.cd) ? x.cd : undefined, itemId: typeof x.itemId === "string" ? x.itemId : undefined, baseItemId: typeof x.baseItemId === "string" && x.baseItemId ? x.baseItemId : undefined, moeda: x.moeda as Moeda | undefined, nome: typeof x.nome === "string" ? x.nome : "", quantidade: x.quantidade as number, descricao: typeof x.descricao === "string" ? x.descricao : undefined, descobertaId: typeof x.descobertaId === "string" && x.descobertaId ? x.descobertaId : undefined }) : undefined;
+    const i = obj(x) ? itemLootValido({ id: String(x.id ?? ""), cd: !x.moeda && cdValida(x.cd) ? x.cd : undefined, itemId: typeof x.itemId === "string" ? x.itemId : undefined, baseItemId: typeof x.baseItemId === "string" && x.baseItemId ? x.baseItemId : undefined, moeda: x.moeda as Moeda | undefined, nome: typeof x.nome === "string" ? x.nome : "", quantidade: x.quantidade as number, descricao: typeof x.descricao === "string" ? x.descricao : undefined, apelido: typeof x.apelido === "string" ? x.apelido : undefined, descobertaId: typeof x.descobertaId === "string" && x.descobertaId ? x.descobertaId : undefined }) : undefined;
     if (!i) throw new Error("item de loot inválido");
     return i;
   });
@@ -152,7 +152,7 @@ export function lerLinhasLoot(v: unknown): LinhaLoot[] | undefined {
 }
 
 // ---------------------------------------------------------------- estado atual
-const nova = (o: OrigemLoot, i: ItemLoot): LinhaLoot => ({ id: idLinha(o, i.id), lootId: i.id, origem: o, ...(o.tipo === "criatura" && i.cd !== undefined ? { cd: i.cd } : {}), ...(i.itemId ? { itemId: i.itemId } : {}), ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.moeda ? { moeda: paraLinha(i).moeda } : {}), nome: i.moeda ? ROTULO_MOEDA[paraLinha(i).moeda!] : i.nome, ...(i.descricao ? { descricao: i.descricao } : {}), ...(i.descobertaId ? { descobertaId: i.descobertaId } : {}), quantidade: paraLinha(i).quantidade, coletada: 0, distribuida: 0 });
+const nova = (o: OrigemLoot, i: ItemLoot): LinhaLoot => ({ id: idLinha(o, i.id), lootId: i.id, origem: o, ...(o.tipo === "criatura" && i.cd !== undefined ? { cd: i.cd } : {}), ...(i.itemId ? { itemId: i.itemId } : {}), ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.imageId ? { imageId: i.imageId } : {}), ...(i.apelido ? { apelido: i.apelido } : {}), ...(i.moeda ? { moeda: paraLinha(i).moeda } : {}), nome: i.moeda ? ROTULO_MOEDA[paraLinha(i).moeda!] : i.nome, ...(i.descricao ? { descricao: i.descricao } : {}), ...(i.descobertaId ? { descobertaId: i.descobertaId } : {}), quantidade: paraLinha(i).quantidade, coletada: 0, distribuida: 0 });
 
 /** Linhas que a configuração original prevê para o estado atual (criaturas existentes, recipientes e recompensas). */
 export function linhasPrevistas(enc: FonteLoot): LinhaLoot[] {
