@@ -10,6 +10,7 @@ import { useUnsaved } from "../unsaved";
 import { useCampaigns } from "../CampaignsContext";
 import type { TabSpec } from "../workspace";
 import { Explorador } from "./Explorador";
+import { ListaDeFixados } from "../compendio/fixados";
 import { selecoesDe } from "./selecoes";
 import { PedidoDeRegistro, SoOConteudo, EVENTO_REVER_REGISTRO, type DetalheRever } from "./pedidoDeRegistro";
 
@@ -51,7 +52,7 @@ export function useRegistroAberto<T = TabSpec>(id: string) {
   return [h.atual, (s: T | undefined) => mudar(x => abrirNoHistorico(x, s, mesmoRegistro as (a: T, b: T) => boolean))] as const;
 }
 
-export type GrupoLateral = { titulo?: string; itens: { id: string; nome: string; spec: TabSpec }[] };
+export type GrupoLateral = { titulo?: string; itens: { id: string; nome: string; spec: TabSpec }[]; /** Grupo de fixados: pode ser reordenado. */ ordenar?: { mover: (id: string, delta: number) => void; reordenar: (de: string, para: string) => void } };
 
 export function ExploradorDeRegistros({ rotuloLista, id, titulo, aberto, abrir, grupos, busca, onBusca, rotuloBusca, criar, onOpenContent, children }: {
   /** Nome contextual do atalho para a lista inteira ("Todos os personagens"). */ rotuloLista?: string;
@@ -64,8 +65,8 @@ export function ExploradorDeRegistros({ rotuloLista, id, titulo, aberto, abrir, 
     busca={busca} onBusca={onBusca} rotuloBusca={rotuloBusca}
     lateral={<><ul className="explorador-nomes"><li><button type="button" aria-current={aberto ? undefined : "true"} onClick={() => abrir(undefined)}>{rotuloLista ?? `Todos: ${titulo}`}</button></li></ul>{grupos.map((g, i) => g.itens.length > 0 && <section key={g.titulo ?? i}>
       {g.titulo && <h2 className="explorador-grupo">{g.titulo}</h2>}
-      <ul className="explorador-nomes">{g.itens.map(x => <li key={x.id}><button type="button" aria-label={`Na lista: ${x.nome}`} aria-current={aberto?.ref === x.spec.ref ? "true" : undefined}
-        onClick={e => { if (!nav.aoClicar(e, x.spec)) abrir(x.spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, x.spec)} onContextMenu={e => nav.aoClicarDireito(e, x.spec)}>{x.nome}</button></li>)}</ul>
+      {g.ordenar ? <ListaDeFixados rotulo={g.titulo} mover={g.ordenar.mover} reordenar={g.ordenar.reordenar} itens={g.itens.map(x => ({ id: x.id, nome: x.nome, atual: aberto?.ref === x.spec.ref, aoClicar: e => { if (!nav.aoClicar(e, x.spec)) abrir(x.spec); }, aoMeio: e => nav.aoBotaoDoMeio(e, x.spec), aoDireito: e => nav.aoClicarDireito(e, x.spec) }))}/> : <ul className="explorador-nomes">{g.itens.map(x => <li key={x.id}><button type="button" aria-label={`Na lista: ${x.nome}`} aria-current={aberto?.ref === x.spec.ref ? "true" : undefined}
+        onClick={e => { if (!nav.aoClicar(e, x.spec)) abrir(x.spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, x.spec)} onContextMenu={e => nav.aoClicarDireito(e, x.spec)}>{x.nome}</button></li>)}</ul>}
     </section>)}</>}>
     {aberto ? <Suspense fallback={<Carregando/>}>
       <SoOConteudo.Provider value={true}><PedidoDeRegistro.Provider value={null}>

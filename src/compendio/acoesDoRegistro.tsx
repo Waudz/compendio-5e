@@ -17,6 +17,7 @@ import { JanelaDePosse, temPosse } from './PosseDaDescoberta';
 import { JanelaDeImagensPadrao } from './imagensDaCampanha';
 import { tipoDaDescoberta } from './tiposDescoberta';
 import { EditorConhecimento, garantirRegistro } from './RegistrosCampanha';
+import { useAcoesDeFixar } from './fixados';
 
 export type AlvoDeAcoes = { titulo: string; entry?: Conhecimento; /** Criatura do catálogo ainda sem registro na campanha. */ criatura?: string };
 
@@ -26,7 +27,7 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
   const [aberta, setAberta] = useState<{ tipo: 'editar' | 'conhecimento' | 'ficha' | 'posse' | 'imagens'; id: string; foto?: File } | null>(null);
   const [falha, setFalha] = useState('');
   const [confirmacao, setConfirmacao] = useState<Confirmacao | null>(null);
-  const mestre = active?.role === 'mestre' && !previa;
+  const mestre = active?.role === 'mestre' && !previa, acoesDeFixar = useAcoesDeFixar();
   /** Uma criatura do catálogo ganha o registro SECRETO na primeira ação: nada é revelado nem muda no catálogo. */
   const com = async (alvo: AlvoDeAcoes, tipo: 'editar' | 'conhecimento') => {
     setFalha('');
@@ -46,10 +47,11 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
       fazer: () => { setFalha(''); return api.remove(active!.campaign.id, e.id, e.version).then(avisarConhecimento, erro => setFalha(erro instanceof Error ? erro.message : 'Não foi possível excluir. Recarregue a versão atual.')); } });
   };
   const acoesDe = (alvo: AlvoDeAcoes): AcaoDeMenu[] => {
-    const e = alvo.entry;
-    if (!mestre || !api || (!e && !alvo.criatura)) return [];
+    const e = alvo.entry, fixar = acoesDeFixar(e);
+    if (!mestre || !api || (!e && !alvo.criatura)) return fixar;
     const registrado = !!e && e.registered !== false;
     return [
+      ...fixar,
       { rotulo: 'Editar', icone: Pencil, acao: () => abrirDireto(alvo, 'editar') },
       // documento só tem Liberado / Não liberado; os demais registros mantêm o conhecimento
       ...(e && ehRegistroDeDocumento(e) ? acaoDeLiberacao(api, active!.campaign.id, e, setFalha) : [{ rotulo: 'Gerenciar conhecimento', icone: Eye, acao: () => abrirDireto(alvo, 'conhecimento') }]),

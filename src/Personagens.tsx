@@ -48,6 +48,7 @@ import { presentation } from "./rules/public-identity";
 import { listarPersonagens, rotuloPrivacidade, type ListaPersonagens, type PersonagemCampanha } from "./personagensCampanha";
 import { RetratoQuadrado } from "./RetratoCombate";
 import { ExploradorDeRegistros, useRegistroAberto } from "./ui/ExploradorDeRegistros";
+import { useAcoesDeFixar, useFixados } from "./compendio/fixados";
 import { EditorEnquadramento } from "./imagem/EditorEnquadramento";
 import { estiloEnquadramento, juntar, separar, type Enquadramento } from "./imagem/enquadramento";
 import type { TabSpec } from "./workspace";
@@ -199,6 +200,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const doGrupo = todos.filter(p => p.situacao !== "compendio" && (somenteMeus ? p.meu : mestre || p.situacao === "ativo"));
   const rascunhos: LinhaDePersonagem[] = (fichas ? [] : locais).map(g => ({ id: g.id, title: g.nome, category: "character", body: "", subtitle: `${rotuloClasse(g.classId)} · nível ${g.nivel} · guiado (neste navegador)`,
     rodape: "Rascunho", spec: { kind: "criador", ref: g.id, title: g.nome }, busca: normalizar(g.nome), situacaoDaLinha: "ativos", npc: false }));
+  const fx = useFixados("personagens"), acoesDeFixar = useAcoesDeFixar();
   const universo = [...doGrupo.map(linhaDe), ...rascunhos, ...npcsDoCompendio];
   const termos = normalizar(pesquisa).split(/\s+/).filter(Boolean);
   const comEstado = (l: LinhaDePersonagem): LinhaDePersonagem => {
@@ -213,6 +215,9 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const comMotivo = (l: LinhaDePersonagem): LinhaDePersonagem => local ? { ...l, rodape: [l.rodape, ...(ligados?.get(l.id) ?? [])].filter(Boolean).join(" · ") } : l;
   const linhas = universo.map(comEstado).filter(l => (!local || !!ligados?.has(l.id)) && (tipo === "todos" || (tipo === "npcs") === l.npc) && (situacao === "todos" || l.situacaoDaLinha === situacao) && (comFicha === "todos" || !!l.semFicha === (comFicha === "sem")) && termos.every(t => l.busca.includes(t)))
     .sort((a, b) => compararPersonagens({ nome: a.title, meu: !a.npc && a.personagem?.meu }, { nome: b.title, meu: !b.npc && b.personagem?.meu }, ordem === "inverso")).map(comMotivo);
+  // NPCs fixados vêm antes dos demais NPCs; aventureiros ficam sempre acima de todos os NPCs e não se fixam
+  const npcsFixos = fx.ordenar(linhas.filter(l => l.npc)), fixosIds = new Set(npcsFixos.map(l => l.id)), npcsResto = linhas.filter(l => l.npc && !fixosIds.has(l.id));
+  const planas = tipo === "npcs" ? [...npcsFixos, ...npcsResto] : linhas;
   const mostraSecoes = !somenteMeus && tipo === "todos";
   const meus = linhas.filter(l => !l.npc && !!l.meu), outros = linhas.filter(l => !l.npc && !l.meu), tituloOutros = meus.length ? "Outros aventureiros" : "Aventureiros";
   const vazio = !!dados && universo.length === 0;
@@ -239,9 +244,10 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const extrasDe = (linha: LinhaCompendio) => {
     const l = linha as LinhaDePersonagem, p = l.personagem;
     if (!p) return l.entry ? acoesDe({ titulo: l.title, entry: l.entry }) : [];
-    if (!comCiclo) return [];
-    if (mestre) return [{ rotulo: "Gerenciar personagem", icone: Settings2, acao: () => ciclo.gerenciar(p.id) }];
-    return p.meu && p.comFicha ? [{ rotulo: "Excluir personagem", icone: Trash2, perigo: true, acao: () => ciclo.pedirRenuncia(p.id) }] : [];
+    const fixar = l.npc ? acoesDeFixar({ id: l.id, category: "npc" }) : [];
+    if (!comCiclo) return fixar;
+    if (mestre) return [...fixar, { rotulo: "Gerenciar personagem", icone: Settings2, acao: () => ciclo.gerenciar(p.id) }];
+    return p.meu && p.comFicha ? [{ rotulo: "Excluir personagem", icone: Trash2, perigo: true, acao: () => ciclo.pedirRenuncia(p.id) }] : fixar;
   };
   const marcacao = selecao.ativa && podeSelecionar ? { pode: (l: LinhaCompendio) => selecionavel(l as LinhaDePersonagem), marcado: (l: LinhaCompendio) => selecao.marcado(l.id), alternar: (l: LinhaCompendio) => selecao.alternar(l.id) } : undefined;
   // ficha própria ou do mestre abre direto; os demais consultam a apresentação na carta do Compêndio
@@ -274,10 +280,14 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
       {mostraSecoes ? <>
         {meus.length > 0 && <section aria-label="Meus personagens"><h2 className="personagens-secao">{meus.length === 1 ? "Meu personagem" : "Meus personagens"}</h2>{cartoes(semMarca(meus), "Meus personagens")}</section>}
         {outros.length > 0 && <section aria-label={tituloOutros}><h2 className="personagens-secao">{tituloOutros}</h2>{cartoes(outros, tituloOutros)}</section>}
-        {!!dados && !vazio && linhas.length > 0 && (mestre || linhas.some(l => l.npc)) && <section aria-label="NPCs"><h2 className="personagens-secao">NPCs</h2>
-          {linhas.some(l => l.npc) ? cartoes(linhas.filter(l => l.npc), "NPCs")
-            : !carregandoNpcs && <p className="muted personagens-sem-npc">{termos.length || local || situacao !== "todos" ? "Nenhum NPC neste filtro." : "Nenhum NPC ainda."}</p>}</section>}
-      </> : cartoes(somenteMeus ? semMarca(linhas) : linhas, somenteMeus ? "Meus personagens" : "Aventureiros")}
+        {!!dados && !vazio && linhas.length > 0 && (mestre || linhas.some(l => l.npc)) && <>
+          {npcsFixos.length > 0 && <section aria-label="NPCs fixados"><h2 className="personagens-secao">NPCs fixados</h2>{cartoes(npcsFixos, "NPCs fixados")}</section>}
+          {npcsFixos.length > 0 ? (npcsResto.length > 0 && <section aria-label="Demais NPCs"><h2 className="personagens-secao">Demais NPCs</h2>{cartoes(npcsResto, "Demais NPCs")}</section>)
+            : <section aria-label="NPCs"><h2 className="personagens-secao">NPCs</h2>
+              {linhas.some(l => l.npc) ? cartoes(linhas.filter(l => l.npc), "NPCs")
+                : !carregandoNpcs && <p className="muted personagens-sem-npc">{termos.length || local || situacao !== "todos" ? "Nenhum NPC neste filtro." : "Nenhum NPC ainda."}</p>}</section>}
+        </>}
+      </> : cartoes(somenteMeus ? semMarca(linhas) : planas, somenteMeus ? "Meus personagens" : "Aventureiros")}
     </section>
     {emAndamento.length > 0 && <div data-testid="em-criacao"><h2 className="personagens-secao">Em criação</h2>
       <p className="muted">Ainda não chegaram à campanha. Dê um nome para o personagem passar a ser salvo nela.</p>
@@ -298,7 +308,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   if (emJanela) return pagina;
   return <ExploradorDeRegistros rotuloLista={somenteMeus ? "Todos os meus personagens" : "Todos os personagens"} id="personagens" titulo={somenteMeus ? "Meus personagens" : "Personagens"} aberto={aberto} abrir={abrirAqui} onOpenContent={onOpenContent}
     busca={pesquisa} onBusca={setPesquisa} rotuloBusca="Buscar personagem"
-    grupos={[...(somenteMeus ? [] : [{ titulo: "Meus personagens", itens: meus.filter(l => !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]), { titulo: somenteMeus ? "Jogadores" : tituloOutros, itens: (somenteMeus ? linhas.filter(l => !l.npc) : outros).filter(l => !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }, { titulo: "NPCs", itens: linhas.filter(l => l.npc && !!l.spec).map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]}>
+    grupos={[...(somenteMeus ? [] : [{ titulo: "Meus personagens", itens: meus.filter(l => !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]), { titulo: somenteMeus ? "Jogadores" : tituloOutros, itens: (somenteMeus ? linhas.filter(l => !l.npc) : outros).filter(l => !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }, ...(npcsFixos.length ? [{ titulo: "NPCs fixados", itens: npcsFixos.filter(l => !!l.spec).map(l => ({ id: l.id, nome: l.title, spec: l.spec! })), ordenar: { mover: fx.mover, reordenar: fx.reordenar } }] : []), { titulo: npcsFixos.length ? "Demais NPCs" : "NPCs", itens: npcsResto.filter(l => !!l.spec).map(l => ({ id: l.id, nome: l.title, spec: l.spec! })) }]}>
     {pagina}
   </ExploradorDeRegistros>;
 }

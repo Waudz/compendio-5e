@@ -99,6 +99,8 @@ export function relacaoCabeNoTipo(kind: string, tipo?: string): boolean {
 const NIVEL: Record<string, number> = Object.fromEntries(([['Plano'], ['Mundo'], ['Continente'], ['Região', 'Reino', 'Ilha'], ['Floresta', 'Montanha', 'Rio', 'Lago', 'Deserto', 'Caverna'],
   ['Cidade', 'Vila', 'Aldeia', 'Povoado'], ['Bairro', 'Distrito'], ['Rua', 'Praça'], ['Taverna', 'Bar', 'Hospedaria', 'Loja', 'Oficina', 'Castelo', 'Fortaleza', 'Torre', 'Templo', 'Residência', 'Ruína', 'Masmorra', 'Acampamento', 'Esconderijo']] as const)
   .flatMap((tipos, nivel) => tipos.map(t => [t, nivel])));
+// Sub-região fica entre a região e os locais naturais: cabe em região e em outra sub-região, e uma região nunca fica dentro dela.
+NIVEL['Sub-região'] = 3.5;
 /** Mesma regra do servidor (0024): locais naturais e construções cabem em qualquer lugar; o resto não pode ficar dentro de algo menor. */
 export function podeConterLocal(superior?: string, contido?: string): boolean {
   const pai = superior ? NIVEL[superior] : undefined, filho = contido ? NIVEL[contido] : undefined;

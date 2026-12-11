@@ -1,5 +1,5 @@
 /** Campos narrativos opcionais (só o nome é obrigatório). Vínculos entre registros usam IDs na tabela de relações. */
-import { Anchor, BookOpen, Castle, Globe, House, Map as MapIcon, Mountain, Trees, Building2, Store } from 'lucide-react';
+import { Anchor, BookOpen, Castle, Earth, Globe, House, Landmark, Map as MapIcon, MapPinned, Mountain, Trees, Building2, Store, Waves } from 'lucide-react';
 import type { CodexCategoria } from './conhecimento';
 
 export type Campo = { /** Autoria: apresentada e editada à parte. */ autoria?: boolean; id: string; label: string; long?: boolean; opcoes?: readonly string[]; ajuda?: string; /** Só é gravado com a 0026. */ banco0026?: boolean; /** No formulário só quando já está preenchido. */ sePreenchido?: boolean; /** Fora do formulário; o valor antigo é preservado e continua visível a quem já o via. */ legado?: boolean };
@@ -18,8 +18,8 @@ const descoberta: Campo[] = [
   { sePreenchido: true, id: 'purpose', label: 'Finalidade', long: true },
   { ...historia, sePreenchido: true },
 ];
-export const TIPOS_LOCAL = ['Plano', 'Mundo', 'Continente', 'Região', 'Reino', 'Ilha', 'Floresta', 'Montanha', 'Rio', 'Lago', 'Deserto', 'Caverna', 'Cidade', 'Vila', 'Aldeia', 'Povoado', 'Bairro', 'Distrito', 'Rua', 'Praça', 'Taverna', 'Bar', 'Hospedaria', 'Loja', 'Oficina', 'Castelo', 'Fortaleza', 'Torre', 'Templo', 'Residência', 'Ruína', 'Masmorra', 'Acampamento', 'Esconderijo', 'Localidade', 'Estrada', 'Pântano', 'Cemitério', 'Ponte', 'Biblioteca', 'Porto', 'Fazenda', 'Prisão', 'Mina', 'Estabelecimento', 'Construção', 'Outro'] as const;
-const TIPOS_SEM_INVENTARIO = new Set(['Mundo', 'Plano', 'Continente', 'Região', 'Reino', 'Cidade', 'Vila', 'Povoado', 'Localidade', 'Ilha', 'Aldeia', 'Bairro', 'Distrito']);
+export const TIPOS_LOCAL = ['Plano', 'Mundo', 'Continente', 'Região', 'Sub-região', 'Reino', 'Ilha', 'Floresta', 'Montanha', 'Rio', 'Lago', 'Deserto', 'Caverna', 'Cidade', 'Vila', 'Aldeia', 'Povoado', 'Bairro', 'Distrito', 'Rua', 'Praça', 'Taverna', 'Bar', 'Hospedaria', 'Loja', 'Oficina', 'Castelo', 'Fortaleza', 'Torre', 'Templo', 'Residência', 'Ruína', 'Masmorra', 'Acampamento', 'Esconderijo', 'Localidade', 'Estrada', 'Pântano', 'Cemitério', 'Ponte', 'Biblioteca', 'Porto', 'Fazenda', 'Prisão', 'Mina', 'Estabelecimento', 'Construção', 'Outro'] as const;
+const TIPOS_SEM_INVENTARIO = new Set(['Mundo', 'Plano', 'Continente', 'Região', 'Sub-região', 'Reino', 'Cidade', 'Vila', 'Povoado', 'Localidade', 'Ilha', 'Aldeia', 'Bairro', 'Distrito']);
 const TIPOS_SEM_COMERCIO = new Set(['Estrada', 'Floresta', 'Pântano', 'Montanha', 'Rio', 'Lago', 'Ponte', 'Cemitério', 'Ruína', 'Masmorra', 'Prisão', 'Deserto', 'Caverna', 'Rua', 'Praça', 'Acampamento', 'Esconderijo']);
 export function capacidadesDoLocal(tipo?: string) {
   const canonico = tipo === 'Planeta' ? 'Mundo' : tipo === 'Plano de existência' ? 'Plano' : tipo;
@@ -28,6 +28,7 @@ export function capacidadesDoLocal(tipo?: string) {
 }
 const ICONES_LOCAL = new Map([
   ['Mundo', Globe], ['Planeta', Globe], ['Plano', Globe], ['Plano de existência', Globe],
+  ['Continente', Earth], ['Região', MapIcon], ['Sub-região', MapPinned], ['Reino', Landmark], ['Ilha', MapIcon], ['Rio', Waves], ['Lago', Waves],
   ['Cidade', Building2], ['Vila', House], ['Povoado', House], ['Residência', House],
   ['Floresta', Trees], ['Montanha', Mountain], ['Fortaleza', Castle], ['Castelo', Castle],
   ['Biblioteca', BookOpen], ['Porto', Anchor], ['Estabelecimento', Store], ['Loja', Store],

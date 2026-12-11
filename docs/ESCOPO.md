@@ -822,3 +822,9 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - Proteção Arcana nasce sem barreira (`play.protecao`): "Criar barreira" ao conjurar abjuração; só recria depois do descanso longo. Presságio: d20 guardados em `play.presagio` (rolar ou registrar dado físico). Colheita Sinistra: uma vez por turno (`play.colheita`, "Novo turno" libera). Sobrecarga: `play.sobrecarga`.
 - Servos Mortos-vivos e Metamorfo acrescentam a magia ao grimório (efeito `grantSpellbook`). Evocação Potencializada soma Int ao dano mostrado das magias de evocação de mago.
 - Defesas automáticas: resistência necrótica, a magia (+ vantagem em salvaguardas contra magias, novo tipo "Vantagem") e a da Pedra do Transmutador. +3 m e visão no escuro da Pedra ficam só na descrição.
+
+## Sub-região e fixados — 11/12/2026
+- Tipo de local "Sub-região" (nível 3,5 na escala): cabe em região, continente e outra sub-região; ícone próprio; o servidor (0024) não tem rank para ele, então não restringe. Árvore de Locais com ícone por tipo.
+- Fixados compartilhados em `src/compendio/fixados.tsx` (`useFixados`, `useAcoesDeFixar`, `useEhFixado`, `ListaDeFixados`): Locais, NPCs (aventureiros não se fixam) e Organizações. Preferência por usuário e campanha em `localStorage` (`compendio:fixados:v1:<uid>:<cid>:<seção>`), ou seja, por navegador; não há tabela no banco. Fixar não altera o registro. Para incluir Documentos: `SECAO_DA_CATEGORIA` + o grupo `Fixados` em `ComExplorador`.
+- NPCs: Aventureiros, NPCs fixados, Demais NPCs (sem repetir) na página e na lateral.
+- Vale do Delimbiyr: dado da campanha em produção, fica por conta do mestre (Editar > Tipo de local > Sub-região); os vínculos não mudam.

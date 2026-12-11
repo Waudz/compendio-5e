@@ -1,6 +1,6 @@
 // Locais como um explorador de arquivos: a árvore vem dos vínculos reais "Localizado em"; o painel mostra o que há no local.
 import { PedidoDeRegistro, EVENTO_REVER_REGISTRO, type DetalheRever } from "../ui/pedidoDeRegistro";
-import { ChevronDown, ChevronRight, LayoutGrid, List, MapPin, Pencil, Plus } from "lucide-react";
+import { ChevronDown, ChevronRight, LayoutGrid, List, MapPin, Pencil, Pin, Plus } from "lucide-react";
 import { useEffect, useMemo, useState, useContext, useRef } from "react";
 import { normalizar } from "../catalogue/nucleo/busca";
 import { useCampaigns } from "../CampaignsContext";
@@ -8,7 +8,8 @@ import { useAbrirEmAba, OrigemAbaContext } from "../abrirEmAba";
 import { Aviso } from "../Diario";
 import { useModoJogador } from "../modoJogador";
 import { ComercioEInventarioDoLocal } from "../npc/ComerciosPorOferta";
-import { capacidadesDoLocal } from "./campos";
+import { capacidadesDoLocal, iconeDoLocal } from "./campos";
+import { ListaDeFixados, useFixados } from "./fixados";
 import { Explorador } from "../ui/Explorador";
 import { ehCelular } from "../ui/celular";
 import type { TabSpec } from "../workspace";
@@ -86,7 +87,7 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
     window.addEventListener(EVENTO_REVER_REGISTRO, rever); return () => window.removeEventListener(EVENTO_REVER_REGISTRO, rever);
   }, [origem, pedida]);
   const locais = useMemo(() => data.rows.filter(r => r.category === "location").sort((a, b) => a.title.localeCompare(b.title, "pt-BR")), [data.rows]);
-  const pais = usePais(cid, locais);
+  const pais = usePais(cid, locais), fx = useFixados("locais");
   const porId = new Map(locais.map(l => [l.id, l]));
   const filhos = new Map<string, LinhaCompendio[]>();
   for (const l of locais) { const p = pais?.get(l.id) ?? ""; filhos.set(p, [...filhos.get(p) ?? [], l]); }
@@ -109,14 +110,17 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
         {abaixo.length ? <button type="button" className="arvore-seta" aria-label={`${aberto ? "Recolher" : "Expandir"} ${l.title}`} onClick={() => alternar(l.id)}>
           {aberto ? <ChevronDown size={14} aria-hidden="true"/> : <ChevronRight size={14} aria-hidden="true"/>}</button> : <span className="arvore-seta"/>}
         <button type="button" className="arvore-nome" onClick={ev => { if (!nav.aoClicar(ev, l.spec)) selecionar(l.id); }}
-          onAuxClick={ev => nav.aoBotaoDoMeio(ev, l.spec)} onContextMenu={ev => nav.aoClicarDireito(ev, l.spec)}>{l.title}</button>
+          onAuxClick={ev => nav.aoBotaoDoMeio(ev, l.spec)} onContextMenu={ev => nav.aoClicarDireito(ev, l.spec)}>{(() => { const Icone = iconeDoLocal(l.entry?.fields?.type); return <Icone size={14} className="arvore-icone" aria-hidden="true"/>; })()}<span>{l.title}</span>{fx.ehFixo(l.id) && <Pin size={11} className="arvore-fixado" role="img" aria-label="Fixado"/>}</button>
       </div>
       {abaixo.length > 0 && aberto && <ul role="group">{abaixo.map(f => linha(f, nivel + 1))}</ul>}
     </li>;
   };
-  const alvo = normalizar(busca.trim());
+  const alvo = normalizar(busca.trim()), fixos = fx.ordenar(locais);
   const lateral = <>
     <button type="button" className={`arvore-todos${atual ? "" : " selecionada"}`} aria-current={atual ? undefined : "true"} onClick={() => mudar({ sel: "", todos: true, aba: "sobre" })}><List size={14} aria-hidden="true"/> Todos os locais</button>
+    {fixos.length > 0 && <section aria-label="Locais fixados" className="locais-fixados"><h2 className="explorador-grupo">Fixados</h2>
+      <ListaDeFixados rotulo="Fixados" mover={fx.mover} reordenar={fx.reordenar} itens={fixos.map(l => ({ id: l.id, nome: l.title, icone: iconeDoLocal(l.entry?.fields?.type), atual: atual?.id === l.id,
+        aoClicar: ev => { if (!nav.aoClicar(ev, l.spec)) selecionar(l.id); }, aoMeio: ev => nav.aoBotaoDoMeio(ev, l.spec), aoDireito: ev => nav.aoClicarDireito(ev, l.spec) }))}/></section>}
     {data.error && <Aviso erro t={data.error} onRetry={data.refresh}/>}
     {!data.loading && !data.error && locais.length === 0 && <p className="muted explorador-vazio-texto">Nenhum local cadastrado{mestre ? ". Use + para criar o primeiro." : " ainda."}</p>}
     {data.loading || (!pais && locais.length > 0) ? <p role="status" className="muted">Carregando locais…</p>

@@ -1734,3 +1734,12 @@ details:not(.galeria-menu) > summary::marker { content: ""; }
 details:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { content: ""; flex: none; margin-left: auto; margin-right: 4px; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: .65; transform: translateY(-2px) rotate(45deg); transition: transform .18s ease; }
 details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { transform: translateY(2px) rotate(225deg); }
 @media (prefers-reduced-motion: reduce) { details > summary::after { transition: none !important; } }
+
+/* Fixados e níveis da árvore de locais */
+.arvore-nome { display: flex; align-items: center; gap: 6px; }
+.arvore-nome > span { min-width: 0; overflow-wrap: anywhere; }
+.arvore-icone { flex: none; color: var(--text-2); }
+.arvore-fixado { flex: none; margin-left: auto; color: var(--text-2); opacity: .75; }
+.cd-fixado { display: inline-flex; align-items: center; opacity: .85; }
+.cd-grupo-fixados { margin-bottom: 14px; }
+.cd-grupo-fixados > h2 { margin: 4px 0 8px; font-size: 14px; font-weight: 600; color: var(--text-2); }
