@@ -56,9 +56,8 @@ describe('Compêndio na navegação real', () => {
     await montar(); await abrirCompendio();
     if (!document.querySelector('.cat-filtros')) fireEvent.click(screen.getByRole('button', { name: /^Filtros/ }));
     fireEvent.change(screen.getByLabelText('Filtrar por categoria'), { target: { value: 'armadura' } });
-    expect(screen.getByRole('status').textContent).toBe('12 resultados');
-    fireEvent.change(screen.getByLabelText('Filtrar por categoria'), { target: { value: 'escudo' } });
-    expect(resultados().map(l => l.textContent)).toEqual([expect.stringContaining('Escudo')]);
+    expect(screen.getByRole('status').textContent).toBe('19 resultados');   // inclui o escudo e as armaduras mágicas
+    pesquisar('escudo'); expect(resultados().length).toBeGreaterThan(0); expect(resultados().length).toBeLessThan(19); pesquisar('');
     fireEvent.change(screen.getByLabelText('Filtrar por categoria'), { target: { value: '' } });
     fireEvent.change(screen.getByLabelText('Filtrar por raridade'), { target: { value: 'legendary' } });
     expect(screen.getByRole('status').textContent).toBe('42 resultados');
@@ -132,7 +131,7 @@ describe('Compêndio no celular', () => {
     fireEvent.click(barra().getByRole('button', { name: 'Compêndio' }));
     fireEvent.click(within(await screen.findByRole('group', { name: 'Áreas do Compêndio' })).getByRole('button', { name: 'Regras' })); fireEvent.click(screen.getByRole('button',{name:/^Itens /}));
     await screen.findByLabelText('Pesquisar no Compêndio');
-    pesquisar('escudo'); fireEvent.click(cartao('Escudo', 'Escudo'));
+    pesquisar('escudo'); fireEvent.click(cartao('Escudo', 'Armaduras'));
     expect(await screen.findByRole('article', { name: 'Detalhes de Escudo' })).toBeTruthy();
     expect(screen.queryByRole('tablist')).toBeNull();
     fireEvent.click(screen.getByRole('button',{name:'Voltar'}));

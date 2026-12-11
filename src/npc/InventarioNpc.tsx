@@ -144,7 +144,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
         <CartaoMoedas carteira={inv.coins} ativas={ativas} onDefinir={(k, n) => void gravar(inv.items, { ...inv.coins, [k]: n })}/></section>}
     <section className={coleta ? "ficha-pilha" : "ficha-bloco"} aria-label="Itens">
     {!coleta && <CabecalhoDoInventario titulo="Itens" adicionando={false} onAdicionar={() => setAdicionando(true)} vista={vista} onVista={setVista}/>}
-    {!coleta && inv.items.length > 0 && <FiltrosDoInventario texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
+    {!coleta && inv.items.length > 0 && <FiltrosDoInventario itens={inv.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
     {inv.items.length === 0 && (!coleta || !moedasComSaldo.length) && <p className="muted">Nenhum item.</p>}
     {janelaUnica && personagens.length > 0 && <BarraDeSelecao selecao={sel} acoes={<>
       <button type="button" className="btn-primary" onClick={() => setTransferindo([...sel.marcados])}><ArrowLeftRight size={14} aria-hidden="true"/> Transferir</button>

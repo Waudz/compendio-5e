@@ -1,6 +1,6 @@
 /** Ícone de quem não tem imagem: um por categoria ou subcategoria, num lugar só. A ordem de apresentação é imagem autorizada, este ícone e,
  *  por fim, o genérico da entidade. Interrogação é outra coisa: significa aparência ainda desconhecida. */
-import { Axe, Backpack, BookOpen, BowArrow, Bug, CircleDot, Cog, Coins, Droplet, Eye, Feather, Flame, FlaskConical, Gem, Ghost, Hammer, Heart, Leaf, Mountain, Music, Package, PawPrint, RefreshCw, Scroll, Shield, Shirt, Skull, Sparkles, Sun, Sword, Swords, User, UsersRound, Utensils, Wand2, Wind, Wrench, type LucideIcon } from "lucide-react";
+import { Axe, Backpack, BookOpen, BowArrow, Bug, CircleDot, Cog, Coins, Droplet, Eye, Feather, Flame, FlaskConical, Gem, Ghost, Hammer, Heart, Key, Leaf, Mountain, Music, Package, PawPrint, RefreshCw, Scroll, Shield, Shirt, Skull, Sparkles, Sun, Sword, Swords, User, UsersRound, Utensils, Wand2, Wind, Wrench, type LucideIcon } from "lucide-react";
 
 const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const primeiro = (texto: string, regras: [RegExp, LucideIcon][]) => regras.find(([r]) => r.test(texto))?.[1];
@@ -21,13 +21,13 @@ const CRIATURAS: [RegExp, LucideIcon][] = [[/^aberracao/, Eye], [/^celestial/, S
 /** Um ícone por categoria de item (valor do catálogo ou do item próprio). */
 const POR_CATEGORIA: Readonly<Record<string, LucideIcon>> = {
   arma: Sword, armadura: Shirt, escudo: Shield, municao: BowArrow, pocao: FlaskConical, pergaminho: Scroll, ferramenta: Wrench, kit: Wrench,
-  tesouro: Gem, "material-criatura": PawPrint, alimento: Utensils, foco: Wand2, magico: Sparkles, equipamento: Backpack, pacote: Backpack, mercadoria: Package, outro: Backpack,
+  tesouro: Gem, "material-criatura": PawPrint, alimento: Utensils, foco: Wand2, magico: Sparkles, equipamento: Backpack, pacote: Backpack, mercadoria: Package, outro: Backpack, missao: Key,
 };
 export const iconeDaCategoria = (categoria: string): LucideIcon => POR_CATEGORIA[categoria] ?? Backpack;
 
 /** `texto` é o nome seguido do tipo que a lista já mostra (por exemplo, "Adaga Arma"). O nome vem primeiro porque é mais específico. */
-/** "Joia, pedra ou arte" é decidida só pela categoria; nas demais o nome ainda distingue (livro, anel...). */
-export const iconeDeItem = (nome: string, tipo = ""): LucideIcon => /^tesouro$|joia, pedra ou arte/.test(semAcento(tipo)) ? Gem : primeiro(semAcento(nome), ITENS) ?? primeiro(semAcento(tipo), ITENS) ?? Backpack;
+/** "Objetos de valor" e "Itens de missão" são decididos só pela categoria; nas demais o nome ainda distingue (livro, anel...). */
+export const iconeDeItem = (nome: string, tipo = ""): LucideIcon => /^missao$|itens de missao/.test(semAcento(tipo)) ? Key : /^tesouro$|objetos de valor/.test(semAcento(tipo)) ? Gem : primeiro(semAcento(nome), ITENS) ?? primeiro(semAcento(tipo), ITENS) ?? Backpack;
 export const iconeDeMagia = (resumo = ""): LucideIcon => primeiro(semAcento(resumo), MAGIAS) ?? Sparkles;
 export const iconeDeCriatura = (resumo = ""): LucideIcon => primeiro(semAcento(resumo), CRIATURAS) ?? Skull;
 

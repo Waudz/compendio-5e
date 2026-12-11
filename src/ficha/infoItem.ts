@@ -1,6 +1,7 @@
 // Resumo de jogo de um item no inventário, só com dados do catálogo. Aqui é o valor BÁSICO do item; o que o personagem rola
 // (com atributo e proficiência) aparece em Habilidades › Ataques.
-import { categoriaDoItemRotulo, raridadeRotulo, srdItem } from "../catalogue/srd-2014-items";
+import { categoriaDaMesa, nomeDaCategoria } from "../catalogue/categorias-de-item";
+import { raridadeRotulo, srdItem } from "../catalogue/srd-2014-items";
 import { dadosDaArma } from "./regrasFicha";
 
 export function infoDoItem(itemId: string): string[] {
@@ -13,7 +14,7 @@ export function infoDoItem(itemId: string): string[] {
       ...(a.forMin ? [`Força mínima ${a.forMin}`] : []), ...(a.furtividade ? ["Desvantagem em Furtividade"] : [])];
   }
   if (d.categoria === "pocao") return [d.cura ? `Efeito: recupera ${d.cura} PV` : "Poção: o catálogo ainda não descreve o efeito", ...(d.raridade !== "mundano" ? [`Raridade ${raridadeRotulo(d.raridade)}`] : [])];
-  return [categoriaDoItemRotulo(d.categoria),
+  return [nomeDaCategoria(categoriaDaMesa(d)),
     ...(d.cura ? [`Efeito: recupera ${d.cura} PV`] : []),
     ...(d.pacote ? [`${d.pacote.length} tipos de item`] : []),
     ...(d.raridade !== "mundano" ? [`Raridade ${raridadeRotulo(d.raridade)}${d.sintonia ? ", requer sintonização" : ""}`] : [])];

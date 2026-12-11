@@ -29,7 +29,7 @@ const armadura = z.object({
   furtividade: z.boolean(),
 }).strict();
 
-export const categoriasDeItem = ['arma', 'armadura', 'escudo', 'equipamento', 'municao', 'foco', 'kit', 'pacote', 'ferramenta', 'montaria-veiculo', 'magico', 'pocao', 'pergaminho', 'alimento', 'tesouro', 'mercadoria', 'material-criatura'] as const;
+export const categoriasDeItem = ['arma', 'armadura', 'escudo', 'equipamento', 'municao', 'foco', 'kit', 'pacote', 'ferramenta', 'montaria-veiculo', 'magico', 'pocao', 'pergaminho', 'alimento', 'tesouro', 'mercadoria', 'material-criatura', 'missao'] as const;
 export const raridades = ['mundano', 'common', 'uncommon', 'rare', 'very-rare', 'legendary', 'artifact'] as const;
 
 export const itemSchema = z.object({
@@ -37,6 +37,12 @@ export const itemSchema = z.object({
   en: z.string().trim().min(1),
   nome: z.string().trim().min(1),
   categoria: z.enum(categoriasDeItem),
+  /** Uso como componente material de magia, independente da categoria. Ainda não há consumo automático. */
+  componente: z.object({
+    magias: z.array(identificador).optional(), consumido: z.boolean().optional(),
+    /** Valor mínimo que a magia exige; sem ele, um foco ou bolsa de componentes pode substituir. */ valorMinimo: z.object({ v: z.number().nonnegative(), u: moeda }).strict().optional(),
+    substituivelPorFoco: z.boolean().optional(),
+  }).strict().optional(),
   subtipo: z.string().min(1).optional(),
   custo: z.object({ v: z.number().nonnegative(), u: moeda }).strict().optional(),
   peso: z.number().nonnegative().optional(),
@@ -65,7 +71,7 @@ export const itemSchema = z.object({
   if (item.categoria !== 'arma' && item.arma) falha('bloco de arma em item que não é arma');
   if (item.categoria === 'armadura' && item.armadura && item.armadura.categoria === 'shield') falha('armadura com categoria de escudo');
   if (item.categoria === 'escudo' && item.armadura && item.armadura.categoria !== 'shield') falha('escudo com categoria de armadura');
-  if (['magico', 'pocao', 'pergaminho'].includes(item.categoria) === (item.raridade === 'mundano')) falha('raridade incompatível com a categoria');
+  if (['magico', 'pocao', 'pergaminho'].includes(item.categoria) && item.raridade === 'mundano') falha('raridade incompatível com a categoria');
 });
 export type SrdItem = z.infer<typeof itemSchema>;
 

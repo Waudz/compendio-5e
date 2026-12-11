@@ -11,12 +11,9 @@ import { parseItemCatalogueFile, type ItemCatalogueFile, type SrdItem } from './
 import type { ContentRef } from '../rules/content-registry';
 import { validateRulesCatalogue, type RulesCatalogue } from '../rules/rules-catalogue';
 
+import { categoriaDeExibicao, nomeDaCategoria } from './categorias-de-item';
 export const SRD_2014_SOURCE_ID = 'srd-2014';
 
-const rotuloCategoria: Record<SrdItem['categoria'], string> = {
-  arma: 'Arma', armadura: 'Armadura', escudo: 'Escudo', equipamento: 'Equipamento de aventura', municao: 'Munição', foco: 'Foco de conjuração',
-  kit: 'Kit', pacote: 'Pacote de equipamento', ferramenta: 'Ferramenta', 'montaria-veiculo': 'Montaria ou veículo', magico: 'Item mágico', pocao: 'Poção', pergaminho: 'Pergaminho', alimento: 'Alimento ou bebida', tesouro: 'Joia, pedra ou arte', mercadoria: 'Material ou mercadoria', 'material-criatura': 'Material de criatura',
-};
 const rotuloRaridade: Record<SrdItem['raridade'], string> = {
   mundano: 'Mundano', common: 'Comum', uncommon: 'Incomum', rare: 'Raro', 'very-rare': 'Muito raro', legendary: 'Lendário', artifact: 'Artefato',
 };
@@ -38,7 +35,7 @@ export const descricaoDoItem = (item: SrdItem): string => textoEditorial('itens'
 
 /** Resumo em pt-BR derivado SOMENTE dos campos estruturados. */
 export function describeItem(item: SrdItem): string {
-  const partes: string[] = [rotuloCategoria[item.categoria] + (item.subtipo && item.categoria === 'arma' && item.arma ? ` ${item.arma.categoria === 'simple' ? 'simples' : 'marcial'} ${item.arma.alcance === 'melee' ? 'corpo a corpo' : 'à distância'}` : '')];
+  const partes: string[] = [(item.subtipo && item.categoria === 'arma' && item.arma ? 'Arma' : nomeDaCategoria(categoriaDeExibicao(item))) + (item.subtipo && item.categoria === 'arma' && item.arma ? ` ${item.arma.categoria === 'simple' ? 'simples' : 'marcial'} ${item.arma.alcance === 'melee' ? 'corpo a corpo' : 'à distância'}` : '')];
   if (item.arma?.dano) {
     const d = item.arma.dano; partes.push(`Dano ${d.dado}${d.tipo ? ' ' + rotuloDano[d.tipo] : ''}`);
     if (item.arma.danoDuasMaos) partes.push(`${item.arma.danoDuasMaos.dado} com duas mãos`);
@@ -52,19 +49,19 @@ export function describeItem(item: SrdItem): string {
   }
   if (item.cura) partes.push(`Cura ${item.cura}`);
   if (item.pacote) partes.push(`${item.pacote.length} tipos de item`);
-  if (['magico', 'pocao', 'pergaminho'].includes(item.categoria)) partes.push(`Raridade ${rotuloRaridade[item.raridade]}${item.sintonia ? ', requer sintonização' : ''}`);
+  if (item.raridade !== 'mundano') partes.push(`Raridade ${rotuloRaridade[item.raridade]}${item.sintonia ? ', requer sintonização' : ''}`);
   if (item.custo) partes.push(`Custo ${numero(item.custo.v)} ${moeda[item.custo.u]}`);
   if (item.peso != null) partes.push(`Peso ${numero(item.peso)} kg`);
   if (item.lote) partes.push(`Vendido em lotes de ${item.lote}`);
   return partes.join('. ') + '.';
 }
 
-export const categoriaDoItemRotulo = (categoria: SrdItem['categoria']) => rotuloCategoria[categoria];
+export const categoriaDoItemRotulo = (categoria: SrdItem['categoria']) => nomeDaCategoria(categoria);
 export const raridadeRotulo = (raridade: SrdItem['raridade']) => rotuloRaridade[raridade];
 
 /** Fatos estruturados do item como pares [rótulo, valor] em pt-BR, para a página de detalhes (mesma fonte do resumo). */
 export function itemFacts(item: SrdItem): [string, string][] {
-  const f: [string, string][] = [['Categoria', rotuloCategoria[item.categoria]], ['Raridade', rotuloRaridade[item.raridade] + (item.sintonia ? ' (requer sintonização)' : '')]];
+  const f: [string, string][] = [['Categoria', nomeDaCategoria(categoriaDeExibicao(item))], ['Raridade', rotuloRaridade[item.raridade] + (item.sintonia ? ' (requer sintonização)' : '')]];
   if (item.custo) f.push(['Custo', `${numero(item.custo.v)} ${moeda[item.custo.u]}`]);
   if (item.peso != null) f.push(['Peso', `${numero(item.peso)} kg`]);
   if (item.lote) f.push(['Lote', `${item.lote} unidades`]);

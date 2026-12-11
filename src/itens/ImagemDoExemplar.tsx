@@ -17,7 +17,7 @@ export function ImagemDoExemplar({ itemId, baseItemId, imageId, proprio, nome: n
   const [falhou, setFalhou] = useState<string>(), propria = useImagemDeItem(itemId, imageId);
   const url = propria === undefined ? null : propria ?? imagemDoExemplar({ itemId, baseItemId }), cat = categoriaDoItem(idDasRegras({ itemId, baseItemId }));
   const nome = srdItem(idDasRegras({ itemId, baseItemId }))?.nome ?? '';
-  const Icone = iconeDeItem(nome, srdItem(itemId)?.categoria === 'tesouro' ? 'tesouro' : cat === 'armas' ? 'Arma' : cat === 'protecao' ? 'Armadura' : cat === 'consumiveis' ? 'Poção' : '');
+  const Icone = iconeDeItem(nome, srdItem(itemId)?.categoria === 'tesouro' ? 'tesouro' : srdItem(itemId)?.categoria === 'missao' ? 'missao' : cat === 'armas' ? 'Arma' : cat === 'protecao' ? 'Armadura' : cat === 'consumiveis' ? 'Poção' : '');
   if (proprio) {
     const DoProprio = proprio.categoria !== 'outro' && !['equipamento', 'arma', 'armadura', 'pocao'].includes(proprio.categoria) ? iconeDaCategoria(proprio.categoria) : iconeDeItem(nomeProprio, proprio.categoria === 'pocao' ? 'Poção' : proprio.categoria === 'arma' ? 'Arma' : proprio.categoria === 'armadura' ? 'Armadura' : '');
     return <span className="item-imagem">{proprio.imagem ? <img src={proprio.imagem} alt="" loading="lazy"/> : <DoProprio aria-hidden="true"/>}</span>;

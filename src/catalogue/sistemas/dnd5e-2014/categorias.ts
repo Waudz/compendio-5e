@@ -3,8 +3,9 @@
  */
 import { textoEditorial } from '../../editorial';
 import { MAGIAS_DO_LIVRO } from './magias-extra';
-import { categoriasDeItem, raridades, type SrdItem } from '../../item-schema';
-import { categoriaDoItemRotulo, descricaoDoItem, formatarValor, raridadeRotulo, valorEmCobre, itensDoCatalogo } from '../../srd-2014-items';
+import { raridades, type SrdItem } from '../../item-schema';
+import { CATEGORIAS_DA_MESA, categoriaDaMesa, nomeDaCategoria } from '../../categorias-de-item';
+import { descricaoDoItem, formatarValor, raridadeRotulo, valorEmCobre, itensDoCatalogo } from '../../srd-2014-items';
 import type { CategoriaDef, Opcao } from '../../nucleo/tipos';
 import type { ArquivoMagias, ArquivoMonstros, Magia, Monstro } from './esquemas';
 import { classesConjuradoras, escolas, tamanhos, tiposDeCriatura } from './esquemas';
@@ -31,21 +32,20 @@ const porNumero = (de: (i: SrdItem) => number | null | undefined, sentido: 1 | -
 };
 const ORDEM_RARIDADE = (i: SrdItem) => raridades.indexOf(i.raridade);
 const emOuro = (i: SrdItem) => { const c = valorEmCobre(i.custo); return c == null ? null : c / 100; };
-const MAGICAS = ['magico', 'pocao', 'pergaminho'];
 export const categoriaItens: CategoriaDef<SrdItem> = {
   id: 'itens', rotulo: 'Itens', rotuloItem: 'Item',
   carregar: async () => itensDoCatalogo(), dadosEmMemoria: () => itensDoCatalogo(),
   resumoDe: i => [formatarValor(i.custo), i.peso ? `${String(i.peso).replace('.', ',')} kg` : ''].filter(Boolean).join(' · '),
   idDe: i => i.id, nomeDe: i => i.nome, nomesAlternativos: i => [i.en, ...(i.alias ?? [])],
-  subtituloDe: i => `${categoriaDoItemRotulo(i.categoria)}${i.raridade !== 'mundano' ? ` · ${raridadeRotulo(i.raridade)}` : ''}`,
+  subtituloDe: i => `${nomeDaCategoria(categoriaDaMesa(i))}${i.raridade !== 'mundano' ? ` · ${raridadeRotulo(i.raridade)}` : ''}`,
   corpoDe: i => descricaoDoItem(i),
   filtros: [
-    { id: 'categoria', rotulo: 'Categoria', tipo: 'selecao', opcoes: opcoes(categoriasDeItem, v => categoriaDoItemRotulo(v as SrdItem['categoria'])), extrair: i => i.categoria },
-    { id: 'raridade', rotulo: 'Raridade', categorias: MAGICAS, tipo: 'selecao', opcoes: opcoes(raridades, v => raridadeRotulo(v as SrdItem['raridade'])), extrair: i => i.raridade },
+    { id: 'categoria', rotulo: 'Categoria', tipo: 'selecao', opcoes: opcoes(CATEGORIAS_DA_MESA, nomeDaCategoria), extrair: i => categoriaDaMesa(i) },
+    { id: 'raridade', rotulo: 'Raridade', tipo: 'selecao', opcoes: opcoes(raridades, v => raridadeRotulo(v as SrdItem['raridade'])), extrair: i => i.raridade },
     { id: 'arma-tipo', rotulo: 'Tipo de arma', categorias: ['arma'], tipo: 'selecao', opcoes: [{ valor: 'simple-melee', rotulo: 'Simples, corpo a corpo' }, { valor: 'simple-ranged', rotulo: 'Simples, à distância' }, { valor: 'martial-melee', rotulo: 'Marcial, corpo a corpo' }, { valor: 'martial-ranged', rotulo: 'Marcial, à distância' }], extrair: i => i.arma ? `${i.arma.categoria}-${i.arma.alcance}` : null },
     { id: 'arma-propriedade', rotulo: 'Propriedade de arma', categorias: ['arma'], tipo: 'selecao', opcoes: opcoes(propriedadesArma, v => rotuloPropriedadeArma[v] ?? v), extrair: i => i.arma?.propriedades ?? null },
-    { id: 'armadura-tipo', rotulo: 'Tipo de armadura', categorias: ['armadura', 'escudo'], tipo: 'selecao', opcoes: [{ valor: 'light', rotulo: 'Leve' }, { valor: 'medium', rotulo: 'Média' }, { valor: 'heavy', rotulo: 'Pesada' }, { valor: 'shield', rotulo: 'Escudo' }], extrair: i => i.armadura?.categoria ?? null },
-    { id: 'sintonia', rotulo: 'Requer sintonização', categorias: MAGICAS, tipo: 'booleano', extrair: i => i.sintonia === true },
+    { id: 'armadura-tipo', rotulo: 'Tipo de armadura', categorias: ['armadura'], tipo: 'selecao', opcoes: [{ valor: 'light', rotulo: 'Leve' }, { valor: 'medium', rotulo: 'Média' }, { valor: 'heavy', rotulo: 'Pesada' }, { valor: 'shield', rotulo: 'Escudo' }], extrair: i => i.armadura?.categoria ?? null },
+    { id: 'sintonia', rotulo: 'Requer sintonização', tipo: 'booleano', extrair: i => i.sintonia === true },
     { id: 'valor-min', rotulo: 'Valor mínimo (PO)', tipo: 'numero', limite: 'min', extrair: emOuro },
     { id: 'valor-max', rotulo: 'Valor máximo (PO)', tipo: 'numero', limite: 'max', extrair: emOuro },
   ],
@@ -58,7 +58,7 @@ export const categoriaItens: CategoriaDef<SrdItem> = {
     { id: 'peso-asc', rotulo: 'Menor peso', comparar: porNumero(i => i.peso, 1) },
     { id: 'raridade-desc', rotulo: 'Maior raridade', comparar: porNumero(ORDEM_RARIDADE, -1) },
     { id: 'raridade-asc', rotulo: 'Menor raridade', comparar: porNumero(ORDEM_RARIDADE, 1) },
-    { id: 'categoria', rotulo: 'Categoria', comparar: (a, b) => a.categoria.localeCompare(b.categoria) || a.nome.localeCompare(b.nome, 'pt-BR') },
+    { id: 'categoria', rotulo: 'Categoria', comparar: (a, b) => nomeDaCategoria(categoriaDaMesa(a)).localeCompare(nomeDaCategoria(categoriaDaMesa(b)), 'pt-BR') || a.nome.localeCompare(b.nome, 'pt-BR') },
   ],
 };
 

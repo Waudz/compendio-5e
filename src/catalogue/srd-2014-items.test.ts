@@ -109,8 +109,8 @@ describe('esquema rejeita dado malformado (nada é consertado em silêncio)', ()
     expect(() => itemSchema.parse({ ...base, custo: { v: -1, u: 'gp' } })).toThrow();
     expect(() => itemSchema.parse({ ...base, id: 'Club Maiúsculo' })).toThrow();
   });
-  it('mágico marcado como mundano e mundano com raridade mágica', () => {
-    expect(() => itemSchema.parse({ ...srdItem('club')!, raridade: 'rare' })).toThrow(/raridade/);
+  it('mágico marcado como mundano é recusado; raridade é independente da categoria', () => {
+    expect(itemSchema.parse({ ...srdItem('club')!, raridade: 'rare' }).categoria).toBe('arma');
     expect(() => itemSchema.parse({ ...srdItem('vorpal-sword')!, raridade: 'mundano' })).toThrow(/raridade/);
   });
   it('ID duplicado, contagem errada, pacote com componente inexistente e alias colidindo', () => {

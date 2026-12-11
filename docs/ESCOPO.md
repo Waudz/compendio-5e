@@ -711,3 +711,10 @@ Em aberto:
 - Nomes de magias de 1º a 9º círculo: só "Identificar" corrigido; falta a lista do Livro do Jogador em português para conferir o restante.
 - Ficha compacta, janelas e skeletons (§61–65, §70, §78–82, §86) e cabeçalho, grades, consultas e Fada no criador (§66–68, §71, §72, §74, §76–77).
 - Testes de navegador falhando: `compendio-conhecimento.spec.ts:26` (computador e celular), `historico.spec.ts:4`, `inicio-campanha.spec.ts:114`.
+
+## Categorias de itens (11/12/2026)
+
+- Fonte única dos nomes: `src/catalogue/categorias-de-item.ts` (ícones em `src/ui/iconesDeEntidade.ts`). Identificadores gravados não mudaram.
+- Armas, Armaduras, Equipamentos, Ferramentas, Poções, Pergaminhos, Alimentos e bebidas, Objetos de valor, Materiais (`mercadoria`), Materiais de criaturas (`material-criatura`), Itens de missão (`missao`, ícone de chave), Diversos; montarias e veículos só vêm do catálogo.
+- Magia, raridade e sintonização são propriedades à parte; `Mágicos` é filtro transversal.
+- Componente de magia: propriedade opcional `componente` do item (magias, consumido, valorMinimo, substituivelPorFoco), sem automação ainda.

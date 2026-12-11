@@ -2,19 +2,18 @@
  *  já aceita. Nome em `customName`, descrição em `description`, o resto em `proprio`. Não tem bônus nem efeito mecânico algum. */
 import type { SrdItem } from '../catalogue/item-schema';
 import type { Carteira } from '../moedas/moedas';
+import { nomeDaCategoria } from '../catalogue/categorias-de-item';
 
 export const ITEM_PROPRIO = 'background-trinket';
-export type CategoriaPropria = 'outro' | 'alimento' | 'tesouro' | 'pocao' | 'equipamento' | 'ferramenta' | 'mercadoria' | 'material-criatura' | 'pergaminho' | 'arma' | 'armadura';
-export const CATEGORIAS_PROPRIAS: readonly [CategoriaPropria, string][] = [
-  ['outro', 'Outros'], ['alimento', 'Alimento ou bebida'], ['tesouro', 'Joia, pedra ou arte'], ['pocao', 'Poção'], ['equipamento', 'Equipamento'],
-  ['ferramenta', 'Ferramenta'], ['mercadoria', 'Material ou mercadoria'], ['material-criatura', 'Material de criatura'], ['pergaminho', 'Pergaminho'], ['arma', 'Arma'], ['armadura', 'Armadura'],
-];
+export type CategoriaPropria = 'outro' | 'alimento' | 'tesouro' | 'pocao' | 'equipamento' | 'ferramenta' | 'mercadoria' | 'material-criatura' | 'pergaminho' | 'arma' | 'armadura' | 'missao';
+export const CATEGORIAS_PROPRIAS: readonly [CategoriaPropria, string][] = (['outro', 'alimento', 'tesouro', 'pocao', 'equipamento', 'ferramenta', 'mercadoria', 'material-criatura', 'pergaminho', 'arma', 'armadura', 'missao'] as const)
+  .map(c => [c, nomeDaCategoria(c)]);
 export type DadosProprios = {
   categoria: SrdItem['categoria'] | 'outro'; peso?: number; valor?: { v: number; u: keyof Carteira };
   /** Imagem reduzida (data URL), guardada no próprio exemplar. */ imagem?: string;
   /** Item da lista do Compêndio que deu origem ao exemplar. */ ref?: string;
 };
-export const rotuloDaCategoriaPropria = (c: DadosProprios['categoria']) => CATEGORIAS_PROPRIAS.find(([v]) => v === c)?.[1] ?? 'Outros';
+export const rotuloDaCategoriaPropria = (c: DadosProprios['categoria']) => nomeDaCategoria(c);
 export const ehProprio = <T extends { itemId: string; proprio?: DadosProprios }>(i: T) => i.itemId === ITEM_PROPRIO && !!i.proprio;
 /** Some ao ser usado: comida, bebida, poção e pergaminho. */
 export const proprioConsumivel = (d: DadosProprios | undefined) => !!d && ['alimento', 'pocao', 'pergaminho'].includes(d.categoria);

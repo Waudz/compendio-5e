@@ -12,7 +12,8 @@ import { CampoDeValor, SeletorDeImagem } from '../itens/CamposDeItem';
 import { monstroSchema, tamanhos, tiposDeCriatura, type Monstro } from '../catalogue/sistemas/dnd5e-2014/esquemas';
 import { rotuloGrupoAcao, rotuloPericia, rotuloSentido, rotuloTamanho, rotuloTipoCriatura, siglaAtributo } from '../catalogue/sistemas/dnd5e-2014/rotulos';
 import { categoriasDeItem, itemSchema, raridades, type SrdItem } from '../catalogue/item-schema';
-import { categoriaDoItemRotulo, raridadeRotulo } from '../catalogue/srd-2014-items';
+import { raridadeRotulo } from '../catalogue/srd-2014-items';
+import { opcaoDeCategoria } from '../catalogue/categorias-de-item';
 import { avisarConhecimento, useCodexApi, useConhecimento } from './conhecimento';
 import { definicaoPadrao, ehCriacao, novoIdPersonalizado, secoesDaDefinicao, type Definicao, type TipoDefinicao } from './definicoes';
 import { garantirRegistro } from './RegistrosCampanha';
@@ -50,7 +51,7 @@ export const definicaoEmBranco = (kind: TipoDefinicao): Definicao => {
 /** Ajusta os blocos exigidos pela categoria, para o item continuar válido ao trocar de tipo. */
 export function comCategoria(item: SrdItem, categoria: SrdItem['categoria']): SrdItem {
   const { arma, armadura, pacote, raridade, ...resto } = item;
-  const novo: SrdItem = { ...resto, categoria, raridade: MAGICOS.includes(categoria) ? (raridade === 'mundano' ? 'common' : raridade) : 'mundano' };
+  const novo: SrdItem = { ...resto, categoria, raridade: MAGICOS.includes(categoria) && raridade === 'mundano' ? 'common' : raridade };
   if (categoria === 'arma') novo.arma = arma ?? { categoria: 'simple', alcance: 'melee', propriedades: [], dano: { dado: '1d4', tipo: 'bludgeoning' } };
   if (categoria === 'armadura') novo.armadura = armadura && armadura.categoria !== 'shield' ? armadura : { categoria: 'light', ca: 11, somaDes: true, maxDes: null, forMin: 0, furtividade: false };
   if (categoria === 'escudo') novo.armadura = armadura?.categoria === 'shield' ? armadura : { categoria: 'shield', ca: 2, somaDes: false, maxDes: null, forMin: 0, furtividade: false };
@@ -155,8 +156,8 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
     {item && <>
       {texto('Nome', item.nome, v => i({ nome: v }))}
       <div className="cd-grade-campos">
-        <label>Categoria<select value={item.categoria} onChange={e => setItem(comCategoria(item, e.target.value as SrdItem['categoria']))}>{categoriasDeItem.filter(c => c !== 'pacote' || item.pacote).map(c => <option key={c} value={c}>{categoriaDoItemRotulo(c)}</option>)}</select></label>
-        {MAGICOS.includes(item.categoria) && <label>Raridade<select value={item.raridade} onChange={e => i({ raridade: e.target.value as SrdItem['raridade'] })}>{raridades.filter(r => r !== 'mundano').map(r => <option key={r} value={r}>{raridadeRotulo(r)}</option>)}</select></label>}
+        <label>Categoria<select value={item.categoria} onChange={e => setItem(comCategoria(item, e.target.value as SrdItem['categoria']))}>{categoriasDeItem.filter(c => c !== 'pacote' || item.pacote).map(c => <option key={c} value={c}>{opcaoDeCategoria(c)}</option>)}</select></label>
+        {<label>Raridade<select value={item.raridade} onChange={e => i({ raridade: e.target.value as SrdItem['raridade'], ...(e.target.value === 'mundano' ? { sintonia: undefined } : {}) })}>{raridades.filter(r => !MAGICOS.includes(item.categoria) || r !== 'mundano').map(r => <option key={r} value={r}>{raridadeRotulo(r)}</option>)}</select></label>}
         <label>Peso (kg)<input type="number" min="0" step="0.1" value={item.peso ?? ''} onChange={e => i({ peso: e.target.value === '' ? undefined : Number(e.target.value) })}/></label>
         <CampoDeValor valor={valor} moeda={moeda} moedas={[['cp', 'PC'], ['sp', 'PP'], ['gp', 'PO']] as const} onValor={v => mudarValor(v, moeda)} onMoeda={u => mudarValor(valor, u)}/>
         {item.arma && <>
@@ -166,7 +167,7 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
         {item.armadura && numero(item.categoria === 'escudo' ? 'Bônus de CA' : 'Classe de Armadura', item.armadura.ca, v => i({ armadura: { ...item.armadura!, ca: v } }))}
         {['pocao', 'magico', 'alimento'].includes(item.categoria) && texto('Cura (ex.: 2d4+2)', item.cura ?? '', v => i({ cura: v || undefined }), 12)}
       </div>
-      {MAGICOS.includes(item.categoria) && <label className="cd-check"><input type="checkbox" checked={!!item.sintonia} onChange={e => i({ sintonia: e.target.checked || undefined })}/> Requer sintonização</label>}
+      {item.raridade !== 'mundano' && <label className="cd-check"><input type="checkbox" checked={!!item.sintonia} onChange={e => i({ sintonia: e.target.checked || undefined })}/> Requer sintonização</label>}
       {criando && api?.adicionarImagemDeItem && <SeletorDeImagem imagem={imagem} lado={320} onChange={setImagem} icone={item && (() => { const Icone = iconeDaCategoria(item.categoria); return <Icone aria-hidden="true"/>; })()}/>}
       <label>Descrição e efeitos<textarea value={descricao} maxLength={5000} onChange={e => setDescricao(e.target.value)}/></label>
     </>}

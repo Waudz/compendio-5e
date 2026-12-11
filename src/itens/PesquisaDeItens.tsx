@@ -1,11 +1,12 @@
 /** A pesquisa de itens e documentos, a mesma no inventário do personagem, no do NPC e na escolha de loot: resultado compacto, consulta
  *  integral ao clicar e um "+" para adquirir ou entregar. Quem pode adquirir o quê é decidido por quem usa o componente. */
+import { categoriaDaMesa, nomeDaCategoria } from '../catalogue/categorias-de-item';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { normalizar } from '../catalogue/nucleo/busca';
 import { combinaComABusca } from './buscaDeItens';
 import { itensDaCampanha, useVersaoCatalogo } from '../catalogue/campanha';
-import { categoriaDoItemRotulo, itensDoCatalogo, raridadeRotulo, srdItem } from '../catalogue/srd-2014-items';
+import { itensDoCatalogo, raridadeRotulo, srdItem } from '../catalogue/srd-2014-items';
 import type { Documento } from '../compendio/conhecimento';
 import { rotuloDoTipo } from '../compendio/tiposDescoberta';
 import { LeitorDocumento, ImagemDoDocumento } from '../documentos/Leitor';
@@ -28,7 +29,7 @@ export function linhasDoItem(id: string): string[] {
   // o item genérico não tem dano ou CA próprios: o tipo vem da base fixa ou das bases aceitas
   const fixa = baseDoItem(id), bases = fixa ? [srdItem(fixa)!] : basesEscolhiveis(id);
   const armaMagica = magico && (!!arma || (bases.length > 0 && bases.every(b => b.arma))), armaduraMagica = magico && !d.armadura && bases.length > 0 && bases.every(b => b.armadura && b.armadura.categoria !== 'shield');
-  const tipo = armaMagica ? 'Arma mágica' : arma ? `Arma ${d.arma!.categoria === 'martial' ? 'marcial' : 'simples'}` : armaduraMagica ? 'Armadura mágica' : d.armadura ? (d.armadura.categoria === 'shield' ? 'Escudo' : 'Armadura') : maiuscula(categoriaDoItemRotulo(d.categoria));
+  const tipo = armaMagica ? 'Arma mágica' : arma ? `Arma ${d.arma!.categoria === 'martial' ? 'marcial' : 'simples'}` : armaduraMagica ? 'Armadura mágica' : d.armadura ? (d.armadura.categoria === 'shield' ? 'Escudo' : 'Armadura') : nomeDaCategoria(categoriaDaMesa(d));
   const jogo = [efeitoDoExemplar({ itemId: id }), ...(arma?.propriedades ?? []), peso != null ? kg(peso) : null];
   return [
     [tipo, magico ? maiuscula(raridadeRotulo(d.raridade)) : null].filter(Boolean).join(' · '),

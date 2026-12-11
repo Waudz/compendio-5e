@@ -4,18 +4,20 @@ import { LayoutGrid, List, Plus, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { idDasRegras } from "../catalogue/srd-2014-items";
-import { categoriaDoItem } from "../ficha/estadoJogo";
+import { CATEGORIAS_DA_MESA, categoriaDaMesa, nomeDaCategoria } from "../catalogue/categorias-de-item";
 
-export type FiltroInv = "todos" | "armas" | "protecao" | "consumiveis" | "outros" | "magicos" | "documentos";
+/** "todos", "magicos", "documentos" ou o identificador de uma categoria. */
+export type FiltroInv = string;
 export type VistaInv = "lista" | "grade";
-export const FILTROS: [FiltroInv, string][] = [["todos", "Todos"], ["armas", "Armas"], ["protecao", "Armaduras"], ["consumiveis", "Consumíveis"], ["outros", "Equipamentos"], ["magicos", "Mágicos"], ["documentos", "Documentos"]];
+export const FILTROS: [FiltroInv, string][] = [["todos", "Todos"], ...CATEGORIAS_DA_MESA.map(c => [c, nomeDaCategoria(c)] as [FiltroInv, string]), ["magicos", "Mágicos"], ["documentos", "Documentos"]];
 const magico = (id: string) => { const r = srdItem(id)?.raridade; return !!r && r !== "mundano"; };
 
 /** Aplica busca e categoria. `nome` e `documento` dependem do contexto (nome identificado, documento ligado ao exemplar). */
-const categoriaDoProprio = (c: string) => c === 'arma' ? 'armas' : c === 'armadura' ? 'protecao' : ['pocao', 'alimento', 'pergaminho'].includes(c) ? 'consumiveis' : 'outros';
-export function filtrarItens<T extends { itemId: string; baseItemId?: string; proprio?: { categoria: string } }>(itens: readonly T[], o: { texto: string; filtro: FiltroInv; nome: (i: T) => string; documento: (i: T) => unknown }): T[] {
+type ComCategoria = { itemId: string; baseItemId?: string; proprio?: { categoria: string } };
+const categoriaDoExemplar = (i: ComCategoria) => i.proprio ? categoriaDaMesa({ categoria: i.proprio.categoria }) : categoriaDaMesa(srdItem(idDasRegras(i)) ?? { categoria: "outro" });
+export function filtrarItens<T extends ComCategoria>(itens: readonly T[], o: { texto: string; filtro: FiltroInv; nome: (i: T) => string; documento: (i: T) => unknown }): T[] {
   const termo = o.texto.trim().toLocaleLowerCase("pt-BR");
-  return itens.filter(i => (!termo || o.nome(i).toLocaleLowerCase("pt-BR").includes(termo)) && (o.filtro === "todos" || (o.filtro === "documentos" ? !!o.documento(i) : !o.documento(i) && (o.filtro === "magicos" ? magico(i.itemId) : (i.proprio ? categoriaDoProprio(i.proprio.categoria) : categoriaDoItem(idDasRegras(i))) === o.filtro))));
+  return itens.filter(i => (!termo || o.nome(i).toLocaleLowerCase("pt-BR").includes(termo)) && (o.filtro === "todos" || (o.filtro === "documentos" ? !!o.documento(i) : !o.documento(i) && (o.filtro === "magicos" ? magico(i.itemId) : categoriaDoExemplar(i) === o.filtro))));
 }
 
 export function CabecalhoDoInventario({ titulo = "Inventário", adicionando, onAdicionar, vista, onVista, extra }: {
@@ -37,7 +39,9 @@ export function CabecalhoDoInventario({ titulo = "Inventário", adicionando, onA
 }
 
 /** Busca e categorias, logo abaixo do cabeçalho (ou depois da área de adição). */
-export function FiltrosDoInventario({ rotuloDaLista = "inventário", texto, onTexto, filtro, onFiltro, filtros = FILTROS }: { rotuloDaLista?: string; texto: string; onTexto: (t: string) => void; filtro: FiltroInv; onFiltro: (f: FiltroInv) => void; filtros?: [FiltroInv, string][] }) {
+export function FiltrosDoInventario({ rotuloDaLista = "inventário", texto, onTexto, filtro, onFiltro, itens }: { rotuloDaLista?: string; texto: string; onTexto: (t: string) => void; filtro: FiltroInv; onFiltro: (f: FiltroInv) => void; /** Só as categorias que existem na lista viram botão. */ itens: readonly ComCategoria[] }) {
+  const presentes = new Set(itens.map(categoriaDoExemplar));
+  const filtros = FILTROS.filter(([v]) => v === "todos" || v === "magicos" || v === "documentos" || v === filtro || presentes.has(v));
   return <>
     <input type="search" className="ficha-busca" aria-label={`Buscar no ${rotuloDaLista}`} placeholder={`Buscar no ${rotuloDaLista}...`} value={texto} onChange={e => onTexto(e.target.value)}/>
     <div className="ficha-filtro-acao" role="group" aria-label={`Filtrar ${rotuloDaLista}`}>{filtros.map(([v, r]) => <button key={v} type="button" className={filtro === v ? "ativo" : ""} aria-pressed={filtro === v} onClick={() => onFiltro(v)}>{r}</button>)}</div>

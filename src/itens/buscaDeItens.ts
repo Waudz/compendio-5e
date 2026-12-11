@@ -9,7 +9,8 @@ const palavras = (t: string) => normalizar(t).split(/[^a-z0-9+]+/).filter(Boolea
 
 const SINONIMOS: Partial<Record<SrdItem['categoria'], string>> = {
   alimento: 'comida alimento bebida mantimento',
-  tesouro: 'pedra preciosa gema joia objeto de arte valor tesouro',
+  missao: 'item de missao chave',
+  tesouro: 'objetos de valor pedra preciosa gema joia objeto de arte valor tesouro',
   mercadoria: 'mercadoria material comercio',
   'material-criatura': 'material criatura presa garra escama couro osso chifre glandula veneno parte componente',
   pocao: 'poção elixir',
