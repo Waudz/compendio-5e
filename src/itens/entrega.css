@@ -44,3 +44,10 @@
 .pesquisa-itens button.pesquisa-mais { flex: none; width: 30px; height: 30px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .confirmacao-requisito { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 .confirmacao-requisito input[type=checkbox] { width: auto; flex: none; margin: 0; }
+/* equipamento base: um cartão só, com a mesma altura vazio ou escolhido */
+.cartao-de-base { display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 8px; border: 1px dashed var(--line); border-radius: 8px; min-width: 0; }
+.cartao-de-base .item-imagem, .cartao-de-base-icone { width: 44px; height: 44px; flex: none; border-radius: 6px; }
+.cartao-de-base-icone { display: inline-flex; align-items: center; justify-content: center; background: var(--panel); color: var(--text-2); }
+.cartao-de-base-texto { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.cartao-de-base-texto small { color: var(--text-2); }
+.cartao-de-base > button { flex: none; width: auto; margin: 0; }

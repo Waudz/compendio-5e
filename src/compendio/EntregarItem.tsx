@@ -1,6 +1,6 @@
 /** Entrega de um item pelo mestre, identificado ou não, e identificação posterior. As duas operações são atômicas no servidor. */
 import { nomeDeExibicao, nomeDoRegistro } from '../rules/nome-exibicao';
-import { SeletorBase } from '../itens/SeletorBase';
+import { CartaoDeBase } from '../itens/SeletorBase';
 import { PersonalizarExemplar, useExemplarPersonalizavel } from '../itens/PersonalizarExemplar';
 import type { Personalizacao } from '../itens/personalizacao';
 import { EscolherImagemDoExemplar } from '../itens/GaleriaDoItem';
@@ -93,14 +93,15 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
       {donos.length > 0 && <p role="status">Proprietário atual: {donos.join(', ')}. O exemplar é único e muda de inventário.</p>}
       {!objeto && <div>Quantidade <Quantidade valor={quantidade} onChange={setQuantidade} max={maximo}/></div>}
       {podeOcultar && <Identificacao oculto={oculto} onChange={setEscolha} nome=""/>}
-      {doCatalogo && escolhas.length > 0 && <div>Base mundana <SeletorBase itemId={definitionId} valor={baseId} onChange={setBaseId}/></div>}
-      <PreviaDoDestinatario itemId={definitionId} baseItemId={base} nome={nomeNaPrevia} quantidade={Number.isInteger(q) && q > 0 ? q : 1} oculto={oculto} comImagem={abertos}/>
-      {oculto && <PersonalizarAparencia padrao={padrao} valor={aparencia} onChange={setAparencia}>
+      {doCatalogo && escolhas.length > 0
+        ? <CartaoDeBase itemId={definitionId} valor={baseId} onChange={setBaseId} nome={nomeNaPrevia} quantidade={Number.isInteger(q) && q > 0 ? q : 1} detalhe={oculto ? 'Não identificado' : undefined}/>
+        : <PreviaDoDestinatario itemId={definitionId} baseItemId={base} nome={nomeNaPrevia} quantidade={Number.isInteger(q) && q > 0 ? q : 1} oculto={oculto} comImagem={abertos}/>}
+      {oculto && !faltaBase && <PersonalizarAparencia padrao={padrao} valor={aparencia} onChange={setAparencia}>
         {banco && !doCatalogo && <label>Base mundana (opcional)<select value={baseId} onChange={e => setBaseId(e.target.value)}><option value="">Nenhuma</option>{bases.map(i => <option key={i.id} value={i.id}>{i.nome}</option>)}</select></label>}
       </PersonalizarAparencia>}
-      {!objeto && <EscolherImagemDoExemplar galeria={oculto ? base || 'aparencia-generica' : definitionId} nome={oculto ? aparente : nome} valor={imagemId} onChange={setImagemId}/>}
-      {!objeto && !oculto && personalizavel && <PersonalizarExemplar key={base ?? ''} itemId={definitionId} baseItemId={base} comImagem={false} valor={proprias} onChange={setProprias}/>}
-      {!objeto && <AtributosReais itemId={definitionId} baseItemId={base}/>}
+      {!objeto && !faltaBase && <EscolherImagemDoExemplar galeria={oculto ? base || 'aparencia-generica' : definitionId} nome={oculto ? aparente : nome} valor={imagemId} onChange={setImagemId}/>}
+      {!objeto && !faltaBase && !oculto && personalizavel && <PersonalizarExemplar key={base ?? ''} itemId={definitionId} baseItemId={base} comImagem={false} valor={proprias} onChange={setProprias}/>}
+      {!objeto && !faltaBase && <AtributosReais itemId={definitionId} baseItemId={base}/>}
       {personagens.loading && <p role="status">Carregando personagens…</p>}
       {personagens.error && <Aviso erro t={personagens.error}/>}
       {erro && <Aviso erro t={erro}/>}
