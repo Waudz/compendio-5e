@@ -235,7 +235,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       const moedasDe = { ...de.coins }, moedasPara = { ...para.coins };
       if (n.preco) { const total = n.preco.v * n.quantidade; if ((moedasPara[n.preco.u] ?? 0) < total) throw Error("Moedas insuficientes. Nada foi alterado."); moedasPara[n.preco.u] -= total; moedasDe[n.preco.u] = (moedasDe[n.preco.u] ?? 0) + total; }
       const restante = de.items.flatMap((i) => (i.id !== item.id ? [i] : i.quantity > n.quantidade ? [{ ...i, quantity: i.quantity - n.quantidade }] : []));
-      const igual = !item.objectId && para.items.find((i) => !i.objectId && i.itemId === item.itemId && i.baseItemId === item.baseItemId && i.customName === item.customName && i.imageId === item.imageId);
+      const igual = !item.objectId && para.items.find((i) => !i.objectId && i.itemId === item.itemId && i.baseItemId === item.baseItemId && i.customName === item.customName && i.imageId === item.imageId && JSON.stringify([(i as { proprio?: unknown }).proprio, i.description]) === JSON.stringify([(item as { proprio?: unknown }).proprio, item.description]));
       const recebido = igual ? para.items.map((i) => (i === igual ? { ...i, quantity: i.quantity + n.quantidade } : i)) : [...para.items, { ...item, id: crypto.randomUUID(), quantity: n.quantidade, equipped: false }];
       const gravar = (id: string, e: ReturnType<typeof ler>, items: typeof restante, coins: Record<string, number>) => {
         if (e.dep) store(key + ":depositos", depositosDemo().map((x) => (x.id === id ? { ...x, items, coins, prices: Object.fromEntries(Object.entries(x.prices).filter(([k]) => items.some((i) => i.id === k))), version: x.version + 1 } : x)));

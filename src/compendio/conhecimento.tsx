@@ -317,6 +317,7 @@ const RECUSAS_DE_COMERCIO: Record<string, string> = {
   local_indisponivel: "O local escolhido não está disponível.",
   conflito_de_encontro: "Os encontros mudaram em outra sessão. Nada foi retirado; recarregue e colete de novo.",
 };
+const SEM_ITEM_PROPRIO = "Itens personalizados ainda não podem passar por depósitos, comércio ou tesouros: falta uma atualização do banco. Nada foi alterado.";
 function conferirComercio(r: { error: unknown }): void {
   const m = (r.error as { message?: string } | null)?.message;
   if (r.error) throw Error(Object.entries(RECUSAS_DE_COMERCIO).find(([k]) => m?.includes(k))?.[1] ?? "Não foi possível gravar. Nada foi alterado.");
@@ -341,6 +342,14 @@ export function validarImagemConhecimento(file: File): void {
     throw Error("Use JPEG, PNG ou WebP de até 5 MiB.");
 }
 export function createCodexApi(client: SupabaseClient): CodexApi {
+  // Sem a 0052 o servidor descarta os dados próprios do item (categoria, peso, valor, imagem): a movimentação é recusada antes.
+  const temItemProprio = async () => { const r = await client.rpc("codex_custom_item_capability"); return !r.error && r.data === true; };
+  const protegerProprios = async (cid: string, origem: string, ids: string[]) => {
+    if (!ids.length || await temItemProprio()) return;
+    const r = await client.rpc("codex_holder", { p_campaign: cid, p_id: origem });
+    conferirComercio(r);
+    if ((r.data as { items?: { id: string; proprio?: unknown }[] } | null)?.items?.some(i => ids.includes(i.id) && i.proprio)) throw Error(SEM_ITEM_PROPRIO);
+  };
   // aviso entre aparelhos, sem dados: quem recebe só relê o que o próprio servidor lhe permite
   const canais = new Map<string, ReturnType<SupabaseClient["channel"]>>(), tema = (cid: string) => `conhecimento:${cid}`;
   const avisar = (cid: string) => { try { void (canais.get(cid) ?? client.channel(tema(cid))).send({ type: "broadcast", event: "mudou", payload: {} }); } catch { /* sem tempo real: vale a releitura periódica */ } };
@@ -425,7 +434,15 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
         conferirComercio(r);
         return r.data as string;
       },
-      ofertar: async (cid, c, linhas) => conferirComercio(await client.rpc("codex_comercio_ofertar", { p_campaign: cid, p_comercio: c.id, p_version: c.version, p_linhas: linhas })),
+      ofertar: async (cid, c, linhas) => {
+        const novas = linhas.filter(l => l.disponivel);
+        if (novas.length && !(await temItemProprio())) {
+          const r = await client.rpc("codex_comercio_inventarios", { p_campaign: cid, p_comercio: c.id });
+          conferirComercio(r);
+          if ((r.data as OrigemComercial[]).some(o => o.itens.some(i => novas.some(l => l.origem === o.id && l.exemplar === i.exemplar.id) && (i.exemplar as { proprio?: unknown }).proprio))) throw Error(SEM_ITEM_PROPRIO);
+        }
+        conferirComercio(await client.rpc("codex_comercio_ofertar", { p_campaign: cid, p_comercio: c.id, p_version: c.version, p_linhas: linhas }));
+      },
       vender: async (cid, c, destino, linhas, pagar, operacao) => conferirComercio(await client.rpc("codex_comercio_vender", {
         p_campaign: cid, p_comercio: c.id, p_version: c.version, p_destino: destino, p_linhas: linhas, p_pagar: pagar, p_operation: operacao,
       })),
@@ -439,6 +456,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     armazenamentos: async () => { const r = await client.rpc("codex_storage_capability"); return !r.error && r.data === true; },
     vincularDeposito: async (cid, id, noteId, locationId) => conferirComercio(await client.rpc("codex_storage_link", { p_campaign: cid, p_storage: id, p_note: noteId, p_location: locationId })),
     coletarDoDeposito: async (cid, id, alvo, quantidade, operacao, encontro) => {
+      await protegerProprios(cid, id, alvo.item ? [alvo.item] : []);
       const r = await client.rpc("codex_storage_loot_collect", { p_campaign: cid, p_storage: id, p_item: alvo.item ?? null, p_coin: alvo.moeda ?? null, p_quantity: quantidade, p_operation: operacao, p_encounter: encontro.id, p_encounter_version: encontro.versao, p_name: encontro.nome });
       conferirComercio(r);
       return r.data as { items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number };
@@ -452,7 +470,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     excluirDeposito: async (cid, id) => conferirComercio(await client.rpc("codex_storage_remove", { p_campaign: cid, p_storage: id })),
     guardador: async (cid, id) => { const r = await client.rpc("codex_holder", { p_campaign: cid, p_id: id }); conferirComercio(r); return r.data as Pick<InventarioDeNpc, "items" | "coins">; },
     movimentacao: async () => { const r = await client.rpc("codex_movement_capability"); return !r.error && r.data === true; },
-    negociarEmLote: async (cid, l, operacao) => conferirComercio(await client.rpc("codex_trade_batch", { p_campaign: cid, p_from: l.de, p_to: l.para, p_lines: l.linhas.map(x => ({ item: x.item, quantity: x.quantidade, price: x.preco })), p_pay: l.pagar, p_operation: operacao })),
+    negociarEmLote: async (cid, l, operacao) => { await protegerProprios(cid, l.de, l.linhas.map(x => x.item)); conferirComercio(await client.rpc("codex_trade_batch", { p_campaign: cid, p_from: l.de, p_to: l.para, p_lines: l.linhas.map(x => ({ item: x.item, quantity: x.quantidade, price: x.preco })), p_pay: l.pagar, p_operation: operacao })); },
     distribuirLote: async (cid, p) => {
       const r = await client.rpc("codex_loot_deliver_batch", { p_campaign: cid, p_encounter: p.encontroId, p_entries: p.entradas.map(e => ({ line: e.linhaId, target: e.destino, quantity: e.quantidade, mask: e.mask, operation: e.operacao })), p_encounter_version: p.versao });
       const recusa = RECUSAS_LOOT.find(([c]) => ((r.error as { message?: string } | null)?.message ?? "").includes(c))?.[1];
@@ -469,6 +487,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       return !r.error && r.data === true;
     },
     distribuirOrigens: async (cid, p) => {
+      for (const e of p.entradas) if (e.origemPersistente?.item) await protegerProprios(cid, e.origemPersistente.id, [e.origemPersistente.item]);
       const r = await client.rpc("codex_encounter_distribute", {
         p_campaign: cid, p_encounter: p.encontroId, p_version: p.versao, p_batch: p.operacao,
         p_entries: p.entradas.map(e => ({
@@ -482,11 +501,12 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       return r.data as { encounterVersion: number };
     },
     coletarLoteDoDeposito: async (cid, id, entradas, encontro) => {
+      await protegerProprios(cid, id, entradas.flatMap(e => (e.item ? [e.item] : [])));
       const r = await client.rpc("codex_storage_loot_collect_batch", { p_campaign: cid, p_storage: id, p_entries: entradas.map(e => ({ item: e.item ?? null, coin: e.moeda ?? null, quantity: e.quantidade, operation: e.operacao, name: e.nome })), p_encounter: encontro.id, p_encounter_version: encontro.versao });
       conferirComercio(r);
       return r.data as { items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number };
     },
-    negociar: async (cid, n, operacao) => conferirComercio(await client.rpc("codex_trade", { p_campaign: cid, p_from: n.de, p_to: n.para, p_item: n.item, p_quantity: n.quantidade, p_price: n.preco, p_operation: operacao })),
+    negociar: async (cid, n, operacao) => { await protegerProprios(cid, n.de, [n.item]); conferirComercio(await client.rpc("codex_trade", { p_campaign: cid, p_from: n.de, p_to: n.para, p_item: n.item, p_quantity: n.quantidade, p_price: n.preco, p_operation: operacao })); },
     inventarioNpc: async () => { const r = await client.rpc("codex_npc_inventory_capability"); return !r.error && r.data === true; },
     lerInventarioNpc: async (cid, noteId) => {
       const r = await client.from("codex_npc_inventory").select("items, coins, version").eq("campaign_id", cid).eq("note_id", noteId).maybeSingle();
