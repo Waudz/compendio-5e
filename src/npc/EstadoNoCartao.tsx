@@ -11,5 +11,5 @@ export function EstadoNoCartao({ vital, maximo, vitalidade }: { vital?: LinhaVit
   const pvMax = maximo ? pvMaximoComExaustao(maximo, exaustao) : 0;
   const texto = [vital && vital.pv === 0 && vitalidade !== "morto" ? "caído" : null, exaustao ? `Exaustão ${exaustao}` : null, ...(vital?.condicoes ?? [])].filter(Boolean).join(" · ");
   return <span className="cd-estado" title={texto || undefined}>{vital && pvMax > 0 && <BarraDeVida atual={Math.min(pvMax, vital.pv)} maximo={pvMax} temporarios={vital.temp} morto={exaustao >= 6 || vitalidade === "morto"}/>}
-    <span className="cd-estado-texto">{vitalidade !== "vivo" && <RotuloVital estado={vitalidade}/>}{vitalidade !== "vivo" && texto ? " · " : ""}{texto || (vitalidade === "vivo" ? " " : "")}</span></span>;
+    <span className="cd-estado-texto">{vitalidade === "desconhecido" && <RotuloVital estado={vitalidade}/>}{vitalidade === "desconhecido" && texto ? " · " : ""}{texto || (vitalidade === "desconhecido" ? "" : " ")}</span></span>;
 }

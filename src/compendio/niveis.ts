@@ -2,6 +2,7 @@
  *  lista, aplicada no servidor; o nome do nível nunca chega a ele. */
 import { gruposDeChaves } from './chaves';
 import type { CodexCategoria, Conhecimento } from './conhecimento';
+import { ehRegistroDeDocumento } from './tiposDescoberta';
 
 export type Nivel = 'desconhecido' | 'relatado' | 'reconhecido' | 'estudado' | 'especializado' | 'conhecido' | 'aprofundado' | 'localizado' | 'visitado' | 'explorado' | 'identificado' | 'descoberta';
 /** Rótulos gravados antes da 0050; o banco sem ela só aceita estes. */
@@ -64,7 +65,9 @@ export function tituloAutorizado(e: Pick<Conhecimento, 'category' | 'title' | 'f
   return NEUTROS[e.category];
 }
 
-/** O que o mestre vê no cartão de um NPC: se os jogadores o enxergam. Sem registro no Compêndio, não enxergam. */
-export const seloDoNpc = (e?: Parameters<typeof nivelDe>[0]) => e?.visible
-  ? { visivel: true, texto: `Jogadores: ${rotuloDoNivel(nivelDe(e), 'npc')}` }
-  : { visivel: false, texto: 'Oculto dos jogadores' };
+/** O que o mestre vê no olho de um registro (cartão e página). Documento: liberado ou não. Demais: o nível de conhecimento.
+ *  Sem registro no Compêndio, os jogadores não veem nada. */
+export function seloDoRegistro(e: (Parameters<typeof nivelDe>[0] & Parameters<typeof ehRegistroDeDocumento>[0]) | undefined, categoria: string): { visivel: boolean; texto: string } | undefined {
+  if (e && ehRegistroDeDocumento(e)) return { visivel: e.visible, texto: e.visible ? 'Liberado' : 'Não liberado' };
+  return e?.visible ? { visivel: true, texto: `Jogadores: ${rotuloDoNivel(nivelDe(e), categoria as CodexCategoria)}` } : { visivel: false, texto: 'Oculto dos jogadores' };
+}

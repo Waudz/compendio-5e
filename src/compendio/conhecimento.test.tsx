@@ -142,7 +142,7 @@ describe("Compêndio unificado", () => {
     await mount("jogador", api([row()]));
     fireEvent.click(portal("Bestiário"));
     const button = await screen.findByRole("button", {
-      name: /^Criatura revelada /,
+      name: /^Criatura revelada/,
     });
     fireEvent.click(button);
     expect(screen.queryByText("SEGREDO")).toBeNull();
@@ -153,7 +153,7 @@ describe("Compêndio unificado", () => {
       target: { value: "goblin" },
     });
     expect(
-      screen.queryByRole("button", { name: /^Criatura revelada / }),
+      screen.queryByRole("button", { name: /^Criatura revelada/ }),
     ).toBeNull();
   });
   it("o catálogo oficial de itens fica inteiro à disposição do jogador, mágicos inclusive (04/12/2026)", async () => {
@@ -316,12 +316,11 @@ describe("Compêndio unificado", () => {
     fireEvent.click(within(await within(ficha).findByRole("navigation", { name: "Seções da ficha" })).getByRole("button", { name: "Identidade" }));
     const aba = within(await within(ficha).findByRole("region", { name: "Identidade" }));
     expect(aba.getByText(/Sem descrição narrativa/)).toBeTruthy();
-    expect(aba.getByText("Conhecimento dos jogadores: Desconhecido")).toBeTruthy();
     expect((await aba.findByRole("region", { name: "Ambientes" })).textContent).toMatch(/Deserto/);
     expect(aba.queryByText(/SRD/)).toBeNull();
     expect(await codex.list("ca")).toEqual([]);
     // gerenciar cria o registro secreto: nada é revelado até salvar
-    fireEvent.click(aba.getByRole("button", { name: "Gerenciar conhecimento" }));
+    fireEvent.click(within(ficha).getByRole("button", { name: "Gerenciar conhecimento" }));   // o olho do cabeçalho
     await screen.findByRole("dialog", { name: "Gerenciar conhecimento" });
     expect((janela().getByRole("radio", { name: "Desconhecido" }) as HTMLInputElement).checked).toBe(true);
     expect(await codexDemo(false, "ca").list("ca")).toEqual([]);

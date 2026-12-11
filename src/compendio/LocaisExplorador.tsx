@@ -14,6 +14,7 @@ import { ehCelular } from "../ui/celular";
 import type { TabSpec } from "../workspace";
 import { useAcoesDoRegistro } from "./acoesDoRegistro";
 import { CartoesCategoria } from "./ComponentesCategoria";
+import { BotaoDeVisibilidade } from "./BotaoDeVisibilidade";
 import { EVENTO_CODEX, useCodexApi, type CodexLink } from "./conhecimento";
 import { registroSpec } from "./navegacao";
 import { useLinhasCampanha, type LinhaCompendio } from "./consulta";
@@ -174,7 +175,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSel
     <div className="ficha ficha-jogo local-ficha"><section className="ficha-cabecalho" aria-label="Resumo do local">
       <CabecalhoFicha nome={local.title} linhas={local.entry?.fields?.type ? <p className="ficha-linha-origem">{local.entry.fields.type}</p> : null}
         retrato={<span className="ficha-retrato">{local.entry?.imagePath ? <ImagemRegistro entry={local.entry} tamanho={104} ampliar/> : <RetratoQuadrado icone={MapPin} tamanho={104}/>}</span>}
-        acoes={mestre && local.entry ? <button type="button" className="ficha-botao" onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button> : undefined}/>
+        acoes={mestre && local.entry ? <><BotaoDeVisibilidade entry={local.entry}/><button type="button" className="ficha-botao" onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button></> : undefined}/>
     </section></div>
     <div className="ficha-subnav abas-padrao" role="tablist" aria-label={`Seções de ${local.title}`}>
       {visiveis.map(([id, rotulo]) => <button key={id} type="button" role="tab" aria-selected={ativa === id} className={ativa === id ? "active" : undefined} onClick={() => onAba(id)}>{rotulo}</button>)}

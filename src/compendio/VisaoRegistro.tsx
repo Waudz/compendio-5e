@@ -16,7 +16,7 @@ import { iconeDoLocal, CAMPOS, type Campo } from './campos';
 import { useCapaPadrao } from './imagensDaCampanha';
 import { DescobertasRelacionadas, citaRegistro, ehDescobertaDoVinculo } from './descobertasRelacionadas';
 import { identidadeSpec, registroSpec } from './navegacao';
-import { rotuloDoTipo, ehDocumento, ehPapel, rotuloDoPapel, tipoDaDescoberta, type Papel } from './tiposDescoberta';
+import { rotuloDoTipo, ehDocumento, ehPapel, rotuloDoPapel, tipoDaDescoberta, type Papel, ehRegistroDeDocumento } from './tiposDescoberta';
 import { objetoDe, temPosse } from './PosseDaDescoberta';
 import { TextoDoDocumento } from '../documentos/Leitor';
 import { useCodexApi, useConhecimento, type CodexLink, type Conhecimento } from './conhecimento';
@@ -190,11 +190,13 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   // só o mestre: registro não publicado esconde tudo; publicado, cada chave não liberada é marcada
   const oculta = (k: string) => !!privado && (!entry.visible || !estaRevelada(entry.revealed ?? [], k));
   const indicador = (escondido: boolean) => <span className="cd-eye" role="img" aria-label={escondido?'Oculto dos jogadores':'Visível aos jogadores'} title={escondido?'Oculto dos jogadores':'Visível aos jogadores'}>{escondido?<EyeOff size={14}/>:<Eye size={14}/>}</span>;
-  const marca = (k: string) => privado && entry.category==='npc' ? indicador(oculta(k)) : oculta(k) ? <Oculto/> : null;
+  // indicador discreto por campo; documento tem uma decisão só (liberado ou não), no olho do cabeçalho
+  const porCampo = !!privado && !ehRegistroDeDocumento(entry);
+  const marca = (k: string) => porCampo ? indicador(oculta(k)) : oculta(k) ? <Oculto/> : null;
   const fatosMarcados = fatos.map(f => {
     const vaga = vagas.find(v => v.campo === f.k);
     const escondido = vaga ? !!privado && (!entry.visible || vaga.links.every(l => l.revealed === false)) : f.rotulo === 'Naturalidade' && !valor(f.k) ? false : oculta(f.k);
-    if(privado && entry.category==='npc') return {...f, valor:<>{f.valor} {indicador(escondido)}</>};
+    if(porCampo) return {...f, valor:<>{f.valor} {indicador(escondido)}</>};
     return escondido ? { ...f, valor: <>{f.valor} <Oculto/></> } : f;
   });
   return <Carta trilha={trilha ?? nomesRegistro[entry.category]} topo={topo} acoes={acoes} nome={visto.nome}

@@ -763,3 +763,8 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - **PV, condições, classe/nível e "Sem ficha" saíram do cartão de NPC** (continuam na ficha, na Iniciativa e no filtro "Ficha"). Aventureiros não mudaram.
 - Clique em registro relacionado (vínculos, citações, descobertas, magia na ficha de criatura, regra relacionada) usa a mesma navegação do botão "Abrir como página": troca a página da aba, com histórico. Botão do meio e menu de contexto abrem em outra aba/grupo. Dentro de uma janela de consulta (combate, notificações) continua na janela.
 - Corrigidos junto: página do NPC sem o botão "Gerenciar conhecimento" (desde `3f53c1f`); Voltar no celular que fechava o registro e caía na lista; página de registro que podia abrir na lista em vez do registro do título.
+
+## Cartão padrão do Compêndio (11/12/2026, pedido do William)
+- NPCs, Organizações, Locais, Bestiário e Documentos usam o mesmo cartão (`CartoesCategoria`): nome e dado complementar sobre a imagem, ícone da categoria sem imagem, olho/olho riscado no canto superior esquerdo (só mestre), reticências no direito. Selos textuais de conhecimento e liberação saíram.
+- Personagem morto: caveira vermelha discreta ao lado do olho (tooltip "Morto"), sem texto; vivo e morto têm o mesmo desenho. Na página o estado continua por extenso.
+- Nas páginas, o olho ao lado do Editar (`BotaoDeVisibilidade`) abre "Gerenciar conhecimento"; em Documentos libera/retira a liberação; em item mágico do catálogo alterna Conhecido/Desconhecido. Campos têm olho discreto (documentos não, a decisão é do documento inteiro).

@@ -671,7 +671,7 @@ describe("página Personagens", () => {
     fireEvent.click(within(await screen.findByRole("dialog", { name: "Confirmar morte" })).getByRole("button", { name: "Confirmar morte" }));
     await waitFor(async () => expect((await vida())!.estado).toBe("morto"));
     await abrirPersonagens();
-    await waitFor(async () => expect((await linha("Garra")).textContent).toMatch(/Morto/));
+    await waitFor(async () => expect(within(await linha("Garra")).getByRole("img", { name: "Morto" })).toBeTruthy());
     fireEvent.click(menu().getByRole("button", { name: "Iniciativa" }));
     { const b = await screen.findByRole("button", { name: "Adicionar combatentes" }).catch(() => null); if (b) fireEvent.click(b); }
     fireEvent.change(await screen.findByLabelText("Buscar combatentes"), { target: { value: "Garra" } });

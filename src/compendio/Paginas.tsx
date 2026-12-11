@@ -16,7 +16,8 @@ import {CriaturaConhecida} from './CriaturaConhecida';
 import {PaginaNpc} from '../npc/PaginaNpc';
 import {ControleVital} from '../npc/ControleVital';
 import {temFicha,useBancoDeNpcs} from '../npc/estado';
-import {FilePlus2,Backpack,Eye,EyeOff} from 'lucide-react';
+import {FilePlus2,Backpack} from 'lucide-react';
+import {BotaoDeVisibilidade} from './BotaoDeVisibilidade';
 import {useCiclo} from '../CicloPersonagens';
 import {useJogadoresCampanha} from "../jogadoresCampanha";
 import {useContext,useEffect,useMemo,useRef,useState,lazy,Suspense} from 'react';
@@ -37,11 +38,10 @@ import {EditorConhecimento,RegistrarDescoberta} from './RegistrosCampanha';
 import {ComercioEInventarioDoLocal} from '../npc/ComerciosPorOferta';
 import {VisaoRegistro} from './VisaoRegistro';
 import {JanelaDeConhecimento} from './GerenciarConhecimento';
-import {nivelDe,rotuloDoNivel} from './niveis';
 import {JanelaDePosse,temPosse} from './PosseDaDescoberta';
 import {VinculosDoDiario} from './VinculosDoDiario';
 import {ehRegistroDeDocumento} from './tiposDescoberta';
-import {acaoDeLiberacao,EstadoDaLiberacao} from '../documentos/Liberacao';
+import {acaoDeLiberacao} from '../documentos/Liberacao';
 import {DescobertasRelacionadas,ehDescobertaDoVinculo} from './descobertasRelacionadas';
 import {useVisibilidadeDeItens} from './dadosDaCampanha';
 import {ListaVinculos,NovoVinculoBotao,useVinculos,type ControlesVinculo} from './Vinculos';
@@ -127,7 +127,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  ];
  const trilhaMestre=entry.category==='item'?nomesCategoria.item:`${nomesCategoria[entry.category]} / ${nomesRegistro[entry.category]}`;
  const botoes=master&&!cabecalhoDaFicha?<>
-  {entry.category==='npc'&&<button type="button" className="ficha-botao" aria-label="Gerenciar conhecimento" title="Gerenciar conhecimento" onClick={()=>setGerenciando(true)}>{entry.visible?<Eye size={16}/>:<EyeOff size={16}/>}</button>}
+  <BotaoDeVisibilidade entry={entry} aoAbrir={()=>setGerenciando(true)}/>
   {!doc&&<button type="button" className="ficha-botao" aria-label={entry.category==='npc'?'Editar identidade':'Editar registro'} onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> {embutida&&entry.category==='npc'?'Editar identidade':'Editar'}</button>}
   {ficha&&<button type="button" className="btn-primary" onClick={()=>onOpenContent(ficha)}><ClipboardList size={14} aria-hidden="true"/> Ver ficha</button>}
   <MenuDeAcoes rotulo="Mais ações do registro" acoes={menu}/>
@@ -143,7 +143,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  {edit&&<EditorConhecimento entry={entry} category={entry.category} onDone={()=>{setEdit(false);vinculos.reload();data.refresh();}}/>}</>;
  const conteudo=<>
  {(error||acoes.error||vinculos.error)&&<Aviso erro t={error||acoes.error||vinculos.error!}/>}
- <VisaoRegistro estado={master&&(doc?<EstadoDaLiberacao liberado={entry.visible} acao={acaoDeLiberacao(data.api,active!.campaign.id,entry,m=>{if(m)window.alert(m);})[0]}/>:entry.category==='npc'&&!cabecalhoDaFicha?null:<p className="cd-nivel"><span>Conhecimento dos jogadores: {rotuloDoNivel(nivelDe(entry),entry.category)}</span><button type="button" className="btn-link" onClick={()=>setGerenciando(true)}>Gerenciar conhecimento</button></p>)} entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{master&&!previa&&entry.category==='location'&&<ComercioEInventarioDoLocal key={entry.id} registro={entry.id} nome={entry.title} tipo={entry.fields?.type}/>}{complemento}</>}/>
+ <VisaoRegistro entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{master&&!previa&&entry.category==='location'&&<ComercioEInventarioDoLocal key={entry.id} registro={entry.id} nome={entry.title} tipo={entry.fields?.type}/>}{complemento}</>}/>
  {dialogos}
 </>;
  const janelaFicha=fichando&&<FichaDoNpc entry={entry} onFechar={()=>setFichando(false)} onOpenContent={onOpenContent}/>;
@@ -156,9 +156,9 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
    identidade={temTexto?<div className="ficha-embutida">{conteudo}</div>:undefined}/></div>);
  }
  const visto=apresentarNome(entry.title,entry.fields?.nickname,entry.fields?.nameDisplay);
- const cabecalhoNpc=<CabecalhoFicha nome={visto.nome} onEditarRetrato={master?()=>setEdit(true):undefined} retrato={<span className="ficha-retrato"><ImagemRegistro entry={entry} tamanho={144} ampliar/></span>} linhas={<>{visto.alcunha&&<p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}{entry.fields?.occupation&&<p className="ficha-linha-origem">{entry.fields.occupation}</p>}</>} acoes={master?<><button type="button" className="ficha-botao" aria-label="Gerenciar conhecimento" title="Gerenciar conhecimento" onClick={()=>setGerenciando(true)}>{entry.visible?<Eye size={16}/>:<EyeOff size={16}/>}</button><button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> Editar</button><MenuDeAcoes rotulo="Mais ações do NPC" acoes={menu}/></>:undefined}/>;
+ const cabecalhoNpc=<CabecalhoFicha nome={visto.nome} onEditarRetrato={master?()=>setEdit(true):undefined} retrato={<span className="ficha-retrato"><ImagemRegistro entry={entry} tamanho={144} ampliar/></span>} linhas={<>{visto.alcunha&&<p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}{entry.fields?.occupation&&<p className="ficha-linha-origem">{entry.fields.occupation}</p>}</>} acoes={master?<><BotaoDeVisibilidade entry={entry} aoAbrir={()=>setGerenciando(true)}/><button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> Editar</button><MenuDeAcoes rotulo="Mais ações do NPC" acoes={menu}/></>:undefined}/>;
  if(npcDireto&&master&&!previa){const temFichaNpc=!!(entry.characterSheet||entry.combatDefinitionId),Ficha=entry.characterSheet?FichaDePersonagem:FichaDeCriaturaDoNpc;
-  return naJanela(<><PaginaNpc entry={entry} identidade={<CartaEmbutidaContext.Provider value={null}>{conteudo}</CartaEmbutidaContext.Provider>} cabecalho={cabecalhoNpc} onOpenContent={onOpenContent} acoesRegistro={{editar:()=>setEdit(true),menu:[...(doc?[]:[{rotulo:'Editar identidade',icone:Pencil,acao:()=>setEdit(true)}]),...menu]}} dialogos={dialogos}
+  return naJanela(<><PaginaNpc entry={entry} identidade={<CartaEmbutidaContext.Provider value={null}>{conteudo}</CartaEmbutidaContext.Provider>} cabecalho={cabecalhoNpc} onOpenContent={onOpenContent} acoesRegistro={{olho:<BotaoDeVisibilidade entry={entry}/>,editar:()=>setEdit(true),menu:[...(doc?[]:[{rotulo:'Editar identidade',icone:Pencil,acao:()=>setEdit(true)}]),...menu]}} dialogos={dialogos}
    ficha={temFichaNpc?<Suspense fallback={<Carregando texto="Carregando ficha…"/>}><Ficha id={entry.id} onOpenContent={onOpenContent}/></Suspense>:null}/>{janelaFicha}</>);}
  return <>{paginaIdentidade}{janelaFicha}</>;
 }

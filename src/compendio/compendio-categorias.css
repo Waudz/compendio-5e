@@ -335,32 +335,40 @@
 /* Personagens: mesma composição com ou sem retrato; conhecimento discreto. */
 .cd-cards.uniforme.lista { grid-auto-rows:auto; }
 .cd-cards.uniforme.lista .cd-card-main { min-height:64px; padding:8px 44px 8px 10px; }
-.cd-cards.uniforme.lista > li:has(.cd-npc-visibilidade) .cd-card-main { padding-left:34px; }
+/* a margem vale para a lista inteira: uma linha com marca não desalinha das outras */
+.cd-cards.uniforme.lista:has(.cd-marcas) > li .cd-card-main { padding-left:34px; }
 .cd-cards.uniforme.lista .cd-card-main .retrato-q { flex-shrink:0; }
-.cd-npc-visibilidade { position:absolute; left:10px; top:10px; z-index:2; color:var(--text-2); display:flex; pointer-events:none; }
-.cd-cards.lista .cd-npc-visibilidade { top:50%; transform:translateY(-50%); }
+.cd-marcas { position:absolute; left:10px; top:10px; z-index:2; color:var(--text-2); display:flex; gap:4px; }
+.cd-marcas > span { display:flex; align-items:center; justify-content:center; }
+.cd-morto { color:#c26a6a; }
+.cd-cards.lista .cd-marcas { flex-direction:column; top:50%; transform:translateY(-50%); }
 .cd-cards.uniforme.grade li .cd-card-main:has(.retrato-q-vazio) > span:last-child { background:linear-gradient(transparent,rgba(0,0,0,.88)); border:0; color:#fff; padding:30px 12px 12px; justify-content:start; }
 .cd-cards.uniforme.grade li .cd-card-main:has(.retrato-q-vazio) :is(.nome-alcunha-apelido,.cd-card-legenda) { color:#ddd; }
 .cd-cards.uniforme.grade li .cd-card-main .retrato-q-vazio { padding:0 0 25%; }
 .cd-cards.uniforme.grade li .cd-card-main .retrato-q-vazio svg { width:45%; height:45%; max-width:100%; }
-.cd-cards.grade .cd-npc-visibilidade { color:#fff; filter:drop-shadow(0 1px 3px #000); }
+.cd-cards.grade .cd-marcas { color:#fff; filter:drop-shadow(0 1px 3px #000); }
+.cd-cards.grade .cd-morto { color:#e89393; }
 
-/* NPCs: identidade sobre o retrato, nada abaixo da imagem; só o mestre tem o olho. */
-.cd-npc-dados { color:var(--text-2); }
-.cd-npc-condicao .rotulo-vital { display:inline-flex; align-items:center; gap:4px; font-size:12px; }
-.cd-cards.grade > li.cd-npc { position:relative; justify-content:flex-start; }
-.cd-cards.grade > li.cd-npc .cd-card-main > span:last-child,
-.cd-cards.enxuto.grade > li.cd-npc .cd-card-main > span:last-child { display:flex; flex-direction:column; align-items:flex-start; min-height:0; height:auto; padding:34px 10px 10px; gap:1px; background:linear-gradient(transparent,rgba(0,0,0,.55) 34px,rgba(0,0,0,.84)); color:#fff; border:0; }
-.cd-cards.grade > li.cd-npc .cd-card-main .nome-alcunha { display:block; max-width:100%; text-align:left; }
-.cd-cards.grade > li.cd-npc .cd-card-main .nome-alcunha strong,
-.cd-cards.enxuto.grade > li.cd-npc .cd-card-main .nome-alcunha strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; white-space:normal; text-overflow:ellipsis; line-height:19px; overflow-wrap:break-word; }
-.cd-cards.grade > li.cd-npc .cd-card-main small.cd-npc-dados { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; color:#e6e6e6; font-size:12px; line-height:16px; text-align:left; }
-.cd-cards.grade > li.cd-npc .cd-npc-condicao { order:-1; margin-bottom:3px; padding:1px 7px; border-radius:999px; background:rgba(0,0,0,.6); color:#f3c9c9; }
-.cd-cards.grade > li.cd-npc footer,
-.cd-cards.enxuto.grade > li.cd-npc footer { position:absolute; top:4px; right:4px; z-index:2; min-height:0; margin:0; padding:0; }
-.cd-cards.grade > li.cd-npc footer > small { display:none !important; }
-.cd-cards.grade > li.cd-npc footer .cd-card-fim button { background:rgba(0,0,0,.5); color:#fff; border-radius:8px; }
-.cd-cards.grade > li.cd-npc .cd-npc-visibilidade { left:8px; top:8px; width:28px; height:28px; align-items:center; justify-content:center; border-radius:8px; background:rgba(0,0,0,.5); filter:none; }
-.cd-cards.lista > li.cd-npc .cd-npc-condicao { color:var(--text-2); }
-.cd-cards.enxuto.lista > li.cd-npc .cd-card-main .nome-alcunha strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; white-space:normal; overflow-wrap:break-word; }
-.cd-cards.enxuto.lista > li.cd-npc .cd-card-main small.cd-npc-dados { -webkit-line-clamp:2; }
+/* Cartão narrativo (NPCs, organizações, locais, criaturas, documentos): identidade sobre a imagem, nada abaixo da imagem; só o mestre tem o olho. */
+.cd-dados { color:var(--text-2); }
+.cd-condicao .rotulo-vital { display:inline-flex; align-items:center; gap:4px; font-size:12px; }
+.cd-cards.grade > li.cd-visual { position:relative; justify-content:flex-start; }
+.cd-cards.grade > li.cd-visual .cd-card-main > span:last-child,
+.cd-cards.enxuto.grade > li.cd-visual .cd-card-main > span:last-child { display:flex; flex-direction:column; align-items:flex-start; min-height:0; height:auto; padding:34px 10px 10px; gap:1px; background:linear-gradient(transparent,rgba(0,0,0,.55) 34px,rgba(0,0,0,.84)); color:#fff; border:0; }
+.cd-cards.grade > li.cd-visual .cd-card-main .nome-alcunha { display:block; max-width:100%; text-align:left; }
+.cd-cards.grade > li.cd-visual .cd-card-main .nome-alcunha strong,
+.cd-cards.enxuto.grade > li.cd-visual .cd-card-main .nome-alcunha strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; white-space:normal; text-overflow:ellipsis; line-height:19px; overflow-wrap:break-word; }
+.cd-cards.grade > li.cd-visual .cd-card-main small.cd-dados { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; color:#e6e6e6; font-size:12px; line-height:16px; text-align:left; }
+.cd-cards.grade > li.cd-visual .cd-condicao { order:-1; margin-bottom:3px; padding:1px 7px; border-radius:999px; background:rgba(0,0,0,.6); color:#f3c9c9; }
+.cd-cards.grade > li.cd-visual footer,
+.cd-cards.enxuto.grade > li.cd-visual footer { position:absolute; top:4px; right:4px; z-index:2; min-height:0; margin:0; padding:0; }
+.cd-cards.grade > li.cd-visual footer > small { display:none !important; }
+.cd-cards.grade > li.cd-visual footer .cd-card-fim button { background:rgba(0,0,0,.5); color:#fff; border-radius:8px; }
+.cd-cards.grade > li .cd-marcas { left:8px; top:8px; filter:none; }
+.cd-cards.grade > li .cd-marcas > span { width:28px; height:28px; border-radius:8px; background:rgba(0,0,0,.5); }
+.cd-cards.lista > li.cd-visual .cd-condicao { color:var(--text-2); }
+.cd-cards.enxuto.lista > li.cd-visual .cd-card-main .nome-alcunha strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; white-space:normal; overflow-wrap:break-word; }
+.cd-cards.enxuto.lista > li.cd-visual .cd-card-main small.cd-dados { -webkit-line-clamp:2; }
+/* seleção em lote: a caixa fica no canto, o olho desce */
+.cd-cards.grade > li.cd-marcavel .cd-marcas { top:42px; }
+.cd-cards.lista > li.cd-marcavel .cd-marcas { left:44px; }

@@ -19,6 +19,8 @@ import { registrarTitulo } from "./registrosStore";
 import { VoltarCompendio, RegistroCompendioPagina } from "./compendio/Paginas";
 import { ehMagico, useVisibilidadeDeItens } from "./compendio/dadosDaCampanha";
 import { ConhecimentoDoItem } from "./compendio/RegistrarComoDescoberta";
+import { BotaoDeVisibilidade } from "./compendio/BotaoDeVisibilidade";
+import { EyeOff } from "lucide-react";
 import { iconeDeItem } from "./ui/iconesDeEntidade";
 import { RegistrarDescoberta } from "./compendio/RegistrosCampanha";
 import { Carta } from "./compendio/Carta";
@@ -326,8 +328,7 @@ export function ItemPagina({
     <div className="content cd-page item-pagina" data-raridade={raridadeVisivel({ itemId: id })}><VoltarCompendio onOpenContent={onOpenContent}/>
       <Carta trilha="Item" nome={item.nome} linha={item.en} rotulo={`Detalhes de ${item.nome}`}
         imagem={imagemDoItem(id) ? <RetratoQuadrado src={imagemDoItem(id)} icone={iconeDeItem(item.nome, item.categoria)} tipo="avulso" tamanho={112} ampliar={item.nome}/> : <ImagemDoExemplar itemId={id} nome={item.nome}/>}
-        acoes={active?.role === "mestre" && !previa ? <><RegistrarDescoberta category="item" id={id} onOpenContent={onOpenContent}/><EntregarItem definitionId={id} nome={item.nome}/>{efetiva && <AcoesDefinicao definicao={efetiva} onOpenContent={onOpenContent} noCabecalho/>}</> : undefined}>
-        {visibilidade.banco && visibilidade.mestre && ehMagico(item) && <ConhecimentoDoItem id={id} conhecido={visibilidade.conhecido(id)} onMudou={visibilidade.reler}/>}
+        acoes={active?.role === "mestre" && !previa ? <>{visibilidade.banco && visibilidade.mestre && ehMagico(item) && <ConhecimentoDoItem id={id} conhecido={visibilidade.conhecido(id)} onMudou={visibilidade.reler}/>}<RegistrarDescoberta category="item" id={id} onOpenContent={onOpenContent}/><EntregarItem definitionId={id} nome={item.nome}/>{efetiva && <AcoesDefinicao definicao={efetiva} onOpenContent={onOpenContent} noCabecalho/>}</> : undefined}>
         {efetiva?.campanha && <p className="muted">Personalizado nesta campanha.</p>}
         <DetalheItem item={item} descricao={efetiva?.descricao} personalizado={!!efetiva?.campanha} onOpenContent={onOpenContent} mostrarImagem={false}/>
       </Carta>
@@ -390,8 +391,11 @@ function FichaDoCatalogo({efetiva,registro,ficha,onOpenContent}:{efetiva:Definic
  const catalogo=useAcoesDefinicao(efetiva,onOpenContent),daCampanha=useAcoesDoRegistro(onOpenContent);
  const doRegistro=daCampanha.acoesDe({titulo:registro?.title??efetiva.nome,criatura:efetiva.id,entry:registro});
  const editarRegistro=doRegistro.find(a=>a.rotulo==='Editar')?.acao;
+ // sem registro ainda, o olho cria um ao abrir o conhecimento (é a mesma ação do menu)
+ const gerenciar=doRegistro.find(a=>a.rotulo==='Gerenciar conhecimento')?.acao;
+ const olho=registro?<BotaoDeVisibilidade entry={registro}/>:gerenciar?<button type="button" className="ficha-botao" aria-label="Gerenciar conhecimento" title="Oculto dos jogadores. Gerenciar conhecimento" onClick={gerenciar}><EyeOff size={16} aria-hidden="true"/></button>:undefined;
  const menu=[...doRegistro.filter(a=>a.rotulo!=='Editar'),...catalogo.acoes.filter(a=>a.rotulo!=='Editar nesta campanha')];
- return <><AcoesDoRegistroContext.Provider value={{editar:catalogo.disponivel?()=>setSecao('identidade'):editarRegistro,menu,rotulo:'Mais ações da criatura'}}>
+ return <><AcoesDoRegistroContext.Provider value={{editar:catalogo.disponivel?()=>setSecao('identidade'):editarRegistro,menu,rotulo:'Mais ações da criatura',olho}}>
    <FichaMonstro {...ficha} nota={catalogo.personalizado} onEditarFicha={catalogo.disponivel?aba=>setSecao(aba==='habilidades'||aba==='magias'?'habilidades':'estatisticas'):undefined}/>
   </AcoesDoRegistroContext.Provider>
   {daCampanha.falha&&<p role="alert" className="notice err">{daCampanha.falha}</p>}
