@@ -412,7 +412,9 @@ export function EditorConhecimento({
       </label>
     );
   };
-  const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado && !(f.autoria && novaForma) && (!f.sePreenchido || !!entry?.fields?.[f.id]) && (!f.banco0026 || comRumor || !!entry?.fields?.[f.id]));
+  const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado && !(f.autoria && novaForma) && (!f.sePreenchido || !!entry?.fields?.[f.id] || (documento && f.id === 'context')) && (!f.banco0026 || comRumor || !!entry?.fields?.[f.id]))
+    // no documento, este campo descreve o objeto em si; o texto escrito nele é o Conteúdo
+    .map((f) => documento && f.id === 'context' ? { ...f, label: 'Descrição', ajuda: 'Como o documento é: aparência, estado, onde estava. Não é o texto dele.' } : f);
   const remover = async () => {
     if (!entry || !api || !active || !(await confirmarApp("Remover este registro do Compêndio?", { titulo: "Remover registro", acao: "Remover", perigo: true }))) return;
     setBusy(true);
@@ -437,7 +439,7 @@ export function EditorConhecimento({
       <div className="cd-editor-imagem">
         <SeletorRetrato rotulo={category==="organization"?"Símbolo":category==="npc"||category==="monster"?"Retrato":"Imagem"} icone={category==="location"?MapPin:category==="organization"?Flag:category==="npc"?UserRound:ImageIcon}
           rotuloDoArquivo="Escolher imagem privada (JPEG, PNG, WebP; até 5 MiB)" accept="image/jpeg,image/png,image/webp" desabilitado={busy}
-          temImagem={!!preview&&!removeImage}
+          temImagem={!!preview&&!removeImage} mostrarPrevia
           imagem={preview&&!removeImage?<RetratoQuadrado src={juntar(preview,framing)} tamanho={160}/>:capa?<RetratoQuadrado src={capa} tamanho={160}/>:herdado?<RetratoQuadrado src={herdado} tipo="monstro" tamanho={160}/>:undefined}
           onArquivo={(f)=>{setFile(f);setRemoveImage(false);setFraming(ENQUADRAMENTO_PADRAO);}}
           onEnquadrar={preview&&!removeImage?()=>setCrop(true):undefined}
@@ -470,11 +472,12 @@ export function EditorConhecimento({
         {destino && !ehObjetoMagico(tipo) && <p className="muted">Entra no inventário como objeto. Entregar a um personagem de jogador libera o documento.</p>}
         {destino && semNome && ehObjetoMagico(tipo) && <label>Nome aparente<input value={aparente} maxLength={120} placeholder={nomeAparentePadrao(title)} onChange={(e) => setAparente(e.target.value)}/></label>}
       </fieldset>}
+      {documento && campos.filter((f) => f.id === "context").map(campo)}
       {documento ? <div className="campo-editor"><span className="campo-rotulo">Conteúdo</span>
         <EditorLazy inicial={blocos} rotulo="Conteúdo" citaveis={citaveis} onChange={(b) => { setBlocos(b); setEditouBlocos(true); }}/>
         </div> : <>
       <CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={setText} citaveis={citaveis} /></>}
-      <div className="cd-editor-longos">{campos.filter((f) => f.long).map(campo)}</div>
+      <div className="cd-editor-longos">{campos.filter((f) => f.long && !(documento && f.id === "context")).map(campo)}</div>
       {(!novaForma || linksDoRascunho.some((l) => !(l.outgoing && ehPapel(l.kind)))) && <section className="cd-relations" aria-label="Vínculos">
           <h3>Vínculos</h3>
           <p className="muted">{entry ? "Vínculos só serão gravados ao salvar esta edição. Cancelar preserva os vínculos existentes." : "Os vínculos são gravados junto com o registro, ao salvar."}</p>

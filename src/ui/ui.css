@@ -167,6 +167,9 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 .esq-textos, .esq-bloco { display: grid; gap: 8px; flex: 1; min-width: 0; }
 .esq-barra { height: 11px; border-radius: 6px; }
 .esq-barra.alta { height: 16px; }
+/* na página de um registro, o esqueleto já ocupa o lugar do cartão que vem */
+.cd-page > .esq-pagina { max-width: 1080px; margin: 0 auto; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.cd-page > .esq-pagina .esq-imagem { width: 128px; height: 128px; }
 @keyframes esq-brilho { from { background-position: 150% 0; } to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .esq-imagem, .esq-barra { animation: none; } }
 .home-cover-wrap[data-carregando] .home-cover { background: linear-gradient(90deg, var(--panel) 25%, var(--hover) 50%, var(--panel) 75%); background-size: 300% 100%; animation: esq-brilho 1.4s linear infinite; }

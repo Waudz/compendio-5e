@@ -16,7 +16,7 @@ import { iconeDoLocal, CAMPOS, type Campo } from './campos';
 import { useCapaPadrao } from './imagensDaCampanha';
 import { DescobertasRelacionadas, citaRegistro, ehDescobertaDoVinculo } from './descobertasRelacionadas';
 import { identidadeSpec, registroSpec } from './navegacao';
-import { ehDocumento, ehPapel, ROTULO_DO_PAPEL, tipoDaDescoberta, type Papel } from './tiposDescoberta';
+import { rotuloDoTipo, ehDocumento, ehPapel, ROTULO_DO_PAPEL, tipoDaDescoberta, type Papel } from './tiposDescoberta';
 import { objetoDe, temPosse } from './PosseDaDescoberta';
 import { TextoDoDocumento } from '../documentos/Leitor';
 import { useCodexApi, useConhecimento, type CodexLink, type Conhecimento } from './conhecimento';
@@ -138,7 +138,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const noLinha = LINHA[entry.category] ?? [];
   const descoberta = entry.category === 'discovery' || entry.category === 'item';
   const tipo = descoberta ? tipoDaDescoberta(entry) : undefined;
-  const linha = noLinha.map(id => id === 'type' && descoberta ? tipo ?? '' : valor(id)).filter(Boolean).join(' · ');
+  const linha = noLinha.map(id => id === 'type' && descoberta ? tipo ? rotuloDoTipo(tipo) : '' : valor(id)).filter(Boolean).join(' · ');
   const apelido = valor('nickname');
   const curtos = campos.filter(f => !f.long && !f.autoria && f.id !== 'nickname' && (privado || f.id !== 'knownName') && !noLinha.includes(f.id));
   const fatos: Fato[] = [];
@@ -166,7 +166,10 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const estadoDoNpc = entry.category === 'npc' ? entry.vitalStatus ?? (privado ? 'vivo' as const : undefined) : undefined;
   if (estadoDoNpc) fatos.push({ k: 'vitalStatus', rotulo: 'Estado', valor: <RotuloVital estado={estadoDoNpc}/> });
   const descricao = deBlocos(entry.description ?? []).trim();
-  const longos = campos.filter(f => f.long && f.id !== 'inhabitants' && valor(f.id));
+  // no documento, a descrição do objeto vem antes do texto escrito nele
+  const doDocumento = entry.category === 'discovery' && ehDocumento(tipoDaDescoberta(entry));
+  const apresentacao = doDocumento ? valor('context') : '';
+  const longos = campos.filter(f => f.long && f.id !== 'inhabitants' && !(doDocumento && f.id === 'context') && valor(f.id));
   const textoHabitantes = valor('inhabitants');
   const criatura = entry.category === 'monster';
   const membros = entry.category === 'organization' ? links.filter(l => !l.outgoing && (l.kind === 'member' || l.kind === 'leader')) : [];
@@ -182,7 +185,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   // posse: só para objetos; o mestre a vê sempre, o jogador quando o servidor a entrega
   const comPosse = mostrarPosse && descoberta && (privado ? temPosse(entry) && !!objetoDe(entry) : entry.category === 'item' || entry.category === 'discovery');
   const mapaSemImagem = tipo === 'Mapa' && !entry.imagePath;
-  const mostrar = !!(items.some(e => (e.category === 'discovery' || e.category === 'item') && e.id !== entry.id && citaRegistro(e, entry.id)) || fatos.length || descricao || longos.length || textoHabitantes || secoes.length || definicao || links.length || (privado && entry.secret?.trim()) || comPosse || tipo === 'Mapa');
+  const mostrar = !!(items.some(e => (e.category === 'discovery' || e.category === 'item') && e.id !== entry.id && citaRegistro(e, entry.id)) || fatos.length || descricao || apresentacao || longos.length || textoHabitantes || secoes.length || definicao || links.length || (privado && entry.secret?.trim()) || comPosse || tipo === 'Mapa');
   const visto = entry.category === 'npc' ? apresentarNome(entry.title, apelido, entry.fields?.nameDisplay) : { nome: entry.title, alcunha: apelido && apelido !== entry.title ? apelido : null };
   // só o mestre: registro não publicado esconde tudo; publicado, cada chave não liberada é marcada
   const oculta = (k: string) => !!privado && (!entry.visible || !estaRevelada(entry.revealed ?? [], k));
@@ -205,6 +208,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
         ? privado && <p className="muted">O mapa desta campanha ainda não foi enviado. Use Editar para adicionar a imagem.</p>
         : <section aria-label="Mapa" className="cd-mapa"><h2>Mapa</h2><ImagemConhecida path={entry.imagePath!} framing={entry.framing} tamanho={320} ampliar={entry.title}/>
             <p className="muted">Selecione para abrir: é possível ampliar, arrastar, ajustar à tela e usar a tela cheia.</p></section>)}
+      {apresentacao && <section aria-label="Descrição"><h2>Descrição {marca('context')}</h2>{texto(apresentacao)}</section>}
       {descricao && (entry.category === 'discovery' && ehDocumento(tipo) ? <TextoDoDocumento blocos={entry.description ?? []} onAbrir={onOpenContent}/> : entry.category === 'npc' ? <section aria-label="Descrição"><h2>Descrição {marca('description')}</h2>{texto(descricao)}</section> : texto(descricao))}
       {longos.map(f => !privado && f.id === 'rumor' && entry.category !== 'npc' ? <div key={f.id}>{texto(valor(f.id))}</div> : <section key={f.id}><h2>{f.label} {marca(f.id)}</h2>{texto(valor(f.id))}</section>)}
       {textoHabitantes && <section aria-label="Sobre os habitantes">

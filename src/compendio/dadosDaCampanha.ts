@@ -21,15 +21,17 @@ function unica<T>(api: CodexApi, chave: string, carregar: () => Promise<T>): Pro
   return nova;
 }
 
-export function useBancoDeItens(): boolean {
+export function useBancoDeItens(): boolean { return !!useRespostaDoBancoDeItens(); }
+/** Indefinido enquanto a consulta não respondeu. */
+function useRespostaDoBancoDeItens(): boolean | undefined {
   const api = useCodexApi();
   const [estado, setEstado] = useState<{ api: unknown; ok: boolean }>();
   useEffect(() => {
     let vivo = true;
-    if (api?.itens) void unica(api, 'itens', api.itens).then(ok => { if (vivo) setEstado({ api, ok }); }, () => {});
+    if (api?.itens) void unica(api, 'itens', api.itens).then(ok => { if (vivo) setEstado({ api, ok }); }, () => { if (vivo) setEstado({ api, ok: false }); });
     return () => { vivo = false; };
   }, [api]);
-  return estado?.api === api && !!estado?.ok;
+  return !api?.itens ? false : estado?.api === api ? estado!.ok : undefined;
 }
 
 export function useItensAbertos(): boolean {
@@ -43,11 +45,14 @@ export function useItensAbertos(): boolean {
   return estado?.api === api && !!estado?.ok;
 }
 
+/** Última resposta de cada consulta: ao abrir outra tela ela aparece na hora, sem passar pelo vazio. */
+const ultimas = new WeakMap<CodexApi, Map<string, unknown>>();
+
 /** Relê quando o conhecimento ou os registros mudam e quando a janela volta ao foco (outro aparelho pode ter alterado). */
-function useDoBanco<T>(nome: string, carregar: ((cid: string) => Promise<T>) | undefined, vazio: T): { dados: T; pronto: boolean; reler: () => void } {
-  const api = useCodexApi(), { active } = useCampaigns(), registros = useVersaoRegistros(), ativo = useBancoDeItens(), previa = useModoJogador().ativa;
+function useDoBanco<T>(nome: string, carregar: ((cid: string) => Promise<T>) | undefined, vazio: T): { dados: T; pronto: boolean; /** Ainda não se sabe a resposta. */ aguardando: boolean; reler: () => void } {
+  const api = useCodexApi(), { active } = useCampaigns(), registros = useVersaoRegistros(), resposta = useRespostaDoBancoDeItens(), ativo = !!resposta, previa = useModoJogador().ativa;
   const cid = active?.campaign.id, escopo = `${nome}:${cid}:${active?.role}:${previa}`;
-  const [versao, setVersao] = useState(0), [estado, setEstado] = useState<{ escopo: string; dados: T }>();
+  const [versao, setVersao] = useState(0), [estado, setEstado] = useState<{ escopo: string; dados: T | undefined }>();
   useEffect(() => {
     const f = () => setVersao(v => v + 1);
     window.addEventListener(EVENTO_CODEX, f); window.addEventListener('focus', f);
@@ -55,11 +60,17 @@ function useDoBanco<T>(nome: string, carregar: ((cid: string) => Promise<T>) | u
   }, []);
   useEffect(() => {
     let vivo = true;
-    if (ativo && api && cid && carregar) void unica(api, `${escopo}:${versao}:${registros}`, () => carregar(cid)).then(dados => { if (vivo) setEstado({ escopo, dados }); }, () => {});
+    if (ativo && api && cid && carregar) void unica(api, `${escopo}:${versao}:${registros}`, () => carregar(cid)).then(dados => {
+      let mapa = ultimas.get(api); if (!mapa) ultimas.set(api, mapa = new Map());
+      mapa.set(escopo, dados);
+      if (vivo) setEstado({ escopo, dados });
+    }, () => { if (vivo) setEstado(e => e?.escopo === escopo ? e : { escopo, dados: undefined }); });
     return () => { vivo = false; };
   }, [api, ativo, escopo, versao, registros]);
   const meu = ativo && estado?.escopo === escopo ? estado : undefined;
-  return { dados: meu?.dados ?? vazio, pronto: !!meu, reler: () => setVersao(v => v + 1) };
+  const dados = meu?.dados ?? (ativo && api ? ultimas.get(api)?.get(escopo) as T | undefined : undefined);
+  const aguardando = !!carregar && !!cid && dados === undefined && (resposta === undefined || (ativo && !meu));
+  return { dados: dados ?? vazio, pronto: dados !== undefined, aguardando, reler: () => setVersao(v => v + 1) };
 }
 
 const SEM_OBJETOS: ObjetoDeDescoberta[] = [], SEM_IMAGENS: Record<string, string> = {}, SEM_ITENS: string[] = [];

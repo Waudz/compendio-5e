@@ -4,10 +4,12 @@ import { Crop, ImagePlus, Trash2, UserRound, type LucideIcon } from "lucide-reac
 import { useRef } from "react";
 import "./ui.css";
 
-export function SeletorRetrato({ imagem, temImagem, rotulo = "Retrato", icone: Icone = UserRound, rotuloDoArquivo, accept, desabilitado, onArquivo, onEnquadrar, onRemover }: {
+export function SeletorRetrato({ imagem, temImagem, mostrarPrevia, rotulo = "Retrato", icone: Icone = UserRound, rotuloDoArquivo, accept, desabilitado, onArquivo, onEnquadrar, onRemover }: {
   /** Prévia já enquadrada (quando há imagem). */
   imagem?: React.ReactNode;
   temImagem: boolean;
+  /** Mostra `imagem` mesmo sem foto própria (uma capa escolhida, por exemplo). */
+  mostrarPrevia?: boolean;
   rotulo?: string; icone?: LucideIcon;
   /** Nome acessível do campo de arquivo. */
   rotuloDoArquivo: string;
@@ -22,7 +24,7 @@ export function SeletorRetrato({ imagem, temImagem, rotulo = "Retrato", icone: I
     <label className={"seletor-retrato-quadro" + (desabilitado ? " desabilitado" : "")} title={temImagem ? `Trocar ${nome}` : `Escolher ${nome}`}>
       <input ref={arquivo} type="file" className="arquivo-invisivel" aria-label={rotuloDoArquivo} accept={accept} disabled={desabilitado}
         onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onArquivo(f); }}/>
-      {temImagem && imagem ? imagem : <span className="seletor-retrato-vazio"><Icone size={34} aria-hidden="true"/><span aria-hidden="true">{rotulo}</span></span>}
+      {(temImagem || mostrarPrevia) && imagem ? imagem : <span className="seletor-retrato-vazio"><Icone size={34} aria-hidden="true"/><span aria-hidden="true">{rotulo}</span></span>}
     </label>
     <div className="seletor-retrato-acoes" role="group" aria-label={`Ações: ${nome}`}>
       <button type="button" aria-label={`Trocar ${nome}`} title={`Trocar ${nome}`} disabled={desabilitado} onClick={() => arquivo.current?.click()}><ImagePlus size={16} aria-hidden="true"/></button>

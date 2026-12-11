@@ -13,6 +13,8 @@ import { useImagensPadrao } from './dadosDaCampanha';
 import { imagemDoTipo, imagemPadrao, SEM_IMAGEM } from './imagensDescoberta';
 import { ehDocumento, TIPOS_DESCOBERTA, TIPOS_DOCUMENTO } from './tiposDescoberta';
 
+const nomeNaTela = (t: string) => t === 'Diário encontrado' ? 'Diário' : t;
+
 export type FonteDaCapa = { tipo?: string; coverType?: string; coverItem?: string; coverPath?: string; imagePath?: string; framing?: Enquadramento };
 /** `arquivo`: imagem privada da campanha; `padrao`: capa genérica (não se amplia); `nenhuma`: não há o que mostrar. */
 export type Capa = { arquivo: string; framing?: Enquadramento } | { padrao: string } | { item: string } | null;
@@ -29,10 +31,12 @@ export function resolverCapa(d: FonteDaCapa, escolhidas: Record<string, string>)
 /** Capa herdável de um item: só quando o catálogo tem uma imagem própria dele (não a genérica de objeto de Descoberta). */
 export const itemComImagem = (id: string | undefined) => (id && !id.startsWith('custom-') && !id.startsWith('unid-') && imagemDoItem(id) ? id : undefined);
 
+/** Enquanto as imagens da campanha não chegam, a capa fica em branco: o desenho original não aparece só para ser trocado. */
+const EM_BRANCO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 export function useCapaPadrao() {
-  const { dados } = useImagensPadrao();
+  const { dados, aguardando } = useImagensPadrao();
   return {
-    resolver: (d: FonteDaCapa) => resolverCapa(d, dados),
+    resolver: (d: FonteDaCapa): Capa => { const c = resolverCapa(d, dados); return aguardando && c && 'padrao' in c ? { padrao: EM_BRANCO } : c; },
     padrao: (tipo?: string) => imagemPadrao(tipo, dados),
   };
 }
@@ -99,7 +103,7 @@ export function JanelaDeImagensPadrao({ onFechar, tipoInicial }: { onFechar: () 
     {comGaleria && aberto ? (() => {
       const daGaleria = galeria.filter(g => g.tipo === aberto);
       return <div className="cd-galeria-tela">
-        <div className="cd-galeria-topo"><button type="button" className="btn-secondary" onClick={() => setAberto(undefined)}><ArrowLeft size={14} aria-hidden="true"/> Todos os tipos</button><h3>{aberto}</h3>
+        <div className="cd-galeria-topo"><button type="button" className="btn-secondary" onClick={() => setAberto(undefined)}><ArrowLeft size={14} aria-hidden="true"/> Todos os tipos</button><h3>{nomeNaTela(aberto)}</h3>
           <button type="button" className="btn-primary" disabled={ocupado} aria-label={`Enviar imagem de ${aberto}`} onClick={() => { alvo.current = aberto; arquivo.current?.click(); }}><Plus size={14} aria-hidden="true"/> Adicionar</button></div>
         <ul className="cd-galeria" aria-label={`Imagens de ${aberto}`}>
           {daGaleria.length === 0 && <li className="muted">Nenhuma imagem na galeria. Use Adicionar.</li>}
@@ -116,7 +120,7 @@ export function JanelaDeImagensPadrao({ onFechar, tipoInicial }: { onFechar: () 
       const atual = imagens.dados[tipo], desativada = atual === SEM_IMAGEM, doTipo = galeria.filter(g => g.tipo === tipo);
       return <li key={tipo} aria-label={tipo}>
         {desativada ? <span className="cd-capa-vazia" aria-hidden="true"/> : <img src={atual ?? imagemDoTipo(tipo) ?? ''} alt={`Imagem padrão: ${tipo}`}/>}
-        <strong>{tipo}</strong>
+        <strong>{nomeNaTela(tipo)}</strong>
         <small>{desativada ? 'Desativada' : atual ? 'Personalizada' : 'Original'}{comGaleria ? ` · ${doTipo.length} na galeria` : ''}</small>
         <span className="row">
           {comGaleria && <button type="button" className="btn-secondary" aria-label={`Galeria de ${tipo}`} onClick={() => setAberto(tipo)}>Galeria</button>}
@@ -161,7 +165,7 @@ export function SeletorDeCapa({ tipo, escolhida, doItem, onEscolher, onImagem }:
           {doItem && opcao('item', 'Do item', imagemDoItem(doItem))}
           {opcao('', 'Do tipo', capa.padrao(tipo))}
           {opcao(SEM_IMAGEM, 'Nenhuma', null)}
-          {tipos.filter(t => t !== tipo && capa.padrao(t)).map(t => opcao(t, t, capa.padrao(t)))}
+          {tipos.filter(t => t !== tipo && capa.padrao(t)).map(t => opcao(t, nomeNaTela(t), capa.padrao(t)))}
         </div>
         {onImagem && daGaleria.length > 0 && <><h3>Da galeria da campanha</h3>
           <ul aria-label="Galeria da campanha">{daGaleria.map(g => <li key={g.id}><button type="button" onClick={() => { onImagem(arquivoDaGaleria(g)); setAberto(false); }}>
