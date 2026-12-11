@@ -47,8 +47,8 @@ export const alternarPeloCartao = (alternar: (() => void) | undefined) => altern
   e.preventDefault(); e.stopPropagation(); alternar();
 });
 
-export function BarraDeSelecao({ selecao, acoes, rotulo = "Seleção", entrada = "Selecionar itens" }: { selecao: Selecao; /** Ações coletivas: só aparecem com algo marcado. */ acoes?: ReactNode; rotulo?: string; entrada?: string }) {
-  if (!selecao.ativa) return selecao.total ? <div className="multi-selecao"><button type="button" className="multi-selecao-link entrar" onClick={selecao.entrar}>{entrada}</button></div> : null;
+export function BarraDeSelecao({ selecao, acoes, rotulo = "Seleção", entrada = "Selecionar itens", compacta = false }: { /** A entrada na seleção fica a cargo de um botão compacto (BotaoDeSelecao). */ compacta?: boolean; selecao: Selecao; /** Ações coletivas: só aparecem com algo marcado. */ acoes?: ReactNode; rotulo?: string; entrada?: string }) {
+  if (!selecao.ativa) return compacta ? null : selecao.total ? <div className="multi-selecao"><button type="button" className="multi-selecao-link entrar" onClick={selecao.entrar}>{entrada}</button></div> : null;
   const n = selecao.n;
   return <div className="multi-selecao ativa" role="group" aria-label={rotulo}>
     <span className="multi-selecao-contagem" role="status">{n} {n === 1 ? "selecionado" : "selecionados"}</span>

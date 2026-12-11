@@ -45,6 +45,7 @@ import { MenuAgrupado } from "./MenuAgrupado";
 import { CartaHost } from "./compendio/ConsultaCarta";
 import { SoOConteudo, EVENTO_REVER_REGISTRO } from "./ui/pedidoDeRegistro";
 import { tituloPrevia, useVersaoTituloPrevia } from "./compendio/tituloPrevia";
+import { tituloDaAba, useVersaoTituloDaAba } from "./ui/tituloDaAba";
 import { hasSavedLayout, loadLayout, saveLayout, type Scope } from "./persistence";
 import { srdItem } from "./catalogue/srd-2014-items";
 import { defaultTitle, closeGroup, campaignsHub, desktopSections, firstVisitModel, tabId, canMoveToNewColumn, closeTab, createModel, groupCount, groups, isColumnsOnly, moveToGroup, moveToNewColumn, normalizeEmptyPanels, prepareMove, visibleSections, type TabSpec } from "./workspace";
@@ -313,12 +314,15 @@ function Workspace({ userId }: { userId: string }) {
     return <OrigemAbaContext.Provider value={node.getId()}><VoltarPaginaContext.Provider value={h.index>0?()=>step(node.getId(),h.index-1):undefined}><PageViewport key={tabId(c)+":"+previa} pageKey={`${scopeKey}:${node.getId()}:${tabId(c)}`} positions={positions.current}><CartaHost onOpenContent={s => visit(s, node.getId())} renderizar={(s, abrir) => <SoOConteudo.Provider value={true}><Panel kind={s.kind} entity={s.ref} onOpen={openMenu} onOpenContent={abrir}/></SoOConteudo.Provider>}><Panel kind={c.kind} entity={c.ref} onOpen={openMenu} onOpenContent={s => visit(s, node.getId())}/></CartaHost></PageViewport></VoltarPaginaContext.Provider></OrigemAbaContext.Provider>;
   }, [openMenu, visit, step, scopeKey, previa]);
 
-  const versaoCatalogo = useVersaoCatalogo(), versaoPrevia = useVersaoTituloPrevia();
+  const versaoCatalogo = useVersaoCatalogo(), versaoPrevia = useVersaoTituloPrevia(), versaoAba = useVersaoTituloDaAba();
   // Títulos nunca são persistidos: o nome da campanha vem da lista carregada (ou do rótulo genérico).
   const titleOf = useCallback((n: TabNode) => {
     const c = currentPage(n);
     if(previa&&c.kind==="identidade")return identidadesPublicas.find(p=>p.id===c.ref)?.nome??"Personagem";
     if(previa && ["ficha","criador","npc","criatura","identidade"].includes(c.kind))return "Visão de jogador";
+    // um explorador (Locais, Personagens…) dá à aba o nome do que mostra no painel
+    const doExplorador = !previa && (c.kind === "registro" || c.kind === "categoria") ? tituloDaAba(n.getId()) : undefined;
+    if (doExplorador) return doExplorador;
     const fallback = (n.getConfig() as {history?:unknown}).history ? defaultTitle(c) : n.getName();
     if(c.kind==="categoria")return tituloCategoria(c.ref);
     if ((c?.kind === "documento" || c?.kind === "ficha" || c?.kind === "magia") && c.ref) return tituloDe(c.ref) ?? fallback;
@@ -330,7 +334,7 @@ function Workspace({ userId }: { userId: string }) {
     if (c?.kind === "regra" && c.ref) return tituloDe(c.ref)??"Regra";
     if (c?.kind === "item" && c.ref) return active?.role === "mestre" || jogadorPodeAdicionar(c.ref) || itemConhecido(conhecidosCatalogo,c.ref) ? (active?.role === "mestre" ? tituloDe(c.ref) : undefined) ?? srdItem(c.ref)?.nome ?? fallback : "Item";
     return c?.kind === "campanha" ? memberships.find(m => m.campaign.id === c.ref)?.campaign.name ?? fallback : fallback;
-  }, [memberships, registrosV, active?.role, conhecidosCatalogo, versaoCatalogo, versaoPrevia, previa, identidadesPublicas]);
+  }, [memberships, registrosV, active?.role, conhecidosCatalogo, versaoCatalogo, versaoPrevia, versaoAba, previa, identidadesPublicas]);
   // abas ainda não abertas na sessão (layout restaurado) resolvem o nome do registro, sem mostrar identificadores
   useEffect(() => {
     if (!registrosApi) return;

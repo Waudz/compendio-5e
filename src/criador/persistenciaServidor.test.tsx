@@ -121,6 +121,9 @@ async function criarPersonagem(nome = "Thorin", user: User = me) {
 }
 const chavesLocais = (prefixo: string) => [...Array(localStorage.length).keys()].map(i => localStorage.key(i)!).filter(k => k.startsWith(prefixo));
 
+/** Os filtros ficam num menu único: abre-o se ainda estiver fechado. */
+const abrirFiltros = () => { if (!screen.queryByLabelText("Filtrar por situação")) fireEvent.click(screen.getByRole("button", { name: /^Filtros/ })); };
+
 describe("criação interrompida", () => {
   it("com nome, vai sozinha para a campanha e reabre no criador, sem duplicar", async () => {
     await montar(); await abrirPersonagens();
@@ -768,9 +771,12 @@ describe("página Personagens", () => {
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Nome Z–A" }));
     expect(screen.queryByRole("menu", { name: "Ordenar" })).toBeNull();
     expect(nomes()).toEqual(["Thorin", "Lyra"]);
+    abrirFiltros();
     fireEvent.change(screen.getByLabelText("Filtrar por situação"), { target: { value: "arquivados" } });
     expect(await screen.findByText("Nenhum personagem neste filtro.")).toBeTruthy();
     expect((screen.getByLabelText("Filtrar por situação") as HTMLSelectElement).value).toBe("arquivados");
+    // o filtro ativo vira um chip removível sob a barra
+    expect(screen.getByRole("button", { name: "Remover filtro Situação: Arquivados" })).toBeTruthy();
   });
 
   it("o mestre vê Aventureiros e NPCs separados; o jogador vê só aventureiros em jogo", async () => {
@@ -819,7 +825,7 @@ describe("ciclo de vida do personagem", () => {
     if (confirmar) fireEvent.click(d.getByRole("checkbox", { name: confirmar }));
     return d;
   };
-  const situacao = (value: "ativos" | "aguardando" | "arquivados") => fireEvent.change(screen.getByLabelText("Filtrar por situação"), { target: { value } });
+  const situacao = (value: "ativos" | "aguardando" | "arquivados") => { abrirFiltros(); fireEvent.change(screen.getByLabelText("Filtrar por situação"), { target: { value } }); };
   const sino = async () => { fireEvent.click(await screen.findByRole("button", { name: /^Notificações, \d+ não lidas$/ })); return janela("Notificações"); };
 
   it.each(["ficha", "lista"])("jogador exclui pela %s: perde o controle, a ficha é preservada e o mestre é avisado", async caminho => {

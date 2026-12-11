@@ -33,12 +33,14 @@ describe("grupos de NPCs: interface do mestre", () => {
     await screen.findByRole("region", { name: "NPCs" }, { timeout: 4000 });
 
     // sem grupos automáticos: só o convite para criar
-    fireEvent.click(await screen.findByRole("button", { name: "Novo grupo de NPCs" }));
+    // "Novo grupo" abre direto a criação; ao criar, o grupo é selecionado e a janela já permite escolher os NPCs
+    fireEvent.click(await screen.findByRole("button", { name: "Novo grupo" }));
+    const nova = await screen.findByRole("dialog", { name: "Novo grupo" });
+    fireEvent.change(within(nova).getByLabelText("Nome do grupo"), { target: { value: "Daggerford" } });
+    fireEvent.click(within(nova).getByRole("button", { name: "Criar grupo" }));
     const janela = await screen.findByRole("dialog", { name: "Grupos de NPCs" });
-    expect(within(janela).getByText(/Nenhum grupo ainda/)).toBeTruthy();
-    fireEvent.change(within(janela).getByLabelText("Nome do novo grupo"), { target: { value: "Daggerford" } });
-    fireEvent.click(within(janela).getByRole("button", { name: /Criar grupo/ }));
     const detalhe = await within(janela).findByRole("region", { name: "Grupo Daggerford" });
+    await screen.findByRole("heading", { name: "Daggerford", level: 1 });
     expect(within(janela).getByRole("button", { name: /^(Privado do mestre|Visível aos jogadores) Daggerford/ })).toBeTruthy();
     for (const n of ["Dain", "Eira"]) {
       fireEvent.click(within(detalhe).getByRole("checkbox", { name: n }));
@@ -58,17 +60,18 @@ describe("grupos de NPCs: interface do mestre", () => {
 
     // a lateral: pasta com quantidade; a seta só expande; o nome seleciona; "Sem grupo" não repete os integrantes
     const lateral = (await screen.findAllByRole("button", { name: /^Daggerford e arredores/ }))[0];
-    const seta = screen.getByRole("button", { name: "Expandir Daggerford e arredores" });
-    expect(seta.getAttribute("aria-expanded")).toBe("false");
     expect(within(lateral).getByLabelText("2 integrantes")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^No grupo Daggerford e arredores: Dain/ })).toBeNull();
-    fireEvent.click(seta);
-    expect(screen.getByRole("button", { name: "Recolher Daggerford e arredores" }).getAttribute("aria-expanded")).toBe("true");
+    // o grupo recém-criado já fica aberto e selecionado; a seta só recolhe e expande, sem trocar a página
     expect(screen.getByRole("button", { name: "No grupo Daggerford e arredores: Dain" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Personagens" })).toBeTruthy();   // a seta não seleciona
-    expect(JSON.parse(localStorage.getItem(`compendio:grupos-abertos:v1:${me.id}:ca`)!).length).toBe(1);
-    const semGrupo = screen.getByRole("heading", { name: "Sem grupo" }).closest("section")!;
-    expect(within(semGrupo).getAllByRole("button").map(b => b.getAttribute("aria-label"))).toEqual(["Na lista: Brann"]);
+    fireEvent.click(screen.getByRole("button", { name: "Recolher Daggerford e arredores" }));
+    expect(screen.queryByRole("button", { name: /^No grupo Daggerford e arredores: Dain/ })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Daggerford e arredores", level: 1 })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Expandir Daggerford e arredores" }));
+    expect(screen.getByRole("button", { name: "No grupo Daggerford e arredores: Dain" })).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem(`compendio:secoes-abertas:v1:${me.id}:ca:personagens`)!)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Sem grupo/ })).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Todos os personagens" })[0]);
+    await screen.findByRole("heading", { name: "Personagens", level: 1 });
     expect(screen.getAllByRole("button", { name: "Todos os personagens" })[0].getAttribute("aria-current")).toBe("true");
 
     // clicar no nome seleciona: título da página e só os integrantes; a lateral segue completa; só um destaque
@@ -78,7 +81,7 @@ describe("grupos de NPCs: interface do mestre", () => {
     expect(screen.queryByRole("button", { name: "Mostrar todos" })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Todos os personagens" })[0].getAttribute("aria-current")).toBeNull();
     expect(lateral.getAttribute("aria-current")).toBe("true");
-    expect(screen.getByRole("heading", { name: "Sem grupo" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Sem grupo/ })).toBeTruthy();
     fireEvent.click(screen.getAllByRole("button", { name: "Todos os personagens" })[0]);
     await screen.findByRole("heading", { name: "Personagens", level: 1 });
     await screen.findAllByRole("button", { name: /^Brann/ });

@@ -37,6 +37,7 @@ describe("filtro de Local em Personagens", () => {
     await screen.findByRole("region", { name: "Personagens da campanha" }, { timeout: 8000 });
     await waitFor(() => expect(lista().getByRole("button", { name: /^Olaf/ })).toBeTruthy(), { timeout: 8000 });
 
+    fireEvent.click(screen.getByRole("button", { name: "Filtros" }));
     fireEvent.click(screen.getByRole("button", { name: "Filtrar por local: todos" }));
     const janela = within(screen.getByRole("dialog", { name: "Filtrar por local" }));
     fireEvent.change(janela.getByLabelText("Buscar local"), { target: { value: "dagger" } });
@@ -49,7 +50,9 @@ describe("filtro de Local em Personagens", () => {
     expect(lista().getByText(/Nasceu em: Daggerford.*Trabalha em: Barril Partido/)).toBeTruthy();
     expect(lista().getByText(/Proprietário de: Barril Partido/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Limpar filtro de local" }));
+    // o local escolhido vira um chip removível sob a barra e o botão Filtros conta os filtros ativos
+    expect(screen.getByRole("button", { name: "Filtros (1 ativos)" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remover filtro Local: Daggerford" }));
     expect(await lista().findByRole("button", { name: /^Olaf/ })).toBeTruthy();
   }, 30000);
 });

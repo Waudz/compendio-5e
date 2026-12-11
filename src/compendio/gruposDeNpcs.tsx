@@ -2,7 +2,6 @@
 // Privado do mestre ou visível aos jogadores; o servidor entrega ao jogador só os grupos liberados e, neles, só os NPCs que ele já conhece.
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useAuth } from "../AuthContext";
 import { useCampaigns } from "../CampaignsContext";
 import { Aviso } from "../Diario";
 import { useConfirmar } from "../ui/Confirmar";
@@ -27,20 +26,6 @@ export function useGruposDeNpcs() {
     return () => { window.removeEventListener(EVENTO_GRUPOS, recarregar); window.removeEventListener(EVENTO_CODEX, recarregar); };
   }, [recarregar]);
   return { grupos: grupos ?? [], disponivel: grupos !== null, recarregar };
-}
-
-/** Quais grupos estão expandidos na lateral: lembrado por usuário e campanha, vários ao mesmo tempo. */
-export function useGruposAbertos() {
-  const uid = useAuth().user?.id ?? "anon", cid = useCampaigns().active?.campaign.id, chave = `compendio:grupos-abertos:v1:${uid}:${cid}`;
-  const ler = () => { try { const j = JSON.parse(localStorage.getItem(chave) ?? "[]") as unknown; return Array.isArray(j) ? j.filter((x): x is string => typeof x === "string") : []; } catch { return []; } };
-  const [abertos, setAbertos] = useState<string[]>(ler);
-  useEffect(() => { setAbertos(ler()); }, [chave]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const alternar = (id: string) => setAbertos(a => {
-    const novo = a.includes(id) ? a.filter(x => x !== id) : [...a, id];
-    try { localStorage.setItem(chave, JSON.stringify(novo)); } catch { /* vale só nesta sessão */ }
-    return novo;
-  });
-  return { aberto: (id: string) => abertos.includes(id), alternar };
 }
 
 const mensagem = (e: unknown) => {
@@ -122,6 +107,24 @@ export function JanelaDosGruposDoNpc({ npc, onFechar }: { npc: Npc; onFechar: ()
       {erro && <Aviso erro t={erro}/>}
       {grupos.length === 0 ? <p className="muted">Nenhum grupo criado. Use "Criar grupo de NPCs" na lista de personagens.</p>
         : <ul className="grupos-integrantes" aria-label="Grupos disponíveis">{grupos.map(g => <li key={g.id}><label><input type="checkbox" checked={g.members.includes(npc.id)} disabled={ocupado} onChange={() => alternar(g)}/> {g.name} <small className="muted">{ROTULO_VISIBILIDADE[g.visibility]}</small></label></li>)}</ul>}
+    </div>
+  </Modal>;
+}
+
+/** Criação direta de um grupo: nome e visibilidade; ao criar, quem chamou seleciona o grupo e abre a escolha dos NPCs. */
+export function JanelaNovoGrupo({ onCriado, onFechar }: { onCriado: (id: string) => void; onFechar: () => void }) {
+  const { api, cid, ocupado, erro, rodar } = useAcoes();
+  const [nome, setNome] = useState(""), [vis, setVis] = useState<VisibilidadeDoGrupo>("mestre");
+  if (!api?.salvarGrupoDeNpcs) return null;
+  const criar = () => void rodar(async () => { const id = await api.salvarGrupoDeNpcs!(cid, null, nome, vis); onFechar(); onCriado(id); });
+  return <Modal titulo="Novo grupo" largura={440} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<>
+    <button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
+    <button type="button" className="btn-primary" disabled={!nome.trim() || ocupado} onClick={criar}>Criar grupo</button></>}>
+    <div className="cd-form">
+      {erro && <Aviso erro t={erro}/>}
+      <label>Nome do grupo<input autoFocus maxLength={60} value={nome} onChange={e => setNome(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && nome.trim()) criar(); }}/></label>
+      <label>Visibilidade<SeletorVisibilidade valor={vis} aoMudar={setVis}/></label>
+      <p className="muted">Depois de criar, escolha os NPCs do grupo. Grupos não alteram locais nem organizações.</p>
     </div>
   </Modal>;
 }
