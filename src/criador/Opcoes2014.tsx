@@ -128,7 +128,9 @@ function BlocoDeEscolha(p: { draft: CharacterDraft; choice: Choice2014; onChange
   );
 }
 const nomeDaOpcao = (choice: Choice2014, id: string) =>
-  choice.kind === 'skill' || choice.kind === 'expertise'
+  choice.id === 'racial-spell-ability'
+    ? rotuloAtributo(id)
+    :   choice.kind === 'skill' || choice.kind === 'expertise'
     ? id.includes('thieves-tools')
       ? proficiencyLabel2014('tool:thieves-tools')
       : rotuloPericia(id)

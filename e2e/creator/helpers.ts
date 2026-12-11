@@ -37,7 +37,13 @@ export async function escolher(page: Page, grupo: 'Raça' | 'Classe' | 'Origem',
   const lista = page.getByRole('radiogroup', { name: grupo });
   await expect(alterar.or(lista)).toBeVisible();
   if (await alterar.isVisible()) await alterar.click();
-  await lista.getByRole('radio', { name: nome }).click();
+  const alvo = lista.getByRole('radio', { name: nome });
+  if (grupo === 'Raça' && !(await alvo.count())) {   // sub-raça: primeiro a raça, depois a variante ao lado
+    await lista.getByRole('radio', { name: new RegExp(nome.source.split(' ')[0]) }).click();
+    await page.getByRole('radiogroup', { name: /^(Sub-raça|Variante)$/ }).getByRole('radio', { name: nome }).click();
+    return;
+  }
+  await alvo.click();
 }
 /** Um personagem novo começa sem raça, classe nem origem. */
 export async function escolherBasico(page: Page) {

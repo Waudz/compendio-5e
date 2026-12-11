@@ -1,0 +1,45 @@
+// Fada: criação, escolhas, ficha salva, evolução e magias raciais.
+import { test, expect, startCreator, nameField, irEtapa, escolher, equip, salvarParaFicha, abaDaFicha, openEditor, expectNoHorizontalOverflow } from './helpers';
+
+test('Fada: cria, salva, mostra voo e magias, evolui para o 5º e conserva as escolhas', async ({ page }) => {
+  test.setTimeout(90_000);
+  await startCreator(page);
+  await nameField(page).fill('Fada E2E');
+  await irEtapa(page, 'Raça'); await escolher(page, 'Raça', /^Fada/);
+  await page.getByRole('combobox', { name: 'Bônus de atributo da raça', exact: true }).selectOption('two-and-one');
+  await page.getByRole('combobox', { name: 'Atributo que recebe +2', exact: true }).selectOption('dex');
+  await page.getByRole('combobox', { name: 'Atributo que recebe +1', exact: true }).selectOption('wis');
+  await expect(page.getByRole('combobox', { name: 'Atributo de conjuração da magia das fadas', exact: true }).locator('option')).toHaveText(['Selecione', 'Inteligência', 'Sabedoria', 'Carisma']);
+  await page.getByRole('combobox', { name: 'Atributo de conjuração da magia das fadas', exact: true }).selectOption('wis');
+  await page.getByRole('combobox', { name: 'Idiomas da raça', exact: true }).selectOption('elvish');
+  await irEtapa(page, 'Classe'); await escolher(page, 'Classe', /^Guerreiro/);
+  await irEtapa(page, 'Origem'); await escolher(page, 'Origem', /^Acólito/);
+  const prof = page.getByRole('group', { name: /^Proficiências de Guerreiro/ });
+  await irEtapa(page, 'Classe');
+  await prof.getByRole('checkbox', { name: 'Atletismo', exact: true }).check();
+  await prof.getByRole('checkbox', { name: 'Percepção', exact: true }).check();
+  await page.getByRole('radiogroup', { name: /Fighting Style|Estilo de luta/i }).getByRole('radio', { name: /Defesa/ }).check();
+  await irEtapa(page, 'Origem');
+  const idiomas = page.getByRole('group', { name: /^Idiomas da origem/ }).getByRole('checkbox');
+  for (const nome of ['Anão', 'Gigante']) await idiomas.and(page.getByRole('checkbox', { name: nome, exact: true })).check();
+  await equip(page);
+  await irEtapa(page, 'Atributos');
+  for (const [a, v] of [['str', '14'], ['dex', '14'], ['con', '13']]) await page.getByRole('combobox', { name: 'Atributo ' + a, exact: true }).selectOption(v);
+  await salvarParaFicha(page);
+  const ficha = page.getByTestId('ficha-guiada-leitura');
+  await expect(ficha).toContainText('voo 9 m');
+  await abaDaFicha(page, 'Magias').click();
+  await expect(ficha).toContainText('Arte Druídica');
+  await expect(ficha).not.toContainText('Fogo das Fadas');
+  await openEditor(page);
+  await irEtapa(page, 'Classe');
+  await page.getByRole('combobox', { name: 'Nível', exact: true }).selectOption('5');
+  await page.getByRole('button', { name: /^Salvar/ }).first().click();
+  await expect(ficha).toBeVisible();
+  await abaDaFicha(page, 'Magias').click();
+  await expect(ficha).toContainText('Fogo das Fadas');
+  await expect(ficha).toContainText('Aumentar/Reduzir');
+  await expectNoHorizontalOverflow(page);
+  await page.reload();
+  await expect(page.getByRole('heading').first()).toBeVisible();
+});

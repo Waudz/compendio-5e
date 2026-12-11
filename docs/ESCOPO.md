@@ -728,3 +728,9 @@ Em aberto:
 - Data opcional: dia (1 a 30), mês ou festividade de Harptos e ano. Festividade não tem dia; Shieldmeet só em anos múltiplos de quatro; o ano começa no da última entrada datada. Gravada em `meta.sessao` (`{dia, mes, ano}` ou `{festa, ano}`), sem migração. Não há tela de calendário nem passagem de tempo.
 - Documentos vinculados: janela com pesquisa e seleção múltipla; seção compacta abaixo da folha, oculta quando vazia; "Vincular documento" no menu da entrada; desvincular não apaga o documento. Vincular não muda a visibilidade.
 - O estado de salvamento tem largura fixa (Diário e Anotações). O editor de texto não aceita imagens.
+
+## Fada (11/12/2026, pedido do William)
+- Regras de The Wild Beyond the Witchlight (compatíveis com 2014): feérico, Pequena, 9 m, voo igual sem armadura média ou pesada, +2/+1 ou +1/+1/+1, Comum e mais um idioma, sem sub-raça; Arte Druídica (1º), Fogo das Fadas (3º) e Aumentar/Reduzir (5º), com Inteligência, Sabedoria ou Carisma; um uso por descanso longo ou espaço de magia. Sem migração.
+- Personagem existente do criador guiado: Editar → Raça → Fada. Preserva atributos base, nível, classe, inventário, PV (limitados ao novo máximo) e escolhas que não eram da raça antiga. Quem já era Fada só completa as escolhas pendentes.
+- Ficha simples (texto livre, sem regras) não calcula nada de raça; não há conversão automática para a ficha guiada.
+- Testes: `src/criador/fada.test.ts` e `e2e/creator/fada.creator.ts`.

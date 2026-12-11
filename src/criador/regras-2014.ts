@@ -552,6 +552,7 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
     }
     if (modo === 'one-each') add('racial-abilities', 'Três atributos diferentes (+1 em cada)', 3, 'ability', todos);
     add('racial-spell-ability', 'Atributo de conjuração da magia das fadas', 1, 'feature', ['int', 'wis', 'cha']);
+    out[out.length - 1].options = [{ id: 'int', name: 'Inteligência' }, { id: 'wis', name: 'Sabedoria' }, { id: 'cha', name: 'Carisma' }];
   }
   if (d.raceId === 'variant-human') add('racial-feat', 'Talento', 1, 'feature', IDS_DE_TALENTO);
   if (race.index === 'dwarf') add('racial-tool', 'Ferramentas de artesão dos anões', 1, 'proficiency', ['tool:smiths-tools', 'tool:brewers-supplies', 'tool:masons-tools']);
