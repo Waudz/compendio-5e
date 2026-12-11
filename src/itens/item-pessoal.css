@@ -6,3 +6,7 @@
 .item-pessoal .largo { grid-column: 1 / -1; }
 .ficha-adicionar-proprio { display: flex; justify-content: flex-start; margin-top: 8px; }
 .pesquisa-resto { list-style: none; text-align: center; }
+
+.modal-corpo .item-no-catalogo label.check { flex-direction: row; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }
+.modal-corpo .item-no-catalogo input { width: auto; }
+.item-no-catalogo p { margin: 4px 0 0; font-size: 12px; }

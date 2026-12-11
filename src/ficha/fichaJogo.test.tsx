@@ -151,6 +151,7 @@ describe("ficha de jogo", () => {
     fireEvent.click(screen.getByRole("button", { name: "Adicionar item" }));
     fireEvent.change(screen.getByLabelText("Adicionar item do catálogo"), { target: { value: "adaga" } });
     fireEvent.click(await screen.findByRole("button", { name: "Adicionar Adaga" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Adicionar \(\d+\)$/ }));
     fireEvent.click(screen.getByRole("button", { name: "Ações de Adaga" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Alterar quantidade" }));
     fireEvent.change(within(screen.getByRole("dialog", { name: "Quantidade de Adaga" })).getByLabelText("Quantidade"), { target: { value: "2" } });
@@ -443,6 +444,7 @@ describe("inventário: moedas da campanha, poções e informações dos itens", 
     await buscarNoCatalogo("pocoes de cura");
     await waitFor(() => expect(oferecidos()).toContain("Adicionar Poção de cura"));
     fireEvent.click(screen.getByRole("button", { name: "Adicionar Poção de cura" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Adicionar \(\d+\)$/ }));
     await waitFor(() => expect(draftSalvo().inventory.some(i => i.itemId === "potion-of-healing-common")).toBe(true));
   });
 
@@ -451,9 +453,10 @@ describe("inventário: moedas da campanha, poções e informações dos itens", 
     await buscarNoCatalogo("rubis");
     await waitFor(() => expect(oferecidos()).toContain("Adicionar Rubi"));
     fireEvent.click(screen.getByRole("button", { name: "Adicionar Rubi" }));
-    fireEvent.click(screen.getByRole("button", { name: "Adicionar Rubi" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aumentar: Quantidade de Rubi" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Adicionar \(\d+\)$/ }));
     await waitFor(() => expect(draftSalvo().inventory.find(i => i.customName === "Rubi")).toMatchObject({ itemId: "background-trinket", quantity: 2, proprio: { categoria: "tesouro", ref: "gema-rubi", valor: { v: 5000, u: "gp" } } }));
-    fireEvent.change(screen.getByRole("searchbox", { name: "Adicionar item do catálogo" }), { target: { value: "comida" } });
+    await buscarNoCatalogo("comida");
     await waitFor(() => expect(oferecidos()).toContain("Adicionar Pão (um)"));
   });
 
@@ -466,7 +469,8 @@ describe("inventário: moedas da campanha, poções e informações dos itens", 
     fireEvent.change(janela.getByLabelText("Quantidade"), { target: { value: "3" } });
     fireEvent.change(janela.getByLabelText("Categoria"), { target: { value: "alimento" } });
     fireEvent.change(janela.getByLabelText(/^Peso/), { target: { value: "0,5" } });
-    fireEvent.click(janela.getByRole("button", { name: "Adicionar ao inventário" }));
+    fireEvent.click(janela.getByRole("button", { name: "Selecionar" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Adicionar \(\d+\)$/ }));
     const cartao = await screen.findByRole("listitem", { name: "Bolo da avó" });
     expect(within(cartao).getByText(/0,5 kg/)).toBeTruthy();
     await waitFor(() => expect(draftSalvo().inventory.find(i => i.customName === "Bolo da avó")).toMatchObject({ itemId: "background-trinket", quantity: 3, equipped: false, proprio: { categoria: "alimento", peso: 0.5 } }));

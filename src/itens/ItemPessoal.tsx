@@ -13,11 +13,13 @@ import { SeletorBase } from './SeletorBase';
 import { CampoDeValor, SeletorDeImagem } from './CamposDeItem';
 import { precisaDeBase } from './identificacao';
 import { CATEGORIAS_PROPRIAS, ITEM_PROPRIO, type DadosProprios } from './proprio';
+import { cabeNoCatalogo, jaNoCatalogo } from './salvarNoCatalogo';
 import './item-pessoal.css';
 
-export type ItemPessoalPronto = Pick<InventoryEntry, 'customName' | 'quantity' | 'proprio' | 'description'>;
+export type ItemPessoalPronto = Pick<InventoryEntry, 'customName' | 'quantity' | 'proprio' | 'description'> & { /** Criar também a definição no catálogo da campanha. */ noCatalogo?: boolean };
 
-export function ItemPessoal({ inicial, nomeSugerido = '', moedas, onSalvar, onFechar }: {
+export function ItemPessoal({ inicial, nomeSugerido = '', moedas, rotuloSalvar, catalogo, onSalvar, onFechar }: {
+  rotuloSalvar?: string; /** Só o mestre: oferecer (ou exigir, onde o inventário não guarda item pessoal) o catálogo da campanha. */ catalogo?: 'opcional' | 'obrigatorio';
   inicial?: InventoryEntry; nomeSugerido?: string; moedas: readonly ChaveMoeda[];
   onSalvar: (item: ItemPessoalPronto) => void; onFechar: () => void;
 }) {
@@ -28,14 +30,17 @@ export function ItemPessoal({ inicial, nomeSugerido = '', moedas, onSalvar, onFe
   const [descricao, setDescricao] = useState(typeof inicial?.description === 'string' ? inicial.description : ''), [imagem, setImagem] = useState(d?.imagem);
   const numero = (t: string) => { const n = Number(t.replace(',', '.')); return t.trim() && Number.isFinite(n) && n >= 0 ? n : undefined; };
   const qtd = Math.floor(numero(quantidade) ?? 0), valido = !!nome.trim() && qtd >= 1 && qtd <= 1_000_000;
+  const [marcado, setMarcado] = useState(false), noCatalogo = catalogo === 'obrigatorio' || (catalogo === 'opcional' && marcado);
+  const impedimento = !noCatalogo ? '' : !cabeNoCatalogo(categoria) ? 'Armas e armaduras do catálogo precisam de dano ou CA: crie-as pelo Compêndio.'
+    : jaNoCatalogo(nome) ? 'Já existe um item com este nome no catálogo da campanha. Escolha-o na pesquisa ou mude o nome.' : '';
   const salvar = () => {
-    if (!valido) return;
+    if (!valido || impedimento) return;
     const p = numero(peso), v = numero(valor);
-    onSalvar({ customName: nome.trim().slice(0, 120), quantity: qtd, description: descricao.trim().slice(0, 500) || undefined,
+    onSalvar({ ...(noCatalogo ? { noCatalogo } : {}), customName: nome.trim().slice(0, 120), quantity: qtd, description: descricao.trim().slice(0, 500) || undefined,
       proprio: { categoria, ...(p != null ? { peso: p } : {}), ...(v != null ? { valor: { v, u: moeda } } : {}), ...(imagem ? { imagem } : {}), ...(d?.ref ? { ref: d.ref } : {}) } });
   };
   return <Modal titulo={inicial ? 'Editar item' : 'Criar item personalizado'} onFechar={onFechar} sistema="sistema-dnd" largura={520}
-    acoes={<button type="button" className="btn-primary" disabled={!valido} onClick={salvar}>{inicial ? 'Salvar' : 'Adicionar ao inventário'}</button>}>
+    acoes={<button type="button" className="btn-primary" disabled={!valido || !!impedimento} onClick={salvar}>{rotuloSalvar ?? (inicial ? 'Salvar' : 'Adicionar ao inventário')}</button>}>
     <form className="item-pessoal" onSubmit={e => { e.preventDefault(); salvar(); }}>
       <label className="largo">Nome<input value={nome} maxLength={120} required autoFocus={!window.matchMedia?.('(max-width:700px)').matches} onChange={e => setNome(e.target.value)}/></label>
       <label>Quantidade<input inputMode="numeric" value={quantidade} onChange={e => setQuantidade(e.target.value.replace(/\D/g, ''))}/></label>
@@ -44,6 +49,11 @@ export function ItemPessoal({ inicial, nomeSugerido = '', moedas, onSalvar, onFe
       <CampoDeValor valor={valor} moeda={moeda} moedas={MOEDAS.filter(m => moedas.includes(m.chave) || m.chave === moeda).map(m => [m.chave, m.sigla] as const)} onValor={setValor} onMoeda={setMoeda}/>
       <label className="largo">Descrição (opcional)<textarea rows={3} maxLength={500} value={descricao} onChange={e => setDescricao(e.target.value)}/></label>
       <div className="largo"><SeletorDeImagem imagem={imagem} onChange={setImagem}/></div>
+      {catalogo && <div className="largo item-no-catalogo">
+        <label className="check"><input type="checkbox" checked={noCatalogo} disabled={catalogo === 'obrigatorio'} onChange={e => setMarcado(e.target.checked)}/> Salvar também no catálogo da campanha</label>
+        <p className="muted">{catalogo === 'obrigatorio' ? 'Neste inventário o item precisa estar no catálogo da campanha.' : 'Permite encontrar e adicionar este item novamente em outros inventários.'}</p>
+        {impedimento && <p role="alert" className="notice err">{impedimento}</p>}
+      </div>}
       <button type="submit" hidden/>
     </form>
   </Modal>;

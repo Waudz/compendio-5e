@@ -6,19 +6,18 @@ import { EVENTO_ABA_DA_FICHA, exemplaresNovos, rolagemFeita, rolagemPedida } fro
 import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
-import { JanelaDeBase } from "../itens/SeletorBase";
 import { ItemPessoal, VincularAoCatalogo, type ItemPessoalPronto } from "../itens/ItemPessoal";
 import { ITEM_PROPRIO, ehProprio, proprioConsumivel } from "../itens/proprio";
 import { ehDoCompendio } from "../catalogue/itensDoCompendio";
 import { empilha } from "../itens/exemplar";
 import { LeitorDocumento, ImagemDoDocumento, useDocumentoDoExemplar } from "../documentos/Leitor";
-import { PesquisaDeItens } from "../itens/PesquisaDeItens";
+import { JanelaAdicionarItem, type ItemParaAdicionar } from "../itens/JanelaAdicionarItem";
 import { avisarSucesso } from "../ui/aviso";
 import { AquisicaoDeDocumento, useDocumentosParaAdicionar } from "../documentos/AquisicaoDeDocumento";
 import type { Documento } from "../compendio/conhecimento";
 import { lerEstadoJogo } from "./estadoJogo";
 import { JanelaEntrega } from "../compendio/EntregarItem";
-import { baseDoItem, ehItemMagico, nomeIdentificado, precisaDeBase } from "../itens/identificacao";
+import { baseDoItem, ehItemMagico, nomeIdentificado } from "../itens/identificacao";
 import {BookOpenText, ScanSearch, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, Dices, FlaskConical, Hash, History, Info, Link2, RefreshCw, ShieldCheck, ShieldOff, Sparkles, Trash2, BookOpen, Pencil, ScrollText} from "lucide-react";
 import { useEffect, useState } from "react";
 import { itemDaCampanha, useVersaoCatalogo } from "../catalogue/campanha";
@@ -88,7 +87,6 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const exigeSintonia = (i: InventoryEntry) => !oculto(i) && !!srdItem(i.itemId)?.sintonia;
   const sintonizados = sheet.inventory.filter(i => i.attuned);
   const [confirmar, setConfirmar] = useState<Confirmacao | null>(null);
-  const [criando, setCriando] = useState<string>();
   const sel = useSelecaoDe(sheet.inventory.map(i => i.id)), [movendo, setMovendo] = useState<string[]>();
   // transferir vários de uma vez é operação do mestre (uma só no servidor); o jogador transfere um item por vez
   const loteDoMestre = mestre && !!codex?.negociarEmLote && !!personagemId && !!campaignId;
@@ -103,7 +101,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   // a quantidade de um item que o banco ainda não libera ao jogador (entregue pelo mestre) só diminui
   const podeAumentar = (id: string) => mestre || (!ehDoCompendio(id) && permitido(id));
   // item genérico pede a base; item mágico dado pelo mestre passa pela entrega (que começa não identificada)
-  const [escolhendoBase, setEscolhendoBase] = useState<string | null>(null), [entregando, setEntregando] = useState<string | null>(null);
+  const [entregando, setEntregando] = useState<string[]>([]);
   const identificar = (i: InventoryEntry) => {
     const identificarItem = codex?.identifyItem;
     if (!identificarItem || !campaignId) return;
@@ -119,25 +117,37 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const definirQuantidade = (i: InventoryEntry, n: number) => onChange(registrarMovimento(changeInventoryInstanceQuantity(draft, i.id, n - i.quantity), `${nome(i)}: quantidade de ${i.quantity} para ${n}`));
   const excluir = (i: InventoryEntry) => onChange(registrarMovimento(changeInventoryInstanceQuantity(draft, i.id, -i.quantity), `Removido: ${i.quantity > 1 ? `${i.quantity}× ` : ""}${nome(i)}`, new Date(), novos.has(i.id) ? i.itemId : undefined));
   const equipar = (i: InventoryEntry, equipped: boolean) => onChange(registrarMovimento({ ...draft, inventory: draft.inventory.map(x => (x.id === i.id ? { ...x, equipped } : x)) }, `${equipped ? "Equipado" : "Desequipado"}: ${nome(i)}`));
-  const criarProprio = (novo: ItemPessoalPronto) => {
-    onChange(registrarMovimento(addInventoryInstance(draft, { id: novoId(), itemId: ITEM_PROPRIO, equipped: false, origin: "acquired", ...novo }), `Adicionado: ${novo.quantity > 1 ? `${novo.quantity}× ` : ""}${novo.customName}`));
-    setCriando(undefined); avisarSucesso(`Adicionado: ${novo.customName}`);
-  };
-  // item da lista do Compêndio: vira um exemplar próprio, com os dados da lista; repetir soma no mesmo
-  const adicionarDoCompendio = (id: string) => {
-    const d = srdItem(id)!, igual = sheet.inventory.find(i => i.itemId === ITEM_PROPRIO && i.proprio?.ref === id && i.customName === d.nome);
-    if (igual) { definirQuantidade(igual, igual.quantity + 1); avisarSucesso(`Adicionado: ${d.nome}`); return; }
-    criarProprio({ customName: d.nome, quantity: 1, description: descricaoDoItem(d),
-      proprio: { categoria: d.categoria, ref: id, ...(d.peso != null ? { peso: d.peso } : {}), ...(d.custo ? { valor: { v: d.custo.v, u: d.custo.u } } : {}) } });
-  };
   const consumir = (i: InventoryEntry) => setConfirmar({ titulo: "Consumir", texto: `Consumir 1 de ${nome(i)}?`, acao: "Consumir",
     fazer: () => onChange(registrarMovimento(changeInventoryInstanceQuantity(draft, i.id, -1), `Usou ${nome(i)}`)) });
-  const adicionar = (itemId: string, rotulo: string, base?: string) => { if (!permitido(itemId)) return;
-    if (ehDoCompendio(itemId)) { adicionarDoCompendio(itemId); return; }
-    if (mestre && bancoDeItens && personagemId && ehItemMagico(itemId) && !base) { setEntregando(itemId); return; }
-    if (precisaDeBase(itemId, base)) { setEscolhendoBase(itemId); return; }
-    const baseItemId = baseDoItem(itemId, base);
-    onChange(registrarMovimento(addInventoryInstance(draft, { id: novoId(), itemId, quantity: 1, equipped: false, origin: "acquired", ...(baseItemId ? { baseItemId } : {}) }), `Adicionado: ${baseItemId ? nomeIdentificado(itemId, baseItemId) : rotulo}`)); setEscolhendoBase(null); avisarSucesso(`Adicionado: ${baseItemId ? nomeIdentificado(itemId, baseItemId) : rotulo}`); };
+  // a seleção inteira vira UMA alteração da ficha; item mágico dado pelo mestre passa pela entrega (começa não identificado)
+  const adicionarSelecionados = (selecionados: ItemParaAdicionar[]) => {
+    let d = draft;
+    const entregas: string[] = [], nomes: string[] = [];
+    const anotar = (n: string, q: number) => { const t = q > 1 ? `${q}× ${n}` : n; nomes.push(t); return `Adicionado: ${t}`; };
+    const proprio = (novo: ItemPessoalPronto) => {
+      const { noCatalogo: _, ...dados } = novo;
+      d = registrarMovimento(addInventoryInstance(d, { id: novoId(), itemId: ITEM_PROPRIO, equipped: false, origin: "acquired", ...dados }), anotar(novo.customName ?? "item", novo.quantity));
+    };
+    for (const { itemId, nome: rotulo, quantity, baseItemId: base, imageId, pronto } of selecionados) {
+      if (pronto) { proprio({ ...pronto, quantity }); continue; }
+      if (!permitido(itemId)) continue;
+      // item da lista do Compêndio: vira um exemplar próprio, com os dados da lista; repetir soma no mesmo
+      if (ehDoCompendio(itemId)) {
+        const def = srdItem(itemId)!, igual = d.inventory.find(i => i.itemId === ITEM_PROPRIO && i.proprio?.ref === itemId && i.customName === def.nome);
+        if (igual) { d = registrarMovimento({ ...d, inventory: d.inventory.map(x => x.id === igual.id ? { ...x, quantity: x.quantity + quantity } : x) }, anotar(def.nome, quantity)); continue; }
+        proprio({ customName: def.nome, quantity, description: descricaoDoItem(def),
+          proprio: { categoria: def.categoria, ref: itemId, ...(def.peso != null ? { peso: def.peso } : {}), ...(def.custo ? { valor: { v: def.custo.v, u: def.custo.u } } : {}) } });
+        continue;
+      }
+      if (mestre && bancoDeItens && personagemId && ehItemMagico(itemId) && !base) { entregas.push(itemId); continue; }
+      const baseItemId = baseDoItem(itemId, base);
+      d = registrarMovimento(addInventoryInstance(d, { id: novoId(), itemId, quantity, equipped: false, origin: "acquired", ...(baseItemId ? { baseItemId } : {}), ...(imageId ? { imageId } : {}) }), anotar((baseItemId && nomeIdentificado(itemId, baseItemId)) || rotulo, quantity));
+    }
+    if (d !== draft) onChange(d);
+    if (nomes.length) avisarSucesso(`Adicionado: ${nomes.join(", ")}`);
+    setEntregando(entregas);
+    return true;
+  };
 
   const permanentes = (i: InventoryEntry): AcaoDeMenu[] => [
     { rotulo: "Transferir", icone: ArrowLeftRight, acao: () => setJanela({ tipo: "transferir", item: i }), desabilitada: !transferir, motivo: "Disponível para personagens salvos na campanha" },
@@ -198,13 +208,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     </section>
 
     <section className="ficha-bloco" aria-label="Inventário do personagem">
-      <CabecalhoDoInventario adicionando={adicionando} onAdicionar={() => setAdicionando(a => !a)} vista={vista} onVista={onVista}/>
-      {adicionando && <div className="ficha-adicionar">
-        <PesquisaDeItens rotulo="Adicionar item ou documento" nomeDoCampo="Adicionar item do catálogo" autoFocus={!window.matchMedia("(max-width:700px)").matches} permitido={permitido}
-          extras={searchCompendium(criadorRules, { kind: "item" }).map(l => ({ id: l.ref.id, nome: l.name }))} documentos={personagemId ? paraAdicionar : []}
-          rotuloDoBotao={n => `Adicionar ${n}`} onAdicionar={adicionar} onDocumento={setDocumentoAberto} onCriarItem={setCriando}/>
-        <div className="ficha-adicionar-proprio"><button type="button" className="btn-secondary" onClick={() => setCriando("")}><Pencil size={14} aria-hidden="true"/> Criar item personalizado</button></div>
-      </div>}
+      <CabecalhoDoInventario onAdicionar={() => setAdicionando(true)} vista={vista} onVista={onVista}/>
       <FiltrosDoInventario texto={texto} onTexto={setTexto} filtro={filtro} onFiltro={onFiltro}/>
       {sheet.inventory.length > 0 && <BarraDeSelecao selecao={sel} acoes={<>
         {loteDoMestre && (destinos?.length ?? 0) > 0 && <button type="button" className="btn-primary" onClick={() => setMovendo([...sel.marcados])}><ArrowLeftRight size={14} aria-hidden="true"/> Transferir</button>}
@@ -232,10 +236,11 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       onConfirmar={async (p, operacao) => { await codex.negociarEmLote!(campaignId!, { de: personagemId!, para: p.contraparte, pagar: false, linhas: p.linhas.map(x => ({ item: x.chave, quantidade: x.quantidade, preco: null })) }, operacao); avisarSucesso("Itens transferidos."); avisarConhecimento(); avisarRegistros(); setMovendo(undefined); sel.limpar(); }}
       onFechar={() => setMovendo(undefined)}/>}
 
-    {criando !== undefined && <ItemPessoal nomeSugerido={criando} moedas={moedas ?? TODAS_AS_MOEDAS} onSalvar={criarProprio} onFechar={() => setCriando(undefined)}/>}
-    {escolhendoBase && <JanelaDeBase itemId={escolhendoBase} onEscolher={base => adicionar(escolhendoBase, srdItem(escolhendoBase)!.nome, base)} onFechar={() => setEscolhendoBase(null)}/>}
+    {adicionando && <JanelaAdicionarItem permitido={permitido} moedas={moedas ?? TODAS_AS_MOEDAS}
+      extras={searchCompendium(criadorRules, { kind: "item" }).map(l => ({ id: l.ref.id, nome: l.name }))} documentos={personagemId ? paraAdicionar : []}
+      onAdicionar={adicionarSelecionados} onDocumento={setDocumentoAberto} onFechar={() => setAdicionando(false)}/>}
     {documentoAberto && personagemId && <AquisicaoDeDocumento doc={documentoAberto} destino={{ id: personagemId, nome: draft.name.trim() || "este personagem" }} mestre={mestre} onFechar={() => setDocumentoAberto(undefined)}/>}
-    {entregando && personagemId && <JanelaEntrega definitionId={entregando} nome={srdItem(entregando)?.nome ?? entregando} destinoInicial={{ id: personagemId, nome: draft.name.trim() || "este personagem" }} onFechar={() => setEntregando(null)}/>}
+    {entregando.length > 0 && !adicionando && personagemId && <JanelaEntrega key={entregando[0]} definitionId={entregando[0]} nome={srdItem(entregando[0])?.nome ?? entregando[0]} destinoInicial={{ id: personagemId, nome: draft.name.trim() || "este personagem" }} onFechar={() => setEntregando(l => l.slice(1))}/>}
     {moedasAbertas && moedas && <TransferirMoedas onTransferir={transferirMoedas} carteira={draft.currency} ativas={moedas} campaignId={campaignId} personagemId={personagemId} onFechar={() => setMoedasAbertas(false)}/>}
     {janela && doDialogo && <>
       {janela.tipo === "identificar" && identificarExemplar && <IdentificarItem nome={nome(doDialogo)} onIdentificar={() => identificarExemplar(doDialogo.id)} onFechar={voltarAosDetalhes}/>}

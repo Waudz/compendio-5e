@@ -1,71 +1,172 @@
-/** Seleção de itens e documentos compartilhada por NPCs e armazenamentos. */
-import { useState } from "react";
+/** Janela própria de adição de itens (personagem, NPC, local, recipiente e loot): catálogo navegável sem digitar, com os mesmos
+ *  filtros e ordenações do Compêndio, seleção múltipla que sobrevive à pesquisa e revisão antes de confirmar. Nada é gravado até
+ *  "Adicionar (N)"; se a gravação falhar, a seleção continua. */
+import { ArrowLeft, Pencil, Plus, SlidersHorizontal, X } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useCampaigns } from "../CampaignsContext";
-import { EditorDefinicao, definicaoEmBranco } from "../compendio/EditorDefinicao";
-import { useCodexApi, type Documento } from "../compendio/conhecimento";
-import type { Definicao } from "../compendio/definicoes";
+import { itensDaCampanha, useVersaoCatalogo } from "../catalogue/campanha";
+import { consultar, indexar, normalizar } from "../catalogue/nucleo/busca";
+import { categoriaItens } from "../catalogue/sistemas/dnd5e-2014/categorias";
+import { formatarValor, itensDoCatalogo, srdItem } from "../catalogue/srd-2014-items";
+import { avisarConhecimento, useCodexApi, type Documento } from "../compendio/conhecimento";
+import { rotuloDoTipo } from "../compendio/tiposDescoberta";
+import { ImagemDoDocumento, LeitorDocumento } from "../documentos/Leitor";
+import { TODAS_AS_MOEDAS, type ChaveMoeda } from "../moedas/moedas";
 import { Modal } from "../ui/Modal";
-import { ImagemDoExemplar } from "./ImagemDoExemplar";
-import { Passo } from "./Movimentacao";
-import { PesquisaDeItens } from "./PesquisaDeItens";
-import { SeletorBase } from "./SeletorBase";
+import { combinaComABusca } from "./buscaDeItens";
+import { kg } from "./exemplar";
+import { FichaDoExemplar } from "./FichaDoExemplar";
 import { baseDoItem, precisaDeBase } from "./identificacao";
+import { ImagemDoExemplar } from "./ImagemDoExemplar";
+import { ItemPessoal, type ItemPessoalPronto } from "./ItemPessoal";
+import { Passo } from "./Movimentacao";
+import { linhasDoItem } from "./PesquisaDeItens";
+import { SeletorBase } from "./SeletorBase";
+import { salvarNoCatalogo } from "./salvarNoCatalogo";
+import "./janela-adicao.css";
 
-export type ItemParaAdicionar = { itemId: string; nome: string; quantity: number; baseItemId?: string; cd?: number };
+export type ItemParaAdicionar = { itemId: string; nome: string; quantity: number; baseItemId?: string; imageId?: string; cd?: number; /** Item criado na própria janela, para o inventário do personagem. */ pronto?: ItemPessoalPronto };
+type Selecionado = ItemParaAdicionar & { chave: string };
 
-export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "Adicionar item do catálogo", documentos = [], permiteCD = false, onAdicionar, onDocumento, onFechar }: {
-  titulo?: string; nomeDoCampo?: string; documentos?: Documento[]; permiteCD?: boolean; onAdicionar: (itens: ItemParaAdicionar[]) => Promise<boolean>;
-  onDocumento?: (d: Documento) => void; onFechar: () => void;
+const PAGINA = 30;
+const porNome = (a: { nome: string }, b: { nome: string }) => a.nome.localeCompare(b.nome, "pt-BR");
+
+export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "Adicionar item do catálogo", documentos = [], extras = [], permitido = () => true, permiteCD = false, moedas, onAdicionar, onDocumento, onFechar }: {
+  titulo?: string; nomeDoCampo?: string; documentos?: Documento[]; /** Itens fora do catálogo de itens (equipamento de origem). */ extras?: { id: string; nome: string }[];
+  permitido?: (id: string) => boolean; permiteCD?: boolean; /** Inventário do personagem: "Criar item personalizado" cria um item dele. */ moedas?: readonly ChaveMoeda[];
+  onAdicionar: (itens: ItemParaAdicionar[]) => boolean | Promise<boolean>; onDocumento?: (d: Documento) => void; onFechar: () => void;
 }) {
   const { active } = useCampaigns();
   const api = useCodexApi();
-  const [novo, setNovo] = useState<Definicao>();
-  const criar = (nome: string) => {
-    const branco = definicaoEmBranco("item");
-    if (branco.kind === "item") setNovo({ ...branco, nome, item: { ...branco.item, nome } });
-  };
-  const [itens, setItens] = useState<ItemParaAdicionar[]>([]), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(false);
-  const incluir = (itemId: string, nome: string) => setItens(atuais => atuais.some(i => i.itemId === itemId)
-    ? atuais : [...atuais, { itemId, nome, quantity: 1, baseItemId: baseDoItem(itemId) }]);
-  const ajustar = (id: string, campos: Partial<ItemParaAdicionar>) => setItens(atuais => atuais.map(i => i.itemId === id ? { ...i, ...campos } : i));
+  const versao = useVersaoCatalogo();
+  const [texto, setTexto] = useState(""), [filtros, setFiltros] = useState<Record<string, string | boolean>>({}), [ordem, setOrdem] = useState(""), [abertos, setAbertos] = useState(false), [limite, setLimite] = useState(PAGINA);
+  const [itens, setItens] = useState<Selecionado[]>([]), [revisando, setRevisando] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(false);
+  const [proprio, setProprio] = useState<string>(), [consulta, setConsulta] = useState<{ item?: { id: string; nome: string }; doc?: Documento }>();
+
+  // criações e substituições da campanha primeiro; aparências não identificadas não são entradas de catálogo
+  const indice = useMemo(() => {
+    const daMesa = itensDaCampanha().filter(x => !x.mascara).map(x => x.item);
+    return indexar(categoriaItens, [...daMesa, ...itensDoCatalogo().filter(i => !daMesa.some(m => m.id === i.id))]);
+  }, [versao]);
+  const termo = normalizar(texto.trim());
+  const soDocumentos = filtros.categoria === "documentos";
+  const resultados = useMemo(() => {
+    if (soDocumentos) return [];
+    const lista = consultar(indice, { filtros, ordenar: ordem || undefined }).filter(i => permitido(i.id) && (!termo || combinaComABusca(i, termo))).map(i => ({ id: i.id, nome: i.nome }));
+    const filtrando = Object.values(filtros).some(v => v !== "" && v !== false);
+    if (!filtrando) lista.push(...extras.filter(e => permitido(e.id) && !indice.itens.some(c => c.id === e.id) && (!termo || combinaComABusca(e, termo))));
+    if (!ordem) lista.sort((a, b) => (termo ? Number(normalizar(b.nome).startsWith(termo)) - Number(normalizar(a.nome).startsWith(termo)) : 0) || porNome(a, b));
+    return lista;
+  }, [indice, filtros, ordem, termo, extras, permitido, soDocumentos]);
+  const docs = soDocumentos || (termo && !filtros.categoria) ? documentos.filter(d => normalizar(d.title).includes(termo)) : [];
+
+  const incluir = (itemId: string, nome: string) => setItens(atuais => atuais.some(i => i.chave === itemId) ? atuais : [...atuais, { chave: itemId, itemId, nome, quantity: 1, baseItemId: baseDoItem(itemId) }]);
+  const ajustar = (chave: string, campos: Partial<ItemParaAdicionar>) => setItens(atuais => atuais.map(i => i.chave === chave ? { ...i, ...campos } : i));
+  const retirar = (chave: string) => setItens(atuais => atuais.filter(i => i.chave !== chave));
+  const faltaBase = itens.filter(i => !i.pronto && precisaDeBase(i.itemId, i.baseItemId));
   const confirmar = async () => {
     setOcupado(true);
     setErro(false);
+    // as definições do catálogo só nascem aqui; se o inventário não gravar, são removidas
+    const criadas: { desfazer: () => unknown }[] = [];
+    let ok = false;
     try {
-      if (await onAdicionar(itens)) onFechar();
-      else setErro(true);
-    } catch { setErro(true); }
-    finally { setOcupado(false); }
+      const prontos: ItemParaAdicionar[] = [];
+      for (const { chave, ...i } of itens) {
+        if (!i.pronto?.noCatalogo) { prontos.push(i); continue; }
+        const d = await salvarNoCatalogo(api!, active!.campaign.id, i.pronto);
+        criadas.push(d);
+        prontos.push({ itemId: d.id, nome: d.nome, quantity: i.quantity, cd: i.cd, ...(d.imageId ? { imageId: d.imageId } : {}) });
+      }
+      ok = await onAdicionar(prontos);
+    } catch { /* tratado abaixo */ }
+    if (ok) { if (criadas.length) avisarConhecimento(); onFechar(); return; }
+    await Promise.all(criadas.map(c => c.desfazer()));
+    setErro(true);
+    setOcupado(false);
   };
-  return <><Modal titulo={titulo} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={880}
-    acoes={<button type="button" className="btn-primary" disabled={ocupado || !itens.length || itens.some(i => precisaDeBase(i.itemId, i.baseItemId))}
-      onClick={() => void confirmar()}>Adicionar selecionados ({itens.length})</button>}>
-    <fieldset disabled={ocupado} className="selecao-inventario">
-      <PesquisaDeItens rotulo="Adicionar item ou documento" nomeDoCampo={nomeDoCampo} autoFocus={!window.matchMedia?.("(max-width:700px)").matches}
-        permitido={() => true} documentos={documentos} rotuloDoBotao={n => `Selecionar ${n}`} onAdicionar={incluir} onDocumento={onDocumento}
-        onCriarItem={active?.role === "mestre" && api?.saveDefinition ? criar : undefined}/>
-      <section className="selecao-inventario-painel" aria-label="Itens selecionados"><h3>Selecionados ({itens.length})</h3>
-      {!itens.length && <p className="muted">Nada selecionado. Escolha itens no catálogo ao lado; quantidade e CD ficam aqui.</p>}
-      {!!itens.length && <ul className="mov-tabela itens-selecionados" aria-label="Itens selecionados">
-        {itens.map(i => <li key={i.itemId}>
-          <div className="mov-linha">
-            <span className="mov-nome"><ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId}/><strong>{i.nome}</strong></span>
-            <span className="mov-qtd"><Passo valor={i.quantity} min={1} max={9999} rotulo={`Quantidade de ${i.nome}`} onChange={quantity => ajustar(i.itemId, { quantity })}/></span>
-            {permiteCD && <label className="loot-config-cd">CD<input type="number" min={1} max={40}
-              aria-label={`CD de ${i.nome}`} value={i.cd ?? ""} onChange={e => {
-                const cd = e.target.valueAsNumber;
-                ajustar(i.itemId, { cd: Number.isInteger(cd) && cd >= 1 && cd <= 40 ? cd : undefined });
-              }}/></label>}
-            <button type="button" className="btn-link mov-remover" aria-label={`Retirar ${i.nome} da seleção`} onClick={() => setItens(atuais => atuais.filter(x => x.itemId !== i.itemId))}>×</button>
-          </div>
-          {precisaDeBase(i.itemId) && <SeletorBase itemId={i.itemId} valor={i.baseItemId ?? ""} rotulo={`Base de ${i.nome}`} onChange={baseItemId => ajustar(i.itemId, { baseItemId })}/>}
+
+  const podeCriarDaMesa = active?.role === "mestre" && !!api?.saveDefinition && !!api.removeDefinition;
+  const criar = () => setProprio(texto.trim());
+  const filtrar = (id: string, valor: string | boolean) => {
+    setFiltros(v => {
+      const f = { ...v, [id]: valor };
+      if (id === "categoria") for (const d of categoriaItens.filtros) if (valor && d.categorias && !d.categorias.includes(String(valor))) delete f[d.id];
+      return f;
+    });
+    setLimite(PAGINA);
+  };
+  const categoria = categoriaItens.filtros.find(f => f.id === "categoria");
+  const escolhida = String(filtros.categoria ?? "");
+  const outros = categoriaItens.filtros.filter(f => f.id !== "categoria" && (!f.categorias || (escolhida && f.categorias.includes(escolhida))));
+  const ativos = outros.filter(f => filtros[f.id]).length;
+
+  const quantidade = (i: Selecionado) => <Passo valor={i.quantity} min={1} max={9999} rotulo={`Quantidade de ${i.nome}`} onChange={q => ajustar(i.chave, { quantity: q })}/>;
+  const total = itens.length;
+
+  return <><Modal titulo={titulo} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={960} alturaFixa
+    acoes={<div className="adicao-rodape">
+      <span role="status">{total} {total === 1 ? "selecionado" : "selecionados"}</span>
+      {revisando ? <button type="button" className="btn-secondary" onClick={() => setRevisando(false)}><ArrowLeft size={14} aria-hidden="true"/> Voltar ao catálogo</button>
+        : <button type="button" className="btn-secondary" disabled={!total} onClick={() => setRevisando(true)}>Revisar</button>}
+      <button type="button" className="btn-primary" disabled={ocupado || !total || faltaBase.length > 0} onClick={() => void confirmar()}>Adicionar ({total})</button>
+    </div>}>
+    <fieldset disabled={ocupado} className="adicao">
+      {erro && <p role="alert" className="notice err">Não foi possível salvar os itens. A seleção continua disponível.</p>}
+      {!revisando && faltaBase.length > 0 && <p className="muted">Escolha a base de {faltaBase.map(i => i.nome).join(", ")} em Revisar.</p>}
+      <div className="adicao-catalogo" hidden={revisando}>
+        <div className="adicao-busca">
+          <input type="search" aria-label={nomeDoCampo} placeholder="Pesquisar no catálogo" autoFocus={!window.matchMedia?.("(max-width:700px)").matches} value={texto} onChange={e => { setTexto(e.target.value); setLimite(PAGINA); }}/>
+          <select aria-label="Categoria" value={escolhida} onChange={e => filtrar("categoria", e.target.value)}>
+            <option value="">Todas as categorias</option>
+            {categoria?.tipo === "selecao" && categoria.opcoes.map(o => <option key={o.valor} value={o.valor}>{o.rotulo}</option>)}
+            {documentos.length > 0 && <option value="documentos">Documentos</option>}
+          </select>
+          <button type="button" className="btn-secondary" aria-expanded={abertos} onClick={() => setAbertos(a => !a)}><SlidersHorizontal size={14} aria-hidden="true"/> Filtros{ativos ? ` (${ativos})` : ""}</button>
+          <select aria-label="Ordenar" value={ordem} onChange={e => setOrdem(e.target.value)}><option value="">Ordem padrão</option>{categoriaItens.ordenacoes.map(o => <option key={o.id} value={o.id}>{o.rotulo}</option>)}</select>
+        </div>
+        {abertos && <div className="adicao-filtros" role="group" aria-label="Filtros">{outros.map(f => f.tipo === "selecao"
+          ? <label key={f.id}>{f.rotulo}<select aria-label={"Filtrar por " + f.rotulo.toLocaleLowerCase("pt-BR")} value={String(filtros[f.id] ?? "")} onChange={e => filtrar(f.id, e.target.value)}><option value="">Todos</option>{f.opcoes.map(o => <option key={o.valor} value={o.valor}>{o.rotulo}</option>)}</select></label>
+          : f.tipo === "numero" ? <label key={f.id}>{f.rotulo}<input type="number" inputMode="decimal" min={0} step="any" value={String(filtros[f.id] ?? "")} onChange={e => filtrar(f.id, e.target.value)}/></label>
+          : <label key={f.id} className="check"><input type="checkbox" checked={!!filtros[f.id]} onChange={e => filtrar(f.id, e.target.checked)}/>{f.rotulo}</label>)}
+          {ativos > 0 && <button type="button" className="btn-link" onClick={() => setFiltros(escolhida ? { categoria: escolhida } : {})}>Limpar filtros</button>}</div>}
+        <ul className="adicao-lista" aria-label="Resultados da pesquisa de itens">
+          {docs.map(d => <li key={d.entryId}>
+            <button type="button" className="adicao-abrir" aria-label={`Consultar ${d.title}`} onClick={() => (onDocumento ? onDocumento(d) : setConsulta({ doc: d }))}><ImagemDoDocumento doc={d} tamanho={40}/>
+              <span><strong>{d.title}</strong><small>Documento · {rotuloDoTipo(d.type)}</small><small>{d.owner ? `Com ${d.owner}` : "Sem proprietário"}</small></span></button>
+            {onDocumento && <button type="button" className="btn-secondary adicao-mais" aria-label={`Adicionar ${d.title}`} onClick={() => onDocumento(d)}><Plus size={14} aria-hidden="true"/> Adicionar</button>}
+          </li>)}
+          {resultados.slice(0, limite).map(i => {
+            const sel = itens.find(x => x.chave === i.id), custo = srdItem(i.id)?.custo;
+            return <li key={i.id} className={sel ? "marcado" : ""}>
+              <button type="button" className="adicao-abrir" aria-label={`Consultar ${i.nome}`} onClick={() => setConsulta({ item: i })}><ImagemDoExemplar itemId={i.id}/>
+                <span><strong>{i.nome}</strong>{linhasDoItem(i.id).map(l => <small key={l}>{l}</small>)}{custo && <small>{formatarValor(custo)}</small>}</span></button>
+              {sel ? <span className="adicao-qtd">{quantidade(sel)}<button type="button" className="adicao-retirar" aria-label={`Retirar ${i.nome} da seleção`} onClick={() => retirar(i.id)}><X size={14} aria-hidden="true"/></button></span>
+                : <button type="button" className="btn-secondary adicao-mais" aria-label={`Adicionar ${i.nome}`} onClick={() => incluir(i.id, i.nome)}><Plus size={14} aria-hidden="true"/> Adicionar</button>}
+            </li>;
+          })}
+          {resultados.length > limite && <li className="adicao-resto"><button type="button" className="btn-link" onClick={() => setLimite(l => l + PAGINA)}>Mostrar mais ({resultados.length - limite})</button></li>}
+          {!resultados.length && !docs.length && <li className="muted" role="status">Nenhum item encontrado.</li>}
+        </ul>
+        {(moedas || podeCriarDaMesa) && <button type="button" className="btn-link adicao-criar" onClick={criar}><Pencil size={14} aria-hidden="true"/> Criar item personalizado</button>}
+      </div>
+      {revisando && <ul className="adicao-lista" aria-label="Itens selecionados">
+        {itens.map(i => <li key={i.chave} className="adicao-revisao">
+          <span className="adicao-abrir"><ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} proprio={i.pronto?.proprio} nome={i.nome}/><span><strong>{i.nome}</strong>{i.pronto?.proprio?.peso != null && <small>{kg(i.pronto.proprio.peso)}</small>}</span></span>
+          <span className="adicao-qtd">{quantidade(i)}
+            {permiteCD && <label className="loot-config-cd">CD<input type="number" min={1} max={40} aria-label={`CD de ${i.nome}`} value={i.cd ?? ""} onChange={e => { const cd = e.target.valueAsNumber; ajustar(i.chave, { cd: Number.isInteger(cd) && cd >= 1 && cd <= 40 ? cd : undefined }); }}/></label>}
+            <button type="button" className="adicao-retirar" aria-label={`Retirar ${i.nome} da seleção`} onClick={() => { retirar(i.chave); if (total === 1) setRevisando(false); }}><X size={14} aria-hidden="true"/></button></span>
+          {!i.pronto && precisaDeBase(i.itemId) && <SeletorBase itemId={i.itemId} valor={i.baseItemId ?? ""} rotulo={`Base de ${i.nome}`} onChange={baseItemId => ajustar(i.chave, { baseItemId })}/>}
         </li>)}
       </ul>}
-      </section>
-      {erro && <p role="alert">Não foi possível salvar os itens. A seleção continua disponível.</p>}
     </fieldset>
   </Modal>
-    {novo && <EditorDefinicao inicial={novo} titulo="Criar item personalizado" onFechar={() => setNovo(undefined)}
-      onSalvo={(id, _registro, definicao) => { incluir(id, definicao.nome); setNovo(undefined); }}/>}
+    {consulta?.item && <Modal titulo={consulta.item.nome} onFechar={() => setConsulta(undefined)} sistema="sistema-dnd" largura={560}
+      acoes={<button type="button" className="btn-primary" onClick={() => { incluir(consulta.item!.id, consulta.item!.nome); setConsulta(undefined); }}><Plus size={14} aria-hidden="true"/> Selecionar</button>}>
+      <div className="janela-exemplar"><ImagemDoExemplar itemId={consulta.item.id}/><FichaDoExemplar item={{ id: "consulta", itemId: consulta.item.id, quantity: 1 }}/></div>
+    </Modal>}
+    {consulta?.doc && <Modal titulo={consulta.doc.title} onFechar={() => setConsulta(undefined)} sistema="sistema-dnd" largura={560}><LeitorDocumento doc={consulta.doc}/></Modal>}
+    {proprio !== undefined && <ItemPessoal nomeSugerido={proprio} moedas={moedas ?? TODAS_AS_MOEDAS} rotuloSalvar="Selecionar" catalogo={podeCriarDaMesa ? (moedas ? "opcional" : "obrigatorio") : undefined} onFechar={() => setProprio(undefined)}
+      onSalvar={pronto => { const chave = crypto.randomUUID(); setItens(a => [...a, { chave, itemId: chave, nome: pronto.customName ?? "Item", quantity: pronto.quantity, pronto }]); setProprio(undefined); }}/>}
   </>;
 }

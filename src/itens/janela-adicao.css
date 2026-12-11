@@ -1,0 +1,37 @@
+/* Janela de adição: cabeçalho, pesquisa e rodapé parados; só a lista rola. */
+.modal-fundo .modal-caixa.modal-extensa:has(.adicao) { height: min(86dvh, 780px); overflow: hidden; }
+.modal-fundo .modal-caixa.modal-extensa:has(.adicao) > .modal-corpo { flex: 1; min-height: 0; overflow: hidden; }
+.adicao { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; min-inline-size: 0; border: 0; margin: 0; padding: 0; }
+.adicao-catalogo { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.adicao-catalogo[hidden] { display: none; }
+.adicao-busca { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+.adicao-busca > button { display: inline-flex; align-items: center; gap: 5px; width: auto; margin: 0; white-space: nowrap; }
+.adicao-filtros { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; align-items: end; max-height: 30dvh; overflow-y: auto; }
+.modal-corpo .adicao-filtros label.check, .modal-corpo .adicao-busca input[type="checkbox"] { flex-direction: row; align-items: center; }
+.adicao-filtros input[type="checkbox"] { width: auto; }
+.adicao-lista { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.adicao-lista > li { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-top: 1px solid var(--line); }
+.adicao-lista > li.marcado { background: var(--accent-soft); }
+.adicao-lista > li.adicao-revisao { flex-wrap: wrap; }
+.modal-corpo .adicao-lista button.adicao-abrir, .adicao-abrir { flex: 1 1 180px; min-width: 0; display: flex; align-items: center; gap: 8px; width: auto; margin: 0; padding: 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; }
+.modal-corpo .adicao-lista button.adicao-abrir { cursor: pointer; }
+.adicao-abrir .item-imagem { width: 40px; height: 40px; border-radius: 6px; flex: none; }
+.adicao-abrir .item-imagem img { width: 40px; height: 40px; object-fit: cover; }
+.adicao-abrir > span:last-child { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.adicao-abrir strong { font-size: 13.5px; }
+.adicao-abrir small { color: var(--text-2); font-size: 12px; line-height: 1.35; }
+.adicao-mais { flex: none; display: inline-flex; align-items: center; gap: 4px; width: auto; margin: 0; padding: 5px 9px; font-size: 12.5px; }
+.adicao-qtd { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.adicao-lista .adicao-retirar { display: inline-grid; place-items: center; width: 30px; height: 30px; margin: 0; padding: 0; background: none; border: 0; color: var(--text-2); cursor: pointer; }
+.adicao-criar { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; }
+.adicao-rodape { display: flex; align-items: center; gap: 8px; width: 100%; flex-wrap: wrap; justify-content: flex-end; }
+.adicao-rodape > span { margin-right: auto; font-size: 13px; color: var(--text-2); }
+@media (max-width: 700px) {
+  .modal-fundo .modal-caixa.modal-extensa:has(.adicao) { height: 100dvh; }
+  .adicao-busca { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adicao-busca > input { grid-column: 1 / -1; }
+  .adicao-busca > button { justify-content: center; grid-column: 1; grid-row: 3; }
+  .adicao-busca > select:last-child { grid-column: 2; grid-row: 3; }
+  .adicao-busca > select:first-of-type { grid-column: 1 / -1; grid-row: 2; }
+  .adicao-mais { font-size: 0; gap: 0; padding: 8px; }
+}

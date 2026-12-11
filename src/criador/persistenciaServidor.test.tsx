@@ -69,6 +69,7 @@ const adicionarNaFicha = async (busca: string, item: string) => {
   fireEvent.click(screen.getByRole("button", { name: "Adicionar item" }));
   fireEvent.change(screen.getByLabelText("Adicionar item do catálogo"), { target: { value: busca } });
   fireEvent.click(await screen.findByRole("button", { name: `Adicionar ${item}` }));
+  fireEvent.click(screen.getByRole("button", { name: /^Adicionar \(\d+\)$/ }));
 };
 const itensDaFicha = () => {
   fireEvent.click(within(screen.getByRole("navigation", { name: "Seções da ficha" })).getByRole("button", { name: "Inventário" }));
