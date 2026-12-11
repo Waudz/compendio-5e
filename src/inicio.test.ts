@@ -1,6 +1,6 @@
 // Funções puras do Início: data de Harptos, primeiro parágrafo, resumo e visibilidade por papel.
 import { describe, expect, it } from "vitest";
-import { formatarDataHarptos, maisRecenteVisivel, previaTexto, primeiroParagrafo, resumirTexto, type EntradaDiario } from "./inicio";
+import { OPCOES_DE_MES, formatarDataHarptos, ordemDaData, maisRecenteVisivel, previaTexto, primeiroParagrafo, resumirTexto, type EntradaDiario } from "./inicio";
 
 const txt = (text: string) => ({ type: "text", text, styles: {} });
 const par = (t: string) => ({ type: "paragraph", content: [txt(t)] });
@@ -9,6 +9,14 @@ describe("formatarDataHarptos", () => {
   it("formata no calendário de Harptos", () => {
     expect(formatarDataHarptos({ dia: 3, mes: 12, ano: 1491 })).toBe("3 de Nightal, 1491 DR");
     expect(formatarDataHarptos({ dia: 30, mes: 1, ano: 1492 })).toBe("30 de Hammer, 1492 DR");
+  });
+  it("festividades não têm dia e Shieldmeet só vale a cada quatro anos", () => {
+    expect(formatarDataHarptos({ festa: "festival-da-lua", ano: 1491 })).toBe("Festival da Lua, 1491 DR");
+    expect(formatarDataHarptos({ festa: "shieldmeet", ano: 1492 })).toBe("Shieldmeet, 1492 DR");
+    expect(formatarDataHarptos({ festa: "shieldmeet", ano: 1491 })).toBeNull();
+    expect(OPCOES_DE_MES.map(o => o.rotulo).join()).toBe("Hammer,Midwinter,Alturiak,Ches,Tarsakh,Greengrass,Mirtul,Kythorn,Flamerule,Midsummer,Shieldmeet,Eleasis,Eleint,Highharvestide,Marpenoth,Uktar,Festival da Lua,Nightal");
+    expect(ordemDaData({ festa: "festival-da-lua", ano: 1491 })).toBeGreaterThan(ordemDaData({ dia: 30, mes: 11, ano: 1491 }));
+    expect(ordemDaData({ festa: "festival-da-lua", ano: 1491 })).toBeLessThan(ordemDaData({ dia: 1, mes: 12, ano: 1491 }));
   });
   it("data ausente ou inválida não vira texto inventado", () => {
     for (const d of [null, undefined, {}, { dia: 0, mes: 1, ano: 1491 }, { dia: 31, mes: 1, ano: 1491 }, { dia: 1, mes: 13, ano: 1491 }, { dia: 1.5, mes: 1, ano: 1491 }])

@@ -237,7 +237,9 @@
 .modal-corpo button.janela-principal { width: 100%; margin: 0; padding: 10px; }
 .modal-corpo button.janela-principal:disabled { opacity: .5; cursor: default; }
 
-.ficha-salvamento { margin: 0 0 6px; font-size: 12px; }
+.ficha-salvamento { margin: 0 0 6px; font-size: 12px; min-height: 1.5em; }
+/* nada pendente: invisível, mas o lugar continua reservado para o conteúdo não pular */
+.ficha-salvamento.discreto { color: transparent; user-select: none; }
 .ficha-dado { font-size: 11px; }
 
 /* painel muito estreito (dois grupos lado a lado em janela pequena) */

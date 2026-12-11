@@ -2,7 +2,10 @@ import { Carregando } from "./ui/Carregando";
 import { useRegistroAberto } from "./ui/ExploradorDeRegistros";
 // Diário: lista de registros de sessão (mestre: rascunhos e publicados; jogador: só publicados) e página de cada registro.
 // A mesma página (`RegistroPagina`) edita as cenas do Planejamento. O Diário é redigido manualmente pelo mestre; nada é resumido nem publicado sozinho.
-import { ChevronLeft, ChevronRight, ListOrdered, Lock, Share2, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarDays, Link2, Lock, PartyPopper, Share2, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
+import { FolhaDePergaminho } from "./documentos/Folha";
+import { EstadoDeSalvamento } from "./ui/EstadoDeSalvamento";
+import { SeletorDeLista } from "./ui/SeletorDeLista";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BlocosComReferencias, MencoesDoTexto, semReferencias, useCitaveis } from "./compendio/referencias";
 import { normalizar } from "./catalogue/nucleo/busca";
@@ -12,13 +15,15 @@ import { useAutossalvar } from "./useAutossalvar";
 import "./anotacoes.css";
 import { Explorador } from "./ui/Explorador";
 import { useAbrirEmAba } from "./abrirEmAba";
+import { temConteudo } from "./ConteudoLeve";
+import { useBancoDoCompendio, useCodexApi } from "./compendio/conhecimento";
 import { VinculosDoDiario } from "./compendio/VinculosDoDiario";
 import { ConflitoAviso } from "./ConflitoAviso";
 import { useAuth } from "./AuthContext";
 import { Nota } from "./Anotacoes";
 import { useCampaigns } from "./CampaignsContext";
 import { EditorLazy } from "./EditorLazy";
-import { HARPTOS_MESES, formatarDataHarptos, previaTexto, resumirTexto, type BlocoTexto, type DataHarptos } from "./inicio";
+import { OPCOES_DE_MES, anoDeShieldmeet, ehFesta, formatarDataHarptos, previaTexto, resumirTexto, type BlocoTexto, type DataHarptos } from "./inicio";
 import { dataSessao, ordenarDiario, publicado, validarTitulo, type Registro } from "./registros";
 import { useRegistros } from "./RegistrosContext";
 import { avisarRegistros, novaOrigem, publicarExclusao, publicarRegistro, registrarTitulo, useSincronia, useVersaoRegistros } from "./registrosStore";
@@ -35,8 +40,8 @@ export function Visibilidade({ compartilhada }: { compartilhada: boolean }) {
 }
 
 /** Pedido de abrir um registro já em edição (menu "Editar" e registro novo). */
-const emEdicao = new Set<string>();
-export const pedirEdicao = (id: string) => { emEdicao.add(id); window.dispatchEvent(new CustomEvent("compendio:editar-registro", { detail: id })); };
+const emEdicao = new Set<string>(), recemCriados = new Set<string>();
+export const pedirEdicao = (id: string, nova = false) => { if (nova) recemCriados.add(id); emEdicao.add(id); window.dispatchEvent(new CustomEvent("compendio:editar-registro", { detail: id })); };
 
 export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => void }) {
   const api = useRegistros(), { active } = useCampaigns(), v = useVersaoRegistros();
@@ -44,8 +49,10 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
   const [lista, setLista] = useState<Registro[] | null>(null), [erro, setErro] = useState<string | null>(null), [busy, setBusy] = useState(false), [tentativa, setTentativa] = useState(0);
   const [aberto, abrirSel] = useRegistroAberto<string>("diario");
   const cid = active?.campaign.id, mestre = active?.role === "mestre", { aoClicarDireito, aoClicar, aoBotaoDoMeio } = useAbrirEmAba();
+  // só outra campanha volta ao "carregando": recarregar depois de salvar não pisca a lista
+  useEffect(() => { setLista(null); }, [cid]);
   useEffect(() => {
-    if (!api || !cid) return; let vivo = true; setLista(null);
+    if (!api || !cid) return; let vivo = true;
     api.list(cid, "diary").then(r => { if (!vivo) return; if (r.ok) { setLista(ordenarDiario(r.data)); setErro(null); } else setErro(r.error); });
     return () => { vivo = false; };
   }, [api, cid, v, tentativa]);
@@ -56,7 +63,7 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     const r = await api.create({ kind: "diary", campaignId: cid, title: "Nova sessão", visibility: "private", meta: {} });
     setBusy(false);
     if (!r.ok) { setErro(r.error); return; }
-    pedirEdicao(r.data.id); avisarRegistros(); abrirSel(r.data.id);
+    pedirEdicao(r.data.id, true); avisarRegistros(); abrirSel(r.data.id);
   };
   const mudarPublicacao = async (r: Registro) => {
     const x = await api.update(r.id, r.version, { visibility: publicado(r) ? "private" : "campaign" });
@@ -72,7 +79,7 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     else onOpenContent(s);
   };
   const listaJsx = <>
-    {mestre && <div className="diario-filtro" role="group" aria-label="Filtrar por visibilidade">{([["todos", "Todas as entradas"], ["rascunhos", "Privadas"], ["publicados", "Compartilhadas"]] as const).map(([v, r]) => <button key={v} type="button" aria-pressed={filtro === v} onClick={() => setFiltro(v)}>{r}</button>)}</div>}
+    {mestre && <div className="diario-filtro" role="group" aria-label="Filtrar por visibilidade">{([["todos", "Todas"], ["rascunhos", "Privadas"], ["publicados", "Compartilhadas"]] as const).map(([v, r]) => <button key={v} type="button" aria-pressed={filtro === v} onClick={() => setFiltro(v)}>{r}</button>)}</div>}
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
     {!lista && !erro && <p role="status" className="muted">Carregando o Diário…</p>}
     {lista && lista.length === 0 && <p className="muted" data-testid="diario-lista-vazia">{mestre ? "Nenhum registro ainda. Crie o primeiro registro de sessão." : "O mestre ainda não publicou registros."}</p>}
@@ -111,30 +118,42 @@ function NavegacaoDoDiario({ atual, campaignId, mestre, onOpenContent }: { atual
     api.list(campaignId, "diary").then(r => { if (vivo && r.ok) setLista(ordenarDiario(r.data).filter(x => mestre || publicado(x))); });
     return () => { vivo = false; };
   }, [api, campaignId, mestre, v]);
-  if (!lista || lista.length < 2) return lista ? <nav className="diario-nav" aria-label="Navegação do Diário"><button type="button" className="btn-secondary" onClick={() => onOpenContent({ kind: "secao", ref: "diario", title: "Diário" })}><ListOrdered size={15} aria-hidden="true"/> Todas as entradas</button></nav> : null;
+  if (!lista || lista.length < 2) return null;
   const i = lista.findIndex(x => x.id === atual), mais = i > 0 ? lista[i - 1] : undefined, menos = i >= 0 && i < lista.length - 1 ? lista[i + 1] : undefined;
   const abrir = (r: Registro) => onOpenContent({ kind: "documento", ref: r.id, title: r.title });
   return <nav className="diario-nav" aria-label="Navegação do Diário">
     <button type="button" className="btn-secondary" disabled={!menos} onClick={() => menos && abrir(menos)} title={menos?.title}><ChevronLeft size={15} aria-hidden="true"/> Entrada anterior</button>
-    <button type="button" className="btn-secondary" onClick={() => onOpenContent({ kind: "secao", ref: "diario", title: "Diário" })}><ListOrdered size={15} aria-hidden="true"/> Todas as entradas</button>
     <button type="button" className="btn-secondary" disabled={!mais} onClick={() => mais && abrir(mais)} title={mais?.title}>Entrada seguinte <ChevronRight size={15} aria-hidden="true"/></button>
   </nav>;
 }
 
 const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
-const dataTxt = (r: Registro) => { const d = dataSessao(r); return d ? `${d.dia}|${d.mes}|${d.ano}` : "||"; };
+const norm = (s: string) => (s.trim() === "" ? "" : String(Number(s)));
+/** Os três campos como um texto comparável; só o ano sugerido (sem mês nem dia) não é uma data. */
+const chaveDosCampos = (dia: string, mes: string, ano: string | null) => mes || dia.trim() || ano?.trim() ? `${mes}|${ehFesta(mes) ? "" : norm(dia)}|${norm(ano ?? "")}` : "";
+const dataTxt = (r: Registro) => { const d = dataSessao(r); return d ? `${d.festa ?? d.mes}|${d.festa ? "" : d.dia}|${d.ano}`.replace(/^([^|]*)\|([^|]*)\|/, "$1|$2|") : ""; };
+/** `null`: sem data. `undefined`: preenchimento incompleto ou inválido. */
+function montarData(dia: string, mes: string, ano: string | null, sugerido: string): DataHarptos | null | undefined {
+  if (!chaveDosCampos(dia, mes, ano)) return null;
+  const quando = num(ano ?? sugerido);
+  const d: DataHarptos = ehFesta(mes) ? { festa: mes, ano: quando } : { dia: num(dia), mes: num(mes), ano: quando };
+  return formatarDataHarptos(d) ? d : undefined;
+}
+const DATA_INVALIDA = "Data inválida: mês escolhido, dia de 1 a 30 (festividades não têm dia) e ano numérico. Shieldmeet só em anos múltiplos de quatro.";
 
 /** Página de um registro (aba `documento:<id>`): diário ou cena. Mestre edita; jogador só lê o diário publicado. */
 export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId?: string; onOpenContent?: (s: TabSpec) => void }) {
   const api = useRegistros(), { active } = useCampaigns(), { user } = useAuth();
   const origem = useRef(novaOrigem()).current;
   const [reg, setReg] = useState<Registro | null | undefined>(undefined), [erro, setErro] = useState<string | null>(null), [tentativa, setTentativa] = useState(0);
-  const [titulo, setTitulo] = useState(""), [dia, setDia] = useState(""), [mes, setMes] = useState(""), [ano, setAno] = useState("");
+  const [titulo, setTitulo] = useState(""), [dia, setDia] = useState(""), [mes, setMes] = useState(""), [ano, setAno] = useState<string | null>(null);
+  const [anoAnterior, setAnoAnterior] = useState(""), [gravando, setGravando] = useState(false), [falhou, setFalhou] = useState(false);
   const [blocos, setBlocos] = useState<BlocoTexto[]>([]), [editou, setEditou] = useState(false), [chaveEditor, setChaveEditor] = useState(0);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null), [busy, setBusy] = useState(false), [confirmar, setConfirmar] = useState(false);
   const mestre = active?.role === "mestre";
   const [editando, setEditando] = useState(() => emEdicao.has(id));
   const citaveis = useCitaveis(id);
+  const codex = useCodexApi(), banco = useBancoDoCompendio(), [vinculando, setVinculando] = useState(false);
   useEffect(() => {
     emEdicao.delete(id);
     const f = (e: Event) => { if ((e as CustomEvent).detail === id) { emEdicao.delete(id); setEditando(true); } };
@@ -142,7 +161,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   }, [id]);
   const aplicar = useCallback((r: Registro) => {
     setReg(r); registrarTitulo(id, r.title); setTitulo(r.title); setBlocos(r.content); setEditou(false);
-    const d = dataSessao(r); setDia(d ? String(d.dia) : ""); setMes(d ? String(d.mes) : ""); setAno(d ? String(d.ano) : "");
+    const d = dataSessao(r); setDia(d?.dia ? String(d.dia) : ""); setMes(d ? String(d.festa ?? d.mes) : ""); setAno(d ? String(d.ano) : null);
   }, [id]);
   useEffect(() => {
     if (!api) return; let vivo = true;
@@ -151,7 +170,15 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   }, [api, id, aplicar, tentativa]);
 
   const diario = reg?.kind === "diary";
-  const sujo = !!reg && mestre && (editou || titulo !== reg.title || `${dia}|${mes}|${ano}` !== dataTxt(reg));
+  // entrada sem data: o ano começa no da última entrada datada
+  const semData = !!reg && diario && !dataSessao(reg);
+  useEffect(() => {
+    if (!api || !reg || !semData || !mestre || !editando) return; let vivo = true;
+    void api.list(reg.campaignId, "diary").then(r => { if (vivo && r.ok) setAnoAnterior(String(ordenarDiario(r.data).map(dataSessao).find(Boolean)?.ano ?? "")); });
+    return () => { vivo = false; };
+  }, [api, reg?.campaignId, semData, mestre, editando]);
+  const anoCampo = ano ?? (semData ? anoAnterior : "");
+  const sujo = !!reg && mestre && (editou || titulo.trim() !== reg.title.trim() || chaveDosCampos(dia, mes, ano) !== dataTxt(reg));
   useUnsavedGuard(tabId ?? `documento:${id}`, sujo);
   const sinc = useSincronia({ id, versao: reg?.version ?? 0, sujo, origem,
     aoRemoto: r => { aplicar(r); setChaveEditor(k => k + 1); },       // sem alterações locais: troca pelo dado salvo em outro lugar, sem F5
@@ -159,13 +186,18 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
     aoManter: r => setReg(x => x ? { ...x, version: r.version } : x) });   // mantém o que o usuário digitou; só passa a basear-se na versão nova
 
   // o texto salva sozinho (rascunho ou publicado); publicar e despublicar são ações separadas e nunca acontecem ao salvar
-  const automatico = useAutossalvar(!!api && !!reg && diario && mestre && editando && sujo && !sinc.conflito && !validarTitulo(titulo), [titulo, blocos, dia, mes, ano], async () => {
-    const data = { dia: num(dia), mes: num(mes), ano: num(ano) }, vazia = !dia.trim() && !mes.trim() && !ano.trim();
-    if (!vazia && !formatarDataHarptos(data)) return false;
+  const automatico = useAutossalvar(!!api && !!reg && diario && mestre && editando && sujo && !sinc.conflito && !validarTitulo(titulo), [titulo, blocos, dia, mes, anoCampo], async () => {
+    const data = montarData(dia, mes, ano, anoCampo);
+    if (data === undefined) return false;
     const { sessao: _antiga, ...resto } = reg!.meta as { sessao?: unknown };
-    const r = await api!.update(reg!.id, reg!.version, { title: titulo, content: blocos, meta: vazia ? resto : { ...resto, sessao: data } });
-    return r.ok ? r.data : false;
-  }, (r, atual) => { publicarRegistro(r, origem); if (atual) aplicar(r); else setReg(r); });
+    setGravando(true);
+    const r = await api!.update(reg!.id, reg!.version, { title: titulo, content: blocos, meta: data ? { ...resto, sessao: data } : resto });
+    setGravando(false); setFalhou(!r.ok);
+    if (r.ok) { setMsg(m => (m && !m.ok ? null : m)); return r.data; }
+    if (/alterou/i.test(r.error)) { const g = await api!.get(reg!.id); if (g.ok) sinc.sinalizar(g.data); }
+    setMsg({ ok: false, t: r.error }); return false;
+  // não devolve o texto salvo aos campos: o cursor e o que se digitou durante a gravação ficam como estão
+  }, (r, atual) => { publicarRegistro(r, origem); registrarTitulo(id, r.title); setReg(r); if (atual) setEditou(false); });
 
   if (!api) return <div className="content"><Aviso t="Conta necessária."/></div>;
   if (erro) return <div className="content"><Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/></div>;
@@ -173,9 +205,8 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   if (reg === null) return <div className="content"><h1>Registro</h1><Aviso t="Registro não encontrado, excluído ou sem permissão para vê-lo."/></div>;
 
   const dataMontada = (): { ok: true; d: DataHarptos | null } | { ok: false; t: string } => {
-    if (!dia.trim() && !mes.trim() && !ano.trim()) return { ok: true, d: null };
-    const d = { dia: num(dia), mes: num(mes), ano: num(ano) };
-    return formatarDataHarptos(d) ? { ok: true, d } : { ok: false, t: "Data inválida: dia de 1 a 30, mês escolhido e ano numérico." };
+    const d = montarData(dia, mes, ano, anoCampo);
+    return d === undefined ? { ok: false, t: DATA_INVALIDA } : { ok: true, d };
   };
   const salvar = async (patch: Partial<{ visibility: "private" | "campaign" }> = {}) => {
     const bad = validarTitulo(titulo); if (bad) { setMsg({ ok: false, t: bad }); return; }
@@ -197,6 +228,8 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   if (reg.kind === "scene" && reg.ownerId === user?.id) return <Nota id={id} tabId={tabId}/>;
   const lendo = diario && (!mestre || !editando);
   if (!mestre && !diario) return <div className="content"><Aviso t="Registro não encontrado, excluído ou sem permissão para vê-lo."/></div>;
+  const acaoDeVincular = mestre && diario && banco && codex?.vincularDiario ? [{ rotulo: "Vincular documento", icone: Link2, acao: () => setVinculando(true) }] : [];
+  const vinculos = diario && onOpenContent && <VinculosDoDiario diaryId={reg.id} onOpenContent={onOpenContent} vinculando={vinculando} onVinculando={setVinculando}/>;
   if (lendo) {
     const d = formatarDataHarptos(dataSessao(reg));
     return <div className="content registro diario">
@@ -204,38 +237,44 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
         {mestre && <MenuDeAcoes rotulo="Ações do registro" acoes={[
           { rotulo: "Editar", icone: Pencil, acao: () => setEditando(true) },
           { rotulo: publicado(reg) ? "Tornar privado" : "Compartilhar com os jogadores", icone: publicado(reg) ? Lock : Share2, acao: () => void salvar({ visibility: publicado(reg) ? "private" : "campaign" }) },
+          ...acaoDeVincular,
           { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setConfirmar(true) }]}/>}</div>
-      <h1>{reg.title}</h1>{d && <time className="muted">{d}</time>}
-      <div className="registro-corpo leitura-confortavel"><BlocosComReferencias blocos={reg.content} onAbrir={onOpenContent}/></div>
-      {onOpenContent && <MencoesDoTexto blocos={reg.content} onAbrir={onOpenContent}/>}
+      {!temConteudo(reg.content) ? <div className="diario-sem-texto"><h1>{reg.title}</h1>{d && <time className="muted">{d}</time>}
+        <div className="explorador-vazio"><NotebookPen size={30} aria-hidden="true"/><p>Nenhum conteúdo escrito</p>
+          {mestre && <button type="button" className="btn-secondary" onClick={() => setEditando(true)}>Editar</button>}</div></div>
+      : <FolhaDePergaminho rotulo="Entrada do Diário" className="diario-folha">
+        <h1>{reg.title}</h1>{d && <time>{d}</time>}
+        <BlocosComReferencias blocos={reg.content} onAbrir={onOpenContent}/>
+        {onOpenContent && <MencoesDoTexto blocos={reg.content} onAbrir={onOpenContent}/>}
+      </FolhaDePergaminho>}
       {msg && <Aviso erro={!msg.ok} t={msg.t}/>}
       {onOpenContent && <NavegacaoDoDiario atual={reg.id} campaignId={reg.campaignId} mestre={mestre} onOpenContent={onOpenContent}/>}
-      {onOpenContent && <VinculosDoDiario diaryId={reg.id} onOpenContent={onOpenContent}/>}
+      {vinculos}
       {confirmar && <Confirmar titulo="Excluir registro" texto={`Excluir "${reg.title}" do Diário?`} acao="Excluir" perigo fazer={excluir} onFechar={() => setConfirmar(false)}/>}
     </div>;
   }
   const invalido = diario ? validarTitulo(titulo) || (() => { const d = dataMontada(); return d.ok ? null : d.t; })() : null;
-  const estado = busy ? "Salvando…" : msg && !msg.ok ? "Não salvou" : sujo ? "Alterações não salvas" : "Salvo";
   const publicar = async () => { if (sujo && !(await automatico())) return; await salvar({ visibility: publicado(reg) ? "private" : "campaign" }); };
-  return <div className="content registro auth diario-edicao">
+  return <div className="content registro diario-edicao">
     <div className="row-between diario-topo">{diario ? <Visibilidade compartilhada={publicado(reg)}/> : <div className="eyebrow">PLANEJAMENTO · CENA (PRIVADA)</div>}
-      <div className="row">{diario && <><span role="status" className="nota-estado muted">{estado}</span>
-        <button type="button" className="btn-secondary" disabled={busy} onClick={() => void publicar()}>{publicado(reg) ? <><Lock size={15} aria-hidden="true"/> Tornar privado</> : <><Share2 size={15} aria-hidden="true"/> Compartilhar</>}</button>
-        <button type="button" className="btn-primary" disabled={busy} onClick={() => void automatico().then(() => setEditando(false))}>Concluir edição</button></>}
-        <MenuDeAcoes rotulo="Ações do registro" acoes={[{ rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setConfirmar(true) }]}/></div></div>
+      <div className="row diario-acoes">{diario && <><EstadoDeSalvamento salvando={busy || gravando} sujo={sujo} erro={falhou || (!!msg && !msg.ok)}/>
+        <button type="button" className="btn-secondary" aria-label={publicado(reg) ? "Tornar privado" : "Compartilhar"} disabled={busy} onClick={() => void publicar()}>{publicado(reg) ? <><Lock size={15} aria-hidden="true"/> <span className="rotulo-longo">Tornar privado</span></> : <><Share2 size={15} aria-hidden="true"/> <span className="rotulo-longo">Compartilhar</span></>}</button>
+        <button type="button" className="btn-primary" aria-label="Concluir edição" disabled={busy} onClick={() => void automatico().then(ok => { if (ok) setEditando(false); })}>Concluir<span className="rotulo-longo"> edição</span></button></>}
+        <MenuDeAcoes rotulo="Ações do registro" acoes={[...acaoDeVincular, { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setConfirmar(true) }]}/></div></div>
     <form noValidate onSubmit={e => { e.preventDefault(); void salvar(); }}>
-      <label className="nota-titulo-campo"><span className="sr-only">Título</span><input className="nota-titulo" aria-label="Título" value={titulo} maxLength={120} onChange={e => setTitulo(e.target.value)}/></label>
-      {diario && <fieldset className="data-harptos"><legend>Data da sessão (calendário de Harptos)</legend>
-        <label>Dia<input inputMode="numeric" value={dia} onChange={e => setDia(e.target.value)} aria-label="Dia"/></label>
-        <label>Mês<select value={mes} onChange={e => setMes(e.target.value)} aria-label="Mês"><option value="">—</option>{HARPTOS_MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select></label>
-        <label>Ano (DR)<input inputMode="numeric" value={ano} onChange={e => setAno(e.target.value)} aria-label="Ano"/></label></fieldset>}
+      <label className="nota-titulo-campo"><span className="sr-only">Título</span><input ref={el => { if (el && recemCriados.delete(id)) { el.focus(); el.select(); } }} className="nota-titulo" aria-label="Título" value={titulo} maxLength={120} onChange={e => setTitulo(e.target.value)}/></label>
+      {diario && <div className="data-entrada" role="group" aria-label="Data da entrada"><CalendarDays size={15} aria-hidden="true"/>
+        <input className="data-dia" placeholder="Dia" inputMode="numeric" maxLength={2} value={ehFesta(mes) ? "" : dia} disabled={ehFesta(mes)} onChange={e => setDia(e.target.value.replace(/\D/g, ""))} aria-label="Dia"/>
+        <SeletorDeLista rotulo="Mês" vazio="Mês ou festividade" valor={mes} onChange={setMes} icone={<PartyPopper size={13} aria-hidden="true"/>}
+          opcoes={OPCOES_DE_MES.map(o => ({ valor: o.valor, rotulo: o.rotulo, destaque: o.festa, desabilitada: o.valor === "shieldmeet" && !!anoCampo.trim() && !anoDeShieldmeet(num(anoCampo)), motivo: "Shieldmeet acontece a cada quatro anos" }))}/>
+        <span className="data-ano"><input placeholder="Ano" inputMode="numeric" value={anoCampo} onChange={e => setAno(e.target.value)} aria-label="Ano"/> DR</span></div>}
+      {invalido ? <Aviso erro t={invalido}/> : msg && <Aviso erro={!msg.ok} t={msg.t}/>}
       <div className="campo-editor"><span className="sr-only">Texto do registro</span>
         <EditorLazy key={chaveEditor} inicial={blocos} rotulo="Texto do registro" citaveis={citaveis} onChange={b => { setBlocos(b); setEditou(true); }}/></div>
       {!diario && <div className="row"><button className="btn-primary" disabled={busy}>{busy ? "Salvando…" : "Salvar"}</button></div>}
       {sinc.conflito && <ConflitoAviso conflito={sinc.conflito} onUsarRemoto={sinc.usarRemoto} onManter={sinc.manterMinhas} onFechar={sinc.descartarAviso}/>}
-      {invalido ? <Aviso erro t={invalido}/> : msg && <Aviso erro={!msg.ok} t={msg.t}/>}
     </form>
     {confirmar && <Confirmar titulo="Excluir registro" texto={`Excluir "${reg.title}"?`} acao="Excluir" perigo fazer={excluir} onFechar={() => setConfirmar(false)}/>}
-    {diario&&onOpenContent&&<VinculosDoDiario diaryId={reg.id} onOpenContent={onOpenContent}/>}
+    {vinculos}
   </div>;
 }

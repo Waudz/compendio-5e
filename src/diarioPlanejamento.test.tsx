@@ -36,6 +36,8 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const menu = () => within(screen.getByRole("navigation", { name: "Menu principal" }));
 const abrirSecao = async (nome: string) => { await waitFor(() => expect(menu().getByRole("button", { name: nome })).toBeTruthy()); fireEvent.click(menu().getByRole("button", { name: nome })); };
 
+const escolherMes = (nome: string) => { fireEvent.click(screen.getByRole("button", { name: "Mês" })); fireEvent.click(screen.getByRole("option", { name: nome })); };
+
 describe("Diário (mestre)", () => {
   it("cria, edita com data de Harptos, publica; o Início passa a mostrar título, data e só o primeiro parágrafo", async () => {
     const registros = registrosEmMemoria("mestre");
@@ -47,7 +49,7 @@ describe("Diário (mestre)", () => {
     const titulo = await screen.findByLabelText("Título");
     fireEvent.change(titulo, { target: { value: "4ª Sessão — Caverna" } });
     fireEvent.change(screen.getByLabelText("Dia"), { target: { value: "3" } });
-    fireEvent.change(screen.getByLabelText("Mês"), { target: { value: "12" } });
+    escolherMes("Nightal");
     fireEvent.change(screen.getByLabelText("Ano"), { target: { value: "1491" } });
     fireEvent.change(screen.getByLabelText("Texto do registro"), { target: { value: "Primeiro parágrafo do registro.\n\nSegundo parágrafo." } });
     fireEvent.click(screen.getByRole("button", { name: "Concluir edição" }));
@@ -69,9 +71,9 @@ describe("Diário (mestre)", () => {
     await abrirSecao("Diário"); fireEvent.click(await screen.findByRole("button", { name: /^X/ }));
     fireEvent.click(await screen.findByRole("button", { name: "Ações do registro" })); fireEvent.click(screen.getByRole("menuitem", { name: "Editar" })); await screen.findByLabelText("Dia");
     fireEvent.change(await screen.findByLabelText("Dia"), { target: { value: "45" } });
-    fireEvent.change(screen.getByLabelText("Mês"), { target: { value: "1" } }); fireEvent.change(screen.getByLabelText("Ano"), { target: { value: "1491" } });
+    escolherMes("Hammer"); fireEvent.change(screen.getByLabelText("Ano"), { target: { value: "1491" } });
     expect((await screen.findByText(/Data inválida/)).getAttribute("role")).toBe("alert");
-    fireEvent.change(screen.getByLabelText("Dia"), { target: { value: "" } }); fireEvent.change(screen.getByLabelText("Mês"), { target: { value: "" } }); fireEvent.change(screen.getByLabelText("Ano"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Dia"), { target: { value: "" } }); escolherMes("Mês ou festividade"); fireEvent.change(screen.getByLabelText("Ano"), { target: { value: "" } });
     fireEvent.change(screen.getByLabelText("Título"), { target: { value: "  " } });
     expect((await screen.findByText(/título deve ter/i))).toBeTruthy();
     expect(registros.dados[0].version).toBe(1);
@@ -195,5 +197,24 @@ describe("Capa da campanha", () => {
     fireEvent.change(input, { target: { files: [grande] } });
     expect(await screen.findByText(/no máximo 5 MB/)).toBeTruthy();
     expect(definir).not.toHaveBeenCalled();
+  });
+});
+
+describe("Diário: estados vazios e datas", () => {
+  it("entrada sem texto não mostra a folha; nova entrada foca o título e herda o ano; festividade dispensa o dia", async () => {
+    const registros = registrosEmMemoria("mestre", "u1", [reg({ id: "d1", kind: "diary", title: "Vazia", meta: { sessao: { dia: 2, mes: 12, ano: 1491 } }, content: [] })]);
+    await renderApp({ api: apiC(mestre), registros });
+    await abrirSecao("Diário"); fireEvent.click(await screen.findByRole("button", { name: /^Vazia/ }));
+    expect(await screen.findByText("Nenhum conteúdo escrito")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Entrada do Diário" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Documentos vinculados" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Novo registro/ }));
+    const titulo = await screen.findByDisplayValue("Nova sessão");
+    await waitFor(() => expect(document.activeElement).toBe(titulo));
+    await waitFor(() => expect((screen.getByLabelText("Ano") as HTMLInputElement).value).toBe("1491"));
+    escolherMes("Festival da Lua");
+    expect((screen.getByLabelText("Dia") as HTMLInputElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Concluir edição" }));
+    await waitFor(() => expect(registros.dados.find(r => r.id !== "d1")?.meta).toEqual({ sessao: { festa: "festival-da-lua", ano: 1491 } }));
   });
 });

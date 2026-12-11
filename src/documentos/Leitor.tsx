@@ -10,12 +10,12 @@ import { useDocumentos } from '../compendio/dadosDaCampanha';
 import { useCapaPadrao } from '../compendio/imagensDaCampanha';
 import { ImagemConhecida } from '../compendio/RegistrosCampanha';
 import { ROTULO_DO_PAPEL, rotuloDoTipo } from '../compendio/tiposDescoberta';
-import './leitor.css';
+import { FolhaDePergaminho } from './Folha';
 
 /** O texto do documento, na área de pergaminho. */
 export function TextoDoDocumento({ blocos, onAbrir }: { blocos: BlocoTexto[]; onAbrir?: (s: TabSpec) => void }) {
   if (!temConteudo(blocos)) return null;
-  return <section className="documento-pergaminho" aria-label="Conteúdo"><div className="documento-leitura-corpo"><BlocosComReferencias blocos={blocos} onAbrir={onAbrir}/></div></section>;
+  return <FolhaDePergaminho rotulo="Conteúdo"><BlocosComReferencias blocos={blocos} onAbrir={onAbrir}/></FolhaDePergaminho>;
 }
 
 export function ImagemDoDocumento({ doc, tamanho = 160 }: { doc: Documento; tamanho?: number }) {

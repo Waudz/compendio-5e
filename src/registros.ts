@@ -3,7 +3,7 @@
 // A autorização real é a RLS de `notes`; os filtros daqui são só de apresentação.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { erroCampanha, type Res } from "./campaigns";
-import type { BlocoTexto, DataHarptos } from "./inicio";
+import { ehFesta, ordemDaData, type BlocoTexto, type DataHarptos } from "./inicio";
 
 export type RegistroKind = "diary" | "scene" | "board" | "character";
 export type Visibilidade = "private" | "campaign";
@@ -31,11 +31,11 @@ export const validarTitulo = (t: string) => { const n = t.trim(); return n && n.
 export const publicado = (r: Pick<Registro, "visibility">) => r.visibility === "campaign";
 export const dataSessao = (r: Pick<Registro, "meta">): DataHarptos | null => {
   const s = (r.meta as { sessao?: Partial<DataHarptos> }).sessao;
-  return s && [s.dia, s.mes, s.ano].every(n => Number.isInteger(n)) ? s as DataHarptos : null;
+  return s && Number.isInteger(s.ano) && (ehFesta(s.festa) || [s.dia, s.mes].every(n => Number.isInteger(n))) ? s as DataHarptos : null;
 };
 /** Mais recentes primeiro: data da sessão (ano, mês, dia) e, em empate ou ausência, última atualização. */
 export function ordenarDiario(rs: Registro[]): Registro[] {
-  const chave = (r: Registro) => { const d = dataSessao(r); return d ? d.ano * 10000 + d.mes * 100 + d.dia : -1; };
+  const chave = (r: Registro) => { const d = dataSessao(r); return d ? ordemDaData(d) : -1; };
   return [...rs].sort((a, b) => chave(b) - chave(a) || b.updatedAt.localeCompare(a.updatedAt));
 }
 

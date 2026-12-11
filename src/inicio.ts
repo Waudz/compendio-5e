@@ -3,16 +3,32 @@
 // o que o Início espera receber, para que a integração futura seja só ligar uma fonte real. Nada aqui inventa dados.
 import type { Res, Role } from "./campaigns";
 
-/** Calendário de Harptos (Forgotten Realms): 12 meses de 30 dias. */
+/** Calendário de Harptos (Forgotten Realms): 12 meses de 30 dias e festividades entre eles, que não têm dia. */
 export const HARPTOS_MESES = ["Hammer", "Alturiak", "Ches", "Tarsakh", "Mirtul", "Kythorn", "Flamerule", "Eleasis", "Eleint", "Marpenoth", "Uktar", "Nightal"] as const;
-export type DataHarptos = { dia: number; mes: number; ano: number };
+/** Nome e posição no ano (entre os números dos meses). */
+export const FESTAS_HARPTOS = {
+  midwinter: ["Midwinter", 1.5], greengrass: ["Greengrass", 4.5], midsummer: ["Midsummer", 7.4], shieldmeet: ["Shieldmeet", 7.6],
+  highharvestide: ["Highharvestide", 9.5], "festival-da-lua": ["Festival da Lua", 11.5],
+} as const;
+export type FestaHarptos = keyof typeof FESTAS_HARPTOS;
+export type DataHarptos = { ano: number; dia?: number; mes?: number; festa?: FestaHarptos };
+export const ehFesta = (v: unknown): v is FestaHarptos => typeof v === "string" && Object.prototype.hasOwnProperty.call(FESTAS_HARPTOS, v);
+/** Shieldmeet só acontece a cada quatro anos. */
+export const anoDeShieldmeet = (ano: number) => ano % 4 === 0;
+/** Meses (valor "1" a "12") e festividades, em ordem cronológica. */
+export const OPCOES_DE_MES: readonly { valor: string; rotulo: string; festa: boolean }[] = [
+  ...HARPTOS_MESES.map((rotulo, i) => ({ valor: String(i + 1), rotulo: rotulo as string, festa: false, posicao: i + 1 })),
+  ...Object.entries(FESTAS_HARPTOS).map(([valor, [rotulo, posicao]]) => ({ valor, rotulo: rotulo as string, festa: true, posicao })),
+].sort((a, b) => a.posicao - b.posicao).map(({ valor, rotulo, festa }) => ({ valor, rotulo, festa }));
+/** Para ordenar entradas: ano, posição no ano e dia. */
+export const ordemDaData = (d: DataHarptos) => d.ano * 10000 + (d.festa ? Math.round(FESTAS_HARPTOS[d.festa][1] * 100) : (d.mes ?? 0) * 100 + (d.dia ?? 0));
 
-/** "3 de Nightal, 1491 DR". Data ausente, fora do intervalo ou malformada => null (nunca texto inventado). */
+/** "3 de Nightal, 1491 DR" ou "Festival da Lua, 1491 DR". Data ausente, fora do intervalo ou malformada => null (nunca texto inventado). */
 export function formatarDataHarptos(d: Partial<DataHarptos> | null | undefined): string | null {
-  if (!d) return null;
-  const { dia, mes, ano } = d;
-  if (![dia, mes, ano].every(n => Number.isInteger(n))) return null;
-  if (mes! < 1 || mes! > 12 || dia! < 1 || dia! > 30) return null;
+  if (!d || !Number.isInteger(d.ano)) return null;
+  const { dia, mes, ano, festa } = d;
+  if (festa !== undefined) return ehFesta(festa) && (festa !== "shieldmeet" || anoDeShieldmeet(ano!)) ? `${FESTAS_HARPTOS[festa][0]}, ${ano} DR` : null;
+  if (![dia, mes].every(n => Number.isInteger(n)) || mes! < 1 || mes! > 12 || dia! < 1 || dia! > 30) return null;
   return `${dia} de ${HARPTOS_MESES[mes! - 1]}, ${ano} DR`;
 }
 

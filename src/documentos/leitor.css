@@ -12,3 +12,14 @@
 .documento-leitura-corpo { max-inline-size: 68ch; margin-inline: auto; overflow-wrap: anywhere; }
 .documento-pergaminho :is(p, h4, h5, h6, blockquote) { margin: 0 0 .75em; color: inherit; white-space: pre-wrap; }
 .documento-pergaminho :is(h4, h5, h6) { font-family: inherit; }
+/* dentro da folha nada usa as cores do tema: tudo precisa ser legível no papel claro */
+.documento-pergaminho .conteudo-leve :is(.cl-h1, .cl-h2, .cl-h3, blockquote, pre, .cl-marca) { color: inherit; }
+.documento-pergaminho .conteudo-leve :is(code, pre) { background: rgba(80, 55, 20, .1); }
+.documento-pergaminho .conteudo-leve blockquote { border-left-color: rgba(80, 55, 20, .35); }
+.documento-pergaminho .conteudo-leve span[style^="color"] { filter: brightness(.6); }
+.documento-pergaminho .conteudo-leve [style*="background"] { color: #f6efdd; }
+.documento-pergaminho :is(.carta-ref, a, .btn-link) { color: #6b3a12; text-decoration: underline; text-underline-offset: 2px; }
+.documento-pergaminho :is(.muted, .mencoes-do-texto) { color: #5d4f3a; }
+.documento-pergaminho img { max-width: 100%; height: auto; }
+.documento-pergaminho h1 { margin: 0 0 4px; font-family: inherit; font-size: 28px; line-height: 1.25; color: inherit; overflow-wrap: anywhere; }
+.documento-pergaminho time { display: block; margin-bottom: 18px; font-style: italic; color: #5d4f3a; }

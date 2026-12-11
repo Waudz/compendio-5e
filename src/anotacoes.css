@@ -20,7 +20,8 @@
 .nota .nota-titulo:focus-visible { outline: none; box-shadow: 0 1px 0 var(--accent); }
 .nota-estado { font-size: 12px; white-space: nowrap; order: 3; flex-basis: 100%; margin-top: -4px; }
 /* escrita natural: sem caixa, sem moldura, cresce com o texto */
-.nota .page-editor, .diario-edicao .page-editor { border: 0; background: transparent; padding: 0; min-height: 60vh; }
+.nota .page-editor { min-height: 60vh; }
+.nota .page-editor, .diario-edicao .page-editor { border: 0; background: transparent; padding: 0; }
 .nota .page-editor :is(.bn-editor, .ProseMirror), .diario-edicao .page-editor :is(.bn-editor, .ProseMirror) { padding-inline: 0 0; font-size: 16px; line-height: 1.65; }
 .so-celular, .btn-link.diario-voltar.so-celular { display: none !important; }
 @media (max-width: 700px) {
@@ -30,13 +31,6 @@
 }
 
 /* Diário: edição centralizada, largura de leitura confortável */
-.diario-edicao { max-width: 820px; margin-inline: auto; width: 100%; }
-.diario-edicao form { max-width: none; display: flex; flex-direction: column; gap: 14px; }
-.diario-edicao .data-harptos { display: flex; flex-wrap: wrap; gap: 10px 14px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 12px; margin: 0; }
-.diario-edicao .data-harptos legend { font-size: 12px; color: var(--text-2); padding: 0 6px; }
-.diario-edicao .data-harptos label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
-.diario-edicao .data-harptos input { width: 90px; }
-.diario-edicao .data-harptos select { width: 170px; }
 .diario-edicao .nota-titulo { background: transparent; border: 0; padding: 4px 0; min-height: 0; width: 100%; font-size: 30px; font-weight: 700; }
 .diario-edicao .nota-titulo:focus-visible { outline: none; box-shadow: 0 1px 0 var(--accent); }
 .registro-linha { position: relative; }
@@ -51,8 +45,45 @@
 .mencoes-do-texto p > span { font-weight: 700; }
 
 .diario-visibilidade{display:inline-flex;align-items:center;gap:4px}
+/* cabeçalho da edição: o estado tem lugar reservado e os botões ficam presos à direita */
+.diario-acoes{margin-left:auto;justify-content:flex-end;align-items:center}
+.nota-estado.estado-salvamento{width:auto;text-align:left}
+.diario-folha{max-width:820px;margin-inline:auto}
+@media (max-width:700px){.content.registro.diario{padding-inline:8px}.diario-folha{padding:18px 14px}}
 .diario-topo{align-items:center;gap:8px;flex-wrap:wrap}
-@media (max-width:700px){.mobile-simple .diario-nav button:not(:first-child):not(:last-child){display:none}}
 .diario-filtro{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
-.diario-filtro button{font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.diario-filtro button{flex:1 0 auto;font-size:12px;padding:5px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)}
 .diario-filtro button[aria-pressed="true"]{color:var(--text);border-color:var(--accent);background:var(--panel)}
+
+/* edição do Diário: uma coluna de texto, sem cartões; o editor ocupa a altura que sobra */
+.explorador-principal:has(> .diario-edicao) { display: flex; flex-direction: column; }
+.diario-edicao { display: flex; flex-direction: column; flex: 1 0 auto; gap: 8px; box-sizing: border-box; }
+.diario-edicao > * { width: 100%; max-width: 720px; margin-inline: auto; box-sizing: border-box; }
+.diario-edicao > .diario-topo { margin-block: 0; }
+.diario-edicao form { flex: 1; display: flex; flex-direction: column; gap: 6px; margin-block: 0; }
+.diario-edicao .nota-titulo { margin: 0; }
+.diario-edicao .nota-titulo-campo { flex: none; }
+.diario-edicao .campo-editor { flex: 1; display: flex; flex-direction: column; margin-top: 4px; }
+.diario-edicao .campo-editor > :not(.sr-only, style), .diario-edicao .page-editor > :not(style) { flex: 1; display: flex; flex-direction: column; }
+.diario-edicao .page-editor { flex: 1; display: flex; flex-direction: column; min-height: 180px; }
+.diario-edicao .page-editor :is(.bn-editor, .ProseMirror) { flex: 1; cursor: text; }
+.data-entrada { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-2); font-size: 13px; }
+.data-entrada input, .data-entrada .seletor-lista { height: 32px; margin: 0; padding: 4px 8px; box-sizing: border-box; background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 6px; font: inherit; font-size: 13px; }
+.data-entrada input:hover:not(:disabled), .data-entrada .seletor-lista:hover { background: var(--hover); }
+.data-entrada input:focus-visible, .data-entrada .seletor-lista:focus-visible { border-color: var(--accent); outline: none; }
+.data-entrada input:disabled { opacity: .4; }
+.data-entrada .data-dia { width: 52px; }
+.data-entrada .seletor-lista { width: auto; min-width: 150px; }
+.data-ano { display: inline-flex; align-items: center; gap: 2px; }
+.data-ano input { width: 64px; }
+.diario-sem-texto { max-width: 780px; width: 100%; margin-inline: auto; }
+.diario-sem-texto h1 { margin-bottom: 4px; }
+.content.registro.diario > .diario-topo, .content.registro.diario > .diario-nav, .content.registro.diario > .vinculos-diario { max-width: 820px; width: 100%; margin-inline: auto; box-sizing: border-box; }
+@media (max-width:700px) {
+  .diario-edicao .rotulo-longo { display: none; }
+  .diario-edicao .nota-titulo { font-size: 22px; }
+  .diario-edicao .diario-acoes { width: auto; flex-wrap: nowrap; gap: 6px; }
+  .diario-edicao .diario-acoes .estado-salvamento { flex-basis: auto; width: 10.5em; font-size: 11px; }
+  .diario-edicao .diario-topo { flex-wrap: nowrap; }
+  .diario-edicao .diario-visibilidade { font-size: 0; gap: 0; }
+}

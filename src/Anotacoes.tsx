@@ -19,6 +19,7 @@ import { Explorador } from "./ui/Explorador";
 import { Confirmar } from "./ui/Confirmar";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import { useAutossalvar } from "./useAutossalvar";
+import { EstadoDeSalvamento } from "./ui/EstadoDeSalvamento";
 import { useUnsavedGuard } from "./unsaved";
 import type { TabSpec } from "./workspace";
 import "./anotacoes.css";
@@ -94,7 +95,8 @@ export function Nota({ id, onVoltar, tabId, menu }: { id: string; onVoltar?: () 
     void api.get(id).then(r => { if (!vivo) return; if (!r.ok) { setErro(r.error); return; } if (r.data) { aplicar(r.data); setChave(k => k + 1); } else setReg(null); });
     return () => { vivo = false; };
   }, [api, id, aplicar]);
-  const sujo = !!reg && (editou || titulo !== reg.title);
+  // o servidor apara o título (e dá um a quem ficou sem): comparar assim evita devolver o texto ao campo durante a digitação
+  const sujo = !!reg && (editou || (titulo.trim() || SEM_TITULO) !== reg.title);
   const sinc = useSincronia({ id, versao: reg?.version ?? 0, sujo, origem,
     aoRemoto: r => { aplicar(r); setChave(k => k + 1); }, aoExcluido: () => setReg(null), aoManter: r => setReg(x => x ? { ...x, version: r.version } : x) });
   useUnsavedGuard(tabId ?? `nota:${id}`, sujo);
@@ -106,7 +108,7 @@ export function Nota({ id, onVoltar, tabId, menu }: { id: string; onVoltar?: () 
     }
     setErro(""); publicarRegistro(r.data, origem);
     return r.data;
-  }, (r, atual) => { setReg(r); if (atual) { setEditou(false); setTitulo(r.title); } });
+  }, (r, atual) => { setReg(r); if (atual) setEditou(false); });
   const voltar = onVoltar && <button type="button" className="btn-link diario-voltar so-celular" onClick={() => void salvar().then(ok => { if (ok) onVoltar(); })}><ArrowLeft size={16} aria-hidden="true"/> Anotações</button>;
   if (reg === undefined) return <div className="content">{erro ? <Aviso erro t={erro}/> : <Carregando/>}</div>;
   if (reg === null) return <div className="content">{voltar}<Aviso t="Anotação não encontrada ou excluída."/></div>;
@@ -114,7 +116,7 @@ export function Nota({ id, onVoltar, tabId, menu }: { id: string; onVoltar?: () 
     {voltar}
     <div className="nota-cabeca"><label className="nota-titulo-campo"><span className="sr-only">Título</span><input className="nota-titulo" aria-label="Título" value={titulo} maxLength={120} placeholder={SEM_TITULO} onChange={e => setTitulo(e.target.value)}/></label>
       {menu}
-      <span role="status" className="nota-estado muted">{erro ? "Não salvou" : sujo ? "Salvando…" : "Salvo"}</span></div>
+      <EstadoDeSalvamento className="nota-estado" salvando={sujo && !erro} sujo={sujo} erro={!!erro}/></div>
     <EditorLazy key={chave} inicial={reg.content} rotulo="Texto da anotação" citaveis={citaveis} onChange={b => { setBlocos(b); setEditou(true); }}/>
     {erro && <Aviso erro t={erro} onRetry={() => void salvar()}/>}
     {sinc.conflito && <ConflitoAviso conflito={sinc.conflito} onUsarRemoto={sinc.usarRemoto} onManter={sinc.manterMinhas} onFechar={sinc.descartarAviso}/>}

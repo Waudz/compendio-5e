@@ -193,3 +193,14 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
   :is(.modal-corpo, .codex-editor.cd-form, .item-pessoal.item-pessoal) :is(textarea, input:not([type="checkbox"], [type="radio"]), select) { font-size: 16px; }
 }
 .codex-editor.cd-form { gap: 10px; }
+
+/* indicador de salvamento: largura reservada, não empurra os vizinhos */
+.estado-salvamento { display: inline-block; flex: none; width: 12.5em; font-size: 12px; line-height: 1.4; white-space: nowrap; text-align: right; }
+
+.seletor-lista { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; width: 190px; margin: 0; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 10px 11px; font: inherit; font-size: 14px; }
+.seletor-lista-valor { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; }
+.seletor-lista-opcoes { display: flex; flex-direction: column; min-width: 190px; max-height: min(320px, 60vh); overflow-y: auto; }
+.seletor-lista-opcoes button { display: flex; align-items: center; gap: 6px; width: 100%; margin: 0; padding: 7px 10px; background: none; border: 0; border-radius: 6px; color: var(--text); font: inherit; font-size: 14px; text-align: left; flex: none; }
+.seletor-lista-opcoes button:hover:not(:disabled), .seletor-lista-opcoes button:focus-visible { background: var(--hover); }
+.seletor-lista-opcoes button[aria-selected="true"] { font-weight: 700; }
+.seletor-lista-opcoes button:disabled { opacity: .45; }

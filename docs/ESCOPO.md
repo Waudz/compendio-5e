@@ -718,3 +718,13 @@ Em aberto:
 - Armas, Armaduras, Equipamentos, Ferramentas, Poções, Pergaminhos, Alimentos e bebidas, Objetos de valor, Materiais (`mercadoria`), Materiais de criaturas (`material-criatura`), Itens de missão (`missao`, ícone de chave), Diversos; montarias e veículos só vêm do catálogo.
 - Magia, raridade e sintonização são propriedades à parte; `Mágicos` é filtro transversal.
 - Componente de magia: propriedade opcional `componente` do item (magias, consumido, valorMinimo, substituivelPorFoco), sem automação ainda.
+
+## Itens: propriedades por exemplar e equipamento base (11/12/2026)
+- Criar, editar, personalizar e entregar item usam o mesmo formulário de natureza mágica: "Item mágico", raridade, "Requer sintonização" e "Efeitos mecânicos" (só o mestre). Descrições aceitam até 10.000 caracteres. Tudo isso depende da migração `0054` (proposta, não aplicada); sem ela o formulário mostra só o que o banco guarda. Armas e armaduras avulsas não calculam dano nem CA.
+- A escolha da base usa a pesquisa, os filtros, a ordenação e os cartões do catálogo, só com bases compatíveis.
+
+## Diário (11/12/2026, pedido do William)
+- Leitura (mestre e jogador) na mesma folha dos Documentos; edição na interface convencional, em uma coluna centralizada. Entrada sem texto mostra "Nenhum conteúdo escrito", sem folha vazia.
+- Data opcional: dia (1 a 30), mês ou festividade de Harptos e ano. Festividade não tem dia; Shieldmeet só em anos múltiplos de quatro; o ano começa no da última entrada datada. Gravada em `meta.sessao` (`{dia, mes, ano}` ou `{festa, ano}`), sem migração. Não há tela de calendário nem passagem de tempo.
+- Documentos vinculados: janela com pesquisa e seleção múltipla; seção compacta abaixo da folha, oculta quando vazia; "Vincular documento" no menu da entrada; desvincular não apaga o documento. Vincular não muda a visibilidade.
+- O estado de salvamento tem largura fixa (Diário e Anotações). O editor de texto não aceita imagens.
