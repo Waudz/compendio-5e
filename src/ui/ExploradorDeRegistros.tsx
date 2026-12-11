@@ -1,6 +1,7 @@
-import { ChevronRight, Folder, FolderOpen, type LucideIcon } from "lucide-react";
+import { ChevronRight, EyeOff, Folder, FolderOpen, Plus, type LucideIcon } from "lucide-react";
 import { Carregando } from "./Carregando";
 import { MenuDeAcoes, type AcaoDeMenu } from "./MenuDeAcoes";
+import { MenuDeContexto, useMenuDeContexto } from "./MenuDeContexto";
 // Explorador de uma lista que já existe (Personagens, Organizações, Documentos): a lista completa fica no painel,
 // os nomes na lateral, e o registro escolhido abre no próprio painel. Ctrl/botão do meio continuam abrindo outra aba.
 import { lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -57,22 +58,32 @@ export function useRegistroAberto<T = TabSpec>(id: string) {
 
 type ItemLateral = { id: string; nome: string; spec: TabSpec };
 /** Seção da lateral à maneira de uma árvore de arquivos: a seta só expande, o nome seleciona (e filtra a página principal), os itens abrem o registro. */
-export type PastaLateral = { id: string; nome: string; quantidade?: number; aberta: boolean; atual?: boolean; nota?: string; icone?: LucideIcon; itens: ItemLateral[]; acoes?: AcaoDeMenu[]; aoAlternar: () => void; aoEscolher?: () => void; aoDireito?: () => void; /** Fixados: itens reordenáveis. */ ordenar?: { mover: (id: string, delta: number) => void; reordenar: (de: string, para: string) => void }; prefixoDoItem?: string };
+export type PastaLateral = { id: string; nome: string; quantidade?: number; aberta: boolean; atual?: boolean; /** Grupo privado do mestre: ícone de olho riscado com explicação. */ privado?: boolean; icone?: LucideIcon; itens: ItemLateral[]; /** Reticências e botão direito. */ acoes?: AcaoDeMenu[]; aoAlternar: () => void; aoEscolher?: () => void; /** Fixados: itens reordenáveis. */ ordenar?: { mover: (id: string, delta: number) => void; reordenar: (de: string, para: string) => void }; prefixoDoItem?: string };
 export type GrupoLateral = { titulo?: string; itens: ItemLateral[];
   /** Mostra o grupo como uma seção expansível (seta, ícone, nome e quantidade). */ pasta?: Omit<PastaLateral, "id" | "nome" | "itens" | "ordenar">;
   /** Coleções dentro do grupo (grupos de NPCs), cada uma com a mesma aparência. */ pastas?: PastaLateral[];
-  /** Ação discreta ao fim do grupo (ex.: "Novo grupo"). */ novo?: { rotulo: string; aoClicar: () => void };
-  /** Botão direito no título do grupo. */ aoDireitoTitulo?: () => void;
+  /** Botão discreto de adicionar no cabeçalho do grupo (ex.: "Novo grupo"). */ novo?: { rotulo: string; aoClicar: () => void };
+  /** Menu do botão direito no título do grupo. */ acoesDoTitulo?: AcaoDeMenu[];
   /** Grupo de fixados: pode ser reordenado. */ ordenar?: { mover: (id: string, delta: number) => void; reordenar: (de: string, para: string) => void } };
 
+function CabecalhoDoGrupo({ g }: { g: GrupoLateral }) {
+  const contexto = useMenuDeContexto();
+  return <div className="explorador-grupo-cab" onContextMenu={g.acoesDoTitulo?.length ? contexto.abrir : undefined}>
+    <h2 className="explorador-grupo">{g.titulo}</h2>
+    {g.novo && <button type="button" className="lat-novo" aria-label={g.novo.rotulo} title={g.novo.rotulo} onClick={g.novo.aoClicar}><Plus size={14} aria-hidden="true"/></button>}
+    <MenuDeContexto ponto={contexto.ponto} acoes={g.acoesDoTitulo ?? []} rotulo={`Ações de ${g.titulo}`} aoFechar={contexto.fechar}/>
+  </div>;
+}
+
 function Pasta({ p, aberto, abrir }: { p: PastaLateral; aberto: TabSpec | undefined; abrir: (s: TabSpec | undefined) => void }) {
-  const nav = useAbrirEmAba(), Icone = p.icone ?? (p.aberta ? FolderOpen : Folder);
+  const nav = useAbrirEmAba(), Icone = p.icone ?? (p.aberta ? FolderOpen : Folder), contexto = useMenuDeContexto();
   return <li className="pasta">
-    <div className="pasta-linha" data-atual={p.atual ? "true" : undefined} onContextMenu={p.aoDireito ? (e => { e.preventDefault(); p.aoDireito!(); }) : undefined}>
+    <div className="pasta-linha" data-atual={p.atual ? "true" : undefined} onContextMenu={p.acoes?.length ? contexto.abrir : undefined}>
       <button type="button" className="pasta-seta" aria-label={`${p.aberta ? "Recolher" : "Expandir"} ${p.nome}`} aria-expanded={p.aberta} onClick={p.aoAlternar}><ChevronRight size={14} aria-hidden="true" className={p.aberta ? "aberta" : undefined}/></button>
       <button type="button" className="pasta-nome" aria-current={p.atual ? "true" : undefined} onClick={p.aoEscolher ?? p.aoAlternar}>
-        <Icone size={14} aria-hidden="true"/><span>{p.nome}</span>{p.nota && <small className="muted">{p.nota}</small>}<small className="pasta-qtd" aria-label={`${p.quantidade ?? p.itens.length} integrantes`}>{p.quantidade ?? p.itens.length}</small></button>
+        <Icone size={14} aria-hidden="true"/><span className="pasta-texto" title={p.nome}>{p.nome}</span>{p.privado && <span className="grupo-privado" role="img" aria-label="Privado do mestre" title="Privado do mestre: os jogadores não veem este grupo"><EyeOff size={13} aria-hidden="true"/></span>}<small className="pasta-qtd" aria-label={`${p.quantidade ?? p.itens.length} integrantes`}>{p.quantidade ?? p.itens.length}</small></button>
       {p.acoes && p.acoes.length > 0 && <MenuDeAcoes rotulo={`Ações de ${p.nome}`} acoes={p.acoes}/>}
+      <MenuDeContexto ponto={contexto.ponto} acoes={p.acoes ?? []} rotulo={`Ações de ${p.nome}`} aoFechar={contexto.fechar}/>
     </div>
     {p.aberta && (p.itens.length ? (p.ordenar
       ? <div className="pasta-itens"><ListaDeFixados rotulo={p.nome} mover={p.ordenar.mover} reordenar={p.ordenar.reordenar} itens={p.itens.map(x => ({ id: x.id, nome: x.nome, atual: aberto?.ref === x.spec.ref, aoClicar: e => { if (!nav.aoClicar(e, x.spec)) abrir(x.spec); }, aoMeio: e => nav.aoBotaoDoMeio(e, x.spec), aoDireito: e => nav.aoClicarDireito(e, x.spec) }))}/></div>
@@ -99,9 +110,8 @@ export function ExploradorDeRegistros({ rotuloLista, listaAtiva = true, aoLista,
       if (pasta ? !g.itens.length : !(g.itens.length > 0 || !!g.pastas?.length || !!g.novo)) return null;
       return <section key={g.titulo ?? i} className="lat-secao">
         {pasta ? <ul className="explorador-nomes lista-pastas"><Pasta p={pasta} aberto={aberto} abrir={abrir}/></ul> : <>
-          {g.titulo && <h2 className="explorador-grupo" onContextMenu={g.aoDireitoTitulo ? (e => { e.preventDefault(); g.aoDireitoTitulo!(); }) : undefined}>{g.titulo}</h2>}
+          {g.titulo && <CabecalhoDoGrupo g={g}/>}
           {g.pastas && g.pastas.length > 0 && <ul className="explorador-nomes lista-pastas" aria-label={g.titulo}>{g.pastas.map(p => <Pasta key={p.id} p={{ ...p, prefixoDoItem: `No grupo ${p.nome}` }} aberto={aberto} abrir={abrir}/>)}</ul>}
-          {g.novo && <button type="button" className="lat-novo" onClick={g.novo.aoClicar}>{g.novo.rotulo}</button>}
           {g.ordenar ? <ListaDeFixados rotulo={g.titulo} mover={g.ordenar.mover} reordenar={g.ordenar.reordenar} itens={g.itens.map(x => ({ id: x.id, nome: x.nome, atual: aberto?.ref === x.spec.ref, aoClicar: e => { if (!nav.aoClicar(e, x.spec)) abrir(x.spec); }, aoMeio: e => nav.aoBotaoDoMeio(e, x.spec), aoDireito: e => nav.aoClicarDireito(e, x.spec) }))}/>
             : g.itens.length > 0 && <ul className="explorador-nomes">{g.itens.map(x => <li key={x.id}><button type="button" aria-label={`Na lista: ${x.nome}`} aria-current={aberto?.ref === x.spec.ref ? "true" : undefined}
               onClick={e => { if (!nav.aoClicar(e, x.spec)) abrir(x.spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, x.spec)} onContextMenu={e => nav.aoClicarDireito(e, x.spec)}>{x.nome}</button></li>)}</ul>}

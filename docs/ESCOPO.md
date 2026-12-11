@@ -841,3 +841,9 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - Locais: lateral com "Fixados" recolhível e independente da "Hierarquia geográfica" (atalho não expande a árvore; fixados expandem os subordinados na própria seção). Páginas com seções "Fixados" e "Demais …" recolhíveis. Título da aba acompanha a página aberta (`src/ui/tituloDaAba.ts`). Estado de seções em `src/ui/secoesAbertas.ts`.
 - Personagens: lateral em árvore (Aventureiros, NPCs fixados, grupos, Sem grupo) com categorias clicáveis como filtro único; "Novo grupo" direto (botão na lateral ou botão direito em "Grupos de NPCs").
 - `src/ui/BarraDeFiltros.tsx`: busca + Filtros (contagem, chips removíveis, Limpar tudo) + ordenação + visão + seleção múltipla compacta. Aplicada em Personagens; Locais, Organizações, Documentos, Bestiário e Itens ainda usam `FerramentasCategoria` e são o próximo passo de padronização.
+
+## Menus na viewport e janela "Gerenciar grupos" — 11/12/2026
+- `src/ui/MenuFlutuante.tsx` (posição fixa em portal, vira para o lado/para cima conforme o espaço) é a base de MenuDeAcoes, BotaoCriar (Criar), MenuDeOrdem e do novo `MenuDeContexto` (botão direito). Corrige o menu "Criar" cortado na borda direita.
+- Menu do NPC: "Adicionar a grupos…" (vários grupos, "Criar novo grupo" com nome e visibilidade, NPC entra no novo; funciona sem grupos) antes de Excluir, que fica por último e separado.
+- Lateral: "+" discreto no cabeçalho de Grupos de NPCs; botão direito abre menu (Novo grupo, Gerenciar grupos, Expandir/Recolher todos). Linhas dos grupos com coluna própria para reticências, nome truncado com tooltip, ícone de olho riscado para privado e quantidade à direita.
+- "Gerenciar grupos": duas colunas (lista com arrastar e menu; detalhe com nome, visibilidade e Integrantes com retrato) e uma coluna no celular. Nome, visibilidade e integrantes são rascunho até Salvar; Adicionar abre seletor pesquisável de seleção múltipla.

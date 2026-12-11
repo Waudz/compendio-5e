@@ -15,4 +15,3 @@
 .chip-filtro:hover { background: var(--accent-soft); }
 @media (max-width: 480px) { .barra-filtros-busca { flex-basis: 100%; } .barra-filtros-painel { position: fixed; left: 16px; right: 16px; top: auto; width: auto; } .barra-filtros-texto { display: inline; } }
 .barra-filtros .cd-order-menu { display: inline-flex; position: relative; }
-@media (min-width: 701px) { .barra-filtros .cd-order-menu .menu-acoes-lista { position: absolute; top: 100%; right: 0; left: auto; } }

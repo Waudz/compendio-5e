@@ -15,7 +15,7 @@ import { origemPublica, rotuloClasse, rotuloRaca } from './criador/rotulos';
 // Ficha completa só para dono/mestre; os demais consultam a identidade pública na carta compartilhada.
 import { ROTULO_SITUACAO, useCiclo } from "./CicloPersonagens";
 import { criacaoIncompleta } from "./criador/incompleta";
-import { Drama, Pencil, Pin, Settings2, Trash2, UserRound, Users } from "lucide-react";
+import { ChevronsDownUp, ChevronsUpDown, Drama, Pencil, Pin, Plus, Settings2, Trash2, UserRound, Users } from "lucide-react";
 import type { AcaoDeMenu } from "./ui/MenuDeAcoes";
 import { BotaoCriar, type OpcaoDeCriacao } from "./ui/BotaoCriar";
 import { BarraDeSelecao, useSelecao } from "./ui/SelecaoMultipla";
@@ -262,8 +262,11 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
 
   const extrasDe = (linha: LinhaCompendio) => {
     const l = linha as LinhaDePersonagem;
-    const grupos: AcaoDeMenu[] = mestre && l.npc && gp.disponivel ? [{ rotulo: "Grupos de NPCs…", icone: Users, acao: () => setGruposDoNpc({ id: l.id, nome: l.title }) }] : [];
-    return [...extrasBase(linha), ...grupos];
+    const grupos: AcaoDeMenu[] = mestre && l.npc && gp.disponivel ? [{ rotulo: "Adicionar a grupos…", icone: Users, acao: () => setGruposDoNpc({ id: l.id, nome: l.title }) }] : [];
+    const base = extrasBase(linha), fim = base.findIndex(a => a.perigo);
+    // Excluir fica por último e separado das demais ações
+    if (fim < 0) return [...base, ...grupos];
+    return [...base.slice(0, fim), ...grupos, { ...base[fim], separa: true }, ...base.slice(fim + 1)];
   };
   const extrasBase = (linha: LinhaCompendio) => {
     const l = linha as LinhaDePersonagem, p = l.personagem;
@@ -331,7 +334,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
           {descartando === g.id ? <><button className="btn-secondary danger" onClick={() => descartar(g)}>Confirmar descarte</button><button className="btn-secondary" onClick={() => setDescartando(null)}>Cancelar</button></>
             : <button className="btn-secondary danger" onClick={() => setDescartando(g.id)} aria-label={`Descartar rascunho local ${g.nome}`}>Descartar</button>}</span></li>)}</ul></div>}
     {criandoNpc && <EditorConhecimento category="npc" entry={null} onDone={id => { setCriandoNpc(false); avisarRegistros(); if (!id) return; avisarConhecimento(); setAviso(null); onOpenContent(registroSpec(id)); }}/>}
-    {(gerenciandoGrupos || grupoEditado) && <JanelaDeGrupos inicial={grupoEditado} onFechar={() => { setGerenciandoGrupos(false); setGrupoEditado(undefined); }} npcs={universo.filter(l => l.npc).map(l => ({ id: l.id, nome: l.title })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))}/>}
+    {(gerenciandoGrupos || grupoEditado) && <JanelaDeGrupos inicial={grupoEditado} onFechar={() => { setGerenciandoGrupos(false); setGrupoEditado(undefined); }} npcs={universo.filter(l => l.npc)}/>}
     {novoGrupo && <JanelaNovoGrupo onFechar={() => setNovoGrupo(false)} onCriado={id => { setCategoria(id); abertas.definir(id, true); abrirAqui(undefined); setGrupoEditado(id); }}/>}
     {gruposDoNpc && <JanelaDosGruposDoNpc npc={gruposDoNpc} onFechar={() => setGruposDoNpc(null)}/>}
     {falha && <Aviso erro t={falha}/>}{janelas}
@@ -344,10 +347,11 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
       { titulo: "Aventureiros", itens: itensDe([...latMeus, ...latOutros]), pasta: { aberta: abertas.aberta("aventureiros", true), atual: categoria === "aventureiros" && !aberto, aoAlternar: () => abertas.alternar("aventureiros", true), aoEscolher: () => { abrirAqui(undefined); setCategoria("aventureiros"); } } },
       ...(latFixos.length ? [{ titulo: "NPCs fixados", itens: itensDe(latFixos), ordenar: { mover: fx.mover, reordenar: fx.reordenar }, pasta: { icone: Pin, aberta: abertas.aberta("fixados", true), atual: categoria === "fixados" && !aberto, aoAlternar: () => abertas.alternar("fixados", true), aoEscolher: () => { abrirAqui(undefined); setCategoria("fixados"); } } }] : []),
       ...(gp.disponivel && (gp.grupos.length > 0 || mestre) ? [{ titulo: "Grupos de NPCs", itens: [],
-        novo: mestre ? { rotulo: "Novo grupo", aoClicar: () => setNovoGrupo(true) } : undefined, aoDireitoTitulo: mestre ? () => setNovoGrupo(true) : undefined,
-        pastas: gp.grupos.map(g => ({ id: g.id, nome: g.name, quantidade: universo.filter(l => l.npc && g.members.includes(l.id)).length, aberta: abertas.aberta(g.id), atual: g.id === categoria && !aberto, nota: mestre && g.visibility === "mestre" ? "privado" : undefined,
+        novo: mestre ? { rotulo: "Novo grupo", aoClicar: () => setNovoGrupo(true) } : undefined, acoesDoTitulo: mestre ? [
+          { rotulo: "Novo grupo", icone: Plus, acao: () => setNovoGrupo(true) }, { rotulo: "Gerenciar grupos", icone: Settings2, acao: () => setGerenciandoGrupos(true) },
+          { rotulo: "Expandir todos", icone: ChevronsUpDown, separa: true, acao: () => gp.grupos.forEach(g => abertas.definir(g.id, true)) }, { rotulo: "Recolher todos", icone: ChevronsDownUp, acao: () => gp.grupos.forEach(g => abertas.definir(g.id, false)) }] : undefined,
+        pastas: gp.grupos.map(g => ({ id: g.id, nome: g.name, quantidade: universo.filter(l => l.npc && g.members.includes(l.id)).length, aberta: abertas.aberta(g.id), atual: g.id === categoria && !aberto, privado: mestre && g.visibility === "mestre",
           itens: itensDe(todasLinhas.filter(l => l.npc && g.members.includes(l.id))), aoAlternar: () => abertas.alternar(g.id), aoEscolher: () => { abrirAqui(undefined); setCategoria(g.id); },
-          aoDireito: mestre ? () => setGrupoEditado(g.id) : undefined,
           acoes: mestre ? [{ rotulo: "Gerenciar grupo", icone: Pencil, acao: () => setGrupoEditado(g.id) }, { rotulo: "Excluir grupo", icone: Trash2, perigo: true, acao: () => excluirGrupo(g.id, g.name) }] : undefined })) }] : []),
       { titulo: gp.grupos.length ? "Sem grupo" : "NPCs", itens: itensDe(latSemGrupo), pasta: { aberta: abertas.aberta("semgrupo", true), atual: categoria === "semgrupo" && !aberto, aoAlternar: () => abertas.alternar("semgrupo", true), aoEscolher: () => { abrirAqui(undefined); setCategoria("semgrupo"); } } }]}>
     {pagina}

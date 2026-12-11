@@ -1,11 +1,16 @@
 // Grupos de NPCs (0057): listas que o mestre monta como quiser (um NPC pode estar em vários). Não mexem em vínculos de local nem de organização.
 // Privado do mestre ou visível aos jogadores; o servidor entrega ao jogador só os grupos liberados e, neles, só os NPCs que ele já conhece.
-import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, EyeOff, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCampaigns } from "../CampaignsContext";
 import { Aviso } from "../Diario";
 import { useConfirmar } from "../ui/Confirmar";
 import { Modal } from "../ui/Modal";
+import { MenuDeAcoes } from "../ui/MenuDeAcoes";
+import { ImagemLinha } from "./ComponentesCategoria";
+import { pesquisarRegistros } from "./SeletorRegistro";
+import type { LinhaCompendio } from "./consulta";
+import "./gruposDeNpcs.css";
 import { EVENTO_CODEX, useCodexApi, type GrupoDeNpcs, type VisibilidadeDoGrupo } from "./conhecimento";
 
 const EVENTO_GRUPOS = "compendio:grupos-de-npcs";
@@ -46,67 +51,148 @@ type Npc = { id: string; nome: string };
 const SeletorVisibilidade = ({ valor, aoMudar, rotulo = "Visibilidade do grupo" }: { valor: VisibilidadeDoGrupo; aoMudar: (v: VisibilidadeDoGrupo) => void; rotulo?: string }) =>
   <select aria-label={rotulo} value={valor} onChange={e => aoMudar(e.target.value as VisibilidadeDoGrupo)}>{(Object.keys(ROTULO_VISIBILIDADE) as VisibilidadeDoGrupo[]).map(v => <option key={v} value={v}>{ROTULO_VISIBILIDADE[v]}</option>)}</select>;
 
-/** O mestre cria, renomeia, reorganiza e exclui grupos e escolhe os NPCs de cada um. */
-export function JanelaDeGrupos({ npcs, inicial, onFechar }: { npcs: Npc[]; /** Abre já com este grupo selecionado. */ inicial?: string; onFechar: () => void }) {
-  const { grupos } = useGruposDeNpcs(), { api, cid, ocupado, erro, rodar } = useAcoes(), [confirmar, pedir] = useConfirmar();
-  const [aberto, setAberto] = useState<string | null>(inicial ?? null), [novo, setNovo] = useState(""), [novaVis, setNovaVis] = useState<VisibilidadeDoGrupo>("mestre");
-  const [nome, setNome] = useState(""), [vis, setVis] = useState<VisibilidadeDoGrupo>("mestre"), [busca, setBusca] = useState("");
-  const atual = grupos.find(g => g.id === aberto);
-  useEffect(() => { if (atual) { setNome(atual.name); setVis(atual.visibility); setBusca(""); } }, [atual?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const filtrados = useMemo(() => { const q = busca.trim().toLowerCase(); return npcs.filter(n => !q || n.nome.toLowerCase().includes(q)); }, [npcs, busca]);
-  if (!api?.salvarGrupoDeNpcs) return null;
-  const criar = () => void rodar(async () => { const id = await api.salvarGrupoDeNpcs!(cid, null, novo, novaVis); setNovo(""); setAberto(id); });
-  const mover = (id: string, d: number) => { const ids = grupos.map(g => g.id), de = ids.indexOf(id), para = de + d; if (para < 0 || para >= ids.length) return; ids.splice(para, 0, ids.splice(de, 1)[0]); void rodar(() => api.ordenarGruposDeNpcs!(cid, ids)); };
-  const alternar = (g: GrupoDeNpcs, id: string) => void rodar(() => api.integrantesDoGrupo!(cid, g.id, g.members.includes(id) ? g.members.filter(x => x !== id) : [...g.members, id]));
-  const excluir = (g: GrupoDeNpcs) => pedir({ titulo: "Excluir grupo", texto: `Excluir o grupo ${g.name}? Os NPCs e seus vínculos não são excluídos.`, acao: "Excluir grupo", perigo: true, fazer: () => { setAberto(null); void rodar(() => api.excluirGrupoDeNpcs!(cid, g.id)); } });
-  return <Modal titulo="Grupos de NPCs" largura={720} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<button type="button" className="btn-secondary" onClick={onFechar}>Fechar</button>}>
-    {confirmar}
-    <div className="cd-form grupos-npc">
-      <p className="muted">Grupos só organizam a lista de NPCs: não alteram locais, organizações nem o que cada NPC revela.</p>
-      {erro && <Aviso erro t={erro}/>}
-      <div className="grupos-novo row">
-        <input aria-label="Nome do novo grupo" placeholder="Nome do novo grupo" maxLength={60} value={novo} onChange={e => setNovo(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && novo.trim()) criar(); }}/>
-        <SeletorVisibilidade valor={novaVis} aoMudar={setNovaVis} rotulo="Visibilidade do novo grupo"/>
-        <button type="button" className="btn-primary" disabled={!novo.trim() || ocupado} onClick={criar}><Plus size={14} aria-hidden="true"/> Criar grupo</button>
-      </div>
-      {grupos.length === 0 ? <p className="muted">Nenhum grupo ainda. Crie o primeiro quando quiser.</p> : <ul className="grupos-lista" aria-label="Grupos de NPCs">
-        {grupos.map((g, i) => <li key={g.id}>
-          <button type="button" className="grupos-nome" aria-pressed={g.id === aberto} onClick={() => setAberto(g.id === aberto ? null : g.id)}>
-            {g.visibility === "mestre" ? <EyeOff size={14} aria-label="Privado do mestre"/> : <Eye size={14} aria-label="Visível aos jogadores"/>} {g.name} <small className="muted">({g.members.length})</small></button>
-          <span className="row">
-            <button type="button" className="btn-secondary" aria-label={`Mover ${g.name} para cima`} disabled={i === 0 || ocupado} onClick={() => mover(g.id, -1)}><ArrowUp size={14} aria-hidden="true"/></button>
-            <button type="button" className="btn-secondary" aria-label={`Mover ${g.name} para baixo`} disabled={i === grupos.length - 1 || ocupado} onClick={() => mover(g.id, 1)}><ArrowDown size={14} aria-hidden="true"/></button>
-          </span>
-        </li>)}
-      </ul>}
-      {atual && <section className="grupos-detalhe" aria-label={`Grupo ${atual.name}`}>
-        <div className="row">
-          <input aria-label="Nome do grupo" maxLength={60} value={nome} onChange={e => setNome(e.target.value)}/>
-          <SeletorVisibilidade valor={vis} aoMudar={setVis}/>
-          <button type="button" className="btn-secondary" disabled={ocupado || !nome.trim() || (nome.trim() === atual.name && vis === atual.visibility)} onClick={() => void rodar(() => api.salvarGrupoDeNpcs!(cid, atual.id, nome, vis))}>Salvar grupo</button>
-          <button type="button" className="btn-secondary danger" disabled={ocupado} onClick={() => excluir(atual)}><Trash2 size={14} aria-hidden="true"/> Excluir grupo</button>
-        </div>
-        {vis === "jogadores" && <p className="muted">Os jogadores veem só os NPCs do grupo que já conhecem.</p>}
-        <input type="search" aria-label="Buscar NPC para o grupo" placeholder="Buscar NPC…" value={busca} onChange={e => setBusca(e.target.value)}/>
-        <ul className="grupos-integrantes" aria-label={`NPCs de ${atual.name}`}>
-          {filtrados.map(n => <li key={n.id}><label><input type="checkbox" checked={atual.members.includes(n.id)} disabled={ocupado} onChange={() => alternar(atual, n.id)}/> {n.nome}</label></li>)}
-          {!filtrados.length && <li className="muted">Nenhum NPC encontrado.</li>}
-        </ul>
-      </section>}
+/** Nome e visibilidade de um grupo novo: o mesmo formulário em todo ponto de criação. */
+function CamposDoNovoGrupo({ nome, aoNome, vis, aoVis, aoEnter, rotuloNome = "Nome do novo grupo", rotuloVis = "Visibilidade do novo grupo", autoFocus }: {
+  nome: string; aoNome: (v: string) => void; vis: VisibilidadeDoGrupo; aoVis: (v: VisibilidadeDoGrupo) => void; aoEnter?: () => void; rotuloNome?: string; rotuloVis?: string; autoFocus?: boolean;
+}) {
+  return <>
+    <label>{rotuloNome}<input autoFocus={autoFocus} maxLength={60} placeholder="Ex.: Taverna do Barril Partido" value={nome} onChange={e => aoNome(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && nome.trim()) aoEnter?.(); }}/></label>
+    <label>{rotuloVis}<SeletorVisibilidade valor={vis} aoMudar={aoVis} rotulo={rotuloVis}/></label>
+  </>;
+}
+
+const IconeDeVisibilidade = ({ vis }: { vis: VisibilidadeDoGrupo }) => vis === "mestre"
+  ? <span className="grupo-privado" title="Privado do mestre: os jogadores não veem este grupo" role="img" aria-label="Privado do mestre"><EyeOff size={13} aria-hidden="true"/></span> : null;
+
+function LinhaDeNpc({ linha, acao }: { linha: LinhaCompendio; acao?: React.ReactNode }) {
+  return <div className="grupo-npc"><span className="grupo-npc-retrato"><ImagemLinha row={linha} size={36}/></span>
+    <span className="grupo-npc-texto"><strong title={linha.title}>{linha.title}</strong>{linha.subtitle && <small title={linha.subtitle}>{linha.subtitle}</small>}</span>{acao}</div>;
+}
+
+/** Seletor pesquisável, de seleção múltipla, dos NPCs que ainda não estão no grupo. */
+function SeletorDeNpcsDoGrupo({ titulo, candidatos, onAdicionar, onFechar }: { titulo: string; candidatos: LinhaCompendio[]; onAdicionar: (ids: string[]) => void; onFechar: () => void }) {
+  const [busca, setBusca] = useState(""), [marcados, setMarcados] = useState<string[]>([]), [limite, setLimite] = useState(40);
+  useEffect(() => setLimite(40), [busca]);
+  const achados = useMemo(() => pesquisarRegistros(candidatos, busca), [candidatos, busca]);
+  const alternar = (id: string) => setMarcados(m => m.includes(id) ? m.filter(x => x !== id) : [...m, id]);
+  return <Modal titulo={titulo} largura={480} sistema="sistema-dnd" onFechar={onFechar} acoes={<>
+    <button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
+    <button type="button" className="btn-primary" disabled={!marcados.length} onClick={() => { onAdicionar(marcados); onFechar(); }}>Adicionar{marcados.length ? ` (${marcados.length})` : ""}</button></>}>
+    <div className="cd-form">
+      <input type="search" autoFocus aria-label="Buscar NPC" placeholder="Buscar NPC…" value={busca} onChange={e => setBusca(e.target.value)}/>
+      <ul className="grupo-seletor" aria-label="NPCs disponíveis">
+        {achados.slice(0, limite).map(n => <li key={n.id}><label><input type="checkbox" checked={marcados.includes(n.id)} onChange={() => alternar(n.id)}/><LinhaDeNpc linha={n}/></label></li>)}
+        {!achados.length && <li className="muted">{candidatos.length ? "Nenhum NPC com esse nome." : "Todos os NPCs já estão neste grupo."}</li>}
+      </ul>
+      {achados.length > limite && <button type="button" className="btn-link" onClick={() => setLimite(l => l + 40)}>Mostrar mais ({achados.length - limite})</button>}
     </div>
   </Modal>;
 }
 
-/** Os grupos de um NPC: marcar ou desmarcar sem sair da lista. */
+type Rascunho = { nome: string; vis: VisibilidadeDoGrupo; membros: string[] };
+
+/** O mestre cria, renomeia, reorganiza e exclui grupos e escolhe os NPCs de cada um.
+ *  Duas colunas: grupos à esquerda, o grupo escolhido à direita. Nome, visibilidade e integrantes são um rascunho até "Salvar". */
+export function JanelaDeGrupos({ npcs, inicial, onFechar }: { npcs: LinhaCompendio[]; /** Abre já com este grupo selecionado. */ inicial?: string; onFechar: () => void }) {
+  const { grupos } = useGruposDeNpcs(), { api, cid, ocupado, erro, rodar } = useAcoes(), [confirmar, pedir] = useConfirmar();
+  const [aberto, setAberto] = useState<string | null>(inicial ?? null), [criando, setCriando] = useState(false), [novo, setNovo] = useState(""), [novaVis, setNovaVis] = useState<VisibilidadeDoGrupo>("mestre");
+  const [rascunhos, setRascunhos] = useState<Record<string, Rascunho>>({}), [adicionando, setAdicionando] = useState(false), [arrastando, setArrastando] = useState<string | null>(null);
+  const porId = useMemo(() => new Map(npcs.map(n => [n.id, n])), [npcs]);
+  const atual = grupos.find(g => g.id === aberto) ?? (aberto ? undefined : grupos[0]);
+  const rasc = (g: GrupoDeNpcs): Rascunho => rascunhos[g.id] ?? { nome: g.name, vis: g.visibility, membros: g.members };
+  const sujo = (g: GrupoDeNpcs) => { const r = rascunhos[g.id]; return !!r && (r.nome.trim() !== g.name || r.vis !== g.visibility || r.membros.length !== g.members.length || r.membros.some(m => !g.members.includes(m))); };
+  const editar = (g: GrupoDeNpcs, parcial: Partial<Rascunho>) => setRascunhos(r => ({ ...r, [g.id]: { ...rasc(g), ...r[g.id], ...parcial } }));
+  if (!api?.salvarGrupoDeNpcs) return null;
+  const criar = () => void rodar(async () => { const id = await api.salvarGrupoDeNpcs!(cid, null, novo, novaVis); setNovo(""); setCriando(false); setAberto(id); });
+  const ordenar = (ids: string[]) => void rodar(() => api.ordenarGruposDeNpcs!(cid, ids));
+  const mover = (id: string, d: number) => { const ids = grupos.map(g => g.id), de = ids.indexOf(id), para = de + d; if (para < 0 || para >= ids.length) return; ids.splice(para, 0, ids.splice(de, 1)[0]); ordenar(ids); };
+  const soltar = (alvo: string) => { if (!arrastando || arrastando === alvo) return; const ids = grupos.map(g => g.id); ids.splice(ids.indexOf(alvo), 0, ids.splice(ids.indexOf(arrastando), 1)[0]); setArrastando(null); ordenar(ids); };
+  const excluir = (g: GrupoDeNpcs) => pedir({ titulo: "Excluir grupo", texto: `Excluir o grupo ${g.name}? Os NPCs e seus vínculos não são excluídos.`, acao: "Excluir grupo", perigo: true, fazer: () => { setAberto(null); setRascunhos(r => { const { [g.id]: _, ...resto } = r; return resto; }); void rodar(() => api.excluirGrupoDeNpcs!(cid, g.id)); } });
+  const pendentes = grupos.filter(sujo);
+  const salvar = () => void rodar(async () => {
+    for (const g of pendentes) {
+      const r = rascunhos[g.id];
+      if (r.nome.trim() !== g.name || r.vis !== g.visibility) await api.salvarGrupoDeNpcs!(cid, g.id, r.nome, r.vis);
+      if (r.membros.length !== g.members.length || r.membros.some(m => !g.members.includes(m))) await api.integrantesDoGrupo!(cid, g.id, r.membros);
+    }
+    setRascunhos({}); onFechar();
+  });
+  const r = atual ? rasc(atual) : null;
+  const candidatos = atual && r ? npcs.filter(n => !r.membros.includes(n.id)).sort((a, b) => a.title.localeCompare(b.title, "pt-BR")) : [];
+  return <Modal titulo="Gerenciar grupos" largura={880} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<>
+    <button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
+    <button type="button" className="btn-primary" disabled={ocupado || !pendentes.length || pendentes.some(g => !rascunhos[g.id].nome.trim())} onClick={salvar}>Salvar{pendentes.length ? ` (${pendentes.length})` : ""}</button></>}>
+    {confirmar}
+    <div className="grupos-janela">
+      <aside className="grupos-coluna" aria-label="Grupos">
+        <div className="grupos-coluna-topo"><h3>Grupos</h3><button type="button" className="btn-secondary" aria-expanded={criando} onClick={() => setCriando(c => !c)}><Plus size={14} aria-hidden="true"/> Novo grupo</button></div>
+        {criando && <div className="cd-form grupos-novo">
+          <CamposDoNovoGrupo nome={novo} aoNome={setNovo} vis={novaVis} aoVis={setNovaVis} aoEnter={criar} autoFocus/>
+          <div className="row"><button type="button" className="btn-secondary" onClick={() => setCriando(false)}>Cancelar</button><button type="button" className="btn-primary" disabled={!novo.trim() || ocupado} onClick={criar}>Criar grupo</button></div>
+        </div>}
+        {grupos.length === 0 ? <p className="muted">Nenhum grupo ainda. Use Novo grupo para criar o primeiro.</p> : <ul className="grupos-lista" aria-label="Grupos de NPCs">
+          {grupos.map((g, i) => <li key={g.id} className={(g.id === atual?.id ? "ativo " : "") + (arrastando === g.id ? "arrastando" : "")} draggable onDragStart={() => setArrastando(g.id)} onDragEnd={() => setArrastando(null)} onDragOver={e => { if (arrastando) e.preventDefault(); }} onDrop={() => soltar(g.id)}>
+            <button type="button" className="grupos-nome" aria-pressed={g.id === atual?.id} title={rasc(g).nome} onClick={() => setAberto(g.id)}>
+              <span className="grupos-nome-texto">{rasc(g).nome}{sujo(g) && <i className="grupo-sujo" aria-label="Alterações não salvas"> •</i>}</span>
+              <IconeDeVisibilidade vis={rasc(g).vis}/><small className="muted" aria-label={`${rasc(g).membros.length} integrantes`}>{rasc(g).membros.length}</small></button>
+            <MenuDeAcoes rotulo={`Ações de ${g.name}`} acoes={[
+              { rotulo: "Mover para cima", icone: ArrowUp, acao: () => mover(g.id, -1), desabilitada: i === 0 },
+              { rotulo: "Mover para baixo", icone: ArrowDown, acao: () => mover(g.id, 1), desabilitada: i === grupos.length - 1 },
+              { rotulo: "Excluir grupo", icone: Trash2, perigo: true, separa: true, acao: () => excluir(g) }]}/>
+          </li>)}
+        </ul>}
+      </aside>
+      <section className="grupos-detalhe" aria-label={atual ? `Grupo ${atual.name}` : "Grupo"}>
+        {erro && <Aviso erro t={erro}/>}
+        {!atual || !r ? <p className="muted">Selecione um grupo ou crie um novo.</p> : <>
+          <header className="grupos-detalhe-topo"><h3 title={r.nome}>{r.nome || "Sem nome"}</h3>
+            <MenuDeAcoes rotulo="Ações do grupo" acoes={[{ rotulo: "Excluir grupo", icone: Trash2, perigo: true, acao: () => excluir(atual) }]}/></header>
+          <div className="cd-form grupos-campos">
+            <label>Nome do grupo<input maxLength={60} value={r.nome} onChange={e => editar(atual, { nome: e.target.value })}/></label>
+            <label>Visibilidade<SeletorVisibilidade valor={r.vis} aoMudar={v => editar(atual, { vis: v })}/></label>
+          </div>
+          {r.vis === "jogadores" && <p className="muted">Os jogadores veem só os NPCs do grupo que já conhecem.</p>}
+          <div className="grupos-integrantes-topo"><h4>Integrantes <small className="muted">({r.membros.length})</small></h4>
+            <button type="button" className="btn-secondary" disabled={ocupado} onClick={() => setAdicionando(true)}><Plus size={14} aria-hidden="true"/> Adicionar</button></div>
+          <ul className="grupos-integrantes" aria-label={`Integrantes de ${atual.name}`}>
+            {r.membros.map(id => ({ id, linha: porId.get(id) })).filter((x): x is { id: string; linha: LinhaCompendio } => !!x.linha).sort((a, b) => a.linha.title.localeCompare(b.linha.title, "pt-BR")).map(({ id, linha }) =>
+              <li key={id}><LinhaDeNpc linha={linha} acao={<button type="button" className="btn-secondary grupo-remover" aria-label={`Remover ${linha.title} do grupo`} title="Remover do grupo" onClick={() => editar(atual, { membros: r.membros.filter(m => m !== id) })}><X size={14} aria-hidden="true"/></button>}/></li>)}
+            {!r.membros.length && <li className="muted">Nenhum integrante ainda. Use Adicionar para escolher NPCs.</li>}
+          </ul>
+        </>}
+      </section>
+    </div>
+    {adicionando && atual && r && <SeletorDeNpcsDoGrupo titulo={`Adicionar a ${r.nome || atual.name}`} candidatos={candidatos} onFechar={() => setAdicionando(false)} onAdicionar={ids => editar(atual, { membros: [...r.membros, ...ids.filter(x => !r.membros.includes(x))] })}/>}
+  </Modal>;
+}
+
+/** "Adicionar a grupos": marcar vários grupos do NPC ou criar um novo (já com o NPC dentro), mesmo sem nenhum grupo cadastrado. */
 export function JanelaDosGruposDoNpc({ npc, onFechar }: { npc: Npc; onFechar: () => void }) {
   const { grupos } = useGruposDeNpcs(), { api, cid, ocupado, erro, rodar } = useAcoes();
-  if (!api?.integrantesDoGrupo) return null;
-  const alternar = (g: GrupoDeNpcs) => void rodar(() => api.integrantesDoGrupo!(cid, g.id, g.members.includes(npc.id) ? g.members.filter(x => x !== npc.id) : [...g.members, npc.id]));
-  return <Modal titulo={`Grupos de ${npc.nome}`} largura={440} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<button type="button" className="btn-secondary" onClick={onFechar}>Fechar</button>}>
+  const [marcados, setMarcados] = useState<Set<string> | null>(null), [criando, setCriando] = useState(false), [nome, setNome] = useState(""), [vis, setVis] = useState<VisibilidadeDoGrupo>("mestre");
+  if (!api?.integrantesDoGrupo || !api.salvarGrupoDeNpcs) return null;
+  const inicial = new Set(grupos.filter(g => g.members.includes(npc.id)).map(g => g.id)), sel = marcados ?? inicial;
+  const alternar = (id: string) => { const n = new Set(sel); if (n.has(id)) n.delete(id); else n.add(id); setMarcados(n); };
+  const mudou = sel.size !== inicial.size || [...sel].some(id => !inicial.has(id)), novo = criando && !!nome.trim();
+  const salvar = () => void rodar(async () => {
+    for (const g of grupos) {
+      const quer = sel.has(g.id), tem = g.members.includes(npc.id);
+      if (quer !== tem) await api.integrantesDoGrupo!(cid, g.id, quer ? [...g.members, npc.id] : g.members.filter(x => x !== npc.id));
+    }
+    if (novo) { const id = await api.salvarGrupoDeNpcs!(cid, null, nome, vis); await api.integrantesDoGrupo!(cid, id, [npc.id]); }
+    onFechar();
+  });
+  return <Modal titulo={`Adicionar ${npc.nome} a grupos`} largura={440} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<>
+    <button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
+    <button type="button" className="btn-primary" disabled={ocupado || (!mudou && !novo)} onClick={salvar}>Salvar</button></>}>
     <div className="cd-form">
       {erro && <Aviso erro t={erro}/>}
-      {grupos.length === 0 ? <p className="muted">Nenhum grupo criado. Use "Criar grupo de NPCs" na lista de personagens.</p>
-        : <ul className="grupos-integrantes" aria-label="Grupos disponíveis">{grupos.map(g => <li key={g.id}><label><input type="checkbox" checked={g.members.includes(npc.id)} disabled={ocupado} onChange={() => alternar(g)}/> {g.name} <small className="muted">{ROTULO_VISIBILIDADE[g.visibility]}</small></label></li>)}</ul>}
+      {grupos.length > 0 && <ul className="grupos-integrantes grupos-marcar" aria-label="Grupos disponíveis">{grupos.map(g => <li key={g.id}><label><input type="checkbox" checked={sel.has(g.id)} disabled={ocupado} onChange={() => alternar(g.id)}/> <span title={g.name}>{g.name}</span> <IconeDeVisibilidade vis={g.visibility}/></label></li>)}</ul>}
+      {grupos.length === 0 && !criando && <p className="muted">Nenhum grupo criado ainda.</p>}
+      {!criando ? <button type="button" className="btn-secondary" onClick={() => setCriando(true)}><Plus size={14} aria-hidden="true"/> Criar novo grupo</button>
+        : <fieldset className="grupos-novo"><legend>Novo grupo</legend>
+          <CamposDoNovoGrupo nome={nome} aoNome={setNome} vis={vis} aoVis={setVis} autoFocus/>
+          <p className="muted">{npc.nome} entra automaticamente no grupo novo.</p></fieldset>}
     </div>
   </Modal>;
 }
@@ -122,8 +208,7 @@ export function JanelaNovoGrupo({ onCriado, onFechar }: { onCriado: (id: string)
     <button type="button" className="btn-primary" disabled={!nome.trim() || ocupado} onClick={criar}>Criar grupo</button></>}>
     <div className="cd-form">
       {erro && <Aviso erro t={erro}/>}
-      <label>Nome do grupo<input autoFocus maxLength={60} value={nome} onChange={e => setNome(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && nome.trim()) criar(); }}/></label>
-      <label>Visibilidade<SeletorVisibilidade valor={vis} aoMudar={setVis}/></label>
+      <CamposDoNovoGrupo nome={nome} aoNome={setNome} vis={vis} aoVis={setVis} aoEnter={criar} rotuloNome="Nome do grupo" rotuloVis="Visibilidade" autoFocus/>
       <p className="muted">Depois de criar, escolha os NPCs do grupo. Grupos não alteram locais nem organizações.</p>
     </div>
   </Modal>;

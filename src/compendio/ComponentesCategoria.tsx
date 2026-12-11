@@ -1,4 +1,5 @@
 import { LinhaDeInventario } from '../itens/CartaoDoExemplar';
+import {MenuFlutuante} from '../ui/MenuFlutuante';
 import { ImagemDoExemplar } from '../itens/ImagemDoExemplar';
 import { raridadeVisivel } from '../itens/exemplar';
 import {iconeDoLocal} from './campos';
@@ -41,7 +42,7 @@ export function MenuDeOrdem({opcoes,valor,onEscolher}:{opcoes:{value:string;labe
  useFecharMenu(aberto,menu,gatilho,()=>setAberto(false));
  const atual=opcoes.find(o=>o.value===valor)?.label??opcoes[0]?.label??'';
  return <span className="menu-acoes cd-order-menu"><button ref={gatilho} type="button" className="cd-order-botao" aria-label={`Ordenar: ${atual}`} title={`Ordenar: ${atual}`} aria-haspopup="menu" aria-expanded={aberto} onClick={()=>setAberto(a=>!a)}><ArrowUpDown size={16} aria-hidden="true"/></button>
-  {aberto&&<div ref={menu} className="menu-acoes-lista" role="menu" aria-label="Ordenar">{opcoes.map(o=><button key={o.value} type="button" role="menuitemradio" aria-checked={o.value===valor} onClick={()=>{setAberto(false);onEscolher(o.value);gatilho.current?.focus();}}><Check size={14} aria-hidden="true" style={{visibility:o.value===valor?'visible':'hidden'}}/> {o.label}</button>)}</div>}</span>;
+  <MenuFlutuante aberto={aberto} ancora={{gatilho}} rotulo="Ordenar" referencia={menu}>{opcoes.map(o=><button key={o.value} type="button" role="menuitemradio" aria-checked={o.value===valor} onClick={()=>{setAberto(false);onEscolher(o.value);gatilho.current?.focus();}}><Check size={14} aria-hidden="true" style={{visibility:o.value===valor?'visible':'hidden'}}/> {o.label}</button>)}</MenuFlutuante></span>;
 }
 export function ImagemLinha({row,size=160}:{row:LinhaCompendio;size?:number}){const capas=useCapaPadrao();const e=row.entry;
  if(e&&(e.category==='discovery'||e.category==='item')){const capa=capas.resolver({...e,tipo:tipoDaDescoberta(e)});
