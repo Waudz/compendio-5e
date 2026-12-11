@@ -13,6 +13,7 @@ import {
   shortId,
   change2014,
   choices2014,
+  magiasSemprePreparadas2014,
   selected2014,
   decide2014,
   featureDescription2014,
@@ -34,6 +35,7 @@ export function ListaDeEscolhas({
   onChange: (d: CharacterDraft) => void;
 }) {
   const magias = escolhas.filter((c) => c.kind === 'spell');
+  const sempre = magias.length ? magiasSemprePreparadas2014(draft) : [];
   const [aberta, setAberta] = useState(
     () => magias.find((c) => selected2014(draft, c.id).length < c.count)?.id ?? '',
   );
@@ -44,6 +46,9 @@ export function ListaDeEscolhas({
         .map((c) => (
           <BlocoDeEscolha key={c.id} draft={draft} choice={c} onChange={onChange} />
         ))}
+      {sempre.length > 0 && (
+        <p role="note" className="muted"><strong>Sempre preparadas</strong> (não contam no limite): {sempre.map((m) => m.name).join(', ')}.</p>
+      )}
       {magias.length > 0 && (
         <div className="grupos-de-magia">
           {magias.map((c) => (

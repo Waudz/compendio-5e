@@ -4,7 +4,7 @@
 import { ehProgressao, RESUMOS, semNivel, tipoDeUso } from "./classificacaoDeHabilidades";
 import { nivelNaClasse, semPrefixo, visoes } from "../criador/classes-do-personagem";
 import { srdItem } from "../catalogue/srd-2014-items";
-import { automaticSpells2014, choices2014, class2014, featureDescription2014, label2014, raceTraits2014, selected2014, shortId, spells2014, subclassFeatureIds2014, type Spell2014, magiasRaciais2014 } from "../criador/regras-2014";
+import { automaticSpells2014, choices2014, class2014, featureDescription2014, label2014, raceTraits2014, selected2014, shortId, spells2014, magiasSemprePreparadas2014, subclassFeatureIds2014, type Spell2014, magiasRaciais2014 } from "../criador/regras-2014";
 import { TALENTOS_2014 } from "../criador/talentos-2014";
 import { rotuloAtributo, rotuloOpcao } from "../criador/rotulos";
 import { origem2014 } from "../criador/origens-2014";
@@ -63,9 +63,10 @@ export function magiasDaFicha(draft: CharacterDraft, sheet: CharacterSheet, conc
     for (const id of selected2014(draft, c.id)) add(id, origem, c.id === "racial-cantrip");
   }
   const daClasse = new Set(automaticSpells2014(draft, false).map(m => m.id));
+  const sempre = new Set(magiasSemprePreparadas2014(draft).map(m => m.id));
   for (const m of automaticSpells2014(draft)) {
     const racial = !daClasse.has(m.id) && magiasRaciais2014(draft).includes(m.id);
-    add(m.id, racial ? "raça" : "concedida pela classe", racial);
+    add(m.id, racial ? "raça" : sempre.has(m.id) ? "sempre preparada" : "concedida pela classe", racial);
   }
   // cada magia usa o atributo da classe que a escolheu ou concedeu
   const daClasseDe = (id: string) => fontes.length < 2 ? null : fontes.find(f => f.visao.decisions.some(x => x.optionIds.includes(id)) || automaticSpells2014(f.visao, false).some(m => m.id === id))?.fonte ?? null;

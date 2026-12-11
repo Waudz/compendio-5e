@@ -1566,6 +1566,14 @@ export function prerequisite2014(d: CharacterDraft, id: string) {
           : false,
   );
 }
+/** Magias de domínio e de juramento já alcançadas: sempre preparadas, fora do limite de preparo. */
+export function magiasSemprePreparadas2014(d: CharacterDraft): Spell2014[] {
+  if (ehMulticlasse(d)) return [...new Map(visoes(d).flatMap(magiasSemprePreparadas2014).map((s) => [s.id, s])).values()];
+  const c = class2014(d), sub = data.subclasses.find((s) => s.parent === c.id && shortId(s.id) === selected2014(d, 'subclass')[0]);
+  const ids = new Set((sub?.data.spells ?? []).filter((s) => s.classLevel <= d.level).map((s) => shortId(s.spell)));
+  return spells2014.filter((s) => ids.has(s.id));
+}
+
 export function automaticSpells2014(d: CharacterDraft, includeRacial = true): Spell2014[] {
   if (ehMulticlasse(d)) {
     const daClasse = visoes(d).flatMap((v) => automaticSpells2014(v, false));

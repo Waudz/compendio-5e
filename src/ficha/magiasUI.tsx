@@ -53,7 +53,7 @@ export function LinhaMagia({ item, favorito, onAbrir, onRemover, ...p }: Base & 
   const concentrando = estado.concentracao === magia.name;
   const formula = /(\d+d\d+(?:\s*\+\s*\d+)?)/.exec(dano ?? "")?.[1]?.replace(/\s+/g, "");
   const linha = [d.ataque && ataque != null && `${sinal(ataque + ataqueTemp)} para atingir`, d.salvaguarda && `Teste de resistência de ${d.salvaguarda}${cd != null ? ` · CD ${cd}` : ""}`, dano, d.cura].filter((x): x is string => !!x);
-  const marcas = [magia.level === 0 ? "Truque" : `${magia.level}º círculo`, pedeConcentracao(item) && "Concentração", magia.ritual && "Ritual"].filter(Boolean).join(" · ");
+  const marcas = [magia.level === 0 ? "Truque" : `${magia.level}º círculo`, pedeConcentracao(item) && "Concentração", magia.ritual && "Ritual", origem.includes("sempre preparada") && "Sempre preparada"].filter(Boolean).join(" · ");
   const componentes = componentesDe(magia.details);
   const classeDaMagia = fonte?.chave === "classe" ? [draft.classId] : fonte?.chave.startsWith("classe:") ? [fonte.chave.slice(7)] : [];
   const impedimento = item.concedida ? null : stats.armorWithoutProficiency

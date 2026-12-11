@@ -1,3 +1,4 @@
+import { magiasDaFicha } from "../ficha/regrasFicha";
 import { expect, it } from "vitest";
 import type { CharacterDraft } from "../rules/character-domain";
 import { automaticSpells2014, choices2014, equipmentRequirement2014, features2014, label2014, proficiency2014, sheet2014, statistics2014 } from "./regras-2014";
@@ -35,4 +36,15 @@ it("a cota de malha fica liberada no nível 1 e entra na CA, com a penalidade de
   expect(fichaDe("tempest")).toMatchObject({ ac: 16, armorWithoutProficiency: false });
   expect(fichaDe("tempest").speed).toBeCloseTo(6);   // Força 11, abaixo de 13
   expect(fichaDe("life").armorWithoutProficiency).toBe(false);
+});
+it("na ficha cada magia de domínio aparece uma vez, como sempre preparada e com Sabedoria, por nível", () => {
+  const pares = [[1, ["fog-cloud", "thunderwave"]], [3, ["gust-of-wind", "shatter"]], [5, ["call-lightning", "sleet-storm"]], [7, ["control-water", "ice-storm"]], [9, ["destructive-wave", "insect-plague"]]] as const;
+  const ate: string[] = [];
+  for (const [nivel, novas] of pares) {
+    ate.push(...novas);
+    const d = clerigo("tempest", nivel);
+    const dominio = magiasDaFicha(d, sheet2014(d)).filter(m => m.origem.includes("sempre preparada"));
+    expect(dominio.map(m => m.magia.id).sort()).toEqual([...ate].sort());
+    expect(dominio.every(m => m.fonte?.atributo === "wis")).toBe(true);
+  }
 });
