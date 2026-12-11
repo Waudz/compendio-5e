@@ -12,6 +12,8 @@ export type CampaignsValue = {
   active: Membership | null;
   setActive: (id: string | null) => void;
   refresh: () => Promise<void>;
+  /** Só na prévia do jogador, onde `api` é null: as leituras que as páginas do jogador precisam. */
+  consulta?: Pick<CampaignApi, "members">;
 };
 const Ctx = createContext<CampaignsValue>({ api: null, memberships: [], loading: false, error: null, activeId: null, active: null, setActive() {}, async refresh() {} });
 export const useCampaigns = () => useContext(Ctx);
@@ -85,6 +87,7 @@ export function ModoJogadorProvider({ children }: { children: ReactNode }) {
   const ativa = permitida && campanha === real.activeId;
   const alternar = () => setCampanha(ativa ? null : real.activeId);
   const value = useMemo(() => ativa ? { ...real, active: real.active ? { ...real.active, role: "jogador" as const } : null,
-    memberships: real.memberships.map(m => ({ ...m, role: "jogador" as const })), api: null } : real, [real, ativa]);
+    memberships: real.memberships.map(m => ({ ...m, role: "jogador" as const })), api: null,
+    consulta: real.api ? { members: (id: string) => real.api!.members(id) } : undefined } : real, [real, ativa]);
   return <PreviaCtx.Provider value={{ ativa, permitida, alternar }}><Ctx.Provider value={value}>{children}</Ctx.Provider></PreviaCtx.Provider>;
 }

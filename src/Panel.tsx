@@ -35,7 +35,7 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
   // A prévia representa um jogador genérico, sem ficha própria nem notas pessoais.
   if (ativa && !['registro','identidade','categoria','regra','item','magia','monstro','campanha','documento'].includes(kind) && !(kind === 'secao' && ['compendio','personagens','campanhas','regras','pesquisa','diario'].includes(id)))
     return <div className="content"><h1>Visão de jogador</h1><p>Esta área é pessoal ou administrativa. Volte ao modo mestre para acessá-la.</p></div>;
-  if (ativa && ((kind === 'secao' && id === 'personagens') || kind === 'campanha')) return <ListaCampanha category="personagens" onBack={()=>{}} onOpenContent={onOpenContent}/>;
+  if (ativa && kind === 'secao' && id === 'personagens') return <ListaCampanha category="personagens" onBack={()=>{}} onOpenContent={onOpenContent}/>;
   if (kind === "categoria") return <CategoriaCompendio id={id} onOpenContent={onOpenContent}/>;
   if (kind === "nova") return <NovaAba onOpen={onOpenContent}/>;
   if (kind === "registro" || kind === "identidade") {

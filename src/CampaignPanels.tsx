@@ -1,4 +1,5 @@
 import { PERFIL_ATUALIZADO } from "./profiles";
+import { useModoJogador } from "./modoJogador";
 import { confirmarApp } from "./ui/ConfirmarGlobal";
 import { Ellipsis, LogOut , UserPlus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
@@ -9,7 +10,7 @@ import { Esqueleto } from "./ui/Esqueleto";
 import { useFecharMenu } from "./useFecharMenu";
 import { useAuth } from "./AuthContext";
 import { useCampaigns } from "./CampaignsContext";
-import { MAX_DESCRIPTION, MAX_NAME, validateCampaign, validateCode, type Invite, type Member, type Res } from "./campaigns";
+import { MAX_DESCRIPTION, MAX_NAME, validateCampaign, validateCode, type Invite, type Member, type Res, type CampaignApi } from "./campaigns";
 import type { NavMode } from "./navigation";
 import { useUnsaved } from "./unsaved";
 import type { TabSpec } from "./workspace";
@@ -149,29 +150,31 @@ function MenuParticipante({ sair, desativado }: { sair: () => void; desativado: 
 
 /** Detalhes de uma campanha: dados básicos, participantes e convites. */
 export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false, onGerenciar }: { id: string; onOpen: (s: TabSpec, mode?: NavMode) => void; embedded?: boolean; readOnly?: boolean; onGerenciar?: () => void }) {
-  const { api, memberships, activeId, setActive, refresh } = useCampaigns();
+  const { api: completa, consulta, memberships, activeId, setActive, refresh } = useCampaigns();
+  // na prévia do jogador só há a leitura dos participantes; as ações abaixo não aparecem
+  const previa = useModoJogador().ativa, api = completa as CampaignApi, leitura = completa ?? consulta ?? null;
   const unsaved = useUnsaved();
   const { user } = useAuth();
   const mem = memberships.find(m => m.campaign.id === id);
   const isMaster = mem?.role === "mestre";
   const [name, setName] = useState(mem?.campaign.name ?? ""), [desc, setDesc] = useState(mem?.campaign.description ?? "");
-  const memoria = api ? { dono: api, chave: `membros|${user?.id}|${id}` } : undefined;
+  const memoria = leitura ? { dono: leitura, chave: `membros|${user?.id}|${id}` } : undefined;
   const [members, setMembers] = useState<Member[] | null>(() => lembrado<Member[]>(memoria) ?? null), [invites, setInvites] = useState<Invite[]>([]);
   const [loadErr, setLoadErr] = useState<string | null>(null), [confirmDelete, setConfirmDelete] = useState(false);
   useEffect(() => { setName(mem?.campaign.name ?? ""); setDesc(mem?.campaign.description ?? ""); }, [mem?.campaign.name, mem?.campaign.description]);
   const save = useAction(), people = useAction(), inv = useAction(), danger = useAction();
 
   const load = useCallback(async () => {
-    if (!api || !mem) return;
-    if (typeof api.members !== "function") { setLoadErr("Participantes indisponíveis."); return; }
-    const m = await api.members(id);
+    if (!leitura || !mem) return;
+    if (typeof leitura.members !== "function") { setLoadErr("Participantes indisponíveis."); return; }
+    const m = await leitura.members(id);
     if (!m.ok) { setLoadErr(m.error); return; }
-    setLoadErr(null); setMembers(m.data); lembrar({ dono: api, chave: `membros|${user?.id}|${id}` }, m.data);
-    if (mem.role === "mestre" && !readOnly) { const i = await api.invites(id); if (i.ok) setInvites(i.data); }
-  }, [api, id, mem?.role, readOnly]); // eslint-disable-line react-hooks/exhaustive-deps
+    setLoadErr(null); setMembers(m.data); lembrar({ dono: leitura, chave: `membros|${user?.id}|${id}` }, m.data);
+    if (api && mem.role === "mestre" && !readOnly) { const i = await api.invites(id); if (i.ok) setInvites(i.data); }
+  }, [leitura, id, mem?.role, readOnly]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const refreshProfile = () => { void load(); }; void load(); window.addEventListener(PERFIL_ATUALIZADO, refreshProfile); return () => window.removeEventListener(PERFIL_ATUALIZADO, refreshProfile); }, [load]);
 
-  if (!api) return <NeedLogin title="Campanha"/>;
+  if (!leitura) return <NeedLogin title="Campanha"/>;
   if (!mem) return <div className="auth"><h1>Campanha</h1><div className="notice">Você não participa desta campanha (ou ela foi removida).</div></div>;
   const c = mem.campaign;
 
@@ -207,11 +210,11 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false, 
     {loadErr && <div className="notice err" role="alert">{loadErr} <button className="btn-link" onClick={() => void load()}>Tentar de novo</button></div>}
     {!members && !loadErr && <Esqueleto forma="linhas" texto="Carregando participantes…" onTentar={() => void load()}/>}
     <ul className="camp-list">{members?.map(m => <li key={m.user_id} className="camp">
-      <div><strong>{m.display_name}</strong>{m.user_id === user?.id && " (você)"} <span className="badge">{m.role === "mestre" ? "Mestre" : "Jogador"}</span></div>
+      <div><strong>{m.display_name}</strong>{m.user_id === user?.id && !previa && " (você)"} <span className="badge">{m.role === "mestre" ? "Mestre" : "Jogador"}</span></div>
       <div className="row">
         {isMaster && !readOnly && m.user_id !== user?.id && <>
           <button className="btn-secondary" disabled={people.busy} onClick={() => remover(m.user_id, m.display_name)}>Remover</button></>}
-        {m.user_id === user?.id && !isMaster && <MenuParticipante desativado={people.busy} sair={() => { void confirmarApp(`Sair da campanha "${c.name}"? Você deixará de ter acesso a ela e precisará de um novo convite para voltar.`, { titulo: 'Sair da campanha', acao: 'Sair', perigo: true }).then(ok => { if (ok) void leave(m.user_id); }); }}/>}
+        {m.user_id === user?.id && !isMaster && !previa && <MenuParticipante desativado={people.busy} sair={() => { void confirmarApp(`Sair da campanha "${c.name}"? Você deixará de ter acesso a ela e precisará de um novo convite para voltar.`, { titulo: 'Sair da campanha', acao: 'Sair', perigo: true }).then(ok => { if (ok) void leave(m.user_id); }); }}/>}
       </div></li>)}</ul>
     <Notice m={people.msg}/>
     {readOnly && onGerenciar && <button type="button" className="btn-secondary btn-convidar" onClick={onGerenciar}><UserPlus size={15} aria-hidden="true"/> Convidar ou remover jogadores</button>}

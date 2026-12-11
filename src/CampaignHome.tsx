@@ -7,6 +7,7 @@ import { ScrollText, Settings, Users, X } from "lucide-react";
 import { consumirPedido, EVENTO_GERENCIAR } from "./gerenciarCampanha";
 import { useContext, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "./AuthContext";
+import { useModoJogador } from "./modoJogador";
 import { EditorCapa, FaixaCapa, useCapaCampanha, type EstadoCapa } from "./CapaCampanha";
 import { ConfigMoedas } from "./moedas/ConfigMoedas";
 import { RetratoQuadrado } from "./RetratoCombate";
@@ -134,11 +135,14 @@ export function CampaignHome({ id, onOpen, onOpenContent, diario, aventureiros }
   id: string; onOpen: (s: TabSpec, mode?: NavMode) => void; onOpenContent: (s: TabSpec) => void;
   diario?: FonteDiario; aventureiros?: FonteAventureiros;
 }) {
-  const { api, memberships } = useCampaigns();
+  const { api, memberships, consulta } = useCampaigns();
   const mem = memberships.find(m => m.campaign.id === id);
   const regApi = useRegistros(), capaApi = useCapa(), fichasApi = useFichas(), { user } = useAuth(), fonteExplicita = useContext(AventureirosContext), versaoRegistros = useVersaoRegistros();
+  // "Ver como jogador": a mesma página. A sessão segue sendo a do mestre, então as fichas (que só ele lê) ficam de fora
+  // e nenhum personagem é tratado como próprio.
+  const previa = useModoJogador().ativa;
   // todos os personagens autorizados para quem olha: publicados, os próprios e, para o mestre, todas as fichas
-  const fonteAv = useMemo(() => fonteExplicita ?? (regApi ? fonteAventureirosDoInicio(regApi, capaApi, fichasApi, user?.id ?? null, mem?.role === "mestre") : null), [fonteExplicita, regApi, capaApi, fichasApi, user?.id, mem?.role, versaoRegistros]);
+  const fonteAv = useMemo(() => fonteExplicita ?? (regApi ? fonteAventureirosDoInicio(regApi, capaApi, previa && fichasApi ? { ...fichasApi, listar: async () => ({ ok: true as const, data: [] }) } : fichasApi, previa ? null : user?.id ?? null, mem?.role === "mestre") : null), [fonteExplicita, regApi, capaApi, fichasApi, user?.id, mem?.role, versaoRegistros, previa]);
   const diarioFonte = useMemo(() => diario ?? (regApi ? fonteDiario(regApi) : undefined), [diario, regApi]);
   const [editing, setEditing] = useState(false);
   const capa = useCapaCampanha(id);
@@ -152,7 +156,7 @@ export function CampaignHome({ id, onOpen, onOpenContent, diario, aventureiros }
     abrir(); window.addEventListener(EVENTO_GERENCIAR, abrir); return () => window.removeEventListener(EVENTO_GERENCIAR, abrir);
   }, [id]);
   useEffect(() => { if (editing && naGente) requestAnimationFrame(() => document.querySelector('[aria-label="Participantes e convites"]')?.scrollIntoView?.({ block: "start" })); }, [editing, naGente]);
-  if (!api) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Conta necessária para usar campanhas.</div></div>;
+  if (!api && !consulta) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Conta necessária para usar campanhas.</div></div>;
   if (!mem) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Você não participa desta campanha (ou ela foi removida).</div></div>;
   const isMaster = mem.role === "mestre", descricao = mem.campaign.description;
   const memoria = (parte: string): Memoria | undefined => (regApi ? { dono: regApi, chave: `${parte}|${user?.id}|${id}|${mem.role}` } : undefined);

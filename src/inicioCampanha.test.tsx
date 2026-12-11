@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { AuthProvider } from "./AuthContext";
 import { CampaignHome } from "./CampaignHome";
-import { CampaignsProvider, activeKey } from "./CampaignsContext";
+import { CampaignsProvider, ModoJogadorProvider, activeKey, useCampaigns } from "./CampaignsContext";
+import { useModoJogador } from "./modoJogador";
+import { RegistrosProvider } from "./RegistrosContext";
+import type { FichasApi } from "./fichas";
+import { registrosEmMemoria } from "./registrosMemoria";
 import type { CampaignApi, Membership } from "./campaigns";
 import type { Aventureiro, EntradaDiario, FonteAventureiros, FonteDiario } from "./inicio";
 import { storageKey } from "./persistence";
@@ -72,6 +76,37 @@ describe("Início: mestre", () => {
     fireEvent.click(screen.getByRole("button", {name:"Gerenciar campanha"}));
     await waitFor(() => expect(api.members).toHaveBeenCalledTimes(2)); expect(api.invites).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole("button", { name: "Criar convite" })).toBeTruthy();
+  });
+});
+
+describe("Início na visão de jogador (sessão do mestre)", () => {
+  /** Liga a prévia como o menu liga, pelo provedor de verdade (que retira a API de escrita e o papel de mestre). */
+  function Ligar({ children }: { children: React.ReactNode }) {
+    const previa = useModoJogador(), { active } = useCampaigns();
+    return previa.ativa ? <>{children}</> : <button type="button" disabled={!active} onClick={previa.alternar}>ligar prévia</button>;
+  }
+  const nota = (id: string, title: string, ownerId: string, visibility: string, kind = "character") => ({ id, kind, campaignId: "ca", ownerId, title, content: [], visibility, version: 1, createdAt: "2026-12-01T00:00:00Z", updatedAt: "2026-12-01T00:00:00Z", meta: {} }) as never;
+  it("é a página do jogador: sem gestão, sem fichas, sem privados e sem personagem próprio", async () => {
+    localStorage.setItem(activeKey(me.id), "ca");
+    const onOpenContent = vi.fn(), api = apiCom([mestre()]), auth = fakeAuth(me);
+    api.members.mockResolvedValue({ ok: true, data: [{ user_id: me.id, display_name: "Quem narra", role: "mestre", joined_at: "" }, { user_id: "u2", display_name: "Quem joga", role: "jogador", joined_at: "" }] });
+    const registros = registrosEmMemoria("mestre", me.id, [nota("p1", "Lydia", "u2", "campaign"), nota("p2", "Da mestra", me.id, "campaign"), nota("p3", "Segredo", me.id, "private")]);
+    const listar = vi.fn(async () => ({ ok: true as const, data: [{ id: "f1", nome: "Só na ficha", ownerId: me.id, npc: false, revision: 1, nivel: 1 }] }));
+    render(<AuthProvider client={auth.client}><CampaignsProvider apiFactory={() => api}><ModoJogadorProvider><Ligar><RegistrosProvider api={registros} fichas={{ listar } as unknown as FichasApi}>
+      <CampaignHome id="ca" onOpen={vi.fn()} onOpenContent={onOpenContent}/></RegistrosProvider></Ligar></ModoJogadorProvider></CampaignsProvider></AuthProvider>);
+    const ligar = screen.getByRole("button", { name: "ligar prévia" });
+    await waitFor(() => expect((ligar as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(ligar);
+    const lista = await screen.findByRole("region", { name: "Aventureiros" });
+    await within(lista).findByText("Lydia");
+    expect(within(lista).getByText("Da mestra")).toBeTruthy();
+    for (const nome of ["Segredo", "Só na ficha"]) expect(screen.queryByText(nome)).toBeNull();
+    expect(listar).not.toHaveBeenCalled();
+    expect(within(lista).queryByRole("button", { name: /ficha de/i })).toBeNull();
+    await screen.findByText("Quem joga");
+    expect(screen.queryByText("(você)")).toBeNull();
+    for (const nome of [/gerenciar/i, /remover/i, /convidar/i]) expect(screen.queryByRole("button", { name: nome })).toBeNull();
+    expect(api.invites).not.toHaveBeenCalled();
   });
 });
 

@@ -791,4 +791,4 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 
 - Início: a regra antiga de `<img>` redonda do cartão atingia o retrato quadrado; agora vale só para imagem filha direta.
 
-- "Ver como jogador": os aventureiros publicados aparecem na lista de Personagens (os privados não). O Início, na prévia, continua mostrando essa lista.
+- "Ver como jogador": os aventureiros publicados aparecem na lista de Personagens (os privados não). O Início, na prévia, é a mesma página do jogador, só de leitura: sem fichas, sem personagem próprio e sem gestão; os participantes vêm de uma leitura própria (`consulta`), porque a prévia não tem API de escrita.
