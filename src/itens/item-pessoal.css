@@ -1,11 +1,8 @@
 /* especificidade acima do formulário genérico das janelas */
-.sistema-dnd form.item-pessoal, form.item-pessoal.item-pessoal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: end; justify-items: stretch; }
+.sistema-dnd form.item-pessoal, form.item-pessoal.item-pessoal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: end; justify-items: stretch; width: 100%; max-width: none; margin: 0; }
 .item-pessoal label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .item-pessoal input, .item-pessoal select, .item-pessoal textarea { width: 100%; min-width: 0; }
 .item-pessoal textarea { resize: vertical; }
 .item-pessoal .largo { grid-column: 1 / -1; }
-.item-pessoal-valor { display: grid; grid-template-columns: 1fr 76px; gap: 6px; align-items: end; }
-.item-pessoal-imagem { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.item-pessoal-imagem img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; }
 .ficha-adicionar-proprio { display: flex; justify-content: flex-start; margin-top: 8px; }
 .pesquisa-resto { list-style: none; text-align: center; }

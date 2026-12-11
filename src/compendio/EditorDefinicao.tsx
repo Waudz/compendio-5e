@@ -7,6 +7,7 @@ import { Copy, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
 import { Modal } from '../ui/Modal';
+import { CampoDeValor, SeletorDeImagem } from '../itens/CamposDeItem';
 import { monstroSchema, tamanhos, tiposDeCriatura, type Monstro } from '../catalogue/sistemas/dnd5e-2014/esquemas';
 import { rotuloGrupoAcao, rotuloPericia, rotuloSentido, rotuloTamanho, rotuloTipoCriatura, siglaAtributo } from '../catalogue/sistemas/dnd5e-2014/rotulos';
 import { categoriasDeItem, itemSchema, raridades, type SrdItem } from '../catalogue/item-schema';
@@ -68,6 +69,11 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
   const [item, setItem] = useState(inicial.kind === 'item' ? inicial.item : undefined);
   const [descricao, setDescricao] = useState(inicial.kind === 'item' ? inicial.descricao ?? '' : '');
   const criando = !inicial.campanha;
+  const [imagem, setImagem] = useState<string>();
+  // o texto do valor é próprio: a moeda fica sempre no lugar e o formulário não se reorganiza enquanto se digita
+  const [valor, setValor] = useState(inicial.kind === 'item' && inicial.item.custo ? String(inicial.item.custo.v) : '');
+  const [moeda, setMoeda] = useState<'cp' | 'sp' | 'gp'>(inicial.kind === 'item' ? inicial.item.custo?.u ?? 'gp' : 'gp');
+  const mudarValor = (texto: string, u: 'cp' | 'sp' | 'gp') => { const n = Number(texto.replace(',', '.')); setValor(texto); setMoeda(u); i({ custo: texto.trim() && Number.isFinite(n) ? { v: n, u } : undefined }); };
   const [registrar, setRegistrar] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const m = (patch: Partial<Monstro>) => setMonstro(x => ({ ...x!, ...patch }));
   const i = (patch: Partial<SrdItem>) => setItem(x => ({ ...x!, ...patch }));
@@ -89,6 +95,8 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
       }, secoesDaDefinicao(pronta), padrao?.nome);
       let registro: string | undefined;
       if (registrar) registro = await garantirRegistro(api, active.campaign.id, conhecimento.items, inicial.kind, inicial.id);
+      // a imagem usa a galeria de itens da campanha; se falhar, o item já está salvo e a imagem pode ser enviada na página dele
+      if (imagem && api.adicionarImagemDeItem) await api.adicionarImagemDeItem(active.campaign.id, inicial.id, valido.data.nome, imagem, true).catch(() => undefined);
       avisarConhecimento();
       onSalvo(inicial.id, registro, pronta);
     } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível salvar.'); }
@@ -149,17 +157,17 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
         <label>Categoria<select value={item.categoria} onChange={e => setItem(comCategoria(item, e.target.value as SrdItem['categoria']))}>{categoriasDeItem.filter(c => c !== 'pacote' || item.pacote).map(c => <option key={c} value={c}>{categoriaDoItemRotulo(c)}</option>)}</select></label>
         {MAGICOS.includes(item.categoria) && <label>Raridade<select value={item.raridade} onChange={e => i({ raridade: e.target.value as SrdItem['raridade'] })}>{raridades.filter(r => r !== 'mundano').map(r => <option key={r} value={r}>{raridadeRotulo(r)}</option>)}</select></label>}
         <label>Peso (kg)<input type="number" min="0" step="0.1" value={item.peso ?? ''} onChange={e => i({ peso: e.target.value === '' ? undefined : Number(e.target.value) })}/></label>
-        <label>Custo<input type="number" min="0" value={item.custo?.v ?? ''} onChange={e => i({ custo: e.target.value === '' ? undefined : { v: Number(e.target.value), u: item.custo?.u ?? 'gp' } })}/></label>
-        {item.custo && <label>Moeda<select value={item.custo.u} onChange={e => i({ custo: { v: item.custo!.v, u: e.target.value as 'cp' | 'sp' | 'gp' } })}><option value="cp">pc</option><option value="sp">pp</option><option value="gp">po</option></select></label>}
+        <CampoDeValor valor={valor} moeda={moeda} moedas={[['cp', 'PC'], ['sp', 'PP'], ['gp', 'PO']] as const} onValor={v => mudarValor(v, moeda)} onMoeda={u => mudarValor(valor, u)}/>
         {item.arma && <>
           <label>Dado de dano<input value={item.arma.dano?.dado ?? ''} maxLength={12} onChange={e => i({ arma: { ...item.arma!, dano: e.target.value ? { ...item.arma!.dano, dado: e.target.value } : undefined } })}/></label>
           <label>Tipo de dano<select value={item.arma.dano?.tipo ?? ''} disabled={!item.arma.dano} onChange={e => i({ arma: { ...item.arma!, dano: { dado: item.arma!.dano!.dado, tipo: (e.target.value || undefined) as 'slashing' | undefined } } })}><option value="">Não definido</option><option value="bludgeoning">contundente</option><option value="piercing">perfurante</option><option value="slashing">cortante</option></select></label>
         </>}
         {item.armadura && numero(item.categoria === 'escudo' ? 'Bônus de CA' : 'Classe de Armadura', item.armadura.ca, v => i({ armadura: { ...item.armadura!, ca: v } }))}
-        {texto('Cura (ex.: 2d4+2)', item.cura ?? '', v => i({ cura: v || undefined }), 12)}
+        {['pocao', 'magico', 'alimento'].includes(item.categoria) && texto('Cura (ex.: 2d4+2)', item.cura ?? '', v => i({ cura: v || undefined }), 12)}
       </div>
-      <label className="cd-check"><input type="checkbox" checked={!!item.sintonia} onChange={e => i({ sintonia: e.target.checked || undefined })}/> Requer sintonização</label>
-      <label>Descrição e efeitos (cargas, conteúdo de carta ou livro…)<textarea value={descricao} maxLength={5000} onChange={e => setDescricao(e.target.value)}/></label>
+      {MAGICOS.includes(item.categoria) && <label className="cd-check"><input type="checkbox" checked={!!item.sintonia} onChange={e => i({ sintonia: e.target.checked || undefined })}/> Requer sintonização</label>}
+      {criando && api?.adicionarImagemDeItem && <SeletorDeImagem imagem={imagem} lado={320} onChange={setImagem}/>}
+      <label>Descrição e efeitos<textarea value={descricao} maxLength={5000} onChange={e => setDescricao(e.target.value)}/></label>
     </>}
     {criando && !onGravar && !embutido && inicial.kind !== 'item' && <label className="cd-check"><input type="checkbox" checked={registrar} onChange={e => setRegistrar(e.target.checked)}/> Registrar na campanha</label>}
     {error && <Aviso erro t={error}/>}

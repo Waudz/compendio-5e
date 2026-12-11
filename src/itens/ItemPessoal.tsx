@@ -10,8 +10,9 @@ import type { InventoryEntry } from '../rules/character-domain';
 import { Modal } from '../ui/Modal';
 import { PesquisaDeItens } from './PesquisaDeItens';
 import { SeletorBase } from './SeletorBase';
+import { CampoDeValor, SeletorDeImagem } from './CamposDeItem';
 import { precisaDeBase } from './identificacao';
-import { CATEGORIAS_PROPRIAS, ITEM_PROPRIO, reduzirImagem, type DadosProprios } from './proprio';
+import { CATEGORIAS_PROPRIAS, ITEM_PROPRIO, type DadosProprios } from './proprio';
 import './item-pessoal.css';
 
 export type ItemPessoalPronto = Pick<InventoryEntry, 'customName' | 'quantity' | 'proprio' | 'description'>;
@@ -24,7 +25,7 @@ export function ItemPessoal({ inicial, nomeSugerido = '', moedas, onSalvar, onFe
   const [nome, setNome] = useState(inicial?.customName ?? nomeSugerido), [quantidade, setQuantidade] = useState(String(inicial?.quantity ?? 1));
   const [categoria, setCategoria] = useState<DadosProprios['categoria']>(d?.categoria ?? 'outro'), [peso, setPeso] = useState(d?.peso != null ? String(d.peso) : '');
   const [valor, setValor] = useState(d?.valor ? String(d.valor.v) : ''), [moeda, setMoeda] = useState<ChaveMoeda>(d?.valor?.u ?? (moedas.includes('gp') ? 'gp' : moedas[0] ?? 'gp'));
-  const [descricao, setDescricao] = useState(typeof inicial?.description === 'string' ? inicial.description : ''), [imagem, setImagem] = useState(d?.imagem), [erro, setErro] = useState('');
+  const [descricao, setDescricao] = useState(typeof inicial?.description === 'string' ? inicial.description : ''), [imagem, setImagem] = useState(d?.imagem);
   const numero = (t: string) => { const n = Number(t.replace(',', '.')); return t.trim() && Number.isFinite(n) && n >= 0 ? n : undefined; };
   const qtd = Math.floor(numero(quantidade) ?? 0), valido = !!nome.trim() && qtd >= 1 && qtd <= 1_000_000;
   const salvar = () => {
@@ -39,16 +40,10 @@ export function ItemPessoal({ inicial, nomeSugerido = '', moedas, onSalvar, onFe
       <label className="largo">Nome<input value={nome} maxLength={120} required autoFocus={!window.matchMedia?.('(max-width:700px)').matches} onChange={e => setNome(e.target.value)}/></label>
       <label>Quantidade<input inputMode="numeric" value={quantidade} onChange={e => setQuantidade(e.target.value.replace(/\D/g, ''))}/></label>
       <label>Categoria<select value={categoria} onChange={e => setCategoria(e.target.value as DadosProprios['categoria'])}>{CATEGORIAS_PROPRIAS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label>
-      <label>Peso por unidade, kg (opcional)<input inputMode="decimal" value={peso} onChange={e => setPeso(e.target.value)}/></label>
-      <div className="item-pessoal-valor"><label>Valor por unidade (opcional)<input inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)}/></label>
-        <label>Moeda<select value={moeda} onChange={e => setMoeda(e.target.value as ChaveMoeda)}>{MOEDAS.filter(m => moedas.includes(m.chave) || m.chave === moeda).map(m => <option key={m.chave} value={m.chave}>{m.sigla}</option>)}</select></label></div>
-      <label className="largo">Descrição (opcional)<textarea rows={2} maxLength={500} value={descricao} onChange={e => setDescricao(e.target.value)}/></label>
-      <div className="largo item-pessoal-imagem">
-        {imagem && <img src={imagem} alt="Imagem do item"/>}
-        <label>Imagem (opcional)<input type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (!f) return; setErro(''); reduzirImagem(f).then(setImagem, () => setErro('Não foi possível usar essa imagem.')); }}/></label>
-        {imagem && <button type="button" className="btn-link" onClick={() => setImagem(undefined)}>Remover imagem</button>}
-      </div>
-      {erro && <p role="alert" className="largo">{erro}</p>}
+      <label>Peso (kg, cada)<input inputMode="decimal" value={peso} placeholder="—" onChange={e => setPeso(e.target.value)}/></label>
+      <CampoDeValor valor={valor} moeda={moeda} moedas={MOEDAS.filter(m => moedas.includes(m.chave) || m.chave === moeda).map(m => [m.chave, m.sigla] as const)} onValor={setValor} onMoeda={setMoeda}/>
+      <label className="largo">Descrição (opcional)<textarea rows={3} maxLength={500} value={descricao} onChange={e => setDescricao(e.target.value)}/></label>
+      <div className="largo"><SeletorDeImagem imagem={imagem} onChange={setImagem}/></div>
       <button type="submit" hidden/>
     </form>
   </Modal>;

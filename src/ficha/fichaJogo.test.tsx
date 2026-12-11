@@ -465,7 +465,7 @@ describe("inventário: moedas da campanha, poções e informações dos itens", 
     fireEvent.change(janela.getByLabelText("Nome"), { target: { value: "Bolo da avó" } });
     fireEvent.change(janela.getByLabelText("Quantidade"), { target: { value: "3" } });
     fireEvent.change(janela.getByLabelText("Categoria"), { target: { value: "alimento" } });
-    fireEvent.change(janela.getByLabelText(/^Peso por unidade/), { target: { value: "0,5" } });
+    fireEvent.change(janela.getByLabelText(/^Peso/), { target: { value: "0,5" } });
     fireEvent.click(janela.getByRole("button", { name: "Adicionar ao inventário" }));
     const cartao = await screen.findByRole("listitem", { name: "Bolo da avó" });
     expect(within(cartao).getByText(/0,5 kg/)).toBeTruthy();

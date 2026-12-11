@@ -1,0 +1,7 @@
+.campo-valor { display: grid; grid-template-columns: minmax(0, 1fr) 82px; gap: 6px; align-items: end; min-width: 0; }
+.campo-valor label { min-width: 0; }
+.campo-imagem { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.campo-imagem p { flex-basis: 100%; margin: 0; }
+.campo-imagem > button { width: auto; margin: 0; display: inline-flex; align-items: center; gap: 6px; }
+.campo-imagem-previa { width: 56px; height: 56px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 8px; background: var(--fundo-entidade, var(--bg)); color: var(--text-2); }
+.campo-imagem-previa img { width: 100%; height: 100%; object-fit: cover; }
