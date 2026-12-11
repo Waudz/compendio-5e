@@ -631,31 +631,6 @@ describe("página Personagens", () => {
     expect(banco.fichas.find(f => f.id === id)!.draft.currency).toMatchObject({ gp: 25 });
   });
 
-  it("retrato guardado na ficha do NPC entra no conhecimento e, liberado, vira a imagem do registro", async () => {
-    await criarPersonagem("Thorin"); cleanup();
-    const fichas = fichasEmMemoria(mestreUser.id, banco), codex = codexDemo(true, "ca", fichas.npc);
-    const mira = await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Mira", secret: "", fields: {} });
-    await codex.definirFichaNpc!("ca", mira, 1, { tipo: "personagem", draft: { ...structuredClone(banco.fichas[0].draft), name: "Mira", portrait: "https://exemplo.test/mira.png" } }, { operacao: "op-r" });
-    codex.upload = vi.fn(async (cid: string, id: string) => `${cid}/${id}/retrato`);   // a demonstração não tem Storage
-    const original = globalThis.fetch;
-    globalThis.fetch = vi.fn(async () => new Response(new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], { type: "image/png" }))) as typeof fetch;
-    try {
-      await montar(mestreUser, true, codex); await abrirPersonagens();
-      const cartao = (await within(await screen.findByRole("list", { name: "NPCs" })).findByRole("button", { name: /^Mira/ })).closest("li")!;
-      fireEvent.click(within(cartao).getByRole("button", { name: "Ações de Mira" }));
-      fireEvent.click(await screen.findByRole("menuitem", { name: "Gerenciar conhecimento" }));
-      // a opção aparece quando o retrato da ficha termina de carregar
-      await screen.findByRole("checkbox", { name: "Retrato" }, { timeout: 5000 });
-      const janela = within(screen.getByRole("dialog", { name: "Gerenciar conhecimento" }));
-      fireEvent.click(janela.getByRole("radio", { name: "Relatado" }));
-      expect((await codex.list("ca")).find(e => e.id === mira)!.imagePath).toBeUndefined();
-      expect((screen.getByRole("checkbox", { name: "Retrato" }) as HTMLInputElement).checked).toBe(false);   // o nível "Relatado" não libera o retrato
-      fireEvent.click(screen.getByRole("checkbox", { name: "Retrato" }));
-      fireEvent.click(janela.getByRole("button", { name: "Salvar conhecimento" }));
-      await waitFor(async () => { const e = (await codex.list("ca")).find(x => x.id === mira)!; expect(e.imagePath).toBeTruthy(); expect(e.revealed).toContain("image"); }, { timeout: 5000 });
-    } finally { globalThis.fetch = original; }
-  });
-
   it("PV de NPC com ficha de monstro: controles na página, independentes entre si e iguais aos da Iniciativa", async () => {
     await criarPersonagem("Thorin"); cleanup();
     const fichas = fichasEmMemoria(mestreUser.id, banco), codex = codexDemo(true, "ca", fichas.npc);

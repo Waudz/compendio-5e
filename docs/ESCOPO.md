@@ -778,7 +778,9 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - Editar relação personalizada recupera a inversa (lida no registro do outro lado, pois o servidor devolve só o lado da página).
 - Lista e grade: a segunda linha é o tipo do registro; o conhecimento fica no olho (tooltip), nos filtros e no gerenciamento.
 
-## Visibilidade do retrato (11/12/2026)
-- Gerenciar conhecimento: "Retrato" (NPC, criatura) / "Imagem" (local, organização), controlado pela chave `image` que o servidor já aplica; olho discreto sobre o retrato na página do mestre.
-- NPC com ficha de personagem guarda o retrato na ficha: ao liberar, o app copia a imagem para o registro (só então os jogadores a recebem). Trocar depois o retrato da ficha não atualiza a cópia: envie pelo lápis do retrato na página.
-- Pendência de segurança (exige migração): o bucket `campaign-assets` é legível por membro da campanha; um retrato de ficha oculto pode ser alcançado por quem consultar o armazenamento diretamente.
+## Retrato do NPC: fonte única e privacidade (11/12/2026)
+- **Fonte única:** a imagem do registro no Compêndio (`codex-assets`). A ficha do NPC (as duas formas) lê e grava nela; Iniciativa também. Retratos antigos, guardados só na ficha, são copiados uma vez para o registro pelo aplicativo do mestre; o arquivo e a ficha não são alterados. Se a chave `image` já estava marcada sem haver imagem, a cópia a desmarca (nada é revelado sozinho).
+- Remover a imagem também esvazia o retrato antigo da ficha. Endereços externos que não permitam cópia continuam só na ficha (os jogadores não os recebem).
+- **Visibilidade:** "Retrato" (NPC, criatura) / "Imagem" (local, organização) em Gerenciar conhecimento, pela chave `image`; olho sobre o retrato nas páginas do mestre. Aventureiros: retrato público.
+- **Armazenamento (migração 0056):** o jogador deixa de ler no `campaign-assets` os arquivos que são ou foram retrato de ficha de NPC. Arquivos substituídos antes da 0056 e que nenhuma ficha cita mais não são identificáveis.
+- Validação: testes relacionados e SQL com contas sintéticas de mestre e jogador; conferência visual (desktop e celular) com dados fictícios.

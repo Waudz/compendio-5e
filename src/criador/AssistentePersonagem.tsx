@@ -1,3 +1,4 @@
+import { useRetratoDoRegistro } from "../npc/RetratoDoNpc";
 // Criação e edição do personagem D&D 5e (2014) por etapas, sobre o motor `regras-2014` (nada de regras é recalculado aqui). Na criação,
 // as etapas seguem uma ordem sugerida (história, opcional, por último), mas se pode saltar, avançar com pendências e salvar incompleto. Na edição, cada categoria é
 // aberta direto. Nada do que pertence à mesa (PV atuais, moedas, inventário, recursos, condições) é editado aqui.
@@ -325,8 +326,9 @@ function ListaDePendencias({ pendencias, onIr, nomes }: { pendencias: Pendencia[
 
 function Resumo({ draft, sheet, pendencias, onIr, completo }: { draft: CharacterDraft; sheet: CharacterSheet; pendencias: Pendencia[]; onIr: (e: Etapa) => void; completo?: boolean }) {
   const stats = statistics2014({ ...draft, name: draft.name.trim() || "Sem nome" });
+  const doRegistro = useRetratoDoRegistro()?.imagem;
   return <div className={"resumo-personagem" + (completo ? " completo" : "")} role="region" aria-label="Resumo do personagem em criação">
-    <div className="resumo-topo"><RetratoQuadrado tipo="personagem" tamanho={44} src={retratoValido(draft.portrait) ? draft.portrait : null}/>
+    <div className="resumo-topo"><RetratoQuadrado tipo="personagem" tamanho={44} src={doRegistro ?? (retratoValido(draft.portrait) ? draft.portrait : null)}/>
       <div><strong>{draft.name.trim() || "Sem nome"}</strong><small>{[label2014(draft.raceId), label2014(draft.classId), origem2014(draft.backgroundId)?.nome].filter(Boolean).join(" · ")}</small></div>
       <SeloNivel nivel={draft.level}/></div>
     <p className="resumo-numeros"><span>PV {sheet.maxHp}</span><span>CA {stats.ac}</span><span>Prof. +{stats.prof}</span></p>

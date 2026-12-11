@@ -17,6 +17,7 @@ import {useCiclo} from "../CicloPersonagens";
 import './ficha.css';
 import { ChevronsUp, Coffee, Droplet, Flame, Image as ImageIcon, Moon, MoreVertical, Pencil, Shield, Skull, Snowflake, Zap, type LucideIcon } from "lucide-react";
 import { Indicador, IndicadorPV } from "../dnd/elementos";
+import { useRetratoDoRegistro } from "../npc/RetratoDoNpc";
 import { CampoRetrato } from "../criador/CampoRetrato";
 import { Modal } from "../ui/Modal";
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -92,6 +93,7 @@ export type FichaJogoProps = {
 };
 
 export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onEditar, onProgredir, salvamento, avisos, vital, onResolver, curarComMaos, usarItem, usarEmOutro, transferir, transferirMoedas, identificarExemplar, sintonizar, personagemId, semCiclo, campaignId, podeConceder, moedas, identidade }: FichaJogoProps) {
+  const doRegistro = useRetratoDoRegistro()?.imagem, retrato = doRegistro ?? (retratoValido(draft.portrait) ? draft.portrait : null);
   const ciclo=useCiclo();
   const catalogo = useVersaoCatalogo();
   const sheet = useMemo(() => sheet2014({ ...draft, name: draft.name.trim() || "Sem nome" }), [draft, catalogo]);
@@ -154,7 +156,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
     <section className="ficha-cabecalho" aria-label="Resumo do personagem">
       <CabecalhoFicha nome={nomeExibido}
         onEditarRetrato={() => setEditandoRetrato(true)}
-        retrato={<span className="ficha-retrato"><RetratoQuadrado tipo="personagem" tamanho={TAMANHO_RETRATO_FICHA} src={retratoValido(draft.portrait) ? draft.portrait : null} ampliar={retratoValido(draft.portrait) ? nomeExibido : undefined}/></span>}
+        retrato={<span className="ficha-retrato"><RetratoQuadrado tipo="personagem" tamanho={TAMANHO_RETRATO_FICHA} src={retrato} ampliar={retrato ? nomeExibido : undefined}/></span>}
         linhas={<>{visto.alcunha && <p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}
           <p className="ficha-linha-origem">{[raca, rotuloDasClasses2014(draft) + (subclasse && !ehMulticlasse(draft) ? ` (${label2014(subclasse)})` : ""), origem].join(" · ")}</p>
           <p className="ficha-linha-nivel">Nível {draft.level}</p></>}

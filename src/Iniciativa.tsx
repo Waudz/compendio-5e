@@ -1,3 +1,4 @@
+import { useComRetratosDosNpcs } from "./npc/RetratoDoNpc";
 import { useBancoDeNpcs, useFichasComNpcs, useVidas } from "./npc/estado";
 import { confirmarApp } from "./ui/ConfirmarGlobal";
 import { BuscaCombatentes, type EscolhaDeCombatentes } from "./BuscaCombatentes";
@@ -76,7 +77,7 @@ export function IniciativaPanel() {
   const [separarLados, setSepararLados] = useState(true), [lootDe, setLootDe] = useState<{ encontroId: string; criaturaId: string; nome: string; npcId?: string }>();
   const [mods, setMods] = useState<Record<string, number>>({});   // bônus de iniciativa por combatente (monstros: Destreza do catálogo)
   const [rolagens, setRolagens] = useState<Record<string, Rolagem>>({});   // última rolagem de cada um (só para mostrar; o resultado já está na iniciativa)
-  const retratos = useRetratosPersonagens(campaignId);
+  const retratos = useComRetratosDosNpcs(useRetratosPersonagens(campaignId));
   const [finalizando, setFinalizando] = useState(false);
   const lojaEnc = useLojaEncontros(userId, campaignId, podeGerenciar, nuvem), encontros = lojaEnc.estado;
   useEffect(() => {

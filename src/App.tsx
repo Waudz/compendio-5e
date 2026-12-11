@@ -1,3 +1,4 @@
+import { AdotarRetratosDosNpcs } from "./npc/RetratoDoNpc";
 import { convitePendente } from "./convite";
 import { nomeDoRegistro } from "./rules/nome-exibicao";
 import {retornoLocal,passosLocais,useVersaoRetornoLocal} from "./retornoLocal";
@@ -397,7 +398,7 @@ function Workspace({ userId }: { userId: string }) {
       ...(!mobile ? [{ label: "Abrir em outro grupo", onSelect: () => openContentLink(s, origem, false) }] : []),...extras] }),
   }), [openContentLink, mobile, model, visit, aoLado]);
 
-  return <NotificacoesProvider><CatalogoDaCampanha/><AbrirEmAbaContext.Provider value={abrirEmAba}><UnsavedContext.Provider value={unsaved.api}><div className={chromeHidden ? "app chrome-hidden" : "app"}>
+  return <NotificacoesProvider><CatalogoDaCampanha/><AdotarRetratosDosNpcs/><AbrirEmAbaContext.Provider value={abrirEmAba}><UnsavedContext.Provider value={unsaved.api}><div className={chromeHidden ? "app chrome-hidden" : "app"}>
     <aside className={collapsed ? "sidebar collapsed" : "sidebar"}>
       <div className="brand"><span className="brand-marca"><img src={logo} width={24} height={24} alt=""/></span>{!collapsed && <strong>Compêndio</strong>}<SinoNotificacoes onOpenContent={s => openContentLink(s, model.getActiveTabset()?.getSelectedNode()?.getId(), true)}/></div>
       <div className="campaign">

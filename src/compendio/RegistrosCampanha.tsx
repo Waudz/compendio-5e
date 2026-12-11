@@ -1,3 +1,5 @@
+import { esquecerRetratoDaFicha } from "../npc/retrato";
+import { useFichas } from "../RegistrosContext";
 import { nivelDe, rotuloDoNivel } from "./niveis";
 import { JanelaDeConhecimento } from "./GerenciarConhecimento";
 import { RodapeFormulario } from "../ui/RodapeFormulario";
@@ -164,7 +166,7 @@ export function EditorConhecimento({
   onDone: (id?:string) => void;
 }) {
   const { active } = useCampaigns(),
-    api = useCodexApi();
+    api = useCodexApi(), fichas = useFichas();
   const carregada = useDefinicao(category, entry?.definitionId, entry?.systemId), semDefinicoes = useDefinicoes().indisponivel;
   const definition = semDefinicoes ? undefined : carregada;
   const [comercioNoCadastro, setComercioNoCadastro] = useState(false);
@@ -336,6 +338,7 @@ export function EditorConhecimento({
         }
         if(falhas.length)window.alert(`O registro foi salvo, mas ${falhas.length} vínculo(s) não puderam ser criados (${falhas.join(', ')}). Adicione-os pela página do registro.`);
       } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
+      if (removeImage && id && category === "npc" && entry?.characterSheet && fichas) await esquecerRetratoDaFicha(fichas, id);
       releaseGuard();
       avisarConhecimento();avisarVida();
       if (comercioNoCadastro && id && (category === "npc" || capacidadesDoLocal(fields.type).comercio)) setRegistroParaComercio(id); else if (verDepois.current && id) setRegistroParaSaber(id); else onDone(id??undefined);

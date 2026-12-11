@@ -20,19 +20,14 @@ import { mesmasSecoes } from './ficha';
 import { ehDescoberta, nivelDe, niveisDe, presetDe, rotuloDoNivel, tituloAutorizado, type Nivel } from './niveis';
 import { citaNome, semReferencias } from './referencias';
 import { ImagemRegistro } from './VisaoRegistro';
-import { RetratoQuadrado, useEnderecoDaImagem } from '../RetratoCombate';
-import { useFichas } from '../RegistrosContext';
-import { retratoValido } from '../fichas';
-import { separar } from '../imagem/enquadramento';
 import { useVinculos } from './Vinculos';
 import './conhecimento.css';
 
 export type Rascunho = Pick<Divulgacao, 'visible' | 'revealed' | 'level' | 'sheet'> & { links: Record<string, boolean>; /** Vinculados ainda desconhecidos que passam a ser conhecidos pelo nome. */ apresentar?: string[] };
 const rotulo = (k: string, l: string, categoria: string) => (k === 'name' ? 'Nome verdadeiro' : k === 'image' ? categoria === 'npc' || categoria === 'monster' ? 'Retrato' : 'Imagem' : l);
 
-export function GerenciarConhecimento({ retrato, entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
+export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
   /** Recebe a liberação da proteção: quem grava com sucesso a chama antes de fechar ou navegar. */ aoLiberar?: MutableRefObject<() => void>;
-  /** Retrato guardado na ficha de personagem do NPC (o registro ainda não tem a própria imagem). */ retrato?: string | null;
   /** Limitação do que pode ser liberado agora (banco sem a 0049). */ aviso?: string;
   entry: Conhecimento; links: CodexLink[];
   /** Demais registros da campanha: um vínculo só aparece quando o outro lado também é conhecido. */ outros?: readonly Conhecimento[];
@@ -132,7 +127,7 @@ export function GerenciarConhecimento({ retrato, entry, links, outros = [], busy
             {campos.map(c => <p key={c.id}><strong>{c.label}:</strong> {semReferencias(entry.fields![c.id]!)}</p>)}
             {vistos.length > 0 && <ul>{vistos.map(l => <li key={l.id}>{[l.relation, nomeAutorizadoDe(l), l.role].filter(Boolean).join(' · ')}</li>)}</ul>}
           </div> : undefined}/> : <>
-          {ve('image') && (retrato !== undefined ? <RetratoQuadrado tipo="npc" src={retrato} tamanho={96}/> : <ImagemRegistro entry={entry} tamanho={96}/>)}
+          {ve('image') && <ImagemRegistro entry={entry} tamanho={96}/>}
           <p className="conhecimento-previa-nome">{titulo}</p>
           {ve('description') && <p className="cd-texto">{semReferencias(deBlocos(entry.description ?? []))}</p>}
           {campos.map(c => c.id === 'rumor' ? <p key={c.id} className="cd-texto">{semReferencias(entry.fields!.rumor!)}</p>
@@ -160,10 +155,6 @@ export function JanelaDeConhecimento({ id, onFechar, onSalvo }: { id: string; on
   const secoes = useMemo(() => !definicao || semDefinicoes ? undefined : definicao.kind !== 'monster' ? secoesDaDefinicao(definicao)
     : narrativa?.de === modelo && narrativa ? secoesDaCriatura(definicao.monstro, { narrativa: narrativa.n, fields: entry?.fields, atuais: entry?.sheet }) : undefined, [definicao, semDefinicoes, narrativa, entry?.sheet, entry?.fields]);
   const [gravando, setGravando] = useState(false), [erro, setErro] = useState('');
-  const fichas = useFichas(), daFicha = entry?.category === 'npc' && !!entry.characterSheet && !entry.imagePath;
-  const [naFicha, setNaFicha] = useState<string>();
-  useEffect(() => { let vivo = true; if (daFicha && entry) void fichas?.carregar(entry.id).then(r => { const p = r.ok ? r.data?.ficha.draft.portrait : undefined; if (vivo && retratoValido(p)) setNaFicha(p); }, () => {}); return () => { vivo = false; }; }, [daFicha, entry?.id, !!fichas]);
-  const endereco = useEnderecoDaImagem(daFicha ? naFicha : undefined);
   const liberar = useRef<() => void>(() => {});
   const sumiu = !data.loading && !entry;
   useEffect(() => { if (sumiu) onFechar(); }, [sumiu]);
@@ -174,18 +165,7 @@ export function JanelaDeConhecimento({ id, onFechar, onSalvo }: { id: string; on
     setGravando(true); setErro('');
     const { apresentar = [], ...rascunho } = r, api = data.api, cid = active.campaign.id;
     const gravar = async () => {
-      let versao = entry.version;
-      if (daFicha && naFicha && rascunho.visible && rascunho.revealed.includes('image')) {
-        if (!endereco) throw Error('Não foi possível ler o retrato da ficha. Tente novamente.');
-        const resposta = await fetch(separar(endereco).base).catch(() => null);
-        if (!resposta?.ok) throw Error('Não foi possível copiar o retrato da ficha. Envie a imagem pelo lápis do retrato na página do NPC.');
-        const blob = await resposta.blob();
-        const imagePath = await api.upload(cid, entry.id, new File([blob], 'retrato', { type: blob.type }));
-        await api.save(cid, entry.id, versao, { category: entry.category, systemId: entry.systemId, title: entry.title, description: entry.description ?? [], secret: entry.secret, fields: entry.fields ?? {}, sheet: entry.sheet,
-          definitionId: entry.definitionId, instanceId: entry.instanceId, registered: entry.registered, framing: separar(naFicha).enquadramento, imagePath });
-        versao = (await api.list(cid)).find(e => e.id === entry.id)?.version ?? versao + 1;
-      }
-      await api.reveal(cid, entry.id, versao, { ...rascunho, category: entry.category, ...(desatualizada && !rascunho.sheet ? { sheet: secoes } : {}) });
+      await api.reveal(cid, entry.id, entry.version, { ...rascunho, category: entry.category, ...(desatualizada && !rascunho.sheet ? { sheet: secoes } : {}) });
       // só o nome (ou o nome provisório, se houver): o restante de cada vinculado continua oculto
       for (const alvo of data.items.filter(e => apresentar.includes(e.id)))
         await api.reveal(cid, alvo.id, alvo.version, { visible: true, level: niveisDe(alvo.category)[1], revealed: alvo.fields?.knownName ? [] : ['name'], category: alvo.category });
@@ -195,5 +175,5 @@ export function JanelaDeConhecimento({ id, onFechar, onSalvo }: { id: string; on
       e => { setGravando(false); setErro(e instanceof Error ? e.message : 'Não foi possível salvar o conhecimento.'); avisarConhecimento(); });
   };
   const semFicha = entry.category === 'monster' && criaturas === false;
-  return <GerenciarConhecimento aoLiberar={liberar} key={`${entry.id}:${secoes ? 'ficha' : ''}:${naFicha ? 'retrato' : ''}`} aviso={semFicha ? 'Habitat, atributos, defesas e habilidades poderão ser liberados depois que o banco for atualizado (migrações 0049 e 0050).' : undefined} retrato={daFicha && naFicha ? endereco : undefined} entry={{ ...(desatualizada ? { ...entry, sheet: secoes } : entry), ...(daFicha && naFicha ? { imagePath: 'ficha:retrato' } : {}) }} links={vinculos.links} outros={data.items} busy={gravando} erro={erro || vinculos.error} origem={origem} onCancelar={onFechar} onSalvar={salvar}/>;
+  return <GerenciarConhecimento aoLiberar={liberar} key={`${entry.id}:${secoes ? 'ficha' : ''}`} aviso={semFicha ? 'Habitat, atributos, defesas e habilidades poderão ser liberados depois que o banco for atualizado (migrações 0049 e 0050).' : undefined} entry={desatualizada ? { ...entry, sheet: secoes } : entry} links={vinculos.links} outros={data.items} busy={gravando} erro={erro || vinculos.error} origem={origem} onCancelar={onFechar} onSalvar={salvar}/>;
 }

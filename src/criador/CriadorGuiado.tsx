@@ -1,3 +1,4 @@
+import { RetratoDoNpc } from "../npc/RetratoDoNpc";
 import { criacaoIncompleta } from "./incompleta";
 import type { ChaveMoeda } from "../moedas/moedas";
 import { Carregando } from "../ui/Carregando";
@@ -105,7 +106,7 @@ export function CriadorGuiado({ id, onOpenContent, initialView = false }: { id: 
   if (!active) return aviso("Os personagens pertencem a uma campanha. Escolha uma campanha ativa na barra lateral.");
   if (!store || !repo) return aviso("Não foi possível preparar o armazenamento deste usuário e campanha.");
   if (npcId && !npcAlvo) return conhecimento.loading ? <div className="content" role="status">Carregando o NPC…</div> : aviso("A página deste NPC não está disponível.");
-  return <Editor npcAlvo={npcAlvo ? { nome: npcAlvo.title, alcunha: npcAlvo.fields?.nickname } : undefined} key={`${active.campaign.id}:${id}`} id={id} repo={repo} store={store} userId={user.id} campaignId={active.campaign.id} campanha={active.campaign.name} onOpenContent={onOpenContent} initialView={initialView} mestre={active.role === "mestre"}/>;
+  return <RetratoDoNpc id={id}><Editor npcAlvo={npcAlvo ? { nome: npcAlvo.title, alcunha: npcAlvo.fields?.nickname } : undefined} key={`${active.campaign.id}:${id}`} id={id} repo={repo} store={store} userId={user.id} campaignId={active.campaign.id} campanha={active.campaign.name} onOpenContent={onOpenContent} initialView={initialView} mestre={active.role === "mestre"}/></RetratoDoNpc>;
 }
 
 function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, initialView, mestre, npcAlvo }: { npcAlvo?: { nome: string; alcunha?: string }; mestre: boolean; id: string; repo: RepositorioPersonagem; store: ArmazenamentoCriador; userId: string; campaignId: string; campanha: string; onOpenContent: (s: TabSpec) => void; initialView: boolean }) {
