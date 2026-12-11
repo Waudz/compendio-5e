@@ -21,7 +21,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 describe("conhecimento a partir do cadastro", () => {
   it("cria o NPC, libera o conhecimento e não pergunta sobre alterações não salvas", async () => {
     const codex = codexDemo(true, "ca");
-    await renderApp({ codex, registros: registrosEmMemoria(), api: { list: async () => ({ ok: true, data: [{ role: "mestre", campaign: { id: "ca", name: "Mesa", description: "", created_at: "" } }] }) } as unknown as CampaignApi });
+    await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [{ role: "mestre", campaign: { id: "ca", name: "Mesa", description: "", created_at: "" } }] }) } as unknown as CampaignApi });
     await abrirListaDePersonagens();
     fireEvent.click(await screen.findByRole("button", { name: "Criar" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Criar NPC" }));
