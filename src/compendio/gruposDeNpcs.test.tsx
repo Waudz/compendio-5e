@@ -33,7 +33,7 @@ describe("grupos de NPCs: interface do mestre", () => {
     await screen.findByRole("region", { name: "NPCs" }, { timeout: 4000 });
 
     // sem grupos automáticos: só o convite para criar
-    fireEvent.click(await screen.findByRole("button", { name: "Criar grupo de NPCs" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Novo grupo de NPCs" }));
     const janela = await screen.findByRole("dialog", { name: "Grupos de NPCs" });
     expect(within(janela).getByText(/Nenhum grupo ainda/)).toBeTruthy();
     fireEvent.change(within(janela).getByLabelText("Nome do novo grupo"), { target: { value: "Daggerford" } });
@@ -56,25 +56,36 @@ describe("grupos de NPCs: interface do mestre", () => {
     await within(janela).findByText("Já existe um grupo com este nome.");
     fireEvent.click(within(janela).getAllByRole("button", { name: "Fechar" }).pop()!);
 
-    // a lateral: Grupos de NPCs antes de Todos os NPCs
-    const lateral = (await screen.findAllByRole("button", { name: "Daggerford e arredores" }))[0];
-    const todos = screen.getAllByRole("heading", { name: "Todos os NPCs" })[0], grupos = screen.getAllByRole("heading", { name: "Grupos de NPCs" })[0];
-    expect(grupos.compareDocumentPosition(todos) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // a lateral: pasta com quantidade; a seta só expande; o nome seleciona; "Sem grupo" não repete os integrantes
+    const lateral = (await screen.findAllByRole("button", { name: /^Daggerford e arredores/ }))[0];
+    const seta = screen.getByRole("button", { name: "Expandir Daggerford e arredores" });
+    expect(seta.getAttribute("aria-expanded")).toBe("false");
+    expect(within(lateral).getByLabelText("2 integrantes")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^No grupo Daggerford e arredores: Dain/ })).toBeNull();
+    fireEvent.click(seta);
+    expect(screen.getByRole("button", { name: "Recolher Daggerford e arredores" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "No grupo Daggerford e arredores: Dain" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Personagens" })).toBeTruthy();   // a seta não seleciona
+    expect(JSON.parse(localStorage.getItem(`compendio:grupos-abertos:v1:${me.id}:ca`)!).length).toBe(1);
+    const semGrupo = screen.getByRole("heading", { name: "Sem grupo" }).closest("section")!;
+    expect(within(semGrupo).getAllByRole("button").map(b => b.getAttribute("aria-label"))).toEqual(["Na lista: Brann"]);
+    expect(screen.getAllByRole("button", { name: "Todos os personagens" })[0].getAttribute("aria-current")).toBe("true");
 
-    // clicar no grupo filtra a página principal
+    // clicar no nome seleciona: título da página e só os integrantes; a lateral segue completa; só um destaque
     fireEvent.click(lateral);
-    const lista = await screen.findByRole("status", {}, { timeout: 3000 }).catch(() => null);
-    expect(lista).toBeTruthy();
-    await waitFor(() => expect(screen.queryByRole("button", { name: /^Brann/ })).toBeNull());
-    expect(screen.getAllByRole("button", { name: /^Dain/ }).length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: "Mostrar todos" }));
+    await screen.findByRole("heading", { name: "Daggerford e arredores", level: 1 });
+    await waitFor(() => expect(screen.queryAllByRole("button", { name: /^Brann/ }).filter(b => !b.getAttribute("aria-label")?.startsWith("Na lista")).length).toBe(0));
+    expect(screen.queryByRole("button", { name: "Mostrar todos" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Todos os personagens" })[0].getAttribute("aria-current")).toBeNull();
+    expect(lateral.getAttribute("aria-current")).toBe("true");
+    expect(screen.getByRole("heading", { name: "Sem grupo" })).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Todos os personagens" })[0]);
+    await screen.findByRole("heading", { name: "Personagens", level: 1 });
     await screen.findAllByRole("button", { name: /^Brann/ });
 
     // excluir o grupo não exclui integrantes
-    fireEvent.click(screen.getByRole("button", { name: "Gerenciar grupos" }));
-    const j2 = await screen.findByRole("dialog", { name: "Grupos de NPCs" });
-    fireEvent.click(within(j2).getByRole("button", { name: /^(Privado do mestre|Visível aos jogadores) Daggerford e arredores/ }));
-    fireEvent.click(await within(j2).findByRole("button", { name: /Excluir grupo/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Ações de Daggerford e arredores" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Excluir grupo" }));
     fireEvent.click(within(await screen.findByRole("dialog", { name: "Excluir grupo" })).getByRole("button", { name: "Excluir grupo" }));
     await waitFor(() => expect(localStorage.getItem("demo:codex:v2:grupos")).toBe("[]"));
     expect((await codex.list("ca")).filter(e => e.category === "npc").length).toBe(3);

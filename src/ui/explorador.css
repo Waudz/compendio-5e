@@ -53,7 +53,7 @@
 /* Grupos de NPCs (0057): entradas que filtram a página e janela de gestão */
 .lista-filtros button[aria-pressed="true"] { background: var(--accent-soft); font-weight: 600; }
 .explorador-nomes .explorador-acao { color: var(--muted, inherit); font-size: .9em; }
-.grupo-ativo { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
 .grupos-npc .row { gap: 8px; flex-wrap: wrap; align-items: center; }
 .grupos-lista, .grupos-integrantes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .grupos-lista > li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -61,3 +61,18 @@
 .grupos-nome:is(:hover, [aria-pressed="true"]) { background: var(--accent-soft); }
 .grupos-detalhe { display: grid; gap: 8px; border-top: 1px solid var(--border, rgba(128,128,128,.3)); padding-top: 10px; }
 .grupos-integrantes { max-height: 260px; overflow: auto; }
+
+/* Coleções expansíveis (grupos de NPCs), à maneira das coleções da biblioteca da Steam */
+.explorador-grupo-linha { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.explorador-acao-icone { background: none; border: 0; border-radius: 6px; padding: 4px; color: var(--muted, inherit); display: inline-flex; opacity: .7; }
+.explorador-acao-icone:is(:hover, :focus-visible) { opacity: 1; background: var(--accent-soft); }
+.lista-pastas .pasta-linha { display: flex; align-items: center; gap: 2px; border-radius: 6px; }
+.lista-pastas .pasta-linha[data-atual] { background: var(--accent-soft); }
+.lista-pastas .pasta-seta { width: 24px; flex: none; padding: 4px; min-height: 28px; display: inline-flex; align-items: center; justify-content: center; }
+.lista-pastas .pasta-seta svg { transition: transform .12s; }
+.lista-pastas .pasta-seta svg.aberta { transform: rotate(90deg); }
+.lista-pastas .pasta-nome { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding-left: 4px; }
+.lista-pastas .pasta-nome > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.pasta-qtd { opacity: .7; font-size: .85em; }
+.lista-pastas .pasta-itens { list-style: none; margin: 0 0 4px 22px; padding: 0 0 0 6px; border-left: 1px solid var(--border, rgba(128,128,128,.3)); }
+.pasta-vazia { margin: 2px 0 6px 28px; font-size: .85em; }

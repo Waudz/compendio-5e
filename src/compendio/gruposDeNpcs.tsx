@@ -2,6 +2,7 @@
 // Privado do mestre ou visível aos jogadores; o servidor entrega ao jogador só os grupos liberados e, neles, só os NPCs que ele já conhece.
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAuth } from "../AuthContext";
 import { useCampaigns } from "../CampaignsContext";
 import { Aviso } from "../Diario";
 import { useConfirmar } from "../ui/Confirmar";
@@ -28,6 +29,20 @@ export function useGruposDeNpcs() {
   return { grupos: grupos ?? [], disponivel: grupos !== null, recarregar };
 }
 
+/** Quais grupos estão expandidos na lateral: lembrado por usuário e campanha, vários ao mesmo tempo. */
+export function useGruposAbertos() {
+  const uid = useAuth().user?.id ?? "anon", cid = useCampaigns().active?.campaign.id, chave = `compendio:grupos-abertos:v1:${uid}:${cid}`;
+  const ler = () => { try { const j = JSON.parse(localStorage.getItem(chave) ?? "[]") as unknown; return Array.isArray(j) ? j.filter((x): x is string => typeof x === "string") : []; } catch { return []; } };
+  const [abertos, setAbertos] = useState<string[]>(ler);
+  useEffect(() => { setAbertos(ler()); }, [chave]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const alternar = (id: string) => setAbertos(a => {
+    const novo = a.includes(id) ? a.filter(x => x !== id) : [...a, id];
+    try { localStorage.setItem(chave, JSON.stringify(novo)); } catch { /* vale só nesta sessão */ }
+    return novo;
+  });
+  return { aberto: (id: string) => abertos.includes(id), alternar };
+}
+
 const mensagem = (e: unknown) => {
   const t = e instanceof Error ? e.message : "";
   return /nome_repetido/.test(t) ? "Já existe um grupo com este nome." : /nome_invalido/.test(t) ? "Dê ao grupo um nome de até 60 letras." : /limite_de_grupos/.test(t) ? "A campanha chegou ao limite de 50 grupos." : t || "Não foi possível salvar o grupo.";
@@ -47,9 +62,9 @@ const SeletorVisibilidade = ({ valor, aoMudar, rotulo = "Visibilidade do grupo" 
   <select aria-label={rotulo} value={valor} onChange={e => aoMudar(e.target.value as VisibilidadeDoGrupo)}>{(Object.keys(ROTULO_VISIBILIDADE) as VisibilidadeDoGrupo[]).map(v => <option key={v} value={v}>{ROTULO_VISIBILIDADE[v]}</option>)}</select>;
 
 /** O mestre cria, renomeia, reorganiza e exclui grupos e escolhe os NPCs de cada um. */
-export function JanelaDeGrupos({ npcs, onFechar }: { npcs: Npc[]; onFechar: () => void }) {
+export function JanelaDeGrupos({ npcs, inicial, onFechar }: { npcs: Npc[]; /** Abre já com este grupo selecionado. */ inicial?: string; onFechar: () => void }) {
   const { grupos } = useGruposDeNpcs(), { api, cid, ocupado, erro, rodar } = useAcoes(), [confirmar, pedir] = useConfirmar();
-  const [aberto, setAberto] = useState<string | null>(null), [novo, setNovo] = useState(""), [novaVis, setNovaVis] = useState<VisibilidadeDoGrupo>("mestre");
+  const [aberto, setAberto] = useState<string | null>(inicial ?? null), [novo, setNovo] = useState(""), [novaVis, setNovaVis] = useState<VisibilidadeDoGrupo>("mestre");
   const [nome, setNome] = useState(""), [vis, setVis] = useState<VisibilidadeDoGrupo>("mestre"), [busca, setBusca] = useState("");
   const atual = grupos.find(g => g.id === aberto);
   useEffect(() => { if (atual) { setNome(atual.name); setVis(atual.visibility); setBusca(""); } }, [atual?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
