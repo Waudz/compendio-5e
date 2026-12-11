@@ -23,7 +23,7 @@ import { ImagemRegistro } from './VisaoRegistro';
 import { useVinculos } from './Vinculos';
 import './conhecimento.css';
 
-export type Rascunho = Pick<Divulgacao, 'visible' | 'revealed' | 'level' | 'sheet'> & { links: Record<string, boolean> };
+export type Rascunho = Pick<Divulgacao, 'visible' | 'revealed' | 'level' | 'sheet'> & { links: Record<string, boolean>; /** Vinculados ainda desconhecidos que passam a ser conhecidos pelo nome. */ apresentar?: string[] };
 const rotulo = (k: string, l: string) => (k === 'name' ? 'Nome verdadeiro' : k === 'image' ? 'Imagem' : l);
 
 export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
@@ -45,6 +45,7 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
   const [nivel, setNivel] = useState<Nivel>(base.nivel), [liberadas, setLiberadas] = useState<string[]>(inicial), [vinculos, setVinculos] = useState<Record<string, boolean>>(base.links);
   // textos narrativos ajustados pelo mestre nesta janela, e quais estão abertos para edição
   const [textos, setTextos] = useState<Record<string, string>>({}), [editando, setEditando] = useState<string[]>([]);
+  const [apresentar, setApresentar] = useState<string[]>([]);
   const secoesBase = entry.sheet ?? [];
   const secoesAtuais = entry.category !== 'monster' ? secoesBase : [
     ...secoesBase.map(s => textos[s.k] === undefined ? s : { ...s, v: textos[s.k]! }),
@@ -53,7 +54,7 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
   // vínculos que chegam depois da abertura entram com o estado atual, sem apagar o que já foi marcado
   const ligado = (l: CodexLink) => vinculos[l.id] ?? !!l.revealed;
   const textoMudou = Object.entries(textos).some(([k, v]) => v !== (secoesBase.find(s => s.k === k)?.v ?? ''));
-  const alterado = textoMudou || nivel !== base.nivel || liberadas.join() !== base.revealed.join() || links.some(l => ligado(l) !== (base.links[l.id] ?? !!l.revealed));
+  const alterado = textoMudou || nivel !== base.nivel || liberadas.join() !== base.revealed.join() || links.some(l => ligado(l) !== (base.links[l.id] ?? !!l.revealed)) || apresentar.length > 0;
   const liberar = useUnsavedGuard(origem, alterado);
   if (aoLiberar) aoLiberar.current = liberar;
   const escondido = nivel === 'desconhecido';
@@ -74,10 +75,13 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
   const ve = (k: string) => estaRevelada(liberadas, k);
   const campos = (CAMPOS[entry.category] ?? []).filter(c => ve(c.id) && entry.fields?.[c.id]?.trim() && c.id !== 'knownName' && !(c.id === 'nickname' && entry.fields.nickname!.trim() === titulo));
   const secoes = entry.category === 'monster' ? [] : secoesBase.filter(s => ve('sheet:' + s.k));
-  const vistos = links.filter(l => ligado(l) && !oculto(l));
-  const nomeAutorizadoDe = (l: CodexLink) => { const e = outros.find(x => x.id === l.targetId); return e ? tituloAutorizado(e, e.revealed ?? []) : l.title; };
+  // um vínculo marcado cujo outro lado os jogadores não conhecem só aparece se o mestre também o apresentar
+  const faltando = escondido ? [] : [...new Set(links.filter(l => ligado(l) && oculto(l)).map(l => l.targetId))];
+  const novos = faltando.filter(id => apresentar.includes(id));
+  const vistos = links.filter(l => ligado(l) && (!oculto(l) || novos.includes(l.targetId)));
+  const nomeAutorizadoDe = (l: CodexLink) => { const e = outros.find(x => x.id === l.targetId); return e ? tituloAutorizado(e, novos.includes(e.id) && !e.fields?.knownName ? ['name'] : e.revealed ?? []) : l.title; };
   return <Modal titulo="Gerenciar conhecimento" largura={940} sistema="sistema-dnd" ocupado={busy} onFechar={onCancelar} acoes={<>
-    <button type="button" className="btn-primary" disabled={busy || !alterado} onClick={() => onSalvar({ visible: !escondido, level: nivel, revealed: liberadas, links: Object.fromEntries(links.map(l => [l.id, ligado(l)])), ...(textoMudou ? { sheet: secoesAtuais.filter(s => s.v.trim() || s.k.startsWith('hab-')) } : {}) })}>{busy ? 'Salvando…' : 'Salvar conhecimento'}</button>
+    <button type="button" className="btn-primary" disabled={busy || !alterado} onClick={() => onSalvar({ visible: !escondido, level: nivel, revealed: liberadas, links: Object.fromEntries(links.map(l => [l.id, ligado(l)])), ...(novos.length ? { apresentar: novos } : {}), ...(textoMudou ? { sheet: secoesAtuais.filter(s => s.v.trim() || s.k.startsWith('hab-')) } : {}) })}>{busy ? 'Salvando…' : 'Salvar conhecimento'}</button>
     <button type="button" className="btn-secondary" disabled={busy} onClick={onCancelar}>Cancelar</button></>}>
     {erro && <Aviso erro t={erro}/>}
     <div className="conhecimento-janela">
@@ -109,7 +113,9 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
         {links.length > 0 && <fieldset disabled={busy || escondido}><legend>Vínculos</legend>
           <div className="conhecimento-marcas conhecimento-vinculos">{links.map(l =>
             <label key={l.id}><input type="checkbox" aria-label={`Vínculo com ${l.title}`} checked={!escondido && ligado(l)} onChange={e => setVinculos(x => ({ ...x, [l.id]: e.target.checked }))}/>
-              <span>{l.title}<small>{[l.relation, l.role].filter(Boolean).join(' · ')}{oculto(l) ? ' · só aparece quando esse registro também for conhecido' : ''}</small></span></label>)}</div>
+              <span>{l.title}<small>{[l.relation, l.role].filter(Boolean).join(' · ')}{oculto(l) ? novos.includes(l.targetId) ? ' · o nome será mostrado aos jogadores' : ' · os jogadores ainda não conhecem: não aparece' : ''}</small></span></label>)}</div>
+          {faltando.length > 0 && <label className="conhecimento-apresentar"><input type="checkbox" checked={novos.length === faltando.length} onChange={e => setApresentar(e.target.checked ? faltando : [])}/>
+            <span>Mostrar também o nome {faltando.length === 1 ? 'do registro vinculado que os jogadores ainda não conhecem' : `dos ${faltando.length} registros vinculados que os jogadores ainda não conhecem`}</span></label>}
         </fieldset>}
       </div>
       <section className="conhecimento-previa" aria-label="O que o jogador vê">
@@ -157,7 +163,14 @@ export function JanelaDeConhecimento({ id, onFechar, onSalvo }: { id: string; on
   const salvar = (r: Rascunho) => {
     if (!data.api || gravando) return;
     setGravando(true); setErro('');
-    void data.api.reveal(active.campaign.id, entry.id, entry.version, { ...r, category: entry.category, ...(desatualizada && !r.sheet ? { sheet: secoes } : {}) }).then(
+    const { apresentar = [], ...rascunho } = r, api = data.api, cid = active.campaign.id;
+    const gravar = async () => {
+      await api.reveal(cid, entry.id, entry.version, { ...rascunho, category: entry.category, ...(desatualizada && !rascunho.sheet ? { sheet: secoes } : {}) });
+      // só o nome (ou o nome provisório, se houver): o restante de cada vinculado continua oculto
+      for (const alvo of data.items.filter(e => apresentar.includes(e.id)))
+        await api.reveal(cid, alvo.id, alvo.version, { visible: true, level: niveisDe(alvo.category)[1], revealed: alvo.fields?.knownName ? [] : ['name'], category: alvo.category });
+    };
+    void gravar().then(
       () => { liberar.current(); avisarConhecimento(); onSalvo?.(); onFechar(); },
       e => { setGravando(false); setErro(e instanceof Error ? e.message : 'Não foi possível salvar o conhecimento.'); avisarConhecimento(); });
   };

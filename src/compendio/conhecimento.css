@@ -16,6 +16,8 @@
 .conhecimento-marcas span { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .conhecimento-marcas small { color: var(--text-2); font-size: 11.5px; }
 .conhecimento-vinculos { grid-template-columns: 1fr; }
+.conhecimento-apresentar { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.conhecimento-apresentar input { width: auto; flex: none; }
 .conhecimento-previa { border: 1px dashed var(--line); border-radius: 9px; padding: 10px 12px; min-width: 0; align-self: start; overflow-wrap: anywhere; }
 .conhecimento-previa h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
 .conhecimento-previa p { margin: 6px 0; font-size: 13.5px; }
