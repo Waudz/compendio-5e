@@ -444,6 +444,7 @@ export function EditorConhecimento({
           onRemover={()=>{if(file){setFile(undefined);setFraming(entry?.framing??ENQUADRAMENTO_PADRAO);}else setRemoveImage(true);}}/>
         <small className="muted">{ehDescoberta && ehMapa ? "Esta é a imagem do mapa (privada). A capa vem das imagens padrão." : "JPEG, PNG ou WebP; até 5 MiB."}</small>
         {novaForma && <SeletorDeCapa tipo={tipo} escolhida={capaEscolhida} doItem={doItem}
+          onImagem={(f) => { if (ehMapa) { setArquivoDaCapa(f); setSemCapaPropria(false); } else { setFile(f); setRemoveImage(false); setFraming(ENQUADRAMENTO_PADRAO); } }}
           onEscolher={(t) => { setCapaEscolhida(t); setArquivoDaCapa(undefined); setSemCapaPropria(true); if (!ehMapa) { setFile(undefined); setRemoveImage(true); } }}/>}
         {novaForma && ehMapa && <div className="cd-capa-do-mapa">
           <label>Capa personalizada do mapa<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; setArquivoDaCapa(f); if (f) setSemCapaPropria(false); }}/></label>

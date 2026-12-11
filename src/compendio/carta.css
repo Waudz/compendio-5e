@@ -133,15 +133,26 @@
 .cd-imagens-padrao { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .cd-imagens-padrao li { display: grid; gap: 6px; justify-items: center; text-align: center; }
 .cd-imagens-padrao img { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
-.cd-capas > summary { cursor: pointer; font-size: 13px; }
-.cd-capas [role=radiogroup] { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin-top: 6px; max-width: 320px; }
-.cd-capas button { display: grid; gap: 2px; justify-items: center; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 11px; cursor: pointer; }
+.cd-capas-abrir { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.cd-capas h3 { margin: 14px 0 6px; font-size: 13px; }
+.cd-capas [role=radiogroup], .cd-capas ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cd-capas button { display: grid; gap: 4px; justify-items: center; align-content: start; width: 100%; min-width: 0; padding: 8px 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 11px; cursor: pointer; }
+.cd-capas button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cd-capas button[aria-checked=true] { outline: 2px solid var(--accent); }
-.cd-capas img { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; }
+.cd-capas img { width: 72px; height: 72px; object-fit: contain; border-radius: 6px; }
+.cd-galeria-topo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.cd-galeria-topo h3 { flex: 1; margin: 0; font-size: 15px; }
+.cd-galeria-topo button { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; }
+.cd-galeria { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.cd-galeria li { display: grid; gap: 6px; justify-items: center; align-content: start; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+.cd-galeria li.muted { grid-column: 1 / -1; border-style: dashed; }
+.cd-galeria img { width: 120px; height: 120px; object-fit: contain; }
+.cd-galeria input { width: 100%; min-width: 0; font-size: 12px; text-align: center; }
+.cd-imagens-padrao li > .row { justify-content: center; gap: 6px; }
 .cd-entrega { border: 1px solid var(--line); border-radius: 8px; }
 .carta-cabecalho .carta-acoes .ficha-botao { background: transparent; border: 1px solid var(--line); color: var(--text); width: auto; }
 .cd-capa-vazia { display: block; width: 96px; height: 96px; border: 1px dashed var(--line); border-radius: 8px; }
-.cd-capas .cd-capa-vazia { width: 48px; height: 48px; border-radius: 4px; }
+.cd-capas .cd-capa-vazia { width: 72px; height: 72px; border-radius: 6px; }
 .cd-capa-do-mapa { display: grid; gap: 4px; font-size: 13px; }
 
 

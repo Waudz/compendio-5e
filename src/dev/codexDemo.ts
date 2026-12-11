@@ -142,6 +142,20 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     objetos: async (cid) => { scope(cid); return read().filter((e) => e.objectDefinitionId && (master || e.visible)).map((e) => ({ objectId: e.objectInstance, definitionId: e.objectDefinitionId, entryId: e.id, title: master ? e.title : publicTitle(e), type: master || e.revealed.includes("type") ? e.fields?.type : undefined, coverType: e.coverType, coverItem: master ? e.coverItem : undefined })); },
     imagensPadrao: async (cid) => { scope(cid); return Object.fromEntries(parse<[string, string]>(key + ":imagens")); },
     definirImagemPadrao: async (cid, tipo, imagem) => { check(); scope(cid); const atuais = parse<[string, string]>(key + ":imagens").filter(([t]) => tipo !== null && t !== tipo); store(key + ":imagens", imagem ? [...atuais, ...(tipo ? [tipo] : TIPOS_DESCOBERTA).map((t) => [t, imagem] as [string, string])] : atuais); },
+    // galeria de imagens por tipo (0034)
+    bancoDeGalerias: async () => true,
+    adicionarAGaleria: async (cid, tipo, nome, imagem, padrao) => {
+      check(); scope(cid);
+      const id = crypto.randomUUID(), todas = parse<ImagemDaGaleria>(key + ":galeria");
+      store(key + ":galeria", [...todas.map((g) => (padrao && g.tipo === tipo ? { ...g, isDefault: false } : g)), { id, tipo, name: nome, image: imagem, isDefault: padrao }]);
+      if (padrao) store(key + ":imagens", [...parse<[string, string]>(key + ":imagens").filter(([t]) => t !== tipo), [tipo, imagem]]);
+    },
+    padraoDaGaleria: async (cid, tipo, id) => {
+      check(); scope(cid);
+      const todas = parse<ImagemDaGaleria>(key + ":galeria").map((g) => (g.tipo === tipo ? { ...g, isDefault: g.id === id } : g)), nova = todas.find((g) => g.id === id);
+      store(key + ":galeria", todas);
+      store(key + ":imagens", [...parse<[string, string]>(key + ":imagens").filter(([t]) => t !== tipo), ...(nova ? [[tipo, nova.image]] : [])]);
+    },
     // galeria de imagens por item (0035) guardada no navegador; o jogador só lê a imagem que pede, nunca a lista
     bancoDeGaleriasDeItens: async () => true,
     galeria: async (cid) => { check(); scope(cid); return parse<ImagemDaGaleria>(key + ":galeria"); },
