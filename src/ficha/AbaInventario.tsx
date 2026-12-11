@@ -45,6 +45,7 @@ import { useExemplares } from "../compendio/exemplares";
 import { registroSpec } from "../compendio/navegacao";
 import { capacidadeDeCarga, definirMoeda, pesoCarregado, podeEquipar, registrarMovimento } from "./estadoJogo";
 import { novoId, type PropsAba } from "./tipos";
+import { ordenarItens, useOrdemDoInventario } from "../itens/ordenacao";
 import { CabecalhoDoInventario, FILTROS, filtrarItens, FiltrosDoInventario, type FiltroInv, type VistaInv } from "../itens/CabecalhoDoInventario";
 
 export type { FiltroInv, VistaInv };
@@ -96,7 +97,8 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const encerrar = (i: InventoryEntry) => sintonizar && setConfirmar({ titulo: "Encerrar sintonização", texto: `Encerrar a sintonização com ${nome(i)}?`, acao: "Encerrar sintonização",
     fazer: async () => { setFalha(""); const r = await sintonizar(i.id, false); if (r) setFalha(r); } });
   const peso = pesoCarregado(draft), capacidade = capacidadeDeCarga(sheet.abilities.str);
-  const itens = filtrarItens(sheet.inventory, { texto, filtro, nome: nomeNaFicha, documento: docDe });
+  const [ordem, setOrdem] = useOrdemDoInventario("ficha");
+  const itens = ordenarItens(filtrarItens(sheet.inventory, { texto, filtro, nome: nomeNaFicha, documento: docDe }), ordem, { nome: nomeNaFicha, novo: i => novos.has(i.id) });
   const comSintonia = sheet.inventory.filter(i => exigeSintonia(i) || i.attuned);
   // o catálogo público inteiro, mágicos inclusive, está à disposição do jogador (o banco aplica a mesma lista desde a 0028)
   const permitido = (id: string) => mestre || ehDoCompendio(id) || jogadorPodeAdicionar(id);
@@ -224,7 +226,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     </section>
 
     <section className="ficha-bloco" aria-label="Inventário do personagem">
-      <CabecalhoDoInventario onAdicionar={() => setAdicionando(true)} vista={vista} onVista={onVista}
+      <CabecalhoDoInventario onAdicionar={() => setAdicionando(true)} vista={vista} onVista={onVista} ordem={ordem} onOrdem={setOrdem}
         extra={novos.size > 0 && <MenuDeAcoes titulo="Inventário" rotulo="Ações do inventário" acoes={[{ rotulo: "Marcar todos como vistos", icone: Eye, acao: () => onChange(marcarVistos(draft, sheet.inventory, novos)) }]}/>}/>
       <FiltrosDoInventario itens={sheet.inventory} texto={texto} onTexto={setTexto} filtro={filtro} onFiltro={onFiltro}/>
       {sheet.inventory.length > 0 && <BarraDeSelecao selecao={sel} acoes={<>

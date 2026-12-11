@@ -4,6 +4,7 @@ import { nomeDeExibicao } from "../rules/nome-exibicao";
 // Armazenamentos do mestre (0033/0040): comércios (estoque à venda) e recipientes (baú, cofre, barril…).
 // Um armazenamento é um registro independente, com NPC e local opcionais; o NPC e o local leem as MESMAS linhas, então o estoque é um só.
 // Só o mestre. Item e dinheiro mudam juntos no servidor.
+import { ordenarItens, useOrdemDoInventario } from "../itens/ordenacao";
 import { CabecalhoDoInventario, filtrarItens, FiltrosDoInventario, type FiltroInv, type VistaInv } from "../itens/CabecalhoDoInventario";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeftRight, Eye, HandCoins, Share2, Images, Link2, Package, Pencil, Plus, Store, Tag, Trash2, Unlink } from "lucide-react";
@@ -193,6 +194,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
   const [precificando, setPrecificando] = useState<ItemDeNpc>(), [loteAberto, setLoteAberto] = useState(false), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>();
   const [movendo, setMovendo] = useState<{ modo: "venda" | "transferencia"; itens: string[] } | { modo: "compra" | "receber" }>(), [editando, setEditando] = useState(false), [moedasDoNpc, setMoedasDoNpc] = useState<InventarioDeNpc["coins"]>();
   const [vista, setVista] = useState<VistaInv>("lista"), [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<FiltroInv>("todos");
+  const [ordem, setOrdem] = useOrdemDoInventario(d.kind === "estoque" ? "comercio" : "armazenamento");
   const sel = useSelecaoDe(d.items.map(i => i.id)), comercio = d.kind === "estoque", npc = itens.find(x => x.id === d.noteId)?.title, local = itens.find(x => x.id === d.locationId)?.title;
   // com NPC responsável, o dinheiro do negócio é o dele (a venda cai no inventário do NPC); sem NPC, é o do próprio armazenamento
   useEffect(() => {
@@ -237,7 +239,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
       <button type="button" className="btn-secondary" onClick={() => setMovendo({ modo: comercio ? "compra" : "receber" })}><HandCoins size={14} aria-hidden="true"/> {comercio ? "Comprar itens" : "Receber itens"}</button>
     </div>}
     <section className="ficha-bloco" aria-label={comercio ? "Mercadorias" : "Itens"}>
-    <CabecalhoDoInventario titulo={comercio ? "Mercadorias" : "Itens"} onAdicionar={() => setAdicionando(true)} adicionando={false} vista={vista} onVista={setVista}/>
+    <CabecalhoDoInventario titulo={comercio ? "Mercadorias" : "Itens"} onAdicionar={() => setAdicionando(true)} adicionando={false} vista={vista} onVista={setVista} ordem={ordem} onOrdem={setOrdem} semOrdens={["novos", "equipados"]}/>
     {d.items.length > 0 && <FiltrosDoInventario itens={d.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
     {d.items.length === 0 ? <p className="muted" role="status">{comercio ? "Nenhuma mercadoria." : "Nenhum item."}</p>
       : <>
@@ -245,7 +247,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
         {!preparado && <button type="button" className="btn-primary" onClick={() => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [...sel.marcados] })}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Vender" : "Transferir"}</button>}
         <button type="button" className="btn-secondary" onClick={() => setLoteAberto(true)}><Tag size={14} aria-hidden="true"/> {comercio ? "Preços e quantidades" : "Quantidades"}</button>
       </>}/>
-      <ul className={"ficha-itens " + vista}>{filtrarItens(d.items, { texto: busca, filtro, nome: i => docDe(i)?.title ?? nomeDe(i), documento: i => docDe(i) }).map(i => <CartaoDoExemplar key={i.id} item={i} nome={docDe(i)?.title ?? nomeDe(i)} quantidade={docDe(i) || i.objectId ? undefined : { max: 9999, onAjustar: q => void gravar(d.items.map(x => (x.id === i.id ? { ...x, quantity: Math.max(1, Math.min(9999, x.quantity + q)) } : x)), d.prices), onZerar: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) }} documento={docDe(i)?.type} imagem={docDe(i) ? <ImagemDoDocumento doc={docDe(i)!} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
+      <ul className={"ficha-itens " + vista}>{ordenarItens(filtrarItens(d.items, { texto: busca, filtro, nome: i => docDe(i)?.title ?? nomeDe(i), documento: i => docDe(i) }), ordem, { nome: i => docDe(i)?.title ?? nomeDe(i) }).map(i => <CartaoDoExemplar key={i.id} item={i} nome={docDe(i)?.title ?? nomeDe(i)} quantidade={docDe(i) || i.objectId ? undefined : { max: 9999, onAjustar: q => void gravar(d.items.map(x => (x.id === i.id ? { ...x, quantity: Math.max(1, Math.min(9999, x.quantity + q)) } : x)), d.prices), onZerar: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) }} documento={docDe(i)?.type} imagem={docDe(i) ? <ImagemDoDocumento doc={docDe(i)!} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
         onAbrir={() => (preparado || docDe(i) ? setConsultando(i) : setPrecificando(i))} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : preparado?.extra?.(i.id)}
         acoes={[
           ...(preparado ? [{ rotulo: "Consultar", icone: Eye, acao: () => setConsultando(i) }, ...(preparado.distribuir ? [{ rotulo: "Distribuir tesouro", icone: Share2, acao: () => preparado.distribuir!() }] : [])]

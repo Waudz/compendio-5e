@@ -2,6 +2,8 @@
 // busca e categorias. O que muda de um contexto para outro (permissões, preço, carga) fica por conta de quem usa; aqui só há a estrutura.
 import { LayoutGrid, List, Plus, X } from "lucide-react";
 import type { ReactNode } from "react";
+import { MenuDeOrdem } from "../compendio/ComponentesCategoria";
+import { ORDENS_DO_INVENTARIO, type OrdemInv } from "./ordenacao";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { idDasRegras } from "../catalogue/srd-2014-items";
 import { CATEGORIAS_DA_MESA, categoriaDaMesa, nomeDaCategoria } from "../catalogue/categorias-de-item";
@@ -20,16 +22,18 @@ export function filtrarItens<T extends ComCategoria>(itens: readonly T[], o: { t
   return itens.filter(i => (!termo || o.nome(i).toLocaleLowerCase("pt-BR").includes(termo)) && (o.filtro === "todos" || (o.filtro === "documentos" ? !!o.documento(i) : !o.documento(i) && (o.filtro === "magicos" ? magico(i) : categoriaDoExemplar(i) === o.filtro))));
 }
 
-export function CabecalhoDoInventario({ titulo = "Inventário", adicionando, onAdicionar, vista, onVista, extra }: {
+export function CabecalhoDoInventario({ titulo = "Inventário", adicionando, onAdicionar, vista, onVista, extra, ordem, onOrdem, semOrdens = [] }: {
   titulo?: string;
   /** Sem esta função não há botão Adicionar (quem não pode adicionar não vê o botão). */ onAdicionar?: () => void; adicionando?: boolean;
   vista: VistaInv; onVista: (v: VistaInv) => void; extra?: ReactNode;
+  ordem?: OrdemInv; onOrdem?: (v: OrdemInv) => void; /** Ordens que não fazem sentido neste inventário. */ semOrdens?: OrdemInv[];
 }) {
   return <>
     <div className="ficha-titulo"><h2>{titulo}</h2>
       <div className="ficha-barra-itens">
         {onAdicionar && <button type="button" className="ficha-botao" aria-label={adicionando ? "Fechar adição" : "Adicionar item"} aria-expanded={adicionando} onClick={onAdicionar}>{adicionando ? <><X size={13} aria-hidden="true"/> Fechar adição</> : <><Plus size={13} aria-hidden="true"/> Adicionar</>}</button>}
         {extra}
+        {ordem && onOrdem && <MenuDeOrdem opcoes={ORDENS_DO_INVENTARIO.filter(o => !semOrdens.includes(o.value))} valor={ordem} onEscolher={v => onOrdem(v as OrdemInv)}/>}
         <span className="ficha-vistas" role="group" aria-label="Exibição do inventário">
           <button type="button" className={"ficha-botao" + (vista === "lista" ? " ativo" : "")} aria-pressed={vista === "lista"} aria-label="Ver em lista" onClick={() => onVista("lista")}><List size={14} aria-hidden="true"/></button>
           <button type="button" className={"ficha-botao" + (vista === "grade" ? " ativo" : "")} aria-pressed={vista === "grade"} aria-label="Ver em grade" onClick={() => onVista("grade")}><LayoutGrid size={14} aria-hidden="true"/></button>

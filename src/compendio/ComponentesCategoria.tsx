@@ -33,7 +33,7 @@ function iconeDaLinha(row:LinhaCompendio):LucideIcon|undefined{
  if(row.category==='monster'||row.category==='monstros')return iconeDeCriatura(row.subtitle||row.legenda);
  return iconeDeRegra(row.category) ?? ICONE_SEM_IMAGEM[row.category];
 }
-function MenuDeOrdem({opcoes,valor,onEscolher}:{opcoes:{value:string;label:string}[];valor:string;onEscolher:(v:string)=>void}){
+export function MenuDeOrdem({opcoes,valor,onEscolher}:{opcoes:{value:string;label:string}[];valor:string;onEscolher:(v:string)=>void}){
  const [aberto,setAberto]=useState(false),menu=useRef<HTMLDivElement>(null),gatilho=useRef<HTMLButtonElement>(null);
  useFecharMenu(aberto,menu,gatilho,()=>setAberto(false));
  const atual=opcoes.find(o=>o.value===valor)?.label??opcoes[0]?.label??'';

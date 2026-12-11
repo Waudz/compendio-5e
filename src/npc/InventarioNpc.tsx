@@ -36,6 +36,7 @@ import { CartaoMoedas } from "../moedas/CartaoMoedas";
 import { MOEDAS, type ChaveMoeda } from "../moedas/moedas";
 import { useMoedasDaCampanha } from "../RegistrosContext";
 import { Aviso } from "../Diario";
+import { ordenarItens, useOrdemDoInventario } from "../itens/ordenacao";
 import { CabecalhoDoInventario, filtrarItens, FiltrosDoInventario, type FiltroInv, type VistaInv } from "../itens/CabecalhoDoInventario";
 import "../ficha/ficha.css";
 
@@ -71,6 +72,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
   useEffect(() => { let vivo = true; void (api?.movimentacao?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setEmLote(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
   const sel = useSelecaoDe((inv?.items ?? []).map(i => i.id));
   const [vista, setVista] = useState<VistaInv>("lista"), [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<FiltroInv>("todos");
+  const [ordem, setOrdem] = useOrdemDoInventario("npc");
   // a mesma operação é reaproveitada se a resposta se perder: o servidor não retira duas vezes
   const pendentes = useRef(new Map<string, string>());
   const operacaoDe = (chave: string) => { let op = pendentes.current.get(chave); if (!op) { op = crypto.randomUUID(); pendentes.current.set(chave, op); } return op; };
@@ -143,13 +145,13 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
       : <section className="ficha-bloco ficha-moedas-area" aria-label="Moedas"><div className="ficha-titulo"><h2>Moedas</h2></div>
         <CartaoMoedas carteira={inv.coins} ativas={ativas} onDefinir={(k, n) => void gravar(inv.items, { ...inv.coins, [k]: n })}/></section>}
     <section className={coleta ? "ficha-pilha" : "ficha-bloco"} aria-label="Itens">
-    {!coleta && <CabecalhoDoInventario titulo="Itens" adicionando={false} onAdicionar={() => setAdicionando(true)} vista={vista} onVista={setVista}/>}
+    {!coleta && <CabecalhoDoInventario titulo="Itens" adicionando={false} onAdicionar={() => setAdicionando(true)} vista={vista} onVista={setVista} ordem={ordem} onOrdem={setOrdem} semOrdens={["novos"]}/>}
     {!coleta && inv.items.length > 0 && <FiltrosDoInventario itens={inv.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
     {inv.items.length === 0 && (!coleta || !moedasComSaldo.length) && <p className="muted">Nenhum item.</p>}
     {janelaUnica && personagens.length > 0 && <BarraDeSelecao selecao={sel} acoes={<>
       <button type="button" className="btn-primary" onClick={() => setTransferindo([...sel.marcados])}><ArrowLeftRight size={14} aria-hidden="true"/> Transferir</button>
     </>}/>}
-    <ul className={"ficha-itens " + (coleta ? "lista" : vista)}>{(coleta ? inv.items : filtrarItens(inv.items, { texto: busca, filtro, nome: nomeDe, documento: i => documentos.de(i) })).map(i => {
+    <ul className={"ficha-itens " + (coleta ? "lista" : vista)}>{(coleta ? inv.items : ordenarItens(filtrarItens(inv.items, { texto: busca, filtro, nome: nomeDe, documento: i => documentos.de(i) }), ordem, { nome: nomeDe })).map(i => {
       const doc = documentos.de(i), rotulo = nomeDe(i), capa = exemplares.imagem(i), abrir = () => setAberto({ tipo: "detalhes", id: i.id });
       return <CartaoDoExemplar key={i.id} item={i} nome={rotulo} quantidade={coleta || doc || i.objectId ? undefined : { max: 9999, onAjustar: d => quantidadeDe(i, Math.max(1, Math.min(9999, i.quantity + d))), onZerar: () => descartar(i) }} documento={doc?.type} acoes={coleta ? [] : acoes(i)} onAbrir={abrir} selecao={janelaUnica && personagens.length > 0 && sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined}
         imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : capa === undefined ? <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/> : capa === null ? <span className="item-imagem"><ScrollText aria-hidden="true"/></span> : capa}
