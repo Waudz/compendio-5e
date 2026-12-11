@@ -131,11 +131,15 @@ export function idDasRegras(e: { itemId: string; baseItemId?: string }): string 
   const base = e.baseItemId ?? d?.naoIdentificado?.baseId, b = base ? srdItem(base) : undefined;
   return b && (e.baseItemId || b.arma || b.armadura) ? base! : e.itemId;
 }
+/** O exemplar manda sobre a definição do catálogo (0054). */
+export const exigeSintonia = (e: { itemId: string; sintonia?: boolean }): boolean => e.sintonia ?? !!srdItem(e.itemId)?.sintonia;
+
 /** O item como as regras o enxergam: com base mundana, usa os números dela e o nome do próprio exemplar. `bonusMagico`: +1 a +3. */
-export function itemParaRegras(e: { itemId: string; baseItemId?: string }): (SrdItem & { bonusMagico?: number }) | undefined {
+export function itemParaRegras(e: { itemId: string; baseItemId?: string; sintonia?: boolean; attuned?: boolean }): (SrdItem & { bonusMagico?: number }) | undefined {
   const id = idDasRegras(e), d = srdItem(id), proprio = id === e.itemId ? undefined : srdItem(e.itemId);
   if (!d || !proprio) return d;
-  const bonus = Number(/^(?:weapon|armor|shield|ammunition)-([123])$/.exec(proprio.id)?.[1] ?? 0);
+  // exige sintonização e não está sintonizado: a arma ou armadura funciona, sem o bônus mágico
+  const bonus = e.sintonia && !e.attuned ? 0 : Number(/^(?:weapon|armor|shield|ammunition)-([123])$/.exec(proprio.id)?.[1] ?? 0);
   return { ...d, nome: bonus ? `${d.nome} +${bonus}` : proprio.nome, ...(bonus ? { bonusMagico: bonus } : {}) };
 }
 /** Somente o catálogo global, sem as definições da campanha. */

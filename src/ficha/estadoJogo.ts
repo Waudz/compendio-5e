@@ -3,7 +3,7 @@ import { pesoDoExemplar } from "../itens/exemplar";
 // Estado de jogo da ficha (D&D 5e 2014), em funções puras. Tudo é guardado no próprio `draft` (campos opcionais, sem migração) e não altera a
 // CONSTRUÇÃO do personagem: modificadores temporários, condições e usos são do jogo. Regras de dano, cura, morte, descanso, recarga e carga
 // seguem o Compêndio 1.0 (`js/jogo.js`, `js/recursos.js`, `js/personagem.js`); os cálculos de atributos continuam no motor `regras-2014`.
-import { idDasRegras, srdItem } from "../catalogue/srd-2014-items";
+import { exigeSintonia, idDasRegras, srdItem } from "../catalogue/srd-2014-items";
 import { itemDaCampanha } from "../catalogue/campanha";
 import type { CharacterDraft, CharacterSheet } from "../rules/character-domain";
 import type { ChaveMoeda } from "../moedas/moedas";
@@ -81,10 +81,10 @@ function lerConcedido(x: Record<string, unknown>): Concedido | null {
 }
 /** Os concedidos que valem agora: os de item só com o item no inventário e, se for equipável, equipado. Um benefício preso a um item
  *  também espera a identificação e, quando o item exige, a sintonização. */
-export function concedidosAtivos(draft: { inventory: { id: string; itemId: string; equipped: boolean; attuned?: boolean; baseItemId?: string }[] }, estado: EstadoJogo): Concedido[] {
+export function concedidosAtivos(draft: { inventory: { id: string; itemId: string; equipped: boolean; attuned?: boolean; sintonia?: boolean; baseItemId?: string }[] }, estado: EstadoJogo): Concedido[] {
   return estado.concedidos.filter(c => !c.itemInstancia || draft.inventory.some(i => i.id === c.itemInstancia
     && !itemDaCampanha(i.itemId)?.mascara && !i.itemId.startsWith("unid-")
-    && (!srdItem(i.itemId)?.sintonia || !!i.attuned)
+    && (!exigeSintonia(i) || !!i.attuned)
     && (i.equipped || !podeEquipar(idDasRegras(i)))));
 }
 export const comEstado = (draft: CharacterDraft, patch: Partial<EstadoJogo>): CharacterDraft => ({ ...draft, play: { ...lerEstadoJogo(draft), ...patch } });

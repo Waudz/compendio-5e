@@ -1,7 +1,7 @@
 /** Como um exemplar de inventário é apresentado: imagem, peso, números e descrição saem SEMPRE do registro original (catálogo,
  *  definição da campanha ou aparência não identificada), com a base mundana completando o item mágico. Nada é copiado. */
 import { itemDaCampanha } from '../catalogue/campanha';
-import { idDasRegras, itemFacts, itemParaRegras, srdItem, srdItemsCatalogue } from '../catalogue/srd-2014-items';
+import { exigeSintonia, idDasRegras, itemFacts, itemParaRegras, srdItem, srdItemsCatalogue } from '../catalogue/srd-2014-items';
 import { imagemDoItem } from '../ficha/imagensCatalogo';
 import { descricaoSubstituta } from './personalizacao';
 import { baseDoItem, bonusMagico, ehItemMagico } from './identificacao';
@@ -64,7 +64,7 @@ export function atributosDoExemplar(i: ItemDoInventario): [string, string][] {
   if (!oculto) {
     fatos.push(['Categoria', new Map(itemFacts(proprio)).get('Categoria')!]);
     if (ehItemMagico(i.itemId)) fatos.push(['Raridade', new Map(itemFacts(proprio)).get('Raridade')!]);
-    else if (proprio.sintonia) fatos.push(['Requisito', 'Requer sintonização']);
+    if (exigeSintonia(i)) fatos.push(['Requisito', 'Requer sintonização']);
   }
   for (const [rotulo, valor] of porRotulo) if (!['Categoria', 'Raridade', 'Peso', 'Custo', 'Lote'].includes(rotulo)) fatos.push([rotulo, valor]);
   if (!oculto && bonusMagico(i.itemId)) fatos.push(['Bônus mágico', `+${bonusMagico(i.itemId)}`]);
@@ -73,4 +73,4 @@ export function atributosDoExemplar(i: ItemDoInventario): [string, string][] {
 }
 
 /** Cada exemplar com estado próprio (não identificado, sintonizável, objeto único) é uma linha separada: nunca empilha. */
-export const empilha = (i: ItemDoInventario) => !i.objectId && !i.attuned && !naoIdentificado(i) && !srdItem(i.itemId)?.sintonia;
+export const empilha = (i: ItemDoInventario) => !i.objectId && !i.attuned && !naoIdentificado(i) && !exigeSintonia(i);

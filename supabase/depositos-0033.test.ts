@@ -91,3 +91,22 @@ it('personalização do exemplar (0053): nome e descrição substituta acompanha
  expect((await inv(jogador)).items).toMatchObject([{customName:'Presa da Serpente',description:m+'Lâmina curva',baseItemId:'dagger'}]);
  expect(await rpc(master,'codex_exemplar_custom_capability')).toBe(true);
 });
+
+it("sintonização por exemplar (0054): o mestre exige ou dispensa, o servidor respeita e o jogador não altera",async()=>{
+  const real = { mode: "real" };
+  const meta: string = JSON.stringify({ identidadePublica: { settings: { imageUrl: null, title: '', name: real, surname: real, race: real, characterClass: real, level: real, description: '' }, card: { imageUrl: null, title: '', name: 'x', surname: null, race: 'x', characterClass: 'x', level: '1', description: '' } } });
+  const ficha=(await como(player,async()=>(await db.query<{character_id:string}>("select * from public.create_guided_character($1,'x',$2::jsonb,false,$3::jsonb)",[cid,meta,JSON.stringify({id:"p",name:"Nira",inventory:[]})])).rows[0])).character_id;
+  await rpc(master,"codex_grant_item",cid,ficha,"dagger-1",1,JSON.stringify({identificado:"true",baseItemId:"dagger",sintonia:true}),op(60));
+  type It={id:string;sintonia?:boolean;attuned?:boolean};
+  const inventario=async()=>(await db.query<{draft:{inventory:It[]}}>("select draft from public.character_sheets where character_id=$1",[ficha])).rows[0].draft.inventory;
+  const [adaga]=await inventario();
+  expect(adaga.sintonia).toBe(true);
+  await rpc(player,"codex_attune",ficha,adaga.id,true,op(61));
+  expect((await inventario())[0].attuned).toBe(true);
+  const gravar=(who:string,inv:unknown)=>como(who,()=>db.query("update public.character_sheets set draft=jsonb_set(draft,'{inventory}',$1::jsonb) where character_id=$2",[JSON.stringify(inv),ficha]));
+  await expect(gravar(player,[{...(await inventario())[0],sintonia:false}])).rejects.toThrow(/item_nao_autorizado/);
+  await gravar(master,[{...(await inventario())[0],sintonia:false}]);
+  await rpc(player,"codex_attune",ficha,adaga.id,false,op(62));
+  await expect(rpc(player,"codex_attune",ficha,adaga.id,true,op(63))).rejects.toThrow(/item_sem_sintonia/);
+  expect(await rpc(master,"codex_attunement_override_capability")).toBe(true);
+});

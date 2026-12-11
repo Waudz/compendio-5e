@@ -26,7 +26,7 @@ import { itemDaCampanha, useVersaoCatalogo } from "../catalogue/campanha";
 import { avisarConhecimento, useCodexApi } from "../compendio/conhecimento";
 import { avisarRegistros } from "../registrosStore";
 import { jogadorPodeAdicionar } from "../catalogue/disponibilidade";
-import { srdItem } from "../catalogue/srd-2014-items";
+import { srdItem, exigeSintonia as exigeSintoniaDoItem } from "../catalogue/srd-2014-items";
 import { searchCompendium } from "../rules/compendium-query";
 import { addInventoryInstance, changeInventoryInstanceQuantity, type InventoryEntry } from "../rules/character-domain";
 import { criadorRules } from "../criador/catalogo-criador";
@@ -86,7 +86,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const documentos = useDocumentoDoExemplar(), paraAdicionar = useDocumentosParaAdicionar(mestre);
   const docDe = documentos.de;
   const nomeNaFicha = (i: InventoryEntry) => docDe(i)?.title ?? exemplares.nome(i) ?? nome(i);
-  const exigeSintonia = (i: InventoryEntry) => !oculto(i) && !!srdItem(i.itemId)?.sintonia;
+  const exigeSintonia = (i: InventoryEntry) => !oculto(i) && exigeSintoniaDoItem(i);
   const sintonizados = sheet.inventory.filter(i => i.attuned);
   const [confirmar, setConfirmar] = useState<Confirmacao | null>(null);
   const sel = useSelecaoDe(sheet.inventory.map(i => i.id)), [movendo, setMovendo] = useState<string[]>();

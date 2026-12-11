@@ -1,7 +1,7 @@
 /** Entrega de um item pelo mestre, identificado ou não, e identificação posterior. As duas operações são atômicas no servidor. */
 import { nomeDeExibicao, nomeDoRegistro } from '../rules/nome-exibicao';
 import { CartaoDeBase } from '../itens/SeletorBase';
-import { PersonalizarExemplar, useExemplarPersonalizavel } from '../itens/PersonalizarExemplar';
+import { OpcaoDeSintonia, PersonalizarExemplar, useExemplarPersonalizavel, useSintoniaPorExemplar } from '../itens/PersonalizarExemplar';
 import type { Personalizacao } from '../itens/personalizacao';
 import { EscolherImagemDoExemplar } from '../itens/GaleriaDoItem';
 import { AtributosReais, Identificacao, PersonalizarAparencia, PreviaDoDestinatario, Quantidade, useAparencia } from '../itens/Entrega';
@@ -53,6 +53,8 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
   const base = doCatalogo ? baseDoItem(definitionId, baseId) : baseId || undefined;
   const bases = useMemo(() => srdItemFile().items.filter(i => i.raridade === 'mundano' && (i.arma || i.armadura)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), []);
   const personalizavel = useExemplarPersonalizavel(), [proprias, setProprias] = useState<Personalizacao>({});
+  const sintonizavel = useSintoniaPorExemplar(), [sintonia, setSintonia] = useState<boolean>();
+  const comSintonia = (m: Mascara | null): Mascara | null => (sintonia !== undefined && !objeto ? { ...(m ?? { nome: '', identificado: true }), sintonia } : m);
   const [busy, setBusy] = useState(false), [erro, setErro] = useState('');
   // A mesma operação repetida (rede instável) não entrega duas vezes.
   const [operacao] = useState(() => crypto.randomUUID());
@@ -79,7 +81,7 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
   const entregar = () => {
     if (!api || !active || !valido || enviando.current) return;
     const op = objeto ? api.moverObjeto?.(active.campaign.id, objeto.entryId, destino, oculto ? mascara() : null, operacao)
-      : api.grantItem?.(active.campaign.id, destino, definitionId, q, comPropriedades(comImagem(oculto ? mascara() : identificada())), operacao);
+      : api.grantItem?.(active.campaign.id, destino, definitionId, q, comSintonia(comPropriedades(comImagem(oculto ? mascara() : identificada()))), operacao);
     if (!op) return;
     enviando.current = true; setBusy(true); setErro('');
     op.then(
@@ -101,6 +103,7 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
       </PersonalizarAparencia>}
       {!objeto && !faltaBase && <EscolherImagemDoExemplar galeria={oculto ? base || 'aparencia-generica' : definitionId} nome={oculto ? aparente : nome} valor={imagemId} onChange={setImagemId}/>}
       {!objeto && !faltaBase && !oculto && personalizavel && <PersonalizarExemplar key={base ?? ''} itemId={definitionId} baseItemId={base} comImagem={false} valor={proprias} onChange={setProprias}/>}
+      {!objeto && !faltaBase && magico && sintonizavel && <OpcaoDeSintonia itemId={definitionId} valor={sintonia} onChange={setSintonia}/>}
       {!objeto && !faltaBase && <AtributosReais itemId={definitionId} baseItemId={base}/>}
       {personagens.loading && <p role="status">Carregando personagens…</p>}
       {personagens.error && <Aviso erro t={personagens.error}/>}

@@ -5,7 +5,7 @@ import { srdItem, srdItemsCatalogue } from "../catalogue/srd-2014-items";
 import { itemDaCampanha } from "../catalogue/campanha";
 import { Modal } from "../ui/Modal";
 import { EscolherImagemDoExemplar } from "./GaleriaDoItem";
-import { nomeIdentificado } from "./identificacao";
+import { ehItemMagico, nomeIdentificado } from "./identificacao";
 import { descricaoGravada, descricaoSubstituta, LIMITE_DE_DESCRICAO, nomeGravado, type Personalizacao } from "./personalizacao";
 
 const descricaoOriginal = (id: string) => itemDaCampanha(id)?.descricao ?? srdItemsCatalogue().definitions.find(d => d.ref.id === id)?.description ?? "";
@@ -27,20 +27,36 @@ export function PersonalizarExemplar({ itemId, baseItemId, valor, onChange, comI
 }
 
 /** Edição posterior, só do mestre: vale para este exemplar. */
+/** "Requer sintonização" deste exemplar: começa com o valor da definição e pode ser ligada ou desligada. */
+export function OpcaoDeSintonia({ itemId, valor, onChange }: { itemId: string; valor?: boolean; onChange: (v: boolean | undefined) => void }) {
+  const padrao = !!srdItem(itemId)?.sintonia;
+  return <label className="cd-check"><input type="checkbox" checked={valor ?? padrao} onChange={e => onChange(e.target.checked === padrao ? undefined : e.target.checked)}/> Requer sintonização</label>;
+}
+
+/** A opção só aparece quando o banco já respeita a exigência por exemplar (migração 0054). */
+export function useSintoniaPorExemplar(): boolean {
+  const api = useCodexApi(), [ok, setOk] = useState(false);
+  useEffect(() => { let vivo = true; void api?.sintoniaPorExemplar?.().then(v => { if (vivo) setOk(v); }, () => {}); return () => { vivo = false; }; }, [api]);
+  return ok;
+}
+
 export function JanelaPersonalizar({ item, onSalvar, onFechar }: { item: { itemId: string; baseItemId?: string } & Personalizacao; onSalvar: (v: Personalizacao) => void; onFechar: () => void }) {
-  const [valor, setValor] = useState<Personalizacao>({ customName: typeof item.customName === "string" ? item.customName : undefined, description: typeof item.description === "string" ? item.description : undefined, imageId: item.imageId });
+  const [valor, setValor] = useState<Personalizacao>({ customName: typeof item.customName === "string" ? item.customName : undefined, description: typeof item.description === "string" ? item.description : undefined, imageId: item.imageId , sintonia: item.sintonia });
+  const sintonizavel = useSintoniaPorExemplar();
   return <Modal titulo="Personalizar exemplar" onFechar={onFechar} sistema="sistema-dnd" largura={520}
     acoes={<button type="button" className="btn-primary" onClick={() => onSalvar(valor)}>Salvar</button>}>
-    <div className="personalizar-janela"><PersonalizarExemplar aberto itemId={item.itemId} baseItemId={item.baseItemId} valor={valor} onChange={setValor}/></div>
+    <div className="personalizar-janela"><PersonalizarExemplar aberto itemId={item.itemId} baseItemId={item.baseItemId} valor={valor} onChange={setValor}/>
+      {sintonizavel && ehItemMagico(item.itemId) && <OpcaoDeSintonia itemId={item.itemId} valor={valor.sintonia} onChange={sintonia => setValor(v => ({ ...v, sintonia }))}/>}</div>
   </Modal>;
 }
 
 /** Aplica a escolha ao exemplar; campo restaurado sai do registro (uma nota comum que já existia é mantida). */
-export function comPersonalizacao<T extends { customName?: unknown; description?: unknown; imageId?: string }>(i: T, v: Personalizacao): T {
+export function comPersonalizacao<T extends { customName?: unknown; description?: unknown; imageId?: string; sintonia?: boolean }>(i: T, v: Personalizacao): T {
   const novo = { ...i };
   if (v.customName) novo.customName = v.customName; else delete novo.customName;
   if (v.description) novo.description = v.description; else if (descricaoSubstituta(novo.description) != null) delete novo.description;
   if (v.imageId) novo.imageId = v.imageId; else delete novo.imageId;
+  if (v.sintonia !== undefined) novo.sintonia = v.sintonia; else delete novo.sintonia;
   return novo;
 }
 

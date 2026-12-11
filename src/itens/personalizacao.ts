@@ -1,5 +1,5 @@
 /** Nome, descrição e imagem de UM exemplar. Só mudam a apresentação: as regras continuam vindo do item e da base. */
-export type Personalizacao = { customName?: string; description?: string; imageId?: string };
+export type Personalizacao = { customName?: string; description?: string; imageId?: string; /** Ausente = o que a definição do catálogo diz. */ sintonia?: boolean };
 
 /** Marca invisível no começo de `description`: o texto SUBSTITUI a descrição do catálogo (sem ela, é uma nota que se soma). */
 export const MARCA_DE_DESCRICAO = "\u2063";

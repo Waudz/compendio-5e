@@ -7,7 +7,7 @@ import { bonusMagico, ehItemMagico } from './identificacao';
 import { efeitoDoExemplar, empilha, kg, naoIdentificado, pesoDoExemplar, textoDoValor, valorDoExemplar, type ItemDoInventario } from './exemplar';
 import { ControleDeQuantidade } from '../ui/ControleDeQuantidade';
 import { dadosDaArma } from '../ficha/regrasFicha';
-import { idDasRegras } from '../catalogue/srd-2014-items';
+import { exigeSintonia, idDasRegras } from '../catalogue/srd-2014-items';
 import { alternarPeloCartao, MarcaDeSelecao } from '../ui/SelecaoMultipla';
 
 /** Dano versátil na forma curta da mesa, "1d6/1d8 contundente" (o segundo é com duas mãos); o texto completo fica nos detalhes. */
@@ -33,7 +33,7 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
         {oculto && <p className="item-estado">Não identificado</p>}
         {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
         {item.equipped && !acaoRapida && <p className="item-estado">Equipado</p>}
-        {item.attuned ? <p className="item-estado">Sintonizado</p> : !oculto && def?.sintonia && <p className="item-estado">Requer sintonização</p>}
+        {item.attuned ? <p className="item-estado">Sintonizado</p> : !oculto && exigeSintonia(item) && <p className="item-estado">Requer sintonização</p>}
         <p>{detalhes}{!comControle && <>{' '}<span className="item-quantidade" aria-label={`Quantidade: ${item.quantity}`}>×{item.quantity}</span></>}</p>
       </>}
   </LinhaDeInventario>;
