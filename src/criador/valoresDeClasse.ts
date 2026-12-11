@@ -23,12 +23,12 @@ export function ataqueDesarmado(a: Atributos, prof: number, classId: string, niv
 
 export type ValorDeClasse = { chave: string; rotulo: string; valor: string; detalhe?: string };
 
-/** Números de classe que a mesa consulta o tempo todo (CD de Ki, Ataque Furtivo, Fúria, Inspiração de Bardo, ataques por ação). */
+/** Números de classe que a mesa consulta o tempo todo (CD de Chi, Ataque Furtivo, Fúria, Inspiração de Bardo, ataques por ação). */
 export function valoresDeClasse(classId: string, nivel: number, a: Atributos, prof: number, especifica: ClasseEspecifica): ValorDeClasse[] {
   const v: ValorDeClasse[] = [], e = especifica ?? {};
   const ataquesPorAcao = 1 + (classId === "fighter" ? num(e.extraAttacks) : ["barbarian", "monk", "paladin", "ranger"].includes(classId) && nivel >= 5 ? 1 : 0);
   if (ataquesPorAcao > 1) v.push({ chave: "ataques-por-acao", rotulo: "Ataques por ação Atacar", valor: String(ataquesPorAcao) });
-  if (classId === "monk" && nivel >= 2) v.push({ chave: "cd-ki", rotulo: "CD de Ki", valor: String(8 + prof + mod(a.wis)), detalhe: "8 + proficiência + Sabedoria" });
+  if (classId === "monk" && nivel >= 2) v.push({ chave: "cd-ki", rotulo: "CD de Chi", valor: String(8 + prof + mod(a.wis)), detalhe: "8 + proficiência + Sabedoria" });
   if (classId === "rogue") { const d = dados(e.sneakAttack); if (d) v.push({ chave: "furtivo", rotulo: "Ataque Furtivo", valor: d, detalhe: "1 vez por turno, com vantagem ou aliado adjacente ao alvo" }); }
   if (classId === "barbarian" && num(e.rageDamageBonus) > 0) v.push({ chave: "furia-dano", rotulo: "Dano da Fúria", valor: `+${num(e.rageDamageBonus)}`, detalhe: "armas de Força" });
   if (classId === "bard" && num(e.bardicInspirationDie) > 0) v.push({ chave: "inspiracao", rotulo: "Inspiração de Bardo", valor: `d${num(e.bardicInspirationDie)}` });

@@ -1810,7 +1810,7 @@ export function resourceLabel2014(id: string) {
     channelDivinityCharges: 'Canalizar Divindade',
     actionSurges: 'Surto de Ação',
     indomitableUses: 'Indomável',
-    kiPoints: 'Pontos de Ki',
+    kiPoints: 'Pontos de Chi',
     sorceryPoints: 'Pontos de Feitiçaria',
     'second-wind': 'Retomar o Fôlego',
     'lay-on-hands': 'Cura pelas Mãos',

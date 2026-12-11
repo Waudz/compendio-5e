@@ -129,6 +129,18 @@ export function AbaHabilidades(p: PropsHabilidades) {
   const nada = !semFiltro && favoritos.length + ataquesVisiveis.length + concedidas.length + categorias.reduce((s, c) => s + c.entradas.length, 0) === 0;
   const porAcao = stats.classValues.find(v => v.chave === "ataques-por-acao")?.valor;
   const linhas = (l: Entrada[], local = "") => <ul className="hab-lista">{l.map(e => e.no(local))}</ul>;
+  /** Dentro de cada origem: Recursos, Ações (ação, ação bônus, reação, outros usos) e Passivas. Grupo vazio não aparece. */
+  const subtitulo = (t: string) => <li key={t} role="presentation" className="hab-grupo">{t}</li>;
+  const agrupadas = (l: Entrada[], recursos: ReactNode[] = []) => {
+    const ordem: (TipoAcao | null)[] = ["acao", "bonus", "reacao", "especial"];
+    const acoes = l.filter(e => ordem.includes(e.acao)).sort((a, b) => ordem.indexOf(a.acao) - ordem.indexOf(b.acao));
+    const passivas = l.filter(e => !ordem.includes(e.acao));
+    return <ul className="hab-lista">
+      {recursos.length > 0 && <>{subtitulo("Recursos")}{recursos}</>}
+      {acoes.length > 0 && <>{subtitulo("Ações")}{acoes.map(e => e.no())}</>}
+      {passivas.length > 0 && <>{subtitulo("Passivas")}{passivas.map(e => e.no())}</>}
+    </ul>;
+  };
   const temPersonalizadas = concedidas.length > 0 || (semFiltro && (estado.recursos.length > 0 || podeConceder));
 
   return <div className="ficha-pilha">
@@ -151,15 +163,12 @@ export function AbaHabilidades(p: PropsHabilidades) {
 
     {categorias.map(g => { const comRecursos = g.id === "classe" && semFiltro && compartilhados.length + soltos.length > 0;
       return (g.entradas.length > 0 || comRecursos) && <section key={g.id} className="ficha-bloco" aria-label={g.titulo}><h2>{g.titulo}</h2>
-        <ul className="hab-lista">
-          {comRecursos && compartilhados.map(cartaoDeRecurso)}
-          {comRecursos && soltos.map(r => <Linha key={r} rotulo={resourceLabel2014(r)} titulo={resourceLabel2014(r)} acao={null} controles={contador(r)}/>)}
-          {g.entradas.map(e => e.no())}
-        </ul></section>; })}
+        {agrupadas(g.entradas, comRecursos ? [...compartilhados.map(cartaoDeRecurso), ...soltos.map(r => <Linha key={r} rotulo={resourceLabel2014(r)} titulo={resourceLabel2014(r)} acao={null} controles={contador(r)}/>)] : [])}
+      </section>; })}
 
     {temPersonalizadas && <section className="ficha-bloco" aria-label="Habilidades e recursos personalizados">
       <h2>Habilidades e recursos personalizados</h2>
-      {concedidas.length > 0 && linhas(concedidas)}
+      {concedidas.length > 0 && agrupadas(concedidas)}
       {semFiltro && <RecursosDoMestre draft={draft} estado={estado} onChange={onChange} podeConceder={podeConceder}/>}
       {semFiltro && podeConceder && <Conceder draft={draft} estado={estado} onChange={onChange}/>}
     </section>}
@@ -189,7 +198,7 @@ function CartaoDeHabilidade({ draft, sheet, stats, onChange, vital, curarComMaos
   };
   const gastos = Object.keys(sheet.resources).filter(id => id.startsWith("spell-slot-") && !id.includes("pacto") && (sheet.resources[id].spent ?? 0) > 0).map(id => Number(id.slice(11))).filter(n => n <= 5);
   const rotuloDoBotao = (a: AcaoDeClasse) => (a.encerra ? "Encerrar" : a.id === "furia" ? "Ativar Fúria" : a.id === "espaco-em-pontos" ? "Espaço em pontos" : a.id === "pontos-em-espaco" ? "Criar espaço" : "Usar");
-  const custo = (a: AcaoDeClasse) => (a.recurso && a.custo && compartilhados.includes(a.recurso) ? `${a.custo} de ${resourceLabel2014(a.recurso)}` : "");
+  const custo = (a: AcaoDeClasse) => (a.recurso && a.custo && compartilhados.includes(a.recurso) ? (a.recurso === "kiPoints" ? `${a.custo} Chi` : `${a.custo} de ${resourceLabel2014(a.recurso)}`) : "");
   const furiaAtiva = item.acoes.some(a => a.id === "encerrar-furia");
   const resumo = furiaAtiva ? `Resistência a contundente, cortante e perfurante · vantagem em testes e salvaguardas de Força · ${c?.valores[0] ?? ""}`
     : [...new Set(item.acoes.map(custo).filter(Boolean)), c?.valores[0] ?? c?.resumo ?? item.acoes[0]?.descricao].filter(Boolean).join(" · ");

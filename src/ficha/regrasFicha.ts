@@ -1,6 +1,7 @@
 // O que a ficha mostra para jogar sem calcular à mão: ataques das armas, dados das magias, CD por fonte e valores das características.
 // Funções puras sobre o motor `regras-2014` e o catálogo de itens. Valores numéricos são só os do SRD 5.1 (2014); textos vêm das
 // descrições cadastradas (nada é inventado: o que a descrição não diz não aparece).
+import { ehProgressao, RESUMOS, semNivel, tipoDeUso } from "./classificacaoDeHabilidades";
 import { nivelNaClasse, semPrefixo, visoes } from "../criador/classes-do-personagem";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { automaticSpells2014, choices2014, class2014, featureDescription2014, label2014, raceTraits2014, selected2014, shortId, spells2014, subclassFeatureIds2014, type Spell2014, magiasRaciais2014 } from "../criador/regras-2014";
@@ -104,15 +105,7 @@ export type Caracteristica = { chave: string; /** Chave do recurso que passou a 
 // ---------------------------------------------------------------- tipo de ação
 export type TipoAcao = "acao" | "bonus" | "reacao" | "passiva" | "especial";
 export const ROTULO_ACAO: Record<TipoAcao, string> = { acao: "Ação", bonus: "Ação bônus", reacao: "Reação", passiva: "Passiva", especial: "Especial" };
-/** Só características cujo tipo o SRD 2014 define sem ambiguidade; as demais ficam sem etiqueta (aparecem em "Todas"). */
-const ACAO_DE: [RegExp, TipoAcao][] = [
-  [/^arcane-recovery$|^action-surge|^indomitable-\d|^sneak-attack|^divine-smite$|^stunning-strike$/, "especial"],
-  [/^(second-wind|rage|cunning-action)$|^bardic-inspiration-d/, "bonus"],
-  [/^(uncanny-dodge|deflect-missiles)$/, "reacao"],
-  [/^(breath-weapon|lay-on-hands|divine-sense)$|^wild-shape-cr|^channel-divinity$|^channel-divinity-(turn|preserve|sacred)/, "acao"],
-  [/fighting-style-|unarmored-defense|extra-attack|^(darkvision|dwarven-resilience|dwarven-combat-training|fey-ancestry|gnome-cunning|brave|halfling-nimbleness|hellish-resistance|keen-senses|danger-sense|martial-arts|jack-of-all-trades|remarkable-athlete|improved-critical|champion-improved-critical|superior-critical|aura-of-protection|aura-of-courage|divine-health|purity-of-body|diamond-soul)$/, "passiva"],
-];
-export const acaoDaCaracteristica = (id: string): TipoAcao | null => ACAO_DE.find(([re]) => re.test(id))?.[1] ?? null;
+export const acaoDaCaracteristica = (id: string): TipoAcao => tipoDeUso(id);
 /** Tempo de conjuração em português (a origem tem 14 magias com o valor técnico `bonus-action`). */
 export const tempoDeConjuracao = (t: string) => (t === "bonus-action" ? "1 ação bônus" : t);
 export const acaoDaMagia = (tempo: string | null): TipoAcao | null => (tempo === "1 ação" ? "acao" : tempo === "1 ação bônus" ? "bonus" : tempo === "1 reação" ? "reacao" : tempo ? "especial" : null);
@@ -141,7 +134,7 @@ export function valoresDe(id: string, draft: CharacterDraft, sheet: CharacterShe
   if (id === "second-wind") return [`Cura 1d10+${n}`, "Ação bônus"];
   if (id.startsWith("sneak-attack")) return [`Dano extra ${Math.ceil(n / 2)}d6`];
   if (id === "rage") return [`Dano corpo a corpo com Força +${porNivel(n, [[1, 2], [9, 3], [16, 4]])}`];
-  if (id === "ki" || id === "stunning-strike") return [`CD ${8 + p + mod("wis")}${id === "stunning-strike" ? " · teste de resistência de Constituição" : " (efeitos de Ki)"}`];
+  if (id === "ki" || id === "stunning-strike") return [`CD ${8 + p + mod("wis")}${id === "stunning-strike" ? " · teste de resistência de Constituição" : " (efeitos de Chi)"}`];
   if (id === "martial-arts") return [`Dado marcial 1d${porNivel(n, [[1, 4], [5, 6], [11, 8], [17, 10]])}`];
   if (id === "lay-on-hands") return [`Reserva de cura: ${5 * nivelNaClasse(draft, "paladin")} PV`];
   if (id.startsWith("bardic-inspiration")) return [`Dado de inspiração 1d${porNivel(nivelNaClasse(draft, "bard"), [[1, 6], [5, 8], [10, 10], [15, 12]])}`];
@@ -195,8 +188,9 @@ export function caracteristicasDaFicha(draft: CharacterDraft, sheet: CharacterSh
     if (nomes.has(chaveNome)) return;
     nomes.add(chaveNome);
     if (subclasse && !resto.descricao && !resto.valores.length && !recursosDe(id).length && resto.nome === label2014(subclasse)) return;
+    if (ehProgressao(id) && !recursosDe(id).length) return;
     const recursos = recursosDe(id).filter(r => !usados.has(r)); recursos.forEach(r => usados.add(r));
-    out.push({ ...resto, recursos, resumo: resumoDe(resto.descricao), acao: acaoDaCaracteristica(id) });
+    out.push({ ...resto, recursos, resumo: RESUMOS[id] ?? semNivel(resumoDe(resto.descricao)), acao: acaoDaCaracteristica(id) });
   };
   for (const f of sheet.features.filter(f => TALENTOS_2014[f])) add({ id: f, chave: f, nome: TALENTOS_2014[f][0], origem: "Talento", detalheOrigem: label2014(draft.raceId), descricao: TALENTOS_2014[f][1], valores: [] });
   for (const f of sheet.features.filter(f => !TALENTOS_2014[f] && !naoSaoCartao.has(f) && !comEscolha.has(f))) add({ id: shortId(f), chave: f, antes: escolhaDe.get(f), nome: comEscolhido(f, nomeDaCaracteristica(f)), origem: daSubclasse.has(escolhaDe.get(f) ?? f) ? "Subclasse" : "Classe", detalheOrigem: label2014(draft.classId), descricao: featureDescription2014(f), valores: valoresDe(shortId(f), draft, sheet) });

@@ -49,7 +49,7 @@ function acoesDaClasse(draft: CharacterDraft, sheet: CharacterSheet, c: string, 
     a.push({ id: "rajada-de-golpes", nome: "Rajada de Golpes", tipo: "bonus", recurso: "kiPoints", custo: 1, descricao: "Depois da ação Atacar: dois ataques desarmados como ação bônus." });
     a.push({ id: "defesa-paciente", nome: "Defesa Paciente", tipo: "bonus", recurso: "kiPoints", custo: 1, descricao: "Ação Esquivar como ação bônus." });
     a.push({ id: "passo-do-vento", nome: "Passo do Vento", tipo: "bonus", recurso: "kiPoints", custo: 1, descricao: "Desengajar ou Correr como ação bônus; o salto dobra." });
-    if (n >= 5) a.push({ id: "ataque-atordoante", nome: "Ataque Atordoante", tipo: "livre", recurso: "kiPoints", custo: 1, descricao: "Ao acertar com arma de monge: o alvo faz salvaguarda de Constituição (CD de Ki) ou fica atordoado até o fim do seu próximo turno." });
+    if (n >= 5) a.push({ id: "ataque-atordoante", nome: "Ataque Atordoante", tipo: "livre", recurso: "kiPoints", custo: 1, descricao: "Ao acertar com arma de monge: o alvo faz salvaguarda de Constituição (CD de Chi) ou fica atordoado até o fim do seu próximo turno." });
   }
   if (c === "barbarian" && tem("rageCount")) {
     const ativa = lerEstadoJogo(draft).furia;
@@ -91,10 +91,10 @@ export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: s
     case "retomar-folego": { const r = rolar(10, a), cura = r + nivelNaClasse(draft, "fighter"); return fim(pago, `Retomar o Fôlego: 1d10 (${r}) + ${nivelNaClasse(draft, "fighter")} = ${cura} PV`, cura); }
     case "surto-de-acao": return fim(pago, "Surto de Ação: uma ação adicional");
     case "indomavel": return fim(pago, `Indomável: repete a salvaguarda com +${nivelNaClasse(draft, "fighter")}`);
-    case "rajada-de-golpes": return fim(pago, "Rajada de Golpes: 2 ataques desarmados (1 Ki)");
-    case "defesa-paciente": return fim(pago, "Defesa Paciente: Esquivar (1 Ki)");
-    case "passo-do-vento": return fim(pago, "Passo do Vento: Desengajar ou Correr (1 Ki)");
-    case "ataque-atordoante": return fim(pago, `Ataque Atordoante: salvaguarda de Constituição CD ${opcoes.cd ?? "de Ki"} (1 Ki)`);
+    case "rajada-de-golpes": return fim(pago, "Rajada de Golpes: 2 ataques desarmados (1 Chi)");
+    case "defesa-paciente": return fim(pago, "Defesa Paciente: Esquivar (1 Chi)");
+    case "passo-do-vento": return fim(pago, "Passo do Vento: Desengajar ou Correr (1 Chi)");
+    case "ataque-atordoante": return fim(pago, `Ataque Atordoante: salvaguarda de Constituição CD ${opcoes.cd ?? "de Chi"} (1 Chi)`);
     case "furia": return fim(comEstado(pago, { furia: true }), "Fúria ativada");
     case "encerrar-furia": return fim(comEstado(draft, { furia: false }), "Fúria encerrada");
     case "canalizar-divindade": return fim(pago, "Canalizar Divindade usada");
