@@ -677,7 +677,7 @@ Este é o registro mais recente: onde seções anteriores disserem outra coisa (
 - **Criar item personalizado** no próprio inventário (nome obrigatório; quantidade, categoria, peso, valor, descrição e imagem). Não entra no catálogo e não tem efeito mecânico. Funciona no banco atual, sem migração: é um exemplar sobre o objeto de origem (`background-trinket`) com os dados em `proprio`. Os itens novos do catálogo chegam ao inventário da mesma forma, com valor de referência.
 - Alimentos, poções e pergaminhos próprios têm "Consumir" (baixa a quantidade, sem cura automática; para a poção de cura use a do catálogo).
 - Mestre: **Vincular ao catálogo** no menu do item (mesmo exemplar, quantidade, descrição e imagem; permite criar a definição).
-- **Migração 0052 (proposta, não aplicada):** sem ela o aplicativo recusa, com aviso, mover item personalizado para depósito, comércio, recipiente ou tesouro, para não perder categoria, peso, valor, imagem e descrição. Aplicar para liberar; falta testar contra o banco real.
+- **Migrações 0052 (`20261211025729`) e 0053 (`20261211025734`): aplicadas em produção** (informado pelo William; aplicadas pelo ChatGPT). Não reaplicar. Falta validar no app publicado a movimentação de itens próprios e a personalização.
 - Limitação: loot distribuído de um recipiente (0047) ainda conserva só o nome desses dados.
 
 ## Sessão e login (10/12/2026)
