@@ -77,7 +77,7 @@ export function PesquisaDeItens({ rotulo, nomeDoCampo = rotulo, extras = [], per
     </ul>}
     {consulta?.item && <Modal titulo={consulta.item.nome} onFechar={() => setConsulta(undefined)} sistema="sistema-dnd" largura={560}
       acoes={<button type="button" className="btn-primary" onClick={() => adicionar(consulta.item!.id, consulta.item!.nome)}><Plus size={14} aria-hidden="true"/> {rotuloDoBotao(consulta.item.nome)}</button>}>
-      <div className="janela-exemplar"><ImagemDoExemplar itemId={consulta.item.id}/><FichaDoExemplar item={{ id: 'consulta', itemId: consulta.item.id, quantity: 1 }}/></div>
+      <div className="janela-exemplar"><FichaDoExemplar item={{ id: "consulta", itemId: consulta.item.id, quantity: 1 }} imagem={<ImagemDoExemplar itemId={consulta.item.id}/>}/></div>
     </Modal>}
     {consulta?.doc && <Modal titulo={consulta.doc.title} onFechar={() => setConsulta(undefined)} sistema="sistema-dnd" largura={560}><LeitorDocumento doc={consulta.doc}/></Modal>}
   </div>;

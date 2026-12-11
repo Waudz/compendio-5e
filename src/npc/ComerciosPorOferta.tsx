@@ -182,7 +182,7 @@ function JanelaComercial({ contexto, comercio, onFechar }: { contexto: Contexto;
         </section>)}
       </div>
     </Modal>
-    {consulta && <Modal titulo={nomeDe(consulta.exemplar)} onFechar={() => consultar(undefined)}><FichaDoExemplar item={consulta.exemplar}/></Modal>}
+    {consulta && <Modal titulo={nomeDe(consulta.exemplar)} onFechar={() => consultar(undefined)}><FichaDoExemplar item={consulta.exemplar} imagem={<ImagemDoExemplar itemId={consulta.exemplar.itemId} baseItemId={consulta.exemplar.baseItemId} imageId={consulta.exemplar.imageId} proprio={(consulta.exemplar as { proprio?: import('../itens/proprio').DadosProprios }).proprio}/>}/></Modal>}
     {editar && <EditarComercio contexto={contexto} comercio={comercio} onSalvo={() => setEditar(false)} onFechar={() => setEditar(false)}/>}
     {rascunhos && <Modal titulo="Editar ofertas e preços" ocupado={ocupado} onFechar={() => setRascunhos(undefined)} largura={740}
       acoes={<button className="btn-primary" disabled={ocupado || !Object.keys(rascunhos).length} onClick={() => void executar(() => api.ofertar(cid, comercio, Object.values(rascunhos)))

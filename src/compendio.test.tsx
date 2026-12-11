@@ -78,9 +78,9 @@ describe('Compêndio na navegação real', () => {
     await montar(); await abrirCompendio();
     pesquisar('espada longa'); fireEvent.click(cartao('Espada longa'));
     const detalhe = await screen.findByRole('article', { name: 'Detalhes de Espada longa' });
-    const fatos = within(detalhe.querySelector('.item-fatos') as HTMLElement);
+    const fatos = within(detalhe.querySelector('.consulta-item') as HTMLElement);
     expect(fatos.getByText('Dano').nextSibling?.textContent).toBe('1d8 cortante (1d10 com duas mãos)');
-    expect(fatos.getByText('Custo').nextSibling?.textContent).toBe('15 PO');
+    expect(fatos.getByText('Valor').nextSibling?.textContent).toBe('15 PO');
     expect(fatos.getByText('Peso').nextSibling?.textContent).toBe('1,5 kg');
     expect(within(detalhe).getByText(/Atribuição/)).toBeTruthy();
     expect(await screen.findByRole('heading', { name: 'Espada longa', level: 1 })).toBeTruthy();

@@ -1,13 +1,15 @@
-/** A janela completa de um exemplar: tudo o que se sabe dele e as ações, sem passar pelo Compêndio. As ações são as mesmas do menu
- *  de reticências (uma definição só); quem abre decide quais existem. */
+/** A janela completa de um exemplar: a consulta única do item, a quantidade e as ações, sem passar pelo Compêndio. As ações são as
+ *  mesmas do menu de reticências (uma definição só): as principais viram botões e as demais ficam no menu. */
 import { Minus, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Modal } from '../ui/Modal';
 import './entrega.css';
-import type { AcaoDeMenu } from '../ui/MenuDeAcoes';
-import { naoIdentificado, type ItemDoInventario } from './exemplar';
+import { MenuDeAcoes, type AcaoDeMenu } from '../ui/MenuDeAcoes';
+import { type ItemDoInventario } from './exemplar';
 import { FichaDoExemplar } from './FichaDoExemplar';
 import { ImagemDoExemplar } from './ImagemDoExemplar';
+
+const PRINCIPAIS = /^(Equipar|Desequipar|Usar|Consumir|Sintonizar|Encerrar sintonização|Identificar|Mostrar o objeto|Comprar)/;
 
 export function JanelaDoExemplar({ item, nome, acoes, onFechar, quantidade, documento, notas }: {
   item: ItemDoInventario; nome: string; acoes: AcaoDeMenu[]; onFechar: () => void;
@@ -16,23 +18,24 @@ export function JanelaDoExemplar({ item, nome, acoes, onFechar, quantidade, docu
   /** O leitor do documento substitui a ficha de equipamento. */
   documento?: ReactNode; notas?: ReactNode;
 }) {
-  const oculto = naoIdentificado(item);
   const visiveis = acoes.filter(a => !a.desabilitada);
-  return <Modal titulo={nome} onFechar={onFechar} largura={560} sistema="sistema-dnd">
+  const principais = visiveis.filter(a => PRINCIPAIS.test(a.rotulo)), demais = visiveis.filter(a => !PRINCIPAIS.test(a.rotulo));
+  const rodape = (!!quantidade && !documento) || visiveis.length > 0;
+  return <Modal titulo={nome} onFechar={onFechar} largura={520} sistema="sistema-dnd" acoes={rodape ? <div className="consulta-rodape">
+    {quantidade && !documento && <div className="janela-quantidade" role="group" aria-label="Quantidade">
+      <button type="button" className="btn-secondary" aria-label="Remover uma unidade" disabled={!quantidade.menos} onClick={quantidade.menos}><Minus size={14} aria-hidden="true"/></button>
+      <strong data-testid="quantidade-do-item">{item.quantity}</strong>
+      <button type="button" className="btn-secondary" aria-label="Adicionar uma unidade" disabled={!quantidade.mais} onClick={quantidade.mais}><Plus size={14} aria-hidden="true"/></button>
+    </div>}
+    {principais.map(a => <button key={a.rotulo} type="button" className="btn-secondary" onClick={a.acao}><a.icone size={14} aria-hidden="true"/> {a.rotulo}</button>)}
+    {demais.length > 0 && <MenuDeAcoes titulo={nome} rotulo={`Mais ações de ${nome}`} acoes={demais}/>}
+  </div> : undefined}>
     <div className="janela-exemplar">
       {documento ?? <>
-        <ImagemDoExemplar itemId={item.itemId} baseItemId={item.baseItemId} imageId={item.imageId} proprio={item.proprio} nome={nome}/>
-        {oculto && <p className="item-estado">Item não identificado</p>}
-        <FichaDoExemplar item={item} situacao/>
-        {quantidade ? <div className="janela-quantidade" role="group" aria-label="Quantidade">
-          <span>Quantidade</span>
-          <button type="button" className="btn-secondary" aria-label="Remover uma unidade" disabled={!quantidade.menos} onClick={quantidade.menos}><Minus size={14} aria-hidden="true"/></button>
-          <strong data-testid="quantidade-do-item">{item.quantity}</strong>
-          <button type="button" className="btn-secondary" aria-label="Adicionar uma unidade" disabled={!quantidade.mais} onClick={quantidade.mais}><Plus size={14} aria-hidden="true"/></button>
-        </div> : <p>Quantidade: {item.quantity}</p>}
+        <FichaDoExemplar item={item} situacao imagem={<ImagemDoExemplar itemId={item.itemId} baseItemId={item.baseItemId} imageId={item.imageId} proprio={item.proprio} nome={nome}/>}/>
+        {!quantidade && item.quantity > 1 && <p>Quantidade: {item.quantity}</p>}
         {notas}
       </>}
-      {visiveis.length > 0 && <div className="janela-acoes-item">{visiveis.map(a => <button key={a.rotulo} type="button" className={'btn-secondary' + (a.perigo ? ' danger' : '')} onClick={a.acao}><a.icone size={14} aria-hidden="true"/> {a.rotulo}</button>)}</div>}
     </div>
   </Modal>;
 }

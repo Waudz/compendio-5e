@@ -163,7 +163,8 @@ describe("ficha de jogo", () => {
     const detalhes = within(screen.getByRole("dialog", { name: "Adaga" }));
     expect(detalhes.queryByRole("button", { name: /Abrir no Compêndio/ })).toBeNull();
     expect(detalhes.getByText("Dano")).toBeTruthy();
-    expect(detalhes.getByRole("button", { name: "Descartar" })).toBeTruthy();
+    fireEvent.click(detalhes.getByRole("button", { name: "Mais ações de Adaga" }));
+    expect(screen.getByRole("menuitem", { name: "Descartar" })).toBeTruthy();
     fireEvent.click(within(screen.getByRole("dialog", { name: "Adaga" })).getByRole("button", { name: "Fechar" }));
     fireEvent.click(screen.getByRole("button", { name: "Ver em grade" }));
     expect(document.querySelector(".ficha-itens.grade")).toBeTruthy();
