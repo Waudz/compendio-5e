@@ -17,9 +17,20 @@ export const SRD_2014_SOURCE_ID = 'srd-2014';
 const rotuloRaridade: Record<SrdItem['raridade'], string> = {
   mundano: 'Mundano', common: 'Comum', uncommon: 'Incomum', rare: 'Raro', 'very-rare': 'Muito raro', legendary: 'Lendário', artifact: 'Artefato',
 };
-const rotuloPropriedade: Record<string, string> = {
+export const rotuloPropriedade: Record<string, string> = {
   light: 'leve', monk: 'arma de monge', finesse: 'acuidade', thrown: 'arremesso', 'two-handed': 'duas mãos', versatile: 'versátil', ammunition: 'munição', loading: 'recarga', heavy: 'pesada', reach: 'alcance', special: 'especial',
 };
+export const rotuloRecarga = { amanhecer: 'ao amanhecer', curto: 'no descanso curto ou longo', longo: 'no descanso longo', nunca: 'não recupera' } as const;
+export const rotuloAlvoDeModificador = { ac: 'CA', attacks: 'Jogadas de ataque', damage: 'Dano com armas', saves: 'Salvaguardas', initiative: 'Iniciativa', speed: 'Deslocamento (m)', passivePerception: 'Percepção passiva' } as const;
+/** 2014: espada curta, ou arma simples corpo a corpo sem as propriedades pesada e duas mãos. A marca 'monk' vale para cópias da espada curta. */
+export function ehArmaDeMonge(id: string, arma: NonNullable<SrdItem['arma']>): boolean {
+  if (arma.alcance !== 'melee' || arma.propriedades.includes('two-handed') || arma.propriedades.includes('heavy')) return false;
+  return arma.categoria === 'simple' || id === 'shortsword' || arma.propriedades.includes('monk');
+}
+const propriedadesVisiveis = (arma: NonNullable<SrdItem['arma']>) => arma.propriedades.filter(p => p !== 'monk').map(p => rotuloPropriedade[p]);
+const sinalizado = (n: number) => (n > 0 ? `+${n}` : String(n));
+const textoDosModificadores = (m: NonNullable<SrdItem['modificadores']>) => m.map(x => `${rotuloAlvoDeModificador[x.alvo]} ${sinalizado(x.valor)}`).join(', ');
+const textoDasCargas = (c: NonNullable<SrdItem['cargas']>) => `${c.maximo}, ${rotuloRecarga[c.recarga]}${c.recupera && c.recarga !== 'nunca' ? ` (${c.recupera})` : ''}`;
 const rotuloDano: Record<string, string> = { bludgeoning: 'contundente', piercing: 'perfurante', slashing: 'cortante' };
 const rotuloArmadura: Record<string, string> = { light: 'leve', medium: 'média', heavy: 'pesada', shield: 'escudo' };
 const moeda = { cp: 'PC', sp: 'PP', gp: 'PO' } as const;
@@ -40,16 +51,23 @@ export function describeItem(item: SrdItem): string {
     const d = item.arma.dano; partes.push(`Dano ${d.dado}${d.tipo ? ' ' + rotuloDano[d.tipo] : ''}`);
     if (item.arma.danoDuasMaos) partes.push(`${item.arma.danoDuasMaos.dado} com duas mãos`);
   }
-  if (item.arma?.propriedades.length) partes.push('Propriedades: ' + item.arma.propriedades.map(p => rotuloPropriedade[p]).join(', '));
+  if (item.arma && propriedadesVisiveis(item.arma).length) partes.push('Propriedades: ' + propriedadesVisiveis(item.arma).join(', '));
+  if (item.arma && ehArmaDeMonge(item.id, item.arma)) partes.push('Arma de monge');
+  if (item.arma?.bonus) partes.push(`Bônus mágico ${sinalizado(item.arma.bonus)} no ataque e no dano`);
   if (item.armadura) {
     const a = item.armadura;
     partes.push(a.categoria === 'shield' ? `+${a.ca} de CA` : `Armadura ${rotuloArmadura[a.categoria]}, CA ${a.ca}${a.somaDes ? ' + Des' + (a.maxDes != null ? ` (máx. ${a.maxDes})` : '') : ''}`);
     if (a.forMin) partes.push(`Força mínima ${a.forMin}`);
     if (a.furtividade) partes.push('Desvantagem em Furtividade');
+    if (a.bonus) partes.push(`Bônus mágico ${sinalizado(a.bonus)} na CA`);
   }
+  if (item.modificadores?.length) partes.push(`Modificadores: ${textoDosModificadores(item.modificadores)}`);
+  if (item.cargas) partes.push(`Cargas: ${textoDasCargas(item.cargas)}`);
+  if (item.consumivel) partes.push('Consumível');
   if (item.cura) partes.push(`Cura ${item.cura}`);
   if (item.pacote) partes.push(`${item.pacote.length} tipos de item`);
   if (item.raridade !== 'mundano') partes.push(`Raridade ${rotuloRaridade[item.raridade]}${item.sintonia ? ', requer sintonização' : ''}`);
+  else if (item.sintonia) partes.push('Requer sintonização');
   if (item.custo) partes.push(`Custo ${numero(item.custo.v)} ${moeda[item.custo.u]}`);
   if (item.peso != null) partes.push(`Peso ${numero(item.peso)} kg`);
   if (item.lote) partes.push(`Vendido em lotes de ${item.lote}`);
@@ -68,7 +86,10 @@ export function itemFacts(item: SrdItem): [string, string][] {
   if (item.arma) {
     f.push(['Tipo de arma', `${item.arma.categoria === 'simple' ? 'Simples' : 'Marcial'}, ${item.arma.alcance === 'melee' ? 'corpo a corpo' : 'à distância'}`]);
     if (item.arma.dano) f.push(['Dano', `${item.arma.dano.dado}${item.arma.dano.tipo ? ' ' + rotuloDano[item.arma.dano.tipo] : ''}${item.arma.danoDuasMaos ? ` (${item.arma.danoDuasMaos.dado} com duas mãos)` : ''}`]);
-    if (item.arma.propriedades.length) f.push(['Propriedades', inicialMaiuscula(item.arma.propriedades.map(p => rotuloPropriedade[p]).join(', '))]);
+    if (propriedadesVisiveis(item.arma).length) f.push(['Propriedades', inicialMaiuscula(propriedadesVisiveis(item.arma).join(', '))]);
+    if (ehArmaDeMonge(item.id, item.arma)) f.push(['Arma de monge', 'Sim']);
+    if (item.arma.alcanceCorpoM) f.push(['Alcance corpo a corpo', `${numero(item.arma.alcanceCorpoM)} m`]);
+    if (item.arma.bonus) f.push(['Bônus mágico', `${sinalizado(item.arma.bonus)} no ataque e no dano`]);
     if (item.arma.alcanceM) f.push(['Alcance', item.arma.alcanceM.longo ? `${numero(item.arma.alcanceM.normal)} m / ${numero(item.arma.alcanceM.longo)} m` : `${numero(item.arma.alcanceM.normal)} m`]);
     if (item.arma.arremessoM) f.push(['Arremesso', `${numero(item.arma.arremessoM.normal)} m / ${numero(item.arma.arremessoM.longo ?? item.arma.arremessoM.normal)} m`]);
   }
@@ -77,7 +98,13 @@ export function itemFacts(item: SrdItem): [string, string][] {
     f.push(['Classe de Armadura', a.categoria === 'shield' ? `+${a.ca}` : `${a.ca}${a.somaDes ? ' + Des' + (a.maxDes != null ? ` (máx. ${a.maxDes})` : '') : ''}`]);
     if (a.forMin) f.push(['Força mínima', String(a.forMin)]);
     if (a.furtividade) f.push(['Furtividade', 'Desvantagem']);
+    if (a.bonus) f.push(['Bônus mágico', `${sinalizado(a.bonus)} na CA`]);
   }
+  if (item.sintonia && item.sintoniaRequisito) f.push(['Requisito de sintonização', item.sintoniaRequisito]);
+  if (item.modificadores?.length) f.push(['Modificadores', textoDosModificadores(item.modificadores)]);
+  if (item.cargas) f.push(['Cargas', textoDasCargas(item.cargas)]);
+  if (item.consumivel != null) f.push(['Consumível', item.consumivel ? 'Sim' : 'Não']);
+  if (item.propriedadesEspeciais) f.push(['Propriedades especiais', item.propriedadesEspeciais]);
   if (item.cura) f.push(['Cura', item.cura]);
   if (item.velocidade) f.push(['Velocidade', `${numero(item.velocidade.v)} ${item.velocidade.u}`]);
   return f;
@@ -134,10 +161,13 @@ export const exigeSintonia = (e: { itemId: string; sintonia?: boolean }): boolea
 /** O item como as regras o enxergam: com base mundana, usa os números dela e o nome do próprio exemplar. `bonusMagico`: +1 a +3. */
 export function itemParaRegras(e: { itemId: string; baseItemId?: string; sintonia?: boolean; attuned?: boolean }): (SrdItem & { bonusMagico?: number }) | undefined {
   const id = idDasRegras(e), d = srdItem(id), proprio = id === e.itemId ? undefined : srdItem(e.itemId);
-  if (!d || !proprio) return d;
+  if (!d) return d;
+  const doItem = exigeSintonia(e) && !e.attuned ? 0 : d.arma?.bonus ?? d.armadura?.bonus ?? 0;
+  if (!proprio) return doItem ? { ...d, bonusMagico: doItem } : d;
   // exige sintonização e não está sintonizado: a arma ou armadura funciona, sem o bônus mágico
-  const bonus = e.sintonia && !e.attuned ? 0 : Number(/^(?:weapon|armor|shield|ammunition)-([123])$/.exec(proprio.id)?.[1] ?? 0);
-  return { ...d, nome: bonus ? `${d.nome} +${bonus}` : proprio.nome, ...(bonus ? { bonusMagico: bonus } : {}) };
+  const doExemplar = e.sintonia && !e.attuned ? 0 : Number(/^(?:weapon|armor|shield|ammunition)-([123])$/.exec(proprio.id)?.[1] ?? 0);
+  const bonus = Math.max(doExemplar, doItem);
+  return { ...d, nome: doExemplar ? `${d.nome} +${doExemplar}` : proprio.nome, ...(bonus ? { bonusMagico: bonus } : {}) };
 }
 definirBuscaDeBase(id => srdItemPadrao(id)?.categoria);
 /** Somente o catálogo global, sem as definições da campanha. */

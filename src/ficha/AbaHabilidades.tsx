@@ -100,12 +100,13 @@ export function AbaHabilidades(p: PropsHabilidades) {
       const bonusDano = a.damageBonus + daFuria;
       const desarmadoFixo = a.id === "unarmed" && a.damage === "—";
       const formula = desarmadoFixo ? String(Math.max(0, bonusDano)) : formulaDano(a.damage, bonusDano);
+      const duasMaos = a.duasMaos ?? arma?.duasMaos;
       const dano = `${formula}${tipoDoDano ? ` ${tipoDoDano}` : ""}`;
       const sagrada = sagradaId && a.instanciaId === sagradaId ? Math.max(1, Math.floor((sheet.abilities.cha - 10) / 2)) : 0;
       const acerto = a.bonus + ataqueTemp + sagrada;
       return { chave: `ataque:${a.id}`, nome: a.name, acao: "acao", no: (local = "") => <Linha key={local + a.id + i} rotulo={`Ataque: ${a.name}`} titulo={a.name} resumo={`${sinal(acerto)} para atingir · ${dano}${daFuria ? " (com Fúria)" : ""}${sagrada ? " (Arma Sagrada)" : ""}`} acao="acao" favorito={favorito(`ataque:${a.id}`, a.name)}>
-        <RolagensDeAtaque desvantagem={estado.exaustao >= 3} nome={a.name} ataque={{ bonus: acerto, dano: [...(a.damage !== "—" || desarmadoFixo ? [{ parcelas: [{ formula, tipo: tipoDoDano ?? "" }] }] : []), ...(arma?.duasMaos ? [{ parcelas: [{ formula: formulaDano(arma.duasMaos, bonusDano), tipo: arma.tipo }], condicao: "com duas mãos" }] : [])] }}/>
-        <ul className="ficha-valores"><li>Ataque {sinal(acerto)}</li><li>Dano {dano}</li>{arma?.duasMaos && <li>{formulaDano(arma.duasMaos, bonusDano)} com duas mãos</li>}{arma?.alcance && <li>Alcance {arma.alcance}</li>}</ul>
+        <RolagensDeAtaque desvantagem={estado.exaustao >= 3} nome={a.name} ataque={{ bonus: acerto, dano: [...(a.damage !== "—" || desarmadoFixo ? [{ parcelas: [{ formula, tipo: tipoDoDano ?? "" }] }] : []), ...(duasMaos ? [{ parcelas: [{ formula: formulaDano(duasMaos!, bonusDano), tipo: tipoDoDano ?? "" }], condicao: "com duas mãos" }] : [])] }}/>
+        <ul className="ficha-valores"><li>Ataque {sinal(acerto)}</li><li>Dano {dano}</li>{duasMaos && <li>{formulaDano(duasMaos, bonusDano)} com duas mãos</li>}{arma?.alcance && <li>Alcance {arma.alcance}</li>}</ul>
         {arma && arma.propriedades.length > 0 && <p className="muted">{arma.propriedades.join(", ")}</p>}
         {a.notas && <p className="muted">{a.notas}</p>}
         {!a.proficient && <p className="muted">Sem proficiência com esta arma.</p>}

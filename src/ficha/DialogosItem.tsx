@@ -4,7 +4,7 @@ import { RodapeFormulario } from "../ui/RodapeFormulario";
 import { nomeDoRegistro } from "../rules/nome-exibicao";
 import { presentation } from "../rules/public-identity";
 import { useEffect, useState } from "react";
-import { srdItem } from "../catalogue/srd-2014-items";
+import { srdItem, rotuloRecarga } from "../catalogue/srd-2014-items";
 import { nomeIdentificado } from "../itens/identificacao";
 import { useCampaigns } from "../CampaignsContext";
 import { useConhecimento } from "../compendio/conhecimento";
@@ -27,7 +27,7 @@ export { kg };
 const GASTAVEIS = new Set(["rations-1-day", "torch", "candle", "oil-flask", "acid-vial", "alchemists-fire-flask", "antitoxin-vial", "holy-water-flask", "poison-basic-vial", "block-of-incense", "chalk-1-piece", "paper-one-sheet", "parchment-one-sheet", "soap", "perfume-vial", "sealing-wax"]);
 export function podeUsar(itemId: string): boolean {
   const d = srdItem(itemId);
-  return !!d && (d.categoria === "pocao" || d.categoria === "pergaminho" || !!d.cura || GASTAVEIS.has(itemId));
+  return !!d && d.consumivel !== false && (d.categoria === "pocao" || d.categoria === "pergaminho" || !!d.cura || GASTAVEIS.has(itemId));
 }
 /** Menor e maior resultado de uma fórmula de cura como `2d4+2`, e o modificador fixo. */
 export function faixaDaFormula(formula: string): { min: number; max: number; bonus: number } | null {
@@ -119,15 +119,24 @@ export function CuraPelasMaos({ reserva, vida, maximo, nomeProprio, campaignId, 
   </Modal>;
 }
 
-/** Varinhas, cajados e cetros mágicos guardam cargas. O catálogo ainda não traz o máximo nem a regra de cada um. */
-export const temCargas = (itemId: string) => /^(wand|staff|rod)-of-/.test(itemId);
-/** Janela preparada: sem contagem de cargas por exemplar no banco, nada é alterado. */
-export function RecuperarCargas({ item, onFechar }: Comum) {
-  return <Modal titulo="Recuperar cargas" onFechar={onFechar} sistema="sistema-dnd">
+/** Itens com cargas definidas e, sem definição, as varinhas, cajados e cetros do catálogo. */
+export const temCargas = (itemId: string) => !!srdItem(itemId)?.cargas || /^(wand|staff|rod)-of-/.test(itemId);
+/** O que foi gasto fica na ficha, por exemplar. Sem máximo definido no item, a janela só avisa. */
+export function RecuperarCargas({ item, gasto, onGasto, onFechar }: Comum & { gasto: number; onGasto: (n: number) => void }) {
+  const cargas = srdItem(item.itemId)?.cargas, [quantidade, setQuantidade] = useState("1");
+  if (!cargas) return <Modal titulo="Recuperar cargas" onFechar={onFechar} sistema="sistema-dnd">
     <Resumo item={item} linhas={["Cargas ainda não registradas neste item"]}/>
-    <p className="janela-pendente">A contagem e a recuperação de cargas ainda não estão disponíveis. Controle as cargas na mesa, pela descrição do item.</p>
-    <label>Quantidade recuperada<span className="janela-linha"><input type="number" disabled value=""/><button type="button" className="btn-secondary" disabled>Todas</button></span></label>
-    <button type="button" className="btn-primary janela-principal" disabled>Recuperar cargas</button>
+    <p className="janela-pendente">O mestre pode definir o máximo de cargas em “Editar nesta campanha”.</p>
+  </Modal>;
+  const usadas = Math.min(gasto, cargas.maximo), n = Number(quantidade), valido = Number.isInteger(n) && n >= 1;
+  return <Modal titulo="Cargas" onFechar={onFechar} sistema="sistema-dnd">
+    <Resumo item={item} linhas={[`${cargas.maximo - usadas} de ${cargas.maximo} cargas`, `Recupera ${rotuloRecarga[cargas.recarga]}${cargas.recupera && cargas.recarga !== "nunca" ? `: ${cargas.recupera}` : ""}`]}/>
+    <label>Quantidade<input type="number" inputMode="numeric" min={1} max={cargas.maximo} value={quantidade} onChange={e => setQuantidade(e.target.value)}/></label>
+    <div className="row">
+      <button type="button" className="btn-primary" disabled={!valido || usadas + n > cargas.maximo} onClick={() => onGasto(usadas + n)}>Gastar</button>
+      <button type="button" className="btn-secondary" disabled={!valido || usadas === 0} onClick={() => onGasto(Math.max(0, usadas - n))}>Recuperar</button>
+      <button type="button" className="btn-secondary" disabled={usadas === 0} onClick={() => onGasto(0)}>Recuperar todas</button>
+    </div>
   </Modal>;
 }
 

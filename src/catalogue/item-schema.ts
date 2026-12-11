@@ -10,6 +10,11 @@ const alcance = z.object({ normal: z.number().positive(), longo: z.number().posi
 
 export const propriedadesDeArma = ['light', 'monk', 'finesse', 'thrown', 'two-handed', 'versatile', 'ammunition', 'loading', 'heavy', 'reach', 'special'] as const;
 
+export const alvosDeModificador = ['ac', 'attacks', 'damage', 'saves', 'initiative', 'speed', 'passivePerception'] as const;
+export const recargasDeCarga = ['amanhecer', 'curto', 'longo', 'nunca'] as const;
+/** Bônus mágico próprio do item (a +1 do exemplar continua valendo: usa-se o maior). */
+const bonus = z.number().int().min(-5).max(5);
+
 const arma = z.object({
   categoria: z.enum(['simple', 'martial']),
   alcance: z.enum(['melee', 'ranged']),
@@ -18,6 +23,8 @@ const arma = z.object({
   danoDuasMaos: dano.optional(),
   alcanceM: alcance.optional(),
   arremessoM: alcance.optional(),
+  alcanceCorpoM: z.number().positive().optional(),
+  bonus: bonus.optional(),
 }).strict();
 
 const armadura = z.object({
@@ -27,6 +34,7 @@ const armadura = z.object({
   maxDes: z.number().int().nullable(),
   forMin: z.number().int().min(0),
   furtividade: z.boolean(),
+  bonus: bonus.optional(),
 }).strict();
 
 export const categoriasDeItem = ['arma', 'armadura', 'escudo', 'equipamento', 'municao', 'foco', 'kit', 'pacote', 'ferramenta', 'montaria-veiculo', 'magico', 'pocao', 'pergaminho', 'alimento', 'tesouro', 'mercadoria', 'material-criatura', 'missao'] as const;
@@ -53,6 +61,13 @@ export const itemSchema = z.object({
   pacote: z.array(z.object({ id: identificador, qtd: z.number().int().positive() }).strict()).optional(),
   raridade: z.enum(raridades),
   sintonia: z.boolean().optional(),
+  sintoniaRequisito: z.string().trim().max(200).optional(),
+  /** Cargas por exemplar; o que foi gasto fica na ficha. `recupera` é a fórmula lida na mesa (vazio: todas). */
+  cargas: z.object({ maximo: z.number().int().min(1).max(999), recarga: z.enum(recargasDeCarga), recupera: z.string().trim().max(20).optional() }).strict().optional(),
+  /** Só quando difere do padrão da categoria. */
+  consumivel: z.boolean().optional(),
+  modificadores: z.array(z.object({ alvo: z.enum(alvosDeModificador), valor: z.number().min(-20).max(30) }).strict()).max(12).optional(),
+  propriedadesEspeciais: z.string().trim().max(2000).optional(),
   espaco: z.string().min(1).optional(),
   cura: z.string().regex(/^\d+d\d+(\+\d+)?$/).optional(),
   alias: z.array(identificador).optional(),

@@ -3,7 +3,7 @@
 // descrições cadastradas (nada é inventado: o que a descrição não diz não aparece).
 import { ehProgressao, RESUMOS, semNivel, tipoDeUso, semFaixasAntigas } from "./classificacaoDeHabilidades";
 import { nivelNaClasse, semPrefixo, visoes } from "../criador/classes-do-personagem";
-import { srdItem } from "../catalogue/srd-2014-items";
+import { srdItem, ehArmaDeMonge } from "../catalogue/srd-2014-items";
 import { automaticSpells2014, choices2014, class2014, featureDescription2014, label2014, raceTraits2014, selected2014, shortId, spells2014, magiasSemprePreparadas2014, subclassFeatureIds2014, type Spell2014, magiasRaciais2014 } from "../criador/regras-2014";
 import { TALENTOS_2014 } from "../criador/talentos-2014";
 import { rotuloAtributo, rotuloOpcao } from "../criador/rotulos";
@@ -25,8 +25,8 @@ export function dadosDaArma(itemId: string): DadosDaArma | null {
   const w = srdItem(itemId)?.arma; if (!w) return null;
   const faixa = (a?: { normal: number; longo?: number }) => (a ? (a.longo ? `${metros(a.normal)} / ${metros(a.longo)}` : metros(a.normal)) : "");
   const alcance = w.alcance === "ranged" ? faixa(w.alcanceM) || "À distância"
-    : [w.propriedades.includes("reach") ? "3 m" : "1,5 m", w.arremessoM ? `arremesso ${faixa(w.arremessoM)}` : ""].filter(Boolean).join(" · ");
-  return { dado: w.dano?.dado ?? "—", tipo: w.dano?.tipo ? DANO[w.dano.tipo] : "", duasMaos: w.danoDuasMaos?.dado ?? null, propriedades: w.propriedades.map(p => PROPRIEDADE[p] ?? p), alcance };
+    : [w.alcanceCorpoM ? metros(w.alcanceCorpoM) : w.propriedades.includes("reach") ? "3 m" : "1,5 m", w.arremessoM ? `arremesso ${faixa(w.arremessoM)}` : ""].filter(Boolean).join(" · ");
+  return { dado: w.dano?.dado ?? "—", tipo: w.dano?.tipo ? DANO[w.dano.tipo] : "", duasMaos: w.danoDuasMaos?.dado ?? null, propriedades: [...w.propriedades.filter(p => p !== "monk").map(p => PROPRIEDADE[p] ?? p), ...(ehArmaDeMonge(itemId, w) ? ["arma de monge"] : [])], alcance };
 }
 export const formulaDano = (dado: string, bonus: number) => (dado === "—" ? (bonus > 0 ? String(bonus) : "—") : bonus ? `${dado}${sinal(bonus)}` : dado);
 

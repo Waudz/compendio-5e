@@ -43,7 +43,7 @@ import { descricaoDoItem, idDasRegras } from "../catalogue/srd-2014-items";
 import { useBancoDeItens } from "../compendio/dadosDaCampanha";
 import { useExemplares } from "../compendio/exemplares";
 import { registroSpec } from "../compendio/navegacao";
-import { capacidadeDeCarga, definirMoeda, pesoCarregado, podeEquipar, registrarMovimento } from "./estadoJogo";
+import { capacidadeDeCarga, chaveDeCargas, definirCargasGastas, definirMoeda, pesoCarregado, podeEquipar, registrarMovimento } from "./estadoJogo";
 import { novoId, type PropsAba } from "./tipos";
 import { ordenarItens, useOrdemDoInventario } from "../itens/ordenacao";
 import { CabecalhoDoInventario, FILTROS, filtrarItens, FiltrosDoInventario, type FiltroInv, type VistaInv } from "../itens/CabecalhoDoInventario";
@@ -182,7 +182,8 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     ...(ehProprio(i) ? [{ rotulo: "Editar item", icone: Pencil, acao: () => setJanela({ tipo: "editar", item: i }) }] : []),
     ...(mestre && !ehProprio(i) && !oculto(i) && !i.objectId && srdItem(i.itemId) ? [{ rotulo: "Personalizar exemplar", icone: Pencil, acao: () => setPersonalizando(i.id) }] : []),
     ...(ehProprio(i) && mestre ? [{ rotulo: "Vincular ao catálogo", icone: Link2, acao: () => setJanela({ tipo: "vincular", item: i }) }] : []),
-    ...(temCargas(i.itemId) ? [{ rotulo: "Recuperar cargas", icone: RefreshCw, acao: () => setJanela({ tipo: "cargas", item: i }) }] : []),
+    ...(!ehProprio(i) && !podeUsar(i.itemId) && srdItem(i.itemId)?.consumivel ? [{ rotulo: "Consumir", icone: Sparkles, acao: () => consumir(i) }] : []),
+    ...(temCargas(i.itemId) ? [{ rotulo: srdItem(i.itemId)?.cargas ? "Cargas" : "Recuperar cargas", icone: RefreshCw, acao: () => setJanela({ tipo: "cargas", item: i }) }] : []),
     ...(i.attuned ? [{ rotulo: "Encerrar sintonização", icone: Link2, acao: () => void encerrar(i), desabilitada: !sintonizar, motivo: "Disponível depois da atualização 0027" }]
       : exigeSintonia(i) ? [{ rotulo: "Sintonizar", icone: Link2, acao: () => setJanela({ tipo: "sintonizar", item: i }), desabilitada: !sintonizar, motivo: "Disponível depois da atualização 0027" }] : []),
     ...(i.objectId ? [] : [{ rotulo: "Alterar quantidade", icone: Hash, acao: () => setJanela({ tipo: "quantidade", item: i }) }]),
@@ -212,6 +213,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
         <div className="ficha-barra" role="meter" aria-label="Carga" aria-valuemin={0} aria-valuemax={capacidade} aria-valuenow={Math.min(peso, capacidade)}><span style={{ width: `${Math.min(100, capacidade ? (peso / capacidade) * 100 : 0)}%` }} className={peso > capacidade ? "excesso" : ""}/></div>
         {peso > capacidade && <p role="note" className="notice err">Carga acima da capacidade.</p>}
         {stats.ambiguousArmor && <p role="note" className="notice err">Há mais de uma armadura equipada; revise o equipamento.</p>}
+        {stats.stealthDisadvantage && <p role="note" className="muted">Armadura equipada: desvantagem em testes de Furtividade.</p>}
         {stats.armorWithoutProficiency && <p role="note" className="notice err">Armadura equipada sem proficiência: desvantagem em testes, salvaguardas e ataques com Força ou Destreza, e não dá para conjurar magias.</p>}
       </div>
       {comSintonia.length > 0 && <details className="ficha-recolhivel ficha-sintonia">
@@ -269,7 +271,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       {janela.tipo === "editar" && <ItemPessoal inicial={doDialogo} moedas={moedas ?? TODAS_AS_MOEDAS} onFechar={() => setJanela(null)} onSalvar={novo => { onChange({ ...draft, inventory: draft.inventory.map(x => x.id === doDialogo.id ? { ...x, ...novo } : x) }); setJanela(null); }}/>}
       {janela.tipo === "vincular" && <VincularAoCatalogo item={doDialogo} campaignId={campaignId} onFechar={() => setJanela(null)} onVincular={v => { onChange(registrarMovimento({ ...draft, inventory: draft.inventory.map(x => x.id === v.id ? v : x) }, `Vinculado ao catálogo: ${nome(doDialogo)}`)); setJanela(null); avisarSucesso("Item vinculado ao catálogo."); }}/>}
       {janela.tipo === "aparencia" && <EditarAparencia item={doDialogo} onFechar={() => setJanela(null)}/>}
-      {janela.tipo === "cargas" && <RecuperarCargas item={doDialogo} onFechar={() => setJanela(null)}/>}
+      {janela.tipo === "cargas" && <RecuperarCargas item={doDialogo} gasto={draft.spentResources[chaveDeCargas(doDialogo.id)] ?? 0} onGasto={n => onChange(definirCargasGastas(draft, doDialogo.id, n))} onFechar={() => setJanela(null)}/>}
       {janela.tipo === "detalhes" && sheet.inventory.some(i => i.id === doDialogo.id) && <JanelaDoExemplar item={doDialogo} nome={nomeNaFicha(doDialogo)} acoes={acoesDaJanela(doDialogo).map(a => (a.rotulo === "Identificar" || a.rotulo === "Sintonizar" ? { ...a, acao: () => setJanela({ tipo: a.rotulo === "Identificar" ? "identificar" : "sintonizar", item: doDialogo, daJanela: true }) } : a))} onFechar={() => setJanela(null)}
         quantidade={quantidadeDe(doDialogo)} documento={docDe(doDialogo) && <LeitorDocumento doc={docDe(doDialogo)!}/>}
         notas={(() => { const c = lerEstadoJogo(draft).concedidos.filter(x => x.itemInstancia === doDialogo.id); return c.length ? <p>Concede enquanto estiver no inventário: {c.map(x => x.nome).join(", ")}.</p> : null; })()}/>}

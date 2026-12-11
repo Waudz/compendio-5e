@@ -43,7 +43,7 @@ export function efeitoDoExemplar(i: { itemId: string; baseItemId?: string }): st
   const id = idDasRegras(i), d = srdItem(id); if (!d) return null;
   const arma = dadosDaArma(id);
   if (arma) return `${arma.dado}${arma.tipo ? ` ${arma.tipo}` : ''}`;
-  if (d.armadura) return d.armadura.categoria === 'shield' ? `+${d.armadura.ca} CA` : `CA ${d.armadura.ca}${d.armadura.somaDes ? ` + Des${d.armadura.maxDes != null ? ` (máx. ${d.armadura.maxDes})` : ''}` : ''}`;
+  if (d.armadura) return d.armadura.categoria === 'shield' ? `+${d.armadura.ca + (d.armadura.bonus ?? 0)} CA` : `CA ${d.armadura.ca + (d.armadura.bonus ?? 0)}${d.armadura.somaDes ? ` + Des${d.armadura.maxDes != null ? ` (máx. ${d.armadura.maxDes})` : ''}` : ''}`;
   return srdItem(i.itemId)?.cura ? `${srdItem(i.itemId)!.cura} PV` : null;
 }
 

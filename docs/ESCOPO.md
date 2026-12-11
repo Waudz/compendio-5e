@@ -804,3 +804,15 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - Cavaleiro Místico e Trapaceiro Arcano conjuram como um terço (também na multiclasse). A restrição de escola das magias é informada, não imposta.
 
 - A prévia (`criador/Beneficios`) só mostra; quem concede continua sendo o motor, sem duplicar em evoluções.
+
+## Regras do item editáveis na campanha (11/12/2026)
+
+- Criar e editar usam o mesmo formulário (`EditorDefinicao` + `itens/CamposDeRegras`). Campos novos são opcionais na definição da campanha; não houve migração.
+
+- "Arma de monge" é calculada (`ehArmaDeMonge`): espada curta ou simples corpo a corpo, sem pesada nem duas mãos. Artes Marciais exigem nenhuma armadura e nenhum escudo.
+
+- Modificadores valem com o item equipado e, se exigir, sintonizado. Cargas gastas ficam em `spentResources["carga:<instância>"]`.
+
+- Consumível próprio que não é poção, pergaminho nem tem cura sai pela alteração da ficha: o servidor só aceita `usar_consumivel` nesses casos.
+
+- App em versão antiga não reconhece os campos novos e mostra o item original até atualizar.

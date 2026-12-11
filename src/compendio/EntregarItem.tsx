@@ -52,7 +52,7 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
   const padrao = { nome: nomeAparente ?? (doCatalogo ? nomeNaoIdentificado(definitionId, baseId) : banco ? nomeAparentePadrao(item?.nome ?? nome) : 'Item desconhecido'), descricao: doCatalogo ? DESCRICAO_NAO_IDENTIFICADO : '' };
   const aparente = aparencia.nome ?? padrao.nome, descricao = aparencia.descricao ?? padrao.descricao;
   const base = doCatalogo ? baseDoItem(definitionId, baseId) : baseId || undefined;
-  const bases = useMemo(() => srdItemFile().items.filter(i => i.raridade === 'mundano' && (i.arma || i.armadura)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), []);
+  const bases = useMemo(() => srdItemFile().items.map(i => srdItem(i.id) ?? i).filter(i => i.raridade === 'mundano' && (i.arma || i.armadura)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), []);
   const personalizavel = useExemplarPersonalizavel(), [proprias, setProprias] = useState<Personalizacao>({});
   const completo = useItemComPropriedades(), [extra, setExtra] = useState<PropriedadesDoExemplar>({});
   const comExtras = (m: Mascara | null): Mascara | null => (Object.values(extra).some(v => v !== undefined) && !objeto ? { ...(m ?? { nome: '', identificado: true }), ...extra } : m);

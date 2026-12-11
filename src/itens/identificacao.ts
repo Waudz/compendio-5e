@@ -35,7 +35,7 @@ export const nomeNaoIdentificado = (itemId: string, escolhida?: string): string 
 /** A aparência que o jogador recebe: nome neutro, números só da base mundana e a imagem original (caminho opaco). Nunca nome,
  *  raridade ou efeitos. `comImagem` depende da 0028 no banco. */
 export function mascaraDe(itemId: string, opcoes: { base?: string; nome?: string; descricao?: string; comImagem: boolean }): Mascara {
-  const item = srdItem(itemId), baseId = baseDoItem(itemId, opcoes.base), base = baseId ? srdItemPadrao(baseId) : undefined;
+  const item = srdItem(itemId), baseId = baseDoItem(itemId, opcoes.base), base = baseId ? srdItem(baseId) : undefined;
   const peso = base?.peso ?? item?.peso, imagem = opcoes.comImagem ? imagensDoCatalogo(itemId) : undefined;
   const mecanica = base?.arma || base?.armadura ? base : undefined;
   return {

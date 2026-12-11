@@ -137,8 +137,20 @@ const semGasto = (gasto: Record<string, number>, ids: string[]) => Object.fromEn
 /** Recarga de um recurso considerando todas as classes do personagem. */
 export const recargaDoPersonagem = (id: string, draft: CharacterDraft): Recarga =>
   recargaDe(id, ehMulticlasse(draft) ? "" : draft.classId, id === "bardic-inspiration" ? nivelNaClasse(draft, "bard") : draft.level);
+/** Cargas gastas de um exemplar. Só voltam sozinhas no descanso quando o item recupera tudo nele. */
+const PREFIXO_DE_CARGAS = "carga:";
+export const chaveDeCargas = (instancia: string) => PREFIXO_DE_CARGAS + instancia;
+export function definirCargasGastas(draft: CharacterDraft, instancia: string, gasto: number): CharacterDraft {
+  const resto = semGasto(draft.spentResources, [chaveDeCargas(instancia)]);
+  return { ...draft, spentResources: gasto > 0 ? { ...resto, [chaveDeCargas(instancia)]: gasto } : resto };
+}
+const itemDasCargas = (draft: CharacterDraft, chave: string) => srdItem(draft.inventory.find(i => chaveDeCargas(i.id) === chave)?.itemId ?? "");
+const voltaNoDescanso = (draft: CharacterDraft, chave: string, longo: boolean) => {
+  const c = itemDasCargas(draft, chave)?.cargas;
+  return !!c && !c.recupera && (c.recarga === "curto" || (longo && c.recarga === "longo"));
+};
 export function descansoCurto(draft: CharacterDraft): CharacterDraft {
-  const voltam = Object.keys(draft.spentResources).filter(id => id !== "hit-dice" && recargaDoPersonagem(id, draft) === "curto");
+  const voltam = Object.keys(draft.spentResources).filter(id => id.startsWith(PREFIXO_DE_CARGAS) ? voltaNoDescanso(draft, id, false) : id !== "hit-dice" && recargaDoPersonagem(id, draft) === "curto");
   return registrarMovimento(comEstado({ ...draft, spentResources: semGasto(draft.spentResources, voltam) }, { furia: false, armaSagrada: false, recursos: lerEstadoJogo(draft).recursos.map(r => (r.recarga === "curto" ? { ...r, usados: 0 } : r)) }), "Descanso curto");
 }
 /** O que um descanso devolveu: compara os usos gastos antes e depois. `rotulo` dá o nome legível do recurso. */
@@ -146,7 +158,7 @@ export function resumoDeDescanso(antes: CharacterDraft, depois: CharacterDraft, 
   const itens: string[] = [];
   for (const [id, gasto] of Object.entries(antes.spentResources)) {
     const volta = gasto - (depois.spentResources[id] ?? 0);
-    if (volta > 0) itens.push(`${rotulo(id)}: ${volta}`);
+    if (volta > 0) itens.push(`${id.startsWith(PREFIXO_DE_CARGAS) ? `Cargas de ${itemDasCargas(antes, id)?.nome ?? "item"}` : rotulo(id)}: ${volta}`);
   }
   const e0 = lerEstadoJogo(antes), e1 = lerEstadoJogo(depois);
   for (const r of e0.recursos) { const v = r.usados - (e1.recursos.find(x => x.id === r.id)?.usados ?? r.usados); if (v > 0) itens.push(`${r.nome}: ${v}`); }
@@ -159,7 +171,8 @@ export function resumoDeDescanso(antes: CharacterDraft, depois: CharacterDraft, 
 export function descansoLongo(draft: CharacterDraft, maximo: number): { ok: true; draft: CharacterDraft } | { ok: false; motivo: string } {
   if (draft.currentHp < 1) return { ok: false, motivo: "É preciso ter pelo menos 1 PV no começo do descanso longo para receber os benefícios." };
   const usados = draft.spentResources["hit-dice"] ?? 0, restam = Math.max(0, usados - Math.max(1, Math.floor(draft.level / 2)));
-  const gasto: Record<string, number> = restam ? { "hit-dice": restam } : {};
+  const gasto: Record<string, number> = { ...(restam ? { "hit-dice": restam } : {}),
+    ...Object.fromEntries(Object.entries(draft.spentResources).filter(([id]) => id.startsWith(PREFIXO_DE_CARGAS) && !voltaNoDescanso(draft, id, true))) };
   return { ok: true, draft: registrarMovimento(comEstado({ ...draft, currentHp: maximo, temporaryHp: 0, spentResources: gasto }, { morte: { sucessos: 0, falhas: 0 }, furia: false, armaSagrada: false, concentracao: "", exaustao: Math.max(0, lerEstadoJogo(draft).exaustao - 1), recursos: lerEstadoJogo(draft).recursos.map(r => (r.recarga === "nenhuma" ? r : { ...r, usados: 0 })) }), "Descanso longo") };
 }
 /** Usa (+1) ou devolve (-1) um uso, dentro dos limites calculados pela ficha. */
@@ -201,7 +214,7 @@ export function categoriaDoItem(itemId: string): CategoriaInv {
 /** Só armas, armaduras, escudos e acessórios vestíveis podem ser equipados. */
 export function podeEquipar(itemId: string): boolean {
   const d = srdItem(itemId);
-  return !!(d && (d.arma || d.armadura || d.espaco));
+  return !!(d && (d.arma || d.armadura || d.espaco || d.modificadores?.length));
 }
 
 export function definirMoeda(draft: CharacterDraft, chave: ChaveMoeda, n: number): CharacterDraft {

@@ -730,7 +730,7 @@ describe("Compêndio unificado", () => {
     fireEvent.click(portal("Itens"));
     fireEvent.click(await screen.findByRole("button", { name: "Criar item" }));
     const janela = screen.getByRole("dialog", { name: "Novo item" });
-    fireEvent.change(within(janela).getByLabelText("Nome"), { target: { value: "Chave do Corvo" } });
+    fireEvent.change(within(janela).getByLabelText("Nome em português"), { target: { value: "Chave do Corvo" } });
     fireEvent.change(within(janela).getByLabelText(/^Descrição e efeitos/), { target: { value: "Abre o entreposto" } });
     expect(within(janela).queryByLabelText("Registrar como descoberta")).toBeNull();
     fireEvent.click(within(janela).getByRole("button", { name: "Salvar" }));

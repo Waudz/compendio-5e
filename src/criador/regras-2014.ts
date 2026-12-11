@@ -19,7 +19,7 @@ import type {
 import { createCharacterSheet } from '../rules/character-domain';
 import type { Ability, Grant } from '../rules/character-build-pilot';
 import { rotuloAtributo } from './rotulos';
-import { srdItem, itemParaRegras } from '../catalogue/srd-2014-items';
+import { srdItem, itemParaRegras, ehArmaDeMonge, exigeSintonia } from '../catalogue/srd-2014-items';
 import { ferramentasDaCategoria, origem2014, ROTULO_CATEGORIA, ROTULO_VEICULO } from './origens-2014';
 import { modifier } from '../rules/character-build-pilot';
 import {
@@ -1434,6 +1434,11 @@ export function statistics2014(d: CharacterDraft) {
     const regras = i.equipped ? itemParaRegras(i) : undefined;
     return regras ? [{ ...regras, instanciaId: i.id }] : [];
   });
+  // modificadores dos itens em uso; quem exige sintonização só vale sintonizado
+  const doItem = (alvo: string) => d.inventory.reduce((s, i) => {
+    if (!i.equipped || (exigeSintonia(i) && !i.attuned)) return s;
+    return s + (srdItem(i.itemId)?.modificadores ?? []).filter((m) => m.alvo === alvo).reduce((x, m) => x + m.valor, 0);
+  }, 0);
   const armors = equipped.filter(
       (i) => i.armadura && i.armadura.categoria !== 'shield',
     ),
@@ -1451,7 +1456,8 @@ export function statistics2014(d: CharacterDraft) {
     const a = armors[0].armadura!;
     ac = a.ca + (a.somaDes ? Math.min(dex, a.maxDes ?? dex) : 0) + (armors[0].bonusMagico ?? 0);
   }
-  if (shield) ac += 2 + bonusDoEscudo;
+  if (shield) ac += Math.max(...equipped.filter((i) => i.armadura?.categoria === 'shield').map((i) => i.armadura!.ca)) + bonusDoEscudo;
+  ac += doItem('ac');
   if (
     armors.length &&
     features2014(d).some((f) => f.id.includes('fighting-style-defense'))
@@ -1497,7 +1503,7 @@ export function statistics2014(d: CharacterDraft) {
   const saves = Object.fromEntries(
     (['str', 'dex', 'con', 'int', 'wis', 'cha'] as Ability[]).map((a) => [
       a,
-      modifier(sheet.abilities[a]) + (proficiency.has('save: ' + a) ? prof : 0),
+      modifier(sheet.abilities[a]) + (proficiency.has('save: ' + a) ? prof : 0) + doItem('saves'),
     ]),
   );
   const physical = features2014(d).some(
@@ -1511,12 +1517,20 @@ export function statistics2014(d: CharacterDraft) {
     )
       skills[id] =
         modifier(sheet.abilities[abilities[id]]) + Math.ceil(prof / 2);
+  const especificaDe = (classId: string, nivel: number) => data.classes.find((x) => shortId(x.id) === classId)?.data.levels[nivel - 1]?.classSpecific as Record<string, unknown> | undefined;
+  // Artes Marciais só sem armadura e sem escudo
+  const monge = nivelNaClasse(d, 'monk');
+  const artesMarciais = monge && !armors.length && !shield ? (especificaDe('monk', monge)?.martialArts as { diceCount?: number; diceValue?: number } | undefined) : undefined;
+  const media = (dado: string) => { const m = /^(\d+)(?:d(\d+))?$/.exec(dado); return m ? Number(m[1]) * (m[2] ? (Number(m[2]) + 1) / 2 : 1) : 0; };
+  const maiorDado = (dado: string, marcial: string) => (media(marcial) > media(dado) ? marcial : dado);
+  const bonusDeAtaque = doItem('attacks'), bonusDeDano = doItem('damage');
   const attacksArmas = equipped
     .filter((i) => i.arma)
     .map((i) => {
       const w = i.arma!,
         ranged = w.alcance === 'ranged',
-        ability = w.propriedades.includes('finesse')
+        marcial = artesMarciais?.diceValue && ehArmaDeMonge(i.id, w) ? `${artesMarciais.diceCount ?? 1}d${artesMarciais.diceValue}` : null,
+        ability = w.propriedades.includes('finesse') || marcial
           ? Math.max(modifier(sheet.abilities.str), dex)
           : ranged
             ? dex
@@ -1532,20 +1546,19 @@ export function statistics2014(d: CharacterDraft) {
         id: i.id,
         instanciaId: i.instanciaId,
         name: i.nome,
-        bonus: ability + (proficient ? prof : 0) + (archery ? 2 : 0) + (i.bonusMagico ?? 0),
-        damage: w.dano?.dado ?? '—',
-        damageBonus: ability + (i.bonusMagico ?? 0),
+        bonus: ability + (proficient ? prof : 0) + (archery ? 2 : 0) + (i.bonusMagico ?? 0) + bonusDeAtaque,
+        damage: marcial ? maiorDado(w.dano?.dado ?? '0', marcial) : w.dano?.dado ?? '—',
+        damageBonus: ability + (i.bonusMagico ?? 0) + bonusDeDano,
+        duasMaos: w.danoDuasMaos ? (marcial ? maiorDado(w.danoDuasMaos.dado, marcial) : w.danoDuasMaos.dado) : undefined,
         proficient,
         heavyDisadvantage:
           race2014(d).race.size === 'Small' && w.propriedades.includes('heavy'),
         tipo: undefined as string | undefined,
-        notas: undefined as string | undefined,
+        notas: (marcial ? 'Arma de monge: usa Força ou Destreza (o maior) e o dado de Artes Marciais, se for maior.' : undefined) as string | undefined,
       };
     });
   // ataque desarmado: todo personagem o tem, sem precisar equipar nada (monge: Artes Marciais)
-  const especificaDe = (classId: string, nivel: number) => data.classes.find((x) => shortId(x.id) === classId)?.data.levels[nivel - 1]?.classSpecific as Record<string, unknown> | undefined;
-  const monge = nivelNaClasse(d, 'monk');
-  const desarmado = ataqueDesarmado(sheet.abilities, prof, monge ? 'monk' : d.classId, monge || d.level, especificaDe(monge ? 'monk' : d.classId, monge || d.level));
+  const desarmado = ataqueDesarmado(sheet.abilities, prof, artesMarciais ? 'monk' : '', artesMarciais ? monge : d.level, artesMarciais ? especificaDe('monk', monge) : undefined);
   // valores de cada classe; Ataque Extra não se acumula (vale o maior)
   const classValues: ValorDeClasse[] = [];
   for (const v of niveisPorClasse(d).flatMap((x) => valoresDeClasse(x.classId, x.level, sheet.abilities, prof, especificaDe(x.classId, x.level)))) {
@@ -1553,7 +1566,7 @@ export function statistics2014(d: CharacterDraft) {
     if (i < 0) classValues.push(v); else if (Number(v.valor) > Number(classValues[i].valor)) classValues[i] = v;
   }
   const attacks = [...attacksArmas, {
-    id: 'unarmed', instanciaId: undefined, name: desarmado.nome, bonus: desarmado.bonus, damage: desarmado.dado, damageBonus: desarmado.bonusDano, proficient: true, heavyDisadvantage: false,
+    id: 'unarmed', instanciaId: undefined, name: desarmado.nome, bonus: desarmado.bonus + bonusDeAtaque, damage: desarmado.dado, damageBonus: desarmado.bonusDano, duasMaos: undefined as string | undefined, proficient: true, heavyDisadvantage: false,
     tipo: desarmado.tipo + (desarmado.magico ? ' (mágico)' : '') as string | undefined,
     notas: (desarmado.artesMarciais ? 'Artes Marciais: usa Força ou Destreza (o maior) e o dado de Artes Marciais.' : 'Sem dado: 1 de dano contundente mais o modificador de Força.') as string | undefined,
   }];
@@ -1591,9 +1604,10 @@ export function statistics2014(d: CharacterDraft) {
     skills,
     saves,
     attacks,
-    passivePerception: 10 + skills.perception + (talento === 'feat-observant' ? 5 : 0),
+    passivePerception: 10 + skills.perception + (talento === 'feat-observant' ? 5 : 0) + doItem('passivePerception'),
     initiative:
       dex +
+      doItem('initiative') +
       (talento === 'feat-alert' ? 5 : 0) +
       (nivelNaClasse(d, 'bard') >= 2
         ? Math.floor(prof / 2)
@@ -1603,11 +1617,12 @@ export function statistics2014(d: CharacterDraft) {
     classValues,
     spellDc: cast ? 8 + prof + modifier(sheet.abilities[cast.ability]) : null,
     spellAttack: cast ? prof + modifier(sheet.abilities[cast.ability]) : null,
-    speed: feet * 0.3,
+    speed: Math.max(0, Math.round((feet * 0.3 + doItem('speed')) * 10) / 10),
     // voo da fada: igual ao deslocamento, suspenso por armadura média ou pesada
     flight: d.raceId === 'fairy' ? (armors.some((i) => i.armadura?.categoria !== 'light') ? 0 : feet * 0.3) : undefined,
     ambiguousArmor: armors.length > 1,
     armorWithoutProficiency,
+    stealthDisadvantage: armors.some((i) => i.armadura?.furtividade),
   };
 }
 

@@ -9,6 +9,7 @@ import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
 import { Modal } from '../ui/Modal';
 import { CampoDeValor, SeletorDeImagem } from '../itens/CamposDeItem';
+import { CamposDeArma, CamposDeArmadura, CamposGerais } from '../itens/CamposDeRegras';
 import { monstroSchema, tamanhos, tiposDeCriatura, type Monstro } from '../catalogue/sistemas/dnd5e-2014/esquemas';
 import { rotuloGrupoAcao, rotuloPericia, rotuloSentido, rotuloTamanho, rotuloTipoCriatura, siglaAtributo } from '../catalogue/sistemas/dnd5e-2014/rotulos';
 import { categoriasDeItem, itemSchema, raridades, type SrdItem } from '../catalogue/item-schema';
@@ -154,20 +155,18 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
       </div>
     </>}
     {item && <>
-      {texto('Nome', item.nome, v => i({ nome: v }))}
+      {texto('Nome em português', item.nome, v => i({ nome: v }))}
+      {texto('Nome original', item.en === 'Custom' ? '' : item.en, v => i({ en: v || 'Custom' }))}
       <div className="cd-grade-campos">
         <label>Categoria<select value={item.categoria} onChange={e => setItem(comCategoria(item, e.target.value as SrdItem['categoria']))}>{categoriasDeItem.filter(c => c !== 'pacote' || item.pacote).map(c => <option key={c} value={c}>{opcaoDeCategoria(c)}</option>)}</select></label>
-        {<label>Raridade<select value={item.raridade} onChange={e => i({ raridade: e.target.value as SrdItem['raridade'], ...(e.target.value === 'mundano' ? { sintonia: undefined } : {}) })}>{raridades.filter(r => !MAGICOS.includes(item.categoria) || r !== 'mundano').map(r => <option key={r} value={r}>{raridadeRotulo(r)}</option>)}</select></label>}
+        {<label>Raridade<select value={item.raridade} onChange={e => i({ raridade: e.target.value as SrdItem['raridade'] })}>{raridades.filter(r => !MAGICOS.includes(item.categoria) || r !== 'mundano').map(r => <option key={r} value={r}>{raridadeRotulo(r)}</option>)}</select></label>}
         <label>Peso (kg)<input type="number" min="0" step="0.1" value={item.peso ?? ''} onChange={e => i({ peso: e.target.value === '' ? undefined : Number(e.target.value) })}/></label>
         <CampoDeValor valor={valor} moeda={moeda} moedas={[['cp', 'PC'], ['sp', 'PP'], ['gp', 'PO']] as const} onValor={v => mudarValor(v, moeda)} onMoeda={u => mudarValor(valor, u)}/>
-        {item.arma && <>
-          <label>Dado de dano<input value={item.arma.dano?.dado ?? ''} maxLength={12} onChange={e => i({ arma: { ...item.arma!, dano: e.target.value ? { ...item.arma!.dano, dado: e.target.value } : undefined } })}/></label>
-          <label>Tipo de dano<select value={item.arma.dano?.tipo ?? ''} disabled={!item.arma.dano} onChange={e => i({ arma: { ...item.arma!, dano: { dado: item.arma!.dano!.dado, tipo: (e.target.value || undefined) as 'slashing' | undefined } } })}><option value="">Não definido</option><option value="bludgeoning">contundente</option><option value="piercing">perfurante</option><option value="slashing">cortante</option></select></label>
-        </>}
-        {item.armadura && numero(item.categoria === 'escudo' ? 'Bônus de CA' : 'Classe de Armadura', item.armadura.ca, v => i({ armadura: { ...item.armadura!, ca: v } }))}
         {['pocao', 'magico', 'alimento'].includes(item.categoria) && texto('Cura (ex.: 2d4+2)', item.cura ?? '', v => i({ cura: v || undefined }), 12)}
       </div>
-      {item.raridade !== 'mundano' && <label className="cd-check"><input type="checkbox" checked={!!item.sintonia} onChange={e => i({ sintonia: e.target.checked || undefined })}/> Requer sintonização</label>}
+      {item.arma && <CamposDeArma id={item.id} arma={item.arma} onChange={arma => i({ arma })}/>}
+      {item.armadura && <CamposDeArmadura armadura={item.armadura} escudo={item.categoria === 'escudo'} onChange={armadura => i({ armadura })}/>}
+      <CamposGerais item={item} onChange={i}/>
       {criando && api?.adicionarImagemDeItem && <SeletorDeImagem imagem={imagem} lado={320} onChange={setImagem} icone={item && (() => { const Icone = iconeDaCategoria(item.categoria); return <Icone aria-hidden="true"/>; })()}/>}
       <label>Descrição e efeitos<textarea value={descricao} maxLength={10000} className="campo-longo" onChange={e => setDescricao(e.target.value)}/></label>
     </>}
