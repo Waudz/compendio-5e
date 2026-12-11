@@ -18,6 +18,19 @@ export function pesoDoExemplar(i: { itemId: string; baseItemId?: string; proprio
   const base = baseDo(i);
   return srdItem(i.itemId)?.peso ?? srdItem(idDasRegras(i))?.peso ?? (base ? srdItem(base)?.peso : undefined);
 }
+/** Valor de referência de UMA unidade (o preço do comerciante é outra coisa). Item não identificado não revela valor. */
+export function valorDoExemplar(i: { itemId: string; proprio?: DadosProprios }): { v: number; u: keyof typeof COBRE } | undefined {
+  if (i.proprio) return i.proprio.valor as { v: number; u: keyof typeof COBRE } | undefined;
+  if (naoIdentificado(i)) return undefined;
+  const def = srdItem(i.itemId), custo = def?.custo;
+  if (!custo) return undefined;
+  if (!def.lote) return custo;
+  // munição é vendida em lotes: o valor de uma unidade desce para a moeda menor
+  const cobre = (custo.v * COBRE[custo.u]) / def.lote;
+  return cobre >= 10 && cobre % 10 === 0 ? { v: cobre / 10, u: "sp" } : { v: cobre, u: "cp" };
+}
+const COBRE = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 } as const;
+export const textoDoValor = (v: { v: number; u: string }, vezes = 1) => `${(Math.round(v.v * vezes * 100) / 100).toLocaleString("pt-BR")} ${MOEDAS.find(m => m.chave === v.u)?.sigla ?? v.u}`;
 export const naoIdentificado = (i: { itemId: string }) => !!itemDaCampanha(i.itemId)?.mascara;
 
 /** Dano ou CA: o número que importa na mesa. */
