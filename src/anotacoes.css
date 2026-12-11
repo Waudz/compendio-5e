@@ -102,6 +102,9 @@
 .diario-topo .badge { margin: 0; }
 .content.registro.diario > .diario-folha { margin-top: 12px; }
 .diario-edicao .page-editor .bn-block-content { padding-block: 1px; }
+/* 6px a mais só entre parágrafos seguidos, na leitura e na edição: uma quebra de linha dentro do parágrafo não muda */
+.diario-folha .cl-bloco:has(> p):has(+ .cl-bloco > p) > p:last-child, .diario-folha p:has(+ p) { margin-bottom: 12px; }
+.diario-edicao .bn-block-outer:has(> .bn-block > [data-content-type=paragraph]) + .bn-block-outer:has(> .bn-block > [data-content-type=paragraph]) { margin-top: 6px; }
 @media (max-width:700px) {
   .diario-topo .menu-acoes-gatilho { width: 40px; height: 40px; }
   .diario-topo button.btn-primary, .diario-topo button.btn-secondary { height: 40px; }
