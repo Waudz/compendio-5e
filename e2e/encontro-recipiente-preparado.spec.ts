@@ -24,7 +24,7 @@ test('recipiente preparado abre o inventário compartilhado completo e grava no 
   await expect(ficha.getByRole('region', { name: 'Moedas de Cadáver de Aventureiro' })).toBeVisible();
   await expect(ficha.locator('input[data-moeda=gp]')).toHaveValue('32');
   await expect(ficha.getByPlaceholder(/Buscar no invent/)).toBeVisible();
-  await expect(ficha.getByRole('button', { name: 'Armas', exact: true })).toBeVisible();
+  await expect(ficha.getByRole('button', { name: 'Todos', exact: true })).toBeVisible();
   await expect(ficha.getByRole('button', { name: 'Ver em grade' }).or(ficha.getByRole('button', { name: /grade/i })).first()).toBeVisible();
   await expect(ficha.getByRole('button', { name: /Ações de Pedra da boa sorte|Mais ações de Pedra da boa sorte/ }).first()).toBeVisible();
   await expect(ficha.getByRole('button', { name: 'Receber itens' })).toHaveCount(0);   // sem transferência entre guardadores

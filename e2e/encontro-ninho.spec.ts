@@ -61,10 +61,10 @@ test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter 
   await consulta.getByRole('button', { name: /^Adicionar/ }).last().click();
   const itens = page.getByRole('dialog', { name: /Adicionar item a/ });
   for (const termo of ['espada longa', 'cota de malha', 'poção de cura']) {
-    await page.getByPlaceholder('Digite ao menos 2 letras').fill(termo);
-    await itens.getByRole('button', { name: /^Adicionar |^Selecionar / }).filter({ hasNotText: /selecionados/ }).first().click();
+    await page.getByPlaceholder('Pesquisar no catálogo').fill(termo);
+    await itens.getByRole('button', { name: /^Adicionar [^(]/ }).first().click();
   }
-  await itens.getByRole('button', { name: /Adicionar selecionados/ }).click();
+  await itens.getByRole('button', { name: /^Adicionar \(\d+\)$/ }).click();
   await expect(consulta.getByText('Espada longa')).toBeVisible();
   await expect(consulta.getByRole('button', { name: 'Distribuir tesouro' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
