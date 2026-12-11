@@ -18,15 +18,20 @@ const rotuloCategoria: Record<SrdItem['categoria'], string> = {
   kit: 'Kit', pacote: 'Pacote de equipamento', ferramenta: 'Ferramenta', 'montaria-veiculo': 'Montaria ou veículo', magico: 'Item mágico', pocao: 'Poção', pergaminho: 'Pergaminho', alimento: 'Alimento ou bebida', tesouro: 'Joia, pedra ou arte', mercadoria: 'Material ou mercadoria',
 };
 const rotuloRaridade: Record<SrdItem['raridade'], string> = {
-  mundano: 'mundano', common: 'comum', uncommon: 'incomum', rare: 'raro', 'very-rare': 'muito raro', legendary: 'lendário', artifact: 'artefato',
+  mundano: 'Mundano', common: 'Comum', uncommon: 'Incomum', rare: 'Raro', 'very-rare': 'Muito raro', legendary: 'Lendário', artifact: 'Artefato',
 };
 const rotuloPropriedade: Record<string, string> = {
   light: 'leve', monk: 'arma de monge', finesse: 'acuidade', thrown: 'arremesso', 'two-handed': 'duas mãos', versatile: 'versátil', ammunition: 'munição', loading: 'recarga', heavy: 'pesada', reach: 'alcance', special: 'especial',
 };
 const rotuloDano: Record<string, string> = { bludgeoning: 'contundente', piercing: 'perfurante', slashing: 'cortante' };
 const rotuloArmadura: Record<string, string> = { light: 'leve', medium: 'média', heavy: 'pesada', shield: 'escudo' };
-const moeda = { cp: 'pc', sp: 'pp', gp: 'po' } as const;
+const moeda = { cp: 'PC', sp: 'PP', gp: 'PO' } as const;
 const numero = (n: number) => String(n).replace('.', ',');
+const inicialMaiuscula = (t: string) => t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1);
+/** Valor de referência nas denominações da campanha ("50 PO"). Sem valor cadastrado, texto vazio (zero é um valor). */
+export const formatarValor = (custo: SrdItem['custo']) => (custo ? `${numero(custo.v)} ${moeda[custo.u]}` : '');
+const EM_COBRE = { cp: 1, sp: 10, gp: 100 } as const;
+export const valorEmCobre = (custo: SrdItem['custo']) => (custo ? custo.v * EM_COBRE[custo.u] : null);
 
 /** A descrição do item, de uma fonte só: o texto do SRD 5.1 adaptado em português; sem texto próprio no SRD, o resumo estruturado. */
 export const descricaoDoItem = (item: SrdItem): string => textoEditorial('itens', item.id) ?? (textos.descricoes as Record<string, string>)[item.id] ?? textosDoCompendio[item.id] ?? describeItem(item);
@@ -66,7 +71,7 @@ export function itemFacts(item: SrdItem): [string, string][] {
   if (item.arma) {
     f.push(['Tipo de arma', `${item.arma.categoria === 'simple' ? 'Simples' : 'Marcial'}, ${item.arma.alcance === 'melee' ? 'corpo a corpo' : 'à distância'}`]);
     if (item.arma.dano) f.push(['Dano', `${item.arma.dano.dado}${item.arma.dano.tipo ? ' ' + rotuloDano[item.arma.dano.tipo] : ''}${item.arma.danoDuasMaos ? ` (${item.arma.danoDuasMaos.dado} com duas mãos)` : ''}`]);
-    if (item.arma.propriedades.length) f.push(['Propriedades', item.arma.propriedades.map(p => rotuloPropriedade[p]).join(', ')]);
+    if (item.arma.propriedades.length) f.push(['Propriedades', inicialMaiuscula(item.arma.propriedades.map(p => rotuloPropriedade[p]).join(', '))]);
     if (item.arma.alcanceM) f.push(['Alcance', item.arma.alcanceM.longo ? `${numero(item.arma.alcanceM.normal)} m / ${numero(item.arma.alcanceM.longo)} m` : `${numero(item.arma.alcanceM.normal)} m`]);
     if (item.arma.arremessoM) f.push(['Arremesso', `${numero(item.arma.arremessoM.normal)} m / ${numero(item.arma.arremessoM.longo ?? item.arma.arremessoM.normal)} m`]);
   }

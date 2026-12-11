@@ -92,10 +92,10 @@ describe('catálogo canônico (RulesCatalogue)', () => {
 
 describe('descrições derivadas (pt-BR)', () => {
   it('arma, armadura e item mágico', () => {
-    expect(describeItem(srdItem('longsword')!)).toBe('Arma marcial corpo a corpo. Dano 1d8 cortante. 1d10 com duas mãos. Propriedades: versátil. Custo 15 po. Peso 1,5 kg.');
+    expect(describeItem(srdItem('longsword')!)).toBe('Arma marcial corpo a corpo. Dano 1d8 cortante. 1d10 com duas mãos. Propriedades: versátil. Custo 15 PO. Peso 1,5 kg.');
     expect(describeItem(srdItem('chain-mail')!)).toContain('Armadura pesada, CA 16');
     expect(describeItem(srdItem('chain-mail')!)).toContain('Força mínima 13');
-    expect(describeItem(srdItem('vorpal-sword')!)).toMatch(/Raridade lendário/);
+    expect(describeItem(srdItem('vorpal-sword')!)).toMatch(/Raridade Lendário/);
   });
 });
 

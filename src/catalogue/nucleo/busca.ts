@@ -43,6 +43,13 @@ export function passaFiltros<T>(categoria: CategoriaDef<T>, item: T, filtros: Co
     const escolhido = filtros[f.id];
     if (escolhido === undefined || escolhido === '' || escolhido === false) continue;
     if (f.tipo === 'booleano') { if (!f.extrair(item)) return false; continue; }
+    if (f.tipo === 'numero') {
+      const limite = Number(String(escolhido).replace(',', '.'));
+      if (!Number.isFinite(limite)) continue;
+      const n = f.extrair(item);
+      if (n == null || (f.limite === 'min' ? n < limite : n > limite)) return false;
+      continue;
+    }
     const v = f.extrair(item);
     const lista = v == null ? [] : typeof v === 'string' ? [v] : v;
     if (!lista.includes(String(escolhido))) return false;

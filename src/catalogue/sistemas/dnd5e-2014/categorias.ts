@@ -3,7 +3,7 @@
  */
 import { textoEditorial } from '../../editorial';
 import { categoriasDeItem, raridades, type SrdItem } from '../../item-schema';
-import { categoriaDoItemRotulo, descricaoDoItem, raridadeRotulo, itensDoCatalogo } from '../../srd-2014-items';
+import { categoriaDoItemRotulo, descricaoDoItem, formatarValor, raridadeRotulo, valorEmCobre, itensDoCatalogo } from '../../srd-2014-items';
 import type { CategoriaDef, Opcao } from '../../nucleo/tipos';
 import type { ArquivoMagias, ArquivoMonstros, Magia, Monstro } from './esquemas';
 import { classesConjuradoras, escolas, tamanhos, tiposDeCriatura } from './esquemas';
@@ -22,22 +22,43 @@ function conferir<T extends { categoria: string; itens: unknown[]; count: number
 // ------------------------------------------------------------------------------------------------ itens
 const propriedadesArma = ['light', 'finesse', 'thrown', 'two-handed', 'versatile', 'ammunition', 'loading', 'heavy', 'reach', 'special'];
 const rotuloPropriedadeArma: Record<string, string> = { light: 'Leve', finesse: 'Acuidade', thrown: 'Arremesso', 'two-handed': 'Duas mãos', versatile: 'Versátil', ammunition: 'Munição', loading: 'Recarga', heavy: 'Pesada', reach: 'Alcance', special: 'Especial' };
+/** Compara um número que pode faltar: quem não tem fica no fim, nas duas direções. */
+const porNumero = (de: (i: SrdItem) => number | null | undefined, sentido: 1 | -1) => (a: SrdItem, b: SrdItem) => {
+  const x = de(a), y = de(b);
+  if (x == null || y == null) return (x == null ? 1 : 0) - (y == null ? 1 : 0) || a.nome.localeCompare(b.nome, 'pt-BR');
+  return (x - y) * sentido || a.nome.localeCompare(b.nome, 'pt-BR');
+};
+const ORDEM_RARIDADE = (i: SrdItem) => raridades.indexOf(i.raridade);
+const emOuro = (i: SrdItem) => { const c = valorEmCobre(i.custo); return c == null ? null : c / 100; };
+const MAGICAS = ['magico', 'pocao', 'pergaminho'];
 export const categoriaItens: CategoriaDef<SrdItem> = {
   id: 'itens', rotulo: 'Itens', rotuloItem: 'Item',
   carregar: async () => itensDoCatalogo(), dadosEmMemoria: () => itensDoCatalogo(),
-  resumoDe: i => [i.custo ? `${i.custo.v} ${({ cp: 'pc', sp: 'pp', gp: 'po' } as const)[i.custo.u]}` : '', i.peso != null ? `${i.peso} kg` : ''].filter(Boolean).join(' · '),
+  resumoDe: i => [formatarValor(i.custo), i.peso ? `${String(i.peso).replace('.', ',')} kg` : ''].filter(Boolean).join(' · '),
   idDe: i => i.id, nomeDe: i => i.nome, nomesAlternativos: i => [i.en, ...(i.alias ?? [])],
   subtituloDe: i => `${categoriaDoItemRotulo(i.categoria)}${i.raridade !== 'mundano' ? ` · ${raridadeRotulo(i.raridade)}` : ''}`,
   corpoDe: i => descricaoDoItem(i),
   filtros: [
     { id: 'categoria', rotulo: 'Categoria', tipo: 'selecao', opcoes: opcoes(categoriasDeItem, v => categoriaDoItemRotulo(v as SrdItem['categoria'])), extrair: i => i.categoria },
-    { id: 'raridade', rotulo: 'Raridade', tipo: 'selecao', opcoes: opcoes(raridades, v => raridadeRotulo(v as SrdItem['raridade'])), extrair: i => i.raridade },
-    { id: 'arma-tipo', rotulo: 'Tipo de arma', tipo: 'selecao', opcoes: [{ valor: 'simple-melee', rotulo: 'Simples, corpo a corpo' }, { valor: 'simple-ranged', rotulo: 'Simples, à distância' }, { valor: 'martial-melee', rotulo: 'Marcial, corpo a corpo' }, { valor: 'martial-ranged', rotulo: 'Marcial, à distância' }], extrair: i => i.arma ? `${i.arma.categoria}-${i.arma.alcance}` : null },
-    { id: 'arma-propriedade', rotulo: 'Propriedade de arma', tipo: 'selecao', opcoes: opcoes(propriedadesArma, v => rotuloPropriedadeArma[v] ?? v), extrair: i => i.arma?.propriedades ?? null },
-    { id: 'armadura-tipo', rotulo: 'Tipo de armadura', tipo: 'selecao', opcoes: [{ valor: 'light', rotulo: 'Leve' }, { valor: 'medium', rotulo: 'Média' }, { valor: 'heavy', rotulo: 'Pesada' }, { valor: 'shield', rotulo: 'Escudo' }], extrair: i => i.armadura?.categoria ?? null },
-    { id: 'sintonia', rotulo: 'Requer sintonização', tipo: 'booleano', extrair: i => i.sintonia === true },
+    { id: 'raridade', rotulo: 'Raridade', categorias: MAGICAS, tipo: 'selecao', opcoes: opcoes(raridades, v => raridadeRotulo(v as SrdItem['raridade'])), extrair: i => i.raridade },
+    { id: 'arma-tipo', rotulo: 'Tipo de arma', categorias: ['arma'], tipo: 'selecao', opcoes: [{ valor: 'simple-melee', rotulo: 'Simples, corpo a corpo' }, { valor: 'simple-ranged', rotulo: 'Simples, à distância' }, { valor: 'martial-melee', rotulo: 'Marcial, corpo a corpo' }, { valor: 'martial-ranged', rotulo: 'Marcial, à distância' }], extrair: i => i.arma ? `${i.arma.categoria}-${i.arma.alcance}` : null },
+    { id: 'arma-propriedade', rotulo: 'Propriedade de arma', categorias: ['arma'], tipo: 'selecao', opcoes: opcoes(propriedadesArma, v => rotuloPropriedadeArma[v] ?? v), extrair: i => i.arma?.propriedades ?? null },
+    { id: 'armadura-tipo', rotulo: 'Tipo de armadura', categorias: ['armadura', 'escudo'], tipo: 'selecao', opcoes: [{ valor: 'light', rotulo: 'Leve' }, { valor: 'medium', rotulo: 'Média' }, { valor: 'heavy', rotulo: 'Pesada' }, { valor: 'shield', rotulo: 'Escudo' }], extrair: i => i.armadura?.categoria ?? null },
+    { id: 'sintonia', rotulo: 'Requer sintonização', categorias: MAGICAS, tipo: 'booleano', extrair: i => i.sintonia === true },
+    { id: 'valor-min', rotulo: 'Valor mínimo (PO)', tipo: 'numero', limite: 'min', extrair: emOuro },
+    { id: 'valor-max', rotulo: 'Valor máximo (PO)', tipo: 'numero', limite: 'max', extrair: emOuro },
   ],
-  ordenacoes: [{ id: 'nome', rotulo: 'Nome', comparar: porNome<SrdItem>(i => i.nome) }, { id: 'categoria', rotulo: 'Categoria', comparar: (a, b) => a.categoria.localeCompare(b.categoria) || a.nome.localeCompare(b.nome, 'pt-BR') }],
+  ordenacoes: [
+    { id: 'nome', rotulo: 'Nome (A–Z)', comparar: porNome<SrdItem>(i => i.nome) },
+    { id: 'nome-desc', rotulo: 'Nome (Z–A)', comparar: (a, b) => b.nome.localeCompare(a.nome, 'pt-BR') },
+    { id: 'valor-desc', rotulo: 'Maior valor', comparar: porNumero(i => valorEmCobre(i.custo), -1) },
+    { id: 'valor-asc', rotulo: 'Menor valor', comparar: porNumero(i => valorEmCobre(i.custo), 1) },
+    { id: 'peso-desc', rotulo: 'Maior peso', comparar: porNumero(i => i.peso, -1) },
+    { id: 'peso-asc', rotulo: 'Menor peso', comparar: porNumero(i => i.peso, 1) },
+    { id: 'raridade-desc', rotulo: 'Maior raridade', comparar: porNumero(ORDEM_RARIDADE, -1) },
+    { id: 'raridade-asc', rotulo: 'Menor raridade', comparar: porNumero(ORDEM_RARIDADE, 1) },
+    { id: 'categoria', rotulo: 'Categoria', comparar: (a, b) => a.categoria.localeCompare(b.categoria) || a.nome.localeCompare(b.nome, 'pt-BR') },
+  ],
 };
 
 // ------------------------------------------------------------------------------------------------ magias

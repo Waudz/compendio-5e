@@ -44,8 +44,9 @@ const verFicha = (nome: string) => fireEvent.click(cartao(nome));
 const abaDaFicha = (nome: string) => fireEvent.click(within(screen.getByRole('navigation', { name: 'Seções da ficha' })).getByRole('button', { name: nome }));
 /** Cartão pelo texto visível (nome + subtítulo). Sem subtítulo, o nome precisa ser seguido de espaço ou fim (cuidado com nomes que são prefixo de outros). */
 const cartao = (nome: string, subtitulo?: string) => screen.getByRole('button', { name: n => (subtitulo ? n.startsWith(`${nome} ${subtitulo}`) : n === nome || n.startsWith(nome + ' ')) });
-const filtro = (rotulo: string, valor: string) => { const d = document.querySelector('.cat-filtros') as HTMLDetailsElement; d.open = true; fireEvent.change(screen.getByLabelText(`Filtrar por ${rotulo}`), { target: { value: valor } }); };
-const marcar = (rotulo: string) => { const d = document.querySelector('.cat-filtros') as HTMLDetailsElement; d.open = true; fireEvent.click(screen.getByLabelText(rotulo)); };
+const abrirFiltros = () => { if (!document.querySelector('.cat-filtros')) fireEvent.click(screen.getByRole('button', { name: /^Filtros/ })); };
+const filtro = (rotulo: string, valor: string) => { abrirFiltros(); fireEvent.change(screen.getByLabelText(`Filtrar por ${rotulo}`), { target: { value: valor } }); };
+const marcar = (rotulo: string) => { abrirFiltros(); fireEvent.click(screen.getByLabelText(rotulo)); };
 const contagem = () => /^(\d+) resultado/.exec(screen.getAllByRole('status').map(s => s.textContent ?? '').find(t => /resultado/.test(t)) ?? '')?.[1];
 
 describe('categorias e carregamento', () => {
@@ -100,13 +101,13 @@ describe('magias', () => {
 
   it('filtros próprios das magias: círculo, classe, ritual, concentração; contagem de filtros ativos e "Limpar filtros"', async () => {
     await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
-    expect(document.querySelector('.cat-filtros summary')?.textContent).toBe('Filtros');
+    expect(screen.getByRole('button', { name: /^Filtros/ }).textContent).toBe('Filtros');
     filtro('círculo', '0'); expect(contagem()).toBe('24');
     filtro('círculo', ''); marcar('Ritual'); expect(contagem()).toBe('29');
     filtro('classe', 'wizard'); expect(Number(contagem())).toBeGreaterThan(0); expect(Number(contagem())).toBeLessThan(29);
-    expect(document.querySelector('.cat-filtros summary')?.textContent).toBe('Filtros (2 ativos)');
+    expect(screen.getByRole('button', { name: /^Filtros/ }).textContent).toBe('Filtros (2)');
     fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
-    expect(contagem()).toBe('319'); expect(document.querySelector('.cat-filtros summary')?.textContent).toBe('Filtros');
+    expect(contagem()).toBe('319'); expect(screen.getByRole('button', { name: /^Filtros/ }).textContent).toBe('Filtros');
     marcar('Concentração'); expect(contagem()).toBe('126');
   });
 
@@ -186,10 +187,10 @@ describe('lista, grade e detalhe', () => {
     pesquisar('bola de fogo'); filtro('escola', 'evocation');
     categoria('Monstros'); await waitFor(() => expect(contagem()).toBe('323'));
     expect((screen.getByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('');
-    expect(screen.queryByLabelText('Filtrar por escola')).toBeNull(); expect(screen.getByLabelText('Filtrar por tipo')).toBeTruthy();
+    abrirFiltros(); expect(screen.queryByLabelText('Filtrar por escola')).toBeNull(); expect(screen.getByLabelText('Filtrar por tipo')).toBeTruthy();
     categoria('Itens'); expect(contagem()).toBe('702');
     categoria('Magias'); await waitFor(() => expect((screen.getByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('bola de fogo'));
-    expect(document.querySelector('.cat-filtros summary')?.textContent).toBe('Filtros (1 ativo)');
+    expect(screen.getByRole('button', { name: /^Filtros/ }).textContent).toBe('Filtros (1)');
   });
 
   it('o detalhe abre em página própria, sem dividir a lista; abrir de novo não duplica a aba', async () => {
@@ -277,7 +278,7 @@ describe('acessibilidade (WCAG 2.5.3) e celular', () => {
   });
   it('controles têm nome acessível: pesquisa, ordenação, filtros, visualização e categorias', async () => {
     await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('319'));
-    for (const nome of ['Pesquisar no Compêndio', 'Ordenar por', 'Filtrar por círculo', 'Filtrar por escola', 'Filtrar por classe']) expect(screen.getByLabelText(nome)).toBeTruthy();
+    abrirFiltros(); for (const nome of ['Pesquisar no Compêndio', 'Ordenar por', 'Filtrar por círculo', 'Filtrar por escola', 'Filtrar por classe']) expect(screen.getByLabelText(nome)).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Visualização' })).toBeTruthy();
   });
   it('celular: categorias e filtros funcionam na barra inferior e o detalhe volta para a lista', async () => {

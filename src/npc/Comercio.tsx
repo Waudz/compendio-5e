@@ -49,7 +49,7 @@ export type EntradaDeColeta = { item?: string; moeda?: string; quantidade: numbe
 /** Comércio = estoque à venda; recipiente = guarda itens e moedas sem finalidade comercial. Os nomes internos (`estoque`, `deposito`) não mudam. */
 export type Finalidade = Exclude<Deposito["kind"], "inventario_local">;
 
-const SIGLA: Record<ChaveMoeda, string> = { cp: "pc", sp: "pp", ep: "pe", gp: "po", pp: "pl" };
+const SIGLA: Record<ChaveMoeda, string> = { cp: "PC", sp: "PP", ep: "PE", gp: "PO", pp: "PL" };
 export const textoDoPreco = (p?: Preco | null) => (p ? `${p.v} ${SIGLA[p.u]}` : "A negociar");
 /** Sugestão do catálogo; valores quebrados ou ausentes ficam para o mestre decidir. */
 export const precoDoCatalogo = (itemId: string): Preco | null => { const c = srdItem(itemId)?.custo; return c && Number.isInteger(c.v) && c.v > 0 ? { v: c.v, u: c.u as ChaveMoeda } : null; };

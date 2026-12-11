@@ -8,9 +8,13 @@ export type FiltroSelecao<T> = {
   id: string; rotulo: string; tipo: 'selecao'; opcoes: readonly Opcao[];
   /** Valor(es) do item para este filtro (string ou lista); null/undefined = não se aplica. */
   extrair: (item: T) => string | readonly string[] | null | undefined;
+  /** Valores do filtro `categoria` em que este filtro faz sentido; sem a lista, vale para todos. */
+  categorias?: readonly string[];
 };
-export type FiltroBooleano<T> = { id: string; rotulo: string; tipo: 'booleano'; extrair: (item: T) => boolean };
-export type DefFiltro<T> = FiltroSelecao<T> | FiltroBooleano<T>;
+export type FiltroBooleano<T> = { id: string; rotulo: string; tipo: 'booleano'; extrair: (item: T) => boolean; categorias?: readonly string[] };
+/** Mínimo ou máximo digitado. Item sem o dado não passa quando o limite está preenchido (zero é um dado). */
+export type FiltroNumero<T> = { id: string; rotulo: string; tipo: 'numero'; limite: 'min' | 'max'; extrair: (item: T) => number | null | undefined; categorias?: readonly string[] };
+export type DefFiltro<T> = FiltroSelecao<T> | FiltroBooleano<T> | FiltroNumero<T>;
 
 export type Ordenacao<T> = { id: string; rotulo: string; comparar: (a: T, b: T) => number };
 

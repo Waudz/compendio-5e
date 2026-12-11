@@ -100,7 +100,7 @@ describe("comércio pelo local", () => {
     expect(comercios.getByText("1 mercadoria")).toBeTruthy();
     fireEvent.click(comercios.getByRole("button", { name: "Abrir Estoque da forja" }));
     const loja = within(await screen.findByRole("dialog", { name: "Estoque da forja" }));
-    expect(await loja.findByText("15 po")).toBeTruthy();
+    expect(await loja.findByText("15 PO")).toBeTruthy();
     expect(loja.getByText(/Local: Forja de Julkoun/)).toBeTruthy();
     fireEvent.click(loja.getByRole("button", { name: "Fechar" }));
     // recipiente criado direto no local, sem NPC e sem finalidade comercial

@@ -112,3 +112,19 @@ describe('itens na mesma interface genérica', () => {
     expect(q({ filtros: { 'armadura-tipo': 'heavy' } }).map(i => i.id)).toContain('plate-armor'); expect(q({ filtros: { sintonia: true } }).every(i => i.sintonia)).toBe(true);
   });
 });
+
+describe('itens: ordenação por valor e limites', () => {
+  it('compara moedas na mesma unidade e deixa o item sem valor no fim nas duas direções', async () => {
+    const todos = consultar(itens, { ordenar: 'valor-asc' }), cobre = (i: (typeof todos)[number]) => (i.custo ? i.custo.v * { cp: 1, sp: 10, gp: 100 }[i.custo.u] : null);
+    for (const ordem of ['valor-asc', 'valor-desc']) {
+      const v = consultar(itens, { ordenar: ordem }).map(cobre), com = v.filter((x): x is number => x != null);
+      expect(v.slice(com.length).every(x => x == null)).toBe(true);
+      expect(com).toEqual([...com].sort((a, b) => (ordem === 'valor-asc' ? a - b : b - a)));
+    }
+  });
+  it('mínimo e máximo em peças de ouro', () => {
+    const r = consultar(itens, { filtros: { 'valor-min': '10', 'valor-max': '15' } });
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every(i => !!i.custo && i.custo.v * { cp: 0.01, sp: 0.1, gp: 1 }[i.custo.u] >= 10 && i.custo.v * { cp: 0.01, sp: 0.1, gp: 1 }[i.custo.u] <= 15)).toBe(true);
+  });
+});

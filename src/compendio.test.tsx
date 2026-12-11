@@ -28,7 +28,7 @@ const menu = () => within(screen.getByRole('navigation', { name: 'Menu principal
 const montar = () => renderApp({ api: apiC(mestre) });
 const abrirCompendio = async () => { await waitFor(() => expect(menu().getByRole('button', { name: 'Pesquisar' })).toBeTruthy()); fireEvent.click(menu().getByRole('button', { name: 'Pesquisar' })); fireEvent.click(await screen.findByRole("button", { name: "Ver o Compêndio completo" })); await screen.findByRole('heading', { name: 'Compêndio' }); fireEvent.click(within(screen.getByRole('group', { name: 'Áreas do Compêndio' })).getByRole('button', { name: 'Regras' })); fireEvent.click(screen.getByRole('button',{name:/^Itens /})); };
 /** Cartão do Compêndio: o nome acessível é o texto visível (nome + subtítulo), sem aria-label (WCAG 2.5.3). */
-const cartao = (nome: string, subtitulo?: string) => screen.getByRole('button', { name: n => (subtitulo ? n === `${nome} ${subtitulo}` : n === nome || n.startsWith(nome + ' ')) });
+const cartao = (nome: string, subtitulo?: string) => screen.getByRole('button', { name: n => (subtitulo ? n.startsWith(`${nome} ${subtitulo}`) : n === nome || n.startsWith(nome + ' ')) });
 const pesquisar = (t: string) => fireEvent.change(screen.getByLabelText('Pesquisar no Compêndio'), { target: { value: t } });
 const resultados = () => within(screen.getByRole('list', { name: 'Resultados do Compêndio' })).queryAllByRole('listitem');
 
@@ -54,6 +54,7 @@ describe('Compêndio na navegação real', () => {
 
   it('filtros por categoria e raridade combinam com a busca; mudar o filtro volta à primeira página', async () => {
     await montar(); await abrirCompendio();
+    if (!document.querySelector('.cat-filtros')) fireEvent.click(screen.getByRole('button', { name: /^Filtros/ }));
     fireEvent.change(screen.getByLabelText('Filtrar por categoria'), { target: { value: 'armadura' } });
     expect(screen.getByRole('status').textContent).toBe('12 resultados');
     fireEvent.change(screen.getByLabelText('Filtrar por categoria'), { target: { value: 'escudo' } });
@@ -80,7 +81,7 @@ describe('Compêndio na navegação real', () => {
     const detalhe = await screen.findByRole('article', { name: 'Detalhes de Espada longa' });
     const fatos = within(detalhe.querySelector('.item-fatos') as HTMLElement);
     expect(fatos.getByText('Dano').nextSibling?.textContent).toBe('1d8 cortante (1d10 com duas mãos)');
-    expect(fatos.getByText('Custo').nextSibling?.textContent).toBe('15 po');
+    expect(fatos.getByText('Custo').nextSibling?.textContent).toBe('15 PO');
     expect(fatos.getByText('Peso').nextSibling?.textContent).toBe('1,5 kg');
     expect(within(detalhe).getByText(/Atribuição/)).toBeTruthy();
     expect(await screen.findByRole('heading', { name: 'Espada longa', level: 1 })).toBeTruthy();
