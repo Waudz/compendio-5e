@@ -49,6 +49,12 @@ Visibilidade por campo: `settings.visibility` na linha pública; descrição nã
 
 GitHub Actions: `validar.yml` (tipos, build, testes), `e2e.yml` (Playwright), `alpha-supabase.yml` (Auth/REST/RLS reais isolados), `pages.yml` (publica só depois de validar). Configuração administrativa: [CONFIGURACAO-GITHUB.md](CONFIGURACAO-GITHUB.md). Dados SRD e sua origem: [CATALOGO-DND-2014.md](CATALOGO-DND-2014.md).
 
+## Desenvolvimento local
+
+`npm ci`, depois `npm run dev`; `npm run build` e `npm test`. Sem Supabase: `http://localhost:5173/compendio-5e/?demo=mestre` e, em outra aba, `?demo=jogador`.
+
+Antes de mudar algo, leia [Escopo](ESCOPO.md); ver também [Migrações](../supabase/migrations/LEIA-ME.md) e [configuração do GitHub](CONFIGURACAO-GITHUB.md). O aplicativo anterior (`rastreador-dnd`) permanece independente.
+
 ## Testes
 
 - **Proteger sempre:** segurança, RLS, isolamento de campanhas, privacidade, integridade, transações, duplicação de itens e migrações. Não remover proteção para passar.
