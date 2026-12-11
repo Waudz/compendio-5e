@@ -16,10 +16,11 @@ export const paraEntrada = (r: Registro): EntradaDiario => ({ id: r.id, titulo: 
 
 /** Fonte do Início: o registro mais recente que o papel pode ver. Jogador: só publicados (a RLS já filtra; aqui é defesa extra). */
 export const fonteDiario = (api: RegistrosApi): FonteDiario => ({
-  maisRecente: async (campanhaId: string, papel: Role): Promise<Res<EntradaDiario | null>> => {
+  maisRecente: async (campanhaId: string, _papel: Role): Promise<Res<EntradaDiario | null>> => {
     const r = await api.list(campanhaId, "diary");
     if (!r.ok) return r;
-    const visiveis = ordenarDiario(r.data).filter(x => papel === "mestre" || publicado(x));
+    // a prévia do Início é sempre a última entrada compartilhada, para o mestre e para os jogadores
+    const visiveis = ordenarDiario(r.data).filter(publicado);
     return { ok: true, data: visiveis[0] ? paraEntrada(visiveis[0]) : null };
   },
 });

@@ -70,9 +70,9 @@ export function resumirTexto(t: string, max = 280): string {
   return `${corte || t.slice(0, max)}…`;
 }
 
-/** Entrada mais recente que o papel pode ver. Jogador: só publicadas. Defesa em profundidade; a RLS é a barreira real. */
-export function maisRecenteVisivel(entradas: EntradaDiario[], papel: Role): EntradaDiario | null {
-  const ok = entradas.filter(e => papel === "mestre" || e.publicada);
+/** Entrada compartilhada mais recente: o Início nunca mostra entradas privadas, nem ao mestre. A RLS é a barreira real. */
+export function maisRecenteCompartilhada(entradas: EntradaDiario[]): EntradaDiario | null {
+  const ok = entradas.filter(e => e.publicada);
   return ok.reduce<EntradaDiario | null>((a, e) => !a || e.atualizadaEm > a.atualizadaEm ? e : a, null);
 }
 

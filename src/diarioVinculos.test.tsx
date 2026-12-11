@@ -29,7 +29,7 @@ describe("Diário: documentos vinculados", () => {
     expect(await screen.findByRole("region", { name: "Entrada do Diário" })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Documentos vinculados" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Ações do registro" }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Vincular documento" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Vincular documentos" }));
     const janela = within(await screen.findByRole("dialog", { name: "Vincular documentos" }));
     fireEvent.click(await janela.findByRole("checkbox", { name: "Pegadas" }));
     expect(janela.getByText("1 selecionado")).toBeTruthy();

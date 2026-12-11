@@ -30,7 +30,7 @@ export function MenuDeAcoes({ rotulo, acoes, titulo }: { rotulo: string; acoes: 
   if (ehCelular()) acoes = acoes.filter(a => !acaoDeAbas(a.rotulo));
   if (!acoes.length) return null;
   return <span className="menu-acoes" onClick={e => e.stopPropagation()}>
-    <button ref={gatilho} type="button" className="menu-acoes-gatilho" aria-label={rotulo} title={rotulo} aria-haspopup="menu" aria-expanded={aberto} onClick={() => setAberto(a => !a)}><MoreVertical size={16} aria-hidden="true"/></button>
+    <button ref={gatilho} type="button" className="menu-acoes-gatilho" aria-label={rotulo} title={aberto ? undefined : rotulo} aria-haspopup="menu" aria-expanded={aberto} onClick={() => setAberto(a => !a)}><MoreVertical size={16} aria-hidden="true"/></button>
     {/* fora do cartão: um ancestral deslocado ou contido jogava a lista para fora da tela ou para baixo das linhas seguintes */}
     {aberto && createPortal(<div ref={el => {
       menu.current = el;

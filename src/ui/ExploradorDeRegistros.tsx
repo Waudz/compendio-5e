@@ -45,8 +45,8 @@ export function ExploradorDeRegistros({ rotuloLista, id, titulo, aberto, abrir, 
 }) {
   const nav = useAbrirEmAba();
   return <Explorador id={id} titulo={titulo} estreito="principal" aberto={!!aberto} onFechar={() => abrir(undefined)} criar={criar}
-    // com a lista no painel, a busca é a dela; a lateral só ganha a sua enquanto um registro ocupa o painel
-    busca={busca} onBusca={aberto ? onBusca : undefined} rotuloBusca={rotuloBusca}
+    // a lateral não muda de forma ao abrir ou fechar um registro: a busca dela fica sempre no mesmo lugar
+    busca={busca} onBusca={onBusca} rotuloBusca={rotuloBusca}
     lateral={<><ul className="explorador-nomes"><li><button type="button" aria-current={aberto ? undefined : "true"} onClick={() => abrir(undefined)}>{rotuloLista ?? `Todos: ${titulo}`}</button></li></ul>{grupos.map((g, i) => g.itens.length > 0 && <section key={g.titulo ?? i}>
       {g.titulo && <h2 className="explorador-grupo">{g.titulo}</h2>}
       <ul className="explorador-nomes">{g.itens.map(x => <li key={x.id}><button type="button" aria-label={`Na lista: ${x.nome}`} aria-current={aberto?.ref === x.spec.ref ? "true" : undefined}

@@ -1,4 +1,5 @@
 /** Vínculos de um registro: seleção com miniaturas, relações tipadas e inversas, divulgação por vínculo. */
+import { Oculto } from './Oculto';
 import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useCampaigns } from '../CampaignsContext';
@@ -53,7 +54,7 @@ function agrupados(links: CodexLink[]) {
 }
 
 /** Mesma lista para mestre, jogador e prévia. Sem `controles`, mostra somente o que foi recebido. */
-export function ListaVinculos({ links, rows, controles, onOpenContent, semAbrir = false }: { links: CodexLink[]; rows: readonly LinhaCompendio[]; controles?: ControlesVinculo; onOpenContent: (s: TabSpec) => void; /** No editor, o vínculo é só identificado: abrir descartaria o que está sendo editado. */ semAbrir?: boolean }) {
+export function ListaVinculos({ links, rows, controles, onOpenContent, semAbrir = false, marcarOcultos = false }: { /** Visão do mestre: marca os vínculos que os jogadores não veem. */ marcarOcultos?: boolean; links: CodexLink[]; rows: readonly LinhaCompendio[]; controles?: ControlesVinculo; onOpenContent: (s: TabSpec) => void; /** No editor, o vínculo é só identificado: abrir descartaria o que está sendo editado. */ semAbrir?: boolean }) {
   const context = useAbrirEmAba();
   // com controles (edição), cada relação é uma linha própria, pois cada uma se remove e tem seu cargo
   const grupos = controles ? links.map(l => [l]) : agrupados(links);
@@ -67,6 +68,7 @@ export function ListaVinculos({ links, rows, controles, onOpenContent, semAbrir 
           <ImagemLinha row={rows.length ? row : { ...row, entry: undefined, image: row.category === 'character' ? row.image : null }} size={40}/>
           <span><strong>{link.title}</strong>{" "}<small>{grupo.map(descricaoDoVinculo).join(' · ')} · {nomesCategoria[link.category]}</small></span>
         </button>
+        {marcarOcultos && grupo.every(l => l.revealed === false) && <Oculto/>}
         {controles?.onCargo && COM_CARGO.includes(link.kind) && <input className="cd-cargo" aria-label={`Cargo ou função: ${link.title}`} placeholder="Cargo ou função (opcional)" maxLength={80} disabled={controles.busy} defaultValue={link.role ?? ''} onChange={e => controles.onCargo!(link, e.target.value)}/>}
         {controles && <button type="button" className="cd-icon" disabled={controles.busy} aria-label={`Remover vínculo com ${link.title}`} onClick={() => controles.onRemover(link)}><Trash2 size={15}/></button>}
       </li>;

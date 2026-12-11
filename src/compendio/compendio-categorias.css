@@ -214,7 +214,7 @@
 .cd-cards.grade .cd-card-fim { margin-left:auto; display:flex; align-items:center; gap:8px; }
 .cd-relation-list { list-style:none; padding:0; display:grid; gap:6px; }
 .cd-relation-list .cd-relation { padding:8px; gap:10px; }
-.previa-global-indicador { margin:0; padding:5px 16px; color:var(--text-2); background:var(--panel); border-bottom:1px solid var(--line); font-size:12px; }
+.previa-global-indicador { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0; padding:5px 16px; color:var(--text-2); background:var(--panel); border-bottom:1px solid var(--line); font-size:12px; }
 @container (max-width:480px) { .cd-cards.grade,.cd-cards.enxuto.grade { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
 .cd-cards.grade footer { position:absolute; top:8px; right:8px; padding:0; min-height:0; z-index:2; }
@@ -314,3 +314,9 @@
 .cat-progressao dd { margin: 0; min-width: 0; }
 .cat-progressao dd span { display: block; }
 .cat-progressao ul { margin: 0; }
+
+/* informação que os jogadores ainda não veem (só o mestre) */
+.marca-oculta { display: inline-flex; flex: none; vertical-align: -1px; color: var(--muted); opacity: .8; margin-left: 2px; }
+.cd-relation-list li { display: flex; align-items: center; gap: 6px; }
+.cd-relation-list li > .cd-relation { flex: 1; min-width: 0; }
+.previa-global-indicador button { margin:0 0 0 auto; padding:4px 10px; min-height:30px; font-size:12px; }

@@ -734,3 +734,10 @@ Em aberto:
 - Personagem existente do criador guiado: Editar → Raça → Fada. Preserva atributos base, nível, classe, inventário, PV (limitados ao novo máximo) e escolhas que não eram da raça antiga. Quem já era Fada só completa as escolhas pendentes.
 - Ficha simples (texto livre, sem regras) não calcula nada de raça; não há conversão automática para a ficha guiada.
 - Testes: `src/criador/fada.test.ts` e `e2e/creator/fada.creator.ts`.
+
+## Acabamento antes da sessão (11/12/2026, pedido do William)
+- "Ver como jogador": no menu da campanha (celular: Menu). Em visão de jogador há faixa com "Voltar ao modo mestre"; o Diário mostra só entradas compartilhadas, em leitura. Anotações, fichas e ferramentas do mestre continuam fechadas.
+- Conhecimento: informação pública não leva marca; o que o jogador não vê leva um olho riscado discreto (só o mestre) em fatos, seções, propriedades e vínculos. Raça do NPC aparece entre os fatos da identidade.
+- A lateral de Personagens e demais registros mantém a busca também na listagem completa.
+- Diário: lista só com título, data e privacidade; Início mostra a última entrada compartilhada (nunca privada); campos de data legíveis, "Dia" some em festividades; cabeçalho igual na leitura e na edição.
+- Pendente (opcional): "Identificar referências" no Diário.

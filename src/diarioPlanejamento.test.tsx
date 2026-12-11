@@ -42,7 +42,7 @@ describe("Diário (mestre)", () => {
   it("cria, edita com data de Harptos, publica; o Início passa a mostrar título, data e só o primeiro parágrafo", async () => {
     const registros = registrosEmMemoria("mestre");
     await renderApp({ api: apiC(mestre), registros });
-    expect((await screen.findByTestId("diario-vazio")).textContent).toMatch(/Nenhum registro/);   // Início sem registros: estado vazio
+    expect((await screen.findByTestId("diario-vazio")).textContent).toMatch(/Nenhuma entrada compartilhada/);   // Início sem registros: estado vazio
     await abrirSecao("Diário");
     expect(await screen.findByTestId("diario-lista-vazia")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Novo registro/ }));
@@ -213,7 +213,7 @@ describe("Diário: estados vazios e datas", () => {
     await waitFor(() => expect(document.activeElement).toBe(titulo));
     await waitFor(() => expect((screen.getByLabelText("Ano") as HTMLInputElement).value).toBe("1491"));
     escolherMes("Festival da Lua");
-    expect((screen.getByLabelText("Dia") as HTMLInputElement).disabled).toBe(true);
+    expect(screen.queryByLabelText("Dia")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Concluir edição" }));
     await waitFor(() => expect(registros.dados.find(r => r.id !== "d1")?.meta).toEqual({ sessao: { festa: "festival-da-lua", ano: 1491 } }));
   });

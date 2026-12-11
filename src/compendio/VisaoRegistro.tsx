@@ -1,5 +1,7 @@
 /** Carta narrativa de um registro. A mesma composição serve ao mestre, ao jogador e à prévia; o jogador e a prévia
  *  exibem exclusivamente o que veio na projeção do servidor. Criaturas nunca mostram estatísticas aqui. */
+import { Oculto } from './Oculto';
+import { estaRevelada } from './chaves';
 import { apresentarNome } from '../rules/nome-exibicao';
 import { RotuloVital } from '../npc/ControleVital';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
@@ -68,7 +70,7 @@ export function ImagemRegistro({ entry, tamanho, ampliar }: { entry: Conheciment
 }
 
 /** Campos curtos que formam a linha abaixo do nome. */
-const LINHA: Record<string, string[]> = { npc: ['race'], monster: ['classification'], location: ['type', 'region'], organization: ['type'], discovery: ['type'], item: ['type'] };
+const LINHA: Record<string, string[]> = { npc: [], monster: ['classification'], location: ['type', 'region'], organization: ['type'], discovery: ['type'], item: ['type'] };
 const PAPEIS: readonly Papel[] = ['author', 'recipient', 'creator'];
 
 function superiores(links: CodexLink[]) {
@@ -182,6 +184,14 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const mapaSemImagem = tipo === 'Mapa' && !entry.imagePath;
   const mostrar = !!(items.some(e => (e.category === 'discovery' || e.category === 'item') && e.id !== entry.id && citaRegistro(e, entry.id)) || fatos.length || descricao || longos.length || textoHabitantes || secoes.length || definicao || links.length || (privado && entry.secret?.trim()) || comPosse || tipo === 'Mapa');
   const visto = entry.category === 'npc' ? apresentarNome(entry.title, apelido, entry.fields?.nameDisplay) : { nome: entry.title, alcunha: apelido && apelido !== entry.title ? apelido : null };
+  // só o mestre: registro não publicado esconde tudo; publicado, cada chave não liberada é marcada
+  const oculta = (k: string) => !!privado && (!entry.visible || !estaRevelada(entry.revealed ?? [], k));
+  const marca = (k: string) => oculta(k) ? <Oculto/> : null;
+  const fatosMarcados = fatos.map(f => {
+    const vaga = vagas.find(v => v.campo === f.k);
+    const escondido = vaga ? !!privado && (!entry.visible || vaga.links.every(l => l.revealed === false)) : f.rotulo === 'Naturalidade' && !valor(f.k) ? false : oculta(f.k);
+    return escondido ? { ...f, valor: <>{f.valor} <Oculto/></> } : f;
+  });
   return <Carta trilha={trilha ?? nomesRegistro[entry.category]} topo={topo} acoes={acoes} nome={visto.nome}
     alcunha={visto.alcunha} linha={linha || (criatura ? null : entry.category === 'npc' ? null : nomesRegistro[entry.category])}
     formato={entry.category === 'location' ? 'panorama' : entry.category === 'organization' ? 'simbolo' : 'retrato'}
@@ -189,33 +199,33 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
     {(mostrar || !!estado) && <>
       {estado}
       {pai && <CaminhoDoLocal key={`${active?.campaign.id}:${active?.role}:${entry.id}:${pai.targetId}`} entry={entry} pai={pai} revisao={items} onAbrir={onOpenContent}/>}
-      <FatosCarta fatos={fatos}/>
+      <FatosCarta fatos={fatosMarcados}/>
       {comPosse && <Posse id={entry.id} versao={versaoPosse}>{nomes => <p>Em posse de {nomes}</p>}</Posse>}
       {tipo === 'Mapa' && (mapaSemImagem
         ? privado && <p className="muted">O mapa desta campanha ainda não foi enviado. Use Editar para adicionar a imagem.</p>
         : <section aria-label="Mapa" className="cd-mapa"><h2>Mapa</h2><ImagemConhecida path={entry.imagePath!} framing={entry.framing} tamanho={320} ampliar={entry.title}/>
             <p className="muted">Selecione para abrir: é possível ampliar, arrastar, ajustar à tela e usar a tela cheia.</p></section>)}
-      {descricao && (entry.category === 'discovery' && ehDocumento(tipo) ? <TextoDoDocumento blocos={entry.description ?? []} onAbrir={onOpenContent}/> : entry.category === 'npc' ? <section aria-label="Descrição"><h2>Descrição</h2>{texto(descricao)}</section> : texto(descricao))}
-      {longos.map(f => !privado && f.id === 'rumor' && entry.category !== 'npc' ? <div key={f.id}>{texto(valor(f.id))}</div> : <section key={f.id}><h2>{f.label}</h2>{texto(valor(f.id))}</section>)}
+      {descricao && (entry.category === 'discovery' && ehDocumento(tipo) ? <TextoDoDocumento blocos={entry.description ?? []} onAbrir={onOpenContent}/> : entry.category === 'npc' ? <section aria-label="Descrição"><h2>Descrição {marca('description')}</h2>{texto(descricao)}</section> : texto(descricao))}
+      {longos.map(f => !privado && f.id === 'rumor' && entry.category !== 'npc' ? <div key={f.id}>{texto(valor(f.id))}</div> : <section key={f.id}><h2>{f.label} {marca(f.id)}</h2>{texto(valor(f.id))}</section>)}
       {textoHabitantes && <section aria-label="Sobre os habitantes">
-        <h2>Habitantes</h2>
+        <h2>Habitantes {marca('inhabitants')}</h2>
         {textoHabitantes && texto(textoHabitantes)}
       </section>}
       {definicao
         ? <div className="cd-definition"><DetalheItem item={definicao.item} descricao={definicao.descricao} personalizado={!!definicao.campanha} onOpenContent={onOpenContent} mostrarImagem={false}/></div>
-        : secoes.length > 0 && <section aria-label={privado ? 'Propriedades' : 'Informações conhecidas'}><h2>{privado ? 'Propriedades' : 'Informações conhecidas'}</h2><dl className="cd-campos">{secoes.map(s => <div key={s.k}><dt>{s.l}</dt><dd>{s.v}</dd></div>)}</dl></section>}
+        : secoes.length > 0 && <section aria-label={privado ? 'Propriedades' : 'Informações conhecidas'}><h2>{privado ? 'Propriedades' : 'Informações conhecidas'}</h2><dl className="cd-campos">{secoes.map(s => <div key={s.k}><dt>{s.l} {marca('sheet:' + s.k)}</dt><dd>{s.v}</dd></div>)}</dl></section>}
       {membros.length > 0 && <section className="cd-relations" aria-label="Membros">
         {/* a contagem vem dos vínculos; liderança é o cargo de um membro */}
         <h2>Membros ({new Set(membros.map(l => l.targetId)).size})</h2>
-        <ListaVinculos links={membros} rows={rows} onOpenContent={onOpenContent}/>
+        <ListaVinculos marcarOcultos={privado} links={membros} rows={rows} onOpenContent={onOpenContent}/>
       </section>}
       {subordinados.length > 0 && <section className="cd-relations" aria-label="Locais subordinados">
         <h2>Locais subordinados</h2>
-        <ListaVinculos links={subordinados} rows={rows} onOpenContent={onOpenContent}/>
+        <ListaVinculos marcarOcultos={privado} links={subordinados} rows={rows} onOpenContent={onOpenContent}/>
       </section>}
       {outros.length > 0 && <section className="cd-relations" aria-label="Registros relacionados">
         <h2>Registros relacionados</h2>
-        <ListaVinculos links={outros} rows={rows} onOpenContent={onOpenContent}/>
+        <ListaVinculos marcarOcultos={privado} links={outros} rows={rows} onOpenContent={onOpenContent}/>
       </section>}
       <DescobertasRelacionadas id={entry.id} links={links} items={items} onOpenContent={onOpenContent}/>
       {privado && !!entry.secret?.trim() && <section className="cd-private"><h2>Observações privadas do mestre</h2><TextoNarrativo texto={entry.secret} rows={rows} onAbrir={onOpenContent}/></section>}

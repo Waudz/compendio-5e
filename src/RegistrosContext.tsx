@@ -6,6 +6,8 @@ import { useAuth } from "./AuthContext";
 import { createCapaApi, type CapaApi } from "./capa";
 import { createFichasApi, type FichasApi } from "./fichas";
 import { createRegistrosApi, type RegistrosApi } from "./registros";
+import { registrosDePrevia } from "./registrosDePrevia";
+import { useModoJogador } from "./modoJogador";
 
 const Ctx = createContext<RegistrosApi | null>(null);
 const CapaCtx = createContext<CapaApi | null>(null);
@@ -34,7 +36,10 @@ export const useFichas = () => useContext(FichasCtx);
 /** API da capa da campanha. null: sem sessão ou sem Supabase. */
 export const useCapa = () => useContext(CapaCtx);
 /** API de registros (Diário, Planejamento). null: sem sessão ou sem Supabase. */
-export const useRegistros = () => useContext(Ctx);
+export function useRegistros() {
+  const api = useContext(Ctx), { ativa } = useModoJogador();
+  return useMemo(() => api && ativa ? registrosDePrevia(api) : api, [api, ativa]);
+}
 
 /** `api` existe para testes e para o modo de demonstração local (dev). Em produção usa o cliente da sessão. */
 export function RegistrosProvider({ children, api, capa, fichas, config }: { children: ReactNode; api?: RegistrosApi | null; capa?: CapaApi | null; fichas?: FichasApi | null; config?: ConfigCampanhaApi | null }) {

@@ -312,7 +312,7 @@ function Workspace({ userId }: { userId: string }) {
   const titleOf = useCallback((n: TabNode) => {
     const c = currentPage(n);
     if(previa&&c.kind==="identidade")return identidadesPublicas.find(p=>p.id===c.ref)?.nome??"Personagem";
-    if(previa && ["documento","ficha","criador","npc","monstro","criatura","identidade"].includes(c.kind))return "Visão de jogador";
+    if(previa && ["ficha","criador","npc","criatura","identidade"].includes(c.kind))return "Visão de jogador";
     const fallback = (n.getConfig() as {history?:unknown}).history ? defaultTitle(c) : n.getName();
     if(c.kind==="categoria")return tituloCategoria(c.ref);
     if ((c?.kind === "documento" || c?.kind === "ficha" || c?.kind === "magia") && c.ref) return tituloDe(c.ref) ?? fallback;

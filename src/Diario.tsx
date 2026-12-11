@@ -23,7 +23,7 @@ import { useAuth } from "./AuthContext";
 import { Nota } from "./Anotacoes";
 import { useCampaigns } from "./CampaignsContext";
 import { EditorLazy } from "./EditorLazy";
-import { OPCOES_DE_MES, anoDeShieldmeet, ehFesta, formatarDataHarptos, previaTexto, resumirTexto, type BlocoTexto, type DataHarptos } from "./inicio";
+import { OPCOES_DE_MES, anoDeShieldmeet, ehFesta, formatarDataHarptos, previaTexto, type BlocoTexto, type DataHarptos } from "./inicio";
 import { dataSessao, ordenarDiario, publicado, validarTitulo, type Registro } from "./registros";
 import { useRegistros } from "./RegistrosContext";
 import { avisarRegistros, novaOrigem, publicarExclusao, publicarRegistro, registrarTitulo, useSincronia, useVersaoRegistros } from "./registrosStore";
@@ -78,6 +78,8 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     else if (s.kind === "documento" && lista?.some(r => r.id === s.ref)) abrirSel(s.ref);
     else onOpenContent(s);
   };
+  // o que o jogador não pode ver (uma privada aberta antes de "Ver como jogador") não fica selecionado
+  const selecionado = aberto && (mestre || !lista || lista.some(r => r.id === aberto)) ? aberto : undefined;
   const listaJsx = <>
     {mestre && <div className="diario-filtro" role="group" aria-label="Filtrar por visibilidade">{([["todos", "Todas"], ["rascunhos", "Privadas"], ["publicados", "Compartilhadas"]] as const).map(([v, r]) => <button key={v} type="button" aria-pressed={filtro === v} onClick={() => setFiltro(v)}>{r}</button>)}</div>}
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
@@ -85,12 +87,11 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     {lista && lista.length === 0 && <p className="muted" data-testid="diario-lista-vazia">{mestre ? "Nenhum registro ainda. Crie o primeiro registro de sessão." : "O mestre ainda não publicou registros."}</p>}
     {lista && lista.length > 0 && !vistos?.length && <p className="muted">Nenhum resultado.</p>}
     <ul className="registro-lista">{vistos?.map(r => {
-      const d = formatarDataHarptos(dataSessao(r)), t = semReferencias(previaTexto(r.content, 500, "\n") ?? "");
+      const d = formatarDataHarptos(dataSessao(r)), Privacidade = publicado(r) ? Share2 : Lock, quem = publicado(r) ? "Compartilhada com os jogadores" : "Privada: só o mestre vê";
       const spec = { kind: "documento" as const, ref: r.id, title: r.title };
       return <li key={r.id} className={`registro-linha${aberto === r.id ? " selecionada" : ""}`}><button className="registro-item" aria-current={aberto === r.id ? "true" : undefined} onClick={e => { if (!aoClicar(e, spec)) abrirSel(r.id); }} onAuxClick={e => aoBotaoDoMeio(e, spec)} onContextMenu={e => aoClicarDireito(e, spec)}>
         <strong>{r.title}</strong>
-        <span className="muted">{d ?? "Sem data de sessão"}{mestre && <Visibilidade compartilhada={publicado(r)}/>}</span>
-        {t && <span className="registro-previa">{resumirTexto(t, 80)}</span>}</button>
+        <span className="muted diario-linha-data"><span>{d ?? "Sem data de sessão"}</span>{mestre && <span className="diario-privacidade" role="img" aria-label={quem} title={quem}><Privacidade size={12} aria-hidden="true"/></span>}</span></button>
         {mestre && <MenuDeAcoes rotulo={`Ações de ${r.title}`} acoes={[
           { rotulo: "Editar", icone: Pencil, acao: () => { pedirEdicao(r.id); abrirSel(r.id); } },
           { rotulo: publicado(r) ? "Tornar privado" : "Compartilhar com os jogadores", icone: publicado(r) ? Lock : Share2, acao: () => void mudarPublicacao(r) },
@@ -99,9 +100,9 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     })}</ul>
   </>;
   return <Explorador id="diario" testid="diario" titulo="Diário" busca={busca} onBusca={setBusca} rotuloBusca="Buscar no Diário"
-    aberto={!!aberto} onFechar={() => abrirSel(undefined)} lateral={listaJsx}
+    aberto={!!selecionado} onFechar={() => abrirSel(undefined)} lateral={listaJsx}
     criar={mestre ? <button type="button" className="icon" aria-label="Novo registro" title="Novo registro" onClick={novo} disabled={busy}><Plus size={16} aria-hidden="true"/></button> : undefined}>
-    {aberto ? <RegistroPagina key={aberto} id={aberto} onOpenContent={abrirAqui}/>
+    {selecionado ? <RegistroPagina key={selecionado} id={selecionado} onOpenContent={abrirAqui}/>
       : <div className="content diario"><div className="explorador-vazio"><NotebookPen size={30} aria-hidden="true"/><p>Selecione um registro para começar.</p>
         {mestre && <button type="button" className="btn-secondary" onClick={novo} disabled={busy}>Criar registro</button>}</div></div>}
     {excluindo && <Confirmar titulo="Excluir registro" texto={`Excluir "${excluindo.title}" do Diário?`} acao="Excluir" perigo onFechar={() => setExcluindo(undefined)}
@@ -228,7 +229,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   if (reg.kind === "scene" && reg.ownerId === user?.id) return <Nota id={id} tabId={tabId}/>;
   const lendo = diario && (!mestre || !editando);
   if (!mestre && !diario) return <div className="content"><Aviso t="Registro não encontrado, excluído ou sem permissão para vê-lo."/></div>;
-  const acaoDeVincular = mestre && diario && banco && codex?.vincularDiario ? [{ rotulo: "Vincular documento", icone: Link2, acao: () => setVinculando(true) }] : [];
+  const acaoDeVincular = mestre && diario && banco && codex?.vincularDiario ? [{ rotulo: "Vincular documentos", icone: Link2, acao: () => setVinculando(true) }] : [];
   const vinculos = diario && onOpenContent && <VinculosDoDiario diaryId={reg.id} onOpenContent={onOpenContent} vinculando={vinculando} onVinculando={setVinculando}/>;
   if (lendo) {
     const d = formatarDataHarptos(dataSessao(reg));
@@ -264,7 +265,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
     <form noValidate onSubmit={e => { e.preventDefault(); void salvar(); }}>
       <label className="nota-titulo-campo"><span className="sr-only">Título</span><input ref={el => { if (el && recemCriados.delete(id)) { el.focus(); el.select(); } }} className="nota-titulo" aria-label="Título" value={titulo} maxLength={120} onChange={e => setTitulo(e.target.value)}/></label>
       {diario && <div className="data-entrada" role="group" aria-label="Data da entrada"><CalendarDays size={15} aria-hidden="true"/>
-        <input className="data-dia" placeholder="Dia" inputMode="numeric" maxLength={2} value={ehFesta(mes) ? "" : dia} disabled={ehFesta(mes)} onChange={e => setDia(e.target.value.replace(/\D/g, ""))} aria-label="Dia"/>
+        {!ehFesta(mes) && <input className="data-dia" placeholder="Dia" inputMode="numeric" maxLength={2} value={dia} onChange={e => setDia(e.target.value.replace(/\D/g, ""))} aria-label="Dia"/>}
         <SeletorDeLista rotulo="Mês" vazio="Mês ou festividade" valor={mes} onChange={setMes} icone={<PartyPopper size={13} aria-hidden="true"/>}
           opcoes={OPCOES_DE_MES.map(o => ({ valor: o.valor, rotulo: o.rotulo, destaque: o.festa, desabilitada: o.valor === "shieldmeet" && !!anoCampo.trim() && !anoDeShieldmeet(num(anoCampo)), motivo: "Shieldmeet acontece a cada quatro anos" }))}/>
         <span className="data-ano"><input placeholder="Ano" inputMode="numeric" value={anoCampo} onChange={e => setAno(e.target.value)} aria-label="Ano"/> DR</span></div>}

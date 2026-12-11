@@ -67,15 +67,15 @@
 .diario-edicao .campo-editor > :not(.sr-only, style), .diario-edicao .page-editor > :not(style) { flex: 1; display: flex; flex-direction: column; }
 .diario-edicao .page-editor { flex: 1; display: flex; flex-direction: column; min-height: 180px; }
 .diario-edicao .page-editor :is(.bn-editor, .ProseMirror) { flex: 1; cursor: text; }
-.data-entrada { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-2); font-size: 13px; }
-.data-entrada input, .data-entrada .seletor-lista { height: 32px; margin: 0; padding: 4px 8px; box-sizing: border-box; background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 6px; font: inherit; font-size: 13px; }
+.data-entrada { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-2); font-size: 14px; }
+.data-entrada input, .data-entrada .seletor-lista { height: 32px; margin: 0; padding: 4px 8px; box-sizing: border-box; background: transparent; color: var(--text); border: 1px solid transparent; border-bottom-color: var(--line); border-radius: 6px 6px 0 0; font: inherit; font-size: 14px; }
 .data-entrada input:hover:not(:disabled), .data-entrada .seletor-lista:hover { background: var(--hover); }
 .data-entrada input:focus-visible, .data-entrada .seletor-lista:focus-visible { border-color: var(--accent); outline: none; }
 .data-entrada input:disabled { opacity: .4; }
-.data-entrada .data-dia { width: 52px; }
+.data-entrada .data-dia { width: 56px; }
 .data-entrada .seletor-lista { width: auto; min-width: 150px; }
 .data-ano { display: inline-flex; align-items: center; gap: 2px; }
-.data-ano input { width: 64px; }
+.data-ano input { width: 72px; }
 .diario-sem-texto { max-width: 780px; width: 100%; margin-inline: auto; }
 .diario-sem-texto h1 { margin-bottom: 4px; }
 .content.registro.diario > .diario-topo, .content.registro.diario > .diario-nav, .content.registro.diario > .vinculos-diario { max-width: 820px; width: 100%; margin-inline: auto; box-sizing: border-box; }
@@ -86,4 +86,23 @@
   .diario-edicao .diario-acoes .estado-salvamento { flex-basis: auto; width: 10.5em; font-size: 11px; }
   .diario-edicao .diario-topo { flex-wrap: nowrap; }
   .diario-edicao .diario-visibilidade { font-size: 0; gap: 0; }
+}
+
+/* explorador: título, data e privacidade, sempre com a mesma altura */
+.diario-linha-data { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.diario-linha-data > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diario-privacidade { display: inline-flex; flex: none; }
+[data-testid="diario"] .registro-item { gap: 2px; }
+[data-testid="diario"] .registro-item > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-testid="diario"] .registro-linha > .menu-acoes { top: 50%; transform: translateY(-50%); }
+/* cabeçalho igual na leitura e na edição */
+.content.registro.diario > .diario-topo, .diario-edicao > .diario-topo { max-width: 820px; min-height: 36px; align-items: center; }
+.diario-topo .menu-acoes-gatilho { width: 36px; height: 36px; }
+.diario-topo button.btn-primary, .diario-topo button.btn-secondary { height: 36px; box-sizing: border-box; margin: 0; }
+.diario-topo .badge { margin: 0; }
+.content.registro.diario > .diario-folha { margin-top: 12px; }
+.diario-edicao .page-editor .bn-block-content { padding-block: 1px; }
+@media (max-width:700px) {
+  .diario-topo .menu-acoes-gatilho { width: 40px; height: 40px; }
+  .diario-topo button.btn-primary, .diario-topo button.btn-secondary { height: 40px; }
 }

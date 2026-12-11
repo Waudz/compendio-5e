@@ -3,7 +3,7 @@ import { FalhaDePagina } from "./FalhaDePagina";
 import {ListaCampanha} from "./compendio/ListaCampanha";
 import { RegistroCompendioPagina, IdentidadePagina, RegraPagina } from "./compendio/Paginas";
 import { CategoriaCompendio, MonstroPagina, NpcFichaPagina, PaginaRegras, PaginaPesquisa } from "./Compendio";
-import { BookOpen } from "lucide-react";
+import {Eye,  BookOpen } from "lucide-react";
 import { AccountPanel, AboutPanel } from "./AccountPanel";
 import type { NavMode } from "./navigation";
 import { CampaignsPanel } from "./CampaignPanels";
@@ -30,8 +30,8 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
 }) {
   const {ativa} = useModoJogador();
   // A prévia representa um jogador genérico, sem ficha própria nem notas pessoais.
-  if (ativa && !['registro','identidade','categoria','regra','item','magia','campanha'].includes(kind) && !(kind === 'secao' && ['compendio','personagens','campanhas','regras','pesquisa'].includes(id)))
-    return <div className="content"><h1>Visão de jogador</h1><p>Esta área é pessoal ou administrativa. Volte à visão de mestre pelo Menu para acessá-la.</p></div>;
+  if (ativa && !['registro','identidade','categoria','regra','item','magia','monstro','campanha','documento'].includes(kind) && !(kind === 'secao' && ['compendio','personagens','campanhas','regras','pesquisa','diario'].includes(id)))
+    return <div className="content"><h1>Visão de jogador</h1><p>Esta área é pessoal ou administrativa. Volte ao modo mestre para acessá-la.</p></div>;
   if (ativa && ((kind === 'secao' && id === 'personagens') || kind === 'campanha')) return <ListaCampanha category="personagens" onBack={()=>{}} onOpenContent={onOpenContent}/>;
   if (kind === "categoria") return <CategoriaCompendio id={id} onOpenContent={onOpenContent}/>;
   if (kind === "nova") return <NovaAba onOpen={onOpenContent}/>;
@@ -69,8 +69,8 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
 }
 
 export function Panel(props: Parameters<typeof ConteudoPanel>[0]) {
-  const {ativa}=useModoJogador();
-  return <>{ativa && <p className="previa-global-indicador" role="status">Visão de jogador · somente leitura</p>}<FalhaDePagina key={props.kind + ":" + (props.entity ?? "")}><ConteudoPanel {...props}/></FalhaDePagina></>;
+  const {ativa,alternar}=useModoJogador();
+  return <>{ativa && <p className="previa-global-indicador" role="status"><Eye size={14} aria-hidden="true"/> <span>Visão de jogador · somente leitura</span> <button type="button" className="btn-secondary" onClick={alternar}>Voltar ao modo mestre</button></p>}<FalhaDePagina key={props.kind + ":" + (props.entity ?? "")}><ConteudoPanel {...props}/></FalhaDePagina></>;
 }
 
 function NovaAba({onOpen}:{onOpen:(s:TabSpec)=>void}) {

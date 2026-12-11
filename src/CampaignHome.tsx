@@ -22,7 +22,7 @@ import { useCampaigns } from "./CampaignsContext";
 import { lembrado, lembrar, type Memoria } from "./memoria";
 import { Esqueleto } from "./ui/Esqueleto";
 import { MAX_DESCRIPTION, MAX_NAME, validateCampaign, type Res } from "./campaigns";
-import { formatarDataHarptos, maisRecenteVisivel, primeiroParagrafo, resumirTexto, type Aventureiro, type EntradaDiario, type FonteAventureiros, type FonteDiario } from "./inicio";
+import { formatarDataHarptos, maisRecenteCompartilhada, primeiroParagrafo, resumirTexto, type Aventureiro, type EntradaDiario, type FonteAventureiros, type FonteDiario } from "./inicio";
 import type { NavMode } from "./navigation";
 import { useUnsavedGuard } from "./unsaved";
 import type { TabSpec } from "./workspace";
@@ -97,12 +97,12 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, onOpe
   else if (st.s === "carregando") corpo = <Esqueleto forma="linhas" texto="Carregando o Diário…" onTentar={st.recarregar}/>;
   else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
   else {
-    const e: EntradaDiario | null = st.data ? maisRecenteVisivel([st.data], papel) : null;   // defesa: jogador nunca vê não publicada
-    if (!e) corpo = <p className="muted" data-testid="diario-vazio">Nenhum registro no Diário ainda.</p>;
+    const e: EntradaDiario | null = st.data ? maisRecenteCompartilhada([st.data]) : null;   // defesa: privada nunca aparece aqui
+    if (!e) corpo = <p className="muted" data-testid="diario-vazio">Nenhuma entrada compartilhada ainda.</p>;
     else {
       const data = formatarDataHarptos(e.dataSessao), texto = primeiroParagrafo(e.conteudo);
       corpo = <article className="home-diario-entry">
-        <h3>{e.titulo}</h3>{data && <time className="muted">{data}</time>}{isMaster && !e.publicada && <span className="badge" title="Só você vê este registro">Rascunho</span>}
+        <h3>{e.titulo}</h3>{data && <time className="muted">{data}</time>}
         {texto && <p>{resumirTexto(texto)}</p>}
         <button className="btn-link" onClick={() => onOpenContent({ kind: "documento", ref: e.id, title: e.titulo })} onContextMenu={ev => aoClicarDireito(ev, { kind: "documento", ref: e.id, title: e.titulo })}>Ver registro completo</button></article>;
     }

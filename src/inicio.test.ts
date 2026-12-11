@@ -1,6 +1,6 @@
 // Funções puras do Início: data de Harptos, primeiro parágrafo, resumo e visibilidade por papel.
 import { describe, expect, it } from "vitest";
-import { OPCOES_DE_MES, formatarDataHarptos, ordemDaData, maisRecenteVisivel, previaTexto, primeiroParagrafo, resumirTexto, type EntradaDiario } from "./inicio";
+import { OPCOES_DE_MES, formatarDataHarptos, ordemDaData, maisRecenteCompartilhada, previaTexto, primeiroParagrafo, resumirTexto, type EntradaDiario } from "./inicio";
 
 const txt = (text: string) => ({ type: "text", text, styles: {} });
 const par = (t: string) => ({ type: "paragraph", content: [txt(t)] });
@@ -46,12 +46,11 @@ describe("resumirTexto", () => {
   });
 });
 
-describe("maisRecenteVisivel", () => {
+describe("maisRecenteCompartilhada", () => {
   const e = (id: string, publicada: boolean, atualizadaEm: string): EntradaDiario => ({ id, titulo: id, publicada, atualizadaEm, conteudo: [] });
   const lista = [e("a", true, "2026-01-01"), e("b", false, "2026-03-01"), e("c", true, "2026-02-01")];
-  it("mestre vê a mais recente, mesmo não publicada", () => expect(maisRecenteVisivel(lista, "mestre")?.id).toBe("b"));
-  it("jogador só vê publicadas", () => expect(maisRecenteVisivel(lista, "jogador")?.id).toBe("c"));
-  it("sem entradas acessíveis => null", () => { expect(maisRecenteVisivel([e("x", false, "2026-01-01")], "jogador")).toBeNull(); expect(maisRecenteVisivel([], "mestre")).toBeNull(); });
+  it("só entram as compartilhadas", () => expect(maisRecenteCompartilhada(lista)?.id).toBe("c"));
+  it("sem entradas acessíveis => null", () => { expect(maisRecenteCompartilhada([e("x", false, "2026-01-01")])).toBeNull(); expect(maisRecenteCompartilhada([])).toBeNull(); });
 });
 
 describe("previaTexto (cartões e listas)", () => {
