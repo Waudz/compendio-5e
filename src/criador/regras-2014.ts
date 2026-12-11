@@ -964,7 +964,9 @@ function recursosDaClasse(d: CharacterDraft): Grant[] {
     raceGrants.push({ type: 'resource', resource: recurso, uses: Math.max(1, modifier(effectiveAbilities2014(d).wis)), source: c.id });
   // reservas próprias de subclasse (dados de superioridade, presságio...)
   for (const f of features) for (const e of f.effects) if (e.type === 'pool') {
-    const uses = (e as unknown as { steps: [number, number][] }).steps.filter(([n]) => d.level >= n).at(-1)?.[1];
+    let uses = (e as unknown as { steps: [number, number][] }).steps.filter(([n]) => d.level >= n).at(-1)?.[1];
+    // Proteção Arcana: PV da barreira = 2 × nível de mago + modificador de Inteligência (mínimo 1)
+    if (uses && e.id === 'arcane-ward') uses = Math.max(1, 2 * d.level + modifier(effectiveAbilities2014(d).int));
     if (uses) raceGrants.push({ type: 'resource', resource: e.id!, uses, source: c.id });
   }
   const specific = c.data.levels[d.level - 1].classSpecific ?? {};
@@ -1147,6 +1149,9 @@ export function sheet2014(d: CharacterDraft): CharacterSheet {
     throw Error('Origem desconhecida.');
   const sheet = createCharacterSheet(prepared, catalog2014(d));
   sheet.draft = d;
+  // Proteção Arcana só existe depois de criada (ao conjurar abjuração); sem ela, a barreira vale 0 PV
+  const barreira = sheet.resources['arcane-ward'];
+  if (barreira && barreira.maximum !== null && (d.play as Record<string, unknown> | undefined)?.protecao !== true) { barreira.spent = barreira.maximum; barreira.remaining = 0; }
   if (d.hpRolls)
     for (let level = 2; level <= d.level; level++)
       if (
@@ -1688,12 +1693,18 @@ export function equipmentRequirement2014(
   return false;
 }
 
+/** Magias que uma característica acrescenta ao grimório (Servos Mortos-vivos, Metamorfo), sem custo e sem ocupar escolha. */
+export function magiasDoGrimorio2014(d: CharacterDraft): string[] {
+  const ids: string[] = [];
+  for (const f of features2014(d)) for (const e of f.effects) if ((e.type as string) === 'grantSpellbook' && (e.minLevel ?? 1) <= d.level && e.spell) ids.push(shortId(e.spell));
+  return ids;
+}
 export function knownSpellIds2014(d: CharacterDraft) {
-  return d.decisions
+  return [...magiasDoGrimorio2014(d), ...d.decisions
     .filter(
       (c) => semPrefixo(c.id) === 'spells-known' || semPrefixo(c.id).startsWith('spellbook-level-'),
     )
-    .flatMap((c) => c.optionIds);
+    .flatMap((c) => c.optionIds)];
 }
 
 /** Pacote de equipamento em uso: o da própria origem; na personalizada, o escolhido (sem escolha, o do Acólito). */
@@ -1928,6 +1939,11 @@ export function resourceLabel2014(id: string) {
     'entropic-ward': 'Proteção Entrópica',
     'illusory-self': 'Duplo Ilusório',
     portent: 'Presságio',
+    'arcane-ward': 'Proteção Arcana (PV da barreira)',
+    'benign-transposition': 'Transposição Benigna',
+    'third-eye': 'O Terceiro Olho',
+    shapechanger: 'Metamorfo',
+    'master-transmuter': 'Mestre Transmutador',
   };
   return (
     labels[id] ??

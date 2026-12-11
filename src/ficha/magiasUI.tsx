@@ -46,7 +46,10 @@ export function EspacosDeMagia({ espacos, rotulo = "Espaços de magia", ...p }: 
 export function LinhaMagia({ item, favorito, onAbrir, onRemover, ...p }: Base & { item: MagiaDaFicha; favorito: ReactNode; onAbrir: () => void; onRemover?: () => void }) {
   const { draft, sheet, stats, estado, onChange } = p, { magia, fonte, origem } = item, d = dadosDaMagia(magia), acao = acaoDaMagia(d.tempo);
   const ataqueTemp = somaTemporaria(estado, "attacks");
-  const cd = item.cdFixa ?? fonte?.cd, ataque = item.ataqueFixo ?? fonte?.ataque, dano = danoNoNivel(item, d.dano, draft.level);
+  const cd = item.cdFixa ?? fonte?.cd, ataque = item.ataqueFixo ?? fonte?.ataque, dano0 = danoNoNivel(item, d.dano, draft.level);
+  // Evocação Potencializada: +Int em uma rolagem de dano de magia de evocação de mago
+  const potencializada = !!dano0 && sheet.features.some(f => f.endsWith("/empowered-evocation")) && item.magia.classes.includes("wizard") && item.magia.details.startsWith("Evocação") && item.magia.level > 0 ? Math.floor((sheet.abilities.int - 10) / 2) : 0;
+  const dano = potencializada && dano0 ? dano0.replace(/(\d+d\d+)(\s*\+\s*\d+)?/, (_, d: string, k?: string) => `${d} + ${potencializada + (k ? Number(k.replace(/[^\d]/g, "")) : 0)}`).replace(" de dano", " de dano (Evocação Potencializada em uma rolagem)") : dano0;
   const formas = formasDeConjurar(draft, sheet, item), livres = formas.filter(f => f.disponivel);
   const [escolhida, setForma] = useState("");
   const forma = livres.find(f => f.id === escolhida) ?? livres[0];

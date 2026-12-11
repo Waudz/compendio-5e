@@ -19,7 +19,7 @@ const ATRIBUTO_DA_PERICIA: Record<string, (typeof ABILITY_ORDER)[number]> = {
   medicine: "wis", nature: "int", perception: "wis", performance: "cha", persuasion: "cha", religion: "int", "sleight-of-hand": "dex", stealth: "dex", survival: "wis",
 };
 const sigla = (a: (typeof ABILITY_ORDER)[number]) => rotuloAtributo(a).slice(0, 3).toLocaleUpperCase("pt-BR");
-const PLURAL = { resistencia: "Resistências", imunidade: "Imunidades", vulnerabilidade: "Vulnerabilidades" } as const;
+const PLURAL = { resistencia: "Resistências", imunidade: "Imunidades", vulnerabilidade: "Vulnerabilidades", vantagem: "Vantagens" } as const;
 
 export function AbaFicha({ draft, sheet, stats, estado, onChange, vital }: PropsAba) {
   const profs = proficiency2014(draft).filter(p => !p.startsWith("save:"));

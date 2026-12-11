@@ -238,6 +238,6 @@ function Descansos({ draft, maximo, onChange, vital }: { draft: CharacterDraft; 
   </div>;
 }
 
-const PLURAL_DEFESA = { resistencia: "Resistências", imunidade: "Imunidades", vulnerabilidade: "Vulnerabilidades" } as const;
+const PLURAL_DEFESA = { resistencia: "Resistências", imunidade: "Imunidades", vulnerabilidade: "Vulnerabilidades", vantagem: "Vantagens" } as const;
 const ICONES_DE_DANO: [RegExp, LucideIcon][] = [[/fogo/i, Flame], [/frio/i, Snowflake], [/el[ée]tric|rel[âa]mpago/i, Zap], [/[áa]cido/i, Droplet], [/veneno/i, Skull]];
 const iconeDeDano = (texto: string): LucideIcon => ICONES_DE_DANO.find(([re]) => re.test(texto))?.[1] ?? Shield;

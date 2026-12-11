@@ -11,8 +11,8 @@ import type { ChaveMoeda } from "../moedas/moedas";
 
 export type AlvoMod = "ac" | "initiative" | "speed" | "passivePerception" | "saves" | "attacks";
 export const ROTULO_ALVO: Record<AlvoMod, string> = { ac: "CA", initiative: "Iniciativa", speed: "Deslocamento (m)", passivePerception: "Percepção passiva", saves: "Testes de resistência", attacks: "Ataques" };
-export type TipoDefesa = "resistencia" | "imunidade" | "vulnerabilidade";
-export const ROTULO_DEFESA: Record<TipoDefesa, string> = { resistencia: "Resistência", imunidade: "Imunidade", vulnerabilidade: "Vulnerabilidade" };
+export type TipoDefesa = "resistencia" | "imunidade" | "vulnerabilidade" | "vantagem";
+export const ROTULO_DEFESA: Record<TipoDefesa, string> = { resistencia: "Resistência", imunidade: "Imunidade", vulnerabilidade: "Vulnerabilidade", vantagem: "Vantagem" };
 export type ModTemporario = { id: string; nome: string; alvo: AlvoMod; valor: number };
 export type Defesa = { id: string; tipo: TipoDefesa; texto: string };
 export type AtaquePersonalizado = { id: string; nome: string; bonus: string; dano: string; notas?: string };
@@ -38,6 +38,10 @@ export type EstadoJogo = {
   /** Arma Sagrada (Juramento de Devoção) ativa. */ armaSagrada: boolean; armaSagradaItem?: string;
   recursos: RecursoPersonalizado[];
   /** Níveis de exaustão (0 a 6, regras 2014). */ exaustao: number;
+  /** Presságio (Escola de Adivinhação): os d20 rolados no descanso longo e ainda não usados. */ presagio: number[];
+  /** Proteção Arcana (Abjuração) já criada desde o último descanso longo. */ protecao: boolean;
+  /** Colheita Sinistra já usada neste turno (limpa em "Novo turno" e nos descansos). */ colheita: boolean;
+  /** Sobrecarga (Evocação): vezes em que foi usada desde o último descanso longo. */ sobrecarga: number;
   /** Magia mantida com concentração (só uma por vez); vazio se nenhuma. */ concentracao: string;
   /** Selo "Novo" do inventário: exemplares adicionados pela própria ficha e ainda não consultados; */ novos: string[];
   /** e os recebimentos do histórico (`em|item`) já vistos. Consultar o item tira o selo para o jogador e para o mestre. */ vistos: string[];
@@ -65,6 +69,8 @@ export function lerEstadoJogo(draft: { play?: unknown }): EstadoJogo {
     concedidos: lista(p.concedidos, MAX_CONCEDIDOS, lerConcedido),
     recursos: lista(p.recursos, MAX_RECURSOS, x => { const maximo = inteiro(x.maximo, 0, 99); return texto(x.id, 60) && texto(x.nome, 60).trim() && maximo > 0 ? { id: texto(x.id, 60), nome: texto(x.nome, 60), maximo, usados: Math.min(maximo, inteiro(x.usados, 0, 99)), recarga: x.recarga === "curto" || x.recarga === "nenhuma" ? x.recarga : "longo" } : null; }),
     exaustao: inteiro(p.exaustao, 0, 6),
+    presagio: Array.isArray(p.presagio) ? p.presagio.filter((x): x is number => typeof x === "number" && x >= 1 && x <= 20).map(Math.trunc).slice(0, 3) : [],
+    sobrecarga: inteiro(p.sobrecarga, 0, 99), protecao: p.protecao === true, colheita: p.colheita === true,
     novos: textos(p.novos, 200), vistos: textos(p.vistos, 100),
     furia: p.furia === true, armaSagrada: p.armaSagrada === true, ...(p.armaSagrada === true && texto(p.armaSagradaItem, 120) ? { armaSagradaItem: texto(p.armaSagradaItem, 120) } : {}), concentracao: texto(p.concentracao, 80),
     favoritos: Array.isArray(p.favoritos) ? [...new Set(p.favoritos.filter((x): x is string => typeof x === "string" && !!x && x.length <= 120))].slice(0, MAX_FAVORITOS) : [],
@@ -126,7 +132,7 @@ export const deslocamentoComExaustao = (base: number, nivel: number) => (nivel >
 
 // ---------------------------------------------------------------- recursos e descansos
 export type Recarga = "curto" | "longo";
-const CURTOS = new Set(["second-wind", "actionSurges", "kiPoints", "channelDivinityCharges", "channel-divinity", "wild-shape", "stroke-of-luck", "breath-weapon", "superiority-dice", "fey-presence", "misty-escape", "dark-delirium", "entropic-ward", "illusory-self"]);
+const CURTOS = new Set(["second-wind", "actionSurges", "kiPoints", "channelDivinityCharges", "channel-divinity", "wild-shape", "stroke-of-luck", "breath-weapon", "superiority-dice", "fey-presence", "misty-escape", "dark-delirium", "entropic-ward", "illusory-self", "third-eye", "shapechanger"]);
 /** Quando o recurso volta. Espaços do Bruxo (Pacto) voltam no descanso curto; Inspiração de Bardo também, a partir do nível 5. */
 export function recargaDe(id: string, classe: string, nivel: number): Recarga {
   if (id.startsWith("spell-slot-")) return classe === "warlock" || id.startsWith("spell-slot-pacto-") ? "curto" : "longo";
@@ -151,7 +157,7 @@ const voltaNoDescanso = (draft: CharacterDraft, chave: string, longo: boolean) =
 };
 export function descansoCurto(draft: CharacterDraft): CharacterDraft {
   const voltam = Object.keys(draft.spentResources).filter(id => id.startsWith(PREFIXO_DE_CARGAS) ? voltaNoDescanso(draft, id, false) : id !== "hit-dice" && recargaDoPersonagem(id, draft) === "curto");
-  return registrarMovimento(comEstado({ ...draft, spentResources: semGasto(draft.spentResources, voltam) }, { furia: false, armaSagrada: false, recursos: lerEstadoJogo(draft).recursos.map(r => (r.recarga === "curto" ? { ...r, usados: 0 } : r)) }), "Descanso curto");
+  return registrarMovimento(comEstado({ ...draft, spentResources: semGasto(draft.spentResources, voltam) }, { furia: false, armaSagrada: false, colheita: false, recursos: lerEstadoJogo(draft).recursos.map(r => (r.recarga === "curto" ? { ...r, usados: 0 } : r)) }), "Descanso curto");
 }
 /** O que um descanso devolveu: compara os usos gastos antes e depois. `rotulo` dá o nome legível do recurso. */
 export function resumoDeDescanso(antes: CharacterDraft, depois: CharacterDraft, rotulo: (id: string) => string): string[] {
@@ -173,7 +179,7 @@ export function descansoLongo(draft: CharacterDraft, maximo: number): { ok: true
   const usados = draft.spentResources["hit-dice"] ?? 0, restam = Math.max(0, usados - Math.max(1, Math.floor(draft.level / 2)));
   const gasto: Record<string, number> = { ...(restam ? { "hit-dice": restam } : {}),
     ...Object.fromEntries(Object.entries(draft.spentResources).filter(([id]) => id.startsWith(PREFIXO_DE_CARGAS) && !voltaNoDescanso(draft, id, true))) };
-  return { ok: true, draft: registrarMovimento(comEstado({ ...draft, currentHp: maximo, temporaryHp: 0, spentResources: gasto }, { morte: { sucessos: 0, falhas: 0 }, furia: false, armaSagrada: false, concentracao: "", exaustao: Math.max(0, lerEstadoJogo(draft).exaustao - 1), recursos: lerEstadoJogo(draft).recursos.map(r => (r.recarga === "nenhuma" ? r : { ...r, usados: 0 })) }), "Descanso longo") };
+  return { ok: true, draft: registrarMovimento(comEstado({ ...draft, currentHp: maximo, temporaryHp: 0, spentResources: gasto }, { morte: { sucessos: 0, falhas: 0 }, furia: false, armaSagrada: false, concentracao: "", presagio: [], sobrecarga: 0, protecao: false, colheita: false, exaustao: Math.max(0, lerEstadoJogo(draft).exaustao - 1), recursos: lerEstadoJogo(draft).recursos.map(r => (r.recarga === "nenhuma" ? r : { ...r, usados: 0 })) }), "Descanso longo") };
 }
 /** Usa (+1) ou devolve (-1) um uso, dentro dos limites calculados pela ficha. */
 export function usarRecurso(draft: CharacterDraft, sheet: CharacterSheet, id: string, delta: 1 | -1): CharacterDraft {
@@ -195,6 +201,10 @@ export function defesasDerivadas(draft: CharacterDraft, tracos: readonly { index
   if (tem("fey-ancestry")) add("imunidade", "sono mágico");
   if (nivelNaClasse(draft, "monk") >= 10) { add("imunidade", "veneno"); add("imunidade", "doenças"); }
   if (nivelNaClasse(draft, "paladin") >= 3) add("imunidade", "doenças");
+  const opcoes = draft.decisions.flatMap(c => c.optionIds);
+  if (nivelNaClasse(draft, "wizard") >= 10 && opcoes.some(o => o.endsWith("necromancy"))) add("resistencia", "necrótico (Habituado à Morte)");
+  if (nivelNaClasse(draft, "wizard") >= 14 && opcoes.some(o => o.endsWith("abjuration"))) { add("resistencia", "dano de magias (Resistência a Magia)"); add("vantagem", "salvaguardas contra magias (Resistência a Magia)"); }
+  for (const o of opcoes) { const m = /transmuters-stone-(acid|cold|fire|lightning|thunder)$/.exec(o); if (m && nivelNaClasse(draft, "wizard") >= 6) add("resistencia", ({ acid: "ácido", cold: "frio", fire: "fogo", lightning: "elétrico", thunder: "trovejante" })[m[1]] + " (Pedra do Transmutador)"); }
   if (lerEstadoJogo(draft).furia) for (const t of ["contundente", "cortante", "perfurante"]) add("resistencia", `${t} (Fúria)`);
   return r;
 }

@@ -84,10 +84,21 @@ const DISCIPLINAS_17: Opcao[] = [...DISCIPLINAS_11,
   ["discipline-river-of-hungry-flame", "Rio de Chama Voraz", "Gaste 5 chi para conjurar Muralha de Fogo."],
   ["discipline-wave-of-rolling-earth", "Onda de Terra Rolante", "Gaste 6 chi para conjurar Muralha de Pedra."]];
 
-const escola = (id: string, nome: string, descricao: string, sabio: string, habilidades: Habilidade[]): SubclasseExtra => ({
+const escola = (id: string, nome: string, descricao: string, instruida: string, escolaDe: string, habilidades: Habilidade[], opcoes?: Opcao[]): SubclasseExtra => ({
   id, classe: "wizard", nome, descricao,
-  habilidades: [[id + "-savant", 2, "Sábio de " + sabio, `Copiar magias de ${sabio.toLowerCase()} para o grimório custa metade do tempo e do ouro.`], ...habilidades],
+  habilidades: [[id + "-savant", 2, instruida, `O ouro e o tempo para copiar uma magia de ${escolaDe} para o seu grimório caem pela metade.`], ...habilidades],
+  ...(opcoes ? { opcoes } : {}),
 });
+const PEDRA: Opcao[] = [
+  ["transmuters-stone-darkvision", "Pedra: visão no escuro", "Quem carrega a pedra tem visão no escuro de 18 m."],
+  ["transmuters-stone-speed", "Pedra: deslocamento", "Quem carrega a pedra ganha +3 m de deslocamento caminhando."],
+  ["transmuters-stone-constitution", "Pedra: salvaguarda de Constituição", "Quem carrega a pedra tem proficiência em salvaguardas de Constituição.", [proficiencia("save", "con")]],
+  ["transmuters-stone-acid", "Pedra: resistência a ácido", "Quem carrega a pedra tem resistência a dano ácido."],
+  ["transmuters-stone-cold", "Pedra: resistência a frio", "Quem carrega a pedra tem resistência a dano de frio."],
+  ["transmuters-stone-fire", "Pedra: resistência a fogo", "Quem carrega a pedra tem resistência a dano de fogo."],
+  ["transmuters-stone-lightning", "Pedra: resistência a elétrico", "Quem carrega a pedra tem resistência a dano elétrico."],
+  ["transmuters-stone-thunder", "Pedra: resistência a trovejante", "Quem carrega a pedra tem resistência a dano trovejante."],
+];
 
 export const SUBCLASSES_EXTRA: SubclasseExtra[] = [
   { id: "totem-warrior", classe: "barbarian", nome: "Guerreiro Totêmico", descricao: "Um bárbaro guiado por um espírito animal, escolhendo urso, águia ou lobo.",
@@ -211,48 +222,48 @@ export const SUBCLASSES_EXTRA: SubclasseExtra[] = [
       ["thought-shield", 10, "Escudo de Pensamentos", "Seus pensamentos não podem ser lidos; resistência a dano psíquico, devolvido a quem o causar."],
       ["create-thrall", 14, "Criar Servo", "Toque um humanoide incapacitado para enfeitiçá-lo até que o efeito seja removido."],
     ], expandidas: ["dissonant-whispers", "hideous-laughter", "detect-thoughts", "phantasmal-force", "clairvoyance", "sending", "dominate-beast", "black-tentacles", "dominate-person", "telekinesis"] },
-  escola("abjuration", "Escola de Abjuração", "Um mago que domina magias de proteção.", "Abjuração", [
-    ["arcane-ward", 2, "Proteção Arcana", "Ao conjurar abjuração de 1º círculo ou maior, cria uma barreira com PV iguais a 2 vezes o nível de mago mais Inteligência, recarregada por novas abjurações."],
-    ["projected-ward", 6, "Proteção Projetada", "Reação: sua barreira absorve o dano de um aliado a até 9 m."],
-    ["improved-abjuration", 10, "Abjuração Aprimorada", "Soma a proficiência aos testes de atributo de magias de abjuração."],
-    ["spell-resistance", 14, "Resistência a Magia", "Vantagem em salvaguardas contra magias e resistência ao dano delas."],
+  escola("abjuration", "Escola de Abjuração", "Um mago que domina magias de proteção.", "Abjuração Instruída", "abjuração", [
+    ["arcane-ward", 2, "Proteção Arcana", "Ao conjurar uma magia de abjuração de 1º círculo ou maior, você cria uma barreira mágica sobre si, que dura até o próximo descanso longo. Os PV máximos dela são 2 × seu nível de mago + seu modificador de Inteligência. Quando você sofre dano, a barreira o absorve primeiro; o que passar do que resta nela vale para você. Enquanto ela existir, conjurar uma abjuração de 1º círculo ou maior a recupera em PV iguais a 2 × o círculo do espaço gasto. Depois de criada, ela só pode ser criada de novo depois de um descanso longo. Use «Criar barreira» ao conjurar a primeira abjuração; o contador mostra os PV que restam nela.", [usos("arcane-ward", [2, 1])]],
+    ["projected-ward", 6, "Proteção Projetada", "Quando uma criatura que você veja a até 9 m sofre dano, use a reação para que a sua Proteção Arcana absorva esse dano. Se o dano reduzir a barreira a 0 PV, o que sobrar passa à criatura."],
+    ["improved-abjuration", 10, "Abjuração Aprimorada", "Ao conjurar uma magia de abjuração que exija um teste de atributo como parte da conjuração (como Contramágica e Dissipar Magia), você soma o seu bônus de proficiência a esse teste."],
+    ["spell-resistance", 14, "Resistência a Magia", "Você tem vantagem em salvaguardas contra magias e resistência a dano causado por magias. As duas defesas aparecem em Resistências e sentidos."],
   ]),
-  escola("conjuration", "Escola de Conjuração", "Um mago que invoca objetos e criaturas e se teleporta.", "Conjuração", [
-    ["minor-conjuration", 2, "Conjuração Menor", "Com uma ação, cria um pequeno objeto não mágico por até 1 hora."],
-    ["benign-transposition", 6, "Transposição Benigna", "Com uma ação, teleporte-se até 9 m ou troque de lugar com um aliado voluntário."],
-    ["focused-conjuration", 10, "Conjuração Focada", "O dano não quebra sua concentração em magias de conjuração."],
-    ["durable-summons", 14, "Invocações Duráveis", "Criaturas que você conjura ganham 30 PV temporários."],
+  escola("conjuration", "Escola de Conjuração", "Um mago que invoca objetos e criaturas e se teleporta.", "Conjuração Instruída", "conjuração", [
+    ["minor-conjuration", 2, "Conjuração Menor", "Com uma ação, crie um objeto inanimado e não mágico em um espaço desocupado que você veja a até 3 m. Ele tem no máximo 90 cm de lado e 5 kg, tem a forma de algo que você já viu e emite luz fraca em 1,5 m. Some depois de 1 hora, quando você usar esta característica de novo ou se sofrer qualquer dano."],
+    ["benign-transposition", 6, "Transposição Benigna", "Com uma ação, teleporte-se até 9 m para um espaço desocupado que você veja, ou troque de lugar com uma criatura Pequena ou Média voluntária a até 9 m. Depois de usar, só pode usar de novo após um descanso longo ou ao conjurar uma magia de conjuração de 1º círculo ou maior (nesse caso, recupere o uso no contador).", [usos("benign-transposition", [6, 1])]],
+    ["focused-conjuration", 10, "Conjuração Focada", "Enquanto você se concentra em uma magia de conjuração, o dano que você sofre não quebra a sua concentração."],
+    ["durable-summons", 14, "Invocações Duráveis", "Toda criatura que você invocar ou criar com uma magia de conjuração de 1º círculo ou maior recebe 30 PV temporários."],
   ]),
-  escola("divination", "Escola de Adivinhação", "Um mago que antevê o futuro e interfere nas rolagens.", "Adivinhação", [
-    ["portent", 2, "Presságio", "Após um descanso longo, role d20 e guarde: 2 resultados (3 no 14º) para substituir jogadas que você veja.", [usos("portent", [2, 2], [14, 3])]],
-    ["expert-divination", 6, "Adivinhação Especialista", "Ao conjurar adivinhação de 2º círculo ou maior, recupera um espaço de círculo menor, até o 5º."],
-    ["third-eye", 10, "O Terceiro Olho", "Com uma ação, ganhe visão no escuro, visão etérea, leitura de idiomas ou ver invisibilidade até descansar."],
-    ["greater-portent", 14, "Presságio Maior", "O Presságio passa a guardar três resultados."],
+  escola("divination", "Escola de Adivinhação", "Um mago que antevê o futuro e interfere nas rolagens.", "Adivinhação Instruída", "adivinhação", [
+    ["portent", 2, "Presságio", "Ao terminar um descanso longo, role 2d20 (no botão, ou registre os resultados dos seus dados físicos) e anote os resultados (veja Presságio Maior, no 14º nível). Antes de uma jogada de ataque, teste de atributo ou salvaguarda feita por você ou por uma criatura que você veja, você pode trocar o resultado dela por um desses dados, uma vez por turno. Você decide antes de a jogada ser feita. Cada dado só pode ser usado uma vez, e os que sobrarem se perdem no próximo descanso longo. Use os botões de rolar ou registrar e, depois, um dado por vez.", [usos("portent", [2, 2], [14, 3])]],
+    ["expert-divination", 6, "Adivinhação Especialista", "Ao conjurar uma magia de adivinhação de 2º círculo ou maior usando um espaço de magia, você recupera um espaço já gasto de círculo menor que o do espaço usado. O espaço recuperado pode ser de no máximo 5º círculo."],
+    ["third-eye", 10, "O Terceiro Olho", "Com uma ação, escolha um benefício que dura até você terminar um descanso curto ou longo: visão no escuro a 18 m; visão etérea a 18 m; capacidade de ler qualquer idioma escrito; ou enxergar criaturas e objetos invisíveis a até 3 m, na sua linha de visão. Depois de usar, só pode usar de novo após um descanso curto ou longo.", [usos("third-eye", [10, 1])]],
+    ["greater-portent", 14, "Presságio Maior", "Você passa a rolar 3d20, em vez de 2d20, para o Presságio."],
   ]),
-  escola("enchantment", "Escola de Encantamento", "Um mago que domina e confunde mentes.", "Encantamento", [
-    ["hypnotic-gaze", 2, "Olhar Hipnótico", "Com uma ação, prenda uma criatura a até 1,5 m: salvaguarda de Sabedoria ou fica enfeitiçada e incapacitada."],
-    ["instinctive-charm", 6, "Encanto Instintivo", "Reação: desvie o ataque para outra criatura (Sabedoria)."],
-    ["split-enchantment", 10, "Encantamento Dividido", "Um encantamento de um só alvo pode ter dois."],
-    ["alter-memories", 14, "Alterar Memórias", "O alvo enfeitiçado pode não perceber o efeito e esquecer parte do que viveu."],
+  escola("enchantment", "Escola de Encantamento", "Um mago que domina e confunde mentes.", "Encantamento Instruído", "encantamento", [
+    ["hypnotic-gaze", 2, "Olhar Hipnótico", "Com uma ação, escolha uma criatura que veja ou ouça você a até 1,5 m. Ela faz uma salvaguarda de Sabedoria contra a CD das suas magias; se falhar, fica enfeitiçada por você até o fim do seu próximo turno, com deslocamento 0 e incapacitada, de olhar vidrado. Nos turnos seguintes, você pode usar a ação para manter o efeito por mais um turno. O efeito termina se você se afastar a mais de 1,5 m dela, se ela não puder ver nem ouvir você ou se sofrer dano. Quando o efeito termina, ou se ela passou na salvaguarda, você só pode usá-lo nessa criatura de novo depois de um descanso longo."],
+    ["instinctive-charm", 6, "Encanto Instintivo", "Quando uma criatura que você veja a até 9 m faz uma jogada de ataque contra você, use a reação para desviar o ataque, desde que outra criatura esteja ao alcance dele. O atacante faz uma salvaguarda de Sabedoria contra a CD das suas magias; se falhar, deve atacar a criatura mais próxima dele (sem contar você nem ele próprio; se houver empate, ele escolhe). Se passar, você não pode usar esta característica contra ele até um descanso longo. Escolha usar antes de saber se o ataque acerta. Criaturas imunes a enfeitiçar ignoram o efeito."],
+    ["split-enchantment", 10, "Encantamento Dividido", "Ao conjurar uma magia de encantamento de 1º círculo ou maior que tenha um só alvo, você pode fazê-la afetar uma segunda criatura."],
+    ["alter-memories", 14, "Alterar Memórias", "Ao conjurar uma magia de encantamento para enfeitiçar uma criatura, você faz com que ela não perceba que foi enfeitiçada. Antes de a magia terminar, você pode usar uma ação para tentar fazê-la esquecer parte do tempo em que esteve enfeitiçada: ela faz uma salvaguarda de Inteligência contra a CD das suas magias; se falhar, perde 1 + seu modificador de Carisma horas de memória (mínimo 1), sem passar da duração da magia."],
   ]),
-  escola("illusion", "Escola de Ilusão", "Um mago que cria ilusões convincentes e mutáveis.", "Ilusão", [
-    ["improved-minor-illusion", 2, "Ilusão Menor Aprimorada", "Aprende Ilusão Menor e cria som e imagem na mesma conjuração.", [{ type: "grantSpell", spell: "srd51:spell/minor-illusion", minLevel: 2 }]],
-    ["malleable-illusions", 6, "Ilusões Maleáveis", "Com uma ação, altere uma ilusão sua que dure 1 minuto ou mais."],
-    ["illusory-self", 10, "Duplo Ilusório", "Reação: um ataque contra você erra. Uma vez por descanso curto.", [usos("illusory-self", [10, 1])]],
-    ["illusory-reality", 14, "Realidade Ilusória", "Torne real por 1 minuto um objeto de uma ilusão sua."],
+  escola("illusion", "Escola de Ilusão", "Um mago que cria ilusões convincentes e mutáveis.", "Ilusão Instruída", "ilusão", [
+    ["improved-minor-illusion", 2, "Ilusão Menor Aprimorada", "Você aprende o truque Ilusão Menor, que não conta no seu limite de truques; se já o conhece, aprende outro truque de mago à sua escolha. Ao conjurar Ilusão Menor, você pode criar som e imagem com a mesma conjuração.", [{ type: "grantSpell", spell: "srd51:spell/minor-illusion", minLevel: 2 }]],
+    ["malleable-illusions", 6, "Ilusões Maleáveis", "Com uma ação, você pode mudar a natureza de uma ilusão sua que tenha duração de 1 minuto ou mais e que você veja, desde que a magia ainda esteja ativa."],
+    ["illusory-self", 10, "Duplo Ilusório", "Quando uma criatura faz uma jogada de ataque contra você, use a reação para pôr um duplo ilusório entre vocês: o ataque erra automaticamente e a ilusão se desfaz. Depois de usar, só pode usar de novo após um descanso curto ou longo.", [usos("illusory-self", [10, 1])]],
+    ["illusory-reality", 14, "Realidade Ilusória", "Com uma ação bônus, escolha um objeto inanimado e não mágico que faça parte de uma ilusão sua: ele se torna real por 1 minuto. O objeto não pode causar dano nem prejudicar diretamente ninguém."],
   ]),
-  escola("necromancy", "Escola de Necromancia", "Um mago que manipula a morte e os mortos-vivos.", "Necromancia", [
-    ["grim-harvest", 2, "Colheita Sombria", "Ao matar com magia de 1º círculo ou maior, recupera 2 vezes o círculo em PV (3 vezes se for de necromancia)."],
-    ["undead-thralls", 6, "Servos Mortos-vivos", "Animar os Mortos afeta um alvo a mais; seus mortos-vivos ganham PV e dano extras."],
-    ["inured-to-undeath", 10, "Habituado à Morte", "Resistência a dano necrótico; seu PV máximo não pode ser reduzido."],
-    ["command-undead", 14, "Comandar Mortos-vivos", "Com uma ação, domine um morto-vivo a até 18 m (Carisma)."],
+  escola("necromancy", "Escola de Necromancia", "Um mago que manipula a morte e os mortos-vivos.", "Necromancia Instruída", "necromancia", [
+    ["grim-harvest", 2, "Colheita Sinistra", "Uma vez por turno, ao matar uma ou mais criaturas com uma magia de 1º círculo ou maior, você recupera PV iguais a 2 × o círculo da magia, ou 3 × se for uma magia de necromancia. Não funciona contra constructos nem mortos-vivos. Use o botão correspondente para aplicar a cura."],
+    ["undead-thralls", 6, "Servos Mortos-vivos", "Você acrescenta Animar os Mortos ao seu grimório, se ainda não estiver nele (sem custo de cópia). Ao conjurá-la, pode afetar um cadáver ou pilha de ossos a mais. Os mortos-vivos que você cria com ela têm PV máximos aumentados em um valor igual ao seu nível de mago e somam o seu bônus de proficiência às jogadas de dano com armas.", [{ type: "grantSpellbook", spell: "srd51:spell/animate-dead", minLevel: 6 }]],
+    ["inured-to-undeath", 10, "Habituado à Morte", "Você tem resistência a dano necrótico e os seus PV máximos não podem ser reduzidos."],
+    ["command-undead", 14, "Comandar Mortos-vivos", "Com uma ação, escolha um morto-vivo que você veja a até 18 m. Ele faz uma salvaguarda de Carisma contra a CD das suas magias; com Inteligência 8 ou mais, tem vantagem. Se passar, você não pode usar esta característica nele de novo. Se falhar, fica amistoso e obedece aos seus comandos até você usá-la de novo; se tiver Inteligência 12 ou mais, repete a salvaguarda ao fim de cada hora até ter sucesso e se libertar."],
   ]),
-  escola("transmutation", "Escola de Transmutação", "Um mago que transforma a matéria e o próprio corpo.", "Transmutação", [
-    ["minor-alchemy", 2, "Alquimia Menor", "Transforma por até 1 hora a matéria de um objeto (madeira, pedra, ferro, cobre ou prata)."],
-    ["transmuters-stone", 6, "Pedra do Transmutador", "Cria uma pedra que dá visão no escuro, +3 m de deslocamento, proficiência em salvaguardas de Constituição ou resistência a um elemento."],
-    ["shapechanger", 10, "Metamorfo", "Conjura Metamorfose em si, para uma fera de ND 1 ou menor, sem gastar espaço. Uma vez por descanso curto."],
-    ["master-transmuter", 14, "Mestre Transmutador", "Consome a pedra para um grande efeito: transformação, cura, ressurreição ou juventude."],
-  ]),
+  escola("transmutation", "Escola de Transmutação", "Um mago que transforma a matéria e o próprio corpo.", "Transmutação Instruída", "transmutação", [
+    ["minor-alchemy", 2, "Alquimia Menor", "Você pode alterar temporariamente um objeto não mágico feito inteiramente de madeira, pedra (menos gemas), ferro, cobre ou prata, transformando-o em outro desses materiais. A cada 10 minutos de procedimento, transforma até 30 cm cúbicos de material. Depois de 1 hora, ou se você perder a concentração (como em uma magia), o material volta ao que era."],
+    ["transmuters-stone", 6, "Pedra do Transmutador", "Depois de 8 horas de trabalho, você cria uma pedra que guarda magia de transmutação. Quem a carrega ganha um benefício à sua escolha: visão no escuro de 18 m, +3 m de deslocamento, proficiência em salvaguardas de Constituição ou resistência a ácido, frio, fogo, elétrico ou trovejante. Sempre que conjurar uma magia de transmutação de 1º círculo ou maior, você pode trocar o benefício (refaça a escolha na ficha). Criar uma nova pedra destrói a anterior.", [escolher("pedra", 1, PEDRA)]],
+    ["shapechanger", 10, "Metamorfo", "Você acrescenta Metamorfose ao seu grimório, se ainda não estiver nele (sem custo de cópia). Pode conjurá-la apenas em si mesmo, para virar uma fera de ND 1 ou menor, sem gastar espaço de magia. Depois de usar assim, só pode usar de novo após um descanso curto ou longo (a conjuração comum, com espaço, continua disponível).", [usos("shapechanger", [10, 1]), { type: "grantSpellbook", spell: "srd51:spell/polymorph", minLevel: 10 }]],
+    ["master-transmuter", 14, "Mestre Transmutador", "Com uma ação, consuma a magia guardada na sua pedra para um destes efeitos: Grande Transformação (em 10 minutos, um objeto não mágico de até 1,5 m de lado vira outro objeto não mágico de tamanho e massa parecidos e valor igual ou menor); Panaceia (uma criatura tocada perde maldições, doenças e veneno e recupera todos os PV); Restaurar a Vida (conjura Reviver os Mortos em uma criatura tocada, sem componentes); ou Restaurar a Juventude (uma criatura tocada rejuvenesce 3d10 anos, até um mínimo de 13). A pedra é destruída e só pode ser refeita depois de um descanso longo.", [usos("master-transmuter", [14, 1])]],
+  ], PEDRA),
 ];
 
 type Alvo = { subclasses: { id: string }[]; features: { id: string }[] };

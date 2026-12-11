@@ -13,7 +13,7 @@ const OPCOES: [string, string, string][] = [
   ["fighter-fighting-style-", "fighter", "Estilo de combate"], ["ranger-fighting-style-", "ranger", "Estilo de combate"], ["fighting-style-", "paladin", "Estilo de combate"],
   ["circle-of-the-land-", "druid", "Círculo da Terra"], ["circle-spells-", "druid", "Círculo da Terra"], ["dragon-ancestor-", "sorcerer", "Linhagem Dracônica"],
   ["hunters-prey-", "ranger", "Caçador"], ["defensive-tactics-", "ranger", "Caçador"], ["multiattack-", "ranger", "Caçador"], ["superior-hunters-defense-", "ranger", "Caçador"],
-  ["maneuver-", "fighter", "Manobra"], ["student-of-war-", "fighter", "Estudante da Guerra"], ["discipline-", "monk", "Disciplina elemental"],
+  ["maneuver-", "fighter", "Manobra"], ["transmuters-stone-", "wizard", "Pedra do Transmutador"], ["student-of-war-", "fighter", "Estudante da Guerra"], ["discipline-", "monk", "Disciplina elemental"],
   ["totem-spirit-", "barbarian", "Espírito totêmico"], ["totem-aspect-", "barbarian", "Aspecto da fera"], ["totem-attunement-", "barbarian", "Sintonia totêmica"],
 ];
 

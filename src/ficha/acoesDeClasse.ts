@@ -93,6 +93,27 @@ function acoesDaClasse(draft: CharacterDraft, sheet: CharacterSheet, c: string, 
   if (c === "bard" && tem("bardic-inspiration")) a.push({ id: "inspiracao-de-bardo", nome: "Inspiração de Bardo", tipo: "bonus", recurso: "bardic-inspiration", custo: 1, descricao: "Um aliado a até 18 m ganha o dado de Inspiração por 10 minutos." });
   if (c === "druid" && tem("wild-shape")) a.push({ id: "forma-selvagem", nome: "Forma Selvagem", tipo: "acao", recurso: "wild-shape", custo: 1, descricao: "Assume a forma de uma fera conhecida; PV da fera substituem os seus." });
   if (c === "wizard" && tem("arcane-recovery")) a.push({ id: "recuperacao-arcana", nome: "Recuperação Arcana", tipo: "especial", recurso: "arcane-recovery", custo: 1, descricao: `Num descanso curto, recupera espaços cuja soma de círculos seja até ${Math.ceil(n / 2)} (nenhum de 6º ou mais).` });
+  if (c === "wizard") {
+    const tem2 = (id: string) => sheet.features.some(f => f.endsWith("/" + id));
+    if (tem("arcane-ward")) {
+      a.push({ id: "criar-protecao", nome: "Proteção Arcana: criar barreira", tipo: "livre", descricao: "Ao conjurar uma abjuração de 1º círculo ou maior, cria a barreira com todos os PV. Depois de criada, só pode ser criada de novo após um descanso longo; conjurar outras abjurações apenas a recupera.", pedeValor: undefined });
+      a.push({ id: "absorver-protecao", nome: "Proteção Arcana: absorver dano", tipo: "reacao", descricao: "Quando você sofre dano, a barreira absorve primeiro. Informe o dano; o que passar do que resta nela vale para você.", pedeValor: { rotulo: "Dano sofrido", max: 999 } });
+      a.push({ id: "recuperar-protecao", nome: "Proteção Arcana: recuperar", tipo: "livre", descricao: "Ao conjurar uma abjuração de 1º círculo ou maior, a barreira recupera 2 PV por círculo do espaço gasto.", pedeValor: { rotulo: "Círculo do espaço gasto", max: 9 } });
+    }
+    if (tem2("portent")) {
+      a.push({ id: "rolar-presagio", nome: "Presságio: rolar dados", tipo: "especial", descricao: "Ao terminar o descanso longo, role e guarde os d20 do Presságio (substitui os que sobraram)." });
+      a.push({ id: "registrar-presagio", nome: "Presságio: registrar dado físico", tipo: "especial", descricao: "Anote o resultado de um d20 que você rolou na mesa (repita para cada dado).", pedeValor: { rotulo: "Resultado do d20", max: 20 } });
+      a.push({ id: "usar-presagio", nome: "Presságio: usar um dado", tipo: "reacao", recurso: "portent", custo: 1, descricao: "Troque o resultado de uma jogada de ataque, teste ou salvaguarda (sua ou de uma criatura que você vê) por um dado guardado. Informe o valor do dado.", pedeValor: { rotulo: "Valor do dado", max: 20 } });
+    }
+    if (tem2("grim-harvest")) {
+      a.push({ id: "colheita-sinistra", nome: "Colheita Sinistra", tipo: "livre", descricao: "Uma vez por turno, ao matar uma criatura viva (não constructo nem morto-vivo) com magia de 1º círculo ou maior: cura 2 × círculo. Informe o círculo; só libera de novo em \"Novo turno\".", pedeValor: { rotulo: "Círculo da magia", max: 9 } });
+      a.push({ id: "colheita-sinistra-necromancia", nome: "Colheita Sinistra (necromancia)", tipo: "livre", descricao: "Igual à anterior, mas para uma magia de necromancia: cura 3 × círculo (também uma vez por turno e nunca contra constructos ou mortos-vivos).", pedeValor: { rotulo: "Círculo da magia", max: 9 } });
+      a.push({ id: "colheita-novo-turno", nome: "Colheita Sinistra: novo turno", tipo: "livre", descricao: "Marca que um novo turno começou e libera a Colheita Sinistra de novo." });
+    }
+    if (tem2("expert-divination")) a.push({ id: "adivinhacao-especialista", nome: "Adivinhação Especialista", tipo: "livre", descricao: "Ao conjurar adivinhação de 2º círculo ou maior com um espaço, recupera um espaço gasto de círculo menor (até o 5º). Informe o círculo recuperado.", pedeValor: { rotulo: "Círculo recuperado", max: 5 } });
+    if (tem2("overchannel")) a.push({ id: "sobrecarga", nome: "Sobrecarga", tipo: "livre", descricao: "Magia de mago de 1º a 5º círculo que causa dano: dano máximo. O 1º uso não custa nada; os seguintes causam 2d12, 3d12... de dano necrótico por círculo (ignora resistência). Informe o círculo da magia.", pedeValor: { rotulo: "Círculo da magia", max: 5 } });
+    if (tem2("benign-transposition") && sheet.resources["benign-transposition"]) a.push({ id: "recuperar-transposicao", nome: "Transposição Benigna: recuperar", tipo: "livre", descricao: "Ao conjurar uma magia de conjuração de 1º círculo ou maior, você recupera o uso da Transposição Benigna.", recurso: undefined });
+  }
   if (c === "sorcerer" && tem("sorceryPoints")) {
     a.push({ id: "espaco-em-pontos", nome: "Converter espaço em pontos", tipo: "bonus", descricao: "Gasta um espaço de magia e ganha pontos iguais ao círculo.", pedeValor: { rotulo: "Círculo do espaço", max: 9 } });
     a.push({ id: "pontos-em-espaco", nome: "Criar espaço de magia", tipo: "bonus", descricao: "Gasta pontos (2, 3, 5, 6, 7) e recupera um espaço de 1º a 5º círculo.", pedeValor: { rotulo: "Círculo do espaço", max: 5 } });
@@ -121,6 +142,55 @@ export function executarAcao(draft: CharacterDraft, sheet: CharacterSheet, id: s
     case "canalizar-divindade": return fim(pago, "Canalizar Divindade usada");
     case "preservar-a-vida": return fim(pago, `Preservar a Vida: ${5 * nivelNaClasse(draft, "cleric")} PV para distribuir (Canalizar Divindade)`);
     case "ira-da-tempestade": { const v = rolarDados(2, 8, a); return fim(pago, `Ira da Tempestade: 2d8 [${v.join(", ")}] = ${soma(v)} · Destreza CD ${8 + bonusProficiencia(draft.level) + modificador(sheet.abilities.wis)} para metade`); }
+    case "criar-protecao": {
+      if (lerEstadoJogo(draft).protecao) return { ok: false, motivo: "A barreira já foi criada. Ela só pode ser criada de novo depois de um descanso longo." };
+      return fim(comEstado(devolver(draft, "arcane-ward", draft.spentResources["arcane-ward"] ?? 0), { protecao: true }), `Proteção Arcana criada com ${sheet.resources["arcane-ward"]?.maximum ?? 0} PV`);
+    }
+    case "absorver-protecao": {
+      if (!lerEstadoJogo(draft).protecao) return { ok: false, motivo: "A barreira ainda não foi criada (conjure uma abjuração e use Criar barreira)." };
+      const dano = Math.max(0, Math.trunc(opcoes.valor ?? 0)), r = restam(sheet, "arcane-ward"), abs = Math.min(dano, r);
+      if (!dano) return { ok: false, motivo: "Informe o dano sofrido." };
+      return fim(gastar(draft, "arcane-ward", abs), `Proteção Arcana absorve ${abs} de ${dano}${dano > abs ? ` · passam ${dano - abs} PV para você` : ""} · restam ${r - abs} PV na barreira`);
+    }
+    case "recuperar-protecao": {
+      const n = Math.max(1, Math.trunc(opcoes.valor ?? 0)), gasto = draft.spentResources["arcane-ward"] ?? 0, rec = Math.min(gasto, 2 * n);
+      return fim(devolver(draft, "arcane-ward", rec), `Proteção Arcana recupera ${rec} PV (2 × círculo ${n})`);
+    }
+    case "registrar-presagio": {
+      const v = Math.trunc(opcoes.valor ?? 0), max = sheet.resources["portent"]?.maximum ?? 2, atuais = lerEstadoJogo(draft).presagio;
+      if (v < 1 || v > 20) return { ok: false, motivo: "Informe um resultado de 1 a 20." };
+      if (atuais.length >= max) return { ok: false, motivo: `Já há ${max} dados guardados.` };
+      return fim(comEstado(atuais.length === 0 ? devolver(draft, "portent", draft.spentResources["portent"] ?? 0) : draft, { presagio: [...atuais, v] }), `Presságio: registrado ${v}`);
+    }
+    case "rolar-presagio": {
+      const qtd = sheet.resources["portent"]?.maximum ?? 2, v = rolarDados(qtd, 20, a);
+      return fim(comEstado(devolver(draft, "portent", draft.spentResources["portent"] ?? 0), { presagio: v }), `Presságio: ${v.join(", ")}`);
+    }
+    case "usar-presagio": {
+      const v = Math.trunc(opcoes.valor ?? 0), guardados = lerEstadoJogo(draft).presagio, i = guardados.indexOf(v);
+      if (i < 0) return { ok: false, motivo: guardados.length ? `Não há dado ${v} guardado (guardados: ${guardados.join(", ")}).` : "Não há dados de Presságio guardados. Role-os primeiro." };
+      return fim(comEstado(pago, { presagio: guardados.filter((_, k) => k !== i) }), `Presságio: o resultado vira ${v}`);
+    }
+    case "colheita-sinistra":
+    case "colheita-sinistra-necromancia": {
+      if (lerEstadoJogo(draft).colheita) return { ok: false, motivo: "A Colheita Sinistra já foi usada neste turno." };
+      const n = Math.trunc(opcoes.valor ?? 0); if (n < 1) return { ok: false, motivo: "Informe o círculo da magia (1º ou maior)." };
+      const cura = (id === "colheita-sinistra" ? 2 : 3) * n;
+      return fim(comEstado(draft, { colheita: true }), `Colheita Sinistra: ${cura} PV (${id === "colheita-sinistra" ? 2 : 3} × círculo ${n})`, cura);
+    }
+    case "colheita-novo-turno": return fim(comEstado(draft, { colheita: false }), "Novo turno: Colheita Sinistra liberada");
+    case "adivinhacao-especialista": {
+      const n = Math.trunc(opcoes.valor ?? 0), id2 = "spell-slot-" + n;
+      if (n < 1 || n > 5) return { ok: false, motivo: "Informe um círculo de 1 a 5." };
+      if (!(draft.spentResources[id2] ?? 0)) return { ok: false, motivo: `Não há espaço de ${n}º círculo gasto para recuperar.` };
+      return fim(devolver(draft, id2, 1), `Adivinhação Especialista: recupera um espaço de ${n}º círculo`);
+    }
+    case "sobrecarga": {
+      const n = Math.trunc(opcoes.valor ?? 0); if (n < 1 || n > 5) return { ok: false, motivo: "Informe o círculo da magia (1 a 5)." };
+      const usos = lerEstadoJogo(draft).sobrecarga, dados = usos === 0 ? 0 : (usos + 1) * n, danoN = usos === 0 ? null : rolarDados(dados, 12, a);
+      return fim(comEstado(draft, { sobrecarga: usos + 1 }), usos === 0 ? "Sobrecarga: dano máximo, sem custo" : `Sobrecarga: dano máximo e ${soma(danoN!)} de dano necrótico em você (${usos + 1}d12 × círculo ${n}: [${danoN!.join(", ")}])`, undefined);
+    }
+    case "recuperar-transposicao": return fim(devolver(draft, "benign-transposition", 1), "Transposição Benigna recuperada");
     case "ira-destruidora": return fim(pago, "Ira Destruidora: o dano elétrico ou trovejante desta rolagem é o máximo (Canalizar Divindade)");
     case "sentido-divino": return fim(pago, "Sentido Divino usado");
     case "arma-sagrada": {

@@ -816,3 +816,9 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - Consumível próprio que não é poção, pergaminho nem tem cura sai pela alteração da ficha: o servidor só aceita `usar_consumivel` nesses casos.
 
 - App em versão antiga não reconhece os campos novos e mostra o item original até atualizar.
+
+## Escolas de magia do Mago (2014) — 11/12/2026
+- Textos das 7 escolas não-SRD conferidos com o PHB (resumo próprio); nomes "X Instruída". Evocação segue o SRD.
+- Proteção Arcana nasce sem barreira (`play.protecao`): "Criar barreira" ao conjurar abjuração; só recria depois do descanso longo. Presságio: d20 guardados em `play.presagio` (rolar ou registrar dado físico). Colheita Sinistra: uma vez por turno (`play.colheita`, "Novo turno" libera). Sobrecarga: `play.sobrecarga`.
+- Servos Mortos-vivos e Metamorfo acrescentam a magia ao grimório (efeito `grantSpellbook`). Evocação Potencializada soma Int ao dano mostrado das magias de evocação de mago.
+- Defesas automáticas: resistência necrótica, a magia (+ vantagem em salvaguardas contra magias, novo tipo "Vantagem") e a da Pedra do Transmutador. +3 m e visão no escuro da Pedra ficam só na descrição.

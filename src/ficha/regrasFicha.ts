@@ -4,13 +4,13 @@
 import { ehProgressao, RESUMOS, semNivel, tipoDeUso, semFaixasAntigas } from "./classificacaoDeHabilidades";
 import { nivelNaClasse, semPrefixo, visoes } from "../criador/classes-do-personagem";
 import { srdItem, ehArmaDeMonge } from "../catalogue/srd-2014-items";
-import { automaticSpells2014, choices2014, class2014, featureDescription2014, label2014, raceTraits2014, selected2014, shortId, spells2014, magiasSemprePreparadas2014, subclassFeatureIds2014, type Spell2014, magiasRaciais2014 } from "../criador/regras-2014";
+import { magiasDoGrimorio2014, automaticSpells2014, choices2014, class2014, featureDescription2014, label2014, raceTraits2014, selected2014, shortId, spells2014, magiasSemprePreparadas2014, subclassFeatureIds2014, type Spell2014, magiasRaciais2014 } from "../criador/regras-2014";
 import { TALENTOS_2014 } from "../criador/talentos-2014";
 import { rotuloAtributo, rotuloOpcao } from "../criador/rotulos";
 import { origem2014 } from "../criador/origens-2014";
 import type { Ability } from "../rules/character-build-pilot";
 import type { CharacterDraft, CharacterSheet } from "../rules/character-domain";
-import type { Concedido } from "./estadoJogo";
+import { lerEstadoJogo, type Concedido } from "./estadoJogo";
 import { metros, sinal } from "./tipos";
 
 export const modificador = (valor: number) => Math.floor((valor - 10) / 2);
@@ -62,6 +62,7 @@ export function magiasDaFicha(draft: CharacterDraft, sheet: CharacterSheet, conc
     const origem = semPrefixo(c.id) === "spells-prepared" ? "preparada" : semPrefixo(c.id).startsWith("spellbook-level-") ? "grimório" : semPrefixo(c.id) === "spells-known" ? (semPrefixo(c.id) === "spells-known" && (c.id.startsWith("mc:wizard:") || (!c.id.startsWith("mc:") && draft.classId === "wizard")) ? "grimório" : "conhecida") : semPrefixo(c.id) === "cantrips" ? "truque da classe" : c.id === "racial-cantrip" ? "raça" : "característica";
     for (const id of selected2014(draft, c.id)) add(id, origem, c.id === "racial-cantrip");
   }
+  for (const id of magiasDoGrimorio2014(draft)) add(id, "grimório");
   const daClasse = new Set(automaticSpells2014(draft, false).map(m => m.id));
   const sempre = new Set(magiasSemprePreparadas2014(draft).map(m => m.id));
   for (const m of automaticSpells2014(draft)) {
@@ -122,6 +123,7 @@ export function resumoDe(descricao: string): string {
 const RECURSO_DE: [recurso: string, caracteristica: RegExp][] = [
   ["superiority-dice", /^(combat-superiority|maneuver-)/], ["tides-of-chaos", /^tides-of-chaos$/], ["fey-presence", /^fey-presence$/], ["misty-escape", /^misty-escape$/], ["dark-delirium", /^dark-delirium$/],
   ["entropic-ward", /^entropic-ward$/], ["illusory-self", /^illusory-self$/], ["portent", /^portent$/],
+  ["arcane-ward", /^arcane-ward$/], ["benign-transposition", /^benign-transposition$/], ["third-eye", /^third-eye$/], ["shapechanger", /^shapechanger$/], ["master-transmuter", /^master-transmuter$/],
   ["rageCount", /^rage$/], ["kiPoints", /^ki$/], ["actionSurges", /^action-surge/], ["indomitableUses", /^indomitable-\d/], ["sorceryPoints", /^font-of-magic$/],
   ["second-wind", /^second-wind$/], ["lay-on-hands", /^lay-on-hands$/], ["divine-sense", /^divine-sense$/], ["channel-divinity", /^channel-divinity/], ["channelDivinityCharges", /^channel-divinity/],
   ["bardic-inspiration", /^bardic-inspiration/], ["wild-shape", /^wild-shape/], ["arcane-recovery", /^arcane-recovery$/], ["divine-intervention", /^divine-intervention$/], ["wrath-of-the-storm", /^wrath-of-the-storm$/], ["warding-flare", /^warding-flare$/], ["war-priest", /^war-priest$/], ["cleansing-touch", /^cleansing-touch$/], ["stroke-of-luck", /^stroke-of-luck$/], ["breath-weapon", /^breath-weapon$/], ["infernal-rebuke", /^infernal-legacy$/], ["infernal-darkness", /^infernal-legacy$/], ["drow-faerie-fire", /^drow-magic$/], ["drow-darkness", /^drow-magic$/], ["fairy-faerie-fire", /^fairy-magic$/], ["fairy-enlarge", /^fairy-magic$/], ["relentless-endurance", /^relentless-endurance$/],
@@ -147,6 +149,15 @@ export function valoresDe(id: string, draft: CharacterDraft, sheet: CharacterShe
   if (id === "channel-divinity-turn-undead") return [`Salvaguarda de Sabedoria · CD ${8 + p + mod("wis")}`];
   if (id === "wrath-of-the-storm") return [`2d8 elétrico ou trovejante · Destreza CD ${8 + p + mod("wis")}`, "Reação"];
   if (id === "channel-divinity-destructive-wrath") return ["Dano elétrico ou trovejante máximo"];
+  const mago = nivelNaClasse(draft, "wizard"), cdMago = 8 + p + mod("int");
+  if (id === "arcane-ward") return [lerEstadoJogo(draft).protecao ? "Barreira criada" : "Barreira ainda não criada (crie ao conjurar uma abjuração de 1º círculo ou maior)", `Barreira: até ${Math.max(1, 2 * mago + mod("int"))} PV`, "Recupera 2 PV por círculo do espaço gasto em abjuração"];
+  if (id === "sculpt-spells") return ["Protege 1 + círculo da magia criaturas (sem dano e sucesso automático)"];
+  if (id === "empowered-evocation") return [`+${mod("int")} no dano de uma rolagem de magia de mago de evocação (uma vez por conjuração)`];
+  if (id === "overchannel") { const n = lerEstadoJogo(draft).sobrecarga; return [n === 0 ? "Próximo uso: sem dano" : `Usada ${n}x: próximo uso causa ${n + 1}d12 necrótico por círculo`]; }
+  if (id === "portent") { const v = lerEstadoJogo(draft).presagio; return [v.length ? `Dados guardados: ${v.join(", ")}` : "Sem dados guardados (role ou registre ao terminar o descanso longo)"]; }
+  if (["hypnotic-gaze", "instinctive-charm", "command-undead", "alter-memories"].includes(id)) return [`CD das magias ${cdMago}`, ...(id === "alter-memories" ? [`Esquece ${Math.max(1, 1 + mod("cha"))} hora(s)`] : [])];
+  if (id === "undead-thralls") return [`+${mago} PV máximos e +${p} no dano dos mortos-vivos criados`];
+  if (id === "durable-summons") return ["30 PV temporários em cada invocado"];
   if (id === "divine-strike-tempest") return [`+${n >= 14 ? 2 : 1}d8 trovejante, uma vez por turno`];
   if (id === "breath-weapon") {
     const s = SOPRO[selected2014(draft, "dragon-ancestry")[0] ?? ""]; if (!s) return [];
