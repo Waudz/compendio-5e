@@ -54,7 +54,7 @@ export function CartoesCategoria({rows,view,onOpen,listLabel="Resultados da cate
  if(rows.length&&rows.every(r=>r.category==='itens'))return <ul className={'ficha-itens '+view} aria-label={listLabel} data-view={view}>{rows.map(r=>{
   const alvo=alvoDaLinha(r),extras=extrasDe?.(r)??[],estreito=!!window.matchMedia?.('(max-width:700px)').matches;
   const acoes=estreito&&!extras.length?[]:[{rotulo:'Abrir',icone:ExternalLink,acao:()=>onOpen(alvo)},...(estreito?[]:[{rotulo:'Abrir em nova aba',icone:ExternalLink,acao:()=>context.abrir(alvo)},{rotulo:'Abrir em outro grupo',icone:ExternalLink,acao:()=>context.aoLado(alvo)}]),...extras.map((a,i)=>i?a:{...a,separa:true})];
-  return <LinhaDeInventario key={r.id} nome={r.title} raridade={raridadeVisivel(r.id)} classeAbrir="cd-card-main" semRotulo
+  return <LinhaDeInventario key={r.id} nome={r.title} raridade={raridadeVisivel({itemId:r.id})} classeAbrir="cd-card-main" semRotulo
    imagem={<span className="item-imagem">{r.image?<img src={r.image} alt="" loading="lazy"/>:<ImagemDoExemplar itemId={r.id}/>}</span>} acoes={acoes}
    selecao={marcacao?.pode(r)?{marcado:marcacao.marcado(r),onAlternar:()=>marcacao.alternar(r)}:undefined}
    onAbrir={e=>{if(!context.aoClicar(e,alvo))onOpen(alvo);}} eventos={{onAuxClick:e=>context.aoBotaoDoMeio(e,alvo),onMouseDown:e=>{if(e.button===1)e.preventDefault();},onContextMenu:e=>context.aoClicarDireito(e,alvo,extras.length?['-',...extras.map(a=>({label:a.rotulo,danger:a.perigo,onSelect:a.acao}))]:[])}}>

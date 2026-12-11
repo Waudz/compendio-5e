@@ -2,9 +2,9 @@
 import type { MouseEvent, ReactNode } from 'react';
 import './itens.css';
 import { MenuDeAcoes, type AcaoDeMenu } from '../ui/MenuDeAcoes';
-import { srdItem, raridadeRotulo } from '../catalogue/srd-2014-items';
+import { raridadeRotulo } from '../catalogue/srd-2014-items';
 import { rotuloDoTipo } from '../compendio/tiposDescoberta';
-import { bonusMagico, ehItemMagico } from './identificacao';
+import { bonusMagico } from './identificacao';
 import { efeitoDoExemplar, empilha, kg, naoIdentificado, raridadeVisivel, pesoDoExemplar, textoDoValor, valorDoExemplar, type ItemDoInventario } from './exemplar';
 import { ControleDeQuantidade } from '../ui/ControleDeQuantidade';
 import { dadosDaArma } from '../ficha/regrasFicha';
@@ -22,12 +22,12 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   /** Recebido há pouco; "recente" é o último, para onde o aviso rola. */ novo?: "recente" | "sim";
   /** Seleção múltipla (movimentações): a caixa fica no canto e não interfere no clique que abre os detalhes. */ selecao?: { marcado: boolean; onAlternar: () => void };
 }) {
-  const def = srdItem(item.itemId), peso = pesoDoExemplar(item), efeito = documento ? null : efeitoDoExemplar(item), oculto = naoIdentificado(item), valor = documento ? undefined : valorDoExemplar(item);
+  const peso = pesoDoExemplar(item), efeito = documento ? null : efeitoDoExemplar(item), oculto = naoIdentificado(item), valor = documento ? undefined : valorDoExemplar(item);
   const duasMaos = documento ? undefined : dadosDaArma(idDasRegras(item))?.duasMaos;
-  const detalhes = [!oculto && def && ehItemMagico(item.itemId) ? capitalizar(raridadeRotulo(def.raridade)) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null, valor ? `${textoDoValor(valor)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ');
+  const detalhes = [raridadeVisivel(item) ? capitalizar(raridadeRotulo(raridadeVisivel(item) as Parameters<typeof raridadeRotulo>[0])) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null, valor ? `${textoDoValor(valor)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ');
   // quantidade à direita, antes das reticências: alinhada em todos os cartões, com a ação (Usar, Equipar) à esquerda dela
   const comControle = !!quantidade && !selecao && empilha(item);
-  return <LinhaDeInventario nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item.itemId)} contagem={item.quantity}
+  return <LinhaDeInventario nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item)} contagem={item.quantity}
     selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}{comControle && <ControleDeQuantidade valor={item.quantity} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/>}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
         {efeito && <p className="item-efeito" title={duasMaos ? `${duasMaos} com duas mãos` : undefined}>{duasMaos ? comDuasMaos(efeito, duasMaos) : efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}</p>}

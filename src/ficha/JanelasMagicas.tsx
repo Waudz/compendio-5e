@@ -53,7 +53,7 @@ export function EditarAparencia({ item, onFechar }: { item: InventoryEntry; onFe
   };
   return <Modal titulo="Aparência do item não identificado" onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" acoes={<RodapeFormulario ocupado={ocupado} podeSalvar={!!nome.trim()} onSalvar={salvar} onCancelar={onFechar}/>}>
     <label>Nome aparente<input value={nome} maxLength={120} onChange={e => setNome(e.target.value)}/></label>
-    <label>Descrição aparente<textarea value={descricao} maxLength={2000} onChange={e => setDescricao(e.target.value)}/></label>
+    <label>Descrição aparente<textarea value={descricao} maxLength={10000} className="campo-longo" onChange={e => setDescricao(e.target.value)}/></label>
     <p className="muted">É o que o jogador vê. A identidade verdadeira não muda.</p>
     {erro && <p role="alert" className="notice err">{erro}</p>}
   </Modal>;

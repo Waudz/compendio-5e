@@ -12,7 +12,7 @@ const pares = (lista: [string, string][], classe: string) => lista.length > 0 &&
 
 export function FichaDoExemplar({ item, situacao = false, imagem }: { item: ItemDoInventario; situacao?: boolean; imagem?: ReactNode }) {
   const peso = pesoDoExemplar(item), descricao = descricaoDoExemplar(item), valor = valorDoExemplar(item), oculto = naoIdentificado(item);
-  const atributos = atributosDoExemplar(item), raridade = raridadeVisivel(item.itemId), def = srdItem(idDasRegras(item));
+  const atributos = atributosDoExemplar(item), raridade = raridadeVisivel(item), def = srdItem(idDasRegras(item));
   const muitos = item.quantity > 1;
   const categoria = oculto ? null : atributos.find(([r]) => r === 'Categoria')?.[1] ?? (def ? nomeDaCategoria(categoriaDaMesa(def)) : null);
   const resumo: [string, string][] = [];
@@ -38,6 +38,7 @@ export function FichaDoExemplar({ item, situacao = false, imagem }: { item: Item
     {pares(mecanicos, 'consulta-grade')}
     {propriedades && <p className="consulta-propriedades"><span>Propriedades</span> {propriedades}</p>}
     {pares(atributos.filter(([r]) => EFEITOS.includes(r)), 'consulta-grade consulta-efeitos')}
+    {!oculto && item.efeitos && <section className="consulta-efeitos-texto"><h3>Efeitos</h3><p>{item.efeitos}</p></section>}
     {descricao && <TextoDeItem className="consulta-descricao" texto={descricao}/>}
   </div>;
 }

@@ -29,7 +29,7 @@ export function useAparencia() { return useState<Aparencia>({}); }
 export function PersonalizarAparencia({ padrao, valor, onChange, children }: { padrao: { nome: string; descricao: string }; valor: Aparencia; onChange: (a: Aparencia) => void; children?: React.ReactNode }) {
   return <details className="entrega-secao"><summary>Personalizar aparência</summary>
     <label>Nome aparente<input value={valor.nome ?? padrao.nome} maxLength={120} onChange={e => onChange({ ...valor, nome: e.target.value })}/></label>
-    <label>Descrição aparente<textarea value={valor.descricao ?? padrao.descricao} maxLength={2000} onChange={e => onChange({ ...valor, descricao: e.target.value })}/></label>
+    <label>Descrição aparente<textarea value={valor.descricao ?? padrao.descricao} maxLength={10000} className="campo-longo" onChange={e => onChange({ ...valor, descricao: e.target.value })}/></label>
     {children}
     <button type="button" className="btn-link" disabled={valor.nome === undefined && valor.descricao === undefined} onClick={() => onChange({})}>Restaurar aparência padrão</button>
   </details>;

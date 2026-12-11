@@ -16,9 +16,9 @@ export function definicaoDoProprio(pronto: ItemPessoalPronto, id = novoIdPersona
   const categoria = (p.categoria === "outro" ? "equipamento" : p.categoria) as SrdItem["categoria"];
   // o catálogo guarda PC, PP ou PO: electro e platina são convertidos sem perda
   const v = p.valor, custo = !v ? undefined : v.u === "ep" ? { v: v.v * 5, u: "sp" as const } : v.u === "pp" ? { v: v.v * 10, u: "gp" as const } : { v: v.v, u: v.u };
-  const item: SrdItem = { id, en: "Custom", nome, categoria, raridade: ["pocao", "pergaminho", "magico"].includes(categoria) ? "common" : "mundano",
+  const item: SrdItem = { id, en: "Custom", nome, categoria, raridade: pronto.raridade ?? (["pocao", "pergaminho", "magico"].includes(categoria) ? "common" : "mundano"), ...(pronto.sintonia ? { sintonia: true } : {}),
     ...(p.peso != null ? { peso: p.peso } : {}), ...(custo ? { custo } : {}) };
-  const descricao = typeof pronto.description === "string" ? pronto.description : "";
+  const descricao = [typeof pronto.description === "string" ? pronto.description : "", pronto.efeitos ? "Efeitos: " + pronto.efeitos : ""].filter(Boolean).join("\n\n");
   return { kind: "item", id, nome, item, ...(descricao ? { descricao } : {}) };
 }
 

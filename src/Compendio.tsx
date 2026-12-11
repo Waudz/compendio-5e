@@ -324,7 +324,7 @@ export function ItemPagina({
       </div>
     );
   return (
-    <div className="content cd-page item-pagina" data-raridade={raridadeVisivel(id)}><VoltarCompendio onOpenContent={onOpenContent}/>
+    <div className="content cd-page item-pagina" data-raridade={raridadeVisivel({ itemId: id })}><VoltarCompendio onOpenContent={onOpenContent}/>
       <Carta trilha="Item" nome={item.nome} linha={item.en} rotulo={`Detalhes de ${item.nome}`}
         imagem={imagemDoItem(id) ? <RetratoQuadrado src={imagemDoItem(id)} icone={iconeDeItem(item.nome, item.categoria)} tipo="avulso" tamanho={112} ampliar={item.nome}/> : <ImagemDoExemplar itemId={id} nome={item.nome}/>}
         acoes={active?.role === "mestre" && !previa ? <><RegistrarDescoberta category="item" id={id} onOpenContent={onOpenContent}/><EntregarItem definitionId={id} nome={item.nome}/>{efetiva && <AcoesDefinicao definicao={efetiva} onOpenContent={onOpenContent} noCabecalho/>}</> : undefined}>

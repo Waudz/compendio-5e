@@ -169,7 +169,7 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
       </div>
       {item.raridade !== 'mundano' && <label className="cd-check"><input type="checkbox" checked={!!item.sintonia} onChange={e => i({ sintonia: e.target.checked || undefined })}/> Requer sintonização</label>}
       {criando && api?.adicionarImagemDeItem && <SeletorDeImagem imagem={imagem} lado={320} onChange={setImagem} icone={item && (() => { const Icone = iconeDaCategoria(item.categoria); return <Icone aria-hidden="true"/>; })()}/>}
-      <label>Descrição e efeitos<textarea value={descricao} maxLength={5000} onChange={e => setDescricao(e.target.value)}/></label>
+      <label>Descrição e efeitos<textarea value={descricao} maxLength={10000} className="campo-longo" onChange={e => setDescricao(e.target.value)}/></label>
     </>}
     {criando && !onGravar && !embutido && inicial.kind !== 'item' && <label className="cd-check"><input type="checkbox" checked={registrar} onChange={e => setRegistrar(e.target.checked)}/> Registrar na campanha</label>}
     {error && <Aviso erro t={error}/>}

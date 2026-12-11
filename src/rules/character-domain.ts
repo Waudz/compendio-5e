@@ -10,6 +10,7 @@ export type InventoryEntry = { id: string; itemId: string; quantity: number; equ
   /** Aparência própria: imagem da galeria do item da campanha (0035); nunca altera o item do catálogo. */ imageId?: string;
   /** Marca do exemplar ligado a uma Descoberta; viaja com a instância (0027). */ objectId?: string;
   /** Este exemplar exige (ou deixa de exigir) sintonização, no lugar da definição do catálogo; só o mestre muda (0054). */ sintonia?: boolean;
+  /** Raridade e efeitos mecânicos deste exemplar (0054). */ raridade?: import('../catalogue/item-schema').SrdItem['raridade']; efeitos?: string;
   /** Sintonizado com ESTE personagem; só muda pela operação própria (0027). */ attuned?: boolean;
   /** Item criado pelo jogador sobre o objeto de origem (ver `itens/proprio`). */ proprio?: import('../itens/proprio').DadosProprios; description?: string };
 export type CharacterDraft = {

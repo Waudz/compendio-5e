@@ -102,3 +102,9 @@
 .item-pagina[data-raridade="artifact"] .carta h1, .item-pagina[data-raridade="artifact"] .carta h2:first-of-type { color: var(--rar-artifact); }
 .item-pagina .carta-imagem .item-imagem { width: 112px; height: 112px; }
 .item-pagina .carta-imagem .item-imagem svg { width: 40px; height: 40px; }
+
+/* descrições e efeitos: o campo cresce para baixo */
+.campo-longo { resize: vertical; min-height: 84px; width: 100%; }
+.consulta-efeitos-texto { border-top: 1px solid var(--line); padding-top: 8px; }
+.consulta-efeitos-texto h3 { margin: 0 0 4px; font-size: 11.5px; font-weight: 600; color: var(--text-2); }
+.consulta-efeitos-texto p { margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.5; }

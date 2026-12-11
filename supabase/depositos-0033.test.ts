@@ -108,5 +108,15 @@ it("sintonização por exemplar (0054): o mestre exige ou dispensa, o servidor r
   await gravar(master,[{...(await inventario())[0],sintonia:false}]);
   await rpc(player,"codex_attune",ficha,adaga.id,false,op(62));
   await expect(rpc(player,"codex_attune",ficha,adaga.id,true,op(63))).rejects.toThrow(/item_sem_sintonia/);
-  expect(await rpc(master,"codex_attunement_override_capability")).toBe(true);
+  expect(await rpc(master,"codex_item_props_capability")).toBe(true);
+});
+
+it("propriedades do exemplar e descrição longa (0054) passam por inventário de NPC e venda sem perder nem cortar",async()=>{
+ const de=await rpc(master,"codex_save",cid,null,0,JSON.stringify({category:"npc",systemId:"dnd5e-2014",title:"Hera",description:[],fields:{},sheet:[]})) as string;
+ const para=await rpc(master,"codex_save",cid,null,0,JSON.stringify({category:"npc",systemId:"dnd5e-2014",title:"Ivo",description:[],fields:{},sheet:[]})) as string;
+ const longa="Linha um.\nLinha dois. ".repeat(400),extra={sintonia:true,raridade:"rare",efeitos:"+1 em salvaguardas",description:longa};
+ await rpc(master,"codex_npc_inventory_save",cid,de,0,JSON.stringify([{id:"z",itemId:"background-trinket",quantity:1,customName:"Anel",...extra}]),"{}");
+ await trade(master,de,para,"z",1,null,70);
+ expect((await inv(para)).items).toMatchObject([extra]);
+ await expect(rpc(master,"codex_npc_inventory_save",cid,de,2,JSON.stringify([{id:"x",itemId:"dagger",quantity:1,raridade:"epica"}]),"{}")).rejects.toThrow(/inventario_invalido/);
 });
