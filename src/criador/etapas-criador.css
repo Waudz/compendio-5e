@@ -93,3 +93,10 @@
 .minha-ficha:has(.etapas-passos) { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .minha-ficha:has(.etapas-passos) > .minha-ficha-barra { display: none; }
 .mobile-simple .mobile-screen .minha-ficha > .content.criador:has(.etapas-passos) { flex: 1; height: auto; }
+
+/* magias de domínio e de juramento: uma linha por magia, que abre os detalhes */
+.magias-sempre { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.magias-sempre li { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 8px 10px; min-width: 0; }
+.magias-sempre summary { cursor: pointer; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.magias-sempre summary small { color: var(--text-2); white-space: nowrap; }
+.magias-sempre p { margin: 8px 0 0; line-height: 1.5; overflow-wrap: anywhere; }

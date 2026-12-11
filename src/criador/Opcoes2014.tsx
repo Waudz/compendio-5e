@@ -46,9 +46,7 @@ export function ListaDeEscolhas({
         .map((c) => (
           <BlocoDeEscolha key={c.id} draft={draft} choice={c} onChange={onChange} />
         ))}
-      {sempre.length > 0 && (
-        <p role="note" className="muted"><strong>Sempre preparadas</strong> (não contam no limite): {sempre.map((m) => m.name).join(', ')}.</p>
-      )}
+      {sempre.length > 0 && <MagiasSemprePreparadas draft={draft} magias={sempre} />}
       {magias.length > 0 && (
         <div className="grupos-de-magia">
           {magias.map((c) => (
@@ -65,6 +63,29 @@ export function ListaDeEscolhas({
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Magias de domínio ou juramento já alcançadas, cada uma como item próprio; não são uma escolha e não contam no limite. */
+function MagiasSemprePreparadas({ draft, magias }: { draft: CharacterDraft; magias: ReturnType<typeof magiasSemprePreparadas2014> }) {
+  const titulo = draft.classId === 'paladin' ? 'Magias de juramento' : 'Magias de domínio';
+  return (
+    <div className="escolha-bloco">
+      <SecaoRecolhivel titulo={titulo} inicial resumo={`${magias.length} sempre ${magias.length === 1 ? 'preparada' : 'preparadas'}`}>
+        <p className="muted">Você já as tem: não contam no limite de magias preparadas.</p>
+        <ul className="magias-sempre">
+          {magias.map((m) => (
+            <li key={m.id}>
+              <details>
+                <summary><span>{m.name}</span><small>{m.level}º círculo</small></summary>
+                <p className="muted">{m.details}</p>
+                <p>{m.description}</p>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </SecaoRecolhivel>
     </div>
   );
 }
