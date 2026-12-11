@@ -331,3 +331,16 @@
 .cd-relation-list li { display: flex; align-items: center; gap: 6px; }
 .cd-relation-list li > .cd-relation { flex: 1; min-width: 0; }
 .previa-global-indicador button { margin:0 0 0 auto; padding:4px 10px; min-height:30px; font-size:12px; }
+
+/* Personagens: mesma composição com ou sem retrato; conhecimento discreto. */
+.cd-cards.uniforme.lista { grid-auto-rows:auto; }
+.cd-cards.uniforme.lista .cd-card-main { min-height:64px; padding:8px 44px 8px 10px; }
+.cd-cards.uniforme.lista > li:has(.cd-npc-visibilidade) .cd-card-main { padding-left:34px; }
+.cd-cards.uniforme.lista .cd-card-main .retrato-q { flex-shrink:0; }
+.cd-npc-visibilidade { position:absolute; left:10px; top:10px; z-index:2; color:var(--text-2); display:flex; pointer-events:none; }
+.cd-cards.lista .cd-npc-visibilidade { top:50%; transform:translateY(-50%); }
+.cd-cards.uniforme.grade li .cd-card-main:has(.retrato-q-vazio) > span:last-child { background:linear-gradient(transparent,rgba(0,0,0,.88)); border:0; color:#fff; padding:30px 12px 12px; justify-content:start; }
+.cd-cards.uniforme.grade li .cd-card-main:has(.retrato-q-vazio) :is(.nome-alcunha-apelido,.cd-card-legenda) { color:#ddd; }
+.cd-cards.uniforme.grade li .cd-card-main .retrato-q-vazio { padding:0 0 25%; }
+.cd-cards.uniforme.grade li .cd-card-main .retrato-q-vazio svg { width:45%; height:45%; max-width:100%; }
+.cd-cards.grade .cd-npc-visibilidade { color:#fff; filter:drop-shadow(0 1px 3px #000); }
