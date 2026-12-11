@@ -5,7 +5,7 @@ import { estaRevelada } from './chaves';
 import { apresentarNome } from '../rules/nome-exibicao';
 import { RotuloVital } from '../npc/ControleVital';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
-import { CircleHelp } from 'lucide-react';
+import { CircleHelp, UserRound, Eye, EyeOff } from 'lucide-react';
 import { iconeDeCriatura } from '../ui/iconesDeEntidade';
 import { useCampaigns } from '../CampaignsContext';
 import { useVersaoRegistros } from '../registrosStore';
@@ -66,7 +66,7 @@ export function ImagemRegistro({ entry, tamanho, ampliar }: { entry: Conheciment
   }
   if (entry.imagePath) return <ImagemConhecida path={entry.imagePath} framing={entry.framing} tamanho={tamanho} ampliar={titulo}/>;
   const catalogo = !entry.imageDefinitionId || entry.systemId !== 'dnd5e-2014' ? null : entry.category === 'monster' ? imagemDoMonstro(entry.imageDefinitionId) : null;
-  return <RetratoQuadrado src={catalogo} icone={catalogo ? undefined : entry.category === 'location' ? iconeDoLocal(entry.fields?.type) : entry.category === 'monster' && (entry.imageDefinitionId || entry.revealed) ? iconeDeCriatura(String(entry.fields?.classification ?? '')) : CircleHelp} tamanho={tamanho} ampliar={titulo}/>;
+  return <RetratoQuadrado src={catalogo} icone={catalogo ? undefined : entry.category === 'npc' ? UserRound : entry.category === 'location' ? iconeDoLocal(entry.fields?.type) : entry.category === 'monster' && (entry.imageDefinitionId || entry.revealed) ? iconeDeCriatura(String(entry.fields?.classification ?? '')) : CircleHelp} tamanho={tamanho} ampliar={titulo}/>;
 }
 
 /** Campos curtos que formam a linha abaixo do nome. */
@@ -189,10 +189,12 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const visto = entry.category === 'npc' ? apresentarNome(entry.title, apelido, entry.fields?.nameDisplay) : { nome: entry.title, alcunha: apelido && apelido !== entry.title ? apelido : null };
   // só o mestre: registro não publicado esconde tudo; publicado, cada chave não liberada é marcada
   const oculta = (k: string) => !!privado && (!entry.visible || !estaRevelada(entry.revealed ?? [], k));
-  const marca = (k: string) => oculta(k) ? <Oculto/> : null;
+  const indicador = (escondido: boolean) => <span className="cd-eye" role="img" aria-label={escondido?'Oculto dos jogadores':'Visível aos jogadores'} title={escondido?'Oculto dos jogadores':'Visível aos jogadores'}>{escondido?<EyeOff size={14}/>:<Eye size={14}/>}</span>;
+  const marca = (k: string) => privado && entry.category==='npc' ? indicador(oculta(k)) : oculta(k) ? <Oculto/> : null;
   const fatosMarcados = fatos.map(f => {
     const vaga = vagas.find(v => v.campo === f.k);
     const escondido = vaga ? !!privado && (!entry.visible || vaga.links.every(l => l.revealed === false)) : f.rotulo === 'Naturalidade' && !valor(f.k) ? false : oculta(f.k);
+    if(privado && entry.category==='npc') return {...f, valor:<>{f.valor} {indicador(escondido)}</>};
     return escondido ? { ...f, valor: <>{f.valor} <Oculto/></> } : f;
   });
   return <Carta trilha={trilha ?? nomesRegistro[entry.category]} topo={topo} acoes={acoes} nome={visto.nome}
