@@ -24,7 +24,7 @@ import { CLASSE_VISUAL, iconeDaClasse, iconeDaRaca, RACA_VISUAL } from "./opcoes
 import { ferramentasDaCategoria, origem2014, ORIGENS_2014, ROTULO_VEICULO } from "./origens-2014";
 import { equipamentoDaClasseAceito, etapaDaEscolha, pendencias2014, type EtapaId, type Pendencia } from "./pendencias";
 import {
-  automaticSpells2014, canonicalItem2014, change2014, choices2014, class2014, classes2014, decide2014, featureDescription2014, hpMode2014, hpRoll2014,
+  magiasSemprePreparadas2014, automaticSpells2014, canonicalItem2014, change2014, choices2014, class2014, classes2014, decide2014, featureDescription2014, hpMode2014, hpRoll2014,
   detalhesDaRaca2014, grupoDaRaca, label2014, origemEntregue2014, pacoteDaOrigem2014, proficiencyLabel2014, racasBase2014, raceTraits2014, selected2014, shortId, statistics2014,
 } from "./regras-2014";
 import { rotuloAtributo, rotuloPericia } from "./rotulos";
@@ -189,15 +189,19 @@ function EtapaClasse(p: PropsAssistente) {
           <dt>Equipamento</dt><dd>escolhido na etapa Equipamentos iniciais</dd>
         </dl>
         <Escolhas draft={draft} onChange={onChange} etapa="classe"/>
-        {sheet.features.some(id => featureDescription2014(id)) && <>
+        {caracteristicasDoPasso(sheet.features).length > 0 && <>
           <p className="escolha-divisor">Características até o nível {draft.level}</p>
-          <div className="etapa-tracos">{sheet.features.filter(id => featureDescription2014(id)).map(id => <SecaoRecolhivel key={draft.classId + id} titulo={label2014(id)}><p className="ficha-texto">{featureDescription2014(id)}</p></SecaoRecolhivel>)}</div>
+          <div className="etapa-tracos">{caracteristicasDoPasso(sheet.features).map(id => <SecaoRecolhivel key={draft.classId + id} titulo={label2014(id)}><p className="ficha-texto">{featureDescription2014(id)}</p></SecaoRecolhivel>)}</div>
         </>}
-        {automaticSpells2014(draft).length > 0 && <p className="muted">Magias concedidas pela raça ou subclasse (não contam no preparo): {automaticSpells2014(draft).map(m => m.name).join(", ")}.</p>}
+        {outrasConcedidas(draft).length > 0 && <p className="muted">Magias concedidas pela raça ou subclasse (não contam no preparo): {outrasConcedidas(draft).map(m => m.name).join(", ")}.</p>}
       </section>}
     </div>
   </>;
 }
+/** Sem os marcadores repetidos da tabela da classe: as magias de domínio têm bloco próprio logo acima. */
+const caracteristicasDoPasso = (ids: readonly string[]) => ids.filter(id => featureDescription2014(id) && !ehMarcadorDeDominio(id));
+const ehMarcadorDeDominio = (id: string) => ["domain-spells-", "divine-domain-improvement-"].some(p => (id.split("/").pop() ?? "").startsWith(p));
+const outrasConcedidas = (d: CharacterDraft) => { const jaListadas = new Set(magiasSemprePreparadas2014(d).map(m => m.id)); return automaticSpells2014(d).filter(m => !jaListadas.has(m.id)); };
 const conjuracaoDaClasse = (d: CharacterDraft) => { const s = class2014(d).data.spellcasting; return s ? `${rotuloAtributo(s.ability)}, a partir do nível ${s.startsAtLevel}` : "não conjura"; };
 const proficienciasDaClasse = (d: CharacterDraft, salvaguardas: boolean) => class2014(d).effects.flatMap(e => e.type === "proficiency" && (e.category === "save") === salvaguardas ? [proficiencyLabel2014(`${e.category}: ${e.target}`).replace(/^Resistência: /, "")] : []).join(", ") || "nenhuma";
 

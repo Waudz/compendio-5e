@@ -46,9 +46,9 @@ export function ListaDeEscolhas({
         .map((c) => (
           <BlocoDeEscolha key={c.id} draft={draft} choice={c} onChange={onChange} />
         ))}
-      {sempre.length > 0 && <MagiasSemprePreparadas draft={draft} magias={sempre} />}
       {magias.length > 0 && (
         <div className="grupos-de-magia">
+          {sempre.length > 0 && <MagiasSemprePreparadas draft={draft} magias={sempre} />}
           {magias.map((c) => (
             <Choice
               key={c.id}
@@ -67,25 +67,48 @@ export function ListaDeEscolhas({
   );
 }
 
-/** Magias de domínio ou juramento já alcançadas, cada uma como item próprio; não são uma escolha e não contam no limite. */
+/** Magias de domínio ou juramento: o mesmo bloco das magias preparadas, já marcadas e sem poder desmarcar. */
 function MagiasSemprePreparadas({ draft, magias }: { draft: CharacterDraft; magias: ReturnType<typeof magiasSemprePreparadas2014> }) {
-  const titulo = draft.classId === 'paladin' ? 'Magias de juramento' : 'Magias de domínio';
+  const [aberta, setAberta] = useState(true), [vista, setVista] = useState('');
+  const id = useId(), titulo = draft.classId === 'paladin' ? 'Magias de juramento' : 'Magias de domínio';
+  const previa = magias.find((m) => m.id === vista);
   return (
-    <div className="escolha-bloco">
-      <SecaoRecolhivel titulo={titulo} inicial resumo={`${magias.length} sempre ${magias.length === 1 ? 'preparada' : 'preparadas'}`}>
-        <p className="muted">Você já as tem: não contam no limite de magias preparadas.</p>
-        <ul className="magias-sempre">
-          {magias.map((m) => (
-            <li key={m.id}>
-              <details>
-                <summary><span>{m.name}</span><small>{m.level}º círculo</small></summary>
-                <p className="muted">{m.details}</p>
-                <p>{m.description}</p>
-              </details>
-            </li>
-          ))}
-        </ul>
-      </SecaoRecolhivel>
+    <div className="grupo-magia" role="group" aria-labelledby={id + '-titulo'}>
+      <h4>
+        <button type="button" className="grupo-magia-titulo" aria-expanded={aberta} onClick={() => setAberta((a) => !a)}>
+          {aberta ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+          <span id={id + '-titulo'} className="grupo-magia-rotulo">
+            <span>{titulo}</span>{' '}
+            <span className="grupo-magia-contador">{magias.length} sempre preparadas</span>
+          </span>
+        </button>
+      </h4>
+      {aberta && (
+        <div className="grupo-magia-corpo">
+          <p className="muted" style={{ fontSize: 12, margin: "6px 0" }}>Você já as tem: não contam no limite de magias preparadas.</p>
+          <div className="lista-de-opcoes">
+            {magias.map((m) => (
+              <div className="character-spell-option" key={m.id}>
+                <label className="check">
+                  <input type="checkbox" checked disabled readOnly />
+                  {m.name}
+                </label>
+                <button type="button" className="btn-secondary" aria-label={'Ver detalhes de ' + m.name} onClick={() => setVista(m.id)}>
+                  Ver detalhes
+                </button>
+              </div>
+            ))}
+          </div>
+          {previa && (
+            <section aria-label="Detalhes de magia">
+              <h4>{previa.name}</h4>
+              <p>{previa.level}º círculo · {previa.details}</p>
+              <p>{previa.description}</p>
+              <button type="button" className="btn-secondary" onClick={() => setVista('')}>Fechar detalhes de magia</button>
+            </section>
+          )}
+        </div>
+      )}
     </div>
   );
 }
