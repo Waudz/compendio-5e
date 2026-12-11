@@ -15,6 +15,7 @@ import type { TabSpec } from "../workspace";
 import { useAcoesDoRegistro } from "./acoesDoRegistro";
 import { CartoesCategoria } from "./ComponentesCategoria";
 import { BotaoDeVisibilidade } from "./BotaoDeVisibilidade";
+import { SeloDoRetrato } from "./SeloDoRetrato";
 import { EVENTO_CODEX, useCodexApi, type CodexLink } from "./conhecimento";
 import { registroSpec } from "./navegacao";
 import { useLinhasCampanha, type LinhaCompendio } from "./consulta";
@@ -174,7 +175,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSel
     {/* a mesma identidade das fichas de personagem, NPC, criatura e recipiente */}
     <div className="ficha ficha-jogo local-ficha"><section className="ficha-cabecalho" aria-label="Resumo do local">
       <CabecalhoFicha nome={local.title} linhas={local.entry?.fields?.type ? <p className="ficha-linha-origem">{local.entry.fields.type}</p> : null}
-        retrato={<span className="ficha-retrato">{local.entry?.imagePath ? <ImagemRegistro entry={local.entry} tamanho={104} ampliar/> : <RetratoQuadrado icone={MapPin} tamanho={104}/>}</span>}
+        retrato={<span className="ficha-retrato">{local.entry?.imagePath ? <ImagemRegistro entry={local.entry} tamanho={104} ampliar/> : <RetratoQuadrado icone={MapPin} tamanho={104}/>}{local.entry?.imagePath && <SeloDoRetrato entry={local.entry}/>}</span>}
         acoes={mestre && local.entry ? <><BotaoDeVisibilidade entry={local.entry}/><button type="button" className="ficha-botao" onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button></> : undefined}/>
     </section></div>
     <div className="ficha-subnav abas-padrao" role="tablist" aria-label={`Seções de ${local.title}`}>

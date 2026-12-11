@@ -1,6 +1,7 @@
 /** Carta narrativa de um registro. A mesma composição serve ao mestre, ao jogador e à prévia; o jogador e a prévia
  *  exibem exclusivamente o que veio na projeção do servidor. Criaturas nunca mostram estatísticas aqui. */
 import { Oculto } from './Oculto';
+import { SeloDoRetrato } from './SeloDoRetrato';
 import { estaRevelada } from './chaves';
 import { apresentarNome } from '../rules/nome-exibicao';
 import { RotuloVital } from '../npc/ControleVital';
@@ -202,7 +203,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   return <Carta trilha={trilha ?? nomesRegistro[entry.category]} topo={topo} acoes={acoes} nome={visto.nome}
     alcunha={visto.alcunha} linha={linha || (criatura ? null : entry.category === 'npc' ? null : nomesRegistro[entry.category])}
     formato={entry.category === 'location' ? 'panorama' : entry.category === 'organization' ? 'simbolo' : 'retrato'}
-    imagem={capaDoRegistro === null ? undefined : <ImagemRegistro entry={entry} tamanho={128} ampliar/>}>
+    imagem={capaDoRegistro === null ? undefined : <span className="cd-retrato-marcado"><ImagemRegistro entry={entry} tamanho={128} ampliar/><SeloDoRetrato entry={entry}/></span>}>
     {(mostrar || !!estado) && <>
       {estado}
       {pai && <CaminhoDoLocal key={`${active?.campaign.id}:${active?.role}:${entry.id}:${pai.targetId}`} entry={entry} pai={pai} revisao={items} onAbrir={onOpenContent}/>}

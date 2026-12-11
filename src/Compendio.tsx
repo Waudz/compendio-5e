@@ -20,6 +20,7 @@ import { VoltarCompendio, RegistroCompendioPagina } from "./compendio/Paginas";
 import { ehMagico, useVisibilidadeDeItens } from "./compendio/dadosDaCampanha";
 import { ConhecimentoDoItem } from "./compendio/RegistrarComoDescoberta";
 import { BotaoDeVisibilidade } from "./compendio/BotaoDeVisibilidade";
+import { SeloDoRetrato } from "./compendio/SeloDoRetrato";
 import { EyeOff } from "lucide-react";
 import { useFichasComNpcs } from "./npc/estado";
 import { useFichas } from "./RegistrosContext";
@@ -416,7 +417,7 @@ function FichaDoCatalogo({efetiva,registro,ficha,onOpenContent}:{efetiva:Definic
  const gerenciar=doRegistro.find(a=>a.rotulo==='Gerenciar conhecimento')?.acao;
  const olho=registro?<BotaoDeVisibilidade entry={registro}/>:gerenciar?<button type="button" className="ficha-botao" aria-label="Gerenciar conhecimento" title="Oculto dos jogadores. Gerenciar conhecimento" onClick={gerenciar}><EyeOff size={16} aria-hidden="true"/></button>:undefined;
  const menu=[...doRegistro.filter(a=>a.rotulo!=='Editar'),...catalogo.acoes.filter(a=>a.rotulo!=='Editar nesta campanha')];
- return <><AcoesDoRegistroContext.Provider value={{editar:catalogo.disponivel?()=>setSecao('identidade'):editarRegistro,menu,rotulo:'Mais ações da criatura',olho}}>
+ return <><AcoesDoRegistroContext.Provider value={{editar:catalogo.disponivel?()=>setSecao('identidade'):editarRegistro,menu,rotulo:'Mais ações da criatura',olho,marcaDoRetrato:registro?<SeloDoRetrato entry={registro}/>:undefined}}>
    <FichaMonstro {...ficha} nota={catalogo.personalizado} onEditarFicha={catalogo.disponivel?aba=>setSecao(aba==='habilidades'||aba==='magias'?'habilidades':'estatisticas'):undefined}/>
   </AcoesDoRegistroContext.Provider>
   {daCampanha.falha&&<p role="alert" className="notice err">{daCampanha.falha}</p>}

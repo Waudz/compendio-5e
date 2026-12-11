@@ -777,3 +777,8 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - Novos tipos entre pessoas (profissionais, hierárquicas, familiares, sociais), seletor por grupos, inversa automática; cargo nos profissionais e hierárquicos. Sem migração (o banco aceita o "kind" livre).
 - Editar relação personalizada recupera a inversa (lida no registro do outro lado, pois o servidor devolve só o lado da página).
 - Lista e grade: a segunda linha é o tipo do registro; o conhecimento fica no olho (tooltip), nos filtros e no gerenciamento.
+
+## Visibilidade do retrato (11/12/2026)
+- Gerenciar conhecimento: "Retrato" (NPC, criatura) / "Imagem" (local, organização), controlado pela chave `image` que o servidor já aplica; olho discreto sobre o retrato na página do mestre.
+- NPC com ficha de personagem guarda o retrato na ficha: ao liberar, o app copia a imagem para o registro (só então os jogadores a recebem). Trocar depois o retrato da ficha não atualiza a cópia: envie pelo lápis do retrato na página.
+- Pendência de segurança (exige migração): o bucket `campaign-assets` é legível por membro da campanha; um retrato de ficha oculto pode ser alcançado por quem consultar o armazenamento diretamente.

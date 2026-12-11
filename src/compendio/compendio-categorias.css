@@ -372,3 +372,7 @@
 /* seleção em lote: a caixa fica no canto, o olho desce */
 .cd-cards.grade > li.cd-marcavel .cd-marcas { top:42px; }
 .cd-cards.lista > li.cd-marcavel .cd-marcas { left:44px; }
+/* olho do mestre sobre o retrato na página */
+.ficha-retrato, .ficha-retrato-caixa, .cd-retrato-marcado { position:relative; }
+.cd-retrato-marcado { display:inline-block; }
+.cd-retrato-olho { position:absolute; left:5px; top:5px; z-index:2; display:flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:7px; background:rgba(0,0,0,.55); color:#fff; }
