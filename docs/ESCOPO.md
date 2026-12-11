@@ -693,3 +693,21 @@ A atualização da PWA não toca na sessão: o service worker não intercepta o 
 **A conferir pelo ChatGPT responsável pelo Supabase** (Authentication > Sessions): "Single session per user" desligado; "Time-box user sessions" e "Inactivity timeout" sem limite (ou o desejado); detecção de reuso de refresh token com intervalo de 10 s; modelos de e-mail com o nome "Compêndio" (sem "5e"). Nada foi alterado em produção.
 
 Testes: `src/sessao.test.tsx` (inclui a biblioteca real com rede simulada). Falta validar em aparelho real após dias sem uso.
+
+## Entregas de 10/12/2026 (publicadas na main)
+
+Publicado, com testes automáticos; **falta validar em aparelho real**:
+
+- Domínios de clérigo do Livro do Jogador (Tempestade, Conhecimento, Enganação, Guerra, Luz, Natureza) em `src/criador/dominios-extra.ts`, com textos próprios, magias sempre preparadas, escolhas, recursos e opções de Canalizar Divindade.
+- Habilidades da ficha sem duplicação: ações ligadas à característica por identificador; Canalizar Divindade é um recurso compartilhado.
+- Criação salva sozinha na campanha assim que há nome, retoma na etapa; sem nome, fica em "Em criação". A subida de nível guarda as escolhas neste navegador (não sincroniza entre aparelhos).
+- Selo "Novo" não expira; sai ao consultar ou "Marcar como visto" (jogador ou mestre; o estado fica na ficha).
+- Valor de uma unidade nos inventários; "Equipamento base" escolhido no cartão de prévia da entrega.
+
+Em aberto:
+
+- Magia Onda Destrutiva, Vinha Agarradora e Manto do Cruzado existem no criador e na ficha, não na lista de magias do Compêndio.
+- Magias do Círculo da Terra (druida) não são concedidas.
+- Nomes de magias de 1º a 9º círculo: só "Identificar" corrigido; falta a lista do Livro do Jogador em português para conferir o restante.
+- Ficha compacta, janelas e skeletons (§61–65, §70, §78–82, §86) e cabeçalho, grades, consultas e Fada no criador (§66–68, §71, §72, §74, §76–77).
+- Testes de navegador falhando: `compendio-conhecimento.spec.ts:26` (computador e celular), `historico.spec.ts:4`, `inicio-campanha.spec.ts:114`.
