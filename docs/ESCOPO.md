@@ -768,3 +768,7 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - NPCs, Organizações, Locais, Bestiário e Documentos usam o mesmo cartão (`CartoesCategoria`): nome e dado complementar sobre a imagem, ícone da categoria sem imagem, olho/olho riscado no canto superior esquerdo (só mestre), reticências no direito. Selos textuais de conhecimento e liberação saíram.
 - Personagem morto: caveira vermelha discreta ao lado do olho (tooltip "Morto"), sem texto; vivo e morto têm o mesmo desenho. Na página o estado continua por extenso.
 - Nas páginas, o olho ao lado do Editar (`BotaoDeVisibilidade`) abre "Gerenciar conhecimento"; em Documentos libera/retira a liberação; em item mágico do catálogo alterna Conhecido/Desconhecido. Campos têm olho discreto (documentos não, a decisão é do documento inteiro).
+
+## PV de NPC com ficha de monstro (11/12/2026)
+- A ficha do NPC tem PV atual/máximo com barra, dano, cura, PV temporários, "Definir PV atuais" e condições, usando a mesma fila e a mesma gravação da Iniciativa (`character_life`, por NPC). Sem migração.
+- PV máximo próprio: pelo Editar da ficha (a cópia do NPC; o Bestiário não muda). NPC ligado a criatura compartilhada cria a cópia própria ao editar.

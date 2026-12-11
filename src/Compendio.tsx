@@ -21,6 +21,10 @@ import { ehMagico, useVisibilidadeDeItens } from "./compendio/dadosDaCampanha";
 import { ConhecimentoDoItem } from "./compendio/RegistrarComoDescoberta";
 import { BotaoDeVisibilidade } from "./compendio/BotaoDeVisibilidade";
 import { EyeOff } from "lucide-react";
+import { useFichasComNpcs } from "./npc/estado";
+import { useFichas } from "./RegistrosContext";
+import { useVitais } from "./vitais/loja";
+import type { AcaoCriatura } from "./vitais/criatura";
 import { iconeDeItem } from "./ui/iconesDeEntidade";
 import { RegistrarDescoberta } from "./compendio/RegistrosCampanha";
 import { Carta } from "./compendio/Carta";
@@ -345,13 +349,30 @@ export function MonstroPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Tab
   registro={registro} terceira={{id:'identidade',rotulo:'Identidade',conteudo:<AbaBestiario definitionId={id} registro={registro} onOpenContent={onOpenContent}/>}}/>;
 }
 
+/** PV do NPC com ficha de criatura: a mesma fonte e as mesmas regras da Iniciativa, guardados por NPC (nunca no Bestiário). */
+function useVidaDoNpc(id:string|undefined){
+ const fichas=useFichas(),{active}=useCampaigns(),comNpcs=useFichasComNpcs(fichas,!!id);
+ const maximo=id?comNpcs.criaturas.get(id)?.pv:undefined;
+ const vit=useVitais(maximo!==undefined?comNpcs.api:null,id&&maximo!==undefined?[id]:[],active?.campaign.id??null);
+ const loja=vit.loja,vital=id?vit.ver(id):undefined;
+ // mudar o PV máximo na ficha relê na hora
+ useEffect(()=>{if(loja&&id&&maximo!==undefined)void loja.ler([id]);},[loja,id,maximo]);
+ if(!id||!loja||!vital)return {};
+ return {avisoDeVida:vit.erro,instancia:{pv:vital.pv,temp:vital.temp,condicoes:vital.condicoes,soVitais:true},
+  onAgir:(a:AcaoCriatura)=>{if(maximo===undefined)return;
+   if(a.tipo==='condicao')loja.enviar(id,a);
+   else if(a.tipo==='dano'||a.tipo==='temporarios')loja.enviar(id,{tipo:a.tipo,valor:a.valor});
+   else if(a.tipo==='cura'||a.tipo==='definir')loja.enviar(id,{tipo:a.tipo,valor:a.valor,maximo});}};
+}
+
 /** Ficha de combate de um NPC: o mesmo modelo de criatura, com a identidade narrativa do próprio NPC. */
 export function NpcFichaPagina({id,onOpenContent}:{id:string;onOpenContent:(s:TabSpec)=>void}){
  const {active}=useCampaigns(),knowledge=useConhecimento(),previa=useModoJogador().ativa;const master=active?.role==='mestre'&&!previa,emAbas=useNpcEmAbas();
  const npc=knowledge.items.find(x=>x.id===id&&x.category==='npc');
  const [fichando,setFichando]=useState<'editar'|'gerenciar'|null>(null);
+ const vida=useVidaDoNpc(master&&npc?.combatDefinitionId&&!npc.characterSheet?id:undefined);
  if(!knowledge.loading&&npc&&(!npc.combatDefinitionId||(master&&!emAbas)))return <RegistroCompendioPagina id={id} onOpenContent={onOpenContent}/>;
- return <PaginaFichaTecnica alcunha={npc?apresentarNome(npc.title,npc.fields?.nickname,npc.fields?.nameDisplay).alcunha:undefined} definitionId={master?npc?.combatDefinitionId:undefined} nome={npc?nomeDoRegistro(npc):undefined} retrato={npc?<ImagemRegistro entry={npc} tamanho={144} ampliar/>:undefined} carregando={knowledge.loading}
+ return <PaginaFichaTecnica {...vida} alcunha={npc?apresentarNome(npc.title,npc.fields?.nickname,npc.fields?.nameDisplay).alcunha:undefined} definitionId={master?npc?.combatDefinitionId:undefined} nome={npc?nomeDoRegistro(npc):undefined} retrato={npc?<ImagemRegistro entry={npc} tamanho={144} ampliar/>:undefined} carregando={knowledge.loading}
   memoria={`${active?.campaign.id}:npc:${id}`} onOpenContent={onOpenContent} semAcoes
   onEditarFicha={master&&npc?()=>setFichando('editar'):undefined} donoDaFicha={master&&npc&&tipoDeFicha(npc)==='criatura'?npc:undefined}
   inventario={master&&npc?<PertencesNpc key={npc.id} entry={npc} onOpenContent={onOpenContent}/>:undefined}
@@ -360,14 +381,14 @@ export function NpcFichaPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Ta
   terceira={{id:'identidade',rotulo:'Identidade',conteudo:<div className="ficha-embutida"><RegistroCompendioPagina id={id} onOpenContent={onOpenContent} semFicha/></div>}}/>;
 }
 
-function PaginaFichaTecnica({alcunha,definitionId,nome,retrato,memoria,terceira,carregando=false,semAcoes=false,onOpenContent,onEditarFicha,menu,sobre,inventario,registro,donoDaFicha}:{/** NPC com ficha própria: edita identidade e ficha no mesmo editor do Bestiário. */donoDaFicha?:Conhecimento;registro?:Conhecimento;alcunha?:string|null;onEditarFicha?:()=>void;menu?:ReactNode;sobre?:ReactNode;inventario?:ReactNode;definitionId?:string;nome?:string;retrato?:ReactNode;memoria:string;terceira:AbaExtra;carregando?:boolean;semAcoes?:boolean;onOpenContent:(s:TabSpec)=>void}){
+function PaginaFichaTecnica({instancia,onAgir,avisoDeVida,alcunha,definitionId,nome,retrato,memoria,terceira,carregando=false,semAcoes=false,onOpenContent,onEditarFicha,menu,sobre,inventario,registro,donoDaFicha}:{/** PV do NPC em jogo (os mesmos da Iniciativa). */instancia?:ComponentProps<typeof FichaMonstro>['instancia'];onAgir?:ComponentProps<typeof FichaMonstro>['onAgir'];avisoDeVida?:string|null;/** NPC com ficha própria: edita identidade e ficha no mesmo editor do Bestiário. */donoDaFicha?:Conhecimento;registro?:Conhecimento;alcunha?:string|null;onEditarFicha?:()=>void;menu?:ReactNode;sobre?:ReactNode;inventario?:ReactNode;definitionId?:string;nome?:string;retrato?:ReactNode;memoria:string;terceira:AbaExtra;carregando?:boolean;semAcoes?:boolean;onOpenContent:(s:TabSpec)=>void}){
  const {active}=useCampaigns(),voltar=useContext(VoltarPaginaContext),definicoes=useDefinicoes(),previa=useModoJogador().ativa;
  const [data,setData]=useState<{id:string;definicao?:Definicao;error?:string}>();
  useEffect(()=>{let alive=true;if(definitionId&&!definicoes.carregando)void carregarDefinicao('monster',definitionId,definicoes.lista).then(definicao=>{if(alive){setData({id:definitionId,definicao});if(definicao&&!nome)registrarTitulo(definitionId,definicao.nome);}},()=>{if(alive)setData({id:definitionId,error:'Não foi possível carregar a criatura.'});});return()=>{alive=false;};},[definitionId,definicoes.lista,definicoes.carregando]);
  if(active&&(active.role!=='mestre'||previa))return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent}/><Aviso t="A ficha técnica é exclusiva do mestre. Consulte o que seu grupo conhece em Bestiário."/></div>;
  const atual=data&&data.id===definitionId?data:undefined,efetiva=atual?.definicao?.kind==='monster'?atual.definicao:undefined;
  if(!efetiva)return <div className="content cd-page">{voltar&&<VoltarCompendio onOpenContent={onOpenContent} label="Voltar"/>}{atual?<Aviso erro t={atual.error??'Criatura não encontrada.'}/>:<Carregando texto={carregando?'Carregando registro…':'Carregando criatura…'}/>}</div>;
- const ficha={alcunha:alcunha??undefined,inventario,monstro:efetiva.monstro,nome,retrato,personalizado:!!efetiva.campanha,memoria,terceira,onAbrirMagia:(ref:string)=>onOpenContent({kind:'magia',ref})};
+ const ficha={instancia,onAgir,voltar:avisoDeVida?<p role="alert" className="notice err">{avisoDeVida}</p>:undefined,alcunha:alcunha??undefined,inventario,monstro:efetiva.monstro,nome,retrato,personalizado:!!efetiva.campanha,memoria,terceira,onAbrirMagia:(ref:string)=>onOpenContent({kind:'magia',ref})};
  if(!semAcoes)return <FichaDoCatalogo key={memoria} efetiva={efetiva} registro={registro} ficha={ficha} onOpenContent={onOpenContent}/>;
  if(donoDaFicha)return <FichaDeNpcComEditor key={memoria} efetiva={efetiva} npc={donoDaFicha} ficha={ficha} menu={menu} sobre={sobre}/>;
  return <><FichaMonstro key={memoria} {...ficha} onEditarFicha={onEditarFicha} acoes={menu}/>{sobre}</>;

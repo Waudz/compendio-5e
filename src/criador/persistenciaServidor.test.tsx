@@ -631,6 +631,40 @@ describe("página Personagens", () => {
     expect(banco.fichas.find(f => f.id === id)!.draft.currency).toMatchObject({ gp: 25 });
   });
 
+  it("PV de NPC com ficha de monstro: controles na página, independentes entre si e iguais aos da Iniciativa", async () => {
+    await criarPersonagem("Thorin"); cleanup();
+    const fichas = fichasEmMemoria(mestreUser.id, banco), codex = codexDemo(true, "ca", fichas.npc);
+    const goblin = (await (await import("../catalogue/contratos")).monstroPorId("goblin"))!;
+    const criar = async (nome: string, op: string) => {
+      const id = await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: nome, secret: "", fields: {} });
+      await codex.definirFichaNpc!("ca", id, 1, { tipo: "criatura", base: "goblin", definicao: { ...goblin, id: `custom-npc-${id}`, nome }, secoes: [] }, { operacao: op });
+      return id;
+    };
+    const garra = await criar("Garra", "op-1"), presa = await criar("Presa", "op-2");
+    const vida = async (id: string) => (await codex.vidas!("ca")).find(v => v.noteId === id);
+    await montar(mestreUser, true, codex); await abrirPersonagens();
+    fireEvent.click(await within(await screen.findByRole("list", { name: "NPCs" })).findByRole("button", { name: /^Garra/ }));
+    await waitFor(() => expect(screen.getByTestId("ficha-pv").textContent).toBe("7 / 7"), { timeout: 5000 });
+    fireEvent.change(screen.getByLabelText("Quantidade de pontos de vida"), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Aplicar dano" }));
+    await waitFor(async () => expect((await vida(garra))?.pv).toBe(4));
+    fireEvent.change(screen.getByLabelText("Quantidade de pontos de vida"), { target: { value: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Curar" }));
+    await waitFor(async () => expect((await vida(garra))?.pv).toBe(6));
+    fireEvent.click(screen.getByRole("button", { name: "Definir PV atuais" }));
+    fireEvent.change(screen.getByLabelText("Novo valor de PV atuais"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Definir" }));
+    await waitFor(async () => expect((await vida(garra))?.pv).toBe(5));
+    expect(screen.getByTestId("ficha-pv").textContent).toBe("5 / 7");
+    expect((await vida(presa))?.pv ?? null).toBeNull();   // o outro goblin não muda
+    fireEvent.click(menu().getByRole("button", { name: "Iniciativa" }));
+    { const b = await screen.findByRole("button", { name: "Adicionar combatentes" }).catch(() => null); if (b) fireEvent.click(b); }
+    fireEvent.change(await screen.findByLabelText("Buscar combatentes"), { target: { value: "Garra" } });
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Selecionar Garra" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Adicionar \d+ ao combate$/ }));
+    await waitFor(() => expect(screen.getByLabelText("PV de Garra").textContent).toMatch(/5\/7/));
+  });
+
   it("Iniciativa, Personagens e identidade usam o mesmo estado do NPC: dano persiste, 0 PV não é morte, confirmar a morte tira o NPC da lista", async () => {
     await criarPersonagem("Thorin"); cleanup();
     const fichas = fichasEmMemoria(mestreUser.id, banco), codex = codexDemo(true, "ca", fichas.npc);

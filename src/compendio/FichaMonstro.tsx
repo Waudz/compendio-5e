@@ -37,7 +37,7 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
   /** Nome exibido (ex.: o do NPC); por padrão, o da criatura. */
   nome?: string; /** Alcunha do NPC: a identidade do NPC não é trocada pelo nome da criatura-base. */ alcunha?: string; retrato?: ReactNode; personalizado: boolean;
   /** Usuário/campanha/definição: lembra a aba nesta sessão. */
-  memoria: string; terceira?: AbaExtra; /** Dados desta instância em jogo: substituem PV, iniciativa e mostram condições. */ instancia?: { pv?: number; temp?: number; iniciativa?: number; condicoes?: string[]; situacao?: string; exaustao?: number; modificadores?: ModTemporario[] }; voltar?: ReactNode; acoes?: ReactNode; onAbrirMagia?: (id: string) => void;
+  memoria: string; terceira?: AbaExtra; /** Dados desta instância em jogo: substituem PV, iniciativa e mostram condições. */ instancia?: { pv?: number; temp?: number; iniciativa?: number; condicoes?: string[]; situacao?: string; exaustao?: number; modificadores?: ModTemporario[]; /** Só o que o NPC guarda entre combates: PV, temporários e condições. */ soVitais?: boolean }; voltar?: ReactNode; acoes?: ReactNode; onAbrirMagia?: (id: string) => void;
 }) {
   const extras = useContext(AbasExtrasContext), registro = useContext(AcoesDoRegistroContext);
   const abas: [Aba, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ...(conjuraNoBloco(m) ? [["magias", "Magias"] as [Aba, string]] : []), ...(inventario ? [["inventario", "Inventário"] as [Aba, string]] : []), ...(terceira ? [[terceira.id, terceira.rotulo] as [Aba, string]] : []), ...extras.map((e): [Aba, string] => [e.id, e.rotulo])];
@@ -79,10 +79,10 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
       </div>
       {emJogo && <div className="ficha-painel-jogo">
         <div className="ficha-controles">
-          <AjusteDePv pv={instancia!.pv!} temp={instancia!.temp ?? 0} maximo={pvMax} onAcao={a => onAgir!({ tipo: a.tipo, valor: a.valor })}/>
+          <AjusteDePv pv={instancia!.pv!} temp={instancia!.temp ?? 0} maximo={pvMax} comDefinir onAcao={a => onAgir!({ tipo: a.tipo, valor: a.valor })}/>
         </div>
         <div className="ficha-estados">
-          <Exaustao nivel={exaustao} onNivel={nivel => onAgir!({ tipo: "exaustao", nivel })}/>
+          {!instancia!.soVitais && <Exaustao nivel={exaustao} onNivel={nivel => onAgir!({ tipo: "exaustao", nivel })}/>}
           <Condicoes ativas={instancia!.condicoes ?? []} semExaustao onAlternar={(nome, ativa) => onAgir!({ tipo: "condicao", nome, ativa })}/>
         </div>
         {exaustao >= 6 && <p className="ficha-aviso" role="alert">Exaustão nível 6: a criatura morre.</p>}
@@ -91,7 +91,7 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
     </section>
     <nav className="ficha-subnav" aria-label="Seções da ficha">{abas.map(([a, rotulo]) => <button key={a} type="button" className={aba === a ? "active" : ""} aria-current={aba === a ? "true" : undefined} onClick={() => trocar(a)}>{rotulo}</button>)}</nav>
     <div className="ficha-conteudo" data-aba={aba} role="region" aria-label={`Detalhes de ${titulo}`}>
-      {aba === "ficha" && <div className="ficha-pilha">{emJogo && <ModificadoresTemporarios lista={instancia!.modificadores ?? []} onMudar={lista => onAgir!({ tipo: "modificadores", lista })}/>}<FichaDoMonstro monstro={m}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
+      {aba === "ficha" && <div className="ficha-pilha">{emJogo && !instancia!.soVitais && <ModificadoresTemporarios lista={instancia!.modificadores ?? []} onMudar={lista => onAgir!({ tipo: "modificadores", lista })}/>}<FichaDoMonstro monstro={m}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
       {aba === "habilidades" && <div className="ficha-pilha"><HabilidadesDoMonstro monstro={m} parte="resto" onAbrirMagia={onAbrirMagia}/></div>}
       {aba === "magias" && <div className="ficha-pilha"><HabilidadesDoMonstro monstro={m} parte="magias" onAbrirMagia={onAbrirMagia}/></div>}
       {aba === "inventario" && inventario}
