@@ -37,7 +37,7 @@ import { temConteudo } from "../ConteudoLeve";
 import type { BlocoTexto } from "../inicio";
 import { useIdentidades, useLinhasCampanha } from "./consulta";
 import { useVinculos, ListaVinculos, NovoVinculoBotao } from "./Vinculos";
-import { ESTABELECIMENTOS, podeConterLocal, RELACOES, VAGAS, type Vaga } from "./relacoes";
+import { ESTABELECIMENTOS, podeConterLocal, RELACOES, VAGAS, opcoesDeRelacao, montarRelacao, PERSONALIZADA, COM_CARGO, type Vaga } from "./relacoes";
 import type { TabSpec } from "../workspace";
 import {
   validarImagemConhecimento,
@@ -213,6 +213,20 @@ export function EditorConhecimento({
   const [adicionados,setAdicionados]=useState<(EdicaoVinculos['adicionar'][number]&{linha:CodexLink})[]>([]);
   const linksDoRascunho=[...vinculos.links.filter(l=>!removidos.includes(l.id)),...adicionados.map(a=>a.linha)];
   const idDaPagina = entry?.id ?? NOVO;
+  const [editandoVinculo,setEditandoVinculo]=useState<CodexLink>();
+  const [tipoVinculo,setTipoVinculo]=useState('related:a');
+  const [cargoVinculo,setCargoVinculo]=useState('');
+  const [customVinculo,setCustomVinculo]=useState({ida:'',volta:''});
+  const abrirVinculo=(l:CodexLink)=>{setEditandoVinculo(l);setTipoVinculo(l.kind==='custom'?'custom':l.kind+':'+(l.outgoing?'a':'b'));setCargoVinculo(cargos[l.id]??l.role??'');setCustomVinculo({ida:l.relation,volta:''});};
+  const opcoesVinculo=editandoVinculo?opcoesDeRelacao(category,editandoVinculo.category,{atual:fields.type,alvo:dados.rows.find(r=>r.id===editandoVinculo.targetId)?.entry?.fields?.type}):[];
+  const salvarVinculo=()=>{const l=editandoVinculo;if(!l)return;
+    if(tipoVinculo===l.kind+':'+(l.outgoing?'a':'b')&& !l.id.startsWith('draft:')){setCargos(x=>({...x,[l.id]:cargoVinculo}));setEditandoVinculo(undefined);return;}
+    const novo=montarRelacao(tipoVinculo,idDaPagina,l.targetId,customVinculo,{atual:category,alvo:l.category});if(!novo)return;
+    const relation={kind:novo.kind,label:novo.label,inverse:novo.inverse,revealed:l.revealed===true,...(COM_CARGO.includes(novo.kind)&&cargoVinculo.trim()?{role:cargoVinculo.trim()}:{})};
+    if(!l.id.startsWith('draft:'))setRemovidos(xs=>[...xs,l.id]);
+    setAdicionados(xs=>[...xs.filter(a=>a.linha.id!==l.id),{source:novo.source,target:novo.target,relation,linha:{...l,id:'draft:'+crypto.randomUUID(),kind:novo.kind,relation:novo.source===idDaPagina?novo.label:novo.inverse,outgoing:novo.source===idDaPagina,role:relation.role}}]);
+    setEditandoVinculo(undefined);
+  };
   const vinculadosEm = (v: Vaga) => linksDoRascunho.filter((l) => l.kind === v.kind && l.outgoing === v.outgoing);
   const candidatos = (v: Vaga) => dados.rows.filter((r) => r.id !== entry?.id && r.category === "location"
     // naturalidade não aceita estabelecimentos; o local superior respeita a escala dos tipos
@@ -484,16 +498,17 @@ export function EditorConhecimento({
       <div className="cd-editor-longos">{campos.filter((f) => f.long && !(documento && f.id === "context")).map(campo)}</div>
       {(!novaForma || linksDoRascunho.some((l) => !(l.outgoing && ehPapel(l.kind)))) && <section className="cd-relations" aria-label="Vínculos">
           <h3>Vínculos</h3>
-          <p className="muted">{entry ? "Vínculos só serão gravados ao salvar esta edição. Cancelar preserva os vínculos existentes." : "Os vínculos são gravados junto com o registro, ao salvar."}</p>
+          
           {vinculos.error && <Aviso erro t={vinculos.error} />}
           {/* os que ocupam um campo próprio são removidos no próprio campo, acima */}
           <ListaVinculos
-            links={linksDoRascunho.filter((l) => !vagas.some((v) => v.kind === l.kind && v.outgoing === l.outgoing) && !(novaForma && l.outgoing && ehPapel(l.kind)))}
+            links={linksDoRascunho.map(l=>({...l,role:cargos[l.id]??l.role})).filter((l) => !vagas.some((v) => v.kind === l.kind && v.outgoing === l.outgoing) && !(novaForma && l.outgoing && ehPapel(l.kind)))}
             rows={dados.rows}
             onOpenContent={() => {}}
             semAbrir
-            controles={{ busy, onRemover: (l) => removerVinculo(l.id, l.title), ...(comCargos && entry ? { onCargo: (l: CodexLink, c: string) => setCargos((x) => ({ ...x, [l.id]: c })) } : {}) }}
+            controles={{ busy, onEditar: abrirVinculo, onRemover: (l) => removerVinculo(l.id, l.title), ...(comCargos && entry ? { onCargo: (l: CodexLink, c: string) => setCargos((x) => ({ ...x, [l.id]: c })) } : {}) }}
           />
+          {editandoVinculo&&<div className="cd-vinculo-embutido cd-form" role="group" aria-label="Editar vínculo"><strong>{editandoVinculo.title}</strong><label>Tipo de relação<select value={tipoVinculo} onChange={e=>setTipoVinculo(e.target.value)}>{!opcoesVinculo.some(o=>o.valor===tipoVinculo)&&tipoVinculo!==PERSONALIZADA&&<option value={tipoVinculo}>{editandoVinculo.relation}</option>}{opcoesVinculo.map(o=><option key={o.valor} value={o.valor}>{o.rotulo}</option>)}<option value={PERSONALIZADA}>Personalizada…</option></select></label>{tipoVinculo===PERSONALIZADA&&<><label>Relação<input value={customVinculo.ida} onChange={e=>setCustomVinculo(c=>({...c,ida:e.target.value}))}/></label><label>Relação inversa<input value={customVinculo.volta} onChange={e=>setCustomVinculo(c=>({...c,volta:e.target.value}))}/></label></>}{comCargos&&COM_CARGO.includes(tipoVinculo.split(':')[0])&&<label>Cargo ou função<input maxLength={80} value={cargoVinculo} onChange={e=>setCargoVinculo(e.target.value)}/></label>}<div className="row"><button type="button" className="btn-primary" onClick={salvarVinculo}>Aplicar</button><button type="button" className="btn-secondary" onClick={()=>setEditandoVinculo(undefined)}>Cancelar</button></div></div>}
           {!novaForma && <NovoVinculoBotao id={idDaPagina} categoria={category} embutido vinculos={{...vinculos,links:linksDoRascunho}} onAdicionar={async(source,target,relation,chosen)=>{
             if(chosen.id.startsWith('catalog:')){
               const definitionId=chosen.id.slice('catalog:'.length);
