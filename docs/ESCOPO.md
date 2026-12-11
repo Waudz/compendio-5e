@@ -741,3 +741,12 @@ Em aberto:
 - A lateral de Personagens e demais registros mantém a busca também na listagem completa.
 - Diário: lista só com título, data e privacidade; Início mostra a última entrada compartilhada (nunca privada); campos de data legíveis, "Dia" some em festividades; cabeçalho igual na leitura e na edição.
 - Pendente (opcional): "Identificar referências" no Diário.
+
+## Navegação entre registros (11/12)
+- Um registro (NPC, personagem, local, organização, documento) não tem página isolada: aberto numa aba, é o explorador da categoria com ele selecionado (`compendio/RegistroNoExplorador.tsx`, `ui/pedidoDeRegistro.ts`).
+- Clique em vínculo, citação, "Mencionados" ou documento relacionado abre a janela de consulta sobre a página de origem (`useAbrirConsulta`). "Abrir em nova aba" e "em outro grupo" usam a página com explorador.
+- No celular não há explorador: a página do registro continua em tela cheia, com Voltar para a origem. Bestiário e catálogo não mudaram.
+- Conhecimento a partir do cadastro ("salva antes") não deixa pendência falsa de alterações.
+
+## Próximo pedido registrado: filtro de Local em Personagens
+Depois das pendências prioritárias. Considera todos os vínculos diretos personagem–local (residência, naturalidade e outros), locais subordinados e estabelecimentos do local; sem duplicar; combina com busca e filtros; seletor pesquisável pela hierarquia; mostra o motivo da correspondência; respeita a visibilidade dos vínculos; reutiliza os vínculos existentes (sem campos ou tabelas novas); reorganizar os filtros do cabeçalho.

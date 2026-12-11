@@ -1,6 +1,7 @@
 /** Descobertas que escreveram sobre, para ou por um registro. Autoria e destinatário vêm dos vínculos; "Mencionado em" é derivado do
  *  texto (as citações com @). Uma única fonte para cada relação, nada é gravado aqui. Só entra o que a projeção entregou a quem olha,
  *  então contagens e pesquisa nunca incluem o que está oculto. */
+import { useAbrirConsulta } from './ConsultaCarta';
 import { useState } from 'react';
 import { normalizar } from '../catalogue/nucleo/busca';
 import type { TabSpec } from '../workspace';
@@ -45,7 +46,7 @@ export function descobertasDe(id: string, links: readonly CodexLink[], items: re
 /** Lista direta de cartões compactos (os mesmos das relações do Compêndio): imagem, título, tipo · relação e, quando há, o remetente. */
 export function DescobertasRelacionadas({ id, links, items, onOpenContent }: { id: string; links: readonly CodexLink[]; items: readonly Conhecimento[]; onOpenContent: (s: TabSpec) => void }) {
   const [busca, setBusca] = useState('');
-  const nav = useAbrirEmAba();
+  const nav = useAbrirEmAba(), consultar = useAbrirConsulta(onOpenContent);
   const todas = descobertasDe(id, links, items);
   if (!todas.length) return null;
   const termo = normalizar(busca.trim());
@@ -57,7 +58,7 @@ export function DescobertasRelacionadas({ id, links, items, onOpenContent }: { i
     <ul className="cd-relation-list">{visiveis.map(d => {
       const spec = registroSpec(d.id, d.title), entry = items.find(e => e.id === d.id);
       const remetente = entry && !d.relacoes.includes('Escreveu') ? entry.fields?.author?.trim() : '';
-      return <li key={d.id}><button type="button" className="cd-relation" onClick={e => { if (!nav.aoClicar(e, spec)) onOpenContent(spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, spec)} onMouseDown={e => { if (e.button === 1) e.preventDefault(); }} onContextMenu={e => nav.aoClicarDireito(e, spec)}>
+      return <li key={d.id}><button type="button" className="cd-relation" onClick={e => { if (!nav.aoClicar(e, spec)) consultar(spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, spec)} onMouseDown={e => { if (e.button === 1) e.preventDefault(); }} onContextMenu={e => nav.aoClicarDireito(e, spec)}>
         {entry ? <ImagemLinha row={{ id: d.id, title: d.title, subtitle: '', body: '', category: entry.category, spec, entry }} size={40}/> : null}
         <span><strong>{d.title}</strong>{' '}<small>{[d.tipo, ...d.relacoes].filter(Boolean).join(' · ')}</small>{remetente ? <small className="cd-complemento">Remetente: {remetente}</small> : null}</span>
       </button></li>;

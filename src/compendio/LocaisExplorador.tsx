@@ -1,6 +1,7 @@
 // Locais como um explorador de arquivos: a árvore vem dos vínculos reais "Localizado em"; o painel mostra o que há no local.
+import { PedidoDeRegistro } from "../ui/pedidoDeRegistro";
 import { ChevronDown, ChevronRight, LayoutGrid, List, MapPin, Pencil, Plus } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useContext } from "react";
 import { normalizar } from "../catalogue/nucleo/busca";
 import { useCampaigns } from "../CampaignsContext";
 import { useAbrirEmAba } from "../abrirEmAba";
@@ -69,9 +70,11 @@ function usePais(cid: string | undefined, locais: LinhaCompendio[]) {
 
 export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec) => void }) {
   const { active } = useCampaigns(), previa = useModoJogador().ativa, data = useLinhasCampanha(), cid = active?.campaign.id;
-  const mestre = active?.role === "mestre" && !previa, chave = `${cid}:${active?.role}:${previa}`;
+  const mestre = active?.role === "mestre" && !previa;
+  const pedido = useContext(PedidoDeRegistro), pedida = pedido?.explorador === "locais" ? pedido.spec.ref : "";
+  const chave = `${cid}:${active?.role}:${previa}${pedida ? `:${pedida}` : ""}`;
   const [guardado, setGuardado] = useState<{ chave: string; e: Estado }>();
-  const e = guardado?.chave === chave ? guardado.e : memoria.get(chave) ?? { sel: "", aba: "sobre" as Aba, abertos: [], visao: "lista" as const };
+  const e = guardado?.chave === chave ? guardado.e : memoria.get(chave) ?? { sel: pedida, aba: "sobre" as Aba, abertos: [], visao: "lista" as const };
   const mudar = (p: Partial<Estado>) => { const n = { ...e, ...p }; memoria.set(chave, n); setGuardado({ chave, e: n }); };
   const [busca, setBusca] = useState(""), [criando, setCriando] = useState(false);
   const locais = useMemo(() => data.rows.filter(r => r.category === "location").sort((a, b) => a.title.localeCompare(b.title, "pt-BR")), [data.rows]);

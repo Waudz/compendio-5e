@@ -41,6 +41,7 @@ import { AnfitriaoDeConfirmacao } from "./ui/ConfirmarGlobal";
 import { BarraDePwa } from "./BarraDePwa";
 import { MenuAgrupado } from "./MenuAgrupado";
 import { CartaHost } from "./compendio/ConsultaCarta";
+import { SoOConteudo } from "./ui/pedidoDeRegistro";
 import { tituloPrevia, useVersaoTituloPrevia } from "./compendio/tituloPrevia";
 import { hasSavedLayout, loadLayout, saveLayout, type Scope } from "./persistence";
 import { srdItem } from "./catalogue/srd-2014-items";
@@ -304,7 +305,7 @@ function Workspace({ userId }: { userId: string }) {
   },[model,mobile,step,reopen]);
   const factory = useCallback((node: TabNode) => {
     const c = currentPage(node), h=historyOf(node);
-    return <OrigemAbaContext.Provider value={node.getId()}><VoltarPaginaContext.Provider value={h.index>0?()=>step(node.getId(),h.index-1):undefined}><PageViewport key={tabId(c)+":"+previa} pageKey={`${scopeKey}:${node.getId()}:${tabId(c)}`} positions={positions.current}><CartaHost onOpenContent={s => visit(s, node.getId())} renderizar={(s, abrir) => <Panel kind={s.kind} entity={s.ref} onOpen={openMenu} onOpenContent={abrir}/>}><Panel kind={c.kind} entity={c.ref} onOpen={openMenu} onOpenContent={s => visit(s, node.getId())}/></CartaHost></PageViewport></VoltarPaginaContext.Provider></OrigemAbaContext.Provider>;
+    return <OrigemAbaContext.Provider value={node.getId()}><VoltarPaginaContext.Provider value={h.index>0?()=>step(node.getId(),h.index-1):undefined}><PageViewport key={tabId(c)+":"+previa} pageKey={`${scopeKey}:${node.getId()}:${tabId(c)}`} positions={positions.current}><CartaHost onOpenContent={s => visit(s, node.getId())} renderizar={(s, abrir) => <SoOConteudo.Provider value={true}><Panel kind={s.kind} entity={s.ref} onOpen={openMenu} onOpenContent={abrir}/></SoOConteudo.Provider>}><Panel kind={c.kind} entity={c.ref} onOpen={openMenu} onOpenContent={s => visit(s, node.getId())}/></CartaHost></PageViewport></VoltarPaginaContext.Provider></OrigemAbaContext.Provider>;
   }, [openMenu, visit, step, scopeKey, previa]);
 
   const versaoCatalogo = useVersaoCatalogo(), versaoPrevia = useVersaoTituloPrevia();

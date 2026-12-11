@@ -11,14 +11,19 @@ import { useCampaigns } from "../CampaignsContext";
 import type { TabSpec } from "../workspace";
 import { Explorador } from "./Explorador";
 import { selecoesDe } from "./selecoes";
+import { PedidoDeRegistro, SoOConteudo } from "./pedidoDeRegistro";
 
 const Panel = lazy(() => import("../Panel").then(m => ({ default: m.Panel })));
 const mesmoRegistro = (a: unknown, b: unknown) => (typeof a === "string" ? a === b : (a as TabSpec).kind === (b as TabSpec).kind && (a as TabSpec).ref === (b as TabSpec).ref);
 
 /** O registro aberto no painel, lembrado por campanha e por aba, com voltar e avançar próprios. */
 export function useRegistroAberto<T = TabSpec>(id: string) {
-  const cid = useCampaigns().active?.campaign.id, { client, user } = useAuth(), origem = useContext(OrigemAbaContext), chave = `${user?.id}:${cid}:${origem}:${id}`;
-  const mapa = selecoesDe(client), h = (mapa.get(chave) ?? novoHistorico<T>()) as HistoricoDeSelecao<T>;
+  const cid = useCampaigns().active?.campaign.id, { client, user } = useAuth(), origem = useContext(OrigemAbaContext), pedido = useContext(PedidoDeRegistro);
+  const pedida = pedido?.explorador === id ? pedido.spec : undefined, chave = `${user?.id}:${cid}:${origem}:${id}${pedida ? `:${pedida.ref}` : ""}`;
+  const mapa = selecoesDe(client);
+  // quem chega pela página de um registro encontra-o já selecionado; depois disso vale a escolha feita no explorador
+  if (pedida && !mapa.has(chave)) mapa.set(chave, { ...novoHistorico<T>(), atual: pedida as T });
+  const h = (mapa.get(chave) ?? novoHistorico<T>()) as HistoricoDeSelecao<T>;
   const [, mudou] = useState(0);
   const protecao = useUnsaved();
   // trocar o que está no painel desmonta o editor: com alterações pendentes, pergunta antes
@@ -53,7 +58,9 @@ export function ExploradorDeRegistros({ rotuloLista, id, titulo, aberto, abrir, 
         onClick={e => { if (!nav.aoClicar(e, x.spec)) abrir(x.spec); }} onAuxClick={e => nav.aoBotaoDoMeio(e, x.spec)} onContextMenu={e => nav.aoClicarDireito(e, x.spec)}>{x.nome}</button></li>)}</ul>
     </section>)}</>}>
     {aberto ? <Suspense fallback={<Carregando/>}>
-      <Panel key={`${aberto.kind}:${aberto.ref}`} kind={aberto.kind} entity={aberto.ref} onOpen={onOpenContent} onOpenContent={onOpenContent}/>
+      <SoOConteudo.Provider value={true}><PedidoDeRegistro.Provider value={null}>
+        <Panel key={`${aberto.kind}:${aberto.ref}`} kind={aberto.kind} entity={aberto.ref} onOpen={onOpenContent} onOpenContent={onOpenContent}/>
+      </PedidoDeRegistro.Provider></SoOConteudo.Provider>
     </Suspense> : children}
   </Explorador>;
 }

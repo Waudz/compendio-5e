@@ -1,3 +1,6 @@
+import { useContext } from "react";
+import { SoOConteudo } from "./ui/pedidoDeRegistro";
+import { RegistroNoExplorador } from "./compendio/RegistroNoExplorador";
 import { CriaturaPagina } from "./CriaturaPagina";
 import { FalhaDePagina } from "./FalhaDePagina";
 import {ListaCampanha} from "./compendio/ListaCampanha";
@@ -28,15 +31,17 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
   onOpen: (s: TabSpec, mode?: NavMode) => void;   // abertura administrativa/de menu (modo explícito; padrão: reutilizar a aba)
   onOpenContent: (s: TabSpec) => void;            // link interno: navega na página atual; nova aba/grupo é uma ação explícita
 }) {
-  const {ativa} = useModoJogador();
+  const {ativa} = useModoJogador(), soConteudo = useContext(SoOConteudo);
   // A prévia representa um jogador genérico, sem ficha própria nem notas pessoais.
   if (ativa && !['registro','identidade','categoria','regra','item','magia','monstro','campanha','documento'].includes(kind) && !(kind === 'secao' && ['compendio','personagens','campanhas','regras','pesquisa','diario'].includes(id)))
     return <div className="content"><h1>Visão de jogador</h1><p>Esta área é pessoal ou administrativa. Volte ao modo mestre para acessá-la.</p></div>;
   if (ativa && ((kind === 'secao' && id === 'personagens') || kind === 'campanha')) return <ListaCampanha category="personagens" onBack={()=>{}} onOpenContent={onOpenContent}/>;
   if (kind === "categoria") return <CategoriaCompendio id={id} onOpenContent={onOpenContent}/>;
   if (kind === "nova") return <NovaAba onOpen={onOpenContent}/>;
-  if (kind === "registro") return <RegistroCompendioPagina id={id} onOpenContent={onOpenContent}/>;
-  if (kind === "identidade") return <IdentidadePagina id={id} onOpenContent={onOpenContent}/>;
+  if (kind === "registro" || kind === "identidade") {
+    const pagina = kind === "registro" ? <RegistroCompendioPagina id={id} onOpenContent={onOpenContent}/> : <IdentidadePagina id={id} onOpenContent={onOpenContent}/>;
+    return soConteudo ? pagina : <RegistroNoExplorador spec={{ kind, ref: id }} onOpenContent={onOpenContent} pagina={pagina}/>;
+  }
   if (kind === "monstro") return <MonstroPagina id={id} onOpenContent={onOpenContent}/>;
   if (kind === "criatura") return <CriaturaPagina id={id} onOpenContent={onOpenContent}/>;
   if (kind === "npc") return <NpcFichaPagina id={id} onOpenContent={onOpenContent}/>;
