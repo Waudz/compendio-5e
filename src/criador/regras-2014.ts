@@ -555,7 +555,6 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
     out[out.length - 1].options = [{ id: 'int', name: 'Inteligência' }, { id: 'wis', name: 'Sabedoria' }, { id: 'cha', name: 'Carisma' }];
   }
   if (d.raceId === 'variant-human') add('racial-feat', 'Talento', 1, 'feature', IDS_DE_TALENTO);
-  if (race.index === 'dwarf') add('racial-tool', 'Ferramentas de artesão dos anões', 1, 'proficiency', ['tool:smiths-tools', 'tool:brewers-supplies', 'tool:masons-tools']);
   const extra =
     race.index === 'human' ? 1 : (race.language_options?.choose ?? 0);
   if (extra)
@@ -1184,8 +1183,7 @@ export function sheet2014(d: CharacterDraft): CharacterSheet {
       new Set(ids).size !== ids.length ||
       ids.some((id) => !ch.options.some((o) => o.id === id))
     )
-      // a ferramenta dos anões entrou depois: não marca como incompleta a ficha de quem já tinha sido criado
-      if (!sheet.pending.includes(ch.id) && !(ch.id === 'racial-tool' && !ids.length)) sheet.pending.push(ch.id);
+      if (!sheet.pending.includes(ch.id)) sheet.pending.push(ch.id);
   }
   return sheet;
 }
