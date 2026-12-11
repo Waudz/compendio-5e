@@ -39,6 +39,8 @@ export type EstadoJogo = {
   recursos: RecursoPersonalizado[];
   /** Níveis de exaustão (0 a 6, regras 2014). */ exaustao: number;
   /** Magia mantida com concentração (só uma por vez); vazio se nenhuma. */ concentracao: string;
+  /** Selo "Novo" do inventário: exemplares adicionados pela própria ficha e ainda não consultados; */ novos: string[];
+  /** e os recebimentos do histórico (`em|item`) já vistos. Consultar o item tira o selo para o jogador e para o mestre. */ vistos: string[];
 };
 export const MAX_FAVORITOS = 60;
 export const MAX_HISTORICO = 40;
@@ -63,10 +65,12 @@ export function lerEstadoJogo(draft: { play?: unknown }): EstadoJogo {
     concedidos: lista(p.concedidos, MAX_CONCEDIDOS, lerConcedido),
     recursos: lista(p.recursos, MAX_RECURSOS, x => { const maximo = inteiro(x.maximo, 0, 99); return texto(x.id, 60) && texto(x.nome, 60).trim() && maximo > 0 ? { id: texto(x.id, 60), nome: texto(x.nome, 60), maximo, usados: Math.min(maximo, inteiro(x.usados, 0, 99)), recarga: x.recarga === "curto" || x.recarga === "nenhuma" ? x.recarga : "longo" } : null; }),
     exaustao: inteiro(p.exaustao, 0, 6),
+    novos: textos(p.novos, 200), vistos: textos(p.vistos, 100),
     furia: p.furia === true, armaSagrada: p.armaSagrada === true, ...(p.armaSagrada === true && texto(p.armaSagradaItem, 120) ? { armaSagradaItem: texto(p.armaSagradaItem, 120) } : {}), concentracao: texto(p.concentracao, 80),
     favoritos: Array.isArray(p.favoritos) ? [...new Set(p.favoritos.filter((x): x is string => typeof x === "string" && !!x && x.length <= 120))].slice(0, MAX_FAVORITOS) : [],
   };
 }
+function textos(v: unknown, max: number): string[] { return Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && !!x && x.length <= 120))].slice(-max) : []; }
 function lerConcedido(x: Record<string, unknown>): Concedido | null {
   const tipo = x.tipo === "talento" || x.tipo === "magia" || x.tipo === "habilidade" ? x.tipo : null;
   if (!tipo || !texto(x.id, 60) || !texto(x.nome, 80).trim()) return null;
@@ -85,7 +89,13 @@ export function concedidosAtivos(draft: { inventory: { id: string; itemId: strin
 }
 export const comEstado = (draft: CharacterDraft, patch: Partial<EstadoJogo>): CharacterDraft => ({ ...draft, play: { ...lerEstadoJogo(draft), ...patch } });
 export const somaTemporaria = (estado: EstadoJogo, alvo: AlvoMod) => estado.modificadores.filter(m => m.alvo === alvo).reduce((s, m) => s + m.valor, 0);
-export const registrarMovimento = (draft: CharacterDraft, textoMov: string, agora = new Date(), itemId?: string): CharacterDraft => comEstado(draft, { historico: [{ em: agora.toISOString(), texto: textoMov.slice(0, 160), ...(itemId ? { itemId } : {}) }, ...lerEstadoJogo(draft).historico].slice(0, MAX_HISTORICO) });
+export const registrarMovimento = (draft: CharacterDraft, textoMov: string, agora = new Date(), itemId?: string): CharacterDraft => {
+  const e = lerEstadoJogo(draft), historico = [{ em: agora.toISOString(), texto: textoMov.slice(0, 160), ...(itemId ? { itemId } : {}) }, ...e.historico];
+  // um recebimento ainda não visto que sai do histórico passa para a lista de novos: o selo não some por idade
+  const saem = historico.slice(MAX_HISTORICO).filter(m => m.itemId && /^(Recebeu|Comprou) /.test(m.texto) && !e.vistos.includes(`${m.em}|${m.itemId}`))
+    .flatMap(m => [...(draft.inventory ?? [])].reverse().find(i => i.itemId === m.itemId && i.origin !== "starting")?.id ?? []);
+  return comEstado(draft, { historico: historico.slice(0, MAX_HISTORICO), ...(saem.length ? { novos: [...e.novos, ...saem] } : {}) });
+};
 
 // ---------------------------------------------------------------- pontos de vida
 /** Dano: consome primeiro os PV temporários. */

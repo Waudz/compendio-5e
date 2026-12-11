@@ -2,7 +2,7 @@
 // ação principal discreta e reticências) ou em lista; histórico recolhido. Armas equipadas geram ataques em Habilidades e armaduras e
 // escudos entram na CA pelo motor 2014: nada aqui soma bônus por conta própria. O que o jogador pode adicionar segue
 // `catalogue/disponibilidade` (o banco aplica a mesma lista).
-import { EVENTO_ABA_DA_FICHA, exemplaresNovos, rolagemFeita, rolagemPedida } from "./recebidos";
+import { EVENTO_ABA_DA_FICHA, exemplaresNovos, marcarAdquiridos, marcarVistos, rolagemFeita, rolagemPedida } from "./recebidos";
 import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
@@ -20,7 +20,7 @@ import type { Documento } from "../compendio/conhecimento";
 import { lerEstadoJogo } from "./estadoJogo";
 import { JanelaEntrega } from "../compendio/EntregarItem";
 import { baseDoItem, ehItemMagico, nomeIdentificado } from "../itens/identificacao";
-import {BookOpenText, ScanSearch, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, Dices, FlaskConical, Hash, History, Info, Link2, RefreshCw, ShieldCheck, ShieldOff, Sparkles, Trash2, BookOpen, Pencil, ScrollText} from "lucide-react";
+import {BookOpenText, ScanSearch, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, Dices, FlaskConical, Hash, History, Info, Link2, RefreshCw, ShieldCheck, ShieldOff, Sparkles, Trash2, BookOpen, Pencil, ScrollText, Eye } from "lucide-react";
 import { useEffect, useState } from "react";
 import { itemDaCampanha, useVersaoCatalogo } from "../catalogue/campanha";
 import { avisarConhecimento, useCodexApi } from "../compendio/conhecimento";
@@ -32,7 +32,7 @@ import { addInventoryInstance, changeInventoryInstanceQuantity, type InventoryEn
 import { criadorRules } from "../criador/catalogo-criador";
 import { CartaoMoedas } from "../moedas/CartaoMoedas";
 import { TODAS_AS_MOEDAS, type ChaveMoeda } from "../moedas/moedas";
-import { type AcaoDeMenu } from "../ui/MenuDeAcoes";
+import { MenuDeAcoes, type AcaoDeMenu } from "../ui/MenuDeAcoes";
 import { BarraDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
 import { JanelaMovimentacao } from "../itens/Movimentacao";
 import { ExcluirItem, kg, useDestinos, nomeDaInstancia as nome, podeUsar, QuantidadeItem, RecuperarCargas, temCargas, TransferirItem, TransferirMoedas, UsarItem } from "./DialogosItem";
@@ -153,7 +153,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       const baseItemId = baseDoItem(itemId, base);
       d = registrarMovimento(addInventoryInstance(d, { id: novoId(), itemId, quantity, equipped: false, origin: "acquired", ...(baseItemId ? { baseItemId } : {}), ...dele }), anotar(customName || (baseItemId && nomeIdentificado(itemId, baseItemId)) || rotulo, quantity));
     }
-    if (d !== draft) onChange(d);
+    if (d !== draft) onChange(marcarAdquiridos(draft, d));
     if (nomes.length) avisarSucesso(`Adicionado: ${nomes.join(", ")}`);
     setEntregando(entregas);
     return true;
@@ -163,7 +163,12 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     { rotulo: "Transferir", icone: ArrowLeftRight, acao: () => setJanela({ tipo: "transferir", item: i }), desabilitada: !transferir, motivo: "Disponível para personagens salvos na campanha" },
     { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => setJanela({ tipo: "excluir", item: i }) },
   ];
-  const acoes = (i: InventoryEntry): AcaoDeMenu[] => docDe(i) ? [{ rotulo: "Ler", icone: BookOpenText, acao: () => setJanela({ tipo: "detalhes", item: i }) }, ...permanentes(i)] : [
+  // consultar o item tira o selo "Novo" (do jogador ou do mestre: o estado é o mesmo na ficha)
+  const consultado = janela?.tipo === "detalhes" && novos.has(janela.item.id) ? janela.item.id : null;
+  useEffect(() => { if (consultado) onChange(marcarVistos(draft, sheet.inventory, [consultado])); }, [consultado]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const visto = (i: InventoryEntry): AcaoDeMenu[] => novos.has(i.id) ? [{ rotulo: "Marcar como visto", icone: Eye, acao: () => onChange(marcarVistos(draft, sheet.inventory, [i.id])) }] : [];
+  const acoes = (i: InventoryEntry): AcaoDeMenu[] => docDe(i) ? [...visto(i), { rotulo: "Ler", icone: BookOpenText, acao: () => setJanela({ tipo: "detalhes", item: i }) }, ...permanentes(i)] : [
+    ...visto(i),
     { rotulo: "Ver detalhes", icone: Info, acao: () => setJanela({ tipo: "detalhes", item: i }) },
     ...(descobertaDe(i) ? [{ rotulo: "Abrir descoberta", icone: BookOpen, acao: () => onOpenContent(registroSpec(descobertaDe(i)!.entryId, descobertaDe(i)!.title)) }] : []),
     ...(oculto(i) && bancoDeItens && identificarExemplar ? [{ rotulo: "Identificar", icone: ScanSearch, acao: () => setJanela({ tipo: "identificar", item: i }) }] : []),
@@ -184,10 +189,10 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   // identificar ou sintonizar a partir dos detalhes volta a eles, já com o exemplar atualizado
   const voltarAosDetalhes = () => setJanela(j => (j && j.daJanela ? { tipo: "detalhes", item: j.item } : null));
   // na janela, os atalhos que só navegam ficam de fora
-  const acoesDaJanela = (i: InventoryEntry) => acoes(i).filter(a => !["Ver detalhes", "Ler", "Abrir descoberta", "Alterar quantidade"].includes(a.rotulo));
+  const acoesDaJanela = (i: InventoryEntry) => acoes(i).filter(a => !["Marcar como visto", "Ver detalhes", "Ler", "Abrir descoberta", "Alterar quantidade"].includes(a.rotulo));
   // exemplar com estado próprio nunca empilha: a unidade nova entra separada
   const maisUm = (i: InventoryEntry) => empilha(i) ? definirQuantidade(i, i.quantity + 1)
-    : onChange(registrarMovimento(addInventoryInstance(draft, { id: novoId(), itemId: i.itemId, quantity: 1, equipped: false, origin: "acquired", ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.imageId ? { imageId: i.imageId } : {}), ...(i.proprio ? { proprio: i.proprio, customName: i.customName, description: i.description } : {}) }), `Adicionado: ${nome(i)}`));
+    : onChange(marcarAdquiridos(draft, registrarMovimento(addInventoryInstance(draft, { id: novoId(), itemId: i.itemId, quantity: 1, equipped: false, origin: "acquired", ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.imageId ? { imageId: i.imageId } : {}), ...(i.proprio ? { proprio: i.proprio, customName: i.customName, description: i.description } : {}) }), `Adicionado: ${nome(i)}`)));
   const quantidadeDe = (i: InventoryEntry) => i.objectId ? undefined : { menos: i.quantity > 1 ? () => definirQuantidade(i, i.quantity - 1) : undefined, mais: podeAumentar(i.itemId) ? () => maisUm(i) : undefined };
   // o item da janela é sempre o atual (a quantidade pode ter mudado enquanto ela estava aberta)
   const doDialogo = janela ? sheet.inventory.find(i => i.id === janela.item.id) ?? janela.item : null;
@@ -219,7 +224,8 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     </section>
 
     <section className="ficha-bloco" aria-label="Inventário do personagem">
-      <CabecalhoDoInventario onAdicionar={() => setAdicionando(true)} vista={vista} onVista={onVista}/>
+      <CabecalhoDoInventario onAdicionar={() => setAdicionando(true)} vista={vista} onVista={onVista}
+        extra={novos.size > 0 && <MenuDeAcoes titulo="Inventário" rotulo="Ações do inventário" acoes={[{ rotulo: "Marcar todos como vistos", icone: Eye, acao: () => onChange(marcarVistos(draft, sheet.inventory, novos)) }]}/>}/>
       <FiltrosDoInventario texto={texto} onTexto={setTexto} filtro={filtro} onFiltro={onFiltro}/>
       {sheet.inventory.length > 0 && <BarraDeSelecao selecao={sel} acoes={<>
         {loteDoMestre && (destinos?.length ?? 0) > 0 && <button type="button" className="btn-primary" onClick={() => setMovendo([...sel.marcados])}><ArrowLeftRight size={14} aria-hidden="true"/> Transferir</button>}

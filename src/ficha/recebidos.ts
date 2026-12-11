@@ -2,7 +2,7 @@
 // Daí saem o nome no aviso, a marca "Novo" no inventário e a abertura da ficha direto no Inventário.
 import type { CharacterDraft } from "../rules/character-domain";
 import { srdItem } from "../catalogue/srd-2014-items";
-import { lerEstadoJogo } from "./estadoJogo";
+import { comEstado, lerEstadoJogo } from "./estadoJogo";
 
 const ehRecebimento = (texto: string) => /^(Recebeu|Comprou) \d+× \{item\}/.test(texto);   // cura e moedas também dizem "Recebeu"
 const recebimentos = (draft: CharacterDraft) => lerEstadoJogo(draft).historico.filter(m => m.itemId && ehRecebimento(m.texto));
@@ -14,20 +14,51 @@ export function nomesRecebidos(draft: CharacterDraft, avisoEm: string): string[]
   return [...new Set(nomes)].reverse();
 }
 
-/** Exemplares recebidos nas últimas 24 horas. O banco acrescenta no fim do inventário, então vale o último adquirido de cada item
+/** Recebimentos anteriores a esta data já tinham perdido o selo (ele durava 24 horas) e não voltam a aparecer. */
+const DESDE = Date.parse("2026-12-09T00:00:00Z");
+type Exemplar = { id: string; itemId: string; origin?: string };
+const chaveDe = (m: { em: string; itemId?: string }) => `${m.em}|${m.itemId}`;
+
+/** Qual exemplar cada recebimento do histórico trouxe. O banco acrescenta no fim do inventário, então vale o último adquirido de cada item
  *  (o equipamento inicial nunca é novidade). Descartar o que era novo deixa "Removido:" com o item, que anula o recebimento. */
-export function exemplaresNovos(draft: CharacterDraft, inventario: readonly { id: string; itemId: string; origin?: string }[], agora = Date.now()): Set<string> {
-  const novos = new Set<string>(), descartados = new Map<string, number>();
+function recebidosPorExemplar(draft: CharacterDraft, inventario: readonly Exemplar[]): Map<string, string[]> {
+  const alvos = new Map<string, string[]>(), ocupados = new Set<string>(), descartados = new Map<string, number>();
   for (const m of lerEstadoJogo(draft).historico) {   // do mais recente para o mais antigo
     if (!m.itemId) continue;
     if (m.texto.startsWith("Removido:")) { descartados.set(m.itemId, (descartados.get(m.itemId) ?? 0) + 1); continue; }
-    if (!ehRecebimento(m.texto) || !(agora - Date.parse(m.em) < 86_400_000)) continue;
+    if (!ehRecebimento(m.texto) || !(Date.parse(m.em) >= DESDE)) continue;
     const anulados = descartados.get(m.itemId) ?? 0;
     if (anulados) { descartados.set(m.itemId, anulados - 1); continue; }
-    const alvo = [...inventario].reverse().find(i => i.itemId === m.itemId && i.origin !== "starting" && !novos.has(i.id));
-    if (alvo) novos.add(alvo.id);
+    const doItem = [...inventario].reverse().filter(i => i.itemId === m.itemId && i.origin !== "starting");
+    const alvo = doItem.find(i => !ocupados.has(i.id)) ?? doItem[0];   // mais recebimentos que exemplares: empilharam
+    if (alvo) { ocupados.add(alvo.id); alvos.set(alvo.id, [...(alvos.get(alvo.id) ?? []), chaveDe(m)]); }
   }
-  return novos;
+  return alvos;
+}
+
+/** Exemplares com o selo "Novo": recebidos ou adicionados e ainda não consultados. Não expira sozinho. */
+export function exemplaresNovos(draft: CharacterDraft, inventario: readonly Exemplar[]): Set<string> {
+  const e = lerEstadoJogo(draft), vistos = new Set(e.vistos);
+  const novos = [...recebidosPorExemplar(draft, inventario)].filter(([, chaves]) => chaves.some(c => !vistos.has(c))).map(([id]) => id);
+  const existentes = new Set(inventario.map(i => i.id));
+  return new Set([...novos, ...[...e.novos].reverse().filter(id => existentes.has(id))]);
+}
+
+/** Tira o selo dos exemplares consultados. Sem nada a tirar, devolve o mesmo `draft`. */
+export function marcarVistos(draft: CharacterDraft, inventario: readonly Exemplar[], ids: Iterable<string>): CharacterDraft {
+  const e = lerEstadoJogo(draft), alvos = recebidosPorExemplar(draft, inventario), quais = new Set(ids);
+  const chaves = [...quais].flatMap(id => alvos.get(id) ?? []).filter(c => !e.vistos.includes(c));
+  const novos = e.novos.filter(id => !quais.has(id));
+  return chaves.length || novos.length !== e.novos.length ? comEstado(draft, { vistos: [...e.vistos, ...chaves], novos }) : draft;
+}
+
+/** Marca como novos os exemplares que a ficha acabou de ganhar (item novo na lista ou pilha que aumentou). */
+export function marcarAdquiridos(antes: CharacterDraft, depois: CharacterDraft): CharacterDraft {
+  const quantos = new Map(antes.inventory.map(i => [i.id, i.quantity]));
+  const ids = depois.inventory.filter(i => i.quantity > (quantos.get(i.id) ?? 0)).map(i => i.id);
+  if (!ids.length) return depois;
+  const e = lerEstadoJogo(depois);
+  return comEstado(depois, { novos: [...e.novos.filter(id => !ids.includes(id)), ...ids] });
 }
 
 export const EVENTO_ABA_DA_FICHA = "compendio:aba-da-ficha";
