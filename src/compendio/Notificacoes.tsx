@@ -73,7 +73,7 @@ export function SinoNotificacoes({onOpenContent}:{onOpenContent:(s:TabSpec)=>voi
   const oferta=ciclo.ofertas.find(o=>o.characterId===a.characterId);
   if(a.kind==='item-recebido'){if(user&&active)pedirInventario(`${user.id}:${active.campaign.id}:${a.characterId}`);onOpenContent({kind:'ficha',ref:a.characterId,title:`Ficha: ${a.title}`});}
   else if(a.kind==='oferta'&&oferta)ciclo.abrirOferta(oferta);
-  else if(active?.role==='mestre')ciclo.gerenciar(a.characterId);
+  else if(a.kind==='renuncia'&&active?.role==='mestre')ciclo.gerenciar(a.characterId);
   else abrirPagina(identidadeSpec(a.characterId,a.title));
  };
  // uma só lista, da mais recente para a mais antiga; ler não troca a descrição original
