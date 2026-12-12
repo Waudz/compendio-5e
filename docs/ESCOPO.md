@@ -864,3 +864,4 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - 0057 e 0058 registradas como aplicadas.
 - Abas fixas em Locais e cartas/recipientes (rolador `.content` com padding): o recuo de cima virou um espaçador que rola junto, sem faixa acima das abas. Rolagem horizontal dos exploradores: não reproduzida na demonstração (1024, 820 e 375 px, todas as categorias); sem alteração. Deploy do `a501502` concluído com sucesso.
 - Migração **0059** (`delete_campaign`) aplicada e verificada em produção em 12/12/2026 pelo ChatGPT (versão 20261212013611); não reaplicar. A exclusão de campanha com fichas passa a usar a função.
+- Fixados em Locais: causa do desalinhamento = `<ul class="lista-pastas">` com recuo (40px) e margens padrão do navegador. Zerados em `explorador.css`; medido no navegador com fixado presente: seta em x=69 como a de Faerûn, pino em x=94 como os ícones de primeiro nível, atalhos recuados 12px, contador à direita, linhas de 30px.
