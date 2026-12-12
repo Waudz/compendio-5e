@@ -1,4 +1,4 @@
--- 0054 (PROPOSTA, não aplicada; depende da 0053): propriedades de UM exemplar, sem mudar a definição do catálogo.
+-- 0054 (aplicada em produção em 12/12/2026, versão 20261212045042; não reaplicar; depende da 0053): propriedades de UM exemplar, sem mudar a definição do catálogo.
 -- `sintonia` (exigir ou dispensar), `raridade` e `efeitos` acompanham entrega, inventários de NPC, comércio, recipientes e
 -- tesouros; `codex_attune` respeita `sintonia`; só o mestre altera. Descrições passam a aceitar 10.000 caracteres.
 -- Aditiva: nenhum registro é alterado.

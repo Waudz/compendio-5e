@@ -1,4 +1,4 @@
--- 0060: transferência total do mestre entre personagens, NPCs (com ou sem ficha) e recipientes persistentes. PROPOSTA, NÃO APLICADA.
+-- 0060: transferência total do mestre entre personagens, NPCs (com ou sem ficha) e recipientes persistentes. Aplicada em produção em 12/12/2026, versão 20261212045047; não reaplicar.
 -- Requer a 0033, a 0041, a 0054 e a 0048. Aditiva: duas funções novas; nada existente é alterado.
 -- `codex_transfer_all` move, numa única transação, vários exemplares (pela própria `codex_trade`, que preserva identificação, aparência, imagem,
 -- propriedades do exemplar, nome próprio e quantidade, e desequipa e desfaz a sintonização do que sai) e, na mesma operação, moedas entre
