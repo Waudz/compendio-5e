@@ -1658,9 +1658,15 @@ const podeConjurar2014 = (d: CharacterDraft) => visoes(d).some((v) => { const s 
 /** Por que o talento não está disponível agora (lista vazia = disponível). `aoEscolher` é a escolha em que ele entraria: o que já está nela não conta como repetido. */
 let avaliandoTalentos = false;   // proficiency2014 e effectiveAbilities2014 leem as escolhas: sem isto, as opções de talento chamariam a si mesmas
 type ContextoDeTalento = { atributos: ReturnType<typeof effectiveAbilities2014>; prof: string[]; conjura: boolean };
+// o rascunho é imutável (toda mudança cria outro objeto): a ficha chama choices2014 dezenas de vezes por desenho com o mesmo rascunho
+const contextos = new WeakMap<CharacterDraft, ContextoDeTalento>();
 const contextoDeTalento = (d: CharacterDraft): ContextoDeTalento => {
+  const pronto = contextos.get(d); if (pronto) return pronto;
   avaliandoTalentos = true;
-  try { return { atributos: effectiveAbilities2014(d, false), prof: proficiency2014(d), conjura: podeConjurar2014(d) }; } finally { avaliandoTalentos = false; }
+  try {
+    const c = { atributos: effectiveAbilities2014(d, false), prof: proficiency2014(d), conjura: podeConjurar2014(d) };
+    contextos.set(d, c); return c;
+  } finally { avaliandoTalentos = false; }
 };
 export function motivosDoTalento2014(d: CharacterDraft, id: string, aoEscolher?: string, ctx?: () => ContextoDeTalento): string[] {
   const motivos: string[] = [];
