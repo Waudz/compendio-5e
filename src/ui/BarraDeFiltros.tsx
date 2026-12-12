@@ -43,9 +43,9 @@ export function BarraDeFiltros({ busca, aoBuscar, rotuloBusca, placeholder, filt
           {total > 0 && <button type="button" className="btn-link" onClick={limparTudo}>Limpar filtros</button>}
         </div>}
       </span>}
+      {selecao}
       {aoOrdenar && <MenuDeOrdem opcoes={opcoes} valor={ordem ?? ""} onEscolher={aoOrdenar}/>}
       <span role="group" aria-label="Visualização" className="barra-filtros-visao"><button type="button" className="barra-filtros-icone" aria-label={visao === "grade" ? "Visualizar em lista" : "Visualizar em grade"} title={visao === "grade" ? "Visualizar em lista" : "Visualizar em grade"} onClick={() => aoVisao(visao === "grade" ? "lista" : "grade")}>{visao === "grade" ? <List size={16}/> : <LayoutGrid size={16}/>}</button></span>
-      {selecao}
     </div>
     {total > 0 && <ul className="barra-filtros-chips" aria-label="Filtros ativos">
       {ativos.map(f => <li key={f.id}><button type="button" className="chip-filtro" aria-label={`Remover filtro ${f.rotulo}: ${f.opcoes.find(o => o[0] === f.valor)?.[1]}`} onClick={() => f.aoMudar(f.padrao)}>{f.rotulo}: {f.opcoes.find(o => o[0] === f.valor)?.[1]}<X size={12} aria-hidden="true"/></button></li>)}
