@@ -1,4 +1,4 @@
--- 0059: exclusão de campanha que tem fichas de personagem. PROPOSTA, NÃO APLICADA.
+-- 0059: exclusão de campanha que tem fichas de personagem. APLICADA E VERIFICADA EM PRODUÇÃO (12/12/2026, versão 20261212013611); não reaplicar.
 -- Causa: character_sheets.campaign_id (0007) e (character_id, campaign_id) -> notes (0008) são ON DELETE RESTRICT. O DELETE direto em
 -- public.campaigns falha com 23503 assim que existe uma ficha (aventureiro ou NPC com ficha), mesmo sendo o mestre; o aplicativo mostrava
 -- só "Não foi possível concluir a operação".
