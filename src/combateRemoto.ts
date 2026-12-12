@@ -28,11 +28,20 @@ function validarEstado(valor: unknown): EstadoCombate {
 
 /** A linha é identificada pela campanha. A RLS do servidor é obrigatória; o cliente não autoriza ninguém. */
 export function criarApiCombate(client: SupabaseClient) {
+  const lido = new Map<string, { state: unknown; version: number }>();
   return {
     async carregar(campaignId: string): Promise<ResultadoCombate> {
       try {
+        // primeiro só a versão: o estado (grande) só vem quando mudou
+        const ja = lido.get(campaignId);
+        if (ja) {
+          const v = await client.from("campaign_combats").select("version").eq("campaign_id", campaignId).maybeSingle();
+          if (v.error) return erro(v.error);
+          if (v.data?.version === ja.version) return { ok: true, data: validarResposta(ja) };
+        }
         const { data, error: e } = await client.from("campaign_combats")
           .select("state,version").eq("campaign_id", campaignId).maybeSingle();
+        if (data) lido.set(campaignId, data); else lido.delete(campaignId);
         if (e) return erro(e);
         if (!data) return { ok: true, data: { estado: combateVazio(), versao: 0 } };
         if (!Number.isSafeInteger(data.version) || data.version < 1)

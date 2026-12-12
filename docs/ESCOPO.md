@@ -895,3 +895,10 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 
 ## Carga no servidor (12/12, durante a sessão)
 - `src/leituras.ts`: leituras iguais ao banco feitas ao mesmo tempo (ou com até 4 s de diferença) viram uma só; gravação e aviso de tempo real esvaziam; capacidades valem 5 min; login não passa por ali. Releituras de reserva: conhecimento 60 s, definições 120 s, notificações 60 s, ciclo 60 s, estado de NPC 30 s, estado vital 20 s.
+
+## Incidente de tráfego (12/12): causas e correção
+Ciclo desde 10/12: 6,6 GB de egress (limite 5 GB) com banco de 35 MB; em 11/12, PostgREST 3,2 GB (91%).
+- **Causas no código:** imagens em base64 dentro de JSON (`codex_discovery_images`, `codex_item_images`, `codex_gallery_list`; até 400 KB cada) baixadas de novo a cada mudança da campanha ou volta à janela; `codex_list` e `codex_definitions_for` inteiros pedidos por vários componentes, cada um com o seu intervalo; rascunho da ficha, combate e encontros inteiros a cada releitura; capa com endereço assinado novo a cada leitura. Não foram encontrados testes apontando para produção (usam dublês e pglite).
+- **Correção (cliente):** `src/leituras.ts` (validade por tipo; imagens 30 min e arquivos 24 h no Cache Storage do aparelho, apagados ao sair; listas pesadas 60 s; aviso em tempo real e gravação invalidam só o que muda; troca de imagem avisa os outros aparelhos); fichas, combate e encontros conferem a versão antes de baixar o conteúdo.
+- **Medição simulada** (7 aparelhos, 1 h, tamanhos hipotéticos, sem produção): 16.580 → 5.928 pedidos; 2.640 → 313 MB. Falta medir em produção no painel do Supabase.
+- **Pendente (exige migração):** servir imagens pelo Storage em vez de base64; versão resumida de `codex_list`/definições e leitura só do que mudou.

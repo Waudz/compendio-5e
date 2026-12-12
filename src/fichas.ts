@@ -1,4 +1,4 @@
-import { limparLeituras } from "./leituras";
+import { limparLeiturasDoJogo } from "./leituras";
 import type { ChaveMoeda } from "./moedas/moedas";
 // Fichas PRIVADAS dos personagens guiados no Supabase (tabela `character_sheets`) + identidade pública na linha `notes` do personagem.
 // Exige a migração `supabase/migrations/0008_character_sheets_persistencia.sql` (registrada no remoto em 21/11/2026; consulta de metadados em 22/11): sem ela as funções não existem e a
@@ -182,11 +182,23 @@ export function createFichasApi(client: SupabaseClient): FichasApi {
     if (r.error) return { data: null, error: (r.error as { code?: string }).code === "PGRST202" ? { message: nome } : r.error };
     return r.data ? { data: ler(r.data as RespostaVital), error: null } : { data: null, error: { message: "ficha_nao_encontrada" } };
   });
+  const vistas = new Map<string, VitalRow>();
+  type Versoes = { revision: number; vitals_version?: number; updated_at: string };
+  const abertas = new Map<string, FichaRow & Versoes>();
   return {
     ciclo: criarCicloApi(client),
     lerVitais: ids => run<LinhaVital[]>(async () => {
-      const r = await client.from("character_sheets").select("character_id, revision, vitals_version, draft").in("character_id", ids);
-      return r.error ? { data: null, error: r.error } : { data: (r.data as unknown as VitalRow[]).map(linhaVital), error: null };
+      // primeiro só as versões; o rascunho completo (grande) vem apenas das fichas que mudaram
+      const v = await client.from("character_sheets").select("character_id, revision, vitals_version").in("character_id", ids);
+      if (v.error) return { data: null, error: v.error };
+      const versoes = v.data as unknown as Pick<VitalRow, "character_id" | "revision" | "vitals_version">[];
+      const mudaram = versoes.filter(x => { const g = vistas.get(x.character_id); return !g || g.revision !== x.revision || g.vitals_version !== x.vitals_version; }).map(x => x.character_id);
+      if (mudaram.length) {
+        const r = await client.from("character_sheets").select("character_id, revision, vitals_version, draft").in("character_id", mudaram);
+        if (r.error) return { data: null, error: r.error };
+        for (const linha of r.data as unknown as VitalRow[]) vistas.set(linha.character_id, linha);
+      }
+      return { data: versoes.flatMap(x => { const g = vistas.get(x.character_id); return g ? [linhaVital(g)] : []; }), error: null };
     }),
     alterarVitais: (id, acao, operacao) => funcao("alterar_vitais", { p_character_id: id, p_acao: acao, p_operacao: operacao }, estadoVital),
     usarConsumivel: (id, instancia, cura, maximo, operacao) => funcao("usar_consumivel", { p_character_id: id, p_instancia: instancia, p_cura: cura, p_maximo: maximo, p_operacao: operacao }, resultadoItem),
@@ -201,7 +213,7 @@ export function createFichasApi(client: SupabaseClient): FichasApi {
     assinar: (filtro, aoMudar) => {
       try {
         const regra = "characterId" in filtro ? `character_id=eq.${filtro.characterId}` : `campaign_id=eq.${filtro.campaignId}`;
-        const canal = client.channel(`fichas-${++canais}-${regra}`).on("postgres_changes", { event: "UPDATE", schema: "public", table: "character_sheets", filter: regra }, () => { limparLeituras(); aoMudar(); }).subscribe();
+        const canal = client.channel(`fichas-${++canais}-${regra}`).on("postgres_changes", { event: "UPDATE", schema: "public", table: "character_sheets", filter: regra }, () => { limparLeiturasDoJogo(); aoMudar(); }).subscribe();
         return () => { void client.removeChannel(canal); };
       } catch { return () => {}; }   // sem Realtime: a releitura periódica cobre
     },
@@ -213,8 +225,17 @@ export function createFichasApi(client: SupabaseClient): FichasApi {
     }),
     carregar: async id => {
       try {
-        const s = await client.from("character_sheets").select("character_id, campaign_id, owner_id, revision, draft, updated_at").eq("character_id", id).maybeSingle();
+        // primeiro só as versões: a ficha completa (grande) só vem quando mudou
+        let guardada = abertas.get(id);
+        if (guardada) {
+          const v = await client.from("character_sheets").select("revision, vitals_version, updated_at").eq("character_id", id).maybeSingle();
+          if (v.error) return { ok: false, error: msg(v.error) };
+          const x = v.data as Versoes | null;
+          if (!x || x.revision !== guardada.revision || x.vitals_version !== guardada.vitals_version || x.updated_at !== guardada.updated_at) guardada = undefined;
+        }
+        const s = guardada ? { data: guardada, error: null } : await client.from("character_sheets").select("character_id, campaign_id, owner_id, revision, vitals_version, draft, updated_at").eq("character_id", id).maybeSingle();
         if (s.error) return { ok: false, error: msg(s.error) };
+        if (s.data) abertas.set(id, s.data as unknown as FichaRow & Versoes); else abertas.delete(id);
         if (!s.data) return { ok: true, data: null };
         const n = await client.from("notes").select("meta, visibility, kind").eq("id", id).maybeSingle();   // o mestre não lê a nota privada: identidade null
         const identidade = !n.error && n.data ? identidadeDe((n.data as { meta: Record<string, unknown> }).meta, (n.data as { visibility: string }).visibility === "campaign") : null;

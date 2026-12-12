@@ -15,11 +15,20 @@ function validar(linha: { state: unknown; version: unknown }, esperada?: number)
 }
 
 export function criarApiEncontros(client: SupabaseClient): ApiLinha<Encontro[]> {
+  const lido = new Map<string, { state: unknown; version: number }>();
   return {
     async carregar(campaignId) {
       try {
+        // primeiro só a versão: o estado (grande) só vem quando mudou
+        const ja = lido.get(campaignId);
+        if (ja) {
+          const v = await client.from("campaign_encounters").select("version").eq("campaign_id", campaignId).maybeSingle();
+          if (v.error) return erro(v.error);
+          if (v.data?.version === ja.version) return { ok: true, data: validar(ja) };
+        }
         const { data, error: e } = await client.from("campaign_encounters").select("state,version").eq("campaign_id", campaignId).maybeSingle();
         if (e) return erro(e);
+        if (data) lido.set(campaignId, data); else lido.delete(campaignId);
         if (!data) return { ok: true, data: { valor: [], versao: 0 } };
         try { return { ok: true, data: validar(data) }; } catch { return falha("invalido", "O servidor retornou encontros inválidos."); }
       } catch { return falha("indisponivel", "Não foi possível carregar os encontros no servidor. Tente novamente."); }

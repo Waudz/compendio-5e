@@ -1,5 +1,5 @@
 /** Contrato da projeção autorizada. Nunca carrega notes/meta privados para filtrar no cliente. */
-import { limparLeituras } from "../leituras";
+import { limparImagens, limparLeituras } from "../leituras";
 import type { InventarioDeNpc, ItemDeNpc } from "../npc/InventarioNpc";
 import { nivelAntigo } from './niveis';
 import { lembrarCategorias } from './secaoDaConsulta';
@@ -394,6 +394,8 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
   // aviso entre aparelhos, sem dados: quem recebe só relê o que o próprio servidor lhe permite
   const canais = new Map<string, ReturnType<SupabaseClient["channel"]>>(), tema = (cid: string) => `conhecimento:${cid}`;
   const avisar = (cid: string) => { try { void (canais.get(cid) ?? client.channel(tema(cid))).send({ type: "broadcast", event: "mudou", payload: {} }); } catch { /* sem tempo real: vale a releitura periódica */ } };
+  /** Grava uma imagem da campanha e avisa os outros aparelhos para baixarem de novo (eles guardam as imagens). */
+  const comImagem = async <T,>(cid: string, gravar: () => Promise<T>) => { const r = await gravar(); try { void (canais.get(cid) ?? client.channel(tema(cid))).send({ type: "broadcast", event: "mudou", payload: { imagens: true } }); } catch { /* valem as validades */ } return r; };
   const exigirBanco = async () => {
     const capability = conferir(await client.rpc("codex_capabilities"));
     if (typeof capability !== "number" || capability < VERSAO_BANCO_CODEX)
@@ -613,15 +615,15 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     imagensPadrao: async (cid) => conferir(await client.rpc("codex_discovery_images", { p_campaign: cid })) as Record<string, string>,
     bancoDeGalerias: async () => { const r = await client.rpc("codex_gallery_capability"); return !r.error && r.data === true; },
     galeria: async (cid) => conferir(await client.rpc("codex_gallery_list", { p_campaign: cid })) as unknown as ImagemDaGaleria[],
-    adicionarAGaleria: async (cid, tipo, nome, imagem, padrao) => semErro(await client.rpc("codex_gallery_add", { p_campaign: cid, p_tipo: tipo, p_name: nome, p_image: imagem, p_default: padrao })),
-    renomearNaGaleria: async (cid, id, nome) => semErro(await client.rpc("codex_gallery_rename", { p_campaign: cid, p_id: id, p_name: nome })),
-    padraoDaGaleria: async (cid, tipo, id) => semErro(await client.rpc("codex_gallery_default", { p_campaign: cid, p_tipo: tipo, p_id: id })),
-    removerDaGaleria: async (cid, id) => semErro(await client.rpc("codex_gallery_remove", { p_campaign: cid, p_id: id })),
+    adicionarAGaleria: async (cid, tipo, nome, imagem, padrao) => comImagem(cid, async () => semErro(await client.rpc("codex_gallery_add", { p_campaign: cid, p_tipo: tipo, p_name: nome, p_image: imagem, p_default: padrao }))),
+    renomearNaGaleria: async (cid, id, nome) => comImagem(cid, async () => semErro(await client.rpc("codex_gallery_rename", { p_campaign: cid, p_id: id, p_name: nome }))),
+    padraoDaGaleria: async (cid, tipo, id) => comImagem(cid, async () => semErro(await client.rpc("codex_gallery_default", { p_campaign: cid, p_tipo: tipo, p_id: id }))),
+    removerDaGaleria: async (cid, id) => comImagem(cid, async () => semErro(await client.rpc("codex_gallery_remove", { p_campaign: cid, p_id: id }))),
     bancoDeGaleriasDeItens: async () => { const r = await client.rpc("codex_item_gallery_capability"); return !r.error && r.data === true; },
-    adicionarImagemDeItem: async (cid, itemId, nome, imagem, padrao) => conferir(await client.rpc("codex_item_gallery_add", { p_campaign: cid, p_item: itemId, p_name: nome, p_image: imagem, p_default: padrao })) as string,
-    padraoDeItem: async (cid, itemId, id) => semErro(await client.rpc("codex_item_gallery_default", { p_campaign: cid, p_item: itemId, p_id: id })),
+    adicionarImagemDeItem: async (cid, itemId, nome, imagem, padrao) => comImagem(cid, async () => conferir(await client.rpc("codex_item_gallery_add", { p_campaign: cid, p_item: itemId, p_name: nome, p_image: imagem, p_default: padrao })) as string),
+    padraoDeItem: async (cid, itemId, id) => comImagem(cid, async () => semErro(await client.rpc("codex_item_gallery_default", { p_campaign: cid, p_item: itemId, p_id: id }))),
     imagensDeItens: async (cid, itens, ids) => conferir(await client.rpc("codex_item_images", { p_campaign: cid, p_items: itens, p_ids: ids })) as unknown as ImagemDeItem[],
-    definirImagemPadrao: async (cid, tipo, imagem) => semErro(await client.rpc("codex_discovery_image_set", { p_campaign: cid, p_tipo: tipo, p_image: imagem })),
+    definirImagemPadrao: async (cid, tipo, imagem) => comImagem(cid, async () => semErro(await client.rpc("codex_discovery_image_set", { p_campaign: cid, p_tipo: tipo, p_image: imagem }))),
     distribuirLoot: async (cid, p) => {
       const r = await client.rpc("codex_loot_deliver", { p_campaign: cid, p_encounter: p.encontroId, p_line: p.linhaId, p_target: p.destino, p_quantity: p.quantidade, p_mask: p.mask, p_operation: p.operacao, p_encounter_version: p.versao });
       const recusa = RECUSAS_LOOT.find(([c]) => ((r.error as { message?: string } | null)?.message ?? "").includes(c))?.[1];
@@ -658,7 +660,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       conferir(await client.rpc("codex_list", { p_campaign: cid })) as Conhecimento[],
     assinarMudancas: (cid, aoMudar) => {
       try {
-        const canal = client.channel(tema(cid)).on("broadcast", { event: "mudou" }, () => { limparLeituras(); aoMudar(); }).subscribe();
+        const canal = client.channel(tema(cid)).on("broadcast", { event: "mudou" }, (m: { payload?: { imagens?: boolean } }) => { if (m?.payload?.imagens) limparImagens(); limparLeituras(); aoMudar(); }).subscribe();
         canais.set(cid, canal);
         return () => { canais.delete(cid); void client.removeChannel(canal); };
       } catch { return () => {}; }
