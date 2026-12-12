@@ -202,6 +202,8 @@ export interface CodexApi {
   armazenamentos?(): Promise<boolean>;
   vincularDeposito?(cid: string, id: string, noteId: string | null, locationId: string | null): Promise<void>;
   coletarDoDeposito?(cid: string, id: string, alvo: { item?: string; moeda?: string }, quantidade: number, operacao: string, encontro: { id: string; versao: number; nome: string }): Promise<{ items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number }>;
+  /** 0062: imagem própria do recipiente (data URL; nulo remove). */
+  imagemDoDeposito?(cid: string, id: string, imagem: string | null): Promise<void>;
   salvarDeposito?(cid: string, id: string | null, noteId: string | null, dados: { nome: string; tipo: Deposito["kind"]; local: string | null }): Promise<string | void>;
   conteudoDoDeposito?(cid: string, deposito: Deposito, items: ItemDeNpc[], prices: Deposito["prices"]): Promise<void>;
   excluirDeposito?(cid: string, id: string): Promise<void>;
@@ -440,7 +442,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     },
     bancoDeComercio: async () => { const r = await client.rpc("codex_trade_capability"); return !r.error && r.data === true; },
     depositos: async (cid, noteId, locationId) => {
-      const q = client.from("codex_storages").select("id, note_id, name, kind, location_id, items, coins, prices, version").eq("campaign_id", cid);
+      const q = client.from("codex_storages").select("*").eq("campaign_id", cid);
       const r = await (locationId ? q.eq("location_id", locationId) : q.eq("note_id", noteId!)).order("name");
       if (r.error) throw Error(ERRO_CODEX);
       return (r.data as unknown as (Omit<Deposito, "noteId" | "locationId"> & { note_id: string | null; location_id: string | null })[]).map(({ note_id, location_id, ...d }) => ({ ...d, noteId: note_id, locationId: location_id }));
@@ -477,7 +479,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     },
     inventarioDosLocais: async () => { const r = await client.rpc("codex_location_inventory_capability"); return !r.error && r.data === true; },
     todosOsDepositos: async (cid) => {
-      const r = await client.from("codex_storages").select("id, note_id, name, kind, location_id, items, coins, prices, version").eq("campaign_id", cid).order("name");
+      const r = await client.from("codex_storages").select("*").eq("campaign_id", cid).order("name");
       if (r.error) throw Error(ERRO_CODEX);
       return (r.data as unknown as (Omit<Deposito, "noteId" | "locationId"> & { note_id: string | null; location_id: string | null })[]).map(({ note_id, location_id, ...d }) => ({ ...d, noteId: note_id, locationId: location_id }));
     },
@@ -489,6 +491,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       conferirComercio(r);
       return r.data as { items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number };
     },
+    imagemDoDeposito: async (cid, id, imagem) => conferirComercio(await client.rpc("codex_storage_image", { p_campaign: cid, p_storage: id, p_image: imagem })),
     salvarDeposito: async (cid, id, noteId, d) => {
       const r = await client.rpc("codex_storage_save", { p_campaign: cid, p_storage: id, p_note: noteId, p_name: d.nome, p_kind: d.tipo, p_location: d.local });
       conferirComercio(r);

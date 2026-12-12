@@ -4,7 +4,6 @@
 import { Package, Unlink, Share2 } from "lucide-react";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { CartaoRecipiente } from "./CartaoRecipiente";
-import { ImagemRegistro } from "./compendio/VisaoRegistro";
 import { RetratoQuadrado } from "./RetratoCombate";
 import { idLinha, ROTULO_MOEDA, type ItemLoot, type LinhaLoot, type Moeda, type OrigemLoot } from "./loot";
 import { DistribuirContext } from "./tesouroDoEncontro";
@@ -96,9 +95,9 @@ export function RecipientesNoEncontro({ enc, salvar, dados }: { enc: Encontro; s
     { rotulo: "Remover do encontro", icone: Unlink, perigo: true, separa: true, acao: () => retirar(d.id) },
   ];
   return <>
-    {ligados.map(d => { const dono = itens.find(x => x.id === d.noteId);
+    {ligados.map(d => {
       return <CartaoRecipiente key={d.id} nome={d.name} icone={Package} tipo={d.kind === "inventario_local" ? "Inventário do local" : "Recipiente"}
-        imagemNo={dono ? <ImagemRegistro entry={dono} tamanho={44}/> : <RetratoQuadrado icone={Package} tamanho={44}/>}
+        imagemNo={<RetratoQuadrado src={d.image} icone={Package} tamanho={44}/>}
         descricao={[titulo(d.locationId) && `Local: ${titulo(d.locationId)}`, titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`].filter(Boolean).join(" · ") || undefined}
         resumo={resumoDe(d)} origem={`s:${d.id}`} onConsultar={() => abrir(d.id)} acoes={acoesDe(d)}/>; })}
     {inventario && <FichaDoDeposito armz={armz} d={inventario} onFechar={() => abrir(undefined)}

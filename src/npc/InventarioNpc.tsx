@@ -40,7 +40,7 @@ import { ordenarItens, useOrdemDoInventario } from "../itens/ordenacao";
 import { CabecalhoDoInventario, filtrarItens, FiltrosDoInventario, type FiltroInv, type VistaInv } from "../itens/CabecalhoDoInventario";
 import "../ficha/ficha.css";
 
-export type ItemDeNpc = { id: string; itemId: string; quantity: number; equipped?: boolean; origin?: string; customName?: string; description?: string; objectId?: string; baseItemId?: string; imageId?: string; sintonia?: boolean; raridade?: import("../catalogue/item-schema").SrdItem["raridade"]; efeitos?: string; proprio?: import("../itens/proprio").DadosProprios };
+export type ItemDeNpc = { id: string; /** 0061: cargas gastas, levadas junto do exemplar. */ gasto?: number; itemId: string; quantity: number; equipped?: boolean; origin?: string; customName?: string; description?: string; objectId?: string; baseItemId?: string; imageId?: string; sintonia?: boolean; raridade?: import("../catalogue/item-schema").SrdItem["raridade"]; efeitos?: string; proprio?: import("../itens/proprio").DadosProprios };
 export type InventarioDeNpc = { items: ItemDeNpc[]; coins: Partial<Record<ChaveMoeda, number>>; version: number };
 /** Encontro em que a coleta acontece. `versao` é a dos encontros salvos; `pronto` é falso enquanto houver alteração não confirmada. */
 export type ColetaNoEncontro = { encontroId: string; pronto: boolean; versao: () => number; /** Relê os encontros: a recompensa já foi gravada no servidor. */ reler: () => Promise<void> | void };

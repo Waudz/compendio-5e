@@ -59,13 +59,13 @@ export function SeletorDeDestino({ destinos, valor, onChange }: { destinos: Dest
 }
 
 /** `linhas` já vêm no máximo (todas as unidades) quando `tudo`; o mestre ajusta ou retira o que não for. */
-export function TransferenciaDoMestre({ campaignId, origemId, origemNome, linhas: iniciais, carteira, tudo, onConfirmar, onFechar }: {
-  campaignId: string; origemId: string; origemNome: string; linhas: LinhaMov[]; carteira: Carteira; tudo: boolean;
+export function TransferenciaDoMestre({ campaignId, origemId, origemNome, linhas: iniciais, carteira, moedasMarcadas, onConfirmar, onFechar }: {
+  campaignId: string; origemId: string; origemNome: string; linhas: LinhaMov[]; carteira: Carteira; /** Moedas marcadas na seleção (valem o saldo todo, ajustável). */ moedasMarcadas: Carteira;
   onConfirmar: (lote: LoteDeTransferencia, operacao: string) => Promise<void>; onFechar: () => void;
 }) {
   const destinos = useDestinosDoMestre(campaignId, origemId);
   const [linhas, setLinhas] = useState(iniciais), [destino, setDestino] = useState(""), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
-  const [comMoedas, setComMoedas] = useState(tudo), [moedas, setMoedas] = useState<Partial<Record<ChaveMoeda, number>>>(() => Object.fromEntries(MOEDAS.map(m => [m.chave, carteira[m.chave] ?? 0])));
+  const [comMoedas, setComMoedas] = useState(Object.keys(moedasMarcadas).length > 0), [moedas, setMoedas] = useState<Partial<Record<ChaveMoeda, number>>>(() => Object.fromEntries(MOEDAS.map(m => [m.chave, moedasMarcadas[m.chave] ?? 0])));
   const operacao = useRef({ pedido: "", id: "" });
   const comSaldo = MOEDAS.filter(m => (carteira[m.chave] ?? 0) > 0);
   const mudar = (chave: string, parte: Partial<LinhaMov>) => setLinhas(ls => ls.map(l => l.chave === chave ? { ...l, ...parte } : l));
@@ -81,7 +81,7 @@ export function TransferenciaDoMestre({ campaignId, origemId, origemNome, linhas
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível concluir. Nada foi alterado."); }
     finally { setOcupado(false); }
   };
-  return <Modal titulo={tudo ? "Transferir tudo" : "Transferir itens"} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={680}
+  return <Modal titulo="Transferir" onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={680}
     acoes={<><button type="button" className="btn-secondary" disabled={ocupado} onClick={onFechar}>Cancelar</button>
       <button type="button" className="btn-primary" disabled={!ok || ocupado} onClick={() => void confirmar()}>{ocupado ? "Transferindo…" : "Confirmar transferência"}</button></>}>
     <div className="mov-janela">

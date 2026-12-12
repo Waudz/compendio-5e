@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { ArrowLeftRight, Eye, HandCoins, Share2, Images, Link2, Package, Pencil, Plus, Store, Tag, Trash2, Unlink } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
 import { avisarConhecimento, EVENTO_CODEX, useCodexApi, useConhecimento } from "../compendio/conhecimento";
-import { ImagemRegistro } from "../compendio/VisaoRegistro";
+import { SeletorDeImagem } from "../itens/CamposDeItem";
 import { FichaDeRecipiente } from "../ui/FichaDeRecipiente";
 import { RetratoQuadrado } from "../RetratoCombate";
 import { useExemplares } from "../compendio/exemplares";
@@ -40,7 +40,7 @@ import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
 import "./comercio.css";
 
 export type Preco = { v: number; u: ChaveMoeda };
-export type Deposito = { id: string; noteId: string | null; name: string; kind: "deposito" | "estoque" | "inventario_local"; locationId: string | null; items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; prices: Record<string, Preco>; version: number };
+export type Deposito = { /** 0062: imagem própria do armazenamento (data URL), independente do NPC e do local vinculados. */ image?: string | null; id: string; noteId: string | null; name: string; kind: "deposito" | "estoque" | "inventario_local"; locationId: string | null; items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; prices: Record<string, Preco>; version: number };
 export type Negocio = { de: string; para: string; item: string; quantidade: number; preco: Preco | null };
 /** Venda, compra ou transferência de várias linhas entre dois guardadores (0041). Sem `pagar`, só os itens mudam de mãos. */
 export type LoteDeNegocio = { de: string; para: string; pagar: boolean; linhas: { item: string; quantidade: number; preco: Preco | null }[] };
@@ -155,10 +155,10 @@ export function OpcaoDeArmazenamento({ armz, nome, ofertasAtivas = false }: { ar
 }
 
 function CartaoDeArmazenamento({ d, npc, local, onAbrir, acoes }: { d: Deposito; npc?: string; local?: string; onAbrir: () => void; acoes: AcaoDeMenu[] }) {
-  const entrada = useConhecimento().items.find(x => x.id === d.noteId), Icone = d.kind === "estoque" ? Store : Package;
+  const Icone = d.kind === "estoque" ? Store : Package;
   return <li className="arm-cartao">
     <button type="button" className="arm-cartao-corpo" aria-label={`Abrir ${d.name}`} onClick={onAbrir}>
-      <span className="arm-cartao-imagem">{entrada ? <ImagemRegistro entry={entrada} tamanho={44}/> : <Icone size={26} aria-hidden="true"/>}</span>
+      <span className="arm-cartao-imagem"><RetratoQuadrado src={d.image} icone={Icone} tamanho={44}/></span>
       <span className="arm-cartao-texto">
         <strong>{d.name}</strong>
         {npc && <small>NPC: {npc}</small>}
@@ -179,7 +179,7 @@ export function FichaDoDeposito({ armz, d, onFechar, rodape, titulo }: { armz: A
   return <><FichaDeRecipiente nome={titulo ?? d.name} tipo={tipo} vinculo={[npc && `NPC: ${npc}`, local && `Local: ${local}`].filter(Boolean).join(" · ") || undefined}
     tipos={d.items.length} unidades={d.items.reduce((n, i) => n + i.quantity, 0)} moedas={d.coins}
     acoes={d.kind !== "inventario_local" ? <button type="button" className="ficha-botao" aria-label={`Editar ${d.name}`} onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button> : undefined}
-    imagem={dono ? <ImagemRegistro entry={dono} tamanho={104}/> : <RetratoQuadrado icone={Package} tamanho={104}/>}
+    imagem={<RetratoQuadrado src={d.image} icone={d.kind === "estoque" ? Store : Package} tamanho={104}/>}
     inventario={<ConteudoDoArmazenamento armz={armz} d={d} emJanela onFechar={onFechar}/>} onFechar={onFechar} rodape={rodape}/>
     {editando && <JanelaDoArmazenamento armz={armz} d={d} finalidade={d.kind as "estoque" | "deposito"} onFechar={() => setEditando(false)}/>}</>;
 }
@@ -285,7 +285,7 @@ export function JanelaDoArmazenamento({ armz, d, finalidade, onFechar, onCriado 
   const [npc, setNpc] = useState(d ? d.noteId ?? "" : armz.noteId ?? ""), [local, setLocal] = useState(d ? d.locationId ?? "" : armz.locationId ?? "");
   // antes da 0040 o banco só aceita o NPC na criação; na edição só o local muda
   const npcEditavel = !d || v2;
-  const [ocupado, setOcupado] = useState(false);
+  const [ocupado, setOcupado] = useState(false), [imagem, setImagem] = useState<string | undefined>(d?.image ?? undefined);
   const salvar = async () => {
     setOcupado(true);
     let criado: string | void = undefined;
@@ -293,6 +293,8 @@ export function JanelaDoArmazenamento({ armz, d, finalidade, onFechar, onCriado 
       const npcFinal = npcEditavel ? npc || null : d!.noteId, localFinal = local || null;
       criado = await api!.salvarDeposito!(cid!, d?.id ?? null, d ? d.noteId : npcFinal, { nome: nome.trim(), tipo: finalidade, local: localFinal });
       if (d && v2 && npcFinal !== d.noteId) await api!.vincularDeposito!(cid!, d.id, npcFinal, localFinal);
+      const alvo = d?.id ?? (typeof criado === "string" ? criado : undefined);
+      if (alvo && api!.imagemDoDeposito && (imagem ?? null) !== (d?.image ?? null)) await api!.imagemDoDeposito(cid!, alvo, imagem ?? null);
     });
     setOcupado(false);
     if (ok) { if (typeof criado === "string") onCriado?.(criado); onFechar(); }
@@ -300,6 +302,7 @@ export function JanelaDoArmazenamento({ armz, d, finalidade, onFechar, onCriado 
   return <Modal ocupado={ocupado} titulo={d ? `Editar ${TEXTO[finalidade].singular}` : TEXTO[finalidade].novo} onFechar={onFechar} sistema="sistema-dnd"
     acoes={<button type="button" className="btn-primary" disabled={ocupado || !nome.trim()} onClick={() => void salvar()}>Salvar</button>}>
     <label>Nome<input value={nome} maxLength={80} onChange={e => setNome(e.target.value)}/></label>
+    {api?.imagemDoDeposito && <SeletorDeImagem imagem={imagem} lado={320} onChange={setImagem} icone={finalidade === "estoque" ? <Store aria-hidden="true"/> : <Package aria-hidden="true"/>}/>}
     <label>NPC responsável (opcional)<select value={npc} disabled={!npcEditavel} onChange={e => setNpc(e.target.value)}><option value="">Nenhum</option>{npcs.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
     <label>Local (opcional)<select value={local} onChange={e => setLocal(e.target.value)}><option value="">Nenhum</option>{locais.filter(l => l.id === d?.locationId || (finalidade === "estoque" ? capacidadesDoLocal(l.fields?.type).comercio : capacidadesDoLocal(l.fields?.type).inventario)).map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
     {!npcEditavel && <p className="muted">Para trocar o NPC responsável, aguarde a atualização 0040 do banco.</p>}

@@ -1,0 +1,3 @@
+-- Reverte a 0061 recriando as versões anteriores das funções: reaplique, nesta ordem, as definições de `codex_npc_inventory_check` e `codex_trade`
+-- da 0054, de `private_ficha.guardador` e `private_ficha.guardar` da 0033 e de `transferir_item` da 0014. Itens com `gasto` guardado em NPCs e
+-- recipientes devem ter a chave removida antes (update ... set items = (select jsonb_agg(e - 'gasto') ...)), pois a validação antiga a recusa.

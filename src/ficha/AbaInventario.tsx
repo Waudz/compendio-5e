@@ -31,10 +31,10 @@ import { searchCompendium } from "../rules/compendium-query";
 import { addInventoryInstance, changeInventoryInstanceQuantity, type InventoryEntry } from "../rules/character-domain";
 import { criadorRules } from "../criador/catalogo-criador";
 import { CartaoMoedas } from "../moedas/CartaoMoedas";
-import { TODAS_AS_MOEDAS, type ChaveMoeda } from "../moedas/moedas";
+import { MOEDAS, TODAS_AS_MOEDAS, type Carteira, type ChaveMoeda } from "../moedas/moedas";
 import { MenuDeAcoes, type AcaoDeMenu } from "../ui/MenuDeAcoes";
 import { TransferenciaDoMestre } from "./TransferenciaDoMestre";
-import { BarraDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
+import { BarraDeSelecao, MarcaDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
 import { ExcluirItem, kg, nomeDaInstancia as nome, podeUsar, QuantidadeItem, RecuperarCargas, temCargas, TransferirItem, TransferirMoedas, UsarItem } from "./DialogosItem";
 import { LIMITE_SINTONIA } from "./inventarioAcoes";
 import { Confirmar, type Confirmacao } from "../ui/Confirmar";
@@ -66,6 +66,7 @@ type Props = PropsAba & {
 };
 type Janela = { tipo: "detalhes" | "usar" | "transferir" | "quantidade" | "excluir" | "cargas" | "identificar" | "sintonizar" | "aparencia" | "editar" | "vincular"; item: InventoryEntry; daJanela?: boolean } | null;
 
+const PREFIXO_MOEDA = "moeda:";
 export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenContent, vista, onVista, filtro: filtroGuardado, onFiltro, moedas = TODAS_AS_MOEDAS, mestre = false, usarItem, usarEmOutro, transferir, transferirMoedas, identificarExemplar, sintonizar, personagemId, campaignId }: Props) {
   const novos = exemplaresNovos(draft, sheet.inventory), recente = novos.values().next().value as string | undefined;
   const [tocado, setTocado] = useState(0);
@@ -90,7 +91,8 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const exigeSintonia = (i: InventoryEntry) => !oculto(i) && exigeSintoniaDoItem(i);
   const sintonizados = sheet.inventory.filter(i => i.attuned);
   const [confirmar, setConfirmar] = useState<Confirmacao | null>(null);
-  const sel = useSelecaoDe(sheet.inventory.map(i => i.id)), [movendo, setMovendo] = useState<{ ids: string[]; maximo: boolean; tudo: boolean }>();
+  const moedasComSaldo = MOEDAS.filter(m => (moedas ?? TODAS_AS_MOEDAS).includes(m.chave) && (draft.currency?.[m.chave] ?? 0) > 0);
+  const sel = useSelecaoDe([...sheet.inventory.map(i => i.id), ...(mestre ? moedasComSaldo.map(m => PREFIXO_MOEDA + m.chave) : [])]), [movendo, setMovendo] = useState<{ ids: string[]; maximo: boolean; moedas: Carteira }>();
   // transferir vários de uma vez é operação do mestre (uma só no servidor); o jogador transfere um item por vez
   const loteDoMestre = mestre && (!!codex?.transferirTudo || !!codex?.negociarEmLote) && !!personagemId && !!campaignId;
   const encerrar = (i: InventoryEntry) => sintonizar && setConfirmar({ titulo: "Encerrar sintonização", texto: `Encerrar a sintonização com ${nome(i)}?`, acao: "Encerrar sintonização",
@@ -230,11 +232,11 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       <CabecalhoDoInventario onAdicionar={() => setAdicionando(true)} vista={vista} onVista={onVista} ordem={ordem} onOrdem={setOrdem}
         extra={novos.size > 0 && <MenuDeAcoes titulo="Inventário" rotulo="Ações do inventário" acoes={[{ rotulo: "Marcar todos como vistos", icone: Eye, acao: () => onChange(marcarVistos(draft, sheet.inventory, novos)) }]}/>}/>
       <FiltrosDoInventario itens={sheet.inventory} texto={texto} onTexto={setTexto} filtro={filtro} onFiltro={onFiltro}/>
-      {loteDoMestre && !sel.ativa && (sheet.inventory.length > 0 || Object.values(draft.currency ?? {}).some(v => (v ?? 0) > 0)) && <div className="multi-selecao"><button type="button" className="multi-selecao-link" onClick={() => setMovendo({ ids: sheet.inventory.map(i => i.id), maximo: true, tudo: true })}>Transferir tudo</button></div>}
-      {sheet.inventory.length > 0 && <BarraDeSelecao selecao={sel} acoes={<>
-        {loteDoMestre && <button type="button" className="btn-primary" onClick={() => setMovendo({ ids: [...sel.marcados], maximo: sel.todos, tudo: false })}><ArrowLeftRight size={14} aria-hidden="true"/> Transferir</button>}
-        <button type="button" className="btn-secondary danger" onClick={() => setConfirmar({ titulo: "Descartar itens", texto: `Descartar ${sel.n} ${sel.n === 1 ? "item" : "itens"} selecionados? Eles saem do inventário.`, acao: "Descartar", fazer: () => { const ids = new Set(sel.marcados); onChange(registrarMovimento(sheet.inventory.filter(i => ids.has(i.id)).reduce((d, i) => { const sem = changeInventoryInstanceQuantity(d, i.id, -i.quantity); return novos.has(i.id) ? registrarMovimento(sem, `Removido: ${nome(i)}`, new Date(), i.itemId) : sem; }, draft), `Descartados: ${ids.size} ${ids.size === 1 ? "item" : "itens"}`)); sel.limpar(); } })}>Descartar</button>
+      {(sheet.inventory.length > 0 || (mestre && moedasComSaldo.length > 0)) && <BarraDeSelecao selecao={sel} acoes={<>
+        {loteDoMestre && <button type="button" className="btn-primary" onClick={() => setMovendo({ ids: sel.marcados.filter(x => !x.startsWith(PREFIXO_MOEDA)), maximo: sel.todos, moedas: Object.fromEntries(moedasComSaldo.filter(m => sel.marcado(PREFIXO_MOEDA + m.chave)).map(m => [m.chave, draft.currency?.[m.chave] ?? 0])) })}><ArrowLeftRight size={14} aria-hidden="true"/> Transferir</button>}
+        <button type="button" className="btn-secondary danger" onClick={() => setConfirmar({ titulo: "Descartar itens", texto: `Descartar os itens selecionados? Eles saem do inventário.`, acao: "Descartar", fazer: () => { const ids = new Set(sel.marcados.filter(x => !x.startsWith(PREFIXO_MOEDA))); onChange(registrarMovimento(sheet.inventory.filter(i => ids.has(i.id)).reduce((d, i) => { const sem = changeInventoryInstanceQuantity(d, i.id, -i.quantity); return novos.has(i.id) ? registrarMovimento(sem, `Removido: ${nome(i)}`, new Date(), i.itemId) : sem; }, draft), `Descartados: ${ids.size} ${ids.size === 1 ? "item" : "itens"}`)); sel.limpar(); } })}>Descartar</button>
       </>}/>}
+      {mestre && sel.ativa && moedasComSaldo.length > 0 && <ul className="ficha-moedas-selecao" aria-label="Moedas a transferir">{moedasComSaldo.map(m => <li key={m.chave}><label><MarcaDeSelecao marcado={sel.marcado(PREFIXO_MOEDA + m.chave)} onAlternar={() => sel.alternar(PREFIXO_MOEDA + m.chave)} rotulo={`Selecionar moedas: ${m.sigla}`}/> {(draft.currency?.[m.chave] ?? 0).toLocaleString("pt-BR")} {m.sigla}</label></li>)}</ul>}
       {sheet.inventory.length === 0 ? <p className="muted">Inventário vazio.</p> : itens.length === 0 ? <p className="muted" role="status">Nenhum item com esse filtro.</p> :
         <ul className={"ficha-itens " + vista}>{itens.map(i => {
           const doc = docDe(i), capa = exemplares.imagem(i), rotulo = nomeNaFicha(i), abrir = () => setJanela({ tipo: "detalhes", item: i });
@@ -252,7 +254,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
           return <li key={m.em + i}><span className="ficha-historico-icone" aria-hidden="true"><Icone size={14}/></span><span>{texto}</span><time dateTime={m.em || undefined} title={m.em ? new Date(m.em).toLocaleString("pt-BR") : undefined}>{quando(m.em)}</time></li>; })}</ol></details>
     </section>}
     {confirmar && <Confirmar {...confirmar} onFechar={() => setConfirmar(null)}/>}
-    {movendo && personagemId && campaignId && (codex?.transferirTudo || codex?.negociarEmLote) && <TransferenciaDoMestre origemId={personagemId} origemNome={draft.name.trim() || "Este personagem"} carteira={draft.currency ?? {}} campaignId={campaignId} tudo={movendo.tudo}
+    {movendo && personagemId && campaignId && (codex?.transferirTudo || codex?.negociarEmLote) && <TransferenciaDoMestre origemId={personagemId} origemNome={draft.name.trim() || "Este personagem"} carteira={draft.currency ?? {}} campaignId={campaignId} moedasMarcadas={movendo.moedas}
       linhas={sheet.inventory.filter(i => movendo.ids.includes(i.id)).map(i => ({ chave: i.id, nome: nomeNaFicha(i), imagem: <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>, disponivel: i.quantity, quantidade: movendo.maximo ? i.quantity : 1 }))}
       onConfirmar={async (lote, operacao) => { await (codex.transferirTudo ? codex.transferirTudo(campaignId, lote, operacao) : codex.negociarEmLote!(campaignId, { de: lote.de, para: lote.para, pagar: false, linhas: lote.linhas.map(x => ({ ...x, preco: null })) }, operacao)); avisarSucesso("Transferência concluída."); avisarConhecimento(); avisarRegistros(); setMovendo(undefined); sel.limpar(); }}
       onFechar={() => setMovendo(undefined)}/>}

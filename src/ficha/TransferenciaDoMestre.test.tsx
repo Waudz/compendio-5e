@@ -22,7 +22,7 @@ afterEach(cleanup);
 describe("transferência do mestre", () => {
   it("lista por categoria com o local do recipiente, busca, todas as unidades, moedas e confirma uma só operação", async () => {
     const onConfirmar = vi.fn(async () => {});
-    render(<TransferenciaDoMestre campaignId="c" origemId="p1" origemNome="Elythelis" linhas={linhas} carteira={{ gp: 25, sp: 7 }} tudo={false} onConfirmar={onConfirmar} onFechar={() => {}}/>);
+    render(<TransferenciaDoMestre campaignId="c" origemId="p1" origemNome="Elythelis" linhas={linhas} carteira={{ gp: 25, sp: 7 }} moedasMarcadas={{ gp: 25, sp: 7 }} onConfirmar={onConfirmar} onFechar={() => {}}/>);
     await screen.findByText("Baú da Prisão");
     expect(screen.getByText("Local: Prisão de Daggerford")).toBeTruthy();
     expect(screen.getByText("Guarda sem ficha")).toBeTruthy();   // NPC sem ficha também é destino
@@ -31,14 +31,13 @@ describe("transferência do mestre", () => {
     expect(screen.queryByText("Lyra")).toBeNull();
     fireEvent.click(screen.getByText("Baú da Prisão"));
     fireEvent.click(screen.getByText("Todas as unidades"));
-    fireEvent.click(screen.getByLabelText(/Incluir moedas/));
     fireEvent.click(screen.getByText("Confirmar transferência"));
     await waitFor(() => expect(onConfirmar).toHaveBeenCalledTimes(1));
     const [lote] = onConfirmar.mock.calls[0] as unknown as [{ de: string; para: string; linhas: unknown[]; moedas: Record<string, number> }];
     expect(lote).toMatchObject({ de: "p1", para: "bau", linhas: [{ item: "a", quantidade: 3 }, { item: "b", quantidade: 5 }], moedas: { gp: 25, sp: 7 } });
   });
-  it("Transferir tudo já abre com as moedas incluídas e exige destinatário", async () => {
-    render(<TransferenciaDoMestre campaignId="c" origemId="p1" origemNome="Elythelis" linhas={linhas.map(l => ({ ...l, quantidade: l.disponivel }))} carteira={{ gp: 25 }} tudo onConfirmar={async () => {}} onFechar={() => {}}/>);
+  it("Moedas marcadas na seleção abrem com as moedas incluídas e exige destinatário", async () => {
+    render(<TransferenciaDoMestre campaignId="c" origemId="p1" origemNome="Elythelis" linhas={linhas.map(l => ({ ...l, quantidade: l.disponivel }))} carteira={{ gp: 25 }} moedasMarcadas={{ gp: 25 }} onConfirmar={async () => {}} onFechar={() => {}}/>);
     await screen.findByText("Baú da Prisão");
     expect((screen.getByLabelText(/Incluir moedas/) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByText("Confirmar transferência") as HTMLButtonElement).disabled).toBe(true);

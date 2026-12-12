@@ -242,10 +242,11 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       store(key + ":depositos", depositosDemo().map((x) => (x.id === id ? { ...x, items, coins, prices: Object.fromEntries(Object.entries(x.prices).filter(([k]) => items.some((i) => i.id === k))), version: x.version + 1 } : x)));
       return { items, coins, version: d.version + 1, encounterVersion: salvo.data.versao };
     },
+    imagemDoDeposito: async (cid, id, imagem) => { check(); scope(cid); store(key + ":depositos", depositosDemo().map((x) => (x.id === id ? { ...x, image: imagem } : x))); },
     salvarDeposito: async (cid, id, noteId, d) => {
       check(); scope(cid);
       const todos = depositosDemo(), atual = todos.find((x) => x.id === id);
-      const novoDep = { id: id ?? crypto.randomUUID(), noteId, name: d.nome, kind: d.tipo, locationId: d.local, items: atual?.items ?? [], coins: atual?.coins ?? {}, prices: atual?.prices ?? {}, version: (atual?.version ?? 0) + 1 };
+      const novoDep = { id: id ?? crypto.randomUUID(), noteId, name: d.nome, kind: d.tipo, locationId: d.local, items: atual?.items ?? [], coins: atual?.coins ?? {}, prices: atual?.prices ?? {}, image: atual?.image ?? null, version: (atual?.version ?? 0) + 1 };
       store(key + ":depositos", [...todos.filter((x) => x.id !== id), novoDep]);
       return novoDep.id;
     },
