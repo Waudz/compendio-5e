@@ -46,7 +46,7 @@ export function CriaturaPagina({ id }: { id: string; onOpenContent?: (s: TabSpec
     if (k) combate.aplicar(e => ({ ...e, combatentes: e.combatentes.map(c => (c.id === k.id ? { ...c, notas: t } : c)) }));
     if (enc && participante) encontros.aplicar(l => l.map(x => (x.id === enc.id ? { ...x, participantes: x.participantes.map(p => (p.id === participante.id ? { ...p, notas: t } : p)), ...(x.atual ? { atual: { ...x.atual, criaturas: x.atual.criaturas.map(c => (c.id === criaturaId ? { ...c, notas: t } : c)) } } : {}) } : x)));
   };
-  const instancia = k ?? atual ?? { pv: config?.pv, pvMax: config?.pv, ca: config?.ca, notas: config?.notas };
+  const instancia = { ...(k ?? atual ?? { pv: config?.pv, pvMax: config?.pv, ca: config?.ca, notas: config?.notas }), habilidades: participante?.habilidades };
   const temPv = !!(k?.pvMax ?? atual?.pvMax ?? config?.pv);
   const aba = criaturaEmJogoSpec("encontro" in onde ? onde : { combatente: onde.combatente }, nome);
   return <div className="content"><FichaDaInstancia emPagina monstroId={monstroId} nome={nome} instancia={instancia} aba={aba} onFechar={() => undefined}

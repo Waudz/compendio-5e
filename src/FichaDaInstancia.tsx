@@ -16,10 +16,11 @@ import { FichaMonstro } from "./compendio/FichaMonstro";
 import { AbasExtrasContext, type AbaExtra } from "./ficha/abasExtras";
 import type { ModTemporario } from "./ficha/estadoJogo";
 import type { AcaoCriatura } from "./vitais/criatura";
+import type { HabilidadesDaInstancia } from "./catalogue/sistemas/dnd5e-2014/esquemas";
 import { Modal } from "./ui/Modal";
 import { NotasDoMestre as NotasDaCriatura } from "./ui/NotasDoMestre";
 
-export type Instancia = { pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; tesouro?: string[]; situacao?: string; exaustao?: number; modificadores?: ModTemporario[] };
+export type Instancia = { pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; tesouro?: string[]; situacao?: string; exaustao?: number; modificadores?: ModTemporario[]; /** Ações e características próprias desta criatura (substituem as do Bestiário só aqui). */ habilidades?: HabilidadesDaInstancia };
 
 
 export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEditar, onNotas, tesouro, abrirNoTesouro, rodape, onAgir, aba, emPagina }: {
@@ -51,7 +52,7 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
   }, [monstroId, definicoes.carregando, definicoes.lista, tentativa]);
   const base = dados?.definicao?.kind === "monster" ? dados.definicao.monstro : undefined;
   const max = instancia.pvMax ?? base?.pv;
-  const monstro = base && { ...base, ...(max ? { pv: max } : {}), ...(instancia.ca !== undefined ? { ca: instancia.ca } : {}) };
+  const monstro = base && { ...base, ...(max ? { pv: max } : {}), ...(instancia.ca !== undefined ? { ca: instancia.ca } : {}), ...(instancia.habilidades ?? {}) };
   const extras: AbaExtra[] = [...(tesouro ? [{ id: "tesouro", rotulo: "Tesouro", conteudo: <div className="ficha-pilha">{tesouro}</div> }] : []),
     ...(instancia.notas || onNotas ? [{ id: "notas", rotulo: "Notas", conteudo: <div className="ficha-pilha"><NotasDaCriatura texto={instancia.notas ?? ""} onSalvar={onNotas}/></div> }] : [])];
   const ficha = monstro ? <AbasExtrasContext.Provider value={extras}><AcoesDoRegistroContext.Provider value={{ menu, rotulo: "Mais ações da criatura", semRetrato: true }}>

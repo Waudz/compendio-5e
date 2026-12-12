@@ -14,7 +14,9 @@ import { nomeSemNumero, resumoDeCriaturas } from "./gruposDeCriaturas";
 import { InventarioNpc, type ColetaNoEncontro } from "./npc/InventarioNpc";
 import { RodapeFormulario } from "./ui/RodapeFormulario";
 import { SecaoRecolhivel } from "./ui/SecaoRecolhivel";
-import { adicionarCriaturas, adicionarParticipante, duplicarParticipante, editarParticipante, instanciasParaEnviar, removerParticipante, removerVarios, rolarD20, separarGrupo, textoRolagem, type Rolagem, type Encontro, type ParticipanteEncontro, type RefCombate } from "./combate";
+import { SecaoDeHabilidades } from "./HabilidadesDaCriatura";
+import type { HabilidadesDaInstancia } from "./catalogue/sistemas/dnd5e-2014/esquemas";
+import { adicionarCriaturas, adicionarParticipante, definirHabilidades, duplicarParticipante, editarParticipante, instanciasParaEnviar, removerParticipante, removerVarios, rolarD20, separarGrupo, textoRolagem, type Rolagem, type Encontro, type ParticipanteEncontro, type RefCombate } from "./combate";
 import { monstroPorId } from "./catalogue/contratos";
 import type { Monstro } from "./catalogue/sistemas/dnd5e-2014/esquemas";
 import { CriaturaIdentidade } from "./CriaturaIdentidade";
@@ -55,13 +57,16 @@ function EditarCriatura({ enc, p, salvar, onFechar, coleta }: { enc: Encontro; p
   const [f, setF] = useState({ nome: p.nome, pv: p.pv ? String(p.pv) : "", ca: p.ca ? String(p.ca) : "", iniciativa: p.iniciativa !== undefined ? String(p.iniciativa) : "", notas: p.notas ?? "" }), [erro, setErro] = useState(false);
   const [loot, setLoot] = useState<ItemLoot[]>(p.loot ?? []);
   const [regra, setRegra] = useState(p.obtencao ?? OBTENCAO_PADRAO);
+  const [habilidades, setHabilidades] = useState<HabilidadesDaInstancia | null>(p.habilidades ?? null), [habilidadesInvalidas, setHabilidadesInvalidas] = useState(false);
   const gravar = () => {
     const pv = f.pv.trim() ? numero(f.pv) : null, ca = f.ca.trim() ? numero(f.ca) : null, iniciativa = f.iniciativa.trim() ? inteiro(f.iniciativa) : null;
     const novo = pv === undefined || ca === undefined || iniciativa === undefined ? enc : editarParticipante(enc, p.id, { nome: f.nome, pv, ca, iniciativa, notas: f.notas });
     if (novo === enc) { setErro(true); return; }
+    const comHabilidades = definirHabilidades(novo, p.id, habilidades);
+    if (habilidades && comHabilidades === novo) { setHabilidadesInvalidas(true); return; }
     const obtencao = lerObtencao(regra);
     if (loot.some(i => i.cd !== undefined) && !obtencao) { setErro(true); return; }
-    const comRegra = { ...novo, participantes: novo.participantes.map(x => x.id === p.id ? { ...x, obtencao } : x) };
+    const comRegra = { ...comHabilidades, participantes: comHabilidades.participantes.map(x => x.id === p.id ? { ...x, obtencao } : x) };
     salvar(comTesouro(comRegra, p.id, loot)); onFechar();
   };
   return <Modal titulo={`Editar criatura ${p.nome}`} onFechar={onFechar} sistema="sistema-dnd" largura={700} acoes={<RodapeFormulario onSalvar={gravar} onCancelar={onFechar} salvar="Salvar criatura"/>}>
@@ -74,6 +79,8 @@ function EditarCriatura({ enc, p, salvar, onFechar, coleta }: { enc: Encontro; p
     </div>
     <label>Notas<textarea rows={2} maxLength={500} value={f.notas} onChange={e => setF({ ...f, notas: e.target.value })}/></label>
     {erro && <p role="alert" className="muted">{CAMPOS_INVALIDOS}</p>}
+    {p.ref?.tipo === "monstro" && <SecaoDeHabilidades monstroId={p.ref.id} valor={habilidades} onChange={h => { setHabilidades(h); setHabilidadesInvalidas(false); }}/>}
+    {habilidadesInvalidas && <p role="alert" className="muted">Confira as ações e habilidades: cada uma precisa de nome e texto.</p>}
     <section className="loot-config-secao" aria-label="Obtenção do tesouro">
       <h4>Obtenção do tesouro</h4>
       <div className="loot-regra">
@@ -247,7 +254,7 @@ function Cartao({ enc, p: pBruto, marcada, selecionando, onMarcar, salvar, abrir
   return <><li className={"enc-criatura clicavel" + (marcada ? " marcada" : "")} aria-label={p.nome} onClickCapture={alternarPeloCartao(selecionando ? onMarcar : undefined)} onClick={noCorpo(consultavel ? () => setConsulta("ficha") : editar)} data-situacao={derrotada ? "derrotada" : undefined}>
     {agora && <MarcaDeOrigem chave={`c:${agora.id}`} nome={agora.nome}/>}
     {selecionando && <MarcaDeSelecao marcado={marcada} onAlternar={onMarcar} rotulo={`Selecionar ${p.nome}`}/>}
-    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }} aoConsultar={consultavel ? () => setConsulta("ficha") : undefined} className="enc-criatura-info"
+    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={{ ...(agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }), habilidades: p.habilidades }} aoConsultar={consultavel ? () => setConsulta("ficha") : undefined} className="enc-criatura-info"
       detalhes={<>{p.quantidade > 1 ? ` · ×${p.quantidade}` : ""}{noCombate ? (p.quantidade > 1 ? " · no combate" : "No combate") : ""}</>}/>
     {solo && vida && <span className="enc-pv"><BarraDeVida atual={vida.atual} maximo={vida.max} temporarios={vida.temp}/></span>}
     <Valores ca={agora?.ca ?? p.ca} />

@@ -83,6 +83,9 @@ export const monstroSchema = z.object({
   formas: z.array(formaMonstro).min(2).optional(),
 }).strict();
 export type Monstro = z.infer<typeof monstroSchema>;
+/** Ações e características próprias de UMA criatura de encontro (substituem as do Bestiário só nessa instância). Mesmo formato do bloco de estatísticas. */
+export const habilidadesDaInstanciaSchema = z.object({ tracos: z.array(textoMonstro).max(40), acoes: z.array(textoMonstro).max(60) }).strict();
+export type HabilidadesDaInstancia = z.infer<typeof habilidadesDaInstanciaSchema>;
 
 // ---------------------------------------------------------------- arquivo de categoria
 const fonte = z.object({ id: z.string().min(1), titulo: z.string().min(1), licenca: z.string().min(1) }).strict();

@@ -11,18 +11,18 @@ import { Modal } from '../ui/Modal';
 import { CampoDeValor, SeletorDeImagem } from '../itens/CamposDeItem';
 import { CamposDeArma, CamposDeArmadura, CamposGerais } from '../itens/CamposDeRegras';
 import { monstroSchema, tamanhos, tiposDeCriatura, type Monstro } from '../catalogue/sistemas/dnd5e-2014/esquemas';
-import { rotuloGrupoAcao, rotuloPericia, rotuloSentido, rotuloTamanho, rotuloTipoCriatura, siglaAtributo } from '../catalogue/sistemas/dnd5e-2014/rotulos';
+import { rotuloPericia, rotuloSentido, rotuloTamanho, rotuloTipoCriatura, siglaAtributo } from '../catalogue/sistemas/dnd5e-2014/rotulos';
 import { categoriasDeItem, itemSchema, raridades, type SrdItem } from '../catalogue/item-schema';
 import { raridadeRotulo } from '../catalogue/srd-2014-items';
 import { opcaoDeCategoria } from '../catalogue/categorias-de-item';
 import { avisarConhecimento, useCodexApi, useConhecimento } from './conhecimento';
 import { definicaoPadrao, ehCriacao, novoIdPersonalizado, secoesDaDefinicao, type Definicao, type TipoDefinicao } from './definicoes';
 import { garantirRegistro } from './RegistrosCampanha';
+import { EditorDeHabilidades } from './EditorDeHabilidades';
 import { monstroSpec, registroSpec } from './navegacao';
 import type { TabSpec } from '../workspace';
 
 const ATRIBUTOS = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
-const GRUPOS = ['ACTION', 'BONUS_ACTION', 'REACTION', 'LEGENDARY_ACTION', 'LAIR_ACTION'] as const;
 const DESLOCAMENTOS = [['walk', 'Caminhada'], ['fly', 'Voo'], ['swim', 'Natação'], ['climb', 'Escalada'], ['burrow', 'Escavação']] as const;
 const DEFESAS = [['vulnerabilidadesTexto', 'Vulnerabilidades'], ['resistenciasTexto', 'Resistências'], ['imunidadesTexto', 'Imunidades a dano'], ['condicoesTexto', 'Imunidades a condições']] as const;
 const SENTIDOS = ['visaoNoEscuro', 'percepcaoAsCegas', 'sentidoSismico', 'visaoVerdadeira'] as const;
@@ -107,15 +107,6 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
   };
   const texto = (rotulo: string, value: string, set: (v: string) => void, max = 120) => <label>{rotulo}<input value={value} maxLength={max} onChange={e => set(e.target.value)}/></label>;
   const numero = (rotulo: string, value: number | undefined, set: (v: number) => void) => <label>{rotulo}<input type="number" inputMode="decimal" value={value ?? ''} onChange={e => set(e.target.value === '' ? NaN : Number(e.target.value))}/></label>;
-  const lista = (rotulo: string, chave: 'tracos' | 'acoes') => <fieldset className="cd-lista-editor"><legend>{rotulo}</legend>
-    {monstro![chave].map((x, n) => <div key={n}>
-      {texto('Nome', x.n, v => m({ [chave]: monstro![chave].map((y, k) => k === n ? { ...y, n: v, en: v || y.en, tr: true, orig: undefined } : y) }))}
-      <label>Texto<textarea value={x.t} maxLength={3000} onChange={e => m({ [chave]: monstro![chave].map((y, k) => k === n ? { ...y, t: e.target.value, tr: true, orig: undefined, magias: undefined } : y) })}/></label>
-      {chave === 'acoes' && <label>Grupo<select value={x.grupo ?? 'ACTION'} onChange={e => m({ acoes: monstro!.acoes.map((y, k) => k === n ? { ...y, grupo: e.target.value as typeof GRUPOS[number] } : y) })}>{GRUPOS.map(g => <option key={g} value={g}>{rotuloGrupoAcao(g)}</option>)}</select></label>}
-      <button type="button" className="btn-link" onClick={() => m({ [chave]: monstro![chave].filter((_, k) => k !== n) })}><Trash2 size={14}/> Remover</button>
-    </div>)}
-    <button type="button" className="btn-link" onClick={() => m({ [chave]: [...monstro![chave], { n: '', en: 'Custom', t: '', tr: true, ...(chave === 'acoes' ? { grupo: 'ACTION' as const } : {}) }] })}><Plus size={14}/> Adicionar</button>
-  </fieldset>;
   const secao = (parte: 'estatisticas' | 'habilidades') => ({ display: embutido && embutido !== parte ? 'none' : 'contents' });
   const forma = <section className="codex-editor cd-form" aria-label="Editar definição" hidden={embutido === 'oculto'}>
     <p className="muted">Vale somente para esta campanha. O catálogo original não é alterado.</p>
@@ -150,8 +141,7 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
       {texto('Idiomas', monstro.idiomas, v => m({ idiomas: v }), 300)}
       </div>
       <div style={secao('habilidades')}>
-      {lista('Características', 'tracos')}
-      {lista('Ações', 'acoes')}
+      <EditorDeHabilidades tracos={monstro.tracos} acoes={monstro.acoes} criatura={monstro} onChange={m}/>
       </div>
     </>}
     {item && <>
