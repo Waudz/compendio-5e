@@ -78,3 +78,5 @@
 > **24/11/2026:** 0009–0011 aplicadas ao projeto 2.0 com autorização expressa, sem backup (dados Alpha descartáveis). RLS ativo nas três tabelas, SELECT anônimo negado, Realtime ativo no status; testes de sessões reais ainda pendentes. Não reaplicar. O projeto legado não foi alterado.
 
 > 26/11/2026: o responsável informou que a **0015 foi aplicada em produção** e o PR #159 foi publicado. Não reaplicar a 0015. Esta rodada não consultou nem modificou produção. A **0016 permanece proposta**.
+
+| `0063` | Serviços por recipiente comercial, cobrança atômica e idempotente, modelos de criação e estoque ilimitado real. **PROPOSTA, NÃO APLICADA**; requer 0062. Não reaplicar 0061/0062. Rollback não destrutivo em `rollback/0063_servicos_estoque_ilimitado_down.sql`. Aplicação em produção pelo responsável após testes. |

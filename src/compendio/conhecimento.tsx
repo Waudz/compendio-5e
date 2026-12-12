@@ -193,6 +193,12 @@ export interface CodexApi {
   /** Inventário e moedas de NPC (0025), só do mestre. */
   bancoDeComercio?(): Promise<boolean>;
   /** Por dono (NPC) ou por local; os dois caminhos leem as mesmas linhas, então o estoque é um só. */
+  servicosComerciais?: {
+    disponivel(): Promise<boolean>;
+    criar(cid:string, dados:{noteId:string|null;name:string;locationId:string|null;items:ItemDeNpc[];prices:Deposito["prices"];services:import('../npc/modelosComerciais').Servico[];unlimited:string[];image:string|null}):Promise<string>;
+    salvar(cid:string,d:Deposito,services:import('../npc/modelosComerciais').Servico[],unlimited:string[]):Promise<void>;
+    cobrar(cid:string,d:Deposito,servico:string,preco:import('../npc/Comercio').Preco,linhas:{character:string;quantity:number}[],operacao:string):Promise<void>;
+  };
   depositos?(cid: string, noteId: string | null, locationId?: string): Promise<Deposito[]>;
   /** Todos os armazenamentos da campanha (para vincular um já existente). */
   comercioPorOfertas?: ApiComercial;
@@ -332,6 +338,11 @@ const RECUSAS_DE_COMERCIO: Record<string, string> = {
   saldo_comercial_invalido: "Escolha um inventário financeiro elegível, diferente do comprador.",
   exemplar_indisponivel: "O exemplar deixou de estar disponível neste inventário.",
   vinculos_invalidos: "Revise os NPCs e locais vinculados ao comércio.",
+  servicos_invalidos: "Verifique os dados e preços dos serviços.",
+  servico_indisponivel: "Este serviço foi removido. Reabra o comércio.",
+  ilimitado_exige_venda: "Mercadoria ilimitada exige uma venda com preço maior que zero. Para transferir ou coletar, torne o estoque limitado primeiro.",
+  ilimitado_somente_mundano: "Somente mercadorias mundanas sem propriedades especiais podem ter estoque ilimitado.",
+  somente_comercio: "Serviços e estoque ilimitado são exclusivos de recipientes comerciais.",
   deposito_com_conteudo: "Esvazie antes de excluir.",
   deposito_indisponivel: "Este comércio ou recipiente não existe mais.",
   npc_indisponivel: "O NPC escolhido não está disponível.",
@@ -439,6 +450,12 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     setCombatSheet: async (cid, id, version, definitionId) => {
       await exigirBanco();
       semErro(await client.rpc("codex_set_combat_sheet", { p_campaign: cid, p_entry: id, p_version: version, p_definition_id: definitionId }));
+    },
+    servicosComerciais: {
+      disponivel: async()=>{const r=await client.rpc('codex_services_capability');return !r.error&&r.data===true;},
+      criar: async(cid,d)=>{const r=await client.rpc('codex_commercial_create',{p_campaign:cid,p_note:d.noteId,p_name:d.name,p_location:d.locationId,p_items:d.items,p_prices:d.prices,p_services:d.services,p_unlimited:d.unlimited,p_image:d.image});conferirComercio(r);return r.data as string;},
+      salvar: async(cid,d,services,unlimited)=>conferirComercio(await client.rpc('codex_commercial_content',{p_campaign:cid,p_storage:d.id,p_version:d.version,p_services:services,p_unlimited:unlimited})),
+      cobrar: async(cid,d,servico,preco,linhas,op)=>conferirComercio(await client.rpc('codex_service_charge',{p_campaign:cid,p_storage:d.id,p_version:d.version,p_service:servico,p_price:preco,p_lines:linhas,p_operation:op})),
     },
     bancoDeComercio: async () => { const r = await client.rpc("codex_trade_capability"); return !r.error && r.data === true; },
     depositos: async (cid, noteId, locationId) => {

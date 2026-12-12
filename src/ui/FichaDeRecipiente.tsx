@@ -11,18 +11,20 @@ import { useMoedasDaCampanha } from "../RegistrosContext";
 import { formatarOuro, totalEmOuro, type Carteira } from "../moedas/moedas";
 import "../ficha/ficha.css";
 
-type Aba = "identidade" | "inventario";
+type Aba = "identidade" | "inventario" | "servicos";
 
-export function FichaDeRecipiente({ nome, imagem, tipo, vinculo, descricao, detalhes, tipos, unidades, moedas, inventario, notas, onNotas, onFechar, acoes, rodape, largura = 940, abaInicial = "inventario" }: {
+export function FichaDeRecipiente({ nome, imagem, tipo, vinculo, descricao, detalhes, tipos, unidades, moedas, inventario, servicos, notas, onNotas, onFechar, acoes, rodape, largura = 940, abaInicial = "inventario" }: {
   nome: string; /** Imagem ou ícone (nó já resolvido). */ imagem: ReactNode; tipo: string; /** Encontro, NPC ou local a que pertence. */ vinculo?: string; descricao?: string;
   /** Requisitos ligados à descrição (ex.: CDs de descoberta e abertura). */ detalhes?: string;
   tipos: number; unidades: number; moedas: Carteira;
+  servicos?: ReactNode;
   /** Inventário compartilhado do contexto (o mesmo componente dos personagens e NPCs). */ inventario: ReactNode;
   /** Notas privadas do mestre; sem esta propriedade a seção não aparece (o recipiente ainda não guarda notas). */ notas?: string; onNotas?: (t: string) => void;
   onFechar: () => void; /** Botão de edição, no cabeçalho. */ acoes?: ReactNode; /** Rodapé contextual (ex.: Distribuir tesouro). */ rodape?: ReactNode; largura?: number; abaInicial?: Aba;
 }) {
   const [aba, setAba] = useState<Aba>(abaInicial), { ativas } = useMoedasDaCampanha(useCampaigns().active?.campaign.id);
   const abas: [Aba, string][] = [["identidade", "Identidade"], ["inventario", "Inventário"]];
+  if(servicos)abas.push(['servicos','Serviços']);
   return <Modal titulo="Ficha de recipiente" rotulo={nome} onFechar={onFechar} largura={largura} sistema="sistema-dnd" acoes={rodape} alturaFixa>
     <div className="ficha ficha-jogo ficha-recipiente">
       <section className="ficha-cabecalho" aria-label="Resumo do recipiente">
@@ -50,6 +52,7 @@ export function FichaDeRecipiente({ nome, imagem, tipo, vinculo, descricao, deta
           </section>}
         </div>
         <div role="tabpanel" id="rec-painel-inventario" aria-labelledby="rec-aba-inventario" hidden={aba !== "inventario"}>{inventario}</div>
+        {servicos&&<div role="tabpanel" id="rec-painel-servicos" aria-labelledby="rec-aba-servicos" hidden={aba!=='servicos'}>{servicos}</div>}
       </div>
     </div>
   </Modal>;

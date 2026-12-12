@@ -12,7 +12,7 @@ import { JanelaMovimentacao, SeletorDeMoeda } from "../itens/Movimentacao";
 import { Modal } from "../ui/Modal";
 import { BarraDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
 import { JanelaDePrecos, type OfertaComOrigem } from "./PrecosEmLote";
-import { ArmazenamentosDoLocal, type ParteDoLocal, precoDoCatalogo, textoDoPreco, useNomeDoItem, type Preco } from "./Comercio";
+import { useArmazenamentos, JanelaDoArmazenamento, FichaDoDeposito, ArmazenamentosDoLocal, type ParteDoLocal, precoDoCatalogo, textoDoPreco, useNomeDoItem, type Preco } from "./Comercio";
 
 const erroDe = (e: unknown) => e instanceof Error ? e.message : "Não foi possível concluir a operação.";
 type Contexto = { api: ApiComercial; cid: string; registro: string };
@@ -50,6 +50,10 @@ export function ComercioEInventarioDoLocal({ registro, nome, tipo, parte = "tudo
 
 export function ComerciosPorOferta({ dados, podeCriar = true }: { dados: ReturnType<typeof useOfertasDoRegistro>; podeCriar?: boolean }) {
   const { contexto, lista, erro, recarregar } = dados;
+  const registro=useConhecimento().items.find(i=>i.id===contexto?.registro);
+  const armz=useArmazenamentos(registro?.category==='npc'?{noteId:registro.id}:{locationId:registro?.id});
+  const [criadoArm,setCriadoArm]=useState<string>();
+  const armazenamento=armz.lista.find(d=>d.id===criadoArm);
   const [aberto, abrir] = useState<string>(), [criando, criar] = useState(false);
   const [vinculando, vincular] = useState(false);
   const comercio = lista?.find(c => c.id === aberto);
@@ -62,7 +66,9 @@ export function ComerciosPorOferta({ dados, podeCriar = true }: { dados: ReturnT
     {vinculando && <VincularComercio contexto={contexto} onFechar={() => vincular(false)} onSalvo={id => {
       vincular(false); abrir(id); recarregar();
     }}/>}
-    {criando && <EditarComercio contexto={contexto} onFechar={() => criar(false)} onSalvo={id => {
+    {armazenamento&&<FichaDoDeposito armz={armz} d={armazenamento} onFechar={()=>setCriadoArm(undefined)}/>}
+    {criando && armz.servicos && <JanelaDoArmazenamento armz={armz} finalidade="estoque" onFechar={()=>criar(false)} onCriado={id=>{setCriadoArm(id);armz.ler();}}/>}
+    {criando && !armz.servicos && <EditarComercio contexto={contexto} onFechar={() => criar(false)} onSalvo={id => {
       criar(false); abrir(id); recarregar();
     }}/>}
     {comercio && <JanelaComercial key={comercio.id} contexto={contexto} comercio={comercio} onFechar={() => abrir(undefined)}/>}

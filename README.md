@@ -27,6 +27,7 @@ O Compêndio reúne os recursos necessários para organizar campanhas, criar per
 - Diário de campanha e anotações pessoais.
 - Documentos, cartas e mapas.
 - Comércios, inventários e recipientes.
+- Modelos de estabelecimentos, catálogo de serviços e estoque ilimitado para mercadorias mundanas (requer a migração 0063, ainda pendente em produção).
 - Controle das informações conhecidas pelos jogadores.
 
 ### Combate

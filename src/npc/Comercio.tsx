@@ -1,3 +1,5 @@
+import { MODELOS_COMERCIAIS, prepararModelo, type Servico } from './modelosComerciais';
+import { ServicosDoComercio } from './ServicosComerciais';
 import { Carregando } from '../ui/Carregando';
 import { capacidadesDoLocal } from '../compendio/campos';
 import { nomeDeExibicao } from "../rules/nome-exibicao";
@@ -40,7 +42,7 @@ import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
 import "./comercio.css";
 
 export type Preco = { v: number; u: ChaveMoeda };
-export type Deposito = { /** 0062: imagem própria do armazenamento (data URL), independente do NPC e do local vinculados. */ image?: string | null; id: string; noteId: string | null; name: string; kind: "deposito" | "estoque" | "inventario_local"; locationId: string | null; items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; prices: Record<string, Preco>; version: number };
+export type Deposito = { services?: Servico[]; unlimited?: string[]; /** 0062: imagem própria do armazenamento (data URL), independente do NPC e do local vinculados. */ image?: string | null; id: string; noteId: string | null; name: string; kind: "deposito" | "estoque" | "inventario_local"; locationId: string | null; items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; prices: Record<string, Preco>; version: number };
 export type Negocio = { de: string; para: string; item: string; quantidade: number; preco: Preco | null };
 /** Venda, compra ou transferência de várias linhas entre dois guardadores (0041). Sem `pagar`, só os itens mudam de mãos. */
 export type LoteDeNegocio = { de: string; para: string; pagar: boolean; linhas: { item: string; quantidade: number; preco: Preco | null }[] };
@@ -70,10 +72,12 @@ export function useNomeDoItem() {
 /** Os armazenamentos de um NPC ou de um local. Comércio e recipiente compartilham as mesmas linhas e as mesmas operações. */
 export function useArmazenamentos({ noteId, locationId }: { noteId?: string; locationId?: string }) {
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id;
+  const [servicos,setServicos]=useState(false);
   const [suportado, setSuportado] = useState<boolean>(), [v2, setV2] = useState(false), [lista, setLista] = useState<Deposito[]>([]), [erro, setErro] = useState(""), [rev, setRev] = useState(0);
   useEffect(() => {
     let vivo = true;
     if (!api?.bancoDeComercio) { setSuportado(false); return; }
+    void api.servicosComerciais?.disponivel().then(ok=>{if(vivo)setServicos(ok);},()=>undefined);
     void api.bancoDeComercio().then(ok => { if (vivo) setSuportado(ok); }, () => { if (vivo) setSuportado(false); });
     void (api.armazenamentos?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setV2(ok); }, () => { if (vivo) setV2(false); });
     return () => { vivo = false; };
@@ -93,7 +97,7 @@ export function useArmazenamentos({ noteId, locationId }: { noteId?: string; loc
     setErro("");
     try { await f(); avisarConhecimento(); return true; } catch (e) { setErro(mensagem(e)); return false; } finally { ler(); }
   };
-  return { api, cid, suportado, v2, lista, erro, setErro, ler, executar, rev, noteId, locationId };
+  return { api, cid, suportado, servicos, v2, lista, erro, setErro, ler, executar, rev, noteId, locationId };
 }
 export type Armazenamentos = ReturnType<typeof useArmazenamentos>;
 
@@ -172,14 +176,15 @@ function CartaoDeArmazenamento({ d, npc, local, onAbrir, acoes }: { d: Deposito;
 
 /** A loja (ou o recipiente) por dentro: vínculos, moedas e mercadorias à vista, sem seções para expandir. Serve na janela e na página do NPC. */
 /** Ficha única de qualquer armazenamento persistente (recipiente, comércio ou inventário de local): a mesma consulta em NPCs, Locais, Comércios e Encontros. */
-export function FichaDoDeposito({ armz, d, onFechar, rodape, titulo }: { armz: Armazenamentos; d: Deposito; onFechar: () => void; rodape?: ReactNode; titulo?: string }) {
+export function FichaDoDeposito({ armz, d, onFechar, rodape, titulo, abaInicial }: { armz: Armazenamentos; d: Deposito; onFechar: () => void; rodape?: ReactNode; titulo?: string; abaInicial?: "inventario"|"servicos" }) {
   const itens = useConhecimento().items, dono = itens.find(x => x.id === d.noteId), npc = dono?.title, local = itens.find(x => x.id === d.locationId)?.title;
   const tipo = d.kind === "estoque" ? "Comércio" : d.kind === "inventario_local" ? "Inventário do local" : "Recipiente";
   const [editando, setEditando] = useState(false);
-  return <><FichaDeRecipiente nome={titulo ?? d.name} tipo={tipo} vinculo={[npc && `NPC: ${npc}`, local && `Local: ${local}`].filter(Boolean).join(" · ") || undefined}
+  return <><FichaDeRecipiente abaInicial={abaInicial} nome={titulo ?? d.name} tipo={tipo} vinculo={[npc && `NPC: ${npc}`, local && `Local: ${local}`].filter(Boolean).join(" · ") || undefined}
     tipos={d.items.length} unidades={d.items.reduce((n, i) => n + i.quantity, 0)} moedas={d.coins}
     acoes={d.kind !== "inventario_local" ? <button type="button" className="ficha-botao" aria-label={`Editar ${d.name}`} onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button> : undefined}
     imagem={<RetratoQuadrado src={d.image} icone={d.kind === "estoque" ? Store : Package} tamanho={104}/>}
+    servicos={d.kind==="estoque"?<ServicosDoComercio armz={armz} d={d}/>:undefined}
     inventario={<ConteudoDoArmazenamento armz={armz} d={d} emJanela onFechar={onFechar}/>} onFechar={onFechar} rodape={rodape}/>
     {editando && <JanelaDoArmazenamento armz={armz} d={d} finalidade={d.kind as "estoque" | "deposito"} onFechar={() => setEditando(false)}/>}</>;
 }
@@ -247,11 +252,12 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
         {!preparado && <button type="button" className="btn-primary" onClick={() => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [...sel.marcados] })}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Vender" : "Transferir"}</button>}
         <button type="button" className="btn-secondary" onClick={() => setLoteAberto(true)}><Tag size={14} aria-hidden="true"/> {comercio ? "Preços e quantidades" : "Quantidades"}</button>
       </>}/>
-      <ul className={"ficha-itens " + vista}>{ordenarItens(filtrarItens(d.items, { texto: busca, filtro, nome: i => docDe(i)?.title ?? nomeDe(i), documento: i => docDe(i) }), ordem, { nome: i => docDe(i)?.title ?? nomeDe(i) }).map(i => <CartaoDoExemplar key={i.id} item={i} nome={docDe(i)?.title ?? nomeDe(i)} quantidade={docDe(i) || i.objectId ? undefined : { max: 9999, onAjustar: q => void gravar(d.items.map(x => (x.id === i.id ? { ...x, quantity: Math.max(1, Math.min(9999, x.quantity + q)) } : x)), d.prices), onZerar: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) }} documento={docDe(i)?.type} imagem={docDe(i) ? <ImagemDoDocumento doc={docDe(i)!} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
+      <ul className={"ficha-itens " + vista}>{ordenarItens(filtrarItens(d.items, { texto: busca, filtro, nome: i => docDe(i)?.title ?? nomeDe(i), documento: i => docDe(i) }), ordem, { nome: i => docDe(i)?.title ?? nomeDe(i) }).map(i => <CartaoDoExemplar key={i.id} item={i} ilimitado={d.unlimited?.includes(i.id)} nome={docDe(i)?.title ?? nomeDe(i)} quantidade={docDe(i) || i.objectId ? undefined : { max: 9999, onAjustar: q => void gravar(d.items.map(x => (x.id === i.id ? { ...x, quantity: Math.max(1, Math.min(9999, x.quantity + q)) } : x)), d.prices), onZerar: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) }} documento={docDe(i)?.type} imagem={docDe(i) ? <ImagemDoDocumento doc={docDe(i)!} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
         onAbrir={() => (preparado || docDe(i) ? setConsultando(i) : setPrecificando(i))} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : preparado?.extra?.(i.id)}
         acoes={[
           ...(preparado ? [{ rotulo: "Consultar", icone: Eye, acao: () => setConsultando(i) }, ...(preparado.distribuir ? [{ rotulo: "Distribuir tesouro", icone: Share2, acao: () => preparado.distribuir!() }] : [])]
             : [{ rotulo: comercio ? "Vender" : "Transferir", icone: ArrowLeftRight, acao: () => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [i.id] }) }]),
+          ...(comercio&&armz?.servicos&&(d.unlimited?.includes(i.id)||(srdItem(i.itemId)?.raridade==='mundano'&&!i.objectId&&!i.proprio&&!i.raridade&&!i.efeitos&&!i.gasto&&!i.sintonia))?[{rotulo:d.unlimited?.includes(i.id)?'Usar estoque limitado':'Usar estoque ilimitado',icone:Package,acao:()=>void executar(()=>api!.servicosComerciais!.salvar(cid!,d,d.services??[],d.unlimited?.includes(i.id)?d.unlimited.filter(id=>id!==i.id):[...(d.unlimited??[]),i.id]))}]:[]),
           { rotulo: comercio ? "Preço e quantidade" : "Quantidade", icone: Tag, acao: () => setPrecificando(i) },
           ...(comGaleria && !docDe(i) ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
           { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) },
@@ -281,6 +287,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
 /** Criar e editar: nome, uso e os dois vínculos opcionais (NPC responsável e local). */
 export function JanelaDoArmazenamento({ armz, d, finalidade, onFechar, onCriado }: { armz: Armazenamentos; d?: Deposito; finalidade: Finalidade; onFechar: () => void; onCriado?: (id: string) => void }) {
   const itens = useConhecimento().items, locais = itens.filter(x => x.category === "location"), npcs = itens.filter(x => x.category === "npc"), { api, cid, executar, erro, v2 } = armz;
+  const [modelo,setModelo]=useState('personalizado'),[mercadorias,setMercadorias]=useState(true),[servicosModelo,setServicosModelo]=useState(true),[ilimitado,setIlimitado]=useState(true);
   const [nome, setNome] = useState(d?.name ?? "");
   const [npc, setNpc] = useState(d ? d.noteId ?? "" : armz.noteId ?? ""), [local, setLocal] = useState(d ? d.locationId ?? "" : armz.locationId ?? "");
   // antes da 0040 o banco só aceita o NPC na criação; na edição só o local muda
@@ -291,6 +298,10 @@ export function JanelaDoArmazenamento({ armz, d, finalidade, onFechar, onCriado 
     let criado: string | void = undefined;
     const ok = await executar(async () => {
       const npcFinal = npcEditavel ? npc || null : d!.noteId, localFinal = local || null;
+      if(!d&&finalidade==='estoque'&&armz.servicos&&api?.servicosComerciais){
+        const conteudo=prepararModelo(modelo,mercadorias,servicosModelo,ilimitado);
+        criado=await api.servicosComerciais.criar(cid!,{...conteudo,noteId:npcFinal,name:nome.trim(),locationId:localFinal,image:imagem??null});return;
+      }
       criado = await api!.salvarDeposito!(cid!, d?.id ?? null, d ? d.noteId : npcFinal, { nome: nome.trim(), tipo: finalidade, local: localFinal });
       if (d && v2 && npcFinal !== d.noteId) await api!.vincularDeposito!(cid!, d.id, npcFinal, localFinal);
       const alvo = d?.id ?? (typeof criado === "string" ? criado : undefined);
@@ -301,6 +312,10 @@ export function JanelaDoArmazenamento({ armz, d, finalidade, onFechar, onCriado 
   };
   return <Modal ocupado={ocupado} titulo={d ? `Editar ${TEXTO[finalidade].singular}` : TEXTO[finalidade].novo} onFechar={onFechar} sistema="sistema-dnd"
     acoes={<button type="button" className="btn-primary" disabled={ocupado || !nome.trim()} onClick={() => void salvar()}>Salvar</button>}>
+    {!d&&finalidade==='estoque'&&<>{armz.servicos?<>
+      <label>Modelo de estabelecimento<select value={modelo} onChange={e=>setModelo(e.target.value)}>{MODELOS_COMERCIAIS.map(m=><option key={m.id} value={m.id}>{m.nome}</option>)}</select></label>
+      {modelo!=='personalizado'&&<fieldset><legend>Importar do modelo</legend><label className="mov-pagar"><input type="checkbox" checked={mercadorias} onChange={e=>setMercadorias(e.target.checked)}/> Mercadorias</label><label className="mov-pagar"><input type="checkbox" checked={servicosModelo} onChange={e=>setServicosModelo(e.target.checked)}/> Serviços</label><label className="mov-pagar"><input type="checkbox" checked={ilimitado} disabled={!mercadorias} onChange={e=>setIlimitado(e.target.checked)}/> Estoque ilimitado para mercadorias mundanas</label><p className="muted">Itens mágicos e especiais permanecem limitados. Preços ausentes ficam a negociar. Tudo pode ser editado após a criação.</p></fieldset>}
+    </>:<p className="muted">Modelos e serviços aguardam a atualização 0063 do banco. É possível criar um comércio vazio.</p>}</>}
     <label>Nome<input value={nome} maxLength={80} onChange={e => setNome(e.target.value)}/></label>
     {api?.imagemDoDeposito && <SeletorDeImagem imagem={imagem} lado={320} onChange={setImagem} icone={finalidade === "estoque" ? <Store aria-hidden="true"/> : <Package aria-hidden="true"/>}/>}
     <label>NPC responsável (opcional)<select value={npc} disabled={!npcEditavel} onChange={e => setNpc(e.target.value)}><option value="">Nenhum</option>{npcs.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
@@ -363,12 +378,13 @@ export function ArmazenamentosDoLocal({ locationId, nome, tipo, ofertasAtivas = 
 
 /** Aba Comércio do NPC: um comércio só abre direto nas mercadorias; vários aparecem como cartões. Os recipientes ficam logo abaixo. */
 export function AbaComercioNpc({ armz, nome, ofertasAtivas = false }: { armz: Armazenamentos; nome: string; ofertasAtivas?: boolean }) {
+  const [servicoAberto,setServicoAberto]=useState(false);
   const comercios = armz.lista.filter(d => d.kind === "estoque"), unico = comercios.length === 1 ? comercios[0] : undefined;
   const [editando, setEditando] = useState<"novo">(), [vinculando, setVinculando] = useState(false);
   return <div className="arm-aba">
     {unico
       ? <section aria-label={`Comércio de ${nome}`}>
-        <ConteudoDoArmazenamento armz={armz} d={unico}/>
+        <ConteudoDoArmazenamento armz={armz} d={unico}/><button type="button" className="btn-secondary" onClick={()=>setServicoAberto(true)}>Serviços do comércio</button>{servicoAberto&&<FichaDoDeposito armz={armz} d={unico} abaInicial="servicos" onFechar={()=>setServicoAberto(false)}/>}
         {!ofertasAtivas && <p className="arm-opcao muted"><CriarOuVincular armz={armz} finalidade="estoque" setEditando={setEditando} setVinculando={setVinculando} variante="links"/></p>}
         {editando && <JanelaDoArmazenamento armz={armz} d={undefined} finalidade="estoque" onFechar={() => setEditando(undefined)}/>}
         {vinculando && <JanelaDeVinculo armz={armz} finalidade="estoque" onFechar={() => setVinculando(false)}/>}
@@ -430,7 +446,7 @@ function Movimentar({ armz, d, onFechar, onConcluir, ...pedido }: { armz: Armaze
   const origemItens = entrando ? vendedor!.itens : doArmazenamento;
   const linhas: LinhaMov[] = origemItens.map(i => {
     const sugerido = modo === "transferencia" ? undefined : (!entrando ? d.prices[i.id] : undefined) ?? precoDoCatalogo(i.itemId) ?? { v: 0, u: "gp" as ChaveMoeda };
-    return { chave: i.id, nome: nomeDe(i), imagem: <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>, disponivel: i.quantity, quantidade: 1, ...(sugerido ? { preco: sugerido } : {}) };
+    return { chave: i.id, nome: nomeDe(i), imagem: <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>, disponivel: !entrando&&d.unlimited?.includes(i.id)?Infinity:i.quantity, quantidade: 1, ...(sugerido ? { preco: sugerido } : {}) };
   });
   const quem = entrando ? vendedor!.id : undefined;
   const confirmar = async (p: PedidoMov, operacao: string) => {

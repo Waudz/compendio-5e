@@ -104,3 +104,27 @@ A preparação guarda `cd` no item do encontro e `obtencao` na configuração da
 As confirmações de gravação do estado do encontro são anunciadas aos painéis diretamente na resposta de sucesso do salvamento versionado. A Iniciativa mantém a sincronização de PV e condições. A criação contextual reutiliza o formulário de recipientes persistentes e grava o identificador em `armazenamentos`. O tesouro preparado para a execução usa `recipientes` dentro do encontro enquanto o armazenamento persistente mantém seu próprio saldo e conteúdo.
 
 O índice de locais percorre os vínculos projetados pelo servidor em lotes e restringe a árvore aos registros acessíveis. A busca continua global para a categoria Locais.
+
+
+## Serviços e modelos comerciais — 12/12/2026
+
+A 0063 está **preparada, não aplicada em produção**. 0061 e 0062 já aplicadas: não reaplicar. O front detecta `codex_services_capability`; sem ela mantém os fluxos antigos e informa a dependência.
+
+- `src/npc/modelosComerciais.ts`: nove configurações de criação (Personalizado, Estalagem, Taberna, Mercearia, Ferreiro, Armazém geral, Alquimista, Loja de artigos mágicos, Estábulo). IDs do catálogo existente; serviços oficiais versionados e alimentos referenciados pelos mesmos IDs físicos. Nenhum cadastro duplicado nem preços inventados. O catálogo Serviços fica no Compêndio, em Regras.
+- A criação padrão, quando 0063 disponível, reutiliza `codex_storages` de tipo `estoque`; os comércios de ofertas já existentes continuam funcionando. Não cria outra entidade ou converte comércios antigos. Mercadorias e serviços são importações opcionais. Cada loja recebe novos IDs de exemplar e preços próprios. Itens mágicos/especiais são limitados; a loja mágica oferece inicialmente apenas a poção de cura cadastrada.
+- `codex_commercial_create`: cria armazenamento, estoque, preços, serviços, configuração de ilimitados e imagem em uma transação. NPC/local permanecem vínculos do mesmo recipiente.
+- `services` e `unlimited` pertencem ao recipiente comercial. `codex_commercial_content` valida versão e só o mestre grava. Serviços personalizados são ofertas daquela loja, sem alterar o catálogo. Imagens seguem o mecanismo de data URL já usado nos recipientes.
+- `codex_service_charge`: só mestre, débito/crédito juntos, saldo pela função monetária existente, travas, versão e chave de operação idempotente. Uma linha por personagem e quantidade; nada entra no inventário. NPC vinculado recebe o valor; sem NPC a carteira é a do recipiente. Saldo insuficiente desfaz o grupo inteiro.
+- Ilimitado não é uma quantidade elevada: IDs separados em `unlimited`; estoque físico preservado e exemplar recebido com novo ID. `codex_trade` só permite gerar exemplares ilimitados com pagamento positivo; transferências e coleta para tesouros recusam a operação. A lista de IDs mundanos aceitos é validada no servidor; propriedades especiais/mágicas não são elegíveis. Nenhum estoque existente é convertido automaticamente.
+
+### Aplicação e rollback
+
+O responsável deve revisar e aplicar **somente** `supabase/migrations/0063_servicos_estoque_ilimitado.sql` no projeto correto, após os testes isolados. Não executar scripts de proposta antigos. Esta implementação não acessou dados reais nem aplicou SQL remoto.
+
+Rollback em `supabase/rollback/0063_servicos_estoque_ilimitado_down.sql`: revoga as novas RPCs, preserva serviços, preços, estoque e proteções contra entrega gratuita. Não remove colunas/tabelas nem restaura funções antigas que ignorariam a flag de ilimitado. Para retomar, restaurar somente os GRANTs finais da 0063 após revisão, sem reaplicar seus ALTER/CREATE. PostgreSQL/PGlite validam criação e rollback com dados fictícios; confirmar operação no Supabase após aplicação antes de usar na mesa.
+
+### Verificação desta entrega
+
+Testes direcionados cobrem modelos/IDs, importação opcional, preços independentes, catálogo e seleção múltipla, totais individuais/coletivos, idempotência, saldo insuficiente/rollback, permissões, JSON inválido, estoque limitado/ilimitado, coleta/transferência bloqueadas e NPC/local compartilhando o mesmo saldo/estoque. Validação final: 78/78 testes pertinentes aprovados em 10 arquivos; TypeScript e build concluídos com código 0 (`npm run build -- --configLoader runner`). O build mantém o aviso de chunks acima de 500 kB. Sem bateria E2E completa nem validação em dispositivo físico nesta rodada.
+
+Pendência preexistente encontrada no teste de governança `tests/migracoes.test.ts`: a main não traz rollback da 0053. Não foi alterado o teste para esconder a ausência. A allowlist estrutural de RPCs/RLS foi atualizada para incluir as funções e tabelas já integradas até 0062, mantendo as verificações de acesso anônimo e RLS ativas.

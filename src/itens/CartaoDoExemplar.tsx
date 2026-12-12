@@ -15,7 +15,8 @@ import { alternarPeloCartao, MarcaDeSelecao } from '../ui/SelecaoMultipla';
 const comDuasMaos = (efeito: string, dado: string) => efeito.replace(/\d+d\d+/, um => `${um}/${dado}`);
 const capitalizar = (t: string) => t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1);
 
-export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao }: {
+export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao, ilimitado }: {
+  ilimitado?: boolean;
   item: ItemDoInventario; nome: string; imagem: ReactNode; /** Tipo, quando o exemplar é um documento. */ documento?: string;
   acaoRapida?: ReactNode; acoes: AcaoDeMenu[]; onAbrir: () => void; extra?: ReactNode;
   /** Quem pode mudar a quantidade; só vale para item que empilha. */ quantidade?: { max: number; onAjustar: (diferenca: number) => void; onZerar: () => void };
@@ -26,8 +27,8 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   const duasMaos = documento ? undefined : dadosDaArma(idDasRegras(item))?.duasMaos;
   const detalhes = [raridadeVisivel(item) ? capitalizar(raridadeRotulo(raridadeVisivel(item) as Parameters<typeof raridadeRotulo>[0])) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null, valor ? `${textoDoValor(valor)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ');
   // quantidade à direita, antes das reticências: alinhada em todos os cartões, com a ação (Usar, Equipar) à esquerda dela
-  const comControle = !!quantidade && !selecao && empilha(item);
-  return <LinhaDeInventario nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item)} contagem={item.quantity}
+  const comControle = !ilimitado && !!quantidade && !selecao && empilha(item);
+  return <LinhaDeInventario nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item)} contagem={ilimitado?undefined:item.quantity}
     selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}{comControle && <ControleDeQuantidade valor={item.quantity} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/>}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
         {efeito && <p className="item-efeito" title={duasMaos ? `${duasMaos} com duas mãos` : undefined}>{duasMaos ? comDuasMaos(efeito, duasMaos) : efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}</p>}
@@ -35,7 +36,7 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
         {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
         {item.equipped && !acaoRapida && <p className="item-estado">Equipado</p>}
         {item.attuned ? <p className="item-estado">Sintonizado</p> : !oculto && exigeSintonia(item) && <p className="item-estado">Requer sintonização</p>}
-        <p>{detalhes}{!comControle && <>{' '}<span className="item-quantidade" aria-label={`Quantidade: ${item.quantity}`}>×{item.quantity}</span></>}</p>
+        <p>{detalhes}{!comControle && <>{' '}<span className="item-quantidade" aria-label={ilimitado?'Estoque ilimitado':`Quantidade: ${item.quantity}`}>{ilimitado?'∞':`×${item.quantity}`}</span></>}</p>
       </>}
   </LinhaDeInventario>;
 }

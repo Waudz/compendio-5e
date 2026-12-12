@@ -1,3 +1,4 @@
+import { CatalogoServicos } from './npc/ServicosComerciais';
 import { raridadeVisivel } from "./itens/exemplar";
 import { ImagemDoExemplar } from "./itens/ImagemDoExemplar";
 import { Carregando } from "./ui/Carregando";
@@ -152,6 +153,7 @@ export const grupos = {
     },
   ],
   Regras: [
+    {id:"servicos",nome:"Serviços",descricao:"Hospedagem, refeições e consumo",Icon:BookOpen},
     {
       id: "racas",
       nome: "Raças",
@@ -434,6 +436,7 @@ export function CategoriaCompendio({id,onOpenContent}:{id:string;onOpenContent:(
  if(!definition)return <div className="content"><Aviso t="Categoria indisponível."/></div>;
  const voltar=()=>back?back():onOpenContent({kind:"secao",ref:"compendio"});
  // o jogador usa a mesma página de Personagens do mestre, com o explorador lateral
+ if(id==='servicos')return <div className="content"><CatalogoServicos/></div>;
  if(id==='personagens'&&active?.role==='jogador'&&!previa)return <PersonagensPanel onOpenContent={onOpenContent}/>;
  return ['personagens','locais','organizacoes','descobertas'].includes(id)||(id==='monstros'&&active?.role!=='mestre')
   ?<ListaCampanha category={id} onBack={voltar} onOpenContent={onOpenContent}/>

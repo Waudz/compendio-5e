@@ -57,8 +57,8 @@ export function TabelaDeMovimentacao({ linhas, comPreco, onMudar, onRemover, voc
     <div className="mov-corpo">{linhas.map(l => {
       const sub = l.preco ? { v: l.preco.v * l.quantidade, u: l.preco.u } : null;
       return <div key={l.chave} className="mov-linha" role="row">
-        <span className="mov-nome" role="cell">{l.imagem}<span><strong title={l.nome}>{l.nome}</strong><small>{l.disponivel} {l.disponivel === 1 ? "disponível" : "disponíveis"}</small></span></span>
-        <span className="mov-celula mov-qtd" role="cell"><small className="mov-rot" aria-hidden="true">Quantidade</small><Passo valor={l.quantidade} min={1} max={l.disponivel} rotulo={`Quantidade de ${l.nome}`} onChange={n => onMudar(l.chave, { quantidade: n })}/></span>
+        <span className="mov-nome" role="cell">{l.imagem}<span><strong title={l.nome}>{l.nome}</strong><small>{Number.isFinite(l.disponivel)?l.disponivel:"∞"} {l.disponivel === 1 ? "disponível" : "disponíveis"}</small></span></span>
+        <span className="mov-celula mov-qtd" role="cell"><small className="mov-rot" aria-hidden="true">Quantidade</small><Passo valor={l.quantidade} min={1} max={Math.min(9999,l.disponivel)} rotulo={`Quantidade de ${l.nome}`} onChange={n => onMudar(l.chave, { quantidade: n })}/></span>
         {comPreco && l.preco && <>
           <span className="mov-celula mov-prc" role="cell"><small className="mov-rot" aria-hidden="true">Preço unit.</small><Passo valor={l.preco.v} min={0} max={PRECO_MAXIMO} rotulo={`Preço unitário de ${l.nome}`} onChange={v => onMudar(l.chave, { preco: { ...l.preco!, v } })}
             filho={<SeletorDeMoeda valor={l.preco.u} rotulo={`Moeda de ${l.nome}`} onChange={u => onMudar(l.chave, { preco: { ...l.preco!, u } })}/>}/></span>
@@ -87,13 +87,14 @@ export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInic
   onConfirmar: (pedido: PedidoMov, operacao: string) => Promise<void>; onFechar: () => void; sentidoRotulo?: string; semPagamento?: boolean;
 }) {
   const t = TEXTOS[modo], comPreco = modo !== "transferencia";
-  const [linhas, setLinhas] = useState(iniciais), [contraparte, setContraparte] = useState(contraparteInicial ?? ""), [pagar, setPagar] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
+  const pagamentoObrigatorio=iniciais.some(l=>!Number.isFinite(l.disponivel));
+  const [linhas, setLinhas] = useState(iniciais), [contraparte, setContraparte] = useState(contraparteInicial ?? ""), [pagar, setPagar] = useState(pagamentoObrigatorio), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
   // a mesma operação é repetida enquanto o pedido for o mesmo: se a resposta se perder, nada é movido duas vezes
   const operacao = useRef({ pedido: "", id: "" });
   const mudar = (chave: string, parte: Partial<LinhaMov>) => setLinhas(ls => ls.map(l => (l.chave === chave ? { ...l, ...parte } : l)));
   const unidades = linhas.reduce((n, l) => n + l.quantidade, 0), total = totalPorMoeda(linhas);
   const unico = emLote || linhas.length <= 1;
-  const ok = linhas.length > 0 && !!contraparte && unico && linhas.every(l => Number.isInteger(l.quantidade) && l.quantidade >= 1 && l.quantidade <= l.disponivel && (!comPreco || (l.preco && l.preco.v >= 0)));
+  const ok = linhas.length > 0 && !!contraparte && unico && linhas.every(l => Number.isInteger(l.quantidade) && l.quantidade >= 1 && l.quantidade <= Math.min(9999,l.disponivel) && (Number.isFinite(l.disponivel)||!!l.preco&&l.preco.v>0) && (!comPreco || (l.preco && l.preco.v >= 0)));
   const confirmar = async () => {
     const pedido: PedidoMov = { contraparte, pagar: comPreco && !semPagamento && pagar, linhas: linhas.map(l => ({ chave: l.chave, quantidade: l.quantidade, preco: comPreco && l.preco ? l.preco : null })) };
     const assinatura = JSON.stringify(pedido);
@@ -115,7 +116,7 @@ export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInic
       <div className="mov-rodape">
         <div className="mov-resumo"><div><strong>{t.total}</strong><small>{unidades} {unidades === 1 ? "unidade" : "unidades"}</small></div>
           {comPreco && <span className="mov-total" aria-label={t.total}>{textoDoTotal(total)}</span>}</div>
-        {!semPagamento && t.pagar && t.ajuda && <><label className="mov-pagar"><input type="checkbox" checked={pagar} onChange={e => setPagar(e.target.checked)}/> {t.pagar}</label>
+        {!semPagamento && t.pagar && t.ajuda && <><label className="mov-pagar"><input type="checkbox" checked={pagar} disabled={pagamentoObrigatorio} onChange={e => setPagar(e.target.checked)}/> {t.pagar}</label>
           <p className="mov-ajuda">{pagar ? t.ajuda[1] : t.ajuda[0]}</p></>}
         {!unico && <p className="mov-ajuda" role="status">Mover vários itens de uma vez exige a atualização 0041 do banco. Retire as outras linhas e repita para cada item.</p>}
         {erro && <Aviso erro t={erro}/>}
