@@ -1,3 +1,4 @@
+import {LocalRegistroPagina} from './LocaisExplorador';
 import { iconeDeRegra } from "../ui/iconesDeEntidade";
 import { iconeDeCriatura } from '../ui/iconesDeEntidade';
 import { Carregando } from "../ui/Carregando";
@@ -37,7 +38,7 @@ import {registrarTitulo} from '../registrosStore';
 import {useAcoesDeFixar} from './fixados';
 import {avisarConhecimento,type Conhecimento,type Divulgacao} from './conhecimento';
 import {EditorConhecimento,RegistrarDescoberta} from './RegistrosCampanha';
-import {ComercioEInventarioDoLocal} from '../npc/ComerciosPorOferta';
+
 import {VisaoRegistro} from './VisaoRegistro';
 import {JanelaDeConhecimento} from './GerenciarConhecimento';
 import {JanelaDePosse,temPosse} from './PosseDaDescoberta';
@@ -109,6 +110,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  useEffect(()=>{const chave=`${id}:${entry?.version}`;if(master&&entry&&desatualizada&&tentativa.current!==chave){tentativa.current=chave;acoes.revelar(entry,{sheet:secoes});}},[master,desatualizada,entry?.version]);
  if(data.loading&&!entry)return <div className="content cd-page"><Carregando texto="Carregando registro…"/></div>;
  if(!entry||!row)return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent}/><Aviso t={data.error??'Registro indisponível para esta campanha e este usuário.'}/></div>;
+ if(entry.category==='location'&&!embutida&&!semFicha)return <LocalRegistroPagina key={id} local={row} linhas={data.rows} mestre={master&&!previa} onOpenContent={onOpenContent}/>;
  const remove=async()=>{if(!data.api||!active||!(await confirmarApp(entry.category==='monster'?`Remover ${entry.title} desta campanha? A criatura continua no catálogo.`:`Excluir ${entry.title}? Os registros relacionados serão preservados.`,{titulo:entry.category==='monster'?'Remover da campanha':'Excluir registro',acao:entry.category==='monster'?'Remover':'Excluir',perigo:true})))return;void data.api.remove(active.campaign.id,id,entry.version).then(()=>{avisarConhecimento();onOpenContent({kind:'secao',ref:'compendio'});},()=>setError('Não foi possível remover. Recarregue a versão atual.'));};
  const atual:Conhecimento=secoes?{...entry,sheet:secoes}:entry;
  const npcDireto=entry.category==='npc'&&!semFicha&&!embutida;
@@ -148,7 +150,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  {edit&&<EditorConhecimento entry={entry} category={entry.category} onDone={()=>{setEdit(false);vinculos.reload();data.refresh();}}/>}</>;
  const conteudo=<>
  {(error||acoes.error||vinculos.error)&&<Aviso erro t={error||acoes.error||vinculos.error!}/>}
- <VisaoRegistro entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{master&&!previa&&entry.category==='location'&&<ComercioEInventarioDoLocal key={entry.id} registro={entry.id} nome={entry.title} tipo={entry.fields?.type}/>}{complemento}</>}/>
+ <VisaoRegistro entry={atual} mostrarPosse links={vinculos.links} rows={data.rows} onOpenContent={onOpenContent} trilha={master?trilhaMestre:nomesCategoria[entry.category]} acoes={botoes} privado={master} complemento={<>{(entry.category==='discovery'||entry.category==='item')&&<VinculosDoDiario entryId={id} onOpenContent={onOpenContent}/>}{complemento}</>}/>
  {dialogos}
 </>;
  const janelaFicha=fichando&&<FichaDoNpc entry={entry} onFechar={()=>setFichando(false)} onOpenContent={onOpenContent}/>;

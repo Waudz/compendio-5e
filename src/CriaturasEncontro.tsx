@@ -56,7 +56,7 @@ const origemDe = (p: ParticipanteEncontro) => (p.ref?.tipo === "monstro" ? "Best
 function EditarCriatura({ enc, p, salvar, onFechar, coleta }: { enc: Encontro; p: ParticipanteEncontro; salvar: Salvar; onFechar: () => void; coleta?: Coleta }) {
   const [f, setF] = useState({ nome: p.nome, pv: p.pv ? String(p.pv) : "", ca: p.ca ? String(p.ca) : "", iniciativa: p.iniciativa !== undefined ? String(p.iniciativa) : "", notas: p.notas ?? "" }), [erro, setErro] = useState(false);
   const [loot, setLoot] = useState<ItemLoot[]>(p.loot ?? []);
-  const [regra, setRegra] = useState(p.obtencao ?? OBTENCAO_PADRAO);
+  const [regra, setRegra] = useState(p.obtencao ?? OBTENCAO_PADRAO),[comTeste,setComTeste]=useState(!!p.obtencao||!!p.loot?.some(i=>i.cd!==undefined));
   const [habilidades, setHabilidades] = useState<HabilidadesDaInstancia | null>(p.habilidades ?? null), [habilidadesInvalidas, setHabilidadesInvalidas] = useState(false);
   const gravar = () => {
     const pv = f.pv.trim() ? numero(f.pv) : null, ca = f.ca.trim() ? numero(f.ca) : null, iniciativa = f.iniciativa.trim() ? inteiro(f.iniciativa) : null;
@@ -64,7 +64,7 @@ function EditarCriatura({ enc, p, salvar, onFechar, coleta }: { enc: Encontro; p
     if (novo === enc) { setErro(true); return; }
     const comHabilidades = definirHabilidades(novo, p.id, habilidades);
     if (habilidades && comHabilidades === novo) { setHabilidadesInvalidas(true); return; }
-    const obtencao = lerObtencao(regra);
+    const obtencao = comTeste?lerObtencao(regra):undefined;
     if (loot.some(i => i.cd !== undefined) && !obtencao) { setErro(true); return; }
     const comRegra = { ...comHabilidades, participantes: comHabilidades.participantes.map(x => x.id === p.id ? { ...x, obtencao } : x) };
     salvar(comTesouro(comRegra, p.id, loot)); onFechar();
@@ -83,15 +83,17 @@ function EditarCriatura({ enc, p, salvar, onFechar, coleta }: { enc: Encontro; p
     {habilidadesInvalidas && <p role="alert" className="muted">Confira as ações e habilidades: cada uma precisa de nome e texto.</p>}
     <section className="loot-config-secao" aria-label="Obtenção do tesouro">
       <h4>Obtenção do tesouro</h4>
-      <div className="loot-regra">
+      <label className="mov-pagar"><input type="checkbox" checked={comTeste} onChange={e=>setComTeste(e.target.checked)}/> Exigir testes de obtenção (opcional)</label>
+      {!comTeste&&<p className="muted">Obtenção direta. Nenhum teste é exigido para itens sem CD.</p>}
+      {comTeste&&<div className="loot-regra">
         <label>Teste<input list="testes-de-obtencao" maxLength={60} value={regra.teste} onChange={e => setRegra({ ...regra, teste: e.target.value })}/></label>
         <datalist id="testes-de-obtencao">{["Sobrevivência", "Investigação", "Natureza", "Medicina", "Percepção", "Destreza"].map(t => <option key={t} value={t}/>)}</datalist>
         <label>Tempo<input placeholder="10 minutos" maxLength={60} value={regra.tempo ?? ""} onChange={e => setRegra({ ...regra, tempo: e.target.value })}/></label>
         <label>Tentativas por criatura<input type="number" min={1} max={40} placeholder="Sem limite" value={regra.tentativas ?? ""} onChange={e => setRegra({ ...regra, tentativas: e.target.value ? e.target.valueAsNumber : null })}/></label>
-      </div>
+      </div>}
     </section>
     <section className="loot-config-secao" aria-label="Tesouro da criatura"><h4>Tesouro</h4>
-      <LootEditor permiteCD rotulo={p.nome} itens={loot} onChange={setLoot}/>
+      <LootEditor permiteCD rotulo={p.nome} itens={loot} onChange={itens=>{setLoot(itens);if(itens.some(i=>i.cd!==undefined))setComTeste(true);}}/>
     </section>
     {p.ref?.tipo === "npc" && <section aria-label={`Inventário de ${p.nome}`}><h4>Inventário</h4><InventarioNpc noteId={p.ref.id} nome={p.nome} {...(coleta ? { coleta: { ...coleta, encontroId: enc.id } } : {})}/></section>}
   </Modal>;
@@ -234,7 +236,7 @@ function Cartao({ enc, p: pBruto, marcada, selecionando, onMarcar, salvar, abrir
   const ficha = p.ref ? { kind: p.ref.tipo === "personagem" ? "ficha" as const : p.ref.tipo === "npc" ? "npc" as const : "monstro" as const, ref: p.ref.id, title: p.nome } : null;
   const editar = () => abrirDialogo({ tipo: "editar", ids: [p.id] });
   const idDaUnica = instancias.length === 1 ? instancias[0].id : !instancias.length && p.quantidade === 1 ? `${p.id}#1` : undefined;
-  const abaDaCriatura = p.ref?.tipo === "monstro" && idDaUnica ? criaturaEmJogoSpec({ encontro: enc.id, criatura: idDaUnica }, instancias[0]?.nome ?? p.nome) : undefined;
+  const abaDaCriatura = p.ref?.tipo === "monstro" ? criaturaEmJogoSpec({ encontro: enc.id, criatura: idDaUnica??instancias[0]?.id??`${p.id}#1` }, instancias[0]?.nome ?? p.nome) : undefined;
   const acoes: AcaoDeMenu[] = [
     ...(ficha && p.ref?.tipo !== "monstro" && nav.disponivel ? [{ rotulo: "Consultar ficha", icone: FileText, acao: () => nav.abrir(ficha) }] : []),
     ...(ficha && p.ref?.tipo === "monstro" && nav.disponivel ? [{ rotulo: "Criatura-base no Bestiário", icone: FileText, acao: () => nav.abrir({ ...ficha, title: undefined }) }] : []),
@@ -287,8 +289,7 @@ function Cartao({ enc, p: pBruto, marcada, selecionando, onMarcar, salvar, abrir
     onEditar={() => { setConsulta(false); editar(); }} abrirNoTesouro={consulta === "tesouro"}
     onNotas={texto => salvar({ ...enc, participantes: enc.participantes.map(x => (x.id === p.id ? { ...x, notas: texto || undefined } : x)), ...(enc.atual ? { atual: { ...enc.atual, criaturas: enc.atual.criaturas.map(c => (c.participanteId === p.id && (instancias.length <= 1 || c.id === agora?.id) ? { ...c, notas: texto || undefined } : c)) } } : {}) })}
     tesouro={instancias.length ? instancias.map(c => <section key={c.id} aria-label={`Tesouro de ${c.nome}`}>{instancias.length > 1 && <h4>{c.nome}</h4>}<TesouroDaCriatura enc={enc} criaturaId={c.id} nome={c.nome} salvar={salvar} coleta={coleta}/></section>)
-      : <><p className="muted">{p.loot?.length ? `Antes de iniciar o encontro: ${resumoCompacto(p.loot)}. Os testes de obtenção e a distribuição ficam disponíveis com o encontro em andamento.` : "Sem tesouro configurado."}</p>
-        <button type="button" className="ficha-botao enc-editar-tesouro" onClick={() => { setConsulta(false); editar(); }}><Pencil size={13} aria-hidden="true"/> Editar tesouro</button></>}/>}</>;
+      : <TesouroDaCriatura enc={enc} criaturaId={`${p.id}#1`} nome={p.nome} salvar={salvar} coleta={coleta}/>}/>}</>;
 }
 
 type AgirNaCriatura = (criaturaId: string, acao: AcaoCriatura) => void;

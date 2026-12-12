@@ -151,3 +151,5 @@ export async function alternarPrevia(page: Page) {
   await page.getByRole('button', mobile ? { name: 'Menu', exact: true } : { name: /gerenciar campanhas/i }).click();
   await page.getByRole(mobile ? 'button' : 'menuitem', { name: /^(Ver como jogador|Voltar à visão de mestre)$/ }).click();
 }
+
+export const imagemDeTeste = PIXEL.toString("base64");

@@ -46,8 +46,9 @@ describe("comércio pelo local", () => {
     fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Pesquisar" })); fireEvent.click(await screen.findByRole("button", { name: "Ver o Compêndio completo" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Locais / }));
     fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
-    fireEvent.click(await screen.findByRole("button", { name: "Comércio de Julkoun" }));
-    const editar = await screen.findByRole<HTMLButtonElement>("button", { name: "Editar ofertas e preços" });
+    fireEvent.click(await screen.findByRole("tab", { name: "Comércio" }));
+    fireEvent.change(await screen.findByRole("combobox",{name:"Comércio"}),{target:{value:"c:c1"}});
+    const editar = await screen.findByRole<HTMLButtonElement>("button", { name: "Disponibilizar itens e editar preços" });
     await waitFor(() => expect(editar.disabled).toBe(false));
     fireEvent.click(editar);
     const dialogo = within(await screen.findByRole("dialog", { name: "Editar ofertas e preços" }));
@@ -94,17 +95,18 @@ describe("comércio pelo local", () => {
     expect(caminho.getByRole("button", { name: "Julkoun" })).toBeTruthy();
     expect(caminho.getByText("Forja de Julkoun").getAttribute("aria-current")).toBe("location");
     // o comércio aparece no próprio painel do local, como cartão clicável (sem janela intermediária)
-    const comercios = within(await screen.findByRole("region", { name: "Comércios" }));
+    fireEvent.click(await screen.findByRole("tab",{name:"Comércio"}));
+    const comercios = within(await screen.findByRole("region", { name: "Comércios de Forja de Julkoun" }));
     expect(await comercios.findByText("Estoque da forja")).toBeTruthy();
-    expect(comercios.getByText("NPC: Gundren")).toBeTruthy();
-    expect(comercios.getByText("1 mercadoria")).toBeTruthy();
-    fireEvent.click(comercios.getByRole("button", { name: "Abrir Estoque da forja" }));
-    const loja = within(await screen.findByRole("dialog", { name: "Estoque da forja" }));
+    expect(comercios.getByRole("button",{name:"Gundren"})).toBeTruthy();
+    expect(comercios.getByText("Tipos de itens")).toBeTruthy();
+    expect(comercios.getByRole("heading",{name:"Estoque da forja"})).toBeTruthy();
+    const loja = comercios;
     expect(await loja.findByText("15 PO")).toBeTruthy();
-    expect(loja.getByText(/Local: Forja de Julkoun/)).toBeTruthy();
-    fireEvent.click(loja.getByRole("button", { name: "Fechar" }));
+    expect(loja.getByRole("button",{name:"Forja de Julkoun"})).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab",{name:"Recipientes"}));
     // recipiente criado direto no local, sem NPC e sem finalidade comercial
-    const recipientes = within(screen.getByRole("region", { name: "Recipientes" }));
+    const recipientes = within(await screen.findByRole("region", { name: "Recipientes" }));
     fireEvent.click(recipientes.getByRole("button", { name: /Criar recipiente/ }));
     const janela = within(await screen.findByRole("dialog", { name: "Novo recipiente" }));
     fireEvent.change(janela.getByLabelText("Nome"), { target: { value: "Cofre do mercado" } });
@@ -135,8 +137,9 @@ describe("comércio pelo local", () => {
     await screen.findByRole("heading", { name: "Compêndio" });
     fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
     fireEvent.click(await within(await screen.findByRole("tree", { name: "Árvore de locais" })).findByRole("button", { name: "Forja de Julkoun" }));
-    const comercios = within(await screen.findByRole("region", { name: "Comércios" }));
-    fireEvent.click(await comercios.findByRole("button", { name: "Abrir Estoque da forja" }));
+    fireEvent.click(await screen.findByRole("tab",{name:"Comércio"}));
+    const comercios = within(await screen.findByRole("region", { name: "Comércios de Forja de Julkoun" }));
+    await comercios.findByRole("heading",{name:"Estoque da forja"});
     const fontes = () => [...document.querySelectorAll<HTMLImageElement>(".arm-conteudo .item-imagem img")].map(i => i.getAttribute("src"));
     await waitFor(() => expect(fontes()).toEqual(["data:image/webp;base64,PROPRIA", "data:image/webp;base64,PADRAO"]));
     void forja;

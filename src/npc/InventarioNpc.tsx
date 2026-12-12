@@ -135,7 +135,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
     else { const x = p.linhas[0]; await api!.negociar!(cid!, { de: noteId, para: p.contraparte, item: x.chave, quantidade: x.quantidade, preco: null }, operacao); }
     avisarSucesso("Itens transferidos."); avisarConhecimento(); setTransferindo(undefined); sel.limpar(); ler();
   };
-  const moedasComSaldo = MOEDAS.map(m => m.chave).filter(k => (inv.coins[k] ?? 0) > 0);
+  const moedasComSaldo = MOEDAS.map(m => m.chave).filter(k => ativas.includes(k)&&(inv.coins[k] ?? 0) > 0);
   return <section className="ficha-pilha inventario-npc ficha ficha-jogo" aria-label={`Inventário de ${nome}`}>
     {erro && <Aviso erro t={erro}/>}
     {coleta && !coleta.pronto && <p className="muted" role="status">Aguardando os encontros serem salvos antes de coletar.</p>}

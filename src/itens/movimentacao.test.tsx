@@ -52,18 +52,18 @@ describe("janela de venda", () => {
     expect(j.queryByText("Tocha")).toBeNull();
     expect(j.getByLabelText("Total da venda").textContent).toBe("11 PO");
   });
-  it("o pagamento automático começa desmarcado e o texto de ajuda acompanha; sem personagem não confirma", async () => {
+  it("o pagamento automático começa marcado e o texto de ajuda acompanha; sem personagem não confirma", async () => {
     const { j, onConfirmar } = abrir("venda");
     const pagar = j.getByLabelText("Descontar moedas automaticamente") as HTMLInputElement;
-    expect(pagar.checked).toBe(false);
-    expect(j.getByText("Transferir somente os itens.")).toBeTruthy();
+    expect(pagar.checked).toBe(true);
+    expect(j.getByText("Transferir itens e movimentar moedas automaticamente.")).toBeTruthy();
     expect((j.getByRole("button", { name: "Confirmar venda" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(j.getByLabelText("Personagem"), { target: { value: "p1" } });
     fireEvent.click(j.getByRole("button", { name: "Confirmar venda" }));
     await waitFor(() => expect(onConfirmar).toHaveBeenCalledTimes(1));
-    expect(onConfirmar.mock.calls[0] as unknown[]).toEqual([expect.objectContaining({ contraparte: "p1", pagar: false, linhas: [expect.objectContaining({ chave: "a", quantidade: 1 }), expect.anything(), expect.anything()] }), expect.any(String)]);
+    expect(onConfirmar.mock.calls[0] as unknown[]).toEqual([expect.objectContaining({ contraparte: "p1", pagar: true, linhas: [expect.objectContaining({ chave: "a", quantidade: 1 }), expect.anything(), expect.anything()] }), expect.any(String)]);
     fireEvent.click(pagar);
-    expect(j.getByText("Transferir itens e movimentar moedas automaticamente.")).toBeTruthy();
+    expect(j.getByText("Transferir somente os itens.")).toBeTruthy();
   });
   it("repetir o mesmo pedido depois de uma falha reaproveita a operação; mudar o pedido cria outra", async () => {
     const onConfirmar = vi.fn(async () => { if (onConfirmar.mock.calls.length === 1) throw Error("Moedas insuficientes. Nada foi alterado."); });

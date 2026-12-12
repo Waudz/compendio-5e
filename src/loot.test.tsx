@@ -21,6 +21,11 @@ beforeEach(() => localStorage.clear());
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("obtenção por instância", () => {
+  it('preserva electro e platina antigos ao iniciar e reabrir, sem conversão automática',()=>{
+    const e=iniciarSemCombate({id:'antigo',nome:'Tesouro antigo',participantes:[{id:'p',nome:'Criatura',quantidade:1,pv:1,loot:[{id:'ep',moeda:'ep',nome:'Electro',quantidade:3},{id:'pp',moeda:'pp',nome:'Platina',quantidade:2}]}]});
+    expect(e.atual!.loot!.map(l=>[l.moeda,l.quantidade])).toEqual([['ep',3],['pp',2]]);
+    expect(lerEncontros(JSON.stringify([e]))[0].atual!.loot).toEqual(e.atual!.loot);
+  });
   const aranhas = () => {
     const enc = iniciarSemCombate({ id: "ninho", nome: "Ninho", participantes: [{
       id: "aranhas", nome: "Aranha Gigante", quantidade: 4, pv: 26, obtencao: { ...OBTENCAO_PADRAO, tempo: "10 minutos" },

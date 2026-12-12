@@ -27,7 +27,7 @@ O Compêndio reúne os recursos necessários para organizar campanhas, criar per
 - Diário de campanha e anotações pessoais.
 - Documentos, cartas e mapas.
 - Comércios, inventários e recipientes.
-- Modelos de estabelecimentos, catálogo de serviços e estoque ilimitado para mercadorias mundanas (requer a migração 0063, ainda pendente em produção).
+- Modelos de estabelecimentos, catálogo de serviços e estoque ilimitado para mercadorias mundanas (0063 aplicada em produção pelo ChatGPT, versão 20261212112453; não reaplicar).
 - Controle das informações conhecidas pelos jogadores.
 
 ### Combate
@@ -69,3 +69,9 @@ O conteúdo derivado do SRD 5.1 é disponibilizado conforme a licença Creative 
 This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 Bibliotecas de interface: React, FlexLayout, dnd-kit, Mantine e Supabase JS (MIT); BlockNote (MPL-2.0); Lucide (ISC). Atribuições dos dados: [`src/criador/data/LICENCAS.md`](src/criador/data/LICENCAS.md).
+
+### Correções de comércio e encontros — 12/12/2026
+
+Comércios diretamente nas abas de NPCs/locais, consultas em páginas, tesouros visuais antes do encontro e retratos herdados do Bestiário. A compatibilidade ampliada de comércios antigos, importação de modelos, exclusão com conteúdo e proteção monetária no servidor dependem da **0064, preparada e NÃO aplicada**. Procedimento e limitações em [ARQUITETURA](docs/ARQUITETURA.md).
+
+Teste isolado de navegador: `npm run test:e2e -- -c playwright.comercio.config.ts`. A demonstração usa dados fictícios; nunca contas ou dados de produção.

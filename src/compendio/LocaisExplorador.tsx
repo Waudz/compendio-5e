@@ -156,6 +156,11 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
   </Explorador>;
 }
 
+/** A abertura por vínculo/aba usa a mesma ficha do explorador, inclusive no celular. */
+export function LocalRegistroPagina({local,linhas,onOpenContent,mestre}:{local:LinhaCompendio;linhas:LinhaCompendio[];onOpenContent:(s:TabSpec)=>void;mestre:boolean}){
+ const [aba,onAba]=useState<Aba>('sobre'),[visao,onVisao]=useState<'lista'|'grade'>('lista');
+ return <ConteudoDoLocal local={local} caminho={[local]} filhos={[]} linhas={linhas} visao={visao} onVisao={onVisao} onSelecionar={id=>onOpenContent(id?registroSpec(id):{kind:'secao',ref:'locais'})} aba={aba} onAba={onAba} onOpenContent={onOpenContent} mestre={mestre}/>;
+}
 function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSelecionar, aba, onAba, onOpenContent, mestre }: {
   local: LinhaCompendio; caminho: LinhaCompendio[]; filhos: LinhaCompendio[]; linhas: LinhaCompendio[]; visao: "lista" | "grade";
   onVisao: (v: "lista" | "grade") => void; onSelecionar: (id: string) => void; aba: Aba; onAba: (a: Aba) => void; onOpenContent: (s: TabSpec) => void; mestre: boolean;

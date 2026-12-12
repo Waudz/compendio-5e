@@ -1,3 +1,4 @@
+import {mesclarModelo} from '../npc/modelosComerciais';
 import { nomeDeExibicao } from "../rules/nome-exibicao";
 import { ehDocumento } from "../compendio/tiposDescoberta";
 /** Somente demonstração isolada; a autorização de produção é SQL (0017), não este adaptador. */
@@ -246,7 +247,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     salvarDeposito: async (cid, id, noteId, d) => {
       check(); scope(cid);
       const todos = depositosDemo(), atual = todos.find((x) => x.id === id);
-      const novoDep = { id: id ?? crypto.randomUUID(), noteId, name: d.nome, kind: d.tipo, locationId: d.local, items: atual?.items ?? [], coins: atual?.coins ?? {}, prices: atual?.prices ?? {}, image: atual?.image ?? null, version: (atual?.version ?? 0) + 1 };
+      const novoDep = { ...atual, id: id ?? crypto.randomUUID(), noteId, name: d.nome, kind: d.tipo, locationId: d.local, items: atual?.items ?? [], coins: atual?.coins ?? {}, prices: atual?.prices ?? {}, image: atual?.image ?? null, version: (atual?.version ?? 0) + 1 };
       store(key + ":depositos", [...todos.filter((x) => x.id !== id), novoDep]);
       return novoDep.id;
     },
@@ -262,10 +263,12 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       check(); scope(cid);
       const ler = (id: string) => { const d = depositosDemo().find((x) => x.id === id); return d ? { items: d.items, coins: d.coins as Record<string, number>, prices: d.prices, dep: true } : { ...lerInv(id), coins: lerInv(id).coins as Record<string, number>, prices: {}, dep: false }; };
       const de = ler(n.de), para = ler(n.para), item = de.items.find((i) => i.id === n.item);
-      if (!item || item.quantity < n.quantidade) throw Error("O item mudou. Nada foi alterado.");
+      const ilimitado=depositosDemo().find(d=>d.id===n.de)?.unlimited?.includes(n.item);
+      if(ilimitado&&(!n.preco||n.preco.v<=0))throw Error('Mercadoria ilimitada exige pagamento.');
+      if (!item || (!ilimitado&&item.quantity < n.quantidade)) throw Error("O item mudou. Nada foi alterado.");
       const moedasDe = { ...de.coins }, moedasPara = { ...para.coins };
       if (n.preco) { const total = n.preco.v * n.quantidade; if ((moedasPara[n.preco.u] ?? 0) < total) throw Error("Moedas insuficientes. Nada foi alterado."); moedasPara[n.preco.u] -= total; moedasDe[n.preco.u] = (moedasDe[n.preco.u] ?? 0) + total; }
-      const restante = de.items.flatMap((i) => (i.id !== item.id ? [i] : i.quantity > n.quantidade ? [{ ...i, quantity: i.quantity - n.quantidade }] : []));
+      const restante = ilimitado?de.items:de.items.flatMap((i) => (i.id !== item.id ? [i] : i.quantity > n.quantidade ? [{ ...i, quantity: i.quantity - n.quantidade }] : []));
       const igual = !item.objectId && para.items.find((i) => !i.objectId && i.itemId === item.itemId && i.baseItemId === item.baseItemId && i.customName === item.customName && i.imageId === item.imageId && JSON.stringify([(i as { proprio?: unknown }).proprio, i.description]) === JSON.stringify([(item as { proprio?: unknown }).proprio, item.description]));
       const recebido = igual ? para.items.map((i) => (i === igual ? { ...i, quantity: i.quantity + n.quantidade } : i)) : [...para.items, { ...item, id: crypto.randomUUID(), quantity: n.quantidade, equipped: false }];
       const gravar = (id: string, e: ReturnType<typeof ler>, items: typeof restante, coins: Record<string, number>) => {
@@ -283,7 +286,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       if (new Set(l.linhas.map((x) => x.item)).size !== l.linhas.length || !l.linhas.length) throw Error("Operação inválida. Nada foi alterado.");
       for (const x of l.linhas) {
         const item = de.items.find((i) => i.id === x.item);
-        if (!item || item.quantity < x.quantidade) throw Error("Não há essa quantidade. Nada foi alterado.");
+        if (!item || (!depositosDemo().find(d=>d.id===l.de)?.unlimited?.includes(x.item)&&item.quantity < x.quantidade)) throw Error("Não há essa quantidade. Nada foi alterado.");
         if (l.pagar && x.preco) gasto[x.preco.u] = (gasto[x.preco.u] ?? 0) + x.preco.v * x.quantidade;
       }
       for (const [u, v] of Object.entries(gasto)) if ((para.coins[u] ?? 0) < v) throw Error("Quem recebe não tem moedas suficientes. Nada foi alterado.");
@@ -439,8 +442,8 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     },
     preview: async (cid, id) => { check(); scope(cid); const e = find(id); return e.visible ? { entry: project(e), links: linksOf(id, true) } : { entry: null, links: [] }; },
     remove: async (cid, id, version) => { check(); scope(cid); find(id, version); store(key, read().filter((x) => x.id !== id)); },
-    upload: async () => { throw Error("Upload exige Storage privado. A demonstração não envia arquivos."); },
-    image: async () => { throw Error("Imagem indisponível."); },
+    upload: async(cid,id,file)=>{check();scope(cid);const path=`${cid}/${id}/${crypto.randomUUID()}.webp`;const data=await new Promise<string>((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(file);});store(key+':uploads',[...parse<[string,string]>(key+':uploads'),[path,data]]);return path;},
+    image: async(path)=>{const data=parse<[string,string]>(key+':uploads').find(x=>x[0]===path)?.[1];if(!data)throw Error('Imagem indisponível.');return (await fetch(data)).blob();},
     holders: async () => [],
     definitions: async (cid) => {
       scope(cid);
@@ -505,6 +508,30 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     },
     seenAll: async (cid,through,signal) => { signal.throwIfAborted();scope(cid);if(!master){const visible=new Set(read().filter(e=>e.visible).map(e=>e.id));store(key+":notices",notices().map(n=>n.id<=through&&!n.read_at&&visible.has(n.entry_id)?{...n,read_at:new Date().toISOString()}:n));} },
     seen: async (id) => { if (!master) store(key + ":notices", notices().map((n) => (n.id === id ? { ...n, read_at: new Date().toISOString() } : n))); },
+  };
+
+  const operacoes=()=>parse<string>(key+':commercial-operations');
+  const conferir=(cid:string,d:Deposito)=>{check();scope(cid);const atual=depositosDemo().find(x=>x.id===d.id);if(!atual||atual.version!==d.version)throw Error('Outra sessão alterou este comércio.');return atual;};
+  api.servicosComerciais={
+    disponivel:async()=>true,avancado:async()=>true,
+    criar:async(cid,d)=>{check();scope(cid);const id=crypto.randomUUID();store(key+':depositos',[...depositosDemo(),{...d,id,kind:'estoque',coins:{},version:1}]);return id;},
+    salvar:async(cid,d,services,unlimited)=>{const atual=conferir(cid,d);store(key+':depositos',depositosDemo().map(x=>x.id===d.id?{...atual,services,unlimited,version:x.version+1}:x));},
+    importar:async(cid,d,m)=>{const atual=conferir(cid,d),mesclado=mesclarModelo(atual,m);store(key+':depositos',depositosDemo().map(x=>x.id===d.id?{...atual,...mesclado,version:x.version+1}:x));},
+    excluir:async(cid,d)=>{conferir(cid,d);store(key+':depositos',depositosDemo().filter(x=>x.id!==d.id));},
+    preparar:async()=>{throw Error('Este comércio de ofertas não tem extensão no ambiente de demonstração.');},
+    ilimitado:async()=>{throw Error('Oferta de demonstração indisponível.');},
+    excluirComercio:async()=>{throw Error('Oferta de demonstração indisponível.');},
+    cobrar:async(cid,d,servico,preco,linhas,op)=>{
+      check();scope(cid);if(operacoes().includes(op))return;const atual=conferir(cid,d);
+      if(!atual.services?.some(s=>s.id===servico))throw Error('Serviço indisponível.');
+      const destinatario=atual.noteId??d.id;if(linhas.some(l=>l.character===destinatario)||new Set(linhas.map(l=>l.character)).size!==linhas.length)throw Error('Destinatários inválidos.');
+      const valores=linhas.map(l=>({l,inv:lerInv(l.character),valor:l.quantity*preco.v}));
+      if(valores.some(v=>(v.inv.coins[preco.u]??0)<v.valor))throw Error('Moedas insuficientes.');
+      for(const {l,inv,valor} of valores)gravarInv(l.character,{...inv,version:inv.version+1,coins:{...inv.coins,[preco.u]:(inv.coins[preco.u]??0)-valor}},inv.operacoes);
+      const total=valores.reduce((s,v)=>s+v.valor,0);
+      if(atual.noteId){const inv=lerInv(atual.noteId);gravarInv(atual.noteId,{...inv,version:inv.version+1,coins:{...inv.coins,[preco.u]:(inv.coins[preco.u]??0)+total}},inv.operacoes);}
+      store(key+':depositos',depositosDemo().map(x=>x.id===d.id?{...x,coins:atual.noteId?x.coins:{...x.coins,[preco.u]:(x.coins[preco.u]??0)+total},version:x.version+1}:x));store(key+':commercial-operations',[...operacoes(),op]);
+    },
   };
   return api;
 }

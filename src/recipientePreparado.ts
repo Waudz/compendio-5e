@@ -30,6 +30,8 @@ export function lootDoDeposito(atuais: ItemLoot[], items: ItemDeNpc[], coins: De
   });
   const moedas: ItemLoot[] = MOEDAS_DO_LOOT.flatMap(m => {
     const total = coins[m] ?? 0; if (total <= 0) return [];
+    const anteriores=atuais.filter(i=>i.moeda===m);
+    if(total===anteriores.reduce((n,i)=>n+i.quantidade,0))return anteriores;
     const existente = atuais.find(i => i.moeda === m);
     return [{ id: existente?.id ?? novoId(), moeda: m, nome: ROTULO_MOEDA[m], quantidade: total }];
   });

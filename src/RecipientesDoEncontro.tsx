@@ -1,3 +1,6 @@
+import {useAbrirEmAba} from './abrirEmAba';
+import {MenuDeAcoes} from './ui/MenuDeAcoes';
+import {useEffect} from 'react';
 import { useConfirmar } from "./ui/Confirmar";
 // Recipientes do próprio encontro: cartões compactos (ícone pelo tipo, CDs de referência, resumo do tesouro) e uma só janela de edição.
 import { Archive, Box, Copy, Cylinder, Eye, Package, Pencil, Share2, ShoppingBag, Trash2, Vault, type LucideIcon, Skull } from "lucide-react";
@@ -47,15 +50,17 @@ function Janela({ inicial, novo, onSalvar, onFechar }: { inicial: Recipiente; no
   </Modal>;
 }
 
-export function ListaDeRecipientes({ enc, salvar, criando, onCriado, vinculados, coleta }: { coleta?: ColetaDoEncontro; enc: Encontro; salvar: (e: Encontro) => void; criando: boolean; onCriado: () => void; /** Cartões dos recipientes vinculados, na mesma lista. */ vinculados?: ReactNode }) {
+export function ListaDeRecipientes({ enc, salvar, criando, onCriado, vinculados, coleta, emPagina=false, consultaId, aoVoltar }: {emPagina?:boolean;consultaId?:string;aoVoltar?:()=>void; coleta?: ColetaDoEncontro; enc: Encontro; salvar: (e: Encontro) => void; criando: boolean; onCriado: () => void; /** Cartões dos recipientes vinculados, na mesma lista. */ vinculados?: ReactNode }) {
   const documentos = useDocumentosParaAdicionar(true);
   const [editando, setEditando] = useState<string>(), [vendo, setVendo] = useState<string>(), [confirmar, pedir] = useConfirmar(), distribuir = useContext(DistribuirContext);
-  const lista = enc.recipientes ?? [], alvo = lista.find(r => r.id === editando), visto = lista.find(r => r.id === vendo);
+  const lista = enc.recipientes ?? [], alvo = lista.find(r => r.id === editando), visto = lista.find(r => r.id === (consultaId??vendo));
+  const nav=useAbrirEmAba();
+  useEffect(()=>{if(vendo&&!emPagina&&nav.disponivel){nav.navegar({kind:'recipiente',ref:`${enc.id}__${vendo}`,title:visto?.nome});setVendo(undefined);}},[vendo,enc.id,emPagina,nav.disponivel]);
   const gravar = (recipientes: Recipiente[]) => salvar({ ...enc, recipientes });
   return <>
     {confirmar}
     {lista.length === 0 && !enc.armazenamentos?.length && <p className="muted">Nenhum recipiente.</p>}
-    <ul className="enc-criaturas">{lista.map(r => { const Icone = ICONE[r.tipo ?? "bau"], cds = cdsDoRecipiente(r);
+    {!emPagina&&<ul className="enc-criaturas">{lista.map(r => { const Icone = ICONE[r.tipo ?? "bau"], cds = cdsDoRecipiente(r);
       return <CartaoRecipiente key={r.id} nome={r.nome} tipo={[ROTULO_RECIPIENTE[r.tipo ?? "bau"], cds].filter(Boolean).join(" · ")} descricao={r.descricao} imagem={r.imagem} icone={Icone}
         resumo={resumoCompacto(r.itens)} origem={`r:${r.id}`} onConsultar={() => setVendo(r.id)} acoes={[
           { rotulo: "Consultar", icone: Eye, acao: () => setVendo(r.id) },
@@ -64,14 +69,14 @@ export function ListaDeRecipientes({ enc, salvar, criando, onCriado, vinculados,
           // a cópia não leva documentos: cada um é um exemplar único
           { rotulo: "Duplicar", icone: Copy, acao: () => gravar([...lista, { ...r, id: novoId(), nome: `${r.nome} (cópia)`.slice(0, 60), itens: semDescobertas(r.itens).map(i => ({ ...i, id: novoId() })) }]) },
           { rotulo: "Remover", icone: Trash2, perigo: true, separa: true, acao: () => pedir({ titulo: "Remover recipiente", texto: `Remover o recipiente "${r.nome}" e os itens configurados nele? O que já foi distribuído continua registrado.`, acao: "Remover", perigo: true, fazer: () => gravar(lista.filter(x => x.id !== r.id)) }) },
-        ]}/>; })}{vinculados}</ul>
-    {visto && <FichaDeRecipiente nome={visto.nome} tipo={ROTULO_RECIPIENTE[visto.tipo ?? "bau"]} vinculo={enc.nome} descricao={visto.descricao} detalhes={cdsDoRecipiente(visto) || undefined}
+        ]}/>; })}{vinculados}</ul>}
+    {visto && (emPagina||!nav.disponivel) && <FichaDeRecipiente emPagina={emPagina} nome={visto.nome} tipo={ROTULO_RECIPIENTE[visto.tipo ?? "bau"]} vinculo={enc.nome} descricao={visto.descricao} detalhes={cdsDoRecipiente(visto) || undefined}
       tipos={visto.itens.filter(i => !i.moeda).length} unidades={visto.itens.reduce((n, i) => n + (i.moeda ? 0 : i.quantidade), 0)} moedas={depositoDoPreparado(visto).coins}
       imagem={<RetratoQuadrado src={visto.imagem} icone={ICONE[visto.tipo ?? "bau"]} tamanho={104} ampliar={visto.nome}/>}
       inventario={<><ConteudoDoArmazenamento d={depositoDoPreparado(visto)} emJanela preparado={{ salvar: (items, coins) => gravar(lista.map(x => (x.id === visto.id ? { ...x, itens: lootDoDeposito(x.itens, items, coins) } : x))), extra: id => { const l = visto.itens.find(x => x.id === id); return l?.cd !== undefined ? <span className="muted">CD {l.cd}</span> : undefined; }, documentoDe: id => { const d = visto.itens.find(x => x.id === id)?.descobertaId; return d ? documentos.find(x => x.entryId === d) : undefined; }, distribuir: distribuir ? () => { setVendo(undefined); distribuir([`r:${visto.id}`]); } : undefined }}/>{!distribuir && enc.atual && <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} semTitulo filtro={l => l.origem.tipo === "recipiente" && l.origem.recipienteId === visto.id}/>}</>}
       notas={visto.notas ?? ""} onNotas={texto => gravar(lista.map(x => { if (x.id !== visto.id) return x; const { notas: _n, ...resto } = x; void _n; return texto ? { ...resto, notas: texto } : resto; }))}
-      onFechar={() => setVendo(undefined)}
-      acoes={<button type="button" className="ficha-botao" onClick={() => { setVendo(undefined); setEditando(visto.id); }}><Pencil size={13} aria-hidden="true"/> Editar</button>}
+      onFechar={() => emPagina?aoVoltar?.():setVendo(undefined)}
+      acoes={<><button type="button" className="ficha-botao" onClick={() => { setVendo(undefined); setEditando(visto.id); }}><Pencil size={13} aria-hidden="true"/> Editar</button><MenuDeAcoes rotulo={`Ações de ${visto.nome}`} acoes={[{rotulo:'Excluir',icone:Trash2,perigo:true,acao:()=>pedir({titulo:'Excluir recipiente',texto:`Excluir "${visto.nome}", seus ${visto.itens.length} registros de tesouro, moedas e vínculo com este encontro? NPCs, locais e entregas já registradas serão preservados.`,acao:'Excluir',perigo:true,fazer:()=>{gravar(lista.filter(r=>r.id!==visto.id));if(emPagina)aoVoltar?.();else setVendo(undefined);}})}]}/></>}
       rodape={distribuir ? <button type="button" className="btn-primary" onClick={() => { setVendo(undefined); distribuir([`r:${visto.id}`]); }}><Share2 size={14} aria-hidden="true"/> Distribuir tesouro</button> : undefined}/>}
     {criando && <Janela novo inicial={{ id: novoId(), nome: "", tipo: "bau", itens: [] }} onFechar={onCriado} onSalvar={r => { gravar([...lista, r]); onCriado(); }}/>}
     {alvo && <Janela novo={false} inicial={alvo} onFechar={() => setEditando(undefined)} onSalvar={r => { gravar(lista.map(x => (x.id === r.id ? r : x))); setEditando(undefined); }}/>}

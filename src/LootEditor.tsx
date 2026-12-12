@@ -1,3 +1,4 @@
+import {useDenominacoesDaCampanha} from './RegistrosContext';
 // Editor compacto de uma lista de loot (usado por criatura, recompensas gerais e recipientes). Itens do catálogo existente, personalizados ou moedas.
 import { Plus, Settings2, Trash2 } from "lucide-react";
 import { ImagemDoTesouro } from "./itens/ImagemDoExemplar";
@@ -21,6 +22,7 @@ import { DescobertasParaLoot } from "./compendio/lootDeDescobertas";
 type Tipo = "catalogo" | "personalizado" | "moeda" | "descoberta";
 
 export function LootEditor({ itens, onChange, rotulo, modo = "completo", permiteCD = false }: { permiteCD?: boolean; modo?: "completo" | "adicionar" | "editar"; itens: readonly ItemLoot[]; onChange: (i: ItemLoot[]) => void; rotulo: string }) {
+  const {ativas,lista:denominacoes}=useDenominacoesDaCampanha();
   const titulo = `Adicionar ao tesouro: ${rotulo.replace(/^loot de /, "")}`;
   const [detalhes, setDetalhes] = useState<string>();
   const personalizavel = useExemplarPersonalizavel();
@@ -33,12 +35,13 @@ export function LootEditor({ itens, onChange, rotulo, modo = "completo", permite
   const documentos = useDocumentosParaAdicionar(true);
   const q = Number(qtd);
   const incluir = (i: Omit<ItemLoot, "id">) => {
+    if(i.moeda&&!ativas.includes(i.moeda)){setErro(true);return;}
     const v = itemLootValido({ id: novoId(), ...i, ...(permiteCD && !i.moeda && cd ? { cd: Number(cd) } : {}) });
     if (!v) { setErro(true); return; }
     setErro(false); onChange([...itens, v]); setNome(""); setDesc(""); setQtd("1"); setCD("");
   };
   const moedas = itens.filter((i): i is ItemLoot & { moeda: Moeda } => !!i.moeda);
-  const lista = modo === "completo" ? itens.filter(i => !i.moeda) : itens;
+  const lista = (modo === "completo" ? itens.filter(i => !i.moeda) : itens).filter(i=>!i.moeda||ativas.includes(i.moeda));
   const ajustarMoeda = (moeda: Moeda, total: number) => {
     if (!Number.isSafeInteger(total) || total < 0 || total > 9999) return;
     let falta = total;
@@ -78,7 +81,7 @@ export function LootEditor({ itens, onChange, rotulo, modo = "completo", permite
     {permiteCD && modo !== "adicionar" && itens.some(i => !i.moeda) && <p className="muted loot-cd-ajuda">CD vazia libera o item sem teste de obtenção.</p>}
     {modo === "completo" && <section className="loot-config-moedas" aria-label="Moedas do tesouro">
       <h4>Moedas</h4>
-      <div className="enc-editar-numeros">{([["cp", "PC"], ["sp", "PP"], ["ep", "PE"], ["gp", "PO"], ["pp", "PL"]] as const).map(([moeda, sigla]) => {
+      <div className="enc-editar-numeros">{([["cp", "PC"], ["sp", "PP"], ["ep", "PE"], ["gp", "PO"], ["pp", "PL"]] as const).filter(([moeda])=>ativas.includes(moeda)).map(([moeda, sigla]) => {
         const total = moedas.filter(i => i.moeda === moeda).reduce((n, i) => n + i.quantidade, 0);
         return <label key={moeda}>{sigla}<input type="number" inputMode="numeric" min={0} max={9999} aria-label={`Moedas do tesouro em ${sigla}`}
           key={total} defaultValue={total} onBlur={e => {
@@ -108,7 +111,7 @@ export function LootEditor({ itens, onChange, rotulo, modo = "completo", permite
         {tipo === "catalogo" && <PesquisaDeItens rotulo="Buscar item" permitido={() => true} documentos={comDescobertas ? documentos.filter(d => d.definitionId && !d.holders.length && !itens.some(i => i.descobertaId === d.entryId)) : []}
           rotuloDoBotao={n => `Adicionar ${n} do catálogo a ${rotulo}`} onAdicionar={(id, n) => incluir({ itemId: id, nome: n, quantidade: q })} onDocumento={d => incluir({ descobertaId: d.entryId, nome: d.title, quantidade: 1 })}/>}
         {tipo === "personalizado" && <><label>Nome do item<input value={nome} maxLength={80} onChange={e => setNome(e.target.value)}/></label><label>Descrição (opcional)<input value={desc} maxLength={300} onChange={e => setDesc(e.target.value)}/></label></>}
-        {tipo === "moeda" && <label>Moeda<select value={moeda} onChange={e => setMoeda(e.target.value as Moeda)}>{(Object.keys(ROTULO_MOEDA) as Moeda[]).map(m => <option key={m} value={m}>{ROTULO_MOEDA[m]}</option>)}</select></label>}
+        {tipo === "moeda" && <label>Moeda<select value={moeda} onChange={e => setMoeda(e.target.value as Moeda)}>{(denominacoes.map(m=>m.chave) as Moeda[]).map(m => <option key={m} value={m}>{ROTULO_MOEDA[m]}</option>)}</select></label>}
         {(tipo === "personalizado" || tipo === "moeda") && <button type="button" className="btn-secondary" onClick={() => incluir(tipo === "moeda" ? { moeda, nome: ROTULO_MOEDA[moeda], quantidade: q } : { nome, quantidade: q, descricao: desc })}><Plus size={15} aria-hidden="true"/> Incluir {tipo === "moeda" ? "moeda" : "item"}</button>}
       </div>
       {erro && <p role="alert" className="muted">Confira o nome, a quantidade e a CD (1 a 40).</p>}

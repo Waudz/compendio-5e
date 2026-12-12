@@ -99,7 +99,7 @@ export type CodexAviso = {
   created_at: string;
 };
 export type ComercioPorOfertas = { id: string; nome: string; financeiro: string | null; version: number; vinculos: string[] };
-export type OfertaDoInventario = { exemplar: ItemDeNpc; oferta: string | null; valor: number | null; moeda: Preco["u"] | null };
+export type OfertaDoInventario = { unlimited?:boolean; exemplar: ItemDeNpc; oferta: string | null; valor: number | null; moeda: Preco["u"] | null };
 export type OrigemComercial = { id: string; nome: string; itens: OfertaDoInventario[] };
 export type EdicaoDeOferta = { origem: string; exemplar: string; disponivel: boolean; valor: number | null; moeda: Preco["u"] | null };
 export interface ApiComercial {
@@ -194,6 +194,12 @@ export interface CodexApi {
   bancoDeComercio?(): Promise<boolean>;
   /** Por dono (NPC) ou por local; os dois caminhos leem as mesmas linhas, então o estoque é um só. */
   servicosComerciais?: {
+    avancado():Promise<boolean>;
+    preparar(cid:string,id:string):Promise<string>;
+    importar(cid:string,d:Deposito,modelo:ReturnType<typeof import('../npc/modelosComerciais').prepararModelo>):Promise<void>;
+    excluir(cid:string,d:Deposito):Promise<void>;
+    ilimitado(cid:string,id:string,oferta:string,valor:boolean):Promise<void>;
+    excluirComercio(cid:string,c:ComercioPorOfertas):Promise<void>;
     disponivel(): Promise<boolean>;
     criar(cid:string, dados:{noteId:string|null;name:string;locationId:string|null;items:ItemDeNpc[];prices:Deposito["prices"];services:import('../npc/modelosComerciais').Servico[];unlimited:string[];image:string|null}):Promise<string>;
     salvar(cid:string,d:Deposito,services:import('../npc/modelosComerciais').Servico[],unlimited:string[]):Promise<void>;
@@ -331,6 +337,8 @@ const gravacao0027 = (r: { error: unknown }) => {
   semErro(r);
 };
 const RECUSAS_DE_COMERCIO: Record<string, string> = {
+  moeda_desabilitada: "Esta moeda está desabilitada na campanha. O saldo antigo foi preservado; escolha uma denominação habilitada.",
+  troco_indisponivel: "Não é possível dar troco exato nas moedas habilitadas. Ajuste o pagamento.",
   moedas_insuficientes: "Quem recebe não tem moedas suficientes. Nada foi alterado.",
   quantidade_insuficiente: "Não há essa quantidade. Nada foi alterado.",
   conflito_de_versao: "Outra sessão alterou este comércio ou recipiente. Confira e repita.",
@@ -452,6 +460,12 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       semErro(await client.rpc("codex_set_combat_sheet", { p_campaign: cid, p_entry: id, p_version: version, p_definition_id: definitionId }));
     },
     servicosComerciais: {
+      avancado:async()=>{const r=await client.rpc('codex_commercial_v2_capability');return !r.error&&r.data===true;},
+      preparar:async(cid,id)=>{const r=await client.rpc('codex_comercio_preparar',{p_campaign:cid,p_comercio:id});conferirComercio(r);return r.data as string;},
+      importar:async(cid,d,m)=>conferirComercio(await client.rpc('codex_commercial_import',{p_campaign:cid,p_storage:d.id,p_version:d.version,p_items:m.items,p_prices:m.prices,p_services:m.services,p_unlimited:m.unlimited})),
+      excluir:async(cid,d)=>conferirComercio(await client.rpc('codex_storage_delete',{p_campaign:cid,p_storage:d.id,p_version:d.version})),
+      ilimitado:async(cid,id,oferta,valor)=>conferirComercio(await client.rpc('codex_comercio_unlimited',{p_campaign:cid,p_comercio:id,p_oferta:oferta,p_unlimited:valor})),
+      excluirComercio:async(cid,c)=>conferirComercio(await client.rpc('codex_comercio_delete',{p_campaign:cid,p_comercio:c.id,p_version:c.version})),
       disponivel: async()=>{const r=await client.rpc('codex_services_capability');return !r.error&&r.data===true;},
       criar: async(cid,d)=>{const r=await client.rpc('codex_commercial_create',{p_campaign:cid,p_note:d.noteId,p_name:d.name,p_location:d.locationId,p_items:d.items,p_prices:d.prices,p_services:d.services,p_unlimited:d.unlimited,p_image:d.image});conferirComercio(r);return r.data as string;},
       salvar: async(cid,d,services,unlimited)=>conferirComercio(await client.rpc('codex_commercial_content',{p_campaign:cid,p_storage:d.id,p_version:d.version,p_services:services,p_unlimited:unlimited})),

@@ -1,4 +1,4 @@
--- 0063: serviços e estoque ilimitado. PROPOSTA, NÃO APLICADA. Requer 0062; preparar para aplicação pelo responsável.
+-- 0063: serviços e estoque ilimitado. APLICADA em produção pelo ChatGPT, versão 20261212112453, confirmada pelo responsável. Não reaplicar. Requer 0062.
 -- Aditiva: nenhum inventário existente é preenchido ou convertido automaticamente.
 begin;
 alter table public.codex_storages add column services jsonb not null default '[]'::jsonb,

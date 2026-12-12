@@ -1,3 +1,4 @@
+import {useDenominacoesDaCampanha} from '../RegistrosContext';
 /** Transferência completa do mestre (0060): itens e moedas do personagem para qualquer personagem, NPC (com ou sem ficha) ou recipiente
  *  persistente da campanha, numa única operação atômica do servidor. A janela só monta o pedido; desequipar, preservar a identificação,
  *  a aparência e as propriedades do exemplar é do banco. Jogador não usa esta janela: o banco também recusa. */
@@ -63,13 +64,14 @@ export function TransferenciaDoMestre({ campaignId, origemId, origemNome, linhas
   campaignId: string; origemId: string; origemNome: string; linhas: LinhaMov[]; carteira: Carteira; /** Moedas marcadas na seleção (valem o saldo todo, ajustável). */ moedasMarcadas: Carteira;
   onConfirmar: (lote: LoteDeTransferencia, operacao: string) => Promise<void>; onFechar: () => void;
 }) {
+  const {ativas}=useDenominacoesDaCampanha();
   const destinos = useDestinosDoMestre(campaignId, origemId);
   const [linhas, setLinhas] = useState(iniciais), [destino, setDestino] = useState(""), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
   const [comMoedas, setComMoedas] = useState(Object.keys(moedasMarcadas).length > 0), [moedas, setMoedas] = useState<Partial<Record<ChaveMoeda, number>>>(() => Object.fromEntries(MOEDAS.map(m => [m.chave, moedasMarcadas[m.chave] ?? 0])));
   const operacao = useRef({ pedido: "", id: "" });
-  const comSaldo = MOEDAS.filter(m => (carteira[m.chave] ?? 0) > 0);
+  const comSaldo = MOEDAS.filter(m => ativas.includes(m.chave)&&(carteira[m.chave] ?? 0) > 0);
   const mudar = (chave: string, parte: Partial<LinhaMov>) => setLinhas(ls => ls.map(l => l.chave === chave ? { ...l, ...parte } : l));
-  const lote: LoteDeTransferencia = { de: origemId, para: destino, linhas: linhas.map(l => ({ item: l.chave, quantidade: l.quantidade })), moedas: comMoedas ? moedas : undefined };
+  const lote: LoteDeTransferencia = { de: origemId, para: destino, linhas: linhas.map(l => ({ item: l.chave, quantidade: l.quantidade })), moedas: comMoedas ? Object.fromEntries(Object.entries(moedas).filter(([k])=>ativas.includes(k as ChaveMoeda))) : undefined };
   const algumaMoeda = comMoedas && comSaldo.some(m => (moedas[m.chave] ?? 0) > 0);
   const ok = !!destino && (linhas.length > 0 || algumaMoeda) && linhas.every(l => l.quantidade >= 1 && l.quantidade <= l.disponivel);
   const unidades = linhas.reduce((n, l) => n + l.quantidade, 0);

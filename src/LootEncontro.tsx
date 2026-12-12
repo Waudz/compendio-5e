@@ -1,3 +1,7 @@
+import {useDenominacoesDaCampanha} from './RegistrosContext';
+import {CartaoMoedas} from './moedas/CartaoMoedas';
+import {ConteudoDoArmazenamento} from './npc/Comercio';
+import {depositoDoPreparado,lootDoDeposito} from './recipientePreparado';
 import { useDocumentosParaAdicionar } from "./documentos/AquisicaoDeDocumento";
 import { LeitorDocumento } from "./documentos/Leitor";
 // Seção "Loot e recompensas" da página do encontro: configuração (recompensas gerais e recipientes) e andamento (encontrado, coletado, distribuído).
@@ -65,7 +69,10 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
 type ConfiguracaoDeTesouro = { permiteCD?: boolean; itens: readonly ItemLoot[]; rotulo: string; editar: (itens: ItemLoot[]) => void };
 
 export function AndamentoLoot({ enc, salvar, coleta, filtro, semTitulo, distribuirOrigem, configuracao, narrativa = false, selecaoApenas = false }: { selecaoApenas?: boolean; narrativa?: boolean; configuracao?: ConfiguracaoDeTesouro; distribuirOrigem?: string; enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta; /** Mostra só as linhas que passam; o encontro inteiro continua sendo o que se salva. */ filtro?: (l: LinhaLoot) => boolean; /** Já está dentro da origem (criatura, tesouro geral, recipiente). */ semTitulo?: boolean }) {
-  const linhas = (enc.atual?.loot ?? []).filter(l => !filtro || filtro(l));
+  const {ativas}=useDenominacoesDaCampanha();
+  const todas=(enc.atual?.loot??[]).filter(l=>!filtro||filtro(l));
+  const linhas = todas.filter(l=>!l.moeda||ativas.includes(l.moeda));
+  const carteira=Object.fromEntries(['cp','sp','ep','gp','pp'].map(m=>[m,todas.filter(l=>l.moeda===m).reduce((n,l)=>n+Math.max(0,l.quantidade-l.distribuida),0)]));
   const disponiveis = linhas.filter(l => podeDistribuirLoot(enc, l, narrativa));
   const entrega = useEntregaDeLoot(coleta), sel = useSelecaoDe(entrega ? disponiveis.map(l => l.id) : []), [distribuindo, setDistribuindo] = useState<string[]>();
   const [editando, setEditando] = useState<string>();
@@ -80,13 +87,14 @@ export function AndamentoLoot({ enc, salvar, coleta, filtro, semTitulo, distribu
   }
   if (!grupos.size) return configuracao ? <LootEditor permiteCD={configuracao.permiteCD} rotulo={configuracao.rotulo} itens={configuracao.itens} onChange={configuracao.editar}/> : null;
   return <div className="loot-andamento" role="group" aria-label={semTitulo ? "Itens e moedas" : "Tesouro"}>
+    {todas.some(l=>l.moeda)&&<CartaoMoedas leitura carteira={carteira} ativas={ativas} onDefinir={()=>{}}/>}
     {distribuirOrigem && entrega && <button type="button" className="btn-secondary"
       aria-label={`Distribuir tesouro de ${distribuirOrigem}`} disabled={!disponiveis.length || (sel.ativa && !sel.n)} title={!disponiveis.length ? motivoIndisponivel(enc, linhas) : undefined} onClick={() => setDistribuindo(sel.ativa ? sel.marcados : disponiveis.map(l => l.id))}>{sel.ativa ? `Distribuir selecionados (${sel.n})` : "Distribuir tesouro"}</button>}
     {distribuirOrigem && entrega && !disponiveis.length && linhas.length > 0 && <p className="muted" role="status">{motivoIndisponivel(enc, linhas)}: o tesouro desta origem ainda não pode ser distribuído.</p>}
     {(!semTitulo || selecaoApenas) && entrega && <BarraDeSelecao selecao={sel} acoes={!selecaoApenas ? <button type="button" className="btn-primary" onClick={() => setDistribuindo([...sel.marcados])}>Distribuir</button> : undefined}/>}
     {[...grupos.entries()].map(([k, g]) => <section key={k} className="loot-grupo">
       {!semTitulo && <h4>{g.titulo} <small className="muted">({g.linhas.filter(l => restante(l) <= 0).length}/{g.linhas.length} distribuídos)</small></h4>}
-      <ul className="ficha-itens lista tesouro-itens">{g.linhas.map(l => <Linha key={l.id} l={l} enc={enc} salvar={salvar} entrega={entrega} narrativa={narrativa} selecaoApenas={selecaoApenas} marcado={sel.marcado(l.id)} onAlternar={sel.ativa && disponiveis.includes(l) ? () => sel.alternar(l.id) : undefined} onDistribuir={() => setDistribuindo([l.id])} onEditar={configuracao?.itens.some(i => i.id === l.lootId) ? () => setEditando(l.lootId) : undefined} rapida={(() => { const it = configuracao?.itens.find(i => i.id === l.lootId); return it && !it.moeda && configuracao?.permiteCD ? { quantidade: it.quantidade, cd: it.cd, mudar: p => configuracao.editar(configuracao.itens.map(i => { if (i.id !== it.id) return i; const { cd: _c, ...resto } = i; void _c; const cd = p.cd === undefined ? i.cd : p.cd ?? undefined; return { ...resto, ...(p.quantidade ? { quantidade: p.quantidade } : {}), ...(cd ? { cd } : {}) }; })) } : undefined; })()}/>)}</ul>
+      <ul className="ficha-itens lista tesouro-itens">{g.linhas.filter(l=>!l.moeda||sel.ativa).map(l => <Linha key={l.id} l={l} enc={enc} salvar={salvar} entrega={entrega} narrativa={narrativa} selecaoApenas={selecaoApenas} marcado={sel.marcado(l.id)} onAlternar={sel.ativa && disponiveis.includes(l) ? () => sel.alternar(l.id) : undefined} onDistribuir={() => setDistribuindo([l.id])} onEditar={configuracao?.itens.some(i => i.id === l.lootId) ? () => setEditando(l.lootId) : undefined} rapida={(() => { const it = configuracao?.itens.find(i => i.id === l.lootId); return it && !it.moeda && configuracao?.permiteCD ? { quantidade: it.quantidade, cd: it.cd, mudar: p => configuracao.editar(configuracao.itens.map(i => { if (i.id !== it.id) return i; const { cd: _c, ...resto } = i; void _c; const cd = p.cd === undefined ? i.cd : p.cd ?? undefined; return { ...resto, ...(p.quantidade ? { quantidade: p.quantidade } : {}), ...(cd ? { cd } : {}) }; })) } : undefined; })()}/>)}</ul>
     </section>)}
     {configuracao && <LootEditor permiteCD={configuracao.permiteCD} rotulo={configuracao.rotulo} itens={configuracao.itens} onChange={configuracao.editar} modo="adicionar"/>}
     {configuracao && alvo && <Modal titulo={`Editar ${alvo.nome}`} onFechar={() => setEditando(undefined)} largura={520}>
@@ -141,11 +149,11 @@ export function LootDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta, o
 
 /** O tesouro de uma instância (obtenção, resultados, distribuição): a aba Tesouro da ficha e a janela acima usam este mesmo conteúdo. */
 export function TesouroDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta }: { enc: Encontro; criaturaId: string; nome: string; npcId?: string; salvar: (e: Encontro) => void; coleta?: Coleta }) {
-  const [entrada, total] = useState(""), [narrativa, setNarrativa] = useState(false), [corrigindo, corrigir] = useState(false);
+  const [entrada, total] = useState(""), [narrativa, setNarrativa] = useState(false), [corrigindo, corrigir] = useState(false),[editandoTesouro,setEditandoTesouro]=useState(false);
   const criatura = enc.atual?.criaturas.find(c => c.id === criaturaId);
   const doCorpo = (l: LinhaLoot) => l.origem.tipo === "criatura" && l.origem.criaturaId === criaturaId;
   // o que a criatura carrega pode ser definido ou ajustado em pleno combate; o encontro normaliza as linhas de loot depois de gravar
-  const participante = enc.participantes.find(x => x.id === criatura?.participanteId);
+  const participante = enc.participantes.find(x => x.id === (criatura?.participanteId??criaturaId.split('#')[0]));
   const n = criaturaId.slice(criaturaId.lastIndexOf("#") + 1), proprio = participante?.individuais?.[n]?.loot;
   const atuais = proprio ?? participante?.loot ?? [];
   const regra = (participante ? configurarCriatura(participante, Number(n)).obtencao : undefined) ?? OBTENCAO_PADRAO;
@@ -162,7 +170,9 @@ export function TesouroDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta
     if (x.quantidade > 1) return { ...x, individuais: { ...x.individuais, [n]: { ...x.individuais?.[n], loot } } };
     const { loot: _l, ...resto } = x; void _l; return loot.length ? { ...resto, loot } : resto;
   }) });
+  if(!criatura&&participante)return <TesouroPreparado participante={participante} itens={atuais} nome={nome} gravar={editar}/>;
   return <div className="tesouro-criatura">
+    {!npcId&&participante&&<><button type="button" className="btn-secondary" onClick={()=>setEditandoTesouro(true)}>Editar tesouro</button>{editandoTesouro&&<Modal titulo={`Editar tesouro de ${nome}`} onFechar={()=>setEditandoTesouro(false)} largura={720}><LootEditor permiteCD itens={atuais} onChange={editar} rotulo={nome}/></Modal>}</>}
     {npcId && coleta && <section aria-label={`Inventário de ${nome}`}><h5>Inventário de {nome}</h5><InventarioNpc noteId={npcId} nome={nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>}
     <div className="loot-obtencao">
       {criatura && <strong>{criatura.situacao === "derrotada" ? "Derrotada" : "Viva"}</strong>}
@@ -182,4 +192,13 @@ export function TesouroDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta
     <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} filtro={doCorpo} semTitulo selecaoApenas narrativa={narrativa} distribuirOrigem={nome}
       configuracao={!npcId && participante ? { itens: atuais, rotulo: `loot de ${nome}`, editar, permiteCD: true } : undefined}/>
   </div>;
+}
+
+/** O inventário compartilhado também consulta o tesouro ainda preparado; não inicia nem modifica o encontro por abrir a ficha. */
+function TesouroPreparado({participante,itens,nome,gravar}:{participante:Encontro['participantes'][number];itens:ItemLoot[];nome:string;gravar:(loot:ItemLoot[])=>void}){
+ const [editando,setEditando]=useState(false);
+ return <div className="ficha-pilha"><button type="button" className="btn-secondary" onClick={()=>setEditando(true)}>Editar tesouro</button><p className="muted">Consulta antes do encontro. Itens sem CD usam obtenção direta; testes existentes são preservados.</p>
+  <ConteudoDoArmazenamento emJanela d={depositoDoPreparado({id:participante.id,nome,itens})} preparado={{salvar:(items,coins)=>gravar(lootDoDeposito(itens,items,coins))}}/>
+  {editando&&<Modal titulo={`Editar tesouro de ${nome}`} onFechar={()=>setEditando(false)} largura={720}><LootEditor permiteCD itens={itens} onChange={gravar} rotulo={nome}/></Modal>}
+ </div>;
 }

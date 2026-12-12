@@ -45,8 +45,8 @@ export function CartaHost({ children, onOpenContent, renderizar }: {
   const fechar = useCallback(() => setHistorico({ pilha: [], pos: 0 }), []);
   const abrir = useCallback((s: TabSpec) => {
     origem.current = document.activeElement as HTMLElement | null;
-    setHistorico({ pilha: [s], pos: 0 });
-  }, []);
+    onOpenContent(s);
+  }, [onOpenContent]);
   /** Dentro da carta: outra consulta empilha; o resto fecha a carta e navega na aba. Voltar ao índice só fecha. */
   const navegar = useCallback((s: TabSpec) => {
     if (ehConsulta(s)) { setHistorico(h => ({ pilha: [...h.pilha.slice(0, h.pos + 1), s], pos: h.pos + 1 })); return; }

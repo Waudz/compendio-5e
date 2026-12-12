@@ -1,7 +1,8 @@
+import {useCampaigns} from './CampaignsContext';
 import { createContext, useContext, type ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { createConfigCampanhaApi, type ConfigCampanhaApi } from "./configCampanha";
-import { lerMoedasAtivas, type ChaveMoeda } from "./moedas/moedas";
+import { lerMoedasAtivas, MOEDAS, type ChaveMoeda } from "./moedas/moedas";
 import { useAuth } from "./AuthContext";
 import { createCapaApi, type CapaApi } from "./capa";
 import { createFichasApi, type FichasApi } from "./fichas";
@@ -53,3 +54,6 @@ export function RegistrosProvider({ children, api, capa, fichas, config }: { chi
   const valorConfig = config !== undefined ? config : api !== undefined ? null : realConfig;
   return <Ctx.Provider value={api === undefined ? real : api}><CapaCtx.Provider value={capa === undefined ? realCapa : capa}><FichasCtx.Provider value={valorFichas}><ConfigCtx.Provider value={valorConfig}>{children}</ConfigCtx.Provider></FichasCtx.Provider></CapaCtx.Provider></Ctx.Provider>;
 }
+
+/** Seletores e operações monetárias usam esta projeção da configuração central; referências antigas permanecem guardadas. */
+export function useDenominacoesDaCampanha(){const c=useMoedasDaCampanha(useCampaigns().active?.campaign.id);return {...c,ativas:c.pronto?c.ativas:[],lista:c.pronto?MOEDAS.filter(m=>c.ativas.includes(m.chave)):[]};}

@@ -1,6 +1,6 @@
 /** Configurações de criação, nunca aplicadas a comércios existentes. IDs referenciam o catálogo canônico. */
 import { srdItem } from '../catalogue/srd-2014-items';
-import type { Preco } from './Comercio';
+import type { Deposito, Preco } from './Comercio';
 import type { ItemDeNpc } from './InventarioNpc';
 
 export type Servico = { id: string; catalogId?: string; name: string; category: string; description?: string; price: Preco; unit: string; image?: string };
@@ -43,4 +43,10 @@ export function prepararModelo(id:string, mercadorias:boolean, servicos:boolean,
  }
  const catalogo=catalogoDeServicos();
  return {items,prices,unlimited,services:servicos?m.servicos.map(id=>{const s=catalogo.find(s=>s.id===id);if(!s)throw Error(`Serviço indisponível: ${id}`);return {...s,price:{...s.price},catalogId:id,id:crypto.randomUUID()};}):[]};
+}
+/** Importação explícita e aditiva: nunca troca preços, identidades ou estado dos exemplares existentes. */
+export function mesclarModelo(d:Deposito,modelo:ReturnType<typeof prepararModelo>){
+ const novos=modelo.items.filter(i=>!d.items.some(a=>a.itemId===i.itemId));
+ const servicos=modelo.services.filter(s=>!(d.services??[]).some(a=>(a.catalogId&&a.catalogId===s.catalogId)||a.name.trim().toLocaleLowerCase('pt-BR')===s.name.trim().toLocaleLowerCase('pt-BR')));
+ return {items:[...d.items,...novos],prices:{...Object.fromEntries(novos.filter(i=>modelo.prices[i.id]).map(i=>[i.id,modelo.prices[i.id]])),...d.prices},services:[...(d.services??[]),...servicos],unlimited:[...(d.unlimited??[]),...modelo.unlimited.filter(id=>novos.some(i=>i.id===id))]};
 }

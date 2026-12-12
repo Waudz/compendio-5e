@@ -8,7 +8,7 @@ export const MAX_GROUPS = 2;
 export const MIN_GROUP_WIDTH = 220;
 
 // Um único lugar define os tipos de aba: para criar um novo (ex.: cena, encontro) basta acrescentar uma linha aqui e o painel correspondente.
-const kindLabel = { categoria: "Categoria", nova: "Nova aba", registro:"Registro", identidade:"Personagem", monstro:"Criatura", criatura:"Criatura", regra:"Regra", secao: "", conta: "Perfil", campanha: "Campanha", ficha: "Ficha", npc: "NPC", documento: "Documento", item: "Item", magia: "Magia", criador: "Personagem" } as const;
+const kindLabel = { recipiente:"Recipiente", comercio:"Comércio", categoria: "Categoria", nova: "Nova aba", registro:"Registro", identidade:"Personagem", monstro:"Criatura", criatura:"Criatura", regra:"Regra", secao: "", conta: "Perfil", campanha: "Campanha", ficha: "Ficha", npc: "NPC", documento: "Documento", item: "Item", magia: "Magia", criador: "Personagem" } as const;
 export type Kind = keyof typeof kindLabel;
 export type TabSpec = { kind: Kind; ref: string; title?: string; pinned?: boolean; instance?: number };
 export type Page = "meus-personagens" | "campanhas" | "planejamento" | "diario" | "personagens" | "iniciativa" | "encontros" | "enciclopedia" | "compendio" | "documentos" | "regras" | "pesquisa";
@@ -48,7 +48,7 @@ export const parseTabId = (id: unknown): { kind: Kind; ref: string } | null => {
   const instance = match ? Number(match[2]) : undefined;
   if(instance!==undefined&&(!Number.isSafeInteger(instance)||instance<2))return null;
   const ref = match ? match[1] : rawRef;
-  if (i < 1 || !kinds.includes(kind) || !(kind === "regra" ? /^[\w-]{1,320}$/ : kind === "criatura" ? /^[\w-]{1,160}$/ : /^[\w-]{1,64}$/).test(ref)) return null;
+  if (i < 1 || !kinds.includes(kind) || !(kind === "regra" ? /^[\w-]{1,320}$/ : ["criatura","recipiente"].includes(kind) ? /^[\w-]{1,160}$/ : /^[\w-]{1,64}$/).test(ref)) return null;
   if (kind === "secao" && !knownSections.some(s => s.page === ref)) return null;
   return { kind, ref, ...(instance && Number.isSafeInteger(instance) ? { instance } : {}) };
 };

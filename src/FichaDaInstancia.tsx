@@ -1,3 +1,4 @@
+import {RetratoDeCriatura} from './RetratoCombate';
 import { Carregando, FalhaDeConsulta } from "./ui/Carregando";
 // Ficha completa de uma criatura em jogo: o MESMO componente do Bestiário, com os dados reais da instância (PV, iniciativa, condições,
 // CA e PV máximos ajustados) e, como abas da própria ficha, o Tesouro e as Notas. Não há janela intermediária.
@@ -21,7 +22,7 @@ import { comHabilidadesDaInstancia } from "./HabilidadesDaCriatura";
 import { Modal } from "./ui/Modal";
 import { NotasDoMestre as NotasDaCriatura } from "./ui/NotasDoMestre";
 
-export type Instancia = { pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; tesouro?: string[]; situacao?: string; exaustao?: number; modificadores?: ModTemporario[]; /** Ações e características próprias desta criatura (substituem as do Bestiário só aqui). */ habilidades?: HabilidadesDaInstancia };
+export type Instancia = { retrato?:string|null; pv?: number; pvMax?: number; temp?: number; ca?: number; notas?: string; iniciativa?: number; condicoes?: string[]; tesouro?: string[]; situacao?: string; exaustao?: number; modificadores?: ModTemporario[]; /** Ações e características próprias desta criatura (substituem as do Bestiário só aqui). */ habilidades?: HabilidadesDaInstancia };
 
 
 export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEditar, onNotas, tesouro, abrirNoTesouro, rodape, onAgir, aba, emPagina }: {
@@ -32,6 +33,7 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
   /** Conteúdo da aba Tesouro (o mesmo do tesouro da criatura). */ tesouro?: ReactNode; /** Abre direto na aba Tesouro (a ação usada foi o tesouro); nas demais, abre na Ficha. */ abrirNoTesouro?: boolean;
 }) {
   const definicoes = useDefinicoes(), { active } = useCampaigns(), previa = useModoJogador().ativa, abas = useAbrirEmAba(), { items } = useConhecimento();
+  useEffect(()=>{if(!emPagina&&abas.disponivel){abas.navegar(aba??monstroSpec(monstroId,nome));onFechar();}},[emPagina,abas.disponivel,aba?.ref,monstroId]);
   const mestre = active?.role === "mestre" && !previa;
   const registro = items.find(x => x.category === "monster" && x.definitionId === monstroId && x.registered !== false);
   const abrir = (como: (s: ReturnType<typeof monstroSpec>) => void) => { como(monstroSpec(monstroId)); onFechar(); };
@@ -57,13 +59,14 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
   const extras: AbaExtra[] = [...(tesouro ? [{ id: "tesouro", rotulo: "Tesouro", conteudo: <div className="ficha-pilha">{tesouro}</div> }] : []),
     ...(instancia.notas || onNotas ? [{ id: "notas", rotulo: "Notas", conteudo: <div className="ficha-pilha"><NotasDaCriatura texto={instancia.notas ?? ""} onSalvar={onNotas}/></div> }] : [])];
   const ficha = monstro ? <AbasExtrasContext.Provider value={extras}><AcoesDoRegistroContext.Provider value={{ menu, rotulo: "Mais ações da criatura", semRetrato: true }}>
-      <FichaMonstro monstro={monstro} nome={nome} personalizado memoria={`instancia:${monstroId}:${abrirNoTesouro ? "t" : "f"}`} abaInicial={abrirNoTesouro && tesouro ? "tesouro" : undefined}
+      <FichaMonstro retrato={instancia.retrato?<RetratoDeCriatura id={monstroId} src={instancia.retrato} tamanho={144}/>:undefined} monstro={monstro} nome={nome} personalizado memoria={`instancia:${monstroId}:${abrirNoTesouro ? "t" : "f"}`} abaInicial={abrirNoTesouro && tesouro ? "tesouro" : undefined}
         instancia={{ pv: instancia.pv ?? max, temp: instancia.temp, iniciativa: instancia.iniciativa, condicoes: instancia.condicoes, situacao: instancia.situacao, exaustao: instancia.exaustao, modificadores: instancia.modificadores }}
         onAgir={onAgir}
         onEditarFicha={onEditar ? () => onEditar() : undefined}
         terceira={mestre ? { id: "identidade", rotulo: "Identidade", conteudo: <AbaBestiario definitionId={monstroId} registro={registro} onOpenContent={s => abrir(() => abas.navegar(s))}/> } : undefined}/>
     </AcoesDoRegistroContext.Provider></AbasExtrasContext.Provider> : !dados ? <Carregando texto="Carregando ficha…"/> : <FalhaDeConsulta texto={dados.erro ?? "Criatura-base não encontrada."} onTentar={dados.erro ? () => { setDados(undefined); setTentativa(n => n + 1); } : undefined}/>;
   if (emPagina) return <div className="sistema-dnd">{ficha}</div>;
+  if(!emPagina&&abas.disponivel)return null;
   return <Modal titulo={nome} rotulo={`Ficha de ${nome}`} onFechar={onFechar} largura={1040} sistema="sistema-dnd" acoes={rodape} alturaFixa>
     {ficha}
   </Modal>;

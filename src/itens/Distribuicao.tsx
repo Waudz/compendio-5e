@@ -1,3 +1,4 @@
+import {useDenominacoesDaCampanha} from '../RegistrosContext';
 /** "Distribuir tesouro": a mesma janela para o loot dos encontros e da Iniciativa. Itens e moedas escolhidos na lista de origem seguem juntos
  *  para vários destinatários, numa única confirmação e numa única operação do servidor (0041). Cada item pode ter destinatário próprio; uma
  *  linha pode ser dividida entre personagens sem passar do que resta; as moedas se dividem sem criar nem destruir nenhuma. */
@@ -34,7 +35,9 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   encontroId: string; linhas: LinhaLoot[]; nomeDe: (l: LinhaLoot) => string; origemDe?: (l: LinhaLoot) => string; subtitulo: string; coleta: ColetaDoEncontro; onFechar: () => void; onConcluido: () => void;
 }) {
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, { personagens, todos, carregando } = useAlvosDeLoot();
-  const [originais] = useState(() => linhas);
+  const {ativas}=useDenominacoesDaCampanha();
+  const [baseOriginais] = useState(() => linhas);
+  const originais=baseOriginais.filter(l=>!l.moeda||ativas.includes(l.moeda));
   const atuais = new Map(linhas.map(l => [l.id, l]));
   const mudou = originais.some(l => {
     const atual = atuais.get(l.id);

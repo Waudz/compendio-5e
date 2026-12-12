@@ -9,9 +9,9 @@
 export type Moeda = "cp" | "sp" | "ep" | "gp" | "pp";
 export const ROTULO_MOEDA: Record<Moeda, string> = { cp: "peças de cobre", sp: "peças de prata", ep: "peças de electro", gp: "peças de ouro", pp: "peças de platina" };
 const MOEDAS: readonly string[] = ["cp", "sp", "ep", "gp", "pp"];
-/** O servidor distribui só cobre, prata e ouro (0043/0047): as linhas de distribuição convertem electro (5 PP) e platina (10 PO) sem perda. */
-const MOEDAS_DA_LINHA: readonly string[] = ["cp", "sp", "gp"];
-const paraLinha = (i: ItemLoot): Pick<ItemLoot, "moeda" | "quantidade"> => (i.moeda === "ep" ? { moeda: "sp", quantidade: i.quantidade * 5 } : i.moeda === "pp" ? { moeda: "gp", quantidade: i.quantidade * 10 } : { moeda: i.moeda, quantidade: i.quantidade });
+/** A denominação original é preservada; a campanha decide quais moedas podem ser movimentadas. */
+const MOEDAS_DA_LINHA = MOEDAS;
+const paraLinha = (i: ItemLoot): Pick<ItemLoot, "moeda" | "quantidade"> => ({moeda:i.moeda,quantidade:i.quantidade});
 
 /** Item (ou moeda) configurado no encontro. `id` é estável dentro do encontro. */
 export type ItemLoot = { id: string; cd?: number; /** Aparência escolhida do exemplar. */ imageId?: string; itemId?: string; /** Base mundana de item genérico, definida na preparação (ou depois, na entrega). */ baseItemId?: string; moeda?: Moeda; nome: string; quantidade: number; descricao?: string; /** Nome próprio dado a este exemplar. */ apelido?: string; /** Descoberta física: exemplar único, sempre 1. */ descobertaId?: string };

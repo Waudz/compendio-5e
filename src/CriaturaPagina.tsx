@@ -51,5 +51,5 @@ export function CriaturaPagina({ id }: { id: string; onOpenContent?: (s: TabSpec
   const aba = criaturaEmJogoSpec("encontro" in onde ? onde : { combatente: onde.combatente }, nome);
   return <div className="content"><FichaDaInstancia emPagina monstroId={monstroId} nome={nome} instancia={instancia} aba={aba} onFechar={() => undefined}
     onAgir={temPv ? agir : undefined} onNotas={notas}
-    tesouro={enc && criaturaId && atual ? <TesouroDaCriatura enc={enc} criaturaId={criaturaId} nome={nome} coleta={encontros.coleta} salvar={n => encontros.aplicar(l => l.map(x => (x.id === n.id ? normalizarLoot(n, x) : x)))}/> : undefined}/></div>;
+    tesouro={enc && criaturaId ? <TesouroDaCriatura enc={enc} criaturaId={criaturaId} nome={nome} coleta={encontros.coleta} salvar={n => encontros.aplicar(l => l.map(x => (x.id === n.id ? normalizarLoot(n, x) : x)))}/> : undefined}/></div>;
 }

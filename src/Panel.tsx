@@ -1,3 +1,5 @@
+import {ArmazenamentoPagina,RecipientePreparadoPagina} from './npc/ArmazenamentoPagina';
+import {ComercioPorOfertaPagina} from './npc/ComerciosPorOferta';
 import { useContext } from "react";
 import { SoOConteudo } from "./ui/pedidoDeRegistro";
 import { RegistroNoExplorador } from "./compendio/RegistroNoExplorador";
@@ -36,6 +38,8 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
   if (ativa && !['registro','identidade','categoria','regra','item','magia','monstro','campanha','documento'].includes(kind) && !(kind === 'secao' && ['compendio','personagens','campanhas','regras','pesquisa','diario'].includes(id)))
     return <div className="content"><h1>Visão de jogador</h1><p>Esta área é pessoal ou administrativa. Volte ao modo mestre para acessá-la.</p></div>;
   if (ativa && kind === 'secao' && id === 'personagens') return <ListaCampanha category="personagens" onBack={()=>{}} onOpenContent={onOpenContent}/>;
+  if(kind==='recipiente')return id.includes('__')?<RecipientePreparadoPagina id={id}/>:<ArmazenamentoPagina id={id}/>;
+  if(kind==='comercio')return <ComercioPorOfertaPagina id={id}/>;
   if (kind === "categoria") return <CategoriaCompendio id={id} onOpenContent={onOpenContent}/>;
   if (kind === "nova") return <NovaAba onOpen={onOpenContent}/>;
   if (kind === "registro" || kind === "identidade") {

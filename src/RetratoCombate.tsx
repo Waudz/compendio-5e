@@ -1,3 +1,5 @@
+import {useConhecimento} from './compendio/conhecimento';
+import {ImagemConhecida} from './compendio/RegistrosCampanha';
 // Retrato padronizado do combate e dos encontros: quadrado, cantos levemente arredondados, imagem existente (ficha/catálogo) ou placeholder único.
 import { Skull, Swords, UserRound, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -80,8 +82,9 @@ export function useRetratosPersonagens(campaignId: string | null): ReadonlyMap<s
 }
 
 /** Consulta o mesmo tipo de criatura usado pela ficha, inclusive definições da campanha e IDs antigos. */
-export function RetratoDeCriatura({ id, src, tamanho, tipoCriatura }: { id?: string; src?: string | null; tamanho?: number; tipoCriatura?: string }) {
+export function RetratoDeCriatura({ id, src, tamanho, tipoCriatura, ampliar }: { ampliar?:string;id?: string; src?: string | null; tamanho?: number; tipoCriatura?: string }) {
   const versao = useVersaoCatalogo();
+  const registro=useConhecimento().items.find(e=>e.category==='monster'&&e.systemId==='dnd5e-2014'&&(e.definitionId===id||e.imageDefinitionId===id));
   const [resolvido, setResolvido] = useState<{ id: string; versao: number; tipo: string }>();
   useEffect(() => {
     if (!id || tipoCriatura) return;
@@ -92,6 +95,7 @@ export function RetratoDeCriatura({ id, src, tamanho, tipoCriatura }: { id?: str
     return () => { ativo = false; };
   }, [id, tipoCriatura, versao]);
   const tipo = tipoCriatura ?? (resolvido?.id === id && resolvido?.versao === versao ? resolvido.tipo : undefined);
-  return <RetratoQuadrado tipo="monstro" src={src ?? (id ? imagemDoMonstro(id) : undefined)} tamanho={tamanho}
+  if(!src&&registro?.imagePath)return <ImagemConhecida path={registro.imagePath} framing={registro.framing} tamanho={tamanho??44} ampliar={ampliar}/>;
+  return <RetratoQuadrado ampliar={ampliar} tipo="monstro" src={src ?? (id ? imagemDoMonstro(id) : undefined)} tamanho={tamanho}
     icone={tipo ? iconeDeCriatura(rotuloTipoCriatura(tipo)) : Swords}/>;
 }

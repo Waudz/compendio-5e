@@ -79,4 +79,6 @@
 
 > 26/11/2026: o responsável informou que a **0015 foi aplicada em produção** e o PR #159 foi publicado. Não reaplicar a 0015. Esta rodada não consultou nem modificou produção. A **0016 permanece proposta**.
 
-| `0063` | Serviços por recipiente comercial, cobrança atômica e idempotente, modelos de criação e estoque ilimitado real. **PROPOSTA, NÃO APLICADA**; requer 0062. Não reaplicar 0061/0062. Rollback não destrutivo em `rollback/0063_servicos_estoque_ilimitado_down.sql`. Aplicação em produção pelo responsável após testes. |
+| `0063` | Serviços por recipiente comercial, cobrança atômica e idempotente, modelos de criação e estoque ilimitado real. **aplicada em produção pelo ChatGPT, versão 20261212112453**; não reaplicar; requer 0062. Não reaplicar 0061/0062. Rollback não destrutivo em `rollback/0063_servicos_estoque_ilimitado_down.sql`. Aplicação em produção pelo responsável após testes. |
+
+| `0064` | Compatibilidade dos comércios antigos, importação aditiva, exclusão confirmada e proteção central das denominações monetárias (sem conversão de saldos antigos). **PROPOSTA, NÃO APLICADA**. Requer 0063; rollback não destrutivo em `rollback/0064_fluxo_comercial_recipientes_down.sql`. Testes PGlite em `fluxo-comercial-0064.test.ts`; aplicação pelo ChatGPT após revisão. |
