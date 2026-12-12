@@ -1,4 +1,4 @@
--- 0061: as cargas e os usos restantes (gasto) acompanham o exemplar em qualquer transferência. PROPOSTA, NÃO APLICADA. Requer a 0060.
+-- 0061: as cargas e os usos restantes (gasto) acompanham o exemplar em qualquer transferência. Aplicada em produção em 12/12/2026, versão 20261212051515; não reaplicar. Requer a 0060.
 -- Hoje o gasto fica em `draft.spentResources["carga:<id>"]` da ficha de origem e nenhuma transferência o move: o item chega cheio e o gasto fica órfão.
 -- Aqui o gasto passa a ser a chave `gasto` do exemplar em NPCs e recipientes, e a ficha o converte de e para `spentResources` ao ler (`guardador`) e
 -- gravar (`guardar`): confiscar e devolver não restaura cargas; o gasto órfão da origem é removido (`guardar` refaz todas as chaves `carga:`

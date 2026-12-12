@@ -1,4 +1,4 @@
--- 0062: imagem própria do recipiente persistente. PROPOSTA, NÃO APLICADA. Requer a 0033.
+-- 0062: imagem própria do recipiente persistente. Aplicada em produção em 12/12/2026, versão 20261212051519; não reaplicar. Requer a 0033.
 -- Hoje o cartão do recipiente mostra o retrato do NPC vinculado. Aqui cada armazenamento ganha a sua imagem (coluna `image`, mesmo formato das
 -- galerias: data URL webp/png/jpeg de até 400 mil caracteres), independente do NPC ou do local; sem imagem o app mostra o ícone de baú.
 -- `codex_storage_image` só o mestre chama e não mexe na versão do conteúdo (editar a imagem não conflita com quem edita os itens).
