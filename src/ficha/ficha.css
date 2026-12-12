@@ -431,3 +431,6 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
    A largura de leitura continua limitada. */
 .sistema-dnd.content.ficha.auth.wide, .content.ficha.auth.wide.sistema-dnd.ficha-jogo { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
 .ficha.ficha-jogo .ficha-cabecalho { background: transparent; }
+/* Locais: o rolador é o próprio .content com padding; o sticky mede a partir da área de conteúdo, então o recuo de cima vira um espaçador que rola junto (sem faixa acima das abas). */
+.content.local-conteudo, .content:not(.ficha-jogo):has(.carta .ficha-subnav), .content:not(.ficha-jogo):has(.ficha-recipiente .ficha-subnav) { padding-top: 0; }
+.content.local-conteudo::before, .content:not(.ficha-jogo):has(.carta .ficha-subnav)::before, .content:not(.ficha-jogo):has(.ficha-recipiente .ficha-subnav)::before { content: ""; display: block; height: var(--recuo); }

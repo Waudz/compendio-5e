@@ -862,3 +862,4 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - Barra de filtros: filtro de marcar não repete o rótulo no painel; no celular o botão de seleção divide a linha com a pesquisa. Documentos relacionados usam as mesmas linhas dos demais vínculos. Título "Fixados" alinhado às linhas da árvore.
 - Notificações: a renúncia só abre a janela de decisão se o personagem ainda aguarda o mestre (`situacaoDe`); caso contrário abre a página do personagem. Ofertas já resolvidas também abrem a página, nunca uma janela de gestão.
 - 0057 e 0058 registradas como aplicadas.
+- Abas fixas em Locais e cartas/recipientes (rolador `.content` com padding): o recuo de cima virou um espaçador que rola junto, sem faixa acima das abas. Rolagem horizontal dos exploradores: não reproduzida na demonstração (1024, 820 e 375 px, todas as categorias); sem alteração. Deploy do `a501502` concluído com sucesso.
