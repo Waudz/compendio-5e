@@ -244,6 +244,8 @@ function Cartao({ enc, p: pBruto, marcada, selecionando, onMarcar, salvar, abrir
     { rotulo: "Remover criatura", icone: Trash2, perigo: true, separa: true, acao: () => pedirRemocao({ titulo: "Remover criatura", texto: `Remover ${p.nome} de ${enc.nome}?`, acao: "Remover", perigo: true, fazer: () => salvar(removerParticipante(enc, p.id)) }) },
   ];
   const agora = instancias.length === 1 ? instancias[0] : undefined;
+  /** Dados desta criatura para a ficha: o estado em jogo (se houver) mais as habilidades próprias do participante. Usada na identidade e na consulta. */
+  const daCriatura = { ...(agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }), habilidades: p.habilidades };
   const [tesouro, abrirTesouro] = useState<string>(), [consulta, setConsulta] = useState<false | "ficha" | "tesouro">(false);
   const papel = useCampaigns().active?.role, consultavel = p.ref?.tipo === "monstro" && papel !== "jogador";
   const linhas = (enc.atual?.loot ?? []).filter(l => l.origem.tipo === "criatura" && instancias.some(c => l.origem.tipo === "criatura" && c.id === l.origem.criaturaId));
@@ -254,7 +256,7 @@ function Cartao({ enc, p: pBruto, marcada, selecionando, onMarcar, salvar, abrir
   return <><li className={"enc-criatura clicavel" + (marcada ? " marcada" : "")} aria-label={p.nome} onClickCapture={alternarPeloCartao(selecionando ? onMarcar : undefined)} onClick={noCorpo(consultavel ? () => setConsulta("ficha") : editar)} data-situacao={derrotada ? "derrotada" : undefined}>
     {agora && <MarcaDeOrigem chave={`c:${agora.id}`} nome={agora.nome}/>}
     {selecionando && <MarcaDeSelecao marcado={marcada} onAlternar={onMarcar} rotulo={`Selecionar ${p.nome}`}/>}
-    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={{ ...(agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }), habilidades: p.habilidades }} aoConsultar={consultavel ? () => setConsulta("ficha") : undefined} className="enc-criatura-info"
+    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={daCriatura} aoConsultar={consultavel ? () => setConsulta("ficha") : undefined} className="enc-criatura-info"
       detalhes={<>{p.quantidade > 1 ? ` · ×${p.quantidade}` : ""}{noCombate ? (p.quantidade > 1 ? " · no combate" : "No combate") : ""}</>}/>
     {solo && vida && <span className="enc-pv"><BarraDeVida atual={vida.atual} maximo={vida.max} temporarios={vida.temp}/></span>}
     <Valores ca={agora?.ca ?? p.ca} />
@@ -280,7 +282,7 @@ function Cartao({ enc, p: pBruto, marcada, selecionando, onMarcar, salvar, abrir
         salvar={salvar} coleta={coleta} onFechar={() => abrirTesouro(undefined)}/>}
     </div>}
   </li>{confirmarRemocao}
-  {consulta && p.ref && <FichaDaInstancia monstroId={p.ref.id} nome={agora?.nome ?? p.nome} instancia={agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }} onFechar={() => setConsulta(false)} aba={abaDaCriatura}
+  {consulta && p.ref && <FichaDaInstancia monstroId={p.ref.id} nome={agora?.nome ?? p.nome} instancia={daCriatura} onFechar={() => setConsulta(false)} aba={abaDaCriatura}
     onAgir={onAgir && instancias.length <= 1 && p.quantidade === 1 && (agora ? agora.pvMax : p.pv) ? a => onAgir(agora?.id ?? `${p.id}#1`, a) : undefined}
     onEditar={() => { setConsulta(false); editar(); }} abrirNoTesouro={consulta === "tesouro"}
     onNotas={texto => salvar({ ...enc, participantes: enc.participantes.map(x => (x.id === p.id ? { ...x, notas: texto || undefined } : x)), ...(enc.atual ? { atual: { ...enc.atual, criaturas: enc.atual.criaturas.map(c => (c.participanteId === p.id && (instancias.length <= 1 || c.id === agora?.id) ? { ...c, notas: texto || undefined } : c)) } } : {}) })}

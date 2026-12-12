@@ -40,3 +40,23 @@ describe("habilidades próprias da criatura de encontro", () => {
     expect(lerEncontros(JSON.stringify(bruto))[0].participantes[0].habilidades).toBeUndefined();
   });
 });
+
+import { comHabilidadesDaInstancia } from "./HabilidadesDaCriatura";
+import { lerAtaque } from "./dnd/rolagens";
+describe("habilidades efetivas (consulta, encontro e Iniciativa usam a mesma resolução)", () => {
+  const lanca = acao("Lança", "Ataque Corpo a Corpo com Arma: +3 para atingir, alcance 1,5 m ou distância 6/18 m, um alvo. Acerto: 4 (1d6 + 1) de dano perfurante.");
+  const guarda = { tracos: [], acoes: [lanca] };
+  const adaga = acao("Adaga", "Ataque Corpo a Corpo com Arma: +3 para atingir, alcance 1,5 m, um alvo. Acerto: 3 (1d4 + 1) de dano perfurante.");
+  it("Guarda com a Lança trocada pela Adaga: a Lança some da instância e continua no Bestiário e nas outras", () => {
+    const propria = { tracos: [], acoes: [adaga] };
+    const efetiva = comHabilidadesDaInstancia(guarda, propria);
+    expect(efetiva.acoes.map(a => a.n)).toEqual(["Adaga"]);
+    expect(comHabilidadesDaInstancia(guarda, undefined).acoes.map(a => a.n)).toEqual(["Lança"]);   // criatura sem personalização
+    expect(guarda.acoes.map(a => a.n)).toEqual(["Lança"]);   // o original não é tocado
+    expect(lerAtaque(efetiva.acoes[0].t)).toMatchObject({ bonus: 3 });
+  });
+  it("excluir todas as habilidades vale (lista vazia); só restaurar explicitamente (nulo) volta às originais", () => {
+    expect(comHabilidadesDaInstancia(guarda, { tracos: [], acoes: [] }).acoes).toEqual([]);
+    expect(comHabilidadesDaInstancia(guarda, null).acoes).toHaveLength(1);
+  });
+});

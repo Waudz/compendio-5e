@@ -6,6 +6,10 @@ import { EditorDeHabilidades } from "./compendio/EditorDeHabilidades";
 import { carregarDefinicao, useDefinicoes } from "./compendio/definicoes";
 import type { Monstro } from "./catalogue/sistemas/dnd5e-2014/esquemas";
 
+/** A ÚNICA resolução das ações e características de uma criatura em jogo: as da instância, quando existem (mesmo vazias), senão as do Bestiário.
+ *  Consulta, página da criatura, Iniciativa e encontro passam por aqui (via `FichaDaInstancia`); nenhuma tela mescla por conta própria. */
+export const comHabilidadesDaInstancia = <T extends Pick<Monstro, "tracos" | "acoes">>(base: T, h?: HabilidadesDaInstancia | null): T => (h ? { ...base, tracos: h.tracos, acoes: h.acoes } : base);
+
 /** Igual ao que já vem do Bestiário: não precisa guardar nada na criatura. */
 export const igualAoOriginal = (h: HabilidadesDaInstancia, base: Pick<Monstro, "tracos" | "acoes">) => JSON.stringify(h) === JSON.stringify({ tracos: base.tracos, acoes: base.acoes });
 
@@ -19,7 +23,7 @@ export function SecaoDeHabilidades({ monstroId, valor, onChange }: { monstroId: 
     return () => { vivo = false; };
   }, [monstroId, definicoes.carregando, definicoes.lista]);
   return <section className="loot-config-secao" aria-label="Ações e habilidades"><h4>Ações e habilidades</h4>
-    <p className="muted">{valor ? "Personalizadas só para esta criatura. O Bestiário e as outras criaturas do encontro não mudam; alterar um ataque não adiciona item ao tesouro." : "Usa as ações e habilidades originais do Bestiário."}</p>
+    {!valor && <p className="muted">Usa as ações e habilidades do Bestiário.</p>}
     {falhou && <p role="alert" className="muted">Não foi possível carregar a criatura-base.</p>}
     {!valor && <button type="button" className="btn-secondary" disabled={!base} onClick={() => base && onChange({ tracos: structuredClone(base.tracos), acoes: structuredClone(base.acoes) })}>Personalizar ações e habilidades</button>}
     {valor && base && <>

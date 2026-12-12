@@ -30,7 +30,23 @@ export function textoDoAtaque(c: CamposDeAtaque): string {
   const rotulo = c.tipo === 'distancia' ? 'distância' : 'alcance';
   const alcance = c.alcance.trim() ? `, ${rotulo ? `${rotulo} ` : ''}${c.alcance.trim()}` : '';
   const dano = c.dano.trim() ? ` Acerto: ${parcela(c.dano, c.tipoDeDano)}.` : '';
-  return `${abertura}: ${sinal(c.bonus)} para atingir${alcance}, um alvo.${dano}${c.descricao?.trim() ? ` ${c.descricao.trim()}` : ''}`;
+  const extra = c.descricao?.trim() ?? '';
+  // um complemento que continua a frase do dano (", ou 5 (1d8) …", ", mais 7 …") se cola ao dano; o resto vira outra frase
+  if (extra.startsWith(',') && dano.endsWith('.')) return `${abertura}: ${sinal(c.bonus)} para atingir${alcance}, um alvo.${dano.slice(0, -1)}${extra}`;
+  return `${abertura}: ${sinal(c.bonus)} para atingir${alcance}, um alvo.${dano}${extra ? ` ${extra}` : ''}`;
+}
+
+const normaliza = (t: string) => t.replace(/\s+/g, ' ').trim();
+/** O inverso de `textoDoAtaque`: lê os campos de um ataque já escrito. Só devolve algo quando o texto regenerado fica IDÊNTICO ao original
+ *  (qualquer ataque fora do formato continua em texto livre, sem risco de mudar o que as rolagens leem). */
+export function lerCamposDoAtaque(texto: string): CamposDeAtaque | null {
+  const m = /^Ataque (Corpo a Corpo ou à Distância|Corpo a Corpo|à Distância) com Arma: ([+-]\d+) para atingir(?:, (?:alcance|distância) (.+?))?, um alvo\.(?: Acerto: (?:\d+ \(([^)]+)\)|(\d+)) de dano ?([^.,]*?)(?=[.,]|$))?(.*)$/s.exec(normaliza(texto));
+  if (!m) return null;
+  const tipo: CamposDeAtaque['tipo'] = m[1] === 'Corpo a Corpo' ? 'corpo' : m[1] === 'à Distância' ? 'distancia' : 'ambos';
+  let resto = (m[7] ?? '').trim();
+  if (resto.startsWith('.')) resto = resto.slice(1).trim();
+  const campos: CamposDeAtaque = { tipo, bonus: Number(m[2]), alcance: m[3] ?? '', dano: (m[4] ?? m[5] ?? '').trim(), tipoDeDano: (m[6] ?? '').trim(), descricao: resto };
+  return normaliza(textoDoAtaque(campos)) === normaliza(texto) ? campos : null;
 }
 /** Ataque gerado por uma arma do catálogo, com os atributos e a proficiência da criatura (Força ou Destreza, o que for melhor em armas sutis ou à distância). */
 export function ataqueDaArma(arma: SrdItem, criatura: Pick<Monstro, 'atributos' | 'nd'>): Texto | null {

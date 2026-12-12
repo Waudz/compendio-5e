@@ -378,3 +378,14 @@
 /* sem isto a moldura "em linha" posiciona a marca pela linha de texto, no pé da imagem */
 .ficha-retrato:has(> .cd-retrato-olho) { display:inline-block; line-height:0; }
 .cd-retrato-olho { position:absolute; left:5px; top:5px; z-index:2; display:flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:7px; background:rgba(0,0,0,.55); color:#fff; }
+.cd-hab-editor{display:flex;flex-direction:column;gap:10px;margin-block:12px}
+.cd-hab-secao{border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0}
+.cd-hab-secao header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cd-hab-secao h4{margin:0;font-size:13px}
+.cd-hab-lista{list-style:none;margin:4px 0 2px;padding:0}
+.cd-hab-linha{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--line)}
+.cd-hab-linha:first-child{border-top:0}
+.cd-hab-texto{display:flex;flex-direction:column;min-width:0;flex:1}
+.cd-hab-texto strong,.cd-hab-texto small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd-hab-texto small{color:var(--text-2)}
+.cd-previa-ataque{font-size:12px;margin:4px 0 0}

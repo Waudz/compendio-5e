@@ -29,3 +29,19 @@ describe("ataque a partir de uma arma do catálogo", () => {
     expect(textoDoAtaque({ tipo: "distancia", bonus: 2, alcance: "", dano: "", tipoDeDano: "" })).toBe("Ataque à Distância com Arma: +2 para atingir, um alvo.");
   });
 });
+
+import { lerCamposDoAtaque, textoDoAtaque as texto2 } from './ataqueDeArma';
+describe('ler os campos de um ataque escrito', () => {
+  it('é o inverso do texto gerado e preserva o texto original', () => {
+    const c = { tipo: 'corpo' as const, bonus: 3, alcance: '1,5 m', dano: '1d4 + 1', tipoDeDano: 'perfurante', descricao: 'O alvo fica caído.' };
+    expect(lerCamposDoAtaque(texto2(c))).toEqual(c);
+    const lanca = 'Ataque Corpo a Corpo ou à Distância com Arma: +3 para atingir, alcance 1,5 m ou distância 6/18 m, um alvo. Acerto: 4 (1d6 + 1) de dano perfurante.';
+    expect(lerCamposDoAtaque(lanca)).toMatchObject({ tipo: 'ambos', bonus: 3, alcance: '1,5 m ou distância 6/18 m', dano: '1d6 + 1', tipoDeDano: 'perfurante' });
+    const duas = 'Ataque Corpo a Corpo com Arma: +4 para atingir, alcance 1,5 m, um alvo. Acerto: 5 (1d6 + 2) de dano cortante, ou 6 (1d8 + 2) de dano cortante se usada com duas mãos.';
+    expect(texto2(lerCamposDoAtaque(duas)!)).toBe(duas);
+  });
+  it('o que foge do formato fica em texto livre (nulo)', () => {
+    expect(lerCamposDoAtaque('Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 3 m, um alvo ou criatura. Acerto: 10 (2d6 + 3) de dano.')).toBeNull();
+    expect(lerCamposDoAtaque('O guarda sopra o apito.')).toBeNull();
+  });
+});
