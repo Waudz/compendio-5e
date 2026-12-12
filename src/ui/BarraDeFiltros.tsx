@@ -9,7 +9,7 @@ import "./barraDeFiltros.css";
 /** Um filtro de escolha única; `padrao` é o valor sem filtro. */
 export type FiltroDeEscolha = { id: string; rotulo: string; valor: string; padrao: string; opcoes: [string, string][]; aoMudar: (v: string) => void; oculto?: boolean; /** Título da divisão do painel em que o filtro aparece. */ secao?: string };
 /** Um filtro com controle próprio (ex.: local); `texto` é o que o chip mostra quando ativo. */
-export type FiltroPersonalizado = { id: string; rotulo: string; texto?: string; controle: ReactNode; limpar: () => void; secao?: string; oculto?: boolean };
+export type FiltroPersonalizado = { id: string; rotulo: string; texto?: string; controle: ReactNode; limpar: () => void; secao?: string; oculto?: boolean; /** O próprio controle já traz o rótulo (caixa de marcar): o painel não o repete acima. */ rotuloNoControle?: boolean };
 
 export function BarraDeFiltros({ busca, aoBuscar, rotuloBusca, placeholder, filtros = [], personalizados = [], ordem, aoOrdenar, opcoesDeOrdem, visao, aoVisao, selecao, barraDeSelecao }: {
   busca: string; aoBuscar: (v: string) => void; rotuloBusca: string; placeholder?: string;
@@ -30,7 +30,7 @@ export function BarraDeFiltros({ busca, aoBuscar, rotuloBusca, placeholder, filt
   const campos = [
     ...visiveis.map(f => ({ chave: "f:" + f.id, secao: f.secao, no: <label className="barra-filtros-campo"><span>{f.rotulo}</span>
       <select aria-label={`Filtrar por ${f.rotulo.toLowerCase()}`} value={f.valor} onChange={e => f.aoMudar(e.target.value)}>{f.opcoes.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label> })),
-    ...personalizados.map(p => ({ chave: "p:" + p.id, secao: p.secao, no: <div className="barra-filtros-campo"><span>{p.rotulo}</span>{p.controle}</div> }))].sort((a, b) => (a.secao ?? "").localeCompare(b.secao ?? ""));
+    ...personalizados.map(p => ({ chave: "p:" + p.id, secao: p.secao, no: <div className={"barra-filtros-campo" + (p.rotuloNoControle ? " check" : "")}>{!p.rotuloNoControle && <span>{p.rotulo}</span>}{p.controle}</div> }))].sort((a, b) => (a.secao ?? "").localeCompare(b.secao ?? ""));
   const limparTudo = () => { for (const f of ativos) f.aoMudar(f.padrao); for (const p of ativosExtras) p.limpar(); };
   return <div className="barra-filtros">
     <div className="barra-filtros-linha">

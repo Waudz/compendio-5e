@@ -47,8 +47,17 @@ describe("createCampaignApi", () => {
   });
   it("sem permissão (RLS devolve 0 linhas) é tratado como erro, não como sucesso", async () => {
     const f = fake({ data: [] }); const api = createCampaignApi(f.client, "u1");
-    for (const r of [await api.update("c1", "x", ""), await api.remove("c1"), await api.removeMember("c1", "u2"), await api.revokeInvite("i1")])
+    for (const r of [await api.update("c1", "x", ""), await api.removeMember("c1", "u2"), await api.revokeInvite("i1")])
       expect(r).toEqual({ ok: false, error: expect.stringMatching(/mestre/) });
+  });
+  it("excluir campanha usa a função do banco (0059); sem ela tenta o DELETE; restrição vira mensagem clara", async () => {
+    const f = fake(); expect(await createCampaignApi(f.client, "u1").remove("c1")).toEqual({ ok: true, data: true });
+    expect(f.calls).toContainEqual(["rpc", "delete_campaign", { p_campaign: "c1" }]);
+    const sem = fake({ error: { code: "PGRST202", message: "Could not find the function" } });
+    await createCampaignApi(sem.client, "u1").remove("c1");
+    expect(sem.calls).toContainEqual(["from", "campaigns"]);
+    const fk = fake({ error: { code: "23503", message: "violates foreign key constraint" } });
+    expect(await createCampaignApi(fk.client, "u1").remove("c1")).toEqual({ ok: false, error: expect.stringMatching(/0059/) });
   });
   it("rede caindo não lança", async () => {
     const client = { from: () => { throw new TypeError("Failed to fetch"); }, rpc: async () => { throw new TypeError("Failed to fetch"); } } as unknown as SupabaseClient;

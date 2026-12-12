@@ -370,8 +370,9 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 /* abas da ficha: acompanham a rolagem do mesmo jeito em personagens, NPCs e criaturas */
 .ficha-jogo .ficha-subnav { position: sticky; top: 0; z-index: 4; background: var(--bg); padding-block: 4px; }
 .carta-janela .ficha-jogo .ficha-subnav { top: 42px; background: var(--panel); }
-/* quem rola decide onde as abas grudam: no computador é a própria ficha (desconta o recuo); no celular, na janela e na consulta, o contêiner */
-@media (min-width: 701px) { .content.ficha-jogo .ficha-subnav { top: calc(-1 * var(--recuo)); } }
+/* quem rola decide onde as abas grudam. O recuo de cima não é padding de quem rola (o grudar mede a partir da área de conteúdo e deixaria
+   uma faixa de conteúdo acima das abas): fica no miolo, e as abas grudam em 0 */
+@media (min-width: 701px) { .content.ficha-jogo .ficha-subnav { top: 0; } }
 .carta-janela .content.ficha-jogo .ficha-subnav { top: 42px; }
 .modal-corpo .content.ficha-jogo .ficha-subnav, .modal-corpo .ficha-jogo .ficha-subnav { top: 0; }
 .ficha-recipiente .ficha-subnav, .local-conteudo .ficha-subnav, .carta .ficha-subnav { position: sticky; top: 0; z-index: 4; background: var(--bg); }
@@ -416,7 +417,7 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .sistema-dnd .ficha-jogo { color: var(--text); }
 
 /* a faixa de abas grudada encosta exatamente no topo da ficha */
-@media (min-width: 701px) { .content.ficha.ficha-jogo { padding-top: var(--recuo) !important; } }
+@media (min-width: 701px) { .content.ficha.ficha-jogo { padding-top: 0 !important; } .content.ficha.ficha-jogo > .ficha-largura { padding-top: var(--recuo); } }
 
 /* identidade: blocos com título, textos que crescem conforme a escrita */
 .formulario-identidade h3.escolha-divisor small { font-weight: 400; font-size: 11px; color: var(--text-2); }

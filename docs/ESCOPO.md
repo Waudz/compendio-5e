@@ -854,4 +854,11 @@ Botão "Local" no cabeçalho de Personagens, com busca pela hierarquia. Vale qua
 - **Fixados** em todos os catálogos (documentos, itens, magias, criaturas e encontros, além de locais, personagens e organizações). Sincronização pela migração **0058** (proposta, não aplicada; reutiliza `codex_user_pins`, sem tabela nova). Sem ela os novos ficam só no navegador. Na primeira sincronização de cada aparelho os fixados locais entram depois dos do servidor, sem repetir (marca `compendio:fixados:v1:sync:...`); depois o servidor manda.
 - Nomenclatura por tipo (Criar local/organização/documento/NPC, Novo encontro, "Selecionar documentos") e ícone próprio por tipo de documento.
 - Categorias da lateral de Itens, Magias e Bestiário são pastas: a seta abre os registros (só então são montados, até 150 por categoria), o nome filtra a página, o registro abre; o estado de expansão é lembrado. Fixados ficam numa seção própria e não expandem a categoria. A lateral só conta e lista o que o perfil pode ver (jogador: itens liberados; Bestiário só do mestre).
-- Pendente: aplicar a 0058 em produção; "Criar monstro" no Bestiário mantido; rótulo duplicado "Tem ações lendárias" no painel de filtros.
+- 0058 aplicada em produção (11/12/2026, informado pelo William). "Criar monstro" no Bestiário mantido.
+
+### Correções finais de interface e funcionamento (11/12)
+- Abas fixas (`.ficha-subnav`): o deslocamento `sticky` usava `-var(--recuo)` em porcentagem, que muda entre o rolador e o conteúdo e deixava uma faixa por onde o conteúdo aparecia. Agora `top: 0` e o recuo vai no `.ficha-largura`; vale para todas as fichas com abas.
+- Exclusão de campanha: causa = chaves RESTRICT de `character_sheets`. Migração **0059** (`delete_campaign`, proposta, não aplicada: o William precisa rodar o SQL). O app usa a função e, sem ela, tenta o DELETE; restrição do banco vira mensagem clara citando a 0059.
+- Barra de filtros: filtro de marcar não repete o rótulo no painel; no celular o botão de seleção divide a linha com a pesquisa. Documentos relacionados usam as mesmas linhas dos demais vínculos. Título "Fixados" alinhado às linhas da árvore.
+- Notificações: a renúncia só abre a janela de decisão se o personagem ainda aguarda o mestre (`situacaoDe`); caso contrário abre a página do personagem. Ofertas já resolvidas também abrem a página, nunca uma janela de gestão.
+- 0057 e 0058 registradas como aplicadas.

@@ -21,6 +21,8 @@ export function erroCampanha(e: unknown): string {
   // Esquema do banco desatualizado (migração pendente): coluna/tabela/função inexistente. NUNCA tratar como "lista vazia".
   if (["42703", "42P01", "42883", "PGRST200", "PGRST202", "PGRST204", "PGRST205"].includes(code) || /schema cache|column .* does not exist|relation .* does not exist|could not find the .* column/.test(m)) return ERRO_SCHEMA;
   if (code === "42501" || /row-level security|permission denied/.test(m)) return "Você não tem permissão para esta operação.";
+  // restrição do banco (ex.: campanha com fichas antes da atualização 0059): diz o que houve em vez da mensagem genérica
+  if (code === "23503" || /foreign key|violates .* constraint/.test(m)) return "O banco recusou a operação porque ainda há dados ligados a este registro (por exemplo, fichas de personagem). Se for a exclusão de uma campanha, falta aplicar a atualização 0059 do banco; nada foi apagado.";
   const table: [string, string][] = [
     ["convite_invalido", "Convite inválido, expirado ou esgotado."],
     ["sem_permissao", "Apenas o mestre pode fazer isso."],
@@ -71,6 +73,10 @@ export function createCampaignApi(client: SupabaseClient, userId: string) {
       return r.error ? { data: null, error: r.error } : r.data?.length ? { data: r.data[0] as Campaign, error: null } : { data: null, error: { message: "sem_permissao" } };
     }),
     remove: (id: string) => wrap<true>(async () => {
+      // 0059: a função remove as fichas (ON DELETE RESTRICT) antes da campanha. Sem ela no banco, tenta a exclusão direta como antes.
+      const f = await client.rpc("delete_campaign", { p_campaign: id });
+      if (!f.error) return { data: true as const, error: null };
+      if (!["PGRST202", "42883"].includes((f.error as { code?: string }).code ?? "")) return { data: null, error: f.error };
       const r = await client.from("campaigns").delete().eq("id", id).select("id");
       return r.error ? { data: null, error: r.error } : r.data?.length ? { data: true as const, error: null } : { data: null, error: { message: "sem_permissao" } };
     }),

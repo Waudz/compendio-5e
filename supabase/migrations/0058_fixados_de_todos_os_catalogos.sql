@@ -1,4 +1,4 @@
--- 0058: fixados de todos os catálogos. PROPOSTA, NÃO APLICADA. Requer a 0057 (já aplicada).
+-- 0058: fixados de todos os catálogos. APLICADA EM PRODUÇÃO (11/12/2026). Requer a 0057 (já aplicada).
 -- Reutiliza `codex_user_pins` (uma linha por usuário, campanha e seção; RLS própria da 0057): só amplia as seções aceitas e o formato dos ids.
 --  * novas seções: documentos, itens, magias, monstros, encontros (as três antigas continuam: locais, personagens, organizacoes);
 --  * ids das seções novas: identificador do catálogo (ex.: slug de item, magia ou criatura) ou uuid (documentos, encontros), até 100 caracteres;

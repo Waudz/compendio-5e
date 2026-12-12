@@ -76,8 +76,9 @@
 .lista-pastas .pasta-linha { display: flex; align-items: center; min-height: 30px; border-radius: 6px; position: relative; }
 .lista-pastas .pasta-linha:hover, .lista-pastas .pasta-linha[data-atual] { background: var(--accent-soft); }
 .lista-pastas .pasta-seta, .lista-pastas .pasta-nome, .lista-pastas .menu-acoes-gatilho { background: none !important; border: 0; box-shadow: none; }
-.lista-pastas .pasta-seta { width: 22px; min-height: 30px; padding: 0; color: var(--text-2); }
-.lista-pastas .pasta-nome { min-height: 30px; padding: 4px 6px 4px 2px; gap: 6px; }
+/* seta e nome com as mesmas medidas das linhas da árvore (.arvore-seta 24px, .arvore-nome 6px): o título e o ícone alinham com os registros do mesmo nível */
+.lista-pastas .pasta-seta { width: 24px; min-height: 30px; padding: 0; color: var(--text-2); }
+.lista-pastas .pasta-nome { min-height: 30px; padding: 4px 6px; gap: 6px; }
 .lista-pastas .pasta-nome svg { flex: none; color: var(--text-2); }
 .lista-pastas .pasta-nome { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; text-align: left; }
 .lista-pastas .pasta-texto { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -89,7 +90,7 @@
 .lista-pastas .menu-acoes-gatilho:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--hover) !important; }
 .lista-pastas .pasta-itens { list-style: none; margin: 0 0 4px 22px; padding: 0 0 0 6px; border-left: 1px solid var(--border, rgba(128,128,128,.3)); }
 .pasta-vazia { margin: 2px 0 6px 28px; font-size: .85em; }
-.lista-pastas .pasta-itens { margin: 0 0 4px 11px; padding: 0 0 0 10px; border-left: 1px solid var(--border, rgba(128,128,128,.3)); list-style: none; }
+.lista-pastas .pasta-itens { margin: 0 0 4px 12px; padding: 0 0 0 10px; border-left: 1px solid var(--border, rgba(128,128,128,.3)); list-style: none; }
 .explorador-grupo-cab { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 10px 4px 2px; }
 .explorador-grupo-cab .explorador-grupo { margin: 0; }
 .lat-novo { width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--text-2); border-radius: 6px; }

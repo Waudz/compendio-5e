@@ -30,20 +30,21 @@ type Janela =
 type Ciclo = {
   /** O banco tem a 0021. */ disponivel: boolean;
   ofertas: OfertaPersonagem[]; avisos: AvisoPersonagem[];
+  /** Situação atual do personagem (ausente se a lista ainda não chegou ou ele não existe mais para quem pergunta). */ situacaoDe: (id: string) => Situacao | undefined;
   lerAvisos: (ids: number[]) => Promise<boolean>;
   pedirRenuncia: (id: string) => void;
   gerenciar: (id: string) => void;
   excluirVarios: (ids: string[]) => void;
   abrirOferta: (o: OfertaPersonagem) => void;
 };
-const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, excluirVarios() {}, abrirOferta() {} });
+const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, excluirVarios() {}, abrirOferta() {} });
 export const useCiclo = () => useContext(Ctx);
 
 export function CicloProvider({ children }: { children: ReactNode }) {
   const fichas = useFichas(), { active } = useCampaigns(), { user } = useAuth(), versao = useVersaoRegistros();
   const api = fichas?.ciclo, cid = active?.campaign.id, souMestre = active?.role === "mestre";
   const escopo = `${user?.id}:${cid}:${active?.role}`;
-  const [estado, setEstado] = useState<{ escopo: string; disponivel: boolean; ofertas: OfertaPersonagem[]; avisos: AvisoPersonagem[] }>();
+  const [estado, setEstado] = useState<{ escopo: string; disponivel: boolean; ofertas: OfertaPersonagem[]; avisos: AvisoPersonagem[]; situacoes?: Map<string, Situacao> }>();
   const [janela, setJanela] = useState<Janela | null>(null), [volta, setVolta] = useState(0);
   const assinatura = useRef<{ escopo: string; valor: string }>();
   const escopoAtual = useRef(escopo); escopoAtual.current = escopo;
@@ -64,7 +65,7 @@ export function CicloProvider({ children }: { children: ReactNode }) {
       if (s.data === null) { setEstado({ escopo, disponivel: false, ofertas: [], avisos: [] }); return; }
       const [o, a] = await Promise.all([api.ofertas(cid), api.avisos(cid)]);
       if (!vivo) return;
-      setEstado({ escopo, disponivel: true, ofertas: o.ok ? o.data : [], avisos: a.ok ? a.data : [] });
+      setEstado({ escopo, disponivel: true, ofertas: o.ok ? o.data : [], avisos: a.ok ? a.data : [], situacoes: new Map(s.data.map(x => [x.id, x.state as Situacao])) });
       // outro aparelho (ou o mestre) mudou a situação: atualiza listas e, para o jogador, fecha a ficha que saiu do alcance dele
       const valor = JSON.stringify([s.data, o.ok ? o.data.map(x => x.id) : []]);
       const anterior = assinatura.current;
@@ -95,7 +96,7 @@ export function CicloProvider({ children }: { children: ReactNode }) {
   };
 
   const valor: Ciclo = {
-    disponivel: !!atual?.disponivel, ofertas: atual?.ofertas ?? [], avisos: atual?.avisos ?? [], lerAvisos,
+    disponivel: !!atual?.disponivel, ofertas: atual?.ofertas ?? [], avisos: atual?.avisos ?? [], situacaoDe: id => atual?.situacoes?.get(id), lerAvisos,
     pedirRenuncia: id => setJanela({ tipo: "renuncia", id }),
     gerenciar: id => setJanela({ tipo: "gestao", id }),
     excluirVarios: ids => setJanela({ tipo: "lote", ids }),
