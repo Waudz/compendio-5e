@@ -108,6 +108,16 @@ O índice de locais percorre os vínculos projetados pelo servidor em lotes e re
 
 ## Serviços e modelos comerciais — 12/12/2026
 
+### Hotfix de PV e revisão de perícias — sessão de 12/12
+
+O cálculo provisório de atributos em `DistribuirAtributos` retirava a melhoria de Constituição sem retirar os PV atuais da avaliação. Exemplo: Mago 4 com Constituição final 16 possui 30 PV pela média; sem a melhoria, o cálculo provisório tem máximo 26 e lançava `Current HP exceeds maximum`, derrubando a tela. O valor salvo de 30 é legítimo e não deve ser reduzido nesse caso.
+
+`sheet2014` calcula o máximo completo antes de limitar os PV, preservando temporários e todos os demais campos. Avaliações de atributos não dependem da vida salva. Entradas negativas/não inteiras continuam inválidas; o contrato estrito genérico permanece. `CriadorGuiado` repara excessos reais pelo protocolo vital já existente, com ajuste zero limitado ao máximo da ficha CONFIRMADA (incluindo exaustão), sem usar o formulário não salvo, sem recriar personagem nem sobrescrever inventário, condições ou temporários. A Iniciativa continua lendo a mesma ficha e usando seu cálculo de máximo. Nenhuma migração nem mudança de RLS.
+
+A pendência racial pode ser real mesmo com duas opções marcadas: Arcanismo escolhido no Mago e novamente no meio-elfo repete a mesma proficiência; Intuição é independente quando não vem de outra fonte. A revisão agora identifica a perícia e a origem da duplicação, sem apagar escolhas nem atribuir substituta automaticamente. Corrigir uma das seleções remove a pendência. Não foi encontrada ficha moderna com PV acima do `pvMaximo` armazenado na consulta dirigida; o personagem reportado já tinha 30/30, portanto nenhum dado remoto foi alterado.
+
+Regressões em `src/criador/hotfix-pv-pericias.test.tsx`: cálculo de 30 PV legítimos; simulação sem ASI; normalização de excesso, nível/Constituição e preservação de itens/temporários; abertura do componente de atributos; duplicidade real e remoção da pendência após escolha válida; correção pelo protocolo vital, sem cura e com exaustão. Validação: 360 testes aprovados em oito arquivos, cobrindo também persistência, evolução, domínio, PV e projeção na Iniciativa; TypeScript/build aprovados. Cinco regressões novas. Não foi executada bateria E2E completa durante o hotfix da sessão.
+
 ### Correções para a sessão (continuidade)
 
 - `ComercioUnificado` é compartilhado pelas abas de comércio de NPCs e locais: estoque e serviços ficam diretamente na página. `LocalRegistroPagina` reutiliza a ficha de locais quando aberta por vínculo, inclusive no celular. Sobre não contém outra cópia do comércio.

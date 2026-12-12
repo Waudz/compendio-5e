@@ -1,7 +1,8 @@
 // Traduz as pendências do motor para linguagem de jogador e diz em que etapa cada uma se resolve.
 import { semAtributos } from "./incompleta";
+import {rotuloPericia} from './rotulos';
 import type { CharacterDraft, CharacterSheet } from "../rules/character-domain";
-import { choices2014, origemEntregue2014, selected2014, type Choice2014 } from "./regras-2014";
+import { choices2014, label2014, origemEntregue2014, selected2014, type Choice2014 } from "./regras-2014";
 
 export type EtapaId = "identidade" | "raca" | "classe" | "origem" | "atributos" | "equipamento" | "historia" | "revisao" | "publica";
 export type Pendencia = { etapa: EtapaId; texto: string; chave: string };
@@ -31,7 +32,18 @@ export function pendencias2014(draft: CharacterDraft, sheet: CharacterSheet): Pe
     if (!escolha) continue;
     const etapa = etapaDaEscolha(alvo);
     if (falta.has(etapa)) continue;
-    if (tipo.startsWith("duplicate-")) add(etapa, `${escolha.name}: há uma escolha repetida; troque-a.`, p);
+    if (tipo === 'duplicate-skill') {
+      const repetidas=selected2014(draft,alvo).flatMap(id=>{
+        const outra=sheet.provenance.find(g=>g.type==='skill'&&g.skill===id&&g.source!==alvo);
+        if(!outra)return [];
+        const origem=escolhas.get(outra.source),de=origem?etapaDaEscolha(origem.id):outra.source===draft.backgroundId?'origem':outra.source===draft.raceId?'raca':'classe';
+        const fonte=de==='raca'?'raça':de==='origem'?'origem':'classe';
+        const nome=rotuloPericia(id);
+        return [`${nome} já vem da ${fonte}${de==='classe'?` (${label2014(draft.classId)})`:''}`];
+      });
+      add(etapa,`${escolha.name}: ${repetidas.length?repetidas.join('; '):'há uma perícia repetida'}. Escolha outra perícia nesta seleção.`,p);
+    }
+    else if (tipo.startsWith("duplicate-")) add(etapa, `${escolha.name}: há uma escolha repetida; troque-a.`, p);
     else if (tipo === "invalid-expertise") add(etapa, `${escolha.name}: escolha só perícias que você tem.`, p);
     else { const feitas = selected2014(draft, alvo).length; add(etapa, `${escolha.name}: ${feitas} de ${escolha.count} escolhidas.`, p); }
   }

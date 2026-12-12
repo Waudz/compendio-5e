@@ -1,4 +1,5 @@
 import { RetratoDoNpc } from "../npc/RetratoDoNpc";
+import {correcaoDePv} from '../pvFicha';
 import { criacaoIncompleta } from "./incompleta";
 import type { ChaveMoeda } from "../moedas/moedas";
 import { Carregando } from "../ui/Carregando";
@@ -195,6 +196,15 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   const linha = sincronizado ? vit.ver(idReal) : undefined;
   const maximoDe = (d: CharacterDraft) => { try { return modern2014(d) && regras2014 ? regras2014.sheet2014({ ...d, name: d.name.trim() || "Sem nome", currentHp: 0 }).maxHp : null; } catch { return null; } };
   const maximo = carga === "pronto" ? maximoDe(draft) : null;
+  // Corrige registros antigos pelo protocolo vital existente, preservando temporários,
+  // condições e concorrência. O formulário em edição nunca fornece o limite desta operação.
+  const corrigidos=useRef(new Set<string>());
+  useEffect(()=>{
+    if(!sincronizado||!linha||!vit.loja||vit.loja.pendentes(idReal))return;
+    const max=maximoDe(linha.draft as CharacterDraft);if(max===null)return;
+    const acao=correcaoDePv(linha.draft as CharacterDraft,max,linha.pv),chave=`${idReal}:${linha.revision}:${linha.versao}:${max}`;
+    if(acao&&!corrigidos.current.has(chave)){corrigidos.current.add(chave);vit.loja.enviar(idReal,acao);}
+  },[sincronizado,idReal,linha?.revision,linha?.versao,linha?.pv,vit.loja]);
   const draftTela = useMemo(() => {
     const d = linha ? comVitais(draft, linha) : draft;
     return maximo !== null && d.currentHp > maximo ? { ...d, currentHp: maximo } : d;

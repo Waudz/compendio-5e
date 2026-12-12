@@ -1147,8 +1147,12 @@ export function sheet2014(d: CharacterDraft): CharacterSheet {
   };
   if (!origem2014(d.backgroundId))
     throw Error('Origem desconhecida.');
-  const sheet = createCharacterSheet(prepared, catalog2014(d));
-  sheet.draft = d;
+  // Avaliar atributos/níveis também exige simulações sem uma escolha. Os PV salvos
+  // não podem invalidar esse cálculo provisório (ex.: remover ASI de Constituição).
+  if (!Number.isSafeInteger(d.currentHp) || d.currentHp < 0) throw Error('Invalid hit points');
+  const sheet = createCharacterSheet({ ...prepared, currentHp: 0 }, catalog2014(d));
+  sheet.currentHp = Math.min(d.currentHp, sheet.maxHp);
+  sheet.draft = sheet.currentHp === d.currentHp ? d : { ...d, currentHp: sheet.currentHp };
   // Proteção Arcana só existe depois de criada (ao conjurar abjuração); sem ela, a barreira vale 0 PV
   const barreira = sheet.resources['arcane-ward'];
   if (barreira && barreira.maximum !== null && (d.play as Record<string, unknown> | undefined)?.protecao !== true) { barreira.spent = barreira.maximum; barreira.remaining = 0; }

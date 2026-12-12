@@ -2,6 +2,15 @@
 // têm uma única fonte (a ficha) e mudam por operação (`vitais/loja.ts`, migração 0014).
 import type { FichasApi } from "./fichas";
 import type { CharacterDraft } from "./rules/character-domain";
+import {lerEstadoJogo,pvMaximoComExaustao} from './ficha/estadoJogo';
+import type {AcaoVital} from './vitais/vitais';
+
+/** Usar apenas com o máximo calculado da ficha CONFIRMADA, nunca de um formulário não salvo. */
+export function correcaoDePv(draft:CharacterDraft,maximo:number,pv=draft.currentHp):AcaoVital|undefined{
+  if(!Number.isSafeInteger(maximo)||maximo<1)return undefined;
+  const efetivo=pvMaximoComExaustao(maximo,lerEstadoJogo(draft).exaustao);
+  return Number.isSafeInteger(efetivo)&&efetivo>0&&Number.isSafeInteger(pv)&&pv>efetivo?{tipo:'ajustar',valor:0,maximo:efetivo}:undefined;
+}
 
 export type PvFicha = { atual: number; max: number };
 export type ResultadoPv<T> = { ok: true; dados: T } | { ok: false; erro: string; semFicha?: boolean };

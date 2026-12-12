@@ -24,7 +24,7 @@ export function DistribuirAtributos({ draft, choice, onChange }: { draft: Charac
   const pontos = escolhida ? lerOpcao(escolhida) : parcial;
   const gastos = ABILITY_ORDER.reduce((n, a) => n + (pontos[a] ?? 0), 0);
   // o total sem esta melhoria, para respeitar o limite de 20
-  const sem = sheet2014({ ...draft, decisions: draft.decisions.filter(d => d.id !== choice.id) }).abilities;
+  const sem = sheet2014({ ...draft, currentHp: 0, decisions: draft.decisions.filter(d => d.id !== choice.id) }).abilities;
   const mudar = (a: (typeof ABILITY_ORDER)[number], passo: number) => {
     const novo: Pontos = { ...pontos, [a]: (pontos[a] ?? 0) + passo };
     const total = ABILITY_ORDER.reduce((n, k) => n + (novo[k] ?? 0), 0);
