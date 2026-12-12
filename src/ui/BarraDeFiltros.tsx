@@ -34,6 +34,7 @@ export function BarraDeFiltros({ busca, aoBuscar, rotuloBusca, placeholder, filt
   const limparTudo = () => { for (const f of ativos) f.aoMudar(f.padrao); for (const p of ativosExtras) p.limpar(); };
   return <div className="barra-filtros">
     <div className="barra-filtros-linha">
+      {selecao}
       <label className="barra-filtros-busca"><span className="sr-only">{rotuloBusca}</span><input type="search" value={busca} placeholder={placeholder ?? "Pesquisar…"} onChange={e => aoBuscar(e.target.value)}/></label>
       {(visiveis.length > 0 || personalizados.length > 0) && <span className="barra-filtros-menu">
         <button ref={gatilho} type="button" className={"barra-filtros-botao" + (total ? " ativo" : "")} aria-haspopup="true" aria-expanded={aberto} aria-label={total ? `Filtros (${total} ativos)` : "Filtros"} onClick={() => setAberto(a => !a)}>
@@ -43,7 +44,6 @@ export function BarraDeFiltros({ busca, aoBuscar, rotuloBusca, placeholder, filt
           {total > 0 && <button type="button" className="btn-link" onClick={limparTudo}>Limpar filtros</button>}
         </div>}
       </span>}
-      {selecao}
       {aoOrdenar && <MenuDeOrdem opcoes={opcoes} valor={ordem ?? ""} onEscolher={aoOrdenar}/>}
       <span role="group" aria-label="Visualização" className="barra-filtros-visao"><button type="button" className="barra-filtros-icone" aria-label={visao === "grade" ? "Visualizar em lista" : "Visualizar em grade"} title={visao === "grade" ? "Visualizar em lista" : "Visualizar em grade"} onClick={() => aoVisao(visao === "grade" ? "lista" : "grade")}>{visao === "grade" ? <List size={16}/> : <LayoutGrid size={16}/>}</button></span>
     </div>
