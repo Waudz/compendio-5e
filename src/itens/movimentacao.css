@@ -110,3 +110,15 @@
   .selecao-inventario { display: flex; flex-direction: column; gap: .6rem; }
   .selecao-inventario-painel:has(.itens-selecionados) { order: -1; max-height: 38vh; overflow: auto; }
 }
+
+/* Seletor de destinatário do mestre (0060): busca e lista por categoria */
+.mov-busca { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 8px; padding: 0 8px; }
+.mov-busca input { flex: 1; border: 0; background: transparent; padding: 7px 0; min-width: 0; }
+.mov-destinos { max-height: 180px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 4px; display: flex; flex-direction: column; gap: 2px; }
+.mov-grupo { display: block; padding: 6px 8px 2px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; font-size: 10px; }
+.mov-destino { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+.mov-destino small { color: var(--text-2); }
+.mov-destino:hover, .mov-destino.ativo { background: color-mix(in srgb, var(--accent, #7c5cff) 16%, transparent); }
+.mov-atalhos { display: flex; gap: 8px; flex-wrap: wrap; }
+.mov-moedas-lista { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 6px; }
+.mov-moeda-linha { display: inline-flex; align-items: center; gap: 6px; }

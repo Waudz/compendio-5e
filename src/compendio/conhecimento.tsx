@@ -2,6 +2,8 @@
 import type { InventarioDeNpc, ItemDeNpc } from "../npc/InventarioNpc";
 import { nivelAntigo } from './niveis';
 import { lembrarCategorias } from './secaoDaConsulta';
+import type { ChaveMoeda } from "../moedas/moedas";
+export type LoteDeTransferencia = { de: string; para: string; linhas: { item: string; quantidade: number }[]; moedas?: Partial<Record<ChaveMoeda, number>> };
 import type { Deposito, EntradaDeColeta, EntradaDeLoot, LoteDeNegocio, Negocio, Preco } from "../npc/Comercio";
 import {
   createContext,
@@ -208,6 +210,9 @@ export interface CodexApi {
   /** 0041: venda, compra, transferência, distribuição de loot e coleta em lote, cada uma numa só transação. Falso enquanto não aplicada. */
   movimentacao?(): Promise<boolean>;
   negociarEmLote?(cid: string, lote: LoteDeNegocio, operacao: string): Promise<void>;
+  /** 0060: o mestre move itens e moedas entre quaisquer personagens, NPCs e recipientes numa só transação. Falso enquanto não aplicada. */
+  transferenciaTotal?(): Promise<boolean>;
+  transferirTudo?(cid: string, lote: LoteDeTransferencia, operacao: string): Promise<void>;
   distribuirLote?(cid: string, pedido: { encontroId: string; entradas: EntradaDeLoot[]; versao: number }): Promise<{ encounterVersion: number }>;
   distribuirRecipientes?(): Promise<boolean>;
   /** 0047: o inventário de um local pode ser vinculado a um encontro. */
@@ -493,6 +498,8 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     excluirDeposito: async (cid, id) => conferirComercio(await client.rpc("codex_storage_remove", { p_campaign: cid, p_storage: id })),
     guardador: async (cid, id) => { const r = await client.rpc("codex_holder", { p_campaign: cid, p_id: id }); conferirComercio(r); return r.data as Pick<InventarioDeNpc, "items" | "coins">; },
     movimentacao: async () => { const r = await client.rpc("codex_movement_capability"); return !r.error && r.data === true; },
+    transferenciaTotal: async () => { const r = await client.rpc("codex_transfer_all_capability"); return !r.error && r.data === true; },
+    transferirTudo: async (cid, l, operacao) => { await protegerProprios(cid, l.de, l.linhas.map(x => x.item)); conferirComercio(await client.rpc("codex_transfer_all", { p_campaign: cid, p_from: l.de, p_to: l.para, p_lines: l.linhas.map(x => ({ item: x.item, quantity: x.quantidade })), p_coins: l.moedas && Object.values(l.moedas).some(v => (v ?? 0) > 0) ? l.moedas : null, p_operation: operacao })); },
     negociarEmLote: async (cid, l, operacao) => { await protegerProprios(cid, l.de, l.linhas.map(x => x.item)); conferirComercio(await client.rpc("codex_trade_batch", { p_campaign: cid, p_from: l.de, p_to: l.para, p_lines: l.linhas.map(x => ({ item: x.item, quantity: x.quantidade, price: x.preco })), p_pay: l.pagar, p_operation: operacao })); },
     distribuirLote: async (cid, p) => {
       const r = await client.rpc("codex_loot_deliver_batch", { p_campaign: cid, p_encounter: p.encontroId, p_entries: p.entradas.map(e => ({ line: e.linhaId, target: e.destino, quantity: e.quantidade, mask: e.mask, operation: e.operacao })), p_encounter_version: p.versao });
