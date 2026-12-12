@@ -5,7 +5,7 @@ import { ehProgressao, RESUMOS, semNivel, tipoDeUso, semFaixasAntigas } from "./
 import { nivelNaClasse, semPrefixo, visoes } from "../criador/classes-do-personagem";
 import { srdItem, ehArmaDeMonge } from "../catalogue/srd-2014-items";
 import { magiasDoGrimorio2014, automaticSpells2014, choices2014, class2014, featureDescription2014, label2014, raceTraits2014, selected2014, shortId, spells2014, magiasSemprePreparadas2014, subclassFeatureIds2014, type Spell2014, magiasRaciais2014 } from "../criador/regras-2014";
-import { TALENTOS_2014 } from "../criador/talentos-2014";
+import { TALENTOS_2014, TALENTOS_AUTOMATIZADOS } from "../criador/talentos-2014";
 import { rotuloAtributo, rotuloOpcao } from "../criador/rotulos";
 import { origem2014 } from "../criador/origens-2014";
 import type { Ability } from "../rules/character-build-pilot";
@@ -209,7 +209,7 @@ export function caracteristicasDaFicha(draft: CharacterDraft, sheet: CharacterSh
     const recursos = recursosDe(id).filter(r => !usados.has(r)); recursos.forEach(r => usados.add(r));
     out.push({ ...resto, recursos, resumo: RESUMOS[id] ?? semNivel(resumoDe(resto.descricao)), acao: acaoDaCaracteristica(id) });
   };
-  for (const f of sheet.features.filter(f => TALENTOS_2014[f])) add({ id: f, chave: f, nome: TALENTOS_2014[f][0], origem: "Talento", detalheOrigem: label2014(draft.raceId), descricao: TALENTOS_2014[f][1], valores: [] });
+  for (const f of sheet.features.filter(f => TALENTOS_2014[f])) add({ id: f, chave: f, nome: TALENTOS_2014[f][0], origem: "Talento", detalheOrigem: label2014(draft.raceId), descricao: TALENTOS_2014[f][1] + (TALENTOS_AUTOMATIZADOS.has(f) ? "" : "\n\nEfeitos não aplicados automaticamente: o mestre confere."), valores: [] });
   const dominio = magiasSemprePreparadas2014(draft);
   /** "Magias de Domínio" descreve o domínio escolhido, não o texto geral da classe. */
   const descricaoDe = (f: string) => /^(domain|oath)-spells-/.test(shortId(f)) && dominio.length

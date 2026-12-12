@@ -16,7 +16,7 @@ const idDaOpcao = (p: Pontos) => {
   const usados = ABILITY_ORDER.filter(a => p[a]);
   return usados.length === 1 ? `${usados[0]}-plus-two` : `${usados[0]}-${usados[1]}-plus-one`;
 };
-export const ehMelhoriaDeAtributo = (c: Choice2014) => c.options.length > 0 && c.options.every(o => /-plus-(one|two)$/.test(o.id));
+export const ehMelhoriaDeAtributo = (c: Choice2014) => c.options.length > 0 && c.options.some(o => /-plus-(one|two)$/.test(o.id)) && c.options.every(o => /-plus-(one|two)$/.test(o.id) || /^feat-/.test(o.id));
 
 export function DistribuirAtributos({ draft, choice, onChange }: { draft: CharacterDraft; choice: Choice2014; onChange: (d: CharacterDraft) => void }) {
   const escolhida = selected2014(draft, choice.id)[0] ?? "";

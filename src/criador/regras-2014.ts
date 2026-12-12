@@ -5,7 +5,7 @@ import { DOMINIOS_EXTRA } from './dominios-extra';
 import './subclasses-extra';
 import { ehSubclassePropria, registrarSubclassesProprias } from './subclasses-proprias';
 import snapshot from './data/character-2014.json';
-import { IDS_DE_TALENTO, TALENTOS_2014 } from './talentos-2014';
+import { BONUS_DE_TALENTO, IDS_DE_TALENTO, PRE_REQUISITOS_TALENTO, TALENTOS_2014, TALENTOS_REPETIVEIS } from './talentos-2014';
 import { ataqueDesarmado, valoresDeClasse, type ValorDeClasse } from './valoresDeClasse';
 import { classesPorNivel, ehMulticlasse, escolhaGenerica, nivelNaClasse, niveisParaAtributos, niveisPorClasse, prefixoDaClasse, semPrefixo, visoes } from './classes-do-personagem';
 import { espacosDeMagia, magiaDePacto, proficienciasAoEntrar } from './multiclasse-2014';
@@ -481,6 +481,8 @@ function periciaAoEntrar(classId: string): Choice2014[] {
   return [{ id: prefixoDaClasse(classId) + 'pericia', name: 'Perícia da multiclasse (' + label2014(classId) + ')', count: 1, kind: 'skill', options: de.map((id) => ({ id, name: label2014(id) })) }];
 }
 export function choices2014(d: CharacterDraft): Choice2014[] {
+  let calculado: ContextoDeTalento | undefined;
+  const contexto = () => (calculado ??= contextoDeTalento(d));   // só quando algum talento tem pré-requisito a conferir
   if (ehMulticlasse(d)) {
     const [primeira, ...outras] = visoes(d);
     const out = choices2014(primeira);
@@ -533,7 +535,7 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
     add('subclass', 'Subclasse', 1, 'feature', subs.map((s) => shortId(s.id)));
   for (const a of coreClassAsiAdvancements(shortId(c.id) as CoreClass))
     if (a.level <= d.level)
-      for (const ch of a.choices ?? [])
+      for (const ch of a.choices ?? []) {
         add(
           ch.id,
           'Melhoria de atributo — nível ' + a.level,
@@ -541,6 +543,12 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
           'feature',
           ch.options.map((o) => o.id),
         );
+        // a mesma melhoria pode virar um talento (exclusivo: uma só opção); só os disponíveis, mais o que já foi escolhido
+        const escolha = out.find((x) => x.id === ch.id), feitos = selected2014(d, ch.id);
+        if (escolha && !avaliandoTalentos) escolha.options.push(...IDS_DE_TALENTO.filter((t) => feitos.includes(t) || motivosDoTalento2014(d, t, ch.id, contexto).length === 0).map((t) => ({ id: t, name: TALENTOS_2014[t][0] })));
+      }
+  for (const f of talentosComBonus2014(d))
+    out.push({ id: f.escolha + '-talento-atributo', name: 'Aumento de atributo — ' + TALENTOS_2014[f.talento][0], count: 1, kind: 'ability', options: (BONUS_DE_TALENTO[f.talento] ?? []).map((a) => ({ id: a, name: rotuloAtributo(a) })) });
   for (const f of features2014(d))
     for (const e of f.effects.filter((e) => e.type === 'choice')) {
       let kind: Choice2014['kind'] =
@@ -1036,7 +1044,7 @@ export function catalog2014(d: CharacterDraft): CharacterCatalog {
       uses: 1,
       source: d.raceId,
     });
-  if (selected2014(d, 'racial-feat')[0] === 'feat-tough')
+  if (temTalento2014(d, 'feat-tough'))
     raceGrants.push({ type: 'hp-per-level', amount: 2, source: 'feat-tough' });
   if (race.index === 'half-orc')
     raceGrants.push({ type: 'resource', resource: 'relentless-endurance', uses: 1, source: d.raceId });
@@ -1335,6 +1343,7 @@ export function proficiency2014(d: CharacterDraft): string[] {
       'weapon: warhammers',
     );
   if (d.raceId === 'mountain-dwarf') chosen.push('armor: light-armor', 'armor: medium-armor');
+  for (const t of talentosDoPersonagem2014(d).filter((x) => x.talento === 'feat-resilient')) chosen.push(...selected2014(d, t.escolha + '-talento-atributo').map((a) => 'save: ' + a));
   if (d.raceId === 'drow') chosen.push('weapon: rapiers', 'weapon: shortswords', 'weapon: hand-crossbows');
   if (d.raceId === 'high-elf' || d.raceId === 'wood-elf')
     chosen.push(
@@ -1406,7 +1415,7 @@ export function decisionsWithout2014(
   return d.decisions.filter((c) => !ids.includes(c.id));
 }
 
-export function effectiveAbilities2014(d: CharacterDraft) {
+export function effectiveAbilities2014(d: CharacterDraft, comTalentos = true) {
   const scores = { ...d.baseAbilities };
   for (const b of bonusRaciais(d))
     scores[b.ability_score.index] = Math.min(
@@ -1433,6 +1442,10 @@ export function effectiveAbilities2014(d: CharacterDraft) {
           e.max ?? 20,
           scores[e.ability!] + e.value!,
         );
+  if (comTalentos)
+    for (const t of talentosComBonus2014(d))
+      for (const a of selected2014(d, t.escolha + '-talento-atributo'))
+        if (a in scores) scores[a as Ability] = Math.min(20, scores[a as Ability] + 1);
   return scores;
 }
 export function statistics2014(d: CharacterDraft) {
@@ -1580,8 +1593,7 @@ export function statistics2014(d: CharacterDraft) {
     notas: (desarmado.artesMarciais ? 'Artes Marciais: usa Força ou Destreza (o maior) e o dado de Artes Marciais.' : 'Sem dado: 1 de dano contundente mais o modificador de Força.') as string | undefined,
   }];
   let feet = race2014(d).sub?.speed ?? race2014(d).race.speed;
-  const talento = selected2014(d, 'racial-feat')[0];
-  if (talento === 'feat-mobile') feet += 10;
+  if (temTalento2014(d, 'feat-mobile')) feet += 10;
   if (
     nivelNaClasse(d, 'barbarian') >= 5 &&
     !armors.some((i) => i.armadura?.categoria === 'heavy')
@@ -1613,11 +1625,11 @@ export function statistics2014(d: CharacterDraft) {
     skills,
     saves,
     attacks,
-    passivePerception: 10 + skills.perception + (talento === 'feat-observant' ? 5 : 0) + doItem('passivePerception'),
+    passivePerception: 10 + skills.perception + (temTalento2014(d, 'feat-observant') ? 5 : 0) + doItem('passivePerception'),
     initiative:
       dex +
       doItem('initiative') +
-      (talento === 'feat-alert' ? 5 : 0) +
+      (temTalento2014(d, 'feat-alert') ? 5 : 0) +
       (nivelNaClasse(d, 'bard') >= 2
         ? Math.floor(prof / 2)
         : physical
@@ -1633,6 +1645,37 @@ export function statistics2014(d: CharacterDraft) {
     armorWithoutProficiency,
     stealthDisadvantage: armors.some((i) => i.armadura?.furtividade),
   };
+}
+
+/** Talentos escolhidos pelo personagem: o da raça (humano variante) e os que tomaram o lugar de uma melhoria de atributo. */
+export function talentosDoPersonagem2014(d: CharacterDraft): { escolha: string; talento: string }[] {
+  const asi = d.decisions.filter((c) => /-asi-\d+$/.test(c.id)).flatMap((c) => c.optionIds.filter((o) => o in TALENTOS_2014).map((talento) => ({ escolha: c.id, talento })));
+  return [...selected2014(d, 'racial-feat').filter((t) => t in TALENTOS_2014).map((talento) => ({ escolha: 'racial-feat', talento })), ...asi];
+}
+export const temTalento2014 = (d: CharacterDraft, id: string) => talentosDoPersonagem2014(d).some((t) => t.talento === id);
+const talentosComBonus2014 = (d: CharacterDraft) => talentosDoPersonagem2014(d).filter((t) => BONUS_DE_TALENTO[t.talento]);
+const podeConjurar2014 = (d: CharacterDraft) => visoes(d).some((v) => { const s = class2014(v).data.spellcasting; return !!s && v.level >= s.startsAtLevel; }) || magiasRaciais2014(d).length > 0;
+/** Por que o talento não está disponível agora (lista vazia = disponível). `aoEscolher` é a escolha em que ele entraria: o que já está nela não conta como repetido. */
+let avaliandoTalentos = false;   // proficiency2014 e effectiveAbilities2014 leem as escolhas: sem isto, as opções de talento chamariam a si mesmas
+type ContextoDeTalento = { atributos: ReturnType<typeof effectiveAbilities2014>; prof: string[]; conjura: boolean };
+const contextoDeTalento = (d: CharacterDraft): ContextoDeTalento => {
+  avaliandoTalentos = true;
+  try { return { atributos: effectiveAbilities2014(d, false), prof: proficiency2014(d), conjura: podeConjurar2014(d) }; } finally { avaliandoTalentos = false; }
+};
+export function motivosDoTalento2014(d: CharacterDraft, id: string, aoEscolher?: string, ctx?: () => ContextoDeTalento): string[] {
+  const motivos: string[] = [];
+  if (!TALENTOS_REPETIVEIS.has(id) && talentosDoPersonagem2014(d).some((t) => t.talento === id && t.escolha !== aoEscolher)) motivos.push('Já escolhido por este personagem.');
+  const reqs = PRE_REQUISITOS_TALENTO[id] ?? [];
+  if (!reqs.length) return motivos;
+  const { atributos, prof, conjura } = (ctx ?? (() => contextoDeTalento(d)))();
+  for (const r of reqs) {
+    if ('atributo' in r) {
+      if (!r.atributo.some(([a, n]) => atributos[a] >= n)) motivos.push('Exige ' + r.atributo.map(([a, n]) => rotuloAtributo(a) + ' ' + n).join(' ou ') + '.');
+    } else if ('armadura' in r) {
+      if (!prof.includes('armor: ' + r.armadura + '-armor') && !prof.includes('armor: all-armor')) motivos.push('Exige proficiência com armaduras ' + { light: 'leves', medium: 'médias', heavy: 'pesadas' }[r.armadura] + '.');
+    } else if (!conjura) motivos.push('Exige a capacidade de conjurar ao menos uma magia.');
+  }
+  return motivos;
 }
 
 export function prerequisite2014(d: CharacterDraft, id: string) {

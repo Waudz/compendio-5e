@@ -114,3 +114,22 @@ fieldset.alternativas-iniciais label.alternativa-inicial, .equipar-iniciais labe
 .equipado-totais dt { font-size: 12px; color: var(--text-2); }
 .equipado-totais dd { margin: 0; font-size: 20px; font-weight: 700; }
 .criador .equipamento-inicial label.item-inicial-equipar { font-size: 14px; color: var(--text); }
+
+/* Melhoria de atributo ou talento */
+.melhoria-modo{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.melhoria-modo label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.melhoria-modo label.marcada{border-color:var(--accent,#7c5cff);background:color-mix(in srgb,var(--accent,#7c5cff) 14%,transparent)}
+.seletor-de-talento .talento-filtros{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.seletor-de-talento .mov-busca{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:0 8px;flex:1;min-width:200px}
+.seletor-de-talento .mov-busca input{flex:1;border:0;background:transparent;padding:7px 0;min-width:0}
+.talentos-lista{list-style:none;margin:0;padding:0;max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+.talento{border-top:1px solid var(--line);padding:2px 8px}
+.talento:first-child{border-top:0}
+.talento-titulo{display:flex;align-items:center;gap:6px;width:100%;background:transparent;border:0;color:inherit;padding:7px 0;text-align:left;cursor:pointer}
+.talento-titulo small{margin-left:auto;color:var(--text-2)}
+.talento.indisponivel .talento-titulo{opacity:.7}
+.talento.escolhido{background:color-mix(in srgb,var(--accent,#7c5cff) 10%,transparent)}
+.talento-motivo{margin:0 0 6px 21px;font-size:12px;color:var(--text-2)}
+.talento-detalhe{padding:0 0 8px 21px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.talento-detalhe p{margin:0}
+.talento-escolhido{display:flex;align-items:center;gap:6px;margin:0 0 6px}

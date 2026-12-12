@@ -1,5 +1,5 @@
 import './personagens-2014.css';
-import { DistribuirAtributos, ehMelhoriaDeAtributo } from './DistribuirAtributos';
+import { MelhoriaOuTalento, ehMelhoriaOuTalento } from './EscolhaDeTalento';
 import { EscolhaDeSubclasse, ehEscolhaDeSubclasse } from './Beneficios';
 import { SecaoRecolhivel } from '../ui/SecaoRecolhivel';
 import { ChevronDown, ChevronRight } from 'lucide-react';
@@ -225,8 +225,8 @@ export function Choice({
     <>
       {ehEscolhaDeSubclasse(choice) ? (
         <EscolhaDeSubclasse draft={draft} choice={choice} onChange={onChange} />
-      ) : ehMelhoriaDeAtributo(choice) ? (
-        <DistribuirAtributos draft={draft} choice={choice} onChange={onChange} />
+      ) : ehMelhoriaOuTalento(choice) ? (
+        <MelhoriaOuTalento draft={draft} choice={choice} onChange={onChange} />
       ) : choice.count === 1 && choice.options.every((o) => o.id.includes('fighting-style')) ? (
         <div className="opcoes-descritas" role="radiogroup" aria-label={choice.name}>
           {choice.options.map((o) => (

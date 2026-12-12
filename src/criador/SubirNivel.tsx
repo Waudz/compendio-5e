@@ -13,7 +13,8 @@ import { ListaDeEscolhas } from "./Opcoes2014";
 import { PreviaDaClasse } from "./Beneficios";
 import { nivelNaClasse, niveisPorClasse } from "./classes-do-personagem";
 import { prerequisitosDeMulticlasse, proficienciasAoEntrar } from "./multiclasse-2014";
-import { automaticSpells2014, classes2014, effectiveAbilities2014, featureDescription2014, label2014, resourceLabel2014, rotuloDasClasses2014, selected2014, shortId, spells2014 } from "./regras-2014";
+import { TALENTOS_2014 } from "./talentos-2014";
+import { talentosDoPersonagem2014, automaticSpells2014, classes2014, effectiveAbilities2014, featureDescription2014, label2014, resourceLabel2014, rotuloDasClasses2014, selected2014, shortId, spells2014 } from "./regras-2014";
 import { rotuloAtributo, rotuloOpcao } from "./rotulos";
 import { comEscolhas, comparar, escolhasNovas, incompletas, prepararSubida, valorFixoDoDado } from "./subidaDeNivel";
 
@@ -78,6 +79,7 @@ export function SubirNivel({ atual, ocupado, onCancelar, onConfirmar }: { atual:
     ? <ul className="subida-caracteristicas">{c.novasCaracteristicas.map(id => <li key={id}><details><summary>{nome(id)}{c.daSubclasse.has(id) ? " (subclasse)" : ""}</summary><p className="ficha-texto">{featureDescription2014(id) || "Sem descrição cadastrada."}</p></details></li>)}</ul>
     : <p className="muted">Nenhuma característica nova neste nível.</p>;
   const magiasEscolhidas = deMagia.flatMap(ch => selected2014(proximo, ch.id).filter(id => !selected2014(atual, ch.id).includes(id)).map(id => spells2014.find(s => s.id === id)?.name ?? id));
+  const talentosNovos = talentosDoPersonagem2014(proximo).filter(t => !talentosDoPersonagem2014(atual).some(a => a.talento === t.talento)).map(t => TALENTOS_2014[t.talento][0]);
   const concedidas = automaticSpells2014(proximo).filter(m => !automaticSpells2014(atual).some(x => x.id === m.id)).map(m => m.name);
 
   return <div className="content criador sistema-dnd subir-nivel">
@@ -114,6 +116,7 @@ export function SubirNivel({ atual, ocupado, onCancelar, onConfirmar }: { atual:
         {comparacao}
         <section className="etapa-detalhes" aria-label="Novidades do nível">
           <h3>Novidades</h3>{caracteristicas}
+          {talentosNovos.length > 0 && <p>Talento escolhido (no lugar do aumento de atributos): {talentosNovos.join(", ")}.</p>}
           {magiasEscolhidas.length > 0 && <p>Magias novas: {magiasEscolhidas.join(", ")}.</p>}
           {concedidas.length > 0 && <p>Magias recebidas automaticamente: {concedidas.join(", ")}.</p>}
         </section>
