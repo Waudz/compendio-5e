@@ -2,6 +2,7 @@
 // Sem variáveis, `supabase` é null e o aplicativo não abre (exige login; nada é simulado).
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { fetchDeSessao } from "./sessao";
+import { compartilharLeituras } from "./leituras";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -18,6 +19,6 @@ export function isUsableConfig(u?: string, k?: string): boolean {
 }
 
 export const supabase: SupabaseClient | null = !__PREVIEW_DEMO__ && isUsableConfig(url, key)
-  ? createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }, global: { fetch: fetchDeSessao() } })
+  ? createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }, global: { fetch: compartilharLeituras(fetchDeSessao()) } })
   : null;
 export const isConfigured = supabase !== null;

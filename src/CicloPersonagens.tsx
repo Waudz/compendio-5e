@@ -53,7 +53,7 @@ export function CicloProvider({ children }: { children: ReactNode }) {
     if (!api) return;
     const reler = () => { if (document.visibilityState !== "hidden") setVolta(v => v + 1); };
     window.addEventListener("focus", reler);
-    const timer = setInterval(reler, 30000);
+    const timer = setInterval(reler, 60000);
     return () => { window.removeEventListener("focus", reler); clearInterval(timer); };
   }, [api]);
   useEffect(() => {

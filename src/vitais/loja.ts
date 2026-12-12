@@ -86,7 +86,7 @@ export function lojaDeVitais(api: FichasApi): LojaVitais {
 }
 
 /** Reserva do tempo real: se o aviso do servidor não chegar (rede, Realtime desligado), relê periodicamente enquanto a tela está visível. */
-export const INTERVALO_LEITURA = 7000;
+export const INTERVALO_LEITURA = 20000;
 
 /** Acompanha o estado vital de um personagem (ficha) ou de vários (iniciativa), em tempo real. */
 export function useVitais(api: FichasApi | null | undefined, ids: readonly string[], campaignId: string | null) {

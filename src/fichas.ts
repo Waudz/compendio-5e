@@ -1,3 +1,4 @@
+import { limparLeituras } from "./leituras";
 import type { ChaveMoeda } from "./moedas/moedas";
 // Fichas PRIVADAS dos personagens guiados no Supabase (tabela `character_sheets`) + identidade pública na linha `notes` do personagem.
 // Exige a migração `supabase/migrations/0008_character_sheets_persistencia.sql` (registrada no remoto em 21/11/2026; consulta de metadados em 22/11): sem ela as funções não existem e a
@@ -200,7 +201,7 @@ export function createFichasApi(client: SupabaseClient): FichasApi {
     assinar: (filtro, aoMudar) => {
       try {
         const regra = "characterId" in filtro ? `character_id=eq.${filtro.characterId}` : `campaign_id=eq.${filtro.campaignId}`;
-        const canal = client.channel(`fichas-${++canais}-${regra}`).on("postgres_changes", { event: "UPDATE", schema: "public", table: "character_sheets", filter: regra }, aoMudar).subscribe();
+        const canal = client.channel(`fichas-${++canais}-${regra}`).on("postgres_changes", { event: "UPDATE", schema: "public", table: "character_sheets", filter: regra }, () => { limparLeituras(); aoMudar(); }).subscribe();
         return () => { void client.removeChannel(canal); };
       } catch { return () => {}; }   // sem Realtime: a releitura periódica cobre
     },

@@ -60,7 +60,7 @@ export function useDefinicoes() {
     window.addEventListener(EVENTO_CODEX, f);
     const ao = () => { if (document.visibilityState !== 'hidden') f(); };
     window.addEventListener('focus', f); document.addEventListener('visibilitychange', ao); window.addEventListener('online', f); window.addEventListener('pageshow', f);
-    const timer = window.setInterval(ao, 30000);
+    const timer = window.setInterval(ao, 120000);
     return () => { window.clearInterval(timer); window.removeEventListener(EVENTO_CODEX, f); window.removeEventListener('focus', f); document.removeEventListener('visibilitychange', ao); window.removeEventListener('online', f); window.removeEventListener('pageshow', f); };
   }, []);
   useEffect(() => {

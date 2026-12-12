@@ -1,4 +1,5 @@
 /** Contrato da projeção autorizada. Nunca carrega notes/meta privados para filtrar no cliente. */
+import { limparLeituras } from "../leituras";
 import type { InventarioDeNpc, ItemDeNpc } from "../npc/InventarioNpc";
 import { nivelAntigo } from './niveis';
 import { lembrarCategorias } from './secaoDaConsulta';
@@ -657,7 +658,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       conferir(await client.rpc("codex_list", { p_campaign: cid })) as Conhecimento[],
     assinarMudancas: (cid, aoMudar) => {
       try {
-        const canal = client.channel(tema(cid)).on("broadcast", { event: "mudou" }, aoMudar).subscribe();
+        const canal = client.channel(tema(cid)).on("broadcast", { event: "mudou" }, () => { limparLeituras(); aoMudar(); }).subscribe();
         canais.set(cid, canal);
         return () => { canais.delete(cid); void client.removeChannel(canal); };
       } catch { return () => {}; }
@@ -759,7 +760,7 @@ export function useConhecimento() {
     document.addEventListener("visibilitychange", f);
     window.addEventListener("online", f);
     window.addEventListener("pageshow", f);
-    const timer = window.setInterval(f, 30000);
+    const timer = window.setInterval(f, 60000);   // o tempo real avisa; isto é só a reserva
     return () => {
       window.clearInterval(timer);
       window.removeEventListener(EVENTO_CODEX, f);

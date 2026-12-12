@@ -58,7 +58,7 @@ export function useVidas(ativo = true) {
     let vivo = true;
     const ler = () => api.vidas!(cid).then(l => { if (vivo) setEstado({ cid, mapa: new Map(l.map(x => [x.noteId, x])) }); }, () => {});
     void ler();
-    const t = setInterval(() => { if (document.visibilityState !== "hidden") void ler(); }, 15000);
+    const t = setInterval(() => { if (document.visibilityState !== "hidden") void ler(); }, 30000);
     window.addEventListener(EVENTO_VIDA, ler); window.addEventListener("focus", ler);
     return () => { vivo = false; clearInterval(t); window.removeEventListener(EVENTO_VIDA, ler); window.removeEventListener("focus", ler); };
   }, [ativo, api, cid]);
