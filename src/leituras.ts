@@ -44,6 +44,25 @@ function resumo(texto: string): string {
   return `${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}${texto.length}`;
 }
 
+/** Um limite por requisição compartilhada, inclusive quando o transporte não responde ao aborto. */
+async function buscarComPrazo(buscar: typeof fetch, entrada: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const controle = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      new Promise<never>((_, rejeitar) => {
+        timer = setTimeout(() => {
+          rejeitar(new DOMException("Tempo limite excedido ao carregar dados.", "TimeoutError"));
+          controle.abort();
+        }, ESPERA_MAXIMA);
+      }),
+      buscar(entrada, { ...init, signal: controle.signal }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Imagens e arquivos sobrevivem a recarregar o aplicativo (Cache Storage); sem ele, vale só a memória. */
 async function doAparelho(tipo: Tipo, chave: string, agora: number, buscar: () => Promise<Response>): Promise<Response> {
   if ((tipo !== "imagem" && tipo !== "arquivo") || typeof caches === "undefined") return buscar();
@@ -89,7 +108,7 @@ export function compartilharLeituras(buscar: typeof fetch, agora: () => number =
     const chave = [metodo, url, typeof init?.body === "string" ? init.body : "", dono(cabecalhos.get("authorization")), cabecalhos.get("accept"), cabecalhos.get("range"), cabecalhos.get("prefer")].join(" ");
     const atual = guardadas.get(chave);
     if (atual && agora() - atual.em < (atual.pronta ? VALIDADES[atual.tipo] : ESPERA_MAXIMA)) return atual.resposta.then(r => r.clone());
-    const nova: Entrada = { em: agora(), resposta: doAparelho(tipo, chave, agora(), () => buscar(entrada, init)), pronta: false, tipo };
+    const nova: Entrada = { em: agora(), resposta: doAparelho(tipo, chave, agora(), () => buscarComPrazo(buscar, entrada, init)), pronta: false, tipo };
     guardadas.set(chave, nova);
     const largar = () => { if (guardadas.get(chave) === nova) guardadas.delete(chave); };
     nova.resposta.then(r => { if (r.ok) { nova.pronta = true; nova.em = agora(); } else largar(); }, largar);

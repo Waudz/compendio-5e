@@ -91,7 +91,7 @@ export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInic
   const {ativas,pronto}=useDenominacoesDaCampanha();
   const t = TEXTOS[modo], comPreco = modo !== "transferencia";
   const pagamentoObrigatorio=iniciais.some(l=>!Number.isFinite(l.disponivel));
-  const [linhas, setLinhas] = useState(iniciais), [contraparte, setContraparte] = useState(contraparteInicial ?? ""), [pagar, setPagar] = useState(pagamentoObrigatorio||(comPreco&&!semPagamento)), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
+  const [linhas, setLinhas] = useState(iniciais), [contraparte, setContraparte] = useState(contraparteInicial ?? ""), [pagar, setPagar] = useState(pagamentoObrigatorio||(modo === "compra" && !semPagamento)), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
   // a mesma operação é repetida enquanto o pedido for o mesmo: se a resposta se perder, nada é movido duas vezes
   const operacao = useRef({ pedido: "", id: "" });
   const mudar = (chave: string, parte: Partial<LinhaMov>) => setLinhas(ls => ls.map(l => (l.chave === chave ? { ...l, ...parte } : l)));

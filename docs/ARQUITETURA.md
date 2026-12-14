@@ -160,3 +160,12 @@ Rollback em `supabase/rollback/0063_servicos_estoque_ilimitado_down.sql`: revoga
 Testes direcionados cobrem modelos/IDs, importação opcional, preços independentes, catálogo e seleção múltipla, totais individuais/coletivos, idempotência, saldo insuficiente/rollback, permissões, JSON inválido, estoque limitado/ilimitado, coleta/transferência bloqueadas e NPC/local compartilhando o mesmo saldo/estoque. Validação final: 78/78 testes pertinentes aprovados em 10 arquivos; TypeScript e build concluídos com código 0 (`npm run build -- --configLoader runner`). O build mantém o aviso de chunks acima de 500 kB. Sem bateria E2E completa nem validação em dispositivo físico nesta rodada.
 
 Pendência preexistente encontrada no teste de governança `tests/migracoes.test.ts`: a main não traz rollback da 0053. Não foi alterado o teste para esconder a ausência. A allowlist estrutural de RPCs/RLS foi atualizada para incluir as funções e tabelas já integradas até 0062, mantendo as verificações de acesso anônimo e RLS ativas.
+
+### Estabilização pós-sessão (14/12/2026)
+
+- A base deb9c31 já compartilha leituras, preserva o cache pesado após gravações de jogo, guarda imagens no aparelho e consulta a versão antes de reler estados de combate e encontro. As leituras remotas compartilhadas agora encerram em até 15 s na fase de resposta do transporte e liberam uma tentativa seguinte.
+- Cenário local reproduzível em leituras-pos-sessao.test.ts: um mestre e sete jogadores, dois consumidores da mesma lista por sessão e uma atualização de combate entre duas leituras. Controle sem cache: 32 respostas e 132.160 bytes de corpo JSON. Após os hotfixes de cache: 8 respostas e 33.040 bytes. O limite de espera desta etapa mantém a economia e faz a requisição travada sair de uma espera sem limite para 15 s. São métricas sintéticas de payload, sem compressão ou tráfego de produção.
+- Moedas usam as denominações ativas. A seleção de um destino recebe o saldo integral. A divisão igual preserva a sobra na origem.
+- Venda avulsa pelo mestre começa sem cobrança automática. Os comércios legados mantêm sua origem de estoque. A migração 0064, que habilita a compatibilidade e importação aditiva, ainda consta como proposta.
+- A descrição de mapas usa a chave de divulgação description. A consulta sinaliza esse campo ao mestre e respeita a projeção autorizada do jogador.
+- A Iniciativa com preparação explícita requer a migração 0065 antes de publicar o frontend desse fluxo. O estado antigo permanece válido. O número zero gravado continua sendo um resultado válido.

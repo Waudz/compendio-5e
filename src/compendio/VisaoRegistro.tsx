@@ -214,7 +214,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
         : <section aria-label="Mapa" className="cd-mapa"><h2>Mapa</h2><ImagemConhecida path={entry.imagePath!} framing={entry.framing} tamanho={320} ampliar={entry.title}/>
             <p className="muted">Selecione para abrir: é possível ampliar, arrastar, ajustar à tela e usar a tela cheia.</p></section>)}
       {apresentacao && <section aria-label="Descrição"><h2>Descrição {marca('context')}</h2>{texto(apresentacao)}</section>}
-      {descricao && (entry.category === 'discovery' && ehDocumento(tipo) ? <TextoDoDocumento blocos={entry.description ?? []} onAbrir={onOpenContent}/> : entry.category === 'npc' ? <section aria-label="Descrição"><h2>Descrição {marca('description')}</h2>{texto(descricao)}</section> : texto(descricao))}
+      {descricao && (entry.category === 'discovery' && ehDocumento(tipo) ? <TextoDoDocumento blocos={entry.description ?? []} onAbrir={onOpenContent}/> : (tipo === 'Mapa' || entry.category === 'npc') ? <section aria-label="Descrição"><h2>Descrição {marca('description')}</h2>{texto(descricao)}</section> : texto(descricao))}
       {longos.map(f => !privado && f.id === 'rumor' && entry.category !== 'npc' ? <div key={f.id}>{texto(valor(f.id))}</div> : <section key={f.id}><h2>{f.label} {marca(f.id)}</h2>{texto(valor(f.id))}</section>)}
       {textoHabitantes && <section aria-label="Sobre os habitantes">
         <h2>Habitantes {marca('inhabitants')}</h2>

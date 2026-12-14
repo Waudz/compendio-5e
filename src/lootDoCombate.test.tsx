@@ -73,6 +73,9 @@ describe("loot na Iniciativa", () => {
     fireEvent.change(j.getByLabelText("Destinatário de Carta lacrada"), { target: { value: "darius" } });
     fireEvent.change(j.getByLabelText("Destinatário geral"), { target: { value: "lydia" } });   // define para todos...
     fireEvent.change(j.getByLabelText("Destinatário de Carta lacrada"), { target: { value: "darius" } });   // ...e o ajuste individual vale depois
+    fireEvent.click(within(j.getByRole("group", { name: "Quem recebe moedas" })).getByRole("checkbox", { name: "Lydia" }));
+    expect(j.getByText(/Cada personagem: 30 PO/)).toBeTruthy();
+    fireEvent.click(j.getByRole("button", { name: "Selecionar todos os destinatários" }));
     expect(j.getByText(/Cada personagem: 15 PO/)).toBeTruthy();
     expect(j.getByText(/Nada permanece na origem/)).toBeTruthy();
     await waitFor(() => expect(confirmar.disabled).toBe(false));
@@ -99,6 +102,7 @@ describe("loot na Iniciativa", () => {
     expect(j.getAllByRole("spinbutton", { name: "Quantidade de Tocha" })[1].getAttribute("max")).toBe("1");
     fireEvent.change(j.getAllByLabelText("Destinatário de Tocha")[0], { target: { value: "darius" } });
     fireEvent.change(j.getAllByLabelText("Destinatário de Tocha")[1], { target: { value: "lydia" } });
+    fireEvent.click(j.getByRole("button", { name: "Selecionar todos os destinatários" }));
     fireEvent.click(j.getByLabelText(/Dividir igualmente/)); fireEvent.click(j.getByLabelText(/Dividir igualmente/));
     fireEvent.click(j.getByLabelText("Lydia"));   // só Darius recebe moedas
     expect(j.getByText(/Nada permanece na origem|Permanecem na origem/)).toBeTruthy();

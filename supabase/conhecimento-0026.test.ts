@@ -131,3 +131,15 @@ it('a reversão recusa apagar o que existe; sem esses dados, volta à 0025',asyn
  expect((await db.query("select 1 from pg_proc where proname='codex_knowledge_set'")).rows).toHaveLength(0);
  expect(JSON.stringify((await doJogador()).filter(e=>e.id===antigo))).toBe(antes);
 });
+
+it('a imagem de um mapa e sua descrição são permissões independentes da nota privada',async()=>{
+ const id=await rpc(master,'codex_save',cid,null,0,dados('discovery','Mapa do vale',{type:'Mapa'})) as string;
+ await nivel(id,'descoberta',['name','image','type']);
+ let mapa=(await doJogador()).find(e=>e.id===id);
+ expect(mapa?.title).toBe('Mapa do vale');
+ expect(mapa).not.toHaveProperty('description');
+ await nivel(id,'descoberta',['name','image','type','description']);
+ mapa=(await doJogador()).find(e=>e.id===id);
+ expect(JSON.stringify(mapa?.description)).toContain('Descrição verdadeira de Mapa do vale');
+ expect(JSON.stringify(mapa)).not.toContain('NOTA-PRIVADA');
+});

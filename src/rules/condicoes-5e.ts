@@ -22,3 +22,11 @@ const TEXTOS_BASE: Readonly<Record<string, string>> = {
 };
 /** Fonte única das condições: o texto revisado (importação editorial) vale em todas as telas. */
 export const CONDICOES_TEXTO: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(TEXTOS_BASE).map(([nome, texto]) => [nome, textoEditorial('regras', nome) ?? texto]));
+
+/** Efeitos situacionais de 2014. Duração, CD e dano continuam definidos pela fonte aplicada. */
+export const EFEITOS_DE_MESA: Readonly<Record<string, string>> = {
+  "Teia de aranha": "Se a teia deixar a criatura Contida, seu deslocamento fica em zero. Ataques contra ela têm vantagem e os dela têm desvantagem, assim como suas salvaguardas de Destreza. Consulte a fonte da teia para saber como escapar ou destruí-la.",
+  "Afastar Mortos-Vivos": "A criatura afastada deve tentar se distanciar da fonte e não pode se aproximar voluntariamente a menos de 9 m dela ou usar reações. Na ação, só pode Disparar ou tentar escapar de algo que a impeça de se mover. Se não puder se mover, pode Esquivar. O efeito termina após 1 minuto ou quando ela sofre dano.",
+  "Queimando": "Aplique o dano de fogo, o momento em que ele ocorre e a forma de apagar as chamas conforme a fonte. Algumas fontes, como o fogo alquímico, continuam causando dano até as chamas serem apagadas.",
+  "Efeito de veneno": "Consulte a fonte para a salvaguarda, o dano, a duração e consequências adicionais. Se ela aplicar Envenenado, a criatura tem desvantagem em jogadas de ataque e testes de atributo enquanto a condição durar.",
+};
