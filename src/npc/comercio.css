@@ -55,3 +55,8 @@
 .arm-escolha .item-imagem { width: 36px; height: 36px; flex: none; border-radius: 6px; }
 .arm-escolha label > span:last-child { display: flex; flex-direction: column; min-width: 0; }
 .arm-escolha small { color: var(--text-2); }
+
+.arm-compacto, .arm-compacto .arm-conteudo { width: 100%; min-width: 0; }
+.arm-compacto > details > summary { cursor: pointer; font-weight: 600; }
+.mov-comercial fieldset { min-width: 0; }
+.mov-comercial select, .mov-comercial input[type="number"] { max-width: 100%; min-width: 0; }

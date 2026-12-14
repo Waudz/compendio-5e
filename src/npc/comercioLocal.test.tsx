@@ -47,7 +47,8 @@ describe("comércio pelo local", () => {
     fireEvent.click(await screen.findByRole("button", { name: /^Locais / }));
     fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
     fireEvent.click(await screen.findByRole("tab", { name: "Comércio" }));
-    fireEvent.change(await screen.findByRole("combobox",{name:"Comércio"}),{target:{value:"c:c1"}});
+    const secao = (await screen.findByText("Comércio de Julkoun", { selector: "summary" })).closest("details")!;
+    secao.open = true;
     const editar = await screen.findByRole<HTMLButtonElement>("button", { name: "Disponibilizar itens e editar preços" });
     await waitFor(() => expect(editar.disabled).toBe(false));
     fireEvent.click(editar);
@@ -96,14 +97,13 @@ describe("comércio pelo local", () => {
     expect(caminho.getByText("Forja de Julkoun").getAttribute("aria-current")).toBe("location");
     // o comércio aparece no próprio painel do local, como cartão clicável (sem janela intermediária)
     fireEvent.click(await screen.findByRole("tab",{name:"Comércio"}));
-    const comercios = within(await screen.findByRole("region", { name: "Comércios de Forja de Julkoun" }));
+    const comercios = within(await screen.findByRole("region", { name: "Estoques de Forja de Julkoun" }));
     expect(await comercios.findByText("Estoque da forja")).toBeTruthy();
-    expect(comercios.getByRole("button",{name:"Gundren"})).toBeTruthy();
-    expect(comercios.getByText("Tipos de itens")).toBeTruthy();
-    expect(comercios.getByRole("heading",{name:"Estoque da forja"})).toBeTruthy();
+    expect(comercios.queryByText("Tipos de itens")).toBeNull();
+    expect(comercios.getByText("Estoque da forja", { selector: "summary" }).closest("details")?.open).toBe(true);
     const loja = comercios;
     expect(await loja.findByText("15 PO")).toBeTruthy();
-    expect(loja.getByRole("button",{name:"Forja de Julkoun"})).toBeTruthy();
+    expect(loja.getByRole("button",{name:"Montar pedido"})).toBeTruthy();
     fireEvent.click(screen.getByRole("tab",{name:"Recipientes"}));
     // recipiente criado direto no local, sem NPC e sem finalidade comercial
     const recipientes = within(await screen.findByRole("region", { name: "Recipientes" }));
@@ -138,8 +138,8 @@ describe("comércio pelo local", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
     fireEvent.click(await within(await screen.findByRole("tree", { name: "Árvore de locais" })).findByRole("button", { name: "Forja de Julkoun" }));
     fireEvent.click(await screen.findByRole("tab",{name:"Comércio"}));
-    const comercios = within(await screen.findByRole("region", { name: "Comércios de Forja de Julkoun" }));
-    await comercios.findByRole("heading",{name:"Estoque da forja"});
+    const comercios = within(await screen.findByRole("region", { name: "Estoques de Forja de Julkoun" }));
+    await comercios.findByText("Estoque da forja", { selector: "summary" });
     const fontes = () => [...document.querySelectorAll<HTMLImageElement>(".arm-conteudo .item-imagem img")].map(i => i.getAttribute("src"));
     await waitFor(() => expect(fontes()).toEqual(["data:image/webp;base64,PROPRIA", "data:image/webp;base64,PADRAO"]));
     void forja;

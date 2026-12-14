@@ -259,8 +259,8 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     </div>}
     <section className="ficha-bloco" aria-label={comercio ? "Mercadorias" : "Itens"}>
     <CabecalhoDoInventario titulo={comercio ? "Mercadorias" : "Itens"} onAdicionar={() => setAdicionando(true)} adicionando={false} vista={vista} onVista={setVista} ordem={ordem} onOrdem={setOrdem} semOrdens={["novos", "equipados"]}/>
-    {(d.items.length > 0 || comercio) && <FiltrosDoInventario itens={d.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
-    {d.items.length === 0 ? <p className="muted" role="status">{comercio ? "Nenhuma mercadoria." : "Nenhum item."}</p>
+    {(d.items.length > 0 || comercio) && <FiltrosDoInventario comServicos={comercio} itens={d.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
+    {filtro === "servicos" ? null : d.items.length === 0 ? <p className="muted" role="status">{comercio ? "Nenhuma mercadoria." : "Nenhum item."}</p>
       : <>
       <BarraDeSelecao selecao={sel} acoes={<>
         {!preparado && <button type="button" className="btn-primary" disabled={comercio&&!entrega} onClick={() => vender([...sel.marcados])}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Vender" : "Transferir"}</button>}
@@ -282,7 +282,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${d.name}`} nomeDoCampo={`Adicionar item a ${d.name}`} onAdicionar={adicionar} onFechar={() => setAdicionando(false)}/>}
     {imagens && d.items.find(x => x.id === imagens) && <JanelaDeImagensDoItem itemId={itemDaGaleria(d.items.find(x => x.id === imagens)!)} nome={nomeDe(d.items.find(x => x.id === imagens)!)} escolhida={d.items.find(x => x.id === imagens)!.imageId}
       onEscolher={id => void gravar(d.items.map(x => (x.id === imagens ? { ...x, imageId: id } : x)), d.prices)} onFechar={() => setImagens(undefined)}/>}
-    {comercio && armz && <ServicosDoComercio armz={armz} d={d} busca={busca} aoCobrar={entrega ? servico => setColetiva({ itens: [], servico }) : undefined}/>}
+    {comercio && armz && (filtro === "todos" || filtro === "servicos") && <ServicosDoComercio armz={armz} d={d} busca={busca} aoCobrar={entrega ? servico => setColetiva({ itens: [], servico }) : undefined}/>}
     {comercio && <button type="button" className="btn-secondary" disabled={!entrega} onClick={() => setColetiva({ itens: [...sel.marcados] })}>Montar pedido</button>}
     {coletiva && cid && <EntregaComercial cid={cid} origem={{ storage: d.id, version: d.version }}
       servicos={d.services ?? []}

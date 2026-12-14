@@ -1,3 +1,4 @@
+import { MOEDAS } from '../moedas/moedas';
 import {alimentoDoServico, mesclarModelo} from '../npc/modelosComerciais';
 import { nomeDeExibicao } from "../rules/nome-exibicao";
 import { ehDocumento } from "../compendio/tiposDescoberta";
@@ -533,7 +534,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
           const servico = d.services?.find(s => s.id === l.item);
           if (!servico) throw Error("Serviço indisponível.");
           if (l.tipo === "servico") continue;
-          const itemId = alimentoDoServico(servico);
+          const itemId = alimentoDoServico(servico)?.id;
           if (!itemId) throw Error("Serviço sem exemplar.");
           destino.items.push({ id: crypto.randomUUID(), itemId, quantity: l.quantidade, equipped: false, origin: "acquired" });
           continue;
@@ -548,10 +549,12 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       }
       const caixa = d.noteId ? conta(d.noteId).coins : { ...d.coins };
       for (const p of pagamentos) {
-        const pagador = conta(p.pagador), saldo = pagador.coins[p.moeda] ?? 0;
+        const moeda = MOEDAS.find(m => m.chave === p.moeda)?.chave;
+        if (!moeda) throw Error("Moeda inválida.");
+        const pagador = conta(p.pagador), saldo = pagador.coins[moeda] ?? 0;
         if (saldo < p.valor) throw Error("Moedas insuficientes na demonstração.");
-        pagador.coins[p.moeda] = saldo - p.valor;
-        caixa[p.moeda] = (caixa[p.moeda] ?? 0) + p.valor;
+        pagador.coins[moeda] = saldo - p.valor;
+        caixa[moeda] = (caixa[moeda] ?? 0) + p.valor;
       }
       for (const [id, inv] of alterados) gravarInv(id, { ...inv, version: inv.version + 1 }, inv.operacoes);
       store(key+':depositos', depositosDemo().map(x => x.id === d.id ? { ...x, items: estoque, coins: d.noteId ? x.coins : caixa, version: x.version + 1 } : x));

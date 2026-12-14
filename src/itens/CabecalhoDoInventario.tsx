@@ -43,9 +43,10 @@ export function CabecalhoDoInventario({ titulo = "Inventário", adicionando, onA
 }
 
 /** Busca e categorias, logo abaixo do cabeçalho (ou depois da área de adição). */
-export function FiltrosDoInventario({ rotuloDaLista = "inventário", texto, onTexto, filtro, onFiltro, itens }: { rotuloDaLista?: string; texto: string; onTexto: (t: string) => void; filtro: FiltroInv; onFiltro: (f: FiltroInv) => void; /** Só as categorias que existem na lista viram botão. */ itens: readonly ComCategoria[] }) {
+export function FiltrosDoInventario({ rotuloDaLista = "inventário", texto, onTexto, filtro, onFiltro, itens, comServicos = false }: { rotuloDaLista?: string; texto: string; onTexto: (t: string) => void; filtro: FiltroInv; onFiltro: (f: FiltroInv) => void; /** Só as categorias que existem na lista viram botão. */ itens: readonly ComCategoria[]; comServicos?: boolean }) {
   const presentes = new Set(itens.map(categoriaDoExemplar));
   const filtros = FILTROS.filter(([v]) => v === "todos" || v === "magicos" || v === "documentos" || v === filtro || presentes.has(v));
+  if (comServicos) filtros.push(["servicos", "Serviços"]);
   return <>
     <input type="search" className="ficha-busca" aria-label={`Buscar no ${rotuloDaLista}`} placeholder={`Buscar no ${rotuloDaLista}...`} value={texto} onChange={e => onTexto(e.target.value)}/>
     <div className="ficha-filtro-acao" role="group" aria-label={`Filtrar ${rotuloDaLista}`}>{filtros.map(([v, r]) => <button key={v} type="button" className={filtro === v ? "ativo" : ""} aria-pressed={filtro === v} onClick={() => onFiltro(v)}>{r}</button>)}</div>
