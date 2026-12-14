@@ -15,8 +15,8 @@ import { alternarPeloCartao, MarcaDeSelecao } from '../ui/SelecaoMultipla';
 const comDuasMaos = (efeito: string, dado: string) => efeito.replace(/\d+d\d+/, um => `${um}/${dado}`);
 const capitalizar = (t: string) => t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1);
 
-export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao, ilimitado }: {
-  ilimitado?: boolean;
+export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao, ilimitado, comercial = false }: {
+  ilimitado?: boolean; comercial?: boolean;
   item: ItemDoInventario; nome: string; imagem: ReactNode; /** Tipo, quando o exemplar é um documento. */ documento?: string;
   acaoRapida?: ReactNode; acoes: AcaoDeMenu[]; onAbrir: () => void; extra?: ReactNode;
   /** Quem pode mudar a quantidade; só vale para item que empilha. */ quantidade?: { max: number; onAjustar: (diferenca: number) => void; onZerar: () => void };
@@ -26,13 +26,13 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   const peso = pesoDoExemplar(item), efeito = documento ? null : efeitoDoExemplar(item), oculto = naoIdentificado(item), valor = documento ? undefined : valorDoExemplar(item);
   const nomeOriginal = !documento && !oculto && typeof item.customName === 'string' ? srdItem(item.itemId)?.nome : undefined;
   const duasMaos = documento ? undefined : dadosDaArma(idDasRegras(item))?.duasMaos;
-  const detalhes = [raridadeVisivel(item) ? capitalizar(raridadeRotulo(raridadeVisivel(item) as Parameters<typeof raridadeRotulo>[0])) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null, valor ? `${textoDoValor(valor)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ');
+  const detalhes = [raridadeVisivel(item) ? capitalizar(raridadeRotulo(raridadeVisivel(item) as Parameters<typeof raridadeRotulo>[0])) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null, valor && !comercial ? `${textoDoValor(valor)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ');
   // quantidade à direita, antes das reticências: alinhada em todos os cartões, com a ação (Usar, Equipar) à esquerda dela
   const comControle = !ilimitado && !!quantidade && !selecao && empilha(item);
-  return <LinhaDeInventario nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item)} contagem={ilimitado?undefined:item.quantity}
+  return <LinhaDeInventario nome={comercial && nomeOriginal ? nomeOriginal : nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item)} contagem={ilimitado?undefined:item.quantity}
     selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}{comControle && <ControleDeQuantidade valor={item.quantity} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/>}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
-        {nomeOriginal && nomeOriginal !== nome && <p>{nomeOriginal}</p>}
+        {nomeOriginal && nomeOriginal !== nome && <p>{comercial ? nome : nomeOriginal}</p>}
         {efeito && <p className="item-efeito" title={duasMaos ? `${duasMaos} com duas mãos` : undefined}>{duasMaos ? comDuasMaos(efeito, duasMaos) : efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}</p>}
         {oculto && <p className="item-estado">Não identificado</p>}
         {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
