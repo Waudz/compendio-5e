@@ -561,6 +561,15 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       store(key+':commercial-operations', [...operacoes(), op]);
     },
   };
+  // Comércio legado (por ofertas): só existe quando o navegador guarda um exemplo em `:ofertas`; serve para conferir os pontos de entrada antigos.
+  type OfertaDemo = { id: string; nome: string; vinculos: string[]; linhas: { origem: string; exemplar: string; valor: number; moeda: 'gp' | 'sp' | 'cp' }[] };
+  const ofertasDemo = () => { try { return JSON.parse(localStorage.getItem(key + ':ofertas') ?? '[]') as OfertaDemo[]; } catch { return []; } };
+  const somenteLeitura = async (): Promise<never> => { throw Error('Oferta de demonstração: somente consulta.'); };
+  if (typeof localStorage !== 'undefined' && ofertasDemo().length) api.comercioPorOfertas = {
+    listar: async (cid, registro) => { check(); scope(cid); return ofertasDemo().filter(c => !registro || c.vinculos.includes(registro)).map(c => ({ id: c.id, nome: c.nome, vinculos: c.vinculos, financeiro: null, version: 1 })); },
+    inventarios: async (cid, id) => { check(); scope(cid); const c = ofertasDemo().find(x => x.id === id); return depositosDemo().filter(d => d.items.some(i => c?.linhas.some(l => l.exemplar === i.id))).map(d => ({ id: d.id, nome: (d as { nome?: string; name?: string }).name ?? d.kind, itens: d.items.map(i => { const l = c?.linhas.find(x => x.exemplar === i.id); return { exemplar: i, oferta: l ? 'oferta-' + i.id : null, valor: l?.valor ?? null, moeda: l?.moeda ?? null }; }) })); },
+    salvar: somenteLeitura, ofertar: somenteLeitura, vender: somenteLeitura,
+  };
   api.servicosComerciais={
     disponivel:async()=>true,avancado:async()=>true,
     criar:async(cid,d)=>{check();scope(cid);const id=crypto.randomUUID();store(key+':depositos',[...depositosDemo(),{...d,id,kind:'estoque',coins:{},version:1}]);return id;},
