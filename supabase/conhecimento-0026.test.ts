@@ -120,18 +120,6 @@ it('objeto de uma descoberta: só o mestre vincula; a posse não aparece sem ser
  expect((await doJogador()).find(e=>e.id===carta)).not.toHaveProperty('objectDefinitionId');
  expect(await rpc(player,'codex_holders',cid,carta)).toEqual([]);
 });
-it('a reversão recusa apagar o que existe; sem esses dados, volta à 0025',async()=>{
- const down=readFileSync(join(__dirname,'rollback','0026_conhecimento_descobertas_down.sql'),'utf8');
- await expect(db.exec(down)).rejects.toThrow(/reversao_0026_recusada/);await db.exec('rollback');
- await db.exec("delete from public.codex_diary_links; update public.campaign_codex set object_definition_id=null, revealed=array_remove(array_remove(revealed,'rumor'),'knownName')");
- // o gatilho das notas exige um usuário com permissão, também na limpeza manual
- await db.query("select set_config('request.jwt.claim.sub',$1,false)",[master]);
- await db.exec("update public.notes set meta=jsonb_set(meta,'{codex}',(meta->'codex')-'rumor'-'knownName') where jsonb_typeof(meta->'codex')='object'");
- await db.exec(down);
- expect((await db.query("select 1 from pg_proc where proname='codex_knowledge_set'")).rows).toHaveLength(0);
- expect(JSON.stringify((await doJogador()).filter(e=>e.id===antigo))).toBe(antes);
-});
-
 it('a imagem de um mapa e sua descrição são permissões independentes da nota privada',async()=>{
  const id=await rpc(master,'codex_save',cid,null,0,dados('discovery','Mapa do vale',{type:'Mapa'})) as string;
  await nivel(id,'descoberta',['name','image','type']);
@@ -142,4 +130,16 @@ it('a imagem de um mapa e sua descrição são permissões independentes da nota
  mapa=(await doJogador()).find(e=>e.id===id);
  expect(JSON.stringify(mapa?.description)).toContain('Descrição verdadeira de Mapa do vale');
  expect(JSON.stringify(mapa)).not.toContain('NOTA-PRIVADA');
+});
+
+it('a reversão recusa apagar o que existe; sem esses dados, volta à 0025',async()=>{
+ const down=readFileSync(join(__dirname,'rollback','0026_conhecimento_descobertas_down.sql'),'utf8');
+ await expect(db.exec(down)).rejects.toThrow(/reversao_0026_recusada/);await db.exec('rollback');
+ await db.exec("delete from public.codex_diary_links; update public.campaign_codex set object_definition_id=null, revealed=array_remove(array_remove(revealed,'rumor'),'knownName')");
+ // o gatilho das notas exige um usuário com permissão, também na limpeza manual
+ await db.query("select set_config('request.jwt.claim.sub',$1,false)",[master]);
+ await db.exec("update public.notes set meta=jsonb_set(meta,'{codex}',(meta->'codex')-'rumor'-'knownName') where jsonb_typeof(meta->'codex')='object'");
+ await db.exec(down);
+ expect((await db.query("select 1 from pg_proc where proname='codex_knowledge_set'")).rows).toHaveLength(0);
+ expect(JSON.stringify((await doJogador()).filter(e=>e.id===antigo))).toBe(antes);
 });

@@ -185,6 +185,7 @@ it("seleciona o recipiente vinculado e o tesouro geral na mesma distribuição d
   expect(janela.getByText(/disponíveis · Baú vinculado/)).toBeTruthy();
   fireEvent.change(janela.getByLabelText("Destinatário geral"), { target: { value: "lydia" } });
   fireEvent.change(janela.getByLabelText("Destinatário de Tocha"), { target: { value: "darius" } });
+  fireEvent.click(janela.getByRole("button", { name: "Selecionar todos os destinatários" }));
   fireEvent.click(janela.getByRole("button", { name: "Confirmar distribuição" }));
   await waitFor(() => expect(distribuirOrigens).toHaveBeenCalledTimes(1));
   expect(distribuirLote).not.toHaveBeenCalled();
