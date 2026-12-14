@@ -80,7 +80,7 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
     try {
       const prontos: ItemParaAdicionar[] = [];
       for (const { chave, variacao, ...i } of itens) {
-        if (!i.pronto?.noCatalogo) { const { chave: _chave, variacao: _variacao, ...parte } = i; prontos.push(parte); continue; }
+        if (!i.pronto?.noCatalogo) { prontos.push(i); continue; }
         const d = await salvarNoCatalogo(api!, active!.campaign.id, i.pronto);
         criadas.push(d);
         prontos.push({ itemId: d.id, nome: d.nome, quantity: i.quantity, cd: i.cd });

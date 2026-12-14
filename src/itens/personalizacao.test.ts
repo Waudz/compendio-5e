@@ -26,7 +26,7 @@ it("o nome próprio acompanha o tesouro preparado e volta da janela do recipient
 
 it("a variação preserva a definição e materializa somente a aparência adquirida", () => {
   const variacao = { id: "coelho", nome: "Ensopado de coelho", descricao: "Com legumes", imageId: "imagem" };
-  const base = { id: "a", itemId: "meal-modest", quantity: 2 };
+  const base = { id: "a", itemId: "refeicao-modesta", quantity: 2, customName: undefined as string | undefined };
   const adquirido = comPersonalizacao(base, personalizacaoDaVariacao(variacao, "Refeição modesta"));
   variacao.nome = "Sopa";
   expect(adquirido).toMatchObject({ ...base, customName: "Ensopado de coelho", description: MARCA_DE_DESCRICAO + "Com legumes", imageId: "imagem" });
