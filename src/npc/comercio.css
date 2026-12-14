@@ -60,3 +60,7 @@
 .arm-compacto > details > summary { cursor: pointer; font-weight: 600; }
 .mov-comercial fieldset { min-width: 0; }
 .mov-comercial select, .mov-comercial input[type="number"] { max-width: 100%; min-width: 0; }
+
+@media (max-width: 700px) {
+  .local-conteudo:has(.arm-compacto) > .ficha-subnav { position: static; }
+}

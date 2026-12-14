@@ -14,7 +14,7 @@ import {PRECO_MAXIMO} from '../itens/Movimentacao';
 import {useSelecaoDe,BarraDeSelecao} from '../ui/SelecaoMultipla';
 import {Aviso} from '../Diario';
 
-const imagem=(s:Servico)=><RetratoQuadrado src={s.image} icone={s.category==='Hospedagem'?BedDouble:Utensils} tamanho={56}/>;
+const imagem=(s:Servico)=><RetratoQuadrado src={s.image} icone={s.category==='Hospedagem'?BedDouble:Utensils} tamanho={42}/>;
 export function ImportarModeloComercial({armz,d,onFechar}:{armz:Armazenamentos;d:Deposito;onFechar:()=>void}){
  const unificarConsumo=!!useEntregaComercial();
  const [id,setId]=useState('taberna'),[itens,setItens]=useState(true),[servicos,setServicos]=useState(true),[ilimitado,setIlimitado]=useState(true),[ocupado,setOcupado]=useState(false);

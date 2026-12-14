@@ -23,8 +23,21 @@ test('taberna diretamente no local: criar, vender, cobrar, editar e importar sem
  await expect(pedido.getByRole('button',{name:'Confirmar entrega e cobrança',exact:true})).toBeDisabled();
  await pedido.getByLabel('Adicionar mercadoria ou serviço').selectOption({label:'Acomodação modesta'});
  await expect(pedido.getByLabel('Destinatário')).toBeVisible();
+ await pedido.screenshot({path:info.outputPath('carrinho-coletivo.png')});
+ const viewport = page.viewportSize();
+ if (viewport?.width === 390) {
+  await page.setViewportSize({ ...viewport, width: 375 });
+  await expect(pedido.getByLabel('Destinatário')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await pedido.screenshot({path:info.outputPath('carrinho-375.png')});
+  await page.setViewportSize(viewport);
+ }
  await expectNoHorizontalOverflow(page);
  await page.keyboard.press('Escape');
+ const servico = page.getByRole('listitem',{name:'Acomodação modesta',exact:true});
+ const imagem = await servico.locator('.item-figura').boundingBox();
+ const nomeServico = await servico.locator('.item-nome').boundingBox();
+ if (imagem && nomeServico) expect(imagem.x + imagem.width).toBeLessThanOrEqual(nomeServico.x);
  await expectNoHorizontalOverflow(page);await page.screenshot({path:info.outputPath('comercio-direto.png')});await page.getByRole('button',{name:'Ações de Taberna revisada',exact:true}).click();await page.getByRole('menuitem',{name:'Excluir',exact:true}).click();const excluir=page.getByRole('dialog',{name:'Excluir Taberna revisada',exact:true});await excluir.getByRole('button',{name:'Excluir definitivamente',exact:true}).click();await expect(excluir).toBeHidden();await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('demo:codex:v2:depositos')!).length)).toBe(0);
 });
 
