@@ -179,3 +179,7 @@ Pendência preexistente encontrada no teste de governança `tests/migracoes.test
 - Continuidade do comércio: o carrinho permite selecionar todos os aventureiros. Faltam integração com acompanhantes, saldo no rateio, troca da variação por linha e histórico consolidado da negociação. Estoque e entrega já preservam a aparência do exemplar. Ainda faltam inventário do grupo, montarias e distribuição direta pelo catálogo.
 
 - Validação local do bloco comercial: 42 testes direcionados de variações, movimentação, rateio, cache e migração. A migração 0066 foi aplicada e verificada em produção sob a versão 20261214194949. A verificação de capacidade mantém o fluxo anterior disponível em ambientes sem a migração.
+
+- Na compra coletiva, **Cada um paga pelo que recebe** é o padrão. O carrinho mantém as modalidades igualitária e personalizada para pagadores independentes. O desconto individual é proporcional e fecha na menor moeda habilitada. A cobrança manual continua enviando a entrega sem parcelas financeiras.
+- A 0067 prepara o ajuste de troco que preserva as moedas que não participam do pagamento. A revisão de governança confirmou que a 0053 mudou quatro funções e acrescentou uma capacidade; um rollback válido precisa restaurar as definições anteriores. Também faltam rollbacks da 0054 e da 0055.
+- Continuidade: notificações financeiras, saldos no carrinho, acompanhantes, seleção de variação por compra, histórico consolidado, validação visual, inventário coletivo, montarias e distribuição direta.

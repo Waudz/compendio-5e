@@ -238,3 +238,16 @@ it('0066 importa duas aparências do mesmo item com preços independentes', asyn
   const grants=(await db.query<{p:boolean}>("select has_function_privilege('authenticated','public.codex_storage_delete(uuid,uuid,integer)','execute') as p")).rows[0].p;expect(grants).toBe(false);
  });
 });
+
+it("0067 dá troco sem reconverter a carteira e preserva moedas desabilitadas", async () => {
+  const campanha = (await rpc(U.mestre, "create_campaign", "Troco", "")).rows[0].r;
+  const ativas = (moedas: string[]) => db.query("update public.campaigns set enabled_coins=$2 where id=$1", [campanha, moedas]);
+  const pagar = async (saldo: object, valor: number, moeda: string) =>
+    (await db.query<{ saldo: Record<string, number> }>("select private_ficha.pagar_na_campanha($1,$2::jsonb,$3,$4) as saldo", [campanha, JSON.stringify(saldo), valor, moeda])).rows[0].saldo;
+  await ativas(["cp", "sp", "gp"]);
+  expect(await pagar({ gp: 10, ep: 2 }, 1, "cp")).toEqual({ gp: 9, ep: 2, sp: 9, cp: 9 });
+  expect(await pagar({ gp: 10, sp: 9, cp: 2 }, 92, "cp")).toEqual({ gp: 10, sp: 0, cp: 0 });
+  await ativas(["cp", "gp"]);
+  expect(await pagar({ gp: 10, sp: 8 }, 1, "cp")).toEqual({ gp: 9, sp: 8, cp: 99 });
+  await expect(pagar({ gp: 0, sp: 8 }, 1, "cp")).rejects.toThrow("moedas_insuficientes");
+});
