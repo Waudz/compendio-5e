@@ -178,4 +178,4 @@ Pendência preexistente encontrada no teste de governança `tests/migracoes.test
 
 - Continuidade do comércio: o carrinho permite selecionar todos os aventureiros. Faltam integração com acompanhantes, saldo no rateio, troca da variação por linha e histórico consolidado da negociação. Estoque e entrega já preservam a aparência do exemplar. Ainda faltam inventário do grupo, montarias e distribuição direta pelo catálogo.
 
-- Validação local do bloco comercial: 42 testes direcionados de variações, movimentação, rateio, cache e migração. A migração 0066 segue pendente em produção. Até sua aplicação, permanece disponível o fluxo anterior de venda.
+- Validação local do bloco comercial: 42 testes direcionados de variações, movimentação, rateio, cache e migração. A migração 0066 foi aplicada e verificada em produção sob a versão 20261214194949. A verificação de capacidade mantém o fluxo anterior disponível em ambientes sem a migração.
