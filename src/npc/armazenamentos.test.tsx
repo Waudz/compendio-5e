@@ -53,7 +53,7 @@ describe("comércios e recipientes independentes", () => {
     expect((await codex.todosOsDepositos!("ca"))[0].items[0].quantity).toBe(2);
   });
 
-  it("o NPC sem comércio tem uma opção discreta no Inventário; criar o primeiro faz surgir a aba Comércio, que abre direto nas mercadorias", async () => {
+  it("o NPC sem comércio tem uma opção discreta no Inventário; o comércio criado aparece no próprio Inventário, já aberto nas mercadorias", async () => {
     const codex = codexDemo(true, "ca");
     await codex.save("ca", null, 0, dados("npc", "Gundren"));
     const membership: Membership = { role: "mestre", campaign };
@@ -61,19 +61,17 @@ describe("comércios e recipientes independentes", () => {
     fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Personagens" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Gundren/ }));
     const abas = within(await screen.findByRole("navigation", { name: /Páginas de Gundren/ }));
-    expect(abas.getAllByRole("button").map(t => t.textContent)).toEqual(["Identidade", "Inventário"]);   // sem aba vazia permanente
+    expect(abas.getAllByRole("button").map(t => t.textContent)).toEqual(["Sobre", "Inventário"]);   // o comércio fica dentro do Inventário, sem aba própria
     fireEvent.click(abas.getByRole("button", { name: "Inventário" }));
     fireEvent.click(await screen.findByRole("button", { name: "Criar comércio" }));
     const janela = within(await screen.findByRole("dialog", { name: "Novo comércio" }));
     fireEvent.change(janela.getByLabelText("Nome"), { target: { value: "Ferraria de Gundren" } });
     fireEvent.click(janela.getByRole("button", { name: "Salvar" }));
-    await waitFor(() => expect(within(screen.getByRole("navigation", { name: /Páginas de Gundren/ })).getAllByRole("button").map(t => t.textContent)).toEqual(["Identidade", "Inventário", "Comércio"]));
-    fireEvent.click(screen.getByRole("button", { name: "Comércio" }));
     // um comércio só: as mercadorias já estão à vista, sem cartão para clicar nem seção para expandir
-    const loja = within(await screen.findByRole("region", { name: "Comércio de Gundren" }));
+    const loja = within(await screen.findByRole("region", { name: "Estoques de Gundren" }));
     expect(loja.getByText(/Nenhuma mercadoria/)).toBeTruthy();
     expect(loja.getByRole("button", { name: "Adicionar item" })).toBeTruthy();
     expect(loja.getByRole("button", { name: "Comprar itens" })).toBeTruthy();
-    expect(loja.getByText(/NPC: Gundren/)).toBeTruthy();
+    expect(loja.getByText("Ferraria de Gundren", { selector: "summary" })).toBeTruthy();   // um cabeçalho só, sem repetir o NPC
   });
 });

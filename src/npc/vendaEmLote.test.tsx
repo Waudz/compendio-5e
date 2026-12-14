@@ -38,32 +38,31 @@ async function abrirLoja() {
   await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
   fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Personagens" }));
   fireEvent.click(await screen.findByRole("button", { name: /^Gundren/ }));
-  fireEvent.click(await screen.findByRole("button", { name: "Comércio" }));
-  return { codex, loja, gundren, pagina: within(await screen.findByRole("region", { name: "Comércio de Gundren" })) };
+  fireEvent.click(await screen.findByRole("button", { name: "Inventário" }));
+  return { codex, loja, gundren, pagina: within(await screen.findByRole("region", { name: "Estoques de Gundren" })) };
 }
 
 describe("venda e compra em lote", () => {
-  it("seleciona mercadorias no estoque e vende de uma vez, só com os itens (sem cobrança), com a origem do comércio aberto", async () => {
+  it("seleciona mercadorias no estoque e leva as marcadas ao carrinho, com a origem do comércio aberto e sem cobrança quando o mestre desmarca", async () => {
     const { codex, loja, pagina } = await abrirLoja();
-    const lote = vi.spyOn(codex, "negociarEmLote");
-    expect(pagina.queryByRole("button", { name: "Vender" })).toBeNull();   // sem seleção não há ação de venda
+    const entregar = vi.spyOn(codex.entregaComercial!, "entregar");
     fireEvent.click(pagina.getByRole("button", { name: "Selecionar itens" })); fireEvent.click(pagina.getByRole("checkbox", { name: "Selecionar Adaga" })); fireEvent.click(pagina.getByRole("checkbox", { name: "Selecionar Tocha" }));
-    expect(pagina.getByRole("status").textContent).toBe("2 selecionados");
-    fireEvent.click(pagina.getByRole("button", { name: "Vender" }));
-    const j = within(await screen.findByRole("dialog", { name: "Vender itens" }));
-    expect(j.getByText(/Ferraria · 2 mercadorias selecionadas/)).toBeTruthy();   // só o que foi marcado, sem pesquisar de novo
-    expect(j.queryByText("Espada longa")).toBeNull();
-    expect((j.getByRole("spinbutton", { name: "Preço unitário de Adaga" }) as HTMLInputElement).value).toBe("2");   // o preço cadastrado
-    fireEvent.change(j.getByLabelText("Personagem"), { target: { value: "darius" } });
-    fireEvent.change(j.getByRole("spinbutton", { name: "Quantidade de Adaga" }), { target: { value: "3" } });
-    fireEvent.change(j.getByRole("spinbutton", { name: "Preço unitário de Adaga" }), { target: { value: "1" } });   // negociado
-    expect(j.getByLabelText("Total da venda").textContent).toBe("3 PO 1 PC");
-    fireEvent.click(j.getByRole("button", { name: "Confirmar venda" }));
-    await waitFor(() => expect(lote).toHaveBeenCalledTimes(1));
-    expect(lote.mock.calls[0][1]).toEqual({ de: loja.id, para: "darius", pagar: false, linhas: [{ item: "a", quantidade: 3, preco: { v: 1, u: "gp" } }, { item: "t", quantidade: 1, preco: { v: 1, u: "cp" } }] });
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Vender itens" })).toBeNull());
-    expect((await codex.todosOsDepositos!("ca"))[0].prices.a).toEqual({ v: 2, u: "gp" });   // o preço negociado não muda o cadastrado
-    expect(pagina.queryByRole("status")).toBeNull();   // a seleção foi limpa
+    expect(pagina.getByText("2 selecionados")).toBeTruthy();
+    await waitFor(() => expect((pagina.getAllByRole("button", { name: "Vender" })[0] as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(pagina.getAllByRole("button", { name: "Vender" })[0]);   // o da barra de seleção
+    const j = within(await screen.findByRole("dialog", { name: "Compra coletiva" }));
+    const destinos = j.getAllByLabelText("Destinatário");
+    expect(destinos).toHaveLength(2);   // só o que foi marcado
+    for (const d of destinos) fireEvent.change(d, { target: { value: "darius" } });
+    fireEvent.change(j.getAllByLabelText("Quantidade")[0], { target: { value: "3" } });
+    fireEvent.click(j.getByLabelText("Cobrar moedas automaticamente"));
+    fireEvent.click(j.getByRole("button", { name: "Confirmar entrega sem cobrança" }));
+    await waitFor(() => expect(entregar).toHaveBeenCalledTimes(1));
+    expect(entregar.mock.calls[0][1]).toMatchObject({ storage: loja.id });
+    expect(entregar.mock.calls[0][2]).toMatchObject([{ item: "a", destino: "darius", quantidade: 3 }, { item: "t", destino: "darius", quantidade: 1 }]);
+    expect(entregar.mock.calls[0][4]).toEqual([]);
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Compra coletiva" })).toBeNull());
+    expect((await codex.todosOsDepositos!("ca"))[0].prices.a).toEqual({ v: 2, u: "gp" });   // o preço cadastrado não muda
   });
 
   it("edita preços e quantidades de vários itens de uma vez, sem mexer nos demais nem no catálogo", async () => {
@@ -83,29 +82,32 @@ describe("venda e compra em lote", () => {
     expect(d.items.find(i => i.id === "l")!.quantity).toBe(3);
   });
 
-  it("a ação individual do menu usa a mesma janela, com um item", async () => {
+  it("a ação individual do menu abre o mesmo carrinho, com um item e a cobrança automática ligada", async () => {
     const { codex, pagina } = await abrirLoja();
-    const lote = vi.spyOn(codex, "negociarEmLote");
+    const entregar = vi.spyOn(codex.entregaComercial!, "entregar").mockResolvedValue(undefined as never);
+    await waitFor(() => expect((pagina.getAllByRole("button", { name: "Vender" })[0] as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(pagina.getByRole("button", { name: "Ações de Espada longa" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Vender" }));
-    const j = within(await screen.findByRole("dialog", { name: "Vender itens" }));
-    expect(j.getByText(/1 mercadoria selecionada/)).toBeTruthy();
-    fireEvent.change(j.getByLabelText("Personagem"), { target: { value: "lydia" } });
-    fireEvent.click(j.getByLabelText("Descontar moedas automaticamente"));
-    fireEvent.click(j.getByRole("button", { name: "Confirmar venda" }));
-    await waitFor(() => expect(lote).toHaveBeenCalledTimes(1));
-    expect(lote.mock.calls[0][1]).toMatchObject({ para: "lydia", pagar: true, linhas: [{ item: "l", quantidade: 1 }] });
+    const j = within(await screen.findByRole("dialog", { name: "Compra coletiva" }));
+    expect((j.getByLabelText("Cobrar moedas automaticamente") as HTMLInputElement).checked).toBe(true);
+    fireEvent.change(j.getByLabelText("Destinatário"), { target: { value: "lydia" } });
+    fireEvent.change(j.getByLabelText("Preço unitário"), { target: { value: "3" } });
+    fireEvent.click(j.getByRole("button", { name: "Confirmar entrega e cobrança" }));
+    await waitFor(() => expect(entregar).toHaveBeenCalledTimes(1));
+    expect(entregar.mock.calls[0][2]).toMatchObject([{ item: "l", destino: "lydia", quantidade: 1 }]);
+    expect(entregar.mock.calls[0][4]).toEqual([{ pagador: "lydia", valor: 3, moeda: "gp" }]);
   });
 
-  it("saldo insuficiente aparece na janela, que continua aberta, e nada se move", async () => {
+  it("saldo insuficiente aparece no carrinho, que continua aberto, e nada se move", async () => {
     const { codex, loja, pagina } = await abrirLoja();
-    vi.spyOn(codex, "negociarEmLote").mockRejectedValue(Error("Quem recebe não tem moedas suficientes. Nada foi alterado."));
+    vi.spyOn(codex.entregaComercial!, "entregar").mockRejectedValue(Error("Quem recebe não tem moedas suficientes. Nada foi alterado."));
+    await waitFor(() => expect((pagina.getAllByRole("button", { name: "Vender" })[0] as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(pagina.getByRole("button", { name: "Ações de Adaga" })); fireEvent.click(screen.getByRole("menuitem", { name: "Vender" }));
-    const j = within(await screen.findByRole("dialog", { name: "Vender itens" }));
-    fireEvent.change(j.getByLabelText("Personagem"), { target: { value: "darius" } }); fireEvent.click(j.getByLabelText("Descontar moedas automaticamente"));
-    fireEvent.click(j.getByRole("button", { name: "Confirmar venda" }));
+    const j = within(await screen.findByRole("dialog", { name: "Compra coletiva" }));
+    fireEvent.change(j.getByLabelText("Destinatário"), { target: { value: "darius" } });
+    fireEvent.click(j.getByRole("button", { name: "Confirmar entrega e cobrança" }));
     expect(await j.findByText(/Nada foi alterado/)).toBeTruthy();
-    expect(screen.getByRole("dialog", { name: "Vender itens" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Compra coletiva" })).toBeTruthy();
     expect((await codex.todosOsDepositos!("ca"))[0].items.find(i => i.id === "a")!.quantity).toBe(5);
     expect(loja.items).toHaveLength(0);   // (o objeto antigo não é a fonte da verdade)
   });
@@ -123,7 +125,7 @@ describe("venda e compra em lote", () => {
     const j = within(await screen.findByRole("dialog", { name: "Comprar itens" }));
     expect(j.getByText(/Darius → Ferraria · 1 item selecionada/)).toBeTruthy();
     expect((j.getByLabelText("Personagem vendedor") as HTMLSelectElement).disabled).toBe(true);
-    fireEvent.click(j.getByLabelText("Pagar automaticamente"));
+    expect((j.getByLabelText("Pagar automaticamente") as HTMLInputElement).checked).toBe(true);   // cobrança automática é o padrão
     fireEvent.click(j.getByRole("button", { name: "Confirmar compra" }));
     await waitFor(() => expect(lote).toHaveBeenCalledTimes(1));
     expect(lote.mock.calls[0][1]).toMatchObject({ de: "darius", para: loja.id, pagar: true, linhas: [{ item: "g", quantidade: 1 }] });
