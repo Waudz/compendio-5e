@@ -110,6 +110,9 @@ export function EntregaComercial({ cid, origem, itens, servicos = [], pessoas, a
     <label>Desconto (%)<input disabled={ocupado} type="number" min={0} max={100} value={desconto} onChange={e => setDesconto(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}/></label>
     <p>Subtotal: {textoDoTotal(totais)}. Total com desconto: {textoDoTotal(ajustados)}.</p>
     <fieldset disabled={ocupado}><legend>Dividir o pagamento para conferência</legend>
+      {pessoas.length > 1 && <button type="button" onClick={() => setPagadores(pagadores.length === pessoas.length ? [] : pessoas.map(p => p.id))}>
+        {pagadores.length === pessoas.length ? "Desmarcar todos" : "Selecionar todos os aventureiros"}
+      </button>}
       {pessoas.map(p => <label key={p.id}><input type="checkbox" checked={pagadores.includes(p.id)} onChange={e => setPagadores(a => e.target.checked ? [...a, p.id] : a.filter(id => id !== p.id))}/>{p.nome}</label>)}
       <label>Divisão<select value={manual ? "manual" : "igual"} onChange={e => {
         setValores(Object.fromEntries(parcelas.map(p => [p.pagador, Object.fromEntries(p.moedas.map(m => [m.u, m.v]))])));

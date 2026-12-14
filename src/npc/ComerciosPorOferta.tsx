@@ -254,7 +254,7 @@ function JanelaComercial({ contexto, comercio, onFechar, emPagina=false }: { con
     }}/>}
     {coletiva && <EntregaComercial cid={cid} origem={{ comercio: comercio.id, version: comercio.version }}
       servicos={d?.services ?? []}
-      pessoas={identidades.map(i => ({ id: i.id, nome: i.nome }))}
+      pessoas={identidades.filter(i => !i.situacao).map(i => ({ id: i.id, nome: i.nome }))}
       itens={ofertas.filter(i => selecao.marcado(i.oferta!)).map(i => ({
         item: i.oferta!, itemId: i.exemplar.itemId, baseItemId: i.exemplar.baseItemId, imageId: i.exemplar.imageId, nome: nomeDe(i.exemplar), disponivel: i.unlimited ? Infinity : i.exemplar.quantity,
         preco: preco(i.valor, i.moeda) ?? precoDoCatalogo(i.exemplar.itemId) ?? undefined,

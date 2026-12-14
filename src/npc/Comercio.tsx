@@ -284,7 +284,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     {comercio && entrega && !!d.services?.length && <button type="button" className="btn-secondary" onClick={() => setColetiva(true)}>Montar pedido</button>}
     {coletiva && cid && <EntregaComercial cid={cid} origem={{ storage: d.id, version: d.version }}
       servicos={d.services ?? []}
-      pessoas={pessoasDaEntrega.map(p => ({ id: p.id, nome: p.nome }))}
+      pessoas={pessoasDaEntrega.filter(p => !p.situacao).map(p => ({ id: p.id, nome: p.nome }))}
       itens={d.items.filter(i => sel.marcado(i.id)).map(i => ({
         item: i.id, itemId: i.itemId, baseItemId: i.baseItemId, imageId: i.imageId, nome: nomeDe(i), disponivel: d.unlimited?.includes(i.id) ? Infinity : i.quantity,
         preco: d.prices[i.id] ?? precoDoCatalogo(i.itemId) ?? undefined,
