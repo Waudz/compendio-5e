@@ -3,7 +3,7 @@
 import { RodapeFormulario } from "./ui/RodapeFormulario";
 import { Dices, Heart, Skull, Swords, Pencil, Gift, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { agirNoCombatente, definirIniciativa, definirPvCombatente, mudarLado, renomearCombatente, rolarD20, textoRolagem, type EstadoCombate, type Lado, type Rolagem } from "./combate";
+import { agirNoCombatente, definirIniciativa, definirPvCombatente, moverNoEmpate, mudarLado, renomearCombatente, rolarD20, textoRolagem, type EstadoCombate, type Lado, type Rolagem } from "./combate";
 import { numero, rotuloLado } from "./CombateCompartilhado";
 import { ControleNumerico } from "./ControleNumerico";
 import { CriaturaIdentidade } from "./CriaturaIdentidade";
@@ -43,7 +43,9 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
   const pvMax = c.daFicha || !c.pvMax ? c.pvMax : pvMaximoComExaustao(c.pvMax, exaustao);
   const comNiveis = !!c.daFicha || (!!c.pvMax && !(c.ref?.tipo === "personagem"));
   const condicao = (k: string, ativa: boolean) => { if (!aguardandoFicha && !naFicha(c, { tipo: "condicao", nome: k, ativa })) agir({ tipo: "condicao", nome: k, ativa }); };
-  const rolar = () => { const r = rolarD20(bonus + (c.modificadores ?? []).reduce((s, m) => s + (m.alvo === "initiative" ? m.valor : 0), 0), undefined, exaustao >= 1);   // iniciativa é um teste de Destreza
+  const [dadoFisico, setDadoFisico] = useState<string | null>(null);
+  const modificador = bonus + (c.modificadores ?? []).reduce((s, m) => s + (m.alvo === "initiative" ? m.valor : 0), 0);
+  const rolar = () => { const r = rolarD20(modificador, undefined, exaustao >= 1);   // iniciativa é um teste de Destreza
     aoRolar(r); aplicar(e => definirIniciativa(e, c.id, r.total)); };
   // o resultado aparece num balão junto ao dado e some sozinho
   useEffect(() => { if (!rolagem) return; setBalao(true); const t = setTimeout(() => setBalao(false), 4000); return () => clearTimeout(t); }, [rolagem]);
@@ -54,6 +56,11 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
     ...LADOS.filter(l => l !== c.lado).map(l => ({ rotulo: `Passar para ${rotuloLado[l].toLowerCase()}s`, icone: Swords, acao: () => void aplicar(e => mudarLado(e, c.id, l)) })),
     ...(!c.daFicha && c.pvMax ? [c.pv === 0 ? { rotulo: "Restaurar PV", icone: Heart, acao: () => void aplicar(e => definirPvCombatente(e, c.id, c.pvMax!)) } : { rotulo: "Marcar como caído (0 PV)", icone: Skull, acao: () => void aplicar(e => definirPvCombatente(e, c.id, 0)) }] : []),
     ...(aoLoot ? [{ rotulo: "Gerenciar loot", icone: Gift, acao: aoLoot }] : []),
+    ...(c.iniciativa === undefined ? [] : [
+      { rotulo: "Subir no empate", icone: Swords, acao: () => aplicar(e => moverNoEmpate(e, c.id, -1)) },
+      { rotulo: "Descer no empate", icone: Swords, acao: () => aplicar(e => moverNoEmpate(e, c.id, 1)) },
+    ]),
+    { rotulo: "Informar d20 físico", icone: Dices, acao: () => setDadoFisico("") },
     { rotulo: "Remover da iniciativa", icone: Trash2, perigo: true, separa: true, acao: aoRemover }];
   return <li className={`ini-item ini-v2 lado-${c.lado}${c.pvMax && c.pv === 0 ? " derrotado" : ""}${atual ? " atual" : ""}`} aria-current={atual ? "true" : undefined}>
     <div className="ini-v2-id" title={c.nome}>
@@ -62,8 +69,18 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
         detalhes={<>{rotuloLado[c.lado]}{c.ref ? (c.ref.tipo === "monstro" ? " · Bestiário" : c.ref.tipo === "npc" ? " · NPC" : " · personagem") : ""}{c.ca ? ` · CA ${c.ca + (c.modificadores ?? []).reduce((s, m) => s + (m.alvo === "ac" ? m.valor : 0), 0)}` : ""}</>}/>
     </div>
     <div className="ini-v2-ini">
-      <label className="ini-valor"><span>Iniciativa</span><input aria-label={`Iniciativa de ${c.nome}`} inputMode="decimal" defaultValue={c.iniciativa} key={c.iniciativa}
+      <label className="ini-valor"><span>Iniciativa</span><input aria-label={`Iniciativa de ${c.nome}`} inputMode="decimal" title="Informe o resultado total, já com o modificador" placeholder="Pendente" defaultValue={c.iniciativa ?? ""} key={c.iniciativa}
         onBlur={e => { const n = numero(e.target.value); if (n !== undefined && n !== c.iniciativa) aplicar(x => definirIniciativa(x, c.id, n)); }}/></label>
+      {dadoFisico !== null && <Modal titulo="Iniciativa com d20 físico" onFechar={() => setDadoFisico(null)}>
+        <form onSubmit={e => { e.preventDefault(); const dado = Number(dadoFisico); if (!Number.isInteger(dado) || dado < 1 || dado > 20) return;
+          const total = dado + modificador;
+          if (aplicar(x => definirIniciativa(x, c.id, total))) { aoRolar({ dado, modificador, total }); setDadoFisico(null); }
+        }}>
+          <label>Resultado do d20<input type="number" min={1} max={20} required value={dadoFisico} onChange={e => setDadoFisico(e.target.value)}/></label>
+          <p>Modificador: {modificador >= 0 ? "+" : ""}{modificador}</p>
+          <button type="submit" className="btn-primary">Confirmar iniciativa</button>
+        </form>
+      </Modal>}
       <span className="ini-v2-dado"><button type="button" className="btn-secondary ini-icone" onClick={rolar} aria-label={`Rolar iniciativa de ${c.nome}`} title={(bonus ? `1d20 ${bonus > 0 ? "+" : "−"}${Math.abs(bonus)}` : "1d20") + (exaustao >= 1 ? " com desvantagem (exaustão)" : "")}><Dices size={15} aria-hidden="true"/></button>
         {rolagem && balao && <span className="ini-balao" role="status" aria-label={`Resultado da rolagem de ${c.nome}`}>{textoRolagem(rolagem)}</span>}</span>
     </div>

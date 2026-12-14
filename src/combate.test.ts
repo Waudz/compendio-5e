@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adicionar, alterarPv, combateVazio, definirIniciativa, enviarParaCombate, lerCombate, lerEncontros, ordenar, proximoTurno, remover, alternarCondicao, duplicarEncontro, renomearEncontro, rolarIniciativa, turnoAnterior , type Encontro } from "./combate";
+import { adicionar, alterarPv, combateVazio, definirIniciativa, enviarParaCombate, iniciarCombate, moverNoEmpate, lerCombate, lerEncontros, ordenar, proximoTurno, remover, alternarCondicao, duplicarEncontro, renomearEncontro, rolarIniciativa, turnoAnterior , type Encontro } from "./combate";
 
 const base = () => combateVazio();
 const monta = () => { let e = base(); e = adicionar(e, { nome: "Goblin", iniciativa: 12, lado: "inimigo", pv: 7, pvMax: 7 }); e = adicionar(e, { nome: "Lydia", iniciativa: 18, lado: "aliado" }); e = adicionar(e, { nome: "Orc", iniciativa: 12, lado: "inimigo" }); return e; };
@@ -9,7 +9,7 @@ describe("lógica da iniciativa", () => {
     expect(ordenar(monta().combatentes).map(c => c.nome)).toEqual(["Lydia", "Goblin", "Orc"]);
   });
   it("o primeiro da ordem começa com o turno; próximo turno avança e a rodada sobe ao voltar ao início", () => {
-    let e = monta(); expect(e.turno).toBe(e.combatentes[0].id); expect(e.rodada).toBe(1);
+    let e = iniciarCombate(monta()); expect(e.turno).toBe(e.combatentes[0].id); expect(e.rodada).toBe(1);
     e = proximoTurno(e); e = proximoTurno(e); expect(e.combatentes.find(c => c.id === e.turno)?.nome).toBe("Orc"); e = proximoTurno(e);
     expect(e.combatentes.find(c => c.id === e.turno)?.nome).toBe("Lydia"); expect(e.rodada).toBe(2);
   });
@@ -19,7 +19,7 @@ describe("lógica da iniciativa", () => {
     e = alterarPv(e, gob.id, 99); expect(e.combatentes.find(c => c.id === gob.id)?.pv).toBe(7); expect(alterarPv(e, lyd.id, -5)).toEqual(e);
   });
   it("remover quem está no turno passa o turno ao seguinte; remover o último zera o turno", () => {
-    let e = monta(); const lyd = e.combatentes[0]; e = remover(e, lyd.id); expect(e.combatentes.find(c => c.id === e.turno)?.nome).toBe("Goblin");
+    let e = iniciarCombate(monta()); const lyd = e.combatentes[0]; e = remover(e, lyd.id); expect(e.combatentes.find(c => c.id === e.turno)?.nome).toBe("Goblin");
     for (const c of [...e.combatentes]) e = remover(e, c.id); expect(e.turno).toBeNull(); expect(e.combatentes).toEqual([]);
   });
   it("mudar a iniciativa reordena; nome vazio e valor inválido são ignorados", () => {
@@ -72,7 +72,7 @@ describe("remoção durante a ordem de iniciativa", () => {
 describe("combate: condições, referências, turno anterior, rolagem e encontros", () => {
   const base = () => { let e = combateVazio(); e = adicionar(e, { nome: "Orc", iniciativa: 10, lado: "inimigo" }); e = adicionar(e, { nome: "Lydia", iniciativa: 15, lado: "aliado" }); return e; };
   it("turno anterior recua dentro da rodada e, no primeiro, volta à rodada anterior (nunca abaixo de 1)", () => {
-    let e = base(); expect(turnoAnterior(e)).toEqual(e);   // rodada 1, primeiro: não há para onde voltar
+    let e = iniciarCombate(base()); expect(turnoAnterior(e)).toEqual(e);   // rodada 1, primeiro: não há para onde voltar
     e = proximoTurno(proximoTurno(e)); expect(e.rodada).toBe(2);
     const t = turnoAnterior(e); expect(t.rodada).toBe(1); expect(t.combatentes.find(c => c.id === t.turno)?.nome).toBe("Orc");
     expect(turnoAnterior(t).combatentes.find(c => c.id === turnoAnterior(t).turno)?.nome).toBe("Lydia");
@@ -103,4 +103,19 @@ describe("combate: condições, referências, turno anterior, rolagem e encontro
     expect(enviarParaCombate(combateVazio(), enc).combatentes.every(c => c.ref?.id === "goblin")).toBe(true);
     expect(lerEncontros(JSON.stringify([enc]))[0].participantes[0].ref).toEqual({ tipo: "monstro", id: "goblin" });
   });
+});
+
+it("bloqueia o início pendente, respeita zero e negativos e conserva o turno ao reordenar", () => {
+  let e = combateVazio();
+  for (const [id, nome, iniciativa] of [["dez","Zumbi 10",0], ["dois","Zumbi 2",0], ["aliado","Aliado",-2], ["pendente","Pendente", undefined]] as const)
+    e = adicionar(e, { id, nome, iniciativa, lado: "aliado" });
+  e = lerCombate(JSON.stringify(e));
+  expect(e.turno).toBeNull();
+  expect(iniciarCombate(e)).toBe(e);
+  e = iniciarCombate(definirIniciativa(e, "pendente", -5));
+  expect(e.turno).toBe("dois");
+  e = lerCombate(JSON.stringify(moverNoEmpate(e, "dez", -1)));
+  expect(e.combatentes.slice(0, 2).map(c => c.id)).toEqual(["dez", "dois"]);
+  expect(e.turno).toBe("dois");
+  expect(adicionar(e, { id: "novo", nome: "Novo", iniciativa: 20, lado: "aliado" }).turno).toBe("dois");
 });
