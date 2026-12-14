@@ -54,7 +54,7 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
   const soDocumentos = filtros.categoria === "documentos";
   const resultados = useMemo(() => {
     if (soDocumentos) return [];
-    const lista = consultar(indice, { filtros, ordenar: ordem || undefined }).filter(i => permitido(i.id) && (!termo || combinaComABusca(i, termo))).map(i => ({ id: i.id, nome: i.nome }));
+    const lista = consultar(indice, { filtros, ordenar: ordem || undefined }).filter(i => permitido(i.id) && (!termo || combinaComABusca(i, termo) || (personalizavel && itemDaCampanha(i.id)?.variacoes?.some(v => normalizar(v.nome).includes(termo))))).map(i => ({ id: i.id, nome: i.nome }));
     const filtrando = Object.values(filtros).some(v => v !== "" && v !== false);
     if (!filtrando) lista.push(...extras.filter(e => permitido(e.id) && !indice.itens.some(c => c.id === e.id) && (!termo || combinaComABusca(e, termo))));
     if (!ordem) lista.sort((a, b) => (termo ? Number(normalizar(b.nome).startsWith(termo)) - Number(normalizar(a.nome).startsWith(termo)) : 0) || porNome(a, b));
@@ -62,7 +62,10 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
   }, [indice, filtros, ordem, termo, extras, permitido, soDocumentos]);
   const docs = soDocumentos || (termo && !filtros.categoria) ? documentos.filter(d => normalizar(d.title).includes(termo)) : [];
 
-  const incluir = (itemId: string, nome: string) => setItens(atuais => atuais.some(i => i.chave === itemId) ? atuais : [...atuais, { chave: itemId, itemId, nome, quantity: 1, baseItemId: baseDoItem(itemId) }]);
+  const incluir = (itemId: string, nome: string, variacao?: import("./personalizacao").VariacaoDeItem) => {
+    const chave = variacao ? itemId + ":" + variacao.id : itemId;
+    setItens(atuais => atuais.some(i => i.chave === chave) ? atuais : [...atuais, { chave, itemId, nome, quantity: 1, baseItemId: baseDoItem(itemId), variacao: variacao?.id, ...(variacao ? personalizacaoDaVariacao(variacao, nome) : {}) }]);
+  };
   const ajustar = (chave: string, campos: Partial<Selecionado>) => setItens(atuais => atuais.map(i => i.chave === chave ? { ...i, ...campos } : i));
   const retirar = (chave: string) => setItens(atuais => atuais.filter(i => i.chave !== chave));
   const faltaBase = itens.filter(i => !i.pronto && precisaDeBase(i.itemId, i.baseItemId));
@@ -145,6 +148,10 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
                 <span><strong>{i.nome}</strong>{linhasDoItem(i.id).map(l => <small key={l}>{l}</small>)}{custo && <small>{formatarValor(custo)}</small>}</span></button>
               {sel ? <span className="adicao-qtd">{quantidade(sel)}<button type="button" className="adicao-retirar" aria-label={`Retirar ${i.nome} da seleção`} onClick={() => retirar(i.id)}><X size={14} aria-hidden="true"/></button></span>
                 : <button type="button" className="btn-secondary adicao-mais" aria-label={`Adicionar ${i.nome}`} onClick={() => incluir(i.id, i.nome)}><Plus size={14} aria-hidden="true"/> Adicionar</button>}
+              {personalizavel && itemDaCampanha(i.id)?.variacoes?.map(v => {
+                const chave = i.id + ":" + v.id, escolhida = itens.find(x => x.chave === chave);
+                return <div key={v.id} className="row"><span>{v.nome}</span>{escolhida ? <>{quantidade(escolhida)}<button type="button" className="btn-link" onClick={() => retirar(chave)}>Retirar {v.nome}</button></> : <button type="button" className="btn-secondary" onClick={() => incluir(i.id, i.nome, v)}>Adicionar {v.nome}</button>}</div>;
+              })}
             </li>;
           })}
           {resultados.length > limite && <li className="adicao-resto"><button type="button" className="btn-link" onClick={() => setLimite(l => l + PAGINA)}>Mostrar mais ({resultados.length - limite})</button></li>}
@@ -154,7 +161,7 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
       </div>
       {revisando && <ul className="adicao-lista" aria-label="Itens selecionados">
         {itens.map(i => <li key={i.chave} className="adicao-revisao">
-          <span className="adicao-abrir"><ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} proprio={i.pronto?.proprio} nome={i.nome}/><span><strong>{i.nome}</strong>{i.pronto?.proprio?.peso != null && <small>{kg(i.pronto.proprio.peso)}</small>}</span></span>
+          <span className="adicao-abrir"><ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId} proprio={i.pronto?.proprio} nome={i.nome}/><span><strong>{i.customName ?? i.nome}</strong>{i.customName && <small>{i.nome}</small>}{i.pronto?.proprio?.peso != null && <small>{kg(i.pronto.proprio.peso)}</small>}</span></span>
           <span className="adicao-qtd">{quantidade(i)}
             {permiteCD && <label className="loot-config-cd">CD<input type="number" min={1} max={40} aria-label={`CD de ${i.nome}`} value={i.cd ?? ""} onChange={e => { const cd = e.target.valueAsNumber; ajustar(i.chave, { cd: Number.isInteger(cd) && cd >= 1 && cd <= 40 ? cd : undefined }); }}/></label>}
             <button type="button" className="adicao-retirar" aria-label={`Retirar ${i.nome} da seleção`} onClick={() => { retirar(i.chave); if (total === 1) setRevisando(false); }}><X size={14} aria-hidden="true"/></button></span>
