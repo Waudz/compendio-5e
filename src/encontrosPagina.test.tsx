@@ -7,7 +7,7 @@ import { adicionarParticipante, chaveCombate, chaveEncontros, definirDescricao, 
 
 vi.mock("./AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
 vi.mock("./CampaignsContext", () => ({ useCampaigns: () => ({ active: { role: "mestre", campaign: { id: "c1", name: "Véu Negro" } } }) }));
-import { EncontrosPanel } from "./Iniciativa";
+import { EncontrosPanel, IniciativaPanel } from "./Iniciativa";
 
 const base: Encontro = { id: "e1", nome: "Covil", participantes: [{ id: "p1", nome: "Goblin", quantidade: 2, pv: 7 }] };
 beforeEach(() => localStorage.clear());
@@ -96,12 +96,12 @@ describe("tela Encontros: lista e página", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Abrir encontro Covil" }));
     fireEvent.click(screen.getByRole("button", { name: "Iniciar encontro" }));
     fireEvent.click(screen.getByRole("button", { name: "Iniciar com combate" }));
-    const envio = within(screen.getByRole("dialog", { name: "Enviar à Iniciativa" }));
-    await waitFor(() => expect((envio.getByLabelText("Modificador de Goblin") as HTMLInputElement).value).toBe("2"));
+    expect(screen.queryByRole("dialog", { name: "Enviar à Iniciativa" })).toBeNull();
+    cleanup(); render(<IniciativaPanel/>);
+    await waitFor(() => expect(screen.getByLabelText("Modificador de Goblin").textContent).toBe("+2"));
+    expect((screen.getByLabelText("d20 de Goblin") as HTMLInputElement).value).toBe("");
     vi.spyOn(Math, "random").mockReturnValue(0.5);
-    fireEvent.click(envio.getByRole("button", { name: "Rolar iniciativa de Goblin" }));
-    expect((envio.getByLabelText("Iniciativa de Goblin") as HTMLInputElement).value).toBe("13");
-    fireEvent.click(envio.getByRole("button", { name: "Enviar 1 ao combate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rolar iniciativa de Goblin" }));
     await waitFor(() => expect(JSON.parse(localStorage.getItem(chaveCombate("u1", "c1"))!).combatentes[0].iniciativa).toBe(13));
   });
   it("na página, envia só parte das criaturas para a Iniciativa e o encontro fica intacto", async () => {
@@ -112,11 +112,9 @@ describe("tela Encontros: lista e página", () => {
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
     fireEvent.click(within(pagina).getByRole("button", { name: "Selecionar criaturas" })); fireEvent.click(within(pagina).getByLabelText("Selecionar Goblin 1")); fireEvent.click(within(pagina).getByLabelText("Selecionar Goblin 2"));
     fireEvent.click(within(pagina).getByRole("button", { name: "Enviar à Iniciativa" }));
-    const dialogo = screen.getByRole("dialog", { name: "Enviar à Iniciativa" });
-    fireEvent.change(within(dialogo).getByLabelText("Iniciativa de Goblin 1"), { target: { value: "14" } });
-    fireEvent.click(within(dialogo).getByRole("button", { name: /Enviar 2 ao combate/ }));
+    expect(screen.queryByRole("dialog", { name: "Enviar à Iniciativa" })).toBeNull();
     await waitFor(() => expect(JSON.parse(localStorage.getItem(chaveCombate("u1", "c1"))!).combatentes.map((c: { nome: string }) => c.nome).sort()).toEqual(["Goblin 1", "Goblin 2"]));
-    expect(JSON.parse(localStorage.getItem(chaveCombate("u1", "c1"))!).combatentes.find((c: { nome: string }) => c.nome === "Goblin 1").iniciativa).toBe(14);
+    expect(JSON.parse(localStorage.getItem(chaveCombate("u1", "c1"))!).combatentes.every((c: { iniciativa?: number }) => c.iniciativa === undefined)).toBe(true);
     expect(JSON.parse(localStorage.getItem(chaveEncontros("u1", "c1"))!)[0].participantes).toEqual(enc.participantes);
     expect(JSON.parse(localStorage.getItem(chaveEncontros("u1", "c1"))!)[0]).toMatchObject({ participantes: enc.participantes });   // configuração original intacta
   });

@@ -1,4 +1,4 @@
-import { criarEncontro, test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria , voltarAosEncontros, fecharBusca } from './fixtures';
+import { criarEncontro, test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria , voltarAosEncontros, fecharBusca, comecarCombate } from './fixtures';
 
 // Interface do modo NUVEM exercitada com o servidor FALSO do modo de demonstração (`?demo=mestre&nuvem=1`, só em dev). Isto valida a tela, o salvamento automático e a retomada;
 // a segurança do banco é validada à parte (supabase/*-rls.test.ts em PostgreSQL isolado) e o Supabase hospedado NÃO é tocado.
@@ -22,10 +22,11 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   if (await page.getByRole('button', { name: 'Adicionar ao combate' }).count()) await page.getByRole('button', { name: 'Adicionar ao combate' }).click();
   await expect(cartao.getByRole('listitem', { name: 'Goblin', exact: true }).getByText('PV 7/7', { exact: true })).toBeVisible();
   await voltarAosEncontros(page);
-  await page.getByRole('listitem', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Abrir encontro Emboscada na estrada', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click(); await page.getByRole('button', { name: /^Enviar 1 ao combate/ }).click();
-  await expect(page.getByText(/foi enviado para a Iniciativa/)).toBeVisible();
+  await page.getByRole('listitem', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Abrir encontro Emboscada na estrada', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click();
+  await expect(page.getByText(/foi para a Iniciativa/)).toBeVisible();
   // 2. conduz o combate
   await navigate(page, 'Iniciativa');
+  await comecarCombate(page);
   await expect(page.getByRole('heading', { name: 'Iniciativa', exact: true })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Combatentes' }).getByText('Goblin', { exact: true })).toBeVisible();
   // a aba Encontros continua aberta (o menu não substitui abas): escopo no formulário do combate
@@ -73,8 +74,9 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   await expect(page.getByRole('listitem', { name: 'Encontro Emboscada na estrada' })).toBeVisible();
   await page.getByRole('listitem', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Ações de Emboscada na estrada', exact: true }).click(); await page.getByRole('menuitem', { name: 'Restaurar original', exact: true }).click();
   await page.getByRole('dialog', { name: 'Restaurar encontro', exact: true }).getByRole('button', { name: 'Restaurar', exact: true }).click();
-  await page.getByRole('button', { name: 'Abrir encontro Emboscada na estrada', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click(); await page.getByRole('button', { name: /^Enviar 1 ao combate/ }).click();
+  await page.getByRole('button', { name: 'Abrir encontro Emboscada na estrada', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click();
   await navigate(page, 'Iniciativa');
+  await comecarCombate(page);
   await expect(page.getByRole('group', { name: 'Combatentes' }).getByText('Goblin', { exact: true })).toBeVisible();
   await expect(page.getByText('Rodada 1', { exact: true })).toBeVisible();
 });
@@ -123,8 +125,9 @@ test('materiais por CD: edição compacta, derrota, teste cumulativo e persistê
   await page.screenshot({ path: info.outputPath('encontro-preparado.png') });
   await encontro.getByRole('button', { name: 'Iniciar encontro', exact: true }).click();
   await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click();
-  await page.getByRole('button', { name: /^Enviar 1 ao combate/ }).click();
+ 
   await navigate(page, 'Iniciativa');
+  await comecarCombate(page);
   await page.getByLabel('Quantidade de dano ou cura de Aranha Gigante', { exact: true }).fill('99');
   await page.getByRole('button', { name: 'Causar dano a Aranha Gigante', exact: true }).click();
   await expect(page.getByLabel('PV de Aranha Gigante', { exact: true })).toContainText('PV 0/26');

@@ -2,6 +2,8 @@ import { useComRetratosDosNpcs } from "./npc/RetratoDoNpc";
 import { useBancoDeNpcs, useFichasComNpcs, useVidas } from "./npc/estado";
 import { confirmarApp } from "./ui/ConfirmarGlobal";
 import { BuscaCombatentes, type EscolhaDeCombatentes } from "./BuscaCombatentes";
+import { PreparacaoDaIniciativa, type AventureiroDaPreparacao } from "./PreparacaoDaIniciativa";
+import { lerPvFicha } from "./pvFicha";
 import { useFecharMenu } from "./useFecharMenu";
 import { Linha, type Aplicar } from "./IniciativaLinha";
 import { ChevronLeft, ChevronRight, Ellipsis, LayoutGrid, List, Plus, RotateCcw, Swords, Trash2, Columns2 } from "lucide-react";
@@ -126,16 +128,17 @@ export function IniciativaPanel() {
     for (const n of escolha.npcs) {
       const id = novoId(), pvs = { pv: n.pvAtual, pvMax: n.pvMax };
       if (n.tipo === "personagem") { passos.push(e => (jaEsta(e, n.id) ? e : adicionar(e, { id, nome: n.nome, lado: "aliado", ...pvs, ref: { tipo: n.tipo, id: n.id } }))); continue; }
-      const bonus = modAtributo(n.destreza), r = rolarD20(bonus);
-      bonusDe[id] = bonus; rolou[id] = r;
-      passos.push(e => (jaEsta(e, n.id) ? e : definirIniciativa(adicionar(e, { id, nome: nomeCombatenteDisponivel(e, n.nome), lado: "neutro", ...pvs, ca: n.ca, ref: { tipo: n.tipo, id: n.id } }), id, r.total)));
+      const bonus = modAtributo(n.destreza), r = combate?.preparando ? undefined : rolarD20(bonus);
+      bonusDe[id] = bonus; if (r) rolou[id] = r;
+      passos.push(e => { if (jaEsta(e, n.id)) return e; const novo = adicionar(e, { id, nome: nomeCombatenteDisponivel(e, n.nome), lado: "neutro", ...pvs, ca: n.ca, ref: { tipo: n.tipo, id: n.id } }); return r ? definirIniciativa(novo, id, r.total) : novo; });
     }
     for (const { monstro: m, quantidade } of escolha.monstros) {
       const bonus = modAtributo(m.atributos.dex);
       for (let i = 0; i < quantidade; i++) {
-        const id = novoId(), r = escolha.iniciativa === null ? rolarD20(bonus) : undefined;
+        const id = novoId(), r = escolha.iniciativa === null && !combate?.preparando ? rolarD20(bonus) : undefined;
         bonusDe[id] = bonus; if (r) rolou[id] = r;
-        passos.push(e => definirIniciativa(adicionar(e, { id, nome: nomeCombatenteDisponivel(e, quantidade > 1 ? `${m.nome} 1` : m.nome), lado: "inimigo", pv: m.pv, pvMax: m.pv, ca: m.ca, ref: { tipo: "monstro", id: m.id } }), id, r?.total ?? escolha.iniciativa!));
+        const valor = r?.total ?? (escolha.iniciativa === null ? undefined : escolha.iniciativa);
+        passos.push(e => { const novo = adicionar(e, { id, nome: nomeCombatenteDisponivel(e, quantidade > 1 ? `${m.nome} 1` : m.nome), lado: "inimigo", pv: m.pv, pvMax: m.pv, ca: m.ca, ref: { tipo: "monstro", id: m.id } }); return valor === undefined ? novo : definirIniciativa(novo, id, valor); });
       }
     }
     if (!passos.length) return;
@@ -193,6 +196,25 @@ export function IniciativaPanel() {
     setErroFinalizar(r.ok ? null : r.error);
     await vit.loja?.ler([id]);
   };
+  /** Os PV vêm da ficha; quem não puder ser lido fica de fora, com o motivo. */
+  const incluirAventureiros = async (lista: AventureiroDaPreparacao[]): Promise<string | null> => {
+    const falhas: string[] = [];
+    for (const p of lista) {
+      const r = fichas ? await lerPvFicha(fichas, p.id) : undefined;
+      if (r?.ok) adicionarPersonagem(p, r.dados.max, r.dados.atual);
+      else falhas.push(`${p.nome}: ${r && !r.ok ? r.erro : "ficha indisponível"}`);
+    }
+    return falhas.length ? `Não foi possível adicionar ${falhas.join("; ")}` : null;
+  };
+  const preparando = !!combate?.preparando;
+  const busca = (lateral?: React.ReactNode) => combate && <BuscaCombatentes preparando={preparando} lateral={lateral} campaignId={campaignId} encontros={encontros.status === "pronto" ? encontros.valor : null} adicionar={adicionarEscolhidos} emCombate={new Set(combate.combatentes.flatMap(c => [...(c.encontro ? [`${c.encontro.encontroId}:${c.encontro.criaturaId}`] : []), ...(c.ref ? [`${c.ref.tipo}:${c.ref.id}`] : [])]))}
+      enviar={enc => { if (!aplicar(e => enviarParaCombate(e, enc))) return; lojaEnc.aplicar(l => l.map(x => x.id === enc.id ? marcarEnviado(x, enc) : x)); }} avulso={<form className="ini-form" onSubmit={submeter} aria-label="Adicionar combatente">
+        <label>Nome<input value={nome} onChange={e => setNome(e.target.value)} required maxLength={60}/></label>
+        <label>Iniciativa<input inputMode="decimal" value={ini} onChange={e => setIni(e.target.value)} placeholder="0"/></label>
+        <label>PV (opcional)<input inputMode="numeric" value={pv} onChange={e => setPv(e.target.value)}/></label>
+        <label>Lado<select value={lado} onChange={e => setLado(e.target.value as Lado)}>{(Object.keys(rotuloLado) as Lado[]).map(l => <option key={l} value={l}>{rotuloLado[l]}</option>)}</select></label>
+        <button type="submit" className="btn-secondary"><Plus size={15} aria-hidden="true"/> Adicionar</button>
+      </form>}/>;
   return <div className="content iniciativa">
     <h1 className="titulo-repetido">Iniciativa</h1>
     {estado.status === "carregando" && <div className="notice carregando-suave" role="status" aria-live="polite">Carregando o combate…</div>}
@@ -203,6 +225,8 @@ export function IniciativaPanel() {
     {combate && <>
       {(!loja.nuvem || loja.sync === "falha" || loja.sync === "conflito" || loja.sync === "permissao") && <ModoArmazenamento nuvem={loja.nuvem} sync={loja.sync} mensagem={loja.mensagem} o="o combate" onTentar={loja.tentar} onRecarregar={() => void loja.recarregar()}/>}
       {loja.nuvem && <BackupLocal chave={chaveCombate(userId, campaignId)} rotulo="combate"/>}
+      {preparando ? <PreparacaoDaIniciativa combate={vivo!} campaignId={campaignId} retratos={retratos} bonus={mods} aplicar={aplicar} adicionarAventureiros={incluirAventureiros}
+        remover={ids => removerCombatente(x => ids.reduce((acc, id) => remover(acc, id), x))} iniciar={() => aplicar(x => iniciarCombate(x, inaptos))} descartar={() => setFinalizando(true)} adicionar={busca()}/> : <>
       <div className="ini-turnos-topo"><FaixaTurnos ordem={ordem} turno={combate.turno} retratos={retratos}/>
       <div className="ini-barra ini-controles-turno">
         <strong role="status" className="ini-rodada">{combate.preparando ? "Preparação" : `Rodada ${combate.rodada}`}</strong>
@@ -221,24 +245,18 @@ export function IniciativaPanel() {
       </div>
       </div>
       {ninguemApto && <p className="notice" role="status">Nenhum combatente apto a agir. Recupere PV de alguém ou finalize o combate.</p>}
-      <BuscaCombatentes lateral={<div className="ini-visualizacao" role="group" aria-label="Visualização dos combatentes">
+      {busca(<div className="ini-visualizacao" role="group" aria-label="Visualização dos combatentes">
         <button type="button" className={visualizacao === "cartoes" ? "btn-secondary selecionado" : "btn-secondary"} aria-label="Cartões" title="Cartões" aria-pressed={visualizacao === "cartoes"} onClick={() => alterarVisualizacao("cartoes")}><LayoutGrid size={15} aria-hidden="true"/> Cartões</button>
         <button type="button" className={visualizacao === "lista" ? "btn-secondary selecionado" : "btn-secondary"} aria-label="Lista compacta" title="Lista compacta" aria-pressed={visualizacao === "lista"} onClick={() => alterarVisualizacao("lista")}><List size={15} aria-hidden="true"/> Lista compacta</button>
         <button type="button" className="btn-secondary" aria-label={separarLados ? "Lados separados" : "Lados unificados"} title={separarLados ? "Lados separados" : "Lados unificados"} aria-pressed={separarLados} onClick={() => { const v = !separarLados; setSepararLados(v); try { localStorage.setItem(`compendio5e:lados-combate:${userId}`, v ? "separados" : "unificados"); } catch { /* preferência em memória */ } }}><Columns2 size={15} aria-hidden="true"/><span className="sr-only">{separarLados ? "Lados separados" : "Lados unificados"}</span></button>
-      </div>} campaignId={campaignId} encontros={encontros.status === "pronto" ? encontros.valor : null} adicionar={adicionarEscolhidos} emCombate={new Set(combate.combatentes.flatMap(c => [...(c.encontro ? [`${c.encontro.encontroId}:${c.encontro.criaturaId}`] : []), ...(c.ref ? [`${c.ref.tipo}:${c.ref.id}`] : [])]))} enviar={enc => { if (!aplicar(e => enviarParaCombate(e, enc))) return; lojaEnc.aplicar(l => l.map(x => x.id === enc.id ? marcarEnviado(x, enc) : x)); }} avulso={<form className="ini-form" onSubmit={submeter} aria-label="Adicionar combatente">
-        <label>Nome<input value={nome} onChange={e => setNome(e.target.value)} required maxLength={60}/></label>
-        <label>Iniciativa<input inputMode="decimal" value={ini} onChange={e => setIni(e.target.value)} placeholder="0"/></label>
-        <label>PV (opcional)<input inputMode="numeric" value={pv} onChange={e => setPv(e.target.value)}/></label>
-        <label>Lado<select value={lado} onChange={e => setLado(e.target.value as Lado)}>{(Object.keys(rotuloLado) as Lado[]).map(l => <option key={l} value={l}>{rotuloLado[l]}</option>)}</select></label>
-        <button type="submit" className="btn-secondary"><Plus size={15} aria-hidden="true"/> Adicionar</button>
-      </form>}/>
+      </div>)}
       {encontros.status === "pronto" && <LootDoCombate coleta={lojaEnc.coleta}
         encontros={encontros.valor.filter(x => estadoDe(x) === "em_combate" || combate.combatentes.some(c => c.encontro?.encontroId === x.id))}
         salvar={n => lojaEnc.aplicar(l => l.map(x => (x.id === n.id ? normalizarLoot(n, x) : x)))}/>}
       {ordem.length === 0
         ? <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum combatente ainda</strong><span>Use Adicionar combatentes ou envie um encontro preparado.</span></div>
         : <div role="group" aria-label="Combatentes" className={separarLados ? "ini-grupos separados" : "ini-grupos"}>{(separarLados ? (["aliado", "inimigo", "neutro"] as Lado[]).map(l => ({ titulo: rotuloLado[l], grupo: (vivo!.combatentes as CombatenteVivo[]).filter(c => c.lado === l) })).filter(g => g.grupo.length) : [{ titulo: "", grupo: vivo!.combatentes as CombatenteVivo[] }]).map(({ titulo, grupo }) => <section key={titulo || "todos"} className="ini-grupo">{titulo && <h3>{titulo}</h3>}<ol className={`ini-lista ${visualizacao === "lista" ? "ini-lista-compacta" : "ini-lista-cartoes"}`} aria-label={titulo || "Ordem de iniciativa"}>{grupo.map(c => <Linha key={c.id} c={c} atual={c.id === combate.turno} aplicar={aplicar} naFicha={naFicha} aguardandoFicha={!!idDePersonagem(c) && !!fichas && !c.daFicha && !vit.carregado} aoRemover={() => removerCombatente(e => remover(e, c.id))} vital={bancoDeNpcs && idDePersonagem(c) ? { estado: vidas.estadoDe(idDePersonagem(c)!), confirmarMorte: () => { void confirmarApp(`Confirmar a morte de ${c.nome}? O estado vital muda para Morto; a ficha, a história e os vínculos continuam.`, { titulo: "Confirmar morte", acao: "Confirmar morte", perigo: true }).then(ok => { if (ok) void vidas.definir(idDePersonagem(c)!, "morto"); }); } } : undefined} bonus={mods[c.id] ?? 0} aoExaustao={c.ref?.tipo === "personagem" && c.daFicha ? n => void mudarExaustao(c.ref!.id, n) : undefined} retrato={c.ref?.tipo === "personagem" ? retratos.get(c.ref.id) ?? null : null} rolagem={rolagens[c.id]} aoLoot={c.encontro && encontros.status === "pronto" ? () => setLootDe({ encontroId: c.encontro!.encontroId, criaturaId: c.encontro!.criaturaId, nome: c.nome, ...(c.ref?.tipo === "npc" ? { npcId: c.ref.id } : {}) }) : undefined} aoRolar={r => setRolagens(x => ({ ...x, [c.id]: r }))} tesouro={tesouroDe(c)} habilidades={habilidadesDe(c)}/>)}</ol></section>)}</div>}
-    {lootDe && encontros.status === "pronto" && (() => { const enc = encontros.valor.find(x => x.id === lootDe.encontroId); return enc ? <LootDaCriatura enc={enc} criaturaId={lootDe.criaturaId} nome={lootDe.nome} npcId={lootDe.npcId} coleta={lojaEnc.coleta} salvar={n => lojaEnc.aplicar(l => l.map(x => (x.id === n.id ? normalizarLoot(n, x) : x)))} onFechar={() => setLootDe(undefined)}/> : null; })()}
+      </>}\n    {lootDe && encontros.status === "pronto" && (() => { const enc = encontros.valor.find(x => x.id === lootDe.encontroId); return enc ? <LootDaCriatura enc={enc} criaturaId={lootDe.criaturaId} nome={lootDe.nome} npcId={lootDe.npcId} coleta={lojaEnc.coleta} salvar={n => lojaEnc.aplicar(l => l.map(x => (x.id === n.id ? normalizarLoot(n, x) : x)))} onFechar={() => setLootDe(undefined)}/> : null; })()}
     </>}
     {finalizando && <Modal titulo="Finalizar combate" onFechar={() => setFinalizando(false)} acoes={<>
       <button type="button" className="btn-secondary" onClick={() => setFinalizando(false)}>Cancelar</button>

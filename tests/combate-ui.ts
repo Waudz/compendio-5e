@@ -36,3 +36,8 @@ export function criarEncontro(nome: string) {
   fireEvent.click(screen.getByRole("button", { name: /Novo encontro/ }));
   fireEvent.change(screen.getByLabelText("Novo nome"), { target: { value: nome } }); fireEvent.click(screen.getByRole("button", { name: "Salvar nome" }));
 }
+/** Sai da preparação: informa 10 em quem ainda não tem iniciativa e clica em "Iniciar combate". */
+export function comecarCombate() {
+  for (const campo of screen.queryAllByLabelText(/^(d20|Iniciativa) de /)) if (!(campo as HTMLInputElement).value) fireEvent.change(campo, { target: { value: "10" } });
+  fireEvent.click(screen.getByRole("button", { name: "Iniciar combate" }));
+}

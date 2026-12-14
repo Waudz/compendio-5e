@@ -1,4 +1,4 @@
-import { test, expect, openDemo, navigate, campaignName, escolherCategoria, criarEncontro, adicionarCriaturaAvulsa, fecharBusca } from './fixtures';
+import { test, expect, openDemo, navigate, campaignName, escolherCategoria, criarEncontro, adicionarCriaturaAvulsa, fecharBusca, comecarCombate } from './fixtures';
 
 for (const role of ['mestre', 'jogador'] as const) {
   test(`navegação ${role}: Diário, Perfil e retorno à campanha`, async ({ page }) => {
@@ -23,8 +23,9 @@ test('mestre usa iniciativa local, preserva PV e rodada ao recarregar', async ({
   await page.getByRole('textbox', { name: 'Iniciativa', exact: true }).fill('12');
   await page.getByLabel('PV (opcional)', { exact: true }).fill('7');
   await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
-  await page.getByLabel('Quantidade de dano ou cura de Goblin de teste').fill('3');
   await fecharBusca(page);
+  await comecarCombate(page);
+  await page.getByLabel('Quantidade de dano ou cura de Goblin de teste').fill('3');
   await page.getByRole('button', { name: 'Causar dano a Goblin de teste' }).click();
   await page.getByRole('button', { name: 'Próximo turno', exact: true }).click();
   await expect(page.getByLabel('PV de Goblin de teste', { exact: true })).toHaveText('PV 4/7');
@@ -53,6 +54,8 @@ test('mestre só descarta combate ao confirmar Finalizar; F5 mantém o combate a
   await escolherCategoria(page, 'Combatente avulso');
   await page.getByLabel('Nome', { exact: true }).fill('Sentinela');
   await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  await fecharBusca(page);
+  await comecarCombate(page);
   await page.reload();
   await navigate(page, 'Iniciativa');
   await expect(page.getByRole('group', { name: 'Combatentes' }).getByText('Sentinela', { exact: true })).toBeVisible();
@@ -84,8 +87,9 @@ test('finalizar combate preserva encontros preparados para reutilização', asyn
   await criarEncontro(page, 'Emboscada de teste');
   await adicionarCriaturaAvulsa(page, 'Emboscada de teste', { nome: 'Goblin' });
   await page.getByRole('button',{name:(page.viewportSize()?.width??1440)<=700?'Voltar':'Voltar na aba',exact:true}).click();
-  await page.getByRole('listitem', { name: 'Encontro Emboscada de teste' }).getByRole('button', { name: 'Abrir encontro Emboscada de teste', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click(); await page.getByRole('button', { name: /^Enviar 1 ao combate/ }).click();
+  await page.getByRole('listitem', { name: 'Encontro Emboscada de teste' }).getByRole('button', { name: 'Abrir encontro Emboscada de teste', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click();
   await navigate(page, 'Iniciativa');
+  await comecarCombate(page);
   await expect(page.getByRole('group', { name: 'Combatentes' }).getByText('Goblin', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Mais ações do combate', exact: true }).click();
   await page.getByRole('button', { name: 'Finalizar combate', exact: true }).click();

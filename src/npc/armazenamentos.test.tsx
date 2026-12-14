@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Comércios e recipientes: um registro independente, com NPC e local opcionais, lido pelos dois lados (NPC e local) e coletado nos encontros.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { renderApp, me, memoryStorage } from "../testUtils";
 import { activeKey } from "../CampaignsContext";
 import type { CampaignApi, Membership } from "../campaigns";

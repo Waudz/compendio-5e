@@ -1,0 +1,24 @@
+/* Preparação do combate: linhas compactas em grade; no celular o controle do valor desce para a segunda linha. */
+.ini-preparacao { display: grid; gap: 12px; }
+.ini-prep-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.ini-prep-topo .btn-primary:last-child { margin-left: auto; }
+.ini-prep-grupo header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 4px; }
+.ini-prep-grupo h2 { margin: 0; font-size: 1rem; }
+.ini-prep-grupo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ini-prep-linha { display: grid; grid-template-columns: auto 32px minmax(0, 1fr) 2.6em 5.2em 4.2em 3em auto; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid var(--line, #8884); border-radius: 8px; }
+.ini-prep-linha.fora { opacity: .65; }
+.ini-prep-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ini-prep-nome small { margin-left: 8px; font-weight: 400; }
+.ini-prep-mod { text-align: right; font-variant-numeric: tabular-nums; }
+.ini-preparacao .ini-prep-linha select, .ini-preparacao .ini-prep-linha input.ini-prep-valor { width: 100%; min-width: 0; margin: 0; }
+.ini-prep-total { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ini-prep-ausente { grid-column: 5 / -1; }
+@media (max-width: 640px) {
+  .ini-prep-linha { grid-template-columns: auto 32px minmax(0, 1fr) auto; }
+  .ini-prep-linha select { grid-column: 1 / 3; }
+  .ini-prep-linha input.ini-prep-valor { grid-column: 3; }
+  .ini-prep-linha .ini-icone { grid-column: 4; }
+  .ini-prep-total { grid-column: 1 / -1; }
+  .ini-prep-total:empty { display: none; }
+  .ini-prep-ausente { grid-column: 1 / -1; }
+}

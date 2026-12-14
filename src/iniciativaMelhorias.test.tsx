@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { abrirAvulso, abrirBusca, abrirEncontro, adicionarDaJanela } from "../tests/combate-ui";
+import { abrirAvulso, abrirBusca, abrirEncontro, adicionarDaJanela, comecarCombate } from "../tests/combate-ui";
 // Iniciativa: retratos padronizados, resultado das rolagens, turno atual em destaque e seleção parcial de encontros preparados.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { chaveEncontros, rolarD20, textoRolagem, type Encontro } from "./combate";
+import { chaveEncontros, rolarD20, textoRolagem, type Encontro, chaveCombate } from "./combate";
 
 let escopo: { user: { id: string } | null; active: { role: "mestre" | "jogador"; campaign: { id: string; name: string } } | null } = { user: { id: "u1" }, active: { role: "mestre", campaign: { id: "c1", name: "Véu Negro" } } };
 vi.mock("./AuthContext", () => ({ useAuth: () => ({ user: escopo.user }) }));
@@ -46,6 +46,7 @@ describe("tela da Iniciativa", () => {
     render(<AventureirosContext.Provider value={fonte}><RegistrosProvider api={null} fichas={fichasTeste()}><IniciativaPanel/></RegistrosProvider></AventureirosContext.Provider>);
     await screen.findByText("Nenhum combatente ainda");
     adicionarAvulso("Goblin avulso");
+    comecarCombate();
     expect(await within(screen.getByRole("group", { name: "Combatentes" })).findAllByTestId("retrato-placeholder")).toHaveLength(1);
     abrirBusca("Personagens"); fireEvent.focus(await screen.findByLabelText("Buscar combatentes")); await adicionarDaJanela("Lydia (personagem)");
     const item = (await within(await screen.findByRole("group", { name: "Combatentes" })).findByText("Lydia", { selector: "strong" })).closest("li")!;
@@ -55,7 +56,7 @@ describe("tela da Iniciativa", () => {
   });
   it("mostra o resultado da rolagem com o modificador e atualiza a iniciativa", async () => {
     render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
-    adicionarAvulso("Goblin");
+    adicionarAvulso("Goblin"); comecarCombate();
     vi.spyOn(Math, "random").mockReturnValue(0.7);   // d20 = 15
     fireEvent.click(screen.getByRole("button", { name: "Rolar iniciativa de Goblin" }));
     expect((await screen.findByLabelText("Resultado da rolagem de Goblin")).textContent).toBe("d20 15 = 15");
@@ -64,6 +65,7 @@ describe("tela da Iniciativa", () => {
   it("rodada e turno atual ficam visíveis e o combatente atual é marcado (aria-current)", async () => {
     render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
     adicionarAvulso("Lydia", "18"); adicionarAvulso("Goblin", "12");
+    comecarCombate();
     expect(screen.getByText("Rodada 1").className).toContain("ini-rodada");
     expect(document.querySelector('.faixa-personagem[aria-current="step"][title="Lydia"]')).toBeTruthy();
     const itens = within(screen.getByRole("group", { name: "Combatentes" })).getAllByRole("listitem");
@@ -75,6 +77,7 @@ describe("tela da Iniciativa", () => {
   it("controles compactos de dano e cura continuam acessíveis e a barra de PV acompanha (baixa fica sinalizada)", async () => {
     render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
     adicionarAvulso("Goblin", "10", "20");
+    comecarCombate();
     fireEvent.change(screen.getByLabelText("Quantidade de dano ou cura de Goblin"), { target: { value: "16" } }); fireEvent.click(screen.getByRole("button", { name: "Causar dano a Goblin" }));
     expect(screen.getByLabelText("PV de Goblin").textContent).toBe("PV 4/20");
     const barra = screen.getByLabelText("Barra de PV de Goblin") as HTMLProgressElement;
@@ -83,7 +86,7 @@ describe("tela da Iniciativa", () => {
   it("encontro preparado: envia só as criaturas e quantidades escolhidas e PRESERVA quem já está no combate", async () => {
     localStorage.setItem(chaveEncontros("u1", "c1"), JSON.stringify(encontros));
     render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
-    adicionarAvulso("Lydia", "18");
+    adicionarAvulso("Lydia", "18"); comecarCombate();
     await abrirEncontro("Emboscada");
     await screen.findByRole("dialog", { name: "Adicionar encontro preparado" });
     fireEvent.click(screen.getByRole("checkbox", { name: /^Lobo/ }));                                   // desmarca o lobo
@@ -114,19 +117,20 @@ describe("tela da Iniciativa", () => {
 
 describe("preferências e controles independentes", () => {
   it("lista/cartões não altera a separação de lados; ambas as preferências reabrem", async () => {
-    render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
+    for (const u of ["u1", "outro"]) localStorage.setItem(chaveCombate(u, "c1"), JSON.stringify({ combatentes: [{ id: "x", nome: "Alvo", iniciativa: 1, lado: "aliado" }], turno: "x", rodada: 1 }));
+    render(<IniciativaPanel/>); await screen.findByRole("button", { name: "Lista compacta" });
     fireEvent.click(screen.getByRole("button", { name: "Lista compacta" }));
     fireEvent.click(screen.getByRole("button", { name: "Lados separados" }));
     fireEvent.click(screen.getByRole("button", { name: "Cartões" }));
     expect(screen.getByRole("button", { name: "Lados unificados" }).getAttribute("aria-pressed")).toBe("false");
-    cleanup(); render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
+    cleanup(); render(<IniciativaPanel/>); await screen.findByRole("button", { name: "Lista compacta" });
     expect(screen.getByRole("button", { name: "Cartões" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("button", { name: "Lados unificados" })).toBeTruthy();
-    escopo.user = { id: "outro" }; cleanup(); render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
+    escopo.user = { id: "outro" }; cleanup(); render(<IniciativaPanel/>); await screen.findByRole("button", { name: "Lista compacta" });
     expect(screen.getByRole("button", { name: "Lados separados" })).toBeTruthy();
   });
   it("dano e cura usam valor editável e voltam a 1 sem trocar turno ou posição", async () => {
-    render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda"); adicionarAvulso("Teste", "10", "20");
+    render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda"); adicionarAvulso("Teste", "10", "20"); comecarCombate();
     const campo = screen.getByLabelText("Quantidade de dano ou cura de Teste") as HTMLInputElement;
     expect(campo.value).toBe("1");
     fireEvent.change(campo, { target: { value: "6" } }); fireEvent.click(screen.getByRole("button", { name: "Causar dano a Teste" }));

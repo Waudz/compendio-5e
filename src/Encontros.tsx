@@ -3,6 +3,7 @@ import { Coins, Copy, Package, Pencil, Pin, Plus, RotateCcw, Swords, Trash2 } fr
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Explorador } from "./ui/Explorador";
 import { LateralDeGrupos, useRegistroAberto } from "./ui/ExploradorDeRegistros";
+import { useAbrirEmAba } from "./abrirEmAba";
 import { BarraDeFiltros } from "./ui/BarraDeFiltros";
 import { useSecoesAbertas } from "./ui/secoesAbertas";
 import { useAcoesDeFixarSecao, useFixados } from "./compendio/fixados";
@@ -57,6 +58,7 @@ export function EncontrosPanel() {
   /** Gravações no combate feitas a partir dos Encontros, em fila. */
   const fila = useRef<Promise<void>>(Promise.resolve());
   const { estado, aplicar } = loja;
+  const nav = useAbrirEmAba();
   useUnsavedGuard("secao:encontros", loja.sujo, loja.salvar);
   const [abertoGuardado, abrirEncontro] = useRegistroAberto<string>("encontros"), abertoId = abertoGuardado ?? null;
   const setAbertoId = (id: string | null) => abrirEncontro(id ?? undefined);
@@ -76,14 +78,14 @@ export function EncontrosPanel() {
       if (!s.ok) { avisarAtencao(`Não foi possível enviar: ${s.mensagem}`); return; }
       window.dispatchEvent(new CustomEvent(EVENTO, { detail: `nuvem:combate:${campaignId}` }));
       aplicar(l => l.map(x => (x.id === enc.id ? marcarEnviado(x, enc) : x)));
-      avisarSucesso(`"${enc.nome}" foi enviado para a Iniciativa. O encontro continua salvo aqui.`); return;
+      avisarSucesso(`"${enc.nome}" foi para a Iniciativa. O encontro continua salvo aqui.`); nav.navegar({ kind: "secao", ref: "iniciativa" }); return;
     }
     const k = chaveCombate(userId, campaignId);
     try {
       const novo = enviarParaCombate(lerCombate(localStorage.getItem(k)), enc);
       localStorage.setItem(k, JSON.stringify(novo)); window.dispatchEvent(new CustomEvent(EVENTO, { detail: k }));
       aplicar(l => l.map(x => (x.id === enc.id ? marcarEnviado(x, enc) : x)));
-      avisarSucesso(`"${enc.nome}" foi enviado para a Iniciativa.`);
+      avisarSucesso(`"${enc.nome}" foi para a Iniciativa.`); nav.navegar({ kind: "secao", ref: "iniciativa" });
     } catch { avisarAtencao("Não foi possível enviar: o combate guardado neste aparelho está ilegível. Abra a Iniciativa para tentar de novo ou descartá-lo."); }
   };
   // Controles de combate usados nos Encontros. Enquanto a criatura está na Iniciativa, o combate é a única fonte: grava-se nele e o

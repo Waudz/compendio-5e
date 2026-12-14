@@ -15,7 +15,7 @@ import { JanelaDistribuicao } from "./itens/Distribuicao";
 import { restante, resumoDoTesouro, ROTULO_MOEDA } from "./loot";
 import { ListaDeRecipientes } from "./RecipientesDoEncontro";
 import { AdicionarRecipienteAoEncontro, RecipientesNoEncontro, useRecipientesVinculados } from "./RecipientesNoEncontro";
-import { CriaturasEncontro, EnviarAIniciativa } from "./CriaturasEncontro";
+import { CriaturasEncontro, selecaoParaOCombate } from "./CriaturasEncontro";
 import { MenuDeAcoes, type AcaoDeMenu } from "./ui/MenuDeAcoes";
 import { Modal } from "./ui/Modal";
 import { Confirmar, type Confirmacao } from "./ui/Confirmar";
@@ -28,7 +28,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
   const raiz=useRef<HTMLElement>(null);useRetornoLocal(voltar,raiz);
   const salvar = (e: Encontro) => salvarBruto(normalizarLoot(e, enc));   // mantém o loot do estado atual em dia com a configuração
   const [renomeando, setRenomeando] = useState(renomearAoAbrir || enc.nome === "Novo encontro"), [novoNome, setNovoNome] = useState(enc.nome);   // recém-criado: já pede o nome
-  const [iniciando, setIniciando] = useState<"escolha" | "combate">(), [criandoRecipiente, setCriandoRecipiente] = useState(false);
+  const [iniciando, setIniciando] = useState<"escolha">(), [criandoRecipiente, setCriandoRecipiente] = useState(false);
   const [editandoDescricao, setEditandoDescricao] = useState(false), [editandoTesouro, setEditandoTesouro] = useState(false);
   const estado = estadoDe(enc), emCombate = estado === "em_combate";
   const numeroCriaturas = enc.participantes.reduce((n, p) => n + p.quantidade, 0);
@@ -128,11 +128,10 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
     </Modal>}
     {iniciando === "escolha" && <Modal titulo="Iniciar encontro" onFechar={() => setIniciando(undefined)} sistema="sistema-dnd">
       <div className="ini-barra">
-        <button type="button" className="btn-primary" disabled={!enc.participantes.length} onClick={() => setIniciando("combate")}><Swords size={15} aria-hidden="true"/> Iniciar com combate</button>
+        <button type="button" className="btn-primary" disabled={!enc.participantes.length} onClick={() => { setIniciando(undefined); enviar(selecaoParaOCombate(enc, enc.participantes.map(p => p.id))); }}><Swords size={15} aria-hidden="true"/> Iniciar com combate</button>
         <button type="button" className="btn-secondary" onClick={() => { salvar(iniciarSemCombate(enc)); setIniciando(undefined); }}>Iniciar sem combate</button>
       </div>
     </Modal>}
     {confirmacao && <Confirmar {...confirmacao} onFechar={() => setConfirmacao(undefined)}/>}
-    {iniciando === "combate" && <EnviarAIniciativa enc={enc} ids={enc.participantes.map(p => p.id)} enviar={enviar} onFechar={() => setIniciando(undefined)}/>}
   </section>;
 }

@@ -32,6 +32,7 @@ export type EscolhaDeCombatentes = {
 type Props = {
   campaignId: string; encontros: readonly Encontro[] | null; emCombate: ReadonlySet<string>;
   adicionar: (escolha: EscolhaDeCombatentes) => void; enviar: (enc: Encontro) => void; avulso: ReactNode;
+  /** Combate ainda em preparação: as iniciativas são informadas na própria preparação, nada é rolado ao incluir. */ preparando?: boolean;
 };
 type Pessoa = { id: string; nome: string; classe: string; busca?: string; retratoUrl?: string | null };
 
@@ -41,7 +42,7 @@ export function BuscaCombatentes({ lateral, ...props }: Props & { /** Controles 
     {aberta && <Janela {...props} aoFechar={() => setAberta(false)}/>}</>;
 }
 
-function Janela({ campaignId, encontros, emCombate, adicionar, enviar, avulso, aoFechar }: Props & { aoFechar: () => void }) {
+function Janela({ campaignId, encontros, emCombate, adicionar, enviar, avulso, preparando, aoFechar }: Props & { aoFechar: () => void }) {
   const [entrou, setEntrou] = useState("");
   const [aba, setAba] = useState<Aba>("Todos"), [busca, setBusca] = useState("");
   const fonte = useAventureiros(), fichas = useFichas(), banco = useBancoDeNpcs(), conhecimento = useConhecimento(), criaturas = useCriaturasDeNpc(banco), vidas = useVidas(banco), catalogo = useVersaoCatalogo();
@@ -70,12 +71,12 @@ function Janela({ campaignId, encontros, emCombate, adicionar, enviar, avulso, a
   const marcar = (c: string, v: boolean) => { setErro(null); setMarcados(a => v ? [...a, c] : a.filter(x => x !== c)); };
   const monstrosMarcados = (Array.isArray(monstros) ? monstros : []).filter(m => marcado(`m:${m.id}`));
   const total = marcados.filter(c => !c.startsWith("m:")).length + monstrosMarcados.reduce((n, m) => n + (quantos[m.id] ?? 1), 0);
-  const iniciativaOk = !monstrosMarcados.length || modo === "rolar" || (valor.trim() !== "" && Number.isFinite(Number(valor)));
+  const iniciativaOk = preparando || !monstrosMarcados.length || modo === "rolar" || (valor.trim() !== "" && Number.isFinite(Number(valor)));
 
   const confirmar = async () => {
     setErro(null); setLendo(true);
     try {
-      const escolha: EscolhaDeCombatentes = { personagens: [], npcs: [], monstros: monstrosMarcados.map(m => ({ monstro: m, quantidade: quantos[m.id] ?? 1 })), iniciativa: modo === "rolar" ? null : Number(valor) };
+      const escolha: EscolhaDeCombatentes = { personagens: [], npcs: [], monstros: monstrosMarcados.map(m => ({ monstro: m, quantidade: quantos[m.id] ?? 1 })), iniciativa: preparando || modo === "rolar" ? null : Number(valor) };
       // os PV vêm sempre da ficha; se uma falhar, nada entra, para a inclusão ser uma operação só
       const pvDe = async (id: string, nome: string) => {
         if (!fichas) throw new Error(`Ficha indisponível. Não foi possível adicionar ${nome}.`);
@@ -114,7 +115,7 @@ function Janela({ campaignId, encontros, emCombate, adicionar, enviar, avulso, a
         {entrou && <p className="ac-entrou" role="status">{entrou} entrou no combate.</p>}</> : <>
         <label className="ac-busca">Buscar combatentes<input type="search" value={busca} placeholder="Personagens, monstros ou encontros…" onChange={e => setBusca(e.target.value)}/></label>
         {erro && <Aviso erro t={erro}/>}
-        {monstrosMarcados.length > 0 && <fieldset className="ac-iniciativa"><legend>Iniciativa das criaturas do Bestiário</legend>
+        {!preparando && monstrosMarcados.length > 0 && <fieldset className="ac-iniciativa"><legend>Iniciativa das criaturas do Bestiário</legend>
           <label><input type="radio" name="ac-iniciativa" checked={modo === "rolar"} onChange={() => setModo("rolar")}/> Rolar d20 para cada</label>
           <label><input type="radio" name="ac-iniciativa" checked={modo === "definir"} onChange={() => setModo("definir")}/> Definir o valor</label>
           {modo === "definir" && <label>Valor<input inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)}/></label>}

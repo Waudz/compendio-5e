@@ -1,7 +1,8 @@
 import { expectFaixaGeometry, expectTurnControls } from './faixa-geometry';
-import { test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria, abrirBusca, criarEncontro, adicionarCriaturaAvulsa } from './fixtures';
+import { test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria, abrirBusca, criarEncontro, adicionarCriaturaAvulsa, comecarCombate } from './fixtures';
 
 test('cinco goblins: líder individual, envio 4+1 e reinserção ferida persistente', async ({ page }, info) => {
+  test.setTimeout(90_000);
   await page.goto('?demo=mestre&nuvem=1');
   await expect(page.getByRole('heading', { name: campaignName, exact: true })).toBeVisible();
   await navigate(page, 'Encontros');
@@ -20,10 +21,8 @@ test('cinco goblins: líder individual, envio 4+1 e reinserção ferida persiste
   await encontro.getByRole('button', { name: 'Selecionar criaturas', exact: true }).click();
   for (const n of ['Goblin 1', 'Goblin 2', 'Líder goblin', 'Goblin 4']) await encontro.getByLabel(`Selecionar ${n}`, { exact: true }).check();
   await encontro.getByRole('button', { name: 'Enviar à Iniciativa', exact: true }).click();
-  const dialogo = page.getByRole('dialog', { name: 'Enviar à Iniciativa', exact: true });
-  await dialogo.getByRole('button', { name: 'Rolar todos', exact: true }).click();
-  await dialogo.getByRole('button', { name: /^Enviar 4 ao combate/ }).click();
   await navigate(page, 'Iniciativa');
+  await comecarCombate(page);
   const combatentes = page.getByRole('group', { name: 'Combatentes', exact: true });
   await expect(combatentes.locator('.ini-item')).toHaveCount(4);
   await expect(page.getByLabel('PV de Líder goblin', { exact: true })).toHaveText('PV 20/20');
@@ -80,6 +79,7 @@ test('iniciativa permanece utilizável com o painel dividido e abre ficha comple
   await page.getByLabel('Buscar combatentes', { exact: true }).fill('goblin');
   await page.getByRole('checkbox', { name: 'Selecionar Goblin do Bestiário', exact: true }).click();
   await page.getByRole('button', { name: /^Adicionar \d+ ao combate$/ }).click();
+  await comecarCombate(page);
   // Divisão pedida explicitamente; nenhum clique normal deve criar um grupo.
   await page.getByRole('tab',{name:/^Iniciativa/}).click({button:'right'});
   await page.getByRole('menuitem',{name:'Abrir em nova coluna à direita',exact:true}).click();

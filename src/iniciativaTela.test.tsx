@@ -22,9 +22,9 @@ describe("tela Iniciativa", () => {
     const { unmount } = render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
     preencher("Nome", "Goblin"); preencher("Iniciativa", "12"); preencher("PV (opcional)", "7"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     preencher("Nome", "Lydia"); preencher("Iniciativa", "18"); preencher("Lado", "aliado"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
-    const lista = screen.getByRole("group", { name: "Combatentes" }); const itens = within(lista).getAllByRole("listitem");
-    expect(itens[0].textContent).toContain("Lydia"); expect(itens[0].getAttribute("aria-current")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Iniciar combate" }));
+    const lista = screen.getByRole("group", { name: "Combatentes" }); const itens = within(lista).getAllByRole("listitem");
+    expect(itens[0].textContent).toContain("Lydia");
     expect(itens[0].getAttribute("aria-current")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: /Próximo turno/ })); fireEvent.click(screen.getByRole("button", { name: /Próximo turno/ }));
     expect(screen.getByText("Rodada 2")).toBeTruthy();
@@ -60,7 +60,7 @@ describe("tela Encontros", () => {
     fireEvent.change(within(dlg).getByLabelText("PV de cada (opcional)"), { target: { value: "7" } }); fireEvent.click(within(dlg).getByRole("button", { name: "Adicionar criatura" }));
     expect(within(cartao).getAllByText("PV 7/7")).toHaveLength(2); fireEvent.click(within(cartao).getByRole("button", { name: "Selecionar criaturas" })); expect(within(cartao).getByLabelText("Selecionar Goblin 2")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Voltar à lista/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Abrir encontro Emboscada" })); fireEvent.click(screen.getByRole("button", { name: "Iniciar encontro" })); fireEvent.click(screen.getByRole("button", { name: "Iniciar com combate" })); fireEvent.click(screen.getByRole("button", { name: /Enviar 2 ao combate/ })); expect(await screen.findByText(/foi enviado para a Iniciativa/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir encontro Emboscada" })); fireEvent.click(screen.getByRole("button", { name: "Iniciar encontro" })); fireEvent.click(screen.getByRole("button", { name: "Iniciar com combate" }));
     cleanup(); render(<IniciativaPanel/>); await waitFor(() => expect(screen.getByText("Goblin 1", { selector: "strong" })).toBeTruthy()); expect(screen.getByText("Goblin 2", { selector: "strong" })).toBeTruthy();
   });
   it("encontro persiste ao remontar e armazenamento corrompido mostra erro com nova tentativa", async () => {

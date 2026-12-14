@@ -40,7 +40,7 @@ describe("criaturas individuais do encontro", () => {
   it("o envio usa a iniciativa escolhida e não entra duas vezes no combate", () => {
     const e = adicionarCriaturas(vazio(), monstro, 2), [a, b] = e.participantes.map(p => p.id);
     const c = enviarParaCombate(combateVazio(), { ...e, selecao: [`${a}#1`, `${b}#1`], iniciativas: { [`${a}#1`]: 17 } });
-    expect(c.combatentes.map(x => [x.nome, x.iniciativa]).sort()).toEqual([["Goblin 1", 17], ["Goblin 2", 0]]);
+    expect(c.combatentes.map(x => [x.nome, x.iniciativa]).sort()).toEqual([["Goblin 1", 17], ["Goblin 2", undefined]]);
     expect(enviarParaCombate(c, { ...e, selecao: [`${a}#1`] }).combatentes).toHaveLength(2);
   });
 });

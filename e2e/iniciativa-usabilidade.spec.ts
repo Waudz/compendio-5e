@@ -1,5 +1,5 @@
 import { expectFaixaGeometry, expectTurnControls } from './faixa-geometry';
-import { test, expect, openDemo, navigate, expectNoHorizontalOverflow, escolherCategoria, abrirBusca, criarEncontro, adicionarCriaturaAvulsa, fecharBusca } from './fixtures';
+import { test, expect, openDemo, navigate, expectNoHorizontalOverflow, escolherCategoria, abrirBusca, criarEncontro, adicionarCriaturaAvulsa, fecharBusca, comecarCombate } from './fixtures';
 
 test('próximo turno conserva posição com nomes longos; busca única inclui personagens reais do demo', async ({ page }, info) => {
  await openDemo(page); await navigate(page, 'Iniciativa');
@@ -15,6 +15,7 @@ test('próximo turno conserva posição com nomes longos; busca única inclui pe
    await form.getByLabel('PV (opcional)', { exact: true }).fill('10'); await form.getByRole('button', { name: 'Adicionar', exact: true }).click();
  }
  await fecharBusca(page);
+ await comecarCombate(page);
  const proximo = page.getByRole('button', { name: 'Próximo turno', exact: true });
  await proximo.scrollIntoViewIfNeeded(); const antes = (await proximo.boundingBox())!;
  for (let i = 0; i < 4; i++) {
@@ -65,6 +66,7 @@ test('faixa fixa cobre as bordas e usa controles compactos em meia tela', async 
    await page.getByRole('checkbox', { name: 'Selecionar Goblin do Bestiário', exact: true }).click();
    await page.getByRole('button', { name: /^Adicionar \d+ ao combate$/ }).click();
  }
+ await comecarCombate(page);
  await expect(page.getByRole('group', { name: 'Combatentes' }).locator('.ini-item')).toHaveCount(8);
  await page.getByRole('tab', { name: /^Iniciativa/ }).click({ button: 'right' });
  await page.getByRole('menuitem', { name: 'Abrir em nova coluna à direita', exact: true }).click();
@@ -93,6 +95,7 @@ test('retratos ampliados ficam separados e turno centralizado ao avançar e volt
    await page.getByRole('checkbox', { name: 'Selecionar Goblin do Bestiário', exact: true }).click();
    await page.getByRole('button', { name: /^Adicionar \d+ ao combate$/ }).click();
  }
+ await comecarCombate(page);
  await expectFaixaGeometry(page); await expectTurnControls(page);
  await page.screenshot({ path: info.outputPath('retratos-ampliados.png') });
  const next = page.getByRole('button', { name: 'Próximo turno', exact: true });

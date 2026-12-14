@@ -289,7 +289,8 @@ export function nomeCombatenteDisponivel(e: EstadoCombate, nome: string): string
   return `${base} ${n}`;
 }
 export function enviarParaCombate(e: EstadoCombate, enc: Encontro): EstadoCombate {
-  let r = e;
+  // sem ninguém no combate não há turno em andamento: o encontro abre a preparação
+  let r: EstadoCombate = e.combatentes.length ? e : { ...e, turno: null, rodada: 1, preparando: true };
   for (const i of instanciasParaEnviar(enc)) {
     if (r.combatentes.some(c => c.encontro?.encontroId === enc.id && c.encontro.criaturaId === i.criaturaId)) continue;
     // uma ficha permanente (personagem ou NPC) não entra duas vezes no mesmo combate

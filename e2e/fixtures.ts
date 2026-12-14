@@ -153,3 +153,9 @@ export async function alternarPrevia(page: Page) {
 }
 
 export const imagemDeTeste = PIXEL.toString("base64");
+
+/** Sai da preparação: informa 10 em quem ainda não tem iniciativa e inicia o combate. */
+export async function comecarCombate(page: import('@playwright/test').Page) {
+  for (const campo of await page.getByLabel(/^(d20|Iniciativa) de /).all()) if (!(await campo.inputValue())) await campo.fill('10');
+  await page.getByRole('button', { name: 'Iniciar combate', exact: true }).click();
+}

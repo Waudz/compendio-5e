@@ -1,3 +1,4 @@
+import { combateVazio } from "../combate";
 import { CodexProvider } from "../compendio/conhecimento";
 import { codexDemo } from "./codexDemo";
 // MODO DE DEMONSTRAÇÃO LOCAL (somente `npm run dev`): permite ver e testar o aplicativo sem Supabase, como mestre ou jogador.
@@ -122,7 +123,7 @@ function apiFalsa<T>(tabela: string, vazio: T): ApiLinha<T> {
     async finalizar(id, esperada) { if (ler(id)?.versao !== esperada) return { ok: false, tipo: "conflito", mensagem: "Mudou." }; localStorage.removeItem(k(id)); return { ok: true }; },
   };
 }
-const nuvemDemo: ApisNuvem = { combate: apiFalsa<EstadoCombate>("combate", { combatentes: [], turno: null, rodada: 1 }), encontros: apiFalsa<Encontro[]>("encontros", []) };
+const nuvemDemo: ApisNuvem = { combate: apiFalsa<EstadoCombate>("combate", combateVazio()), encontros: apiFalsa<Encontro[]>("encontros", []) };
 
 /** Só a demonstração: o perfil da conta fica neste navegador (as contas reais usam a tabela `profiles`). */
 function perfilDemo(papel: Role) {

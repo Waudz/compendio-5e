@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { abrirAvulso, abrirBusca, abrirEncontro, marcarCondicao, removerCombatente, criarEncontro, adicionarDaJanela } from "../tests/combate-ui";
+import { abrirAvulso, abrirBusca, abrirEncontro, marcarCondicao, removerCombatente, criarEncontro, adicionarDaJanela, comecarCombate } from "../tests/combate-ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Encontro, EstadoCombate } from "./combate";
@@ -94,15 +94,15 @@ describe("Iniciativa na nuvem", () => {
     const { combate } = montar(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
     preencher("Nome", "Goblin"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" })); await waitFor(() => expect(combate.s.linhas.get("c1")?.valor.combatentes).toHaveLength(1));
     removerCombatente("Goblin"); await waitFor(() => expect(combate.s.linhas.get("c1")?.valor.combatentes).toHaveLength(0));
-    fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" })); fireEvent.click(screen.getByRole("button", { name: /Finalizar combate/ })); fireEvent.click(screen.getByRole("button", { name: "Finalizar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Finalizar combate" })); fireEvent.click(screen.getByRole("button", { name: "Finalizar" }));
     await waitFor(() => expect(combate.s.finalizados).toBe(1)); expect(combate.s.linhas.has("c1")).toBe(false);
   });
   it("condições, rolar iniciativa e turno anterior", async () => {
-    const combate = servidor<EstadoCombate>(vazioCombate);
+    const combate = servidor<EstadoCombate>({ ...vazioCombate, preparando: true });
     montar(<IniciativaPanel/>, combate); await screen.findByText("Nenhum combatente ainda");
     preencher("Nome", "Orc"); preencher("Iniciativa", "10"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     preencher("Nome", "Lydia"); preencher("Iniciativa", "15"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
-    marcarCondicao("Orc", "Caído");
+    comecarCombate(); marcarCondicao("Orc", "Caído");
     expect(await screen.findByRole("button", { name: "Remover condição Caído de Orc" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Próximo turno/ })); fireEvent.click(screen.getByRole("button", { name: /Próximo turno/ })); expect(screen.getByText("Rodada 2")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Turno anterior/ })); expect(screen.getByText("Rodada 1")).toBeTruthy();
@@ -141,6 +141,7 @@ describe("Encontros na nuvem", () => {
     await waitFor(() => expect(encontros.s.linhas.get("c1")?.valor[0].estado).toBe("em_combate"));
     await waitFor(() => expect(combate.s.linhas.get("c1")?.valor.combatentes[0]?.encontro).toEqual({ encontroId: "e1", criaturaId: "p#1" }));
     expect((await screen.findAllByText("Em combate")).length).toBeGreaterThan(0);                   // o painel Encontros também já vê
+    comecarCombate();
     fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" }));
     fireEvent.click(screen.getByRole("button", { name: /Finalizar combate/ })); fireEvent.click(screen.getByRole("button", { name: "Finalizar" }));
     await waitFor(() => expect(encontros.s.linhas.get("c1")?.valor[0].estado).toBe("em_andamento"));
@@ -163,8 +164,8 @@ describe("Encontros na nuvem", () => {
     const pagina = await screen.findByRole("region", { name: "Página do encontro Emboscada" });
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Emboscada" })); fireEvent.click(screen.getByRole("menuitem", { name: "Renomear" })); fireEvent.change(within(pagina).getByLabelText("Novo nome"), { target: { value: "Ruínas" } }); fireEvent.click(within(pagina).getByRole("button", { name: "Salvar nome" }));
     fireEvent.click(screen.getByRole("button", { name: /Voltar à lista/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "Abrir encontro Ruínas" })); fireEvent.click(await screen.findByRole("button", { name: "Iniciar encontro" })); fireEvent.click(screen.getByRole("button", { name: "Iniciar com combate" })); fireEvent.click(screen.getByRole("button", { name: /Enviar 2 ao combate/ }));
-    expect(await screen.findByText(/foi enviado para a Iniciativa/)).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir encontro Ruínas" })); fireEvent.click(await screen.findByRole("button", { name: "Iniciar encontro" })); fireEvent.click(screen.getByRole("button", { name: "Iniciar com combate" }));
+    expect(await screen.findByText(/foi para a Iniciativa/)).toBeTruthy();
     expect(combate.s.linhas.get("c1")?.valor.combatentes.map(c => c.nome).sort()).toEqual(["Goblin 1", "Goblin 2"]);
     expect(encontros.s.linhas.get("c1")?.valor.map(e => e.nome)).toEqual(["Ruínas", "Emboscada (cópia)"]);   // o encontro original segue salvo
   });

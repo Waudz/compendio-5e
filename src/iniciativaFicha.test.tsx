@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { abrirAvulso, abrirBusca, removerCombatente, adicionarDaJanela } from "../tests/combate-ui";
+import { abrirAvulso, abrirBusca, removerCombatente, adicionarDaJanela, comecarCombate } from "../tests/combate-ui";
 // Integração combate x ficha: o combate mostra e altera os PV DA FICHA (fonte única, na hora); remover e finalizar não gravam nada a mais,
 // e o acesso é exclusivo do mestre.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,7 +36,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 describe("adicionar personagem: PV carregados da ficha", () => {
   it("traz PV atuais e máximos automaticamente (sem digitar nada)", async () => {
     montar(); await abrirSeletor();
-    await adicionarDaJanela("Lydia (personagem)");
+    await adicionarDaJanela("Lydia (personagem)"); await screen.findByLabelText("Iniciativa de Lydia"); comecarCombate();
     expect((await screen.findByLabelText("PV de Lydia")).textContent).toBe(`PV 5/${MAX}`);
   });
   it("personagem sem ficha guiada: bloqueia inclusão e não oferece PV manual", async () => {
@@ -57,7 +57,7 @@ describe("adicionar personagem: PV carregados da ficha", () => {
 
 describe("a ficha é atualizada durante o combate, não ao finalizar", () => {
   const comDano = async () => {
-    montar(); await abrirSeletor(); await adicionarDaJanela("Lydia (personagem)");
+    montar(); await abrirSeletor(); await adicionarDaJanela("Lydia (personagem)"); await screen.findByLabelText("Iniciativa de Lydia"); comecarCombate();
     await screen.findByRole("button", { name: "Definir PV temporários de Lydia" });
     fireEvent.change(screen.getByLabelText("Quantidade de dano ou cura de Lydia"), { target: { value: "5" } }); fireEvent.click(screen.getByRole("button", { name: "Causar dano a Lydia" }));
     await waitFor(() => expect(fichaDe("p1").draft.currentHp).toBe(3));   // 3 temporários absorvem primeiro
@@ -78,7 +78,7 @@ describe("a ficha é atualizada durante o combate, não ao finalizar", () => {
     await comDano(); const conf = vi.spyOn(window, "confirm");
     removerCombatente("Lydia"); expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy();
     abrirBusca("Personagens"); fireEvent.focus(screen.getByLabelText("Buscar combatentes"));
-    await adicionarDaJanela("Lydia (personagem)");
+    await adicionarDaJanela("Lydia (personagem)"); await screen.findByLabelText("Iniciativa de Lydia"); comecarCombate();
     expect((await screen.findByLabelText("PV de Lydia")).textContent).toBe(`PV 3/${MAX}`); expect(conf).not.toHaveBeenCalled();
   });
   it("recarregar o combate mostra o que está na ficha, não a cópia antiga do combate", async () => {
@@ -89,7 +89,7 @@ describe("a ficha é atualizada durante o combate, não ao finalizar", () => {
   it("monstros e combatentes avulsos não tocam em nenhuma ficha", async () => {
     montar(); await screen.findByText("Nenhum combatente ainda");
     abrirAvulso(); fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Goblin" } }); fireEvent.change(screen.getByLabelText("PV (opcional)"), { target: { value: "7" } });
-    fireEvent.click(screen.getByRole("button", { name: "Adicionar" })); await screen.findByLabelText("PV de Goblin");
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar" })); comecarCombate(); await screen.findByLabelText("PV de Goblin");
     const antes = JSON.stringify(banco.fichas);
     finalizar(); await screen.findByText("Nenhum combatente ainda");
     expect(JSON.stringify(banco.fichas)).toBe(antes);
@@ -109,16 +109,13 @@ describe("acesso exclusivo do mestre", () => {
 
 describe("combate ativo sem participantes", () => {
   it("continua podendo ser finalizado; só o que depende de um turno fica desabilitado", async () => {
-    montar(); await abrirSeletor(); await adicionarDaJanela("Lydia (personagem)");
+    montar(); await abrirSeletor(); await adicionarDaJanela("Lydia (personagem)"); await screen.findByLabelText("Iniciativa de Lydia"); comecarCombate();
     await screen.findByLabelText("PV de Lydia");
-    fireEvent.click(screen.getByRole("button", { name: "Próximo turno" })); expect(screen.getByText("Rodada 2")).toBeTruthy();
     removerCombatente("Lydia"); await screen.findByText("Nenhum combatente ainda");
-    expect(screen.getByText("Rodada 2")).toBeTruthy();   // o combate continua ativo, vazio
-    for (const nome of ["Próximo turno", "Turno anterior"]) expect((screen.getByRole("button", { name: nome }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" }));
-    expect((screen.getByRole("button", { name: "Reiniciar rodadas" }) as HTMLButtonElement).disabled).toBe(true);
-    const fim = screen.getByRole("button", { name: "Finalizar combate" }) as HTMLButtonElement; expect(fim.disabled).toBe(false);
-    fireEvent.click(fim); fireEvent.click(screen.getByRole("button", { name: "Finalizar" }));
-    await waitFor(() => expect(screen.getByText("Rodada 1")).toBeTruthy());
+    // sem ninguém, o combate volta à preparação: não há turnos, só dá para finalizar
+    expect(screen.queryByRole("button", { name: "Próximo turno" })).toBeNull();
+    expect((screen.getByRole("button", { name: "Iniciar combate" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Finalizar combate" })); fireEvent.click(screen.getByRole("button", { name: "Finalizar" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Finalizar" })).toBeNull());
   });
 });
