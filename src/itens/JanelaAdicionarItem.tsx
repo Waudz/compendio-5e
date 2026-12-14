@@ -4,7 +4,7 @@
 import { ArrowLeft, Pencil, Plus, SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useCampaigns } from "../CampaignsContext";
-import { itensDaCampanha, useVersaoCatalogo } from "../catalogue/campanha";
+import { itemDaCampanha, itensDaCampanha, useVersaoCatalogo } from "../catalogue/campanha";
 import { consultar, indexar, normalizar } from "../catalogue/nucleo/busca";
 import { categoriaItens } from "../catalogue/sistemas/dnd5e-2014/categorias";
 import { formatarValor, itensDoCatalogo, srdItem } from "../catalogue/srd-2014-items";
@@ -20,6 +20,7 @@ import { baseDoItem, precisaDeBase } from "./identificacao";
 import { ImagemDoExemplar } from "./ImagemDoExemplar";
 import { ItemPessoal, type ItemPessoalPronto } from "./ItemPessoal";
 import { Passo } from "./Movimentacao";
+import { personalizacaoDaVariacao } from "./personalizacao";
 import { PersonalizarExemplar } from "./PersonalizarExemplar";
 import { linhasDoItem } from "./PesquisaDeItens";
 import { SeletorBase } from "./SeletorBase";
@@ -27,7 +28,7 @@ import { salvarNoCatalogo } from "./salvarNoCatalogo";
 import "./janela-adicao.css";
 
 export type ItemParaAdicionar = { itemId: string; nome: string; quantity: number; baseItemId?: string; imageId?: string; cd?: number; customName?: string; description?: string; /** Item criado na própria janela, para o inventário do personagem. */ pronto?: ItemPessoalPronto };
-type Selecionado = ItemParaAdicionar & { chave: string };
+type Selecionado = ItemParaAdicionar & { chave: string; variacao?: string };
 
 const PAGINA = 30;
 const porNome = (a: { nome: string }, b: { nome: string }) => a.nome.localeCompare(b.nome, "pt-BR");
@@ -62,7 +63,7 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
   const docs = soDocumentos || (termo && !filtros.categoria) ? documentos.filter(d => normalizar(d.title).includes(termo)) : [];
 
   const incluir = (itemId: string, nome: string) => setItens(atuais => atuais.some(i => i.chave === itemId) ? atuais : [...atuais, { chave: itemId, itemId, nome, quantity: 1, baseItemId: baseDoItem(itemId) }]);
-  const ajustar = (chave: string, campos: Partial<ItemParaAdicionar>) => setItens(atuais => atuais.map(i => i.chave === chave ? { ...i, ...campos } : i));
+  const ajustar = (chave: string, campos: Partial<Selecionado>) => setItens(atuais => atuais.map(i => i.chave === chave ? { ...i, ...campos } : i));
   const retirar = (chave: string) => setItens(atuais => atuais.filter(i => i.chave !== chave));
   const faltaBase = itens.filter(i => !i.pronto && precisaDeBase(i.itemId, i.baseItemId));
   const confirmar = async () => {
@@ -73,7 +74,7 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
     let ok = false;
     try {
       const prontos: ItemParaAdicionar[] = [];
-      for (const { chave, ...i } of itens) {
+      for (const { chave, variacao, ...i } of itens) {
         if (!i.pronto?.noCatalogo) { prontos.push(i); continue; }
         const d = await salvarNoCatalogo(api!, active!.campaign.id, i.pronto);
         criadas.push(d);
@@ -158,7 +159,11 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
             {permiteCD && <label className="loot-config-cd">CD<input type="number" min={1} max={40} aria-label={`CD de ${i.nome}`} value={i.cd ?? ""} onChange={e => { const cd = e.target.valueAsNumber; ajustar(i.chave, { cd: Number.isInteger(cd) && cd >= 1 && cd <= 40 ? cd : undefined }); }}/></label>}
             <button type="button" className="adicao-retirar" aria-label={`Retirar ${i.nome} da seleção`} onClick={() => { retirar(i.chave); if (total === 1) setRevisando(false); }}><X size={14} aria-hidden="true"/></button></span>
           {!i.pronto && precisaDeBase(i.itemId) && <SeletorBase itemId={i.itemId} valor={i.baseItemId ?? ""} rotulo={`Base de ${i.nome}`} onChange={baseItemId => ajustar(i.chave, { baseItemId })}/>}
-          {personalizavel && !i.pronto && <PersonalizarExemplar key={i.baseItemId ?? ""} itemId={i.itemId} baseItemId={i.baseItemId} rotulo={i.nome} valor={{ customName: i.customName, description: i.description, imageId: i.imageId }}
+          {personalizavel && !i.pronto && !!itemDaCampanha(i.itemId)?.variacoes?.length && <label>Variação<select value={i.variacao ?? ""} onChange={e => {
+            const v = itemDaCampanha(i.itemId)?.variacoes?.find(x => x.id === e.target.value);
+            ajustar(i.chave, { variacao: v?.id, ...(v ? personalizacaoDaVariacao(v, i.nome) : { customName: undefined, description: undefined, imageId: undefined }) });
+          }}><option value="">Original</option>{itemDaCampanha(i.itemId)?.variacoes?.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}</select></label>}
+          {personalizavel && !i.pronto && <PersonalizarExemplar key={(i.baseItemId ?? "") + ":" + (i.variacao ?? "")} itemId={i.itemId} baseItemId={i.baseItemId} rotulo={i.nome} valor={{ customName: i.customName, description: i.description, imageId: i.imageId }}
             onChange={v => ajustar(i.chave, { customName: v.customName, description: v.description, imageId: v.imageId })}/>}
         </li>)}
       </ul>}
