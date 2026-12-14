@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { EntregaComercial } from "./EntregaComercial";
 const entregar = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock("../compendio/conhecimento", () => ({ useCodexApi: () => ({ entregaComercial: { entregar } }) }));
-vi.mock("../RegistrosContext", () => ({ useDenominacoesDaCampanha: () => ({ ativas: ["cp", "sp", "gp"] }) }));
+vi.mock("../RegistrosContext", () => ({ useDenominacoesDaCampanha: () => ({ ativas: ["cp", "sp", "gp"], lista: [{ chave: "cp", sigla: "PC" }, { chave: "sp", sigla: "PP" }, { chave: "gp", sigla: "PO" }] }) }));
 afterEach(() => { cleanup(); entregar.mockClear(); });
 
 it("divide pagamento entre pagadores independentes e confirma um único pedido", async () => {
