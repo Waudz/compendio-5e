@@ -90,8 +90,7 @@ export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInic
 }) {
   const {ativas,pronto}=useDenominacoesDaCampanha();
   const t = TEXTOS[modo], comPreco = modo !== "transferencia";
-  const pagamentoObrigatorio=modo !== 'venda' && iniciais.some(l=>!Number.isFinite(l.disponivel));
-  const [linhas, setLinhas] = useState(iniciais), [contraparte, setContraparte] = useState(contraparteInicial ?? ""), [pagar, setPagar] = useState(pagamentoObrigatorio||(modo === "compra" && !semPagamento)), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
+  const [linhas, setLinhas] = useState(iniciais), [contraparte, setContraparte] = useState(contraparteInicial ?? ""), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
   // a mesma operação é repetida enquanto o pedido for o mesmo: se a resposta se perder, nada é movido duas vezes
   const operacao = useRef({ pedido: "", id: "" });
   const mudar = (chave: string, parte: Partial<LinhaMov>) => setLinhas(ls => ls.map(l => (l.chave === chave ? { ...l, ...parte } : l)));
@@ -99,7 +98,7 @@ export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInic
   const unico = emLote || linhas.length <= 1;
   const ok = pronto&&linhas.every(l=>!comPreco||!l.preco||ativas.includes(l.preco.u))&&linhas.length > 0 && !!contraparte && unico && linhas.every(l => Number.isInteger(l.quantidade) && l.quantidade >= 1 && l.quantidade <= Math.min(9999,l.disponivel) && (Number.isFinite(l.disponivel)||!!l.preco&&l.preco.v>0) && (!comPreco || (l.preco && l.preco.v >= 0)));
   const confirmar = async () => {
-    const pedido: PedidoMov = { contraparte, pagar: comPreco && !semPagamento && pagar, linhas: linhas.map(l => ({ chave: l.chave, quantidade: l.quantidade, preco: comPreco && l.preco ? l.preco : null })) };
+    const pedido: PedidoMov = { contraparte, pagar: comPreco && !semPagamento, linhas: linhas.map(l => ({ chave: l.chave, quantidade: l.quantidade, preco: comPreco && l.preco ? l.preco : null })) };
     const assinatura = JSON.stringify(pedido);
     if (operacao.current.pedido !== assinatura) operacao.current = { pedido: assinatura, id: crypto.randomUUID() };
     setOcupado(true); setErro("");
@@ -119,8 +118,7 @@ export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInic
       <div className="mov-rodape">
         <div className="mov-resumo"><div><strong>{t.total}</strong><small>{unidades} {unidades === 1 ? "unidade" : "unidades"}</small></div>
           {comPreco && <span className="mov-total" aria-label={t.total}>{textoDoTotal(total)}</span>}</div>
-        {!semPagamento && t.pagar && t.ajuda && <><label className="mov-pagar"><input type="checkbox" checked={pagar} disabled={pagamentoObrigatorio} onChange={e => setPagar(e.target.checked)}/> {t.pagar}</label>
-          <p className="mov-ajuda">{pagar ? t.ajuda[1] : t.ajuda[0]}</p></>}
+        {comPreco && !semPagamento && <p className="mov-ajuda">O pagamento será descontado automaticamente na confirmação.</p>}
         {!unico && <p className="mov-ajuda" role="status">Mover vários itens de uma vez exige a atualização 0041 do banco. Retire as outras linhas e repita para cada item.</p>}
         {erro && <Aviso erro t={erro}/>}
       </div>
