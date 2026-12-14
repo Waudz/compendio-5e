@@ -106,16 +106,16 @@ export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInic
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível concluir. Nada foi alterado."); }
     finally { setOcupado(false); }
   };
-  return <Modal titulo={t.titulo} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={comPreco ? 760 : 620}
+  return <Modal titulo={t.titulo} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={comPreco ? 1100 : 620}
     acoes={<><button type="button" className="btn-secondary" disabled={ocupado} onClick={onFechar}>Cancelar</button>
       <button type="button" className="btn-primary" disabled={!ok || ocupado} onClick={() => void confirmar()}>{ocupado ? t.ocupado : t.confirmar}</button></>}>
-    <div className="mov-janela">
+    <div className={"mov-janela" + (comPreco ? " mov-comercial" : "")}>
       <p className="mov-sub">{sentidoRotulo ?? origem} · {linhas.length} {linhas.length === 1 ? t.unidade : t.unidade + "s"} {linhas.length === 1 ? "selecionada" : "selecionadas"}</p>
-      <label className="mov-campo">{rotuloContraparte}
+      <div className="mov-mercadorias"><label className="mov-campo">{rotuloContraparte}
         <select value={contraparte} disabled={travada} onChange={e => setContraparte(e.target.value)}><option value="">Escolher…</option>{contrapartes.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>
       {linhas.length === 0 ? <p className="muted" role="status">Nenhum item na operação.</p>
         : <TabelaDeMovimentacao linhas={linhas} comPreco={comPreco} vocabulo={t.unidade} onMudar={mudar} onRemover={c => setLinhas(ls => ls.filter(l => l.chave !== c))}/>}
-      <div className="mov-rodape">
+      </div><div className="mov-rodape">
         <div className="mov-resumo"><div><strong>{t.total}</strong><small>{unidades} {unidades === 1 ? "unidade" : "unidades"}</small></div>
           {comPreco && <span className="mov-total" aria-label={t.total}>{textoDoTotal(total)}</span>}</div>
         {comPreco && !semPagamento && <><label className="mov-pagar"><input type="checkbox" checked={pagar} disabled={ocupado} onChange={e=>setPagar(e.target.checked)}/> Descontar moedas automaticamente</label><p className="mov-ajuda">{pagar ? "O pagamento será descontado automaticamente na confirmação." : "Pagamento manual: as moedas não serão movimentadas pelo sistema."}</p></>}
