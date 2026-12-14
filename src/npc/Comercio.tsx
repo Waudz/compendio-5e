@@ -190,11 +190,10 @@ export function FichaDoDeposito({ armz, d, onFechar, rodape, titulo, abaInicial,
   const [editando, setEditando] = useState(false),[importando,setImportando]=useState(false),[confirmacao,pedir]=useConfirmar();
   const excluir=()=>pedir({titulo:`Excluir ${d.name}`,texto:`Excluir definitivamente ${d.name}? Serão descartados ${d.items.length} tipos de itens, as moedas do recipiente e ${(d.services??[]).length} serviços. Vínculos com NPC, local e encontros serão removidos. O NPC, o local e seus pertences pessoais não serão excluídos.`,acao:'Excluir definitivamente',perigo:true,fazer:async()=>{const ok=await armz.executar(()=>armz.servicosV2?armz.api!.servicosComerciais!.excluir(armz.cid!,d):armz.api!.excluirDeposito!(armz.cid!,d.id));if(ok)onFechar();}});
   if(!emPagina&&nav.disponivel)return null;
-  return <>{confirmacao}<FichaDeRecipiente emPagina={emPagina} embutido={embutido} abaInicial={abaInicial} nome={titulo ?? d.name} tipo={tipo} vinculo={<>{npc&&<span>NPC: <button className="btn-link" type="button" onClick={()=>nav.navegar({kind:'registro',ref:d.noteId!,title:npc})}>{npc}</button></span>}{npc&&local?' · ':null}{local&&<span>Local: <button className="btn-link" type="button" onClick={()=>nav.navegar({kind:'registro',ref:d.locationId!,title:local})}>{local}</button></span>}</>}
+  return <>{confirmacao}<FichaDeRecipiente compacto={d.kind === "estoque" || embutido} emPagina={emPagina} embutido={embutido} abaInicial={abaInicial} nome={titulo ?? d.name} tipo={tipo} vinculo={<>{npc&&<span>NPC: <button className="btn-link" type="button" onClick={()=>nav.navegar({kind:'registro',ref:d.noteId!,title:npc})}>{npc}</button></span>}{npc&&local?' · ':null}{local&&<span>Local: <button className="btn-link" type="button" onClick={()=>nav.navegar({kind:'registro',ref:d.locationId!,title:local})}>{local}</button></span>}</>}
     tipos={d.items.length} unidades={d.items.reduce((n, i) => n + i.quantity, 0)} moedas={d.coins}
     acoes={d.kind !== "inventario_local" ? <><MenuDeAcoes rotulo={`Ações de ${d.name}`} acoes={[...(d.kind==='estoque'?[{rotulo:'Importar modelo comercial',icone:Store,acao:()=>setImportando(true)}]:[]),...(d.noteId?[{rotulo:'Desvincular do NPC',icone:Unlink,acao:()=>void armz.executar(()=>armz.api!.vincularDeposito!(armz.cid!,d.id,null,d.locationId))}]:[]),...(d.locationId?[{rotulo:'Desvincular do local',icone:Unlink,acao:()=>void armz.executar(()=>armz.api!.vincularDeposito!(armz.cid!,d.id,d.noteId,null))}]:[]),{rotulo:'Excluir',icone:Trash2,perigo:true,acao:excluir}]}/><button type="button" className="ficha-botao" aria-label={`Editar ${d.name}`} onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button></> : undefined}
     imagem={<RetratoQuadrado src={d.image} icone={d.kind === "estoque" ? Store : Package} tamanho={104}/>}
-    servicos={d.kind==="estoque"?<ServicosDoComercio armz={armz} d={d}/>:undefined}
     inventario={<ConteudoDoArmazenamento armz={armz} d={d} emJanela onFechar={onFechar}/>} onFechar={onFechar} rodape={rodape}/>
     {importando&&<ImportarModeloComercial armz={armz} d={d} onFechar={()=>setImportando(false)}/>}
     {editando && <JanelaDoArmazenamento armz={armz} d={d} finalidade={d.kind as "estoque" | "deposito"} onFechar={() => setEditando(false)}/>}</>;
@@ -218,7 +217,9 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     if (comercio && d.noteId && api?.guardador && cid) void api.guardador(cid, d.noteId).then(r => { if (vivo) setMoedasDoNpc(r.coins); }, () => undefined);
     return () => { vivo = false; };
   }, [api, cid, comercio, d.noteId, rev]);
-  const entrega = useEntregaComercial(), { items: pessoasDaEntrega } = useIdentidades(), [coletiva, setColetiva] = useState(false);
+  const entrega = useEntregaComercial(), { items: pessoasDaEntrega } = useIdentidades(), [coletiva, setColetiva] = useState<{ itens: string[]; servico?: Servico }>();
+  const catalogo = d.items.map(i => ({ item: i.id, itemId: i.itemId, baseItemId: i.baseItemId, imageId: i.imageId, nome: nomeDe(i), disponivel: d.unlimited?.includes(i.id) ? Infinity : i.quantity, preco: d.prices[i.id] ?? precoDoCatalogo(i.itemId) ?? undefined }));
+  const vender = (ids: string[]) => comercio ? setColetiva({ itens: ids }) : setMovendo({ modo: "transferencia", itens: ids });
   const [personalizando, setPersonalizando] = useState<ItemDeNpc>();
   const saldoDoNpc = comercio && d.noteId;
   const gravar = (items: ItemDeNpc[], prices: Deposito["prices"], coins = d.coins) => preparado ? (preparado.salvar(items, coins), Promise.resolve(true)) : executar(() => api!.conteudoDoDeposito!(cid!, { ...d, coins }, items, prices));
@@ -258,18 +259,18 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     </div>}
     <section className="ficha-bloco" aria-label={comercio ? "Mercadorias" : "Itens"}>
     <CabecalhoDoInventario titulo={comercio ? "Mercadorias" : "Itens"} onAdicionar={() => setAdicionando(true)} adicionando={false} vista={vista} onVista={setVista} ordem={ordem} onOrdem={setOrdem} semOrdens={["novos", "equipados"]}/>
-    {d.items.length > 0 && <FiltrosDoInventario itens={d.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
+    {(d.items.length > 0 || comercio) && <FiltrosDoInventario itens={d.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
     {d.items.length === 0 ? <p className="muted" role="status">{comercio ? "Nenhuma mercadoria." : "Nenhum item."}</p>
       : <>
       <BarraDeSelecao selecao={sel} acoes={<>
-        {!preparado && <button type="button" className="btn-primary" onClick={() => comercio && entrega ? setColetiva(true) : setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [...sel.marcados] })}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Vender" : "Transferir"}</button>}
+        {!preparado && <button type="button" className="btn-primary" disabled={comercio&&!entrega} onClick={() => vender([...sel.marcados])}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Vender" : "Transferir"}</button>}
         <button type="button" className="btn-secondary" onClick={() => setLoteAberto(true)}><Tag size={14} aria-hidden="true"/> {comercio ? "Preços e quantidades" : "Quantidades"}</button>
       </>}/>
-      <ul className={"ficha-itens " + vista}>{ordenarItens(filtrarItens(d.items, { texto: busca, filtro, nome: i => docDe(i)?.title ?? nomeDe(i), documento: i => docDe(i) }), ordem, { nome: i => docDe(i)?.title ?? nomeDe(i) }).map(i => <CartaoDoExemplar comercial={comercio} key={i.id} item={i} acaoRapida={comercio&&!preparado?<button type="button" className="btn-primary" onClick={()=>setMovendo({modo:'venda',itens:[i.id]})}>Vender</button>:undefined} ilimitado={d.unlimited?.includes(i.id)} nome={docDe(i)?.title ?? nomeDe(i)} quantidade={docDe(i) || i.objectId ? undefined : { max: 9999, onAjustar: q => void gravar(d.items.map(x => (x.id === i.id ? { ...x, quantity: Math.max(1, Math.min(9999, x.quantity + q)) } : x)), d.prices), onZerar: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) }} documento={docDe(i)?.type} imagem={docDe(i) ? <ImagemDoDocumento doc={docDe(i)!} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
+      <ul className={"ficha-itens " + vista}>{ordenarItens(filtrarItens(d.items, { texto: busca, filtro, nome: i => docDe(i)?.title ?? nomeDe(i), documento: i => docDe(i) }), ordem, { nome: i => docDe(i)?.title ?? nomeDe(i) }).map(i => <CartaoDoExemplar comercial={comercio} key={i.id} item={i} acaoRapida={comercio&&!preparado?<button type="button" className="btn-primary" disabled={!entrega} onClick={()=>vender([i.id])}>Vender</button>:undefined} ilimitado={d.unlimited?.includes(i.id)} nome={docDe(i)?.title ?? nomeDe(i)} quantidade={docDe(i) || i.objectId ? undefined : { max: 9999, onAjustar: q => void gravar(d.items.map(x => (x.id === i.id ? { ...x, quantity: Math.max(1, Math.min(9999, x.quantity + q)) } : x)), d.prices), onZerar: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) }} documento={docDe(i)?.type} imagem={docDe(i) ? <ImagemDoDocumento doc={docDe(i)!} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
         onAbrir={() => (preparado || docDe(i) ? setConsultando(i) : setPrecificando(i))} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : preparado?.extra?.(i.id)}
         acoes={[
           ...(preparado ? [{ rotulo: "Consultar", icone: Eye, acao: () => setConsultando(i) }, ...(preparado.distribuir ? [{ rotulo: "Distribuir tesouro", icone: Share2, acao: () => preparado.distribuir!() }] : [])]
-            : [{ rotulo: comercio ? "Vender" : "Transferir", icone: ArrowLeftRight, acao: () => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [i.id] }) }]),
+            : [{ rotulo: comercio ? "Vender" : "Transferir", icone: ArrowLeftRight, desabilitada: comercio&&!entrega, acao: () => vender([i.id]) }]),
           ...(comercio&&armz?.servicos&&(d.unlimited?.includes(i.id)||(srdItem(i.itemId)?.raridade==='mundano'&&!i.objectId&&!i.proprio&&!i.raridade&&!i.efeitos&&!i.gasto&&!i.sintonia))?[{rotulo:d.unlimited?.includes(i.id)?'Usar estoque limitado':'Usar estoque ilimitado',icone:Package,acao:()=>void executar(()=>api!.servicosComerciais!.salvar(cid!,d,d.services??[],d.unlimited?.includes(i.id)?d.unlimited.filter(id=>id!==i.id):[...(d.unlimited??[]),i.id]))}]:[]),
           ...(!docDe(i) && !naoIdentificado(i) ? [{ rotulo: "Personalizar exemplar", icone: Pencil, acao: () => setPersonalizando(i) }] : []),
           { rotulo: comercio ? "Preço e quantidade" : "Quantidade", icone: Tag, acao: () => setPrecificando(i) },
@@ -281,15 +282,13 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${d.name}`} nomeDoCampo={`Adicionar item a ${d.name}`} onAdicionar={adicionar} onFechar={() => setAdicionando(false)}/>}
     {imagens && d.items.find(x => x.id === imagens) && <JanelaDeImagensDoItem itemId={itemDaGaleria(d.items.find(x => x.id === imagens)!)} nome={nomeDe(d.items.find(x => x.id === imagens)!)} escolhida={d.items.find(x => x.id === imagens)!.imageId}
       onEscolher={id => void gravar(d.items.map(x => (x.id === imagens ? { ...x, imageId: id } : x)), d.prices)} onFechar={() => setImagens(undefined)}/>}
-    {comercio && entrega && !!d.services?.length && <button type="button" className="btn-secondary" onClick={() => setColetiva(true)}>Montar pedido</button>}
+    {comercio && armz && <ServicosDoComercio armz={armz} d={d} busca={busca} aoCobrar={entrega ? servico => setColetiva({ itens: [], servico }) : undefined}/>}
+    {comercio && <button type="button" className="btn-secondary" disabled={!entrega} onClick={() => setColetiva({ itens: [...sel.marcados] })}>Montar pedido</button>}
     {coletiva && cid && <EntregaComercial cid={cid} origem={{ storage: d.id, version: d.version }}
       servicos={d.services ?? []}
       pessoas={pessoasDaEntrega.filter(p => !p.situacao).map(p => ({ id: p.id, nome: p.nome }))}
-      itens={d.items.filter(i => sel.marcado(i.id)).map(i => ({
-        item: i.id, itemId: i.itemId, baseItemId: i.baseItemId, imageId: i.imageId, nome: nomeDe(i), disponivel: d.unlimited?.includes(i.id) ? Infinity : i.quantity,
-        preco: d.prices[i.id] ?? precoDoCatalogo(i.itemId) ?? undefined,
-      }))}
-      aoFechar={() => setColetiva(false)} aoEntregar={() => { sel.limpar(); setColetiva(false); armz?.ler(); }}/>}
+      catalogo={catalogo} servicoInicial={coletiva.servico} itens={catalogo.filter(i => coletiva.itens.includes(i.item))}
+      aoFechar={() => setColetiva(undefined)} aoEntregar={() => { sel.limpar(); setColetiva(undefined); armz?.ler(); }}/>}
     {personalizando && <JanelaPersonalizar item={personalizando} onFechar={() => setPersonalizando(undefined)} onSalvar={v => {
       void gravar(d.items.map(x => x.id === personalizando.id ? comPersonalizacao(x, v) : x), d.prices).then(ok => { if (ok) setPersonalizando(undefined); });
     }}/> }

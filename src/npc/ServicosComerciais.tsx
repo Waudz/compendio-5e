@@ -1,5 +1,5 @@
 import {useDenominacoesDaCampanha} from '../RegistrosContext';
-import {useRef,useState} from 'react';
+import {useState} from 'react';
 import {BedDouble,Utensils,Plus,Pencil,Trash2,HandCoins} from 'lucide-react';
 import { useEntregaComercial } from './EntregaComercial';
 import {catalogoDeServicos,MODELOS_COMERCIAIS,prepararModelo,type Servico} from './modelosComerciais';
@@ -10,8 +10,7 @@ import {RetratoQuadrado} from '../RetratoCombate';
 import {CabecalhoCategoria,FerramentasCategoria} from '../compendio/ComponentesCategoria';
 import {SeletorDeImagem} from '../itens/CamposDeItem';
 import {type ChaveMoeda} from '../moedas/moedas';
-import {useIdentidades} from '../compendio/consulta';
-import {TabelaDeMovimentacao,totalPorMoeda,textoDoTotal,type LinhaMov,PRECO_MAXIMO} from '../itens/Movimentacao';
+import {PRECO_MAXIMO} from '../itens/Movimentacao';
 import {useSelecaoDe,BarraDeSelecao} from '../ui/SelecaoMultipla';
 import {Aviso} from '../Diario';
 
@@ -41,18 +40,16 @@ export function CatalogoServicos({onAdicionar}:{onAdicionar?:(s:Servico[])=>void
  </>;
 }
 
-export function ServicosDoComercio({armz,d}:{armz:Armazenamentos;d:Deposito}){
- const [adicionando,setAdicionando]=useState(false),[editando,setEditando]=useState<Servico|'novo'>(),[cobrando,setCobrando]=useState<Servico>(),[busca,setBusca]=useState(''),[categoria,setCategoria]=useState(''),[ocupado,setOcupado]=useState(false);
+export function ServicosDoComercio({armz,d,aoCobrar,busca=""}: {armz:Armazenamentos;d:Deposito;aoCobrar?: (s:Servico)=>void;busca?:string}){
+ const [adicionando,setAdicionando]=useState(false),[editando,setEditando]=useState<Servico|'novo'>(),[ocupado,setOcupado]=useState(false);
  const servicos=d.services??[];
  const salvar=async(novos:Servico[])=>{if(ocupado)return false;setOcupado(true);try{return await armz.executar(()=>armz.api!.servicosComerciais!.salvar(armz.cid!,d,novos,d.unlimited??[]));}finally{setOcupado(false);}};
  if(!armz.servicos)return <p role="status">Serviços disponíveis após a aplicação da atualização 0063 do banco.</p>;
  return <section aria-label="Serviços oferecidos"><div className="row"><h2>Serviços</h2><button type="button" className="btn-primary" disabled={ocupado} onClick={()=>setAdicionando(true)}><Plus size={14}/> Adicionar serviços</button><button type="button" className="btn-secondary" onClick={()=>setEditando('novo')}>Criar serviço</button></div>
-  <div className="row"><label>Pesquisar serviços<input value={busca} onChange={e=>setBusca(e.target.value)}/></label><label>Categoria<select value={categoria} onChange={e=>setCategoria(e.target.value)}><option value="">Todas</option>{[...new Set(servicos.map(s=>s.category))].map(c=><option key={c}>{c}</option>)}</select></label></div>
-  <ul className="ficha-itens lista">{servicos.filter(s=>(!categoria||categoria===s.category)&&s.name.toLocaleLowerCase('pt-BR').includes(busca.toLocaleLowerCase('pt-BR'))).map(s=><LinhaDeInventario key={s.id} nome={s.name} imagem={imagem(s)} controles={<button type="button" className="btn-primary" disabled={ocupado} onClick={()=>setCobrando(s)}><HandCoins size={14}/> Cobrar</button>} acoes={[{rotulo:'Editar serviço',icone:Pencil,acao:()=>setEditando(s)},{rotulo:'Remover serviço',icone:Trash2,acao:()=>void salvar(servicos.filter(x=>x.id!==s.id))}]}><p>{s.category} · {s.unit} · {textoDoPreco(s.price)}</p>{s.description&&<p>{s.description}</p>}</LinhaDeInventario>)}</ul>
+  <ul className="ficha-itens lista">{servicos.filter(s=>s.name.toLocaleLowerCase('pt-BR').includes(busca.toLocaleLowerCase('pt-BR'))).map(s=><LinhaDeInventario key={s.id} nome={s.name} imagem={imagem(s)} controles={<button type="button" className="btn-primary" disabled={ocupado||!aoCobrar} onClick={()=>aoCobrar?.(s)}><HandCoins size={14}/> Cobrar</button>} acoes={[{rotulo:'Editar serviço',icone:Pencil,acao:()=>setEditando(s)},{rotulo:'Remover serviço',icone:Trash2,acao:()=>void salvar(servicos.filter(x=>x.id!==s.id))}]}><p>{s.category} · {s.unit} · {textoDoPreco(s.price)}</p>{s.description&&<p>{s.description}</p>}</LinhaDeInventario>)}</ul>
   {!servicos.length&&<p role="status">Nenhum serviço oferecido.</p>}{armz.erro&&<Aviso erro t={armz.erro}/>}
   {adicionando&&<Modal titulo="Adicionar serviços" onFechar={()=>setAdicionando(false)} largura={800} ocupado={ocupado}><CatalogoServicos onAdicionar={async(lista)=>{const novos=lista.filter(s=>!servicos.some(x=>x.catalogId===s.id)).map(s=>({...s,catalogId:s.id,id:crypto.randomUUID()}));if(!novos.length||await salvar([...servicos,...novos]))setAdicionando(false);}}/></Modal>}
   {editando&&<EditarServico s={editando==='novo'?undefined:editando} onFechar={()=>setEditando(undefined)} onSalvar={async(s)=>{if(await salvar(editando==='novo'?[...servicos,s]:servicos.map(x=>x.id===s.id?s:x)))setEditando(undefined);}}/>}
-  {cobrando&&<CobrarServico armz={armz} d={d} s={cobrando} onFechar={()=>setCobrando(undefined)}/>}
  </section>;
 }
 function EditarServico({s,onSalvar,onFechar}:{s?:Servico;onSalvar:(s:Servico)=>Promise<void>;onFechar:()=>void}){
@@ -64,18 +61,5 @@ function EditarServico({s,onSalvar,onFechar}:{s?:Servico;onSalvar:(s:Servico)=>P
   <label>Descrição<textarea value={r.description??''} maxLength={8000} onChange={e=>mudar({description:e.target.value})}/></label><label>Unidade de cobrança<input value={r.unit} maxLength={80} onChange={e=>mudar({unit:e.target.value})}/></label>
   <div className="row"><label>Preço<input type="number" min={0} max={PRECO_MAXIMO} value={v} onChange={e=>setV(e.target.value)}/></label><label>Moeda<select value={r.price.u} onChange={e=>mudar({price:{...r.price,u:e.target.value as ChaveMoeda}})}>{!ativas.includes(r.price.u)&&<option value={r.price.u} disabled>Moeda desabilitada</option>}{moedas.map(m=><option key={m.chave} value={m.chave}>{m.sigla}</option>)}</select></label></div>
   <SeletorDeImagem imagem={r.image} lado={240} onChange={image=>mudar({image})}/>
- </Modal>;
-}
-function CobrarServico({armz,d,s,onFechar}:{armz:Armazenamentos;d:Deposito;s:Servico;onFechar:()=>void}){
- const {lista:moedas,ativas}=useDenominacoesDaCampanha();
- const personagens=useIdentidades().items.filter(p=>p.id!==d.noteId),[linhas,setLinhas]=useState<LinhaMov[]>([]),[preco,setPreco]=useState(s.price),[ocupado,setOcupado]=useState(false),operacao=useRef(crypto.randomUUID());
- const mudar=(chave:string,p:Partial<LinhaMov>)=>setLinhas(l=>l.map(x=>x.chave===chave?{...x,...p}:x));
- const total=textoDoTotal(totalPorMoeda(linhas.map(l=>({...l,preco}))));
- const cobrar=async()=>{if(ocupado)return;setOcupado(true);try{if(await armz.executar(()=>armz.api!.servicosComerciais!.cobrar(armz.cid!,d,s.id,preco,linhas.map(l=>({character:l.chave,quantity:l.quantidade})),operacao.current)))onFechar();}finally{setOcupado(false);}};
- return <Modal titulo={`Cobrar ${s.name}`} onFechar={onFechar} ocupado={ocupado} largura={800} acoes={<><button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button><button type="button" className="btn-primary" disabled={ocupado||!linhas.length||!ativas.includes(preco.u)} onClick={()=>void cobrar()}>Confirmar cobrança — {total}</button></>}>
-  <p>{s.unit}. O pagamento não adiciona itens ao inventário.</p><div className="row"><label>Preço unitário<input type="number" min={0} max={PRECO_MAXIMO} value={preco.v} onChange={e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=0&&v<=PRECO_MAXIMO)setPreco({...preco,v});}}/></label><label>Moeda<select value={preco.u} onChange={e=>setPreco({...preco,u:e.target.value as ChaveMoeda})}>{!ativas.includes(preco.u)&&<option value={preco.u} disabled>Moeda desabilitada</option>}{moedas.map(m=><option key={m.chave} value={m.chave}>{m.sigla}</option>)}</select></label></div>
-  <label>Adicionar personagem<select value="" onChange={e=>{const p=personagens.find(p=>p.id===e.target.value);if(p&&!linhas.some(l=>l.chave===p.id))setLinhas([...linhas,{chave:p.id,nome:p.nome,imagem:imagem(s),disponivel:9999,quantidade:1,preco}]);}}><option value="">Escolher…</option>{personagens.filter(p=>!linhas.some(l=>l.chave===p.id)).map(p=><option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
-  <TabelaDeMovimentacao linhas={linhas.map(l=>({...l,preco}))} comPreco={false} onMudar={mudar} onRemover={id=>setLinhas(linhas.filter(l=>l.chave!==id))} vocabulo="personagem"/>
-  <ul>{linhas.map(l=><li key={l.chave}>{l.nome}: {textoDoTotal(totalPorMoeda([{quantidade:l.quantidade,preco}]))}</li>)}</ul><p>Total: <strong>{total}</strong></p>{armz.erro&&<Aviso erro t={armz.erro}/>}
  </Modal>;
 }

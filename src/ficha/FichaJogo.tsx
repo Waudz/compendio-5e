@@ -43,7 +43,7 @@ import type { ChaveMoeda } from "../moedas/moedas";
 
 export type AbaId = string;
 import { AcoesDoRegistroContext } from "./acoesDoRegistro";
-import { AbasExtrasContext } from "./abasExtras";
+import { AbasExtrasContext, InventarioExtraContext } from "./abasExtras";
 const ABAS: [AbaId, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ["magias", "Magias"], ["inventario", "Inventário"], ["identidade", "Identidade"]];
 type Memoria = { aba: AbaId; rolagem: Partial<Record<AbaId, number>>; vista: VistaInv; filtro: FiltroInv; filtroHab: FiltroHab };
 const PADRAO: Memoria = { aba: "ficha", rolagem: {}, vista: "lista", filtro: "todos", filtroHab: "todas" };
@@ -130,7 +130,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
     if (aba !== mem.aba) mudarMemoria({ aba });
   };
 
-  const extras = useContext(AbasExtrasContext);
+  const extras = useContext(AbasExtrasContext), inventarioExtra = useContext(InventarioExtraContext);
   const temMagias = conjuracaoDaFicha({ draft, sheet, stats: base, estado }).tem;
   const abas: [AbaId, string][] = [...ABAS.filter(([id]) => (identidade || id !== "identidade") && (temMagias || id !== "magias")), ...extras.map((e): [AbaId, string] => [e.id, e.rotulo])];
   const aba: AbaId = abas.some(([id]) => id === mem.aba) ? mem.aba : "ficha";
@@ -198,7 +198,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
       {aba === "ficha" && <AbaFicha {...propsAba}/>}
       {aba === "habilidades" && <AbaHabilidades {...propsAba} curarComMaos={curarComMaos} campaignId={campaignId} personagemId={personagemId} pvMaximo={pvMax} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
       {aba === "magias" && <AbaMagias {...propsAba} podeConceder={podeConceder}/>}
-      {aba === "inventario" && <AbaInventario {...propsAba} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} transferirMoedas={transferirMoedas} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>}
+      {aba === "inventario" && <><AbaInventario {...propsAba} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} transferirMoedas={transferirMoedas} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>{inventarioExtra}</>}
       {extras.find(e => e.id === aba)?.conteudo}
       {aba === "identidade" && <><div className="ficha-acoes-encaixe ficha-identidade-acoes" ref={setEncaixe}/><CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider></>}
     </div>

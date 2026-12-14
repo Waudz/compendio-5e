@@ -13,8 +13,8 @@ import "../ficha/ficha.css";
 
 type Aba = "identidade" | "inventario" | "servicos";
 
-export function FichaDeRecipiente({ nome, imagem, tipo, vinculo, descricao, detalhes, tipos, unidades, moedas, inventario, servicos, notas, onNotas, onFechar, acoes, rodape, largura = 940, abaInicial = "inventario", emPagina = false, embutido=false }: {
-  emPagina?: boolean; embutido?:boolean;
+export function FichaDeRecipiente({ nome, imagem, tipo, vinculo, descricao, detalhes, tipos, unidades, moedas, inventario, servicos, notas, onNotas, onFechar, acoes, rodape, largura = 940, abaInicial = "inventario", emPagina = false, embutido=false, compacto=false }: {
+  emPagina?: boolean; embutido?:boolean; compacto?: boolean;
   nome: string; /** Imagem ou ícone (nó já resolvido). */ imagem: ReactNode; tipo: string; /** Encontro, NPC ou local a que pertence. */ vinculo?: ReactNode; descricao?: string;
   /** Requisitos ligados à descrição (ex.: CDs de descoberta e abertura). */ detalhes?: string;
   tipos: number; unidades: number; moedas: Carteira;
@@ -26,6 +26,10 @@ export function FichaDeRecipiente({ nome, imagem, tipo, vinculo, descricao, deta
   const [aba, setAba] = useState<Aba>(abaInicial), { ativas } = useMoedasDaCampanha(useCampaigns().active?.campaign.id);
   const abas: [Aba, string][] = [["identidade", "Identidade"], ["inventario", "Inventário"]];
   if(servicos)abas.push(['servicos','Serviços']);
+  if (compacto) {
+    const corpo = <div className="ficha-pilha arm-compacto">{acoes && <div className="row arm-acoes">{acoes}</div>}{inventario}</div>;
+    return embutido ? corpo : <Modal pagina={emPagina} titulo={nome} onFechar={onFechar} largura={largura} acoes={rodape}>{corpo}</Modal>;
+  }
   return <Modal pagina={emPagina} semVoltar={embutido} cabecalho={emPagina?<></>:undefined} titulo={emPagina?nome:"Ficha de recipiente"} rotulo={nome} onFechar={onFechar} largura={largura} sistema="sistema-dnd" acoes={rodape} alturaFixa>
     <div className="ficha ficha-jogo ficha-recipiente">
       <section className="ficha-cabecalho" aria-label="Resumo do recipiente">

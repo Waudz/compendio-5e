@@ -1,4 +1,4 @@
-import {mesclarModelo} from '../npc/modelosComerciais';
+import {alimentoDoServico, mesclarModelo} from '../npc/modelosComerciais';
 import { nomeDeExibicao } from "../rules/nome-exibicao";
 import { ehDocumento } from "../compendio/tiposDescoberta";
 /** Somente demonstração isolada; a autorização de produção é SQL (0017), não este adaptador. */
@@ -512,6 +512,52 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
 
   const operacoes=()=>parse<string>(key+':commercial-operations');
   const conferir=(cid:string,d:Deposito)=>{check();scope(cid);const atual=depositosDemo().find(x=>x.id===d.id);if(!atual||atual.version!==d.version)throw Error('Outra sessão alterou este comércio.');return atual;};
+  api.entregaComercial = {
+    disponivel: async () => true,
+    entregar: async (cid, origem, linhas, op, pagamentos = []) => {
+      check(); scope(cid);
+      if (operacoes().includes(op)) return;
+      const d = depositosDemo().find(x => x.id === origem.storage);
+      if (!d) throw Error("Estoque indisponível.");
+      conferir(cid, { ...d, version: origem.version });
+      let estoque = d.items.map(i => ({ ...i }));
+      const alterados = new Map<string, ReturnType<typeof lerInv>>();
+      const conta = (id: string) => {
+        const atual = alterados.get(id) ?? structuredClone(lerInv(id));
+        alterados.set(id, atual);
+        return atual;
+      };
+      for (const l of linhas) {
+        const destino = conta(l.destino);
+        if (l.tipo === "servico" || l.tipo === "levar") {
+          const servico = d.services?.find(s => s.id === l.item);
+          if (!servico) throw Error("Serviço indisponível.");
+          if (l.tipo === "servico") continue;
+          const itemId = alimentoDoServico(servico);
+          if (!itemId) throw Error("Serviço sem exemplar.");
+          destino.items.push({ id: crypto.randomUUID(), itemId, quantity: l.quantidade, equipped: false, origin: "acquired" });
+          continue;
+        }
+        const item = estoque.find(i => i.id === l.item), ilimitado = d.unlimited?.includes(l.item);
+        if (!item || (!ilimitado && item.quantity < l.quantidade)) throw Error("Estoque insuficiente.");
+        if (l.tipo !== "consumo") destino.items.push({ ...item, id: crypto.randomUUID(), quantity: l.quantidade, equipped: false });
+        if (!ilimitado) {
+          item.quantity -= l.quantidade;
+          estoque = estoque.filter(i => i.quantity > 0);
+        }
+      }
+      const caixa = d.noteId ? conta(d.noteId).coins : { ...d.coins };
+      for (const p of pagamentos) {
+        const pagador = conta(p.pagador), saldo = pagador.coins[p.moeda] ?? 0;
+        if (saldo < p.valor) throw Error("Moedas insuficientes na demonstração.");
+        pagador.coins[p.moeda] = saldo - p.valor;
+        caixa[p.moeda] = (caixa[p.moeda] ?? 0) + p.valor;
+      }
+      for (const [id, inv] of alterados) gravarInv(id, { ...inv, version: inv.version + 1 }, inv.operacoes);
+      store(key+':depositos', depositosDemo().map(x => x.id === d.id ? { ...x, items: estoque, coins: d.noteId ? x.coins : caixa, version: x.version + 1 } : x));
+      store(key+':commercial-operations', [...operacoes(), op]);
+    },
+  };
   api.servicosComerciais={
     disponivel:async()=>true,avancado:async()=>true,
     criar:async(cid,d)=>{check();scope(cid);const id=crypto.randomUUID();store(key+':depositos',[...depositosDemo(),{...d,id,kind:'estoque',coins:{},version:1}]);return id;},

@@ -28,15 +28,13 @@ describe('serviços na interface comercial',()=>{
   fireEvent.click(screen.getByRole('checkbox',{name:'Selecionar Acomodação modesta'}));fireEvent.click(screen.getByRole('checkbox',{name:'Selecionar Acomodação confortável'}));
   fireEvent.click(screen.getByRole('button',{name:'Adicionar selecionados (2)'}));expect(adicionar.mock.calls[0][0].map((s:{id:string})=>s.id).sort()).toEqual(['acomodacao-confortavel','acomodacao-modesta']);
  });
- it('cobrança calcula totais individuais/coletivos e envia uma chave idempotente',async()=>{
-  const {armz,cobrar}=contexto();render(<ServicosDoComercio armz={armz} d={d}/>);fireEvent.click(screen.getByRole('button',{name:'Cobrar'}));
-  const dialogo=screen.getByRole('dialog',{name:'Cobrar Acomodação modesta'}),q=within(dialogo);
-  expect(document.activeElement).toBe(dialogo);
-  fireEvent.change(q.getByRole('combobox',{name:'Adicionar personagem'}),{target:{value:'a'}});fireEvent.change(q.getByRole('combobox',{name:'Adicionar personagem'}),{target:{value:'b'}});
-  fireEvent.change(q.getByRole('spinbutton',{name:'Quantidade de Ana'}),{target:{value:'2'}});
-  expect(q.getByText('Ana: 10 PP')).toBeTruthy();expect(q.getByText('Bia: 5 PP')).toBeTruthy();
-  fireEvent.click(q.getByRole('button',{name:'Confirmar cobrança — 15 PP'}));await waitFor(()=>expect(cobrar).toHaveBeenCalledOnce());
-  expect(cobrar).toHaveBeenCalledWith('ca',d,'dormir',{v:5,u:'sp'},[{character:'a',quantity:2},{character:'b',quantity:1}],expect.stringMatching(/^[a-f0-9-]{36}$/));
+ it('entrega o serviço selecionado ao mesmo fluxo de compra do estoque',()=>{
+  const {armz,cobrar}=contexto(), aoCobrar=vi.fn();
+  render(<ServicosDoComercio armz={armz} d={d} aoCobrar={aoCobrar}/>);
+  fireEvent.click(screen.getByRole('button',{name:'Cobrar'}));
+  expect(aoCobrar).toHaveBeenCalledWith(d.services![0]);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(cobrar).not.toHaveBeenCalled();
  });
  it('importar um serviço oferecido não cria duplicata e Escape fecha sem salvar',async()=>{
   const {armz,salvar}=contexto();render(<ServicosDoComercio armz={armz} d={{...d,services:d.services!.map(s=>({...s,catalogId:'acomodacao-modesta'}))}}/>);

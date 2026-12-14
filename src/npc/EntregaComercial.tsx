@@ -9,10 +9,10 @@ import { dividirPagamento, ratearProporcional, valorEmCobre } from "../itens/pag
 import { MOEDAS } from "../moedas/moedas";
 import type { Preco } from "./Comercio";
 
-type Linha = { item: string; nome: string; disponivel: number; preco?: Preco; itemId?: string; baseItemId?: string; imageId?: string; tipo?: "produto" | "consumo" | "servico" | "levar" };
+export type LinhaComercial = { item: string; nome: string; disponivel: number; preco?: Preco; itemId?: string; baseItemId?: string; imageId?: string; tipo?: "produto" | "consumo" | "servico" | "levar" };
 type Destino = { id: string; nome: string };
 type Origem = { comercio?: string; storage?: string; version: number };
-type Entrega = Linha & { destino: string; quantidade: number; chave: number };
+type Entrega = LinhaComercial & { destino: string; quantidade: number; chave: number };
 
 export function useEntregaComercial() {
   const api = useCodexApi()?.entregaComercial;
@@ -26,27 +26,29 @@ export function useEntregaComercial() {
   return pronta ? api : undefined;
 }
 
-export function EntregaComercial({ cid, origem, itens, servicos = [], pessoas, aoFechar, aoEntregar }: {
-  cid: string; origem: Origem; itens: Linha[]; servicos?: Servico[]; pessoas: Destino[];
+export function EntregaComercial({ cid, origem, itens, catalogo = itens, servicos = [], servicoInicial, pessoas, aoFechar, aoEntregar }: {
+  cid: string; origem: Origem; itens: LinhaComercial[]; catalogo?: LinhaComercial[]; servicos?: Servico[]; servicoInicial?: Servico; pessoas: Destino[];
   aoFechar: () => void; aoEntregar: () => void;
 }) {
   const api = useCodexApi()?.entregaComercial;
   const { ativas } = useDenominacoesDaCampanha();
-  const [linhas, setLinhas] = useState<Entrega[]>(() => itens.map((i, chave) => ({ ...i, destino: pessoas.length === 1 ? pessoas[0].id : "", quantidade: 1, chave })));
-  const [novoServico, setNovoServico] = useState("");
+  const linhaServico = (s: Servico): LinhaComercial => ({ item: s.id, nome: s.name, tipo: "servico", preco: s.price, disponivel: Infinity });
+  const destinoInicial = pessoas.length === 1 ? pessoas[0].id : "";
+  const [linhas, setLinhas] = useState<Entrega[]>(() => [...itens, ...(servicoInicial ? [linhaServico(servicoInicial)] : [])]
+    .map((i, chave) => ({ ...i, destino: destinoInicial, quantidade: 1, chave })));
   const [pagadores, setPagadores] = useState<string[]>([]), [desconto, setDesconto] = useState(0), [cobrar, setCobrar] = useState(true);
   const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
   const [modalidade, setModalidade] = useState<"individual" | "igual" | "personalizada">("individual");
   const [valores, setValores] = useState<Record<string, Partial<Record<Preco["u"], number>>>>({});
   const tentativa = useRef<{ pedido: string; id: string }>();
-  const proxima = useRef(itens.length);
+  const proxima = useRef(linhas.length);
   const totais = totalPorMoeda(linhas);
   const menorMoeda = MOEDAS.find(m => ativas.includes(m.chave));
   const ajustados = desconto > 0 && menorMoeda
     ? [{ u: menorMoeda.chave, v: Math.round(valorEmCobre(totais) / menorMoeda.valorEmCobre * (100 - desconto) / 100) }]
     : totais;
   const quantidades = new Map<string, number>();
-  const agrupadas = new Map<string, Pick<Linha, "item" | "tipo"> & { destino: string; quantidade: number }>();
+  const agrupadas = new Map<string, Pick<LinhaComercial, "item" | "tipo"> & { destino: string; quantidade: number }>();
   for (const l of linhas) {
     quantidades.set(l.item, (quantidades.get(l.item) ?? 0) + l.quantidade);
     const chave = JSON.stringify([l.item, l.destino, l.tipo]);
@@ -98,13 +100,17 @@ export function EntregaComercial({ cid, origem, itens, servicos = [], pessoas, a
     <div className="mov-comercial">
     <fieldset className="mov-mercadorias" disabled={ocupado}>
       <legend>Produtos, serviços e destinatários</legend>
-      {servicos.length > 0 && <label>Adicionar serviço<select value={novoServico} onChange={e => {
-        const id = e.target.value, s = servicos.find(x => x.id === id);
-        setNovoServico("");
-        if (!s || linhas.length >= 60) return;
+      {catalogo.length + servicos.length > 0 && <label>Adicionar mercadoria ou serviço<select value="" disabled={linhas.length >= 60} onChange={e => {
+        const [tipo, id] = JSON.parse(e.target.value) as [string, string];
+        const s = tipo === "servico" ? servicos.find(x => x.id === id) : undefined;
+        const item = s ? linhaServico(s) : catalogo.find(x => x.item === id);
+        if (!item) return;
         const chave = proxima.current++;
-        setLinhas(a => [...a, { item: s.id, nome: s.name, tipo: "servico", preco: s.price, disponivel: Infinity, chave, quantidade: 1, destino: "" }]);
-      }}><option value="">Escolher</option>{servicos.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
+        setLinhas(a => [...a, { ...item, chave, quantidade: 1, destino: destinoInicial }]);
+      }}><option value="" disabled>Escolher</option>
+        {catalogo.length > 0 && <optgroup label="Mercadorias">{catalogo.map(i => <option key={i.item} value={JSON.stringify(["produto", i.item])}>{i.nome}</option>)}</optgroup>}
+        {servicos.length > 0 && <optgroup label="Serviços">{servicos.map(s => <option key={s.id} value={JSON.stringify(["servico", s.id])}>{s.name}</option>)}</optgroup>}
+      </select></label>}
       {linhas.map(l => <fieldset key={l.chave}>
         <legend>{l.nome}</legend>
         {l.itemId && <span className="mov-img"><ImagemDoExemplar itemId={l.itemId} baseItemId={l.baseItemId} imageId={l.imageId}/></span>}
