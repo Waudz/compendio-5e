@@ -7,6 +7,7 @@ import type { Monstro } from './sistemas/dnd5e-2014/esquemas';
 
 export type ItemDaCampanha = {
   item: SrdItem; descricao?: string;
+  variacoes?: import('../itens/personalizacao').VariacaoDeItem[];
   /** Item não identificado: o ID é um código opaco, sem relação com a definição verdadeira. */
   mascara?: boolean;
   /** Aparência de documento ou objeto comum: não há identificação mágica. */
