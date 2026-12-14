@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { useCodexApi } from "../compendio/conhecimento";
 import { useDenominacoesDaCampanha } from "../RegistrosContext";
 import { Modal } from "../ui/Modal";
-import { textoDoTotal, totalPorMoeda } from "../itens/Movimentacao";
+import { SeletorDeMoeda, textoDoTotal, totalPorMoeda } from "../itens/Movimentacao";
 import { alimentoDoServico, ehAlimentoComercial, type Servico } from "./modelosComerciais";
+import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
+import { dividirPagamento, valorEmCobre } from "../itens/pagamentoColetivo";
 import type { Preco } from "./Comercio";
 
-type Linha = { item: string; nome: string; disponivel: number; preco?: Preco; itemId?: string; tipo?: "produto" | "consumo" | "servico" | "levar" };
+type Linha = { item: string; nome: string; disponivel: number; preco?: Preco; itemId?: string; baseItemId?: string; imageId?: string; tipo?: "produto" | "consumo" | "servico" | "levar" };
 type Destino = { id: string; nome: string };
 type Origem = { comercio?: string; storage?: string; version: number };
 type Entrega = Linha & { destino: string; quantidade: number; chave: number };
@@ -31,8 +33,9 @@ export function EntregaComercial({ cid, origem, itens, servicos = [], pessoas, a
   const { ativas } = useDenominacoesDaCampanha();
   const [linhas, setLinhas] = useState<Entrega[]>(() => itens.map((i, chave) => ({ ...i, destino: pessoas.length === 1 ? pessoas[0].id : "", quantidade: 1, chave })));
   const [novoServico, setNovoServico] = useState("");
-  const [pagadores, setPagadores] = useState<string[]>([]), [desconto, setDesconto] = useState(0), [cobrar, setCobrar] = useState(false);
+  const [pagadores, setPagadores] = useState<string[]>([]), [desconto, setDesconto] = useState(0), [cobrar, setCobrar] = useState(true);
   const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
+  const [manual, setManual] = useState(false), [valores, setValores] = useState<Record<string, Partial<Record<Preco["u"], number>>>>({});
   const tentativa = useRef<{ pedido: string; id: string }>();
   const proxima = useRef(itens.length);
   const totais = totalPorMoeda(linhas);
@@ -44,11 +47,12 @@ export function EntregaComercial({ cid, origem, itens, servicos = [], pessoas, a
     const chave = JSON.stringify([l.item, l.destino, l.tipo]);
     agrupadas.set(chave, { item: l.item, tipo: l.tipo, destino: l.destino, quantidade: (agrupadas.get(chave)?.quantidade ?? 0) + l.quantidade });
   }
-  const parcelas = pagadores.map((pagador, i) => ({ pagador, moedas: ajustados.map(p => ({ ...p, v: Math.floor(p.v / pagadores.length) + (i < p.v % pagadores.length ? 1 : 0) })) }));
+  const parcelas = pagadores.map((pagador, i) => ({ pagador, moedas: ajustados.map(p => ({ ...p, v: manual ? valores[pagador]?.[p.u] ?? 0 : dividirPagamento(valorEmCobre([p]), pagadores, [p.u])[i].cobre / valorEmCobre([{ ...p, v: 1 }]) })) }));
+  const somaConfere = ajustados.every(m => parcelas.reduce((s, p) => s + (p.moedas.find(x => x.u === m.u)?.v ?? 0), 0) === m.v);
   const pagamentos = cobrar ? parcelas.flatMap(p => p.moedas.flatMap(m => m.v > 0 ? [{ pagador: p.pagador, valor: m.v, moeda: m.u }] : [])) : [];
   const excedeu = linhas.some(l => (quantidades.get(l.item) ?? 0) > l.disponivel);
   const moedaInvalida = linhas.some(l => l.preco && !ativas.includes(l.preco.u));
-  const valido = !excedeu && !moedaInvalida && (!cobrar || (pagadores.length > 0 && pagamentos.length <= 60)) && linhas.length > 0 && agrupadas.size <= 60 && linhas.every(l =>
+  const valido = !excedeu && !moedaInvalida && (!cobrar || (pagadores.length > 0 && pagamentos.length <= 60 && somaConfere)) && linhas.length > 0 && agrupadas.size <= 60 && linhas.every(l =>
     pessoas.some(p => p.id === l.destino) && l.quantidade >= 1 && (quantidades.get(l.item) ?? 0) <= l.disponivel
     && (!l.preco || ativas.includes(l.preco.u)));
   const alterar = (chave: number, v: Partial<Entrega>) => setLinhas(a => a.map(l => l.chave === chave ? { ...l, ...v } : l));
@@ -61,13 +65,14 @@ export function EntregaComercial({ cid, origem, itens, servicos = [], pessoas, a
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível entregar os produtos."); }
     finally { setOcupado(false); }
   };
-  return <Modal titulo="Entrega coletiva" ocupado={ocupado} onFechar={aoFechar}
+  return <Modal titulo="Compra coletiva" largura={1080} ocupado={ocupado} onFechar={aoFechar}
     acoes={<button type="button" className="btn-primary" disabled={!valido || ocupado || !api} onClick={() => void confirmar()}>{cobrar ? "Confirmar entrega e cobrança" : "Confirmar entrega sem cobrança"}</button>}>
     {erro && <p role="alert">{erro}</p>}
     {excedeu && <p role="status">A quantidade selecionada supera o estoque.</p>}
     {agrupadas.size > 60 && <p role="status">O pedido aceita até 60 combinações de item e destinatário.</p>}
     {moedaInvalida && <p role="status">Um preço usa uma denominação desabilitada na campanha.</p>}
-    <fieldset disabled={ocupado}>
+    <div className="mov-comercial">
+    <fieldset className="mov-mercadorias" disabled={ocupado}>
       <legend>Produtos, serviços e destinatários</legend>
       {servicos.length > 0 && <label>Adicionar serviço<select value={novoServico} onChange={e => {
         const id = e.target.value, s = servicos.find(x => x.id === id);
@@ -78,6 +83,7 @@ export function EntregaComercial({ cid, origem, itens, servicos = [], pessoas, a
       }}><option value="">Escolher</option>{servicos.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
       {linhas.map(l => <fieldset key={l.chave}>
         <legend>{l.nome}</legend>
+        {l.itemId && <span className="mov-img"><ImagemDoExemplar itemId={l.itemId} baseItemId={l.baseItemId} imageId={l.imageId}/></span>}
         <label>Quantidade<input type="number" min={1} max={Math.min(9999, l.disponivel)} value={l.quantidade} onChange={e => alterar(l.chave, { quantidade: Math.max(1, Math.min(9999, Math.floor(Number(e.target.value) || 1))) })}/></label>
         <label>Destinatário<select value={l.destino} onChange={e => alterar(l.chave, { destino: e.target.value })}>
           <option value="">Escolher</option>{pessoas.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
@@ -89,7 +95,10 @@ export function EntregaComercial({ cid, origem, itens, servicos = [], pessoas, a
           <label>Consumo<select value={l.tipo} onChange={e => alterar(l.chave, { tipo: e.target.value === "levar" ? "levar" : "servico" })}>
             <option value="servico">Consumir no local</option><option value="levar">Levar</option>
           </select></label>}
-        {l.preco && <span>Preço unitário: {textoDoTotal([l.preco])}</span>}
+        <label>Preço unitário<input type="number" min={0} max={999999999}
+          value={l.preco?.v ?? 0} onChange={e => alterar(l.chave, { preco: { u: l.preco?.u ?? ativas[0] ?? "gp", v: Math.max(0, Math.min(999999999, Math.trunc(Number(e.target.value) || 0))) } })}/></label>
+        <SeletorDeMoeda rotulo={`Moeda de ${l.nome}`} valor={l.preco?.u ?? ativas[0] ?? "gp"} onChange={u => alterar(l.chave, { preco: { v: l.preco?.v ?? 0, u } })}/>
+        <span>Subtotal: {textoDoTotal(totalPorMoeda([l]))}</span>
         <button type="button" className="btn-link" disabled={linhas.length >= 60} onClick={() => {
           const chave = proxima.current++;
           setLinhas(a => [...a, { ...l, chave, quantidade: 1, destino: "" }]);
@@ -97,12 +106,28 @@ export function EntregaComercial({ cid, origem, itens, servicos = [], pessoas, a
         <button type="button" className="btn-link" onClick={() => setLinhas(a => a.filter(x => x.chave !== l.chave))}>Remover linha</button>
       </fieldset>)}
     </fieldset>
+    <div className="mov-rodape">
     <label>Desconto (%)<input disabled={ocupado} type="number" min={0} max={100} value={desconto} onChange={e => setDesconto(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}/></label>
     <p>Subtotal: {textoDoTotal(totais)}. Total com desconto: {textoDoTotal(ajustados)}.</p>
     <fieldset disabled={ocupado}><legend>Dividir o pagamento para conferência</legend>
       {pessoas.map(p => <label key={p.id}><input type="checkbox" checked={pagadores.includes(p.id)} onChange={e => setPagadores(a => e.target.checked ? [...a, p.id] : a.filter(id => id !== p.id))}/>{p.nome}</label>)}
-      {parcelas.map(p => <p key={p.pagador}>{pessoas.find(x => x.id === p.pagador)?.nome}: {textoDoTotal(p.moedas)}</p>)}
+      <label>Divisão<select value={manual ? "manual" : "igual"} onChange={e => {
+        setValores(Object.fromEntries(parcelas.map(p => [p.pagador, Object.fromEntries(p.moedas.map(m => [m.u, m.v]))])));
+        setManual(e.target.value === "manual");
+      }}><option value="igual">Igualitária</option><option value="manual">Personalizada</option></select></label>
+      {parcelas.map(p => <div key={p.pagador}>
+        <p>{pessoas.find(x => x.id === p.pagador)?.nome}: {textoDoTotal(p.moedas)}</p>
+        {manual && p.moedas.map(m => <label key={m.u}>{textoDoTotal([{u:m.u,v:1}])}
+          <input type="number" min={0} max={999999999} value={m.v} onChange={e => {
+            const v = Math.max(0, Math.min(999999999, Math.trunc(Number(e.target.value) || 0)));
+            setValores(a => ({ ...a, [p.pagador]: { ...a[p.pagador], [m.u]: v } }));
+          }}/>
+        </label>)}
+      </div>)}
+      {cobrar && pagadores.length > 0 && !somaConfere && <p role="status">A soma das parcelas precisa corresponder ao total por moeda.</p>}
       <label><input type="checkbox" checked={cobrar} onChange={e => setCobrar(e.target.checked)}/> Cobrar moedas automaticamente</label>
     </fieldset>
+    </div>
+    </div>
   </Modal>;
 }

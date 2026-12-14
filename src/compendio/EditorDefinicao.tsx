@@ -4,11 +4,12 @@ import { confirmarApp } from "../ui/ConfirmarGlobal";
 /** Edição de monstros e itens da campanha. Parte sempre de uma definição válida (original, cópia ou modelo em branco),
  *  e o resultado passa pelo mesmo esquema do catálogo antes de gravar. */
 import { useState } from 'react';
+import type { VariacaoDeItem } from '../itens/personalizacao';
+import { EscolherImagemDoExemplar } from '../itens/GaleriaDoItem';
 import { Copy, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
 import { Modal } from '../ui/Modal';
-import { VariacoesDeItem } from '../itens/VariacoesDeItem';
 import { CampoDeValor, SeletorDeImagem } from '../itens/CamposDeItem';
 import { CamposDeArma, CamposDeArmadura, CamposGerais } from '../itens/CamposDeRegras';
 import { monstroSchema, tamanhos, tiposDeCriatura, type Monstro } from '../catalogue/sistemas/dnd5e-2014/esquemas';
@@ -72,6 +73,8 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
   const [monstro, setMonstro] = useState(inicial.kind === 'monster' ? inicial.monstro : undefined);
   const [item, setItem] = useState(inicial.kind === 'item' ? inicial.item : undefined);
   const [descricao, setDescricao] = useState(inicial.kind === 'item' ? inicial.descricao ?? '' : '');
+  const [variacoes, setVariacoes] = useState<VariacaoDeItem[]>(inicial.kind === 'item' ? inicial.variacoes ?? [] : []);
+  const editarVariacao = (id: string, patch: Partial<VariacaoDeItem>) => setVariacoes(v => v.map(x => x.id === id ? { ...x, ...patch } : x));
   const criando = !inicial.campanha;
   const [imagem, setImagem] = useState<string>();
   // o texto do valor é próprio: a moeda fica sempre no lugar e o formulário não se reorganiza enquanto se digita
@@ -86,16 +89,17 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
     const bruto: unknown = JSON.parse(JSON.stringify(monstro ?? item));
     const valido = monstro ? monstroSchema.safeParse(bruto) : itemSchema.safeParse(bruto);
     if (!valido.success) { setError('Confira os campos: ' + [...new Set(valido.error.issues.map(x => x.path.join('.') || x.message))].slice(0, 6).join(', ') + '.'); return; }
+    if (item && variacoes.some(v => !v.nome.trim())) { setError('Informe o nome de todas as variações.'); return; }
     const pronta: Definicao = monstro
       ? { kind: 'monster', id: inicial.id, nome: valido.data.nome, monstro: valido.data as Monstro }
-      : { kind: 'item', id: inicial.id, nome: valido.data.nome, item: valido.data as SrdItem, descricao: descricao.trim() || undefined };
+      : { kind: 'item', id: inicial.id, nome: valido.data.nome, item: valido.data as SrdItem, descricao: descricao.trim() || undefined, variacoes: variacoes.map(v => ({ ...v, nome: v.nome.trim(), descricao: v.descricao?.trim() || undefined })) };
     setBusy(true); setError('');
     try {
       if (onGravar) { await onGravar(pronta); return; }
       const padrao = criando && !ehCriacao(inicial.id) ? await definicaoPadrao(inicial.kind, inicial.id) : undefined;
       await api.saveDefinition(active.campaign.id, {
         kind: inicial.kind, definitionId: inicial.id, baseId: baseId ?? inicial.campanha?.baseId, version: inicial.campanha?.version ?? 0,
-        data: { definition: valido.data, ...(pronta.kind === 'item' && pronta.descricao ? { descricao: pronta.descricao } : {}) },
+        data: { definition: valido.data, ...(pronta.kind === 'item' ? { descricao: pronta.descricao, variacoes: pronta.variacoes } : {}) },
       }, secoesDaDefinicao(pronta), padrao?.nome);
       let registro: string | undefined;
       if (registrar) registro = await garantirRegistro(api, active.campaign.id, conhecimento.items, inicial.kind, inicial.id);
@@ -158,8 +162,17 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
       {item.arma && <CamposDeArma id={item.id} arma={item.arma} onChange={arma => i({ arma })}/>}
       {item.armadura && <CamposDeArmadura armadura={item.armadura} escudo={item.categoria === 'escudo'} onChange={armadura => i({ armadura })}/>}
       <CamposGerais item={item} onChange={i}/>
-      <VariacoesDeItem itemId={item.id} variacoes={item.variacoes ?? []} onChange={variacoes => i({ variacoes: variacoes.length ? variacoes : undefined })}/>
       {criando && api?.adicionarImagemDeItem && <SeletorDeImagem imagem={imagem} lado={320} onChange={setImagem} icone={item && (() => { const Icone = iconeDaCategoria(item.categoria); return <Icone aria-hidden="true"/>; })()}/>}
+      <fieldset className="cd-lista-editor"><legend>Variações do item</legend>
+        <p className="muted">Nomes, descrições e imagens alternativas. As regras continuam sendo as do item original.</p>
+        {variacoes.map((v, n) => <fieldset key={v.id}><legend>Variação {n + 1}</legend>
+          {texto('Nome da variação', v.nome, nome => editarVariacao(v.id, { nome }))}
+          <label>Descrição da variação<textarea maxLength={10000} value={v.descricao ?? ''} onChange={e => editarVariacao(v.id, { descricao: e.target.value })}/></label>
+          {!criando && <EscolherImagemDoExemplar galeria={item.id} nome={v.nome || item.nome} valor={v.imageId} onChange={imageId => editarVariacao(v.id, { imageId })}/>}
+          <button type="button" className="btn-link" onClick={() => setVariacoes(a => a.filter(x => x.id !== v.id))}>Remover variação</button>
+        </fieldset>)}
+        <button type="button" className="btn-secondary" disabled={variacoes.length >= 50} onClick={() => setVariacoes(a => [...a, { id: crypto.randomUUID(), nome: '' }])}><Plus size={14}/> Adicionar variação</button>
+      </fieldset>
       <label>Descrição e efeitos<textarea value={descricao} maxLength={10000} className="campo-longo" onChange={e => setDescricao(e.target.value)}/></label>
     </>}
     {criando && !onGravar && !embutido && inicial.kind !== 'item' && <label className="cd-check"><input type="checkbox" checked={registrar} onChange={e => setRegistrar(e.target.checked)}/> Registrar na campanha</label>}

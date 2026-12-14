@@ -13,12 +13,19 @@ export const LIMITE_ANTIGO = 499;
 export const nomeGravado = (digitado: string, original: string) => { const n = digitado.trim().slice(0, 120); return n && n !== original ? n : undefined; };
 export const descricaoGravada = (digitada: string, original: string) => { const d = digitada.trim(); return d && d !== original.trim() ? MARCA_DE_DESCRICAO + d.slice(0, LIMITE_DE_DESCRICAO) : undefined; };
 
-/** Copia somente a aparência para que edições futuras do catálogo preservem exemplares entregues. */
-export function comVariacao(v: Personalizacao, variacao?: import("../catalogue/item-schema").VariacaoDeItem): Personalizacao {
+/** Variação narrativa reutilizável de uma definição do catálogo. Não altera regras. */
+export type VariacaoDeItem = { id: string; nome: string; descricao?: string; imageId?: string };
+
+/** Materializa a aparência no exemplar: mudanças posteriores no cardápio não alteram compras anteriores. */
+export function personalizacaoDaVariacao(variacao: VariacaoDeItem, nomeOriginal: string): Personalizacao {
   return {
-    ...v,
-    customName: variacao?.nome,
-    description: variacao?.descricao ? MARCA_DE_DESCRICAO + variacao.descricao : undefined,
-    imageId: variacao?.imagemId,
+    customName: nomeGravado(variacao.nome, nomeOriginal),
+    description: variacao.descricao?.trim() ? descricaoGravada(variacao.descricao, '') : undefined,
+    imageId: variacao.imageId,
   };
+}
+
+/** Mantém as sobrescritas mecânicas ao trocar somente a aparência selecionada. */
+export function comVariacao(v: Personalizacao, variacao?: VariacaoDeItem): Personalizacao {
+  return { ...v, customName: variacao?.nome, description: variacao?.descricao ? MARCA_DE_DESCRICAO + variacao.descricao : undefined, imageId: variacao?.imageId };
 }

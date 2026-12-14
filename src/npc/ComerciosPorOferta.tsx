@@ -211,7 +211,7 @@ function JanelaComercial({ contexto, comercio, onFechar, emPagina=false }: { con
         <BarraDeSelecao selecao={selecao} acoes={<><button className="btn-secondary" onClick={() => setPrecos(comOrigem.filter(i => selecao.marcado(i.oferta!)))}>Alterar preços</button><button className="btn-primary" onClick={() => setVenda(true)}>Vender</button>{entrega && <button className="btn-secondary" onClick={() => setColetiva(true)}>Entrega coletiva</button>}</>}/>
         {origens?.filter(o => o.itens.some(i => i.oferta)).map(o => <section key={o.id} aria-label={o.nome}>
           <h3>{o.nome}</h3><ul className={`ficha-itens ${vista}`}>{ordenarItens(filtrarItens(o.itens.filter(i=>i.oferta).map(i=>({...i.exemplar,ofertaOriginal:i})),{texto:busca,filtro,nome:nomeDe,documento:()=>undefined}),ordem,{nome:nomeDe}).map(({ofertaOriginal:i}) =>
-            <CartaoDoExemplar key={i.oferta} item={i.exemplar} ilimitado={i.unlimited} nome={nomeDe(i.exemplar)} imagem={<ImagemDoExemplar itemId={i.exemplar.itemId} baseItemId={i.exemplar.baseItemId} imageId={i.exemplar.imageId}/>}
+            <CartaoDoExemplar comercial key={i.oferta} item={i.exemplar} ilimitado={i.unlimited} nome={nomeDe(i.exemplar)} imagem={<ImagemDoExemplar itemId={i.exemplar.itemId} baseItemId={i.exemplar.baseItemId} imageId={i.exemplar.imageId}/>}
               extra={<button type="button" className="btn-link oferta-preco" aria-label={`Preço de ${nomeDe(i.exemplar)}: ${textoDoPreco(preco(i.valor, i.moeda))}`} disabled={ocupado} onClick={() => setPrecos([{ ...i, origem: o.id }])}>{textoDoPreco(preco(i.valor, i.moeda))}</button>} onAbrir={() => consultar(i)} acoes={[...(armz.servicosV2?[{rotulo:i.unlimited?'Estoque controlado':'Disponibilidade ilimitada',icone:Package,acao:()=>void executar(()=>principal!.servicosComerciais!.ilimitado(cid,comercio.id,i.oferta!,!i.unlimited))}]:[]),...(!naoIdentificado(i.exemplar) && armz.lista.some(d => d.id === o.id) ? [{ rotulo: "Personalizar exemplar", icone: Pencil, acao: () => setPersonalizandoOferta({ ...i, origem: o.id }) }] : []),{ rotulo: "Selecionar para venda", icone: Plus, acao: () => {
                 if (selecao.ativa) selecao.alternar(i.oferta!); else selecao.definirVarios([i.oferta!], true);
               } }]} selecao={selecao.ativa ? { marcado: selecao.marcado(i.oferta!), onAlternar: () => selecao.alternar(i.oferta!) } : undefined}/>)}</ul>
@@ -256,7 +256,7 @@ function JanelaComercial({ contexto, comercio, onFechar, emPagina=false }: { con
       servicos={d?.services ?? []}
       pessoas={identidades.map(i => ({ id: i.id, nome: i.nome }))}
       itens={ofertas.filter(i => selecao.marcado(i.oferta!)).map(i => ({
-        item: i.oferta!, itemId: i.exemplar.itemId, nome: nomeDe(i.exemplar), disponivel: i.unlimited ? Infinity : i.exemplar.quantity,
+        item: i.oferta!, itemId: i.exemplar.itemId, baseItemId: i.exemplar.baseItemId, imageId: i.exemplar.imageId, nome: nomeDe(i.exemplar), disponivel: i.unlimited ? Infinity : i.exemplar.quantity,
         preco: preco(i.valor, i.moeda) ?? precoDoCatalogo(i.exemplar.itemId) ?? undefined,
       }))}
       aoFechar={() => setColetiva(false)} aoEntregar={() => { selecao.limpar(); setColetiva(false); setRev(n => n + 1); }}/>

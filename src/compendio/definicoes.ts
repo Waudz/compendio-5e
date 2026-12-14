@@ -3,20 +3,22 @@
 import { useEffect, useState } from 'react';
 import { useCampaigns } from '../CampaignsContext';
 import { monstroSchema, type Monstro } from '../catalogue/sistemas/dnd5e-2014/esquemas';
-import { itemSchema, type SrdItem } from '../catalogue/item-schema';
+import { itemSchema, variacaoDeItemSchema, type SrdItem } from '../catalogue/item-schema';
 import { srdItemPadrao } from '../catalogue/srd-2014-items';
 import { secoesDoItem, secoesDoMonstro, type Secao } from './ficha';
 import { EVENTO_CODEX, useCodexApi } from './conhecimento';
 
 export type TipoDefinicao = 'monster' | 'item';
-export type DadosDefinicao = { definition: unknown; descricao?: string };
+import type { VariacaoDeItem } from '../itens/personalizacao';
+
+export type DadosDefinicao = { definition: unknown; descricao?: string; variacoes?: VariacaoDeItem[] };
 export type LinhaDefinicao = { kind: TipoDefinicao; definitionId: string; baseId?: string; version: number; data: DadosDefinicao;
   /** Item não identificado (aparência apenas); `identifiesAs` chega somente ao mestre. */ mask?: boolean; identifiesAs?: string;
   /** A aparência é de um documento ou objeto comum: não há identificação mágica a fazer. */ document?: boolean };
 
 export type Definicao = { id: string; nome: string; /** Presente quando a campanha substituiu ou criou a definição. */ campanha?: LinhaDefinicao } & (
   | { kind: 'monster'; monstro: Monstro }
-  | { kind: 'item'; item: SrdItem; descricao?: string });
+  | { kind: 'item'; item: SrdItem; descricao?: string; variacoes?: VariacaoDeItem[] });
 
 export const ehCriacao = (id: string) => id.startsWith('custom-');
 export const novoIdPersonalizado = () => 'custom-' + crypto.randomUUID();
@@ -28,7 +30,7 @@ export function daCampanha(linha: LinhaDefinicao): Definicao | undefined {
     return r.success ? { kind: 'monster', id: linha.definitionId, nome: r.data.nome, monstro: r.data, campanha: linha } : undefined;
   }
   const r = itemSchema.safeParse(linha.data.definition);
-  return r.success ? { kind: 'item', id: linha.definitionId, nome: r.data.nome, item: r.data, descricao: linha.data.descricao, campanha: linha } : undefined;
+  return r.success ? { kind: 'item', id: linha.definitionId, nome: r.data.nome, item: r.data, descricao: linha.data.descricao, variacoes: linha.mask || !Array.isArray(linha.data.variacoes) ? undefined : linha.data.variacoes.flatMap(v => { const validada = variacaoDeItemSchema.safeParse(v); return validada.success ? [validada.data] : []; }), campanha: linha } : undefined;
 }
 
 export const secoesDaDefinicao = (d: Definicao): Secao[] => (d.kind === 'monster' ? secoesDoMonstro(d.monstro) : secoesDoItem(d.item, d.descricao));

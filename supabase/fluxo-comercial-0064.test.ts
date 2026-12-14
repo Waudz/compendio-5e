@@ -141,14 +141,6 @@ describe('compatibilidade comercial e recipientes 0064',()=>{
   await expect(mudar({quantidade:4})).rejects.toThrow('moeda_desabilitada');await expect(mudar({coletada:1,distribuida:1})).rejects.toThrow('moeda_desabilitada');
   expect((await db.query<{state:unknown}>('select state from public.campaign_encounters where campaign_id=$1',[mesa])).rows[0].state).toEqual(iniciado);
  });
- it('rollback suspende as novas operações sem remover estoque, serviços, preços ou proteções monetárias',async()=>{
-  const d=await comercio([item('rollback')]),antes=await estado(d);
-  await db.exec(readFileSync(join(dir,'../rollback/0064_fluxo_comercial_recipientes_down.sql'),'utf8'));
-  expect(await estado(d)).toEqual(antes);
-  expect((await as(U.mestre,'select public.codex_commercial_v2_capability()')).error).toContain('permission denied');
-  const grants=(await db.query<{p:boolean}>("select has_function_privilege('authenticated','public.codex_storage_delete(uuid,uuid,integer)','execute') as p")).rows[0].p;expect(grants).toBe(false);
- });
-});
 
 it('0066 entrega estoque ilimitado sem cobrança uma vez e preserva a aparência anterior', async () => {
   const origem = await comercio([{ ...item('pao'), customName: 'Pão de centeio', description: '\u2063Da fornada de domingo' }], ['pao']);
@@ -236,4 +228,13 @@ it('0066 importa duas aparências do mesmo item com preços independentes', asyn
   }
   expect((await estado(d)).items).toMatchObject(items);
   expect(await estado(d)).toMatchObject({prices:preços});
+});
+
+ it('rollback suspende as novas operações sem remover estoque, serviços, preços ou proteções monetárias',async()=>{
+  const d=await comercio([item('rollback')]),antes=await estado(d);
+  await db.exec(readFileSync(join(dir,'../rollback/0064_fluxo_comercial_recipientes_down.sql'),'utf8'));
+  expect(await estado(d)).toEqual(antes);
+  expect((await as(U.mestre,'select public.codex_commercial_v2_capability()')).error).toContain('permission denied');
+  const grants=(await db.query<{p:boolean}>("select has_function_privilege('authenticated','public.codex_storage_delete(uuid,uuid,integer)','execute') as p")).rows[0].p;expect(grants).toBe(false);
+ });
 });

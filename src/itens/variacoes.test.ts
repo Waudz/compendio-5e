@@ -9,8 +9,8 @@ const base = { id: "pao", en: "Bread", nome: "Pão da feira", categoria: "equipa
 const variacao = { id: "577a6963-4ee4-4ec4-af57-c5bdc40a1773", nome: "Pão de centeio", descricao: "Massa escura e crosta fina." };
 
 it("herda a mecânica do cadastro e mantém a aparência capturada quando a variação é removida", () => {
-  const d = itemSchema.parse({ ...base, peso: 1, variacoes: [variacao] });
-  definirCatalogoDaCampanha([{ item: d }], []);
+  const d = itemSchema.parse({ ...base, peso: 1 });
+  definirCatalogoDaCampanha([{ item: d, variacoes: [variacao] }], []);
   const exemplar = { id: "ex", itemId: "pao", quantity: 3, ...comVariacao({}, variacao) };
   expect(pesoDoExemplar(exemplar)).toBe(1);
   definirCatalogoDaCampanha([{ item: { ...base, peso: 2, custo: { u: "sp", v: 3 } } }], []);

@@ -18,6 +18,8 @@ export function FichaDoExemplar({ item, situacao = false, imagem }: { item: Item
   const muitos = item.quantity > 1;
   const categoria = oculto ? null : atributos.find(([r]) => r === 'Categoria')?.[1] ?? (def ? nomeDaCategoria(categoriaDaMesa(def)) : null);
   const resumo: [string, string][] = [];
+  const original = !oculto && typeof item.customName === 'string' ? srdItem(item.itemId)?.nome : undefined;
+  if (original && original !== item.customName) resumo.push(['Item original', original]);
   if (categoria) resumo.push(['Categoria', categoria]);
   if (raridade) resumo.push(['Raridade', raridadeRotulo(raridade as Parameters<typeof raridadeRotulo>[0])]);
   if (peso != null) resumo.push(['Peso', kg(peso) + (muitos ? ` cada · ${kg(peso * item.quantity)} no total` : '')]);

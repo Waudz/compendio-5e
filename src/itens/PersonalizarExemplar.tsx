@@ -11,12 +11,12 @@ import { comVariacao, descricaoGravada, descricaoSubstituta, nomeGravado, type P
 
 const descricaoOriginal = (id: string) => itemDaCampanha(id)?.descricao ?? srdItemsCatalogue().definitions.find(d => d.ref.id === id)?.description ?? "";
 
-export function PersonalizarExemplar({ itemId, baseItemId, valor, onChange, comImagem = true, rotulo = "", aberto = false }: {
-  itemId: string; baseItemId?: string; valor: Personalizacao; onChange: (v: Personalizacao) => void; /** A entrega já tem o próprio seletor de imagem. */ comImagem?: boolean; rotulo?: string; aberto?: boolean;
+export function PersonalizarExemplar({ itemId, baseItemId, valor, onChange, comImagem = true, escolherVariacao = true, rotulo = "", aberto = false }: {
+  itemId: string; baseItemId?: string; valor: Personalizacao; onChange: (v: Personalizacao) => void; /** A entrega já tem o próprio seletor de imagem. */ comImagem?: boolean; escolherVariacao?: boolean; rotulo?: string; aberto?: boolean;
 }) {
   useVersaoCatalogo();
   const limite = useLimiteDeDescricao();
-  const variacoes = itemId.startsWith("unid-") || itemDaCampanha(itemId)?.mascara ? [] : srdItem(itemId)?.variacoes ?? [];
+  const variacoes = itemId.startsWith("unid-") || itemDaCampanha(itemId)?.mascara ? [] : itemDaCampanha(itemId)?.variacoes ?? [];
   const nome = nomeIdentificado(itemId, baseItemId) ?? srdItem(itemId)?.nome ?? itemId, original = descricaoOriginal(itemId);
   // descrição longa não cabe no exemplar: o campo começa vazio e a original continua valendo
   const inicial = original.length <= limite ? original : "";
@@ -24,7 +24,7 @@ export function PersonalizarExemplar({ itemId, baseItemId, valor, onChange, comI
   const [variacao, setVariacao] = useState("");
   const mudar = (n: string, d: string) => { setVariacao(""); setNome(n); setDigitada(d); onChange({ ...valor, customName: nomeGravado(n, nome), description: descricaoGravada(d, inicial) }); };
   return <details className="entrega-secao personalizar-exemplar" open={aberto || undefined}><summary>Personalizar exemplar{rotulo && <span className="sr-only"> {rotulo}</span>}</summary>
-    {variacoes.length > 0 && <label>Aparência cadastrada<select value={variacao} onChange={e => {
+    {escolherVariacao && variacoes.length > 0 && <label>Aparência cadastrada<select value={variacao} onChange={e => {
       const id = e.target.value;
       const escolhida = variacoes.find(v => v.id === id);
       const pronta = comVariacao(valor, escolhida);

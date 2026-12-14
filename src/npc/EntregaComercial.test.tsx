@@ -21,12 +21,11 @@ it("divide pagamento entre pagadores independentes e confirma um único pedido",
   fireEvent.change(destinos[0], {target:{value:"a"}});
   fireEvent.change(destinos[1], {target:{value:"b"}});
   const cobrar = dialogo.getByRole<HTMLInputElement>("checkbox", {name:"Cobrar moedas automaticamente"});
-  expect(cobrar.checked).toBe(false);
+  expect(cobrar.checked).toBe(true);
   fireEvent.click(dialogo.getByRole("checkbox", {name:"Brenna"}));
   fireEvent.click(dialogo.getByRole("checkbox", {name:"Gorak"}));
   expect(dialogo.getByText("Brenna: 3 PP")).toBeTruthy();
   expect(dialogo.getByText("Gorak: 2 PP")).toBeTruthy();
-  fireEvent.click(cobrar);
   fireEvent.click(dialogo.getByRole("button", {name:"Confirmar entrega e cobrança"}));
   await waitFor(() => expect(aoEntregar).toHaveBeenCalledOnce());
   expect(entregar).toHaveBeenCalledExactlyOnceWith("c", {storage:"d",version:3}, [
