@@ -2,7 +2,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 import './itens.css';
 import { MenuDeAcoes, type AcaoDeMenu } from '../ui/MenuDeAcoes';
-import { raridadeRotulo } from '../catalogue/srd-2014-items';
+import { raridadeRotulo, srdItem } from '../catalogue/srd-2014-items';
 import { rotuloDoTipo } from '../compendio/tiposDescoberta';
 import { bonusMagico } from './identificacao';
 import { efeitoDoExemplar, empilha, kg, naoIdentificado, raridadeVisivel, pesoDoExemplar, textoDoValor, valorDoExemplar, type ItemDoInventario } from './exemplar';
@@ -24,6 +24,7 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   /** Seleção múltipla (movimentações): a caixa fica no canto e não interfere no clique que abre os detalhes. */ selecao?: { marcado: boolean; onAlternar: () => void };
 }) {
   const peso = pesoDoExemplar(item), efeito = documento ? null : efeitoDoExemplar(item), oculto = naoIdentificado(item), valor = documento ? undefined : valorDoExemplar(item);
+  const nomeOriginal = !documento && !oculto && typeof item.customName === 'string' ? srdItem(item.itemId)?.nome : undefined;
   const duasMaos = documento ? undefined : dadosDaArma(idDasRegras(item))?.duasMaos;
   const detalhes = [raridadeVisivel(item) ? capitalizar(raridadeRotulo(raridadeVisivel(item) as Parameters<typeof raridadeRotulo>[0])) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null, valor ? `${textoDoValor(valor)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ');
   // quantidade à direita, antes das reticências: alinhada em todos os cartões, com a ação (Usar, Equipar) à esquerda dela
@@ -31,6 +32,7 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   return <LinhaDeInventario nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item)} contagem={ilimitado?undefined:item.quantity}
     selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}{comControle && <ControleDeQuantidade valor={item.quantity} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/>}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
+        {nomeOriginal && nomeOriginal !== nome && <p>{nomeOriginal}</p>}
         {efeito && <p className="item-efeito" title={duasMaos ? `${duasMaos} com duas mãos` : undefined}>{duasMaos ? comDuasMaos(efeito, duasMaos) : efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}</p>}
         {oculto && <p className="item-estado">Não identificado</p>}
         {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
