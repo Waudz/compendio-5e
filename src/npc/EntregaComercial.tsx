@@ -7,6 +7,8 @@ import { alimentoDoServico, ehAlimentoComercial, type Servico } from "./modelosC
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { dividirPagamento, ratearProporcional, valorEmCobre } from "../itens/pagamentoColetivo";
 import { MOEDAS } from "../moedas/moedas";
+import { avisarSucesso } from "../ui/aviso";
+import { textoDoPagamento, type Saldo } from "./avisoDePagamento";
 import type { Preco } from "./Comercio";
 
 export type LinhaComercial = { item: string; nome: string; disponivel: number; preco?: Preco; itemId?: string; baseItemId?: string; imageId?: string; tipo?: "produto" | "consumo" | "servico" | "levar" };
@@ -30,7 +32,7 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
   cid: string; origem: Origem; itens: LinhaComercial[]; catalogo?: LinhaComercial[]; servicos?: Servico[]; servicoInicial?: Servico; pessoas: Destino[];
   aoFechar: () => void; aoEntregar: () => void;
 }) {
-  const api = useCodexApi()?.entregaComercial;
+  const codex = useCodexApi(), api = codex?.entregaComercial;
   const { ativas } = useDenominacoesDaCampanha();
   const linhaServico = (s: Servico): LinhaComercial => ({ item: s.id, nome: s.name, tipo: "servico", preco: s.price, disponivel: Infinity });
   const destinoInicial = pessoas.length === 1 ? pessoas[0].id : "";
@@ -86,7 +88,17 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
     const dados = [...agrupadas.values()], pedido = JSON.stringify([origem, dados, pagamentos]);
     if (tentativa.current?.pedido !== pedido) tentativa.current = { pedido, id: crypto.randomUUID() };
     setOcupado(true); setErro("");
-    try { await api.entregar(cid, origem, dados, tentativa.current.id, pagamentos); aoEntregar(); }
+    // leitura do saldo só para o aviso: se falhar, a compra segue e o aviso informa apenas o valor cobrado
+    const quemPaga = [...new Set(pagamentos.map(p => p.pagador))];
+    const saldos = () => Promise.all(quemPaga.map(async id => { try { return (await codex?.guardador?.(cid, id))?.coins as Saldo | undefined; } catch { return undefined; } }));
+    try {
+      const antes = await saldos();
+      await api.entregar(cid, origem, dados, tentativa.current.id, pagamentos);
+      const depois = await saldos();
+      if (quemPaga.length) avisarSucesso(quemPaga.map((id, i) => textoDoPagamento(pessoas.find(p => p.id === id)?.nome ?? "Pagador",
+        pagamentos.filter(p => p.pagador === id).map(p => ({ u: p.moeda as Preco["u"], v: p.valor })), antes[i], depois[i])).join("\n"));
+      aoEntregar();
+    }
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível entregar os produtos."); }
     finally { setOcupado(false); }
   };

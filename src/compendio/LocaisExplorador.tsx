@@ -33,7 +33,7 @@ import "../ficha/ficha.css";
 import { ImagemRegistro } from "./VisaoRegistro";
 import { avisarConhecimento } from "./conhecimento";
 
-type Aba = "sobre" | "locais" | "personagens" | "organizacoes" | "documentos" | "outros" | "inventario" | "comercio" | "recipientes";
+type Aba = "sobre" | "locais" | "personagens" | "organizacoes" | "documentos" | "outros" | "inventario";
 type Estado = { sel: string; /** Por onde o local foi aberto: o atalho fixado não mexe na árvore geográfica. */ via?: "arvore" | "fixados"; todos?: boolean; aba: Aba; abertos: string[]; visao: "lista" | "grade" };
 const memoria = new Map<string, Estado>();
 const paisLidos = new Map<string, Map<string, string>>();
@@ -190,7 +190,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSel
     ["sobre", "Sobre", true], ["locais", "Locais", filhos.length > 0 || mestre],
     ["personagens", "Personagens", doTipo("npc", "character").length > 0], ["organizacoes", "Organizações", doTipo("organization").length > 0],
     ["documentos", "Documentos", doTipo("discovery").length > 0], ["outros", "Outros registros", outros.length > 0],
-    ["inventario", "Inventário", mestre && cap.inventario], ["comercio", "Comércio", mestre && cap.comercio], ["recipientes", "Recipientes", mestre && cap.inventario],
+    ["inventario", "Inventário", mestre && (cap.inventario || cap.comercio)],   // estoques, inventário e recipientes juntos
   ];
   const visiveis = abas.filter(a => a[2]), ativa: Aba = visiveis.some(a => a[0] === aba) ? aba : "sobre";
   const lista = (rows: LinhaCompendio[], rotulo: string) => rows.length ? <CartoesCategoria rows={rows} view="lista" listLabel={rotulo} extrasDe={extras} onOpen={onOpenContent} onFicha={onOpenContent}/> : <p className="muted">Nada vinculado a este local.</p>;
@@ -222,7 +222,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSel
     {ativa === "organizacoes" && <section aria-label="Organizações"><h3>Organizações</h3>{lista(doTipo("organization"), "Organizações")}</section>}
     {ativa === "documentos" && <section aria-label="Documentos"><h3>Documentos</h3>{lista(doTipo("discovery"), "Documentos")}</section>}
     {ativa === "outros" && <section aria-label="Outros registros"><h3>Outros registros</h3>{lista(outros, "Outros registros")}</section>}
-    {mestre && (ativa === "inventario" || ativa === "comercio" || ativa === "recipientes") && <ComercioEInventarioDoLocal key={`${local.id}:${ativa}`} registro={local.id} nome={local.title} tipo={local.entry?.fields?.type} parte={ativa}/>}
+    {mestre && ativa === "inventario" && <ComercioEInventarioDoLocal key={local.id} registro={local.id} nome={local.title} tipo={local.entry?.fields?.type}/>}
     {editando && local.entry && <EditorConhecimento category="location" entry={local.entry} onDone={() => { setEditando(false); refrescar(); }}/>}
     {erroFilho && <Aviso erro t={erroFilho}/>}
     {criandoFilho && <EditorConhecimento category="location" entry={null} onDone={id => { setCriandoFilho(false); if (id) void ligarAoPai(id); }}/>}

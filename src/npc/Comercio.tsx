@@ -396,7 +396,7 @@ export function ArmazenamentosDoLocal({ locationId, nome, tipo, ofertasAtivas = 
       {armz.erro && !proprio && <Aviso erro t={armz.erro}/>}
       {aberto && proprio && <FichaDoDeposito armz={armz} d={proprio} titulo={`Inventário de ${nome}`} onFechar={() => setAberto(false)}/>}
     </section>}
-    {(parte === "tudo" || parte === "comercio") && <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome} podeCriar={capacidades.comercio && !ofertasAtivas}/>}
+    {parte === "comercio" && <PainelDeArmazenamentos armz={armz} finalidade="estoque" nome={nome} podeCriar={capacidades.comercio && !ofertasAtivas}/>}
     {(parte === "tudo" || parte === "recipientes") && <PainelDeArmazenamentos armz={armz} finalidade="deposito" nome={nome} podeCriar={capacidades.inventario}/>}
   </div>;
 }

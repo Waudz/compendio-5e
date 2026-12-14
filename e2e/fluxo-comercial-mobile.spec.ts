@@ -6,7 +6,7 @@ test('taberna diretamente no local: criar, vender, cobrar, editar e importar sem
  test.setTimeout(120000);await openDemo(page);
  await page.evaluate(()=>{localStorage.setItem('demo:moedas:v1',JSON.stringify(['cp','sp','gp']));localStorage.setItem('demo:codex:v2:npcinv',JSON.stringify([{noteId:'p1',items:[],coins:{cp:100,sp:100,gp:100},version:1,operacoes:[]}]));});
  await locais(page);await page.getByRole('button',{name:'Criar local',exact:true}).click();const novo=page.getByRole('dialog',{name:'Novo registro',exact:true});await novo.getByLabel('Nome',{exact:true}).fill('Taberna de demonstração');await novo.getByLabel('Tipo de local').selectOption('Taverna');await novo.getByRole('button',{name:'Salvar',exact:true}).click();await expect(novo).toBeHidden();
- await page.getByRole('tab',{name:'Comércio',exact:true}).click();await page.getByRole('button',{name:'Criar comércio',exact:true}).click();
+ await page.getByRole('tab',{name:'Inventário',exact:true}).click();await page.getByRole('button',{name:'Criar comércio',exact:true}).click();
  const criar=page.getByRole('dialog',{name:'Novo comércio',exact:true});await criar.getByLabel('Nome',{exact:true}).fill('Taberna da sessão');await criar.getByLabel('Modelo de estabelecimento').selectOption('taberna');await criar.getByRole('button',{name:'Salvar',exact:true}).click();await expect(criar).toBeHidden();
  await expect(page.getByText('Taberna da sessão',{exact:true}).first()).toBeVisible();await expect(page.getByRole('dialog')).toHaveCount(0);
  const cerveja=page.getByRole('listitem',{name:'Cerveja (caneca)',exact:true});await expect(cerveja.getByLabel('Estoque ilimitado')).toBeVisible();await cerveja.getByRole('button',{name:'Vender',exact:true}).click();
