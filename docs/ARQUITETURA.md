@@ -168,4 +168,4 @@ Pendência preexistente encontrada no teste de governança `tests/migracoes.test
 - Moedas usam as denominações ativas. A seleção de um destino recebe o saldo integral. A divisão igual preserva a sobra na origem.
 - Venda avulsa pelo mestre começa sem cobrança automática. Os comércios legados mantêm sua origem de estoque. A migração 0064, que habilita a compatibilidade e importação aditiva, está aplicada em produção (20261212125837), conforme o histórico consultado no Supabase.
 - A descrição de mapas usa a chave de divulgação description. A consulta sinaliza esse campo ao mestre e respeita a projeção autorizada do jogador.
-- A Iniciativa com preparação explícita requer a migração 0065 antes de publicar o frontend desse fluxo. O estado antigo permanece válido. O número zero gravado continua sendo um resultado válido.
+- A Iniciativa com preparação explícita usa a migração 0065 (20261214160745), aplicada e validada em produção em 14/12/2026. O estado antigo permanece válido. O número zero gravado continua sendo um resultado válido.

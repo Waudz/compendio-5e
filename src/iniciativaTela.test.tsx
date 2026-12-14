@@ -23,7 +23,9 @@ describe("tela Iniciativa", () => {
     preencher("Nome", "Goblin"); preencher("Iniciativa", "12"); preencher("PV (opcional)", "7"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     preencher("Nome", "Lydia"); preencher("Iniciativa", "18"); preencher("Lado", "aliado"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     const lista = screen.getByRole("group", { name: "Combatentes" }); const itens = within(lista).getAllByRole("listitem");
-    expect(itens[0].textContent).toContain("Lydia"); expect(itens[0].getAttribute("aria-current")).toBe("true");
+    expect(itens[0].textContent).toContain("Lydia"); expect(itens[0].getAttribute("aria-current")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Iniciar combate" }));
+    expect(itens[0].getAttribute("aria-current")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: /Próximo turno/ })); fireEvent.click(screen.getByRole("button", { name: /Próximo turno/ }));
     expect(screen.getByText("Rodada 2")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Quantidade de dano ou cura de Goblin"), { target: { value: "3" } }); fireEvent.click(screen.getByRole("button", { name: "Causar dano a Goblin" }));
@@ -159,6 +161,7 @@ describe("remoção do último turno na interface", () => {
     fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     preencher("Nome", "Último"); preencher("Iniciativa", "10");
     fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Iniciar combate" }));
     fireEvent.click(screen.getByRole("button", { name: "Próximo turno" }));
     removerCombatente("Último");
     expect(screen.getByText("Rodada 2")).toBeTruthy();

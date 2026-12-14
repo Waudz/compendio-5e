@@ -101,6 +101,7 @@ function Janela({ campaignId, encontros, emCombate, adicionar, enviar, avulso, a
       <input type="checkbox" className="sel-circulo" aria-label={`Selecionar ${rotulo}`} disabled={jaEsta} checked={!jaEsta && marcado(chave)} onChange={e => marcar(chave, e.target.checked)}/>
       {imagem}<span className="ac-nome"><strong>{nome}</strong><small>{[detalhe, jaEsta ? "Já está no combate" : ""].filter(Boolean).join(" · ")}</small></span>
     </label>{extra}</li>;
+  const marcarGrupo = (chaves: string[]) => { setErro(null); setMarcados(a => [...new Set([...a, ...chaves])]); };
   const npcLinha = (e: Conhecimento) => linha(`n:${e.id}`, nomeDoRegistro(e), `NPC${vidas.estadoDe(e.id) === "morto" ? " · morto" : ""}`, <RetratoQuadrado tipo="npc" tamanho={36}/>, nomeDoRegistro(e), emCombate.has(`personagem:${e.id}`) || emCombate.has(`npc:${e.id}`));
 
   return <Modal titulo="Adicionar combatentes" onFechar={aoFechar} largura={720} sistema="sistema-dnd" alturaFixa ocupado={lendo} acoes={aba === "Combatente avulso" ? <button type="button" className="btn-secondary" onClick={aoFechar}>Fechar</button> : <>
@@ -118,12 +119,16 @@ function Janela({ campaignId, encontros, emCombate, adicionar, enviar, avulso, a
           <label><input type="radio" name="ac-iniciativa" checked={modo === "definir"} onChange={() => setModo("definir")}/> Definir o valor</label>
           {modo === "definir" && <label>Valor<input inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)}/></label>}
         </fieldset>}
-        {mostraPessoas && <section aria-label="Personagens da campanha"><h3>Personagens</h3>
+        {mostraPessoas && <section aria-label="Personagens da campanha"><h3>Aventureiros</h3>
+          <button type="button" className="btn-link" disabled={!listaPessoas.some(p => !emCombate.has(`personagem:${p.id}`))} onClick={() => marcarGrupo(listaPessoas.filter(p => !emCombate.has(`personagem:${p.id}`)).map(p => `p:${p.id}`))}>Selecionar aventureiros</button>
           {!fonte ? <p className="muted">Não foi possível acessar os personagens da campanha.</p>
             : pessoas === undefined ? <p className="muted" role="status">Carregando personagens…</p>
             : pessoas === "erro" ? <Aviso erro t="Não foi possível carregar os personagens da campanha." onRetry={() => setTentativa(n => n + 1)}/>
             : !listaPessoas.length && !listaNpcs.length ? <p className="muted">{busca ? "Nenhum resultado." : "Nenhum personagem nesta campanha."}</p> : null}
-          <ul className="ac-lista">{listaPessoas.map(p => linha(`p:${p.id}`, p.nome, p.classe, <RetratoQuadrado tipo="personagem" tamanho={36} src={p.retratoUrl}/>, `${p.nome} (personagem)`, emCombate.has(`personagem:${p.id}`)))}{listaNpcs.map(npcLinha)}</ul>
+          <ul className="ac-lista">{listaPessoas.map(p => linha(`p:${p.id}`, p.nome, p.classe, <RetratoQuadrado tipo="personagem" tamanho={36} src={p.retratoUrl}/>, `${p.nome} (personagem)`, emCombate.has(`personagem:${p.id}`)))}</ul>
+          {listaNpcs.length > 0 && <section aria-label="NPCs aliados"><h3>NPCs aliados</h3>
+            <button type="button" className="btn-link" onClick={() => marcarGrupo(listaNpcs.filter(e => !emCombate.has(`npc:${e.id}`) && !emCombate.has(`personagem:${e.id}`)).map(e => `n:${e.id}`))}>Selecionar NPCs aliados</button>
+            <ul className="ac-lista">{listaNpcs.map(npcLinha)}</ul></section>}
           {haMortos && <label className="cd-check"><input type="checkbox" checked={mortos} onChange={e => setMortos(e.target.checked)}/> Incluir mortos</label>}
         </section>}
         {mostraMonstros && <section aria-label="Bestiário"><h3>Bestiário</h3>

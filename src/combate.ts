@@ -11,8 +11,8 @@ export type Lado = "aliado" | "inimigo" | "neutro";
 export type RefCombate = { tipo: "monstro" | "personagem" | "npc"; id: string };
 /** Vínculo estável entre um combatente e a criatura do encontro que o originou (ids, nunca nomes). Um combate pode misturar criaturas de vários encontros. */
 export type VinculoEncontro = { encontroId: string; criaturaId: string };
-export type Combatente = { id: string; nome: string; iniciativa: number; lado: Lado; pv?: number; pvMax?: number; ca?: number; notas?: string; condicoes?: string[]; ref?: RefCombate; encontro?: VinculoEncontro; /** Só criaturas sem ficha (a ficha é a fonte de personagens e NPCs). */ temp?: number; exaustao?: number; modificadores?: ModTemporario[] };
-export type EstadoCombate = { combatentes: Combatente[]; turno: string | null; rodada: number };
+export type Combatente = { id: string; nome: string; iniciativa?: number; desempate?: number; lado: Lado; pv?: number; pvMax?: number; ca?: number; notas?: string; condicoes?: string[]; ref?: RefCombate; encontro?: VinculoEncontro; /** Só criaturas sem ficha (a ficha é a fonte de personagens e NPCs). */ temp?: number; exaustao?: number; modificadores?: ModTemporario[] };
+export type EstadoCombate = { combatentes: Combatente[]; turno: string | null; rodada: number; preparando?: true };
 /** Criatura de um encontro: cópia editável (nome, quantidade, PV, CA, notas); nunca altera o catálogo. `ref` guarda só a origem (Bestiário). */
 export type PersonalizacaoCriatura = { nome?: string; pv?: number; ca?: number; notas?: string; obtencao?: Obtencao; loot?: ItemLoot[] };
 export type ParticipanteEncontro = { id: string; nome: string; quantidade: number; /** Ações e características próprias desta criatura; ausente = as do Bestiário. Nunca altera o registro original. */ habilidades?: HabilidadesDaInstancia; pv?: number; ca?: number; notas?: string; ref?: RefCombate; loot?: ItemLoot[]; obtencao?: Obtencao; /** Iniciativa já definida na preparação. */ iniciativa?: number; individuais?: Record<string, PersonalizacaoCriatura> };
@@ -25,33 +25,45 @@ export type SituacaoAtual = { criaturas: CriaturaAtual[]; loot?: LinhaLoot[]; di
 /** Configuração original = nome, descrição e `participantes`; estado atual = `estado` e `atual`. Jogar nunca altera a configuração original. */
 export type Encontro = { id: string; nome: string; descricao?: string; participantes: ParticipanteEncontro[]; recompensas?: ItemLoot[]; recipientes?: Recipiente[]; /** Recipientes cadastrados no Compêndio (ids de `codex_storages`): só a referência fica aqui, o conteúdo continua no recipiente original. */ armazenamentos?: string[]; estado?: EstadoEncontro; atual?: SituacaoAtual; selecao?: string[]; /** Só no envio à Iniciativa (nunca gravado): iniciativa escolhida de cada criatura, por id. */ iniciativas?: Record<string, number> };
 
-export const combateVazio = (): EstadoCombate => ({ combatentes: [], turno: null, rodada: 1 });
+export const combateVazio = (): EstadoCombate => ({ combatentes: [], turno: null, rodada: 1, preparando: true });
 export const novoId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
 
-/** Maior iniciativa primeiro; empate mantém a ordem em que foram adicionados (sort estável). */
-export const ordenar = (c: readonly Combatente[]): Combatente[] => [...c].sort((a, b) => b.iniciativa - a.iniciativa);
+/** Maior iniciativa primeiro. Séries numeradas empatadas seguem ordem natural. */
+const nomesNumerados = new Intl.Collator("pt-BR", { numeric: true, sensitivity: "base" });
+export const ordenar = (c: readonly Combatente[]): Combatente[] => [...c].sort((a, b) => (b.iniciativa ?? -Infinity) - (a.iniciativa ?? -Infinity) || (a.desempate ?? Infinity) - (b.desempate ?? Infinity) || nomesNumerados.compare(a.nome, b.nome));
 
 export function adicionar(e: EstadoCombate, c: Omit<Combatente, "id"> & { id?: string }): EstadoCombate {
   const nome = c.nome.trim(); if (!nome) return e;
   if ((c.pvMax !== undefined && (!Number.isSafeInteger(c.pvMax) || c.pvMax < 1)) || (c.pv !== undefined && !Number.isSafeInteger(c.pv)) || (c.id !== undefined && (!c.id.trim() || e.combatentes.some(x => x.id === c.id)))) return e;
   const pvMax = c.pvMax;
-  const novo: Combatente = { id: c.id ?? novoId(), nome, iniciativa: Number.isFinite(c.iniciativa) ? c.iniciativa : 0, lado: c.lado, ...(pvMax ? { pv: Math.min(Math.max(0, Math.floor(c.pv ?? pvMax)), pvMax), pvMax } : {}), ...(c.ca ? { ca: c.ca } : {}), ...(c.notas ? { notas: c.notas } : {}), ...(c.condicoes?.length ? { condicoes: [...c.condicoes] } : {}), ...(c.ref ? { ref: c.ref } : {}), ...(c.encontro ? { encontro: c.encontro } : {}), ...(c.temp ? { temp: c.temp } : {}), ...(c.exaustao ? { exaustao: c.exaustao } : {}), ...(c.modificadores?.length ? { modificadores: c.modificadores } : {}) };
-  const primeiroAntes = ordenar(e.combatentes)[0]?.id, combatentes = ordenar([...e.combatentes, novo]);
-  // antes de qualquer turno passar (rodada 1, ninguém avançou), o turno acompanha quem tem a maior iniciativa
-  const turno = e.turno === null || (e.rodada === 1 && e.turno === primeiroAntes) ? combatentes[0].id : e.turno;
+  const novo: Combatente = { id: c.id ?? novoId(), nome, ...(Number.isFinite(c.iniciativa) ? { iniciativa: c.iniciativa } : {}), lado: c.lado, ...(pvMax ? { pv: Math.min(Math.max(0, Math.floor(c.pv ?? pvMax)), pvMax), pvMax } : {}), ...(c.ca ? { ca: c.ca } : {}), ...(c.notas ? { notas: c.notas } : {}), ...(c.condicoes?.length ? { condicoes: [...c.condicoes] } : {}), ...(c.ref ? { ref: c.ref } : {}), ...(c.encontro ? { encontro: c.encontro } : {}), ...(c.temp ? { temp: c.temp } : {}), ...(c.exaustao ? { exaustao: c.exaustao } : {}), ...(c.modificadores?.length ? { modificadores: c.modificadores } : {}) };
+  const combatentes = ordenar([...e.combatentes, novo]);
+  const turno = e.preparando ? null : e.turno ?? combatentes.find(apto)?.id ?? null;
   return { ...e, combatentes, turno };
 }
 export function remover(e: EstadoCombate, id: string): EstadoCombate {
   const ordem = ordenar(e.combatentes), i = ordem.findIndex(c => c.id === id); if (i < 0) return e;
   const resto = ordem.filter(c => c.id !== id);
-  const turno = e.turno !== id ? e.turno : resto.length ? resto[i % resto.length].id : null;
+  const seguintes = [...ordem.slice(i + 1), ...ordem.slice(0, i)];
+  const turno = e.turno !== id ? e.turno : seguintes.find(c => Number.isFinite(c.iniciativa))?.id ?? null;
   // Retirar o último no turno consome esse turno e volta ao primeiro da próxima rodada.
-  const voltaAoInicio = e.turno === id && resto.length > 0 && i === ordem.length - 1;
-  return { ...e, combatentes: resto, turno, rodada: e.rodada + (voltaAoInicio ? 1 : 0) };
+  const voltaAoInicio = e.turno === id && turno !== null && ordem.findIndex(c => c.id === turno) < i;
+  return { ...e, combatentes: resto, turno, rodada: turno === null ? 1 : e.rodada + (voltaAoInicio ? 1 : 0), ...(turno === null ? { preparando: true } : {}) };
 }
 export function definirIniciativa(e: EstadoCombate, id: string, valor: number): EstadoCombate {
   if (!Number.isFinite(valor)) return e;
-  return { ...e, combatentes: ordenar(e.combatentes.map(c => (c.id === id ? { ...c, iniciativa: valor } : c))) };
+  return { ...e, combatentes: ordenar(e.combatentes.map(c => (c.id === id ? { ...c, iniciativa: valor, desempate: undefined } : c))) };
+}
+/** Ajusta a ordem dentro de um empate sem mudar o resultado da rolagem. */
+export function moverNoEmpate(e: EstadoCombate, id: string, direcao: -1 | 1): EstadoCombate {
+  const iniciativa = e.combatentes.find(c => c.id === id)?.iniciativa;
+  if (iniciativa === undefined) return e;
+  const grupo = ordenar(e.combatentes.filter(c => c.iniciativa === iniciativa));
+  const de = grupo.findIndex(c => c.id === id), para = de + direcao;
+  if (para < 0 || para >= grupo.length) return e;
+  [grupo[de], grupo[para]] = [grupo[para], grupo[de]];
+  const posicoes = new Map(grupo.map((c, i) => [c.id, i]));
+  return { ...e, combatentes: ordenar(e.combatentes.map(c => posicoes.has(c.id) ? { ...c, desempate: posicoes.get(c.id) } : c)) };
 }
 /** `delta` negativo = dano, positivo = cura. O PV fica entre 0 e o máximo. Sem PV cadastrado, não faz nada. */
 export const renomearCombatente = (e: EstadoCombate, id: string, nome: string): EstadoCombate => { const n = nome.trim(); return n && n.length <= 60 ? { ...e, combatentes: e.combatentes.map(c => (c.id === id ? { ...c, nome: n } : c)) } : e; };
@@ -67,7 +79,8 @@ export const apto = (c: Combatente) => c.lado === "aliado" || !c.pvMax || ((c.pv
 /** Passa o turno, pulando quem não age; ao dar a volta na ordem, a rodada aumenta. Sem ninguém apto, nada muda.
  *  `inaptos` traz quem a tela já sabe que não age (PV vindos da ficha, mais recentes que os do combate). */
 export function proximoTurno(e: EstadoCombate, inaptos?: ReadonlySet<string>): EstadoCombate {
-  const ordem = ordenar(e.combatentes), age = (c: Combatente) => (inaptos ? !inaptos.has(c.id) : apto(c));
+  if (e.preparando) return e;
+  const ordem = ordenar(e.combatentes), age = (c: Combatente) => Number.isFinite(c.iniciativa) && (inaptos ? !inaptos.has(c.id) : apto(c));
   if (!ordem.some(age)) return e;
   const i = ordem.findIndex(c => c.id === e.turno);
   for (let k = i + 1; k < i + 1 + ordem.length; k++) {
@@ -78,7 +91,8 @@ export function proximoTurno(e: EstadoCombate, inaptos?: ReadonlySet<string>): E
 }
 /** Volta ao turno anterior; ao recuar do primeiro da ordem, vai ao último e a rodada diminui (nunca abaixo de 1). */
 export function turnoAnterior(e: EstadoCombate, inaptos?: ReadonlySet<string>): EstadoCombate {
-  const ordem = ordenar(e.combatentes), age = (c: Combatente) => (inaptos ? !inaptos.has(c.id) : apto(c));
+  if (e.preparando) return e;
+  const ordem = ordenar(e.combatentes), age = (c: Combatente) => Number.isFinite(c.iniciativa) && (inaptos ? !inaptos.has(c.id) : apto(c));
   if (!ordem.some(age)) return e;
   const i = ordem.findIndex(c => c.id === e.turno);
   if (i < 0) return { ...e, turno: ordem.find(age)!.id };
@@ -115,7 +129,14 @@ export const textoRolagem = (r: Rolagem) => `d20 ${r.dado}${r.modificador ? ` ${
 export function rolarIniciativa(e: EstadoCombate, id: string, modificador = 0, aleatorio: () => number = Math.random): EstadoCombate {
   return definirIniciativa(e, id, rolarD20(modificador, aleatorio).total);
 }
-export const reiniciarRodadas = (e: EstadoCombate): EstadoCombate => ({ ...e, rodada: 1, turno: ordenar(e.combatentes)[0]?.id ?? null });
+export function iniciarCombate(e: EstadoCombate, inaptos?: ReadonlySet<string>): EstadoCombate {
+  if (e.combatentes.some(c => !Number.isFinite(c.iniciativa))) return e;
+  const primeiro = ordenar(e.combatentes).find(c => inaptos ? !inaptos.has(c.id) : apto(c));
+  if (!primeiro) return e;
+  const { preparando: _, ...ativo } = e;
+  return { ...ativo, rodada: 1, turno: primeiro.id };
+}
+export const reiniciarRodadas = (e: EstadoCombate): EstadoCombate => e.preparando ? e : iniciarCombate(e);
 
 // ---------------------------------------------------------------- encontros
 export function adicionarParticipante(enc: Encontro, p: { nome: string; quantidade: number; pv?: number; ca?: number; notas?: string; ref?: RefCombate }): Encontro {
@@ -258,7 +279,7 @@ export function instanciasParaEnviar(enc: Encontro): InstanciaEncontro[] {
     return candidatos.filter(c => !enc.selecao || enc.selecao.includes(c.criaturaId)).slice(0, p.quantidade);
   });
 }
-/** Leva as criaturas do encontro para o combate como inimigos (iniciativa 0 até o mestre informar). Preserva quem já está no combate e NUNCA duplica uma criatura já presente (vínculo por ids). */
+/** Leva as criaturas do encontro para o combate como inimigos. Preserva quem já está no combate e NUNCA duplica uma criatura já presente (vínculo por ids). */
 export function nomeCombatenteDisponivel(e: EstadoCombate, nome: string): string {
   const usados = new Set(e.combatentes.map(c => c.nome.trim().toLocaleLowerCase("pt-BR")));
   if (!usados.has(nome.toLocaleLowerCase("pt-BR"))) return nome;
@@ -273,7 +294,7 @@ export function enviarParaCombate(e: EstadoCombate, enc: Encontro): EstadoCombat
     if (r.combatentes.some(c => c.encontro?.encontroId === enc.id && c.encontro.criaturaId === i.criaturaId)) continue;
     // uma ficha permanente (personagem ou NPC) não entra duas vezes no mesmo combate
     if (i.ref && i.ref.tipo !== "monstro" && r.combatentes.some(c => c.ref?.tipo === i.ref!.tipo && c.ref.id === i.ref!.id)) continue;
-    r = adicionar(r, { nome: nomeCombatenteDisponivel(r, i.nome), iniciativa: i.iniciativa ?? 0, lado: "inimigo", ca: i.ca, notas: i.notas, condicoes: i.condicoes, temp: i.temp, exaustao: i.exaustao, modificadores: i.modificadores, ...(i.pvMax ? { pv: i.pv, pvMax: i.pvMax } : {}), ...(i.ref ? { ref: i.ref } : {}), encontro: { encontroId: enc.id, criaturaId: i.criaturaId } });
+    r = adicionar(r, { nome: nomeCombatenteDisponivel(r, i.nome), iniciativa: i.iniciativa, lado: "inimigo", ca: i.ca, notas: i.notas, condicoes: i.condicoes, temp: i.temp, exaustao: i.exaustao, modificadores: i.modificadores, ...(i.pvMax ? { pv: i.pv, pvMax: i.pvMax } : {}), ...(i.ref ? { ref: i.ref } : {}), encontro: { encontroId: enc.id, criaturaId: i.criaturaId } });
   }
   return r;
 }
@@ -297,15 +318,15 @@ export function lerCombate(bruto: string | null): EstadoCombate {
   const v: unknown = JSON.parse(bruto);
   if (!obj(v) || !Array.isArray(v.combatentes) || typeof v.rodada !== "number" || !Number.isSafeInteger(v.rodada) || v.rodada < 1) throw new Error("estado de combate inválido");
   const combatentes = v.combatentes.map((c): Combatente => {
-    if (!obj(c) || typeof c.id !== "string" || !c.id.trim() || typeof c.nome !== "string" || !c.nome.trim() || typeof c.iniciativa !== "number" || !Number.isFinite(c.iniciativa) || typeof c.lado !== "string" || !lados.includes(c.lado)) throw new Error("combatente inválido");
+    if (!obj(c) || typeof c.id !== "string" || !c.id.trim() || typeof c.nome !== "string" || !c.nome.trim() || (c.iniciativa !== undefined && (typeof c.iniciativa !== "number" || !Number.isFinite(c.iniciativa))) || typeof c.lado !== "string" || !lados.includes(c.lado)) throw new Error("combatente inválido");
     if (c.pvMax !== undefined && (typeof c.pvMax !== "number" || !Number.isSafeInteger(c.pvMax) || c.pvMax < 1)) throw new Error("PV máximo inválido");
     if (c.pv !== undefined && (typeof c.pv !== "number" || !Number.isSafeInteger(c.pv) || c.pv < 0 || c.pvMax === undefined || c.pv > (c.pvMax as number))) throw new Error("PV inválido");
     const pvMax = c.pvMax as number | undefined;
-    return { id: c.id, nome: c.nome, iniciativa: c.iniciativa, lado: c.lado as Lado, ...(pvMax ? { pvMax, pv: typeof c.pv === "number" ? Math.min(pvMax, Math.max(0, c.pv)) : pvMax } : {}), ...(typeof c.ca === "number" && Number.isSafeInteger(c.ca) && c.ca > 0 && c.ca <= 40 ? { ca: c.ca } : {}), ...(textoOpc(c.notas, 500) ? { notas: textoOpc(c.notas, 500) } : {}), ...(lerCondicoes(c.condicoes) ? { condicoes: lerCondicoes(c.condicoes) } : {}), ...(lerRef(c.ref) ? { ref: lerRef(c.ref) } : {}), ...(lerVinculo(c.encontro) ? { encontro: lerVinculo(c.encontro) } : {}), ...(typeof c.temp === "number" && Number.isSafeInteger(c.temp) && c.temp > 0 && c.temp <= 999 ? { temp: c.temp } : {}), ...(lerExaustao(c.exaustao) ? { exaustao: lerExaustao(c.exaustao) } : {}), ...(lerModificadores(c.modificadores).length ? { modificadores: lerModificadores(c.modificadores) } : {}) };
+    return { id: c.id, nome: c.nome, ...(typeof c.iniciativa === "number" ? { iniciativa: c.iniciativa } : {}), lado: c.lado as Lado, ...(typeof c.desempate === "number" && Number.isSafeInteger(c.desempate) && c.desempate >= 0 ? { desempate: c.desempate } : {}), ...(pvMax ? { pvMax, pv: typeof c.pv === "number" ? Math.min(pvMax, Math.max(0, c.pv)) : pvMax } : {}), ...(typeof c.ca === "number" && Number.isSafeInteger(c.ca) && c.ca > 0 && c.ca <= 40 ? { ca: c.ca } : {}), ...(textoOpc(c.notas, 500) ? { notas: textoOpc(c.notas, 500) } : {}), ...(lerCondicoes(c.condicoes) ? { condicoes: lerCondicoes(c.condicoes) } : {}), ...(lerRef(c.ref) ? { ref: lerRef(c.ref) } : {}), ...(lerVinculo(c.encontro) ? { encontro: lerVinculo(c.encontro) } : {}), ...(typeof c.temp === "number" && Number.isSafeInteger(c.temp) && c.temp > 0 && c.temp <= 999 ? { temp: c.temp } : {}), ...(lerExaustao(c.exaustao) ? { exaustao: lerExaustao(c.exaustao) } : {}), ...(lerModificadores(c.modificadores).length ? { modificadores: lerModificadores(c.modificadores) } : {}) };
   });
   if (new Set(combatentes.map(c => c.id)).size !== combatentes.length) throw new Error("ids repetidos");
-  const turno = typeof v.turno === "string" && combatentes.some(c => c.id === v.turno) ? v.turno : combatentes.length ? ordenar(combatentes)[0].id : null;
-  return { combatentes: ordenar(combatentes), turno, rodada: v.rodada };
+  const turno = v.preparando === true ? null : typeof v.turno === "string" && combatentes.some(c => c.id === v.turno) ? v.turno : combatentes.length ? ordenar(combatentes)[0].id : null;
+  return { combatentes: ordenar(combatentes), turno, rodada: v.rodada, ...(v.preparando === true || combatentes.length === 0 ? { preparando: true } : {}) };
 }
 function lerIndividuais(v: unknown): Record<string, PersonalizacaoCriatura> | undefined {
   if (!obj(v)) return undefined;

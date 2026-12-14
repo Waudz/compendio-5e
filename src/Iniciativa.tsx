@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { Aviso } from "./Diario";
 import { definirExaustao } from "./ficha/estadoJogo";
 import { useUnsavedGuard } from "./unsaved";
-import { adicionar, apto, nomeCombatenteDisponivel, chaveCombate, combateVazio, definirIniciativa, enviarParaCombate, lerCombate, novoId, ordenar, proximoTurno, reiniciarRodadas, remover, turnoAnterior, type EstadoCombate, type Lado } from "./combate";
+import { adicionar, apto, nomeCombatenteDisponivel, chaveCombate, combateVazio, definirIniciativa, enviarParaCombate, iniciarCombate, lerCombate, novoId, ordenar, proximoTurno, reiniciarRodadas, remover, turnoAnterior, type EstadoCombate, type Lado } from "./combate";
 import { useNuvem, type ApisNuvem } from "./nuvem";
 import { useFichas } from "./RegistrosContext";
 import { comEstadoDasFichas, idDePersonagem, idsDePersonagens, useMaximos, type CombatenteVivo } from "./vitais/combate";
@@ -113,7 +113,7 @@ export function IniciativaPanel() {
   };
   const submeter = (ev: React.FormEvent) => {
     ev.preventDefault(); if (!combate || !nome.trim()) return;
-    const max = numero(pv), valorIni = numero(ini) ?? 0;
+    const max = numero(pv), valorIni = numero(ini);
     incluir(e => adicionar(e, { nome, iniciativa: valorIni, lado, ...(max && max > 0 ? { pv: max, pvMax: max } : {}) }));
     setNome(""); setIni(""); setPv("");
   };
@@ -125,24 +125,24 @@ export function IniciativaPanel() {
     /* NPC entra uma única vez; o lado começa neutro e a iniciativa é rolada quando a ficha é de criatura. */
     for (const n of escolha.npcs) {
       const id = novoId(), pvs = { pv: n.pvAtual, pvMax: n.pvMax };
-      if (n.tipo === "personagem") { passos.push(e => (jaEsta(e, n.id) ? e : adicionar(e, { id, nome: n.nome, iniciativa: 0, lado: "neutro", ...pvs, ref: { tipo: n.tipo, id: n.id } }))); continue; }
+      if (n.tipo === "personagem") { passos.push(e => (jaEsta(e, n.id) ? e : adicionar(e, { id, nome: n.nome, lado: "aliado", ...pvs, ref: { tipo: n.tipo, id: n.id } }))); continue; }
       const bonus = modAtributo(n.destreza), r = rolarD20(bonus);
       bonusDe[id] = bonus; rolou[id] = r;
-      passos.push(e => (jaEsta(e, n.id) ? e : definirIniciativa(adicionar(e, { id, nome: nomeCombatenteDisponivel(e, n.nome), iniciativa: 0, lado: "neutro", ...pvs, ca: n.ca, ref: { tipo: n.tipo, id: n.id } }), id, r.total)));
+      passos.push(e => (jaEsta(e, n.id) ? e : definirIniciativa(adicionar(e, { id, nome: nomeCombatenteDisponivel(e, n.nome), lado: "neutro", ...pvs, ca: n.ca, ref: { tipo: n.tipo, id: n.id } }), id, r.total)));
     }
     for (const { monstro: m, quantidade } of escolha.monstros) {
       const bonus = modAtributo(m.atributos.dex);
       for (let i = 0; i < quantidade; i++) {
         const id = novoId(), r = escolha.iniciativa === null ? rolarD20(bonus) : undefined;
         bonusDe[id] = bonus; if (r) rolou[id] = r;
-        passos.push(e => definirIniciativa(adicionar(e, { id, nome: nomeCombatenteDisponivel(e, quantidade > 1 ? `${m.nome} 1` : m.nome), iniciativa: 0, lado: "inimigo", pv: m.pv, pvMax: m.pv, ca: m.ca, ref: { tipo: "monstro", id: m.id } }), id, r?.total ?? escolha.iniciativa!));
+        passos.push(e => definirIniciativa(adicionar(e, { id, nome: nomeCombatenteDisponivel(e, quantidade > 1 ? `${m.nome} 1` : m.nome), lado: "inimigo", pv: m.pv, pvMax: m.pv, ca: m.ca, ref: { tipo: "monstro", id: m.id } }), id, r?.total ?? escolha.iniciativa!));
       }
     }
     if (!passos.length) return;
     setMods(x => ({ ...x, ...bonusDe })); setRolagens(x => ({ ...x, ...rolou }));
     incluir(e => passos.reduce((acc, passo) => passo(acc), e));
   };
-  const adicionarPersonagem = (p: { id: string; nome: string }, pvMax?: number, pvAtual?: number) => { if (pvMax === undefined || pvAtual === undefined) return; aplicar(e => e.combatentes.some(c => c.ref?.tipo === "personagem" && c.ref.id === p.id) ? e : adicionar(e, { nome: p.nome, iniciativa: 0, lado: "aliado", ...(pvMax ? { pv: pvAtual ?? pvMax, pvMax } : {}), ref: { tipo: "personagem", id: p.id } })); };
+  const adicionarPersonagem = (p: { id: string; nome: string }, pvMax?: number, pvAtual?: number) => { if (pvMax === undefined || pvAtual === undefined) return; aplicar(e => e.combatentes.some(c => c.ref?.tipo === "personagem" && c.ref.id === p.id) ? e : adicionar(e, { nome: p.nome, lado: "aliado", ...(pvMax ? { pv: pvAtual ?? pvMax, pvMax } : {}), ref: { tipo: "personagem", id: p.id } })); };
   const ordem = vivo ? ordenar(vivo.combatentes) : [];
   const inaptos = new Set(vivo?.combatentes.filter(c => !apto(c)).map(c => c.id));
   const ninguemApto = ordem.length > 0 && inaptos.size === ordem.length;
@@ -205,14 +205,15 @@ export function IniciativaPanel() {
       {loja.nuvem && <BackupLocal chave={chaveCombate(userId, campaignId)} rotulo="combate"/>}
       <div className="ini-turnos-topo"><FaixaTurnos ordem={ordem} turno={combate.turno} retratos={retratos}/>
       <div className="ini-barra ini-controles-turno">
-        <strong role="status" className="ini-rodada">Rodada {combate.rodada}</strong>
+        <strong role="status" className="ini-rodada">{combate.preparando ? "Preparação" : `Rodada ${combate.rodada}`}</strong>
         <div className="ini-acoes-turno ini-acoes-compactas">
+          {combate.preparando ? <button className="btn-secondary ini-proximo-turno" onClick={() => aplicar(e => iniciarCombate(e, inaptos))} disabled={!ordem.length || ninguemApto || ordem.some(c => !Number.isFinite(c.iniciativa))}>Iniciar combate</button> : <>
           <button className="btn-secondary ini-turno-icone" aria-label="Turno anterior" title="Turno anterior" onClick={() => aplicar(e => turnoAnterior(e, inaptos))} disabled={!ordem.length || ninguemApto}><ChevronLeft size={18} aria-hidden="true"/></button>
-          <button className="btn-secondary ini-proximo-turno" aria-label="Próximo turno" title="Próximo turno" onClick={() => { setMenuTurno(false); aplicar(e => proximoTurno(e, inaptos)); }} disabled={!ordem.length || ninguemApto}>Próximo turno <ChevronRight size={18} aria-hidden="true"/></button>
+          <button className="btn-secondary ini-proximo-turno" aria-label="Próximo turno" title="Próximo turno" onClick={() => { setMenuTurno(false); aplicar(e => proximoTurno(e, inaptos)); }} disabled={!ordem.length || ninguemApto}>Próximo turno <ChevronRight size={18} aria-hidden="true"/></button></>}
           <div className="ini-menu-turno" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setMenuTurno(false); }}>
             <button ref={gatilhoTurnoRef} className="btn-secondary ini-turno-icone" aria-label="Mais ações do combate" title="Mais ações do combate" aria-expanded={menuTurno} onClick={() => setMenuTurno(v => !v)}><Ellipsis size={18} aria-hidden="true"/></button>
             {menuTurno && <div ref={menuTurnoRef} className="barra-menu ini-menu-turno-opcoes">
-              <button className="btn-secondary" disabled={!ordem.length} onClick={() => { setMenuTurno(false); aplicar(reiniciarRodadas); }}><RotateCcw size={15} aria-hidden="true"/> Reiniciar rodadas</button>
+              <button className="btn-secondary" disabled={!ordem.length || combate.preparando} onClick={() => { setMenuTurno(false); aplicar(reiniciarRodadas); }}><RotateCcw size={15} aria-hidden="true"/> Reiniciar rodadas</button>
               <button className="btn-secondary ini-finalizar-turno" onClick={() => { setMenuTurno(false); setFinalizando(true); }}><Trash2 size={15} aria-hidden="true"/> Finalizar combate</button>
             </div>}
           </div>
