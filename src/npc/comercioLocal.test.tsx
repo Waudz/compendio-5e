@@ -39,7 +39,7 @@ describe("comércio pelo local", () => {
     const c = { id: "c1", nome: "Comércio de Julkoun", vinculos: [forja, gundren], financeiro: null, version: 1 };
     const ofertar = vi.fn(async () => undefined);
     codex.comercioPorOfertas = {
-      listar: async () => [c], inventarios: async () => [{ id: gundren, nome: "Gundren", itens: [{ exemplar: item, oferta: null, valor: null, moeda: null }] }],
+      listar: async () => [c], inventarios: async () => [{ id: gundren, nome: "Gundren", itens: [{ exemplar: item, oferta: null, valor: null, moeda: null }, { exemplar: { id: "corda-fisica", itemId: "rope-hempen", quantity: 2 }, oferta: "oferta-corda", valor: 1, moeda: "gp" }] }],
       ofertar, vender: async () => undefined, salvar: async () => c.id,
     };
     await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [{ role: "mestre", campaign }] }) } as unknown as CampaignApi });
@@ -51,6 +51,12 @@ describe("comércio pelo local", () => {
     secao.open = true;
     const editar = await screen.findByRole<HTMLButtonElement>("button", { name: "Disponibilizar itens e editar preços" });
     await waitFor(() => expect(editar.disabled).toBe(false));
+    const vender = within(secao).getByRole<HTMLButtonElement>("button", { name: "Vender" });
+    await waitFor(() => expect(vender.disabled).toBe(false));
+    fireEvent.click(vender);
+    const compra = await screen.findByRole("dialog", { name: "Compra coletiva" });
+    expect(within(compra).getAllByLabelText("Destinatário")).toHaveLength(1);
+    fireEvent.keyDown(compra, { key: "Escape" });
     fireEvent.click(editar);
     const dialogo = within(await screen.findByRole("dialog", { name: "Editar ofertas e preços" }));
     fireEvent.click(dialogo.getByRole("checkbox", { name: "Adaga" }));

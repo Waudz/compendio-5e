@@ -207,7 +207,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
   const { api, cid, executar, erro, rev } = armz ?? { api: undefined, cid: campanhaAtiva, executar: async (f: () => Promise<unknown>) => { await f(); return true; }, erro: "", rev: 0 } as unknown as Armazenamentos, itens = useConhecimento().items, nomeDe = useNomeDoItem(), comGaleria = useGaleriaDeItens(), { ativas } = useMoedasDaCampanha(cid);
   const [confirmacao, pedirConfirmacao] = useConfirmar();
   const [precificando, setPrecificando] = useState<ItemDeNpc>(), [loteAberto, setLoteAberto] = useState(false), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>();
-  const [movendo, setMovendo] = useState<{ modo: "venda" | "transferencia"; itens: string[] } | { modo: "compra" | "receber" }>(), [editando, setEditando] = useState(false), [moedasDoNpc, setMoedasDoNpc] = useState<InventarioDeNpc["coins"]>();
+  const [movendo, setMovendo] = useState<{ modo: "transferencia"; itens: string[] } | { modo: "compra" | "receber" }>(), [editando, setEditando] = useState(false), [moedasDoNpc, setMoedasDoNpc] = useState<InventarioDeNpc["coins"]>();
   const [vista, setVista] = useState<VistaInv>("lista"), [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<FiltroInv>("todos");
   const [ordem, setOrdem] = useOrdemDoInventario(d.kind === "estoque" ? "comercio" : "armazenamento");
   const sel = useSelecaoDe(d.items.map(i => i.id)), comercio = d.kind === "estoque", npc = itens.find(x => x.id === d.noteId)?.title, local = itens.find(x => x.id === d.locationId)?.title;
@@ -447,7 +447,7 @@ function JanelaDePreco({ item, nome, atual, semPreco, onSalvar, onFechar }: { it
 }
 
 /** Venda, compra, transferência e recebimento do armazenamento aberto: o mesmo fluxo para um item ou vários. O lado do armazenamento é o do contexto. */
-function Movimentar({ armz, d, onFechar, onConcluir, ...pedido }: { armz: Armazenamentos; d: Deposito; onFechar: () => void; onConcluir: () => void } & ({ modo: "venda" | "transferencia"; itens: string[] } | { modo: "compra" | "receber" })) {
+function Movimentar({ armz, d, onFechar, onConcluir, ...pedido }: { armz: Armazenamentos; d: Deposito; onFechar: () => void; onConcluir: () => void } & ({ modo: "transferencia"; itens: string[] } | { modo: "compra" | "receber" })) {
   const { api, cid } = armz, identidades = useIdentidades(), nomeDe = useNomeDoItem(), npc = useConhecimento().items.find(x => x.id === d.noteId)?.title;
   const [emLote, setEmLote] = useState(false), [vendedor, setVendedor] = useState<{ id: string; itens: ItemDeNpc[] }>();
   useEffect(() => { let vivo = true; void (api?.movimentacao?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setEmLote(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
@@ -455,11 +455,11 @@ function Movimentar({ armz, d, onFechar, onConcluir, ...pedido }: { armz: Armaze
   const lados = [...(d.noteId ? [{ id: d.noteId, nome: `${npc ?? "NPC"} (pessoal)` }] : []), ...personagens];
   const entrando = pedido.modo === "compra" || pedido.modo === "receber";
   if (entrando && !vendedor) return <EscolherDoPersonagem armz={armz} personagens={entrando && pedido.modo === "compra" ? personagens : lados} titulo={pedido.modo === "compra" ? "Comprar itens" : "Receber itens"} onContinuar={(id, itens) => setVendedor({ id, itens })} onFechar={onFechar}/>;
-  const modo: ModoMov = pedido.modo === "venda" ? "venda" : pedido.modo === "compra" ? "compra" : "transferencia";
+  const modo: ModoMov = pedido.modo === "compra" ? "compra" : "transferencia";
   const doArmazenamento = !entrando ? d.items.filter(i => (pedido as { itens: string[] }).itens.includes(i.id)) : [];
   const origemItens = entrando ? vendedor!.itens : doArmazenamento;
   const linhas: LinhaMov[] = origemItens.map(i => {
-    const sugerido = modo === "transferencia" ? undefined : (!entrando ? d.prices[i.id] : undefined) ?? precoDoCatalogo(i.itemId) ?? { v: 0, u: "gp" as ChaveMoeda };
+    const sugerido = modo === "transferencia" ? undefined : precoDoCatalogo(i.itemId) ?? { v: 0, u: "gp" as ChaveMoeda };
     return { chave: i.id, nome: nomeDe(i), imagem: <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>, disponivel: !entrando&&d.unlimited?.includes(i.id)?Infinity:i.quantity, quantidade: 1, ...(sugerido ? { preco: sugerido } : {}) };
   });
   const quem = entrando ? vendedor!.id : undefined;
@@ -473,8 +473,8 @@ function Movimentar({ armz, d, onFechar, onConcluir, ...pedido }: { armz: Armaze
   };
   const nomeDoVendedor = personagens.find(x => x.id === quem)?.nome ?? lados.find(x => x.id === quem)?.nome;
   return <JanelaMovimentacao modo={modo} origem={entrando ? nomeDoVendedor ?? "Inventário" : d.name} sentidoRotulo={entrando ? `${nomeDoVendedor ?? "Inventário"} → ${d.name}` : d.name}
-    contrapartes={entrando ? lados : modo === "venda" ? personagens : lados} contraparteInicial={quem} travada={entrando}
-    rotuloContraparte={modo === "venda" ? "Personagem" : modo === "compra" ? "Personagem vendedor" : entrando ? "De" : "Destinatário"}
+    contrapartes={lados} contraparteInicial={quem} travada={entrando}
+    rotuloContraparte={modo === "compra" ? "Personagem vendedor" : entrando ? "De" : "Destinatário"}
     linhas={linhas} emLote={emLote} onConfirmar={confirmar} onFechar={onFechar}/>;
 }
 
