@@ -122,3 +122,12 @@
 .mov-atalhos { display: flex; gap: 8px; flex-wrap: wrap; }
 .mov-moedas-lista { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 6px; }
 .mov-moeda-linha { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Fechamento comercial: usa exclusivamente os tokens do tema existente. */
+.mov-mercadorias { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+@media (min-width: 1000px) {
+ .mov-comercial { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 26%); gap: 16px; align-items: start; }
+ .mov-comercial > .mov-sub { grid-column: 1 / -1; }
+ .mov-comercial > .mov-rodape { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 16px; }
+ .mov-comercial .mov-tabela.com-preco .mov-cabeca, .mov-comercial .mov-tabela.com-preco .mov-linha { grid-template-columns: minmax(0, 1fr) 7.5rem 11rem 5rem 1.8rem; column-gap: 6px; }
+}
