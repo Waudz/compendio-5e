@@ -20,8 +20,8 @@ export function pesoDoExemplar(i: { itemId: string; baseItemId?: string; proprio
 }
 /** Valor de referência de UMA unidade (o preço do comerciante é outra coisa). Item não identificado não revela valor. */
 export function valorDoExemplar(i: { itemId: string; proprio?: DadosProprios }): { v: number; u: keyof typeof COBRE } | undefined {
-  if (i.proprio) return i.proprio.valor as { v: number; u: keyof typeof COBRE } | undefined;
   if (naoIdentificado(i)) return undefined;
+  if (i.proprio) return i.proprio.valor as { v: number; u: keyof typeof COBRE } | undefined;
   const def = srdItem(i.itemId), custo = def?.custo;
   if (!custo) return undefined;
   if (!def.lote) return custo;
@@ -34,9 +34,9 @@ export const textoDoValor = (v: { v: number; u: string }, vezes = 1) => `${(Math
 /** Raridade que pode colorir o nome: nada para item mundano ou ainda não identificado. */
 export const raridadeVisivel = (i: { itemId: string; raridade?: string }): string | undefined => {
   const r = i.raridade ?? srdItem(i.itemId)?.raridade;
-  return r && r !== "mundano" && !itemDaCampanha(i.itemId)?.mascara ? r : undefined;
+  return r && r !== "mundano" && !naoIdentificado(i) ? r : undefined;
 };
-export const naoIdentificado = (i: { itemId: string }) => !!itemDaCampanha(i.itemId)?.mascara;
+export const naoIdentificado = (i: { itemId: string }) => i.itemId.startsWith("unid-") || !!itemDaCampanha(i.itemId)?.mascara;
 
 /** Dano ou CA: o número que importa na mesa. */
 export function efeitoDoExemplar(i: { itemId: string; baseItemId?: string }): string | null {
@@ -49,7 +49,7 @@ export function efeitoDoExemplar(i: { itemId: string; baseItemId?: string }): st
 
 export function descricaoDoExemplar(i: ItemDoInventario): string {
   const daMesa = itemDaCampanha(i.itemId);
-  if (daMesa?.mascara) return daMesa.descricao ?? '';
+  if (naoIdentificado(i)) return daMesa?.descricao ?? '';
   const trocada = descricaoSubstituta(i.description);
   if (trocada != null) return trocada;
   const propria = typeof i.description === 'string' ? i.description : '';

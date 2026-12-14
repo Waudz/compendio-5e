@@ -209,6 +209,10 @@ export interface CodexApi {
   depositos?(cid: string, noteId: string | null, locationId?: string): Promise<Deposito[]>;
   /** Todos os armazenamentos da campanha (para vincular um já existente). */
   comercioPorOfertas?: ApiComercial;
+  entregaComercial?: {
+    disponivel: () => Promise<boolean>;
+    entregar: (cid: string, origem: { comercio?: string; storage?: string; version: number }, linhas: { item: string; destino: string; quantidade: number; tipo?: "produto" | "consumo" | "servico" | "levar" }[], operacao: string, pagamentos: { pagador: string; valor: number; moeda: string }[]) => Promise<void>;
+  };
   inventarioDosLocais?(): Promise<boolean>;
   todosOsDepositos?(cid: string): Promise<Deposito[]>;
   /** 0040: religar o NPC e o local de um armazenamento já criado, e coletar de um recipiente na recompensa de um encontro. Falso enquanto não aplicada. */
@@ -480,6 +484,13 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       const r = await (locationId ? q.eq("location_id", locationId) : q.eq("note_id", noteId!)).order("name");
       if (r.error) throw Error(ERRO_CODEX);
       return (r.data as unknown as (Omit<Deposito, "noteId" | "locationId"> & { note_id: string | null; location_id: string | null })[]).map(({ note_id, location_id, ...d }) => ({ ...d, noteId: note_id, locationId: location_id }));
+    },
+    entregaComercial: {
+      disponivel: async () => { const r = await client.rpc("codex_entrega_comercial_capability"); return !r.error && r.data === true; },
+      entregar: async (cid, origem, linhas, operacao, pagamentos) => conferirComercio(await client.rpc("codex_entrega_comercial_lote", {
+        p_campaign: cid, p_comercio: origem.comercio ?? null, p_storage: origem.storage ?? null,
+        p_version: origem.version, p_linhas: linhas, p_operation: operacao, p_pagamentos: pagamentos,
+      })),
     },
     comercioPorOfertas: {
       listar: async (cid, registro) => {

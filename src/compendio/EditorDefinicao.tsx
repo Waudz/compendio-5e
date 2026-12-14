@@ -8,6 +8,7 @@ import { Copy, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
 import { Modal } from '../ui/Modal';
+import { VariacoesDeItem } from '../itens/VariacoesDeItem';
 import { CampoDeValor, SeletorDeImagem } from '../itens/CamposDeItem';
 import { CamposDeArma, CamposDeArmadura, CamposGerais } from '../itens/CamposDeRegras';
 import { monstroSchema, tamanhos, tiposDeCriatura, type Monstro } from '../catalogue/sistemas/dnd5e-2014/esquemas';
@@ -157,6 +158,7 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
       {item.arma && <CamposDeArma id={item.id} arma={item.arma} onChange={arma => i({ arma })}/>}
       {item.armadura && <CamposDeArmadura armadura={item.armadura} escudo={item.categoria === 'escudo'} onChange={armadura => i({ armadura })}/>}
       <CamposGerais item={item} onChange={i}/>
+      <VariacoesDeItem itemId={item.id} variacoes={item.variacoes ?? []} onChange={variacoes => i({ variacoes: variacoes.length ? variacoes : undefined })}/>
       {criando && api?.adicionarImagemDeItem && <SeletorDeImagem imagem={imagem} lado={320} onChange={setImagem} icone={item && (() => { const Icone = iconeDaCategoria(item.categoria); return <Icone aria-hidden="true"/>; })()}/>}
       <label>Descrição e efeitos<textarea value={descricao} maxLength={10000} className="campo-longo" onChange={e => setDescricao(e.target.value)}/></label>
     </>}

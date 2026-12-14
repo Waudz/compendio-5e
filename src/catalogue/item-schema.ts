@@ -40,7 +40,17 @@ const armadura = z.object({
 export const categoriasDeItem = ['arma', 'armadura', 'escudo', 'equipamento', 'municao', 'foco', 'kit', 'pacote', 'ferramenta', 'montaria-veiculo', 'magico', 'pocao', 'pergaminho', 'alimento', 'tesouro', 'mercadoria', 'material-criatura', 'missao'] as const;
 export const raridades = ['mundano', 'common', 'uncommon', 'rare', 'very-rare', 'legendary', 'artifact'] as const;
 
+export const variacaoDeItemSchema = z.object({
+  id: z.string().uuid(),
+  nome: z.string().trim().min(1).max(120),
+  descricao: z.string().trim().max(499).optional(),
+  imagemId: z.string().uuid().optional(),
+}).strict();
+export type VariacaoDeItem = z.infer<typeof variacaoDeItemSchema>;
+
 export const itemSchema = z.object({
+  variacoes: z.array(variacaoDeItemSchema).max(50)
+    .refine(v => new Set(v.map(x => x.id)).size === v.length, "IDs de variação repetidos").optional(),
   id: identificador,
   en: z.string().trim().min(1),
   nome: z.string().trim().min(1),

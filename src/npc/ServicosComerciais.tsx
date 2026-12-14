@@ -1,6 +1,7 @@
 import {useDenominacoesDaCampanha} from '../RegistrosContext';
 import {useRef,useState} from 'react';
 import {BedDouble,Utensils,Plus,Pencil,Trash2,HandCoins} from 'lucide-react';
+import { useEntregaComercial } from './EntregaComercial';
 import {catalogoDeServicos,MODELOS_COMERCIAIS,prepararModelo,type Servico} from './modelosComerciais';
 import {type Armazenamentos,type Deposito,textoDoPreco} from './Comercio';
 import {Modal} from '../ui/Modal';
@@ -16,8 +17,9 @@ import {Aviso} from '../Diario';
 
 const imagem=(s:Servico)=><RetratoQuadrado src={s.image} icone={s.category==='Hospedagem'?BedDouble:Utensils} tamanho={56}/>;
 export function ImportarModeloComercial({armz,d,onFechar}:{armz:Armazenamentos;d:Deposito;onFechar:()=>void}){
+ const unificarConsumo=!!useEntregaComercial();
  const [id,setId]=useState('taberna'),[itens,setItens]=useState(true),[servicos,setServicos]=useState(true),[ilimitado,setIlimitado]=useState(true),[ocupado,setOcupado]=useState(false);
- const importar=async()=>{if(ocupado)return;setOcupado(true);try{if(await armz.executar(()=>armz.api!.servicosComerciais!.importar(armz.cid!,d,prepararModelo(id,itens,servicos,ilimitado))))onFechar();}finally{setOcupado(false);}};
+ const importar=async()=>{if(ocupado)return;setOcupado(true);try{if(await armz.executar(()=>armz.api!.servicosComerciais!.importar(armz.cid!,d,prepararModelo(id,itens,servicos,ilimitado,unificarConsumo))))onFechar();}finally{setOcupado(false);}};
  return <Modal titulo="Importar modelo comercial" onFechar={onFechar} ocupado={ocupado} acoes={<><button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button><button type="button" className="btn-primary" disabled={ocupado||!armz.servicosV2||(!itens&&!servicos)} onClick={()=>void importar()}>Importar</button></>}>
   <label>Modelo<select value={id} onChange={e=>setId(e.target.value)}>{MODELOS_COMERCIAIS.filter(m=>m.id!=='personalizado').map(m=><option key={m.id} value={m.id}>{m.nome}</option>)}</select></label>
   <label className="mov-pagar"><input type="checkbox" checked={itens} onChange={e=>setItens(e.target.checked)}/>Mercadorias</label><label className="mov-pagar"><input type="checkbox" checked={servicos} onChange={e=>setServicos(e.target.checked)}/>Serviços</label><label className="mov-pagar"><input type="checkbox" checked={ilimitado} onChange={e=>setIlimitado(e.target.checked)}/>Mercadorias mundanas novas com disponibilidade ilimitada</label>

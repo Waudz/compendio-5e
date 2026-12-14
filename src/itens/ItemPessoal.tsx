@@ -22,8 +22,8 @@ import './item-pessoal.css';
 
 export type ItemPessoalPronto = Pick<InventoryEntry, 'customName' | 'quantity' | 'proprio' | 'description' | 'sintonia' | 'raridade' | 'efeitos'> & { /** Criar também a definição no catálogo da campanha. */ noCatalogo?: boolean };
 
-export function ItemPessoal({ inicial, nomeSugerido = '', moedas, rotuloSalvar, catalogo, onSalvar, onFechar }: {
-  rotuloSalvar?: string; /** Só o mestre: oferecer (ou exigir, onde o inventário não guarda item pessoal) o catálogo da campanha. */ catalogo?: 'opcional' | 'obrigatorio';
+export function ItemPessoal({ inicial, nomeSugerido = '', moedas, rotuloSalvar, catalogo, rapido = false, onSalvar, onFechar }: {
+  rapido?: boolean; rotuloSalvar?: string; /** Só o mestre: oferecer (ou exigir, onde o inventário não guarda item pessoal) o catálogo da campanha. */ catalogo?: 'opcional' | 'obrigatorio';
   inicial?: InventoryEntry; nomeSugerido?: string; moedas: readonly ChaveMoeda[];
   onSalvar: (item: ItemPessoalPronto) => void; onFechar: () => void;
 }) {
@@ -34,7 +34,7 @@ export function ItemPessoal({ inicial, nomeSugerido = '', moedas, rotuloSalvar, 
   const [descricao, setDescricao] = useState(typeof inicial?.description === 'string' ? inicial.description : ''), [imagem, setImagem] = useState(d?.imagem);
   const mestre = useCampaigns().active?.role !== 'jogador', completo = useItemComPropriedades(), limite = useLimiteDeDescricao();
   const [extra, setExtra] = useState<PropriedadesDoExemplar>({ sintonia: inicial?.sintonia, raridade: inicial?.raridade, efeitos: inicial?.efeitos });
-  const comExtras = mestre && completo;
+  const comExtras = mestre && completo && !rapido;
   const numero = (t: string) => { const n = Number(t.replace(',', '.')); return t.trim() && Number.isFinite(n) && n >= 0 ? n : undefined; };
   const qtd = Math.floor(numero(quantidade) ?? 0), valido = !!nome.trim() && qtd >= 1 && qtd <= 1_000_000;
   const [marcado, setMarcado] = useState(false), noCatalogo = catalogo === 'obrigatorio' || (catalogo === 'opcional' && marcado);
@@ -52,9 +52,9 @@ export function ItemPessoal({ inicial, nomeSugerido = '', moedas, rotuloSalvar, 
     acoes={<button type="button" className="btn-primary" disabled={!valido || !!impedimento} onClick={salvar}>{rotuloSalvar ?? (inicial ? 'Salvar' : 'Adicionar ao inventário')}</button>}>
     <form className="item-pessoal" onSubmit={e => { e.preventDefault(); salvar(); }}>
       <label className="largo">Nome<input value={nome} maxLength={120} required autoFocus={!window.matchMedia?.('(max-width:700px)').matches} onChange={e => setNome(e.target.value)}/></label>
-      <label>Quantidade<input inputMode="numeric" value={quantidade} onChange={e => setQuantidade(e.target.value.replace(/\D/g, ''))}/></label>
+      {!rapido && <label>Quantidade<input inputMode="numeric" value={quantidade} onChange={e => setQuantidade(e.target.value.replace(/\D/g, ''))}/></label>}
       <label>Categoria<select value={categoria} onChange={e => setCategoria(e.target.value as DadosProprios['categoria'])}>{CATEGORIAS_PROPRIAS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label>
-      <label>Peso (kg, cada)<input inputMode="decimal" value={peso} placeholder="—" onChange={e => setPeso(e.target.value)}/></label>
+      {!rapido && <label>Peso (kg, cada)<input inputMode="decimal" value={peso} placeholder="—" onChange={e => setPeso(e.target.value)}/></label>}
       <CampoDeValor valor={valor} moeda={moeda} moedas={MOEDAS.filter(m => moedas.includes(m.chave) || m.chave === moeda).map(m => [m.chave, m.sigla] as const)} onValor={setValor} onMoeda={setMoeda}/>
       <label className="largo">Descrição (opcional)<textarea className="campo-longo" rows={4} maxLength={Math.max(limite, descricao.length)} value={descricao} onChange={e => setDescricao(e.target.value)}/></label>
       {comExtras && <div className="largo item-propriedades"><PropriedadesDoItem valor={extra} onChange={setExtra}/></div>}

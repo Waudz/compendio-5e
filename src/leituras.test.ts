@@ -45,3 +45,14 @@ describe("leituras com memória", () => {
     expect(ruim).toHaveBeenCalledTimes(4);
   });
 });
+
+it("entrega coletiva atualiza estoque e fichas sem reler as definições", async () => {
+  const buscar = fake(), f = compartilharLeituras(buscar);
+  const definicoes = () => f(...rpc("codex_definitions_for"));
+  const estoque = () => f(...rpc("codex_comercio_inventarios"));
+  const ficha = () => f(base + "character_sheets?id=1");
+  await Promise.all([definicoes(), estoque(), ficha()]);
+  await f(...rpc("codex_entrega_comercial_lote"));
+  await Promise.all([definicoes(), estoque(), ficha()]);
+  expect(buscar).toHaveBeenCalledTimes(6);
+});

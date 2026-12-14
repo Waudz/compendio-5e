@@ -12,3 +12,13 @@ export const LIMITE_ANTIGO = 499;
 
 export const nomeGravado = (digitado: string, original: string) => { const n = digitado.trim().slice(0, 120); return n && n !== original ? n : undefined; };
 export const descricaoGravada = (digitada: string, original: string) => { const d = digitada.trim(); return d && d !== original.trim() ? MARCA_DE_DESCRICAO + d.slice(0, LIMITE_DE_DESCRICAO) : undefined; };
+
+/** Copia somente a aparência para que edições futuras do catálogo preservem exemplares entregues. */
+export function comVariacao(v: Personalizacao, variacao?: import("../catalogue/item-schema").VariacaoDeItem): Personalizacao {
+  return {
+    ...v,
+    customName: variacao?.nome,
+    description: variacao?.descricao ? MARCA_DE_DESCRICAO + variacao.descricao : undefined,
+    imageId: variacao?.imagemId,
+  };
+}

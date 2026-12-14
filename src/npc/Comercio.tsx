@@ -25,9 +25,12 @@ import { nomeIdentificado } from "../itens/identificacao";
 import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaDeImagensDoItem, useGaleriaDeItens } from "../itens/GaleriaDoItem";
+import { JanelaPersonalizar, comPersonalizacao } from "../itens/PersonalizarExemplar";
+import { naoIdentificado } from "../itens/exemplar";
 import { itemDaGaleria } from "../itens/imagensDeItens";
 import { JanelaAdicionarItem, type ItemParaAdicionar } from "../itens/JanelaAdicionarItem";
 import { Quantidade } from "../itens/Entrega";
+import { EntregaComercial, useEntregaComercial } from "./EntregaComercial";
 import { JanelaMovimentacao, SeletorDeMoeda, type LinhaMov, type ModoMov, type PedidoMov } from "../itens/Movimentacao";
 import { BarraDeSelecao, MarcaDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
 import { CartaoMoedas } from "../moedas/CartaoMoedas";
@@ -215,6 +218,8 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     if (comercio && d.noteId && api?.guardador && cid) void api.guardador(cid, d.noteId).then(r => { if (vivo) setMoedasDoNpc(r.coins); }, () => undefined);
     return () => { vivo = false; };
   }, [api, cid, comercio, d.noteId, rev]);
+  const entrega = useEntregaComercial(), { items: pessoasDaEntrega } = useIdentidades(), [coletiva, setColetiva] = useState(false);
+  const [personalizando, setPersonalizando] = useState<ItemDeNpc>();
   const saldoDoNpc = comercio && d.noteId;
   const gravar = (items: ItemDeNpc[], prices: Deposito["prices"], coins = d.coins) => preparado ? (preparado.salvar(items, coins), Promise.resolve(true)) : executar(() => api!.conteudoDoDeposito!(cid!, { ...d, coins }, items, prices));
   const adicionar = async (selecionados: ItemParaAdicionar[]) => {
@@ -257,6 +262,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     {d.items.length === 0 ? <p className="muted" role="status">{comercio ? "Nenhuma mercadoria." : "Nenhum item."}</p>
       : <>
       <BarraDeSelecao selecao={sel} acoes={<>
+        {comercio && !preparado && entrega && <button type="button" className="btn-secondary" onClick={() => setColetiva(true)}>Entrega coletiva</button>}
         {!preparado && <button type="button" className="btn-primary" onClick={() => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [...sel.marcados] })}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Vender" : "Transferir"}</button>}
         <button type="button" className="btn-secondary" onClick={() => setLoteAberto(true)}><Tag size={14} aria-hidden="true"/> {comercio ? "Preços e quantidades" : "Quantidades"}</button>
       </>}/>
@@ -266,6 +272,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
           ...(preparado ? [{ rotulo: "Consultar", icone: Eye, acao: () => setConsultando(i) }, ...(preparado.distribuir ? [{ rotulo: "Distribuir tesouro", icone: Share2, acao: () => preparado.distribuir!() }] : [])]
             : [{ rotulo: comercio ? "Vender" : "Transferir", icone: ArrowLeftRight, acao: () => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [i.id] }) }]),
           ...(comercio&&armz?.servicos&&(d.unlimited?.includes(i.id)||(srdItem(i.itemId)?.raridade==='mundano'&&!i.objectId&&!i.proprio&&!i.raridade&&!i.efeitos&&!i.gasto&&!i.sintonia))?[{rotulo:d.unlimited?.includes(i.id)?'Usar estoque limitado':'Usar estoque ilimitado',icone:Package,acao:()=>void executar(()=>api!.servicosComerciais!.salvar(cid!,d,d.services??[],d.unlimited?.includes(i.id)?d.unlimited.filter(id=>id!==i.id):[...(d.unlimited??[]),i.id]))}]:[]),
+          ...(!docDe(i) && !naoIdentificado(i) ? [{ rotulo: "Personalizar exemplar", icone: Pencil, acao: () => setPersonalizando(i) }] : []),
           { rotulo: comercio ? "Preço e quantidade" : "Quantidade", icone: Tag, acao: () => setPrecificando(i) },
           ...(comGaleria && !docDe(i) ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
           { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) },
@@ -275,6 +282,18 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${d.name}`} nomeDoCampo={`Adicionar item a ${d.name}`} onAdicionar={adicionar} onFechar={() => setAdicionando(false)}/>}
     {imagens && d.items.find(x => x.id === imagens) && <JanelaDeImagensDoItem itemId={itemDaGaleria(d.items.find(x => x.id === imagens)!)} nome={nomeDe(d.items.find(x => x.id === imagens)!)} escolhida={d.items.find(x => x.id === imagens)!.imageId}
       onEscolher={id => void gravar(d.items.map(x => (x.id === imagens ? { ...x, imageId: id } : x)), d.prices)} onFechar={() => setImagens(undefined)}/>}
+    {comercio && entrega && !!d.services?.length && <button type="button" className="btn-secondary" onClick={() => setColetiva(true)}>Montar pedido</button>}
+    {coletiva && cid && <EntregaComercial cid={cid} origem={{ storage: d.id, version: d.version }}
+      servicos={d.services ?? []}
+      pessoas={pessoasDaEntrega.map(p => ({ id: p.id, nome: p.nome }))}
+      itens={d.items.filter(i => sel.marcado(i.id)).map(i => ({
+        item: i.id, itemId: i.itemId, nome: nomeDe(i), disponivel: d.unlimited?.includes(i.id) ? Infinity : i.quantity,
+        preco: d.prices[i.id] ?? precoDoCatalogo(i.itemId) ?? undefined,
+      }))}
+      aoFechar={() => setColetiva(false)} aoEntregar={() => { sel.limpar(); setColetiva(false); armz?.ler(); }}/>}
+    {personalizando && <JanelaPersonalizar item={personalizando} onFechar={() => setPersonalizando(undefined)} onSalvar={v => {
+      void gravar(d.items.map(x => x.id === personalizando.id ? comPersonalizacao(x, v) : x), d.prices).then(ok => { if (ok) setPersonalizando(undefined); });
+    }}/> }
     {precificando && <JanelaDePreco item={precificando} nome={nomeDe(precificando)} atual={d.prices[precificando.id]} semPreco={!comercio} onFechar={() => setPrecificando(undefined)}
       onSalvar={async (quantity, preco) => {
         const prices = { ...d.prices };
@@ -294,6 +313,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
 
 /** Criar e editar: nome, uso e os dois vínculos opcionais (NPC responsável e local). */
 export function JanelaDoArmazenamento({ armz, d, finalidade, onFechar, onCriado }: { armz: Armazenamentos; d?: Deposito; finalidade: Finalidade; onFechar: () => void; onCriado?: (id: string) => void }) {
+  const unificarConsumo = !!useEntregaComercial();
   const itens = useConhecimento().items, locais = itens.filter(x => x.category === "location"), npcs = itens.filter(x => x.category === "npc"), { api, cid, executar, erro, v2 } = armz;
   const [modelo,setModelo]=useState('personalizado'),[mercadorias,setMercadorias]=useState(true),[servicosModelo,setServicosModelo]=useState(true),[ilimitado,setIlimitado]=useState(true);
   const [nome, setNome] = useState(d?.name ?? "");
@@ -307,7 +327,7 @@ export function JanelaDoArmazenamento({ armz, d, finalidade, onFechar, onCriado 
     const ok = await executar(async () => {
       const npcFinal = npcEditavel ? npc || null : d!.noteId, localFinal = local || null;
       if(!d&&finalidade==='estoque'&&armz.servicos&&api?.servicosComerciais){
-        const conteudo=prepararModelo(modelo,mercadorias,servicosModelo,ilimitado);
+        const conteudo=prepararModelo(modelo,mercadorias,servicosModelo,ilimitado,unificarConsumo);
         criado=await api.servicosComerciais.criar(cid!,{...conteudo,noteId:npcFinal,name:nome.trim(),locationId:localFinal,image:imagem??null});return;
       }
       criado = await api!.salvarDeposito!(cid!, d?.id ?? null, d ? d.noteId : npcFinal, { nome: nome.trim(), tipo: finalidade, local: localFinal });

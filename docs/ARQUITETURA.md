@@ -169,3 +169,9 @@ Pendência preexistente encontrada no teste de governança `tests/migracoes.test
 - Venda avulsa pelo mestre começa sem cobrança automática. Os comércios legados mantêm sua origem de estoque. A migração 0064, que habilita a compatibilidade e importação aditiva, está aplicada em produção (20261212125837), conforme o histórico consultado no Supabase.
 - A descrição de mapas usa a chave de divulgação description. A consulta sinaliza esse campo ao mestre e respeita a projeção autorizada do jogador.
 - A Iniciativa com preparação explícita usa a migração 0065 (20261214160745), aplicada e validada em produção em 14/12/2026. O estado antigo permanece válido. O número zero gravado continua sendo um resultado válido.
+
+### Catálogo e comércio após a estabilização
+
+- Variações ficam na definição do item. A seleção materializa nome, descrição e imagem de galeria nos campos de aparência já persistidos pelo exemplar. O ID original e as regras continuam sendo a referência. Remover a variação do editor não remove imagens da galeria nem altera exemplares antigos.
+- A criação rápida usa o mesmo cadastro e a seleção de itens existente; o fluxo continua aberto. O estoque pode alterar a aparência do exemplar mantendo seu ID e preço.
+- A entrega coletiva de produtos e serviços tem uma transação por compra, destinatário por linha e cálculo de desconto e rateio independente. O rateio serve para conferência por padrão. O mestre pode ativar a cobrança dos pagadores selecionados na mesma transação. Para alimentos reconhecidos pelo ID canônico, consumir baixa o estoque sem criar item, e serviços de refeição antigos podem entregar o item correspondente. Os serviços existentes e seus preços são preservados. A ação depende da capacidade da migração 0066; a venda anterior continua disponível.

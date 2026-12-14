@@ -48,7 +48,15 @@ async function estado(id:string){return (await db.query<{items:unknown[];coins:R
 async function carteira(id:string){return (await db.query<{draft:{currency:Record<string,number>;inventory:{itemId:string;quantity:number;id:string}[]}}>('select draft from public.character_sheets where character_id=$1',[id])).rows[0].draft;}
 beforeAll(async()=>{
  db=new PGlite();await db.exec(stub);
- for(const f of readdirSync(dir).filter(f=>f.endsWith('.sql')).sort())await db.exec(readFileSync(join(dir,f),'utf8'));
+ for(const f of readdirSync(dir).filter(f=>f.endsWith('.sql')).sort()){
+   const sql=readFileSync(join(dir,f),'utf8');
+   try { await db.exec(sql); }
+   catch (e) {
+     const err=e as {message:string;position?:string};
+     const pos=Number(err.position??0);
+     throw Error(f+" · "+err.message+(pos ? " — "+sql.slice(Math.max(0,pos-65),pos+65) : ""),{cause:e});
+   }
+ }
  for(const [n,id] of Object.entries(U))await db.query('insert into auth.users(id,email)values($1,$2)',[id,n+'@example.test']);
  C=(await rpc(U.mestre,'create_campaign','Mesa de teste','')).rows[0].r as string;
  const invite=(await rpc(U.mestre,'create_invite',C,10,7)).rows[0].r;
@@ -140,4 +148,92 @@ describe('compatibilidade comercial e recipientes 0064',()=>{
   expect((await as(U.mestre,'select public.codex_commercial_v2_capability()')).error).toContain('permission denied');
   const grants=(await db.query<{p:boolean}>("select has_function_privilege('authenticated','public.codex_storage_delete(uuid,uuid,integer)','execute') as p")).rows[0].p;expect(grants).toBe(false);
  });
+});
+
+it('0066 entrega estoque ilimitado sem cobrança uma vez e preserva a aparência anterior', async () => {
+  const origem = await comercio([{ ...item('pao'), customName: 'Pão de centeio', description: '\u2063Da fornada de domingo' }], ['pao']);
+  const destino = await personagem('Cliente da feira', { cp: 50 });
+  const operacao = randomUUID();
+  const entregar = (uid: string) => rpc(uid, 'codex_trade', C, origem, destino, 'pao', 3, null, operacao);
+  expect((await entregar(U.ana)).error).toBeDefined();
+  expect((await entregar(U.mestre)).error).toBeUndefined();
+  expect((await entregar(U.mestre)).error).toBeUndefined();
+  const st = await estado(origem);
+  expect(st.items).toMatchObject([{ quantity: 1, customName: 'Pão de centeio' }]);
+  expect((await rpc(U.mestre, 'codex_storage_content', C, origem, st.version,
+    JSON.stringify([{ ...item('pao'), customName: 'Pão de trigo' }]), '{}', '{}')).error).toBeUndefined();
+  const resultado = await carteira(destino);
+  expect(resultado.currency.cp).toBe(50);
+  expect(resultado.inventory).toMatchObject([{ itemId: 'pao', quantity: 3, customName: 'Pão de centeio', description: '\u2063Da fornada de domingo' }]);
+});
+
+it('0066 reverte a entrega coletiva inteira se faltar estoque e permite repetir sem duplicar', async () => {
+  const origem = await comercio([item('pao', 'pao', 3)]);
+  const ana = await personagem('Primeiro destino', { cp: 30 });
+  const caio = await personagem('Segundo destino', { cp: 40 });
+  const versao = (await estado(origem)).version;
+  const operacao = randomUUID();
+  const entregar = (uid: string, segunda: number) => rpc(uid, 'codex_entrega_comercial_lote', C, null, origem, versao,
+    JSON.stringify([{ item: 'pao', destino: ana, quantidade: 2 }, { item: 'pao', destino: caio, quantidade: segunda }]), operacao);
+  expect((await entregar(U.ana, 1)).error).toBeDefined();
+  expect((await entregar(U.mestre, 2)).error).toBeDefined();
+  expect((await carteira(ana)).inventory).toHaveLength(0);
+  expect((await carteira(caio)).inventory).toHaveLength(0);
+  expect((await estado(origem)).items).toMatchObject([{ quantity: 3 }]);
+  expect((await entregar(U.mestre, 1)).error).toBeUndefined();
+  expect((await entregar(U.mestre, 1)).error).toBeUndefined();
+  expect((await carteira(ana)).inventory).toMatchObject([{ quantity: 2 }]);
+  expect((await carteira(caio)).inventory).toMatchObject([{ quantity: 1 }]);
+  expect((await carteira(ana)).currency.cp).toBe(30);
+  expect((await carteira(caio)).currency.cp).toBe(40);
+  expect((await estado(origem)).items).toHaveLength(0);
+});
+
+it('0066 cobra um pagador que não recebe os produtos', async () => {
+  const origem = await comercio([item('pao', 'pao', 2)]);
+  const recebe = await personagem('Destinatário sem cobrança', { cp: 0 });
+  const paga = await personagem('Pagador sem entrega', { cp: 15 });
+  const versao = (await estado(origem)).version;
+  const op = randomUUID();
+  const r = await rpc(U.mestre, 'codex_entrega_comercial_lote', C, null, origem, versao,
+    JSON.stringify([{ item: 'pao', destino: recebe, quantidade: 2 }]), op,
+    JSON.stringify([{ pagador: paga, valor: 8, moeda: 'cp' }]));
+  expect(r.error).toBeUndefined();
+  expect((await carteira(recebe)).inventory).toMatchObject([{ quantity: 2 }]);
+  expect((await carteira(recebe)).currency.cp).toBe(0);
+  expect((await carteira(paga)).inventory).toHaveLength(0);
+  expect((await carteira(paga)).currency.cp).toBe(7);
+  expect((await estado(origem)).coins.cp).toBe(8);
+});
+
+it('0066 consome alimento do estoque, entrega refeição para levar e não cria item de hospedagem', async () => {
+  const d = await comercio([item('pao','pao',2)], [], [servico, {
+    id:'refeicao',catalogId:'refeicao-modesta',name:'Sopa de legumes',category:'Refeição',unit:'Unidade',price:{v:3,u:'sp'},
+  }]);
+  const destino = await personagem('Cliente da sopa', { sp: 20 });
+  const r = await rpc(U.mestre,'codex_entrega_comercial_lote', C, null, d, (await estado(d)).version,
+    JSON.stringify([
+      { item:'pao', destino, quantidade:1, tipo:'consumo' },
+      { item:'refeicao', destino, quantidade:1, tipo:'levar' },
+      { item:'dormir', destino, quantidade:1, tipo:'servico' },
+    ]),randomUUID());
+  expect(r.error).toBeUndefined();
+  expect((await estado(d)).items).toMatchObject([{itemId:'pao',quantity:1}]);
+  expect((await carteira(destino)).inventory).toEqual([
+    expect.objectContaining({itemId:'refeicao-modesta',quantity:1,customName:'Sopa de legumes'}),
+  ]);
+  expect((await carteira(destino)).currency.sp).toBe(20);
+});
+
+it('0066 importa duas aparências do mesmo item com preços independentes', async () => {
+  const d = await comercio();
+  const items = [{...item('um'),customName:'Pão de trigo'},{...item('dois'),customName:'Pão de centeio'}];
+  const preços = {um:{v:2,u:'cp'},dois:{v:4,u:'cp'}};
+  for (let i=0;i<2;i++) {
+    const r = await rpc(U.mestre,'codex_commercial_import',C,d,(await estado(d)).version,
+      JSON.stringify(items),JSON.stringify(preços),'[]',[]);
+    expect(r.error).toBeUndefined();
+  }
+  expect((await estado(d)).items).toMatchObject(items);
+  expect(await estado(d)).toMatchObject({prices:preços});
 });

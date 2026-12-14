@@ -83,3 +83,4 @@
 
 | `0064` | Compatibilidade dos comércios antigos, importação aditiva, exclusão confirmada e proteção central das denominações monetárias (sem conversão de saldos antigos). **APLICADA EM PRODUÇÃO** (20261212125837, verificada em 14/12/2026). Requer 0063; rollback não destrutivo em `rollback/0064_fluxo_comercial_recipientes_down.sql`. Testes PGlite em `fluxo-comercial-0064.test.ts`. Não reaplicar. |
 | `0065` | Validação de preparação e iniciativa pendente no combate. **APLICADA EM PRODUÇÃO** (20261214160745, verificada em 14/12/2026). Preserva resultados gravados, inclusive zero e negativos. Não reaplicar. Rollback em `rollback/0065_preparacao_da_iniciativa_down.sql`. |
+| `0066` | Entrega de estoque ilimitado sem cobrança automática, com autorização de mestre, validação e idempotência existentes. **PROPOSTA, NÃO APLICADA**. |

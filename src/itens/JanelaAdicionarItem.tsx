@@ -77,7 +77,7 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
         if (!i.pronto?.noCatalogo) { prontos.push(i); continue; }
         const d = await salvarNoCatalogo(api!, active!.campaign.id, i.pronto);
         criadas.push(d);
-        prontos.push({ itemId: d.id, nome: d.nome, quantity: i.quantity, cd: i.cd, ...(d.imageId ? { imageId: d.imageId } : {}) });
+        prontos.push({ itemId: d.id, nome: d.nome, quantity: i.quantity, cd: i.cd });
       }
       ok = await onAdicionar(prontos);
     } catch { /* tratado abaixo */ }
@@ -169,7 +169,7 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
       <div className="janela-exemplar"><FichaDoExemplar item={{ id: "consulta", itemId: consulta.item.id, quantity: 1 }} imagem={<ImagemDoExemplar itemId={consulta.item.id}/>}/></div>
     </Modal>}
     {consulta?.doc && <Modal titulo={consulta.doc.title} onFechar={() => setConsulta(undefined)} sistema="sistema-dnd" largura={560}><LeitorDocumento doc={consulta.doc}/></Modal>}
-    {proprio !== undefined && <ItemPessoal nomeSugerido={proprio} moedas={moedas ?? TODAS_AS_MOEDAS} rotuloSalvar="Selecionar" catalogo={podeCriarDaMesa ? (moedas ? "opcional" : "obrigatorio") : undefined} onFechar={() => setProprio(undefined)}
+    {proprio !== undefined && <ItemPessoal rapido nomeSugerido={proprio} moedas={moedas ?? TODAS_AS_MOEDAS} rotuloSalvar="Selecionar" catalogo={podeCriarDaMesa ? (moedas ? "opcional" : "obrigatorio") : undefined} onFechar={() => setProprio(undefined)}
       onSalvar={pronto => { const chave = crypto.randomUUID(); setItens(a => [...a, { chave, itemId: chave, nome: pronto.customName ?? "Item", quantity: pronto.quantity, pronto }]); setProprio(undefined); }}/>}
   </>;
 }

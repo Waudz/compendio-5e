@@ -1,5 +1,6 @@
 /** Consulta ÚNICA de um item: catálogo, inventários, comércio, recipientes, tesouros e seletores usam este mesmo corpo. Muda só o que
  *  o item tem; propriedade vazia não aparece. Imagem ao lado do resumo, atributos em grade e a descrição na largura toda. */
+import { useVersaoCatalogo } from '../catalogue/campanha';
 import type { ReactNode } from 'react';
 import { categoriaDaMesa, nomeDaCategoria } from '../catalogue/categorias-de-item';
 import { exigeSintonia, idDasRegras, raridadeRotulo, srdItem } from '../catalogue/srd-2014-items';
@@ -11,6 +12,7 @@ const NO_RESUMO = ['Categoria', 'Raridade', 'Requisito', 'Valor'], EFEITOS = ['C
 const pares = (lista: [string, string][], classe: string) => lista.length > 0 && <dl className={classe}>{lista.map(([r, v]) => <div key={r}><dt>{r}</dt><dd>{v}</dd></div>)}</dl>;
 
 export function FichaDoExemplar({ item, situacao = false, imagem }: { item: ItemDoInventario; situacao?: boolean; imagem?: ReactNode }) {
+  useVersaoCatalogo();
   const peso = pesoDoExemplar(item), descricao = descricaoDoExemplar(item), valor = valorDoExemplar(item), oculto = naoIdentificado(item);
   const atributos = atributosDoExemplar(item), raridade = raridadeVisivel(item), def = srdItem(idDasRegras(item));
   const muitos = item.quantity > 1;

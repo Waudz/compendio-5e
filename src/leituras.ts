@@ -14,6 +14,8 @@ const COMUNS = /^(codex_(links_for|holders?|documents|known_items|comercio_inven
 const GRAVA_IMAGEM = /^codex_(discovery_image_set|gallery_(add|rename|default|remove)|item_gallery_(add|default))$/;
 // ações de jogo frequentes (vida, consumíveis): não mudam as listas grandes da campanha
 const SO_FICHA = /^(alterar_vitais|publicar_pv_maximo|usar_consumivel|usar_consumivel_em|curar_com_maos)$/;
+const MOVIMENTACAO_COMERCIAL = /^codex_(trade(?:_batch)?|comercio_vender|service_charge|entrega_comercial_lote)$/;
+const LEITURAS_COMERCIAIS = /\/rest\/v1\/(?:codex_storages\b|character_sheets\b|npc_inventories\b|rpc\/(?:codex_(?:list|notification_feed|comercio_inventarios|holders?|known_items|objects_for)\b))/;
 const TABELAS_DE_JOGO = /\/rest\/v1\/(character_sheets|campaign_combats|campaign_encounters|character_life)\b/;
 
 const esquecer = (tipos: readonly Tipo[]) => { for (const [chave, e] of guardadas) if (tipos.includes(e.tipo)) guardadas.delete(chave); };
@@ -97,7 +99,9 @@ export function compartilharLeituras(buscar: typeof fetch, agora: () => number =
       if (!tipo) {   // gravação: o que foi lido antes (ou durante) e pode ter mudado não vale mais
         const limpar = () => {
           if (rpc && GRAVA_IMAGEM.test(rpc)) limparImagens();
-          if ((rpc && SO_FICHA.test(rpc)) || TABELAS_DE_JOGO.test(url)) limparLeiturasDoJogo(); else limparLeituras();
+          if (rpc && MOVIMENTACAO_COMERCIAL.test(rpc)) {
+            for (const chave of guardadas.keys()) if (LEITURAS_COMERCIAIS.test(chave.split(" ")[1])) guardadas.delete(chave);
+          } else if ((rpc && SO_FICHA.test(rpc)) || TABELAS_DE_JOGO.test(url)) limparLeiturasDoJogo(); else limparLeituras();
         };
         limpar();
         return buscar(entrada, init).finally(limpar);

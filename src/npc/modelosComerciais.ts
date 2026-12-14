@@ -9,6 +9,13 @@ const ids = ['esqualida', 'pobre', 'modesta', 'confortavel', 'rica', 'aristocrat
 const acomodacao: Preco[] = [{v:7,u:'cp'},{v:1,u:'sp'},{v:5,u:'sp'},{v:8,u:'sp'},{v:2,u:'gp'},{v:4,u:'gp'}];
 const refeicao: Preco[] = [{v:3,u:'cp'},{v:6,u:'cp'},{v:3,u:'sp'},{v:5,u:'sp'},{v:8,u:'sp'},{v:2,u:'gp'}];
 export const CONSUMO = ['carne','cerveja-galao','cerveja-caneca','pao','queijo','vinho-comum','vinho-fino'];
+/** Correspondência exata de serviços antigos com mercadorias já presentes no catálogo. */
+export const ehAlimentoComercial = (id: string) => [...CONSUMO, "refeicao-pobre", "refeicao-modesta", "banquete"].includes(id);
+export const alimentoDoServico = (s: Servico) =>
+  s.catalogId && ehAlimentoComercial(s.catalogId)
+    ? srdItem(s.catalogId)
+    : undefined;
+
 /** Consumo usa o ID do alimento físico: não cadastra outra mercadoria. */
 export function catalogoDeServicos(): Servico[] {
  return [
@@ -33,7 +40,7 @@ export const MODELOS_COMERCIAIS: readonly Modelo[] = [
  {id:'magicos',nome:'Loja de artigos mágicos',itens:['potion-of-healing'],servicos:[]},
  {id:'estabulo',nome:'Estábulo',itens:['mule','pony','horse-riding','bit-and-bridle','saddle-riding','saddlebags','animal-feed-1-day'],servicos:[]},
 ];
-export function prepararModelo(id:string, mercadorias:boolean, servicos:boolean, ilimitado:boolean) {
+export function prepararModelo(id:string, mercadorias:boolean, servicos:boolean, ilimitado:boolean, unificarConsumo=false) {
  const m=MODELOS_COMERCIAIS.find(m=>m.id===id);if(!m)throw Error('Modelo indisponível.');
  const items:ItemDeNpc[]=[], prices:Record<string,Preco>={}, unlimited:string[]=[];
  if(mercadorias)for(const id of m.itens){const def=srdItem(id);if(!def)throw Error(`Registro do modelo indisponível: ${id}`);
@@ -42,7 +49,7 @@ export function prepararModelo(id:string, mercadorias:boolean, servicos:boolean,
   if(ilimitado&&def.raridade==='mundano')unlimited.push(i.id);
  }
  const catalogo=catalogoDeServicos();
- return {items,prices,unlimited,services:servicos?m.servicos.map(id=>{const s=catalogo.find(s=>s.id===id);if(!s)throw Error(`Serviço indisponível: ${id}`);return {...s,price:{...s.price},catalogId:id,id:crypto.randomUUID()};}):[]};
+ return {items,prices,unlimited,services:servicos?m.servicos.filter(id=>!(unificarConsumo&&mercadorias&&m.itens.includes(id)&&ehAlimentoComercial(id))).map(id=>{const s=catalogo.find(s=>s.id===id);if(!s)throw Error(`Serviço indisponível: ${id}`);return {...s,price:{...s.price},catalogId:id,id:crypto.randomUUID()};}):[]};
 }
 /** Importação explícita e aditiva: nunca troca preços, identidades ou estado dos exemplares existentes. */
 export function mesclarModelo(d:Deposito,modelo:ReturnType<typeof prepararModelo>){
