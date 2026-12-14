@@ -20,6 +20,8 @@ import { useExemplares } from "../compendio/exemplares";
 import { useIdentidades } from "../compendio/consulta";
 import { ImagemDoDocumento, LeitorDocumento, useDocumentoDoExemplar } from "../documentos/Leitor";
 import type { Documento } from "../compendio/conhecimento";
+import { itemDaCampanha } from "../catalogue/campanha";
+import { personalizacaoDaVariacao } from "../itens/personalizacao";
 import { srdItem } from "../catalogue/srd-2014-items";
 import { nomeIdentificado } from "../itens/identificacao";
 import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
@@ -204,6 +206,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
   const campanhaAtiva = useCampaigns().active?.campaign.id;
   const { api, cid, executar, erro, rev } = armz ?? { api: undefined, cid: campanhaAtiva, executar: async (f: () => Promise<unknown>) => { await f(); return true; }, erro: "", rev: 0 } as unknown as Armazenamentos, itens = useConhecimento().items, nomeDe = useNomeDoItem(), comGaleria = useGaleriaDeItens(), { ativas } = useMoedasDaCampanha(cid);
   const [confirmacao, pedirConfirmacao] = useConfirmar();
+  const [variando, setVariando] = useState<ItemDeNpc>(), [variacao, setVariacao] = useState('');
   const [precificando, setPrecificando] = useState<ItemDeNpc>(), [loteAberto, setLoteAberto] = useState(false), [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>();
   const [movendo, setMovendo] = useState<{ modo: "venda" | "transferencia"; itens: string[] } | { modo: "compra" | "receber" }>(), [editando, setEditando] = useState(false), [moedasDoNpc, setMoedasDoNpc] = useState<InventarioDeNpc["coins"]>();
   const [vista, setVista] = useState<VistaInv>("lista"), [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<FiltroInv>("todos");
@@ -260,12 +263,13 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
         {!preparado && <button type="button" className="btn-primary" onClick={() => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [...sel.marcados] })}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Vender" : "Transferir"}</button>}
         <button type="button" className="btn-secondary" onClick={() => setLoteAberto(true)}><Tag size={14} aria-hidden="true"/> {comercio ? "Preços e quantidades" : "Quantidades"}</button>
       </>}/>
-      <ul className={"ficha-itens " + vista}>{ordenarItens(filtrarItens(d.items, { texto: busca, filtro, nome: i => docDe(i)?.title ?? nomeDe(i), documento: i => docDe(i) }), ordem, { nome: i => docDe(i)?.title ?? nomeDe(i) }).map(i => <CartaoDoExemplar key={i.id} item={i} acaoRapida={comercio&&!preparado?<button type="button" className="btn-primary" onClick={()=>setMovendo({modo:'venda',itens:[i.id]})}>Vender</button>:undefined} ilimitado={d.unlimited?.includes(i.id)} nome={docDe(i)?.title ?? nomeDe(i)} quantidade={docDe(i) || i.objectId ? undefined : { max: 9999, onAjustar: q => void gravar(d.items.map(x => (x.id === i.id ? { ...x, quantity: Math.max(1, Math.min(9999, x.quantity + q)) } : x)), d.prices), onZerar: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) }} documento={docDe(i)?.type} imagem={docDe(i) ? <ImagemDoDocumento doc={docDe(i)!} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
+      <ul className={"ficha-itens " + vista}>{ordenarItens(filtrarItens(d.items, { texto: busca, filtro, nome: i => docDe(i)?.title ?? nomeDe(i), documento: i => docDe(i) }), ordem, { nome: i => docDe(i)?.title ?? nomeDe(i) }).map(i => <CartaoDoExemplar comercial={comercio} key={i.id} item={i} acaoRapida={comercio&&!preparado?<button type="button" className="btn-primary" onClick={()=>setMovendo({modo:'venda',itens:[i.id]})}>Vender</button>:undefined} ilimitado={d.unlimited?.includes(i.id)} nome={docDe(i)?.title ?? nomeDe(i)} quantidade={docDe(i) || i.objectId ? undefined : { max: 9999, onAjustar: q => void gravar(d.items.map(x => (x.id === i.id ? { ...x, quantity: Math.max(1, Math.min(9999, x.quantity + q)) } : x)), d.prices), onZerar: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) }} documento={docDe(i)?.type} imagem={docDe(i) ? <ImagemDoDocumento doc={docDe(i)!} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
         onAbrir={() => (preparado || docDe(i) ? setConsultando(i) : setPrecificando(i))} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : preparado?.extra?.(i.id)}
         acoes={[
           ...(preparado ? [{ rotulo: "Consultar", icone: Eye, acao: () => setConsultando(i) }, ...(preparado.distribuir ? [{ rotulo: "Distribuir tesouro", icone: Share2, acao: () => preparado.distribuir!() }] : [])]
             : [{ rotulo: comercio ? "Vender" : "Transferir", icone: ArrowLeftRight, acao: () => setMovendo({ modo: comercio ? "venda" : "transferencia", itens: [i.id] }) }]),
           ...(comercio&&armz?.servicos&&(d.unlimited?.includes(i.id)||(srdItem(i.itemId)?.raridade==='mundano'&&!i.objectId&&!i.proprio&&!i.raridade&&!i.efeitos&&!i.gasto&&!i.sintonia))?[{rotulo:d.unlimited?.includes(i.id)?'Usar estoque limitado':'Usar estoque ilimitado',icone:Package,acao:()=>void executar(()=>api!.servicosComerciais!.salvar(cid!,d,d.services??[],d.unlimited?.includes(i.id)?d.unlimited.filter(id=>id!==i.id):[...(d.unlimited??[]),i.id]))}]:[]),
+          ...(comercio && !docDe(i) && !i.objectId && itemDaCampanha(i.itemId)?.variacoes?.length ? [{rotulo:"Alterar variação",icone:Pencil,acao:()=>{setVariando(i);setVariacao(itemDaCampanha(i.itemId)?.variacoes?.find(v=>v.nome===i.customName)?.id??'');}}] : []),
           { rotulo: comercio ? "Preço e quantidade" : "Quantidade", icone: Tag, acao: () => setPrecificando(i) },
           ...(comGaleria && !docDe(i) ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
           { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) },
@@ -275,6 +279,14 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${d.name}`} nomeDoCampo={`Adicionar item a ${d.name}`} onAdicionar={adicionar} onFechar={() => setAdicionando(false)}/>}
     {imagens && d.items.find(x => x.id === imagens) && <JanelaDeImagensDoItem itemId={itemDaGaleria(d.items.find(x => x.id === imagens)!)} nome={nomeDe(d.items.find(x => x.id === imagens)!)} escolhida={d.items.find(x => x.id === imagens)!.imageId}
       onEscolher={id => void gravar(d.items.map(x => (x.id === imagens ? { ...x, imageId: id } : x)), d.prices)} onFechar={() => setImagens(undefined)}/>}
+    {variando && <Modal titulo="Alterar variação" onFechar={()=>setVariando(undefined)} acoes={<button type="button" className="btn-primary" onClick={async()=>{
+      const v=itemDaCampanha(variando.itemId)?.variacoes?.find(x=>x.id===variacao);
+      const p=v?personalizacaoDaVariacao(v,srdItem(variando.itemId)?.nome??''):{customName:undefined,description:undefined,imageId:undefined};
+      if(await gravar(d.items.map(x=>x.id===variando.id?{...x,...p}:x),d.prices))setVariando(undefined);
+    }}>Salvar</button>}>
+      <p className="muted">O preço e a quantidade permanecem iguais. Itens já entregues não mudam.</p>
+      <label>Variação<select value={variacao} onChange={e=>setVariacao(e.target.value)}><option value="">Original</option>{itemDaCampanha(variando.itemId)?.variacoes?.map(v=><option key={v.id} value={v.id}>{v.nome}</option>)}</select></label>
+    </Modal>}
     {precificando && <JanelaDePreco item={precificando} nome={nomeDe(precificando)} atual={d.prices[precificando.id]} semPreco={!comercio} onFechar={() => setPrecificando(undefined)}
       onSalvar={async (quantity, preco) => {
         const prices = { ...d.prices };
