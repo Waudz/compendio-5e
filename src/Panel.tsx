@@ -1,11 +1,10 @@
 import {ArmazenamentoPagina,RecipientePreparadoPagina} from './npc/ArmazenamentoPagina';
 import {ComercioPorOfertaPagina} from './npc/ComerciosPorOferta';
-import { useContext } from "react";
+import { createContext, useContext } from "react";
 import { SoOConteudo } from "./ui/pedidoDeRegistro";
 import { RegistroNoExplorador } from "./compendio/RegistroNoExplorador";
 import { CriaturaPagina } from "./CriaturaPagina";
 import { FalhaDePagina } from "./FalhaDePagina";
-import {ListaCampanha} from "./compendio/ListaCampanha";
 import { RegistroCompendioPagina, IdentidadePagina, RegraPagina } from "./compendio/Paginas";
 import { CategoriaCompendio, MonstroPagina, NpcFichaPagina, PaginaRegras, PaginaPesquisa } from "./Compendio";
 import {Eye,  BookOpen } from "lucide-react";
@@ -38,7 +37,6 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
   // A prévia representa um jogador genérico, sem ficha própria nem notas pessoais.
   if (ativa && !['registro','identidade','categoria','regra','item','magia','monstro','campanha','documento'].includes(kind) && !(kind === 'secao' && ['compendio','personagens','campanhas','configuracoes','regras','pesquisa','diario'].includes(id)))
     return <div className="content"><h1>Visão de jogador</h1><p>Esta área é pessoal ou administrativa. Volte ao modo mestre para acessá-la.</p></div>;
-  if (ativa && kind === 'secao' && id === 'personagens') return <ListaCampanha category="personagens" onBack={()=>{}} onOpenContent={onOpenContent}/>;
   if(kind==='recipiente')return id.includes('__')?<RecipientePreparadoPagina id={id}/>:<ArmazenamentoPagina id={id}/>;
   if(kind==='comercio')return <ComercioPorOfertaPagina id={id}/>;
   if (kind === "categoria") return <CategoriaCompendio id={id} onOpenContent={onOpenContent}/>;
@@ -79,9 +77,10 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
   </div>;
 }
 
+const IndicadorJaMostrado = createContext(false);
 export function Panel(props: Parameters<typeof ConteudoPanel>[0]) {
-  const {ativa,alternar}=useModoJogador();
-  return <>{ativa && <p className="previa-global-indicador" role="status"><Eye size={14} aria-hidden="true"/> <span>Visão de jogador · somente leitura</span> <button type="button" className="btn-secondary" onClick={alternar}>Voltar ao modo mestre</button></p>}<FalhaDePagina key={props.kind + ":" + (props.entity ?? "")}><ConteudoPanel {...props}/></FalhaDePagina></>;
+  const {ativa,alternar}=useModoJogador(), jaMostrado = useContext(IndicadorJaMostrado);
+  return <IndicadorJaMostrado.Provider value={true}>{ativa && !jaMostrado && <p className="previa-global-indicador" role="status"><Eye size={14} aria-hidden="true"/> <span>Visão de jogador · somente leitura</span> <button type="button" className="btn-secondary" onClick={alternar}>Voltar ao modo mestre</button></p>}<FalhaDePagina key={props.kind + ":" + (props.entity ?? "")}><ConteudoPanel {...props}/></FalhaDePagina></IndicadorJaMostrado.Provider>;
 }
 
 function NovaAba({onOpen}:{onOpen:(s:TabSpec)=>void}) {

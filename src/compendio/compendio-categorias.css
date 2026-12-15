@@ -544,8 +544,8 @@
 .cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-linha.cd-linha-quebra { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; }
 
 /* Página do local: banner panorâmico no topo (21:9, até 220 px de altura), com a mesma largura do conteúdo */
-.local-banner { margin:0 0 12px; border-radius:10px; overflow:hidden; line-height:0; }
-.local-banner .retrato-q { width:100% !important; height:auto !important; aspect-ratio:21/9; max-height:220px; border-radius:10px; }
+.local-banner { margin:0 0 12px; border-radius:12px; overflow:hidden; line-height:0; }
+.local-banner .retrato-q { width:100% !important; height:auto !important; aspect-ratio:21/6; min-height:110px; border-radius:12px; }
 .local-banner .retrato-q img { width:100%; height:100%; object-fit:cover; }
 .local-ficha .ficha-retrato-caixa:empty { display:none; }
 .local-banner .retrato-ampliar{display:block;width:100%;padding:0;border:0;background:none}

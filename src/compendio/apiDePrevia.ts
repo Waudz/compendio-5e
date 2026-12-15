@@ -1,6 +1,6 @@
 /** Adaptador somente de leitura. O servidor decide nomes, campos, imagens e vínculos.
  * Não simula um usuário nem modifica JWT, papéis persistidos ou RLS. */
-import type { CodexApi, Conhecimento } from './conhecimento';
+import type { CodexApi, CodexLink, Conhecimento } from './conhecimento';
 export function apiDePrevia(api: CodexApi): CodexApi {
  const negar = async (): Promise<never> => { throw Error('A prévia do jogador é somente leitura. Volte à visão de mestre para editar.'); };
  return {
@@ -16,7 +16,7 @@ export function apiDePrevia(api: CodexApi): CodexApi {
      }
      return publicas;
    },
-   links: async (cid,id) => (await api.preview(cid,id)).links,
+   links: async (cid,id) => (await api.preview(cid,id).catch((e: unknown) => { if ((e as { code?: string })?.code === '42501' || /sem_permissao/.test(String((e as Error)?.message ?? e))) return { links: [] as CodexLink[] }; throw e; })).links,
    preview: (cid,id) => api.preview(cid,id),
    image: path => api.image(path),
    // Notificações/posses/definições do mestre não equivalem às de um jogador.
