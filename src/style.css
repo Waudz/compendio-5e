@@ -1755,3 +1755,5 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 
 /* Textos do Início no tamanho do resto da página (antes herdavam 16px). */
 .home-desc,.home-diario-entry p{font-size:14px}
+/* Botão de arquivo (<label class="btn-secondary">): mesmo texto e alinhamento dos outros botões, mesmo dentro de formulários com rótulos pequenos. */
+:is(.auth,.home-form,.modal-corpo,.cartao-editor) label.btn-secondary,label.btn-secondary{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--text)}
