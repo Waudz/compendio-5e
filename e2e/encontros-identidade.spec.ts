@@ -85,9 +85,8 @@ test('iniciativa permanece utilizável com o painel dividido e abre ficha comple
   await page.getByRole('menuitem',{name:'Abrir em nova coluna à direita',exact:true}).click();
   // A consulta usa nova aba no mesmo grupo por ação contextual explícita.
   await page.getByRole('button', { name: 'Consultar Goblin', exact: true }).click({button:'right'});
-  await page.getByRole('menuitem',{name:'Abrir em outro grupo',exact:true}).click();
-  await expect(page.getByRole('heading', { name: 'Goblin', exact: true })).toBeVisible();
-  await expect(page.getByRole('tabpanel')).toHaveCount(2);
+  await page.getByRole('menuitem',{name:'Abrir no painel lateral',exact:true}).click();
+  await expect(page.getByRole('complementary',{name:'Painel de consulta'}).getByRole('heading', { name: 'Goblin', exact: true })).toBeVisible();
   await expectFaixaGeometry(page); await expectTurnControls(page);
   const quantidade = page.getByLabel('Quantidade de dano ou cura de Goblin', { exact: true });
   await quantidade.fill('2'); await page.getByRole('button', { name: 'Causar dano a Goblin', exact: true }).click();

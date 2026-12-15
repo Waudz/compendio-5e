@@ -7,6 +7,7 @@ import { useVitais } from "./vitais/loja";
 import { useMaximos } from "./vitais/combate";
 import { avisarConhecimento } from "./compendio/conhecimento";
 import {useJogadoresCampanha} from "./jogadoresCampanha";
+import {useAbrirConsulta} from "./compendio/ConsultaCarta";
 import {identidadeSpec} from "./compendio/navegacao";
 import { RotuloVital } from "./npc/ControleVital";
 import { origemPublica, rotuloClasse, rotuloRaca } from './criador/rotulos';
@@ -124,7 +125,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const api = useRegistros(), fichas = useFichas(), { active } = useCampaigns(), { user } = useAuth(), v = useVersaoRegistros(), codex = useCodexApi();
   const [dados, setDados] = useState<ListaPersonagens | null>(null), [erro, setErro] = useState<string | null>(null), [tentativa, setTentativa] = useState(0);
   const [aviso, setAviso] = useState<{ ok: boolean; t: string } | null>(null), [descartando, setDescartando] = useState<string | null>(null), [enviando, setEnviando] = useState<string | null>(null);
-  const consultar = onOpenContent, jogador = useJogadoresCampanha(), ciclo = useCiclo();
+  const consultar = useAbrirConsulta(onOpenContent), jogador = useJogadoresCampanha(), ciclo = useCiclo();
   const [situacao, setSituacao] = useState<Situacao>("todos"), [criandoNpc, setCriandoNpc] = useState(false);
   const [comFicha, setComFicha] = useState<"todos" | "com" | "sem">("todos"), [tipo] = useState<"todos" | "personagens" | "npcs">("todos");
   const cid = active?.campaign.id, userId = user?.id ?? null, mestre = active?.role === "mestre";
