@@ -4,7 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import type { Conhecimento } from "../compendio/conhecimento";
 import { nomeDoRegistro } from "../rules/nome-exibicao";
 import type { TabSpec } from "../workspace";
-import { PainelDeArmazenamentos, useArmazenamentos } from "./Comercio";
+import { useArmazenamentos } from "./Comercio";
 import { ComercioUnificado } from "./ComerciosPorOferta";
 import { InventarioNpc } from "./InventarioNpc";
 import { tipoDeFicha } from "./estado";
@@ -26,7 +26,6 @@ export function PaginaNpc({ entry, cabecalho, identidade, ficha, onOpenContent, 
   const [escolhida, setAba] = useState<Aba | null>(null), nome = nomeDoRegistro(entry), armz = useArmazenamentos({ noteId: entry.id });
   const aba = escolhida ?? "identidade";
   const armazenamentos = armz.suportado === true ? <>
-    <PainelDeArmazenamentos armz={armz} finalidade="deposito"/>
     <ComercioUnificado registro={entry.id} nome={nome}/>
   </> : null;
   if (ficha) {

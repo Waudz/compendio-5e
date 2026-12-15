@@ -28,15 +28,10 @@
 .caixa-preco .mov-passo input[type=number] { width: 4.4em; }
 .caixa-subtotal { margin-left: auto; font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .caixa-acoes { grid-area: acoes; display: flex; gap: 2px; justify-self: end; }
-.caixa-icone { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 6px; color: var(--text-2); cursor: pointer; }
-.caixa-icone:hover:not(:disabled) { background: var(--hover); color: var(--text); }
-.caixa-icone:disabled { opacity: .4; cursor: default; }
-.caixa-icone.ativo { color: var(--accent-text, var(--accent)); background: var(--accent-faint, transparent); }
+.caixa-acoes .mov-x[aria-pressed="true"] { color: var(--accent-text, var(--accent)); background: var(--accent-soft); }
+.caixa-acoes .mov-x:disabled { opacity: .4; cursor: default; }
 
 .caixa-resumo { display: flex; flex-direction: column; gap: 10px; min-width: 0; border-top: 1px solid var(--line); padding-top: 12px; }
-.caixa-modalidade { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 3px; }
-.caixa-modalidade button { border: 0; background: transparent; padding: 6px 8px; border-radius: 6px; font-weight: 600; color: var(--text-2); }
-.caixa-modalidade button.ativo { background: var(--accent); color: var(--on-accent, #fff); }
 .caixa-ajuda { margin: 0; font-size: 12.5px; }
 .caixa-totais { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: 14px; align-items: center; }
 .caixa-totais dt { color: var(--text-2); } .caixa-totais dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
@@ -67,7 +62,7 @@
   .caixa-linha .caixa-para > small { display: none; }
   .caixa-para select { width: 100%; max-width: none; }
   .caixa-detalhes { padding-left: 44px; }
-  .caixa-linhas { max-height: min(52vh, 520px); overflow-y: auto; overflow-x: hidden; }
+  .caixa-linhas { max-height: min(52vh, 520px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 }
 @media (min-width: 1000px) {
   .caixa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 28%); gap: 18px; align-items: start; }
