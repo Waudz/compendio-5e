@@ -27,7 +27,9 @@ async function abrirRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:s
 /** Abre a aba Inventário da página do registro (local ou NPC). */
 async function abrirInventario(page:Page,nome:string){
  const abas=page.getByRole('tablist',{name:'Seções de '+nome,exact:true});
- if(await abas.count())await abas.getByRole('tab',{name:'Inventário',exact:true}).click();
+ const secao=page.getByRole('button',{name:'Expandir Inventário e comércio'});
+ if(await secao.count())await secao.click();
+ else if(await abas.count())await abas.getByRole('tab',{name:'Inventário',exact:true}).click();
  else await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Inventário',exact:true}).click();
 }
 /** Um comércio ou recipiente da lista de estoques (seção recolhível pelo nome). */
@@ -256,8 +258,7 @@ test('índice de locais abre níveis e pesquisa descendentes recolhidos',async({
  await arvore.getByRole('button',{name:'Julkoun',exact:true}).click();
  const caminho=page.getByRole('navigation',{name:'Caminho dos locais'});
  await expect(caminho.getByRole('button',{name:'Faerûn',exact:true})).toBeVisible();
- await expect(page.getByRole('tab',{name:'Sobre',exact:true})).toHaveAttribute('aria-selected','true');   // a aba inicial
- await page.getByRole('tablist',{name:'Seções de Julkoun'}).getByRole('tab',{name:'Locais',exact:true}).click();
- await expect(page.getByRole('list',{name:'Locais',exact:true}).getByText('Cabana de Goro',{exact:true})).toBeVisible();
+ await expect(page.getByRole('tablist',{name:'Seções de Julkoun'})).toHaveCount(0);   // página única, sem abas
+ await expect(page.getByRole('region',{name:'Locais subordinados'}).getByText('Cabana de Goro',{exact:true})).toBeVisible();
  await page.screenshot({path:info.outputPath('local-com-hierarquia.png')});
 });

@@ -150,3 +150,7 @@
 .conhecimento-avancado[open] > summary { margin-bottom: 8px; }
 .conhecimento-mostra { margin: 6px 0 0; font-size: 13px; }
 .cd-lista-npcs{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
+
+/* Página do local: NPCs, locais subordinados e relacionados em grade compacta (1 coluna no celular). */
+.cd-relations .cd-relation-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 4px 8px; margin: 6px 0 0; }
+.cd-relations .cd-relation-list .cd-relation { padding: 6px 8px; }
