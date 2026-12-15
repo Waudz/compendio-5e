@@ -29,7 +29,11 @@ export type CicloApi = {
   companheiro?: (campaignId: string, id: string, valor: boolean) => Promise<Res<true>>;
   /** Mostra ou oculta aos jogadores um personagem que virou NPC (0079). */
   visivel?: (campaignId: string, id: string, valor: boolean) => Promise<Res<true>>;
+  /** Conhecimento (nível e informações liberadas) do personagem que virou NPC (0085), só o mestre. */
+  lerConhecimento?: (campaignId: string, id: string) => Promise<Res<ConhecimentoDoCiclo>>;
+  gravarConhecimento?: (campaignId: string, id: string, d: ConhecimentoDoCiclo) => Promise<Res<true>>;
 };
+export type ConhecimentoDoCiclo = { nivel: string | null; liberado: string[]; visivel: boolean };
 
 export const ERRO_SEM_CICLO = "O banco ainda não foi atualizado para esta ação. Nada foi alterado.";
 export function mensagemDoCiclo(bruta: string): string {
@@ -62,6 +66,8 @@ export function criarCicloApi(client: SupabaseClient): CicloApi {
     agir: p => rpc("character_lifecycle", { p_campaign: p.campaignId, p_ids: p.ids, p_action: p.acao, p_operation: p.operacao, p_revisions: p.revisoes ?? {}, p_target: p.destino ?? null, p_confirm: p.confirmacao ?? null }, () => true as const),
     companheiro: (campaignId, id, valor) => rpc("character_companion_set", { p_campaign: campaignId, p_id: id, p_value: valor }, () => true as const),
     visivel: (campaignId, id, valor) => rpc("character_visible_set", { p_campaign: campaignId, p_id: id, p_value: valor }, () => true as const),
+    lerConhecimento: (campaignId, id) => rpc("character_knowledge_get", { p_campaign: campaignId, p_id: id }, d => d as ConhecimentoDoCiclo),
+    gravarConhecimento: (campaignId, id, d) => rpc("character_knowledge_set", { p_campaign: campaignId, p_id: id, p_nivel: d.nivel, p_liberado: d.liberado, p_visivel: d.visivel }, () => true as const),
     ofertas: campaignId => rpc("character_offers", { p_campaign: campaignId }, d => (d ?? []) as OfertaPersonagem[]),
     responder: (oferta, aceitar) => rpc("character_offer_answer", { p_offer: oferta, p_accept: aceitar }, () => true as const),
     avisos: async campaignId => {

@@ -6,11 +6,12 @@ import { useAuth } from "./AuthContext";
 import { useCampaigns } from "./CampaignsContext";
 import { useFichas, useRegistros } from "./RegistrosContext";
 import { avisarRegistros, useVersaoRegistros } from "./registrosStore";
-import { avisarConhecimento } from "./compendio/conhecimento";
+import { avisarConhecimento, type Conhecimento } from "./compendio/conhecimento";
+import { GerenciarConhecimento } from "./compendio/GerenciarConhecimento";
 import { limparRecuperacao } from "./criador/recuperacao";
 import { listarPersonagens, type PersonagemCampanha } from "./personagensCampanha";
 import { useJogadoresCampanha } from "./jogadoresCampanha";
-import { CONFIRMACAO_DE_EXCLUSAO, type AcaoCiclo, type AvisoPersonagem, type OfertaPersonagem, type Situacao } from "./cicloPersonagem";
+import { CONFIRMACAO_DE_EXCLUSAO, type ConhecimentoDoCiclo, type AcaoCiclo, type AvisoPersonagem, type OfertaPersonagem, type Situacao } from "./cicloPersonagem";
 import type { Member } from "./campaigns";
 import type { Kind } from "./workspace";
 import { Modal } from "./ui/Modal";
@@ -41,10 +42,13 @@ type Ciclo = {
   marcarCompanheiro: (id: string, valor: boolean) => Promise<boolean>;
   /** Personagem que virou NPC e foi mostrado aos jogadores. */ visivelDe: (id: string) => boolean;
   marcarVisivel: (id: string, valor: boolean) => Promise<boolean>;
+  /** 0085: nível e informações liberadas do personagem que virou NPC (só o mestre); `null` = banco sem a 0085. */
+  lerConhecimento: (id: string) => Promise<ConhecimentoDoCiclo | null>;
+  gravarConhecimento: (id: string, d: ConhecimentoDoCiclo) => Promise<boolean>;
   excluirVarios: (ids: string[]) => void;
   abrirOferta: (o: OfertaPersonagem) => void;
 };
-const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, conhecimento() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, excluirVarios() {}, abrirOferta() {} });
+const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, conhecimento() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, lerConhecimento: async () => null, gravarConhecimento: async () => false, excluirVarios() {}, abrirOferta() {} });
 export const useCiclo = () => useContext(Ctx);
 
 export function CicloProvider({ children }: { children: ReactNode }) {
@@ -112,6 +116,17 @@ export function CicloProvider({ children }: { children: ReactNode }) {
     marcarVisivel: async (id, v) => {
       if (!api?.visivel || !cid) return false;
       const r = await api.visivel(cid, id, v);
+      if (r.ok) { setVolta(x => x + 1); avisarRegistros(); avisarConhecimento(); }
+      return r.ok;
+    },
+    lerConhecimento: async id => {
+      if (!api?.lerConhecimento || !cid) return null;
+      const r = await api.lerConhecimento(cid, id);
+      return r.ok ? r.data : null;
+    },
+    gravarConhecimento: async (id, d) => {
+      if (!api?.gravarConhecimento || !cid) return false;
+      const r = await api.gravarConhecimento(cid, id, d);
       if (r.ok) { setVolta(x => x + 1); avisarRegistros(); avisarConhecimento(); }
       return r.ok;
     },
@@ -292,6 +307,20 @@ function Oferta({ oferta, onFechar, onFeito }: { oferta: OfertaPersonagem; onFec
 
 /** "Gerenciar conhecimento" do personagem que virou NPC: ele não tem níveis, só aparece ou não aos jogadores. Os dados continuam como estão. */
 function ConhecimentoDoCiclo({ id, onFechar }: { id: string; onFechar: () => void }) {
+  const ciclo = useCiclo(), { lista } = usePersonagensAtuais(), p = lista?.find(x => x.id === id);
+  // 0085: a janela completa dos NPCs (níveis, "O jogador vê", Avançado). Sem a 0085 no banco, cai na janela simples de antes.
+  const [dados, setDados] = useState<ConhecimentoDoCiclo | null | undefined>(undefined), [gravando, setGravando] = useState(false), [erroCompleto, setErroCompleto] = useState("");
+  useEffect(() => { let vivo = true; void ciclo.lerConhecimento(id).then(d => { if (vivo) setDados(d); }); return () => { vivo = false; }; }, [id]);
+  if (dados === undefined) return null;
+  if (dados) {
+    const entry = { id, category: "npc", systemId: "dnd5e-2014", title: p?.nome ?? "Personagem", version: 0, visible: dados.visivel, revealed: dados.liberado, knowledgeLevel: dados.nivel ?? undefined,
+      fields: { race: p?.raca ?? "" }, registered: true } as unknown as Conhecimento;
+    return <GerenciarConhecimento entry={entry} links={[]} origem={`ciclo:${id}`} busy={gravando} erro={erroCompleto} onCancelar={onFechar}
+      onSalvar={r => { setGravando(true); setErroCompleto(""); void ciclo.gravarConhecimento(id, { nivel: r.level ?? null, liberado: r.revealed, visivel: r.visible }).then(ok => { setGravando(false); if (ok) onFechar(); else setErroCompleto("Não foi possível salvar. Tente de novo."); }); }}/>;
+  }
+  return <ConhecimentoSimplesDoCiclo id={id} onFechar={onFechar}/>;
+}
+function ConhecimentoSimplesDoCiclo({ id, onFechar }: { id: string; onFechar: () => void }) {
   const ciclo = useCiclo(), { lista } = usePersonagensAtuais(), p = lista?.find(x => x.id === id);
   const atual = ciclo.visivelDe(id), [valor, setValor] = useState<boolean | null>(null), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
   const escolha = valor ?? atual;
