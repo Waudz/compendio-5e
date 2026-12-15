@@ -190,10 +190,10 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   // Personagens do local/organização: vínculo principal dos NPCs + habitantes/naturais/relacionados que são personagens, sem repetir ninguém
   const pessoas: { id: string; title: string; category: string; spec: TabSpec; detalhe: string; selos: ('comerciante' | 'companheiro')[]; oculto: boolean }[] = [];
   if (['location', 'organization'].includes(entry.category)) {
-    for (const n of npcsDoVinculo) pessoas.push({ id: n.id, title: n.title, category: n.category, spec: registroSpec(n.id, n.title), detalhe: n.fields?.occupation?.trim() ?? '', selos: comerciantes.has(n.id) ? ['comerciante'] : [], oculto: !n.visible });
+    for (const n of npcsDoVinculo) pessoas.push({ id: n.id, title: n.title, category: n.category, spec: registroSpec(n.id, n.title), detalhe: [n.fields?.occupation?.trim(), n.fields?.race?.trim()].filter(Boolean).join(' · '), selos: comerciantes.has(n.id) ? ['comerciante'] : [], oculto: !n.visible });
     for (const l of outros0.filter(x => ehPessoa(x.category))) if (!pessoas.some(p => p.id === l.targetId)) {
       const i = items.find(x => x.id === l.targetId);
-      pessoas.push({ id: l.targetId, title: l.title, category: l.category, spec: l.category === 'character' ? identidadeSpec(l.targetId, l.title) : registroSpec(l.targetId, l.title), detalhe: i?.fields?.occupation?.trim() ?? '', selos: comerciantes.has(l.targetId) ? ['comerciante'] : [], oculto: l.revealed === false });
+      pessoas.push({ id: l.targetId, title: l.title, category: l.category, spec: l.category === 'character' ? identidadeSpec(l.targetId, l.title) : registroSpec(l.targetId, l.title), detalhe: [i?.fields?.occupation?.trim(), i?.fields?.race?.trim()].filter(Boolean).join(' · '), selos: comerciantes.has(l.targetId) ? ['comerciante'] : [], oculto: l.revealed === false });
     }
     // ficha de personagem em estado NPC (ex.: Sofia): é membro do vínculo mas não tem registro no Compêndio, então vem das linhas da campanha
     for (const id of new Set(vinculosDeNpc.filter(g => g.record === entry.id).flatMap(g => g.members))) {
@@ -261,7 +261,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
       {pessoas.length > 0 && <section className="cd-relations" aria-label="Personagens">
         <h2>Personagens ({pessoas.length})</h2>
         {/* a mesma linha da lista de Personagens: avatar redondo, nome, Função, selos e oculto apagado */}
-        <CartoesCategoria padraoPersonagem enxuto view="lista" listLabel="Personagens" onOpen={onOpenContent} rows={pessoas.map(n => ({ ...(rows.find(r => r.id === n.id) ?? { id: n.id, body: '', category: n.category }), title: n.title, subtitle: n.detalhe, spec: n.spec, ficha: undefined, selos: n.selos, estado: undefined, rodape: undefined, alcunha: undefined, seloManual: { visivel: !(privado && n.oculto), texto: 'Oculto dos jogadores' } }))}/>
+        <CartoesCategoria padraoPersonagem enxuto view="lista" listLabel="Personagens" onOpen={onOpenContent} rows={pessoas.map(n => ({ ...(rows.find(r => r.id === n.id) ?? { id: n.id, body: '', category: n.category }), title: rows.find(r => r.id === n.id)?.title ?? n.title, subtitle: n.detalhe, spec: n.spec, ficha: undefined, selos: n.selos, estado: undefined, rodape: undefined, alcunha: rows.find(r => r.id === n.id)?.alcunha, seloManual: { visivel: !(privado && n.oculto), texto: 'Oculto dos jogadores' } }))}/>
 
       </section>}
       {subordinados.length > 0 && <section className="cd-relations" aria-label="Locais">

@@ -179,7 +179,8 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
   const cap = capacidadesDoLocal(local.entry?.fields?.type);
   // Sobre | Inventário: a aba do inventário só existe para o mestre, em locais com inventário ou comércio, e abre direto
   const temInventario = mestre && (cap.inventario || cap.comercio), abaAtual = temInventario && aba === "inventario" ? "inventario" : "sobre";
-  return <div className="content cd-page local-conteudo">
+  const hero = !!local.entry?.imagePath;
+  return <div className={"content cd-page local-conteudo" + (hero ? " com-hero" : "")}>
     <nav aria-label="Caminho dos locais" className="cd-niveis-caminho">
       <button type="button" className="btn-link" onClick={() => onSelecionar("")}>Locais</button>
       {caminho.map((l, i) => <span key={l.id}><ChevronRight size={13} aria-hidden="true"/>
@@ -187,13 +188,15 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
     </nav>
     {/* a mesma identidade das fichas de personagem, NPC, criatura e recipiente */}
     {/* foto panorâmica em banner largo (21:9, altura limitada); sem imagem não há banner, só o título */}
-    {local.entry?.imagePath && <div className="local-banner"><ImagemRegistro entry={local.entry} tamanho={400} ampliar/></div>}
+    <div className={hero ? "local-hero" : undefined}>
+    {hero && local.entry && <BannerDoLocal entry={local.entry}/>}
     <div className="ficha ficha-jogo local-ficha"><section className="ficha-cabecalho" aria-label="Resumo do local">
       <CabecalhoFicha nome={local.title} linhas={local.entry?.fields?.type ? <p className="ficha-linha-origem">{local.entry.fields.type}</p> : null}
         retrato={null}
         acoes={<>{mestre && local.entry && <><BotaoDeVisibilidade entry={local.entry}/><button type="button" className="ficha-botao" onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button></>}
           <MenuDeAcoes rotulo="Mais ações do local" acoes={[...(mestre ? [{ rotulo: "Criar local dentro deste", icone: Plus, acao: () => setCriandoFilho(true) }, { rotulo: "Vincular local existente", icone: MapPin, acao: () => setVinculando(true) }] : []), ...acoesDeFixar(local.entry)]}/></>}/>
     </section></div>
+    </div>
     {temInventario && <nav className="ficha-subnav" aria-label={`Páginas de ${local.title}`}>
       {([["sobre", "Sobre"], ["inventario", "Inventário"]] as const).map(([id, rotulo]) => <button key={id} type="button" aria-current={abaAtual === id ? "true" : undefined} className={abaAtual === id ? "active" : ""} onClick={() => onAba(id)}>{rotulo}</button>)}
     </nav>}
@@ -207,5 +210,14 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
       <p className="muted">O local escolhido passa a ficar dentro de {local.title}.</p></Modal>}
     {!links && <p role="status" className="muted">Carregando vínculos…</p>}
     {janelas}
+  </div>;
+}
+
+/** Foto do local no topo: proporção da capa, nunca maior que 960 px nem que o tamanho real da imagem (sem ampliar e borrar). */
+function BannerDoLocal({ entry }: { entry: import("./conhecimento").Conhecimento }) {
+  const [real, setReal] = useState<number>();
+  return <div className="local-banner" style={real ? { maxWidth: real } : undefined}
+    onLoadCapture={e => { const w = (e.target as HTMLImageElement).naturalWidth; if (w) setReal(Math.max(w, 320)); }}>
+    <ImagemRegistro entry={entry} tamanho={960} ampliar/>
   </div>;
 }
