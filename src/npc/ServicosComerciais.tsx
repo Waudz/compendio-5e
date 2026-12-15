@@ -1,6 +1,6 @@
 import {useDenominacoesDaCampanha} from '../RegistrosContext';
 import {useState} from 'react';
-import {BedDouble,Utensils,Plus,Pencil,Trash2,HandCoins} from 'lucide-react';
+import {BedDouble,Utensils,Plus,Pencil,Trash2} from 'lucide-react';
 import { useEntregaComercial } from './EntregaComercial';
 import {catalogoDeServicos,MODELOS_COMERCIAIS,prepararModelo,type Servico} from './modelosComerciais';
 import {type Armazenamentos,type Deposito,textoDoPreco} from './Comercio';
@@ -11,7 +11,7 @@ import {CabecalhoCategoria,FerramentasCategoria} from '../compendio/ComponentesC
 import {SeletorDeImagem} from '../itens/CamposDeItem';
 import {type ChaveMoeda} from '../moedas/moedas';
 import {PRECO_MAXIMO} from '../itens/Movimentacao';
-import {useSelecaoDe,BarraDeSelecao} from '../ui/SelecaoMultipla';
+import {useSelecaoDe,BarraDeSelecao,type Selecao} from '../ui/SelecaoMultipla';
 import {Aviso} from '../Diario';
 
 const imagem=(s:Servico)=><RetratoQuadrado src={s.image} icone={s.category==='Hospedagem'?BedDouble:Utensils} tamanho={42}/>;
@@ -40,17 +40,17 @@ export function CatalogoServicos({onAdicionar}:{onAdicionar?:(s:Servico[])=>void
  </>;
 }
 
-export function ServicosDoComercio({armz,d,aoCobrar,busca=""}: {armz:Armazenamentos;d:Deposito;aoCobrar?: (s:Servico)=>void;busca?:string}){
+export function ServicosDoComercio({armz,d,aoCobrar,busca="",vista="lista",selecao}: {armz:Armazenamentos;d:Deposito;aoCobrar?: (s:Servico)=>void;busca?:string;vista?:'lista'|'grade';selecao?:Selecao}){
  const [adicionando,setAdicionando]=useState(false),[editando,setEditando]=useState<Servico|'novo'>(),[ocupado,setOcupado]=useState(false);
- const servicos=d.services??[];
+ const servicos=d.services??[],visiveis=servicos.filter(s=>s.name.toLocaleLowerCase('pt-BR').includes(busca.toLocaleLowerCase('pt-BR')));
  const salvar=async(novos:Servico[])=>{if(ocupado)return false;setOcupado(true);try{return await armz.executar(()=>armz.api!.servicosComerciais!.salvar(armz.cid!,d,novos,d.unlimited??[]));}finally{setOcupado(false);}};
  if(!armz.servicos)return <p role="status">Serviços disponíveis após a aplicação da atualização 0063 do banco.</p>;
- return <section aria-label="Serviços oferecidos"><div className="row"><h2>Serviços</h2><button type="button" className="btn-primary" disabled={ocupado} onClick={()=>setAdicionando(true)}><Plus size={14}/> Adicionar serviços</button><button type="button" className="btn-secondary" onClick={()=>setEditando('novo')}>Criar serviço</button></div>
-  <ul className="ficha-itens lista">{servicos.filter(s=>s.name.toLocaleLowerCase('pt-BR').includes(busca.toLocaleLowerCase('pt-BR'))).map(s=><LinhaDeInventario key={s.id} nome={s.name} imagem={imagem(s)} controles={<button type="button" className="btn-primary" disabled={ocupado||!aoCobrar} onClick={()=>aoCobrar?.(s)}><HandCoins size={14}/> Cobrar</button>} acoes={[{rotulo:'Editar serviço',icone:Pencil,acao:()=>setEditando(s)},{rotulo:'Remover serviço',icone:Trash2,acao:()=>void salvar(servicos.filter(x=>x.id!==s.id))}]}><p>{s.category} · {s.unit} · {textoDoPreco(s.price)}</p>{s.description&&<p>{s.description}</p>}</LinhaDeInventario>)}</ul>
-  {!servicos.length&&<p role="status">Nenhum serviço oferecido.</p>}{armz.erro&&<Aviso erro t={armz.erro}/>}
+ return <div aria-label="Serviços oferecidos" role="group"><div className="ficha-titulo"><h2>Serviços</h2><div className="ficha-barra-itens"><button type="button" className="ficha-botao" aria-label="Adicionar serviços" disabled={ocupado} onClick={()=>setAdicionando(true)}><Plus size={13} aria-hidden="true"/> Adicionar</button><button type="button" className="ficha-botao" onClick={()=>setEditando('novo')}>Criar serviço</button></div></div>
+  <ul className={`ficha-itens ${vista}`}>{visiveis.map(s=><LinhaDeInventario key={s.id} nome={s.name} imagem={imagem(s)} onAbrir={()=>setEditando(s)} selecao={selecao?.ativa?{marcado:selecao.marcado(s.id),onAlternar:()=>selecao.alternar(s.id)}:undefined} controles={<><button type="button" className="btn-primary" disabled={ocupado||!aoCobrar} onClick={()=>aoCobrar?.(s)}>Cobrar</button><span className="comercio-preco">{textoDoPreco(s.price)}</span></>} acoes={[{rotulo:'Editar serviço',icone:Pencil,acao:()=>setEditando(s)},{rotulo:'Remover serviço',icone:Trash2,perigo:true,acao:()=>void salvar(servicos.filter(x=>x.id!==s.id))}]}><p>{s.category} · {s.unit}</p>{s.description&&<p>{s.description}</p>}</LinhaDeInventario>)}</ul>
+  {!servicos.length&&<p className="muted" role="status">Nenhum serviço oferecido.</p>}{armz.erro&&<Aviso erro t={armz.erro}/>}
   {adicionando&&<Modal titulo="Adicionar serviços" onFechar={()=>setAdicionando(false)} largura={800} ocupado={ocupado}><CatalogoServicos onAdicionar={async(lista)=>{const novos=lista.filter(s=>!servicos.some(x=>x.catalogId===s.id)).map(s=>({...s,catalogId:s.id,id:crypto.randomUUID()}));if(!novos.length||await salvar([...servicos,...novos]))setAdicionando(false);}}/></Modal>}
   {editando&&<EditarServico s={editando==='novo'?undefined:editando} onFechar={()=>setEditando(undefined)} onSalvar={async(s)=>{if(await salvar(editando==='novo'?[...servicos,s]:servicos.map(x=>x.id===s.id?s:x)))setEditando(undefined);}}/>}
- </section>;
+ </div>;
 }
 function EditarServico({s,onSalvar,onFechar}:{s?:Servico;onSalvar:(s:Servico)=>Promise<void>;onFechar:()=>void}){
  const {lista:moedas,ativas}=useDenominacoesDaCampanha();

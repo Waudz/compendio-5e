@@ -59,7 +59,7 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
   const [busy, setBusy] = useState(false), [erro, setErro] = useState('');
   // A mesma operação repetida (rede instável) não entrega duas vezes.
   const [operacao] = useState(() => crypto.randomUUID());
-  const alvos = [...(destinoInicial && !personagens.items.some(p => p.id === destinoInicial.id) ? [destinoInicial] : []), ...personagens.items.map(p => ({ id: p.id, nome: nomeDeExibicao(p.nome, p.alcunha, "both") })), ...(objeto ? registros.items.filter(e => e.category === 'npc' && !personagens.items.some(p => p.id === e.id)).map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` })) : [])];
+  const alvos = [...(destinoInicial && !personagens.items.some(p => p.id === destinoInicial.id) ? [destinoInicial] : []), ...[...personagens.items].sort((a, b) => Number(a.situacao === "npc") - Number(b.situacao === "npc")).map(p => ({ id: p.id, nome: nomeDeExibicao(p.nome, p.alcunha, "both") + (p.situacao === "npc" ? " (NPC)" : "") })), ...(objeto ? registros.items.filter(e => e.category === 'npc' && !personagens.items.some(p => p.id === e.id)).map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` })) : [])];
   const posses = usePosses(objeto ? [objeto.entryId] : []), donos = objeto ? posses[objeto.entryId] ?? [] : [];
   const q = objeto ? 1 : Number(quantidade), alvo = alvos.find(p => p.id === destino);
   const maximo = oculto && banco ? 20 : 1000;

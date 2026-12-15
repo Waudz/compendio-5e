@@ -214,7 +214,9 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const grupoInv = useInventarioDoGrupo(), noGrupo = categoria === "inventario-do-grupo";
   const tituloDaCategoria = noGrupo ? "Inventário do grupo" : categoria === "aventureiros" ? "Aventureiros" : categoria === "fixados" ? "NPCs fixados" : categoria === "semgrupo" ? (gp.grupos.length ? "Sem grupo" : "NPCs") : grupo?.name;
   const [grupoEditado, setGrupoEditado] = useState<string | undefined>();
-  const universo = [...doGrupo.map(linhaDe), ...rascunhos, ...npcsDoCompendio];
+  // quem virou NPC no Compêndio (mesmo registro) aparece só como NPC, mesmo que a ficha ainda conste como aventureiro
+  const idsDeNpc = new Set(npcsDoCompendio.map(l => l.id));
+  const universo = [...doGrupo.filter(p => !idsDeNpc.has(p.id)).map(linhaDe), ...rascunhos, ...npcsDoCompendio];
   const termos = normalizar(pesquisa).split(/\s+/).filter(Boolean);
   const comEstado = (l: LinhaDePersonagem): LinhaDePersonagem => {
     const vital = vit.ver(l.id), vitalidade = vidas.estadoDe(l.id);
