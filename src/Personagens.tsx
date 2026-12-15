@@ -102,6 +102,11 @@ const rotulosDoNpc = (e: { title: string; fields?: Record<string, string> }) => 
 /** Cartão de NPC: alcunha, Função e o resto (raça, classe, nível) cada um na sua linha. */
 const linhasDoNpc = (e: { fields?: Record<string, string> }, alcunha: string | undefined, resto: string) =>
   [alcunha?.trim(), e.fields?.occupation?.trim(), resto].filter((v): v is string => !!v);
+/** A Função é a linha que pode quebrar em 2 linhas quando for comprida. */
+const funcaoQuebra = (e: { fields?: Record<string, string> }, alcunha: string | undefined) => {
+  const f = e.fields?.occupation?.trim();
+  return f ? (alcunha?.trim() ? 1 : 0) : undefined;
+};
 function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[], /** Jogador: só os NPCs que o servidor entrega, abertos na consulta pública. */ jogador = false): { linhas: LinhaDePersonagem[]; carregando: boolean } {
   const conhecimento = useConhecimento(), definicoes = useDefinicoes();
   const comFicha = ativo ? conhecimento.items.filter(e => e.category === "npc" && (!jogador || e.visible)) : [];   // todos os NPCs: o inventário e o comércio não dependem de ficha
@@ -110,20 +115,20 @@ function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[], /** Jogado
   useEffect(() => { if (!precisa) return; let vivo = true; void import("./catalogue/contratos").then(c => c.todosOsMonstros()).then(ms => { if (vivo) setPadrao(ms); }, () => {}); return () => { vivo = false; }; }, [precisa]);
   const monstros = useMemo(() => (padrao.length ? aplicarDaCampanha("monster", padrao, definicoes.lista) : padrao), [padrao, definicoes.lista]);
   return { carregando: ativo && conhecimento.loading, linhas: comFicha.map(e => {
-    if (jogador) return { id: e.id, ...rotulosDoNpc(e), linhasDoCartao: linhasDoNpc(e, rotulosDoNpc(e).alcunha, e.fields?.race?.trim() ?? ""), subtitle: [e.fields?.race, e.fields?.occupation, e.fields?.residence].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
+    if (jogador) return { id: e.id, ...rotulosDoNpc(e), linhaQuebravel: funcaoQuebra(e, rotulosDoNpc(e).alcunha), linhasDoCartao: linhasDoNpc(e, rotulosDoNpc(e).alcunha, e.fields?.race?.trim() ?? ""), subtitle: [e.fields?.race, e.fields?.occupation, e.fields?.residence].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     if (e.characterSheet) {
       const f = fichasDeNpc?.find(x => x.id === e.id);
       const dados = f ? [f.classId ? rotuloClasse(f.classId) : null, f.nivel != null ? `nível ${f.nivel}` : null].filter(Boolean).join(" · ") : "";
-      return { id: e.id, ...rotulosDoNpc(e), linhasDoCartao: linhasDoNpc(e, rotulosDoNpc(e).alcunha, [e.fields?.race?.trim(), dados].filter(Boolean).join(" · ")), subtitle: dados, category: "npc", body: "", entry: e, image: f?.retrato ?? null,
+      return { id: e.id, ...rotulosDoNpc(e), linhaQuebravel: funcaoQuebra(e, rotulosDoNpc(e).alcunha), linhasDoCartao: linhasDoNpc(e, rotulosDoNpc(e).alcunha, [e.fields?.race?.trim(), dados].filter(Boolean).join(" · ")), subtitle: dados, category: "npc", body: "", entry: e, image: f?.retrato ?? null,
         spec: { kind: "ficha" as const, ref: e.id, title: nomeDoRegistro(e) }, busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     }
-    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), linhasDoCartao: linhasDoNpc(e, rotulosDoNpc(e).alcunha, e.fields?.race?.trim() ?? ""), subtitle: [e.fields?.occupation, e.fields?.race].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true, semFicha: true };
+    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), linhaQuebravel: funcaoQuebra(e, rotulosDoNpc(e).alcunha), linhasDoCartao: linhasDoNpc(e, rotulosDoNpc(e).alcunha, e.fields?.race?.trim() ?? ""), subtitle: [e.fields?.occupation, e.fields?.race].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true, semFicha: true };
     const m = monstros.find(x => x.id === e.combatDefinitionId);
     // a Função (e a raça) vêm antes do tipo e do ND, que só aparecem quando o NPC não tem nenhuma dessas informações
     const funcao = [e.fields?.occupation, e.fields?.race].map(v => v?.trim()).filter(Boolean).join(" · ");
     const detalhe = funcao || (m ? `${rotuloTipoCriatura(m.tipo)} · ND ${formatarND(m.nd)}` : "Criatura");
     const tipoENd = m ? `${rotuloTipoCriatura(m.tipo)} · ND ${formatarND(m.nd)}` : "Criatura";
-    return { id: e.id, ...rotulosDoNpc(e), linhasDoCartao: linhasDoNpc(e, rotulosDoNpc(e).alcunha, e.fields?.race?.trim() || (funcao ? "" : tipoENd)), subtitle: detalhe, category: "npc", body: "", entry: e, spec: npcSpec(e.id, e.title), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
+    return { id: e.id, ...rotulosDoNpc(e), linhaQuebravel: funcaoQuebra(e, rotulosDoNpc(e).alcunha), linhasDoCartao: linhasDoNpc(e, rotulosDoNpc(e).alcunha, e.fields?.race?.trim() || (funcao ? "" : tipoENd)), subtitle: detalhe, category: "npc", body: "", entry: e, spec: npcSpec(e.id, e.title), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
   }) };
 }
 

@@ -540,3 +540,5 @@
 .cd-cards.cd-pessoas .cd-estado { min-height:0; }
 .cd-selo-neutro { color:var(--text-2); }
 .cd-selo-morto { color:var(--danger, #F08A8A); }
+/* a Função do NPC pode ocupar 2 linhas quando for comprida; a altura do cartão segue única */
+.cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-linha.cd-linha-quebra { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; }
