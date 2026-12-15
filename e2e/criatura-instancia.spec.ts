@@ -1,4 +1,4 @@
-import { criarEncontro, test, expect, navigate, campaignName, expectNoHorizontalOverflow } from './fixtures';
+import { criarEncontro, test, expect, navigate, campaignName, expectNoHorizontalOverflow, comecarCombate } from './fixtures';
 
 // Ficha de combate da criatura em jogo (modo nuvem de demonstração, servidor falso): controles só na instância, independentes
 // entre si, os mesmos nos Encontros, na Iniciativa e na aba própria.
@@ -23,11 +23,20 @@ test('Criatura instanciada: controles de combate independentes e sincronizados',
   await adicionar.getByRole('button', { name: 'Adicionar Aranha Gigante do Bestiário', exact: true }).click();
   if (await page.getByRole('button', { name: 'Adicionar ao combate' }).count()) await page.getByRole('button', { name: 'Adicionar ao combate' }).click();
 
+  // computador: a ficha abre no painel de consulta, ao lado do encontro; celular: como página, com Voltar
+  const painel = page.getByRole('complementary', { name: 'Painel de consulta' });
   const abrir = async (nome: string) => {
     await encontro.getByRole('button', { name: `Abrir ficha completa de ${nome}` }).click();
-    const d = page.getByRole('dialog', { name: `Ficha de ${nome}`, exact: true });
+    const d = mobile ? page.getByRole('region', { name: 'Resumo da criatura' }) : painel;
+    await expect(d.getByRole('heading', { name: nome, exact: true })).toBeVisible();
     await expect(d.getByRole('button', { name: 'Aplicar dano' })).toBeVisible();
+    if (!mobile) await expect(encontro).toBeVisible();   // o encontro continua na área principal
     return d;
+  };
+  const fechar = async () => {
+    if (mobile) await page.locator('.mobile-topbar').getByRole('button', { name: 'Voltar', exact: true }).click();
+    else await painel.getByRole('button', { name: 'Fechar consulta', exact: true }).click();
+    await expect(encontro).toBeVisible();
   };
   let ficha = await abrir('Aranha Gigante 1');
   await ficha.getByLabel('Quantidade de pontos de vida').fill('6');
@@ -38,15 +47,15 @@ test('Criatura instanciada: controles de combate independentes e sincronizados',
   await page.getByRole('button', { name: 'Definir', exact: true }).click();
   await expect(ficha.getByTestId('ficha-pv-temp')).toHaveText('+5 temporários');
   await page.screenshot({ path: info.outputPath('01-ficha-no-encontro.png') });
-  await ficha.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await fechar();
   ficha = await abrir('Aranha Gigante 2');
   await expect(ficha.getByTestId('ficha-pv')).toHaveText('26 / 26');
-  await ficha.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await fechar();
 
   await encontro.getByRole('button', { name: 'Iniciar encontro', exact: true }).click();
   await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click();
-  await page.getByRole('button', { name: /^Enviar [0-9]+ ao combate/ }).click();
   await navigate(page, 'Iniciativa');
+  await comecarCombate(page);
   const pv = page.getByLabel('PV de Aranha Gigante 1', { exact: true });
   await expect(pv).toContainText('PV 20/26');
   await page.getByLabel('Quantidade de dano ou cura de Aranha Gigante 1', { exact: true }).fill('7');
@@ -68,8 +77,9 @@ test('Criatura instanciada: controles de combate independentes e sincronizados',
     await expectNoHorizontalOverflow(page);
     return;
   }
-  await ficha.getByRole('button', { name: 'Mais ações da criatura' }).click();
-  await page.getByRole('menuitem', { name: 'Abrir em aba própria' }).click();
+  // "expandir" leva a ficha do painel para a área principal
+  await painel.getByRole('button', { name: 'Maximizar', exact: true }).click();
+  await expect(painel).toHaveCount(0);
   const resumo = page.getByRole('region', { name: 'Resumo da criatura' });
   await expect(resumo.getByTestId('ficha-pv')).toHaveText('15 / 26');
   await expect(resumo.getByRole('heading', { name: 'Aranha Gigante 1', exact: true })).toBeVisible();
@@ -79,16 +89,13 @@ test('Criatura instanciada: controles de combate independentes e sincronizados',
   await page.screenshot({ path: info.outputPath('03-aba-propria.png') });
   await navigate(page, 'Iniciativa');
   await expect(pv).toContainText('PV 14/26');
-  // dois grupos lado a lado: a outra instância ao lado do combate
+  // a outra instância no painel de consulta, ao lado do combate
   await page.getByRole('button', { name: 'Consultar Aranha Gigante 2' }).click();
   await page.getByRole('dialog', { name: 'Consulta rápida de Aranha Gigante 2' }).getByRole('button', { name: 'Abrir ficha completa' }).click();
-  const d = page.getByRole('dialog', { name: 'Ficha de Aranha Gigante 2', exact: true });
-  await d.getByRole('button', { name: 'Mais ações da criatura' }).click();
-  await page.getByRole('menuitem', { name: 'Abrir no outro grupo' }).click();
-  await expect(resumo.getByTestId('ficha-pv')).toHaveText('26 / 26');
-  await resumo.getByRole('button', { name: 'Aplicar dano' }).click();
-  await expect(resumo.getByTestId('ficha-pv')).toHaveText('25 / 26');
+  await expect(painel.getByTestId('ficha-pv')).toHaveText('26 / 26');
+  await painel.getByRole('button', { name: 'Aplicar dano' }).click();
+  await expect(painel.getByTestId('ficha-pv')).toHaveText('25 / 26');
   await expect(page.getByLabel('PV de Aranha Gigante 2', { exact: true })).toContainText('PV 25/26');
   await expectNoHorizontalOverflow(page);
-  await page.screenshot({ path: info.outputPath('04-dois-grupos.png') });
+  await page.screenshot({ path: info.outputPath('04-painel-ao-lado-do-combate.png') });
 });

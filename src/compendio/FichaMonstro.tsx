@@ -27,6 +27,8 @@ import { FichaDoMonstro, FonteDoMonstro, HabilidadesDoMonstro, conjuraNoBloco, l
 export type AbaExtra = { id: "identidade"; rotulo: string; conteudo: ReactNode };
 type Aba = string;
 
+/** Pede a aba da próxima abertura de uma ficha (ex.: "Tesouro", quando a ficha foi aberta pelo tesouro da criatura). */
+export const pedirAbaDaFicha = (memoria: string, aba: string) => { try { sessionStorage.setItem(`compendio5e:ficha-criatura:${memoria}`, aba); } catch { /* só não lembra */ } };
 export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado, memoria, terceira, voltar, acoes, onAbrirMagia, onEditarFicha, inventario, instancia, abaInicial, nota, onAgir }: {
   /** Controles de combate: só existem para a criatura em jogo (encontro ou Iniciativa), nunca para o monstro do catálogo. */ onAgir?: (a: AcaoCriatura) => void;
   /** Aba aberta na primeira vez (quando não há uma lembrada). */ abaInicial?: string;

@@ -1,4 +1,4 @@
-import { criarEncontro, test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria , voltarAosEncontros, fecharBusca, comecarCombate } from './fixtures';
+import { criarEncontro, test, expect, navigate, campaignName, expectNoHorizontalOverflow, escolherCategoria , voltarAosEncontros, fecharBusca, comecarCombate, consultaAberta, fecharConsulta } from './fixtures';
 
 // Interface do modo NUVEM exercitada com o servidor FALSO do modo de demonstração (`?demo=mestre&nuvem=1`, só em dev). Isto valida a tela, o salvamento automático e a retomada;
 // a segurança do banco é validada à parte (supabase/*-rls.test.ts em PostgreSQL isolado) e o Supabase hospedado NÃO é tocado.
@@ -100,6 +100,7 @@ test('materiais por CD: edição compacta, derrota, teste cumulativo e persistê
   await encontro.getByRole('button', { name: 'Ações de Aranha Gigante', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Editar criatura', exact: true }).click();
   const editor = page.getByRole('dialog', { name: 'Editar criatura Aranha Gigante', exact: true });
+  await editor.getByLabel('Exigir testes de obtenção (opcional)').check();   // o tempo e o teste só aparecem com a obtenção por teste
   await editor.getByLabel('Tempo', { exact: true }).fill('10 minutos');
   await editor.getByRole('button', { name: 'Adicionar ao tesouro: Aranha Gigante' }).click();
   const seletor = page.getByRole('dialog', { name: 'Adicionar ao tesouro: Aranha Gigante' });
@@ -136,7 +137,7 @@ test('materiais por CD: edição compacta, derrota, teste cumulativo e persistê
   await expect(encontro.getByText('Obtenção: aguardando teste')).toBeVisible();
   await page.screenshot({ path: info.outputPath('encontro-em-combate.png') });
   await encontro.getByRole('button', { name: 'Tesouro de Aranha Gigante', exact: true }).click();
-  const tesouro = page.getByRole('dialog', { name: 'Ficha de Aranha Gigante', exact: true });
+  const tesouro = consultaAberta(page);
   await tesouro.getByLabel('Resultado total do teste').fill('17');
   await tesouro.getByRole('button', { name: 'Registrar resultado', exact: true }).click();
   await expect(tesouro.getByText('Sobrevivência: 17', { exact: true })).toBeVisible();
@@ -144,7 +145,7 @@ test('materiais por CD: edição compacta, derrota, teste cumulativo e persistê
   await expect(tesouro.getByText(/CD 20 · Não obtido/)).toBeVisible();
   await expect(tesouro.getByRole('button', { name: 'Corrigir último resultado' })).toBeVisible();
   await page.screenshot({ path: info.outputPath('obtenção-de-tesouro.png') });
-  await tesouro.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await fecharConsulta(page);
   await page.reload();
   await navigate(page, 'Encontros');
   await page.getByRole('button', { name: 'Abrir encontro Ninho das Aranhas' }).click();
@@ -169,14 +170,14 @@ test('cria e reabre um recipiente persistente sem exigir local cadastrado', asyn
   await criacao.getByLabel('Nome', { exact: true }).fill('Caixa do acampamento');
   await criacao.getByRole('button', { name: 'Salvar', exact: true }).click();
   await encontro.getByRole('button', { name: 'Consultar Caixa do acampamento', exact: true }).click();
-  const caixa = page.getByRole('dialog', { name: 'Caixa do acampamento', exact: true });
+  const caixa = consultaAberta(page);
   const ouro = caixa.locator('input[data-moeda=gp]');
   await ouro.fill('12');
   await ouro.blur();
   await expect(ouro).toHaveValue('12');
   await expectNoHorizontalOverflow(page);
   await page.screenshot({ path: info.outputPath('recipiente-do-encontro.png') });
-  await caixa.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await fecharConsulta(page);
   await page.reload();
   await navigate(page, 'Encontros');
   await page.getByRole('button', { name: 'Abrir encontro Acampamento sem local' }).click();
@@ -203,7 +204,7 @@ test('ficha de criatura conserva os atributos da instância personalizada', asyn
   await editar.getByLabel('CA', { exact: true }).fill('15');
   await editar.getByRole('button', { name: 'Salvar criatura', exact: true }).click();
   await encontro.getByRole('button', { name: 'Abrir ficha completa de Aranha Matriarca', exact: true }).click();
-  const ficha = page.getByRole('dialog', { name: 'Ficha de Aranha Matriarca', exact: true });
+  const ficha = consultaAberta(page);
   await expect(ficha.getByText('85 / 85', { exact: true })).toBeVisible();   // PV da instância na própria ficha do Bestiário
   await expect(ficha.getByRole('button', { name: 'Ficha completa' })).toHaveCount(0);   // sem janela-resumo intermediária
   await expectNoHorizontalOverflow(page);

@@ -186,7 +186,7 @@ function CartaoDeArmazenamento({ d, npc, local, onAbrir, acoes }: { d: Deposito;
 export function FichaDoDeposito({ armz, d, onFechar, rodape, titulo, abaInicial, emPagina = false, embutido=false }: { armz: Armazenamentos; d: Deposito; onFechar: () => void; rodape?: ReactNode; titulo?: string; abaInicial?: "inventario"|"servicos"; emPagina?: boolean;embutido?:boolean }) {
   const itens = useConhecimento().items, dono = itens.find(x => x.id === d.noteId), npc = dono?.title, local = itens.find(x => x.id === d.locationId)?.title;
   const nav=useAbrirEmAba();
-  useEffect(()=>{if(!emPagina&&nav.disponivel){nav.navegar({kind:'recipiente',ref:d.id,title:d.name});onFechar();}},[d.id,emPagina,nav.disponivel]);
+  useEffect(()=>{if(!emPagina&&nav.disponivel){nav.aoLado({kind:'recipiente',ref:d.id,title:d.name});onFechar();}},[d.id,emPagina,nav.disponivel]);
   const tipo = d.kind === "estoque" ? "Comércio" : d.kind === "inventario_local" ? "Inventário do local" : "Recipiente";
   const [editando, setEditando] = useState(false),[importando,setImportando]=useState(false),[confirmacao,pedir]=useConfirmar();
   const excluir=()=>pedir({titulo:`Excluir ${d.name}`,texto:`Excluir definitivamente ${d.name}? Serão descartados ${d.items.length} tipos de itens, as moedas do recipiente e ${(d.services??[]).length} serviços. Vínculos com NPC, local e encontros serão removidos. O NPC, o local e seus pertences pessoais não serão excluídos.`,acao:'Excluir definitivamente',perigo:true,fazer:async()=>{const ok=await armz.executar(()=>armz.servicosV2?armz.api!.servicosComerciais!.excluir(armz.cid!,d):armz.api!.excluirDeposito!(armz.cid!,d.id));if(ok)onFechar();}});

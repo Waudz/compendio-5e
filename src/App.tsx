@@ -29,7 +29,7 @@ import { ContextMenu, type MenuItem, type MenuState } from "./ContextMenu";
 import { useChromeHidden } from "./chromeHide";
 import { Mobile } from "./Mobile";
 import { NavItem } from "./NavItem";
-import { closeTabs, isPinned, navigate, openAoLado, openContentLink as openContent, otherNormalTabs, setPinned, type NavMode, abaDoRegistro, definirFichaDoJogador } from "./navigation";
+import { closeTabs, isPinned, navigate, openContentLink as openContent, otherNormalTabs, setPinned, type NavMode, abaDoRegistro, definirFichaDoJogador } from "./navigation";
 import { lerFichaAtiva } from "./ficha/fichaAtiva";
 import { UnsavedContext, useUnsavedRegistry } from "./unsaved";
 import { findTab } from "./workspace";
@@ -42,8 +42,9 @@ import { AbrirEmAbaContext, OrigemAbaContext } from "./abrirEmAba";
 import { AnfitriaoDeConfirmacao } from "./ui/ConfirmarGlobal";
 import { BarraDePwa } from "./BarraDePwa";
 import { MenuAgrupado } from "./MenuAgrupado";
-import { CartaHost } from "./compendio/ConsultaCarta";
-import { SoOConteudo, EVENTO_REVER_REGISTRO } from "./ui/pedidoDeRegistro";
+import { AbrirCartaContext } from "./compendio/ConsultaCarta";
+import { PainelConsulta, usePainelConsulta } from "./PainelConsulta";
+import { EVENTO_REVER_REGISTRO } from "./ui/pedidoDeRegistro";
 import { tituloPrevia, useVersaoTituloPrevia } from "./compendio/tituloPrevia";
 import { tituloDaAba, useVersaoTituloDaAba } from "./ui/tituloDaAba";
 import { hasSavedLayout, loadLayout, saveLayout, type Scope } from "./persistence";
@@ -114,6 +115,9 @@ function Workspace({ userId }: { userId: string }) {
   const registrosApi = useRegistros(), pedidos = useRef(new Set<string>());
   const registrosV = useVersaoRegistros();   // títulos de registros abertos mudam o rótulo das abas
   const mobile = useMobile();
+  const painel = usePainelConsulta();
+  // outra campanha, outra conta ou o modo jogador: o painel não leva consultas de um contexto para outro
+  useEffect(() => { painel.fechar(); }, [scopeKey, previa]); // eslint-disable-line react-hooks/exhaustive-deps
   const chromeHidden = useChromeHidden(mobile);
   const good = useRef(model.toJson());
   const positions = useRef(new Map<string,number>());
@@ -227,7 +231,7 @@ function Workspace({ userId }: { userId: string }) {
   const showNavMenu = (s:TabSpec,x:number,y:number) => setMenu({x,y,items:[
     {label:"Abrir",onSelect:()=>visit(s)},
     {label:"Abrir em nova aba",onSelect:()=>openContentLink(s,undefined,true)},
-    ...(!mobile?[{label:"Abrir em outro grupo",onSelect:()=>openContentLink(s,undefined,false)}]:[]),
+    ...(!mobile?[{label:"Abrir no painel lateral",onSelect:()=>aoLado(s)}]:[]),
   ]});
 
   const homeSpec: TabSpec = active ? { kind: "campanha", ref: active.campaign.id, title: active.campaign.name } : { kind: "secao", ref: campaignsHub.page };
@@ -311,19 +315,18 @@ function Workspace({ userId }: { userId: string }) {
   },[model,mobile,step,reopen]);
   const factory = useCallback((node: TabNode) => {
     const c = currentPage(node), h=historyOf(node);
-    return <OrigemAbaContext.Provider value={node.getId()}><VoltarPaginaContext.Provider value={h.index>0?()=>step(node.getId(),h.index-1):undefined}><PageViewport key={tabId(c)+":"+previa} pageKey={`${scopeKey}:${node.getId()}:${tabId(c)}`} positions={positions.current}><CartaHost onOpenContent={s => visit(s, node.getId())} renderizar={(s, abrir) => <SoOConteudo.Provider value={true}><Panel kind={s.kind} entity={s.ref} onOpen={openMenu} onOpenContent={abrir}/></SoOConteudo.Provider>}><Panel kind={c.kind} entity={c.ref} onOpen={openMenu} onOpenContent={s => visit(s, node.getId())}/></CartaHost></PageViewport></VoltarPaginaContext.Provider></OrigemAbaContext.Provider>;
-  }, [openMenu, visit, step, scopeKey, previa]);
+    return <OrigemAbaContext.Provider value={node.getId()}><VoltarPaginaContext.Provider value={h.index>0?()=>step(node.getId(),h.index-1):undefined}><PageViewport key={tabId(c)+":"+previa} pageKey={`${scopeKey}:${node.getId()}:${tabId(c)}`} positions={positions.current}><AbrirCartaContext.Provider value={painel.abrir}><Panel kind={c.kind} entity={c.ref} onOpen={openMenu} onOpenContent={s => visit(s, node.getId())}/></AbrirCartaContext.Provider></PageViewport></VoltarPaginaContext.Provider></OrigemAbaContext.Provider>;
+  }, [openMenu, visit, step, scopeKey, previa, painel.abrir]);
 
   const versaoCatalogo = useVersaoCatalogo(), versaoPrevia = useVersaoTituloPrevia(), versaoAba = useVersaoTituloDaAba();
   // Títulos nunca são persistidos: o nome da campanha vem da lista carregada (ou do rótulo genérico).
-  const titleOf = useCallback((n: TabNode) => {
-    const c = currentPage(n);
+  const tituloDaPagina = useCallback((c: TabSpec, n?: TabNode) => {
     if(previa&&c.kind==="identidade")return identidadesPublicas.find(p=>p.id===c.ref)?.nome??"Personagem";
     if(previa && ["ficha","criador","npc","criatura","identidade"].includes(c.kind))return "Visão de jogador";
     // um explorador (Locais, Personagens…) dá à aba o nome do que mostra no painel
-    const doExplorador = !previa && (c.kind === "registro" || c.kind === "categoria") ? tituloDaAba(n.getId()) : undefined;
+    const doExplorador = n && !previa && (c.kind === "registro" || c.kind === "categoria") ? tituloDaAba(n.getId()) : undefined;
     if (doExplorador) return doExplorador;
-    const fallback = (n.getConfig() as {history?:unknown}).history ? defaultTitle(c) : n.getName();
+    const fallback = !n || (n.getConfig() as {history?:unknown}).history ? defaultTitle(c) : n.getName();
     if(c.kind==="categoria")return tituloCategoria(c.ref);
     if ((c?.kind === "documento" || c?.kind === "ficha" || c?.kind === "magia") && c.ref) return tituloDe(c.ref) ?? fallback;
     if (c?.kind === "criador" && c.ref) return tituloDe(c.ref) ?? "Personagem guiado";   // o título não é persistido no layout
@@ -335,6 +338,7 @@ function Workspace({ userId }: { userId: string }) {
     if (c?.kind === "item" && c.ref) return active?.role === "mestre" || jogadorPodeAdicionar(c.ref) || itemConhecido(conhecidosCatalogo,c.ref) ? (active?.role === "mestre" ? tituloDe(c.ref) : undefined) ?? srdItem(c.ref)?.nome ?? fallback : "Item";
     return c?.kind === "campanha" ? memberships.find(m => m.campaign.id === c.ref)?.campaign.name ?? fallback : fallback;
   }, [memberships, registrosV, active?.role, conhecidosCatalogo, versaoCatalogo, versaoPrevia, versaoAba, previa, identidadesPublicas]);
+  const titleOf = useCallback((n: TabNode) => tituloDaPagina(currentPage(n), n), [tituloDaPagina]);
   // abas ainda não abertas na sessão (layout restaurado) resolvem o nome do registro, sem mostrar identificadores
   useEffect(() => {
     if (!registrosApi) return;
@@ -389,19 +393,41 @@ function Workspace({ userId }: { userId: string }) {
     }
   }, [model, onModelChange, unsaved.api, step, reopen, openMenu, retornoVersao]);
 
-  // Ficha de monstro pela Iniciativa: outro grupo no computador; no celular, na própria aba, para Voltar devolver ao combate.
+  // Consulta ao lado (ficha de monstro pela Iniciativa, "Abrir no painel lateral"): painel de consulta no computador;
+  // no celular, na própria tela, para Voltar devolver ao combate.
   const aoLado = useCallback((s: TabSpec, origem?: string) => {
+    if (!mobile) { abrindo(s); painel.abrir(s); return; }
     const id = origem ?? model.getActiveTabset()?.getSelectedNode()?.getId();
-    if (!mobile) { abrindo(s); openAoLado(model, s, id); onModelChange(model); return; }
     if (id) unsaved.api.guard([id], () => { abrindo(s); visitPage(model, id, s); onModelChange(model); });
-  }, [model, mobile, abrindo, onModelChange, unsaved.api]);
+  }, [model, mobile, abrindo, onModelChange, unsaved.api, painel.abrir]);
   const abrirEmAba = useMemo(() => ({
     aoLado,
     navegar: (s:TabSpec,origem?:string)=>visit(s,origem),
     abrir: (s: TabSpec, origem?: string) => openContentLink(s, origem, true),
     mostrar: (x: number, y: number, s: TabSpec, origem?: string,extras:MenuItem[]=[], consultar?: () => void) => setMenu({ x, y, items: [{ label: "Abrir", onSelect: () => { if (consultar) consultar(); else if (mobile) openContentLink(s, origem, true); else visit(s, origem); } }, { label: "Abrir em nova aba", onSelect: () => openContentLink(s, origem, true) },
-      ...(!mobile ? [{ label: "Abrir em outro grupo", onSelect: () => openContentLink(s, origem, false) }] : []),...extras] }),
+      ...(!mobile ? [{ label: "Abrir no painel lateral", onSelect: () => aoLado(s, origem) }] : []),...extras] }),
   }), [openContentLink, mobile, model, visit, aoLado]);
+
+  // Painel de consulta: o que se abre dentro dele continua nele; seções do menu vão para a área principal.
+  const PAINEL = "painel-consulta";
+  const noPainel = useCallback((fn: () => void) => unsaved.api.guard([PAINEL], fn), [unsaved.api]);
+  const abrirNoPainel = useCallback((s: TabSpec) => noPainel(() => { abrindo(s); painel.abrir(s); }), [noPainel, abrindo, painel.abrir]);
+  const expandirPainel = useCallback(() => { const s = painel.atual; if (!s) return; noPainel(() => { painel.fechar(); visit(s); }); }, [painel, noPainel, visit]);
+  const abrirEmAbaDoPainel = useMemo(() => ({
+    aoLado: abrirNoPainel, navegar: abrirNoPainel,
+    abrir: (s: TabSpec) => noPainel(() => { painel.fechar(); visit(s); }),
+    mostrar: (x: number, y: number, s: TabSpec, _origem?: string, extras: MenuItem[] = []) => setMenu({ x, y, items: [
+      { label: "Abrir", onSelect: () => abrirNoPainel(s) },
+      { label: "Abrir na área principal", onSelect: () => noPainel(() => { painel.fechar(); visit(s); }) }, ...extras] }),
+  }), [abrirNoPainel, noPainel, painel, visit]);
+  const conteudoDoPainel = !mobile && painel.atual ? <PainelConsulta atual={painel.atual} historico={painel.historico} titulo={tituloDaPagina(painel.atual)}
+    onIr={pos => noPainel(() => painel.ir(pos))} onFechar={() => noPainel(painel.fechar)} onExpandir={expandirPainel}>
+    <OrigemAbaContext.Provider value={PAINEL}><AbrirEmAbaContext.Provider value={abrirEmAbaDoPainel}><AbrirCartaContext.Provider value={abrirNoPainel}>
+      <VoltarPaginaContext.Provider value={painel.historico.pos > 0 ? () => noPainel(() => painel.ir(painel.historico.pos - 1)) : undefined}>
+        <Panel kind={painel.atual.kind} entity={painel.atual.ref} onOpen={openMenu} onOpenContent={s => s.kind === "secao" ? openMenu(s) : abrirNoPainel(s)}/>
+      </VoltarPaginaContext.Provider>
+    </AbrirCartaContext.Provider></AbrirEmAbaContext.Provider></OrigemAbaContext.Provider>
+  </PainelConsulta> : null;
 
   return <NotificacoesProvider><CatalogoDaCampanha/><SincronizadorDeFixados/><AdotarRetratosDosNpcs/><AbrirEmAbaContext.Provider value={abrirEmAba}><UnsavedContext.Provider value={unsaved.api}><div className={chromeHidden ? "app chrome-hidden" : "app"}>
     <aside className={collapsed ? "sidebar collapsed" : "sidebar"}>
@@ -442,9 +468,9 @@ function Workspace({ userId }: { userId: string }) {
         ? <Mobile model={model} onOpen={openMenu} onOpenContent={openContentLink} onChange={() => onModelChange(model)} titleOf={titleOf}
             onClose={id => guarded([id], () => closeTab(model, id))()} onTabMenu={(t, x, y) => showTabMenu(t, x, y)}
             onNewTab={(x, y) => setMenu({ x, y, items: [...(active ? [{ label: "Início", onSelect: () => openMenu(homeSpec, "new") }] : []), ...[campaignsHub, ...visibleSections(active?.role === "mestre")].map(({ page, title }) => ({ label: title, onSelect: () => openMenu({ kind: "secao", ref: page }, "new") }))] })}/>
-        : <Layout model={model} factory={factory} onAction={onAction} onModelChange={onModelChange} onContextMenu={contextMenu}
+        : <div className="workspace-linha"><div className="workspace-principal"><Layout model={model} factory={factory} onAction={onAction} onModelChange={onModelChange} onContextMenu={contextMenu}
             onRenderTab={renderTab} onRenderTabSet={renderSet} onTabSetPlaceHolder={placeholder} supportsPopout={false} realtimeResize
-            icons={ICONES}/>}
+            icons={ICONES}/></div>{conteudoDoPainel}</div>}
     </main>
     {menu && <ContextMenu menu={menu} onClose={closeMenu}/>}
     <BarraDePwa/><AnfitriaoDeConfirmacao/>

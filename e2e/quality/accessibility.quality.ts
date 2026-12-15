@@ -41,7 +41,7 @@ test('menu contextual abre por teclado e oferece setas para navegar', async ({ p
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('menuitem', { name: 'Abrir em nova aba', exact: true })).toBeFocused();
   await page.keyboard.press('ArrowDown');
-  await expect(menu.getByRole('menuitem', { name: 'Abrir em outro grupo', exact: true })).toBeFocused();
+  await expect(menu.getByRole('menuitem', { name: 'Abrir no painel lateral', exact: true })).toBeFocused();
 });
 
 test('Escape fecha o menu contextual e devolve foco ao acionador', async ({ page }) => {
