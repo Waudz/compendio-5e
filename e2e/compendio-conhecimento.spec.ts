@@ -19,7 +19,8 @@ async function area(page: Page, nome: "Campanha" | "Regras") {
 async function inicio(page: Page) {
   // no celular a página aberta ocupa a tela; no computador a carta fecha sobre a lista
   if (celular(page)) await page.getByRole("button", { name: "Voltar", exact: true }).click();
-  else await page.getByRole("button", { name: "Fechar consulta", exact: true }).click();
+  else if (await page.getByRole("button", { name: "Fechar consulta", exact: true }).count()) await page.getByRole("button", { name: "Fechar consulta", exact: true }).click();
+  else await page.getByRole("button", { name: "Voltar na aba", exact: true }).click();
   await page.getByRole("button",{name:celular(page)?"Voltar":"Voltar na aba",exact:true}).click();
 }
 
@@ -29,7 +30,7 @@ test("Compêndio: cartões panorâmicos, regras compartilhadas, filtros persiste
   await openDemo(page, "mestre");
   await navigate(page, "Compêndio");
   // cada área é uma coluna de cartões panorâmicos de mesma altura
-  for (const [nome, total] of [["Campanha", 5], ["Regras", 7]] as const) {
+  for (const [nome, total] of [["Campanha", 5], ["Regras", 8]] as const) {
     await area(page, nome);
     const portais = page.getByRole("region", { name: nome, exact: true }).locator(".compendio-portal");
     await expect(portais).toHaveCount(total);
@@ -82,7 +83,7 @@ test("Compêndio: mestre cria local e revela somente a descrição autorizada ao
   await area(page, "Campanha");
   await page.getByRole("button", { name: /^Locais / }).click();
   await page
-    .getByRole("button", { name: "Novo registro", exact: true })
+    .getByRole("button", { name: "Criar local", exact: true })
     .click();
   const editor = page.getByRole("dialog", {
     name: "Novo registro",
@@ -137,7 +138,7 @@ test("Compêndio: mestre cria local e revela somente a descrição autorizada ao
     page.getByText("SEGREDO NÃO PUBLICÁVEL", { exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Novo registro", exact: true }),
+    page.getByRole("button", { name: "Criar local", exact: true }),
   ).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
   await info.attach("conhecimento-jogador", {

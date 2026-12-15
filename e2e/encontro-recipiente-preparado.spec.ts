@@ -40,7 +40,7 @@ test('recipiente preparado abre o inventário compartilhado completo e grava no 
   const ouro = ficha.locator('input[data-moeda=gp]'); await ouro.fill('40'); await ouro.blur();
   await expectNoHorizontalOverflow(page);
   await page.screenshot({ path: info.outputPath('recipiente-preparado.png') });
-  await ficha.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await ficha.getByRole('button', { name: 'Fechar consulta', exact: true }).click();
   await page.reload(); await navigate(page, 'Encontros');
   await page.getByRole('button', { name: 'Abrir encontro Saque da emboscada' }).click();
   await encontro.getByRole('button', { name: 'Consultar Cadáver de Aventureiro', exact: true }).click();
