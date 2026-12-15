@@ -24,9 +24,9 @@ import { Nota } from "./Anotacoes";
 import { useCampaigns } from "./CampaignsContext";
 import { EditorLazy } from "./EditorLazy";
 import { OPCOES_DE_MES, anoDeShieldmeet, ehFesta, formatarDataHarptos, previaTexto, type BlocoTexto, type DataHarptos } from "./inicio";
-import { dataSessao, ordenarDiario, publicado, validarTitulo, type Registro } from "./registros";
+import { dataSessao, numeroSessao, ordenarDiario, publicado, validarTitulo, type Registro } from "./registros";
 import { useRegistros } from "./RegistrosContext";
-import { avisarRegistros, novaOrigem, publicarExclusao, publicarRegistro, registrarTitulo, useSincronia, useVersaoRegistros } from "./registrosStore";
+import { avisarRegistros, novaOrigem, proximoNumeroSessao, publicarExclusao, publicarRegistro, registrarTitulo, useSincronia, useVersaoRegistros } from "./registrosStore";
 import { useUnsavedGuard } from "./unsaved";
 import type { TabSpec } from "./workspace";
 
@@ -41,6 +41,8 @@ export function Visibilidade({ compartilhada }: { compartilhada: boolean }) {
 
 /** Pedido de abrir um registro já em edição (menu "Editar" e registro novo). */
 const emEdicao = new Set<string>(), recemCriados = new Set<string>();
+/** Número da sessão digitado: vazio ou inválido não grava nada (é opcional). */
+const numeroNoMeta = (t: string): { numero?: number } => { const n = Number(t.trim()); return t.trim() && Number.isInteger(n) && n > 0 && n < 1000 ? { numero: n } : {}; };
 export const pedirEdicao = (id: string, nova = false) => { if (nova) recemCriados.add(id); emEdicao.add(id); window.dispatchEvent(new CustomEvent("compendio:editar-registro", { detail: id })); };
 
 export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => void }) {
@@ -60,7 +62,8 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
   if (!api) return <div className="content"><h1>Diário</h1><Aviso t="Conta necessária para usar o Diário."/></div>;
   const novo = async () => {
     if (busy || !cid) return; setBusy(true);
-    const r = await api.create({ kind: "diary", campaignId: cid, title: "Nova sessão", visibility: "private", meta: {} });
+    const numero = await proximoNumeroSessao(api, cid);
+    const r = await api.create({ kind: "diary", campaignId: cid, title: "Nova sessão", visibility: "private", meta: numero ? { numero } : {} });
     setBusy(false);
     if (!r.ok) { setErro(r.error); return; }
     pedirEdicao(r.data.id, true); avisarRegistros(); abrirSel(r.data.id);
@@ -147,7 +150,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   const api = useRegistros(), { active } = useCampaigns(), { user } = useAuth();
   const origem = useRef(novaOrigem()).current;
   const [reg, setReg] = useState<Registro | null | undefined>(undefined), [erro, setErro] = useState<string | null>(null), [tentativa, setTentativa] = useState(0);
-  const [titulo, setTitulo] = useState(""), [dia, setDia] = useState(""), [mes, setMes] = useState(""), [ano, setAno] = useState<string | null>(null);
+  const [titulo, setTitulo] = useState(""), [dia, setDia] = useState(""), [mes, setMes] = useState(""), [ano, setAno] = useState<string | null>(null), [numero, setNumero] = useState("");
   const [anoAnterior, setAnoAnterior] = useState(""), [gravando, setGravando] = useState(false), [falhou, setFalhou] = useState(false);
   const [blocos, setBlocos] = useState<BlocoTexto[]>([]), [editou, setEditou] = useState(false), [chaveEditor, setChaveEditor] = useState(0);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null), [busy, setBusy] = useState(false), [confirmar, setConfirmar] = useState(false);
@@ -164,7 +167,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   }, [id]);
   const aplicar = useCallback((r: Registro) => {
     setReg(r); registrarTitulo(id, r.title); setTitulo(r.title); setBlocos(r.content); setEditou(false);
-    const d = dataSessao(r); setDia(d?.dia ? String(d.dia) : ""); setMes(d ? String(d.festa ?? d.mes) : ""); setAno(d ? String(d.ano) : null);
+    const d = dataSessao(r); setDia(d?.dia ? String(d.dia) : ""); setMes(d ? String(d.festa ?? d.mes) : ""); setAno(d ? String(d.ano) : null); setNumero(numeroSessao(r) ? String(numeroSessao(r)) : "");
   }, [id]);
   useEffect(() => {
     if (!api) return; let vivo = true;
@@ -181,7 +184,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
     return () => { vivo = false; };
   }, [api, reg?.campaignId, semData, mestre, editando]);
   const anoCampo = ano ?? (semData ? anoAnterior : "");
-  const sujo = !!reg && mestre && (editou || titulo.trim() !== reg.title.trim() || chaveDosCampos(dia, mes, ano) !== dataTxt(reg));
+  const sujo = !!reg && mestre && (editou || titulo.trim() !== reg.title.trim() || chaveDosCampos(dia, mes, ano) !== dataTxt(reg) || numero.trim() !== String(numeroSessao(reg) ?? ""));
   useUnsavedGuard(tabId ?? `documento:${id}`, sujo);
   const sinc = useSincronia({ id, versao: reg?.version ?? 0, sujo, origem,
     aoRemoto: r => { aplicar(r); setChaveEditor(k => k + 1); },       // sem alterações locais: troca pelo dado salvo em outro lugar, sem F5
@@ -189,12 +192,12 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
     aoManter: r => setReg(x => x ? { ...x, version: r.version } : x) });   // mantém o que o usuário digitou; só passa a basear-se na versão nova
 
   // o texto salva sozinho (rascunho ou publicado); publicar e despublicar são ações separadas e nunca acontecem ao salvar
-  const automatico = useAutossalvar(!!api && !!reg && diario && mestre && editando && sujo && !sinc.conflito && !validarTitulo(titulo), [titulo, blocos, dia, mes, anoCampo], async () => {
+  const automatico = useAutossalvar(!!api && !!reg && diario && mestre && editando && sujo && !sinc.conflito && !validarTitulo(titulo), [titulo, blocos, dia, mes, anoCampo, numero], async () => {
     // data pela metade não impede de salvar o texto: a data anterior continua até a nova ficar completa
     const nova = montarData(dia, mes, ano, anoCampo), data = nova === undefined ? dataSessao(reg!) ?? null : nova;
-    const { sessao: _antiga, ...resto } = reg!.meta as { sessao?: unknown };
+    const { sessao: _antiga, numero: _numero, ...resto } = reg!.meta as { sessao?: unknown; numero?: unknown };
     setGravando(true);
-    const r = await api!.update(reg!.id, reg!.version, { title: titulo, content: blocos, meta: data ? { ...resto, sessao: data } : resto });
+    const r = await api!.update(reg!.id, reg!.version, { title: titulo, content: blocos, meta: { ...resto, ...(data ? { sessao: data } : {}), ...numeroNoMeta(numero) } });
     setGravando(false); setFalhou(!r.ok);
     if (r.ok) { setMsg(m => (m && !m.ok ? null : m)); return r.data; }
     if (/alterou/i.test(r.error)) { const g = await api!.get(reg!.id); if (g.ok) sinc.sinalizar(g.data); }
@@ -215,8 +218,8 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
     const bad = validarTitulo(titulo); if (bad) { setMsg({ ok: false, t: bad }); return; }
     const dm = diario ? dataMontada() : { ok: true as const, d: null }; if (!dm.ok) { setMsg({ ok: false, t: dm.t }); return; }
     setBusy(true); setMsg(null);
-    const { sessao: _antiga, ...resto } = reg.meta as { sessao?: unknown };
-    const meta = diario ? (dm.d ? { ...resto, sessao: dm.d } : resto) : reg.meta;
+    const { sessao: _antiga, numero: _numero, ...resto } = reg.meta as { sessao?: unknown; numero?: unknown };
+    const meta = diario ? { ...resto, ...(dm.d ? { sessao: dm.d } : {}), ...numeroNoMeta(numero) } : reg.meta;
     const r = await api.update(reg.id, reg.version, { title: titulo, content: blocos, meta, ...patch });
     setBusy(false);
     if (!r.ok) {
@@ -268,7 +271,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
         <MenuDeAcoes rotulo="Ações do registro" acoes={[...acaoDeVincular, { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setConfirmar(true) }]}/></div></div>
     <form noValidate onSubmit={e => { e.preventDefault(); void salvar(); }}>
       <label className="nota-titulo-campo"><span className="sr-only">Título</span><input ref={el => { if (el && recemCriados.delete(id)) { el.focus(); el.select(); } }} className="nota-titulo" aria-label="Título" value={titulo} maxLength={120} onChange={e => setTitulo(e.target.value)}/></label>
-      {diario && <div className="data-entrada" role="group" aria-label="Data da entrada" onFocus={() => setCobrarData(false)}><CalendarDays size={15} aria-hidden="true"/>
+      {diario && <div className="data-entrada" role="group" aria-label="Data da entrada" onFocus={() => setCobrarData(false)}><span className="data-ano"><input placeholder="Nº" inputMode="numeric" maxLength={3} value={numero} onChange={e => setNumero(e.target.value.replace(/\D/g, ""))} aria-label="Número da sessão"/> sessão</span><CalendarDays size={15} aria-hidden="true"/>
         {!ehFesta(mes) && <input className="data-dia" placeholder="Dia" inputMode="numeric" maxLength={2} value={dia} onChange={e => setDia(e.target.value.replace(/\D/g, ""))} aria-label="Dia"/>}
         <SeletorDeLista rotulo="Mês" vazio="Mês ou festividade" valor={mes} onChange={setMes} icone={<PartyPopper size={13} aria-hidden="true"/>}
           opcoes={OPCOES_DE_MES.map(o => ({ valor: o.valor, rotulo: o.rotulo, destaque: o.festa, desabilitada: o.valor === "shieldmeet" && !!anoCampo.trim() && !anoDeShieldmeet(num(anoCampo)), motivo: "Shieldmeet acontece a cada quatro anos" }))}/>

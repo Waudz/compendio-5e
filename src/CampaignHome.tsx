@@ -1,21 +1,31 @@
 import "./configuracoes.css";
-// Início da campanha: capa, nome e descrição, prévia do Diário e Aventureiros. É a aba `campanha:<id>` (mesma entidade de sempre).
+// Início da campanha: capa, último diário, locais fixados (+ Documentos) e o grupo (aventureiros e companheiros). É a aba `campanha:<id>` (mesma entidade de sempre).
 // Capa, Diário e Personagens ainda não têm módulo/persistência: cada seção recebe uma fonte opcional (ver inicio.ts) e,
 // sem ela, mostra um estado honesto "ainda não disponível". Nada aqui inventa dados nem cria um segundo Diário.
-import { NomeComAlcunha } from "./ui/NomeComAlcunha";
-import { ScrollText, Settings, Users } from "lucide-react";
+import { BookPlus, FileText, Gift, MapPin, Pin, Settings, UserPlus, Users } from "lucide-react";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { useAuth } from "./AuthContext";
 import { useModoJogador } from "./modoJogador";
 import { FaixaCapa, useCapaCampanha } from "./CapaCampanha";
-import { RetratoQuadrado } from "./RetratoCombate";
 import { useAbrirEmAba } from "./abrirEmAba";
-import { identidadeSpec } from "./compendio/navegacao";
+import { identidadeSpec, registroSpec } from "./compendio/navegacao";
 import { AventureirosContext } from "./AventureirosContext";
+import { CartoesCategoria } from "./compendio/ComponentesCategoria";
+import { useLinhasCampanha, type LinhaCompendio } from "./compendio/consulta";
+import { useFixados } from "./compendio/fixados";
+import { useCiclo } from "./CicloPersonagens";
+import { EstadoNoCartao } from "./npc/EstadoNoCartao";
+import { useFichasComNpcs, useVidas } from "./npc/estado";
+import { useVitais } from "./vitais/loja";
+import { useMaximos } from "./vitais/combate";
+import "./compendio/compendio-categorias.css";
 import { fonteAventureirosDoInicio } from "./personagensCampanha";
 import { useCapa, useFichas, useRegistros } from "./RegistrosContext";
-import { fonteDiario, useVersaoRegistros } from "./registrosStore";
-import { CampaignPanel } from "./CampaignPanels";
+import { avisarRegistros, fonteDiario, proximoNumeroSessao, useVersaoRegistros } from "./registrosStore";
+import { DistribuirItens } from "./itens/DistribuirItens";
+import { EditorConhecimento } from "./compendio/RegistrosCampanha";
+import { pedirEdicao } from "./Diario";
+import { avisarConhecimento, useCodexApi } from "./compendio/conhecimento";
 import { useCampaigns } from "./CampaignsContext";
 import { lembrado, lembrar, type Memoria } from "./memoria";
 import { Esqueleto } from "./ui/Esqueleto";
@@ -43,7 +53,7 @@ function useFonte<T>(chave: string, carregar: (() => Promise<Res<T>>) | null, me
   return carregar ? { ...st, recarregar: () => setTick(n => n + 1) } : null;
 }
 
-export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, onOpen, memoria }: { memoria?: Memoria; campaignId: string; isMaster: boolean; fonte?: FonteDiario; onOpenContent: (s: TabSpec) => void; onOpen?: (s: TabSpec, mode?: NavMode) => void }) {
+export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, memoria }: { memoria?: Memoria; campaignId: string; isMaster: boolean; fonte?: FonteDiario; onOpenContent: (s: TabSpec) => void; onOpen?: (s: TabSpec, mode?: NavMode) => void }) {
   const papel = isMaster ? "mestre" : "jogador", { aoClicarDireito } = useAbrirEmAba();
   const v = useVersaoRegistros();   // recarrega a prévia quando o Diário muda
   const st = useFonte(`${campaignId}|${papel}|${v}`, fonte ? () => fonte.maisRecente(campaignId, papel) : null, memoria);
@@ -55,33 +65,78 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, onOpe
     const e: EntradaDiario | null = st.data ? maisRecenteCompartilhada([st.data]) : null;   // defesa: privada nunca aparece aqui
     if (!e) corpo = <p className="muted" data-testid="diario-vazio">Nenhuma entrada compartilhada ainda.</p>;
     else {
-      const data = formatarDataHarptos(e.dataSessao), texto = primeiroParagrafo(e.conteudo);
-      corpo = <article className="home-diario-entry">
-        <h3>{e.titulo}</h3>{data && <time className="muted">{data}</time>}
-        {texto && <p>{resumirTexto(texto)}</p>}
-        <button className="btn-link" onClick={() => onOpenContent({ kind: "documento", ref: e.id, title: e.titulo })} onContextMenu={ev => aoClicarDireito(ev, { kind: "documento", ref: e.id, title: e.titulo })}>Ver registro completo</button></article>;
+      const data = formatarDataHarptos(e.dataSessao), texto = primeiroParagrafo(e.conteudo), spec: TabSpec = { kind: "documento", ref: e.id, title: e.titulo };
+      // o cartão inteiro abre o registro: não há links pequenos dentro dele
+      corpo = <button type="button" className="home-diario-card" onClick={() => onOpenContent(spec)} onContextMenu={ev => aoClicarDireito(ev, spec)}>
+        <span className="home-diario-tag">{e.numero ? `Última sessão · Sessão ${e.numero}` : "Último diário"}</span><h3>{e.titulo}</h3>{data && <time className="muted">{data}</time>}
+        {texto && <p>{resumirTexto(texto)}</p>}<span className="home-diario-abrir">Abrir no Diário →</span></button>;
     }
   }
-  const todo: TabSpec = { kind: "secao", ref: "diario", title: "Diário" };
-  return <section className="home-sec" aria-label="Diário"><h2><ScrollText size={16} aria-hidden="true"/> Diário</h2>{corpo}
-    {st && st.s === "ok" && <button type="button" className="btn-link home-diario-todo" onClick={() => (onOpen ?? onOpenContent)(todo)}>Ver todo o Diário</button>}</section>;
+  return <section className="home-sec home-diario" aria-label="Diário">{corpo}</section>;
 }
 
-export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false, memoria }: { memoria?: Memoria; campaignId: string; fonte?: FonteAventureiros; onOpenContent: (s: TabSpec) => void; mestre?: boolean }) {
-  const { aoClicarDireito } = useAbrirEmAba(), consultar = onOpenContent;
+/** Grupo: todos os aventureiros em jogo e os companheiros, na mesma linha da lista de Personagens (retrato redondo, PV). NPCs comuns não entram. */
+export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false, memoria, onGerenciar }: { memoria?: Memoria; campaignId: string; fonte?: FonteAventureiros; onOpenContent: (s: TabSpec) => void; mestre?: boolean; /** Só o mestre: abre as Configurações, onde ficam as pessoas da campanha. */ onGerenciar?: () => void }) {
   /** O próprio personagem abre a ficha; os demais (e o mestre) veem a carta de identidade pública. */
   const destino = (a: Aventureiro): TabSpec => (a.meu && !mestre ? { kind: "ficha", ref: a.id, title: `Ficha: ${a.nome}` } : identidadeSpec(a.id, a.nome));
   const st = useFonte(`${campaignId}|${useVersaoRegistros()}`, fonte ? () => fonte.listar(campaignId) : null, memoria);
+  // companheiros: personagens que viraram NPC e NPCs marcados, como em Personagens; PV só de quem a pessoa pode ver (mestre e o próprio)
+  const ciclo = useCiclo(), fichas = useFichas(), linhasDaCampanha = useLinhasCampanha().rows;
+  const comNpcs = useFichasComNpcs(fichas, mestre), vidas = useVidas();
+  const ativos = st && st.s === "ok" ? st.data : [];
+  const companheiros = useMemo(() => linhasDaCampanha.filter(r => (r.category === "npc" && r.entry?.fields?.companion === "sim") || (r.category === "character" && r.pc?.situacao === "npc" && ciclo.companheiroDe(r.id) && (mestre || ciclo.visivelDe(r.id)))), [linhasDaCampanha, ciclo, mestre]);
+  const ids = [...ativos.filter(a => mestre || a.meu).map(a => a.id), ...(mestre ? companheiros.map(c => c.id) : [])];
+  const vit = useVitais(comNpcs.api, ids, campaignId), maximos = useMaximos(ids.flatMap(i => { const l = vit.ver(i); return l ? [l] : []; }));
+  const estado = (id: string) => { const vital = vit.ver(id), vitalidade = vidas.estadoDe(id); return vital || vitalidade === "desconhecido" ? <EstadoNoCartao vital={vital} maximo={maximos.get(id)} vitalidade={vitalidade ?? "vivo"}/> : undefined; };
+  const linhas: LinhaCompendio[] = [
+    ...ativos.map((a): LinhaCompendio => ({ id: a.id, title: a.nome, alcunha: a.alcunha ?? null, category: "character", body: "", image: a.retratoUrl ?? null, spec: destino(a), meu: !!a.meu && !mestre,
+      subtitle: [a.raca, a.classe, a.nivel != null ? `nível ${a.nivel}` : null].filter(Boolean).join(" · "), rodape: a.meu && !mestre ? "Meu personagem" : undefined, estado: estado(a.id) })),
+    ...companheiros.map((c): LinhaCompendio => ({ ...c, selos: ["companheiro"], subtitle: c.pc ? [c.pc.raca, c.pc.classe, c.pc.nivel != null ? `nível ${c.pc.nivel}` : null].filter(Boolean).join(" · ") : [c.entry?.fields?.race, c.entry?.fields?.occupation].filter(Boolean).join(" · ") || "Companheiro", estado: estado(c.id) })),
+  ];
   let corpo;
   if (!st) corpo = <p className="muted" data-testid="aventureiros-indisponivel">Os personagens ainda não estão disponíveis nesta versão.</p>;
-  else if (st.s === "carregando") corpo = <Esqueleto forma="cartoes" n={2} texto="Carregando aventureiros…" onTentar={st.recarregar}/>;
+  else if (st.s === "carregando") corpo = <Esqueleto forma="linhas" n={3} texto="Carregando aventureiros…" onTentar={st.recarregar}/>;
   else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
-  else if (st.data.length === 0) corpo = <p className="muted" data-testid="aventureiros-vazio">Nenhum aventureiro vinculado a esta campanha.</p>;
-  else corpo = <ul className="home-party">{st.data.map((a: Aventureiro) => <li key={a.id}>
-    <button className="home-char" onClick={() => consultar(destino(a))} onContextMenu={ev => aoClicarDireito(ev, destino(a))} title={a.meu && !mestre ? `Abrir ficha de ${a.nome}` : `Ver ${a.nome}`}>
-      <RetratoQuadrado src={a.retratoUrl} tipo="personagem" tamanho={72} prioridade/>
-      <span><NomeComAlcunha nome={a.nome} alcunha={a.alcunha}/>{" "}<small>{a.classe}{a.nivel != null ? ` · nível ${a.nivel}` : ""}</small>{a.nota && <small className="home-char-nota">{a.nota}</small>}</span></button></li>)}</ul>;
-  return <section className="home-sec" aria-label="Aventureiros"><h2><Users size={16} aria-hidden="true"/> Aventureiros</h2>{corpo}</section>;
+  else if (linhas.length === 0) corpo = <p className="muted" data-testid="aventureiros-vazio">Nenhum aventureiro vinculado a esta campanha.</p>;
+  else corpo = <CartoesCategoria rows={linhas} view="lista" onOpen={onOpenContent} listLabel="Aventureiros e companheiros" enxuto padraoPersonagem/>;
+  return <section className="home-sec home-grupo" aria-label="Aventureiros"><h2><Users size={16} aria-hidden="true"/> Aventureiros e companheiros{linhas.length > 0 && <small> ({linhas.length})</small>}{onGerenciar && <button type="button" className="btn-link home-gerenciar" onClick={onGerenciar}>Gerenciar pessoas</button>}</h2>{corpo}</section>;
+}
+
+/** Locais fixados (no máximo 2, os primeiros da ordem de fixação) com foto retangular, e o acesso aos Documentos. */
+export function LocaisFixados({ onOpen, mestre }: { onOpen: (s: TabSpec, mode?: NavMode) => void; mestre: boolean }) {
+  const { rows } = useLinhasCampanha(), fx = useFixados("locais"), { aoClicarDireito } = useAbrirEmAba();
+  const fixados = fx.ordenar(rows.filter(r => r.category === "location")).slice(0, 2);
+  return <section className="home-sec home-locais" aria-label="Locais fixados">
+    <div className="home-locais-topo">{(fixados.length > 0 || mestre) ? <h2><MapPin size={16} aria-hidden="true"/> Locais fixados</h2> : <span/>}
+      <button type="button" className="btn-secondary" onClick={() => onOpen({ kind: "categoria", ref: "descobertas", title: "Documentos" })}><FileText size={14} aria-hidden="true"/> Documentos</button></div>
+    {fixados.length > 0 ? <ul className="home-locais-lista">{fixados.map(l => <li key={l.id}><button type="button" className="home-local" onClick={() => onOpen(l.spec)} onContextMenu={ev => aoClicarDireito(ev, l.spec)}>
+        <span className="home-local-foto">{l.image ? <img src={l.image} alt="" width={320} height={180} loading="lazy"/> : <MapPin size={22} aria-hidden="true"/>}</span>
+        <span className="home-local-texto"><strong>{l.title}</strong><small>{l.subtitle}</small></span></button></li>)}</ul>
+      // sem fixados: o jogador não vê a seção (só o botão Documentos); o mestre ganha um convite discreto que leva à lista de Locais
+      : mestre ? <button type="button" className="home-local-vazio" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}><Pin size={14} aria-hidden="true"/> Fixe um local para vê-lo aqui</button> : null}
+  </section>;
+}
+
+/** Ações rápidas do mestre, só ícones, no canto da capa (o que já está no menu do topo não se repete aqui). */
+function useAcoesDoMestre(campaignId: string, onOpenContent: (s: TabSpec) => void) {
+  const regApi = useRegistros(), codex = useCodexApi(), [distribuindo, setDistribuindo] = useState(false), [criandoNpc, setCriandoNpc] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
+  const novaEntrada = async () => {
+    if (!regApi || ocupado) return; setOcupado(true); setErro("");
+    const numero = await proximoNumeroSessao(regApi, campaignId);
+    const r = await regApi.create({ kind: "diary", campaignId, title: "Nova sessão", visibility: "private", meta: numero ? { numero } : {} });
+    setOcupado(false);
+    if (!r.ok) { setErro(r.error); return; }
+    pedirEdicao(r.data.id, true); avisarRegistros(); onOpenContent({ kind: "documento", ref: r.data.id, title: r.data.title });
+  };
+  const botoes = <>
+    {regApi && <button type="button" className="home-acao" aria-label="Nova entrada no Diário" title="Nova entrada no Diário" disabled={ocupado} onClick={() => void novaEntrada()}><BookPlus size={16} aria-hidden="true"/></button>}
+    {codex?.distribuirDoCatalogo && <button type="button" className="home-acao" aria-label="Distribuir itens e moedas" title="Distribuir itens e moedas" onClick={() => setDistribuindo(true)}><Gift size={16} aria-hidden="true"/></button>}
+    <button type="button" className="home-acao" aria-label="Criar NPC rápido" title="Criar NPC rápido" onClick={() => setCriandoNpc(true)}><UserPlus size={16} aria-hidden="true"/></button></>;
+  const janelas = <>
+    {erro && <div className="notice err" role="alert">{erro}</div>}
+    {distribuindo && <DistribuirItens onFechar={() => setDistribuindo(false)}/>}
+    {criandoNpc && <EditorConhecimento category="npc" entry={null} onDone={id => { setCriandoNpc(false); if (!id) return; avisarRegistros(); avisarConhecimento(); onOpenContent(registroSpec(id)); }}/>}</>;
+  return { botoes, janelas };
 }
 
 /** Aba `campanha:<id>`. Mestre e jogador usam a mesma página; só o mestre vê edição e a gestão (convites/exclusão). */
@@ -98,21 +153,21 @@ export function CampaignHome({ id, onOpen, onOpenContent, diario, aventureiros }
   // todos os personagens autorizados para quem olha: publicados, os próprios e, para o mestre, todas as fichas
   const fonteAv = useMemo(() => fonteExplicita ?? (regApi ? fonteAventureirosDoInicio(regApi, capaApi, previa && fichasApi ? { ...fichasApi, listar: async () => ({ ok: true as const, data: [] }) } : fichasApi, previa ? null : user?.id ?? null, mem?.role === "mestre") : null), [fonteExplicita, regApi, capaApi, fichasApi, user?.id, mem?.role, versaoRegistros, previa]);
   const diarioFonte = useMemo(() => diario ?? (regApi ? fonteDiario(regApi) : undefined), [diario, regApi]);
-  const capa = useCapaCampanha(id), unsaved = useUnsaved(), { activeId, setActive } = useCampaigns();
+  const acoes = useAcoesDoMestre(id, onOpenContent), capa = useCapaCampanha(id), unsaved = useUnsaved(), { activeId, setActive } = useCampaigns();
   /** Abre as Configurações da campanha; se esta não for a ativa, ela passa a ser (as Configurações sempre tratam da ativa). */
   const abrirConfiguracoes = async () => { if (id !== activeId) { if (!(await unsaved.confirmAll())) return; setActive(id); } onOpen({ kind: "secao", ref: "configuracoes" }, "new"); };
   if (!api && !consulta) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Conta necessária para usar campanhas.</div></div>;
   if (!mem) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Você não participa desta campanha (ou ela foi removida).</div></div>;
-  const isMaster = mem.role === "mestre", descricao = mem.campaign.description;
+  const isMaster = mem.role === "mestre";
   const memoria = (parte: string): Memoria | undefined => (regApi ? { dono: regApi, chave: `${parte}|${user?.id}|${id}|${mem.role}` } : undefined);
   return <div className="home" data-testid="campanha-inicio">
-    <FaixaCapa capa={capa} nome={mem.campaign.name} acao={isMaster && <button type="button" className="home-edit" aria-label="Configurações da campanha" title="Configurações da campanha" onClick={() => void abrirConfiguracoes()}><Settings size={14} aria-hidden="true"/><span className="home-edit-texto">Configurações</span></button>}/>
+    <FaixaCapa capa={capa} nome={mem.campaign.name} acao={isMaster && <div className="home-cover-acoes">{!previa && acoes.botoes}<button type="button" className="home-edit" aria-label="Configurações da campanha" title="Configurações da campanha" onClick={() => void abrirConfiguracoes()}><Settings size={14} aria-hidden="true"/><span className="home-edit-texto">Configurações</span></button></div>}/>
+    {isMaster && !previa && acoes.janelas}
     {capa.msg && <div className="notice err" role="alert">{capa.msg}</div>}
-    {descricao && <p className="home-desc">{descricao}</p>}
-    <Aventureiros campaignId={id} fonte={aventureiros ?? fonteAv ?? undefined} onOpenContent={onOpenContent} mestre={isMaster} memoria={memoria("aventureiros")}/>
-    <div className="home-columns">
+    <div className="home-topo">
       <DiarioPrevia campaignId={id} isMaster={isMaster} fonte={diarioFonte} onOpenContent={onOpenContent} onOpen={onOpen} memoria={memoria("diario")}/>
-      <div className="home-people"><CampaignPanel id={id} readOnly onGerenciar={isMaster ? () => void abrirConfiguracoes() : undefined}/></div>
+      <LocaisFixados onOpen={onOpen} mestre={isMaster && !previa}/>
     </div>
+    <Aventureiros campaignId={id} fonte={aventureiros ?? fonteAv ?? undefined} onOpenContent={onOpenContent} mestre={isMaster} memoria={memoria("aventureiros")} onGerenciar={isMaster && !previa ? () => void abrirConfiguracoes() : undefined}/>
   </div>;
 }

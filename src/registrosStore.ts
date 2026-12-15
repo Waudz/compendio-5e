@@ -1,6 +1,6 @@
 // Aviso simples de "registros mudaram" para as telas abertas (ex.: Início atualiza a prévia do Diário ao salvar/publicar).
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { dataSessao, ordenarDiario, publicado, type Registro, type RegistrosApi } from "./registros";
+import { dataSessao, numeroSessao, ordenarDiario, publicado, type Registro, type RegistrosApi } from "./registros";
 import type { EntradaDiario, FonteDiario } from "./inicio";
 import type { Res, Role } from "./campaigns";
 
@@ -12,9 +12,13 @@ let versao = 0; const ouvintes = new Set<() => void>();
 export const avisarRegistros = () => { versao++; ouvintes.forEach(f => f()); };
 export const useVersaoRegistros = () => useSyncExternalStore(f => { ouvintes.add(f); return () => { ouvintes.delete(f); }; }, () => versao);
 
-export const paraEntrada = (r: Registro): EntradaDiario => ({ id: r.id, titulo: r.title, dataSessao: dataSessao(r), publicada: publicado(r), atualizadaEm: r.updatedAt, conteudo: r.content });
+export const paraEntrada = (r: Registro): EntradaDiario => ({ id: r.id, titulo: r.title, numero: numeroSessao(r), dataSessao: dataSessao(r), publicada: publicado(r), atualizadaEm: r.updatedAt, conteudo: r.content });
 
 /** Fonte do Início: o registro mais recente que o papel pode ver. Jogador: só publicados (a RLS já filtra; aqui é defesa extra). */
+/** Próximo número de sessão: o maior já usado + 1. Falhou ao ler: sem número (é opcional). */
+export async function proximoNumeroSessao(api: RegistrosApi, campaignId: string): Promise<number | null> {
+  try { const r = await api.list(campaignId, "diary"); if (!r.ok) return null; return Math.min(999, Math.max(0, ...r.data.map(x => numeroSessao(x) ?? 0)) + 1); } catch { return null; }
+}
 export const fonteDiario = (api: RegistrosApi): FonteDiario => ({
   maisRecente: async (campanhaId: string, _papel: Role): Promise<Res<EntradaDiario | null>> => {
     const r = await api.list(campanhaId, "diary");

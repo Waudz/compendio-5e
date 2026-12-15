@@ -45,21 +45,20 @@ describe("Início: mestre", () => {
     await montarHome(mestre());
     expect(screen.queryByRole("navigation", { name: "Atalhos da campanha" })).toBeNull();
     for (const rotulo of ["Anotações", "Enciclopédia", "Compêndio", "Personagens", "Diário"]) expect(screen.queryByRole("button", { name: rotulo })).toBeNull();
-    expect(screen.getByText("Uma campanha em Faerûn.")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Aventureiros" })).toBeTruthy();
   });
 
-  it("mostra capa vazia, nome em destaque e descrição; as Configurações abrem por um botão do Início", async () => {
+  it("mostra capa vazia e nome em destaque; as Configurações abrem por um botão do Início", async () => {
     const { onOpen } = await montarHome(mestre());
     await waitFor(() => expect(screen.getByTestId("inicio-capa").textContent).toMatch(/Sem capa/));
-    expect(screen.getByText("Uma campanha em Faerûn.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Configurações da campanha" }));
     expect(onOpen).toHaveBeenCalledWith({ kind: "secao", ref: "configuracoes" }, "new");
   });
-  it("participantes visíveis no Início; convites só são consultados nas Configurações", async () => {
-    const { api } = await montarHome(mestre());
-    await waitFor(() => expect(api.members).toHaveBeenCalled()); expect(api.invites).not.toHaveBeenCalled();
-    expect(screen.queryByRole("button", { name: "Criar convite" })).toBeNull();
+  it("as pessoas da campanha ficam nas Configurações: o Início só oferece o atalho e não consulta convites", async () => {
+    const { api, onOpen } = await montarHome(mestre());
+    expect(api.invites).not.toHaveBeenCalled(); expect(screen.queryByRole("button", { name: "Criar convite" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Gerenciar pessoas" }));
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: "secao", ref: "configuracoes" }, "new"));
   });
 });
 
@@ -87,8 +86,6 @@ describe("Início na visão de jogador (sessão do mestre)", () => {
     for (const nome of ["Segredo", "Só na ficha"]) expect(screen.queryByText(nome)).toBeNull();
     expect(listar).not.toHaveBeenCalled();
     expect(within(lista).queryByRole("button", { name: /ficha de/i })).toBeNull();
-    await screen.findByText("Quem joga");
-    expect(screen.queryByText("(você)")).toBeNull();
     for (const nome of [/gerenciar/i, /remover/i, /convidar/i]) expect(screen.queryByRole("button", { name: nome })).toBeNull();
     expect(api.invites).not.toHaveBeenCalled();
   });
@@ -100,13 +97,27 @@ describe("Início: jogador", () => {
     expect(screen.queryByRole("navigation", { name: "Atalhos da campanha" })).toBeNull();
   });
 
-  it("lê nome e descrição sem editar, sem gestão do mestre e sem consultar convites", async () => {
+  it("lê o nome sem editar, sem gestão do mestre e sem consultar convites", async () => {
     const { api } = await montarHome(jogador());
-    expect(screen.getByText("Para jogadores.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Configurações da campanha" })).toBeNull();
     expect(screen.queryByText("Configurações da campanha")).toBeNull();
-    await waitFor(() => expect(api.members).toHaveBeenCalled());
+    expect(screen.queryByRole("button", { name: "Gerenciar pessoas" })).toBeNull();
     expect(api.invites).not.toHaveBeenCalled(); expect(screen.queryByRole("button", { name: "Criar convite" })).toBeNull();
+  });
+});
+
+describe("Início: Locais fixados e Documentos", () => {
+  it("sem local fixado: o mestre vê um convite que leva aos Locais; o botão Documentos abre os documentos", async () => {
+    const { onOpen } = await montarHome(mestre());
+    fireEvent.click(await screen.findByRole("button", { name: /Fixe um local/ }));
+    expect(onOpen).toHaveBeenCalledWith({ kind: "categoria", ref: "locais", title: "Locais" });
+    fireEvent.click(screen.getByRole("button", { name: /Documentos/ }));
+    expect(onOpen).toHaveBeenCalledWith({ kind: "categoria", ref: "descobertas", title: "Documentos" });
+  });
+  it("sem local fixado: o jogador não vê a seção, só o botão Documentos", async () => {
+    await montarHome(jogador());
+    expect(screen.queryByText("Locais fixados")).toBeNull(); expect(screen.queryByRole("button", { name: /Fixe um local/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /Documentos/ })).toBeTruthy();
   });
 });
 
@@ -114,7 +125,15 @@ describe("Início: Diário", () => {
   it("sem fonte de dados: aviso discreto, nada inventado", async () => {
     await montarHome(mestre());
     expect(screen.getByTestId("diario-indisponivel")).toBeTruthy();
-    expect(screen.queryByText("Ver registro completo")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Abrir no Diário/ })).toBeNull();
+  });
+  it("o cartão mostra o número da sessão quando ele existe; sem número, só 'Último diário'", async () => {
+    const com: FonteDiario = { maisRecente: vi.fn(async () => ({ ok: true as const, data: { ...entrada, numero: 4 } })) };
+    await montarHome(mestre(), { diario: com });
+    expect(await screen.findByText("Última sessão · Sessão 4")).toBeTruthy();
+    cleanup();
+    await montarHome(mestre(), { diario: { maisRecente: vi.fn(async () => ({ ok: true as const, data: entrada })) } });
+    expect(await screen.findByText("Último diário")).toBeTruthy();
   });
   it("com entrada: título, data de Harptos, primeiro parágrafo textual e link para o registro original", async () => {
     const fonte: FonteDiario = { maisRecente: vi.fn(async () => ({ ok: true as const, data: entrada })) };
@@ -122,7 +141,7 @@ describe("Início: Diário", () => {
     expect(await screen.findByText("A Taverna")).toBeTruthy();
     expect(screen.getByText("3 de Nightal, 1491 DR")).toBeTruthy();
     expect(screen.getByText("O grupo descansou na taverna.")).toBeTruthy(); expect(screen.queryByText("Segundo.")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Ver registro completo" }));
+    fireEvent.click(screen.getByRole("button", { name: /A Taverna/ }));
     expect(onOpenContent).toHaveBeenCalledWith({ kind: "documento", ref: "e1", title: "A Taverna" });
     expect(fonte.maisRecente).toHaveBeenCalledWith("ca", "mestre");
   });
@@ -164,7 +183,7 @@ describe("Início: Aventureiros", () => {
   it("o jogador clica no próprio personagem e abre a ficha", async () => {
     const listar = vi.fn(async () => ({ ok: true as const, data: [{ ...heroi, meu: true }] }));
     const { onOpenContent } = await montarHome(jogador(), { aventureiros: { listar } });
-    fireEvent.click(await screen.findByRole("button", { name: "Lydia Clériga · nível 5" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Lydia.*Meu personagem/ }));
     expect(onOpenContent).toHaveBeenCalledWith({ kind: "ficha", ref: "p1", title: "Ficha: Lydia" });
   });
 });

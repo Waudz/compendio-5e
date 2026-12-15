@@ -18,7 +18,7 @@ async function medirInicio(page: Page) {
   await expect.poll(() => page.locator('[data-testid="campanha-inicio"]').evaluate(home => {
     const r = (e: Element) => e.getBoundingClientRect();
     const painel = r(home.closest('.content')!), capa = r(home.querySelector('.home-cover')!), nome = r(home.querySelector('.home-name')!);
-    const editar = home.querySelector('.home-edit'), cartoes = [...home.querySelectorAll('.home-char')].map(r);
+    const editar = home.querySelector('.home-edit'), cartoes = [...home.querySelectorAll('.home-grupo .cd-cards > li')].map(r);
     const sobrepoe = (a: DOMRect, b: DOMRect) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
     const dentro = (a: DOMRect, b: DOMRect) => a.left >= b.left - .5 && a.right <= b.right + .5;
     return {
@@ -28,10 +28,9 @@ async function medirInicio(page: Page) {
       editarCompacto: !editar || (r(editar).height <= 32 && r(editar).width <= 150),
       cartoesDentro: cartoes.every(c => dentro(c, painel)),
       cartoesSemSobrepor: cartoes.every((a, i) => cartoes.every((b, j) => i === j || !sobrepoe(a, b))),
-      retratosQuadrados: [...home.querySelectorAll('.home-char .retrato-q')].every(q => Math.abs(r(q).width - r(q).height) < 1 && parseFloat(getComputedStyle(q).borderRadius) > 0 && parseFloat(getComputedStyle(q).borderRadius) < r(q).width / 3),
       semRolagemNoPainel: (home as HTMLElement).scrollWidth <= (home as HTMLElement).clientWidth + 1,
     };
-  })).toEqual({ capaDeBordaABorda: true, nomeDentroDaCapa: true, nomeNaoEncostaNoEditar: true, editarCompacto: true, cartoesDentro: true, cartoesSemSobrepor: true, retratosQuadrados: true, semRolagemNoPainel: true });
+  })).toEqual({ capaDeBordaABorda: true, nomeDentroDaCapa: true, nomeNaoEncostaNoEditar: true, editarCompacto: true, cartoesDentro: true, cartoesSemSobrepor: true, semRolagemNoPainel: true });
   await expectNoHorizontalOverflow(page);
 }
 const foto = async (page: Page, info: TestInfo, nome: string) => { await page.screenshot({ path: info.outputPath(`${nome}.png`) }); };
@@ -39,14 +38,14 @@ const foto = async (page: Page, info: TestInfo, nome: string) => { await page.sc
 test('mestre sem capa e com capa: visão geral, personagens e navegação até a ficha', async ({ page }, info) => {
   await openDemo(page); await medirInicio(page);
   await expect(page.getByText('Sem capa')).toBeVisible();
-  await expect(page.locator('.home-char')).toHaveCount(3);
+  await expect(page.locator('.home-grupo .cd-cards > li')).toHaveCount(3);
   await expect(page.getByRole('button', { name: 'Configurações da campanha', exact: true })).toHaveCount(1);
   await expect(page.locator('[data-testid="campanha-inicio"] input[type=file], [data-testid="campanha-inicio"] input[type=range]')).toHaveCount(0);
   await foto(page, info, 'inicio-sem-capa');
   await semearCapa(page); await page.reload();
   await expect(page.getByRole('img', { name: 'Capa da campanha' })).toBeVisible();
   await medirInicio(page); await foto(page, info, 'inicio-com-capa');
-  await page.getByRole('region', { name: 'Aventureiros' }).getByRole('button', { name: /Lydia Valenmoor/ }).click();
+  await page.getByRole('region', { name: 'Aventureiros' }).locator('.cd-card-main', { hasText: 'Lydia Valenmoor' }).click();
   await expect(page.getByRole('heading', { name: 'Lydia Valenmoor' }).first()).toBeVisible();
   await foto(page, info, 'ficha-aberta');
 });
@@ -126,29 +125,25 @@ test('larguras de painel, tela dividida e histórico', async ({ page }, info) =>
   await expect(page.getByRole('heading', { name: campaignName, exact: true }).first()).toBeVisible();
 });
 
-test('layout aprovado: descrição e aventureiros na largura toda; Diário e Participantes em metades, empilhados quando estreito', async ({ page }, info) => {
+test('layout aprovado: Diário e Locais fixados lado a lado (empilhados quando estreito); grupo na largura toda; ações só do mestre', async ({ page }, info) => {
   await openDemo(page);
   const medir = () => page.locator('[data-testid="campanha-inicio"]').evaluate(home => {
     const r = (e: Element) => e.getBoundingClientRect();
-    const diario = r(home.querySelector('.home-columns > .home-sec')!), gente = r(home.querySelector('.home-columns > .home-people')!);
-    const desc = r(home.querySelector('.home-desc')!), grade = r(home.querySelector('.home-party')!), cartoes = [...home.querySelectorAll('.home-party > li')].map(r);
-    const membros = [...home.querySelectorAll('.home-people li.camp')].map(r);
-    const util = r(home).width - 2 * (desc.left - r(home).left);
-    return {
-      lado: Math.abs(diario.top - gente.top) < 2, metades: Math.abs(diario.width - gente.width) <= 1.5, empilhado: gente.top >= diario.bottom - 1,
-      descricaoNaLargura: Math.abs(desc.width - util) <= 2,
-      aventureirosNaLargura: Math.abs(grade.width - util) <= 2 && Math.abs(Math.max(...cartoes.map(c => c.right)) - grade.right) <= 2,
-      todos: cartoes.length === 3,
-      membrosIguais: membros.length === 2 && membros.every(m => Math.abs(m.width - membros[0].width) < 1 && Math.abs(m.height - membros[0].height) < 1),
-    };
+    const diario = r(home.querySelector('.home-topo > .home-diario')!), locais = r(home.querySelector('.home-topo > .home-locais')!), grupo = r(home.querySelector('.home-grupo .cd-cards')!);
+    const util = r(home).width - 2 * (diario.left - r(home).left);
+    return { lado: Math.abs(diario.top - locais.top) < 2, empilhado: locais.top >= diario.bottom - 1, grupoNaLargura: Math.abs(grupo.width - util) <= 2, cartaoDoDiarioInteiro: !!home.querySelector('button.home-diario-card') };
   });
+  await expect(page.locator('.home-grupo .cd-cards')).toBeVisible();
   const larga = (page.viewportSize()?.width ?? 0) >= 1024;
-  await expect.poll(medir).toMatchObject({ descricaoNaLargura: true, aventureirosNaLargura: true, todos: true, membrosIguais: true, ...(larga ? { lado: true, metades: true } : { empilhado: true }) });
+  await expect.poll(medir).toMatchObject({ grupoNaLargura: true, cartaoDoDiarioInteiro: true, ...(larga ? { lado: true } : { empilhado: true }) });
+  await expect(page.getByRole('group', { name: 'Ações rápidas' })).toHaveCount(0);   // as ações são botões soltos no canto da capa
+  for (const nome of ['Nova entrada no Diário', 'Criar NPC rápido']) await expect(page.getByRole('button', { name: nome, exact: true })).toBeVisible();
   await expectNoHorizontalOverflow(page); await foto(page, info, 'layout-aprovado');
-  if (larga) { await page.locator('.content:has(>.home)').evaluate(el => { (el as HTMLElement).style.maxWidth = '600px'; }); await expect.poll(medir).toMatchObject({ empilhado: true, membrosIguais: true }); }
+  if (larga) { await page.locator('.content:has(>.home)').evaluate(el => { (el as HTMLElement).style.maxWidth = '600px'; }); await expect.poll(medir).toMatchObject({ empilhado: true }); }
   await page.goto('?demo=jogador');
-  await expect(page.getByRole('button', { name: 'Sair da campanha' })).toHaveCount(0);
-  await expect(page.locator('.home-columns .home-people li.camp').first()).toBeVisible();
-  await expect.poll(medir).toMatchObject({ membrosIguais: true });
-  await foto(page, info, 'participantes-do-jogador');
+  for (const nome of ['Nova entrada no Diário', 'Criar NPC rápido', 'Distribuir itens e moedas', 'Gerenciar pessoas']) await expect(page.getByRole('button', { name: nome, exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Documentos/ })).toBeVisible();
+  await expect(page.locator('.home-grupo .cd-cards')).toBeVisible();
+  await expect.poll(medir).toMatchObject({ grupoNaLargura: true });
+  await foto(page, info, 'inicio-do-jogador');
 });

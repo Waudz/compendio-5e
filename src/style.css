@@ -1817,3 +1817,34 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .topbar .topbar-modulo-linha .nav-item{flex:1 1 auto;width:auto}
 .topbar-fixar{min-width:28px;padding:0}
 .topbar-fixar svg{width:14px;height:14px;flex:none}
+
+/* Início enxuto: capa, último diário + locais fixados, grupo. */
+.home-cover-acoes{position:absolute;z-index:2;top:10px;right:10px;display:flex;gap:6px}
+.home .home-cover-acoes .home-edit{position:static}
+.home .home-acao{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--text);cursor:pointer}
+.home .home-acao:hover,.home .home-acao:focus-visible{border-color:var(--accent)}
+.home-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.home-topo>*{min-width:0}
+.home-diario-card{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;padding:18px 20px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;cursor:pointer;font:inherit}
+.home-diario-card:hover,.home-diario-card:focus-visible{border-color:var(--accent)}
+.home-diario-tag{font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.home-diario-card h3{margin:0;font-size:clamp(18px,2.4cqw,24px);line-height:1.2;text-wrap:balance}
+.home-diario-card time{font-size:12px}
+.home-diario-card p{margin:4px 0 0;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.home-diario-abrir{margin-top:8px;font-size:14px;color:var(--accent)}
+.home-locais-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.home-locais-topo h2{margin:0}
+.home-locais-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:10px}
+.home-local{display:flex;flex-direction:column;width:100%;text-align:left;padding:0;overflow:hidden;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;cursor:pointer;font:inherit}
+.home-local:hover,.home-local:focus-visible{border-color:var(--accent)}
+.home-local-foto{aspect-ratio:16/9;display:grid;place-items:center;background:var(--hover);color:var(--muted);overflow:hidden}
+.home-local-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.home-local-texto{display:flex;flex-direction:column;gap:1px;padding:8px 10px 9px;min-width:0}
+.home-local-texto strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.home-local-texto small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-local-vazio{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:64px;background:transparent;color:var(--text-2);border:1px dashed var(--line);border-radius:10px;cursor:pointer;font:inherit;font-size:14px}
+.home-local-vazio:hover,.home-local-vazio:focus-visible{border-color:var(--accent);color:var(--text)}
+.home-grupo h2 small{font-weight:400;color:var(--muted)}
+.home-grupo h2{flex-wrap:wrap}.home-grupo h2 .home-gerenciar{margin-left:auto;font-size:13px;font-weight:400;white-space:nowrap}
+.home-grupo .cd-cards.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px 8px}
+@container (max-width:720px){.home-topo{grid-template-columns:minmax(0,1fr)}.home-locais-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}

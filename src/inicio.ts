@@ -36,12 +36,13 @@ export function formatarDataHarptos(d: Partial<DataHarptos> | null | undefined):
 export type BlocoTexto = { type?: string; props?: Record<string, unknown>; content?: unknown; children?: unknown };
 export type EntradaDiario = {
   id: string; titulo: string;
+  /** Número da sessão, quando o mestre o deu à entrada. */ numero?: number | null;
   dataSessao?: DataHarptos | null;
   publicada: boolean;                  // jogadores só veem entradas publicadas/autorizadas
   atualizadaEm: string;                // ISO; desempata a "mais recente"
   conteudo: BlocoTexto[];
 };
-export type Aventureiro = { /** Ausente = ativo. */ situacao?: import("./cicloPersonagem").Situacao; /** Personagem de quem está olhando. */ meu?: boolean; descricao?:string; /** Nome e alcunha originais, para a pesquisa. */ busca?: string; id: string; nome: string; classe: string; /** null em personagens guiados: o nível é privado (não consta da identidade pública). */ nivel: number | null; retratoUrl?: string | null; /** Aviso de privacidade, quando quem olha vê algo que a campanha não vê. */ nota?: string; /** Mostrada abaixo do nome, em itálico, quando nome e alcunha são exibidos. */ alcunha?: string };
+export type Aventureiro = { /** Ausente = ativo. */ situacao?: import("./cicloPersonagem").Situacao; /** Personagem de quem está olhando. */ meu?: boolean; descricao?:string; /** Nome e alcunha originais, para a pesquisa. */ busca?: string; id: string; nome: string; classe: string; /** Raça, quando quem olha a conhece. */ raca?: string; /** null em personagens guiados: o nível é privado (não consta da identidade pública). */ nivel: number | null; retratoUrl?: string | null; /** Aviso de privacidade, quando quem olha vê algo que a campanha não vê. */ nota?: string; /** Mostrada abaixo do nome, em itálico, quando nome e alcunha são exibidos. */ alcunha?: string };
 
 /** Fontes de dados do Início. Cada uma é opcional: sem fonte, o Início mostra "ainda não disponível" em vez de dados falsos. */
 export type FonteDiario = { maisRecente: (campanhaId: string, papel: Role) => Promise<Res<EntradaDiario | null>> };

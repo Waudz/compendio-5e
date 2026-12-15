@@ -33,6 +33,8 @@ export const dataSessao = (r: Pick<Registro, "meta">): DataHarptos | null => {
   const s = (r.meta as { sessao?: Partial<DataHarptos> }).sessao;
   return s && Number.isInteger(s.ano) && (ehFesta(s.festa) || [s.dia, s.mes].every(n => Number.isInteger(n))) ? s as DataHarptos : null;
 };
+/** Número da sessão (opcional: one shots e resumos soltos não têm). */
+export const numeroSessao = (r: Pick<Registro, "meta">): number | null => { const n = (r.meta as { numero?: unknown }).numero; return typeof n === "number" && Number.isInteger(n) && n > 0 && n < 1000 ? n : null; };
 /** Mais recentes primeiro: data da sessão (ano, mês, dia) e, em empate ou ausência, última atualização. */
 export function ordenarDiario(rs: Registro[]): Registro[] {
   const chave = (r: Registro) => { const d = dataSessao(r); return d ? ordemDaData(d) : -1; };

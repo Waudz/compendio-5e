@@ -48,8 +48,8 @@ test('mestre cria 5 entradas (4 publicadas, 1 rascunho); a lista, a página inic
   await expect(page.locator('.registro-item:visible').first()).toBeVisible();
   // pela página inicial
   await navigate(page, 'Início');
-  await page.getByRole('region', { name: 'Diário', exact: true }).getByRole('button', { name: 'Ver todo o Diário' }).click();
-  await expect(page.locator('.registro-item:visible')).toHaveCount(n);
+  await page.getByRole('region', { name: 'Diário', exact: true }).getByRole('button', { name: /Abrir no Diário/ }).click();
+  await expect(page.locator('.registro.diario h1:visible')).toBeVisible();
   // persiste após recarregar
   await page.reload();
   await expect(page.getByRole('heading', { name: /./ }).first()).toBeVisible();
@@ -59,7 +59,9 @@ test('mestre cria 5 entradas (4 publicadas, 1 rascunho); a lista, a página inic
 
 test('jogador: só vê entradas publicadas e abre todas, pela lista e pela página inicial', async ({ page }) => {
   await openDemo(page, 'jogador');
-  await page.getByRole('region', { name: 'Diário', exact: true }).getByRole('button', { name: 'Ver todo o Diário' }).click();
+  await page.getByRole('region', { name: 'Diário', exact: true }).getByRole('button', { name: /Abrir no Diário/ }).click();
+  await expect(page.locator('.registro.diario h1:visible')).toBeVisible();
+  await navigate(page, 'Diário');
   const itens = page.locator('.registro-item:visible');
   await expect(itens.first()).toBeVisible();
   await expect(page.locator('.registro-item:visible .badge')).toHaveCount(0);
