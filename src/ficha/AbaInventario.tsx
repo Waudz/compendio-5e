@@ -24,6 +24,7 @@ import {BookOpenText, ScanSearch, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, C
 import { useEffect, useState } from "react";
 import { itemDaCampanha, useVersaoCatalogo } from "../catalogue/campanha";
 import { avisarConhecimento, useCodexApi } from "../compendio/conhecimento";
+import { HistoricoDeMovimentacoes, useHistoricoDisponivel } from "../itens/HistoricoDeMovimentacoes";
 import { avisarRegistros } from "../registrosStore";
 import { jogadorPodeAdicionar } from "../catalogue/disponibilidade";
 import { srdItem, exigeSintonia as exigeSintoniaDoItem } from "../catalogue/srd-2014-items";
@@ -80,6 +81,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const [texto, setTexto] = useState(""), [adicionando, setAdicionando] = useState(false), [janela, setJanela] = useState<Janela>(null), [moedasAbertas, setMoedasAbertas] = useState(false);
   const filtro: FiltroInv = FILTROS.some(([v]) => v === filtroGuardado) ? filtroGuardado : "todos";   // preferência antiga não vale mais
   const codex = useCodexApi(), [falha, setFalha] = useState("");
+  const historicoNovo = useHistoricoDisponivel(), [historicoAberto, setHistoricoAberto] = useState(false);
   useVersaoCatalogo();
   const bancoDeItens = useBancoDeItens(), exemplares = useExemplares(), [documentoAberto, setDocumentoAberto] = useState<Documento>();
   const { descobertaDe } = exemplares;
@@ -248,7 +250,11 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
         })}</ul>}
     </section>
 
-    {estado.historico.length > 0 && <section className="ficha-bloco" aria-label="Histórico de movimentações">
+    {historicoNovo && campaignId && personagemId ? <section className="ficha-bloco">
+      <details className="ficha-recolhivel" onToggle={e => setHistoricoAberto((e.currentTarget as HTMLDetailsElement).open)}><summary><History size={14} aria-hidden="true"/> <span>Histórico de movimentações</span> <ChevronDown size={14} aria-hidden="true"/></summary>
+        {historicoAberto && <HistoricoDeMovimentacoes cid={campaignId} alvo={personagemId}/>}</details>
+    </section>
+    : estado.historico.length > 0 && <section className="ficha-bloco" aria-label="Histórico de movimentações">
       <details className="ficha-recolhivel"><summary><History size={14} aria-hidden="true"/> <span>Histórico de movimentações ({estado.historico.length})</span> <ChevronDown size={14} aria-hidden="true"/></summary>
         <ol className="ficha-historico">{estado.historico.map((m, i) => { const texto = m.itemId ? m.texto.replace("{item}", srdItem(m.itemId)?.nome ?? "item") : m.texto, Icone = iconeDoMovimento(texto);
           return <li key={m.em + i}><span className="ficha-historico-icone" aria-hidden="true"><Icone size={14}/></span><span>{texto}</span><time dateTime={m.em || undefined} title={m.em ? new Date(m.em).toLocaleString("pt-BR") : undefined}>{quando(m.em)}</time></li>; })}</ol></details>

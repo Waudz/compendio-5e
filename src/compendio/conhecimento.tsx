@@ -102,6 +102,12 @@ export type CodexAviso = {
   read_at: string | null;
   created_at: string;
 };
+/** 0075: uma mudança de quantidade (moeda ou exemplar) no histórico consolidado. */
+export type OrigemDoMovimento = "compra" | "venda" | "recompensa" | "transferencia" | "consumo" | "ajuste";
+export type Movimentacao = { id: number; alvoTipo: "ficha" | "npc" | "recipiente"; alvoId: string; alvoNome: string; ator: string | null; origem: OrigemDoMovimento; texto: string; tipo: "moeda" | "item"; chave: string; item: ItemDeNpc | null; delta: number; antes: number; depois: number; em: string };
+export type FiltroDeMovimentacoes = { alvo?: string; tipo?: "moeda" | "item"; origem?: OrigemDoMovimento; desde?: string; antesDe?: number; limite?: number };
+/** Aparência da variação escolhida na linha da venda (0075): só nome, descrição e imagem do exemplar entregue. */
+export type AparenciaDaLinha = { customName?: string; description?: string; imageId?: string };
 export type ComercioPorOfertas = { id: string; nome: string; financeiro: string | null; version: number; vinculos: string[] };
 export type OfertaDoInventario = { unlimited?:boolean; exemplar: ItemDeNpc; oferta: string | null; valor: number | null; moeda: Preco["u"] | null };
 export type OrigemComercial = { id: string; nome: string; itens: OfertaDoInventario[] };
@@ -218,8 +224,12 @@ export interface CodexApi {
     disponivel: () => Promise<boolean>;
     /** 0073: NPC acompanhante pode pagar, troco sem electro/platina e "Pagou…" no histórico. Falso enquanto não aplicada. */
     v0073?: () => Promise<boolean>;
-    entregar: (cid: string, origem: { comercio?: string; storage?: string; version: number }, linhas: { item: string; destino: string; quantidade: number; tipo?: "produto" | "consumo" | "servico" | "levar" }[], operacao: string, pagamentos: { pagador: string; valor: number; moeda: string }[]) => Promise<void>;
+    /** 0075: variação por linha e histórico consolidado. Falso enquanto não aplicada. */
+    v0075?: () => Promise<boolean>;
+    entregar: (cid: string, origem: { comercio?: string; storage?: string; version: number }, linhas: { item: string; destino: string; quantidade: number; tipo?: "produto" | "consumo" | "servico" | "levar"; aparencia?: AparenciaDaLinha }[], operacao: string, pagamentos: { pagador: string; valor: number; moeda: string }[]) => Promise<void>;
   };
+  /** 0075: histórico consolidado de movimentações (o mestre vê tudo; o jogador, as próprias fichas). */
+  movimentacoes?: { disponivel: () => Promise<boolean>; listar: (cid: string, filtro: FiltroDeMovimentacoes) => Promise<Movimentacao[]> };
   inventarioDosLocais?(): Promise<boolean>;
   todosOsDepositos?(cid: string): Promise<Deposito[]>;
   /** 0040: religar o NPC e o local de um armazenamento já criado, e coletar de um recipiente na recompensa de um encontro. Falso enquanto não aplicada. */
@@ -524,10 +534,26 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     entregaComercial: {
       disponivel: async () => { const r = await client.rpc("codex_entrega_comercial_capability"); return !r.error && r.data === true; },
       v0073: async () => { const r = await client.rpc("codex_comercio_0073_capability"); return !r.error && r.data === true; },
+      v0075: async () => { const r = await client.rpc("codex_comercio_0075_capability"); return !r.error && r.data === true; },
       entregar: async (cid, origem, linhas, operacao, pagamentos) => conferirComercio(await client.rpc("codex_entrega_comercial_lote", {
         p_campaign: cid, p_comercio: origem.comercio ?? null, p_storage: origem.storage ?? null,
         p_version: origem.version, p_linhas: linhas, p_operation: operacao, p_pagamentos: pagamentos,
       })),
+    },
+    movimentacoes: {
+      disponivel: async () => { const r = await client.rpc("codex_comercio_0075_capability"); return !r.error && r.data === true; },
+      listar: async (cid, f) => {
+        let q = client.from("codex_movimentacoes").select("id,alvo_tipo,alvo_id,alvo_nome,ator,origem,texto,tipo,chave,item,delta,antes,depois,em").eq("campaign_id", cid);
+        if (f.alvo) q = q.eq("alvo_id", f.alvo);
+        if (f.tipo) q = q.eq("tipo", f.tipo);
+        if (f.origem) q = q.eq("origem", f.origem);
+        if (f.desde) q = q.gte("em", f.desde);
+        if (f.antesDe) q = q.lt("id", f.antesDe);
+        const r = await q.order("id", { ascending: false }).limit(Math.min(200, f.limite ?? 60));
+        if (r.error) throw Error(ERRO_CODEX);
+        return (r.data as { id: number; alvo_tipo: Movimentacao["alvoTipo"]; alvo_id: string; alvo_nome: string; ator: string | null; origem: OrigemDoMovimento; texto: string; tipo: Movimentacao["tipo"]; chave: string; item: ItemDeNpc | null; delta: number; antes: number; depois: number; em: string }[])
+          .map(x => ({ id: x.id, alvoTipo: x.alvo_tipo, alvoId: x.alvo_id, alvoNome: x.alvo_nome, ator: x.ator, origem: x.origem, texto: x.texto, tipo: x.tipo, chave: x.chave, item: x.item, delta: x.delta, antes: x.antes, depois: x.depois, em: x.em }));
+      },
     },
     comercioPorOfertas: {
       listar: async (cid, registro) => {

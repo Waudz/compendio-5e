@@ -4,7 +4,9 @@
 // A operação é do servidor (0066/0067), atômica e idempotente; depois dela fica um recibo na tela até o mestre fechar.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Gift, Search, Users, X } from "lucide-react";
-import { useCodexApi } from "../compendio/conhecimento";
+import { useCodexApi, type AparenciaDaLinha } from "../compendio/conhecimento";
+import { itemDaCampanha } from "../catalogue/campanha";
+import { personalizacaoDaVariacao, type VariacaoDeItem } from "../itens/personalizacao";
 import { useDenominacoesDaCampanha } from "../RegistrosContext";
 import { Modal } from "../ui/Modal";
 import { Passo, SeletorDeMoeda, PRECO_MAXIMO, textoDoTotal } from "../itens/Movimentacao";
@@ -22,7 +24,7 @@ import "./caixa.css";
 export type LinhaComercial = { item: string; nome: string; disponivel: number; preco?: Preco; itemId?: string; baseItemId?: string; imageId?: string; tipo?: "produto" | "consumo" | "servico" | "levar" };
 type Destino = { id: string; nome: string };
 type Origem = { comercio?: string; storage?: string; version: number };
-type Entrega = LinhaComercial & { destino: string; quantidade: number; chave: number; gratis?: boolean };
+type Entrega = LinhaComercial & { destino: string; quantidade: number; chave: number; gratis?: boolean; /** 0075: variação do catálogo escolhida nesta linha. */ variacao?: string };
 type Modalidade = "venda" | "entrega";
 type Recibo = { pagadores: { nome: string; pago: Preco[]; saiu?: Preco[]; troco?: Preco[]; saldo?: Preco[] }[]; entregas: { nome: string; itens: string[] }[]; cobrou: boolean };
 
@@ -70,6 +72,22 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
   const [v0073, setV0073] = useState(false);
   useEffect(() => { let vivo = true; void api?.v0073?.().then(ok => { if (vivo) setV0073(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
   const npcsPagadores = v0073 ? npcs : [];
+  const [v0075, setV0075] = useState(false);
+  useEffect(() => { let vivo = true; void api?.v0075?.().then(ok => { if (vivo) setV0075(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
+  /** Variações narrativas do catálogo para a linha: mercadoria que sai da loja ou refeição para levar (não no comércio antigo por ofertas). */
+  const variacoesDe = (l: Entrega): VariacaoDeItem[] => {
+    if (!v0075 || origem.comercio) return [];
+    const id = (l.tipo ?? "produto") === "produto" ? l.itemId : l.tipo === "levar" ? servicos.find(s => s.id === l.item)?.catalogId : undefined;
+    const c = id && !id.startsWith("unid-") ? itemDaCampanha(id) : undefined;
+    return c && !c.mascara ? c.variacoes ?? [] : [];
+  };
+  const variacaoDe = (l: Entrega) => l.variacao ? variacoesDe(l).find(v => v.id === l.variacao) : undefined;
+  const aparenciaDe = (l: Entrega): AparenciaDaLinha | undefined => {
+    const v = variacaoDe(l); if (!v) return undefined;
+    const p = personalizacaoDaVariacao(v, l.nome);
+    const a = Object.fromEntries(Object.entries({ customName: p.customName, description: p.description, imageId: p.imageId }).filter(([, x]) => typeof x === "string" && x)) as AparenciaDaLinha;
+    return Object.keys(a).length ? a : undefined;
+  };
   const quemPodePagar = [...pessoas, ...npcsPagadores];
   const nomeDe = (id: string) => quemPodePagar.find(p => p.id === id)?.nome ?? "Personagem";
   const cobrar = modalidade === "venda";
@@ -103,11 +121,11 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
 
   // validação
   const quantidades = new Map<string, number>();
-  const agrupadas = new Map<string, { item: string; tipo?: Entrega["tipo"]; destino: string; quantidade: number }>();
+  const agrupadas = new Map<string, { item: string; tipo?: Entrega["tipo"]; destino: string; quantidade: number; aparencia?: AparenciaDaLinha }>();
   for (const l of linhas) {
     quantidades.set(l.item, (quantidades.get(l.item) ?? 0) + l.quantidade);
-    const chave = JSON.stringify([l.item, l.destino, l.tipo]);
-    agrupadas.set(chave, { item: l.item, tipo: l.tipo, destino: l.destino, quantidade: (agrupadas.get(chave)?.quantidade ?? 0) + l.quantidade });
+    const aparencia = aparenciaDe(l), chave = JSON.stringify([l.item, l.destino, l.tipo, aparencia?.customName ?? null]);
+    agrupadas.set(chave, { item: l.item, tipo: l.tipo, destino: l.destino, quantidade: (agrupadas.get(chave)?.quantidade ?? 0) + l.quantidade, ...(aparencia ? { aparencia } : {}) });
   }
   const problemas: string[] = [];
   if (!linhas.length) problemas.push("Adicione ao menos uma mercadoria ou serviço.");
@@ -157,7 +175,7 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
       // releitura só para o recibo: se falhar, o recibo mostra apenas o valor cobrado
       const depois = await Promise.all(quem.map(async id => { try { return (await codex?.guardador?.(cid, id))?.coins as Carteira | undefined; } catch { return undefined; } }));
       const porDestino = new Map<string, string[]>();
-      for (const l of linhas) porDestino.set(l.destino, [...(porDestino.get(l.destino) ?? []), `${l.quantidade}× ${l.nome}${l.gratis ? " (cortesia)" : ""}`]);
+      for (const l of linhas) porDestino.set(l.destino, [...(porDestino.get(l.destino) ?? []), `${l.quantidade}× ${variacaoDe(l)?.nome ?? l.nome}${l.gratis ? " (cortesia)" : ""}`]);
       setRecibo({
         cobrou: pagamentos.length > 0,
         entregas: [...porDestino].map(([id, itens]) => ({ nome: nomeDe(id), itens })),
@@ -231,6 +249,9 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
                   : <select aria-label={`Consumo de ${l.nome}`} value={l.tipo} onChange={e => alterar(l.chave, { tipo: e.target.value === "levar" ? "levar" : "servico" })}>
                     <option value="servico">No local</option><option value="levar">Levar</option></select>}
               </span>}
+              {variacoesDe(l).length > 0 && (l.tipo ?? "produto") !== "consumo" && l.tipo !== "servico" && <span className="caixa-campo caixa-variacao"><small>Variação</small>
+                <select aria-label={`Variação de ${l.nome}`} value={l.variacao ?? ""} onChange={e => alterar(l.chave, { variacao: e.target.value || undefined })}>
+                  <option value="">{l.nome}</option>{variacoesDe(l).map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}</select></span>}
               <span className="caixa-campo caixa-qtd"><small>Qtd.</small>
                 <Passo valor={l.quantidade} min={1} max={Math.min(9999, l.disponivel)} rotulo={`Quantidade de ${l.nome}`} onChange={n => alterar(l.chave, { quantidade: n })}/></span>
               {cobrar && <span className="caixa-campo caixa-preco"><small>Preço unit.</small>
