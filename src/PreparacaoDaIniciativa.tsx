@@ -65,7 +65,7 @@ export function PreparacaoDaIniciativa({ combate, campaignId, retratos, bonus, a
   const outros = combate.combatentes.filter(c => ![...doAventureiro.values()].includes(c));
   const grupos: { titulo: string; lado: "aventureiros" | "acompanhantes" | "inimigos"; linhas: Linha[] }[] = [
     { titulo: "Aventureiros", lado: "aventureiros", linhas: aventureiros.filter(a => doAventureiro.has(a.id)).map(a => ({ chave: `a:${a.id}`, nome: a.nome, aventureiro: a, combatente: doAventureiro.get(a.id), retrato: a.retratoUrl })) },
-    { titulo: "Acompanhantes", lado: "acompanhantes", linhas: outros.filter(c => c.lado !== "inimigo").map(linhasDe) },
+    { titulo: "Companheiros", lado: "acompanhantes", linhas: outros.filter(c => c.lado !== "inimigo").map(linhasDe) },
     { titulo: "Inimigos", lado: "inimigos", linhas: outros.filter(c => c.lado === "inimigo").map(linhasDe) },
   ];
   const modificadorDaRef = useModificadores(grupos.flatMap(g => g.linhas).flatMap(l => (l.combatente?.ref ? [l.combatente.ref] : l.aventureiro ? [{ tipo: "personagem" as const, id: l.aventureiro.id }] : [])));
@@ -116,19 +116,19 @@ export function PreparacaoDaIniciativa({ combate, campaignId, retratos, bonus, a
 
   return <section className="ini-preparacao" aria-label="Preparação do combate">
     <div className="ini-prep-topo">{adicionar}
-      <span className="muted" role="status">{!participantes.length ? "Escolha quem vai ao combate." : faltam ? `Falta${faltam > 1 ? "m" : ""} ${faltam} iniciativa${faltam > 1 ? "s" : ""}.` : "Todas as iniciativas informadas."}</span>
+      {participantes.length > 0 && <span className="muted" role="status">{faltam ? `Falta${faltam > 1 ? "m" : ""} ${faltam} iniciativa${faltam > 1 ? "s" : ""}.` : "Todas as iniciativas informadas."}</span>}
       {podeFinalizar && <button type="button" className="btn-link" onClick={descartar}>Finalizar combate</button>}
       <button type="button" className="btn-primary" disabled={!participantes.length || faltam > 0} onClick={comecar}><Swords size={15} aria-hidden="true"/> Iniciar combate</button>
     </div>
-    {!combate.combatentes.length && !aventureiros.length && <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum combatente ainda</strong><span>Use Adicionar combatentes ou envie um encontro preparado.</span></div>}
-    {grupos.map(g => {
+    {!combate.combatentes.length && <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum combate ativo</strong></div>}
+    {grupos.filter(g => g.linhas.length > 0).map(g => {
       const ativos = g.linhas.filter(participa);
       return <section key={g.lado} className="ini-prep-grupo" aria-label={g.titulo}>
         <header><h2>{g.titulo}</h2>
           {g.linhas.length > 0 && <button type="button" className="btn-link" aria-label={`Rolar ${g.titulo.toLowerCase()}`} disabled={!ativos.length} onClick={() => rolar(ativos)}>Rolar todos</button>}
           {g.lado === "inimigos" && g.linhas.length > 1 && <button type="button" className="btn-link" disabled={ativos.length < 2} onClick={() => rolar(ativos, true)}>Rolar por grupo</button>}
         </header>
-        {!g.linhas.length ? <p className="muted">{g.lado === "inimigos" ? "Nenhum inimigo." : g.lado === "acompanhantes" ? "Nenhum acompanhante." : aventureiros.length ? "Nenhum aventureiro no combate." : "Nenhum aventureiro na campanha."}</p> : <ul>{g.linhas.map(l => {
+        <ul>{g.linhas.map(l => {
           const marcado = participa(l), c = l.combatente, modo = modoDe(l, g.lado === "aventureiros"), mod = modDe(l);
           const ativo = marcado && !!c;   // os controles existem sempre (desativados fora do combate): marcar não muda a altura nem as colunas da linha
           return <li key={l.chave} className={marcado ? "ini-prep-linha" : "ini-prep-linha fora"}>
@@ -145,7 +145,7 @@ export function PreparacaoDaIniciativa({ combate, campaignId, retratos, bonus, a
             <span className="ini-prep-total">{ativo && modo === "d20" && Number.isFinite(c!.iniciativa) ? `= ${c!.iniciativa}` : ""}</span>
             <button type="button" className="btn-secondary ini-icone" aria-label={`Rolar iniciativa de ${l.nome}`} title={`1d20 ${sinal(mod)}`} disabled={!ativo} onClick={() => rolar([l])}><Dices size={15} aria-hidden="true"/></button>
           </li>;
-        })}</ul>}
+        })}</ul>
       </section>;
     })}
   </section>;

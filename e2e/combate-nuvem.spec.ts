@@ -69,7 +69,7 @@ test('mestre: encontro → combate → turnos, dano, condição → recarregar �
   await page.getByRole('button', { name: 'Mais ações do combate', exact: true }).click();
   await page.getByRole('button', { name: 'Finalizar combate', exact: true }).click();
   await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
-  await expect(page.getByText('Nenhum combatente ainda')).toBeVisible();
+  await expect(page.getByText('Nenhum combate ativo')).toBeVisible();
   await navigate(page, 'Encontros');
   await expect(page.getByRole('listitem', { name: 'Encontro Emboscada na estrada' })).toBeVisible();
   await page.getByRole('listitem', { name: 'Encontro Emboscada na estrada' }).getByRole('button', { name: 'Ações de Emboscada na estrada', exact: true }).click(); await page.getByRole('menuitem', { name: 'Restaurar original', exact: true }).click();

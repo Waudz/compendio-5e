@@ -22,10 +22,10 @@ it("busca personagens pela fonte real de registros, sem injetar AventureirosCont
  fireEvent.change(screen.getByLabelText("Buscar combatentes"), { target: { value: "Lydia" } });
  await adicionarDaJanela("Lydia (personagem)");
  expect(await screen.findByText(/Ficha indisponível/)).toBeTruthy();
- expect(screen.getByText("Escolha quem vai ao combate.")).toBeTruthy();
+ expect(screen.getByText("Nenhum combate ativo")).toBeTruthy();
 });
 it("uma única pesquisa filtra as fontes selecionadas e só Avulso mostra o formulário", async () => {
- render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda"); fireEvent.click(screen.getByRole("button", { name: "Adicionar combatentes" }));
+ render(<IniciativaPanel/>); await screen.findByText("Nenhum combate ativo"); fireEvent.click(screen.getByRole("button", { name: "Adicionar combatentes" }));
  expect(screen.getAllByRole("searchbox")).toHaveLength(1);
  fireEvent.click(screen.getByRole("button", { name: "Bestiário" }));
  fireEvent.change(screen.getByLabelText("Buscar combatentes"), { target: { value: "goblin" } });

@@ -119,7 +119,7 @@ test('ficha e iniciativa são o mesmo estado: dano, cura, temporários e condiç
   await mestre.getByRole('button', { name: 'Mais ações do combate' }).click();
   await mestre.getByRole('button', { name: /Finalizar combate/ }).click();
   await mestre.getByRole('button', { name: 'Finalizar', exact: true }).click();
-  await expect(mestre.getByText('Nenhum combatente ainda')).toBeVisible();
+  await expect(mestre.getByText('Nenhum combate ativo')).toBeVisible();
   await expect(page.getByTestId('ficha-pv')).toHaveText('7 / 12');
   await expectNoHorizontalOverflow(mestre);
   // o jogador não tem acesso à iniciativa

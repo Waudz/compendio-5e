@@ -51,7 +51,7 @@ export function RetratoQuadrado({ src, tipo = "avulso", tamanho = 44, icone, amp
   // sem imagem (ou sem acesso a ela) o visualizador fecha: nunca reaparece sozinho com outra
   useEffect(() => { if (!visivel) setAberta(false); }, [visivel]);
   const retrato = <span className="retrato-q" data-tipo={tipo} style={{ width: tamanho, height: tamanho }}>
-    {visivel ? <img src={endereco} alt="" loading="lazy" style={estiloEnquadramento(enquadramento!)} onError={() => setFalhou(true)}/> : <span className="retrato-q-vazio" aria-hidden="true" data-testid="retrato-placeholder"><Icone size={Math.round(tamanho * 0.5)}/></span>}
+    {visivel ? <img src={endereco} alt="" loading="lazy" decoding="async" style={estiloEnquadramento(enquadramento!)} onError={() => setFalhou(true)}/> : <span className="retrato-q-vazio" aria-hidden="true" data-testid="retrato-placeholder"><Icone size={Math.round(tamanho * 0.5)}/></span>}
   </span>;
   if (!ampliar || !visivel) return retrato;
   return <>
