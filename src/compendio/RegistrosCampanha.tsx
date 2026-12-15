@@ -148,7 +148,7 @@ const PAPEIS: readonly Papel[] = ['author', 'recipient', 'creator'];
 /** Vínculo de um registro que ainda não foi salvo. */
 const NOVO = "__novo__";
 /** Ocupação e localização do NPC ficam numa linha própria do formulário. */
-const LOCALIZACAO_NPC = ["occupation", "birthplace", "residence"];
+const LOCALIZACAO_NPC = ["birthplace", "residence"];   // a Função tem linha própria
 export function EditorConhecimento({
   entry,
   category,
@@ -176,7 +176,7 @@ export function EditorConhecimento({
   const verDepois = useRef(false);
   // NPC: "Mostrar aos jogadores" ao lado de Função. NPC novo nasce desligado; no existente vale o estado atual e só muda se o mestre mexer.
   const funcaoInicial = !!entry && (entry.revealed ?? []).includes("occupation");
-  const [mostrarFuncao, setMostrarFuncao] = useState(funcaoInicial);
+  const [mostrarFuncao, setMostrarFuncao] = useState(entry ? funcaoInicial : true);   // NPC novo: a função nasce visível (o registro em si continua oculto)
   // NPC: vínculo principal (um só); quem o vê é decidido na visibilidade do próprio vínculo (vale para todos os membros)
   const gruposDeNpcs = useGruposDeNpcs(), [vinculoPrincipal, setVinculoPrincipal] = useState<string | null>(null);
   const vinculoAtual = (entry ? gruposDeNpcs.grupos.find(g => g.members.includes(entry.id))?.id : undefined) ?? "";
@@ -516,8 +516,9 @@ export function EditorConhecimento({
         <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <div className="cd-rapido-resto" hidden={rapido}>
-      {campos.filter((f) => !f.long && !(category === "npc" && LOCALIZACAO_NPC.includes(f.id))).map(campo)}
+      {campos.filter((f) => !f.long && !(category === "npc" && (LOCALIZACAO_NPC.includes(f.id) || f.id === "occupation"))).map(campo)}
       {category==="npc"&&!!fields.nickname?.trim()&&<ExibicaoDoNome nome={title} alcunha={fields.nickname} valor={fields.nameDisplay} onChange={v=>setFields(x=>({...x,nameDisplay:v==="name"?"":v}))}/>}
+      {category==="npc"&&campos.some(f=>f.id==="occupation")&&<div className="cd-editor-funcao">{campos.filter(f=>f.id==="occupation").map(campo)}</div>}
       {category==="npc"&&<div className="cd-editor-trio">{campos.filter((f) => LOCALIZACAO_NPC.includes(f.id)).map(campo)}</div>}
       </div>
       {category==="npc"&&!entry&&<button type="button" className="btn-link cd-rapido-alternar" aria-expanded={!rapido} onClick={() => setRapido(r => !r)}>{rapido ? "Mais campos" : "Menos campos"}</button>}

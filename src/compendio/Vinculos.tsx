@@ -55,7 +55,7 @@ function agrupados(links: CodexLink[]) {
 }
 
 /** Mesma lista para mestre, jogador e prévia. Sem `controles`, mostra somente o que foi recebido. */
-export function ListaVinculos({ links, rows, controles, onOpenContent, semAbrir = false, marcarOcultos = false, semCategoria = false }: { /** O título do grupo já diz o tipo: não repete na linha. */ semCategoria?: boolean; /** Visão do mestre: marca os vínculos que os jogadores não veem. */ marcarOcultos?: boolean; links: CodexLink[]; rows: readonly LinhaCompendio[]; controles?: ControlesVinculo; onOpenContent: (s: TabSpec) => void; /** No editor, o vínculo é só identificado: abrir descartaria o que está sendo editado. */ semAbrir?: boolean }) {
+export function ListaVinculos({ links, rows, controles, onOpenContent, semAbrir = false, marcarOcultos = false, semCategoria = false, detalhe }: { /** Texto da linha no lugar da descrição da relação (ex.: o tipo do local). */ detalhe?: (l: CodexLink) => string; /** O título do grupo já diz o tipo: não repete na linha. */ semCategoria?: boolean; /** Visão do mestre: marca os vínculos que os jogadores não veem. */ marcarOcultos?: boolean; links: CodexLink[]; rows: readonly LinhaCompendio[]; controles?: ControlesVinculo; onOpenContent: (s: TabSpec) => void; /** No editor, o vínculo é só identificado: abrir descartaria o que está sendo editado. */ semAbrir?: boolean }) {
   const context = useAbrirEmAba();
   // com controles (edição), cada relação é uma linha própria, pois cada uma se remove e tem seu cargo
   const grupos = controles ? links.map(l => [l]) : agrupados(links);
@@ -67,7 +67,7 @@ export function ListaVinculos({ links, rows, controles, onOpenContent, semAbrir 
       return <li key={link.id}>
         <button type="button" className="cd-relation" disabled={semAbrir} onClick={e => { if (!context.aoClicar(e, spec)) onOpenContent(spec); }} onAuxClick={e => context.aoBotaoDoMeio(e, spec)} onMouseDown={e => { if (e.button === 1) e.preventDefault(); }} onContextMenu={e => context.aoClicarDireitoRelacionado(e, spec, onOpenContent)}>
           <ImagemLinha row={rows.length ? row : { ...row, entry: undefined, image: row.category === 'character' ? row.image : null }} size={40}/>
-          <span><strong>{link.title}</strong>{" "}<small>{[grupo.map(descricaoDoVinculo).join(' · '), semCategoria ? '' : nomesCategoria[link.category]].filter(Boolean).join(' · ')}</small></span>
+          <span><strong>{link.title}</strong>{" "}<small>{(detalhe ? detalhe(link) : [grupo.map(descricaoDoVinculo).join(' · '), semCategoria ? '' : nomesCategoria[link.category]].filter(Boolean).join(' · '))}</small></span>
         </button>
         {marcarOcultos && grupo.every(l => l.revealed === false) && <Oculto/>}
         {controles?.onEditar && <button type="button" className="cd-icon" disabled={controles.busy} aria-label={`Editar vínculo com ${link.title}`} onClick={()=>controles.onEditar!(link)}><Pencil size={15}/></button>}
