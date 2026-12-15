@@ -467,6 +467,9 @@ export function EditorConhecimento({
     return category === "npc" && f.id === "occupation" ? <Fragment key={f.id}>{rotulo}
       <label className="cd-check"><input type="checkbox" checked={mostrarFuncao} onChange={(e) => setMostrarFuncao(e.target.checked)}/> Mostrar a função aos jogadores</label></Fragment> : rotulo;
   };
+  const [relacionadosAbertos, setRelacionadosAbertos] = useState(false);
+  const relacionadosVisiveis = linksDoRascunho.filter((l) => !vagas.some((v) => v.kind === l.kind && v.outgoing === l.outgoing) && !(novaForma && l.outgoing && ehPapel(l.kind))).length;
+  const temRelacionados = relacionadosVisiveis > 0;
   const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado && !(f.autoria && novaForma) && (!f.sePreenchido || !!entry?.fields?.[f.id] || (documento && f.id === 'context')) && (!f.banco0026 || comRumor || !!entry?.fields?.[f.id]))
     // no documento, este campo descreve o objeto em si; o texto escrito nele é o Conteúdo
     .map((f) => documento && f.id === 'context' ? { ...f, label: 'Descrição', ajuda: 'Como o documento é: aparência, estado, onde estava. Não é o texto dele.' } : f);
@@ -546,7 +549,8 @@ export function EditorConhecimento({
       <CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={setText} citaveis={citaveis} /></>}
       <div className="cd-editor-longos">{campos.filter((f) => f.long && !(documento && f.id === "context") && !(category === "npc" && f.id === "summary")).map(campo)}</div>
       {(!novaForma || linksDoRascunho.some((l) => !(l.outgoing && ehPapel(l.kind)))) && <section className="cd-relations" aria-label="Vínculos">
-          <h3>{category === "npc" ? "Relacionados" : "Vínculos"}</h3>
+          {category === "npc" ? <button type="button" className="btn-link cd-relacionar-alguem" aria-expanded={relacionadosAbertos || temRelacionados} onClick={() => setRelacionadosAbertos(v => !v)}>{temRelacionados ? `Relacionados (${relacionadosVisiveis})` : relacionadosAbertos ? "Relacionados" : "+ Relacionar alguém"}</button> : <h3>Vínculos</h3>}
+          {(category !== "npc" || relacionadosAbertos || temRelacionados) && <>
           
           {vinculos.error && <Aviso erro t={vinculos.error} />}
           {/* os que ocupam um campo próprio são removidos no próprio campo, acima; pessoas e locais de dentro vêm do vínculo principal do NPC e da hierarquia (nada é apagado) */}
@@ -567,6 +571,7 @@ export function EditorConhecimento({
               setReferencias(rs=>[...rs.filter(r=>r.token!==chosen.id),{token:chosen.id,data:{category:'item',systemId:'dnd5e-2014',definitionId,title:definition.nome,description:[],fields:{},sheet:secoesDaDefinicao(definition),registered:false}}]);
             }
             setAdicionados(xs=>[...xs,{source,target,relation,linha:{id:'draft:'+crypto.randomUUID(),targetId:chosen.id,title:chosen.title,category:(chosen.category==='catalog-item'?'item':chosen.category) as CodexLink['category'],kind:relation.kind,relation:source===idDaPagina?relation.label:relation.inverse,outgoing:source===idDaPagina,revealed:relation.revealed}}]);}} />}
+      </>}
       </section>}
       {category === "npc" ? <details className="cd-so-mestre" open={!!secret.trim() || !!fields.summary?.trim()}><summary>Só mestre</summary>
         {campos.filter((f) => f.id === "summary").map((f) => ({ ...f, label: "Resumo curto" })).map(campo)}

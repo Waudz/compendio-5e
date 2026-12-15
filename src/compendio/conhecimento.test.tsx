@@ -445,6 +445,7 @@ describe("Compêndio unificado", () => {
     expect(carta().queryByRole("button", { name: /^Remover vínculo/ })).toBeNull();
     fireEvent.click(editarNaCarta());
     const editor = within(screen.getByRole("dialog", { name: /^Editar (registro|NPC)$/ }));
+    expect(await editor.findByRole("button", { name: /Relacionados \(1\)/ })).toBeTruthy();
     expect(editor.getByRole("button", { name: "Vincular registro" })).toBeTruthy();
     vi.spyOn(window, "confirm").mockReturnValue(true);
     fireEvent.click(await editor.findByRole("button", { name: "Remover vínculo com Daggerford" }));
@@ -624,7 +625,8 @@ describe("Compêndio unificado", () => {
       const editor = within(await screen.findByRole('dialog'));
       fireEvent.change(editor.getByRole('textbox', { name: 'Nome' }), { target: { value: 'Taberneira' } });
       fireEvent.click(editor.getByRole('button', { name: 'Mais campos' }));
-      fireEvent.click(editor.getByRole('button', { name: 'Vincular registro' }));
+      fireEvent.click(editor.queryByRole('button', { name: '+ Relacionar alguém' }) ?? editor.getByRole('button', { name: 'Vincular registro' }));
+      if (!editor.queryByRole('group', { name: 'Vincular registro' })) fireEvent.click(editor.getByRole('button', { name: 'Vincular registro' }));
       const painel = within(editor.getByRole('group', { name: 'Vincular registro' }));
       expect(screen.getAllByRole('dialog')).toHaveLength(1);   // nada de janela sobre janela
       fireEvent.click(await painel.findByRole('button', { name: /Vila do Vau/ }));
