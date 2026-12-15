@@ -91,6 +91,13 @@ test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter 
   const alvo = dist.getByLabel('Destinatário de Espada longa');
   await alvo.selectOption({ index: 1 });
   await page.screenshot({ path: info.outputPath('04-distribuicao-parcial.png') });
+  // distribuição coletiva das moedas: "Selecionar todos" marca todo mundo e a divisão fica igual para cada personagem
+  const quem = dist.getByRole('group', { name: 'Quem recebe moedas' });
+  await dist.getByRole('button', { name: 'Selecionar todos os destinatários' }).click();
+  const caixas = quem.getByRole('checkbox');
+  for (let i = 0, n = await caixas.count(); i < n; i++) await expect(caixas.nth(i)).toBeChecked();
+  await expect(dist.getByRole('status').filter({ hasText: 'Cada personagem' })).toBeVisible();
+  await expect(dist.getByRole('button', { name: 'Limpar destinatários' })).toBeVisible();
   await dist.getByRole('button', { name: 'Confirmar distribuição' }).click();
   await expect(page.getByText('Tesouro distribuído.')).toBeVisible();
   // o recipiente foi descontado na hora: sobram a cota de malha e a poção, e as moedas seguiram a escolha (todos os personagens)

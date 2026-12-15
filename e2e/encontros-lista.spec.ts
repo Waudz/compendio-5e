@@ -25,11 +25,13 @@ test('Seleção de encontros: indicadores, filtros, lista e grade, e retorno pre
     await page.screenshot({ path: info.outputPath('lista-lista-1920.png') });
     await page.setViewportSize({ width: 1440, height: 900 });
   }
-  await page.getByRole('button', { name: 'Em andamento', exact: true }).click();
+  await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+  await page.getByLabel('Filtrar por estado', { exact: true }).selectOption('em_andamento');
   await expect(page.getByText('Nenhum encontro com esse filtro.')).toBeVisible();
-  await page.getByRole('button', { name: 'Todos', exact: true }).click();
+  await page.getByLabel('Filtrar por estado', { exact: true }).selectOption('todos');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Abrir encontro Ninho das Aranhas' }).click();
   await voltarAosEncontros(page);
-  await expect(page.getByRole('button', { name: 'Visualizar em lista' })).toHaveAttribute('aria-pressed', 'true');   // a preferência de visão é mantida
+  await expect(page.getByRole('button', { name: 'Visualizar em grade' })).toBeVisible();   // a preferência de visão é mantida
   await expectNoHorizontalOverflow(page);
 });
