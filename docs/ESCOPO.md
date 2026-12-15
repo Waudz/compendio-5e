@@ -71,6 +71,7 @@ Mestrar uma sessão completa de D&D 5e (regras de 2014) no Compêndio. Priorizar
 
 - Encontro tem uma página só (descrição, criaturas, recipientes, tesouro geral), igual antes, durante e depois do combate, e acompanha o combate sozinho.
 - Criaturas sempre individuais (iguais são agrupadas só na tela). Cada instância tem PV, CA, notas, tesouro e, se o mestre personalizar, habilidades próprias; a instância nunca altera o Bestiário.
+- **Regras da preparação e da ordem (decididas após a sessão de 12/12):** preparar e iniciar são etapas separadas, também no combate criado direto pela Iniciativa. Antes de iniciar ninguém tem o turno e alterar iniciativas reordena livremente; o combate só inicia com todas as iniciativas informadas, e enquanto isso não há rodada nem avançar/voltar turno. Iniciativa não informada é campo vazio, nunca zero (zero e negativos são resultados válidos). Para criaturas o mestre informa o **dado** e o sistema soma o bônus; para aventureiros informa o **total** dito pelo jogador (os dois modos disponíveis para qualquer linha). Aliados (NPCs, acompanhantes) aparecem em seção própria e não entram ao selecionar todos os aventureiros. Ordem: maior iniciativa; empate entre criaturas iguais segue a ordem natural dos nomes (Zumbi 1, 2, … 10); empate entre combatentes diferentes o mestre resolve, e a ordem manual prevalece; a ordem fica estável entre rodadas, PV, condições e sincronizações. Durante o combate, alterar uma iniciativa não muda o combatente ativo.
 - **Iniciativa:** exclusiva do mestre. "Adicionar combatentes" é uma janela única (personagens, NPCs, Bestiário, encontros, avulso). A preparação da Iniciativa é uma tela única (aventureiros, acompanhantes, inimigos; d20 ou total); o combate só começa com todas as iniciativas. Turnos pulam adversários a 0 PV; aliados continuam (testes de morte). Só NPC com ficha entra na Iniciativa.
 - **Tesouro** (substitui "Loot" na interface): itens podem ter CD de obtenção, com teste por criatura e resultado por instância; novos tesouros são de obtenção direta. Distribuição numa janela única para Encontros e Iniciativa: escolher origens, itens e destinatários e confirmar; tesouro de criatura viva só sai por escolha explícita; restaurar não desfaz entregas.
 
@@ -105,13 +106,40 @@ Mestrar uma sessão completa de D&D 5e (regras de 2014) no Compêndio. Priorizar
 
 - Em produção: migrações até a 0068. Propostas não aplicadas e situação de cada uma: [LEIA-ME das migrações](../supabase/migrations/LEIA-ME.md).
 - **Próxima sessão da campanha:** por volta de 25/12/2026 ou 01/01/2027.
-- **Prioridade:** estabilizar, consertando os testes que falham (unitários em `src/compendio*`, `conhecimento`, `persistenciaServidor`, `fichaJogo`, `retrato`, `simulacaoDeSessao`; E2E em `combate-nuvem`, `criatura-instancia`, `encontro-ninho`) e os rollbacks que faltam (0053, 0054, 0055).
+- **Prioridade:** a ordem pós-sessão da seção 13 (P0 desempenho e comércio). Em paralelo, estabilizar, consertando os testes que falham (unitários em `src/compendio*`, `conhecimento`, `persistenciaServidor`, `fichaJogo`, `retrato`, `simulacaoDeSessao`; E2E em `combate-nuvem`, `criatura-instancia`, `encontro-ninho`) e os rollbacks que faltam (0053, 0054, 0055).
 - **Pendências do comércio:** aviso persistente de saída de moedas, saldo no carrinho antes de confirmar, variação por linha, acompanhantes como pagadores, refeições para levar, histórico consolidado.
 - **Imagens no Storage:** migração 0068 aplicada em 15/12/2026 (PR #189); falta conferir a mudança das imagens antigas e medir o tráfego. Depois: imagens dos itens próprios e capa/retratos.
 - **Depois:** inventário do grupo; distribuição direta pelo catálogo; montarias; textos editoriais que faltam.
 - **Falta validar com contas reais** (mestre e jogador em aparelhos diferentes): distribuição chegando aos inventários, sincronização entre aparelhos, PWA instalada em Android e iPhone, nome, e-mail e senha pelo Perfil.
 
-## 13. Pendências herdadas das issues antigas (a reverificar)
+## 13. Retorno da sessão de 12/12/2026 (primeira sessão real inteira)
+
+Relato do William e decisões combinadas com o ChatGPT em 12–14/12, registrados aqui em 15/12/2026. Princípio: **o Compêndio assume a parte operacional (cálculos, quantidades, quem paga o quê) e o mestre só mestra.** Nenhuma funcionalidade grande nova antes de amadurecer as existentes.
+
+**O que aconteceu na mesa**
+- O app travou com todos conectados. Egress de 6,62 GB em dois dias (limite gratuito de 5 GB, ciclo de 10/12/2026 a 10/01/2027) com 10 usuários ativos; **no dia 11, 91,2% veio do PostgREST (consultas ao banco), não das imagens**. Exceder o limite não bloqueou o uso na sessão. Consumo excessivo e lentidão podem ser problemas distintos.
+- Encontros funcionaram bem como preparação.
+- Iniciativa: o NPC aliado entrava junto ao enviar os jogadores; para monstros pedia o total em vez do dado; jogadores entravam com iniciativa zerada e, ao preenchê-la depois, o monstro continuava com o turno; criaturas iguais empatadas apareciam fora de ordem (Zumbi 3, 1, 2).
+- Faltaram efeitos de combate além das condições (preso na teia da aranha, mortos-vivos afastados por Afastar Mortos-Vivos).
+- Tesouro: era preciso distribuir item por item.
+- Comércio não funcionou: o mestre consultou os itens pela referência e lançou direto nos inventários, calculando à mão quantidades, destinatários e quanto cada um pagava.
+
+**Prioridades pós-sessão (ordem do William)**
+
+| Prioridade | Tema | Situação em 15/12/2026 |
+|---|---|---|
+| P0 | Desempenho e consumo do Supabase | parcial: leituras compartilhadas e cache (`src/leituras.ts`, 12/12), versão antes de reler fichas/combate/encontros, imagens no Storage (0068). **Falta:** atacar o PostgREST (consultas repetidas, registros inteiros quando bastam alguns campos, releituras por tempo real, dados que ninguém está vendo, ciclos de atualização), medir no painel do Supabase e simular o mestre e sete jogadores por horas medindo tráfego e desempenho (`leituras-pos-sessao.test.ts` cobre só um trecho). Pagar o Pro não é a solução definitiva. |
+| P0 | Comércio funcional e venda coletiva | implementado em 14/12 (carrinho único, cobrança por personagem, divisão, desconto, troco, migrações 0064–0067). **Falta:** confirmar no uso real; um paga pelos outros, oferta gratuita e negociação de preço por linha; pendências da seção 12. |
+| P1 | Distribuição coletiva de tesouro | implementada nos Encontros (várias origens, uma confirmação). **Falta:** grade itens × personagens com "restam" e resumo por destinatário, se a janela atual não bastar; e a **distribuição pela página Itens** (abaixo). |
+| P1 | Preparação unificada da Iniciativa | implementada em 14/12 (`PreparacaoDaIniciativa.tsx`, 0065): seções Aventureiros, Acompanhantes e Inimigos, dado ou total, início só com todas as iniciativas; desempate natural e manual em `src/combate.ts`. **Falta:** conferir no uso real as regras da seção 7. |
+| P2 | Layout dos encontros | **pendente:** manter a estrutura; edição direta da descrição; um só caminho para adicionar criaturas (hoje há Adicionar e Selecionar); selecionar várias criaturas para editar, duplicar ou remover. |
+| depois do P0 | Efeitos de combate | **pendente** (abaixo). |
+
+**Distribuir itens e moedas pela página Itens (pendente).** Botão "Distribuir itens" na página Itens do Compêndio, sem precisar de inventário, encontro ou comércio: reaproveita a janela de seleção de tesouro das criaturas do encontro (aprovada pelo William; preservar o layout dela), com pesquisa e filtros que mantêm a seleção, moedas (PC, PP, PO) no mesmo seletor, quantidade por destinatário e uma única confirmação que cria os exemplares (não desconta moedas de ninguém). Continua havendo a entrega individual pelo menu do item. As quatro origens (catálogo cria exemplares; inventário transfere; encontro distribui tesouro; comércio vende e cobra) devem usar a mesma interface coletiva, cada uma com suas regras.
+
+**Efeitos de combate (pendente, depois do desempenho).** Na Iniciativa, três tipos: condições oficiais; efeitos conhecidos (Teia de aranha: Impedido com teste para escapar; Afastar Mortos-Vivos: afasta-se da origem, sem reações, ações limitadas, termina ao sofrer dano ou em 1 minuto; Marca do Caçador; Maldição; Bênção; Perdição; Fúria; Concentração); e efeitos personalizados do mestre. Cada efeito com origem, duração em rodadas, descrição, condições associadas, modificadores e critério de encerramento, consultável na própria Iniciativa. Primeiro registrar e cronometrar; automatizar magias depois.
+
+## 14. Pendências herdadas das issues antigas (a reverificar)
 
 As issues abaixo foram fechadas em 15/12/2026 na limpeza do GitHub; o texto completo continua nelas. Muito do que pediam pode já ter sido feito depois; antes de trabalhar num item, conferir na versão atual.
 
