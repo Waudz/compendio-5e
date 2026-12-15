@@ -1813,3 +1813,6 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .topbar-fixar.fixo{color:var(--accent-text,var(--accent))}
 .topbar-fixar:disabled{opacity:.35}
 .topbar .nav-item.na-barra{cursor:default;color:var(--text-2);opacity:.8}
+.topbar .topbar-modulo-linha .nav-item{flex:1 1 auto;width:auto}
+.topbar-fixar{min-width:28px;padding:0}
+.topbar-fixar svg{width:14px;height:14px;flex:none}
