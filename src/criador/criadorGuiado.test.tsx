@@ -147,7 +147,7 @@ describe('criador guiado na navegação real (desktop)', () => {
     expect(botoes().map(b => b.querySelector('.etapa-nome')!.textContent)).toEqual(['Identidade', 'Raça', 'Classe', 'Origem', 'Atributos', 'Equipamentos iniciais', 'Revisão']);
     expect(marcas().map(m => m.textContent).join('')).toBe('');
     irEtapa('Identidade');
-    for (const rotulo of ['Nome do personagem', 'Alcunha', 'Ocupação', 'Descrição', 'História', 'Vínculos pessoais', 'Observações']) expect(screen.getByRole('textbox', { name: rotulo }), rotulo).toBeTruthy();
+    for (const rotulo of ['Nome do personagem', 'Alcunha', 'Função', 'Descrição', 'História', 'Vínculos pessoais', 'Observações']) expect(screen.getByRole('textbox', { name: rotulo }), rotulo).toBeTruthy();
     for (const rotulo of ['Naturalidade', 'Residência']) expect(screen.getAllByRole('combobox', { name: rotulo })).toHaveLength(1);   // um campo por informação
     fireEvent.change(screen.getByLabelText('Nome do personagem'), { target: { value: 'Thorin' } });
     fireEvent.click(screen.getByRole('button', { name: 'Visibilidade de Nome' }));

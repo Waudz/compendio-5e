@@ -70,7 +70,7 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
       <div><dt>Nível</dt><dd>{origem.level || "—"}</dd></div>
     </dl>
     <h3 className="escolha-divisor">Informações pessoais <small>opcional</small></h3>
-    <div className="identidade-origem"><CamposDeOrigem value={historia} onChange={contar} marca={id => marca(ORIGEM_PUBLICA[id], id === "ocupacao" ? "Ocupação" : id === "naturalidade" ? "Naturalidade" : "Residência")}/></div>
+    <div className="identidade-origem"><CamposDeOrigem value={historia} onChange={contar} marca={id => marca(ORIGEM_PUBLICA[id], id === "ocupacao" ? "Função" : id === "naturalidade" ? "Naturalidade" : "Residência")}/></div>
     <h3 className="escolha-divisor">Descrição e história <small>opcional</small></h3>
     <div className="campo-visivel"><label>Descrição
       <textarea aria-label="Descrição" rows={2} maxLength={4000} disabled={somenteFicha && descricaoPublica} value={descricaoPublica ? identity.description : historia.descricao ?? ""}
@@ -89,7 +89,7 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
  *  formulário. Com `identidade` (dono ou mestre), cada campo mostra se é público; sem ela, nenhuma marca. */
 export function ConsultaIdentidade({ historia, descricao, identidade, lugares, onAbrir }: { historia: Historia; descricao?: string; identidade?: PublicIdentity; /** Locais vinculados a Naturalidade e Residência: aparecem pelo nome, abrindo a consulta. */ lugares?: { naturalidade?: { id: string; titulo: string }; residencia?: { id: string; titulo: string } }; onAbrir?: (s: TabSpec) => void }) {
   const marca = (k: ChaveVisivel | null, campo: string) => identidade && <Marca publico={!!k && ehVisivel(identidade, k)} campo={campo}/>;
-  const linhas = ([["Ocupação", historia.ocupacao, "occupation"], ["Naturalidade", historia.naturalidade, "birthplace"], ["Residência", historia.residencia, "residence"]] as const).filter(([, v]) => v?.trim());
+  const linhas = ([["Função", historia.ocupacao, "occupation"], ["Naturalidade", historia.naturalidade, "birthplace"], ["Residência", historia.residencia, "residence"]] as const).filter(([, v]) => v?.trim());
   const textos = ([["Descrição", descricao?.trim() ? descricao : historia.descricao, "description"], ["História", historia.historia, null], ["Vínculos pessoais", historia.vinculos, null], ["Observações", historia.observacoes, null]] as const).filter(([, v]) => v?.trim());
   return <div className="consulta-identidade">
     {linhas.length > 0 && <dl className="carta-fatos identidade-origem">{linhas.map(([r, v, k]) => <div key={r}><dt>{r} {marca(k, r)}</dt><dd>{(() => { const l = r === "Naturalidade" ? lugares?.naturalidade : r === "Residência" ? lugares?.residencia : undefined; return l && onAbrir ? <BotaoReferencia spec={registroSpec(l.id, l.titulo)} onAbrir={onAbrir}>{l.titulo}</BotaoReferencia> : v!.trim(); })()}</dd></div>)}</dl>}

@@ -417,10 +417,10 @@ describe("Compêndio unificado", () => {
     await codex.link("ca", id, cidade, { kind: "resident", label: "Habita", inverse: "Habitante" });
     await mount("mestre", codex);
     await abrirRegistro("Personagens", "Edric Voss");
-    // o vínculo preenche o campo Residência com o nome do local (clicável); não há cartão separado em Registros relacionados
+    // o vínculo preenche o campo Residência com o nome do local (clicável); não há cartão separado em Relacionados
     expect(await carta().findByText("Residência")).toBeTruthy();
     expect(carta().getAllByRole("button",{name:"Daggerford"})).toHaveLength(1);
-    expect(carta().queryByRole("region",{name:"Registros relacionados"})).toBeNull();
+    expect(carta().queryByRole("region",{name:"Relacionados"})).toBeNull();
     fireEvent.click(editarNaCarta());
     const editor = screen.getByRole("dialog", { name: /^Editar (registro|NPC)$/ });
     const descricao = (await within(editor).findByLabelText("Descrição compartilhada")) as HTMLTextAreaElement;

@@ -210,7 +210,7 @@ describe("ficha de jogo", () => {
     fireEvent.click(screen.getByRole("button", { name: "Editar identidade" }));
     const modal = () => within(screen.getByRole("dialog", { name: "Editar identidade" }));
     fireEvent.change(await modal().findByLabelText("Descrição"), { target: { value: "Um anão de poucas palavras." } });
-    fireEvent.change(modal().getByRole("textbox", { name: "Ocupação" }), { target: { value: "Ferreiro" } });
+    fireEvent.change(modal().getByRole("textbox", { name: "Função" }), { target: { value: "Ferreiro" } });
     fireEvent.change(modal().getByRole("combobox", { name: "Naturalidade" }), { target: { value: "Vila de Pedra" } });
     expect(JSON.stringify((registros as unknown as { dados: unknown[] }).dados[0])).not.toContain("Um anão de poucas palavras.");
     fireEvent.click(modal().getByRole("button", { name: "Salvar" }));
@@ -222,7 +222,7 @@ describe("ficha de jogo", () => {
     expect(JSON.stringify((registros as unknown as { dados: unknown[] }).dados[0])).not.toMatch(/Ferreiro|Vila de Pedra/);
     // reabrir o formulário mostra os mesmos dados
     fireEvent.click(screen.getByRole("button", { name: "Editar identidade" }));
-    expect((modal().getByRole("textbox", { name: "Ocupação" }) as HTMLInputElement).value).toBe("Ferreiro");
+    expect((modal().getByRole("textbox", { name: "Função" }) as HTMLInputElement).value).toBe("Ferreiro");
   });
 
   it("no celular, arrastar para o lado troca de aba; rolagem vertical, controles e a borda não trocam", async () => {

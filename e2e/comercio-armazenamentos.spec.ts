@@ -259,6 +259,6 @@ test('índice de locais abre níveis e pesquisa descendentes recolhidos',async({
  const caminho=page.getByRole('navigation',{name:'Caminho dos locais'});
  await expect(caminho.getByRole('button',{name:'Faerûn',exact:true})).toBeVisible();
  await expect(page.getByRole('tablist',{name:'Seções de Julkoun'})).toHaveCount(0);   // página única, sem abas
- await expect(page.getByRole('region',{name:'Dentro daqui'}).getByText('Cabana de Goro',{exact:true})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Locais'}).getByText('Cabana de Goro',{exact:true})).toBeVisible();
  await page.screenshot({path:info.outputPath('local-com-hierarquia.png')});
 });

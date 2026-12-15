@@ -1,5 +1,5 @@
 /** Campos de história e personalidade (`draft.story`), usados pelo editor e pela ficha. Privados: só dono e mestre. */
-export const CAMPOS_ORIGEM = [["ocupacao", "Ocupação"], ["naturalidade", "Naturalidade"], ["residencia", "Residência"]] as const;
+export const CAMPOS_ORIGEM = [["ocupacao", "Função"], ["naturalidade", "Naturalidade"], ["residencia", "Residência"]] as const;
 /** Campos de texto que também podem apontar para um local do Compêndio. */
 export const LOCAIS_DA_HISTORIA: Partial<Record<string, "naturalidadeLocal" | "residenciaLocal">> = { naturalidade: "naturalidadeLocal", residencia: "residenciaLocal" };
 export const CAMPOS_HISTORIA = [["historia", "História"], ["vinculos", "Vínculos pessoais"]] as const;
