@@ -2,7 +2,7 @@
  *  da categoria e excluir. "Abrir", "nova aba" e "outro grupo" são do menu compartilhado dos cartões. */
 import { useState, type ReactNode } from 'react';
 import { FichaDoNpc } from '../npc/FichaDoNpc';
-import { Backpack, Eye, FilePlus2, Image as Imagem, Pencil, Trash2 } from 'lucide-react';
+import { Backpack, Eye, FilePlus2, Users, Image as Imagem, Pencil, Trash2 } from 'lucide-react';
 import { useCampaigns } from '../CampaignsContext';
 import { useModoJogador } from '../modoJogador';
 import { useBancoDeNpcs, temFicha } from '../npc/estado';
@@ -16,7 +16,7 @@ import { JanelaDeConhecimento } from './GerenciarConhecimento';
 import { JanelaDePosse, temPosse } from './PosseDaDescoberta';
 import { JanelaDeImagensPadrao } from './imagensDaCampanha';
 import { tipoDaDescoberta } from './tiposDescoberta';
-import { EditorConhecimento, garantirRegistro } from './RegistrosCampanha';
+import { EditorConhecimento, edicaoDe, garantirRegistro } from './RegistrosCampanha';
 import { useAcoesDeFixar } from './fixados';
 
 export type AlvoDeAcoes = { titulo: string; entry?: Conhecimento; /** Criatura do catálogo ainda sem registro na campanha. */ criatura?: string };
@@ -46,6 +46,16 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
       texto: criatura ? `Remover ${alvo.titulo} desta campanha? A criatura continua no catálogo.` : `Excluir ${alvo.titulo}? Os registros relacionados serão preservados.`,
       fazer: () => { setFalha(''); return api.remove(active!.campaign.id, e.id, e.version).then(avisarConhecimento, erro => setFalha(erro instanceof Error ? erro.message : 'Não foi possível excluir. Recarregue a versão atual.')); } });
   };
+  const companheiro = (e: Conhecimento) => {
+    if (!api) return;
+    const atual = e.fields?.companion === 'sim';
+    if (!atual && !temFicha(e)) {
+      setConfirmacao({ titulo: 'Criar ficha primeiro', acao: 'Criar ficha', texto: `${e.title} não tem ficha. Um companheiro precisa de ficha (de personagem, de criatura ou personalizada). Criar agora?`, fazer: async () => { setAberta({ tipo: 'ficha', id: e.id }); } });
+      return;
+    }
+    setFalha('');
+    void api.save(active!.campaign.id, e.id, e.version, { ...edicaoDe(e), fields: { ...e.fields, companion: atual ? '' : 'sim' } }).then(avisarConhecimento, erro => setFalha(erro instanceof Error ? erro.message : 'Não foi possível salvar. Recarregue a versão atual.'));
+  };
   const acoesDe = (alvo: AlvoDeAcoes): AcaoDeMenu[] => {
     const e = alvo.entry, fixar = acoesDeFixar(e);
     if (!mestre || !api || (!e && !alvo.criatura)) return fixar;
@@ -56,6 +66,8 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
       // documento só tem Liberado / Não liberado; os demais registros mantêm o conhecimento
       ...(e && ehRegistroDeDocumento(e) ? acaoDeLiberacao(api, active!.campaign.id, e, setFalha) : [{ rotulo: 'Gerenciar conhecimento', icone: Eye, acao: () => abrirDireto(alvo, 'conhecimento') }]),
       ...(e?.category === 'npc' && bancoDeNpcs ? [{ rotulo: temFicha(e) ? 'Gerenciar ficha' : 'Adicionar ficha', icone: FilePlus2, acao: () => setAberta({ tipo: 'ficha' as const, id: e.id }) }] : []),
+      // companheiro do grupo: só NPC com ficha (de personagem, de criatura ou própria); sem ficha, o app pede para criá-la antes
+      ...(e?.category === 'npc' && registrado ? [{ rotulo: e.fields?.companion === 'sim' ? 'Remover de companheiros' : 'Marcar como companheiro', icone: Users, acao: () => companheiro(e) }] : []),
       ...(registrado && temPosse(e!) ? [{ rotulo: ehRegistroDeDocumento(e!) ? 'Gerenciar posse' : 'Entregar ou gerenciar posse', icone: Backpack, acao: () => setAberta({ tipo: 'posse' as const, id: e!.id }) }] : []),
       ...(registrado && e!.category === 'discovery' ? [{ rotulo: 'Gerenciar imagens', icone: Imagem, acao: () => setAberta({ tipo: 'imagens' as const, id: e!.id }) }] : []),
       ...(registrado ? [{ rotulo: e!.category === 'monster' ? 'Remover da campanha' : 'Excluir', icone: Trash2, perigo: true, acao: () => excluir(alvo) }] : []),
