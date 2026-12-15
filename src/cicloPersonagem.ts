@@ -32,6 +32,8 @@ export type CicloApi = {
   /** Conhecimento (nível e informações liberadas) do personagem que virou NPC (0085), só o mestre. */
   lerConhecimento?: (campaignId: string, id: string) => Promise<Res<ConhecimentoDoCiclo>>;
   gravarConhecimento?: (campaignId: string, id: string, d: ConhecimentoDoCiclo) => Promise<Res<true>>;
+  /** 0086: o que os jogadores veem da identidade do personagem que virou NPC ('name', 'race', 'class'). */
+  gravarIdentidade?: (campaignId: string, id: string, liberado: string[]) => Promise<Res<true>>;
 };
 export type ConhecimentoDoCiclo = { nivel: string | null; liberado: string[]; visivel: boolean };
 
@@ -68,6 +70,7 @@ export function criarCicloApi(client: SupabaseClient): CicloApi {
     visivel: (campaignId, id, valor) => rpc("character_visible_set", { p_campaign: campaignId, p_id: id, p_value: valor }, () => true as const),
     lerConhecimento: (campaignId, id) => rpc("character_knowledge_get", { p_campaign: campaignId, p_id: id }, d => d as ConhecimentoDoCiclo),
     gravarConhecimento: (campaignId, id, d) => rpc("character_knowledge_set", { p_campaign: campaignId, p_id: id, p_nivel: d.nivel, p_liberado: d.liberado, p_visivel: d.visivel }, () => true as const),
+    gravarIdentidade: (campaignId, id, liberado) => rpc("character_public_set", { p_campaign: campaignId, p_id: id, p_liberado: liberado }, () => true as const),
     ofertas: campaignId => rpc("character_offers", { p_campaign: campaignId }, d => (d ?? []) as OfertaPersonagem[]),
     responder: (oferta, aceitar) => rpc("character_offer_answer", { p_offer: oferta, p_accept: aceitar }, () => true as const),
     avisos: async campaignId => {

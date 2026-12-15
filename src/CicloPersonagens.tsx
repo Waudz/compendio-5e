@@ -45,10 +45,12 @@ type Ciclo = {
   /** 0085: nível e informações liberadas do personagem que virou NPC (só o mestre); `null` = banco sem a 0085. */
   lerConhecimento: (id: string) => Promise<ConhecimentoDoCiclo | null>;
   gravarConhecimento: (id: string, d: ConhecimentoDoCiclo) => Promise<boolean>;
+  /** 0086: aplica à identidade pública o que o mestre liberou; devolve o erro, ou vazio se deu certo. */
+  gravarIdentidade: (id: string, liberado: string[]) => Promise<string>;
   excluirVarios: (ids: string[]) => void;
   abrirOferta: (o: OfertaPersonagem) => void;
 };
-const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, conhecimento() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, lerConhecimento: async () => null, gravarConhecimento: async () => false, excluirVarios() {}, abrirOferta() {} });
+const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, conhecimento() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, lerConhecimento: async () => null, gravarConhecimento: async () => false, gravarIdentidade: async () => "indisponível", excluirVarios() {}, abrirOferta() {} });
 export const useCiclo = () => useContext(Ctx);
 
 export function CicloProvider({ children }: { children: ReactNode }) {
@@ -129,6 +131,12 @@ export function CicloProvider({ children }: { children: ReactNode }) {
       const r = await api.gravarConhecimento(cid, id, d);
       if (r.ok) { setVolta(x => x + 1); avisarRegistros(); avisarConhecimento(); }
       return r.ok;
+    },
+    gravarIdentidade: async (id, liberado) => {
+      if (!api?.gravarIdentidade || !cid) return "O banco ainda não foi atualizado para esta ação.";
+      const r = await api.gravarIdentidade(cid, id, liberado);
+      if (r.ok) { setVolta(x => x + 1); avisarRegistros(); avisarConhecimento(); }
+      return r.ok ? "" : r.error;
     },
     marcarCompanheiro: async (id, v) => {
       if (!api?.companheiro || !cid) return false;
@@ -314,9 +322,16 @@ function ConhecimentoDoCiclo({ id, onFechar }: { id: string; onFechar: () => voi
   if (dados === undefined) return null;
   if (dados) {
     const entry = { id, category: "npc", systemId: "dnd5e-2014", title: p?.nome ?? "Personagem", version: 0, visible: dados.visivel, revealed: dados.liberado, knowledgeLevel: dados.nivel ?? undefined,
-      fields: { race: p?.raca ?? "" }, registered: true } as unknown as Conhecimento;
+      fields: { race: p?.raca ?? "", occupation: [p?.classeNaLista ?? p?.classe, p?.nivel != null ? `nível ${p.nivel}` : ""].filter(Boolean).join(" · ") }, registered: true } as unknown as Conhecimento;
     return <GerenciarConhecimento entry={entry} links={[]} origem={`ciclo:${id}`} busy={gravando} erro={erroCompleto} onCancelar={onFechar}
-      onSalvar={r => { setGravando(true); setErroCompleto(""); void ciclo.gravarConhecimento(id, { nivel: r.level ?? null, liberado: r.revealed, visivel: r.visible }).then(ok => { setGravando(false); if (ok) onFechar(); else setErroCompleto("Não foi possível salvar. Tente de novo."); }); }}/>;
+      aviso="Ao salvar, o que não estiver marcado deixa de aparecer aos jogadores: Nome (e alcunha), Raça e Função (classe e nível). O retrato segue como está."
+      onSalvar={r => {
+        setGravando(true); setErroCompleto("");
+        const identidade = [...(r.revealed.includes("name") ? ["name"] : []), ...(r.revealed.includes("race") ? ["race"] : []), ...(r.revealed.includes("occupation") ? ["class"] : [])];
+        void ciclo.gravarConhecimento(id, { nivel: r.level ?? null, liberado: r.revealed, visivel: r.visible })
+          .then(async ok => { if (!ok) return "Não foi possível salvar. Tente de novo."; return ciclo.gravarIdentidade(id, identidade); })
+          .then(erro => { setGravando(false); if (!erro) onFechar(); else setErroCompleto(erro); });
+      }}/>;
   }
   return <ConhecimentoSimplesDoCiclo id={id} onFechar={onFechar}/>;
 }
