@@ -12,6 +12,7 @@ VITE_SUPABASE_URL=http://127.0.0.1:54321 \
 VITE_SUPABASE_ANON_KEY=$(node -p "require('/tmp/compendio-lab/contas.json').anonKey") \
   npx vite --port 5180 --strictPort &
 PW_EXEC=/opt/pw-browsers/chromium node scripts/lab/entrar.mjs   # login real; estados em /tmp/compendio-lab/{mestre,jogador}.json
+node scripts/lab/comercio.mjs        # opcional: 4 aventureiros com moedas variadas (troco, saldo insuficiente) para testar o comércio
 ```
 
 `PW_EXEC` só é necessário onde o Chromium do Playwright está fora do lugar padrão (sessões do Claude na nuvem).

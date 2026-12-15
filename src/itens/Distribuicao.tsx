@@ -17,15 +17,16 @@ import { Modal } from "../ui/Modal";
 import { avisarSucesso } from "../ui/aviso";
 import { ImagemDoTesouro } from "./ImagemDoExemplar";
 import { Passo, type LinhaMov } from "./Movimentacao";
+import { QuemRecebeMoedas, useQuemRecebeMoedas } from "./QuemRecebeMoedas";
 import "./movimentacao.css";
 
 type Parte = { id: string; linhaId: string; quantidade: number; destino: string };
-type Opcoes = { envio: Mascara | null; faltaBase: boolean; semNome: boolean };
-const SIGLA: Record<Moeda, string> = { cp: "PC", sp: "PP", ep: "PE", gp: "PO", pp: "PL" };
+export type Opcoes = { envio: Mascara | null; faltaBase: boolean; semNome: boolean };
+export const SIGLA: Record<Moeda, string> = { cp: "PC", sp: "PP", ep: "PE", gp: "PO", pp: "PL" };
 const novoId = () => crypto.randomUUID();
 
 /** Reporta ao pai o que a linha pede (máscara, base faltando); o painel é a mesma interface de sempre, uma vez por linha. */
-function OpcoesDaLinha({ linha, nome, quantidade, onOpcoes, aberto }: { linha: LinhaLoot; nome: string; quantidade: number; onOpcoes: (id: string, o: Opcoes) => void; aberto: boolean }) {
+export function OpcoesDaLinha({ linha, nome, quantidade, onOpcoes, aberto }: { linha: LinhaLoot; nome: string; quantidade: number; onOpcoes: (id: string, o: Opcoes) => void; aberto: boolean }) {
   const o = useOpcoesDeEntrega(linha, nome, quantidade, aberto), chave = JSON.stringify([o.envio, o.faltaBase, o.semNome]);
   useEffect(() => { onOpcoes(linha.id, { envio: o.envio, faltaBase: o.faltaBase, semNome: o.semNome }); }, [chave]);   // eslint-disable-line react-hooks/exhaustive-deps
   return o.painel;
@@ -58,9 +59,8 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   const totalDe = (rep: string) => membros(rep).reduce((n, l) => n + restante(l), 0);
   const [partes, setPartes] = useState<Parte[]>(() => iniciais(true));
   const [opcoes, setOpcoes] = useState<Record<string, Opcoes>>({}), [abertas, setAbertas] = useState<Record<string, boolean>>({}), [vendo, setVendo] = useState<string>();
-  const [dividir, setDividir] = useState(true), [escolhidos, setEscolhidos] = useState<string[] | null>(null), [manuais, setManuais] = useState<Record<string, Record<string, number>>>({});
-  // Com vários personagens, o mestre escolhe quem recebe.
-  const alvosDeMoeda = (escolhidos ?? (personagens.length === 1 ? [personagens[0].id] : [])).filter(id => personagens.some(p => p.id === id));
+  const [manuais, setManuais] = useState<Record<string, Record<string, number>>>({});
+  const quemRecebe = useQuemRecebeMoedas(personagens), alvosDeMoeda = quemRecebe.alvos;
   const pendentes = useRef(new Map<string, string>());
   useEffect(() => { let vivo = true; void (api?.movimentacao?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setEmLote(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
   const linhaDe = (id: string) => originais.find(l => l.id === id)!;
@@ -70,7 +70,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   const nomeAlvo = (id: string) => todos.find(a => a.id === id)?.nome ?? "";
 
   // moedas: por padrão divididas por igual entre os escolhidos; a sobra nunca sai do tesouro
-  const dividirAutomaticamente = dividir || alvosDeMoeda.length === 1;
+  const { dividirAutomaticamente } = quemRecebe;
   const quantasPessoas = Math.max(1, alvosDeMoeda.length);
   const valorDeMoeda = (l: LinhaLoot, alvo: string) => (dividirAutomaticamente ? Math.floor(restante(l) / quantasPessoas) : manuais[l.id]?.[alvo] ?? 0);
   const somaDeMoeda = (l: LinhaLoot) => alvosDeMoeda.reduce((n, a) => n + valorDeMoeda(l, a), 0);
@@ -91,7 +91,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
     });
     const moedasEntrada = moedas.flatMap(l => alvosDeMoeda.filter(a => valorDeMoeda(l, a) > 0).map(a => ({ chave: `moeda:${l.id}:${a}:${valorDeMoeda(l, a)}:${l.distribuida}`, linhaId: l.id, destino: a, quantidade: valorDeMoeda(l, a), mask: null as Mascara | null })));
     return [...itensEntrada, ...moedasEntrada];
-  }, [partes, opcoes, alvosDeMoeda, dividir, manuais, agrupar]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [partes, opcoes, alvosDeMoeda.join(), dividirAutomaticamente, manuais, agrupar]);   // eslint-disable-line react-hooks/exhaustive-deps
   const semDestinoN = partes.filter(p => !p.destino).length, faltaBase = itens.some(l => opcoes[l.id]?.faltaBase), semNomeLongo = partes.some(p => opcoes[p.linhaId]?.semNome && p.quantidade > 20);
   const moedaExcedida = moedas.some(l => sobra(l) < 0);
   const unico = temRecipientes ? !!api?.distribuirOrigens : emLote || entradas.length <= 1;
@@ -174,14 +174,11 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
           {origem && <strong>{origem}</strong>}
           <div className="dist-moeda-chips">{ls.map(l => <span key={l.id} data-moeda={l.moeda}>{restante(l)} {SIGLA[l.moeda!]}</span>)}</div></div>)}
         {carregando ? <p className="mov-ajuda" role="status">Carregando personagens…</p> : !personagens.length ? <p className="mov-ajuda">Nenhum personagem disponível para receber moedas. Todas as moedas permanecerão na origem.</p> : <>
-        <label className="mov-pagar"><input type="checkbox" checked={dividirAutomaticamente} disabled={alvosDeMoeda.length <= 1} onChange={e => setDividir(e.target.checked)}/> Dividir igualmente entre {alvosDeMoeda.length} {alvosDeMoeda.length === 1 ? "personagem" : "personagens"}</label>
-        {personagens.length > 1 && <button type="button" className="btn-link" onClick={() => setEscolhidos(alvosDeMoeda.length === personagens.length ? [] : personagens.map(p => p.id))}>{alvosDeMoeda.length === personagens.length ? "Limpar destinatários" : "Selecionar todos os destinatários"}</button>}
-        <div className="dist-destinatarios" role="group" aria-label="Quem recebe moedas">{personagens.map(p => <label key={p.id} className={alvosDeMoeda.includes(p.id) ? "ativo" : ""}>
-          <input type="checkbox" checked={alvosDeMoeda.includes(p.id)} onChange={() => setEscolhidos(alvosDeMoeda.includes(p.id) ? alvosDeMoeda.filter(x => x !== p.id) : [...alvosDeMoeda, p.id])}/> {p.nome}</label>)}</div>
+        <QuemRecebeMoedas personagens={personagens} estado={quemRecebe}/>
         {!dividirAutomaticamente && <div className="dist-partes">{alvosDeMoeda.map(a => <div key={a} className="dist-parte"><span>{nomeAlvo(a)}</span>
           {moedas.map(l => <Passo key={l.id} valor={manuais[l.id]?.[a] ?? 0} min={0} max={restante(l)} rotulo={`${rotuloDaMoeda(l)} para ${nomeAlvo(a)}`} onChange={n => setManuais(m => ({ ...m, [l.id]: { ...m[l.id], [a]: n } }))}/>)}</div>)}</div>}
         {[...porOrigem.entries()].map(([origem, ls]) => { const passa = ls.find(l => sobra(l) < 0), fica = ls.filter(l => sobra(l) > 0).map(l => `${sobra(l)} ${SIGLA[l.moeda!]}`).join(" · ");
-          return <p key={origem} className="mov-ajuda" role="status">{passa ? `Passa ${-sobra(passa)} ${SIGLA[passa.moeda!]} do que há na origem.` : `${dividirAutomaticamente && alvosDeMoeda.length ? `Cada personagem: ${ls.map(l => `${valorDeMoeda(l, alvosDeMoeda[0])} ${SIGLA[l.moeda!]}`).join(" · ")}. ` : ""}${fica ? `Permanecem na origem: ${fica}.` : "Nada permanece na origem."}`}</p>; })}
+          return <p key={origem} className="mov-ajuda" role="status">{passa ? `Passa ${-sobra(passa)} ${SIGLA[passa.moeda!]} do que há na origem.` : `${dividirAutomaticamente && alvosDeMoeda.length ? `${alvosDeMoeda.length === 1 ? `${nomeAlvo(alvosDeMoeda[0])} recebe` : "Cada personagem"}: ${ls.map(l => `${valorDeMoeda(l, alvosDeMoeda[0])} ${SIGLA[l.moeda!]}`).join(" · ")}. ` : ""}${fica ? `Permanecem na origem: ${fica}.` : "Nada permanece na origem."}`}</p>; })}
         </>}
       </section>}
       <div className="mov-rodape">
