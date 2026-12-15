@@ -86,16 +86,18 @@ describe('serviços e estoque ilimitado 0063',()=>{
   expect((await carteira(a)).currency.sp).toBe(10);expect((await estado(d)).coins).toEqual({});expect((await estado(d)).version).toBe(v);
   expect((await cobrar(d,v,[{character:a,quantity:1}],op)).error).toBeUndefined();
  });
- it('venda ilimitada preserva o estoque, entrega a quantidade e exige pagamento até pelos caminhos de transferência',async()=>{
+ it('venda ilimitada preserva o estoque e entrega a quantidade; sem cobrança (0066) também pela transferência; nunca sai como tesouro (0070)',async()=>{
   const d=await comercio([item('pao')],['pao']),a=await personagem('Comprador',{cp:50});
   const op=randomUUID();expect((await rpc(U.mestre,'codex_trade',C,d,a,'pao',5,JSON.stringify({v:2,u:'cp'}),op)).error).toBeUndefined();
   expect((await estado(d)).items).toMatchObject([{quantity:1}]);expect((await carteira(a)).currency.cp).toBe(40);expect((await carteira(a)).inventory).toMatchObject([{itemId:'pao',quantity:5}]);
   expect((await carteira(a)).inventory[0].id).not.toBe('pao');
-  expect((await rpc(U.mestre,'codex_trade',C,d,a,'pao',1,null,randomUUID())).error).toContain('ilimitado_exige_venda');
-  expect((await rpc(U.mestre,'codex_trade',C,d,a,'pao',1,JSON.stringify({v:0,u:'cp'}),randomUUID())).error).toContain('ilimitado_exige_venda');
+  // desde a 0066 o mestre pode entregar mercadoria ilimitada sem cobrança pela venda direta: não cobra, entrega e o estoque continua
+  expect((await rpc(U.mestre,'codex_trade',C,d,a,'pao',1,null,randomUUID())).error).toBeUndefined();
+  expect((await rpc(U.mestre,'codex_trade',C,d,a,'pao',1,JSON.stringify({v:0,u:'cp'}),randomUUID())).error).toBeUndefined();
+  expect((await carteira(a)).currency.cp).toBe(40);expect((await estado(d)).items).toMatchObject([{quantity:1}]);
   await db.query('insert into public.campaign_encounters(campaign_id,state,version) values($1,$2,1)',[C,JSON.stringify({encontros:[{id:'encontro',nome:'Teste',participantes:[],recompensas:[],atual:{criaturas:[],loot:[]}}]})]);
-  expect((await rpc(U.mestre,'codex_storage_loot_collect',C,d,'pao',null,1,randomUUID(),'encontro',1,'Pão')).error).toContain('ilimitado_exige_venda');
-  expect((await rpc(U.mestre,'codex_transfer_all',C,d,a,JSON.stringify([{item:'pao',quantity:1}]),null,randomUUID())).error).toContain('ilimitado_exige_venda');
+  expect((await rpc(U.mestre,'codex_storage_loot_collect',C,d,'pao',null,1,randomUUID(),'encontro',1,'Pão')).error).toContain('ilimitado_exige_venda');expect((await estado(d)).unlimited).toEqual(['pao']);
+  expect((await rpc(U.mestre,'codex_transfer_all',C,d,a,JSON.stringify([{item:'pao',quantity:1}]),null,randomUUID())).error).toBeUndefined();
   expect((await rpc(U.mestre,'codex_trade_batch',C,d,a,JSON.stringify([{item:'pao',quantity:1,price:{v:2,u:'cp'}}]),true,randomUUID())).error).toBeUndefined();
   expect((await carteira(a)).currency.cp).toBe(38);expect((await estado(d)).items).toMatchObject([{quantity:1}]);
  });
@@ -128,7 +130,9 @@ describe('serviços e estoque ilimitado 0063',()=>{
   await db.exec(readFileSync(join(__dirname,'rollback','0063_servicos_estoque_ilimitado_down.sql'),'utf8'));
   expect(await estado(id)).toEqual(antes);
   expect((await rpc(U.mestre,'codex_commercial_content',C,id,antes.version,'[]',[])).error).toBeDefined();
+  // a entrega sem cobrança é regra da 0066, que o rollback da 0063 não desfaz; o estoque ilimitado continua intacto
   const a=await personagem('Depois do rollback',{gp:1});
-  expect((await rpc(U.mestre,'codex_trade',C,id,a,'pao',1,null,randomUUID())).error).toContain('ilimitado_exige_venda');
+  expect((await rpc(U.mestre,'codex_trade',C,id,a,'pao',1,null,randomUUID())).error).toBeUndefined();
+  expect((await carteira(a)).currency.gp).toBe(1);expect((await estado(id)).items).toEqual(antes.items);
  });
 });

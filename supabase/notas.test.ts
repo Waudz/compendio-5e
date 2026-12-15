@@ -19,6 +19,7 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on functions to anon, authenticated;
 ` + storageStub;
 const migrations = () => readdirSync(dir).filter(f => f.endsWith(".sql")).sort().map(f => readFileSync(join(dir, f), "utf8"));
+const ATE_0051 = readdirSync(dir).filter(f => f.endsWith(".sql") && f < "0052").length;
 
 let db: PGlite;
 type R = { rows: Record<string, unknown>[]; error?: string };
@@ -227,7 +228,8 @@ describe("participação atual e saída da campanha", () => {
 describe("migração reversível e auditoria", () => {
   it("o script de reversão remove tudo que a 0004 criou e a migração pode ser reaplicada", async () => {
     const t = new PGlite(); await t.exec(stub);
-    const ms = migrations(); for (const m of ms) await t.exec(m);
+    // Só até a 0051: as reversões da 0052 em diante suspendem operações sem apagar tabelas ou vínculos (de propósito), então a cadeia destrutiva abaixo não as atravessa.
+    const ms = migrations().slice(0, ATE_0051); for (const m of ms) await t.exec(m);
     const down = readFileSync(join(__dirname, "rollback", "0004_notas_down.sql"), "utf8");
     for (const f of ["0051_aviso_de_item_recebido_down.sql", "0050_enciclopedia_de_criaturas_down.sql", "0049_conhecimento_de_criaturas_down.sql", "0048_transferencia_de_moedas_down.sql", "0047_inventario_de_local_em_encontros_e_cds_down.sql", "0046_conversao_de_estoques_down.sql", "0045_ofertas_comerciais_down.sql", "0044_inventario_dos_locais_down.sql", "0034_galerias_de_imagens_down.sql", "0033_depositos_comercio_down.sql", "0030_nome_ou_alcunha_down.sql", "0026_conhecimento_descobertas_down.sql", "0025_inventario_npc_down.sql", "0022_npc_ficha_de_personagem_down.sql", "0021_personagens_ciclo_de_vida_down.sql", "0020_compendio_cartas_bestiario_down.sql", "0019_compendio_inventario_campanha_down.sql", "0018_compendio_definicoes_campanha_down.sql", "0017_compendio_conhecimento_granular_down.sql", "0016_compendio_paginas_vinculos_down.sql", "0015_compendio_conhecimento_down.sql", "0014_vitais_inventario_atomicos_down.sql", "0011_character_combat_status_down.sql", "0010_campaign_encounters_down.sql", "0009_campaign_combats_down.sql"]) await t.exec(readFileSync(join(__dirname, "rollback", f), "utf8"));   // as migrações mais novas se revertem primeiro
     await t.exec(readFileSync(join(__dirname, "rollback", "0008_character_sheets_persistencia_down.sql"), "utf8"));   // 0008 e 0007 (fichas) dependem de notes.meta (0006)

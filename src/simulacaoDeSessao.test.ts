@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { executarAcao, concentrarEm } from "./ficha/acoesDeClasse";
 import { definirExaustao, descansoCurto, descansoLongo, lerEstadoJogo, pvMaximoComExaustao, resumoDeDescanso, deslocamentoComExaustao } from "./ficha/estadoJogo";
 import { progressLevel2014, resourceLabel2014, sheet2014, statistics2014 } from "./criador/regras-2014";
-import { adicionar, alterarPv, combateVazio, ordenar, proximoTurno, rolarD20, type Encontro } from "./combate";
+import { adicionar, alterarPv, combateVazio, iniciarCombate, ordenar, proximoTurno, rolarD20, type Encontro } from "./combate";
 import { ajustarColeta, ajustarDistribuicao, completarLinhas, estadoLoot, marcarEncontrado, pendenciasLoot } from "./loot";
 import { avisosDeDano } from "./vitais/regrasDeDano";
 import type { CharacterDraft } from "./rules/character-domain";
@@ -38,6 +38,8 @@ describe("simulação de sessão", () => {
     for (const [id, nome, ini, lado, pv] of [["g", "Brann", 3 + 2, "aliado", 40], ["p", "Isolde", 16, "aliado", 38], ["m", "Orrin", 12, "aliado", 28], ["o1", "Goblin 1", 14, "inimigo", 7], ["o2", "Goblin 2", 9, "inimigo", 7]] as const)
       combate = adicionar(combate, { id, nome, iniciativa: ini, lado, pv, pvMax: pv });
     expect(ordenar(combate.combatentes).map(c => c.id)).toEqual(["p", "o1", "m", "o2", "g"]);
+    expect(combate.turno).toBeNull();   // a preparação da Iniciativa (0065) só abre o turno ao iniciar
+    combate = iniciarCombate(combate);
     expect(combate.turno).toBe("p");   // abre no maior da ordem
     for (let i = 0; i < 5; i++) combate = proximoTurno(combate);
     expect(combate.rodada).toBe(2);
