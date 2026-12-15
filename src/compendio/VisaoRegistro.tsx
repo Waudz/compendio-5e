@@ -184,8 +184,22 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const { grupos: vinculosDeNpc } = useGruposDeNpcs(), comerciantes = useComerciantes(!!privado);
   const npcsDoVinculo = ['location', 'organization'].includes(entry.category) ? [...new Set(vinculosDeNpc.filter(g => g.record === entry.id).flatMap(g => g.members))].map(id => items.find(i => i.id === id)).filter((n): n is Conhecimento => !!n).sort((a, b) => a.title.localeCompare(b.title, 'pt-BR')) : [];
   const subordinados = entry.category === 'location' ? links.filter(l => l.kind === 'located' && !l.outgoing && l.category === 'location') : [];
-  const idsNpcsDoVinculo = new Set(npcsDoVinculo.map(n => n.id));
-  const outros = links.filter(l => !idsNpcsDoVinculo.has(l.targetId) && !subordinados.includes(l) && !membros.includes(l) && !vagas.some(v => v.links.includes(l)) && (descobertaPropria ? !(l.outgoing && ehPapel(l.kind)) : !ehDescobertaDoVinculo(l)));
+  const ehPessoa = (c: string) => c === 'npc' || c === 'character';
+  const outros0 = links.filter(l => !subordinados.includes(l) && !membros.includes(l) && !vagas.some(v => v.links.includes(l)) && (descobertaPropria ? !(l.outgoing && ehPapel(l.kind)) : !ehDescobertaDoVinculo(l)));
+  // Personagens do local/organização: vínculo principal dos NPCs + habitantes/naturais/relacionados que são personagens, sem repetir ninguém
+  const pessoas: { id: string; title: string; category: string; spec: TabSpec; detalhe: string; oculto: boolean }[] = [];
+  if (['location', 'organization'].includes(entry.category)) {
+    for (const n of npcsDoVinculo) pessoas.push({ id: n.id, title: n.title, category: n.category, spec: registroSpec(n.id, n.title), detalhe: [n.fields?.occupation?.trim(), comerciantes.has(n.id) ? 'Comerciante' : ''].filter(Boolean).join(' · '), oculto: !n.visible });
+    for (const l of outros0.filter(x => ehPessoa(x.category))) if (!pessoas.some(p => p.id === l.targetId)) {
+      const i = items.find(x => x.id === l.targetId);
+      pessoas.push({ id: l.targetId, title: l.title, category: l.category, spec: l.category === 'character' ? identidadeSpec(l.targetId, l.title) : registroSpec(l.targetId, l.title), detalhe: [i?.fields?.occupation?.trim(), comerciantes.has(l.targetId) ? 'Comerciante' : ''].filter(Boolean).join(' · '), oculto: l.revealed === false });
+    }
+    pessoas.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+  }
+  const idsPessoas = new Set(pessoas.map(p => p.id));
+  const outros = outros0.filter(l => !idsPessoas.has(l.targetId));
+  const TIPOS_RELACIONADOS: [string, string][] = [['organization', 'Organizações'], ['location', 'Locais'], ['npc', 'Personagens'], ['character', 'Personagens'], ['discovery', 'Documentos'], ['item', 'Itens']];
+  const gruposRelacionados = [...new Set([...TIPOS_RELACIONADOS.map(t => t[1]), 'Outros'])].map(titulo => ({ titulo, links: outros.filter(l => (TIPOS_RELACIONADOS.find(t => t[0] === l.category)?.[1] ?? 'Outros') === titulo) })).filter(g => g.links.length);
   // O jogador com identificação completa de um item recebe o ID e vê o mesmo componente da definição.
   const carregada = useDefinicao(entry.category, privado || criatura ? undefined : entry.definitionId, entry.systemId);
   // Se a campanha personalizou a definição, vale a ficha liberada pelo servidor, nunca o original do catálogo.
@@ -237,22 +251,22 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
         <h2>Membros ({new Set(membros.map(l => l.targetId)).size})</h2>
         <ListaVinculos marcarOcultos={privado} links={membros} rows={rows} onOpenContent={onOpenContent}/>
       </section>}
-      {npcsDoVinculo.length > 0 && <section className="cd-relations" aria-label="NPCs vinculados">
-        <h2>NPCs ({npcsDoVinculo.length})</h2>
-        <ul className="cd-relation-list">{npcsDoVinculo.map(n => { const spec = registroSpec(n.id, n.title), row = rows.find(r => r.id === n.id) ?? { id: n.id, title: n.title, category: n.category, subtitle: '', body: '', spec };
-          return <li key={n.id}><button type="button" className="cd-relation" onClick={() => onOpenContent(spec)}><ImagemLinha row={row} size={40}/>
-            <span><strong>{n.title}</strong>{" "}<small>{comerciantes.has(n.id) ? 'Comerciante' : 'NPC'}</small></span></button></li>; })}</ul>
+      {pessoas.length > 0 && <section className="cd-relations" aria-label="Personagens">
+        <h2>Personagens ({pessoas.length})</h2>
+        <ul className="cd-relation-list">{pessoas.map(n => { const row = rows.find(r => r.id === n.id) ?? { id: n.id, title: n.title, category: n.category, subtitle: '', body: '', spec: n.spec };
+          return <li key={n.id}><button type="button" className="cd-relation" onClick={() => onOpenContent(n.spec)}><ImagemLinha row={row} size={40}/>
+            <span><strong>{n.title}</strong>{n.detalhe && <>{" "}<small>{n.detalhe}</small></>}</span></button>{privado && n.oculto && <Oculto/>}</li>; })}</ul>
       </section>}
       {subordinados.length > 0 && <section className="cd-relations" aria-label="Locais subordinados">
         <h2>Locais subordinados</h2>
         <ListaVinculos marcarOcultos={privado} links={subordinados} rows={rows} onOpenContent={onOpenContent}/>
       </section>}
-      {outros.length > 0 && <section className="cd-relations" aria-label="Registros relacionados">
-        <h2>Registros relacionados</h2>
-        <ListaVinculos marcarOcultos={privado} links={outros} rows={rows} onOpenContent={onOpenContent}/>
-      </section>}
+      {gruposRelacionados.map(g => <section key={g.titulo} className="cd-relations" aria-label={g.titulo}>
+        <h2>{g.titulo} ({new Set(g.links.map(l => l.targetId)).size})</h2>
+        <ListaVinculos marcarOcultos={privado} links={g.links} rows={rows} onOpenContent={onOpenContent} semCategoria/>
+      </section>)}
       <DescobertasRelacionadas id={entry.id} links={links} items={items} onOpenContent={onOpenContent}/>
-      {privado && !!entry.secret?.trim() && <section className="cd-private"><h2>Notas do mestre</h2><TextoNarrativo texto={entry.secret} rows={rows} onAbrir={onOpenContent}/></section>}
+      {privado && !!entry.secret?.trim() && <details className="cd-private"><summary><h2>Notas do mestre</h2></summary><TextoNarrativo texto={entry.secret} rows={rows} onAbrir={onOpenContent}/></details>}
     </>}
     {complemento}
   </Carta>;
