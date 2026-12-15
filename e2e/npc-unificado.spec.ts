@@ -31,11 +31,11 @@ test('NPC sem ficha e com ficha: cabeçalho idêntico em todas as abas; a ficha 
  // sem ficha: mesma casca, sem aba mecânica
  const semFicha='Páginas de Aldric';
  const abasSem=page.getByRole('navigation',{name:semFicha}).getByRole('button');
- await expect(abasSem).toHaveText(['Identidade','Inventário']);
+ await expect(abasSem).toHaveText(['Sobre','Inventário']);
  await expect(page.getByText('O Guardião').first()).toBeVisible();
  const inicial=await cabecalho(page);expect(inicial.editar).not.toBeNull();expect(inicial.menu).not.toBeNull();
  await trocar(page,semFicha,'Inventário');expect(await cabecalho(page)).toEqual(inicial);
- await trocar(page,semFicha,'Identidade');expect(await cabecalho(page)).toEqual(inicial);
+ await trocar(page,semFicha,'Sobre');expect(await cabecalho(page)).toEqual(inicial);
  await expectNoHorizontalOverflow(page);
  // adiciona a ficha pelo mesmo menu
  await page.getByRole('button',{name:'Mais ações do NPC',exact:true}).click();await page.getByRole('menuitem',{name:'Adicionar ficha',exact:true}).click();
@@ -68,6 +68,5 @@ test('NPC sem ficha e com ficha: cabeçalho idêntico em todas as abas; a ficha 
  await expect(page.locator('.ficha-identidade').getByText('O Guardião').first()).toBeVisible();
  // continua sendo UM registro
  await irParaPersonagens(page);
- const filtro=page.getByRole('combobox',{name:'Filtrar registros'});if(await filtro.isVisible())await filtro.selectOption('NPCs');else await page.getByRole('button',{name:'NPCs',exact:true}).click();
- await expect(page.locator('.cd-card-main').filter({hasText:'Aldric'})).toHaveCount(1);
+ await expect(page.getByRole('list',{name:'NPCs',exact:true}).locator('.cd-card-main').filter({hasText:'Aldric'})).toHaveCount(1);   // os NPCs já vêm agrupados, sem filtro
 });

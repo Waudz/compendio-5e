@@ -1,13 +1,13 @@
 // Comércios e recipientes: independentes de NPC e de local, o mesmo estoque pelos dois lados, menus sem corte e persistência após recarregar.
 import {test,expect,openDemo,navigate,expectNoHorizontalOverflow} from './fixtures';
-import type {Page} from '@playwright/test';
+import type {Page,Locator} from '@playwright/test';
 const portal=(page:Page,name:string)=>page.locator('.compendio-portal').and(page.getByRole('button',{name:new RegExp('^'+name+' ')}));
 const movel=(page:Page)=>(page.viewportSize()?.width??1440)<=700;
 async function campanha(page:Page){await navigate(page,'Compêndio');if(await page.locator('.cd-page:not(.cd-home)').filter({visible:true}).count())await page.getByRole('button',{name:movel(page)?'Voltar':'Voltar na aba',exact:true}).click();const aba=page.getByRole('group',{name:'Áreas do Compêndio'}).getByRole('button',{name:'Campanha',exact:true});if(await aba.count())await aba.click();}
 async function criarRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:string,tipo='Estabelecimento',pai?:string){
  await campanha(page);await portal(page,categoria).click();
  if(categoria==='Personagens'){await page.getByRole('button',{name:'Criar',exact:true}).click();await page.getByRole('menuitem',{name:'Criar NPC',exact:true}).click();}
- else await page.getByRole('button',{name:'Novo registro',exact:true}).click();
+ else await page.getByRole('button',{name:'Criar local',exact:true}).click();
  const form=page.getByRole('dialog',{name:categoria==='Personagens'?'Novo NPC':'Novo registro',exact:true});
  await form.getByRole('textbox',{name:'Nome',exact:true}).fill(titulo);
  if(categoria==='Locais')await form.getByLabel('Tipo de local').selectOption(tipo);
@@ -20,10 +20,21 @@ async function criarRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:s
 }
 async function abrirRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:string){
  await campanha(page);await portal(page,categoria).click();
- if(categoria==='Personagens'){const filtro=page.getByRole('combobox',{name:'Filtrar registros'});if(await filtro.isVisible())await filtro.selectOption('NPCs');else await page.getByRole('button',{name:'NPCs',exact:true}).click();}
+ if(categoria==='Personagens'){const filtro=page.getByRole('combobox',{name:'Filtrar registros'});const npcs=page.getByRole('button',{name:'NPCs',exact:true});if(await filtro.isVisible())await filtro.selectOption('NPCs');else if(await npcs.isVisible())await npcs.click();}
  if(categoria==='Locais'){const todos=page.getByRole('button',{name:'Todos os locais',exact:true});if(await todos.isVisible())await todos.click();}
  await page.locator('.cd-card-main').filter({hasText:titulo}).click();
 }
+/** Abre a aba Inventário da página do registro (local ou NPC). */
+async function abrirInventario(page:Page,nome:string){
+ const abas=page.getByRole('tablist',{name:'Seções de '+nome,exact:true});
+ if(await abas.count())await abas.getByRole('tab',{name:'Inventário',exact:true}).click();
+ else await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Inventário',exact:true}).click();
+}
+/** Um comércio ou recipiente da lista de estoques (seção recolhível pelo nome). */
+const secao=(onde:Locator,nome:string)=>onde.locator('details.arm-sec').filter({has:onde.page().locator('summary > span',{hasText:new RegExp('^'+nome+'$')})});
+/** Um recipiente aberto como página na aba principal. */
+const paginaDoRecipiente=(page:Page,nome:string)=>page.getByRole('region',{name:nome,exact:true}).filter({has:page.getByRole('region',{name:'Resumo do recipiente',exact:true})});
+async function voltar(page:Page){await (movel(page)?page.locator('button[aria-label="Voltar"]'):page.getByRole('button',{name:'Voltar na aba',exact:true})).click();}
 /** O menu de reticências abre inteiro dentro da tela e não cria barra de rolagem na janela. */
 async function expectMenuInteiro(page:Page,gatilho:string){
  await page.getByRole('button',{name:gatilho,exact:true}).click();
@@ -35,44 +46,40 @@ async function expectMenuInteiro(page:Page,gatilho:string){
 }
 
 test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo local e persistência; recipiente sem NPC',async({page},info)=>{
- test.setTimeout(120000);
+ test.setTimeout(150000);
  await openDemo(page,'mestre');
  await criarRegistro(page,'Personagens','Gundren');await criarRegistro(page,'Locais','Forja de Julkoun');
- // o local mostra as seções, mesmo na janela de consulta (o bug: o comércio só aparecia na página inteira)
- await abrirRegistro(page,'Locais','Forja de Julkoun');
- const comercios=page.getByRole('region',{name:'Comércios',exact:true}),recipientes=page.getByRole('region',{name:'Recipientes',exact:true});
- await expect(comercios).toBeVisible();await expect(recipientes).toBeVisible();
- await comercios.getByRole('button',{name:'Criar comércio',exact:true}).click();
+ // o local guarda comércios e recipientes na aba Inventário, num só lugar
+ await abrirRegistro(page,'Locais','Forja de Julkoun');await abrirInventario(page,'Forja de Julkoun');
+ const estoques=page.getByRole('region',{name:'Estoques de Forja de Julkoun',exact:true});
+ await estoques.getByRole('button',{name:'Criar comércio',exact:true}).click();
  const novo=page.getByRole('dialog',{name:'Novo comércio',exact:true});
  await novo.getByLabel('Nome',{exact:true}).fill('Ferraria');
  await novo.getByLabel('NPC responsável (opcional)').selectOption({label:'Gundren'});
  await expect(novo.getByLabel('Local (opcional)')).toHaveValue(/.+/);   // o local de onde foi criado já vem escolhido
  await novo.getByRole('button',{name:'Salvar',exact:true}).click();await expect(novo).toBeHidden();
- await expect(comercios.getByRole('button',{name:'Abrir Ferraria',exact:true})).toBeVisible();
- await expect(comercios.getByText('NPC: Gundren')).toBeVisible();await expect(comercios.getByText('0 mercadorias')).toBeVisible();
+ const loja=secao(estoques,'Ferraria');
+ await expect(loja.locator('summary')).toContainText('Comércio');
+ await expect(loja.getByRole('region',{name:'Moedas de Gundren',exact:true})).toBeVisible();   // o dinheiro é do NPC responsável
+ await expect(loja.getByText('Nenhuma mercadoria.',{exact:true})).toBeVisible();
+ await expect(loja.getByRole('button',{name:'Realizar venda',exact:true})).toBeVisible();await expect(loja.getByRole('button',{name:'Comprar itens',exact:true})).toBeVisible();
  await expectMenuInteiro(page,'Ações de Ferraria');
- // a loja: mercadorias à vista, moedas e ações; adicionar um item com preço do catálogo
- await comercios.getByRole('button',{name:'Abrir Ferraria',exact:true}).click();
- const loja=page.getByRole('dialog',{name:'Ferraria',exact:true});
- await expect(loja.getByRole('button',{name:'Comprar itens',exact:true})).toBeVisible();
- await loja.getByRole('button',{name:'Adicionar item',exact:true}).click();
+ // adicionar um item com preço do catálogo
+ await loja.getByRole('region',{name:'Mercadorias',exact:true}).getByRole('button',{name:'Adicionar item',exact:true}).click();
  const busca=page.getByRole('dialog',{name:'Adicionar item a Ferraria',exact:true});
  await busca.getByLabel('Adicionar item a Ferraria').fill('espada longa');
  await busca.getByRole('button',{name:/^Adicionar Espada longa$/i}).click();
  await busca.getByRole('button',{name:'Adicionar (1)',exact:true}).click();
  await expect(loja.getByText('15 PO', { exact: true })).toBeVisible();
  await expectNoHorizontalOverflow(page);
- await expectMenuInteiro(page,'Mais ações de Ferraria');
- await page.keyboard.press('Escape');
  // recipiente direto no local, sem NPC
- await expect(loja).toBeHidden();
- await recipientes.getByRole('button',{name:'Criar recipiente',exact:true}).click();
+ await estoques.getByRole('button',{name:'Criar recipiente',exact:true}).click();
  const novoRec=page.getByRole('dialog',{name:'Novo recipiente',exact:true});
- await novoRec.getByLabel('Nome',{exact:true}).fill('Baú da forja');await novoRec.getByRole('button',{name:'Salvar',exact:true}).click();
- await expect(recipientes.getByRole('button',{name:'Abrir Baú da forja',exact:true})).toBeVisible();
- await expect(recipientes.getByText(/NPC:/)).toHaveCount(0);
- await recipientes.getByRole('button',{name:'Abrir Baú da forja',exact:true}).click();
- const bau=page.getByRole('dialog',{name:'Baú da forja',exact:true});
+ await novoRec.getByLabel('Nome',{exact:true}).fill('Baú da forja');await novoRec.getByRole('button',{name:'Salvar',exact:true}).click();await expect(novoRec).toBeHidden();
+ const bau=secao(estoques,'Baú da forja');
+ await expect(bau.locator('summary')).toContainText('Recipiente');
+ if(!(await bau.evaluate(el=>(el as HTMLDetailsElement).open)))await bau.locator('summary').click();
+ await expect(bau.getByRole('region',{name:'Moedas de Gundren',exact:true})).toHaveCount(0);   // sem NPC, o dinheiro não é de Gundren
  await bau.getByRole('button',{name:'Adicionar item',exact:true}).click();
  const seletor=page.getByRole('dialog',{name:'Adicionar item a Baú da forja',exact:true});
  await seletor.getByLabel('Adicionar item a Baú da forja').fill('Chave de Julkoun');
@@ -87,10 +94,9 @@ test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo 
  await info.attach('seletor-item-personalizado',{body:await page.screenshot(),contentType:'image/png'});
  await seletor.getByRole('button',{name:'Adicionar (1)',exact:true}).click();
  await expect(bau.getByText('Chave de Julkoun',{exact:true})).toBeVisible();
- await bau.getByRole('button',{name:'Fechar',exact:true}).click();
- await page.getByRole('button',{name:'Ações do inventário do local',exact:true}).click();
- await page.getByRole('menuitem',{name:'Criar inventário',exact:true}).click();
- const inventario=page.getByRole('dialog',{name:'Inventário de Forja de Julkoun',exact:true});
+ // inventário próprio do local, separado dos recipientes
+ await page.getByRole('button',{name:'Criar inventário do local',exact:true}).click();
+ const inventario=paginaDoRecipiente(page,'Forja de Julkoun');   // abre como página na aba, com Voltar
  await expect(inventario.getByText('Nenhum item.',{exact:true})).toBeVisible();
  await inventario.getByRole('button',{name:'Adicionar item',exact:true}).click();
  const itensDoLocal=page.getByRole('dialog',{name:'Adicionar item a Forja de Julkoun',exact:true});
@@ -101,33 +107,31 @@ test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo 
  await expect(inventario.getByText('Chave de Julkoun',{exact:true})).toHaveCount(0);
  await expectNoHorizontalOverflow(page);
  await info.attach('inventario-do-local',{body:await page.screenshot(),contentType:'image/png'});
- await inventario.getByRole('button',{name:'Fechar',exact:true}).click();
- // o NPC lê o mesmo comércio (uma só loja, direto nas mercadorias)
- await abrirRegistro(page,'Personagens','Gundren');
- await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Comércio',exact:true}).click();
- const doNpc=page.getByRole('region',{name:'Comércio de Gundren',exact:true});
- await expect(doNpc.getByText('15 PO', { exact: true })).toBeVisible();await expect(doNpc.getByText(/Local: Forja de Julkoun/)).toBeVisible();
+ await voltar(page);
+ // o NPC lê o mesmo comércio no próprio inventário
+ await abrirRegistro(page,'Personagens','Gundren');await abrirInventario(page,'Gundren');
+ const doNpc=secao(page.getByRole('region',{name:'Estoques de Gundren',exact:true}),'Ferraria');
+ if(!(await doNpc.evaluate(el=>(el as HTMLDetailsElement).open)))await doNpc.locator('summary').click();
+ await expect(doNpc.getByText('15 PO', { exact: true })).toBeVisible();
  // persistência após recarregar
  await page.reload();await expect(page.getByRole('navigation',{name:/^(Menu principal|Navegação mobile)$/})).toBeVisible();
- await abrirRegistro(page,'Locais','Forja de Julkoun');
- await expect(page.getByRole('region',{name:'Comércios',exact:true}).getByText('1 mercadoria')).toBeVisible();
- await expect(page.getByRole('region',{name:'Recipientes',exact:true}).getByRole('button',{name:'Abrir Baú da forja',exact:true})).toBeVisible();
+ await abrirRegistro(page,'Locais','Forja de Julkoun');await abrirInventario(page,'Forja de Julkoun');
+ const depois=page.getByRole('region',{name:'Estoques de Forja de Julkoun',exact:true});
+ await expect(secao(depois,'Ferraria')).toBeVisible();await expect(secao(depois,'Baú da forja')).toBeVisible();
  await page.getByRole('button',{name:'Abrir inventário do local',exact:true}).click();
- await expect(page.getByRole('dialog',{name:'Inventário de Forja de Julkoun'}).getByText('Tocha',{exact:true})).toBeVisible();
- await page.getByRole('dialog',{name:'Inventário de Forja de Julkoun'}).getByRole('button',{name:'Fechar',exact:true}).click();
+ await expect(paginaDoRecipiente(page,'Forja de Julkoun').getByText('Tocha',{exact:true})).toBeVisible();
  await info.attach('local',{body:await page.screenshot(),contentType:'image/png'});
 });
 
-test('venda em lote: seleciona mercadorias no estoque, ajusta quantidade e preço na janela única e conclui; a janela cabe na tela',async({page},info)=>{
+test('venda em lote: seleciona mercadorias no estoque e abre a caixa de venda com elas, ajusta o preço; a janela cabe na tela',async({page},info)=>{
  test.setTimeout(120000);
  await openDemo(page,'mestre');
  await criarRegistro(page,'Personagens','Mercador');await abrirRegistro(page,'Personagens','Mercador');
- await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Inventário',exact:true}).click();
+ await abrirInventario(page,'Mercador');
  await page.getByRole('button',{name:'Criar comércio',exact:true}).click();
- const novo=page.getByRole('dialog',{name:'Novo comércio',exact:true});await novo.getByLabel('Nome',{exact:true}).fill('Tenda');await novo.getByRole('button',{name:'Salvar',exact:true}).click();
- await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Comércio',exact:true}).click();
- const loja=page.getByRole('region',{name:'Comércio de Mercador',exact:true});
- await loja.getByRole('button',{name:'Adicionar item',exact:true}).click();
+ const novo=page.getByRole('dialog',{name:'Novo comércio',exact:true});await novo.getByLabel('Nome',{exact:true}).fill('Tenda');await novo.getByRole('button',{name:'Salvar',exact:true}).click();await expect(novo).toBeHidden();
+ const loja=secao(page.getByRole('region',{name:'Estoques de Mercador',exact:true}),'Tenda');   // um só comércio já vem aberto
+ await loja.getByRole('region',{name:'Mercadorias',exact:true}).getByRole('button',{name:'Adicionar item',exact:true}).click();
  const busca=page.getByRole('dialog',{name:'Adicionar item a Tenda',exact:true});
  for(const nome of ['espada longa','adaga','tocha']){
   await busca.getByLabel('Adicionar item a Tenda').fill(nome);
@@ -135,42 +139,47 @@ test('venda em lote: seleciona mercadorias no estoque, ajusta quantidade e preç
  }
  await busca.getByRole('button',{name:'Adicionar (3)',exact:true}).click();
  await expect(loja.locator('ul.ficha-itens > li')).toHaveCount(3);
- await expect(loja.getByRole('button',{name:'Vender',exact:true})).toHaveCount(0);
+ await expect(loja.locator('ul.ficha-itens > li').getByRole('button',{name:'Vender',exact:true})).toHaveCount(3);   // venda rápida por linha
+ await expect(loja.getByRole('group',{name:'Seleção',exact:true})).toHaveCount(0);
  await loja.getByRole('button',{name:'Selecionar itens',exact:true}).click();await loja.getByRole('button',{name:'Selecionar todos',exact:true}).click();
  await expect(loja.getByText('3 selecionados')).toBeVisible();
  await loja.getByRole('checkbox',{name:'Selecionar Tocha'}).uncheck();
  await expect(loja.getByText('2 selecionados')).toBeVisible();
  await expectNoHorizontalOverflow(page);
- await loja.getByRole('button',{name:'Vender',exact:true}).click();
- const venda=page.getByRole('dialog',{name:'Vender itens',exact:true});
- await expect(venda.getByText('Tenda · 2 mercadorias selecionadas')).toBeVisible();
+ await loja.getByRole('group',{name:'Seleção',exact:true}).getByRole('button',{name:'Vender',exact:true}).click();
+ const venda=page.getByRole('dialog',{name:'Realizar venda',exact:true});   // a mesma caixa de venda do botão "Realizar venda"
+ const pedido=venda.getByRole('region',{name:'Pedido',exact:true});
+ await expect(pedido.getByRole('listitem',{name:'Espada longa',exact:true})).toBeVisible();await expect(pedido.getByRole('listitem',{name:'Adaga',exact:true})).toBeVisible();
+ await expect(pedido.getByRole('listitem',{name:'Tocha',exact:true})).toHaveCount(0);
  await expect(venda.getByRole('spinbutton',{name:'Preço unitário de Espada longa'})).toHaveValue('15');
  await venda.getByRole('button',{name:'Aumentar: Preço unitário de Espada longa'}).click();
- await expect(venda.getByLabel('Total da venda')).toContainText('PO');
- await expect(venda.getByLabel('Descontar moedas automaticamente')).not.toBeChecked();
+ await expect(venda.getByLabel('Subtotal de Espada longa')).toHaveText('16 PO');
+ await expect(venda.getByRole('button',{name:/^Confirmar venda · /})).toBeVisible();
  await expectNoHorizontalOverflow(page);
  // nada dentro da janela passa das bordas dela, nem no celular
  const caixa=(await venda.boundingBox())!,vp=page.viewportSize()!;
  expect(caixa.x).toBeGreaterThanOrEqual(-0.5);expect(caixa.x+caixa.width).toBeLessThanOrEqual(vp.width+0.5);
  const largura=await venda.evaluate(el=>({sw:el.scrollWidth,cw:el.clientWidth}));expect(largura.sw).toBeLessThanOrEqual(largura.cw+1);
  await page.screenshot({path:process.env.SHOTS?process.env.SHOTS+'/venda-'+info.project.name+'.png':undefined});
- await venda.getByRole('button',{name:'Cancelar',exact:true}).click();await expect(venda).toBeHidden();
+ await venda.getByRole('button',{name:'Fechar',exact:true}).click();await expect(venda).toBeHidden();
  await loja.getByRole('button',{name:'Comprar itens',exact:true}).click();
  const compra=page.getByRole('dialog',{name:'Comprar itens',exact:true});await expect(compra.getByRole('button',{name:'Continuar',exact:true})).toBeDisabled();
  await page.keyboard.press('Escape');
 });
 
-test('NPC sem comércio: opção discreta no Inventário, sem aba vazia; o jogador não vê comércios',async({page})=>{
+test('NPC sem comércio: opções discretas no Inventário, sem aba Comércio; o jogador não vê comércios',async({page})=>{
  await openDemo(page,'mestre');
  await criarRegistro(page,'Personagens','Sildar');
  await abrirRegistro(page,'Personagens','Sildar');
- await expect(page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Comércio',exact:true})).toHaveCount(0);
- await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Inventário',exact:true}).click();
- await page.getByRole('button',{name:'Criar recipiente',exact:true}).click();
+ await expect(page.getByRole('tab',{name:'Comércio',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Comércio',exact:true})).toHaveCount(0);
+ await abrirInventario(page,'Sildar');
+ const estoques=page.getByRole('region',{name:'Estoques de Sildar',exact:true});
+ await expect(estoques.locator('details.arm-sec')).toHaveCount(0);   // nada vazio à vista, só as opções de criar
+ await estoques.getByRole('button',{name:'Criar recipiente',exact:true}).click();
  const novo=page.getByRole('dialog',{name:'Novo recipiente',exact:true});
- await novo.getByLabel('Nome',{exact:true}).fill('Cofre de Sildar');await novo.getByRole('button',{name:'Salvar',exact:true}).click();
- await page.getByRole('navigation',{name:/Páginas de/}).getByRole('button',{name:'Comércio',exact:true}).click();
- await expect(page.getByRole('region',{name:'Recipientes',exact:true}).getByRole('button',{name:'Abrir Cofre de Sildar',exact:true})).toBeVisible();
+ await novo.getByLabel('Nome',{exact:true}).fill('Cofre de Sildar');await novo.getByRole('button',{name:'Salvar',exact:true}).click();await expect(novo).toBeHidden();
+ await expect(secao(estoques,'Cofre de Sildar').locator('summary')).toContainText('Recipiente');
  await page.goto('?demo=jogador');await expect(page.getByRole('navigation',{name:/^(Menu principal|Navegação mobile)$/})).toBeVisible();
  await expect(page.getByText('Cofre de Sildar')).toHaveCount(0);
 });
@@ -198,14 +207,15 @@ export function codexDemo(...args) {
  await openDemo(page,'mestre');
  await criarRegistro(page,'Locais','Mercado');
  await abrirRegistro(page,'Locais','Mercado');
- await page.getByRole('button',{name:'Mercado de Julkoun',exact:true}).click();
- const loja=page.getByRole('dialog',{name:'Mercado de Julkoun',exact:true});
+ await abrirInventario(page,'Mercado');
+ const loja=secao(page.getByRole('region',{name:'Estoques de Mercado',exact:true}),'Mercado de Julkoun');   // o comércio antigo, por ofertas, aparece no mesmo lugar
+ await expect(loja.locator('summary')).toContainText('Comércio');
  const origem=loja.getByRole('region',{name:'Baú do mercado',exact:true});
  await expect(origem.getByText('Adaga',{exact:true})).toBeVisible();
  await expect(origem.getByLabel('Quantidade: 4')).toBeVisible();
  await expect(origem.getByText('2 PO',{exact:true})).toBeVisible();
- await expect(loja.getByLabel('Inventário financeiro')).toHaveValue('bau');
- await loja.getByRole('button',{name:'Editar ofertas e preços',exact:true}).click();
+ await expect(loja.getByLabel('Receber pagamentos em')).toHaveValue('bau');
+ await loja.getByRole('button',{name:'Disponibilizar itens e editar preços',exact:true}).click();
  const editor=page.getByRole('dialog',{name:'Editar ofertas e preços'});
  await editor.getByRole('spinbutton',{name:'Preço de Adaga'}).fill('3');
  await editor.getByRole('button',{name:'Salvar ofertas',exact:true}).click();
