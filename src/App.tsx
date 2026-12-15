@@ -405,7 +405,7 @@ function Workspace({ userId }: { userId: string }) {
       selecionado={spec => activeId === tabId(spec) || itemDoMenu === tabId(spec)}
       campanha={{ nome: active?.campaign.name, aoClicar: e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.left, r.bottom); } }}
       onNavigate={openMenu} onMenu={showNavMenu} abrirPesquisa={() => openMenu({ kind: "secao", ref: "pesquisa" })}
-      acoes={<>{active && <BotaoAnotacoesRapidas/>}<SinoNotificacoes onOpenContent={s => model.getActiveTabset()?.getSelectedNode() ? visit(s) : openContentLink(s, undefined, true)}/></>}/>}
+      acoes={<SinoNotificacoes onOpenContent={s => model.getActiveTabset()?.getSelectedNode() ? visit(s) : openContentLink(s, undefined, true)}/>}/>}
     {mobile && <aside className="sidebar">
       <div className="campaign"><button type="button" className="topbar-campanha" aria-haspopup="menu" aria-label={active ? `Campanha ativa: ${active.campaign.name}. Trocar ou gerenciar campanhas` : "Nenhuma campanha ativa: escolher ou criar"}
         onClick={e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.left, r.bottom); }}><span>{active?.campaign.name ?? "Escolher campanha"}</span></button></div>
@@ -416,7 +416,7 @@ function Workspace({ userId }: { userId: string }) {
       </nav>
     </aside>}
     <div className="app-corpo">
-    {!mobile && active && <AnotacoesRapidas onOpenContent={s => visit(s)}/>}
+    {!mobile && active && <><BotaoAnotacoesRapidas/><AnotacoesRapidas onOpenContent={s => visit(s)}/></>}
     <main className="workspace">
       {mobile
         ? <Mobile model={model} onOpen={openMenu} onOpenContent={openContentLink} onChange={() => onModelChange(model)} titleOf={titleOf}

@@ -26,7 +26,7 @@ export function FichaRoteada({ id, onOpenContent }: { id: string; onOpenContent:
     }).catch(() => { if (ativo) setResultado("erro"); });
     return () => { ativo = false; };
   }, [fichas, campaignId, id, tentativa, npc?.characterSheet]);
-  if (resultado === "carregando") return <Carregando texto="Carregando ficha…"/>;
+  if (resultado === "carregando") return <Carregando texto="Carregando ficha…" forma="ficha"/>;
   if (resultado === "erro") return <FalhaDeConsulta texto="Não foi possível verificar a ficha. Confira sua conexão e tente abrir novamente." onTentar={() => setTentativa(n => n + 1)}/>;
   if (resultado === "guiada") return <CriadorGuiado id={id} onOpenContent={onOpenContent} initialView/>;
   if (npc && !npc.characterSheet) return <RegistroCompendioPagina id={id} onOpenContent={onOpenContent}/>;

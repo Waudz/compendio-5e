@@ -1805,7 +1805,9 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 /* Menu superior: itens no centro da barra; marca e campanha à esquerda, sino e perfil à direita */
 .topbar-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
 .topbar-itens{display:flex;align-items:center;gap:2px;justify-content:center}
-.topbar-nav>.topbar-fim{justify-self:end}
+.topbar-nav>.topbar-fim{justify-self:end;grid-column:3;grid-row:1}
+.topbar-nav>.topbar-modulos{justify-self:start;grid-column:3;grid-row:1;margin-left:4px}
+.topbar-nav>.topbar-itens{grid-column:2;grid-row:1}
 .topbar-modulo-linha{display:flex;align-items:center;gap:4px}
 .topbar-modulo-linha .nav-item{flex:1 1 auto}
 .topbar-fixar{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:var(--text-2)}
