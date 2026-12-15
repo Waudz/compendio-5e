@@ -569,7 +569,3 @@
 .local-resumo dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
 .local-resumo dt { color: var(--text-2); } .local-resumo dd { margin: 0; text-align: right; }
 @container (min-width: 1500px) { .local-resumo { display: block; } }
-.local-topo.var-b .local-hero .ficha-nomes { display: none; }
-.local-topo.var-b .local-hero::after { display: none; }
-.local-resumo-nome { font-size: 20px !important; color: var(--text) !important; margin: 0 0 2px !important; }
-.local-resumo-tipo { margin: 0 0 12px; color: var(--text-2); font-size: 13px; }
