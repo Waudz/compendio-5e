@@ -55,7 +55,7 @@ export function ListaDeRecipientes({ enc, salvar, criando, onCriado, vinculados,
   const [editando, setEditando] = useState<string>(), [vendo, setVendo] = useState<string>(), [confirmar, pedir] = useConfirmar(), distribuir = useContext(DistribuirContext);
   const lista = enc.recipientes ?? [], alvo = lista.find(r => r.id === editando), visto = lista.find(r => r.id === (consultaId??vendo));
   const nav=useAbrirEmAba();
-  useEffect(()=>{if(vendo&&!emPagina&&nav.disponivel){nav.navegar({kind:'recipiente',ref:`${enc.id}__${vendo}`,title:visto?.nome});setVendo(undefined);}},[vendo,enc.id,emPagina,nav.disponivel]);
+  useEffect(()=>{if(vendo&&!emPagina&&nav.disponivel){nav.aoLado({kind:'recipiente',ref:`${enc.id}__${vendo}`,title:visto?.nome});setVendo(undefined);}},[vendo,enc.id,emPagina,nav.disponivel]);
   const gravar = (recipientes: Recipiente[]) => salvar({ ...enc, recipientes });
   return <>
     {confirmar}

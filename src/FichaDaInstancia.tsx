@@ -13,7 +13,7 @@ import { AcoesDoRegistroContext } from "./ficha/acoesDoRegistro";
 import { BookOpen, ExternalLink, PanelRight } from "lucide-react";
 import type { TabSpec } from "./workspace";
 import { carregarDefinicao, useDefinicoes, type Definicao } from "./compendio/definicoes";
-import { FichaMonstro } from "./compendio/FichaMonstro";
+import { FichaMonstro, pedirAbaDaFicha } from "./compendio/FichaMonstro";
 import { AbasExtrasContext, type AbaExtra } from "./ficha/abasExtras";
 import type { ModTemporario } from "./ficha/estadoJogo";
 import type { AcaoCriatura } from "./vitais/criatura";
@@ -33,16 +33,18 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
   /** Conteúdo da aba Tesouro (o mesmo do tesouro da criatura). */ tesouro?: ReactNode; /** Abre direto na aba Tesouro (a ação usada foi o tesouro); nas demais, abre na Ficha. */ abrirNoTesouro?: boolean;
 }) {
   const definicoes = useDefinicoes(), { active } = useCampaigns(), previa = useModoJogador().ativa, abas = useAbrirEmAba(), { items } = useConhecimento();
-  useEffect(()=>{if(!emPagina&&abas.disponivel){abas.navegar(aba??monstroSpec(monstroId,nome));onFechar();}},[emPagina,abas.disponivel,aba?.ref,monstroId]);
+  // Fora de uma janela de escolha (que tem ações no rodapé), a ficha abre no painel de consulta do computador; no celular, como página.
+  const noPainel = !emPagina && abas.disponivel && !rodape;
+  useEffect(()=>{if(noPainel){if(abrirNoTesouro&&tesouro)pedirAbaDaFicha(`instancia:${monstroId}:f`,"tesouro");abas.aoLado(aba??monstroSpec(monstroId,nome));onFechar();}},[noPainel,aba?.ref,monstroId]);
   const mestre = active?.role === "mestre" && !previa;
   const registro = items.find(x => x.category === "monster" && x.definitionId === monstroId && x.registered !== false);
   const abrir = (como: (s: ReturnType<typeof monstroSpec>) => void) => { como(monstroSpec(monstroId)); onFechar(); };
   const abrirInstancia = (como: (s: TabSpec) => void) => { como(aba!); onFechar(); };
   const menu = !abas.disponivel || !mestre ? [] : aba ? [
     ...(emPagina ? [] : [{ rotulo: "Abrir em aba própria", icone: ExternalLink, acao: () => abrirInstancia(abas.abrir) }]),
-    { rotulo: "Abrir no outro grupo", icone: PanelRight, acao: () => abrirInstancia(abas.aoLado) },
+    { rotulo: "Abrir no painel lateral", icone: PanelRight, acao: () => abrirInstancia(abas.aoLado) },
     { rotulo: "Criatura-base no Bestiário", icone: BookOpen, acao: () => abrir(abas.navegar) },
-  ] : [{ rotulo: "Abrir no Bestiário", icone: ExternalLink, acao: () => abrir(abas.navegar) }, { rotulo: "Abrir no outro grupo", icone: PanelRight, acao: () => abrir(abas.aoLado) }];
+  ] : [{ rotulo: "Abrir no Bestiário", icone: ExternalLink, acao: () => abrir(abas.navegar) }, { rotulo: "Abrir no painel lateral", icone: PanelRight, acao: () => abrir(abas.aoLado) }];
   const [dados, setDados] = useState<{ definicao?: Definicao; erro?: string }>();
   const [tentativa, setTentativa] = useState(0);
   useEffect(() => {
@@ -66,7 +68,7 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
         terceira={mestre ? { id: "identidade", rotulo: "Identidade", conteudo: <AbaBestiario definitionId={monstroId} registro={registro} onOpenContent={s => abrir(() => abas.navegar(s))}/> } : undefined}/>
     </AcoesDoRegistroContext.Provider></AbasExtrasContext.Provider> : !dados ? <Carregando texto="Carregando ficha…"/> : <FalhaDeConsulta texto={dados.erro ?? "Criatura-base não encontrada."} onTentar={dados.erro ? () => { setDados(undefined); setTentativa(n => n + 1); } : undefined}/>;
   if (emPagina) return <div className="sistema-dnd">{ficha}</div>;
-  if(!emPagina&&abas.disponivel)return null;
+  if(noPainel)return null;
   return <Modal titulo={nome} rotulo={`Ficha de ${nome}`} onFechar={onFechar} largura={1040} sistema="sistema-dnd" acoes={rodape} alturaFixa>
     {ficha}
   </Modal>;

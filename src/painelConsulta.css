@@ -1,0 +1,13 @@
+/* Painel lateral de consulta (computador): coluna à direita da área principal, com a mesma barra das consultas em janela. */
+.workspace-linha{display:flex;height:100%;min-height:0;min-width:0}
+.workspace-principal{position:relative;flex:1 1 auto;min-width:0;height:100%;overflow:hidden}
+.painel-consulta{position:relative;flex:none;display:flex;flex-direction:column;height:100%;min-width:0;max-width:100%;background:var(--panel);border-left:1px solid var(--line)}
+.painel-consulta-corpo{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--bg);container-type:inline-size}
+.painel-consulta-pagina{min-height:100%}
+/* dentro do painel a página rola com ele: nada de uma segunda barra de rolagem */
+.painel-consulta-pagina .content{height:auto;overflow:visible}
+.painel-consulta-pagina .cd-back{display:none}
+.painel-consulta-alca{position:absolute;inset:0 auto 0 -4px;width:8px;z-index:5;cursor:col-resize;touch-action:none}
+.painel-consulta-alca::after{content:"";position:absolute;inset:0 3px;background:transparent;transition:background .12s}
+.painel-consulta-alca:hover::after,.painel-consulta-alca:focus-visible::after{background:var(--accent)}
+.painel-consulta-alca:focus-visible{outline:none}
