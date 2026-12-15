@@ -1,6 +1,6 @@
 import { Carregando } from "./ui/Carregando";
 import { compararPersonagens } from "./ordemPersonagens";
-import { apresentarNome, nomeDoRegistro } from "./rules/nome-exibicao";
+import { apresentarNome, alcunhaDoNpc, exibicaoDoNpc, nomeDoRegistro } from "./rules/nome-exibicao";
 import { EstadoNoCartao } from "./npc/EstadoNoCartao";
 import { useFichasComNpcs, useVidas } from "./npc/estado";
 import { useComerciantes } from "./npc/comerciantes";
@@ -95,7 +95,7 @@ type LinhaDePersonagem = LinhaCompendio & { busca: string; situacaoDaLinha: Excl
 
 /** NPCs criados no Compêndio com ficha de criatura. Só o mestre recebe essa informação do banco. */
 const rotulosDoNpc = (e: { title: string; fields?: Record<string, string> }) => {
-  const visto = apresentarNome(e.title, e.fields?.nickname, e.fields?.nameDisplay);
+  const visto = apresentarNome(e.title, alcunhaDoNpc(e.fields), exibicaoDoNpc(e.fields));
   return { title: visto.nome, alcunha: visto.alcunha ?? undefined };
 };
 function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[], /** Jogador: só os NPCs que o servidor entrega, abertos na consulta pública. */ jogador = false): { linhas: LinhaDePersonagem[]; carregando: boolean } {

@@ -61,6 +61,7 @@ const NEUTROS: Record<CodexCategoria, string> = { npc: 'Pessoa desconhecida', lo
 /** A mesma regra do servidor (codex_public_title): nome, nome conhecido, alcunha ou um título neutro. */
 export function tituloAutorizado(e: Pick<Conhecimento, 'category' | 'title' | 'fields'>, liberadas: readonly string[]): string {
   if (liberadas.includes('name')) return e.title;
+  if (e.category === 'npc' && e.fields?.publicName?.trim()) return e.fields.publicName.trim();   // 0082: "Nome para jogadores" vale antes das regras antigas
   for (const k of ['knownName', 'nickname']) if (liberadas.includes(k) && e.fields?.[k]?.trim()) return e.fields[k]!.trim();
   return NEUTROS[e.category];
 }

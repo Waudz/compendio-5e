@@ -9,7 +9,7 @@ import { AjusteDePv } from "../ui/AjusteDePv";
 import { ehMulticlasse } from "../criador/classes-do-personagem";
 import { rotuloDasClasses2014 } from "../criador/regras-2014";
 import { useConhecimento } from "../compendio/conhecimento";
-import { apresentarNome } from "../rules/nome-exibicao";
+import { apresentarNome, alcunhaDoNpc, exibicaoDoNpc } from "../rules/nome-exibicao";
 import { HeartPulse } from "lucide-react";
 import { useVidas } from "../npc/estado";
 import { JanelaDeEstado } from "../npc/ControleVital";
@@ -156,7 +156,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   const nomeReal = draft.name.trim() || "Personagem sem nome";
   // NPC: a identidade é a página dele no Compêndio
   const npc = useConhecimento().items.find(e => e.id === personagemId && e.category === "npc");
-  const visto = npc ? apresentarNome(npc.title, npc.fields?.nickname, npc.fields?.nameDisplay) : apresentarNome(nomeReal, draft.nickname, draft.nameDisplay), nomeExibido = visto.nome;
+  const visto = npc ? apresentarNome(npc.title, alcunhaDoNpc(npc.fields), exibicaoDoNpc(npc.fields)) : apresentarNome(nomeReal, draft.nickname, draft.nameDisplay), nomeExibido = visto.nome;
   return <div ref={raiz} className="content ficha auth wide ficha-jogo sistema-dnd" data-testid="ficha-guiada-leitura" {...gesto}><div className="ficha-largura">
     <section className="ficha-cabecalho" aria-label="Resumo do personagem">
       <CabecalhoFicha nome={nomeExibido}

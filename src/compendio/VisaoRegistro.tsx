@@ -3,7 +3,7 @@
 import { Oculto } from './Oculto';
 import { SeloDoRetrato } from './SeloDoRetrato';
 import { estaRevelada } from './chaves';
-import { apresentarNome } from '../rules/nome-exibicao';
+import { apresentarNome, alcunhaDoNpc, exibicaoDoNpc } from '../rules/nome-exibicao';
 import { RotuloVital } from '../npc/ControleVital';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { CircleHelp, UserRound, Eye, EyeOff } from 'lucide-react';
@@ -192,7 +192,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const comPosse = mostrarPosse && descoberta && (privado ? temPosse(entry) && !!objetoDe(entry) : entry.category === 'item' || entry.category === 'discovery');
   const mapaSemImagem = tipo === 'Mapa' && !entry.imagePath;
   const mostrar = !!(items.some(e => (e.category === 'discovery' || e.category === 'item') && e.id !== entry.id && citaRegistro(e, entry.id)) || fatos.length || descricao || apresentacao || longos.length || textoHabitantes || secoes.length || definicao || links.length || (privado && entry.secret?.trim()) || comPosse || tipo === 'Mapa');
-  const visto = entry.category === 'npc' ? apresentarNome(entry.title, apelido, entry.fields?.nameDisplay) : { nome: entry.title, alcunha: apelido && apelido !== entry.title ? apelido : null };
+  const visto = entry.category === 'npc' ? apresentarNome(entry.title, apelido || alcunhaDoNpc(entry.fields), exibicaoDoNpc(entry.fields)) : { nome: entry.title, alcunha: apelido && apelido !== entry.title ? apelido : null };
   // só o mestre: registro não publicado esconde tudo; publicado, cada chave não liberada é marcada
   const oculta = (k: string) => !!privado && (!entry.visible || !estaRevelada(entry.revealed ?? [], k));
   const indicador = (escondido: boolean) => <span className="cd-eye" role="img" aria-label={escondido?'Oculto dos jogadores':'Visível aos jogadores'} title={escondido?'Oculto dos jogadores':'Visível aos jogadores'}>{escondido?<EyeOff size={14}/>:<Eye size={14}/>}</span>;

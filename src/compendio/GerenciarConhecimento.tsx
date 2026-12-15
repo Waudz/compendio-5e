@@ -73,7 +73,7 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
   const oculto = (l: CodexLink) => outros.some(e => e.id === l.targetId && !e.visible);
   const titulo = tituloAutorizado(entry, liberadas);
   const ve = (k: string) => estaRevelada(liberadas, k);
-  const campos = (CAMPOS[entry.category] ?? []).filter(c => !c.soMestre && ve(c.id) && entry.fields?.[c.id]?.trim() && c.id !== 'knownName' && !(c.id === 'nickname' && entry.fields.nickname!.trim() === titulo));
+  const campos = (CAMPOS[entry.category] ?? []).filter(c => !c.soMestre && ve(c.id) && entry.fields?.[c.id]?.trim() && c.id !== 'knownName' && c.id !== 'publicName' && !(c.id === 'nickname' && entry.fields.nickname!.trim() === titulo));
   const secoes = entry.category === 'monster' ? [] : secoesBase.filter(s => ve('sheet:' + s.k));
   // um vínculo marcado cujo outro lado os jogadores não conhecem só aparece se o mestre também o apresentar
   const faltando = escondido ? [] : [...new Set(links.filter(l => ligado(l) && oculto(l)).map(l => l.targetId))];

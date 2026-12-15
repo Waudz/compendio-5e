@@ -11,7 +11,7 @@ import "./anotacoesRapidas.css";
 const EVENTO = "compendio:anotacoes-rapidas";
 /** Botão da barra superior; a gaveta (abaixo) escuta o evento, então os dois não precisam morar no mesmo lugar. */
 export function BotaoAnotacoesRapidas() {
-  return <button type="button" id="anotacoes-rapidas-botao" className="anotacoes-rapidas-botao" title="Anotações rápidas" aria-label="Anotações rápidas" aria-controls="anotacoes-rapidas"
+  return <button type="button" id="anotacoes-rapidas-botao" className="anotacoes-rapidas-botao" title="Anotações rápidas" aria-label="Anotações rápidas"
     onClick={() => window.dispatchEvent(new Event(EVENTO))}><NotebookPen size={18} aria-hidden="true"/></button>;
 }
 

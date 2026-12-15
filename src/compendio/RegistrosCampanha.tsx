@@ -495,7 +495,7 @@ export function EditorConhecimento({
       </label>
       <div className="cd-rapido-resto" hidden={rapido}>
       {campos.filter((f) => !f.long && !(category === "npc" && LOCALIZACAO_NPC.includes(f.id))).map(campo)}
-      {category==="npc"&&<ExibicaoDoNome nome={title} alcunha={fields.nickname} valor={fields.nameDisplay} onChange={v=>setFields(x=>({...x,nameDisplay:v==="name"?"":v}))}/>}
+      {category==="npc"&&!!fields.nickname?.trim()&&<ExibicaoDoNome nome={title} alcunha={fields.nickname} valor={fields.nameDisplay} onChange={v=>setFields(x=>({...x,nameDisplay:v==="name"?"":v}))}/>}
       {category==="npc"&&<div className="cd-editor-trio">{campos.filter((f) => LOCALIZACAO_NPC.includes(f.id)).map(campo)}</div>}
       </div>
       {category==="npc"&&!entry&&<button type="button" className="btn-link cd-rapido-alternar" aria-expanded={!rapido} onClick={() => setRapido(r => !r)}>{rapido ? "Mais campos" : "Menos campos"}</button>}
