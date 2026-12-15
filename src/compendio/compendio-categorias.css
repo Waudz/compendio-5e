@@ -499,7 +499,17 @@
 .cd-cards.cd-pessoas.grade.cd-locais { grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr)); }
 .cd-cards.cd-pessoas.grade.cd-locais .retrato-q-vazio { padding:0 !important; }
 
-/* Grade de personagens: cartões mais estreitos (cabem mais por linha); 2 colunas no celular */
-.cd-cards.cd-pessoas.grade:not(.cd-locais) { grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr)); }
+/* Grade de personagens: cartão de 180 px com mais texto. A faixa tem altura única: nome (até 2 linhas), detalhe (até 2 linhas) e PV. */
+.cd-cards.cd-pessoas.grade:not(.cd-locais) { grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr)); }
 @container (max-width:480px) { .cd-cards.cd-pessoas.grade:not(.cd-locais) { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-.cd-cards.cd-pessoas.grade .cd-card-main > span:last-child { padding:8px 9px; }
+.cd-cards.cd-pessoas.grade .cd-card-main > span:last-child { height:104px; padding:8px 10px; align-content:start; gap:2px; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-nome { align-items:flex-start; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-nome > strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; line-height:20px; }
+.cd-cards.cd-pessoas.grade .cd-selo { margin-top:3px; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-l2 { display:grid; gap:2px; align-content:start; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-detalhe { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; line-height:16px; min-height:32px; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-estado { margin:0; padding:0; min-height:18px; }
+.cd-cards.cd-pessoas.grade.cd-locais .cd-card-main > span:last-child { height:76px; }
+.cd-cards.cd-pessoas.grade.cd-locais .cd-pessoa-detalhe { min-height:16px; -webkit-line-clamp:1; }
+.cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-detalhe { display:-webkit-box; max-height:32px; overflow:hidden; }
+.cd-cards.cd-pessoas.grade.cd-locais .cd-card-main small.cd-pessoa-detalhe { max-height:16px; }
