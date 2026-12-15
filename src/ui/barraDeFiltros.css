@@ -3,7 +3,7 @@
 .barra-filtros-busca { flex: 1 1 180px; min-width: 0; }
 .barra-filtros-busca input { width: 100%; box-sizing: border-box; }
 .barra-filtros-menu { position: relative; }
-.barra-filtros-botao, .barra-filtros-icone { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; }
+.barra-filtros-botao, .barra-filtros-icone { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 14px; }
 .barra-filtros-icone { justify-content: center; width: 34px; padding: 0; }
 .barra-filtros-botao.ativo { border-color: var(--accent, currentColor); }
 .barra-filtros-contagem { min-width: 18px; height: 18px; border-radius: 9px; background: var(--accent, #555); color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; }

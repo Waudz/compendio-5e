@@ -7,7 +7,7 @@ import {iconeDeItem,iconeDeMagia,iconeDeCriatura,iconeDeRegra} from '../ui/icone
 import {alternarPeloCartao} from '../ui/SelecaoMultipla';
 import {ExternalLink,Map as MapIcon,Flag,ScrollText,Backpack,CircleHelp,Skull,Pin,Sparkles,Eye,EyeOff,Mail,StickyNote,NotebookText,BookOpen,type LucideIcon} from 'lucide-react';
 import {NomeComAlcunha} from '../ui/NomeComAlcunha';
-import type {ReactNode} from 'react';
+import {useState,type ReactNode} from 'react';
 import {useAbrirEmAba} from '../abrirEmAba';
 import {MenuDeAcoes,type AcaoDeMenu} from '../ui/MenuDeAcoes';
 import {useEhFixado} from './fixados';
@@ -57,7 +57,7 @@ export function CartoesCategoria({rows,view,onOpen,listLabel="Resultados da cate
   const alvo=alvoDaLinha(r),extras=extrasDe?.(r)??[],estreito=!!window.matchMedia?.('(max-width:700px)').matches;
   const acoes=estreito&&!extras.length?[]:[{rotulo:'Abrir',icone:ExternalLink,acao:()=>onOpen(alvo)},...(estreito?[]:[{rotulo:'Abrir em nova aba',icone:ExternalLink,acao:()=>context.abrir(alvo)},{rotulo:'Abrir em outro grupo',icone:ExternalLink,acao:()=>context.aoLado(alvo)}]),...extras.map((a,i)=>i?a:{...a,separa:true})];
   return <LinhaDeInventario key={r.id} nome={r.title} raridade={raridadeVisivel({itemId:r.id})} classeAbrir="cd-card-main" semRotulo
-   imagem={<span className="item-imagem">{r.image?<img src={r.image} alt="" loading="lazy"/>:<ImagemDoExemplar itemId={r.id}/>}</span>} acoes={acoes}
+   imagem={<ImagemDoItem src={r.image} itemId={r.id}/>} acoes={acoes}
    selecao={marcacao?.pode(r)?{marcado:marcacao.marcado(r),onAlternar:()=>marcacao.alternar(r)}:undefined}
    onAbrir={e=>{if(!context.aoClicar(e,alvo))onOpen(alvo);}} eventos={{onAuxClick:e=>context.aoBotaoDoMeio(e,alvo),onMouseDown:e=>{if(e.button===1)e.preventDefault();},onContextMenu:e=>context.aoClicarDireito(e,alvo,extras.length?['-',...extras.map(a=>({label:a.rotulo,danger:a.perigo,onSelect:a.acao}))]:[])}}>
    {r.subtitle&&<p>{r.subtitle}</p>}{r.resumo&&<p>{r.resumo}</p>}
@@ -79,4 +79,10 @@ export function FiltroSegmentado<T extends string>({ rotulo, rotuloDoSeletor, va
 /** Seletor pequeno com o rótulo ao lado (nunca ocupa uma linha inteira). */
 export function FiltroCompacto<T extends string>({ rotulo, valor, opcoes, onEscolher }: { rotulo: string; valor: T; opcoes: [T, string][]; onEscolher: (v: T) => void }) {
   return <label className="cd-filtro-select"><span>{rotulo}</span><select aria-label={`Filtrar por ${rotulo.toLowerCase()}`} value={valor} onChange={e => onEscolher(e.target.value as T)}>{opcoes.map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}</select></label>;
+}
+
+/** Imagem própria do item; se faltar ou não carregar, o ícone padrão da categoria (nunca o ícone de imagem quebrada). */
+function ImagemDoItem({src,itemId}:{src?:string|null;itemId:string}){
+  const [falhou,setFalhou]=useState<string|null>(null);
+  return <span className="item-imagem">{src&&falhou!==src?<img src={src} alt="" loading="lazy" onError={()=>setFalhou(src)}/>:<ImagemDoExemplar itemId={itemId}/>}</span>;
 }

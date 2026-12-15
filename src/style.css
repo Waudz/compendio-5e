@@ -26,10 +26,11 @@
   --bg:#F3F4F7;--panel:#FFFFFF;--accent:#1D4ED8;--accent-text:#1D4ED8;--text:#1A2230;--text-2:#465266;--line:#D3D9E2;--hover:#E9EDF3;--muted:#5C697C;
   --accent-soft:rgba(29,78,216,.14);--accent-faint:rgba(29,78,216,.08);--on-accent:#FFFFFF;--danger:#B42318;color-scheme:light;
 }
-*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}
+/* Tamanho único de texto dos controles (DESIGN.md): sem isto, botões herdavam os 16px do navegador e conviviam com botões ajustados à mão para 12–13px. */
+*{box-sizing:border-box}body{margin:0}button{font:inherit;font-size:14px;cursor:pointer}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* Base dos campos: nenhum controle usa o visual nativo do navegador. Baixa especificidade (:where): qualquer regra de componente a substitui. */
-:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=hidden],[type=button],[type=submit]),select,textarea){background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit;min-height:36px;padding:7px 10px;min-width:0}
+:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=hidden],[type=button],[type=submit]),select,textarea){background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;min-height:36px;padding:7px 10px;min-width:0}
 :where(select){padding-right:6px}
 :where(textarea){min-height:72px;resize:vertical}
 :where(input,select,textarea)::placeholder{color:var(--muted);opacity:1}
@@ -48,7 +49,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 input:is([type=checkbox],[type=radio]):not(.sel-circulo,.sr-only){width:18px!important;height:18px!important;min-height:0;margin:0;padding:0;flex:none;cursor:pointer}
 input:is([type=checkbox],[type=radio]):disabled{cursor:default;opacity:.5}
 label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start;gap:8px;text-align:left;cursor:pointer}
-@media (pointer:coarse){label:has(>input:is([type=checkbox],[type=radio])){min-height:40px}:where(button.icon-btn){width:40px;height:40px}}
+/* Toque: todo controle tem pelo menos 40px (DESIGN.md). */
+@media (pointer:coarse){label:has(>input:is([type=checkbox],[type=radio])){min-height:40px}:where(button.icon-btn){width:40px;height:40px}.btn-primary,.btn-secondary{min-height:40px}button.icon,.menu-acoes-gatilho{min-width:40px;min-height:40px}.btn-link{min-height:40px;display:inline-flex;align-items:center}}
 
 
 .app{display:flex;min-height:100vh;height:100vh}
@@ -165,9 +167,9 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .auth label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text-2)}
 .auth input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px 11px;font:inherit;font-size:14px}
 .auth input:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
-.btn-primary{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);border-radius:7px;min-height:34px;padding:6px 13px;font-weight:600}
+.btn-primary{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);border-radius:7px;min-height:34px;padding:6px 12px;font-weight:600}
 .btn-primary:hover:not(:disabled){filter:brightness(1.1)}.btn-primary:disabled{opacity:.55;cursor:default}
-.btn-secondary{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;min-height:32px;padding:5px 12px}.btn-secondary:hover:not(:disabled){border-color:var(--accent)}
+.btn-secondary{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;min-height:34px;padding:6px 12px}.btn-secondary:hover:not(:disabled){border-color:var(--accent)}
 .btn-link{background:none;border:0;color:var(--accent-text);padding:2px 0;text-align:left;font-size:13px}.btn-link:hover{text-decoration:underline}
 .auth .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px}
 .notice{border-radius:7px;padding:10px 12px;font-size:13px;margin-top:14px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
@@ -1018,7 +1020,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .home .home-cover::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 22%,transparent) 0%,color-mix(in srgb,var(--bg) 8%,transparent) 28%,color-mix(in srgb,var(--bg) 78%,transparent) 74%,var(--bg) 100%)}
 .home .home-cover:not([data-com-imagem])::after{background:linear-gradient(180deg,transparent 45%,var(--bg) 100%)}
 .home .home-cover .home-name{bottom:12px;left:var(--home-recuo);right:var(--home-recuo);font-size:clamp(22px,4.6cqw,40px);line-height:1.15;text-shadow:0 1px 2px var(--bg),0 2px 14px var(--bg);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.home .home-edit{width:auto;height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;top:10px;right:10px;font:inherit;font-size:12px;background:color-mix(in srgb,var(--panel) 88%,transparent)}
+.home .home-edit{width:auto;height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;top:10px;right:10px;font:inherit;font-size:14px;border-radius:7px;background:color-mix(in srgb,var(--panel) 88%,transparent)}
 .home .home-desc{margin-block:0;color:var(--text-2)}
 .home .home-shortcuts{display:flex;flex-wrap:wrap;gap:6px;margin-block:0}
 .home .home-shortcuts button{min-height:32px;padding:5px 10px;gap:6px;font-size:13px}
