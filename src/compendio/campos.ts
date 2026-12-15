@@ -2,7 +2,7 @@
 import { Anchor, BookOpen, Castle, Earth, Globe, House, Landmark, Map as MapIcon, MapPinned, Mountain, Trees, Building2, Store, Waves } from 'lucide-react';
 import type { CodexCategoria } from './conhecimento';
 
-export type Campo = { /** Autoria: apresentada e editada à parte. */ autoria?: boolean; id: string; label: string; long?: boolean; opcoes?: readonly string[]; ajuda?: string; /** Só é gravado com a 0026. */ banco0026?: boolean; /** No formulário só quando já está preenchido. */ sePreenchido?: boolean; /** Fora do formulário; o valor antigo é preservado e continua visível a quem já o via. */ legado?: boolean };
+export type Campo = { /** Autoria: apresentada e editada à parte. */ autoria?: boolean; id: string; label: string; long?: boolean; opcoes?: readonly string[]; ajuda?: string; /** Só é gravado com a 0026. */ banco0026?: boolean; /** No formulário só quando já está preenchido. */ sePreenchido?: boolean; /** Só o mestre vê e edita: nunca entra nas chaves liberáveis nem chega ao jogador. */ soMestre?: boolean; /** Fora do formulário; o valor antigo é preservado e continua visível a quem já o via. */ legado?: boolean };
 import { TIPOS_DESCOBERTA } from './tiposDescoberta';
 const historia: Campo = { id: 'history', label: 'História', long: true };
 const descoberta: Campo[] = [
@@ -44,6 +44,8 @@ const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
   npc: [
     { id: 'nickname', label: 'Alcunha' }, { id: 'race', label: 'Raça' }, 
     { id: 'occupation', label: 'Função' }, { id: 'birthplace', label: 'Naturalidade' }, { id: 'residence', label: 'Residência' }, { ...historia, sePreenchido: true },
+    { id: 'tier', label: 'Categoria', opcoes: ['Recorrentes', 'Secundários', 'Reserva'], soMestre: true, ajuda: 'Só o mestre vê. Organiza a lista de NPCs.' },
+    { id: 'summary', label: 'Resumo do mestre', long: true, soMestre: true, ajuda: 'Lembrete curto para a sessão. Nunca aparece para os jogadores.' },
   ],
   // `map` (referência em texto) saiu da interface; valores antigos continuam guardados no registro.
   location: [
