@@ -88,6 +88,7 @@ export function Mobile(_props: Props) {
   // seções da barra inferior (e Encontros, irmã da Iniciativa) não formam histórico entre si
   const ehRaiz = (s: TabSpec) => s.kind === "campanha" || (s.kind === "secao" && ["planejamento", "iniciativa", "encontros", "meus-personagens", "compendio", "campanhas"].includes(s.ref));
   const currentRef=useRef(current);currentRef.current=current;
+  const historyRef=useRef(history);historyRef.current=history;
   const menuRef=useRef(menuOpen);menuRef.current=menuOpen;
   const scope = active?.campaign.id ?? "sem-campanha";
   useEffect(() => {
@@ -153,8 +154,17 @@ export function Mobile(_props: Props) {
       if(peloBotao.current){peloBotao.current=false;return;}
       if(consumirVoltar(event))return;
       const state=event.state as {compendioMobileEntry?:string;compendioMobileScope?:string}|null;
-      if(state?.compendioMobileScope!==scope||!state.compendioMobileEntry)return;
-      const target=snapshots.current.get(state.compendioMobileEntry);if(!target)return;
+      // Entrada de histórico que este app não reconhece (ou cujo retrato se perdeu): com telas anteriores, o gesto volta uma tela
+      // e refaz a marca; sem isto o gesto ficava sem efeito e o seguinte fechava o aplicativo.
+      const semAlvo=()=>{
+        const anteriores=historyRef.current;if(!anteriores.length||menuRef.current)return;
+        const id=crypto.randomUUID();entry.current=id;
+        const previa=anteriores.slice(0,-1);snapshots.current.set(id,{screen:anteriores[anteriores.length-1],history:previa});
+        window.history.pushState({compendioMobile:true,compendioMobileEntry:id,compendioMobileScope:scope},"",window.location.href);
+        setScreen(anteriores[anteriores.length-1]);setHistory(previa);
+      };
+      if(state?.compendioMobileScope!==scope||!state.compendioMobileEntry){semAlvo();return;}
+      const target=snapshots.current.get(state.compendioMobileEntry);if(!target){semAlvo();return;}
       if(menuRef.current){setMenuOpen(false);window.history.pushState({compendioMobile:true,compendioMobileEntry:entry.current,compendioMobileScope:scope},"",window.location.href);return;}
       const nextId=state.compendioMobileEntry;
       positions.current.set(currentRef.current,scroll.current?.scrollTop??0);
