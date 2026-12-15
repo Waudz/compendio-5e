@@ -122,7 +122,7 @@ function GrupoDoJogador({ dados }: { dados: ReturnType<typeof useInventarioDoGru
     {semPersonagem && <p className="muted">Você ainda não tem personagem nesta campanha: dá para ver o inventário, mas não pegar nem guardar.</p>}
     <section className="ficha-bloco" aria-label="Itens do grupo">
       <CabecalhoDoInventario titulo="Itens" vista={vista} onVista={setVista} ordem={ordem} onOrdem={setOrdem} semOrdens={["novos", "equipados"]}/>
-      {grupo.items.length > 0 && <FiltrosDoInventario itens={grupo.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
+      {grupo.items.length > 0 && <FiltrosDoInventario documento={i => documentos.de(i)} itens={grupo.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
       {grupo.items.length === 0 ? <p className="muted" role="status">Nenhum item.</p> : <>
         {!semPersonagem && <BarraDeSelecao selecao={sel} acoes={<button type="button" className="btn-primary" onClick={() => setJanela({ tipo: "pegar", itens: [...sel.marcados] })}><ArrowDownLeft size={14} aria-hidden="true"/> Pegar</button>}/>}
         <ul className={"ficha-itens " + vista}>{ordenarItens(filtrarItens(grupo.items, { texto: busca, filtro, nome, documento: i => documentos.de(i) }), ordem, { nome }).map(i => {
