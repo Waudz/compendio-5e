@@ -1,14 +1,7 @@
-/* Botão na borda esquerda e gaveta de anotações rápidas (computador). */
-.anotacoes-rapidas-botao{position:fixed;left:0;top:50%;z-index:35;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;border:1px solid var(--line);border-left:0;border-radius:0 8px 8px 0;background:var(--panel);color:var(--text-2);font-size:12px;cursor:pointer}
-.anotacoes-rapidas-botao span{writing-mode:vertical-rl;transform:rotate(180deg)}
-.anotacoes-rapidas-botao:hover,.anotacoes-rapidas-botao.aberta{background:var(--hover);color:var(--text)}
+/* Gaveta de anotações rápidas (computador). */
 .anotacoes-rapidas{position:fixed;left:0;top:48px;bottom:0;z-index:34;width:min(520px,92vw);display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line);box-shadow:12px 0 32px rgb(0 0 0 / .4)}
 .anotacoes-rapidas[hidden]{display:none}
 .anotacoes-rapidas-topo{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:4px 8px 4px 14px;border-bottom:1px solid var(--line);background:var(--panel);font-size:13px}
 .anotacoes-rapidas-corpo{flex:1 1 auto;min-height:0;overflow:auto;container-type:inline-size}
 .anotacoes-rapidas-corpo .content{height:auto;min-height:100%;overflow:visible}
-@media (max-width:700px){.anotacoes-rapidas-botao,.anotacoes-rapidas{display:none!important}}
-.anotacoes-rapidas-botao.aberta{left:min(520px,92vw)}
-
-/* a aba fixa da borda esquerda ocupa uma faixa própria: não cobre o começo das listas e dos itens */
-@media (min-width:701px){.app-corpo:has(.anotacoes-rapidas-botao) .workspace{margin-left:32px}}
+@media (max-width:700px){.anotacoes-rapidas{display:none!important}}
