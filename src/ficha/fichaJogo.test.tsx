@@ -553,7 +553,7 @@ describe("habilidades: filtros por ação, favoritos e detalhes sem perder a fic
     await salvou(() => expect((draftSalvo().play as { favoritos: string[] }).favoritos).toHaveLength(1));
   });
 
-  it("a magia abre em consulta sobre a ficha, sem criar aba nem grupo", async () => {
+  it("a magia abre como página na mesma aba, sem criar aba nem grupo, e Voltar devolve a ficha", async () => {
     await semear();
     banco.fichas[0].draft = { ...banco.fichas[0].draft, classId: "wizard", decisions: [{ id: "cantrips", optionIds: ["fire-bolt"] }] };
     await abrirFicha(); irPara("Magias");
@@ -562,12 +562,12 @@ describe("habilidades: filtros por ação, favoritos e detalhes sem perder a fic
     expect(magia.textContent).toMatch(/1d10 de dano/);
     fireEvent.click(within(magia).getByRole("button", { name: /^Raio de Fogo/ }));
     fireEvent.click(within(magia).getByRole("button", { name: "Abrir no Compêndio: Raio de Fogo" }));
-    const consulta = await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
-    expect(await within(consulta).findByRole("heading", { name: "Raio de Fogo", level: 1 })).toBeTruthy();
-    expect(document.querySelectorAll(".flexlayout__tabset")).toHaveLength(1);
-    fireEvent.keyDown(consulta, { key: "Escape" });
+    expect(await screen.findByRole("heading", { name: "Raio de Fogo", level: 1 })).toBeTruthy();
     expect(screen.queryByRole("dialog", { name: "Consulta do Compêndio" })).toBeNull();
-    expect(screen.getByTestId("ficha-guiada-leitura")).toBeTruthy();
+    expect(document.querySelectorAll(".flexlayout__tabset")).toHaveLength(1);
+    expect(document.querySelectorAll(".flexlayout__tab_button")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Voltar na aba" }));
+    expect(await screen.findByTestId("ficha-guiada-leitura")).toBeTruthy();
   });
 });
 
