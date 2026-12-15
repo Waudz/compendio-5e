@@ -19,6 +19,7 @@ import type { TabSpec } from "../workspace";
 import { useAcoesDoRegistro } from "./acoesDoRegistro";
 import { BotaoDeVisibilidade } from "./BotaoDeVisibilidade";
 import { EVENTO_CODEX, useCodexApi, type CodexLink } from "./conhecimento";
+import { useGruposDeNpcs } from "./gruposDeNpcs";
 import { registroSpec } from "./navegacao";
 import { useLinhasCampanha, type LinhaCompendio } from "./consulta";
 import { ListaCampanha } from "./ListaCampanha";
@@ -186,7 +187,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
   const cap = capacidadesDoLocal(local.entry?.fields?.type);
   // Sobre | Inventário: a aba do inventário só existe para o mestre, em locais com inventário ou comércio, e abre direto
   const temInventario = mestre && (cap.inventario || cap.comercio), abaAtual = temInventario && aba === "inventario" ? "inventario" : "sobre";
-  const hero = !!local.entry?.imagePath;
+  const hero = !!local.entry?.imagePath, varB = typeof location !== "undefined" && /[?&]hero=b/.test(location.search);
   return <div className={"content cd-page local-conteudo" + (hero ? " com-hero" : "")}>
     <nav aria-label="Caminho dos locais" className="cd-niveis-caminho">
       <button type="button" className="btn-link" onClick={() => onSelecionar("")}>Locais</button>
@@ -195,6 +196,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
     </nav>
     {/* a mesma identidade das fichas de personagem, NPC, criatura e recipiente */}
     {/* foto panorâmica em banner largo (21:9, altura limitada); sem imagem não há banner, só o título */}
+    <div className={hero ? "local-topo" + (varB ? " var-b" : "") : undefined}>
     <div className={hero ? "local-hero" : undefined}>
     {hero && local.entry && <BannerDoLocal entry={local.entry}/>}
     <div className="ficha ficha-jogo local-ficha"><section className="ficha-cabecalho" aria-label="Resumo do local">
@@ -203,6 +205,8 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
         acoes={<>{mestre && local.entry && <><BotaoDeVisibilidade entry={local.entry}/><button type="button" className="ficha-botao" onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button></>}
           <MenuDeAcoes rotulo="Mais ações do local" acoes={[...(mestre ? [{ rotulo: "Criar local dentro deste", icone: Plus, acao: () => setCriandoFilho(true) }, { rotulo: "Vincular local existente", icone: MapPin, acao: () => setVinculando(true) }] : []), ...acoesDeFixar(local.entry)]}/></>}/>
     </section></div>
+    </div>
+    {hero && <ResumoDoLocal comNome={varB} local={local} pai={caminho.length > 1 ? caminho[caminho.length - 2] : undefined} links={links} fixado={acoesDeFixar(local.entry).some(a => /^Desafixar/i.test(a.rotulo))}/>}
     </div>
     {temInventario && <nav className="ficha-subnav abas-padrao" aria-label={`Páginas de ${local.title}`}>
       {([["sobre", "Sobre"], ["inventario", "Inventário"]] as const).map(([id, rotulo]) => <button key={id} type="button" aria-current={abaAtual === id ? "true" : undefined} className={abaAtual === id ? "active" : ""} onClick={() => onAba(id)}>{rotulo}</button>)}
@@ -220,11 +224,23 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
   </div>;
 }
 
-/** Foto do local no topo: proporção da capa, nunca maior que 960 px nem que o tamanho real da imagem (sem ampliar e borrar). */
+/** Foto do local no topo: proporção da capa, nunca maior que 1200 px nem que o tamanho real da imagem (sem ampliar e borrar). */
 function BannerDoLocal({ entry }: { entry: import("./conhecimento").Conhecimento }) {
   const [real, setReal] = useState<number>();
-  return <div className="local-banner" style={real ? { maxWidth: real } : undefined}
-    onLoadCapture={e => { const w = (e.target as HTMLImageElement).naturalWidth; if (w) setReal(Math.max(w, 320)); }}>
+  return <div className="local-banner" style={{ width: real ?? 960 }}
+    onLoadCapture={e => { const w = (e.target as HTMLImageElement).naturalWidth; if (w) setReal(Math.min(Math.max(w, 320), 1200)); }}>
     <ImagemRegistro entry={entry} tamanho={960} ampliar/>
   </div>;
+}
+
+/** Em tela larga, o espaço que sobra ao lado da foto vira um resumo do local (só no PC, nunca no painel lateral nem no celular). */
+function ResumoDoLocal({ local, pai, links, fixado, comNome }: { comNome?: boolean; local: LinhaCompendio; pai?: LinhaCompendio; links?: CodexLink[]; fixado: boolean }) {
+  const { grupos } = useGruposDeNpcs();
+  const pessoas = new Set([...grupos.filter(g => g.record === local.id).flatMap(g => g.members), ...(links ?? []).filter(l => l.category === "npc" || l.category === "character").map(l => l.targetId)]).size;
+  const locais = new Set((links ?? []).filter(l => l.kind === "located" && !l.outgoing && l.category === "location").map(l => l.targetId)).size;
+  const itens: [string, string][] = [["Dentro de", pai?.title ?? ""], ["Personagens", pessoas ? String(pessoas) : ""], ["Locais", locais ? String(locais) : ""], ["Fixado", fixado ? "Sim" : ""]];
+  const visiveis = itens.filter(([, v]) => v);
+  if (!visiveis.length && !comNome) return null;
+  return <aside className="local-resumo" aria-label="Resumo do local">{comNome ? <><h2 className="local-resumo-nome">{local.title}</h2>{local.entry?.fields?.type && <p className="local-resumo-tipo">{local.entry.fields.type}</p>}</> : <h2>Resumo</h2>}
+    <dl>{visiveis.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></aside>;
 }
