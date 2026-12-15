@@ -123,15 +123,13 @@ describe("NPCs e organizações fixados", () => {
     await acao("Eira", "Fixar NPC");
     const fixos = await screen.findByRole("region", { name: "NPCs fixados" });
     expect(within(fixos).getAllByRole("button", { name: /^Eira/ }).length).toBe(1);
-    const demais = screen.getByRole("region", { name: "Demais NPCs" });
+    const demais = screen.getByRole("region", { name: "NPCs" });
     expect(within(demais).queryByRole("button", { name: /^Eira/ })).toBeNull();
     expect(within(demais).getByRole("button", { name: /^Dain/ })).toBeTruthy();
-    expect(screen.queryByRole("region", { name: "NPCs" })).toBeNull();
     expect(fixos.compareDocumentPosition(demais) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(chaves().some(k => k.endsWith(":personagens"))).toBe(true);
     await acao("Eira", "Desafixar NPC");
     await screen.findByRole("region", { name: "NPCs" });
-    expect(screen.queryByRole("region", { name: "Demais NPCs" })).toBeNull();
   }, 40000);
   it("Organizações: fixar sobe para a seção Fixados e não repete na lista principal", async () => {
     await abrir("Organizações");

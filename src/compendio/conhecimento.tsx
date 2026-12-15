@@ -334,6 +334,7 @@ function semErro(r: { error: unknown }): void {
   const message = (r.error as { message?: string } | null)?.message ?? "";
   if (message.includes("conflito_de_versao"))
     throw Error("Outra sessão alterou este registro. Recarregue antes de salvar.");
+  if (message.includes("npc_invalido")) throw Error("Este NPC não pode ter vínculo (ele é uma ficha de personagem, não um registro de NPC).");
   if (r.error) throw Error(ERRO_CODEX);
 }
 export const VERSAO_BANCO_CODEX = 20;

@@ -256,7 +256,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const latCompanheiros = todasLinhas.filter(ehCompanheiro), latComerciantes = todasLinhas.filter(l => l.npc && comerciantes.has(l.id));
   // quem está em "NPCs fixados" não se repete em "Sem grupo" (a página já separa assim)
   const idsFixados = new Set(latFixos.map(l => l.id));
-  const latSemGrupo = todasLinhas.filter(l => l.npc && !ehCompanheiro(l) && !idsEmGrupo.has(l.id) && !idsFixados.has(l.id));
+  const latSemGrupo = todasLinhas.filter(l => l.npc && !idsEmGrupo.has(l.id) && !idsFixados.has(l.id));
   // as mesmas opções do menu ⋮ do cartão valem no botão direito da lateral
   const itensDe = (rows: LinhaDePersonagem[]) => rows.filter(l => !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec!, acoes: extrasDe(l) }));
   const meus = linhas.filter(l => !l.npc && !!l.meu), outros = linhas.filter(l => !l.npc && !l.meu), tituloOutros = meus.length ? "Outros aventureiros" : "Aventureiros";
@@ -283,7 +283,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
 
   const extrasDe = (linha: LinhaCompendio) => {
     const l = linha as LinhaDePersonagem;
-    const grupos: AcaoDeMenu[] = mestre && l.npc && gp.disponivel ? [{ rotulo: "Vínculo…", icone: Users, acao: () => setGruposDoNpc({ id: l.id, nome: l.title }) }] : [];
+    const grupos: AcaoDeMenu[] = mestre && l.npc && !l.personagem && gp.disponivel ? [{ rotulo: "Vínculo…", icone: Users, acao: () => setGruposDoNpc({ id: l.id, nome: l.title }) }] : [];
     const base = extrasBase(linha), fim = base.findIndex(a => a.perigo);
     // Excluir fica por último e separado das demais ações
     if (fim < 0) return [...base, ...grupos];
@@ -318,6 +318,25 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     ...(mestre && codex && !somenteMeus ? [{ rotulo: "Criar NPC", icone: Drama, acao: () => setCriandoNpc(true) }] : []),
     ...(mestre && gp.disponivel && !somenteMeus ? [{ rotulo: "Vínculos dos NPCs", icone: Users, acao: () => setGerenciandoGrupos(true) }] : [])];
 
+  const ordemListas = useOrdemDasListas("personagens");
+  // Seções da página principal: as mesmas listas da lateral, na mesma ordem e com as mesmas regras (ocultas e vazias não aparecem).
+  const npcsDaPagina = linhas.filter(l => l.npc), muitosNpcs = npcsDaPagina.length > 12;
+  const listasDaPagina: { id: string; titulo: string; rows: LinhaDePersonagem[] }[] = [
+    { id: "companheiros", titulo: "Companheiros", rows: companheiros },
+    { id: "comerciantes", titulo: "Comerciantes", rows: linhas.filter(l => l.npc && comerciantes.has(l.id)) },
+    { id: "fixados", titulo: "NPCs fixados", rows: npcsFixos },
+    ...(gp.disponivel ? gp.grupos.map(g => ({ id: g.id, titulo: g.name, rows: linhas.filter(l => l.npc && g.members.includes(l.id)) })) : []),
+    { id: "semgrupo", titulo: gp.grupos.length ? "Sem vínculo" : "NPCs", rows: linhas.filter(l => l.npc && !idsEmGrupo.has(l.id) && !fixosIds.has(l.id)) }];
+  const ordemDaPagina = ordemListas.ordenar([{ id: "aventureiros" }, ...listasDaPagina.map(x => ({ id: x.id }))]).filter(x => !ordemListas.oculta(x.id));
+  const secaoDeLista = (id: string) => {
+    if (id === "aventureiros") return <div key={id}>
+      {meus.length > 0 && <section aria-label="Meus personagens"><h2 className="personagens-secao">{meus.length === 1 ? "Meu personagem" : "Meus personagens"}</h2>{cartoes(semMarca(meus), "Meus personagens")}</section>}
+      {outros.length > 0 && <section aria-label={tituloOutros}><h2 className="personagens-secao">{tituloOutros}</h2>{cartoes(outros, tituloOutros)}</section>}</div>;
+    const x = listasDaPagina.find(y => y.id === id);
+    if (!x || !x.rows.length || !(mestre || linhas.some(l => l.npc))) return null;
+    const chave = "pagina:" + id, padrao = !muitosNpcs;
+    return <SecaoDePagina key={id} titulo={x.titulo} quantidade={x.rows.length} aberta={abertas.aberta(chave, padrao)} aoAlternar={() => abertas.alternar(chave, padrao)}>{cartoes(x.rows, x.titulo)}</SecaoDePagina>;
+  };
   const pagina = <div className={"content personagens cd-page pagina-gestao" + (noPainel ? " no-painel" : "")}>
     {confirmar}
     {!noPainel && <div className="row-between">{emJanela ? <span/> : <h1 className="titulo-repetido">{somenteMeus ? "Meus personagens" : tituloDaCategoria ?? "Personagens"}</h1>}<BotaoCriar opcoes={criacao}/></div>}
@@ -345,17 +364,8 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     {!!dados && !vazio && !linhas.length && (!local || !!ligados) && <p className="muted" role="status">{local ? `Nenhum personagem ligado a ${local.nome} neste filtro.` : termos.length ? "Nenhum personagem encontrado nesta pesquisa." : "Nenhum personagem neste filtro."}</p>}
     <section className="personagens-lista" aria-label="Personagens da campanha">
       {mostraSecoes ? <>
-        {meus.length > 0 && <section aria-label="Meus personagens"><h2 className="personagens-secao">{meus.length === 1 ? "Meu personagem" : "Meus personagens"}</h2>{cartoes(semMarca(meus), "Meus personagens")}</section>}
-        {outros.length > 0 && <section aria-label={tituloOutros}><h2 className="personagens-secao">{tituloOutros}</h2>{cartoes(outros, tituloOutros)}</section>}
-        {!!dados && !vazio && linhas.length > 0 && (mestre || linhas.some(l => l.npc)) && <>
-          {companheiros.length > 0 && <SecaoDePagina titulo="Companheiros" quantidade={companheiros.length} aberta={abertas.aberta("pagina:companheiros", true)} aoAlternar={() => abertas.alternar("pagina:companheiros", true)}>{cartoes(companheiros, "Companheiros")}</SecaoDePagina>}
-          {npcsFixos.length > 0 && <SecaoDePagina titulo="NPCs fixados" quantidade={npcsFixos.length} aberta={abertas.aberta("pagina:fixados", true)} aoAlternar={() => abertas.alternar("pagina:fixados", true)}>{cartoes(npcsFixos, "NPCs fixados")}</SecaoDePagina>}
-          {npcsFixos.length > 0 ? (npcsResto.length > 0 && <SecaoDePagina titulo="Demais NPCs" quantidade={npcsResto.length} aberta={abertas.aberta("pagina:demais", true)} aoAlternar={() => abertas.alternar("pagina:demais", true)}>{cartoes(npcsResto, "Demais NPCs")}</SecaoDePagina>)
-            : <section aria-label="NPCs"><h2 className="personagens-secao">NPCs</h2>
-              {linhas.some(l => l.npc && !ehCompanheiro(l)) ? cartoes(linhas.filter(l => l.npc && !ehCompanheiro(l)), "NPCs")
-                : companheiros.length > 0 ? null
-                : !carregandoNpcs && <p className="muted personagens-sem-npc">{termos.length || local || situacao !== "todos" ? "Nenhum NPC neste filtro." : "Nenhum NPC ainda."}</p>}</section>}
-        </>}
+        {ordemDaPagina.map(x => secaoDeLista(x.id))}
+        {!!dados && !vazio && !npcsDaPagina.length && !carregandoNpcs && mestre && <p className="muted personagens-sem-npc">{termos.length || local || situacao !== "todos" ? "Nenhum NPC neste filtro." : "Nenhum NPC ainda."}</p>}
       </> : cartoes(somenteMeus ? semMarca(linhas) : planas, somenteMeus ? "Meus personagens" : tituloDaCategoria ?? "Aventureiros")}
     </section>
     {emAndamento.length > 0 && <div data-testid="em-criacao"><h2 className="personagens-secao">Em criação</h2>
@@ -379,7 +389,6 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     {falha && <Aviso erro t={falha}/>}{janelas}
   </div>;
   // Todas as listas da lateral são do mesmo tipo (pasta): o mestre ou jogador escolhe a ordem e quais ocultar, neste aparelho.
-  const ordemListas = useOrdemDasListas("personagens");
   const abrirLista = (id: string) => () => { abrirAqui(undefined); setCategoria(id); };
   const listasPadrao: (Omit<PastaLateral, "aberta" | "aoAlternar"> & { propria?: boolean })[] = somenteMeus ? [] : [
     { id: "aventureiros", nome: "Aventureiros", quantidade: latMeus.length + latOutros.length, itens: itensDe([...latMeus, ...latOutros]) },
@@ -388,7 +397,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     ...(latFixos.length ? [{ id: "fixados", nome: "NPCs fixados", quantidade: latFixos.length, itens: itensDe(latFixos), ordenar: { mover: fx.mover, reordenar: fx.reordenar } }] : []),
     ...(gp.disponivel ? gp.grupos.map(g => ({ id: g.id, nome: g.name, propria: true, quantidade: universo.filter(l => l.npc && g.members.includes(l.id)).length, privado: mestre && g.visibility === "mestre", itens: itensDe(todasLinhas.filter(l => l.npc && g.members.includes(l.id))),
       acoes: mestre ? [{ rotulo: "Gerenciar vínculo", icone: Pencil, acao: () => setGrupoEditado(g.id) }, { rotulo: "Excluir vínculo", icone: Trash2, perigo: true, acao: () => excluirGrupo(g.id, g.name) }] : undefined })) : []),
-    { id: "semgrupo", nome: gp.grupos.length ? "Sem vínculo" : "NPCs", quantidade: latSemGrupo.length, itens: itensDe(latSemGrupo) }];
+    ...(latSemGrupo.length ? [{ id: "semgrupo", nome: gp.grupos.length ? "Sem vínculo" : "NPCs", quantidade: latSemGrupo.length, itens: itensDe(latSemGrupo) }] : [])];
   const idsVisiveis = ordemListas.ordenar(listasPadrao).filter(x => !ordemListas.oculta(x.id)).map(x => x.id);
   const pastasDasListas: PastaLateral[] = ordemListas.ordenar(listasPadrao).filter(x => !ordemListas.oculta(x.id)).map((x, i) => ({
     ...x, aberta: abertas.aberta(x.id, x.id === "aventureiros" || x.id === "companheiros" || x.id === "comerciantes" || x.id === "semgrupo"), atual: x.id === categoria && !aberto,

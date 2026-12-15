@@ -210,7 +210,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSel
     <div className="ficha-subnav abas-padrao" role="tablist" aria-label={`Seções de ${local.title}`}>
       {visiveis.map(([id, rotulo]) => <button key={id} type="button" role="tab" aria-selected={ativa === id} className={ativa === id ? "active" : undefined} onClick={() => onAba(id)}>{rotulo}</button>)}
     </div>
-    {ativa === "sobre" && <CartaEmbutidaContext.Provider value={null}><RegistroCompendioPagina key={local.id} id={local.id} onOpenContent={onOpenContent}/></CartaEmbutidaContext.Provider>}
+    {ativa === "sobre" && <CartaEmbutidaContext.Provider value={null}><div className="ficha-embutida"><RegistroCompendioPagina key={local.id} id={local.id} onOpenContent={onOpenContent}/></div></CartaEmbutidaContext.Provider>}
     {ativa === "locais" && <section aria-label="Locais dentro deste">
       <div className="row-between"><h3>Locais</h3><div>
         {mestre && <><button type="button" className="btn-secondary" onClick={() => setCriandoFilho(true)}><Plus size={14} aria-hidden="true"/> Criar</button> <button type="button" className="btn-secondary" onClick={() => setVinculando(true)}>Vincular</button> </>}
