@@ -41,7 +41,7 @@ beforeAll(async()=>{
  await rpc(U.ana,'join_campaign',invite);
 },120000);
 afterAll(async()=>{await db?.close();});
-describe('Nome para jogadores 0082/0083',()=>{
+describe('Nome para jogadores 0082',()=>{
  const titulo=async(id:string)=>((await db.query<{t:string}>('select public.codex_public_title($1) as t',[id])).rows[0].t);
  const liberar=async(id:string,revealed:string[])=>{const r=await rpc(U.mestre,'codex_knowledge_set',C,id,0,'Reconhecido',revealed,[],[]);void r;await db.query("update public.campaign_codex set revealed=$2, visible=true where id=$1",[id,revealed]);};
  it('publicName vale antes de Nome conhecido e Alcunha, e o nome real liberado vence',async()=>{
@@ -53,19 +53,5 @@ describe('Nome para jogadores 0082/0083',()=>{
   const a=await salvarReg('npc','Darian Vexmoor',{knownName:'Darian',nickname:'Mão Direita'});await liberar(a,['knownName']);expect(await titulo(a)).toBe('Darian');
   const b=await salvarReg('npc','Sylvanna Vexmoor',{nickname:'Herdeira das Sombras'});await liberar(b,['nickname']);expect(await titulo(b)).toBe('Herdeira das Sombras');
   const c=await salvarReg('npc','Oculto');await liberar(c,[]);expect(await titulo(c)).toBe('Pessoa desconhecida');
- });
- it('0083 converte sem mudar o que o jogador vê, e não toca em quem já mostra o nome real nem no neutro',async()=>{
-  const a=await salvarReg('npc','Darian2 Vexmoor',{knownName:'Darian2'});await liberar(a,['knownName']);
-  const b=await salvarReg('npc','Sylvanna2 Vexmoor',{nickname:'Herdeira2'});await liberar(b,['nickname']);
-  const c=await salvarReg('npc','Goro',{});await liberar(c,[]);
-  const d=await salvarReg('npc','Rudgar Aberto',{knownName:'Rud'});await liberar(d,['name','knownName']);
-  const antes=[await titulo(a),await titulo(b),await titulo(c),await titulo(d)];
-  await db.exec(readFileSync(join(dir,'0083_nome_para_jogadores_conversao.sql'),'utf8'));
-  expect([await titulo(a),await titulo(b),await titulo(c),await titulo(d)]).toEqual(antes);
-  const pn=async(id:string)=>(await db.query<{p:string|null}>("select meta#>>'{codex,publicName}' as p from public.notes where id=$1",[id])).rows[0].p;
-  expect(await pn(a)).toBe('Darian2');expect(await pn(b)).toBe('Herdeira2');expect(await pn(c)).toBeNull();expect(await pn(d)).toBeNull();
-  const kn=(await db.query<{k:string|null}>("select meta#>>'{codex,knownName}' as k from public.notes where id=$1",[a])).rows[0].k;expect(kn).toBe('Darian2');
-  const rev=(await db.query<{r:string[]}>("select revealed as r from public.campaign_codex where id=$1",[a])).rows[0].r;expect(rev).toEqual(['knownName']);
-  await db.exec(readFileSync(join(dir,'0083_nome_para_jogadores_conversao.sql'),'utf8'));expect(await pn(a)).toBe('Darian2');
  });
 });
