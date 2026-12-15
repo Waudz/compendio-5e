@@ -15,7 +15,7 @@ import { garantirRegistro } from './RegistrosCampanha';
 import { aplicarDaCampanha, useDefinicoes, type LinhaDefinicao } from './definicoes';
 import { nomesCategoria, type useLinhasCampanha, type LinhaCompendio } from './consulta';
 import { identidadeSpec, registroSpec } from './navegacao';
-import { COM_CARGO, nomeDaRelacao, montarRelacao, opcoesDeRelacao, PERSONALIZADA } from './relacoes';
+import { COM_CARGO, nomeDaRelacao, montarRelacao, opcoesDeRelacao, PERSONALIZADA, VINCULOS_ENTRE_PERSONAGENS, ehCategoriaDePessoa } from './relacoes';
 import type { TabSpec } from '../workspace';
 import { OpcoesDeRelacao } from './OpcoesDeRelacao';
 
@@ -41,7 +41,10 @@ export function useVinculos(id: string, data: ReturnType<typeof useLinhasCampanh
     return () => { alive = false; };
   }, [data.api, scope, revision, data.items]);
   const atual = state?.scope === scope ? state : undefined;
-  return { data, links: atual?.items ?? [], loaded: !!atual, error: atual?.error, reload: () => setRevision(v => v + 1) };
+  // sem a chave ligada, um personagem não mostra ligações com outro personagem (ficam guardadas; só a interface some)
+  const propria = data.rows.find(r => r.id === id)?.category, pessoaPropria = ehCategoriaDePessoa(propria) || (propria === undefined && data.rows.length > 0);
+  const visiveis = (atual?.items ?? []).filter(l => VINCULOS_ENTRE_PERSONAGENS || !(pessoaPropria && ehCategoriaDePessoa(l.category)));
+  return { data, links: visiveis, loaded: !!atual, error: atual?.error, reload: () => setRevision(v => v + 1) };
 }
 
 /** A divulgação de cada vínculo é feita em "Gerenciar conhecimento"; aqui só a remoção. */
@@ -82,7 +85,7 @@ export function NovoVinculoBotao({ id, vinculos, onAdicionar, categoria, embutid
   const [relation, setRelation] = useState('related:a'), [custom, setCustom] = useState({ ida: '', volta: '' }), [revealed, setRevealed] = useState(false), [cargo, setCargo] = useState('');
   const comCargos = useBancoDeIdentidade();
   const { lista } = useDefinicoes();
-  const candidates = useMemo(() => open ? [...data.rows.filter(r => (r.entry || r.pc) && r.id !== id), ...linhasDoCatalogo(data.rows, lista)] : [], [open, data.rows, id, lista, !!onAdicionar]);
+  const candidates = useMemo(() => open ? [...data.rows.filter(r => (r.entry || r.pc) && r.id !== id && (VINCULOS_ENTRE_PERSONAGENS || !(ehCategoriaDePessoa(categoria ?? data.rows.find(x => x.id === id)?.category) && ehCategoriaDePessoa(r.category)))), ...linhasDoCatalogo(data.rows, lista)] : [], [open, data.rows, id, lista, !!onAdicionar]);
   if (active?.role !== 'mestre') return null;
   const chosen = candidates.find(r => r.id === target);
   const minha = categoria ?? data.rows.find(r => r.id === id)?.category;

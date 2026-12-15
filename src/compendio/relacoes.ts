@@ -159,3 +159,8 @@ export function separarVinculos<T extends { kind: string; outgoing: boolean }>(c
   const usados = new Set(vagas.flatMap(v => v.links));
   return { vagas, demais: links.filter(l => !usados.has(l)) };
 }
+
+/** Vínculos de personagem com personagem (NPC, aventureiro, personagem-NPC): desligados por decisão de 15/12. Ligue para reativar a
+ *  interface; as linhas arquivadas pela migração 0087 voltam com o rollback dela. Vínculo principal e locais não dependem disto. */
+export const VINCULOS_ENTRE_PERSONAGENS = false;
+export const ehCategoriaDePessoa = (c?: string) => c === 'npc' || c === 'character';
