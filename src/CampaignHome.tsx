@@ -79,7 +79,7 @@ export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false,
   else if (st.data.length === 0) corpo = <p className="muted" data-testid="aventureiros-vazio">Nenhum aventureiro vinculado a esta campanha.</p>;
   else corpo = <ul className="home-party">{st.data.map((a: Aventureiro) => <li key={a.id}>
     <button className="home-char" onClick={() => consultar(destino(a))} onContextMenu={ev => aoClicarDireito(ev, destino(a))} title={a.meu && !mestre ? `Abrir ficha de ${a.nome}` : `Ver ${a.nome}`}>
-      <RetratoQuadrado src={a.retratoUrl} tipo="personagem" tamanho={72}/>
+      <RetratoQuadrado src={a.retratoUrl} tipo="personagem" tamanho={72} prioridade/>
       <span><NomeComAlcunha nome={a.nome} alcunha={a.alcunha}/>{" "}<small>{a.classe}{a.nivel != null ? ` · nível ${a.nivel}` : ""}</small>{a.nota && <small className="home-char-nota">{a.nota}</small>}</span></button></li>)}</ul>;
   return <section className="home-sec" aria-label="Aventureiros"><h2><Users size={16} aria-hidden="true"/> Aventureiros</h2>{corpo}</section>;
 }
