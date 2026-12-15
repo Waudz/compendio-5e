@@ -23,6 +23,7 @@ import { numero, SeletorMonstro } from "./CombateCompartilhado";
 import { LootEditor } from "./LootEditor";
 import { SeletorNpc, type NpcEscolhido } from "./npc/SeletorNpc";
 import { useAbrirEmAba } from "./abrirEmAba";
+import { ehCelular } from "./ui/celular";
 import { useConfirmar } from "./ui/Confirmar";
 import { FichaDaInstancia } from "./FichaDaInstancia";
 import { useCampaigns } from "./CampaignsContext";
@@ -190,15 +191,17 @@ function Cartao({ enc, p: pBruto, marcada, selecionando, onMarcar, salvar, abrir
   const daCriatura = { ...(agora ?? { pv: p.pv, pvMax: p.pv, ca: p.ca, notas: p.notas }), habilidades: p.habilidades };
   const [tesouro, abrirTesouro] = useState<string>(), [consulta, setConsulta] = useState<false | "ficha" | "tesouro">(false);
   const papel = useCampaigns().active?.role, consultavel = p.ref?.tipo === "monstro" && papel !== "jogador";
+  // com o painel lateral (computador), a ficha completa abre só nele; a janela da criatura fica para o celular e para o tesouro
+  const abrirFicha = () => { if (nav.disponivel && !ehCelular() && p.ref) nav.aoLado({ kind: "monstro", ref: p.ref.id, title: p.nome }); else setConsulta("ficha"); };
   const linhas = (enc.atual?.loot ?? []).filter(l => l.origem.tipo === "criatura" && instancias.some(c => l.origem.tipo === "criatura" && c.id === l.origem.criaturaId));
   const alvoTesouro = instancias.find(c => c.id === tesouro);
   // uma criatura só: a vida fica na própria linha do nome
   const solo = instancias.length <= 1, vida = agora?.pvMax ? { atual: Math.min(agora.pv ?? agora.pvMax, pvMaximoComExaustao(agora.pvMax, agora.exaustao ?? 0)), max: pvMaximoComExaustao(agora.pvMax, agora.exaustao ?? 0), temp: agora.temp } : !instancias.length && p.pv ? { atual: p.pv, max: p.pv, temp: undefined } : undefined;
   const resumo = (itens: { id: string; nome: string; quantidade: number; moeda?: ItemLoot["moeda"] }[]) => <small className="enc-tesouro-resumo">{resumoCompacto(itens)}</small>;
-  return <><li className={"enc-criatura clicavel" + (marcada ? " marcada" : "")} aria-label={p.nome} onClickCapture={alternarPeloCartao(selecionando ? onMarcar : undefined)} onClick={noCorpo(consultavel ? () => setConsulta("ficha") : editar)} data-situacao={derrotada ? "derrotada" : undefined}>
+  return <><li className={"enc-criatura clicavel" + (marcada ? " marcada" : "")} aria-label={p.nome} onClickCapture={alternarPeloCartao(selecionando ? onMarcar : undefined)} onClick={noCorpo(consultavel ? abrirFicha : editar)} data-situacao={derrotada ? "derrotada" : undefined}>
     {agora && <MarcaDeOrigem chave={`c:${agora.id}`} nome={agora.nome}/>}
     {selecionando && <MarcaDeSelecao marcado={marcada} onAlternar={onMarcar} rotulo={`Selecionar ${p.nome}`}/>}
-    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={daCriatura} aoConsultar={consultavel ? () => setConsulta("ficha") : undefined} className="enc-criatura-info"
+    <CriaturaIdentidade preservarAba nome={p.nome} tipo={tipoDe(p)} referencia={p.ref} instancia={daCriatura} aoConsultar={consultavel ? abrirFicha : undefined} className="enc-criatura-info"
       detalhes={<>{p.quantidade > 1 ? ` · ×${p.quantidade}` : ""}{noCombate ? (p.quantidade > 1 ? " · no combate" : "No combate") : ""}</>}/>
     {solo && vida && <span className="enc-pv"><BarraDeVida atual={vida.atual} maximo={vida.max} temporarios={vida.temp}/></span>}
     <Valores ca={agora?.ca ?? p.ca} />

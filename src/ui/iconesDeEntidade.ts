@@ -1,6 +1,8 @@
 /** Ícone de quem não tem imagem: um por categoria ou subcategoria, num lugar só. A ordem de apresentação é imagem autorizada, este ícone e,
  *  por fim, o genérico da entidade. Interrogação é outra coisa: significa aparência ainda desconhecida. */
-import { Axe, Backpack, BookOpen, BowArrow, Brain, Bug, CircleDot, Cog, Coins, Droplet, Feather, Flame, FlaskConical, Gem, Ghost, Hammer, Heart, Key, Leaf, Mountain, Music, Package, PawPrint, RefreshCw, Scroll, Shield, Shirt, Skull, Sparkles, Sun, Sword, Swords, Telescope, User, UsersRound, Utensils, Wand2, Wind, Wrench, type LucideIcon } from "lucide-react";
+import { Axe, Backpack, BookOpen, BowArrow, CircleDot, Coins, Feather, Flame, FlaskConical, Gem, Ghost, Hammer, Heart, Key, Music, Package, PawPrint, RefreshCw, Scroll, Shield, Shirt, Skull, Sparkles, Sword, Swords, Telescope, UsersRound, Utensils, Wand2, Wrench, type LucideIcon } from "lucide-react";
+
+import { CriaturaAberracao, CriaturaBesta, CriaturaCelestial, CriaturaConstructo, CriaturaCorruptor, CriaturaDragao, CriaturaElemental, CriaturaFada, CriaturaGigante, CriaturaHumanoide, CriaturaLimo, CriaturaMonstruosidade, CriaturaMortoVivo, CriaturaPlanta } from "./iconesDeCriatura";
 
 const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const primeiro = (texto: string, regras: [RegExp, LucideIcon][]) => regras.find(([r]) => r.test(texto))?.[1];
@@ -16,7 +18,7 @@ const ITENS: [RegExp, LucideIcon][] = [
   [/\b(alaude|flauta|tambor|lira|trompa|viola|instrumento musical)\b/, Music], [/\b(ferramenta|ferramentas|kit|suprimentos|utensilios)\b/, Wrench],
 ];
 const MAGIAS: [RegExp, LucideIcon][] = [[/abjuracao/, Shield], [/adivinhacao/, Telescope], [/conjuracao/, Wand2], [/encantamento/, Heart], [/evocacao/, Flame], [/ilusao/, Ghost], [/necromancia/, Skull], [/transmutacao/, RefreshCw]];
-const CRIATURAS: [RegExp, LucideIcon][] = [[/^aberracao/, Brain], [/^celestial/, Sun], [/^constructo/, Cog], [/^corruptor|^infero/, Flame], [/^dragao/, Flame], [/^elemental/, Wind], [/^fada|^feerico/, Sparkles], [/^fera|^besta|^enxame/, PawPrint], [/^gigante/, Mountain], [/^gosma|^limo/, Droplet], [/^humanoide/, User], [/^monstruosidade/, Bug], [/^morto/, Skull], [/^planta/, Leaf]];
+const CRIATURAS: [RegExp, LucideIcon][] = [[/^aberracao/, CriaturaAberracao], [/^celestial/, CriaturaCelestial], [/^constructo/, CriaturaConstructo], [/^corruptor|^infero/, CriaturaCorruptor], [/^dragao/, CriaturaDragao], [/^elemental/, CriaturaElemental], [/^fada|^feerico/, CriaturaFada], [/^fera|^besta|^enxame/, CriaturaBesta], [/^gigante/, CriaturaGigante], [/^gosma|^limo/, CriaturaLimo], [/^humanoide/, CriaturaHumanoide], [/^monstruosidade/, CriaturaMonstruosidade], [/^morto/, CriaturaMortoVivo], [/^planta/, CriaturaPlanta]];
 
 /** Um ícone por categoria de item (valor do catálogo ou do item próprio). */
 const POR_CATEGORIA: Readonly<Record<string, LucideIcon>> = {
