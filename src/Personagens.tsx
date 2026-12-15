@@ -283,7 +283,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
 
   const extrasDe = (linha: LinhaCompendio) => {
     const l = linha as LinhaDePersonagem;
-    const grupos: AcaoDeMenu[] = mestre && l.npc && !l.personagem && gp.disponivel ? [{ rotulo: "Vínculo…", icone: Users, acao: () => setGruposDoNpc({ id: l.id, nome: l.title }) }] : [];
+    const grupos: AcaoDeMenu[] = mestre && l.npc && gp.disponivel ? [{ rotulo: "Vínculo…", icone: Users, acao: () => setGruposDoNpc({ id: l.id, nome: l.title }) }] : [];
     const base = extrasBase(linha), fim = base.findIndex(a => a.perigo);
     // Excluir fica por último e separado das demais ações
     if (fim < 0) return [...base, ...grupos];
