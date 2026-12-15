@@ -59,7 +59,9 @@ function Janela({ campaignId, encontros, emCombate, adicionar, enviar, avulso, p
   // quem já está no combate não aparece: a janela só mostra quem ainda pode entrar
   const listaPessoas = Array.isArray(pessoas) ? pessoas.filter(p => !emCombate.has(`personagem:${p.id}`) && vivoOuPedido(p.id) && (sem(`${p.nome} ${p.busca ?? ""}`).includes(q) || sem(p.classe).includes(q))) : [];
   const comFicha = banco ? conhecimento.items.filter(temFicha) : [];
-  const listaNpcs = comFicha.filter(e => !emCombate.has(`personagem:${e.id}`) && !emCombate.has(`npc:${e.id}`) && vivoOuPedido(e.id) && sem(`${e.title} ${e.fields?.nickname ?? ""}`).includes(q));
+  const listaNpcsTodos = comFicha.filter(e => !emCombate.has(`personagem:${e.id}`) && !emCombate.has(`npc:${e.id}`) && vivoOuPedido(e.id) && sem(`${e.title} ${e.fields?.nickname ?? ""}`).includes(q));
+  /** Companheiros do grupo (marcados no NPC) vêm numa seção própria e entram junto de "Selecionar todos os aventureiros". */
+  const companheiros = listaNpcsTodos.filter(e => e.fields?.companion === "sim"), listaNpcs = listaNpcsTodos.filter(e => e.fields?.companion !== "sim");
   const haMortos = [...(Array.isArray(pessoas) ? pessoas : []), ...comFicha].some(e => vidas.estadoDe(e.id) === "morto");
   // o catálogo tem centenas de criaturas: em "Todos" só aparecem ao pesquisar; no filtro, as primeiras
   const mostraMonstros = aba === "Bestiário" || (aba === "Todos" && !!q);
@@ -131,12 +133,15 @@ function Janela({ campaignId, encontros, emCombate, adicionar, enviar, avulso, p
           {modo === "definir" && <label>Valor<input inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)}/></label>}
         </fieldset>}
         {mostraPessoas && <section aria-label="Personagens da campanha"><h3>Aventureiros</h3>
-          {listaPessoas.length > 0 && alternarGrupo(listaPessoas.map(p => `p:${p.id}`), "aventureiros")}
+          {(listaPessoas.length > 0 || companheiros.length > 0) && alternarGrupo([...listaPessoas.map(p => `p:${p.id}`), ...companheiros.map(e => `n:${e.id}`)], "aventureiros")}
           {!fonte ? <p className="muted">Não foi possível acessar os personagens da campanha.</p>
             : pessoas === undefined ? <p className="muted" role="status">Carregando personagens…</p>
             : pessoas === "erro" ? <Aviso erro t="Não foi possível carregar os personagens da campanha." onRetry={() => setTentativa(n => n + 1)}/>
-            : !listaPessoas.length && !listaNpcs.length ? <p className="muted">{busca ? "Nenhum resultado." : pessoas.length ? "Todos os aventureiros já estão no combate." : "Nenhum personagem nesta campanha."}</p> : null}
+            : !listaPessoas.length && !listaNpcs.length && !companheiros.length ? <p className="muted">{busca ? "Nenhum resultado." : pessoas.length ? "Todos os aventureiros já estão no combate." : "Nenhum personagem nesta campanha."}</p> : null}
           <ul className="ac-lista">{listaPessoas.map(p => linha(`p:${p.id}`, p.nome, p.classe, <RetratoQuadrado tipo="personagem" tamanho={36} src={p.retratoUrl}/>, `${p.nome} (personagem)`, emCombate.has(`personagem:${p.id}`)))}</ul>
+          {companheiros.length > 0 && <section aria-label="Companheiros"><h3>Companheiros</h3>
+            {alternarGrupo(companheiros.map(e => `n:${e.id}`), "companheiros")}
+            <ul className="ac-lista">{companheiros.map(e => linha(`n:${e.id}`, nomeDoRegistro(e), `Companheiro${vidas.estadoDe(e.id) === "morto" ? " · morto" : ""}`, <RetratoQuadrado tipo="npc" tamanho={36}/>, nomeDoRegistro(e), false))}</ul></section>}
           {listaNpcs.length > 0 && <section aria-label="NPCs aliados"><h3>NPCs aliados</h3>
             {alternarGrupo(listaNpcs.map(e => `n:${e.id}`), "NPCs aliados")}
             <ul className="ac-lista">{listaNpcs.map(npcLinha)}</ul></section>}
