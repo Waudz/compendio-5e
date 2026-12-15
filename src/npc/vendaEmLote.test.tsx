@@ -50,18 +50,19 @@ describe("venda e compra em lote", () => {
     expect(pagina.getByText("2 selecionados")).toBeTruthy();
     await waitFor(() => expect((pagina.getAllByRole("button", { name: "Vender" })[0] as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(pagina.getAllByRole("button", { name: "Vender" })[0]);   // o da barra de seleção
-    const j = within(await screen.findByRole("dialog", { name: "Compra coletiva" }));
-    const destinos = j.getAllByLabelText("Destinatário");
+    const j = within(await screen.findByRole("dialog", { name: "Realizar venda" }));
+    const destinos = j.getAllByLabelText(/^Destinatário de /);
     expect(destinos).toHaveLength(2);   // só o que foi marcado
     for (const d of destinos) fireEvent.change(d, { target: { value: "darius" } });
-    fireEvent.change(j.getAllByLabelText("Quantidade")[0], { target: { value: "3" } });
-    fireEvent.click(j.getByLabelText("Cobrar moedas automaticamente"));
-    fireEvent.click(j.getByRole("button", { name: "Confirmar entrega sem cobrança" }));
+    fireEvent.change(j.getAllByLabelText(/^Quantidade de /)[0], { target: { value: "3" } });
+    fireEvent.click(j.getByRole("radio", { name: "Entrega" }));
+    fireEvent.click(j.getByRole("button", { name: "Confirmar entrega" }));
     await waitFor(() => expect(entregar).toHaveBeenCalledTimes(1));
     expect(entregar.mock.calls[0][1]).toMatchObject({ storage: loja.id });
     expect(entregar.mock.calls[0][2]).toMatchObject([{ item: "a", destino: "darius", quantidade: 3 }, { item: "t", destino: "darius", quantidade: 1 }]);
     expect(entregar.mock.calls[0][4]).toEqual([]);
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Compra coletiva" })).toBeNull());
+    fireEvent.click(await screen.findByRole("button", { name: "Concluir" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Entrega concluída" })).toBeNull());
     expect((await codex.todosOsDepositos!("ca"))[0].prices.a).toEqual({ v: 2, u: "gp" });   // o preço cadastrado não muda
   });
 
@@ -85,14 +86,15 @@ describe("venda e compra em lote", () => {
   it("a ação individual do menu abre o mesmo carrinho, com um item e a cobrança automática ligada", async () => {
     const { codex, pagina } = await abrirLoja();
     const entregar = vi.spyOn(codex.entregaComercial!, "entregar").mockResolvedValue(undefined as never);
+    vi.spyOn(codex, "guardador").mockResolvedValue({ items: [], coins: { gp: 10 } });
     await waitFor(() => expect((pagina.getAllByRole("button", { name: "Vender" })[0] as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(pagina.getByRole("button", { name: "Ações de Espada longa" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Vender" }));
-    const j = within(await screen.findByRole("dialog", { name: "Compra coletiva" }));
-    expect((j.getByLabelText("Cobrar moedas automaticamente") as HTMLInputElement).checked).toBe(true);
-    fireEvent.change(j.getByLabelText("Destinatário"), { target: { value: "lydia" } });
-    fireEvent.change(j.getByLabelText("Preço unitário"), { target: { value: "3" } });
-    fireEvent.click(j.getByRole("button", { name: "Confirmar entrega e cobrança" }));
+    const j = within(await screen.findByRole("dialog", { name: "Realizar venda" }));
+    expect(j.getByRole("radio", { name: "Venda" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.change(j.getByLabelText(/^Destinatário de /), { target: { value: "lydia" } });
+    fireEvent.change(j.getByLabelText(/^Preço unitário de /), { target: { value: "3" } });
+    fireEvent.click(await j.findByRole("button", { name: "Confirmar venda · 3 PO" }));
     await waitFor(() => expect(entregar).toHaveBeenCalledTimes(1));
     expect(entregar.mock.calls[0][2]).toMatchObject([{ item: "l", destino: "lydia", quantidade: 1 }]);
     expect(entregar.mock.calls[0][4]).toEqual([{ pagador: "lydia", valor: 3, moeda: "gp" }]);
@@ -103,11 +105,17 @@ describe("venda e compra em lote", () => {
     vi.spyOn(codex.entregaComercial!, "entregar").mockRejectedValue(Error("Quem recebe não tem moedas suficientes. Nada foi alterado."));
     await waitFor(() => expect((pagina.getAllByRole("button", { name: "Vender" })[0] as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(pagina.getByRole("button", { name: "Ações de Adaga" })); fireEvent.click(screen.getByRole("menuitem", { name: "Vender" }));
-    const j = within(await screen.findByRole("dialog", { name: "Compra coletiva" }));
-    fireEvent.change(j.getByLabelText("Destinatário"), { target: { value: "darius" } });
-    fireEvent.click(j.getByRole("button", { name: "Confirmar entrega e cobrança" }));
+    const j = within(await screen.findByRole("dialog", { name: "Realizar venda" }));
+    fireEvent.change(j.getByLabelText(/^Destinatário de /), { target: { value: "darius" } });
+    // a bolsa de Darius é lida antes: sem moedas, o carrinho avisa e não deixa confirmar
+    expect(await j.findByText("Darius não tem moedas suficientes.")).toBeTruthy();
+    expect((j.getByRole("button", { name: /Confirmar venda/ }) as HTMLButtonElement).disabled).toBe(true);
+    // e se o banco recusar mesmo assim (outra sessão gastou antes), o carrinho continua aberto com o motivo
+    vi.spyOn(codex, "guardador").mockResolvedValue({ items: [], coins: { gp: 10 } });
+    fireEvent.change(j.getByLabelText(/^Destinatário de /), { target: { value: "lydia" } });
+    fireEvent.click(await j.findByRole("button", { name: /Confirmar venda/ }));
     expect(await j.findByText(/Nada foi alterado/)).toBeTruthy();
-    expect(screen.getByRole("dialog", { name: "Compra coletiva" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Realizar venda" })).toBeTruthy();
     expect((await codex.todosOsDepositos!("ca"))[0].items.find(i => i.id === "a")!.quantity).toBe(5);
     expect(loja.items).toHaveLength(0);   // (o objeto antigo não é a fonte da verdade)
   });

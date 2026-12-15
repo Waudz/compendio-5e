@@ -54,8 +54,8 @@ describe("comércio pelo local", () => {
     const vender = within(secao).getByRole<HTMLButtonElement>("button", { name: "Vender" });
     await waitFor(() => expect(vender.disabled).toBe(false));
     fireEvent.click(vender);
-    const compra = await screen.findByRole("dialog", { name: "Compra coletiva" });
-    expect(within(compra).getAllByLabelText("Destinatário")).toHaveLength(1);
+    const compra = await screen.findByRole("dialog", { name: "Realizar venda" });
+    expect(within(compra).getAllByLabelText(/^Destinatário de /)).toHaveLength(1);
     fireEvent.keyDown(compra, { key: "Escape" });
     fireEvent.click(editar);
     const dialogo = within(await screen.findByRole("dialog", { name: "Editar ofertas e preços" }));

@@ -1,0 +1,75 @@
+/* Caixa do comércio ("Realizar venda"): pedido à esquerda, resumo e pagamento à direita; no celular, um abaixo do outro. */
+.caixa { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.caixa-pedido { display: flex; flex-direction: column; gap: 8px; min-width: 0; position: relative; }
+.caixa-busca { display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text-2); }
+.caixa-busca:focus-within { border-color: var(--accent); }
+.caixa-busca input { flex: 1; min-width: 0; border: 0 !important; background: transparent !important; height: 38px; padding: 0 !important; margin: 0 !important; color: var(--text); font: inherit; outline: none; box-shadow: none !important; }
+.caixa-sugestoes { list-style: none; margin: 0; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); display: flex; flex-direction: column; gap: 2px; }
+.caixa-sugestoes li.muted { padding: 8px 10px; font-size: 13px; }
+.caixa-sugestoes button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 6px; }
+.caixa-sugestoes button:hover, .caixa-sugestoes button:focus-visible { background: var(--hover); }
+.caixa-sugestoes small { color: var(--text-2); white-space: nowrap; }
+.caixa-vazio { margin: 6px 2px; font-size: 13px; }
+.caixa-linhas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.caixa-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "produto acoes" "para para" "detalhes detalhes"; gap: 6px 10px; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.caixa-detalhes { grid-area: detalhes; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-width: 0; }
+.caixa-linha.gratis .caixa-subtotal { color: var(--accent-text, var(--accent)); }
+.caixa-produto { grid-area: produto; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.caixa-produto > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.caixa-produto strong { font-size: 14px; overflow-wrap: anywhere; }
+.caixa-produto small { font-size: 12px; color: var(--text-2); }
+.caixa-img .item-imagem, .caixa-img .item-imagem img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; flex: none; }
+.caixa-campo { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; font-size: 13px; color: var(--text-2); }
+.caixa-campo > small { font-size: 12px; color: var(--text-2); }
+.caixa-campo select { width: auto; min-width: 0; max-width: 100%; height: 32px; padding: 0 6px; margin: 0; font-size: 14px; }
+.caixa-para { grid-area: para; }
+.caixa-detalhes .caixa-campo { justify-content: flex-start; }
+.caixa-para select { flex: 1; max-width: 16rem; }
+.caixa-preco .mov-passo input[type=number] { width: 4.4em; }
+.caixa-subtotal { margin-left: auto; font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.caixa-acoes { grid-area: acoes; display: flex; gap: 2px; justify-self: end; }
+.caixa-icone { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 6px; color: var(--text-2); cursor: pointer; }
+.caixa-icone:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.caixa-icone:disabled { opacity: .4; cursor: default; }
+.caixa-icone.ativo { color: var(--accent-text, var(--accent)); background: var(--accent-faint, transparent); }
+
+.caixa-resumo { display: flex; flex-direction: column; gap: 10px; min-width: 0; border-top: 1px solid var(--line); padding-top: 12px; }
+.caixa-modalidade { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 3px; }
+.caixa-modalidade button { border: 0; background: transparent; padding: 6px 8px; border-radius: 6px; font-weight: 600; color: var(--text-2); }
+.caixa-modalidade button.ativo { background: var(--accent); color: var(--on-accent, #fff); }
+.caixa-ajuda { margin: 0; font-size: 12.5px; }
+.caixa-totais { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: 14px; align-items: center; }
+.caixa-totais dt { color: var(--text-2); } .caixa-totais dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.caixa-totais .caixa-total { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+.caixa-totais dd.caixa-total { color: var(--gold, #e0c070); }
+.caixa-desconto { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.caixa-desconto input { width: 4.2em; height: 28px; margin: 0; padding: 0 6px; text-align: right; }
+.caixa-resumo > .caixa-campo select { flex: 1; max-width: 15rem; }
+.caixa-pagadores { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.caixa-pagadores legend { font-size: 12px; color: var(--text-2); padding: 0; margin-bottom: 4px; width: 100%; }
+.caixa-pagadores label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text); }
+.caixa-pagadores input { width: auto; margin: 0; }
+.caixa-parcelas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.caixa-parcelas li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+.caixa-parcelas li.falta { border-color: var(--danger); }
+.caixa-parcelas li.falta .caixa-bolsa { color: var(--danger); }
+.caixa-parcela-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.caixa-valor { font-weight: 700; font-variant-numeric: tabular-nums; }
+.caixa-bolsa { font-size: 12px; color: var(--text-2); }
+.caixa-problemas { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-2); }
+.caixa-erro { margin: 0; color: var(--danger); }
+.caixa-recibo { display: flex; flex-direction: column; gap: 12px; }
+.caixa-recibo h3 { margin: 0 0 4px; font-size: 14px; }
+.caixa-recibo ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+@media (min-width: 760px) {
+  .caixa-linha { grid-template-columns: minmax(0, 1fr) minmax(8rem, 12rem) auto; grid-template-areas: "produto para acoes" "detalhes detalhes detalhes"; }
+  .caixa-linha .caixa-para > small { display: none; }
+  .caixa-para select { width: 100%; max-width: none; }
+  .caixa-detalhes { padding-left: 44px; }
+  .caixa-linhas { max-height: min(52vh, 520px); overflow-y: auto; overflow-x: hidden; }
+}
+@media (min-width: 1000px) {
+  .caixa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 28%); gap: 18px; align-items: start; }
+  .caixa-resumo { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 16px; }
+}
