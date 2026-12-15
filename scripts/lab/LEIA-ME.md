@@ -17,3 +17,12 @@ PW_EXEC=/opt/pw-browsers/chromium node scripts/lab/entrar.mjs   # login real; es
 `PW_EXEC` só é necessário onde o Chromium do Playwright está fora do lugar padrão (sessões do Claude na nuvem).
 Senhas e estados de login ficam em `/tmp/compendio-lab/` (fora do repositório) e só valem no banco local.
 Para outros roteiros abrirem o app já logados: `browser.newContext({storageState: '/tmp/compendio-lab/mestre.json'})`.
+
+## Conector do assistente (migração 0069)
+
+```bash
+node scripts/assistente/empacotar.mjs   # núcleo → supabase/functions/assistente/nucleo.gen.js
+node scripts/lab/assistente.mjs         # gera chave do mestre de teste e exercita todas as ferramentas (19 verificações)
+# opcional, a função de verdade em Deno: copie supabase/functions/assistente para o diretório do laboratório
+# ($(cat /tmp/compendio-lab/dir)/supabase/functions/) e rode `supabase functions serve --no-verify-jwt --workdir ...`
+```

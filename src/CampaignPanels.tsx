@@ -9,6 +9,7 @@ import { convitePendente, esquecerConvite } from "./convite";
 import { Esqueleto } from "./ui/Esqueleto";
 import { useFecharMenu } from "./useFecharMenu";
 import { useAuth } from "./AuthContext";
+import { ChaveDoAssistente } from "./assistente/ChaveDoAssistente";
 import { useCampaigns } from "./CampaignsContext";
 import { MAX_DESCRIPTION, MAX_NAME, validateCampaign, validateCode, type Invite, type Member, type Res, type CampaignApi } from "./campaigns";
 import type { NavMode } from "./navigation";
@@ -229,6 +230,8 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false, 
       {invites.length === 0 && <p>Nenhum convite ativo.</p>}
       <button className="btn-primary" disabled={inv.busy} onClick={() => act(() => api.createInvite(id), "Convite criado.", inv)}>{inv.busy ? "Criando…" : "Criar convite"}</button>
       <Notice m={inv.msg}/>
+
+      <ChaveDoAssistente campanha={id}/>
 
       <h2>Zona de risco</h2>
       {!confirmDelete ? <button className="btn-secondary danger" onClick={() => setConfirmDelete(true)}>Excluir campanha</button>

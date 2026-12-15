@@ -193,3 +193,10 @@ Estado em 14/12/2026, sem migração nova.
 - Pendências do comércio: aviso persistente de saída de moedas (o atual é temporário), saldo exibido no carrinho antes de confirmar, variação por linha, acompanhantes como pagadores, refeições para levar, histórico consolidado.
 - Testes com falha já presente na `main` anterior (`6b5805b`): 24 em `src/compendio*`; no navegador, em `combate-nuvem.spec.ts` (recipiente, ficha da instância, materiais) e em `criatura-instancia`/`encontro-ninho` (consulta no seletor de criaturas).
 - Depois: inventário do grupo, distribuição direta pelo catálogo, montarias e a navegação geral.
+
+## Assistente da campanha (conector do Claude) — 15/12/2026
+
+- O mestre gera em Gerenciar campanha → Assistente uma chave (`cmp_…`) presa a uma campanha; o banco guarda só o SHA-256 (`private_assistente`, migração 0069).
+- Função Edge `assistente` (MCP por HTTP, sem estado, `--no-verify-jwt`): recebe a chave, chama `assistant_call` com a chave pública; o banco assume a identidade do mestre **só na transação** e despacha para `codex_definition_save` e `codex_save`. Sem service_role, sem exclusões, sem tocar no catálogo padrão (só `custom-…`).
+- Núcleo em `src/assistente/nucleo.ts`, empacotado para Deno por `scripts/assistente/empacotar.mjs`: valida com os mesmos esquemas (`monstroSchema`, `itemSchema`) e gera a ficha com `secoesDoMonstro`/`secoesDoItem`.
+- Testes: `src/assistente/nucleo.test.ts`, `supabase/assistente-0069.test.ts` (PGlite) e o laboratório (`scripts/lab/`), que sobe o Supabase local com contas de mestre e jogador.
