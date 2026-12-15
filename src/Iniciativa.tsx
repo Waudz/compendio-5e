@@ -51,11 +51,14 @@ export function useLojaCombate(userId: string | null, campaignId: string | null,
     const estado: Estado<EstadoCombate> = remoto.carga.status === "pronto" ? { status: "pronto", valor: remoto.carga.valor } : remoto.carga.status === "erro" ? { status: "erro", mensagem: remoto.carga.mensagem } : { status: "carregando" };
     return { nuvem: true as const, estado, aplicar: (fn: (e: EstadoCombate) => EstadoCombate) => remoto.alterar(fn), sync: remoto.sync, mensagem: remoto.mensagem, sujo: remoto.sujo, salvar: async () => { remoto.tentarAgora(); return remoto.sync === "salvo"; },
       tentar: remoto.tentarAgora, recarregar: remoto.recarregar, descartar: () => void remoto.recarregar(),
-      finalizar: async (): Promise<string | null> => { const r = await remoto.finalizar(); return r.ok ? null : r.mensagem; } };
+      finalizar: async (): Promise<string | null> => { const r = await remoto.finalizar(); return r.ok ? null : r.mensagem; },
+      /** Há uma linha no servidor (mesmo sem participantes): ainda dá para finalizar. */ existe: remoto.versaoAtual() > 0,
+      copia: remoto.copia, restaurarCopia: remoto.restaurarCopia, descartarCopia: remoto.descartarCopia };
   }
   return { nuvem: false as const, estado: local.estado, aplicar: (fn: (e: EstadoCombate) => EstadoCombate) => local.alterar(fn), sync: "salvo" as SyncRemoto, mensagem: null, sujo: local.estado.status === "pronto" && !!local.estado.falhaGravacao,
     salvar: async () => local.salvarPendente(), tentar: local.tentar, recarregar: async () => local.tentar(), descartar: local.descartar,
-    finalizar: async (): Promise<string | null> => { local.alterar(() => combateVazio()); return null; } };
+    finalizar: async (): Promise<string | null> => { local.alterar(() => combateVazio()); return null; },
+    existe: false, copia: null, restaurarCopia: () => false, descartarCopia: () => {} };
 }
 
 export function IniciativaPanel() {
@@ -211,12 +214,13 @@ export function IniciativaPanel() {
     {estado.status === "erro" && (nuvem ? <Aviso erro t={estado.mensagem ?? "Não foi possível carregar o combate no servidor."} onRetry={loja.tentar}/> : <ErroArmazenamento onTentar={loja.tentar} onDescartar={loja.descartar} o="o combate"/>)}
     {estado.status === "pronto" && !nuvem && estado.falhaGravacao && <Aviso erro t="Não foi possível salvar o combate. As alterações continuam nesta tela; tente salvar novamente antes de sair." onRetry={loja.tentar}/>}
     {erroFinalizar && <Aviso erro t={erroFinalizar}/>}
+    {estado.status === "pronto" && loja.copia && (loja.copia.valor?.combatentes?.length ?? 0) > 0 && <CopiaDoCombate copia={loja.copia} onRestaurar={() => { if (!loja.restaurarCopia()) setErroFinalizar("Resolva o aviso de gravação antes de restaurar a cópia."); }} onDescartar={loja.descartarCopia}/>}
     {vit.erro && <div className="notice err" role="alert" data-testid="aviso-sincronizacao">Fichas não sincronizadas: {vit.erro}{vit.pendentes > 0 ? ` ${vit.pendentes} alteração(ões) aguardando envio.` : ""} <button type="button" className="btn-link" onClick={() => { vit.loja?.tentar(); void vit.loja?.ler(idsPj); }}>Tentar agora</button></div>}
     {combate && <>
       {(!loja.nuvem || loja.sync === "falha" || loja.sync === "conflito" || loja.sync === "permissao") && <ModoArmazenamento nuvem={loja.nuvem} sync={loja.sync} mensagem={loja.mensagem} o="o combate" onTentar={loja.tentar} onRecarregar={() => void loja.recarregar()}/>}
       {loja.nuvem && <BackupLocal chave={chaveCombate(userId, campaignId)} rotulo="combate"/>}
       {preparando ? <PreparacaoDaIniciativa combate={vivo!} campaignId={campaignId} retratos={retratos} bonus={mods} aplicar={aplicar}
-        remover={ids => removerCombatente(x => ids.reduce((acc, id) => remover(acc, id), x))} iniciar={() => aplicar(x => iniciarCombate(x, inaptos))} descartar={() => setFinalizando(true)} adicionar={busca()}/> : <>
+        remover={ids => removerCombatente(x => ids.reduce((acc, id) => remover(acc, id), x))} iniciar={() => aplicar(x => iniciarCombate(x, inaptos))} descartar={() => setFinalizando(true)} podeFinalizar={vivo!.combatentes.length > 0 || loja.existe} adicionar={busca()}/> : <>
       <div className="ini-turnos-topo"><FaixaTurnos ordem={ordem} turno={combate.turno} retratos={retratos}/>
       <div className="ini-barra ini-controles-turno">
         <strong role="status" className="ini-rodada">{`Rodada ${combate.rodada}`}</strong>
@@ -258,5 +262,14 @@ export function IniciativaPanel() {
         : <p>Este combate não veio de um encontro: ao finalizar, adversários, PV e rodadas são descartados.{avulso ? " Para guardá-los, salve como encontro." : ""}</p>}
       <p className="muted">As fichas dos personagens já estão atualizadas.</p>
     </Modal>}
+  </div>;
+}
+
+/** Um combate que ficou só neste aparelho (saída antes de gravar, recusa ou conflito): restaurar envia de novo; descartar apaga a cópia. */
+function CopiaDoCombate({ copia, onRestaurar, onDescartar }: { copia: { em: string; valor: EstadoCombate }; onRestaurar: () => void; onDescartar: () => void }) {
+  const n = Array.isArray(copia.valor?.combatentes) ? copia.valor.combatentes.length : 0;
+  const quando = (() => { const d = new Date(copia.em); return Number.isNaN(d.getTime()) ? "" : ` em ${new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(d)}`; })();
+  return <div className="notice" role="status" data-testid="copia-do-combate">
+    Há um combate guardado neste aparelho{quando} que não chegou ao servidor ({n} {n === 1 ? "combatente" : "combatentes"}). <button type="button" className="btn-link" onClick={onRestaurar}>Restaurar</button> <button type="button" className="btn-link" onClick={onDescartar}>Descartar cópia</button>
   </div>;
 }

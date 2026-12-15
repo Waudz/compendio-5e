@@ -51,6 +51,28 @@ export function useLojaEncontros(userId: string | null, campaignId: string | nul
     salvar: async () => local.salvarPendente(), tentar: local.tentar, recarregar: async () => local.tentar(), descartar: local.descartar };
 }
 
+/** Encontro marcado "em combate" (ou com criaturas "no combate") sem nenhum combatente dele no combate atual: o combate acabou ou se perdeu,
+ *  então o encontro volta a "em andamento" (ou "concluído") sozinho. Lê o combate do servidor na hora; só mexe no encontro se ele não mudou
+ *  desde a leitura (um envio ao combate em curso nunca é desfeito). */
+function useEncontrosSemCombate(loja: ReturnType<typeof useLojaEncontros>, nuvem: ApisNuvem | null, userId: string | null, campaignId: string | null) {
+  const lista = loja.estado.status === "pronto" ? loja.estado.valor : null, pronto = loja.sync === "salvo";
+  const presos = lista?.filter(e => estadoDe(e) === "em_combate" || e.atual?.criaturas.some(c => c.noCombate)) ?? [];
+  const chave = presos.map(e => e.id).join(",");
+  useEffect(() => {
+    if (!chave || !pronto || !userId || !campaignId) return;
+    let vivo = true;
+    void (async () => {
+      let combate: EstadoCombate;
+      if (nuvem) { const r = await nuvem.combate.carregar(campaignId); if (!r.ok) return; combate = r.data.valor; }
+      else { try { combate = lerCombate(localStorage.getItem(chaveCombate(userId, campaignId))); } catch { return; } }
+      if (!vivo) return;
+      const soltos = new Set(presos.filter(e => !combate.combatentes.some(c => c.encontro?.encontroId === e.id)));
+      if (soltos.size) loja.aplicar(l => l.map(x => (soltos.has(x) ? sincronizarComCombate(x, combate, true) : x)));
+    })();
+    return () => { vivo = false; };
+  }, [chave, pronto, userId, campaignId, nuvem]);   // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 export function EncontrosPanel() {
   const { userId, campaignId, podeGerenciar } = useEscopo();
   const nuvem = useNuvem();
@@ -66,6 +88,7 @@ export function EncontrosPanel() {
   const mudarVisao = (v: "lista" | "grade") => { setVisao(v); try { localStorage.setItem("compendio5e:encontros-visao", v); } catch { /* preferência opcional */ } };
   const [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<Filtro>("todos"), [renomear, setRenomear] = useState(false), [confirmacao, setConfirmacao] = useState<Confirmacao>();
   const fixados = useFixados("encontros"), secoes = useSecoesAbertas("encontros"), acoesDeFixar = useAcoesDeFixarSecao();
+  useEncontrosSemCombate(loja, nuvem, userId, campaignId);
   if (!userId || !campaignId) return <SemCampanha titulo="Encontros"/>;
   if (!podeGerenciar) return <AcessoRestrito titulo="Encontros"/>;
   const lista = estado.status === "pronto" ? estado.valor : null;

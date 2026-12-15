@@ -116,4 +116,36 @@ describe("useLinhaRemota", () => {
     const api: ApiLinha<Est> = { carregar: async () => ({ ok: false, tipo: "permissao", mensagem: "Apenas o mestre." }), salvar: async () => ({ ok: false, tipo: "invalido", mensagem: "x" }) };
     const r = montar(api); await waitFor(() => expect(r.result.current.carga).toEqual({ status: "erro", mensagem: "Apenas o mestre." }));
   });
+
+  it("sair da tela com gravação em voo não perde a alteração, e quem abre de novo espera por ela antes de ler", async () => {
+    const { s, api } = servidor();
+    let solta!: () => void; const salvar = api.salvar;
+    api.salvar = async (...a) => { await new Promise<void>(r => { solta = r; }); return salvar(...a); };
+    const r = montar(api); await waitFor(() => expect(valorDe(r)).toEqual([]));
+    act(() => { r.result.current.alterar(() => ({ itens: ["goblin"] })); });
+    await waitFor(() => expect(solta).toBeTypeOf("function"));
+    r.unmount();
+    const de_novo = montar(api);
+    await new Promise(res => setTimeout(res, 20));
+    expect(de_novo.result.current.carga.status).toBe("carregando");   // ainda esperando a gravação da tela que saiu
+    solta();
+    await waitFor(() => expect(valorDe(de_novo)).toEqual(["goblin"]));
+    expect(s.linha?.versao).toBe(1);
+    expect(de_novo.result.current.copia).toBeNull();
+  });
+  it("gravação que não chega ao servidor fica como cópia, e restaurar a envia de novo", async () => {
+    const { s, api } = servidor();
+    s.falhas = 2;   // falha na tela e de novo ao sair
+    const r = montar(api, "c1", 60_000); await waitFor(() => expect(valorDe(r)).toEqual([]));
+    act(() => { r.result.current.alterar(() => ({ itens: ["goblin"] })); });
+    await waitFor(() => expect(r.result.current.sync).toBe("falha"));
+    r.unmount();
+    const de_novo = montar(api);
+    await waitFor(() => expect(valorDe(de_novo)).toEqual([]));
+    expect(de_novo.result.current.copia?.valor).toEqual({ itens: ["goblin"] });
+    act(() => { expect(de_novo.result.current.restaurarCopia()).toBe(true); });
+    await waitFor(() => expect(s.linha?.valor).toEqual({ itens: ["goblin"] }));
+    await waitFor(() => expect(de_novo.result.current.copia).toBeNull());
+    expect(localStorage.getItem("teste:c1:nao-sincronizado")).toBeNull();
+  });
 });
