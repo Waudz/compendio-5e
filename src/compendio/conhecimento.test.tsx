@@ -270,7 +270,7 @@ describe("Compêndio unificado", () => {
     expect((janela().getByRole("radio", { name: "Desconhecido" }) as HTMLInputElement).checked).toBe(true);
     nivel("Reconhecido");
     // a predefinição é só o ponto de partida: aqui o nome verdadeiro e a descrição saem
-    marcar("Nome verdadeiro"); marcar("Ocupação");
+    marcar("Nome verdadeiro"); marcar("Função");
     const descricao = janela().queryByRole("checkbox", { name: "Descrição" }) as HTMLInputElement | null;
     if (descricao?.checked) fireEvent.click(descricao);
     expect(janela().getByRole("status").textContent).toBe("2 de 5 informações liberadas");
@@ -284,7 +284,7 @@ describe("Compêndio unificado", () => {
     await waitFor(() => expect(carta().getByRole("button", { name: "Gerenciar conhecimento" })).toBeTruthy());
     await gerenciar();
     expect((janela().getByRole("radio", { name: "Reconhecido" }) as HTMLInputElement).checked).toBe(true);
-    expect((janela().getByRole("checkbox", { name: "Ocupação" }) as HTMLInputElement).checked).toBe(true);
+    expect((janela().getByRole("checkbox", { name: "Função" }) as HTMLInputElement).checked).toBe(true);
     expect((janela().getByRole("checkbox", { name: "Nome verdadeiro" }) as HTMLInputElement).checked).toBe(false);
     fireEvent.click(janela().getByRole("button", { name: "Cancelar" }));
     await alternarPrevia();

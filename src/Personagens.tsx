@@ -293,7 +293,10 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
       const visivel = { rotulo: vis ? "Ocultar dos jogadores" : "Mostrar aos jogadores", icone: vis ? EyeOff : Eye, acao: () => { void ciclo.marcarVisivel(p.id, !vis); } };
       const companheiro = { rotulo: comp ? "Remover de companheiros" : "Marcar como companheiro", icone: Users, acao: () => { void ciclo.marcarCompanheiro(p.id, !comp); } };
       // mesma ordem do menu de NPC com página: fixar, conhecimento (visibilidade), ficha (gerenciar personagem), companheiro, grupos
-      return [...fixar, ...(l.npc ? [visivel] : []), { rotulo: "Gerenciar personagem", icone: Settings2, acao: () => ciclo.gerenciar(p.id) }, ...(l.npc ? [companheiro] : [])];
+      const editar = { rotulo: "Editar", icone: Pencil, acao: () => onOpenContent({ kind: "criador", ref: p.id, title: p.nome }) };
+      const excluir = { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => ciclo.excluirVarios([p.id]) };
+      return l.npc ? [...fixar, editar, visivel, { rotulo: "Gerenciar personagem", icone: Settings2, acao: () => ciclo.gerenciar(p.id) }, companheiro, excluir]
+        : [...fixar, { rotulo: "Gerenciar personagem", icone: Settings2, acao: () => ciclo.gerenciar(p.id) }];
     }
     return p.meu && p.comFicha ? [{ rotulo: "Excluir personagem", icone: Trash2, perigo: true, acao: () => ciclo.pedirRenuncia(p.id) }] : fixar;
   };

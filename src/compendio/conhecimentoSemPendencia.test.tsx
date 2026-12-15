@@ -28,7 +28,7 @@ describe("conhecimento a partir do cadastro", () => {
     const editor = within(await screen.findByRole("dialog"));
     fireEvent.change(editor.getByRole("textbox", { name: "Nome" }), { target: { value: "Goro" } });
     fireEvent.click(editor.getByRole("button", { name: "Mais campos" }));
-    fireEvent.change(editor.getByLabelText("Ocupação"), { target: { value: "Alquimista" } });
+    fireEvent.change(editor.getByLabelText("Função"), { target: { value: "Alquimista" } });
     fireEvent.click(editor.getByRole("button", { name: /Escolher o que os jogadores veem/ }));
     const janela = within(await screen.findByRole("dialog", { name: "Gerenciar conhecimento" }));
     fireEvent.click(janela.getByRole("radio", { name: "Conhecido" }));
