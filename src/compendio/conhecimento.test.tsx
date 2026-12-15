@@ -612,6 +612,7 @@ describe("Compêndio unificado", () => {
       fireEvent.click(screen.getByRole('menuitem', { name: 'Criar NPC' }));
       const editor = within(await screen.findByRole('dialog'));
       fireEvent.change(editor.getByRole('textbox', { name: 'Nome' }), { target: { value: 'Taberneira' } });
+      fireEvent.click(editor.getByRole('button', { name: 'Mais campos' }));
       fireEvent.click(editor.getByRole('button', { name: 'Vincular registro' }));
       const painel = within(editor.getByRole('group', { name: 'Vincular registro' }));
       expect(screen.getAllByRole('dialog')).toHaveLength(1);   // nada de janela sobre janela

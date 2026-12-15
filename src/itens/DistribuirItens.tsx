@@ -42,9 +42,9 @@ export function BotaoDistribuirItens() {
   </>;
 }
 
-export function DistribuirItens({ onFechar }: { onFechar: () => void }) {
+export function DistribuirItens({ onFechar, itensIniciais }: { onFechar: () => void; /** Itens já escolhidos (ex.: o item recém-criado em "Criar e distribuir"). */ itensIniciais?: ItemParaAdicionar[] }) {
   const { lista } = useDenominacoesDaCampanha();
-  const [itens, setItens] = useState<Escolhido[]>([]), [moedas, setMoedas] = useState<Moedas>({}), [etapa, setEtapa] = useState<"escolher" | "destinos">("escolher");
+  const [itens, setItens] = useState<Escolhido[]>(() => (itensIniciais ?? []).map(i => ({ ...i, chave: novoId() }))), [moedas, setMoedas] = useState<Moedas>({}), [etapa, setEtapa] = useState<"escolher" | "destinos">("escolher");
   const seguindo = useRef(false);
   // no celular as moedas começam recolhidas, para a lista de itens aparecer
   const [estreita] = useState(() => !!window.matchMedia?.("(max-width:700px)").matches);

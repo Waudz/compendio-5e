@@ -396,3 +396,7 @@
 .catalogo-itens .item-cartao:hover { border-color: var(--accent); }
 .catalogo-itens.lista .item-nome { font-size: 14px; }
 .catalogo-itens.lista .item-dados, .catalogo-itens.lista .item-dados p { font-size: 13px; }
+
+.cd-rapido-resto { display:contents; }
+.cd-rapido-resto[hidden] { display:none; }
+.cd-rapido-alternar { align-self:flex-start; }
