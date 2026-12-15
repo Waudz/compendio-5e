@@ -67,7 +67,7 @@ export function PreparacaoDaIniciativa({ combate, campaignId, retratos, bonus, a
   const linhasDe = (c: CombatenteVivo): Linha => ({ chave: c.id, nome: c.nome, combatente: c });
   const outros = combate.combatentes.filter(c => ![...doAventureiro.values()].includes(c));
   const grupos: { titulo: string; lado: "aventureiros" | "acompanhantes" | "inimigos"; linhas: Linha[] }[] = [
-    { titulo: "Aventureiros", lado: "aventureiros", linhas: aventureiros.map(a => ({ chave: `a:${a.id}`, nome: a.nome, aventureiro: a, combatente: doAventureiro.get(a.id), retrato: a.retratoUrl })) },
+    { titulo: "Aventureiros", lado: "aventureiros", linhas: aventureiros.filter(a => doAventureiro.has(a.id) || entrando.includes(a.id)).map(a => ({ chave: `a:${a.id}`, nome: a.nome, aventureiro: a, combatente: doAventureiro.get(a.id), retrato: a.retratoUrl })) },
     { titulo: "Acompanhantes", lado: "acompanhantes", linhas: outros.filter(c => c.lado !== "inimigo").map(linhasDe) },
     { titulo: "Inimigos", lado: "inimigos", linhas: outros.filter(c => c.lado === "inimigo").map(linhasDe) },
   ];
@@ -131,16 +131,19 @@ export function PreparacaoDaIniciativa({ combate, campaignId, retratos, bonus, a
       <button type="button" className="btn-primary" disabled={!participantes.length || faltam > 0} onClick={comecar}><Swords size={15} aria-hidden="true"/> Iniciar combate</button>
     </div>
     {erro && <p role="alert" className="notice err">{erro}</p>}
-    {!combate.combatentes.length && !aventureiros.length && <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum combatente ainda</strong><span>Marque os aventureiros, use Adicionar combatentes ou envie um encontro preparado.</span></div>}
+    {!combate.combatentes.length && !aventureiros.length && <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum combatente ainda</strong><span>Use Adicionar combatentes ou envie um encontro preparado.</span></div>}
     {grupos.map(g => {
-      const ativos = g.linhas.filter(participa), ausentes = g.linhas.flatMap(l => (!l.combatente && l.aventureiro ? [l.aventureiro] : []));
+      const ativos = g.linhas.filter(participa);
+      // só quem está no combate aparece; o grupo entra de uma vez pelo botão (um a um, por Adicionar combatentes)
+      const ausentes = g.lado === "aventureiros" ? aventureiros.filter(a => !doAventureiro.has(a.id) && !entrando.includes(a.id)) : [];
       return <section key={g.lado} className="ini-prep-grupo" aria-label={g.titulo}>
         <header><h2>{g.titulo}</h2>
-          {g.lado === "aventureiros" && g.linhas.length > 0 && <button type="button" className="btn-link" disabled={g.linhas.every(l => participa(l) || aguardando(l))} onClick={() => { setFora(f => f.filter(id => !g.linhas.some(l => l.combatente?.id === id))); if (ausentes.length) void incluir(ausentes); }}>Selecionar todos os aventureiros</button>}
+          {g.lado === "aventureiros" && ausentes.length > 0 && <button type="button" className="btn-link" onClick={() => void incluir(ausentes)}>{ausentes.length && ausentes.length < aventureiros.length ? `Incluir os outros aventureiros (${ausentes.length})` : "Incluir aventureiros"}</button>}
+          {g.lado === "aventureiros" && g.linhas.some(l => l.combatente) && <button type="button" className="btn-link" disabled={entrando.length > 0} onClick={() => remover(g.linhas.flatMap(l => (l.combatente ? [l.combatente.id] : [])))}>Tirar todos</button>}
           {g.linhas.length > 0 && <button type="button" className="btn-link" aria-label={`Rolar ${g.titulo.toLowerCase()}`} disabled={!ativos.length} onClick={() => rolar(ativos)}>Rolar todos</button>}
           {g.lado === "inimigos" && g.linhas.length > 1 && <button type="button" className="btn-link" disabled={ativos.length < 2} onClick={() => rolar(ativos, true)}>Rolar por grupo</button>}
         </header>
-        {!g.linhas.length ? <p className="muted">{g.lado === "inimigos" ? "Nenhum inimigo." : g.lado === "acompanhantes" ? "Nenhum acompanhante." : "Nenhum aventureiro na campanha."}</p> : <ul>{g.linhas.map(l => {
+        {!g.linhas.length ? <p className="muted">{g.lado === "inimigos" ? "Nenhum inimigo." : g.lado === "acompanhantes" ? "Nenhum acompanhante." : aventureiros.length ? "Nenhum aventureiro no combate." : "Nenhum aventureiro na campanha."}</p> : <ul>{g.linhas.map(l => {
           const marcado = participa(l), esperando = aguardando(l), c = l.combatente, modo = modoDe(l, g.lado === "aventureiros"), mod = modDe(l);
           const ativo = marcado && !!c;   // os controles existem sempre (desativados fora do combate): marcar não muda a altura nem as colunas da linha
           return <li key={l.chave} className={marcado || esperando ? "ini-prep-linha" : "ini-prep-linha fora"} aria-busy={esperando || undefined}>

@@ -39,19 +39,24 @@ describe("adicionar personagem: PV carregados da ficha", () => {
     await adicionarDaJanela("Lydia (personagem)"); await screen.findByLabelText("Iniciativa de Lydia"); comecarCombate();
     expect((await screen.findByLabelText("PV de Lydia")).textContent).toBe(`PV 5/${MAX}`);
   });
-  it("Selecionar todos marca na hora e inclui todos de uma vez, sem mudar a forma das linhas", async () => {
+  it("abre sem a lista do grupo; Incluir aventureiros põe todos de uma vez, e desmarcar tira da lista", async () => {
     banco.fichas.push({ id: "p2", campaignId: "c1", ownerId: "u2", revision: 1, draft: draft({ id: "p2", name: "Toran", currentHp: 7 }), updatedAt: "" });
     montar();
-    const todos = await screen.findByRole("button", { name: "Selecionar todos os aventureiros" });
+    const incluir = await screen.findByRole("button", { name: "Incluir aventureiros" });
+    expect(screen.getByText("Nenhum aventureiro no combate.")).toBeTruthy();
+    expect(screen.queryByRole("checkbox", { name: "Incluir Lydia" })).toBeNull();   // ninguém listado antes de entrar
+    fireEvent.click(incluir);
     const caixa = (n: string) => screen.getByRole("checkbox", { name: `Incluir ${n}` }) as HTMLInputElement;
-    // fora do combate as linhas já têm os mesmos controles (desativados)
-    expect((screen.getByLabelText("Iniciativa de Lydia") as HTMLInputElement).disabled).toBe(true);
-    fireEvent.click(todos);
-    expect(caixa("Lydia").checked && caixa("Toran").checked).toBe(true);   // marca antes de as fichas chegarem
+    expect(caixa("Lydia").checked && caixa("Toran").checked).toBe(true);   // aparecem na hora, antes de as fichas chegarem
     await waitFor(() => expect((screen.getByLabelText("Iniciativa de Toran") as HTMLInputElement).disabled).toBe(false));
-    expect((screen.getByLabelText("Iniciativa de Lydia") as HTMLInputElement).disabled).toBe(false);
     expect(screen.getByText("Faltam 2 iniciativas.")).toBeTruthy();
-    expect((todos as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Incluir aventureiros" })).toBeNull();   // todos já estão no combate
+    fireEvent.click(caixa("Toran"));
+    await waitFor(() => expect(screen.queryByRole("checkbox", { name: "Incluir Toran" })).toBeNull());
+    expect(screen.getByRole("button", { name: "Incluir os outros aventureiros (1)" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Tirar todos" }));   // desfaz a seleção inteira de uma vez
+    await waitFor(() => expect(screen.getByText("Nenhum aventureiro no combate.")).toBeTruthy());
+    expect(screen.getByRole("button", { name: "Incluir aventureiros" })).toBeTruthy();
   });
   it("personagem sem ficha guiada: bloqueia inclusão e não oferece PV manual", async () => {
     montar(); await abrirSeletor();
