@@ -441,3 +441,43 @@
 .cd-cards.grade > li.cd-com-estado .cd-card-estado { box-sizing:border-box; height:40px; overflow:hidden; }
 .cd-cards.enxuto.lista > li.cd-com-estado { min-height:60px; align-items:center; }
 .cd-cards.enxuto.lista > li.cd-com-estado .retrato-q { width:44px !important; height:44px !important; flex:none; }
+
+/* Personagens e NPCs (cd-pessoas): grade = retrato quadrado e uma faixa de texto de altura fixa; lista = linha baixa com avatar redondo.
+   Selo (Comerciante, Companheiro) é só um ícone ao lado do nome; PV é número com coração, sem barra. */
+.cd-cards.cd-pessoas > li { min-width:0; }
+.cd-pessoa-nome { display:flex; align-items:center; gap:6px; min-width:0; }
+.cd-pessoa-nome > strong { min-width:0; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
+.cd-selo { display:inline-flex; flex:none; color:var(--accent-text, var(--accent)); }
+.cd-pessoa-estado { margin-left:auto; flex:none; padding-left:4px; }
+.cd-estado-pv { display:inline-flex; align-items:center; gap:3px; font-size:12px; font-variant-numeric:tabular-nums; color:var(--text-2); white-space:nowrap; }
+.cd-estado[data-faixa="baixa"] .cd-estado-pv, .cd-estado[data-faixa="morto"] .cd-estado-pv { color:var(--danger, #F08A8A); }
+.cd-estado-pv small { font-size:12px; opacity:.8; }
+.cd-pessoa-detalhe { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-2); font-size:12px; line-height:16px; }
+
+/* grade */
+.cd-cards.cd-pessoas.grade > li { display:block; }
+.cd-cards.cd-pessoas.grade .cd-card-main { display:flex; flex-direction:column; aspect-ratio:auto; overflow:visible; }
+.cd-cards.cd-pessoas.grade .cd-card-main .retrato-q { border-radius:9px 9px 0 0; }
+.cd-cards.cd-pessoas.grade .cd-card-main > span:last-child { position:static; box-sizing:border-box; height:52px; min-height:0; padding:8px 10px; display:grid; align-content:center; gap:1px; background:none; color:var(--text); }
+.cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-detalhe { display:block; }
+.cd-cards.cd-pessoas.grade footer, .cd-cards.cd-pessoas.grade footer:has(>small) { position:absolute; top:6px; right:6px; padding:0; min-height:0; }
+.cd-cards.cd-pessoas.grade footer > small { display:none; }
+
+/* lista: linha de 56 px com avatar redondo; nome e detalhe em duas linhas, PV à direita */
+.cd-cards.cd-pessoas.lista { gap:6px; }
+.cd-cards.cd-pessoas.lista > li { display:flex; flex-direction:row; align-items:center; min-height:56px; height:56px; padding:0 4px 0 0; }
+.cd-cards.cd-pessoas.lista .cd-card-main { flex:1; min-width:0; padding:8px 8px 8px 10px; display:flex; align-items:center; gap:10px; }
+.cd-cards.cd-pessoas.lista .retrato-q { width:40px !important; height:40px !important; border-radius:50% !important; flex:none; }
+.cd-cards.cd-pessoas.lista .retrato-q img { border-radius:50%; }
+.cd-cards.cd-pessoas.lista .cd-card-main > span:last-child { display:grid; flex:1; min-width:0; gap:0; }
+.cd-cards.cd-pessoas.lista footer { display:flex; flex:none; padding:0; gap:0; }
+.cd-cards.cd-pessoas.lista footer > small { display:none !important; }
+.cd-cards.cd-pessoas.lista.enxuto > li.cd-marcavel { padding-left:34px; }
+.cd-cards.cd-pessoas > li.cd-apagado .cd-card-main { opacity:.5; }
+.cd-cards.cd-pessoas.lista .cd-card-main > span:last-child { grid-template-columns:minmax(0,1fr); column-gap:0; align-items:center; }
+.cd-cards.cd-pessoas .cd-card-main > span:last-child { align-content:center; }
+.cd-cards.cd-pessoas.uniforme.grade li .cd-card-main:has(.retrato-q-vazio) > span:last-child { background:none; color:var(--text); padding:8px 10px; }
+.cd-cards.cd-pessoas.uniforme.grade li .cd-card-main:has(.retrato-q-vazio) .cd-pessoa-detalhe { color:var(--text-2); }
+.cd-pessoa-l2 { display:flex; align-items:center; gap:6px; min-width:0; }
+.cd-pessoa-l2 .cd-pessoa-detalhe { flex:1 1 auto; min-width:0; }
+.cd-pessoa-estado { margin-left:auto; }
