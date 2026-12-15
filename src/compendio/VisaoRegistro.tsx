@@ -252,7 +252,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
         <ListaVinculos marcarOcultos={privado} links={outros} rows={rows} onOpenContent={onOpenContent}/>
       </section>}
       <DescobertasRelacionadas id={entry.id} links={links} items={items} onOpenContent={onOpenContent}/>
-      {privado && !!entry.secret?.trim() && <section className="cd-private"><h2>Observações privadas do mestre</h2><TextoNarrativo texto={entry.secret} rows={rows} onAbrir={onOpenContent}/></section>}
+      {privado && !!entry.secret?.trim() && <section className="cd-private"><h2>Notas do mestre</h2><TextoNarrativo texto={entry.secret} rows={rows} onAbrir={onOpenContent}/></section>}
     </>}
     {complemento}
   </Carta>;

@@ -583,11 +583,11 @@ describe("Compêndio unificado", () => {
     fireEvent.click(editarNaCarta());
     const editor=()=>within(screen.getByRole('dialog',{name: /^Editar (registro|NPC)$/ }));
     fireEvent.change(await editor().findByRole('combobox',{name:'Estado'}),{target:{value:'desconhecido'}});
-    fireEvent.change(editor().getByRole('textbox',{name:'Observações privadas do mestre'}),{target:{value:'outra nota'}});
+    fireEvent.change(editor().getByRole('textbox',{name:'Notas do mestre'}),{target:{value:'outra nota'}});
     fireEvent.click(editor().getByRole('button',{name:'Salvar'}));
     expect((await editor().findByRole('alert')).textContent).toContain('salve o estado vital sozinho');
     expect(salvar).not.toHaveBeenCalled();expect((await codex.list('ca'))[0].vitalStatus??'vivo').toBe('vivo');
-    fireEvent.change(editor().getByRole('textbox',{name:'Observações privadas do mestre'}),{target:{value:'SEGREDO'}});
+    fireEvent.change(editor().getByRole('textbox',{name:'Notas do mestre'}),{target:{value:'SEGREDO'}});
     fireEvent.click(editor().getByRole('button',{name:'Salvar'}));
     await waitFor(async()=>expect((await codex.list('ca'))[0].vitalStatus).toBe('desconhecido'));
     expect(atomica).not.toHaveBeenCalled();expect(salvar).not.toHaveBeenCalled();
