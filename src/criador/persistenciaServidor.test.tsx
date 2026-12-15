@@ -568,7 +568,7 @@ describe("página Personagens", () => {
     await montar(mestreUser, true, codex); await abrirPersonagens();
     const npcs = within(await screen.findByRole("list", { name: "NPCs" }));
     expect(npcs.getByRole("button", { name: /^Edric Voss/ })).toBeTruthy();
-    expect(screen.getByText("Com ficha de criatura")).toBeTruthy();
+    expect(screen.queryByText("Com ficha de criatura")).toBeNull();
     expect(screen.queryByText(/Nenhum NPC ainda/)).toBeNull();
     // NPCs entram na seleção junto com os aventureiros, mas nunca usam a exclusão de aventureiros
     fireEvent.click(screen.getByRole("button", { name: "Selecionar personagens" }));
@@ -594,7 +594,7 @@ describe("página Personagens", () => {
     await montar(mestreUser, true, codex); await abrirPersonagens();
     const npcs = within(await screen.findByRole("list", { name: "NPCs" }));
     const cartao = await npcs.findByRole("button", { name: /^Edric Voss/ });
-    expect(screen.getByText("Com ficha de personagem")).toBeTruthy();
+    expect(screen.queryByText("Com ficha de personagem")).toBeNull();
     expect(resultados("Aventureiros").queryByRole("button", { name: /^Edric Voss/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Selecionar personagens" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar Edric Voss" }));
@@ -792,7 +792,7 @@ describe("página Personagens", () => {
     await montar(mestreUser); await abrirPersonagens();
     const npcs = within(await screen.findByRole("list", { name: "NPCs" }));
     expect(npcs.getByRole("button", { name: /^Lyra / })).toBeTruthy();
-    expect(screen.getByText("Com ficha de personagem")).toBeTruthy();
+    expect(screen.queryByText("Com ficha de personagem")).toBeNull();
     expect(resultados("Aventureiros").queryByRole("button", { name: /^Lyra / })).toBeNull();
     cleanup(); await montar(me); await abrirPersonagens();
     await screen.findByRole("button", { name: /^Thorin / });

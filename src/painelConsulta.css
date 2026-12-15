@@ -1,7 +1,7 @@
 /* Painel lateral de consulta (computador): coluna à direita da área principal, com a mesma barra das consultas em janela. */
 .workspace-linha{display:flex;height:100%;min-height:0;min-width:0}
 .workspace-principal{position:relative;flex:1 1 auto;min-width:0;height:100%;overflow:hidden}
-.painel-consulta{position:relative;flex:none;display:flex;flex-direction:column;height:100%;min-width:0;max-width:100%;background:var(--panel);border-left:1px solid var(--line)}
+.painel-consulta{position:relative;flex:none;display:flex;flex-direction:column;height:100%;min-width:0;max-width:100%;background:var(--bg);border-left:1px solid var(--line)}
 .painel-consulta-corpo{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--bg);container-type:inline-size}
 .painel-consulta-pagina{min-height:100%}
 /* dentro do painel a página rola com ele: nada de uma segunda barra de rolagem */
@@ -32,3 +32,8 @@
 @media (min-width:701px){
   .painel-consulta .painel-consulta-pagina>.content:not(.content .content){--moldura:clamp(8px,.8vw,12px);--recuo:clamp(12px,1.6%,20px);width:calc(100% - 2 * var(--moldura));max-width:none;margin:var(--moldura) auto;background:var(--superficie);border:1px solid var(--line);border-radius:10px}
 }
+
+/* A barra do painel é a mesma do cabeçalho da área principal: altura, fundo, linha, título e ícones */
+.painel-consulta .carta-barra{position:static;min-height:36px;padding:0 8px;gap:8px;background:transparent}
+.painel-consulta .carta-barra-titulo{font-weight:600;font-size:13px}
+.painel-consulta .carta-icone{width:28px;height:26px;border-radius:4px}
