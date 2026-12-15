@@ -234,7 +234,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const linhas = categoria ? todasLinhas.filter(passaNaCategoria) : todasLinhas;
   // NPCs fixados vêm antes dos demais NPCs; aventureiros ficam sempre acima de todos os NPCs e não se fixam
   // companheiros do grupo ficam sempre numa seção própria, fixados ou não
-  const ehCompanheiro = (l: LinhaDePersonagem) => l.npc && l.entry?.fields?.companion === "sim";
+  const ehCompanheiro = (l: LinhaDePersonagem) => l.npc && (l.entry?.fields?.companion === "sim" || (!l.entry && ciclo.companheiroDe(l.id)));
   const companheiros = linhas.filter(ehCompanheiro);
   const npcsFixos = fx.ordenar(linhas.filter(l => l.npc && !ehCompanheiro(l))), fixosIds = new Set(npcsFixos.map(l => l.id)), npcsResto = linhas.filter(l => l.npc && !ehCompanheiro(l) && !fixosIds.has(l.id));
   const planas = categoria === "aventureiros" ? linhas : tipo === "npcs" || categoria ? [...npcsFixos, ...npcsResto] : linhas;
@@ -279,7 +279,10 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     if (!p) return l.entry ? acoesDe({ titulo: l.title, entry: l.entry }) : [];
     const fixar = l.npc ? acoesDeFixar({ id: l.id, category: "npc" }) : [];
     if (!comCiclo) return fixar;
-    if (mestre) return [...fixar, { rotulo: "Gerenciar personagem", icone: Settings2, acao: () => ciclo.gerenciar(p.id) }];
+    if (mestre) {
+      const comp = ciclo.companheiroDe(p.id);
+      return [...fixar, ...(l.npc ? [{ rotulo: comp ? "Remover de companheiros" : "Marcar como companheiro", icone: Users, acao: () => { void ciclo.marcarCompanheiro(p.id, !comp); } }] : []), { rotulo: "Gerenciar personagem", icone: Settings2, acao: () => ciclo.gerenciar(p.id) }];
+    }
     return p.meu && p.comFicha ? [{ rotulo: "Excluir personagem", icone: Trash2, perigo: true, acao: () => ciclo.pedirRenuncia(p.id) }] : fixar;
   };
   const marcacao = selecao.ativa && podeSelecionar ? { pode: (l: LinhaCompendio) => selecionavel(l as LinhaDePersonagem), marcado: (l: LinhaCompendio) => selecao.marcado(l.id), alternar: (l: LinhaCompendio) => selecao.alternar(l.id) } : undefined;
