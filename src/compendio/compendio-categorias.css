@@ -424,3 +424,10 @@
 .cd-editor-funcao { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px 16px; margin:4px 0 8px; }
 .cd-editor-funcao .cd-check { padding-bottom:8px; white-space:nowrap; }
 @media(max-width:560px){ .cd-editor-funcao { grid-template-columns:minmax(0,1fr); } }
+
+/* edição: lista compacta em 2 colunas; lixeira só ao passar o mouse (sempre visível no toque) */
+.cd-relation-list-edicao { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:6px; }
+.cd-relation-list-edicao > li { position:relative; }
+.cd-relation-list-edicao > li > .cd-icon { opacity:0; position:absolute; right:6px; top:50%; transform:translateY(-50%); }
+.cd-relation-list-edicao > li:hover > .cd-icon, .cd-relation-list-edicao > li:focus-within > .cd-icon { opacity:1; }
+@media (hover:none) { .cd-relation-list-edicao > li > .cd-icon { opacity:1; } }

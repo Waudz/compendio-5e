@@ -549,14 +549,15 @@ export function EditorConhecimento({
           <h3>{category === "npc" ? "Relacionados" : "Vínculos"}</h3>
           
           {vinculos.error && <Aviso erro t={vinculos.error} />}
-          {/* os que ocupam um campo próprio são removidos no próprio campo, acima */}
+          {/* os que ocupam um campo próprio são removidos no próprio campo, acima; pessoas e locais de dentro vêm do vínculo principal do NPC e da hierarquia (nada é apagado) */}
           <ListaVinculos
-            links={linksDoRascunho.map(l=>({...l,role:cargos[l.id]??l.role})).filter((l) => !vagas.some((v) => v.kind === l.kind && v.outgoing === l.outgoing) && !(novaForma && l.outgoing && ehPapel(l.kind)))}
+            links={linksDoRascunho.map(l=>({...l,role:cargos[l.id]??l.role})).filter((l) => !(category !== "npc" && (l.category === "npc" || l.category === "character" || l.kind === "located")) && !vagas.some((v) => v.kind === l.kind && v.outgoing === l.outgoing) && !(novaForma && l.outgoing && ehPapel(l.kind)))}
             rows={dados.rows}
             onOpenContent={() => {}}
             semAbrir
             controles={{ busy, onEditar: abrirVinculo, onRemover: (l) => removerVinculo(l.id, l.title), ...(comCargos && entry ? { onCargo: (l: CodexLink, c: string) => setCargos((x) => ({ ...x, [l.id]: c })) } : {}) }}
           />
+          {!novaForma && category !== "npc" && <small className="muted">Personagens e locais de dentro vêm do vínculo principal de cada NPC e da hierarquia do local; ficam guardados e aparecem na página.</small>}
           {editandoVinculo&&<div className="cd-vinculo-embutido cd-form" role="group" aria-label="Editar vínculo"><strong>{editandoVinculo.title}</strong><label>Tipo de relação<select value={tipoVinculo} onChange={e=>setTipoVinculo(e.target.value)}>{!opcoesVinculo.some(o=>o.valor===tipoVinculo)&&tipoVinculo!==PERSONALIZADA&&<option value={tipoVinculo}>{editandoVinculo.relation}</option>}<OpcoesDeRelacao opcoes={opcoesVinculo}/></select></label>{tipoVinculo===PERSONALIZADA&&<><label>Relação<input value={customVinculo.ida} onChange={e=>setCustomVinculo(c=>({...c,ida:e.target.value}))}/></label><label>Relação inversa<input value={customVinculo.volta} onChange={e=>setCustomVinculo(c=>({...c,volta:e.target.value}))}/></label></>}{comCargos&&COM_CARGO.includes(tipoVinculo.split(':')[0])&&<label>Cargo ou função<input maxLength={80} value={cargoVinculo} onChange={e=>setCargoVinculo(e.target.value)}/></label>}<div className="row"><button type="button" className="btn-primary" disabled={lendoVinculo} onClick={salvarVinculo}>Aplicar</button><button type="button" className="btn-secondary" onClick={()=>setEditandoVinculo(undefined)}>Cancelar</button></div></div>}
           {!novaForma && <NovoVinculoBotao id={idDaPagina} categoria={category} embutido vinculos={{...vinculos,links:linksDoRascunho}} onAdicionar={async(source,target,relation,chosen)=>{
             if(chosen.id.startsWith('catalog:')){
