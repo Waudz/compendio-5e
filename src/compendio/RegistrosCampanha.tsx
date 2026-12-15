@@ -24,7 +24,7 @@ import { itemSchema, type SrdItem } from "../catalogue/item-schema";
 import { avisarRegistros } from "../registrosStore";
 import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDoTipo, rotuloDoPapel, tipoDaDescoberta, TIPOS_DOCUMENTO, TIPO_PADRAO, ehDocumento, rotuloDoTipo, type Papel } from "./tiposDescoberta";
 import { useUnsavedGuard } from "../unsaved";
-import { useContext, useEffect, useRef, useState } from "react";
+import { Fragment, useContext, useEffect, useRef, useState } from "react";
 import { OrigemAbaContext } from "../abrirEmAba";
 import { ScrollText, ExternalLink } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
@@ -173,6 +173,9 @@ export function EditorConhecimento({
   const [registroParaComercio, setRegistroParaComercio] = useState("");
   // "salvar e escolher o que os jogadores veem": a janela de conhecimento abre depois de salvar, sem disputar a versão do registro
   const verDepois = useRef(false);
+  // NPC: "Mostrar aos jogadores" ao lado de Função. NPC novo nasce desligado; no existente vale o estado atual e só muda se o mestre mexer.
+  const funcaoInicial = !!entry && (entry.revealed ?? []).includes("occupation");
+  const [mostrarFuncao, setMostrarFuncao] = useState(funcaoInicial);
   const [registroParaSaber, setRegistroParaSaber] = useState("");
   const ofertasCadastro = useOfertasDoRegistro(registroParaComercio);
   const [comercioDisponivel, setComercioDisponivel] = useState(false);
@@ -341,6 +344,13 @@ export function EditorConhecimento({
         if(falhas.length)window.alert(`O registro foi salvo, mas ${falhas.length} vínculo(s) não puderam ser criados (${falhas.join(', ')}). Adicione-os pela página do registro.`);
       } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
       if (removeImage && id && category === "npc" && entry?.characterSheet && fichas) await esquecerRetratoDaFicha(fichas, id);
+      if (category === "npc" && id && mostrarFuncao !== funcaoInicial) {
+        const atual = (await api.list(active.campaign.id)).find(x => x.id === id);
+        if (atual) {
+          const chaves = (atual.revealed ?? []).filter(k => k !== "occupation");
+          await api.reveal(active.campaign.id, id, atual.version, { visible: atual.visible, revealed: mostrarFuncao ? [...chaves, "occupation"] : chaves, category: atual.category });
+        }
+      }
       releaseGuard();
       avisarConhecimento();avisarVida();
       if (comercioNoCadastro && id && (category === "npc" || capacidadesDoLocal(fields.type).comercio)) setRegistroParaComercio(id); else if (verDepois.current && id) setRegistroParaSaber(id); else onDone(id??undefined);
@@ -430,7 +440,7 @@ export function EditorConhecimento({
         </div>
       );
     }
-    return (
+    const rotulo = (
       <label key={f.id}>
         {f.label}
         {f.opcoes ? (
@@ -444,6 +454,8 @@ export function EditorConhecimento({
         {f.ajuda && <small className="muted">{f.ajuda}</small>}
       </label>
     );
+    return category === "npc" && f.id === "occupation" ? <Fragment key={f.id}>{rotulo}
+      <label className="cd-check"><input type="checkbox" checked={mostrarFuncao} onChange={(e) => setMostrarFuncao(e.target.checked)}/> Mostrar a função aos jogadores</label></Fragment> : rotulo;
   };
   const campos = (CAMPOS[category] ?? []).filter((f) => !f.legado && !(f.autoria && novaForma) && (!f.sePreenchido || !!entry?.fields?.[f.id] || (documento && f.id === 'context')) && (!f.banco0026 || comRumor || !!entry?.fields?.[f.id]))
     // no documento, este campo descreve o objeto em si; o texto escrito nele é o Conteúdo
