@@ -1,6 +1,9 @@
-/* Botão flutuante no canto inferior direito e gaveta de anotações rápidas (computador). */
-.anotacoes-rapidas-botao{position:fixed;right:20px;bottom:20px;z-index:35;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--accent);border-radius:50%;background:var(--panel);color:var(--accent-text,var(--accent));box-shadow:0 4px 14px rgb(0 0 0 / .45);cursor:pointer}
-.anotacoes-rapidas-botao:hover,.anotacoes-rapidas-botao.aberta{background:var(--accent);color:#fff}
+/* Aba pequena na borda esquerda (embaixo) e gaveta de anotações rápidas (computador). */
+.anotacoes-rapidas-botao{position:fixed;left:0;bottom:14px;z-index:35;width:26px;height:38px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--accent);border-left:0;border-radius:0 8px 8px 0;background:var(--panel);color:var(--accent-text,var(--accent));cursor:pointer}
+.anotacoes-rapidas-botao:hover,body:has(.anotacoes-rapidas.aberta) .anotacoes-rapidas-botao{background:var(--accent);color:#fff}
+body:has(.anotacoes-rapidas.aberta) .anotacoes-rapidas-botao{left:min(520px,92vw)}
+/* reserva espaço no fim da lista do explorador para a aba nunca cobrir a última linha */
+body:has(.anotacoes-rapidas-botao) .explorador-lateral .explorador-lista{padding-bottom:60px}
 .anotacoes-rapidas{position:fixed;left:0;top:48px;bottom:0;z-index:34;width:min(520px,92vw);display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line);box-shadow:12px 0 32px rgb(0 0 0 / .4)}
 .anotacoes-rapidas[hidden]{display:none}
 .anotacoes-rapidas-topo{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:4px 8px 4px 14px;border-bottom:1px solid var(--line);background:var(--panel);font-size:13px}
