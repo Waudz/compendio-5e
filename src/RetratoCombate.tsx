@@ -41,17 +41,17 @@ export function useEnderecoDaImagem(src: string | null | undefined): string | nu
 }
 
 /** Decorativo (o nome já aparece em texto ao lado): `alt` vazio. Se a imagem falhar ao carregar, cai no placeholder. */
-export function RetratoQuadrado({ src, tipo = "avulso", tamanho = 44, icone, ampliar }: { src?: string | null; tipo?: TipoRetrato; tamanho?: number; /** Substitui o ícone padrão quando não há imagem. */ icone?: LucideIcon; /** Nome exibido: torna a imagem clicável para ver a original em tela cheia. */ ampliar?: string }) {
-  const [falhou, setFalhou] = useState(false), [aberta, setAberta] = useState(false);
+export function RetratoQuadrado({ src, tipo = "avulso", tamanho = 44, icone, ampliar, prioridade }: { /** Imagem já na primeira tela: carrega sem esperar (sem lazy) e com prioridade. */ prioridade?: boolean; src?: string | null; tipo?: TipoRetrato; tamanho?: number; /** Substitui o ícone padrão quando não há imagem. */ icone?: LucideIcon; /** Nome exibido: torna a imagem clicável para ver a original em tela cheia. */ ampliar?: string }) {
+  const [falhou, setFalhou] = useState(false), [aberta, setAberta] = useState(false), [carregada, setCarregada] = useState(false);
   const referencia = useEnderecoDaImagem(src);
   const { base: endereco, enquadramento } = referencia ? separar(referencia) : { base: null, enquadramento: null };
-  useEffect(() => setFalhou(false), [endereco]);
+  useEffect(() => { setFalhou(false); setCarregada(false); }, [endereco]);
   const Icone = icone ?? (tipo === "monstro" ? Skull : tipo === "personagem" || tipo === "npc" ? UserRound : Swords);
   const visivel = !!endereco && !falhou;
   // sem imagem (ou sem acesso a ela) o visualizador fecha: nunca reaparece sozinho com outra
   useEffect(() => { if (!visivel) setAberta(false); }, [visivel]);
   const retrato = <span className="retrato-q" data-tipo={tipo} style={{ width: tamanho, height: tamanho }}>
-    {visivel ? <img src={endereco} alt="" loading="lazy" decoding="async" style={estiloEnquadramento(enquadramento!)} onError={() => setFalhou(true)}/> : <span className="retrato-q-vazio" aria-hidden="true" data-testid="retrato-placeholder"><Icone size={Math.round(tamanho * 0.5)}/></span>}
+    {visivel ? <img src={endereco} alt="" loading={prioridade ? "eager" : "lazy"} decoding="async" fetchPriority={prioridade ? "high" : undefined} className={carregada ? "carregada" : undefined} ref={el => { if (el?.complete && el.naturalWidth) setCarregada(true); }} onLoad={() => setCarregada(true)} style={estiloEnquadramento(enquadramento!)} onError={() => setFalhou(true)}/> : <span className="retrato-q-vazio" aria-hidden="true" data-testid="retrato-placeholder"><Icone size={Math.round(tamanho * 0.5)}/></span>}
   </span>;
   if (!ampliar || !visivel) return retrato;
   return <>

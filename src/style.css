@@ -1796,3 +1796,8 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .menu-pagina .global-menu-group button svg{color:var(--text-2)}
 .menu-pagina footer.global-menu-group{border:0;background:none;text-align:center}
 .menu-pagina footer.global-menu-group small{padding:0;font-size:12px}
+
+/* Retrato: o quadro já tem tamanho e fundo; a imagem só aparece inteira (sem pintar pela metade) e entra com um fade curto */
+.retrato-q img{opacity:0;transition:opacity .18s ease-out}
+.retrato-q img.carregada{opacity:1}
+@media (prefers-reduced-motion:reduce){.retrato-q img{transition:none}}
