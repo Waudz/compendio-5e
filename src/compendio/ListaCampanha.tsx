@@ -5,7 +5,7 @@ import {OrigemAbaContext} from '../abrirEmAba';
 import {ehCelular} from '../ui/celular';
 import { registroSpec } from "./navegacao";
 import {useContext,useEffect,useMemo,useState} from 'react';
-import {Plus,UserRound,Drama,Images,Users,Settings2,Eye,EyeOff} from 'lucide-react';
+import {Plus,UserRound,Drama,Images,Users,Settings2,Eye,EyeOff,Pencil,Trash2} from 'lucide-react';
 import type {LinhaCompendio} from './consulta';
 import {useCiclo} from '../CicloPersonagens';
 import {MenuDeAcoes,type AcaoDeMenu} from '../ui/MenuDeAcoes';
@@ -71,7 +71,7 @@ function Lista({categoria,category,onBack,onOpenContent,abrirLocal,abrirRegistro
  const {acoesDe,janelas,falha}=useAcoesDoRegistro(onOpenContent),ciclo=useCiclo();
  // ficha de personagem que virou NPC não tem página de NPC: o menu leva à gestão do personagem (ciclo de vida)
  const ehComp=(r:LinhaCompendio)=>ehCompanheiro(r)||(ehNpc(r)&&!r.entry&&ciclo.companheiroDe(r.id));
- const extrasDaLinha=(r:LinhaCompendio):AcaoDeMenu[]=>{if(r.entry)return acoesDe({titulo:r.title,entry:r.entry});if(!(ehNpc(r)&&ciclo.disponivel&&active?.role==='mestre'))return [];const comp=ciclo.companheiroDe(r.id),vis=ciclo.visivelDe(r.id);return [{rotulo:vis?'Ocultar dos jogadores':'Mostrar aos jogadores',icone:vis?EyeOff:Eye,acao:()=>{void ciclo.marcarVisivel(r.id,!vis);}},{rotulo:'Gerenciar personagem',icone:Settings2,acao:()=>ciclo.gerenciar(r.id)},{rotulo:comp?'Remover de companheiros':'Marcar como companheiro',icone:Users,acao:()=>{void ciclo.marcarCompanheiro(r.id,!comp);}}];};
+ const extrasDaLinha=(r:LinhaCompendio):AcaoDeMenu[]=>{if(r.entry)return acoesDe({titulo:r.title,entry:r.entry});if(!(ehNpc(r)&&ciclo.disponivel&&active?.role==='mestre'))return [];const comp=ciclo.companheiroDe(r.id),vis=ciclo.visivelDe(r.id);return [{rotulo:'Editar',icone:Pencil,acao:()=>onOpenContent({kind:'criador',ref:r.id,title:r.title})},{rotulo:vis?'Ocultar dos jogadores':'Mostrar aos jogadores',icone:vis?EyeOff:Eye,acao:()=>{void ciclo.marcarVisivel(r.id,!vis);}},{rotulo:'Gerenciar personagem',icone:Settings2,acao:()=>ciclo.gerenciar(r.id)},{rotulo:comp?'Remover de companheiros':'Marcar como companheiro',icone:Users,acao:()=>{void ciclo.marcarCompanheiro(r.id,!comp);}},{rotulo:'Excluir',icone:Trash2,perigo:true,acao:()=>ciclo.excluirVarios([r.id])}];};
  // grupos de NPCs: no celular não há lateral, então o grupo vira um filtro da página de Personagens
  const gp=useGruposDeNpcs(),[gerenciandoGrupos,setGerenciandoGrupos]=useState(false),[grupoId,setGrupoId]=useState(''),grupoSel=category==='personagens'?gp.grupos.find(g=>g.id===grupoId):undefined;
  const [saber,setSaber]=useState<FiltroDeConhecimento>(pref?.saber??'todos'),filtraSaber=!previa&&active?.role==='mestre'&&category!=='descobertas';

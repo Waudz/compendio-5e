@@ -89,11 +89,13 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
         <p className="conhecimento-nome">{entry.title}</p>
         <div className="conhecimento-niveis" role="radiogroup" aria-label="Nível de conhecimento">{niveisDe(entry.category).map(n =>
           <label key={n}><input type="radio" name="nivel-conhecimento" checked={nivel === n} disabled={busy} onChange={() => escolher(n)}/><span>{rotuloDoNivel(n, entry.category)}</span></label>)}</div>
-        <div className="conhecimento-resumo"><span role="status">{marcadas} de {total} informações liberadas</span>
-          <button type="button" className="btn-link" disabled={busy || escondido} onClick={() => setLiberadas(presetDe(nivel, registro).sort())}>Restaurar padrão do nível</button></div>
+        {!escondido && (() => { const nomes = grupos.flatMap(g => g.chaves.filter(c => ve(c.k)).map(c => rotulo(c.k, c.l, entry.category))); return nomes.length > 0 && <p className="muted conhecimento-mostra">O jogador vê: {nomes.join(', ')}.</p>; })()}
         {escondido && <p className="muted">{ehDescoberta(entry.category) ? 'Os jogadores não sabem que esta descoberta existe.' : 'Os jogadores não sabem que este registro existe.'}</p>}
         {aviso && <p className="muted" role="note">{aviso}</p>}
         {vazamentos.length > 0 && <p className="conhecimento-aviso" role="note">O nome verdadeiro está oculto, mas aparece no texto liberado em: {vazamentos.join(', ')}. O texto não será alterado.</p>}
+        <details className="conhecimento-avancado"><summary>Avançado: ajustar por campo</summary>
+        <div className="conhecimento-resumo"><span role="status">{marcadas} de {total} informações liberadas</span>
+          <button type="button" className="btn-link" disabled={busy || escondido} onClick={() => setLiberadas(presetDe(nivel, registro).sort())}>Restaurar padrão do nível</button></div>
         <fieldset disabled={busy || escondido}><legend>Informações</legend>
           {grupos.map(g => {
             const marcas = g.chaves.map(c => {
@@ -117,6 +119,7 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
           {faltando.length > 0 && <label className="conhecimento-apresentar"><input type="checkbox" checked={novos.length === faltando.length} onChange={e => setApresentar(e.target.checked ? faltando : [])}/>
             <span>Mostrar também o nome {faltando.length === 1 ? 'do registro vinculado que os jogadores ainda não conhecem' : `dos ${faltando.length} registros vinculados que os jogadores ainda não conhecem`}</span></label>}
         </fieldset>}
+        </details>
       </div>
       <section className="conhecimento-previa" aria-label="O que o jogador vê">
         <h3>O que o jogador vê</h3>

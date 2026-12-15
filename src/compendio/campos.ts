@@ -43,7 +43,7 @@ export const iconeDoLocal = (tipo?: string) => ICONES_LOCAL.get(tipo ?? '') ?? M
 const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
   npc: [
     { id: 'nickname', label: 'Alcunha' }, { id: 'race', label: 'Raça' }, 
-    { id: 'occupation', label: 'Ocupação' }, { id: 'birthplace', label: 'Naturalidade' }, { id: 'residence', label: 'Residência' }, historia,
+    { id: 'occupation', label: 'Função' }, { id: 'birthplace', label: 'Naturalidade' }, { id: 'residence', label: 'Residência' }, { ...historia, sePreenchido: true },
   ],
   // `map` (referência em texto) saiu da interface; valores antigos continuam guardados no registro.
   location: [
