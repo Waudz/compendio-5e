@@ -513,3 +513,14 @@
 .cd-cards.cd-pessoas.grade.cd-locais .cd-pessoa-detalhe { min-height:16px; -webkit-line-clamp:1; }
 .cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-detalhe { display:-webkit-box; max-height:32px; overflow:hidden; }
 .cd-cards.cd-pessoas.grade.cd-locais .cd-card-main small.cd-pessoa-detalhe { max-height:16px; }
+
+/* Grade de personagens: texto mais compacto na mesma faixa (fonte menor, entrelinha e folga apertadas); altura única de 88 px */
+.cd-cards.cd-pessoas.grade .cd-card-main > span:last-child { height:88px; padding:6px 9px; gap:2px; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-nome > strong { font-size:13px; line-height:15px; -webkit-line-clamp:2; }
+.cd-cards.cd-pessoas.grade .cd-selo { margin-top:1px; }
+.cd-cards.cd-pessoas.grade .cd-selo svg { width:13px; height:13px; }
+.cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-detalhe { font-size:11.5px; line-height:14px; min-height:28px; max-height:28px; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-estado { min-height:14px; }
+.cd-cards.cd-pessoas.grade .cd-estado-pv { font-size:11.5px; line-height:14px; }
+.cd-cards.cd-pessoas.grade.cd-locais .cd-card-main > span:last-child { height:56px; }
+.cd-cards.cd-pessoas.grade.cd-locais .cd-card-main small.cd-pessoa-detalhe { min-height:14px; max-height:14px; }
