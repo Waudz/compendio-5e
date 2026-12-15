@@ -1,5 +1,6 @@
 // Janela flutuante pequena ancorada ao botão que a abre (PV temporários, condições, resultado de rolagem). Fecha ao clicar fora ou com Escape.
 // Desenhada fora do cartão (portal, posição fixa) e reposicionada pelo espaço livre: nunca é cortada pela tela, pelo cartão ou pela rolagem.
+import { useFecharComVoltar } from "./useFecharComVoltar";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useFecharMenu } from "../useFecharMenu";
@@ -44,6 +45,7 @@ export function JanelaAncorada({ ancora, rotulo, onFechar, children, modo = "lad
   const caixa = useRef<HTMLDivElement>(null), alvo = useRef<HTMLElement | null>(ancora);
   alvo.current = ancora;
   useFecharMenu(true, caixa, alvo, onFechar);
+  useFecharComVoltar(true, onFechar);
   const estilo = usePosicaoAncorada(true, () => alvo.current, caixa, "esquerda", modo);
   return createPortal(<div ref={caixa} className="flutuante-janela" role="dialog" aria-label={rotulo} style={estilo}>{children}</div>, document.body);
 }
@@ -56,6 +58,7 @@ export function Flutuante({ gatilho, rotulo, children, alinhar = "direita", modo
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null), botao = useRef<HTMLButtonElement>(null) as React.RefObject<HTMLButtonElement>;
   useFecharMenu(aberto, caixa, botao, () => setAberto(false));
+  useFecharComVoltar(aberto, () => setAberto(false));
   const estilo = usePosicaoAncorada(aberto, () => botao.current, caixa, alinhar, modo);
   return <span className="flutuante">{gatilho({ aberto, alternar: () => setAberto(a => !a), ref: botao })}
     {aberto && createPortal(<div ref={caixa} className="flutuante-janela" role="dialog" aria-label={rotulo} style={estilo}>{children(() => setAberto(false))}</div>, document.body)}</span>;
