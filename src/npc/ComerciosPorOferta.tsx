@@ -155,7 +155,7 @@ function JanelaComercial({ contexto, comercio, onFechar, emPagina = false, embut
   useEffect(()=>{let vivo=true;if(armz.servicosV2&&principal?.servicosComerciais)void principal.servicosComerciais.preparar(contexto.cid,comercio.id).then(id=>{if(vivo){setStorage(id);armz.ler();avisarConhecimento();}},e=>{if(vivo)setErro(erroDe(e));});return()=>{vivo=false;};},[armz.servicosV2,comercio.id,principal]);
   const nav=useAbrirEmAba();
   useEffect(()=>{if(!emPagina&&nav.disponivel){nav.navegar({kind:'comercio',ref:comercio.id,title:comercio.nome});onFechar();}},[comercio.id,emPagina,nav.disponivel]);
-  const { api, cid } = contexto, nomeDe = useNomeDoItem(), { items: identidades } = useIdentidades();
+  const { api, cid } = contexto, nomeDe = useNomeDoItem(), { items: identidades } = useIdentidades(), registros = useConhecimento().items;
   const [origens, setOrigens] = useState<OrigemComercial[]>();
   const [erro, setErro] = useState(""), [ocupado, setOcupado] = useState(false);
   const [consulta, consultar] = useState<OfertaDoInventario>();
@@ -260,6 +260,7 @@ function JanelaComercial({ contexto, comercio, onFechar, emPagina = false, embut
     {coletiva && <EntregaComercial cid={cid} origem={{ comercio: comercio.id, version: comercio.version }}
       servicos={d?.services ?? []}
       pessoas={identidades.filter(i => !i.situacao).map(i => ({ id: i.id, nome: i.nome }))}
+      npcs={registros.filter(x => x.category === "npc" && x.id !== comercio.financeiro).map(x => ({ id: x.id, nome: x.title }))}
       servicoInicial={coletiva.servico}
       catalogo={catalogo}
       itens={catalogo.filter(i => coletiva.itens.includes(i.item))}

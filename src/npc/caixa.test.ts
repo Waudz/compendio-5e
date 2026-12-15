@@ -35,6 +35,10 @@ describe("caixa do comércio", () => {
     expect(pagarNaCampanha({ gp: 1 }, 1, "cp", ["cp", "sp", "gp"])).toEqual({ gp: 0, sp: 9, cp: 9 });
     expect(pagarNaCampanha({ pp: 2 }, 5, "sp", ["cp", "sp", "gp", "pp"])).toEqual({ pp: 1, gp: 9, sp: 5 });
     expect(pagarNaCampanha({ cp: 15 }, 1, "gp", todas)).toBeUndefined();
+    // 0073: troco em ouro, prata e cobre; electro e platina só sem outra saída
+    expect(pagarNaCampanha({ gp: 50 }, 5, "sp", todas, true)).toEqual({ gp: 49, sp: 5 });
+    expect(pagarNaCampanha({ pp: 1 }, 1, "cp", todas, true)).toEqual({ pp: 0, gp: 9, sp: 9, cp: 9 });
+    expect(pagarNaCampanha({ pp: 1 }, 1, "ep", ["ep", "pp"], true)).toEqual({ pp: 0, ep: 19 });
     // moedas fora da campanha ficam intocadas
     expect(pagarNaCampanha({ gp: 1, ep: 4 }, 3, "cp", ["cp", "sp", "gp"])).toEqual({ gp: 0, ep: 4, sp: 9, cp: 7 });
   });

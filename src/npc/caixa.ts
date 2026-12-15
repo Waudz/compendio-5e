@@ -62,9 +62,9 @@ export function emMoedas(cobre: number, ativas: readonly ChaveMoeda[]): { v: num
 export const pagamentosDoPedido = (parcelas: readonly { pagador: string; cobre: number }[], ativas: readonly ChaveMoeda[]): Pagamento[] =>
   parcelas.flatMap(p => emMoedas(p.cobre, ativas).map(m => ({ pagador: p.pagador, valor: m.v, moeda: m.u })));
 
-/** Mesma regra de `private_ficha.pagar_na_campanha` (0067): paga na moeda pedida; faltando, usa as maiores primeiro e devolve
+/** Mesma regra de `private_ficha.pagar_na_campanha` (0067, ou 0073 com `trocoSemRaras`): paga na moeda pedida; faltando, usa as maiores primeiro e devolve
  *  o troco nas ativas, sem mexer nas moedas que não participam. `undefined` = moedas insuficientes. */
-export function pagarNaCampanha(bolsa: Carteira, valor: number, moeda: ChaveMoeda, ativas: readonly ChaveMoeda[]): Carteira | undefined {
+export function pagarNaCampanha(bolsa: Carteira, valor: number, moeda: ChaveMoeda, ativas: readonly ChaveMoeda[], trocoSemRaras = false): Carteira | undefined {
   if (!ativas.includes(moeda) || valor < 0) return undefined;
   const saida: Carteira = { ...bolsa };
   if (valor === 0) return saida;
@@ -87,22 +87,28 @@ export function pagarNaCampanha(bolsa: Carteira, valor: number, moeda: ChaveMoed
     break;
   }
   if (troco < 0) return undefined;
-  for (const m of ordem) {
-    if (troco === 0) break;
-    if (!ativas.includes(m.chave) || troco < m.valorEmCobre) continue;
-    saida[m.chave] = (saida[m.chave] ?? 0) + Math.floor(troco / m.valorEmCobre);
-    troco %= m.valorEmCobre;
+  // 0073: o troco sai primeiro em ouro, prata e cobre; electro e platina só se não houver outro jeito. Antes dela, todas as ativas.
+  for (const usarRaras of trocoSemRaras ? [false, true] : [true]) {
+    const tentativa = { ...saida };
+    let resto = troco;
+    for (const m of ordem) {
+      if (resto === 0) break;
+      if (!ativas.includes(m.chave) || (!usarRaras && (m.chave === "ep" || m.chave === "pp")) || resto < m.valorEmCobre) continue;
+      tentativa[m.chave] = (tentativa[m.chave] ?? 0) + Math.floor(resto / m.valorEmCobre);
+      resto %= m.valorEmCobre;
+    }
+    if (resto === 0) return tentativa;
   }
-  return troco === 0 ? saida : undefined;
+  return undefined;
 }
 
 /** A bolsa depois de todas as parcelas de um pagador, na ordem em que o servidor as aplica (por moeda, em ordem alfabética). */
-export function bolsaDepois(bolsa: Carteira, pagamentos: readonly Pagamento[], ativas: readonly ChaveMoeda[]): Carteira | undefined {
+export function bolsaDepois(bolsa: Carteira, pagamentos: readonly Pagamento[], ativas: readonly ChaveMoeda[], trocoSemRaras = false): Carteira | undefined {
   let atual: Carteira | undefined = bolsa;
   const porMoeda = new Map<ChaveMoeda, number>();
   for (const p of pagamentos) porMoeda.set(p.moeda, (porMoeda.get(p.moeda) ?? 0) + p.valor);
   for (const moeda of [...porMoeda.keys()].sort()) {
-    atual = atual && pagarNaCampanha(atual, porMoeda.get(moeda)!, moeda, ativas);
+    atual = atual && pagarNaCampanha(atual, porMoeda.get(moeda)!, moeda, ativas, trocoSemRaras);
   }
   return atual;
 }
