@@ -48,8 +48,8 @@ const QUEM_PAGA: { valor: QuemPaga; rotulo: string }[] = [
 ];
 const limitar = (n: number, max: number) => Math.max(0, Math.min(max, Math.trunc(Number(n) || 0)));
 
-export function EntregaComercial({ cid, origem, itens, catalogo = itens, servicos = [], servicoInicial, pessoas, npcs = [], aoFechar, aoEntregar }: {
-  cid: string; origem: Origem; itens: LinhaComercial[]; catalogo?: LinhaComercial[]; servicos?: Servico[]; servicoInicial?: Servico; pessoas: Destino[];
+export function EntregaComercial({ cid, origem, itens, catalogo = itens, servicos = [], servicoInicial, servicosIniciais = [], pessoas, npcs = [], aoFechar, aoEntregar }: {
+  cid: string; origem: Origem; itens: LinhaComercial[]; catalogo?: LinhaComercial[]; servicos?: Servico[]; servicoInicial?: Servico; servicosIniciais?: Servico[]; pessoas: Destino[];
   /** NPCs que podem pagar (acompanhantes); só com a 0073. Não recebem itens pelo caixa. */ npcs?: Destino[];
   aoFechar: () => void; aoEntregar: () => void;
 }) {
@@ -57,7 +57,7 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
   const { ativas } = useDenominacoesDaCampanha();
   const linhaServico = (s: Servico): LinhaComercial => ({ item: s.id, nome: s.name, tipo: "servico", preco: s.price, disponivel: Infinity });
   const destinoInicial = pessoas.length === 1 ? pessoas[0].id : "";
-  const [linhas, setLinhas] = useState<Entrega[]>(() => [...itens, ...(servicoInicial ? [linhaServico(servicoInicial)] : [])]
+  const [linhas, setLinhas] = useState<Entrega[]>(() => [...itens, ...(servicoInicial ? [linhaServico(servicoInicial)] : []), ...servicosIniciais.map(linhaServico)]
     .map((i, chave) => ({ ...i, destino: destinoInicial, quantidade: 1, chave })));
   const [modalidade, setModalidade] = useState<Modalidade>("venda");
   const [quemPaga, setQuemPaga] = useState<QuemPaga>("recebe");
