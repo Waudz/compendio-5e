@@ -314,9 +314,11 @@ export interface CodexApi {
   excluirGrupoDeNpcs?(cid: string, id: string): Promise<void>;
   ordenarGruposDeNpcs?(cid: string, ids: string[]): Promise<void>;
   integrantesDoGrupo?(cid: string, id: string, npcs: string[]): Promise<void>;
+  /** 0081: liga o vínculo (grupo) a um local ou organização; `null` desliga. */
+  ligarGrupoAoRegistro?(cid: string, id: string, registro: string | null): Promise<void>;
 }
 export type VisibilidadeDoGrupo = "mestre" | "jogadores";
-export type GrupoDeNpcs = { id: string; name: string; visibility: VisibilidadeDoGrupo; members: string[] };
+export type GrupoDeNpcs = { id: string; name: string; visibility: VisibilidadeDoGrupo; members: string[]; /** 0081: local ou organização a que o vínculo está ligado (o jogador só recebe se o registro é visível). */ record?: string | null };
 export const ERRO_CODEX =
   "Não foi possível acessar o conhecimento da campanha. Verifique a conexão e a configuração da migração do Compêndio.";
 function conferir<T>(r: { data: T | null; error: unknown }): T {
@@ -475,6 +477,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     excluirGrupoDeNpcs: async (cid, id) => semErro(await client.rpc("codex_npc_group_delete", { p_campaign: cid, p_id: id })),
     ordenarGruposDeNpcs: async (cid, ids) => semErro(await client.rpc("codex_npc_group_order", { p_campaign: cid, p_ids: ids })),
     integrantesDoGrupo: async (cid, id, npcs) => semErro(await client.rpc("codex_npc_group_members_set", { p_campaign: cid, p_id: id, p_npcs: npcs })),
+    ligarGrupoAoRegistro: async (cid, id, registro) => semErro(await client.rpc("codex_npc_group_link", { p_campaign: cid, p_id: id, p_record: registro })),
     saveDefinition: async (cid, d, sheet, baseName) =>
       conferir(await client.rpc("codex_definition_save", { p_campaign: cid, p_kind: d.kind, p_definition_id: d.definitionId, p_version: d.version, p_base_id: d.baseId ?? null, p_data: d.data, p_sheet: sheet, p_base_name: baseName ?? null })) as number,
     removeDefinition: async (cid, kind, id, version, sheet, originalName) => {

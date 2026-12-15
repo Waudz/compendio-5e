@@ -23,6 +23,7 @@ import { TextoDoDocumento } from '../documentos/Leitor';
 import { useCodexApi, useConhecimento, type CodexLink, type Conhecimento } from './conhecimento';
 import { ImagemConhecida } from './RegistrosCampanha';
 import { ListaVinculos } from './Vinculos';
+import { useGruposDeNpcs } from './gruposDeNpcs';
 import { DetalheItem } from './DetalheItem';
 import { secoesDaDefinicao, useDefinicao } from './definicoes';
 import { mesmasSecoes } from './ficha';
@@ -127,7 +128,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   privado?: boolean;
   onOpenContent: (s: TabSpec) => void;
 }) {
-  const campos: Campo[] = CAMPOS[entry.category] ?? [];
+  const campos: Campo[] = (CAMPOS[entry.category] ?? []).filter(f => privado || !f.soMestre);
   const campo = (id: string) => campos.find(f => f.id === id);
   const valor = (id: string) => (campo(id) ? entry.fields?.[id]?.trim() : '') || '';
   const { vagas } = separarVinculos(entry.category, links);
@@ -175,6 +176,9 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const criatura = entry.category === 'monster';
   const membros = entry.category === 'organization' ? links.filter(l => !l.outgoing && (l.kind === 'member' || l.kind === 'leader')) : [];
   // numa Descoberta, a autoria já está nos campos; nos demais registros, as Descobertas têm uma seção própria e recolhida
+  // NPCs cujo vínculo principal está ligado a este local ou organização (o servidor só entrega o que o usuário pode ver)
+  const { grupos: vinculosDeNpc } = useGruposDeNpcs();
+  const npcsDoVinculo = ['location', 'organization'].includes(entry.category) ? [...new Set(vinculosDeNpc.filter(g => g.record === entry.id).flatMap(g => g.members))].map(id => items.find(i => i.id === id)).filter((n): n is Conhecimento => !!n).sort((a, b) => a.title.localeCompare(b.title, 'pt-BR')) : [];
   const subordinados = entry.category === 'location' ? links.filter(l => l.kind === 'located' && !l.outgoing && l.category === 'location') : [];
   const outros = links.filter(l => !subordinados.includes(l) && !membros.includes(l) && !vagas.some(v => v.links.includes(l)) && (descobertaPropria ? !(l.outgoing && ehPapel(l.kind)) : !ehDescobertaDoVinculo(l)));
   // O jogador com identificação completa de um item recebe o ID e vê o mesmo componente da definição.
@@ -227,6 +231,10 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
         {/* a contagem vem dos vínculos; liderança é o cargo de um membro */}
         <h2>Membros ({new Set(membros.map(l => l.targetId)).size})</h2>
         <ListaVinculos marcarOcultos={privado} links={membros} rows={rows} onOpenContent={onOpenContent}/>
+      </section>}
+      {npcsDoVinculo.length > 0 && <section className="cd-relations" aria-label="NPCs vinculados">
+        <h2>NPCs ({npcsDoVinculo.length})</h2>
+        <ul className="cd-lista-npcs">{npcsDoVinculo.map(n => <li key={n.id}><button type="button" className="btn-link" onClick={() => onOpenContent(registroSpec(n.id))}>{n.title}</button></li>)}</ul>
       </section>}
       {subordinados.length > 0 && <section className="cd-relations" aria-label="Locais subordinados">
         <h2>Locais subordinados</h2>

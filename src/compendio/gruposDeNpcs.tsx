@@ -11,7 +11,7 @@ import { ImagemLinha } from "./ComponentesCategoria";
 import { pesquisarRegistros } from "./SeletorRegistro";
 import type { LinhaCompendio } from "./consulta";
 import "./gruposDeNpcs.css";
-import { EVENTO_CODEX, useCodexApi, type GrupoDeNpcs, type VisibilidadeDoGrupo } from "./conhecimento";
+import { EVENTO_CODEX, useCodexApi, useConhecimento, type GrupoDeNpcs, type VisibilidadeDoGrupo } from "./conhecimento";
 
 const EVENTO_GRUPOS = "compendio:grupos-de-npcs";
 export const avisarGrupos = () => window.dispatchEvent(new Event(EVENTO_GRUPOS));
@@ -52,7 +52,7 @@ const SeletorVisibilidade = ({ valor, aoMudar, rotulo = "Visibilidade do grupo" 
   <select aria-label={rotulo} value={valor} onChange={e => aoMudar(e.target.value as VisibilidadeDoGrupo)}>{(Object.keys(ROTULO_VISIBILIDADE) as VisibilidadeDoGrupo[]).map(v => <option key={v} value={v}>{ROTULO_VISIBILIDADE[v]}</option>)}</select>;
 
 /** Nome e visibilidade de um grupo novo: o mesmo formulário em todo ponto de criação. */
-function CamposDoNovoGrupo({ nome, aoNome, vis, aoVis, aoEnter, rotuloNome = "Nome do novo grupo", rotuloVis = "Visibilidade do novo grupo", autoFocus }: {
+function CamposDoNovoGrupo({ nome, aoNome, vis, aoVis, aoEnter, rotuloNome = "Nome do novo vínculo", rotuloVis = "Visibilidade do novo vínculo", autoFocus }: {
   nome: string; aoNome: (v: string) => void; vis: VisibilidadeDoGrupo; aoVis: (v: VisibilidadeDoGrupo) => void; aoEnter?: () => void; rotuloNome?: string; rotuloVis?: string; autoFocus?: boolean;
 }) {
   return <>
@@ -95,6 +95,7 @@ type Rascunho = { nome: string; vis: VisibilidadeDoGrupo; membros: string[] };
  *  Duas colunas: grupos à esquerda, o grupo escolhido à direita. Nome, visibilidade e integrantes são um rascunho até "Salvar". */
 export function JanelaDeGrupos({ npcs, inicial, onFechar }: { npcs: LinhaCompendio[]; /** Abre já com este grupo selecionado. */ inicial?: string; onFechar: () => void }) {
   const { grupos } = useGruposDeNpcs(), { api, cid, ocupado, erro, rodar } = useAcoes(), [confirmar, pedir] = useConfirmar();
+  const registros = useConhecimento().items.filter(e => e.category === "location" || e.category === "organization").sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
   const [aberto, setAberto] = useState<string | null>(inicial ?? null), [criando, setCriando] = useState(false), [novo, setNovo] = useState(""), [novaVis, setNovaVis] = useState<VisibilidadeDoGrupo>("mestre");
   const [rascunhos, setRascunhos] = useState<Record<string, Rascunho>>({}), [adicionando, setAdicionando] = useState(false), [arrastando, setArrastando] = useState<string | null>(null);
   const porId = useMemo(() => new Map(npcs.map(n => [n.id, n])), [npcs]);
@@ -107,7 +108,7 @@ export function JanelaDeGrupos({ npcs, inicial, onFechar }: { npcs: LinhaCompend
   const ordenar = (ids: string[]) => void rodar(() => api.ordenarGruposDeNpcs!(cid, ids));
   const mover = (id: string, d: number) => { const ids = grupos.map(g => g.id), de = ids.indexOf(id), para = de + d; if (para < 0 || para >= ids.length) return; ids.splice(para, 0, ids.splice(de, 1)[0]); ordenar(ids); };
   const soltar = (alvo: string) => { if (!arrastando || arrastando === alvo) return; const ids = grupos.map(g => g.id); ids.splice(ids.indexOf(alvo), 0, ids.splice(ids.indexOf(arrastando), 1)[0]); setArrastando(null); ordenar(ids); };
-  const excluir = (g: GrupoDeNpcs) => pedir({ titulo: "Excluir grupo", texto: `Excluir o grupo ${g.name}? Os NPCs e seus vínculos não são excluídos.`, acao: "Excluir grupo", perigo: true, fazer: () => { setAberto(null); setRascunhos(r => { const { [g.id]: _, ...resto } = r; return resto; }); void rodar(() => api.excluirGrupoDeNpcs!(cid, g.id)); } });
+  const excluir = (g: GrupoDeNpcs) => pedir({ titulo: "Excluir vínculo", texto: `Excluir o vínculo ${g.name}? Os NPCs e seus vínculos não são excluídos.`, acao: "Excluir vínculo", perigo: true, fazer: () => { setAberto(null); setRascunhos(r => { const { [g.id]: _, ...resto } = r; return resto; }); void rodar(() => api.excluirGrupoDeNpcs!(cid, g.id)); } });
   const pendentes = grupos.filter(sujo);
   const salvar = () => void rodar(async () => {
     for (const g of pendentes) {
@@ -119,18 +120,18 @@ export function JanelaDeGrupos({ npcs, inicial, onFechar }: { npcs: LinhaCompend
   });
   const r = atual ? rasc(atual) : null;
   const candidatos = atual && r ? npcs.filter(n => !r.membros.includes(n.id)).sort((a, b) => a.title.localeCompare(b.title, "pt-BR")) : [];
-  return <Modal titulo="Gerenciar grupos" largura={880} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<>
+  return <Modal titulo="Gerenciar vínculos" largura={880} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<>
     <button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
     <button type="button" className="btn-primary" disabled={ocupado || !pendentes.length || pendentes.some(g => !rascunhos[g.id].nome.trim())} onClick={salvar}>Salvar{pendentes.length ? ` (${pendentes.length})` : ""}</button></>}>
     {confirmar}
     <div className="grupos-janela">
-      <aside className="grupos-coluna" aria-label="Grupos">
-        <div className="grupos-coluna-topo"><h3>Grupos</h3><button type="button" className="btn-secondary" aria-expanded={criando} onClick={() => setCriando(c => !c)}><Plus size={14} aria-hidden="true"/> Novo grupo</button></div>
+      <aside className="grupos-coluna" aria-label="Vínculos">
+        <div className="grupos-coluna-topo"><h3>Vínculos</h3><button type="button" className="btn-secondary" aria-expanded={criando} onClick={() => setCriando(c => !c)}><Plus size={14} aria-hidden="true"/> Novo vínculo</button></div>
         {criando && <div className="cd-form grupos-novo">
           <CamposDoNovoGrupo nome={novo} aoNome={setNovo} vis={novaVis} aoVis={setNovaVis} aoEnter={criar} autoFocus/>
-          <div className="row"><button type="button" className="btn-secondary" onClick={() => setCriando(false)}>Cancelar</button><button type="button" className="btn-primary" disabled={!novo.trim() || ocupado} onClick={criar}>Criar grupo</button></div>
+          <div className="row"><button type="button" className="btn-secondary" onClick={() => setCriando(false)}>Cancelar</button><button type="button" className="btn-primary" disabled={!novo.trim() || ocupado} onClick={criar}>Criar vínculo</button></div>
         </div>}
-        {grupos.length === 0 ? <p className="muted">Nenhum grupo ainda. Use Novo grupo para criar o primeiro.</p> : <ul className="grupos-lista" aria-label="Grupos de NPCs">
+        {grupos.length === 0 ? <p className="muted">Nenhum vínculo ainda. Use Novo vínculo para criar o primeiro.</p> : <ul className="grupos-lista" aria-label="Vínculos dos NPCs">
           {grupos.map((g, i) => <li key={g.id} className={(g.id === atual?.id ? "ativo " : "") + (arrastando === g.id ? "arrastando" : "")} draggable onDragStart={() => setArrastando(g.id)} onDragEnd={() => setArrastando(null)} onDragOver={e => { if (arrastando) e.preventDefault(); }} onDrop={() => soltar(g.id)}>
             <button type="button" className="grupos-nome" aria-pressed={g.id === atual?.id} title={rasc(g).nome} onClick={() => setAberto(g.id)}>
               <span className="grupos-nome-texto">{rasc(g).nome}{sujo(g) && <i className="grupo-sujo" aria-label="Alterações não salvas"> •</i>}</span>
@@ -138,18 +139,20 @@ export function JanelaDeGrupos({ npcs, inicial, onFechar }: { npcs: LinhaCompend
             <MenuDeAcoes rotulo={`Ações de ${g.name}`} acoes={[
               { rotulo: "Mover para cima", icone: ArrowUp, acao: () => mover(g.id, -1), desabilitada: i === 0 },
               { rotulo: "Mover para baixo", icone: ArrowDown, acao: () => mover(g.id, 1), desabilitada: i === grupos.length - 1 },
-              { rotulo: "Excluir grupo", icone: Trash2, perigo: true, separa: true, acao: () => excluir(g) }]}/>
+              { rotulo: "Excluir vínculo", icone: Trash2, perigo: true, separa: true, acao: () => excluir(g) }]}/>
           </li>)}
         </ul>}
       </aside>
-      <section className="grupos-detalhe" aria-label={atual ? `Grupo ${atual.name}` : "Grupo"}>
+      <section className="grupos-detalhe" aria-label={atual ? `Vínculo ${atual.name}` : "Vínculo"}>
         {erro && <Aviso erro t={erro}/>}
-        {!atual || !r ? <p className="muted">Selecione um grupo ou crie um novo.</p> : <>
+        {!atual || !r ? <p className="muted">Selecione um vínculo ou crie um novo.</p> : <>
           <header className="grupos-detalhe-topo"><h3 title={r.nome}>{r.nome || "Sem nome"}</h3>
-            <MenuDeAcoes rotulo="Ações do grupo" acoes={[{ rotulo: "Excluir grupo", icone: Trash2, perigo: true, acao: () => excluir(atual) }]}/></header>
+            <MenuDeAcoes rotulo="Ações do grupo" acoes={[{ rotulo: "Excluir vínculo", icone: Trash2, perigo: true, acao: () => excluir(atual) }]}/></header>
           <div className="cd-form grupos-campos">
-            <label>Nome do grupo<input maxLength={60} value={r.nome} onChange={e => editar(atual, { nome: e.target.value })}/></label>
+            <label>Nome do vínculo<input maxLength={60} value={r.nome} onChange={e => editar(atual, { nome: e.target.value })}/></label>
             <label>Visibilidade<SeletorVisibilidade valor={r.vis} aoMudar={v => editar(atual, { vis: v })}/></label>
+            {api.ligarGrupoAoRegistro && <label>Ligado a<select value={atual.record ?? ""} disabled={ocupado} onChange={e => void rodar(() => api.ligarGrupoAoRegistro!(cid, atual.id, e.target.value || null))}>
+              <option value="">Nenhum (nome livre)</option>{registros.map(x => <option key={x.id} value={x.id}>{x.title} ({x.category === "location" ? "local" : "organização"})</option>)}</select></label>}
           </div>
           {r.vis === "jogadores" && <p className="muted">Os jogadores veem só os NPCs do grupo que já conhecem.</p>}
           <div className="grupos-integrantes-topo"><h4>Integrantes <small className="muted">({r.membros.length})</small></h4>
@@ -166,33 +169,32 @@ export function JanelaDeGrupos({ npcs, inicial, onFechar }: { npcs: LinhaCompend
   </Modal>;
 }
 
-/** "Adicionar a grupos": marcar vários grupos do NPC ou criar um novo (já com o NPC dentro), mesmo sem nenhum grupo cadastrado. */
+/** "Vínculo": o NPC tem um só (cidade, organização ou nome livre). Escolher outro move o NPC; "Sem vínculo" o tira; também dá para criar um novo já com o NPC. */
 export function JanelaDosGruposDoNpc({ npc, onFechar }: { npc: Npc; onFechar: () => void }) {
   const { grupos } = useGruposDeNpcs(), { api, cid, ocupado, erro, rodar } = useAcoes();
-  const [marcados, setMarcados] = useState<Set<string> | null>(null), [criando, setCriando] = useState(false), [nome, setNome] = useState(""), [vis, setVis] = useState<VisibilidadeDoGrupo>("mestre");
+  const atualId = grupos.find(g => g.members.includes(npc.id))?.id ?? "";
+  const [escolha, setEscolha] = useState<string | null>(null), [criando, setCriando] = useState(false), [nome, setNome] = useState(""), [vis, setVis] = useState<VisibilidadeDoGrupo>("mestre");
   if (!api?.integrantesDoGrupo || !api.salvarGrupoDeNpcs) return null;
-  const inicial = new Set(grupos.filter(g => g.members.includes(npc.id)).map(g => g.id)), sel = marcados ?? inicial;
-  const alternar = (id: string) => { const n = new Set(sel); if (n.has(id)) n.delete(id); else n.add(id); setMarcados(n); };
-  const mudou = sel.size !== inicial.size || [...sel].some(id => !inicial.has(id)), novo = criando && !!nome.trim();
+  const sel = escolha ?? atualId, novo = criando && !!nome.trim(), mudou = sel !== atualId;
   const salvar = () => void rodar(async () => {
-    for (const g of grupos) {
-      const quer = sel.has(g.id), tem = g.members.includes(npc.id);
-      if (quer !== tem) await api.integrantesDoGrupo!(cid, g.id, quer ? [...g.members, npc.id] : g.members.filter(x => x !== npc.id));
-    }
     if (novo) { const id = await api.salvarGrupoDeNpcs!(cid, null, nome, vis); await api.integrantesDoGrupo!(cid, id, [npc.id]); }
+    else if (sel) { const g = grupos.find(x => x.id === sel); if (g && !g.members.includes(npc.id)) await api.integrantesDoGrupo!(cid, g.id, [...g.members, npc.id]); }
+    else { const g = grupos.find(x => x.id === atualId); if (g) await api.integrantesDoGrupo!(cid, g.id, g.members.filter(x => x !== npc.id)); }
     onFechar();
   });
-  return <Modal titulo={`Adicionar ${npc.nome} a grupos`} largura={440} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<>
+  return <Modal titulo={`Vínculo de ${npc.nome}`} largura={440} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<>
     <button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
     <button type="button" className="btn-primary" disabled={ocupado || (!mudou && !novo)} onClick={salvar}>Salvar</button></>}>
     <div className="cd-form">
       {erro && <Aviso erro t={erro}/>}
-      {grupos.length > 0 && <ul className="grupos-integrantes grupos-marcar" aria-label="Grupos disponíveis">{grupos.map(g => <li key={g.id}><label><input type="checkbox" checked={sel.has(g.id)} disabled={ocupado} onChange={() => alternar(g.id)}/> <span title={g.name}>{g.name}</span> <IconeDeVisibilidade vis={g.visibility}/></label></li>)}</ul>}
-      {grupos.length === 0 && !criando && <p className="muted">Nenhum grupo criado ainda.</p>}
-      {!criando ? <button type="button" className="btn-secondary" onClick={() => setCriando(true)}><Plus size={14} aria-hidden="true"/> Criar novo grupo</button>
-        : <fieldset className="grupos-novo"><legend>Novo grupo</legend>
-          <CamposDoNovoGrupo nome={nome} aoNome={setNome} vis={vis} aoVis={setVis} autoFocus/>
-          <p className="muted">{npc.nome} entra automaticamente no grupo novo.</p></fieldset>}
+      <ul className="grupos-integrantes grupos-marcar" aria-label="Vínculos disponíveis">
+        <li><label><input type="radio" name="vinculo" checked={!criando && sel === ""} disabled={ocupado} onChange={() => { setCriando(false); setEscolha(""); }}/> Sem vínculo</label></li>
+        {grupos.map(g => <li key={g.id}><label><input type="radio" name="vinculo" checked={!criando && sel === g.id} disabled={ocupado} onChange={() => { setCriando(false); setEscolha(g.id); }}/> <span>{g.name}</span> {g.visibility === "mestre" && <small className="muted">privado</small>}</label></li>)}
+      </ul>
+      {!criando ? <button type="button" className="btn-secondary" onClick={() => setCriando(true)}><Plus size={14} aria-hidden="true"/> Criar novo vínculo</button>
+        : <fieldset className="grupos-novo"><legend>Novo vínculo</legend>
+          <CamposDoNovoGrupo nome={nome} aoNome={setNome} vis={vis} aoVis={setVis} rotuloNome="Nome do novo vínculo" rotuloVis="Visibilidade do novo vínculo" autoFocus/>
+          <p className="muted">{npc.nome} entra automaticamente no vínculo novo e sai do anterior.</p></fieldset>}
     </div>
   </Modal>;
 }
@@ -203,13 +205,13 @@ export function JanelaNovoGrupo({ onCriado, onFechar }: { onCriado: (id: string)
   const [nome, setNome] = useState(""), [vis, setVis] = useState<VisibilidadeDoGrupo>("mestre");
   if (!api?.salvarGrupoDeNpcs) return null;
   const criar = () => void rodar(async () => { const id = await api.salvarGrupoDeNpcs!(cid, null, nome, vis); onFechar(); onCriado(id); });
-  return <Modal titulo="Novo grupo" largura={440} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<>
+  return <Modal titulo="Novo vínculo" largura={440} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<>
     <button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
-    <button type="button" className="btn-primary" disabled={!nome.trim() || ocupado} onClick={criar}>Criar grupo</button></>}>
+    <button type="button" className="btn-primary" disabled={!nome.trim() || ocupado} onClick={criar}>Criar vínculo</button></>}>
     <div className="cd-form">
       {erro && <Aviso erro t={erro}/>}
-      <CamposDoNovoGrupo nome={nome} aoNome={setNome} vis={vis} aoVis={setVis} aoEnter={criar} rotuloNome="Nome do grupo" rotuloVis="Visibilidade" autoFocus/>
-      <p className="muted">Depois de criar, escolha os NPCs do grupo. Grupos não alteram locais nem organizações.</p>
+      <CamposDoNovoGrupo nome={nome} aoNome={setNome} vis={vis} aoVis={setVis} aoEnter={criar} rotuloNome="Nome do vínculo" rotuloVis="Visibilidade" autoFocus/>
+      <p className="muted">Depois de criar, escolha os NPCs. Cada NPC tem um só vínculo.</p>
     </div>
   </Modal>;
 }

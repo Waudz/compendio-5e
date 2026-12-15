@@ -149,3 +149,4 @@
 .conhecimento-avancado > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-2); padding: 4px 0; }
 .conhecimento-avancado[open] > summary { margin-bottom: 8px; }
 .conhecimento-mostra { margin: 6px 0 0; font-size: 13px; }
+.cd-lista-npcs{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
