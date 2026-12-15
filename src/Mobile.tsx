@@ -109,7 +109,8 @@ export function Mobile(_props: Props) {
       setHistory(anteriores);
       const id=crypto.randomUUID();entry.current=id;
       snapshots.current.set(id,{screen:spec,history:anteriores});
-      window.history[anteriores.length ? "pushState" : "replaceState"]({ compendioMobile: true, compendioMobileEntry:id, compendioMobileScope:scope }, "", window.location.href);
+      // sempre empilha: com replaceState, abrir uma tela-raiz apagava a entrada anterior e o gesto Voltar saía do aplicativo cedo demais
+      window.history.pushState({ compendioMobile: true, compendioMobileEntry:id, compendioMobileScope:scope }, "", window.location.href);
       setScreen(spec);
       if (spec.kind === "ficha" && user && active) gravarFichaAtiva(user.id, active.campaign.id, spec.ref);
     });
