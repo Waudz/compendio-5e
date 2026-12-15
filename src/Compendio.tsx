@@ -6,7 +6,7 @@ import { EditorDeCriatura, type SecaoDaCriatura } from "./compendio/EditorDeCria
 import { useAcoesDoRegistro } from "./compendio/acoesDoRegistro";
 import { AcoesDoRegistroContext } from "./ficha/acoesDoRegistro";
 import { avisarVida, tipoDeFicha } from "./npc/estado";
-import { apresentarNome, nomeDoRegistro } from './rules/nome-exibicao';
+import { apresentarNome, alcunhaDoNpc, exibicaoDoNpc, nomeDoRegistro } from './rules/nome-exibicao';
 import { AbaBestiario } from "./compendio/AbaBestiario";
 import { PertencesNpc } from "./npc/PertencesNpc";
 import { useNpcEmAbas } from "./npc/PaginaNpc";
@@ -375,7 +375,7 @@ export function NpcFichaPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Ta
  const [fichando,setFichando]=useState<'editar'|'gerenciar'|null>(null);
  const vida=useVidaDoNpc(master&&npc?.combatDefinitionId&&!npc.characterSheet?id:undefined);
  if(!knowledge.loading&&npc&&(!npc.combatDefinitionId||(master&&!emAbas)))return <RegistroCompendioPagina id={id} onOpenContent={onOpenContent}/>;
- return <PaginaFichaTecnica {...vida} alcunha={npc?apresentarNome(npc.title,npc.fields?.nickname,npc.fields?.nameDisplay).alcunha:undefined} definitionId={master?npc?.combatDefinitionId:undefined} nome={npc?nomeDoRegistro(npc):undefined} retrato={npc?<ImagemRegistro entry={npc} tamanho={144} ampliar/>:undefined} carregando={knowledge.loading}
+ return <PaginaFichaTecnica {...vida} alcunha={npc?apresentarNome(npc.title,alcunhaDoNpc(npc.fields),exibicaoDoNpc(npc.fields)).alcunha:undefined} definitionId={master?npc?.combatDefinitionId:undefined} nome={npc?nomeDoRegistro(npc):undefined} retrato={npc?<ImagemRegistro entry={npc} tamanho={144} ampliar/>:undefined} carregando={knowledge.loading}
   memoria={`${active?.campaign.id}:npc:${id}`} onOpenContent={onOpenContent} semAcoes
   onEditarFicha={master&&npc?()=>setFichando('editar'):undefined} donoDaFicha={master&&npc&&tipoDeFicha(npc)==='criatura'?npc:undefined}
   inventario={master&&npc?<PertencesNpc key={npc.id} entry={npc} onOpenContent={onOpenContent}/>:undefined}

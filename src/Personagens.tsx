@@ -1,6 +1,6 @@
 import { Carregando } from "./ui/Carregando";
 import { compararPersonagens } from "./ordemPersonagens";
-import { apresentarNome, nomeDoRegistro } from "./rules/nome-exibicao";
+import { apresentarNome, alcunhaDoNpc, exibicaoDoNpc, nomeDoRegistro } from "./rules/nome-exibicao";
 import { EstadoNoCartao } from "./npc/EstadoNoCartao";
 import { useFichasComNpcs, useVidas } from "./npc/estado";
 import { useComerciantes } from "./npc/comerciantes";
@@ -95,7 +95,7 @@ type LinhaDePersonagem = LinhaCompendio & { busca: string; situacaoDaLinha: Excl
 
 /** NPCs criados no Compêndio com ficha de criatura. Só o mestre recebe essa informação do banco. */
 const rotulosDoNpc = (e: { title: string; fields?: Record<string, string> }) => {
-  const visto = apresentarNome(e.title, e.fields?.nickname, e.fields?.nameDisplay);
+  const visto = apresentarNome(e.title, alcunhaDoNpc(e.fields), exibicaoDoNpc(e.fields));
   return { title: visto.nome, alcunha: visto.alcunha ?? undefined };
 };
 function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[], /** Jogador: só os NPCs que o servidor entrega, abertos na consulta pública. */ jogador = false): { linhas: LinhaDePersonagem[]; carregando: boolean } {
@@ -383,8 +383,8 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
       ...(grupoInv.disponivel ? [{ titulo: "Grupo", itens: [], pastas: [{ id: "inventario-do-grupo", nome: "Inventário do grupo", folha: true, icone: Backpack, aberta: false, itens: [], quantidade: (grupoInv.grupo?.items.length ?? 0) + (grupoInv.grupo?.mounts.length ?? 0),
         atual: noGrupo && !aberto, aoAlternar: () => undefined, aoEscolher: () => { abrirAqui(undefined); setCategoria("inventario-do-grupo"); } }] }] : []),
       { titulo: "Aventureiros", itens: itensDe([...latMeus, ...latOutros]), pasta: { aberta: abertas.aberta("aventureiros", true), atual: categoria === "aventureiros" && !aberto, aoAlternar: () => abertas.alternar("aventureiros", true), aoEscolher: () => { abrirAqui(undefined); setCategoria("aventureiros"); } } },
-      ...(latComerciantes.length ? [{ titulo: "Comerciantes", itens: itensDe(latComerciantes), pasta: { icone: Users, aberta: abertas.aberta("comerciantes", true), atual: categoria === "comerciantes" && !aberto, aoAlternar: () => abertas.alternar("comerciantes", true), aoEscolher: () => { abrirAqui(undefined); setCategoria("comerciantes"); } } }] : []),
       ...(latCompanheiros.length ? [{ titulo: "Companheiros", itens: itensDe(latCompanheiros), pasta: { icone: Users, aberta: abertas.aberta("companheiros", true), atual: categoria === "companheiros" && !aberto, aoAlternar: () => abertas.alternar("companheiros", true), aoEscolher: () => { abrirAqui(undefined); setCategoria("companheiros"); } } }] : []),
+      ...(latComerciantes.length ? [{ titulo: "Comerciantes", itens: itensDe(latComerciantes), pasta: { icone: Users, aberta: abertas.aberta("comerciantes", true), atual: categoria === "comerciantes" && !aberto, aoAlternar: () => abertas.alternar("comerciantes", true), aoEscolher: () => { abrirAqui(undefined); setCategoria("comerciantes"); } } }] : []),
       ...(latFixos.length ? [{ titulo: "NPCs fixados", itens: itensDe(latFixos), ordenar: { mover: fx.mover, reordenar: fx.reordenar }, pasta: { icone: Pin, aberta: abertas.aberta("fixados", true), atual: categoria === "fixados" && !aberto, aoAlternar: () => abertas.alternar("fixados", true), aoEscolher: () => { abrirAqui(undefined); setCategoria("fixados"); } } }] : []),
       ...(gp.disponivel && (gp.grupos.length > 0 || mestre) ? [{ titulo: "Vínculos", itens: [],
         novo: mestre ? { rotulo: "Novo vínculo", aoClicar: () => setNovoGrupo(true) } : undefined, acoesDoTitulo: mestre ? [

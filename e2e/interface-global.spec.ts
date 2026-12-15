@@ -7,7 +7,7 @@ async function criar(page:Page){
  await page.getByRole('button',{name:'Criar',exact:true}).click();await page.getByRole('menuitem',{name:'Criar NPC',exact:true}).click();
  const form=page.getByRole('dialog',{name:'Novo NPC',exact:true});await expect(form).toBeFocused();
  await expect(form.getByRole('textbox',{name:'Nome',exact:true})).not.toBeFocused();
- await form.getByRole('textbox',{name:'Nome',exact:true}).fill('Varyn');await form.getByRole('textbox',{name:'Alcunha',exact:true}).fill('Mercador velado');
+ await form.getByRole('textbox',{name:'Nome',exact:true}).fill('Varyn');await form.getByRole('button',{name:'Mais campos'}).click();await form.getByRole('textbox',{name:'Nome para jogadores',exact:true}).fill('Mercador velado');
  await form.getByRole('group',{name:'Observações privadas do mestre'}).getByRole('textbox').fill('SEGREDO INACESSIVEL');
  await expectNoHorizontalOverflow(page);
  return form;
@@ -26,7 +26,7 @@ test('formulário sem teclado automático, navegação única e cartões quadrad
 test('prévia global mantém nome público em lista, carta e título da aba',async({page},info)=>{
  await openDemo(page);const form=await criar(page);await form.getByRole('button',{name:'Salvar',exact:true}).click();await expect(form).toBeHidden();
  await page.getByRole('button',{name:'Gerenciar conhecimento',exact:true}).click();const janela=page.getByRole('dialog',{name:'Gerenciar conhecimento',exact:true});
- await janela.getByRole('radio',{name:'Relatado',exact:true}).check();await expect(janela.getByRole('checkbox',{name:'Alcunha',exact:true})).toBeChecked();await janela.getByRole('button',{name:'Salvar conhecimento'}).click();await expect(janela).toBeHidden();
+ await janela.getByRole('radio',{name:'Relatado',exact:true}).check();await janela.getByRole('button',{name:'Salvar conhecimento'}).click();await expect(janela).toBeHidden();
  await alternarPrevia(page);
  await campanha(page);await page.getByRole('button',{name:/^Personagens /}).click();
  await expect(page.getByRole('button',{name:/^Mercador velado/})).toBeVisible();await expect(page.getByRole('button',{name:/^Varyn/})).toHaveCount(0);

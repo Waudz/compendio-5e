@@ -51,7 +51,7 @@ import {ListaVinculos,NovoVinculoBotao,useVinculos,type ControlesVinculo} from '
 import {ImagemRegistro} from './VisaoRegistro';
 import {CartaEmbutidaContext,CabecalhoFicha} from '../ficha/CabecalhoFicha';
 import {AcoesDoRegistroContext} from '../ficha/acoesDoRegistro';
-import {apresentarNome} from '../rules/nome-exibicao';
+import {apresentarNome, alcunhaDoNpc, exibicaoDoNpc} from '../rules/nome-exibicao';
 import '../ficha/ficha.css';
 // carregadas sob demanda: as fichas técnicas também mostram esta página na aba Identidade
 const FichaDeCriaturaDoNpc=lazy(()=>import('../Compendio').then(m=>({default:m.NpcFichaPagina})));
@@ -162,7 +162,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
   return naJanela(<div className="content cd-page cd-record-page"><VoltarCompendio onOpenContent={onOpenContent}/><CriaturaConhecida entry={atual} memoria={`conhecida:${entry.id}`}
    identidade={temTexto?<div className="ficha-embutida">{conteudo}</div>:undefined}/></div>);
  }
- const visto=apresentarNome(entry.title,entry.fields?.nickname,entry.fields?.nameDisplay);
+ const visto=apresentarNome(entry.title,alcunhaDoNpc(entry.fields),exibicaoDoNpc(entry.fields));
  const cabecalhoNpc=<CabecalhoFicha nome={visto.nome} onEditarRetrato={master?()=>setEdit(true):undefined} retrato={<span className="ficha-retrato"><ImagemRegistro entry={entry} tamanho={144} ampliar/><SeloDoRetrato entry={entry}/></span>} linhas={<>{visto.alcunha&&<p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}{entry.fields?.occupation&&<p className="ficha-linha-origem">{entry.fields.occupation}</p>}</>} acoes={master?<><BotaoDeVisibilidade entry={entry} aoAbrir={()=>setGerenciando(true)}/><button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> Editar</button><MenuDeAcoes rotulo="Mais ações do NPC" acoes={menu}/></>:fixar.length?<MenuDeAcoes rotulo="Mais ações do NPC" acoes={fixar}/>:undefined}/>;
  if(npcDireto&&master&&!previa){const temFichaNpc=!!(entry.characterSheet||entry.combatDefinitionId),Ficha=entry.characterSheet?FichaDePersonagem:FichaDeCriaturaDoNpc;
   return naJanela(<><PaginaNpc entry={entry} identidade={<CartaEmbutidaContext.Provider value={null}>{conteudo}</CartaEmbutidaContext.Provider>} cabecalho={cabecalhoNpc} onOpenContent={onOpenContent} acoesRegistro={{olho:<BotaoDeVisibilidade entry={entry}/>,marcaDoRetrato:<SeloDoRetrato entry={entry}/>,editar:()=>setEdit(true),menu:[...(doc?[]:[{rotulo:'Editar identidade',icone:Pencil,acao:()=>setEdit(true)}]),...menu]}} dialogos={dialogos}

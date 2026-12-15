@@ -21,3 +21,8 @@ export function apresentarNome(nome: string, alcunha: string | null | undefined,
 /** Registro do Compêndio (NPC): a preferência fica nos campos do próprio registro. */
 export const nomeDoRegistro = (e: { title: string; category?: string; fields?: Record<string, string> }): string =>
   e.category === 'npc' ? nomeDeExibicao(e.title, e.fields?.nickname, e.fields?.nameDisplay) : e.title;
+
+/** NPC: a alcunha gravada ou, na falta dela, o "Nome para jogadores" (0082), para o mestre ver os dois. */
+export const alcunhaDoNpc = (f?: Record<string, string>): string | undefined => f?.nickname?.trim() || f?.publicName?.trim() || undefined;
+/** NPC com "Nome para jogadores" e sem alcunha mostra nome e apelido juntos, salvo escolha explícita. */
+export const exibicaoDoNpc = (f?: Record<string, string>): string | undefined => f?.nameDisplay || (f?.publicName?.trim() && !f?.nickname?.trim() ? 'both' : undefined);

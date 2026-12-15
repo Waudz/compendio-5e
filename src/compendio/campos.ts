@@ -42,7 +42,8 @@ const ICONES_LOCAL = new Map([
 export const iconeDoLocal = (tipo?: string) => ICONES_LOCAL.get(tipo ?? '') ?? MapIcon;
 const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
   npc: [
-    { id: 'nickname', label: 'Alcunha' }, { id: 'race', label: 'Raça' }, 
+    { id: 'publicName', label: 'Nome para jogadores', ajuda: 'Como os jogadores veem este NPC enquanto o nome verdadeiro não for liberado. Vazio: "Pessoa desconhecida".' },
+    { id: 'nickname', label: 'Alcunha', sePreenchido: true }, { id: 'race', label: 'Raça' }, 
     { id: 'occupation', label: 'Função' }, { id: 'birthplace', label: 'Naturalidade' }, { id: 'residence', label: 'Residência' }, { ...historia, sePreenchido: true },
     { id: 'tier', label: 'Categoria', opcoes: ['Recorrentes', 'Secundários', 'Reserva'], soMestre: true, ajuda: 'Só o mestre vê. Organiza a lista de NPCs.' },
     { id: 'summary', label: 'Resumo do mestre', long: true, soMestre: true, ajuda: 'Lembrete curto para a sessão. Nunca aparece para os jogadores.' },
@@ -71,4 +72,4 @@ const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
 };
 const nomeConhecido: Campo = { id: 'knownName', label: 'Nome conhecido', banco0026: true, ajuda: 'Como os jogadores o chamam enquanto o nome verdadeiro está oculto.' };
 const rumor: Campo = { id: 'rumor', label: 'Rumores', long: true, banco0026: true, ajuda: 'O que se comenta. É independente da descrição: nada é copiado dela.' };
-export const CAMPOS = Object.fromEntries(Object.entries(CAMPOS_DA_CATEGORIA).map(([categoria, campos]) => [categoria, categoria === 'discovery' || categoria === 'item' ? campos : [nomeConhecido, categoria === 'npc' || categoria === 'location' ? { ...rumor, label: 'Rumores' } : rumor, ...campos]])) as Record<CodexCategoria, Campo[]>;
+export const CAMPOS = Object.fromEntries(Object.entries(CAMPOS_DA_CATEGORIA).map(([categoria, campos]) => [categoria, categoria === 'discovery' || categoria === 'item' ? campos : [categoria === 'npc' ? { ...nomeConhecido, sePreenchido: true } : nomeConhecido, categoria === 'npc' || categoria === 'location' ? { ...rumor, label: 'Rumores' } : rumor, ...campos]])) as Record<CodexCategoria, Campo[]>;

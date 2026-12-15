@@ -60,7 +60,7 @@ describe('chaves de divulgação', () => {
 
 describe('campos, relações e ficha herdada', () => {
   it('campos aprovados por categoria', () => {
-    expect(CAMPOS.npc.map(c => c.id)).toEqual(['knownName', 'rumor', 'nickname', 'race', 'occupation', 'birthplace', 'residence', 'history', 'tier', 'summary']);
+    expect(CAMPOS.npc.map(c => c.id)).toEqual(['knownName', 'rumor', 'publicName', 'nickname', 'race', 'occupation', 'birthplace', 'residence', 'history', 'tier', 'summary']);
     expect(CAMPOS.organization.map(c => c.id)).toEqual(['knownName', 'rumor', 'nickname', 'type', 'headquarters', 'history']);
     expect(CAMPOS.discovery.map(c => c.id)).not.toContain('rumor');
   });
