@@ -29,6 +29,13 @@ function validarEstado(valor: unknown): EstadoCombate {
 /** A linha é identificada pela campanha. A RLS do servidor é obrigatória; o cliente não autoriza ninguém. */
 export function criarApiCombate(client: SupabaseClient) {
   const lido = new Map<string, { state: unknown; version: number }>();
+  /** A gravação confirma só a versão (o banco guarda exatamente o estado enviado; nenhum gatilho o altera): o estado grande não
+   *  volta pela rede, e a próxima releitura sabe que esta versão já está aqui. */
+  const confirmado = (campaignId: string, state: EstadoCombate, version: unknown, esperada: number): CombateRemoto => {
+    const r = validarResposta({ state, version }, esperada);
+    lido.set(campaignId, { state, version: r.versao });
+    return r;
+  };
   return {
     async carregar(campaignId: string): Promise<ResultadoCombate> {
       try {
@@ -82,19 +89,19 @@ export function criarApiCombate(client: SupabaseClient) {
         if (versaoEsperada === 0) {
           const { data, error: e } = await client.from("campaign_combats")
             .insert({ campaign_id: campaignId, state: seguro, version: 1 })
-            .select("state,version").maybeSingle();
+            .select("version").maybeSingle();
           if (e?.code === "23505") return falha("conflito", "O combate foi criado em outra sessão. Recarregue.");
           if (e) return erro(e);
           if (!data) return falha("permissao", "O servidor não confirmou a gravação.");
-          return { ok: true, data: validarResposta(data, 1) };
+          return { ok: true, data: confirmado(campaignId, seguro, data.version, 1) };
         }
         const { data, error: e } = await client.from("campaign_combats")
           .update({ state: seguro, version: versaoEsperada + 1 })
           .eq("campaign_id", campaignId).eq("version", versaoEsperada)
-          .select("state,version").maybeSingle();
+          .select("version").maybeSingle();
         if (e) return erro(e);
         if (!data) return falha("conflito", "O combate mudou em outra sessão ou você perdeu o acesso. Recarregue antes de salvar.");
-        return { ok: true, data: validarResposta(data, versaoEsperada + 1) };
+        return { ok: true, data: confirmado(campaignId, seguro, data.version, versaoEsperada + 1) };
       } catch {
         return falha("indisponivel", "Não foi possível confirmar a gravação no servidor.");
       }

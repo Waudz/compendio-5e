@@ -13,6 +13,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import {apiDePrevia} from "./apiDePrevia";
@@ -259,6 +260,8 @@ export interface CodexApi {
   feed(cid: string): Promise<NotificationFeed>;
   seenAll(cid:string,through:number,signal:AbortSignal):Promise<void>;
   list(cid: string): Promise<Conhecimento[]>;
+  /** Carimbo barato do que `list` devolveria (0071): igual ao anterior = nada mudou, a lista grande não precisa vir de novo. null = banco sem a 0071. */
+  listStamp?(cid: string): Promise<string | null>;
   save(cid: string, id: string | null, version: number, data: EdicaoConhecimento): Promise<string>;
   reveal(cid: string, id: string, version: number, data: Divulgacao): Promise<void>;
   preview(cid: string, id: string): Promise<Previa>;
@@ -399,6 +402,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     if ((r.data as { items?: { id: string; proprio?: unknown }[] } | null)?.items?.some(i => ids.includes(i.id) && i.proprio)) throw Error(SEM_ITEM_PROPRIO);
   };
   // aviso entre aparelhos, sem dados: quem recebe só relê o que o próprio servidor lhe permite
+  let semCarimbo = false;   // banco sem a 0071: não pergunta de novo a cada minuto
   const canais = new Map<string, ReturnType<SupabaseClient["channel"]>>(), tema = (cid: string) => `conhecimento:${cid}`;
   const avisar = (cid: string) => { try { void (canais.get(cid) ?? client.channel(tema(cid))).send({ type: "broadcast", event: "mudou", payload: {} }); } catch { /* sem tempo real: vale a releitura periódica */ } };
   /** Grava uma imagem da campanha e avisa os outros aparelhos para baixarem de novo (eles guardam as imagens). */
@@ -673,6 +677,12 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     feed: async (cid) => conferir(await client.rpc("codex_notification_feed", { p_campaign: cid })) as NotificationFeed,
     list: async (cid) =>
       conferir(await client.rpc("codex_list", { p_campaign: cid })) as Conhecimento[],
+    listStamp: async (cid) => {
+      if (semCarimbo) return null;
+      const r = await client.rpc("codex_list_stamp", { p_campaign: cid });
+      if (r.error) { if ((r.error as { code?: string }).code === "PGRST202") semCarimbo = true; return null; }
+      return typeof r.data === "string" ? r.data : null;
+    },
     assinarMudancas: (cid, aoMudar) => {
       try {
         const canal = client.channel(tema(cid)).on("broadcast", { event: "mudou" }, (m: { payload?: { imagens?: boolean } }) => { if (m?.payload?.imagens) limparImagens(); limparLeituras(); aoMudar(); }).subscribe();
@@ -757,60 +767,105 @@ export const EVENTO_CODEX = "compendio:conhecimento";
 export function avisarConhecimento() {
   window.dispatchEvent(new Event(EVENTO_CODEX));
 }
+/** Leitura do Compêndio compartilhada por TODAS as telas abertas (dezenas de componentes usam `useConhecimento`): um só relógio,
+ *  um só conjunto de eventos e uma só requisição por vez. Com a 0071, cada verificação pergunta só o carimbo (dezenas de bytes) e a
+ *  lista inteira (dezenas de KB por pessoa) só vem quando algo mudou; sem a 0071, vale a releitura de antes. */
+type EstadoConhecimento = { items: Conhecimento[]; error?: string; pronto: boolean; geracao: number };
+const RELEITURA_MINIMA = 600_000;   // mesmo sem mudança no carimbo, a lista completa é relida a cada 10 min (rede de segurança)
+class LojaDoConhecimento {
+  estado: EstadoConhecimento = { items: VAZIO, pronto: false, geracao: 0 };
+  /** Uma releitura pedida por gravação está pendente: quem abrir agora espera por ela (ex.: a janela do registro recém-criado). */
+  forcando = false;
+  private ouvintes = new Set<() => void>();
+  private carimbo: string | null = null;
+  private lidaEm = 0;
+  private emVoo: Promise<void> | null = null;
+  private pedirDeNovo = false;
+  private desligar: (() => void) | null = null;
+  constructor(private api: CodexApi, private cid: string) {}
+  assinar = (ouvinte: () => void) => {
+    this.ouvintes.add(ouvinte);
+    if (this.ouvintes.size === 1) this.ligar();
+    return () => { this.ouvintes.delete(ouvinte); if (!this.ouvintes.size) { this.desligar?.(); this.desligar = null; } };
+  };
+  ler = () => this.estado;
+  private ligar() {
+    const verificar = () => { if (document.visibilityState !== "hidden") void this.atualizar(false); };
+    const forcar = () => { if (document.visibilityState !== "hidden") void this.atualizar(true); };
+    window.addEventListener(EVENTO_CODEX, forcar);
+    window.addEventListener("focus", verificar);
+    document.addEventListener("visibilitychange", verificar);
+    window.addEventListener("online", verificar);
+    window.addEventListener("pageshow", verificar);
+    const timer = window.setInterval(verificar, 60000);   // o tempo real avisa; isto é só a reserva
+    this.desligar = () => {
+      window.clearInterval(timer);
+      window.removeEventListener(EVENTO_CODEX, forcar);
+      window.removeEventListener("focus", verificar);
+      document.removeEventListener("visibilitychange", verificar);
+      window.removeEventListener("online", verificar);
+      window.removeEventListener("pageshow", verificar);
+    };
+    void this.atualizar(!this.estado.pronto);
+  }
+  /** `forcar` = uma gravação daqui ou o aviso de outro aparelho: relê sem perguntar o carimbo. */
+  atualizar(forcar: boolean): Promise<void> {
+    if (forcar) this.forcando = true;
+    if (this.emVoo) { if (forcar) this.pedirDeNovo = true; return this.emVoo; }
+    this.emVoo = (async () => {
+      try {
+        let carimbo: string | null = null;
+        if (!forcar && this.api.listStamp) {
+          carimbo = await this.api.listStamp(this.cid).catch(() => null);
+          if (carimbo !== null && carimbo === this.carimbo && this.estado.pronto && !this.estado.error && Date.now() - this.lidaEm < RELEITURA_MINIMA) return;
+        }
+        const eraForcada = forcar;
+        try {
+          const items = await this.api.list(this.cid);
+          lembrarCategorias(items);
+          this.carimbo = carimbo; this.lidaEm = Date.now();
+          if (eraForcada && !this.pedirDeNovo) this.forcando = false;
+          this.publicar({ items, pronto: true, geracao: this.estado.geracao + 1 });
+        } catch {
+          // uma falha de rede na releitura mantém o que já estava na tela
+          this.carimbo = null;
+          if (eraForcada && !this.pedirDeNovo) this.forcando = false;
+          this.publicar(this.estado.pronto ? { ...this.estado, geracao: this.estado.geracao + 1 } : { items: VAZIO, pronto: true, error: ERRO_CODEX, geracao: this.estado.geracao + 1 });
+        }
+      } finally {
+        this.emVoo = null;
+        if (this.pedirDeNovo) { this.pedirDeNovo = false; void this.atualizar(true); }
+      }
+    })();
+    return this.emVoo;
+  }
+  private publicar(e: EstadoConhecimento) { this.estado = e; for (const o of this.ouvintes) o(); }
+}
+const lojas = new WeakMap<CodexApi, Map<string, LojaDoConhecimento>>();
+function lojaDoConhecimento(api: CodexApi, chave: string, cid: string): LojaDoConhecimento {
+  let porApi = lojas.get(api);
+  if (!porApi) { porApi = new Map(); lojas.set(api, porApi); }
+  let loja = porApi.get(chave);
+  if (!loja) { loja = new LojaDoConhecimento(api, cid); porApi.set(chave, loja); }
+  return loja;
+}
+const semLoja = () => () => {};
+const estadoVazio: EstadoConhecimento = { items: VAZIO, pronto: false, geracao: 0 };
 export function useConhecimento() {
   const api = useCodexApi(),
     { active } = useCampaigns(),
     { user } = useAuth();
   const scope = `${user?.id}:${active?.campaign.id}:${active?.role}`;
-  const [versao, setVersao] = useState(0);
-  const [state, setState] = useState<{
-    scope: string;
-    items: Conhecimento[];
-    error?: string;
-  }>();
-  useEffect(() => {
-    const f = () => {
-      if (document.visibilityState !== "hidden") setVersao((v) => v + 1);
-    };
-    window.addEventListener(EVENTO_CODEX, f);
-    window.addEventListener("focus", f);
-    document.addEventListener("visibilitychange", f);
-    window.addEventListener("online", f);
-    window.addEventListener("pageshow", f);
-    const timer = window.setInterval(f, 60000);   // o tempo real avisa; isto é só a reserva
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener(EVENTO_CODEX, f);
-      window.removeEventListener("focus", f);
-      document.removeEventListener("visibilitychange", f);
-      window.removeEventListener("online", f);
-      window.removeEventListener("pageshow", f);
-    };
-  }, []);
-  useEffect(() => {
-    let alive = true;
-    if (!api || !active) return;
-    api.list(active.campaign.id).then(
-      (items) => {
-        // sem mudança, a tela não é redesenhada
-        lembrarCategorias(items);
-        if (alive) setState({ scope, items });
-      },
-      () => {
-        // uma falha de rede na releitura mantém o que já estava na tela
-        if (alive) setState((anterior) => (anterior?.scope === scope ? anterior : { scope, items: [], error: ERRO_CODEX }));
-      },
-    );
-    return () => {
-      alive = false;
-    };
-  }, [api, scope, versao]);
-  const current = state?.scope === scope ? state : undefined;
+  const loja = api && active ? lojaDoConhecimento(api, scope, active.campaign.id) : null;
+  const atual = useSyncExternalStore(loja?.assinar ?? semLoja, loja?.ler ?? (() => estadoVazio));
+  // aberto durante uma releitura pedida por gravação: como antes, espera a lista nova (não decide com a lista anterior)
+  const [montagem] = useState(() => ({ loja, geracao: loja?.forcando ? loja.estado.geracao : -1 }));
+  const esperando = montagem.loja === loja && montagem.geracao >= 0 && atual.geracao <= montagem.geracao;
   return {
     api,
-    items: current?.items ?? VAZIO,
-    loading: !!api && !current,
-    error: current?.error ?? (!api ? ERRO_CODEX : undefined),
+    items: atual.items,
+    loading: !!api && (!atual.pronto || esperando),
+    error: atual.error ?? (!api ? ERRO_CODEX : undefined),
     refresh: avisarConhecimento,
   };
 }

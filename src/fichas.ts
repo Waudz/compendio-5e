@@ -192,7 +192,20 @@ export function createFichasApi(client: SupabaseClient): FichasApi {
       const v = await client.from("character_sheets").select("character_id, revision, vitals_version").in("character_id", ids);
       if (v.error) return { data: null, error: v.error };
       const versoes = v.data as unknown as Pick<VitalRow, "character_id" | "revision" | "vitals_version">[];
-      const mudaram = versoes.filter(x => { const g = vistas.get(x.character_id); return !g || g.revision !== x.revision || g.vitals_version !== x.vitals_version; }).map(x => x.character_id);
+      const mudaram = versoes.filter(x => { const g = vistas.get(x.character_id); return !g || g.revision !== x.revision; }).map(x => x.character_id);
+      // mesma revisão e outra versão vital = só PV, temporários, condições/morte ou PV máximo mudaram (0014/0031): vêm só esses campos
+      const soVitais: string[] = versoes.filter(x => { const g = vistas.get(x.character_id); return g && g.revision === x.revision && g.vitals_version !== x.vitals_version; }).map(x => x.character_id);
+      if (soVitais.length) {
+        const r = await client.from("character_sheets").select("character_id, revision, vitals_version, pv:draft->currentHp, temp:draft->temporaryHp, max:draft->pvMaximo, play:draft->play").in("character_id", soVitais);
+        if (r.error) return { data: null, error: r.error };
+        for (const x of r.data as unknown as { character_id: string; revision: number; vitals_version: number; pv: unknown; temp: unknown; max: unknown; play: unknown }[]) {
+          const g = vistas.get(x.character_id);
+          if (!g || g.revision !== x.revision) { mudaram.push(x.character_id); continue; }   // a ficha mudou de novo no meio: vem inteira
+          const draft: Record<string, unknown> = { ...(g.draft as unknown as Record<string, unknown>) };
+          for (const [chave, valor] of [["currentHp", x.pv], ["temporaryHp", x.temp], ["pvMaximo", x.max], ["play", x.play]] as const) if (valor === null || valor === undefined) delete draft[chave]; else draft[chave] = valor;
+          vistas.set(x.character_id, { ...g, vitals_version: x.vitals_version, draft: draft as unknown as CharacterDraft });
+        }
+      }
       if (mudaram.length) {
         const r = await client.from("character_sheets").select("character_id, revision, vitals_version, draft").in("character_id", mudaram);
         if (r.error) return { data: null, error: r.error };

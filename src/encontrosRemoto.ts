@@ -16,6 +16,13 @@ function validar(linha: { state: unknown; version: unknown }, esperada?: number)
 
 export function criarApiEncontros(client: SupabaseClient): ApiLinha<Encontro[]> {
   const lido = new Map<string, { state: unknown; version: number }>();
+  /** A gravação confirma só a versão (o banco guarda exatamente o estado enviado; os gatilhos só validam): os ~56 KB dos encontros
+   *  não voltam pela rede a cada salvamento automático, e a próxima releitura sabe que esta versão já está aqui. */
+  const confirmado = (campaignId: string, state: unknown, version: unknown, esperada: number) => {
+    const r = validar({ state, version }, esperada);
+    lido.set(campaignId, { state, version: r.versao });
+    return r;
+  };
   return {
     async carregar(campaignId) {
       try {
@@ -40,16 +47,16 @@ export function criarApiEncontros(client: SupabaseClient): ApiLinha<Encontro[]> 
       const state = { encontros: seguro };
       try {
         if (versaoEsperada === 0) {
-          const { data, error: e } = await client.from("campaign_encounters").insert({ campaign_id: campaignId, state, version: 1 }).select("state,version").maybeSingle();
+          const { data, error: e } = await client.from("campaign_encounters").insert({ campaign_id: campaignId, state, version: 1 }).select("version").maybeSingle();
           if (e?.code === "23505") return falha("conflito", "Os encontros foram criados em outra sessão. Recarregue.");
           if (e) return erro(e);
           if (!data) return falha("permissao", "O servidor não confirmou a gravação.");
-          return { ok: true, data: validar(data, 1) };
+          return { ok: true, data: confirmado(campaignId, state, data.version, 1) };
         }
-        const { data, error: e } = await client.from("campaign_encounters").update({ state, version: versaoEsperada + 1 }).eq("campaign_id", campaignId).eq("version", versaoEsperada).select("state,version").maybeSingle();
+        const { data, error: e } = await client.from("campaign_encounters").update({ state, version: versaoEsperada + 1 }).eq("campaign_id", campaignId).eq("version", versaoEsperada).select("version").maybeSingle();
         if (e) return erro(e);
         if (!data) return falha("conflito", "Os encontros mudaram em outra sessão ou você perdeu o acesso. Recarregue antes de salvar.");
-        return { ok: true, data: validar(data, versaoEsperada + 1) };
+        return { ok: true, data: confirmado(campaignId, state, data.version, versaoEsperada + 1) };
       } catch { return falha("indisponivel", "Não foi possível confirmar a gravação no servidor."); }
     },
   };
