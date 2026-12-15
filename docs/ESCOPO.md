@@ -89,6 +89,7 @@ Mestrar uma sessão completa de D&D 5e (regras de 2014) no Compêndio. Priorizar
 - PWA instalável, sem cache de dados de campanha; atualização avisada e protegida por alterações não salvas.
 - Notificações internas (sem push do sistema).
 - Tráfego do Supabase (plano gratuito): leituras compartilhadas e com cache (`src/leituras.ts`); imagens não devem viajar em base64 dentro de JSON.
+- Imagens da campanha (padrões, galerias, recipientes, serviços) são arquivos no bucket público `campaign-images`, com nome = sha256 do conteúdo e cache de 1 ano; o banco guarda só o endereço (migração 0068, decisão do William em 15/12: pasta pública com nome secreto). O app do mestre move sozinho as imagens antigas, com cópia do texto para a reversão.
 
 ## 10. Conteúdo editorial
 
@@ -106,5 +107,6 @@ Mestrar uma sessão completa de D&D 5e (regras de 2014) no Compêndio. Priorizar
 - **Próxima sessão da campanha:** por volta de 25/12/2026 ou 01/01/2027.
 - **Prioridade:** estabilizar, consertando os testes que falham (unitários em `src/compendio*`, `conhecimento`, `persistenciaServidor`, `fichaJogo`, `retrato`, `simulacaoDeSessao`; E2E em `combate-nuvem`, `criatura-instancia`, `encontro-ninho`) e os rollbacks que faltam (0053, 0054, 0055).
 - **Pendências do comércio:** aviso persistente de saída de moedas, saldo no carrinho antes de confirmar, variação por linha, acompanhantes como pagadores, refeições para levar, histórico consolidado.
-- **Depois:** imagens servidas pelo Storage em vez de base64; inventário do grupo; distribuição direta pelo catálogo; montarias; textos editoriais que faltam.
+- **Imagens no Storage:** migração 0068 proposta (PR #189); falta aplicar e medir o tráfego. Depois: imagens dos itens próprios e capa/retratos.
+- **Depois:** inventário do grupo; distribuição direta pelo catálogo; montarias; textos editoriais que faltam.
 - **Falta validar com contas reais** (mestre e jogador em aparelhos diferentes): distribuição chegando aos inventários, sincronização entre aparelhos, PWA instalada em Android e iPhone, nome, e-mail e senha pelo Perfil.

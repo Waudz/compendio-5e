@@ -1,5 +1,6 @@
 /** Contrato da projeção autorizada. Nunca carrega notes/meta privados para filtrar no cliente. */
 import { limparImagens, limparLeituras } from "../leituras";
+import { moverImagensAntigas, paraArquivo, servicosParaArquivo } from "../imagem/imagensNoStorage";
 import type { InventarioDeNpc, ItemDeNpc } from "../npc/InventarioNpc";
 import { nivelAntigo } from './niveis';
 import { lembrarCategorias } from './secaoDaConsulta';
@@ -162,6 +163,8 @@ export interface CodexApi {
   marcarObjeto?(cid: string, entryId: string, holderId: string, instanceId: string): Promise<void>;
   objetos?(cid: string): Promise<ObjetoDeDescoberta[]>;
   imagensPadrao?(cid: string): Promise<Record<string, string>>;
+  /** Só o mestre: leva para o Storage as imagens que ainda estão em texto no banco (0068). Devolve quantas mudaram. */
+  moverImagensAntigas?(cid: string): Promise<number>;
   definirImagemPadrao?(cid: string, tipo: string | null, imagem: string | null): Promise<void>;
   bancoDeGalerias?(): Promise<boolean>;
   galeria?(cid: string): Promise<ImagemDaGaleria[]>;
@@ -469,13 +472,13 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     servicosComerciais: {
       avancado:async()=>{const r=await client.rpc('codex_commercial_v2_capability');return !r.error&&r.data===true;},
       preparar:async(cid,id)=>{const r=await client.rpc('codex_comercio_preparar',{p_campaign:cid,p_comercio:id});conferirComercio(r);return r.data as string;},
-      importar:async(cid,d,m)=>conferirComercio(await client.rpc('codex_commercial_import',{p_campaign:cid,p_storage:d.id,p_version:d.version,p_items:m.items,p_prices:m.prices,p_services:m.services,p_unlimited:m.unlimited})),
+      importar:async(cid,d,m)=>conferirComercio(await client.rpc('codex_commercial_import',{p_campaign:cid,p_storage:d.id,p_version:d.version,p_items:m.items,p_prices:m.prices,p_services:await servicosParaArquivo(client,cid,m.services),p_unlimited:m.unlimited})),
       excluir:async(cid,d)=>conferirComercio(await client.rpc('codex_storage_delete',{p_campaign:cid,p_storage:d.id,p_version:d.version})),
       ilimitado:async(cid,id,oferta,valor)=>conferirComercio(await client.rpc('codex_comercio_unlimited',{p_campaign:cid,p_comercio:id,p_oferta:oferta,p_unlimited:valor})),
       excluirComercio:async(cid,c)=>conferirComercio(await client.rpc('codex_comercio_delete',{p_campaign:cid,p_comercio:c.id,p_version:c.version})),
       disponivel: async()=>{const r=await client.rpc('codex_services_capability');return !r.error&&r.data===true;},
-      criar: async(cid,d)=>{const r=await client.rpc('codex_commercial_create',{p_campaign:cid,p_note:d.noteId,p_name:d.name,p_location:d.locationId,p_items:d.items,p_prices:d.prices,p_services:d.services,p_unlimited:d.unlimited,p_image:d.image});conferirComercio(r);return r.data as string;},
-      salvar: async(cid,d,services,unlimited)=>conferirComercio(await client.rpc('codex_commercial_content',{p_campaign:cid,p_storage:d.id,p_version:d.version,p_services:services,p_unlimited:unlimited})),
+      criar: async(cid,d)=>{const r=await client.rpc('codex_commercial_create',{p_campaign:cid,p_note:d.noteId,p_name:d.name,p_location:d.locationId,p_items:d.items,p_prices:d.prices,p_services:await servicosParaArquivo(client,cid,d.services),p_unlimited:d.unlimited,p_image:await paraArquivo(client,cid,d.image)});conferirComercio(r);return r.data as string;},
+      salvar: async(cid,d,services,unlimited)=>conferirComercio(await client.rpc('codex_commercial_content',{p_campaign:cid,p_storage:d.id,p_version:d.version,p_services:await servicosParaArquivo(client,cid,services),p_unlimited:unlimited})),
       cobrar: async(cid,d,servico,preco,linhas,op)=>conferirComercio(await client.rpc('codex_service_charge',{p_campaign:cid,p_storage:d.id,p_version:d.version,p_service:servico,p_price:preco,p_lines:linhas,p_operation:op})),
     },
     bancoDeComercio: async () => { const r = await client.rpc("codex_trade_capability"); return !r.error && r.data === true; },
@@ -536,7 +539,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       conferirComercio(r);
       return r.data as { items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number };
     },
-    imagemDoDeposito: async (cid, id, imagem) => conferirComercio(await client.rpc("codex_storage_image", { p_campaign: cid, p_storage: id, p_image: imagem })),
+    imagemDoDeposito: async (cid, id, imagem) => conferirComercio(await client.rpc("codex_storage_image", { p_campaign: cid, p_storage: id, p_image: await paraArquivo(client, cid, imagem) })),
     salvarDeposito: async (cid, id, noteId, d) => {
       const r = await client.rpc("codex_storage_save", { p_campaign: cid, p_storage: id, p_note: noteId, p_name: d.nome, p_kind: d.tipo, p_location: d.local });
       conferirComercio(r);
@@ -624,17 +627,18 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       semErro(r);
     },
     imagensPadrao: async (cid) => conferir(await client.rpc("codex_discovery_images", { p_campaign: cid })) as Record<string, string>,
+    moverImagensAntigas: async (cid) => { const n = await moverImagensAntigas(client, cid); if (n) await comImagem(cid, async () => { limparImagens(); limparLeituras(); }); return n; },
     bancoDeGalerias: async () => { const r = await client.rpc("codex_gallery_capability"); return !r.error && r.data === true; },
     galeria: async (cid) => conferir(await client.rpc("codex_gallery_list", { p_campaign: cid })) as unknown as ImagemDaGaleria[],
-    adicionarAGaleria: async (cid, tipo, nome, imagem, padrao) => comImagem(cid, async () => semErro(await client.rpc("codex_gallery_add", { p_campaign: cid, p_tipo: tipo, p_name: nome, p_image: imagem, p_default: padrao }))),
+    adicionarAGaleria: async (cid, tipo, nome, imagem, padrao) => comImagem(cid, async () => semErro(await client.rpc("codex_gallery_add", { p_campaign: cid, p_tipo: tipo, p_name: nome, p_image: await paraArquivo(client, cid, imagem), p_default: padrao }))),
     renomearNaGaleria: async (cid, id, nome) => comImagem(cid, async () => semErro(await client.rpc("codex_gallery_rename", { p_campaign: cid, p_id: id, p_name: nome }))),
     padraoDaGaleria: async (cid, tipo, id) => comImagem(cid, async () => semErro(await client.rpc("codex_gallery_default", { p_campaign: cid, p_tipo: tipo, p_id: id }))),
     removerDaGaleria: async (cid, id) => comImagem(cid, async () => semErro(await client.rpc("codex_gallery_remove", { p_campaign: cid, p_id: id }))),
     bancoDeGaleriasDeItens: async () => { const r = await client.rpc("codex_item_gallery_capability"); return !r.error && r.data === true; },
-    adicionarImagemDeItem: async (cid, itemId, nome, imagem, padrao) => comImagem(cid, async () => conferir(await client.rpc("codex_item_gallery_add", { p_campaign: cid, p_item: itemId, p_name: nome, p_image: imagem, p_default: padrao })) as string),
+    adicionarImagemDeItem: async (cid, itemId, nome, imagem, padrao) => comImagem(cid, async () => conferir(await client.rpc("codex_item_gallery_add", { p_campaign: cid, p_item: itemId, p_name: nome, p_image: await paraArquivo(client, cid, imagem), p_default: padrao })) as string),
     padraoDeItem: async (cid, itemId, id) => comImagem(cid, async () => semErro(await client.rpc("codex_item_gallery_default", { p_campaign: cid, p_item: itemId, p_id: id }))),
     imagensDeItens: async (cid, itens, ids) => conferir(await client.rpc("codex_item_images", { p_campaign: cid, p_items: itens, p_ids: ids })) as unknown as ImagemDeItem[],
-    definirImagemPadrao: async (cid, tipo, imagem) => comImagem(cid, async () => semErro(await client.rpc("codex_discovery_image_set", { p_campaign: cid, p_tipo: tipo, p_image: imagem }))),
+    definirImagemPadrao: async (cid, tipo, imagem) => comImagem(cid, async () => semErro(await client.rpc("codex_discovery_image_set", { p_campaign: cid, p_tipo: tipo, p_image: await paraArquivo(client, cid, imagem) }))),
     distribuirLoot: async (cid, p) => {
       const r = await client.rpc("codex_loot_deliver", { p_campaign: cid, p_encounter: p.encontroId, p_line: p.linhaId, p_target: p.destino, p_quantity: p.quantidade, p_mask: p.mask, p_operation: p.operacao, p_encounter_version: p.versao });
       const recusa = RECUSAS_LOOT.find(([c]) => ((r.error as { message?: string } | null)?.message ?? "").includes(c))?.[1];
