@@ -19,6 +19,7 @@ import type { TabSpec } from "../workspace";
 import { useAcoesDoRegistro } from "./acoesDoRegistro";
 import { BotaoDeVisibilidade } from "./BotaoDeVisibilidade";
 import { EVENTO_CODEX, useCodexApi, type CodexLink } from "./conhecimento";
+import { useGruposDeNpcs } from "./gruposDeNpcs";
 import { registroSpec } from "./navegacao";
 import { useLinhasCampanha, type LinhaCompendio } from "./consulta";
 import { ListaCampanha } from "./ListaCampanha";
@@ -100,7 +101,14 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
   const nav = useAbrirEmAba();
   // a aba leva o nome do local aberto, ou "Locais" na lista completa
   useEffect(() => { if (!origem || previa) return; definirTituloDaAba(origem, atual?.title ?? "Locais"); return () => definirTituloDaAba(origem, null); }, [origem, previa, atual?.title]);
-  const selecionar = (id: string, via: "arvore" | "fixados" = "arvore") => mudar({ sel: id, via, todos: false, aba: "sobre", abertos: [...abertos] });
+  // escolher um local (ou "Todos os locais") é navegar: entra no histórico da aba, e o Voltar volta ao local/lista de antes, dentro dos Locais
+  const chaveDe = (alvo: string) => `${cid}:${active?.role}:${previa}${alvo ? `:${alvo}` : ""}`;
+  const irPara = (id: string, p: Partial<Estado>) => {
+    const n = { ...e, sel: id, aba: "sobre" as Aba, abertos: [...abertos], ...p };
+    if (previa || id === e.sel) { mudar(n); return; }
+    memoria.set(chaveDe(id), n); onOpenContent(id ? registroSpec(id) : { kind: "categoria", ref: "locais", title: "Locais" });
+  };
+  const selecionar = (id: string, via: "arvore" | "fixados" = "arvore") => irPara(id, { via, todos: false });
   const alternar = (id: string) => {
     if (!abertos.has(id)) { mudar({ abertos: [...abertos, id] }); return; }
     // recolher um ancestral da seleção leva a seleção até ele, senão o nível reabriria sozinho
@@ -130,7 +138,7 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
   };
   const alvo = normalizar(busca.trim()), fixos = fx.ordenar(locais), fixadosAbertos = secoes.aberta("fixados", true);
   const lateral = <>
-    <button type="button" className={`arvore-todos${atual ? "" : " selecionada"}`} aria-current={atual ? undefined : "true"} onClick={() => mudar({ sel: "", todos: true, aba: "sobre" })}><List size={14} aria-hidden="true"/> Todos os locais</button>
+    <button type="button" className={`arvore-todos${atual ? "" : " selecionada"}`} aria-current={atual ? undefined : "true"} onClick={() => irPara("", { todos: true })}><List size={14} aria-hidden="true"/> Todos os locais</button>
     {fixos.length > 0 && <section aria-label="Locais fixados" className="locais-fixados lat-secao">
       <ul className="lista-pastas"><li className="pasta"><div className="pasta-linha"><button type="button" className="pasta-seta" aria-label={`${fixadosAbertos ? "Recolher" : "Expandir"} Fixados`} aria-expanded={fixadosAbertos} onClick={() => secoes.alternar("fixados", true)}><ChevronRight size={14} aria-hidden="true" className={fixadosAbertos ? "aberta" : undefined}/></button>
         <button type="button" className="pasta-nome" onClick={() => secoes.alternar("fixados", true)}><Pin size={14} aria-hidden="true"/><span>Fixados</span><small className="pasta-qtd" aria-label={`${fixos.length} fixados`}>{fixos.length}</small></button></div></li></ul>
@@ -156,7 +164,7 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
 /** A abertura por vínculo/aba usa a mesma ficha do explorador, inclusive no celular. */
 export function LocalRegistroPagina({local,linhas,onOpenContent,mestre}:{local:LinhaCompendio;linhas:LinhaCompendio[];onOpenContent:(s:TabSpec)=>void;mestre:boolean}){
  const [aba,onAba]=useState<Aba>('sobre'),[visao,onVisao]=useState<'lista'|'grade'>('lista');
- return <ConteudoDoLocal local={local} caminho={[local]} filhos={[]} linhas={linhas} visao={visao} onVisao={onVisao} onSelecionar={id=>onOpenContent(id?registroSpec(id):{kind:'secao',ref:'locais'})} aba={aba} onAba={onAba} onOpenContent={onOpenContent} mestre={mestre}/>;
+ return <ConteudoDoLocal local={local} caminho={[local]} filhos={[]} linhas={linhas} visao={visao} onVisao={onVisao} onSelecionar={id=>onOpenContent(id?registroSpec(id):{kind:'categoria',ref:'locais',title:'Locais'})} aba={aba} onAba={onAba} onOpenContent={onOpenContent} mestre={mestre}/>;
 }
 function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenContent, mestre, aba, onAba }: {
   local: LinhaCompendio; caminho: LinhaCompendio[]; filhos: LinhaCompendio[]; linhas: LinhaCompendio[]; visao: "lista" | "grade";
@@ -188,6 +196,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
     </nav>
     {/* a mesma identidade das fichas de personagem, NPC, criatura e recipiente */}
     {/* foto panorâmica em banner largo (21:9, altura limitada); sem imagem não há banner, só o título */}
+    <div className={hero ? "local-topo" : undefined}>
     <div className={hero ? "local-hero" : undefined}>
     {hero && local.entry && <BannerDoLocal entry={local.entry}/>}
     <div className="ficha ficha-jogo local-ficha"><section className="ficha-cabecalho" aria-label="Resumo do local">
@@ -197,7 +206,9 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
           <MenuDeAcoes rotulo="Mais ações do local" acoes={[...(mestre ? [{ rotulo: "Criar local dentro deste", icone: Plus, acao: () => setCriandoFilho(true) }, { rotulo: "Vincular local existente", icone: MapPin, acao: () => setVinculando(true) }] : []), ...acoesDeFixar(local.entry)]}/></>}/>
     </section></div>
     </div>
-    {temInventario && <nav className="ficha-subnav" aria-label={`Páginas de ${local.title}`}>
+    {hero && <ResumoDoLocal local={local} pai={caminho.length > 1 ? caminho[caminho.length - 2] : undefined} links={links} fixado={acoesDeFixar(local.entry).some(a => /^Desafixar/i.test(a.rotulo))}/>}
+    </div>
+    {temInventario && <nav className="ficha-subnav abas-padrao" aria-label={`Páginas de ${local.title}`}>
       {([["sobre", "Sobre"], ["inventario", "Inventário"]] as const).map(([id, rotulo]) => <button key={id} type="button" aria-current={abaAtual === id ? "true" : undefined} className={abaAtual === id ? "active" : ""} onClick={() => onAba(id)}>{rotulo}</button>)}
     </nav>}
     {abaAtual === "sobre" && <CartaEmbutidaContext.Provider value={null}><div className="ficha-embutida"><RegistroCompendioPagina key={local.id} id={local.id} onOpenContent={onOpenContent}/></div></CartaEmbutidaContext.Provider>}
@@ -213,11 +224,23 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
   </div>;
 }
 
-/** Foto do local no topo: proporção da capa, nunca maior que 960 px nem que o tamanho real da imagem (sem ampliar e borrar). */
+/** Foto do local no topo: proporção da capa, nunca maior que 1200 px nem que o tamanho real da imagem (sem ampliar e borrar). */
 function BannerDoLocal({ entry }: { entry: import("./conhecimento").Conhecimento }) {
   const [real, setReal] = useState<number>();
-  return <div className="local-banner" style={real ? { maxWidth: real } : undefined}
-    onLoadCapture={e => { const w = (e.target as HTMLImageElement).naturalWidth; if (w) setReal(Math.max(w, 320)); }}>
+  return <div className="local-banner" style={{ width: real ?? 960 }}
+    onLoadCapture={e => { const w = (e.target as HTMLImageElement).naturalWidth; if (w) setReal(Math.min(Math.max(w, 320), 1200)); }}>
     <ImagemRegistro entry={entry} tamanho={960} ampliar/>
   </div>;
+}
+
+/** Em tela larga, o espaço que sobra ao lado da foto vira um resumo do local (só no PC, nunca no painel lateral nem no celular). */
+function ResumoDoLocal({ local, pai, links, fixado }: { local: LinhaCompendio; pai?: LinhaCompendio; links?: CodexLink[]; fixado: boolean }) {
+  const { grupos } = useGruposDeNpcs();
+  const pessoas = new Set([...grupos.filter(g => g.record === local.id).flatMap(g => g.members), ...(links ?? []).filter(l => l.category === "npc" || l.category === "character").map(l => l.targetId)]).size;
+  const locais = new Set((links ?? []).filter(l => l.kind === "located" && !l.outgoing && l.category === "location").map(l => l.targetId)).size;
+  const itens: [string, string][] = [["Dentro de", pai?.title ?? ""], ["Personagens", pessoas ? String(pessoas) : ""], ["Locais", locais ? String(locais) : ""], ["Fixado", fixado ? "Sim" : ""]];
+  const visiveis = itens.filter(([, v]) => v);
+  if (!visiveis.length) return null;
+  return <aside className="local-resumo" aria-label="Resumo do local"><h2>Resumo</h2>
+    <dl>{visiveis.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></aside>;
 }

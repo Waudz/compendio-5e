@@ -550,12 +550,12 @@
 .local-ficha .ficha-retrato-caixa:empty { display:none; }
 .local-banner .retrato-ampliar{display:block;width:100%;padding:0;border:0;background:none}
 .local-banner .retrato-q{display:block}
-/* Local com foto: "hero" com nome, tipo e botões sobre a imagem; texto abaixo na mesma largura */
-.local-conteudo.com-hero > :not(.cd-niveis-caminho) { max-width: 960px; }
-.local-hero { position: relative; border-radius: 12px; overflow: hidden; margin-bottom: 12px; isolation: isolate; }
-.local-hero .local-banner { max-width: none !important; margin: 0; border-radius: 0; }
-.local-hero .local-banner .retrato-q { aspect-ratio: auto; height: clamp(150px, 24vw, 210px) !important; min-height: 0; border-radius: 0; }
-.local-hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--bg) 88%, transparent) 100%); }
+/* Local com foto: "hero" 2:1 (até 400 px de altura) com nome, tipo e botões sobre a imagem; ao lado, em tela larga, um resumo */
+.local-topo { display: flex; gap: 16px; align-items: stretch; margin-bottom: 12px; }
+.local-hero { flex: 0 1 auto; min-width: 0; max-width: 1200px; position: relative; border-radius: 12px; overflow: hidden; isolation: isolate; }
+.local-hero .local-banner { max-width: 100%; margin: 0; border-radius: 0; }
+.local-hero .local-banner .retrato-q { aspect-ratio: 2 / 1; height: auto !important; max-height: 400px; min-height: 0; border-radius: 0; }
+.local-hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--bg) 88%, transparent) 100%); }
 .local-hero .local-ficha { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .local-hero .ficha-cabecalho { position: absolute; inset: 0; background: none; border: 0; padding: 12px 16px; justify-content: flex-end; }
 .local-hero .ficha-cabecalho > * { pointer-events: auto; }
@@ -563,3 +563,9 @@
 .local-hero .ficha-cabecalho .ficha-nomes { text-shadow: 0 2px 12px #0009; }
 .local-hero .ficha-cabecalho .ficha-acoes { position: absolute; top: 10px; right: 10px; }
 .local-hero .ficha-cabecalho .ficha-retrato-caixa:empty { display: none; }
+.local-resumo { display: none; flex: 1 1 240px; min-width: 240px; align-self: start; padding: 14px 16px; background: var(--superficie); border: 1px solid var(--line); border-radius: 12px; }
+.local-resumo h2 { margin: 0 0 8px; font-size: 13px; color: var(--text-2); font-weight: 650; }
+.local-resumo dl { margin: 0; display: grid; gap: 8px; }
+.local-resumo dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.local-resumo dt { color: var(--text-2); } .local-resumo dd { margin: 0; text-align: right; }
+@container (min-width: 1500px) { .local-resumo { display: block; } }

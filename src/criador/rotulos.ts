@@ -31,3 +31,10 @@ export function rotuloOpcao(id: string): string {
 export const origemPublica = (d: { name: string; nickname?: string; nameDisplay?: string; portrait?: string; level: number }, raca: string, classe: string) => ({ name: d.name, display: d.nameDisplay, alias: d.nickname ?? '', race: raca, characterClass: classe, level: String(d.level), portrait: d.portrait ?? '' });
 export function rotuloClasse(id?:string){const classes:Record<string,string>={barbarian:'Bárbaro',bard:'Bardo',cleric:'Clérigo',druid:'Druida',fighter:'Guerreiro',monk:'Monge',paladin:'Paladino',ranger:'Patrulheiro',rogue:'Ladino',sorcerer:'Feiticeiro',warlock:'Bruxo',wizard:'Mago'};const key=id?.includes(':')?id.split(':').at(-2):id;return classes[key??'fighter']??'Personagem';}
 export function rotuloRaca(id:string){const races:Record<string,string>={'hill-dwarf':'Anão da Colina','mountain-dwarf':'Anão da Montanha','wood-elf':'Elfo da Floresta',drow:'Drow','stout-halfling':'Halfling Robusto','forest-gnome':'Gnomo da Floresta',fairy:'Fada','variant-human':'Humano Variante','high-elf':'Elfo Alto','lightfoot-halfling':'Halfling Pés Leves','rock-gnome':'Gnomo da Rocha',human:'Humano',dragonborn:'Draconato','half-elf':'Meio-elfo','half-orc':'Meio-orc',tiefling:'Tiefling'};return races[id]??'Anão';}
+
+/** Raça para listas: só devolve o que tem tradução conhecida (nada de adivinhar um rótulo). */
+const RACAS_EXTRAS: Record<string, string> = { human: 'Humano', dwarf: 'Anão', elf: 'Elfo', halfling: 'Halfling', gnome: 'Gnomo', dragonborn: 'Draconato', tiefling: 'Tiefling' };
+export function rotuloRacaConhecido(id?: string): string | undefined {
+  if (!id) return undefined;
+  return RACAS_EXTRAS[id] ?? (['hill-dwarf', 'mountain-dwarf', 'wood-elf', 'stout-halfling', 'forest-gnome', 'variant-human', 'high-elf', 'lightfoot-halfling', 'rock-gnome', 'half-elf', 'half-orc'].includes(id) ? rotuloRaca(id) : undefined);
+}

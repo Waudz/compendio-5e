@@ -17,7 +17,7 @@ import type { LinhaVital } from "./vitais/loja";
 /** O que o servidor confirma ao gravar: o id definitivo (do servidor), a nova revisão e a data. */
 export type GravacaoFicha = { id: string; revision: number; updatedAt: string };
 export type FichaServidor = { id: string; campaignId: string; ownerId: string; revision: number; draft: CharacterDraft; updatedAt: string; /** Ficha de um NPC do Compêndio (0022): não tem identidade pública própria. */ npc?: boolean };
-export type ResumoFicha = { id: string; ownerId: string; nome: string; nivel: number | null; classId?: string; alcunha?: string; /** Preferência de exibição do nome. */ exibicao?: string; retrato?: string; revision: number; updatedAt: string; /** Ficha de um NPC do Compêndio (0022): nunca é um aventureiro. */ npc?: boolean };
+export type ResumoFicha = { id: string; ownerId: string; nome: string; nivel: number | null; classId?: string; racaId?: string; alcunha?: string; /** Preferência de exibição do nome. */ exibicao?: string; retrato?: string; revision: number; updatedAt: string; /** Ficha de um NPC do Compêndio (0022): nunca é um aventureiro. */ npc?: boolean };
 /** Identidade pública lida de `notes.meta.identidadePublica`: as escolhas (sem nenhum valor privado) e o cartão já resolvido. */
 export type IdentidadeGravada = { identity: PublicIdentity; card: PublicIdentityCard; publicada: boolean };
 export type EntradaIdentidade = { identity: PublicIdentity; source: SheetPublicSource };
@@ -231,10 +231,10 @@ export function createFichasApi(client: SupabaseClient): FichasApi {
       } catch { return () => {}; }   // sem Realtime: a releitura periódica cobre
     },
     listar: campaignId => run<ResumoFicha[]>(async () => {
-      const r = await client.from("character_sheets").select("character_id, owner_id, revision, updated_at, nome:draft->>name, nivel:draft->>level, classe:draft->>classId, alcunha:draft->>nickname, exibicao:draft->>nameDisplay, retrato:draft->>portrait, nota:notes!character_sheets_nota_campanha_fk(kind)").eq("campaign_id", campaignId).order("updated_at", { ascending: false });
+      const r = await client.from("character_sheets").select("character_id, owner_id, revision, updated_at, nome:draft->>name, nivel:draft->>level, classe:draft->>classId, raca:draft->>raceId, alcunha:draft->>nickname, exibicao:draft->>nameDisplay, retrato:draft->>portrait, nota:notes!character_sheets_nota_campanha_fk(kind)").eq("campaign_id", campaignId).order("updated_at", { ascending: false });
       if (r.error) return { data: null, error: r.error };
-      return { data: (r.data as unknown as { character_id: string; owner_id: string; revision: number; updated_at: string; nome: string | null; nivel: string | null; classe?: string | null; alcunha?: string | null; exibicao?: string | null; retrato?: string | null; nota?: { kind: string } | null }[])
-        .map(x => ({ ...(x.nota?.kind === "npc" ? { npc: true } : {}), id: x.character_id, ownerId: x.owner_id, nome: (x.nome ?? "").trim() || "Sem nome", nivel: x.nivel !== null && Number.isInteger(Number(x.nivel)) ? Number(x.nivel) : null, ...(x.classe ? { classId: x.classe } : {}), ...(x.alcunha?.trim() ? { alcunha: x.alcunha.trim() } : {}), ...(x.exibicao ? { exibicao: x.exibicao } : {}), ...(retratoValido(x.retrato) ? { retrato: x.retrato! } : {}), revision: x.revision, updatedAt: x.updated_at })), error: null };
+      return { data: (r.data as unknown as { character_id: string; owner_id: string; revision: number; updated_at: string; nome: string | null; nivel: string | null; classe?: string | null; raca?: string | null; alcunha?: string | null; exibicao?: string | null; retrato?: string | null; nota?: { kind: string } | null }[])
+        .map(x => ({ ...(x.nota?.kind === "npc" ? { npc: true } : {}), id: x.character_id, ownerId: x.owner_id, nome: (x.nome ?? "").trim() || "Sem nome", nivel: x.nivel !== null && Number.isInteger(Number(x.nivel)) ? Number(x.nivel) : null, ...(x.classe ? { classId: x.classe } : {}), ...(x.raca ? { racaId: x.raca } : {}), ...(x.alcunha?.trim() ? { alcunha: x.alcunha.trim() } : {}), ...(x.exibicao ? { exibicao: x.exibicao } : {}), ...(retratoValido(x.retrato) ? { retrato: x.retrato! } : {}), revision: x.revision, updatedAt: x.updated_at })), error: null };
     }),
     carregar: async id => {
       try {
