@@ -57,7 +57,7 @@ export function useRegistroAberto<T = TabSpec>(id: string) {
 }
 
 /** Um registro da lateral: abre pelo `spec` (com abrir em nova aba) ou, sem ele, pelo próprio `aoClicar` (ex.: encontros). */
-export type ItemLateral = { id: string; nome: string; spec?: TabSpec; aoClicar?: () => void; atual?: boolean };
+export type ItemLateral = { id: string; nome: string; spec?: TabSpec; aoClicar?: () => void; atual?: boolean; /** Opções do menu do botão direito, depois de Abrir (as mesmas do menu ⋮ do cartão). */ acoes?: AcaoDeMenu[] };
 /** Seção da lateral à maneira de uma árvore de arquivos: a seta só expande, o nome seleciona (e filtra a página principal), os itens abrem o registro. */
 export type PastaLateral = { id: string; nome: string; quantidade?: number; aberta: boolean; atual?: boolean; /** Grupo privado do mestre: ícone de olho riscado com explicação. */ privado?: boolean; icone?: LucideIcon; itens: ItemLateral[]; /** Reticências e botão direito. */ acoes?: AcaoDeMenu[]; aoAlternar: () => void; aoEscolher?: () => void; /** Fixados: itens reordenáveis. */ ordenar?: { mover: (id: string, delta: number) => void; reordenar: (de: string, para: string) => void }; prefixoDoItem?: string;
   /** Texto quando a coleção está aberta e vazia. */ vazio?: string;
@@ -76,7 +76,7 @@ function useCliqueDoItem(abrir: Abrir) {
   return {
     clicar: (x: ItemLateral) => (e: ReactMouseEvent<HTMLButtonElement>) => { if (x.aoClicar) x.aoClicar(); else if (x.spec && !nav.aoClicar(e, x.spec)) abrir(x.spec); },
     meio: (x: ItemLateral) => (e: ReactMouseEvent<HTMLButtonElement>) => { if (x.spec) nav.aoBotaoDoMeio(e, x.spec); },
-    direito: (x: ItemLateral) => (e: ReactMouseEvent<HTMLButtonElement>) => { if (x.spec) nav.aoClicarDireito(e, x.spec); },
+    direito: (x: ItemLateral) => (e: ReactMouseEvent<HTMLButtonElement>) => { if (x.spec) nav.aoClicarDireito(e, x.spec, x.acoes?.length ? ["-", ...x.acoes.map(a => ({ label: a.rotulo, danger: a.perigo, onSelect: a.acao }))] : undefined); },
   };
 }
 function CabecalhoDoGrupo({ g }: { g: GrupoLateral }) {
