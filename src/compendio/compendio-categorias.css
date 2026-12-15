@@ -434,3 +434,6 @@
 
 .cd-so-mestre { border-top:1px solid var(--line); padding-top:8px; display:grid; gap:10px; }
 .cd-so-mestre > summary { cursor:pointer; font-weight:600; color:var(--text-2); }
+
+/* oculto dos jogadores: cartão mais apagado, sem ícone (o estado fica no menu ⋮) */
+.cd-cards > li.cd-apagado .cd-card-main { opacity:.55; }
