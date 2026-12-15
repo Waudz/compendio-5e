@@ -18,7 +18,7 @@ test('Seleção de encontros: indicadores, filtros, lista e grade, e retorno pre
   await expect(page.getByRole('listitem', { name: 'Encontro Ninho das Aranhas' })).toContainText('3× Aranha Gigante');
   await page.screenshot({ path: info.outputPath('lista-grade.png') });
   await expectNoHorizontalOverflow(page);
-  await page.getByRole('button', { name: 'Ver em lista' }).click();
+  await page.getByRole('button', { name: 'Visualizar em lista' }).click();
   await page.screenshot({ path: info.outputPath('lista-lista.png') });
   if ((page.viewportSize()?.width ?? 1440) > 700) {
     await page.setViewportSize({ width: 1920, height: 1080 });
@@ -30,6 +30,6 @@ test('Seleção de encontros: indicadores, filtros, lista e grade, e retorno pre
   await page.getByRole('button', { name: 'Todos', exact: true }).click();
   await page.getByRole('button', { name: 'Abrir encontro Ninho das Aranhas' }).click();
   await voltarAosEncontros(page);
-  await expect(page.getByRole('button', { name: 'Ver em lista' })).toHaveAttribute('aria-pressed', 'true');   // a preferência de visão é mantida
+  await expect(page.getByRole('button', { name: 'Visualizar em lista' })).toHaveAttribute('aria-pressed', 'true');   // a preferência de visão é mantida
   await expectNoHorizontalOverflow(page);
 });
