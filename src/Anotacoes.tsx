@@ -77,8 +77,8 @@ export function AnotacoesPanel({ onOpenContent }: { onOpenContent?: (s: TabSpec)
       {abertaAqui ? <Nota key={abertaAqui.id} id={abertaAqui.id} menu={<MenuDeAcoes rotulo="Ações da anotação" acoes={[
         ...(onOpenContent ? [{ rotulo: "Abrir em aba própria", icone: ExternalLink, acao: () => onOpenContent({ kind: "documento", ref: abertaAqui.id, title: "Anotação" }) }] : []),
         { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => { const r = notas?.find(x => x.id === abertaAqui.id); if (r) setExcluindo(r); } }]}/>}/>
-      : <div className="explorador-vazio"><NotebookPen size={30} aria-hidden="true"/><p>Selecione um registro para começar.</p>
-        <button type="button" className="btn-secondary" disabled={criando} onClick={() => void nova()}>Criar anotação</button></div>}
+      : <div className="explorador-vazio"><NotebookPen size={30} aria-hidden="true"/><p>Selecione uma anotação para começar.</p>
+        <button type="button" className="btn-primary" disabled={criando} onClick={() => void nova()}>Criar anotação</button></div>}
     </div>
     {confirmar}
   </Explorador>;

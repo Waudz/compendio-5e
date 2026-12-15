@@ -1745,3 +1745,10 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .cd-fixado { display: inline-flex; align-items: center; opacity: .85; }
 .cd-grupo-fixados { margin-bottom: 14px; }
 .cd-grupo-fixados > h2 { margin: 4px 0 8px; font-size: 14px; font-weight: 600; color: var(--text-2); }
+
+/* Cabeçalho das páginas de lista no mesmo lugar em todas as telas (título, botão Criar e pesquisa não "pulam" ao trocar de tela):
+   mesmas margens do .content, título com 12px acima e 16px entre o cabeçalho e a pesquisa. */
+.content.iniciativa.pagina-gestao:has(>.enc-cabecalho){padding:18px var(--recuo) var(--recuo)}
+.content.iniciativa.pagina-gestao>.enc-cabecalho{margin-bottom:16px}
+.content.iniciativa.pagina-gestao>.enc-cabecalho h1{margin:12px 0}
+.content.personagens.cd-page>.row-between:first-child{margin-bottom:16px}
