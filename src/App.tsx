@@ -41,6 +41,7 @@ import { AbrirEmAbaContext, OrigemAbaContext } from "./abrirEmAba";
 import { AnfitriaoDeConfirmacao } from "./ui/ConfirmarGlobal";
 import { BarraDePwa } from "./BarraDePwa";
 import { MenuSuperior } from "./MenuSuperior";
+import { AnotacoesRapidas } from "./AnotacoesRapidas";
 import { AbrirCartaContext } from "./compendio/ConsultaCarta";
 import { PainelConsulta, usePainelConsulta } from "./PainelConsulta";
 import { EVENTO_REVER_REGISTRO } from "./ui/pedidoDeRegistro";
@@ -444,6 +445,7 @@ function Workspace({ userId }: { userId: string }) {
       </nav>
     </aside>}
     <div className="app-corpo">
+    {!mobile && active && <AnotacoesRapidas onOpenContent={s => visit(s)}/>}
     <main className="workspace">
       {mobile
         ? <Mobile model={model} onOpen={openMenu} onOpenContent={openContentLink} onChange={() => onModelChange(model)} titleOf={titleOf}
