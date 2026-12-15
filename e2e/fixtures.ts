@@ -111,9 +111,9 @@ export async function escolherCategoria(page: Page, nome: string) {
   await barra.getByRole('group', { name: 'Categorias restantes' }).getByRole('button', { name: nome, exact: true }).click();
 }
 
-/** Cria um encontro: "Novo encontro" abre a página do encontro já criado, com o nome pronto para editar. */
+/** Cria um encontro: "Criar encontro" abre a página do encontro já criado, com o nome pronto para editar. */
 export async function criarEncontro(page: Page, nome: string) {
-  await page.getByRole('button', { name: 'Novo encontro', exact: true }).click();
+  await page.getByRole('button', { name: 'Criar encontro', exact: true }).first().click();
   await page.getByLabel('Novo nome', { exact: true }).fill(nome);
   await page.getByRole('button', { name: 'Salvar nome', exact: true }).click();
   return page.getByRole('region', { name: `Página do encontro ${nome}` });

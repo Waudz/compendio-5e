@@ -127,7 +127,7 @@ describe("falha de gravação sem perda da edição em tela", () => {
   it("mantém encontro editado e permite repetir a gravação", async () => {
     render(<EncontrosPanel/>); await screen.findByText("Nenhum encontro preparado");
     const gravacao = vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => { throw new Error("bloqueado"); });
-    fireEvent.click(screen.getByRole("button", { name: /Novo encontro/ }));
+    fireEvent.click(screen.getAllByRole("button", { name: /Criar encontro/ })[0]);
     expect(screen.getByRole("region", { name: "Página do encontro Novo encontro" })).toBeTruthy();
     const alerta = screen.getByRole("alert");
     gravacao.mockRestore();

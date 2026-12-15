@@ -52,8 +52,9 @@
 @media (max-width:700px){.content.registro.diario{padding-inline:8px}.diario-folha{padding:18px 14px}}
 .diario-topo{align-items:center;gap:8px;flex-wrap:wrap}
 .diario-filtro{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
-.diario-filtro button{flex:1 0 auto;font-size:12px;padding:5px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)}
-.diario-filtro button[aria-pressed="true"]{color:var(--text);border-color:var(--accent);background:var(--panel)}
+.diario-filtro button{flex:1 0 auto;font-size:13px;min-height:32px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--text-2)}
+@media (pointer:coarse){.diario-filtro button{min-height:40px}}
+.diario-filtro button[aria-pressed="true"]{color:var(--text);border-color:var(--accent);background:var(--accent-soft)}
 
 /* edição do Diário: uma coluna de texto, sem cartões; o editor ocupa a altura que sobra */
 .explorador-principal:has(> .diario-edicao) { display: flex; flex-direction: column; }

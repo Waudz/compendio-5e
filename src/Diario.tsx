@@ -104,7 +104,7 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     criar={mestre ? <button type="button" className="icon" aria-label="Novo registro" title="Novo registro" onClick={novo} disabled={busy}><Plus size={16} aria-hidden="true"/></button> : undefined}>
     {selecionado ? <RegistroPagina key={selecionado} id={selecionado} onOpenContent={abrirAqui}/>
       : <div className="content diario"><div className="explorador-vazio"><NotebookPen size={30} aria-hidden="true"/><p>Selecione um registro para começar.</p>
-        {mestre && <button type="button" className="btn-secondary" onClick={novo} disabled={busy}>Criar registro</button>}</div></div>}
+        {mestre && <button type="button" className="btn-primary" onClick={novo} disabled={busy}>Criar registro</button>}</div></div>}
     {excluindo && <Confirmar titulo="Excluir registro" texto={`Excluir "${excluindo.title}" do Diário?`} acao="Excluir" perigo onFechar={() => setExcluindo(undefined)}
       fazer={async () => { const x = await api.remove(excluindo.id); if (!x.ok) setErro(x.error); else { publicarExclusao(excluindo.id, ""); if (aberto === excluindo.id) abrirSel(undefined); setTentativa(n => n + 1); } }}/>}
   </Explorador>;

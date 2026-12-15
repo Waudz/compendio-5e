@@ -152,7 +152,7 @@ export function EncontrosPanel() {
   return <Explorador id="encontros" titulo="Encontros" estreito="principal" busca={busca} onBusca={setBusca} rotuloBusca="Buscar nos encontros" aberto={!!aberto} onFechar={() => setAbertoId(null)} lateral={lateral}
     criar={lista && <button type="button" className="icon" aria-label="Criar encontro" title="Criar encontro" onClick={novo}><Plus size={16} aria-hidden="true"/></button>}>
   <div ref={raiz} className="content iniciativa pagina-gestao">
-    {!aberto && <div className="enc-cabecalho"><h1>Encontros</h1>{lista && !aberto && <span className="enc-cabecalho-acoes"><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Novo encontro</button></span>}</div>}
+    {!aberto && <div className="enc-cabecalho"><h1>Encontros</h1>{lista && !aberto && <span className="enc-cabecalho-acoes"><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Criar encontro</button></span>}</div>}
     {estado.status === "carregando" && <div className="notice" role="status" aria-live="polite">Carregando os encontros…</div>}
     {estado.status === "erro" && (nuvem ? <Aviso erro t={estado.mensagem ?? "Não foi possível carregar os encontros no servidor."} onRetry={loja.tentar}/> : <ErroArmazenamento onTentar={loja.tentar} onDescartar={loja.descartar} o="os encontros"/>)}
     {estado.status === "pronto" && !nuvem && estado.falhaGravacao && <Aviso erro t="Não foi possível salvar os encontros. As alterações continuam nesta tela; tente salvar novamente antes de sair." onRetry={loja.tentar}/>}
@@ -166,7 +166,7 @@ export function EncontrosPanel() {
         filtros={[{ id: "estado", rotulo: "Estado", valor: filtro, padrao: "todos", opcoes: FILTROS, aoMudar: v => setFiltro(v as Filtro) }]}/>
       </>}
       {lista.length === 0
-        ? <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum encontro preparado</strong></div>
+        ? <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum encontro preparado</strong><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Criar encontro</button></div>
         : visiveis.length === 0 ? <p className="muted" role="status">Nenhum encontro com esse filtro.</p>
         : <div className="enc-visao"><ul className={"enc-criaturas" + (visao === "lista" ? " enc-em-lista" : "")}>{visiveis.map(enc => <Cartao key={enc.id} enc={enc} abrir={() => { setRenomear(false); setAbertoId(enc.id); }} renomear={() => { setRenomear(true); setAbertoId(enc.id); }}
           duplicar={() => duplicar(enc)} excluir={() => excluir(enc)} restaurar={() => restaurar(enc)} fixar={acoesDeFixar("encontros", enc.id)}/>)}</ul></div>}
