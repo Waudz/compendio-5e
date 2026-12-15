@@ -1,0 +1,43 @@
+name: Limpar branches antigos (uso único)
+
+# Rodar uma vez pela aba Actions. Cria a marca arquivo/main-ate-11-12
+# (a main antiga, de antes do recomeço de 11/12) e apaga os branches
+# listados em scripts/limpeza/branches-antigos.txt. Depois pode ser removido.
+on:
+  workflow_dispatch:
+    inputs:
+      confirmar:
+        description: 'Digite APAGAR para confirmar'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  limpar:
+    if: ${{ inputs.confirmar == 'APAGAR' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Marcar a main antiga
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/git/refs" \
+            -f ref=refs/tags/arquivo/main-ate-11-12 \
+            -f sha=9a4295b646f4306f9c23416f693262702bf041cd || echo "marca já existe"
+      - name: Apagar branches da lista
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apagados=0
+          while IFS= read -r b; do
+            [ -z "$b" ] && continue
+            case "$b" in main) continue;; esac
+            if gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$b" >/dev/null 2>&1; then
+              apagados=$((apagados+1)); echo "apagado: $b"
+            else
+              echo "não encontrado ou protegido: $b"
+            fi
+          done < scripts/limpeza/branches-antigos.txt
+          echo "Total apagado: $apagados"
