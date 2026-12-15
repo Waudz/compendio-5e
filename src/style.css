@@ -1801,3 +1801,18 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .retrato-q img{opacity:0;transition:opacity .18s ease-out}
 .retrato-q img.carregada{opacity:1}
 @media (prefers-reduced-motion:reduce){.retrato-q img{transition:none}}
+
+/* Menu superior: itens no centro da barra; marca e campanha à esquerda, sino e perfil à direita */
+.topbar-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.topbar-itens{display:flex;align-items:center;gap:2px;justify-content:center}
+.topbar-nav>.topbar-fim{justify-self:end}
+.topbar-modulo-linha{display:flex;align-items:center;gap:4px}
+.topbar-modulo-linha .nav-item{flex:1 1 auto}
+.topbar-fixar{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:var(--text-2)}
+.topbar-fixar:hover:not(:disabled){background:var(--hover);color:var(--text)}
+.topbar-fixar.fixo{color:var(--accent-text,var(--accent))}
+.topbar-fixar:disabled{opacity:.35}
+.topbar .nav-item.na-barra{cursor:default;color:var(--text-2);opacity:.8}
+.topbar .topbar-modulo-linha .nav-item{flex:1 1 auto;width:auto}
+.topbar-fixar{min-width:28px;padding:0}
+.topbar-fixar svg{width:14px;height:14px;flex:none}

@@ -200,7 +200,7 @@ describe("Início no aplicativo", () => {
   it("mestre: Início é o primeiro item do menu e a primeira entrada na campanha abre o Início", async () => {
     await abrir([mestre()]);
     const nomes = menu().getAllByRole("button").map(b => b.textContent);
-    expect(nomes.slice(0, 7)).toEqual(["Início", "Anotações", "Diário", "Iniciativa", "Encontros", "Personagens", "Módulos"]);
+    expect(nomes.slice(0, 7)).toEqual(["Início", "Iniciativa", "Encontros", "Personagens", "Bestiário", "Itens", "Módulos"]);
     expect(await screen.findByTestId("campanha-inicio")).toBeTruthy();
     expect([...document.querySelectorAll(strip)].map(e => e.textContent)).toEqual(["Mesa dos Dragões"]);
   });

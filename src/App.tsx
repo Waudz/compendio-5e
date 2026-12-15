@@ -174,10 +174,10 @@ function Workspace({ userId }: { userId: string }) {
   // Consulta ao lado (ficha de monstro pela Iniciativa, "Abrir no painel lateral"): painel de consulta no computador;
   // no celular, na própria tela, para Voltar devolver ao combate.
   const aoLado = useCallback((s: TabSpec, origem?: string) => {
-    if (!mobile) { abrindo(s); painel.abrir(s); return; }
+    if (!mobile) { abrindo(s); painel.iniciar(s); return; }
     const id = origem ?? model.getActiveTabset()?.getSelectedNode()?.getId();
     if (id) unsaved.api.guard([id], () => { abrindo(s); visitPage(model, id, s); onModelChange(model); });
-  }, [model, mobile, abrindo, onModelChange, unsaved.api, painel.abrir]);
+  }, [model, mobile, abrindo, onModelChange, unsaved.api, painel.iniciar]);
   const openMenu = useCallback((s: TabSpec, mode: NavMode = "reuse") => {
     // Computador: a área principal é uma só. Ctrl+clique (modo "new") abre no painel lateral; o clique normal troca a página
     // depois de resolver alterações não salvas.
