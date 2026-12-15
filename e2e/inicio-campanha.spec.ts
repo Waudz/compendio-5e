@@ -86,7 +86,7 @@ test('edição única: nome longo, zoom e enquadramento persistem ao recarregar 
   await dialogo.getByRole('button', { name: 'Salvar informações' }).click();
   await expect(page.getByRole('button', { name: 'Salvar informações' })).toBeDisabled();
   await page.reload();
-  const abasDoEspaco = page.locator('.workspace-tab-title'); await Promise.race([abasDoEspaco.first().waitFor(), page.getByRole('img', { name: 'Capa da campanha' }).waitFor()]).catch(() => {}); if (await abasDoEspaco.count()) await abasDoEspaco.first().click();   // o layout salvo reabre nas Configurações
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Início', exact: true }).click();   // o layout restaurado guarda só a página atual (Configurações)
   const capa = page.getByRole('img', { name: 'Capa da campanha' });
   await expect(capa).toHaveCSS('object-position', '78% 22%');
   expect(await capa.evaluate(e => (e as HTMLElement).style.transform)).toBe('scale(1.6)');
