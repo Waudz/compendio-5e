@@ -4,7 +4,6 @@ import { confirmarApp } from "./ui/ConfirmarGlobal";
 import { LogOut, Trash2, UserPlus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { lembrado, lembrar } from "./memoria";
-import { pedirGerenciar } from "./gerenciarCampanha";
 import { convitePendente, esquecerConvite } from "./convite";
 import { Esqueleto } from "./ui/Esqueleto";
 import { useAuth } from "./AuthContext";
@@ -113,7 +112,7 @@ export function CampaignsPanel({ onOpen }: { onOpen: (s: TabSpec, mode?: NavMode
         {c.description && <p>{c.description}</p>}</div>
       <div className="row">
         <button className="btn-secondary" onClick={() => onOpen({ kind: "campanha", ref: c.id, title: c.name })}>Abrir</button>
-        {role === "mestre" && <button className="btn-secondary" onClick={() => { pedirGerenciar(c.id); onOpen({ kind: "campanha", ref: c.id, title: c.name }); }}>Gerenciar</button>}
+        {role === "mestre" && <button className="btn-secondary" onClick={async () => { if (c.id !== activeId && !(await unsaved.confirmAll())) return; setActive(c.id); onOpen({ kind: "secao", ref: "configuracoes" }, "new"); }}>Configurações</button>}
         {c.id !== activeId && <button className="btn-secondary" onClick={async () => { if (await unsaved.confirmAll()) setActive(c.id); }}>Tornar ativa</button>}
       </div></li>)}</ul>
 
@@ -179,7 +178,7 @@ export function CampaignPanel({ id, readOnly = false, onGerenciar }: { id: strin
           <button className="btn-secondary" disabled={people.busy} onClick={() => remover(m.user_id, m.display_name)}>Remover</button></>}
       </div></li>)}</ul>
     <Notice m={people.msg}/>
-    {readOnly && onGerenciar && <button type="button" className="btn-secondary btn-convidar" onClick={onGerenciar}><UserPlus size={15} aria-hidden="true"/> Convidar ou remover jogadores</button>}
+    {readOnly && onGerenciar && <button type="button" className="btn-secondary btn-convidar" onClick={onGerenciar}><UserPlus size={15} aria-hidden="true"/> Convidar ou remover pessoas</button>}
 
     {isMaster && !readOnly && <><h2>Convites</h2>
       <p>Basta a pessoa abrir o link e entrar na conta (ou criar uma): não há código para digitar. Cada convite vale 7 dias e até 30 pessoas, sempre como jogador. Compartilhe só com quem deve participar.</p>
