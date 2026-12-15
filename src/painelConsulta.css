@@ -21,10 +21,14 @@
 .workspace-titulo{flex:1;min-width:0;margin:0;font-size:13px;font-weight:600;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Lista de Personagens no painel: sem título repetido nem "Criar" (o explorador já tem), linhas compactas */
-.painel-consulta-pagina .content.no-painel{padding:10px 12px}
 .no-painel .cd-cards.enxuto.lista{gap:4px}
 .no-painel .cd-cards.enxuto.lista .cd-card-main{padding:5px 8px;gap:10px}
 .no-painel .cd-cards.enxuto.lista .retrato-q,.no-painel .cd-cards.enxuto.lista .cd-card-main img{width:32px!important;height:32px!important}
 .no-painel .cd-cards.enxuto.lista .cd-card-main small{display:none}
 .no-painel .cd-cards.enxuto.lista .cd-card-estado{padding-left:50px}
 .no-painel .cd-cards.enxuto.lista .cd-card-estado .barra-vida{height:4px}
+
+/* A página no painel usa a MESMA moldura, margem e recuo da área principal (style.css, "Moldura das páginas"): só fica mais estreita */
+@media (min-width:701px){
+  .painel-consulta .painel-consulta-pagina>.content:not(.content .content){--moldura:clamp(8px,.8vw,12px);--recuo:clamp(12px,1.6%,20px);width:calc(100% - 2 * var(--moldura));max-width:none;margin:var(--moldura) auto;background:var(--superficie);border:1px solid var(--line);border-radius:10px}
+}
