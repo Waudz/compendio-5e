@@ -290,14 +290,17 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     if (!comCiclo) return fixar;
     if (mestre) {
       const comp = ciclo.companheiroDe(p.id), vis = ciclo.visivelDe(p.id);
-      return [...fixar, ...(l.npc ? [{ rotulo: vis ? "Ocultar dos jogadores" : "Mostrar aos jogadores", icone: vis ? EyeOff : Eye, acao: () => { void ciclo.marcarVisivel(p.id, !vis); } }, { rotulo: comp ? "Remover de companheiros" : "Marcar como companheiro", icone: Users, acao: () => { void ciclo.marcarCompanheiro(p.id, !comp); } }] : []), { rotulo: "Gerenciar personagem", icone: Settings2, acao: () => ciclo.gerenciar(p.id) }];
+      const visivel = { rotulo: vis ? "Ocultar dos jogadores" : "Mostrar aos jogadores", icone: vis ? EyeOff : Eye, acao: () => { void ciclo.marcarVisivel(p.id, !vis); } };
+      const companheiro = { rotulo: comp ? "Remover de companheiros" : "Marcar como companheiro", icone: Users, acao: () => { void ciclo.marcarCompanheiro(p.id, !comp); } };
+      // mesma ordem do menu de NPC com página: fixar, conhecimento (visibilidade), ficha (gerenciar personagem), companheiro, grupos
+      return [...fixar, ...(l.npc ? [visivel] : []), { rotulo: "Gerenciar personagem", icone: Settings2, acao: () => ciclo.gerenciar(p.id) }, ...(l.npc ? [companheiro] : [])];
     }
     return p.meu && p.comFicha ? [{ rotulo: "Excluir personagem", icone: Trash2, perigo: true, acao: () => ciclo.pedirRenuncia(p.id) }] : fixar;
   };
   const marcacao = selecao.ativa && podeSelecionar ? { pode: (l: LinhaCompendio) => selecionavel(l as LinhaDePersonagem), marcado: (l: LinhaCompendio) => selecao.marcado(l.id), alternar: (l: LinhaCompendio) => selecao.alternar(l.id) } : undefined;
   // ficha própria ou do mestre abre direto; os demais consultam a apresentação na carta do Compêndio
   const abrir = (s: TabSpec) => (s.kind === "criador" || (emJanela && s.kind !== "identidade") ? onOpenContent(s) : emJanela ? consultar(s) : abrirAqui(s));
-  const cartoes = (rows: LinhaDePersonagem[], rotulo: string) => <CartoesCategoria rows={rows} view={noPainel ? "lista" : visao} onOpen={abrir} listLabel={rotulo} extrasDe={extrasDe} marcacao={marcacao} enxuto/>;
+  const cartoes = (rows: LinhaDePersonagem[], rotulo: string) => <CartoesCategoria rows={rows} view={noPainel ? "lista" : visao} onOpen={abrir} listLabel={rotulo} extrasDe={extrasDe} marcacao={marcacao} enxuto padraoPersonagem/>;
   // sob o título "Meus personagens" a marca em cada cartão só repetiria o agrupamento
   const semMarca = (rows: LinhaDePersonagem[]) => rows.map(l => ({ ...l, meu: false, rodape: l.rodape?.replace(/^Meu personagem( · )?/, "") || undefined }));
   const excluirGrupo = (id: string, nome: string) => pedirConfirmacao({ titulo: "Excluir grupo", texto: `Excluir o grupo ${nome}? Os NPCs e seus vínculos não são excluídos.`, acao: "Excluir grupo", perigo: true,
