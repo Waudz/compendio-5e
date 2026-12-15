@@ -125,14 +125,13 @@ describe("acesso exclusivo do mestre", () => {
 });
 
 describe("combate ativo sem participantes", () => {
-  it("continua podendo ser finalizado; só o que depende de um turno fica desabilitado", async () => {
+  it("volta à preparação vazia: nada a finalizar neste aparelho, e só o que depende de um turno some", async () => {
     montar(); await abrirSeletor(); await adicionarDaJanela("Lydia (personagem)"); await screen.findByLabelText("Iniciativa de Lydia"); comecarCombate();
     await screen.findByLabelText("PV de Lydia");
     removerCombatente("Lydia"); await screen.findByText("Nenhum combatente ainda");
-    // sem ninguém, o combate volta à preparação: não há turnos, só dá para finalizar
+    // sem ninguém, o combate volta à preparação: não há turnos; no modo local não sobra nada a finalizar (na nuvem, sim: ver iniciativaNuvem)
     expect(screen.queryByRole("button", { name: "Próximo turno" })).toBeNull();
     expect((screen.getByRole("button", { name: "Iniciar combate" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Finalizar combate" })); fireEvent.click(screen.getByRole("button", { name: "Finalizar" }));
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Finalizar" })).toBeNull());
+    expect(screen.queryByRole("button", { name: "Finalizar combate" })).toBeNull();
   });
 });

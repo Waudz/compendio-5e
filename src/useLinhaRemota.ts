@@ -10,6 +10,11 @@ type Falha = Extract<ResultadoLinha<unknown>, { ok: false }>;
 
 /** A cada tanto, com a janela visível, o que mudou em outro aparelho aparece sem recarregar (só se não há alteração local pendente). */
 const INTERVALO_DE_LEITURA = 20_000;
+/** Gravações que continuam depois que a tela saiu: quem abre a mesma linha de novo espera por elas antes de ler (senão leria o servidor
+ *  sem a última alteração e mostraria um estado velho — foi assim que um combate recém-aberto "sumiu" ao sair e voltar da Iniciativa). */
+const drenagens = new Map<string, Promise<void>>();
+const estavel = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([p], [q]) => p.localeCompare(q))) : x));
+export type CopiaNaoSincronizada<T> = { em: string; valor: T };
 export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoBase = 2000, aoSalvar }: {
   api: ApiLinha<T> | null; campaignId: string | null; vazio: () => T; chaveBackup: string | null; atrasoBase?: number; aoSalvar?: () => void;
 }) {
@@ -21,11 +26,17 @@ export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoB
   const syncRef = useRef<SyncRemoto>("salvo"), apiRef = useRef(api), vazioRef = useRef(vazio), aoSalvarRef = useRef(aoSalvar);
   apiRef.current = api; vazioRef.current = vazio; aoSalvarRef.current = aoSalvar;
   const marcar = useCallback((s: SyncRemoto, m: string | null = null) => { syncRef.current = s; if (montado.current) { setSync(s); setMensagem(m); } }, []);
-  const camp = campaignId;
+  const camp = campaignId, chaveDrenagem = `${chaveBackup ?? ""}|${campaignId ?? ""}`;
+  const [copia, setCopia] = useState<CopiaNaoSincronizada<T> | null>(null);
 
   const guardarBackup = useCallback(() => {
     if (!chaveBackup || valor.current === null) return;
     try { localStorage.setItem(`${chaveBackup}:nao-sincronizado`, JSON.stringify({ em: new Date().toISOString(), valor: valor.current })); } catch { /* sem armazenamento: o aviso na tela já explica */ }
+  }, [chaveBackup]);
+  const apagarBackup = useCallback(() => {
+    if (!chaveBackup) return;
+    try { localStorage.removeItem(`${chaveBackup}:nao-sincronizado`); } catch { /* nada a apagar */ }
+    if (montado.current) setCopia(null);
   }, [chaveBackup]);
 
   const drenar = useCallback((): Promise<void> => {
@@ -42,7 +53,9 @@ export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoB
           if (r.ok) { versao.current = r.data.versao; tentativas.current = 0; aoSalvarRef.current?.(); continue; }
           const f: Falha = r;
           if (f.tipo === "indisponivel") {
-            pendente.current = true; marcar("falha", f.mensagem);
+            pendente.current = true;
+            if (!montado.current) { guardarBackup(); return; }   // a tela já saiu: a cópia fica neste aparelho e quem abrir de novo oferece restaurar
+            marcar("falha", f.mensagem);
             const atraso = Math.min(30000, atrasoBase * 2 ** tentativas.current++);
             if (timer.current) clearTimeout(timer.current);
             timer.current = setTimeout(() => { timer.current = null; void drenar(); }, atraso);
@@ -52,12 +65,12 @@ export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoB
           marcar(f.tipo === "conflito" ? "conflito" : f.tipo === "permissao" ? "permissao" : "falha", f.mensagem);
           return;
         }
-        if (meuEscopo === escopo.current && !pendente.current) marcar("salvo");
+        if (meuEscopo === escopo.current && !pendente.current) { marcar("salvo"); apagarBackup(); }
       } finally { emVoo.current = null; }
     })();
     emVoo.current = tarefa;
     return tarefa;
-  }, [camp, marcar, atrasoBase, guardarBackup]);
+  }, [camp, marcar, atrasoBase, guardarBackup, apagarBackup]);
 
   const carregar = useCallback(async () => {
     const meuEscopo = ++escopo.current;
@@ -66,14 +79,34 @@ export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoB
     const a = apiRef.current;
     if (!a || !camp) { setCarga({ status: "carregando" }); return; }
     setCarga({ status: "carregando" });
+    const antes = drenagens.get(chaveDrenagem);
+    if (antes) await antes.catch(() => undefined);
+    if (meuEscopo !== escopo.current || !montado.current) return;
     const r = await a.carregar(camp);
     if (meuEscopo !== escopo.current || !montado.current) return;
     if (!r.ok) { setCarga({ status: "erro", mensagem: r.mensagem }); return; }
     valor.current = r.data.valor; versao.current = r.data.versao; marcar("salvo");
     setCarga({ status: "pronto", valor: r.data.valor });
-  }, [camp, marcar]);
+    // uma cópia guardada neste aparelho que não chegou ao servidor (conflito, recusa ou saída antes de gravar): o mestre decide
+    let guardada: CopiaNaoSincronizada<T> | null = null;
+    if (chaveBackup) try { const b = JSON.parse(localStorage.getItem(`${chaveBackup}:nao-sincronizado`) ?? "null"); if (b && typeof b.em === "string" && "valor" in b) guardada = b; } catch { guardada = null; }
+    if (guardada && estavel(guardada.valor) === estavel(r.data.valor)) { apagarBackup(); guardada = null; }   // já chegou
+    setCopia(guardada);
+  }, [camp, marcar, chaveBackup, chaveDrenagem, apagarBackup]);
 
-  useEffect(() => { montado.current = true; void carregar(); return () => { montado.current = false; escopo.current++; if (timer.current) clearTimeout(timer.current); }; }, [carregar, api]);
+  // Ao sair da tela, o que ainda não chegou ao servidor continua sendo enviado (antes, a fila era abandonada e a última
+  // alteração se perdia). Uma releitura nova (outro escopo) é que invalida a fila, não a desmontagem.
+  useEffect(() => { montado.current = true; void carregar(); return () => {
+    montado.current = false;
+    if (pendente.current || emVoo.current) {
+      if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+      guardarBackup();
+      const p = drenar().finally(() => { if (drenagens.get(chaveDrenagem) === p) drenagens.delete(chaveDrenagem); });
+      drenagens.set(chaveDrenagem, p);
+      return;
+    }
+    escopo.current++; if (timer.current) clearTimeout(timer.current);
+  }; }, [carregar, api]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Aplica a alteração na tela na hora e a envia ao servidor. Recusada (false) enquanto houver conflito/permissão negada, para não empilhar alterações sem base. */
   const alterar = useCallback((fn: (atual: T) => T): boolean => {
@@ -127,8 +160,16 @@ export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoB
     window.addEventListener("beforeunload", aoSair); return () => window.removeEventListener("beforeunload", aoSair);
   }, []);
 
+  /** Põe a cópia guardada neste aparelho no lugar do que está na tela e a envia (sobre a versão lida agora, nunca às cegas). */
+  const restaurarCopia = useCallback(() => {
+    if (!copia || syncRef.current !== "salvo") return false;
+    const ok = alterar(() => copia.valor);
+    if (ok) setCopia(null);
+    return ok;
+  }, [copia, alterar]);
+
   /** Versão que o servidor confirmou por último (para operações que alteram a linha no próprio servidor). */
   const versaoAtual = useCallback(() => versao.current, []);
 
-  return { carga, sync, mensagem, alterar, recarregar, reler, versaoAtual, tentarAgora, finalizar, sujo: sync !== "salvo" };
+  return { carga, sync, mensagem, alterar, recarregar, reler, versaoAtual, tentarAgora, finalizar, sujo: sync !== "salvo", copia, restaurarCopia, descartarCopia: apagarBackup };
 }

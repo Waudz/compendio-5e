@@ -44,10 +44,10 @@ function useModificadores(refs: { tipo: "monstro" | "personagem" | "npc"; id: st
   };
 }
 
-export function PreparacaoDaIniciativa({ combate, campaignId, retratos, bonus, aplicar, remover, iniciar, descartar, adicionar }: {
+export function PreparacaoDaIniciativa({ combate, campaignId, retratos, bonus, aplicar, remover, iniciar, descartar, podeFinalizar, adicionar }: {
   combate: { combatentes: CombatenteVivo[] }; campaignId: string; retratos: ReadonlyMap<string, string>; /** Bônus já conhecido ao incluir (antes de a ficha ser lida). */ bonus: Record<string, number>;
   aplicar: (fn: (e: EstadoCombate) => EstadoCombate) => boolean;
-  remover: (ids: string[]) => boolean; iniciar: () => void; descartar: () => void; /** Botão de adicionar combatentes. */ adicionar: ReactNode;
+  remover: (ids: string[]) => boolean; iniciar: () => void; descartar: () => void; /** Só com algo a finalizar (participantes ou combate gravado no servidor). */ podeFinalizar: boolean; /** Botão de adicionar combatentes. */ adicionar: ReactNode;
 }) {
   const fonte = useAventureiros();
   const [aventureiros, setAventureiros] = useState<(AventureiroDaPreparacao & { retratoUrl?: string | null })[]>([]);
@@ -117,7 +117,7 @@ export function PreparacaoDaIniciativa({ combate, campaignId, retratos, bonus, a
   return <section className="ini-preparacao" aria-label="Preparação do combate">
     <div className="ini-prep-topo">{adicionar}
       <span className="muted" role="status">{!participantes.length ? "Escolha quem vai ao combate." : faltam ? `Falta${faltam > 1 ? "m" : ""} ${faltam} iniciativa${faltam > 1 ? "s" : ""}.` : "Todas as iniciativas informadas."}</span>
-      <button type="button" className="btn-link" onClick={descartar}>Finalizar combate</button>
+      {podeFinalizar && <button type="button" className="btn-link" onClick={descartar}>Finalizar combate</button>}
       <button type="button" className="btn-primary" disabled={!participantes.length || faltam > 0} onClick={comecar}><Swords size={15} aria-hidden="true"/> Iniciar combate</button>
     </div>
     {!combate.combatentes.length && !aventureiros.length && <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum combatente ainda</strong><span>Use Adicionar combatentes ou envie um encontro preparado.</span></div>}

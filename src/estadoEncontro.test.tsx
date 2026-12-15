@@ -3,7 +3,7 @@ import { abrirEncontro, comecarCombate } from "../tests/combate-ui";
 // Encontros (entrega 3): estados, configuração original x estado atual, vínculo estável com o combate, restauração, duplicação e persistência.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { chaveEncontros, adicionar, remover, combateVazio, enviarParaCombate, lerCombate, lerEncontros, alterarPv, type Encontro, type EstadoCombate } from "./combate";
+import { chaveCombate, chaveEncontros, adicionar, remover, combateVazio, enviarParaCombate, lerCombate, lerEncontros, alterarPv, type Encontro, type EstadoCombate } from "./combate";
 import { concluirEncontro, duplicarEstadoAtual, estadoDe, iniciarSemCombate, marcarEnviado, pendencias, podeRestaurar, reabrirEncontro, restaurarOriginal, sincronizarComCombate } from "./estadoEncontro";
 import { duplicarEncontro } from "./combate";
 
@@ -138,14 +138,21 @@ describe("telas: fim do combate e página do encontro", () => {
   it("em combate: restaurar e concluir ficam bloqueados; atualizar a partir do combate encerra quando o combate acabou", async () => {
     const e = marcarEnviado(goblins(), goblins());
     localStorage.setItem(chaveEncontros("u1", "c1"), JSON.stringify([e]));
+    localStorage.setItem(chaveCombate("u1", "c1"), JSON.stringify(enviarParaCombate(combateVazio(), goblins())));
     render(<EncontrosPanel/>);
     fireEvent.click(await screen.findByRole("button", { name: "Abrir encontro Covil" }));
     const pagina = await screen.findByRole("region", { name: "Página do encontro Covil" });
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); expect(screen.queryByRole("menuitem", { name: "Restaurar original" })).toBeNull(); fireEvent.keyDown(document, { key: "Escape" });
     expect(within(pagina).queryByRole("button", { name: "Concluir encontro" })).toBeNull();
+    localStorage.removeItem(chaveCombate("u1", "c1"));   // o combate acabou em outro lugar
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Atualizar do combate" }));    // não há combate guardado: equivale a combate encerrado
     await waitFor(() => expect(lerEncontros(localStorage.getItem(chaveEncontros("u1", "c1")))[0].estado).toBe("em_andamento"));
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); expect(screen.getByRole("menuitem", { name: "Restaurar original" })).toBeTruthy();
+  });
+  it("encontro marcado em combate sem combate nenhum volta sozinho a em andamento ao abrir os Encontros", async () => {
+    localStorage.setItem(chaveEncontros("u1", "c1"), JSON.stringify([marcarEnviado(goblins(), goblins())]));
+    render(<EncontrosPanel/>);
+    await waitFor(() => { const [enc] = lerEncontros(localStorage.getItem(chaveEncontros("u1", "c1"))); expect(enc.estado).toBe("em_andamento"); expect(enc.atual?.criaturas.some(c => c.noCombate)).toBe(false); });
   });
 });
 
