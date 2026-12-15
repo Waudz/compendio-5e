@@ -25,7 +25,7 @@ function gruposDaCriatura(e: Conhecimento): GrupoChaves[] {
 }
 export function gruposDeChaves(e: Conhecimento): GrupoChaves[] {
   if (e.category === 'monster') return gruposDaCriatura(e);
-  const campos = CAMPOS[e.category] ?? [];
+  const campos = (CAMPOS[e.category] ?? []).filter(c => !c.soMestre);
   const preenchidos = (long: boolean) => campos.filter(c => !!c.long === long && !['nickname', 'knownName', 'rumor'].includes(c.id) && e.fields?.[c.id]?.trim()).map(c => ({ k: c.id, l: c.label }));
   const um = (id: string) => campos.filter(c => c.id === id && e.fields?.[id]?.trim()).map(c => ({ k: c.id, l: c.label }));
   const grupos: GrupoChaves[] = [
