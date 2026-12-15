@@ -37,7 +37,7 @@ export function MinhaFicha({ onOpenContent }: { onOpenContent: (s: TabSpec) => v
 
   if (!cid || !uid || !registros) return <div className="content"><h1>Ficha</h1><p className="notice">Os personagens pertencem a uma campanha. Escolha uma campanha ativa.</p></div>;
   const atual = dados?.cid === cid ? dados : undefined;
-  if (!atual) return <Carregando texto="Carregando ficha…"/>;
+  if (!atual) return <Carregando texto="Carregando ficha…" forma="ficha"/>;
   const meus = [...(atual.meus ?? [])];
   // Sem API de fichas, a demonstração usa exclusivamente o adaptador local, isolado por conta e campanha.
   const locais = !fichas ? armazenamentoLocalExperimental(uid, cid).listar() : [];

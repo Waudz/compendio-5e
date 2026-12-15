@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { RotateCw, TriangleAlert } from 'lucide-react';
 import './ui.css';
 
-export type FormaDoEsqueleto = 'pagina' | 'cartoes' | 'linhas';
+export type FormaDoEsqueleto = 'pagina' | 'cartoes' | 'linhas' | 'ficha';
 const DEMORA = 20_000;
 
 export function Esqueleto({ texto = 'Carregando…', forma = 'pagina', n = 3, onTentar }: { texto?: string; forma?: FormaDoEsqueleto; n?: number; onTentar?: () => void }) {
@@ -15,6 +15,13 @@ export function Esqueleto({ texto = 'Carregando…', forma = 'pagina', n = 3, on
   const barra = (largura: string, classe = '') => <span className={'esq-barra ' + classe} style={{ width: largura }}/>;
   return <div className={'esq esq-' + forma} role="status" aria-busy="true">
     <span className="sr-only">{texto}</span>
+    {forma === 'ficha' && <div className="esq-ficha" aria-hidden="true">
+      <div className="esq-topo esq-ficha-topo"><span className="esq-imagem"/><span className="esq-textos">{barra('35%', 'alta')}{barra('55%')}{barra('18%')}</span></div>
+      <div className="esq-ficha-stats">{Array.from({ length: 6 }, (_, i) => <span key={i} className="esq-caixa"/>)}</div>
+      <span className="esq-caixa esq-ficha-vitais"/>
+      <div className="esq-ficha-abas">{Array.from({ length: 5 }, (_, i) => <span key={i} className="esq-barra"/>)}</div>
+      <div className="esq-ficha-stats">{Array.from({ length: 6 }, (_, i) => <span key={i} className="esq-caixa esq-ficha-attr"/>)}</div>
+    </div>}
     {forma === 'pagina' && <div className="esq-topo" aria-hidden="true"><span className="esq-imagem"/><span className="esq-textos">{barra('60%', 'alta')}{barra('40%')}</span></div>}
     {forma === 'pagina' && <div className="esq-bloco" aria-hidden="true">{barra('100%')}{barra('92%')}{barra('70%')}</div>}
     {forma === 'cartoes' && Array.from({ length: n }, (_, i) => <div className="esq-topo esq-cartao" aria-hidden="true" key={i}><span className="esq-imagem"/><span className="esq-textos">{barra('55%', 'alta')}{barra('35%')}</span></div>)}
