@@ -357,6 +357,17 @@ describe("Compêndio unificado", () => {
     expect(await codex.vinculosDeDiario!("ca")).toEqual([expect.objectContaining({ entryId: pista, diaryId: "diario-1" })]);
     expect(await codexDemo(false, "ca").vinculosDeDiario!("ca")).toEqual([]);
   });
+  it("ficha que virou NPC pelo ciclo de vida aparece entre os NPCs e não em Aventureiros", async () => {
+    const fonte = { listar: vi.fn(async () => ({ ok: true as const, data: [] })), listarTodos: vi.fn(async () => ({ ok: true as const, data: [
+      { id: "pj1", nome: "Lyra", classe: "Ladina", nivel: 3, alcunha: null, descricao: null, retratoUrl: null },
+      { id: "pj2", nome: "Sofia Romanov", classe: "Bárbaro", nivel: 4, alcunha: null, descricao: null, retratoUrl: null, situacao: "npc" }] })) };
+    await mount("mestre", codexDemo(true, "ca"), fonte as unknown as FonteAventureiros);
+    fireEvent.click(portal("Personagens"));
+    const aventureiros = await screen.findByRole("region", { name: "Aventureiros" }).catch(() => null);
+    const sofia = await screen.findByRole("button", { name: /^Sofia Romanov/ });
+    expect(sofia.closest("section")?.querySelector("h2")?.textContent).toMatch(/NPC/);
+    expect(aventureiros ? within(aventureiros).queryByRole("button", { name: /^Sofia Romanov/ }) : null).toBeNull();
+  });
   it("filtro do mestre por conhecimento combina com a pesquisa; o jogador não o recebe", async () => {
     const codex = codexDemo(true, "ca");
     const a = await npc(codex);
