@@ -10,7 +10,7 @@ import {useModoJogador} from '../modoJogador';
 import {CicloProvider,useCiclo} from '../CicloPersonagens';
 import type {AvisoPersonagem} from '../cicloPersonagem';
 import {identidadeSpec} from './navegacao';
-import {useCodexApi,EVENTO_CODEX,type NotificationFeed} from './conhecimento';
+import {useCodexApi,useConhecimento,EVENTO_CODEX,type NotificationFeed} from './conhecimento';
 import {registroSpec} from './navegacao';
 import type {TabSpec} from '../workspace';
 const EMPTY:NotificationFeed={items:[],unread:0,discoveries:0};
@@ -40,7 +40,11 @@ export function NotificacoesProvider({children}:{children:ReactNode}){
  };
 
  useEffect(()=>api&&active?api.assinarMudancas?.(active.campaign.id,()=>window.dispatchEvent(new Event(EVENTO_CODEX))):undefined,[api,active?.campaign.id]);
- useEffect(()=>{const handler=()=>{if(document.visibilityState!=='hidden')refresh();};window.addEventListener(EVENTO_CODEX,handler);window.addEventListener('focus',handler);const timer=setInterval(handler,60000);return()=>{clearInterval(timer);window.removeEventListener(EVENTO_CODEX,handler);window.removeEventListener('focus',handler);};},[]);
+ useEffect(()=>{const handler=()=>{if(document.visibilityState!=='hidden')refresh();};window.addEventListener(EVENTO_CODEX,handler);window.addEventListener('focus',handler);return()=>{window.removeEventListener(EVENTO_CODEX,handler);window.removeEventListener('focus',handler);};},[]);
+ // Sem relógio próprio: um aviso novo nasce de uma revelação, que muda o Compêndio. Quando a lista do Compêndio é relida
+ // (o carimbo mudou, ou a cada minuto em bancos sem a 0071), as notificações são relidas junto.
+ const conhecimento=useConhecimento().items,primeira=useRef(true);
+ useEffect(()=>{if(primeira.current){primeira.current=false;return;}refresh();},[conhecimento]);
  useEffect(()=>{let alive=true;if(pending===scope)return;if(api&&active)void api.feed(active.campaign.id).then(feed=>{if(alive)setState({scope,feed});},()=>{if(alive)setState({scope,feed:EMPTY,error:'Não foi possível carregar as notificações. Tente novamente.'});});return()=>{alive=false;};},[api,scope,version,pending]);
  return <Ctx.Provider value={{scope,busy:pending===scope,seenAll,feed:state?.scope===scope?state.feed:EMPTY,error:state?.scope===scope?state.error:undefined,refresh,seen:async id=>{if(!api)return;await api.seen(id);refresh();}}}><CicloProvider>{children}</CicloProvider></Ctx.Provider>;
 }

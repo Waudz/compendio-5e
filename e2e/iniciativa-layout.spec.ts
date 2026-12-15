@@ -121,7 +121,7 @@ test('menu de ações do turno cabe no painel (tela cheia e celular) e fecha por
   // escolher fecha o menu e preserva a confirmação de finalizar
   await gatilho.click(); await page.getByRole('button', { name: 'Reiniciar rodadas', exact: true }).click(); await expect(menu).toHaveCount(0);
   await gatilho.click(); await page.getByRole('button', { name: 'Finalizar combate', exact: true }).click(); await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
-  await expect(menu).toHaveCount(0); await expect(page.getByRole('button', { name: 'Abrir ficha completa de Goblin', exact: true })).toBeVisible();
+  await expect(menu).toHaveCount(0); await expect(page.getByRole('button', { name: 'Consultar Goblin', exact: true })).toBeVisible();
 });
 
 test('menu de ações do turno em painéis estreitos e em tela dividida', async ({ page }, info) => {

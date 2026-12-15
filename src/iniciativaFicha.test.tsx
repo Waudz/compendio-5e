@@ -24,7 +24,7 @@ let banco: BancoFichas;
 const personagens = { listar: async () => ({ ok: true as const, data: [{ id: "p1", nome: "Lydia", classe: "Guerreira", nivel: 1 }, { id: "p2", nome: "Toran", classe: "Guerreiro", nivel: 1 }] }) };
 const montar = () => render(<AventureirosContext.Provider value={personagens}><RegistrosProvider api={null} fichas={fichasEmMemoria("u1", banco)}><IniciativaPanel/></RegistrosProvider></AventureirosContext.Provider>);
 const fichaDe = (id: string) => banco.fichas.find(f => f.id === id)!;
-const abrirSeletor = async () => { await screen.findByText("Nenhum combatente ainda"); abrirBusca("Personagens"); fireEvent.focus(await screen.findByLabelText("Buscar combatentes")); await screen.findByRole("checkbox", { name: "Selecionar Lydia (personagem)" }); };
+const abrirSeletor = async () => { await screen.findByRole("button", { name: "Adicionar combatentes" }); abrirBusca("Personagens"); fireEvent.focus(await screen.findByLabelText("Buscar combatentes")); await screen.findByRole("checkbox", { name: "Selecionar Lydia (personagem)" }); };
 
 beforeEach(() => {
   localStorage.clear(); escopo = { user: { id: "u1" }, active: { role: "mestre", campaign: { id: "c1", name: "Véu Negro" } } };
@@ -39,19 +39,38 @@ describe("adicionar personagem: PV carregados da ficha", () => {
     await adicionarDaJanela("Lydia (personagem)"); await screen.findByLabelText("Iniciativa de Lydia"); comecarCombate();
     expect((await screen.findByLabelText("PV de Lydia")).textContent).toBe(`PV 5/${MAX}`);
   });
+  it("abre sem a lista do grupo; Incluir aventureiros põe todos de uma vez, e desmarcar tira da lista", async () => {
+    banco.fichas.push({ id: "p2", campaignId: "c1", ownerId: "u2", revision: 1, draft: draft({ id: "p2", name: "Toran", currentHp: 7 }), updatedAt: "" });
+    montar();
+    const incluir = await screen.findByRole("button", { name: "Incluir aventureiros" });
+    expect(screen.getByText("Nenhum aventureiro no combate.")).toBeTruthy();
+    expect(screen.queryByRole("checkbox", { name: "Incluir Lydia" })).toBeNull();   // ninguém listado antes de entrar
+    fireEvent.click(incluir);
+    const caixa = (n: string) => screen.getByRole("checkbox", { name: `Incluir ${n}` }) as HTMLInputElement;
+    expect(caixa("Lydia").checked && caixa("Toran").checked).toBe(true);   // aparecem na hora, antes de as fichas chegarem
+    await waitFor(() => expect((screen.getByLabelText("Iniciativa de Toran") as HTMLInputElement).disabled).toBe(false));
+    expect(screen.getByText("Faltam 2 iniciativas.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Incluir aventureiros" })).toBeNull();   // todos já estão no combate
+    fireEvent.click(caixa("Toran"));
+    await waitFor(() => expect(screen.queryByRole("checkbox", { name: "Incluir Toran" })).toBeNull());
+    expect(screen.getByRole("button", { name: "Incluir os outros aventureiros (1)" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Tirar todos" }));   // desfaz a seleção inteira de uma vez
+    await waitFor(() => expect(screen.getByText("Nenhum aventureiro no combate.")).toBeTruthy());
+    expect(screen.getByRole("button", { name: "Incluir aventureiros" })).toBeTruthy();
+  });
   it("personagem sem ficha guiada: bloqueia inclusão e não oferece PV manual", async () => {
     montar(); await abrirSeletor();
     expect(screen.queryByLabelText(/PV máximo manual/)).toBeNull();
     await adicionarDaJanela("Toran (personagem)");
     expect(await screen.findByText(/Não foi possível adicionar Toran/)).toBeTruthy();
-    expect(screen.getByText("Nenhum combatente ainda")).toBeTruthy();
+    expect(screen.getByText("Escolha quem vai ao combate.")).toBeTruthy();   // ninguém entrou
   });
   it("sem rede ao ler a ficha: bloqueia inclusão e avisa", async () => {
     montar(); await abrirSeletor(); banco.rede.caida = true;
     await adicionarDaJanela("Lydia (personagem)");
     expect(await screen.findByText(/Não foi possível adicionar Lydia/)).toBeTruthy();
     expect(screen.queryByLabelText("PV de Lydia")).toBeNull();
-    expect(screen.getByText("Nenhum combatente ainda")).toBeTruthy();
+    expect(screen.getByText("Escolha quem vai ao combate.")).toBeTruthy();
   });
 });
 
