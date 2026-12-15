@@ -437,3 +437,9 @@
 
 /* oculto dos jogadores: cartão mais apagado, sem ícone (o estado fica no menu ⋮) */
 .cd-cards > li.cd-apagado .cd-card-main { opacity:.55; }
+
+/* Cartões e linhas de personagem: todos com a mesma altura, com ou sem detalhe, PV ou selo */
+.cd-cards.grade > li.cd-com-estado .cd-card-operacional-detalhes { box-sizing:border-box; height:36px; margin:8px 12px 0; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:16px; }
+.cd-cards.grade > li.cd-com-estado .cd-card-estado { box-sizing:border-box; height:50px; overflow:hidden; }
+.cd-cards.enxuto.lista > li.cd-com-estado { min-height:60px; align-items:center; }
+.cd-cards.enxuto.lista > li.cd-com-estado .retrato-q { width:44px !important; height:44px !important; flex:none; }
