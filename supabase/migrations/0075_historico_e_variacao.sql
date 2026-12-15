@@ -320,6 +320,42 @@ end $$;
 revoke all on function public.codex_entrega_comercial_lote(uuid,uuid,uuid,int,jsonb,uuid,jsonb) from public,anon;
 grant execute on function public.codex_entrega_comercial_lote(uuid,uuid,uuid,int,jsonb,uuid,jsonb) to authenticated;
 
+-- 5) As variações de aparência cadastradas no catálogo (nomes e descrições narrativas) nunca eram devolvidas ao app: agora o mestre as recebe.
+--    Jogadores continuam sem elas. Só acrescenta um campo ao que a função já devolvia.
+create or replace function public.codex_definitions_for(p_campaign uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $$
+declare master boolean;
+begin
+ if auth.uid() is null or not public.is_member(p_campaign) then raise exception 'sem_permissao' using errcode='42501'; end if;
+ master:=public.is_master(p_campaign);
+ return coalesce((
+  select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('kind',d.kind,'definitionId',d.definition_id,
+    'baseId',case when master then d.base_id end,'version',d.version,
+    'data',jsonb_build_object('definition',d.data->'definition','descricao',d.data->'descricao','variacoes',case when master then d.data->'variacoes' end))) order by d.updated_at,d.definition_id)
+  from public.campaign_definitions d where d.campaign_id=p_campaign and (master
+   -- definições de criaturas são exclusivas do mestre, mesmo com a página totalmente revelada
+   or (d.kind='item' and exists(select 1 from public.campaign_known_items k where k.campaign_id=p_campaign and k.definition_id=d.definition_id))
+   or (d.kind='item' and exists(select 1 from public.campaign_codex c join public.notes n on n.id=c.id
+        where c.campaign_id=p_campaign and c.category=d.kind and c.system_id='dnd5e-2014' and c.definition_id=d.definition_id
+         and c.visible and c.deleted_at is null and n.deleted_at is null and public.codex_identified(c.revealed,n.meta->'sheet')))
+   or (d.kind='item' and exists(select 1 from private_ficha.itens_vistos v join public.character_sheets s on s.character_id=v.character_id
+        where s.campaign_id=p_campaign and s.owner_id=auth.uid() and v.item_id=d.definition_id)))
+ ),'[]'::jsonb) || coalesce((
+  select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('kind','item','definitionId',m.token,'version',1,'mask',true,
+    'identifiesAs',case when master then m.definition_id end,
+    'document',case when m.definition_id ~ '^custom-desc-(carta|mapa|livro|diario-encontrado|documento|objeto-relevante)-' then true end,
+    'data',jsonb_build_object('definition',jsonb_strip_nulls(jsonb_build_object('id',m.token,'en','Unidentified','nome',m.nome,'categoria',coalesce(m.base->>'categoria','equipamento'),'raridade','mundano','peso',m.peso,'arma',m.base->'arma','armadura',m.base->'armadura','imagem',m.base->'imagem')),
+      'descricao',nullif(m.descricao,'')))) order by m.created_at,m.token)
+  from private_ficha.mascaras m where m.campaign_id=p_campaign and m.identified_at is null and (master
+   or exists(select 1 from private_ficha.itens_vistos v join public.character_sheets s on s.character_id=v.character_id
+        where s.campaign_id=p_campaign and s.owner_id=auth.uid() and v.item_id=m.token))
+ ),'[]'::jsonb);
+end $$;
+
 -- O app pergunta antes de mostrar o histórico consolidado e a escolha de variação na caixa de venda.
 create or replace function public.codex_comercio_0075_capability() returns boolean language sql stable set search_path='' as $$ select true $$;
 revoke all on function public.codex_comercio_0075_capability() from public,anon;
