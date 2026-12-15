@@ -58,7 +58,12 @@ export async function reduzir(arquivo: File): Promise<string> {
   throw Error('Não foi possível reduzir a imagem. Tente outra.');
 }
 
-export function JanelaDeImagensPadrao({ onFechar, tipoInicial, onUsar }: { onFechar: () => void; /** Abre já com a galeria deste tipo aberta ("Gerenciar imagens" do registro). */ tipoInicial?: string; /** Aberta de um documento: a foto escolhida vai só para ele. */ onUsar?: (foto: File) => void }) {
+export function JanelaDeImagensPadrao(p: { onFechar: () => void; /** Abre já com a galeria deste tipo aberta ("Gerenciar imagens" do registro). */ tipoInicial?: string; /** Aberta de um documento: a foto escolhida vai só para ele. */ onUsar?: (foto: File) => void }) {
+  return <ImagensPadrao {...p}/>;
+}
+
+/** Imagens padrão dos documentos. Em janela (aberta de um documento) ou dentro das Configurações da campanha (sem `onFechar`). */
+export function ImagensPadrao({ onFechar, tipoInicial, onUsar }: { onFechar?: () => void; tipoInicial?: string; onUsar?: (foto: File) => void }) {
   const api = useCodexApi(), { active } = useCampaigns(), imagens = useImagensPadrao(), cid = active?.campaign.id;
   const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(''), [aberto, setAberto] = useState<string | undefined>(tipoInicial);
   const [galeria, setGaleria] = useState<ImagemDaGaleria[]>([]), [comGaleria, setComGaleria] = useState(false);
@@ -95,10 +100,11 @@ export function JanelaDeImagensPadrao({ onFechar, tipoInicial, onUsar }: { onFec
     if (!api?.definirImagemPadrao || !cid) return;
     executar(async () => { for (const t of alvos) await api.definirImagemPadrao!(cid, t, valor); });
   };
-  return <Modal titulo="Imagens padrão" largura={720} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={<>{!(comGaleria && aberto) && <>
+  const acoes = <>{!(comGaleria && aberto) && <>
     <button type="button" className="btn-secondary" disabled={!api?.definirImagemPadrao || todasDesativadas || ocupado} onClick={() => { void confirmarApp('Desativar as imagens padrão de todos os tipos?', { titulo: 'Desativar imagens', acao: 'Desativar', perigo: true }).then(ok => { if (ok) gravarVarios(tipos, SEM_IMAGEM); }); }}>Desativar todas</button>
     <button type="button" className="btn-secondary" disabled={!alterados || ocupado} onClick={() => { void confirmarApp('Restaurar as imagens originais de todos os tipos?', { titulo: 'Restaurar imagens', acao: 'Restaurar' }).then(ok => { if (ok) gravarVarios(tipos.filter(x => imagens.dados[x]), null); }); }}>Restaurar todas</button></>}
-    <button type="button" className="btn-primary" onClick={onFechar}>Fechar</button></>}>
+    {onFechar && <button type="button" className="btn-primary" onClick={onFechar}>Fechar</button>}</>;
+  const corpo = <>
     <p className="muted">{onUsar ? '"Usar neste documento" troca só a imagem dele; "Usar como padrão" vale para todos do mesmo tipo.' : 'Valem só para esta campanha. Documentos com imagem própria não mudam.'}</p>
     {erro && <Aviso erro t={erro}/>}
     {comGaleria && aberto ? (() => {
@@ -133,7 +139,9 @@ export function JanelaDeImagensPadrao({ onFechar, tipoInicial, onUsar }: { onFec
       </li>;
     })}</ul>}
     <input ref={arquivo} type="file" accept="image/png,image/jpeg,image/webp" hidden aria-label="Arquivo da imagem padrão" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) enviar(alvo.current, f); }}/>
-  </Modal>;
+  </>;
+  if (onFechar) return <Modal titulo="Imagens padrão" largura={720} sistema="sistema-dnd" onFechar={onFechar} ocupado={ocupado} acoes={acoes}>{corpo}</Modal>;
+  return <div className="sistema-dnd config-imagens">{corpo}<div className="row config-acoes">{acoes}</div></div>;
 }
 
 /** Imagem da galeria como arquivo, para virar a imagem própria do documento: em texto (antiga) ou já no Storage (0068). */

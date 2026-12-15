@@ -1,15 +1,13 @@
 import { PERFIL_ATUALIZADO } from "./profiles";
 import { useModoJogador } from "./modoJogador";
 import { confirmarApp } from "./ui/ConfirmarGlobal";
-import { Ellipsis, LogOut , UserPlus } from "lucide-react";
+import { LogOut, Trash2, UserPlus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { lembrado, lembrar } from "./memoria";
 import { pedirGerenciar } from "./gerenciarCampanha";
 import { convitePendente, esquecerConvite } from "./convite";
 import { Esqueleto } from "./ui/Esqueleto";
-import { useFecharMenu } from "./useFecharMenu";
 import { useAuth } from "./AuthContext";
-import { ChaveDoAssistente } from "./assistente/ChaveDoAssistente";
 import { useCampaigns } from "./CampaignsContext";
 import { MAX_DESCRIPTION, MAX_NAME, validateCampaign, validateCode, type Invite, type Member, type Res, type CampaignApi } from "./campaigns";
 import type { NavMode } from "./navigation";
@@ -139,31 +137,18 @@ export function CampaignsPanel({ onOpen }: { onOpen: (s: TabSpec, mode?: NavMode
   </div>;
 }
 
-/** Ações do próprio participante, recolhidas num menu "…" (mesmo visual e fechamento dos outros menus). */
-function MenuParticipante({ sair, desativado }: { sair: () => void; desativado: boolean }) {
-  const [aberto, setAberto] = useState(false), menu = useRef<HTMLDivElement>(null), gatilho = useRef<HTMLButtonElement>(null);
-  useFecharMenu(aberto, menu, gatilho, () => setAberto(false));
-  return <div className="menu-participante">
-    <button ref={gatilho} type="button" className="btn-secondary ini-icone" aria-label="Mais opções da sua participação" title="Mais opções" aria-expanded={aberto} disabled={desativado} onClick={() => setAberto(a => !a)}><Ellipsis size={16} aria-hidden="true"/></button>
-    {aberto && <div ref={menu} className="barra-menu menu-participante-opcoes"><button type="button" className="btn-secondary menu-sair" onClick={() => { setAberto(false); sair(); }}><LogOut size={15} aria-hidden="true"/> Sair da campanha</button></div>}
-  </div>;
-}
-
-/** Detalhes de uma campanha: dados básicos, participantes e convites. */
-export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false, onGerenciar }: { id: string; onOpen: (s: TabSpec, mode?: NavMode) => void; embedded?: boolean; readOnly?: boolean; onGerenciar?: () => void }) {
-  const { api: completa, consulta, memberships, activeId, setActive, refresh } = useCampaigns();
+/** Participantes e convites de uma campanha. No Início (`readOnly`) só a lista; nas Configurações, também remover e convidar. */
+export function CampaignPanel({ id, readOnly = false, onGerenciar }: { id: string; readOnly?: boolean; onGerenciar?: () => void }) {
+  const { api: completa, consulta, memberships, refresh } = useCampaigns();
   // na prévia do jogador só há a leitura dos participantes; as ações abaixo não aparecem
   const previa = useModoJogador().ativa, api = completa as CampaignApi, leitura = completa ?? consulta ?? null;
-  const unsaved = useUnsaved();
   const { user } = useAuth();
   const mem = memberships.find(m => m.campaign.id === id);
   const isMaster = mem?.role === "mestre";
-  const [name, setName] = useState(mem?.campaign.name ?? ""), [desc, setDesc] = useState(mem?.campaign.description ?? "");
   const memoria = leitura ? { dono: leitura, chave: `membros|${user?.id}|${id}` } : undefined;
   const [members, setMembers] = useState<Member[] | null>(() => lembrado<Member[]>(memoria) ?? null), [invites, setInvites] = useState<Invite[]>([]);
-  const [loadErr, setLoadErr] = useState<string | null>(null), [confirmDelete, setConfirmDelete] = useState(false);
-  useEffect(() => { setName(mem?.campaign.name ?? ""); setDesc(mem?.campaign.description ?? ""); }, [mem?.campaign.name, mem?.campaign.description]);
-  const save = useAction(), people = useAction(), inv = useAction(), danger = useAction();
+  const [loadErr, setLoadErr] = useState<string | null>(null);
+  const people = useAction(), inv = useAction();
 
   const load = useCallback(async () => {
     if (!leitura || !mem) return;
@@ -177,35 +162,12 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false, 
 
   if (!leitura) return <NeedLogin title="Campanha"/>;
   if (!mem) return <div className="auth"><h1>Campanha</h1><div className="notice">Você não participa desta campanha (ou ela foi removida).</div></div>;
-  const c = mem.campaign;
-
-  const onSave = async (e: FormEvent) => {
-    e.preventDefault();
-    const bad = validateCampaign(name, desc); if (bad) { save.setMsg({ kind: "err", text: bad }); return; }
-    const r = await save.run(() => api.update(id, name, desc), "Informações salvas.");
-    if (r?.ok) { await refresh(); onOpen({ kind: "campanha", ref: id, title: r.data.name }); }
-  };
   const act = async (fn: () => Promise<Res<unknown>>, okText: string, target = people) => { const r = await target.run(fn, okText); if (r?.ok) { await load(); await refresh(); } };
   // relê a lista depois de remover (também na falha: a pessoa pode já ter saído), para não sobrar quem não está mais na campanha
-  const leave = async (uid: string) => {
-    const eu = uid === user?.id, r = await people.run(() => api.removeMember(id, uid), eu ? "Você saiu da campanha." : "Participante removido.");
-    if (r?.ok && eu) { if (activeId === id) setActive(null); } else await load();
-    if (r?.ok) await refresh();
-  };
+  const leave = async (uid: string) => { const r = await people.run(() => api.removeMember(id, uid), "Participante removido."); await load(); if (r?.ok) await refresh(); };
   const remover = (uid: string, nome: string) => void confirmarApp(`Remover ${nome} da campanha? A pessoa deixa de ter acesso e precisa de um novo convite para voltar.`, { titulo: "Remover participante", acao: "Remover", perigo: true }).then(ok => { if (ok) void leave(uid); });
 
-  return <div className={embedded ? "campaign-admin" : "auth wide"}>{!embedded && <><h1>{c.name}</h1>
-    <p><span className="badge">{isMaster ? "Mestre" : "Jogador"}</span>{c.id === activeId ? <span className="badge on">Ativa</span> : <button className="btn-link" onClick={async () => { if (await unsaved.confirmAll()) setActive(id); }}>Tornar ativa</button>}</p>
-
-    <h2>Informações</h2>
-    {isMaster ? <form noValidate onSubmit={onSave}>
-      <label>Nome<input value={name} maxLength={MAX_NAME} onChange={e => setName(e.target.value)}/></label>
-      <label>Descrição<textarea value={desc} maxLength={MAX_DESCRIPTION} rows={3} onChange={e => setDesc(e.target.value)}/></label>
-      <button className="btn-secondary" disabled={save.busy}>{save.busy ? "Salvando…" : "Salvar informações"}</button></form>
-      : c.description && <p>{c.description}</p>}
-    <Notice m={save.msg}/>
-
-</>}
+  return <div className="campaign-admin">
 
     <h2>Participantes</h2>
     {loadErr && <div className="notice err" role="alert">{loadErr} <button className="btn-link" onClick={() => void load()}>Tentar de novo</button></div>}
@@ -215,7 +177,6 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false, 
       <div className="row">
         {isMaster && !readOnly && m.user_id !== user?.id && <>
           <button className="btn-secondary" disabled={people.busy} onClick={() => remover(m.user_id, m.display_name)}>Remover</button></>}
-        {m.user_id === user?.id && !isMaster && !previa && <MenuParticipante desativado={people.busy} sair={() => { void confirmarApp(`Sair da campanha "${c.name}"? Você deixará de ter acesso a ela e precisará de um novo convite para voltar.`, { titulo: 'Sair da campanha', acao: 'Sair', perigo: true }).then(ok => { if (ok) void leave(m.user_id); }); }}/>}
       </div></li>)}</ul>
     <Notice m={people.msg}/>
     {readOnly && onGerenciar && <button type="button" className="btn-secondary btn-convidar" onClick={onGerenciar}><UserPlus size={15} aria-hidden="true"/> Convidar ou remover jogadores</button>}
@@ -230,14 +191,26 @@ export function CampaignPanel({ id, onOpen, embedded = false, readOnly = false, 
       {invites.length === 0 && <p>Nenhum convite ativo.</p>}
       <button className="btn-primary" disabled={inv.busy} onClick={() => act(() => api.createInvite(id), "Convite criado.", inv)}>{inv.busy ? "Criando…" : "Criar convite"}</button>
       <Notice m={inv.msg}/>
+    </>}
+  </div>;
+}
 
-      <ChaveDoAssistente campanha={id}/>
-
-      <h2>Zona de risco</h2>
-      {!confirmDelete ? <button className="btn-secondary danger" onClick={() => setConfirmDelete(true)}>Excluir campanha</button>
-        : <div className="notice err" role="alertdialog">Excluir “{c.name}” apaga participantes e convites e não pode ser desfeito.
-          <div className="row"><button className="btn-secondary danger" disabled={danger.busy} onClick={async () => { const r = await danger.run(() => api.remove(id)); if (r?.ok) { if (activeId === id) setActive(null); await refresh(); } }}>Excluir definitivamente</button>
-            <button className="btn-secondary" onClick={() => setConfirmDelete(false)}>Cancelar</button></div></div>}
-      <Notice m={danger.msg}/></>}
+/** Zona de risco das Configurações: o mestre exclui a campanha; o jogador sai dela. Sempre com confirmação. */
+export function ZonaDeRisco({ id }: { id: string }) {
+  const { api, memberships, activeId, setActive, refresh } = useCampaigns(), { user } = useAuth();
+  const mem = memberships.find(m => m.campaign.id === id), acao = useAction();
+  if (!api || !mem || !user) return null;
+  const c = mem.campaign, mestre = mem.role === "mestre";
+  const executar = async () => {
+    const r = await acao.run(() => (mestre ? api.remove(id) : api.removeMember(id, user.id)));
+    if (r?.ok) { if (activeId === id) setActive(null); await refresh(); }
+  };
+  const pedir = () => void (mestre
+    ? confirmarApp(`Excluir "${c.name}" apaga participantes e convites e não pode ser desfeito.`, { titulo: "Excluir campanha", acao: "Excluir definitivamente", perigo: true })
+    : confirmarApp(`Sair da campanha "${c.name}"? Você deixará de ter acesso a ela e precisará de um novo convite para voltar.`, { titulo: "Sair da campanha", acao: "Sair", perigo: true })).then(ok => { if (ok) void executar(); });
+  return <div className="config-risco">
+    <p className="muted">{mestre ? "Excluir a campanha apaga participantes e convites. Não pode ser desfeito." : "Ao sair, você deixa de ver esta campanha e precisa de um novo convite para voltar."}</p>
+    <button type="button" className="btn-secondary danger" disabled={acao.busy} onClick={pedir}>{mestre ? <><Trash2 size={15} aria-hidden="true"/> Excluir campanha</> : <><LogOut size={15} aria-hidden="true"/> Sair da campanha</>}</button>
+    <Notice m={acao.msg}/>
   </div>;
 }
