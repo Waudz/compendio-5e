@@ -527,3 +527,10 @@
 .cd-cards.cd-pessoas.grade .cd-card-main > span:last-child { padding:6px 8px; }
 .cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-detalhe { font-size:11px; letter-spacing:-.005em; }
 .cd-cards.cd-pessoas.grade .cd-estado-pv { font-size:11px; }
+
+/* Cartão de personagem na grade: PV na linha do nome; uma informação por linha (alcunha, raça · classe · nível, responsável) */
+.cd-cards.cd-pessoas.grade .cd-pessoa-estado { margin:0 0 0 auto; padding-left:4px; min-height:0; flex:none; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-nome { gap:5px; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-nome > strong { flex:0 1 auto; }
+.cd-pessoa-linhas { display:grid; gap:0; min-width:0; }
+.cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-linha { display:block; font-size:11px; line-height:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-2); }
