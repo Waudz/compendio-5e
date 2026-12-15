@@ -26,7 +26,6 @@ import { RegistroCompendioPagina } from "./Paginas";
 import { EditorConhecimento } from "./RegistrosCampanha";
 import { Modal } from "../ui/Modal";
 import { CabecalhoFicha, CartaEmbutidaContext } from "../ficha/CabecalhoFicha";
-import { RetratoQuadrado } from "../RetratoCombate";
 import "../ficha/ficha.css";
 import { ImagemRegistro } from "./VisaoRegistro";
 import { avisarConhecimento } from "./conhecimento";
@@ -187,9 +186,11 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
         <button type="button" className="btn-link" aria-current={i === caminho.length - 1 ? "location" : undefined} onClick={() => onSelecionar(l.id)}>{l.title}</button></span>)}
     </nav>
     {/* a mesma identidade das fichas de personagem, NPC, criatura e recipiente */}
+    {/* foto panorâmica em banner largo (21:9, altura limitada); sem imagem não há banner, só o título */}
+    {local.entry?.imagePath && <div className="local-banner"><ImagemRegistro entry={local.entry} tamanho={400} ampliar/></div>}
     <div className="ficha ficha-jogo local-ficha"><section className="ficha-cabecalho" aria-label="Resumo do local">
       <CabecalhoFicha nome={local.title} linhas={local.entry?.fields?.type ? <p className="ficha-linha-origem">{local.entry.fields.type}</p> : null}
-        retrato={<span className="ficha-retrato">{local.entry?.imagePath ? <ImagemRegistro entry={local.entry} tamanho={104} ampliar/> : <RetratoQuadrado icone={MapPin} tamanho={local.entry?.imagePath ? 104 : 64}/>}</span>}
+        retrato={null}
         acoes={<>{mestre && local.entry && <><BotaoDeVisibilidade entry={local.entry}/><button type="button" className="ficha-botao" onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button></>}
           <MenuDeAcoes rotulo="Mais ações do local" acoes={[...(mestre ? [{ rotulo: "Criar local dentro deste", icone: Plus, acao: () => setCriandoFilho(true) }, { rotulo: "Vincular local existente", icone: MapPin, acao: () => setVinculando(true) }] : []), ...acoesDeFixar(local.entry)]}/></>}/>
     </section></div>

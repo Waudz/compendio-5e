@@ -1,6 +1,7 @@
 /** Carta narrativa de um registro. A mesma composição serve ao mestre, ao jogador e à prévia; o jogador e a prévia
  *  exibem exclusivamente o que veio na projeção do servidor. Criaturas nunca mostram estatísticas aqui. */
 import { Oculto } from './Oculto';
+import { useCiclo } from '../CicloPersonagens';
 import { SeloDoRetrato } from './SeloDoRetrato';
 import { estaRevelada } from './chaves';
 import { apresentarNome, alcunhaDoNpc, exibicaoDoNpc } from '../rules/nome-exibicao';
@@ -138,7 +139,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const { vagas } = separarVinculos(entry.category, links);
   const pais = entry.category === 'location' ? superiores(links) : [];
   const pai = pais.length === 1 ? pais[0] : undefined;
-  const { active } = useCampaigns();
+  const { active } = useCampaigns(), ciclo = useCiclo();
   const { items } = useConhecimento();
   const capaDoRegistro = useCapaDoRegistro(entry);
   const noLinha = LINHA[entry.category] ?? [];
@@ -198,7 +199,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
     for (const id of new Set(vinculosDeNpc.filter(g => g.record === entry.id).flatMap(g => g.members))) {
       if (items.some(i => i.id === id) || pessoas.some(p => p.id === id)) continue;
       const r = rows.find(x => x.id === id);
-      if (r) pessoas.push({ id, title: r.title, category: r.category, spec: identidadeSpec(id, r.title), detalhe: r.subtitle ?? '', selos: [], oculto: false });
+      if (r) pessoas.push({ id, title: r.title, category: r.category, spec: identidadeSpec(id, r.title), detalhe: r.pc ? [(r.pc as {raca?:string}).raca, (r.pc as {classeNaLista?:string}).classeNaLista ?? r.pc.classe, r.pc.nivel != null ? `nível ${r.pc.nivel}` : null].filter(Boolean).join(' · ') : r.subtitle ?? '', selos: ciclo.companheiroDe(id) ? ['companheiro'] : [], oculto: false });
     }
     pessoas.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
   }

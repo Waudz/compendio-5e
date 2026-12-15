@@ -35,7 +35,10 @@ export function useVinculos(id: string, data: ReturnType<typeof useLinhasCampanh
   const scope = `${active?.campaign.id}:${active?.role}:${id}`;
   useEffect(() => {
     let alive = true;
-    if (id && data.api && active) void data.api.links(active.campaign.id, id).then(
+    // ficha de personagem sem registro no Compêndio não tem vínculos: o servidor recusa a consulta (sem_permissao)
+    const semRegistro = data.rows.some(r => r.id === id && !r.entry && r.pc);
+    if (id && data.api && active && semRegistro) setState({ scope, items: [] });
+    else if (id && data.api && active) void data.api.links(active.campaign.id, id).then(
       items => { if (alive) setState({ scope, items }); },
       () => { if (alive) setState({ scope, items: [], error: 'Não foi possível carregar os vínculos. Verifique a conexão e as migrações do Compêndio.' }); });
     return () => { alive = false; };

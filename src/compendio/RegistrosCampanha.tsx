@@ -14,6 +14,7 @@ import {VITALIDADES,avisarVida,useBancoDeNpcs,type EstadoVitalidade} from "../np
 import {novaOperacao} from "../vitais/vitais";
 import { Modal } from "../ui/Modal";
 import { EditorEnquadramento } from "../imagem/EditorEnquadramento";
+import { PROPORCAO_CAPA } from "../CapaCampanha";
 import { ENQUADRAMENTO_PADRAO, juntar, type Enquadramento } from "../imagem/enquadramento";
 import { CAMPOS, type Campo } from "./campos";
 import { nomeAparentePadrao, useBancoDeItens } from "./dadosDaCampanha";
@@ -511,7 +512,7 @@ export function EditorConhecimento({
           <label>Capa personalizada do mapa<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; setArquivoDaCapa(f); if (f) setSemCapaPropria(false); }}/></label>
           {entry?.coverPath && !semCapaPropria && !arquivoDaCapa && <p className="muted">Há uma capa personalizada. <button type="button" className="btn-link" onClick={() => setSemCapaPropria(true)}>Remover capa</button></p>}
         </div>}
-      {crop&&preview&&<EditorEnquadramento titulo="Enquadrar imagem" src={preview} inicial={framing} proporcao={1} onCancelar={()=>setCrop(false)} onConfirmar={value=>{setFraming(value);setCrop(false);}}/>}
+      {crop&&preview&&<EditorEnquadramento titulo={category==="location"?"Enquadrar foto do local":"Enquadrar imagem"} src={preview} inicial={framing} proporcao={category==="location"?PROPORCAO_CAPA:1} onCancelar={()=>setCrop(false)} onConfirmar={value=>{setFraming(value);setCrop(false);}}/>}
       </div>
       <div className="cd-editor-grade">
       <label>
