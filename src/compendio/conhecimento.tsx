@@ -102,6 +102,12 @@ export type CodexAviso = {
   read_at: string | null;
   created_at: string;
 };
+/** 0075: uma mudança de quantidade (moeda ou exemplar) no histórico consolidado. */
+export type OrigemDoMovimento = "compra" | "venda" | "recompensa" | "transferencia" | "consumo" | "ajuste";
+export type Movimentacao = { id: number; alvoTipo: "ficha" | "npc" | "recipiente"; alvoId: string; alvoNome: string; ator: string | null; origem: OrigemDoMovimento; texto: string; tipo: "moeda" | "item"; chave: string; item: ItemDeNpc | null; delta: number; antes: number; depois: number; em: string };
+export type FiltroDeMovimentacoes = { alvo?: string; tipo?: "moeda" | "item"; origem?: OrigemDoMovimento; desde?: string; antesDe?: number; limite?: number };
+/** Aparência da variação escolhida na linha da venda (0075): só nome, descrição e imagem do exemplar entregue. */
+export type AparenciaDaLinha = { customName?: string; description?: string; imageId?: string };
 export type ComercioPorOfertas = { id: string; nome: string; financeiro: string | null; version: number; vinculos: string[] };
 export type OfertaDoInventario = { unlimited?:boolean; exemplar: ItemDeNpc; oferta: string | null; valor: number | null; moeda: Preco["u"] | null };
 export type OrigemComercial = { id: string; nome: string; itens: OfertaDoInventario[] };
@@ -218,8 +224,12 @@ export interface CodexApi {
     disponivel: () => Promise<boolean>;
     /** 0073: NPC acompanhante pode pagar, troco sem electro/platina e "Pagou…" no histórico. Falso enquanto não aplicada. */
     v0073?: () => Promise<boolean>;
-    entregar: (cid: string, origem: { comercio?: string; storage?: string; version: number }, linhas: { item: string; destino: string; quantidade: number; tipo?: "produto" | "consumo" | "servico" | "levar" }[], operacao: string, pagamentos: { pagador: string; valor: number; moeda: string }[]) => Promise<void>;
+    /** 0075: variação por linha e histórico consolidado. Falso enquanto não aplicada. */
+    v0075?: () => Promise<boolean>;
+    entregar: (cid: string, origem: { comercio?: string; storage?: string; version: number }, linhas: { item: string; destino: string; quantidade: number; tipo?: "produto" | "consumo" | "servico" | "levar"; aparencia?: AparenciaDaLinha }[], operacao: string, pagamentos: { pagador: string; valor: number; moeda: string }[]) => Promise<void>;
   };
+  /** 0075: histórico consolidado de movimentações (o mestre vê tudo; o jogador, as próprias fichas). */
+  movimentacoes?: { disponivel: () => Promise<boolean>; listar: (cid: string, filtro: FiltroDeMovimentacoes) => Promise<Movimentacao[]> };
   inventarioDosLocais?(): Promise<boolean>;
   todosOsDepositos?(cid: string): Promise<Deposito[]>;
   /** 0040: religar o NPC e o local de um armazenamento já criado, e coletar de um recipiente na recompensa de um encontro. Falso enquanto não aplicada. */
@@ -246,6 +256,8 @@ export interface CodexApi {
   distribuirOrigens?(cid: string, pedido: { encontroId: string; entradas: EntradaDeLoot[]; versao: number; operacao: string }): Promise<{ encounterVersion: number }>;
   coletarLoteDoDeposito?(cid: string, id: string, entradas: EntradaDeColeta[], encontro: { id: string; versao: number }): Promise<{ items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number }>;
   inventarioNpc?(): Promise<boolean>;
+  /** 0074: inventário do grupo (um recipiente da campanha que todos os membros veem). */
+  grupo?: import("../grupo/tipos").ApiDoGrupo;
   lerInventarioNpc?(cid: string, noteId: string): Promise<InventarioDeNpc>;
   salvarInventarioNpc?(cid: string, noteId: string, version: number, items: InventarioDeNpc["items"], coins: InventarioDeNpc["coins"]): Promise<InventarioDeNpc>;
   /** Entrega a um personagem; não existe retirada sem destino. */
@@ -379,6 +391,18 @@ function conferirComercio(r: { error: unknown }): void {
   const m = (r.error as { message?: string } | null)?.message;
   if (r.error) throw Error(Object.entries(RECUSAS_DE_COMERCIO).find(([k]) => m?.includes(k))?.[1] ?? "Não foi possível gravar. Nada foi alterado.");
 }
+const RECUSAS_DO_GRUPO: Record<string, string> = {
+  quantidade_insuficiente: "Não há mais essa quantidade. O inventário foi atualizado.",
+  moedas_insuficientes: "Não há moedas suficientes. Nada foi alterado.",
+  personagem_indisponivel: "Você só pode mover itens dos seus próprios personagens.",
+  destino_cheio: "O destino não comporta tantas moedas. Nada foi alterado.",
+  sem_permissao: "Você não participa desta campanha.",
+};
+function conferirGrupo(r: { error: unknown }): void {
+  const m = (r.error as { message?: string } | null)?.message;
+  if (r.error) throw Error(Object.entries(RECUSAS_DO_GRUPO).find(([k]) => m?.includes(k))?.[1] ?? conferirComercioMensagem(m));
+}
+const conferirComercioMensagem = (m?: string) => Object.entries(RECUSAS_DE_COMERCIO).find(([k]) => m?.includes(k))?.[1] ?? "Não foi possível gravar. Nada foi alterado.";
 const recusaDoInventario = (error: unknown) => {
   const m = (error as { message?: string } | null)?.message ?? "";
   if (m.includes("quantidade_insuficiente")) return "O NPC não tem mais essa quantidade. A lista foi atualizada.";
@@ -510,10 +534,26 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     entregaComercial: {
       disponivel: async () => { const r = await client.rpc("codex_entrega_comercial_capability"); return !r.error && r.data === true; },
       v0073: async () => { const r = await client.rpc("codex_comercio_0073_capability"); return !r.error && r.data === true; },
+      v0075: async () => { const r = await client.rpc("codex_comercio_0075_capability"); return !r.error && r.data === true; },
       entregar: async (cid, origem, linhas, operacao, pagamentos) => conferirComercio(await client.rpc("codex_entrega_comercial_lote", {
         p_campaign: cid, p_comercio: origem.comercio ?? null, p_storage: origem.storage ?? null,
         p_version: origem.version, p_linhas: linhas, p_operation: operacao, p_pagamentos: pagamentos,
       })),
+    },
+    movimentacoes: {
+      disponivel: async () => { const r = await client.rpc("codex_comercio_0075_capability"); return !r.error && r.data === true; },
+      listar: async (cid, f) => {
+        let q = client.from("codex_movimentacoes").select("id,alvo_tipo,alvo_id,alvo_nome,ator,origem,texto,tipo,chave,item,delta,antes,depois,em").eq("campaign_id", cid);
+        if (f.alvo) q = q.eq("alvo_id", f.alvo);
+        if (f.tipo) q = q.eq("tipo", f.tipo);
+        if (f.origem) q = q.eq("origem", f.origem);
+        if (f.desde) q = q.gte("em", f.desde);
+        if (f.antesDe) q = q.lt("id", f.antesDe);
+        const r = await q.order("id", { ascending: false }).limit(Math.min(200, f.limite ?? 60));
+        if (r.error) throw Error(ERRO_CODEX);
+        return (r.data as { id: number; alvo_tipo: Movimentacao["alvoTipo"]; alvo_id: string; alvo_nome: string; ator: string | null; origem: OrigemDoMovimento; texto: string; tipo: Movimentacao["tipo"]; chave: string; item: ItemDeNpc | null; delta: number; antes: number; depois: number; em: string }[])
+          .map(x => ({ id: x.id, alvoTipo: x.alvo_tipo, alvoId: x.alvo_id, alvoNome: x.alvo_nome, ator: x.ator, origem: x.origem, texto: x.texto, tipo: x.tipo, chave: x.chave, item: x.item, delta: x.delta, antes: x.antes, depois: x.depois, em: x.em }));
+      },
     },
     comercioPorOfertas: {
       listar: async (cid, registro) => {
@@ -544,6 +584,13 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       vender: async (cid, c, destino, linhas, pagar, operacao) => conferirComercio(await client.rpc("codex_comercio_vender", {
         p_campaign: cid, p_comercio: c.id, p_version: c.version, p_destino: destino, p_linhas: linhas, p_pagar: pagar, p_operation: operacao,
       })),
+    },
+    grupo: {
+      disponivel: async () => { const r = await client.rpc("codex_grupo_capability"); return !r.error && r.data === true; },
+      ler: async (cid) => { const r = await client.rpc("codex_grupo", { p_campaign: cid }); if (r.error) throw Error(ERRO_CODEX); return r.data as import("../grupo/tipos").InventarioDoGrupo; },
+      mover: async (cid, personagem, pegar, linhas, moedas, operacao) => conferirGrupo(await client.rpc("codex_grupo_mover", { p_campaign: cid, p_personagem: personagem, p_pegar: pegar, p_lines: linhas.map(l => ({ item: l.item, quantity: l.quantidade })), p_coins: moedas && Object.values(moedas).some(v => (v ?? 0) > 0) ? moedas : null, p_operation: operacao })),
+      consumir: async (cid, alvo, operacao) => conferirGrupo(await client.rpc("codex_grupo_consumir", { p_campaign: cid, p_item: alvo.item ?? null, p_quantity: alvo.item ? alvo.quantidade ?? 1 : null, p_coins: alvo.moedas ?? null, p_operation: operacao })),
+      montarias: async (cid, ids) => conferirGrupo(await client.rpc("codex_grupo_montarias", { p_campaign: cid, p_mounts: ids })),
     },
     inventarioDosLocais: async () => { const r = await client.rpc("codex_location_inventory_capability"); return !r.error && r.data === true; },
     todosOsDepositos: async (cid) => {

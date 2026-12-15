@@ -15,7 +15,7 @@ export function BarraDeFiltros({ busca, aoBuscar, rotuloBusca, placeholder, filt
   busca: string; aoBuscar: (v: string) => void; rotuloBusca: string; placeholder?: string;
   filtros?: FiltroDeEscolha[]; personalizados?: FiltroPersonalizado[];
   /** Sem ordenação a escolher (ex.: encontros, que seguem a ordem da campanha), o menu não aparece. */ ordem?: string; aoOrdenar?: (v: string) => void; opcoesDeOrdem?: { value: string; label: string }[];
-  visao: "lista" | "grade"; aoVisao: (v: "lista" | "grade") => void;
+  /** Sem `aoVisao` (ex.: histórico), a troca lista/grade não aparece. */ visao?: "lista" | "grade"; aoVisao?: (v: "lista" | "grade") => void;
   /** Ação compacta de seleção múltipla, na linha. */ selecao?: ReactNode;
   /** Barra da seleção ativa, abaixo da linha. */ barraDeSelecao?: ReactNode;
 }) {
@@ -45,7 +45,7 @@ export function BarraDeFiltros({ busca, aoBuscar, rotuloBusca, placeholder, filt
         </div>}
       </span>}
       {aoOrdenar && <MenuDeOrdem opcoes={opcoes} valor={ordem ?? ""} onEscolher={aoOrdenar}/>}
-      <span role="group" aria-label="Visualização" className="barra-filtros-visao"><button type="button" className="barra-filtros-icone" aria-label={visao === "grade" ? "Visualizar em lista" : "Visualizar em grade"} title={visao === "grade" ? "Visualizar em lista" : "Visualizar em grade"} onClick={() => aoVisao(visao === "grade" ? "lista" : "grade")}>{visao === "grade" ? <List size={16}/> : <LayoutGrid size={16}/>}</button></span>
+      {aoVisao && <span role="group" aria-label="Visualização" className="barra-filtros-visao"><button type="button" className="barra-filtros-icone" aria-label={visao === "grade" ? "Visualizar em lista" : "Visualizar em grade"} title={visao === "grade" ? "Visualizar em lista" : "Visualizar em grade"} onClick={() => aoVisao(visao === "grade" ? "lista" : "grade")}>{visao === "grade" ? <List size={16}/> : <LayoutGrid size={16}/>}</button></span>}
     </div>
     {total > 0 && <ul className="barra-filtros-chips" aria-label="Filtros ativos">
       {ativos.map(f => <li key={f.id}><button type="button" className="chip-filtro" aria-label={`Remover filtro ${f.rotulo}: ${f.opcoes.find(o => o[0] === f.valor)?.[1]}`} onClick={() => f.aoMudar(f.padrao)}>{f.rotulo}: {f.opcoes.find(o => o[0] === f.valor)?.[1]}<X size={12} aria-hidden="true"/></button></li>)}
