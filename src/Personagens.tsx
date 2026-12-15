@@ -3,6 +3,7 @@ import { compararPersonagens } from "./ordemPersonagens";
 import { apresentarNome, nomeDoRegistro } from "./rules/nome-exibicao";
 import { EstadoNoCartao } from "./npc/EstadoNoCartao";
 import { useFichasComNpcs, useVidas } from "./npc/estado";
+import { useComerciantes } from "./npc/comerciantes";
 import { useVitais } from "./vitais/loja";
 import { useMaximos } from "./vitais/combate";
 import { avisarConhecimento } from "./compendio/conhecimento";
@@ -148,6 +149,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const selecaoDe = useSelecao(`${userId}:${cid}:${active?.role}`);
   const caminhos = useUrlsDosCaminhos(dados?.personagens ?? []);
   // PV e condições vêm da mesma fonte da ficha (e, nos NPCs de criatura, da mesma fila)
+  const comerciantes = useComerciantes(!!mestre && !somenteMeus);
   const vidas = useVidas(), comNpcs = useFichasComNpcs(fichas, !!mestre && !somenteMeus);
   const idsComEstado = [
     ...(dados?.personagens ?? []).filter(p => p.comFicha && p.situacao !== "compendio" && (mestre || p.meu)).map(p => p.id),
@@ -213,9 +215,9 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   // a categoria escolhida na lateral filtra a página: "aventureiros", "fixados", "semgrupo" ou o id de um grupo
   const grupo = gp.grupos.find(g => g.id === categoria), emGrupo = new Set(grupo?.members), abertas = useSecoesAbertas("personagens"), [novoGrupo, setNovoGrupo] = useState(false);
   const idsFixos = new Set(fx.ids), idsEmGrupo = new Set(gp.grupos.flatMap(g => g.members));
-  const passaNaCategoria = (l: LinhaDePersonagem) => !categoria || (categoria === "aventureiros" ? !l.npc : !l.npc ? false : categoria === "fixados" ? idsFixos.has(l.id) : categoria === "companheiros" ? ehCompanheiro(l) : categoria === "semgrupo" ? !idsEmGrupo.has(l.id) : emGrupo.has(l.id));
+  const passaNaCategoria = (l: LinhaDePersonagem) => !categoria || (categoria === "aventureiros" ? !l.npc : !l.npc ? false : categoria === "fixados" ? idsFixos.has(l.id) : categoria === "companheiros" ? ehCompanheiro(l) : categoria === "comerciantes" ? comerciantes.has(l.id) : categoria === "semgrupo" ? !idsEmGrupo.has(l.id) : emGrupo.has(l.id));
   const grupoInv = useInventarioDoGrupo(), noGrupo = categoria === "inventario-do-grupo";
-  const tituloDaCategoria = noGrupo ? "Inventário do grupo" : categoria === "aventureiros" ? "Aventureiros" : categoria === "fixados" ? "NPCs fixados" : categoria === "companheiros" ? "Companheiros" : categoria === "semgrupo" ? (gp.grupos.length ? "Sem grupo" : "NPCs") : grupo?.name;
+  const tituloDaCategoria = noGrupo ? "Inventário do grupo" : categoria === "aventureiros" ? "Aventureiros" : categoria === "fixados" ? "NPCs fixados" : categoria === "companheiros" ? "Companheiros" : categoria === "comerciantes" ? "Comerciantes" : categoria === "semgrupo" ? (gp.grupos.length ? "Sem grupo" : "NPCs") : grupo?.name;
   const [grupoEditado, setGrupoEditado] = useState<string | undefined>();
   // quem virou NPC no Compêndio (mesmo registro) aparece só como NPC, mesmo que a ficha ainda conste como aventureiro
   const idsDeNpc = new Set(npcsDoCompendio.map(l => l.id));
@@ -224,6 +226,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const ehCompanheiro = (l: LinhaDePersonagem) => l.npc && (l.entry?.fields?.companion === "sim" || (!l.entry && ciclo.companheiroDe(l.id)));
   const comEstado = (l: LinhaDePersonagem): LinhaDePersonagem => {
     const vital = vit.ver(l.id), vitalidade = vidas.estadoDe(l.id);
+    if (l.npc && comerciantes.has(l.id)) l = { ...l, rodape: [l.rodape, "Comerciante"].filter(Boolean).join(" · ") };
     if (!l.npc && emCriacao(l.id)) l = { ...l, rodape: [l.rodape, "Em criação"].filter(Boolean).join(" · ") };
     // morto é só a caveira no canto do cartão: nenhum texto nem linha a mais, vivo e morto têm o mesmo desenho
     const morto = vitalidade === "morto", incerto = vitalidade === "desconhecido";
@@ -247,7 +250,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   // lateral: aventureiros, NPCs fixados, grupos e NPCs sem grupo (só os grupos que o usuário enxerga)
   const latMeus = todasLinhas.filter(l => !l.npc && !!l.meu), latOutros = todasLinhas.filter(l => !l.npc && !l.meu);
   const latFixos = fx.ordenar(todasLinhas.filter(l => l.npc && !ehCompanheiro(l)));
-  const latCompanheiros = todasLinhas.filter(ehCompanheiro);
+  const latCompanheiros = todasLinhas.filter(ehCompanheiro), latComerciantes = todasLinhas.filter(l => l.npc && comerciantes.has(l.id));
   // quem está em "NPCs fixados" não se repete em "Sem grupo" (a página já separa assim)
   const idsFixados = new Set(latFixos.map(l => l.id));
   const latSemGrupo = todasLinhas.filter(l => l.npc && !ehCompanheiro(l) && !idsEmGrupo.has(l.id) && !idsFixados.has(l.id));
@@ -380,6 +383,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
       ...(grupoInv.disponivel ? [{ titulo: "Grupo", itens: [], pastas: [{ id: "inventario-do-grupo", nome: "Inventário do grupo", folha: true, icone: Backpack, aberta: false, itens: [], quantidade: (grupoInv.grupo?.items.length ?? 0) + (grupoInv.grupo?.mounts.length ?? 0),
         atual: noGrupo && !aberto, aoAlternar: () => undefined, aoEscolher: () => { abrirAqui(undefined); setCategoria("inventario-do-grupo"); } }] }] : []),
       { titulo: "Aventureiros", itens: itensDe([...latMeus, ...latOutros]), pasta: { aberta: abertas.aberta("aventureiros", true), atual: categoria === "aventureiros" && !aberto, aoAlternar: () => abertas.alternar("aventureiros", true), aoEscolher: () => { abrirAqui(undefined); setCategoria("aventureiros"); } } },
+      ...(latComerciantes.length ? [{ titulo: "Comerciantes", itens: itensDe(latComerciantes), pasta: { icone: Users, aberta: abertas.aberta("comerciantes", true), atual: categoria === "comerciantes" && !aberto, aoAlternar: () => abertas.alternar("comerciantes", true), aoEscolher: () => { abrirAqui(undefined); setCategoria("comerciantes"); } } }] : []),
       ...(latCompanheiros.length ? [{ titulo: "Companheiros", itens: itensDe(latCompanheiros), pasta: { icone: Users, aberta: abertas.aberta("companheiros", true), atual: categoria === "companheiros" && !aberto, aoAlternar: () => abertas.alternar("companheiros", true), aoEscolher: () => { abrirAqui(undefined); setCategoria("companheiros"); } } }] : []),
       ...(latFixos.length ? [{ titulo: "NPCs fixados", itens: itensDe(latFixos), ordenar: { mover: fx.mover, reordenar: fx.reordenar }, pasta: { icone: Pin, aberta: abertas.aberta("fixados", true), atual: categoria === "fixados" && !aberto, aoAlternar: () => abertas.alternar("fixados", true), aoEscolher: () => { abrirAqui(undefined); setCategoria("fixados"); } } }] : []),
       ...(gp.disponivel && (gp.grupos.length > 0 || mestre) ? [{ titulo: "Vínculos", itens: [],
