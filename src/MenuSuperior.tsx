@@ -1,7 +1,7 @@
 // Menu superior do computador: marca, campanha, alguns favoritos e o botão "Módulos" (todo o resto), mais sino e perfil.
 // Sem faixa de abas: a página fica na área principal e as consultas no painel lateral. O celular mantém o menu inferior.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BookOpen, ChevronDown, House, LayoutGrid, Pin, PinOff, UserRound } from "lucide-react";
+import { ChevronDown, House, LayoutGrid, Pin, PinOff, UserRound } from "lucide-react";
 import { NavItem } from "./NavItem";
 import { itensDoMenu, type ItemDoMenu } from "./MenuAgrupado";
 import { useFecharMenu } from "./useFecharMenu";
@@ -79,7 +79,7 @@ export function MenuSuperior({ role, inicio, homeSpec, selecionado, campanha, on
     <div className="topbar-marca"><img src={logo} width={24} height={24} alt=""/><strong>Compêndio</strong></div>
     <button type="button" className="topbar-campanha" aria-haspopup="menu" title="Trocar ou gerenciar campanhas"
       aria-label={campanha.nome ? `Campanha ativa: ${campanha.nome}. Trocar ou gerenciar campanhas` : "Nenhuma campanha ativa: escolher ou criar"} onClick={campanha.aoClicar}>
-      <BookOpen size={17} aria-hidden="true"/><span>{campanha.nome ?? "Escolher campanha"}</span><ChevronDown size={15} aria-hidden="true"/>
+      <span>{campanha.nome ?? "Escolher campanha"}</span><ChevronDown size={15} aria-hidden="true"/>
     </button>
     <nav aria-label="Menu principal" className="topbar-nav">
       <div className="topbar-itens">

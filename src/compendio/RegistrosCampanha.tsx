@@ -148,7 +148,7 @@ const PAPEIS: readonly Papel[] = ['author', 'recipient', 'creator'];
 /** Vínculo de um registro que ainda não foi salvo. */
 const NOVO = "__novo__";
 /** Ocupação e localização do NPC ficam numa linha própria do formulário. */
-const LOCALIZACAO_NPC = ["occupation", "birthplace", "residence"];
+const LOCALIZACAO_NPC = ["birthplace", "residence"];   // a Função tem linha própria
 export function EditorConhecimento({
   entry,
   category,
@@ -176,7 +176,7 @@ export function EditorConhecimento({
   const verDepois = useRef(false);
   // NPC: "Mostrar aos jogadores" ao lado de Função. NPC novo nasce desligado; no existente vale o estado atual e só muda se o mestre mexer.
   const funcaoInicial = !!entry && (entry.revealed ?? []).includes("occupation");
-  const [mostrarFuncao, setMostrarFuncao] = useState(funcaoInicial);
+  const [mostrarFuncao, setMostrarFuncao] = useState(entry ? funcaoInicial : true);   // NPC novo: a função nasce visível (o registro em si continua oculto)
   // NPC: vínculo principal (um só); quem o vê é decidido na visibilidade do próprio vínculo (vale para todos os membros)
   const gruposDeNpcs = useGruposDeNpcs(), [vinculoPrincipal, setVinculoPrincipal] = useState<string | null>(null);
   const vinculoAtual = (entry ? gruposDeNpcs.grupos.find(g => g.members.includes(entry.id))?.id : undefined) ?? "";
@@ -516,8 +516,9 @@ export function EditorConhecimento({
         <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <div className="cd-rapido-resto" hidden={rapido}>
-      {campos.filter((f) => !f.long && !(category === "npc" && LOCALIZACAO_NPC.includes(f.id))).map(campo)}
+      {campos.filter((f) => !f.long && !(category === "npc" && (LOCALIZACAO_NPC.includes(f.id) || f.id === "occupation"))).map(campo)}
       {category==="npc"&&!!fields.nickname?.trim()&&<ExibicaoDoNome nome={title} alcunha={fields.nickname} valor={fields.nameDisplay} onChange={v=>setFields(x=>({...x,nameDisplay:v==="name"?"":v}))}/>}
+      {category==="npc"&&campos.some(f=>f.id==="occupation")&&<div className="cd-editor-funcao">{campos.filter(f=>f.id==="occupation").map(campo)}</div>}
       {category==="npc"&&<div className="cd-editor-trio">{campos.filter((f) => LOCALIZACAO_NPC.includes(f.id)).map(campo)}</div>}
       </div>
       {category==="npc"&&!entry&&<button type="button" className="btn-link cd-rapido-alternar" aria-expanded={!rapido} onClick={() => setRapido(r => !r)}>{rapido ? "Mais campos" : "Menos campos"}</button>}
@@ -548,14 +549,15 @@ export function EditorConhecimento({
           <h3>{category === "npc" ? "Relacionados" : "Vínculos"}</h3>
           
           {vinculos.error && <Aviso erro t={vinculos.error} />}
-          {/* os que ocupam um campo próprio são removidos no próprio campo, acima */}
+          {/* os que ocupam um campo próprio são removidos no próprio campo, acima; pessoas e locais de dentro vêm do vínculo principal do NPC e da hierarquia (nada é apagado) */}
           <ListaVinculos
-            links={linksDoRascunho.map(l=>({...l,role:cargos[l.id]??l.role})).filter((l) => !vagas.some((v) => v.kind === l.kind && v.outgoing === l.outgoing) && !(novaForma && l.outgoing && ehPapel(l.kind)))}
+            links={linksDoRascunho.map(l=>({...l,role:cargos[l.id]??l.role})).filter((l) => !(category !== "npc" && (l.category === "npc" || l.category === "character" || l.kind === "located")) && !vagas.some((v) => v.kind === l.kind && v.outgoing === l.outgoing) && !(novaForma && l.outgoing && ehPapel(l.kind)))}
             rows={dados.rows}
             onOpenContent={() => {}}
             semAbrir
             controles={{ busy, onEditar: abrirVinculo, onRemover: (l) => removerVinculo(l.id, l.title), ...(comCargos && entry ? { onCargo: (l: CodexLink, c: string) => setCargos((x) => ({ ...x, [l.id]: c })) } : {}) }}
           />
+          {!novaForma && category !== "npc" && <small className="muted">Personagens e locais de dentro vêm do vínculo principal de cada NPC e da hierarquia do local; ficam guardados e aparecem na página.</small>}
           {editandoVinculo&&<div className="cd-vinculo-embutido cd-form" role="group" aria-label="Editar vínculo"><strong>{editandoVinculo.title}</strong><label>Tipo de relação<select value={tipoVinculo} onChange={e=>setTipoVinculo(e.target.value)}>{!opcoesVinculo.some(o=>o.valor===tipoVinculo)&&tipoVinculo!==PERSONALIZADA&&<option value={tipoVinculo}>{editandoVinculo.relation}</option>}<OpcoesDeRelacao opcoes={opcoesVinculo}/></select></label>{tipoVinculo===PERSONALIZADA&&<><label>Relação<input value={customVinculo.ida} onChange={e=>setCustomVinculo(c=>({...c,ida:e.target.value}))}/></label><label>Relação inversa<input value={customVinculo.volta} onChange={e=>setCustomVinculo(c=>({...c,volta:e.target.value}))}/></label></>}{comCargos&&COM_CARGO.includes(tipoVinculo.split(':')[0])&&<label>Cargo ou função<input maxLength={80} value={cargoVinculo} onChange={e=>setCargoVinculo(e.target.value)}/></label>}<div className="row"><button type="button" className="btn-primary" disabled={lendoVinculo} onClick={salvarVinculo}>Aplicar</button><button type="button" className="btn-secondary" onClick={()=>setEditandoVinculo(undefined)}>Cancelar</button></div></div>}
           {!novaForma && <NovoVinculoBotao id={idDaPagina} categoria={category} embutido vinculos={{...vinculos,links:linksDoRascunho}} onAdicionar={async(source,target,relation,chosen)=>{
             if(chosen.id.startsWith('catalog:')){

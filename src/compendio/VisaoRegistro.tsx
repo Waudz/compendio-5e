@@ -257,9 +257,9 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
           return <li key={n.id}><button type="button" className="cd-relation" onClick={() => onOpenContent(n.spec)}><ImagemLinha row={row} size={40}/>
             <span><strong>{n.title}</strong>{n.detalhe && <>{" "}<small>{n.detalhe}</small></>}</span></button>{privado && n.oculto && <Oculto/>}</li>; })}</ul>
       </section>}
-      {subordinados.length > 0 && <section className="cd-relations" aria-label="Locais subordinados">
-        <h2>Locais subordinados</h2>
-        <ListaVinculos marcarOcultos={privado} links={subordinados} rows={rows} onOpenContent={onOpenContent}/>
+      {subordinados.length > 0 && <section className="cd-relations" aria-label="Dentro daqui">
+        <h2>Dentro daqui ({new Set(subordinados.map(l => l.targetId)).size})</h2>
+        <ListaVinculos marcarOcultos={privado} links={subordinados} rows={rows} onOpenContent={onOpenContent} detalhe={l => items.find(i => i.id === l.targetId)?.fields?.type?.trim() ?? ''}/>
       </section>}
       {gruposRelacionados.map(g => <section key={g.titulo} className="cd-relations" aria-label={g.titulo}>
         <h2>{g.titulo} ({new Set(g.links.map(l => l.targetId)).size})</h2>
