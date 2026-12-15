@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { AuthProvider } from "./AuthContext";
 import { CampaignHome } from "./CampaignHome";
+import { ConfiguracoesCampanha } from "./ConfiguracoesCampanha";
 import { CampaignsProvider, activeKey } from "./CampaignsContext";
 import type { CampaignApi, Membership } from "./campaigns";
 import { createCapaApi, lerEnquadramento, type CapaApi, type Enquadramento } from "./capa";
@@ -31,12 +32,13 @@ function capaNaoDestrutiva() {
 const montar = (capa: CapaApi, id = "ca", membro = todas) => {
   localStorage.setItem(activeKey(me.id), id);
   const lista = { ...api, list: async () => ({ ok: true, data: membro }) } as unknown as CampaignApi;
-  const tela = (atual: string) => <AuthProvider client={fakeAuth(me).client}><CampaignsProvider apiFactory={() => lista}><RegistrosProvider api={null} capa={capa}><CampaignHome id={atual} onOpen={() => {}} onOpenContent={() => {}}/></RegistrosProvider></CampaignsProvider></AuthProvider>;
+  const tela = (atual: string) => <AuthProvider client={fakeAuth(me).client}><CampaignsProvider apiFactory={() => lista}><RegistrosProvider api={null} capa={capa}><CampaignHome id={atual} onOpen={() => {}} onOpenContent={() => {}}/><ConfiguracoesCampanha/></RegistrosProvider></CampaignsProvider></AuthProvider>;
   const r = render(tela(id));
   return { ...r, trocar: (outro: string) => r.rerender(tela(outro)) };
 };
 const faixa = () => screen.getByAltText("Capa da campanha") as HTMLImageElement;
-const abrir = async () => { fireEvent.click(await screen.findByRole("button", { name: "Gerenciar campanha" })); return within(await screen.findByRole("dialog", { name: "Gerenciar campanha" })); };
+/** As Configurações são uma página (aqui ao lado do Início): a aba Geral traz a capa. */
+const abrir = async () => within(await screen.findByRole("tabpanel"));
 
 beforeEach(() => { vi.stubGlobal("localStorage", memoryStorage()); vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: (f: File) => `blob:${f.name}`, revokeObjectURL: () => {} })); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -87,15 +89,14 @@ describe("enquadramento da capa", () => {
     fireEvent.click(d.getByRole("button", { name: "Ajustar enquadramento" }));
     fireEvent.keyDown(screen.getByRole("application", { name: "Posicionar a imagem" }), { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Enquadrar capa da campanha" })).toBeNull();
-    expect(screen.getByRole("dialog", { name: "Gerenciar campanha" })).toBeTruthy();
+    expect(screen.getByRole("tabpanel")).toBeTruthy();
     expect(faixa().style.transform).toBe("scale(1)"); expect(m.salvar).not.toHaveBeenCalled();
-    fireEvent.click(d.getByRole("button", { name: "Fechar edição" })); await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
   it("jogador vê a capa enquadrada e não tem como editar", async () => {
     const m = capaNaoDestrutiva(); m.imagens.set("ca", "blob:a.png"); m.enq.set("ca", { zoom: 1.25, x: 30, y: 40 });
     montar(m.capa, "ca", [mesa("ca", "Mesa A", "jogador")]);
     await waitFor(() => expect(faixa().style.objectPosition).toBe("30% 40%"));
-    expect(screen.queryByRole("button", { name: "Gerenciar campanha" })).toBeNull(); expect(document.querySelector("input[type=file]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Configurações da campanha" })).toBeNull(); expect(document.querySelector("input[type=file]")).toBeNull();
   });
 });
 

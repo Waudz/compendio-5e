@@ -1,0 +1,12 @@
+/* Configurações da campanha: página única com abas (mesmo padrão de abas da ficha) */
+.config-campanha .config-corpo{display:grid;gap:12px;max-width:720px;min-width:0}
+.config-campanha .config-corpo h2{margin:8px 0 0;font-size:15px}
+.config-campanha .config-corpo .home-form{display:grid;gap:10px}
+.config-campanha .config-risco{display:grid;gap:10px;justify-items:start}
+.config-campanha .config-acoes{justify-content:flex-start;flex-wrap:wrap}
+.config-campanha .campaign-admin{display:grid;gap:10px}
+.config-campanha .campaign-admin .camp-list{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.config-campanha .campaign-admin .camp-list .camp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.config-campanha .capa-previa{max-width:560px}
+.config-campanha .config-acoes{margin-top:12px}
+@media (max-width:700px){.home .home-edit .home-edit-texto{display:none}.home .home-edit{width:32px;padding:0;justify-content:center}}

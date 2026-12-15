@@ -25,7 +25,7 @@ async function medirInicio(page: Page) {
       capaDeBordaABorda: Math.abs(capa.left - painel.left) <= 1 && Math.abs(capa.width - painel.width) <= 2.5, // a moldura da página tem borda de 1px
       nomeDentroDaCapa: dentro(nome, capa) && nome.bottom <= capa.bottom + .5 && nome.top >= capa.top,
       nomeNaoEncostaNoEditar: !editar || !sobrepoe(nome, r(editar)),
-      editarCompacto: !editar || (r(editar).height <= 32 && r(editar).width <= 110),
+      editarCompacto: !editar || (r(editar).height <= 32 && r(editar).width <= 150),
       cartoesDentro: cartoes.every(c => dentro(c, painel)),
       cartoesSemSobrepor: cartoes.every((a, i) => cartoes.every((b, j) => i === j || !sobrepoe(a, b))),
       retratosQuadrados: [...home.querySelectorAll('.home-char .retrato-q')].every(q => Math.abs(r(q).width - r(q).height) < 1 && parseFloat(getComputedStyle(q).borderRadius) > 0 && parseFloat(getComputedStyle(q).borderRadius) < r(q).width / 3),
@@ -40,7 +40,7 @@ test('mestre sem capa e com capa: visão geral, personagens e navegação até a
   await openDemo(page); await medirInicio(page);
   await expect(page.getByText('Sem capa')).toBeVisible();
   await expect(page.locator('.home-char')).toHaveCount(3);
-  await expect(page.getByRole('button', { name: 'Gerenciar campanha', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Configurações da campanha', exact: true })).toHaveCount(1);
   await expect(page.locator('[data-testid="campanha-inicio"] input[type=file], [data-testid="campanha-inicio"] input[type=range]')).toHaveCount(0);
   await foto(page, info, 'inicio-sem-capa');
   await semearCapa(page); await page.reload();
@@ -53,10 +53,9 @@ test('mestre sem capa e com capa: visão geral, personagens e navegação até a
 
 test('edição única: nome longo, zoom e enquadramento persistem ao recarregar e valem para o jogador', async ({ page }, info) => {
   await openDemo(page); await semearCapa(page); await page.reload();
-  await page.getByRole('button', { name: 'Gerenciar campanha', exact: true }).click();
-  const dialogo = page.getByRole('dialog', { name: 'Gerenciar campanha', exact: true });
-  for (const secao of ['Informações da campanha', 'Imagem e enquadramento', 'Participantes e convites']) await expect(dialogo.getByRole('region', { name: secao })).toBeVisible();
-  await expect(dialogo.getByRole('button', { name: 'Criar convite' })).toBeAttached();
+  await page.getByRole('button', { name: 'Configurações da campanha', exact: true }).click();
+  const dialogo = page.getByRole('tabpanel', { name: 'Geral' });
+  for (const aba of ['Geral', 'Participantes', 'Moedas', 'Imagens padrão', 'Assistente', 'Zona de risco']) await expect(page.getByRole('tab', { name: aba, exact: true })).toBeVisible();
   // o enquadramento abre no editor único de imagens, por cima da janela (precisa receber clique e teclado)
   await expect.poll(() => dialogo.evaluate(d => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(1);
   await dialogo.getByRole('button', { name: 'Ajustar enquadramento', exact: true }).click();
@@ -85,8 +84,9 @@ test('edição única: nome longo, zoom e enquadramento persistem ao recarregar 
   await expect.poll(() => page.evaluate(() => localStorage.getItem('demo:capa:enquadramento:v1'))).toBe('{"zoom":1.6,"x":78,"y":22}');
   await dialogo.getByLabel('Nome', { exact: true }).fill(NOME_LONGO);
   await dialogo.getByRole('button', { name: 'Salvar informações' }).click();
-  await expect(dialogo).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Salvar informações' })).toBeDisabled();
   await page.reload();
+  const abasDoEspaco = page.locator('.workspace-tab-title'); await Promise.race([abasDoEspaco.first().waitFor(), page.getByRole('img', { name: 'Capa da campanha' }).waitFor()]).catch(() => {}); if (await abasDoEspaco.count()) await abasDoEspaco.first().click();   // o layout salvo reabre nas Configurações
   const capa = page.getByRole('img', { name: 'Capa da campanha' });
   await expect(capa).toHaveCSS('object-position', '78% 22%');
   expect(await capa.evaluate(e => (e as HTMLElement).style.transform)).toBe('scale(1.6)');
@@ -95,7 +95,7 @@ test('edição única: nome longo, zoom e enquadramento persistem ao recarregar 
 
   await page.goto('?demo=jogador');
   await expect(page.getByRole('img', { name: 'Capa da campanha' })).toHaveCSS('object-position', '78% 22%');
-  await expect(page.getByRole('button', { name: 'Gerenciar campanha', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Configurações da campanha', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Criar convite' })).toHaveCount(0);
   await expect(page.getByText('Segredo do mestre')).toHaveCount(0);
   await medirInicio(page); await foto(page, info, 'jogador');
@@ -149,16 +149,7 @@ test('layout aprovado: descrição e aventureiros na largura toda; Diário e Par
   if (larga) { await page.locator('.content:has(>.home)').evaluate(el => { (el as HTMLElement).style.maxWidth = '600px'; }); await expect.poll(medir).toMatchObject({ empilhado: true, membrosIguais: true }); }
   await page.goto('?demo=jogador');
   await expect(page.getByRole('button', { name: 'Sair da campanha' })).toHaveCount(0);
-  const mais = page.getByRole('button', { name: 'Mais opções da sua participação' });
-  await mais.scrollIntoViewIfNeeded(); await mais.click();
-  const sair = page.getByRole('button', { name: 'Sair da campanha' });
-  await sair.scrollIntoViewIfNeeded();
-  const caixa = (await sair.boundingBox())!, painel = (await page.locator('.content:has(>.home)').boundingBox())!;
-  expect(caixa.x).toBeGreaterThanOrEqual(painel.x); expect(caixa.x + caixa.width).toBeLessThanOrEqual(painel.x + painel.width + 1);
-  // nada por cima: no ponto central do botão está o próprio botão (não a barra inferior do celular)
-  expect(await sair.evaluate(b => { const r = b.getBoundingClientRect(); const alvo = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return alvo === b || b.contains(alvo); })).toBe(true);
+  await expect(page.locator('.home-columns .home-people li.camp').first()).toBeVisible();
   await expect.poll(medir).toMatchObject({ membrosIguais: true });
-  await foto(page, info, 'menu-participante');
-  await sair.click(); await page.getByRole('dialog').getByRole('button', { name: 'Cancelar', exact: true }).click();
-  await expect(sair).toHaveCount(0); await expect(mais).toBeVisible();
+  await foto(page, info, 'participantes-do-jogador');
 });

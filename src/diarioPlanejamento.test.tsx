@@ -180,22 +180,23 @@ describe("Capa da campanha", () => {
     const capa = capaEmMemoria();
     await renderApp({ api: apiC(mestre), capa });
     expect(await screen.findByText("Sem capa")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", {name:"Gerenciar campanha"}));
+    fireEvent.click(screen.getByRole("button", {name:"Configurações da campanha"}));
     vi.stubGlobal("URL", Object.assign(URL, {createObjectURL: (f:File)=>`blob:${f.name}`, revokeObjectURL:()=>{}}));
     const input = () => document.querySelector("input[type=file]") as HTMLInputElement;
     fireEvent.change(input(), { target: { files: [new File(["x"], "capa.png", { type: "image/png" })] } });
     fireEvent.click(await screen.findByRole("button", {name:"Salvar enquadramento"}));
-    const img = await screen.findByAltText("Capa da campanha"); expect(img.getAttribute("src")).toBe("blob:capa.png");
+    const img = await screen.findByAltText("Capa atual"); expect(img.getAttribute("src")).toBe("blob:capa.png");
     fireEvent.change(input(), { target: { files: [new File(["y"], "nova.webp", { type: "image/webp" })] } });
-    await waitFor(() => expect((screen.getByAltText("Capa da campanha")).getAttribute("src")).toBe("blob:nova.webp"));
+    await waitFor(() => expect((screen.getByAltText("Capa atual")).getAttribute("src")).toBe("blob:nova.webp"));
     fireEvent.click(screen.getByRole("button", {name:"Salvar enquadramento"}));
     await waitFor(()=>expect(capa.url).toBe("blob:nova.webp"));
     expect(screen.getByText("Substituir capa")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Remover capa" }));
     fireEvent.click(within(await screen.findByRole("dialog", { name: "Remover capa" })).getByRole("button", { name: "Remover" }));
-    await screen.findByText("Sem capa"); expect(capa.url).toBeNull();
+    await screen.findByText("Nenhuma imagem escolhida."); expect(capa.url).toBeNull();
     cleanup(); capa.definir("ca", new File(["z"], "x.jpg", { type: "image/jpeg" }));
     await renderApp({ api: apiC(jogador), capa });
+    fireEvent.click(await screen.findByRole("tab", { name: /Mesa/ }));   // o layout salvo do mestre ainda tem a aba de Configurações aberta
     expect(await screen.findByAltText("Capa da campanha")).toBeTruthy();
     expect(document.querySelector("input[type=file]")).toBeNull(); expect(screen.queryByRole("button", { name: "Remover capa" })).toBeNull();
   });
@@ -203,7 +204,7 @@ describe("Capa da campanha", () => {
     const capa = capaEmMemoria(); const definir = vi.spyOn(capa, "definir");
     await renderApp({ api: apiC(mestre), capa });
     await screen.findByText("Sem capa");
-    fireEvent.click(screen.getByRole("button", {name:"Gerenciar campanha"}));
+    fireEvent.click(screen.getByRole("button", {name:"Configurações da campanha"}));
     const input = document.querySelector("input[type=file]") as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(["<svg/>"], "a.svg", { type: "image/svg+xml" })] } });
     expect((await screen.findByText(/JPEG, PNG ou WebP/)).getAttribute("role")).toBe("alert");

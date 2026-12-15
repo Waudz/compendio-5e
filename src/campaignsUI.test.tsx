@@ -139,19 +139,25 @@ describe("campanha (detalhes, mestre x jogador)", () => {
     { user_id: "me", role: "mestre", joined_at: "", display_name: "Eu" },
     { user_id: "u2", role: "jogador", joined_at: "", display_name: "Bia" }];
   const invites: Invite[] = [{ id: "i1", code: "ABCDEFGHIJKL", expires_at: "2030-01-01T00:00:00Z", max_uses: 5, uses: 1 }];
-  const openCampaign = async (name: string) => { await openMobile("Campanhas"); const li = (await within(document.querySelector(".mobile-screen") as HTMLElement).findByText(name)).closest("li")!; fireEvent.click(within(li).getByRole("button", { name: "Abrir" })); const edit = screen.queryByRole("button", {name:"Gerenciar campanha"}); if (edit) fireEvent.click(edit); await screen.findByText("Participantes"); };
+  /** Abre as Configurações da campanha (mestre: botão do Início; jogador: item do menu) e, se pedido, uma aba. */
+  const config = async (aba?: string) => {
+    const b = screen.queryByRole("button", { name: "Configurações da campanha" });
+    if (b) fireEvent.click(b); else await openMobile("Participantes e saída");
+    await screen.findByRole("tablist"); if (aba) fireEvent.click(screen.getByRole("tab", { name: aba }));
+  };
+  const openCampaign = async (name: string) => { await openMobile("Campanhas"); const li = (await within(document.querySelector(".mobile-screen") as HTMLElement).findByText(name)).closest("li")!; fireEvent.click(within(li).getByRole("button", { name: "Abrir" })); await screen.findByText("Participantes"); };
 
   it("mestre: edita informações, remove jogadores e administra convites", async () => {
     const api = fakeApi({ memberships: [{ role: "mestre", campaign: camp("c1", "Festival da Lua") }], members: structuredClone(members), invites: structuredClone(invites) });
     mount(api); await openCampaign("Festival da Lua");
-    expect(await screen.findByText("Bia")).toBeTruthy(); expect(screen.getByText(/convite=ABCDEFGHIJKL/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Gerenciar campanha" })); fill("Nome", "Festival Renomeado"); fireEvent.click(screen.getByRole("button", { name: "Salvar informações" }));
+    expect(await screen.findByText("Bia")).toBeTruthy(); expect(api.invites).not.toHaveBeenCalled();
+    await config("Geral"); fill("Nome", "Festival Renomeado"); fireEvent.click(screen.getByRole("button", { name: "Salvar informações" }));
     await waitFor(() => expect(api.update).toHaveBeenCalledWith("c1", "Festival Renomeado", "desc Festival da Lua"));
-    expect(await screen.findByRole("heading", { name: "Festival Renomeado" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Tornar mestre" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Tornar jogador" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Sair da campanha" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Gerenciar campanha" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Participantes" }));
+    expect(await screen.findByText(/convite=ABCDEFGHIJKL/)).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Criar convite" }));
     expect(await screen.findByText(/convite=NEWCODE12345/)).toBeTruthy();
     fireEvent.click(screen.getAllByRole("button", { name: "Revogar" })[0]);
@@ -181,12 +187,12 @@ describe("campanha (detalhes, mestre x jogador)", () => {
 
   it("excluir campanha exige confirmação", async () => {
     const api = fakeApi({ memberships: [{ role: "mestre", campaign: camp("c1", "Festival da Lua") }], members: structuredClone(members), invites: [] });
-    mount(api); await openCampaign("Festival da Lua");
+    mount(api); await openCampaign("Festival da Lua"); await config("Zona de risco");
+    const dialogo = async () => within(await screen.findByRole("dialog", { name: "Excluir campanha" }));
     fireEvent.click(await screen.findByRole("button", { name: "Excluir campanha" }));
-    expect(api.remove).not.toHaveBeenCalled();
-    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancelar" })); expect(api.remove).not.toHaveBeenCalled();
+    fireEvent.click((await dialogo()).getByRole("button", { name: "Cancelar" })); expect(api.remove).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Excluir campanha" }));
-    fireEvent.click(screen.getByRole("button", { name: "Excluir definitivamente" }));
+    fireEvent.click((await dialogo()).getByRole("button", { name: "Excluir definitivamente" }));
     await waitFor(() => expect(api.remove).toHaveBeenCalledWith("c1"));
   });
 
@@ -207,7 +213,7 @@ describe("convites por link", () => {
     const api = fakeApi({ memberships: [{ role: "mestre", campaign: camp("c1", "Festival da Lua") }], members: [], invites: [{ id: "i1", code: "ABCDEFGHIJKL", expires_at: "2030-01-01T00:00:00Z", max_uses: 5, uses: 0 }] });
     mount(api); await openMobile("Campanhas");
     fireEvent.click(within((await within(document.querySelector(".mobile-screen") as HTMLElement).findByText("Festival da Lua")).closest("li")!).getByRole("button", { name: "Abrir" }));
-    fireEvent.click(await screen.findByRole("button", {name:"Gerenciar campanha"}));
+    fireEvent.click(await screen.findByRole("button", { name: "Configurações da campanha" })); fireEvent.click(await screen.findByRole("tab", { name: "Participantes" }));
     expect(await screen.findByText(/\?convite=ABCDEFGHIJKL$/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Copiar link" }));
     expect(writeText).toHaveBeenCalledWith(inviteUrl("ABCDEFGHIJKL"));
@@ -274,7 +280,7 @@ describe("convites por link", () => {
 });
 
 describe("mestre único: sair e remover", () => {
-  const open = async (name: string) => { await openMobile("Campanhas"); const li = (await within(document.querySelector(".mobile-screen") as HTMLElement).findByText(name)).closest("li")!; fireEvent.click(within(li).getByRole("button", { name: "Abrir" })); const edit = screen.queryByRole("button", {name:"Gerenciar campanha"}); if (edit) fireEvent.click(edit); await screen.findByText("Participantes"); };
+  const open = async (name: string) => { await openMobile("Campanhas"); const li = (await within(document.querySelector(".mobile-screen") as HTMLElement).findByText(name)).closest("li")!; fireEvent.click(within(li).getByRole("button", { name: "Abrir" })); await screen.findByText("Participantes"); };
 
   it("jogador pode sair voluntariamente; o mestre não aparece como removível", async () => {
     const api = fakeApi({ memberships: [{ role: "jogador", campaign: camp("c2", "Costa Rubra") }], members: [
@@ -282,10 +288,10 @@ describe("mestre único: sair e remover", () => {
     mount(api); await open("Costa Rubra");
     expect(await screen.findByText("Ana")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Remover" })).toBeNull();
-    // a saída fica no menu "…" e só acontece depois de confirmada
+    await openMobile("Participantes e saída"); fireEvent.click(await screen.findByRole("tab", { name: "Sair da campanha" }));
+    // a saída fica nas Configurações e só acontece depois de confirmada
     const responder = async (botao: string) => fireEvent.click(within(await screen.findByRole("dialog", { name: "Sair da campanha" })).getByRole("button", { name: botao }));
-    const pedir = () => { fireEvent.click(screen.getByRole("button", { name: "Mais opções da sua participação" })); fireEvent.click(screen.getByRole("button", { name: "Sair da campanha" })); };
-    expect(screen.queryByRole("button", { name: "Sair da campanha" })).toBeNull();
+    const pedir = () => fireEvent.click(screen.getByRole("button", { name: "Sair da campanha" }));
     pedir(); await responder("Cancelar"); expect(api.removeMember).not.toHaveBeenCalled();
     pedir(); await responder("Sair");
     await waitFor(() => expect(api.removeMember).toHaveBeenCalledWith("c2", "me"));
@@ -296,6 +302,7 @@ describe("mestre único: sair e remover", () => {
       { user_id: "me", role: "mestre", joined_at: "", display_name: "Eu" }, { user_id: "u2", role: "jogador", joined_at: "", display_name: "Bia" }] });
     mount(api); await open("Festival da Lua");
     expect(await screen.findByText("Bia")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Configurações da campanha" })); fireEvent.click(await screen.findByRole("tab", { name: "Participantes" }));
     expect(screen.queryByRole("button", { name: "Sair da campanha" })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Remover" })).toHaveLength(1);   // só o jogador
     expect(screen.queryByRole("button", { name: /Tornar (mestre|jogador)/ })).toBeNull();
@@ -304,6 +311,7 @@ describe("mestre único: sair e remover", () => {
     fireEvent.click(within(await screen.findByRole("dialog", { name: "Remover participante" })).getByRole("button", { name: "Remover" }));
     await waitFor(() => expect(api.removeMember).toHaveBeenCalledWith("c1", "u2"));
     await waitFor(() => expect(screen.queryByText("Bia")).toBeNull());   // a lista é relida: não sobra quem já saiu
+    fireEvent.click(screen.getByRole("tab", { name: "Zona de risco" }));
     expect(screen.getByRole("button", { name: "Excluir campanha" })).toBeTruthy();
   });
 

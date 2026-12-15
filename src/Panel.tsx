@@ -13,6 +13,7 @@ import { AccountPanel, AboutPanel } from "./AccountPanel";
 import type { NavMode } from "./navigation";
 import { CampaignsPanel } from "./CampaignPanels";
 import { CampaignHome } from "./CampaignHome";
+import { ConfiguracoesCampanha } from "./ConfiguracoesCampanha";
 import { AnotacoesPanel } from "./Anotacoes";
 import { DiarioPanel, RegistroPagina } from "./Diario";
 import { MinhaFicha } from "./ficha/MinhaFicha";
@@ -35,7 +36,7 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
 }) {
   const {ativa} = useModoJogador(), soConteudo = useContext(SoOConteudo);
   // A prévia representa um jogador genérico, sem ficha própria nem notas pessoais.
-  if (ativa && !['registro','identidade','categoria','regra','item','magia','monstro','campanha','documento'].includes(kind) && !(kind === 'secao' && ['compendio','personagens','campanhas','regras','pesquisa','diario'].includes(id)))
+  if (ativa && !['registro','identidade','categoria','regra','item','magia','monstro','campanha','documento'].includes(kind) && !(kind === 'secao' && ['compendio','personagens','campanhas','configuracoes','regras','pesquisa','diario'].includes(id)))
     return <div className="content"><h1>Visão de jogador</h1><p>Esta área é pessoal ou administrativa. Volte ao modo mestre para acessá-la.</p></div>;
   if (ativa && kind === 'secao' && id === 'personagens') return <ListaCampanha category="personagens" onBack={()=>{}} onOpenContent={onOpenContent}/>;
   if(kind==='recipiente')return id.includes('__')?<RecipientePreparadoPagina id={id}/>:<ArmazenamentoPagina id={id}/>;
@@ -53,6 +54,7 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
   if (kind === "conta" && id === "sobre") return <div className="content"><AboutPanel/></div>;
   if (kind === "conta") return <div className="content"><AccountPanel/></div>;
   if (kind === "campanha") return <div className="content"><CampaignHome id={id} onOpen={onOpen} onOpenContent={onOpenContent}/></div>;
+  if (kind === "secao" && id === "configuracoes") return <ConfiguracoesCampanha/>;
   if (kind === "secao" && id === "campanhas") return <div className="content"><CampaignsPanel onOpen={onOpen}/></div>;
   if (kind === "secao" && (id === "planejamento" || id.startsWith("planejamento:"))) return <AnotacoesPanel onOpenContent={onOpenContent}/>;
   if (kind === "secao" && id === "diario") return <DiarioPanel onOpenContent={onOpenContent}/>;

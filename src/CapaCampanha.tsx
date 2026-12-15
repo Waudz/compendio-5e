@@ -11,8 +11,12 @@ import { useCapa } from "./RegistrosContext";
 const mesmo = (a: Enquadramento, b: Enquadramento) => a.zoom === b.zoom && a.x === b.x && a.y === b.y;
 
 /** Estado único da capa: o que está salvo e o rascunho em edição (a faixa mostra o rascunho ao vivo). */
+/** A capa mudou nas Configurações: o Início (outra aba) a relê. */
+const EVENTO_CAPA = "compendio5e:capa-atualizada";
 export function useCapaCampanha(campaignId: string) {
-  const api = useCapa();
+  const api = useCapa(), [versao, setVersao] = useState(0);
+  useEffect(() => { const reler = () => setVersao(v => v + 1); window.addEventListener(EVENTO_CAPA, reler); return () => window.removeEventListener(EVENTO_CAPA, reler); }, []);
+  const avisar = () => window.dispatchEvent(new Event(EVENTO_CAPA));
   const [url, setUrl] = useState<string | null>(null), [pronto, setPronto] = useState(false), [msg, setMsg] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const [salvo, setSalvo] = useState<Enquadramento>(ENQUADRAMENTO_PADRAO), [suportado, setSuportado] = useState(false);
   const [rascunho, setRascunho] = useState<Enquadramento | null>(null), [arquivo, setArquivo] = useState<File | null>(null), [urlArquivo, setUrlArquivo] = useState<string | null>(null);
@@ -33,7 +37,7 @@ export function useCapaCampanha(campaignId: string) {
       setPronto(true);
     }, () => { if (vivo) { if (!antes) setMsg("Não foi possível carregar a capa."); setPronto(true); } });
     return () => { vivo = false; };
-  }, [api, campaignId]);
+  }, [api, campaignId, versao]);
   useEffect(() => { if (!arquivo) { setUrlArquivo(null); return; } const u = URL.createObjectURL(arquivo); setUrlArquivo(u); return () => URL.revokeObjectURL(u); }, [arquivo]);
 
   const enquadramento = rascunho ?? salvo;
@@ -66,18 +70,18 @@ export function useCapaCampanha(campaignId: string) {
         if (arquivo) { const r = await api.definir(campaignId, arquivo); if (!r.ok) { setMsg(r.error); return false; } setUrl(r.data); setSalvo(ENQUADRAMENTO_PADRAO); setArquivo(null); }   // a original é enviada intacta
         const g = await api.salvarEnquadramento(campaignId, e);
         if (!g.ok) { setMsg(g.error); setRascunho(e); return false; }
-        setSalvo(e); setRascunho(null); return true;
+        setSalvo(e); setRascunho(null); avisar(); return true;
       }
       const enviar = arquivo && mesmo(e, ENQUADRAMENTO_PADRAO) ? arquivo : await recortar(origem, e);
       const r = await api.definir(campaignId, enviar);
-      if (r.ok) { setUrl(r.data); descartar(); return true; }
+      if (r.ok) { setUrl(r.data); descartar(); avisar(); return true; }
       setMsg(r.error); return false;
     } catch { setMsg("Não foi possível ajustar a capa. A imagem anterior foi mantida."); return false; } finally { setBusy(false); }
   };
   const remover = async () => {
     if (!api) return; descartar(); setBusy(true);
     const r = await api.remover(campaignId); setBusy(false);
-    if (r.ok) { setUrl(null); setSalvo(ENQUADRAMENTO_PADRAO); } else setMsg(r.error);
+    if (r.ok) { setUrl(null); setSalvo(ENQUADRAMENTO_PADRAO); avisar(); } else setMsg(r.error);
   };
   return { disponivel: !!api, suportado, url, urlMostrada: urlArquivo ?? url, enquadramento, pronto, msg, busy,
     alterado: !!arquivo || (!!rascunho && !mesmo(rascunho, salvo)),
