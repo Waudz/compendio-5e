@@ -202,8 +202,11 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     const aviso = rotuloPrivacidade(p, mestre);
     const rodape = [!npc && p.situacao !== "ativo" ? ROTULO_SITUACAO[p.situacao] : null,
       p.pendenteDe ? `Transferência aguardando ${jogador(p.pendenteDe) ?? "aceite"}` : null, aviso].filter(Boolean).join(" · ");
+    const dadosDaFicha = [p.raca, p.classeNaLista ?? p.classe, p.nivel != null ? `nível ${p.nivel}` : null].filter(Boolean).join(" · ");
+    const donoELinha = [p.meu && !npc ? "Eu" : responsavel, rodape].filter(Boolean).join(" · ");
+    const linhasDoCartao = npc ? undefined : [p.alcunha?.trim(), dadosDaFicha, donoELinha].filter((v): v is string => !!v);
     return { id: p.id, title: p.nome, category: npc ? "npc" : "character", body: "", image: p.retratoUrl ?? caminhos.get(p.id) ?? null,
-      alcunha: p.alcunha, subtitle: [p.meu ? null : responsavel, p.raca, p.classeNaLista ?? p.classe, p.nivel != null ? `nível ${p.nivel}` : null].filter(Boolean).join(" · "),
+      alcunha: p.alcunha, linhasDoCartao, subtitle: [p.meu ? null : responsavel, p.raca, p.classeNaLista ?? p.classe, p.nivel != null ? `nível ${p.nivel}` : null].filter(Boolean).join(" · "),
       meu: !npc && p.meu, rodape: [!npc && p.meu ? "Meu personagem" : null, rodape].filter(Boolean).join(" · ") || undefined, spec: abreFicha(p) ? { kind: "ficha", ref: p.id, title: p.nome } : identidadeSpec(p.id, p.nome),
       busca: normalizar(`${p.nome} ${p.busca ?? p.alcunha ?? ""} ${responsavel ?? ""}`), situacaoDaLinha: situacaoDe(p), npc, personagem: p,
       ...(npc && mestre && comCiclo ? { seloManual: ciclo.visivelDe(p.id) ? undefined : { visivel: false, texto: "Oculto dos jogadores" } } : {}) };

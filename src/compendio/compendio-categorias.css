@@ -481,3 +481,56 @@
 .cd-pessoa-l2 { display:flex; align-items:center; gap:6px; min-width:0; }
 .cd-pessoa-l2 .cd-pessoa-detalhe { flex:1 1 auto; min-width:0; }
 .cd-pessoa-estado { margin-left:auto; }
+
+/* Páginas de local/organização: pessoas e locais com a mesma linha da lista de Personagens, em colunas */
+.cd-relations .cd-cards.cd-pessoas.lista { grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr)); }
+/* só pessoas têm avatar redondo; locais em lista usam miniatura retangular 16:9 de cantos arredondados */
+.cd-cards.cd-pessoas.lista.cd-avatar-quadrado .retrato-q { width:64px !important; height:36px !important; border-radius:6px !important; }
+.cd-cards.cd-pessoas.lista.cd-avatar-quadrado .retrato-q img { border-radius:6px !important; }
+.cd-cards.cd-pessoas.lista.cd-avatar-quadrado .retrato-q-vazio svg { width:20px; height:20px; }
+/* qualquer lista só de personagens (mesmo sem o padrão completo) usa o avatar redondo */
+.cd-cards.lista.cd-avatar-redondo .retrato-q, .cd-cards.lista.cd-avatar-redondo .retrato-q img { border-radius:50% !important; }
+
+/* Locais: grade com foto retangular 16:9 e a mesma faixa de texto; sem imagem, o ícone do tipo sobre fundo neutro na mesma proporção */
+.cd-cards.cd-pessoas.grade.cd-locais { grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr)); }
+@container (max-width:480px) { .cd-cards.cd-pessoas.grade.cd-locais { grid-template-columns:minmax(0,1fr); } }
+.cd-cards.cd-pessoas.grade.cd-locais .cd-card-main .retrato-q { aspect-ratio:16/9; height:auto !important; }
+.cd-cards.cd-pessoas.grade.cd-locais .retrato-q-vazio svg { width:34%; height:34%; }
+.cd-cards.cd-pessoas.grade.cd-locais { grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr)); }
+.cd-cards.cd-pessoas.grade.cd-locais .retrato-q-vazio { padding:0 !important; }
+
+/* Grade de personagens: cartão de 180 px com mais texto. A faixa tem altura única: nome (até 2 linhas), detalhe (até 2 linhas) e PV. */
+.cd-cards.cd-pessoas.grade:not(.cd-locais) { grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr)); }
+@container (max-width:480px) { .cd-cards.cd-pessoas.grade:not(.cd-locais) { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.cd-cards.cd-pessoas.grade .cd-card-main > span:last-child { height:104px; padding:8px 10px; align-content:start; gap:2px; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-nome { align-items:flex-start; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-nome > strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; line-height:20px; }
+.cd-cards.cd-pessoas.grade .cd-selo { margin-top:3px; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-l2 { display:grid; gap:2px; align-content:start; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-detalhe { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; line-height:16px; min-height:32px; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-estado { margin:0; padding:0; min-height:18px; }
+.cd-cards.cd-pessoas.grade.cd-locais .cd-card-main > span:last-child { height:76px; }
+.cd-cards.cd-pessoas.grade.cd-locais .cd-pessoa-detalhe { min-height:16px; -webkit-line-clamp:1; }
+.cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-detalhe { display:-webkit-box; max-height:32px; overflow:hidden; }
+.cd-cards.cd-pessoas.grade.cd-locais .cd-card-main small.cd-pessoa-detalhe { max-height:16px; }
+
+/* Grade de personagens: texto mais compacto na mesma faixa (fonte menor, entrelinha e folga apertadas); altura única de 88 px */
+.cd-cards.cd-pessoas.grade .cd-card-main > span:last-child { height:88px; padding:6px 9px; gap:2px; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-nome > strong { font-size:13px; line-height:15px; -webkit-line-clamp:2; }
+.cd-cards.cd-pessoas.grade .cd-selo { margin-top:1px; }
+.cd-cards.cd-pessoas.grade .cd-selo svg { width:13px; height:13px; }
+.cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-detalhe { font-size:11.5px; line-height:14px; min-height:28px; max-height:28px; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-estado { min-height:14px; }
+.cd-cards.cd-pessoas.grade .cd-estado-pv { font-size:11.5px; line-height:14px; }
+.cd-cards.cd-pessoas.grade.cd-locais .cd-card-main > span:last-child { height:56px; }
+.cd-cards.cd-pessoas.grade.cd-locais .cd-card-main small.cd-pessoa-detalhe { min-height:14px; max-height:14px; }
+.cd-cards.cd-pessoas.grade .cd-card-main > span:last-child { padding:6px 8px; }
+.cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-detalhe { font-size:11px; letter-spacing:-.005em; }
+.cd-cards.cd-pessoas.grade .cd-estado-pv { font-size:11px; }
+
+/* Cartão de personagem na grade: PV na linha do nome; uma informação por linha (alcunha, raça · classe · nível, responsável) */
+.cd-cards.cd-pessoas.grade .cd-pessoa-estado { margin:0 0 0 auto; padding-left:4px; min-height:0; flex:none; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-nome { gap:5px; }
+.cd-cards.cd-pessoas.grade .cd-pessoa-nome > strong { flex:0 1 auto; }
+.cd-pessoa-linhas { display:grid; gap:0; min-width:0; }
+.cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-linha { display:block; font-size:11px; line-height:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-2); }

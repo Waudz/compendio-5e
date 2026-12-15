@@ -24,7 +24,7 @@ import { TextoDoDocumento } from '../documentos/Leitor';
 import { useCodexApi, useConhecimento, type CodexLink, type Conhecimento } from './conhecimento';
 import { ImagemConhecida } from './RegistrosCampanha';
 import { ListaVinculos } from './Vinculos';
-import { ImagemLinha } from './ComponentesCategoria';
+import { CartoesCategoria } from './ComponentesCategoria';
 import { useGruposDeNpcs } from './gruposDeNpcs';
 import { useComerciantes } from '../npc/comerciantes';
 import { DetalheItem } from './DetalheItem';
@@ -187,12 +187,12 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const ehPessoa = (c: string) => c === 'npc' || c === 'character';
   const outros0 = links.filter(l => !subordinados.includes(l) && !membros.includes(l) && !vagas.some(v => v.links.includes(l)) && (descobertaPropria ? !(l.outgoing && ehPapel(l.kind)) : !ehDescobertaDoVinculo(l)));
   // Personagens do local/organização: vínculo principal dos NPCs + habitantes/naturais/relacionados que são personagens, sem repetir ninguém
-  const pessoas: { id: string; title: string; category: string; spec: TabSpec; detalhe: string; oculto: boolean }[] = [];
+  const pessoas: { id: string; title: string; category: string; spec: TabSpec; detalhe: string; selos: ('comerciante' | 'companheiro')[]; oculto: boolean }[] = [];
   if (['location', 'organization'].includes(entry.category)) {
-    for (const n of npcsDoVinculo) pessoas.push({ id: n.id, title: n.title, category: n.category, spec: registroSpec(n.id, n.title), detalhe: [n.fields?.occupation?.trim(), comerciantes.has(n.id) ? 'Comerciante' : ''].filter(Boolean).join(' · '), oculto: !n.visible });
+    for (const n of npcsDoVinculo) pessoas.push({ id: n.id, title: n.title, category: n.category, spec: registroSpec(n.id, n.title), detalhe: n.fields?.occupation?.trim() ?? '', selos: comerciantes.has(n.id) ? ['comerciante'] : [], oculto: !n.visible });
     for (const l of outros0.filter(x => ehPessoa(x.category))) if (!pessoas.some(p => p.id === l.targetId)) {
       const i = items.find(x => x.id === l.targetId);
-      pessoas.push({ id: l.targetId, title: l.title, category: l.category, spec: l.category === 'character' ? identidadeSpec(l.targetId, l.title) : registroSpec(l.targetId, l.title), detalhe: [i?.fields?.occupation?.trim(), comerciantes.has(l.targetId) ? 'Comerciante' : ''].filter(Boolean).join(' · '), oculto: l.revealed === false });
+      pessoas.push({ id: l.targetId, title: l.title, category: l.category, spec: l.category === 'character' ? identidadeSpec(l.targetId, l.title) : registroSpec(l.targetId, l.title), detalhe: i?.fields?.occupation?.trim() ?? '', selos: comerciantes.has(l.targetId) ? ['comerciante'] : [], oculto: l.revealed === false });
     }
     pessoas.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
   }
@@ -253,13 +253,13 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
       </section>}
       {pessoas.length > 0 && <section className="cd-relations" aria-label="Personagens">
         <h2>Personagens ({pessoas.length})</h2>
-        <ul className="cd-relation-list">{pessoas.map(n => { const row = rows.find(r => r.id === n.id) ?? { id: n.id, title: n.title, category: n.category, subtitle: '', body: '', spec: n.spec };
-          return <li key={n.id}><button type="button" className="cd-relation" onClick={() => onOpenContent(n.spec)}><ImagemLinha row={row} size={40}/>
-            <span><strong>{n.title}</strong>{n.detalhe && <>{" "}<small>{n.detalhe}</small></>}</span></button>{privado && n.oculto && <Oculto/>}</li>; })}</ul>
+        {/* a mesma linha da lista de Personagens: avatar redondo, nome, Função, selos e oculto apagado */}
+        <CartoesCategoria padraoPersonagem enxuto view="lista" listLabel="Personagens" onOpen={onOpenContent} rows={pessoas.map(n => ({ ...(rows.find(r => r.id === n.id) ?? { id: n.id, body: '', category: n.category }), title: n.title, subtitle: n.detalhe, spec: n.spec, ficha: undefined, selos: n.selos, estado: undefined, rodape: undefined, alcunha: undefined, seloManual: { visivel: !(privado && n.oculto), texto: 'Oculto dos jogadores' } }))}/>
+
       </section>}
       {subordinados.length > 0 && <section className="cd-relations" aria-label="Locais">
         <h2>Locais ({new Set(subordinados.map(l => l.targetId)).size})</h2>
-        <ListaVinculos marcarOcultos={privado} links={subordinados} rows={rows} onOpenContent={onOpenContent} detalhe={l => items.find(i => i.id === l.targetId)?.fields?.type?.trim() ?? ''}/>
+        <CartoesCategoria padraoPersonagem avatarQuadrado enxuto view="lista" listLabel="Locais" onOpen={onOpenContent} rows={[...new Map(subordinados.map(l => [l.targetId, l])).values()].map(l => { const spec = registroSpec(l.targetId, l.title); return { ...(rows.find(r => r.id === l.targetId) ?? { id: l.targetId, body: '', category: l.category }), title: l.title, subtitle: items.find(i => i.id === l.targetId)?.fields?.type?.trim() ?? '', spec, ficha: undefined, selos: undefined, estado: undefined, rodape: undefined, alcunha: undefined, seloManual: { visivel: !(privado && subordinados.filter(x => x.targetId === l.targetId).every(x => x.revealed === false)), texto: 'Oculto dos jogadores' } }; })}/>
       </section>}
       {gruposRelacionados.map(g => <section key={g.titulo} className="cd-relations" aria-label={g.titulo}>
         <h2>{g.titulo} ({new Set(g.links.map(l => l.targetId)).size})</h2>

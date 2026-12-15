@@ -11,7 +11,6 @@ import { ComercioEInventarioDoLocal } from "../npc/ComerciosPorOferta";
 import { capacidadesDoLocal, iconeDoLocal } from "./campos";
 import { useAcoesDeFixar, useFixados } from "./fixados";
 import { useSecoesAbertas } from "../ui/secoesAbertas";
-import { SecaoDePagina } from "../ui/SecaoDePagina";
 import { MenuDeAcoes } from "../ui/MenuDeAcoes";
 import { Explorador } from "../ui/Explorador";
 import { definirTituloDaAba } from "../ui/tituloDaAba";
@@ -160,11 +159,11 @@ export function LocalRegistroPagina({local,linhas,onOpenContent,mestre}:{local:L
  const [aba,onAba]=useState<Aba>('sobre'),[visao,onVisao]=useState<'lista'|'grade'>('lista');
  return <ConteudoDoLocal local={local} caminho={[local]} filhos={[]} linhas={linhas} visao={visao} onVisao={onVisao} onSelecionar={id=>onOpenContent(id?registroSpec(id):{kind:'secao',ref:'locais'})} aba={aba} onAba={onAba} onOpenContent={onOpenContent} mestre={mestre}/>;
 }
-function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenContent, mestre }: {
+function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenContent, mestre, aba, onAba }: {
   local: LinhaCompendio; caminho: LinhaCompendio[]; filhos: LinhaCompendio[]; linhas: LinhaCompendio[]; visao: "lista" | "grade";
   onVisao: (v: "lista" | "grade") => void; onSelecionar: (id: string) => void; aba: Aba; onAba: (a: Aba) => void; onOpenContent: (s: TabSpec) => void; mestre: boolean;
 }) {
-  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, abertas = useSecoesAbertas("local-pagina");
+  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id;
   const { janelas } = useAcoesDoRegistro(onOpenContent), acoesDeFixar = useAcoesDeFixar();
   const [links, setLinks] = useState<CodexLink[]>();
   const [editando, setEditando] = useState(false), refrescar = () => window.dispatchEvent(new Event(EVENTO_CODEX));
@@ -179,6 +178,8 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
     return () => { vivo = false; window.removeEventListener(EVENTO_CODEX, ler); };
   }, [api, cid, local.id]);
   const cap = capacidadesDoLocal(local.entry?.fields?.type);
+  // Sobre | Inventário: a aba do inventário só existe para o mestre, em locais com inventário ou comércio, e abre direto
+  const temInventario = mestre && (cap.inventario || cap.comercio), abaAtual = temInventario && aba === "inventario" ? "inventario" : "sobre";
   return <div className="content cd-page local-conteudo">
     <nav aria-label="Caminho dos locais" className="cd-niveis-caminho">
       <button type="button" className="btn-link" onClick={() => onSelecionar("")}>Locais</button>
@@ -192,9 +193,11 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
         acoes={<>{mestre && local.entry && <><BotaoDeVisibilidade entry={local.entry}/><button type="button" className="ficha-botao" onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button></>}
           <MenuDeAcoes rotulo="Mais ações do local" acoes={[...(mestre ? [{ rotulo: "Criar local dentro deste", icone: Plus, acao: () => setCriandoFilho(true) }, { rotulo: "Vincular local existente", icone: MapPin, acao: () => setVinculando(true) }] : []), ...acoesDeFixar(local.entry)]}/></>}/>
     </section></div>
-    <CartaEmbutidaContext.Provider value={null}><div className="ficha-embutida"><RegistroCompendioPagina key={local.id} id={local.id} onOpenContent={onOpenContent}/></div></CartaEmbutidaContext.Provider>
-    {mestre && (cap.inventario || cap.comercio) && <SecaoDePagina titulo="Inventário e comércio" aberta={abertas.aberta("inventario", false)} aoAlternar={() => abertas.alternar("inventario", false)}>
-      <ComercioEInventarioDoLocal key={local.id} registro={local.id} nome={local.title} tipo={local.entry?.fields?.type}/></SecaoDePagina>}
+    {temInventario && <nav className="ficha-subnav" aria-label={`Páginas de ${local.title}`}>
+      {([["sobre", "Sobre"], ["inventario", "Inventário"]] as const).map(([id, rotulo]) => <button key={id} type="button" aria-current={abaAtual === id ? "true" : undefined} className={abaAtual === id ? "active" : ""} onClick={() => onAba(id)}>{rotulo}</button>)}
+    </nav>}
+    {abaAtual === "sobre" && <CartaEmbutidaContext.Provider value={null}><div className="ficha-embutida"><RegistroCompendioPagina key={local.id} id={local.id} onOpenContent={onOpenContent}/></div></CartaEmbutidaContext.Provider>}
+    {abaAtual === "inventario" && <ComercioEInventarioDoLocal key={local.id} registro={local.id} nome={local.title} tipo={local.entry?.fields?.type}/>}
     {editando && local.entry && <EditorConhecimento category="location" entry={local.entry} onDone={() => { setEditando(false); refrescar(); }}/>}
     {erroFilho && <Aviso erro t={erroFilho}/>}
     {criandoFilho && <EditorConhecimento category="location" entry={null} onDone={id => { setCriandoFilho(false); if (id) void ligarAoPai(id); }}/>}
