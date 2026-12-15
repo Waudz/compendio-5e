@@ -14,7 +14,7 @@ import { origemPublica, rotuloClasse, rotuloRaca } from './criador/rotulos';
 // Ficha completa só para dono/mestre; os demais consultam a identidade pública na carta compartilhada.
 import { ROTULO_SITUACAO, useCiclo } from "./CicloPersonagens";
 import { criacaoIncompleta } from "./criador/incompleta";
-import { ArrowLeft, Backpack, ChevronsDownUp, ChevronsUpDown, Drama, Pencil, Pin, Plus, Settings2, Trash2, UserRound, Users } from "lucide-react";
+import { ArrowLeft, Backpack, ChevronsDownUp, ChevronsUpDown, Drama, Eye, EyeOff, Pencil, Pin, Plus, Settings2, Trash2, UserRound, Users } from "lucide-react";
 import type { AcaoDeMenu } from "./ui/MenuDeAcoes";
 import { BotaoCriar, type OpcaoDeCriacao } from "./ui/BotaoCriar";
 import { BarraDeSelecao, useSelecao } from "./ui/SelecaoMultipla";
@@ -198,7 +198,8 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     return { id: p.id, title: p.nome, category: npc ? "npc" : "character", body: "", image: p.retratoUrl ?? caminhos.get(p.id) ?? null,
       alcunha: p.alcunha, subtitle: [p.meu ? null : responsavel, p.raca, p.classeNaLista ?? p.classe, p.nivel != null ? `nível ${p.nivel}` : null].filter(Boolean).join(" · "),
       meu: !npc && p.meu, rodape: [!npc && p.meu ? "Meu personagem" : null, rodape].filter(Boolean).join(" · ") || undefined, spec: abreFicha(p) ? { kind: "ficha", ref: p.id, title: p.nome } : identidadeSpec(p.id, p.nome),
-      busca: normalizar(`${p.nome} ${p.busca ?? p.alcunha ?? ""} ${responsavel ?? ""}`), situacaoDaLinha: situacaoDe(p), npc, personagem: p };
+      busca: normalizar(`${p.nome} ${p.busca ?? p.alcunha ?? ""} ${responsavel ?? ""}`), situacaoDaLinha: situacaoDe(p), npc, personagem: p,
+      ...(npc && mestre && comCiclo ? { seloManual: ciclo.visivelDe(p.id) ? { visivel: true, texto: "Jogadores veem" } : { visivel: false, texto: "Oculto dos jogadores" } } : {}) };
   };
   // o jogador vê aventureiros em jogo e os NPCs que conhece; personagens fora de jogo são assunto do mestre
   const doGrupo = todos.filter(p => p.situacao !== "compendio" && (somenteMeus ? p.meu : mestre || p.situacao === "ativo"));
@@ -274,14 +275,14 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     if (fim < 0) return [...base, ...grupos];
     return [...base.slice(0, fim), ...grupos, { ...base[fim], separa: true }, ...base.slice(fim + 1)];
   };
-  const extrasBase = (linha: LinhaCompendio) => {
+  const extrasBase = (linha: LinhaCompendio): AcaoDeMenu[] => {
     const l = linha as LinhaDePersonagem, p = l.personagem;
     if (!p) return l.entry ? acoesDe({ titulo: l.title, entry: l.entry }) : [];
     const fixar = l.npc ? acoesDeFixar({ id: l.id, category: "npc" }) : [];
     if (!comCiclo) return fixar;
     if (mestre) {
-      const comp = ciclo.companheiroDe(p.id);
-      return [...fixar, ...(l.npc ? [{ rotulo: comp ? "Remover de companheiros" : "Marcar como companheiro", icone: Users, acao: () => { void ciclo.marcarCompanheiro(p.id, !comp); } }] : []), { rotulo: "Gerenciar personagem", icone: Settings2, acao: () => ciclo.gerenciar(p.id) }];
+      const comp = ciclo.companheiroDe(p.id), vis = ciclo.visivelDe(p.id);
+      return [...fixar, ...(l.npc ? [{ rotulo: vis ? "Ocultar dos jogadores" : "Mostrar aos jogadores", icone: vis ? EyeOff : Eye, acao: () => { void ciclo.marcarVisivel(p.id, !vis); } }, { rotulo: comp ? "Remover de companheiros" : "Marcar como companheiro", icone: Users, acao: () => { void ciclo.marcarCompanheiro(p.id, !comp); } }] : []), { rotulo: "Gerenciar personagem", icone: Settings2, acao: () => ciclo.gerenciar(p.id) }];
     }
     return p.meu && p.comFicha ? [{ rotulo: "Excluir personagem", icone: Trash2, perigo: true, acao: () => ciclo.pedirRenuncia(p.id) }] : fixar;
   };

@@ -5,7 +5,7 @@ import {OrigemAbaContext} from '../abrirEmAba';
 import {ehCelular} from '../ui/celular';
 import { registroSpec } from "./navegacao";
 import {useContext,useEffect,useMemo,useState} from 'react';
-import {Plus,UserRound,Drama,Images,Users,Settings2} from 'lucide-react';
+import {Plus,UserRound,Drama,Images,Users,Settings2,Eye,EyeOff} from 'lucide-react';
 import type {LinhaCompendio} from './consulta';
 import {useCiclo} from '../CicloPersonagens';
 import {MenuDeAcoes,type AcaoDeMenu} from '../ui/MenuDeAcoes';
@@ -71,13 +71,14 @@ function Lista({categoria,category,onBack,onOpenContent,abrirLocal,abrirRegistro
  const {acoesDe,janelas,falha}=useAcoesDoRegistro(onOpenContent),ciclo=useCiclo();
  // ficha de personagem que virou NPC não tem página de NPC: o menu leva à gestão do personagem (ciclo de vida)
  const ehComp=(r:LinhaCompendio)=>ehCompanheiro(r)||(ehNpc(r)&&!r.entry&&ciclo.companheiroDe(r.id));
- const extrasDaLinha=(r:LinhaCompendio):AcaoDeMenu[]=>{if(r.entry)return acoesDe({titulo:r.title,entry:r.entry});if(!(ehNpc(r)&&ciclo.disponivel&&active?.role==='mestre'))return [];const comp=ciclo.companheiroDe(r.id);return [{rotulo:comp?'Remover de companheiros':'Marcar como companheiro',icone:Users,acao:()=>{void ciclo.marcarCompanheiro(r.id,!comp);}},{rotulo:'Gerenciar personagem',icone:Settings2,acao:()=>ciclo.gerenciar(r.id)}];};
+ const extrasDaLinha=(r:LinhaCompendio):AcaoDeMenu[]=>{if(r.entry)return acoesDe({titulo:r.title,entry:r.entry});if(!(ehNpc(r)&&ciclo.disponivel&&active?.role==='mestre'))return [];const comp=ciclo.companheiroDe(r.id),vis=ciclo.visivelDe(r.id);return [{rotulo:vis?'Ocultar dos jogadores':'Mostrar aos jogadores',icone:vis?EyeOff:Eye,acao:()=>{void ciclo.marcarVisivel(r.id,!vis);}},{rotulo:comp?'Remover de companheiros':'Marcar como companheiro',icone:Users,acao:()=>{void ciclo.marcarCompanheiro(r.id,!comp);}},{rotulo:'Gerenciar personagem',icone:Settings2,acao:()=>ciclo.gerenciar(r.id)}];};
  // grupos de NPCs: no celular não há lateral, então o grupo vira um filtro da página de Personagens
  const gp=useGruposDeNpcs(),[gerenciandoGrupos,setGerenciandoGrupos]=useState(false),[grupoId,setGrupoId]=useState(''),grupoSel=category==='personagens'?gp.grupos.find(g=>g.id===grupoId):undefined;
  const [saber,setSaber]=useState<FiltroDeConhecimento>(pref?.saber??'todos'),filtraSaber=!previa&&active?.role==='mestre'&&category!=='descobertas';
  const [liberacao,setLiberacao]=useState(pref?.liberacao??'todos'),filtraLiberacao=!previa&&active?.role==='mestre'&&category==='descobertas';
  useEffect(()=>{cache.set(key,{query,view,order,filter,limit,saber,liberacao});},[key,query,view,order,filter,limit,saber,liberacao]);
- const available=data.rows.filter(r=>category==='personagens'?['npc','character'].includes(r.category):category==='descobertas'?['discovery','item'].includes(r.category)&&r.entry?.registered!==false:r.category===categories[category]);
+ // personagem que virou NPC: o mestre vê o olho (e muda no menu); o jogador só o vê quando o mestre mostrou
+ const available=data.rows.filter(r=>category==='personagens'?['npc','character'].includes(r.category):category==='descobertas'?['discovery','item'].includes(r.category)&&r.entry?.registered!==false:r.category===categories[category]).filter(r=>!(ehNpc(r)&&!r.entry&&active?.role!=='mestre'&&ciclo.disponivel&&!ciclo.visivelDe(r.id))).map(r=>ehNpc(r)&&!r.entry&&ciclo.disponivel?{...r,seloManual:ciclo.visivelDe(r.id)?{visivel:true,texto:'Jogadores veem'}:{visivel:false,texto:'Oculto dos jogadores'}}:r);
  const filters:readonly string[]=category==='personagens'?['Todos','Aventureiros','NPCs']:category==='descobertas'?FILTROS_DESCOBERTA:['Todos',...new Set(available.map(r=>r.filter).filter((x):x is string=>!!x))];
  const filtrados=pesquisarLinhas(available,query).filter(r=>(!grupoSel||grupoSel.members.includes(r.id))&&(categoria!==undefined?(!categoria||(r.filter??'Sem tipo')===categoria):(filter===filters[0]||filter==='Todos'||r.filter===filter))&&(!filtraSaber||passaNoConhecimento(saber,r.entry,r.category))&&(!filtraLiberacao||liberacao==='todos'||!!r.entry?.visible===(liberacao==='liberados'))).sort((a,b)=>compararPersonagens({nome:a.title,meu:a.category==='character'&&a.pc?.meu}, {nome:b.title,meu:b.category==='character'&&b.pc?.meu},order==='inverso')).sort(category==='locais'&&(order==='escala'||order==='escala-inversa')?(a,b)=>compararPorEscala({tipo:a.entry?.fields?.type,nome:a.title},{tipo:b.entry?.fields?.type,nome:b.title},order==='escala-inversa'):()=>0);
  // os fixados sobem para a própria seção e não se repetem abaixo (aventureiros não se fixam)
