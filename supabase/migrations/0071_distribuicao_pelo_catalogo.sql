@@ -1,4 +1,4 @@
--- 0071 (PROPOSTA): "Distribuir itens" pela página Itens. O mestre escolhe itens do catálogo e moedas e entrega a vários personagens numa
+-- 0071 (APLICADA EM PRODUÇÃO em 15/12/2026, versão 20261215020228; não reaplicar): "Distribuir itens" pela página Itens. O mestre escolhe itens do catálogo e moedas e entrega a vários personagens numa
 -- única confirmação: tudo entra numa só transação, e qualquer recusa (destino inválido, item inexistente, carteira cheia) desfaz tudo.
 -- Os itens passam pela própria `codex_grant_item` (mesmas regras: não identificado por máscara, até 20 unidades ocultas por entrega,
 -- imagem da galeria, propriedades do exemplar). As moedas são CRIADAS na ficha (não saem de nenhum outro inventário nem de comércio).
