@@ -466,15 +466,16 @@ describe("inventário: moedas da campanha, poções e informações dos itens", 
     fireEvent.click(screen.getByRole("button", { name: "Adicionar item" }));
     fireEvent.click(screen.getByRole("button", { name: "Criar item personalizado" }));
     const janela = within(screen.getByRole("dialog", { name: "Criar item personalizado" }));
+    // criação rápida: nome e categoria na janela; a quantidade é a da seleção (o peso fica para o Editar do item)
     fireEvent.change(janela.getByLabelText("Nome"), { target: { value: "Bolo da avó" } });
-    fireEvent.change(janela.getByLabelText("Quantidade"), { target: { value: "3" } });
+    expect(janela.queryByLabelText("Quantidade")).toBeNull();
     fireEvent.change(janela.getByLabelText("Categoria"), { target: { value: "alimento" } });
-    fireEvent.change(janela.getByLabelText(/^Peso/), { target: { value: "0,5" } });
     fireEvent.click(janela.getByRole("button", { name: "Selecionar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Revisar" }));
+    for (let i = 0; i < 2; i++) fireEvent.click(await screen.findByRole("button", { name: "Aumentar: Quantidade de Bolo da avó" }));
     fireEvent.click(screen.getByRole("button", { name: /^Adicionar \(\d+\)$/ }));
-    const cartao = await screen.findByRole("listitem", { name: "Bolo da avó" });
-    expect(within(cartao).getByText(/0,5 kg/)).toBeTruthy();
-    await waitFor(() => expect(draftSalvo().inventory.find(i => i.customName === "Bolo da avó")).toMatchObject({ itemId: "background-trinket", quantity: 3, equipped: false, proprio: { categoria: "alimento", peso: 0.5 } }));
+    await screen.findByRole("listitem", { name: "Bolo da avó" });
+    await waitFor(() => expect(draftSalvo().inventory.find(i => i.customName === "Bolo da avó")).toMatchObject({ itemId: "background-trinket", quantity: 3, equipped: false, proprio: { categoria: "alimento" } }));
     acaoDoItem("Bolo da avó", "Consumir");
     fireEvent.click(within(screen.getByRole("dialog", { name: "Consumir" })).getByRole("button", { name: "Consumir" }));
     await waitFor(() => expect(draftSalvo().inventory.find(i => i.customName === "Bolo da avó")!.quantity).toBe(2));
