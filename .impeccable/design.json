@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T02:21:52.703644Z",
+  "title": "Design System: Compêndio 5e",
+  "extensions": {
+    "colorMeta": {
+      "azul-acao": {
+        "role": "primary",
+        "displayName": "Azul de ação",
+        "canonical": "#3B82F6",
+        "tonalRamp": [
+          "#0b1f45",
+          "#12306a",
+          "#1d4ed8",
+          "#2563eb",
+          "#3B82F6",
+          "#6BA4FF",
+          "#a9c8ff",
+          "#e3edff"
+        ]
+      },
+      "grafite-fundo": {
+        "role": "neutral",
+        "displayName": "Grafite fundo",
+        "canonical": "#141D27",
+        "tonalRamp": [
+          "#0b1118",
+          "#141D27",
+          "#202C39",
+          "#293848",
+          "#2D3B4B",
+          "#8C9AAB",
+          "#AAB6C5",
+          "#E7EBF2"
+        ]
+      },
+      "perigo": {
+        "role": "error",
+        "displayName": "Perigo",
+        "canonical": "#F08A8A",
+        "tonalRamp": [
+          "#3d0f0f",
+          "#6b1a1a",
+          "#a92f3b",
+          "#B42318",
+          "#d9534f",
+          "#F08A8A",
+          "#f6b8b8",
+          "#fde8e8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "titulo-pagina": {
+        "displayName": "Título de página",
+        "purpose": "Um h1 por página."
+      },
+      "corpo": {
+        "displayName": "Corpo",
+        "purpose": "Campos e texto de janelas."
+      },
+      "rotulo": {
+        "displayName": "Rótulo",
+        "purpose": "Rótulo acima do campo."
+      }
+    },
+    "shadows": [
+      {
+        "name": "menu-contexto",
+        "value": "0 10px 30px rgba(0,0,0,.45)",
+        "purpose": "Menu de contexto."
+      },
+      {
+        "name": "menu-acoes",
+        "value": "0 8px 24px #0006",
+        "purpose": "Menus de ações e flutuantes."
+      }
+    ],
+    "motion": [
+      {
+        "name": "chrome-celular",
+        "value": "transform .22s ease",
+        "purpose": "Cabeçalho e menu inferior somem ao rolar; desligado com prefers-reduced-motion."
+      },
+      {
+        "name": "menu-lateral",
+        "value": "width .18s",
+        "purpose": "Recolher o menu lateral."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "celular",
+        "value": "700px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "botao-primario",
+      "description": "A ação principal da área; no máximo uma por área visível.",
+      "html": "<button class=\"ds-btn-primario\">Salvar</button>",
+      "css": ".ds-btn-primario{display:inline-flex;align-items:center;gap:6px;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;border-radius:7px;background:#3B82F6;color:#0B1620;border:1px solid #3B82F6;min-height:34px;padding:6px 13px;font-weight:600}.ds-btn-primario:hover{filter:brightness(1.1)}.ds-btn-primario:focus-visible{outline:2px solid #3B82F6;outline-offset:2px}.ds-btn-primario:active{filter:brightness(.95)}"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "botao-secundario",
+      "description": "Qualquer outra ação com texto.",
+      "html": "<button class=\"ds-btn-secundario\">Cancelar</button>",
+      "css": ".ds-btn-secundario{display:inline-flex;align-items:center;gap:6px;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;border-radius:7px;background:#202C39;color:#E7EBF2;border:1px solid #2D3B4B;min-height:32px;padding:5px 12px}.ds-btn-secundario:hover{border-color:#3B82F6}.ds-btn-secundario:focus-visible{outline:2px solid #3B82F6;outline-offset:2px}.ds-btn-secundario:active{background:#293848}"
+    },
+    {
+      "name": "Botão secundário destrutivo",
+      "kind": "button",
+      "refersTo": "botao-secundario-perigo",
+      "description": "Remover/excluir, à esquerda nos rodapés.",
+      "html": "<button class=\"ds-btn-perigo\">Remover</button>",
+      "css": ".ds-btn-perigo{display:inline-flex;align-items:center;gap:6px;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;border-radius:7px;background:#202C39;color:#F08A8A;border:1px solid #F08A8A;min-height:32px;padding:5px 12px}.ds-btn-perigo:hover{background:#293848}.ds-btn-perigo:focus-visible{outline:2px solid #3B82F6;outline-offset:2px}.ds-btn-perigo:active{background:#2D3B4B}"
+    },
+    {
+      "name": "Botão link",
+      "kind": "button",
+      "refersTo": "botao-link",
+      "description": "Ação terciária ou navegação no texto.",
+      "html": "<button class=\"ds-btn-link\">Ver ficha</button>",
+      "css": ".ds-btn-link{background:none;border:0;color:#6BA4FF;padding:2px 0;font:13px Inter,system-ui,sans-serif;cursor:pointer}.ds-btn-link:hover{text-decoration:underline}.ds-btn-link:focus-visible{outline:2px solid #3B82F6;outline-offset:2px}.ds-btn-link:active{color:#3B82F6}"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "campo",
+      "description": "Campo de texto com rótulo acima.",
+      "html": "<label class=\"ds-rotulo\">Nome<input class=\"ds-campo\" placeholder=\"Gibraltar\"></label>",
+      "css": ".ds-rotulo{display:flex;flex-direction:column;gap:5px;font:12px Inter,system-ui,sans-serif;color:#AAB6C5}.ds-campo{background:#141D27;color:#E7EBF2;border:1px solid #2D3B4B;border-radius:8px;min-height:36px;padding:7px 10px;font:14px Inter,system-ui,sans-serif}.ds-campo:hover{border-color:#3a4c60}.ds-campo:focus-visible{outline:2px solid #3B82F6;outline-offset:1px;border-color:#3B82F6}.ds-campo:active{border-color:#3B82F6}"
+    },
+    {
+      "name": "Cartão",
+      "kind": "card",
+      "refersTo": "cartao",
+      "description": "Item de lista clicável.",
+      "html": "<button class=\"ds-cartao\"><strong>Sessão 12</strong><span>Prévia em até duas linhas.</span></button>",
+      "css": ".ds-cartao{display:flex;flex-direction:column;gap:4px;text-align:left;background:#202C39;color:#E7EBF2;border:1px solid #2D3B4B;border-radius:10px;padding:12px 14px;font:14px Inter,system-ui,sans-serif;cursor:pointer}.ds-cartao span{color:#AAB6C5;font-size:13px}.ds-cartao:hover{border-color:#3B82F6}.ds-cartao:focus-visible{outline:2px solid #3B82F6;outline-offset:2px}.ds-cartao:active{background:#293848}"
+    },
+    {
+      "name": "Selo",
+      "kind": "chip",
+      "refersTo": "selo",
+      "description": "Pílula de estado.",
+      "html": "<span class=\"ds-selo\">Mestre</span>",
+      "css": ".ds-selo{display:inline-block;font:11px Inter,system-ui,sans-serif;padding:2px 7px;border-radius:999px;border:1px solid #2D3B4B;color:#AAB6C5}.ds-selo:hover{border-color:#3B82F6}.ds-selo:focus-visible{outline:2px solid #3B82F6}.ds-selo:active{color:#3B82F6}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Mesa Organizada"
+  }
+}
