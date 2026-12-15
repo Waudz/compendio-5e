@@ -1,5 +1,5 @@
 .comercio { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-.comercio-preco { font-size: 13px; color: var(--text-2); }
+.comercio-preco { font-size: 13px; color: var(--text-2); min-width: 4.2em; text-align: right; white-space: nowrap; }
 
 /* Página do NPC: abas internas */
 .npc-secao, .npc-vazio { max-width: 880px; margin-inline: auto; width: 100%; }

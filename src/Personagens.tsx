@@ -233,7 +233,10 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   // a página mostra só o grupo escolhido; a lateral continua com tudo
   const linhas = categoria ? todasLinhas.filter(passaNaCategoria) : todasLinhas;
   // NPCs fixados vêm antes dos demais NPCs; aventureiros ficam sempre acima de todos os NPCs e não se fixam
-  const npcsFixos = fx.ordenar(linhas.filter(l => l.npc)), fixosIds = new Set(npcsFixos.map(l => l.id)), npcsResto = linhas.filter(l => l.npc && !fixosIds.has(l.id));
+  // companheiros do grupo ficam sempre numa seção própria, fixados ou não
+  const ehCompanheiro = (l: LinhaDePersonagem) => l.npc && l.entry?.fields?.companion === "sim";
+  const companheiros = linhas.filter(ehCompanheiro);
+  const npcsFixos = fx.ordenar(linhas.filter(l => l.npc && !ehCompanheiro(l))), fixosIds = new Set(npcsFixos.map(l => l.id)), npcsResto = linhas.filter(l => l.npc && !ehCompanheiro(l) && !fixosIds.has(l.id));
   const planas = categoria === "aventureiros" ? linhas : tipo === "npcs" || categoria ? [...npcsFixos, ...npcsResto] : linhas;
   const mostraSecoes = !somenteMeus && tipo === "todos" && !categoria;
   // lateral: aventureiros, NPCs fixados, grupos e NPCs sem grupo (só os grupos que o usuário enxerga)
@@ -305,7 +308,9 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     <BarraDeFiltros busca={pesquisa} aoBuscar={setPesquisa} rotuloBusca="Pesquisar por personagem ou jogador" placeholder="Pesquisar por personagem ou jogador…" ordem={ordem} aoOrdenar={setOrdem} visao={visao} aoVisao={trocarVisao}
       filtros={mestre && !somenteMeus && comCiclo ? [
         { id: "ficha", rotulo: "Ficha", valor: comFicha, padrao: "todos", opcoes: FICHAS, aoMudar: v => setComFicha(v as typeof comFicha) },
-        { id: "situacao", rotulo: "Situação", valor: situacao, padrao: "todos", opcoes: SITUACOES, aoMudar: v => setSituacao(v as Situacao), oculto: categoria === "fixados" || categoria === "semgrupo" || !!grupo }] : []}
+        { id: "situacao", rotulo: "Situação", valor: situacao, padrao: "todos", opcoes: SITUACOES, aoMudar: v => setSituacao(v as Situacao), oculto: categoria === "fixados" || categoria === "semgrupo" || !!grupo },
+        // no celular não há lateral: o grupo de NPCs vira um filtro (a lateral do computador continua igual)
+        ...(gp.disponivel && gp.grupos.length > 0 ? [{ id: "grupo-npcs", rotulo: "Grupo de NPCs", valor: grupo?.id ?? "todos", padrao: "todos", opcoes: [["todos", "Todos"] as [string, string], ...gp.grupos.map(g => [g.id, g.name] as [string, string])], aoMudar: (v: string) => setCategoria(v === "todos" ? null : v) }] : [])] : []}
       personalizados={[{ id: "local", rotulo: "Local", texto: local?.nome, controle: <FiltroDeLocal locais={locaisDaCampanha} valor={local} onEscolher={setLocal}/>, limpar: () => setLocal(null) }]}
       selecao={podeSelecionar && !selecao.ativa && selecao.total ? <BotaoDeSelecao rotulo="Selecionar personagens" aoEntrar={selecao.entrar}/> : undefined}
       barraDeSelecao={podeSelecionar ? <BarraDeSelecao compacta selecao={selecao} rotulo="Seleção de personagens" entrada="Selecionar personagens" acoes={<>{marcadosDe(true).length > 0 && <button type="button" className="btn-secondary danger" onClick={() => ciclo.excluirVarios(marcadosDe(true).map(l => l.id))}>Excluir selecionados ({marcadosDe(true).length})</button>}
@@ -318,10 +323,12 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
         {meus.length > 0 && <section aria-label="Meus personagens"><h2 className="personagens-secao">{meus.length === 1 ? "Meu personagem" : "Meus personagens"}</h2>{cartoes(semMarca(meus), "Meus personagens")}</section>}
         {outros.length > 0 && <section aria-label={tituloOutros}><h2 className="personagens-secao">{tituloOutros}</h2>{cartoes(outros, tituloOutros)}</section>}
         {!!dados && !vazio && linhas.length > 0 && (mestre || linhas.some(l => l.npc)) && <>
+          {companheiros.length > 0 && <SecaoDePagina titulo="Companheiros" quantidade={companheiros.length} aberta={abertas.aberta("pagina:companheiros", true)} aoAlternar={() => abertas.alternar("pagina:companheiros", true)}>{cartoes(companheiros, "Companheiros")}</SecaoDePagina>}
           {npcsFixos.length > 0 && <SecaoDePagina titulo="NPCs fixados" quantidade={npcsFixos.length} aberta={abertas.aberta("pagina:fixados", true)} aoAlternar={() => abertas.alternar("pagina:fixados", true)}>{cartoes(npcsFixos, "NPCs fixados")}</SecaoDePagina>}
           {npcsFixos.length > 0 ? (npcsResto.length > 0 && <SecaoDePagina titulo="Demais NPCs" quantidade={npcsResto.length} aberta={abertas.aberta("pagina:demais", true)} aoAlternar={() => abertas.alternar("pagina:demais", true)}>{cartoes(npcsResto, "Demais NPCs")}</SecaoDePagina>)
             : <section aria-label="NPCs"><h2 className="personagens-secao">NPCs</h2>
-              {linhas.some(l => l.npc) ? cartoes(linhas.filter(l => l.npc), "NPCs")
+              {linhas.some(l => l.npc && !ehCompanheiro(l)) ? cartoes(linhas.filter(l => l.npc && !ehCompanheiro(l)), "NPCs")
+                : companheiros.length > 0 ? null
                 : !carregandoNpcs && <p className="muted personagens-sem-npc">{termos.length || local || situacao !== "todos" ? "Nenhum NPC neste filtro." : "Nenhum NPC ainda."}</p>}</section>}
         </>}
       </> : cartoes(somenteMeus ? semMarca(linhas) : planas, somenteMeus ? "Meus personagens" : tituloDaCategoria ?? "Aventureiros")}
