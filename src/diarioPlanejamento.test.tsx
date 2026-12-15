@@ -58,12 +58,11 @@ describe("Diário (mestre)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ações do registro" })); fireEvent.click(screen.getByRole("menuitem", { name: "Compartilhar com os jogadores" }));
     await screen.findByText("Compartilhado com os jogadores.");
     expect(registros.dados[0].visibility).toBe("campaign");
-    expect(registros.dados[0].meta).toEqual({ sessao: { dia: 3, mes: 12, ano: 1491 } });
+    expect(registros.dados[0].meta).toEqual({ sessao: { dia: 3, mes: 12, ano: 1491 }, numero: 1 });   // o número da sessão vem sozinho, na ordem de criação
     fireEvent.click(menu().getByRole("button", { name: "Início" }));
     expect((await screen.findAllByText("3 de Nightal, 1491 DR")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Primeiro parágrafo do registro.").length).toBeGreaterThan(0);
-    expect(screen.getByRole("heading", { name: "Diário", level: 2 })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Ver registro completo" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Abrir no Diário/ })).toBeTruthy();
   });
   it("recusa data inválida e título vazio sem gravar", async () => {
     const registros = registrosEmMemoria("mestre", "u1", [reg({ id: "d1", kind: "diary", title: "X", content: [par("a")] })]);
@@ -230,6 +229,17 @@ describe("Diário: estados vazios e datas", () => {
     escolherMes("Festival da Lua");
     expect(screen.queryByLabelText("Dia")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Concluir edição" }));
-    await waitFor(() => expect(registros.dados.find(r => r.id !== "d1")?.meta).toEqual({ sessao: { festa: "festival-da-lua", ano: 1491 } }));
+    await waitFor(() => expect(registros.dados.find(r => r.id !== "d1")?.meta).toEqual({ sessao: { festa: "festival-da-lua", ano: 1491 }, numero: 1 }));
+  });
+  it("número da sessão: automático (o maior + 1), opcional e editável; sem número o campo some do meta", async () => {
+    const registros = registrosEmMemoria("mestre", "u1", [reg({ id: "d1", kind: "diary", title: "Sessão quatro", meta: { numero: 4 }, content: [] }), reg({ id: "d2", kind: "diary", title: "One shot", meta: {}, content: [] })]);
+    await renderApp({ api: apiC(mestre), registros });
+    await abrirSecao("Diário");
+    fireEvent.click(await screen.findByRole("button", { name: /Novo registro/ }));
+    const campo = await screen.findByLabelText("Número da sessão") as HTMLInputElement;
+    await waitFor(() => expect(campo.value).toBe("5"));
+    fireEvent.change(campo, { target: { value: "" } });   // opcional: apagar tira o número
+    fireEvent.click(screen.getByRole("button", { name: "Concluir edição" }));
+    await waitFor(() => expect(registros.dados.find(r => r.title === "Nova sessão")?.meta).toEqual({}));
   });
 });
