@@ -665,6 +665,9 @@ describe("página Personagens", () => {
     fireEvent.change(await screen.findByLabelText("Buscar combatentes"), { target: { value: "Garra" } });
     fireEvent.click(await screen.findByRole("checkbox", { name: "Selecionar Garra" }));
     fireEvent.click(screen.getByRole("button", { name: /^Adicionar \d+ ao combate$/ }));
+    // a Iniciativa abre em preparação (0065): rola a iniciativa e inicia para ver os PV
+    fireEvent.click(await screen.findByRole("button", { name: "Rolar iniciativa de Garra" }));
+    fireEvent.click(screen.getByRole("button", { name: "Iniciar combate" }));
     await waitFor(() => expect(screen.getByLabelText("PV de Garra").textContent).toMatch(/5\/7/));
   });
 
@@ -690,6 +693,9 @@ describe("página Personagens", () => {
       fireEvent.click(screen.getByRole("button", { name: /^Adicionar \d+ ao combate$/ }));
     };
     await adicionar("Garra"); await adicionar("Mira");
+    // a Iniciativa abre em preparação (0065): rola as iniciativas e inicia para ver os PV
+    for (const nome of ["Garra", "Mira"]) fireEvent.click(await screen.findByRole("button", { name: `Rolar iniciativa de ${nome}` }));
+    fireEvent.click(screen.getByRole("button", { name: "Iniciar combate" }));
     await screen.findByLabelText("PV de Garra");
     const dano = async (nome: string, valor: string) => {
       fireEvent.change(await screen.findByLabelText(`Quantidade de dano ou cura de ${nome}`), { target: { value: valor } });

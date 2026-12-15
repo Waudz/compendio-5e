@@ -84,9 +84,7 @@ describe('Compêndio na navegação real', () => {
     expect(fatos.getByText('Peso').nextSibling?.textContent).toBe('1,5 kg');
     expect(within(detalhe).getByText(/Atribuição/)).toBeTruthy();
     expect(await screen.findByRole('heading', { name: 'Espada longa', level: 1 })).toBeTruthy();
-    // a carta não troca de página; Expandir leva à apresentação completa na mesma aba
-    expect(abas()).toEqual(['Itens']);
-    fireEvent.click(within(screen.getByRole('dialog', { name: 'Consulta do Compêndio' })).getByRole('button', { name: 'Expandir para página completa' }));
+    // o item abre como página na mesma aba, que passa a ter o nome dele (sem janela por cima da lista)
     await waitFor(() => expect(abas()).toEqual(['Espada longa']));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -99,11 +97,11 @@ describe('Compêndio na navegação real', () => {
     expect(pacote.getAllByRole('listitem').filter(l => l.textContent?.startsWith('10 ×'))).toHaveLength(2);   // 10 tochas e 10 rações
     fireEvent.click(pacote.getByRole('button', { name: 'Mochila' }));
     expect(await screen.findByRole('heading', { name: 'Mochila' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Voltar à carta anterior' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar na aba' }));
     expect(await screen.findByRole('region', { name: 'Conteúdo do pacote' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Fechar consulta' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar na aba' }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect((screen.getByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('pacote de explorador');
+    expect((await screen.findByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('pacote de explorador');
   });
 
   it('abas restauradas: item existente ganha o nome certo e item inexistente mostra erro claro (sem quebrar)', async () => {

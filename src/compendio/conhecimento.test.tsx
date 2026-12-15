@@ -55,6 +55,7 @@ async function mount(role: "mestre" | "jogador", codex: CodexApi = api(), aventu
   await renderApp({
     codex,
     aventureiros,
+    registros: registrosEmMemoria(role),   // o registro aberto na aba mostra o explorador de Personagens, que precisa da API de registros
     api: {
       list: async () => ({ ok: true, data: [membership] }),
     } as CampaignApi,
@@ -116,7 +117,7 @@ describe("Compêndio unificado", () => {
     ).toEqual(["Campanha", "Regras"]);
     expect(document.querySelectorAll(".compendio-portal")).toHaveLength(5);
     fireEvent.click(within(screen.getByRole('group', { name: 'Áreas do Compêndio' })).getByRole('button', { name: 'Regras' }));
-    expect(document.querySelectorAll(".compendio-portal")).toHaveLength(7);
+    expect(document.querySelectorAll(".compendio-portal")).toHaveLength(8);   // com Serviços (12/12)
     expect(
       document.querySelectorAll(".compendio-portal:disabled"),
     ).toHaveLength(0);
@@ -148,8 +149,8 @@ describe("Compêndio unificado", () => {
     expect(screen.queryByText("SEGREDO")).toBeNull();
     expect(screen.queryByText("Classe de Armadura")).toBeNull();
     expect(screen.queryByRole("button", { name: /Novo registro/ })).toBeNull();
-    fireEvent.click(await screen.findByRole("button", { name: "Fechar consulta" }));
-    fireEvent.change(screen.getByRole("searchbox"), {
+    fireEvent.click(screen.getByRole("button", { name: "Voltar na aba" }));   // a criatura abriu como página na aba
+    fireEvent.change(await screen.findByRole("searchbox"), {
       target: { value: "goblin" },
     });
     expect(
@@ -234,8 +235,10 @@ describe("Compêndio unificado", () => {
     category: "npc", systemId: "dnd5e-2014", title: "Edric Voss", secret: "SEGREDO",
     fields: { nickname: "O Corvo", occupation: "Contrabandista", history: "Nasceu no porto" },
   });
-  const carta = () => within(screen.getByRole("dialog", { name: "Consulta do Compêndio" }));
-  const acaoCarta = (name:string) => { fireEvent.click(carta().queryByRole('button',{name:'Mais ações do NPC'})??carta().queryByRole('button',{name:'Mais ações da criatura'})??carta().getByRole('button',{name:'Mais ações do registro'})); return carta().getByRole('menuitem',{name}); };
+  // o registro abre como página na própria aba (com histórico), não mais numa janela sobre a lista
+  const pagina = () => (document.querySelector(".explorador-principal") ?? document.querySelector(".workspace-page")) as HTMLElement;
+  const carta = () => within(pagina());
+  const acaoCarta = (name:string) => { fireEvent.click(carta().queryByRole('button',{name:'Mais ações do NPC'})??carta().queryByRole('button',{name:'Mais ações da criatura'})??carta().getByRole('button',{name:'Mais ações do registro'})); return screen.getByRole('menuitem',{name}); };
   const editarNaCarta = () => carta().getByRole('button', { name: /^Editar (identidade|registro)$/ });
   const gerenciar = async () => { fireEvent.click(carta().getByRole("button", { name: "Gerenciar conhecimento" })); await screen.findByRole("dialog", { name: "Gerenciar conhecimento" }); };
   const alternarPrevia = async () => {
@@ -248,7 +251,6 @@ describe("Compêndio unificado", () => {
   const abrirRegistro = async (portalNome: string, nome: string) => {
     fireEvent.click(portal(portalNome));
     fireEvent.click(await screen.findByRole("button", { name: new RegExp("^" + nome) }));
-    await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
     await carta().findByRole("heading", { name: nome, level: 1 });
   };
   it("consulta limpa; gerenciar é rascunho (cancelar não grava) e salvar é uma única operação; a prévia é a do jogador", async () => {
@@ -287,11 +289,10 @@ describe("Compêndio unificado", () => {
     fireEvent.click(janela().getByRole("button", { name: "Cancelar" }));
     await alternarPrevia();
     await abrirRegistro("Personagens", "O Corvo");
-    const previa=screen.getByRole('dialog',{name:'Consulta do Compêndio'});
+    const previa=pagina();
     expect(within(previa).getByText("Contrabandista")).toBeTruthy();
     expect(previa.textContent).not.toMatch(/Edric|Nasceu|SEGREDO|História|Reconhecido|Rumor|Conhecimento/);
     expect(within(previa).queryByRole("button",{name:'Mais ações do registro'})).toBeNull();
-    fireEvent.click(within(previa).getByRole('button',{name:'Expandir para página completa'}));
     await waitFor(()=>expect([...document.querySelectorAll('.workspace-tab-title')].map(x=>x.textContent)).toContain('O Corvo'));
     expect(document.querySelector('.flexlayout__tabset_tabbar_inner')?.textContent).not.toContain('Edric');
     const [visto]=await codexDemo(false,"ca").list("ca");
@@ -312,7 +313,8 @@ describe("Compêndio unificado", () => {
     expect(itens).toEqual(["Abrir", "Abrir em nova aba", "Abrir em outro grupo", "Editar", "Gerenciar conhecimento", "Fixar criatura"]);
     fireEvent.keyDown(document.body, { key: "Escape" });
     fireEvent.click(cartao);
-    const ficha = await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
+    await screen.findByRole("navigation", { name: "Seções da ficha" });
+    const ficha = pagina();
     fireEvent.click(within(await within(ficha).findByRole("navigation", { name: "Seções da ficha" })).getByRole("button", { name: "Identidade" }));
     const aba = within(await within(ficha).findByRole("region", { name: "Identidade" }));
     expect(aba.getByText(/Sem descrição narrativa/)).toBeTruthy();
@@ -379,7 +381,7 @@ describe("Compêndio unificado", () => {
     expect(screen.queryByRole("combobox", { name: "Filtrar por conhecimento dos jogadores" })).toBeNull();
     await alternarPrevia();
   });
-  it("carta abre sobre a lista; Escape e fechar preservam pesquisa e visualização sem criar aba", async () => {
+  it("registro abre como página na própria aba; Voltar devolve a lista com pesquisa e visualização, sem criar aba", async () => {
     const codex = codexDemo(true, "ca");
     await npc(codex);
     await mount("mestre", codex);
@@ -389,11 +391,11 @@ describe("Compêndio unificado", () => {
     fireEvent.click(screen.getByRole("button", { name: "Visualizar em lista" }));
     const antes = document.querySelectorAll(".flexlayout__tab_button").length;
     fireEvent.click(screen.getByRole("button", { name: /^Edric Voss/ }));
-    fireEvent.keyDown(await screen.findByRole("dialog", { name: "Consulta do Compêndio" }), { key: "Escape" });
+    expect(await carta().findByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^Edric Voss/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "Fechar consulta" }));
-    expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("edric");
+    expect(document.querySelectorAll(".flexlayout__tab_button")).toHaveLength(antes);
+    fireEvent.click(screen.getByRole("button", { name: "Voltar na aba" }));
+    expect((await screen.findByRole("searchbox") as HTMLInputElement).value).toBe("edric");
     expect(screen.getByRole("button", { name: "Visualizar em grade" })).toBeTruthy();
     expect(document.querySelectorAll(".flexlayout__tab_button")).toHaveLength(antes);
   });
@@ -410,15 +412,15 @@ describe("Compêndio unificado", () => {
     expect(carta().queryByRole("region",{name:"Registros relacionados"})).toBeNull();
     fireEvent.click(editarNaCarta());
     const editor = screen.getByRole("dialog", { name: /^Editar (registro|NPC)$/ });
-    const descricao = within(editor).getByLabelText("Descrição compartilhada") as HTMLTextAreaElement;
+    const descricao = (await within(editor).findByLabelText("Descrição compartilhada")) as HTMLTextAreaElement;
     fireEvent.change(descricao, { target: { value: `Vive em @[Daggerford](${cidade})` } });
     fireEvent.click(within(editor).getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: /^Editar (registro|NPC)$/ })).toBeNull());
     await waitFor(() => expect(carta().getAllByRole("button", { name: /^Daggerford(?: |$)/ })).toHaveLength(2));
-    expect(screen.getByRole("dialog").textContent).not.toContain("@[");
+    expect(pagina().textContent).not.toContain("@[");
     fireEvent.click(carta().getAllByRole("button", { name: /^Daggerford(?: |$)/ })[1]);
     expect(await carta().findByRole("heading", { name: "Daggerford", level: 1 })).toBeTruthy();
-    fireEvent.click(carta().getByRole("button", { name: "Voltar à carta anterior" }));
+    fireEvent.click(screen.getByRole("button", { name: "Voltar na aba" }));
     expect(await carta().findByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
   });
   it("Vincular registro fica na edição, onde também se remove um vínculo comum", async () => {
@@ -466,20 +468,21 @@ describe("Compêndio unificado", () => {
     fireEvent.click(portal("Bestiário"));
     fireEvent.change(await screen.findByLabelText("Pesquisar no Compêndio"), { target: { value: "goblin" } });
     fireEvent.click(await screen.findByRole("button", { name: /^Goblin da mesa / }));
-    const ficha = await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
+    await screen.findByRole("navigation", { name: "Seções da ficha" });
+    const ficha = pagina();
     fireEvent.click(within(await within(ficha).findByRole("navigation", { name: "Seções da ficha" })).getByRole("button", { name: "Identidade" }));
     await carta().findByRole("button", { name: "Mais ações da criatura" });
     fireEvent.click((await carta().findAllByRole("button", { name: "Ampliar imagem de Goblin da mesa" })).at(-1)!);
     fireEvent.keyDown(screen.getByRole("dialog", { name: "Imagem ampliada: Goblin da mesa" }), { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: /^Imagem ampliada/ })).toBeNull();
-    expect(screen.getByRole("dialog", { name: "Consulta do Compêndio" })).toBeTruthy();
+    expect(carta().getByRole("button", { name: "Mais ações da criatura" })).toBeTruthy();   // a página continua aberta
     // na prévia sem a imagem revelada não existe imagem para ampliar
     await gerenciar();
     nivel("Relatado"); marcar("Nome verdadeiro");
     await salvarConhecimento();
     await alternarPrevia();
     await abrirRegistro('Bestiário','Goblin da mesa');
-    const previa=screen.getByRole('dialog',{name:'Consulta do Compêndio'});
+    const previa=pagina();
     expect(within(previa).queryByRole('button',{name:/^Ampliar imagem/})).toBeNull();
     expect(previa.querySelector('img')).toBeNull();
   });
@@ -590,7 +593,7 @@ describe("Compêndio unificado", () => {
     fireEvent.click(editor.getByRole('button', { name: /^(Salvar|Criar)/ }));
     // abre direto a página do NPC (sem aviso intermediário), com as abas internas (Comércio só aparece quando há)
     const abas = within(await screen.findByRole('navigation', { name: /Páginas de Mira sem ficha/ }));
-    expect(abas.getAllByRole('button').map(x => x.textContent)).toEqual(['Identidade', 'Inventário']);
+    expect(abas.getAllByRole('button').map(x => x.textContent)).toEqual(['Sobre', 'Inventário']);
     expect(screen.queryByRole('dialog', { name: /^Ficha de/ })).toBeNull();
     expect((await codex.list('ca')).map(e => e.title)).toEqual(['Mira sem ficha']);
     // sem ficha: nenhuma aba mecânica; adicionar a ficha fica no mesmo menu do cabeçalho
@@ -694,7 +697,7 @@ describe("Compêndio unificado", () => {
     fireEvent.click(secoes.getByRole("button", { name: "Identidade" }));
     expect(await screen.findByText("Contrabandista")).toBeTruthy();
   });
-  it("Bestiário do mestre: o clique abre a ficha no pop-up, com a narrativa na aba Identidade; na prévia, nada técnico", async () => {
+  it("Bestiário do mestre: o clique abre a ficha na própria aba, com a narrativa na aba Identidade; na prévia, nada técnico", async () => {
     const codex = codexDemo(true, "ca");
     await codex.save("ca", null, 0, { category: "monster", systemId: "dnd5e-2014", definitionId: "troll", title: "Troll", fields: { habitat: "Pântanos" }, sheet: [{ k: "hp", l: "Pontos de vida", v: "84 (8d10)" }] });
     await mount("mestre", codex);
@@ -702,14 +705,14 @@ describe("Compêndio unificado", () => {
     fireEvent.change(await screen.findByLabelText("Pesquisar no Compêndio"), { target: { value: "troll" } });
     const abasAntes = document.querySelectorAll(".flexlayout__tab_button").length;
     fireEvent.click((await screen.findAllByRole("button", { name: /^Troll / }))[0]);
-    const janela = await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
+    await screen.findByRole("navigation", { name: "Seções da ficha" });
+    const janela = pagina();
     const secoes = within(await within(janela).findByRole("navigation", { name: "Seções da ficha" }));
     expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Habilidades", "Identidade"]);
     expect(within(janela).getByRole("region", { name: "Atributos" })).toBeTruthy();
     fireEvent.click(secoes.getByRole("button", { name: "Identidade" }));
     expect(await within(janela).findByText("Pântanos")).toBeTruthy();
-    fireEvent.click(within(janela).getByRole("button", { name: "Fechar consulta" }));
-    expect(document.querySelectorAll(".flexlayout__tab_button")).toHaveLength(abasAntes);
+    expect(document.querySelectorAll(".flexlayout__tab_button")).toHaveLength(abasAntes);   // trocou a página da aba, sem abrir outra
     await alternarPrevia();
     fireEvent.click(portal("Bestiário"));
     expect(screen.queryByRole("navigation", { name: "Seções da ficha" })).toBeNull();

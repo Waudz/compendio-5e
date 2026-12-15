@@ -20,7 +20,8 @@ function cenario(entry: Partial<Conhecimento> = {}, portrait = "storage:ca/arqui
   return { atual: () => atual, api, fichas, capa, adotar: () => adotarRetratoDaFicha(api as unknown as CodexApi, fichas as unknown as FichasApi, capa as unknown as CapaApi, "ca", atual) };
 }
 const original = globalThis.fetch;
-const comArquivo = () => { globalThis.fetch = vi.fn(async () => new Response(new Blob([new Uint8Array([1])], { type: "image/png" }))) as typeof fetch; };
+// sem Blob do jsdom no corpo: o Response do Node não sabe lê-lo (object.stream is not a function)
+const comArquivo = () => { globalThis.fetch = vi.fn(async () => new Response(new Uint8Array([1]), { headers: { "content-type": "image/png" } })) as typeof fetch; };
 afterEach(() => { globalThis.fetch = original; cleanup(); });
 
 describe("fonte única do retrato do NPC", () => {

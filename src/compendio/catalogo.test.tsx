@@ -156,7 +156,8 @@ describe('monstros', () => {
     expect(resumo.textContent).toContain('18.000 XP');
     expect(resumo.textContent).toContain('12 mvoo 24 m, escalada 12 m');
     abaDaFicha('Habilidades'); expect(det.getByRole('region', { name: 'Ações lendárias' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', {name:'Fechar consulta'}));
+    fireEvent.click(screen.getByRole('button', {name:'Voltar na aba'}));   // a ficha abriu como página da aba
+    await screen.findByLabelText('Pesquisar no Compêndio');
     pesquisar(''); filtro('tipo', 'dragon'); expect(contagem()).toBe('43'); marcar('Tem ações lendárias'); filtro('nível de desafio', 'nd17+'); expect(Number(contagem())).toBeGreaterThan(5);
     fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' })); expect(contagem()).toBe('323');
   });
@@ -197,14 +198,13 @@ describe('lista, grade e detalhe', () => {
   it('o detalhe abre em página própria, sem dividir a lista; abrir de novo não duplica a aba', async () => {
     await montar(); await abrirCompendio(); categoria('Magias'); await waitFor(() => expect(contagem()).toBe('322'));
     pesquisar('egide'); fireEvent.click(cartao('Égide'));
-    await screen.findByRole('article', { name: 'Detalhes de Égide' });
-    expect(abas()).toEqual(['Magias']);
-    fireEvent.click(screen.getByRole('button', { name: 'Expandir para página completa' }));
-    await waitFor(() => expect(abas()).toEqual(['Égide']));
+    await waitFor(() => expect(abas()).toEqual(['Égide']));   // a própria aba passa a ser a página da magia
     expect((await screen.findByRole('article', { name: 'Detalhes de Égide' })).closest('.compendio.cat')).toBeNull();
     fireEvent.click(screen.getByRole('button', {name:'Voltar na aba'}));
-    expect((screen.getByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('egide');
-    fireEvent.click(cartao('Égide')); await screen.findByRole('dialog'); expect(abas().filter(a => a === 'Égide')).toHaveLength(0);
+    expect((await screen.findByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('egide');
+    fireEvent.click(cartao('Égide')); await screen.findByRole('article', { name: 'Detalhes de Égide' });
+    expect(abas()).toEqual(['Égide']);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('página de item: conteúdo de pacote clicável (mesma definição do criador) e o item não se registra mais como Descoberta', async () => {
@@ -227,8 +227,8 @@ describe('acessibilidade (WCAG 2.5.3) e celular', () => {
     expect(classe.getByText('Dado de Vida').nextSibling?.textContent).toBe('d12');
     expect(classe.getByRole('heading', { name: 'Equipamento inicial' })).toBeTruthy();
     expect(classe.getByText('Nível 20').nextSibling?.textContent).toContain('Bônus de proficiência +6');
-    fireEvent.click(classe.getByRole('button', { name: 'Fechar consulta' }));
-    fireEvent.click(within(screen.getByRole('group', { name: 'Categorias de classe' })).getByRole('button', { name: 'Subclasses' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar na aba' }));
+    fireEvent.click(within(await screen.findByRole('group', { name: 'Categorias de classe' })).getByRole('button', { name: 'Subclasses' }));
     pesquisar('berserker');
     fireEvent.click(cartao('Berserker'));
     const sub = within(await screen.findByRole('article', { name: 'Regra: Berserker' }));
@@ -271,9 +271,11 @@ describe('acessibilidade (WCAG 2.5.3) e celular', () => {
   it('cartões não têm aria-label (o nome acessível é o texto visível) e nenhum botão do painel diverge do texto visível', async () => {
     await montar(); await abrirCompendio();
     for (const c of ['Itens', 'Magias', 'Monstros']) { categoria(c); await waitFor(() => expect(resultados().length).toBeGreaterThan(0)); expect(resultados()[0].querySelector('button')?.hasAttribute('aria-label')).toBe(false); }
-    const abrirPrimeiro = async () => { fireEvent.click(resultados()[0].querySelector('button')!); const carta = await screen.findByRole('dialog'); await waitFor(() => expect(within(carta).queryByRole('article') ?? within(carta).queryByRole('region', { name: 'Resumo da criatura' })).toBeTruthy()); return carta; };
+    // o detalhe abre como página da aba; conferem-se os botões da página aberta
+    const abrirPrimeiro = async () => { fireEvent.click(resultados()[0].querySelector('button')!); const pagina = await waitFor(() => { const a = screen.queryByRole('article') ?? screen.queryByRole('region', { name: 'Resumo da criatura' }); expect(a).toBeTruthy(); return document.querySelector('.workspace-page') as HTMLElement; }); return pagina; };
     expect(divergentes(await abrirPrimeiro())).toEqual([]);
-    fireEvent.click(screen.getByRole('button', { name: 'Fechar consulta' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar na aba' }));
+    await waitFor(() => expect(document.body.querySelector('.compendio.cat')).toBeTruthy());
     expect(divergentes(document.body.querySelector('.compendio.cat') as HTMLElement)).toEqual([]);
     expect(divergentes(await abrirPrimeiro())).toEqual([]);
   });
@@ -300,9 +302,8 @@ describe('acessibilidade (WCAG 2.5.3) e celular', () => {
     pesquisar('arquimago'); verFicha('Arquimago');
     await screen.findByRole('region', { name: 'Detalhes de Arquimago' });
     abaDaFicha('Magias');
-    // maximizar vira página e mantém a aba interna escolhida
-    fireEvent.click(screen.getByRole('button', { name: 'Maximizar' }));
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Consulta do Compêndio' })).toBeNull());
+    // a ficha já é a página da aba (sem janela de consulta) e guarda a aba interna escolhida
+    expect(screen.queryByRole('dialog', { name: 'Consulta do Compêndio' })).toBeNull();
     const ficha = await screen.findByRole('region', { name: 'Detalhes de Arquimago' });
     expect(ficha.getAttribute('data-aba')).toBe('magias');
     fireEvent.click(within(ficha).getAllByRole('button', { name: /Conjuração/ })[0]);

@@ -466,15 +466,16 @@ describe("inventário: moedas da campanha, poções e informações dos itens", 
     fireEvent.click(screen.getByRole("button", { name: "Adicionar item" }));
     fireEvent.click(screen.getByRole("button", { name: "Criar item personalizado" }));
     const janela = within(screen.getByRole("dialog", { name: "Criar item personalizado" }));
+    // criação rápida: nome e categoria na janela; a quantidade é a da seleção (o peso fica para o Editar do item)
     fireEvent.change(janela.getByLabelText("Nome"), { target: { value: "Bolo da avó" } });
-    fireEvent.change(janela.getByLabelText("Quantidade"), { target: { value: "3" } });
+    expect(janela.queryByLabelText("Quantidade")).toBeNull();
     fireEvent.change(janela.getByLabelText("Categoria"), { target: { value: "alimento" } });
-    fireEvent.change(janela.getByLabelText(/^Peso/), { target: { value: "0,5" } });
     fireEvent.click(janela.getByRole("button", { name: "Selecionar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Revisar" }));
+    for (let i = 0; i < 2; i++) fireEvent.click(await screen.findByRole("button", { name: "Aumentar: Quantidade de Bolo da avó" }));
     fireEvent.click(screen.getByRole("button", { name: /^Adicionar \(\d+\)$/ }));
-    const cartao = await screen.findByRole("listitem", { name: "Bolo da avó" });
-    expect(within(cartao).getByText(/0,5 kg/)).toBeTruthy();
-    await waitFor(() => expect(draftSalvo().inventory.find(i => i.customName === "Bolo da avó")).toMatchObject({ itemId: "background-trinket", quantity: 3, equipped: false, proprio: { categoria: "alimento", peso: 0.5 } }));
+    await screen.findByRole("listitem", { name: "Bolo da avó" });
+    await waitFor(() => expect(draftSalvo().inventory.find(i => i.customName === "Bolo da avó")).toMatchObject({ itemId: "background-trinket", quantity: 3, equipped: false, proprio: { categoria: "alimento" } }));
     acaoDoItem("Bolo da avó", "Consumir");
     fireEvent.click(within(screen.getByRole("dialog", { name: "Consumir" })).getByRole("button", { name: "Consumir" }));
     await waitFor(() => expect(draftSalvo().inventory.find(i => i.customName === "Bolo da avó")!.quantity).toBe(2));
@@ -552,7 +553,7 @@ describe("habilidades: filtros por ação, favoritos e detalhes sem perder a fic
     await salvou(() => expect((draftSalvo().play as { favoritos: string[] }).favoritos).toHaveLength(1));
   });
 
-  it("a magia abre em consulta sobre a ficha, sem criar aba nem grupo", async () => {
+  it("a magia abre como página na mesma aba, sem criar aba nem grupo, e Voltar devolve a ficha", async () => {
     await semear();
     banco.fichas[0].draft = { ...banco.fichas[0].draft, classId: "wizard", decisions: [{ id: "cantrips", optionIds: ["fire-bolt"] }] };
     await abrirFicha(); irPara("Magias");
@@ -561,12 +562,12 @@ describe("habilidades: filtros por ação, favoritos e detalhes sem perder a fic
     expect(magia.textContent).toMatch(/1d10 de dano/);
     fireEvent.click(within(magia).getByRole("button", { name: /^Raio de Fogo/ }));
     fireEvent.click(within(magia).getByRole("button", { name: "Abrir no Compêndio: Raio de Fogo" }));
-    const consulta = await screen.findByRole("dialog", { name: "Consulta do Compêndio" });
-    expect(await within(consulta).findByRole("heading", { name: "Raio de Fogo", level: 1 })).toBeTruthy();
-    expect(document.querySelectorAll(".flexlayout__tabset")).toHaveLength(1);
-    fireEvent.keyDown(consulta, { key: "Escape" });
+    expect(await screen.findByRole("heading", { name: "Raio de Fogo", level: 1 })).toBeTruthy();
     expect(screen.queryByRole("dialog", { name: "Consulta do Compêndio" })).toBeNull();
-    expect(screen.getByTestId("ficha-guiada-leitura")).toBeTruthy();
+    expect(document.querySelectorAll(".flexlayout__tabset")).toHaveLength(1);
+    expect(document.querySelectorAll(".flexlayout__tab_button")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Voltar na aba" }));
+    expect(await screen.findByTestId("ficha-guiada-leitura")).toBeTruthy();
   });
 });
 
