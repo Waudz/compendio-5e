@@ -108,3 +108,15 @@ Mestrar uma sessão completa de D&D 5e (regras de 2014) no Compêndio. Priorizar
 - **Pendências do comércio:** aviso persistente de saída de moedas, saldo no carrinho antes de confirmar, variação por linha, acompanhantes como pagadores, refeições para levar, histórico consolidado.
 - **Depois:** imagens servidas pelo Storage em vez de base64; inventário do grupo; distribuição direta pelo catálogo; montarias; textos editoriais que faltam.
 - **Falta validar com contas reais** (mestre e jogador em aparelhos diferentes): distribuição chegando aos inventários, sincronização entre aparelhos, PWA instalada em Android e iPhone, nome, e-mail e senha pelo Perfil.
+
+## 13. Pendências herdadas das issues antigas (a reverificar)
+
+As issues abaixo foram fechadas em 15/12/2026 na limpeza do GitHub; o texto completo continua nelas. Muito do que pediam pode já ter sido feito depois; antes de trabalhar num item, conferir na versão atual.
+
+- **Criador de personagem** ([#96](https://github.com/Waudz/compendio-5e/issues/96), [#99](https://github.com/Waudz/compendio-5e/issues/99), [#100](https://github.com/Waudz/compendio-5e/issues/100)): rascunho não pode se perder ao trocar de aba, recarregar ou durante um salvamento em andamento; novo personagem sem raça, classe e origem pré-escolhidas; equipamento de origem e classe chegando exatamente ao inventário; troca de classe com origem e destino claros; compra de 27 pontos com +/−.
+- **Iniciativa e Encontros** ([#134](https://github.com/Waudz/compendio-5e/issues/134), [#186](https://github.com/Waudz/compendio-5e/issues/186)): turnos pulam inimigos a 0 PV sem tirá-los da lista; criatura avulsa não some ao finalizar combate vinculado; finalizar combate com modal próprio (sem confirmação nativa do navegador); quantidade e iniciativa definidas antes de adicionar criatura; ficha contextual da criatura com nome da instância e loot.
+- **Início e painéis** ([#135](https://github.com/Waudz/compendio-5e/issues/135)): no máximo três painéis e um vazio por vez.
+- **Anotações e documentos** ([#136](https://github.com/Waudz/compendio-5e/issues/136)): modo explícito de selecionar seções; biblioteca central de arquivos da campanha; menções @ dentro do editor de Diário e Anotações.
+- **Telas e navegação** ([#186](https://github.com/Waudz/compendio-5e/issues/186)): só uma rolagem por painel; Locais sem piscar lista plana antes da árvore; recipientes com cabeçalho, descrição e resumo legíveis; edição de preços em lote no Comércio.
+- **Planejamento** ([#29](https://github.com/Waudz/compendio-5e/issues/29)): arrastar cartões entre colunas, só se o quadro voltar ao escopo.
+- **Referência de visual** ([#104](https://github.com/Waudz/compendio-5e/issues/104)): https://duality.mustachepenguins.com/ como inspiração futura, sem copiar nada.
