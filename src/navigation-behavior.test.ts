@@ -116,3 +116,20 @@ describe("o personagem ativo do jogador tem uma instância só", () => {
   });
 });
 
+
+describe("colapsarEmUmaAba (computador: sem abas nem colunas)", () => {
+  it("mantém só a página selecionada, sem fixação", async () => {
+    const { createModel, defaultLayout, groups } = await import("./workspace");
+    const { colapsarEmUmaAba, navigate, setPinned } = await import("./navigation");
+    const m = createModel(defaultLayout());
+    navigate(m, { kind: "secao", ref: "diario" }, "new");
+    navigate(m, { kind: "secao", ref: "iniciativa" }, "newPinned");
+    expect(colapsarEmUmaAba(m)).toBe(true);
+    let tabs = 0; m.visitNodes(n => { if (n.getType() === "tab") tabs++; });
+    expect(tabs).toBe(1); expect(groups(m)).toHaveLength(1);
+    const t = m.getActiveTabset()!.getSelectedNode() as import("flexlayout-react").TabNode;
+    expect((t.getConfig() as { pinned?: boolean })?.pinned).toBeFalsy();
+    expect(colapsarEmUmaAba(m)).toBe(false);
+    void setPinned;
+  });
+});

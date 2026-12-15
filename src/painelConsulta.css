@@ -11,3 +11,11 @@
 .painel-consulta-alca::after{content:"";position:absolute;inset:0 3px;background:transparent;transition:background .12s}
 .painel-consulta-alca:hover::after,.painel-consulta-alca:focus-visible::after{background:var(--accent)}
 .painel-consulta-alca:focus-visible{outline:none}
+
+/* Computador: área principal única, sem faixa de abas. O cabeçalho leva Voltar/Avançar, o título e a tela cheia. */
+.workspace-principal{display:flex;flex-direction:column}
+.workspace-layout{position:relative;flex:1 1 auto;min-height:0}
+.workspace-layout .flexlayout__tabset_tabbar_outer{display:none}
+.workspace-cabecalho{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 8px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.workspace-cabecalho .workspace-history{padding:0;border:0}
+.workspace-titulo{flex:1;min-width:0;margin:0;font-size:13px;font-weight:600;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

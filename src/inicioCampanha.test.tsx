@@ -266,17 +266,12 @@ describe("restauração (F5) e abas do Início", () => {
     obs.disconnect();
     expect(abas()).toEqual(["Compêndio"]); expect(vistas).not.toContain("Campanhas");
   });
-  it("campanha sem layout salvo abre só o Início; fechar o Início não o reabre ao atualizar; reabrir pelo menu funciona sem duplicar", async () => {
+  it("campanha sem layout salvo abre só o Início e o mantém ao atualizar", async () => {
     localStorage.setItem(activeKey(me.id), "ca");
     const a = await renderApp({ api: apiCom([mestre()]) });
     await waitFor(() => expect(abas()).toEqual(["Mesa dos Dragões"]));
-    fireEvent.contextMenu(screen.getByText("Mesa dos Dragões", { selector: strip+" .workspace-tab-title" })); fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Fechar aba" }));
-    await waitFor(() => expect(abas()).toEqual([]));
     a.unmount(); cleanup();
     await renderApp({ api: apiCom([mestre()]) });                 // "F5"
-    await waitFor(() => expect(screen.getByRole("button", { name: /campanha ativa/i })).toBeTruthy());
-    expect(abas()).toEqual([]);                                   // continua fechado, tela vazia
-    fireEvent.click(menu().getByRole("button", { name: "Início" })); fireEvent.click(menu().getByRole("button", { name: "Início" }));
     await waitFor(() => expect(abas()).toEqual(["Mesa dos Dragões"]));
   });
   it("cada campanha recupera o próprio layout ao trocar", async () => {
@@ -297,9 +292,9 @@ it("aba restaurada usa o nome visível como nome acessível sem persistir títul
   expect(tab.textContent).toContain("Mesa dos Dragões");
   expandirMenu();
   expect(screen.getByRole("button", { name: /^Campanha ativa: Mesa dos Dragões/ })).toBeTruthy();
-  fireEvent.click(menu().getByRole("button", { name: "Diário" }), { ctrlKey: true });
+  fireEvent.click(menu().getByRole("button", { name: "Diário" }));
   expect(localStorage.getItem(key)).not.toContain("Mesa dos Dragões");
-  expect(JSON.parse(localStorage.getItem(key)!).layout.children[0].children.map((t: { id: string }) => t.id)).toContain("secao:diario");
+  expect(JSON.parse(localStorage.getItem(key)!).layout.children[0].children.map((t: { id: string }) => t.id)).toContain("campanha:ca");
 });
 
 it("renomear campanha atualiza também o nome acessível da aba", async () => {

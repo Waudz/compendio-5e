@@ -58,10 +58,6 @@ test('ficha de jogo: quatro abas, inventário na CA, sem estouro horizontal e co
   if(!isMobile(page)){
     await page.getByRole('button',{name:'Alternar tela cheia',exact:true}).first().click();await aligned();
     await page.getByRole('button',{name:'Alternar tela cheia',exact:true}).first().click();await aligned();
-    await page.getByRole('tab',{selected:true}).first().click({button:'right'});
-    await page.getByRole('menuitem',{name:'Abrir em nova coluna à direita',exact:true}).click();
-    await expect(page.locator('.flexlayout__tabset')).toHaveCount(2);await aligned();
-    await evidence(page,info,'ficha-alinhada-dois-grupos');
   }
 });
 

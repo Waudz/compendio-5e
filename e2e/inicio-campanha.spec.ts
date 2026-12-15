@@ -117,12 +117,11 @@ test('larguras de painel, tela dividida e histórico', async ({ page }, info) =>
   const painel = (largura: string) => page.locator('.content:has(>.home)').evaluate((el, w) => { (el as HTMLElement).style.maxWidth = w; }, largura);
   for (const largura of ['720px', '480px', '340px', '260px']) { await painel(largura); await medirInicio(page); await foto(page, info, `painel-${largura}`); }
   await painel('');
-  // duas abas, para poder dividir
-  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Diário', exact: true }).click({ modifiers: ['Control'] });
-  await page.getByRole('tab', { name: new RegExp(`^${campaignName}`) }).click({ button: 'right' });
-  await page.getByRole('menuitem', { name: 'Abrir em nova coluna à direita', exact: true }).click();
-  await expect(page.getByRole('tabpanel')).toHaveCount(2);
+  // painel lateral aberto: a área principal fica mais estreita
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Diário', exact: true }).click({ modifiers: ['Control'] });   // Ctrl+clique: abre no painel lateral e estreita a área principal
+  await expect(page.getByRole('complementary', { name: 'Painel de consulta' })).toBeVisible();
   await medirInicio(page); await foto(page, info, 'tela-dividida');
+  await page.getByRole('complementary', { name: 'Painel de consulta' }).getByRole('button', { name: 'Fechar consulta', exact: true }).click();
   await navigate(page, 'Compêndio'); await page.goBack(); await page.goBack();   // Pesquisar → Compêndio completo
   await expect(page.getByRole('heading', { name: campaignName, exact: true }).first()).toBeVisible();
 });

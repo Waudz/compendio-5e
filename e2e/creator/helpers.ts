@@ -107,10 +107,7 @@ export async function leaveCreator(page: Page) {
   // no celular o Voltar do topo recua uma etapa: sai-se pela barra inferior
   if (isMobile(page)) await page.getByRole('navigation', { name: 'Navegação mobile' }).getByRole('button', { name: 'Início', exact: true }).click();
   else {
-    // Menu público da aba; o título continua Novo personagem até salvar.
-    const tab = page.getByRole('tab').filter({ hasText: 'Novo personagem' });
-    await tab.click({ button: 'right' });
-    await page.getByRole('menuitem', { name: 'Fechar aba', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Início', exact: true }).click();
   }
 }
 /** Um personagem salvo reabre na ficha de jogo; a edição é uma ação explícita. */

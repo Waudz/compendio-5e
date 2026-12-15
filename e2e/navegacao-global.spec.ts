@@ -21,10 +21,10 @@ test('clique na lista abre a página na própria aba; Voltar devolve a lista com
   await page.getByRole('button',{name:'Avançar na aba'}).click();await expect(page.getByRole('heading',{name:'Adaga',exact:true})).toBeVisible();
  }
 });
-test('contexto na ordem aprovada: Abrir, nova aba e painel lateral',async({page})=>{
+test('contexto na ordem aprovada: Abrir e painel lateral',async({page})=>{
  test.skip(!desktop(page),'Abas e painel pertencem ao desktop.');
  await itens(page);await adaga(page).click({button:'right'});
- await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText(['Abrir','Abrir em nova aba','Abrir no painel lateral','Fixar item']);
+ await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText(['Abrir','Abrir no painel lateral','Fixar item']);
  await page.getByRole('menuitem',{name:'Abrir no painel lateral',exact:true}).click();
  const painel=page.getByRole('complementary',{name:'Painel de consulta'});
  await expect(painel.getByRole('heading',{name:'Adaga',exact:true})).toBeVisible();
@@ -32,12 +32,14 @@ test('contexto na ordem aprovada: Abrir, nova aba e painel lateral',async({page}
  await painel.getByRole('button',{name:'Fechar consulta',exact:true}).click();
  await expect(painel).toHaveCount(0);
 });
-test('Ctrl e botão do meio abrem aba no mesmo grupo',async({page})=>{
+test('Ctrl e botão do meio abrem no painel lateral',async({page})=>{
  test.skip(!desktop(page),'Gestos de mouse no desktop.');
  await itens(page);await adaga(page).click({modifiers:['Control']});
- await expect(page.getByRole('heading',{name:'Adaga',exact:true})).toBeVisible();
+ const painel=page.getByRole('complementary',{name:'Painel de consulta'});
+ await expect(painel.getByRole('heading',{name:'Adaga',exact:true})).toBeVisible();
  await expect(page.locator('.flexlayout__tabset')).toHaveCount(1);
- await page.getByRole('tab',{name:'Itens',exact:true}).click();await adaga(page).click({button:'middle'});
- await expect(page.getByRole('heading',{name:'Adaga',exact:true})).toBeVisible();
- await expect(page.getByRole('tab',{name:/^Adaga/})).toHaveCount(1);
+ await painel.getByRole('button',{name:'Fechar consulta',exact:true}).click();
+ await adaga(page).click({button:'middle'});
+ await expect(painel.getByRole('heading',{name:'Adaga',exact:true})).toBeVisible();
+ await expect(page.locator('.flexlayout__tab_button')).toHaveCount(1);
 });

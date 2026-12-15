@@ -13,10 +13,8 @@ for (const [largura, altura] of [[1366, 768], [1920, 1080]] as const) {
     await adicionarCriaturaAvulsa(page, 'Ninho das Aranhas', { nome: 'Aranha Matriarca', quantidade: '1', pv: '85', ca: '15' });
     await expect(enc.getByRole('listitem', { name: 'Aranha Gigante 3', exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath(`pagina-${largura}.png`) });
-    await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Anotações', exact: true }).click({ modifiers: ['Control'] });   // segunda aba no mesmo grupo
-    await page.getByRole('tab', { name: /^Encontros/ }).click({ button: 'right' });
-    await page.getByRole('menuitem', { name: 'Abrir em nova coluna à direita', exact: true }).click();
-    await expect(page.getByRole('tabpanel')).toHaveCount(2);
+    await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Anotações', exact: true }).click({ modifiers: ['Control'] });   // painel lateral
+    await expect(page.getByRole('complementary', { name: 'Painel de consulta' })).toBeVisible();
     await page.screenshot({ path: info.outputPath(`grupos-${largura}.png`) });
     const vazou = await page.evaluate(() => [...document.querySelectorAll('.enc-pagina, .enc-visao, .content')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.className));
     expect(vazou).toEqual([]);
