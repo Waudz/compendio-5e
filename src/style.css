@@ -266,7 +266,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .cartao-previa{color:var(--text-2);font-size:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .cartao-acoes{display:flex;gap:2px;margin-top:6px;justify-content:flex-end}
 .icon{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--text-2);padding:0}
-.icon:hover:not(:disabled){background:var(--hover);border-color:var(--line)}.icon:disabled{opacity:.35;cursor:default}.icon.danger:hover:not(:disabled){color:#e5484d}
+.icon:hover:not(:disabled){background:var(--hover);border-color:var(--line)}.icon:disabled{opacity:.35;cursor:default}.icon.danger:hover:not(:disabled){color:var(--danger)}
 .novo{display:flex;gap:4px}.novo input,.nova-coluna input{flex:1;min-width:0;background:var(--panel);color:var(--text);border:1px dashed var(--line);border-radius:7px;padding:7px 9px;font:inherit;font-size:13px}
 .nova-coluna{background:transparent;border-style:dashed}
 @media(max-width:700px){.coluna{flex-basis:84vw}.quadro{scroll-snap-type:x proximity}.coluna{scroll-snap-align:start}}
@@ -1077,7 +1077,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .menu-participante .ini-icone{width:32px;height:32px;min-width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 /* abre para CIMA: a lista fica no fim da página, perto da barra inferior do celular */
 .barra-menu.menu-participante-opcoes{right:0;left:auto;top:auto;bottom:calc(100% + 4px);width:max-content;max-width:min(260px,80vw)}
-.menu-participante-opcoes .menu-sair{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;color:#ef4444}
+.menu-participante-opcoes .menu-sair{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;color:var(--danger)}
 /* degradê inferior longo e suave (como no Compêndio 1.0): vários passos até a cor de fundo, sem faixa marcada */
 .home .home-cover::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 24%,transparent) 0%,color-mix(in srgb,var(--bg) 14%,transparent) 14%,color-mix(in srgb,var(--bg) 20%,transparent) 28%,color-mix(in srgb,var(--bg) 34%,transparent) 42%,color-mix(in srgb,var(--bg) 52%,transparent) 55%,color-mix(in srgb,var(--bg) 69%,transparent) 67%,color-mix(in srgb,var(--bg) 83%,transparent) 78%,color-mix(in srgb,var(--bg) 93%,transparent) 88%,var(--bg) 100%)}
 .home .home-cover:not([data-com-imagem])::after{background:linear-gradient(180deg,transparent 25%,color-mix(in srgb,var(--bg) 60%,transparent) 65%,var(--bg) 100%)}
@@ -1187,12 +1187,12 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .global-menu-group small{display:block;padding:6px 12px;color:var(--text-2)}
 @media(max-width:700px){.mobile-simple .global-menu-sheet{width:100%;border:0}.mobile-simple .global-menu-overlay{position:absolute;justify-content:stretch}.mobile-simple .global-menu-sheet .mobile-menu-heading{padding:0 4px}.mobile-simple .global-menu-sheet .global-menu-group{padding:6px 0}}
 
-.ctx .danger,.barra-item.danger{color:var(--danger,#ed7777)}
+.ctx .danger,.barra-item.danger{color:var(--danger)}
 .ciclo-gestao{display:flex;flex-direction:column;gap:10px}.ciclo-gestao p{margin:0}
 .ciclo-opcoes{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}.ciclo-opcoes legend{padding:0 0 6px;font-size:13px;color:var(--text-2)}
 .ciclo-gestao label.ciclo-opcao{display:flex;flex-direction:row;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer;margin:0}
 .ciclo-opcao input{width:auto;flex:none;margin-top:3px}.ciclo-opcao span{display:flex;flex-direction:column;gap:2px;min-width:0}.ciclo-opcao small{color:var(--text-2);font-size:12px;line-height:1.4}
-.ciclo-opcao:has(input:checked){border-color:var(--accent);background:var(--active,#24364e)}.ciclo-opcao.perigo strong{color:var(--danger,#ed7777)}
+.ciclo-opcao:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}.ciclo-opcao.perigo strong{color:var(--danger)}
 .ciclo-gestao select{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px;font:inherit}
 .ciclo-alvos{max-height:220px;overflow:auto;margin:0;padding-left:18px}
 .modal label.ciclo-confirmo,.ciclo-gestao label.ciclo-confirmo{display:flex;flex-direction:row;align-items:flex-start;gap:8px;text-align:left}.ciclo-confirmo input{width:auto;flex:none;margin-top:3px}

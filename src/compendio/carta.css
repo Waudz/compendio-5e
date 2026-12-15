@@ -70,7 +70,7 @@
 /* Seletor Mestre/Jogador */
 .carta-papel { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--bg); }
 .carta-papel button { border: 0; background: none; color: var(--text-2); font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
-.carta-papel button[aria-pressed=true] { background: var(--active, #24364e); color: var(--text); }
+.carta-papel button[aria-pressed=true] { background: var(--accent-soft); color: var(--text); }
 
 /* Gerenciar conhecimento: lista compacta feita dos próprios campos da carta. */
 
