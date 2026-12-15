@@ -24,6 +24,7 @@ export const ROTULO_SITUACAO: Record<Situacao, string> = { ativo: "Ativo", aguar
 type Janela =
   | { tipo: "renuncia"; id: string }
   | { tipo: "gestao"; id: string }
+  | { tipo: "conhecimento"; id: string }
   | { tipo: "lote"; ids: string[] }
   | { tipo: "oferta"; oferta: OfertaPersonagem };
 
@@ -34,6 +35,8 @@ type Ciclo = {
   lerAvisos: (ids: number[]) => Promise<boolean>;
   pedirRenuncia: (id: string) => void;
   gerenciar: (id: string) => void;
+  /** Janela "Gerenciar conhecimento" do personagem que virou NPC: só Oculto ou Visível aos jogadores. */
+  conhecimento: (id: string) => void;
   /** Personagem que virou NPC e foi marcado como companheiro. */ companheiroDe: (id: string) => boolean;
   marcarCompanheiro: (id: string, valor: boolean) => Promise<boolean>;
   /** Personagem que virou NPC e foi mostrado aos jogadores. */ visivelDe: (id: string) => boolean;
@@ -41,7 +44,7 @@ type Ciclo = {
   excluirVarios: (ids: string[]) => void;
   abrirOferta: (o: OfertaPersonagem) => void;
 };
-const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, excluirVarios() {}, abrirOferta() {} });
+const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, conhecimento() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, excluirVarios() {}, abrirOferta() {} });
 export const useCiclo = () => useContext(Ctx);
 
 export function CicloProvider({ children }: { children: ReactNode }) {
@@ -103,6 +106,7 @@ export function CicloProvider({ children }: { children: ReactNode }) {
     disponivel: !!atual?.disponivel, ofertas: atual?.ofertas ?? [], avisos: atual?.avisos ?? [], situacaoDe: id => atual?.situacoes?.get(id), lerAvisos,
     pedirRenuncia: id => setJanela({ tipo: "renuncia", id }),
     gerenciar: id => setJanela({ tipo: "gestao", id }),
+    conhecimento: id => setJanela({ tipo: "conhecimento", id }),
     companheiroDe: id => !!atual?.companheiros?.has(id),
     visivelDe: id => !!atual?.visiveis?.has(id),
     marcarVisivel: async (id, v) => {
@@ -123,6 +127,7 @@ export function CicloProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={valor}>{children}
     {janela?.tipo === "renuncia" && <Renuncia key={janela.id} id={janela.id} onFechar={fechar} onFeito={() => concluir([janela.id], ["ficha", "criador"])}/>}
     {janela?.tipo === "gestao" && <Gestao key={janela.id} id={janela.id} onFechar={fechar} onFeito={kinds => concluir([janela.id], kinds)}/>}
+    {janela?.tipo === "conhecimento" && <ConhecimentoDoCiclo key={janela.id} id={janela.id} onFechar={fechar}/>}
     {janela?.tipo === "lote" && <Lote key={janela.ids.join()} ids={janela.ids} onFechar={fechar} onFeito={() => concluir(janela.ids, ["ficha", "criador", "identidade"])}/>}
     {janela?.tipo === "oferta" && <Oferta key={janela.oferta.id} oferta={janela.oferta} onFechar={fechar} onFeito={() => concluir([janela.oferta.characterId], [])}/>}
   </Ctx.Provider>;
@@ -282,5 +287,23 @@ function Oferta({ oferta, onFechar, onFeito }: { oferta: OfertaPersonagem; onFec
     <p>O mestre quer transferir <strong>{oferta.title}</strong> para você.</p>
     <p className="muted">Ao aceitar, você passa a controlar a ficha, com inventário e progresso. Fechar esta janela deixa o pedido pendente.</p>
     {erro && <p role="alert">{erro}</p>}
+  </Modal>;
+}
+
+/** "Gerenciar conhecimento" do personagem que virou NPC: ele não tem níveis, só aparece ou não aos jogadores. Os dados continuam como estão. */
+function ConhecimentoDoCiclo({ id, onFechar }: { id: string; onFechar: () => void }) {
+  const ciclo = useCiclo(), { lista } = usePersonagensAtuais(), p = lista?.find(x => x.id === id);
+  const atual = ciclo.visivelDe(id), [valor, setValor] = useState<boolean | null>(null), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
+  const escolha = valor ?? atual;
+  const salvar = async () => { setOcupado(true); setErro(""); const ok = await ciclo.marcarVisivel(id, escolha); setOcupado(false); if (ok) onFechar(); else setErro("Não foi possível salvar. Tente de novo."); };
+  return <Modal titulo="Gerenciar conhecimento" largura={440} onFechar={onFechar} ocupado={ocupado} acoes={<>
+    <button type="button" className="btn-secondary" disabled={ocupado} onClick={onFechar}>Cancelar</button>
+    <button type="button" className="btn-primary" disabled={ocupado || escolha === atual} onClick={() => void salvar()}>Salvar</button></>}>
+    <div className="cd-form">
+      <p><strong>{p?.nome ?? "Personagem"}</strong></p>
+      <label className="check"><input type="radio" name="conhecimento-ciclo" checked={!escolha} onChange={() => setValor(false)}/> Oculto dos jogadores</label>
+      <label className="check"><input type="radio" name="conhecimento-ciclo" checked={escolha} onChange={() => setValor(true)}/> Visível aos jogadores</label>
+      {erro && <p role="alert">{erro}</p>}
+    </div>
   </Modal>;
 }
