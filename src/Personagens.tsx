@@ -99,6 +99,9 @@ const rotulosDoNpc = (e: { title: string; fields?: Record<string, string> }) => 
   const visto = apresentarNome(e.title, alcunhaDoNpc(e.fields), exibicaoDoNpc(e.fields));
   return { title: visto.nome, alcunha: visto.alcunha ?? undefined };
 };
+/** Cartão de NPC: alcunha, Função e o resto (raça, classe, nível) cada um na sua linha. */
+const linhasDoNpc = (e: { fields?: Record<string, string> }, alcunha: string | undefined, resto: string) =>
+  [alcunha?.trim(), e.fields?.occupation?.trim(), resto].filter((v): v is string => !!v);
 function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[], /** Jogador: só os NPCs que o servidor entrega, abertos na consulta pública. */ jogador = false): { linhas: LinhaDePersonagem[]; carregando: boolean } {
   const conhecimento = useConhecimento(), definicoes = useDefinicoes();
   const comFicha = ativo ? conhecimento.items.filter(e => e.category === "npc" && (!jogador || e.visible)) : [];   // todos os NPCs: o inventário e o comércio não dependem de ficha
@@ -107,19 +110,20 @@ function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[], /** Jogado
   useEffect(() => { if (!precisa) return; let vivo = true; void import("./catalogue/contratos").then(c => c.todosOsMonstros()).then(ms => { if (vivo) setPadrao(ms); }, () => {}); return () => { vivo = false; }; }, [precisa]);
   const monstros = useMemo(() => (padrao.length ? aplicarDaCampanha("monster", padrao, definicoes.lista) : padrao), [padrao, definicoes.lista]);
   return { carregando: ativo && conhecimento.loading, linhas: comFicha.map(e => {
-    if (jogador) return { id: e.id, ...rotulosDoNpc(e), subtitle: [e.fields?.race, e.fields?.occupation, e.fields?.residence].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
+    if (jogador) return { id: e.id, ...rotulosDoNpc(e), linhasDoCartao: linhasDoNpc(e, rotulosDoNpc(e).alcunha, e.fields?.race?.trim() ?? ""), subtitle: [e.fields?.race, e.fields?.occupation, e.fields?.residence].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     if (e.characterSheet) {
       const f = fichasDeNpc?.find(x => x.id === e.id);
       const dados = f ? [f.classId ? rotuloClasse(f.classId) : null, f.nivel != null ? `nível ${f.nivel}` : null].filter(Boolean).join(" · ") : "";
-      return { id: e.id, ...rotulosDoNpc(e), subtitle: dados, category: "npc", body: "", entry: e, image: f?.retrato ?? null,
+      return { id: e.id, ...rotulosDoNpc(e), linhasDoCartao: linhasDoNpc(e, rotulosDoNpc(e).alcunha, [e.fields?.race?.trim(), dados].filter(Boolean).join(" · ")), subtitle: dados, category: "npc", body: "", entry: e, image: f?.retrato ?? null,
         spec: { kind: "ficha" as const, ref: e.id, title: nomeDoRegistro(e) }, busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     }
-    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), subtitle: [e.fields?.occupation, e.fields?.race].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true, semFicha: true };
+    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), linhasDoCartao: linhasDoNpc(e, rotulosDoNpc(e).alcunha, e.fields?.race?.trim() ?? ""), subtitle: [e.fields?.occupation, e.fields?.race].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true, semFicha: true };
     const m = monstros.find(x => x.id === e.combatDefinitionId);
     // a Função (e a raça) vêm antes do tipo e do ND, que só aparecem quando o NPC não tem nenhuma dessas informações
     const funcao = [e.fields?.occupation, e.fields?.race].map(v => v?.trim()).filter(Boolean).join(" · ");
     const detalhe = funcao || (m ? `${rotuloTipoCriatura(m.tipo)} · ND ${formatarND(m.nd)}` : "Criatura");
-    return { id: e.id, ...rotulosDoNpc(e), subtitle: detalhe, category: "npc", body: "", entry: e, spec: npcSpec(e.id, e.title), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
+    const tipoENd = m ? `${rotuloTipoCriatura(m.tipo)} · ND ${formatarND(m.nd)}` : "Criatura";
+    return { id: e.id, ...rotulosDoNpc(e), linhasDoCartao: linhasDoNpc(e, rotulosDoNpc(e).alcunha, e.fields?.race?.trim() || (funcao ? "" : tipoENd)), subtitle: detalhe, category: "npc", body: "", entry: e, spec: npcSpec(e.id, e.title), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
   }) };
 }
 
@@ -242,7 +246,11 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     return vital || incerto ? { ...l, morto, estado: <EstadoNoCartao vital={vital} maximo={maximos.get(l.id)} vitalidade={vitalidade ?? "vivo"}/> } : { ...l, morto };
   };
   // com um local escolhido, cada cartão diz por que apareceu
-  const comMotivo = (l: LinhaDePersonagem): LinhaDePersonagem => local ? { ...l, rodape: [l.rodape, ...(ligados?.get(l.id) ?? [])].filter(Boolean).join(" · ") } : l;
+  const comMotivo = (l: LinhaDePersonagem): LinhaDePersonagem => {
+    if (!local) return l;
+    const motivos = (ligados?.get(l.id) ?? []).join(" · ");
+    return { ...l, rodape: [l.rodape, motivos].filter(Boolean).join(" · "), linhasDoCartao: l.linhasDoCartao && motivos ? [...l.linhasDoCartao, motivos] : l.linhasDoCartao };
+  };
   const todasLinhas = universo.map(comEstado).filter(l => (!local || !!ligados?.has(l.id)) && (tipo === "todos" || (tipo === "npcs") === l.npc) && (situacao === "todos" || l.situacaoDaLinha === situacao) && (categoriaNpc === "todos" || (l.npc && l.entry?.fields?.tier === categoriaNpc)) && (comFicha === "todos" || !!l.semFicha === (comFicha === "sem")) && termos.every(t => l.busca.includes(t)))
     .sort((a, b) => compararPersonagens({ nome: a.title, meu: !a.npc && a.personagem?.meu }, { nome: b.title, meu: !b.npc && b.personagem?.meu }, ordem === "inverso")).map(comMotivo);
   // a página mostra só o grupo escolhido; a lateral continua com tudo

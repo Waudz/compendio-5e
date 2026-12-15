@@ -534,3 +534,9 @@
 .cd-cards.cd-pessoas.grade .cd-pessoa-nome > strong { flex:0 1 auto; }
 .cd-pessoa-linhas { display:grid; gap:0; min-width:0; }
 .cd-cards.cd-pessoas.grade .cd-card-main small.cd-pessoa-linha { display:block; font-size:11px; line-height:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-2); }
+
+/* detalhes de alinhamento: mesma folga com e sem foto, sem altura mínima do estado, selos neutros e de morte */
+.cd-cards.cd-pessoas.uniforme.grade li .cd-card-main:has(.retrato-q-vazio) > span:last-child { padding:6px 8px; }
+.cd-cards.cd-pessoas .cd-estado { min-height:0; }
+.cd-selo-neutro { color:var(--text-2); }
+.cd-selo-morto { color:var(--danger, #F08A8A); }
