@@ -1,4 +1,4 @@
-// PostgreSQL descartável: o carimbo do Compêndio (0071) muda quando a lista muda e só quando muda; só membros leem.
+// PostgreSQL descartável: o carimbo do Compêndio (0072) muda quando a lista muda e só quando muda; só membros leem.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
@@ -38,7 +38,7 @@ beforeAll(async () => {
 }, 120_000);
 afterAll(async () => { await db.close(); });
 
-describe("0071: carimbo do Compêndio", () => {
+describe("0072: carimbo do Compêndio", () => {
   it("é estável sem mudanças e muda com criação, edição, revelação e vínculo", async () => {
     const vazio = await carimbo(mestre);
     expect(vazio).toMatch(/^[0-9a-f]{32}$/);

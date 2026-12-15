@@ -2,7 +2,7 @@
  *  filtros e ordenações do Compêndio, seleção múltipla que sobrevive à pesquisa e revisão antes de confirmar. Nada é gravado até
  *  "Adicionar (N)"; se a gravação falhar, a seleção continua. */
 import { ArrowLeft, Pencil, Plus, SlidersHorizontal, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useCampaigns } from "../CampaignsContext";
 import { itemDaCampanha, itensDaCampanha, useVersaoCatalogo } from "../catalogue/campanha";
 import { consultar, indexar, normalizar } from "../catalogue/nucleo/busca";
@@ -35,16 +35,20 @@ type Selecionado = ItemParaAdicionar & { chave: string; variacao?: string };
 const PAGINA = 30;
 const porNome = (a: { nome: string }, b: { nome: string }) => a.nome.localeCompare(b.nome, "pt-BR");
 
-export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "Adicionar item do catálogo", documentos = [], extras = [], permitido = () => true, permiteCD = false, personalizavel = true, moedas, onAdicionar, onDocumento, onFechar }: {
+export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "Adicionar item do catálogo", documentos = [], extras = [], permitido = () => true, permiteCD = false, personalizavel = true, moedas, onAdicionar, onDocumento, onFechar,
+  rotuloConfirmar = n => `Adicionar (${n})`, topo, outrosSelecionados = 0, inicial }: {
   titulo?: string; nomeDoCampo?: string; documentos?: Documento[]; /** Itens fora do catálogo de itens (equipamento de origem). */ extras?: { id: string; nome: string }[];
   permitido?: (id: string) => boolean; permiteCD?: boolean; /** Onde o destino guarda nome e descrição do exemplar. */ personalizavel?: boolean; /** Inventário do personagem: "Criar item personalizado" cria um item dele. */ moedas?: readonly ChaveMoeda[];
   onAdicionar: (itens: ItemParaAdicionar[]) => boolean | Promise<boolean>; onDocumento?: (d: Documento) => void; onFechar: () => void;
+  /** "Distribuir itens": o botão final segue para a escolha dos destinatários, com moedas escolhidas acima da lista. */
+  rotuloConfirmar?: (total: number) => string; topo?: ReactNode; /** Seleções fora da lista (moedas) que também liberam a confirmação. */ outrosSelecionados?: number;
+  /** Seleção ao reabrir a janela (voltar da etapa seguinte). */ inicial?: ItemParaAdicionar[];
 }) {
   const { active } = useCampaigns();
   const api = useCodexApi();
   const versao = useVersaoCatalogo();
   const [texto, setTexto] = useState(""), [filtros, setFiltros] = useState<Record<string, string | boolean>>({}), [ordem, setOrdem] = useState(""), [abertos, setAbertos] = useState(false), [limite, setLimite] = useState(PAGINA);
-  const [itens, setItens] = useState<Selecionado[]>([]), [revisando, setRevisando] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(false);
+  const [itens, setItens] = useState<Selecionado[]>(() => (inicial ?? []).map(i => ({ ...i, chave: i.customName || i.description || i.imageId ? crypto.randomUUID() : i.itemId }))), [revisando, setRevisando] = useState(false), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(false);
   const [proprio, setProprio] = useState<string>(), [consulta, setConsulta] = useState<{ item?: { id: string; nome: string }; doc?: Documento }>();
 
   // criações e substituições da campanha primeiro; aparências não identificadas não são entradas de catálogo
@@ -109,17 +113,18 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
   const ativos = outros.filter(f => filtros[f.id]).length;
 
   const quantidade = (i: Selecionado) => <Passo valor={i.quantity} min={1} max={9999} rotulo={`Quantidade de ${i.nome}`} onChange={q => ajustar(i.chave, { quantity: q })}/>;
-  const total = itens.length;
+  const total = itens.length, liberados = total + outrosSelecionados;
 
   return <><Modal titulo={titulo} onFechar={onFechar} ocupado={ocupado} sistema="sistema-dnd" largura={960} alturaFixa
     acoes={<div className="adicao-rodape">
-      <span role="status">{total} {total === 1 ? "selecionado" : "selecionados"}</span>
+      <span role="status">{liberados} {liberados === 1 ? "selecionado" : "selecionados"}</span>
       {revisando ? <button type="button" className="btn-secondary" onClick={() => setRevisando(false)}><ArrowLeft size={14} aria-hidden="true"/> Voltar ao catálogo</button>
         : <button type="button" className="btn-secondary" disabled={!total} onClick={() => setRevisando(true)}>Revisar</button>}
-      <button type="button" className="btn-primary" disabled={ocupado || !total || faltaBase.length > 0} onClick={() => void confirmar()}>Adicionar ({total})</button>
+      <button type="button" className="btn-primary" disabled={ocupado || !liberados || faltaBase.length > 0} onClick={() => void confirmar()}>{rotuloConfirmar(liberados)}</button>
     </div>}>
     <fieldset disabled={ocupado} className="adicao">
       {erro && <p role="alert" className="notice err">Não foi possível salvar os itens. A seleção continua disponível.</p>}
+      {topo}
       {!revisando && faltaBase.length > 0 && <p className="muted">Escolha a base de {faltaBase.map(i => i.nome).join(", ")} em Revisar.</p>}
       <div className="adicao-catalogo" hidden={revisando}>
         <div className="adicao-busca">

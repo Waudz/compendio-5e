@@ -1,4 +1,4 @@
--- 0071: carimbo do Compêndio (desempenho). O aplicativo relia a lista inteira do Compêndio (codex_list: ~90 KB para o mestre,
+-- 0072: carimbo do Compêndio (desempenho). O aplicativo relia a lista inteira do Compêndio (codex_list: ~90 KB para o mestre,
 -- ~45 KB para cada jogador na campanha real, ~300 ms de banco por chamada) a cada minuto em cada aparelho, mesmo sem mudança
 -- nenhuma. Esta função devolve só um resumo (md5, 32 caracteres) de tudo o que a codex_list usa; o aplicativo pergunta o
 -- carimbo e só baixa a lista quando ele muda. Aditiva: não cria tabela, não altera dados nem permissões existentes.

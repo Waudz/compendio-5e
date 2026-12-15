@@ -5,6 +5,7 @@ import type { InventarioDeNpc, ItemDeNpc } from "../npc/InventarioNpc";
 import { nivelAntigo } from './niveis';
 import { lembrarCategorias } from './secaoDaConsulta';
 import type { ChaveMoeda } from "../moedas/moedas";
+export type PedidoDeDistribuicao = { itens: { personagem: string; definicao: string; quantidade: number; mask: Mascara | null }[]; moedas: { personagem: string; moedas: Partial<Record<ChaveMoeda, number>> }[] };
 export type LoteDeTransferencia = { de: string; para: string; linhas: { item: string; quantidade: number }[]; moedas?: Partial<Record<ChaveMoeda, number>> };
 import type { Deposito, EntradaDeColeta, EntradaDeLoot, LoteDeNegocio, Negocio, Preco } from "../npc/Comercio";
 import {
@@ -260,7 +261,7 @@ export interface CodexApi {
   feed(cid: string): Promise<NotificationFeed>;
   seenAll(cid:string,through:number,signal:AbortSignal):Promise<void>;
   list(cid: string): Promise<Conhecimento[]>;
-  /** Carimbo barato do que `list` devolveria (0071): igual ao anterior = nada mudou, a lista grande não precisa vir de novo. null = banco sem a 0071. */
+  /** Carimbo barato do que `list` devolveria (0072): igual ao anterior = nada mudou, a lista grande não precisa vir de novo. null = banco sem a 0072. */
   listStamp?(cid: string): Promise<string | null>;
   save(cid: string, id: string | null, version: number, data: EdicaoConhecimento): Promise<string>;
   reveal(cid: string, id: string, version: number, data: Divulgacao): Promise<void>;
@@ -275,6 +276,9 @@ export interface CodexApi {
   /** Entrega e identificação de itens (0019), somente do mestre. */
   grantItem?(cid: string, characterId: string, definitionId: string, quantity: number, mask: Mascara | null, operation: string): Promise<void>;
   identifyItem?(cid: string, token: string): Promise<void>;
+  /** 0072: "Distribuir itens" pela página Itens: vários itens do catálogo e moedas para vários personagens numa só transação. Falso enquanto não aplicada. */
+  distribuicaoDoCatalogo?(): Promise<boolean>;
+  distribuirDoCatalogo?(cid: string, pedido: PedidoDeDistribuicao, operacao: string): Promise<void>;
   setCombatSheet?(cid: string, id: string, version: number, definitionId: string | null): Promise<void>;
   /** Fichas de NPC, estado vital e PV persistentes (0022). */
   bancoDeNpcs?(): Promise<boolean>;
@@ -402,7 +406,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     if ((r.data as { items?: { id: string; proprio?: unknown }[] } | null)?.items?.some(i => ids.includes(i.id) && i.proprio)) throw Error(SEM_ITEM_PROPRIO);
   };
   // aviso entre aparelhos, sem dados: quem recebe só relê o que o próprio servidor lhe permite
-  let semCarimbo = false;   // banco sem a 0071: não pergunta de novo a cada minuto
+  let semCarimbo = false;   // banco sem a 0072: não pergunta de novo a cada minuto
   const canais = new Map<string, ReturnType<SupabaseClient["channel"]>>(), tema = (cid: string) => `conhecimento:${cid}`;
   const avisar = (cid: string) => { try { void (canais.get(cid) ?? client.channel(tema(cid))).send({ type: "broadcast", event: "mudou", payload: {} }); } catch { /* sem tempo real: vale a releitura periódica */ } };
   /** Grava uma imagem da campanha e avisa os outros aparelhos para baixarem de novo (eles guardam as imagens). */
@@ -426,6 +430,15 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     definitions: async (cid) => conferir(await client.rpc("codex_definitions_for", { p_campaign: cid })) as LinhaDefinicao[],
     grantItem: async (cid, character, definition, quantity, mask, operation) =>
       semErro(await client.rpc("codex_grant_item", { p_campaign: cid, p_character: character, p_definition_id: definition, p_quantity: quantity, p_mask: mask, p_operation: operation })),
+    distribuicaoDoCatalogo: async () => { const r = await client.rpc("codex_grant_batch_capability"); return !r.error && r.data === true; },
+    distribuirDoCatalogo: async (cid, p, operacao) => {
+      const r = await client.rpc("codex_grant_batch", { p_campaign: cid, p_items: p.itens.map(i => ({ character: i.personagem, definition: i.definicao, quantity: i.quantidade, mask: i.mask })), p_coins: p.moedas.map(m => ({ character: m.personagem, coins: m.moedas })), p_operation: operacao });
+      const m = (r.error as { message?: string } | null)?.message ?? "";
+      if (m.includes("destino_invalido")) throw Error("Um dos destinatários não tem ficha nesta campanha. Nada foi entregue.");
+      if (m.includes("destino_cheio")) throw Error("Um personagem passaria do limite de moedas. Nada foi entregue.");
+      if (m.includes("definicao_inexistente")) throw Error("Um dos itens não existe mais no catálogo da campanha. Nada foi entregue.");
+      if (r.error) throw Error("Não foi possível distribuir. Nada foi entregue.");
+    },
     identifyItem: async (cid, token) => semErro(await client.rpc("codex_identify_item", { p_campaign: cid, p_token: token })),
     propriedadesDoExemplar: async () => { const r = await client.rpc("codex_item_props_capability"); return !r.error && r.data === true; },
     exemplarPersonalizavel: async () => { const r = await client.rpc("codex_exemplar_custom_capability"); return !r.error && r.data === true; },
@@ -781,8 +794,8 @@ export function avisarConhecimento() {
   window.dispatchEvent(new Event(EVENTO_CODEX));
 }
 /** Leitura do Compêndio compartilhada por TODAS as telas abertas (dezenas de componentes usam `useConhecimento`): um só relógio,
- *  um só conjunto de eventos e uma só requisição por vez. Com a 0071, cada verificação pergunta só o carimbo (dezenas de bytes) e a
- *  lista inteira (dezenas de KB por pessoa) só vem quando algo mudou; sem a 0071, vale a releitura de antes. */
+ *  um só conjunto de eventos e uma só requisição por vez. Com a 0072, cada verificação pergunta só o carimbo (dezenas de bytes) e a
+ *  lista inteira (dezenas de KB por pessoa) só vem quando algo mudou; sem a 0072, vale a releitura de antes. */
 type EstadoConhecimento = { items: Conhecimento[]; error?: string; pronto: boolean; geracao: number };
 const RELEITURA_MINIMA = 600_000;   // mesmo sem mudança no carimbo, a lista completa é relida a cada 10 min (rede de segurança)
 class LojaDoConhecimento {

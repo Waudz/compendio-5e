@@ -74,7 +74,7 @@ describe("loot na Iniciativa", () => {
     fireEvent.change(j.getByLabelText("Destinatário geral"), { target: { value: "lydia" } });   // define para todos...
     fireEvent.change(j.getByLabelText("Destinatário de Carta lacrada"), { target: { value: "darius" } });   // ...e o ajuste individual vale depois
     fireEvent.click(within(j.getByRole("group", { name: "Quem recebe moedas" })).getByRole("checkbox", { name: "Lydia" }));
-    expect(j.getByText(/Cada personagem: 30 PO/)).toBeTruthy();
+    expect(j.getByText(/Lydia recebe: 30 PO/)).toBeTruthy();
     fireEvent.click(j.getByRole("button", { name: "Selecionar todos os destinatários" }));
     expect(j.getByText(/Cada personagem: 15 PO/)).toBeTruthy();
     expect(j.getByText(/Nada permanece na origem/)).toBeTruthy();

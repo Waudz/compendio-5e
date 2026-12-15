@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Desempenho (P0 pós-sessão de 12/12): todas as telas compartilham UMA leitura do Compêndio, e com o carimbo (0071)
+// Desempenho (P0 pós-sessão de 12/12): todas as telas compartilham UMA leitura do Compêndio, e com o carimbo (0072)
 // a lista inteira só volta pela rede quando algo mudou.
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -31,7 +31,7 @@ describe("leitura compartilhada do Compêndio", () => {
     await act(async () => { vi.advanceTimersByTime(60_000); }); await tick();
     expect(list).toHaveBeenCalledTimes(2);
   });
-  it("uma gravação (aviso local) relê sem depender do carimbo; banco sem a 0071 relê como antes", async () => {
+  it("uma gravação (aviso local) relê sem depender do carimbo; banco sem a 0072 relê como antes", async () => {
     const list = vi.fn(async () => [] as never);
     montar({ list });
     await tick();
