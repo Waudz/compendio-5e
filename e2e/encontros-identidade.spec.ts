@@ -80,10 +80,6 @@ test('iniciativa permanece utilizável com o painel dividido e abre ficha comple
   await page.getByRole('checkbox', { name: 'Selecionar Goblin do Bestiário', exact: true }).click();
   await page.getByRole('button', { name: /^Adicionar \d+ ao combate$/ }).click();
   await comecarCombate(page);
-  // Divisão pedida explicitamente; nenhum clique normal deve criar um grupo.
-  await page.getByRole('tab',{name:/^Iniciativa/}).click({button:'right'});
-  await page.getByRole('menuitem',{name:'Abrir em nova coluna à direita',exact:true}).click();
-  // A consulta usa nova aba no mesmo grupo por ação contextual explícita.
   await page.getByRole('button', { name: 'Consultar Goblin', exact: true }).click({button:'right'});
   await page.getByRole('menuitem',{name:'Abrir no painel lateral',exact:true}).click();
   await expect(page.getByRole('complementary',{name:'Painel de consulta'}).getByRole('heading', { name: 'Goblin', exact: true })).toBeVisible();

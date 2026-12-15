@@ -2,7 +2,7 @@
 // Links internos de conteúdo (decisão de 19/11/2026): abrem aba PERMANENTE ao lado da origem, sem substituir nada, sem duplicar,
 // em qualquer número de painéis. O menu lateral continua reutilizando a aba atual.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, waitFor, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { storageKey } from "./persistence";
 import { me, memoryStorage, renderApp } from "./testUtils";
 
@@ -40,11 +40,8 @@ const nav = (name: string) => within(screen.getByRole("navigation", { name: "Men
 const strip = ".flexlayout__tabset_tabbar_inner .flexlayout__tab_button_content";
 const rawTabs = () => [...document.querySelectorAll(strip)].map(e => e.textContent);
 const tabs = () => rawTabs().map(t => t?.replace(/\s*\(fixada\)$/, ""));
-const tabEl = (name: string) => screen.getByText(name, { selector: ".flexlayout__tabset_tabbar_inner .workspace-tab-title" });
 const key = storageKey({ user: me.id, campaign: "nenhuma", device: "navegador" });
 const saved = () => JSON.parse(localStorage.getItem(key)!);
-const menuItems = () => within(screen.getByRole("menu")).getAllByRole("menuitem").map(i => i.textContent);
-const pick = (name: string) => fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name }));
 const link = (name = "link d1", index = 0) => fireEvent.click(screen.getAllByRole("button", { name })[index]);
 
 describe("link de conteúdo (desktop)", () => {
@@ -62,11 +59,6 @@ describe("link de conteúdo (desktop)", () => {
     fireEvent.click(screen.getByRole("button",{name:"Voltar na aba"}));
     expect(tabs()).toEqual(["Resumo da Sessão 3"]);
   });
-  it("registro já aberto é selecionado, sem duplicação",async()=>{
-    await renderApp();fireEvent.click(screen.getByRole("button",{name:"abrir d1 pelo menu"}));
-    fireEvent.click(tabEl("Personagens"));link();
-    expect(tabs()).toEqual(["Personagens","Resumo da Sessão 3"]);
-  });
   it("voltar protege edição; cancelar mantém texto e descartar volta",async()=>{
     await renderApp();link();fireEvent.change(await screen.findByLabelText("Texto d1"),{target:{value:"rascunho"}});
     fireEvent.click(screen.getByRole("button",{name:"Voltar na aba"}));
@@ -77,25 +69,15 @@ describe("link de conteúdo (desktop)", () => {
     fireEvent.click(screen.getByRole("button",{name:"Descartar alterações"}));
     expect(tabs()).toEqual(["Personagens"]);
   });
-  it("com dois painéis, voltar, avançar e nova aba são de cada um; reabrir e tela cheia aparecem uma vez, no da direita", async () => {
+  it("o cabeçalho da área principal tem Voltar, Avançar e tela cheia uma vez; não há Nova aba nem Reabrir", async () => {
     await renderApp();
     const contar = (nome: string) => screen.queryAllByRole("button", { name: nome }).length;
-    expect([contar("Nova aba"), contar("Voltar na aba"), contar("Reabrir aba fechada"), contar("Alternar tela cheia")]).toEqual([1, 0, 1, 1]);
-    fireEvent.click(nav("Iniciativa"), { ctrlKey: true });
-    fireEvent.contextMenu(tabEl("Iniciativa")); pick("Abrir em nova coluna à direita");
-    await waitFor(() => expect(document.querySelectorAll(".flexlayout__tabset")).toHaveLength(2));
-    expect([contar("Nova aba"), contar("Voltar na aba"), contar("Avançar na aba"), contar("Fechar coluna"), contar("Reabrir aba fechada"), contar("Alternar tela cheia")]).toEqual([2, 0, 2, 2, 1, 1]);
-    const direita = document.querySelectorAll(".flexlayout__tabset")[1];
-    expect(direita.querySelector("[aria-label='Reabrir aba fechada']")).toBeTruthy();
-    expect([...direita.querySelectorAll("button[aria-label]")].map(b => b.getAttribute("aria-label")).slice(-2)).toEqual(["Reabrir aba fechada", "Alternar tela cheia"]);
+    expect([contar("Voltar na aba"), contar("Avançar na aba"), contar("Alternar tela cheia"), contar("Nova aba"), contar("Reabrir aba fechada")]).toEqual([1, 1, 1, 0, 0]);
   });
 
-  it("a marca de permanente é salva sem títulos e restaurada ao recarregar",async()=>{
+  it("a página atual é salva sem títulos e restaurada ao recarregar",async()=>{
     const first=await renderApp();link();expect(localStorage.getItem(key)).not.toMatch(/Resumo/);
     first.unmount();await renderApp();expect(tabs()).toEqual(["Documento d1"]);
-    fireEvent.contextMenu(tabEl("Documento d1"));expect(menuItems()[0]).toBe("Fixar aba");pick("Fechar aba");
-    fireEvent.click(screen.getByRole("button",{name:"Reabrir aba fechada"}));
-    expect(tabs()).toEqual(["Documento d1"]);
     fireEvent.keyDown(window,{altKey:true,key:"ArrowLeft"});expect(tabs()).toEqual(["Personagens"]);
   });
 });

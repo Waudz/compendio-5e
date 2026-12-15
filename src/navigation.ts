@@ -149,3 +149,22 @@ export function openAoLado(m: Model, spec: TabSpec, originTabId?: string): NavRe
   }
   return openContentLink(m, spec, originTabId, false, false);
 }
+
+/** Computador: uma área principal só, sem abas nem colunas. Mantém a página aberta (aba selecionada do grupo ativo, ou a primeira),
+ *  descarta as outras e a fixação. O celular não usa isto: lá as abas seguem como estão. Devolve true se mudou algo. */
+export function colapsarEmUmaAba(m: Model): boolean {
+  const todas: TabNode[] = [];
+  m.visitNodes(n => { if (n instanceof TabNode) todas.push(n); });
+  const gs = groups(m);
+  if (todas.length === 0) return false;
+  const selecionada = m.getActiveTabset()?.getSelectedNode();
+  const manter = selecionada instanceof TabNode ? selecionada : todas[0];
+  const pinned = isPinned(manter);
+  if (todas.length === 1 && gs.length <= 1 && !pinned) return false;
+  todas.filter(t => t !== manter).forEach(t => { if (findTab(m, t.getId())) m.doAction(Actions.deleteTab(t.getId())); });
+  const g = findTab(m, manter.getId())?.getParent();
+  groups(m).filter(x => x !== g).forEach(x => { if (m.getNodeById(x.getId())) m.doAction(Actions.deleteTabset(x.getId())); });
+  if (pinned) setPinned(m, manter.getId(), false);
+  if (g instanceof TabSetNode) m.doAction(Actions.setActiveTabset(g.getId()));
+  return true;
+}

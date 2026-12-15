@@ -16,9 +16,9 @@ import { CatalogoDaCampanha } from "./compendio/CatalogoDaCampanha";
 import { useVersaoCatalogo } from "./catalogue/campanha";
 import { useConhecimento, itemConhecido } from "./compendio/conhecimento";
 import { jogadorPodeAdicionar } from "./catalogue/disponibilidade";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Action, Actions, Layout, DockLocation, type Model, TabNode, TabSetNode } from "flexlayout-react";
-import { Plus, RotateCcw, Maximize, ArrowLeft, ArrowRight, House as HomeIcon, Pin, UserRound, X } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Action, Actions, Layout, type Model, TabNode, TabSetNode } from "flexlayout-react";
+import { Maximize, ArrowLeft, ArrowRight, House as HomeIcon, UserRound } from "lucide-react";
 import "flexlayout-react/style/dark.css";
 import { useAuth } from "./AuthContext";
 import { Carregando } from "./ui/Carregando";
@@ -28,7 +28,7 @@ import { ContextMenu, type MenuItem, type MenuState } from "./ContextMenu";
 import { useChromeHidden } from "./chromeHide";
 import { Mobile } from "./Mobile";
 import { NavItem } from "./NavItem";
-import { closeTabs, isPinned, navigate, openContentLink as openContent, otherNormalTabs, setPinned, type NavMode, abaDoRegistro, definirFichaDoJogador } from "./navigation";
+import { closeTabs, colapsarEmUmaAba, isPinned, navigate, openContentLink as openContent, otherNormalTabs, setPinned, type NavMode, abaDoRegistro, definirFichaDoJogador } from "./navigation";
 import { lerFichaAtiva } from "./ficha/fichaAtiva";
 import { UnsavedContext, useUnsavedRegistry } from "./unsaved";
 import { findTab } from "./workspace";
@@ -49,7 +49,7 @@ import { tituloPrevia, useVersaoTituloPrevia } from "./compendio/tituloPrevia";
 import { tituloDaAba, useVersaoTituloDaAba } from "./ui/tituloDaAba";
 import { hasSavedLayout, loadLayout, saveLayout, type Scope } from "./persistence";
 import { srdItem } from "./catalogue/srd-2014-items";
-import { defaultTitle, closeGroup, campaignsHub, firstVisitModel, tabId, canMoveToNewColumn, closeTab, createModel, groupCount, groups, isColumnsOnly, moveToGroup, moveToNewColumn, normalizeEmptyPanels, prepareMove, visibleSections, type TabSpec } from "./workspace";
+import { defaultTitle, campaignsHub, firstVisitModel, tabId, closeTab, createModel, isColumnsOnly, normalizeEmptyPanels, prepareMove, visibleSections, type TabSpec } from "./workspace";
 
 // Só estas ações do FlexLayout são aceitas: sem popout, janela flutuante, maximizar, bordas ou subgrupos.
 const allowedActions = new Set([Actions.GROUP, Actions.ADD_TAB, Actions.DELETE_TAB, Actions.SELECT_TAB, Actions.MOVE_NODE, Actions.DELETE_TABSET, Actions.SET_ACTIVE_TABSET, Actions.ADJUST_WEIGHTS]);
@@ -102,10 +102,12 @@ function Workspace({ userId }: { userId: string }) {
   const scope: Scope = { user: userId, campaign: campaignId ?? "nenhuma", device: "navegador" };
   const scopeKey = `${scope.user}|${scope.campaign}|${scope.device}`;
   const scopeRef = useRef(scope); scopeRef.current = scope;
+  const mobile = useMobile();
   const [model, setModel] = useState<Model>(() => {
     // Primeira vez nesta campanha (também no primeiro carregamento): só o Início. Layout salvo nunca é alterado.
     if (!hasSavedLayout(scope) && scope.campaign !== "nenhuma") return firstVisitModel(scope.campaign, memberships.find(x => x.campaign.id === scope.campaign)?.campaign.name);
-    return createModel(loadLayout(scope));
+    const m = createModel(loadLayout(scope)); if (!mobile) colapsarEmUmaAba(m);   // computador: uma área principal, sem abas
+    return m;
   });
   const modelRef = useRef(model); modelRef.current = model;
   const [modelKey, setModelKey] = useState(scopeKey);
@@ -113,7 +115,6 @@ function Workspace({ userId }: { userId: string }) {
   const [menu, setMenu] = useState<MenuState | null>(null);
   const registrosApi = useRegistros(), pedidos = useRef(new Set<string>());
   const registrosV = useVersaoRegistros();   // títulos de registros abertos mudam o rótulo das abas
-  const mobile = useMobile();
   const painel = usePainelConsulta();
   // outra campanha, outra conta ou o modo jogador: o painel não leva consultas de um contexto para outro
   useEffect(() => { painel.fechar(); }, [scopeKey, previa]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -121,7 +122,6 @@ function Workspace({ userId }: { userId: string }) {
   const good = useRef(model.toJson());
   const positions = useRef(new Map<string,number>());
   const closed = useRef<ReturnType<TabNode["toJson"]>[]>([]);
-  const handled = useRef<Event | null>(null);
   const historySelection = useRef<string | null>(null);
   const refresh = useCallback(() => redraw(n => n + 1), []);
   const labelRef = useRef<(id: string) => string>(id => id);
@@ -129,6 +129,7 @@ function Workspace({ userId }: { userId: string }) {
   if (modelKey !== scopeKey) {
     // Primeira vez nesta campanha: abre o Início (ex.: logo após entrar por convite).
     const m = !hasSavedLayout(scope) && scope.campaign !== "nenhuma" ? firstVisitModel(scope.campaign, memberships.find(x => x.campaign.id === scope.campaign)?.campaign.name) : createModel(loadLayout(scope));
+    if (!mobile) colapsarEmUmaAba(m);
     modelRef.current = m; good.current = m.toJson(); closed.current=[]; positions.current.clear(); setMenu(null); setModelKey(scopeKey); setModel(m); } // troca de escopo: outro espaço de trabalho
 
   // Toda mudança passa por aqui: valida a restrição de colunas (reverte se violada) e persiste.
@@ -170,9 +171,29 @@ function Workspace({ userId }: { userId: string }) {
     const real = lerMapaAba(userId, campaignId, c.ref); if (real) registrarAliasPersonagem(real, c.ref);
   }), [model, userId, campaignId]);
   const abrindo = useCallback((s: TabSpec) => { if (s.kind === "ficha" || s.kind === "criador") { lembrarCriados(); pedirFicha(s.ref); } }, [lembrarCriados]);
-  const openMenu = useCallback((s: TabSpec, mode: NavMode = "reuse") => { const go=()=>{abrindo(s); navigate(model, s, mode, unsaved.api.isDirty); onModelChange(model);};
-    go(); }, [model, onModelChange, unsaved.api, abrindo]);
-  const openContentLink = useCallback((s: TabSpec, originTabId?: string, noGrupoDaOrigem?: boolean) => { abrindo(s); openContent(model, s, originTabId, mobile, noGrupoDaOrigem); onModelChange(model); }, [model, onModelChange, mobile, abrindo]);
+  // Consulta ao lado (ficha de monstro pela Iniciativa, "Abrir no painel lateral"): painel de consulta no computador;
+  // no celular, na própria tela, para Voltar devolver ao combate.
+  const aoLado = useCallback((s: TabSpec, origem?: string) => {
+    if (!mobile) { abrindo(s); painel.abrir(s); return; }
+    const id = origem ?? model.getActiveTabset()?.getSelectedNode()?.getId();
+    if (id) unsaved.api.guard([id], () => { abrindo(s); visitPage(model, id, s); onModelChange(model); });
+  }, [model, mobile, abrindo, onModelChange, unsaved.api, painel.abrir]);
+  const openMenu = useCallback((s: TabSpec, mode: NavMode = "reuse") => {
+    // Computador: a área principal é uma só. Ctrl+clique (modo "new") abre no painel lateral; o clique normal troca a página
+    // depois de resolver alterações não salvas.
+    if (!mobile) {
+      if (mode !== "reuse") { aoLado(s); return; }
+      const atual = modelRef.current.getActiveTabset()?.getSelectedNode()?.getId();
+      const ir = () => { abrindo(s); navigate(modelRef.current, s, "reuse"); onModelChange(modelRef.current); };
+      if (atual) unsaved.api.guard([atual], ir); else ir();
+      return;
+    }
+    abrindo(s); navigate(model, s, mode, unsaved.api.isDirty); onModelChange(model);
+  }, [model, mobile, onModelChange, unsaved.api, abrindo, aoLado]);
+  const openContentLink = useCallback((s: TabSpec, originTabId?: string, noGrupoDaOrigem?: boolean) => {
+    if (!mobile) { aoLado(s, originTabId); return; }
+    abrindo(s); openContent(model, s, originTabId, mobile, noGrupoDaOrigem); onModelChange(model);
+  }, [model, onModelChange, mobile, abrindo, aoLado]);
   useEffect(() => {
     const fechar = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (!findTab(modelRef.current, id)) return; closeTab(modelRef.current, id); onModelChange(modelRef.current); };
     window.addEventListener(EVENTO_FECHAR_TELA, fechar); return () => window.removeEventListener(EVENTO_FECHAR_TELA, fechar);
@@ -221,7 +242,7 @@ function Workspace({ userId }: { userId: string }) {
     if (!convitePendente() || status === "loading") return;
     if (inviteOpenedScope.current === scopeKey) return;
     inviteOpenedScope.current = scopeKey;
-    openMenu({ kind: "secao", ref: "campanhas" }, "new");   // abertura automática pelo convite nunca substitui a aba em uso
+    openMenu({ kind: "secao", ref: "campanhas" }, mobile ? "new" : "reuse");   // no celular a abertura pelo convite nunca substitui a aba em uso
   }, [openMenu, status, scopeKey]);
   const run = (fn: () => void) => () => { fn(); onModelChange(model); };
   const closeMenu = useCallback(() => setMenu(null), []);
@@ -229,8 +250,7 @@ function Workspace({ userId }: { userId: string }) {
   /** Menu dos itens de navegação (botão direito, tecla de menu ou toque prolongado). */
   const showNavMenu = (s:TabSpec,x:number,y:number) => setMenu({x,y,items:[
     {label:"Abrir",onSelect:()=>visit(s)},
-    {label:"Abrir em nova aba",onSelect:()=>openContentLink(s,undefined,true)},
-    ...(!mobile?[{label:"Abrir no painel lateral",onSelect:()=>aoLado(s)}]:[]),
+    ...(mobile?[{label:"Abrir em nova aba",onSelect:()=>openContentLink(s,undefined,true)}]:[{label:"Abrir no painel lateral",onSelect:()=>aoLado(s)}]),
   ]});
 
   const homeSpec: TabSpec = active ? { kind: "campanha", ref: active.campaign.id, title: active.campaign.name } : { kind: "secao", ref: campaignsHub.page };
@@ -243,33 +263,6 @@ function Workspace({ userId }: { userId: string }) {
     { label: "Gerenciar campanhas…", onSelect: () => openMenu({ kind: "secao", ref: campaignsHub.page }) },
     ...(visao.permitida ? [{ label: visao.ativa ? "Voltar à visão de mestre" : "Ver como jogador", onSelect: () => { void unsaved.api.confirmAll().then(ok => { if (ok) visao.alternar(); }); } }] : []),
   ] });
-
-  const contextMenu = useCallback((node: TabNode | TabSetNode | { getType(): string }, e: React.MouseEvent) => {
-    e.preventDefault();
-    // O FlexLayout chama o callback para a aba e depois para o grupo (borbulhamento): vale o primeiro, o da aba.
-    if (handled.current === e.nativeEvent) return;
-    handled.current = e.nativeEvent;
-    const gs = groups(model);
-    let items: MenuItem[] = [];
-    if (node instanceof TabNode) {
-      const id = node.getId(), g = node.getParent() as TabSetNode, i = gs.indexOf(g);
-      const left = gs[i - 1], right = gs[i + 1];
-      items = [
-        { label: "Mover para a coluna à esquerda", disabled: !left, onSelect: run(() => moveToGroup(model, id, left.getId())) },
-        { label: "Mover para a coluna à direita", disabled: !right, onSelect: run(() => moveToGroup(model, id, right.getId())) },
-        { label: "Abrir em nova coluna à esquerda", disabled: !canMoveToNewColumn(model, id, "left"), onSelect: run(() => moveToNewColumn(model, id, "left")) },
-        { label: "Abrir em nova coluna à direita", disabled: !canMoveToNewColumn(model, id, "right"), onSelect: run(() => moveToNewColumn(model, id, "right")) },
-        "-",
-        { label: "Fechar aba", onSelect: guarded([id], () => closeTab(model, id)) },
-        { label: "Fechar outras abas normais", disabled: otherNormalTabs(model, id).length === 0, onSelect: guarded(otherNormalTabs(model, id), () => closeTabs(model, otherNormalTabs(model, id))) },
-        { label: "Fechar coluna", onSelect: guarded(g.getChildren().map(c => c.getId()), () => closeGroup(model, g.getId())) },
-      ];
-      items.unshift({ label: isPinned(node) ? "Desafixar aba" : "Fixar aba", onSelect: run(() => setPinned(model, id, !isPinned(node))) }, "-");
-    } else if (node instanceof TabSetNode) {
-      items = [{ label: "Fechar coluna", onSelect: guarded(node.getChildren().map(c => c.getId()), () => closeGroup(model, node.getId())) }];
-    } else return;
-    setMenu({ x: e.clientX, y: e.clientY, items });
-  }, [model, unsaved.api]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Celular: opções da aba (fixar, fechar), sem itens de colunas. */
   const showTabMenu = (t: TabNode, x: number, y: number) => {
@@ -296,15 +289,10 @@ function Workspace({ userId }: { userId: string }) {
       if(jaNaPagina)window.dispatchEvent(new CustomEvent(EVENTO_REVER_REGISTRO,{detail:{origem:id,ref:s.ref}}));
     });
   },[model,unsaved.api,abrindo,onModelChange]);
-  const reopen = useCallback(()=>{const tab=closed.current.pop();if(!tab)return;
-    const g=model.getActiveTabset()??groups(model)[0];if(!g)return;
-    if(tab.id&&findTab(model,tab.id)){model.doAction(Actions.selectTab(tab.id));}else model.doAction(Actions.addTab(tab,g.getId(),DockLocation.CENTER,-1,true));
-    onModelChange(model);
-  },[model,onModelChange]);
   const step = useCallback((id:string,index:number)=>unsaved.api.guard([id],()=>{stepHistory(model,id,index);onModelChange(model);}),[model,unsaved.api,onModelChange]);
   useEffect(()=>{
     if(mobile)return;
-    const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==="t"){e.preventDefault();reopen();return;}if(!e.altKey||e.ctrlKey||e.metaKey||!["ArrowLeft","ArrowRight"].includes(e.key))return;
+    const key=(e:KeyboardEvent)=>{if(!e.altKey||e.ctrlKey||e.metaKey||!["ArrowLeft","ArrowRight"].includes(e.key))return;
       const node=model.getActiveTabset()?.getSelectedNode();if(!(node instanceof TabNode))return;
       const h=historyOf(node),next=h.index+(e.key==="ArrowLeft"?-1:1);
       const passo=passosLocais(node.getId())?.[e.key==="ArrowLeft"?"voltar":"avancar"];
@@ -312,7 +300,7 @@ function Workspace({ userId }: { userId: string }) {
       if(next>=0&&next<h.pages.length){e.preventDefault();step(node.getId(),next);}
     };
     window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key);
-  },[model,mobile,step,reopen]);
+  },[model,mobile,step]);
   const factory = useCallback((node: TabNode) => {
     const c = currentPage(node), h=historyOf(node);
     return <OrigemAbaContext.Provider value={node.getId()}><VoltarPaginaContext.Provider value={h.index>0?()=>step(node.getId(),h.index-1):undefined}><PageViewport key={tabId(c)+":"+previa} pageKey={`${scopeKey}:${node.getId()}:${tabId(c)}`} positions={positions.current}><AbrirCartaContext.Provider value={painel.abrir}><Panel kind={c.kind} entity={c.ref} onOpen={openMenu} onOpenContent={s => visit(s, node.getId())}/></AbrirCartaContext.Provider></PageViewport></VoltarPaginaContext.Provider></OrigemAbaContext.Provider>;
@@ -363,10 +351,6 @@ function Workspace({ userId }: { userId: string }) {
     if (changed) refresh();
   });
   labelRef.current = id => { const t = findTab(model, id); return t ? titleOf(t) : id; };
-  const renderTab = useCallback((n: TabNode, v: { content: ReactNode; leading?: ReactNode }) => {
-    v.content = <><span className="workspace-tab-title" title={titleOf(n)}>{titleOf(n)}</span>{isPinned(n) && <span className="sr-only"> (fixada)</span>}</>;   // marca visual + texto acessível
-    if (isPinned(n)) v.leading = <Pin size={12} className="pin-icon" aria-hidden="true"/>;
-  }, [titleOf]);
   const activeTab = model.getActiveTabset()?.getSelectedNode();
   const activePage=activeTab instanceof TabNode?currentPage(activeTab):null;
   const activeId=activePage?tabId(activePage):"";
@@ -377,35 +361,22 @@ function Workspace({ userId }: { userId: string }) {
   // Painel vazio (criado por divisão): clicar nele o torna o painel ativo, para onde vai a próxima seção aberta pelo menu.
   const placeholder = useCallback((g: TabSetNode) => <div className="empty" onPointerDown={() => { model.doAction(Actions.setActiveTabset(g.getId())); refresh(); }}>
     <h1>Painel vazio</h1><p>Escolha uma seção no menu lateral ou arraste uma aba para cá.</p></div>, [model, refresh]);
-  const renderSet = useCallback((node: TabSetNode | { getType(): string }, v: { buttons: ReactNode[] }) => {
-    if(node instanceof TabSetNode){
-      v.buttons.push(<button key="new" className="grp-close" title="Nova aba" aria-label="Nova aba" onClick={()=>{model.doAction(Actions.setActiveTabset(node.getId()));openMenu({kind:"nova",ref:crypto.randomUUID(),title:"Nova aba"});}}><Plus size={14}/></button>);
-    }
-    if(node instanceof TabSetNode){const tab=node.getSelectedNode();if(tab instanceof TabNode){const h=historyOf(tab);
-      v.buttons.unshift(<span className="workspace-history" key="history"><button title="Voltar na aba" aria-label="Voltar na aba" hidden={h.index===0&&!retornoLocal(tab.getId())&&!passosLocais(tab.getId())?.voltar} onClick={()=>{const local=retornoLocal(tab.getId())??passosLocais(tab.getId())?.voltar;if(local)unsaved.api.guard([tab.getId()],local);else step(tab.getId(),h.index-1);}}><ArrowLeft size={14}/></button><button title="Avançar na aba" aria-label="Avançar na aba" disabled={h.index===h.pages.length-1&&!passosLocais(tab.getId())?.avancar} onClick={()=>{const local=passosLocais(tab.getId())?.avancar;if(local)local();else step(tab.getId(),h.index+1);}}><ArrowRight size={14}/></button></span>);
-    }}
-    if (node instanceof TabSetNode && groupCount(model) > 1)
-      v.buttons.push(<button key="fg" className="grp-close" title="Fechar coluna" aria-label="Fechar coluna" onClick={guarded(node.getChildren().map(c => c.getId()), () => closeGroup(model, node.getId()))}><X size={14}/></button>);
-    // reabrir aba fechada e tela cheia valem para o aplicativo todo: uma vez, no grupo mais à direita
-    if (node instanceof TabSetNode && node.getId() === groups(model).at(-1)?.getId()) {
-      v.buttons.push(<button key="reopen" className="grp-close" title="Reabrir aba fechada" aria-label="Reabrir aba fechada" disabled={!closed.current.length} onClick={reopen}><RotateCcw size={14}/></button>);
-      v.buttons.push(<button key="full" className="grp-close" title="Alternar tela cheia" aria-label="Alternar tela cheia" onClick={()=>{const app=document.querySelector<HTMLElement>(".app");void (document.fullscreenElement?document.exitFullscreen?.():app?.requestFullscreen?.())?.catch(()=>{});}}><Maximize size={14}/></button>);
-    }
-  }, [model, onModelChange, unsaved.api, step, reopen, openMenu, retornoVersao]);
-
-  // Consulta ao lado (ficha de monstro pela Iniciativa, "Abrir no painel lateral"): painel de consulta no computador;
-  // no celular, na própria tela, para Voltar devolver ao combate.
-  const aoLado = useCallback((s: TabSpec, origem?: string) => {
-    if (!mobile) { abrindo(s); painel.abrir(s); return; }
-    const id = origem ?? model.getActiveTabset()?.getSelectedNode()?.getId();
-    if (id) unsaved.api.guard([id], () => { abrindo(s); visitPage(model, id, s); onModelChange(model); });
-  }, [model, mobile, abrindo, onModelChange, unsaved.api, painel.abrir]);
+  /** Cabeçalho da área principal (computador): Voltar/Avançar da página aberta, título e tela cheia. Não há abas. */
+  const cabecalho = (() => {
+    const tab = activeTab instanceof TabNode ? activeTab : null; if (!tab) return null;
+    const h = historyOf(tab), id = tab.getId(), local = retornoLocal(id) ?? passosLocais(id)?.voltar;
+    return <div className="workspace-cabecalho" data-retorno={retornoVersao}>
+      <span className="workspace-history"><button title="Voltar na aba" aria-label="Voltar na aba" disabled={h.index === 0 && !local} onClick={() => { if (local) unsaved.api.guard([id], local); else step(id, h.index - 1); }}><ArrowLeft size={14}/></button>
+        <button title="Avançar na aba" aria-label="Avançar na aba" disabled={h.index === h.pages.length - 1 && !passosLocais(id)?.avancar} onClick={() => { const l = passosLocais(id)?.avancar; if (l) l(); else step(id, h.index + 1); }}><ArrowRight size={14}/></button></span>
+      <span className="workspace-titulo" title={titleOf(tab)}>{titleOf(tab)}</span>
+      <button className="grp-close" title="Alternar tela cheia" aria-label="Alternar tela cheia" onClick={() => { const app = document.querySelector<HTMLElement>(".app"); void (document.fullscreenElement ? document.exitFullscreen?.() : app?.requestFullscreen?.())?.catch(() => {}); }}><Maximize size={14}/></button>
+    </div>;
+  })();
   const abrirEmAba = useMemo(() => ({
     aoLado,
     navegar: (s:TabSpec,origem?:string)=>visit(s,origem),
     abrir: (s: TabSpec, origem?: string) => openContentLink(s, origem, true),
-    mostrar: (x: number, y: number, s: TabSpec, origem?: string,extras:MenuItem[]=[], consultar?: () => void) => setMenu({ x, y, items: [{ label: "Abrir", onSelect: () => { if (consultar) consultar(); else if (mobile) openContentLink(s, origem, true); else visit(s, origem); } }, { label: "Abrir em nova aba", onSelect: () => openContentLink(s, origem, true) },
-      ...(!mobile ? [{ label: "Abrir no painel lateral", onSelect: () => aoLado(s, origem) }] : []),...extras] }),
+    mostrar: (x: number, y: number, s: TabSpec, origem?: string,extras:MenuItem[]=[], consultar?: () => void) => setMenu({ x, y, items: [{ label: "Abrir", onSelect: () => { if (consultar) consultar(); else if (mobile) openContentLink(s, origem, true); else visit(s, origem); } }, ...(mobile ? [{ label: "Abrir em nova aba", onSelect: () => openContentLink(s, origem, true) }] : [{ label: "Abrir no painel lateral", onSelect: () => aoLado(s, origem) }]),...extras] }),
   }), [openContentLink, mobile, model, visit, aoLado]);
 
   // Painel de consulta: o que se abre dentro dele continua nele; seções do menu vão para a área principal.
@@ -451,9 +422,9 @@ function Workspace({ userId }: { userId: string }) {
         ? <Mobile model={model} onOpen={openMenu} onOpenContent={openContentLink} onChange={() => onModelChange(model)} titleOf={titleOf}
             onClose={id => guarded([id], () => closeTab(model, id))()} onTabMenu={(t, x, y) => showTabMenu(t, x, y)}
             onNewTab={(x, y) => setMenu({ x, y, items: [...(active ? [{ label: "Início", onSelect: () => openMenu(homeSpec, "new") }] : []), ...[campaignsHub, ...visibleSections(active?.role === "mestre")].map(({ page, title }) => ({ label: title, onSelect: () => openMenu({ kind: "secao", ref: page }, "new") }))] })}/>
-        : <div className="workspace-linha"><div className="workspace-principal"><Layout model={model} factory={factory} onAction={onAction} onModelChange={onModelChange} onContextMenu={contextMenu}
-            onRenderTab={renderTab} onRenderTabSet={renderSet} onTabSetPlaceHolder={placeholder} supportsPopout={false} realtimeResize
-            icons={ICONES}/></div>{conteudoDoPainel}</div>}
+        : <div className="workspace-linha"><div className="workspace-principal">{cabecalho}<div className="workspace-layout"><Layout model={model} factory={factory} onAction={onAction} onModelChange={onModelChange}
+            onRenderTab={(n, v) => { v.content = <span className="workspace-tab-title">{titleOf(n)}</span>; }} onTabSetPlaceHolder={placeholder} supportsPopout={false} realtimeResize
+            icons={ICONES}/></div></div>{conteudoDoPainel}</div>}
     </main>
     </div>
     {menu && <ContextMenu menu={menu} onClose={closeMenu}/>}

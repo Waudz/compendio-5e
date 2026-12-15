@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Navegação por abas na interface: gestos do menu lateral, menu de contexto, fixação, alterações não salvas e celular (375 px).
+// Navegação na interface: gestos do menu, painel lateral (Ctrl+clique), alterações não salvas e celular (375 px). No computador não há abas.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { storageKey } from "./persistence";
@@ -19,8 +19,8 @@ vi.mock("./Panel", async () => {
     ? <Doc id={entity}/>
     : kind === "conta" ? <AccountPanel/>
     : <div><span data-testid="conteudo">{kind}:{entity}</span>
-        <button onClick={() => onOpen({ kind: "documento", ref: "d1", title: "Resumo da Sessão 3" }, "new")}>abrir doc d1</button>
-        <button onClick={() => onOpen({ kind: "documento", ref: "d2", title: "Outro doc" }, "new")}>abrir doc d2</button></div> };
+        <button onClick={() => onOpen({ kind: "documento", ref: "d1", title: "Resumo da Sessão 3" })}>abrir doc d1</button>
+        <button onClick={() => onOpen({ kind: "documento", ref: "d2", title: "Outro doc" })}>abrir doc d2</button></div> };
 });
 
 let mobile = false;
@@ -48,21 +48,20 @@ const pick = (name: string) => fireEvent.click(within(screen.getByRole("menu")).
 const middleClick = (el: Element) => { fireEvent.mouseDown(el, { button: 1 }); act(() => { el.dispatchEvent(new MouseEvent("auxclick", { button: 1, bubbles: true, cancelable: true })); }); };
 
 describe("menu lateral: gestos (desktop)", () => {
-  it("clique normal reutiliza a aba atual; seleciona se o destino já está aberto", async () => {
+  it("clique normal troca a página da área principal, sem criar abas", async () => {
     await renderApp();
     fireEvent.click(nav("Iniciativa"));
     expect(tabs()).toEqual(["Iniciativa"]);
-    fireEvent.click(nav("Encontros"), { ctrlKey: true });
-    expect(tabs()).toEqual(["Iniciativa", "Encontros"]);
-    fireEvent.click(nav("Iniciativa"));                                          // já aberto: seleciona (não duplica nem substitui)
-    expect(tabs()).toEqual(["Iniciativa", "Encontros"]);
+    fireEvent.click(nav("Encontros"));
+    expect(tabs()).toEqual(["Encontros"]);
   });
-  it("Ctrl+clique, Cmd+clique e botão do meio abrem nova aba interna", async () => {
+  it("Ctrl+clique, Cmd+clique e botão do meio abrem no painel lateral, sem criar abas", async () => {
     await renderApp();
     fireEvent.click(nav("Iniciativa"), { ctrlKey: true });
     fireEvent.click(nav("Encontros"), { metaKey: true });
     middleClick(nav("Diário"));
-    expect(tabs()).toEqual(["Personagens", "Iniciativa", "Encontros", "Diário"]);
+    expect(tabs()).toEqual(["Personagens"]);
+    expect(within(screen.getByRole("complementary", { name: "Painel de consulta" })).getByText("secao:diario")).toBeTruthy();
   });
   it("o botão do meio não dispara autoscroll (mousedown cancelado) e Ctrl+clique não segue link nenhum", async () => {
     await renderApp();
@@ -70,14 +69,13 @@ describe("menu lateral: gestos (desktop)", () => {
     expect(prevented).toBe(true);
     expect(window.location.pathname).toBe("/");
   });
-  it("botão direito: três opções; cada uma faz o que diz", async () => {
+  it("botão direito: duas opções; cada uma faz o que diz", async () => {
     await renderApp();
     fireEvent.contextMenu(nav("Iniciativa"));
-    expect(menuItems()).toEqual(["Abrir", "Abrir em nova aba", "Abrir no painel lateral"]);
+    expect(menuItems()).toEqual(["Abrir", "Abrir no painel lateral"]);
     pick("Abrir"); expect(tabs()).toEqual(["Iniciativa"]);
-    fireEvent.contextMenu(nav("Encontros")); pick("Abrir em nova aba"); expect(tabs()).toEqual(["Iniciativa", "Encontros"]);
     fireEvent.contextMenu(nav("Diário")); pick("Abrir no painel lateral");
-    expect(tabs()).toEqual(["Iniciativa", "Encontros"]);   // o painel de consulta não cria aba nem grupo
+    expect(tabs()).toEqual(["Iniciativa"]);   // o painel de consulta não cria aba nem grupo
     expect(saved().layout.children).toHaveLength(1);
     expect(screen.getByRole("complementary", { name: "Painel de consulta" })).toBeTruthy();
   });
@@ -95,102 +93,21 @@ describe("menu lateral: gestos (desktop)", () => {
   });
 });
 
-describe("fixar e desafixar", () => {
-  it("pelo menu da aba: fixa, mostra marca e texto acessível, não é substituída; desafixa", async () => {
-    await renderApp();
-    fireEvent.contextMenu(tabEl("Personagens")); pick("Fixar aba");
-    expect(rawTabs()).toEqual(["Personagens (fixada)"]);
-    expect(document.querySelector(".pin-icon")).toBeTruthy();
-    fireEvent.click(nav("Iniciativa"));                                          // fixada: não substitui, cria aba normal
-    expect(tabs()).toEqual(["Personagens", "Iniciativa"]);
-    fireEvent.click(nav("Encontros"));                                           // a normal é reutilizada
-    expect(tabs()).toEqual(["Personagens", "Encontros"]);
-    fireEvent.contextMenu(tabEl("Personagens")); expect(menuItems()[0]).toBe("Desafixar aba"); pick("Desafixar aba");
-    expect(rawTabs()).toEqual(["Personagens", "Encontros"]);
-    expect(saved().layout.children[0].children.some((t: { pinned?: boolean }) => t.pinned)).toBe(false);
-  });
-  it("fixada pode ser fechada manualmente; 'fechar outras abas normais' preserva as fixadas", async () => {
-    await renderApp();
-    fireEvent.click(nav("Iniciativa"), { ctrlKey: true }); fireEvent.click(nav("Encontros"), { ctrlKey: true }); fireEvent.click(nav("Diário"), { ctrlKey: true });
-    fireEvent.contextMenu(tabEl("Iniciativa")); pick("Fixar aba");
-    fireEvent.contextMenu(tabEl("Encontros")); pick("Fechar outras abas normais");
-    expect(tabs()).toEqual(["Iniciativa", "Encontros"]);
-    fireEvent.contextMenu(tabEl("Iniciativa")); pick("Fechar aba");
-    expect(tabs()).toEqual(["Encontros"]);
-  });
-  it("a fixação é salva sem títulos e restaurada ao recarregar", async () => {
-    const first = await renderApp();
-    fireEvent.click(nav("Diário"), { ctrlKey: true });
-    fireEvent.contextMenu(tabEl("Diário")); pick("Fixar aba");
-    expect(localStorage.getItem(key())).not.toMatch(/"name"|Diário"/);
-    first.unmount();
-    await renderApp();
-    expect(rawTabs()).toEqual(["Personagens", "Diário (fixada)"]);
-  });
-  it("outra conta no mesmo navegador não vê as abas nem a fixação da anterior", async () => {
-    const auth = fakeAuth(me);
-    await renderApp({ auth });
-    fireEvent.click(nav("Diário"), { ctrlKey: true }); fireEvent.contextMenu(tabEl("Diário")); pick("Fixar aba");
-    await auth.emit("SIGNED_IN", { user: other });
-    await screen.findByRole("navigation", { name: "Menu principal" });
-    expect(rawTabs()).toEqual(["Personagens"]);
-    expect(localStorage.getItem(key(me.id))).toBeNull();
-  });
-});
-
 describe("alterações não salvas", () => {
   const abrirDoc = async (id: string, text?: string) => {
     fireEvent.click(screen.getByRole("button", { name: `abrir doc ${id}` }));
     if (text) fireEvent.change(await screen.findByLabelText(`Texto ${id}`), { target: { value: text } });
   };
 
-  it("clique normal não substitui a aba com alterações: abre outra aba", async () => {
-    await renderApp(); await abrirDoc("d1");
-    fireEvent.change(screen.getByLabelText("Texto d1"), { target: { value: "rascunho" } });
+  it("clique normal com alterações pergunta: Cancelar mantém a página, Descartar troca", async () => {
+    await renderApp(); await abrirDoc("d1", "rascunho");
     fireEvent.click(nav("Iniciativa"));
-    // a aba com alterações é tratada como a fixada: não é substituída; reutiliza-se outra aba normal e limpa
-    expect(tabs()).toEqual(["Personagens", "Resumo da Sessão 3", "Iniciativa"]);
-    fireEvent.click(tabEl("Resumo da Sessão 3"));
+    expect(await screen.findByRole("alertdialog")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect((screen.getByLabelText("Texto d1") as HTMLTextAreaElement).value).toBe("rascunho");
-  });
-  it("fechar a aba pelo menu pede confirmação: Cancelar mantém, Descartar fecha", async () => {
-    await renderApp(); await abrirDoc("d1", "rascunho");
-    fireEvent.contextMenu(tabEl("Resumo da Sessão 3")); pick("Fechar aba");
-    const dlg = screen.getByRole("alertdialog"); expect(within(dlg).getByText("Resumo da Sessão 3")).toBeTruthy();
-    fireEvent.click(within(dlg).getByRole("button", { name: "Cancelar" }));
-    expect(screen.queryByRole("alertdialog")).toBeNull(); expect(tabs()).toContain("Resumo da Sessão 3");
-    fireEvent.contextMenu(tabEl("Resumo da Sessão 3")); pick("Fechar aba");
-    fireEvent.click(screen.getByRole("button", { name: "Descartar alterações" }));
-    expect(tabs()).toEqual(["Personagens"]);
-  });
-  it("o botão X do próprio FlexLayout também é protegido", async () => {
-    await renderApp(); await abrirDoc("d1", "rascunho");
-    const x = tabEl("Resumo da Sessão 3").closest(".flexlayout__tab_button")!.querySelector(".flexlayout__tab_button_trailing")!;
-    fireEvent.click(x);
-    expect(screen.getByRole("alertdialog")).toBeTruthy(); expect(tabs()).toContain("Resumo da Sessão 3");
-    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-  });
-  it("fechar a COLUNA inteira (menu e botão) com aba suja pede confirmação", async () => {
-    await renderApp(); await abrirDoc("d1", "rascunho");
-    fireEvent.contextMenu(tabEl("Resumo da Sessão 3")); pick("Abrir em nova coluna à direita");
-    expect(document.querySelectorAll(".flexlayout__tabset").length).toBe(2);
-    fireEvent.click(screen.getAllByRole("button", { name: "Fechar coluna" })[0]);   // botão da coluna
-    fireEvent.click(screen.queryByRole("button", { name: "Cancelar" }) ?? document.body);
-    fireEvent.contextMenu(tabEl("Resumo da Sessão 3")); pick("Fechar coluna");
-    expect(screen.getByRole("alertdialog")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-    expect(tabs()).toContain("Resumo da Sessão 3");
-  });
-  it("fixar não substitui a confirmação ao fechar", async () => {
-    await renderApp(); await abrirDoc("d1", "rascunho");
-    fireEvent.contextMenu(tabEl("Resumo da Sessão 3")); pick("Fixar aba");
-    fireEvent.contextMenu(tabEl("Resumo da Sessão 3")); pick("Fechar aba");
-    expect(screen.getByRole("alertdialog")).toBeTruthy();
-  });
-  it("fechar outras abas normais confirma por todas as sujas", async () => {
-    await renderApp(); await abrirDoc("d1", "a"); fireEvent.click(tabEl("Personagens")); await abrirDoc("d2", "b");
-    fireEvent.contextMenu(tabEl("Personagens")); pick("Fechar outras abas normais");
-    const dlg = screen.getByRole("alertdialog"); expect(within(dlg).getAllByRole("listitem").map(l => l.textContent).sort()).toEqual(["Outro doc", "Resumo da Sessão 3"]);
+    fireEvent.click(nav("Iniciativa"));
+    fireEvent.click(await screen.findByRole("button", { name: "Descartar alterações" }));
+    expect(tabs()).toEqual(["Iniciativa"]);
   });
   it("sair da conta com alterações pede confirmação e não chama o logout até confirmar", async () => {
     const auth = fakeAuth(me);
@@ -212,8 +129,8 @@ describe("alterações não salvas", () => {
   });
   it("sem alterações nada é perguntado", async () => {
     await renderApp(); await abrirDoc("d1");
-    fireEvent.contextMenu(tabEl("Resumo da Sessão 3")); pick("Fechar aba");
-    expect(screen.queryByRole("alertdialog")).toBeNull(); expect(tabs()).toEqual(["Personagens"]);
+    fireEvent.click(nav("Iniciativa"));
+    expect(screen.queryByRole("alertdialog")).toBeNull(); expect(tabs()).toEqual(["Iniciativa"]);
   });
 });
 

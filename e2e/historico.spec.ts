@@ -20,7 +20,7 @@ test('Voltar do navegador percorre as telas da aba atual; Avançar fica na barra
   await page.goBack();   // sem mais histórico na aba: nada acontece e o app não é abandonado
   await expect(inicio).toBeVisible();
   if ((page.viewportSize()?.width ?? 1440) <= 700) return;
-  await expect(page.getByRole('button', { name: 'Voltar na aba' })).toBeHidden();   // sem histórico para trás, o botão some
+  await expect(page.getByRole('button', { name: 'Voltar na aba' })).toBeDisabled();   // sem histórico para trás, o botão fica desativado
   await page.getByRole('button', { name: 'Avançar na aba' }).click();
   await expect(page.getByRole('heading', { name: 'Diário', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Avançar na aba' }).click();
@@ -30,18 +30,14 @@ test('Voltar do navegador percorre as telas da aba atual; Avançar fica na barra
   await expect(page.getByRole('button', { name: 'Avançar na aba' })).toBeDisabled();
 });
 
-test('Voltar do navegador não troca de aba: usa só o histórico da aba ativa', async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 1440) <= 700, 'abas só existem no desktop');
+test('Voltar do navegador recua a página da área principal', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1440) <= 700, 'área principal única só no desktop');
   await openDemo(page);
   await navigate(page, 'Diário');
   await expect(page.getByRole('heading', { name: 'Diário', exact: true })).toBeVisible();
-  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Encontros', exact: true }).click({ modifiers: ['Control'] });   // Ctrl+clique: nova aba
+  await navigate(page, 'Encontros');
   await expect(page.getByRole('heading', { name: 'Encontros', exact: true })).toBeVisible();
-  await expect(page.getByRole('tab')).toHaveCount(2);
-  const abas = await page.getByRole('tab').count();
-  await page.goBack();   // a aba do Compêndio não tem histórico: nada muda e a aba do Diário não é ativada
-  await expect(page.getByRole('heading', { name: 'Encontros', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Diário', exact: true })).toBeHidden();
-  expect(await page.getByRole('tab').count()).toBe(abas);   // nenhuma aba foi fechada
-  await expect(page.getByRole('heading', { name: 'Encontros', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Diário', exact: true })).toBeVisible();
+  await expect(page.locator('.flexlayout__tab_button')).toHaveCount(1);   // nenhuma aba foi criada
 });

@@ -49,8 +49,6 @@ const menu = () => screen.getByRole("navigation", { name: "Menu principal" });
 const nomesMenu = () => within(menu()).getAllByRole("button").map(b => b.textContent);
 const strip = ".flexlayout__tabset_tabbar_inner .flexlayout__tab_button_content";
 const tabs = () => [...document.querySelectorAll(strip)].map(e => e.textContent?.replace(/\s*\(fixada\)$/, ""));
-const rawTabs = () => [...document.querySelectorAll(strip)].map(e => e.textContent);
-const tabEl = (n: string) => screen.getByText(n, { selector: strip+" .workspace-tab-title" });
 const campanhaAtiva = () => screen.getByRole("button", { name: /campanha ativa|nenhuma campanha ativa/i });
 const abrirSeletor = () => fireEvent.click(screen.getByRole("button", { name: /gerenciar campanhas/i }));
 const itens = () => within(screen.getByRole("menu")).getAllByRole("menuitem").map(i => i.textContent);
@@ -81,13 +79,6 @@ describe("campanha ativa clicável", () => {
     expect(tabs()).toContain("Mesa dos Dragões");
     expect(JSON.parse(localStorage.getItem(storageKey({ user: me.id, campaign: "ca", device: "navegador" }))!).layout.children[0].children.map((t: { id: string }) => t.id)).toContain("campanha:ca");
   });
-  it("respeita abas fixadas: com a aba atual fixada, o clique abre outra aba e não a substitui", async () => {
-    await montar([mA]); localStorage.removeItem(storageKey({ user: me.id, campaign: "ca", device: "navegador" }));
-    fireEvent.click(within(menu()).getByRole("button", { name: "Personagens" }));
-    fireEvent.contextMenu(tabEl("Personagens")); fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Fixar aba" }));
-    fireEvent.click(within(menu()).getByRole("button", { name: "Início" }));
-    expect(rawTabs().some(t => t === "Personagens (fixada)")).toBe(true); expect(tabs()).toContain("Mesa dos Dragões");
-  });
   it("sem campanha ativa: o botão oferece escolher ou criar e abre a gestão de campanhas", async () => {
     await montar([], null);
     expect(campanhaAtiva().textContent).toContain("Escolher campanha"); expect(campanhaAtiva().getAttribute("aria-label")).toMatch(/escolher ou criar/);
@@ -106,7 +97,7 @@ describe("seletor de campanha", () => {
   });
   it("trocar de campanha mantém um layout por campanha e restaura cada um ao voltar", async () => {
     await montar([mA, mB], "ca");
-    fireEvent.click(within(menu()).getByRole("button", { name: "Encontros" }), { ctrlKey: true });            // aba extra só na campanha A
+    fireEvent.click(within(menu()).getByRole("button", { name: "Encontros" }));            // página aberta só na campanha A
     expect(tabs()).toContain("Encontros");
     abrirSeletor(); escolher("Mesa da Lua");
     await waitFor(() => expect(campanhaAtiva().textContent).toContain("Mesa da Lua"));
@@ -164,8 +155,7 @@ describe("compatibilidade com layouts antigos", () => {
     localStorage.setItem(activeKey(me.id), "ca");
     localStorage.setItem(storageKey({ user: me.id, campaign: "ca", device: "navegador" }), JSON.stringify({ version: 2, layout: { type: "row", children: [{ type: "tabset", id: "grupo-1", weight: 100, active: true, selected: 0, children: [{ type: "tab", id: "secao:campanhas", pinned: true }, { type: "tab", id: "secao:personagens" }] }] } }));
     await renderApp({ api: api([mA]) });
-    await waitFor(() => expect(tabs()).toEqual(["Campanhas", "Personagens"]));
-    expect(rawTabs()[0]).toBe("Campanhas (fixada)");                                                         // fixação preservada
+    await waitFor(() => expect(tabs()).toEqual(["Campanhas"]));                                              // abas antigas viram uma só
     expect(nomesMenu()).not.toContain("Campanhas");
     expect(await screen.findByRole("heading", { name: "Campanhas" })).toBeTruthy();                           // o painel de gestão continua funcionando
   });

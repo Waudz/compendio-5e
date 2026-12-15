@@ -109,8 +109,8 @@ describe("isolamento dos dados locais entre contas", () => {
 
   it("troca de conta sem recarregar: a segunda conta nunca vê abas, estado ou menus da primeira", async () => {
     const { auth } = await renderApp();
-    fireEvent.click(nav("Compêndio"), { ctrlKey: true }); fireEvent.click(nav("Diário"), { ctrlKey: true });
-    expect(tabNames()).toEqual(["Personagens", "Compêndio", "Diário"]);
+    fireEvent.click(nav("Compêndio"));
+    expect(tabNames()).toEqual(["Compêndio"]);
     await auth.emit("SIGNED_OUT", null);
     await screen.findByRole("heading", { name: "Entrar" });
     await auth.emit("SIGNED_IN", { user: other });
@@ -170,7 +170,7 @@ describe("layout guarda só ids (nunca títulos)", () => {
     localStorage.setItem(layoutKey(me.id, "c1"), JSON.stringify({ version: 2, layout: { type: "row", children: [{ type: "tabset", weight: 100, selected: 1, children: [
       { type: "tab", id: "secao:personagens", name: "Nome antigo vazado" }, { type: "tab", id: "campanha:c1", name: "Titulo antigo vazado" }] }] } }));
     await renderApp({ api: campApi([m]) });
-    await waitFor(() => expect(tabNames()).toEqual(["Personagens", "Segredo da Mesa Sombria"]));
+    await waitFor(() => expect(tabNames()).toEqual(["Segredo da Mesa Sombria"]));   // abas antigas viram uma só: a selecionada
     expect(document.body.textContent).not.toMatch(/vazado/);
   });
 
@@ -179,7 +179,7 @@ describe("layout guarda só ids (nunca títulos)", () => {
     localStorage.setItem(layoutKey(me.id), JSON.stringify({ version: 2, layout: { type: "row", children: [{ type: "tabset", weight: 100, selected: 1, children: [
       { type: "tab", id: "secao:personagens" }, { type: "tab", id: "campanha:c1" }] }] } }));
     await renderApp({ api: campApi([]) });
-    expect(tabNames()).toEqual(["Personagens", "Campanha"]);
+    expect(tabNames()).toEqual(["Campanha"]);
     expect(screen.getByText(/não participa desta campanha/)).toBeTruthy();
   });
 });

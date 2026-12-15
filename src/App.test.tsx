@@ -24,74 +24,34 @@ const key = storageKey({ user: me.id, campaign: "nenhuma", device: "navegador" }
 const saved = () => JSON.parse(localStorage.getItem(key)!);
 
 describe("workspace (interface)", () => {
-  it("Ctrl+clique abre seções em novas abas, sem substituir e sem duplicar", async () => {
+  it("Ctrl+clique abre seções no painel lateral, sem substituir a página nem criar abas", async () => {
     await renderApp();
-    more("Iniciativa"); more("Encontros"); more("Iniciativa");
-    expect(tabNames()).toEqual(["Personagens", "Iniciativa", "Encontros"]);
+    more("Iniciativa");
+    expect(tabNames()).toEqual(["Personagens"]);
+    expect(within(await screen.findByRole("complementary", { name: "Painel de consulta" })).getByText("secao:iniciativa")).toBeTruthy();
   });
 
-  it("abre ficha por link de conteúdo (id ficha:ID, aba permanente, sem duplicar) e persiste o layout", async () => {
+  it("link de conteúdo troca a página da área principal; Ctrl+clique no menu vai para o painel", async () => {
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(() => ({ x: 0, y: 0, left: 0, top: 0, right: 800, bottom: 600, width: 800, height: 600, toJSON() {} }) as DOMRect);   // o jsdom não mede; sem isso o FlexLayout não desenha o conteúdo
     await renderApp();
-    fireEvent.click(await screen.findByRole("button", { name: "Abrir Ficha: Lydia" }));          // link de conteúdo: nova aba permanente, origem preservada
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir Ficha: Lydia" }));
     expect(tabNames()).toEqual(["Ficha: Lydia"]);
-    more("Personagens");
-    fireEvent.click((await screen.findAllByRole("button", { name: "Abrir Ficha: Lydia" }))[0]);          // já aberta: seleciona, não duplica
-    expect(tabNames()).toEqual(["Ficha: Lydia", "Personagens"]);
-    const tabsSaved = saved().layout.children.flatMap((g: { children: { id: string; pinned?: boolean }[] }) => g.children);
-    expect(tabsSaved.map((t: { id: string }) => t.id)).toEqual(["secao:personagens", "secao:personagens~2"]);
-    expect(tabsSaved.map((t: { pinned?: boolean }) => t.pinned === true)).toEqual([false, false]);
+    const tabsSaved = saved().layout.children.flatMap((g: { children: { id: string }[] }) => g.children);
+    expect(tabsSaved.map((t: { id: string }) => t.id)).toEqual(["secao:personagens"]);   // o layout guarda a aba única (a página atual vai no histórico dela)
   });
 
-  it("restaura as abas salvas ao montar de novo", async () => {
+  it("restaura a página aberta ao montar de novo; abas salvas antes viram uma só", async () => {
     const first = await renderApp();
-    more("Compêndio");
+    fireEvent.click(nav("Compêndio"));
     first.unmount();
     await renderApp();
-    expect(tabNames()).toEqual(["Personagens", "Compêndio"]);
+    expect(tabNames()).toEqual(["Compêndio"]);
   });
 
   it("recupera layout salvo corrompido sem quebrar a tela", async () => {
     localStorage.setItem(key, "{lixo");
     await renderApp();
     expect(tabNames()).toEqual(["Personagens"]);
-  });
-
-  it("menu de contexto: mover para nova coluna e fechar aba", async () => {
-    await renderApp();
-    more("Iniciativa");
-    const tab = screen.getByText("Iniciativa", { selector: ".flexlayout__tabset_tabbar_inner .workspace-tab-title" });
-    fireEvent.contextMenu(tab);
-    const menu = screen.getByRole("menu");
-    expect(within(menu).getAllByRole("menuitem").map(i => i.textContent)).toEqual([
-      "Fixar aba", "Mover para a coluna à esquerda", "Mover para a coluna à direita", "Abrir em nova coluna à esquerda", "Abrir em nova coluna à direita", "Fechar aba", "Fechar outras abas normais", "Fechar coluna"]);
-    fireEvent.click(within(menu).getByRole("menuitem", { name: "Abrir em nova coluna à direita" }));
-    expect(screen.queryByRole("menu")).toBeNull();
-    expect(saved().layout.children).toHaveLength(2);
-    fireEvent.contextMenu(screen.getByText("Iniciativa", { selector: ".flexlayout__tabset_tabbar_inner .workspace-tab-title" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Fechar coluna" }));
-    expect(saved().layout.children).toHaveLength(1);
-    expect(tabNames()).toEqual(["Personagens"]);
-  });
-
-  it("aba única: \"nova coluna\" divide a tela, o painel vazio é salvo e a próxima seção o preenche", async () => {
-    await renderApp();
-    fireEvent.contextMenu(screen.getByText("Personagens", { selector: ".flexlayout__tabset_tabbar_inner .workspace-tab-title" }));
-    const item = screen.getByRole("menuitem", { name: "Abrir em nova coluna à direita" });
-    expect((item as HTMLButtonElement).disabled).toBe(false);                    // antes estava desabilitado com aba única
-    fireEvent.click(item);
-    const groupsSaved = () => saved().layout.children as { children: { id: string }[] }[];
-    expect(groupsSaved().map(g => g.children.length).sort()).toEqual([0, 1]);   // painel vazio persistido
-    fireEvent.click(nav("Iniciativa"));                                           // o painel vazio é o ativo: recebe a seção
-    expect(groupsSaved().map(g => g.children.map(t => t.id))).toEqual([["secao:iniciativa"], ["secao:personagens"]]);
-  });
-
-  it("menu de contexto fecha com Escape", async () => {
-    await renderApp();
-    fireEvent.contextMenu(screen.getByText("Personagens", { selector: ".flexlayout__tabset_tabbar_inner .workspace-tab-title" }));
-    expect(screen.getByRole("menu")).toBeTruthy();
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByRole("menu")).toBeNull();
   });
 
   it("celular: usa a visão simples (sem FlexLayout e sem abas), abre pelo menu e volta pelo histórico", async () => {
