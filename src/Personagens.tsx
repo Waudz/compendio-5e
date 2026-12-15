@@ -114,9 +114,11 @@ function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[], /** Jogado
       return { id: e.id, ...rotulosDoNpc(e), subtitle: dados, category: "npc", body: "", entry: e, image: f?.retrato ?? null,
         spec: { kind: "ficha" as const, ref: e.id, title: nomeDoRegistro(e) }, busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
     }
-    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), subtitle: [e.fields?.race, e.fields?.occupation].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true, semFicha: true };
+    if (!e.combatDefinitionId) return { id: e.id, ...rotulosDoNpc(e), subtitle: [e.fields?.occupation, e.fields?.race].filter(Boolean).join(" · "), category: "npc", body: "", entry: e, spec: registroSpec(e.id), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true, semFicha: true };
     const m = monstros.find(x => x.id === e.combatDefinitionId);
-    const detalhe = m ? `${rotuloTipoCriatura(m.tipo)} · ND ${formatarND(m.nd)}` : "Criatura";
+    // a Função (e a raça) vêm antes do tipo e do ND, que só aparecem quando o NPC não tem nenhuma dessas informações
+    const funcao = [e.fields?.occupation, e.fields?.race].map(v => v?.trim()).filter(Boolean).join(" · ");
+    const detalhe = funcao || (m ? `${rotuloTipoCriatura(m.tipo)} · ND ${formatarND(m.nd)}` : "Criatura");
     return { id: e.id, ...rotulosDoNpc(e), subtitle: detalhe, category: "npc", body: "", entry: e, spec: npcSpec(e.id, e.title), busca: normalizar(`${e.title} ${e.fields?.nickname ?? ""}`), situacaoDaLinha: "ativos" as const, npc: true };
   }) };
 }
@@ -227,7 +229,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const ehCompanheiro = (l: LinhaDePersonagem) => l.npc && (l.entry?.fields?.companion === "sim" || (!l.entry && ciclo.companheiroDe(l.id)));
   const comEstado = (l: LinhaDePersonagem): LinhaDePersonagem => {
     const vital = vit.ver(l.id), vitalidade = vidas.estadoDe(l.id);
-    if (l.npc && comerciantes.has(l.id)) l = { ...l, rodape: [l.rodape, "Comerciante"].filter(Boolean).join(" · ") };
+    if (l.npc) { const selos: ("comerciante" | "companheiro")[] = [...(comerciantes.has(l.id) ? ["comerciante" as const] : []), ...(ehCompanheiro(l) ? ["companheiro" as const] : [])]; if (selos.length) l = { ...l, selos }; }
     if (!l.npc && emCriacao(l.id)) l = { ...l, rodape: [l.rodape, "Em criação"].filter(Boolean).join(" · ") };
     // morto é só a caveira no canto do cartão: nenhum texto nem linha a mais, vivo e morto têm o mesmo desenho
     const morto = vitalidade === "morto", incerto = vitalidade === "desconhecido";
