@@ -7,25 +7,27 @@ import "./ui.css";
 
 const MARGEM = 8;
 
-export function Flutuante({ gatilho, rotulo, children, alinhar = "direita" }: {
-  /** Recebe o estado e devolve o botão (com `ref` e `onClick` fornecidos). */
-  gatilho: (p: { aberto: boolean; alternar: () => void; ref: React.RefObject<HTMLButtonElement> }) => ReactNode;
-  rotulo: string; children: (fechar: () => void) => ReactNode; alinhar?: "direita" | "esquerda";
-}) {
-  const [aberto, setAberto] = useState(false), [pos, setPos] = useState<{ top: number; left: number }>();
-  const caixa = useRef<HTMLDivElement>(null), botao = useRef<HTMLButtonElement>(null) as React.RefObject<HTMLButtonElement>;
-  useFecharMenu(aberto, caixa, botao, () => setAberto(false));
-  // mede o botão e a janela; abre para o lado e para cima ou para baixo conforme o espaço; acompanha rolagem e redimensionamento
+/** Posiciona `caixa` junto à âncora, pelo espaço livre: `abaixo` abre embaixo (ou em cima) do botão; `lado` abre ao lado dele (direita, senão
+ *  esquerda), com a altura limitada à tela, para janelas altas que não devem cobrir a linha de onde vieram. */
+export function usePosicaoAncorada(aberto: boolean, ancora: () => HTMLElement | null | undefined, caixa: React.RefObject<HTMLElement | null>, alinhar: "direita" | "esquerda" = "direita", modo: "abaixo" | "lado" = "abaixo") {
+  const [pos, setPos] = useState<{ top: number; left: number }>();
   useLayoutEffect(() => {
     if (!aberto) { setPos(undefined); return; }
     const posicionar = () => {
-      const b = botao.current?.getBoundingClientRect(), c = caixa.current;
+      const b = ancora()?.getBoundingClientRect(), c = caixa.current;
       if (!b || !c) return;
       const w = c.offsetWidth, h = c.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
-      let ancora = alinhar === "direita" ? b.right - w : b.left;
-      if (ancora < MARGEM) ancora = b.left;   // não cabe à esquerda do botão: abre para a direita dele
-      const left = Math.max(MARGEM, Math.min(ancora, vw - w - MARGEM));
-      const abaixo = b.bottom + 4, top = abaixo + h <= vh - MARGEM ? abaixo : Math.max(MARGEM, b.top - h - 4);
+      let left: number, top: number;
+      if (modo === "lado" && vw >= 700) {
+        left = b.right + 6 + w <= vw - MARGEM ? b.right + 6 : b.left - 6 - w >= MARGEM ? b.left - 6 - w : Math.max(MARGEM, vw - w - MARGEM);
+        top = Math.max(MARGEM, Math.min(b.top - 12, vh - h - MARGEM));
+      } else {
+        let ancoraX = alinhar === "direita" ? b.right - w : b.left;
+        if (ancoraX < MARGEM) ancoraX = b.left;   // não cabe à esquerda do botão: abre para a direita dele
+        left = Math.max(MARGEM, Math.min(ancoraX, vw - w - MARGEM));
+        const abaixo = b.bottom + 4;
+        top = abaixo + h <= vh - MARGEM ? abaixo : Math.max(MARGEM, b.top - h - 4);
+      }
       setPos(p => (p && Math.abs(p.top - top) < 0.5 && Math.abs(p.left - left) < 0.5 ? p : { top, left }));
     };
     posicionar();
@@ -33,8 +35,28 @@ export function Flutuante({ gatilho, rotulo, children, alinhar = "direita" }: {
     const ro = typeof ResizeObserver === "function" && caixa.current ? new ResizeObserver(posicionar) : undefined;
     if (ro && caixa.current) ro.observe(caixa.current);
     return () => { window.removeEventListener("resize", posicionar); window.removeEventListener("scroll", posicionar, true); ro?.disconnect(); };
-  }, [aberto, alinhar]);
+  }, [aberto, alinhar, modo]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return { position: "fixed" as const, top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? "visible" as const : "hidden" as const };
+}
+
+/** Janela flutuante aberta por fora (o elemento clicado é a âncora): mesmo fechamento e posicionamento de `Flutuante`. */
+export function JanelaAncorada({ ancora, rotulo, onFechar, children, modo = "lado" }: { ancora: HTMLElement; rotulo: string; onFechar: () => void; children: ReactNode; modo?: "abaixo" | "lado" }) {
+  const caixa = useRef<HTMLDivElement>(null), alvo = useRef<HTMLElement | null>(ancora);
+  alvo.current = ancora;
+  useFecharMenu(true, caixa, alvo, onFechar);
+  const estilo = usePosicaoAncorada(true, () => alvo.current, caixa, "esquerda", modo);
+  return createPortal(<div ref={caixa} className="flutuante-janela" role="dialog" aria-label={rotulo} style={estilo}>{children}</div>, document.body);
+}
+
+export function Flutuante({ gatilho, rotulo, children, alinhar = "direita", modo = "abaixo" }: {
+  /** Recebe o estado e devolve o botão (com `ref` e `onClick` fornecidos). */
+  gatilho: (p: { aberto: boolean; alternar: () => void; ref: React.RefObject<HTMLButtonElement> }) => ReactNode;
+  rotulo: string; children: (fechar: () => void) => ReactNode; alinhar?: "direita" | "esquerda"; modo?: "abaixo" | "lado";
+}) {
+  const [aberto, setAberto] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null), botao = useRef<HTMLButtonElement>(null) as React.RefObject<HTMLButtonElement>;
+  useFecharMenu(aberto, caixa, botao, () => setAberto(false));
+  const estilo = usePosicaoAncorada(aberto, () => botao.current, caixa, alinhar, modo);
   return <span className="flutuante">{gatilho({ aberto, alternar: () => setAberto(a => !a), ref: botao })}
-    {aberto && createPortal(<div ref={caixa} className="flutuante-janela" role="dialog" aria-label={rotulo}
-      style={{ position: "fixed", top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? "visible" : "hidden" }}>{children(() => setAberto(false))}</div>, document.body)}</span>;
+    {aberto && createPortal(<div ref={caixa} className="flutuante-janela" role="dialog" aria-label={rotulo} style={estilo}>{children(() => setAberto(false))}</div>, document.body)}</span>;
 }

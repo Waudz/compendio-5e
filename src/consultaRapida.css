@@ -1,0 +1,25 @@
+/* Consulta rápida de criatura (janela flutuante da Iniciativa; o mesmo bloco servirá ao painel lateral de consulta). */
+.flutuante-janela:has(> .consulta-rapida) { max-height: min(78vh, 680px); overscroll-behavior: contain; max-width: calc(100vw - 16px); padding: 12px; box-sizing: border-box; }
+.consulta-rapida { width: min(430px, calc(100vw - 42px)); min-width: 0; display: grid; gap: 10px; font-size: 14px; }
+.consulta-rapida header { display: grid; gap: 2px; }
+.consulta-rapida header strong { font-size: 16px; }
+.cr-numeros { display: grid; grid-template-columns: auto auto 1fr auto; gap: 6px; margin: 0; }
+.cr-numeros > div { border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; min-width: 0; }
+.cr-numeros dt { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.cr-numeros dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-atributos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.cr-atributos li { display: grid; justify-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 3px 0; line-height: 1.15; }
+.cr-atributos abbr { font-size: 11px; color: var(--muted); text-decoration: none; }
+.cr-atributos strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.cr-atributos small { font-size: 11px; color: var(--muted); }
+.cr-linhas { margin: 0; display: grid; gap: 2px; }
+.cr-linhas > div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 8px; }
+.cr-linhas dt { color: var(--muted); }
+.cr-linhas dd { margin: 0; }
+.cr-habilidades .ficha-bloco { margin: 0 0 6px; padding: 0; border: 0; background: none; }
+.cr-habilidades .ficha-bloco h2 { font-size: 13px; margin: 6px 0 4px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.cr-ficha { justify-self: start; }
+@media (max-width: 640px) {
+  .cr-numeros { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .cr-linhas > div { grid-template-columns: 7em minmax(0, 1fr); }
+}
