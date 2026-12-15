@@ -200,14 +200,14 @@ describe("Início no aplicativo", () => {
   it("mestre: Início é o primeiro item do menu e a primeira entrada na campanha abre o Início", async () => {
     await abrir([mestre()]);
     const nomes = menu().getAllByRole("button").map(b => b.textContent);
-    expect(nomes.slice(0, 7)).toEqual(["Início", "Anotações", "Diário", "Iniciativa", "Encontros", "Personagens", "Bestiário"]);
+    expect(nomes.slice(0, 7)).toEqual(["Início", "Anotações", "Diário", "Iniciativa", "Encontros", "Personagens", "Módulos"]);
     expect(await screen.findByTestId("campanha-inicio")).toBeTruthy();
     expect([...document.querySelectorAll(strip)].map(e => e.textContent)).toEqual(["Mesa dos Dragões"]);
   });
   it("jogador: Início primeiro, sem Planejamento, Iniciativa e Encontros", async () => {
     await abrir([jogador()]);
     const nomes = menu().getAllByRole("button").map(b => b.textContent);
-    expect(nomes.slice(0, 5)).toEqual(["Início", "Anotações", "Ficha", "Diário", "Personagens"]);
+    expect(nomes.slice(0, 5)).toEqual(["Início", "Anotações", "Ficha", "Diário", "Pesquisar"]);
     expect(await screen.findByTestId("campanha-inicio")).toBeTruthy();
   });
   it("Início e o nome da campanha abrem a MESMA aba campanha:<id> (sem duplicar)", async () => {

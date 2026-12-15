@@ -19,7 +19,7 @@ test('recipiente preparado abre o inventário compartilhado completo e grava no 
   await novo.getByLabel('Moedas do tesouro em PO').fill('32');
   await novo.getByRole('button', { name: 'Salvar', exact: true }).click();
   await encontro.getByRole('button', { name: 'Consultar Cadáver de Aventureiro', exact: true }).click();
-  const ficha = page.getByRole('dialog', { name: 'Cadáver de Aventureiro', exact: true });
+  const ficha = page.getByRole('complementary', { name: 'Painel de consulta' });
   // o inventário completo: moedas editáveis, busca, filtros, alternância lista/grade e menu por item
   await expect(ficha.getByRole('region', { name: 'Moedas de Cadáver de Aventureiro' })).toBeVisible();
   await expect(ficha.locator('input[data-moeda=gp]')).toHaveValue('32');
@@ -28,7 +28,6 @@ test('recipiente preparado abre o inventário compartilhado completo e grava no 
   await expect(ficha.getByRole('button', { name: 'Ver em grade' }).or(ficha.getByRole('button', { name: /grade/i })).first()).toBeVisible();
   await expect(ficha.getByRole('button', { name: /Ações de Pedra da boa sorte|Mais ações de Pedra da boa sorte/ }).first()).toBeVisible();
   await expect(ficha.getByRole('button', { name: 'Receber itens' })).toHaveCount(0);   // sem transferência entre guardadores
-  await expect(ficha.getByRole('button', { name: 'Distribuir tesouro' })).toBeVisible();
   // a janela mantém tamanho e posição ao trocar de aba (os botões não saem do lugar)
   const caixas: unknown[] = [];
   for (const a of ['Identidade', 'Inventário']) { await ficha.getByRole('tab', { name: a }).click(); caixas.push(await ficha.boundingBox()); }

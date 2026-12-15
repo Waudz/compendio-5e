@@ -1756,3 +1756,33 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .home-desc,.home-diario-entry p{font-size:14px}
 /* Botão de arquivo (<label class="btn-secondary">): mesmo texto e alinhamento dos outros botões, mesmo dentro de formulários com rótulos pequenos. */
 :is(.auth,.home-form,.modal-corpo,.cartao-editor) label.btn-secondary,label.btn-secondary{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--text)}
+
+/* Menu superior (computador): marca, campanha, favoritos, Módulos e perfil. O celular mantém o menu inferior. */
+@media (min-width:701px){
+  .app{flex-direction:column}
+  .app-corpo{flex:1 1 auto;min-height:0;display:flex}
+  .topbar{flex:none;display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:25}
+  .topbar-marca{display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .topbar-marca strong{font-size:15px}
+  .topbar-campanha{display:flex;align-items:center;gap:7px;max-width:240px;min-width:0;height:32px;padding:0 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text);font-size:13px}
+  .topbar-campanha span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .topbar-campanha:hover{background:var(--hover);border-color:var(--line)}
+  .topbar-nav{display:flex;align-items:center;gap:2px;flex:1 1 auto;min-width:0;margin-left:6px}
+  .topbar .nav-item{width:auto;flex:none;height:32px;padding:0 11px;gap:7px;font-size:13px;margin:0}
+  .topbar-fim{display:flex;align-items:center;gap:4px;margin-left:auto}
+  .topbar-fim .nav-item{padding:0 9px}
+  .topbar-modulos{position:relative}
+  .topbar-modulos-painel{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:240px;max-height:min(70vh,560px);overflow:auto;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgb(0 0 0 / .45)}
+  .topbar-modulos-painel.aberto{display:block}
+  .topbar-modulos-painel .nav-item{width:100%;justify-content:flex-start}
+  .topbar-modulos-painel .nav-grupo+.nav-grupo{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+  .nav-grupo-titulo-fixo{display:block;padding:4px 11px 2px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .topbar .nav-item.account span{display:none}
+}
+@media (min-width:701px) and (max-width:1100px){
+  .topbar-marca strong{display:none}
+  .topbar-campanha{max-width:150px}
+  .topbar-nav>.nav-item span,.topbar-nav>.topbar-modulos>.nav-item span{display:none}
+  .topbar-nav>.nav-item,.topbar-nav>.topbar-modulos>.nav-item{padding:0 9px}
+}
+@media (max-width:700px){.app-corpo{display:contents}.topbar{display:none}}

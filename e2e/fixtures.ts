@@ -77,8 +77,12 @@ export async function navigate(page: Page, name: string) {
     await menu.getByRole('button', {name:label, exact:true}).click();
     await expect(menu).toHaveCount(0);
   } else {
-    // No computador o menu vai direto às categorias; o índice com a pesquisa global é o item Pesquisar.
-    await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: name === 'Compêndio' ? 'Pesquisar' : name, exact: true }).click();
+    // No computador o menu superior tem os favoritos e o botão Módulos; o índice com a pesquisa global é o item Pesquisar; o índice com a pesquisa global é o item Pesquisar.
+    const nav = page.getByRole('navigation', { name: 'Menu principal' });
+    const botao = nav.getByRole('button', { name: name === 'Compêndio' ? 'Pesquisar' : name, exact: true });
+    // favoritos ficam na barra; o resto abre em "Módulos"
+    if (!(await botao.isVisible())) await nav.getByRole('button', { name: 'Módulos', exact: true }).click();
+    await botao.click();
     if (name === 'Compêndio') await page.getByRole('button', { name: 'Ver o Compêndio completo', exact: true }).filter({ visible: true }).click();
   }
 }

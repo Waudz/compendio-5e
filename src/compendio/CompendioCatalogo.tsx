@@ -24,7 +24,6 @@ import {EsqueletoLista} from './Esqueleto';
 import {useConhecimento} from './conhecimento';
 import {regraSpec,monstroSpec,registroSpec} from './navegacao';
 import {CabecalhoCategoria,FerramentasCategoria,CartoesCategoria} from './ComponentesCategoria';
-import {useAbrirConsulta} from './ConsultaCarta';
 import {useAcoesDoRegistro} from './acoesDoRegistro';
 import {filtroDeConhecimento,passaNoConhecimento,type FiltroDeConhecimento} from './FiltroConhecimento';
 import type {FiltroDeEscolha,FiltroPersonalizado} from '../ui/BarraDeFiltros';
@@ -41,7 +40,7 @@ type Preference={cat:string;query:string;filters:Record<string,string|boolean>;o
 const sessions=new WeakMap<object,Map<string,Preference>>();
 export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVoltar}:{onOpenContent:(s:TabSpec)=>void;categoriaInicial?:string;onVoltar?:()=>void}){
  const {user,client}=useAuth(),{active}=useCampaigns(),knowledge=useConhecimento(),previa=useModoJogador().ativa;
- const origin=useContext(OrigemAbaContext),abrirConsulta=useAbrirConsulta(onOpenContent);
+ const origin=useContext(OrigemAbaContext),abrirConsulta=onOpenContent;
  const cache=useMemo(()=>{if(!client)return new Map<string,Preference>();let c=sessions.get(client);if(!c){c=new Map();sessions.set(client,c);}return c;},[client]);const key=`${user?.id}:${active?.campaign.id}:${origin}:${categoriaInicial}`,pref=cache.get(key);
  const [catId,setCatId]=useState(pref?.cat??categoriaInicial),[query,setQuery]=useState(pref?.query??''),[filters,setFilters]=useState<Record<string,string|boolean>>(pref?.filters??{}),[order,setOrder]=useState(pref?.order??''),[view,setView]=useState<'lista'|'grade'>(pref?.view??'lista'),[limit,setLimit]=useState(pref?.limit??PAGINA),[retry,setRetry]=useState(0);
  const cat=categorias.find(c=>c.id===catId)??categorias[0];

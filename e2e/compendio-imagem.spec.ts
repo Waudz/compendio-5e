@@ -10,7 +10,6 @@ async function cartaDoGoblin(page: Page) {
   await page.getByRole('button', { name: /^Bestiário / }).click();
   await page.getByRole('searchbox', { name: 'Pesquisar no Compêndio', exact: true }).fill('goblin');
   await page.getByRole('button', { name: /^Goblin /, exact: false }).first().click();
-  if (!celular(page)) await page.getByRole('button', { name: 'Maximizar', exact: true }).click();
   return page.getByRole('region', { name: 'Resumo da criatura' });
 }
 const escala = (img: Locator) => img.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);

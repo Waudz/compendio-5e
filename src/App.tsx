@@ -6,7 +6,6 @@ import {useIdentidades} from "./compendio/consulta";
 import { CICLO_ACESSO, type DetalheAcesso } from "./CicloPersonagens";
 import {tituloCategoria} from "./Compendio";
 import { PageViewport } from "./PageViewport";
-import logo from "../compendio-logo.svg";
 import { VoltarPaginaContext } from "./voltarPagina";
 import { currentPage, historyOf, visitPage, stepHistory } from "./tabHistory";
 import { SincronizadorDeFixados } from "./compendio/fixados";
@@ -19,7 +18,7 @@ import { useConhecimento, itemConhecido } from "./compendio/conhecimento";
 import { jogadorPodeAdicionar } from "./catalogue/disponibilidade";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Action, Actions, Layout, DockLocation, type Model, TabNode, TabSetNode } from "flexlayout-react";
-import { Plus, RotateCcw, Maximize, ArrowLeft, ArrowRight, House as HomeIcon, ChevronLeft, ChevronRight, Pin, UserRound, X, BookOpen, ChevronDown } from "lucide-react";
+import { Plus, RotateCcw, Maximize, ArrowLeft, ArrowRight, House as HomeIcon, Pin, UserRound, X } from "lucide-react";
 import "flexlayout-react/style/dark.css";
 import { useAuth } from "./AuthContext";
 import { Carregando } from "./ui/Carregando";
@@ -41,7 +40,7 @@ import { Panel } from "./Panel";
 import { AbrirEmAbaContext, OrigemAbaContext } from "./abrirEmAba";
 import { AnfitriaoDeConfirmacao } from "./ui/ConfirmarGlobal";
 import { BarraDePwa } from "./BarraDePwa";
-import { MenuAgrupado } from "./MenuAgrupado";
+import { MenuSuperior } from "./MenuSuperior";
 import { AbrirCartaContext } from "./compendio/ConsultaCarta";
 import { PainelConsulta, usePainelConsulta } from "./PainelConsulta";
 import { EVENTO_REVER_REGISTRO } from "./ui/pedidoDeRegistro";
@@ -49,7 +48,7 @@ import { tituloPrevia, useVersaoTituloPrevia } from "./compendio/tituloPrevia";
 import { tituloDaAba, useVersaoTituloDaAba } from "./ui/tituloDaAba";
 import { hasSavedLayout, loadLayout, saveLayout, type Scope } from "./persistence";
 import { srdItem } from "./catalogue/srd-2014-items";
-import { defaultTitle, closeGroup, campaignsHub, desktopSections, firstVisitModel, tabId, canMoveToNewColumn, closeTab, createModel, groupCount, groups, isColumnsOnly, moveToGroup, moveToNewColumn, normalizeEmptyPanels, prepareMove, visibleSections, type TabSpec } from "./workspace";
+import { defaultTitle, closeGroup, campaignsHub, firstVisitModel, tabId, canMoveToNewColumn, closeTab, createModel, groupCount, groups, isColumnsOnly, moveToGroup, moveToNewColumn, normalizeEmptyPanels, prepareMove, visibleSections, type TabSpec } from "./workspace";
 
 // Só estas ações do FlexLayout são aceitas: sem popout, janela flutuante, maximizar, bordas ou subgrupos.
 const allowedActions = new Set([Actions.GROUP, Actions.ADD_TAB, Actions.DELETE_TAB, Actions.SELECT_TAB, Actions.MOVE_NODE, Actions.DELETE_TABSET, Actions.SET_ACTIVE_TABSET, Actions.ADJUST_WEIGHTS]);
@@ -110,7 +109,6 @@ function Workspace({ userId }: { userId: string }) {
   const modelRef = useRef(model); modelRef.current = model;
   const [modelKey, setModelKey] = useState(scopeKey);
   const [, redraw] = useState(0);
-  const [collapsed, setCollapsed] = useState(true);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const registrosApi = useRegistros(), pedidos = useRef(new Set<string>());
   const registrosV = useVersaoRegistros();   // títulos de registros abertos mudam o rótulo das abas
@@ -240,6 +238,7 @@ function Workspace({ userId }: { userId: string }) {
     ...memberships.map(m => ({ label: m.campaign.id === active?.campaign.id ? `${m.campaign.name} (ativa)` : m.campaign.name, disabled: m.campaign.id === active?.campaign.id,
       onSelect: () => { void unsaved.api.confirmAll().then(ok => { if (ok) setActive(m.campaign.id); }); } })),
     ...(memberships.length ? ["-" as const] : []),
+    ...(active?.role === "mestre" ? [{ label: "Configurações da campanha…", onSelect: () => openMenu({ kind: "secao", ref: "configuracoes" }) }] : []),
     { label: "Gerenciar campanhas…", onSelect: () => openMenu({ kind: "secao", ref: campaignsHub.page }) },
     ...(visao.permitida ? [{ label: visao.ativa ? "Voltar à visão de mestre" : "Ver como jogador", onSelect: () => { void unsaved.api.confirmAll().then(ok => { if (ok) visao.alternar(); }); } }] : []),
   ] });
@@ -430,39 +429,21 @@ function Workspace({ userId }: { userId: string }) {
   </PainelConsulta> : null;
 
   return <NotificacoesProvider><CatalogoDaCampanha/><SincronizadorDeFixados/><AdotarRetratosDosNpcs/><AbrirEmAbaContext.Provider value={abrirEmAba}><UnsavedContext.Provider value={unsaved.api}><div className={chromeHidden ? "app chrome-hidden" : "app"}>
-    <aside className={collapsed ? "sidebar collapsed" : "sidebar"}>
-      <div className="brand"><span className="brand-marca"><img src={logo} width={24} height={24} alt=""/></span>{!collapsed && <strong>Compêndio</strong>}<SinoNotificacoes onOpenContent={s => model.getActiveTabset()?.getSelectedNode() ? visit(s) : openContentLink(s, undefined, true)}/></div>
-      <div className="campaign">
-        {collapsed ? <button type="button" className="campaign-main campaign-icone" aria-haspopup="menu" aria-label={active ? `Campanha ativa: ${active.campaign.name}. Trocar ou gerenciar campanhas` : "Escolher campanha"}
-          title={active ? `Campanha: ${active.campaign.name} (trocar ou gerenciar)` : "Escolher campanha"}
-          onClick={e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.right, r.top); }}><BookOpen size={21} aria-hidden="true"/></button>
-        : <button type="button" className="campaign-main campaign-seletor" aria-haspopup="menu"
-          aria-label={active ? `Campanha ativa: ${active.campaign.name}. Trocar ou gerenciar campanhas` : "Nenhuma campanha ativa: escolher ou criar"}
-          title="Trocar ou gerenciar campanhas" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.left, r.bottom); }}>
-          <BookOpen size={19} aria-hidden="true"/><span className="campaign-nome"><strong>{active ? active.campaign.name : "Escolher campanha"}</strong></span><ChevronDown size={16} aria-hidden="true"/>
-        </button>}
-      </div>
+    {!mobile && <MenuSuperior role={active?.role ?? null} inicio={!!active || !mobile} homeSpec={homeSpec} perfilSelecionado={activeId === "conta:perfil"}
+      selecionado={spec => activeId === tabId(spec) || itemDoMenu === tabId(spec)}
+      campanha={{ nome: active?.campaign.name, aoClicar: e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.left, r.bottom); } }}
+      onNavigate={openMenu} onMenu={showNavMenu} abrirPesquisa={() => openMenu({ kind: "secao", ref: "pesquisa" })}
+      acoes={<SinoNotificacoes onOpenContent={s => model.getActiveTabset()?.getSelectedNode() ? visit(s) : openContentLink(s, undefined, true)}/>}/>}
+    {mobile && <aside className="sidebar">
+      <div className="campaign"><button type="button" className="topbar-campanha" aria-haspopup="menu" aria-label={active ? `Campanha ativa: ${active.campaign.name}. Trocar ou gerenciar campanhas` : "Nenhuma campanha ativa: escolher ou criar"}
+        onClick={e => { const r = e.currentTarget.getBoundingClientRect(); showCampaignMenu(r.left, r.bottom); }}><span>{active?.campaign.name ?? "Escolher campanha"}</span></button></div>
       <nav aria-label="Menu principal">
-        {(() => {
-          const inicio = (active || !mobile) && <NavItem spec={homeSpec} className={activeId === tabId(homeSpec) ? "nav-item selected" : "nav-item"} title="Início" onNavigate={openMenu} onMenu={showNavMenu}>
-            <HomeIcon size={19}/>{<span className={collapsed?"sr-only":undefined}>Início</span>}
-          </NavItem>;
-          const item = (spec: TabSpec, title: string, Icon: typeof HomeIcon, selecionado: boolean) =>
-            <NavItem key={tabId(spec)} spec={spec} className={selecionado ? "nav-item selected" : "nav-item"} title={title} onNavigate={openMenu} onMenu={showNavMenu}>
-              <Icon size={19}/>{<span className={collapsed?"sr-only":undefined}>{title}</span>}
-            </NavItem>;
-          if (!mobile && active) return <MenuAgrupado role={active.role} recolhido={collapsed} inicio={inicio} abrirPesquisa={() => openMenu({ kind: "secao", ref: "pesquisa" })}
-            item={i => item(i.spec, i.titulo, i.icone, activeId === tabId(i.spec) || itemDoMenu === tabId(i.spec))}/>;
-          return <>{inicio}{(mobile ? [campaignsHub, ...visibleSections(active?.role === "mestre")] : desktopSections(active?.role ?? null)).map(({ page, title, icon }) =>
-            item({ kind: "secao", ref: page }, title, icon, sectionId === `secao:${page}`))}</>;
-        })()}
-        <NavItem spec={{ kind: "conta", ref: "perfil" }} className={activeId === "conta:perfil" ? "nav-item account selected" : "nav-item account"} title="Perfil" onNavigate={openMenu} onMenu={showNavMenu}>
-          <UserRound size={19}/>{<span className={collapsed?"sr-only":undefined}>Perfil</span>}
-        </NavItem></nav>
-      <button className="collapse" onClick={() => setCollapsed(v => !v)} aria-label={collapsed ? "Expandir menu" : "Recolher menu"}>
-        {collapsed ? <ChevronRight size={18}/> : <><ChevronLeft size={18}/> Recolher menu</>}
-      </button>
-    </aside>
+        {active && <NavItem spec={homeSpec} className={activeId === tabId(homeSpec) ? "nav-item selected" : "nav-item"} title="Início" onNavigate={openMenu} onMenu={showNavMenu}><HomeIcon size={19}/><span>Início</span></NavItem>}
+        {[campaignsHub, ...visibleSections(active?.role === "mestre")].map(({ page, title, icon: Icon }) => <NavItem key={page} spec={{ kind: "secao", ref: page }} className={sectionId === `secao:${page}` ? "nav-item selected" : "nav-item"} title={title} onNavigate={openMenu} onMenu={showNavMenu}><Icon size={19}/><span>{title}</span></NavItem>)}
+        <NavItem spec={{ kind: "conta", ref: "perfil" }} className={activeId === "conta:perfil" ? "nav-item account selected" : "nav-item account"} title="Perfil" onNavigate={openMenu} onMenu={showNavMenu}><UserRound size={19}/><span>Perfil</span></NavItem>
+      </nav>
+    </aside>}
+    <div className="app-corpo">
     <main className="workspace">
       {mobile
         ? <Mobile model={model} onOpen={openMenu} onOpenContent={openContentLink} onChange={() => onModelChange(model)} titleOf={titleOf}
@@ -472,6 +453,7 @@ function Workspace({ userId }: { userId: string }) {
             onRenderTab={renderTab} onRenderTabSet={renderSet} onTabSetPlaceHolder={placeholder} supportsPopout={false} realtimeResize
             icons={ICONES}/></div>{conteudoDoPainel}</div>}
     </main>
+    </div>
     {menu && <ContextMenu menu={menu} onClose={closeMenu}/>}
     <BarraDePwa/><AnfitriaoDeConfirmacao/>
     {unsaved.dialog}

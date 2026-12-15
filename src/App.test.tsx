@@ -94,15 +94,6 @@ describe("workspace (interface)", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("recolhe e expande o menu lateral", async () => {
-    await renderApp();
-    expect(document.querySelector(".sidebar.collapsed")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Expandir menu" }));
-    expect(document.querySelector(".sidebar.collapsed")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Recolher menu" }));
-    expect(document.querySelector(".sidebar.collapsed")).toBeTruthy();
-  });
-
   it("celular: usa a visão simples (sem FlexLayout e sem abas), abre pelo menu e volta pelo histórico", async () => {
     mobile = true;
     await renderApp();
