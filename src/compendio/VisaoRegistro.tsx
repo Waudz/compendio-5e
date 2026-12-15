@@ -5,7 +5,8 @@ import { SeloDoRetrato } from './SeloDoRetrato';
 import { estaRevelada } from './chaves';
 import { apresentarNome, alcunhaDoNpc, exibicaoDoNpc } from '../rules/nome-exibicao';
 import { RotuloVital } from '../npc/ControleVital';
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useContext, useEffect, useState, type ReactNode } from 'react';
+import { CartaEmbutidaContext } from '../ficha/CabecalhoFicha';
 import { CircleHelp, UserRound, Eye, EyeOff } from 'lucide-react';
 import { iconeDeCriatura } from '../ui/iconesDeEntidade';
 import { useCampaigns } from '../CampaignsContext';
@@ -130,6 +131,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   privado?: boolean;
   onOpenContent: (s: TabSpec) => void;
 }) {
+  const naPaginaDoLocal = useContext(CartaEmbutidaContext) !== undefined && entry.category === 'location'; // o caminho já está no topo da página
   const campos: Campo[] = (CAMPOS[entry.category] ?? []).filter(f => privado || !f.soMestre);
   const campo = (id: string) => campos.find(f => f.id === id);
   const valor = (id: string) => (campo(id) ? entry.fields?.[id]?.trim() : '') || '';
@@ -213,7 +215,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
     imagem={capaDoRegistro === null ? undefined : <span className="cd-retrato-marcado"><ImagemRegistro entry={entry} tamanho={128} ampliar/><SeloDoRetrato entry={entry}/></span>}>
     {(mostrar || !!estado) && <>
       {estado}
-      {pai && <CaminhoDoLocal key={`${active?.campaign.id}:${active?.role}:${entry.id}:${pai.targetId}`} entry={entry} pai={pai} revisao={items} onAbrir={onOpenContent}/>}
+      {pai && !naPaginaDoLocal && <CaminhoDoLocal key={`${active?.campaign.id}:${active?.role}:${entry.id}:${pai.targetId}`} entry={entry} pai={pai} revisao={items} onAbrir={onOpenContent}/>}
       <FatosCarta fatos={fatosMarcados}/>
       {comPosse && <Posse id={entry.id} versao={versaoPosse}>{nomes => <p>Em posse de {nomes}</p>}</Posse>}
       {tipo === 'Mapa' && (mapaSemImagem
