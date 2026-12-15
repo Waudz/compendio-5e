@@ -103,11 +103,11 @@ Mestrar uma sessão completa de D&D 5e (regras de 2014) no Compêndio. Priorizar
 
 ## 12. Situação atual (15/12/2026)
 
-- Em produção: migrações até a 0067. Propostas não aplicadas e situação de cada uma: [LEIA-ME das migrações](../supabase/migrations/LEIA-ME.md).
+- Em produção: migrações até a 0068. Propostas não aplicadas e situação de cada uma: [LEIA-ME das migrações](../supabase/migrations/LEIA-ME.md).
 - **Próxima sessão da campanha:** por volta de 25/12/2026 ou 01/01/2027.
 - **Prioridade:** estabilizar, consertando os testes que falham (unitários em `src/compendio*`, `conhecimento`, `persistenciaServidor`, `fichaJogo`, `retrato`, `simulacaoDeSessao`; E2E em `combate-nuvem`, `criatura-instancia`, `encontro-ninho`) e os rollbacks que faltam (0053, 0054, 0055).
 - **Pendências do comércio:** aviso persistente de saída de moedas, saldo no carrinho antes de confirmar, variação por linha, acompanhantes como pagadores, refeições para levar, histórico consolidado.
-- **Imagens no Storage:** migração 0068 proposta (PR #189); falta aplicar e medir o tráfego. Depois: imagens dos itens próprios e capa/retratos.
+- **Imagens no Storage:** migração 0068 aplicada em 15/12/2026 (PR #189); falta conferir a mudança das imagens antigas e medir o tráfego. Depois: imagens dos itens próprios e capa/retratos.
 - **Depois:** inventário do grupo; distribuição direta pelo catálogo; montarias; textos editoriais que faltam.
 - **Falta validar com contas reais** (mestre e jogador em aparelhos diferentes): distribuição chegando aos inventários, sincronização entre aparelhos, PWA instalada em Android e iPhone, nome, e-mail e senha pelo Perfil.
 

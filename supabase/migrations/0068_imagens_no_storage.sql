@@ -1,4 +1,4 @@
--- 0068: imagens da campanha saem do banco e vão para o Storage. PROPOSTA, NÃO APLICADA. Requer a 0062 e a 0063.
+-- 0068: imagens da campanha saem do banco e vão para o Storage. APLICADA em produção em 15/12/2026; não reaplicar. Requer a 0062 e a 0063.
 -- Motivo: em 12/12/2026 o plano gratuito passou do limite de 5 GB de tráfego. As imagens padrão, as galerias, a imagem do recipiente e a
 -- dos serviços eram guardadas como texto (data URL em base64, até 400 mil caracteres cada) e desciam junto com cada leitura.
 -- O que muda:
