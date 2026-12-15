@@ -59,7 +59,7 @@
 .grupos-lista > li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .grupos-nome { flex: 1; text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 8px; min-height: 36px; color: var(--text); display: flex; gap: 6px; align-items: center; }
 .grupos-nome:is(:hover, [aria-pressed="true"]) { background: var(--accent-soft); }
-.grupos-detalhe { display: grid; gap: 8px; border-top: 1px solid var(--border, rgba(128,128,128,.3)); padding-top: 10px; }
+.grupos-detalhe { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
 .grupos-integrantes { max-height: 260px; overflow: auto; }
 
 /* Coleções expansíveis (grupos de NPCs), à maneira das coleções da biblioteca da Steam */
@@ -70,7 +70,7 @@
 .lista-pastas .pasta-seta svg.aberta { transform: rotate(90deg); }
 
 /* Lateral como árvore de arquivos: mesma altura, recuo, seta e ícone em todas as seções */
-.lat-secao { min-width: 0; border-top: 1px solid var(--border, rgba(128,128,128,.25)); margin-top: 6px; padding-top: 6px; }
+.lat-secao { min-width: 0; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
 .lista-pastas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin: 0; padding: 0; }   /* sem o recuo e as margens padrão de <ul>: a seta e o pino alinham com as linhas da árvore */
 .lista-pastas .pasta { list-style: none; }
 .lista-pastas .pasta-linha { display: flex; align-items: center; min-height: 30px; border-radius: 6px; position: relative; }
@@ -88,16 +88,16 @@
 .lista-pastas .menu-acoes { flex: none; margin-right: 2px; }
 .lista-pastas .menu-acoes-gatilho { width: 26px; height: 26px; min-height: 0; padding: 0; color: var(--text); }
 .lista-pastas .menu-acoes-gatilho:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--hover) !important; }
-.lista-pastas .pasta-itens { list-style: none; margin: 0 0 4px 22px; padding: 0 0 0 6px; border-left: 1px solid var(--border, rgba(128,128,128,.3)); }
+.lista-pastas .pasta-itens { list-style: none; margin: 0 0 4px 22px; padding: 0 0 0 6px; border-left: 1px solid var(--line); }
 .pasta-vazia { margin: 2px 0 6px 28px; font-size: .85em; }
-.lista-pastas .pasta-itens { margin: 0 0 4px 12px; padding: 0 0 0 10px; border-left: 1px solid var(--border, rgba(128,128,128,.3)); list-style: none; }
+.lista-pastas .pasta-itens { margin: 0 0 4px 12px; padding: 0 0 0 10px; border-left: 1px solid var(--line); list-style: none; }
 .explorador-grupo-cab { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 10px 4px 2px; }
 .explorador-grupo-cab .explorador-grupo { margin: 0; }
 .lat-novo { width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--text-2); border-radius: 6px; }
 .lat-novo:is(:hover, :focus-visible) { color: var(--text); background: var(--hover); }
 
 /* Seções da página principal */
-.secao-pagina + .secao-pagina { border-top: 1px solid var(--border, rgba(128,128,128,.25)); margin-top: 18px; padding-top: 14px; }
+.secao-pagina + .secao-pagina { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; }
 .secao-pagina-titulo { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
 .secao-pagina-titulo button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 2px 4px 2px 0; color: var(--text); font: inherit; min-height: 0; }
 .secao-pagina-titulo svg { transition: transform .12s; color: var(--text-2); }

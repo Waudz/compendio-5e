@@ -81,21 +81,23 @@ components:
   botao-primario:
     backgroundColor: "{colors.azul-acao}"
     textColor: "{colors.texto-sobre-azul}"
+    typography: "{typography.corpo}"
     rounded: "{rounded.botao}"
-    padding: "6px 13px"
+    padding: "6px 12px"
     height: "34px"
   botao-secundario:
     backgroundColor: "{colors.grafite-painel}"
     textColor: "{colors.texto}"
+    typography: "{typography.corpo}"
     rounded: "{rounded.botao}"
-    padding: "5px 12px"
-    height: "32px"
+    padding: "6px 12px"
+    height: "34px"
   botao-secundario-perigo:
     backgroundColor: "{colors.grafite-painel}"
     textColor: "{colors.perigo}"
     rounded: "{rounded.botao}"
-    padding: "5px 12px"
-    height: "32px"
+    padding: "6px 12px"
+    height: "34px"
   botao-link:
     textColor: "{colors.azul-texto}"
     padding: "2px 0"
@@ -234,8 +236,8 @@ Vocabulário fechado. Todo botão novo usa **uma** destas classes ou componentes
 
 | Variante | Classe / componente | Quando usar | Medidas |
 |---|---|---|---|
-| Primário | `.btn-primary` | A ação principal da área (Salvar, Criar, Confirmar). No máximo uma por área visível. | altura mín. 34px, padding 6px 13px, raio 7px, peso 600, fundo `--accent`, texto `--on-accent` |
-| Secundário | `.btn-secondary` | Qualquer outra ação com texto (Cancelar, Voltar, Adicionar, Filtrar). | altura mín. 32px, padding 5px 12px, raio 7px, fundo `--panel`, borda `--line` |
+| Primário | `.btn-primary` | A ação principal da área (Salvar, Criar, Confirmar). No máximo uma por área visível. | altura mín. 34px (40px no toque), padding 6px 12px, texto 14px, raio 7px, peso 600, fundo `--accent`, texto `--on-accent` |
+| Secundário | `.btn-secondary` | Qualquer outra ação com texto (Cancelar, Voltar, Adicionar, Filtrar). | mesma altura do primário: 34px (40px no toque), padding 6px 12px, texto 14px, raio 7px, fundo `--panel`, borda `--line` |
 | Secundário destrutivo | `.btn-secondary.danger` | Remover/excluir. Fica à esquerda nos rodapés. | igual ao secundário, borda e texto `--danger` |
 | Link | `.btn-link` | Navegação dentro do texto, "ver mais", ações terciárias. | sem fundo e sem borda, 13px, `--accent-text`, sublinha no hover |
 | Ícone | `button.icon-btn` (ou `.icon` em listas densas) | Ação só com ícone, sempre com `aria-label`. | 32×32px (`.icon` 26×26px), transparente, hover com fundo `--hover` |
@@ -244,10 +246,13 @@ Vocabulário fechado. Todo botão novo usa **uma** destas classes ou componentes
 | Rodapé de formulário | `RodapeFormulario` | Remover (esquerda) · Cancelar · Salvar, em toda criação/edição. | gap 8px, alinhado à direita |
 | Confirmação | `Confirmar` / `ConfirmarGlobal` | Antes de toda ação destrutiva. | Cancelar (`.btn-secondary`) + ação (`.btn-secondary.danger` se destrutiva, senão `.btn-primary`) |
 
-Estados: hover do secundário troca a borda para `--accent`; hover do primário clareia (`brightness(1.1)`); desabilitado tem opacidade .55; foco visível `outline 2px solid var(--accent)`. Ícones lucide de 14–16px dentro de botões, 18px em botões só de ícone, com `gap` de 5–6px. Em ponteiro grosso (toque), botões de ícone e caixas de seleção sobem para 40px.
+Estados: hover do secundário troca a borda para `--accent`; hover do primário clareia (`brightness(1.1)`); desabilitado tem opacidade .55; foco visível `outline 2px solid var(--accent)`. Ícones lucide de 14–16px dentro de botões, 18px em botões só de ícone, com `gap` de 5–6px. Em ponteiro grosso (toque), todo botão, botão-link, ícone, gatilho de menu e caixa de seleção tem pelo menos 40px. O tamanho de texto de todos os botões e campos (14px) é definido uma vez em `src/style.css`; nenhuma tela o redefine.
 
 ### Inputs
 Fundo `--bg` (mais escuro que o painel onde estão), borda `--line`, raio 8px, altura mín. 36px, padding 7px 10px, texto 14px. Rótulo em cima (12px, `--text-2`), gap 5px. Foco: contorno azul de 2px. Caixas de seleção e rádios têm sempre 18×18px e ficam ao lado do texto. Nenhum controle usa o visual nativo do navegador.
+
+### Criar
+Toda criação se chama "Criar …" (Criar encontro, Criar item, Criar anotação), é `.btn-primary` com ícone `+` e fica no canto direito do cabeçalho da página; o estado vazio repete o mesmo botão.
 
 ### Cards
 Fundo `--panel`, borda 1px `--line`, raio 10px, padding 8–14px. Clicável: borda vira `--accent` no hover. Prévia de texto cortada em 2–3 linhas (`-webkit-line-clamp`).
@@ -260,6 +265,9 @@ Itens do menu lateral: transparente, texto `--text-2`, raio 7px, padding 11px, g
 
 ### Notices and Badges
 `.notice`: caixa de 13px com borda; `.err` em `--danger`; `.ok` com faixa azul interna. `.badge`: pílula de 11px com borda `--line`; `.on` em azul.
+
+### Signature Component: Consulta rápida
+A consulta rápida de criatura (`src/ConsultaRapidaCriatura.tsx`, `src/consultaRapida.css`) é a referência de acabamento do app: largura de até 430px, texto de 14px, nome em 16px, números em caixas de borda fina (raio 8px, padding 4px 8px) com rótulo de 11px em maiúsculas (`--muted`, espaçamento .03em) e valor em negrito tabular, atributos em grade de 6 colunas, pares rótulo/valor em grade de duas colunas (8.5em + resto), gap de 10px entre blocos e 2–6px dentro deles. Nada de fundo extra, sombra ou cor: hierarquia só por tamanho, peso e `--muted`. Telas novas de consulta (painel lateral, fichas resumidas) seguem este padrão.
 
 ## Do's and Don'ts
 

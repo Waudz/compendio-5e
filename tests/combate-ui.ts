@@ -31,9 +31,9 @@ export function marcarCondicao(nome: string, condicao: string) {
   if (!screen.queryByRole("dialog", { name: `Condições de ${nome}` })) fireEvent.click(screen.getByRole("button", { name: `Adicionar condição a ${nome}` }));
   fireEvent.click(screen.getByRole("checkbox", { name: condicao }));
 }
-/** Cria um encontro pelo botão "Novo encontro" e dá o nome (a página abre já pedindo o nome). */
+/** Cria um encontro pelo botão "Criar encontro" e dá o nome (a página abre já pedindo o nome). */
 export function criarEncontro(nome: string) {
-  fireEvent.click(screen.getByRole("button", { name: /Novo encontro/ }));
+  fireEvent.click(screen.getAllByRole("button", { name: /Criar encontro/ })[0]);
   fireEvent.change(screen.getByLabelText("Novo nome"), { target: { value: nome } }); fireEvent.click(screen.getByRole("button", { name: "Salvar nome" }));
 }
 /** Sai da preparação: informa 10 em quem ainda não tem iniciativa e clica em "Iniciar combate". */

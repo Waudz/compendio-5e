@@ -13,6 +13,9 @@ const falha = (tipo: "conflito" | "permissao" | "indisponivel" | "invalido", men
 const erro = (e: { code?: string; message?: string } | null): ResultadoCombate => {
   if (e?.code === "42501" || /permission denied|row-level security/i.test(e?.message ?? ""))
     return falha("permissao", "Apenas o mestre desta campanha pode acessar o combate.");
+  // recusa do banco por conteúdo (verificação, tipo ou valor): repetir não adianta; diz o que houve em vez de "tentando de novo" para sempre
+  if (e?.code && /^(23514|23502|22P02|22023|22003)$/.test(e.code))
+    return falha("invalido", "O servidor recusou o combate (dados fora do formato aceito). Ele continua nesta tela; uma cópia ficou neste aparelho.");
   return falha("indisponivel", "Não foi possível acessar o combate no servidor. Tente novamente.");
 };
 

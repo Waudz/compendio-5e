@@ -51,6 +51,28 @@ export function useLojaEncontros(userId: string | null, campaignId: string | nul
     salvar: async () => local.salvarPendente(), tentar: local.tentar, recarregar: async () => local.tentar(), descartar: local.descartar };
 }
 
+/** Encontro marcado "em combate" (ou com criaturas "no combate") sem nenhum combatente dele no combate atual: o combate acabou ou se perdeu,
+ *  então o encontro volta a "em andamento" (ou "concluído") sozinho. Lê o combate do servidor na hora; só mexe no encontro se ele não mudou
+ *  desde a leitura (um envio ao combate em curso nunca é desfeito). */
+function useEncontrosSemCombate(loja: ReturnType<typeof useLojaEncontros>, nuvem: ApisNuvem | null, userId: string | null, campaignId: string | null) {
+  const lista = loja.estado.status === "pronto" ? loja.estado.valor : null, pronto = loja.sync === "salvo";
+  const presos = lista?.filter(e => estadoDe(e) === "em_combate" || e.atual?.criaturas.some(c => c.noCombate)) ?? [];
+  const chave = presos.map(e => e.id).join(",");
+  useEffect(() => {
+    if (!chave || !pronto || !userId || !campaignId) return;
+    let vivo = true;
+    void (async () => {
+      let combate: EstadoCombate;
+      if (nuvem) { const r = await nuvem.combate.carregar(campaignId); if (!r.ok) return; combate = r.data.valor; }
+      else { try { combate = lerCombate(localStorage.getItem(chaveCombate(userId, campaignId))); } catch { return; } }
+      if (!vivo) return;
+      const soltos = new Set(presos.filter(e => !combate.combatentes.some(c => c.encontro?.encontroId === e.id)));
+      if (soltos.size) loja.aplicar(l => l.map(x => (soltos.has(x) ? sincronizarComCombate(x, combate, true) : x)));
+    })();
+    return () => { vivo = false; };
+  }, [chave, pronto, userId, campaignId, nuvem]);   // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 export function EncontrosPanel() {
   const { userId, campaignId, podeGerenciar } = useEscopo();
   const nuvem = useNuvem();
@@ -66,6 +88,7 @@ export function EncontrosPanel() {
   const mudarVisao = (v: "lista" | "grade") => { setVisao(v); try { localStorage.setItem("compendio5e:encontros-visao", v); } catch { /* preferência opcional */ } };
   const [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<Filtro>("todos"), [renomear, setRenomear] = useState(false), [confirmacao, setConfirmacao] = useState<Confirmacao>();
   const fixados = useFixados("encontros"), secoes = useSecoesAbertas("encontros"), acoesDeFixar = useAcoesDeFixarSecao();
+  useEncontrosSemCombate(loja, nuvem, userId, campaignId);
   if (!userId || !campaignId) return <SemCampanha titulo="Encontros"/>;
   if (!podeGerenciar) return <AcessoRestrito titulo="Encontros"/>;
   const lista = estado.status === "pronto" ? estado.valor : null;
@@ -152,7 +175,7 @@ export function EncontrosPanel() {
   return <Explorador id="encontros" titulo="Encontros" estreito="principal" busca={busca} onBusca={setBusca} rotuloBusca="Buscar nos encontros" aberto={!!aberto} onFechar={() => setAbertoId(null)} lateral={lateral}
     criar={lista && <button type="button" className="icon" aria-label="Criar encontro" title="Criar encontro" onClick={novo}><Plus size={16} aria-hidden="true"/></button>}>
   <div ref={raiz} className="content iniciativa pagina-gestao">
-    {!aberto && <div className="enc-cabecalho"><h1>Encontros</h1>{lista && !aberto && <span className="enc-cabecalho-acoes"><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Novo encontro</button></span>}</div>}
+    {!aberto && <div className="enc-cabecalho"><h1>Encontros</h1>{lista && !aberto && <span className="enc-cabecalho-acoes"><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Criar encontro</button></span>}</div>}
     {estado.status === "carregando" && <div className="notice" role="status" aria-live="polite">Carregando os encontros…</div>}
     {estado.status === "erro" && (nuvem ? <Aviso erro t={estado.mensagem ?? "Não foi possível carregar os encontros no servidor."} onRetry={loja.tentar}/> : <ErroArmazenamento onTentar={loja.tentar} onDescartar={loja.descartar} o="os encontros"/>)}
     {estado.status === "pronto" && !nuvem && estado.falhaGravacao && <Aviso erro t="Não foi possível salvar os encontros. As alterações continuam nesta tela; tente salvar novamente antes de sair." onRetry={loja.tentar}/>}
@@ -166,7 +189,7 @@ export function EncontrosPanel() {
         filtros={[{ id: "estado", rotulo: "Estado", valor: filtro, padrao: "todos", opcoes: FILTROS, aoMudar: v => setFiltro(v as Filtro) }]}/>
       </>}
       {lista.length === 0
-        ? <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum encontro preparado</strong></div>
+        ? <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum encontro preparado</strong><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Criar encontro</button></div>
         : visiveis.length === 0 ? <p className="muted" role="status">Nenhum encontro com esse filtro.</p>
         : <div className="enc-visao"><ul className={"enc-criaturas" + (visao === "lista" ? " enc-em-lista" : "")}>{visiveis.map(enc => <Cartao key={enc.id} enc={enc} abrir={() => { setRenomear(false); setAbertoId(enc.id); }} renomear={() => { setRenomear(true); setAbertoId(enc.id); }}
           duplicar={() => duplicar(enc)} excluir={() => excluir(enc)} restaurar={() => restaurar(enc)} fixar={acoesDeFixar("encontros", enc.id)}/>)}</ul></div>}
