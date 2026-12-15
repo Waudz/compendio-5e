@@ -161,3 +161,10 @@ export async function comecarCombate(page: import('@playwright/test').Page) {
   for (let i = 0, n = await campos.count(); i < n; i++) if (!(await campos.nth(i).inputValue())) await campos.nth(i).fill('10');
   await page.getByRole('button', { name: 'Iniciar combate', exact: true }).click();
 }
+
+/** Consulta aberta: no computador, o painel lateral; no celular, a própria tela (com Voltar). */
+export const consultaAberta = (page: Page) => (page.viewportSize()?.width ?? 1440) <= 700 ? page.locator('.mobile-screen') : page.getByRole('complementary', { name: 'Painel de consulta' });
+export async function fecharConsulta(page: Page) {
+  if ((page.viewportSize()?.width ?? 1440) <= 700) await page.locator('.mobile-topbar').getByRole('button', { name: 'Voltar', exact: true }).click();
+  else await consultaAberta(page).getByRole('button', { name: 'Fechar consulta', exact: true }).click();
+}

@@ -2,6 +2,7 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useFecharComVoltar } from "./useFecharComVoltar";
 import "./ui.css";
 
 export function Modal({ titulo, onFechar, children, acoes, ocupado = false, largura: pedida = 440, sistema, cabecalho, alturaFixa = false, rotulo, pagina = false, semVoltar=false }: {
@@ -13,6 +14,7 @@ export function Modal({ titulo, onFechar, children, acoes, ocupado = false, larg
   /** Classe do sistema de jogo (ex.: `sistema-dnd`), para a janela manter a identidade de quem a abriu. */ sistema?: string;
 }) {
   const id = useId(), caixa = useRef<HTMLDivElement>(null);
+  useFecharComVoltar(!pagina, onFechar, ocupado);
   // aberta por dentro de um <dialog> nativo, a janela precisa ficar nele: fora, ficaria atrás da camada superior do navegador
   const [alvo] = useState<Element>(() => document.activeElement?.closest("dialog[open]") ?? [...document.querySelectorAll("dialog[open]")].pop() ?? document.body);
   useEffect(() => {
