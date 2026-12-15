@@ -42,6 +42,7 @@ export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoB
   const drenar = useCallback((): Promise<void> => {
     if (emVoo.current) return emVoo.current;
     const meuEscopo = escopo.current;
+    let terminou = false;   // a tarefa pode terminar sem esperar nada (nada pendente): sem isso ficava registrada como "em voo" para sempre
     const tarefa = (async () => {
       try {
         while (pendente.current && apiRef.current && camp && meuEscopo === escopo.current) {
@@ -66,9 +67,9 @@ export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoB
           return;
         }
         if (meuEscopo === escopo.current && !pendente.current) { marcar("salvo"); apagarBackup(); }
-      } finally { emVoo.current = null; }
+      } finally { terminou = true; emVoo.current = null; }
     })();
-    emVoo.current = tarefa;
+    if (!terminou) emVoo.current = tarefa;
     return tarefa;
   }, [camp, marcar, atrasoBase, guardarBackup, apagarBackup]);
 

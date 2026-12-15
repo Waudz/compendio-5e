@@ -58,6 +58,17 @@ describe("useLinhaRemota", () => {
     await waitFor(() => expect(valorDe(r)).toEqual(["a"])); expect(r.result.current.sync).toBe("salvo");
     const vazio = montar(servidor().api); await waitFor(() => expect(valorDe(vazio)).toEqual([]));
   });
+  it("uma tentativa de gravar sem nada pendente não trava as gravações seguintes (nem a finalização)", async () => {
+    const { s, api } = servidor({ itens: ["a"] });
+    const r = montar(api); await waitFor(() => expect(valorDe(r)).toEqual(["a"]));
+    act(() => r.result.current.tentarAgora());   // nada pendente: antes, isso deixava uma gravação "em voo" fantasma
+    act(() => { r.result.current.alterar(e => ({ itens: [...e.itens, "b"] })); });
+    await waitFor(() => expect(s.chamadas.length).toBe(1));
+    await waitFor(() => expect(r.result.current.sync).toBe("salvo"));
+    let fim: Awaited<ReturnType<typeof r.result.current.finalizar>> | undefined;
+    await act(async () => { fim = await r.result.current.finalizar(); });
+    expect(fim).toEqual({ ok: true }); expect(s.finalizados).toBe(1);
+  });
   it("salva automaticamente, uma gravação por vez e em ordem, sem pular versões", async () => {
     const { s, api } = servidor(); const r = montar(api); await waitFor(() => expect(valorDe(r)).toEqual([]));
     act(() => { r.result.current.alterar(e => ({ itens: [...e.itens, "1"] })); r.result.current.alterar(e => ({ itens: [...e.itens, "2"] })); r.result.current.alterar(e => ({ itens: [...e.itens, "3"] })); });
