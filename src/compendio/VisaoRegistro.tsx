@@ -194,6 +194,12 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
       const i = items.find(x => x.id === l.targetId);
       pessoas.push({ id: l.targetId, title: l.title, category: l.category, spec: l.category === 'character' ? identidadeSpec(l.targetId, l.title) : registroSpec(l.targetId, l.title), detalhe: i?.fields?.occupation?.trim() ?? '', selos: comerciantes.has(l.targetId) ? ['comerciante'] : [], oculto: l.revealed === false });
     }
+    // ficha de personagem em estado NPC (ex.: Sofia): é membro do vínculo mas não tem registro no Compêndio, então vem das linhas da campanha
+    for (const id of new Set(vinculosDeNpc.filter(g => g.record === entry.id).flatMap(g => g.members))) {
+      if (items.some(i => i.id === id) || pessoas.some(p => p.id === id)) continue;
+      const r = rows.find(x => x.id === id);
+      if (r) pessoas.push({ id, title: r.title, category: r.category, spec: identidadeSpec(id, r.title), detalhe: r.subtitle ?? '', selos: [], oculto: false });
+    }
     pessoas.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
   }
   const idsPessoas = new Set(pessoas.map(p => p.id));
