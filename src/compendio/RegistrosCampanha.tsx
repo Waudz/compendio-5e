@@ -250,6 +250,8 @@ export function EditorConhecimento({
     if(adicionados.some(a=>a.linha.id===link))setAdicionados(xs=>xs.filter(a=>a.linha.id!==link));
     else setRemovidos(xs=>[...xs,link]);
   };
+  /** Criação rápida de NPC: só o nome (e o retrato); "Mais campos" abre o formulário completo, o mesmo. */
+  const [rapido, setRapido] = useState(category === "npc" && !entry);
   const bancoDeItens = useBancoDeItens(), novaForma = category === "discovery" && bancoDeItens && !!api?.salvarDescoberta;
   const capaPadrao = useCapaPadrao(), identidades = useIdentidades();
   // '', outro tipo, 'item' (imagem do item de origem) ou 'nenhuma'
@@ -491,13 +493,17 @@ export function EditorConhecimento({
         Nome
         <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
       </label>
+      <div className="cd-rapido-resto" hidden={rapido}>
       {campos.filter((f) => !f.long && !(category === "npc" && LOCALIZACAO_NPC.includes(f.id))).map(campo)}
       {category==="npc"&&<ExibicaoDoNome nome={title} alcunha={fields.nickname} valor={fields.nameDisplay} onChange={v=>setFields(x=>({...x,nameDisplay:v==="name"?"":v}))}/>}
       {category==="npc"&&<div className="cd-editor-trio">{campos.filter((f) => LOCALIZACAO_NPC.includes(f.id)).map(campo)}</div>}
+      </div>
+      {category==="npc"&&!entry&&<button type="button" className="btn-link cd-rapido-alternar" aria-expanded={!rapido} onClick={() => setRapido(r => !r)}>{rapido ? "Mais campos" : "Menos campos"}</button>}
       {novaForma && papeisDoTipo(tipo).map(campoDeAutoria)}
       {entry&&category==='npc'&&bancoDeNpcs&&<label>Estado<select value={estadoVital} onChange={e=>setEstadoVital(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>}
       </div>
       </div>
+      <div className="cd-rapido-resto" hidden={rapido}>
       {novaForma && ehFisico(tipo) && !entry && !inicial?.exemplar && <fieldset className="cd-entrega"><legend>Entrega (opcional)</legend>
         <label>Entregar a<select value={destino} onChange={(e) => setDestino(e.target.value)}><option value="">Entregar depois</option>{identidades.items.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
         {destino && ehObjetoMagico(tipo) && <label className="cd-check"><input type="checkbox" checked={semNome} onChange={(e) => setSemNome(e.target.checked)}/> Entregar como não identificado</label>}
@@ -536,6 +542,7 @@ export function EditorConhecimento({
       {!documento && <div className="cd-editor-saber"><strong>O que os jogadores veem</strong>
         <p className="muted">{entry ? `Hoje: ${rotuloDoNivel(nivelDe(entry), entry.category)}.` : "Um registro novo fica oculto dos jogadores até você liberar."} Escolha o nível e confira a prévia do jogador.</p>
         <button type="button" className="btn-secondary" disabled={busy || !title.trim()} onClick={() => { verDepois.current = true; void save().finally(() => { verDepois.current = false; }); }}><Eye size={14} aria-hidden="true"/> Escolher o que os jogadores veem (salva antes)</button></div>}
+      </div>
       {documento && entry && <p className="muted">{entry.visible ? "Documento liberado: os jogadores veem." : "Documento não liberado: só você vê. Use Liberar documento na página dele."}</p>}
       {error && <Aviso erro t={error} />}
     </section>;

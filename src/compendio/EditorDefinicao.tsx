@@ -3,10 +3,10 @@ import {MenuDeAcoes,type AcaoDeMenu} from "../ui/MenuDeAcoes";
 import { confirmarApp } from "../ui/ConfirmarGlobal";
 /** Edição de monstros e itens da campanha. Parte sempre de uma definição válida (original, cópia ou modelo em branco),
  *  e o resultado passa pelo mesmo esquema do catálogo antes de gravar. */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { VariacaoDeItem } from '../itens/personalizacao';
 import { EscolherImagemDoExemplar } from '../itens/GaleriaDoItem';
-import { Copy, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Copy, Gift, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
 import { Modal } from '../ui/Modal';
@@ -21,6 +21,7 @@ import { avisarConhecimento, useCodexApi, useConhecimento } from './conhecimento
 import { definicaoPadrao, ehCriacao, novoIdPersonalizado, secoesDaDefinicao, type Definicao, type TipoDefinicao } from './definicoes';
 import { garantirRegistro } from './RegistrosCampanha';
 import { EditorDeHabilidades } from './EditorDeHabilidades';
+import { DistribuirItens } from '../itens/DistribuirItens';
 import { monstroSpec, registroSpec } from './navegacao';
 import type { TabSpec } from '../workspace';
 
@@ -62,12 +63,14 @@ export function comCategoria(item: SrdItem, categoria: SrdItem['categoria']): Sr
   return novo;
 }
 
-export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, onGravar, embutido }: {
+export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, onGravar, aoDistribuir, embutido }: {
   /** Dentro do editor de criatura: sem janela própria, mostrando só a seção escolhida (o rascunho é um só). */
   embutido?: 'estatisticas' | 'habilidades' | 'oculto';
   inicial: Definicao; titulo: string; baseId?: string; onFechar: () => void; onSalvo: (id: string, registro: string | undefined, pronta: Definicao) => void;
   /** Gravação própria de quem chama (ex.: ficha exclusiva de um NPC), em vez de salvar a definição no catálogo da campanha. */
   onGravar?: (pronta: Definicao) => Promise<void>;
+  /** Item novo: oferece "Criar e distribuir" (salva e abre a janela de distribuição). */
+  aoDistribuir?: (pronta: Definicao) => void;
 }) {
   const api = useCodexApi(), { active } = useCampaigns(), conhecimento = useConhecimento();
   const [monstro, setMonstro] = useState(inicial.kind === 'monster' ? inicial.monstro : undefined);
@@ -84,6 +87,9 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
   const [registrar, setRegistrar] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const m = (patch: Partial<Monstro>) => setMonstro(x => ({ ...x!, ...patch }));
   const i = (patch: Partial<SrdItem>) => setItem(x => ({ ...x!, ...patch }));
+  /** Item novo: nome, categoria e descrição; "Mais campos" abre o formulário completo, o mesmo. */
+  const [rapido, setRapido] = useState(inicial.kind === 'item' && !inicial.campanha && !onGravar && !embutido);
+  const distribuir = useRef(false);
   const salvar = async () => {
     if (!api?.saveDefinition || !active) return;
     const bruto: unknown = JSON.parse(JSON.stringify(monstro ?? item));
@@ -106,13 +112,15 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
       // a imagem usa a galeria de itens da campanha; se falhar, o item já está salvo e a imagem pode ser enviada na página dele
       if (imagem && api.adicionarImagemDeItem) await api.adicionarImagemDeItem(active.campaign.id, inicial.id, valido.data.nome, imagem, true).catch(() => undefined);
       avisarConhecimento();
-      onSalvo(inicial.id, registro, pronta);
+      if (distribuir.current && aoDistribuir) aoDistribuir(pronta); else onSalvo(inicial.id, registro, pronta);
     } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível salvar.'); }
     finally { setBusy(false); }
   };
   const texto = (rotulo: string, value: string, set: (v: string) => void, max = 120) => <label>{rotulo}<input value={value} maxLength={max} onChange={e => set(e.target.value)}/></label>;
   const numero = (rotulo: string, value: number | undefined, set: (v: number) => void) => <label>{rotulo}<input type="number" inputMode="decimal" value={value ?? ''} onChange={e => set(e.target.value === '' ? NaN : Number(e.target.value))}/></label>;
   const secao = (parte: 'estatisticas' | 'habilidades') => ({ display: embutido && embutido !== parte ? 'none' : 'contents' });
+  const categoriaSel = item && <label>Categoria<select value={item.categoria} onChange={e => setItem(comCategoria(item, e.target.value as SrdItem['categoria']))}>{categoriasDeItem.filter(c => c !== 'pacote' || item.pacote).map(c => <option key={c} value={c}>{opcaoDeCategoria(c)}</option>)}</select></label>;
+  const descricaoCampo = <label>Descrição e efeitos<textarea value={descricao} maxLength={10000} className="campo-longo" onChange={e => setDescricao(e.target.value)}/></label>;
   const forma = <section className="codex-editor cd-form" aria-label="Editar definição" hidden={embutido === 'oculto'}>
     <p className="muted">Vale somente para esta campanha. O catálogo original não é alterado.</p>
     {monstro && <>
@@ -151,9 +159,12 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
     </>}
     {item && <>
       {texto('Nome em português', item.nome, v => i({ nome: v }))}
+      {rapido && <div className="cd-grade-campos">{categoriaSel}</div>}
+      {rapido && descricaoCampo}
+      <div className="cd-rapido-resto" hidden={rapido}>
       {texto('Nome original', item.en === 'Custom' ? '' : item.en, v => i({ en: v || 'Custom' }))}
       <div className="cd-grade-campos">
-        <label>Categoria<select value={item.categoria} onChange={e => setItem(comCategoria(item, e.target.value as SrdItem['categoria']))}>{categoriasDeItem.filter(c => c !== 'pacote' || item.pacote).map(c => <option key={c} value={c}>{opcaoDeCategoria(c)}</option>)}</select></label>
+        {!rapido && categoriaSel}
         {<label>Raridade<select value={item.raridade} onChange={e => i({ raridade: e.target.value as SrdItem['raridade'] })}>{raridades.filter(r => !MAGICOS.includes(item.categoria) || r !== 'mundano').map(r => <option key={r} value={r}>{raridadeRotulo(r)}</option>)}</select></label>}
         <label>Peso (kg)<input type="number" min="0" step="0.1" value={item.peso ?? ''} onChange={e => i({ peso: e.target.value === '' ? undefined : Number(e.target.value) })}/></label>
         <CampoDeValor valor={valor} moeda={moeda} moedas={[['cp', 'PC'], ['sp', 'PP'], ['gp', 'PO']] as const} onValor={v => mudarValor(v, moeda)} onMoeda={u => mudarValor(valor, u)}/>
@@ -173,12 +184,15 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
         </fieldset>)}
         <button type="button" className="btn-secondary" disabled={variacoes.length >= 50} onClick={() => setVariacoes(a => [...a, { id: crypto.randomUUID(), nome: '' }])}><Plus size={14}/> Adicionar variação</button>
       </fieldset>
-      <label>Descrição e efeitos<textarea value={descricao} maxLength={10000} className="campo-longo" onChange={e => setDescricao(e.target.value)}/></label>
+      {!rapido && descricaoCampo}
+      </div>
+      {!embutido && !onGravar && criando && <button type="button" className="btn-link cd-rapido-alternar" aria-expanded={!rapido} onClick={() => setRapido(r => !r)}>{rapido ? 'Mais campos' : 'Menos campos'}</button>}
     </>}
     {criando && !onGravar && !embutido && inicial.kind !== 'item' && <label className="cd-check"><input type="checkbox" checked={registrar} onChange={e => setRegistrar(e.target.checked)}/> Registrar na campanha</label>}
     {error && <Aviso erro t={error}/>}
     <div className="row">
-      <button className="btn-primary" disabled={busy || !(monstro ?? item)!.nome.trim()} onClick={() => void salvar()}>{busy ? 'Salvando…' : 'Salvar'}</button>
+      <button className="btn-primary" disabled={busy || !(monstro ?? item)!.nome.trim()} onClick={() => { distribuir.current = false; void salvar(); }}>{busy ? 'Salvando…' : 'Salvar'}</button>
+      {aoDistribuir && item && criando && <button className="btn-secondary" disabled={busy || !item.nome.trim()} onClick={() => { distribuir.current = true; void salvar(); }}><Gift size={15} aria-hidden="true"/> Criar e distribuir</button>}
       <button className="btn-secondary" disabled={busy} onClick={onFechar}>Cancelar</button>
     </div>
   </section>;
@@ -240,10 +254,13 @@ export function useAcoesDefinicao(definicao: Definicao | undefined, onOpenConten
 }
 
 export function CriarDefinicao({ kind, onOpenContent }: { kind: TipoDefinicao; onOpenContent: (s: TabSpec) => void }) {
-  const [inicial, setInicial] = useState<Definicao>();
+  const api = useCodexApi();
+  const [inicial, setInicial] = useState<Definicao>(), [distribuindo, setDistribuindo] = useState<Definicao>();
   return <>
     <button type="button" className="btn-primary" onClick={() => setInicial(definicaoEmBranco(kind))}><Plus size={15}/> {kind === 'item' ? 'Criar item' : 'Criar monstro'}</button>
     {inicial && <EditorDefinicao inicial={inicial} titulo={kind === 'item' ? 'Novo item' : 'Novo monstro'} onFechar={() => setInicial(undefined)}
+      aoDistribuir={kind === 'item' && api?.distribuirDoCatalogo ? d => { setInicial(undefined); setDistribuindo(d); } : undefined}
       onSalvo={(id, registro) => { setInicial(undefined); onOpenContent(registro ? registroSpec(registro) : especificacao(kind, id)); }}/>}
+    {distribuindo && <DistribuirItens itensIniciais={[{ itemId: distribuindo.id, nome: distribuindo.nome, quantity: 1 }]} onFechar={() => setDistribuindo(undefined)}/>}
   </>;
 }
