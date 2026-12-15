@@ -229,15 +229,15 @@ export function IniciativaPanel() {
         remover={ids => removerCombatente(x => ids.reduce((acc, id) => remover(acc, id), x))} iniciar={() => aplicar(x => iniciarCombate(x, inaptos))} descartar={() => setFinalizando(true)} adicionar={busca()}/> : <>
       <div className="ini-turnos-topo"><FaixaTurnos ordem={ordem} turno={combate.turno} retratos={retratos}/>
       <div className="ini-barra ini-controles-turno">
-        <strong role="status" className="ini-rodada">{combate.preparando ? "Preparação" : `Rodada ${combate.rodada}`}</strong>
+        <strong role="status" className="ini-rodada">{`Rodada ${combate.rodada}`}</strong>
         <div className="ini-acoes-turno ini-acoes-compactas">
-          {combate.preparando ? <button className="btn-secondary ini-proximo-turno" onClick={() => aplicar(e => iniciarCombate(e, inaptos))} disabled={!ordem.length || ninguemApto || ordem.some(c => !Number.isFinite(c.iniciativa))}>Iniciar combate</button> : <>
+          {/* a preparação (antes da 1ª rodada) é sempre a PreparacaoDaIniciativa: aqui o combate já começou */}
           <button className="btn-secondary ini-turno-icone" aria-label="Turno anterior" title="Turno anterior" onClick={() => aplicar(e => turnoAnterior(e, inaptos))} disabled={!ordem.length || ninguemApto}><ChevronLeft size={18} aria-hidden="true"/></button>
-          <button className="btn-secondary ini-proximo-turno" aria-label="Próximo turno" title="Próximo turno" onClick={() => { setMenuTurno(false); aplicar(e => proximoTurno(e, inaptos)); }} disabled={!ordem.length || ninguemApto}>Próximo turno <ChevronRight size={18} aria-hidden="true"/></button></>}
+          <button className="btn-secondary ini-proximo-turno" aria-label="Próximo turno" title="Próximo turno" onClick={() => { setMenuTurno(false); aplicar(e => proximoTurno(e, inaptos)); }} disabled={!ordem.length || ninguemApto}>Próximo turno <ChevronRight size={18} aria-hidden="true"/></button>
           <div className="ini-menu-turno" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setMenuTurno(false); }}>
             <button ref={gatilhoTurnoRef} className="btn-secondary ini-turno-icone" aria-label="Mais ações do combate" title="Mais ações do combate" aria-expanded={menuTurno} onClick={() => setMenuTurno(v => !v)}><Ellipsis size={18} aria-hidden="true"/></button>
             {menuTurno && <div ref={menuTurnoRef} className="barra-menu ini-menu-turno-opcoes">
-              <button className="btn-secondary" disabled={!ordem.length || combate.preparando} onClick={() => { setMenuTurno(false); aplicar(reiniciarRodadas); }}><RotateCcw size={15} aria-hidden="true"/> Reiniciar rodadas</button>
+              <button className="btn-secondary" disabled={!ordem.length} onClick={() => { setMenuTurno(false); aplicar(reiniciarRodadas); }}><RotateCcw size={15} aria-hidden="true"/> Reiniciar rodadas</button>
               <button className="btn-secondary ini-finalizar-turno" onClick={() => { setMenuTurno(false); setFinalizando(true); }}><Trash2 size={15} aria-hidden="true"/> Finalizar combate</button>
             </div>}
           </div>
