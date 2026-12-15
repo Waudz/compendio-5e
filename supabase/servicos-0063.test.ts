@@ -86,7 +86,7 @@ describe('serviços e estoque ilimitado 0063',()=>{
   expect((await carteira(a)).currency.sp).toBe(10);expect((await estado(d)).coins).toEqual({});expect((await estado(d)).version).toBe(v);
   expect((await cobrar(d,v,[{character:a,quantity:1}],op)).error).toBeUndefined();
  });
- it('venda ilimitada preserva o estoque e entrega a quantidade; sem cobrança (0066) também pela transferência; nunca sai como tesouro (0069)',async()=>{
+ it('venda ilimitada preserva o estoque e entrega a quantidade; sem cobrança (0066) também pela transferência; nunca sai como tesouro (0070)',async()=>{
   const d=await comercio([item('pao')],['pao']),a=await personagem('Comprador',{cp:50});
   const op=randomUUID();expect((await rpc(U.mestre,'codex_trade',C,d,a,'pao',5,JSON.stringify({v:2,u:'cp'}),op)).error).toBeUndefined();
   expect((await estado(d)).items).toMatchObject([{quantity:1}]);expect((await carteira(a)).currency.cp).toBe(40);expect((await carteira(a)).inventory).toMatchObject([{itemId:'pao',quantity:5}]);

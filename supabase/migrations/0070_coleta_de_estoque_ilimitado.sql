@@ -1,6 +1,6 @@
--- PROPOSTA, NÃO APLICADA. 0069: a 0064 redefiniu `codex_storage_loot_collect` sem a trava da 0063 para estoque ilimitado.
+-- PROPOSTA, NÃO APLICADA. 0070: a 0064 redefiniu `codex_storage_loot_collect` sem a trava da 0063 para estoque ilimitado.
 -- Sem a trava, coletar como tesouro uma mercadoria ilimitada tirava a pilha inteira do comércio (e ela deixava de ser ilimitada).
--- Restaura a recusa `ilimitado_exige_venda` nessa função. Não altera dados nem permissões. Requer 0064. Rollback: rollback/0069_coleta_de_estoque_ilimitado_down.sql.
+-- Restaura a recusa `ilimitado_exige_venda` nessa função. Não altera dados nem permissões. Requer 0064. Rollback: rollback/0070_coleta_de_estoque_ilimitado_down.sql.
 
 -- Coleta mantém as denominações originais; os mesmos guards impedem moeda desabilitada.
 create or replace function public.codex_storage_loot_collect(p_campaign uuid,p_storage uuid,p_item text,p_coin text,p_quantity int,p_operation uuid,p_encounter text,p_encounter_version bigint,p_name text) returns jsonb
@@ -21,7 +21,7 @@ begin
  if posicao is null then raise exception 'encontro_indisponivel' using errcode='P0002'; end if;
  itens:=r.items; moedas:=r.coins;
  if p_item is not null then
-  -- 0069: estoque ilimitado só sai por venda ou entrega comercial (codex_trade), nunca como tesouro; a coleta apagava a mercadoria do estoque
+  -- 0070: estoque ilimitado só sai por venda ou entrega comercial (codex_trade), nunca como tesouro; a coleta apagava a mercadoria do estoque
   if p_item=any(r.unlimited) then raise exception 'ilimitado_exige_venda'; end if;
   select e into item from jsonb_array_elements(r.items) e where e->>'id'=p_item;
   tem:=coalesce((item->>'quantity')::int,0);
