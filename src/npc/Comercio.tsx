@@ -46,7 +46,7 @@ import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
 import "./comercio.css";
 
 export type Preco = { v: number; u: ChaveMoeda };
-export type Deposito = { offer_commerce?:string|null; services?: Servico[]; unlimited?: string[]; /** 0062: imagem própria do armazenamento (data URL), independente do NPC e do local vinculados. */ image?: string | null; id: string; noteId: string | null; name: string; kind: "deposito" | "estoque" | "inventario_local"; locationId: string | null; items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; prices: Record<string, Preco>; version: number };
+export type Deposito = { offer_commerce?:string|null; services?: Servico[]; unlimited?: string[]; /** 0062: imagem própria do armazenamento (data URL), independente do NPC e do local vinculados. */ image?: string | null; id: string; noteId: string | null; name: string; kind: "deposito" | "estoque" | "inventario_local" | "grupo"; locationId: string | null; items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; prices: Record<string, Preco>; version: number };
 export type Negocio = { de: string; para: string; item: string; quantidade: number; preco: Preco | null };
 /** Venda, compra ou transferência de várias linhas entre dois guardadores (0041). Sem `pagar`, só os itens mudam de mãos. */
 export type LoteDeNegocio = { de: string; para: string; pagar: boolean; linhas: { item: string; quantidade: number; preco: Preco | null }[] };
@@ -54,7 +54,7 @@ export type LoteDeNegocio = { de: string; para: string; pagar: boolean; linhas: 
 export type EntradaDeLoot = { linhaId: string; destino: string; quantidade: number; mask: import("./../compendio/conhecimento").Mascara | null; operacao: string; origemPersistente?: { id: string; item?: string; moeda?: string; nome: string } };
 export type EntradaDeColeta = { item?: string; moeda?: string; quantidade: number; operacao: string; nome: string };
 /** Comércio = estoque à venda; recipiente = guarda itens e moedas sem finalidade comercial. Os nomes internos (`estoque`, `deposito`) não mudam. */
-export type Finalidade = Exclude<Deposito["kind"], "inventario_local">;
+export type Finalidade = Exclude<Deposito["kind"], "inventario_local" | "grupo">;
 
 const SIGLA: Record<ChaveMoeda, string> = { cp: "PC", sp: "PP", ep: "PE", gp: "PO", pp: "PL" };
 export const textoDoPreco = (p?: Preco | null) => (p ? `${p.v} ${SIGLA[p.u]}` : "A negociar");
@@ -65,6 +65,7 @@ const TEXTO = {
   estoque: { singular: "comércio", plural: "Comércios", novo: "Novo comércio", criar: "Criar comércio", vazio: "mercadoria", vazios: "mercadorias" },
   deposito: { singular: "recipiente", plural: "Recipientes", novo: "Novo recipiente", criar: "Criar recipiente", vazio: "item", vazios: "itens" },
   inventario_local: { singular: "inventário do local", vazio: "item", vazios: "itens" },
+  grupo: { singular: "inventário do grupo", vazio: "item", vazios: "itens" },
 } as const;
 const contar = (d: Deposito) => `${d.items.length} ${d.items.length === 1 ? TEXTO[d.kind].vazio : TEXTO[d.kind].vazios}`;
 
@@ -242,7 +243,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     {!preparado && !emJanela && <header className="arm-cabecalho">
       <div>{!emJanela && <><h3>{d.name}</h3><p className="muted arm-vinculos">{vinculos}</p></>}</div>
       <MenuDeAcoes rotulo={`Mais ações de ${d.name}`} acoes={[
-        ...(d.kind !== "inventario_local" ? [{ rotulo: "Editar", icone: Pencil, acao: () => setEditando(true) }] : []),
+        ...(d.kind !== "inventario_local" && d.kind !== "grupo" ? [{ rotulo: "Editar", icone: Pencil, acao: () => setEditando(true) }] : []),
         ...(d.items.length === 0 ? [{ rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => pedirConfirmacao({ titulo: `Excluir ${TEXTO[d.kind].singular}`, texto: `Excluir ${TEXTO[d.kind].singular} ${d.name}?`, acao: "Excluir", perigo: true, fazer: () => executar(() => api!.excluirDeposito!(cid!, d.id)).then(ok => { if (ok) onFechar?.(); }) }) }] : []),
       ]}/>
     </header>}
@@ -305,7 +306,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
         for (const l of linhas) { if (l.preco) prices[l.id] = l.preco; else if (!semPrecoDoLote(comercio)) delete prices[l.id]; }
         if (await gravar(d.items.map(x => (por.has(x.id) ? { ...x, quantity: por.get(x.id)!.quantidade } : x)), prices)) { setLoteAberto(false); sel.limpar(); }
       }}/>}
-    {editando && !preparado && armz && d.kind !== "inventario_local" && <JanelaDoArmazenamento armz={armz} d={d} finalidade={d.kind} onFechar={() => setEditando(false)}/>}
+    {editando && !preparado && armz && d.kind !== "inventario_local" && d.kind !== "grupo" && <JanelaDoArmazenamento armz={armz} d={d} finalidade={d.kind} onFechar={() => setEditando(false)}/>}
     {movendo && armz && <Movimentar armz={armz} d={d} {...movendo} onFechar={() => setMovendo(undefined)} onConcluir={() => { setMovendo(undefined); sel.limpar(); armz.ler(); }}/>}
   </div>;
 }
@@ -356,7 +357,7 @@ export function JanelaDoArmazenamento({ armz, d, finalidade, onFechar, onCriado 
 export function JanelaDeVinculo({ armz, finalidade, onFechar }: { armz: Armazenamentos; /** Sem finalidade: comércios e recipientes. */ finalidade?: Finalidade; onFechar: () => void }) {
   const { api, cid, executar, erro } = armz, itens = useConhecimento().items, [todos, setTodos] = useState<Deposito[]>();
   useEffect(() => { let vivo = true; void api!.todosOsDepositos!(cid!).then(l => { if (vivo) setTodos(l); }, () => { if (vivo) setTodos([]); }); return () => { vivo = false; }; }, [api, cid]);
-  const candidatos = (todos ?? []).filter(d => (finalidade ? d.kind === finalidade : d.kind !== "inventario_local") && !d.offer_commerce && (armz.noteId ? d.noteId !== armz.noteId : d.locationId !== armz.locationId));
+  const candidatos = (todos ?? []).filter(d => (finalidade ? d.kind === finalidade : d.kind !== "inventario_local" && d.kind !== "grupo") && !d.offer_commerce && (armz.noteId ? d.noteId !== armz.noteId : d.locationId !== armz.locationId));
   const titulo = (id: string | null) => itens.find(x => x.id === id)?.title;
   const rotulo = (d: Deposito) => [d.name, !finalidade && (d.kind === "estoque" ? "Comércio" : "Recipiente"), titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`, titulo(d.locationId) && `Local: ${titulo(d.locationId)}`].filter(Boolean).join(" · ");
   const vincular = async (d: Deposito) => { if (await executar(() => api!.vincularDeposito!(cid!, d.id, armz.noteId ?? d.noteId, armz.locationId ?? d.locationId))) onFechar(); };
@@ -481,12 +482,13 @@ function Movimentar({ armz, d, onFechar, onConcluir, ...pedido }: { armz: Armaze
 }
 
 /** Primeira etapa de comprar ou receber: escolher o personagem e marcar, no inventário dele, o que entra. */
-function EscolherDoPersonagem({ armz, personagens, titulo, onContinuar, onFechar }: { armz: Armazenamentos; personagens: { id: string; nome: string }[]; titulo: string; onContinuar: (id: string, itens: ItemDeNpc[]) => void; onFechar: () => void }) {
-  const { api, cid } = armz, nomeDe = useNomeDoItem(), [quem, setQuem] = useState(""), [lista, setLista] = useState<ItemDeNpc[]>(), [erro, setErro] = useState("");
+export function EscolherDoPersonagem({ armz, personagens, titulo, onContinuar, onFechar, lerItens }: { armz?: Armazenamentos; personagens: { id: string; nome: string }[]; titulo: string; onContinuar: (id: string, itens: ItemDeNpc[]) => void; onFechar: () => void;
+  /** Quem não é mestre lê o inventário por outro caminho (ex.: inventário do grupo, com as próprias fichas). */ lerItens?: (id: string) => Promise<ItemDeNpc[]> }) {
+  const { api, cid } = armz ?? {}, nomeDe = useNomeDoItem(), [quem, setQuem] = useState(personagens.length === 1 ? personagens[0].id : ""), [lista, setLista] = useState<ItemDeNpc[]>(), [erro, setErro] = useState("");
   useEffect(() => {
     if (!quem) { setLista(undefined); return; }
     let vivo = true; setLista(undefined); setErro("");
-    void api!.guardador!(cid!, quem).then(r => { if (vivo) setLista(r.items); }, e => { if (vivo) { setLista([]); setErro(mensagem(e)); } });
+    void (lerItens ? lerItens(quem) : api!.guardador!(cid!, quem).then(r => r.items)).then(r => { if (vivo) setLista(r); }, e => { if (vivo) { setLista([]); setErro(mensagem(e)); } });
     return () => { vivo = false; };
   }, [api, cid, quem]);
   const sel = useSelecaoDe((lista ?? []).map(i => i.id));
