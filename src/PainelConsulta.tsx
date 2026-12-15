@@ -43,9 +43,11 @@ export const useDentroDoPainel = () => useContext(DentroDoPainelContext);
 export function usePainelConsulta() {
   const [historico, setHistorico] = useState<HistoricoDoPainel>(PAINEL_VAZIO);
   const abrir = useCallback((s: TabSpec) => setHistorico(h => abrirNoHistorico(h, s)), []);
+  /** Abertura vinda de fora do painel (explorador, Acesso rápido, menu): o histórico começa do zero. */
+  const iniciar = useCallback((s: TabSpec) => setHistorico(h => ({ pilha: [s], pos: 0, aberturas: (h.aberturas ?? 0) + 1 })), []);
   const fechar = useCallback(() => setHistorico(PAINEL_VAZIO), []);
   const ir = useCallback((pos: number) => setHistorico(h => pos >= 0 && pos < h.pilha.length ? { ...h, pos } : h), []);
-  return { historico, atual: historico.pilha[historico.pos] as TabSpec | undefined, abrir, fechar, ir };
+  return { historico, atual: historico.pilha[historico.pos] as TabSpec | undefined, abrir, iniciar, fechar, ir };
 }
 
 export function PainelConsulta({ atual, historico, titulo, onIr, onFechar, onExpandir, children }: {

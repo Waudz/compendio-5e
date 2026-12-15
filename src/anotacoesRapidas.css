@@ -9,3 +9,6 @@
 .anotacoes-rapidas-corpo .content{height:auto;min-height:100%;overflow:visible}
 @media (max-width:700px){.anotacoes-rapidas-botao,.anotacoes-rapidas{display:none!important}}
 .anotacoes-rapidas-botao.aberta{left:min(520px,92vw)}
+
+/* a aba fixa da borda esquerda ocupa uma faixa própria: não cobre o começo das listas e dos itens */
+@media (min-width:701px){.app-corpo:has(.anotacoes-rapidas-botao) .workspace{margin-left:32px}}

@@ -1,6 +1,6 @@
 // Preparação do combate: a ÚNICA tela antes da primeira rodada, tanto para um encontro quanto para um combate montado à mão.
 // Linhas compactas (imagem, nome, modificador e iniciativa), sem PV, dano, condições ou exaustão. Nada é rolado sem um clique.
-import { Dices, Swords } from "lucide-react";
+import { Dices, Swords, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAventureiros } from "./AventureirosContext";
 import { definirIniciativa, rolarD20, textoRolagem, type EstadoCombate } from "./combate";
@@ -117,7 +117,7 @@ export function PreparacaoDaIniciativa({ combate, campaignId, retratos, bonus, a
   return <section className="ini-preparacao" aria-label="Preparação do combate">
     <div className="ini-prep-topo">{adicionar}
       {participantes.length > 0 && <span className="muted" role="status">{faltam ? `Falta${faltam > 1 ? "m" : ""} ${faltam} iniciativa${faltam > 1 ? "s" : ""}.` : "Todas as iniciativas informadas."}</span>}
-      {podeFinalizar && <button type="button" className="btn-link" onClick={descartar}>Finalizar combate</button>}
+      {podeFinalizar && <button type="button" className="btn-secondary" onClick={descartar}><Trash2 size={15} aria-hidden="true"/> Finalizar combate</button>}
       <button type="button" className="btn-primary" disabled={!participantes.length || faltam > 0} onClick={comecar}><Swords size={15} aria-hidden="true"/> Iniciar combate</button>
     </div>
     {!combate.combatentes.length && <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum combate ativo</strong></div>}

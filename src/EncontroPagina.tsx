@@ -74,7 +74,7 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
         <span className="enc-cabecalho-acoes">
           {estado === "preparado" && <button type="button" className="btn-primary" onClick={() => setIniciando("escolha")}>Iniciar encontro</button>}
           {estado === "em_andamento" && <button type="button" className="btn-primary" onClick={concluir}>Concluir encontro</button>}
-          {estado === "concluido" && <button type="button" className="btn-primary" onClick={restaurar}>Restaurar encontro</button>}
+          {estado === "concluido" && <button type="button" className="btn-secondary" onClick={restaurar}>Restaurar encontro</button>}
           {entrega && !selecionando && <button type="button" className="btn-secondary" onClick={() => setSelecionando(true)}>Distribuir tesouro</button>}
           <MenuDeAcoes titulo={enc.nome} rotulo={`Ações de ${enc.nome}`} acoes={acoes}/>
         </span>

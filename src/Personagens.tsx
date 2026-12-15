@@ -243,7 +243,9 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   // lateral: aventureiros, NPCs fixados, grupos e NPCs sem grupo (só os grupos que o usuário enxerga)
   const latMeus = todasLinhas.filter(l => !l.npc && !!l.meu), latOutros = todasLinhas.filter(l => !l.npc && !l.meu);
   const latFixos = fx.ordenar(todasLinhas.filter(l => l.npc));
-  const latSemGrupo = todasLinhas.filter(l => l.npc && !idsEmGrupo.has(l.id));
+  // quem está em "NPCs fixados" não se repete em "Sem grupo" (a página já separa assim)
+  const idsFixados = new Set(latFixos.map(l => l.id));
+  const latSemGrupo = todasLinhas.filter(l => l.npc && !idsEmGrupo.has(l.id) && !idsFixados.has(l.id));
   const itensDe = (rows: LinhaDePersonagem[]) => rows.filter(l => !!l.spec && l.spec.kind !== "criador").map(l => ({ id: l.id, nome: l.title, spec: l.spec! }));
   const meus = linhas.filter(l => !l.npc && !!l.meu), outros = linhas.filter(l => !l.npc && !l.meu), tituloOutros = meus.length ? "Outros aventureiros" : "Aventureiros";
   const vazio = !!dados && universo.length === 0;

@@ -2,6 +2,7 @@ import { useContext, useState, type MouseEvent } from "react";
 import { FichaDaInstancia, type Instancia } from "./FichaDaInstancia";
 import { JanelaConsultaRapida, type DadosEmJogo } from "./ConsultaRapidaCriatura";
 import { AbrirCartaContext, ehConsulta } from "./compendio/ConsultaCarta";
+import { ehCelular } from "./ui/celular";
 import { useCampaigns } from "./CampaignsContext";
 import { useAbrirEmAba } from "./abrirEmAba";
 import type { RefCombate } from "./combate";
@@ -20,7 +21,8 @@ export function CriaturaIdentidade({ consultaRapida, semLink = false, aoConsulta
   const spec = referencia ? { kind: referencia.tipo === "personagem" ? "ficha" as const : referencia.tipo === "npc" ? "npc" as const : "monstro" as const, ref: referencia.id, title: nome } : null;
   const clicavel = !semLink && !!(aoConsultar || fichaDaInstancia || (spec && nav.disponivel));
   // nome e imagem abrem exatamente a mesma consulta
-  const abrirConsulta = (e: MouseEvent<HTMLElement>) => { if(aoConsultar) { aoConsultar(); return; } if(fichaDaInstancia && consultaRapida && !e.ctrlKey && !e.metaKey && !e.shiftKey) { const alvo = e.currentTarget; setAncora(a => (a ? null : alvo)); return; } if(fichaDaInstancia) { setAberta(true); return; } if(spec && !nav.aoClicar(e,spec)) { if (carta && ehConsulta(spec)) carta(spec); else (preservarAba ? (spec.kind === "monstro" ? nav.aoLado : nav.abrir) : nav.navegar)(spec); } };
+  const abrirConsulta = (e: MouseEvent<HTMLElement>) => { if(aoConsultar) { aoConsultar(); return; } if(fichaDaInstancia && consultaRapida && spec && nav.disponivel && !ehCelular() && !e.ctrlKey && !e.metaKey && !e.shiftKey) { nav.aoLado(spec); return; }   // com o painel lateral, a ficha completa abre ao lado (o pop-up fica para o celular)
+    if(fichaDaInstancia && consultaRapida && !e.ctrlKey && !e.metaKey && !e.shiftKey) { const alvo = e.currentTarget; setAncora(a => (a ? null : alvo)); return; } if(fichaDaInstancia) { setAberta(true); return; } if(spec && !nav.aoClicar(e,spec)) { if (carta && ehConsulta(spec)) carta(spec); else (preservarAba ? (spec.kind === "monstro" ? nav.aoLado : nav.abrir) : nav.navegar)(spec); } };
   const imagemRetrato = tipo === "monstro"
     ? <RetratoDeCriatura id={referencia?.id} src={retrato}/>
     : <RetratoQuadrado src={retrato} tipo={tipo} tamanho={44}/>;
