@@ -10,6 +10,7 @@ import { imagemDoItem } from '../ficha/imagensCatalogo';
 import type { Enquadramento } from '../imagem/enquadramento';
 import { avisarConhecimento, useCodexApi, type ImagemDaGaleria } from './conhecimento';
 import { useImagensPadrao } from './dadosDaCampanha';
+import { bytesDaDataUrl, ehDataUrl } from '../imagem/imagensNoStorage';
 import { imagemDoTipo, imagemPadrao, SEM_IMAGEM } from './imagensDescoberta';
 import { ehDocumento, TIPOS_DESCOBERTA, TIPOS_DOCUMENTO } from './tiposDescoberta';
 
@@ -110,7 +111,7 @@ export function JanelaDeImagensPadrao({ onFechar, tipoInicial, onUsar }: { onFec
           {daGaleria.map(g => <li key={g.id}>
             <img src={g.image} alt={g.name}/>
             <input defaultValue={g.name} maxLength={80} aria-label={`Nome da imagem ${g.name}`} onBlur={e => { const n = e.target.value.trim(); if (n && n !== g.name && cid) executar(() => api!.renomearNaGaleria!(cid, g.id, n)); }}/>
-            {onUsar && <button type="button" className="btn-primary" disabled={ocupado} aria-label={`Usar ${g.name} neste documento`} onClick={() => onUsar(arquivoDaGaleria(g))}>Usar neste documento</button>}
+            {onUsar && <button type="button" className="btn-primary" disabled={ocupado} aria-label={`Usar ${g.name} neste documento`} onClick={() => void arquivoDaGaleria(g).then(onUsar, () => setErro('Não foi possível abrir a imagem.'))}>Usar neste documento</button>}
             {g.isDefault ? <small>Padrão do tipo</small> : <button type="button" className="btn-secondary" disabled={ocupado} aria-label={`Usar ${g.name} como padrão de ${aberto}`} onClick={() => cid && executar(() => api!.padraoDaGaleria!(cid, aberto, g.id))}>Usar como padrão</button>}
             <button type="button" className="btn-link" disabled={ocupado} aria-label={`Excluir imagem ${g.name}`} onClick={() => { if (!cid) return; void confirmarApp(`Excluir a imagem "${g.name}" da galeria?${g.isDefault ? ' Ela é o padrão: o tipo volta à imagem original.' : ''}`, { titulo: 'Excluir imagem', acao: 'Excluir', perigo: true }).then(ok => { if (ok) executar(() => api!.removerDaGaleria!(cid, g.id)); }); }}>Excluir</button>
           </li>)}
@@ -135,12 +136,14 @@ export function JanelaDeImagensPadrao({ onFechar, tipoInicial, onUsar }: { onFec
   </Modal>;
 }
 
-/** Imagem da galeria como arquivo, para virar a imagem própria do documento. */
-function arquivoDaGaleria(g: ImagemDaGaleria): File {
-  const [cabecalho, dados] = g.image.split(',') as [string, string];
-  const tipo = /data:([^;]+)/.exec(cabecalho)?.[1] ?? 'image/webp';
-  const bytes = Uint8Array.from(atob(dados), c => c.charCodeAt(0));
-  return new File([bytes], `${g.name}.${tipo.split('/')[1]}`, { type: tipo });
+/** Imagem da galeria como arquivo, para virar a imagem própria do documento: em texto (antiga) ou já no Storage (0068). */
+const TIPO_DA_EXTENSAO: Record<string, string> = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg' };
+const tipoDaGaleria = (g: ImagemDaGaleria) => ehDataUrl(g.image) ? bytesDaDataUrl(g.image).tipo : TIPO_DA_EXTENSAO[/\.(\w+)$/.exec(g.image)?.[1] ?? ''] ?? 'image/webp';
+const nomeDoArquivoDaGaleria = (g: ImagemDaGaleria) => `${g.name}.${tipoDaGaleria(g).split('/')[1]}`;
+async function arquivoDaGaleria(g: ImagemDaGaleria): Promise<File> {
+  const tipo = tipoDaGaleria(g);
+  const corpo = ehDataUrl(g.image) ? bytesDaDataUrl(g.image).bytes as unknown as BlobPart : await (await fetch(g.image)).blob();
+  return new File([corpo], nomeDoArquivoDaGaleria(g), { type: tipo });
 }
 
 /** Escolha visual da capa, numa janela própria. Vazio acompanha o padrão do tipo; `item` usa a imagem do item de origem; 'nenhuma'
@@ -165,7 +168,7 @@ export function SeletorDeCapa({ tipo, escolhida, doItem, onEscolher, onImagem, f
       <div className="cd-capas">
         {fotoPropria && <p className="muted">Este documento usa uma foto própria. Escolha outra abaixo ou volte a um padrão.</p>}
         {onImagem && grupos.map(([titulo, fotos]) => fotos.length > 0 && <section key={titulo}><h3>{titulo}</h3>
-          <ul aria-label={titulo}>{fotos.map(g => <li key={g.id}><button type="button" aria-pressed={!!arquivo && arquivoDaGaleria(g).name === arquivo} onClick={() => { onImagem(arquivoDaGaleria(g)); setAberto(false); }}>
+          <ul aria-label={titulo}>{fotos.map(g => <li key={g.id}><button type="button" aria-pressed={!!arquivo && nomeDoArquivoDaGaleria(g) === arquivo} onClick={() => { void arquivoDaGaleria(g).then(f => { onImagem(f); setAberto(false); }, () => {}); }}>
             <img src={g.image} alt=""/><span>{g.name}</span></button></li>)}</ul></section>)}
         <h3>Padrão de cada tipo</h3>
         <div role="radiogroup" aria-label="Capa da Descoberta">

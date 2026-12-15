@@ -77,6 +77,15 @@ const SEM_OBJETOS: ObjetoDeDescoberta[] = [], SEM_IMAGENS: Record<string, string
 export function useObjetos() { const api = useCodexApi(); return useDoBanco('objetos', api?.objetos, SEM_OBJETOS); }
 export function useImagensPadrao() {
   const api = useCodexApi(), estado = useDoBanco('imagens', api?.imagensPadrao, SEM_IMAGENS);
+  const { active } = useCampaigns(), previa = useModoJogador().ativa;
+  const cid = active?.campaign.id, mestre = active?.role === 'mestre' && !previa, reler = estado.reler;
+  // O aplicativo do mestre leva aos poucos as imagens antigas (texto no banco) para o Storage; uma vez por sessão e campanha.
+  useEffect(() => {
+    if (!mestre || !cid || !api?.moverImagensAntigas) return;
+    let vivo = true;
+    void api.moverImagensAntigas(cid).then(n => { if (vivo && n) reler(); }, () => {});
+    return () => { vivo = false; };
+  }, [mestre, cid, api]);   // eslint-disable-line react-hooks/exhaustive-deps
   definirPadroesDaCampanha(estado.dados);
   return estado;
 }
