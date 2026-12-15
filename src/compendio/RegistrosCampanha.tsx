@@ -59,25 +59,21 @@ import {
   type CodexLink,
 } from "./conhecimento";
 
+/** Imagens dos registros já baixadas nesta sessão: o nome do arquivo é o hash do conteúdo, então o endereço nunca fica velho.
+ *  Sem isto, cada tela que mostra a mesma foto (Início, Locais, lista, página) baixava o arquivo inteiro de novo. */
+const enderecosDeImagens = new Map<string, Promise<string>>();
+function enderecoDaImagem(api: { image(path: string): Promise<Blob> }, path: string): Promise<string> {
+  let p = enderecosDeImagens.get(path);
+  if (!p) { p = api.image(path).then(b => URL.createObjectURL(b)); p.catch(() => { if (enderecosDeImagens.get(path) === p) enderecosDeImagens.delete(path); }); enderecosDeImagens.set(path, p); }
+  return p;
+}
 export function ImagemConhecida({ path, framing, tamanho=160, ampliar }: { path: string; framing?:Enquadramento; tamanho?:number; ampliar?: string }) {
   const api = useCodexApi();
   const [image, setImage] = useState<{ path: string; url: string }>();
   useEffect(() => {
-    let alive = true,
-      url: string | undefined;
-    if (api)
-      void api.image(path).then(
-        (blob) => {
-          url = URL.createObjectURL(blob);
-          if (alive) setImage({ path, url });
-          else URL.revokeObjectURL(url);
-        },
-        () => {},
-      );
-    return () => {
-      alive = false;
-      if (url) URL.revokeObjectURL(url);
-    };
+    let alive = true;
+    if (api) void enderecoDaImagem(api, path).then(url => { if (alive) setImage({ path, url }); }, () => {});
+    return () => { alive = false; };
   }, [api, path]);
   return (
     <RetratoQuadrado
