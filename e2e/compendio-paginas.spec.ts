@@ -31,7 +31,7 @@ test('largura do painel: duas áreas largas, abas em dois grupos e no celular',a
  if((page.viewportSize()?.width??0)>700){await page.locator('.flexlayout__tab_button_content').filter({hasText:/^Compêndio$/}).first().click({button:'right'});await page.getByRole('menuitem',{name:'Abrir em nova coluna à direita',exact:true}).click();await expect(page.locator('.flexlayout__tabset')).toHaveCount(2);await expect(root).toHaveAttribute('data-wide','false');await expect(page.getByRole('group',{name:'Áreas do Compêndio'})).toBeVisible();
   // com dois grupos, a consulta abre no painel lateral (um só, à direita de tudo); os dois grupos continuam utilizáveis
   const grupo=page.locator('.flexlayout__tab').filter({has:page.getByRole('searchbox',{name:'Pesquisar em todo o Compêndio'})}).last();
-  await grupo.getByRole('searchbox',{name:'Pesquisar em todo o Compêndio'}).fill('rapieira');await grupo.locator('.cd-result').filter({hasText:'Rapieira'}).first().click();
+  await grupo.getByRole('searchbox',{name:'Pesquisar em todo o Compêndio'}).fill('rapieira');await grupo.locator('.cd-result').filter({hasText:'Rapieira'}).first().click({button:'right'});await page.getByRole('menuitem',{name:'Abrir no painel lateral',exact:true}).click();
   const painel=page.getByRole('complementary',{name:'Painel de consulta'});await expect(painel.getByRole('heading',{name:'Rapieira',exact:true})).toBeVisible();
   await expect(painel).toHaveCount(1);
   const p=(await painel.boundingBox())!,t=(await page.locator('.workspace-principal').boundingBox())!;

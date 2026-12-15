@@ -100,7 +100,7 @@ describe("seletor de campanha", () => {
   it("lista as campanhas, marca a ativa e dá acesso à gestão", async () => {
     await montar([mA, mB], "ca");
     abrirSeletor();
-    expect(itens()).toEqual(["Mesa dos Dragões (ativa)", "Mesa da Lua", "Gerenciar campanhas…", "Ver como jogador"]);
+    expect(itens()).toEqual(["Mesa dos Dragões (ativa)", "Mesa da Lua", "Configurações da campanha…", "Gerenciar campanhas…", "Ver como jogador"]);
     expect((within(screen.getByRole("menu")).getByRole("menuitem", { name: "Mesa dos Dragões (ativa)" }) as HTMLButtonElement).disabled).toBe(true);
     escolher("Gerenciar campanhas…"); expect(tabs()).toContain("Campanhas");
   });

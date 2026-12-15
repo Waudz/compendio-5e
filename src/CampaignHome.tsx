@@ -10,7 +10,6 @@ import { useModoJogador } from "./modoJogador";
 import { FaixaCapa, useCapaCampanha } from "./CapaCampanha";
 import { RetratoQuadrado } from "./RetratoCombate";
 import { useAbrirEmAba } from "./abrirEmAba";
-import { useAbrirConsulta } from "./compendio/ConsultaCarta";
 import { identidadeSpec } from "./compendio/navegacao";
 import { AventureirosContext } from "./AventureirosContext";
 import { fonteAventureirosDoInicio } from "./personagensCampanha";
@@ -69,7 +68,7 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, onOpe
 }
 
 export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false, memoria }: { memoria?: Memoria; campaignId: string; fonte?: FonteAventureiros; onOpenContent: (s: TabSpec) => void; mestre?: boolean }) {
-  const { aoClicarDireito } = useAbrirEmAba(), consultar = useAbrirConsulta(onOpenContent);
+  const { aoClicarDireito } = useAbrirEmAba(), consultar = onOpenContent;
   /** O próprio personagem abre a ficha; os demais (e o mestre) veem a carta de identidade pública. */
   const destino = (a: Aventureiro): TabSpec => (a.meu && !mestre ? { kind: "ficha", ref: a.id, title: `Ficha: ${a.nome}` } : identidadeSpec(a.id, a.nome));
   const st = useFonte(`${campaignId}|${useVersaoRegistros()}`, fonte ? () => fonte.listar(campaignId) : null, memoria);

@@ -112,12 +112,12 @@ describe("campanhas (interface)", () => {
     mount(api); await openMobile("Campanhas");
     const first = await within(document.querySelector(".mobile-screen") as HTMLElement).findByText("Festival da Lua");
     expect(within(first.closest("li")!).getByText("Ativa")).toBeTruthy();
-    await waitFor(() => expect(document.querySelector(".campaign-main")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Festival da Lua"));
+    await waitFor(() => expect(document.querySelector(".topbar-campanha")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Festival da Lua"));
     expect(localStorage.getItem(activeKey("me"))).toBe("c1");
     await openMobile("Campanhas"); // trocar de campanha troca o espaço de trabalho; a nova campanha começa com o layout padrão
     const second = await screen.findByText("Costa Rubra");
     fireEvent.click(within(second.closest("li")!).getByRole("button", { name: "Tornar ativa" }));
-    await waitFor(() => expect(document.querySelector(".campaign-main")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Costa Rubra"));
+    await waitFor(() => expect(document.querySelector(".topbar-campanha")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Costa Rubra"));
     await openMobile("Campanhas");
     await waitFor(() => expect(screen.getAllByText("Ativa")).toHaveLength(1));
     expect(localStorage.getItem(activeKey("me"))).toBe("c2");   // a escolha vale para a conta; o layout por campanha (desktop) é coberto em navegacaoCampanha.test.tsx e etapa1.test.tsx
@@ -127,10 +127,10 @@ describe("campanhas (interface)", () => {
   it("campanha salva é restaurada; se removida, outra válida é selecionada", async () => {
     localStorage.setItem(activeKey("me"), "c2");
     mount(fakeApi({ memberships: [{ role: "jogador", campaign: camp("c2", "Costa Rubra") }] }));
-    await waitFor(() => expect(document.querySelector(".campaign-main")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Costa Rubra"));
+    await waitFor(() => expect(document.querySelector(".topbar-campanha")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Costa Rubra"));
     cleanup(); localStorage.setItem(activeKey("me"), "removida");
     mount(fakeApi({ memberships: [{ role: "jogador", campaign: camp("c2", "Costa Rubra") }] }));
-    await waitFor(() => expect(document.querySelector(".campaign-main")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Costa Rubra"));
+    await waitFor(() => expect(document.querySelector(".topbar-campanha")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Costa Rubra"));
   });
 });
 
@@ -227,7 +227,7 @@ describe("convites por link", () => {
     expect(api.join).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole("heading", { name: "Mesa do Caio" })).toBeTruthy();   // entrou, ficou ativa e a aba dela abriu
     expect(window.location.search).toBe("");
-    expect(document.querySelector(".campaign-main")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Mesa do Caio");
+    expect(document.querySelector(".topbar-campanha")?.getAttribute("aria-label")?.replace(/^Campanha ativa: /, "").replace(/. Trocar.*$/, "")).toBe("Mesa do Caio");
   });
 
   it("sem sessão com link: a porta de entrada mantém o convite e aceita automaticamente após autenticar", async () => {

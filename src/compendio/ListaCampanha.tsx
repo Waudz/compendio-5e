@@ -24,7 +24,6 @@ import {BotaoDeSelecao} from '../ui/BarraDeFiltros';
 import {filtroDeConhecimento,passaNoConhecimento,type FiltroDeConhecimento} from './FiltroConhecimento';
 import {LocaisExplorador} from './LocaisExplorador';
 import {ExploradorDeRegistros,useRegistroAberto} from '../ui/ExploradorDeRegistros';
-import {useAbrirConsulta} from './ConsultaCarta';
 import {SECAO_DA_CATEGORIA,useFixados} from './fixados';
 import {SecaoDePagina} from '../ui/SecaoDePagina';
 import {useSecoesAbertas} from '../ui/secoesAbertas';
@@ -57,7 +56,7 @@ function ComExplorador(props:Props){
 }
 function Lista({categoria,category,onBack,onOpenContent,abrirLocal,abrirRegistro,complemento}:Props){
  const fx=useFixados(SECAO_DA_CATEGORIA[categories[category]]),paginaAberta=useSecoesAbertas('pagina:'+category);
- const previa=useModoJogador().ativa,{active}=useCampaigns(),{client,user}=useAuth(),data=useLinhasCampanha(),consultar=useAbrirConsulta(onOpenContent);
+ const previa=useModoJogador().ativa,{active}=useCampaigns(),{client,user}=useAuth(),data=useLinhasCampanha(),consultar=onOpenContent;
  const origin=useContext(OrigemAbaContext);
  const cache=useMemo(()=>{if(!client)return new Map<string,Preferences>();let c=sessions.get(client);if(!c){c=new Map();sessions.set(client,c);}return c;},[client]);const key=`${user?.id}:${active?.campaign.id}:${origin}:${category}`,pref=cache.get(key);
  const [limit,setLimit]=useState(pref?.limit??60);
