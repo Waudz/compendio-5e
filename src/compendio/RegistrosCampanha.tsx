@@ -526,6 +526,12 @@ export function EditorConhecimento({
       {entry&&category==='npc'&&bancoDeNpcs&&<label>Estado<select value={estadoVital} onChange={e=>setEstadoVital(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>}
       </div>
       </div>
+      {category === "npc" && gruposDeNpcs.disponivel && <section className="cd-relations" aria-label="Vínculo principal">
+          <h3>Vínculo principal</h3>
+          <select aria-label="Vínculo principal" value={vinculoPrincipal ?? vinculoAtual} onChange={(e) => setVinculoPrincipal(e.target.value)}>
+            <option value="">Sem vínculo</option>{gruposDeNpcs.grupos.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+          <small className="muted">Cidade, local ou organização a que o NPC pertence. Os jogadores só veem o vínculo se ele estiver visível (em Gerenciar vínculos).</small>
+        </section>}
       <div className="cd-rapido-resto" hidden={rapido}>
       {novaForma && ehFisico(tipo) && !entry && !inicial?.exemplar && <fieldset className="cd-entrega"><legend>Entrega (opcional)</legend>
         <label>Entregar a<select value={destino} onChange={(e) => setDestino(e.target.value)}><option value="">Entregar depois</option>{identidades.items.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
@@ -538,13 +544,7 @@ export function EditorConhecimento({
         <EditorLazy inicial={blocos} rotulo="Conteúdo" citaveis={citaveis} onChange={(b) => { setBlocos(b); setEditouBlocos(true); }}/>
         </div> : <>
       <CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={setText} citaveis={citaveis} /></>}
-      <div className="cd-editor-longos">{campos.filter((f) => f.long && !(documento && f.id === "context")).map(campo)}</div>
-      {category === "npc" && gruposDeNpcs.disponivel && <section className="cd-relations" aria-label="Vínculo principal">
-          <h3>Vínculo principal</h3>
-          <select aria-label="Vínculo principal" value={vinculoPrincipal ?? vinculoAtual} onChange={(e) => setVinculoPrincipal(e.target.value)}>
-            <option value="">Sem vínculo</option>{gruposDeNpcs.grupos.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
-          <small className="muted">Cidade, local ou organização a que o NPC pertence. Os jogadores só veem o vínculo se ele estiver visível (em Gerenciar vínculos).</small>
-        </section>}
+      <div className="cd-editor-longos">{campos.filter((f) => f.long && !(documento && f.id === "context") && !(category === "npc" && f.id === "summary")).map(campo)}</div>
       {(!novaForma || linksDoRascunho.some((l) => !(l.outgoing && ehPapel(l.kind)))) && <section className="cd-relations" aria-label="Vínculos">
           <h3>{category === "npc" ? "Relacionados" : "Vínculos"}</h3>
           
@@ -568,7 +568,10 @@ export function EditorConhecimento({
             }
             setAdicionados(xs=>[...xs,{source,target,relation,linha:{id:'draft:'+crypto.randomUUID(),targetId:chosen.id,title:chosen.title,category:(chosen.category==='catalog-item'?'item':chosen.category) as CodexLink['category'],kind:relation.kind,relation:source===idDaPagina?relation.label:relation.inverse,outgoing:source===idDaPagina,revealed:relation.revealed}}]);}} />}
       </section>}
-      <CampoRico label={documento ? "Anotações privadas do mestre" : "Notas do mestre"} value={secret} maxLength={4000} onChange={setSecret} citaveis={citaveis} />
+      {category === "npc" ? <details className="cd-so-mestre" open={!!secret.trim() || !!fields.summary?.trim()}><summary>Só mestre</summary>
+        {campos.filter((f) => f.id === "summary").map((f) => ({ ...f, label: "Resumo curto" })).map(campo)}
+        <CampoRico label="Notas do mestre" value={secret} maxLength={4000} onChange={setSecret} citaveis={citaveis} /></details>
+      : <CampoRico label={documento ? "Anotações privadas do mestre" : "Notas do mestre"} value={secret} maxLength={4000} onChange={setSecret} citaveis={citaveis} />}
       {!documento && <div className="cd-editor-saber"><strong>O que os jogadores veem</strong>
         <p className="muted">{entry ? `Hoje: ${rotuloDoNivel(nivelDe(entry), entry.category)}.` : "Um registro novo fica oculto dos jogadores até você liberar."} Escolha o nível e confira a prévia do jogador.</p>
         <button type="button" className="btn-secondary" disabled={busy || !title.trim()} onClick={() => { verDepois.current = true; void save().finally(() => { verDepois.current = false; }); }}><Eye size={14} aria-hidden="true"/> Escolher o que os jogadores veem (salva antes)</button></div>}
