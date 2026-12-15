@@ -5,6 +5,7 @@ import type { InventarioDeNpc, ItemDeNpc } from "../npc/InventarioNpc";
 import { nivelAntigo } from './niveis';
 import { lembrarCategorias } from './secaoDaConsulta';
 import type { ChaveMoeda } from "../moedas/moedas";
+export type PedidoDeDistribuicao = { itens: { personagem: string; definicao: string; quantidade: number; mask: Mascara | null }[]; moedas: { personagem: string; moedas: Partial<Record<ChaveMoeda, number>> }[] };
 export type LoteDeTransferencia = { de: string; para: string; linhas: { item: string; quantidade: number }[]; moedas?: Partial<Record<ChaveMoeda, number>> };
 import type { Deposito, EntradaDeColeta, EntradaDeLoot, LoteDeNegocio, Negocio, Preco } from "../npc/Comercio";
 import {
@@ -272,6 +273,9 @@ export interface CodexApi {
   /** Entrega e identificação de itens (0019), somente do mestre. */
   grantItem?(cid: string, characterId: string, definitionId: string, quantity: number, mask: Mascara | null, operation: string): Promise<void>;
   identifyItem?(cid: string, token: string): Promise<void>;
+  /** 0071: "Distribuir itens" pela página Itens: vários itens do catálogo e moedas para vários personagens numa só transação. Falso enquanto não aplicada. */
+  distribuicaoDoCatalogo?(): Promise<boolean>;
+  distribuirDoCatalogo?(cid: string, pedido: PedidoDeDistribuicao, operacao: string): Promise<void>;
   setCombatSheet?(cid: string, id: string, version: number, definitionId: string | null): Promise<void>;
   /** Fichas de NPC, estado vital e PV persistentes (0022). */
   bancoDeNpcs?(): Promise<boolean>;
@@ -422,6 +426,15 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     definitions: async (cid) => conferir(await client.rpc("codex_definitions_for", { p_campaign: cid })) as LinhaDefinicao[],
     grantItem: async (cid, character, definition, quantity, mask, operation) =>
       semErro(await client.rpc("codex_grant_item", { p_campaign: cid, p_character: character, p_definition_id: definition, p_quantity: quantity, p_mask: mask, p_operation: operation })),
+    distribuicaoDoCatalogo: async () => { const r = await client.rpc("codex_grant_batch_capability"); return !r.error && r.data === true; },
+    distribuirDoCatalogo: async (cid, p, operacao) => {
+      const r = await client.rpc("codex_grant_batch", { p_campaign: cid, p_items: p.itens.map(i => ({ character: i.personagem, definition: i.definicao, quantity: i.quantidade, mask: i.mask })), p_coins: p.moedas.map(m => ({ character: m.personagem, coins: m.moedas })), p_operation: operacao });
+      const m = (r.error as { message?: string } | null)?.message ?? "";
+      if (m.includes("destino_invalido")) throw Error("Um dos destinatários não tem ficha nesta campanha. Nada foi entregue.");
+      if (m.includes("destino_cheio")) throw Error("Um personagem passaria do limite de moedas. Nada foi entregue.");
+      if (m.includes("definicao_inexistente")) throw Error("Um dos itens não existe mais no catálogo da campanha. Nada foi entregue.");
+      if (r.error) throw Error("Não foi possível distribuir. Nada foi entregue.");
+    },
     identifyItem: async (cid, token) => semErro(await client.rpc("codex_identify_item", { p_campaign: cid, p_token: token })),
     propriedadesDoExemplar: async () => { const r = await client.rpc("codex_item_props_capability"); return !r.error && r.data === true; },
     exemplarPersonalizavel: async () => { const r = await client.rpc("codex_exemplar_custom_capability"); return !r.error && r.data === true; },
