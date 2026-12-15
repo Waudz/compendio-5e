@@ -24,6 +24,7 @@ import { itemSchema, type SrdItem } from "../catalogue/item-schema";
 import { avisarRegistros } from "../registrosStore";
 import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDoTipo, rotuloDoPapel, tipoDaDescoberta, TIPOS_DOCUMENTO, TIPO_PADRAO, ehDocumento, rotuloDoTipo, type Papel } from "./tiposDescoberta";
 import { useUnsavedGuard } from "../unsaved";
+import { avisarGrupos, useGruposDeNpcs } from "./gruposDeNpcs";
 import { Fragment, useContext, useEffect, useRef, useState } from "react";
 import { OrigemAbaContext } from "../abrirEmAba";
 import { ScrollText, ExternalLink } from "lucide-react";
@@ -176,6 +177,9 @@ export function EditorConhecimento({
   // NPC: "Mostrar aos jogadores" ao lado de Função. NPC novo nasce desligado; no existente vale o estado atual e só muda se o mestre mexer.
   const funcaoInicial = !!entry && (entry.revealed ?? []).includes("occupation");
   const [mostrarFuncao, setMostrarFuncao] = useState(funcaoInicial);
+  // NPC: vínculo principal (um só); quem o vê é decidido na visibilidade do próprio vínculo (vale para todos os membros)
+  const gruposDeNpcs = useGruposDeNpcs(), [vinculoPrincipal, setVinculoPrincipal] = useState<string | null>(null);
+  const vinculoAtual = (entry ? gruposDeNpcs.grupos.find(g => g.members.includes(entry.id))?.id : undefined) ?? "";
   const [registroParaSaber, setRegistroParaSaber] = useState("");
   const ofertasCadastro = useOfertasDoRegistro(registroParaComercio);
   const [comercioDisponivel, setComercioDisponivel] = useState(false);
@@ -350,6 +354,12 @@ export function EditorConhecimento({
           const chaves = (atual.revealed ?? []).filter(k => k !== "occupation");
           await api.reveal(active.campaign.id, id, atual.version, { visible: atual.visible, revealed: mostrarFuncao ? [...chaves, "occupation"] : chaves, category: atual.category });
         }
+      }
+      if (category === "npc" && id && vinculoPrincipal !== null && vinculoPrincipal !== vinculoAtual && api.integrantesDoGrupo) {
+        const origem = gruposDeNpcs.grupos.find(g => g.id === vinculoAtual), destino = gruposDeNpcs.grupos.find(g => g.id === vinculoPrincipal);
+        if (destino) await api.integrantesDoGrupo(active.campaign.id, destino.id, [...destino.members.filter(x => x !== id), id]);
+        else if (origem) await api.integrantesDoGrupo(active.campaign.id, origem.id, origem.members.filter(x => x !== id));
+        avisarGrupos();
       }
       releaseGuard();
       avisarConhecimento();avisarVida();
@@ -528,8 +538,14 @@ export function EditorConhecimento({
         </div> : <>
       <CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={setText} citaveis={citaveis} /></>}
       <div className="cd-editor-longos">{campos.filter((f) => f.long && !(documento && f.id === "context")).map(campo)}</div>
+      {category === "npc" && gruposDeNpcs.disponivel && <section className="cd-relations" aria-label="Vínculo principal">
+          <h3>Vínculo principal</h3>
+          <select aria-label="Vínculo principal" value={vinculoPrincipal ?? vinculoAtual} onChange={(e) => setVinculoPrincipal(e.target.value)}>
+            <option value="">Sem vínculo</option>{gruposDeNpcs.grupos.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+          <small className="muted">Cidade, local ou organização a que o NPC pertence. Os jogadores só veem o vínculo se ele estiver visível (em Gerenciar vínculos).</small>
+        </section>}
       {(!novaForma || linksDoRascunho.some((l) => !(l.outgoing && ehPapel(l.kind)))) && <section className="cd-relations" aria-label="Vínculos">
-          <h3>Vínculos</h3>
+          <h3>{category === "npc" ? "Relacionados" : "Vínculos"}</h3>
           
           {vinculos.error && <Aviso erro t={vinculos.error} />}
           {/* os que ocupam um campo próprio são removidos no próprio campo, acima */}
