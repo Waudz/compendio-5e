@@ -63,7 +63,7 @@ it("divide igualmente, aplica desconto e cortesia, e Entrega não movimenta moed
     itens={[{ item: "a", nome: "Corda", disponivel: 9, preco: { v: 1, u: "gp" } }]}
     pessoas={pessoas.slice(0, 1)} aoFechar={() => {}} aoEntregar={() => {}} />);
   const k = within(screen.getByRole("dialog"));
-  fireEvent.click(k.getByRole("radio", { name: "Entrega" }));
+  fireEvent.click(k.getByRole("button", { name: "Entrega" }));
   fireEvent.click(k.getByRole("button", { name: "Confirmar entrega" }));
   await waitFor(() => expect(entregar).toHaveBeenCalledOnce());
   expect(entregar.mock.calls[0][4]).toEqual([]);

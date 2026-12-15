@@ -72,6 +72,6 @@ describe("comércios e recipientes independentes", () => {
     expect(loja.getByText(/Nenhuma mercadoria/)).toBeTruthy();
     expect(loja.getByRole("button", { name: "Adicionar item" })).toBeTruthy();
     expect(loja.getByRole("button", { name: "Comprar itens" })).toBeTruthy();
-    expect(loja.getByText("Ferraria de Gundren", { selector: "summary" })).toBeTruthy();   // um cabeçalho só, sem repetir o NPC
+    expect(loja.getByText("Ferraria de Gundren", { selector: "summary span" })).toBeTruthy();   // um cabeçalho só, sem repetir o NPC
   });
 });

@@ -16,6 +16,7 @@ import {
   bolsaDepois, cobreDe, comDesconto, emMoedas, moedasDaBolsa, movimentoDaBolsa, pagamentosDoPedido, parcelasEmCobre,
   subtotalDaLinha, unidadeDaCampanha, type QuemPaga,
 } from "./caixa";
+import "../itens/movimentacao.css";
 import "./caixa.css";
 
 export type LinhaComercial = { item: string; nome: string; disponivel: number; preco?: Preco; itemId?: string; baseItemId?: string; imageId?: string; tipo?: "produto" | "consumo" | "servico" | "levar" };
@@ -194,7 +195,7 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
       <section className="caixa-pedido" aria-label="Pedido">
         <div className="caixa-busca">
           <Search size={15} aria-hidden="true"/>
-          <input type="search" aria-label="Adicionar mercadoria ou serviço" placeholder="Adicionar mercadoria ou serviço…" value={busca}
+          <input type="search" name="busca-produto" autoComplete="off" aria-label="Adicionar mercadoria ou serviço" placeholder="Adicionar mercadoria ou serviço…" value={busca}
             disabled={ocupado || linhas.length >= 60} onChange={e => setBusca(e.target.value)}
             onKeyDown={e => { if (e.key === "Enter" && encontradas[0]) { e.preventDefault(); adicionar(encontradas[0].linha); setBusca(""); } }}/>
         </div>
@@ -234,17 +235,17 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
               {cobrar && <span className="caixa-subtotal" aria-label={`Subtotal de ${l.nome}`}>{sub > 0 ? textoDoTotal(emMoedas(sub, ativas)) : "Grátis"}</span>}
             </div>
             <span className="caixa-acoes">
-              {cobrar && <button type="button" className={"caixa-icone" + (l.gratis ? " ativo" : "")} aria-pressed={!!l.gratis} aria-label={`Cortesia: ${l.nome} sai de graça`} title="Cortesia (grátis)" onClick={() => alterar(l.chave, { gratis: !l.gratis })}><Gift size={15} aria-hidden="true"/></button>}
-              {pessoas.length > 1 && <button type="button" className="caixa-icone" aria-label={`Um para cada: ${l.nome}`} title="Um para cada personagem" disabled={linhas.length + pessoas.length > 60} onClick={() => umParaCada(l)}><Users size={15} aria-hidden="true"/></button>}
-              <button type="button" className="caixa-icone" aria-label={`Retirar ${l.nome} do pedido`} title="Retirar do pedido" onClick={() => setLinhas(a => a.filter(x => x.chave !== l.chave))}><X size={15} aria-hidden="true"/></button>
+              {cobrar && <button type="button" className="mov-x" aria-pressed={!!l.gratis} aria-label={`Cortesia: ${l.nome} sai de graça`} title="Cortesia (grátis)" onClick={() => alterar(l.chave, { gratis: !l.gratis })}><Gift size={15} aria-hidden="true"/></button>}
+              {pessoas.length > 1 && <button type="button" className="mov-x" aria-label={`Um para cada: ${l.nome}`} title="Um para cada personagem" disabled={linhas.length + pessoas.length > 60} onClick={() => umParaCada(l)}><Users size={15} aria-hidden="true"/></button>}
+              <button type="button" className="mov-x" aria-label={`Retirar ${l.nome} do pedido`} title="Retirar do pedido" onClick={() => setLinhas(a => a.filter(x => x.chave !== l.chave))}><X size={15} aria-hidden="true"/></button>
             </span>
           </li>;
         })}</ul>
       </section>
 
       <aside className="caixa-resumo" aria-label="Resumo e pagamento">
-        <div className="caixa-modalidade" role="radiogroup" aria-label="Modalidade">
-          {(["venda", "entrega"] as const).map(m => <button key={m} type="button" role="radio" aria-checked={modalidade === m} className={modalidade === m ? "ativo" : ""} onClick={() => setModalidade(m)}>
+        <div className="ficha-filtro-acao" role="group" aria-label="Modalidade">
+          {(["venda", "entrega"] as const).map(m => <button key={m} type="button" aria-pressed={modalidade === m} className={modalidade === m ? "ativo" : ""} onClick={() => setModalidade(m)}>
             {m === "venda" ? "Venda" : "Entrega"}</button>)}
         </div>
         <p className="muted caixa-ajuda">{cobrar ? "Entrega os produtos e desconta as moedas de quem paga, com troco." : "Só entrega os produtos. Nenhuma moeda é movimentada: o jogador paga por conta própria."}</p>

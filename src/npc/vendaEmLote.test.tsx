@@ -55,7 +55,7 @@ describe("venda e compra em lote", () => {
     expect(destinos).toHaveLength(2);   // só o que foi marcado
     for (const d of destinos) fireEvent.change(d, { target: { value: "darius" } });
     fireEvent.change(j.getAllByLabelText(/^Quantidade de /)[0], { target: { value: "3" } });
-    fireEvent.click(j.getByRole("radio", { name: "Entrega" }));
+    fireEvent.click(j.getByRole("button", { name: "Entrega" }));
     fireEvent.click(j.getByRole("button", { name: "Confirmar entrega" }));
     await waitFor(() => expect(entregar).toHaveBeenCalledTimes(1));
     expect(entregar.mock.calls[0][1]).toMatchObject({ storage: loja.id });
@@ -91,7 +91,7 @@ describe("venda e compra em lote", () => {
     fireEvent.click(pagina.getByRole("button", { name: "Ações de Espada longa" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Vender" }));
     const j = within(await screen.findByRole("dialog", { name: "Realizar venda" }));
-    expect(j.getByRole("radio", { name: "Venda" }).getAttribute("aria-checked")).toBe("true");
+    expect(j.getByRole("button", { name: "Venda" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.change(j.getByLabelText(/^Destinatário de /), { target: { value: "lydia" } });
     fireEvent.change(j.getByLabelText(/^Preço unitário de /), { target: { value: "3" } });
     fireEvent.click(await j.findByRole("button", { name: "Confirmar venda · 3 PO" }));

@@ -255,6 +255,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
         : <CartaoMoedas carteira={d.coins} ativas={ativas} onDefinir={(k, n) => void gravar(d.items, d.prices, { ...d.coins, [k]: n })}/>}
     </section>
     {!preparado && <div className="row arm-acoes">
+      {comercio && <button type="button" className="btn-primary" disabled={!entrega} onClick={() => setColetiva({ itens: [...sel.marcados] })}><ArrowLeftRight size={14} aria-hidden="true"/> Realizar venda</button>}
       <button type="button" className="btn-secondary" onClick={() => setMovendo({ modo: comercio ? "compra" : "receber" })}><HandCoins size={14} aria-hidden="true"/> {comercio ? "Comprar itens" : "Receber itens"}</button>
     </div>}
     <section className="ficha-bloco" aria-label={comercio ? "Mercadorias" : "Itens"}>
@@ -283,7 +284,6 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     {imagens && d.items.find(x => x.id === imagens) && <JanelaDeImagensDoItem itemId={itemDaGaleria(d.items.find(x => x.id === imagens)!)} nome={nomeDe(d.items.find(x => x.id === imagens)!)} escolhida={d.items.find(x => x.id === imagens)!.imageId}
       onEscolher={id => void gravar(d.items.map(x => (x.id === imagens ? { ...x, imageId: id } : x)), d.prices)} onFechar={() => setImagens(undefined)}/>}
     {comercio && armz && (filtro === "todos" || filtro === "servicos") && <ServicosDoComercio armz={armz} d={d} busca={busca} aoCobrar={entrega ? servico => setColetiva({ itens: [], servico }) : undefined}/>}
-    {comercio && <button type="button" className="btn-secondary" disabled={!entrega} onClick={() => setColetiva({ itens: [...sel.marcados] })}>Montar pedido</button>}
     {coletiva && cid && <EntregaComercial cid={cid} origem={{ storage: d.id, version: d.version }}
       servicos={d.services ?? []}
       pessoas={pessoasDaEntrega.filter(p => !p.situacao).map(p => ({ id: p.id, nome: p.nome }))}
@@ -352,15 +352,16 @@ export function JanelaDoArmazenamento({ armz, d, finalidade, onFechar, onCriado 
 }
 
 /** Liga a este NPC ou local um armazenamento que já existe (o mesmo estoque, sem duplicar). */
-function JanelaDeVinculo({ armz, finalidade, onFechar }: { armz: Armazenamentos; finalidade: Finalidade; onFechar: () => void }) {
+export function JanelaDeVinculo({ armz, finalidade, onFechar }: { armz: Armazenamentos; /** Sem finalidade: comércios e recipientes. */ finalidade?: Finalidade; onFechar: () => void }) {
   const { api, cid, executar, erro } = armz, itens = useConhecimento().items, [todos, setTodos] = useState<Deposito[]>();
   useEffect(() => { let vivo = true; void api!.todosOsDepositos!(cid!).then(l => { if (vivo) setTodos(l); }, () => { if (vivo) setTodos([]); }); return () => { vivo = false; }; }, [api, cid]);
-  const candidatos = (todos ?? []).filter(d => d.kind === finalidade && (armz.noteId ? d.noteId !== armz.noteId : d.locationId !== armz.locationId));
+  const candidatos = (todos ?? []).filter(d => (finalidade ? d.kind === finalidade : d.kind !== "inventario_local") && !d.offer_commerce && (armz.noteId ? d.noteId !== armz.noteId : d.locationId !== armz.locationId));
   const titulo = (id: string | null) => itens.find(x => x.id === id)?.title;
-  const rotulo = (d: Deposito) => [d.name, titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`, titulo(d.locationId) && `Local: ${titulo(d.locationId)}`].filter(Boolean).join(" · ");
+  const rotulo = (d: Deposito) => [d.name, !finalidade && (d.kind === "estoque" ? "Comércio" : "Recipiente"), titulo(d.noteId) && `NPC: ${titulo(d.noteId)}`, titulo(d.locationId) && `Local: ${titulo(d.locationId)}`].filter(Boolean).join(" · ");
   const vincular = async (d: Deposito) => { if (await executar(() => api!.vincularDeposito!(cid!, d.id, armz.noteId ?? d.noteId, armz.locationId ?? d.locationId))) onFechar(); };
-  return <Modal titulo={`Vincular ${TEXTO[finalidade].singular}`} onFechar={onFechar} sistema="sistema-dnd">
-    {!todos ? <Carregando/> : candidatos.length === 0 ? <p className="muted" role="status">Nenhum {TEXTO[finalidade].singular} disponível para vincular.</p>
+  const singular = finalidade ? TEXTO[finalidade].singular : "comércio ou recipiente";
+  return <Modal titulo={`Vincular ${singular}`} onFechar={onFechar} sistema="sistema-dnd">
+    {!todos ? <Carregando/> : candidatos.length === 0 ? <p className="muted" role="status">Nenhum {singular} disponível para vincular.</p>
       : <ul className="arm-vinculo-lista">{candidatos.map(d => <li key={d.id}><span>{rotulo(d)}</span><button type="button" className="btn-secondary" aria-label={`Vincular ${d.name}`} onClick={() => void vincular(d)}>Vincular</button></li>)}</ul>}
     {erro && <Aviso erro t={erro}/>}
   </Modal>;

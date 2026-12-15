@@ -10,7 +10,7 @@ import {useAbrirEmAba} from '../abrirEmAba';
 import {useContext} from 'react';
 import {VoltarPaginaContext} from '../voltarPagina';
 import { useCallback, useEffect, useState } from "react";
-import { Plus } from "lucide-react";
+import { ArrowLeftRight, Link2, Plus } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
 import { Aviso } from "../Diario";
 import { capacidadesDoLocal } from "../compendio/campos";
@@ -26,7 +26,7 @@ import { SeletorDeMoeda } from "../itens/Movimentacao";
 import { Modal } from "../ui/Modal";
 import { BarraDeSelecao, useSelecaoDe } from "../ui/SelecaoMultipla";
 import { JanelaDePrecos, type OfertaComOrigem } from "./PrecosEmLote";
-import { useArmazenamentos, JanelaDoArmazenamento, FichaDoDeposito, ArmazenamentosDoLocal, type ParteDoLocal, precoDoCatalogo, textoDoPreco, useNomeDoItem, type Preco } from "./Comercio";
+import { useArmazenamentos, JanelaDoArmazenamento, JanelaDeVinculo, FichaDoDeposito, ArmazenamentosDoLocal, type ParteDoLocal, precoDoCatalogo, textoDoPreco, useNomeDoItem, type Preco } from "./Comercio";
 
 const erroDe = (e: unknown) => e instanceof Error ? e.message : "Não foi possível concluir a operação.";
 type Contexto = { api: ApiComercial; cid: string; registro: string };
@@ -58,7 +58,7 @@ export function ComercioEInventarioDoLocal({ registro, nome, tipo, parte = "tudo
   const dados = useOfertasDoRegistro(registro);
   return <>
     {(parte === "tudo" || parte === "comercio") && <ComercioUnificado registro={registro} nome={nome} podeCriar={capacidadesDoLocal(tipo).comercio}/>}
-    {parte!=='comercio'&&<ArmazenamentosDoLocal locationId={registro} nome={nome} tipo={tipo} ofertasAtivas={!!dados.lista} parte={parte}/>}
+    {parte!=='comercio'&&<ArmazenamentosDoLocal locationId={registro} nome={nome} tipo={tipo} ofertasAtivas={!!dados.lista} parte={parte==='tudo'?'inventario':parte}/>}
   </>;
 }
 
@@ -189,7 +189,7 @@ function JanelaComercial({ contexto, comercio, onFechar, emPagina = false, embut
   const painel = (
       <div className="ficha-pilha">
         <div className="row"><button className="btn-secondary" onClick={()=>setEditar(true)}>Editar</button><MenuDeAcoes rotulo={`Ações de ${comercio.nome}`} acoes={[{rotulo:'Importar modelo comercial',icone:Store,desabilitada:!d,acao:()=>setImportando(true)},{rotulo:'Imagem do comércio',icone:Pencil,desabilitada:!d,acao:()=>setImagem(true)},{rotulo:'Excluir comércio',icone:Trash2,desabilitada:!armz.servicosV2,perigo:true,acao:()=>pedir({titulo:'Excluir comércio',texto:'Excluir este comércio, serviços e o estoque próprio? Mercadorias dos recipientes e pertences pessoais vinculados, NPCs e locais serão preservados.',acao:'Excluir',perigo:true,fazer:async()=>{if(await executar(()=>principal!.servicosComerciais!.excluirComercio(cid,comercio)))onFechar();}})}]}/></div>
-        <button type="button" className="btn-secondary" disabled={!entrega} onClick={() => setColetiva({ itens: [...selecao.marcados] })}>Montar pedido</button>
+        <div className="row"><button type="button" className="btn-primary" disabled={!entrega} onClick={() => setColetiva({ itens: [...selecao.marcados] })}><ArrowLeftRight size={14} aria-hidden="true"/> Realizar venda</button></div>
         <div className="ficha-pilha">
         <div className="row">
           <button className="btn-primary" disabled={!d} onClick={()=>setAdicionando(true)}>Adicionar produtos</button>
@@ -279,16 +279,25 @@ export function ComercioPorOfertaPagina({id}:{id:string}){
 }
 
 /** UMA interface para os estoques novos e as ofertas antigas, sem copiar mercadorias de suas origens. */
+/** Inventário de um NPC ou de um local: os comércios e recipientes vinculados a ele, um abaixo do outro e recolhíveis.
+ *  Comércio é só um recipiente com preços; o mesmo recipiente vinculado ao NPC e ao local aparece nos dois, com o mesmo estoque. */
 export function ComercioUnificado({registro,nome,podeCriar=true}:{registro:string;nome:string;podeCriar?:boolean}){
  const entrada=useConhecimento().items.find(e=>e.id===registro),dados=useOfertasDoRegistro(registro),armz=useArmazenamentos(entrada?.category==='npc'?{noteId:registro}:{locationId:registro});
- const [criando,setCriando]=useState(false);
- const estoques=armz.lista.filter(d=>d.kind==='estoque'&&!d.offer_commerce),legados=dados.lista??[];
- const unico=estoques.length+legados.length===1;
+ const [criando,setCriando]=useState<'estoque'|'deposito'>(),[vinculando,setVinculando]=useState(false);
+ const proprios=armz.lista.filter(d=>(d.kind==='estoque'||d.kind==='deposito')&&!d.offer_commerce).sort((a,b)=>a.kind===b.kind?0:a.kind==='estoque'?-1:1),legados=dados.lista??[];
+ const unico=proprios.length+legados.length===1;
+ if(armz.suportado!==true&&!legados.length)return null;
  return <section className="ficha-pilha arm-compacto" aria-label={"Estoques de "+nome}>
-  {estoques.map(d=><details className="arm-sec" key={d.id} open={unico || undefined}><summary>{d.name}</summary><FichaDoDeposito emPagina embutido armz={armz} d={d} onFechar={armz.ler}/></details>)}
-  {dados.contexto && legados.map(c=><details className="arm-sec" key={c.id} open={unico || undefined}><summary>{c.nome}</summary><JanelaComercial emPagina embutido contexto={dados.contexto!} comercio={c} onFechar={dados.recarregar}/></details>)}
-  {podeCriar && <div className="row"><button type="button" className="btn-secondary" onClick={()=>setCriando(true)}>Criar comércio</button></div>}
-  {criando&&<JanelaDoArmazenamento armz={armz} finalidade="estoque" onFechar={()=>setCriando(false)}/>}
+  {proprios.map(d=><details className="arm-sec" key={d.id} open={unico || undefined}><summary><span>{d.name}</span> <small className="muted">{d.kind==='estoque'?'Comércio':'Recipiente'}</small></summary><FichaDoDeposito emPagina embutido armz={armz} d={d} onFechar={armz.ler}/></details>)}
+  {dados.contexto && legados.map(c=><details className="arm-sec" key={c.id} open={unico || undefined}><summary><span>{c.nome}</span> <small className="muted">Comércio</small></summary><JanelaComercial emPagina embutido contexto={dados.contexto!} comercio={c} onFechar={dados.recarregar}/></details>)}
+  {armz.suportado===true&&<div className="row arm-criar">
+   {podeCriar&&<button type="button" className="btn-secondary" onClick={()=>setCriando('estoque')}><Plus size={14} aria-hidden="true"/> Criar comércio</button>}
+   <button type="button" className="btn-secondary" onClick={()=>setCriando('deposito')}><Plus size={14} aria-hidden="true"/> Criar recipiente</button>
+   {armz.v2&&<button type="button" className="btn-secondary" onClick={()=>setVinculando(true)}><Link2 size={14} aria-hidden="true"/> Vincular existente</button>}
+  </div>}
+  {criando&&<JanelaDoArmazenamento armz={armz} finalidade={criando} onFechar={()=>setCriando(undefined)}/>}
+  {vinculando&&<JanelaDeVinculo armz={armz} onFechar={()=>setVinculando(false)}/>}
+  {armz.erro&&<Aviso erro t={armz.erro}/>}
   {dados.erro&&<Aviso erro t={dados.erro}/>}
  </section>;
 }
