@@ -154,3 +154,9 @@
 /* Página do local: NPCs, locais subordinados e relacionados em grade compacta (1 coluna no celular). */
 .cd-relations .cd-relation-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 4px 8px; margin: 6px 0 0; }
 .cd-relations .cd-relation-list .cd-relation { padding: 6px 8px; }
+
+/* Cartões de relação com a mesma largura; a marca de oculto não rouba espaço do cartão. */
+.cd-relations .cd-relation-list > li { position: relative; display: block; }
+.cd-relations .cd-relation-list .marca-oculta { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); }
+.cd-private > summary { cursor: pointer; list-style: none; }
+.cd-private > summary h2 { display: inline; }
