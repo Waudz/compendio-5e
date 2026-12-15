@@ -134,8 +134,8 @@ export function ExploradorDeRegistros({ rotuloLista, listaAtiva = true, aoLista,
   // a aba leva o nome do registro aberto no painel, ou o da lista inteira
   useEffect(() => { if (!origem) return; definirTituloDaAba(origem, aberto?.title || titulo); return () => definirTituloDaAba(origem, null); }, [origem, aberto?.title, titulo]);
   return <Explorador id={id} titulo={titulo} estreito="principal" aberto={!!aberto} onFechar={() => abrir(undefined)} criar={criar}
-    // a lateral não muda de forma ao abrir ou fechar um registro: a busca dela fica sempre no mesmo lugar
-    busca={busca} onBusca={onBusca} rotuloBusca={rotuloBusca}
+    // com a lista à vista, a pesquisa é a da própria lista (uma só por tela); com um registro aberto, a da lateral filtra a mesma lista
+    busca={busca} onBusca={aberto ? onBusca : undefined} rotuloBusca={rotuloBusca}
     lateral={<LateralDeGrupos rotuloLista={rotuloLista} titulo={titulo} listaAtiva={listaAtiva} aoLista={aoLista} aberto={aberto} abrir={abrir} grupos={grupos}/>}>
     {aberto ? <Suspense fallback={<Carregando/>}>
       <SoOConteudo.Provider value={true}><PedidoDeRegistro.Provider value={null}>
