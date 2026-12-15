@@ -36,17 +36,19 @@ type Ciclo = {
   gerenciar: (id: string) => void;
   /** Personagem que virou NPC e foi marcado como companheiro. */ companheiroDe: (id: string) => boolean;
   marcarCompanheiro: (id: string, valor: boolean) => Promise<boolean>;
+  /** Personagem que virou NPC e foi mostrado aos jogadores. */ visivelDe: (id: string) => boolean;
+  marcarVisivel: (id: string, valor: boolean) => Promise<boolean>;
   excluirVarios: (ids: string[]) => void;
   abrirOferta: (o: OfertaPersonagem) => void;
 };
-const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, excluirVarios() {}, abrirOferta() {} });
+const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, excluirVarios() {}, abrirOferta() {} });
 export const useCiclo = () => useContext(Ctx);
 
 export function CicloProvider({ children }: { children: ReactNode }) {
   const fichas = useFichas(), { active } = useCampaigns(), { user } = useAuth(), versao = useVersaoRegistros();
   const api = fichas?.ciclo, cid = active?.campaign.id, souMestre = active?.role === "mestre";
   const escopo = `${user?.id}:${cid}:${active?.role}`;
-  const [estado, setEstado] = useState<{ escopo: string; disponivel: boolean; ofertas: OfertaPersonagem[]; avisos: AvisoPersonagem[]; situacoes?: Map<string, Situacao>; companheiros?: Set<string> }>();
+  const [estado, setEstado] = useState<{ escopo: string; disponivel: boolean; ofertas: OfertaPersonagem[]; avisos: AvisoPersonagem[]; situacoes?: Map<string, Situacao>; companheiros?: Set<string>; visiveis?: Set<string> }>();
   const [janela, setJanela] = useState<Janela | null>(null), [volta, setVolta] = useState(0);
   const assinatura = useRef<{ escopo: string; valor: string }>();
   const escopoAtual = useRef(escopo); escopoAtual.current = escopo;
@@ -67,7 +69,7 @@ export function CicloProvider({ children }: { children: ReactNode }) {
       if (s.data === null) { setEstado({ escopo, disponivel: false, ofertas: [], avisos: [] }); return; }
       const [o, a] = await Promise.all([api.ofertas(cid), api.avisos(cid)]);
       if (!vivo) return;
-      setEstado({ escopo, disponivel: true, ofertas: o.ok ? o.data : [], avisos: a.ok ? a.data : [], situacoes: new Map(s.data.map(x => [x.id, x.state as Situacao])), companheiros: new Set(s.data.filter(x => x.companion).map(x => x.id)) });
+      setEstado({ escopo, disponivel: true, ofertas: o.ok ? o.data : [], avisos: a.ok ? a.data : [], situacoes: new Map(s.data.map(x => [x.id, x.state as Situacao])), companheiros: new Set(s.data.filter(x => x.companion).map(x => x.id)), visiveis: new Set(s.data.filter(x => x.visible).map(x => x.id)) });
       // outro aparelho (ou o mestre) mudou a situação: atualiza listas e, para o jogador, fecha a ficha que saiu do alcance dele
       const valor = JSON.stringify([s.data, o.ok ? o.data.map(x => x.id) : []]);
       const anterior = assinatura.current;
@@ -102,6 +104,13 @@ export function CicloProvider({ children }: { children: ReactNode }) {
     pedirRenuncia: id => setJanela({ tipo: "renuncia", id }),
     gerenciar: id => setJanela({ tipo: "gestao", id }),
     companheiroDe: id => !!atual?.companheiros?.has(id),
+    visivelDe: id => !!atual?.visiveis?.has(id),
+    marcarVisivel: async (id, v) => {
+      if (!api?.visivel || !cid) return false;
+      const r = await api.visivel(cid, id, v);
+      if (r.ok) { setVolta(x => x + 1); avisarRegistros(); avisarConhecimento(); }
+      return r.ok;
+    },
     marcarCompanheiro: async (id, v) => {
       if (!api?.companheiro || !cid) return false;
       const r = await api.companheiro(cid, id, v);

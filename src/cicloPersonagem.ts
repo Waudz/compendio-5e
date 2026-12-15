@@ -4,7 +4,7 @@ import type { Res } from "./campaigns";
 
 export type Situacao = "ativo" | "aguardando" | "arquivado" | "npc" | "compendio";
 export type AcaoCiclo = "renunciar" | "aguardar" | "arquivar" | "npc" | "reativar" | "transferir" | "cancelar-transferencia" | "compendio" | "excluir";
-export type SituacaoPersonagem = { id: string; state: Situacao; pendingTo?: string; previousOwner?: string; /** Só para o mestre: o dono já não participa da campanha. */ ownerLeft?: boolean; /** Só para NPC do ciclo de vida: companheiro do grupo (0078). */ companion?: boolean };
+export type SituacaoPersonagem = { id: string; state: Situacao; pendingTo?: string; previousOwner?: string; /** Só para o mestre: o dono já não participa da campanha. */ ownerLeft?: boolean; /** Só para NPC do ciclo de vida: companheiro do grupo (0078). */ companion?: boolean; /** Só para NPC do ciclo de vida: mostrado aos jogadores (0079). */ visible?: boolean };
 export type OfertaPersonagem = { id: string; characterId: string; title: string; createdAt: string };
 export type TipoAviso = "renuncia" | "oferta" | "oferta-aceita" | "oferta-recusada" | "item-recebido";
 export type AvisoPersonagem = { id: number; characterId: string; kind: TipoAviso; title: string; readAt: string | null; createdAt: string };
@@ -27,6 +27,8 @@ export type CicloApi = {
   lerAvisos: (ids: number[]) => Promise<Res<true>>;
   /** Marca ou desmarca um personagem que virou NPC como companheiro (0078). */
   companheiro?: (campaignId: string, id: string, valor: boolean) => Promise<Res<true>>;
+  /** Mostra ou oculta aos jogadores um personagem que virou NPC (0079). */
+  visivel?: (campaignId: string, id: string, valor: boolean) => Promise<Res<true>>;
 };
 
 export const ERRO_SEM_CICLO = "O banco ainda não foi atualizado para esta ação. Nada foi alterado.";
@@ -59,6 +61,7 @@ export function criarCicloApi(client: SupabaseClient): CicloApi {
     },
     agir: p => rpc("character_lifecycle", { p_campaign: p.campaignId, p_ids: p.ids, p_action: p.acao, p_operation: p.operacao, p_revisions: p.revisoes ?? {}, p_target: p.destino ?? null, p_confirm: p.confirmacao ?? null }, () => true as const),
     companheiro: (campaignId, id, valor) => rpc("character_companion_set", { p_campaign: campaignId, p_id: id, p_value: valor }, () => true as const),
+    visivel: (campaignId, id, valor) => rpc("character_visible_set", { p_campaign: campaignId, p_id: id, p_value: valor }, () => true as const),
     ofertas: campaignId => rpc("character_offers", { p_campaign: campaignId }, d => (d ?? []) as OfertaPersonagem[]),
     responder: (oferta, aceitar) => rpc("character_offer_answer", { p_offer: oferta, p_accept: aceitar }, () => true as const),
     avisos: async campaignId => {
