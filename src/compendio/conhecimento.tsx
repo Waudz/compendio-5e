@@ -755,12 +755,25 @@ export function CodexProvider({
 }) {
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
+/** Uma api por cliente: as dezenas de telas que usam o Compêndio compartilham a mesma leitura (ver LojaDoConhecimento). */
+const apisPorCliente = new WeakMap<SupabaseClient, CodexApi>();
+function apiDoCliente(client: SupabaseClient): CodexApi {
+  let api = apisPorCliente.get(client);
+  if (!api) { api = createCodexApi(client); apisPorCliente.set(client, api); }
+  return api;
+}
+const previas = new WeakMap<CodexApi, CodexApi>();
+function previaDe(api: CodexApi): CodexApi {
+  let p = previas.get(api);
+  if (!p) { p = apiDePrevia(api); previas.set(api, p); }
+  return p;
+}
 export function useCodexApi() {
   const injected = useContext(Ctx),
     { client, status } = useAuth();
   const { ativa } = useModoJogador();
-  const real = useMemo(() => injected ?? (client && status === "authenticated" ? createCodexApi(client) : null), [injected, client, status]);
-  return useMemo(() => real && ativa ? apiDePrevia(real) : real, [real, ativa]);
+  const real = useMemo(() => injected ?? (client && status === "authenticated" ? apiDoCliente(client) : null), [injected, client, status]);
+  return useMemo(() => real && ativa ? previaDe(real) : real, [real, ativa]);
 }
 const VAZIO: Conhecimento[] = [];
 export const EVENTO_CODEX = "compendio:conhecimento";
@@ -815,9 +828,10 @@ class LojaDoConhecimento {
     this.emVoo = (async () => {
       try {
         let carimbo: string | null = null;
-        if (!forcar && this.api.listStamp) {
+        // o carimbo vem antes da lista (também na leitura forçada): a próxima verificação já tem com o que comparar
+        if (this.api.listStamp) {
           carimbo = await this.api.listStamp(this.cid).catch(() => null);
-          if (carimbo !== null && carimbo === this.carimbo && this.estado.pronto && !this.estado.error && Date.now() - this.lidaEm < RELEITURA_MINIMA) return;
+          if (!forcar && carimbo !== null && carimbo === this.carimbo && this.estado.pronto && !this.estado.error && Date.now() - this.lidaEm < RELEITURA_MINIMA) return;
         }
         const eraForcada = forcar;
         try {
