@@ -85,7 +85,7 @@ describe("grupos de NPCs: interface do mestre", () => {
     fireEvent.click(screen.getByRole("button", { name: "Expandir Daggerford e arredores" }));
     expect(screen.getByRole("button", { name: "No grupo Daggerford e arredores: Dain" })).toBeTruthy();
     expect(JSON.parse(localStorage.getItem(`compendio:secoes-abertas:v1:${me.id}:ca:personagens`)!)).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Sem grupo/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Sem vínculo/ })).toBeTruthy();
     fireEvent.click(screen.getAllByRole("button", { name: "Todos os personagens" })[0]);
     await screen.findByRole("heading", { name: "Personagens", level: 1 });
     expect(screen.getAllByRole("button", { name: "Todos os personagens" })[0].getAttribute("aria-current")).toBe("true");
@@ -97,7 +97,7 @@ describe("grupos de NPCs: interface do mestre", () => {
     expect(screen.queryByRole("button", { name: "Mostrar todos" })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Todos os personagens" })[0].getAttribute("aria-current")).toBeNull();
     expect(lateral.getAttribute("aria-current")).toBe("true");
-    expect(screen.getByRole("button", { name: /^Sem grupo/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Sem vínculo/ })).toBeTruthy();
     fireEvent.click(screen.getAllByRole("button", { name: "Todos os personagens" })[0]);
     await screen.findByRole("heading", { name: "Personagens", level: 1 });
     await screen.findAllByRole("button", { name: /^Brann/ });
@@ -139,17 +139,17 @@ describe("grupos de NPCs: pelo menu do NPC e pelo menu da lateral", () => {
     expect(await screen.findByRole("button", { name: "No grupo Taverna: Dain" })).toBeTruthy();
 
     // botão direito no cabeçalho: menu, não janela
-    fireEvent.contextMenu(screen.getByRole("heading", { name: "Vínculos" }));
-    const ctx = await screen.findByRole("menu", { name: "Ações de Vínculos" });
-    expect(within(ctx).getAllByRole("menuitem").map(i => i.textContent!.trim())).toEqual(["Novo vínculo", "Gerenciar vínculos", "Expandir todos", "Recolher todos"]);
+    fireEvent.contextMenu(screen.getByRole("heading", { name: "Listas" }));
+    const ctx = await screen.findByRole("menu", { name: "Ações de Listas" });
+    expect(within(ctx).getAllByRole("menuitem").map(i => i.textContent!.trim())).toEqual(["Novo vínculo", "Gerenciar vínculos", "Expandir todas", "Recolher todas", "Restaurar ordem padrão"]);
     expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(within(ctx).getByRole("menuitem", { name: "Recolher todos" }));
+    fireEvent.click(within(ctx).getByRole("menuitem", { name: "Recolher todas" }));
     expect(screen.queryByRole("button", { name: "No grupo Taverna: Dain" })).toBeNull();
-    fireEvent.contextMenu(screen.getByRole("heading", { name: "Vínculos" }));
-    fireEvent.click(within(await screen.findByRole("menu", { name: "Ações de Vínculos" })).getByRole("menuitem", { name: "Expandir todos" }));
+    fireEvent.contextMenu(screen.getByRole("heading", { name: "Listas" }));
+    fireEvent.click(within(await screen.findByRole("menu", { name: "Ações de Listas" })).getByRole("menuitem", { name: "Expandir todas" }));
     expect(await screen.findByRole("button", { name: "No grupo Taverna: Dain" })).toBeTruthy();
-    fireEvent.contextMenu(screen.getByRole("heading", { name: "Vínculos" }));
-    fireEvent.click(within(await screen.findByRole("menu", { name: "Ações de Vínculos" })).getByRole("menuitem", { name: "Gerenciar vínculos" }));
+    fireEvent.contextMenu(screen.getByRole("heading", { name: "Listas" }));
+    fireEvent.click(within(await screen.findByRole("menu", { name: "Ações de Listas" })).getByRole("menuitem", { name: "Gerenciar vínculos" }));
     expect(await screen.findByRole("dialog", { name: "Gerenciar vínculos" })).toBeTruthy();
   }, 60000);
 });
