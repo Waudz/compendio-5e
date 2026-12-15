@@ -62,12 +62,15 @@ export function PainelConsulta({ atual, historico, titulo, onIr, onFechar, onExp
   const chave = tabId(atual);
   // Voltar do navegador (e o botão do mouse) com o painel aberto só mexe no painel: recua a consulta ou o fecha; a página principal fica onde estava.
   const recuo = useRef({ pos: historico.pos, onIr, onFechar }); recuo.current = { pos: historico.pos, onIr, onFechar };
-  useEffect(() => registrarVoltar(() => {
-    const { pos, onIr: ir, onFechar: fechar } = recuo.current;
-    if (pos > 0) ir(pos - 1); else fechar();
-    setTimeout(() => window.history.go(1), 0);
-    return true;
-  }), []);
+  useEffect(() => {
+    const estado = window.history.state;
+    return registrarVoltar(() => {
+      const { pos, onIr: ir, onFechar: fechar } = recuo.current;
+      if (pos > 0) ir(pos - 1); else fechar();
+      window.history.pushState(estado, "", window.location.href);
+      return true;
+    });
+  }, []);
   useEffect(() => { if (corpo.current) corpo.current.scrollTop = 0; }, [chave, historico.pos]);
   const arrastar = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
