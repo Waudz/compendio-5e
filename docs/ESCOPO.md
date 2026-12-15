@@ -25,12 +25,12 @@ Ao registrar algo novo: decisões que mudam o produto entram aqui, na seção da
 
 Mestrar uma sessão completa de D&D 5e (regras de 2014) no Compêndio. Priorizar o essencial, estabilidade, integração e reuso; evitar retrabalho, implementações paralelas e PRs pequenos demais. Interface em pt-BR, ícones SVG (sem emojis), vocabulário: salvaguarda, círculo, metros. Nome exibido do aplicativo: **Compêndio** (identificadores técnicos não mudam). O Compêndio 1.0 (`rastreador-dnd`) não é alterado.
 
-**Fora desta versão:** mapas interativos, automações avançadas, Assimilação RPG, economia simulada (reabastecimento, lucro), pastas/etiquetas/subpáginas nas anotações, segunda Enciclopédia, barra lateral global no estilo AFFiNE, Iniciativa visível aos jogadores, notificações push do sistema operacional. O canvas infinito de planejamento, antes fora do escopo, foi retomado em 15/12/2026 (seção 13).
+**Fora desta versão:** mapas interativos, automações avançadas, Assimilação RPG, economia simulada (reabastecimento, lucro), pastas/etiquetas/subpáginas nas anotações, segunda Enciclopédia, barra lateral global no estilo AFFiNE, Iniciativa visível aos jogadores, notificações push do sistema operacional, canvas infinito e planejamento narrativo (ficam no AFFiNE; decisão de 15/12/2026, seção 13).
 
 ## 3. Interface e navegação
 
 - **Reuso:** corrigir nos componentes compartilhados, sem variantes novas; reutilizar componentes completos, não só a aparência. Mestre e jogador usam os mesmos componentes; mudam os dados autorizados e as ações.
-- **Abas:** clique substitui a página da aba, com histórico por aba; contexto (botão do meio, menu) abre em nova aba ou no outro grupo; até dois grupos no desktop. Clique em vínculo, citação ou documento relacionado troca a página da aba; dentro de uma janela de consulta (combate, notificações) continua na janela.
+- **Abas** (em revisão: a seção 13 decide trocar o segundo grupo por um painel lateral de consulta): clique substitui a página da aba, com histórico por aba; contexto (botão do meio, menu) abre em nova aba ou no outro grupo; até dois grupos no desktop. Clique em vínculo, citação ou documento relacionado troca a página da aba; dentro de uma janela de consulta (combate, notificações) continua na janela.
 - **Registros** (NPC, personagem, local, organização, documento) não têm página isolada: abertos numa aba, são o explorador da categoria com o registro selecionado. No celular, a página do registro ocupa a tela, com Voltar para a origem.
 - **Padrões visuais:** abas internas sublinhadas, sem cartões nem sombra; janelas com abas mantêm tamanho e posição e só o conteúdo rola; uma rolagem por ficha, com abas paradas no topo; cartão padrão (`CartoesCategoria`) com nome sobre a imagem, ícone da categoria quando não há imagem, olho/olho riscado (só mestre) e reticências; fundo único de entidade (`--fundo-entidade`); diálogos do aplicativo no lugar das confirmações do navegador.
 - **Menu:** compacto, com Mesa, Campanha, Referência (submenu Regras) e Pesquisar (Ctrl+K); nome da campanha como seletor (trocar, gerenciar, "Ver como jogador"); Perfil reúne Conta, Preferências, Aplicativo e Sessão.
@@ -112,11 +112,13 @@ Mestrar uma sessão completa de D&D 5e (regras de 2014) no Compêndio. Priorizar
 - **Depois:** inventário do grupo; distribuição direta pelo catálogo; montarias; textos editoriais que faltam.
 - **Falta validar com contas reais** (mestre e jogador em aparelhos diferentes): distribuição chegando aos inventários, sincronização entre aparelhos, PWA instalada em Android e iPhone, nome, e-mail e senha pelo Perfil.
 
-## 13. Retorno da sessão de 12/12/2026 (primeira sessão real inteira)
+## 13. Retorno da sessão de 12/12/2026 e nova direção (15/12/2026)
 
-Relato do William e decisões combinadas com o ChatGPT de 12 a 14/12, registrados aqui em 15/12/2026 a partir da conversa colada pelo William. Os layouts que o ChatGPT mostrou eram protótipos ilustrativos, não implementações.
+Relato do William e decisões combinadas com o ChatGPT de 12 a 15/12, registrados a partir das conversas coladas pelo William. Os layouts que o ChatGPT mostrou eram protótipos ilustrativos, não implementações. Onde esta seção contradiz as seções 2 a 9, ela vale, e a mudança ainda precisa ser implementada.
 
-**Princípios:** o Compêndio assume a parte operacional (cálculos, quantidades, quem paga o quê) e o mestre só mestra. Encontrar rápido qualquer informação; criar rápido qualquer registro; fazer em lote o que é repetitivo; não sair da tela atual para tarefas pequenas. Nenhuma funcionalidade grande nova antes de amadurecer as existentes. Meta: preparar e mestrar a sessão inteira sem depender do AFFiNE nem do ChatGPT para consultas rotineiras.
+**Nova direção: o AFFiNE prepara a campanha e o Compêndio executa a sessão.** O planejamento narrativo (acontecimentos, possibilidades, diálogos, canvas infinito) fica no AFFiNE; no Compêndio ficam Iniciativa, encontros (criaturas, tesouro, recipientes), fichas, inventários e distribuição, comércio, NPCs, locais e organizações, documentos e mapas, anotações rápidas, Diário e Enciclopédia. Exemplo: o encontro no AFFiNE tem o contexto e os desfechos possíveis; no Compêndio, as criaturas, o tesouro e os recipientes, prontos para a Iniciativa. Critério para qualquer funcionalidade nova: ela facilita executar a sessão ou só repete o que o AFFiNE já faz bem?
+
+**Princípios:** o Compêndio assume a parte operacional (cálculos, quantidades, quem paga o quê) e o mestre só mestra. Simplificar o que existe em vez de criar mecanismos novos para contornar problemas: menos abas internas, menos cartões, menos espaçamento, nenhuma informação duplicada, listas compactas e informativas, abas só para funcionalidades realmente distintas. Encontrar rápido qualquer informação; criar rápido qualquer registro; fazer em lote o que é repetitivo. Não há Compêndio 3.0: é o amadurecimento do 2.0. Preservar o que funcionou: atualização dos inventários, PV controlados pelos jogadores, recipientes persistentes, estrutura dos encontros e revelação de conteúdo.
 
 ### O que aconteceu na mesa
 
@@ -139,64 +141,82 @@ Relato do William e decisões combinadas com o ChatGPT de 12 a 14/12, registrado
 
 ### Prioridades pós-sessão
 
-Tabela final combinada com o William, com a situação em 15/12/2026.
+Tabela final, aceita pelo William em 15/12/2026, com a situação de cada item.
 
-| Prioridade | Tema | Situação |
-|---|---|---|
-| P0 | Desempenho e consumo do Supabase | parcial: leituras compartilhadas e cache (`src/leituras.ts`), versão antes de reler fichas/combate/encontros, imagens no Storage (0068). **Falta:** atacar o PostgREST (consultas repetidas, registros inteiros quando bastam alguns campos, releituras por tempo real, dados que ninguém está vendo, ciclos de atualização); indicadores discretos de conexão, salvamento, sincronização e falha (nunca carregar indefinidamente); medir no painel do Supabase; simular o mestre e sete jogadores por horas medindo tráfego e desempenho (`leituras-pos-sessao.test.ts` cobre só um trecho). Pagar o Pro não é a solução definitiva. |
-| P0 | Comércio funcional e venda coletiva | carrinho único implementado em 14/12 (cobrança por personagem, divisão, desconto, troco; 0064–0067). **Falta:** ver abaixo. |
-| P1 | Preparação e ordenação da Iniciativa | implementada em 14/12 (`PreparacaoDaIniciativa.tsx`, 0065; desempate em `src/combate.ts`). **Falta:** conferir na mesa as regras da seção 7; consulta rápida das ações (abaixo). |
-| P1 | Distribuição coletiva de itens e moedas | nos Encontros já existe. **Falta:** distribuição pela página Itens; conferir a correção das moedas (abaixo). |
-| P1 | Catálogo como fonte única dos exemplares | **pendente** (abaixo). |
-| P1 | Criação rápida e completa | **pendente** (abaixo). |
-| P2 | Efeitos de combate | **pendente** (abaixo). |
-| P2 | Histórico de movimentações (e desfazer) | **pendente** (abaixo). |
-| P2 | Ações rápidas globais do mestre | rebaixada: não encher a interface de atalhos para tarefas raras. |
-| P3 | Refinamento dos encontros | **pendente:** manter a estrutura; edição direta da descrição; um só caminho para adicionar criaturas (hoje há Adicionar e Selecionar); selecionar várias criaturas para editar, duplicar ou remover. |
-| P3 | Diário | opcional: data real da sessão, datas na campanha, resumo privado do mestre, registro automático dos acontecimentos mecânicos como apoio ao resumo. |
-| sem prioridade | Categorias de NPC, Planejamento em canvas, navegação, Enciclopédia | **pendentes** (abaixo). |
+| Prioridade | Área | O que inclui | Situação |
+|---|---|---|---|
+| P0 | Desempenho | travamentos, carregamento, consumo do Supabase e sincronização | parcial: leituras compartilhadas e cache (`src/leituras.ts`), versão antes de reler fichas/combate/encontros, imagens no Storage (0068). **Falta:** atacar o PostgREST (consultas repetidas, registros inteiros quando bastam alguns campos, releituras por tempo real, dados que ninguém está vendo, ciclos de atualização); indicadores discretos de conexão, salvamento, sincronização e falha; medir no painel do Supabase; simular o mestre e sete jogadores por horas medindo tráfego e desempenho. Pagar o Pro não é a solução definitiva. |
+| P1 | Navegação | painel lateral da versão 1.0 e abas simplificadas | **pendente** |
+| P1 | Comércio | refazer o layout, estoques, preços, descontos e distribuição das compras | carrinho único implementado em 14/12 (0064–0067); **falta** o resto |
+| P1 | Iniciativa | preparação antes do combate, ordenação, consulta rápida de ataques e efeitos | preparação e ordem implementadas em 14/12 (0065; `src/combate.ts`); **falta** consulta e efeitos |
+| P1 | Distribuição | vários itens e moedas direto pelo catálogo | **pendente** |
+| P2 | Cadastros | criação rápida e completa de NPCs e itens | **pendente** |
+| P2 | Inventários | catálogo como fonte única dos exemplares; histórico de movimentações | **pendente** |
+| P2 | NPCs | vínculo principal, função, categorias, lista compacta, menus unificados | **pendente** |
+| P2 | Locais | duas abas (Sobre e Inventário), encontros vinculados | **pendente** |
+| P2 | Encontros | layout e adição de criaturas | **pendente** |
+| P2 | Anotações | editor simples, rápido, com salvamento automático | parcial (já existem; simplificar) |
+| P2 | Enciclopédia | revisar conteúdos vagos, incompletos e ausentes | **pendente** |
+| P2 | Catálogo | ingredientes, alimentos, serviços, montarias e veículos | **pendente** |
+| P2 | Documentos | descrição dos mapas para os jogadores | corrigido em 14/12; **conferir** com conta de jogador |
+| P3 | Integração | links permanentes para registros, para usar no AFFiNE | **pendente** |
+| P3 | Diário | registro e organização dos resumos das sessões | opcional |
+| — | Efeitos de combate personalizados; histórico com desfazer | dentro de Iniciativa e Inventários | **pendente** |
+| baixa | Ações rápidas globais do mestre | rebaixada: não encher a interface de atalhos para tarefas raras | — |
 
 ### Decisões e pendências por área
 
+**Navegação (substitui os dois grupos de abas da seção 3).** O segundo grupo de abas complicou o uso; só a Iniciativa e os Encontros aproveitaram a divisão. Decisão: abandonar o segundo grupo e recuperar o **painel lateral de consulta da versão 1.0**: um registro por vez, sem abas próprias; clicar em outro registro substitui o conteúdo; fecha ou recolhe rápido devolvendo o espaço; redimensionável; reutiliza as fichas e consultas existentes (sem versões alternativas). Na Iniciativa, clicar num combatente mostra a ficha dele no painel (isso substitui a ideia do popover de ações); nos Encontros, criaturas, recipientes e itens. Uma opção leva o registro para uma aba permanente. A barra de abas principal continua, com setas para rolar e menu das abas abertas. Diferenciar claramente "abrir em nova aba" de "substituir a atual". Antes de implementar, conferir como a navegação da versão 1.0 (`rastreador-dnd`) funcionava. Padronizar ícones, nomes, posições e dicas dos botões.
+
+**Menus de ações unificados.** Cada tipo de registro tem um único conjunto de ações, o mesmo no cartão, na lista, no explorador lateral e na página (hoje faltam Fixar, Editar, Gerenciar conhecimento, Adicionar ficha, grupos e Excluir em alguns lugares). Fixar vira Desafixar em todos. Vale para Personagens, Bestiário, Locais, Organizações, Documentos, Encontros, Itens e Magias. Rever os nomes "Gerenciar ficha" e "Gerenciar personagem".
+
 **Iniciativa**
-- Consultar ações num **popover** sobre a lista, sem expandir a linha, sem nova aba e sem deslocar os combatentes; fecha ao clicar fora. Conteúdo compacto: atributos e modificadores; ataques com bônus, dano e alcance; ações, ações bônus e reações; traços; perícias e salvaguardas relevantes. O mesmo padrão serve para os efeitos ativos. O layout atual da Iniciativa fica.
-- Na ficha de criatura, os atributos ficam sempre visíveis enquanto se lê qualquer seção, com o modificador do teste na própria habilidade.
+- A ficha de criatura deixa os atributos sempre visíveis enquanto se lê qualquer seção, com o modificador do teste na própria habilidade (caso do Nothic). Conteúdo prioritário na consulta: atributos, ataques com bônus, dano e alcance, ações, ações bônus, reações, traços, perícias e salvaguardas.
+- **Efeitos de combate:** condições oficiais; efeitos conhecidos (Teia de aranha: Impedido com teste para escapar; Afastar Mortos-Vivos: afasta-se da origem, sem reações, ações limitadas, termina ao sofrer dano ou em 1 minuto; Queimando; Marca do Caçador; Maldição; Bênção; Perdição; Fúria; Concentração); e efeitos personalizados do mestre. Cada um com origem, duração em rodadas, descrição, condições associadas, modificadores, CD e teste para escapar e critério de encerramento, com a explicação mecânica consultável. Primeiro registrar e cronometrar; automatizar depois.
 
-**Efeitos de combate.** Três tipos: condições oficiais; efeitos conhecidos (Teia de aranha: Impedido com teste para escapar; Afastar Mortos-Vivos: afasta-se da origem, sem reações, ações limitadas, termina ao sofrer dano ou em 1 minuto; Queimando; Marca do Caçador; Maldição; Bênção; Perdição; Fúria; Concentração); e efeitos personalizados do mestre. Cada um com origem, duração em rodadas, descrição, condições associadas, modificadores, CD e teste para escapar e critério de encerramento, com a explicação mecânica consultável na Iniciativa. Primeiro registrar e cronometrar; automatizar depois.
+**Distribuição de moedas.** Um único destinatário recebe o total automaticamente; "selecionar todos" reflete a seleção real; dividir igualmente recalcula ao marcar e desmarcar; a sobra fica disponível. Em 14/12 foram registrados o saldo integral para um destino e a sobra preservada: **conferir** "selecionar todos".
 
-**Distribuição de moedas.** Um único destinatário recebe o total automaticamente; "selecionar todos" reflete a seleção real; dividir igualmente recalcula ao marcar e desmarcar; a sobra fica disponível para distribuição manual. Em 14/12 foi registrado que um destino recebe o saldo integral e que a divisão preserva a sobra na origem: **conferir** o estado de "selecionar todos".
+**Distribuir itens e moedas pela página Itens.** Botão "Distribuir itens" que reaproveita a janela de seleção de tesouro das criaturas do encontro (aprovada pelo William; preservar o layout), com pesquisa e filtros que mantêm a seleção. Moedas no mesmo seletor, só as denominações habilitadas. Só moedas, só itens ou os dois, quantidades diferentes por personagem, divisão igual de moedas, regras de identificação dos itens mágicos preservadas, uma única confirmação que cria os exemplares sem descontar moedas. A entrega individual pelo menu do item continua. Catálogo (cria), inventário (transfere), encontro (distribui) e comércio (vende) usam a mesma interface coletiva, cada um com suas regras.
 
-**Distribuir itens e moedas pela página Itens.** Botão "Distribuir itens" que reaproveita a janela de seleção de tesouro das criaturas do encontro (aprovada pelo William; preservar o layout dela), com pesquisa e filtros que mantêm a seleção. Moedas no mesmo seletor, só as denominações habilitadas na campanha. Pode distribuir só moedas, só itens ou os dois, com quantidades diferentes por personagem e divisão igual de moedas. Mantém as regras de identificação dos itens mágicos. Uma única confirmação, que cria os exemplares sem descontar moedas de ninguém. A entrega individual pelo menu do item continua. As quatro origens (catálogo cria exemplares; inventário transfere; encontro distribui tesouro; comércio vende e cobra) usam a mesma interface coletiva, cada uma com suas regras.
+**Responsabilidades.** O mestre entrega, distribui, cria itens e gerencia comerciantes; os jogadores gastam moedas, consomem, descartam, equipam e cuidam do próprio inventário. Não investir em ferramentas para o mestre administrar inventários individuais.
 
-**Responsabilidades.** O mestre entrega recompensas, distribui itens e moedas, cria itens e gerencia comerciantes. Os jogadores gastam moedas, consomem, descartam, equipam e cuidam do próprio inventário. Não investir em ferramentas para o mestre administrar inventários individuais.
+**Comércio e inventários dos locais (substitui o modelo de abas separadas das seções 6 e 9 de 12/12)**
+- **Um só sistema de inventário** para aventureiros, NPCs, locais e recipientes, com o mesmo componente do inventário de personagem (imagens, quantidades, moedas, seleção múltipla, pesquisa, filtros, reticências, transferir e distribuir); só somem ações sem sentido, como equipar e sintonizar.
+- **O inventário de um local são os recipientes dele.** Um recipiente: aberto como um inventário comum. Vários: um abaixo do outro, 100% da largura, cada um recolhível, vários abertos ao mesmo tempo, estado mantido; nada de recuo, imagens menores ou cartão envolvendo. Nenhum: criar ou vincular. Conteúdo detalhado carregado só ao abrir. Não mostrar recipientes de locais subordinados.
+- **Comércio é uma propriedade do recipiente** ("Disponibilizar para comércio", com comerciante responsável), que acrescenta preços, serviços, descontos e "Realizar venda". Sai a aba Comércio de locais e NPCs; o recipiente comercial aparece também no inventário do comerciante, com o mesmo estoque. Revisar o modelo de dados atual (`codex_storages`, inventário do local da 0044, comércios de ofertas) antes, preservando estoques e preços.
+- **Venda:** caixa em que o mestre registra os pedidos de cada personagem e o sistema calcula; mostra quanto cada um paga; desconto; um paga pelos outros; divisão igual; oferta gratuita; preço negociado. Modalidades **Venda** (entrega e desconta) e **Entrega** (o jogador paga sozinho).
+- **Tipos de produto:** itens e ingredientes (inventário); alimentos (inventário ou consumo imediato); serviços como hospedagem, refeição e aluguel (registro, sem item); montarias; veículos. Catálogo com os preços de referência do D&D 5e e preços próprios por comerciante. Cadastro rápido de produto ou serviço no próprio comércio.
 
-**Comércio**
-- Funciona como um caixa: o mestre registra os pedidos de cada personagem e o sistema calcula. Mostrar quanto cada um paga; desconto na venda; um paga pelos outros; divisão igual; oferta gratuita; preço negociado por linha.
-- Duas modalidades: **Venda** (entrega e desconta as moedas) e **Entrega** (entrega sem descontar; o jogador paga sozinho). Hoje a cobrança automática pode ser desmarcada: conferir se cobre a Entrega.
-- Tipos de produto: itens e ingredientes (vão ao inventário); alimentos (inventário ou consumo imediato); serviços como hospedagem, refeição e aluguel (registro da compra, sem item); montarias; veículos. Ampliar o catálogo com os preços de referência do D&D 5e, com cada comerciante praticando os próprios valores. Cadastro rápido de produto ou serviço no próprio comércio.
-- Refazer o layout do comércio aproveitando o que já existe.
+**Catálogo como fonte única dos exemplares.** Editar um item no catálogo atualiza todos os exemplares, sem entregar de novo. Do catálogo: nome original, descrição, categoria, raridade, peso, valor de referência, dano e propriedades, efeitos mágicos, imagem padrão. Do exemplar: quantidade, identificação, sintonização, equipado, cargas restantes, aparência e nome personalizados (prevalecem só nos campos alterados). Antes da migração: verificar como os exemplares são guardados hoje, preservar personalizações e não revelar propriedades de itens não identificados.
 
-**Catálogo como fonte única dos exemplares.** Editar um item no catálogo atualiza todos os exemplares (jogadores, NPCs, comerciantes, recipientes e tesouros), sem entregar de novo. Vêm do catálogo: nome original, descrição, categoria, raridade, peso, valor de referência, dano e propriedades, efeitos mágicos e imagem padrão. São do exemplar: quantidade, identificação, sintonização, equipado, cargas restantes, aparência e nome personalizados. A personalização do exemplar prevalece só nos campos alterados. Antes da migração: verificar como o código guarda os exemplares hoje, preservar as personalizações existentes e não revelar propriedades de itens não identificados.
+**Criação rápida e completa (padrão para todo o Compêndio).** Dois modos no mesmo formulário, o rápido como padrão; o mesmo registro no banco; tudo editável por completo depois, sem recriar; alternar não apaga o preenchido; sem mudar a visibilidade. Item: nome, categoria, descrição (item mágico, valor, imagem e campos da categoria opcionais; item existente como base), com "Criar item", "Criar e distribuir" e "Duplicar item". Local: nome, tipo, local superior. Organização: nome, tipo, descrição. Encontro: nome e criaturas. Documento: título e conteúdo. NPC: abaixo.
 
-**Criação rápida e completa (padrão para todo o Compêndio).** Dois modos no mesmo formulário, com o rápido como padrão. Os dois criam o mesmo registro no banco; tudo o que foi criado rápido pode ser editado por completo depois, sem recriar e sem perder vínculos; alternar entre os modos não apaga o que foi preenchido; a criação rápida não muda as regras de visibilidade. Campos do modo rápido: NPC (nome, categoria narrativa, raça, ocupação, residência, descrição curta); item (nome, categoria, descrição; item mágico, valor e imagem opcionais; campos próprios da categoria; item existente como base); local (nome, tipo, local superior); organização (nome, tipo, descrição); encontro (nome e criaturas); documento (título e conteúdo). Itens têm "Criar item", "Criar e distribuir" (abre a distribuição) e "Duplicar item". Revisar o formulário atual antes, sem perder funcionalidade.
-
-**Histórico de movimentações.** Auditoria, não registro de cliques: alterações consecutivas no mesmo campo viram uma movimentação (cinco cliques em menos = −5, consolidados após cerca de 1 s sem nova alteração, sem perder nada ao fechar a tela). Mostra saldo anterior e posterior, quem fez, a origem (compra, venda, recompensa, transferência, consumo, ajuste manual) e tem filtros por personagem, item, moeda, período e tipo. O mestre vê tudo e cada jogador vê o próprio. Compras, transferências e entregas ficam como operações individuais. O jogador não precisa justificar gastos. Permitir desfazer uma operação errada.
+**Histórico de movimentações.** Auditoria, não registro de cliques: alterações seguidas no mesmo campo viram uma só (cinco cliques em menos = −5, consolidados após cerca de 1 s, sem perder nada ao fechar). Saldo anterior e posterior, quem fez, origem (compra, venda, recompensa, transferência, consumo, ajuste), filtros por personagem, item, moeda, período e tipo. O mestre vê tudo; cada jogador, o próprio. Compras, transferências e entregas ficam separadas. Sem exigir justificativa. Permitir desfazer uma operação errada.
 
 **NPCs**
-- Categoria narrativa, só para organização do mestre (não afeta permissões nem visibilidade): **Recorrentes** (padrão da lista), **Secundários** (já apareceram e podem ser procurados de novo) e **Reserva** (preparados para improviso, ainda não introduzidos). Um NPC muda de categoria sem perder dados nem vínculos; "Utilizar" um NPC da reserva pede ocupação, residência e organização. Importar uma lista inteira para a reserva. Aplicar também às listas de NPCs nos Locais e nas Organizações.
-- Pesquisa também por ocupação, residência, organização e alcunha. Seção "Recentes" além dos Fixados. Visão em tabela com colunas configuráveis (nome, ocupação, residência, raça, organização, descrição curta, informações privadas).
+- **Papel e ficha são independentes:** ser NPC ou aventureiro define o papel; ter ficha define os recursos mecânicos. Todo NPC tem as mesmas ações, com ou sem ficha e mesmo se foi convertido de aventureiro (caso da Sofia), e a conversão nos dois sentidos preserva todos os dados. NPC com ficha mostra PV e barra de vida no cartão, como os aventureiros (revê a decisão de 11/12 de tirar PV do cartão de NPC), respeitando a visibilidade.
+- **Vínculo principal:** cada NPC tem no máximo um, com nome livre ("Julkoun e arredores", "Sociedade do Véu Negro") e associado a um local ou organização. Ele organiza os NPCs na lateral, na lista e nos cartões, e faz o NPC aparecer na página do local ou da organização. Substitui Naturalidade, Residência e os grupos manuais de NPCs (0057). Os **registros relacionados** continuam para relações específicas (Rudgar, proprietário do Barril Partido, aparece na página da taberna). O vínculo é só organização do mestre e não revela nada aos jogadores. Na transição, preservar os dados antigos de naturalidade, residência e grupos.
+- **Função** (texto livre) substitui Ocupação: "Taberneiro no Coelho Caolho", "Mão direita da Herdeira".
+- **Categoria narrativa** como filtro: Recorrentes (padrão), Secundários e Reserva; não afeta permissões. Mudar de categoria não perde nada.
+- **Criação rápida:** só o nome é obrigatório; raça, função, vínculo, categoria, descrição e retrato. Vão para a criação completa: nome conhecido, alcunha, história, observações privadas; para configuração avançada: como exibir o personagem. Rumores se juntam à descrição ou às observações; "Vínculos" passa a "Registros relacionados"; configurar comércio só depois de criar. Sem campo separado de resumo: a descrição aparece na lista, respeitando a visibilidade.
+- **Lista compacta:** linhas de 32 a 36 px, retrato de 26 px, quase sem espaço entre linhas, fundo só ao passar o mouse ou selecionar, nome com raça, função e descrição; agrupada pelos vínculos na mesma ordem da lateral, grupos recolhíveis, "Sem vínculo" no fim; sai a seção "Demais NPCs". A mesma compactação vale para as listas de Itens, Magias, Bestiário, Locais, Organizações e Documentos.
+- Pesquisa também por função, vínculo, organização e alcunha; seção "Recentes" além dos Fixados.
 
-**Navegação e interface**
-- Setas para rolar as abas e menu das abas abertas quando o grupo é estreito.
-- Minimizar o outro grupo sem fechá-lo.
-- Diferenciar claramente "abrir em nova aba" de "substituir a atual".
-- Padronizar ícones, nomes, posições e dicas ao passar o mouse.
+**Locais**
+- **Duas abas: Sobre e Inventário** (no lugar de até sete). Sobre: descrição, rumores e história, seguidos de seções compactas e recolhíveis só com relações diretas: locais subordinados, NPCs (nome, raça, função), organizações, documentos e encontros; seções vazias somem. Sai a seção genérica de registros relacionados, a hierarquia repetida e rótulos como "Contém · Locais". Uma cidade normalmente só tem Sobre.
+- **Encontros vinculados a locais:** um encontro pode ter um local (opcional; um local pode ter vários); aparece na seção Encontros do local com ação para abrir a preparação da Iniciativa, sem cópia; só os encontros diretos do local. A lateral de Encontros passa a agrupar por local, com "Sem local vinculado".
 
-**Mapas.** A descrição do mapa liberado precisa chegar aos jogadores. Em 14/12 foi registrada uma correção (chave de divulgação `description`): **conferir com a conta de jogador**.
+**Anotações.** Continuam gerais, simples e rápidas, com salvamento automático; não viram ferramenta de planejamento.
 
-**Enciclopédia.** Revisão de conteúdo, não só de interface: regras com o funcionamento mecânico, exceções, cálculos e relacionados. Pesquisa que encontra a regra sem o nome exato.
+**Mapas.** A descrição do mapa liberado precisa chegar aos jogadores. Correção registrada em 14/12 (chave `description`): **conferir** com conta de jogador.
 
-**Planejamento em canvas (decisão de 15/12, substitui "quadro infinito" fora do escopo).** O William prepara no AFFiNE em canvas infinito, organizado por local e por acontecimento (o que há no lugar, os NPCs, o que podem dizer e vender, os testes, os caminhos alternativos), com tabelas, listas, cores e tamanhos diferentes, e quer fazer isso no Compêndio. Proposta: uma página própria de Planejamento, só do mestre, numa única página grande em canvas infinito: zoom e movimentação; blocos de texto posicionáveis e redimensionáveis lado a lado; tabelas e listas; cores de texto e de fundo; tamanhos de fonte; imagens e mapas; vínculos que abrem NPCs, encontros, mapas e comércios; salvamento automático. Sem campos obrigatórios. As Anotações continuam gerais e independentes; o Diário registra o que aconteceu.
+**Enciclopédia.** Revisão de conteúdo: regras com funcionamento mecânico, exceções, cálculos e relacionados. Pesquisa que acha a regra sem o nome exato.
+
+**Encontros.** Manter a estrutura; edição direta da descrição; um só caminho para adicionar criaturas (hoje há Adicionar e Selecionar); selecionar várias criaturas para editar, duplicar ou remover.
+
+**Diário.** O resumo da sessão vai no Diário, com a data no texto. Opcional: data real da sessão, datas na campanha, resumo privado do mestre, registro automático dos acontecimentos mecânicos como apoio.
+
+**Integração com o AFFiNE.** Links permanentes para qualquer registro (encontro, NPC, local), para colar no AFFiNE e abrir direto durante a sessão.
 
 ## 14. Pendências herdadas das issues antigas (a reverificar)
 
