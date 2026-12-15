@@ -145,7 +145,8 @@ export function IniciativaPanel() {
     setMods(x => ({ ...x, ...bonusDe })); setRolagens(x => ({ ...x, ...rolou }));
     incluir(e => passos.reduce((acc, passo) => passo(acc), e));
   };
-  const adicionarPersonagem = (p: { id: string; nome: string }, pvMax?: number, pvAtual?: number) => { if (pvMax === undefined || pvAtual === undefined) return; aplicar(e => e.combatentes.some(c => c.ref?.tipo === "personagem" && c.ref.id === p.id) ? e : adicionar(e, { nome: p.nome, lado: "aliado", ...(pvMax ? { pv: pvAtual ?? pvMax, pvMax } : {}), ref: { tipo: "personagem", id: p.id } })); };
+  const comPersonagem = (e: EstadoCombate, p: { id: string; nome: string }, pvMax: number, pvAtual: number) => e.combatentes.some(c => c.ref?.tipo === "personagem" && c.ref.id === p.id) ? e : adicionar(e, { nome: p.nome, lado: "aliado", ...(pvMax ? { pv: pvAtual ?? pvMax, pvMax } : {}), ref: { tipo: "personagem", id: p.id } });
+  const adicionarPersonagem = (p: { id: string; nome: string }, pvMax?: number, pvAtual?: number) => { if (pvMax === undefined || pvAtual === undefined) return; aplicar(e => comPersonagem(e, p, pvMax, pvAtual)); };
   const ordem = vivo ? ordenar(vivo.combatentes) : [];
   const inaptos = new Set(vivo?.combatentes.filter(c => !apto(c)).map(c => c.id));
   const ninguemApto = ordem.length > 0 && inaptos.size === ordem.length;
@@ -196,14 +197,13 @@ export function IniciativaPanel() {
     setErroFinalizar(r.ok ? null : r.error);
     await vit.loja?.ler([id]);
   };
-  /** Os PV vêm da ficha; quem não puder ser lido fica de fora, com o motivo. */
+  /** Os PV vêm da ficha; quem não puder ser lido fica de fora, com o motivo. As fichas são lidas ao mesmo tempo e todos entram
+   *  numa única alteração do combate (uma gravação), em vez de um por um. */
   const incluirAventureiros = async (lista: AventureiroDaPreparacao[]): Promise<string | null> => {
-    const falhas: string[] = [];
-    for (const p of lista) {
-      const r = fichas ? await lerPvFicha(fichas, p.id) : undefined;
-      if (r?.ok) adicionarPersonagem(p, r.dados.max, r.dados.atual);
-      else falhas.push(`${p.nome}: ${r && !r.ok ? r.erro : "ficha indisponível"}`);
-    }
+    const lidos = await Promise.all(lista.map(async p => ({ p, r: fichas ? await lerPvFicha(fichas, p.id) : undefined })));
+    const falhas = lidos.flatMap(({ p, r }) => (r?.ok ? [] : [`${p.nome}: ${r && !r.ok ? r.erro : "ficha indisponível"}`]));
+    const prontos = lidos.flatMap(({ p, r }) => (r?.ok ? [{ p, pv: r.dados }] : []));
+    if (prontos.length && !aplicar(e => prontos.reduce((acc, { p, pv }) => comPersonagem(acc, p, pv.max, pv.atual), e))) return "Não foi possível alterar o combate agora. Tente de novo.";
     return falhas.length ? `Não foi possível adicionar ${falhas.join("; ")}` : null;
   };
   const preparando = !!combate?.preparando;
@@ -229,15 +229,15 @@ export function IniciativaPanel() {
         remover={ids => removerCombatente(x => ids.reduce((acc, id) => remover(acc, id), x))} iniciar={() => aplicar(x => iniciarCombate(x, inaptos))} descartar={() => setFinalizando(true)} adicionar={busca()}/> : <>
       <div className="ini-turnos-topo"><FaixaTurnos ordem={ordem} turno={combate.turno} retratos={retratos}/>
       <div className="ini-barra ini-controles-turno">
-        <strong role="status" className="ini-rodada">{combate.preparando ? "Preparação" : `Rodada ${combate.rodada}`}</strong>
+        <strong role="status" className="ini-rodada">{`Rodada ${combate.rodada}`}</strong>
         <div className="ini-acoes-turno ini-acoes-compactas">
-          {combate.preparando ? <button className="btn-secondary ini-proximo-turno" onClick={() => aplicar(e => iniciarCombate(e, inaptos))} disabled={!ordem.length || ninguemApto || ordem.some(c => !Number.isFinite(c.iniciativa))}>Iniciar combate</button> : <>
+          {/* a preparação (antes da 1ª rodada) é sempre a PreparacaoDaIniciativa: aqui o combate já começou */}
           <button className="btn-secondary ini-turno-icone" aria-label="Turno anterior" title="Turno anterior" onClick={() => aplicar(e => turnoAnterior(e, inaptos))} disabled={!ordem.length || ninguemApto}><ChevronLeft size={18} aria-hidden="true"/></button>
-          <button className="btn-secondary ini-proximo-turno" aria-label="Próximo turno" title="Próximo turno" onClick={() => { setMenuTurno(false); aplicar(e => proximoTurno(e, inaptos)); }} disabled={!ordem.length || ninguemApto}>Próximo turno <ChevronRight size={18} aria-hidden="true"/></button></>}
+          <button className="btn-secondary ini-proximo-turno" aria-label="Próximo turno" title="Próximo turno" onClick={() => { setMenuTurno(false); aplicar(e => proximoTurno(e, inaptos)); }} disabled={!ordem.length || ninguemApto}>Próximo turno <ChevronRight size={18} aria-hidden="true"/></button>
           <div className="ini-menu-turno" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setMenuTurno(false); }}>
             <button ref={gatilhoTurnoRef} className="btn-secondary ini-turno-icone" aria-label="Mais ações do combate" title="Mais ações do combate" aria-expanded={menuTurno} onClick={() => setMenuTurno(v => !v)}><Ellipsis size={18} aria-hidden="true"/></button>
             {menuTurno && <div ref={menuTurnoRef} className="barra-menu ini-menu-turno-opcoes">
-              <button className="btn-secondary" disabled={!ordem.length || combate.preparando} onClick={() => { setMenuTurno(false); aplicar(reiniciarRodadas); }}><RotateCcw size={15} aria-hidden="true"/> Reiniciar rodadas</button>
+              <button className="btn-secondary" disabled={!ordem.length} onClick={() => { setMenuTurno(false); aplicar(reiniciarRodadas); }}><RotateCcw size={15} aria-hidden="true"/> Reiniciar rodadas</button>
               <button className="btn-secondary ini-finalizar-turno" onClick={() => { setMenuTurno(false); setFinalizando(true); }}><Trash2 size={15} aria-hidden="true"/> Finalizar combate</button>
             </div>}
           </div>

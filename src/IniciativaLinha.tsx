@@ -64,7 +64,7 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
     { rotulo: "Remover da iniciativa", icone: Trash2, perigo: true, separa: true, acao: aoRemover }];
   return <li className={`ini-item ini-v2 lado-${c.lado}${c.pvMax && c.pv === 0 ? " derrotado" : ""}${atual ? " atual" : ""}`} aria-current={atual ? "true" : undefined}>
     <div className="ini-v2-id" title={c.nome}>
-      <CriaturaIdentidade preservarAba nome={c.nome} tipo={c.ref?.tipo ?? "avulso"} retrato={retrato} referencia={c.ref} instancia={{ ...c, habilidades }} tesouro={tesouro} onAgir={c.ref?.tipo === "monstro" ? agir : undefined}
+      <CriaturaIdentidade preservarAba consultaRapida={c.ref?.tipo === "monstro" ? { pv: c.pv, pvMax: c.pvMax, ca: c.ca === undefined ? undefined : c.ca + (c.modificadores ?? []).reduce((s, m) => s + (m.alvo === "ac" ? m.valor : 0), 0), habilidades } : undefined} nome={c.nome} tipo={c.ref?.tipo ?? "avulso"} retrato={retrato} referencia={c.ref} instancia={{ ...c, habilidades }} tesouro={tesouro} onAgir={c.ref?.tipo === "monstro" ? agir : undefined}
         aba={c.ref?.tipo === "monstro" ? criaturaEmJogoSpec(c.encontro ? { encontro: c.encontro.encontroId, criatura: c.encontro.criaturaId } : { combatente: c.id }, c.nome) : undefined}
         detalhes={<>{rotuloLado[c.lado]}{c.ref ? (c.ref.tipo === "monstro" ? " · Bestiário" : c.ref.tipo === "npc" ? " · NPC" : " · personagem") : ""}{c.ca ? ` · CA ${c.ca + (c.modificadores ?? []).reduce((s, m) => s + (m.alvo === "ac" ? m.valor : 0), 0)}` : ""}</>}/>
     </div>

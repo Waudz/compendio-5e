@@ -80,7 +80,8 @@ test('Criatura instanciada: controles de combate independentes e sincronizados',
   await navigate(page, 'Iniciativa');
   await expect(pv).toContainText('PV 14/26');
   // dois grupos lado a lado: a outra instância ao lado do combate
-  await page.getByRole('button', { name: 'Abrir ficha completa de Aranha Gigante 2' }).click();
+  await page.getByRole('button', { name: 'Consultar Aranha Gigante 2' }).click();
+  await page.getByRole('dialog', { name: 'Consulta rápida de Aranha Gigante 2' }).getByRole('button', { name: 'Abrir ficha completa' }).click();
   const d = page.getByRole('dialog', { name: 'Ficha de Aranha Gigante 2', exact: true });
   await d.getByRole('button', { name: 'Mais ações da criatura' }).click();
   await page.getByRole('menuitem', { name: 'Abrir no outro grupo' }).click();

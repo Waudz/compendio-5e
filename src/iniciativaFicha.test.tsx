@@ -24,7 +24,7 @@ let banco: BancoFichas;
 const personagens = { listar: async () => ({ ok: true as const, data: [{ id: "p1", nome: "Lydia", classe: "Guerreira", nivel: 1 }, { id: "p2", nome: "Toran", classe: "Guerreiro", nivel: 1 }] }) };
 const montar = () => render(<AventureirosContext.Provider value={personagens}><RegistrosProvider api={null} fichas={fichasEmMemoria("u1", banco)}><IniciativaPanel/></RegistrosProvider></AventureirosContext.Provider>);
 const fichaDe = (id: string) => banco.fichas.find(f => f.id === id)!;
-const abrirSeletor = async () => { await screen.findByText("Nenhum combatente ainda"); abrirBusca("Personagens"); fireEvent.focus(await screen.findByLabelText("Buscar combatentes")); await screen.findByRole("checkbox", { name: "Selecionar Lydia (personagem)" }); };
+const abrirSeletor = async () => { await screen.findByRole("button", { name: "Adicionar combatentes" }); abrirBusca("Personagens"); fireEvent.focus(await screen.findByLabelText("Buscar combatentes")); await screen.findByRole("checkbox", { name: "Selecionar Lydia (personagem)" }); };
 
 beforeEach(() => {
   localStorage.clear(); escopo = { user: { id: "u1" }, active: { role: "mestre", campaign: { id: "c1", name: "Véu Negro" } } };
@@ -39,19 +39,33 @@ describe("adicionar personagem: PV carregados da ficha", () => {
     await adicionarDaJanela("Lydia (personagem)"); await screen.findByLabelText("Iniciativa de Lydia"); comecarCombate();
     expect((await screen.findByLabelText("PV de Lydia")).textContent).toBe(`PV 5/${MAX}`);
   });
+  it("Selecionar todos marca na hora e inclui todos de uma vez, sem mudar a forma das linhas", async () => {
+    banco.fichas.push({ id: "p2", campaignId: "c1", ownerId: "u2", revision: 1, draft: draft({ id: "p2", name: "Toran", currentHp: 7 }), updatedAt: "" });
+    montar();
+    const todos = await screen.findByRole("button", { name: "Selecionar todos os aventureiros" });
+    const caixa = (n: string) => screen.getByRole("checkbox", { name: `Incluir ${n}` }) as HTMLInputElement;
+    // fora do combate as linhas já têm os mesmos controles (desativados)
+    expect((screen.getByLabelText("Iniciativa de Lydia") as HTMLInputElement).disabled).toBe(true);
+    fireEvent.click(todos);
+    expect(caixa("Lydia").checked && caixa("Toran").checked).toBe(true);   // marca antes de as fichas chegarem
+    await waitFor(() => expect((screen.getByLabelText("Iniciativa de Toran") as HTMLInputElement).disabled).toBe(false));
+    expect((screen.getByLabelText("Iniciativa de Lydia") as HTMLInputElement).disabled).toBe(false);
+    expect(screen.getByText("Faltam 2 iniciativas.")).toBeTruthy();
+    expect((todos as HTMLButtonElement).disabled).toBe(true);
+  });
   it("personagem sem ficha guiada: bloqueia inclusão e não oferece PV manual", async () => {
     montar(); await abrirSeletor();
     expect(screen.queryByLabelText(/PV máximo manual/)).toBeNull();
     await adicionarDaJanela("Toran (personagem)");
     expect(await screen.findByText(/Não foi possível adicionar Toran/)).toBeTruthy();
-    expect(screen.getByText("Nenhum combatente ainda")).toBeTruthy();
+    expect(screen.getByText("Escolha quem vai ao combate.")).toBeTruthy();   // ninguém entrou
   });
   it("sem rede ao ler a ficha: bloqueia inclusão e avisa", async () => {
     montar(); await abrirSeletor(); banco.rede.caida = true;
     await adicionarDaJanela("Lydia (personagem)");
     expect(await screen.findByText(/Não foi possível adicionar Lydia/)).toBeTruthy();
     expect(screen.queryByLabelText("PV de Lydia")).toBeNull();
-    expect(screen.getByText("Nenhum combatente ainda")).toBeTruthy();
+    expect(screen.getByText("Escolha quem vai ao combate.")).toBeTruthy();
   });
 });
 
