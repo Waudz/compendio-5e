@@ -1,6 +1,6 @@
 # Aplicar a 0069 — chave do assistente (conector do Claude)
 
-**Estado:** proposta, não aplicada. Depende da `0068` (numeração).
+**Estado:** proposta, não aplicada. Vem depois da `0068` (só pela numeração; não depende dela).
 
 ## O que muda, em termos simples
 
@@ -18,6 +18,9 @@
 2. Publicar a função Edge `assistente` **sem verificação de JWT** (a chave do assistente não é um JWT do Supabase):
    - pelo conector do Supabase no Claude: `deploy_edge_function` com os arquivos `index.ts` e `nucleo.gen.js` de
      `supabase/functions/assistente/`, `verify_jwt: false`; ou
+   - pelo conector, sem colar o arquivo grande: publicar só um `index.ts` igual ao do repositório, trocando a importação
+     `'./nucleo.gen.js'` por `'https://cdn.jsdelivr.net/gh/Waudz/compendio-5e@2cf085e2f53fdd60b976eaa15e367144712c445c/supabase/functions/assistente/nucleo.gen.js'`
+     (o mesmo arquivo, preso a um commit; `nucleo.gen.js` tem ~800 KB porque carrega o catálogo de itens); ou
    - pela linha de comando: `npx supabase functions deploy assistente --no-verify-jwt --project-ref gwcttjlxzelzjhbuitmi`.
 3. Publicar o app (a seção "Assistente (Claude)" em Gerenciar campanha só aparece quando a 0069 existe).
 4. No app: Gerenciar campanha → Assistente (Claude) → Gerar endereço do conector → copiar.
@@ -25,8 +28,13 @@
 
 ## Conferir
 
+Antes: `select to_regnamespace('private_assistente');` → vazio (nada da 0069 existe).
+
+Depois:
+
 - `select count(*) from private_assistente.chaves;` → 0 logo após aplicar.
 - `select public.assistant_call('cmp_' || repeat('0', 64), 'campanha', '{}');` → erro `chave_invalida`.
+- `POST https://gwcttjlxzelzjhbuitmi.supabase.co/functions/v1/assistente` sem chave → 401 com a mensagem "Falta a chave do assistente".
 
 ## Reverter
 
