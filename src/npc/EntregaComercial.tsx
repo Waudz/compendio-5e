@@ -21,7 +21,7 @@ import {
 import "../itens/movimentacao.css";
 import "./caixa.css";
 
-export type LinhaComercial = { item: string; nome: string; disponivel: number; preco?: Preco; itemId?: string; baseItemId?: string; imageId?: string; tipo?: "produto" | "consumo" | "servico" | "levar" };
+export type LinhaComercial = { item: string; nome: string; disponivel: number; preco?: Preco; itemId?: string; baseItemId?: string; imageId?: string; tipo?: "produto" | "consumo" | "servico" | "levar"; /** Serviço: como este comerciante o chama (0080). */ detalhe?: string };
 type Destino = { id: string; nome: string };
 type Origem = { comercio?: string; storage?: string; version: number };
 type Entrega = LinhaComercial & { destino: string; quantidade: number; chave: number; gratis?: boolean; /** 0075: variação do catálogo escolhida nesta linha. */ variacao?: string };
@@ -55,7 +55,7 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
 }) {
   const codex = useCodexApi(), api = codex?.entregaComercial;
   const { ativas } = useDenominacoesDaCampanha();
-  const linhaServico = (s: Servico): LinhaComercial => ({ item: s.id, nome: s.name, tipo: "servico", preco: s.price, disponivel: Infinity });
+  const linhaServico = (s: Servico): LinhaComercial => ({ item: s.id, nome: s.name, tipo: "servico", preco: s.price, disponivel: Infinity, detalhe: s.variation });
   const destinoInicial = pessoas.length === 1 ? pessoas[0].id : "";
   const [linhas, setLinhas] = useState<Entrega[]>(() => [...itens, ...(servicoInicial ? [linhaServico(servicoInicial)] : []), ...servicosIniciais.map(linhaServico)]
     .map((i, chave) => ({ ...i, destino: destinoInicial, quantidade: 1, chave })));
@@ -234,7 +234,7 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
           return <li key={l.chave} className={"caixa-linha" + (l.gratis ? " gratis" : "")} aria-label={l.nome}>
             <div className="caixa-produto">
               {l.itemId ? <span className="caixa-img"><ImagemDoExemplar itemId={l.itemId} baseItemId={l.baseItemId} imageId={l.imageId}/></span> : null}
-              <span><strong>{l.nome}</strong><small>{l.tipo === "servico" ? "Serviço" : Number.isFinite(l.disponivel) ? `${l.disponivel} em estoque` : "Estoque ilimitado"}</small></span>
+              <span><strong>{l.nome}</strong><small>{l.tipo === "servico" ? (l.detalhe ? `Serviço · ${l.detalhe}` : "Serviço") : Number.isFinite(l.disponivel) ? `${l.disponivel} em estoque` : "Estoque ilimitado"}</small></span>
             </div>
             <span className="caixa-campo caixa-para"><small>Para</small>
               <select aria-label={`Destinatário de ${l.nome}`} value={l.destino} onChange={e => alterar(l.chave, { destino: e.target.value })}>

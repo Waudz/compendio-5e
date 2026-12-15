@@ -3,7 +3,7 @@ import { srdItem } from '../catalogue/srd-2014-items';
 import type { Deposito, Preco } from './Comercio';
 import type { ItemDeNpc } from './InventarioNpc';
 
-export type Servico = { id: string; catalogId?: string; name: string; category: string; description?: string; price: Preco; unit: string; image?: string };
+export type Servico = { id: string; catalogId?: string; name: string; category: string; description?: string; price: Preco; unit: string; image?: string; /** 0080: como o serviço se chama NESTE comerciante (o nome original continua sendo `name`). */ variation?: string };
 const padroes = ['esquálida', 'pobre', 'modesta', 'confortável', 'rica', 'aristocrática'];
 const ids = ['esqualida', 'pobre', 'modesta', 'confortavel', 'rica', 'aristocratica'];
 const acomodacao: Preco[] = [{v:7,u:'cp'},{v:1,u:'sp'},{v:5,u:'sp'},{v:8,u:'sp'},{v:2,u:'gp'},{v:4,u:'gp'}];
