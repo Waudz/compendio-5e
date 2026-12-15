@@ -68,7 +68,8 @@ it('troco: paga com outra moeda quando falta a do preço',async()=>{
  const outro=await rpc(master,'codex_save',cid,null,0,JSON.stringify({category:'npc',systemId:'dnd5e-2014',title:'Caio',description:[],fields:{},sheet:[]})) as string;
  await rpc(master,'codex_npc_inventory_save',cid,outro,0,'[]',JSON.stringify({gp:1}));
  await trade(master,npc,outro,'a',1,{v:5,u:'sp'},5);
- expect((await inv(outro)).coins).toMatchObject({sp:5});
+ // desde a 0067 o troco sai nas maiores denominações ativas: 1 po - 5 pp = 5 pp = 1 pe
+ expect((await inv(outro)).coins).toMatchObject({gp:0,ep:1});
  expect((await inv(npc)).coins).toMatchObject({gp:2,sp:5});
 });
 

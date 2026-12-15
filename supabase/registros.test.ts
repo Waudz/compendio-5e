@@ -184,7 +184,8 @@ describe("segurança das funções e reversão", () => {
   });
   it("a reversão exige confirmação quando há dados e a migração pode ser reaplicada", async () => {
     const t = new PGlite(); await t.exec(stub);
-    for (const f of files()) await t.exec(sql(f));
+    // Só até a 0051: as reversões da 0052 em diante suspendem operações sem apagar tabelas ou vínculos (de propósito), então a cadeia destrutiva abaixo não as atravessa.
+    for (const f of files().filter(f => f < "0052")) await t.exec(sql(f));
     await t.query("insert into auth.users (id, email) values ($1, 'a@x')", [U.ana]);
     const c = (await as(U.ana, "select public.create_campaign('M','') as r", [], t)).rows[0].r as string;
     await as(U.ana, "insert into public.notes (campaign_id, kind, title) values ($1, 'board', 'Q')", [c], t);
