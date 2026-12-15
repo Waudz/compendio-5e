@@ -56,9 +56,10 @@ function Janela({ campaignId, encontros, emCombate, adicionar, enviar, avulso, p
   const q = sem(busca.trim());
   const vivoOuPedido = (id: string) => mortos || vidas.estadoDe(id) !== "morto";
   const mostraPessoas = aba === "Todos" || aba === "Personagens";
-  const listaPessoas = Array.isArray(pessoas) ? pessoas.filter(p => vivoOuPedido(p.id) && (sem(`${p.nome} ${p.busca ?? ""}`).includes(q) || sem(p.classe).includes(q))) : [];
+  // quem já está no combate não aparece: a janela só mostra quem ainda pode entrar
+  const listaPessoas = Array.isArray(pessoas) ? pessoas.filter(p => !emCombate.has(`personagem:${p.id}`) && vivoOuPedido(p.id) && (sem(`${p.nome} ${p.busca ?? ""}`).includes(q) || sem(p.classe).includes(q))) : [];
   const comFicha = banco ? conhecimento.items.filter(temFicha) : [];
-  const listaNpcs = comFicha.filter(e => vivoOuPedido(e.id) && sem(`${e.title} ${e.fields?.nickname ?? ""}`).includes(q));
+  const listaNpcs = comFicha.filter(e => !emCombate.has(`personagem:${e.id}`) && !emCombate.has(`npc:${e.id}`) && vivoOuPedido(e.id) && sem(`${e.title} ${e.fields?.nickname ?? ""}`).includes(q));
   const haMortos = [...(Array.isArray(pessoas) ? pessoas : []), ...comFicha].some(e => vidas.estadoDe(e.id) === "morto");
   // o catálogo tem centenas de criaturas: em "Todos" só aparecem ao pesquisar; no filtro, as primeiras
   const mostraMonstros = aba === "Bestiário" || (aba === "Todos" && !!q);
@@ -84,10 +85,14 @@ function Janela({ campaignId, encontros, emCombate, adicionar, enviar, avulso, p
         if (!r.ok) throw new Error(`Não foi possível adicionar ${nome}: ${r.erro}`);
         return { pvMax: r.dados.max, pvAtual: r.dados.atual };
       };
-      for (const p of Array.isArray(pessoas) ? pessoas : []) if (marcado(`p:${p.id}`)) escolha.personagens.push({ id: p.id, nome: p.nome, ...await pvDe(p.id, p.nome) });
+      // as fichas são lidas ao mesmo tempo (antes, uma depois da outra)
+      // (sem ninguém com ficha marcado, nada espera: monstros e avulsos entram na hora)
+      const comPv = (Array.isArray(pessoas) ? pessoas : []).filter(p => marcado(`p:${p.id}`)), npcsComPv = comFicha.filter(e => marcado(`n:${e.id}`) && e.characterSheet);
+      if (comPv.length) escolha.personagens = await Promise.all(comPv.map(async p => ({ id: p.id, nome: p.nome, ...await pvDe(p.id, p.nome) })));
+      const npcsComFicha = new Map(npcsComPv.length ? await Promise.all(npcsComPv.map(async e => [e.id, await pvDe(e.id, nomeDoRegistro(e))] as const)) : []);
       for (const e of comFicha) if (marcado(`n:${e.id}`)) {
         const nome = nomeDoRegistro(e);
-        if (e.characterSheet) { escolha.npcs.push({ id: e.id, nome, tipo: "personagem", ...await pvDe(e.id, nome) }); continue; }
+        if (e.characterSheet) { escolha.npcs.push({ id: e.id, nome, tipo: "personagem", ...npcsComFicha.get(e.id)! }); continue; }
         const m = criaturas.get(e.id);
         if (!m) throw new Error(`A ficha de ${nome} ainda está carregando.`);
         escolha.npcs.push({ id: e.id, nome, tipo: "npc", pvMax: m.pv, pvAtual: Math.min(m.pv, vidas.mapa.get(e.id)?.pv ?? m.pv), ca: m.ca, destreza: m.atributos.dex });
@@ -102,7 +107,12 @@ function Janela({ campaignId, encontros, emCombate, adicionar, enviar, avulso, p
       <input type="checkbox" className="sel-circulo" aria-label={`Selecionar ${rotulo}`} disabled={jaEsta} checked={!jaEsta && marcado(chave)} onChange={e => marcar(chave, e.target.checked)}/>
       {imagem}<span className="ac-nome"><strong>{nome}</strong><small>{[detalhe, jaEsta ? "Já está no combate" : ""].filter(Boolean).join(" · ")}</small></span>
     </label>{extra}</li>;
-  const marcarGrupo = (chaves: string[]) => { setErro(null); setMarcados(a => [...new Set([...a, ...chaves])]); };
+  /** "Selecionar todos" de uma seção; com todos já marcados, o mesmo botão vira "Limpar seleção". */
+  const alternarGrupo = (chaves: string[], rotulo: string) => {
+    const todos = chaves.length > 0 && chaves.every(marcado);
+    return <button type="button" className="btn-link" disabled={!chaves.length} aria-label={todos ? `Limpar seleção de ${rotulo}` : `Selecionar todos os ${rotulo}`}
+      onClick={() => { setErro(null); setMarcados(a => (todos ? a.filter(c => !chaves.includes(c)) : [...new Set([...a, ...chaves])])); }}>{todos ? "Limpar seleção" : "Selecionar todos"}</button>;
+  };
   const npcLinha = (e: Conhecimento) => linha(`n:${e.id}`, nomeDoRegistro(e), `NPC${vidas.estadoDe(e.id) === "morto" ? " · morto" : ""}`, <RetratoQuadrado tipo="npc" tamanho={36}/>, nomeDoRegistro(e), emCombate.has(`personagem:${e.id}`) || emCombate.has(`npc:${e.id}`));
 
   return <Modal titulo="Adicionar combatentes" onFechar={aoFechar} largura={720} sistema="sistema-dnd" alturaFixa ocupado={lendo} acoes={aba === "Combatente avulso" ? <button type="button" className="btn-secondary" onClick={aoFechar}>Fechar</button> : <>
@@ -121,14 +131,14 @@ function Janela({ campaignId, encontros, emCombate, adicionar, enviar, avulso, p
           {modo === "definir" && <label>Valor<input inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)}/></label>}
         </fieldset>}
         {mostraPessoas && <section aria-label="Personagens da campanha"><h3>Aventureiros</h3>
-          <button type="button" className="btn-link" disabled={!listaPessoas.some(p => !emCombate.has(`personagem:${p.id}`))} onClick={() => marcarGrupo(listaPessoas.filter(p => !emCombate.has(`personagem:${p.id}`)).map(p => `p:${p.id}`))}>Selecionar aventureiros</button>
+          {listaPessoas.length > 0 && alternarGrupo(listaPessoas.map(p => `p:${p.id}`), "aventureiros")}
           {!fonte ? <p className="muted">Não foi possível acessar os personagens da campanha.</p>
             : pessoas === undefined ? <p className="muted" role="status">Carregando personagens…</p>
             : pessoas === "erro" ? <Aviso erro t="Não foi possível carregar os personagens da campanha." onRetry={() => setTentativa(n => n + 1)}/>
-            : !listaPessoas.length && !listaNpcs.length ? <p className="muted">{busca ? "Nenhum resultado." : "Nenhum personagem nesta campanha."}</p> : null}
+            : !listaPessoas.length && !listaNpcs.length ? <p className="muted">{busca ? "Nenhum resultado." : pessoas.length ? "Todos os aventureiros já estão no combate." : "Nenhum personagem nesta campanha."}</p> : null}
           <ul className="ac-lista">{listaPessoas.map(p => linha(`p:${p.id}`, p.nome, p.classe, <RetratoQuadrado tipo="personagem" tamanho={36} src={p.retratoUrl}/>, `${p.nome} (personagem)`, emCombate.has(`personagem:${p.id}`)))}</ul>
           {listaNpcs.length > 0 && <section aria-label="NPCs aliados"><h3>NPCs aliados</h3>
-            <button type="button" className="btn-link" onClick={() => marcarGrupo(listaNpcs.filter(e => !emCombate.has(`npc:${e.id}`) && !emCombate.has(`personagem:${e.id}`)).map(e => `n:${e.id}`))}>Selecionar NPCs aliados</button>
+            {alternarGrupo(listaNpcs.map(e => `n:${e.id}`), "NPCs aliados")}
             <ul className="ac-lista">{listaNpcs.map(npcLinha)}</ul></section>}
           {haMortos && <label className="cd-check"><input type="checkbox" checked={mortos} onChange={e => setMortos(e.target.checked)}/> Incluir mortos</label>}
         </section>}

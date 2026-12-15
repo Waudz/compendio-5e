@@ -2,8 +2,7 @@ import { useComRetratosDosNpcs } from "./npc/RetratoDoNpc";
 import { useBancoDeNpcs, useFichasComNpcs, useVidas } from "./npc/estado";
 import { confirmarApp } from "./ui/ConfirmarGlobal";
 import { BuscaCombatentes, type EscolhaDeCombatentes } from "./BuscaCombatentes";
-import { PreparacaoDaIniciativa, type AventureiroDaPreparacao } from "./PreparacaoDaIniciativa";
-import { lerPvFicha } from "./pvFicha";
+import { PreparacaoDaIniciativa } from "./PreparacaoDaIniciativa";
 import { useFecharMenu } from "./useFecharMenu";
 import { Linha, type Aplicar } from "./IniciativaLinha";
 import { ChevronLeft, ChevronRight, Ellipsis, LayoutGrid, List, Plus, RotateCcw, Swords, Trash2, Columns2 } from "lucide-react";
@@ -121,7 +120,8 @@ export function IniciativaPanel() {
   };
   /** Uma confirmação, uma inclusão: personagens primeiro, depois NPCs e criaturas do Bestiário juntos (para entrarem uma só vez no encontro em andamento). */
   const adicionarEscolhidos = (escolha: EscolhaDeCombatentes) => {
-    for (const p of escolha.personagens) adicionarPersonagem(p, p.pvMax, p.pvAtual);
+    // todos os personagens escolhidos entram numa única alteração (uma gravação), não um por um
+    if (escolha.personagens.length) aplicar(e => escolha.personagens.reduce((acc, p) => comPersonagem(acc, p, p.pvMax, p.pvAtual), e));
     const jaEsta = (e: EstadoCombate, id: string) => e.combatentes.some(c => (c.ref?.tipo === "personagem" || c.ref?.tipo === "npc") && c.ref.id === id);
     const passos: ((e: EstadoCombate) => EstadoCombate)[] = [], bonusDe: Record<string, number> = {}, rolou: Record<string, Rolagem> = {};
     /* NPC entra uma única vez; o lado começa neutro e a iniciativa é rolada quando a ficha é de criatura. */
@@ -146,7 +146,6 @@ export function IniciativaPanel() {
     incluir(e => passos.reduce((acc, passo) => passo(acc), e));
   };
   const comPersonagem = (e: EstadoCombate, p: { id: string; nome: string }, pvMax: number, pvAtual: number) => e.combatentes.some(c => c.ref?.tipo === "personagem" && c.ref.id === p.id) ? e : adicionar(e, { nome: p.nome, lado: "aliado", ...(pvMax ? { pv: pvAtual ?? pvMax, pvMax } : {}), ref: { tipo: "personagem", id: p.id } });
-  const adicionarPersonagem = (p: { id: string; nome: string }, pvMax?: number, pvAtual?: number) => { if (pvMax === undefined || pvAtual === undefined) return; aplicar(e => comPersonagem(e, p, pvMax, pvAtual)); };
   const ordem = vivo ? ordenar(vivo.combatentes) : [];
   const inaptos = new Set(vivo?.combatentes.filter(c => !apto(c)).map(c => c.id));
   const ninguemApto = ordem.length > 0 && inaptos.size === ordem.length;
@@ -197,15 +196,6 @@ export function IniciativaPanel() {
     setErroFinalizar(r.ok ? null : r.error);
     await vit.loja?.ler([id]);
   };
-  /** Os PV vêm da ficha; quem não puder ser lido fica de fora, com o motivo. As fichas são lidas ao mesmo tempo e todos entram
-   *  numa única alteração do combate (uma gravação), em vez de um por um. */
-  const incluirAventureiros = async (lista: AventureiroDaPreparacao[]): Promise<string | null> => {
-    const lidos = await Promise.all(lista.map(async p => ({ p, r: fichas ? await lerPvFicha(fichas, p.id) : undefined })));
-    const falhas = lidos.flatMap(({ p, r }) => (r?.ok ? [] : [`${p.nome}: ${r && !r.ok ? r.erro : "ficha indisponível"}`]));
-    const prontos = lidos.flatMap(({ p, r }) => (r?.ok ? [{ p, pv: r.dados }] : []));
-    if (prontos.length && !aplicar(e => prontos.reduce((acc, { p, pv }) => comPersonagem(acc, p, pv.max, pv.atual), e))) return "Não foi possível alterar o combate agora. Tente de novo.";
-    return falhas.length ? `Não foi possível adicionar ${falhas.join("; ")}` : null;
-  };
   const preparando = !!combate?.preparando;
   const busca = (lateral?: React.ReactNode) => combate && <BuscaCombatentes preparando={preparando} lateral={lateral} campaignId={campaignId} encontros={encontros.status === "pronto" ? encontros.valor : null} adicionar={adicionarEscolhidos} emCombate={new Set(combate.combatentes.flatMap(c => [...(c.encontro ? [`${c.encontro.encontroId}:${c.encontro.criaturaId}`] : []), ...(c.ref ? [`${c.ref.tipo}:${c.ref.id}`] : [])]))}
       enviar={enc => { if (!aplicar(e => enviarParaCombate(e, enc))) return; lojaEnc.aplicar(l => l.map(x => x.id === enc.id ? marcarEnviado(x, enc) : x)); }} avulso={<form className="ini-form" onSubmit={submeter} aria-label="Adicionar combatente">
@@ -225,7 +215,7 @@ export function IniciativaPanel() {
     {combate && <>
       {(!loja.nuvem || loja.sync === "falha" || loja.sync === "conflito" || loja.sync === "permissao") && <ModoArmazenamento nuvem={loja.nuvem} sync={loja.sync} mensagem={loja.mensagem} o="o combate" onTentar={loja.tentar} onRecarregar={() => void loja.recarregar()}/>}
       {loja.nuvem && <BackupLocal chave={chaveCombate(userId, campaignId)} rotulo="combate"/>}
-      {preparando ? <PreparacaoDaIniciativa combate={vivo!} campaignId={campaignId} retratos={retratos} bonus={mods} aplicar={aplicar} adicionarAventureiros={incluirAventureiros}
+      {preparando ? <PreparacaoDaIniciativa combate={vivo!} campaignId={campaignId} retratos={retratos} bonus={mods} aplicar={aplicar}
         remover={ids => removerCombatente(x => ids.reduce((acc, id) => remover(acc, id), x))} iniciar={() => aplicar(x => iniciarCombate(x, inaptos))} descartar={() => setFinalizando(true)} adicionar={busca()}/> : <>
       <div className="ini-turnos-topo"><FaixaTurnos ordem={ordem} turno={combate.turno} retratos={retratos}/>
       <div className="ini-barra ini-controles-turno">
