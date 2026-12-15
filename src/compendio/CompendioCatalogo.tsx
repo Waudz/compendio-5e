@@ -18,6 +18,7 @@ import {itemSpec} from './DetalheItem';
 import {aplicarDaCampanha,useDefinicoes} from './definicoes';
 import {CriarDefinicao} from './EditorDefinicao';
 import {BotaoDistribuirItens} from '../itens/DistribuirItens';
+import {BotaoHistoricoDeMovimentacoes} from '../itens/HistoricoDeMovimentacoes';
 import {indexar} from '../catalogue/nucleo/busca';
 import {EsqueletoLista} from './Esqueleto';
 import {useConhecimento} from './conhecimento';
@@ -83,7 +84,7 @@ export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVolt
   return lista.map(x=>({id:cat.idDe(x),nome:cat.nomeDe(x),spec:specDe(cat.idDe(x),cat.nomeDe(x))}));
  };
  const categoriaAtual=chaveLat?String(filters[chaveLat]??''):'';
- const pagina=<div className="content cd-page compendio cat"><CabecalhoCategoria title={cat.id==='monstros'?'Bestiário':cat.rotulo} onBack={onVoltar??(()=>onOpenContent({kind:'secao',ref:'compendio'}))} actions={tipo&&active?.role==='mestre'&&!definicoes.indisponivel&&knowledge.api?.saveDefinition?<>{tipo==='item'&&<BotaoDistribuirItens/>}<CriarDefinicao kind={tipo} onOpenContent={onOpenContent}/></>:undefined}/>
+ const pagina=<div className="content cd-page compendio cat"><CabecalhoCategoria title={cat.id==='monstros'?'Bestiário':cat.rotulo} onBack={onVoltar??(()=>onOpenContent({kind:'secao',ref:'compendio'}))} actions={tipo&&active?.role==='mestre'&&!definicoes.indisponivel&&knowledge.api?.saveDefinition?<>{tipo==='item'&&<><BotaoHistoricoDeMovimentacoes/><BotaoDistribuirItens/></>}<CriarDefinicao kind={tipo} onOpenContent={onOpenContent}/></>:undefined}/>
  {categoriaInicial==='classes'&&<div className="cd-filters" role="group" aria-label="Categorias de classe">{['classes','subclasses'].map(id=><button key={id} aria-pressed={catId===id} onClick={()=>{setCatId(id);setQuery('');setFilters({});setOrder('');setLimit(PAGINA);}}>{id==='classes'?'Classes':'Subclasses'}</button>)}</div>}
  <FerramentasCategoria searchLabel="Pesquisar no Compêndio" placeholder={`Pesquisar em ${(cat.id==='monstros'?'Bestiário':cat.rotulo).toLowerCase()}…`} query={query} onQuery={pesquisar} view={view} onView={setView} order={order} onOrder={setOrder} filtros={filtrosDaBarra} personalizados={extrasDaBarra} sortOptions={[{value:'',label:query?'Relevância':'Padrão'},...cat.ordenacoes.map(x=>({value:x.id,label:x.rotulo}))]}/>
  {!index&&!error&&<EsqueletoLista rotulo={cat.rotulo} visao={view}/>} {error&&<Aviso erro t={error} onRetry={()=>setRetry(v=>v+1)}/>}

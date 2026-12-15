@@ -1,0 +1,13 @@
+/* Histórico consolidado de movimentações (0075): a mesma linha do histórico da ficha, com o saldo antes e depois. */
+.hist-mov { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hist-mov-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.hist-mov-lista > li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; overflow-wrap: anywhere; border-bottom: 1px solid var(--line); }
+.hist-mov-lista > li:last-child { border-bottom: 0; }
+.hist-mov-icone { width: 28px; height: 28px; border-radius: 7px; background: var(--bg); display: inline-flex; align-items: center; justify-content: center; color: var(--accent-text); }
+.hist-mov-texto { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hist-mov-texto small { color: var(--text-2); font-size: 12px; }
+.hist-mov-texto strong { font-variant-numeric: tabular-nums; }
+.hist-mov-texto strong.entrada { color: var(--vida-alta); }
+.hist-mov-texto strong.saida { color: var(--danger); }
+.hist-mov-saldo { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.hist-mov-lista time { font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
