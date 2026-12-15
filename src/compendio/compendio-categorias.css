@@ -415,8 +415,6 @@
 .cd-cards.grade > li.cd-com-estado { position:relative; align-self:start; }
 .cd-cards.grade > li.cd-com-estado footer { position:absolute; top:6px; right:6px; z-index:2; min-height:0; margin:0; padding:0; }
 .cd-cards.grade > li.cd-com-estado footer > small { display:none; }
-.cd-cards.grade > li.cd-com-estado .cd-card-estado-vazio { display:none; }
-.cd-cards.grade > li.cd-com-estado .cd-card-operacional-detalhes:empty { display:none; }
 .cd-cards.grade > li.cd-com-estado .cd-card-operacional-detalhes { margin-bottom:10px; }
 .cd-cards.grade > li.cd-com-estado .cd-card-estado { padding-bottom:10px; }
 
@@ -440,6 +438,6 @@
 
 /* Cartões e linhas de personagem: todos com a mesma altura, com ou sem detalhe, PV ou selo */
 .cd-cards.grade > li.cd-com-estado .cd-card-operacional-detalhes { box-sizing:border-box; height:36px; margin:8px 12px 0; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:16px; }
-.cd-cards.grade > li.cd-com-estado .cd-card-estado { box-sizing:border-box; height:50px; overflow:hidden; }
+.cd-cards.grade > li.cd-com-estado .cd-card-estado { box-sizing:border-box; height:40px; overflow:hidden; }
 .cd-cards.enxuto.lista > li.cd-com-estado { min-height:60px; align-items:center; }
 .cd-cards.enxuto.lista > li.cd-com-estado .retrato-q { width:44px !important; height:44px !important; flex:none; }
