@@ -79,7 +79,7 @@ export function RelacoesRegistro({id,onOpenContent}:{id:string;onOpenContent:(s:
  const master=active?.role==='mestre';
  const narrativos=vinculos.links.filter(l=>!ehDescobertaDoVinculo(l)&&!(l.outgoing&&(l.kind==='originates'||l.kind==='resident'))),descobertas=<DescobertasRelacionadas id={id} links={vinculos.links} items={dados.items} onOpenContent={onOpenContent}/>;
  if(!master&&!narrativos.length&&!vinculos.error)return descobertas;
- return <><section className="cd-relations" aria-label="Registros relacionados">{narrativos.length>0&&<h2>Registros relacionados</h2>}{(vinculos.error||acoes.error)&&<Aviso erro t={vinculos.error??acoes.error!}/>}
+ return <><section className="cd-relations" aria-label="Relacionados">{narrativos.length>0&&<h2>Relacionados</h2>}{(vinculos.error||acoes.error)&&<Aviso erro t={vinculos.error??acoes.error!}/>}
  <ListaVinculos links={editar?vinculos.links:narrativos} rows={vinculos.data.rows} onOpenContent={onOpenContent} controles={master&&editar?acoes.controlesVinculo:undefined}/>
  {master&&<div className="cd-share-actions">{editar&&<NovoVinculoBotao id={id} vinculos={vinculos}/>}<button type="button" className="btn-link" aria-pressed={editar} onClick={()=>setEditar(v=>!v)}>{editar?'Concluir edição':'Editar vínculos'}</button></div>}</section>{descobertas}</>;
 }
