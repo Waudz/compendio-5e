@@ -1,4 +1,4 @@
-// Migração 0071 (PROPOSTA) em PostgreSQL em memória (PGlite). Dados FICTÍCIOS; não é o Supabase hospedado.
+// Migração 0071 em PostgreSQL em memória (PGlite). Dados FICTÍCIOS; não é o Supabase hospedado.
 import { randomUUID } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
