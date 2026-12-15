@@ -246,6 +246,8 @@ export interface CodexApi {
   distribuirOrigens?(cid: string, pedido: { encontroId: string; entradas: EntradaDeLoot[]; versao: number; operacao: string }): Promise<{ encounterVersion: number }>;
   coletarLoteDoDeposito?(cid: string, id: string, entradas: EntradaDeColeta[], encontro: { id: string; versao: number }): Promise<{ items: ItemDeNpc[]; coins: InventarioDeNpc["coins"]; version: number; encounterVersion: number }>;
   inventarioNpc?(): Promise<boolean>;
+  /** 0074: inventário do grupo (um recipiente da campanha que todos os membros veem). */
+  grupo?: import("../grupo/tipos").ApiDoGrupo;
   lerInventarioNpc?(cid: string, noteId: string): Promise<InventarioDeNpc>;
   salvarInventarioNpc?(cid: string, noteId: string, version: number, items: InventarioDeNpc["items"], coins: InventarioDeNpc["coins"]): Promise<InventarioDeNpc>;
   /** Entrega a um personagem; não existe retirada sem destino. */
@@ -379,6 +381,18 @@ function conferirComercio(r: { error: unknown }): void {
   const m = (r.error as { message?: string } | null)?.message;
   if (r.error) throw Error(Object.entries(RECUSAS_DE_COMERCIO).find(([k]) => m?.includes(k))?.[1] ?? "Não foi possível gravar. Nada foi alterado.");
 }
+const RECUSAS_DO_GRUPO: Record<string, string> = {
+  quantidade_insuficiente: "Não há mais essa quantidade. O inventário foi atualizado.",
+  moedas_insuficientes: "Não há moedas suficientes. Nada foi alterado.",
+  personagem_indisponivel: "Você só pode mover itens dos seus próprios personagens.",
+  destino_cheio: "O destino não comporta tantas moedas. Nada foi alterado.",
+  sem_permissao: "Você não participa desta campanha.",
+};
+function conferirGrupo(r: { error: unknown }): void {
+  const m = (r.error as { message?: string } | null)?.message;
+  if (r.error) throw Error(Object.entries(RECUSAS_DO_GRUPO).find(([k]) => m?.includes(k))?.[1] ?? conferirComercioMensagem(m));
+}
+const conferirComercioMensagem = (m?: string) => Object.entries(RECUSAS_DE_COMERCIO).find(([k]) => m?.includes(k))?.[1] ?? "Não foi possível gravar. Nada foi alterado.";
 const recusaDoInventario = (error: unknown) => {
   const m = (error as { message?: string } | null)?.message ?? "";
   if (m.includes("quantidade_insuficiente")) return "O NPC não tem mais essa quantidade. A lista foi atualizada.";
@@ -544,6 +558,13 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       vender: async (cid, c, destino, linhas, pagar, operacao) => conferirComercio(await client.rpc("codex_comercio_vender", {
         p_campaign: cid, p_comercio: c.id, p_version: c.version, p_destino: destino, p_linhas: linhas, p_pagar: pagar, p_operation: operacao,
       })),
+    },
+    grupo: {
+      disponivel: async () => { const r = await client.rpc("codex_grupo_capability"); return !r.error && r.data === true; },
+      ler: async (cid) => { const r = await client.rpc("codex_grupo", { p_campaign: cid }); if (r.error) throw Error(ERRO_CODEX); return r.data as import("../grupo/tipos").InventarioDoGrupo; },
+      mover: async (cid, personagem, pegar, linhas, moedas, operacao) => conferirGrupo(await client.rpc("codex_grupo_mover", { p_campaign: cid, p_personagem: personagem, p_pegar: pegar, p_lines: linhas.map(l => ({ item: l.item, quantity: l.quantidade })), p_coins: moedas && Object.values(moedas).some(v => (v ?? 0) > 0) ? moedas : null, p_operation: operacao })),
+      consumir: async (cid, alvo, operacao) => conferirGrupo(await client.rpc("codex_grupo_consumir", { p_campaign: cid, p_item: alvo.item ?? null, p_quantity: alvo.item ? alvo.quantidade ?? 1 : null, p_coins: alvo.moedas ?? null, p_operation: operacao })),
+      montarias: async (cid, ids) => conferirGrupo(await client.rpc("codex_grupo_montarias", { p_campaign: cid, p_mounts: ids })),
     },
     inventarioDosLocais: async () => { const r = await client.rpc("codex_location_inventory_capability"); return !r.error && r.data === true; },
     todosOsDepositos: async (cid) => {

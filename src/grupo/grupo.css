@@ -1,0 +1,6 @@
+/* Atalho do inventário do grupo: no PC ele fica na lateral; no celular, onde a lateral não aparece, entra no topo da lista. */
+.arm-cartoes.grupo-atalho, .btn-link.grupo-atalho { display: none; }
+@media (max-width: 700px) {
+  .arm-cartoes.grupo-atalho { display: grid; margin-bottom: 12px; }
+  .btn-link.grupo-atalho { display: inline-flex; align-items: center; gap: 6px; }
+}
