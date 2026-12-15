@@ -5,7 +5,9 @@ import { EntregaComercial } from "./EntregaComercial";
 const entregar = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const bolsas = vi.hoisted(() => ({ a: { gp: 10 }, b: { cp: 3 }, c: { gp: 1 } } as Record<string, Record<string, number>>));
 const guardador = vi.hoisted(() => vi.fn(async (_cid: string, id: string) => ({ items: [], coins: bolsas[id] ?? {} })));
-vi.mock("../compendio/conhecimento", () => ({ useCodexApi: () => ({ entregaComercial: { entregar }, guardador }) }));
+const v0073 = vi.hoisted(() => ({ ok: false }));
+const api = vi.hoisted(() => ({ entregar: undefined as unknown, v0073: async () => false }));
+vi.mock("../compendio/conhecimento", () => ({ useCodexApi: () => ({ entregaComercial: Object.assign(api, { entregar, v0073: async () => v0073.ok }), guardador }) }));
 vi.mock("../RegistrosContext", () => ({ useDenominacoesDaCampanha: () => ({ ativas: ["cp", "sp", "gp"], lista: [{ chave: "cp", sigla: "PC" }, { chave: "sp", sigla: "PP" }, { chave: "gp", sigla: "PO" }] }) }));
 afterEach(() => { cleanup(); entregar.mockClear(); guardador.mockClear(); });
 
@@ -68,4 +70,20 @@ it("divide igualmente, aplica desconto e cortesia, e Entrega não movimenta moed
   await waitFor(() => expect(entregar).toHaveBeenCalledOnce());
   expect(entregar.mock.calls[0][4]).toEqual([]);
   expect(await screen.findByRole("dialog", { name: "Entrega concluída" })).toBeTruthy();
+});
+
+it("com a 0073, um NPC acompanhante pode pagar pelos personagens", async () => {
+  v0073.ok = true; bolsas.npc = { gp: 3 };
+  render(<EntregaComercial cid="c" origem={{ storage: "d", version: 3 }}
+    itens={[{ item: "a", nome: "Corda", disponivel: 9, preco: { v: 2, u: "gp" } }]}
+    pessoas={pessoas.slice(0, 1)} npcs={[{ id: "npc", nome: "Escudeiro" }]} aoFechar={() => {}} aoEntregar={() => {}} />);
+  const j = within(screen.getByRole("dialog"));
+  fireEvent.change(j.getByLabelText("Quem paga"), { target: { value: "um" } });
+  await j.findByRole("option", { name: "Escudeiro" });
+  fireEvent.change(j.getByLabelText("Pagador"), { target: { value: "npc" } });
+  expect(await j.findByText("Bolsa: 3 PO → 1 PO")).toBeTruthy();
+  fireEvent.click(j.getByRole("button", { name: "Confirmar venda · 2 PO" }));
+  await waitFor(() => expect(entregar).toHaveBeenCalledOnce());
+  expect(entregar.mock.calls[0][4]).toEqual([{ pagador: "npc", valor: 2, moeda: "gp" }]);
+  v0073.ok = false;
 });

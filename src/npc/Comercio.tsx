@@ -287,6 +287,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     {coletiva && cid && <EntregaComercial cid={cid} origem={{ storage: d.id, version: d.version }}
       servicos={d.services ?? []}
       pessoas={pessoasDaEntrega.filter(p => !p.situacao).map(p => ({ id: p.id, nome: p.nome }))}
+      npcs={itens.filter(x => x.category === "npc" && x.id !== d.noteId).map(x => ({ id: x.id, nome: x.title }))}
       catalogo={catalogo} servicoInicial={coletiva.servico} itens={catalogo.filter(i => coletiva.itens.includes(i.item))}
       aoFechar={() => setColetiva(undefined)} aoEntregar={() => { sel.limpar(); setColetiva(undefined); armz?.ler(); }}/>}
     {personalizando && <JanelaPersonalizar item={personalizando} onFechar={() => setPersonalizando(undefined)} onSalvar={v => {

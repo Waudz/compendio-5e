@@ -46,8 +46,9 @@ const QUEM_PAGA: { valor: QuemPaga; rotulo: string }[] = [
 ];
 const limitar = (n: number, max: number) => Math.max(0, Math.min(max, Math.trunc(Number(n) || 0)));
 
-export function EntregaComercial({ cid, origem, itens, catalogo = itens, servicos = [], servicoInicial, pessoas, aoFechar, aoEntregar }: {
+export function EntregaComercial({ cid, origem, itens, catalogo = itens, servicos = [], servicoInicial, pessoas, npcs = [], aoFechar, aoEntregar }: {
   cid: string; origem: Origem; itens: LinhaComercial[]; catalogo?: LinhaComercial[]; servicos?: Servico[]; servicoInicial?: Servico; pessoas: Destino[];
+  /** NPCs que podem pagar (acompanhantes); só com a 0073. Não recebem itens pelo caixa. */ npcs?: Destino[];
   aoFechar: () => void; aoEntregar: () => void;
 }) {
   const codex = useCodexApi(), api = codex?.entregaComercial;
@@ -66,14 +67,18 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
   const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(""), [recibo, setRecibo] = useState<Recibo>();
   const tentativa = useRef<{ pedido: string; id: string }>();
   const proxima = useRef(linhas.length);
-  const nomeDe = (id: string) => pessoas.find(p => p.id === id)?.nome ?? "Personagem";
+  const [v0073, setV0073] = useState(false);
+  useEffect(() => { let vivo = true; void api?.v0073?.().then(ok => { if (vivo) setV0073(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
+  const npcsPagadores = v0073 ? npcs : [];
+  const quemPodePagar = [...pessoas, ...npcsPagadores];
+  const nomeDe = (id: string) => quemPodePagar.find(p => p.id === id)?.nome ?? "Personagem";
   const cobrar = modalidade === "venda";
 
   // contas: tudo em cobre
   const unidade = unidadeDaCampanha(ativas);
   const subtotal = linhas.reduce((s, l) => s + subtotalDaLinha(l), 0);
   const total = comDesconto(subtotal, desconto, ativas);
-  const idsPagadores = quemPaga === "recebe" ? [] : pagadores.filter(id => pessoas.some(p => p.id === id));
+  const idsPagadores = quemPaga === "recebe" ? [] : pagadores.filter(id => quemPodePagar.some(p => p.id === id));
   const parcelas = cobrar && total > 0
     ? parcelasEmCobre(linhas, total, quemPaga, quemPaga === "um" ? idsPagadores.slice(0, 1) : idsPagadores, ativas,
       Object.fromEntries(Object.entries(manual).map(([id, p]) => [id, cobreDe(p)])))
@@ -92,7 +97,7 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
 
   const previa = parcelas.map(p => {
     const bolsa = bolsas[p.pagador];
-    const depois = bolsa ? bolsaDepois(bolsa, pagamentos.filter(x => x.pagador === p.pagador), ativas) : undefined;
+    const depois = bolsa ? bolsaDepois(bolsa, pagamentos.filter(x => x.pagador === p.pagador), ativas, v0073) : undefined;
     return { ...p, bolsa, depois, falta: !!bolsa && !depois };
   });
 
@@ -269,14 +274,19 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
           </span>
           {quemPaga === "um" && <span className="caixa-campo"><small>Pagador</small>
             <select aria-label="Pagador" value={pagadores[0] ?? ""} onChange={e => setPagadores(e.target.value ? [e.target.value] : [])}>
-              <option value="">Escolher</option>{pessoas.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
+              <option value="">Escolher</option>
+              {npcsPagadores.length ? <optgroup label="Personagens">{pessoas.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</optgroup> : pessoas.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
+              {npcsPagadores.length > 0 && <optgroup label="NPCs">{npcsPagadores.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</optgroup>}
             </select></span>}
           {(quemPaga === "igual" || quemPaga === "manual") && <fieldset className="caixa-pagadores">
             <legend>Quem divide</legend>
             {pessoas.length > 1 && <button type="button" className="btn-link" onClick={() => setPagadores(pagadores.length === pessoas.length ? [] : pessoas.map(p => p.id))}>
               {pagadores.length === pessoas.length ? "Desmarcar todos" : "Selecionar todos"}</button>}
-            {pessoas.map(p => <label key={p.id}><input type="checkbox" checked={pagadores.includes(p.id)}
+            {[...pessoas, ...npcsPagadores.filter(n => pagadores.includes(n.id))].map(p => <label key={p.id}><input type="checkbox" checked={pagadores.includes(p.id)}
               onChange={e => setPagadores(a => e.target.checked ? [...a, p.id] : a.filter(id => id !== p.id))}/>{p.nome}</label>)}
+            {npcsPagadores.some(n => !pagadores.includes(n.id)) && <select aria-label="Incluir NPC" value="" onChange={e => { const id = e.target.value; if (id) setPagadores(a => [...a, id]); }}>
+              <option value="">Incluir NPC…</option>{npcsPagadores.filter(n => !pagadores.includes(n.id)).map(n => <option key={n.id} value={n.id}>{n.nome}</option>)}
+            </select>}
           </fieldset>}
 
           {previa.length > 0 && <ul className="caixa-parcelas" aria-label="Quanto cada um paga">{previa.map(p => <li key={p.pagador} className={p.falta ? "falta" : ""}>

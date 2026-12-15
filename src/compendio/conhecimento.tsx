@@ -216,6 +216,8 @@ export interface CodexApi {
   comercioPorOfertas?: ApiComercial;
   entregaComercial?: {
     disponivel: () => Promise<boolean>;
+    /** 0073: NPC acompanhante pode pagar, troco sem electro/platina e "Pagou…" no histórico. Falso enquanto não aplicada. */
+    v0073?: () => Promise<boolean>;
     entregar: (cid: string, origem: { comercio?: string; storage?: string; version: number }, linhas: { item: string; destino: string; quantidade: number; tipo?: "produto" | "consumo" | "servico" | "levar" }[], operacao: string, pagamentos: { pagador: string; valor: number; moeda: string }[]) => Promise<void>;
   };
   inventarioDosLocais?(): Promise<boolean>;
@@ -507,6 +509,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     },
     entregaComercial: {
       disponivel: async () => { const r = await client.rpc("codex_entrega_comercial_capability"); return !r.error && r.data === true; },
+      v0073: async () => { const r = await client.rpc("codex_comercio_0073_capability"); return !r.error && r.data === true; },
       entregar: async (cid, origem, linhas, operacao, pagamentos) => conferirComercio(await client.rpc("codex_entrega_comercial_lote", {
         p_campaign: cid, p_comercio: origem.comercio ?? null, p_storage: origem.storage ?? null,
         p_version: origem.version, p_linhas: linhas, p_operation: operacao, p_pagamentos: pagamentos,
