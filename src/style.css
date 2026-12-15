@@ -1786,3 +1786,13 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
   .topbar-nav>.nav-item,.topbar-nav>.topbar-modulos>.nav-item{padding:0 9px}
 }
 @media (max-width:700px){.app-corpo{display:contents}.topbar{display:none}}
+
+/* Menu do celular: cada grupo é um cartão com linhas separadas por fio, como as listas das fichas */
+.menu-pagina.content{display:flex;flex-direction:column;gap:14px}
+.menu-pagina .global-menu-group{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0;gap:0;overflow:hidden}
+.menu-pagina .global-menu-group h2{padding:10px 14px 6px;letter-spacing:.04em}
+.menu-pagina .global-menu-group button{background:transparent;border:0;border-radius:0;min-height:48px;padding:0 14px}
+.menu-pagina .global-menu-group button + button,.menu-pagina .global-menu-group h2 + button{border-top:1px solid var(--line)}
+.menu-pagina .global-menu-group button svg{color:var(--text-2)}
+.menu-pagina footer.global-menu-group{border:0;background:none;text-align:center}
+.menu-pagina footer.global-menu-group small{padding:0;font-size:12px}

@@ -16,10 +16,10 @@ describe("tela Iniciativa", () => {
   it("mostra carregamento, depois o estado vazio com orientação", async () => {
     render(<IniciativaPanel/>);
     expect(screen.getByText("Carregando o combate…")).toBeTruthy();
-    expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy(); expect(screen.getByText(/envie um encontro preparado/)).toBeTruthy();
+    expect(await screen.findByText("Nenhum combate ativo")).toBeTruthy();
   });
   it("adiciona combatentes, ordena, avança turno/rodada, aplica dano e persiste ao trocar de aba (remontar)", async () => {
-    const { unmount } = render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
+    const { unmount } = render(<IniciativaPanel/>); await screen.findByText("Nenhum combate ativo");
     preencher("Nome", "Goblin"); preencher("Iniciativa", "12"); preencher("PV (opcional)", "7"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     preencher("Nome", "Lydia"); preencher("Iniciativa", "18"); preencher("Lado", "aliado"); fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     fireEvent.click(screen.getByRole("button", { name: "Iniciar combate" }));
@@ -38,14 +38,14 @@ describe("tela Iniciativa", () => {
     render(<IniciativaPanel/>);
     const alerta = await screen.findByRole("alert"); expect(alerta.textContent).toMatch(/Não foi possível ler o combate/);
     localStorage.setItem("compendio5e:iniciativa:u1:c1", JSON.stringify({ combatentes: [], turno: null, rodada: 1 }));
-    fireEvent.click(within(alerta).getByRole("button", { name: "Tentar de novo" })); expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy();
+    fireEvent.click(within(alerta).getByRole("button", { name: "Tentar de novo" })); expect(await screen.findByText("Nenhum combate ativo")).toBeTruthy();
     localStorage.setItem("compendio5e:iniciativa:u1:c1", "{quebrado"); cleanup(); render(<IniciativaPanel/>);
-    fireEvent.click(await screen.findByRole("button", { name: /descartar o que está guardado/ })); expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: /descartar o que está guardado/ })); expect(await screen.findByText("Nenhum combate ativo")).toBeTruthy();
     expect(localStorage.getItem("compendio5e:iniciativa:u1:c1")).toBeNull();
   });
   it("sem campanha ativa orienta a escolher uma; dados de outra campanha não aparecem", async () => {
     localStorage.setItem("compendio5e:iniciativa:u1:c2", JSON.stringify({ combatentes: [{ id: "x", nome: "Intruso", iniciativa: 1, lado: "inimigo" }], turno: "x", rodada: 1 }));
-    render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda"); expect(screen.queryByText("Intruso")).toBeNull(); cleanup();
+    render(<IniciativaPanel/>); await screen.findByText("Nenhum combate ativo"); expect(screen.queryByText("Intruso")).toBeNull(); cleanup();
     escopo.active = null; render(<IniciativaPanel/>); expect(screen.getByText(/Escolha ou entre em uma campanha/)).toBeTruthy();
   });
 });
@@ -97,7 +97,7 @@ describe("acesso exclusivo do mestre", () => {
 describe("isolamento entre campanhas", () => {
   it("não mostra o combate anterior nem por um render durante a troca de campanha", async () => {
     const { rerender } = render(<IniciativaPanel/>);
-    await screen.findByText("Nenhum combatente ainda");
+    await screen.findByText("Nenhum combate ativo");
     preencher("Nome", "Segredo da campanha A");
     fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     expect(screen.getByText("Segredo da campanha A", { selector: "strong" })).toBeTruthy();
@@ -105,13 +105,13 @@ describe("isolamento entre campanhas", () => {
     rerender(<IniciativaPanel/>);
     expect(screen.queryByText("Segredo da campanha A")).toBeNull();
     expect(screen.getByText("Carregando o combate…")).toBeTruthy();
-    await screen.findByText("Nenhum combatente ainda");
+    await screen.findByText("Nenhum combate ativo");
   });
 });
 
 describe("falha de gravação sem perda da edição em tela", () => {
   it("mantém combate editado e permite repetir a gravação após erro de quota", async () => {
-    render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
+    render(<IniciativaPanel/>); await screen.findByText("Nenhum combate ativo");
     const gravacao = vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => { throw new DOMException("Quota", "QuotaExceededError"); });
     preencher("Nome", "Goblin preservado");
     fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
@@ -143,7 +143,7 @@ describe("proteção de navegação com gravação pendente", () => {
     const register = vi.fn();
     const api = { register, isDirty: () => false, guard: (_ids: string[] | "all", proceed: () => void) => proceed(), confirmAll: async () => true };
     render(<UnsavedContext.Provider value={api}><IniciativaPanel/></UnsavedContext.Provider>);
-    await screen.findByText("Nenhum combatente ainda");
+    await screen.findByText("Nenhum combate ativo");
     vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => { throw new Error("quota"); });
     preencher("Nome", "Combate pendente");
     fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
@@ -156,7 +156,7 @@ describe("proteção de navegação com gravação pendente", () => {
 
 describe("remoção do último turno na interface", () => {
   it("passa ao primeiro da rodada seguinte e persiste sem repetir turno anterior", async () => {
-    const { unmount } = render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
+    const { unmount } = render(<IniciativaPanel/>); await screen.findByText("Nenhum combate ativo");
     preencher("Nome", "Primeiro"); preencher("Iniciativa", "20");
     fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     preencher("Nome", "Último"); preencher("Iniciativa", "10");

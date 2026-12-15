@@ -101,14 +101,14 @@ describe("ciclo de vida", () => {
 describe("telas: fim do combate e página do encontro", () => {
   it("Finalizar combate devolve PV e sobreviventes ao encontro, persiste e mantém 'em andamento'", async () => {
     localStorage.setItem(chaveEncontros("u1", "c1"), JSON.stringify([{ id: "e1", nome: "Covil", participantes: [{ id: "p1", nome: "Goblin", quantidade: 2, pv: 7 }] }]));
-    render(<IniciativaPanel/>); await screen.findByText("Nenhum combatente ainda");
+    render(<IniciativaPanel/>); await screen.findByText("Nenhum combate ativo");
     await abrirEncontro("Covil"); fireEvent.click(await screen.findByRole("button", { name: "Incluir no combate: Covil" }));
     await screen.findByText("Goblin 1", { selector: "strong" }); comecarCombate();
     fireEvent.change(screen.getByLabelText("Quantidade de dano ou cura de Goblin 1"), { target: { value: "7" } }); fireEvent.click(screen.getByRole("button", { name: "Causar dano a Goblin 1" }));
     vi.spyOn(window, "confirm").mockReturnValue(true);
     fireEvent.click(screen.getByRole("button", { name: "Mais ações do combate" }));
     fireEvent.click(screen.getByRole("button", { name: /Finalizar combate/ })); fireEvent.click(screen.getByRole("button", { name: "Finalizar" }));
-    await screen.findByText("Nenhum combatente ainda");
+    await screen.findByText("Nenhum combate ativo");
     await waitFor(() => { const e = lerEncontros(localStorage.getItem(chaveEncontros("u1", "c1")))[0]; expect(e.estado).toBe("em_andamento"); });
     const e = lerEncontros(localStorage.getItem(chaveEncontros("u1", "c1")))[0];
     expect(e.atual!.criaturas.map(c => [c.id, c.situacao, c.pv])).toEqual([["p1#1", "derrotada", 0], ["p1#2", "viva", 7]]);

@@ -61,14 +61,14 @@ describe("adicionar personagem: PV carregados da ficha", () => {
     expect(screen.queryByLabelText(/PV máximo manual/)).toBeNull();
     await adicionarDaJanela("Toran (personagem)");
     expect(await screen.findByText(/Não foi possível adicionar Toran/)).toBeTruthy();
-    expect(screen.getByText("Escolha quem vai ao combate.")).toBeTruthy();   // ninguém entrou
+    expect(screen.getByText("Nenhum combate ativo")).toBeTruthy();   // ninguém entrou
   });
   it("sem rede ao ler a ficha: bloqueia inclusão e avisa", async () => {
     montar(); await abrirSeletor(); banco.rede.caida = true;
     await adicionarDaJanela("Lydia (personagem)");
     expect(await screen.findByText(/Não foi possível adicionar Lydia/)).toBeTruthy();
     expect(screen.queryByLabelText("PV de Lydia")).toBeNull();
-    expect(screen.getByText("Escolha quem vai ao combate.")).toBeTruthy();
+    expect(screen.getByText("Nenhum combate ativo")).toBeTruthy();
   });
 });
 
@@ -88,12 +88,12 @@ describe("a ficha é atualizada durante o combate, não ao finalizar", () => {
   it("finalizar não grava nada a mais e a ficha permanece como no fim do combate, mesmo sem rede", async () => {
     await comDano(); const antes = JSON.stringify(banco.fichas); banco.rede.caida = true;
     finalizar();
-    expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy();
+    expect(await screen.findByText("Nenhum combate ativo")).toBeTruthy();
     expect(JSON.stringify(banco.fichas)).toBe(antes);
   });
   it("remover e adicionar de novo traz os PV atuais da ficha, sem confirmações", async () => {
     await comDano(); const conf = vi.spyOn(window, "confirm");
-    removerCombatente("Lydia"); expect(await screen.findByText("Nenhum combatente ainda")).toBeTruthy();
+    removerCombatente("Lydia"); expect(await screen.findByText("Nenhum combate ativo")).toBeTruthy();
     abrirBusca("Personagens"); fireEvent.focus(screen.getByLabelText("Buscar combatentes"));
     await adicionarDaJanela("Lydia (personagem)"); await screen.findByLabelText("Iniciativa de Lydia"); comecarCombate();
     expect((await screen.findByLabelText("PV de Lydia")).textContent).toBe(`PV 3/${MAX}`); expect(conf).not.toHaveBeenCalled();
@@ -104,11 +104,11 @@ describe("a ficha é atualizada durante o combate, não ao finalizar", () => {
     await waitFor(() => expect(screen.getByLabelText("PV de Lydia").textContent).toBe(`PV 7/${MAX}`));
   });
   it("monstros e combatentes avulsos não tocam em nenhuma ficha", async () => {
-    montar(); await screen.findByText("Nenhum combatente ainda");
+    montar(); await screen.findByText("Nenhum combate ativo");
     abrirAvulso(); fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Goblin" } }); fireEvent.change(screen.getByLabelText("PV (opcional)"), { target: { value: "7" } });
     fireEvent.click(screen.getByRole("button", { name: "Adicionar" })); comecarCombate(); await screen.findByLabelText("PV de Goblin");
     const antes = JSON.stringify(banco.fichas);
-    finalizar(); await screen.findByText("Nenhum combatente ainda");
+    finalizar(); await screen.findByText("Nenhum combate ativo");
     expect(JSON.stringify(banco.fichas)).toBe(antes);
   });
 });
@@ -128,7 +128,7 @@ describe("combate ativo sem participantes", () => {
   it("volta à preparação vazia: nada a finalizar neste aparelho, e só o que depende de um turno some", async () => {
     montar(); await abrirSeletor(); await adicionarDaJanela("Lydia (personagem)"); await screen.findByLabelText("Iniciativa de Lydia"); comecarCombate();
     await screen.findByLabelText("PV de Lydia");
-    removerCombatente("Lydia"); await screen.findByText("Nenhum combatente ainda");
+    removerCombatente("Lydia"); await screen.findByText("Nenhum combate ativo");
     // sem ninguém, o combate volta à preparação: não há turnos; no modo local não sobra nada a finalizar (na nuvem, sim: ver iniciativaNuvem)
     expect(screen.queryByRole("button", { name: "Próximo turno" })).toBeNull();
     expect((screen.getByRole("button", { name: "Iniciar combate" }) as HTMLButtonElement).disabled).toBe(true);

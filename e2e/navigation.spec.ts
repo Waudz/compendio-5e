@@ -68,10 +68,10 @@ test('mestre só descarta combate ao confirmar Finalizar; F5 mantém o combate a
   await page.getByRole('button', { name: 'Mais ações do combate', exact: true }).click();
   await page.getByRole('button', { name: 'Finalizar combate', exact: true }).click();
   await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
-  await expect(page.getByText('Escolha quem vai ao combate.', { exact: true })).toBeVisible();   // preparação vazia (o demo tem aventureiros)
+  await expect(page.getByText('Nenhum combate ativo', { exact: true })).toBeVisible();   // preparação vazia (o demo tem aventureiros)
   await page.reload();
   await navigate(page, 'Iniciativa');
-  await expect(page.getByText('Escolha quem vai ao combate.', { exact: true })).toBeVisible();   // preparação vazia (o demo tem aventureiros)
+  await expect(page.getByText('Nenhum combate ativo', { exact: true })).toBeVisible();   // preparação vazia (o demo tem aventureiros)
 });
 
 /** O explorador reabre o último encontro: volta para a lista antes de conferir os cartões. */
@@ -94,7 +94,7 @@ test('finalizar combate preserva encontros preparados para reutilização', asyn
   await page.getByRole('button', { name: 'Mais ações do combate', exact: true }).click();
   await page.getByRole('button', { name: 'Finalizar combate', exact: true }).click();
   await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
-  await expect(page.getByText('Escolha quem vai ao combate.', { exact: true })).toBeVisible();   // preparação vazia (o demo tem aventureiros)
+  await expect(page.getByText('Nenhum combate ativo', { exact: true })).toBeVisible();   // preparação vazia (o demo tem aventureiros)
   await navigate(page, 'Encontros');
   await listaDeEncontros(page);
   await expect(page.getByRole('listitem', { name: 'Encontro Emboscada de teste' })).toBeVisible();   // cartão na lista de encontros

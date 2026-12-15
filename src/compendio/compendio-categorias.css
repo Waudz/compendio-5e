@@ -400,3 +400,10 @@
 .cd-rapido-resto { display:contents; }
 .cd-rapido-resto[hidden] { display:none; }
 .cd-rapido-alternar { align-self:flex-start; }
+
+/* Celular: ícone à esquerda num quadradinho, cartão mais baixo (mesmo desenho das linhas de inventário) */
+@media(max-width:700px){
+  .cd-home .compendio-portal { min-height:62px; padding:10px 12px 10px 62px; }
+  .cd-home .compendio-portal-arte { right:auto; left:12px; top:50%; transform:translateY(-50%); box-sizing:content-box; width:22px; height:22px; padding:8px; opacity:1; color:var(--accent); background:var(--surface-2, rgba(127,127,127,.12)); border-radius:10px; z-index:0; }
+  .cd-home .compendio-portal > span { padding-right:8px; }
+}
