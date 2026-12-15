@@ -1,4 +1,4 @@
--- PROPOSTA, NÃO APLICADA. 0070: a 0064 redefiniu `codex_storage_loot_collect` sem a trava da 0063 para estoque ilimitado.
+-- 0070 (APLICADA EM PRODUÇÃO em 15/12/2026, versão 20261215011347; não reaplicar): a 0064 redefiniu `codex_storage_loot_collect` sem a trava da 0063 para estoque ilimitado.
 -- Sem a trava, coletar como tesouro uma mercadoria ilimitada tirava a pilha inteira do comércio (e ela deixava de ser ilimitada).
 -- Restaura a recusa `ilimitado_exige_venda` nessa função. Não altera dados nem permissões. Requer 0064. Rollback: rollback/0070_coleta_de_estoque_ilimitado_down.sql.
 
