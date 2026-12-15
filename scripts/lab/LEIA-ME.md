@@ -27,3 +27,17 @@ node scripts/lab/assistente.mjs         # gera chave do mestre de teste e exerci
 # opcional, a função de verdade em Deno: copie supabase/functions/assistente para o diretório do laboratório
 # ($(cat /tmp/compendio-lab/dir)/supabase/functions/) e rode `supabase functions serve --no-verify-jwt --workdir ...`
 ```
+
+## Sessão simulada: mestre + 7 jogadores (tráfego)
+
+```bash
+node scripts/lab/povoar.mjs                     # 7 jogadores com ficha, 54 registros do Compêndio e encontros (volume da campanha real)
+node scripts/lab/entrar.mjs --todos             # guarda o login dos 8 em /tmp/compendio-lab/<papel>.json
+npx vite build --outDir /tmp/build && npx vite preview --port 5180 --strictPort --outDir /tmp/build &   # build de produção (o dev server recarrega ao editar)
+PW_EXEC=/opt/pw-browsers/chromium node scripts/lab/carga.mjs 10 /tmp/resultado.json
+```
+
+Abre 8 navegadores (mestre na Iniciativa, jogadores na Ficha, cada um trocando de tela de vez em quando) e, por fora, faz o
+que acontece na mesa: um jogador muda o PV a cada 20 s, o mestre grava o combate a cada 15 s e edita o Compêndio a cada
+2 min. Mede tudo o que os navegadores recebem do Supabase, por rota, e projeta para 4 horas. Rode uma medição por vez
+(duas ao mesmo tempo dividem a CPU e misturam o estado da campanha).

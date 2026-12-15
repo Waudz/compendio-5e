@@ -4,6 +4,8 @@ import type { CodexApi, Conhecimento } from './conhecimento';
 export function apiDePrevia(api: CodexApi): CodexApi {
  const negar = async (): Promise<never> => { throw Error('A prévia do jogador é somente leitura. Volte à visão de mestre para editar.'); };
  return {
+   // a prévia lê as mesmas tabelas: o carimbo do mestre também diz quando ela mudou
+   ...(api.listStamp ? { listStamp: (cid: string) => api.listStamp!(cid) } : {}),
    list: async cid => {
      const candidates = (await api.list(cid)).filter(e => e.visible);
      const publicas: Conhecimento[] = [];

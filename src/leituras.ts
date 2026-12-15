@@ -10,7 +10,7 @@ const ESPERA_MAXIMA = 15_000, NO_APARELHO = "compendio-leituras-v1";
 const RPC = /\/rest\/v1\/rpc\/(\w+)/;
 const IMAGENS = /^codex_(discovery_images|item_images|gallery_list)$/;
 const PESADAS = /^codex_(list|definitions_for|notification_feed|pins_list|npc_groups_list|comercio_listar)$/;
-const COMUNS = /^(codex_(links_for|holders?|documents|known_items|comercio_inventarios|character_places|diary_links_for|objects_for|preview)|character_states|character_offers)$/;
+const COMUNS = /^(codex_(list_stamp|links_for|holders?|documents|known_items|comercio_inventarios|character_places|diary_links_for|objects_for|preview)|character_states|character_offers)$/;
 const GRAVA_IMAGEM = /^codex_(discovery_image_set|gallery_(add|rename|default|remove)|item_gallery_(add|default))$/;
 // ações de jogo frequentes (vida, consumíveis): não mudam as listas grandes da campanha
 const SO_FICHA = /^(alterar_vitais|publicar_pv_maximo|usar_consumivel|usar_consumivel_em|curar_com_maos)$/;
