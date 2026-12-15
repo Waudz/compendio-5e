@@ -16,6 +16,7 @@ import { ROTULO_SITUACAO, useCiclo } from "./CicloPersonagens";
 import { criacaoIncompleta } from "./criador/incompleta";
 import { ArrowLeft, Backpack, ChevronsDownUp, ChevronsUpDown, Drama, Eye, EyeOff, Pencil, Pin, Plus, Settings2, Trash2, UserRound, Users } from "lucide-react";
 import type { AcaoDeMenu } from "./ui/MenuDeAcoes";
+import { useDentroDoPainel } from "./PainelConsulta";
 import { BotaoCriar, type OpcaoDeCriacao } from "./ui/BotaoCriar";
 import { BarraDeSelecao, useSelecao } from "./ui/SelecaoMultipla";
 import { BarraDeFiltros, BotaoDeSelecao } from "./ui/BarraDeFiltros";
@@ -121,6 +122,7 @@ function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[], /** Jogado
 /** Gerenciamento técnico das fichas: aventureiros e, para o mestre, os NPCs que têm ficha. A história de cada um fica no Compêndio. */
 export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela = false }: { onOpenContent: (s: TabSpec) => void; somenteMeus?: boolean; /** Dentro de "Gerenciar personagens": o título é da janela. */ emJanela?: boolean }) {
   const [excluindo, setExcluindo] = useState<string | null>(null);
+  const noPainel = useDentroDoPainel();
   const api = useRegistros(), fichas = useFichas(), { active } = useCampaigns(), { user } = useAuth(), v = useVersaoRegistros(), codex = useCodexApi();
   const [dados, setDados] = useState<ListaPersonagens | null>(null), [erro, setErro] = useState<string | null>(null), [tentativa, setTentativa] = useState(0);
   const [aviso, setAviso] = useState<{ ok: boolean; t: string } | null>(null), [descartando, setDescartando] = useState<string | null>(null), [enviando, setEnviando] = useState<string | null>(null);
@@ -295,7 +297,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
   const marcacao = selecao.ativa && podeSelecionar ? { pode: (l: LinhaCompendio) => selecionavel(l as LinhaDePersonagem), marcado: (l: LinhaCompendio) => selecao.marcado(l.id), alternar: (l: LinhaCompendio) => selecao.alternar(l.id) } : undefined;
   // ficha própria ou do mestre abre direto; os demais consultam a apresentação na carta do Compêndio
   const abrir = (s: TabSpec) => (s.kind === "criador" || (emJanela && s.kind !== "identidade") ? onOpenContent(s) : emJanela ? consultar(s) : abrirAqui(s));
-  const cartoes = (rows: LinhaDePersonagem[], rotulo: string) => <CartoesCategoria rows={rows} view={visao} onOpen={abrir} listLabel={rotulo} extrasDe={extrasDe} marcacao={marcacao} enxuto/>;
+  const cartoes = (rows: LinhaDePersonagem[], rotulo: string) => <CartoesCategoria rows={rows} view={noPainel ? "lista" : visao} onOpen={abrir} listLabel={rotulo} extrasDe={extrasDe} marcacao={marcacao} enxuto/>;
   // sob o título "Meus personagens" a marca em cada cartão só repetiria o agrupamento
   const semMarca = (rows: LinhaDePersonagem[]) => rows.map(l => ({ ...l, meu: false, rodape: l.rodape?.replace(/^Meu personagem( · )?/, "") || undefined }));
   const excluirGrupo = (id: string, nome: string) => pedirConfirmacao({ titulo: "Excluir grupo", texto: `Excluir o grupo ${nome}? Os NPCs e seus vínculos não são excluídos.`, acao: "Excluir grupo", perigo: true,
@@ -304,9 +306,9 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     ...(mestre && codex && !somenteMeus ? [{ rotulo: "Criar NPC", icone: Drama, acao: () => setCriandoNpc(true) }] : []),
     ...(mestre && gp.disponivel && !somenteMeus ? [{ rotulo: "Grupos de NPCs", icone: Users, acao: () => setGerenciandoGrupos(true) }] : [])];
 
-  const pagina = <div className="content personagens cd-page pagina-gestao">
+  const pagina = <div className={"content personagens cd-page pagina-gestao" + (noPainel ? " no-painel" : "")}>
     {confirmar}
-    <div className="row-between">{emJanela ? <span/> : <h1 className="titulo-repetido">{somenteMeus ? "Meus personagens" : tituloDaCategoria ?? "Personagens"}</h1>}<BotaoCriar opcoes={criacao}/></div>
+    {!noPainel && <div className="row-between">{emJanela ? <span/> : <h1 className="titulo-repetido">{somenteMeus ? "Meus personagens" : tituloDaCategoria ?? "Personagens"}</h1>}<BotaoCriar opcoes={criacao}/></div>}
     {aviso && <Aviso erro={!aviso.ok} t={aviso.t}/>}
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
     {dados?.avisoFichas && <Aviso erro t={`${dados.avisoFichas} A lista pode estar incompleta.`} onRetry={() => setTentativa(n => n + 1)}/>}

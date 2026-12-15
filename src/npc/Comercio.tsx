@@ -261,12 +261,12 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     </div>}
     <section className="ficha-bloco" aria-label={comercio ? "Mercadorias" : "Itens"}>
     <CabecalhoDoInventario titulo={comercio ? "Mercadorias" : "Itens"} onAdicionar={() => setAdicionando(true)} adicionando={false} vista={vista} onVista={setVista} ordem={ordem} onOrdem={setOrdem} semOrdens={["novos", "equipados"]}/>
-    {(d.items.length > 0 || comercio) && <FiltrosDoInventario comServicos={comercio} itens={d.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
+    {(d.items.length > 0 || comercio) && <FiltrosDoInventario categoriasDeServico={comercio ? (d.services ?? []).map(x => x.category) : []} documento={i => docDe(i)} itens={d.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
       <BarraDeSelecao selecao={sel} acoes={<>
         {!preparado && <button type="button" className="btn-primary" disabled={comercio&&!entrega} onClick={() => vender([...sel.marcados])}><ArrowLeftRight size={14} aria-hidden="true"/> {comercio ? "Vender" : "Transferir"}</button>}
         {sel.marcados.some(id => d.items.some(i => i.id === id)) && <button type="button" className="btn-secondary" onClick={() => setLoteAberto(true)}><Tag size={14} aria-hidden="true"/> {comercio ? "Preços e quantidades" : "Quantidades"}</button>}
     </>}/>
-    {filtro === "servicos" ? null : d.items.length === 0 ? <p className="muted" role="status">{comercio ? "Nenhuma mercadoria." : "Nenhum item."}</p>
+    {filtro.startsWith("servico:") ? null : d.items.length === 0 ? <p className="muted" role="status">{comercio ? "Nenhuma mercadoria." : "Nenhum item."}</p>
       : <>
       <ul className={"ficha-itens " + vista}>{ordenarItens(filtrarItens(d.items, { texto: busca, filtro, nome: i => docDe(i)?.title ?? nomeDe(i), documento: i => docDe(i) }), ordem, { nome: i => docDe(i)?.title ?? nomeDe(i) }).map(i => <CartaoDoExemplar comercial={comercio} key={i.id} item={i} acaoRapida={comercio&&!preparado?<button type="button" className="btn-primary" disabled={!entrega} onClick={()=>vender([i.id])}>Vender</button>:undefined} ilimitado={d.unlimited?.includes(i.id)} nome={docDe(i)?.title ?? nomeDe(i)} quantidade={docDe(i) || i.objectId ? undefined : { max: 9999, onAjustar: q => void gravar(d.items.map(x => (x.id === i.id ? { ...x, quantity: Math.max(1, Math.min(9999, x.quantity + q)) } : x)), d.prices), onZerar: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) }} documento={docDe(i)?.type} imagem={docDe(i) ? <ImagemDoDocumento doc={docDe(i)!} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
         onAbrir={() => (preparado || docDe(i) ? setConsultando(i) : setPrecificando(i))} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined} extra={comercio ? <span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span> : preparado?.extra?.(i.id)}
@@ -279,7 +279,7 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
           ...(comGaleria && !docDe(i) ? [{ rotulo: "Gerenciar imagens", icone: Images, acao: () => setImagens(i.id) }] : []),
           { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) },
         ]}/>)}</ul></>}
-    {comercio && armz && (filtro === "todos" || filtro === "servicos") && <ServicosDoComercio armz={armz} d={d} busca={busca} vista={vista} selecao={sel} aoCobrar={entrega ? servico => setColetiva({ itens: [], servicos: [servico] }) : undefined}/>}
+    {comercio && armz && (filtro === "todos" || filtro.startsWith("servico:")) && <ServicosDoComercio categoria={filtro.startsWith("servico:") ? filtro.slice(8) : undefined} armz={armz} d={d} busca={busca} vista={vista} selecao={sel} aoCobrar={entrega ? servico => setColetiva({ itens: [], servicos: [servico] }) : undefined}/>}
     </section>
     {consultando && <JanelaDoExemplar item={consultando} nome={docDe(consultando)?.title ?? nomeDe(consultando)} acoes={[]} onFechar={() => setConsultando(undefined)} documento={docDe(consultando) && <LeitorDocumento doc={docDe(consultando)!}/>}/>}
     {adicionando && <JanelaAdicionarItem titulo={`Adicionar item a ${d.name}`} nomeDoCampo={`Adicionar item a ${d.name}`} onAdicionar={adicionar} onFechar={() => setAdicionando(false)}/>}

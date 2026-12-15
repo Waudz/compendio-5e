@@ -43,10 +43,11 @@ export function CabecalhoDoInventario({ titulo = "Inventário", adicionando, onA
 }
 
 /** Busca e categorias, logo abaixo do cabeçalho (ou depois da área de adição). */
-export function FiltrosDoInventario({ rotuloDaLista = "inventário", texto, onTexto, filtro, onFiltro, itens, comServicos = false }: { rotuloDaLista?: string; texto: string; onTexto: (t: string) => void; filtro: FiltroInv; onFiltro: (f: FiltroInv) => void; /** Só as categorias que existem na lista viram botão. */ itens: readonly ComCategoria[]; comServicos?: boolean }) {
+export function FiltrosDoInventario({ rotuloDaLista = "inventário", texto, onTexto, filtro, onFiltro, itens, categoriasDeServico = [], documento }: { rotuloDaLista?: string; texto: string; onTexto: (t: string) => void; filtro: FiltroInv; onFiltro: (f: FiltroInv) => void; /** Só as categorias que existem na lista viram botão. */ itens: readonly ComCategoria[]; categoriasDeServico?: string[]; /** Diz se o item é um documento; sem isto o filtro Documentos não aparece. */ documento?: (i: any) => unknown }) {
   const presentes = new Set(itens.map(categoriaDoExemplar));
-  const filtros = FILTROS.filter(([v]) => v === "todos" || v === "magicos" || v === "documentos" || v === filtro || presentes.has(v));
-  if (comServicos) filtros.push(["servicos", "Serviços"]);
+  const comMagicos = itens.some(i => magico(i as { itemId: string; raridade?: string })), comDocumentos = !!documento && itens.some(i => documento(i));
+  const filtros = FILTROS.filter(([v]) => v === "todos" || v === filtro || (v === "magicos" ? comMagicos : v === "documentos" ? comDocumentos : presentes.has(v)));
+  for (const c of [...new Set(categoriasDeServico)]) filtros.push(["servico:" + c, c]);
   return <>
     <input type="search" className="ficha-busca" aria-label={`Buscar no ${rotuloDaLista}`} placeholder={`Buscar no ${rotuloDaLista}...`} value={texto} onChange={e => onTexto(e.target.value)}/>
     <div className="ficha-filtro-acao" role="group" aria-label={`Filtrar ${rotuloDaLista}`}>{filtros.map(([v, r]) => <button key={v} type="button" className={filtro === v ? "ativo" : ""} aria-pressed={filtro === v} onClick={() => onFiltro(v)}>{r}</button>)}</div>

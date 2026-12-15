@@ -434,3 +434,19 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 /* Locais: o rolador é o próprio .content com padding; o sticky mede a partir da área de conteúdo, então o recuo de cima vira um espaçador que rola junto (sem faixa acima das abas). */
 .content.local-conteudo, .content:not(.ficha-jogo):has(.carta .ficha-subnav), .content:not(.ficha-jogo):has(.ficha-recipiente .ficha-subnav) { padding-top: 0; }
 .content.local-conteudo::before, .content:not(.ficha-jogo):has(.carta .ficha-subnav)::before, .content:not(.ficha-jogo):has(.ficha-recipiente .ficha-subnav)::before { content: ""; display: block; height: var(--recuo); }
+
+/* Tela larga (sem painel lateral): ficha mais larga, duas colunas na aba Ficha, abas compactas à esquerda e resumo fixo ao rolar */
+.ficha-subnav-resumo { display: none; }
+@container (min-width: 1000px) {
+  .ficha-jogo > .ficha-largura { max-width: 1320px; }
+  .ficha-jogo .ficha-subnav { display: flex; align-items: center; gap: 2px; max-width: none; }
+  .ficha.ficha-jogo .ficha-subnav button { width: auto; flex: none; padding: 8px 14px; font-size: 13px; }
+  .ficha-jogo .ficha-subnav-resumo { display: flex; align-items: center; gap: 14px; margin-left: auto; padding-right: 4px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .ficha-jogo .ficha-subnav-resumo strong { color: var(--text); }
+  .ficha-aba-ficha { display: block; columns: 2; column-gap: 12px; }
+  .ficha-aba-ficha > * { break-inside: avoid; margin-bottom: 10px; }
+  .ficha-aba-ficha > .ficha-bloco-aberto { column-span: all; }
+  .ficha-aba-ficha .ficha-duas-colunas { grid-template-columns: 1fr; }
+}
+
+.ficha.ficha-jogo .ficha-barra-itens button.ficha-botao { min-height: 32px; padding: 5px 12px; font-size: 13px; }

@@ -105,6 +105,11 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   const guardar = useCallback((m: Memoria) => { guardada.current = m; try { sessionStorage.setItem(chave, JSON.stringify(m)); } catch { /* sem armazenamento: só não lembra */ } }, [chave]);
   const mudarMemoria = (patch: Partial<Memoria>) => { const m = { ...guardada.current, ...patch }; guardar(m); setMem(m); };
   const raiz = useRef<HTMLDivElement>(null);
+  const [topoFora, setTopoFora] = useState(false);
+  useEffect(() => {
+    const el = raiz.current?.querySelector(".ficha-cabecalho"); if (!el || typeof IntersectionObserver === "undefined") return;
+    const o = new IntersectionObserver(([e]) => setTopoFora(!e.isIntersecting && e.boundingClientRect.top < 0)); o.observe(el); return () => o.disconnect();
+  }, []);
   // um aviso de item recebido pede o Inventário com a ficha já aberta
   useEffect(() => {
     const ir = (e: Event) => { if ((e as CustomEvent<string>).detail === chave) { const m: Memoria = { ...guardada.current, aba: "inventario" }; guardar(m); setMem(m); } };
@@ -186,7 +191,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
         <Descansos draft={draft} maximo={pvMax} onChange={onChange} vital={vital}/>
       </div>
     </section>
-    <nav className="ficha-subnav" aria-label="Seções da ficha">{abas.map(([id, rotulo]) => <button key={id} type="button" className={aba === id ? "active" : ""} aria-current={aba === id ? "true" : undefined} onClick={() => trocarAba(id)}>{rotulo}</button>)}</nav>
+    <nav className="ficha-subnav" aria-label="Seções da ficha">{abas.map(([id, rotulo]) => <button key={id} type="button" className={aba === id ? "active" : ""} aria-current={aba === id ? "true" : undefined} onClick={() => trocarAba(id)}>{rotulo}</button>)}{topoFora && <span className="ficha-subnav-resumo" aria-hidden="true"><strong>{nomeExibido}</strong><span>CA {stats.ac + temp("ac")}</span><span>PV {Math.min(draft.currentHp, pvMax)}/{pvMax}</span></span>}</nav>
     {salvamento}
     {avisos}
     {alterandoEstado && personagemId && <JanelaDeEstado noteId={personagemId} onFechar={() => setAlterandoEstado(false)}/>}
