@@ -450,3 +450,6 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 }
 
 .ficha.ficha-jogo .ficha-barra-itens button.ficha-botao { min-height: 32px; padding: 5px 12px; font-size: 13px; }
+
+/* abas do local: mesmo fundo da página (sem a faixa mais escura) */
+.local-conteudo .ficha-subnav.abas-padrao { background: var(--superficie); }

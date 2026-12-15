@@ -551,8 +551,7 @@
 .local-banner .retrato-ampliar{display:block;width:100%;padding:0;border:0;background:none}
 .local-banner .retrato-q{display:block}
 /* Local com foto: "hero" com nome, tipo e botões sobre a imagem; texto abaixo na mesma largura */
-.local-conteudo.com-hero > :not(.cd-niveis-caminho) { max-width: 960px; }
-.local-hero { position: relative; border-radius: 12px; overflow: hidden; margin-bottom: 12px; isolation: isolate; }
+.local-hero { max-width: 960px; position: relative; border-radius: 12px; overflow: hidden; margin-bottom: 12px; isolation: isolate; }
 .local-hero .local-banner { max-width: none !important; margin: 0; border-radius: 0; }
 .local-hero .local-banner .retrato-q { aspect-ratio: auto; height: clamp(150px, 24vw, 210px) !important; min-height: 0; border-radius: 0; }
 .local-hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--bg) 88%, transparent) 100%); }

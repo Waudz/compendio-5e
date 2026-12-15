@@ -7,7 +7,7 @@ import type { CapaApi } from "./capa";
 import type { Situacao } from "./cicloPersonagem";
 import { juntar, separar } from "./imagem/enquadramento";
 import type { Res } from "./campaigns";
-import { rotuloClasse } from "./criador/rotulos";
+import { rotuloClasse, rotuloRacaConhecido } from "./criador/rotulos";
 import { cartaoPublico, ehGuiado, type FichasApi, type ResumoFicha } from "./fichas";
 import { presentation } from "./rules/public-identity";
 import type { FonteAventureiros } from "./inicio";
@@ -54,7 +54,7 @@ export async function listarPersonagens(campaignId: string, de: { registros: Reg
     return { id: nota.id, ...doCiclo(nota.id), ownerId: ficha?.ownerId??nota.ownerId, revisao:ficha?.revision, nome: nota.title, alcunha: null, classe: p.classe || "Sem classe", nivel: p.nivel, retratoUrl: null, retratoCaminho: p.retrato, guiado: false, comFicha: false, meu, publicado };
   });
   // fichas legíveis cuja linha pública não é (ex.: mestre diante de identidade privada): aparecem uma única vez, pelos dados da ficha
-  for (const x of fichas.values()) saida.push({ id: x.id, ...doCiclo(x.id), ownerId:x.ownerId, revisao:x.revision, ...apresentarNome(x.nome, x.alcunha, x.exibicao), busca: `${x.nome} ${x.alcunha ?? ""}`, classe: classeDaFicha(x), nivel: x.nivel, retratoUrl: x.retrato ?? null, retratoCaminho: null, guiado: true, comFicha: true, meu: x.ownerId === de.userId, publicado: false });
+  for (const x of fichas.values()) saida.push({ id: x.id, ...doCiclo(x.id), ownerId:x.ownerId, revisao:x.revision, ...apresentarNome(x.nome, x.alcunha, x.exibicao), busca: `${x.nome} ${x.alcunha ?? ""}`, classe: classeDaFicha(x), raca: rotuloRacaConhecido(x.racaId), nivel: x.nivel, retratoUrl: x.retrato ?? null, retratoCaminho: null, guiado: true, comFicha: true, meu: x.ownerId === de.userId, publicado: false });
   // quem passou ao mestre pelo ciclo de vida não é um personagem "dele"
   for (const p of saida) if (p.situacao !== "ativo") p.meu = false;
   saida.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
