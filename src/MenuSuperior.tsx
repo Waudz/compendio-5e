@@ -82,12 +82,10 @@ export function MenuSuperior({ role, inicio, homeSpec, selecionado, campanha, on
       <BookOpen size={17} aria-hidden="true"/><span>{campanha.nome ?? "Escolher campanha"}</span><ChevronDown size={15} aria-hidden="true"/>
     </button>
     <nav aria-label="Menu principal" className="topbar-nav">
-      <span aria-hidden="true"/>
       <div className="topbar-itens">
       {inicio && <NavItem spec={homeSpec} className={selecionado(homeSpec) ? "nav-item selected" : "nav-item"} title="Início" onNavigate={onNavigate} onMenu={onMenu}>
         <House size={18} aria-hidden="true"/><span>Início</span></NavItem>}
       {favoritos.map(i => item(i))}
-      </div>
       {modulos.length > 0 && <div className="topbar-modulos">
         <button ref={botao} type="button" className={naModulos ? "nav-item selected" : "nav-item"} aria-haspopup="true" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>
           <LayoutGrid size={18} aria-hidden="true"/><span>Módulos</span><ChevronDown size={14} aria-hidden="true"/></button>
@@ -95,6 +93,7 @@ export function MenuSuperior({ role, inicio, homeSpec, selecionado, campanha, on
           {modulos.map(g => <div key={g.titulo} role="group" aria-label={g.titulo} className="nav-grupo"><span className="nav-grupo-titulo-fixo">{g.titulo}</span>{g.itens.map(linhaDeModulo)}</div>)}
         </div>
       </div>}
+      </div>
     <div className="topbar-fim">
       {acoes}
       <NavItem spec={{ kind: "conta", ref: "perfil" }} className={perfilSelecionado ? "nav-item account selected" : "nav-item account"} title="Perfil" ariaLabel="Perfil" onNavigate={onNavigate} onMenu={onMenu}>
