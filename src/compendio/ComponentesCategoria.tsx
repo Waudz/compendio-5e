@@ -53,7 +53,7 @@ export function CartoesCategoria({rows,view,onOpen,listLabel="Resultados da cate
  /** Ações próprias da linha: entram no menu de reticências e no menu do botão direito. */extrasDe?:(r:LinhaCompendio)=>AcaoDeMenu[];
  /** Seleção múltipla; devolve se a linha pode ser marcada. */marcacao?:{pode:(r:LinhaCompendio)=>boolean;marcado:(r:LinhaCompendio)=>boolean;alternar:(r:LinhaCompendio)=>void}}){
  const ehFixo=useEhFixado(),context=useAbrirEmAba(),previa=useModoJogador().ativa,mestre=useCampaigns().active?.role==='mestre'&&!previa;
- if(rows.length&&rows.every(r=>r.category==='itens'))return <ul className={'ficha-itens '+view} aria-label={listLabel} data-view={view}>{rows.map(r=>{
+ if(rows.length&&rows.every(r=>r.category==='itens'))return <ul className={'ficha-itens catalogo-itens '+view} aria-label={listLabel} data-view={view}>{rows.map(r=>{
   const alvo=alvoDaLinha(r),extras=extrasDe?.(r)??[],estreito=!!window.matchMedia?.('(max-width:700px)').matches;
   const acoes=estreito&&!extras.length?[]:[{rotulo:'Abrir',icone:ExternalLink,acao:()=>onOpen(alvo)},...(estreito?[]:[{rotulo:'Abrir em nova aba',icone:ExternalLink,acao:()=>context.abrir(alvo)},{rotulo:'Abrir em outro grupo',icone:ExternalLink,acao:()=>context.aoLado(alvo)}]),...extras.map((a,i)=>i?a:{...a,separa:true})];
   return <LinhaDeInventario key={r.id} nome={r.title} raridade={raridadeVisivel({itemId:r.id})} classeAbrir="cd-card-main" semRotulo
