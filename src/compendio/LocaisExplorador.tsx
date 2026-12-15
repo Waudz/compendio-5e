@@ -1,6 +1,6 @@
 // Locais como um explorador de arquivos: a árvore vem dos vínculos reais "Localizado em"; o painel mostra o que há no local.
 import { PedidoDeRegistro, EVENTO_REVER_REGISTRO, type DetalheRever } from "../ui/pedidoDeRegistro";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, LayoutGrid, List, MapPin, Pencil, Pin, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, List, MapPin, Pencil, Pin, Plus } from "lucide-react";
 import { useEffect, useMemo, useState, useContext, useRef } from "react";
 import { normalizar } from "../catalogue/nucleo/busca";
 import { useCampaigns } from "../CampaignsContext";
@@ -11,13 +11,13 @@ import { ComercioEInventarioDoLocal } from "../npc/ComerciosPorOferta";
 import { capacidadesDoLocal, iconeDoLocal } from "./campos";
 import { useAcoesDeFixar, useFixados } from "./fixados";
 import { useSecoesAbertas } from "../ui/secoesAbertas";
+import { SecaoDePagina } from "../ui/SecaoDePagina";
 import { MenuDeAcoes } from "../ui/MenuDeAcoes";
 import { Explorador } from "../ui/Explorador";
 import { definirTituloDaAba } from "../ui/tituloDaAba";
 import { ehCelular } from "../ui/celular";
 import type { TabSpec } from "../workspace";
 import { useAcoesDoRegistro } from "./acoesDoRegistro";
-import { CartoesCategoria } from "./ComponentesCategoria";
 import { BotaoDeVisibilidade } from "./BotaoDeVisibilidade";
 import { SeloDoRetrato } from "./SeloDoRetrato";
 import { EVENTO_CODEX, useCodexApi, type CodexLink } from "./conhecimento";
@@ -161,12 +161,12 @@ export function LocalRegistroPagina({local,linhas,onOpenContent,mestre}:{local:L
  const [aba,onAba]=useState<Aba>('sobre'),[visao,onVisao]=useState<'lista'|'grade'>('lista');
  return <ConteudoDoLocal local={local} caminho={[local]} filhos={[]} linhas={linhas} visao={visao} onVisao={onVisao} onSelecionar={id=>onOpenContent(id?registroSpec(id):{kind:'secao',ref:'locais'})} aba={aba} onAba={onAba} onOpenContent={onOpenContent} mestre={mestre}/>;
 }
-function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSelecionar, aba, onAba, onOpenContent, mestre }: {
+function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenContent, mestre }: {
   local: LinhaCompendio; caminho: LinhaCompendio[]; filhos: LinhaCompendio[]; linhas: LinhaCompendio[]; visao: "lista" | "grade";
   onVisao: (v: "lista" | "grade") => void; onSelecionar: (id: string) => void; aba: Aba; onAba: (a: Aba) => void; onOpenContent: (s: TabSpec) => void; mestre: boolean;
 }) {
-  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id;
-  const { acoesDe, janelas } = useAcoesDoRegistro(onOpenContent), acoesDeFixar = useAcoesDeFixar();
+  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, abertas = useSecoesAbertas("local-pagina");
+  const { janelas } = useAcoesDoRegistro(onOpenContent), acoesDeFixar = useAcoesDeFixar();
   const [links, setLinks] = useState<CodexLink[]>();
   const [editando, setEditando] = useState(false), refrescar = () => window.dispatchEvent(new Event(EVENTO_CODEX));
   const [criandoFilho, setCriandoFilho] = useState(false), [vinculando, setVinculando] = useState(false), [escolhido, setEscolhido] = useState(""), [erroFilho, setErroFilho] = useState("");
@@ -179,21 +179,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSel
     ler(); window.addEventListener(EVENTO_CODEX, ler);
     return () => { vivo = false; window.removeEventListener(EVENTO_CODEX, ler); };
   }, [api, cid, local.id]);
-  // o local superior já está no caminho e os subordinados na árvore; o resto são os vínculos do local
-  const ligados = new Set(links?.filter(l => !(l.kind === "located" && l.category === "location")).map(l => l.targetId));
-  const vinculos = linhas.filter(r => r.category !== "location" && ligados.has(r.id));
-  const extras = (r: LinhaCompendio) => acoesDe({ titulo: r.title, entry: r.entry });
   const cap = capacidadesDoLocal(local.entry?.fields?.type);
-  const doTipo = (...cats: string[]) => vinculos.filter(r => cats.includes(r.category));
-  const outros = vinculos.filter(r => !["npc", "character", "organization", "discovery"].includes(r.category));
-  const abas: [Aba, string, boolean][] = [
-    ["sobre", "Sobre", true], ["locais", "Locais", filhos.length > 0 || mestre],
-    ["personagens", "Personagens", doTipo("npc", "character").length > 0], ["organizacoes", "Organizações", doTipo("organization").length > 0],
-    ["documentos", "Documentos", doTipo("discovery").length > 0], ["outros", "Outros registros", outros.length > 0],
-    ["inventario", "Inventário", mestre && (cap.inventario || cap.comercio)],   // estoques, inventário e recipientes juntos
-  ];
-  const visiveis = abas.filter(a => a[2]), ativa: Aba = visiveis.some(a => a[0] === aba) ? aba : "sobre";
-  const lista = (rows: LinhaCompendio[], rotulo: string) => rows.length ? <CartoesCategoria rows={rows} view="lista" listLabel={rotulo} extrasDe={extras} onOpen={onOpenContent} onFicha={onOpenContent}/> : <p className="muted">Nada vinculado a este local.</p>;
   return <div className="content cd-page local-conteudo">
     <nav aria-label="Caminho dos locais" className="cd-niveis-caminho">
       <button type="button" className="btn-link" onClick={() => onSelecionar("")}>Locais</button>
@@ -205,24 +191,11 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, visao, onVisao, onSel
       <CabecalhoFicha nome={local.title} linhas={local.entry?.fields?.type ? <p className="ficha-linha-origem">{local.entry.fields.type}</p> : null}
         retrato={<span className="ficha-retrato">{local.entry?.imagePath ? <ImagemRegistro entry={local.entry} tamanho={104} ampliar/> : <RetratoQuadrado icone={MapPin} tamanho={104}/>}{local.entry?.imagePath && <SeloDoRetrato entry={local.entry}/>}</span>}
         acoes={<>{mestre && local.entry && <><BotaoDeVisibilidade entry={local.entry}/><button type="button" className="ficha-botao" onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button></>}
-          <MenuDeAcoes rotulo="Mais ações do local" acoes={acoesDeFixar(local.entry)}/></>}/>
+          <MenuDeAcoes rotulo="Mais ações do local" acoes={[...(mestre ? [{ rotulo: "Criar local dentro deste", icone: Plus, acao: () => setCriandoFilho(true) }, { rotulo: "Vincular local existente", icone: MapPin, acao: () => setVinculando(true) }] : []), ...acoesDeFixar(local.entry)]}/></>}/>
     </section></div>
-    <div className="ficha-subnav abas-padrao" role="tablist" aria-label={`Seções de ${local.title}`}>
-      {visiveis.map(([id, rotulo]) => <button key={id} type="button" role="tab" aria-selected={ativa === id} className={ativa === id ? "active" : undefined} onClick={() => onAba(id)}>{rotulo}</button>)}
-    </div>
-    {ativa === "sobre" && <CartaEmbutidaContext.Provider value={null}><div className="ficha-embutida"><RegistroCompendioPagina key={local.id} id={local.id} onOpenContent={onOpenContent}/></div></CartaEmbutidaContext.Provider>}
-    {ativa === "locais" && <section aria-label="Locais dentro deste">
-      <div className="row-between"><h3>Locais</h3><div>
-        {mestre && <><button type="button" className="btn-secondary" onClick={() => setCriandoFilho(true)}><Plus size={14} aria-hidden="true"/> Criar</button> <button type="button" className="btn-secondary" onClick={() => setVinculando(true)}>Vincular</button> </>}
-        <button type="button" className="icon" aria-label="Ver em lista" aria-pressed={visao === "lista"} onClick={() => onVisao("lista")}><List size={15} aria-hidden="true"/></button>
-        <button type="button" className="icon" aria-label="Ver em galeria" aria-pressed={visao === "grade"} onClick={() => onVisao("grade")}><LayoutGrid size={15} aria-hidden="true"/></button></div></div>
-      {filhos.length > 0 ? <CartoesCategoria rows={filhos} view={visao} listLabel="Locais" extrasDe={extras} onOpen={s => onSelecionar(s.ref)} onFicha={onOpenContent}/> : <p className="muted">Nenhum local dentro deste ainda.</p>}
-    </section>}
-    {ativa === "personagens" && <section aria-label="Personagens e NPCs"><h3>Personagens e NPCs</h3>{lista(doTipo("npc", "character"), "Personagens e NPCs")}</section>}
-    {ativa === "organizacoes" && <section aria-label="Organizações"><h3>Organizações</h3>{lista(doTipo("organization"), "Organizações")}</section>}
-    {ativa === "documentos" && <section aria-label="Documentos"><h3>Documentos</h3>{lista(doTipo("discovery"), "Documentos")}</section>}
-    {ativa === "outros" && <section aria-label="Outros registros"><h3>Outros registros</h3>{lista(outros, "Outros registros")}</section>}
-    {mestre && ativa === "inventario" && <ComercioEInventarioDoLocal key={local.id} registro={local.id} nome={local.title} tipo={local.entry?.fields?.type}/>}
+    <CartaEmbutidaContext.Provider value={null}><div className="ficha-embutida"><RegistroCompendioPagina key={local.id} id={local.id} onOpenContent={onOpenContent}/></div></CartaEmbutidaContext.Provider>
+    {mestre && (cap.inventario || cap.comercio) && <SecaoDePagina titulo="Inventário e comércio" aberta={abertas.aberta("inventario", false)} aoAlternar={() => abertas.alternar("inventario", false)}>
+      <ComercioEInventarioDoLocal key={local.id} registro={local.id} nome={local.title} tipo={local.entry?.fields?.type}/></SecaoDePagina>}
     {editando && local.entry && <EditorConhecimento category="location" entry={local.entry} onDone={() => { setEditando(false); refrescar(); }}/>}
     {erroFilho && <Aviso erro t={erroFilho}/>}
     {criandoFilho && <EditorConhecimento category="location" entry={null} onDone={id => { setCriandoFilho(false); if (id) void ligarAoPai(id); }}/>}

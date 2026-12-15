@@ -46,7 +46,7 @@ describe("comércio pelo local", () => {
     fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Pesquisar" })); fireEvent.click(await screen.findByRole("button", { name: "Ver o Compêndio completo" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Locais / }));
     fireEvent.click(await screen.findByRole("button", { name: /^Forja de Julkoun / }));
-    fireEvent.click(await screen.findByRole("tab", { name: "Inventário" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Expandir Inventário e comércio" }));
     const secao = (await screen.findByText("Comércio de Julkoun", { selector: "summary span" })).closest("details")!;
     secao.open = true;
     const editar = await screen.findByRole<HTMLButtonElement>("button", { name: "Disponibilizar itens e editar preços" });
@@ -102,7 +102,7 @@ describe("comércio pelo local", () => {
     expect(caminho.getByRole("button", { name: "Julkoun" })).toBeTruthy();
     expect(caminho.getByText("Forja de Julkoun").getAttribute("aria-current")).toBe("location");
     // o comércio aparece no próprio painel do local, como cartão clicável (sem janela intermediária)
-    fireEvent.click(await screen.findByRole("tab", { name: "Inventário" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Expandir Inventário e comércio" }));
     const comercios = within(await screen.findByRole("region", { name: "Estoques de Forja de Julkoun" }));
     expect(await comercios.findByText("Estoque da forja")).toBeTruthy();
     expect(comercios.queryByText("Tipos de itens")).toBeNull();
@@ -110,7 +110,6 @@ describe("comércio pelo local", () => {
     const loja = comercios;
     expect(await loja.findByText("15 PO")).toBeTruthy();
     expect(loja.getByRole("button",{name:"Realizar venda"})).toBeTruthy();
-    fireEvent.click(screen.getByRole("tab", { name: "Inventário" }));
     // recipiente criado direto no local, sem NPC e sem finalidade comercial
     // comércios e recipientes do local ficam na mesma seção do Inventário
     const recipientes = within(await screen.findByRole("region", { name: /^Estoques de / }));
@@ -144,7 +143,7 @@ describe("comércio pelo local", () => {
     await screen.findByRole("heading", { name: "Compêndio" });
     fireEvent.click(screen.getByRole("button", { name: /^Locais / }));
     fireEvent.click(await within(await screen.findByRole("tree", { name: "Árvore de locais" })).findByRole("button", { name: "Forja de Julkoun" }));
-    fireEvent.click(await screen.findByRole("tab", { name: "Inventário" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Expandir Inventário e comércio" }));
     const comercios = within(await screen.findByRole("region", { name: "Estoques de Forja de Julkoun" }));
     await comercios.findByText("Estoque da forja", { selector: "summary span" });
     const fontes = () => [...document.querySelectorAll<HTMLImageElement>(".arm-conteudo .item-imagem img")].map(i => i.getAttribute("src"));
