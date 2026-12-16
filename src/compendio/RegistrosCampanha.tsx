@@ -6,7 +6,6 @@ import { nivelDe, rotuloDoNivel } from "./niveis";
 import { JanelaDeConhecimento } from "./GerenciarConhecimento";
 import { RodapeFormulario } from "../ui/RodapeFormulario";
 import { confirmarApp } from "../ui/ConfirmarGlobal";
-import { ExibicaoDoNome } from "../ui/ExibicaoDoNome";
 import { capacidadesDoLocal } from "./campos";
 import { ComerciosPorOferta, useOfertasDoRegistro } from "../npc/ComerciosPorOferta";
 import { ComboboxRegistro } from "../ui/ComboboxRegistro";
@@ -568,7 +567,6 @@ export function EditorConhecimento({
       </label>
       <div className="cd-rapido-resto" hidden={rapido}>
       {campos.filter((f) => !f.long && !(category === "npc" && (LOCALIZACAO_NPC.includes(f.id) || f.id === "occupation"))).map(campo)}
-      {category==="npc"&&!!fields.nickname?.trim()&&<ExibicaoDoNome nome={title} alcunha={fields.nickname} valor={fields.nameDisplay} onChange={v=>setFields(x=>({...x,nameDisplay:v==="name"?"":v}))}/>}
       {category==="npc"&&campos.some(f=>f.id==="occupation")&&<div className="cd-editor-funcao">{campos.filter(f=>f.id==="occupation").map(campo)}</div>}
       {category==="npc"&&<div className="cd-editor-trio">{campos.filter((f) => LOCALIZACAO_NPC.includes(f.id)).map(campo)}</div>}
       </div>

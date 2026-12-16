@@ -411,7 +411,7 @@ describe("navegação da edição", () => {
     await semear(); await abrirFicha(); irPara("Identidade");
     expect(await screen.findByRole("button", { name: "Editar identidade" })).toBeTruthy();
     expect((await entrarNaEdicao()).value).toBe("Thorin");
-    expect(screen.getByRole("radio", { name: "Nome e alcunha" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Nome público" })).toBeTruthy();
   });
 
   it("abrir de novo pela lista de Personagens mostra a ficha, na mesma aba, sem descartar em silêncio", async () => {
