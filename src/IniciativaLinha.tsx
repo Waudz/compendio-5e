@@ -93,6 +93,7 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
       {aguardandoFicha && <small className="muted" role="status">lendo a ficha…</small>}
       </div> : <span className="muted ini-v2-pv">Sem PV</span>}
     {vital && (vital.estado === "morto" ? <small className="ini-vital"><RotuloVital estado="morto"/></small> : c.pvMax && c.pv === 0 ? <button type="button" className="btn-secondary ini-vital" onClick={vital.confirmarMorte} aria-label={`Confirmar morte de ${c.nome}`}>Confirmar morte</button> : null)}
+    {aoLoot && !personagem && !!c.pvMax && c.pv === 0 && <button type="button" className="btn-secondary ini-vital" onClick={aoLoot} aria-label={`Colher materiais de ${c.nome}`}>Colher materiais</button>}
     <div className="ini-v2-cond">
       {comNiveis && (c.daFicha ? (exaustao > 0 || aoExaustao) && <Exaustao de={c.nome} nivel={exaustao} onNivel={aoExaustao}/> : <Exaustao de={c.nome} nivel={exaustao} onNivel={nivel => agir({ tipo: "exaustao", nivel })}/>)}
       <Condicoes de={c.nome} ativas={condicoes} semExaustao={comNiveis} onAlternar={condicao}/>
