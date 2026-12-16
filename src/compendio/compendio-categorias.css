@@ -448,6 +448,8 @@
 .cd-pessoa-nome { display:flex; align-items:center; gap:6px; min-width:0; }
 .cd-pessoa-nome > strong { min-width:0; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
 .cd-selo { display:inline-flex; flex:none; color:var(--accent-text, var(--accent)); }
+.cd-nota-companheiro { display:flex; gap:8px; align-items:flex-start; margin:0 0 12px; color:var(--muted, inherit); font-size:14px; line-height:1.4; }
+.cd-nota-companheiro .cd-selo { margin-top:2px; }
 .cd-pessoa-estado { margin-left:auto; flex:none; padding-left:4px; }
 .cd-estado-pv { display:inline-flex; align-items:center; gap:3px; font-size:12px; font-variant-numeric:tabular-nums; color:var(--text-2); white-space:nowrap; }
 .cd-estado[data-faixa="baixa"] .cd-estado-pv, .cd-estado[data-faixa="morto"] .cd-estado-pv { color:var(--danger, #F08A8A); }
