@@ -102,7 +102,7 @@ export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false,
   else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
   else if (linhas.length === 0) corpo = <p className="muted" data-testid="aventureiros-vazio">Nenhum aventureiro vinculado a esta campanha.</p>;
   else corpo = <CartoesCategoria rows={linhas} view="lista" onOpen={onOpenContent} listLabel="Aventureiros e companheiros" enxuto padraoPersonagem/>;
-  return <section className="home-sec home-grupo" aria-label="Aventureiros"><h2><Users size={16} aria-hidden="true"/> Aventureiros e companheiros{linhas.length > 0 && <small> ({linhas.length})</small>}<button type="button" className="btn-link home-gerenciar" onClick={() => onOpenContent({ kind: "secao", ref: "personagens", title: "Personagens" })}>Todos os personagens →</button></h2>{corpo}
+  return <section className="home-sec home-grupo" aria-label="Aventureiros"><h2><Users size={16} aria-hidden="true"/> Grupo{linhas.length > 0 && <small> ({linhas.length})</small>}<button type="button" className="btn-link home-gerenciar" onClick={() => onOpenContent({ kind: "secao", ref: "personagens", title: "Personagens" })}>Todos os personagens →</button></h2>{corpo}
     {onGerenciar && <button type="button" className="btn-link home-gerenciar-rodape" onClick={onGerenciar}>Gerenciar pessoas</button>}</section>;
 }
 
