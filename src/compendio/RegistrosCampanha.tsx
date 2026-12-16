@@ -27,7 +27,8 @@ import { useUnsavedGuard } from "../unsaved";
 import { avisarGrupos, useGruposDeNpcs } from "./gruposDeNpcs";
 import { Fragment, useContext, useEffect, useRef, useState } from "react";
 import { OrigemAbaContext } from "../abrirEmAba";
-import { ScrollText, ExternalLink } from "lucide-react";
+import { ScrollText, ExternalLink, Maximize2 } from "lucide-react";
+import { VisualizadorImagem } from "../imagem/VisualizadorImagem";
 import { useCampaigns } from "../CampaignsContext";
 import { Aviso } from "../Diario";
 import { paraBlocos, deBlocos } from "../registros";
@@ -82,6 +83,27 @@ export function ImagemConhecida({ path, framing, tamanho=160, ampliar }: { path:
       ampliar={ampliar}
     />
   );
+}
+
+/** O mapa inteiro, sem corte nem texto por cima; toque para ampliar (zoom, arrastar e tela cheia). */
+export function MapaGrande({ path, titulo }: { path: string; titulo: string }) {
+  const api = useCodexApi();
+  const [image, setImage] = useState<{ path: string; url: string }>();
+  const [aberta, setAberta] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    if (api) void enderecoDaImagem(api, path).then(url => { if (alive) setImage({ path, url }); }, () => {});
+    return () => { alive = false; };
+  }, [api, path]);
+  const url = image?.path === path ? image.url : null;
+  if (!url) return <div className="cd-mapa-imagem cd-mapa-carregando" aria-busy="true"/>;
+  return <>
+    <button type="button" className="cd-mapa-imagem" aria-label={`Ampliar mapa ${titulo}`} onClick={() => setAberta(true)}>
+      <img src={url} alt={`Mapa: ${titulo}`} decoding="async"/>
+    </button>
+    <button type="button" className="btn-secondary cd-mapa-ampliar" onClick={() => setAberta(true)}><Maximize2 size={16} aria-hidden/> Ampliar</button>
+    {aberta && <VisualizadorImagem src={url} titulo={titulo} onFechar={() => setAberta(false)}/>}
+  </>;
 }
 
 /** Conteúdo atual de um registro, para regravar sem perder nada. */

@@ -135,6 +135,8 @@ describe("imagens, benefícios e loot", () => {
     // num mapa o arquivo principal é o mapa: a capa é outra
     expect(resolverCapa({ tipo: "Mapa", imagePath: "o/mapa/real" }, {})).toEqual({ padrao: expect.any(String) });
     expect(resolverCapa({ tipo: "Mapa", imagePath: "o/mapa/real", coverPath: "a/capa/x" }, {})).toMatchObject({ arquivo: "a/capa/x" });
+    // mapa antigo: a figura ficou só como capa, é o próprio mapa e o cartão usa a imagem padrão do tipo
+    expect(resolverCapa({ tipo: "Mapa", coverPath: "a/mapa/antigo" }, {})).toEqual({ padrao: expect.any(String) });
   });
   it("benefício preso a item espera identificação e sintonização", () => {
     const estado = { concedidos: [{ id: "c", tipo: "habilidade", nome: "Bônus", origem: "Mestre", itemInstancia: "x" }] } as unknown as Parameters<typeof concedidosAtivos>[1];
