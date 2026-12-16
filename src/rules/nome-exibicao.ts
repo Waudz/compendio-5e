@@ -18,6 +18,11 @@ export function apresentarNome(nome: string, alcunha: string | null | undefined,
   return { nome: nomeDeExibicao(nome, alcunha, preferencia), alcunha: null };
 }
 
+/** Quem lê a ficha (dono e mestre) vê o nome real em destaque; "só a alcunha" vale para os demais, que veem a apresentação pública. */
+export function apresentarNomeDaFicha(nome: string, alcunha: string | null | undefined, preferencia?: unknown): { nome: string; alcunha: string | null } {
+  return apresentarNome(nome, alcunha, exibicaoValida(preferencia) === 'alias' ? 'both' : preferencia);
+}
+
 /** Registro do Compêndio (NPC): a preferência fica nos campos do próprio registro. */
 export const nomeDoRegistro = (e: { title: string; category?: string; fields?: Record<string, string> }): string =>
   e.category === 'npc' ? nomeDeExibicao(e.title, e.fields?.nickname, e.fields?.nameDisplay) : e.title;
