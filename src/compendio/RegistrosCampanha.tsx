@@ -1,4 +1,5 @@
 import { esquecerRetratoDaFicha } from "../npc/retrato";
+import { caminhoDaMiniatura, LADO_MAXIMO_MINIATURA_NA_TELA } from "../imagem/reduzir";
 import { useFichas } from "../RegistrosContext";
 import { nivelDe, rotuloDoNivel } from "./niveis";
 import { JanelaDeConhecimento } from "./GerenciarConhecimento";
@@ -62,19 +63,38 @@ import {
 /** Imagens dos registros já baixadas nesta sessão: o nome do arquivo é o hash do conteúdo, então o endereço nunca fica velho.
  *  Sem isto, cada tela que mostra a mesma foto (Início, Locais, lista, página) baixava o arquivo inteiro de novo. */
 const enderecosDeImagens = new Map<string, Promise<string>>();
+const semMiniatura = new Set<string>();
+/** Também fica no aparelho entre sessões (Cache Storage): o nome é o hash/UUID do conteúdo, então nunca envelhece. Cada foto desce uma vez por aparelho. */
+async function blobDaImagem(api: { image(path: string): Promise<Blob> }, path: string): Promise<Blob> {
+  const cache = typeof caches === "undefined" ? null : await caches.open("compendio-imagens-v1").catch(() => null);
+  const chave = new Request("https://imagens.local/" + path);
+  const guardada = await cache?.match(chave).catch(() => undefined);
+  if (guardada) return guardada.blob();
+  const b = await api.image(path);
+  void cache?.put(chave, new Response(b, { headers: { "content-type": b.type } })).catch(() => undefined);
+  return b;
+}
 function enderecoDaImagem(api: { image(path: string): Promise<Blob> }, path: string): Promise<string> {
   let p = enderecosDeImagens.get(path);
-  if (!p) { p = api.image(path).then(b => URL.createObjectURL(b)); p.catch(() => { if (enderecosDeImagens.get(path) === p) enderecosDeImagens.delete(path); }); enderecosDeImagens.set(path, p); }
+  if (!p) { p = blobDaImagem(api, path).then(b => URL.createObjectURL(b)); p.catch(() => { if (enderecosDeImagens.get(path) === p) enderecosDeImagens.delete(path); }); enderecosDeImagens.set(path, p); }
   return p;
+}
+/** Cartões e listas (sem ampliar) pedem a miniatura; imagens antigas não têm e caem na grande, sem repetir o pedido. */
+async function enderecoParaTela(api: { image(path: string): Promise<Blob> }, path: string, miniatura: boolean): Promise<string> {
+  const mini = caminhoDaMiniatura(path);
+  if (miniatura && mini !== path && !semMiniatura.has(path)) {
+    try { return await enderecoDaImagem(api, mini); } catch { semMiniatura.add(path); }
+  }
+  return enderecoDaImagem(api, path);
 }
 export function ImagemConhecida({ path, framing, tamanho=160, ampliar }: { path: string; framing?:Enquadramento; tamanho?:number; ampliar?: string }) {
   const api = useCodexApi();
   const [image, setImage] = useState<{ path: string; url: string }>();
   useEffect(() => {
     let alive = true;
-    if (api) void enderecoDaImagem(api, path).then(url => { if (alive) setImage({ path, url }); }, () => {});
+    if (api) void enderecoParaTela(api, path, !ampliar && tamanho <= LADO_MAXIMO_MINIATURA_NA_TELA).then(url => { if (alive) setImage({ path, url }); }, () => {});
     return () => { alive = false; };
-  }, [api, path]);
+  }, [api, path, ampliar, tamanho]);
   return (
     <RetratoQuadrado
       src={image?.path === path ? juntar(image.url,framing??ENQUADRAMENTO_PADRAO) : null}

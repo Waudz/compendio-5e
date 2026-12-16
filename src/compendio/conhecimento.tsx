@@ -420,6 +420,7 @@ const recusaDoInventario = (error: unknown) => {
 export const recusaDoBanco = (error: unknown) => { const m = (error as { message?: string } | null)?.message ?? ""; return RECUSAS.find(([c]) => m.includes(c))?.[1]; };
 const linhaDeVida = (x: { note_id: string; estado: EstadoVitalidade; pv: number | null; temp: number; condicoes: string[]; version: number }): LinhaVida =>
   ({ noteId: x.note_id, estado: x.estado, pv: x.pv, temp: x.temp, condicoes: x.condicoes, version: x.version });
+import { caminhoDaMiniatura, reduzirParaEnvio } from "../imagem/reduzir";
 export function validarImagemConhecimento(file: File): void {
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
@@ -792,13 +793,15 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     upload: async (cid, id, file) => {
       validarImagemConhecimento(file);
       const path = `${cid}/${id}/${crypto.randomUUID()}`;
-      const r = await client.storage
-        .from("codex-assets")
-        .upload(path, file, { contentType: file.type, upsert: false });
+      const { grande, miniatura } = await reduzirParaEnvio(file);
+      const balde = client.storage.from("codex-assets");
+      const r = await balde.upload(path, grande, { contentType: grande.type || file.type, upsert: false, cacheControl: "31536000" });
       if (r.error)
         throw Error(
           "Não foi possível enviar a imagem. A imagem anterior foi preservada.",
         );
+      // a miniatura é um extra: se falhar, os cartões usam a imagem grande
+      if (miniatura) await balde.upload(caminhoDaMiniatura(path), miniatura, { contentType: "image/webp", upsert: false, cacheControl: "31536000" }).catch(() => undefined);
       return path;
     },
     image: async (path) =>
