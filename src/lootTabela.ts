@@ -70,5 +70,5 @@ export function sortearNosNovos(depois: Encontro, antes: Encontro, linhas: reado
 export function comTesouroSorteado(p: ParticipanteEncontro, linhas: readonly LinhaDaTabela[], novoId: () => string, aleatorio?: () => number): ParticipanteEncontro {
   const loot = sortearTabela(linhas, novoId, aleatorio), { loot: _l, ...resto } = p; void _l;
   const precisaTeste = loot.some(i => i.cd !== undefined);
-  return { ...resto, ...(loot.length ? { loot } : {}), ...(precisaTeste && !p.obtencao ? { obtencao: OBTENCAO_PADRAO } : {}) };
+  return { ...resto, ...(loot.length ? { loot } : {}), ...(precisaTeste && !p.obtencao ? { obtencao: { ...OBTENCAO_PADRAO, ...(loot.find(i => i.teste)?.teste ? { teste: loot.find(i => i.teste)!.teste! } : {}) } } : {}) };
 }

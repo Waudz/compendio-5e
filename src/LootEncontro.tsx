@@ -54,7 +54,7 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
         <button type="button" className="btn-secondary" onClick={() => salvar(registrarEntrega(enc, l.id, n))} aria-label={`Distribuir ${nome}`}>Distribuir</button>
       </>}
     </>}>
-    <span className="loot-status"><span className="item-quantidade">×{l.quantidade}</span>{l.cd !== undefined && <span>{textoDoTeste(l)}</span>}<span>{estado === "Parcialmente distribuído" ? `Parcial, restam ${falta}` : estado}</span></span>
+    <span className="loot-status"><span className="item-quantidade">×{l.quantidade}</span>{l.cd !== undefined && <span>CD {l.cd}</span>}<span>{estado === "Parcialmente distribuído" ? `Parcial, restam ${falta}` : estado}</span></span>
     {l.descricao && <span>{l.descricao}</span>}
     {l.descobertaId && !entrega && falta > 0 && <span>Distribuir um documento exige os encontros salvos na campanha e a migração 0027.</span>}
   </LinhaDeInventario>
@@ -177,7 +177,7 @@ export function TesouroDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta
     <div className="loot-obtencao">
       {criatura && <strong>{criatura.situacao === "derrotada" ? "Derrotada" : "Viva"}</strong>}
       {condicionados && <>
-        <p className="loot-config" aria-label="Configuração de obtenção">{[regra.teste, regra.tempo, regra.tentativas === null ? "tentativas sem limite" : `${regra.tentativas} ${regra.tentativas === 1 ? "tentativa" : "tentativas"}`].filter(Boolean).join(" · ")}</p>
+        <p className="loot-config" aria-label="Configuração de obtenção">{[`Teste: ${regra.teste}`, regra.tempo, regra.tentativas === null ? "tentativas sem limite" : `${regra.tentativas} ${regra.tentativas === 1 ? "tentativa" : "tentativas"}`].filter(Boolean).join(" · ")}</p>
         {!!resultados.length && <p role="status">{regra.teste}: {resultados.join(" · ")}</p>}
         {criatura?.situacao === "derrotada" && (podeTentar || corrigindo ? <form className="loot-resultado" onSubmit={e => { e.preventDefault(); registrar(); }}>
           <label>Resultado total do teste<input type="number" required step={1} value={entrada} onChange={e => total(e.target.value)}/></label>
