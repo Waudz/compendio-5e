@@ -3,7 +3,7 @@ import {MenuDeAcoes,type AcaoDeMenu} from "../ui/MenuDeAcoes";
 import { confirmarApp } from "../ui/ConfirmarGlobal";
 /** Edição de monstros e itens da campanha. Parte sempre de uma definição válida (original, cópia ou modelo em branco),
  *  e o resultado passa pelo mesmo esquema do catálogo antes de gravar. */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { VariacaoDeItem } from '../itens/personalizacao';
 import { EscolherImagemDoExemplar } from '../itens/GaleriaDoItem';
 import { Copy, Gift, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
@@ -18,7 +18,7 @@ import { categoriasDeItem, itemSchema, raridades, type SrdItem } from '../catalo
 import { raridadeRotulo } from '../catalogue/srd-2014-items';
 import { opcaoDeCategoria } from '../catalogue/categorias-de-item';
 import { avisarConhecimento, useCodexApi, useConhecimento } from './conhecimento';
-import { definicaoPadrao, ehCriacao, novoIdPersonalizado, secoesDaDefinicao, type Definicao, type TipoDefinicao } from './definicoes';
+import { carregarDefinicao, definicaoPadrao, ehCriacao, novoIdPersonalizado, secoesDaDefinicao, type Definicao, type LinhaDefinicao, type TipoDefinicao } from './definicoes';
 import { garantirRegistro } from './RegistrosCampanha';
 import { EditorDeHabilidades } from './EditorDeHabilidades';
 import { DistribuirItens } from '../itens/DistribuirItens';
@@ -254,6 +254,17 @@ export function useAcoesDefinicao(definicao: Definicao | undefined, onOpenConten
     }}/>}
   </>;
   return { acoes, janelas, disponivel: true, personalizado: campanha ? criacao ? 'Criação desta campanha.' : 'Personalizado nesta campanha.' : undefined };
+}
+
+/** "Editar nesta campanha" a partir de uma lista: carrega a definição e abre o mesmo formulário da página do item. */
+export function EditarDefinicaoDaLista({ kind, id, linhas, onFechar, onOpenContent }: { kind: TipoDefinicao; id: string; linhas: readonly LinhaDefinicao[]; onFechar: () => void; onOpenContent: (s: TabSpec) => void }) {
+  const [definicao, setDefinicao] = useState<Definicao>();
+  useEffect(() => { let vivo = true; void carregarDefinicao(kind, id, linhas).then(d => { if (!vivo) return; if (d) setDefinicao(d); else onFechar(); }); return () => { vivo = false; }; }, [kind, id]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!definicao) return null;
+  return <EditorDefinicao inicial={definicao} titulo="Editar nesta campanha" onFechar={onFechar} onSalvo={(novo, registro) => {
+    onFechar();
+    if (registro) onOpenContent(registroSpec(registro)); else if (novo !== id) onOpenContent(especificacao(kind, novo));
+  }}/>;
 }
 
 export function CriarDefinicao({ kind, onOpenContent }: { kind: TipoDefinicao; onOpenContent: (s: TabSpec) => void }) {
