@@ -1873,7 +1873,8 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .loot-tab-campos input, .loot-tab-campos select { min-height: 36px; }
 .loot-tab-campos label:nth-child(1) input { width: 5rem; } .loot-tab-campos label:nth-child(2) input { width: 6rem; } .loot-tab-campos label:nth-child(4) input { width: 4.5rem; }
 .loot-tab-novo { margin: 0; }
-.loot-tab-campos label:nth-child(3) { flex: 1 1 9rem; } .loot-tab-campos label:nth-child(3) select { width: 100%; }
+.loot-status { display: flex; flex-wrap: wrap; gap: 0 .5rem; } .loot-status > span + span::before { content: "·"; margin-right: .5rem; color: var(--muted); }
+.loot-tab-campos label:nth-child(3) { flex: 0 1 12rem; } .loot-tab-campos label:nth-child(3) select { width: 100%; }
 
 /* computador: o cartão do Diário vai até o fim da coluna dos Locais (as duas terminam no mesmo nível) */
 @container (min-width:900px){

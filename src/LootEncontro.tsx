@@ -54,7 +54,7 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
         <button type="button" className="btn-secondary" onClick={() => salvar(registrarEntrega(enc, l.id, n))} aria-label={`Distribuir ${nome}`}>Distribuir</button>
       </>}
     </>}>
-    <span><span className="item-quantidade">×{l.quantidade}</span> · {l.cd !== undefined && `${textoDoTeste(l)} · `}{estado}{l.distribuida > 0 && falta > 0 ? ` · restam ${falta}` : ""}</span>
+    <span className="loot-status"><span className="item-quantidade">×{l.quantidade}</span>{l.cd !== undefined && <span>{textoDoTeste(l)}</span>}<span>{estado === "Parcialmente distribuído" ? `Parcial, restam ${falta}` : estado}</span></span>
     {l.descricao && <span>{l.descricao}</span>}
     {l.descobertaId && !entrega && falta > 0 && <span>Distribuir um documento exige os encontros salvos na campanha e a migração 0027.</span>}
   </LinhaDeInventario>

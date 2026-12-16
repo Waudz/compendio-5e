@@ -182,7 +182,7 @@ describe("tela: loot e recipientes", () => {
     expect(bau.queryByRole("button", { name: /Coletar|Marcar encontrado/ })).toBeNull();   // não há coleta manual
     fireEvent.change(bau.getAllByLabelText("Quantidade a mover de Poção de cura")[0], { target: { value: "1" } });
     fireEvent.click(bau.getByRole("button", { name: "Distribuir Poção de cura" })); await waitFor(() => expect(linha(lido(), "r:r1|b1")).toMatchObject({ coletada: 1, distribuida: 1 }));
-    expect(bau.getByText(/Parcialmente distribuído · restam 1/)).toBeTruthy();
+    expect(bau.getByText(/Parcial, restam 1/)).toBeTruthy();
     const dialogo = (nome: string) => within(screen.getByRole("dialog", { name: nome }));
     fireEvent.click(within(pagina).getByRole("button", { name: "Ações de Covil" })); fireEvent.click(screen.getByRole("menuitem", { name: "Restaurar original" }));
     expect(dialogo("Restaurar encontro").getByText(/continuam com os personagens/)).toBeTruthy(); fireEvent.click(dialogo("Restaurar encontro").getByRole("button", { name: "Cancelar" })); expect(lido().estado).toBe("em_andamento");
