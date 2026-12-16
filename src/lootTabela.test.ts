@@ -22,6 +22,11 @@ describe("loot aleatório", () => {
     expect(a).toHaveLength(4); expect(a.every(i => i.cd === 12)).toBe(true);
     expect(sortearTabela(TABELAS_PADRAO.goblin, id, () => 0).find(i => i.moeda)?.cd).toBeUndefined();
   });
+  it("aranha: a perícia do teste vai junto da CD para o tesouro", () => {
+    const a = sortearTabela(tabelaDaCriatura("giant-spider", {}), id, () => 0);
+    expect(a[0]).toMatchObject({ cd: 12, teste: "Medicina" });
+    expect(lerTabelas({ tabelas: { x: [{ nome: "B", chance: 50, quantidade: "1", cd: 10, teste: "Natureza" }, { nome: "C", chance: 50, quantidade: "1", teste: "Natureza" }] } }).x.map(l => l.teste)).toEqual(["Natureza", undefined]);
+  });
   it("lê tabelas inválidas sem quebrar", () => {
     expect(lerTabelas({ tabelas: { x: [{ nome: "A", chance: 0, quantidade: "1" }, { nome: "B", chance: 50, quantidade: "1d6", cd: 99 }] } })).toEqual({ x: [{ id: "B", nome: "B", chance: 50, quantidade: "1d6" }] });
     expect(lerTabelas(null)).toEqual({});
