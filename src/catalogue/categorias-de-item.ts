@@ -28,3 +28,8 @@ export const categoriaDaMesa = (i: Classificavel): string => {
 /** Nos formulários, as variações precisam de nome próprio para não repetir a mesma opção. */
 export const opcaoDeCategoria = (c: string): string =>
   ({ escudo: 'Armaduras (escudo)', municao: 'Equipamentos (munição)', foco: 'Equipamentos (foco)', kit: 'Equipamentos (kit)', pacote: 'Equipamentos (pacote)', magico: 'Equipamentos (item maravilhoso)' } as Record<string, string>)[c] ?? nomeDaCategoria(c);
+
+/** Venenos colhidos de criaturas: seguem venenos (mercadoria), mas contam como itens de criatura na separação do catálogo. */
+const VENENOS_DE_CRIATURA = new Set(['veneno-veneno-de-serpente', 'veneno-veneno-de-wyvern', 'veneno-veneno-de-verme-purpura', 'veneno-muco-de-rastejador']);
+/** Item de criatura: o material colhido (categoria própria) ou um veneno extraído de uma criatura. Os demais são itens comuns. */
+export const ehItemDeCriatura = (i: { id?: string; categoria: string }): boolean => i.categoria === 'material-criatura' || VENENOS_DE_CRIATURA.has(i.id ?? '');
