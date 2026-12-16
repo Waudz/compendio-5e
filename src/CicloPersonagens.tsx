@@ -201,7 +201,7 @@ function Renuncia({ id, onFechar, onFeito }: { id: string; onFechar: () => void;
   return <Modal titulo="Excluir personagem" onFechar={onFechar} ocupado={op.ocupado} acoes={<>
     <button type="button" className="btn-secondary" data-foco disabled={op.ocupado} onClick={onFechar}>Cancelar</button>
     <button type="button" className="btn-secondary danger" disabled={!p || !p.meu || !ciente || op.ocupado} onClick={() => void op.executar([id], "renunciar", revisoesDe(p ? [p] : [])).then(ok => { if (ok) onFeito(); })}>{op.ocupado ? "Excluindo…" : "Excluir personagem"}</button></>}>
-    {!lista && !falhaDeLeitura && <Carregando texto="Carregando personagem…"/>}
+    {!lista && !falhaDeLeitura && <Carregando texto="Carregando personagem…" forma="ficha"/>}
     {falhaDeLeitura && <p role="alert">{falhaDeLeitura}</p>}
     {lista && (!p || !p.meu) && <p role="alert">Este personagem não está mais sob o seu controle.</p>}
     {p?.meu && <>
@@ -258,7 +258,7 @@ function Gestao({ id, onFechar, onFeito }: { id: string; onFechar: () => void; o
   return <Modal titulo="Gerenciar personagem" largura={560} onFechar={onFechar} ocupado={op.ocupado} acoes={<>
     <button type="button" className="btn-secondary" data-foco disabled={op.ocupado} onClick={onFechar}>{p?.situacao === "aguardando" ? "Decidir depois" : "Fechar"}</button>
     <button type="button" className={destrutiva ? "btn-secondary danger" : "btn-primary"} disabled={!pronto || op.ocupado} onClick={confirmar}>{op.ocupado ? "Aplicando…" : escolha === "excluir" ? "Excluir definitivamente" : "Confirmar"}</button></>}>
-    {!lista && !falhaDeLeitura && <Carregando texto="Carregando personagem…"/>}
+    {!lista && !falhaDeLeitura && <Carregando texto="Carregando personagem…" forma="ficha"/>}
     {falhaDeLeitura && <p role="alert">{falhaDeLeitura}</p>}
     {lista && !p && <p role="alert">Este personagem não está mais disponível nesta campanha.</p>}
     {p && <div className="ciclo-gestao">

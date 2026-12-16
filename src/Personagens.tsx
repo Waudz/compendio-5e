@@ -507,7 +507,7 @@ export function FichaPagina({ id, onOpenContent }: { id: string; onOpenContent?:
 
   if (!api) return <div className="content"><Aviso t="Conta necessária."/></div>;
   if (erro) return <div className="content"><Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/></div>;
-  if (reg === undefined) return <Carregando/>;
+  if (reg === undefined) return <Carregando texto="Carregando personagem…" forma="ficha"/>;
   if (reg === null && mestreComFichas) return <CriadorGuiado id={id} onOpenContent={onOpenContent ?? (() => {})} initialView/>;
   if (reg === null) return <div className="content"><h1>Personagem</h1><Aviso t="Personagem não encontrado, excluído ou sem permissão para vê-lo."/></div>;
 

@@ -487,7 +487,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     setDraft({ ...recuperacao.estado.draft, id: idReal }); setMetodo(metodoPreservado(recuperacao.estado.draft.baseAbilities, recuperacao.estado.draft.abilityMethod)); setIdentity(recuperacao.estado.identity); limparRecuperacao(userId, campaignId, id); setRecuperacao(null); setMsg({ ok: true, t: "Alterações restauradas. Revise e clique em Salvar." }); };
   const descartarRecuperacao = () => { limparRecuperacao(userId, campaignId, id); setRecuperacao(null); };
 
-  if (carga === "carregando") return <Carregando texto="Carregando personagem…"/>;
+  if (carga === "carregando") return <Carregando texto="Carregando personagem…" forma="ficha"/>;
   if (typeof carga === "object") return <div className="content"><h1>Personagem</h1><Aviso erro t={`Não foi possível abrir este personagem: ${carga.erro}`} onRetry={() => setTentativa(n => n + 1)}/>
     {!servidor && <div className="row"><button className="btn-secondary danger" onClick={() => { store.excluir(id); setCarga("pronto"); setDraft(novoRascunho(id)); setSalvo(null); }}>Descartar dado corrompido e recomeçar</button></div>}</div>;
 
@@ -539,7 +539,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       <p className="notice" role="note">Este personagem usa uma versão anterior das regras. Abra a edição e atualize-o para as regras atuais para usar a ficha de jogo.</p>
       <button type="button" className="btn-primary" onClick={() => editar()}>Editar personagem</button></div>;
     const naoSalvo = sujo && !salvando && falhou.current === retrato;
-    return <Suspense fallback={<Carregando texto="Carregando ficha…"/>}>
+    return <Suspense fallback={<Carregando texto="Carregando ficha…" forma="ficha"/>}>
       <FichaJogo identificarExemplar={identificarExemplar} sintonizar={!sincronizado || bancoDeItens ? sintonizar : undefined} semCiclo={deNpc} identidade={deNpc ? <Suspense fallback={<p role="status">Carregando identidade…</p>}><IdentidadeDoNpc id={idReal} onOpenContent={onOpenContent}/></Suspense> : <AbaIdentidade onOpenContent={onOpenContent} relacionados={<Suspense fallback={null}><RelacoesDoAventureiro id={idReal} onOpenContent={onOpenContent}/></Suspense>} personagemId={idReal} campaignId={campaignId} draft={draft} onDraft={mudarNaFicha} identity={identity} source={origem} editavel={!somenteFicha} onChange={proxima => { setIdentity(proxima); setMsg(null); }}/>} draft={draftTela} campanha={campanha} memoria={`${userId}:${campaignId}:${idReal}`} onChange={mudarNaFicha} vital={vital} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} transferirMoedas={transferirMoedas} personagemId={idReal} campaignId={campaignId} onOpenContent={onOpenContent}
         onEditar={() => editar()} onResolver={() => editar("pendencia" as Etapa)} curarComMaos={curarComMaos} onProgredir={() => { setMsg(null); setSubindo(true); }} podeConceder={mestre} moedas={configMoedas.pronto ? moedas : null}
         salvamento={<p className={"muted ficha-salvamento" + (!salvando && !conflito && !naoSalvo && !sujo ? " discreto" : "")} role="status" data-testid="estado-salvamento">{salvando ? "Salvando…" : conflito ? "Alterações não salvas: há um conflito." : naoSalvo ? "Não foi possível salvar." : sujo ? "Alterações pendentes…" : "Tudo salvo."}

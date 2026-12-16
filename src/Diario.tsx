@@ -214,7 +214,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
 
   if (!api) return <div className="content"><Aviso t="Conta necessária."/></div>;
   if (erro) return <div className="content"><Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/></div>;
-  if (reg === undefined) return <Carregando/>;
+  if (reg === undefined) return <div className="content"><Carregando texto="Carregando entrada…"/></div>;
   if (reg === null) return <div className="content"><h1>Registro</h1><Aviso t="Registro não encontrado, excluído ou sem permissão para vê-lo."/></div>;
 
   const dataMontada = (): { ok: true; d: DataHarptos | null } | { ok: false; t: string } => {

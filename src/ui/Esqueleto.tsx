@@ -22,7 +22,7 @@ export function Esqueleto({ texto = 'Carregando…', forma = 'pagina', n = 3, on
       <div className="esq-ficha-abas">{Array.from({ length: 5 }, (_, i) => <span key={i} className="esq-barra"/>)}</div>
       <div className="esq-ficha-stats">{Array.from({ length: 6 }, (_, i) => <span key={i} className="esq-caixa esq-ficha-attr"/>)}</div>
     </div>}
-    {forma === 'pagina' && <div className="esq-topo" aria-hidden="true"><span className="esq-imagem"/><span className="esq-textos">{barra('60%', 'alta')}{barra('40%')}</span></div>}
+    {forma === 'pagina' && <div className="esq-textos" aria-hidden="true">{barra('45%', 'alta')}{barra('30%')}</div>}
     {forma === 'pagina' && <div className="esq-bloco" aria-hidden="true">{barra('100%')}{barra('92%')}{barra('70%')}</div>}
     {forma === 'cartoes' && Array.from({ length: n }, (_, i) => <div className="esq-topo esq-cartao" aria-hidden="true" key={i}><span className="esq-imagem"/><span className="esq-textos">{barra('55%', 'alta')}{barra('35%')}</span></div>)}
     {forma === 'linhas' && <div className="esq-bloco" aria-hidden="true">{Array.from({ length: n }, (_, i) => <span key={i} className="esq-barra" style={{ width: `${90 - (i % 3) * 18}%` }}/>)}</div>}
