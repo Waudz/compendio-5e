@@ -1,4 +1,4 @@
--- 0091 (NÃO aplicada): une, na ficha de um personagem, as linhas de inventário que são exatamente o mesmo exemplar.
+-- 0091 (aplicada em produção 16/12/2026): une, na ficha de um personagem, as linhas de inventário que são exatamente o mesmo exemplar.
 -- Só o mestre da campanha pode chamar. Junta linhas com tudo igual (menos o identificador e a quantidade), não equipadas,
 -- com quantidade numérica e soma até 1.000.000; mantém a primeira linha e a ordem. Não une exemplar preso a uma concessão
 -- (talento, magia ou habilidade ligados à instância). Repetir a chamada não muda mais nada. Não mexe em moedas. O total de cada item
