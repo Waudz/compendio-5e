@@ -2,7 +2,7 @@ import { Carregando } from "./ui/Carregando";
 import { useRegistroAberto } from "./ui/ExploradorDeRegistros";
 // Diário: lista de registros de sessão (mestre: rascunhos e publicados; jogador: só publicados) e página de cada registro.
 // A mesma página (`RegistroPagina`) edita as cenas do Planejamento. O Diário é redigido manualmente pelo mestre; nada é resumido nem publicado sozinho.
-import { ChevronLeft, ChevronRight, CalendarDays, Link2, Lock, PartyPopper, Share2, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, List, CalendarDays, Link2, Lock, PartyPopper, Share2, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { FolhaDePergaminho } from "./documentos/Folha";
 import { EstadoDeSalvamento } from "./ui/EstadoDeSalvamento";
 import { SeletorDeLista } from "./ui/SeletorDeLista";
@@ -124,12 +124,13 @@ function NavegacaoDoDiario({ atual, campaignId, mestre, onOpenContent }: { atual
     api.list(campaignId, "diary").then(r => { if (vivo && r.ok) setLista(ordenarDiario(r.data).filter(x => mestre || publicado(x))); });
     return () => { vivo = false; };
   }, [api, campaignId, mestre, v]);
-  if (!lista || lista.length < 2) return null;
+  if (!lista) return null;
   const i = lista.findIndex(x => x.id === atual), mais = i > 0 ? lista[i - 1] : undefined, menos = i >= 0 && i < lista.length - 1 ? lista[i + 1] : undefined;
   const abrir = (r: Registro) => onOpenContent({ kind: "documento", ref: r.id, title: r.title });
   return <nav className="diario-nav" aria-label="Navegação do Diário">
-    <button type="button" className="btn-secondary" disabled={!menos} onClick={() => menos && abrir(menos)} title={menos?.title}><ChevronLeft size={15} aria-hidden="true"/> Entrada anterior</button>
-    <button type="button" className="btn-secondary" disabled={!mais} onClick={() => mais && abrir(mais)} title={mais?.title}>Entrada seguinte <ChevronRight size={15} aria-hidden="true"/></button>
+    <button type="button" className="btn-secondary diario-nav-todas" onClick={() => onOpenContent({ kind: "secao", ref: "diario", title: "Diário" })}><List size={15} aria-hidden="true"/> Todas as entradas</button>
+    {lista.length > 1 && <><button type="button" className="btn-secondary" disabled={!menos} onClick={() => menos && abrir(menos)} title={menos?.title}><ChevronLeft size={15} aria-hidden="true"/> Entrada anterior</button>
+    <button type="button" className="btn-secondary" disabled={!mais} onClick={() => mais && abrir(mais)} title={mais?.title}>Entrada seguinte <ChevronRight size={15} aria-hidden="true"/></button></>}
   </nav>;
 }
 
