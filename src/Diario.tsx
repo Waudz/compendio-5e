@@ -116,6 +116,10 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
 }
 
 /** Entradas anterior/seguinte e volta à lista: a mesma leitura no desktop e no celular, só as que a pessoa pode ver. */
+/** Leva à lista com todas as entradas do Diário (no topo e no fim da página da entrada). */
+function TodasAsEntradas({ onOpenContent }: { onOpenContent: (s: TabSpec) => void }) {
+  return <button type="button" className="btn-secondary diario-nav-todas" onClick={() => onOpenContent({ kind: "secao", ref: "diario", title: "Diário" })}><List size={15} aria-hidden="true"/> Todas as entradas</button>;
+}
 function NavegacaoDoDiario({ atual, campaignId, mestre, onOpenContent }: { atual: string; campaignId: string; mestre: boolean; onOpenContent: (s: TabSpec) => void }) {
   const api = useRegistros(), v = useVersaoRegistros();
   const [lista, setLista] = useState<Registro[] | null>(null);
@@ -128,7 +132,7 @@ function NavegacaoDoDiario({ atual, campaignId, mestre, onOpenContent }: { atual
   const i = lista.findIndex(x => x.id === atual), mais = i > 0 ? lista[i - 1] : undefined, menos = i >= 0 && i < lista.length - 1 ? lista[i + 1] : undefined;
   const abrir = (r: Registro) => onOpenContent({ kind: "documento", ref: r.id, title: r.title });
   return <nav className="diario-nav" aria-label="Navegação do Diário">
-    <button type="button" className="btn-secondary diario-nav-todas" onClick={() => onOpenContent({ kind: "secao", ref: "diario", title: "Diário" })}><List size={15} aria-hidden="true"/> Todas as entradas</button>
+    <TodasAsEntradas onOpenContent={onOpenContent}/>
     {lista.length > 1 && <><button type="button" className="btn-secondary" disabled={!menos} onClick={() => menos && abrir(menos)} title={menos?.title}><ChevronLeft size={15} aria-hidden="true"/> Entrada anterior</button>
     <button type="button" className="btn-secondary" disabled={!mais} onClick={() => mais && abrir(mais)} title={mais?.title}>Entrada seguinte <ChevronRight size={15} aria-hidden="true"/></button></>}
   </nav>;
@@ -242,7 +246,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   if (lendo) {
     const d = formatarDataHarptos(dataSessao(reg));
     return <div className="content registro diario">
-      <div className="row-between diario-topo">{mestre ? <Visibilidade compartilhada={publicado(reg)}/> : <span/>}
+      <div className="row-between diario-topo"><div className="row diario-topo-esq">{onOpenContent && <TodasAsEntradas onOpenContent={onOpenContent}/>}{mestre && <Visibilidade compartilhada={publicado(reg)}/>}</div>
         {mestre && <MenuDeAcoes rotulo="Ações do registro" acoes={[
           { rotulo: "Editar", icone: Pencil, acao: () => setEditando(true) },
           { rotulo: publicado(reg) ? "Tornar privado" : "Compartilhar com os jogadores", icone: publicado(reg) ? Lock : Share2, acao: () => void salvar({ visibility: publicado(reg) ? "private" : "campaign" }) },
