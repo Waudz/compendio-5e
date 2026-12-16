@@ -1885,3 +1885,5 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 }
 /* um só local em destaque: o cartão ocupa a coluna inteira */
 .home-locais-lista[data-n="1"]{grid-template-columns:minmax(0,1fr)}
+.enc-pagina .enc-descricao{display:block;margin:0}
+.enc-pagina .enc-descricao textarea{display:block;inline-size:100%;box-sizing:border-box;max-inline-size:none;margin:0}
