@@ -1,6 +1,6 @@
 // Editor da tabela de loot aleatório de uma criatura do Bestiário (aba Inventário da ficha). Cada linha: item ou moeda, chance, quantidade
 // (fixa ou em dados) e CD opcional de colheita. Grava sozinho; o sorteio acontece quando a criatura entra num encontro.
-import { Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useCampaigns } from "./CampaignsContext";
 import { novoId } from "./combate";
@@ -11,6 +11,9 @@ import { quantidadeValida, TESTES_DE_COLHEITA, type LinhaDaTabela } from "./loot
 import { useNuvem } from "./nuvem";
 import { useDenominacoesDaCampanha } from "./RegistrosContext";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
+import { SIGLA } from "./itens/Distribuicao";
+import { JanelaDoExemplar } from "./itens/JanelaDoExemplar";
+import { srdItem } from "./catalogue/srd-2014-items";
 import { useTabelasDeLoot } from "./useTabelasDeLoot";
 
 function Linha({ l, teste, editavel, onMudar, onRemover }: { l: LinhaDaTabela; /** Teste único da carcaça (vem do topo da tabela). */ teste: string; editavel: boolean; onMudar: (n: LinhaDaTabela) => void; onRemover: () => void }) {
@@ -33,9 +36,11 @@ function Linha({ l, teste, editavel, onMudar, onRemover }: { l: LinhaDaTabela; /
 export function TabelaDeLootDaCriatura({ monstroId, nome }: { monstroId: string; nome: string }) {
   const { userId, campaignId, podeGerenciar } = useEscopo(), tabelas = useTabelasDeLoot(userId, campaignId, podeGerenciar, useNuvem());
   const { ativas, lista: denominacoes } = useDenominacoesDaCampanha(), { active } = useCampaigns();
-  const linhas = tabelas.doMonstro(monstroId) ?? [], editavel = tabelas.pronto && !!active;
-  const [catalogo, setCatalogo] = useState(false), [tipo, setTipo] = useState<"item" | "moeda">("item"), [avulso, setAvulso] = useState(""), [moeda, setMoeda] = useState<Moeda>("gp"), [erro, setErro] = useState(false);
-  const salvar = (novas: LinhaDaTabela[]) => tabelas.salvar(monstroId, novas);
+  const gravadas = tabelas.doMonstro(monstroId) ?? [], podeEditar = tabelas.pronto && !!active;
+  const [editando, setEditando] = useState(false), [rascunho, setRascunho] = useState<LinhaDaTabela[]>([]), [salvo, setSalvo] = useState(false);
+  const linhas = editando ? rascunho : gravadas, editavel = podeEditar && editando;
+  const [catalogo, setCatalogo] = useState(false), [vendo, setVendo] = useState<LinhaDaTabela>(), [tipo, setTipo] = useState<"item" | "moeda">("item"), [avulso, setAvulso] = useState(""), [moeda, setMoeda] = useState<Moeda>("gp"), [erro, setErro] = useState(false);
+  const salvar = (novas: LinhaDaTabela[]) => setRascunho(novas);
   const testeDaTabela = linhas.find(l => l.teste && !l.moeda)?.teste ?? "", comCd = linhas.some(l => l.cd && !l.moeda);
   const testesPossiveis = testeDaTabela && !TESTES_DE_COLHEITA.includes(testeDaTabela) ? [testeDaTabela, ...TESTES_DE_COLHEITA] : TESTES_DE_COLHEITA;
   const mudarTeste = (t: string) => salvar(linhas.map(l => { if (l.moeda || !l.cd) return l; const { teste: _t, ...resto } = l; void _t; return t ? { ...resto, teste: t } : resto; }));
@@ -45,7 +50,12 @@ export function TabelaDeLootDaCriatura({ monstroId, nome }: { monstroId: string;
     <p className="muted loot-tab-ajuda">Sorteado quando a criatura entra num encontro. Um só teste por carcaça: cada item sai a partir da CD mínima dele (faixas).</p>
     {comCd && <label className="loot-tab-teste">Teste para colher<select disabled={!editavel} aria-label="Teste para colher a carcaça" value={testeDaTabela} onChange={e => mudarTeste(e.target.value)}><option value="">Escolher teste</option>{testesPossiveis.map(t => <option key={t} value={t}>{t}</option>)}</select></label>}
     {!tabelas.pronto && <p className="muted" role="status">Ainda não dá para editar: as tabelas por campanha dependem da atualização do banco.</p>}
+    {podeEditar && <div className="loot-config-acoes">{editando
+      ? <><button type="button" className="btn-primary" onClick={() => { tabelas.salvar(monstroId, rascunho); setEditando(false); setSalvo(true); }}>Salvar</button><button type="button" className="btn-secondary" onClick={() => setEditando(false)}>Cancelar</button></>
+      : <><button type="button" className="btn-secondary" onClick={() => { setRascunho(gravadas); setEditando(true); setSalvo(false); }}><Pencil size={15} aria-hidden="true"/> Editar</button>{salvo && <span className="muted" role="status">Salvo.</span>}</>}</div>}
     {!linhas.length ? <p className="muted">Sem tabela: a criatura entra sem tesouro.</p>
+      : !editando ? <ul className="loot-config-lista" aria-label="Resumo da tabela de loot">{linhas.map(l => { const d = l.itemId ? srdItem(l.itemId) : undefined, ficha = [d?.peso != null ? `${String(d.peso).replace(".", ",")} kg` : "", d?.custo ? `${d.custo.v} ${SIGLA[d.custo.u as Moeda] ?? d.custo.u}` : ""].filter(Boolean).join(" · ");
+        return <li key={l.id} className="loot-tab-item">{l.itemId ? <button type="button" className="btn-link loot-tab-nome" aria-label={`Ver detalhes de ${l.nome}`} onClick={() => setVendo(l)}>{l.nome}</button> : <strong className="loot-tab-nome">{l.moeda ? ROTULO_MOEDA[l.moeda] : l.nome}</strong>}<span className="muted">{[`${l.chance}%`, l.quantidade, l.cd ? `CD ${l.cd}` : "", ficha].filter(Boolean).join(" · ")}</span></li>; })}</ul>
       : <ul className="loot-config-lista" aria-label="Linhas da tabela de loot">{linhas.map(l => <Linha key={l.id + l.chance + l.quantidade + (l.cd ?? "") + (l.teste ?? "")} l={l} teste={testeDaTabela} editavel={editavel}
         onMudar={n => salvar(linhas.map(x => (x.id === l.id ? n : x)))} onRemover={() => salvar(linhas.filter(x => x.id !== l.id))}/>)}</ul>}
     {editavel && <>
@@ -60,6 +70,7 @@ export function TabelaDeLootDaCriatura({ monstroId, nome }: { monstroId: string;
       </div>
       {erro && <p role="alert" className="muted">Informe o nome do item.</p>}
     </>}
+    {vendo?.itemId && <JanelaDoExemplar item={{ id: vendo.id, itemId: vendo.itemId, quantity: 1, customName: vendo.nome }} nome={vendo.nome} acoes={[]} onFechar={() => setVendo(undefined)}/>}
     {catalogo && <JanelaAdicionarItem titulo={`Itens do catálogo para ${nome}`} permiteCD personalizavel={false} onFechar={() => setCatalogo(false)}
       onAdicionar={selecionados => { salvar([...linhas, ...selecionados.map(s => ({ id: novoId(), itemId: s.itemId, nome: s.customName || s.nome, chance: 100, quantidade: String(s.quantity), ...(s.cd ? { cd: s.cd, ...(testeDaTabela ? { teste: testeDaTabela } : {}) } : {}) }))]); return true; }}/>}
   </section>;
