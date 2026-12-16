@@ -6,7 +6,7 @@ import { OBTENCAO_PADRAO, itemLootValido, testeValido, type ItemLoot, type Moeda
 
 export type LinhaDaTabela = { id: string; nome: string; itemId?: string; moeda?: Moeda; /** 1 a 100. */ chance: number; /** "3" ou "1d12" ou "2d4+1". */ quantidade: string; /** CD do teste para colher (1 a 40); vazio = sem teste. */ cd?: number; /** Perícia do teste (ex.: Medicina). */ teste?: string };
 /** Perícias oferecidas para colher o material (a escolhida fica gravada pelo nome). */
-export const TESTES_DE_COLHEITA = ["Sobrevivência", "Medicina ou Sobrevivência", "Medicina", "Natureza", "Arcanismo", "Investigação", "Percepção", "Religião", "História", "Prestidigitação", "Atletismo", "Acrobacia"];
+export const TESTES_DE_COLHEITA = ["Sobrevivência", "Medicina", "Natureza", "Arcanismo", "Investigação", "Percepção", "Religião", "História", "Prestidigitação", "Atletismo", "Acrobacia"];
 export type TabelasDeLoot = Record<string, LinhaDaTabela[]>;
 
 const QTD = /^(\d{1,3})(?:d(\d{1,3})(?:([+-])(\d{1,3}))?)?$/;

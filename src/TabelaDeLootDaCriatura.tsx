@@ -52,17 +52,18 @@ export function TabelaDeLootDaCriatura({ monstroId, nome }: { monstroId: string;
   const linhas = editando ? rascunho : gravadas, editavel = podeEditar && editando;
   const [catalogo, setCatalogo] = useState(false), [vendo, setVendo] = useState<LinhaDaTabela>(), [tipo, setTipo] = useState<"item" | "moeda">("item"), [avulso, setAvulso] = useState(""), [moeda, setMoeda] = useState<Moeda>("gp"), [erro, setErro] = useState(false);
   const salvar = (novas: LinhaDaTabela[]) => setRascunho(novas);
-  const testeDaTabela = linhas.find(l => l.teste && !l.moeda)?.teste ?? "", comCd = linhas.some(l => l.cd && !l.moeda);
-  const testesPossiveis = testeDaTabela && !TESTES_DE_COLHEITA.includes(testeDaTabela) ? [testeDaTabela, ...TESTES_DE_COLHEITA] : TESTES_DE_COLHEITA;
+  const testeDaTabela = linhas.find(l => l.teste && !l.moeda)?.teste ?? "", [primeiro = "", segundo = ""] = testeDaTabela.split(" ou "), comCd = linhas.some(l => l.cd && !l.moeda);
+  const testesPossiveis = [...new Set([...[primeiro, segundo].filter(Boolean), ...TESTES_DE_COLHEITA])];
   useVersaoCatalogo();
   /** Item avulso cujo nome bate com um item do catálogo ou da campanha: mostra a foto, o valor e o peso dele. */
   const resolver = (l: LinhaDaTabela) => ({ itemId: l.itemId ?? (l.moeda ? undefined : itemPorNome(l.nome)) });
-  const mudarTeste = (t: string) => { const novas = linhas.map(l => { if (l.moeda || !l.cd) return l; const { teste: _t, ...resto } = l; void _t; return t ? { ...resto, teste: t } : resto; }); if (editando) setRascunho(novas); else tabelas.salvar(monstroId, novas); };
+  const mudarTeste = (partes: string[]) => { const t = partes.filter(Boolean).join(" ou "); const novas = linhas.map(l => { if (l.moeda || !l.cd) return l; const { teste: _t, ...resto } = l; void _t; return t ? { ...resto, teste: t } : resto; }); if (editando) setRascunho(novas); else tabelas.salvar(monstroId, novas); };
   const incluir = (l: Omit<LinhaDaTabela, "id" | "chance" | "quantidade">) => salvar([...linhas, { id: novoId(), chance: 100, quantidade: "1", ...l }]);
   return <section className="ficha-pilha loot-tab" aria-label={`Loot aleatório de ${nome}`}>
     <h3 className="loot-tab-titulo">Loot aleatório</h3>
     <p className="muted loot-tab-ajuda">Sorteado quando a criatura entra num encontro. Um só teste por carcaça: cada item sai a partir da CD mínima dele (faixas).</p>
-    {comCd && <label className="loot-tab-teste">Teste para colher<select disabled={!podeEditar} aria-label="Teste para colher a carcaça" value={testeDaTabela} onChange={e => mudarTeste(e.target.value)}><option value="">Escolher teste</option>{testesPossiveis.map(t => <option key={t} value={t}>{t}</option>)}</select></label>}
+    {comCd && <div className="loot-tab-testes"><label className="loot-tab-teste">Teste para colher<select disabled={!podeEditar} aria-label="Teste para colher a carcaça" value={primeiro} onChange={e => mudarTeste([e.target.value, segundo === e.target.value ? "" : segundo])}><option value="">Escolher teste</option>{testesPossiveis.filter(t => t !== segundo).map(t => <option key={t} value={t}>{t}</option>)}</select></label>
+      {!!primeiro && <label className="loot-tab-teste">Segundo teste (opcional)<select disabled={!podeEditar} aria-label="Segundo teste para colher a carcaça" value={segundo} onChange={e => mudarTeste([primeiro, e.target.value])}><option value="">Nenhum</option>{testesPossiveis.filter(t => t !== primeiro).map(t => <option key={t} value={t}>{t}</option>)}</select></label>}</div>}
     {!tabelas.pronto && <p className="muted" role="status">Ainda não dá para editar: as tabelas por campanha dependem da atualização do banco.</p>}
     {podeEditar && <div className="loot-config-acoes">{editando
       ? <><button type="button" className="btn-primary" onClick={() => { tabelas.salvar(monstroId, rascunho); setEditando(false); setSalvo(true); }}>Salvar</button><button type="button" className="btn-secondary" onClick={() => setEditando(false)}>Cancelar</button></>
