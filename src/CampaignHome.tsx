@@ -117,7 +117,7 @@ export function LocaisFixados({ onOpen, mestre }: { onOpen: (s: TabSpec, mode?: 
   return <section className="home-sec home-locais" aria-label="Locais em destaque">
     {(fixados.length > 0 || mestre) && <div className="home-locais-topo"><h2><MapPin size={16} aria-hidden="true"/> Locais em destaque</h2>
       <button type="button" className="btn-link home-gerenciar" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}>Todos os locais →</button></div>}
-    {fixados.length > 0 ? <ul className="home-locais-lista">{fixados.map(l => <li key={l.id}><button type="button" className="home-local" onClick={() => onOpen(l.spec)} onContextMenu={ev => aoClicarDireito(ev, l.spec)}>
+    {fixados.length > 0 ? <ul className="home-locais-lista" data-n={fixados.length}>{fixados.map(l => <li key={l.id}><button type="button" className="home-local" onClick={() => onOpen(l.spec)} onContextMenu={ev => aoClicarDireito(ev, l.spec)}>
         <span className="home-local-foto">{l.entry ? <ImagemRegistro entry={l.entry} tamanho={320}/> : <MapPin size={22} aria-hidden="true"/>}</span>
         <span className="home-local-texto"><strong>{l.title}</strong><small>{l.subtitle}</small></span></button></li>)}</ul>
       // sem fixados: o jogador não vê a seção (só o botão Documentos); o mestre ganha um convite discreto que leva à lista de Locais

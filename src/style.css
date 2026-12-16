@@ -1874,3 +1874,13 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .loot-tab-campos label:nth-child(1) input { width: 5rem; } .loot-tab-campos label:nth-child(2) input { width: 6rem; } .loot-tab-campos label:nth-child(4) input { width: 4.5rem; }
 .loot-tab-novo { margin: 0; }
 .loot-tab-campos label:nth-child(3) { flex: 1 1 9rem; } .loot-tab-campos label:nth-child(3) select { width: 100%; }
+
+/* computador: o cartão do Diário vai até o fim da coluna dos Locais (as duas terminam no mesmo nível) */
+@container (min-width:900px){
+  .home-topo{align-items:stretch}
+  .home-diario{display:flex}
+  .home-diario>.home-diario-card{flex:1;height:auto}
+  .home-diario-abrir{margin-top:auto;padding-top:8px}
+}
+/* um só local em destaque: o cartão ocupa a coluna inteira */
+.home-locais-lista[data-n="1"]{grid-template-columns:minmax(0,1fr)}
