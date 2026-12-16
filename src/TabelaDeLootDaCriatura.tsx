@@ -26,7 +26,7 @@ function Linha({ l, editavel, onMudar, onRemover }: { l: LinhaDaTabela; editavel
       <label>Chance %<input inputMode="numeric" disabled={!editavel} aria-label={`Chance de ${l.nome}`} aria-invalid={!chanceOk} value={chance} onChange={e => setChance(e.target.value)} onBlur={() => gravar()}/></label>
       <label>Quantidade<input disabled={!editavel} placeholder="1d6" aria-label={`Quantidade de ${l.nome}`} aria-invalid={!qtdOk} value={qtd} onChange={e => setQtd(e.target.value)} onBlur={() => gravar()}/></label>
       {!l.moeda && <>
-        <label>Teste para colher<select disabled={!editavel} aria-label={`Teste de colheita de ${l.nome}`} value={teste} onChange={e => { setTeste(e.target.value); gravar(e.target.value); }}><option value="">Sem teste</option>{testes.map(t => <option key={t} value={t}>{t}</option>)}</select></label>
+        <label>Teste para colher<select disabled={!editavel} aria-label={`Teste de colheita de ${l.nome}`} value={teste} onChange={e => { setTeste(e.target.value); gravar(e.target.value); }}><option value="">Escolher teste</option>{testes.map(t => <option key={t} value={t}>{t}</option>)}</select></label>
         <label>CD<input inputMode="numeric" disabled={!editavel} placeholder="—" aria-label={`CD de colheita de ${l.nome}`} aria-invalid={!cdOk} value={cd} onChange={e => setCd(e.target.value)} onBlur={() => gravar()}/></label>
       </>}
     </div>
