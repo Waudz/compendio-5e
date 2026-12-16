@@ -42,6 +42,8 @@ export function Visibilidade({ compartilhada }: { compartilhada: boolean }) {
 /** Pedido de abrir um registro já em edição (menu "Editar" e registro novo). */
 const emEdicao = new Set<string>(), recemCriados = new Set<string>();
 /** Número da sessão digitado: vazio ou inválido não grava nada (é opcional). */
+/** "Sessão 4", quando a entrada tem número. */
+const rotuloSessao = (r: Registro) => { const n = numeroSessao(r); return n ? `Sessão ${n}` : null; };
 const numeroNoMeta = (t: string): { numero?: number } => { const n = Number(t.trim()); return t.trim() && Number.isInteger(n) && n > 0 && n < 1000 ? { numero: n } : {}; };
 export const pedirEdicao = (id: string, nova = false) => { if (nova) recemCriados.add(id); emEdicao.add(id); window.dispatchEvent(new CustomEvent("compendio:editar-registro", { detail: id })); };
 
@@ -94,7 +96,7 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
       const spec = { kind: "documento" as const, ref: r.id, title: r.title };
       return <li key={r.id} className={`registro-linha${aberto === r.id ? " selecionada" : ""}`}><button className="registro-item" aria-current={aberto === r.id ? "true" : undefined} onClick={e => { if (!aoClicar(e, spec)) abrirSel(r.id); }} onAuxClick={e => aoBotaoDoMeio(e, spec)} onContextMenu={e => aoClicarDireito(e, spec)}>
         <strong>{r.title}</strong>
-        <span className="muted diario-linha-data"><span>{d ?? "Sem data de sessão"}</span>{mestre && <span className="diario-privacidade" role="img" aria-label={quem} title={quem}><Privacidade size={12} aria-hidden="true"/></span>}</span></button>
+        <span className="muted diario-linha-data"><span>{[rotuloSessao(r), d ?? "Sem data de sessão"].filter(Boolean).join(" · ")}</span>{mestre && <span className="diario-privacidade" role="img" aria-label={quem} title={quem}><Privacidade size={12} aria-hidden="true"/></span>}</span></button>
         {mestre && <MenuDeAcoes rotulo={`Ações de ${r.title}`} acoes={[
           { rotulo: "Editar", icone: Pencil, acao: () => { pedirEdicao(r.id); abrirSel(r.id); } },
           { rotulo: publicado(r) ? "Tornar privado" : "Compartilhar com os jogadores", icone: publicado(r) ? Lock : Share2, acao: () => void mudarPublicacao(r) },
@@ -245,11 +247,11 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
           { rotulo: publicado(reg) ? "Tornar privado" : "Compartilhar com os jogadores", icone: publicado(reg) ? Lock : Share2, acao: () => void salvar({ visibility: publicado(reg) ? "private" : "campaign" }) },
           ...acaoDeVincular,
           { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setConfirmar(true) }]}/>}</div>
-      {!temConteudo(reg.content) ? <div className="diario-sem-texto"><h1>{reg.title}</h1>{d && <time className="muted">{d}</time>}
+      {!temConteudo(reg.content) ? <div className="diario-sem-texto"><h1>{reg.title}</h1>{(d || rotuloSessao(reg)) && <time className="muted">{[rotuloSessao(reg), d].filter(Boolean).join(" · ")}</time>}
         <div className="explorador-vazio"><NotebookPen size={30} aria-hidden="true"/><p>Nenhum conteúdo escrito</p>
           {mestre && <button type="button" className="btn-secondary" onClick={() => setEditando(true)}>Editar</button>}</div></div>
       : <FolhaDePergaminho rotulo="Entrada do Diário" className="diario-folha">
-        <h1>{reg.title}</h1>{d && <time>{d}</time>}
+        <h1>{reg.title}</h1>{(d || rotuloSessao(reg)) && <time>{[rotuloSessao(reg), d].filter(Boolean).join(" · ")}</time>}
         <BlocosComReferencias blocos={reg.content} onAbrir={onOpenContent}/>
         {onOpenContent && <MencoesDoTexto blocos={reg.content} onAbrir={onOpenContent}/>}
       </FolhaDePergaminho>}
