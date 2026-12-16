@@ -8,7 +8,7 @@ import { useEntregaDeLoot } from "./compendio/lootDeDescobertas";
 // Criaturas de um encontro: cada uma é um indivíduo (id, nome, PV, CA, loot, notas). Cartão compacto com menu, seleção em lote
 // e envio à Iniciativa com os modificadores. Só edita o próprio encontro; o Bestiário nunca é alterado.
 import { alternarPeloCartao, BarraDeSelecao, MarcaDeSelecao, useSelecaoDe } from "./ui/SelecaoMultipla";
-import { Coins, Copy, ExternalLink, FileText, Heart, Pencil, Plus, Shield, Trash2 } from "lucide-react";
+import { Coins, Copy, Dices, ExternalLink, FileText, Heart, Pencil, Plus, Shield, Trash2 } from "lucide-react";
 import { useEffect, useState, type MouseEvent } from "react";
 import { resumoDeCriaturas } from "./gruposDeCriaturas";
 import { InventarioNpc, type ColetaNoEncontro } from "./npc/InventarioNpc";
@@ -16,10 +16,13 @@ import { RodapeFormulario } from "./ui/RodapeFormulario";
 import { SecaoRecolhivel } from "./ui/SecaoRecolhivel";
 import { SecaoDeHabilidades } from "./HabilidadesDaCriatura";
 import type { HabilidadesDaInstancia } from "./catalogue/sistemas/dnd5e-2014/esquemas";
-import { adicionarCriaturas, adicionarParticipante, definirHabilidades, duplicarParticipante, editarParticipante, instanciasParaEnviar, removerParticipante, removerVarios, separarGrupo, type Encontro, type ParticipanteEncontro, type RefCombate } from "./combate";
+import { novoId, adicionarCriaturas, adicionarParticipante, definirHabilidades, duplicarParticipante, editarParticipante, instanciasParaEnviar, removerParticipante, removerVarios, separarGrupo, type Encontro, type ParticipanteEncontro, type RefCombate } from "./combate";
 import type { Monstro } from "./catalogue/sistemas/dnd5e-2014/esquemas";
 import { CriaturaIdentidade } from "./CriaturaIdentidade";
-import { numero, SeletorMonstro } from "./CombateCompartilhado";
+import { numero, SeletorMonstro, useEscopo } from "./CombateCompartilhado";
+import { useNuvem } from "./nuvem";
+import { useTabelasDeLoot } from "./useTabelasDeLoot";
+import { sortearNosNovos, sortearTabela, type LinhaDaTabela } from "./lootTabela";
 import { LootEditor } from "./LootEditor";
 import { SeletorNpc, type NpcEscolhido } from "./npc/SeletorNpc";
 import { useAbrirEmAba } from "./abrirEmAba";
@@ -51,7 +54,7 @@ export function resumoCompacto(itens: { quantidade: number; moeda?: ItemLoot["mo
 const origemDe = (p: ParticipanteEncontro) => (p.ref?.tipo === "monstro" ? "Bestiário" : p.ref ? "Ficha própria" : "Avulsa");
 
 /** A única janela de edição de uma criatura: identidade, valores, tesouro do encontro e, para NPC, o inventário real. */
-function EditarCriatura({ enc, p, salvar, onFechar, coleta }: { enc: Encontro; p: ParticipanteEncontro; salvar: Salvar; onFechar: () => void; coleta?: Coleta }) {
+function EditarCriatura({ enc, p, salvar, onFechar, coleta, tabela }: { enc: Encontro; p: ParticipanteEncontro; salvar: Salvar; onFechar: () => void; coleta?: Coleta; tabela?: LinhaDaTabela[] }) {
   const [f, setF] = useState({ nome: p.nome, pv: p.pv ? String(p.pv) : "", ca: p.ca ? String(p.ca) : "", iniciativa: p.iniciativa !== undefined ? String(p.iniciativa) : "", notas: p.notas ?? "" }), [erro, setErro] = useState(false);
   const [loot, setLoot] = useState<ItemLoot[]>(p.loot ?? []);
   const [regra, setRegra] = useState(p.obtencao ?? OBTENCAO_PADRAO),[comTeste,setComTeste]=useState(!!p.obtencao||!!p.loot?.some(i=>i.cd!==undefined));
@@ -92,6 +95,7 @@ function EditarCriatura({ enc, p, salvar, onFechar, coleta }: { enc: Encontro; p
     </section>
     <section className="loot-config-secao" aria-label="Tesouro da criatura"><h4>Tesouro</h4>
       <LootEditor permiteCD rotulo={p.nome} itens={loot} onChange={itens=>{setLoot(itens);if(itens.some(i=>i.cd!==undefined))setComTeste(true);}}/>
+      {!!tabela?.length && <div className="loot-config-acoes"><button type="button" className="btn-secondary" aria-label={`Sortear de novo o tesouro de ${p.nome}`} onClick={() => { const novo = sortearTabela(tabela, novoId); setLoot(novo); if (novo.some(i => i.cd !== undefined)) setComTeste(true); }}><Dices size={15} aria-hidden="true"/> Sortear de novo</button><span className="muted">Troca o tesouro pelo sorteio da tabela da criatura.</span></div>}
     </section>
     {p.ref?.tipo === "npc" && <section aria-label={`Inventário de ${p.nome}`}><h4>Inventário</h4><InventarioNpc noteId={p.ref.id} nome={p.nome} {...(coleta ? { coleta: { ...coleta, encontroId: enc.id } } : {})}/></section>}
   </Modal>;
@@ -253,7 +257,11 @@ export function CriaturasEncontro({ enc, salvar, enviar, coleta, onAgir }: { onA
     let r = enc; for (const p of enc.participantes) r = separarGrupo(r, p.id);
     salvar(r);
   }, [enc]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const adicionarMonstro = (m: Monstro) => salvar(adicionarCriaturas(enc, { nome: m.nome, pv: m.pv, ca: m.ca, ref: { tipo: "monstro", id: m.id } as RefCombate }, numero(quantidadeBestiario) ?? 1));
+  const { userId, campaignId, podeGerenciar } = useEscopo(), tabelas = useTabelasDeLoot(userId, campaignId, podeGerenciar, useNuvem());
+  const adicionarMonstro = (m: Monstro) => {
+    const novo = adicionarCriaturas(enc, { nome: m.nome, pv: m.pv, ca: m.ca, ref: { tipo: "monstro", id: m.id } as RefCombate }, numero(quantidadeBestiario) ?? 1);
+    salvar(sortearNosNovos(novo, enc, tabelas.doMonstro(m.id), novoId));   // cada criatura nova tem o seu próprio sorteio; encontros já salvos não mudam
+  };
   // NPC é uma identidade permanente: uma criatura, sem duplicar
   const adicionarNpc = (n: NpcEscolhido) => { if (!enc.participantes.some(p => p.ref?.id === n.id)) salvar(adicionarParticipante(enc, { nome: n.nome, quantidade: 1, pv: n.pvMax, ...(n.tipo === "npc" ? { ca: n.ca } : {}), ref: { tipo: n.tipo, id: n.id } })); };
   const alvo = dialogo ? enc.participantes.find(p => p.id === dialogo.ids[0]) : undefined;
@@ -291,7 +299,7 @@ export function CriaturasEncontro({ enc, salvar, enviar, coleta, onAgir }: { onA
     {dialogo?.tipo === "distribuir" && coleta && entrega && <JanelaDistribuicao encontroId={enc.id} linhas={distribuiveis}
       nomeDe={l => l.nome} origemDe={l => nomeDaOrigem(enc, l)} subtitulo={enc.nome} coleta={coleta}
       onFechar={() => setDialogo(null)} onConcluido={() => { setDialogo(null); sel.limpar(); }}/>}
-    {dialogo?.tipo === "editar" && alvo && <EditarCriatura enc={enc} p={alvo} salvar={salvar} coleta={coleta} onFechar={() => setDialogo(null)}/>}
+    {dialogo?.tipo === "editar" && alvo && <EditarCriatura enc={enc} p={alvo} salvar={salvar} coleta={coleta} tabela={alvo.ref?.tipo === "monstro" ? tabelas.doMonstro(alvo.ref.id) : undefined} onFechar={() => setDialogo(null)}/>}
     {dialogo?.tipo === "lote" && <EditarVarias enc={enc} ids={dialogo.ids} salvar={salvar} onFechar={() => setDialogo(null)}/>}
   </SecaoRecolhivel></>;
 }

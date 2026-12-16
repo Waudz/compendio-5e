@@ -1,4 +1,5 @@
 import { CatalogoServicos } from './npc/ServicosComerciais';
+import { TabelaDeLootDaCriatura } from "./TabelaDeLootDaCriatura";
 import { raridadeVisivel } from "./itens/exemplar";
 import { ImagemDoExemplar } from "./itens/ImagemDoExemplar";
 import { Carregando } from "./ui/Carregando";
@@ -420,7 +421,7 @@ function FichaDoCatalogo({efetiva,registro,ficha,onOpenContent}:{efetiva:Definic
  const olho=registro?<BotaoDeVisibilidade entry={registro}/>:gerenciar?<button type="button" className="ficha-botao" aria-label="Gerenciar conhecimento" title="Oculto dos jogadores. Gerenciar conhecimento" onClick={gerenciar}><EyeOff size={16} aria-hidden="true"/></button>:undefined;
  const menu=[...doRegistro.filter(a=>a.rotulo!=='Editar'),...catalogo.acoes.filter(a=>a.rotulo!=='Editar nesta campanha')];
  return <><AcoesDoRegistroContext.Provider value={{editar:catalogo.disponivel?()=>setSecao('identidade'):editarRegistro,menu,rotulo:'Mais ações da criatura',olho,marcaDoRetrato:registro?<SeloDoRetrato entry={registro}/>:undefined}}>
-   <FichaMonstro {...ficha} nota={catalogo.personalizado} onEditarFicha={catalogo.disponivel?aba=>setSecao(aba==='habilidades'||aba==='magias'?'habilidades':'estatisticas'):undefined}/>
+   <FichaMonstro {...ficha} inventario={ficha.inventario??<TabelaDeLootDaCriatura monstroId={efetiva.id} nome={efetiva.nome}/>} nota={catalogo.personalizado} onEditarFicha={catalogo.disponivel?aba=>setSecao(aba==='habilidades'||aba==='magias'?'habilidades':'estatisticas'):undefined}/>
   </AcoesDoRegistroContext.Provider>
   {daCampanha.falha&&<p role="alert" className="notice err">{daCampanha.falha}</p>}
   {catalogo.janelas}{daCampanha.janelas}
