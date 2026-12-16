@@ -59,7 +59,7 @@ function useFonte<T>(chave: string, carregar: (() => Promise<Res<T>>) | null, me
 export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, memoria }: { memoria?: Memoria; campaignId: string; isMaster: boolean; fonte?: FonteDiario; onOpenContent: (s: TabSpec) => void; onOpen?: (s: TabSpec, mode?: NavMode) => void }) {
   const papel = isMaster ? "mestre" : "jogador", { aoClicarDireito } = useAbrirEmAba();
   const v = useVersaoRegistros();   // recarrega a prévia quando o Diário muda
-  const st = useFonte(`${campaignId}|${papel}|${v}`, fonte ? () => fonte.maisRecente(campaignId, papel) : null, memoria);
+  const st = useFonte(`${campaignId}|${papel}|${v}|${useModoJogador().ativa}`, fonte ? () => fonte.maisRecente(campaignId, papel) : null, memoria);
   let corpo;
   if (!st) corpo = <p className="muted" data-testid="diario-indisponivel">O Diário ainda não está disponível nesta versão.</p>;
   else if (st.s === "carregando") corpo = <Esqueleto forma="linhas" texto="Carregando o Diário…" onTentar={st.recarregar}/>;
@@ -82,7 +82,7 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, memor
 export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false, memoria, onGerenciar }: { memoria?: Memoria; campaignId: string; fonte?: FonteAventureiros; onOpenContent: (s: TabSpec) => void; mestre?: boolean; /** Só o mestre: abre as Configurações, onde ficam as pessoas da campanha. */ onGerenciar?: () => void }) {
   /** O próprio personagem abre a ficha; os demais (e o mestre) veem a carta de identidade pública. */
   const destino = (a: Aventureiro): TabSpec => (a.meu && !mestre ? { kind: "ficha", ref: a.id, title: `Ficha: ${a.nome}` } : identidadeSpec(a.id, a.nome));
-  const st = useFonte(`${campaignId}|${useVersaoRegistros()}`, fonte ? () => fonte.listar(campaignId) : null, memoria);
+  const st = useFonte(`${campaignId}|${useVersaoRegistros()}|${useModoJogador().ativa}`, fonte ? () => fonte.listar(campaignId) : null, memoria);
   // companheiros: personagens que viraram NPC e NPCs marcados, como em Personagens; PV só de quem a pessoa pode ver (mestre e o próprio)
   const ciclo = useCiclo(), fichas = useFichas(), linhasDaCampanha = useLinhasCampanha().rows;
   const comNpcs = useFichasComNpcs(fichas, mestre), vidas = useVidas();
@@ -168,7 +168,7 @@ export function CampaignHome({ id, onOpen, onOpenContent, diario, aventureiros }
   if (!api && !consulta) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Conta necessária para usar campanhas.</div></div>;
   if (!mem) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Você não participa desta campanha (ou ela foi removida).</div></div>;
   const isMaster = mem.role === "mestre";
-  const memoria = (parte: string): Memoria | undefined => (regApi ? { dono: regApi, chave: `${parte}|${user?.id}|${id}|${mem.role}` } : undefined);
+  const memoria = (parte: string): Memoria | undefined => (regApi ? { dono: regApi, chave: `${parte}|${user?.id}|${id}|${mem.role}|${previa ? "previa" : "real"}` } : undefined);
   return <div className="home" data-testid="campanha-inicio">
     <FaixaCapa capa={capa} nome={mem.campaign.name} acao={isMaster && <div className="home-cover-acoes">{!previa && acoes.botoes}<button type="button" className="home-edit" aria-label="Configurações da campanha" title="Configurações da campanha" onClick={() => void abrirConfiguracoes()}><Settings size={14} aria-hidden="true"/><span className="home-edit-texto">Configurações</span></button></div>}/>
     {isMaster && !previa && acoes.janelas}
