@@ -114,14 +114,14 @@ export function LocaisFixados({ onOpen, mestre }: { onOpen: (s: TabSpec, mode?: 
   const pessoais = fx.ordenar(locais);
   const fixados = (doMestre.length ? doMestre : pessoais.length ? pessoais : mestre ? [] : [...locais].sort((x, y) => x.title.localeCompare(y.title, "pt-BR"))).slice(0, 2);
   return <section className="home-sec home-locais" aria-label="Locais em destaque">
-    <div className="home-locais-topo">{(fixados.length > 0 || mestre) ? <h2><MapPin size={16} aria-hidden="true"/> Locais em destaque</h2> : <span/>}
-      <span className="home-locais-links"><button type="button" className="btn-secondary" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}><MapPin size={14} aria-hidden="true"/> Todos os locais</button>
-        <button type="button" className="btn-secondary" onClick={() => onOpen({ kind: "categoria", ref: "descobertas", title: "Documentos" })}><FileText size={14} aria-hidden="true"/> Documentos</button></span></div>
+    {(fixados.length > 0 || mestre) && <div className="home-locais-topo"><h2><MapPin size={16} aria-hidden="true"/> Locais em destaque</h2>
+      <button type="button" className="btn-link home-gerenciar" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}>Todos os locais →</button></div>}
     {fixados.length > 0 ? <ul className="home-locais-lista">{fixados.map(l => <li key={l.id}><button type="button" className="home-local" onClick={() => onOpen(l.spec)} onContextMenu={ev => aoClicarDireito(ev, l.spec)}>
         <span className="home-local-foto">{l.entry ? <ImagemRegistro entry={l.entry} tamanho={320}/> : <MapPin size={22} aria-hidden="true"/>}</span>
         <span className="home-local-texto"><strong>{l.title}</strong><small>{l.subtitle}</small></span></button></li>)}</ul>
       // sem fixados: o jogador não vê a seção (só o botão Documentos); o mestre ganha um convite discreto que leva à lista de Locais
       : mestre ? <button type="button" className="home-local-vazio" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}><Pin size={14} aria-hidden="true"/> Escolha um local para destacar aqui</button> : null}
+    <button type="button" className="btn-secondary home-documentos" onClick={() => onOpen({ kind: "categoria", ref: "descobertas", title: "Documentos" })}><FileText size={14} aria-hidden="true"/> Documentos</button>
   </section>;
 }
 
