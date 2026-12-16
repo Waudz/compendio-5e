@@ -4,13 +4,15 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { useAuth } from "./AuthContext";
 import type { Encontro, EstadoCombate } from "./combate";
 import { criarApiEncontros } from "./encontrosRemoto";
+import { criarApiTabelasDeLoot } from "./tabelasDeLootRemoto";
+import type { TabelasDeLoot } from "./lootTabela";
 import { criarApiLinhaCombate, type ApiLinha } from "./linhaRemota";
 
-export type ApisNuvem = { combate: ApiLinha<EstadoCombate>; encontros: ApiLinha<Encontro[]> };
+export type ApisNuvem = { combate: ApiLinha<EstadoCombate>; encontros: ApiLinha<Encontro[]>; /** Tabelas de loot das criaturas (migração 0090). */ tabelasDeLoot?: ApiLinha<TabelasDeLoot> };
 /** Permite injetar as APIs (testes e demonstração). Sem provedor, a nuvem só liga com VITE_COMBATE_REMOTO=1 e cliente Supabase configurado. */
 export const NuvemContext = createContext<ApisNuvem | null>(null);
 export const nuvemHabilitada = () => import.meta.env.VITE_COMBATE_REMOTO === "1";
 export function useNuvem(): ApisNuvem | null {
   const injetada = useContext(NuvemContext), { client } = useAuth() as { client?: SupabaseClient | null };
-  return useMemo(() => injetada ?? (nuvemHabilitada() && client ? { combate: criarApiLinhaCombate(client), encontros: criarApiEncontros(client) } : null), [injetada, client]);
+  return useMemo(() => injetada ?? (nuvemHabilitada() && client ? { combate: criarApiLinhaCombate(client), encontros: criarApiEncontros(client), tabelasDeLoot: criarApiTabelasDeLoot(client) } : null), [injetada, client]);
 }
