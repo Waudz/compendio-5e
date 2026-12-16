@@ -253,7 +253,7 @@ export function EditorConhecimento({
   const created = useRef<{ id: string; version: number }>();
   const [file, setFile] = useState<File | undefined>(() => entry?.fields?.type === "Mapa" ? undefined : fotoInicial),
     [removeImage, setRemoveImage] = useState(false);
-  const [fields,setFields]=useState<Record<string,string>>(entry?.fields??(inicial?{type:inicial.tipo}:{}));
+  const [fields,setFields]=useState<Record<string,string>>(()=>{const f=entry?.fields??(inicial?{type:inicial.tipo}:{});/* NPC: "Nome conhecido" (antigo) vira o Nome público */return category==="npc"&&f.knownName?.trim()&&!f.publicName?.trim()?{...f,publicName:f.knownName}:f;});
   const [framing,setFraming]=useState<Enquadramento>(entry?.framing??ENQUADRAMENTO_PADRAO);
   const [crop,setCrop]=useState(false),[preview,setPreview]=useState<string>();
   useEffect(()=>{let alive=true,url:string|undefined;if(file){url=URL.createObjectURL(file);setPreview(url);}else if(entry?.imagePath&&api)void api.image(entry.imagePath).then(blob=>{url=URL.createObjectURL(blob);if(alive)setPreview(url);else URL.revokeObjectURL(url);},()=>{});return()=>{alive=false;if(url)URL.revokeObjectURL(url);};},[file,entry?.imagePath,api]);
@@ -365,7 +365,7 @@ export function EditorConhecimento({
         title,
         description: paraBlocos(text),
         secret,
-        fields: Object.fromEntries(Object.entries(!entry && ehDescoberta ? { ...fields, type: tipo } : fields).filter(([k, v]) => v.trim() && !ligacoes[k])),
+        fields: Object.fromEntries(Object.entries(!entry && ehDescoberta ? { ...fields, type: tipo } : category === "npc" ? { ...fields, knownName: fields.publicName ?? "" } : fields).filter(([k, v]) => v.trim() && !ligacoes[k])),
         framing,
         sheet: definition ? secoesDaDefinicao(definition) : entry?.sheet,
         registered: entry?.registered,

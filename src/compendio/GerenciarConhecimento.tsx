@@ -24,7 +24,7 @@ import { useVinculos } from './Vinculos';
 import './conhecimento.css';
 
 export type Rascunho = Pick<Divulgacao, 'visible' | 'revealed' | 'level' | 'sheet'> & { links: Record<string, boolean>; /** Vinculados ainda desconhecidos que passam a ser conhecidos pelo nome. */ apresentar?: string[] };
-const rotulo = (k: string, l: string, categoria: string) => (k === 'name' ? 'Nome verdadeiro' : k === 'image' ? categoria === 'npc' || categoria === 'monster' ? 'Retrato' : 'Imagem' : l);
+const rotulo = (k: string, l: string, categoria: string) => (k === 'name' ? (categoria === 'npc' ? 'Mostrar nome real' : 'Nome verdadeiro') : k === 'image' ? categoria === 'npc' || categoria === 'monster' ? 'Retrato' : 'Imagem' : l);
 
 export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
   /** Recebe a liberação da proteção: quem grava com sucesso a chama antes de fechar ou navegar. */ aoLiberar?: MutableRefObject<() => void>;
@@ -171,7 +171,7 @@ export function JanelaDeConhecimento({ id, onFechar, onSalvo }: { id: string; on
       await api.reveal(cid, entry.id, entry.version, { ...rascunho, category: entry.category, ...(desatualizada && !rascunho.sheet ? { sheet: secoes } : {}) });
       // só o nome (ou o nome provisório, se houver): o restante de cada vinculado continua oculto
       for (const alvo of data.items.filter(e => apresentar.includes(e.id)))
-        await api.reveal(cid, alvo.id, alvo.version, { visible: true, level: niveisDe(alvo.category)[1], revealed: alvo.fields?.knownName ? [] : ['name'], category: alvo.category });
+        await api.reveal(cid, alvo.id, alvo.version, { visible: true, level: niveisDe(alvo.category)[1], revealed: alvo.fields?.knownName || alvo.fields?.publicName ? [] : ['name'], category: alvo.category });
     };
     void gravar().then(
       () => { liberar.current(); avisarConhecimento(); onSalvo?.(); onFechar(); },
