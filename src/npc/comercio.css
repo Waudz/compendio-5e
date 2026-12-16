@@ -64,3 +64,4 @@
 @media (max-width: 700px) {
   .local-conteudo:has(.arm-compacto) > .ficha-subnav { position: static; }
 }
+.comercio-saldo-npc { margin: 0; font-size: 13px; }
