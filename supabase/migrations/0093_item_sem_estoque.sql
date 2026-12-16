@@ -1,4 +1,4 @@
--- 0093: item com quantidade 0 (comércio guarda o que o comerciante costuma vender, mesmo sem estoque agora). NÃO aplicada em produção.
+-- 0093: item com quantidade 0 (comércio guarda o que o comerciante costuma vender, mesmo sem estoque agora). Aplicada em produção em 16/12/2026; não reaplicar.
 -- Só relaxa a validação dos itens de inventário/recipiente/comércio: a quantidade passa a aceitar de 0 a 1.000.000 (antes, de 1 a 1.000.000).
 -- Troca o texto da função existente `codex_npc_inventory_check`; sem mudança de assinatura, tabelas ou dados. Idempotente. Rollback em rollback/0093_item_sem_estoque_down.sql.
 do $$ declare f oid; texto text; atual text;
