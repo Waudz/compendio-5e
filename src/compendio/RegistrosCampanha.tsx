@@ -1,3 +1,4 @@
+import { carregarNarrativa } from "../catalogue/sistemas/dnd5e-2014/narrativas";
 import { esquecerRetratoDaFicha } from "../npc/retrato";
 import { caminhoDaMiniatura, LADO_MAXIMO_MINIATURA_NA_TELA } from "../imagem/reduzir";
 import { useFichas } from "../RegistrosContext";
@@ -235,6 +236,15 @@ export function EditorConhecimento({
     [text, setText] = useState(deBlocos(entry?.description ?? [])),
     [secret, setSecret] = useState(entry?.secret ?? "");
   const [blocos,setBlocos]=useState<BlocoTexto[]>(entry?.description ?? []),[editouBlocos,setEditouBlocos]=useState(false);
+  // criatura sem texto do mestre: o formulário mostra o texto editorial que o jogador já vê; ao salvar vira texto do mestre
+  const [textoBase, setTextoBase] = useState(deBlocos(entry?.description ?? []));
+  const [editouTexto, setEditouTexto] = useState(false);
+  useEffect(() => {
+    if (entry?.category !== "monster" || !entry.definitionId || deBlocos(entry.description ?? []).trim()) return;
+    let vivo = true;
+    void carregarNarrativa(entry.definitionId).then(n => { if (vivo && n.descricao && !editouTexto) { setText(n.descricao); setTextoBase(n.descricao); } }, () => {});
+    return () => { vivo = false; };
+  }, [entry?.id, entry?.category, entry?.definitionId]); // eslint-disable-line react-hooks/exhaustive-deps
   const citaveis=useCitaveis(entry?.id);
   const [estadoVital,setEstadoVital]=useState<EstadoVitalidade>(entry?.vitalStatus??"vivo");
   const bancoDeNpcs=useBancoDeNpcs();
@@ -319,7 +329,7 @@ export function EditorConhecimento({
   const capa = capaResolvida && !("arquivo" in capaResolvida) ? "item" in capaResolvida ? capaResolvida.item : capaResolvida.padrao : null;
   const mudouRegistro =
     title !== (entry?.title ?? "") ||
-      (documento ? editouBlocos : text !== deBlocos(entry?.description ?? [])) ||
+      (documento ? editouBlocos : text !== textoBase) ||
       secret !== (entry?.secret ?? "") ||
       !!file ||
       cargosMudados.length>0 || removeImage || capaEscolhida!==capaInicial || !!arquivoDaCapa || semCapaPropria || Object.keys(pessoas).length>0 || !!destino || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
@@ -584,7 +594,7 @@ export function EditorConhecimento({
       {documento ? <div className="campo-editor"><span className="campo-rotulo">Conteúdo</span>
         <EditorLazy inicial={blocos} rotulo="Conteúdo" citaveis={citaveis} onChange={(b) => { setBlocos(b); setEditouBlocos(true); }}/>
         </div> : <>
-      <CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={setText} citaveis={citaveis} /></>}
+      <CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={(v) => { setEditouTexto(true); setText(v); }} citaveis={citaveis} /></>}
       <div className="cd-editor-longos">{campos.filter((f) => f.long && !(documento && f.id === "context") && !(category === "npc" && f.id === "summary")).map(campo)}</div>
       {(!novaForma || linksDoRascunho.some((l) => !(l.outgoing && ehPapel(l.kind)))) && <section className="cd-relations" aria-label="Vínculos">
           {category === "npc" ? <button type="button" className="btn-link cd-relacionar-alguem" aria-expanded={relacionadosAbertos || temRelacionados} onClick={() => setRelacionadosAbertos(v => !v)}>{temRelacionados ? `Relacionados (${relacionadosVisiveis})` : relacionadosAbertos ? "Relacionados" : "+ Relacionar alguém"}</button> : <h3>Vínculos</h3>}
