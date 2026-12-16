@@ -2,7 +2,7 @@
 import { Fragment, useContext, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CabecalhoFicha, CartaEmbutidaContext } from '../ficha/CabecalhoFicha';
-import { ArrowLeft, ArrowRight, Maximize2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Maximize2, Users, X } from 'lucide-react';
 import { useNaCarta } from './ConsultaCarta';
 import './carta.css';
 
@@ -50,4 +50,9 @@ export function Carta({ topo, imagem, formato = 'retrato', nome, alcunha, linha,
     </div>
     {children && <div className="carta-corpo">{children}</div>}
   </article>;
+}
+
+/** Explica o selo de companheiro na página do personagem ou NPC (o mesmo ícone do cartão). */
+export function NotaDeCompanheiro() {
+  return <p className="cd-nota-companheiro"><span className="cd-selo" role="img" aria-label="Companheiro" title="Companheiro"><Users size={14} aria-hidden="true"/></span>Companheiro do grupo: acompanha os aventureiros, mas é controlado pelo mestre.</p>;
 }

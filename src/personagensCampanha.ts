@@ -82,7 +82,7 @@ export function fonteAventureirosDoInicio(registros: RegistrosApi, capa: CapaApi
         let retratoUrl = p.retratoUrl;
         if (!retratoUrl && p.retratoCaminho && capa) { const { base, enquadramento } = separar(p.retratoCaminho), u = await capa.urlDe(base); if (u.ok) retratoUrl = juntar(u.data, enquadramento); }
         const nota = rotuloPrivacidade(p, souMestre);
-        return { id: p.id, nome: p.nome, ...(p.situacao !== "ativo" ? { situacao: p.situacao } : {}), ...(p.meu ? { meu: true } : {}), ...(p.alcunha ? { alcunha: p.alcunha } : {}), ...(p.busca ? { busca: p.busca } : {}), classe: p.classeNaLista ?? p.classe, ...(p.raca ? { raca: p.raca } : {}), nivel: p.nivel, retratoUrl, ...(nota ? { nota } : {}) };
+        return { id: p.id, ...(p.ownerId ? { ownerId: p.ownerId } : {}), nome: p.nome, ...(p.situacao !== "ativo" ? { situacao: p.situacao } : {}), ...(p.meu ? { meu: true } : {}), ...(p.alcunha ? { alcunha: p.alcunha } : {}), ...(p.busca ? { busca: p.busca } : {}), classe: p.classeNaLista ?? p.classe, ...(p.raca ? { raca: p.raca } : {}), nivel: p.nivel, retratoUrl, ...(nota ? { nota } : {}) };
       }));
       return { ok: true as const, data: lista.sort(compararPersonagens) };
   };

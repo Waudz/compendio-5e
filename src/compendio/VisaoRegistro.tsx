@@ -32,7 +32,8 @@ import { DetalheItem } from './DetalheItem';
 import { secoesDaDefinicao, useDefinicao } from './definicoes';
 import { mesmasSecoes } from './ficha';
 import { nomesRegistro, type LinhaCompendio } from './consulta';
-import { Carta, FatosCarta, type Fato } from './Carta';
+import { useCompanheirosDoGrupo } from './companheirosDoGrupo';
+import { Carta, FatosCarta, NotaDeCompanheiro, type Fato } from './Carta';
 import { separarVinculos } from './relacoes';
 import { BotaoReferencia, TextoNarrativo } from './referencias';
 import type { TabSpec } from '../workspace';
@@ -182,7 +183,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const membros = entry.category === 'organization' ? links.filter(l => !l.outgoing && (l.kind === 'member' || l.kind === 'leader')) : [];
   // numa Descoberta, a autoria já está nos campos; nos demais registros, as Descobertas têm uma seção própria e recolhida
   // NPCs cujo vínculo principal está ligado a este local ou organização (o servidor só entrega o que o usuário pode ver)
-  const { grupos: vinculosDeNpc } = useGruposDeNpcs(), comerciantes = useComerciantes(!!privado);
+  const companheirosDoServidor = useCompanheirosDoGrupo(), { grupos: vinculosDeNpc } = useGruposDeNpcs(), comerciantes = useComerciantes(!!privado);
   const npcsDoVinculo = ['location', 'organization'].includes(entry.category) ? [...new Set(vinculosDeNpc.filter(g => g.record === entry.id).flatMap(g => g.members))].map(id => items.find(i => i.id === id)).filter((n): n is Conhecimento => !!n).sort((a, b) => a.title.localeCompare(b.title, 'pt-BR')) : [];
   const subordinados = entry.category === 'location' ? links.filter(l => l.kind === 'located' && !l.outgoing && l.category === 'location') : [];
   const ehPessoa = (c: string) => c === 'npc' || c === 'character';
@@ -239,6 +240,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
     {(mostrar || !!estado) && <>
       {estado}
       {pai && !naPaginaDoLocal && <CaminhoDoLocal key={`${active?.campaign.id}:${active?.role}:${entry.id}:${pai.targetId}`} entry={entry} pai={pai} revisao={items} onAbrir={onOpenContent}/>}
+      {entry.category === 'npc' && (entry.fields?.companion === 'sim' || companheirosDoServidor?.has(entry.id)) && <NotaDeCompanheiro/>}
       <FatosCarta fatos={fatosMarcados}/>
       {comPosse && <Posse id={entry.id} versao={versaoPosse}>{nomes => <p>Em posse de {nomes}</p>}</Posse>}
       {tipo === 'Mapa' && (mapaSemImagem

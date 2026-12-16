@@ -311,6 +311,8 @@ export interface CodexApi {
   /** 0088: locais em destaque no Início, escolhidos pelo mestre. `null` enquanto a migração não existe. */
   locaisDoInicio?(cid: string): Promise<string[] | null>;
   locaisDoInicioGravar?(cid: string, ids: string[]): Promise<void>;
+  /** 0092: ids dos NPCs companheiros que quem olha pode ver (o campo `companion` não chega ao jogador). `null` enquanto a migração não existe. */
+  companheirosDoGrupo?(cid: string): Promise<string[] | null>;
   /** 0057: grupos de NPCs. `null` enquanto a migração não existe. O jogador só recebe os grupos liberados e os NPCs que já conhece. */
   gruposDeNpcs?(cid: string): Promise<GrupoDeNpcs[] | null>;
   salvarGrupoDeNpcs?(cid: string, id: string | null, nome: string, visibilidade: VisibilidadeDoGrupo): Promise<string>;
@@ -478,6 +480,7 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     fixadosListar: async cid => { const r = await client.rpc("codex_pins_list", { p_campaign: cid }); return r.error || !r.data || typeof r.data !== "object" ? null : (r.data as Record<string, string[]>); },
     fixadosGravar: async (cid, secao, ids) => semErro(await client.rpc("codex_pins_save", { p_campaign: cid, p_section: secao, p_ids: ids })),
     locaisDoInicio: async cid => { const r = await client.rpc("codex_home_locations_list", { p_campaign: cid }); return r.error || !Array.isArray(r.data) ? null : (r.data as string[]); },
+    companheirosDoGrupo: async cid => { const r = await client.rpc("codex_companions_list", { p_campaign: cid }); return r.error || !Array.isArray(r.data) ? null : (r.data as string[]); },
     locaisDoInicioGravar: async (cid, ids) => semErro(await client.rpc("codex_home_locations_save", { p_campaign: cid, p_ids: ids })),
     gruposDeNpcs: async cid => { const r = await client.rpc("codex_npc_groups_list", { p_campaign: cid }); return r.error || !Array.isArray(r.data) ? null : (r.data as GrupoDeNpcs[]); },
     salvarGrupoDeNpcs: async (cid, id, nome, visibilidade) => conferir(await client.rpc("codex_npc_group_save", { p_campaign: cid, p_id: id, p_name: nome, p_visibility: visibilidade })) as string,

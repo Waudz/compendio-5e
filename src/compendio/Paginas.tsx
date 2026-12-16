@@ -61,7 +61,7 @@ import {secoesDaDefinicao,useDefinicao,useDefinicoes} from './definicoes';
 import {mesmasSecoes} from './ficha';
 import {useLinhasCampanha,useIdentidades,nomesCategoria,nomesRegistro} from './consulta';
 import {lerRegra,monstroSpec,npcSpec,regraSpec} from './navegacao';
-import {Carta,FatosCarta,type Fato} from './Carta';
+import {Carta,FatosCarta,NotaDeCompanheiro,type Fato} from './Carta';
 import {imagemDoMonstro} from '../ficha/imagensCatalogo';
 import {tamanhoDoTipo,rotuloTipoCriatura} from '../catalogue/sistemas/dnd5e-2014/rotulos';
 import type {TabSpec} from '../workspace';
@@ -203,6 +203,7 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  const carta=!p||!visto?<Aviso t={error??'Identidade indisponível nesta campanha.'}/>:<Carta trilha={p.situacao==='npc'?'Personagens / NPC':p.situacao?'Personagens':'Personagens / Aventureiro'} nome={visto.nome} alcunha={visto.alcunha} rotulo={`Identidade pública de ${visto.nome}`}
    linha={[card?.race,jogador(atual?.owner)&&`Jogador: ${jogador(atual?.owner)}`].filter(Boolean).join(' · ')||undefined} imagem={<RetratoQuadrado src={card?card.imageUrl:p.retratoUrl} tipo="personagem" tamanho={128} ampliar={visto.nome}/>}
    acoes={gerencia||(active?.role==='mestre'&&bancoDeNpcs&&!previa)?<>{active?.role==='mestre'&&bancoDeNpcs&&<ControleVital noteId={id} acoes={gerencia?[{rotulo:"Gerenciar personagem",icone:Pencil,acao:()=>ciclo.gerenciar(id)}]:[]}/>}{gerencia&&!bancoDeNpcs&&<MenuDeAcoes rotulo="Ações da identidade" acoes={[{rotulo:"Gerenciar personagem",icone:Pencil,acao:()=>ciclo.gerenciar(id)}]}/>}</>:undefined}>
+   {p.situacao==='npc'&&ciclo.companheiroDe(id)&&<NotaDeCompanheiro/>}
    <FatosCarta fatos={fatos}/>
    {card&&!podeFicha&&<ConsultaIdentidade historia={{ocupacao:card.occupation,naturalidade:card.birthplace,residencia:card.residence}}/>}
    {descricao&&<p className="cd-texto">{descricao}</p>}
