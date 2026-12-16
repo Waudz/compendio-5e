@@ -270,7 +270,7 @@ describe("Compêndio unificado", () => {
     expect((janela().getByRole("radio", { name: "Desconhecido" }) as HTMLInputElement).checked).toBe(true);
     nivel("Reconhecido");
     // a predefinição é só o ponto de partida: aqui o nome verdadeiro e a descrição saem
-    marcar("Nome verdadeiro"); marcar("Função");
+    marcar("Mostrar nome real"); marcar("Função");
     const descricao = janela().queryByRole("checkbox", { name: "Descrição" }) as HTMLInputElement | null;
     if (descricao?.checked) fireEvent.click(descricao);
     expect(janela().getByRole("status").textContent).toBe("2 de 5 informações liberadas");
@@ -285,7 +285,7 @@ describe("Compêndio unificado", () => {
     await gerenciar();
     expect((janela().getByRole("radio", { name: "Reconhecido" }) as HTMLInputElement).checked).toBe(true);
     expect((janela().getByRole("checkbox", { name: "Função" }) as HTMLInputElement).checked).toBe(true);
-    expect((janela().getByRole("checkbox", { name: "Nome verdadeiro" }) as HTMLInputElement).checked).toBe(false);
+    expect((janela().getByRole("checkbox", { name: "Mostrar nome real" }) as HTMLInputElement).checked).toBe(false);
     fireEvent.click(janela().getByRole("button", { name: "Cancelar" }));
     await alternarPrevia();
     await abrirRegistro("Personagens", "O Corvo");
@@ -467,9 +467,9 @@ describe("Compêndio unificado", () => {
     expect(aviso()).toBeNull();
     marcar("Descrição");
     expect(aviso()!.textContent).toMatch(/aparece no texto liberado em: Descrição\. O texto não será alterado\./);
-    marcar("Nome verdadeiro");
+    marcar("Mostrar nome real");
     expect(aviso()).toBeNull();
-    marcar("Nome verdadeiro");
+    marcar("Mostrar nome real");
     await salvarConhecimento();
     expect((await codex.list("ca")).find((x) => x.id === id)!.description).toEqual(descricao);
   });
