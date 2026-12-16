@@ -7,8 +7,7 @@ import { novoId } from "./combate";
 import { useEscopo } from "./CombateCompartilhado";
 import { JanelaAdicionarItem } from "./itens/JanelaAdicionarItem";
 import { ROTULO_MOEDA, type Moeda } from "./loot";
-import { TESTES_DE_COLHEITA } from "./lootTabela";
-import { quantidadeValida, TABELAS_PADRAO, type LinhaDaTabela } from "./lootTabela";
+import { quantidadeValida, TESTES_DE_COLHEITA, type LinhaDaTabela } from "./lootTabela";
 import { useNuvem } from "./nuvem";
 import { useDenominacoesDaCampanha } from "./RegistrosContext";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
@@ -43,14 +42,13 @@ export function TabelaDeLootDaCriatura({ monstroId, nome }: { monstroId: string;
   return <section className="ficha-pilha loot-tab" aria-label={`Loot aleatório de ${nome}`}>
     <h3 className="loot-tab-titulo">Loot aleatório</h3>
     <p className="muted loot-tab-ajuda">Sorteado quando a criatura entra num encontro. Itens com CD precisam de um teste para serem colhidos.</p>
-    {!tabelas.pronto && <p className="muted" role="status">{linhas.length ? "Exemplo do app, somente leitura." : "Ainda não dá para editar:"} as tabelas por campanha dependem da atualização do banco.</p>}
+    {!tabelas.pronto && <p className="muted" role="status">Ainda não dá para editar: as tabelas por campanha dependem da atualização do banco.</p>}
     {!linhas.length ? <p className="muted">Sem tabela: a criatura entra sem tesouro.</p>
       : <ul className="loot-config-lista" aria-label="Linhas da tabela de loot">{linhas.map(l => <Linha key={l.id + l.chance + l.quantidade + (l.cd ?? "") + (l.teste ?? "")} l={l} editavel={editavel}
         onMudar={n => salvar(linhas.map(x => (x.id === l.id ? n : x)))} onRemover={() => salvar(linhas.filter(x => x.id !== l.id))}/>)}</ul>}
     {editavel && <>
       <div className="loot-config-acoes">
         <button type="button" className="btn-secondary" onClick={() => setCatalogo(true)}><Plus size={15} aria-hidden="true"/> Selecionar itens do catálogo</button>
-        {TABELAS_PADRAO[monstroId] && linhas !== TABELAS_PADRAO[monstroId] && <button type="button" className="btn-link" onClick={() => salvar([...TABELAS_PADRAO[monstroId]])}>Restaurar o exemplo</button>}
       </div>
       <div className="ini-form loot-tab-novo">
         <label>Incluir<select value={tipo} onChange={e => setTipo(e.target.value as "item" | "moeda")}><option value="item">Item avulso</option><option value="moeda">Moeda</option></select></label>

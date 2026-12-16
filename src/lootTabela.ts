@@ -58,15 +58,7 @@ export function lerTabelas(v: unknown): TabelasDeLoot {
   return saida;
 }
 
-const L = (id: string, nome: string, chance: number, quantidade: string, extra: Partial<LinhaDaTabela> = {}): LinhaDaTabela => ({ id, nome, chance, quantidade, ...extra });
-/** Exemplos que já vêm no app; a tabela da campanha, quando existe, vale no lugar. */
-export const TABELAS_PADRAO: TabelasDeLoot = {
-  goblin: [L("arco", "Arco curto", 100, "1", { itemId: "shortbow" }), L("flechas", "Flecha", 100, "1d12", { itemId: "arrow" }), L("cimitarra", "Cimitarra", 100, "1", { itemId: "scimitar" }),
-    L("dente", "Dente de ouro", 1, "1"), L("pl", "Peças de platina", 100, "1d6", { moeda: "pp" })],
-  "giant-spider": [L("glandula", "Glândula de veneno de aranha gigante", 100, "1", { cd: 12, teste: "Medicina" }), L("presa", "Presa de aranha gigante", 100, "2", { cd: 12, teste: "Sobrevivência" }),
-    L("quitina", "Quitina de aranha gigante", 100, "1d4", { cd: 12, teste: "Sobrevivência" }), L("seda", "Seda de aranha gigante", 100, "1d6", { cd: 12, teste: "Sobrevivência" })],
-};
-export const tabelaDaCriatura = (monstroId: string | undefined, da: TabelasDeLoot) => (monstroId ? da[monstroId] ?? TABELAS_PADRAO[monstroId] : undefined);
+export const tabelaDaCriatura = (monstroId: string | undefined, da: TabelasDeLoot) => (monstroId ? da[monstroId] : undefined);
 
 /** Dá o loot sorteado a cada criatura que não existia em `antes`. Quem tem CD de colheita ganha o teste padrão de obtenção, se ainda não tinha. */
 export function sortearNosNovos(depois: Encontro, antes: Encontro, linhas: readonly LinhaDaTabela[] | undefined, novoId: () => string, aleatorio?: () => number): Encontro {
