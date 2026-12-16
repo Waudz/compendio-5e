@@ -2,7 +2,7 @@
 // (`character_sheets`). Não cria nem copia registros. Quem pode ler o quê é decidido pelo banco (RLS): `registros.list` só devolve o que o
 // usuário lê (publicados e os próprios) e `fichas.listar` só as fichas legíveis (as próprias; todas as da campanha para o mestre).
 import { compararPersonagens } from "./ordemPersonagens";
-import { apresentarNome } from "./rules/nome-exibicao";
+import { apresentarNomeDaFicha } from "./rules/nome-exibicao";
 import type { CapaApi } from "./capa";
 import type { Situacao } from "./cicloPersonagem";
 import { juntar, separar } from "./imagem/enquadramento";
@@ -46,15 +46,15 @@ export async function listarPersonagens(campaignId: string, de: { registros: Reg
     if (ehGuiado(nota.meta)) {
       const c = cartaoPublico(nota.meta);
       // quem lê a ficha vê o personagem como ele é; os demais, só a apresentação (o que o dono não ocultou)
-      const visto = ficha ? apresentarNome(ficha.nome, ficha.alcunha, ficha.exibicao) : c ? presentation(c) : { nome: nota.title, alcunha: null };
-      return { id: nota.id, ...doCiclo(nota.id), ownerId: ficha?.ownerId??nota.ownerId, revisao:ficha?.revision, nome: visto.nome, alcunha: visto.alcunha, busca: `${ficha?.nome ?? visto.nome} ${ficha?.alcunha ?? visto.alcunha ?? ""}`, classe: ficha ? classeDaFicha(ficha) : [c?.race, c?.characterClass].filter(Boolean).join(" ") || "Aventureiro", raca: c?.race ?? undefined, classeNaLista: ficha ? classeDaFicha(ficha) : c?.characterClass ?? "", nivel: ficha ? ficha.nivel : nivelPublico(c?.level),
+      const visto = ficha ? apresentarNomeDaFicha(ficha.nome, ficha.alcunha, ficha.exibicao) : c ? presentation(c) : { nome: nota.title, alcunha: null };
+      return { id: nota.id, ...doCiclo(nota.id), ownerId: ficha?.ownerId??nota.ownerId, revisao:ficha?.revision, nome: visto.nome, alcunha: visto.alcunha, busca: `${ficha?.nome ?? visto.nome} ${ficha?.alcunha ?? visto.alcunha ?? ""}`, classe: ficha ? classeDaFicha(ficha) : [c?.race, c?.characterClass].filter(Boolean).join(" ") || "Aventureiro", raca: (ficha ? rotuloRacaConhecido(ficha.racaId) : undefined) ?? c?.race ?? undefined, classeNaLista: ficha ? classeDaFicha(ficha) : c?.characterClass ?? "", nivel: ficha ? ficha.nivel : nivelPublico(c?.level),
         retratoUrl: (ficha ? ficha.retrato : c?.imageUrl) ?? null, retratoCaminho: null, guiado: true, comFicha: !!ficha, meu, publicado };
     }
     const p = lerPerfil(nota.meta);
     return { id: nota.id, ...doCiclo(nota.id), ownerId: ficha?.ownerId??nota.ownerId, revisao:ficha?.revision, nome: nota.title, alcunha: null, classe: p.classe || "Sem classe", nivel: p.nivel, retratoUrl: null, retratoCaminho: p.retrato, guiado: false, comFicha: false, meu, publicado };
   });
   // fichas legíveis cuja linha pública não é (ex.: mestre diante de identidade privada): aparecem uma única vez, pelos dados da ficha
-  for (const x of fichas.values()) saida.push({ id: x.id, ...doCiclo(x.id), ownerId:x.ownerId, revisao:x.revision, ...apresentarNome(x.nome, x.alcunha, x.exibicao), busca: `${x.nome} ${x.alcunha ?? ""}`, classe: classeDaFicha(x), raca: rotuloRacaConhecido(x.racaId), nivel: x.nivel, retratoUrl: x.retrato ?? null, retratoCaminho: null, guiado: true, comFicha: true, meu: x.ownerId === de.userId, publicado: false });
+  for (const x of fichas.values()) saida.push({ id: x.id, ...doCiclo(x.id), ownerId:x.ownerId, revisao:x.revision, ...apresentarNomeDaFicha(x.nome, x.alcunha, x.exibicao), busca: `${x.nome} ${x.alcunha ?? ""}`, classe: classeDaFicha(x), raca: rotuloRacaConhecido(x.racaId), nivel: x.nivel, retratoUrl: x.retrato ?? null, retratoCaminho: null, guiado: true, comFicha: true, meu: x.ownerId === de.userId, publicado: false });
   // quem passou ao mestre pelo ciclo de vida não é um personagem "dele"
   for (const p of saida) if (p.situacao !== "ativo") p.meu = false;
   saida.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));

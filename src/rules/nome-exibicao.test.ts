@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apresentarNome, nomeDeExibicao, nomeDoRegistro } from "./nome-exibicao";
+import { apresentarNome, apresentarNomeDaFicha, nomeDeExibicao, nomeDoRegistro } from "./nome-exibicao";
 import { defaultPublicIdentity, presentation, publicIdentityCard } from "./public-identity";
 
 describe("nome ou alcunha", () => {
@@ -17,5 +17,13 @@ describe("nome ou alcunha", () => {
     const fonte = { name: "Goblin", alias: "o matador", race: "", characterClass: "", level: "1", portrait: "", display: "alias" };
     expect(presentation(publicIdentityCard(defaultPublicIdentity(), fonte)).nome).toBe("o matador");
     expect(presentation(publicIdentityCard({ ...defaultPublicIdentity(), alias: { mode: "hidden" } }, fonte)).nome).toBe("Goblin");
+  });
+});
+
+describe("nome na ficha (dono e mestre)", () => {
+  it("com 'só a alcunha', quem lê a ficha vê o nome real e a alcunha à parte", () => {
+    expect(apresentarNome("Aelarion Silvaris", "Caleb Hawke", "alias")).toEqual({ nome: "Caleb Hawke", alcunha: null });
+    expect(apresentarNomeDaFicha("Aelarion Silvaris", "Caleb Hawke", "alias")).toEqual({ nome: "Aelarion Silvaris", alcunha: "Caleb Hawke" });
+    expect(apresentarNomeDaFicha("Aelarion Silvaris", undefined, "alias")).toEqual({ nome: "Aelarion Silvaris", alcunha: null });
   });
 });
