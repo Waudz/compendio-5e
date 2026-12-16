@@ -20,7 +20,6 @@ import {useAcoesDoRegistro} from './acoesDoRegistro';
 import {CabecalhoCategoria,FerramentasCategoria,CartoesCategoria} from './ComponentesCategoria';
 import {pesquisarLinhas,useLinhasCampanha} from './consulta';
 import {FILTROS_DESCOBERTA} from './tiposDescoberta';
-import {temPosse,usePosses} from './PosseDaDescoberta';
 import {BarraDeSelecao,useSelecao} from '../ui/SelecaoMultipla';
 import {BotaoDeSelecao} from '../ui/BarraDeFiltros';
 import {filtroDeConhecimento,passaNoConhecimento,type FiltroDeConhecimento} from './FiltroConhecimento';
@@ -84,9 +83,8 @@ function Lista({categoria,category,onBack,onOpenContent,abrirLocal,abrirRegistro
  // os fixados sobem para a própria seção e não se repetem abaixo (aventureiros não se fixam)
  const fixosTodos=fx.ordenar(filtrados.filter(r=>r.category!=='character')),shown=filtrados.filter(r=>!fixosTodos.includes(r));
  const descobertas=category==='descobertas',mestre=active?.role==='mestre'&&!previa;
- // a posse vem dos inventários e é consultada só para os objetos mostrados
- const posses=usePosses(descobertas?shown.slice(0,limit).filter(r=>r.entry&&temPosse(r.entry)).map(r=>r.id):[]);
- const comMais=(r:typeof shown[number])=>{const mais=posses[r.id]?.length?`Em posse de ${posses[r.id].join(', ')}`:complemento?.(r.id);return mais?{...r,subtitle:[r.subtitle,mais].filter(Boolean).join(' · ')}:r;},visiveis=shown.slice(0,limit).map(comMais),fixos=fixosTodos.map(comMais);
+ // a posse de quem está com o objeto fica nos detalhes do item, nunca no cartão
+ const comMais=(r:typeof shown[number])=>{const mais=complemento?.(r.id);return mais?{...r,subtitle:[r.subtitle,mais].filter(Boolean).join(' · ')}:r;},visiveis=shown.slice(0,limit).map(comMais),fixos=fixosTodos.map(comMais);
  const selecaoDe=useSelecao(`${user?.id}:${active?.campaign.id}:${category}`),selecao=selecaoDe(descobertas&&mestre?visiveis.filter(r=>r.entry).map(r=>r.id):[]);
  const excluirMarcadas=async()=>{
   const alvo=visiveis.filter(r=>selecao.marcado(r.id)&&r.entry);
