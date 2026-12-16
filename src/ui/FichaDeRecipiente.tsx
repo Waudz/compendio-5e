@@ -17,7 +17,7 @@ export function FichaDeRecipiente({ nome, imagem, tipo, vinculo, descricao, deta
   emPagina?: boolean; embutido?:boolean; compacto?: boolean;
   nome: string; /** Imagem ou ícone (nó já resolvido). */ imagem: ReactNode; tipo: string; /** Encontro, NPC ou local a que pertence. */ vinculo?: ReactNode; descricao?: string;
   /** Requisitos ligados à descrição (ex.: CDs de descoberta e abertura). */ detalhes?: string;
-  tipos: number; unidades: number; moedas: Carteira;
+  tipos: number; unidades: number; /** Sem valor: o dinheiro é de outro (o NPC do comércio) e o patrimônio não aparece aqui. */ moedas?: Carteira;
   servicos?: ReactNode;
   /** Inventário compartilhado do contexto (o mesmo componente dos personagens e NPCs). */ inventario: ReactNode;
   /** Notas privadas do mestre; sem esta propriedade a seção não aparece (o recipiente ainda não guarda notas). */ notas?: string; onNotas?: (t: string) => void;
@@ -38,7 +38,7 @@ export function FichaDeRecipiente({ nome, imagem, tipo, vinculo, descricao, deta
         <div className="ficha-numeros">
           <Indicador tipo="tipos" rotulo="Tipos de itens" valor={tipos}/>
           <Indicador tipo="unidades" rotulo="Unidades" valor={unidades}/>
-          <Indicador tipo="patrimonio" rotulo="Patrimônio" valor={formatarOuro(totalEmOuro(moedas, ativas))}/>
+          {moedas && <Indicador tipo="patrimonio" rotulo="Patrimônio" valor={formatarOuro(totalEmOuro(moedas, ativas))}/>}
         </div>
       </section>
       <nav className="ficha-subnav" role="tablist" aria-label={`Abas de ${nome}`}>
