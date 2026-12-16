@@ -94,8 +94,8 @@ export function EncontroPagina({ enc, salvar: salvarBruto, voltar, enviar, sincr
       {enc.descricao && !editandoDescricao
         ? <div className="enc-narrativa"><p>{enc.descricao}</p><button type="button" className="btn-link" aria-label="Editar descrição" onClick={() => setEditandoDescricao(true)}><Pencil size={14} aria-hidden="true"/></button></div>
         : <>
-      <label className="enc-descricao">Descrição<textarea rows={3} maxLength={2000} defaultValue={enc.descricao ?? ""} key={enc.descricao ?? ""} placeholder="O que acontece, onde, como começa…"
-        autoFocus={editandoDescricao} onBlur={e => { setEditandoDescricao(false); if (e.target.value.trim() !== (enc.descricao ?? "")) salvar(definirDescricao(enc, e.target.value)); }}/></label>
+      <div className="enc-descricao"><textarea aria-label="Descrição" rows={3} maxLength={2000} defaultValue={enc.descricao ?? ""} key={enc.descricao ?? ""} placeholder="O que acontece, onde, como começa…"
+        autoFocus={editandoDescricao} onBlur={e => { setEditandoDescricao(false); if (e.target.value.trim() !== (enc.descricao ?? "")) salvar(definirDescricao(enc, e.target.value)); }}/></div>
         </>}
     </SecaoRecolhivel>
     {janela}
