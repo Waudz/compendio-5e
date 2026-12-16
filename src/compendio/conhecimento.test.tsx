@@ -722,7 +722,7 @@ describe("Compêndio unificado", () => {
     await screen.findByRole("navigation", { name: "Seções da ficha" });
     const janela = pagina();
     const secoes = within(await within(janela).findByRole("navigation", { name: "Seções da ficha" }));
-    expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Identidade"]);
+    expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Inventário", "Identidade"]);
     expect(within(janela).getByRole("region", { name: "Atributos" })).toBeTruthy();
     fireEvent.click(secoes.getByRole("button", { name: "Identidade" }));
     expect(await within(janela).findByText("Pântanos")).toBeTruthy();
