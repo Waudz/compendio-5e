@@ -1,14 +1,13 @@
 /** Identidade de um personagem de jogador: o MESMO formulário na criação, na edição e na ficha. Raça, classe, nível e antecedente vêm da
  *  ficha (não são pedidos aqui). A narrativa é privada (dono e mestre); o que os outros jogadores veem é só o que a privacidade publicar. */
-import type { ReactNode, Ref } from "react";
+import type { Ref } from "react";
 import { CampoRetrato } from "../criador/CampoRetrato";
 import type { CharacterDraft } from "../rules/character-domain";
 import { ehVisivel, ORIGEM_PUBLICA, publicIdentityCard, type ChaveVisivel, type PublicIdentity, type SheetPublicSource } from "../rules/public-identity";
 import { races2014 } from "../criador/regras-2014";
-import { Marca, VisibilidadeAvancada } from "../ui/Visibilidade";
+import { Marca } from "../ui/Visibilidade";
 import "../ui/ui.css";
 import { CamposDeOrigem } from "../ui/CamposHistoria";
-import { ExibicaoDoNome } from "../ui/ExibicaoDoNome";
 import { BotaoReferencia } from "../compendio/referencias";
 import { registroSpec } from "../compendio/navegacao";
 import type { TabSpec } from "../workspace";
@@ -41,10 +40,6 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
   const cartao = publicIdentityCard(identity, { ...origem, portrait: draft.portrait ?? origem.portrait, display: draft.nameDisplay });
   const semNome = !somenteFicha && !cartao.name && !cartao.alias;
   const alterar = (k: "name" | "race" | "alias", campo: PublicIdentity["name"]) => onIdentity({ ...identity, [k]: campo });
-  const avancada = (k: "name" | "race", campo: string, entrada: (v: string, mudar: (v: string) => void) => ReactNode) =>
-    !somenteFicha && <VisibilidadeAvancada campo={campo} valor={identity[k]} onChange={x => alterar(k, x)} entrada={entrada}/>;
-  const comoAparece = (k: "name" | "race") => !somenteFicha && identity[k].mode === "custom" && identity[k].value?.trim()
-    ? <small className="visivel-como">Visível: {identity[k].value!.trim()}</small> : null;
   return <div className="formulario-identidade">
     <h3 className="escolha-divisor">Identidade principal</h3>
     <div className="identidade-topo">
@@ -52,20 +47,20 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
       <div className="identidade-coluna">
       <div className="identidade-curtos">
         <div className="campo-visivel"><label>{rotuloDoNome}<input ref={nomeRef} aria-label={rotuloDoNome} value={draft.name} maxLength={120} onChange={e => onDraft({ ...draft, name: e.target.value })}/></label>
-          {avancada("name", "Nome", (v, mudar) => <input aria-label="Nome público" maxLength={120} value={v} onChange={e => mudar(e.target.value)}/>)}
-          {comoAparece("name")}</div>
+          </div>
         <div className="campo-visivel"><label>Alcunha<input aria-label="Alcunha" value={draft.nickname ?? ""} maxLength={120} onChange={e => onDraft({ ...draft, nickname: e.target.value })}/></label>
           <Marca publico={identity.alias.mode === "sheet"} campo="Alcunha" desativada={somenteFicha} onTrocar={() => alterar("alias", { mode: identity.alias.mode === "sheet" ? "hidden" : "sheet" })}/></div>
-        {!semExibicao && <ExibicaoDoNome nome={draft.name} alcunha={draft.nickname} valor={draft.nameDisplay} onChange={v => { const { nameDisplay: _antes, ...resto } = draft; onDraft(v === "name" ? resto : { ...resto, nameDisplay: v }); }}/>}
+        {!somenteFicha && !semExibicao && <div className="campo-visivel"><label>Nome público<input aria-label="Nome público" maxLength={120} value={identity.name.mode === "custom" ? identity.name.value ?? "" : ""} placeholder="Igual ao nome" onChange={e => alterar("name", e.target.value ? { mode: "custom", value: e.target.value } : { mode: "sheet" })}/></label>
+          <small className="muted">Como os outros jogadores veem o personagem. Você e o mestre sempre veem o nome real.</small></div>}
       </div>
       </div>
     </div>
     {semNome && (!!draft.name.trim() || identity.name.mode !== "sheet") && <p role="alert" className="notice err">Apresente ao menos o nome ou a alcunha.</p>}
     {/* vêm da ficha; classe e nível são sempre públicos */}
     <dl className="identidade-mecanica">
-      <div><dt>Raça {avancada("race", "Raça", (v, mudar) => <select aria-label="Raça pública" value={v} onChange={e => mudar(e.target.value)}>
-        <option value="">Escolher…</option>{[...new Set([...races2014.map(r => r.name), ...(v ? [v] : [])])].map(n => <option key={n}>{n}</option>)}</select>)}</dt>
-        <dd>{origem.race || "—"}{comoAparece("race")}</dd></div>
+      <div><dt>Raça</dt><dd>{origem.race || "—"}</dd></div>
+      {!somenteFicha && <div><dt>Raça pública</dt><dd><select aria-label="Raça pública" value={identity.race.mode === "custom" ? identity.race.value ?? "" : ""} onChange={e => alterar("race", e.target.value ? { mode: "custom", value: e.target.value } : { mode: "sheet" })}>
+        <option value="">Igual à raça</option>{[...new Set([...races2014.map(r => r.name), ...(identity.race.mode === "custom" && identity.race.value ? [identity.race.value] : [])])].map(n => <option key={n}>{n}</option>)}</select></dd></div>}
       <div><dt>Classe</dt><dd>{origem.characterClass || "—"}</dd></div>
       <div><dt>Nível</dt><dd>{origem.level || "—"}</dd></div>
     </dl>

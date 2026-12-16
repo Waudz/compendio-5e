@@ -25,7 +25,7 @@ test('NPC sem ficha e com ficha: cabeçalho idêntico em todas as abas; a ficha 
  await page.getByRole('button',{name:'Criar',exact:true}).click();await page.getByRole('menuitem',{name:'Criar NPC',exact:true}).click();
  const form=page.getByRole('dialog',{name:'Novo NPC',exact:true});
  await form.getByRole('textbox',{name:'Nome',exact:true}).fill('Aldric');
- await form.getByRole('button',{name:'Mais campos'}).click();await form.getByRole('textbox',{name:'Nome para jogadores',exact:true}).fill('O Guardião');
+ await form.getByRole('button',{name:'Mais campos'}).click();await form.getByRole('textbox',{name:'Nome público',exact:true}).fill('O Guardião');
  await form.getByRole('textbox',{name:'Função',exact:true}).fill('Vigia');
  await form.getByRole('button',{name:'Salvar',exact:true}).click();await expect(form).toBeHidden();
  // sem ficha: mesma casca, sem aba mecânica

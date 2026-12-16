@@ -42,7 +42,7 @@ const ICONES_LOCAL = new Map([
 export const iconeDoLocal = (tipo?: string) => ICONES_LOCAL.get(tipo ?? '') ?? MapIcon;
 const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
   npc: [
-    { id: 'publicName', label: 'Nome para jogadores', ajuda: 'Como os jogadores veem este NPC enquanto o nome verdadeiro não for liberado. Vazio: "Pessoa desconhecida".' },
+    { id: 'publicName', label: 'Nome público', ajuda: 'Como os jogadores veem este NPC. Você sempre vê o nome real. Vazio: a alcunha, ou "Pessoa desconhecida".' },
     { id: 'nickname', label: 'Alcunha', sePreenchido: true }, { id: 'race', label: 'Raça' }, 
     { id: 'occupation', label: 'Função' }, { id: 'birthplace', label: 'Naturalidade' }, { id: 'residence', label: 'Residência' }, { ...historia, sePreenchido: true },
     { id: 'tier', label: 'Categoria', opcoes: ['Recorrentes', 'Secundários', 'Reserva'], soMestre: true, ajuda: 'Só o mestre vê. Organiza a lista de NPCs.' },
