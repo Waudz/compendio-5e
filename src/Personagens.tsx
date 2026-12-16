@@ -50,6 +50,7 @@ import { armazenamentoLocalExperimental, type ResumoPersonagemGuiado } from "./c
 import { CriadorGuiado } from "./criador/CriadorGuiado";
 import { cartaoPublico, ehGuiado, type ResumoFicha } from "./fichas";
 import { presentation } from "./rules/public-identity";
+import { linhasDoNpc, funcaoQuebra } from "./compendio/linhasDoCartao";
 import { fichasDaPrevia, listarPersonagens, rotuloPrivacidade, type ListaPersonagens, type PersonagemCampanha } from "./personagensCampanha";
 import { RetratoQuadrado } from "./RetratoCombate";
 import { ExploradorDeRegistros, useRegistroAberto, type PastaLateral } from "./ui/ExploradorDeRegistros";
@@ -99,14 +100,6 @@ type LinhaDePersonagem = LinhaCompendio & { busca: string; situacaoDaLinha: Excl
 const rotulosDoNpc = (e: { title: string; fields?: Record<string, string> }) => {
   const visto = apresentarNome(e.title, alcunhaDoNpc(e.fields), exibicaoDoNpc(e.fields));
   return { title: visto.nome, alcunha: visto.alcunha ?? undefined };
-};
-/** Cartão de NPC: alcunha, Função e o resto (raça, classe, nível) cada um na sua linha. */
-const linhasDoNpc = (e: { fields?: Record<string, string> }, alcunha: string | undefined, resto: string) =>
-  [alcunha?.trim(), e.fields?.occupation?.trim(), resto].filter((v): v is string => !!v);
-/** A Função é a linha que pode quebrar em 2 linhas quando for comprida. */
-const funcaoQuebra = (e: { fields?: Record<string, string> }, alcunha: string | undefined) => {
-  const f = e.fields?.occupation?.trim();
-  return f ? (alcunha?.trim() ? 1 : 0) : undefined;
 };
 function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[], /** Jogador: só os NPCs que o servidor entrega, abertos na consulta pública. */ jogador = false): { linhas: LinhaDePersonagem[]; carregando: boolean } {
   const conhecimento = useConhecimento(), definicoes = useDefinicoes();

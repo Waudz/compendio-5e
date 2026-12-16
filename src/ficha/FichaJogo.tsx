@@ -12,6 +12,10 @@ import { useConhecimento } from "../compendio/conhecimento";
 import { apresentarNome, apresentarNomeDaFicha, alcunhaDoNpc, exibicaoDoNpc } from "../rules/nome-exibicao";
 import { HeartPulse } from "lucide-react";
 import { useVidas } from "../npc/estado";
+import { useModoJogador } from "../modoJogador";
+import { useRegistros } from "../RegistrosContext";
+import { cartaoPublico } from "../fichas";
+import { presentation } from "../rules/public-identity";
 import { JanelaDeEstado } from "../npc/ControleVital";
 import {useCiclo} from "../CicloPersonagens";
 import './ficha.css';
@@ -144,7 +148,16 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   const temp = (a: AlvoMod) => somaTemporaria(estado, a);
   // os modificadores temporários entram só no que é exibido; a construção do personagem não muda
   const stats = base;
-  const raca = label2014(draft.raceId), subclasse = selected2014(draft, "subclass")[0];
+  // "Ver como jogador": nome e raça são os da identidade pública, como os outros jogadores veem
+  const previa = useModoJogador().ativa, registros = useRegistros();
+  const [publica, setPublica] = useState<{ nome: string; alcunha: string | null; raca: string | null } | null>(null);
+  useEffect(() => {
+    setPublica(null);
+    if (!previa || !registros || !personagemId) return; let vivo = true;
+    void registros.get(personagemId).then(r => { const c = r.ok && r.data ? cartaoPublico(r.data.meta) : null; if (vivo && c) setPublica({ ...presentation(c), raca: c.race ?? null }); });
+    return () => { vivo = false; };
+  }, [previa, registros, personagemId]);
+  const raca = publica?.raca ?? label2014(draft.raceId), subclasse = selected2014(draft, "subclass")[0];
   const defesas = [...defesasDerivadas(draft, raceTraits2014(draft), selected2014(draft, "dragon-ancestry")[0]), ...estado.defesas];
   const pvMax = pvMaximoComExaustao(sheet.maxHp, estado.exaustao);
   const extra = (alvo: AlvoMod) => (temp(alvo) !== 0 ? <small className="ficha-temp">{sinal(temp(alvo))} temp.</small> : null);
@@ -156,7 +169,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   const nomeReal = draft.name.trim() || "Personagem sem nome";
   // NPC: a identidade é a página dele no Compêndio
   const npc = useConhecimento().items.find(e => e.id === personagemId && e.category === "npc");
-  const visto = npc ? apresentarNome(npc.title, alcunhaDoNpc(npc.fields), exibicaoDoNpc(npc.fields)) : apresentarNomeDaFicha(nomeReal, draft.nickname, draft.nameDisplay), nomeExibido = visto.nome;
+  const visto = npc ? apresentarNome(npc.title, alcunhaDoNpc(npc.fields), exibicaoDoNpc(npc.fields)) : (publica ?? apresentarNomeDaFicha(nomeReal, draft.nickname, draft.nameDisplay)), nomeExibido = visto.nome;
   return <div ref={raiz} className="content ficha auth wide ficha-jogo sistema-dnd" data-testid="ficha-guiada-leitura" {...gesto}><div className="ficha-largura">
     <section className="ficha-cabecalho" aria-label="Resumo do personagem">
       <CabecalhoFicha nome={nomeExibido}
