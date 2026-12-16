@@ -1,5 +1,6 @@
 /** Identidade de um personagem de jogador: o MESMO formulário na criação, na edição e na ficha. Raça, classe, nível e antecedente vêm da
  *  ficha (não são pedidos aqui). A narrativa é privada (dono e mestre); o que os outros jogadores veem é só o que a privacidade publicar. */
+import { Eye, Lock } from "lucide-react";
 import type { Ref } from "react";
 import { CampoRetrato } from "../criador/CampoRetrato";
 import type { CharacterDraft } from "../rules/character-domain";
@@ -60,11 +61,12 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
     <dl className="identidade-mecanica">
       <div><dt>Raça</dt><dd>{origem.race || "—"}</dd></div>
       {!somenteFicha && <div><dt>Raça pública</dt><dd><select aria-label="Raça pública" value={identity.race.mode === "custom" ? identity.race.value ?? "" : ""} onChange={e => alterar("race", e.target.value ? { mode: "custom", value: e.target.value } : { mode: "sheet" })}>
-        <option value="">Igual à raça</option>{[...new Set([...races2014.map(r => r.name), ...(identity.race.mode === "custom" && identity.race.value ? [identity.race.value] : [])])].map(n => <option key={n}>{n}</option>)}</select></dd></div>}
+        <option value="">Igual à raça</option>{[...new Set([...races2014.map(r => r.name), ...(identity.race.mode === "custom" && identity.race.value ? [identity.race.value] : [])])].map(n => <option key={n}>{n}</option>)}</select><small className="muted">Como os outros jogadores veem a raça.</small></dd></div>}
       <div><dt>Classe</dt><dd>{origem.characterClass || "—"}</dd></div>
       <div><dt>Nível</dt><dd>{origem.level || "—"}</dd></div>
     </dl>
     <h3 className="escolha-divisor">Informações pessoais <small>opcional</small></h3>
+    <p className="muted identidade-legenda">Toque no ícone de cada campo: <Eye size={13} aria-hidden="true"/> os outros jogadores veem; <Lock size={13} aria-hidden="true"/> só você e o mestre veem.</p>
     <div className="identidade-origem"><CamposDeOrigem value={historia} onChange={contar} marca={id => marca(ORIGEM_PUBLICA[id], id === "ocupacao" ? "Função" : id === "naturalidade" ? "Naturalidade" : "Residência")}/></div>
     <h3 className="escolha-divisor">Descrição e história <small>opcional</small></h3>
     <div className="campo-visivel"><label>Descrição

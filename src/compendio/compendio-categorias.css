@@ -258,9 +258,12 @@
 /* Formulário de registros: alturas iguais, linha de ocupação/localização e campo rico */
 .codex-editor .cd-editor-grade input:not([type=checkbox]):not([type=radio]):not([type=file]), .codex-editor .cd-editor-grade select, .codex-editor .cd-editor-trio input, .codex-editor .cd-editor-trio select { height:36px; min-height:36px; box-sizing:border-box; }
 .codex-editor .cd-editor-grade > label, .codex-editor .cd-editor-trio > * { align-self:start; }
-.cd-editor-grade > .cd-editor-trio { grid-column:1 / -1; }
+.cd-editor-grade .cd-editor-trio { grid-column:1 / -1; }
 .cd-editor-trio { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; min-width:0; }
-@container (min-width:640px) { .cd-editor-trio { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@container (min-width:420px) { .cd-editor-trio { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+/* NPC: os rótulos têm o mesmo tamanho e cor do bloco Identidade da ficha */
+.cd-form-npc label { font-size:12px; color:var(--text-2); }
+.cd-form-npc label.cd-check { font-size:13px; color:var(--text); }
 .campo-rico { display:flex; flex-direction:column; gap:4px; }
 .campo-rico .campo-rotulo { font-size:13px; }
 .campo-rico .page-editor { min-height:96px; max-height:340px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; background:var(--bg); padding:4px 0; }
@@ -418,9 +421,9 @@
 .cd-cards.grade > li.cd-com-estado .cd-card-operacional-detalhes { margin-bottom:10px; }
 .cd-cards.grade > li.cd-com-estado .cd-card-estado { padding-bottom:10px; }
 
-/* Edição de NPC: a Função ocupa a linha inteira, com o interruptor ao lado. */
-.cd-editor-funcao { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px 16px; margin:4px 0 8px; }
-.cd-editor-funcao .cd-check { padding-bottom:8px; white-space:nowrap; }
+/* Edição de NPC: a Função ocupa a linha inteira, com o interruptor logo abaixo. */
+.cd-editor-funcao { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; margin:0; grid-column:1 / -1; }
+.cd-editor-funcao .cd-check { margin:0; }
 @media(max-width:560px){ .cd-editor-funcao { grid-template-columns:minmax(0,1fr); } }
 
 /* edição: lista compacta em 2 colunas; lixeira só ao passar o mouse (sempre visível no toque) */

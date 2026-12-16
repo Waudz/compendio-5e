@@ -535,7 +535,7 @@ export function EditorConhecimento({
   </Modal>;
   const acoes = <RodapeFormulario ocupado={busy} podeSalvar={!!title.trim()} onSalvar={() => void save()} onCancelar={() => onDone()} onRemover={entry && !embutido ? remover : undefined}/>;
   const titulo = documento?(entry?"Editar documento":"Novo documento"):category==="npc"?(entry?"Editar NPC":"Novo NPC"):entry?"Editar registro":"Novo registro";
-  const forma = <section className="codex-editor cd-form" aria-label={documento?"Editar documento":"Editar conhecimento"}>
+  const forma = <section className={"codex-editor cd-form"+(category==="npc"?" cd-form-npc":"")} aria-label={documento?"Editar documento":"Editar conhecimento"}>
     {!entry && (category === "npc" || (category === "location" && capacidadesDoLocal(fields.type).comercio)) && comercioDisponivel &&
       <label className="check"><input type="checkbox" checked={comercioNoCadastro} onChange={e => setComercioNoCadastro(e.target.checked)}/> Configurar comércio depois de salvar</label>}
 
