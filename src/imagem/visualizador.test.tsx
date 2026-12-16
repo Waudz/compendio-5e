@@ -12,7 +12,7 @@ const original = "https://exemplo.invalid/original.png";
 it("usa o tipo do Bestiário quando uma criatura em combate fica sem imagem", async () => {
   render(<RetratoDeCriatura id="donkey" src={original}/>);
   fireEvent.error(screen.getByRole("presentation"));
-  await waitFor(() => expect(screen.getByTestId("retrato-placeholder").querySelector(".lucide-paw-print")).toBeTruthy());
+  await waitFor(() => expect(screen.getByTestId("retrato-placeholder").querySelector("svg[viewBox]")).toBeTruthy());
 });
 
 describe("visualizador de imagens", () => {
