@@ -106,17 +106,17 @@ describe("Início: jogador", () => {
   });
 });
 
-describe("Início: Locais fixados e Documentos", () => {
+describe("Início: Locais em destaque e Documentos", () => {
   it("sem local fixado: o mestre vê um convite que leva aos Locais; o botão Documentos abre os documentos", async () => {
     const { onOpen } = await montarHome(mestre());
-    fireEvent.click(await screen.findByRole("button", { name: /Fixe um local/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Escolha um local/ }));
     expect(onOpen).toHaveBeenCalledWith({ kind: "categoria", ref: "locais", title: "Locais" });
     fireEvent.click(screen.getByRole("button", { name: /Documentos/ }));
     expect(onOpen).toHaveBeenCalledWith({ kind: "categoria", ref: "descobertas", title: "Documentos" });
   });
   it("sem local fixado: o jogador não vê a seção, só o botão Documentos", async () => {
     await montarHome(jogador());
-    expect(screen.queryByText("Locais fixados")).toBeNull(); expect(screen.queryByRole("button", { name: /Fixe um local/ })).toBeNull();
+    expect(screen.queryByText("Locais em destaque")).toBeNull(); expect(screen.queryByRole("button", { name: /Escolha um local/ })).toBeNull();
     expect(screen.getByRole("button", { name: /Documentos/ })).toBeTruthy();
   });
 });

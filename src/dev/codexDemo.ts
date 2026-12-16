@@ -195,6 +195,8 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
     bancoDeComercio: async () => true,
     depositos: async (cid, noteId, locationId) => { scope(cid); check(); return depositosDemo().filter((d) => (locationId ? d.locationId === locationId : d.noteId === noteId)); },
     inventarioDosLocais: async () => master,
+    locaisDoInicio: async (cid) => { scope(cid); try { return JSON.parse(localStorage.getItem(key + ":inicio") ?? "[]"); } catch { return []; } },
+    locaisDoInicioGravar: async (cid, ids) => { scope(cid); localStorage.setItem(key + ":inicio", JSON.stringify(ids)); },
     fixadosListar: async (cid) => { scope(cid); try { return JSON.parse(localStorage.getItem(key + ":pins") ?? "{}"); } catch { return {}; } },
     fixadosGravar: async (cid, secao, ids) => { scope(cid); const atual = JSON.parse(localStorage.getItem(key + ":pins") ?? "{}"); localStorage.setItem(key + ":pins", JSON.stringify({ ...atual, [secao]: ids })); },
     gruposDeNpcs: async (cid) => { scope(cid); const todos = read(); return parse<GrupoDeNpcs>(key + ":grupos").flatMap((g) => {
