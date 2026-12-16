@@ -97,7 +97,8 @@
 .lat-novo:is(:hover, :focus-visible) { color: var(--text); background: var(--hover); }
 
 /* Seções da página principal */
-.secao-pagina + .secao-pagina { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; }
+.secao-pagina + .secao-pagina,
+.personagens-lista > div + .secao-pagina { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; }
 .secao-pagina-titulo { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
 .secao-pagina-titulo button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 2px 4px 2px 0; color: var(--text); font: inherit; min-height: 0; }
 .secao-pagina-titulo svg { transition: transform .12s; color: var(--text-2); }
