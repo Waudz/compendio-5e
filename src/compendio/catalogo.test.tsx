@@ -142,7 +142,6 @@ describe('monstros', () => {
     expect(attrs[1].querySelector('.dnd-atributo-valor')?.textContent).toBe('14'); expect(attrs[1].querySelector('.dnd-atributo-mod')?.textContent).toBe('+2');
     expect(attrs[0].querySelector('.dnd-atributo-valor')?.textContent).toBe('8');
     expect(det.getByText(/Idiomas/).nextSibling?.textContent).toBe('Comum, Goblin');
-    abaDaFicha('Habilidades');
     expect(within(det.getByRole('region', { name: 'Características' })).getByText(/Escapada Ágil/)).toBeTruthy();
     expect(within(det.getByRole('region', { name: 'Ações' })).getAllByText(/Cimitarra/i).length).toBeGreaterThan(0);
     const original = det.getAllByText('Texto original (inglês)')[0].closest('details') as HTMLDetailsElement; expect(original.textContent).toMatch(/Disengage/);
@@ -155,7 +154,7 @@ describe('monstros', () => {
     const resumo = screen.getByRole('region', { name: 'Resumo da criatura' });
     expect(resumo.textContent).toContain('18.000 XP');
     expect(resumo.textContent).toContain('12 mvoo 24 m, escalada 12 m');
-    abaDaFicha('Habilidades'); expect(det.getByRole('region', { name: 'Ações lendárias' })).toBeTruthy();
+    expect(det.getByRole('region', { name: 'Ações lendárias' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name:'Voltar na aba'}));   // a ficha abriu como página da aba
     await screen.findByLabelText('Pesquisar no Compêndio');
     pesquisar(''); filtro('tipo', 'dragon'); expect(contagem()).toBe('43'); marcar('Tem ações lendárias'); filtro('nível de desafio', 'nd17+'); expect(Number(contagem())).toBeGreaterThan(5);
