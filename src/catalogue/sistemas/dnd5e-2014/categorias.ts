@@ -4,7 +4,7 @@
 import { textoEditorial } from '../../editorial';
 import { MAGIAS_DO_LIVRO } from './magias-extra';
 import { raridades, type SrdItem } from '../../item-schema';
-import { CATEGORIAS_DA_MESA, categoriaDaMesa, nomeDaCategoria } from '../../categorias-de-item';
+import { CATEGORIAS_DA_MESA, categoriaDaMesa, ehItemDeCriatura, nomeDaCategoria } from '../../categorias-de-item';
 import { descricaoDoItem, formatarValor, raridadeRotulo, valorEmCobre, itensDoCatalogo } from '../../srd-2014-items';
 import type { CategoriaDef, Opcao } from '../../nucleo/tipos';
 import type { ArquivoMagias, ArquivoMonstros, Magia, Monstro } from './esquemas';
@@ -41,6 +41,7 @@ export const categoriaItens: CategoriaDef<SrdItem> = {
   subtituloDe: i => `${nomeDaCategoria(categoriaDaMesa(i))}${i.raridade !== 'mundano' ? ` · ${raridadeRotulo(i.raridade)}` : ''}`,
   corpoDe: i => descricaoDoItem(i),
   filtros: [
+    { id: 'tipo-item', rotulo: 'Tipo de item', tipo: 'selecao', opcoes: [{ valor: 'comum', rotulo: 'Itens comuns' }, { valor: 'criatura', rotulo: 'Itens de criatura' }], extrair: i => (ehItemDeCriatura(i) ? 'criatura' : 'comum') },
     { id: 'categoria', rotulo: 'Categoria', tipo: 'selecao', opcoes: opcoes(CATEGORIAS_DA_MESA, nomeDaCategoria), extrair: i => categoriaDaMesa(i) },
     { id: 'raridade', rotulo: 'Raridade', tipo: 'selecao', opcoes: opcoes(raridades, v => raridadeRotulo(v as SrdItem['raridade'])), extrair: i => i.raridade },
     { id: 'arma-tipo', rotulo: 'Tipo de arma', categorias: ['arma'], tipo: 'selecao', opcoes: [{ valor: 'simple-melee', rotulo: 'Simples, corpo a corpo' }, { valor: 'simple-ranged', rotulo: 'Simples, à distância' }, { valor: 'martial-melee', rotulo: 'Marcial, corpo a corpo' }, { valor: 'martial-ranged', rotulo: 'Marcial, à distância' }], extrair: i => i.arma ? `${i.arma.categoria}-${i.arma.alcance}` : null },
