@@ -119,6 +119,10 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
   const texto = (rotulo: string, value: string, set: (v: string) => void, max = 120) => <label>{rotulo}<input value={value} maxLength={max} onChange={e => set(e.target.value)}/></label>;
   const numero = (rotulo: string, value: number | undefined, set: (v: number) => void) => <label>{rotulo}<input type="number" inputMode="decimal" value={value ?? ''} onChange={e => set(e.target.value === '' ? NaN : Number(e.target.value))}/></label>;
   const secao = (parte: 'estatisticas' | 'habilidades') => ({ display: embutido && embutido !== parte ? 'none' : 'contents' });
+  const pesoEValor = item && <>
+    <label>Peso (kg)<input type="number" min="0" step="0.1" value={item.peso ?? ''} onChange={e => i({ peso: e.target.value === '' ? undefined : Number(e.target.value) })}/></label>
+    <CampoDeValor valor={valor} moeda={moeda} moedas={[['cp', 'PC'], ['sp', 'PP'], ['gp', 'PO']] as const} onValor={v => mudarValor(v, moeda)} onMoeda={u => mudarValor(valor, u)}/>
+      </>;
   const categoriaSel = item && <label>Categoria<select value={item.categoria} onChange={e => setItem(comCategoria(item, e.target.value as SrdItem['categoria']))}>{categoriasDeItem.filter(c => c !== 'pacote' || item.pacote).map(c => <option key={c} value={c}>{opcaoDeCategoria(c)}</option>)}</select></label>;
   const descricaoCampo = <label>Descrição e efeitos<textarea value={descricao} maxLength={10000} className="campo-longo" onChange={e => setDescricao(e.target.value)}/></label>;
   const forma = <section className="codex-editor cd-form" aria-label="Editar definição" hidden={embutido === 'oculto'}>
@@ -159,15 +163,14 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
     </>}
     {item && <>
       {texto('Nome em português', item.nome, v => i({ nome: v }))}
-      {rapido && <div className="cd-grade-campos">{categoriaSel}</div>}
+      {rapido && <div className="cd-grade-campos">{categoriaSel}{pesoEValor}</div>}
       {rapido && descricaoCampo}
       <div className="cd-rapido-resto" hidden={rapido}>
       {texto('Nome original', item.en === 'Custom' ? '' : item.en, v => i({ en: v || 'Custom' }))}
       <div className="cd-grade-campos">
         {!rapido && categoriaSel}
         {<label>Raridade<select value={item.raridade} onChange={e => i({ raridade: e.target.value as SrdItem['raridade'] })}>{raridades.filter(r => !MAGICOS.includes(item.categoria) || r !== 'mundano').map(r => <option key={r} value={r}>{raridadeRotulo(r)}</option>)}</select></label>}
-        <label>Peso (kg)<input type="number" min="0" step="0.1" value={item.peso ?? ''} onChange={e => i({ peso: e.target.value === '' ? undefined : Number(e.target.value) })}/></label>
-        <CampoDeValor valor={valor} moeda={moeda} moedas={[['cp', 'PC'], ['sp', 'PP'], ['gp', 'PO']] as const} onValor={v => mudarValor(v, moeda)} onMoeda={u => mudarValor(valor, u)}/>
+        {!rapido && pesoEValor}
         {['pocao', 'magico', 'alimento'].includes(item.categoria) && texto('Cura (ex.: 2d4+2)', item.cura ?? '', v => i({ cura: v || undefined }), 12)}
       </div>
       {item.arma && <CamposDeArma id={item.id} arma={item.arma} onChange={arma => i({ arma })}/>}

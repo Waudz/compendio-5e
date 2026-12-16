@@ -54,7 +54,7 @@ export function ItemPessoal({ inicial, nomeSugerido = '', moedas, rotuloSalvar, 
       <label className="largo">Nome<input value={nome} maxLength={120} required autoFocus={!window.matchMedia?.('(max-width:700px)').matches} onChange={e => setNome(e.target.value)}/></label>
       {!rapido && <label>Quantidade<input inputMode="numeric" value={quantidade} onChange={e => setQuantidade(e.target.value.replace(/\D/g, ''))}/></label>}
       <label>Categoria<select value={categoria} onChange={e => setCategoria(e.target.value as DadosProprios['categoria'])}>{CATEGORIAS_PROPRIAS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label>
-      {!rapido && <label>Peso (kg, cada)<input inputMode="decimal" value={peso} placeholder="—" onChange={e => setPeso(e.target.value)}/></label>}
+      <label>Peso (kg, cada)<input inputMode="decimal" value={peso} placeholder="—" onChange={e => setPeso(e.target.value)}/></label>
       <CampoDeValor valor={valor} moeda={moeda} moedas={MOEDAS.filter(m => moedas.includes(m.chave) || m.chave === moeda).map(m => [m.chave, m.sigla] as const)} onValor={setValor} onMoeda={setMoeda}/>
       <label className="largo">Descrição (opcional)<textarea className="campo-longo" rows={4} maxLength={Math.max(limite, descricao.length)} value={descricao} onChange={e => setDescricao(e.target.value)}/></label>
       {comExtras && <div className="largo item-propriedades"><PropriedadesDoItem valor={extra} onChange={setExtra}/></div>}
