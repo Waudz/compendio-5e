@@ -12,6 +12,7 @@ import { identidadeSpec, registroSpec } from "./compendio/navegacao";
 import { AventureirosContext } from "./AventureirosContext";
 import { CartoesCategoria } from "./compendio/ComponentesCategoria";
 import { useLinhasCampanha, type LinhaCompendio } from "./compendio/consulta";
+import { pedirAbaDasConfiguracoes } from "./ConfiguracoesCampanha";
 import { useFixados } from "./compendio/fixados";
 import { useLocaisDoInicio } from "./compendio/locaisInicio";
 import { ImagemRegistro } from "./compendio/VisaoRegistro";
@@ -113,13 +114,14 @@ export function LocaisFixados({ onOpen, mestre }: { onOpen: (s: TabSpec, mode?: 
   const pessoais = fx.ordenar(locais);
   const fixados = (doMestre.length ? doMestre : pessoais.length ? pessoais : mestre ? [] : [...locais].sort((x, y) => x.title.localeCompare(y.title, "pt-BR"))).slice(0, 2);
   return <section className="home-sec home-locais" aria-label="Locais em destaque">
-    <div className="home-locais-topo">{(fixados.length > 0 || mestre) ? <h2><MapPin size={16} aria-hidden="true"/> Locais em destaque</h2> : <span/>}
-      <button type="button" className="btn-secondary" onClick={() => onOpen({ kind: "categoria", ref: "descobertas", title: "Documentos" })}><FileText size={14} aria-hidden="true"/> Documentos</button></div>
+    {(fixados.length > 0 || mestre) && <div className="home-locais-topo"><h2><MapPin size={16} aria-hidden="true"/> Locais em destaque</h2>
+      <button type="button" className="btn-link home-gerenciar" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}>Todos os locais →</button></div>}
     {fixados.length > 0 ? <ul className="home-locais-lista">{fixados.map(l => <li key={l.id}><button type="button" className="home-local" onClick={() => onOpen(l.spec)} onContextMenu={ev => aoClicarDireito(ev, l.spec)}>
         <span className="home-local-foto">{l.entry ? <ImagemRegistro entry={l.entry} tamanho={320}/> : <MapPin size={22} aria-hidden="true"/>}</span>
         <span className="home-local-texto"><strong>{l.title}</strong><small>{l.subtitle}</small></span></button></li>)}</ul>
       // sem fixados: o jogador não vê a seção (só o botão Documentos); o mestre ganha um convite discreto que leva à lista de Locais
       : mestre ? <button type="button" className="home-local-vazio" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}><Pin size={14} aria-hidden="true"/> Escolha um local para destacar aqui</button> : null}
+    <button type="button" className="btn-secondary home-documentos" onClick={() => onOpen({ kind: "categoria", ref: "descobertas", title: "Documentos" })}><FileText size={14} aria-hidden="true"/> Documentos</button>
   </section>;
 }
 
@@ -161,7 +163,7 @@ export function CampaignHome({ id, onOpen, onOpenContent, diario, aventureiros }
   const diarioFonte = useMemo(() => diario ?? (regApi ? fonteDiario(regApi) : undefined), [diario, regApi]);
   const acoes = useAcoesDoMestre(id, onOpenContent), capa = useCapaCampanha(id), unsaved = useUnsaved(), { activeId, setActive } = useCampaigns();
   /** Abre as Configurações da campanha; se esta não for a ativa, ela passa a ser (as Configurações sempre tratam da ativa). */
-  const abrirConfiguracoes = async () => { if (id !== activeId) { if (!(await unsaved.confirmAll())) return; setActive(id); } onOpen({ kind: "secao", ref: "configuracoes" }, "new"); };
+  const abrirConfiguracoes = async (aba?: "participantes") => { if (id !== activeId) { if (!(await unsaved.confirmAll())) return; setActive(id); } pedirAbaDasConfiguracoes(aba ?? null); onOpen({ kind: "secao", ref: "configuracoes" }, "new"); };
   if (!api && !consulta) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Conta necessária para usar campanhas.</div></div>;
   if (!mem) return <div className="auth"><h1>Campanha</h1><div className="notice" role="status">Você não participa desta campanha (ou ela foi removida).</div></div>;
   const isMaster = mem.role === "mestre";
@@ -174,6 +176,6 @@ export function CampaignHome({ id, onOpen, onOpenContent, diario, aventureiros }
       <DiarioPrevia campaignId={id} isMaster={isMaster} fonte={diarioFonte} onOpenContent={onOpenContent} onOpen={onOpen} memoria={memoria("diario")}/>
       <LocaisFixados onOpen={onOpen} mestre={isMaster && !previa}/>
     </div>
-    <Aventureiros campaignId={id} fonte={aventureiros ?? fonteAv ?? undefined} onOpenContent={onOpenContent} mestre={isMaster} memoria={memoria("aventureiros")} onGerenciar={isMaster && !previa ? () => void abrirConfiguracoes() : undefined}/>
+    <Aventureiros campaignId={id} fonte={aventureiros ?? fonteAv ?? undefined} onOpenContent={onOpenContent} mestre={isMaster} memoria={memoria("aventureiros")} onGerenciar={isMaster && !previa ? () => void abrirConfiguracoes("participantes") : undefined}/>
   </div>;
 }
