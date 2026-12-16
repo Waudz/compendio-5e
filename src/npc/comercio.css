@@ -70,3 +70,6 @@
 .comercio-preco-edicao { display: inline-flex; gap: 4px; align-items: center; }
 .comercio-preco-edicao input { width: 5.5em; min-height: 32px; }
 .comercio-preco-edicao .mov-moeda { min-height: 32px; width: auto; }
+/* Preço em edição: a linha vira nome / dados / controles, com o campo inteiro à vista (celular). */
+.ficha-itens.lista .item-cartao:has(.comercio-preco-edicao) { grid-template-areas: "nome" "dados" "rodape"; grid-template-columns: minmax(0, 1fr); }
+.ficha-itens.lista .item-cartao:has(.comercio-preco-edicao) .item-rodape { flex-wrap: wrap; }

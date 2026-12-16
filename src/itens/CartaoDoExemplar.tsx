@@ -16,11 +16,11 @@ import { alternarPeloCartao, MarcaDeSelecao } from '../ui/SelecaoMultipla';
 const comDuasMaos = (efeito: string, dado: string) => efeito.replace(/\d+d\d+/, um => `${um}/${dado}`);
 const capitalizar = (t: string) => t.charAt(0).toLocaleUpperCase('pt-BR') + t.slice(1);
 
-export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao, ilimitado, comercial = false }: {
+export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documento, acaoRapida, acoes, onAbrir, extra, selecao, ilimitado, comercial = false, semEstoque = false }: {
   ilimitado?: boolean; comercial?: boolean;
   item: ItemDoInventario; nome: string; imagem: ReactNode; /** Tipo, quando o exemplar é um documento. */ documento?: string;
   acaoRapida?: ReactNode; acoes: AcaoDeMenu[]; onAbrir: () => void; extra?: ReactNode;
-  /** Quem pode mudar a quantidade; só vale para item que empilha. */ quantidade?: { max: number; /** Comércio: 0 deixa o item na lista como "Sem estoque" (padrão 1: zerar descarta). */ min?: number; onAjustar: (diferenca: number) => void; onZerar: () => void };
+  /** Comércio com quantidade 0: aparece como linha auxiliar sob o nome, sem deslocar os botões. */ semEstoque?: boolean; /** Quem pode mudar a quantidade; só vale para item que empilha. */ quantidade?: { max: number; /** Comércio: 0 deixa o item na lista como "Sem estoque" (padrão 1: zerar descarta). */ min?: number; onAjustar: (diferenca: number) => void; onZerar: () => void };
   /** Recebido há pouco; "recente" é o último, para onde o aviso rola. */ novo?: "recente" | "sim";
   /** Seleção múltipla (movimentações): a caixa fica no canto e não interfere no clique que abre os detalhes. */ selecao?: { marcado: boolean; onAlternar: () => void };
 }) {
@@ -36,6 +36,7 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
         {nomeOriginal && nomeOriginal !== nome && <p>{nome}</p>}
         {efeito && <p className="item-efeito" title={duasMaos ? `${duasMaos} com duas mãos` : undefined}>{duasMaos ? comDuasMaos(efeito, duasMaos) : efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}</p>}
+        {semEstoque && <p className="item-estado">Sem estoque</p>}
         {oculto && <p className="item-estado">Não identificado</p>}
         {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
         {item.equipped && !acaoRapida && <p className="item-estado">Equipado</p>}
