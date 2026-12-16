@@ -1862,6 +1862,19 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
   .home-local-foto{aspect-ratio:auto;height:140px}
   .home-gerenciar-rodape{margin:8px 0 0}
 }
+/* Tabela de loot da criatura: nome e menu na primeira linha, campos rotulados embaixo, alinhados à esquerda. */
+.loot-tab-titulo { margin: 0; font-size: 16px; }
+.loot-tab-ajuda { margin: 0; font-size: 13px; }
+.loot-tab .loot-config-lista { margin: 0; }
+.loot-tab-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .5rem; align-items: center; border-bottom: 1px solid var(--line); padding: .6rem 0; }
+.loot-tab-nome { overflow-wrap: anywhere; }
+.loot-tab-campos { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem .75rem; }
+.loot-tab-campos label, .loot-tab-novo label { display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+.loot-tab-campos input, .loot-tab-campos select { min-height: 36px; }
+.loot-tab-campos label:nth-child(1) input { width: 5rem; } .loot-tab-campos label:nth-child(2) input { width: 6rem; } .loot-tab-campos label:nth-child(4) input { width: 4.5rem; }
+.loot-tab-novo { margin: 0; }
+.loot-tab-campos label:nth-child(3) { flex: 1 1 9rem; } .loot-tab-campos label:nth-child(3) select { width: 100%; }
+
 /* computador: o cartão do Diário vai até o fim da coluna dos Locais (as duas terminam no mesmo nível) */
 @container (min-width:900px){
   .home-topo{align-items:stretch}

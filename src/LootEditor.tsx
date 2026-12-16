@@ -12,6 +12,7 @@ import { PesquisaDeItens } from "./itens/PesquisaDeItens";
 import { useExemplarPersonalizavel } from "./itens/PersonalizarExemplar";
 import { useDocumentosParaAdicionar } from "./documentos/AquisicaoDeDocumento";
 import { novoId } from "./combate";
+import { TESTES_DE_COLHEITA } from "./lootTabela";
 import { ROTULO_MOEDA, cdValida, itemLootValido, textoLoot, type ItemLoot, type Moeda } from "./loot";
 import { useBancoDeItens } from "./compendio/dadosDaCampanha";
 import { SeletorBase } from "./itens/SeletorBase";
@@ -66,6 +67,7 @@ export function LootEditor({ itens, onChange, rotulo, modo = "completo", permite
         <div className="loot-config-controles">
           {i.descobertaId ? <span>1 documento</span> : <Passo valor={i.quantidade} min={1} max={9999}
             rotulo={`Quantidade de ${i.moeda ? ROTULO_MOEDA[i.moeda] : i.nome} em ${rotulo}`} onChange={n => mudarQtd(i.id, n)}/>}
+          {permiteCD && !i.moeda && <label className="loot-config-cd">Teste<select aria-label={`Teste de ${i.nome}`} value={i.teste ?? ""} onChange={e => onChange(itens.map(x => x.id === i.id ? { ...x, teste: e.target.value || undefined } : x))}><option value="">Escolher teste</option>{(i.teste && !TESTES_DE_COLHEITA.includes(i.teste) ? [i.teste, ...TESTES_DE_COLHEITA] : TESTES_DE_COLHEITA).map(t => <option key={t} value={t}>{t}</option>)}</select></label>}
           {permiteCD && !i.moeda && <label className="loot-config-cd">CD<input type="number" min={1} max={40} placeholder="—"
             aria-label={`CD de ${i.nome}`} value={i.cd ?? ""} onChange={e => {
               const valor = e.target.valueAsNumber;

@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { adicionarCriaturas, type Encontro } from "./combate";
-import { comTesouroSorteado, lerTabelas, quantidadeValida, rolarQuantidade, sortearNosNovos, sortearTabela, TABELAS_PADRAO, tabelaDaCriatura } from "./lootTabela";
+import { comTesouroSorteado, lerTabelas, quantidadeValida, rolarQuantidade, sortearNosNovos, sortearTabela, tabelaDaCriatura, type LinhaDaTabela, type TabelasDeLoot } from "./lootTabela";
+const L = (id: string, nome: string, chance: number, quantidade: string, extra: Partial<LinhaDaTabela> = {}): LinhaDaTabela => ({ id, nome, chance, quantidade, ...extra });
+/** Tabelas de exemplo só para os testes (o app não traz nenhuma). */
+const TABELAS_PADRAO: TabelasDeLoot = {
+  goblin: [L("arco", "Arco curto", 100, "1", { itemId: "shortbow" }), L("flechas", "Flecha", 100, "1d12", { itemId: "arrow" }), L("cimitarra", "Cimitarra", 100, "1", { itemId: "scimitar" }),
+    L("dente", "Dente de ouro", 1, "1"), L("pl", "Peças de platina", 100, "1d6", { moeda: "pp" })],
+  "giant-spider": [L("glandula", "Glândula de veneno de aranha gigante", 100, "1", { cd: 12, teste: "Medicina" }), L("presa", "Presa de aranha gigante", 100, "2", { cd: 12, teste: "Sobrevivência" }),
+    L("quitina", "Quitina de aranha gigante", 100, "1d4", { cd: 12, teste: "Sobrevivência" }), L("seda", "Seda de aranha gigante", 100, "1d6", { cd: 12, teste: "Sobrevivência" })],
+};
+
 
 let n = 0; const id = () => `i${++n}`;
 const fixo = (...v: number[]) => { let k = 0; return () => v[k++ % v.length]; };
@@ -18,9 +27,14 @@ describe("loot aleatório", () => {
     expect(sortearTabela(g, id, () => 0).map(i => i.nome)).toContain("Dente de ouro");
   });
   it("aranha: materiais com CD de colheita; moeda sem CD", () => {
-    const a = sortearTabela(tabelaDaCriatura("giant-spider", {}), id, () => 0);
+    const a = sortearTabela(tabelaDaCriatura("giant-spider", TABELAS_PADRAO), id, () => 0);
     expect(a).toHaveLength(4); expect(a.every(i => i.cd === 12)).toBe(true);
     expect(sortearTabela(TABELAS_PADRAO.goblin, id, () => 0).find(i => i.moeda)?.cd).toBeUndefined();
+  });
+  it("aranha: a perícia do teste vai junto da CD para o tesouro", () => {
+    const a = sortearTabela(tabelaDaCriatura("giant-spider", TABELAS_PADRAO), id, () => 0);
+    expect(a[0]).toMatchObject({ cd: 12, teste: "Medicina" });
+    expect(lerTabelas({ tabelas: { x: [{ nome: "B", chance: 50, quantidade: "1", cd: 10, teste: "Natureza" }, { nome: "C", chance: 50, quantidade: "1", teste: "Natureza" }] } }).x.map(l => l.teste)).toEqual(["Natureza", undefined]);
   });
   it("lê tabelas inválidas sem quebrar", () => {
     expect(lerTabelas({ tabelas: { x: [{ nome: "A", chance: 0, quantidade: "1" }, { nome: "B", chance: 50, quantidade: "1d6", cd: 99 }] } })).toEqual({ x: [{ id: "B", nome: "B", chance: 50, quantidade: "1d6" }] });

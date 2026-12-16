@@ -2,9 +2,11 @@
 // quantidade fixa ou em dados ("1d12", "2d4+1") e CD opcional de colheita (material de monstro). Sugestão do mestre: o sorteio é do app,
 // sem dados físicos, e o resultado vira o Tesouro comum da criatura (editável). Funções puras, sem dependência de tela.
 import type { Encontro, ParticipanteEncontro } from "./combate";
-import { OBTENCAO_PADRAO, itemLootValido, type ItemLoot, type Moeda } from "./loot";
+import { OBTENCAO_PADRAO, itemLootValido, testeValido, type ItemLoot, type Moeda } from "./loot";
 
-export type LinhaDaTabela = { id: string; nome: string; itemId?: string; moeda?: Moeda; /** 1 a 100. */ chance: number; /** "3" ou "1d12" ou "2d4+1". */ quantidade: string; /** CD do teste para colher (1 a 40); vazio = sem teste. */ cd?: number };
+export type LinhaDaTabela = { id: string; nome: string; itemId?: string; moeda?: Moeda; /** 1 a 100. */ chance: number; /** "3" ou "1d12" ou "2d4+1". */ quantidade: string; /** CD do teste para colher (1 a 40); vazio = sem teste. */ cd?: number; /** Perícia do teste (ex.: Medicina). */ teste?: string };
+/** Perícias oferecidas para colher o material (a escolhida fica gravada pelo nome). */
+export const TESTES_DE_COLHEITA = ["Sobrevivência", "Medicina", "Natureza", "Arcanismo", "Investigação", "Percepção", "Religião", "História", "Prestidigitação", "Atletismo", "Acrobacia"];
 export type TabelasDeLoot = Record<string, LinhaDaTabela[]>;
 
 const QTD = /^(\d{1,3})(?:d(\d{1,3})(?:([+-])(\d{1,3}))?)?$/;
@@ -29,7 +31,7 @@ export function sortearTabela(linhas: readonly LinhaDaTabela[] | undefined, novo
     if (aleatorio() * 100 >= l.chance) continue;
     const quantidade = rolarQuantidade(l.quantidade, aleatorio);
     if (quantidade < 1) continue;
-    const item = itemLootValido({ id: novoId(), nome: l.nome, quantidade, ...(l.moeda ? { moeda: l.moeda } : {}), ...(l.itemId ? { itemId: l.itemId } : {}), ...(!l.moeda && l.cd ? { cd: l.cd } : {}) });
+    const item = itemLootValido({ id: novoId(), nome: l.nome, quantidade, ...(l.moeda ? { moeda: l.moeda } : {}), ...(l.itemId ? { itemId: l.itemId } : {}), ...(!l.moeda && l.cd ? { cd: l.cd, ...(l.teste ? { teste: l.teste } : {}) } : {}) });
     if (item) saida.push(item);
   }
   return saida;
@@ -49,22 +51,14 @@ export function lerTabelas(v: unknown): TabelasDeLoot {
       const moeda = typeof o.moeda === "string" && MOEDAS.includes(o.moeda) ? (o.moeda as Moeda) : undefined;
       if (!nome || typeof chance !== "number" || !(chance >= 1 && chance <= 100) || !quantidadeValida(quantidade)) return [];
       const cd = typeof o.cd === "number" && Number.isSafeInteger(o.cd) && o.cd >= 1 && o.cd <= 40 && !moeda ? o.cd : undefined;
-      return [{ id: txt(o.id, 40) || nome, nome, chance: Math.round(chance), quantidade, ...(moeda ? { moeda } : {}), ...(typeof o.itemId === "string" && o.itemId && !moeda ? { itemId: o.itemId.slice(0, 80) } : {}), ...(cd ? { cd } : {}) }];
+      return [{ id: txt(o.id, 40) || nome, nome, chance: Math.round(chance), quantidade, ...(moeda ? { moeda } : {}), ...(typeof o.itemId === "string" && o.itemId && !moeda ? { itemId: o.itemId.slice(0, 80) } : {}), ...(cd ? { cd } : {}), ...(cd && testeValido(o.teste) ? { teste: o.teste.trim() } : {}) }];
     });
     if (linhas.length || lista.length === 0) saida[monstro] = linhas;
   }
   return saida;
 }
 
-const L = (id: string, nome: string, chance: number, quantidade: string, extra: Partial<LinhaDaTabela> = {}): LinhaDaTabela => ({ id, nome, chance, quantidade, ...extra });
-/** Exemplos que já vêm no app; a tabela da campanha, quando existe, vale no lugar. */
-export const TABELAS_PADRAO: TabelasDeLoot = {
-  goblin: [L("arco", "Arco curto", 100, "1", { itemId: "shortbow" }), L("flechas", "Flecha", 100, "1d12", { itemId: "arrow" }), L("cimitarra", "Cimitarra", 100, "1", { itemId: "scimitar" }),
-    L("dente", "Dente de ouro", 1, "1"), L("pl", "Peças de platina", 100, "1d6", { moeda: "pp" })],
-  "giant-spider": [L("glandula", "Glândula de veneno de aranha gigante", 100, "1", { cd: 12 }), L("presa", "Presa de aranha gigante", 100, "2", { cd: 12 }),
-    L("quitina", "Quitina de aranha gigante", 100, "1d4", { cd: 12 }), L("seda", "Seda de aranha gigante", 100, "1d6", { cd: 12 })],
-};
-export const tabelaDaCriatura = (monstroId: string | undefined, da: TabelasDeLoot) => (monstroId ? da[monstroId] ?? TABELAS_PADRAO[monstroId] : undefined);
+export const tabelaDaCriatura = (monstroId: string | undefined, da: TabelasDeLoot) => (monstroId ? da[monstroId] : undefined);
 
 /** Dá o loot sorteado a cada criatura que não existia em `antes`. Quem tem CD de colheita ganha o teste padrão de obtenção, se ainda não tinha. */
 export function sortearNosNovos(depois: Encontro, antes: Encontro, linhas: readonly LinhaDaTabela[] | undefined, novoId: () => string, aleatorio?: () => number): Encontro {

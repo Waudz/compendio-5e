@@ -23,7 +23,7 @@ import { Quantidade } from "./itens/Entrega";
 import { useEntregaDeLoot, type ColetaDoEncontro as Coleta } from "./compendio/lootDeDescobertas";
 import { JanelaDistribuicao } from "./itens/Distribuicao";
 import { BarraDeSelecao, useSelecaoDe } from "./ui/SelecaoMultipla";
-import { ROTULO_MOEDA, OBTENCAO_PADRAO, ajustarDistribuicao, estadoObtencao, podeDistribuirLoot, registrarEntrega, registrarObtencao, situacaoDaEntrega, restante, type ItemLoot, type LinhaLoot } from "./loot";
+import { ROTULO_MOEDA, OBTENCAO_PADRAO, textoDoTeste, ajustarDistribuicao, estadoObtencao, podeDistribuirLoot, registrarEntrega, registrarObtencao, situacaoDaEntrega, restante, type ItemLoot, type LinhaLoot } from "./loot";
 
 type Rapida = { quantidade: number; cd?: number; mudar: (patch: { quantidade?: number; cd?: number | null }) => void };
 function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onEditar, narrativa, selecaoApenas, rapida }: { rapida?: Rapida; selecaoApenas?: boolean; narrativa?: boolean; onEditar?: () => void; l: LinhaLoot; enc: Encontro; salvar: (e: Encontro) => void; /** Com os encontros na campanha, "Distribuir" entrega de verdade. */ entrega: boolean; marcado: boolean; onAlternar?: () => void; onDistribuir: () => void }) {
@@ -54,13 +54,13 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
         <button type="button" className="btn-secondary" onClick={() => salvar(registrarEntrega(enc, l.id, n))} aria-label={`Distribuir ${nome}`}>Distribuir</button>
       </>}
     </>}>
-    <span><span className="item-quantidade">×{l.quantidade}</span> · {l.cd !== undefined && `CD ${l.cd} · `}{estado}{l.distribuida > 0 && falta > 0 ? ` · restam ${falta}` : ""}</span>
+    <span><span className="item-quantidade">×{l.quantidade}</span> · {l.cd !== undefined && `${textoDoTeste(l)} · `}{estado}{l.distribuida > 0 && falta > 0 ? ` · restam ${falta}` : ""}</span>
     {l.descricao && <span>{l.descricao}</span>}
     {l.descobertaId && !entrega && falta > 0 && <span>Distribuir um documento exige os encontros salvos na campanha e a migração 0027.</span>}
   </LinhaDeInventario>
   {vendo && (l.itemId || documento
     ? <JanelaDoExemplar item={{ id: l.id, itemId: l.itemId ?? "", baseItemId: l.baseItemId, imageId: l.imageId, quantity: l.quantidade, customName: l.nome, description: l.descricao }} nome={documento?.title ?? nome} acoes={[]} onFechar={() => setVendo(false)} documento={documento && <LeitorDocumento doc={documento}/>}/>
-    : <Modal titulo={nome} onFechar={() => setVendo(false)} largura={480} sistema="sistema-dnd"><div className="janela-exemplar"><ImagemDoTesouro linha={l}/>{l.descricao && <p>{l.descricao}</p>}<p>Quantidade: {l.quantidade}{l.cd !== undefined ? ` · CD ${l.cd}` : ""} · {estado}</p></div></Modal>)}
+    : <Modal titulo={nome} onFechar={() => setVendo(false)} largura={480} sistema="sistema-dnd"><div className="janela-exemplar"><ImagemDoTesouro linha={l}/>{l.descricao && <p>{l.descricao}</p>}<p>Quantidade: {l.quantidade}{l.cd !== undefined ? ` · ${textoDoTeste(l)}` : ""} · {estado}</p></div></Modal>)}
   </>;
 
 }
