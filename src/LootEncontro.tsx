@@ -7,6 +7,7 @@ import { LeitorDocumento } from "./documentos/Leitor";
 // Seção "Loot e recompensas" da página do encontro: configuração (recompensas gerais e recipientes) e andamento (encontrado, coletado, distribuído).
 // O mesmo andamento aparece na Iniciativa durante o combate. Com os encontros na campanha, distribuir entrega no inventário.
 import { ClipboardList, Pencil, Undo2 } from "lucide-react";
+import { itemPorNome } from "./itens/itemPorNome";
 import { LinhaDeInventario } from "./itens/CartaoDoExemplar";
 import { ControleDeQuantidade } from "./ui/ControleDeQuantidade";
 import { ImagemDoTesouro } from "./itens/ImagemDoExemplar";
@@ -40,8 +41,9 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
     ...(!l.descobertaId && desfazivel > 0 ? [{ rotulo: "Desfazer distribuição", icone: Undo2, acao: () => salvar(ajustarDistribuicao(enc, l.id, -desfazivel)) }] : []),
   ];
   const documentos = useDocumentosParaAdicionar(true), documento = l.descobertaId ? documentos.find(d => d.entryId === l.descobertaId) : undefined;
+  const itemIdEf = l.itemId ?? (l.moeda || l.descobertaId ? undefined : itemPorNome(l.nome));
   const consultavel = !l.moeda && (!l.descobertaId || !!documento);
-  return <><LinhaDeInventario nome={nome} imagem={<ImagemDoTesouro linha={l}/>} acoes={acoes} onAbrir={consultavel ? () => setVendo(true) : undefined}
+  return <><LinhaDeInventario nome={nome} imagem={<ImagemDoTesouro linha={{ ...l, itemId: itemIdEf }}/>} acoes={acoes} onAbrir={consultavel ? () => setVendo(true) : undefined}
     selecao={onAlternar ? { marcado, onAlternar } : undefined}
     controles={<>
       {rapida && <span className="loot-rapida" key={`${rapida.quantidade}:${rapida.cd ?? ""}`}>
@@ -59,8 +61,8 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
     {l.descricao && <span>{l.descricao}</span>}
     {l.descobertaId && !entrega && falta > 0 && <span>Distribuir um documento exige os encontros salvos na campanha e a migração 0027.</span>}
   </LinhaDeInventario>
-  {vendo && (l.itemId || documento
-    ? <JanelaDoExemplar item={{ id: l.id, itemId: l.itemId ?? "", baseItemId: l.baseItemId, imageId: l.imageId, quantity: l.quantidade, customName: l.nome, description: l.descricao }} nome={documento?.title ?? nome} acoes={[]} onFechar={() => setVendo(false)} documento={documento && <LeitorDocumento doc={documento}/>}/>
+  {vendo && (itemIdEf || documento
+    ? <JanelaDoExemplar item={{ id: l.id, itemId: itemIdEf ?? "", baseItemId: l.baseItemId, imageId: l.imageId, quantity: l.quantidade, customName: l.nome, description: l.descricao }} nome={documento?.title ?? nome} acoes={[]} onFechar={() => setVendo(false)} documento={documento && <LeitorDocumento doc={documento}/>}/>
     : <Modal titulo={nome} onFechar={() => setVendo(false)} largura={480} sistema="sistema-dnd"><div className="janela-exemplar"><ImagemDoTesouro linha={l}/>{l.descricao && <p>{l.descricao}</p>}<p>Quantidade: {l.quantidade}{l.cd !== undefined ? ` · ${textoDoTeste(l)}` : ""} · {estado}</p></div></Modal>)}
   </>;
 

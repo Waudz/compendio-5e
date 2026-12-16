@@ -14,18 +14,12 @@ import { Modal } from "./ui/Modal";
 import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import { LinhaDeInventario } from "./itens/CartaoDoExemplar";
 import { ImagemDoTesouro } from "./itens/ImagemDoExemplar";
-import { itensDaCampanha, useVersaoCatalogo } from "./catalogue/campanha";
+import { useVersaoCatalogo } from "./catalogue/campanha";
 import { SIGLA } from "./itens/Distribuicao";
 import { JanelaDoExemplar } from "./itens/JanelaDoExemplar";
-import { itensDoCatalogo, srdItem } from "./catalogue/srd-2014-items";
+import { srdItem } from "./catalogue/srd-2014-items";
+import { itemPorNome } from "./itens/itemPorNome";
 import { useTabelasDeLoot } from "./useTabelasDeLoot";
-
-const plano = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-/** Id do item (da campanha ou do catálogo) com exatamente este nome. */
-function itemPorNome(nome: string): string | undefined {
-  const n = plano(nome);
-  return itensDaCampanha().find(x => plano(x.item.nome) === n)?.item.id ?? itensDoCatalogo().find(i => plano(i.nome) === n)?.id;
-}
 
 function Linha({ l, teste, editavel, onMudar, onRemover }: { l: LinhaDaTabela; /** Teste único da carcaça (vem do topo da tabela). */ teste: string; editavel: boolean; onMudar: (n: LinhaDaTabela) => void; onRemover: () => void }) {
   const [chance, setChance] = useState(String(l.chance)), [qtd, setQtd] = useState(l.quantidade), [cd, setCd] = useState(l.cd ? String(l.cd) : "");

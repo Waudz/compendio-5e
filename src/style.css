@@ -1873,7 +1873,7 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .loot-tab-campos input, .loot-tab-campos select { min-height: 36px; }
 .loot-tab-campos label:nth-child(1) input { width: 5rem; } .loot-tab-campos label:nth-child(2) input { width: 6rem; } .loot-tab-campos label:nth-child(3) input { width: 4.5rem; }
 .loot-tab-novo { margin: 0; }
-.loot-status { display: flex; flex-wrap: wrap; gap: 0 .5rem; } .loot-status > span + span::before { content: "·"; margin-right: .5rem; color: var(--muted); }
+.loot-status { display: flex; flex-wrap: wrap; gap: 0 .5rem; } .loot-status > span:not(:last-child)::after { content: "·"; margin-left: .5rem; color: var(--muted); }
 .loot-tab-teste { display: grid; gap: 2px; font-size: 13px; color: var(--muted); max-width: 14rem; }
 
 /* computador: o cartão do Diário vai até o fim da coluna dos Locais (as duas terminam no mesmo nível) */
@@ -1888,3 +1888,4 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .enc-pagina .enc-descricao{display:block;margin:0}
 .enc-pagina .enc-descricao textarea{display:block;inline-size:100%;box-sizing:border-box;max-inline-size:none;margin:0}
 .loot-tab-testes { display: flex; flex-wrap: wrap; gap: .5rem .75rem; }
+.loot-config-cd select { min-width: 9rem; } .loot-config-controles { flex-wrap: wrap; }
