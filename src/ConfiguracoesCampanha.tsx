@@ -39,6 +39,12 @@ function Informacoes({ id, aoSujar }: { id: string; aoSujar: (v: boolean) => voi
   </form>;
 }
 
+/** Quem abre as Configurações pode pedir uma aba (ex.: "Gerenciar pessoas" do Início vai direto em Participantes). */
+let abaPedida: { aba: Aba; em: number } | null = null;   // vale poucos segundos: se a página não abrir, o pedido não fica para a próxima vez
+const EVENTO_ABA = "compendio:configuracoes-aba";
+/** `null`: abertura comum, sem aba pedida (descarta um pedido antigo). */
+export function pedirAbaDasConfiguracoes(aba: "participantes" | null) { abaPedida = aba ? { aba, em: Date.now() } : null; if (aba) window.dispatchEvent(new Event(EVENTO_ABA)); }
+
 export function ConfiguracoesCampanha() {
   const { active } = useCampaigns();
   if (!active) return <div className="auth"><h1>Configurações da campanha</h1><div className="notice" role="status">Escolha uma campanha ativa para ver as configurações.</div></div>;
@@ -47,7 +53,10 @@ export function ConfiguracoesCampanha() {
 
 function Pagina({ id, nome, mestre }: { id: string; nome: string; mestre: boolean }) {
   const abas = mestre ? ABAS_MESTRE : ABAS_JOGADOR;
-  const [aba, setAba] = useState<Aba>(abas[0][0]);
+  // espiar sem consumir (o React pode chamar o inicializador duas vezes); o pedido é descartado depois de usado
+  const espiar = (): Aba | null => { const p = abaPedida, a = p && Date.now() - p.em < 5000 ? p.aba : null; return a && abas.some(([x]) => x === a) ? a : null; };
+  const [aba, setAba] = useState<Aba>(() => espiar() ?? abas[0][0]);
+  useEffect(() => { abaPedida = null; const f = () => { const a = espiar(); abaPedida = null; if (a) setAba(a); }; window.addEventListener(EVENTO_ABA, f); return () => window.removeEventListener(EVENTO_ABA, f); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const capa = useCapaCampanha(id);
   const [infoSuja, setInfoSuja] = useState(false), [moedasSujas, setMoedasSujas] = useState(false);
   const aoSujarInfo = useCallback((v: boolean) => setInfoSuja(v), []), aoSujarMoedas = useCallback((v: boolean) => setMoedasSujas(v), []);

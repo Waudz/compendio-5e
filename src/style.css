@@ -1851,3 +1851,5 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 @container (max-width:720px){.home-topo{grid-template-columns:minmax(0,1fr)}.home-locais-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .diario-topo-esq{gap:8px;flex-wrap:wrap;align-items:center}
 .diario-topo-esq .diario-nav-todas{display:inline-flex;align-items:center;gap:4px;min-height:36px}
+.home-locais-topo{flex-wrap:wrap}
+.home-locais-links{display:flex;gap:8px;flex-wrap:wrap}

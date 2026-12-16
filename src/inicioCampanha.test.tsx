@@ -316,6 +316,13 @@ it("aba restaurada usa o nome visível como nome acessível sem persistir títul
   expect(JSON.parse(localStorage.getItem(key)!).layout.children[0].children.map((t: { id: string }) => t.id)).toContain("campanha:ca");
 });
 
+it("Gerenciar pessoas abre as Configurações direto em Participantes", async () => {
+  localStorage.setItem(activeKey(me.id), "ca");
+  await renderApp({ api: apiCom([mestre()]) });
+  fireEvent.click(await screen.findByRole("button", { name: "Gerenciar pessoas" }));
+  expect((await screen.findByRole("tab", { name: "Participantes" })).getAttribute("aria-selected")).toBe("true");
+});
+
 it("renomear campanha atualiza também o nome acessível da aba", async () => {
   let membership = mestre();
   const api = apiCom([membership]);
