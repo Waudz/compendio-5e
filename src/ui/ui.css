@@ -211,3 +211,7 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 .seletor-lista-opcoes button:hover:not(:disabled), .seletor-lista-opcoes button:focus-visible { background: var(--hover); }
 .seletor-lista-opcoes button[aria-selected="true"] { font-weight: 700; }
 .seletor-lista-opcoes button:disabled { opacity: .45; }
+
+/* esqueleto de página de registro (NPC, local, organização): faixa de capa, título e texto, como a página que vem */
+.esq-registro { display: grid; gap: 12px; width: 100%; max-width: 1080px; margin: 0 auto; }
+.esq-registro .esq-banner { width: 100%; height: auto; aspect-ratio: 21 / 6; border-radius: 12px; }

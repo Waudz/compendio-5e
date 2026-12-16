@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { RotateCw, TriangleAlert } from 'lucide-react';
 import './ui.css';
 
-export type FormaDoEsqueleto = 'pagina' | 'cartoes' | 'linhas' | 'ficha';
+export type FormaDoEsqueleto = 'pagina' | 'cartoes' | 'linhas' | 'ficha' | 'registro';
 const DEMORA = 20_000;
 
 export function Esqueleto({ texto = 'Carregando…', forma = 'pagina', n = 3, onTentar }: { texto?: string; forma?: FormaDoEsqueleto; n?: number; onTentar?: () => void }) {
@@ -22,6 +22,7 @@ export function Esqueleto({ texto = 'Carregando…', forma = 'pagina', n = 3, on
       <div className="esq-ficha-abas">{Array.from({ length: 5 }, (_, i) => <span key={i} className="esq-barra"/>)}</div>
       <div className="esq-ficha-stats">{Array.from({ length: 6 }, (_, i) => <span key={i} className="esq-caixa esq-ficha-attr"/>)}</div>
     </div>}
+    {forma === 'registro' && <div className="esq-registro" aria-hidden="true"><span className="esq-imagem esq-banner"/>{barra('45%', 'alta')}{barra('25%')}<div className="esq-bloco">{barra('100%')}{barra('94%')}{barra('86%')}{barra('60%')}</div></div>}
     {forma === 'pagina' && <div className="esq-topo" aria-hidden="true"><span className="esq-imagem"/><span className="esq-textos">{barra('60%', 'alta')}{barra('40%')}</span></div>}
     {forma === 'pagina' && <div className="esq-bloco" aria-hidden="true">{barra('100%')}{barra('92%')}{barra('70%')}</div>}
     {forma === 'cartoes' && Array.from({ length: n }, (_, i) => <div className="esq-topo esq-cartao" aria-hidden="true" key={i}><span className="esq-imagem"/><span className="esq-textos">{barra('55%', 'alta')}{barra('35%')}</span></div>)}

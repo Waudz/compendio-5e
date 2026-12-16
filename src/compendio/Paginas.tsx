@@ -108,7 +108,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const desatualizada=!!secoes&&!!entry&&!mesmasSecoes(secoes,entry.sheet);
  const tentativa=useRef('');
  useEffect(()=>{const chave=`${id}:${entry?.version}`;if(master&&entry&&desatualizada&&tentativa.current!==chave){tentativa.current=chave;acoes.revelar(entry,{sheet:secoes});}},[master,desatualizada,entry?.version]);
- if(data.loading&&!entry)return <div className="content cd-page"><Carregando texto="Carregando registro…"/></div>;
+ if(data.loading&&!entry)return <div className="content cd-page"><Carregando texto="Carregando registro…" forma="registro"/></div>;
  if(!entry||!row)return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent}/><Aviso t={data.error??'Registro indisponível para esta campanha e este usuário.'}/></div>;
  if(entry.category==='location'&&!embutida&&!semFicha)return <LocalRegistroPagina key={id} local={row} linhas={data.rows} mestre={master&&!previa} onOpenContent={onOpenContent}/>;
  const remove=async()=>{if(!data.api||!active||!(await confirmarApp(entry.category==='monster'?`Remover ${entry.title} desta campanha? A criatura continua no catálogo.`:`Excluir ${entry.title}? Os registros relacionados serão preservados.`,{titulo:entry.category==='monster'?'Remover da campanha':'Excluir registro',acao:entry.category==='monster'?'Remover':'Excluir',perigo:true})))return;void data.api.remove(active.campaign.id,id,entry.version).then(()=>{avisarConhecimento();onOpenContent({kind:'secao',ref:'compendio'});},()=>setError('Não foi possível remover. Recarregue a versão atual.'));};
@@ -166,7 +166,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const cabecalhoNpc=<CabecalhoFicha nome={visto.nome} onEditarRetrato={master?()=>setEdit(true):undefined} retrato={<span className="ficha-retrato"><ImagemRegistro entry={entry} tamanho={144} ampliar/><SeloDoRetrato entry={entry}/></span>} linhas={<>{visto.alcunha&&<p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}{entry.fields?.occupation&&<p className="ficha-linha-origem">{entry.fields.occupation}</p>}</>} acoes={master?<><BotaoDeVisibilidade entry={entry} aoAbrir={()=>setGerenciando(true)}/><button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> Editar</button><MenuDeAcoes rotulo="Mais ações do NPC" acoes={menu}/></>:fixar.length?<MenuDeAcoes rotulo="Mais ações do NPC" acoes={fixar}/>:undefined}/>;
  if(npcDireto&&master&&!previa){const temFichaNpc=!!(entry.characterSheet||entry.combatDefinitionId),Ficha=entry.characterSheet?FichaDePersonagem:FichaDeCriaturaDoNpc;
   return naJanela(<><PaginaNpc entry={entry} identidade={<CartaEmbutidaContext.Provider value={null}>{conteudo}</CartaEmbutidaContext.Provider>} cabecalho={cabecalhoNpc} onOpenContent={onOpenContent} acoesRegistro={{olho:<BotaoDeVisibilidade entry={entry}/>,marcaDoRetrato:<SeloDoRetrato entry={entry}/>,editar:()=>setEdit(true),menu:[...(doc?[]:[{rotulo:'Editar identidade',icone:Pencil,acao:()=>setEdit(true)}]),...menu]}} dialogos={dialogos}
-   ficha={temFichaNpc?<Suspense fallback={<Carregando texto="Carregando ficha…"/>}><Ficha id={entry.id} onOpenContent={onOpenContent}/></Suspense>:null}/>{janelaFicha}</>);}
+   ficha={temFichaNpc?<Suspense fallback={<Carregando texto="Carregando ficha…" forma="ficha"/>}><Ficha id={entry.id} onOpenContent={onOpenContent}/></Suspense>:null}/>{janelaFicha}</>);}
  return <>{paginaIdentidade}{janelaFicha}</>;
 }
 
@@ -188,7 +188,7 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  const [detail,setDetail]=useState<{scope:string;owner?:string;card:PublicIdentityCard|null}>();const scope=`${user?.id}:${active?.campaign.id}:${id}`;
  useEffect(()=>{let alive=true;if(api&&active)void api.get(id).then(r=>{if(!alive)return;const reg=r.ok&&r.data?.campaignId===active.campaign.id?r.data:null;setDetail({scope,owner:reg?.ownerId,card:reg&&(reg.visibility==='campaign'||reg.ownerId===user?.id)?cartaoPublico(reg.meta):null});},()=>{if(alive)setDetail({scope,card:null});});return()=>{alive=false;};},[api,scope]);
  useEffect(()=>{if(p)registrarTitulo(id,p.nome);},[id,p?.nome]);
- if(loading||(!!api&&detail?.scope!==scope))return <div className="content cd-page"><Carregando texto="Carregando identidade…"/></div>;
+ if(loading||(!!api&&detail?.scope!==scope))return <div className="content cd-page"><Carregando texto="Carregando identidade…" forma="registro"/></div>;
  const atual=detail?.scope===scope?detail:undefined,card=atual?.card??null;
  const visto=card?presentation(card):p?{nome:p.nome,alcunha:p.alcunha??null}:null;
  const podeFicha=!previa&&(active?.role==='mestre'||!!p?.meu||(!!atual?.owner&&atual.owner===user?.id));
@@ -199,7 +199,7 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  const descricao=card?card.description:p?.descricao??'';
  const naJanela=(filho:ReactNode)=>janela?<><BarraDaConsulta titulo={visto?.nome} controles={janela}/><NaCartaContext.Provider value={null}>{filho}</NaCartaContext.Provider></>:<>{filho}</>;
  // a origem do clique não muda a consulta: mestre e dono sempre veem a ficha (com a aba Identidade); os demais, a identidade autorizada
- if(podeFicha&&p&&p.situacao!=='compendio')return naJanela(<Suspense fallback={<Carregando texto="Carregando ficha…"/>}><FichaDaConsulta id={id} onOpenContent={onOpenContent}/></Suspense>);
+ if(podeFicha&&p&&p.situacao!=='compendio')return naJanela(<Suspense fallback={<Carregando texto="Carregando ficha…" forma="ficha"/>}><FichaDaConsulta id={id} onOpenContent={onOpenContent}/></Suspense>);
  const carta=!p||!visto?<Aviso t={error??'Identidade indisponível nesta campanha.'}/>:<Carta trilha={p.situacao==='npc'?'Personagens / NPC':p.situacao?'Personagens':'Personagens / Aventureiro'} nome={visto.nome} alcunha={visto.alcunha} rotulo={`Identidade pública de ${visto.nome}`}
    linha={[card?.race,jogador(atual?.owner)&&`Jogador: ${jogador(atual?.owner)}`].filter(Boolean).join(' · ')||undefined} imagem={<RetratoQuadrado src={card?card.imageUrl:p.retratoUrl} tipo="personagem" tamanho={128} ampliar={visto.nome}/>}
    acoes={gerencia||(active?.role==='mestre'&&bancoDeNpcs&&!previa)?<>{active?.role==='mestre'&&bancoDeNpcs&&<ControleVital noteId={id} acoes={gerencia?[{rotulo:"Gerenciar personagem",icone:Pencil,acao:()=>ciclo.gerenciar(id)}]:[]}/>}{gerencia&&!bancoDeNpcs&&<MenuDeAcoes rotulo="Ações da identidade" acoes={[{rotulo:"Gerenciar personagem",icone:Pencil,acao:()=>ciclo.gerenciar(id)}]}/>}</>:undefined}>

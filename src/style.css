@@ -1854,3 +1854,4 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .home-locais-topo .home-gerenciar{font-size:13px;font-weight:400;white-space:nowrap}
 .home-documentos{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:10px}
 @container (max-width:720px){.home-documentos{width:100%}}
+.home-gerenciar-rodape{display:block;margin:12px 0 0 auto;font-size:13px;font-weight:400}
