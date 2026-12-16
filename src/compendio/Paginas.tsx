@@ -108,7 +108,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const desatualizada=!!secoes&&!!entry&&!mesmasSecoes(secoes,entry.sheet);
  const tentativa=useRef('');
  useEffect(()=>{const chave=`${id}:${entry?.version}`;if(master&&entry&&desatualizada&&tentativa.current!==chave){tentativa.current=chave;acoes.revelar(entry,{sheet:secoes});}},[master,desatualizada,entry?.version]);
- if(data.loading&&!entry)return <div className="content cd-page"><Carregando texto="Carregando registro…" forma="registro"/></div>;
+ if(data.loading&&!entry)return <div className="content cd-page"><Carregando texto="Carregando registro…"/></div>;
  if(!entry||!row)return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent}/><Aviso t={data.error??'Registro indisponível para esta campanha e este usuário.'}/></div>;
  if(entry.category==='location'&&!embutida&&!semFicha)return <LocalRegistroPagina key={id} local={row} linhas={data.rows} mestre={master&&!previa} onOpenContent={onOpenContent}/>;
  const remove=async()=>{if(!data.api||!active||!(await confirmarApp(entry.category==='monster'?`Remover ${entry.title} desta campanha? A criatura continua no catálogo.`:`Excluir ${entry.title}? Os registros relacionados serão preservados.`,{titulo:entry.category==='monster'?'Remover da campanha':'Excluir registro',acao:entry.category==='monster'?'Remover':'Excluir',perigo:true})))return;void data.api.remove(active.campaign.id,id,entry.version).then(()=>{avisarConhecimento();onOpenContent({kind:'secao',ref:'compendio'});},()=>setError('Não foi possível remover. Recarregue a versão atual.'));};
@@ -188,7 +188,7 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  const [detail,setDetail]=useState<{scope:string;owner?:string;card:PublicIdentityCard|null}>();const scope=`${user?.id}:${active?.campaign.id}:${id}`;
  useEffect(()=>{let alive=true;if(api&&active)void api.get(id).then(r=>{if(!alive)return;const reg=r.ok&&r.data?.campaignId===active.campaign.id?r.data:null;setDetail({scope,owner:reg?.ownerId,card:reg&&(reg.visibility==='campaign'||reg.ownerId===user?.id)?cartaoPublico(reg.meta):null});},()=>{if(alive)setDetail({scope,card:null});});return()=>{alive=false;};},[api,scope]);
  useEffect(()=>{if(p)registrarTitulo(id,p.nome);},[id,p?.nome]);
- if(loading||(!!api&&detail?.scope!==scope))return <div className="content cd-page"><Carregando texto="Carregando identidade…" forma="registro"/></div>;
+ if(loading||(!!api&&detail?.scope!==scope))return <div className="content cd-page"><Carregando texto="Carregando identidade…"/></div>;
  const atual=detail?.scope===scope?detail:undefined,card=atual?.card??null;
  const visto=card?presentation(card):p?{nome:p.nome,alcunha:p.alcunha??null}:null;
  const podeFicha=!previa&&(active?.role==='mestre'||!!p?.meu||(!!atual?.owner&&atual.owner===user?.id));

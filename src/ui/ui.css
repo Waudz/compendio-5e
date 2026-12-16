@@ -167,9 +167,9 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 .esq-textos, .esq-bloco { display: grid; gap: 8px; flex: 1; min-width: 0; }
 .esq-barra { height: 11px; border-radius: 6px; }
 .esq-barra.alta { height: 16px; }
+.esq-pagina, .esq-linhas, .esq-cartoes { padding: 16px; box-sizing: border-box; }
 /* na página de um registro, o esqueleto já ocupa o lugar do cartão que vem */
 .cd-page > .esq-pagina { max-width: 1080px; margin: 0 auto; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-.cd-page > .esq-pagina .esq-imagem { width: 128px; height: 128px; }
 .esq-ficha { display: grid; gap: 12px; width: 100%; max-width: 1080px; margin: 0 auto; padding: 24px 16px; }
 .esq-ficha-topo { align-items: flex-start; }
 .esq-ficha-topo .esq-imagem { width: 144px; height: 144px; }
@@ -211,7 +211,3 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 .seletor-lista-opcoes button:hover:not(:disabled), .seletor-lista-opcoes button:focus-visible { background: var(--hover); }
 .seletor-lista-opcoes button[aria-selected="true"] { font-weight: 700; }
 .seletor-lista-opcoes button:disabled { opacity: .45; }
-
-/* esqueleto de página de registro (NPC, local, organização): faixa de capa, título e texto, como a página que vem */
-.esq-registro { display: grid; gap: 12px; width: 100%; max-width: 1080px; margin: 0 auto; }
-.esq-registro .esq-banner { width: 100%; height: auto; aspect-ratio: 21 / 6; border-radius: 12px; }

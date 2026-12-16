@@ -487,7 +487,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     setDraft({ ...recuperacao.estado.draft, id: idReal }); setMetodo(metodoPreservado(recuperacao.estado.draft.baseAbilities, recuperacao.estado.draft.abilityMethod)); setIdentity(recuperacao.estado.identity); limparRecuperacao(userId, campaignId, id); setRecuperacao(null); setMsg({ ok: true, t: "Alterações restauradas. Revise e clique em Salvar." }); };
   const descartarRecuperacao = () => { limparRecuperacao(userId, campaignId, id); setRecuperacao(null); };
 
-  if (carga === "carregando") return <Carregando texto="Carregando personagem…"/>;
+  if (carga === "carregando") return <Carregando texto="Carregando personagem…" forma="ficha"/>;
   if (typeof carga === "object") return <div className="content"><h1>Personagem</h1><Aviso erro t={`Não foi possível abrir este personagem: ${carga.erro}`} onRetry={() => setTentativa(n => n + 1)}/>
     {!servidor && <div className="row"><button className="btn-secondary danger" onClick={() => { store.excluir(id); setCarga("pronto"); setDraft(novoRascunho(id)); setSalvo(null); }}>Descartar dado corrompido e recomeçar</button></div>}</div>;
 
