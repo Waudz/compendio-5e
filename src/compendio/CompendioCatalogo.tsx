@@ -16,7 +16,7 @@ import {imagemDoItem,imagemDoMonstro} from '../ficha/imagensCatalogo';
 import type {TabSpec} from '../workspace';
 import {itemSpec} from './DetalheItem';
 import {aplicarDaCampanha,useDefinicoes} from './definicoes';
-import {CriarDefinicao} from './EditorDefinicao';
+import {CriarDefinicao,EditarDefinicaoDaLista} from './EditorDefinicao';
 import {BotaoDistribuirItens} from '../itens/DistribuirItens';
 import {BotaoHistoricoDeMovimentacoes} from '../itens/HistoricoDeMovimentacoes';
 import {indexar} from '../catalogue/nucleo/busca';
@@ -30,7 +30,7 @@ import type {FiltroDeEscolha,FiltroPersonalizado} from '../ui/BarraDeFiltros';
 import {ExploradorDeRegistros} from '../ui/ExploradorDeRegistros';
 import {SECAO_DA_CATEGORIA,useFixados,useAcoesDeFixar} from './fixados';
 import {useSecoesAbertas} from '../ui/secoesAbertas';
-import {Pin} from 'lucide-react';
+import {Pencil,Pin} from 'lucide-react';
 import './compendio-categorias.css';
 type Qualquer=CategoriaDef<unknown>;
 /** Filtro que vira categoria automática na lateral de cada catálogo. */
@@ -51,7 +51,7 @@ export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVolt
  useEffect(()=>{cache.set(key,{cat:catId,query,filters,order,view,limit,saber});},[key,catId,query,filters,order,view,limit,saber]);
  const padrao=loaded.cat===cat?loaded.index:indiceDisponivel(cat),error=loaded.cat===cat?loaded.error:undefined;
  const visibilidade=useVisibilidadeDeItens();
- const definicoes=useDefinicoes(),tipo=cat.id==='itens'?'item' as const:cat.id==='monstros'?'monster' as const:undefined;
+ const [editando,setEditando]=useState<string>(),definicoes=useDefinicoes(),tipo=cat.id==='itens'?'item' as const:cat.id==='monstros'?'monster' as const:undefined;
  const index=useMemo(()=>padrao&&tipo&&definicoes.lista.some(d=>d.kind===tipo)?indexar(cat,aplicarDaCampanha(tipo,padrao.itens as {id:string}[],definicoes.lista)):padrao,[padrao,tipo,definicoes.lista]);
  const results=useMemo(()=>index?consultar(index,{texto:query,filtros:filters,ordenar:order||undefined} as Consulta).filter(x=>cat.id==='monstros'?active?.role==='mestre':cat.id!=='itens'||visibilidade.podeVer(cat.idDe(x))):[],[index,query,filters,order,cat,knowledge.items,active?.role,visibilidade]);
  const rowsBase=results.map(item=>{const id=cat.idDe(item),title=cat.nomeDe(item);const entry=cat.id==='monstros'?knowledge.items.find(e=>e.category==='monster'&&e.systemId==='dnd5e-2014'&&e.definitionId===id):undefined;return {id,title:entry?.title??title,entry,subtitle:cat.subtituloDe(item),resumo:cat.id==='monstros'?undefined:cat.resumoDe?.(item),resumoNaLista:cat.id==='itens',legenda:cat.id==='monstros'?cat.subtituloDe(item):undefined,category:cat.id,body:cat.corpoDe?.(item)??'',image:cat.id==='itens'?imagemDoItem(id):cat.id==='monstros'?imagemDoMonstro(id):null,spec:entry?registroSpec(entry.id,entry.title):cat.id==='itens'?itemSpec(id,title):cat.id==='magias'?{kind:'magia' as const,ref:id,title}:cat.id==='monstros'?regraSpec('bestiario',id,title):regraSpec(cat.id,id,title),ficha:cat.id==='monstros'&&active?.role==='mestre'&&!previa?monstroSpec(id,title):undefined};});
@@ -87,9 +87,9 @@ export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVolt
  {categoriaInicial==='classes'&&<div className="cd-filters" role="group" aria-label="Categorias de classe">{['classes','subclasses'].map(id=><button key={id} aria-pressed={catId===id} onClick={()=>{setCatId(id);setQuery('');setFilters({});setOrder('');setLimit(PAGINA);}}>{id==='classes'?'Classes':'Subclasses'}</button>)}</div>}
  <FerramentasCategoria searchLabel="Pesquisar no Compêndio" placeholder={`Pesquisar em ${(cat.id==='monstros'?'Bestiário':cat.rotulo).toLowerCase()}…`} query={query} onQuery={pesquisar} view={view} onView={setView} order={order} onOrder={setOrder} filtros={filtrosDaBarra} personalizados={extrasDaBarra} sortOptions={[{value:'',label:query?'Relevância':'Padrão'},...cat.ordenacoes.map(x=>({value:x.id,label:x.rotulo}))]}/>
  {!index&&!error&&<EsqueletoLista rotulo={cat.rotulo} visao={view}/>} {error&&<Aviso erro t={error} onRetry={()=>setRetry(v=>v+1)}/>}
- {index&&<><p role="status" className="muted">{total} {total===1?'resultado':'resultados'}{total>limit?` (mostrando ${limit})`:''}</p>{!total&&<p data-testid="compendio-vazio" className="muted">Nada encontrado. Tente outro termo ou limpe os filtros.</p>}<CartoesCategoria extrasDe={r=>[...(cat.id==='monstros'?acoesDe({titulo:r.title,entry:r.entry,criatura:r.entry?undefined:r.id}):[]),...acoesDeFixar({id:r.id,category:r.category as never})]} rows={rows} view={view} onOpen={abrirConsulta} onFicha={onOpenContent} listLabel="Resultados do Compêndio"/>{total>limit&&<button className="btn-secondary" onClick={()=>setLimit(v=>v+PAGINA)}>Mostrar mais</button>}</>}
+ {index&&<><p role="status" className="muted">{total} {total===1?'resultado':'resultados'}{total>limit?` (mostrando ${limit})`:''}</p>{!total&&<p data-testid="compendio-vazio" className="muted">Nada encontrado. Tente outro termo ou limpe os filtros.</p>}<CartoesCategoria extrasDe={r=>[...(cat.id==='monstros'?acoesDe({titulo:r.title,entry:r.entry,criatura:r.entry?undefined:r.id}):[]),...(cat.id==='itens'&&active?.role==='mestre'&&!previa&&knowledge.api?.saveDefinition?[{rotulo:'Editar nesta campanha',icone:Pencil,acao:()=>setEditando(r.id)}]:[]),...acoesDeFixar({id:r.id,category:r.category as never})]} rows={rows} view={view} onOpen={abrirConsulta} onFicha={onOpenContent} listLabel="Resultados do Compêndio"/>{total>limit&&<button className="btn-secondary" onClick={()=>setLimit(v=>v+PAGINA)}>Mostrar mais</button>}</>}
  {cat.id==='talentos'&&<p className="muted cat-nota">Esta consulta não é um catálogo completo de talentos de suplementos.</p>}
- {falha&&<p role="alert" className="notice err">{falha}</p>}{janelas}</div>;
+ {falha&&<p role="alert" className="notice err">{falha}</p>}{janelas}{editando&&<EditarDefinicaoDaLista kind="item" id={editando} linhas={definicoes.lista} onFechar={()=>setEditando(undefined)} onOpenContent={onOpenContent}/>}</div>;
  if(!defLat||defLat.tipo!=='selecao')return pagina;
  const rotulos:Record<string,string>={itens:'Todos os itens',magias:'Todas as magias',monstros:'Todas as criaturas'};
  return <ExploradorDeRegistros rotuloLista={rotulos[cat.id]} listaAtiva={!categoriaAtual} aoLista={()=>filtrar(chaveLat!,'')} id={'catalogo-'+cat.id} titulo={cat.id==='monstros'?'Bestiário':cat.rotulo} aberto={undefined} abrir={s=>{if(s)abrirConsulta(s);}} onOpenContent={onOpenContent} busca={query} onBusca={pesquisar} rotuloBusca={`Buscar em ${cat.rotulo.toLowerCase()}`}

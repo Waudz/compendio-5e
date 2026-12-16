@@ -25,6 +25,7 @@ import { EncontrosPanel, IniciativaPanel } from "./Iniciativa";
 import { desktopSections } from "./workspace";
 import {  useCampaigns } from "./CampaignsContext";
 import {useModoJogador} from "./modoJogador";
+import { PaginaDoExemplar } from "./itens/PainelDoExemplar";
 import { type Kind, type TabSpec, defaultTitle } from "./workspace";
 
 /** Conteúdo provisório de uma aba. Os dados reais entram nas próximas etapas. */
@@ -38,6 +39,7 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
   if (ativa && !['registro','identidade','categoria','regra','item','magia','monstro','campanha','documento'].includes(kind) && !(kind === 'secao' && ['compendio','personagens','campanhas','configuracoes','regras','pesquisa','diario'].includes(id)))
     return <div className="content"><h1>Visão de jogador</h1><p>Esta área é pessoal ou administrativa. Volte ao modo mestre para acessá-la.</p></div>;
   if(kind==='recipiente')return id.includes('__')?<RecipientePreparadoPagina id={id}/>:<ArmazenamentoPagina id={id}/>;
+  if(kind==='exemplar')return <PaginaDoExemplar id={id}/>;
   if(kind==='comercio')return <ComercioPorOfertaPagina id={id}/>;
   if (kind === "categoria") return <CategoriaCompendio id={id} onOpenContent={onOpenContent}/>;
   if (kind === "nova") return <NovaAba onOpen={onOpenContent}/>;
