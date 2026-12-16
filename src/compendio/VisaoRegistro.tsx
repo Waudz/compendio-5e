@@ -23,7 +23,7 @@ import { rotuloDoTipo, ehDocumento, ehPapel, rotuloDoPapel, tipoDaDescoberta, ty
 import { objetoDe, temPosse } from './PosseDaDescoberta';
 import { TextoDoDocumento } from '../documentos/Leitor';
 import { useCodexApi, useConhecimento, type CodexLink, type Conhecimento } from './conhecimento';
-import { ImagemConhecida } from './RegistrosCampanha';
+import { ImagemConhecida, MapaGrande } from './RegistrosCampanha';
 import { ListaVinculos } from './Vinculos';
 import { CartoesCategoria } from './ComponentesCategoria';
 import { useGruposDeNpcs } from './gruposDeNpcs';
@@ -215,7 +215,9 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const texto = (t: string) => <TextoNarrativo texto={t} rows={rows} onAbrir={onOpenContent}/>;
   // posse: só para objetos; o mestre a vê sempre, o jogador quando o servidor a entrega
   const comPosse = mostrarPosse && descoberta && (privado ? temPosse(entry) && !!objetoDe(entry) : entry.category === 'item' || entry.category === 'discovery');
-  const mapaSemImagem = tipo === 'Mapa' && !entry.imagePath;
+  // mapas antigos guardaram a figura só como capa: sem imagem própria, a capa é o próprio mapa
+  const arquivoDoMapa = tipo === 'Mapa' ? entry.imagePath || entry.coverPath : undefined;
+  const mapaSemImagem = tipo === 'Mapa' && !arquivoDoMapa;
   const mostrar = !!(items.some(e => (e.category === 'discovery' || e.category === 'item') && e.id !== entry.id && citaRegistro(e, entry.id)) || fatos.length || descricao || apresentacao || longos.length || textoHabitantes || secoes.length || definicao || links.length || (privado && entry.secret?.trim()) || comPosse || tipo === 'Mapa');
   const visto = entry.category === 'npc' ? apresentarNome(entry.title, apelido || alcunhaDoNpc(entry.fields), exibicaoDoNpc(entry.fields)) : { nome: entry.title, alcunha: apelido && apelido !== entry.title ? apelido : null };
   // só o mestre: registro não publicado esconde tudo; publicado, cada chave não liberada é marcada
@@ -240,9 +242,9 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
       <FatosCarta fatos={fatosMarcados}/>
       {comPosse && <Posse id={entry.id} versao={versaoPosse}>{nomes => <p>Em posse de {nomes}</p>}</Posse>}
       {tipo === 'Mapa' && (mapaSemImagem
-        ? privado && <p className="muted">O mapa desta campanha ainda não foi enviado. Use Editar para adicionar a imagem.</p>
-        : <section aria-label="Mapa" className="cd-mapa"><h2>Mapa</h2><ImagemConhecida path={entry.imagePath!} framing={entry.framing} tamanho={320} ampliar={entry.title}/>
-            <p className="muted">Selecione para abrir: é possível ampliar, arrastar, ajustar à tela e usar a tela cheia.</p></section>)}
+        ? privado && <p className="muted">Este mapa ainda não tem imagem. Use Editar para adicionar.</p>
+        : <section aria-label="Mapa" className="cd-mapa"><h2>Mapa</h2><MapaGrande path={arquivoDoMapa!} titulo={entry.title}/>
+            <p className="muted">Toque na imagem para ampliar, arrastar, ajustar à tela ou usar a tela cheia.</p></section>)}
       {apresentacao && <section aria-label="Descrição"><h2>Descrição {marca('context')}</h2>{texto(apresentacao)}</section>}
       {descricao && (entry.category === 'discovery' && ehDocumento(tipo) ? <TextoDoDocumento blocos={entry.description ?? []} onAbrir={onOpenContent}/> : (tipo === 'Mapa' || entry.category === 'npc') ? <section aria-label="Descrição"><h2>Descrição {marca('description')}</h2>{texto(descricao)}</section> : texto(descricao))}
       {longos.map(f => !privado && f.id === 'rumor' && entry.category !== 'npc' ? <div key={f.id}>{texto(valor(f.id))}</div> : <section key={f.id}><h2>{f.label} {marca(f.id)}</h2>{texto(valor(f.id))}</section>)}

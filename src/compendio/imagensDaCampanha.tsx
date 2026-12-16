@@ -22,7 +22,8 @@ export type Capa = { arquivo: string; framing?: Enquadramento } | { padrao: stri
 
 export function resolverCapa(d: FonteDaCapa, escolhidas: Record<string, string>): Capa {
   // num mapa, o arquivo principal é o mapa em si: a capa própria fica em separado
-  const propria = d.tipo === 'Mapa' ? d.coverPath : d.imagePath;
+  // (mapa sem imagem própria: a figura guardada como capa é o próprio mapa, não a capa do cartão)
+  const propria = d.tipo === 'Mapa' ? (d.imagePath ? d.coverPath : undefined) : d.imagePath;
   if (propria) return { arquivo: propria, framing: d.tipo === 'Mapa' ? undefined : d.framing };
   if (d.coverType === SEM_IMAGEM) return null;
   if (!d.coverType && d.coverItem) { const url = imagemDoItem(d.coverItem); if (url) return { item: url }; }

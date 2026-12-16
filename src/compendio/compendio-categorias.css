@@ -569,3 +569,9 @@
 .local-resumo dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
 .local-resumo dt { color: var(--text-2); } .local-resumo dd { margin: 0; text-align: right; }
 @container (min-width: 1500px) { .local-resumo { display: block; } }
+
+/* mapa inteiro na página do documento: sem corte nem texto por cima */
+.cd-mapa-imagem { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: none; overflow: hidden; line-height: 0; cursor: zoom-in; }
+.cd-mapa-imagem img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; background: #0d141c; }
+.cd-mapa-carregando { aspect-ratio: 4 / 3; cursor: default; background: var(--panel); }
+.cd-mapa-ampliar { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; }
