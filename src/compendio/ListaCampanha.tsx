@@ -20,6 +20,7 @@ import {useAcoesDoRegistro} from './acoesDoRegistro';
 import {CabecalhoCategoria,FerramentasCategoria,CartoesCategoria} from './ComponentesCategoria';
 import {pesquisarLinhas,useLinhasCampanha} from './consulta';
 import {useLocaisDoInicio} from './locaisInicio';
+import {useCompanheirosDoGrupo} from './companheirosDoGrupo';
 import {FILTROS_DESCOBERTA} from './tiposDescoberta';
 import {BarraDeSelecao,useSelecao} from '../ui/SelecaoMultipla';
 import {BotaoDeSelecao} from '../ui/BarraDeFiltros';
@@ -70,7 +71,8 @@ function Lista({categoria,category,onBack,onOpenContent,abrirLocal,abrirRegistro
  const [query,setQuery]=useState(pref?.query??''),[view,setView]=useState<'lista'|'grade'>(pref?.view??(category==='locais'?'lista':'grade')),[order,setOrder]=useState(pref?.order??'nome'),[filter,setFilter]=useState(pref?.filter??'Todos'),[create,setCreate]=useState(false),[aviso,setAviso]=useState(''),[imagens,setImagens]=useState(false);
  const {acoesDe,janelas,falha}=useAcoesDoRegistro(onOpenContent),ciclo=useCiclo();
  // ficha de personagem que virou NPC não tem página de NPC: o menu leva à gestão do personagem (ciclo de vida)
- const ehComp=(r:LinhaCompendio)=>ehCompanheiro(r)||(ehNpc(r)&&!r.entry&&ciclo.companheiroDe(r.id));
+ const companheirosDoServidor=useCompanheirosDoGrupo();
+ const ehComp=(r:LinhaCompendio)=>ehCompanheiro(r)||(ehNpc(r)&&!!companheirosDoServidor?.has(r.id))||(ehNpc(r)&&!r.entry&&ciclo.companheiroDe(r.id));
  const extrasDaLinha=(r:LinhaCompendio):AcaoDeMenu[]=>{if(r.entry)return acoesDe({titulo:r.title,entry:r.entry});if(!(ehNpc(r)&&ciclo.disponivel&&active?.role==='mestre'))return [];const comp=ciclo.companheiroDe(r.id);return [{rotulo:'Editar',icone:Pencil,acao:()=>onOpenContent({kind:'criador',ref:r.id,title:r.title})},{rotulo:'Gerenciar conhecimento',icone:Eye,acao:()=>ciclo.conhecimento(r.id)},{rotulo:'Gerenciar ficha',icone:FilePlus2,acao:()=>ciclo.gerenciar(r.id)},{rotulo:comp?'Remover de companheiros':'Marcar como companheiro',icone:Users,acao:()=>{void ciclo.marcarCompanheiro(r.id,!comp);}},{rotulo:'Excluir',icone:Trash2,perigo:true,acao:()=>ciclo.excluirVarios([r.id])}];};
  // grupos de NPCs: no celular não há lateral, então o grupo vira um filtro da página de Personagens
  const gp=useGruposDeNpcs(),[gerenciandoGrupos,setGerenciandoGrupos]=useState(false),[grupoId,setGrupoId]=useState(''),grupoSel=category==='personagens'?gp.grupos.find(g=>g.id===grupoId):undefined;

@@ -29,7 +29,7 @@ export function apiDePrevia(api: CodexApi): CodexApi {
    seen: negar, seenAll: negar,
    // fixados são do próprio usuário; os grupos aparecem como o jogador os veria: só os liberados e só os NPCs que ele conhece
    fixadosListar: api.fixadosListar, fixadosGravar: api.fixadosGravar,
-   locaisDoInicio: api.locaisDoInicio, locaisDoInicioGravar: negar,
+   locaisDoInicio: api.locaisDoInicio, locaisDoInicioGravar: negar, companheirosDoGrupo: api.companheirosDoGrupo,
    gruposDeNpcs: api.gruposDeNpcs && (async cid => {
      const grupos = await api.gruposDeNpcs!(cid); if (!grupos) return null;
      const conhecidos = new Set((await api.list(cid)).filter(e => e.visible && e.category === 'npc').map(e => e.id));

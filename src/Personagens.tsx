@@ -9,6 +9,7 @@ import { useVitais } from "./vitais/loja";
 import { useMaximos } from "./vitais/combate";
 import { avisarConhecimento } from "./compendio/conhecimento";
 import {useJogadoresCampanha} from "./jogadoresCampanha";
+import { useCompanheirosDoGrupo } from "./compendio/companheirosDoGrupo";
 import { useModoJogador } from "./modoJogador";
 import {identidadeSpec} from "./compendio/navegacao";
 import { RotuloVital } from "./npc/ControleVital";
@@ -141,7 +142,7 @@ function PersonagensConteudo({ onOpenContent, somenteMeus = false, emJanela = fa
   const api = useRegistros(), fichas = useFichas(), { active } = useCampaigns(), { user } = useAuth(), v = useVersaoRegistros(), codex = useCodexApi();
   const [dados, setDados] = useState<ListaPersonagens | null>(null), [erro, setErro] = useState<string | null>(null), [tentativa, setTentativa] = useState(0);
   const [aviso, setAviso] = useState<{ ok: boolean; t: string } | null>(null), [descartando, setDescartando] = useState<string | null>(null), [enviando, setEnviando] = useState<string | null>(null);
-  const consultar = onOpenContent, jogador = useJogadoresCampanha(), ciclo = useCiclo(), { ativa: previa } = useModoJogador();
+  const companheirosDoServidor = useCompanheirosDoGrupo(), consultar = onOpenContent, jogador = useJogadoresCampanha(), ciclo = useCiclo(), { ativa: previa } = useModoJogador();
   const [situacao, setSituacao] = useState<Situacao>("todos"), [criandoNpc, setCriandoNpc] = useState(false);
   const [categoriaNpc, setCategoriaNpc] = useState("todos"), [comFicha, setComFicha] = useState<"todos" | "com" | "sem">("todos"), [tipo] = useState<"todos" | "personagens" | "npcs">("todos");
   const cid = active?.campaign.id, userId = user?.id ?? null, mestre = active?.role === "mestre" && !previa;
@@ -239,7 +240,7 @@ function PersonagensConteudo({ onOpenContent, somenteMeus = false, emJanela = fa
   const idsDeNpc = new Set(npcsDoCompendio.map(l => l.id));
   const universo = [...doGrupo.filter(p => !idsDeNpc.has(p.id)).map(linhaDe), ...rascunhos, ...npcsDoCompendio];
   const termos = normalizar(pesquisa).split(/\s+/).filter(Boolean);
-  const ehCompanheiro = (l: LinhaDePersonagem) => l.npc && (l.entry?.fields?.companion === "sim" || (!l.entry && ciclo.companheiroDe(l.id)));
+  const ehCompanheiro = (l: LinhaDePersonagem) => l.npc && (l.entry?.fields?.companion === "sim" || companheirosDoServidor?.has(l.id) || (!l.entry && ciclo.companheiroDe(l.id)));
   const comEstado = (l: LinhaDePersonagem): LinhaDePersonagem => {
     const vital = vit.ver(l.id), vitalidade = vidas.estadoDe(l.id);
     if (l.npc) { const selos: ("comerciante" | "companheiro")[] = [...(comerciantes.has(l.id) ? ["comerciante" as const] : []), ...(ehCompanheiro(l) ? ["companheiro" as const] : [])]; if (selos.length) l = { ...l, selos }; }

@@ -14,6 +14,7 @@ import { CartoesCategoria } from "./compendio/ComponentesCategoria";
 import { useLinhasCampanha, type LinhaCompendio } from "./compendio/consulta";
 import { pedirAbaDasConfiguracoes } from "./ConfiguracoesCampanha";
 import { useFixados } from "./compendio/fixados";
+import { useCompanheirosDoGrupo } from "./compendio/companheirosDoGrupo";
 import { useJogadoresCampanha } from "./jogadoresCampanha";
 import { useLocaisDoInicio } from "./compendio/locaisInicio";
 import { ImagemRegistro } from "./compendio/VisaoRegistro";
@@ -85,10 +86,10 @@ export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false,
   const destino = (a: Aventureiro): TabSpec => (a.meu && !mestre ? { kind: "ficha", ref: a.id, title: `Ficha: ${a.nome}` } : identidadeSpec(a.id, a.nome));
   const st = useFonte(`${campaignId}|${useVersaoRegistros()}|${useModoJogador().ativa}`, fonte ? () => fonte.listar(campaignId) : null, memoria);
   // companheiros: personagens que viraram NPC e NPCs marcados, como em Personagens; PV só de quem a pessoa pode ver (mestre e o próprio)
-  const jogador = useJogadoresCampanha(), ciclo = useCiclo(), fichas = useFichas(), linhasDaCampanha = useLinhasCampanha().rows;
+  const deServidor = useCompanheirosDoGrupo(), jogador = useJogadoresCampanha(), ciclo = useCiclo(), fichas = useFichas(), linhasDaCampanha = useLinhasCampanha().rows;
   const comNpcs = useFichasComNpcs(fichas, mestre), vidas = useVidas();
   const ativos = st && st.s === "ok" ? st.data : [];
-  const companheiros = useMemo(() => linhasDaCampanha.filter(r => (r.category === "npc" && r.entry?.fields?.companion === "sim") || (r.category === "character" && r.pc?.situacao === "npc" && ciclo.companheiroDe(r.id) && (mestre || ciclo.visivelDe(r.id)))), [linhasDaCampanha, ciclo, mestre]);
+  const companheiros = useMemo(() => linhasDaCampanha.filter(r => (r.category === "npc" && (r.entry?.fields?.companion === "sim" || deServidor?.has(r.id))) || (r.category === "character" && r.pc?.situacao === "npc" && ciclo.companheiroDe(r.id) && (mestre || ciclo.visivelDe(r.id)))), [linhasDaCampanha, ciclo, mestre, deServidor]);
   const ids = [...ativos.filter(a => mestre || a.meu).map(a => a.id), ...(mestre ? companheiros.map(c => c.id) : [])];
   const vit = useVitais(comNpcs.api, ids, campaignId), maximos = useMaximos(ids.flatMap(i => { const l = vit.ver(i); return l ? [l] : []; }));
   const estado = (id: string) => { const vital = vit.ver(id), vitalidade = vidas.estadoDe(id); return vital || vitalidade === "desconhecido" ? <EstadoNoCartao vital={vital} maximo={maximos.get(id)} vitalidade={vitalidade ?? "vivo"}/> : undefined; };
