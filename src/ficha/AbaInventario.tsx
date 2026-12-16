@@ -6,6 +6,9 @@ import { EVENTO_ABA_DA_FICHA, exemplaresNovos, marcarAdquiridos, marcarVistos, r
 import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
+import { chaveDoExemplar, useAnfitriaoDoExemplar } from "../itens/PainelDoExemplar";
+import { useAbrirEmAba } from "../abrirEmAba";
+import { ehCelular } from "../ui/celular";
 import { ItemPessoal, VincularAoCatalogo, type ItemPessoalPronto } from "../itens/ItemPessoal";
 import { ITEM_PROPRIO, ehProprio, proprioConsumivel } from "../itens/proprio";
 import { ehDoCompendio } from "../catalogue/itensDoCompendio";
@@ -169,7 +172,13 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     { rotulo: "Descartar", icone: Trash2, perigo: true, acao: () => setJanela({ tipo: "excluir", item: i }) },
   ];
   // consultar o item tira o selo "Novo" (do jogador ou do mestre: o estado é o mesmo na ficha)
-  const consultado = janela?.tipo === "detalhes" && novos.has(janela.item.id) ? janela.item.id : null;
+  // no computador, "detalhes" abre o item no painel lateral (a janela fica só no celular)
+  const nav = useAbrirEmAba(), [noPainel, setNoPainel] = useState<string | null>(null), anfitriao = useAnfitriaoDoExemplar(noPainel && personagemId ? chaveDoExemplar(personagemId, noPainel) : "");
+  useEffect(() => {
+    if (janela?.tipo !== "detalhes" || !nav.disponivel || ehCelular() || !personagemId) return;
+    setNoPainel(janela.item.id); nav.aoLado({ kind: "exemplar", ref: chaveDoExemplar(personagemId, janela.item.id), title: nome(janela.item) }); setJanela(null);
+  }, [janela]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const idConsultado = janela?.tipo === "detalhes" ? janela.item.id : noPainel, consultado = idConsultado && novos.has(idConsultado) ? idConsultado : null;
   useEffect(() => { if (consultado) onChange(marcarVistos(draft, sheet.inventory, [consultado])); }, [consultado]);   // eslint-disable-line react-hooks/exhaustive-deps
   const visto = (i: InventoryEntry): AcaoDeMenu[] => novos.has(i.id) ? [{ rotulo: "Marcar como visto", icone: Eye, acao: () => onChange(marcarVistos(draft, sheet.inventory, [i.id])) }] : [];
   const acoes = (i: InventoryEntry): AcaoDeMenu[] => docDe(i) ? [...visto(i), { rotulo: "Ler", icone: BookOpenText, acao: () => setJanela({ tipo: "detalhes", item: i }) }, ...permanentes(i)] : [
@@ -200,6 +209,9 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
   const maisUm = (i: InventoryEntry) => empilha(i) ? definirQuantidade(i, i.quantity + 1)
     : onChange(marcarAdquiridos(draft, registrarMovimento(addInventoryInstance(draft, { id: novoId(), itemId: i.itemId, quantity: 1, equipped: false, origin: "acquired", ...(i.baseItemId ? { baseItemId: i.baseItemId } : {}), ...(i.imageId ? { imageId: i.imageId } : {}), ...(i.proprio ? { proprio: i.proprio, customName: i.customName, description: i.description } : {}) }), `Adicionado: ${nome(i)}`)));
   const quantidadeDe = (i: InventoryEntry) => i.objectId ? undefined : { menos: i.quantity > 1 ? () => definirQuantidade(i, i.quantity - 1) : undefined, mais: podeAumentar(i.itemId) ? () => maisUm(i) : undefined };
+  const janelaDoItem = (it: InventoryEntry, onde: HTMLElement | undefined, fechar: () => void) => <JanelaDoExemplar anfitriao={onde} item={it} nome={nomeNaFicha(it)} acoes={acoesDaJanela(it).map(a => (a.rotulo === "Identificar" || a.rotulo === "Sintonizar" ? { ...a, acao: () => setJanela({ tipo: a.rotulo === "Identificar" ? "identificar" : "sintonizar", item: it, daJanela: true }) } : a))} onFechar={fechar}
+        quantidade={quantidadeDe(it)} documento={docDe(it) && <LeitorDocumento doc={docDe(it)!}/>}
+        notas={(() => { const c = lerEstadoJogo(draft).concedidos.filter(x => x.itemInstancia === it.id); return c.length ? <p>Concede enquanto estiver no inventário: {c.map(x => x.nome).join(", ")}.</p> : null; })()}/>;
   // o item da janela é sempre o atual (a quantidade pode ter mudado enquanto ela estava aberta)
   const doDialogo = janela ? sheet.inventory.find(i => i.id === janela.item.id) ?? janela.item : null;
 
@@ -273,6 +285,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     {documentoAberto && personagemId && <AquisicaoDeDocumento doc={documentoAberto} destino={{ id: personagemId, nome: draft.name.trim() || "este personagem" }} mestre={mestre} onFechar={() => setDocumentoAberto(undefined)}/>}
     {entregando.length > 0 && !adicionando && personagemId && <JanelaEntrega key={entregando[0]} definitionId={entregando[0]} nome={srdItem(entregando[0])?.nome ?? entregando[0]} destinoInicial={{ id: personagemId, nome: draft.name.trim() || "este personagem" }} onFechar={() => setEntregando(l => l.slice(1))}/>}
     {moedasAbertas && moedas && <TransferirMoedas onTransferir={transferirMoedas} carteira={draft.currency} ativas={moedas} campaignId={campaignId} personagemId={personagemId} onFechar={() => setMoedasAbertas(false)}/>}
+    {noPainel && anfitriao && sheet.inventory.some(i => i.id === noPainel) && janelaDoItem(sheet.inventory.find(i => i.id === noPainel)!, anfitriao, () => setNoPainel(null))}
     {janela && doDialogo && <>
       {janela.tipo === "identificar" && identificarExemplar && <IdentificarItem nome={nome(doDialogo)} onIdentificar={() => identificarExemplar(doDialogo.id)} onFechar={voltarAosDetalhes}/>}
       {janela.tipo === "sintonizar" && sintonizar && <SintonizarItem nome={nome(doDialogo)} ativos={sintonizados.length} onSintonizar={() => sintonizar(doDialogo.id, true)} onFechar={voltarAosDetalhes}/>}
@@ -280,9 +293,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       {janela.tipo === "vincular" && <VincularAoCatalogo item={doDialogo} campaignId={campaignId} onFechar={() => setJanela(null)} onVincular={v => { onChange(registrarMovimento({ ...draft, inventory: draft.inventory.map(x => x.id === v.id ? v : x) }, `Vinculado ao catálogo: ${nome(doDialogo)}`)); setJanela(null); avisarSucesso("Item vinculado ao catálogo."); }}/>}
       {janela.tipo === "aparencia" && <EditarAparencia item={doDialogo} onFechar={() => setJanela(null)}/>}
       {janela.tipo === "cargas" && <RecuperarCargas item={doDialogo} gasto={draft.spentResources[chaveDeCargas(doDialogo.id)] ?? 0} onGasto={n => onChange(definirCargasGastas(draft, doDialogo.id, n))} onFechar={() => setJanela(null)}/>}
-      {janela.tipo === "detalhes" && sheet.inventory.some(i => i.id === doDialogo.id) && <JanelaDoExemplar item={doDialogo} nome={nomeNaFicha(doDialogo)} acoes={acoesDaJanela(doDialogo).map(a => (a.rotulo === "Identificar" || a.rotulo === "Sintonizar" ? { ...a, acao: () => setJanela({ tipo: a.rotulo === "Identificar" ? "identificar" : "sintonizar", item: doDialogo, daJanela: true }) } : a))} onFechar={() => setJanela(null)}
-        quantidade={quantidadeDe(doDialogo)} documento={docDe(doDialogo) && <LeitorDocumento doc={docDe(doDialogo)!}/>}
-        notas={(() => { const c = lerEstadoJogo(draft).concedidos.filter(x => x.itemInstancia === doDialogo.id); return c.length ? <p>Concede enquanto estiver no inventário: {c.map(x => x.nome).join(", ")}.</p> : null; })()}/>}
+      {janela.tipo === "detalhes" && sheet.inventory.some(i => i.id === doDialogo.id) && janelaDoItem(doDialogo, undefined, () => setJanela(null))}
       {janela.tipo === "usar" && <UsarItem item={doDialogo} nomeProprio={draft.name.trim() || "este personagem"} campaignId={campaignId} personagemId={personagemId} vida={draft.currentHp} maximo={sheet.maxHp} onUsar={cura => usarItem(doDialogo.id, cura)} onUsarEm={usarEmOutro && ((cura, alvo) => usarEmOutro(doDialogo.id, cura, alvo))} onFechar={() => setJanela(null)}/>}
       {janela.tipo === "transferir" && transferir && <TransferirItem item={doDialogo} campaignId={campaignId} personagemId={personagemId} onTransferir={(destino, q) => transferir(destino, doDialogo.id, q)} onFechar={() => setJanela(null)}/>}
       {janela.tipo === "quantidade" && <QuantidadeItem item={doDialogo} podeAumentar={podeAumentar(doDialogo.itemId)} onDefinir={n => definirQuantidade(doDialogo, n)} onFechar={() => setJanela(null)}/>}

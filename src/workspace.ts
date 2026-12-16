@@ -8,7 +8,7 @@ export const MAX_GROUPS = 2;
 export const MIN_GROUP_WIDTH = 220;
 
 // Um único lugar define os tipos de aba: para criar um novo (ex.: cena, encontro) basta acrescentar uma linha aqui e o painel correspondente.
-const kindLabel = { recipiente:"Recipiente", comercio:"Comércio", categoria: "Categoria", nova: "Nova aba", registro:"Registro", identidade:"Personagem", monstro:"Criatura", criatura:"Criatura", regra:"Regra", secao: "", conta: "Perfil", campanha: "Campanha", ficha: "Ficha", npc: "NPC", documento: "Documento", item: "Item", magia: "Magia", criador: "Personagem" } as const;
+const kindLabel = { recipiente:"Recipiente", comercio:"Comércio", categoria: "Categoria", nova: "Nova aba", registro:"Registro", identidade:"Personagem", monstro:"Criatura", criatura:"Criatura", regra:"Regra", secao: "", conta: "Perfil", campanha: "Campanha", ficha: "Ficha", npc: "NPC", documento: "Documento", item: "Item", exemplar: "Item", magia: "Magia", criador: "Personagem" } as const;
 export type Kind = keyof typeof kindLabel;
 export type TabSpec = { kind: Kind; ref: string; title?: string; pinned?: boolean; instance?: number };
 export type Page = "meus-personagens" | "campanhas" | "configuracoes" | "planejamento" | "diario" | "personagens" | "iniciativa" | "encontros" | "enciclopedia" | "compendio" | "documentos" | "regras" | "pesquisa";
