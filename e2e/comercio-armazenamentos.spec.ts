@@ -71,8 +71,12 @@ test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo 
  const busca=page.getByRole('dialog',{name:'Adicionar item a Ferraria',exact:true});
  await busca.getByLabel('Adicionar item a Ferraria').fill('espada longa');
  await busca.getByRole('button',{name:/^Adicionar Espada longa$/i}).click();
+ await busca.getByRole('button',{name:'Revisar',exact:true}).click();
+ const preco=busca.getByRole('spinbutton',{name:'Preço de Espada longa'});
+ await expect(preco).toHaveValue('15');   // vem do catálogo, editável antes de adicionar
+ await preco.fill('18');
  await busca.getByRole('button',{name:'Adicionar (1)',exact:true}).click();
- await expect(loja.getByText('15 PO', { exact: true })).toBeVisible();
+ await expect(loja.getByText('18 PO', { exact: true })).toBeVisible();
  await expectNoHorizontalOverflow(page);
  // recipiente direto no local, sem NPC
  await estoques.getByRole('button',{name:'Criar recipiente',exact:true}).click();

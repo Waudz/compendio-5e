@@ -32,6 +32,7 @@ import { registroSpec } from "../compendio/navegacao";
 import type { TabSpec } from "../workspace";
 import { useIdentidades } from "../compendio/consulta";
 import { srdItem } from "../catalogue/srd-2014-items";
+import { createPortal } from "react-dom";
 import { CartaoMoedas } from "../moedas/CartaoMoedas";
 import { MOEDAS, type ChaveMoeda } from "../moedas/moedas";
 import { useMoedasDaCampanha } from "../RegistrosContext";
@@ -58,7 +59,7 @@ export function useBancoDeInventarioNpc(): boolean | null {
   return estado && estado.api === api ? estado.ok : null;
 }
 
-export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId: string; nome: string; /** No encontro: cada linha ganha "Coletar". */ coleta?: ColetaNoEncontro; onOpenContent?: (s: TabSpec) => void }) {
+export function InventarioNpc({ noteId, nome, coleta, onOpenContent, moedasEm }: { noteId: string; nome: string; /** Onde mostrar o bloco de moedas (fora de seções recolhíveis). Sem alvo, fica junto dos itens. */ moedasEm?: HTMLElement | null; /** No encontro: cada linha ganha "Coletar". */ coleta?: ColetaNoEncontro; onOpenContent?: (s: TabSpec) => void }) {
   const exemplares = useExemplares();
   const [documentoAberto, setDocumentoAberto] = useState<Documento>();
   const [adicionando, setAdicionando] = useState(false), [imagens, setImagens] = useState<string>(), comGaleria = useGaleriaDeItens();
@@ -136,14 +137,15 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent }: { noteId:
     avisarSucesso("Itens transferidos."); avisarConhecimento(); setTransferindo(undefined); sel.limpar(); ler();
   };
   const moedasComSaldo = MOEDAS.map(m => m.chave).filter(k => ativas.includes(k)&&(inv.coins[k] ?? 0) > 0);
+  const blocoDeMoedas = <section className="ficha-bloco ficha-moedas-area" aria-label="Moedas"><div className="ficha-titulo"><h2>Moedas</h2></div>
+    <CartaoMoedas carteira={inv.coins} ativas={ativas} onDefinir={(k, n) => void gravar(inv.items, { ...inv.coins, [k]: n })}/></section>;
   return <section className="ficha-pilha inventario-npc ficha ficha-jogo" aria-label={`Inventário de ${nome}`}>
     {erro && <Aviso erro t={erro}/>}
     {coleta && !coleta.pronto && <p className="muted" role="status">Aguardando os encontros serem salvos antes de coletar.</p>}
     {coleta
       ? moedasComSaldo.length > 0 && <ul className="npc-itens">{moedasComSaldo.map(k => { const rotulo = MOEDAS.find(m => m.chave === k)!.nome; return <li key={k}><span><strong>{inv.coins[k]}</strong> {rotulo}</span>
         <button type="button" className="btn-secondary" disabled={ocupado || !coleta.pronto} onClick={() => void coletar(`moeda:${k}`, { moeda: k }, inv.coins[k]!, rotulo)}><PackageMinus size={14} aria-hidden="true"/> Coletar</button></li>; })}</ul>
-      : <section className="ficha-bloco ficha-moedas-area" aria-label="Moedas"><div className="ficha-titulo"><h2>Moedas</h2></div>
-        <CartaoMoedas carteira={inv.coins} ativas={ativas} onDefinir={(k, n) => void gravar(inv.items, { ...inv.coins, [k]: n })}/></section>}
+      : moedasEm !== undefined && !moedasEm ? null : moedasEm ? createPortal(blocoDeMoedas, moedasEm) : blocoDeMoedas}
     <section className={coleta ? "ficha-pilha" : "ficha-bloco"} aria-label="Itens">
     {!coleta && <CabecalhoDoInventario titulo="Itens" adicionando={false} onAdicionar={() => setAdicionando(true)} vista={vista} onVista={setVista} ordem={ordem} onOrdem={setOrdem} semOrdens={["novos"]}/>}
     {!coleta && inv.items.length > 0 && <FiltrosDoInventario documento={i => documentos.de(i)} itens={inv.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}

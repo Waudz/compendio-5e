@@ -23,7 +23,7 @@ export function PaginaNpc({ entry, cabecalho, identidade, ficha, onOpenContent, 
   entry: Conhecimento; /** Nome, retrato e ações: visíveis nas quatro abas; na ficha, o retrato e o nome do cabeçalho dela são ocultados para não repetir. */ cabecalho: ReactNode; identidade: ReactNode; /** Ficha já renderizada; nulo = NPC sem ficha. */ ficha: ReactNode | null;
   onOpenContent: (s: TabSpec) => void;
 }) {
-  const [escolhida, setAba] = useState<Aba | null>(null), nome = nomeDoRegistro(entry), armz = useArmazenamentos({ noteId: entry.id });
+  const [escolhida, setAba] = useState<Aba | null>(null), [alvoMoedas, setAlvoMoedas] = useState<HTMLElement | null>(null), nome = nomeDoRegistro(entry), armz = useArmazenamentos({ noteId: entry.id });
   const aba = escolhida ?? "identidade";
   const armazenamentos = armz.suportado === true ? <>
     <ComercioUnificado registro={entry.id} nome={nome}/>
@@ -39,10 +39,10 @@ export function PaginaNpc({ entry, cabecalho, identidade, ficha, onOpenContent, 
     </nav>
     <div className="ficha-conteudo" data-aba={aba} role="region" aria-label={`Detalhes de ${nome}`}>
       {aba === "identidade" && <div className="ficha-embutida">{identidade}</div>}
-      {aba === "inventario" && <div className="ficha-pilha">
+      {aba === "inventario" && <div className="ficha-pilha"><div ref={setAlvoMoedas}/>
         {tipoDeFicha(entry) === "personagem"
           ? <p className="muted">O inventário pessoal deste NPC está na sua ficha de personagem. <button type="button" className="btn-link" onClick={() => setAba("identidade")}>Abrir a identidade</button></p>
-          : <details className="arm-sec" open={!armz.lista.length}><summary>Pertences pessoais</summary><InventarioNpc noteId={entry.id} nome={nome} onOpenContent={onOpenContent}/></details>}
+          : <details className="arm-sec" open={!armz.lista.length}><summary>Pertences pessoais</summary><InventarioNpc noteId={entry.id} nome={nome} onOpenContent={onOpenContent} moedasEm={alvoMoedas}/></details>}
         {armazenamentos}</div>}
     </div>
   </div></div>;

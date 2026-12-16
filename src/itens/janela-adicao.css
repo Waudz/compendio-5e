@@ -37,3 +37,4 @@
   .adicao-busca > select:first-of-type { grid-column: 1 / -1; grid-row: 2; }
   .adicao-mais { font-size: 0; gap: 0; padding: 8px; }
 }
+.adicao-revisao .adicao-preco { flex: 1 0 100%; align-items: end; }
