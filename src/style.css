@@ -1862,3 +1862,12 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
   .home-local-foto{aspect-ratio:auto;height:140px}
   .home-gerenciar-rodape{margin:8px 0 0}
 }
+/* computador: o cartão do Diário vai até o fim da coluna dos Locais (as duas terminam no mesmo nível) */
+@container (min-width:900px){
+  .home-topo{align-items:stretch}
+  .home-diario{display:flex}
+  .home-diario>.home-diario-card{flex:1;height:auto}
+  .home-diario-abrir{margin-top:auto;padding-top:8px}
+}
+/* um só local em destaque: o cartão ocupa a coluna inteira */
+.home-locais-lista[data-n="1"]{grid-template-columns:minmax(0,1fr)}
