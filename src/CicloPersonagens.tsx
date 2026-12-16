@@ -9,7 +9,8 @@ import { avisarRegistros, useVersaoRegistros } from "./registrosStore";
 import { avisarConhecimento, type Conhecimento } from "./compendio/conhecimento";
 import { GerenciarConhecimento } from "./compendio/GerenciarConhecimento";
 import { limparRecuperacao } from "./criador/recuperacao";
-import { listarPersonagens, type PersonagemCampanha } from "./personagensCampanha";
+import { fichasDaPrevia, listarPersonagens, type PersonagemCampanha } from "./personagensCampanha";
+import { useModoJogador } from "./modoJogador";
 import { useJogadoresCampanha } from "./jogadoresCampanha";
 import { CONFIRMACAO_DE_EXCLUSAO, type ConhecimentoDoCiclo, type AcaoCiclo, type AvisoPersonagem, type OfertaPersonagem, type Situacao } from "./cicloPersonagem";
 import type { Member } from "./campaigns";
@@ -161,15 +162,15 @@ export function CicloProvider({ children }: { children: ReactNode }) {
 
 /** Lê de novo os personagens ao abrir a janela: a revisão conferida pelo banco é a que a pessoa está vendo. */
 function usePersonagensAtuais() {
-  const registros = useRegistros(), fichas = useFichas(), { active } = useCampaigns(), { user } = useAuth();
+  const registros = useRegistros(), fichas = useFichas(), { active } = useCampaigns(), { user } = useAuth(), previa = useModoJogador().ativa;
   const [r, setR] = useState<{ lista?: PersonagemCampanha[]; erro?: string }>({});
   const cid = active?.campaign.id, uid = user?.id ?? null;
   useEffect(() => {
     if (!registros || !cid) return;
     let vivo = true;
-    listarPersonagens(cid, { registros, fichas, userId: uid }).then(x => { if (vivo) setR(x.ok ? { lista: x.data.personagens } : { erro: x.error }); }, () => { if (vivo) setR({ erro: "Não foi possível carregar o personagem." }); });
+    listarPersonagens(cid, { registros, fichas: fichasDaPrevia(fichas, previa), userId: uid }).then(x => { if (vivo) setR(x.ok ? { lista: x.data.personagens } : { erro: x.error }); }, () => { if (vivo) setR({ erro: "Não foi possível carregar o personagem." }); });
     return () => { vivo = false; };
-  }, [registros, fichas, cid, uid]);
+  }, [registros, fichas, cid, uid, previa]);
   return r;
 }
 

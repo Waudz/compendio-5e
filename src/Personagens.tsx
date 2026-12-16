@@ -50,7 +50,7 @@ import { armazenamentoLocalExperimental, type ResumoPersonagemGuiado } from "./c
 import { CriadorGuiado } from "./criador/CriadorGuiado";
 import { cartaoPublico, ehGuiado, type ResumoFicha } from "./fichas";
 import { presentation } from "./rules/public-identity";
-import { listarPersonagens, rotuloPrivacidade, type ListaPersonagens, type PersonagemCampanha } from "./personagensCampanha";
+import { fichasDaPrevia, listarPersonagens, rotuloPrivacidade, type ListaPersonagens, type PersonagemCampanha } from "./personagensCampanha";
 import { RetratoQuadrado } from "./RetratoCombate";
 import { ExploradorDeRegistros, useRegistroAberto, type PastaLateral } from "./ui/ExploradorDeRegistros";
 import { useAcoesDeFixar, useFixados } from "./compendio/fixados";
@@ -161,9 +161,9 @@ function PersonagensConteudo({ onOpenContent, somenteMeus = false, emJanela = fa
   useEffect(() => { setDados(null); setErro(null); setAviso(null); setSituacao("todos"); setPesquisa(""); setCriandoNpc(false); setLocal(null); }, [cid]);   // nada de uma campanha aparece em outra
   useEffect(() => {
     if (!api || !cid) return; let vivo = true;
-    listarPersonagens(cid, { registros: api, fichas, userId }).then(r => { if (!vivo) return; if (r.ok) { setDados(r.data); setErro(null); } else setErro(r.error); }, () => { if (vivo) setErro("Não foi possível carregar os personagens."); });
+    listarPersonagens(cid, { registros: api, fichas: fichasDaPrevia(fichas, previa), userId }).then(r => { if (!vivo) return; if (r.ok) { setDados(r.data); setErro(null); } else setErro(r.error); }, () => { if (vivo) setErro("Não foi possível carregar os personagens."); });
     return () => { vivo = false; };
-  }, [api, fichas, cid, userId, v, tentativa]);
+  }, [api, fichas, cid, userId, v, tentativa, previa]);
   const locais = useMemo<ResumoPersonagemGuiado[]>(() => { try { return userId && cid ? armazenamentoLocalExperimental(userId, cid).listar() : []; } catch { return []; } }, [userId, cid, v, tentativa]);
   useEffect(() => { locais.forEach(g => registrarTitulo(g.id, g.nome)); dados?.personagens.forEach(p => registrarTitulo(p.id, p.nome)); }, [locais, dados]);   // abas restauradas mostram o nome
   const { linhas: npcsDoCompendio, carregando: carregandoNpcs } = useNpcsComFicha(!somenteMeus, dados?.fichasDeNpc, !mestre);

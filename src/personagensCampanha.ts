@@ -61,6 +61,11 @@ export async function listarPersonagens(campaignId: string, de: { registros: Reg
   return { ok: true, data: { fichasDeNpc: f?.ok ? f.data.filter(x => x.npc) : [], personagens: saida, avisoFichas: f && !f.ok ? f.error : null, ciclo: !!c?.data } };
 }
 
+/** "Ver como jogador": a sessão é a do mestre e lê todas as fichas; os personagens aparecem pela identidade pública
+ *  (nome, alcunha e raça que o jogador vê). Só as fichas de NPC seguem, pois as listas de NPC precisam delas. */
+export const fichasDaPrevia = (fichas: FichasApi | null, previa: boolean): FichasApi | null =>
+  fichas && previa ? { ...fichas, listar: async c => { const r = await fichas.listar(c); return r.ok ? { ok: true as const, data: r.data.filter(x => x.npc) } : r; } } : fichas;
+
 /** Aviso para quem enxerga algo que os outros jogadores não veem, na perspectiva de quem está olhando. */
 /** Ninguém ocultou quem ficou sem jogador: o motivo é dito como ele é. */
 export const rotuloPrivacidade = (p: PersonagemCampanha, souMestre: boolean) => (p.semJogador ? "jogador saiu da campanha" : p.publicado ? null : souMestre ? "oculto dos jogadores" : p.meu ? "só você e o mestre veem" : "oculto dos jogadores");
@@ -77,7 +82,7 @@ export function fonteAventureirosDoInicio(registros: RegistrosApi, capa: CapaApi
         let retratoUrl = p.retratoUrl;
         if (!retratoUrl && p.retratoCaminho && capa) { const { base, enquadramento } = separar(p.retratoCaminho), u = await capa.urlDe(base); if (u.ok) retratoUrl = juntar(u.data, enquadramento); }
         const nota = rotuloPrivacidade(p, souMestre);
-        return { id: p.id, nome: p.nome, ...(p.situacao !== "ativo" ? { situacao: p.situacao } : {}), ...(p.meu ? { meu: true } : {}), ...(p.alcunha ? { alcunha: p.alcunha } : {}), ...(p.busca ? { busca: p.busca } : {}), classe: p.classe, ...(p.raca ? { raca: p.raca } : {}), nivel: p.nivel, retratoUrl, ...(nota ? { nota } : {}) };
+        return { id: p.id, nome: p.nome, ...(p.situacao !== "ativo" ? { situacao: p.situacao } : {}), ...(p.meu ? { meu: true } : {}), ...(p.alcunha ? { alcunha: p.alcunha } : {}), ...(p.busca ? { busca: p.busca } : {}), classe: p.classeNaLista ?? p.classe, ...(p.raca ? { raca: p.raca } : {}), nivel: p.nivel, retratoUrl, ...(nota ? { nota } : {}) };
       }));
       return { ok: true as const, data: lista.sort(compararPersonagens) };
   };

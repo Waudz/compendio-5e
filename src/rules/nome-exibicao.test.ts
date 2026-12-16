@@ -27,3 +27,13 @@ describe("nome na ficha (dono e mestre)", () => {
     expect(apresentarNomeDaFicha("Aelarion Silvaris", undefined, "alias")).toEqual({ nome: "Aelarion Silvaris", alcunha: null });
   });
 });
+
+import { fichasDaPrevia } from "../personagensCampanha";
+describe("fichasDaPrevia", () => {
+  it("na visão de jogador deixa só as fichas de NPC", async () => {
+    const api = { listar: async () => ({ ok: true as const, data: [{ id: "a", npc: false }, { id: "b", npc: true }] }) } as never;
+    const r = await (fichasDaPrevia(api, true) as { listar: (c: string) => Promise<{ ok: boolean; data: { id: string }[] }> }).listar("c");
+    expect(r.data.map(x => x.id)).toEqual(["b"]);
+    expect(fichasDaPrevia(api, false)).toBe(api);
+  });
+});
