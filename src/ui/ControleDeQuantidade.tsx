@@ -1,5 +1,5 @@
 /** Quantidade de um item direto no cartão: − valor +. Cliques seguidos viram uma gravação só (uma linha no histórico) e o ajuste
- *  é enviado como diferença, para não desfazer um uso feito no intervalo. Reduzir a zero só digitando 0, e com confirmação. */
+ *  é enviado como diferença, para não desfazer um uso feito no intervalo. Reduzir a zero só digitando 0, e com confirmação (com `min` 0, o zero é só uma quantidade). */
 import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import './controle-quantidade.css';
@@ -35,7 +35,7 @@ export function ControleDeQuantidade({ valor, min = 1, max, rotulo, onAjustar, o
     if (texto === null) return;
     const n = Number(texto.trim()); setTexto(null);
     if (!texto.trim() || !Number.isInteger(n) || n < 0) return;
-    if (n === 0) { if (onZerar) { enviar(); onZerar(); } return; }
+    if (n === 0 && min > 0) { if (onZerar) { enviar(); onZerar(); } return; }
     const alvo = Math.min(max, Math.max(min, n));
     if (alvo !== atual) somar(alvo - atual, true);
   };

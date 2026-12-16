@@ -65,3 +65,8 @@
   .local-conteudo:has(.arm-compacto) > .ficha-subnav { position: static; }
 }
 .comercio-saldo-npc { margin: 0; font-size: 13px; }
+.comercio-preco-botao { background: none; border: 0; padding: 2px 4px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 13px; }
+.comercio-preco-botao:hover, .comercio-preco-botao:focus-visible { background: var(--surface-2, rgba(255,255,255,.08)); }
+.comercio-preco-edicao { display: inline-flex; gap: 4px; align-items: center; }
+.comercio-preco-edicao input { width: 5.5em; min-height: 32px; }
+.comercio-preco-edicao .mov-moeda { min-height: 32px; width: auto; }

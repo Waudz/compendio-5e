@@ -39,3 +39,14 @@ it('não passa do mínimo nem do máximo, e o ajuste em espera é gravado ao sai
   fireEvent.click(screen.getByLabelText('Diminuir Tocha')); outro.unmount();
   expect(outro.onAjustar).toHaveBeenCalledWith(-1);
 });
+
+it('com mínimo 0 (comércio): o − chega a 0 sem descartar e o + volta', () => {
+  const { onAjustar, onZerar, campo } = montar({ valor: 1, min: 0 });
+  fireEvent.click(screen.getByLabelText('Diminuir Tocha'));
+  expect(campo.value).toBe('0');
+  expect((screen.getByLabelText('Diminuir Tocha') as HTMLButtonElement).disabled).toBe(true);
+  act(() => { vi.advanceTimersByTime(700); });
+  expect(onAjustar.mock.calls).toEqual([[-1]]);
+  fireEvent.change(campo, { target: { value: '0' } }); fireEvent.blur(campo);
+  expect(onZerar).not.toHaveBeenCalled();
+});

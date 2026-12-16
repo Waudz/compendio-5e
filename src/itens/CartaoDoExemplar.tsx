@@ -20,7 +20,7 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   ilimitado?: boolean; comercial?: boolean;
   item: ItemDoInventario; nome: string; imagem: ReactNode; /** Tipo, quando o exemplar é um documento. */ documento?: string;
   acaoRapida?: ReactNode; acoes: AcaoDeMenu[]; onAbrir: () => void; extra?: ReactNode;
-  /** Quem pode mudar a quantidade; só vale para item que empilha. */ quantidade?: { max: number; onAjustar: (diferenca: number) => void; onZerar: () => void };
+  /** Quem pode mudar a quantidade; só vale para item que empilha. */ quantidade?: { max: number; /** Comércio: 0 deixa o item na lista como "Sem estoque" (padrão 1: zerar descarta). */ min?: number; onAjustar: (diferenca: number) => void; onZerar: () => void };
   /** Recebido há pouco; "recente" é o último, para onde o aviso rola. */ novo?: "recente" | "sim";
   /** Seleção múltipla (movimentações): a caixa fica no canto e não interfere no clique que abre os detalhes. */ selecao?: { marcado: boolean; onAlternar: () => void };
 }) {
@@ -32,7 +32,7 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   // quantidade à direita, antes das reticências: alinhada em todos os cartões, com a ação (Usar, Equipar) à esquerda dela
   const comControle = !ilimitado && !!quantidade && !selecao && empilha(item);
   return <LinhaDeInventario nome={nomeOriginal && nomeOriginal !== nome ? nomeOriginal : nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item)} contagem={ilimitado?undefined:item.quantity}
-    selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}{comControle && <ControleDeQuantidade valor={item.quantity} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/>}</>}>
+    selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}{comControle && <ControleDeQuantidade valor={item.quantity} min={quantidade.min} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/>}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
         {nomeOriginal && nomeOriginal !== nome && <p>{nome}</p>}
         {efeito && <p className="item-efeito" title={duasMaos ? `${duasMaos} com duas mãos` : undefined}>{duasMaos ? comDuasMaos(efeito, duasMaos) : efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}</p>}

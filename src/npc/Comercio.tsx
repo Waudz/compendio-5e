@@ -7,7 +7,7 @@ import { nomeDeExibicao } from "../rules/nome-exibicao";
 // Armazenamentos do mestre (0033/0040): comércios (estoque à venda) e recipientes (baú, cofre, barril…).
 // Um armazenamento é um registro independente, com NPC e local opcionais; o NPC e o local leem as MESMAS linhas, então o estoque é um só.
 // Só o mestre. Item e dinheiro mudam juntos no servidor.
-import { ordenarItens, useOrdemDoInventario } from "../itens/ordenacao";
+import { ordenarItens, precoEmCobre, useOrdemDoInventario } from "../itens/ordenacao";
 import { CabecalhoDoInventario, filtrarItens, FiltrosDoInventario, type FiltroInv, type VistaInv } from "../itens/CabecalhoDoInventario";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeftRight, Eye, HandCoins, Share2, Images, Link2, Package, Pencil, Plus, Store, Tag, Trash2, Unlink } from "lucide-react";
@@ -263,8 +263,8 @@ export function ConteudoDoArmazenamento({ armz, d, emJanela, onFechar, preparado
     </>}/>
     {filtro.startsWith("servico:") ? null : d.items.length === 0 ? <p className="muted" role="status">{comercio ? "Nenhuma mercadoria." : "Nenhum item."}</p>
       : <>
-      <ul className={"ficha-itens " + vista}>{ordenarItens(filtrarItens(d.items, { texto: busca, filtro, nome: i => docDe(i)?.title ?? nomeDe(i), documento: i => docDe(i) }), ordem, { nome: i => docDe(i)?.title ?? nomeDe(i) }).map(i => <CartaoDoExemplar comercial={comercio} key={i.id} item={i} acaoRapida={comercio&&!preparado?<button type="button" className="btn-primary" disabled={!entrega||(i.quantity===0&&!d.unlimited?.includes(i.id))} onClick={()=>vender([i.id])}>Vender</button>:undefined} ilimitado={d.unlimited?.includes(i.id)} nome={docDe(i)?.title ?? nomeDe(i)} quantidade={docDe(i) || i.objectId || (comercio && i.quantity === 0) ? undefined : { max: 9999, onAjustar: q => void gravar(d.items.map(x => (x.id === i.id ? { ...x, quantity: Math.max(1, Math.min(9999, x.quantity + q)) } : x)), d.prices), onZerar: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) }} documento={docDe(i)?.type} imagem={docDe(i) ? <ImagemDoDocumento doc={docDe(i)!} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
-        onAbrir={() => (preparado || docDe(i) ? setConsultando(i) : setPrecificando(i))} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined} extra={comercio ? <>{i.quantity === 0 && !d.unlimited?.includes(i.id) && <span className="item-estado">Sem estoque</span>}<span className="comercio-preco">{textoDoPreco(d.prices[i.id])}</span></> : preparado?.extra?.(i.id)}
+      <ul className={"ficha-itens " + vista}>{ordenarItens(filtrarItens(d.items, { texto: busca, filtro, nome: i => docDe(i)?.title ?? nomeDe(i), documento: i => docDe(i) }), ordem, { nome: i => docDe(i)?.title ?? nomeDe(i), valor: i => comercio ? precoEmCobre(d.prices[i.id] ?? precoDoCatalogo(i.itemId)) : undefined }).map(i => <CartaoDoExemplar comercial={comercio} key={i.id} item={i} acaoRapida={comercio&&!preparado?<button type="button" className="btn-primary" disabled={!entrega||(i.quantity===0&&!d.unlimited?.includes(i.id))} onClick={()=>vender([i.id])}>Vender</button>:undefined} ilimitado={d.unlimited?.includes(i.id)} nome={docDe(i)?.title ?? nomeDe(i)} quantidade={docDe(i) || i.objectId ? undefined : { max: 9999, min: comercio && !preparado ? 0 : 1, onAjustar: q => void gravar(d.items.map(x => (x.id === i.id ? { ...x, quantity: Math.max(comercio && !preparado ? 0 : 1, Math.min(9999, x.quantity + q)) } : x)), d.prices), onZerar: () => pedirConfirmacao({ titulo: "Descartar item", texto: `Descartar ${nomeDe(i)}?`, acao: "Descartar", perigo: true, fazer: () => gravar(d.items.filter(x => x.id !== i.id), d.prices).then(() => undefined) }) }} documento={docDe(i)?.type} imagem={docDe(i) ? <ImagemDoDocumento doc={docDe(i)!} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
+        onAbrir={() => (preparado || docDe(i) ? setConsultando(i) : setPrecificando(i))} selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined} extra={comercio ? <>{i.quantity === 0 && !d.unlimited?.includes(i.id) && <span className="item-estado">Sem estoque</span>}<PrecoNaLinha nome={nomeDe(i)} preco={d.prices[i.id]} onSalvar={p => { const prices = { ...d.prices }; if (p) prices[i.id] = p; else delete prices[i.id]; return gravar(d.items, prices); }}/></> : preparado?.extra?.(i.id)}
         acoes={[
           ...(preparado ? [{ rotulo: "Consultar", icone: Eye, acao: () => setConsultando(i) }, ...(preparado.distribuir ? [{ rotulo: "Distribuir tesouro", icone: Share2, acao: () => preparado.distribuir!() }] : [])]
             : [{ rotulo: comercio ? "Vender" : "Transferir", icone: ArrowLeftRight, desabilitada: comercio&&!entrega, acao: () => vender([i.id]) }]),
@@ -411,6 +411,25 @@ function CampoDePreco({ valor, moeda, onValor, onMoeda }: { valor: string; moeda
   </div>;
 }
 const lerPreco = (texto: string, u: ChaveMoeda): Preco | null | undefined => (!texto.trim() ? null : /^\d{1,9}$/.test(texto.trim()) ? { v: Number(texto), u } : undefined);
+/** Preço editável na própria linha do comércio: toque no valor, digite e confirme com Enter ou saindo do campo (Esc cancela). Vazio = "A negociar". */
+export function PrecoNaLinha({ nome, preco, onSalvar }: { nome: string; preco?: Preco | null; onSalvar: (p: Preco | null) => unknown }) {
+  const { ativas } = useDenominacoesDaCampanha();
+  const [editando, setEditando] = useState(false), [valor, setValor] = useState(""), [moeda, setMoeda] = useState<ChaveMoeda>("gp");
+  const abrir = (e: React.SyntheticEvent) => { e.stopPropagation(); setValor(preco ? String(preco.v) : ""); setMoeda(preco?.u ?? "gp"); setEditando(true); };
+  const confirmar = () => {
+    setEditando(false);
+    const novo = lerPreco(valor, moeda);
+    if (novo === undefined || (novo && !ativas.includes(moeda))) return;
+    if (novo?.v === preco?.v && novo?.u === preco?.u) return;
+    void onSalvar(novo);
+  };
+  if (!editando) return <button type="button" className="comercio-preco comercio-preco-botao" aria-label={`Editar preço de ${nome}: ${textoDoPreco(preco)}`} onClick={abrir}>{textoDoPreco(preco)}</button>;
+  return <span className="comercio-preco-edicao" onClick={e => e.stopPropagation()} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) confirmar(); }}>
+    <input type="number" inputMode="numeric" min={0} autoFocus aria-label={`Preço de ${nome}`} placeholder="A negociar" value={valor} onChange={e => setValor(e.target.value)} onFocus={e => e.target.select()}
+      onKeyDown={e => { if (e.key === "Enter") confirmar(); if (e.key === "Escape") setEditando(false); }}/>
+    <SeletorDeMoeda valor={moeda} onChange={setMoeda} rotulo={`Moeda de ${nome}`}/>
+  </span>;
+}
 
 const semPrecoDoLote = (comercio: unknown) => !comercio;
 type LinhaDeLote = { id: string; quantidade: number; preco: Preco | null };

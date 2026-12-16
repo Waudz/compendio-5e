@@ -13,17 +13,18 @@ export const ORDENS_DO_INVENTARIO: { value: OrdemInv; label: string }[] = [
 ];
 
 const EM_COBRE = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 } as const;
+export const precoEmCobre = (p?: { v: number; u: keyof typeof EM_COBRE } | null): number | undefined => (p ? p.v * EM_COBRE[p.u] : undefined);
 const valorEmCobreDe = (i: ItemDoInventario) => { const v = valorDoExemplar(i); return v ? v.v * EM_COBRE[v.u] : 0; };
 const raridadeDe = (i: ItemDoInventario) => { const r = raridadeVisivel(i); return r ? raridades.indexOf(r as (typeof raridades)[number]) : 0; };
 const categoriaDe = (i: ItemDoInventario) => (CATEGORIAS_DA_MESA as readonly string[]).indexOf(categoriaDaMesa(i.proprio ? { categoria: i.proprio.categoria as never } : srdItem(idDasRegras(i)) ?? { categoria: 'outro' }));
 
 /** Ordena sem alterar a lista; empate fica por nome e, depois, na ordem de aquisição. */
-export function ordenarItens<T extends ItemDoInventario>(itens: readonly T[], ordem: OrdemInv, o: { nome: (i: T) => string; novo?: (i: T) => boolean }): T[] {
+export function ordenarItens<T extends ItemDoInventario>(itens: readonly T[], ordem: OrdemInv, o: { nome: (i: T) => string; novo?: (i: T) => boolean; /** Valor unitário em cobre quando não é o do catálogo (preço do comércio). Sem valor, vale o do catálogo. */ valor?: (i: T) => number | undefined }): T[] {
   if (ordem === 'aquisicao') return [...itens];
-  const peso = (i: T) => pesoDoExemplar(i) ?? 0;
+  const peso = (i: T) => pesoDoExemplar(i) ?? 0, valor = (i: T) => o.valor?.(i) ?? valorEmCobreDe(i);
   const chave: Record<Exclude<OrdemInv, 'aquisicao' | 'nome'>, (i: T) => number> = {
     novos: i => (o.novo?.(i) ? 0 : 1), equipados: i => (i.equipped ? 0 : 1), raridade: i => -raridadeDe(i), categoria: categoriaDe, quantidade: i => -i.quantity,
-    valor: i => -valorEmCobreDe(i), 'valor-total': i => -valorEmCobreDe(i) * i.quantity, peso: i => -peso(i), 'peso-total': i => -peso(i) * i.quantity,
+    valor: i => -valor(i), 'valor-total': i => -valor(i) * i.quantity, peso: i => -peso(i), 'peso-total': i => -peso(i) * i.quantity,
   };
   const porNome = (a: T, b: T) => o.nome(a).localeCompare(o.nome(b), 'pt-BR');
   return [...itens].sort(ordem === 'nome' ? porNome : (a, b) => chave[ordem](a) - chave[ordem](b) || porNome(a, b));
