@@ -12,7 +12,7 @@ describe("numeração das migrações", () => {
   it("nomes no formato NNNN_nome.sql, números únicos e sequenciais a partir de 0001", () => {
     for (const f of migrations) expect(f, f).toMatch(/^\d{4}_[a-z0-9_]+\.sql$/);
     // 0036–0038 nunca foram usadas: a 0039 já foi aplicada no remoto com esse número, então a lacuna é registrada em vez de renumerar
-    const LACUNAS = [36, 37, 38];
+    const LACUNAS = [36, 37, 38, 83];   // 0083 foi descartada antes de ser aplicada
     const esperado = Array.from({ length: migrations.length + LACUNAS.filter(n => migrations.some(f => num(f) > n)).length }, (_, i) => i + 1).filter(n => !LACUNAS.includes(n) || !migrations.some(f => num(f) > n));
     expect(migrations.map(num)).toEqual(esperado);
   });
