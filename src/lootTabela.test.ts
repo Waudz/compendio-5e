@@ -36,6 +36,10 @@ describe("loot aleatório", () => {
     expect(a[0]).toMatchObject({ cd: 12, teste: "Medicina" });
     expect(lerTabelas({ tabelas: { x: [{ nome: "B", chance: 50, quantidade: "1", cd: 10, teste: "Natureza" }, { nome: "C", chance: 50, quantidade: "1", teste: "Natureza" }] } }).x.map(l => l.teste)).toEqual(["Natureza", undefined]);
   });
+  it("o teste da tabela vira a regra de obtenção da criatura", () => {
+    const p = comTesouroSorteado({ id: "p", nome: "A", quantidade: 1 } as never, [{ id: "a", nome: "Presa", chance: 100, quantidade: "1", cd: 15, teste: "Natureza" }], id, () => 0);
+    expect(p.obtencao).toMatchObject({ teste: "Natureza" });
+  });
   it("lê tabelas inválidas sem quebrar", () => {
     expect(lerTabelas({ tabelas: { x: [{ nome: "A", chance: 0, quantidade: "1" }, { nome: "B", chance: 50, quantidade: "1d6", cd: 99 }] } })).toEqual({ x: [{ id: "B", nome: "B", chance: 50, quantidade: "1d6" }] });
     expect(lerTabelas(null)).toEqual({});

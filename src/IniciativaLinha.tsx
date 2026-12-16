@@ -55,7 +55,7 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
     ...(!personagem ? [{ rotulo: "Renomear", icone: Pencil, acao: () => setRenomeando(c.nome) }] : []),
     ...LADOS.filter(l => l !== c.lado).map(l => ({ rotulo: `Passar para ${rotuloLado[l].toLowerCase()}s`, icone: Swords, acao: () => void aplicar(e => mudarLado(e, c.id, l)) })),
     ...(!c.daFicha && c.pvMax ? [c.pv === 0 ? { rotulo: "Restaurar PV", icone: Heart, acao: () => void aplicar(e => definirPvCombatente(e, c.id, c.pvMax!)) } : { rotulo: "Marcar como caído (0 PV)", icone: Skull, acao: () => void aplicar(e => definirPvCombatente(e, c.id, 0)) }] : []),
-    ...(aoLoot ? [{ rotulo: "Gerenciar loot", icone: Gift, acao: aoLoot }] : []),
+    ...(aoLoot ? [{ rotulo: "Colher materiais", icone: Gift, acao: aoLoot }, { rotulo: "Distribuir tesouro", icone: Gift, acao: aoLoot }] : []),
     ...(c.iniciativa === undefined ? [] : [
       { rotulo: "Subir no empate", icone: Swords, acao: () => aplicar(e => moverNoEmpate(e, c.id, -1)) },
       { rotulo: "Descer no empate", icone: Swords, acao: () => aplicar(e => moverNoEmpate(e, c.id, 1)) },

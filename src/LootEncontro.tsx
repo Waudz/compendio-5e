@@ -15,6 +15,7 @@ import { RecipientesNoEncontro, useRecipientesVinculados } from "./RecipientesNo
 import { InventarioNpc } from "./npc/InventarioNpc";
 import { Modal } from "./ui/Modal";
 import { useState } from "react";
+import { useConfirmar } from "./ui/Confirmar";
 import { configurarCriatura, type Encontro } from "./combate";
 import { chaveDaOrigem, DistribuirContext, motivoIndisponivel, nomeDaOrigem } from "./tesouroDoEncontro";
 import { useDistribuicaoDoEncontro } from "./DistribuicaoDoEncontro";
@@ -54,7 +55,7 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
         <button type="button" className="btn-secondary" onClick={() => salvar(registrarEntrega(enc, l.id, n))} aria-label={`Distribuir ${nome}`}>Distribuir</button>
       </>}
     </>}>
-    <span><span className="item-quantidade">×{l.quantidade}</span> · {l.cd !== undefined && `${textoDoTeste(l)} · `}{estado}{l.distribuida > 0 && falta > 0 ? ` · restam ${falta}` : ""}</span>
+    <span className="loot-status"><span className="item-quantidade">×{l.quantidade}</span>{l.cd !== undefined && <span>CD {l.cd}</span>}<span>{estado === "Parcialmente distribuído" ? `Parcial, restam ${falta}` : estado}</span></span>
     {l.descricao && <span>{l.descricao}</span>}
     {l.descobertaId && !entrega && falta > 0 && <span>Distribuir um documento exige os encontros salvos na campanha e a migração 0027.</span>}
   </LinhaDeInventario>
@@ -149,7 +150,7 @@ export function LootDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta, o
 
 /** O tesouro de uma instância (obtenção, resultados, distribuição): a aba Tesouro da ficha e a janela acima usam este mesmo conteúdo. */
 export function TesouroDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta }: { enc: Encontro; criaturaId: string; nome: string; npcId?: string; salvar: (e: Encontro) => void; coleta?: Coleta }) {
-  const [entrada, total] = useState(""), [narrativa, setNarrativa] = useState(false), [corrigindo, corrigir] = useState(false),[editandoTesouro,setEditandoTesouro]=useState(false);
+  const [entrada, total] = useState(""), [narrativa, setNarrativa] = useState(false), [corrigindo, corrigir] = useState(false),[editandoTesouro,setEditandoTesouro]=useState(false), [confirmarColeta, pedirColeta] = useConfirmar();
   const criatura = enc.atual?.criaturas.find(c => c.id === criaturaId);
   const doCorpo = (l: LinhaLoot) => l.origem.tipo === "criatura" && l.origem.criaturaId === criaturaId;
   // o que a criatura carrega pode ser definido ou ajustado em pleno combate; o encontro normaliza as linhas de loot depois de gravar
@@ -171,13 +172,13 @@ export function TesouroDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta
     const { loot: _l, ...resto } = x; void _l; return loot.length ? { ...resto, loot } : resto;
   }) });
   if(!criatura&&participante)return <TesouroPreparado participante={participante} itens={atuais} nome={nome} gravar={editar}/>;
-  return <div className="tesouro-criatura">
+  return <div className="tesouro-criatura">{confirmarColeta}
     {!npcId&&participante&&<><button type="button" className="btn-secondary" onClick={()=>setEditandoTesouro(true)}>Editar tesouro</button>{editandoTesouro&&<Modal titulo={`Editar tesouro de ${nome}`} onFechar={()=>setEditandoTesouro(false)} largura={720}><LootEditor permiteCD itens={atuais} onChange={editar} rotulo={nome}/></Modal>}</>}
     {npcId && coleta && <section aria-label={`Inventário de ${nome}`}><h5>Inventário de {nome}</h5><InventarioNpc noteId={npcId} nome={nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>}
     <div className="loot-obtencao">
       {criatura && <strong>{criatura.situacao === "derrotada" ? "Derrotada" : "Viva"}</strong>}
       {condicionados && <>
-        <p className="loot-config" aria-label="Configuração de obtenção">{[regra.teste, regra.tempo, regra.tentativas === null ? "tentativas sem limite" : `${regra.tentativas} ${regra.tentativas === 1 ? "tentativa" : "tentativas"}`].filter(Boolean).join(" · ")}</p>
+        <p className="loot-config" aria-label="Configuração de obtenção">{[`Teste: ${regra.teste}`, regra.tempo, regra.tentativas === null ? "tentativas sem limite" : `${regra.tentativas} ${regra.tentativas === 1 ? "tentativa" : "tentativas"}`].filter(Boolean).join(" · ")}</p>
         {!!resultados.length && <p role="status">{regra.teste}: {resultados.join(" · ")}</p>}
         {criatura?.situacao === "derrotada" && (podeTentar || corrigindo ? <form className="loot-resultado" onSubmit={e => { e.preventDefault(); registrar(); }}>
           <label>Resultado total do teste<input type="number" required step={1} value={entrada} onChange={e => total(e.target.value)}/></label>
@@ -186,6 +187,8 @@ export function TesouroDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta
         </form> : null)}
         {criatura?.situacao === "derrotada" && resultados.length > 0 && !corrigindo &&
           <button type="button" className="btn-link" onClick={() => { corrigir(true); total(String(resultados.at(-1))); }}>Corrigir último resultado</button>}
+        {criatura?.situacao === "derrotada" && resultados.length > 0 && !corrigindo &&
+          <button type="button" className="btn-link" onClick={() => pedirColeta({ titulo: "Desfazer coleta", texto: `Apagar os resultados do teste de ${nome}? Os materiais voltam a ficar aguardando um novo teste (o que já foi distribuído não muda).`, acao: "Desfazer coleta", perigo: true, fazer: () => { if (!enc.atual) return; salvar({ ...enc, atual: { ...enc.atual, criaturas: enc.atual.criaturas.map(x => { if (x.id !== criaturaId) return x; const { resultadosObtencao: _r, testesObtencao: _t, ...resto } = x as typeof x & { testesObtencao?: unknown }; void _r; void _t; return resto; }) } }); total(""); corrigir(false); } })}>Desfazer coleta</button>}
       </>}
       {criatura?.situacao === "viva" && <label className="mov-pagar"><input type="checkbox" checked={narrativa} onChange={e => setNarrativa(e.target.checked)}/> Permitir entrega narrativa desta criatura</label>}
     </div>
