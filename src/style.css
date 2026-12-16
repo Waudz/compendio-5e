@@ -1849,3 +1849,5 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .home-grupo h2{flex-wrap:wrap}.home-grupo h2 .home-gerenciar{margin-left:auto;font-size:13px;font-weight:400;white-space:nowrap}
 .home-grupo .cd-cards.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px 8px}
 @container (max-width:720px){.home-topo{grid-template-columns:minmax(0,1fr)}.home-locais-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.diario-topo-esq{gap:8px;flex-wrap:wrap;align-items:center}
+.diario-topo-esq .diario-nav-todas{display:inline-flex;align-items:center;gap:4px;min-height:36px}

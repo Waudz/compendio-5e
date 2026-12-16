@@ -64,10 +64,13 @@ export function CicloProvider({ children }: { children: ReactNode }) {
   useEffect(() => { setJanela(null); }, [escopo]);
   useEffect(() => {
     if (!api) return;
-    const reler = () => { if (document.visibilityState !== "hidden") setVolta(v => v + 1); };
-    window.addEventListener("focus", reler);
-    const timer = setInterval(reler, 60000);
-    return () => { window.removeEventListener("focus", reler); clearInterval(timer); };
+    // reserva do tempo real: a cada 2 min com a aba à vista; voltar à aba só relê se a última leitura tem mais de 20 s
+    let ultima = Date.now();
+    const reler = () => { if (document.visibilityState !== "hidden") { ultima = Date.now(); setVolta(v => v + 1); } };
+    const aoFocar = () => { if (Date.now() - ultima > 20_000) reler(); };
+    window.addEventListener("focus", aoFocar);
+    const timer = setInterval(reler, 120000);
+    return () => { window.removeEventListener("focus", aoFocar); clearInterval(timer); };
   }, [api]);
   useEffect(() => {
     if (!api || !cid) return;

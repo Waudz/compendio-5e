@@ -231,6 +231,13 @@ describe("Diário: estados vazios e datas", () => {
     fireEvent.click(screen.getByRole("button", { name: "Concluir edição" }));
     await waitFor(() => expect(registros.dados.find(r => r.id !== "d1")?.meta).toEqual({ sessao: { festa: "festival-da-lua", ano: 1491 }, numero: 1 }));
   });
+  it("o número da sessão aparece na lista do Diário, só nas entradas que o têm", async () => {
+    const registros = registrosEmMemoria("mestre", "u1", [reg({ id: "d1", kind: "diary", title: "Sessão quatro", meta: { numero: 4 }, content: [] }), reg({ id: "d2", kind: "diary", title: "One shot", meta: {}, content: [] })]);
+    await renderApp({ api: apiC(mestre), registros });
+    await abrirSecao("Diário");
+    expect(await screen.findByText(/^Sessão 4 · /)).toBeTruthy();
+    expect(screen.queryAllByText(/^Sessão \d+/)).toHaveLength(1);
+  });
   it("número da sessão: automático (o maior + 1), opcional e editável; sem número o campo some do meta", async () => {
     const registros = registrosEmMemoria("mestre", "u1", [reg({ id: "d1", kind: "diary", title: "Sessão quatro", meta: { numero: 4 }, content: [] }), reg({ id: "d2", kind: "diary", title: "One shot", meta: {}, content: [] })]);
     await renderApp({ api: apiC(mestre), registros });

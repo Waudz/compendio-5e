@@ -2,7 +2,7 @@ import { Carregando } from "./ui/Carregando";
 import { useRegistroAberto } from "./ui/ExploradorDeRegistros";
 // Diário: lista de registros de sessão (mestre: rascunhos e publicados; jogador: só publicados) e página de cada registro.
 // A mesma página (`RegistroPagina`) edita as cenas do Planejamento. O Diário é redigido manualmente pelo mestre; nada é resumido nem publicado sozinho.
-import { ChevronLeft, ChevronRight, CalendarDays, Link2, Lock, PartyPopper, Share2, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, List, CalendarDays, Link2, Lock, PartyPopper, Share2, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { FolhaDePergaminho } from "./documentos/Folha";
 import { EstadoDeSalvamento } from "./ui/EstadoDeSalvamento";
 import { SeletorDeLista } from "./ui/SeletorDeLista";
@@ -42,6 +42,8 @@ export function Visibilidade({ compartilhada }: { compartilhada: boolean }) {
 /** Pedido de abrir um registro já em edição (menu "Editar" e registro novo). */
 const emEdicao = new Set<string>(), recemCriados = new Set<string>();
 /** Número da sessão digitado: vazio ou inválido não grava nada (é opcional). */
+/** "Sessão 4", quando a entrada tem número. */
+const rotuloSessao = (r: Registro) => { const n = numeroSessao(r); return n ? `Sessão ${n}` : null; };
 const numeroNoMeta = (t: string): { numero?: number } => { const n = Number(t.trim()); return t.trim() && Number.isInteger(n) && n > 0 && n < 1000 ? { numero: n } : {}; };
 export const pedirEdicao = (id: string, nova = false) => { if (nova) recemCriados.add(id); emEdicao.add(id); window.dispatchEvent(new CustomEvent("compendio:editar-registro", { detail: id })); };
 
@@ -94,7 +96,7 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
       const spec = { kind: "documento" as const, ref: r.id, title: r.title };
       return <li key={r.id} className={`registro-linha${aberto === r.id ? " selecionada" : ""}`}><button className="registro-item" aria-current={aberto === r.id ? "true" : undefined} onClick={e => { if (!aoClicar(e, spec)) abrirSel(r.id); }} onAuxClick={e => aoBotaoDoMeio(e, spec)} onContextMenu={e => aoClicarDireito(e, spec)}>
         <strong>{r.title}</strong>
-        <span className="muted diario-linha-data"><span>{d ?? "Sem data de sessão"}</span>{mestre && <span className="diario-privacidade" role="img" aria-label={quem} title={quem}><Privacidade size={12} aria-hidden="true"/></span>}</span></button>
+        <span className="muted diario-linha-data"><span>{[rotuloSessao(r), d ?? "Sem data de sessão"].filter(Boolean).join(" · ")}</span>{mestre && <span className="diario-privacidade" role="img" aria-label={quem} title={quem}><Privacidade size={12} aria-hidden="true"/></span>}</span></button>
         {mestre && <MenuDeAcoes rotulo={`Ações de ${r.title}`} acoes={[
           { rotulo: "Editar", icone: Pencil, acao: () => { pedirEdicao(r.id); abrirSel(r.id); } },
           { rotulo: publicado(r) ? "Tornar privado" : "Compartilhar com os jogadores", icone: publicado(r) ? Lock : Share2, acao: () => void mudarPublicacao(r) },
@@ -114,6 +116,10 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
 }
 
 /** Entradas anterior/seguinte e volta à lista: a mesma leitura no desktop e no celular, só as que a pessoa pode ver. */
+/** Leva à lista com todas as entradas do Diário (no topo e no fim da página da entrada). */
+function TodasAsEntradas({ onOpenContent }: { onOpenContent: (s: TabSpec) => void }) {
+  return <button type="button" className="btn-secondary diario-nav-todas" onClick={() => onOpenContent({ kind: "secao", ref: "diario", title: "Diário" })}><List size={15} aria-hidden="true"/> Todas as entradas</button>;
+}
 function NavegacaoDoDiario({ atual, campaignId, mestre, onOpenContent }: { atual: string; campaignId: string; mestre: boolean; onOpenContent: (s: TabSpec) => void }) {
   const api = useRegistros(), v = useVersaoRegistros();
   const [lista, setLista] = useState<Registro[] | null>(null);
@@ -122,12 +128,13 @@ function NavegacaoDoDiario({ atual, campaignId, mestre, onOpenContent }: { atual
     api.list(campaignId, "diary").then(r => { if (vivo && r.ok) setLista(ordenarDiario(r.data).filter(x => mestre || publicado(x))); });
     return () => { vivo = false; };
   }, [api, campaignId, mestre, v]);
-  if (!lista || lista.length < 2) return null;
+  if (!lista) return null;
   const i = lista.findIndex(x => x.id === atual), mais = i > 0 ? lista[i - 1] : undefined, menos = i >= 0 && i < lista.length - 1 ? lista[i + 1] : undefined;
   const abrir = (r: Registro) => onOpenContent({ kind: "documento", ref: r.id, title: r.title });
   return <nav className="diario-nav" aria-label="Navegação do Diário">
-    <button type="button" className="btn-secondary" disabled={!menos} onClick={() => menos && abrir(menos)} title={menos?.title}><ChevronLeft size={15} aria-hidden="true"/> Entrada anterior</button>
-    <button type="button" className="btn-secondary" disabled={!mais} onClick={() => mais && abrir(mais)} title={mais?.title}>Entrada seguinte <ChevronRight size={15} aria-hidden="true"/></button>
+    <TodasAsEntradas onOpenContent={onOpenContent}/>
+    {lista.length > 1 && <><button type="button" className="btn-secondary" disabled={!menos} onClick={() => menos && abrir(menos)} title={menos?.title}><ChevronLeft size={15} aria-hidden="true"/> Entrada anterior</button>
+    <button type="button" className="btn-secondary" disabled={!mais} onClick={() => mais && abrir(mais)} title={mais?.title}>Entrada seguinte <ChevronRight size={15} aria-hidden="true"/></button></>}
   </nav>;
 }
 
@@ -239,17 +246,17 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   if (lendo) {
     const d = formatarDataHarptos(dataSessao(reg));
     return <div className="content registro diario">
-      <div className="row-between diario-topo">{mestre ? <Visibilidade compartilhada={publicado(reg)}/> : <span/>}
+      <div className="row-between diario-topo"><div className="row diario-topo-esq">{onOpenContent && <TodasAsEntradas onOpenContent={onOpenContent}/>}{mestre && <Visibilidade compartilhada={publicado(reg)}/>}</div>
         {mestre && <MenuDeAcoes rotulo="Ações do registro" acoes={[
           { rotulo: "Editar", icone: Pencil, acao: () => setEditando(true) },
           { rotulo: publicado(reg) ? "Tornar privado" : "Compartilhar com os jogadores", icone: publicado(reg) ? Lock : Share2, acao: () => void salvar({ visibility: publicado(reg) ? "private" : "campaign" }) },
           ...acaoDeVincular,
           { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setConfirmar(true) }]}/>}</div>
-      {!temConteudo(reg.content) ? <div className="diario-sem-texto"><h1>{reg.title}</h1>{d && <time className="muted">{d}</time>}
+      {!temConteudo(reg.content) ? <div className="diario-sem-texto"><h1>{reg.title}</h1>{(d || rotuloSessao(reg)) && <time className="muted">{[rotuloSessao(reg), d].filter(Boolean).join(" · ")}</time>}
         <div className="explorador-vazio"><NotebookPen size={30} aria-hidden="true"/><p>Nenhum conteúdo escrito</p>
           {mestre && <button type="button" className="btn-secondary" onClick={() => setEditando(true)}>Editar</button>}</div></div>
       : <FolhaDePergaminho rotulo="Entrada do Diário" className="diario-folha">
-        <h1>{reg.title}</h1>{d && <time>{d}</time>}
+        <h1>{reg.title}</h1>{(d || rotuloSessao(reg)) && <time>{[rotuloSessao(reg), d].filter(Boolean).join(" · ")}</time>}
         <BlocosComReferencias blocos={reg.content} onAbrir={onOpenContent}/>
         {onOpenContent && <MencoesDoTexto blocos={reg.content} onAbrir={onOpenContent}/>}
       </FolhaDePergaminho>}

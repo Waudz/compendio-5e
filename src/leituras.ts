@@ -4,7 +4,7 @@
 type Tipo = "normal" | "pesada" | "capacidade" | "imagem" | "assinatura" | "arquivo";
 type Entrada = { em: number; resposta: Promise<Response>; pronta: boolean; tipo: Tipo };
 const guardadas = new Map<string, Entrada>();
-export const VALIDADES: Record<Tipo, number> = { normal: 4_000, pesada: 60_000, capacidade: 300_000, imagem: 1_800_000, assinatura: 3_000_000, arquivo: 86_400_000 };
+export const VALIDADES: Record<Tipo, number> = { normal: 10_000, pesada: 60_000, capacidade: 300_000, imagem: 1_800_000, assinatura: 3_000_000, arquivo: 86_400_000 };
 const ESPERA_MAXIMA = 15_000, NO_APARELHO = "compendio-leituras-v1";
 
 const RPC = /\/rest\/v1\/rpc\/(\w+)/;
