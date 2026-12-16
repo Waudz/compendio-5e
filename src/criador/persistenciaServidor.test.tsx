@@ -509,9 +509,9 @@ describe("Caminhos do dono no desktop",()=>{
   if(caminho==="compêndio"){
    fireEvent.click(menu().getByRole("button",{name:"Pesquisar"})); fireEvent.click(await screen.findByRole("button", { name: "Ver o Compêndio completo" }));
    fireEvent.click(await screen.findByRole("button",{name:/^Personagens /}));
-   fireEvent.click(await screen.findByRole("button",{name:/^Thorin /}));
+   fireEvent.click(await screen.findByRole("button",{name:/^Thorin/}));
    // a origem não muda a consulta: o dono cai direto na ficha, com a aba Identidade
-  }else fireEvent.click(await screen.findByRole("button",{name:/^Thorin /}));
+  }else fireEvent.click(await screen.findByRole("button",{name:/^Thorin/}));
   expect(await screen.findByTestId("ficha-guiada-leitura")).toBeTruthy();
   expect(screen.queryByTestId("cartao-publico")).toBeNull();
  });
@@ -522,7 +522,7 @@ describe("Personagens de outros jogadores",()=>{
  it("desktop: reutiliza a carta, mostra display_name e mantém a lista ao fechar",async()=>{
   await criarPersonagem("Thorin");cleanup();await montarNaLista(other);
   expect(await screen.findByText(/Jogador Um/)).toBeTruthy();
-  fireEvent.click(await screen.findByRole("button",{name:/^Thorin /}));
+  fireEvent.click(await screen.findByRole("button",{name:/^Thorin/}));
   const carta=within(await screen.findByRole("article",{name:/^Identidade pública de/}));
   expect(await carta.findByText(/Jogador: Jogador Um/)).toBeTruthy();
   expect(carta.queryByRole("button",{name:"Ver ficha"})).toBeNull();
@@ -547,8 +547,8 @@ describe("página Personagens", () => {
     expect(screen.queryByRole("button", { name: /NPCs e só no Compêndio/ })).toBeNull();
     expect((await screen.findAllByText(/Jogador Um/)).length).toBeGreaterThan(0);
     buscar("jogador um"); expect(resultados("Aventureiros").getAllByRole("listitem")).toHaveLength(1);
-    expect(resultados("Aventureiros").getByRole("button", { name: /^Thorin / })).toBeTruthy();
-    buscar("lyr"); expect(resultados("Aventureiros").getByRole("button", { name: /^Lyra / })).toBeTruthy();
+    expect(resultados("Aventureiros").getByRole("button", { name: /^Thorin/ })).toBeTruthy();
+    buscar("lyr"); expect(resultados("Aventureiros").getByRole("button", { name: /^Lyra/ })).toBeTruthy();
     buscar("ninguém"); expect(screen.getByText("Nenhum personagem encontrado nesta pesquisa.")).toBeTruthy();
     buscar(""); fireEvent.click(screen.getByRole("button", { name: "Visualizar em grade" }));
     cleanup(); await montar(mestreUser); await abrirPersonagens();
@@ -736,13 +736,13 @@ describe("página Personagens", () => {
         expect(cartao.querySelector(".nome-alcunha > strong + em.nome-alcunha-apelido")?.textContent).toBe(alcunha);
         expect([...cartao.querySelectorAll("small")].map(s => s.textContent).join(" ")).not.toContain(alcunha);
       }
-      expect(screen.getByRole("button", { name: /^Lyra / }).querySelector(".nome-alcunha")!.children).toHaveLength(1);
+      expect(screen.getByRole("button", { name: /^Lyra/ }).querySelector(".nome-alcunha")!.children).toHaveLength(1);
     }
   });
 
   it("seleção múltipla: caixas só no modo de seleção, vale o que está visível, ações só com algo marcado, igual na grade", async () => {
     await criarPersonagem("Thorin"); cleanup(); await criarPersonagem("Lyra", other); cleanup();
-    await montar(mestreUser); await abrirPersonagens(); await screen.findByRole("button", { name: /^Thorin / });
+    await montar(mestreUser); await abrirPersonagens(); await screen.findByRole("button", { name: /^Thorin/ });
     const clicar = (nome: string) => fireEvent.click(screen.getByRole("button", { name: nome }));
     const barra = () => within(screen.getByRole("group", { name: "Seleção de personagens" }));
     expect(screen.queryByRole("checkbox", { name: /^Selecionar / })).toBeNull();
@@ -769,7 +769,7 @@ describe("página Personagens", () => {
 
   it("controles compactos: o seletor de situação e o menu de ordenação fazem o mesmo que os do desktop", async () => {
     await criarPersonagem("Thorin"); cleanup(); await criarPersonagem("Lyra", other); cleanup();
-    await montar(mestreUser); await abrirPersonagens(); await screen.findByRole("button", { name: /^Thorin / });
+    await montar(mestreUser); await abrirPersonagens(); await screen.findByRole("button", { name: /^Thorin/ });
     const nomes = () => resultados("Aventureiros").getAllByRole("listitem").map(li => li.textContent!.match(/Thorin|Lyra/)![0]);
     expect(nomes()).toEqual(["Lyra", "Thorin"]);
     fireEvent.click(screen.getByRole("button", { name: "Ordenar: Nome A–Z" }));
@@ -791,12 +791,12 @@ describe("página Personagens", () => {
     expect((await fichasEmMemoria(mestreUser.id, banco).ciclo!.agir({ campaignId: "ca", ids: [convertido.id], acao: "npc", operacao: "op-npc" })).ok).toBe(true);
     await montar(mestreUser); await abrirPersonagens();
     const npcs = within(await screen.findByRole("list", { name: "NPCs" }));
-    expect(npcs.getByRole("button", { name: /^Lyra / })).toBeTruthy();
+    expect(npcs.getByRole("button", { name: /^Lyra/ })).toBeTruthy();
     expect(screen.queryByText("Com ficha de personagem")).toBeNull();
-    expect(resultados("Aventureiros").queryByRole("button", { name: /^Lyra / })).toBeNull();
+    expect(resultados("Aventureiros").queryByRole("button", { name: /^Lyra/ })).toBeNull();
     cleanup(); await montar(me); await abrirPersonagens();
-    await screen.findByRole("button", { name: /^Thorin / });
-    expect(screen.queryByRole("button", { name: /^Lyra / })).toBeNull();
+    await screen.findByRole("button", { name: /^Thorin/ });
+    expect(screen.queryByRole("button", { name: /^Lyra/ })).toBeNull();
     expect(screen.queryByRole("heading", { name: "NPCs" })).toBeNull();
     expect(screen.queryByLabelText("Filtrar por situação")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Criar" }));
@@ -837,7 +837,7 @@ describe("ciclo de vida do personagem", () => {
   it.each(["ficha", "lista"])("jogador exclui pela %s: perde o controle, a ficha é preservada e o mestre é avisado", async caminho => {
     await criarPersonagem("Thorin"); cleanup(); await montar(me); await abrirPersonagens();
     if (caminho === "ficha") {
-      fireEvent.click(await screen.findByRole("button", { name: /^Thorin / })); await screen.findByTestId("ficha-guiada-leitura");
+      fireEvent.click(await screen.findByRole("button", { name: /^Thorin/ })); await screen.findByTestId("ficha-guiada-leitura");
       fireEvent.click(screen.getByRole("button", { name: "Mais ações do personagem" }));
       expect(screen.queryByRole("button", { name: "Gerenciar personagem" })).toBeNull();
       fireEvent.click(await screen.findByRole("button", { name: "Excluir personagem" }));
@@ -857,19 +857,19 @@ describe("ciclo de vida do personagem", () => {
     const d = await janela("Gerenciar personagem");
     expect(await d.findByText(/Aguardando decisão/)).toBeTruthy();
     fireEvent.click(d.getByRole("button", { name: "Decidir depois" })); await semJanela();
-    await abrirPersonagens(); await screen.findByRole("button", { name: /^Thorin / });
+    await abrirPersonagens(); await screen.findByRole("button", { name: /^Thorin/ });
     situacao("ativos"); await screen.findByText("Nenhum personagem neste filtro.");
-    situacao("aguardando"); expect(await screen.findByRole("button", { name: /^Thorin / })).toBeTruthy();
+    situacao("aguardando"); expect(await screen.findByRole("button", { name: /^Thorin/ })).toBeTruthy();
   });
 
   it("mestre arquiva e reativa pela lista; o jogador não recebe a gestão e o arquivado sai das listas de ativos", async () => {
     await criarPersonagem("Thorin"); cleanup(); await montarNaLista(other);
-    await screen.findByRole("button", { name: /^Thorin / }); semAcoesDoCiclo("Thorin");
+    await screen.findByRole("button", { name: /^Thorin/ }); semAcoesDoCiclo("Thorin");
     expect(screen.queryByRole("button", { name: "Selecionar" })).toBeNull();
     cleanup(); await montar(mestreUser); await abrirPersonagens(); await abrirAcoes("Thorin", "Gerenciar personagem");
     let d = await decidir(/Arquivar personagem/); fireEvent.click(d.getByRole("button", { name: "Confirmar" })); await semJanela();
     situacao("ativos"); await screen.findByText("Nenhum personagem neste filtro.");
-    situacao("arquivados"); expect(await screen.findByRole("button", { name: /^Thorin / })).toBeTruthy();
+    situacao("arquivados"); expect(await screen.findByRole("button", { name: /^Thorin/ })).toBeTruthy();
     const fonte = fonteAventureirosDoInicio(registrosEmMemoria("mestre", mestreUser.id, [], registros as never), null, fichasEmMemoria(mestreUser.id, banco), mestreUser.id, true);
     expect(await fonte.listar("ca")).toMatchObject({ ok: true, data: [] });
     expect(await fonte.listarTodos!("ca")).toMatchObject({ ok: true, data: [{ situacao: "arquivado" }] });
@@ -905,8 +905,8 @@ describe("ciclo de vida do personagem", () => {
     const oferta = await janela("Transferência de personagem");
     fireEvent.click(oferta.getByRole("button", { name: "Aceitar personagem" })); await semJanela();
     expect(banco.fichas[0].ownerId).toBe(other.id);
-    await abrirPersonagens(); expect(await screen.findByRole("button", { name: /^Thorin / })).toBeTruthy();
-    cleanup(); await montarNaLista(me); expect((await screen.findByRole("button", { name: /^Thorin / })).closest("li")!.textContent).not.toMatch(/Meu personagem/);
+    await abrirPersonagens(); expect(await screen.findByRole("button", { name: /^Thorin/ })).toBeTruthy();
+    cleanup(); await montarNaLista(me); expect((await screen.findByRole("button", { name: /^Thorin/ })).closest("li")!.textContent).not.toMatch(/Meu personagem/);
   });
 
   it("mestre seleciona todos e exclui de uma vez, digitando a confirmação", async () => {
@@ -947,7 +947,7 @@ describe("ciclo de vida do personagem", () => {
     };
     for (const r of await lerTudo()) { expect(r.ok && r.data).toHaveLength(1); expect(r.ok && r.data[0].nota).toBeUndefined(); }
     cleanup(); await montar(mestreUser); await abrirPersonagens();
-    await screen.findByRole("button", { name: /^Thorin / }); expect(screen.queryByText(/oculto/i)).toBeNull();
+    await screen.findByRole("button", { name: /^Thorin/ }); expect(screen.queryByText(/oculto/i)).toBeNull();
     // o jogador sai: como no banco, a linha pública deixa de ser legível, mas a ficha continua com o mestre
     banco.campanhas.ca.jogadores = banco.campanhas.ca.jogadores.filter(x => x !== me.id);
     registros.dados.splice(0, registros.dados.length);
@@ -958,7 +958,7 @@ describe("ciclo de vida do personagem", () => {
     await criarPersonagem("Thorin"); banco.semCiclo = true;
     for (const quem of [me, mestreUser]) {
       cleanup(); await montar(quem); await abrirPersonagens();
-      await screen.findByRole("button", { name: /^Thorin / });
+      await screen.findByRole("button", { name: /^Thorin/ });
       semAcoesDoCiclo("Thorin");
       expect(screen.queryByRole("button", { name: "Selecionar" })).toBeNull();
     }
