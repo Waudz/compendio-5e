@@ -13,6 +13,7 @@ import { AventureirosContext } from "./AventureirosContext";
 import { CartoesCategoria } from "./compendio/ComponentesCategoria";
 import { useLinhasCampanha, type LinhaCompendio } from "./compendio/consulta";
 import { useFixados } from "./compendio/fixados";
+import { ImagemRegistro } from "./compendio/VisaoRegistro";
 import { useCiclo } from "./CicloPersonagens";
 import { EstadoNoCartao } from "./npc/EstadoNoCartao";
 import { useFichasComNpcs, useVidas } from "./npc/estado";
@@ -110,7 +111,7 @@ export function LocaisFixados({ onOpen, mestre }: { onOpen: (s: TabSpec, mode?: 
     <div className="home-locais-topo">{(fixados.length > 0 || mestre) ? <h2><MapPin size={16} aria-hidden="true"/> Locais fixados</h2> : <span/>}
       <button type="button" className="btn-secondary" onClick={() => onOpen({ kind: "categoria", ref: "descobertas", title: "Documentos" })}><FileText size={14} aria-hidden="true"/> Documentos</button></div>
     {fixados.length > 0 ? <ul className="home-locais-lista">{fixados.map(l => <li key={l.id}><button type="button" className="home-local" onClick={() => onOpen(l.spec)} onContextMenu={ev => aoClicarDireito(ev, l.spec)}>
-        <span className="home-local-foto">{l.image ? <img src={l.image} alt="" width={320} height={180} loading="lazy"/> : <MapPin size={22} aria-hidden="true"/>}</span>
+        <span className="home-local-foto">{l.entry ? <ImagemRegistro entry={l.entry} tamanho={320}/> : <MapPin size={22} aria-hidden="true"/>}</span>
         <span className="home-local-texto"><strong>{l.title}</strong><small>{l.subtitle}</small></span></button></li>)}</ul>
       // sem fixados: o jogador não vê a seção (só o botão Documentos); o mestre ganha um convite discreto que leva à lista de Locais
       : mestre ? <button type="button" className="home-local-vazio" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}><Pin size={14} aria-hidden="true"/> Fixe um local para vê-lo aqui</button> : null}
