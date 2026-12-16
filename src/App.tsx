@@ -35,6 +35,7 @@ import { findTab } from "./workspace";
 import { consumirVoltar, EVENTO_FECHAR_TELA, pedirFicha, registrarAliasPersonagem } from "./voltarInterno";
 import { lerMapaAba } from "./criador/recuperacao";
 import { registrarTitulo, tituloDe, useVersaoRegistros } from "./registrosStore";
+import { tituloDoRegistro } from "./registros";
 import { useRegistros } from "./RegistrosContext";
 import { Panel } from "./Panel";
 import { AbrirEmAbaContext, OrigemAbaContext } from "./abrirEmAba";
@@ -335,7 +336,7 @@ function Workspace({ userId }: { userId: string }) {
       const c = currentPage(node);
       if ((c.kind === "ficha" || c.kind === "documento") && c.ref && !tituloDe(c.ref) && !pedidos.current.has(c.ref)) {
         pedidos.current.add(c.ref);
-        void registrosApi.get(c.ref).then(r => { if (r.ok && r.data) registrarTitulo(c.ref, r.data.title); });
+        void registrosApi.get(c.ref).then(r => { if (r.ok && r.data) registrarTitulo(c.ref, tituloDoRegistro(r.data)); });
       }
     });
   });

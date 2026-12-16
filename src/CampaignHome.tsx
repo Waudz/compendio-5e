@@ -68,7 +68,7 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, memor
     const e: EntradaDiario | null = st.data ? maisRecenteCompartilhada([st.data]) : null;   // defesa: privada nunca aparece aqui
     if (!e) corpo = <p className="muted" data-testid="diario-vazio">Nenhuma entrada compartilhada ainda.</p>;
     else {
-      const data = formatarDataHarptos(e.dataSessao), texto = primeiroParagrafo(e.conteudo), spec: TabSpec = { kind: "documento", ref: e.id, title: e.titulo };
+      const data = formatarDataHarptos(e.dataSessao), texto = primeiroParagrafo(e.conteudo), spec: TabSpec = { kind: "documento", ref: e.id, title: e.numero ? `Sessão ${e.numero} · ${e.titulo}` : e.titulo };
       // o cartão inteiro abre o registro: não há links pequenos dentro dele
       corpo = <button type="button" className="home-diario-card" onClick={() => onOpenContent(spec)} onContextMenu={ev => aoClicarDireito(ev, spec)}>
         <span className="home-diario-tag">{e.numero ? `Última sessão · Sessão ${e.numero}` : "Último diário"}</span><h3>{e.titulo}</h3>{data && <time className="muted">{data}</time>}
@@ -102,7 +102,8 @@ export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false,
   else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
   else if (linhas.length === 0) corpo = <p className="muted" data-testid="aventureiros-vazio">Nenhum aventureiro vinculado a esta campanha.</p>;
   else corpo = <CartoesCategoria rows={linhas} view="lista" onOpen={onOpenContent} listLabel="Aventureiros e companheiros" enxuto padraoPersonagem/>;
-  return <section className="home-sec home-grupo" aria-label="Aventureiros"><h2><Users size={16} aria-hidden="true"/> Aventureiros e companheiros{linhas.length > 0 && <small> ({linhas.length})</small>}{onGerenciar && <button type="button" className="btn-link home-gerenciar" onClick={onGerenciar}>Gerenciar pessoas</button>}</h2>{corpo}</section>;
+  return <section className="home-sec home-grupo" aria-label="Aventureiros"><h2><Users size={16} aria-hidden="true"/> Aventureiros e companheiros{linhas.length > 0 && <small> ({linhas.length})</small>}<button type="button" className="btn-link home-gerenciar" onClick={() => onOpenContent({ kind: "secao", ref: "personagens", title: "Personagens" })}>Todos os personagens →</button></h2>{corpo}
+    {onGerenciar && <button type="button" className="btn-link home-gerenciar-rodape" onClick={onGerenciar}>Gerenciar pessoas</button>}</section>;
 }
 
 /** Locais fixados (no máximo 2, os primeiros da ordem de fixação) com foto retangular, e o acesso aos Documentos. */

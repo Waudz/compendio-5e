@@ -24,7 +24,7 @@ import { Nota } from "./Anotacoes";
 import { useCampaigns } from "./CampaignsContext";
 import { EditorLazy } from "./EditorLazy";
 import { OPCOES_DE_MES, anoDeShieldmeet, ehFesta, formatarDataHarptos, previaTexto, type BlocoTexto, type DataHarptos } from "./inicio";
-import { dataSessao, numeroSessao, ordenarDiario, publicado, validarTitulo, type Registro } from "./registros";
+import { dataSessao, numeroSessao, tituloDoRegistro, ordenarDiario, publicado, validarTitulo, type Registro } from "./registros";
 import { useRegistros } from "./RegistrosContext";
 import { avisarRegistros, novaOrigem, proximoNumeroSessao, publicarExclusao, publicarRegistro, registrarTitulo, useSincronia, useVersaoRegistros } from "./registrosStore";
 import { useUnsavedGuard } from "./unsaved";
@@ -57,7 +57,7 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
   useEffect(() => { setLista(null); }, [cid]);
   useEffect(() => {
     if (!api || !cid) return; let vivo = true;
-    api.list(cid, "diary").then(r => { if (!vivo) return; if (r.ok) { setLista(ordenarDiario(r.data)); setErro(null); } else setErro(r.error); });
+    api.list(cid, "diary").then(r => { if (!vivo) return; if (r.ok) { setLista(ordenarDiario(r.data)); r.data.forEach(x => registrarTitulo(x.id, tituloDoRegistro(x))); setErro(null); } else setErro(r.error); });
     return () => { vivo = false; };
   }, [api, cid, v, tentativa]);
   if (!active) return <div className="content"><h1>Diário</h1><Aviso t="O Diário pertence a uma campanha. Escolha uma campanha ativa na barra lateral."/></div>;
@@ -173,7 +173,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
     window.addEventListener("compendio:editar-registro", f); return () => window.removeEventListener("compendio:editar-registro", f);
   }, [id]);
   const aplicar = useCallback((r: Registro) => {
-    setReg(r); registrarTitulo(id, r.title); setTitulo(r.title); setBlocos(r.content); setEditou(false);
+    setReg(r); registrarTitulo(id, tituloDoRegistro(r)); setTitulo(r.title); setBlocos(r.content); setEditou(false);
     const d = dataSessao(r); setDia(d?.dia ? String(d.dia) : ""); setMes(d ? String(d.festa ?? d.mes) : ""); setAno(d ? String(d.ano) : null); setNumero(numeroSessao(r) ? String(numeroSessao(r)) : "");
   }, [id]);
   useEffect(() => {
@@ -210,7 +210,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
     if (/alterou/i.test(r.error)) { const g = await api!.get(reg!.id); if (g.ok) sinc.sinalizar(g.data); }
     setMsg({ ok: false, t: r.error }); return false;
   // não devolve o texto salvo aos campos: o cursor e o que se digitou durante a gravação ficam como estão
-  }, (r, atual) => { publicarRegistro(r, origem); registrarTitulo(id, r.title); setReg(r); if (atual) setEditou(false); });
+  }, (r, atual) => { publicarRegistro(r, origem); registrarTitulo(id, tituloDoRegistro(r)); setReg(r); if (atual) setEditou(false); });
 
   if (!api) return <div className="content"><Aviso t="Conta necessária."/></div>;
   if (erro) return <div className="content"><Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/></div>;

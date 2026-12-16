@@ -34,6 +34,8 @@ export const dataSessao = (r: Pick<Registro, "meta">): DataHarptos | null => {
   return s && Number.isInteger(s.ano) && (ehFesta(s.festa) || [s.dia, s.mes].every(n => Number.isInteger(n))) ? s as DataHarptos : null;
 };
 /** Número da sessão (opcional: one shots e resumos soltos não têm). */
+/** Título que aparece na barra do topo e nas abas: numa entrada do Diário com número, "Sessão 4 · Título". */
+export const tituloDoRegistro = (r: Pick<Registro, "kind" | "title" | "meta">): string => { const n = r.kind === "diary" ? numeroSessao(r) : null; return n ? `Sessão ${n} · ${r.title}` : r.title; };
 export const numeroSessao = (r: Pick<Registro, "meta">): number | null => { const n = (r.meta as { numero?: unknown }).numero; return typeof n === "number" && Number.isInteger(n) && n > 0 && n < 1000 ? n : null; };
 /** Mais recentes primeiro: data da sessão (ano, mês, dia) e, em empate ou ausência, última atualização. */
 export function ordenarDiario(rs: Registro[]): Registro[] {
