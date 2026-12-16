@@ -42,7 +42,7 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
   memoria: string; terceira?: AbaExtra; /** Dados desta instância em jogo: substituem PV, iniciativa e mostram condições. */ instancia?: { pv?: number; temp?: number; iniciativa?: number; condicoes?: string[]; situacao?: string; exaustao?: number; modificadores?: ModTemporario[]; /** Só o que o NPC guarda entre combates: PV, temporários e condições. */ soVitais?: boolean }; voltar?: ReactNode; acoes?: ReactNode; onAbrirMagia?: (id: string) => void;
 }) {
   const extras = useContext(AbasExtrasContext), registro = useContext(AcoesDoRegistroContext);
-  const abas: [Aba, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ...(conjuraNoBloco(m) ? [["magias", "Magias"] as [Aba, string]] : []), ...(inventario ? [["inventario", "Inventário"] as [Aba, string]] : []), ...(terceira ? [[terceira.id, terceira.rotulo] as [Aba, string]] : []), ...extras.map((e): [Aba, string] => [e.id, e.rotulo])];
+  const abas: [Aba, string][] = [["ficha", "Ficha"], ...(conjuraNoBloco(m) ? [["magias", "Magias"] as [Aba, string]] : []), ...(inventario ? [["inventario", "Inventário"] as [Aba, string]] : []), ...(terceira ? [[terceira.id, terceira.rotulo] as [Aba, string]] : []), ...extras.map((e): [Aba, string] => [e.id, e.rotulo])];
   const [encaixe, setEncaixe] = useState<HTMLElement | null>(null);
   const chave = `compendio5e:ficha-criatura:${memoria}`;
   const [escolhida, setAba] = useState<Aba>(() => { try { const v = sessionStorage.getItem(chave); return abas.find(([a]) => a === v)?.[0] ?? abas.find(([a]) => a === abaInicial)?.[0] ?? "ficha"; } catch { return abaInicial ?? "ficha"; } });
@@ -93,8 +93,7 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
     </section>
     <nav className="ficha-subnav" aria-label="Seções da ficha">{abas.map(([a, rotulo]) => <button key={a} type="button" className={aba === a ? "active" : ""} aria-current={aba === a ? "true" : undefined} onClick={() => trocar(a)}>{rotulo}</button>)}</nav>
     <div className="ficha-conteudo" data-aba={aba} role="region" aria-label={`Detalhes de ${titulo}`}>
-      {aba === "ficha" && <div className="ficha-pilha">{emJogo && !instancia!.soVitais && <ModificadoresTemporarios lista={instancia!.modificadores ?? []} onMudar={lista => onAgir!({ tipo: "modificadores", lista })}/>}<FichaDoMonstro monstro={m}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
-      {aba === "habilidades" && <div className="ficha-pilha"><HabilidadesDoMonstro monstro={m} parte="resto" onAbrirMagia={onAbrirMagia}/></div>}
+      {aba === "ficha" && <div className="ficha-pilha">{emJogo && !instancia!.soVitais && <ModificadoresTemporarios lista={instancia!.modificadores ?? []} onMudar={lista => onAgir!({ tipo: "modificadores", lista })}/>}<FichaDoMonstro monstro={m}/><HabilidadesDoMonstro monstro={m} parte="resto" onAbrirMagia={onAbrirMagia}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
       {aba === "magias" && <div className="ficha-pilha"><HabilidadesDoMonstro monstro={m} parte="magias" onAbrirMagia={onAbrirMagia}/></div>}
       {aba === "inventario" && inventario}
       {extras.find(e => e.id === aba)?.conteudo}

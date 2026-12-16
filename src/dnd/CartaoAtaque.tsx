@@ -8,10 +8,10 @@ export function RolagensDeAtaque({ nome, ataque, desvantagem = false, semAcerto 
   const [resultado, setResultado] = useState(""), [critico, setCritico] = useState(false);
   const bonus = ataque.bonus < 0 ? `−${-ataque.bonus}` : `+${ataque.bonus}`;
   return <div className="ataque-rolagens" role="group" aria-label={`Rolagens: ${nome}`}>
-    {!semAcerto && <button type="button" className="ataque-botao" aria-label={`Rolar acerto de ${nome} (${bonus})${desvantagem ? ", com desvantagem" : ""}`}
+    {!semAcerto && <button type="button" className="ataque-botao" aria-label={`Acerto ${bonus}${desvantagem ? " · desvantagem" : ""}, rolar de ${nome}`}
       onClick={() => { const r = rolarAcerto(ataque.bonus, Math.random, desvantagem ? "desvantagem" : "normal"); setCritico(r.dados[0] === 20); setResultado(`Acerto: ${r.texto}`); }}><Dices size={14} aria-hidden="true"/> Acerto {bonus}{desvantagem ? <small> · desvantagem</small> : null}</button>}
     {ataque.dano.map((o, i) => <button key={i} type="button" className="ataque-botao" title={o.condicao}
-      aria-label={`Rolar dano de ${nome}: ${formulaDaOpcao(o)}${o.condicao ? `, ${o.condicao}` : ""}`}
+      aria-label={`Dano ${formulaDaOpcao(o)}${o.condicao ? ` · ${o.condicao}` : ""}, rolar de ${nome}`}
       onClick={() => setResultado(`Dano${o.condicao ? ` (${o.condicao})` : ""}: ${rolarDano(o, critico).texto}`)}>
       <Dices size={14} aria-hidden="true"/> Dano {formulaDaOpcao(o)}{o.condicao ? <small> · {o.condicao}</small> : null}</button>)}
     {ataque.dano.length > 0 && <label className="ataque-critico"><input type="checkbox" checked={critico} onChange={e => setCritico(e.target.checked)}/> Crítico</label>}

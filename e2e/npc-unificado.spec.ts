@@ -45,7 +45,7 @@ test('NPC sem ficha e com ficha: cabeçalho idêntico em todas as abas; a ficha 
  await janela.getByRole('button',{name:/^Vincular Guarda/}).first().click();
  await expect(janela).toBeHidden();
  const comFicha='Seções da ficha';
- await expect(page.getByRole('navigation',{name:comFicha}).getByRole('button')).toHaveText(['Ficha','Habilidades','Inventário','Identidade']);
+ await expect(page.getByRole('navigation',{name:comFicha}).getByRole('button')).toHaveText(['Ficha','Inventário','Identidade']);
  // a identidade do NPC prevalece: alcunha dele, não o nome da criatura-base
  await expect(page.locator('.ficha-identidade').getByText('O Guardião').first()).toBeVisible();
  await expect(page.locator('.ficha-identidade').getByText('Guard',{exact:true})).toHaveCount(0);
@@ -53,7 +53,7 @@ test('NPC sem ficha e com ficha: cabeçalho idêntico em todas as abas; a ficha 
  expect(base.editar).toEqual(inicial.editar);   // o Editar e o menu não mudam de lugar ao ganhar a ficha
  expect(base.menu).toEqual(inicial.menu);
  expect(base.retrato).toEqual(inicial.retrato);
- for(const aba of ['Habilidades','Inventário','Identidade']){await trocar(page,comFicha,aba);expect(await cabecalho(page)).toEqual(base);}
+ for(const aba of ['Inventário','Identidade']){await trocar(page,comFicha,aba);expect(await cabecalho(page)).toEqual(base);}
  await expectNoHorizontalOverflow(page);
  // um só editor para identidade e ficha, o mesmo do Bestiário
  await trocar(page,comFicha,'Ficha');

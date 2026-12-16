@@ -521,7 +521,7 @@ describe("Compêndio unificado", () => {
     // o mesmo registro passa a mostrar a ficha, aberta na aba Ficha, sem trocar de interface
     const abas = () => within(screen.getByRole("navigation", { name: "Seções da ficha" })).getAllByRole("button").map(x => x.textContent);
     await screen.findByRole("navigation", { name: "Seções da ficha" });
-    expect(abas()).toEqual(["Ficha", "Habilidades", "Inventário", "Identidade"]);
+    expect(abas()).toEqual(["Ficha", "Inventário", "Identidade"]);
     expect(screen.getByRole("region", { name: "Atributos" })).toBeTruthy();
     expect(screen.getAllByRole("heading", { name: "Edric Voss", level: 1 }).length).toBeGreaterThan(0);   // o cabeçalho do NPC e o da ficha
     fireEvent.click(carta().getByRole("button", { name: "Mais ações do NPC" }));
@@ -705,7 +705,7 @@ describe("Compêndio unificado", () => {
     fireEvent.click(await within(janela).findByRole("button", { name: "Vincular Goblin do Bestiário" }));
     // vinculada a ficha, o registro já a mostra, sem botão intermediário
     const secoes = within(await screen.findByRole("navigation", { name: "Seções da ficha" }));
-    expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Habilidades", "Inventário", "Identidade"]);
+    expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Inventário", "Identidade"]);
     expect(screen.getAllByRole("heading", { name: "Edric Voss", level: 1 }).length).toBeGreaterThan(0);   // o cabeçalho do NPC e o da ficha
     expect(screen.getByRole("region", { name: "Atributos" })).toBeTruthy();
     fireEvent.click(secoes.getByRole("button", { name: "Identidade" }));
@@ -722,7 +722,7 @@ describe("Compêndio unificado", () => {
     await screen.findByRole("navigation", { name: "Seções da ficha" });
     const janela = pagina();
     const secoes = within(await within(janela).findByRole("navigation", { name: "Seções da ficha" }));
-    expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Habilidades", "Identidade"]);
+    expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Identidade"]);
     expect(within(janela).getByRole("region", { name: "Atributos" })).toBeTruthy();
     fireEvent.click(secoes.getByRole("button", { name: "Identidade" }));
     expect(await within(janela).findByText("Pântanos")).toBeTruthy();
