@@ -19,6 +19,7 @@ import {EditorConhecimento} from './RegistrosCampanha';
 import {useAcoesDoRegistro} from './acoesDoRegistro';
 import {CabecalhoCategoria,FerramentasCategoria,CartoesCategoria} from './ComponentesCategoria';
 import {pesquisarLinhas,useLinhasCampanha} from './consulta';
+import {useLocaisDoInicio} from './locaisInicio';
 import {FILTROS_DESCOBERTA} from './tiposDescoberta';
 import {BarraDeSelecao,useSelecao} from '../ui/SelecaoMultipla';
 import {BotaoDeSelecao} from '../ui/BarraDeFiltros';
@@ -77,7 +78,8 @@ function Lista({categoria,category,onBack,onOpenContent,abrirLocal,abrirRegistro
  const [liberacao,setLiberacao]=useState(pref?.liberacao??'todos'),filtraLiberacao=!previa&&active?.role==='mestre'&&category==='descobertas';
  useEffect(()=>{cache.set(key,{query,view,order,filter,limit,saber,liberacao});},[key,query,view,order,filter,limit,saber,liberacao]);
  // personagem que virou NPC: o mestre vê o olho (e muda no menu); o jogador só o vê quando o mestre mostrou
- const available=data.rows.filter(r=>category==='personagens'?['npc','character'].includes(r.category):category==='descobertas'?['discovery','item'].includes(r.category)&&r.entry?.registered!==false:r.category===categories[category]).filter(r=>!(ehNpc(r)&&!r.entry&&active?.role!=='mestre'&&ciclo.disponivel&&!ciclo.visivelDe(r.id))).map(r=>ehNpc(r)&&!r.entry&&ciclo.disponivel?{...r,seloManual:ciclo.visivelDe(r.id)?{visivel:true,texto:'Jogadores veem'}:{visivel:false,texto:'Oculto dos jogadores'}}:r);
+  const locaisDoInicio=useLocaisDoInicio().ids,destacados=!previa&&active?.role==='mestre'?locaisDoInicio:null;
+ const available=data.rows.filter(r=>category==='personagens'?['npc','character'].includes(r.category):category==='descobertas'?['discovery','item'].includes(r.category)&&r.entry?.registered!==false:r.category===categories[category]).filter(r=>!(ehNpc(r)&&!r.entry&&active?.role!=='mestre'&&ciclo.disponivel&&!ciclo.visivelDe(r.id))).map(r=>ehNpc(r)&&!r.entry&&ciclo.disponivel?{...r,seloManual:ciclo.visivelDe(r.id)?{visivel:true,texto:'Jogadores veem'}:{visivel:false,texto:'Oculto dos jogadores'}}:r).map(r=>r.category==='location'&&destacados?.includes(r.id)?{...r,selos:[...(r.selos??[]),'inicio' as const]}:r);
  const filters:readonly string[]=category==='personagens'?['Todos','Aventureiros','NPCs']:category==='descobertas'?FILTROS_DESCOBERTA:['Todos',...new Set(available.map(r=>r.filter).filter((x):x is string=>!!x))];
  const filtrados=pesquisarLinhas(available,query).filter(r=>(!grupoSel||grupoSel.members.includes(r.id))&&(categoria!==undefined?(!categoria||(r.filter??'Sem tipo')===categoria):(filter===filters[0]||filter==='Todos'||r.filter===filter))&&(!filtraSaber||passaNoConhecimento(saber,r.entry,r.category))&&(!filtraLiberacao||liberacao==='todos'||!!r.entry?.visible===(liberacao==='liberados'))).sort((a,b)=>compararPersonagens({nome:a.title,meu:a.category==='character'&&a.pc?.meu}, {nome:b.title,meu:b.category==='character'&&b.pc?.meu},order==='inverso')).sort(category==='locais'&&(order==='escala'||order==='escala-inversa')?(a,b)=>compararPorEscala({tipo:a.entry?.fields?.type,nome:a.title},{tipo:b.entry?.fields?.type,nome:b.title},order==='escala-inversa'):()=>0);
  // os fixados sobem para a própria seção e não se repetem abaixo (aventureiros não se fixam)
