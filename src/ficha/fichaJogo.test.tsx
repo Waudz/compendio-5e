@@ -160,12 +160,12 @@ describe("ficha de jogo", () => {
     const itens = within(screen.getByRole("region", { name: "Inventário do personagem" }));
     expect(itens.queryByText("Mochila")).toBeNull();
     fireEvent.click(itens.getByRole("button", { name: "Detalhes de Adaga" }));
-    const detalhes = within(screen.getByRole("dialog", { name: "Adaga" }));
+    // no computador o item abre no painel lateral (a janela fica só no celular)
+    const detalhes = within(await screen.findByRole("heading", { level: 2, name: "Adaga" }).then(h => h.parentElement as HTMLElement));
     expect(detalhes.queryByRole("button", { name: /Abrir no Compêndio/ })).toBeNull();
     expect(detalhes.getByText("Dano")).toBeTruthy();
     fireEvent.click(detalhes.getByRole("button", { name: "Mais ações de Adaga" }));
     expect(screen.getByRole("menuitem", { name: "Descartar" })).toBeTruthy();
-    fireEvent.click(within(screen.getByRole("dialog", { name: "Adaga" })).getByRole("button", { name: "Fechar" }));
     fireEvent.click(screen.getByRole("button", { name: "Ver em grade" }));
     expect(document.querySelector(".ficha-itens.grade")).toBeTruthy();
     expect(screen.getByTestId("carga").textContent).toMatch(/kg de 105 kg/);
