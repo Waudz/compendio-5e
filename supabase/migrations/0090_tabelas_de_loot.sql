@@ -1,4 +1,4 @@
--- 0090: tabelas de loot aleatório das criaturas do Bestiário, por campanha. PROPOSTA, NÃO APLICADA.
+-- 0090: tabelas de loot aleatório das criaturas do Bestiário, por campanha. APLICADA em produção em 16/12.
 -- Aditiva: só cria uma tabela nova (e uma função de versão); nenhum dado existente é lido ou alterado.
 --  * `campaign_loot_tables`: uma linha por campanha com o JSON das tabelas e uma versão (mesmo contrato dos encontros: gravação otimista);
 --  * só o mestre da campanha lê e grava (RLS); jogadores nunca veem as tabelas.
