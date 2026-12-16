@@ -30,6 +30,9 @@ jobs:
       - name: Checagens de documentação e governança
         if: needs.impacto.outputs.nivel == 'quick'
         run: npx vitest run tests/
+      - name: Lint (só erros bloqueiam)
+        if: needs.impacto.outputs.nivel != 'quick'
+        run: npm run lint
       - name: Verificar TypeScript e build
         if: needs.impacto.outputs.nivel != 'quick'
         run: npm run build
