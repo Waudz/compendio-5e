@@ -13,6 +13,7 @@ import { AventureirosContext } from "./AventureirosContext";
 import { CartoesCategoria } from "./compendio/ComponentesCategoria";
 import { useLinhasCampanha, type LinhaCompendio } from "./compendio/consulta";
 import { useFixados } from "./compendio/fixados";
+import { useLocaisDoInicio } from "./compendio/locaisInicio";
 import { ImagemRegistro } from "./compendio/VisaoRegistro";
 import { useCiclo } from "./CicloPersonagens";
 import { EstadoNoCartao } from "./npc/EstadoNoCartao";
@@ -105,16 +106,20 @@ export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false,
 
 /** Locais fixados (no máximo 2, os primeiros da ordem de fixação) com foto retangular, e o acesso aos Documentos. */
 export function LocaisFixados({ onOpen, mestre }: { onOpen: (s: TabSpec, mode?: NavMode) => void; mestre: boolean }) {
-  const { rows } = useLinhasCampanha(), fx = useFixados("locais"), { aoClicarDireito } = useAbrirEmAba();
-  const fixados = fx.ordenar(rows.filter(r => r.category === "location")).slice(0, 2);
-  return <section className="home-sec home-locais" aria-label="Locais fixados">
-    <div className="home-locais-topo">{(fixados.length > 0 || mestre) ? <h2><MapPin size={16} aria-hidden="true"/> Locais fixados</h2> : <span/>}
+  const { rows } = useLinhasCampanha(), fx = useFixados("locais"), { aoClicarDireito } = useAbrirEmAba(), escolhidos = useLocaisDoInicio().ids;
+  const locais = rows.filter(r => r.category === "location");
+  // 1) os que o mestre escolheu para todos (0088); 2) os fixados da própria pessoa; 3) o jogador, sem nenhum: os 2 primeiros que ele já vê
+  const doMestre = (escolhidos ?? []).map(id => locais.find(l => l.id === id)).filter((l): l is LinhaCompendio => !!l);
+  const pessoais = fx.ordenar(locais);
+  const fixados = (doMestre.length ? doMestre : pessoais.length ? pessoais : mestre ? [] : [...locais].sort((x, y) => x.title.localeCompare(y.title, "pt-BR"))).slice(0, 2);
+  return <section className="home-sec home-locais" aria-label="Locais em destaque">
+    <div className="home-locais-topo">{(fixados.length > 0 || mestre) ? <h2><MapPin size={16} aria-hidden="true"/> Locais em destaque</h2> : <span/>}
       <button type="button" className="btn-secondary" onClick={() => onOpen({ kind: "categoria", ref: "descobertas", title: "Documentos" })}><FileText size={14} aria-hidden="true"/> Documentos</button></div>
     {fixados.length > 0 ? <ul className="home-locais-lista">{fixados.map(l => <li key={l.id}><button type="button" className="home-local" onClick={() => onOpen(l.spec)} onContextMenu={ev => aoClicarDireito(ev, l.spec)}>
         <span className="home-local-foto">{l.entry ? <ImagemRegistro entry={l.entry} tamanho={320}/> : <MapPin size={22} aria-hidden="true"/>}</span>
         <span className="home-local-texto"><strong>{l.title}</strong><small>{l.subtitle}</small></span></button></li>)}</ul>
       // sem fixados: o jogador não vê a seção (só o botão Documentos); o mestre ganha um convite discreto que leva à lista de Locais
-      : mestre ? <button type="button" className="home-local-vazio" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}><Pin size={14} aria-hidden="true"/> Fixe um local para vê-lo aqui</button> : null}
+      : mestre ? <button type="button" className="home-local-vazio" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}><Pin size={14} aria-hidden="true"/> Escolha um local para destacar aqui</button> : null}
   </section>;
 }
 
