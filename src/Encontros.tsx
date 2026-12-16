@@ -75,6 +75,14 @@ function useEncontrosSemCombate(loja: ReturnType<typeof useLojaEncontros>, nuvem
 
 export function EncontrosPanel() {
   const { userId, campaignId, podeGerenciar } = useEscopo();
+  if (!userId || !campaignId) return <SemCampanha titulo="Encontros"/>;
+  if (!podeGerenciar) return <AcessoRestrito titulo="Encontros"/>;
+  return <EncontrosConteudo userId={userId} campaignId={campaignId}/>;
+}
+
+/** Conteúdo dos Encontros: só monta com campanha e permissão (os hooks nunca ficam depois de um return antecipado). */
+function EncontrosConteudo({ userId, campaignId }: { userId: string; campaignId: string }) {
+  const { podeGerenciar } = useEscopo();
   const nuvem = useNuvem();
   const loja = useLojaEncontros(userId, campaignId, podeGerenciar, nuvem);
   /** Gravações no combate feitas a partir dos Encontros, em fila. */
@@ -89,8 +97,6 @@ export function EncontrosPanel() {
   const [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<Filtro>("todos"), [renomear, setRenomear] = useState(false), [confirmacao, setConfirmacao] = useState<Confirmacao>();
   const fixados = useFixados("encontros"), secoes = useSecoesAbertas("encontros"), acoesDeFixar = useAcoesDeFixarSecao();
   useEncontrosSemCombate(loja, nuvem, userId, campaignId);
-  if (!userId || !campaignId) return <SemCampanha titulo="Encontros"/>;
-  if (!podeGerenciar) return <AcessoRestrito titulo="Encontros"/>;
   const lista = estado.status === "pronto" ? estado.valor : null;
   const aberto = lista && abertoId ? lista.find(x => x.id === abertoId) ?? null : null;   // some da lista (ex.: excluído em outra sessão): volta à lista
   const enviar = async (enc: Encontro) => {

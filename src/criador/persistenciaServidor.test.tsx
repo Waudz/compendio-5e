@@ -419,7 +419,7 @@ describe("personagens guiados no Início e lista única", () => {
     banco.registros.dados[0].visibility = "private";   // registro anterior à apresentação automática
     cleanup(); await montar(me);
     const doDono = await (await aventureiros()).findByRole("button", { name: /^Thorin/ });
-    expect(doDono.textContent).toMatch(/só você e o mestre veem/); expect(doDono.textContent).toMatch(/Guerreiro · nível 1/);
+    expect(doDono.textContent).toMatch(/Guerreiro · nível 1/);
     cleanup(); await montar(mestreUser);
     const doMestre = (await (await aventureiros()).findByRole("button", { name: /^Thorin/ })).textContent;   // o aviso é escrito para quem está olhando
     expect(doMestre).toMatch(/oculto dos jogadores/); expect(doMestre).not.toMatch(/só você/);

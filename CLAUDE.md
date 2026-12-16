@@ -29,6 +29,5 @@ React 18 + TypeScript + Vite, Mantine 8, BlockNote (editor), FlexLayout, dnd-kit
 ## Evitar
 Sistema paralelo ao existente; formatar data/número à mão (usar Intl pt-BR); `confirm()` do navegador; imagens em base64 no banco (usar Storage); consultas amplas ao PostgREST.
 
-## Testes com falhas conhecidas (16/12/2026: 15 de 1903)
-Vitest: `src/criador/persistenciaServidor.test.tsx` (8), `src/campaignsUI.test.tsx` (6, procuram "Participantes"), `src/imagem/visualizador.test.tsx` (1). Parecem testes desatualizados pelos cartões/telas novos, não bugs do app. E2E: combate-nuvem, criatura-instancia, encontro-ninho. Consertar atualizando o teste ao comportamento atual; nunca pular o teste.
-Lint: `react-hooks/rules-of-hooks` avisa hooks depois de `return` antecipado em `Personagens.tsx` e outro componente (bug real em potencial; corrigir quando mexer neles).
+## Testes com falhas conhecidas (16/12/2026)
+Vitest: 3 testes em `src/criador/persistenciaServidor.test.tsx` (ficha de outro jogador com botão "Adicionar (N)"; guiado privado com aviso; alcunha sob o nome nos cartões novos) seguem desatualizados pelos cartões novos. E2E: combate-nuvem, criatura-instancia, encontro-ninho. Consertar atualizando o teste ao comportamento atual; nunca pular o teste.

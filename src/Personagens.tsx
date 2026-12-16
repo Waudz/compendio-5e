@@ -134,7 +134,15 @@ function useNpcsComFicha(ativo: boolean, fichasDeNpc?: ResumoFicha[], /** Jogado
 }
 
 /** Gerenciamento técnico das fichas: aventureiros e, para o mestre, os NPCs que têm ficha. A história de cada um fica no Compêndio. */
-export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela = false }: { onOpenContent: (s: TabSpec) => void; somenteMeus?: boolean; /** Dentro de "Gerenciar personagens": o título é da janela. */ emJanela?: boolean }) {
+export function PersonagensPanel(props: { onOpenContent: (s: TabSpec) => void; somenteMeus?: boolean; /** Dentro de "Gerenciar personagens": o título é da janela. */ emJanela?: boolean }) {
+  const { active } = useCampaigns(), api = useRegistros();
+  if (!active) return <div className="content"><h1>Personagens</h1><Aviso t="Os personagens pertencem a uma campanha. Escolha uma campanha ativa na barra lateral."/></div>;
+  if (!api) return <div className="content"><h1>Personagens</h1><Aviso t="Conta necessária para usar os personagens."/></div>;
+  return <PersonagensConteudo {...props}/>;
+}
+
+/** Conteúdo: só monta com campanha e conta (os hooks nunca ficam depois de um return antecipado). */
+function PersonagensConteudo({ onOpenContent, somenteMeus = false, emJanela = false }: { onOpenContent: (s: TabSpec) => void; somenteMeus?: boolean; /** Dentro de "Gerenciar personagens": o título é da janela. */ emJanela?: boolean }) {
   const [excluindo, setExcluindo] = useState<string | null>(null);
   const noPainel = useDentroDoPainel();
   const api = useRegistros(), fichas = useFichas(), { active } = useCampaigns(), { user } = useAuth(), v = useVersaoRegistros(), codex = useCodexApi();
@@ -180,8 +188,7 @@ export function PersonagensPanel({ onOpenContent, somenteMeus = false, emJanela 
     if (!d || !regras || !regras.modern2014(d)) return false;
     try { return criacaoIncompleta(regras.sheet2014({ ...d, currentHp: 0 }), d); } catch { return false; }   // ficha que as regras não leem não é acusada
   };
-  if (!active) return <div className="content"><h1>Personagens</h1><Aviso t="Os personagens pertencem a uma campanha. Escolha uma campanha ativa na barra lateral."/></div>;
-  if (!api) return <div className="content"><h1>Personagens</h1><Aviso t="Conta necessária para usar os personagens."/></div>;
+  if (!active || !api) throw new Error("PersonagensConteudo exige campanha e conta");
   const campanhaId = active.campaign.id;
   const novo = () => onOpenContent({ kind: "criador", ref: `novo-${crypto.randomUUID()}`, title: "Novo personagem" });
   /** Criações interrompidas antes de chegarem à campanha (sem nome ou sem conexão): ficam à vista até a pessoa continuar ou excluir. */
