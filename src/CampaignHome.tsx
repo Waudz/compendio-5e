@@ -110,10 +110,10 @@ export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false,
 export function LocaisFixados({ onOpen, mestre }: { onOpen: (s: TabSpec, mode?: NavMode) => void; mestre: boolean }) {
   const { rows } = useLinhasCampanha(), fx = useFixados("locais"), { aoClicarDireito } = useAbrirEmAba(), escolhidos = useLocaisDoInicio().ids;
   const locais = rows.filter(r => r.category === "location");
-  // 1) os que o mestre escolheu para todos (0088); 2) os fixados da própria pessoa; 3) o jogador, sem nenhum: os 2 primeiros que ele já vê
+  // 1) os que o mestre escolheu para todos (0088); 2) os fixados da própria pessoa; sem nenhum, a seção não aparece (nada de locais sorteados)
   const doMestre = (escolhidos ?? []).map(id => locais.find(l => l.id === id)).filter((l): l is LinhaCompendio => !!l);
   const pessoais = fx.ordenar(locais);
-  const fixados = (doMestre.length ? doMestre : pessoais.length ? pessoais : mestre ? [] : [...locais].sort((x, y) => x.title.localeCompare(y.title, "pt-BR"))).slice(0, 2);
+  const fixados = (doMestre.length ? doMestre : pessoais.length ? pessoais : []).slice(0, 2);
   return <section className="home-sec home-locais" aria-label="Locais em destaque">
     {(fixados.length > 0 || mestre) && <div className="home-locais-topo"><h2><MapPin size={16} aria-hidden="true"/> Locais em destaque</h2>
       <button type="button" className="btn-link home-gerenciar" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}>Todos os locais →</button></div>}
