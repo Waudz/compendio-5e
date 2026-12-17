@@ -14,6 +14,7 @@ import {useModoJogador} from "../modoJogador";
 /** Páginas de consulta do Compêndio. São o mesmo conteúdo da janela de consulta (desktop) e da página completa. */
 import {FichaDoNpc} from '../npc/FichaDoNpc';
 import {ROTULO_PESSOA} from './camposDePessoa';
+import {CorpoDePessoa,type PessoaVista} from './CorpoDePessoa';
 import {CriaturaConhecida} from './CriaturaConhecida';
 import {PaginaNpc} from '../npc/PaginaNpc';
 import {ControleVital} from '../npc/ControleVital';
@@ -64,7 +65,7 @@ import {useLinhasCampanha,useIdentidades,nomesCategoria,nomesRegistro} from './c
 import {lerRegra,monstroSpec,npcSpec,regraSpec} from './navegacao';
 import {RotuloVital} from '../npc/ControleVital';
 import type {EstadoVitalidade} from '../npc/estado';
-import {Carta,FatosCarta,NotaDeCompanheiro,type Fato} from './Carta';
+import {Carta,type Fato} from './Carta';
 import {imagemDoMonstro} from '../ficha/imagensCatalogo';
 import {tamanhoDoTipo,rotuloTipoCriatura} from '../catalogue/sistemas/dnd5e-2014/rotulos';
 import type {TabSpec} from '../workspace';
@@ -213,20 +214,21 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  // o personagem-NPC não tem estado vital guardado (0 PV não é morte): enquanto o mestre não registrar outro, aparece como vivo, como os NPCs do registro
  if(p?.situacao==='npc'&&estadoNpc?.id===id&&estadoNpc.estado)fatos.push({k:'vitalStatus',rotulo:ROTULO_PESSOA.vitalStatus,valor:<RotuloVital estado={estadoNpc.estado}/>});
  const descricao=card?card.description:p?.descricao??'';
+ // naturalidade, residência e função liberadas entram na mesma lista de fatos do NPC de registro
+ if(card&&!podeFicha)fatos.push(...([['occupation',card.occupation],['birthplace',card.birthplace],['residence',card.residence]] as const).flatMap(([k,v])=>v?.trim()?[{k,rotulo:ROTULO_PESSOA[k],valor:v.trim()}]:[]));
+ const pessoa:PessoaVista={companheiro:p?.situacao==='npc'&&ciclo.companheiroDe(id),fatos,secoes:descricao?[{k:'description',rotulo:ROTULO_PESSOA.description,conteudo:<p className="cd-texto">{descricao}</p>}]:[]};
  const naJanela=(filho:ReactNode)=>janela?<><BarraDaConsulta titulo={visto?.nome} controles={janela}/><NaCartaContext.Provider value={null}>{filho}</NaCartaContext.Provider></>:<>{filho}</>;
  // a origem do clique não muda a consulta: mestre e dono sempre veem a ficha (com a aba Identidade); os demais, a identidade autorizada
  if(podeFicha&&p&&p.situacao!=='compendio')return naJanela(<Suspense fallback={<Carregando texto="Carregando ficha…" forma="ficha"/>}><FichaDaConsulta id={id} onOpenContent={onOpenContent}/></Suspense>);
  const carta=!p||!visto?<Aviso t={error??'Identidade indisponível nesta campanha.'}/>:<Carta trilha={p.situacao==='npc'?'Personagens / NPC':p.situacao?'Personagens':'Personagens / Aventureiro'} nome={visto.nome} alcunha={visto.alcunha} rotulo={`Identidade pública de ${visto.nome}`}
    linha={[p.situacao!=='npc'&&jogador(atual?.owner)&&`Jogador: ${jogador(atual?.owner)}`].filter(Boolean).join(' · ')||undefined} imagem={<RetratoQuadrado src={card?card.imageUrl:p.retratoUrl} tipo="personagem" tamanho={128} ampliar={visto.nome}/>}
    acoes={gerencia||(active?.role==='mestre'&&bancoDeNpcs&&!previa)?<>{active?.role==='mestre'&&bancoDeNpcs&&<ControleVital noteId={id} acoes={gerencia?[{rotulo:"Gerenciar personagem",icone:Pencil,acao:()=>ciclo.gerenciar(id)}]:[]}/>}{gerencia&&!bancoDeNpcs&&<MenuDeAcoes rotulo="Ações da identidade" acoes={[{rotulo:"Gerenciar personagem",icone:Pencil,acao:()=>ciclo.gerenciar(id)}]}/>}</>:undefined}>
-   {p.situacao==='npc'&&ciclo.companheiroDe(id)&&<NotaDeCompanheiro/>}
-   <FatosCarta fatos={fatos}/>
-   {card&&!podeFicha&&<ConsultaIdentidade historia={{ocupacao:card.occupation,naturalidade:card.birthplace,residencia:card.residence}}/>}
-   {descricao&&<section aria-label={ROTULO_PESSOA.description}><h2>{ROTULO_PESSOA.description}</h2><p className="cd-texto">{descricao}</p></section>}
+   <CorpoDePessoa pessoa={pessoa}>
    {p.situacao==='npc'&&!podeFicha&&<HistoriaLiberada id={id}/>}
    {active?.role==='mestre'&&!card&&p.nota&&<p className="muted">Identidade pública indisponível ({p.nota}).</p>}
    {podeFicha&&<NarrativaDoAventureiro id={id}/>}
    <RelacoesRegistro id={id} onOpenContent={onOpenContent}/>
+   </CorpoDePessoa>
   </Carta>;
  return <div className="content cd-page"><VoltarCompendio onOpenContent={onOpenContent} label="Personagens"/>{carta}</div>;
 }

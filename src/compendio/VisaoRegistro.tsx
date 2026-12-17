@@ -17,6 +17,7 @@ import { deBlocos } from '../registros';
 import { imagemDoItem, imagemDoMonstro } from '../ficha/imagensCatalogo';
 import { iconeDoLocal, CAMPOS, type Campo } from './campos';
 import { ROTULO_PESSOA } from './camposDePessoa';
+import { CorpoDePessoa } from './CorpoDePessoa';
 import { useCapaPadrao } from './imagensDaCampanha';
 import { DescobertasRelacionadas, citaRegistro, ehDescobertaDoVinculo } from './descobertasRelacionadas';
 import { identidadeSpec, registroSpec } from './navegacao';
@@ -34,7 +35,7 @@ import { secoesDaDefinicao, useDefinicao } from './definicoes';
 import { mesmasSecoes } from './ficha';
 import { nomesRegistro, type LinhaCompendio } from './consulta';
 import { useCompanheirosDoGrupo } from './companheirosDoGrupo';
-import { Carta, FatosCarta, NotaDeCompanheiro, type Fato } from './Carta';
+import { Carta, FatosCarta, type Fato } from './Carta';
 import { separarVinculos } from './relacoes';
 import { BotaoReferencia, TextoNarrativo } from './referencias';
 import type { TabSpec } from '../workspace';
@@ -241,16 +242,19 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
     {(mostrar || !!estado) && <>
       {estado}
       {pai && !naPaginaDoLocal && <CaminhoDoLocal key={`${active?.campaign.id}:${active?.role}:${entry.id}:${pai.targetId}`} entry={entry} pai={pai} revisao={items} onAbrir={onOpenContent}/>}
-      {entry.category === 'npc' && (entry.fields?.companion === 'sim' || companheirosDoServidor?.has(entry.id)) && <NotaDeCompanheiro/>}
-      <FatosCarta fatos={fatosMarcados}/>
+      {entry.category === 'npc'
+        ? <CorpoDePessoa pessoa={{ companheiro: entry.fields?.companion === 'sim' || !!companheirosDoServidor?.has(entry.id), fatos: fatosMarcados, secoes: [
+            ...(descricao ? [{ k: 'description', rotulo: ROTULO_PESSOA.description, marca: marca('description'), conteudo: texto(descricao) }] : []),
+            ...longos.map(f => ({ k: f.id, rotulo: f.label, marca: marca(f.id), conteudo: texto(valor(f.id)) }))] }}/>
+        : <FatosCarta fatos={fatosMarcados}/>}
       {comPosse && <Posse id={entry.id} versao={versaoPosse}>{nomes => <p>Em posse de {nomes}</p>}</Posse>}
       {tipo === 'Mapa' && (mapaSemImagem
         ? privado && <p className="muted">Este mapa ainda não tem imagem. Use Editar para adicionar.</p>
         : <section aria-label="Mapa" className="cd-mapa"><h2>Mapa</h2><MapaGrande path={arquivoDoMapa!} titulo={entry.title}/>
             <p className="muted">Toque na imagem para ampliar, arrastar, ajustar à tela ou usar a tela cheia.</p></section>)}
       {apresentacao && <section aria-label="Descrição"><h2>Descrição {marca('context')}</h2>{texto(apresentacao)}</section>}
-      {descricao && (entry.category === 'discovery' && ehDocumento(tipo) ? <TextoDoDocumento blocos={entry.description ?? []} onAbrir={onOpenContent}/> : (tipo === 'Mapa' || entry.category === 'npc') ? <section aria-label="Descrição"><h2>Descrição {marca('description')}</h2>{texto(descricao)}</section> : texto(descricao))}
-      {longos.map(f => !privado && f.id === 'rumor' && entry.category !== 'npc' ? <div key={f.id}>{texto(valor(f.id))}</div> : <section key={f.id}><h2>{f.label} {marca(f.id)}</h2>{texto(valor(f.id))}</section>)}
+      {descricao && (entry.category === 'discovery' && ehDocumento(tipo) ? <TextoDoDocumento blocos={entry.description ?? []} onAbrir={onOpenContent}/> : tipo === 'Mapa' ? <section aria-label="Descrição"><h2>Descrição {marca('description')}</h2>{texto(descricao)}</section> : entry.category === 'npc' ? null : texto(descricao))}
+      {entry.category !== 'npc' && longos.map(f => !privado && f.id === 'rumor' && entry.category !== 'npc' ? <div key={f.id}>{texto(valor(f.id))}</div> : <section key={f.id}><h2>{f.label} {marca(f.id)}</h2>{texto(valor(f.id))}</section>)}
       {textoHabitantes && <section aria-label="Sobre os habitantes">
         <h2>Habitantes {marca('inhabitants')}</h2>
         {textoHabitantes && texto(textoHabitantes)}
