@@ -89,6 +89,7 @@ export function Mobile(_props: Props) {
   const ehRaiz = (s: TabSpec) => s.kind === "campanha" || (s.kind === "secao" && ["planejamento", "iniciativa", "encontros", "meus-personagens", "compendio", "campanhas"].includes(s.ref));
   const currentRef=useRef(current);currentRef.current=current;
   const historyRef=useRef(history);historyRef.current=history;
+  const [avisoSair,setAvisoSair]=useState(false),saidaArmada=useRef(0);
   const menuRef=useRef(menuOpen);menuRef.current=menuOpen;
   const scope = active?.campaign.id ?? "sem-campanha";
   useEffect(() => {
@@ -150,11 +151,17 @@ export function Mobile(_props: Props) {
     let live=true;
     const id=crypto.randomUUID();entry.current=id;
     snapshots.current.clear();snapshots.current.set(id,{screen:home,history:[]});
-    window.history.replaceState({...window.history.state,compendioMobile:true,compendioMobileEntry:id,compendioMobileScope:scope},"",window.location.href);
+    const atual=window.history.state as {compendioMobile?:boolean;compendioMobileBase?:boolean}|null;
+    if(!atual?.compendioMobile&&!atual?.compendioMobileBase){
+      // Abertura sem entrada anterior (PWA instalado, ou reaberto pelo sistema): o primeiro gesto de voltar fecharia o app. Uma entrada-base
+      // fica por baixo; o gesto cai nela, o app volta um passo (ou, no Início, sai de vez).
+      window.history.replaceState({...atual,compendioMobileBase:true},"",window.location.href);
+      window.history.pushState({compendioMobile:true,compendioMobileEntry:id,compendioMobileScope:scope},"",window.location.href);
+    } else window.history.replaceState({...window.history.state,compendioMobile:true,compendioMobileEntry:id,compendioMobileScope:scope},"",window.location.href);
     const aoVoltar = (event: PopStateEvent) => {
       if(peloBotao.current){peloBotao.current=false;return;}
       if(consumirVoltar(event))return;
-      const state=event.state as {compendioMobileEntry?:string;compendioMobileScope?:string}|null;
+      const state=event.state as {compendioMobileEntry?:string;compendioMobileScope?:string;compendioMobileBase?:boolean}|null;
       // Entrada de histórico que este app não reconhece (ou cujo retrato se perdeu): com telas anteriores, o gesto volta uma tela
       // e refaz a marca; sem isto o gesto ficava sem efeito e o seguinte fechava o aplicativo.
       const semAlvo=()=>{
@@ -164,6 +171,19 @@ export function Mobile(_props: Props) {
         window.history.pushState({compendioMobile:true,compendioMobileEntry:id,compendioMobileScope:scope},"",window.location.href);
         setScreen(anteriores[anteriores.length-1]);setHistory(previa);
       };
+      if(state?.compendioMobileBase){
+        // chegou à base: com telas anteriores volta uma; senão, fora do Início vai ao Início; no Início, sai do app
+        const baseState={compendioMobile:true,compendioMobileEntry:entry.current,compendioMobileScope:scope};
+        const anteriores=historyRef.current;
+        if(menuRef.current){setMenuOpen(false);window.history.pushState(baseState,"",window.location.href);return;}
+        if(anteriores.length){semAlvo();return;}
+        if(currentRef.current!==tabId(home)){const id=crypto.randomUUID();entry.current=id;snapshots.current.set(id,{screen:home,history:[]});window.history.pushState({...baseState,compendioMobileEntry:id},"",window.location.href);setScreen(home);setHistory([]);return;}
+        // no Início: o primeiro gesto só avisa; um segundo, em poucos segundos, sai do app
+        if(saidaArmada.current){window.clearTimeout(saidaArmada.current);saidaArmada.current=0;setAvisoSair(false);window.history.back();return;}
+        window.history.pushState(baseState,"",window.location.href);setAvisoSair(true);
+        saidaArmada.current=window.setTimeout(()=>{saidaArmada.current=0;setAvisoSair(false);},2500);
+        return;
+      }
       if(state?.compendioMobileScope!==scope||!state.compendioMobileEntry){semAlvo();return;}
       const target=snapshots.current.get(state.compendioMobileEntry);if(!target){semAlvo();return;}
       if(menuRef.current){setMenuOpen(false);window.history.pushState({compendioMobile:true,compendioMobileEntry:entry.current,compendioMobileScope:scope},"",window.location.href);return;}
@@ -230,6 +250,7 @@ export function Mobile(_props: Props) {
       {navItems.map(item => <button key={item.label} className={!menuOpen && item.selected ? "active" : ""} aria-current={!menuOpen && item.selected ? "page" : undefined} onClick={() => navigate(item.spec)}><item.icon size={22}/><span>{item.label}</span></button>)}
       <button className={menuOpen ? "active" : ""} aria-current={menuOpen ? "page" : undefined} onClick={abrirMenu}><Menu size={22}/><span>Menu</span></button>
     </nav>
+    {avisoSair && <div className="mobile-aviso-sair" role="status">Toque novamente para sair</div>}
     {acoes && <ContextMenu menu={acoes} onClose={() => setAcoes(null)}/>}
   </div></AbrirEmAbaContext.Provider>;
 }

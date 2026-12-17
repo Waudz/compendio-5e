@@ -15,11 +15,15 @@ export function useRetornoLocal(fechar:()=>void,raiz:RefObject<HTMLElement>){
  const origem=useContext(OrigemAbaContext),acao=useRef(fechar);acao.current=fechar;
  useEffect(()=>{
   if(!origem)return;
-  const marcador=crypto.randomUUID();
-  window.history.pushState({...window.history.state,compendioDetalhe:marcador},'');
-  const ui=()=>{acao.current();if(window.history.state?.compendioDetalhe===marcador)window.history.back();};
+  // Sem entrada extra no histórico do navegador: o gesto "voltar" do sistema dispara popstate, o passo interno é desfeito e a entrada atual é refeita.
+  // (Entradas extras ficavam mortas ao sair da tela e podiam ser puladas pelo Chrome, deixando o gesto fechar o PWA.)
+  const estado=window.history.state;
+  const ui=()=>{acao.current();};
   retornos.set(origem,ui);avisar();
-  const remover=registrarVoltar(()=>{if(!estaVisivel(raiz.current))return false;acao.current();return true;});
+  const remover=registrarVoltar(()=>{
+   if(!estaVisivel(raiz.current))return false;
+   acao.current();window.history.pushState(estado,'',window.location.href);return true;
+  });
   return()=>{remover();if(retornos.get(origem)===ui){retornos.delete(origem);avisar();}};
  },[origem,raiz]);
  return !!origem;
