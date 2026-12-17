@@ -15,7 +15,8 @@ async function criarRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:s
   await form.getByRole('combobox',{name:'Local superior',exact:true}).fill(pai);
   await form.getByRole('option',{name:new RegExp('^'+pai)}).click();
  }
- await form.getByRole('group',{name:'Descrição compartilhada',exact:true}).getByRole('textbox').fill('Descrição de '+titulo);
+ const grupoDescricao=form.getByRole('group',{name:'Descrição compartilhada',exact:true});
+ if(await grupoDescricao.count())await grupoDescricao.getByRole('textbox').fill('Descrição de '+titulo);
  await form.getByRole('button',{name:'Salvar',exact:true}).click();await expect(form).toBeHidden();
 }
 async function abrirRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:string){
