@@ -12,12 +12,12 @@ test('anotação ganha páginas: acrescentar, renomear, trocar e reordenar', asy
   await expect(abas.getByRole('tab', { name: 'Página 2', selected: true })).toBeVisible();
   await page.getByRole('group', { name: 'Texto da anotação' }).getByRole('textbox').first().click();
   await page.keyboard.type('Taverna');
-  await abas.getByRole('button', { name: /Ações de Página 2/ }).click();
+  await abas.getByRole('tab', { name: 'Página 2', selected: true }).click();
   await page.getByRole('menuitem', { name: 'Renomear' }).click();
   await page.getByRole('textbox', { name: 'Nome da página' }).fill('Taverna do Javali');
   await page.keyboard.press('Enter');
   await expect(abas.getByRole('tab', { name: 'Taverna do Javali' })).toBeVisible();
-  await abas.getByRole('button', { name: /Ações de Taverna do Javali/ }).click();
+  await abas.getByRole('tab', { name: 'Taverna do Javali' }).click();
   await page.getByRole('menuitem', { name: 'Mover para a esquerda' }).click();
   await expect(abas.getByRole('tab').first()).toHaveText('Taverna do Javali');
   await abas.getByRole('tab').nth(1).click();
@@ -57,4 +57,24 @@ test('celular: deslizar na anotação só troca de página quando há outra do l
   await page.waitForTimeout(600);
   await expect(abas.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
+test('arrastar uma aba só anda na horizontal e a barra fica limpa', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1440) <= 700, 'Arrasto com mouse; no celular é pressionar e arrastar.');
+  await openDemo(page, 'mestre');
+  await navigate(page, 'Anotações');
+  await page.getByRole('button', { name: 'Nova anotação', exact: true }).click();
+  const abas = page.getByRole('tablist', { name: 'Páginas da anotação' });
+  await abas.getByRole('button', { name: 'Página', exact: true }).click();
+  await expect(abas.getByRole('button')).toHaveCount(1);   // só "+ Página": sem alças nem menus à mostra
+  await abas.getByRole('tab', { name: 'Página 2' }).dblclick();
+  await page.getByRole('textbox', { name: 'Nome da página' }).fill('Cena'); await page.keyboard.press('Enter');
+  const a = (await abas.getByRole('tab').first().boundingBox())!, b = (await abas.getByRole('tab').nth(1).boundingBox())!;
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+  await page.mouse.move(a.x + a.width / 2 + 20, a.y + a.height / 2 + 60, { steps: 4 });
+  await page.mouse.move(b.x + b.width - 4, a.y + a.height / 2 + 90, { steps: 6 });
+  const mexeu = await abas.getByRole('tab').first().evaluate(e => (e.parentElement as HTMLElement).style.transform);
+  expect(mexeu).toMatch(/translate3d\(-?[\d.]+px, 0px, 0px\)/);
+  await page.mouse.up();
+  await expect(abas.getByRole('tab').first()).toHaveText('Cena');
 });
