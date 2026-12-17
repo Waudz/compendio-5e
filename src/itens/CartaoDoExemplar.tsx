@@ -31,10 +31,10 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   const detalhes = [raridadeVisivel(item) ? capitalizar(raridadeRotulo(raridadeVisivel(item) as Parameters<typeof raridadeRotulo>[0])) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null, valor && !comercial ? `${textoDoValor(valor)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ');
   // quantidade à direita, antes das reticências: alinhada em todos os cartões, com a ação (Usar, Equipar) à esquerda dela
   const comControle = !ilimitado && !!quantidade && !selecao && empilha(item);
-  return <LinhaDeInventario className={semEstoque ? 'sem-estoque' : undefined} nome={nomeOriginal && nomeOriginal !== nome ? nomeOriginal : nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item)} contagem={ilimitado?undefined:item.quantity}
+  return <LinhaDeInventario className={semEstoque ? 'sem-estoque' : undefined} nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item)} contagem={ilimitado?undefined:item.quantity}
     selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}{comControle && <ControleDeQuantidade valor={item.quantity} min={quantidade.min} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/>}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
-        {nomeOriginal && nomeOriginal !== nome && <p>{nome}</p>}
+        {nomeOriginal && nomeOriginal !== nome && <p>{nomeOriginal}</p>}
         {efeito && <p className="item-efeito" title={duasMaos ? `${duasMaos} com duas mãos` : undefined}>{duasMaos ? comDuasMaos(efeito, duasMaos) : efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}</p>}
         {semEstoque && <p className="item-estado item-estado-sem">Sem estoque</p>}
         {oculto && <p className="item-estado">Não identificado</p>}
