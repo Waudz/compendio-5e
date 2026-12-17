@@ -16,7 +16,7 @@ const descoberta: Campo[] = [
   { sePreenchido: true, id: 'origin', label: 'Origem' },
   { sePreenchido: true, id: 'context', label: 'Contexto', long: true },
   { sePreenchido: true, id: 'purpose', label: 'Finalidade', long: true },
-  { ...historia, sePreenchido: true },
+  historia,
 ];
 export const TIPOS_LOCAL = ['Plano', 'Mundo', 'Continente', 'Região', 'Sub-região', 'Reino', 'Ilha', 'Floresta', 'Montanha', 'Rio', 'Lago', 'Deserto', 'Caverna', 'Cidade', 'Vila', 'Aldeia', 'Povoado', 'Bairro', 'Distrito', 'Rua', 'Praça', 'Taverna', 'Bar', 'Hospedaria', 'Loja', 'Oficina', 'Castelo', 'Fortaleza', 'Torre', 'Templo', 'Residência', 'Ruína', 'Masmorra', 'Acampamento', 'Esconderijo', 'Localidade', 'Estrada', 'Pântano', 'Cemitério', 'Ponte', 'Biblioteca', 'Porto', 'Fazenda', 'Prisão', 'Mina', 'Estabelecimento', 'Construção', 'Outro'] as const;
 /** Escala geográfica, do mais abrangente ao menor, para ordenar o catálogo de Locais. Só reordena os tipos existentes (TIPOS_LOCAL); locais sem tipo ficam sempre por último. */

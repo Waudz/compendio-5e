@@ -10,7 +10,7 @@ import { capacidadesDoLocal } from "./campos";
 import { ComerciosPorOferta, useOfertasDoRegistro } from "../npc/ComerciosPorOferta";
 import { ComboboxRegistro } from "../ui/ComboboxRegistro";
 import { SeletorRetrato } from "../ui/SeletorRetrato";
-import { Eye, Flag, Image as ImageIcon, MapPin, UserRound } from "lucide-react";
+import { Eye, Flag, Image as ImageIcon, Lock, MapPin, UserRound } from "lucide-react";
 import {VITALIDADES,avisarVida,useBancoDeNpcs,type EstadoVitalidade} from "../npc/estado";
 import {novaOperacao} from "../vitais/vitais";
 import { Modal } from "../ui/Modal";
@@ -26,7 +26,8 @@ import { avisarRegistros } from "../registrosStore";
 import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDoTipo, rotuloDoPapel, tipoDaDescoberta, TIPOS_DOCUMENTO, TIPO_PADRAO, ehDocumento, rotuloDoTipo, type Papel } from "./tiposDescoberta";
 import { useUnsavedGuard } from "../unsaved";
 import { avisarGrupos, useGruposDeNpcs } from "./gruposDeNpcs";
-import { Fragment, useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { Marca } from "../ui/Visibilidade";
 import { OrigemAbaContext } from "../abrirEmAba";
 import { ScrollText, ExternalLink, Maximize2 } from "lucide-react";
 import { VisualizadorImagem } from "../imagem/VisualizadorImagem";
@@ -198,6 +199,8 @@ const PAPEIS: readonly Papel[] = ['author', 'recipient', 'creator'];
 /** Vínculo de um registro que ainda não foi salvo. */
 const NOVO = "__novo__";
 /** Ocupação e localização do NPC ficam numa linha própria do formulário. */
+/** Campos do NPC que o mestre mostra ou esconde com o olho, direto na edição. */
+const CHAVES_DO_OLHO = ["nickname", "race", "occupation", "birthplace", "residence", "history", "description"];
 const LOCALIZACAO_NPC = ["birthplace", "residence"];   // a Função tem linha própria
 export function EditorConhecimento({
   entry,
@@ -224,9 +227,12 @@ export function EditorConhecimento({
   const [registroParaComercio, setRegistroParaComercio] = useState("");
   // "salvar e escolher o que os jogadores veem": a janela de conhecimento abre depois de salvar, sem disputar a versão do registro
   const verDepois = useRef(false);
-  // NPC: "Mostrar aos jogadores" ao lado de Função. NPC novo nasce desligado; no existente vale o estado atual e só muda se o mestre mexer.
-  const funcaoInicial = !!entry && (entry.revealed ?? []).includes("occupation");
-  const [mostrarFuncao, setMostrarFuncao] = useState(entry ? funcaoInicial : true);   // NPC novo: a função nasce visível (o registro em si continua oculto)
+  // NPC: um olho por campo (o mesmo gesto da ficha do jogador). NPC novo nasce só com a função visível (o registro em si continua oculto);
+  // no existente vale o estado atual. O que não é desta lista (níveis, imagem, nome, ficha…) segue na janela "Gerenciar conhecimento".
+  const [liberadas, setLiberadas] = useState<string[]>(entry ? (entry.revealed ?? []).filter(k => CHAVES_DO_OLHO.includes(k)) : ["occupation"]);
+  const liberadasIniciais = useRef(entry ? (entry.revealed ?? []).filter(k => CHAVES_DO_OLHO.includes(k)).sort().join() : "");
+  const alternarOlho = (k: string) => setLiberadas(l => l.includes(k) ? l.filter(x => x !== k) : [...l, k]);
+  const olho = (k: string, rotulo: string) => <Marca publico={liberadas.includes(k)} campo={rotulo} onTrocar={() => alternarOlho(k)}/>;
   // NPC: vínculo principal (um só); quem o vê é decidido na visibilidade do próprio vínculo (vale para todos os membros)
   const gruposDeNpcs = useGruposDeNpcs(), [vinculoPrincipal, setVinculoPrincipal] = useState<string | null>(null);
   const vinculoAtual = (entry ? gruposDeNpcs.grupos.find(g => g.members.includes(entry.id))?.id : undefined) ?? "";
@@ -407,11 +413,11 @@ export function EditorConhecimento({
         if(falhas.length)window.alert(`O registro foi salvo, mas ${falhas.length} vínculo(s) não puderam ser criados (${falhas.join(', ')}). Adicione-os pela página do registro.`);
       } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
       if (removeImage && id && category === "npc" && entry?.characterSheet && fichas) await esquecerRetratoDaFicha(fichas, id);
-      if (category === "npc" && id && mostrarFuncao !== funcaoInicial) {
+      if (category === "npc" && id && [...liberadas].sort().join() !== liberadasIniciais.current) {
         const atual = (await api.list(active.campaign.id)).find(x => x.id === id);
         if (atual) {
-          const chaves = (atual.revealed ?? []).filter(k => k !== "occupation");
-          await api.reveal(active.campaign.id, id, atual.version, { visible: atual.visible, revealed: mostrarFuncao ? [...chaves, "occupation"] : chaves, category: atual.category });
+          const chaves = (atual.revealed ?? []).filter(k => !CHAVES_DO_OLHO.includes(k));
+          await api.reveal(active.campaign.id, id, atual.version, { visible: atual.visible, revealed: [...chaves, ...liberadas], category: atual.category });
         }
       }
       if (category === "npc" && id && vinculoPrincipal !== null && vinculoPrincipal !== vinculoAtual && api.integrantesDoGrupo) {
@@ -475,7 +481,7 @@ export function EditorConhecimento({
         onTexto={(t) => { if (escolhido) soltar(); setFields((x) => ({ ...x, [papel]: t })); }}/>
     </div>;
   };
-  const campo = (f: Campo) => {
+  const campoBase = (f: Campo) => {
     const value = fields[f.id] ?? "", set = (v: string) => setFields((x) => ({ ...x, [f.id]: v }));
     // o tipo sempre tem um valor válido e decide se há posse; um valor antigo é mostrado com o nome atual sem ser regravado
     if (f.id === "type" && ehDescoberta) { const rotulo = documento ? "Tipo de documento" : f.label; return <label key={f.id}>{rotulo}
@@ -523,9 +529,10 @@ export function EditorConhecimento({
         {f.ajuda && <small className="muted">{f.ajuda}</small>}
       </label>
     );
-    return category === "npc" && f.id === "occupation" ? <Fragment key={f.id}>{rotulo}
-      <label className="cd-check"><input type="checkbox" checked={mostrarFuncao} onChange={(e) => setMostrarFuncao(e.target.checked)}/> Mostrar a função aos jogadores</label></Fragment> : rotulo;
+    return rotulo;
   };
+  // NPC: o olho ao lado de cada campo que o mestre pode mostrar aos jogadores (inclusive os de vínculo e os textos longos)
+  const campo = (f: Campo) => category === "npc" && CHAVES_DO_OLHO.includes(f.id) ? <div key={f.id} className="campo-visivel">{campoBase(f)}{olho(f.id, f.label)}</div> : campoBase(f);
   const [relacionadosAbertos, setRelacionadosAbertos] = useState(false);
   const relacionadosVisiveis = linksDoRascunho.filter((l) => !vagas.some((v) => v.kind === l.kind && v.outgoing === l.outgoing) && !(novaForma && l.outgoing && ehPapel(l.kind))).length;
   const temRelacionados = relacionadosVisiveis > 0;
@@ -578,6 +585,7 @@ export function EditorConhecimento({
         <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <div className="cd-rapido-resto" hidden={rapido}>
+      {category === "npc" && <p className="muted identidade-legenda">Toque no ícone de cada campo: <Eye size={13} aria-hidden="true"/> os jogadores veem; <Lock size={13} aria-hidden="true"/> só você vê.</p>}
       {campos.filter((f) => !f.long && !(category === "npc" && (LOCALIZACAO_NPC.includes(f.id) || f.id === "occupation"))).map(campo)}
       {category==="npc"&&campos.some(f=>f.id==="occupation")&&<div className="cd-editor-funcao">{campos.filter(f=>f.id==="occupation").map(campo)}</div>}
       {category==="npc"&&<div className="cd-editor-trio">{campos.filter((f) => LOCALIZACAO_NPC.includes(f.id)).map(campo)}</div>}
@@ -604,7 +612,8 @@ export function EditorConhecimento({
       {documento ? <div className="campo-editor"><span className="campo-rotulo">Conteúdo</span>
         <EditorLazy inicial={blocos} rotulo="Conteúdo" citaveis={citaveis} onChange={(b) => { setBlocos(b); setEditouBlocos(true); }}/>
         </div> : <>
-      <CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={(v) => { setEditouTexto(true); setText(v); }} citaveis={citaveis} /></>}
+      {category === "npc" ? <div className="campo-visivel"><CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={(v) => { setEditouTexto(true); setText(v); }} citaveis={citaveis} />{olho("description", "Descrição")}</div>
+        : <CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={(v) => { setEditouTexto(true); setText(v); }} citaveis={citaveis} />}</>}
       <div className="cd-editor-longos">{campos.filter((f) => f.long && !(documento && f.id === "context") && !(category === "npc" && f.id === "summary")).map(campo)}</div>
       {(!novaForma || linksDoRascunho.some((l) => !(l.outgoing && ehPapel(l.kind)))) && <section className="cd-relations" aria-label="Vínculos">
           {category === "npc" ? <button type="button" className="btn-link cd-relacionar-alguem" aria-expanded={relacionadosAbertos || temRelacionados} onClick={() => setRelacionadosAbertos(v => !v)}>{temRelacionados ? `Relacionados (${relacionadosVisiveis})` : relacionadosAbertos ? "Relacionados" : "+ Relacionar alguém"}</button> : <h3>Vínculos</h3>}

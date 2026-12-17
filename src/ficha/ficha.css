@@ -453,4 +453,4 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 
 /* abas do local: mesmo fundo da página (sem a faixa mais escura) */
 .local-conteudo .ficha-subnav.abas-padrao { background: var(--superficie); }
-.formulario-identidade .identidade-legenda { display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin:0; font-size:12px; }
+.formulario-identidade .identidade-legenda, .cd-form-npc .identidade-legenda { display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin:0; font-size:12px; }

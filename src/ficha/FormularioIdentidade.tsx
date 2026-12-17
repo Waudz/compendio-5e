@@ -7,6 +7,7 @@ import type { CharacterDraft } from "../rules/character-domain";
 import { ehVisivel, ORIGEM_PUBLICA, publicIdentityCard, type ChaveVisivel, type PublicIdentity, type SheetPublicSource } from "../rules/public-identity";
 import { races2014 } from "../criador/regras-2014";
 import { Marca } from "../ui/Visibilidade";
+import { useOlhosDoMestre } from "./olhosDoMestre";
 import "../ui/ui.css";
 import { CamposDeOrigem } from "../ui/CamposHistoria";
 import { BotaoReferencia } from "../compendio/referencias";
@@ -21,11 +22,12 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
   /** O mestre editando a ficha de outra pessoa: a apresentação aos jogadores é só do dono. */ somenteFicha?: boolean;
   campaignId: string; nomeRef?: Ref<HTMLInputElement>; /** Ficha de NPC: a preferência de nome é da página dele. */ semExibicao?: boolean; comRetrato?: boolean; rotuloDoNome?: string;
 }) {
+  const olhos = useOlhosDoMestre();   // mestre editando personagem que virou NPC: o olho decide o que os jogadores veem
   const historia: Historia = draft.story ?? {};
   const contar = (h: Historia) => onDraft({ ...draft, story: h });
   const texto = (id: keyof Historia, rotulo: string, linhas: number, maximo: number) => <div className="campo-visivel"><label>{rotulo}
     <textarea aria-label={rotulo} rows={linhas} maxLength={maximo} value={historia[id] ?? ""} onChange={e => contar({ ...historia, [id]: e.target.value })}/></label>
-    <Marca publico={false} campo={rotulo}/></div>;
+    {olhos && id === "historia" ? <Marca publico={olhos.liberadas.includes("history")} campo={rotulo} onTrocar={() => olhos.trocar("history")}/> : <Marca publico={false} campo={rotulo}/>}</div>;
   const trocar = (k: ChaveVisivel) => {
     const publico = !ehVisivel(identity, k), proxima: PublicIdentity = { ...identity, visivel: { ...identity.visivel, [k]: publico } };
     // a descrição escondida sai da linha pública (legível pelos jogadores) e fica guardada na ficha privada
@@ -36,7 +38,8 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
     }
     onIdentity(proxima);
   };
-  const marca = (k: ChaveVisivel, campo: string) => <Marca publico={ehVisivel(identity, k)} campo={campo} desativada={somenteFicha} onTrocar={() => trocar(k)}/>;
+  const marca = (k: ChaveVisivel, campo: string) => olhos ? <Marca publico={olhos.liberadas.includes(k)} campo={campo} onTrocar={() => olhos.trocar(k)}/>
+    : <Marca publico={ehVisivel(identity, k)} campo={campo} desativada={somenteFicha} onTrocar={() => trocar(k)}/>;
   const descricaoPublica = ehVisivel(identity, "description");
   const cartao = publicIdentityCard(identity, { ...origem, portrait: draft.portrait ?? origem.portrait, display: draft.nameDisplay });
   const semNome = !somenteFicha && !cartao.name && !cartao.alias;

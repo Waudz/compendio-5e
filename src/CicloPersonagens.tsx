@@ -18,6 +18,7 @@ import type { Kind } from "./workspace";
 import { Modal } from "./ui/Modal";
 import { useVidas, VITALIDADES, type EstadoVitalidade } from "./npc/estado";
 import type { Historia } from "./ficha/lugares";
+import { OlhosDoMestreContext } from "./ficha/olhosDoMestre";
 
 /** Pede ao workspace (computador e celular) que feche as páginas que o usuário não pode mais acessar. */
 export const CICLO_ACESSO = "compendio:ciclo-acesso";
@@ -382,8 +383,7 @@ function ConhecimentoDoCiclo({ id, onFechar }: { id: string; onFechar: () => voi
       aviso={`Ao salvar, o que não estiver marcado deixa de aparecer aos jogadores: Nome (e alcunha), Raça, Classe e nível${historia ? ", Função, Naturalidade, Residência, Descrição e História" : ""}. O retrato segue como está.`}
       onSalvar={r => {
         setGravando(true); setErroCompleto("");
-        const identidade = [...(r.revealed.includes("name") ? ["name"] : []), ...(r.revealed.includes("race") ? ["race"] : []), ...(r.revealed.includes("class") ? ["class"] : []),
-          ...(historia ? (["occupation", "birthplace", "residence", "description"] as const).filter(k => r.revealed.includes(k)) : [])];
+        const identidade = historia ? identidadeDaLista(r.revealed) : identidadeDaLista(r.revealed).filter(k => k === "name" || k === "race" || k === "class");
         void ciclo.gravarConhecimento(id, { nivel: r.level ?? null, liberado: r.revealed, visivel: r.visible })
           .then(async ok => {
             if (!ok) return "Não foi possível salvar. Tente de novo.";
@@ -411,4 +411,31 @@ function ConhecimentoSimplesDoCiclo({ id, onFechar }: { id: string; onFechar: ()
       {erro && <p role="alert">{erro}</p>}
     </div>
   </Modal>;
+}
+
+/** Identidade pública que o servidor aplica a partir da lista liberada de um personagem que virou NPC (o mesmo cálculo da janela "Gerenciar conhecimento"). */
+export const identidadeDaLista = (liberado: readonly string[]) => [...(liberado.includes("name") ? ["name"] : []), ...(liberado.includes("race") ? ["race"] : []), ...(liberado.includes("class") ? ["class"] : []),
+  ...(["occupation", "birthplace", "residence", "description"] as const).filter(k => liberado.includes(k))];
+
+/** Na edição da ficha de um personagem que virou NPC, o mestre mostra ou esconde cada campo com o olho (a janela "Gerenciar conhecimento" segue para níveis e visível/oculto). */
+export function OlhosDoCiclo({ id, children }: { id: string; children: ReactNode }) {
+  const ciclo = useCiclo(), { active } = useCampaigns();
+  const ehNpc = active?.role === "mestre" && ciclo.situacaoDe(id) === "npc";
+  const [dados, setDados] = useState<ConhecimentoDoCiclo | null>(null), [ocupado, setOcupado] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    if (ehNpc) void ciclo.lerConhecimento(id).then(d => { if (vivo) setDados(d); });
+    return () => { vivo = false; };
+  }, [id, ehNpc]);
+  if (!ehNpc || !dados) return <>{children}</>;
+  const liberadas = dados.liberado.includes("occupation") && !dados.liberado.includes("class") ? [...dados.liberado, "class"] : dados.liberado;
+  const trocar = async (k: string) => {
+    if (ocupado) return;
+    setOcupado(true);
+    const novo = (liberadas.includes(k) ? liberadas.filter(x => x !== k) : [...liberadas, k]).sort();
+    const ok = await ciclo.gravarConhecimento(id, { ...dados, liberado: novo });
+    if (ok) { await ciclo.gravarIdentidade(id, identidadeDaLista(novo)); setDados({ ...dados, liberado: novo }); }
+    setOcupado(false);
+  };
+  return <OlhosDoMestreContext.Provider value={{ liberadas, trocar: k => void trocar(k) }}>{children}</OlhosDoMestreContext.Provider>;
 }
