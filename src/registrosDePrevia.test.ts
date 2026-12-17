@@ -25,3 +25,13 @@ describe("registros na visão de jogador", () => {
     expect(api.update).not.toHaveBeenCalled();
   });
 });
+
+import { numeroSessao, tituloDoRegistro } from "./registros";
+describe("sessão 0", () => {
+  it("aceita 0 como número e mostra no título", () => {
+    const r = { kind: "diary", title: "One shot", meta: { numero: 0 } } as never;
+    expect(numeroSessao(r)).toBe(0);
+    expect(tituloDoRegistro(r)).toBe("Sessão 0 · One shot");
+    expect(numeroSessao({ meta: {} } as never)).toBeNull();
+  });
+});

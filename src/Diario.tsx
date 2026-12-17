@@ -43,8 +43,8 @@ export function Visibilidade({ compartilhada }: { compartilhada: boolean }) {
 const emEdicao = new Set<string>(), recemCriados = new Set<string>();
 /** Número da sessão digitado: vazio ou inválido não grava nada (é opcional). */
 /** "Sessão 4", quando a entrada tem número. */
-const rotuloSessao = (r: Registro) => { const n = numeroSessao(r); return n ? `Sessão ${n}` : null; };
-const numeroNoMeta = (t: string): { numero?: number } => { const n = Number(t.trim()); return t.trim() && Number.isInteger(n) && n > 0 && n < 1000 ? { numero: n } : {}; };
+const rotuloSessao = (r: Registro) => { const n = numeroSessao(r); return n !== null ? `Sessão ${n}` : null; };
+const numeroNoMeta = (t: string): { numero?: number } => { const n = Number(t.trim()); return t.trim() && Number.isInteger(n) && n >= 0 && n < 1000 ? { numero: n } : {}; };
 export const pedirEdicao = (id: string, nova = false) => { if (nova) recemCriados.add(id); emEdicao.add(id); window.dispatchEvent(new CustomEvent("compendio:editar-registro", { detail: id })); };
 
 export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => void }) {
@@ -65,7 +65,7 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
   const novo = async () => {
     if (busy || !cid) return; setBusy(true);
     const numero = await proximoNumeroSessao(api, cid);
-    const r = await api.create({ kind: "diary", campaignId: cid, title: "Nova sessão", visibility: "private", meta: numero ? { numero } : {} });
+    const r = await api.create({ kind: "diary", campaignId: cid, title: "Nova sessão", visibility: "private", meta: numero !== null ? { numero } : {} });
     setBusy(false);
     if (!r.ok) { setErro(r.error); return; }
     pedirEdicao(r.data.id, true); avisarRegistros(); abrirSel(r.data.id);
@@ -174,7 +174,7 @@ export function RegistroPagina({ id, tabId, onOpenContent }: { id: string; tabId
   }, [id]);
   const aplicar = useCallback((r: Registro) => {
     setReg(r); registrarTitulo(id, tituloDoRegistro(r)); setTitulo(r.title); setBlocos(r.content); setEditou(false);
-    const d = dataSessao(r); setDia(d?.dia ? String(d.dia) : ""); setMes(d ? String(d.festa ?? d.mes) : ""); setAno(d ? String(d.ano) : null); setNumero(numeroSessao(r) ? String(numeroSessao(r)) : "");
+    const d = dataSessao(r); setDia(d?.dia ? String(d.dia) : ""); setMes(d ? String(d.festa ?? d.mes) : ""); setAno(d ? String(d.ano) : null); setNumero(numeroSessao(r) !== null ? String(numeroSessao(r)) : "");
   }, [id]);
   useEffect(() => {
     if (!api) return; let vivo = true;
