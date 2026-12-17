@@ -12,7 +12,9 @@ async function paraWebp(bitmap: ImageBitmap, lado: number, qualidade: number): P
   const escala = Math.min(1, lado / Math.max(bitmap.width, bitmap.height));
   const tela = document.createElement("canvas");
   tela.width = Math.max(1, Math.round(bitmap.width * escala)); tela.height = Math.max(1, Math.round(bitmap.height * escala));
-  tela.getContext("2d")?.drawImage(bitmap, 0, 0, tela.width, tela.height);
+  const ctx = tela.getContext("2d");
+  if (ctx) ctx.imageSmoothingQuality = "high";   // o padrão ("low") deixa a miniatura serrilhada e mole
+  ctx?.drawImage(bitmap, 0, 0, tela.width, tela.height);
   const b = await new Promise<Blob | null>(r => tela.toBlob(r, "image/webp", qualidade));
   return b && b.type === "image/webp" ? b : null;
 }
