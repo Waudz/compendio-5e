@@ -24,7 +24,7 @@ import type { Monstro } from "../catalogue/sistemas/dnd5e-2014/esquemas";
 import { formatarDeslocamento, formatarModificador, formatarND, formatarXP, metros, modificadorDe } from "../catalogue/sistemas/dnd5e-2014/formatar";
 import { FichaDoMonstro, FonteDoMonstro, HabilidadesDoMonstro, conjuraNoBloco, linhaDeTipo } from "./DetalheMonstro";
 
-export type AbaExtra = { id: "identidade"; rotulo: string; conteudo: ReactNode };
+export type AbaExtra = { id: "identidade"; rotulo: string; conteudo: ReactNode; /** NPC: "Sobre" vem antes da ficha, como na página de NPC sem ficha. */ primeira?: boolean };
 type Aba = string;
 
 /** Pede a aba da próxima abertura de uma ficha (ex.: "Tesouro", quando a ficha foi aberta pelo tesouro da criatura). */
@@ -42,10 +42,10 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
   memoria: string; terceira?: AbaExtra; /** Dados desta instância em jogo: substituem PV, iniciativa e mostram condições. */ instancia?: { pv?: number; temp?: number; iniciativa?: number; condicoes?: string[]; situacao?: string; exaustao?: number; modificadores?: ModTemporario[]; /** Só o que o NPC guarda entre combates: PV, temporários e condições. */ soVitais?: boolean }; voltar?: ReactNode; acoes?: ReactNode; onAbrirMagia?: (id: string) => void;
 }) {
   const extras = useContext(AbasExtrasContext), registro = useContext(AcoesDoRegistroContext);
-  const abas: [Aba, string][] = [["ficha", "Ficha"], ...(conjuraNoBloco(m) ? [["magias", "Magias"] as [Aba, string]] : []), ...(inventario ? [["inventario", "Inventário"] as [Aba, string]] : []), ...(terceira ? [[terceira.id, terceira.rotulo] as [Aba, string]] : []), ...extras.map((e): [Aba, string] => [e.id, e.rotulo])];
+  const abas: [Aba, string][] = [...(terceira?.primeira ? [[terceira.id, terceira.rotulo] as [Aba, string]] : []), ["ficha", "Ficha"], ...(conjuraNoBloco(m) ? [["magias", "Magias"] as [Aba, string]] : []), ...(inventario ? [["inventario", "Inventário"] as [Aba, string]] : []), ...(terceira && !terceira.primeira ? [[terceira.id, terceira.rotulo] as [Aba, string]] : []), ...extras.map((e): [Aba, string] => [e.id, e.rotulo])];
   const [encaixe, setEncaixe] = useState<HTMLElement | null>(null);
   const chave = `compendio5e:ficha-criatura:${memoria}`;
-  const [escolhida, setAba] = useState<Aba>(() => { try { const v = sessionStorage.getItem(chave); return abas.find(([a]) => a === v)?.[0] ?? abas.find(([a]) => a === abaInicial)?.[0] ?? "ficha"; } catch { return abaInicial ?? "ficha"; } });
+  const [escolhida, setAba] = useState<Aba>(() => { try { const v = sessionStorage.getItem(chave); return abas.find(([a]) => a === v)?.[0] ?? abas.find(([a]) => a === abaInicial)?.[0] ?? (terceira?.primeira ? terceira.id : "ficha"); } catch { return abaInicial ?? (terceira?.primeira ? terceira.id : "ficha"); } });
   const aba: Aba = abas.some(([a]) => a === escolhida) ? escolhida : "ficha";   // a aba aberta pode deixar de existir
   const trocar = (a: Aba) => { setAba(a); try { sessionStorage.setItem(chave, a); } catch { /* só não lembra */ } };
   const gesto = useGestoAbas(abas.map(([a]) => a), aba, trocar);
