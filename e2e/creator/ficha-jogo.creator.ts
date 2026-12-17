@@ -29,7 +29,7 @@ test('ficha de jogo: quatro abas, inventário na CA, sem estouro horizontal e co
     }
   }).toPass({timeout:5000});
   await aligned();
-  await expect(abas(page).getByRole('button')).toHaveText(['Ficha', 'Habilidades', 'Inventário', 'Identidade']);
+  await expect(abas(page).getByRole('button')).toHaveText(['Ficha', 'Habilidades', 'Inventário', 'Sobre']);
   const topo = page.getByRole('region', { name: 'Resumo do personagem' });
   await expect(topo).toContainText('Escudo de Pedra');
   await expect(page.getByTestId('ficha-pv')).toContainText('/');

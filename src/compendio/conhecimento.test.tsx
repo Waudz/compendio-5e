@@ -453,26 +453,6 @@ describe("Compêndio unificado", () => {
     fireEvent.click(editor.getByRole('button',{name:'Cancelar'}));
     expect(await codex.links("ca",id)).toHaveLength(1);
   });
-  it("aviso discreto quando o texto revelado cita o próprio nome oculto; o texto não muda", async () => {
-    const codex = codexDemo(true, "ca");
-    const descricao = [{ type: "paragraph", content: [{ type: "text", text: "Todos no porto temem edric vóss." }] }];
-    const id = await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Edric Voss", description: descricao, fields: { nickname: "O Corvo", history: "Nada consta." } });
-    await mount("mestre", codex);
-    await abrirRegistro("Personagens", "Edric Voss");
-    await gerenciar();
-    const aviso = () => janela().queryByRole("note");
-    expect(aviso()).toBeNull();   // nada liberado ainda
-    nivel("Relatado");
-    marcar("História");
-    expect(aviso()).toBeNull();
-    marcar("Descrição");
-    expect(aviso()!.textContent).toMatch(/aparece no texto liberado em: Descrição\. O texto não será alterado\./);
-    marcar("Mostrar nome real");
-    expect(aviso()).toBeNull();
-    marcar("Mostrar nome real");
-    await salvarConhecimento();
-    expect((await codex.list("ca")).find((x) => x.id === id)!.description).toEqual(descricao);
-  });
   it("imagem da carta amplia sem fechar a carta; criatura sem imagem revelada não oferece ampliação ao jogador", async () => {
     const codex = codexDemo(true, "ca");
     await codex.save("ca", null, 0, { category: "monster", systemId: "dnd5e-2014", definitionId: "goblin", title: "Goblin da mesa" });

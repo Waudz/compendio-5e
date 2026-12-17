@@ -10,7 +10,10 @@ import { ehMulticlasse } from "../criador/classes-do-personagem";
 import { rotuloDasClasses2014 } from "../criador/regras-2014";
 import { useConhecimento } from "../compendio/conhecimento";
 import { apresentarNome, apresentarNomeDaFicha, alcunhaDoNpc, exibicaoDoNpc } from "../rules/nome-exibicao";
-import { HeartPulse } from "lucide-react";
+import { HeartPulse, UserRound, Leaf, Swords, BookOpen, Dumbbell } from "lucide-react";
+import { MenuDeAcoes, type AcaoDeMenu } from "../ui/MenuDeAcoes";
+import { PedidoDeIdentidadeContext } from "./pedidoDeEdicao";
+import type { EtapaId } from "../criador/pendencias";
 import { useVidas } from "../npc/estado";
 import { useModoJogador } from "../modoJogador";
 import { useRegistros } from "../RegistrosContext";
@@ -48,7 +51,7 @@ import type { ChaveMoeda } from "../moedas/moedas";
 export type AbaId = string;
 import { AcoesDoRegistroContext } from "./acoesDoRegistro";
 import { AbasExtrasContext, InventarioExtraContext } from "./abasExtras";
-const ABAS: [AbaId, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ["magias", "Magias"], ["inventario", "Inventário"], ["identidade", "Identidade"]];
+const ABAS: [AbaId, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ["magias", "Magias"], ["inventario", "Inventário"], ["identidade", "Sobre"]];
 type Memoria = { aba: AbaId; rolagem: Partial<Record<AbaId, number>>; vista: VistaInv; filtro: FiltroInv; filtroHab: FiltroHab };
 const PADRAO: Memoria = { aba: "ficha", rolagem: {}, vista: "lista", filtro: "todos", filtroHab: "todas" };
 const lerMemoria = (chave: string): Memoria => {
@@ -70,7 +73,7 @@ export type FichaJogoProps = {
   /** Identifica usuário, campanha e personagem (memória de aba e rolagem). */
   memoria: string;
   onChange: (d: CharacterDraft) => void; onOpenContent: (s: TabSpec) => void;
-  onEditar: () => void; onProgredir: () => void; /** Abre a edição na primeira escolha que falta. */ onResolver?: () => void;
+  /** Abre a edição na parte escolhida (a identidade fica na aba); sem parte, na identidade. */ onEditar: (etapa?: EtapaId) => void; onProgredir: () => void; /** Abre a edição na primeira escolha que falta. */ onResolver?: () => void;
   /** Cura pelas Mãos no servidor; `alvo` nulo é o próprio personagem. */ curarComMaos?: (pontos: number, alvo: string | null, modo: "curar" | "neutralizar") => Promise<string | null>;
   /** Moedas em uso na campanha (`null` enquanto carregam). */
   moedas?: readonly ChaveMoeda[] | null;
@@ -80,6 +83,7 @@ export type FichaJogoProps = {
   salvamento?: ReactNode; avisos?: ReactNode;
   /** Conteúdo da aba Identidade (a projeção pública do mesmo personagem). */
   identidade?: ReactNode;
+  /** Ficha de outra pessoa (ex.: personagem-NPC): a identidade se edita no criador, onde ficam os olhos do mestre, e não na janela da aba. */ identidadePeloCriador?: boolean;
   /** PV, temporários, condições e salvaguardas contra a morte: operações aplicadas na fonte única. */
   vital: (acao: AcaoVital) => void;
   /** Usa uma unidade de um item, com a cura informada. Devolve a mensagem de erro, ou `null`. */
@@ -96,7 +100,7 @@ export type FichaJogoProps = {
   semCiclo?: boolean;
 };
 
-export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onEditar, onProgredir, salvamento, avisos, vital, onResolver, curarComMaos, usarItem, usarEmOutro, transferir, transferirMoedas, identificarExemplar, sintonizar, personagemId, semCiclo, campaignId, podeConceder, moedas, identidade }: FichaJogoProps) {
+export default function FichaJogo({ identidadePeloCriador, draft, memoria, onChange, onOpenContent, onEditar, onProgredir, salvamento, avisos, vital, onResolver, curarComMaos, usarItem, usarEmOutro, transferir, transferirMoedas, identificarExemplar, sintonizar, personagemId, semCiclo, campaignId, podeConceder, moedas, identidade }: FichaJogoProps) {
   const doRegistro = useRetratoDoRegistro()?.imagem, retrato = doRegistro ?? (retratoValido(draft.portrait) ? draft.portrait : null);
   const ciclo=useCiclo();
   const catalogo = useVersaoCatalogo();
@@ -143,6 +147,14 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
   const temMagias = conjuracaoDaFicha({ draft, sheet, stats: base, estado }).tem;
   const abas: [AbaId, string][] = [...ABAS.filter(([id]) => (identidade || id !== "identidade") && (temMagias || id !== "magias")), ...extras.map((e): [AbaId, string] => [e.id, e.rotulo])];
   const aba: AbaId = abas.some(([id]) => id === mem.aba) ? mem.aba : "ficha";
+  // um só "Editar": a parte escolhida abre a identidade (na aba) ou a etapa certa do criador
+  const [pedidoDeIdentidade, setPedidoDeIdentidade] = useState(false);
+  const pedido = useMemo(() => ({ pendente: pedidoDeIdentidade, consumir: () => setPedidoDeIdentidade(false) }), [pedidoDeIdentidade]);
+  const partesParaEditar: AcaoDeMenu[] = [
+    ...(identidade ? [{ rotulo: "Identidade", icone: UserRound, acao: identidadePeloCriador || (!!personagemId && ciclo.situacaoDe(personagemId) === "npc") ? () => onEditar("identidade") : () => { mudarMemoria({ aba: "identidade" }); setPedidoDeIdentidade(true); } }] : []),
+    { rotulo: "Raça", icone: Leaf, acao: () => onEditar("raca") }, { rotulo: "Classe e nível", icone: Swords, acao: () => onEditar("classe") },
+    { rotulo: "Origem", icone: BookOpen, acao: () => onEditar("origem") }, { rotulo: "Atributos", icone: Dumbbell, acao: () => onEditar("atributos") },
+  ];
   const gesto = useGestoAbas(abas.map(([id]) => id), aba, trocarAba);
 
   const temp = (a: AlvoMod) => somaTemporaria(estado, a);
@@ -178,7 +190,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
         linhas={<>{visto.alcunha && <p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}
           <p className="ficha-linha-origem">{[raca, rotuloDasClasses2014(draft) + (subclasse && !ehMulticlasse(draft) ? ` (${label2014(subclasse)})` : ""), origem].join(" · ")}</p>
           <p className="ficha-linha-nivel">Nível {draft.level}</p></>}
-        acoes={<><button type="button" className="ficha-botao" aria-label="Editar personagem" onClick={onEditar}><Pencil size={13} aria-hidden="true"/> Editar</button>
+        acoes={<><MenuDeAcoes rotulo="Editar personagem" texto="Editar" icone={Pencil} acoes={partesParaEditar}/>
           <MenuAcoes onEstado={podeConceder && personagemId && vidas.disponivel ? () => setAlterandoEstado(true) : undefined} nivel={{ maximo: draft.level >= 20, acao: onProgredir }} onRetrato={() => setEditandoRetrato(true)} ciclo={personagemId && !semCiclo && ciclo.disponivel ? (podeConceder ? { rotulo: "Gerenciar personagem", acao: () => ciclo.gerenciar(personagemId) } : { rotulo: "Excluir personagem", perigo: true, acao: () => ciclo.pedirRenuncia(personagemId) }) : undefined}/></>}/>
       <div className="ficha-numeros">
         <Indicador tipo="ca" rotulo="CA" valor={stats.ac + temp("ac")} extra={extra("ac")}/>
@@ -208,7 +220,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
     {salvamento}
     {avisos}
     {alterandoEstado && personagemId && <JanelaDeEstado noteId={personagemId} onFechar={() => setAlterandoEstado(false)}/>}
-    {sheet.pending.length > 0 && <button type="button" className="notice ficha-pendente" onClick={onResolver ?? onEditar}>Ficha com escolhas pendentes. Toque para resolver.</button>}
+    {sheet.pending.length > 0 && <button type="button" className="notice ficha-pendente" onClick={onResolver ?? (() => onEditar())}>Ficha com escolhas pendentes. Toque para resolver.</button>}
     {editandoRetrato && <Modal titulo={`Retrato de ${nomeExibido}`} onFechar={() => setEditandoRetrato(false)} sistema="sistema-dnd" largura={520}>
       <div className="criador"><CampoRetrato valor={draft.portrait ?? ""} campaignId={campaignId ?? ""} onChange={portrait => onChange({ ...draft, portrait })}/></div>
     </Modal>}
@@ -218,7 +230,7 @@ export default function FichaJogo({ draft, memoria, onChange, onOpenContent, onE
       {aba === "magias" && <AbaMagias {...propsAba} podeConceder={podeConceder}/>}
       {aba === "inventario" && <><AbaInventario {...propsAba} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} transferirMoedas={transferirMoedas} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>{inventarioExtra}</>}
       {extras.find(e => e.id === aba)?.conteudo}
-      {aba === "identidade" && <><div className="ficha-acoes-encaixe ficha-identidade-acoes" ref={setEncaixe}/><CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider></>}
+      {aba === "identidade" && <><div className="ficha-acoes-encaixe ficha-identidade-acoes" ref={setEncaixe}/><PedidoDeIdentidadeContext.Provider value={pedido}><CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider></PedidoDeIdentidadeContext.Provider></>}
     </div>
   </div></div>;
 }

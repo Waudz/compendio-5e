@@ -1,14 +1,14 @@
 import { Carregando } from "./ui/Carregando";
 // Ciclo de vida dos personagens na interface: situação, ofertas e avisos da campanha ativa, e as janelas de renúncia, gestão pelo
 // mestre, exclusão em lote e aceite de transferência. Quem pode o quê é decidido no banco (0021); sem ela nada disto é oferecido.
-import { identidadeDaLista, ROTULO_PESSOA } from "./compendio/camposDePessoa";
+import { SecaoDeExibicao } from "./compendio/SecaoDeExibicao";
+import { identidadeDaLista } from "./compendio/camposDePessoa";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
 import { useCampaigns } from "./CampaignsContext";
 import { useFichas, useRegistros } from "./RegistrosContext";
 import { avisarRegistros, useVersaoRegistros } from "./registrosStore";
-import { avisarConhecimento, type Conhecimento } from "./compendio/conhecimento";
-import { GerenciarConhecimento } from "./compendio/GerenciarConhecimento";
+import { avisarConhecimento } from "./compendio/conhecimento";
 import { limparRecuperacao } from "./criador/recuperacao";
 import { fichasDaPrevia, listarPersonagens, type PersonagemCampanha } from "./personagensCampanha";
 import { useModoJogador } from "./modoJogador";
@@ -18,7 +18,6 @@ import type { Member } from "./campaigns";
 import type { Kind } from "./workspace";
 import { Modal } from "./ui/Modal";
 import { useVidas, VITALIDADES, type EstadoVitalidade } from "./npc/estado";
-import type { Historia } from "./ficha/lugares";
 import { OlhosDoMestreContext } from "./ficha/olhosDoMestre";
 
 /** Pede ao workspace (computador e celular) que feche as páginas que o usuário não pode mais acessar. */
@@ -30,7 +29,6 @@ export const ROTULO_SITUACAO: Record<Situacao, string> = { ativo: "Ativo", aguar
 type Janela =
   | { tipo: "renuncia"; id: string }
   | { tipo: "gestao"; id: string }
-  | { tipo: "conhecimento"; id: string }
   | { tipo: "lote"; ids: string[] }
   | { tipo: "oferta"; oferta: OfertaPersonagem };
 
@@ -41,8 +39,8 @@ type Ciclo = {
   lerAvisos: (ids: number[]) => Promise<boolean>;
   pedirRenuncia: (id: string) => void;
   gerenciar: (id: string) => void;
-  /** Janela "Gerenciar conhecimento" do personagem que virou NPC: só Oculto ou Visível aos jogadores. */
-  conhecimento: (id: string) => void;
+  /** Mostra ou oculta aos jogadores o personagem que virou NPC (ao mostrar, o nome vem liberado). */
+  alternarAparece: (id: string) => Promise<boolean>;
   /** Personagem que virou NPC e foi marcado como companheiro. */ companheiroDe: (id: string) => boolean;
   marcarCompanheiro: (id: string, valor: boolean) => Promise<boolean>;
   /** Personagem que virou NPC e foi mostrado aos jogadores. */ visivelDe: (id: string) => boolean;
@@ -60,7 +58,7 @@ type Ciclo = {
   excluirVarios: (ids: string[]) => void;
   abrirOferta: (o: OfertaPersonagem) => void;
 };
-const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, conhecimento() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, lerConhecimento: async () => null, gravarConhecimento: async () => false, gravarIdentidade: async () => "indisponível", lerHistoria: async () => ({ disponivel: false, texto: null }), gravarNomes: async () => false, lerEstado: async () => ({ disponivel: false, estado: null }), excluirVarios() {}, abrirOferta() {} });
+const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, alternarAparece: async () => false, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, lerConhecimento: async () => null, gravarConhecimento: async () => false, gravarIdentidade: async () => "indisponível", lerHistoria: async () => ({ disponivel: false, texto: null }), gravarNomes: async () => false, lerEstado: async () => ({ disponivel: false, estado: null }), excluirVarios() {}, abrirOferta() {} });
 export const useCiclo = () => useContext(Ctx);
 
 export function CicloProvider({ children }: { children: ReactNode }) {
@@ -125,9 +123,15 @@ export function CicloProvider({ children }: { children: ReactNode }) {
     disponivel: !!atual?.disponivel, ofertas: atual?.ofertas ?? [], avisos: atual?.avisos ?? [], situacaoDe: id => atual?.situacoes?.get(id), lerAvisos,
     pedirRenuncia: id => setJanela({ tipo: "renuncia", id }),
     gerenciar: id => setJanela({ tipo: "gestao", id }),
-    conhecimento: id => setJanela({ tipo: "conhecimento", id }),
     companheiroDe: id => !!atual?.companheiros?.has(id),
     visivelDe: id => !!atual?.visiveis?.has(id),
+    alternarAparece: async id => {
+      const quer = !atual?.visiveis?.has(id), d = await valor.lerConhecimento(id);
+      if (!d) return valor.marcarVisivel(id, quer);
+      const liberado = quer && !d.liberado.includes("name") ? [...d.liberado, "name"].sort() : d.liberado;
+      if (!(await valor.gravarConhecimento(id, { ...d, liberado, visivel: quer }))) return false;
+      return valor.gravarIdentidade(id, identidadeDaLista(liberado)).then(erro => !erro);
+    },
     marcarVisivel: async (id, v) => {
       if (!api?.visivel || !cid) return false;
       const r = await api.visivel(cid, id, v);
@@ -177,7 +181,6 @@ export function CicloProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={valor}>{children}
     {janela?.tipo === "renuncia" && <Renuncia key={janela.id} id={janela.id} onFechar={fechar} onFeito={() => concluir([janela.id], ["ficha", "criador"])}/>}
     {janela?.tipo === "gestao" && <Gestao key={janela.id} id={janela.id} onFechar={fechar} onFeito={kinds => concluir([janela.id], kinds)}/>}
-    {janela?.tipo === "conhecimento" && <ConhecimentoDoCiclo key={janela.id} id={janela.id} onFechar={fechar}/>}
     {janela?.tipo === "lote" && <Lote key={janela.ids.join()} ids={janela.ids} onFechar={fechar} onFeito={() => concluir(janela.ids, ["ficha", "criador", "identidade"])}/>}
     {janela?.tipo === "oferta" && <Oferta key={janela.oferta.id} oferta={janela.oferta} onFechar={fechar} onFeito={() => concluir([janela.oferta.characterId], [])}/>}
   </Ctx.Provider>;
@@ -341,77 +344,25 @@ function Oferta({ oferta, onFechar, onFeito }: { oferta: OfertaPersonagem; onFec
 }
 
 /** "Gerenciar conhecimento" do personagem que virou NPC: ele não tem níveis, só aparece ou não aos jogadores. Os dados continuam como estão. */
-function ConhecimentoDoCiclo({ id, onFechar }: { id: string; onFechar: () => void }) {
-  const ciclo = useCiclo(), { lista } = usePersonagensAtuais(), p = lista?.find(x => x.id === id);
-  // 0085: a janela completa dos NPCs (níveis, "O jogador vê", Avançado). Sem a 0085 no banco, cai na janela simples de antes.
-  const [dados, setDados] = useState<ConhecimentoDoCiclo | null | undefined>(undefined), [gravando, setGravando] = useState(false), [erroCompleto, setErroCompleto] = useState("");
-  // 0095: o texto da ficha (naturalidade, residência, descrição, história) que o mestre pode liberar; sem a 0095 a janela fica como era
-  const fichas = useFichas(), [historia, setHistoria] = useState<Historia | null | undefined>(undefined);
-  useEffect(() => { let vivo = true; void ciclo.lerConhecimento(id).then(d => { if (vivo) setDados(d); }); return () => { vivo = false; }; }, [id]);
-  useEffect(() => {
-    let vivo = true;
-    void ciclo.lerHistoria(id).then(async h => {
-      if (!h.disponivel || !fichas) { if (vivo) setHistoria(null); return; }
-      const r = await fichas.carregar(id);
-      if (vivo) setHistoria(r.ok && r.data ? (r.data.ficha.draft.story ?? {}) : null);
-    }, () => { if (vivo) setHistoria(null); });
-    return () => { vivo = false; };
-  }, [id, fichas]);
-  // 0096: nome e raça públicos e estado vital; sem a 0096 estes controles não aparecem
-  const vidas = useVidas(), [estadoInicial, setEstadoInicial] = useState<EstadoVitalidade | null | undefined>(undefined), [estado, setEstado] = useState<EstadoVitalidade>("vivo");
-  const [nomePublico, setNomePublico] = useState<string | null>(null), [racaPublica, setRacaPublica] = useState<string | null>(null);
-  useEffect(() => { let vivo = true; void ciclo.lerEstado(id).then(e => { if (!vivo) return; const v = e.disponivel ? (e.estado as EstadoVitalidade | null) ?? "vivo" : null; setEstadoInicial(v); if (v) setEstado(v); }); return () => { vivo = false; }; }, [id]);
-  if (dados === undefined || historia === undefined || estadoInicial === undefined) return null;
-  const comNomes = !!dados && "nomePublico" in dados;
-  const nomeAtual = nomePublico ?? dados?.nomePublico ?? "", racaAtual = racaPublica ?? dados?.racaPublica ?? "";
-  const mudouNomes = comNomes && (nomeAtual !== (dados?.nomePublico ?? "") || racaAtual !== (dados?.racaPublica ?? "")), mudouEstado = !!estadoInicial && estado !== estadoInicial;
-  if (dados) {
-    // "Função" é a escrita na ficha; classe e nível são um campo à parte. Quem tinha liberado a "Função" antiga (classe e nível) segue liberando a classe.
-    const liberado = dados.liberado.includes("occupation") && !dados.liberado.includes("class") ? [...dados.liberado, "class"].sort() : dados.liberado;
-    const entry = { id, category: "npc", systemId: "dnd5e-2014", title: p?.nome ?? "Personagem", version: 0, visible: dados.visivel, revealed: liberado, knowledgeLevel: dados.nivel ?? undefined,
-      fields: { race: p?.raca ?? "", class: [p?.classeNaLista ?? p?.classe, p?.nivel != null ? `nível ${p.nivel}` : ""].filter(Boolean).join(" · "),
-        ...(historia?.ocupacao?.trim() ? { occupation: historia.ocupacao.trim() } : {}),
-        ...(historia?.naturalidade?.trim() ? { birthplace: historia.naturalidade.trim() } : {}), ...(historia?.residencia?.trim() ? { residence: historia.residencia.trim() } : {}), ...(historia?.historia?.trim() ? { history: historia.historia.trim() } : {}) },
-      ...(estadoInicial ? { vitalStatus: estado } : {}),
-      description: historia?.descricao?.trim() ? [{ type: "paragraph", content: [{ type: "text", text: historia.descricao.trim() }] }] : [], registered: true } as unknown as Conhecimento;
-    return <GerenciarConhecimento entry={entry} extras={[{ id: "class", label: ROTULO_PESSOA.classAndLevel }]} alteradoExtra={mudouNomes || mudouEstado}
-      acima={(comNomes || estadoInicial) ? <div className="cd-form">
-        {comNomes && <><label>Nome público<input maxLength={120} value={nomeAtual} placeholder="Igual ao nome" onChange={e => setNomePublico(e.target.value)}/></label>
-          <label>Raça pública<input maxLength={120} value={racaAtual} placeholder="Igual à raça" onChange={e => setRacaPublica(e.target.value)}/>
-          <small className="muted">Como os jogadores veem nome e raça quando liberados abaixo. Vazio: o nome e a raça reais.</small></label></>}
-        {estadoInicial && <label>Estado<select value={estado} onChange={e => setEstado(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label>}
-      </div> : undefined} links={[]} origem={`ciclo:${id}`} busy={gravando} erro={erroCompleto} onCancelar={onFechar}
-      aviso={`Ao salvar, o que não estiver marcado deixa de aparecer aos jogadores: Nome (e alcunha), Raça, Classe e nível${historia ? ", Função, Naturalidade, Residência, Descrição e História" : ""}. O retrato segue como está.`}
-      onSalvar={r => {
-        setGravando(true); setErroCompleto("");
-        const identidade = historia ? identidadeDaLista(r.revealed) : identidadeDaLista(r.revealed).filter(k => k === "name" || k === "race" || k === "class");
-        void ciclo.gravarConhecimento(id, { nivel: r.level ?? null, liberado: r.revealed, visivel: r.visible })
-          .then(async ok => {
-            if (!ok) return "Não foi possível salvar. Tente de novo.";
-            if (mudouNomes && !(await ciclo.gravarNomes(id, nomeAtual, racaAtual))) return "Não foi possível salvar o nome e a raça públicos. Tente de novo.";
-            if (mudouEstado && !(await vidas.definir(id, estado))) return "Não foi possível alterar o estado. Tente de novo.";
-            return ciclo.gravarIdentidade(id, identidade);
-          })
-          .then(erro => { setGravando(false); if (!erro) onFechar(); else setErroCompleto(erro); });
-      }}/>;
-  }
-  return <ConhecimentoSimplesDoCiclo id={id} onFechar={onFechar}/>;
-}
-function ConhecimentoSimplesDoCiclo({ id, onFechar }: { id: string; onFechar: () => void }) {
-  const ciclo = useCiclo(), { lista } = usePersonagensAtuais(), p = lista?.find(x => x.id === id);
-  const atual = ciclo.visivelDe(id), [valor, setValor] = useState<boolean | null>(null), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
-  const escolha = valor ?? atual;
-  const salvar = async () => { setOcupado(true); setErro(""); const ok = await ciclo.marcarVisivel(id, escolha); setOcupado(false); if (ok) onFechar(); else setErro("Não foi possível salvar. Tente de novo."); };
-  return <Modal titulo="Gerenciar conhecimento" largura={440} onFechar={onFechar} ocupado={ocupado} acoes={<>
-    <button type="button" className="btn-secondary" disabled={ocupado} onClick={onFechar}>Cancelar</button>
-    <button type="button" className="btn-primary" disabled={ocupado || escolha === atual} onClick={() => void salvar()}>Salvar</button></>}>
-    <div className="cd-form">
-      <p><strong>{p?.nome ?? "Personagem"}</strong></p>
-      <label className="check"><input type="radio" name="conhecimento-ciclo" checked={!escolha} onChange={() => setValor(false)}/> Oculto dos jogadores</label>
-      <label className="check"><input type="radio" name="conhecimento-ciclo" checked={escolha} onChange={() => setValor(true)}/> Visível aos jogadores</label>
-      {erro && <p role="alert">{erro}</p>}
-    </div>
-  </Modal>;
+/** Na edição do personagem-NPC: aparece ou não aos jogadores, estado vital e nome e raça de exibição. Cada controle grava ao ser usado, como os olhos. */
+function ExibicaoDoCiclo({ id, dados }: { id: string; dados: ConhecimentoDoCiclo }) {
+  const ciclo = useCiclo(), vidas = useVidas();
+  const [aparece, setAparece] = useState(dados.visivel), [nome, setNome] = useState(dados.nomePublico ?? ""), [raca, setRaca] = useState(dados.racaPublica ?? "");
+  const [estado, setEstado] = useState<EstadoVitalidade | null>(null), [erro, setErro] = useState("");
+  const comNomes = "nomePublico" in dados;
+  useEffect(() => { let vivo = true; void ciclo.lerEstado(id).then(e => { if (vivo) setEstado(e.disponivel ? (e.estado as EstadoVitalidade | null) ?? "vivo" : null); }); return () => { vivo = false; }; }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const alternar = async (v: boolean) => { setAparece(v); setErro(""); if (!(await ciclo.alternarAparece(id))) { setAparece(!v); setErro("Não foi possível salvar. Tente de novo."); } };
+  const gravarNomes = async () => { if (comNomes && (nome !== (dados.nomePublico ?? "") || raca !== (dados.racaPublica ?? ""))) { setErro(""); if (!(await ciclo.gravarNomes(id, nome, raca))) setErro("Não foi possível salvar o nome e a raça de exibição."); } };
+  return <div className="cd-form identidade-largo">
+    <label className="check"><input type="checkbox" checked={aparece} onChange={e => void alternar(e.target.checked)}/> Aparece para os jogadores</label>
+    {estado && <label>Estado<select value={estado} onChange={e => { const v = e.target.value as EstadoVitalidade; setEstado(v); void vidas.definir(id, v); }}>{VITALIDADES.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label>}
+    {comNomes && <SecaoDeExibicao emUso={!!(nome.trim() || raca.trim())}>
+      <label>Nome público<input maxLength={120} value={nome} placeholder="Igual ao nome" onChange={e => setNome(e.target.value)} onBlur={() => void gravarNomes()}/></label>
+      <label>Raça pública<input maxLength={120} value={raca} placeholder="Igual à raça" onChange={e => setRaca(e.target.value)} onBlur={() => void gravarNomes()}/>
+        <small className="muted">Como os jogadores veem nome e raça quando liberados pelo olho. Vazio: o nome e a raça reais.</small></label>
+    </SecaoDeExibicao>}
+    {erro && <p role="alert" className="notice err">{erro}</p>}
+  </div>;
 }
 
 /** Identidade pública que o servidor aplica a partir da lista liberada de um personagem que virou NPC (o mesmo cálculo da janela "Gerenciar conhecimento"). */
@@ -437,5 +388,5 @@ export function OlhosDoCiclo({ id, children }: { id: string; children: ReactNode
     if (ok) { await ciclo.gravarIdentidade(id, identidadeDaLista(novo)); setDados({ ...dados, liberado: novo }); }
     setOcupado(false);
   };
-  return <OlhosDoMestreContext.Provider value={{ liberadas, trocar: k => void trocar(k) }}>{children}</OlhosDoMestreContext.Provider>;
+  return <OlhosDoMestreContext.Provider value={{ liberadas, trocar: k => void trocar(k), extras: <ExibicaoDoCiclo key={id} id={id} dados={dados}/> }}>{children}</OlhosDoMestreContext.Provider>;
 }

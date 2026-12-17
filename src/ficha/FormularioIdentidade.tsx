@@ -1,5 +1,6 @@
 /** Identidade de um personagem de jogador: o MESMO formulário na criação, na edição e na ficha. Raça, classe, nível e antecedente vêm da
  *  ficha (não são pedidos aqui). A narrativa é privada (dono e mestre); o que os outros jogadores veem é só o que a privacidade publicar. */
+import { SecaoDeExibicao } from "../compendio/SecaoDeExibicao";
 import { Eye, Lock } from "lucide-react";
 import type { Ref } from "react";
 import { CampoRetrato } from "../criador/CampoRetrato";
@@ -54,8 +55,6 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
           </div>
         <div className="campo-visivel"><label>Alcunha<input aria-label="Alcunha" value={draft.nickname ?? ""} maxLength={120} onChange={e => onDraft({ ...draft, nickname: e.target.value })}/></label>
           <Marca publico={identity.alias.mode === "sheet"} campo="Alcunha" desativada={somenteFicha} onTrocar={() => alterar("alias", { mode: identity.alias.mode === "sheet" ? "hidden" : "sheet" })}/></div>
-        {!somenteFicha && !semExibicao && <div className="campo-visivel"><label>Nome público<input aria-label="Nome público" maxLength={120} value={identity.name.mode === "custom" ? identity.name.value ?? "" : ""} placeholder="Igual ao nome" onChange={e => alterar("name", e.target.value ? { mode: "custom", value: e.target.value } : { mode: "sheet" })}/></label>
-          <small className="muted">Como os outros jogadores veem o personagem. Você e o mestre sempre veem o nome real.</small></div>}
       </div>
       </div>
     </div>
@@ -63,11 +62,16 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
     {/* vêm da ficha; classe e nível são sempre públicos */}
     <dl className="identidade-mecanica">
       <div><dt>Raça</dt><dd>{origem.race || "—"}</dd></div>
-      {!somenteFicha && <div><dt>Raça pública</dt><dd><select aria-label="Raça pública" value={identity.race.mode === "custom" ? identity.race.value ?? "" : ""} onChange={e => alterar("race", e.target.value ? { mode: "custom", value: e.target.value } : { mode: "sheet" })}>
-        <option value="">Igual à raça</option>{[...new Set([...races2014.map(r => r.name), ...(identity.race.mode === "custom" && identity.race.value ? [identity.race.value] : [])])].map(n => <option key={n}>{n}</option>)}</select><small className="muted">Como os outros jogadores veem a raça.</small></dd></div>}
       <div><dt>Classe</dt><dd>{origem.characterClass || "—"}</dd></div>
       <div><dt>Nível</dt><dd>{origem.level || "—"}</dd></div>
     </dl>
+    {!somenteFicha && !olhos?.extras && <SecaoDeExibicao emUso={identity.name.mode === "custom" || identity.race.mode === "custom"}>
+        {!semExibicao && <div className="campo-visivel"><label>Nome público<input aria-label="Nome público" maxLength={120} value={identity.name.mode === "custom" ? identity.name.value ?? "" : ""} placeholder="Igual ao nome" onChange={e => alterar("name", e.target.value ? { mode: "custom", value: e.target.value } : { mode: "sheet" })}/></label>
+          <small className="muted">Como os outros jogadores veem o personagem. Você e o mestre sempre veem o nome real.</small></div>}
+      <div className="campo-visivel"><label>Raça pública <select aria-label="Raça pública" value={identity.race.mode === "custom" ? identity.race.value ?? "" : ""} onChange={e => alterar("race", e.target.value ? { mode: "custom", value: e.target.value } : { mode: "sheet" })}>
+        <option value="">Igual à raça</option>{[...new Set([...races2014.map(r => r.name), ...(identity.race.mode === "custom" && identity.race.value ? [identity.race.value] : [])])].map(n => <option key={n}>{n}</option>)}</select><small className="muted">Como os outros jogadores veem a raça.</small></label></div>
+    </SecaoDeExibicao>}
+    {olhos?.extras}
     <h3 className="escolha-divisor">Informações pessoais <small>opcional</small></h3>
     <p className="muted identidade-legenda">Toque no ícone de cada campo: <Eye size={13} aria-hidden="true"/> os outros jogadores veem; <Lock size={13} aria-hidden="true"/> só você e o mestre veem.</p>
     <div className="identidade-origem"><CamposDeOrigem value={historia} onChange={contar} marca={id => marca(ORIGEM_PUBLICA[id], id === "ocupacao" ? "Função" : id === "naturalidade" ? "Naturalidade" : "Residência")}/></div>

@@ -114,7 +114,13 @@ export async function leaveCreator(page: Page) {
 export async function openEditor(page: Page) {
   const editar = page.getByRole('button', { name: 'Editar personagem', exact: true });
   await expect(editar.or(etapasNav(page)).first()).toBeVisible();
-  if (await editar.isVisible()) await editar.click();
+  // um só "Editar": o menu da ficha escolhe a parte; "Raça" abre o criador e o passo Identidade volta ao começo
+  if (await editar.isVisible()) {
+    await editar.click();
+    await page.getByRole('menuitem', { name: 'Raça' }).click();
+    await expect(etapasNav(page)).toBeVisible();
+    await etapasNav(page).getByRole('button', { name: /^Identidade/ }).first().click();
+  }
   await expect(etapasNav(page)).toBeVisible();
 }
 /** Nenhum controle do criador cortado pelas laterais do painel. */

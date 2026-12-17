@@ -2,7 +2,7 @@
  *  da categoria e excluir. "Abrir", "nova aba" e "outro grupo" são do menu compartilhado dos cartões. */
 import { useState, type ReactNode } from 'react';
 import { FichaDoNpc } from '../npc/FichaDoNpc';
-import { Backpack, Eye, FilePlus2, Users, Image as Imagem, Pencil, Trash2 } from 'lucide-react';
+import { Backpack, Eye, EyeOff, FilePlus2, Users, Image as Imagem, Pencil, Trash2 } from 'lucide-react';
 import { useCampaigns } from '../CampaignsContext';
 import { useModoJogador } from '../modoJogador';
 import { useBancoDeNpcs, temFicha } from '../npc/estado';
@@ -12,6 +12,7 @@ import { acaoDeLiberacao } from '../documentos/Liberacao';
 import { ehRegistroDeDocumento } from './tiposDescoberta';
 import type { TabSpec } from '../workspace';
 import { avisarConhecimento, useConhecimento, type Conhecimento } from './conhecimento';
+import { definirAparece } from './apareceParaJogadores';
 import { JanelaDeConhecimento } from './GerenciarConhecimento';
 import { JanelaDePosse, temPosse } from './PosseDaDescoberta';
 import { JanelaDeImagensPadrao } from './imagensDaCampanha';
@@ -66,7 +67,8 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
       ...(registrado ? acaoDoInicio(e!.id, e!.category) : []),
       { rotulo: 'Editar', icone: Pencil, acao: () => abrirDireto(alvo, 'editar') },
       // documento só tem Liberado / Não liberado; os demais registros mantêm o conhecimento
-      ...(e && ehRegistroDeDocumento(e) ? acaoDeLiberacao(api, active!.campaign.id, e, setFalha) : [{ rotulo: 'Gerenciar conhecimento', icone: Eye, acao: () => abrirDireto(alvo, 'conhecimento') }]),
+      ...(e && ehRegistroDeDocumento(e) ? acaoDeLiberacao(api, active!.campaign.id, e, setFalha) : [e?.category === 'npc' ? { rotulo: e.visible ? 'Ocultar dos jogadores' : 'Mostrar aos jogadores', icone: e.visible ? EyeOff : Eye, acao: () => { setFalha(''); definirAparece(api!, active!.campaign.id, e, !e.visible).catch(erro => setFalha(erro instanceof Error ? erro.message : 'Não foi possível alterar.')); } }
+        : { rotulo: 'Gerenciar conhecimento', icone: Eye, acao: () => abrirDireto(alvo, 'conhecimento') }]),
       ...(e?.category === 'npc' && bancoDeNpcs ? [{ rotulo: temFicha(e) ? 'Gerenciar ficha' : 'Adicionar ficha', icone: FilePlus2, acao: () => setAberta({ tipo: 'ficha' as const, id: e.id }) }] : []),
       // companheiro do grupo: só NPC com ficha (de personagem, de criatura ou própria); sem ficha, o app pede para criá-la antes
       ...(e?.category === 'npc' && registrado ? [{ rotulo: e.fields?.companion === 'sim' ? 'Remover de companheiros' : 'Marcar como companheiro', icone: Users, acao: () => companheiro(e) }] : []),
