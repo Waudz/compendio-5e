@@ -1,6 +1,6 @@
 // Funções puras do Início: data de Harptos, primeiro parágrafo, resumo e visibilidade por papel.
 import { describe, expect, it } from "vitest";
-import { OPCOES_DE_MES, formatarDataHarptos, ordemDaData, maisRecenteCompartilhada, previaTexto, primeiroParagrafo, resumirTexto, type EntradaDiario } from "./inicio";
+import { OPCOES_DE_MES, formatarDataHarptos, ordemDaData, maisRecenteCompartilhada, previaTexto, primeiroParagrafo, resumirTexto, resumoDoDiario, type EntradaDiario } from "./inicio";
 
 const txt = (text: string) => ({ type: "text", text, styles: {} });
 const par = (t: string) => ({ type: "paragraph", content: [txt(t)] });
@@ -63,4 +63,13 @@ describe("previaTexto (cartões e listas)", () => {
     expect(previaTexto([{ type: "bulletListItem", content: [txt("item")] }])).toBe("item");
     expect(previaTexto([{ type: "image" }, par("")])).toBeNull(); expect(previaTexto(null)).toBeNull();
   });
+});
+
+describe("resumoDoDiario", () => {
+  const p = (t: string, bold = false) => ({ type: "paragraph", content: [{ type: "text", text: t, styles: bold ? { bold: true } : {} }] });
+  it("pula títulos disfarçados e junta parágrafos", () => {
+    const r = resumoDoDiario([{ type: "heading", content: [{ type: "text", text: "Capítulo" }] }, p("Prólogo"), p("O grupo chegou aos portões."), p("Uma névoa cobria tudo.")] as never);
+    expect(r).toBe("O grupo chegou aos portões. Uma névoa cobria tudo.");
+  });
+  it("sem texto corrido cai no primeiro parágrafo", () => { expect(resumoDoDiario([p("Prólogo")] as never)).toBe("Prólogo"); });
 });

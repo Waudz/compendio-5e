@@ -19,7 +19,7 @@ import { desktopSections, visibleSections } from "./workspace";
 const mestre = (desc = "Uma campanha em Faerûn."): Membership => ({ role: "mestre", campaign: { id: "ca", name: "Mesa dos Dragões", description: desc, created_at: "" } });
 const jogador = (): Membership => ({ role: "jogador", campaign: { id: "cb", name: "Mesa da Lua", description: "Para jogadores.", created_at: "" } });
 const entrada: EntradaDiario = { id: "e1", titulo: "A Taverna", dataSessao: { dia: 3, mes: 12, ano: 1491 }, publicada: true, atualizadaEm: "2026-05-01",
-  conteudo: [{ type: "image" }, { type: "paragraph", content: [] }, { type: "paragraph", content: [{ type: "text", text: "O grupo descansou na taverna." }] }, { type: "paragraph", content: [{ type: "text", text: "Segundo." }] }] };
+  conteudo: [{ type: "image" }, { type: "paragraph", content: [] }, { type: "paragraph", content: [{ type: "text", text: "O grupo descansou na taverna." }] }, { type: "paragraph", content: [{ type: "text", text: "Segundo parágrafo, também corrido." }] }] };
 const heroi: Aventureiro = { id: "p1", nome: "Lydia", classe: "Clériga", nivel: 5 };
 
 const apiCom = (m: Membership[]) => ({
@@ -140,7 +140,7 @@ describe("Início: Diário", () => {
     const { onOpenContent } = await montarHome(mestre(), { diario: fonte });
     expect(await screen.findByText("A Taverna")).toBeTruthy();
     expect(screen.getByText("3 de Nightal, 1491 DR")).toBeTruthy();
-    expect(screen.getByText("O grupo descansou na taverna.")).toBeTruthy(); expect(screen.queryByText("Segundo.")).toBeNull();
+    expect(screen.getByText("O grupo descansou na taverna. Segundo parágrafo, também corrido.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /A Taverna/ }));
     expect(onOpenContent).toHaveBeenCalledWith({ kind: "documento", ref: "e1", title: "A Taverna" });
     expect(fonte.maisRecente).toHaveBeenCalledWith("ca", "mestre");

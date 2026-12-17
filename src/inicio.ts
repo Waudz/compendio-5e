@@ -64,6 +64,27 @@ export function primeiroParagrafo(blocos: BlocoTexto[] | null | undefined): stri
   return null;
 }
 
+/** Parágrafo que na prática é um título (curto, sem pontuação final ou todo em negrito). */
+const pareceTitulo = (b: BlocoTexto, t: string): boolean => {
+  const c = Array.isArray(b.content) ? (b.content as Array<{ type?: string; text?: string; styles?: { bold?: boolean } }>) : [];
+  const negrito = c.length > 0 && c.every(i => i?.type !== "text" || !String(i.text ?? "").trim() || i.styles?.bold);
+  return negrito || (t.length <= 40 && !/[.!?…:;,"”)]$/.test(t));
+};
+
+/** Resumo do Diário: os primeiros parágrafos de texto corrido (pula títulos e títulos disfarçados), até ~max caracteres. */
+export function resumoDoDiario(blocos: BlocoTexto[] | null | undefined, max = 420): string | null {
+  const partes: string[] = [];
+  let total = 0;
+  for (const b of blocos ?? []) {
+    if (!b || b.type !== "paragraph") continue;
+    const t = textoInline(b.content).replace(/\s+/g, " ").trim();
+    if (!t || pareceTitulo(b, t)) continue;
+    partes.push(t); total += t.length + 1;
+    if (partes.length >= 3 || total >= max) break;
+  }
+  return partes.length ? resumirTexto(partes.join(" "), max) : primeiroParagrafo(blocos);
+}
+
 /** Corta em limite de palavra, com reticências só se cortou. */
 export function resumirTexto(t: string, max = 280): string {
   if (t.length <= max) return t;
