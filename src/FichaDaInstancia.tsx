@@ -65,7 +65,7 @@ export function FichaDaInstancia({ monstroId, nome, instancia, onFechar, onEdita
         instancia={{ pv: instancia.pv ?? max, temp: instancia.temp, iniciativa: instancia.iniciativa, condicoes: instancia.condicoes, situacao: instancia.situacao, exaustao: instancia.exaustao, modificadores: instancia.modificadores }}
         onAgir={onAgir}
         onEditarFicha={onEditar ? () => onEditar() : undefined}
-        terceira={mestre ? { id: "identidade", rotulo: "Identidade", conteudo: <AbaBestiario definitionId={monstroId} registro={registro} onOpenContent={s => abrir(() => abas.navegar(s))}/> } : undefined}/>
+        terceira={mestre ? { id: "identidade", rotulo: "Sobre", conteudo: <AbaBestiario definitionId={monstroId} registro={registro} onOpenContent={s => abrir(() => abas.navegar(s))}/> } : undefined}/>
     </AcoesDoRegistroContext.Provider></AbasExtrasContext.Provider> : !dados ? <Carregando texto="Carregando ficha…" forma="ficha"/> : <FalhaDeConsulta texto={dados.erro ?? "Criatura-base não encontrada."} onTentar={dados.erro ? () => { setDados(undefined); setTentativa(n => n + 1); } : undefined}/>;
   if (emPagina) return <div className="sistema-dnd">{ficha}</div>;
   if(noPainel)return null;

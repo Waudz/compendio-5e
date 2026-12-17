@@ -350,7 +350,7 @@ export function MonstroPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Tab
  const registro=knowledge.items.find(x=>x.systemId==='dnd5e-2014'&&x.category==='monster'&&x.definitionId===id&&x.registered!==false);
  // o cabeçalho usa o nome e a imagem que a campanha deu à criatura
  return <PaginaFichaTecnica definitionId={master?id:undefined} nome={registro?.title} retrato={registro?.imagePath?<ImagemRegistro entry={registro} tamanho={144} ampliar/>:undefined} memoria={`${active?.campaign.id}:${id}`} onOpenContent={onOpenContent}
-  registro={registro} terceira={{id:'identidade',rotulo:'Identidade',conteudo:<AbaBestiario definitionId={id} registro={registro} onOpenContent={onOpenContent}/>}}/>;
+  registro={registro} terceira={{id:'identidade',rotulo:'Sobre',conteudo:<AbaBestiario definitionId={id} registro={registro} onOpenContent={onOpenContent}/>}}/>;
 }
 
 /** PV do NPC com ficha de criatura: a mesma fonte e as mesmas regras da Iniciativa, guardados por NPC (nunca no Bestiário). */
@@ -382,7 +382,7 @@ export function NpcFichaPagina({id,onOpenContent}:{id:string;onOpenContent:(s:Ta
   inventario={master&&npc?<PertencesNpc key={npc.id} entry={npc} onOpenContent={onOpenContent}/>:undefined}
   menu={master&&npc?<MenuDeAcoes rotulo="Mais ações da ficha" acoes={[{rotulo:'Gerenciar ficha',icone:FilePlus2,acao:()=>setFichando('gerenciar')}]}/>:undefined}
   sobre={fichando&&npc?<FichaDoNpc entry={npc} iniciarEditando={fichando==='editar'} onFechar={()=>setFichando(null)} onOpenContent={onOpenContent}/>:undefined}
-  terceira={{id:'identidade',rotulo:'Identidade',conteudo:<div className="ficha-embutida"><RegistroCompendioPagina id={id} onOpenContent={onOpenContent} semFicha/></div>}}/>;
+  terceira={{id:'identidade',rotulo:'Sobre',conteudo:<div className="ficha-embutida"><RegistroCompendioPagina id={id} onOpenContent={onOpenContent} semFicha/></div>}}/>;
 }
 
 function PaginaFichaTecnica({instancia,onAgir,avisoDeVida,alcunha,definitionId,nome,retrato,memoria,terceira,carregando=false,semAcoes=false,onOpenContent,onEditarFicha,menu,sobre,inventario,registro,donoDaFicha}:{/** PV do NPC em jogo (os mesmos da Iniciativa). */instancia?:ComponentProps<typeof FichaMonstro>['instancia'];onAgir?:ComponentProps<typeof FichaMonstro>['onAgir'];avisoDeVida?:string|null;/** NPC com ficha própria: edita identidade e ficha no mesmo editor do Bestiário. */donoDaFicha?:Conhecimento;registro?:Conhecimento;alcunha?:string|null;onEditarFicha?:()=>void;menu?:ReactNode;sobre?:ReactNode;inventario?:ReactNode;definitionId?:string;nome?:string;retrato?:ReactNode;memoria:string;terceira:AbaExtra;carregando?:boolean;semAcoes?:boolean;onOpenContent:(s:TabSpec)=>void}){
