@@ -36,7 +36,10 @@ const procurar = (citaveis: Citavel[], busca: string) => { const t = normalizar(
 export default function PageEditor({ inicial, onChange, editavel = true, rotulo = "Conteúdo da página", focar = false, citaveis }: PageEditorProps) {
   const nav = useAbrirEmAba(), contexto = useRef({ nav, citaveis }); contexto.current = { nav, citaveis };
   /** Clique numa citação abre a consulta (nunca o endereço interno); quem não está entre os citáveis não abre nada. Outras ligações abrem em nova aba. */
+  // No toque (celular) o editor não chama o tratamento de ligações: o clique do próprio contêiner o chama, sem repetir o que o editor já tratou.
+  const ultimaLigacao = useRef(0);
   const aoClicarLigacao = (e: MouseEvent) => {
+    ultimaLigacao.current = Date.now();
     const href = (e.target as HTMLElement).closest?.("a")?.getAttribute("href");
     if (!href) return false;
     e.preventDefault();
@@ -47,7 +50,7 @@ export default function PageEditor({ inicial, onChange, editavel = true, rotulo 
   };
   const editor = useCreateBlockNote({ links: { onClick: aoClicarLigacao }, schema, dictionary: pt, initialContent: inicial.length ? (blocosComCitacoes(inicial) as never) : undefined, ...(focar && { autofocus: "end" as const }) });
   const cb = useRef(onChange); useEffect(() => { cb.current = onChange; }, [onChange]);
-  return <div className="page-editor" role="group" aria-label={rotulo}>
+  return <div className="page-editor" role="group" aria-label={rotulo} onClick={e => { if (Date.now() - ultimaLigacao.current > 600 && (e.target as HTMLElement).closest?.("a")) aoClicarLigacao(e.nativeEvent); }}>
     <BlockNoteView editor={editor as never} theme="dark" editable={editavel} linkToolbar={false} onChange={() => cb.current?.(blocosComMarcacao(editor.document as unknown as BlocoTexto[]))}>
       <LinkToolbarController linkToolbar={p => (p.url.startsWith(PREFIXO_CITACAO) ? null : <LinkToolbar {...p}/>)}/>
       {editavel && citaveis && <SuggestionMenuController triggerCharacter="@" getItems={async (busca) => procurar(citaveis, busca)
