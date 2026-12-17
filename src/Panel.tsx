@@ -9,6 +9,7 @@ import { RegistroCompendioPagina, IdentidadePagina, RegraPagina } from "./compen
 import { CategoriaCompendio, MonstroPagina, NpcFichaPagina, PaginaRegras, PaginaPesquisa } from "./Compendio";
 import {Eye,  BookOpen } from "lucide-react";
 import { AccountPanel, AboutPanel } from "./AccountPanel";
+import { PaginaDeComponentes } from "./PaginaDeComponentes";
 import type { NavMode } from "./navigation";
 import { CampaignsPanel } from "./CampaignPanels";
 import { CampaignHome } from "./CampaignHome";
@@ -51,8 +52,9 @@ function ConteudoPanel({ kind, entity: id, onOpen, onOpenContent }: {
   if (kind === "criatura") return <CriaturaPagina id={id} onOpenContent={onOpenContent}/>;
   if (kind === "npc") return <NpcFichaPagina id={id} onOpenContent={onOpenContent}/>;
   if (kind === "regra") return <RegraPagina refId={id} onOpenContent={onOpenContent}/>;
+  if (kind === "conta" && id === "componentes") return <PaginaDeComponentes/>;
   if (kind === "conta" && id === "sobre") return <div className="content"><AboutPanel/></div>;
-  if (kind === "conta") return <div className="content"><AccountPanel/></div>;
+  if (kind === "conta") return <div className="content"><AccountPanel onOpenContent={onOpenContent}/></div>;
   if (kind === "campanha") return <div className="content"><CampaignHome id={id} onOpen={onOpen} onOpenContent={onOpenContent}/></div>;
   if (kind === "secao" && id === "configuracoes") return <ConfiguracoesCampanha/>;
   if (kind === "secao" && id === "campanhas") return <div className="content"><CampaignsPanel onOpen={onOpen}/></div>;
