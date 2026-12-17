@@ -47,7 +47,7 @@ async function expectMenuInteiro(page:Page,gatilho:string){
  await page.keyboard.press('Escape');
 }
 
-test('comércio: estoque 0 vira "Sem estoque" sob o nome sem deslocar o Vender, e o preço se edita na própria linha',async({page})=>{
+test('comércio: estoque 0 escurece a foto e mostra "Sem estoque" ao lado do Vender sem deslocá-lo, e o preço se edita na própria linha',async({page})=>{
  test.setTimeout(150000);
  await openDemo(page,'mestre');
  await criarRegistro(page,'Personagens','Gundren');await criarRegistro(page,'Locais','Forja de Julkoun');
@@ -71,7 +71,12 @@ test('comércio: estoque 0 vira "Sem estoque" sob o nome sem deslocar o Vender, 
  const adaga=loja.locator('li.item-cartao').filter({hasText:'Adaga'});
  await adaga.getByRole('button',{name:/Diminuir/}).click();
  await page.waitForTimeout(900);
- await expect(adaga.getByText('Sem estoque',{exact:true})).toBeVisible();
+ await expect(adaga.getByText('Sem estoque',{exact:true}).filter({visible:true})).toBeVisible();   // ao lado do Vender no PC, sob o nome no celular
+ await expect(adaga.locator('.item-figura')).toHaveCSS('opacity','0.4');   // a foto escurece, mas o nome segue abrindo o item
+ await expect(adaga.getByRole('button',{name:/Detalhes de Adaga/})).toBeEnabled();
+ const pre=(await loja.locator('li.item-cartao').filter({hasText:'Espada longa'}).locator('.comercio-preco').boundingBox())!.x,pre2=(await adaga.locator('.comercio-preco').boundingBox())!.x;
+ expect(Math.abs(pre-pre2)).toBeLessThan(1);   // preço e contador também ficam alinhados
+ await page.screenshot({path:'/tmp/sem-estoque-'+test.info().project.name+'.png',fullPage:true});
  const x1=(await loja.locator('li.item-cartao').filter({hasText:'Espada longa'}).getByRole('button',{name:'Vender',exact:true}).boundingBox())!.x,x2=(await adaga.getByRole('button',{name:'Vender',exact:true}).boundingBox())!.x;
  expect(Math.abs(x1-x2)).toBeLessThan(1);   // o botão fica no mesmo lugar nas duas linhas
  await expect(adaga.getByRole('button',{name:'Vender',exact:true})).toBeDisabled();
