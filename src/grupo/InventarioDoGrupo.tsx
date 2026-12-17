@@ -13,7 +13,7 @@ import { CartaoDoExemplar } from "../itens/CartaoDoExemplar";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { JanelaDoExemplar } from "../itens/JanelaDoExemplar";
 import { JanelaMovimentacao, Passo, type LinhaMov, type PedidoMov } from "../itens/Movimentacao";
-import { CabecalhoDoInventario, filtrarItens, FiltrosDoInventario, type FiltroInv, type VistaInv } from "../itens/CabecalhoDoInventario";
+import { AVISO_MONTARIA, CabecalhoDoInventario, ehMontaria, filtrarItens, FiltrosDoInventario, type FiltroInv, type VistaInv } from "../itens/CabecalhoDoInventario";
 import { ordenarItens, useOrdemDoInventario } from "../itens/ordenacao";
 import { ImagemDoDocumento, LeitorDocumento, useDocumentoDoExemplar } from "../documentos/Leitor";
 import { CartaoMoedas } from "../moedas/CartaoMoedas";
@@ -67,6 +67,22 @@ export function InventarioDoGrupo({ dados, onOpenContent }: { dados: ReturnType<
   </div>;
 }
 
+/** O grupo como recipiente compartilhado dentro do Inventário do personagem, abaixo dos itens pessoais. Só lê o servidor ao abrir. */
+export function GrupoNaFicha({ personagemId, onOpenContent }: { personagemId: string; onOpenContent: (s: TabSpec) => void }) {
+  const [aberto, setAberto] = useState(false);
+  return <section className="ficha-bloco" aria-label="Inventário do grupo">
+    <details className="ficha-recolhivel" onToggle={e => setAberto((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary><Backpack size={14} aria-hidden="true"/> <span>Inventário do grupo</span></summary>
+      {aberto && <GrupoAberto personagemId={personagemId} onOpenContent={onOpenContent}/>}
+    </details></section>;
+}
+function GrupoAberto({ personagemId, onOpenContent }: { personagemId: string; onOpenContent: (s: TabSpec) => void }) {
+  const dados = useInventarioDoGrupo();
+  if (dados.disponivel === false) return <p className="muted">O inventário do grupo aguarda a atualização do banco.</p>;
+  if (!dados.grupo) return dados.erro ? <Aviso erro t={dados.erro} onRetry={dados.ler}/> : <p className="muted" role="status">Carregando…</p>;
+  return <div className="ficha-pilha grupo-inventario"><GrupoDoJogador dados={dados} fixo={personagemId}/><Montarias dados={dados} mestre={false} onOpenContent={onOpenContent}/></div>;
+}
+
 /** No celular a lateral não aparece: o inventário do grupo entra como cartão no topo da lista de personagens. */
 export function AtalhoDoGrupo({ grupo, onAbrir }: { grupo?: Grupo; onAbrir: () => void }) {
   const resumo = grupo ? [`${grupo.items.length} ${grupo.items.length === 1 ? "item" : "itens"}`, grupo.mounts.length ? `${grupo.mounts.length} ${grupo.mounts.length === 1 ? "montaria" : "montarias"}` : null].filter(Boolean).join(" · ") : "Carregando…";
@@ -88,22 +104,23 @@ function GrupoDoMestre({ grupo, ler }: { grupo: Grupo; ler: () => void }) {
 
 type Janela = { tipo: "pegar"; itens: string[] } | { tipo: "guardar" } | { tipo: "guardarItens"; personagem: string; itens: ItemDeNpc[] } | { tipo: "moedas"; pegar: boolean } | { tipo: "consumir"; item: ItemDeNpc } | { tipo: "detalhes"; item: ItemDeNpc };
 
-function GrupoDoJogador({ dados }: { dados: ReturnType<typeof useInventarioDoGrupo> }) {
+function GrupoDoJogador({ dados, fixo }: { dados: ReturnType<typeof useInventarioDoGrupo>; /** Dentro da ficha: só este personagem recebe e guarda. */ fixo?: string }) {
   const grupo = dados.grupo!, api = dados.api!, cid = dados.cid!, nomeDe = useNomeDoItem(), documentos = useDocumentoDoExemplar(), { ativas } = useMoedasDaCampanha(cid);
   const [janela, setJanela] = useState<Janela>(), [erro, setErro] = useState("");
   const [vista, setVista] = useState<VistaInv>("lista"), [busca, setBusca] = useState(""), [filtro, setFiltro] = useState<FiltroInv>("todos"), [ordem, setOrdem] = useOrdemDoInventario("armazenamento");
   const sel = useSelecaoDe(grupo.items.map(i => i.id));
-  const personagens = grupo.personagens.map(p => ({ id: p.id, nome: p.nome }));
+  const personagens = grupo.personagens.filter(p => !fixo || p.id === fixo).map(p => ({ id: p.id, nome: p.nome }));
   const nome = (i: ItemDeNpc) => documentos.de(i)?.title ?? nomeDe(i);
   const concluir = (texto: string) => { avisarSucesso(texto); avisarConhecimento(); setJanela(undefined); sel.limpar(); dados.ler(); };
   const mover = async (pegar: boolean, p: PedidoMov, operacao: string) => {
+    if (pegar && p.linhas.some(l => { const i = grupo.items.find(x => x.id === l.chave); return i && ehMontaria(i); })) throw new Error(AVISO_MONTARIA);
     await api.mover(cid, p.contraparte, pegar, p.linhas.map(l => ({ item: l.chave, quantidade: l.quantidade })), null, operacao);
     concluir(pegar ? `Entregue a ${personagens.find(x => x.id === p.contraparte)?.nome ?? "seu personagem"}.` : "Guardado no inventário do grupo.");
   };
   const semPersonagem = personagens.length === 0;
   const acoes = (i: ItemDeNpc): AcaoDeMenu[] => [
     { rotulo: documentos.de(i) ? "Ler" : "Ver detalhes", icone: documentos.de(i) ? BookOpen : Info, acao: () => setJanela({ tipo: "detalhes", item: i }) },
-    { rotulo: "Pegar para meu personagem", icone: ArrowDownLeft, desabilitada: semPersonagem, acao: () => setJanela({ tipo: "pegar", itens: [i.id] }) },
+    { rotulo: "Pegar para meu personagem", icone: ArrowDownLeft, desabilitada: semPersonagem || ehMontaria(i), motivo: ehMontaria(i) ? AVISO_MONTARIA : undefined, acao: () => setJanela({ tipo: "pegar", itens: [i.id] }) },
     ...(podeUsar(i.itemId) || i.quantity > 1 ? [{ rotulo: "Consumir", icone: Sparkles, acao: () => setJanela({ tipo: "consumir", item: i }) }] : []),
   ];
   const linhaDe = (i: ItemDeNpc): LinhaMov => ({ chave: i.id, nome: nome(i), imagem: <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>, disponivel: i.quantity, quantidade: 1 });
@@ -130,14 +147,14 @@ function GrupoDoJogador({ dados }: { dados: ReturnType<typeof useInventarioDoGru
           return <CartaoDoExemplar key={i.id} item={i} nome={nome(i)} documento={doc?.type} acoes={acoes(i)} onAbrir={abrir}
             imagem={doc ? <ImagemDoDocumento doc={doc} tamanho={64}/> : <ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId}/>}
             selecao={sel.ativa ? { marcado: sel.marcado(i.id), onAlternar: () => sel.alternar(i.id) } : undefined}
-            acaoRapida={semPersonagem ? undefined : <button type="button" className="item-acao" aria-label={`Pegar ${nome(i)}`} onClick={() => setJanela({ tipo: "pegar", itens: [i.id] })}>Pegar</button>}/>;
+            acaoRapida={semPersonagem || ehMontaria(i) ? undefined : <button type="button" className="item-acao" aria-label={`Pegar ${nome(i)}`} onClick={() => setJanela({ tipo: "pegar", itens: [i.id] })}>Pegar</button>}/>;
         })}</ul></>}
     </section>
     {janela?.tipo === "detalhes" && <JanelaDoExemplar item={janela.item} nome={nome(janela.item)} onFechar={() => setJanela(undefined)}
       acoes={acoes(janela.item).filter(a => a.rotulo !== "Ver detalhes" && a.rotulo !== "Ler")} documento={documentos.de(janela.item) && <LeitorDocumento doc={documentos.de(janela.item)!}/>}/>}
     {janela?.tipo === "pegar" && <JanelaMovimentacao modo="transferencia" emLote origem="Inventário do grupo" sentidoRotulo="Do inventário do grupo" rotuloContraparte="Para o personagem"
       contrapartes={personagens} contraparteInicial={personagens.length === 1 ? personagens[0].id : undefined}
-      linhas={grupo.items.filter(i => janela.itens.includes(i.id)).map(linhaDe)} onConfirmar={(p, op) => mover(true, p, op)} onFechar={() => setJanela(undefined)}/>}
+      linhas={grupo.items.filter(i => janela.itens.includes(i.id) && !ehMontaria(i)).map(linhaDe)} onConfirmar={(p, op) => mover(true, p, op)} onFechar={() => setJanela(undefined)}/>}
     {janela?.tipo === "guardar" && <EscolherDoPersonagem personagens={personagens} titulo="Guardar no inventário do grupo"
       lerItens={async id => grupo.personagens.find(p => p.id === id)?.items ?? []}
       onContinuar={(personagem, itens) => setJanela({ tipo: "guardarItens", personagem, itens })} onFechar={() => setJanela(undefined)}/>}

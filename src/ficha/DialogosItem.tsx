@@ -14,6 +14,7 @@ import { useRegistros } from "../RegistrosContext";
 import type { InventoryEntry } from "../rules/character-domain";
 import { Modal } from "../ui/Modal";
 import { JanelaMovimentacao } from "../itens/Movimentacao";
+import { AVISO_MONTARIA, ehMontaria } from "../itens/CabecalhoDoInventario";
 import { ImagemDoExemplar } from "../itens/ImagemDoExemplar";
 import { imagemDoItem } from "./imagensCatalogo";
 import { kg } from "../itens/exemplar";
@@ -187,6 +188,7 @@ export function useDestinos(campaignId: string | undefined, personagemId: string
 /** Transferência de um item do inventário: a mesma janela das demais movimentações (sem preço), com a operação própria do jogador (`transferir_item`). */
 export function TransferirItem({ item, campaignId, personagemId, onFechar, onTransferir }: Comum & { campaignId?: string; personagemId?: string; onTransferir: (destino: string, quantidade: number) => Promise<string | null> }) {
   const nome = nomeDaInstancia(item), { lista, erro: erroLista } = useDestinos(campaignId, personagemId);
+  if (ehMontaria(item)) return <Modal titulo="Transferir itens" onFechar={onFechar} sistema="sistema-dnd"><p>{AVISO_MONTARIA}</p></Modal>;
   if (lista === null || lista.length === 0) return <Modal titulo="Transferir itens" onFechar={onFechar} sistema="sistema-dnd">
     {lista === null ? <p role="status">Carregando personagens…</p> : <p>{erroLista ?? "Não há outro personagem desta campanha para receber o item."}</p>}
   </Modal>;

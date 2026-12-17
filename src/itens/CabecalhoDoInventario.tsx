@@ -17,6 +17,11 @@ const magico = (i: { itemId: string; raridade?: string }) => { const r = i.rarid
 /** Aplica busca e categoria. `nome` e `documento` dependem do contexto (nome identificado, documento ligado ao exemplar). */
 type ComCategoria = { itemId: string; baseItemId?: string; proprio?: { categoria: string } };
 const categoriaDoExemplar = (i: ComCategoria) => i.proprio ? categoriaDaMesa({ categoria: i.proprio.categoria }) : categoriaDaMesa(srdItem(idDasRegras(i)) ?? { categoria: "outro" });
+/** Cavalos, carroças e afins só ficam no inventário do grupo: nunca vão para o de um personagem. */
+const NAO_CARREGAVEL = new Set(["camel", "donkey", "elephant", "mastiff", "mule", "pony", "horse-draft", "horse-riding", "warhorse", "carriage", "cart", "chariot", "wagon", "sled", "rowboat", "keelboat", "longship", "galley", "sailing-ship", "warship"]);
+/** Animais e veículos (selas, arreios e ração, não). */
+export const ehMontaria = (i: ComCategoria) => categoriaDoExemplar(i) === "montaria-veiculo" && NAO_CARREGAVEL.has(idDasRegras(i));
+export const AVISO_MONTARIA = "Montarias e veículos ficam só no inventário do grupo.";
 export function filtrarItens<T extends ComCategoria>(itens: readonly T[], o: { texto: string; filtro: FiltroInv; nome: (i: T) => string; documento: (i: T) => unknown }): T[] {
   const termo = o.texto.trim().toLocaleLowerCase("pt-BR");
   return itens.filter(i => (!termo || o.nome(i).toLocaleLowerCase("pt-BR").includes(termo)) && (o.filtro === "todos" || (o.filtro === "documentos" ? !!o.documento(i) : !o.documento(i) && (o.filtro === "magicos" ? magico(i) : categoriaDoExemplar(i) === o.filtro))));
