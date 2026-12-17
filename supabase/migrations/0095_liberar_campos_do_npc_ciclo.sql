@@ -1,5 +1,5 @@
 -- 0095: o mestre também libera, do personagem que virou NPC pelo ciclo (como a Sofia): Descrição, Naturalidade, Residência e Função escrita (ocupação), e a História.
--- PROPOSTA, NÃO APLICADA. Hoje `character_public_set` só aceitava nome, raça e classe; o resto ficava sempre oculto.
+-- APLICADA em produção em 17/12/2026. Hoje `character_public_set` só aceitava nome, raça e classe; o resto ficava sempre oculto.
 --  1. `character_public_set` passa a aceitar também 'birthplace', 'residence', 'description' e 'occupation'. O texto vem da ficha (story); a descrição vem da que o dono
 --     já tinha publicado ou, se vazia, da `descricao` da ficha. O cartão público continua sendo remontado pelo gatilho existente. O que não estiver na lista fica oculto.
 --  2. `character_story_get(campanha, personagem)`: devolve a História (story.historia) só se o mestre a marcou como liberada ('history' em private_ficha.ciclo.liberado) e o
