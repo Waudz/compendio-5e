@@ -1,4 +1,5 @@
 import { Carregando } from "./ui/Carregando";
+import { detalheDeFicha } from "./compendio/camposDePessoa";
 import { compararPersonagens } from "./ordemPersonagens";
 import { apresentarNome, alcunhaDoNpc, exibicaoDoNpc, nomeDoRegistro } from "./rules/nome-exibicao";
 import { EstadoNoCartao } from "./npc/EstadoNoCartao";
@@ -213,7 +214,7 @@ function PersonagensConteudo({ onOpenContent, somenteMeus = false, emJanela = fa
     const aviso = rotuloPrivacidade(p, mestre);
     const rodape = [!npc && p.situacao !== "ativo" ? ROTULO_SITUACAO[p.situacao] : null,
       p.pendenteDe ? `Transferência aguardando ${jogador(p.pendenteDe) ?? "aceite"}` : null, aviso].filter(Boolean).join(" · ");
-    const dadosDaFicha = [p.raca, p.classeNaLista ?? p.classe, p.nivel != null ? `nível ${p.nivel}` : null].filter(Boolean).join(" · ");
+    const dadosDaFicha = detalheDeFicha({ raca: p.raca, classe: p.classeNaLista ?? p.classe, nivel: p.nivel });
     const donoELinha = [p.meu && !npc ? "Eu" : responsavel, rodape].filter(Boolean).join(" · ");
     const linhasDoCartao = npc ? undefined : [p.alcunha?.trim(), dadosDaFicha, donoELinha].filter((v): v is string => !!v);
     return { id: p.id, title: p.nome, category: npc ? "npc" : "character", body: "", image: p.retratoUrl ?? caminhos.get(p.id) ?? null,

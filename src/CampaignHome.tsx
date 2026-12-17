@@ -2,6 +2,7 @@ import "./configuracoes.css";
 // Início da campanha: capa, último diário, locais fixados (+ Documentos) e o grupo (aventureiros e companheiros). É a aba `campanha:<id>` (mesma entidade de sempre).
 // Capa, Diário e Personagens ainda não têm módulo/persistência: cada seção recebe uma fonte opcional (ver inicio.ts) e,
 // sem ela, mostra um estado honesto "ainda não disponível". Nada aqui inventa dados nem cria um segundo Diário.
+import { detalheDeFicha } from "./compendio/camposDePessoa";
 import { BookPlus, FileText, Gift, MapPin, Pin, Settings, UserPlus, Users } from "lucide-react";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { useAuth } from "./AuthContext";
@@ -96,7 +97,7 @@ export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false,
   const linhas: LinhaCompendio[] = [
     ...ativos.map((a): LinhaCompendio => ({ id: a.id, title: a.nome, alcunha: a.alcunha ?? null, category: "character", body: "", image: a.retratoUrl ?? null, spec: destino(a), meu: !!a.meu && !mestre,
       subtitle: [a.raca, a.classe, a.nivel != null ? `nível ${a.nivel}` : null, a.meu && !mestre ? null : jogador(a.ownerId)].filter(Boolean).join(" · "), rodape: a.meu && !mestre ? "Meu personagem" : undefined, estado: estado(a.id) })),
-    ...companheiros.map((c): LinhaCompendio => ({ ...c, selos: ["companheiro"], subtitle: c.pc ? [c.pc.raca, c.pc.classe, c.pc.nivel != null ? `nível ${c.pc.nivel}` : null].filter(Boolean).join(" · ") : [c.entry?.fields?.race, c.entry?.fields?.occupation].filter(Boolean).join(" · ") || "Companheiro", estado: estado(c.id) })),
+    ...companheiros.map((c): LinhaCompendio => ({ ...c, selos: ["companheiro"], subtitle: c.pc ? detalheDeFicha(c.pc) : [c.entry?.fields?.race, c.entry?.fields?.occupation].filter(Boolean).join(" · ") || "Companheiro", estado: estado(c.id) })),
   ];
   let corpo;
   if (!st) corpo = <p className="muted" data-testid="aventureiros-indisponivel">Os personagens ainda não estão disponíveis nesta versão.</p>;
