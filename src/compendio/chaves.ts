@@ -1,6 +1,6 @@
 /** Chaves de divulgação de um registro. Tudo nasce oculto; o servidor é quem aplica a lista na projeção do jogador. */
 import { deBlocos } from '../registros';
-import { CAMPOS } from './campos';
+import { CAMPOS, type Campo } from './campos';
 import { ehConhecimento, ehHabilidade, TOPICOS } from './conhecimentoDaCriatura';
 import type { Conhecimento } from './conhecimento';
 
@@ -23,9 +23,10 @@ function gruposDaCriatura(e: Conhecimento): GrupoChaves[] {
   ];
   return grupos.filter(g => g.chaves.length > 0);
 }
-export function gruposDeChaves(e: Conhecimento): GrupoChaves[] {
+/** `extras`: campos liberáveis que só esta janela conhece (ex.: classe e nível do personagem que virou NPC). */
+export function gruposDeChaves(e: Conhecimento, extras: readonly Campo[] = []): GrupoChaves[] {
   if (e.category === 'monster') return gruposDaCriatura(e);
-  const campos = (CAMPOS[e.category] ?? []).filter(c => !c.soMestre);
+  const campos = [...(CAMPOS[e.category] ?? []).filter(c => !c.soMestre), ...extras];
   const preenchidos = (long: boolean) => campos.filter(c => !!c.long === long && !['nickname', 'knownName', 'rumor', 'publicName'].includes(c.id) && e.fields?.[c.id]?.trim()).map(c => ({ k: c.id, l: c.label }));
   const um = (id: string) => campos.filter(c => c.id === id && e.fields?.[id]?.trim()).map(c => ({ k: c.id, l: c.label }));
   const grupos: GrupoChaves[] = [
