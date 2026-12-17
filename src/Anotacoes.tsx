@@ -30,13 +30,16 @@ const quando = (iso: string) => { const d = new Date(iso); return Number.isNaN(d
 
 /** Última lista e busca de cada pessoa em cada campanha: voltar à tela não a esvazia enquanto a consulta é refeita. */
 const lembradas = new Map<string, { notas: Registro[]; busca: string }>();
+/** Anotação aberta de cada pessoa em cada campanha: ao voltar de um link aberto no painel lateral, a mesma anotação reaparece (não a lista). */
+const abertasLembradas = new Map<string, { cid: string; id: string }>();
 
 export function AnotacoesPanel({ onOpenContent }: { onOpenContent?: (s: TabSpec) => void }) {
   const api = useRegistros(), { active } = useCampaigns(), { user } = useAuth(), versao = useVersaoRegistros(), cid = active?.campaign.id;
   const chave = `${user?.id}:${cid}`, antes = lembradas.get(chave);
   const [lista, setLista] = useState<{ cid: string; notas: Registro[] } | undefined>(antes && cid ? { cid, notas: antes.notas } : undefined), [erro, setErro] = useState(""), [tentativa, setTentativa] = useState(0);
-  const [aberta, setAberta] = useState<{ cid: string; id: string }>(), [busca, setBusca] = useState(antes?.busca ?? ""), [criando, setCriando] = useState(false);
+  const [aberta, setAbertaSimples] = useState<{ cid: string; id: string } | undefined>(abertasLembradas.get(chave)), [busca, setBusca] = useState(antes?.busca ?? ""), [criando, setCriando] = useState(false);
   const [excluindo, setExcluindo] = useState<Registro>();
+  const setAberta = (a: { cid: string; id: string } | undefined) => { if (a) abertasLembradas.set(chave, a); else abertasLembradas.delete(chave); setAbertaSimples(a); };
   useEffect(() => {
     if (!api || !cid) return; let vivo = true;
     void api.list(cid, "scene").then(r => { if (!vivo) return; if (r.ok) { setLista({ cid, notas: r.data }); setErro(""); } else setErro(r.error); });

@@ -417,7 +417,7 @@ function Workspace({ userId }: { userId: string }) {
       </nav>
     </aside>}
     <div className="app-corpo">
-    {!mobile && active && <><BotaoAnotacoesRapidas/><AnotacoesRapidas onOpenContent={s => visit(s)}/></>}
+    {!mobile && active && <><BotaoAnotacoesRapidas/><AnotacoesRapidas onOpenContent={s => visit(s)} painel={abrirEmAbaDoPainel}/></>}
     <main className="workspace">
       {mobile
         ? <Mobile model={model} onOpen={openMenu} onOpenContent={openContentLink} onChange={() => onModelChange(model)} titleOf={titleOf}

@@ -3,7 +3,8 @@
 import { ArrowLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useRetornoLocal } from "../retornoLocal";
 import { ehCelular } from "./celular";
-import { useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { RetornoDoPainelContext } from "../retornoDoPainel";
 import "./explorador.css";
 
 const MIN = 200, MAX = 460, PADRAO = 272;
@@ -27,6 +28,7 @@ export function Explorador({ id, titulo, criar, busca, onBusca, rotuloBusca, abe
   const [{ largura = PADRAO, recolhida = false }, definir] = useState(() => ler(chave));
   const guardar = (p: { largura?: number; recolhida?: boolean }) => definir(a => { const n = { ...a, ...p }; try { localStorage.setItem(chave, JSON.stringify(n)); } catch { /* só não lembra */ } return n; });
   const inicio = useRef<{ x: number; l: number } | null>(null);
+  useRetornoNoPainel(!!aberto, onFechar);
   return <div className={`explorador${recolhida ? " recolhido" : ""}${aberto || (semIndiceNoCelular && ehCelular()) ? " aberto" : ""}${estreito === "principal" ? " painel-lista" : ""}`} data-testid={testid}>
     <div className="explorador-quadro">
       <aside className="explorador-lateral" aria-label={`Lista de ${titulo.toLowerCase()}`} style={recolhida ? undefined : { width: largura }}>
@@ -54,6 +56,12 @@ export function Explorador({ id, titulo, criar, busca, onBusca, rotuloBusca, abe
 }
 
 /** No celular o registro aberto volta pela seta do cabeçalho: um só botão de voltar. */
+/** Dentro do painel lateral, o Voltar do topo do painel fecha o registro aberto (sem segundo botão de voltar). */
+function useRetornoNoPainel(ativo: boolean, fechar: () => void) {
+  const registrar = useContext(RetornoDoPainelContext), ref = useRef(fechar); ref.current = fechar;
+  useEffect(() => { if (!registrar || !ativo) return; registrar(() => ref.current()); return () => registrar(undefined); }, [registrar, ativo]);
+}
+
 function RetornoDoCelular({ fechar }: { fechar: () => void }) {
   const raiz = useRef<HTMLSpanElement>(null);
   useRetornoLocal(fechar, raiz);
