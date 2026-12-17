@@ -73,7 +73,7 @@ export function GrupoNaFicha({ personagemId, onOpenContent }: { personagemId: st
   const [inicial] = useState(grupoPedido), [aberto, setAberto] = useState(inicial);
   return <section className="ficha-bloco" aria-label="Inventário do grupo">
     <details className="ficha-recolhivel" open={inicial || undefined} onToggle={e => setAberto((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary><Backpack size={14} aria-hidden="true"/> <span>Inventário do grupo</span></summary>
+      <summary><Backpack size={14} aria-hidden="true"/> <span>Inventário do grupo</span> <small className="muted">itens, moedas e montarias de todos</small></summary>
       {aberto && <GrupoAberto personagemId={personagemId} onOpenContent={onOpenContent}/>}
     </details></section>;
 }
