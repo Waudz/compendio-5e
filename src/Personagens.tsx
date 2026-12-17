@@ -222,8 +222,8 @@ function PersonagensConteudo({ onOpenContent, somenteMeus = false, emJanela = fa
       busca: normalizar(`${p.nome} ${p.busca ?? p.alcunha ?? ""} ${responsavel ?? ""}`), situacaoDaLinha: situacaoDe(p), npc, personagem: p,
       ...(npc && mestre && comCiclo ? { seloManual: ciclo.visivelDe(p.id) ? undefined : { visivel: false, texto: "Oculto dos jogadores" } } : {}) };
   };
-  // o jogador vê aventureiros em jogo e os NPCs que conhece; personagens fora de jogo são assunto do mestre
-  const doGrupo = todos.filter(p => p.situacao !== "compendio" && (somenteMeus ? p.meu : mestre || p.situacao === "ativo"));
+  // o jogador vê aventureiros em jogo, os NPCs que conhece e os personagens que viraram NPC e o mestre mostrou (ex.: companheiros); o resto é assunto do mestre
+  const doGrupo = todos.filter(p => p.situacao !== "compendio" && (somenteMeus ? p.meu : mestre || p.situacao === "ativo" || (p.situacao === "npc" && ciclo.visivelDe(p.id))));
   const rascunhos: LinhaDePersonagem[] = (fichas ? [] : locais).map(g => ({ id: g.id, title: g.nome, category: "character", body: "", subtitle: `${rotuloClasse(g.classId)} · nível ${g.nivel} · guiado (neste navegador)`,
     rodape: "Rascunho", spec: { kind: "criador", ref: g.id, title: g.nome }, busca: normalizar(g.nome), situacaoDaLinha: "ativos", npc: false }));
   const fx = useFixados("personagens"), acoesDeFixar = useAcoesDeFixar();

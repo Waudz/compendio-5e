@@ -81,10 +81,22 @@ function enderecoDaImagem(api: { image(path: string): Promise<Blob> }, path: str
   return p;
 }
 /** Cartões e listas (sem ampliar) pedem a miniatura; imagens antigas não têm e caem na grande, sem repetir o pedido. */
-async function enderecoParaTela(api: { image(path: string): Promise<Blob> }, path: string, miniatura: boolean): Promise<string> {
+const ladoCurtoDaMiniatura = new Map<string, Promise<number>>();
+function ladoCurto(url: string): Promise<number> {
+  return new Promise(r => { const i = new Image(); i.onload = () => r(Math.min(i.naturalWidth, i.naturalHeight)); i.onerror = () => r(Infinity); i.src = url; });
+}
+/** `necessario`: lado, em pixels do aparelho, que o cartão mostra. Foto horizontal tem a miniatura com o lado curto menor que 400 px; quando o cartão (que
+ *  corta em quadrado) a esticaria, ela fica mole: aí vale a versão grande. Miniatura que serve continua sendo usada (poupa dados). */
+async function enderecoParaTela(api: { image(path: string): Promise<Blob> }, path: string, miniatura: boolean, necessario = 0): Promise<string> {
   const mini = caminhoDaMiniatura(path);
   if (miniatura && mini !== path && !semMiniatura.has(path)) {
-    try { return await enderecoDaImagem(api, mini); } catch { semMiniatura.add(path); }
+    try {
+      const url = await enderecoDaImagem(api, mini);
+      if (necessario <= 0) return url;
+      let curto = ladoCurtoDaMiniatura.get(mini);
+      if (!curto) { curto = ladoCurto(url); ladoCurtoDaMiniatura.set(mini, curto); }
+      if ((await curto) * 1.15 >= necessario) return url;
+    } catch { semMiniatura.add(path); }
   }
   return enderecoDaImagem(api, path);
 }
@@ -93,7 +105,7 @@ export function ImagemConhecida({ path, framing, tamanho=160, ampliar }: { path:
   const [image, setImage] = useState<{ path: string; url: string }>();
   useEffect(() => {
     let alive = true;
-    if (api) void enderecoParaTela(api, path, !ampliar && tamanho <= LADO_MAXIMO_MINIATURA_NA_TELA).then(url => { if (alive) setImage({ path, url }); }, () => {});
+    if (api) void enderecoParaTela(api, path, !ampliar && tamanho <= LADO_MAXIMO_MINIATURA_NA_TELA, Math.round(tamanho * 0.8 * Math.min(2, window.devicePixelRatio || 1))).then(url => { if (alive) setImage({ path, url }); }, () => {});
     return () => { alive = false; };
   }, [api, path, ampliar, tamanho]);
   return (
