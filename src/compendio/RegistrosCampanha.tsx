@@ -654,7 +654,7 @@ export function EditorConhecimento({
         {campos.filter((f) => f.id === "summary").map((f) => ({ ...f, label: "Resumo curto" })).map(campo)}
         <CampoRico label="Notas do mestre" value={secret} maxLength={4000} onChange={setSecret} citaveis={citaveis} /></details>
       : <CampoRico label={documento ? "Anotações privadas do mestre" : "Notas do mestre"} value={secret} maxLength={4000} onChange={setSecret} citaveis={citaveis} />}
-      {!documento && <div className="cd-editor-saber"><strong>O que os jogadores veem</strong>
+      {!documento && category !== "npc" && <div className="cd-editor-saber"><strong>O que os jogadores veem</strong>
         <p className="muted">{entry ? `Hoje: ${rotuloDoNivel(nivelDe(entry), entry.category)}.` : "Um registro novo fica oculto dos jogadores até você liberar."} Escolha o nível e confira a prévia do jogador.</p>
         <button type="button" className="btn-secondary" disabled={busy || !title.trim()} onClick={() => { verDepois.current = true; void save().finally(() => { verDepois.current = false; }); }}><Eye size={14} aria-hidden="true"/> Escolher o que os jogadores veem (salva antes)</button></div>}
       </div>

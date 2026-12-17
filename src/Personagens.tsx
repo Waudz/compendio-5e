@@ -317,7 +317,7 @@ function PersonagensConteudo({ onOpenContent, somenteMeus = false, emJanela = fa
     if (!comCiclo) return fixar;
     if (mestre) {
       const comp = ciclo.companheiroDe(p.id);
-      const visivel = { rotulo: "Gerenciar conhecimento", icone: Eye, acao: () => ciclo.conhecimento(p.id) };
+      const visivel = { rotulo: ciclo.visivelDe(p.id) ? "Ocultar dos jogadores" : "Mostrar aos jogadores", icone: ciclo.visivelDe(p.id) ? EyeOff : Eye, acao: () => { void ciclo.alternarAparece(p.id); } };
       const companheiro = { rotulo: comp ? "Remover de companheiros" : "Marcar como companheiro", icone: Users, acao: () => { void ciclo.marcarCompanheiro(p.id, !comp); } };
       // mesma ordem do menu de NPC com página: fixar, conhecimento (visibilidade), ficha (gerenciar personagem), companheiro, grupos
       const editar = { rotulo: "Editar", icone: Pencil, acao: () => onOpenContent({ kind: "criador", ref: p.id, title: p.nome }) };

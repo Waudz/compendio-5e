@@ -29,11 +29,9 @@ describe("conhecimento a partir do cadastro", () => {
     fireEvent.change(editor.getByRole("textbox", { name: "Nome" }), { target: { value: "Goro" } });
     fireEvent.click(editor.getByRole("button", { name: "Mais campos" }));
     fireEvent.change(editor.getByLabelText("Função"), { target: { value: "Alquimista" } });
-    fireEvent.click(editor.getByRole("button", { name: /Escolher o que os jogadores veem/ }));
-    const janela = within(await screen.findByRole("dialog", { name: "Gerenciar conhecimento" }));
-    fireEvent.click(janela.getByRole("radio", { name: "Conhecido" }));
-    fireEvent.click(janela.getByRole("button", { name: "Salvar conhecimento" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Gerenciar conhecimento" })).toBeNull());
+    fireEvent.click(editor.getByRole("checkbox", { name: /Aparece para os jogadores/ }));
+    fireEvent.click(editor.getByRole("button", { name: /^(Criar|Salvar)/ }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.queryByRole("alertdialog", { name: "Alterações não salvas" })).toBeNull();
     const salvo = (await codex.list("ca")).find(e => e.title === "Goro")!;
     expect(salvo.fields?.occupation).toBe("Alquimista");
