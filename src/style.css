@@ -1891,3 +1891,6 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .enc-pagina .enc-descricao textarea{display:block;inline-size:100%;box-sizing:border-box;max-inline-size:none;margin:0}
 .loot-tab-testes { display: flex; flex-wrap: wrap; gap: .5rem .75rem; }
 .loot-config-cd select { min-width: 9rem; } .loot-config-controles { flex-wrap: wrap; }
+
+/* aviso de saída (celular): primeiro Voltar no Início */
+.mobile-aviso-sair{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:30;max-width:calc(100% - 32px);padding:10px 16px;border-radius:999px;background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.4);font-size:14px;pointer-events:none}
