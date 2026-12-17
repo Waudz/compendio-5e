@@ -62,6 +62,7 @@
 /* celular: o nome usa a linha inteira; os controles ficam ao lado dos dados, sem espremer o texto */
 @container (max-width: 420px) {
   .ficha-itens.lista .item-cartao { grid-template-areas: "nome nome" "dados rodape"; row-gap: 2px; padding-block: 6px; }
+  .ficha-itens.lista .item-dados { align-self: start; }
   .ficha-itens.lista .item-cartao:has(.item-dados:empty) { grid-template-areas: "nome rodape"; }
 }
 .selo-novo { position: absolute; top: 0; right: 0; z-index: 2; padding: 0 6px; font-size: 10px; line-height: 14px; font-weight: 600; color: var(--on-accent); background: var(--accent); border-radius: 0 6px 0 6px; pointer-events: none; }

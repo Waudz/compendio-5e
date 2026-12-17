@@ -34,14 +34,13 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   return <LinhaDeInventario className={semEstoque ? 'sem-estoque' : undefined} nome={nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item)} contagem={ilimitado?undefined:item.quantity}
     selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}{comControle && <ControleDeQuantidade valor={item.quantity} min={quantidade.min} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/>}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
-        {nomeOriginal && nomeOriginal !== nome && <p>{nomeOriginal}</p>}
         {efeito && <p className="item-efeito" title={duasMaos ? `${duasMaos} com duas mãos` : undefined}>{duasMaos ? comDuasMaos(efeito, duasMaos) : efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}</p>}
         {semEstoque && <p className="item-estado item-estado-sem">Sem estoque</p>}
         {oculto && <p className="item-estado">Não identificado</p>}
         {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
         {item.equipped && !acaoRapida && <p className="item-estado">Equipado</p>}
         {item.attuned ? <p className="item-estado">Sintonizado</p> : !oculto && exigeSintonia(item) && <p className="item-estado">Requer sintonização</p>}
-        <p>{detalhes}{!comControle && <>{' '}<span className="item-quantidade" aria-label={ilimitado?'Estoque ilimitado':`Quantidade: ${item.quantity}`}>{ilimitado?'∞':`×${item.quantity}`}</span></>}</p>
+        <p>{[nomeOriginal && nomeOriginal !== nome ? nomeOriginal : null, detalhes].filter(Boolean).join(' · ')}{!comControle && <>{' '}<span className="item-quantidade" aria-label={ilimitado?'Estoque ilimitado':`Quantidade: ${item.quantity}`}>{ilimitado?'∞':`×${item.quantity}`}</span></>}</p>
       </>}
   </LinhaDeInventario>;
 }
