@@ -9,7 +9,9 @@ import { useCampaigns } from "./CampaignsContext";
 import { ConflitoAviso } from "./ConflitoAviso";
 import { Aviso } from "./Diario";
 import { EditorLazy } from "./EditorLazy";
-import { previaTexto, resumirTexto, type BlocoTexto } from "./inicio";
+import { PaginasDaNota } from "./PaginasDaNota";
+import { juntarPaginas, mover, novaPagina, paginasDaNota, type Pagina } from "./paginasDaNota";
+import { previaTexto, resumirTexto } from "./inicio";
 import { semReferencias, useCitaveis } from "./compendio/referencias";
 import { normalizar } from "./catalogue/nucleo/busca";
 import type { Registro } from "./registros";
@@ -91,8 +93,8 @@ export function AnotacoesPanel({ onOpenContent }: { onOpenContent?: (s: TabSpec)
 export function Nota({ id, onVoltar, tabId, menu }: { id: string; onVoltar?: () => void; tabId?: string; menu?: ReactNode }) {
   const api = useRegistros(), origem = useRef(novaOrigem()).current, citaveis = useCitaveis(id);
   const [reg, setReg] = useState<Registro | null | undefined>(), [chave, setChave] = useState(0);
-  const [titulo, setTitulo] = useState(""), [blocos, setBlocos] = useState<BlocoTexto[]>([]), [editou, setEditou] = useState(false), [erro, setErro] = useState("");
-  const aplicar = useCallback((r: Registro) => { setReg(r); setTitulo(r.title); setBlocos(r.content); setEditou(false); }, []);
+  const [titulo, setTitulo] = useState(""), [paginas, setPaginas] = useState<Pagina[]>([]), [ativa, setAtiva] = useState("p1"), [editou, setEditou] = useState(false), [erro, setErro] = useState(""), [excluindoPagina, setExcluindoPagina] = useState<string>();
+  const aplicar = useCallback((r: Registro) => { setReg(r); setTitulo(r.title); const p = paginasDaNota(r.content, r.meta); setPaginas(p); setAtiva(a => p.some(x => x.id === a) ? a : p[0].id); setEditou(false); }, []);
   useEffect(() => {
     if (!api) return; let vivo = true;
     void api.get(id).then(r => { if (!vivo) return; if (!r.ok) { setErro(r.error); return; } if (r.data) { aplicar(r.data); setChave(k => k + 1); } else setReg(null); });
@@ -103,8 +105,8 @@ export function Nota({ id, onVoltar, tabId, menu }: { id: string; onVoltar?: () 
   const sinc = useSincronia({ id, versao: reg?.version ?? 0, sujo, origem,
     aoRemoto: r => { aplicar(r); setChave(k => k + 1); }, aoExcluido: () => setReg(null), aoManter: r => setReg(x => x ? { ...x, version: r.version } : x) });
   useUnsavedGuard(tabId ?? `nota:${id}`, sujo);
-  const salvar = useAutossalvar(!!api && sujo && !sinc.conflito, [titulo, blocos], async () => {
-    const r = await api!.update(reg!.id, reg!.version, { title: titulo.trim() || SEM_TITULO, content: blocos });
+  const salvar = useAutossalvar(!!api && sujo && !sinc.conflito, [titulo, paginas], async () => {
+    const r = await api!.update(reg!.id, reg!.version, { title: titulo.trim() || SEM_TITULO, ...juntarPaginas(paginas, reg!.meta) });
     if (!r.ok) {
       if (/alterou/i.test(r.error)) { const g = await api!.get(reg!.id); if (g.ok) sinc.sinalizar(g.data); }
       setErro(r.error); return false;
@@ -115,12 +117,19 @@ export function Nota({ id, onVoltar, tabId, menu }: { id: string; onVoltar?: () 
   const voltar = onVoltar && <button type="button" className="btn-link diario-voltar so-celular" onClick={() => void salvar().then(ok => { if (ok) onVoltar(); })}><ArrowLeft size={16} aria-hidden="true"/> Anotações</button>;
   if (reg === undefined) return <div className="content">{erro ? <Aviso erro t={erro}/> : <Carregando/>}</div>;
   if (reg === null) return <div className="content">{voltar}<Aviso t="Anotação não encontrada ou excluída."/></div>;
+  const atual = paginas.find(p => p.id === ativa) ?? paginas[0];
+  if (!atual) return <div className="content"><Carregando/></div>;
   return <div className="nota">
     {voltar}
     <div className="nota-cabeca"><label className="nota-titulo-campo"><span className="sr-only">Título</span><input className="nota-titulo" aria-label="Título" value={titulo} maxLength={120} placeholder={SEM_TITULO} onChange={e => setTitulo(e.target.value)}/></label>
       {menu}
       <EstadoDeSalvamento className="nota-estado" salvando={sujo && !erro} sujo={sujo} erro={!!erro}/></div>
-    <EditorLazy key={chave} inicial={reg.content} rotulo="Texto da anotação" citaveis={citaveis} onChange={b => { setBlocos(b); setEditou(true); }}/>
+    <PaginasDaNota paginas={paginas} ativa={atual.id} onAtiva={setAtiva} onAdicionar={() => { const n = novaPagina(); setPaginas(l => [...l, n]); setAtiva(n.id); setEditou(true); }}
+      onRenomear={(pid, t) => { setPaginas(l => l.map(x => x.id === pid ? { ...x, titulo: t } : x)); setEditou(true); }}
+      onMover={(de, para) => { setPaginas(l => mover(l, de, para)); setEditou(true); }} onExcluir={pid => setExcluindoPagina(pid)}/>
+    <EditorLazy key={`${chave}:${atual.id}`} inicial={atual.blocos} rotulo="Texto da anotação" citaveis={citaveis} onChange={b => { setPaginas(l => l.map(x => x.id === atual.id ? { ...x, blocos: b } : x)); setEditou(true); }}/>
+    {excluindoPagina && <Confirmar titulo="Excluir página" texto="Excluir esta página e o texto dela?" acao="Excluir" perigo onFechar={() => setExcluindoPagina(undefined)}
+      fazer={() => { const l = paginas.filter(x => x.id !== excluindoPagina); setPaginas(l); if (atual.id === excluindoPagina) setAtiva(l[0].id); setEditou(true); }}/>}
     {erro && <Aviso erro t={erro} onRetry={() => void salvar()}/>}
     {sinc.conflito && <ConflitoAviso conflito={sinc.conflito} onUsarRemoto={sinc.usarRemoto} onManter={sinc.manterMinhas} onFechar={sinc.descartarAviso}/>}
   </div>;
