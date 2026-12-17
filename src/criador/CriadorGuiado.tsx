@@ -23,6 +23,7 @@ import type { ResultadoItem } from "../fichas";
 // Persistência por `RepositorioPersonagem`: SERVIDOR (Supabase, ficha privada + identidade pública, revisão otimista) quando há conta e a API de fichas;
 // senão o armazenamento local EXPERIMENTAL (`armazenamento.ts`: sem segurança entre usuários e sem sincronização).
 import { Trash2 } from "lucide-react";
+import { OlhosDoCiclo } from "../CicloPersonagens";
 import { useCallback, useEffect, useMemo, useState, useRef, lazy, Suspense } from "react";
 import { useAuth } from "../AuthContext";
 import { useCampaigns } from "../CampaignsContext";
@@ -575,10 +576,10 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
     {!modern2014(draft)
       ? <Suspense fallback={<p role="status">Carregando opções de personagem…</p>}><p className="muted">Este personagem usa uma versão anterior das regras.</p><AtivarRegras2014 draft={draft} onChange={mudar}/></Suspense>
       : sheet && regras2014 ? <Suspense fallback={<p role="status">Carregando o criador…</p>}>
-        <AssistentePersonagem deNpc={deNpc} modo={base ? "editar" : "criar"} etapa={etapa} onEtapa={irParaEtapa} draft={draftDoEditor} sheet={sheet} onChange={mudarNoEditor} campaignId={campaignId} moedas={moedas} nomeRef={nameRef}
+        <OlhosDoCiclo id={idReal}><AssistentePersonagem deNpc={deNpc} modo={base ? "editar" : "criar"} etapa={etapa} onEtapa={irParaEtapa} draft={draftDoEditor} sheet={sheet} onChange={mudarNoEditor} campaignId={campaignId} moedas={moedas} nomeRef={nameRef}
           metodo={metodo} onMetodo={trocarMetodo} onAtributo={alterarAtributo} erroAtributo={erroAtrib} onNivel={alterarNivel}
           identity={identity} onIdentity={x => { setIdentity(x); setMsg(null); }} origemPublica={origem} somenteFicha={somenteFicha}
-          concluir={<button type="button" className="btn-primary" disabled={salvando} onClick={() => void salvarEdicao()}>{salvando ? "Salvando…" : "Salvar personagem"}</button>}/>
+          concluir={<button type="button" className="btn-primary" disabled={salvando} onClick={() => void salvarEdicao()}>{salvando ? "Salvando…" : "Salvar personagem"}</button>}/></OlhosDoCiclo>
       </Suspense> : null}
 
     {!servidor && salvo !== null && <div className="row criador-rodape">
