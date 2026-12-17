@@ -42,7 +42,7 @@ export function AbaIdentidade({ identity, source, editavel, onChange, draft, onD
   // com vínculo, naturalidade e residência mostram o nome do local, clicável, no próprio campo (e não em Registros relacionados)
   const consulta = { ...base.story };
   const lugar = (k: "originates" | "resident") => { const l = lugares?.find(x => x.kind === k); return l?.title ? { id: l.locationId, titulo: l.title } : undefined; };
-  return <section className="ficha-bloco ficha-bloco-aberto ficha-identidade-propria" aria-label="Identidade">
+  return <section className="ficha-bloco ficha-bloco-aberto ficha-identidade-propria" aria-label="Sobre">
     {!encaixe && <div className="ficha-titulo"><h2>Identidade</h2></div>}
     <ConsultaIdentidade historia={consulta} descricao={identity.description} identidade={identity} lugares={{ naturalidade: lugar("originates"), residencia: lugar("resident") }} onAbrir={onOpenContent}/>
     {relacionados}

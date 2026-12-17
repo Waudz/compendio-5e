@@ -51,7 +51,7 @@ import type { ChaveMoeda } from "../moedas/moedas";
 export type AbaId = string;
 import { AcoesDoRegistroContext } from "./acoesDoRegistro";
 import { AbasExtrasContext, InventarioExtraContext } from "./abasExtras";
-const ABAS: [AbaId, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ["magias", "Magias"], ["inventario", "Inventário"], ["identidade", "Identidade"]];
+const ABAS: [AbaId, string][] = [["ficha", "Ficha"], ["habilidades", "Habilidades"], ["magias", "Magias"], ["inventario", "Inventário"], ["identidade", "Sobre"]];
 type Memoria = { aba: AbaId; rolagem: Partial<Record<AbaId, number>>; vista: VistaInv; filtro: FiltroInv; filtroHab: FiltroHab };
 const PADRAO: Memoria = { aba: "ficha", rolagem: {}, vista: "lista", filtro: "todos", filtroHab: "todas" };
 const lerMemoria = (chave: string): Memoria => {

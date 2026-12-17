@@ -71,7 +71,7 @@ describe("ficha de jogo", () => {
   it("tem as quatro abas internas e um cabeçalho com retrato, nome, alcunha e os números de combate", async () => {
     await semear();
     const ficha = await abrirFicha();
-    expect(abas().getAllByRole("button").map(b => b.textContent)).toEqual(["Ficha", "Habilidades", "Inventário", "Identidade"]);
+    expect(abas().getAllByRole("button").map(b => b.textContent)).toEqual(["Ficha", "Habilidades", "Inventário", "Sobre"]);
     const topo = within(screen.getByRole("region", { name: "Resumo do personagem" }));
     expect(topo.getByRole("heading", { name: "Thorin" })).toBeTruthy();
     expect(topo.getByText("Escudo de Pedra").tagName).toBe("EM");
@@ -202,9 +202,9 @@ describe("ficha de jogo", () => {
   it("aba Identidade: consulta sem repetir o cabeçalho; o que se edita aparece nela e não vai para a apresentação pública", async () => {
     await semear();
     const ficha = await abrirFicha();
-    fireEvent.click(abas().getByRole("button", { name: "Identidade" }));
-    const aba = () => within(screen.getByRole("region", { name: "Identidade" }));
-    await screen.findByRole("region", { name: "Identidade" });
+    fireEvent.click(abas().getByRole("button", { name: "Sobre" }));
+    const aba = () => within(screen.getByRole("region", { name: "Sobre" }));
+    await screen.findByRole("region", { name: "Sobre" });
     expect(ficha.querySelectorAll("h1")).toHaveLength(1);
     expect(screen.queryByText(/Como os outros jogadores veem$/)).toBeNull();
     expect(screen.queryByRole("article", { name: "Prévia da identidade pública" })).toBeNull();
@@ -408,8 +408,8 @@ describe("navegação da edição", () => {
     expect(editor()!.value).toBe("Pendente");
   });
 
-  it("o Editar do cabeçalho abre o editor completo também na aba Identidade; a edição rápida tem botão próprio", async () => {
-    await semear(); await abrirFicha(); irPara("Identidade");
+  it("o Editar do cabeçalho abre o editor completo também na aba Sobre; a edição rápida tem botão próprio", async () => {
+    await semear(); await abrirFicha(); irPara("Sobre");
     expect(await screen.findByRole("button", { name: "Editar personagem" })).toBeTruthy();
     expect((await entrarNaEdicao()).value).toBe("Thorin");
     expect(screen.getByRole("textbox", { name: "Nome público" })).toBeTruthy();
