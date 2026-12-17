@@ -61,6 +61,7 @@ import {secoesDaDefinicao,useDefinicao,useDefinicoes} from './definicoes';
 import {mesmasSecoes} from './ficha';
 import {useLinhasCampanha,useIdentidades,nomesCategoria,nomesRegistro} from './consulta';
 import {lerRegra,monstroSpec,npcSpec,regraSpec} from './navegacao';
+import {RotuloVital} from '../npc/ControleVital';
 import {Carta,FatosCarta,NotaDeCompanheiro,type Fato} from './Carta';
 import {imagemDoMonstro} from '../ficha/imagensCatalogo';
 import {tamanhoDoTipo,rotuloTipoCriatura} from '../catalogue/sistemas/dnd5e-2014/rotulos';
@@ -204,6 +205,8 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  const gerencia=active?.role==='mestre'&&ciclo.disponivel;
  const fatos:Fato[]=(card?[['class','Classe',card.characterClass],['level','Nível',card.level]]:[['class','Classe',p?.classe],['level','Nível',p?.nivel!=null?String(p.nivel):null]])
   .flatMap(([k,rotulo,valor])=>valor?[{k:k!,rotulo:rotulo!,valor}]:[]);
+ // o personagem-NPC não tem estado vital guardado (0 PV não é morte): enquanto o mestre não registrar outro, aparece como vivo, como os NPCs do registro
+ if(p?.situacao==='npc')fatos.push({k:'vitalStatus',rotulo:'Estado',valor:<RotuloVital estado="vivo"/>});
  const descricao=card?card.description:p?.descricao??'';
  const naJanela=(filho:ReactNode)=>janela?<><BarraDaConsulta titulo={visto?.nome} controles={janela}/><NaCartaContext.Provider value={null}>{filho}</NaCartaContext.Provider></>:<>{filho}</>;
  // a origem do clique não muda a consulta: mestre e dono sempre veem a ficha (com a aba Identidade); os demais, a identidade autorizada
