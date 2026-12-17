@@ -37,7 +37,9 @@ const reduzido = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)")
 
 type Barra = { barra: HTMLElement; botoes: HTMLButtonElement[]; i: number; principal: boolean };
 const lerBarra = (barra: HTMLElement, principal: boolean): Barra => {
-  const todos = [...barra.querySelectorAll<HTMLButtonElement>("button")].filter(b => !b.disabled);
+  // barra com abas de verdade (páginas da anotação): alças, menus e "+ Página" não são vizinhas
+  const abas = barra.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  const todos = (barra.classList.contains("nota-paginas") ? [...abas] : [...barra.querySelectorAll<HTMLButtonElement>("button")]).filter(b => !b.disabled);
   const botoes = principal ? todos.slice(0, -1) : todos;   // o Menu não é uma tela vizinha
   return { barra, botoes, i: botoes.findIndex(ativa), principal };
 };
@@ -45,7 +47,8 @@ const lerBarra = (barra: HTMLElement, principal: boolean): Barra => {
  *  só nas telas principais (sem botão Voltar) e fora de janelas. */
 function barraDe(el: Element, raiz: Element): Barra | null {
   for (let a: Element | null = el; a; a = a.parentElement) {
-    const barra = [...a.querySelectorAll<HTMLElement>(BARRAS)].find(b => b.getClientRects().length || !b.closest("[hidden]"));
+    // as páginas da anotação só comandam o gesto quando há mais de uma; com uma só, o gesto anda pela barra inferior
+    const barra = [...a.querySelectorAll<HTMLElement>(BARRAS)].find(b => (b.getClientRects().length || !b.closest("[hidden]")) && !(b.classList.contains("nota-paginas") && b.querySelectorAll('[role="tab"]').length < 2));
     if (barra) return lerBarra(barra, false);
     if (a === raiz) break;
   }

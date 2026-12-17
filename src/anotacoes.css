@@ -111,15 +111,12 @@
   .diario-topo button.btn-primary, .diario-topo button.btn-secondary { height: 40px; }
 }
 
-/* abas de página da anotação: sublinhadas, rolam na horizontal no celular */
+/* abas de página da anotação: só os nomes, sublinhadas; rolam na horizontal no celular */
 .nota-paginas { display: flex; align-items: stretch; gap: 2px; margin: 4px 0 12px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .nota-aba { display: flex; align-items: center; flex: none; border-bottom: 2px solid transparent; margin-bottom: -1px; background: var(--bg); }
 .nota-aba.ativa { border-bottom-color: var(--accent); }
 .nota-aba.arrastando { z-index: 2; opacity: .85; }
-.nota-aba-nome, .nota-aba-campo { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 14px; font-weight: 650; padding: 8px 6px; white-space: nowrap; cursor: pointer; }
+.nota-aba-nome, .nota-aba-campo { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 14px; font-weight: 650; padding: 10px 12px; min-height: 44px; white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; }
 .nota-aba.ativa .nota-aba-nome { color: var(--text); }
-.nota-aba-campo { width: 140px; color: var(--text); cursor: text; border-radius: 0; min-height: 0; box-shadow: none; }
-.nota-aba-alca { display: inline-flex; border: 0; background: transparent; color: var(--text-2); padding: 8px 2px; cursor: grab; touch-action: none; min-height: 0; }
-.nota-aba .menu-acoes { position: static; }
-.nota-aba-nova { flex: none; white-space: nowrap; padding-inline: 8px; }
-@media (pointer: coarse) { .nota-aba-nome, .nota-aba-campo, .nota-aba-alca { min-height: 40px; } }
+.nota-aba-campo { width: 160px; color: var(--text); cursor: text; border-radius: 0; box-shadow: none; user-select: text; }
+.nota-aba-nova { flex: none; white-space: nowrap; padding-inline: 10px; min-height: 44px; }
