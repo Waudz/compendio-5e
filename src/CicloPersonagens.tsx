@@ -1,6 +1,7 @@
 import { Carregando } from "./ui/Carregando";
 // Ciclo de vida dos personagens na interface: situação, ofertas e avisos da campanha ativa, e as janelas de renúncia, gestão pelo
 // mestre, exclusão em lote e aceite de transferência. Quem pode o quê é decidido no banco (0021); sem ela nada disto é oferecido.
+import { SecaoDeExibicao } from "./compendio/SecaoDeExibicao";
 import { identidadeDaLista, ROTULO_PESSOA } from "./compendio/camposDePessoa";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
@@ -376,9 +377,9 @@ function ConhecimentoDoCiclo({ id, onFechar }: { id: string; onFechar: () => voi
       description: historia?.descricao?.trim() ? [{ type: "paragraph", content: [{ type: "text", text: historia.descricao.trim() }] }] : [], registered: true } as unknown as Conhecimento;
     return <GerenciarConhecimento entry={entry} extras={[{ id: "class", label: ROTULO_PESSOA.classAndLevel }]} alteradoExtra={mudouNomes || mudouEstado}
       acima={(comNomes || estadoInicial) ? <div className="cd-form">
-        {comNomes && <><label>Nome público<input maxLength={120} value={nomeAtual} placeholder="Igual ao nome" onChange={e => setNomePublico(e.target.value)}/></label>
+        {comNomes && <SecaoDeExibicao emUso={!!(nomeAtual.trim() || racaAtual.trim())}><label>Nome público<input maxLength={120} value={nomeAtual} placeholder="Igual ao nome" onChange={e => setNomePublico(e.target.value)}/></label>
           <label>Raça pública<input maxLength={120} value={racaAtual} placeholder="Igual à raça" onChange={e => setRacaPublica(e.target.value)}/>
-          <small className="muted">Como os jogadores veem nome e raça quando liberados abaixo. Vazio: o nome e a raça reais.</small></label></>}
+          <small className="muted">Como os jogadores veem nome e raça quando liberados abaixo. Vazio: o nome e a raça reais.</small></label></SecaoDeExibicao>}
         {estadoInicial && <label>Estado<select value={estado} onChange={e => setEstado(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label>}
       </div> : undefined} links={[]} origem={`ciclo:${id}`} busy={gravando} erro={erroCompleto} onCancelar={onFechar}
       aviso={`Ao salvar, o que não estiver marcado deixa de aparecer aos jogadores: Nome (e alcunha), Raça, Classe e nível${historia ? ", Função, Naturalidade, Residência, Descrição e História" : ""}. O retrato segue como está.`}

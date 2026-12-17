@@ -1,4 +1,5 @@
 import { carregarNarrativa } from "../catalogue/sistemas/dnd5e-2014/narrativas";
+import { SecaoDeExibicao } from './SecaoDeExibicao';
 import { esquecerRetratoDaFicha } from "../npc/retrato";
 import { caminhoDaMiniatura, LADO_MAXIMO_MINIATURA_NA_TELA } from "../imagem/reduzir";
 import { useFichas } from "../RegistrosContext";
@@ -586,9 +587,10 @@ export function EditorConhecimento({
       </label>
       <div className="cd-rapido-resto" hidden={rapido}>
       {category === "npc" && <p className="muted identidade-legenda">Toque no ícone de cada campo: <Eye size={13} aria-hidden="true"/> os jogadores veem; <Lock size={13} aria-hidden="true"/> só você vê.</p>}
-      {campos.filter((f) => !f.long && !(category === "npc" && (LOCALIZACAO_NPC.includes(f.id) || f.id === "occupation"))).map(campo)}
+      {campos.filter((f) => !f.long && !(category === "npc" && (LOCALIZACAO_NPC.includes(f.id) || f.id === "occupation" || f.id === "publicName"))).map(campo)}
       {category==="npc"&&campos.some(f=>f.id==="occupation")&&<div className="cd-editor-funcao">{campos.filter(f=>f.id==="occupation").map(campo)}</div>}
       {category==="npc"&&<div className="cd-editor-trio">{campos.filter((f) => LOCALIZACAO_NPC.includes(f.id)).map(campo)}</div>}
+      {category==="npc"&&campos.some(f=>f.id==="publicName")&&<SecaoDeExibicao titulo="Nome de exibição" emUso={!!fields.publicName?.trim()}>{campos.filter(f=>f.id==="publicName").map(campo)}</SecaoDeExibicao>}
       </div>
       {category==="npc"&&!entry&&<button type="button" className="btn-link cd-rapido-alternar" aria-expanded={!rapido} onClick={() => setRapido(r => !r)}>{rapido ? "Mais campos" : "Menos campos"}</button>}
       {novaForma && papeisDoTipo(tipo).map(campoDeAutoria)}
