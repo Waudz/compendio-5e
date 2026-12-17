@@ -24,7 +24,7 @@ import { lerEstadoJogo } from "./estadoJogo";
 import { JanelaEntrega } from "../compendio/EntregarItem";
 import { baseDoItem, ehItemMagico, nomeIdentificado } from "../itens/identificacao";
 import {BookOpenText, ScanSearch, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, Dices, FlaskConical, Hash, History, Info, Link2, RefreshCw, ShieldCheck, ShieldOff, Sparkles, Trash2, BookOpen, Pencil, ScrollText, Eye } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { itemDaCampanha, useVersaoCatalogo } from "../catalogue/campanha";
 import { avisarConhecimento, useCodexApi } from "../compendio/conhecimento";
 import { HistoricoDeMovimentacoes, useHistoricoDisponivel } from "../itens/HistoricoDeMovimentacoes";
@@ -55,6 +55,8 @@ import { CabecalhoDoInventario, FILTROS, filtrarItens, FiltrosDoInventario, type
 export type { FiltroInv, VistaInv };
 
 type Props = PropsAba & {
+  /** Entra logo abaixo dos itens pessoais, antes do histórico. */
+  antesDoHistorico?: ReactNode;
   vista: VistaInv; onVista: (v: VistaInv) => void; filtro: FiltroInv; onFiltro: (f: FiltroInv) => void;
   /** Moedas em uso na campanha; `null` enquanto a configuração carrega (nada de mostrar moedas que a mesa não usa). */
   moedas?: readonly ChaveMoeda[] | null; /** O mestre pode entregar qualquer item. */ mestre?: boolean;
@@ -71,7 +73,7 @@ type Props = PropsAba & {
 type Janela = { tipo: "detalhes" | "usar" | "transferir" | "quantidade" | "excluir" | "cargas" | "identificar" | "sintonizar" | "aparencia" | "editar" | "vincular"; item: InventoryEntry; daJanela?: boolean } | null;
 
 const PREFIXO_MOEDA = "moeda:";
-export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenContent, vista, onVista, filtro: filtroGuardado, onFiltro, moedas = TODAS_AS_MOEDAS, mestre = false, usarItem, usarEmOutro, transferir, transferirMoedas, identificarExemplar, sintonizar, personagemId, campaignId }: Props) {
+export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenContent, vista, onVista, filtro: filtroGuardado, onFiltro, moedas = TODAS_AS_MOEDAS, mestre = false, usarItem, usarEmOutro, transferir, transferirMoedas, identificarExemplar, sintonizar, personagemId, campaignId, antesDoHistorico }: Props) {
   const novos = exemplaresNovos(draft, sheet.inventory), recente = novos.values().next().value as string | undefined;
   const [tocado, setTocado] = useState(0);
   useEffect(() => { const f = () => setTocado(n => n + 1); window.addEventListener(EVENTO_ABA_DA_FICHA, f); return () => window.removeEventListener(EVENTO_ABA_DA_FICHA, f); }, []);
@@ -262,6 +264,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
         })}</ul>}
     </section>
 
+    {antesDoHistorico}
     {historicoNovo && campaignId && personagemId ? <section className="ficha-bloco">
       <details className="ficha-recolhivel" onToggle={e => setHistoricoAberto((e.currentTarget as HTMLDetailsElement).open)}><summary><History size={14} aria-hidden="true"/> <span>Histórico de movimentações</span> <ChevronDown size={14} aria-hidden="true"/></summary>
         {historicoAberto && <HistoricoDeMovimentacoes cid={campaignId} alvo={personagemId}/>}</details>
