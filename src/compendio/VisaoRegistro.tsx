@@ -16,6 +16,7 @@ import { RetratoQuadrado } from '../RetratoCombate';
 import { deBlocos } from '../registros';
 import { imagemDoItem, imagemDoMonstro } from '../ficha/imagensCatalogo';
 import { iconeDoLocal, CAMPOS, type Campo } from './campos';
+import { ROTULO_PESSOA } from './camposDePessoa';
 import { useCapaPadrao } from './imagensDaCampanha';
 import { DescobertasRelacionadas, citaRegistro, ehDescobertaDoVinculo } from './descobertasRelacionadas';
 import { identidadeSpec, registroSpec } from './navegacao';
@@ -172,7 +173,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   }
   // estado vital: o jogador só o recebe se revelado; 'desconhecido' é um valor, não a falta de informação
   const estadoDoNpc = entry.category === 'npc' ? entry.vitalStatus ?? (privado ? 'vivo' as const : undefined) : undefined;
-  if (estadoDoNpc) fatos.push({ k: 'vitalStatus', rotulo: 'Estado', valor: <RotuloVital estado={estadoDoNpc}/> });
+  if (estadoDoNpc) fatos.push({ k: 'vitalStatus', rotulo: ROTULO_PESSOA.vitalStatus, valor: <RotuloVital estado={estadoDoNpc}/> });
   const descricao = deBlocos(entry.description ?? []).trim();
   // no documento, a descrição do objeto vem antes do texto escrito nele
   const doDocumento = entry.category === 'discovery' && ehDocumento(tipoDaDescoberta(entry));

@@ -1,10 +1,11 @@
 /** Campos narrativos opcionais (só o nome é obrigatório). Vínculos entre registros usam IDs na tabela de relações. */
 import { Anchor, BookOpen, Castle, Earth, Globe, House, Landmark, Map as MapIcon, MapPinned, Mountain, Trees, Building2, Store, Waves } from 'lucide-react';
 import type { CodexCategoria } from './conhecimento';
+import { ROTULO_PESSOA } from './camposDePessoa';
 
 export type Campo = { /** Autoria: apresentada e editada à parte. */ autoria?: boolean; id: string; label: string; long?: boolean; opcoes?: readonly string[]; ajuda?: string; /** Só é gravado com a 0026. */ banco0026?: boolean; /** No formulário só quando já está preenchido. */ sePreenchido?: boolean; /** Só o mestre vê e edita: nunca entra nas chaves liberáveis nem chega ao jogador. */ soMestre?: boolean; /** Fora do formulário; o valor antigo é preservado e continua visível a quem já o via. */ legado?: boolean };
 import { TIPOS_DESCOBERTA } from './tiposDescoberta';
-const historia: Campo = { id: 'history', label: 'História', long: true };
+const historia: Campo = { id: 'history', label: ROTULO_PESSOA.history, long: true };
 const descoberta: Campo[] = [
   { id: 'nickname', label: 'Nome provisório', ajuda: 'Como os jogadores a chamam enquanto o nome continua oculto.' },
   { id: 'type', label: 'Tipo de descoberta', opcoes: TIPOS_DESCOBERTA },
@@ -42,9 +43,9 @@ const ICONES_LOCAL = new Map([
 export const iconeDoLocal = (tipo?: string) => ICONES_LOCAL.get(tipo ?? '') ?? MapIcon;
 const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
   npc: [
-    { id: 'publicName', label: 'Nome público', ajuda: 'Como os outros jogadores veem este NPC. Você sempre vê o nome real. Vazio: a alcunha, ou "Pessoa desconhecida".' },
-    { id: 'nickname', label: 'Alcunha' }, { id: 'race', label: 'Raça' }, 
-    { id: 'occupation', label: 'Função' }, { id: 'birthplace', label: 'Naturalidade' }, { id: 'residence', label: 'Residência' }, { ...historia, sePreenchido: true },
+    { id: 'publicName', label: ROTULO_PESSOA.publicName, ajuda: 'Como os outros jogadores veem este NPC. Você sempre vê o nome real. Vazio: a alcunha, ou "Pessoa desconhecida".' },
+    { id: 'nickname', label: 'Alcunha' }, { id: 'race', label: ROTULO_PESSOA.race }, 
+    { id: 'occupation', label: ROTULO_PESSOA.occupation }, { id: 'birthplace', label: ROTULO_PESSOA.birthplace }, { id: 'residence', label: ROTULO_PESSOA.residence }, { ...historia, sePreenchido: true },
     { id: 'tier', label: 'Categoria', opcoes: ['Recorrentes', 'Secundários', 'Reserva'], soMestre: true, ajuda: 'Só o mestre vê. Organiza a lista de NPCs.' },
     { id: 'summary', label: 'Resumo do mestre', long: true, soMestre: true, ajuda: 'Lembrete curto para a sessão. Nunca aparece para os jogadores.' },
   ],
