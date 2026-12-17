@@ -85,6 +85,17 @@ export function resumoDoDiario(blocos: BlocoTexto[] | null | undefined, max = 42
   return partes.length ? resumirTexto(partes.join(" "), max) : primeiroParagrafo(blocos);
 }
 
+/** Primeiro título da entrada (título de seção ou parágrafo que faz papel de título), se vier antes do texto corrido. */
+export function primeiroTituloDoDiario(blocos: BlocoTexto[] | null | undefined): string | null {
+  for (const b of blocos ?? []) {
+    if (!b || (b.type !== "heading" && b.type !== "paragraph")) continue;
+    const t = textoInline(b.content).replace(/\s+/g, " ").trim();
+    if (!t) continue;
+    return b.type === "heading" || pareceTitulo(b, t) ? resumirTexto(t, 80) : null;
+  }
+  return null;
+}
+
 /** Corta em limite de palavra, com reticências só se cortou. */
 export function resumirTexto(t: string, max = 280): string {
   if (t.length <= max) return t;

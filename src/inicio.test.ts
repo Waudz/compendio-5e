@@ -1,6 +1,6 @@
 // Funções puras do Início: data de Harptos, primeiro parágrafo, resumo e visibilidade por papel.
 import { describe, expect, it } from "vitest";
-import { OPCOES_DE_MES, formatarDataHarptos, ordemDaData, maisRecenteCompartilhada, previaTexto, primeiroParagrafo, resumirTexto, resumoDoDiario, type EntradaDiario } from "./inicio";
+import { OPCOES_DE_MES, formatarDataHarptos, ordemDaData, maisRecenteCompartilhada, previaTexto, primeiroParagrafo, resumirTexto, resumoDoDiario, primeiroTituloDoDiario, type EntradaDiario } from "./inicio";
 
 const txt = (text: string) => ({ type: "text", text, styles: {} });
 const par = (t: string) => ({ type: "paragraph", content: [txt(t)] });
@@ -72,4 +72,10 @@ describe("resumoDoDiario", () => {
     expect(r).toBe("O grupo chegou aos portões. Uma névoa cobria tudo.");
   });
   it("sem texto corrido cai no primeiro parágrafo", () => { expect(resumoDoDiario([p("Prólogo")] as never)).toBe("Prólogo"); });
+});
+
+describe("primeiroTituloDoDiario", () => {
+  const p = (t: string) => ({ type: "paragraph", content: [{ type: "text", text: t }] });
+  it("pega título de seção antes do texto", () => { expect(primeiroTituloDoDiario([{ type: "heading", content: [{ type: "text", text: "Prólogo" }] }, p("Texto corrido aqui.")] as never)).toBe("Prólogo"); });
+  it("sem título antes do texto, nada", () => { expect(primeiroTituloDoDiario([p("Texto corrido aqui, com fim.")] as never)).toBeNull(); });
 });
