@@ -32,6 +32,7 @@ import { useConfirmar } from "../ui/Confirmar";
 import type { AcaoDeMenu } from "../ui/MenuDeAcoes";
 import type { TabSpec } from "../workspace";
 import type { InventarioDoGrupo as Grupo } from "./tipos";
+import { grupoPedido } from "../ficha/recebidos";
 import "../ficha/ficha.css";
 import "./grupo.css";
 
@@ -69,9 +70,9 @@ export function InventarioDoGrupo({ dados, onOpenContent }: { dados: ReturnType<
 
 /** O grupo como recipiente compartilhado dentro do Inventário do personagem, abaixo dos itens pessoais. Só lê o servidor ao abrir. */
 export function GrupoNaFicha({ personagemId, onOpenContent }: { personagemId: string; onOpenContent: (s: TabSpec) => void }) {
-  const [aberto, setAberto] = useState(false);
+  const [inicial] = useState(grupoPedido), [aberto, setAberto] = useState(inicial);
   return <section className="ficha-bloco" aria-label="Inventário do grupo">
-    <details className="ficha-recolhivel" onToggle={e => setAberto((e.currentTarget as HTMLDetailsElement).open)}>
+    <details className="ficha-recolhivel" open={inicial || undefined} onToggle={e => setAberto((e.currentTarget as HTMLDetailsElement).open)}>
       <summary><Backpack size={14} aria-hidden="true"/> <span>Inventário do grupo</span></summary>
       {aberto && <GrupoAberto personagemId={personagemId} onOpenContent={onOpenContent}/>}
     </details></section>;

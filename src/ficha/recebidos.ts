@@ -67,6 +67,11 @@ let pedido = 0;
 export const rolagemPedida = () => Date.now() - pedido < 15_000;
 export const rolagemFeita = () => { pedido = 0; };
 
+let pedidoGrupo = 0;
+/** O atalho "Inventário do grupo" abre a ficha no Inventário com a seção do grupo aberta. */
+export const grupoPedido = () => Date.now() - pedidoGrupo < 15_000;
+export function pedirGrupoNaFicha(memoria: string): void { pedidoGrupo = Date.now(); pedirInventario(memoria); }
+
 /** A ficha lembra a aba nesta sessão: grava antes de abrir e avisa a que já estiver aberta. */
 export function pedirInventario(memoria: string): void {
   const chave = `compendio5e:ficha:${memoria}`;
