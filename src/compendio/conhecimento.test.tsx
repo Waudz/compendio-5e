@@ -501,7 +501,8 @@ describe("Compêndio unificado", () => {
     // o mesmo registro passa a mostrar a ficha, aberta na aba Ficha, sem trocar de interface
     const abas = () => within(screen.getByRole("navigation", { name: "Seções da ficha" })).getAllByRole("button").map(x => x.textContent);
     await screen.findByRole("navigation", { name: "Seções da ficha" });
-    expect(abas()).toEqual(["Ficha", "Inventário", "Sobre"]);
+    expect(abas()).toEqual(["Sobre", "Ficha", "Inventário"]);
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Seções da ficha" })).getByRole("button", { name: "Ficha" }));
     expect(screen.getByRole("region", { name: "Atributos" })).toBeTruthy();
     expect(screen.getAllByRole("heading", { name: "Edric Voss", level: 1 }).length).toBeGreaterThan(0);   // o cabeçalho do NPC e o da ficha
     fireEvent.click(carta().getByRole("button", { name: "Mais ações do NPC" }));
@@ -685,8 +686,9 @@ describe("Compêndio unificado", () => {
     fireEvent.click(await within(janela).findByRole("button", { name: "Vincular Goblin do Bestiário" }));
     // vinculada a ficha, o registro já a mostra, sem botão intermediário
     const secoes = within(await screen.findByRole("navigation", { name: "Seções da ficha" }));
-    expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Ficha", "Inventário", "Sobre"]);
+    expect(secoes.getAllByRole("button").map((x) => x.textContent)).toEqual(["Sobre", "Ficha", "Inventário"]);
     expect(screen.getAllByRole("heading", { name: "Edric Voss", level: 1 }).length).toBeGreaterThan(0);   // o cabeçalho do NPC e o da ficha
+    fireEvent.click(secoes.getByRole("button", { name: "Ficha" }));
     expect(screen.getByRole("region", { name: "Atributos" })).toBeTruthy();
     fireEvent.click(secoes.getByRole("button", { name: "Sobre" }));
     expect(await screen.findByText("Contrabandista")).toBeTruthy();
