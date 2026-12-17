@@ -1,4 +1,5 @@
 import {LocalRegistroPagina} from './LocaisExplorador';
+import {useAtenderPedidoDeIdentidade} from '../ficha/pedidoDeEdicao';
 import { iconeDeRegra } from "../ui/iconesDeEntidade";
 import { iconeDeCriatura } from '../ui/iconesDeEntidade';
 import { Carregando } from "../ui/Carregando";
@@ -105,6 +106,7 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
  const master=active?.role==='mestre',acoesDeFixar=useAcoesDeFixar();
  const embutida=useContext(CartaEmbutidaContext)!==undefined,cabecalhoDaFicha=useContext(AcoesDoRegistroContext)!==null;
  const previa=useModoJogador().ativa,janela=useNaCarta();
+ useAtenderPedidoDeIdentidade(()=>setEdit(true),cabecalhoDaFicha&&master);
  useEffect(()=>{if(entry)registrarTitulo(id,entry.title);},[id,entry?.title]);
  // A ficha enviada ao servidor acompanha a definição atual; divergências são regravadas na próxima divulgação.
  const definicao=useDefinicao(entry?.category??'',master&&entry?.category==='item'?entry.definitionId:undefined,entry?.systemId);

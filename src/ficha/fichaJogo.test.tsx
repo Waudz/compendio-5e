@@ -66,6 +66,7 @@ const salvou = (verifica: () => void) => waitFor(verifica, { timeout: 4000 });
 const acaoDoItem = (item: string, acao: string) => { fireEvent.click(screen.getByRole("button", { name: `Ações de ${item}` })); fireEvent.click(screen.getByRole("menuitem", { name: acao })); };
 const acoesDe = (item: string) => { fireEvent.click(screen.getByRole("button", { name: `Ações de ${item}` })); const nomes = screen.getAllByRole("menuitem").map(m => m.textContent!.trim()); fireEvent.keyDown(document, { key: "Escape" }); return nomes; };
 
+const editarPelaFicha = (parte: string) => { fireEvent.click(screen.getByRole("button", { name: "Editar personagem" })); fireEvent.click(screen.getByRole("menuitem", { name: parte })); };
 describe("ficha de jogo", () => {
   it("tem as quatro abas internas e um cabeçalho com retrato, nome, alcunha e os números de combate", async () => {
     await semear();
@@ -207,7 +208,7 @@ describe("ficha de jogo", () => {
     expect(ficha.querySelectorAll("h1")).toHaveLength(1);
     expect(screen.queryByText(/Como os outros jogadores veem$/)).toBeNull();
     expect(screen.queryByRole("article", { name: "Prévia da identidade pública" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Editar identidade" }));
+    editarPelaFicha("Identidade");
     const modal = () => within(screen.getByRole("dialog", { name: "Editar identidade" }));
     fireEvent.change(await modal().findByLabelText("Descrição"), { target: { value: "Um anão de poucas palavras." } });
     fireEvent.change(modal().getByRole("textbox", { name: "Função" }), { target: { value: "Ferreiro" } });
@@ -221,7 +222,7 @@ describe("ficha de jogo", () => {
     // a narrativa privada não vai para a apresentação pública
     expect(JSON.stringify((registros as unknown as { dados: unknown[] }).dados[0])).not.toMatch(/Ferreiro|Vila de Pedra/);
     // reabrir o formulário mostra os mesmos dados
-    fireEvent.click(screen.getByRole("button", { name: "Editar identidade" }));
+    editarPelaFicha("Identidade");
     expect((modal().getByRole("textbox", { name: "Função" }) as HTMLInputElement).value).toBe("Ferreiro");
   });
 
@@ -354,7 +355,7 @@ describe("ficha de jogo", () => {
 
 describe("navegação da edição", () => {
   const editor = () => screen.queryByLabelText("Nome do personagem") as HTMLInputElement | null;
-  const entrarNaEdicao = async () => { fireEvent.click(screen.getByRole("button", { name: "Editar personagem" })); return screen.findByLabelText("Nome do personagem") as Promise<HTMLInputElement>; };
+  const entrarNaEdicao = async () => { editarPelaFicha("Raça"); fireEvent.click(await screen.findByRole("button", { name: /^Identidade/ })); return screen.findByLabelText("Nome do personagem") as Promise<HTMLInputElement>; };
   const naFicha = async () => { await screen.findByTestId("ficha-guiada-leitura"); expect(editor()).toBeNull(); };
   const abasDoEspaco = () => [...document.querySelectorAll(".flexlayout__tabset_tabbar_inner .flexlayout__tab_button_content")].map(e => e.textContent?.replace(/\s*\(fixada\)$/, ""));
   const reabrirPelaLista = async () => { await abrirLista(); const todos = screen.queryByRole("button", { name: /^Todos os (meus )?personagens$/ }); if (todos) fireEvent.click(todos); fireEvent.click(await within(await screen.findByRole("region", { name: "Personagens da campanha" })).findByRole("button", { name: /^Thorin/ })); };
@@ -409,7 +410,7 @@ describe("navegação da edição", () => {
 
   it("o Editar do cabeçalho abre o editor completo também na aba Identidade; a edição rápida tem botão próprio", async () => {
     await semear(); await abrirFicha(); irPara("Identidade");
-    expect(await screen.findByRole("button", { name: "Editar identidade" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Editar personagem" })).toBeTruthy();
     expect((await entrarNaEdicao()).value).toBe("Thorin");
     expect(screen.getByRole("textbox", { name: "Nome público" })).toBeTruthy();
   });

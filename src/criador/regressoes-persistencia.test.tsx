@@ -45,8 +45,10 @@ async function abrirExistente() {
   const nome = await waitFor(() => {
     const campo = screen.queryByLabelText('Nome do personagem') as HTMLInputElement | null;
     if (campo) return campo;
-    const editar = screen.queryByRole('button', { name: 'Editar personagem' });
-    if (editar) fireEvent.click(editar);
+    // um só "Editar": menu da ficha, parte "Raça" abre o criador, e o passo Identidade tem o campo do nome
+    const editar = screen.queryByRole('button', { name: 'Editar personagem' }), parte = screen.queryByRole('menuitem', { name: 'Raça' });
+    if (parte) fireEvent.click(parte); else if (editar) fireEvent.click(editar);
+    else { const passo = screen.queryByRole('button', { name: /^Identidade/ }); if (passo) fireEvent.click(passo); }
     return screen.getByLabelText('Nome do personagem') as HTMLInputElement;
   });
   await screen.findByRole('navigation', { name: 'Etapas do personagem' });

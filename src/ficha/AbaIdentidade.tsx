@@ -2,8 +2,7 @@
  *  cabeçalho da ficha (que já mostra retrato, nome, raça, classe e nível). */
 import { RodapeFormulario } from "../ui/RodapeFormulario";
 import { useContext, useState } from "react";
-import { createPortal } from "react-dom";
-import { Pencil } from "lucide-react";
+import { useAtenderPedidoDeIdentidade } from "./pedidoDeEdicao";
 import { useUnsavedGuard } from "../unsaved";
 import { OrigemAbaContext } from "../abrirEmAba";
 import type { ReactNode } from "react";
@@ -32,6 +31,7 @@ export function AbaIdentidade({ identity, source, editavel, onChange, draft, onD
   const base: CharacterDraft = { ...draft, story: historiaComLugares(draft.story ?? {}, lugares) };
   useUnsavedGuard(origem ?? "ficha", editando && (JSON.stringify(rascunho) !== JSON.stringify(base) || JSON.stringify(publica) !== JSON.stringify(identity)));
   const abrir = () => { setRascunho(base); setPublica(identity); setErro(""); setEditando(true); };
+  useAtenderPedidoDeIdentidade(abrir);
   const salvar = async () => {
     setGravando(true); setErro("");
     // os vínculos vão primeiro: se o servidor recusar, nada é salvo e o formulário continua aberto
@@ -42,9 +42,8 @@ export function AbaIdentidade({ identity, source, editavel, onChange, draft, onD
   // com vínculo, naturalidade e residência mostram o nome do local, clicável, no próprio campo (e não em Registros relacionados)
   const consulta = { ...base.story };
   const lugar = (k: "originates" | "resident") => { const l = lugares?.find(x => x.kind === k); return l?.title ? { id: l.locationId, titulo: l.title } : undefined; };
-  const botao = <button type="button" className="ficha-botao" onClick={abrir}><Pencil size={13} aria-hidden="true"/> Editar identidade</button>;
   return <section className="ficha-bloco ficha-bloco-aberto ficha-identidade-propria" aria-label="Identidade">
-    {encaixe ? createPortal(botao, encaixe) : <div className="ficha-titulo"><h2>Identidade</h2>{botao}</div>}
+    {!encaixe && <div className="ficha-titulo"><h2>Identidade</h2></div>}
     <ConsultaIdentidade historia={consulta} descricao={identity.description} identidade={identity} lugares={{ naturalidade: lugar("originates"), residencia: lugar("resident") }} onAbrir={onOpenContent}/>
     {relacionados}
     {editando && <Modal titulo="Editar identidade" largura={820} sistema="sistema-dnd" onFechar={() => setEditando(false)} acoes={<RodapeFormulario ocupado={gravando} podeSalvar={!!rascunho.name.trim()} onSalvar={() => void salvar()} onCancelar={() => setEditando(false)}/>}>
