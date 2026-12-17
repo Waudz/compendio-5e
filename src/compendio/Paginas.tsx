@@ -203,7 +203,7 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  const podeFicha=!previa&&(active?.role==='mestre'||!!p?.meu||(!!atual?.owner&&atual.owner===user?.id));
  // quem está só no Compêndio saiu da página Personagens: a gestão continua acessível por aqui
  const gerencia=active?.role==='mestre'&&ciclo.disponivel;
- const fatos:Fato[]=(card?[['class','Classe',card.characterClass],['level','Nível',card.level]]:[['class','Classe',p?.classe],['level','Nível',p?.nivel!=null?String(p.nivel):null]])
+ const fatos:Fato[]=(card?[['race','Raça',card.race],['class','Classe',card.characterClass],['level','Nível',card.level]]:[['race','Raça',null],['class','Classe',p?.classe],['level','Nível',p?.nivel!=null?String(p.nivel):null]])
   .flatMap(([k,rotulo,valor])=>valor?[{k:k!,rotulo:rotulo!,valor}]:[]);
  // o personagem-NPC não tem estado vital guardado (0 PV não é morte): enquanto o mestre não registrar outro, aparece como vivo, como os NPCs do registro
  if(p?.situacao==='npc')fatos.push({k:'vitalStatus',rotulo:'Estado',valor:<RotuloVital estado="vivo"/>});
@@ -212,12 +212,12 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  // a origem do clique não muda a consulta: mestre e dono sempre veem a ficha (com a aba Identidade); os demais, a identidade autorizada
  if(podeFicha&&p&&p.situacao!=='compendio')return naJanela(<Suspense fallback={<Carregando texto="Carregando ficha…" forma="ficha"/>}><FichaDaConsulta id={id} onOpenContent={onOpenContent}/></Suspense>);
  const carta=!p||!visto?<Aviso t={error??'Identidade indisponível nesta campanha.'}/>:<Carta trilha={p.situacao==='npc'?'Personagens / NPC':p.situacao?'Personagens':'Personagens / Aventureiro'} nome={visto.nome} alcunha={visto.alcunha} rotulo={`Identidade pública de ${visto.nome}`}
-   linha={[card?.race,p.situacao!=='npc'&&jogador(atual?.owner)&&`Jogador: ${jogador(atual?.owner)}`].filter(Boolean).join(' · ')||undefined} imagem={<RetratoQuadrado src={card?card.imageUrl:p.retratoUrl} tipo="personagem" tamanho={128} ampliar={visto.nome}/>}
+   linha={[p.situacao!=='npc'&&jogador(atual?.owner)&&`Jogador: ${jogador(atual?.owner)}`].filter(Boolean).join(' · ')||undefined} imagem={<RetratoQuadrado src={card?card.imageUrl:p.retratoUrl} tipo="personagem" tamanho={128} ampliar={visto.nome}/>}
    acoes={gerencia||(active?.role==='mestre'&&bancoDeNpcs&&!previa)?<>{active?.role==='mestre'&&bancoDeNpcs&&<ControleVital noteId={id} acoes={gerencia?[{rotulo:"Gerenciar personagem",icone:Pencil,acao:()=>ciclo.gerenciar(id)}]:[]}/>}{gerencia&&!bancoDeNpcs&&<MenuDeAcoes rotulo="Ações da identidade" acoes={[{rotulo:"Gerenciar personagem",icone:Pencil,acao:()=>ciclo.gerenciar(id)}]}/>}</>:undefined}>
    {p.situacao==='npc'&&ciclo.companheiroDe(id)&&<NotaDeCompanheiro/>}
    <FatosCarta fatos={fatos}/>
    {card&&!podeFicha&&<ConsultaIdentidade historia={{ocupacao:card.occupation,naturalidade:card.birthplace,residencia:card.residence}}/>}
-   {descricao&&<p className="cd-texto">{descricao}</p>}
+   {descricao&&<section aria-label="Descrição"><h2>Descrição</h2><p className="cd-texto">{descricao}</p></section>}
    {p.situacao==='npc'&&!podeFicha&&<HistoriaLiberada id={id}/>}
    {active?.role==='mestre'&&!card&&p.nota&&<p className="muted">Identidade pública indisponível ({p.nota}).</p>}
    {podeFicha&&<NarrativaDoAventureiro id={id}/>}
