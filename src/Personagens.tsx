@@ -59,6 +59,7 @@ import { ExploradorDeRegistros, useRegistroAberto, type PastaLateral } from "./u
 import { useAcoesDeFixar, useFixados } from "./compendio/fixados";
 import { useSecoesAbertas } from "./ui/secoesAbertas";
 import { SecaoDePagina } from "./ui/SecaoDePagina";
+import { pedirGrupoNaFicha } from "./ficha/recebidos";
 import { AtalhoDoGrupo, InventarioDoGrupo, useInventarioDoGrupo } from "./grupo/InventarioDoGrupo";
 import { JanelaDeGrupos, JanelaDosGruposDoNpc, JanelaNovoGrupo, avisarGrupos, useGruposDeNpcs } from "./compendio/gruposDeNpcs";
 import { EditorEnquadramento } from "./imagem/EditorEnquadramento";
@@ -235,6 +236,10 @@ function PersonagensConteudo({ onOpenContent, somenteMeus = false, emJanela = fa
   const idsFixos = new Set(fx.ids), idsEmGrupo = new Set(gp.grupos.flatMap(g => g.members));
   const passaNaCategoria = (l: LinhaDePersonagem) => !categoria || (categoria === "aventureiros" ? !l.npc : !l.npc ? false : categoria === "fixados" ? idsFixos.has(l.id) : categoria === "companheiros" ? ehCompanheiro(l) : categoria === "comerciantes" ? comerciantes.has(l.id) : categoria === "semgrupo" ? !idsEmGrupo.has(l.id) : emGrupo.has(l.id));
   const grupoInv = useInventarioDoGrupo(), noGrupo = categoria === "inventario-do-grupo";
+  // jogador com personagem: o grupo é uma seção do Inventário dele; o mestre (sem personagem) usa a página do grupo
+  const meuPersonagem = !mestre ? todos.find(p => p.meu && p.comFicha) : undefined;
+  const abrirGrupoNaFicha = () => { if (!meuPersonagem || !userId || !cid) return false; pedirGrupoNaFicha(`${userId}:${cid}:${meuPersonagem.id}`); abrir({ kind: "ficha", ref: meuPersonagem.id, title: meuPersonagem.nome }); return true; };
+  const abrirGrupo = () => { if (!abrirGrupoNaFicha()) setCategoria("inventario-do-grupo"); };
   const tituloDaCategoria = noGrupo ? "Inventário do grupo" : categoria === "aventureiros" ? "Aventureiros" : categoria === "fixados" ? "NPCs fixados" : categoria === "companheiros" ? "Companheiros" : categoria === "comerciantes" ? "Comerciantes" : categoria === "semgrupo" ? (gp.grupos.length ? "Sem vínculo" : "NPCs") : grupo?.name;
   const [grupoEditado, setGrupoEditado] = useState<string | undefined>();
   // quem virou NPC no Compêndio (mesmo registro) aparece só como NPC, mesmo que a ficha ainda conste como aventureiro
@@ -366,7 +371,7 @@ function PersonagensConteudo({ onOpenContent, somenteMeus = false, emJanela = fa
     {dados?.avisoFichas && <Aviso erro t={`${dados.avisoFichas} A lista pode estar incompleta.`} onRetry={() => setTentativa(n => n + 1)}/>}
     {noGrupo ? <><button type="button" className="btn-link grupo-atalho" onClick={() => setCategoria(null)}><ArrowLeft size={16} aria-hidden="true"/> {somenteMeus ? "Meus personagens" : "Personagens"}</button>
       <InventarioDoGrupo dados={grupoInv} onOpenContent={onOpenContent}/></> : <>
-    {grupoInv.disponivel && <AtalhoDoGrupo grupo={grupoInv.grupo} onAbrir={() => setCategoria("inventario-do-grupo")}/>}
+    {grupoInv.disponivel && <AtalhoDoGrupo grupo={grupoInv.grupo} onAbrir={abrirGrupo}/>}
     {!dados && !erro && <p className="muted" role="status">Carregando personagens…</p>}
     {ciclo.ofertas.map(o => <p key={o.id} className="notice" role="note">O mestre quer transferir <strong>{o.title}</strong> para você.{" "}<button type="button" className="btn-secondary" onClick={() => ciclo.abrirOferta(o)}>Responder</button></p>)}
     <BarraDeFiltros busca={pesquisa} aoBuscar={setPesquisa} rotuloBusca="Pesquisar por personagem ou jogador" placeholder="Pesquisar por personagem ou jogador…" ordem={ordem} aoOrdenar={setOrdem} visao={visao} aoVisao={trocarVisao}
@@ -432,7 +437,7 @@ function PersonagensConteudo({ onOpenContent, somenteMeus = false, emJanela = fa
     listaAtiva={!categoria} aoLista={() => setCategoria(null)}
     grupos={somenteMeus ? [{ titulo: "Jogadores", itens: itensDe(todasLinhas.filter(l => !l.npc)) }] : [
       ...(grupoInv.disponivel ? [{ titulo: "Grupo", itens: [], pastas: [{ id: "inventario-do-grupo", nome: "Inventário do grupo", folha: true, icone: Backpack, aberta: false, itens: [], quantidade: (grupoInv.grupo?.items.length ?? 0) + (grupoInv.grupo?.mounts.length ?? 0),
-        atual: noGrupo && !aberto, aoAlternar: () => undefined, aoEscolher: () => { abrirAqui(undefined); setCategoria("inventario-do-grupo"); } }] }] : []),
+        atual: noGrupo && !aberto, aoAlternar: () => undefined, aoEscolher: () => { if (!abrirGrupoNaFicha()) { abrirAqui(undefined); setCategoria("inventario-do-grupo"); } } }] }] : []),
       { titulo: "Listas", itens: [], pastas: pastasDasListas,
         ...(mestre && gp.disponivel ? { novo: { rotulo: "Novo vínculo", aoClicar: () => setNovoGrupo(true) } } : {}),
         acoesDoTitulo: [
