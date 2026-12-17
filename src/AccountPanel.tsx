@@ -11,6 +11,8 @@ import { ChevronRight } from "lucide-react";
 import { Modal } from "./ui/Modal";
 import { OrigemAbaContext } from "./abrirEmAba";
 import "./perfil.css";
+import { useCampaigns } from "./CampaignsContext";
+import type { TabSpec } from "./workspace";
 
 type Msg = { kind: "ok" | "err"; text: string } | null;
 
@@ -81,12 +83,12 @@ function SeletorTema() {
 }
 
 /** Perfil (já autenticado): conta, preferências, aplicativo e sessão. Os formulários abrem em janela. */
-export function AccountPanel() {
+export function AccountPanel({ onOpenContent }: { onOpenContent?: (s: TabSpec) => void } = {}) {
   const { status, user, api, client } = useAuth();
   const unsaved = useUnsaved(), origem = useContext(OrigemAbaContext);
   const f = useForm();
   const [janela, setJanela] = useState<"nome" | "email" | "senha" | "sobre" | null>(null);
-  const nome = useNomeDeExibicao(client, user?.id);
+  const nome = useNomeDeExibicao(client, user?.id), mestre = useCampaigns().active?.role === "mestre";
   if (status !== "authenticated") return null;   // a porta de entrada garante a sessão; nada de conta sem login
   const fechar = () => unsaved.guard([origem ?? "conta:perfil"], () => setJanela(null));
   const linha = (rotulo: string, valor: string | undefined, abrir: () => void) =>
@@ -98,7 +100,7 @@ export function AccountPanel() {
       {linha("Alterar senha", undefined, () => setJanela("senha"))}
     </section>
     <section className="conta-bloco" aria-label="Preferências"><h2>Preferências</h2><SeletorTema/></section>
-    <section className="conta-bloco" aria-label="Aplicativo"><h2>Aplicativo</h2><AplicativoNoPerfil/>{linha("Sobre o Compêndio", undefined, () => setJanela("sobre"))}</section>
+    <section className="conta-bloco" aria-label="Aplicativo"><h2>Aplicativo</h2><AplicativoNoPerfil/>{linha("Sobre o Compêndio", undefined, () => setJanela("sobre"))}{mestre && onOpenContent && linha("Componentes do app", undefined, () => onOpenContent({ kind: "conta", ref: "componentes", title: "Componentes do app" }))}</section>
     <section className="conta-bloco" aria-label="Sessão"><h2>Sessão</h2>
       <button type="button" className="btn-secondary" disabled={f.busy} onClick={async () => { if (await unsaved.confirmAll()) await f.run(null, () => api!.signOut()); }}>Sair da conta</button>
     </section>

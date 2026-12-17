@@ -8,7 +8,7 @@ import { apresentarNome, alcunhaDoNpc, exibicaoDoNpc } from '../rules/nome-exibi
 import { RotuloVital } from '../npc/ControleVital';
 import { Fragment, useContext, useEffect, useState, type ReactNode } from 'react';
 import { CartaEmbutidaContext } from '../ficha/CabecalhoFicha';
-import { CircleHelp, UserRound, Eye, EyeOff } from 'lucide-react';
+import { CircleHelp, UserRound } from 'lucide-react';
 import { iconeDeCriatura } from '../ui/iconesDeEntidade';
 import { useCampaigns } from '../CampaignsContext';
 import { useVersaoRegistros } from '../registrosStore';
@@ -18,6 +18,7 @@ import { imagemDoItem, imagemDoMonstro } from '../ficha/imagensCatalogo';
 import { iconeDoLocal, CAMPOS, type Campo } from './campos';
 import { ROTULO_PESSOA, detalheDeNpc, detalheDeFicha } from './camposDePessoa';
 import { CorpoDePessoa } from './CorpoDePessoa';
+import { IndicadorDeOlho } from './IndicadorDeOlho';
 import { useCapaPadrao } from './imagensDaCampanha';
 import { DescobertasRelacionadas, citaRegistro, ehDescobertaDoVinculo } from './descobertasRelacionadas';
 import { identidadeSpec, registroSpec } from './navegacao';
@@ -225,7 +226,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   const visto = entry.category === 'npc' ? apresentarNome(entry.title, apelido || alcunhaDoNpc(entry.fields), exibicaoDoNpc(entry.fields)) : { nome: entry.title, alcunha: apelido && apelido !== entry.title ? apelido : null };
   // só o mestre: registro não publicado esconde tudo; publicado, cada chave não liberada é marcada
   const oculta = (k: string) => !!privado && (!entry.visible || !estaRevelada(entry.revealed ?? [], k));
-  const indicador = (escondido: boolean) => <span className="cd-eye" role="img" aria-label={escondido?'Oculto dos jogadores':'Visível aos jogadores'} title={escondido?'Oculto dos jogadores':'Visível aos jogadores'}>{escondido?<EyeOff size={14}/>:<Eye size={14}/>}</span>;
+  const indicador = (escondido: boolean) => <IndicadorDeOlho escondido={escondido}/>;
   // indicador discreto por campo; documento tem uma decisão só (liberado ou não), no olho do cabeçalho
   const porCampo = !!privado && !ehRegistroDeDocumento(entry);
   const marca = (k: string) => porCampo ? indicador(oculta(k)) : oculta(k) ? <Oculto/> : null;
