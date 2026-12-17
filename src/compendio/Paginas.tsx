@@ -13,6 +13,7 @@ import type {ReactNode} from 'react';
 import {useModoJogador} from "../modoJogador";
 /** Páginas de consulta do Compêndio. São o mesmo conteúdo da janela de consulta (desktop) e da página completa. */
 import {FichaDoNpc} from '../npc/FichaDoNpc';
+import {ROTULO_PESSOA} from './camposDePessoa';
 import {CriaturaConhecida} from './CriaturaConhecida';
 import {PaginaNpc} from '../npc/PaginaNpc';
 import {ControleVital} from '../npc/ControleVital';
@@ -186,7 +187,7 @@ function HistoriaLiberada({id}:{id:string}){
  const ciclo=useCiclo(),versao=useVersaoRegistros();
  const [texto,setTexto]=useState<string|null>(null);
  useEffect(()=>{let vivo=true;void ciclo.lerHistoria(id).then(h=>{if(vivo)setTexto(h.texto);},()=>{});return()=>{vivo=false;};},[id,versao]);
- return texto?<section aria-label="História"><h2>História</h2><p className="cd-texto">{texto}</p></section>:null;
+ return texto?<section aria-label={ROTULO_PESSOA.history}><h2>{ROTULO_PESSOA.history}</h2><p className="cd-texto">{texto}</p></section>:null;
 }
 
 /** Identidade pública de um aventureiro: a mesma carta no Compêndio e na página inicial. É a projeção do personagem. */
@@ -207,10 +208,10 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  const podeFicha=!previa&&(active?.role==='mestre'||!!p?.meu||(!!atual?.owner&&atual.owner===user?.id));
  // quem está só no Compêndio saiu da página Personagens: a gestão continua acessível por aqui
  const gerencia=active?.role==='mestre'&&ciclo.disponivel;
- const fatos:Fato[]=(card?[['race','Raça',card.race],['class','Classe',card.characterClass],['level','Nível',card.level]]:[['race','Raça',null],['class','Classe',p?.classe],['level','Nível',p?.nivel!=null?String(p.nivel):null]])
+ const fatos:Fato[]=(card?[['race',ROTULO_PESSOA.race,card.race],['class',ROTULO_PESSOA.class,card.characterClass],['level',ROTULO_PESSOA.level,card.level]]:[['race',ROTULO_PESSOA.race,null],['class',ROTULO_PESSOA.class,p?.classe],['level',ROTULO_PESSOA.level,p?.nivel!=null?String(p.nivel):null]])
   .flatMap(([k,rotulo,valor])=>valor?[{k:k!,rotulo:rotulo!,valor}]:[]);
  // o personagem-NPC não tem estado vital guardado (0 PV não é morte): enquanto o mestre não registrar outro, aparece como vivo, como os NPCs do registro
- if(p?.situacao==='npc'&&estadoNpc?.id===id&&estadoNpc.estado)fatos.push({k:'vitalStatus',rotulo:'Estado',valor:<RotuloVital estado={estadoNpc.estado}/>});
+ if(p?.situacao==='npc'&&estadoNpc?.id===id&&estadoNpc.estado)fatos.push({k:'vitalStatus',rotulo:ROTULO_PESSOA.vitalStatus,valor:<RotuloVital estado={estadoNpc.estado}/>});
  const descricao=card?card.description:p?.descricao??'';
  const naJanela=(filho:ReactNode)=>janela?<><BarraDaConsulta titulo={visto?.nome} controles={janela}/><NaCartaContext.Provider value={null}>{filho}</NaCartaContext.Provider></>:<>{filho}</>;
  // a origem do clique não muda a consulta: mestre e dono sempre veem a ficha (com a aba Identidade); os demais, a identidade autorizada
@@ -221,7 +222,7 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
    {p.situacao==='npc'&&ciclo.companheiroDe(id)&&<NotaDeCompanheiro/>}
    <FatosCarta fatos={fatos}/>
    {card&&!podeFicha&&<ConsultaIdentidade historia={{ocupacao:card.occupation,naturalidade:card.birthplace,residencia:card.residence}}/>}
-   {descricao&&<section aria-label="Descrição"><h2>Descrição</h2><p className="cd-texto">{descricao}</p></section>}
+   {descricao&&<section aria-label={ROTULO_PESSOA.description}><h2>{ROTULO_PESSOA.description}</h2><p className="cd-texto">{descricao}</p></section>}
    {p.situacao==='npc'&&!podeFicha&&<HistoriaLiberada id={id}/>}
    {active?.role==='mestre'&&!card&&p.nota&&<p className="muted">Identidade pública indisponível ({p.nota}).</p>}
    {podeFicha&&<NarrativaDoAventureiro id={id}/>}

@@ -1,6 +1,7 @@
 import { Carregando } from "./ui/Carregando";
 // Ciclo de vida dos personagens na interface: situação, ofertas e avisos da campanha ativa, e as janelas de renúncia, gestão pelo
 // mestre, exclusão em lote e aceite de transferência. Quem pode o quê é decidido no banco (0021); sem ela nada disto é oferecido.
+import { identidadeDaLista, ROTULO_PESSOA } from "./compendio/camposDePessoa";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
 import { useCampaigns } from "./CampaignsContext";
@@ -373,7 +374,7 @@ function ConhecimentoDoCiclo({ id, onFechar }: { id: string; onFechar: () => voi
         ...(historia?.naturalidade?.trim() ? { birthplace: historia.naturalidade.trim() } : {}), ...(historia?.residencia?.trim() ? { residence: historia.residencia.trim() } : {}), ...(historia?.historia?.trim() ? { history: historia.historia.trim() } : {}) },
       ...(estadoInicial ? { vitalStatus: estado } : {}),
       description: historia?.descricao?.trim() ? [{ type: "paragraph", content: [{ type: "text", text: historia.descricao.trim() }] }] : [], registered: true } as unknown as Conhecimento;
-    return <GerenciarConhecimento entry={entry} extras={[{ id: "class", label: "Classe e nível" }]} alteradoExtra={mudouNomes || mudouEstado}
+    return <GerenciarConhecimento entry={entry} extras={[{ id: "class", label: ROTULO_PESSOA.classAndLevel }]} alteradoExtra={mudouNomes || mudouEstado}
       acima={(comNomes || estadoInicial) ? <div className="cd-form">
         {comNomes && <><label>Nome público<input maxLength={120} value={nomeAtual} placeholder="Igual ao nome" onChange={e => setNomePublico(e.target.value)}/></label>
           <label>Raça pública<input maxLength={120} value={racaAtual} placeholder="Igual à raça" onChange={e => setRacaPublica(e.target.value)}/>
@@ -414,8 +415,7 @@ function ConhecimentoSimplesDoCiclo({ id, onFechar }: { id: string; onFechar: ()
 }
 
 /** Identidade pública que o servidor aplica a partir da lista liberada de um personagem que virou NPC (o mesmo cálculo da janela "Gerenciar conhecimento"). */
-export const identidadeDaLista = (liberado: readonly string[]) => [...(liberado.includes("name") ? ["name"] : []), ...(liberado.includes("race") ? ["race"] : []), ...(liberado.includes("class") ? ["class"] : []),
-  ...(["occupation", "birthplace", "residence", "description"] as const).filter(k => liberado.includes(k))];
+export { identidadeDaLista };
 
 /** Na edição da ficha de um personagem que virou NPC, o mestre mostra ou esconde cada campo com o olho (a janela "Gerenciar conhecimento" segue para níveis e visível/oculto). */
 export function OlhosDoCiclo({ id, children }: { id: string; children: ReactNode }) {
