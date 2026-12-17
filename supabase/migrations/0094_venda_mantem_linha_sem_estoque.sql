@@ -1,4 +1,4 @@
--- 0094: quando uma venda ou entrega esvazia um item de um COMÉRCIO (depósito do tipo estoque), a linha fica com quantidade 0 ("Sem estoque") em vez de sumir.
+-- 0094 (aplicada em produção em 17/12/2026; não reaplicar): quando uma venda ou entrega esvazia um item de um COMÉRCIO (depósito do tipo estoque), a linha fica com quantidade 0 ("Sem estoque") em vez de sumir.
 -- Só troca o texto da função `codex_trade` (sem mudar assinatura, tabelas nem dados). Inventários de personagens, NPCs e recipientes continuam apagando a linha como antes. Depende da 0093. Idempotente. Rollback em rollback/0094_venda_mantem_linha_sem_estoque_down.sql.
 do $$ declare f oid; texto text; atual text;
 begin
