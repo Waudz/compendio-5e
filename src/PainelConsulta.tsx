@@ -7,6 +7,7 @@ import { BarraDaConsulta, type NaCarta } from "./compendio/ConsultaCarta";
 import type { TabSpec } from "./workspace";
 import { tabId } from "./workspace";
 import { registrarVoltar } from "./voltarInterno";
+import { RetornoDoPainelContext } from "./retornoDoPainel";
 import "./painelConsulta.css";
 
 export const LARGURA_MINIMA = 320, LARGURA_PADRAO = 460;
@@ -89,11 +90,13 @@ export function PainelConsulta({ atual, historico, titulo, onIr, onFechar, onExp
     e.preventDefault();
     const l = limitarLargura(nova, window.innerWidth); setLargura(l); gravarLargura(l);
   };
+  // um único Voltar, sempre um passo para trás: primeiro o passo interno da tela (ex.: anotação aberta), depois a consulta anterior
+  const [passoInterno, setPassoInterno] = useState<{ f: () => void }>();
+  const registrarInterno = useCallback((f: (() => void) | undefined) => setPassoInterno(f ? { f } : undefined), []);
   const controles = useMemo<NaCarta>(() => ({
     fechar: onFechar, expandir: onExpandir,
-    voltar: historico.pos > 0 ? () => onIr(historico.pos - 1) : undefined,
-    avancar: historico.pos < historico.pilha.length - 1 ? () => onIr(historico.pos + 1) : undefined,
-  }), [onFechar, onExpandir, onIr, historico.pos, historico.pilha.length]);
+    voltar: passoInterno ? passoInterno.f : historico.pos > 0 ? () => onIr(historico.pos - 1) : undefined,
+  }), [onFechar, onExpandir, onIr, historico.pos, passoInterno]);
   return <aside ref={raiz} className="painel-consulta" aria-label="Painel de consulta" style={{ width: largura }}
     onKeyDown={e => { if (e.key === "Escape" && !e.defaultPrevented && !(e.target as Element).closest?.("input, textarea, select, [contenteditable]")) { e.stopPropagation(); onFechar(); } }}>
     <div className="painel-consulta-alca" role="separator" aria-orientation="vertical" aria-label="Redimensionar painel de consulta" tabIndex={0}
@@ -101,7 +104,7 @@ export function PainelConsulta({ atual, historico, titulo, onIr, onFechar, onExp
       onPointerDown={arrastar} onKeyDown={teclado} onDoubleClick={() => { setLargura(limitarLargura(LARGURA_PADRAO, window.innerWidth)); gravarLargura(LARGURA_PADRAO); }}/>
     <BarraDaConsulta titulo={titulo} controles={controles}/>
     <div ref={corpo} className="painel-consulta-corpo">
-      <DentroDoPainelContext.Provider value={true}><div key={`${chave}@${historico.pos}#${historico.aberturas ?? 0}`} className="painel-consulta-pagina">{children}</div></DentroDoPainelContext.Provider>
+      <DentroDoPainelContext.Provider value={true}><RetornoDoPainelContext.Provider value={registrarInterno}><div key={`${chave}@${historico.pos}#${historico.aberturas ?? 0}`} className="painel-consulta-pagina">{children}</div></RetornoDoPainelContext.Provider></DentroDoPainelContext.Provider>
     </div>
   </aside>;
 }

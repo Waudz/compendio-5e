@@ -37,3 +37,6 @@
 .painel-consulta .carta-barra{position:static;min-height:36px;padding:0 8px;gap:8px;background:transparent}
 .painel-consulta .carta-barra-titulo{font-weight:600;font-size:13px}
 .painel-consulta .carta-icone{width:28px;height:26px;border-radius:4px}
+
+/* o Voltar do topo do painel é o único: o "← título" interno do explorador não aparece aqui */
+.painel-consulta .explorador-voltar { display: none; }
