@@ -220,9 +220,10 @@ function Workspace({ userId }: { userId: string }) {
     const initial = selected instanceof TabNode ? selected.getId() : null;
     const indice = selected instanceof TabNode ? historyOf(selected).index : 0;
     historySelection.current = initial && `${initial}@${indice}`;
+    // No celular quem cuida do histórico do navegador é Mobile.tsx (entrada-base própria); aqui só o computador.
+    if(mobile)return;
     // Voltar do navegador (e o botão do mouse) usa só o histórico da ABA ATUAL: duas entradas fixas (base e atual) e nenhuma por troca de aba.
     if (initial) { window.history.replaceState({ ...window.history.state, compendioTab: initial, compendioIndex: indice, compendioScope: scopeKey, compendioBase: true }, ""); window.history.pushState({ ...window.history.state, compendioTab: initial, compendioIndex: indice, compendioScope: scopeKey, compendioBase: false }, ""); }
-    if(mobile)return;
     const onPop = (event: PopStateEvent) => {
       if (consumirVoltar(event)) return;   // ex.: sair da edição da ficha antes de trocar de aba
       const state = event.state as { compendioScope?: string; compendioBase?: boolean } | null;
