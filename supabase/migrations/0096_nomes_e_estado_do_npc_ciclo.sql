@@ -1,5 +1,5 @@
 -- 0096: o mestre decide o Nome público e a Raça pública do personagem que virou NPC (como a Sofia) e registra o Estado vital que os jogadores veem.
--- PROPOSTA, NÃO APLICADA. Em linguagem simples:
+-- APLICADA em produção em 17/12/2026. Em linguagem simples:
 --  1. duas colunas novas em private_ficha.ciclo (`nome_publico`, `raca_publica`, vazias): o texto que os jogadores veem no lugar do nome/raça reais;
 --     vazio = continua como antes. A função `character_public_set` passa a usá-las quando "Nome" ou "Raça" estão liberados;
 --  2. `character_names_set(campanha, personagem, nome, raca)`: só o mestre, só personagem em estado NPC; grava as duas colunas;
