@@ -11,3 +11,8 @@ export const IDENTIDADE_LIBERAVEL = ["name", "race", "class", "occupation", "bir
 
 /** Identidade pública aplicada pelo servidor a partir da lista liberada de um personagem que virou NPC. */
 export const identidadeDaLista = (liberado: readonly string[]): string[] => IDENTIDADE_LIBERAVEL.filter(k => liberado.includes(k));
+
+const junta = (...partes: (string | null | undefined)[]) => partes.map(p => p?.trim()).filter(Boolean).join(" · ");
+/** Linha de apoio do cartão e da lista de uma pessoa. NPC com registro: "Função · Raça". Ficha de personagem: "Raça · Classe · nível N". */
+export const detalheDeNpc = (campos?: { occupation?: string; race?: string }) => junta(campos?.occupation, campos?.race);
+export const detalheDeFicha = (p: { raca?: string | null; classe?: string | null; nivel?: number | null }) => junta(p.raca, p.classe, p.nivel != null ? `nível ${p.nivel}` : null);

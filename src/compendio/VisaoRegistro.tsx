@@ -16,7 +16,7 @@ import { RetratoQuadrado } from '../RetratoCombate';
 import { deBlocos } from '../registros';
 import { imagemDoItem, imagemDoMonstro } from '../ficha/imagensCatalogo';
 import { iconeDoLocal, CAMPOS, type Campo } from './campos';
-import { ROTULO_PESSOA } from './camposDePessoa';
+import { ROTULO_PESSOA, detalheDeNpc, detalheDeFicha } from './camposDePessoa';
 import { CorpoDePessoa } from './CorpoDePessoa';
 import { useCapaPadrao } from './imagensDaCampanha';
 import { DescobertasRelacionadas, citaRegistro, ehDescobertaDoVinculo } from './descobertasRelacionadas';
@@ -193,16 +193,16 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
   // Personagens do local/organização: vínculo principal dos NPCs + habitantes/naturais/relacionados que são personagens, sem repetir ninguém
   const pessoas: { id: string; title: string; category: string; spec: TabSpec; detalhe: string; selos: ('comerciante' | 'companheiro')[]; oculto: boolean }[] = [];
   if (['location', 'organization'].includes(entry.category)) {
-    for (const n of npcsDoVinculo) pessoas.push({ id: n.id, title: n.title, category: n.category, spec: registroSpec(n.id, n.title), detalhe: [n.fields?.occupation?.trim(), n.fields?.race?.trim()].filter(Boolean).join(' · '), selos: comerciantes.has(n.id) ? ['comerciante'] : [], oculto: !n.visible });
+    for (const n of npcsDoVinculo) pessoas.push({ id: n.id, title: n.title, category: n.category, spec: registroSpec(n.id, n.title), detalhe: detalheDeNpc(n.fields), selos: comerciantes.has(n.id) ? ['comerciante'] : [], oculto: !n.visible });
     for (const l of outros0.filter(x => ehPessoa(x.category))) if (!pessoas.some(p => p.id === l.targetId)) {
       const i = items.find(x => x.id === l.targetId);
-      pessoas.push({ id: l.targetId, title: l.title, category: l.category, spec: l.category === 'character' ? identidadeSpec(l.targetId, l.title) : registroSpec(l.targetId, l.title), detalhe: [i?.fields?.occupation?.trim(), i?.fields?.race?.trim()].filter(Boolean).join(' · '), selos: comerciantes.has(l.targetId) ? ['comerciante'] : [], oculto: l.revealed === false });
+      pessoas.push({ id: l.targetId, title: l.title, category: l.category, spec: l.category === 'character' ? identidadeSpec(l.targetId, l.title) : registroSpec(l.targetId, l.title), detalhe: detalheDeNpc(i?.fields), selos: comerciantes.has(l.targetId) ? ['comerciante'] : [], oculto: l.revealed === false });
     }
     // ficha de personagem em estado NPC (ex.: Sofia): é membro do vínculo mas não tem registro no Compêndio, então vem das linhas da campanha
     for (const id of new Set(vinculosDeNpc.filter(g => g.record === entry.id).flatMap(g => g.members))) {
       if (items.some(i => i.id === id) || pessoas.some(p => p.id === id)) continue;
       const r = rows.find(x => x.id === id);
-      if (r) pessoas.push({ id, title: r.title, category: r.category, spec: identidadeSpec(id, r.title), detalhe: r.pc ? [(r.pc as {raca?:string}).raca, (r.pc as {classeNaLista?:string}).classeNaLista ?? r.pc.classe, r.pc.nivel != null ? `nível ${r.pc.nivel}` : null].filter(Boolean).join(' · ') : r.subtitle ?? '', selos: ciclo.companheiroDe(id) ? ['companheiro'] : [], oculto: false });
+      if (r) pessoas.push({ id, title: r.title, category: r.category, spec: identidadeSpec(id, r.title), detalhe: r.pc ? detalheDeFicha({ raca: (r.pc as { raca?: string }).raca, classe: (r.pc as { classeNaLista?: string }).classeNaLista ?? r.pc.classe, nivel: r.pc.nivel }) : r.subtitle ?? '', selos: ciclo.companheiroDe(id) ? ['companheiro'] : [], oculto: false });
     }
     pessoas.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
   }

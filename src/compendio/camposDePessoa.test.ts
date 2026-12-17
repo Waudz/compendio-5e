@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { identidadeDaLista, ROTULO_PESSOA } from "./camposDePessoa";
+import { detalheDeFicha, detalheDeNpc, identidadeDaLista, ROTULO_PESSOA } from "./camposDePessoa";
 import { CAMPOS } from "./campos";
 import { CAMPOS_ORIGEM } from "../ficha/campos";
 
@@ -12,5 +12,12 @@ describe("campos de pessoa", () => {
     expect(rotuloNpc("occupation")).toBe(ROTULO_PESSOA.occupation);
     expect(rotuloNpc("birthplace")).toBe(ROTULO_PESSOA.birthplace);
     expect(CAMPOS_ORIGEM.map(([, r]) => r)).toEqual([ROTULO_PESSOA.occupation, ROTULO_PESSOA.birthplace, ROTULO_PESSOA.residence]);
+  });
+  it("linha de apoio do cartão", () => {
+    expect(detalheDeNpc({ occupation: " Curandeira ", race: "Meio-elfa" })).toBe("Curandeira · Meio-elfa");
+    expect(detalheDeNpc({ race: "Anão" })).toBe("Anão");
+    expect(detalheDeNpc(undefined)).toBe("");
+    expect(detalheDeFicha({ raca: "Humano", classe: "Mago", nivel: 3 })).toBe("Humano · Mago · nível 3");
+    expect(detalheDeFicha({ classe: "Mago", nivel: null })).toBe("Mago");
   });
 });
