@@ -42,6 +42,7 @@ import { CabecalhoFicha, CartaEmbutidaContext, TAMANHO_RETRATO_FICHA } from "./C
 import { AbaHabilidades, type FiltroHab } from "./AbaHabilidades";
 import { abaVizinha, useGestoAbas } from "./gestoAbas";
 import { useVersaoCatalogo } from "../catalogue/campanha";
+import { GrupoNaFicha } from "../grupo/InventarioDoGrupo";
 import { AbaInventario, type FiltroInv, type VistaInv } from "./AbaInventario";
 import { definirExaustao, deslocamentoComExaustao, pvMaximoComExaustao, defesasDerivadas, descansoCurto, descansoLongo, lerEstadoJogo, resumoDeDescanso, ROTULO_DEFESA, somaTemporaria, type AlvoMod } from "./estadoJogo";
 import type { AcaoVital } from "../vitais/vitais";
@@ -228,7 +229,7 @@ export default function FichaJogo({ identidadePeloCriador, draft, memoria, onCha
       {aba === "ficha" && <AbaFicha {...propsAba}/>}
       {aba === "habilidades" && <AbaHabilidades {...propsAba} curarComMaos={curarComMaos} campaignId={campaignId} personagemId={personagemId} pvMaximo={pvMax} podeConceder={podeConceder} filtro={mem.filtroHab} onFiltro={filtroHab => mudarMemoria({ filtroHab })}/>}
       {aba === "magias" && <AbaMagias {...propsAba} podeConceder={podeConceder}/>}
-      {aba === "inventario" && <><AbaInventario {...propsAba} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} transferirMoedas={transferirMoedas} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>{inventarioExtra}</>}
+      {aba === "inventario" && <><AbaInventario {...propsAba} usarItem={usarItem} usarEmOutro={usarEmOutro} transferir={transferir} transferirMoedas={transferirMoedas} identificarExemplar={identificarExemplar} sintonizar={sintonizar} personagemId={personagemId} campaignId={campaignId} moedas={moedas} mestre={podeConceder} vista={mem.vista} onVista={vista => mudarMemoria({ vista })} filtro={mem.filtro} onFiltro={filtro => mudarMemoria({ filtro })}/>{inventarioExtra}{personagemId && campaignId && !inventarioExtra && <GrupoNaFicha personagemId={personagemId} onOpenContent={onOpenContent}/>}</>}
       {extras.find(e => e.id === aba)?.conteudo}
       {aba === "identidade" && <><div className="ficha-acoes-encaixe ficha-identidade-acoes" ref={setEncaixe}/><PedidoDeIdentidadeContext.Provider value={pedido}><CartaEmbutidaContext.Provider value={encaixe}>{identidade}</CartaEmbutidaContext.Provider></PedidoDeIdentidadeContext.Provider></>}
     </div>
