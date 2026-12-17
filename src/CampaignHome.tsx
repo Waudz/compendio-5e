@@ -71,10 +71,10 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, memor
     const e: EntradaDiario | null = st.data ? maisRecenteCompartilhada([st.data]) : null;   // defesa: privada nunca aparece aqui
     if (!e) corpo = <p className="muted" data-testid="diario-vazio">Nenhuma entrada compartilhada ainda.</p>;
     else {
-      const data = formatarDataHarptos(e.dataSessao), texto = primeiroParagrafo(e.conteudo), spec: TabSpec = { kind: "documento", ref: e.id, title: e.numero ? `Sessão ${e.numero} · ${e.titulo}` : e.titulo };
+      const data = formatarDataHarptos(e.dataSessao), texto = primeiroParagrafo(e.conteudo), spec: TabSpec = { kind: "documento", ref: e.id, title: typeof e.numero === "number" ? `Sessão ${e.numero} · ${e.titulo}` : e.titulo };
       // o cartão inteiro abre o registro: não há links pequenos dentro dele
       corpo = <button type="button" className="home-diario-card" onClick={() => onOpenContent(spec)} onContextMenu={ev => aoClicarDireito(ev, spec)}>
-        <span className="home-diario-tag">{e.numero ? `Última sessão · Sessão ${e.numero}` : "Último diário"}</span><h3>{e.titulo}</h3>{data && <time className="muted">{data}</time>}
+        <span className="home-diario-tag">{typeof e.numero === "number" ? `Última sessão · Sessão ${e.numero}` : "Último diário"}</span><h3>{e.titulo}</h3>{data && <time className="muted">{data}</time>}
         {texto && <p>{resumirTexto(texto)}</p>}<span className="home-diario-abrir">Abrir no Diário →</span></button>;
     }
   }
