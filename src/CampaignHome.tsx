@@ -36,7 +36,7 @@ import { useCampaigns } from "./CampaignsContext";
 import { lembrado, lembrar, type Memoria } from "./memoria";
 import { Esqueleto } from "./ui/Esqueleto";
 import type { Res } from "./campaigns";
-import { formatarDataHarptos, maisRecenteCompartilhada, resumoDoDiario, type Aventureiro, type EntradaDiario, type FonteAventureiros, type FonteDiario } from "./inicio";
+import { formatarDataHarptos, maisRecenteCompartilhada, resumoDoDiario, primeiroTituloDoDiario, type Aventureiro, type EntradaDiario, type FonteAventureiros, type FonteDiario } from "./inicio";
 import type { NavMode } from "./navigation";
 import { useUnsaved } from "./unsaved";
 import type { TabSpec } from "./workspace";
@@ -71,11 +71,11 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, memor
     const e: EntradaDiario | null = st.data ? maisRecenteCompartilhada([st.data]) : null;   // defesa: privada nunca aparece aqui
     if (!e) corpo = <p className="muted" data-testid="diario-vazio">Nenhuma entrada compartilhada ainda.</p>;
     else {
-      const data = formatarDataHarptos(e.dataSessao), texto = resumoDoDiario(e.conteudo), spec: TabSpec = { kind: "documento", ref: e.id, title: typeof e.numero === "number" ? `Sessão ${e.numero} · ${e.titulo}` : e.titulo };
+      const data = formatarDataHarptos(e.dataSessao), texto = resumoDoDiario(e.conteudo, 360), subtitulo = primeiroTituloDoDiario(e.conteudo), spec: TabSpec = { kind: "documento", ref: e.id, title: typeof e.numero === "number" ? `Sessão ${e.numero} · ${e.titulo}` : e.titulo };
       // o cartão inteiro abre o registro: não há links pequenos dentro dele
       corpo = <button type="button" className="home-diario-card" onClick={() => onOpenContent(spec)} onContextMenu={ev => aoClicarDireito(ev, spec)}>
         <span className="home-diario-tag">{typeof e.numero === "number" ? `Última sessão · Sessão ${e.numero}` : "Último diário"}</span><h3>{e.titulo}</h3>{data && <time className="muted">{data}</time>}
-        {texto && <p>{texto}</p>}<span className="home-diario-abrir">Abrir no Diário →</span></button>;
+        {(subtitulo || texto) && <p>{subtitulo && <strong className="home-diario-sub">{subtitulo}</strong>}{texto}</p>}<span className="home-diario-abrir">Abrir no Diário →</span></button>;
     }
   }
   return <section className="home-sec home-diario" aria-label="Diário">{corpo}</section>;
