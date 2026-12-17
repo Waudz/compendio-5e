@@ -73,3 +73,9 @@
 /* Preço em edição: a linha vira nome / dados / controles, com o campo inteiro à vista (celular). */
 .ficha-itens.lista .item-cartao:has(.comercio-preco-edicao) { grid-template-areas: "nome" "dados" "rodape"; grid-template-columns: minmax(0, 1fr); }
 .ficha-itens.lista .item-cartao:has(.comercio-preco-edicao) .item-rodape { flex-wrap: wrap; }
+/* Linha sem estoque: a foto escurece (foto e nome continuam clicáveis) e o aviso ocupa um espaço fixo ao lado do Vender em todas as linhas, para nada se deslocar. */
+.item-cartao.sem-estoque .item-figura { opacity: .4; filter: grayscale(.5) brightness(.75); }
+.comercio-sem-estoque { display: inline-block; width: 5.8em; text-align: right; font-size: 11px; line-height: 1.1; color: var(--text-2); white-space: nowrap; }
+@media (max-width: 700px) { .comercio-sem-estoque { display: none; } }
+@media (min-width: 701px) { .item-estado-sem { display: none; } }
+.comercio-preco-botao { text-decoration: underline dotted; text-underline-offset: 3px; }

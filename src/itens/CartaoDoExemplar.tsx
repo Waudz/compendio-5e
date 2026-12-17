@@ -20,7 +20,7 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   ilimitado?: boolean; comercial?: boolean;
   item: ItemDoInventario; nome: string; imagem: ReactNode; /** Tipo, quando o exemplar é um documento. */ documento?: string;
   acaoRapida?: ReactNode; acoes: AcaoDeMenu[]; onAbrir: () => void; extra?: ReactNode;
-  /** Comércio com quantidade 0: aparece como linha auxiliar sob o nome, sem deslocar os botões. */ semEstoque?: boolean; /** Quem pode mudar a quantidade; só vale para item que empilha. */ quantidade?: { max: number; /** Comércio: 0 deixa o item na lista como "Sem estoque" (padrão 1: zerar descarta). */ min?: number; onAjustar: (diferenca: number) => void; onZerar: () => void };
+  /** Comércio com quantidade 0: a foto escurece (a linha continua clicável); o aviso fica ao lado do Vender no PC e sob o nome no celular (CSS). */ semEstoque?: boolean; /** Quem pode mudar a quantidade; só vale para item que empilha. */ quantidade?: { max: number; /** Comércio: 0 deixa o item na lista como "Sem estoque" (padrão 1: zerar descarta). */ min?: number; onAjustar: (diferenca: number) => void; onZerar: () => void };
   /** Recebido há pouco; "recente" é o último, para onde o aviso rola. */ novo?: "recente" | "sim";
   /** Seleção múltipla (movimentações): a caixa fica no canto e não interfere no clique que abre os detalhes. */ selecao?: { marcado: boolean; onAlternar: () => void };
 }) {
@@ -31,12 +31,12 @@ export function CartaoDoExemplar({ item, nome, quantidade, novo, imagem, documen
   const detalhes = [raridadeVisivel(item) ? capitalizar(raridadeRotulo(raridadeVisivel(item) as Parameters<typeof raridadeRotulo>[0])) : null, peso != null ? `${kg(peso)}${item.quantity > 1 ? '/un.' : ''}` : null, valor && !comercial ? `${textoDoValor(valor)}${item.quantity > 1 ? '/un.' : ''}` : null].filter(Boolean).join(' · ');
   // quantidade à direita, antes das reticências: alinhada em todos os cartões, com a ação (Usar, Equipar) à esquerda dela
   const comControle = !ilimitado && !!quantidade && !selecao && empilha(item);
-  return <LinhaDeInventario nome={nomeOriginal && nomeOriginal !== nome ? nomeOriginal : nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item)} contagem={ilimitado?undefined:item.quantity}
+  return <LinhaDeInventario className={semEstoque ? 'sem-estoque' : undefined} nome={nomeOriginal && nomeOriginal !== nome ? nomeOriginal : nome} imagem={imagem} onAbrir={onAbrir} equipamento={item.equipped} raridade={documento ? undefined : raridadeVisivel(item)} contagem={ilimitado?undefined:item.quantity}
     selecao={selecao} novo={novo} acoes={acoes} controles={<>{acaoRapida ?? <span/>}{extra}{comControle && <ControleDeQuantidade valor={item.quantity} min={quantidade.min} max={quantidade.max} rotulo={nome} onAjustar={quantidade.onAjustar} onZerar={quantidade.onZerar}/>}</>}>
       {documento ? <p>{rotuloDoTipo(documento)}</p> : <>
         {nomeOriginal && nomeOriginal !== nome && <p>{nome}</p>}
         {efeito && <p className="item-efeito" title={duasMaos ? `${duasMaos} com duas mãos` : undefined}>{duasMaos ? comDuasMaos(efeito, duasMaos) : efeito}{!oculto && bonusMagico(item.itemId) > 0 && ` · +${bonusMagico(item.itemId)} mágico`}</p>}
-        {semEstoque && <p className="item-estado">Sem estoque</p>}
+        {semEstoque && <p className="item-estado item-estado-sem">Sem estoque</p>}
         {oculto && <p className="item-estado">Não identificado</p>}
         {/* com um botão de ação no rodapé, é ele que mostra "Equipado" */}
         {item.equipped && !acaoRapida && <p className="item-estado">Equipado</p>}
