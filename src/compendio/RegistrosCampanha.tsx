@@ -201,7 +201,7 @@ const PAPEIS: readonly Papel[] = ['author', 'recipient', 'creator'];
 const NOVO = "__novo__";
 /** Ocupação e localização do NPC ficam numa linha própria do formulário. */
 /** Campos do NPC que o mestre mostra ou esconde com o olho, direto na edição. */
-const CHAVES_DO_OLHO = ["nickname", "race", "occupation", "birthplace", "residence", "history", "description"];
+const CHAVES_DO_OLHO = ["name", "nickname", "race", "occupation", "birthplace", "residence", "history", "description"];
 const LOCALIZACAO_NPC = ["birthplace", "residence"];   // a Função tem linha própria
 export function EditorConhecimento({
   entry,
@@ -233,6 +233,10 @@ export function EditorConhecimento({
   const [liberadas, setLiberadas] = useState<string[]>(entry ? (entry.revealed ?? []).filter(k => CHAVES_DO_OLHO.includes(k)) : ["occupation"]);
   const liberadasIniciais = useRef(entry ? (entry.revealed ?? []).filter(k => CHAVES_DO_OLHO.includes(k)).sort().join() : "");
   const alternarOlho = (k: string) => setLiberadas(l => l.includes(k) ? l.filter(x => x !== k) : [...l, k]);
+  // NPC: "Aparece para os jogadores" (o registro conhecido ou oculto); ao ligar, o nome vem liberado e o resto se liga pelos olhos
+  const apareceInicial = useRef(entry?.visible ?? false);
+  const [aparece, setAparece] = useState(apareceInicial.current);
+  const mudarAparece = (v: boolean) => { setAparece(v); if (v) setLiberadas(l => l.includes("name") ? l : [...l, "name"]); };
   const olho = (k: string, rotulo: string) => <Marca publico={liberadas.includes(k)} campo={rotulo} onTrocar={() => alternarOlho(k)}/>;
   // NPC: vínculo principal (um só); quem o vê é decidido na visibilidade do próprio vínculo (vale para todos os membros)
   const gruposDeNpcs = useGruposDeNpcs(), [vinculoPrincipal, setVinculoPrincipal] = useState<string | null>(null);
@@ -414,11 +418,11 @@ export function EditorConhecimento({
         if(falhas.length)window.alert(`O registro foi salvo, mas ${falhas.length} vínculo(s) não puderam ser criados (${falhas.join(', ')}). Adicione-os pela página do registro.`);
       } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
       if (removeImage && id && category === "npc" && entry?.characterSheet && fichas) await esquecerRetratoDaFicha(fichas, id);
-      if (category === "npc" && id && [...liberadas].sort().join() !== liberadasIniciais.current) {
+      if (category === "npc" && id && ([...liberadas].sort().join() !== liberadasIniciais.current || aparece !== apareceInicial.current)) {
         const atual = (await api.list(active.campaign.id)).find(x => x.id === id);
         if (atual) {
           const chaves = (atual.revealed ?? []).filter(k => !CHAVES_DO_OLHO.includes(k));
-          await api.reveal(active.campaign.id, id, atual.version, { visible: atual.visible, revealed: [...chaves, ...liberadas], category: atual.category });
+          await api.reveal(active.campaign.id, id, atual.version, { visible: aparece, revealed: [...chaves, ...liberadas], category: atual.category });
         }
       }
       if (category === "npc" && id && vinculoPrincipal !== null && vinculoPrincipal !== vinculoAtual && api.integrantesDoGrupo) {
@@ -559,6 +563,7 @@ export function EditorConhecimento({
     {!entry && (category === "npc" || (category === "location" && capacidadesDoLocal(fields.type).comercio)) && comercioDisponivel &&
       <label className="check"><input type="checkbox" checked={comercioNoCadastro} onChange={e => setComercioNoCadastro(e.target.checked)}/> Configurar comércio depois de salvar</label>}
 
+      {category === "npc" && <label className="check"><input type="checkbox" checked={aparece} onChange={e => mudarAparece(e.target.checked)}/> Aparece para os jogadores</label>}
       {documento&&!entry&&<p className="muted">O documento nasce não liberado.</p>}
       <div className="cd-editor-topo">
       <div className="cd-editor-imagem">
@@ -581,10 +586,13 @@ export function EditorConhecimento({
       {crop&&preview&&<EditorEnquadramento titulo={category==="location"?"Enquadrar foto do local":"Enquadrar imagem"} src={preview} inicial={framing} proporcao={category==="location"?2:1} onCancelar={()=>setCrop(false)} onConfirmar={value=>{setFraming(value);setCrop(false);}}/>}
       </div>
       <div className="cd-editor-grade">
-      <label>
+      {category === "npc" ? <div className="campo-visivel"><label>
         Nome
         <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
-      </label>
+      </label>{olho("name", "Nome")}</div> : <label>
+        Nome
+        <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+      </label>}
       <div className="cd-rapido-resto" hidden={rapido}>
       {category === "npc" && <p className="muted identidade-legenda">Toque no ícone de cada campo: <Eye size={13} aria-hidden="true"/> os jogadores veem; <Lock size={13} aria-hidden="true"/> só você vê.</p>}
       {campos.filter((f) => !f.long && !(category === "npc" && (LOCALIZACAO_NPC.includes(f.id) || f.id === "occupation" || f.id === "publicName"))).map(campo)}
