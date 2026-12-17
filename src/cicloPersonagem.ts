@@ -36,8 +36,11 @@ export type CicloApi = {
   gravarIdentidade?: (campaignId: string, id: string, liberado: string[]) => Promise<Res<true>>;
   /** 0095: a História do personagem que virou NPC, se o mestre a liberou (o mestre sempre a recebe). */
   lerHistoria?: (campaignId: string, id: string) => Promise<Res<string | null>>;
+  /** 0096: nome e raça públicos escolhidos pelo mestre; o estado vital liberado. */
+  gravarNomes?: (campaignId: string, id: string, nome: string, raca: string) => Promise<Res<true>>;
+  lerEstado?: (campaignId: string, id: string) => Promise<Res<string | null>>;
 };
-export type ConhecimentoDoCiclo = { nivel: string | null; liberado: string[]; visivel: boolean };
+export type ConhecimentoDoCiclo = { nivel: string | null; liberado: string[]; visivel: boolean; /** 0096 */ nomePublico?: string | null; racaPublica?: string | null };
 
 export const ERRO_SEM_CICLO = "O banco ainda não foi atualizado para esta ação. Nada foi alterado.";
 export function mensagemDoCiclo(bruta: string): string {
@@ -72,6 +75,8 @@ export function criarCicloApi(client: SupabaseClient): CicloApi {
     visivel: (campaignId, id, valor) => rpc("character_visible_set", { p_campaign: campaignId, p_id: id, p_value: valor }, () => true as const),
     lerConhecimento: (campaignId, id) => rpc("character_knowledge_get", { p_campaign: campaignId, p_id: id }, d => d as ConhecimentoDoCiclo),
     gravarConhecimento: (campaignId, id, d) => rpc("character_knowledge_set", { p_campaign: campaignId, p_id: id, p_nivel: d.nivel, p_liberado: d.liberado, p_visivel: d.visivel }, () => true as const),
+    gravarNomes: (campaignId, id, nome, raca) => rpc("character_names_set", { p_campaign: campaignId, p_id: id, p_nome: nome, p_raca: raca }, () => true as const),
+    lerEstado: (campaignId, id) => rpc("character_vital_get", { p_campaign: campaignId, p_id: id }, d => (typeof d === "string" && d ? d : null)),
     lerHistoria: (campaignId, id) => rpc("character_story_get", { p_campaign: campaignId, p_id: id }, d => (typeof d === "string" && d ? d : null)),
     gravarIdentidade: (campaignId, id, liberado) => rpc("character_public_set", { p_campaign: campaignId, p_id: id, p_liberado: liberado }, () => true as const),
     ofertas: campaignId => rpc("character_offers", { p_campaign: campaignId }, d => (d ?? []) as OfertaPersonagem[]),

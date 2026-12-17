@@ -62,6 +62,7 @@ import {mesmasSecoes} from './ficha';
 import {useLinhasCampanha,useIdentidades,nomesCategoria,nomesRegistro} from './consulta';
 import {lerRegra,monstroSpec,npcSpec,regraSpec} from './navegacao';
 import {RotuloVital} from '../npc/ControleVital';
+import type {EstadoVitalidade} from '../npc/estado';
 import {Carta,FatosCarta,NotaDeCompanheiro,type Fato} from './Carta';
 import {imagemDoMonstro} from '../ficha/imagensCatalogo';
 import {tamanhoDoTipo,rotuloTipoCriatura} from '../catalogue/sistemas/dnd5e-2014/rotulos';
@@ -197,6 +198,9 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  const [detail,setDetail]=useState<{scope:string;owner?:string;card:PublicIdentityCard|null}>();const scope=`${user?.id}:${active?.campaign.id}:${id}`;
  useEffect(()=>{let alive=true;if(api&&active)void api.get(id).then(r=>{if(!alive)return;const reg=r.ok&&r.data?.campaignId===active.campaign.id?r.data:null;setDetail({scope,owner:reg?.ownerId,card:reg&&(reg.visibility==='campaign'||reg.ownerId===user?.id)?cartaoPublico(reg.meta):null});},()=>{if(alive)setDetail({scope,card:null});});return()=>{alive=false;};},[api,scope]);
  useEffect(()=>{if(p)registrarTitulo(id,p.nome);},[id,p?.nome]);
+ // 0096: o estado vital liberado do personagem-NPC; sem a migração, segue "Vivo" como antes
+ const [estadoNpc,setEstadoNpc]=useState<{id:string;estado:EstadoVitalidade|null}>();
+ useEffect(()=>{let vivo=true;if(p?.situacao==='npc')void ciclo.lerEstado(id).then(e=>{if(vivo)setEstadoNpc({id,estado:e.disponivel?(e.estado as EstadoVitalidade|null):'vivo'});},()=>{});return()=>{vivo=false;};},[id,p?.situacao]);
  if(loading||(!!api&&detail?.scope!==scope))return <div className="content cd-page"><Carregando texto="Carregando identidade…"/></div>;
  const atual=detail?.scope===scope?detail:undefined,card=atual?.card??null;
  const visto=card?presentation(card):p?{nome:p.nome,alcunha:p.alcunha??null}:null;
@@ -206,7 +210,7 @@ export function IdentidadePagina({id,onOpenContent}:{id:string;onOpenContent:(s:
  const fatos:Fato[]=(card?[['race','Raça',card.race],['class','Classe',card.characterClass],['level','Nível',card.level]]:[['race','Raça',null],['class','Classe',p?.classe],['level','Nível',p?.nivel!=null?String(p.nivel):null]])
   .flatMap(([k,rotulo,valor])=>valor?[{k:k!,rotulo:rotulo!,valor}]:[]);
  // o personagem-NPC não tem estado vital guardado (0 PV não é morte): enquanto o mestre não registrar outro, aparece como vivo, como os NPCs do registro
- if(p?.situacao==='npc')fatos.push({k:'vitalStatus',rotulo:'Estado',valor:<RotuloVital estado="vivo"/>});
+ if(p?.situacao==='npc'&&estadoNpc?.id===id&&estadoNpc.estado)fatos.push({k:'vitalStatus',rotulo:'Estado',valor:<RotuloVital estado={estadoNpc.estado}/>});
  const descricao=card?card.description:p?.descricao??'';
  const naJanela=(filho:ReactNode)=>janela?<><BarraDaConsulta titulo={visto?.nome} controles={janela}/><NaCartaContext.Provider value={null}>{filho}</NaCartaContext.Provider></>:<>{filho}</>;
  // a origem do clique não muda a consulta: mestre e dono sempre veem a ficha (com a aba Identidade); os demais, a identidade autorizada

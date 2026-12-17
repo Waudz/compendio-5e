@@ -16,6 +16,7 @@ import { CONFIRMACAO_DE_EXCLUSAO, type ConhecimentoDoCiclo, type AcaoCiclo, type
 import type { Member } from "./campaigns";
 import type { Kind } from "./workspace";
 import { Modal } from "./ui/Modal";
+import { useVidas, VITALIDADES, type EstadoVitalidade } from "./npc/estado";
 import type { Historia } from "./ficha/lugares";
 
 /** Pede ao workspace (computador e celular) que feche as páginas que o usuário não pode mais acessar. */
@@ -51,10 +52,13 @@ type Ciclo = {
   gravarIdentidade: (id: string, liberado: string[]) => Promise<string>;
   /** 0095: a História liberada do personagem que virou NPC; `disponivel` falso = banco sem a 0095. */
   lerHistoria: (id: string) => Promise<{ disponivel: boolean; texto: string | null }>;
+  /** 0096: nome e raça públicos (só o mestre grava) e o estado vital liberado; `disponivel` falso = banco sem a 0096. */
+  gravarNomes: (id: string, nome: string, raca: string) => Promise<boolean>;
+  lerEstado: (id: string) => Promise<{ disponivel: boolean; estado: string | null }>;
   excluirVarios: (ids: string[]) => void;
   abrirOferta: (o: OfertaPersonagem) => void;
 };
-const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, conhecimento() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, lerConhecimento: async () => null, gravarConhecimento: async () => false, gravarIdentidade: async () => "indisponível", lerHistoria: async () => ({ disponivel: false, texto: null }), excluirVarios() {}, abrirOferta() {} });
+const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, conhecimento() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, lerConhecimento: async () => null, gravarConhecimento: async () => false, gravarIdentidade: async () => "indisponível", lerHistoria: async () => ({ disponivel: false, texto: null }), gravarNomes: async () => false, lerEstado: async () => ({ disponivel: false, estado: null }), excluirVarios() {}, abrirOferta() {} });
 export const useCiclo = () => useContext(Ctx);
 
 export function CicloProvider({ children }: { children: ReactNode }) {
@@ -138,6 +142,15 @@ export function CicloProvider({ children }: { children: ReactNode }) {
       const r = await api.gravarConhecimento(cid, id, d);
       if (r.ok) { setVolta(x => x + 1); avisarRegistros(); avisarConhecimento(); }
       return r.ok;
+    },
+    gravarNomes: async (id, nome, raca) => {
+      if (!api?.gravarNomes || !cid) return false;
+      return (await api.gravarNomes(cid, id, nome, raca)).ok;
+    },
+    lerEstado: async id => {
+      if (!api?.lerEstado || !cid) return { disponivel: false, estado: null };
+      const r = await api.lerEstado(cid, id);
+      return r.ok ? { disponivel: true, estado: r.data } : { disponivel: false, estado: null };
     },
     lerHistoria: async id => {
       if (!api?.lerHistoria || !cid) return { disponivel: false, texto: null };
@@ -342,20 +355,42 @@ function ConhecimentoDoCiclo({ id, onFechar }: { id: string; onFechar: () => voi
     }, () => { if (vivo) setHistoria(null); });
     return () => { vivo = false; };
   }, [id, fichas]);
-  if (dados === undefined || historia === undefined) return null;
+  // 0096: nome e raça públicos e estado vital; sem a 0096 estes controles não aparecem
+  const vidas = useVidas(), [estadoInicial, setEstadoInicial] = useState<EstadoVitalidade | null | undefined>(undefined), [estado, setEstado] = useState<EstadoVitalidade>("vivo");
+  const [nomePublico, setNomePublico] = useState<string | null>(null), [racaPublica, setRacaPublica] = useState<string | null>(null);
+  useEffect(() => { let vivo = true; void ciclo.lerEstado(id).then(e => { if (!vivo) return; const v = e.disponivel ? (e.estado as EstadoVitalidade | null) ?? "vivo" : null; setEstadoInicial(v); if (v) setEstado(v); }); return () => { vivo = false; }; }, [id]);
+  if (dados === undefined || historia === undefined || estadoInicial === undefined) return null;
+  const comNomes = !!dados && "nomePublico" in dados;
+  const nomeAtual = nomePublico ?? dados?.nomePublico ?? "", racaAtual = racaPublica ?? dados?.racaPublica ?? "";
+  const mudouNomes = comNomes && (nomeAtual !== (dados?.nomePublico ?? "") || racaAtual !== (dados?.racaPublica ?? "")), mudouEstado = !!estadoInicial && estado !== estadoInicial;
   if (dados) {
-    const entry = { id, category: "npc", systemId: "dnd5e-2014", title: p?.nome ?? "Personagem", version: 0, visible: dados.visivel, revealed: dados.liberado, knowledgeLevel: dados.nivel ?? undefined,
-      fields: { race: p?.raca ?? "", occupation: [p?.classeNaLista ?? p?.classe, p?.nivel != null ? `nível ${p.nivel}` : ""].filter(Boolean).join(" · "),
+    // "Função" é a escrita na ficha; classe e nível são um campo à parte. Quem tinha liberado a "Função" antiga (classe e nível) segue liberando a classe.
+    const liberado = dados.liberado.includes("occupation") && !dados.liberado.includes("class") ? [...dados.liberado, "class"].sort() : dados.liberado;
+    const entry = { id, category: "npc", systemId: "dnd5e-2014", title: p?.nome ?? "Personagem", version: 0, visible: dados.visivel, revealed: liberado, knowledgeLevel: dados.nivel ?? undefined,
+      fields: { race: p?.raca ?? "", class: [p?.classeNaLista ?? p?.classe, p?.nivel != null ? `nível ${p.nivel}` : ""].filter(Boolean).join(" · "),
+        ...(historia?.ocupacao?.trim() ? { occupation: historia.ocupacao.trim() } : {}),
         ...(historia?.naturalidade?.trim() ? { birthplace: historia.naturalidade.trim() } : {}), ...(historia?.residencia?.trim() ? { residence: historia.residencia.trim() } : {}), ...(historia?.historia?.trim() ? { history: historia.historia.trim() } : {}) },
+      ...(estadoInicial ? { vitalStatus: estado } : {}),
       description: historia?.descricao?.trim() ? [{ type: "paragraph", content: [{ type: "text", text: historia.descricao.trim() }] }] : [], registered: true } as unknown as Conhecimento;
-    return <GerenciarConhecimento entry={entry} links={[]} origem={`ciclo:${id}`} busy={gravando} erro={erroCompleto} onCancelar={onFechar}
-      aviso={`Ao salvar, o que não estiver marcado deixa de aparecer aos jogadores: Nome (e alcunha), Raça e Função (classe e nível)${historia ? ", Naturalidade, Residência, Descrição e História" : ""}. O retrato segue como está.`}
+    return <GerenciarConhecimento entry={entry} extras={[{ id: "class", label: "Classe e nível" }]} alteradoExtra={mudouNomes || mudouEstado}
+      acima={(comNomes || estadoInicial) ? <div className="cd-form">
+        {comNomes && <><label>Nome público<input maxLength={120} value={nomeAtual} placeholder="Igual ao nome" onChange={e => setNomePublico(e.target.value)}/></label>
+          <label>Raça pública<input maxLength={120} value={racaAtual} placeholder="Igual à raça" onChange={e => setRacaPublica(e.target.value)}/>
+          <small className="muted">Como os jogadores veem nome e raça quando liberados abaixo. Vazio: o nome e a raça reais.</small></label></>}
+        {estadoInicial && <label>Estado<select value={estado} onChange={e => setEstado(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label>}
+      </div> : undefined} links={[]} origem={`ciclo:${id}`} busy={gravando} erro={erroCompleto} onCancelar={onFechar}
+      aviso={`Ao salvar, o que não estiver marcado deixa de aparecer aos jogadores: Nome (e alcunha), Raça, Classe e nível${historia ? ", Função, Naturalidade, Residência, Descrição e História" : ""}. O retrato segue como está.`}
       onSalvar={r => {
         setGravando(true); setErroCompleto("");
-        const identidade = [...(r.revealed.includes("name") ? ["name"] : []), ...(r.revealed.includes("race") ? ["race"] : []), ...(r.revealed.includes("occupation") ? ["class"] : []),
-          ...(historia ? (["birthplace", "residence", "description"] as const).filter(k => r.revealed.includes(k)) : [])];
+        const identidade = [...(r.revealed.includes("name") ? ["name"] : []), ...(r.revealed.includes("race") ? ["race"] : []), ...(r.revealed.includes("class") ? ["class"] : []),
+          ...(historia ? (["occupation", "birthplace", "residence", "description"] as const).filter(k => r.revealed.includes(k)) : [])];
         void ciclo.gravarConhecimento(id, { nivel: r.level ?? null, liberado: r.revealed, visivel: r.visible })
-          .then(async ok => { if (!ok) return "Não foi possível salvar. Tente de novo."; return ciclo.gravarIdentidade(id, identidade); })
+          .then(async ok => {
+            if (!ok) return "Não foi possível salvar. Tente de novo.";
+            if (mudouNomes && !(await ciclo.gravarNomes(id, nomeAtual, racaAtual))) return "Não foi possível salvar o nome e a raça públicos. Tente de novo.";
+            if (mudouEstado && !(await vidas.definir(id, estado))) return "Não foi possível alterar o estado. Tente de novo.";
+            return ciclo.gravarIdentidade(id, identidade);
+          })
           .then(erro => { setGravando(false); if (!erro) onFechar(); else setErroCompleto(erro); });
       }}/>;
   }

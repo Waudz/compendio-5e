@@ -1,7 +1,7 @@
 import { Pencil, X } from 'lucide-react';
 /** Janela "Gerenciar conhecimento": nível, o que fica liberado (inclusive cada vínculo) e uma prévia do que o jogador vê.
  *  Tudo é rascunho até salvar; salvar é uma única operação no servidor (no máximo um aviso) e cancelar não grava nada. */
-import { useContext, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { OrigemAbaContext } from '../abrirEmAba';
 import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
@@ -12,7 +12,7 @@ import { alternarChaves, CAMPOS_EM_TOPICOS, estaRevelada, gruposDeChaves } from 
 import { ehConhecimento, ehTextoLivre, secoesDaCriatura, TOPICOS } from './conhecimentoDaCriatura';
 import { carregarNarrativa, type Narrativa } from '../catalogue/sistemas/dnd5e-2014/narrativas';
 import { CriaturaConhecida } from './CriaturaConhecida';
-import { CAMPOS } from './campos';
+import { CAMPOS, type Campo } from './campos';
 import { avisarConhecimento, type CodexLink, type Conhecimento, type Divulgacao } from './conhecimento';
 import { useLinhasCampanha } from './consulta';
 import { secoesDaDefinicao, useDefinicao, useDefinicoes } from './definicoes';
@@ -26,9 +26,11 @@ import './conhecimento.css';
 export type Rascunho = Pick<Divulgacao, 'visible' | 'revealed' | 'level' | 'sheet'> & { links: Record<string, boolean>; /** Vinculados ainda desconhecidos que passam a ser conhecidos pelo nome. */ apresentar?: string[] };
 const rotulo = (k: string, l: string, categoria: string) => (k === 'name' ? (categoria === 'npc' ? 'Mostrar nome real' : 'Nome verdadeiro') : k === 'image' ? categoria === 'npc' || categoria === 'monster' ? 'Retrato' : 'Imagem' : l);
 
-export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
+export function GerenciarConhecimento({ extras, acima, alteradoExtra, entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
   /** Recebe a liberação da proteção: quem grava com sucesso a chama antes de fechar ou navegar. */ aoLiberar?: MutableRefObject<() => void>;
   /** Limitação do que pode ser liberado agora (banco sem a 0049). */ aviso?: string;
+  /** Campos liberáveis a mais (veja `gruposDeChaves`). */ extras?: readonly Campo[];
+  /** Controles próprios de quem hospeda a janela (ex.: nome público do personagem-NPC) e se eles têm alteração por salvar. */ acima?: ReactNode; alteradoExtra?: boolean;
   entry: Conhecimento; links: CodexLink[];
   /** Demais registros da campanha: um vínculo só aparece quando o outro lado também é conhecido. */ outros?: readonly Conhecimento[];
   busy: boolean; erro?: string;
@@ -54,11 +56,11 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
   // vínculos que chegam depois da abertura entram com o estado atual, sem apagar o que já foi marcado
   const ligado = (l: CodexLink) => vinculos[l.id] ?? !!l.revealed;
   const textoMudou = Object.entries(textos).some(([k, v]) => v !== (secoesBase.find(s => s.k === k)?.v ?? ''));
-  const alterado = textoMudou || nivel !== base.nivel || liberadas.join() !== base.revealed.join() || links.some(l => ligado(l) !== (base.links[l.id] ?? !!l.revealed)) || apresentar.length > 0;
+  const alterado = textoMudou || nivel !== base.nivel || liberadas.join() !== base.revealed.join() || links.some(l => ligado(l) !== (base.links[l.id] ?? !!l.revealed)) || apresentar.length > 0 || !!alteradoExtra;
   const liberar = useUnsavedGuard(origem, alterado);
   if (aoLiberar) aoLiberar.current = liberar;
   const escondido = nivel === 'desconhecido';
-  const grupos = gruposDeChaves(registro), chaves = grupos.flatMap(g => g.chaves);
+  const grupos = gruposDeChaves(registro, extras), chaves = grupos.flatMap(g => g.chaves);
   const total = chaves.length + links.length;
   const marcadas = escondido ? 0 : chaves.filter(c => estaRevelada(liberadas, c.k)).length + links.filter(ligado).length;
   const escolher = (n: Nivel) => {
@@ -73,7 +75,7 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
   const oculto = (l: CodexLink) => outros.some(e => e.id === l.targetId && !e.visible);
   const titulo = tituloAutorizado(entry, liberadas);
   const ve = (k: string) => estaRevelada(liberadas, k);
-  const campos = (CAMPOS[entry.category] ?? []).filter(c => !c.soMestre && ve(c.id) && entry.fields?.[c.id]?.trim() && c.id !== 'knownName' && c.id !== 'publicName' && !(c.id === 'nickname' && entry.fields.nickname!.trim() === titulo));
+  const campos = [...(CAMPOS[entry.category] ?? []), ...(extras ?? [])].filter(c => !c.soMestre && ve(c.id) && entry.fields?.[c.id]?.trim() && c.id !== 'knownName' && c.id !== 'publicName' && !(c.id === 'nickname' && entry.fields.nickname!.trim() === titulo));
   const secoes = entry.category === 'monster' ? [] : secoesBase.filter(s => ve('sheet:' + s.k));
   // um vínculo marcado cujo outro lado os jogadores não conhecem só aparece se o mestre também o apresentar
   const faltando = escondido ? [] : [...new Set(links.filter(l => ligado(l) && oculto(l)).map(l => l.targetId))];
@@ -92,6 +94,7 @@ export function GerenciarConhecimento({ entry, links, outros = [], busy, erro, a
         {!escondido && (() => { const nomes = grupos.flatMap(g => g.chaves.filter(c => ve(c.k)).map(c => rotulo(c.k, c.l, entry.category))); return nomes.length > 0 && <p className="muted conhecimento-mostra">O jogador vê: {nomes.join(', ')}.</p>; })()}
         {escondido && <p className="muted">{ehDescoberta(entry.category) ? 'Os jogadores não sabem que esta descoberta existe.' : 'Os jogadores não sabem que este registro existe.'}</p>}
         {aviso && <p className="muted" role="note">{aviso}</p>}
+        {acima}
         {vazamentos.length > 0 && <p className="conhecimento-aviso" role="note">O nome verdadeiro está oculto, mas aparece no texto liberado em: {vazamentos.join(', ')}. O texto não será alterado.</p>}
         <details className="conhecimento-avancado"><summary>Avançado: ajustar por campo</summary>
         <div className="conhecimento-resumo"><span role="status">{marcadas} de {total} informações liberadas</span>
