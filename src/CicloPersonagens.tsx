@@ -16,6 +16,7 @@ import { CONFIRMACAO_DE_EXCLUSAO, type ConhecimentoDoCiclo, type AcaoCiclo, type
 import type { Member } from "./campaigns";
 import type { Kind } from "./workspace";
 import { Modal } from "./ui/Modal";
+import type { Historia } from "./ficha/lugares";
 
 /** Pede ao workspace (computador e celular) que feche as páginas que o usuário não pode mais acessar. */
 export const CICLO_ACESSO = "compendio:ciclo-acesso";
@@ -48,10 +49,12 @@ type Ciclo = {
   gravarConhecimento: (id: string, d: ConhecimentoDoCiclo) => Promise<boolean>;
   /** 0086: aplica à identidade pública o que o mestre liberou; devolve o erro, ou vazio se deu certo. */
   gravarIdentidade: (id: string, liberado: string[]) => Promise<string>;
+  /** 0095: a História liberada do personagem que virou NPC; `disponivel` falso = banco sem a 0095. */
+  lerHistoria: (id: string) => Promise<{ disponivel: boolean; texto: string | null }>;
   excluirVarios: (ids: string[]) => void;
   abrirOferta: (o: OfertaPersonagem) => void;
 };
-const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, conhecimento() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, lerConhecimento: async () => null, gravarConhecimento: async () => false, gravarIdentidade: async () => "indisponível", excluirVarios() {}, abrirOferta() {} });
+const Ctx = createContext<Ciclo>({ disponivel: false, ofertas: [], avisos: [], situacaoDe: () => undefined, lerAvisos: async () => true, pedirRenuncia() {}, gerenciar() {}, conhecimento() {}, companheiroDe: () => false, marcarCompanheiro: async () => false, visivelDe: () => false, marcarVisivel: async () => false, lerConhecimento: async () => null, gravarConhecimento: async () => false, gravarIdentidade: async () => "indisponível", lerHistoria: async () => ({ disponivel: false, texto: null }), excluirVarios() {}, abrirOferta() {} });
 export const useCiclo = () => useContext(Ctx);
 
 export function CicloProvider({ children }: { children: ReactNode }) {
@@ -135,6 +138,11 @@ export function CicloProvider({ children }: { children: ReactNode }) {
       const r = await api.gravarConhecimento(cid, id, d);
       if (r.ok) { setVolta(x => x + 1); avisarRegistros(); avisarConhecimento(); }
       return r.ok;
+    },
+    lerHistoria: async id => {
+      if (!api?.lerHistoria || !cid) return { disponivel: false, texto: null };
+      const r = await api.lerHistoria(cid, id);
+      return r.ok ? { disponivel: true, texto: r.data } : { disponivel: false, texto: null };
     },
     gravarIdentidade: async (id, liberado) => {
       if (!api?.gravarIdentidade || !cid) return "O banco ainda não foi atualizado para esta ação.";
@@ -322,16 +330,30 @@ function ConhecimentoDoCiclo({ id, onFechar }: { id: string; onFechar: () => voi
   const ciclo = useCiclo(), { lista } = usePersonagensAtuais(), p = lista?.find(x => x.id === id);
   // 0085: a janela completa dos NPCs (níveis, "O jogador vê", Avançado). Sem a 0085 no banco, cai na janela simples de antes.
   const [dados, setDados] = useState<ConhecimentoDoCiclo | null | undefined>(undefined), [gravando, setGravando] = useState(false), [erroCompleto, setErroCompleto] = useState("");
+  // 0095: o texto da ficha (naturalidade, residência, descrição, história) que o mestre pode liberar; sem a 0095 a janela fica como era
+  const fichas = useFichas(), [historia, setHistoria] = useState<Historia | null | undefined>(undefined);
   useEffect(() => { let vivo = true; void ciclo.lerConhecimento(id).then(d => { if (vivo) setDados(d); }); return () => { vivo = false; }; }, [id]);
-  if (dados === undefined) return null;
+  useEffect(() => {
+    let vivo = true;
+    void ciclo.lerHistoria(id).then(async h => {
+      if (!h.disponivel || !fichas) { if (vivo) setHistoria(null); return; }
+      const r = await fichas.carregar(id);
+      if (vivo) setHistoria(r.ok && r.data ? (r.data.ficha.draft.story ?? {}) : null);
+    }, () => { if (vivo) setHistoria(null); });
+    return () => { vivo = false; };
+  }, [id, fichas]);
+  if (dados === undefined || historia === undefined) return null;
   if (dados) {
     const entry = { id, category: "npc", systemId: "dnd5e-2014", title: p?.nome ?? "Personagem", version: 0, visible: dados.visivel, revealed: dados.liberado, knowledgeLevel: dados.nivel ?? undefined,
-      fields: { race: p?.raca ?? "", occupation: [p?.classeNaLista ?? p?.classe, p?.nivel != null ? `nível ${p.nivel}` : ""].filter(Boolean).join(" · ") }, registered: true } as unknown as Conhecimento;
+      fields: { race: p?.raca ?? "", occupation: [p?.classeNaLista ?? p?.classe, p?.nivel != null ? `nível ${p.nivel}` : ""].filter(Boolean).join(" · "),
+        ...(historia?.naturalidade?.trim() ? { birthplace: historia.naturalidade.trim() } : {}), ...(historia?.residencia?.trim() ? { residence: historia.residencia.trim() } : {}), ...(historia?.historia?.trim() ? { history: historia.historia.trim() } : {}) },
+      description: historia?.descricao?.trim() ? [{ type: "paragraph", content: [{ type: "text", text: historia.descricao.trim() }] }] : [], registered: true } as unknown as Conhecimento;
     return <GerenciarConhecimento entry={entry} links={[]} origem={`ciclo:${id}`} busy={gravando} erro={erroCompleto} onCancelar={onFechar}
-      aviso="Ao salvar, o que não estiver marcado deixa de aparecer aos jogadores: Nome (e alcunha), Raça e Função (classe e nível). O retrato segue como está."
+      aviso={`Ao salvar, o que não estiver marcado deixa de aparecer aos jogadores: Nome (e alcunha), Raça e Função (classe e nível)${historia ? ", Naturalidade, Residência, Descrição e História" : ""}. O retrato segue como está.`}
       onSalvar={r => {
         setGravando(true); setErroCompleto("");
-        const identidade = [...(r.revealed.includes("name") ? ["name"] : []), ...(r.revealed.includes("race") ? ["race"] : []), ...(r.revealed.includes("occupation") ? ["class"] : [])];
+        const identidade = [...(r.revealed.includes("name") ? ["name"] : []), ...(r.revealed.includes("race") ? ["race"] : []), ...(r.revealed.includes("occupation") ? ["class"] : []),
+          ...(historia ? (["birthplace", "residence", "description"] as const).filter(k => r.revealed.includes(k)) : [])];
         void ciclo.gravarConhecimento(id, { nivel: r.level ?? null, liberado: r.revealed, visivel: r.visible })
           .then(async ok => { if (!ok) return "Não foi possível salvar. Tente de novo."; return ciclo.gravarIdentidade(id, identidade); })
           .then(erro => { setGravando(false); if (!erro) onFechar(); else setErroCompleto(erro); });
