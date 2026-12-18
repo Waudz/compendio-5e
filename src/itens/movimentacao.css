@@ -157,3 +157,4 @@
 .modal-corpo .dist-escolha-moedas label.dist-moeda-campo { flex-direction: row; align-items: center; gap: 6px; }
 .dividir-partes { min-height: 44px; }
 .dividir-aviso { min-height: 2.8em; margin: 0; }
+.dividir-opcao.desativada { opacity: .5; cursor: not-allowed; }

@@ -14,6 +14,11 @@ describe("DividirQuantidade", () => {
     fireEvent.click(screen.getByRole("button", { name: "Dividir" }));
     expect(ok).toHaveBeenCalledWith(["ana", "beto", "caio"]);
   });
+  it("limita os marcados à quantidade", () => {
+    render(<DividirQuantidade nome="Tocha" quantidade={2} alvos={alvos} onConfirmar={() => {}} onFechar={() => {}}/>);
+    fireEvent.click(screen.getByLabelText("Ana")); fireEvent.click(screen.getByLabelText("Beto"));
+    expect((screen.getByLabelText("Caio") as HTMLInputElement).disabled).toBe(true);
+  });
   it("sem marcar ninguém, divide só em partes", () => {
     const ok = vi.fn();
     render(<DividirQuantidade nome="Tocha" quantidade={4} alvos={alvos} onConfirmar={ok} onFechar={() => {}}/>);
