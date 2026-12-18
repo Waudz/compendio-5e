@@ -211,3 +211,7 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 .seletor-lista-opcoes button:hover:not(:disabled), .seletor-lista-opcoes button:focus-visible { background: var(--hover); }
 .seletor-lista-opcoes button[aria-selected="true"] { font-weight: 700; }
 .seletor-lista-opcoes button:disabled { opacity: .45; }
+
+/* Campo: rótulo + controle + erro (componente Campo) */
+.campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.campo-erro { color: var(--danger); font-size: 12px; }
