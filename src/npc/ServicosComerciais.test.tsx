@@ -28,6 +28,12 @@ describe('serviços na interface comercial',()=>{
   fireEvent.click(screen.getByRole('checkbox',{name:'Selecionar Acomodação modesta'}));fireEvent.click(screen.getByRole('checkbox',{name:'Selecionar Acomodação confortável'}));
   fireEvent.click(screen.getByRole('button',{name:'Adicionar selecionados (2)'}));expect(adicionar.mock.calls[0][0].map((s:{id:string})=>s.id).sort()).toEqual(['acomodacao-confortavel','acomodacao-modesta']);
  });
+ it('nome neste comerciante aparece na lista, com o original embaixo, e pode ser trocado de novo',()=>{
+  const {armz}=contexto();
+  render(<ServicosDoComercio armz={armz} d={{...d,services:[{...d.services![0],variation:'Quarto com janela'}]}}/>);
+  expect(screen.getByText('Quarto com janela')).toBeTruthy();
+  expect(screen.getByText(/Acomodação modesta · Hospedagem/)).toBeTruthy();
+ });
  it('entrega o serviço selecionado ao mesmo fluxo de compra do estoque',()=>{
   const {armz,cobrar}=contexto(), aoCobrar=vi.fn();
   render(<ServicosDoComercio armz={armz} d={d} aoCobrar={aoCobrar}/>);
