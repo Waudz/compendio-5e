@@ -164,26 +164,24 @@ export function Mobile(_props: Props) {
       const state=event.state as {compendioMobileEntry?:string;compendioMobileScope?:string;compendioMobileBase?:boolean}|null;
       // Entrada de histórico que este app não reconhece (ou cujo retrato se perdeu): com telas anteriores, o gesto volta uma tela
       // e refaz a marca; sem isto o gesto ficava sem efeito e o seguinte fechava o aplicativo.
+      const marca=(id:string)=>({compendioMobile:true,compendioMobileEntry:id,compendioMobileScope:scope});
+      // sem tela anterior para onde voltar: fora do Início vai ao Início; no Início o primeiro gesto só avisa e o segundo sai do app
+      const semPassos=()=>{
+        if(currentRef.current!==tabId(home)){const id=crypto.randomUUID();entry.current=id;snapshots.current.set(id,{screen:home,history:[]});window.history.pushState(marca(id),"",window.location.href);setScreen(home);setHistory([]);return;}
+        if(saidaArmada.current){window.clearTimeout(saidaArmada.current);saidaArmada.current=0;setAvisoSair(false);window.history.back();return;}
+        window.history.pushState(marca(entry.current),"",window.location.href);setAvisoSair(true);
+        saidaArmada.current=window.setTimeout(()=>{saidaArmada.current=0;setAvisoSair(false);},2500);
+      };
       const semAlvo=()=>{
-        const anteriores=historyRef.current;if(!anteriores.length||menuRef.current)return;
+        if(menuRef.current){setMenuOpen(false);window.history.pushState(marca(entry.current),"",window.location.href);return;}
+        const anteriores=historyRef.current;if(!anteriores.length){semPassos();return;}
         const id=crypto.randomUUID();entry.current=id;
         const previa=anteriores.slice(0,-1);snapshots.current.set(id,{screen:anteriores[anteriores.length-1],history:previa});
-        window.history.pushState({compendioMobile:true,compendioMobileEntry:id,compendioMobileScope:scope},"",window.location.href);
+        window.history.pushState(marca(id),"",window.location.href);
         setScreen(anteriores[anteriores.length-1]);setHistory(previa);
       };
-      if(state?.compendioMobileBase){
-        // chegou à base: com telas anteriores volta uma; senão, fora do Início vai ao Início; no Início, sai do app
-        const baseState={compendioMobile:true,compendioMobileEntry:entry.current,compendioMobileScope:scope};
-        const anteriores=historyRef.current;
-        if(menuRef.current){setMenuOpen(false);window.history.pushState(baseState,"",window.location.href);return;}
-        if(anteriores.length){semAlvo();return;}
-        if(currentRef.current!==tabId(home)){const id=crypto.randomUUID();entry.current=id;snapshots.current.set(id,{screen:home,history:[]});window.history.pushState({...baseState,compendioMobileEntry:id},"",window.location.href);setScreen(home);setHistory([]);return;}
-        // no Início: o primeiro gesto só avisa; um segundo, em poucos segundos, sai do app
-        if(saidaArmada.current){window.clearTimeout(saidaArmada.current);saidaArmada.current=0;setAvisoSair(false);window.history.back();return;}
-        window.history.pushState(baseState,"",window.location.href);setAvisoSair(true);
-        saidaArmada.current=window.setTimeout(()=>{saidaArmada.current=0;setAvisoSair(false);},2500);
-        return;
-      }
+      // chegou à entrada-base: o mesmo caminho de "sem entrada conhecida"
+      if(state?.compendioMobileBase){semAlvo();return;}
       if(state?.compendioMobileScope!==scope||!state.compendioMobileEntry){semAlvo();return;}
       const target=snapshots.current.get(state.compendioMobileEntry);if(!target){semAlvo();return;}
       if(menuRef.current){setMenuOpen(false);window.history.pushState({compendioMobile:true,compendioMobileEntry:entry.current,compendioMobileScope:scope},"",window.location.href);return;}
