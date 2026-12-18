@@ -23,7 +23,6 @@ import {useBancoDeNpcs} from '../npc/estado';
 import {useAbrirEmAba} from '../abrirEmAba';
 import {useAcoesDoRegistro} from './acoesDoRegistro';
 import {BotaoDeVisibilidade} from './BotaoDeVisibilidade';
-import {SeloDoRetrato} from './SeloDoRetrato';
 import {useCiclo} from '../CicloPersonagens';
 import {useJogadoresCampanha} from "../jogadoresCampanha";
 import {useContext,useEffect,useMemo,useRef,useState,lazy,Suspense} from 'react';
@@ -165,9 +164,9 @@ export function RegistroCompendioPagina({id,onOpenContent,semFicha=false,complem
    identidade={temTexto?<div className="ficha-embutida">{conteudo}</div>:undefined}/></div>);
  }
  const visto=apresentarNome(entry.title,alcunhaDoNpc(entry.fields),exibicaoDoNpc(entry.fields));
- const cabecalhoNpc=<CabecalhoFicha nome={visto.nome} onEditarRetrato={master?()=>setEdit(true):undefined} retrato={<span className="ficha-retrato"><ImagemRegistro entry={entry} tamanho={144} ampliar/><SeloDoRetrato entry={entry}/></span>} linhas={<>{visto.alcunha&&<p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}{entry.fields?.occupation&&<p className="ficha-linha-origem">{entry.fields.occupation}</p>}</>} acoes={master?<><BotaoDeVisibilidade entry={entry} aoAbrir={()=>setGerenciando(true)}/><button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> Editar</button><MenuDeAcoes rotulo="Mais ações do NPC" acoes={menu}/></>:menu.length?<MenuDeAcoes rotulo="Mais ações do NPC" acoes={menu}/>:undefined}/>;
+ const cabecalhoNpc=<CabecalhoFicha nome={visto.nome} onEditarRetrato={master?()=>setEdit(true):undefined} retrato={<span className="ficha-retrato"><ImagemRegistro entry={entry} tamanho={144} ampliar/></span>} linhas={<>{visto.alcunha&&<p className="identidade-alcunha"><em>{visto.alcunha}</em></p>}{entry.fields?.occupation&&<p className="ficha-linha-origem">{entry.fields.occupation}</p>}</>} acoes={master?<><BotaoDeVisibilidade entry={entry} aoAbrir={()=>setGerenciando(true)}/><button type="button" className="ficha-botao" aria-label="Editar identidade" onClick={()=>setEdit(true)}><Pencil size={13} aria-hidden="true"/> Editar</button><MenuDeAcoes rotulo="Mais ações do NPC" acoes={menu}/></>:menu.length?<MenuDeAcoes rotulo="Mais ações do NPC" acoes={menu}/>:undefined}/>;
  if(npcDireto&&master&&!previa){const temFichaNpc=!!(entry.characterSheet||entry.combatDefinitionId),Ficha=entry.characterSheet?FichaDePersonagem:FichaDeCriaturaDoNpc;
-  return naJanela(<><PaginaNpc entry={entry} identidade={<CartaEmbutidaContext.Provider value={null}>{conteudo}</CartaEmbutidaContext.Provider>} cabecalho={cabecalhoNpc} onOpenContent={onOpenContent} acoesRegistro={{olho:<BotaoDeVisibilidade entry={entry}/>,marcaDoRetrato:<SeloDoRetrato entry={entry}/>,editar:()=>setEdit(true),menu:[...(doc?[]:[{rotulo:'Editar identidade',icone:Pencil,acao:()=>setEdit(true)}]),...menu]}} dialogos={dialogos}
+  return naJanela(<><PaginaNpc entry={entry} identidade={<CartaEmbutidaContext.Provider value={null}>{conteudo}</CartaEmbutidaContext.Provider>} cabecalho={cabecalhoNpc} onOpenContent={onOpenContent} acoesRegistro={{olho:<BotaoDeVisibilidade entry={entry}/>,editar:()=>setEdit(true),menu:[...(doc?[]:[{rotulo:'Editar identidade',icone:Pencil,acao:()=>setEdit(true)}]),...menu]}} dialogos={dialogos}
    ficha={temFichaNpc?<Suspense fallback={<Carregando texto="Carregando ficha…" forma="ficha"/>}><Ficha id={entry.id} onOpenContent={onOpenContent}/></Suspense>:null}/>{janelaFicha}</>);}
  return <>{paginaIdentidade}{janelaFicha}</>;
 }
