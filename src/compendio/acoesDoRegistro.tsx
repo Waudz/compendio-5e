@@ -12,7 +12,7 @@ import { acaoDeLiberacao } from '../documentos/Liberacao';
 import { ehRegistroDeDocumento } from './tiposDescoberta';
 import type { TabSpec } from '../workspace';
 import { avisarConhecimento, useConhecimento, type Conhecimento } from './conhecimento';
-import { definirAparece } from './apareceParaJogadores';
+import { definirAparece, definirApareceCriatura } from './apareceParaJogadores';
 import { JanelaDeConhecimento } from './GerenciarConhecimento';
 import { JanelaDePosse, temPosse } from './PosseDaDescoberta';
 import { JanelaDeImagensPadrao } from './imagensDaCampanha';
@@ -58,6 +58,15 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
     setFalha('');
     void api.save(active!.campaign.id, e.id, e.version, { ...edicaoDe(e), fields: { ...e.fields, companion: atual ? '' : 'sim' } }).then(avisarConhecimento, erro => setFalha(erro instanceof Error ? erro.message : 'Não foi possível salvar. Recarregue a versão atual.'));
   };
+  /** Criatura: mostrar ou ocultar dos jogadores num gesto (cria o registro secreto antes, se ainda não houver). */
+  const alternarCriatura = async (alvo: AlvoDeAcoes) => {
+    setFalha('');
+    try {
+      let atual = alvo.entry && alvo.entry.registered !== false ? alvo.entry : undefined;
+      if (!atual) { const id = await garantirRegistro(api!, active!.campaign.id, items, 'monster', alvo.criatura ?? alvo.entry!.definitionId!); atual = (await api!.list(active!.campaign.id)).find(x => x.id === id); }
+      if (atual) await definirApareceCriatura(api!, active!.campaign.id, atual, !atual.visible);
+    } catch (e) { setFalha(e instanceof Error ? e.message : 'Não foi possível alterar.'); }
+  };
   const acoesDe = (alvo: AlvoDeAcoes): AcaoDeMenu[] => {
     const e = alvo.entry, fixar = acoesDeFixar(e);
     if (!mestre || !api || (!e && !alvo.criatura)) return fixar;
@@ -68,6 +77,7 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
       { rotulo: 'Editar', icone: Pencil, acao: () => abrirDireto(alvo, 'editar') },
       // documento só tem Liberado / Não liberado; os demais registros mantêm o conhecimento
       ...(e && ehRegistroDeDocumento(e) ? acaoDeLiberacao(api, active!.campaign.id, e, setFalha) : [e?.category === 'npc' ? { rotulo: e.visible ? 'Ocultar dos jogadores' : 'Mostrar aos jogadores', icone: e.visible ? EyeOff : Eye, acao: () => { setFalha(''); definirAparece(api!, active!.campaign.id, e, !e.visible).catch(erro => setFalha(erro instanceof Error ? erro.message : 'Não foi possível alterar.')); } }
+        : (e?.category === 'monster' || (!e && alvo.criatura)) ? { rotulo: e?.visible ? 'Ocultar dos jogadores' : 'Mostrar aos jogadores', icone: e?.visible ? EyeOff : Eye, acao: () => { void alternarCriatura(alvo); } }
         : { rotulo: 'Gerenciar conhecimento', icone: Eye, acao: () => abrirDireto(alvo, 'conhecimento') }]),
       ...(e?.category === 'npc' && bancoDeNpcs ? [{ rotulo: temFicha(e) ? 'Gerenciar ficha' : 'Adicionar ficha', icone: FilePlus2, acao: () => setAberta({ tipo: 'ficha' as const, id: e.id }) }] : []),
       // companheiro do grupo: só NPC com ficha (de personagem, de criatura ou própria); sem ficha, o app pede para criá-la antes
