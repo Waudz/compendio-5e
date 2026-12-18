@@ -187,8 +187,8 @@ function Cartao({ enc, p: pBruto, marcada, selecionando, onMarcar, salvar, abrir
     ...(ficha && p.ref?.tipo === "monstro" && nav.disponivel ? [{ rotulo: "Criatura-base no Bestiário", icone: FileText, acao: () => nav.abrir({ ...ficha, title: undefined }) }] : []),
     ...(abaDaCriatura && nav.disponivel ? [{ rotulo: "Abrir em aba própria", icone: ExternalLink, acao: () => nav.abrir(abaDaCriatura) }] : []),
     ...(instancias.length === 1 && (enc.atual?.loot ?? []).some(l => l.origem.tipo === "criatura" && l.origem.criaturaId === instancias[0].id) ? [
-      { rotulo: "Colher materiais", icone: Coins, acao: () => (consultavel ? setConsulta("tesouro") : abrirTesouro(instancias[0].id)) },
-      { rotulo: "Distribuir tesouro", icone: Coins, acao: () => (consultavel ? setConsulta("tesouro") : abrirTesouro(instancias[0].id)) }] : []),
+      { rotulo: "Colher materiais", icone: Coins, acao: () => abrirTesouro(instancias[0].id) },
+      { rotulo: "Distribuir tesouro", icone: Coins, acao: () => abrirTesouro(instancias[0].id) }] : []),
     { rotulo: "Editar criatura", icone: Pencil, acao: editar },
     ...(!unico && p.quantidade === 1 ? [{ rotulo: "Duplicar criatura", icone: Copy, acao: () => salvar(duplicarParticipante(enc, p.id)) }] : []),
     { rotulo: "Remover criatura", icone: Trash2, perigo: true, separa: true, acao: () => pedirRemocao({ titulo: "Remover criatura", texto: `Remover ${p.nome} de ${enc.nome}?`, acao: "Remover", perigo: true, fazer: () => salvar(removerParticipante(enc, p.id)) }) },
@@ -226,7 +226,7 @@ function Cartao({ enc, p: pBruto, marcada, selecionando, onMarcar, salvar, abrir
           {itens.some(i => i.cd !== undefined) && c.situacao === "derrotada" && <small>
             {resultados.length ? `Obtenção: ${Math.max(...resultados)}` : "Obtenção: aguardando teste"}
           </small>}
-          {!!itens.length && <button type="button" className="btn-link enc-tesouro-chip" aria-label={`Tesouro de ${c.nome}`} onClick={() => (consultavel ? setConsulta("tesouro") : abrirTesouro(c.id))}><Coins size={13} aria-hidden="true"/> {resumoCompacto(itens)}</button>}
+          {!!itens.length && <button type="button" className="btn-link enc-tesouro-chip" aria-label={`Tesouro de ${c.nome}`} onClick={() => abrirTesouro(c.id)}><Coins size={13} aria-hidden="true"/> {resumoCompacto(itens)}</button>}
         </div>;
       })}
       {!instancias.length && !!p.loot?.length && resumo(p.loot)}
