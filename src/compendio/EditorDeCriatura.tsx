@@ -19,14 +19,15 @@ export function EditorDeCriatura({ definicao, registro, inicial, onFechar, onFic
   const api = useCodexApi(), { active } = useCampaigns(), { items } = useConhecimento();
   const [secao, setSecao] = useState<SecaoDaCriatura>(inicial);
   const [mudadas, setMudadas] = useState<Camada[]>([]), [salvas, setSalvas] = useState<Camada[]>([]);
-  const [criando, setCriando] = useState(false), [erro, setErro] = useState('');
+  const [visAlterada, setVisAlterada] = useState(false), [criando, setCriando] = useState(false), [erro, setErro] = useState('');
   // na fase de subida: na captura, a marcação re-renderizava antes do campo ler o valor e desfazia a primeira alteração
   const marcar = (camada: Camada) => () => setMudadas(x => (x.includes(camada) ? x : [...x, camada]));
   // salvar uma camada não pode descartar o rascunho da outra: a janela só fecha quando não há mais nada pendente
   const salvou = (camada: Camada) => {
     avisarConhecimento();
     const outra: Camada = camada === 'ficha' ? 'identidade' : 'ficha';
-    if (!mudadas.includes(outra) || salvas.includes(outra)) return onFechar();
+    if ((!mudadas.includes(outra) || salvas.includes(outra)) && !visAlterada) return onFechar();
+    if (!mudadas.includes(outra) || salvas.includes(outra)) return setSalvas(x => [...x, camada]);   // falta só salvar a visibilidade, logo abaixo
     setSalvas(x => [...x, camada]); setSecao(outra === 'ficha' ? 'estatisticas' : 'identidade');
   };
   const criar = async () => {
@@ -52,6 +53,6 @@ export function EditorDeCriatura({ definicao, registro, inicial, onFechar, onFic
         : api?.saveDefinition ? <EditorDefinicao embutido={secao === 'identidade' ? 'oculto' : secao} inicial={definicao} titulo={titulo} onFechar={onFechar} onSalvo={() => { onFichaSalva?.(); salvou('ficha'); }}/>
         : <p className="muted">A ficha só pode ser personalizada em uma campanha com o catálogo disponível.</p>}
     </div>
-    {naFicha && categoria === 'monster' && registro && <JanelaDeConhecimento id={registro.id} embutido onFechar={onFechar}/>}
+    {categoria === 'monster' && registro && <div><JanelaDeConhecimento id={registro.id} embutido aba={secao === 'identidade' ? 'sobre' : secao === 'estatisticas' ? 'estatisticas' : 'habilidades'} onAlterado={setVisAlterada} onFechar={onFechar}/></div>}
   </Modal>;
 }
