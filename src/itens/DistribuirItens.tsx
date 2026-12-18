@@ -3,7 +3,7 @@
  *  confirma uma vez. Os exemplares nascem nos inventários numa só transação (0071), com as regras de identificação de sempre; nada sai de
  *  comércio nem de outro inventário. A entrega individual pelo menu do item continua igual. */
 import { ArrowLeft, Eye, Gift, Palette, ScanEye, Split, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useCampaigns } from "../CampaignsContext";
 import { Aviso } from "../Diario";
 import { useDenominacoesDaCampanha } from "../RegistrosContext";
@@ -47,10 +47,12 @@ export function DistribuirItens({ onFechar, itensIniciais }: { onFechar: () => v
   const { lista } = useDenominacoesDaCampanha();
   const [itens, setItens] = useState<Escolhido[]>(() => (itensIniciais ?? []).map(i => ({ ...i, chave: novoId() }))), [moedas, setMoedas] = useState<Moedas>({}), [etapa, setEtapa] = useState<"escolher" | "destinos">("escolher");
   const seguindo = useRef(false);
+  // o que já foi distribuído (destino, quantidade, divisões) sobrevive a "Voltar à seleção"
+  const [partes, setPartes] = useState<Parte[]>([]), [manuais, setManuais] = useState<Record<string, Record<string, number>>>({});
   // no celular as moedas começam recolhidas, para a lista de itens aparecer
   const [estreita] = useState(() => !!window.matchMedia?.("(max-width:700px)").matches);
   const comMoedas = Object.values(moedas).filter(v => (v ?? 0) > 0).length;
-  if (etapa === "destinos") return <JanelaDestinos itens={itens} moedas={moedas} onVoltar={() => setEtapa("escolher")} onFechar={onFechar}/>;
+  if (etapa === "destinos") return <JanelaDestinos itens={itens} moedas={moedas} partes={partes} setPartes={setPartes} manuais={manuais} setManuais={setManuais} onVoltar={() => setEtapa("escolher")} onFechar={onFechar}/>;
   return <JanelaAdicionarItem titulo="Distribuir itens" nomeDoCampo="Pesquisar itens para distribuir" inicial={itens} outrosSelecionados={comMoedas}
     rotuloConfirmar={n => `Escolher destinatários (${n})`}
     topo={lista.length > 0 && (estreita
@@ -61,15 +63,20 @@ export function DistribuirItens({ onFechar, itensIniciais }: { onFechar: () => v
       </details>
       : <div className="dist-escolha-moedas em-linha" role="group" aria-label="Moedas a distribuir"><strong>Moedas</strong>{lista.filter(m => ORDEM.includes(m.chave)).sort((a, b) => ORDEM.indexOf(a.chave) - ORDEM.indexOf(b.chave)).map(m =>
         <label key={m.chave} className="dist-moeda-campo">{SIGLA[m.chave]}<Passo valor={moedas[m.chave] ?? 0} min={0} max={999999} rotulo={`Moedas a distribuir em ${SIGLA[m.chave]}`} onChange={n => setMoedas(a => ({ ...a, [m.chave]: n }))}/></label>)}</div>)}
-    onAdicionar={selecionados => { seguindo.current = true; setItens(selecionados.map(i => ({ ...i, chave: novoId() }))); setEtapa("destinos"); return true; }}
+    onAdicionar={selecionados => {
+      seguindo.current = true;
+      // o item que já estava na lista mantém a chave (e as linhas de destino); só o item novo entra vazio
+      const usadas = new Set<string>(), mesmo = (a: ItemParaAdicionar, b: ItemParaAdicionar) => a.itemId === b.itemId && a.baseItemId === b.baseItemId && a.imageId === b.imageId && a.customName === b.customName && a.description === b.description;
+      const novos = selecionados.map(i => { const antigo = itens.find(o => !usadas.has(o.chave) && mesmo(o, i)); if (antigo) usadas.add(antigo.chave); return { ...i, chave: antigo?.chave ?? novoId() }; });
+      setPartes(ps => novos.flatMap(i => { const dele = ps.filter(p => p.chave === i.chave); return dele.length && dele.reduce((n, p) => n + p.quantidade, 0) === i.quantity ? dele : [{ id: novoId(), chave: i.chave, quantidade: i.quantity, destino: "" }]; }));
+      setItens(novos); setEtapa("destinos"); return true;
+    }}
     onFechar={() => { if (seguindo.current) { seguindo.current = false; return; } onFechar(); }}/>;
 }
 
-function JanelaDestinos({ itens, moedas, onVoltar, onFechar }: { itens: Escolhido[]; moedas: Moedas; onVoltar: () => void; onFechar: () => void }) {
+function JanelaDestinos({ itens, moedas, partes, setPartes, manuais, setManuais, onVoltar, onFechar }: { itens: Escolhido[]; moedas: Moedas; partes: Parte[]; setPartes: Dispatch<SetStateAction<Parte[]>>; manuais: Record<string, Record<string, number>>; setManuais: Dispatch<SetStateAction<Record<string, Record<string, number>>>>; onVoltar: () => void; onFechar: () => void }) {
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, { comNpcs: personagens, carregando } = useAlvosDeLoot();
-  const [partes, setPartes] = useState<Parte[]>(() => itens.map(i => ({ id: novoId(), chave: i.chave, quantidade: i.quantity, destino: "" })));
   const [opcoes, setOpcoes] = useState<Record<string, Opcoes>>({}), [abertas, setAbertas] = useState<Record<string, boolean>>({}), [vendo, setVendo] = useState<string>();
-  const [manuais, setManuais] = useState<Record<string, Record<string, number>>>({});
   const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState("");
   const [operacao, setOperacao] = useState(novoId);
   const quemRecebe = useQuemRecebeMoedas(personagens), alvosDeMoeda = quemRecebe.alvos, { dividirAutomaticamente } = quemRecebe;
