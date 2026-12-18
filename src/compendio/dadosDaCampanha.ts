@@ -1,5 +1,6 @@
 /** Leituras da 0027 compartilhadas pelas telas: objetos das Descobertas, imagens padrão da campanha e itens conhecidos.
  *  Tudo vem do servidor já filtrado para quem pergunta; sem a 0027 nada é consultado e a tela se comporta como antes. */
+import { aoVoltarParaAJanela } from "../ui/aoVoltarParaAJanela";
 import { useEffect, useState } from 'react';
 import { useCampaigns } from '../CampaignsContext';
 import { useModoJogador } from '../modoJogador';
@@ -55,8 +56,8 @@ function useDoBanco<T>(nome: string, carregar: ((cid: string) => Promise<T>) | u
   const [versao, setVersao] = useState(0), [estado, setEstado] = useState<{ escopo: string; dados: T | undefined }>();
   useEffect(() => {
     const f = () => setVersao(v => v + 1);
-    window.addEventListener(EVENTO_CODEX, f); window.addEventListener('focus', f);
-    return () => { window.removeEventListener(EVENTO_CODEX, f); window.removeEventListener('focus', f); };
+    window.addEventListener(EVENTO_CODEX, f); const semFoco = aoVoltarParaAJanela(f);
+    return () => { window.removeEventListener(EVENTO_CODEX, f); semFoco(); };
   }, []);
   useEffect(() => {
     let vivo = true;

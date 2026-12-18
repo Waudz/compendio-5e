@@ -1,3 +1,4 @@
+import { aoVoltarParaAJanela } from "../ui/aoVoltarParaAJanela";
 import { focoAutomatico } from "../ui/focoAutomatico";
 import {useAbrirEmAba} from '../abrirEmAba';
 import { MODELOS_COMERCIAIS, prepararModelo, type Servico } from './modelosComerciais';
@@ -98,7 +99,7 @@ export function useArmazenamentos({ noteId, locationId }: { noteId?: string; loc
       setRev(r => r + 1);
     }, e => { if (pedido === leitura.current) setErro(mensagem(e)); });
   }, [api, cid, noteId, locationId, suportado]);
-  useEffect(() => { setLista([]); ler(); window.addEventListener("focus", ler); window.addEventListener(EVENTO_CODEX, ler); return () => { leitura.current++; window.removeEventListener("focus", ler); window.removeEventListener(EVENTO_CODEX, ler); }; }, [ler]);
+  useEffect(() => { setLista([]); ler(); const semFoco = aoVoltarParaAJanela(ler); window.addEventListener(EVENTO_CODEX, ler); return () => { leitura.current++; semFoco(); window.removeEventListener(EVENTO_CODEX, ler); }; }, [ler]);
   /** Grava e avisa as outras telas (NPC e local): elas leem as mesmas linhas e se atualizam na hora. */
   const executar = async (f: () => Promise<unknown>) => {
     setErro("");

@@ -20,6 +20,10 @@ const inteiro = (v: string) => (/^-?\d{1,3}$/.test(v.trim()) ? Number(v) : undef
 const sinal = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
 
 /** Modificador de iniciativa de cada referência: Destreza da criatura ou o total calculado na ficha. */
+/** Modificadores já lidos (2 min): reabrir a preparação não relê a ficha inteira de cada aventureiro. */
+const modificadoresLidos = new Map<string, { valor: number; em: number }>();
+const VALIDADE_DO_MODIFICADOR = 2 * 60_000;
+
 function useModificadores(refs: { tipo: "monstro" | "personagem" | "npc"; id: string }[]) {
   const fichas = useFichas(), npcs = useCriaturasDeNpc(refs.some(r => r.tipo === "npc"));
   const [lidos, setLidos] = useState<Record<string, number>>({});
@@ -28,10 +32,12 @@ function useModificadores(refs: { tipo: "monstro" | "personagem" | "npc"; id: st
     let vivo = true;
     void Promise.all(pendentes.split("|").filter(Boolean).map(async chave => {
       const [tipo, ...resto] = chave.split(":"), id = resto.join(":");
+      const guardado = modificadoresLidos.get(chave);
+      if (guardado && Date.now() - guardado.em < VALIDADE_DO_MODIFICADOR) return [chave, guardado.valor] as const;
       try {
         if (tipo === "monstro") { const m = await monstroPorId(id); return m ? [chave, modAtributo(m.atributos.dex)] as const : null; }
         const r = await fichas?.carregar(id);
-        if (r?.ok && r.data) { const { statistics2014 } = await import("./criador/regras-2014"); return [chave, statistics2014(r.data.ficha.draft).initiative] as const; }
+        if (r?.ok && r.data) { const { statistics2014 } = await import("./criador/regras-2014"); const valor = statistics2014(r.data.ficha.draft).initiative; modificadoresLidos.set(chave, { valor, em: Date.now() }); return [chave, valor] as const; }
       } catch { /* sem ficha legível: modificador zero, e o total pode ser informado à mão */ }
       return null;
     })).then(l => { if (vivo) setLidos(Object.fromEntries(l.flatMap(x => (x ? [x] : [])))); });

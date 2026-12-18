@@ -1,3 +1,4 @@
+import { aoVoltarParaAJanela } from "./ui/aoVoltarParaAJanela";
 import { Carregando } from "./ui/Carregando";
 // Ciclo de vida dos personagens na interface: situação, ofertas e avisos da campanha ativa, e as janelas de renúncia, gestão pelo
 // mestre, exclusão em lote e aceite de transferência. Quem pode o quê é decidido no banco (0021); sem ela nada disto é oferecido.
@@ -76,9 +77,9 @@ export function CicloProvider({ children }: { children: ReactNode }) {
     let ultima = Date.now();
     const reler = () => { if (document.visibilityState !== "hidden") { ultima = Date.now(); setVolta(v => v + 1); } };
     const aoFocar = () => { if (Date.now() - ultima > 20_000) reler(); };
-    window.addEventListener("focus", aoFocar);
+    const semFoco = aoVoltarParaAJanela(aoFocar);
     const timer = setInterval(reler, 120000);
-    return () => { window.removeEventListener("focus", aoFocar); clearInterval(timer); };
+    return () => { semFoco(); clearInterval(timer); };
   }, [api]);
   useEffect(() => {
     if (!api || !cid) return;
