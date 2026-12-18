@@ -1,5 +1,6 @@
 // Naturalidade e residência de um personagem de jogador. Com a 0024, a fonte de verdade são os vínculos do Compêndio (visíveis também na
 // página do local); a ficha guarda o texto (o nome do local escolhido). Sem a 0024, valem os campos da própria ficha, como antes.
+import { aoVoltarParaAJanela } from "../ui/aoVoltarParaAJanela";
 import { useCallback, useEffect, useState } from "react";
 import { useCampaigns } from "../CampaignsContext";
 import { avisarConhecimento, useBancoDeIdentidade, useCodexApi, type LugarDoPersonagem } from "../compendio/conhecimento";
@@ -29,8 +30,8 @@ export function useLugaresDoPersonagem(characterId: string | undefined) {
     let vivo = true;
     if (ativo && api?.lugares && cid && characterId) void api.lugares(cid, characterId).then(lugares => { if (vivo) setEstado({ chave, lugares }); }, () => {});
     const reler = () => setRevisao(r => r + 1);
-    window.addEventListener(EVENTO, reler); window.addEventListener("focus", reler);
-    return () => { vivo = false; window.removeEventListener(EVENTO, reler); window.removeEventListener("focus", reler); };
+    window.addEventListener(EVENTO, reler); const semFoco = aoVoltarParaAJanela(reler);
+    return () => { vivo = false; window.removeEventListener(EVENTO, reler); semFoco(); };
   }, [api, ativo, cid, characterId, chave, revisao]);
   const lugares = ativo && estado?.chave === chave ? estado.lugares : null;
   /** Grava os vínculos escolhidos no formulário e devolve a história sem duplicar o nome do local. Sem a 0024, devolve como veio. */

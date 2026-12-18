@@ -1,3 +1,4 @@
+import { aoVoltarParaAJanela } from "../ui/aoVoltarParaAJanela";
 import { comPersonalizacao, JanelaPersonalizar } from "../itens/PersonalizarExemplar";
 import { itemDaCampanha } from "../catalogue/campanha";
 import { nomeDeExibicao } from "../rules/nome-exibicao";
@@ -78,7 +79,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent, moedasEm }:
   const pendentes = useRef(new Map<string, string>());
   const operacaoDe = (chave: string) => { let op = pendentes.current.get(chave); if (!op) { op = crypto.randomUUID(); pendentes.current.set(chave, op); } return op; };
   const ler = useCallback(() => { if (suportado && api?.lerInventarioNpc && cid) void api.lerInventarioNpc(cid, noteId).then(setInv, e => setErro(e instanceof Error ? e.message : "Não foi possível ler o inventário.")); }, [api, cid, noteId, suportado]);
-  useEffect(() => { setInv(undefined); ler(); window.addEventListener("focus", ler); window.addEventListener(EVENTO_CODEX, ler); return () => { window.removeEventListener("focus", ler); window.removeEventListener(EVENTO_CODEX, ler); }; }, [ler]);
+  useEffect(() => { setInv(undefined); ler(); const semFoco = aoVoltarParaAJanela(ler); window.addEventListener(EVENTO_CODEX, ler); return () => { semFoco(); window.removeEventListener(EVENTO_CODEX, ler); }; }, [ler]);
   const nomeDe = (i: ItemDeNpc) => documentos.de(i)?.title || exemplares.nome(i) || i.customName || nomeIdentificado(i.itemId, i.baseItemId) || srdItem(i.itemId)?.nome || i.itemId;
   const executar = async (f: () => Promise<InventarioDeNpc>) => {
     setOcupado(true); setErro("");

@@ -1,6 +1,7 @@
 // NPCs na mecânica que já existe. Ficha de personagem: é uma ficha como as outras (PV, condições e morte por `vitais/loja`).
 // Ficha de criatura: PV e condições ficam em `character_life`, mas passam pela MESMA fila e pelas MESMAS regras (`aplicarAcao`).
 // Estado vital (vivo, morto, desconhecido) é da identidade narrativa e vale para NPCs e aventureiros.
+import { aoVoltarParaAJanela } from "../ui/aoVoltarParaAJanela";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCampaigns } from "../CampaignsContext";
 import type { Monstro } from "../catalogue/sistemas/dnd5e-2014/esquemas";
@@ -59,8 +60,8 @@ export function useVidas(ativo = true) {
     const ler = () => api.vidas!(cid).then(l => { if (vivo) setEstado({ cid, mapa: new Map(l.map(x => [x.noteId, x])) }); }, () => {});
     void ler();
     const t = setInterval(() => { if (document.visibilityState !== "hidden") void ler(); }, 60000);
-    window.addEventListener(EVENTO_VIDA, ler); window.addEventListener("focus", ler);
-    return () => { vivo = false; clearInterval(t); window.removeEventListener(EVENTO_VIDA, ler); window.removeEventListener("focus", ler); };
+    window.addEventListener(EVENTO_VIDA, ler); const semFoco = aoVoltarParaAJanela(ler);
+    return () => { vivo = false; clearInterval(t); window.removeEventListener(EVENTO_VIDA, ler); semFoco(); };
   }, [ativo, api, cid]);
   const mapa = estado && estado.cid === cid ? estado.mapa : VAZIO;
   const definir = useCallback(async (noteId: string, vital: EstadoVitalidade) => {

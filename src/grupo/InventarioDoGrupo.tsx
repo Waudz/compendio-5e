@@ -1,6 +1,7 @@
 // Inventário do grupo (0074): um recipiente da campanha que todos veem, nos mesmos componentes do inventário de recipientes e fichas.
 // O mestre gerencia pelo conteúdo de recipiente de sempre (adicionar, quantidades, transferir, receber) e define as montarias.
 // O jogador pega para o próprio personagem, guarda do próprio personagem, consome e gasta. A privacidade é do servidor (codex_grupo).
+import { aoVoltarParaAJanela } from "../ui/aoVoltarParaAJanela";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Backpack, Coins, Info, PawPrint, Plus, Sparkles, Unlink, BookOpen } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
@@ -52,7 +53,7 @@ export function useInventarioDoGrupo() {
     const n = ++pedido.current;
     void api.grupo.ler(cid).then(g => { if (n === pedido.current) { setGrupo(g); setErro(""); } }, e => { if (n === pedido.current) setErro(e instanceof Error ? e.message : "Não foi possível ler o inventário do grupo."); });
   }, [api, cid, disponivel]);
-  useEffect(() => { ler(); window.addEventListener("focus", ler); window.addEventListener(EVENTO_CODEX, ler); return () => { window.removeEventListener("focus", ler); window.removeEventListener(EVENTO_CODEX, ler); }; }, [ler]);
+  useEffect(() => { ler(); const semFoco = aoVoltarParaAJanela(ler); window.addEventListener(EVENTO_CODEX, ler); return () => { semFoco(); window.removeEventListener(EVENTO_CODEX, ler); }; }, [ler]);
   return { api: api?.grupo, cid, disponivel, grupo, erro, ler };
 }
 
