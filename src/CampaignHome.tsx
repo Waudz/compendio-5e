@@ -18,6 +18,8 @@ import { useFixados } from "./compendio/fixados";
 import { useCompanheirosDoGrupo } from "./compendio/companheirosDoGrupo";
 import { useJogadoresCampanha } from "./jogadoresCampanha";
 import { useLocaisDoInicio } from "./compendio/locaisInicio";
+import { usePais } from "./compendio/LocaisExplorador";
+import { tipoEmLugar } from "./compendio/campos";
 import { ImagemRegistro } from "./compendio/VisaoRegistro";
 import { useCiclo } from "./CicloPersonagens";
 import { EstadoNoCartao } from "./npc/EstadoNoCartao";
@@ -117,12 +119,14 @@ export function LocaisFixados({ onOpen, mestre }: { onOpen: (s: TabSpec, mode?: 
   const doMestre = (escolhidos ?? []).map(id => locais.find(l => l.id === id)).filter((l): l is LinhaCompendio => !!l);
   const pessoais = fx.ordenar(locais);
   const fixados = (doMestre.length ? doMestre : pessoais.length ? pessoais : []).slice(0, 2);
+  const pais = usePais(useCampaigns().active?.campaign.id, fixados);
+  const tipoDe = (l: LinhaCompendio) => tipoEmLugar(l.entry?.fields?.type, locais.find(x => x.id === pais?.get(l.id))?.title) || l.subtitle;
   return <section className="home-sec home-locais" aria-label="Locais em destaque">
     {(fixados.length > 0 || mestre) && <div className="home-locais-topo"><h2><MapPin size={16} aria-hidden="true"/> Locais em destaque</h2>
       <button type="button" className="btn-link home-gerenciar" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}>Todos os locais →</button></div>}
     {fixados.length > 0 ? <ul className="home-locais-lista" data-n={fixados.length}>{fixados.map(l => <li key={l.id}><button type="button" className="home-local" onClick={() => onOpen(l.spec)} onContextMenu={ev => aoClicarDireito(ev, l.spec)}>
         <span className="home-local-foto">{l.entry ? <ImagemRegistro entry={l.entry} tamanho={320}/> : <MapPin size={22} aria-hidden="true"/>}</span>
-        <span className="home-local-texto"><strong>{l.title}</strong><small>{l.subtitle}</small></span></button></li>)}</ul>
+        <span className="home-local-texto"><strong>{l.title}</strong><small>{tipoDe(l)}</small></span></button></li>)}</ul>
       // sem fixados: o jogador não vê a seção (só o botão Documentos); o mestre ganha um convite discreto que leva à lista de Locais
       : mestre ? <button type="button" className="home-local-vazio" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}><Pin size={14} aria-hidden="true"/> Escolha um local para destacar aqui</button> : null}
     <button type="button" className="btn-secondary home-documentos" onClick={() => onOpen({ kind: "categoria", ref: "descobertas", title: "Documentos" })}><FileText size={14} aria-hidden="true"/> Documentos</button>

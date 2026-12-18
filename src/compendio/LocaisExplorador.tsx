@@ -14,7 +14,6 @@ import { useSecoesAbertas } from "../ui/secoesAbertas";
 import { MenuDeAcoes } from "../ui/MenuDeAcoes";
 import { Explorador } from "../ui/Explorador";
 import { definirTituloDaAba } from "../ui/tituloDaAba";
-import { ehCelular } from "../ui/celular";
 import type { TabSpec } from "../workspace";
 import { useAcoesDoRegistro } from "./acoesDoRegistro";
 import { BotaoDeVisibilidade } from "./BotaoDeVisibilidade";
@@ -154,7 +153,7 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
   return <Explorador semIndiceNoCelular id="locais" testid="locais" titulo="Locais" busca={busca} onBusca={setBusca} rotuloBusca="Pesquisar qualquer local"
     aberto={!!atual || !!e.todos} onFechar={() => selecionar("")} lateral={lateral}
     criar={mestre ? <button type="button" className="icon" aria-label="Criar local" title="Criar local" disabled={!!data.error || data.loading} onClick={() => setCriando(true)}><Plus size={16} aria-hidden="true"/></button> : undefined}>
-    {!atual ? <ListaCampanha category="locais" embutido abrirLocal={selecionar} complemento={ehCelular() ? id => { const acima = porId.get(pais?.get(id) ?? ""); return acima && `Em ${acima.title}`; } : undefined} onBack={() => {}} onOpenContent={onOpenContent}/>
+    {!atual ? <ListaCampanha category="locais" embutido abrirLocal={selecionar} paisDosLocais={pais} onBack={() => {}} onOpenContent={onOpenContent}/>
       : <ConteudoDoLocal key={atual.id} local={atual} caminho={caminho} filhos={filhos.get(atual.id) ?? []} linhas={data.rows} visao={e.visao}
           onVisao={visao => mudar({ visao })} onSelecionar={selecionar} aba={e.aba} onAba={aba => mudar({ aba })} onOpenContent={onOpenContent} mestre={mestre}/>}
     {criando && <EditorConhecimento category="location" entry={null} onDone={id => { setCriando(false); data.refresh(); if (id) onOpenContent(registroSpec(id)); }}/>}

@@ -1,4 +1,4 @@
-import {compararPorEscala} from './campos';
+import {compararPorEscala,tipoEmLugar} from './campos';
 import {compararPersonagens} from '../ordemPersonagens';
 import { confirmarApp } from "../ui/ConfirmarGlobal";
 import {OrigemAbaContext} from '../abrirEmAba';
@@ -25,7 +25,7 @@ import {FILTROS_DESCOBERTA} from './tiposDescoberta';
 import {BarraDeSelecao,useSelecao} from '../ui/SelecaoMultipla';
 import {BotaoDeSelecao} from '../ui/BarraDeFiltros';
 import {filtroDeConhecimento,passaNoConhecimento,type FiltroDeConhecimento} from './FiltroConhecimento';
-import {LocaisExplorador} from './LocaisExplorador';
+import {LocaisExplorador,usePais} from './LocaisExplorador';
 import {ExploradorDeRegistros,useRegistroAberto} from '../ui/ExploradorDeRegistros';
 import {SECAO_DA_CATEGORIA,useFixados} from './fixados';
 import {useGruposDeNpcs,JanelaDeGrupos} from './gruposDeNpcs';
@@ -38,7 +38,7 @@ import type {CodexCategoria} from './conhecimento';
 const categories:Record<string,CodexCategoria>={personagens:'npc',monstros:'monster',locais:'location',organizacoes:'organization',descobertas:'discovery'};
 const labels:Record<string,string>={personagens:'Personagens',monstros:'Bestiário',locais:'Locais',organizacoes:'Organizações',descobertas:'Documentos'};
 type Preferences={query:string;view:'lista'|'grade';order:string;filter:string;limit?:number;saber?:FiltroDeConhecimento;liberacao?:string};const sessions=new WeakMap<object,Map<string,Preferences>>();
-type Props={/** Categoria automática escolhida na lateral (nula: todas). Indefinida: a página não tem lateral de categorias. */categoria?:string|null;category:string;onBack:()=>void;onOpenContent:(s:TabSpec)=>void;/** painel "Todos os locais" dentro do explorador */embutido?:boolean;abrirLocal?:(id:string)=>void;abrirRegistro?:(s:TabSpec)=>void;/** texto extra por linha, como o local superior */complemento?:(id:string)=>string|undefined};
+type Props={/** Categoria automática escolhida na lateral (nula: todas). Indefinida: a página não tem lateral de categorias. */categoria?:string|null;category:string;onBack:()=>void;onOpenContent:(s:TabSpec)=>void;/** painel "Todos os locais" dentro do explorador */embutido?:boolean;abrirLocal?:(id:string)=>void;abrirRegistro?:(s:TabSpec)=>void;/** local superior de cada local, quando quem chama já o leu */paisDosLocais?:Map<string,string>;/** texto extra por linha, como o local superior */complemento?:(id:string)=>string|undefined};
 /** Registro de NPC, ou ficha de personagem que passou a NPC pelo ciclo de vida (a lista a marca com o filtro "NPCs"). */
 /** Companheiro do grupo: marca no registro do NPC; sempre numa seção própria, fixado ou não. */
 const ehCompanheiro=(r:{category:string;filter?:string;entry?:{fields?:Record<string,string>}})=>ehNpc(r)&&r.entry?.fields?.companion==='sim';
@@ -62,7 +62,7 @@ function ComExplorador(props:Props){
   <Lista {...props} abrirRegistro={abrir} categoria={categoria}/>
  </ExploradorDeRegistros>;
 }
-function Lista({categoria,category,onBack,onOpenContent,abrirLocal,abrirRegistro,complemento}:Props){
+function Lista({categoria,category,onBack,onOpenContent,abrirLocal,abrirRegistro,complemento,paisDosLocais}:Props){
  const fx=useFixados(SECAO_DA_CATEGORIA[categories[category]]),paginaAberta=useSecoesAbertas('pagina:'+category);
  const previa=useModoJogador().ativa,{active}=useCampaigns(),{client,user}=useAuth(),data=useLinhasCampanha(),consultar=onOpenContent;
  const origin=useContext(OrigemAbaContext);
@@ -88,7 +88,8 @@ function Lista({categoria,category,onBack,onOpenContent,abrirLocal,abrirRegistro
  const fixosTodos=fx.ordenar(filtrados.filter(r=>r.category!=='character')),shown=filtrados.filter(r=>!fixosTodos.includes(r));
  const descobertas=category==='descobertas',mestre=active?.role==='mestre'&&!previa;
  // a posse de quem está com o objeto fica nos detalhes do item, nunca no cartão
- const comMais=(r:typeof shown[number])=>{const mais=complemento?.(r.id);return mais?{...r,subtitle:[r.subtitle,mais].filter(Boolean).join(' · ')}:r;},visiveis=shown.slice(0,limit).map(comMais),fixos=fixosTodos.map(comMais);
+ const lidos=usePais(active?.campaign.id,category==='locais'&&!paisDosLocais?available:[]),paisDeCada=paisDosLocais??lidos;
+ const comMais=(r:typeof shown[number])=>{if(r.category==='location'&&paisDeCada){const acima=available.find(l=>l.id===paisDeCada.get(r.id));return {...r,subtitle:tipoEmLugar(r.entry?.fields?.type,acima?.title)||r.subtitle};}const mais=complemento?.(r.id);return mais?{...r,subtitle:[r.subtitle,mais].filter(Boolean).join(' · ')}:r;},visiveis=shown.slice(0,limit).map(comMais),fixos=fixosTodos.map(comMais);
  const selecaoDe=useSelecao(`${user?.id}:${active?.campaign.id}:${category}`),selecao=selecaoDe(descobertas&&mestre?visiveis.filter(r=>r.entry).map(r=>r.id):[]);
  const excluirMarcadas=async()=>{
   const alvo=visiveis.filter(r=>selecao.marcado(r.id)&&r.entry);
