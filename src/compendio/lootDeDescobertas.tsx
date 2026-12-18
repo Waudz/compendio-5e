@@ -8,6 +8,7 @@ import { AtributosReais, Identificacao, PersonalizarAparencia, PreviaDoDestinata
 import { DESCRICAO_NAO_IDENTIFICADO, nomeIdentificado, nomeNaoIdentificado } from '../itens/identificacao';
 import { useItensAbertos } from './dadosDaCampanha';
 import { useState } from 'react';
+import { useCiclo } from '../CicloPersonagens';
 import { srdItem } from '../catalogue/srd-2014-items';
 import type { LinhaLoot } from '../loot';
 import type { ColetaNoEncontro } from '../npc/InventarioNpc';
@@ -40,7 +41,9 @@ export function useEntregaDeLoot(coleta: ColetaDoEncontro | undefined): boolean 
 /** Alvos de uma entrega de loot: os personagens e os NPCs da campanha. */
 export function useAlvosDeLoot() {
   const { items } = useConhecimento(), identidades = useIdentidades();
-  const personagens = identidades.items.filter(p => p.situacao !== 'npc').map(p => ({ id: p.id, nome: nomeDeExibicao(p.nome, p.alcunha, "both") }));
+  // aventureiros e, entre os que viraram NPC, os companheiros (têm ficha e inventário próprios)
+  const ciclo = useCiclo();
+  const personagens = identidades.items.filter(p => p.situacao !== 'npc' || ciclo.companheiroDe(p.id)).map(p => ({ id: p.id, nome: nomeDeExibicao(p.nome, p.alcunha, "both") + (p.situacao === 'npc' ? ' (companheiro)' : '') }));
   return { personagens, carregando: identidades.loading, todos: [...personagens, ...items.filter(e => e.category === 'npc').map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` }))] };
 }
 
