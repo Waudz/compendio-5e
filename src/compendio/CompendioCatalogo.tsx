@@ -27,7 +27,8 @@ import {CabecalhoCategoria,FerramentasCategoria,CartoesCategoria} from './Compon
 import {useAcoesDoRegistro} from './acoesDoRegistro';
 import {filtroDeConhecimento,passaNoConhecimento,type FiltroDeConhecimento} from './FiltroConhecimento';
 import type {FiltroDeEscolha,FiltroPersonalizado} from '../ui/BarraDeFiltros';
-import {ExploradorDeRegistros} from '../ui/ExploradorDeRegistros';
+import {lerVisaoSalva,gravarVisaoSalva} from '../ui/visaoSalva';
+import {ExploradorDeRegistros,useRegistroAberto} from '../ui/ExploradorDeRegistros';
 import {SECAO_DA_CATEGORIA,useFixados,useAcoesDeFixar} from './fixados';
 import {useSecoesAbertas} from '../ui/secoesAbertas';
 import {Pencil,Pin} from 'lucide-react';
@@ -40,10 +41,13 @@ type Preference={cat:string;query:string;filters:Record<string,string|boolean>;o
 const sessions=new WeakMap<object,Map<string,Preference>>();
 export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVoltar}:{onOpenContent:(s:TabSpec)=>void;categoriaInicial?:string;onVoltar?:()=>void}){
  const {user,client}=useAuth(),{active}=useCampaigns(),knowledge=useConhecimento(),previa=useModoJogador().ativa;
- const origin=useContext(OrigemAbaContext),abrirConsulta=onOpenContent;
+ const origin=useContext(OrigemAbaContext);
  const cache=useMemo(()=>{if(!client)return new Map<string,Preference>();let c=sessions.get(client);if(!c){c=new Map();sessions.set(client,c);}return c;},[client]);const key=`${user?.id}:${active?.campaign.id}:${origin}:${categoriaInicial}`,pref=cache.get(key);
- const [catId,setCatId]=useState(pref?.cat??categoriaInicial),[query,setQuery]=useState(pref?.query??''),[filters,setFilters]=useState<Record<string,string|boolean>>(pref?.filters??{}),[order,setOrder]=useState(pref?.order??''),[view,setView]=useState<'lista'|'grade'>(pref?.view??'lista'),[limit,setLimit]=useState(pref?.limit??PAGINA),[retry,setRetry]=useState(0);
+ const [catId,setCatId]=useState(pref?.cat??categoriaInicial),[query,setQuery]=useState(pref?.query??''),[filters,setFilters]=useState<Record<string,string|boolean>>(pref?.filters??{}),[order,setOrder]=useState(pref?.order??''),[view,setViewTela]=useState<'lista'|'grade'>(pref?.view??lerVisaoSalva('catalogo-'+categoriaInicial,'lista')),[limit,setLimit]=useState(pref?.limit??PAGINA),[retry,setRetry]=useState(0);
+ const setView=(v:'lista'|'grade')=>{setViewTela(v);gravarVisaoSalva('catalogo-'+categoriaInicial,v);};
  const cat=categorias.find(c=>c.id===catId)??categorias[0];
+ // itens, magias e criaturas abrem no próprio painel (com a lateral), como os personagens; as demais categorias abrem em outra aba
+ const [aberto,abrirNoPainel]=useRegistroAberto('catalogo-'+cat.id),abrirConsulta=LATERAL[cat.id]?(s:TabSpec)=>abrirNoPainel(s):onOpenContent;
  const [loaded,setLoaded]=useState<{cat:Qualquer;index?:Indice<unknown>;error?:string}>(()=>({cat,index:indiceDisponivel(cat)}));
  useEffect(()=>{let alive=true;void carregarIndice(cat).then(index=>{if(alive)setLoaded({cat,index});},()=>{if(alive)setLoaded({cat,error:'Não foi possível carregar '+cat.rotulo.toLocaleLowerCase()+'. Tente novamente.'});});return()=>{alive=false;};},[cat,retry]);
  const {acoesDe,janelas,falha}=useAcoesDoRegistro(onOpenContent);
@@ -92,12 +96,12 @@ export function CompendioCatalogo({onOpenContent,categoriaInicial='itens',onVolt
  {falha&&<p role="alert" className="notice err">{falha}</p>}{janelas}{editando&&<EditarDefinicaoDaLista kind="item" id={editando} linhas={definicoes.lista} onFechar={()=>setEditando(undefined)} onOpenContent={onOpenContent}/>}</div>;
  if(!defLat||defLat.tipo!=='selecao')return pagina;
  const rotulos:Record<string,string>={itens:'Todos os itens',magias:'Todas as magias',monstros:'Todas as criaturas'};
- return <ExploradorDeRegistros rotuloLista={rotulos[cat.id]} listaAtiva={!categoriaAtual} aoLista={()=>filtrar(chaveLat!,'')} id={'catalogo-'+cat.id} titulo={cat.id==='monstros'?'Bestiário':cat.rotulo} aberto={undefined} abrir={s=>{if(s)abrirConsulta(s);}} onOpenContent={onOpenContent} busca={query} onBusca={pesquisar} rotuloBusca={`Buscar em ${cat.rotulo.toLowerCase()}`}
+ return <ExploradorDeRegistros rotuloLista={rotulos[cat.id]} listaAtiva={!categoriaAtual&&!aberto} aoLista={()=>{abrirNoPainel(undefined);filtrar(chaveLat!,'');}} id={'catalogo-'+cat.id} titulo={cat.id==='monstros'?'Bestiário':cat.rotulo} aberto={aberto} abrir={abrirNoPainel} onOpenContent={onOpenContent} busca={query} onBusca={pesquisar} rotuloBusca={`Buscar em ${cat.rotulo.toLowerCase()}`}
   grupos={[...(fixos.length?[{titulo:'Fixados',itens:fixos,ordenar:{mover:fx.mover,reordenar:fx.reordenar},pasta:{icone:Pin,aberta:secoes.aberta('fixados',true),aoAlternar:()=>secoes.alternar('fixados',true)}}]:[]),
    {titulo:'Categorias',itens:[],pastas:defLat.opcoes.filter(o=>(contagens.get(o.valor)??0)>0).map(o=>{
     // pasta de navegação: a seta abre os registros da categoria (só então são montados; recolhida não renderiza nenhum), o nome filtra a página
     const aberta=secoes.aberta('cat:'+o.valor),registros=aberta?itensDaCategoria(o.valor):[];
-    return {id:o.valor,nome:o.rotulo,quantidade:contagens.get(o.valor)??0,aberta,atual:categoriaAtual===o.valor,itens:registros,prefixoDoItem:'Em '+o.rotulo,vazio:'Nenhum registro.',aoAlternar:()=>secoes.alternar('cat:'+o.valor),aoEscolher:()=>filtrar(chaveLat!,o.valor)};})}]}>{pagina}</ExploradorDeRegistros>;
+    return {id:o.valor,nome:o.rotulo,quantidade:contagens.get(o.valor)??0,aberta,atual:categoriaAtual===o.valor&&!aberto,itens:registros,prefixoDoItem:'Em '+o.rotulo,vazio:'Nenhum registro.',aoAlternar:()=>secoes.alternar('cat:'+o.valor),aoEscolher:()=>{abrirNoPainel(undefined);filtrar(chaveLat!,o.valor);}};})}]}>{pagina}</ExploradorDeRegistros>;
 }
 export { DetalheRegra as Detalhe } from "./DetalheRegra";
 export { raridadeRotulo };

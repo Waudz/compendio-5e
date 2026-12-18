@@ -1,4 +1,5 @@
 // Locais como um explorador de arquivos: a árvore vem dos vínculos reais "Localizado em"; o painel mostra o que há no local.
+import { lerVisaoSalva, gravarVisaoSalva } from "../ui/visaoSalva";
 import { PedidoDeRegistro, EVENTO_REVER_REGISTRO, type DetalheRever } from "../ui/pedidoDeRegistro";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, List, MapPin, Pencil, Pin, Plus } from "lucide-react";
 import { useEffect, useMemo, useState, useContext, useRef } from "react";
@@ -78,7 +79,7 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
   // a página de um local abre nele, mesmo que antes outro tenha sido escolhido ali
   useState(() => { const antes = pedida ? memoria.get(chave) : undefined; if (antes) memoria.set(chave, { ...antes, sel: pedida, todos: false }); });
   const [guardado, setGuardado] = useState<{ chave: string; e: Estado }>();
-  const e = guardado?.chave === chave ? guardado.e : memoria.get(chave) ?? { sel: pedida, aba: "sobre" as Aba, abertos: [], visao: "lista" as const };
+  const e = guardado?.chave === chave ? guardado.e : memoria.get(chave) ?? { sel: pedida, aba: "sobre" as Aba, abertos: [], visao: lerVisaoSalva("locais", "lista") };
   const mudar = (p: Partial<Estado>) => { const n = { ...e, ...p }; memoria.set(chave, n); setGuardado({ chave, e: n }); };
   const [busca, setBusca] = useState(""), [criando, setCriando] = useState(false);
   const origem = useContext(OrigemAbaContext), reverPedida = useRef(() => {}); reverPedida.current = () => selecionar(pedida);
@@ -155,7 +156,7 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
     criar={mestre ? <button type="button" className="icon" aria-label="Criar local" title="Criar local" disabled={!!data.error || data.loading} onClick={() => setCriando(true)}><Plus size={16} aria-hidden="true"/></button> : undefined}>
     {!atual ? <ListaCampanha category="locais" embutido abrirLocal={selecionar} paisDosLocais={pais} onBack={() => {}} onOpenContent={onOpenContent}/>
       : <ConteudoDoLocal key={atual.id} local={atual} caminho={caminho} filhos={filhos.get(atual.id) ?? []} linhas={data.rows} visao={e.visao}
-          onVisao={visao => mudar({ visao })} onSelecionar={selecionar} aba={e.aba} onAba={aba => mudar({ aba })} onOpenContent={onOpenContent} mestre={mestre}/>}
+          onVisao={visao => { gravarVisaoSalva("locais", visao); mudar({ visao }); }} onSelecionar={selecionar} aba={e.aba} onAba={aba => mudar({ aba })} onOpenContent={onOpenContent} mestre={mestre}/>}
     {criando && <EditorConhecimento category="location" entry={null} onDone={id => { setCriando(false); data.refresh(); if (id) onOpenContent(registroSpec(id)); }}/>}
   </Explorador>;
 }
