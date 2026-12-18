@@ -26,6 +26,7 @@ import {BarraDeSelecao,useSelecao} from '../ui/SelecaoMultipla';
 import {BotaoDeSelecao} from '../ui/BarraDeFiltros';
 import {filtroDeConhecimento,passaNoConhecimento,type FiltroDeConhecimento} from './FiltroConhecimento';
 import {LocaisExplorador,usePais} from './LocaisExplorador';
+import {lerVisaoSalva,gravarVisaoSalva} from '../ui/visaoSalva';
 import {ExploradorDeRegistros,useRegistroAberto} from '../ui/ExploradorDeRegistros';
 import {SECAO_DA_CATEGORIA,useFixados} from './fixados';
 import {useGruposDeNpcs,JanelaDeGrupos} from './gruposDeNpcs';
@@ -68,7 +69,8 @@ function Lista({categoria,category,onBack,onOpenContent,abrirLocal,abrirRegistro
  const origin=useContext(OrigemAbaContext);
  const cache=useMemo(()=>{if(!client)return new Map<string,Preferences>();let c=sessions.get(client);if(!c){c=new Map();sessions.set(client,c);}return c;},[client]);const key=`${user?.id}:${active?.campaign.id}:${origin}:${category}`,pref=cache.get(key);
  const [limit,setLimit]=useState(pref?.limit??60);
- const [query,setQuery]=useState(pref?.query??''),[view,setView]=useState<'lista'|'grade'>(pref?.view??(category==='locais'?'lista':'grade')),[order,setOrder]=useState(pref?.order??'nome'),[filter,setFilter]=useState(pref?.filter??'Todos'),[create,setCreate]=useState(false),[aviso,setAviso]=useState(''),[imagens,setImagens]=useState(false);
+ const [query,setQuery]=useState(pref?.query??''),[view,setViewTela]=useState<'lista'|'grade'>(pref?.view??lerVisaoSalva(category,category==='locais'?'lista':'grade')),[order,setOrder]=useState(pref?.order??'nome'),[filter,setFilter]=useState(pref?.filter??'Todos'),[create,setCreate]=useState(false),[aviso,setAviso]=useState(''),[imagens,setImagens]=useState(false);
+ const setView=(v:'lista'|'grade')=>{setViewTela(v);gravarVisaoSalva(category,v);};
  const {acoesDe,janelas,falha}=useAcoesDoRegistro(onOpenContent),ciclo=useCiclo();
  // ficha de personagem que virou NPC não tem página de NPC: o menu leva à gestão do personagem (ciclo de vida)
  const companheirosDoServidor=useCompanheirosDoGrupo();
