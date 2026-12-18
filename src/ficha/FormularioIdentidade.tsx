@@ -1,6 +1,5 @@
 /** Identidade de um personagem de jogador: o MESMO formulário na criação, na edição e na ficha. Raça, classe, nível e antecedente vêm da
  *  ficha (não são pedidos aqui). A narrativa é privada (dono e mestre); o que os outros jogadores veem é só o que a privacidade publicar. */
-import { SecaoDeExibicao } from "../compendio/SecaoDeExibicao";
 import type { Ref } from "react";
 import { CampoRetrato } from "../criador/CampoRetrato";
 import type { CharacterDraft } from "../rules/character-domain";
@@ -51,7 +50,9 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
       <div className="identidade-coluna">
       <div className="identidade-curtos">
         <div className="campo-visivel"><label>{rotuloDoNome}<input ref={nomeRef} aria-label={rotuloDoNome} value={draft.name} maxLength={120} onChange={e => onDraft({ ...draft, name: e.target.value })}/></label>
-          {olhos && <Marca publico={olhos.liberadas.includes("name")} campo={rotuloDoNome} onTrocar={() => olhos.trocar("name")}/>}</div>
+          {olhos ? <Marca publico={olhos.liberadas.includes("name")} campo={rotuloDoNome} onTrocar={() => olhos.trocar("name")}/>
+            : !semExibicao && <Marca publico={identity.name.mode === "sheet"} campo={rotuloDoNome} desativada={somenteFicha} onTrocar={() => alterar("name", identity.name.mode === "sheet" ? { mode: "hidden" } : { mode: "sheet" })}/>}</div>
+        {!olhos && !semExibicao && identity.name.mode !== "sheet" && <div className="campo-visivel"><label>Nome público<input aria-label="Nome público" maxLength={120} disabled={somenteFicha} value={identity.name.mode === "custom" ? identity.name.value ?? "" : ""} placeholder="Nome real oculto" onChange={e => alterar("name", e.target.value ? { mode: "custom", value: e.target.value } : { mode: "hidden" })}/></label></div>}
         <div className="campo-visivel"><label>Alcunha<input aria-label="Alcunha" value={draft.nickname ?? ""} maxLength={120} onChange={e => onDraft({ ...draft, nickname: e.target.value })}/></label>
           <Marca publico={identity.alias.mode === "sheet"} campo="Alcunha" desativada={somenteFicha} onTrocar={() => alterar("alias", { mode: identity.alias.mode === "sheet" ? "hidden" : "sheet" })}/></div>
       </div>
@@ -61,16 +62,12 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
     {/* vêm da ficha; classe e nível são sempre públicos */}
     <div className="identidade-fixos">
     <dl className="identidade-mecanica">
-      <div className="campo-visivel"><dt>Raça</dt><dd>{origem.race || "—"}</dd>{olhos && <Marca publico={olhos.liberadas.includes("race")} campo="Raça" onTrocar={() => olhos.trocar("race")}/>}</div>
+      <div className="campo-visivel"><dt>Raça</dt><dd>{origem.race || "—"}</dd>{olhos ? <Marca publico={olhos.liberadas.includes("race")} campo="Raça" onTrocar={() => olhos.trocar("race")}/> : <Marca publico={identity.race.mode === "sheet"} campo="Raça" desativada={somenteFicha} onTrocar={() => alterar("race", identity.race.mode === "sheet" ? { mode: "hidden" } : { mode: "sheet" })}/>}</div>
       <div className="campo-visivel"><dt>Classe</dt><dd>{origem.characterClass || "—"}</dd>{olhos && <Marca publico={olhos.liberadas.includes("class")} campo="Classe" onTrocar={() => olhos.trocar("class")}/>}</div>
       <div><dt>Nível</dt><dd>{origem.level || "—"}</dd></div>
     </dl>
-    {!somenteFicha && !olhos?.extras && <SecaoDeExibicao emUso={identity.name.mode === "custom" || identity.race.mode === "custom"}>
-        {!semExibicao && <div className="campo-visivel"><label>Nome público<input aria-label="Nome público" maxLength={120} value={identity.name.mode === "custom" ? identity.name.value ?? "" : ""} placeholder="Igual ao nome" onChange={e => alterar("name", e.target.value ? { mode: "custom", value: e.target.value } : { mode: "sheet" })}/></label>
-          <small className="muted">Como os outros jogadores veem o personagem. Você e o mestre sempre veem o nome real.</small></div>}
-      <div className="campo-visivel"><label>Raça pública <select aria-label="Raça pública" value={identity.race.mode === "custom" ? identity.race.value ?? "" : ""} onChange={e => alterar("race", e.target.value ? { mode: "custom", value: e.target.value } : { mode: "sheet" })}>
-        <option value="">Igual à raça</option>{[...new Set([...races2014.map(r => r.name), ...(identity.race.mode === "custom" && identity.race.value ? [identity.race.value] : [])])].map(n => <option key={n}>{n}</option>)}</select><small className="muted">Como os outros jogadores veem a raça.</small></label></div>
-    </SecaoDeExibicao>}
+    {!olhos && identity.race.mode !== "sheet" && <div className="campo-visivel"><label>Raça pública <select aria-label="Raça pública" disabled={somenteFicha} value={identity.race.mode === "custom" ? identity.race.value ?? "" : ""} onChange={e => alterar("race", e.target.value ? { mode: "custom", value: e.target.value } : { mode: "hidden" })}>
+        <option value="">Raça oculta</option>{[...new Set([...races2014.map(r => r.name), ...(identity.race.mode === "custom" && identity.race.value ? [identity.race.value] : [])])].map(n => <option key={n}>{n}</option>)}</select></label></div>}
     {olhos?.extras}
     </div>
     <h3 className="escolha-divisor">Informações pessoais <small>opcional</small></h3>

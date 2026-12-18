@@ -1,3 +1,4 @@
+import {SoVoce} from './ui/Visibilidade';
 import { CatalogoServicos } from './npc/ServicosComerciais';
 import { TabelaDeLootDaCriatura } from "./TabelaDeLootDaCriatura";
 import { raridadeVisivel } from "./itens/exemplar";
@@ -22,7 +23,7 @@ import { VoltarCompendio, RegistroCompendioPagina } from "./compendio/Paginas";
 import { ehMagico, useVisibilidadeDeItens } from "./compendio/dadosDaCampanha";
 import { ConhecimentoDoItem } from "./compendio/RegistrarComoDescoberta";
 import { BotaoDeVisibilidade } from "./compendio/BotaoDeVisibilidade";
-import { EyeOff, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { monstroSpec } from "./compendio/navegacao";
 import { useFichasComNpcs } from "./npc/estado";
 import { useFichas } from "./RegistrosContext";
@@ -421,7 +422,7 @@ function FichaDoCatalogo({efetiva,registro,ficha,onOpenContent}:{efetiva:Definic
  const editarRegistro=doRegistro.find(a=>a.rotulo==='Editar')?.acao;
  // sem registro ainda, o olho cria um ao abrir o conhecimento (é a mesma ação do menu)
  const gerenciar=doRegistro.find(a=>a.rotulo==='Mostrar aos jogadores'||a.rotulo==='Ocultar dos jogadores')?.acao;
- const olho=registro?<BotaoDeVisibilidade entry={registro}/>:gerenciar?<button type="button" className="ficha-botao" aria-label="Mostrar aos jogadores" title="Oculto dos jogadores. Mostrar aos jogadores" onClick={gerenciar}><EyeOff size={16} aria-hidden="true"/></button>:undefined;
+ const olho=registro?<BotaoDeVisibilidade entry={registro}/>:gerenciar?<SoVoce/>:undefined;
  const abrirEm=useAbrirEmAba(),alvoDaPagina=monstroSpec(efetiva.id,efetiva.nome);
  // o mesmo menu do cartão da criatura: abrir, ações do registro e do catálogo
  const menu=[{rotulo:'Abrir em nova guia',icone:ExternalLink,acao:()=>abrirEm.abrir(alvoDaPagina)},{rotulo:'Abrir no painel lateral',icone:ExternalLink,acao:()=>abrirEm.aoLado(alvoDaPagina)},...[...doRegistro.filter(a=>a.rotulo!=='Editar'),...catalogo.acoes.filter(a=>a.rotulo!=='Editar nesta campanha')].map((a,i)=>i===0?{...a,separa:true}:a)];
