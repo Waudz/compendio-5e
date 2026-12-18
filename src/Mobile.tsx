@@ -15,7 +15,6 @@ import { useEffect, useRef, useState } from "react";
 import { type Model, TabNode } from "flexlayout-react";
 import { ArrowLeft, House, Menu, NotebookPen, Swords, UserRound, ScrollText } from "lucide-react";
 import { type NavMode } from "./navigation";
-import { anotarDiagnostico, PainelDiagnosticoVoltar } from "./diagnosticoVoltar";
 import { consumirVoltar, definirCelular, popstateProprio, EVENTO_FECHAR_TELA, pedirFicha } from "./voltarInterno";
 import { Panel } from "./Panel";
 import { AbrirEmAbaContext, OrigemAbaContext } from "./abrirEmAba";
@@ -89,7 +88,6 @@ export function Mobile(_props: Props) {
   // seções da barra inferior (e Encontros, irmã da Iniciativa) não formam histórico entre si
   const ehRaiz = (s: TabSpec) => s.kind === "campanha" || (s.kind === "secao" && ["planejamento", "iniciativa", "encontros", "meus-personagens", "compendio", "campanhas"].includes(s.ref));
   const currentRef=useRef(current);currentRef.current=current;
-  useEffect(() => { anotarDiagnostico(`tela: ${current} (anteriores ${history.length})`); }, [current]);   // eslint-disable-line react-hooks/exhaustive-deps
   const historyRef=useRef(history);historyRef.current=history;
   const [avisoSair,setAvisoSair]=useState(false),saidaArmada=useRef(0);
   const menuRef=useRef(menuOpen);menuRef.current=menuOpen;
@@ -253,7 +251,6 @@ export function Mobile(_props: Props) {
       {navItems.map(item => <button type="button" key={item.label} className={!menuOpen && item.selected ? "active" : ""} aria-current={!menuOpen && item.selected ? "page" : undefined} onClick={() => navigate(item.spec)}><item.icon size={22}/><span>{item.label}</span></button>)}
       <button type="button" className={menuOpen ? "active" : ""} aria-current={menuOpen ? "page" : undefined} onClick={abrirMenu}><Menu size={22}/><span>Menu</span></button>
     </nav>
-    {isMaster && <PainelDiagnosticoVoltar/>}
     {avisoSair && <div className="mobile-aviso-sair" role="status">Toque novamente para sair</div>}
     {acoes && <ContextMenu menu={acoes} onClose={() => setAcoes(null)}/>}
   </div></AbrirEmAbaContext.Provider>;

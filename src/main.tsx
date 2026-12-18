@@ -11,8 +11,6 @@ import { preCarregarEditor } from "./EditorLazy";
 import { iniciarTema } from "./tema";
 import { registrarPwa } from "./pwa";
 import { manterAbasNoTopo } from "./ui/abasFixas";
-import { instalarDiagnosticoVoltar } from "./diagnosticoVoltar";
-instalarDiagnosticoVoltar();   // temporário: registro do Voltar
 guardarConvite();   // antes de qualquer redirecionamento de entrada
 
 manterAbasNoTopo();
