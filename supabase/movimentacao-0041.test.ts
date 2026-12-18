@@ -64,7 +64,7 @@ it('venda com desconto automático: o comprador paga, o NPC do comércio recebe,
  await lote(master,loja,comprador,[{item:'a',quantity:1,price:{v:15,u:'gp'}},{item:'c',quantity:2,price:{v:2,u:'gp'}}],true,3);
  expect((await inv(comprador)).coins.gp).toBe(81);   // 100 - 15 - 4
  expect((await inv(npc)).coins.gp).toBe(19);
- expect((await inv(loja)).items.map(i=>[i.id,i.quantity])).toEqual([['b',4]]);
+ expect((await inv(loja)).items.map(i=>[i.id,i.quantity])).toEqual([['a',0],['b',4],['c',0]]);   // 0094: o que zera fica como "Sem estoque"
 });
 
 it('saldo ou estoque insuficiente desfaz o lote inteiro (nenhuma linha parcial)',async()=>{

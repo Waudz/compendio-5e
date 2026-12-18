@@ -50,7 +50,7 @@ it('só o mestre grava e lê; jogador e anônimo não veem nada nem escrevem na 
 });
 it('versão antiga não sobrescreve; dados inválidos e registro que não é NPC são recusados',async()=>{
  await expect(rpc(master,'codex_npc_inventory_save',cid,npc,0,'[]','{}')).rejects.toThrow(/conflito_de_versao/);
- await expect(rpc(master,'codex_npc_inventory_save',cid,npc,1,JSON.stringify([{id:'a',itemId:'x',quantity:0}]),'{}')).rejects.toThrow(/inventario_invalido/);
+ await expect(rpc(master,'codex_npc_inventory_save',cid,npc,1,JSON.stringify([{id:'a',itemId:'x',quantity:-1}]),'{}')).rejects.toThrow(/inventario_invalido/);
  await expect(rpc(master,'codex_npc_inventory_save',cid,npc,1,'[]',JSON.stringify({gp:-1}))).rejects.toThrow(/moedas_invalidas/);
  await expect(rpc(master,'codex_npc_inventory_save',cid,local,0,'[]','{}')).rejects.toThrow(/npc_indisponivel/);
 });
