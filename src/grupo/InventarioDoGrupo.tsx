@@ -3,7 +3,7 @@
 // O jogador pega para o próprio personagem, guarda do próprio personagem, consome e gasta. A privacidade é do servidor (codex_grupo).
 import { aoVoltarParaAJanela } from "../ui/aoVoltarParaAJanela";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Backpack, Coins, Info, PawPrint, Plus, Sparkles, Unlink, BookOpen } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Backpack, Info, PawPrint, Plus, Sparkles, Unlink, BookOpen } from "lucide-react";
 import { useCampaigns } from "../CampaignsContext";
 import { Aviso } from "../Diario";
 import { avisarConhecimento, EVENTO_CODEX, useCodexApi, useConhecimento } from "../compendio/conhecimento";
@@ -72,7 +72,7 @@ export function InventarioDoGrupo({ dados, onOpenContent }: { dados: ReturnType<
 /** O grupo como recipiente compartilhado dentro do Inventário do personagem, abaixo dos itens pessoais. Só lê o servidor ao abrir. */
 export function GrupoNaFicha({ personagemId, onOpenContent }: { personagemId: string; onOpenContent: (s: TabSpec) => void }) {
   const [inicial] = useState(grupoPedido), [aberto, setAberto] = useState(inicial);
-  return <section className="ficha-bloco" aria-label="Inventário do grupo">
+  return <section className={aberto ? "ficha-bloco-aberto" : "ficha-bloco"} aria-label="Inventário do grupo">
     <details className="ficha-recolhivel" open={inicial || undefined} onToggle={e => setAberto((e.currentTarget as HTMLDetailsElement).open)}>
       <summary><Backpack size={14} aria-hidden="true"/> <span>Inventário do grupo</span> <small className="muted">itens, moedas e montarias de todos</small></summary>
       {aberto && <GrupoAberto personagemId={personagemId} onOpenContent={onOpenContent}/>}
@@ -130,17 +130,17 @@ function GrupoDoJogador({ dados, fixo }: { dados: ReturnType<typeof useInventari
   return <>
     {erro && <Aviso erro t={erro}/>}
     <section className="ficha-bloco ficha-moedas-area" aria-label="Moedas do grupo">
-      <div className="ficha-titulo"><h2>Moedas</h2></div>
+      <div className="ficha-titulo"><h2>Moedas</h2>
+        <div className="ficha-barra-itens">
+          <button type="button" className="ficha-botao" aria-label="Guardar moedas no grupo" disabled={semPersonagem} onClick={() => setJanela({ tipo: "moedas", pegar: false })}><ArrowUpRight size={13} aria-hidden="true"/> Guardar</button>
+          <button type="button" className="ficha-botao" aria-label="Pegar moedas do grupo" disabled={semPersonagem || !temMoedas} onClick={() => setJanela({ tipo: "moedas", pegar: true })}><ArrowDownLeft size={13} aria-hidden="true"/> Pegar</button>
+        </div></div>
       <CartaoMoedas leitura carteira={grupo.coins} ativas={ativas} onDefinir={() => undefined}/>
     </section>
-    <div className="row arm-acoes">
-      <button type="button" className="btn-secondary" disabled={semPersonagem} onClick={() => setJanela({ tipo: "guardar" })}><ArrowUpRight size={14} aria-hidden="true"/> Guardar itens</button>
-      <button type="button" className="btn-secondary" disabled={semPersonagem} onClick={() => setJanela({ tipo: "moedas", pegar: false })}><Coins size={14} aria-hidden="true"/> Guardar moedas</button>
-      <button type="button" className="btn-secondary" disabled={semPersonagem || !temMoedas} onClick={() => setJanela({ tipo: "moedas", pegar: true })}><ArrowDownLeft size={14} aria-hidden="true"/> Pegar moedas</button>
-    </div>
     {semPersonagem && <p className="muted">Você ainda não tem personagem nesta campanha: dá para ver o inventário, mas não pegar nem guardar.</p>}
     <section className="ficha-bloco" aria-label="Itens do grupo">
-      <CabecalhoDoInventario titulo="Itens" vista={vista} onVista={setVista} ordem={ordem} onOrdem={setOrdem} semOrdens={["novos", "equipados"]}/>
+      <CabecalhoDoInventario titulo="Itens" vista={vista} onVista={setVista} ordem={ordem} onOrdem={setOrdem} semOrdens={["novos", "equipados"]}
+        extra={<button type="button" className="ficha-botao" aria-label="Guardar itens no grupo" disabled={semPersonagem} onClick={() => setJanela({ tipo: "guardar" })}><ArrowUpRight size={13} aria-hidden="true"/> Guardar</button>}/>
       {grupo.items.length > 0 && <FiltrosDoInventario documento={i => documentos.de(i)} itens={grupo.items} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>}
       {grupo.items.length === 0 ? <p className="muted" role="status">Nenhum item.</p> : <>
         {!semPersonagem && <BarraDeSelecao selecao={sel} acoes={<button type="button" className="btn-primary" onClick={() => setJanela({ tipo: "pegar", itens: [...sel.marcados] })}><ArrowDownLeft size={14} aria-hidden="true"/> Pegar</button>}/>}
