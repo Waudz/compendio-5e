@@ -76,7 +76,7 @@ export function useAcoesDoRegistro(onOpenContent: (s: TabSpec) => void) {
       ...(registrado ? acaoDoInicio(e!.id, e!.category) : []),
       { rotulo: 'Editar', icone: Pencil, acao: () => abrirDireto(alvo, 'editar') },
       // documento só tem Liberado / Não liberado; os demais registros mantêm o conhecimento
-      ...(e && ehRegistroDeDocumento(e) ? acaoDeLiberacao(api, active!.campaign.id, e, setFalha) : [e?.category === 'npc' ? { rotulo: e.visible ? 'Ocultar dos jogadores' : 'Mostrar aos jogadores', icone: e.visible ? EyeOff : Eye, acao: () => { setFalha(''); definirAparece(api!, active!.campaign.id, e, !e.visible).catch(erro => setFalha(erro instanceof Error ? erro.message : 'Não foi possível alterar.')); } }
+      ...(e && ehRegistroDeDocumento(e) ? acaoDeLiberacao(api, active!.campaign.id, e, setFalha) : [e?.category === 'npc' || e?.category === 'location' || e?.category === 'organization' ? { rotulo: e.visible ? 'Ocultar dos jogadores' : 'Mostrar aos jogadores', icone: e.visible ? EyeOff : Eye, acao: () => { setFalha(''); definirAparece(api!, active!.campaign.id, e, !e.visible).catch(erro => setFalha(erro instanceof Error ? erro.message : 'Não foi possível alterar.')); } }
         : (e?.category === 'monster' || (!e && alvo.criatura)) ? { rotulo: e?.visible ? 'Ocultar dos jogadores' : 'Mostrar aos jogadores', icone: e?.visible ? EyeOff : Eye, acao: () => { void alternarCriatura(alvo); } }
         : { rotulo: 'Gerenciar conhecimento', icone: Eye, acao: () => abrirDireto(alvo, 'conhecimento') }]),
       ...(e?.category === 'npc' && bancoDeNpcs ? [{ rotulo: temFicha(e) ? 'Gerenciar ficha' : 'Adicionar ficha', icone: FilePlus2, acao: () => setAberta({ tipo: 'ficha' as const, id: e.id }) }] : []),
