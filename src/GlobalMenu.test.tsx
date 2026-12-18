@@ -19,7 +19,8 @@ it.each(["mestre", "jogador"] as const)("menu %s contém só ações disponívei
   fireEvent.click(bottom.getByRole("button",{name:"Menu"}));
   const menu = within(await screen.findByRole("region",{name:"Menu de navegação"},{timeout:8000}));
   for (const label of ["Perfil","Diário"]) expect(menu.getByRole("button",{name:label})).toBeTruthy();
-  for (const label of ["Início","Anotações","Iniciativa","Compêndio","Configurações","Minha conta","Sair"]) expect(menu.queryByRole("button",{name:label})).toBeNull();
+  // o Menu do celular agora lista todos os módulos (Anotações, Iniciativa e Configurações incluídos); só Início, Compêndio e a conta ficam de fora
+  for (const label of ["Início","Compêndio","Minha conta","Sair"]) expect(menu.queryByRole("button",{name:label})).toBeNull();
   expect(menu.queryByRole("button",{name:"Encontros"}) !== null).toBe(role === "mestre");
   expect(menu.queryByRole("button",{name: "Personagens"})).not.toBeNull();
   expect(menu.queryByRole("button",{name: "Meus personagens"})).toBeNull();
