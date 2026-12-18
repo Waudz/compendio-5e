@@ -1,7 +1,7 @@
 // Locais como um explorador de arquivos: a árvore vem dos vínculos reais "Localizado em"; o painel mostra o que há no local.
 import { lerVisaoSalva, gravarVisaoSalva } from "../ui/visaoSalva";
 import { PedidoDeRegistro, EVENTO_REVER_REGISTRO, type DetalheRever } from "../ui/pedidoDeRegistro";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, List, MapPin, Pencil, Pin, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, ExternalLink, List, Pencil, Pin, Plus } from "lucide-react";
 import { useEffect, useMemo, useState, useContext, useRef } from "react";
 import { normalizar } from "../catalogue/nucleo/busca";
 import { useCampaigns } from "../CampaignsContext";
@@ -25,11 +25,10 @@ import { useLinhasCampanha, type LinhaCompendio } from "./consulta";
 import { ListaCampanha } from "./ListaCampanha";
 import { RegistroCompendioPagina } from "./Paginas";
 import { EditorConhecimento } from "./RegistrosCampanha";
-import { Modal } from "../ui/Modal";
+import { useFilhosDeLocal } from "./filhosDeLocal";
 import { CabecalhoFicha, CartaEmbutidaContext } from "../ficha/CabecalhoFicha";
 import "../ficha/ficha.css";
 import { ImagemRegistro } from "./VisaoRegistro";
-import { avisarConhecimento } from "./conhecimento";
 
 type Aba = "sobre" | "locais" | "personagens" | "organizacoes" | "documentos" | "outros" | "inventario";
 type Estado = { sel: string; /** Por onde o local foi aberto: o atalho fixado não mexe na árvore geográfica. */ via?: "arvore" | "fixados"; todos?: boolean; aba: Aba; abertos: string[]; visao: "lista" | "grade" };
@@ -155,7 +154,7 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
     aberto={!!atual || !!e.todos} onFechar={() => selecionar("")} lateral={lateral}
     criar={mestre ? <button type="button" className="icon" aria-label="Criar local" title="Criar local" disabled={!!data.error || data.loading} onClick={() => setCriando(true)}><Plus size={16} aria-hidden="true"/></button> : undefined}>
     {!atual ? <ListaCampanha category="locais" embutido abrirLocal={selecionar} paisDosLocais={pais} onBack={() => {}} onOpenContent={onOpenContent}/>
-      : <ConteudoDoLocal key={atual.id} local={atual} caminho={caminho} filhos={filhos.get(atual.id) ?? []} linhas={data.rows} visao={e.visao}
+      : <ConteudoDoLocal key={atual.id} paisDosLocais={pais} local={atual} caminho={caminho} filhos={filhos.get(atual.id) ?? []} linhas={data.rows} visao={e.visao}
           onVisao={visao => { gravarVisaoSalva("locais", visao); mudar({ visao }); }} onSelecionar={selecionar} aba={e.aba} onAba={aba => mudar({ aba })} onOpenContent={onOpenContent} mestre={mestre}/>}
     {criando && <EditorConhecimento category="location" entry={null} onDone={id => { setCriando(false); data.refresh(); if (id) onOpenContent(registroSpec(id)); }}/>}
   </Explorador>;
@@ -166,18 +165,16 @@ export function LocalRegistroPagina({local,linhas,onOpenContent,mestre}:{local:L
  const [aba,onAba]=useState<Aba>('sobre'),[visao,onVisao]=useState<'lista'|'grade'>('lista');
  return <ConteudoDoLocal local={local} caminho={[local]} filhos={[]} linhas={linhas} visao={visao} onVisao={onVisao} onSelecionar={id=>onOpenContent(id?registroSpec(id):{kind:'categoria',ref:'locais',title:'Locais'})} aba={aba} onAba={onAba} onOpenContent={onOpenContent} mestre={mestre}/>;
 }
-function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenContent, mestre, aba, onAba }: {
+function ConteudoDoLocal({ local, caminho, linhas, onSelecionar, onOpenContent, mestre, aba, onAba, paisDosLocais }: {
+  paisDosLocais?: Map<string, string>;
   local: LinhaCompendio; caminho: LinhaCompendio[]; filhos: LinhaCompendio[]; linhas: LinhaCompendio[]; visao: "lista" | "grade";
   onVisao: (v: "lista" | "grade") => void; onSelecionar: (id: string) => void; aba: Aba; onAba: (a: Aba) => void; onOpenContent: (s: TabSpec) => void; mestre: boolean;
 }) {
   const api = useCodexApi(), cid = useCampaigns().active?.campaign.id;
-  const { janelas } = useAcoesDoRegistro(onOpenContent), acoesDeFixar = useAcoesDeFixar();
+  const { janelas, acoesDe } = useAcoesDoRegistro(onOpenContent), acoesDeFixar = useAcoesDeFixar(), abrirEm = useAbrirEmAba();
+  const filhosDeLocal = useFilhosDeLocal(linhas, paisDosLocais);
   const [links, setLinks] = useState<CodexLink[]>();
   const [editando, setEditando] = useState(false), refrescar = () => window.dispatchEvent(new Event(EVENTO_CODEX));
-  const [criandoFilho, setCriandoFilho] = useState(false), [vinculando, setVinculando] = useState(false), [escolhido, setEscolhido] = useState(""), [erroFilho, setErroFilho] = useState("");
-  /** O novo local fica dentro deste: o vínculo é o mesmo "Local superior" do cadastro. */
-  const ligarAoPai = async (filho: string) => { if (!api || !cid) return false; try { await api.link(cid, filho, local.id, { kind: "located", label: "Local superior", inverse: "Contém" }); avisarConhecimento(); return true; } catch (e) { setErroFilho(e instanceof Error ? e.message : "Não foi possível vincular."); return false; } };
-  const elegiveis = linhas.filter(r => r.category === "location" && r.id !== local.id && !caminho.some(c => c.id === r.id) && !filhos.some(c => c.id === r.id));
   useEffect(() => {
     let vivo = true;
     const ler = () => { if (api && cid) void api.links(cid, local.id).then(l => { if (vivo) setLinks(l); }, () => { if (vivo) setLinks([]); }); };
@@ -203,7 +200,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
       <CabecalhoFicha nome={local.title} linhas={local.entry?.fields?.type ? <p className="ficha-linha-origem">{local.entry.fields.type}</p> : null}
         retrato={null}
         acoes={<>{mestre && local.entry && <><BotaoDeVisibilidade entry={local.entry}/><button type="button" className="ficha-botao" onClick={() => setEditando(true)}><Pencil size={13} aria-hidden="true"/> Editar</button></>}
-          <MenuDeAcoes rotulo="Mais ações do local" acoes={[...(mestre ? [{ rotulo: "Criar local dentro deste", icone: Plus, acao: () => setCriandoFilho(true) }, { rotulo: "Vincular local existente", icone: MapPin, acao: () => setVinculando(true) }] : []), ...acoesDeFixar(local.entry)]}/></>}/>
+          <MenuDeAcoes rotulo="Mais ações do local" acoes={[{ rotulo: "Abrir em nova guia", icone: ExternalLink, acao: () => abrirEm.abrir(local.spec) }, { rotulo: "Abrir no painel lateral", icone: ExternalLink, acao: () => abrirEm.aoLado(local.spec) }, ...[...filhosDeLocal.acoes(local, mestre), ...acoesDe({ titulo: local.title, entry: local.entry })].map((a, i) => i ? a : { ...a, separa: true })]}/></>}/>
     </section></div>
     </div>
     {hero && <ResumoDoLocal local={local} pai={caminho.length > 1 ? caminho[caminho.length - 2] : undefined} links={links} fixado={acoesDeFixar(local.entry).some(a => /^Desafixar/i.test(a.rotulo))}/>}
@@ -214,11 +211,7 @@ function ConteudoDoLocal({ local, caminho, filhos, linhas, onSelecionar, onOpenC
     {abaAtual === "sobre" && <CartaEmbutidaContext.Provider value={null}><div className="ficha-embutida"><RegistroCompendioPagina key={local.id} id={local.id} onOpenContent={onOpenContent}/></div></CartaEmbutidaContext.Provider>}
     {abaAtual === "inventario" && <ComercioEInventarioDoLocal key={local.id} registro={local.id} nome={local.title} tipo={local.entry?.fields?.type}/>}
     {editando && local.entry && <EditorConhecimento category="location" entry={local.entry} onDone={() => { setEditando(false); refrescar(); }}/>}
-    {erroFilho && <Aviso erro t={erroFilho}/>}
-    {criandoFilho && <EditorConhecimento category="location" entry={null} onDone={id => { setCriandoFilho(false); if (id) void ligarAoPai(id); }}/>}
-    {vinculando && <Modal titulo={`Vincular local a ${local.title}`} onFechar={() => setVinculando(false)} acoes={<button type="button" className="btn-primary" disabled={!escolhido} onClick={() => void ligarAoPai(escolhido).then(ok => { if (ok) { setVinculando(false); setEscolhido(""); } })}>Vincular</button>}>
-      <label>Local existente<select value={escolhido} onChange={e => setEscolhido(e.target.value)}><option value="">Escolher…</option>{elegiveis.map(r => <option key={r.id} value={r.id}>{r.title}</option>)}</select></label>
-      <p className="muted">O local escolhido passa a ficar dentro de {local.title}.</p></Modal>}
+    {filhosDeLocal.janelas}
     {!links && <p role="status" className="muted">Carregando vínculos…</p>}
     {janelas}
   </div>;

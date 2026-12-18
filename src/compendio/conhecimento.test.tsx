@@ -303,7 +303,7 @@ describe("Compêndio unificado", () => {
     const cartao = acoesDoAbutre.closest("li")!.querySelector<HTMLButtonElement>(".cd-card-main")!;
     fireEvent.click(acoesDoAbutre);
     const itens = screen.getAllByRole("menuitem").map(x => x.textContent!.trim());
-    expect(itens).toEqual(["Abrir", "Abrir em nova aba", "Abrir no painel lateral", "Editar", "Gerenciar conhecimento", "Fixar criatura"]);
+    expect(itens).toEqual(["Abrir", "Abrir em nova guia", "Abrir no painel lateral", "Editar", "Gerenciar conhecimento", "Fixar criatura"]);
     fireEvent.keyDown(document.body, { key: "Escape" });
     fireEvent.click(cartao);
     await screen.findByRole("navigation", { name: "Seções da ficha" });
