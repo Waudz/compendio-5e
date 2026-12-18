@@ -8,6 +8,7 @@ import { Modal } from '../ui/Modal';
 import { avisarConhecimento, useCodexApi, useConhecimento, type Conhecimento } from './conhecimento';
 import type { Definicao } from './definicoes';
 import { EditorDefinicao } from './EditorDefinicao';
+import { JanelaDeConhecimento } from './GerenciarConhecimento';
 import { EditorConhecimento, garantirRegistro } from './RegistrosCampanha';
 
 export type SecaoDaCriatura = 'identidade' | 'estatisticas' | 'habilidades';
@@ -51,5 +52,6 @@ export function EditorDeCriatura({ definicao, registro, inicial, onFechar, onFic
         : api?.saveDefinition ? <EditorDefinicao embutido={secao === 'identidade' ? 'oculto' : secao} inicial={definicao} titulo={titulo} onFechar={onFechar} onSalvo={() => { onFichaSalva?.(); salvou('ficha'); }}/>
         : <p className="muted">A ficha só pode ser personalizada em uma campanha com o catálogo disponível.</p>}
     </div>
+    {naFicha && categoria === 'monster' && registro && <JanelaDeConhecimento id={registro.id} embutido onFechar={onFechar}/>}
   </Modal>;
 }

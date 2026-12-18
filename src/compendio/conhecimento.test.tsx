@@ -70,7 +70,8 @@ async function mount(role: "mestre" | "jogador", codex: CodexApi = api(), aventu
 }
 const janela = () => within(screen.getByRole("dialog", { name: "Gerenciar conhecimento" }));
 const nivel = (n: string) => fireEvent.click(janela().getByRole("radio", { name: n }));
-const marcar = (n: string | RegExp) => fireEvent.click(janela().getByRole("checkbox", { name: n }));
+// criatura: cada informação é um interruptor "Jogadores veem"; os demais registros seguem com caixas de seleção
+const marcar = (n: string | RegExp) => { const j = janela(); fireEvent.click(j.queryByRole("checkbox", { name: n }) ?? j.getByRole("switch", { name: typeof n === "string" ? `Jogadores veem ${n}` : n })); };
 const salvarConhecimento = async () => { fireEvent.click(janela().getByRole("button", { name: "Salvar conhecimento" })); await waitFor(() => expect(screen.queryByRole("dialog", { name: "Gerenciar conhecimento" })).toBeNull()); };
 const portal = (name: string) =>
   screen.getByRole("button", { name: new RegExp("^" + name + " ") });
