@@ -11,7 +11,7 @@ import { EditorDefinicao } from './EditorDefinicao';
 import { EditorConhecimento, garantirRegistro } from './RegistrosCampanha';
 
 export type SecaoDaCriatura = 'identidade' | 'estatisticas' | 'habilidades';
-const SECOES: [SecaoDaCriatura, string][] = [['identidade', 'Identidade'], ['estatisticas', 'Estatísticas'], ['habilidades', 'Habilidades']];
+const SECOES: [SecaoDaCriatura, string][] = [['identidade', 'Sobre'], ['estatisticas', 'Estatísticas'], ['habilidades', 'Habilidades']];
 type Camada = 'identidade' | 'ficha';
 
 export function EditorDeCriatura({ definicao, registro, inicial, onFechar, onFichaSalva }: { definicao: Definicao; /** Registro narrativo da campanha: a criatura do Bestiário ou o NPC dono da ficha. */ registro?: Conhecimento; inicial: SecaoDaCriatura; onFechar: () => void; onFichaSalva?: () => void }) {
@@ -40,7 +40,7 @@ export function EditorDeCriatura({ definicao, registro, inicial, onFechar, onFic
   return <Modal titulo={titulo} rotulo={`Editar ${registro?.title ?? definicao.nome}`} onFechar={onFechar} largura={940} alturaFixa>
     <div className="ficha-subnav abas-padrao" role="tablist" aria-label="Seções da edição">{SECOES.map(([id, rotulo]) => <button key={id} type="button" role="tab" aria-selected={secao === id} className={secao === id ? 'active' : ''} onClick={() => setSecao(id)}>{rotulo}</button>)}</div>
     <div hidden={naFicha} onInput={marcar('identidade')} onChange={marcar('identidade')}>
-      {salvas.includes('identidade') ? <p role="status" className="muted">Identidade salva.</p>
+      {salvas.includes('identidade') ? <p role="status" className="muted">Sobre salvo.</p>
         : registro ? <EditorConhecimento embutido entry={registro} category={categoria} onDone={id => (id ? salvou('identidade') : onFechar())}/>
         : <section className="ficha-bloco"><p className="muted">Esta criatura ainda não tem identidade na campanha. Criar não revela nada aos jogadores nem altera o catálogo.</p>
             <button type="button" className="btn-primary" disabled={criando || !api} onClick={() => void criar()}>{criando ? 'Criando…' : 'Criar identidade na campanha'}</button></section>}
