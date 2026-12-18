@@ -13,6 +13,12 @@ web
 ## Product Purpose
 Compêndio 5e is a table companion for running D&D 5e 2014 sessions in Brazilian Portuguese: campaign records, character sheets, creatures, items, encounters and initiative, shared in real time between the game master and the players.
 
+## Domain Model
+- The app opens on **Início** for everyone (game master and players), with the campaign cover, latest journal entry, featured places and the party.
+- People (player characters, NPCs, companions) share one page and one card; only the set of visible fields changes by role. Merchants (NPCs with a shop), companions (NPCs that travel with the party) and places each have their own role.
+- Each person has a real name, an alias and a public name; players only see what the game master has revealed, field by field.
+- Moves like buying, selling and handing out loot go through the same inventory flow for characters, NPCs and the party.
+
 ## Operating Context
 - Played at a physical table: real dice and miniatures; any battle map is shown on a TV by a separate app. The Compêndio is not a virtual tabletop and has no tokens or interactive maps.
 - Long preparation happens outside the app; the Compêndio is used to **run** the session, so speed of finding and acting matters more than richness of editing.
