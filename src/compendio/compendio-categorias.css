@@ -601,3 +601,6 @@
 .cd-vinculos-visiveis { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .cd-vinculos-visiveis li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .cd-vinculos-visiveis li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-vinculo-titulo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cd-vinculo-titulo h3 { margin: 0; }
+.cd-relation-list-edicao .interruptor-visivel { flex: none; }

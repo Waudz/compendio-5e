@@ -62,6 +62,7 @@ import {
   type EdicaoVinculos,
   type ExtraDeDescoberta,
   type CodexLink,
+  type VisibilidadeDoGrupo,
 } from "./conhecimento";
 
 /** Imagens dos registros já baixadas nesta sessão: o nome do arquivo é o hash do conteúdo, então o endereço nunca fica velho.
@@ -326,6 +327,9 @@ export function EditorConhecimento({
     setAdicionados(xs=>[...xs.filter(a=>a.linha.id!==l.id),{source:novo.source,target:novo.target,relation,linha:{...l,id:'draft:'+crypto.randomUUID(),kind:novo.kind,relation:novo.source===idDaPagina?novo.label:novo.inverse,outgoing:novo.source===idDaPagina,role:relation.role}}]);
     setEditandoVinculo(undefined);
   };
+  const [visGrupo, setVisGrupo] = useState<Record<string, VisibilidadeDoGrupo>>({});
+  const grupoSelecionado = gruposDeNpcs.grupos.find(g => g.id === (vinculoPrincipal ?? vinculoAtual));
+  const visibilidadeDoGrupo = grupoSelecionado ? visGrupo[grupoSelecionado.id] ?? grupoSelecionado.visibility : "mestre";
   const vinculosGuardados=vinculos.links.filter(l=>!removidos.includes(l.id));
   const vinculoLiberado=(l:CodexLink)=>vinculoVisivel[l.id]??!!l.revealed;
   const vinculosMudados=():Record<string,boolean>=>Object.fromEntries(vinculosGuardados.filter(l=>l.id in vinculoVisivel&&vinculoVisivel[l.id]!==!!l.revealed).map(l=>[l.id,vinculoVisivel[l.id]]));
@@ -436,6 +440,9 @@ export function EditorConhecimento({
           const chaves = (atual.revealed ?? []).filter(k => !chavesDoOlho.includes(k));
           await api.reveal(active.campaign.id, id, atual.version, { visible: comAparece ? aparece : atual.visible, revealed: [...chaves, ...liberadas], category: atual.category, links: vinculosMudados(), ...(category === "monster" ? { level: nivelDe(atual) } : {}) });
         }
+      }
+      if (category === "npc" && api.salvarGrupoDeNpcs) {
+        for (const g of gruposDeNpcs.grupos) if (visGrupo[g.id] && visGrupo[g.id] !== g.visibility) { await api.salvarGrupoDeNpcs(active.campaign.id, g.id, g.name, visGrupo[g.id]); avisarGrupos(); }
       }
       if (category === "npc" && id && vinculoPrincipal !== null && vinculoPrincipal !== vinculoAtual && api.integrantesDoGrupo) {
         const origem = gruposDeNpcs.grupos.find(g => g.id === vinculoAtual), destino = gruposDeNpcs.grupos.find(g => g.id === vinculoPrincipal);
@@ -620,10 +627,10 @@ export function EditorConhecimento({
       </div>
       </div>
       {category === "npc" && gruposDeNpcs.disponivel && <section className="cd-relations" aria-label="Vínculo principal">
-          <h3>Vínculo principal</h3>
+          <div className="cd-vinculo-titulo"><h3>Vínculo principal</h3>{grupoSelecionado && <InterruptorDeVisibilidade publico={visibilidadeDoGrupo === "jogadores"} campo="o vínculo principal" onTrocar={() => setVisGrupo(x => ({ ...x, [grupoSelecionado.id]: visibilidadeDoGrupo === "jogadores" ? "mestre" : "jogadores" }))}/>}</div>
           <select aria-label="Vínculo principal" value={vinculoPrincipal ?? vinculoAtual} onChange={(e) => setVinculoPrincipal(e.target.value)}>
             <option value="">Sem vínculo</option>{gruposDeNpcs.grupos.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
-          <small className="muted">Local ou organização a que pertence. Os jogadores só o veem se o vínculo estiver visível.</small>
+          <small className="muted">Local ou organização a que pertence. O interruptor vale para todos os NPCs do vínculo.</small>
         </section>}
       {(category === "location" || category === "organization") && !novaForma && vinculosGuardados.length > 0 && <section className="cd-relations" aria-label="Visibilidade dos vínculos">
         <h3>Vínculos que os jogadores veem</h3>
@@ -655,7 +662,7 @@ export function EditorConhecimento({
             rows={dados.rows}
             onOpenContent={() => {}}
             semAbrir
-            controles={{ busy, onEditar: abrirVinculo, onRemover: (l) => removerVinculo(l.id, l.title), ...(comCargos && entry ? { onCargo: (l: CodexLink, c: string) => setCargos((x) => ({ ...x, [l.id]: c })) } : {}) }}
+            controles={{ busy, onEditar: abrirVinculo, onRemover: (l) => removerVinculo(l.id, l.title), ...(category === "npc" && entry ? { visivel: { de: vinculoLiberado, trocar: (l: CodexLink) => setVinculoVisivel(x => ({ ...x, [l.id]: !vinculoLiberado(l) })) } } : {}), ...(comCargos && entry ? { onCargo: (l: CodexLink, c: string) => setCargos((x) => ({ ...x, [l.id]: c })) } : {}) }}
           />
           {!novaForma && category !== "npc" && <small className="muted">Personagens e locais de dentro vêm do vínculo principal de cada NPC e da hierarquia do local; ficam guardados e aparecem na página.</small>}
           {editandoVinculo&&<div className="cd-vinculo-embutido cd-form" role="group" aria-label="Editar vínculo"><strong>{editandoVinculo.title}</strong><label>Tipo de relação<select value={tipoVinculo} onChange={e=>setTipoVinculo(e.target.value)}>{!opcoesVinculo.some(o=>o.valor===tipoVinculo)&&tipoVinculo!==PERSONALIZADA&&<option value={tipoVinculo}>{editandoVinculo.relation}</option>}<OpcoesDeRelacao opcoes={opcoesVinculo}/></select></label>{tipoVinculo===PERSONALIZADA&&<><label>Relação<input value={customVinculo.ida} onChange={e=>setCustomVinculo(c=>({...c,ida:e.target.value}))}/></label><label>Relação inversa<input value={customVinculo.volta} onChange={e=>setCustomVinculo(c=>({...c,volta:e.target.value}))}/></label></>}{comCargos&&COM_CARGO.includes(tipoVinculo.split(':')[0])&&<label>Cargo ou função<input maxLength={80} value={cargoVinculo} onChange={e=>setCargoVinculo(e.target.value)}/></label>}<div className="row"><button type="button" className="btn-primary" disabled={lendoVinculo} onClick={salvarVinculo}>Aplicar</button><button type="button" className="btn-secondary" onClick={()=>setEditandoVinculo(undefined)}>Cancelar</button></div></div>}

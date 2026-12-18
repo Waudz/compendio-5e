@@ -1,4 +1,5 @@
 /** Vínculos de um registro: seleção com miniaturas, relações tipadas e inversas, divulgação por vínculo. */
+import { InterruptorDeVisibilidade } from '../ui/Visibilidade';
 import { Oculto } from './Oculto';
 import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
@@ -51,7 +52,7 @@ export function useVinculos(id: string, data: ReturnType<typeof useLinhasCampanh
 }
 
 /** A divulgação de cada vínculo é feita em "Gerenciar conhecimento"; aqui só a remoção. */
-export type ControlesVinculo = { busy: boolean; onRemover: (link: CodexLink) => void; /** Só quando o banco guarda cargos. */ onCargo?: (link: CodexLink, cargo: string) => void; onEditar?: (link: CodexLink) => void };
+export type ControlesVinculo = { busy: boolean; onRemover: (link: CodexLink) => void; /** Só quando o banco guarda cargos. */ onCargo?: (link: CodexLink, cargo: string) => void; onEditar?: (link: CodexLink) => void; /** Edição: interruptor "Jogadores veem" em cada vínculo já gravado. */ visivel?: { de: (link: CodexLink) => boolean; trocar: (link: CodexLink) => void } };
 /** Várias relações com o mesmo registro viram uma linha: "Residência · Naturalidade". */
 export const descricaoDoVinculo = (l: Pick<CodexLink, 'kind' | 'relation' | 'role'>) => { const nome = nomeDaRelacao(l.kind, l.relation); return l.role ? `${nome} — ${l.role}` : nome; };
 function agrupados(links: CodexLink[]) {
@@ -77,6 +78,7 @@ export function ListaVinculos({ links, rows, controles, onOpenContent, semAbrir 
         </button>
         {marcarOcultos && grupo.every(l => l.revealed === false) && <Oculto/>}
                 {!controles?.onEditar && controles?.onCargo && COM_CARGO.includes(link.kind) && <input className="cd-cargo" aria-label={`Cargo ou função: ${link.title}`} placeholder="Cargo ou função (opcional)" maxLength={80} disabled={controles.busy} defaultValue={link.role ?? ''} onChange={e => controles.onCargo!(link, e.target.value)}/>}
+        {controles?.visivel && !link.id.startsWith('draft:') && <InterruptorDeVisibilidade publico={controles.visivel.de(link)} campo={`o vínculo com ${link.title}`} desativada={controles.busy} onTrocar={() => controles.visivel!.trocar(link)}/>}
         {controles && <button type="button" className="cd-icon" disabled={controles.busy} aria-label={`Remover vínculo com ${link.title}`} onClick={() => controles.onRemover(link)}><Trash2 size={15}/></button>}
       </li>;
     })}</ul>;

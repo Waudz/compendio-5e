@@ -5,7 +5,6 @@ import { avisarConhecimento, EVENTO_CODEX, useCodexApi, useConhecimento } from '
 import { type Enquadramento } from '../imagem/enquadramento';
 import { useCapa, useFichas } from '../RegistrosContext';
 import { BotaoDeVisibilidade } from '../compendio/BotaoDeVisibilidade';
-import { SeloDoRetrato } from '../compendio/SeloDoRetrato';
 import { MarcasDoNpcContext } from '../ficha/acoesDoRegistro';
 import { adotarRetratoDaFicha, salvarRetratoNoRegistro, useImagensDeNpcs } from './retrato';
 
@@ -25,7 +24,7 @@ export function RetratoDoNpc({ id, children }: { id: string; children: ReactNode
   const imagem = useImagensDeNpcs(api, entry ? [entry] : []).get(id) ?? null;
   const gravar = async (dados: Parameters<typeof salvarRetratoNoRegistro>[3]) => { await salvarRetratoNoRegistro(api!, active!.campaign.id, id, dados); avisarConhecimento(); };
   const valor = api && capa && entry ? { imagem, enviar: (arquivo: File, framing: Enquadramento) => gravar({ arquivo, framing }), enquadrar: (framing: Enquadramento) => gravar({ framing }), remover: () => gravar({ remover: true }) } : null;
-  const marcas = entry ? { olho: <BotaoDeVisibilidade entry={entry}/>, marcaDoRetrato: <SeloDoRetrato entry={entry}/> } : null;
+  const marcas = entry ? { olho: <BotaoDeVisibilidade entry={entry}/> } : null;
   return <MarcasDoNpcContext.Provider value={marcas}><Contexto.Provider value={valor}>{children}</Contexto.Provider></MarcasDoNpcContext.Provider>;
 }
 
