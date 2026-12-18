@@ -39,7 +39,7 @@ const abrirSecao = async (nome: string) => { await waitFor(() => expect(menu().g
 const escolherMes = (nome: string) => { fireEvent.click(screen.getByRole("button", { name: "Mês" })); fireEvent.click(screen.getByRole("option", { name: nome })); };
 
 describe("Diário (mestre)", () => {
-  it("cria, edita com data de Harptos, publica; o Início passa a mostrar título, data e só o primeiro parágrafo", async () => {
+  it("cria, edita com data de Harptos, publica; o Início passa a mostrar título, data e o resumo do começo do texto", async () => {
     const registros = registrosEmMemoria("mestre");
     await renderApp({ api: apiC(mestre), registros });
     expect((await screen.findByTestId("diario-vazio")).textContent).toMatch(/Nenhuma entrada compartilhada/);   // Início sem registros: estado vazio
@@ -61,7 +61,8 @@ describe("Diário (mestre)", () => {
     expect(registros.dados[0].meta).toEqual({ sessao: { dia: 3, mes: 12, ano: 1491 }, numero: 1 });   // o número da sessão vem sozinho, na ordem de criação
     fireEvent.click(menu().getByRole("button", { name: "Início" }));
     expect((await screen.findAllByText("3 de Nightal, 1491 DR")).length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Primeiro parágrafo do registro.").length).toBeGreaterThan(0);
+    // o cartão do Início mostra um resumo (até 360 caracteres), não só o primeiro parágrafo
+    expect(document.querySelector(".home-diario-card")?.textContent).toContain("Primeiro parágrafo do registro.");
     expect(screen.getByRole("button", { name: /Abrir no Diário/ })).toBeTruthy();
   });
   it("recusa data inválida e título vazio sem gravar", async () => {

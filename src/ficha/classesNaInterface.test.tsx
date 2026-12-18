@@ -66,7 +66,7 @@ describe("habilidades de classe pela interface", () => {
     render(<Aba inicial={base("paladin", 2)}/>);
     const ataque = within(screen.getByRole("listitem", { name: "Ataque: Ataque desarmado" }));
     fireEvent.click(ataque.getByRole("button", { name: /^Ataque desarmado.*para atingir/ }));
-    fireEvent.click(ataque.getByRole("button", { name: /rolar dano .*: 4 contundente/i }));
+    fireEvent.click(ataque.getByRole("button", { name: /^Dano 4 contundente, rolar/ }));
     expect(ataque.getByRole("status").textContent).toBe("Dano: 4 contundente");
   });
 
