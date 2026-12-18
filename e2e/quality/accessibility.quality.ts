@@ -39,7 +39,7 @@ test('menu contextual abre por teclado e oferece setas para navegar', async ({ p
   const menu = page.getByRole('menu'); await expect(menu).toBeVisible();
   await expect(menu.getByRole('menuitem', { name: 'Abrir', exact: true })).toBeFocused();
   await page.keyboard.press('ArrowDown');
-  await expect(menu.getByRole('menuitem', { name: 'Abrir em nova aba', exact: true })).toBeFocused();
+  await expect(menu.getByRole('menuitem', { name: 'Abrir em nova guia', exact: true })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('menuitem', { name: 'Abrir no painel lateral', exact: true })).toBeFocused();
 });

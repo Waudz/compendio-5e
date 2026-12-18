@@ -447,7 +447,7 @@ function Planos({ boards, ativo, onTrocar, onNovo, onFixar, onMover, onRenomear,
       const grupo = ehPermanente(b) ? fixadas : comuns;
       const i = grupo.findIndex(x => x.id === b.id);
       return <div className="plano-contexto" style={{ left: menu.x, top: menu.y }} role="menu" aria-label={`Opções de ${b.title}`}>
-        {onAbrirEmAba && <button type="button" role="menuitem" onClick={() => { onAbrirEmAba(b); setMenu(null); }}>Abrir em nova aba</button>}
+        {onAbrirEmAba && <button type="button" role="menuitem" onClick={() => { onAbrirEmAba(b); setMenu(null); }}>Abrir em nova guia</button>}
         <button type="button" role="menuitem" onClick={() => { onFixar(b); setMenu(null); }}>{ehPermanente(b) ? "Desafixar" : "Fixar"}</button>
         <button type="button" role="menuitem" onClick={() => { setRenomeando(b.id); setMenu(null); }}>Renomear</button>
         <button type="button" role="menuitem" disabled={i <= 0} onClick={() => { onMover(b.id, -1); setMenu(null); }}>Mover para esquerda</button>
