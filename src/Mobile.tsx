@@ -152,7 +152,8 @@ export function Mobile(_props: Props) {
     const id=crypto.randomUUID();entry.current=id;
     snapshots.current.clear();snapshots.current.set(id,{screen:home,history:[]});
     const atual=window.history.state as {compendioMobile?:boolean;compendioMobileBase?:boolean}|null;
-    if(!atual?.compendioMobile&&!atual?.compendioMobileBase){
+    // também quando o sistema restaurou o app com marcas antigas mas sem nenhuma entrada anterior (history.length 1): sem base o primeiro gesto fecharia o app
+    if((!atual?.compendioMobile&&!atual?.compendioMobileBase)||window.history.length<=1){
       // Abertura sem entrada anterior (PWA instalado, ou reaberto pelo sistema): o primeiro gesto de voltar fecharia o app. Uma entrada-base
       // fica por baixo; o gesto cai nela, o app volta um passo (ou, no Início, sai de vez).
       window.history.replaceState({...atual,compendioMobileBase:true},"",window.location.href);
