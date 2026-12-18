@@ -97,7 +97,9 @@ export function projetarIdentidade(e: Pick<EntradaIdentidade, "identity" | "sour
   // só vai ao banco o que difere do padrão: sem escolha nova, o formato continua o de antes
   const escolhas = CAMPOS_VISIVEIS.filter(k => ehVisivel(e.identity, k) !== (k === "description"));
   if (escolhas.length) settings.visibility = Object.fromEntries(escolhas.map(k => [k, ehVisivel(e.identity, k)]));
-  const gravado: CartaoBanco = { imageUrl: card.imageUrl, title: card.alias ?? "", name: card.name, surname: null, race: card.race, characterClass: card.characterClass, level: card.level, description: card.description,
+  // exibição "só a alcunha": o nome não é mostrado, então também não vai no pacote público (mesma regra do servidor)
+  const nomeNoPacote = e.source.display === "alias" && card.alias ? null : card.name;
+  const gravado: CartaoBanco = { imageUrl: card.imageUrl, title: card.alias ?? "", name: nomeNoPacote, surname: null, race: card.race, characterClass: card.characterClass, level: card.level, description: card.description,
     ...(card.occupation ? { occupation: card.occupation } : {}), ...(card.birthplace ? { birthplace: card.birthplace } : {}), ...(card.residence ? { residence: card.residence } : {}) };
   const meta = { identidadePublica: { settings, card: gravado } };
   if (JSON.stringify(meta).length > MAX_META_IDENTIDADE) throw new Error("A identidade pública está grande demais. Reduza a descrição.");
