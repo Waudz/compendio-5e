@@ -78,3 +78,44 @@ test('arrastar uma aba só anda na horizontal e a barra fica limpa', async ({ pa
   await page.mouse.up();
   await expect(abas.getByRole('tab').first()).toHaveText('Cena');
 });
+
+test('excluir uma página pelo menu da aba, com confirmação', async ({ page }) => {
+  await openDemo(page, 'mestre');
+  await navigate(page, 'Anotações');
+  await page.getByRole('button', { name: 'Nova anotação', exact: true }).click();
+  const abas = page.getByRole('tablist', { name: 'Páginas da anotação' });
+  await abas.getByRole('button', { name: 'Página', exact: true }).click();
+  await expect(abas.getByRole('tab')).toHaveCount(2);
+  await abas.getByRole('tab', { name: 'Página 2', selected: true }).click();
+  await page.getByRole('menuitem', { name: 'Excluir página' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Excluir', exact: true }).click();
+  await expect(abas.getByRole('tab')).toHaveCount(1);
+});
+
+test('excluir página também funciona nas anotações rápidas (gaveta)', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) <= 700, 'Gaveta é do computador.');
+  await openDemo(page, 'mestre');
+  await page.getByRole('button', { name: 'Anotações rápidas', exact: true }).click();
+  const gaveta = page.getByRole('complementary', { name: 'Anotações rápidas' });
+  await gaveta.getByRole('button', { name: 'Nova anotação', exact: true }).click();
+  const abas = gaveta.getByRole('tablist', { name: 'Páginas da anotação' });
+  await abas.getByRole('button', { name: 'Página', exact: true }).click();
+  await abas.getByRole('tab', { name: 'Página 2', selected: true }).click();
+  await page.getByRole('menuitem', { name: 'Excluir página' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Excluir', exact: true }).click();
+  await expect(abas.getByRole('tab')).toHaveCount(1);
+});
+
+test('clique direito numa aba (mesmo fechada) abre o menu e exclui', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) <= 700, 'Clique direito é do computador.');
+  await openDemo(page, 'mestre');
+  await navigate(page, 'Anotações');
+  await page.getByRole('button', { name: 'Nova anotação', exact: true }).click();
+  const abas = page.getByRole('tablist', { name: 'Páginas da anotação' });
+  await abas.getByRole('button', { name: 'Página', exact: true }).click();
+  await abas.getByRole('tab').first().click({ button: 'right' });
+  await expect(abas.getByRole('tab').first()).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('menuitem', { name: 'Excluir página' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Excluir', exact: true }).click();
+  await expect(abas.getByRole('tab')).toHaveCount(1);
+});

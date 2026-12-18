@@ -31,7 +31,9 @@ function Aba({ p, i, ativa, props, renomeando, setRenomeando }: { p: Pagina; i: 
           onBlur={e => { props.onRenomear(p.id, e.target.value); setRenomeando(false); }}
           onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") setRenomeando(false); }}/>
       : <button ref={gatilho} type="button" role="tab" aria-selected={ativa} aria-haspopup={ativa ? "menu" : undefined} aria-expanded={ativa ? aberto : undefined} className="nota-aba-nome" {...listeners}
-          onClick={() => { if (ativa) setAberto(a => !a); else props.onAtiva(p.id); }} onDoubleClick={() => { setAberto(false); setRenomeando(true); }}>{nome}</button>}
+          onClick={() => { if (ativa) setAberto(a => !a); else props.onAtiva(p.id); }} onDoubleClick={() => { setAberto(false); setRenomeando(true); }}
+          title={ativa ? "Toque de novo para renomear, mover ou excluir" : undefined}
+          onContextMenu={e => { if (!window.matchMedia?.("(pointer: fine)").matches) return; e.preventDefault(); if (!ativa) props.onAtiva(p.id); setAberto(true); }}>{nome}</button>}
     <MenuFlutuante aberto={aberto && ativa} ancora={{ gatilho }} rotulo={`Ações de ${nome}`} referencia={menu}>
       {itens.map((a, k) => <Fragment key={a.rotulo}>{a.perigo && k > 0 && <hr/>}<button type="button" role="menuitem" className={a.perigo ? "perigo" : ""} onClick={() => { setAberto(false); a.acao(); }}><a.icone size={14} aria-hidden="true"/> {a.rotulo}</button></Fragment>)}
     </MenuFlutuante>
