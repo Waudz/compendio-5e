@@ -1,7 +1,7 @@
 import { Pencil, X } from 'lucide-react';
 /** Janela "Gerenciar conhecimento": nível, o que fica liberado (inclusive cada vínculo) e uma prévia do que o jogador vê.
  *  Tudo é rascunho até salvar; salvar é uma única operação no servidor (no máximo um aviso) e cancelar não grava nada. */
-import { useContext, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ElementType, type MutableRefObject, type ReactNode } from 'react';
 import { OrigemAbaContext } from '../abrirEmAba';
 import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
@@ -24,12 +24,17 @@ import { ImagemRegistro } from './VisaoRegistro';
 import { useVinculos } from './Vinculos';
 import './conhecimento.css';
 
+/** Partes da edição da criatura: o que cada aba mostra do conhecimento. */
+export type AbaDaCriatura = 'sobre' | 'estatisticas' | 'habilidades';
+const GRUPOS_DA_ABA: Record<AbaDaCriatura, string[]> = { sobre: ['identidade', 'ecologia', 'descricao', 'detalhes'], estatisticas: ['caracteristicas'], habilidades: ['habilidades'] };
+// já editados no formulário da aba Sobre, com o próprio interruptor
+const DO_FORMULARIO = ['name', 'knownName', 'nickname', 'rumor', 'description', 'image'];
 export type Rascunho = Pick<Divulgacao, 'visible' | 'revealed' | 'level' | 'sheet'> & { links: Record<string, boolean>; /** Vinculados ainda desconhecidos que passam a ser conhecidos pelo nome. */ apresentar?: string[] };
 const rotulo = (k: string, l: string, categoria: string) => (k === 'name' ? (categoria === 'npc' ? 'Mostrar nome real' : 'Nome verdadeiro') : k === 'image' ? categoria === 'npc' || categoria === 'monster' ? 'Retrato' : 'Imagem' : l);
 
-export function GerenciarConhecimento({ embutido, extras, acima, alteradoExtra, entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
+export function GerenciarConhecimento({ embutido, aba, onAlterado, extras, acima, alteradoExtra, entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
   /** Recebe a liberação da proteção: quem grava com sucesso a chama antes de fechar ou navegar. */ aoLiberar?: MutableRefObject<() => void>;
-  /** Dentro de outra janela (edição da criatura): sem moldura própria e sem Cancelar. */ embutido?: boolean;
+  /** Dentro de outra janela (edição da criatura): sem moldura própria, sem Cancelar e sem prévia; `aba` diz que parte da ficha mostrar. */ embutido?: boolean; aba?: AbaDaCriatura; /** Avisa a janela hospedeira de que há visibilidade por salvar. */ onAlterado?: (v: boolean) => void;
   /** Limitação do que pode ser liberado agora (banco sem a 0049). */ aviso?: string;
   /** Campos liberáveis a mais (veja `gruposDeChaves`). */ extras?: readonly Campo[];
   /** Controles próprios de quem hospeda a janela (ex.: nome público do personagem-NPC) e se eles têm alteração por salvar. */ acima?: ReactNode; alteradoExtra?: boolean;
@@ -60,9 +65,14 @@ export function GerenciarConhecimento({ embutido, extras, acima, alteradoExtra, 
   const textoMudou = Object.entries(textos).some(([k, v]) => v !== (secoesBase.find(s => s.k === k)?.v ?? ''));
   const alterado = textoMudou || nivel !== base.nivel || liberadas.join() !== base.revealed.join() || links.some(l => ligado(l) !== (base.links[l.id] ?? !!l.revealed)) || apresentar.length > 0 || !!alteradoExtra;
   const liberar = useUnsavedGuard(origem, alterado);
+  useEffect(() => { onAlterado?.(alterado); }, [alterado]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (aoLiberar) aoLiberar.current = liberar;
   const escondido = nivel === 'desconhecido';
-  const grupos = gruposDeChaves(registro, extras), chaves = grupos.flatMap(g => g.chaves);
+  const todosOsGrupos = gruposDeChaves(registro, extras), chaves = todosOsGrupos.flatMap(g => g.chaves);
+  // embutido: só a parte da aba aberta (o estado, porém, é um só e vale para a ficha toda)
+  const grupos = embutido && aba ? todosOsGrupos.filter(g => GRUPOS_DA_ABA[aba].includes(g.id)).map(g => ({ ...g, chaves: g.chaves.filter(c => !DO_FORMULARIO.includes(c.k)) })).filter(g => g.chaves.length > 0) : todosOsGrupos;
+  const naSobre = !embutido || aba === 'sobre';
+  const Envoltorio: ElementType = embutido ? 'div' : 'details';
   const total = chaves.length + links.length;
   const marcadas = escondido ? 0 : chaves.filter(c => estaRevelada(liberadas, c.k)).length + links.filter(ligado).length;
   const escolher = (n: Nivel) => {
@@ -91,15 +101,15 @@ export function GerenciarConhecimento({ embutido, extras, acima, alteradoExtra, 
     {erro && <Aviso erro t={erro}/>}
     <div className="conhecimento-janela">
       <div className="conhecimento-escolhas">
-        <p className="conhecimento-nome">{entry.title}</p>
-        <div className="conhecimento-niveis" role="radiogroup" aria-label="Nível de conhecimento">{niveisDe(entry.category).map(n =>
-          <label key={n}><input type="radio" name="nivel-conhecimento" checked={nivel === n} disabled={busy} onChange={() => escolher(n)}/><span>{rotuloDoNivel(n, entry.category)}</span></label>)}</div>
+        {!embutido && <p className="conhecimento-nome">{entry.title}</p>}
+        {naSobre && <div className="conhecimento-niveis" role="radiogroup" aria-label="Nível de conhecimento">{niveisDe(entry.category).map(n =>
+          <label key={n}><input type="radio" name="nivel-conhecimento" checked={nivel === n} disabled={busy} onChange={() => escolher(n)}/><span>{rotuloDoNivel(n, entry.category)}</span></label>)}</div>}
         {!escondido && (() => { const nomes = grupos.flatMap(g => g.chaves.filter(c => ve(c.k)).map(c => rotulo(c.k, c.l, entry.category))); return nomes.length > 0 && <p className="muted conhecimento-mostra">O jogador vê: {nomes.join(', ')}.</p>; })()}
         {escondido && <p className="muted">{ehDescoberta(entry.category) ? 'Os jogadores não sabem que esta descoberta existe.' : 'Os jogadores não sabem que este registro existe.'}</p>}
         {aviso && <p className="muted" role="note">{aviso}</p>}
         {acima}
         {vazamentos.length > 0 && <p className="conhecimento-aviso" role="note">O nome verdadeiro está oculto, mas aparece no texto liberado em: {vazamentos.join(', ')}. O texto não será alterado.</p>}
-        <details className="conhecimento-avancado"><summary>Avançado: ajustar por campo</summary>
+        <Envoltorio className="conhecimento-avancado">{!embutido && <summary>Avançado: ajustar por campo</summary>}
         <div className="conhecimento-resumo"><span role="status">{marcadas} de {total} informações liberadas</span>
           <button type="button" className="btn-link" disabled={busy || escondido} onClick={() => setLiberadas(presetDe(nivel, registro).sort())}>Restaurar padrão do nível</button></div>
         <fieldset disabled={busy || escondido}><legend>Informações</legend>
@@ -120,16 +130,16 @@ export function GerenciarConhecimento({ embutido, extras, acima, alteradoExtra, 
             </details>;
           })}
         </fieldset>
-        {links.length > 0 && <fieldset disabled={busy || escondido}><legend>Vínculos</legend>
+        {naSobre && links.length > 0 && <fieldset disabled={busy || escondido}><legend>Vínculos</legend>
           <div className="conhecimento-marcas conhecimento-vinculos">{links.map(l =>
             <label key={l.id}><input type="checkbox" aria-label={`Vínculo com ${l.title}`} checked={!escondido && ligado(l)} onChange={e => setVinculos(x => ({ ...x, [l.id]: e.target.checked }))}/>
               <span>{l.title}<small>{[l.relation, l.role].filter(Boolean).join(' · ')}{oculto(l) ? novos.includes(l.targetId) ? ' · o nome será mostrado aos jogadores' : ' · os jogadores ainda não conhecem: não aparece' : ''}</small></span></label>)}</div>
           {faltando.length > 0 && <label className="conhecimento-apresentar"><input type="checkbox" checked={novos.length === faltando.length} onChange={e => setApresentar(e.target.checked ? faltando : [])}/>
             <span>Mostrar também o nome {faltando.length === 1 ? 'do registro vinculado que os jogadores ainda não conhecem' : `dos ${faltando.length} registros vinculados que os jogadores ainda não conhecem`}</span></label>}
         </fieldset>}
-        </details>
+        </Envoltorio>
       </div>
-      <section className="conhecimento-previa" aria-label="O que o jogador vê">
+      {!embutido && <section className="conhecimento-previa" aria-label="O que o jogador vê">
         <h3>O que o jogador vê</h3>
         {escondido ? <p className="muted">Nada: o registro não aparece.</p> : entry.category === 'monster' ? <CriaturaConhecida memoria={`previa:${entry.id}`} entry={{ ...entry, title: titulo,
           sheet: secoesAtuais.filter(s => ve('sheet:' + s.k)), imagePath: ve('image') ? entry.imagePath : undefined, imageDefinitionId: ve('image') && ve('name') ? entry.imageDefinitionId : undefined, revealed: undefined }}
@@ -146,7 +156,7 @@ export function GerenciarConhecimento({ embutido, extras, acima, alteradoExtra, 
           {secoes.map(s => <p key={s.k}><strong>{s.l}:</strong> {s.v}</p>)}
           {vistos.length > 0 && <ul>{vistos.map(l => <li key={l.id}>{[l.relation, nomeAutorizadoDe(l), l.role].filter(Boolean).join(' · ')}</li>)}</ul>}
         </>}
-      </section>
+      </section>}
     </div>
   </>;
   return embutido ? <section className="conhecimento-embutido" aria-label="Visibilidade para os jogadores">{miolo}<div className="conhecimento-embutido-acoes">{botoes}</div></section>
@@ -154,7 +164,7 @@ export function GerenciarConhecimento({ embutido, extras, acima, alteradoExtra, 
 }
 
 /** A janela completa para um registro da campanha: carrega, grava e avisa. Serve à consulta, às listas e aos menus. */
-export function JanelaDeConhecimento({ id, onFechar, onSalvo, embutido }: { id: string; onFechar: () => void; onSalvo?: () => void; /** Dentro da edição da criatura: salvar não fecha nada. */ embutido?: boolean }) {
+export function JanelaDeConhecimento({ id, onFechar, onSalvo, embutido, aba, onAlterado }: { id: string; onFechar: () => void; onSalvo?: () => void; /** Dentro da edição da criatura: salvar não fecha nada. */ embutido?: boolean; aba?: AbaDaCriatura; onAlterado?: (v: boolean) => void }) {
   const data = useLinhasCampanha(), { active } = useCampaigns(), origem = useContext(OrigemAbaContext) ?? 'secao:compendio';
   const vinculos = useVinculos(id, data);
   const entry = data.items.find(e => e.id === id);
@@ -188,5 +198,5 @@ export function JanelaDeConhecimento({ id, onFechar, onSalvo, embutido }: { id: 
       e => { setGravando(false); setErro(e instanceof Error ? e.message : 'Não foi possível salvar o conhecimento.'); avisarConhecimento(); });
   };
   const semFicha = entry.category === 'monster' && criaturas === false;
-  return <GerenciarConhecimento embutido={embutido} aoLiberar={liberar} key={`${entry.id}:${secoes ? 'ficha' : ''}${embutido ? ':' + entry.version : ''}`} aviso={semFicha ? 'Habitat, atributos, defesas e habilidades poderão ser liberados depois que o banco for atualizado (migrações 0049 e 0050).' : undefined} entry={desatualizada ? { ...entry, sheet: secoes } : entry} links={vinculos.links} outros={data.items} busy={gravando} erro={erro || vinculos.error} origem={origem} onCancelar={onFechar} onSalvar={salvar}/>;
+  return <GerenciarConhecimento embutido={embutido} aba={aba} onAlterado={onAlterado} aoLiberar={liberar} key={`${entry.id}:${secoes ? 'ficha' : ''}${embutido ? ':' + entry.version : ''}`} aviso={semFicha ? 'Habitat, atributos, defesas e habilidades poderão ser liberados depois que o banco for atualizado (migrações 0049 e 0050).' : undefined} entry={desatualizada ? { ...entry, sheet: secoes } : entry} links={vinculos.links} outros={data.items} busy={gravando} erro={erro || vinculos.error} origem={origem} onCancelar={onFechar} onSalvar={salvar}/>;
 }
