@@ -23,7 +23,8 @@ import { ehMagico, useVisibilidadeDeItens } from "./compendio/dadosDaCampanha";
 import { ConhecimentoDoItem } from "./compendio/RegistrarComoDescoberta";
 import { BotaoDeVisibilidade } from "./compendio/BotaoDeVisibilidade";
 import { SeloDoRetrato } from "./compendio/SeloDoRetrato";
-import { EyeOff } from "lucide-react";
+import { EyeOff, ExternalLink } from "lucide-react";
+import { monstroSpec } from "./compendio/navegacao";
 import { useFichasComNpcs } from "./npc/estado";
 import { useFichas } from "./RegistrosContext";
 import { useVitais } from "./vitais/loja";
@@ -419,7 +420,9 @@ function FichaDoCatalogo({efetiva,registro,ficha,onOpenContent}:{efetiva:Definic
  // sem registro ainda, o olho cria um ao abrir o conhecimento (é a mesma ação do menu)
  const gerenciar=doRegistro.find(a=>a.rotulo==='Gerenciar conhecimento')?.acao;
  const olho=registro?<BotaoDeVisibilidade entry={registro}/>:gerenciar?<button type="button" className="ficha-botao" aria-label="Gerenciar conhecimento" title="Oculto dos jogadores. Gerenciar conhecimento" onClick={gerenciar}><EyeOff size={16} aria-hidden="true"/></button>:undefined;
- const menu=[...doRegistro.filter(a=>a.rotulo!=='Editar'),...catalogo.acoes.filter(a=>a.rotulo!=='Editar nesta campanha')];
+ const abrirEm=useAbrirEmAba(),alvoDaPagina=monstroSpec(efetiva.id,efetiva.nome);
+ // o mesmo menu do cartão da criatura: abrir, ações do registro e do catálogo
+ const menu=[{rotulo:'Abrir em nova guia',icone:ExternalLink,acao:()=>abrirEm.abrir(alvoDaPagina)},{rotulo:'Abrir no painel lateral',icone:ExternalLink,acao:()=>abrirEm.aoLado(alvoDaPagina)},...[...doRegistro.filter(a=>a.rotulo!=='Editar'),...catalogo.acoes.filter(a=>a.rotulo!=='Editar nesta campanha')].map((a,i)=>i===0?{...a,separa:true}:a)];
  return <><AcoesDoRegistroContext.Provider value={{editar:catalogo.disponivel?()=>setSecao('identidade'):editarRegistro,menu,rotulo:'Mais ações da criatura',olho,marcaDoRetrato:registro?<SeloDoRetrato entry={registro}/>:undefined}}>
    <FichaMonstro {...ficha} inventario={ficha.inventario??<TabelaDeLootDaCriatura monstroId={efetiva.id} nome={efetiva.nome}/>} nota={catalogo.personalizado} onEditarFicha={catalogo.disponivel?aba=>setSecao(aba==='habilidades'||aba==='magias'?'habilidades':'estatisticas'):undefined}/>
   </AcoesDoRegistroContext.Provider>
