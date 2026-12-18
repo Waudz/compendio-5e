@@ -18,7 +18,7 @@ export function BotaoDeVisibilidade({ entry, aoAbrir }: { entry: Conhecimento; /
   if (active?.role !== 'mestre' || previa) return null;
   const selo = seloDoRegistro(entry, entry.category)!, doc = ehRegistroDeDocumento(entry);
   const liberacao = doc ? acaoDeLiberacao(api, active.campaign.id, entry, setErro)[0] : undefined;
-  const pessoa = entry.category === 'npc' || entry.category === 'monster';   // pessoa: um toque mostra ou oculta; o que aparece de cada campo se decide pelos olhos na edição
+  const pessoa = entry.category === 'npc' || entry.category === 'monster' || entry.category === 'location' || entry.category === 'organization';   // pessoa: um toque mostra ou oculta; o que aparece de cada campo se decide pelos olhos na edição
   const nome = doc ? liberacao?.rotulo ?? selo.texto : pessoa ? (entry.visible ? 'Ocultar dos jogadores' : 'Mostrar aos jogadores') : 'Gerenciar conhecimento';
   const alternar = () => { setErro(''); if (api) (entry.category === 'monster' ? definirApareceCriatura : definirAparece)(api, active.campaign.id, entry, !entry.visible).catch(e => setErro(e instanceof Error ? e.message : 'Não foi possível alterar.')); };
   return <>

@@ -296,6 +296,8 @@ export function EditorConhecimento({
   const [removidos,setRemovidos]=useState<string[]>([]);
   const comCargos=useBancoDeIdentidade(),comRumor=useBancoDoCompendio();
   const [cargos,setCargos]=useState<Record<string,string>>({});
+  // local e organização: o mestre decide, vínculo a vínculo, o que os jogadores veem (só os que já existem; os novos nascem com a escolha da criação)
+  const [vinculoVisivel,setVinculoVisivel]=useState<Record<string,boolean>>({});
   const cargosMudados=Object.entries(cargos).filter(([lid,c])=>!removidos.includes(lid)&&c.trim()!==(vinculos.links.find(l=>l.id===lid)?.role??"")).map(([lid,role])=>({id:lid,role:role.trim()}));
   const [adicionados,setAdicionados]=useState<(EdicaoVinculos['adicionar'][number]&{linha:CodexLink})[]>([]);
   const linksDoRascunho=[...vinculos.links.filter(l=>!removidos.includes(l.id)),...adicionados.map(a=>a.linha)];
@@ -324,6 +326,9 @@ export function EditorConhecimento({
     setAdicionados(xs=>[...xs.filter(a=>a.linha.id!==l.id),{source:novo.source,target:novo.target,relation,linha:{...l,id:'draft:'+crypto.randomUUID(),kind:novo.kind,relation:novo.source===idDaPagina?novo.label:novo.inverse,outgoing:novo.source===idDaPagina,role:relation.role}}]);
     setEditandoVinculo(undefined);
   };
+  const vinculosGuardados=vinculos.links.filter(l=>!removidos.includes(l.id));
+  const vinculoLiberado=(l:CodexLink)=>vinculoVisivel[l.id]??!!l.revealed;
+  const vinculosMudados=():Record<string,boolean>=>Object.fromEntries(vinculosGuardados.filter(l=>l.id in vinculoVisivel&&vinculoVisivel[l.id]!==!!l.revealed).map(l=>[l.id,vinculoVisivel[l.id]]));
   const vinculadosEm = (v: Vaga) => linksDoRascunho.filter((l) => l.kind === v.kind && l.outgoing === v.outgoing);
   const candidatos = (v: Vaga) => dados.rows.filter((r) => r.id !== entry?.id && r.category === "location"
     // naturalidade não aceita estabelecimentos; o local superior respeita a escala dos tipos
@@ -425,11 +430,11 @@ export function EditorConhecimento({
         if(falhas.length)avisarAtencao(`O registro foi salvo, mas ${falhas.length} vínculo(s) não puderam ser criados (${falhas.join(', ')}). Adicione-os pela página do registro.`);
       } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
       if (removeImage && id && category === "npc" && entry?.characterSheet && fichas) await esquecerRetratoDaFicha(fichas, id);
-      if (comOlhos && id && ([...liberadas].sort().join() !== liberadasIniciais.current || (comAparece && aparece !== apareceInicial.current))) {
+      if (comOlhos && id && ([...liberadas].sort().join() !== liberadasIniciais.current || (comAparece && aparece !== apareceInicial.current) || Object.keys(vinculosMudados()).length > 0)) {
         const atual = (await api.list(active.campaign.id)).find(x => x.id === id);
         if (atual) {
           const chaves = (atual.revealed ?? []).filter(k => !chavesDoOlho.includes(k));
-          await api.reveal(active.campaign.id, id, atual.version, { visible: comAparece ? aparece : atual.visible, revealed: [...chaves, ...liberadas], category: atual.category, ...(category === "monster" ? { level: nivelDe(atual) } : {}) });
+          await api.reveal(active.campaign.id, id, atual.version, { visible: comAparece ? aparece : atual.visible, revealed: [...chaves, ...liberadas], category: atual.category, links: vinculosMudados(), ...(category === "monster" ? { level: nivelDe(atual) } : {}) });
         }
       }
       if (category === "npc" && id && vinculoPrincipal !== null && vinculoPrincipal !== vinculoAtual && api.integrantesDoGrupo) {
@@ -620,6 +625,11 @@ export function EditorConhecimento({
             <option value="">Sem vínculo</option>{gruposDeNpcs.grupos.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
           <small className="muted">Local ou organização a que pertence. Os jogadores só o veem se o vínculo estiver visível.</small>
         </section>}
+      {(category === "location" || category === "organization") && !novaForma && vinculosGuardados.length > 0 && <section className="cd-relations" aria-label="Visibilidade dos vínculos">
+        <h3>Vínculos que os jogadores veem</h3>
+        <ul className="cd-vinculos-visiveis">{vinculosGuardados.map(l => <li key={l.id}><span>{l.title}<small className="muted"> {[l.relation, l.role].filter(Boolean).join(" · ")}</small></span>
+          <InterruptorDeVisibilidade publico={vinculoLiberado(l)} campo={`o vínculo com ${l.title}`} onTrocar={() => setVinculoVisivel(x => ({ ...x, [l.id]: !vinculoLiberado(l) }))}/></li>)}</ul>
+      </section>}
       <div className="cd-rapido-resto" hidden={rapido}>
       {novaForma && ehFisico(tipo) && !entry && !inicial?.exemplar && <fieldset className="cd-entrega"><legend>Entrega (opcional)</legend>
         <label>Entregar a<select value={destino} onChange={(e) => setDestino(e.target.value)}><option value="">Entregar depois</option>{identidades.items.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
