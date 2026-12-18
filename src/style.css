@@ -1320,10 +1320,10 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .tesouro-itens .item-abrir { grid-area: nome; min-width: 0; overflow-wrap: anywhere; }
 .tesouro-itens .item-rodape { flex-wrap: wrap; justify-content: flex-end; }
 @container ini (max-width: 420px) {
-  .tesouro-itens.lista .item-cartao { grid-template-areas: "nome" "dados" "rodape"; grid-template-columns: minmax(0, 1fr); }
+  .tesouro-itens.lista .item-cartao { grid-template-areas: "nome nome" "dados rodape"; }
 }
 @media (max-width: 700px) {
-  .modal-caixa .tesouro-itens.lista .item-cartao { grid-template-areas: "nome" "dados" "rodape"; grid-template-columns: minmax(0, 1fr); }
+  .modal-caixa .tesouro-itens.lista .item-cartao { grid-template-areas: "nome nome" "dados rodape"; }
 }
 .enc-loot-origem .loot-andamento, .enc-loot-origem .loot-grupo { margin: 0; padding: 0; border: 0; }
 .enc-marca-origem { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
@@ -1896,3 +1896,15 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .mobile-aviso-sair{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:30;max-width:calc(100% - 32px);padding:10px 16px;border-radius:999px;background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.4);font-size:14px;pointer-events:none}
 /* Reserva geral: quem pede menos movimento não recebe nenhuma animação longa, mesmo nas telas sem regra própria */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Aba Tesouro da criatura: estado, resultado e ações em linhas enxutas */
+.loot-obtencao { gap: 6px; margin-bottom: 8px; }
+.loot-estado { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.loot-estado .loot-config { font-weight: 400; font-size: 13px; color: var(--text-2); }
+.loot-resultado-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 14px; }
+.loot-obtencao .loot-resultado { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.loot-obtencao .loot-resultado label { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.loot-obtencao .loot-resultado input { width: 5rem; max-width: 5rem; min-height: 34px; text-align: center; }
+.loot-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.tesouro-itens.lista .item-cartao { grid-template-areas: "nome nome" "dados rodape"; grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; min-height: 0; padding-block: 6px; }
+.tesouro-itens .item-rodape { flex-wrap: nowrap; gap: 6px; }

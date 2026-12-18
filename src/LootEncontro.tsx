@@ -15,7 +15,7 @@ import { JanelaDoExemplar } from "./itens/JanelaDoExemplar";
 import { RecipientesNoEncontro, useRecipientesVinculados } from "./RecipientesNoEncontro";
 import { InventarioNpc } from "./npc/InventarioNpc";
 import { Modal } from "./ui/Modal";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useConfirmar } from "./ui/Confirmar";
 import { configurarCriatura, type Encontro } from "./combate";
 import { chaveDaOrigem, DistribuirContext, motivoIndisponivel, nomeDaOrigem } from "./tesouroDoEncontro";
@@ -57,7 +57,7 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
         <button type="button" className="btn-secondary" onClick={() => salvar(registrarEntrega(enc, l.id, n))} aria-label={`Distribuir ${nome}`}>Distribuir</button>
       </>}
     </>}>
-    <span className="loot-status"><span className="item-quantidade">×{l.quantidade}</span>{l.cd !== undefined && <span>CD {l.cd}</span>}<span>{estado === "Parcialmente distribuído" ? `Parcial, restam ${falta}` : estado}</span></span>
+    <span className="loot-status">{!rapida && <span className="item-quantidade">×{l.quantidade}</span>}{!rapida && l.cd !== undefined && <span>CD {l.cd}</span>}<span>{estado === "Parcialmente distribuído" ? `Parcial, restam ${falta}` : estado}</span></span>
     {l.descricao && <span>{l.descricao}</span>}
     {l.descobertaId && !entrega && falta > 0 && <span>Distribuir um documento exige os encontros salvos na campanha e a migração 0027.</span>}
   </LinhaDeInventario>
@@ -71,7 +71,7 @@ function Linha({ l, enc, salvar, entrega, marcado, onAlternar, onDistribuir, onE
 /** Andamento do loot, agrupado por origem. Cada grupo é recolhível; grupos resolvidos começam fechados. */
 type ConfiguracaoDeTesouro = { permiteCD?: boolean; itens: readonly ItemLoot[]; rotulo: string; editar: (itens: ItemLoot[]) => void };
 
-export function AndamentoLoot({ enc, salvar, coleta, filtro, semTitulo, distribuirOrigem, configuracao, narrativa = false, selecaoApenas = false }: { selecaoApenas?: boolean; narrativa?: boolean; configuracao?: ConfiguracaoDeTesouro; distribuirOrigem?: string; enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta; /** Mostra só as linhas que passam; o encontro inteiro continua sendo o que se salva. */ filtro?: (l: LinhaLoot) => boolean; /** Já está dentro da origem (criatura, tesouro geral, recipiente). */ semTitulo?: boolean }) {
+export function AndamentoLoot({ enc, salvar, coleta, filtro, semTitulo, distribuirOrigem, configuracao, narrativa = false, selecaoApenas = false, topo }: { topo?: ReactNode; selecaoApenas?: boolean; narrativa?: boolean; configuracao?: ConfiguracaoDeTesouro; distribuirOrigem?: string; enc: Encontro; salvar: (e: Encontro) => void; coleta?: Coleta; /** Mostra só as linhas que passam; o encontro inteiro continua sendo o que se salva. */ filtro?: (l: LinhaLoot) => boolean; /** Já está dentro da origem (criatura, tesouro geral, recipiente). */ semTitulo?: boolean }) {
   const {ativas}=useDenominacoesDaCampanha();
   const todas=(enc.atual?.loot??[]).filter(l=>!filtro||filtro(l));
   const linhas = todas.filter(l=>!l.moeda||ativas.includes(l.moeda));
@@ -88,11 +88,13 @@ export function AndamentoLoot({ enc, salvar, coleta, filtro, semTitulo, distribu
     const titulo = l.origem.tipo === "criatura" ? `Tesouro de ${nome}` : nome;
     (grupos.get(chave) ?? grupos.set(chave, { titulo, linhas: [] }).get(chave)!).linhas.push(l);
   }
-  if (!grupos.size) return configuracao ? <LootEditor permiteCD={configuracao.permiteCD} rotulo={configuracao.rotulo} itens={configuracao.itens} onChange={configuracao.editar}/> : null;
+  if (!grupos.size) return configuracao ? <>{topo && <div className="loot-acoes">{topo}</div>}<LootEditor permiteCD={configuracao.permiteCD} rotulo={configuracao.rotulo} itens={configuracao.itens} onChange={configuracao.editar}/></> : null;
   return <div className="loot-andamento" role="group" aria-label={semTitulo ? "Itens e moedas" : "Tesouro"}>
     {todas.some(l=>l.moeda)&&<CartaoMoedas leitura carteira={carteira} ativas={ativas} onDefinir={()=>{}}/>}
-    {distribuirOrigem && entrega && <button type="button" className="btn-secondary"
+    {(distribuirOrigem && entrega || topo) && <div className="loot-acoes">
+    {distribuirOrigem && entrega && <button type="button" className="btn-primary"
       aria-label={`Distribuir tesouro de ${distribuirOrigem}`} disabled={!disponiveis.length || (sel.ativa && !sel.n)} title={!disponiveis.length ? motivoIndisponivel(enc, linhas) : undefined} onClick={() => setDistribuindo(sel.ativa ? sel.marcados : disponiveis.map(l => l.id))}>{sel.ativa ? `Distribuir selecionados (${sel.n})` : "Distribuir tesouro"}</button>}
+    {topo}</div>}
     {distribuirOrigem && entrega && !disponiveis.length && linhas.length > 0 && <p className="muted" role="status">{motivoIndisponivel(enc, linhas)}: o tesouro desta origem ainda não pode ser distribuído.</p>}
     {(!semTitulo || selecaoApenas) && entrega && <BarraDeSelecao selecao={sel} acoes={!selecaoApenas ? <button type="button" className="btn-primary" onClick={() => setDistribuindo([...sel.marcados])}>Distribuir</button> : undefined}/>}
     {[...grupos.entries()].map(([k, g]) => <section key={k} className="loot-grupo">
@@ -174,27 +176,26 @@ export function TesouroDaCriatura({ enc, criaturaId, nome, npcId, salvar, coleta
     const { loot: _l, ...resto } = x; void _l; return loot.length ? { ...resto, loot } : resto;
   }) });
   if(!criatura&&participante)return <TesouroPreparado participante={participante} itens={atuais} nome={nome} gravar={editar}/>;
+  const derrotada = criatura?.situacao === "derrotada", mostrarForm = derrotada && (podeTentar || corrigindo);
+  const editarTesouro = !npcId && participante ? <><button type="button" className="btn-secondary" onClick={() => setEditandoTesouro(true)}>Editar tesouro</button>{editandoTesouro && <Modal titulo={`Editar tesouro de ${nome}`} onFechar={() => setEditandoTesouro(false)} largura={720}><LootEditor permiteCD itens={atuais} onChange={editar} rotulo={nome}/></Modal>}</> : undefined;
   return <div className="tesouro-criatura">{confirmarColeta}
-    {!npcId&&participante&&<><button type="button" className="btn-secondary" onClick={()=>setEditandoTesouro(true)}>Editar tesouro</button>{editandoTesouro&&<Modal titulo={`Editar tesouro de ${nome}`} onFechar={()=>setEditandoTesouro(false)} largura={720}><LootEditor permiteCD itens={atuais} onChange={editar} rotulo={nome}/></Modal>}</>}
     {npcId && coleta && <section aria-label={`Inventário de ${nome}`}><h5>Inventário de {nome}</h5><InventarioNpc noteId={npcId} nome={nome} coleta={{ ...coleta, encontroId: enc.id }}/></section>}
     <div className="loot-obtencao">
-      {criatura && <strong>{criatura.situacao === "derrotada" ? "Derrotada" : "Viva"}</strong>}
+      <p className="loot-estado">{criatura && <strong>{derrotada ? "Derrotada" : "Viva"}</strong>}
+        {condicionados && <span className="loot-config" aria-label="Configuração de obtenção">{[`Teste: ${regra.teste}`, regra.tempo, regra.tentativas === null ? "tentativas sem limite" : `${regra.tentativas} ${regra.tentativas === 1 ? "tentativa" : "tentativas"}`].filter(Boolean).join(" · ")}</span>}</p>
       {condicionados && <>
-        <p className="loot-config" aria-label="Configuração de obtenção">{[`Teste: ${regra.teste}`, regra.tempo, regra.tentativas === null ? "tentativas sem limite" : `${regra.tentativas} ${regra.tentativas === 1 ? "tentativa" : "tentativas"}`].filter(Boolean).join(" · ")}</p>
-        {!!resultados.length && <p role="status">{regra.teste}: {resultados.join(" · ")}</p>}
-        {criatura?.situacao === "derrotada" && (podeTentar || corrigindo ? <form className="loot-resultado" onSubmit={e => { e.preventDefault(); registrar(); }}>
-          <label>Resultado total do teste<input type="number" required step={1} value={entrada} onChange={e => total(e.target.value)}/></label>
-          <button type="submit" className="btn-primary" disabled={!entrada.trim()}>{corrigindo ? "Salvar correção" : "Registrar resultado"}</button>
-          {corrigindo && <button type="button" className="btn-link" onClick={() => { corrigir(false); total(""); }}>Cancelar correção</button>}
-        </form> : null)}
-        {criatura?.situacao === "derrotada" && resultados.length > 0 && !corrigindo &&
-          <button type="button" className="btn-link" onClick={() => { corrigir(true); total(String(resultados.at(-1))); }}>Corrigir último resultado</button>}
-        {criatura?.situacao === "derrotada" && resultados.length > 0 && !corrigindo &&
-          <button type="button" className="btn-link" onClick={() => pedirColeta({ titulo: "Desfazer coleta", texto: `Apagar os resultados do teste de ${nome}? Os materiais voltam a ficar aguardando um novo teste (o que já foi distribuído não muda).`, acao: "Desfazer coleta", perigo: true, fazer: () => { if (!enc.atual) return; salvar({ ...enc, atual: { ...enc.atual, criaturas: enc.atual.criaturas.map(x => { if (x.id !== criaturaId) return x; const { resultadosObtencao: _r, testesObtencao: _t, ...resto } = x as typeof x & { testesObtencao?: unknown }; void _r; void _t; return resto; }) } }); total(""); corrigir(false); } })}>Desfazer coleta</button>}
+        {!!resultados.length && !corrigindo && <p className="loot-resultado-linha" role="status"><span>{regra.teste}: <strong>{resultados.join(" · ")}</strong></span>
+          {derrotada && <><button type="button" className="btn-link" aria-label="Corrigir último resultado" onClick={() => { corrigir(true); total(String(resultados.at(-1))); }}>Corrigir</button>
+          <button type="button" className="btn-link" onClick={() => pedirColeta({ titulo: "Desfazer coleta", texto: `Apagar os resultados do teste de ${nome}? Os materiais voltam a ficar aguardando um novo teste (o que já foi distribuído não muda).`, acao: "Desfazer coleta", perigo: true, fazer: () => { if (!enc.atual) return; salvar({ ...enc, atual: { ...enc.atual, criaturas: enc.atual.criaturas.map(x => { if (x.id !== criaturaId) return x; const { resultadosObtencao: _r, testesObtencao: _t, ...resto } = x as typeof x & { testesObtencao?: unknown }; void _r; void _t; return resto; }) } }); total(""); corrigir(false); } })}>Desfazer coleta</button></>}</p>}
+        {mostrarForm && <form className="loot-resultado" onSubmit={e => { e.preventDefault(); registrar(); }}>
+          <label>{corrigindo ? "Novo resultado" : "Resultado do teste"}<input type="number" required step={1} aria-label="Resultado total do teste" value={entrada} onChange={e => total(e.target.value)}/></label>
+          <button type="submit" className="btn-primary" aria-label={corrigindo ? "Salvar correção" : "Registrar resultado"} disabled={!entrada.trim()}>{corrigindo ? "Salvar" : "Registrar"}</button>
+          {corrigindo && <button type="button" className="btn-link" aria-label="Cancelar correção" onClick={() => { corrigir(false); total(""); }}>Cancelar</button>}
+        </form>}
       </>}
       {criatura?.situacao === "viva" && <label className="mov-pagar"><input type="checkbox" checked={narrativa} onChange={e => setNarrativa(e.target.checked)}/> Permitir entrega narrativa desta criatura</label>}
     </div>
-    <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} filtro={doCorpo} semTitulo selecaoApenas narrativa={narrativa} distribuirOrigem={nome}
+    <AndamentoLoot enc={enc} salvar={salvar} coleta={coleta} filtro={doCorpo} semTitulo selecaoApenas narrativa={narrativa} distribuirOrigem={nome} topo={editarTesouro}
       configuracao={!npcId && participante ? { itens: atuais, rotulo: `loot de ${nome}`, editar, permiteCD: true } : undefined}/>
   </div>;
 }
