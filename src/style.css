@@ -1934,3 +1934,9 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 
 /* Setas do cabeçalho: o histórico é o do navegador. Os botões seguem no DOM (leitores de tela, testes) mas não aparecem nem entram na ordem do Tab. */
 .workspace-history.oculto-visualmente{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Diagnóstico temporário do Voltar (só mestre) */
+.diag-voltar-botao { position: fixed; left: 8px; bottom: 84px; z-index: 9000; padding: 4px 10px; opacity: .8; }
+.diag-voltar { position: fixed; inset: 0; z-index: 9500; background: var(--bg, #121a26); display: flex; flex-direction: column; padding: 8px; gap: 8px; }
+.diag-voltar-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.diag-voltar pre { flex: 1; overflow: auto; margin: 0; font-size: 11px; line-height: 1.35; white-space: pre-wrap; word-break: break-all; user-select: text; }
