@@ -253,7 +253,7 @@ function Workspace({ userId }: { userId: string }) {
   /** Menu dos itens de navegação (botão direito, tecla de menu ou toque prolongado). */
   const showNavMenu = (s:TabSpec,x:number,y:number) => setMenu({x,y,items:[
     {label:"Abrir",onSelect:()=>visit(s)},
-    ...(mobile?[{label:"Abrir em nova aba",onSelect:()=>openContentLink(s,undefined,true)}]:[{label:"Abrir no painel lateral",onSelect:()=>aoLado(s)},{label:"Abrir em nova aba do navegador",onSelect:()=>abrirEmNovaAbaDoNavegador(s,campaignId)}]),
+    ...(mobile?[{label:"Abrir em nova aba",onSelect:()=>openContentLink(s,undefined,true)}]:[{label:"Abrir no painel lateral",onSelect:()=>aoLado(s)},{label:"Abrir em nova guia",onSelect:()=>abrirEmNovaAbaDoNavegador(s,campaignId)}]),
   ]});
 
   const homeSpec: TabSpec = active ? { kind: "campanha", ref: active.campaign.id, title: active.campaign.name } : { kind: "secao", ref: campaignsHub.page };
@@ -379,7 +379,7 @@ function Workspace({ userId }: { userId: string }) {
   const tituloAtual = activeTab instanceof TabNode ? titleOf(activeTab) : "";
   useEffect(() => { document.title = tituloAtual ? `${tituloAtual} · Compêndio` : "Compêndio"; }, [tituloAtual]);
   useEffect(() => () => { document.title = "Compêndio"; }, []);
-  // Endereço próprio de cada tela (computador): colar numa nova aba abre direto nela. A primeira leitura vale só uma vez.
+  // Endereço próprio de cada tela (computador): colar numa nova guia abre direto nela. A primeira leitura vale só uma vez.
   const enderecoInicial = useRef(lerEndereco());
   useEffect(() => {
     const e = enderecoInicial.current;
@@ -397,7 +397,7 @@ function Workspace({ userId }: { userId: string }) {
     aoLado,
     navegar: (s:TabSpec,origem?:string)=>visit(s,origem),
     abrir: (s: TabSpec, origem?: string) => openContentLink(s, origem, true),
-    mostrar: (x: number, y: number, s: TabSpec, origem?: string,extras:MenuItem[]=[], consultar?: () => void) => setMenu({ x, y, items: [{ label: "Abrir", onSelect: () => { if (consultar) consultar(); else if (mobile) openContentLink(s, origem, true); else visit(s, origem); } }, ...(mobile ? [{ label: "Abrir em nova aba", onSelect: () => openContentLink(s, origem, true) }] : [{ label: "Abrir no painel lateral", onSelect: () => aoLado(s, origem) }, { label: "Abrir em nova aba do navegador", onSelect: () => abrirEmNovaAbaDoNavegador(s, campaignId) }]),...extras] }),
+    mostrar: (x: number, y: number, s: TabSpec, origem?: string,extras:MenuItem[]=[], consultar?: () => void) => setMenu({ x, y, items: [{ label: "Abrir", onSelect: () => { if (consultar) consultar(); else if (mobile) openContentLink(s, origem, true); else visit(s, origem); } }, ...(mobile ? [{ label: "Abrir em nova aba", onSelect: () => openContentLink(s, origem, true) }] : [{ label: "Abrir no painel lateral", onSelect: () => aoLado(s, origem) }, { label: "Abrir em nova guia", onSelect: () => abrirEmNovaAbaDoNavegador(s, campaignId) }]),...extras] }),
   }), [openContentLink, mobile, model, visit, aoLado, campaignId]);
 
   // Painel de consulta: o que se abre dentro dele continua nele; seções do menu vão para a área principal.
@@ -411,7 +411,7 @@ function Workspace({ userId }: { userId: string }) {
     mostrar: (x: number, y: number, s: TabSpec, _origem?: string, extras: MenuItem[] = []) => setMenu({ x, y, items: [
       { label: "Abrir", onSelect: () => abrirNoPainel(s) },
       { label: "Abrir na área principal", onSelect: () => noPainel(() => { painel.fechar(); visit(s); }) },
-      { label: "Abrir em nova aba do navegador", onSelect: () => abrirEmNovaAbaDoNavegador(s, campaignId) }, ...extras] }),
+      { label: "Abrir em nova guia", onSelect: () => abrirEmNovaAbaDoNavegador(s, campaignId) }, ...extras] }),
   }), [abrirNoPainel, noPainel, painel, visit, campaignId]);
   const conteudoDoPainel = !mobile && painel.atual ? <PainelConsulta atual={painel.atual} historico={painel.historico} titulo={tituloDaPagina(painel.atual)}
     onIr={pos => noPainel(() => painel.ir(pos))} onFechar={() => noPainel(painel.fechar)} onExpandir={expandirPainel}>

@@ -1,4 +1,4 @@
-// Endereço próprio de cada tela (no fragmento da URL): colar numa nova aba do navegador abre direto naquela tela.
+// Endereço próprio de cada tela (no fragmento da URL): colar numa nova guia do navegador abre direto naquela tela.
 // Formato: #p=<tipo>:<ref>&c=<id da campanha>. Só no fragmento, para não afetar o convite (?convite=) nem o login.
 import { parseTabId, tabId, type TabSpec } from "./workspace";
 
@@ -27,7 +27,7 @@ export function lerEndereco(hash: string = window.location.hash): { spec: TabSpe
   return { spec: alvo, campanha: c && /^[\w-]{1,64}$/.test(c) ? c : undefined };
 }
 
-/** Abre a tela numa nova aba do navegador. */
+/** Abre a tela numa nova guia do navegador. */
 export function abrirEmNovaAbaDoNavegador(s: TabSpec, campanha?: string | null) {
   const url = urlDaPagina(s, campanha);
   if (url) window.open(url, "_blank", "noopener");
