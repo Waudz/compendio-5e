@@ -4,11 +4,21 @@ import { Eye, Lock, Users } from "lucide-react";
 import type { CampoPublico } from "../rules/public-identity";
 import "./visibilidade.css";
 
-/** Sem `onTrocar` é só a marca (privacidade permanente ou leitura); com ele, alterna direto. */
+/** Interruptor pequeno "Jogadores veem" de um campo; fica no canto do campo, na linha do rótulo. */
+export function InterruptorDeVisibilidade({ publico, campo, onTrocar, desativada }: { publico: boolean; campo: string; onTrocar: () => void; desativada?: boolean }) {
+  return <button type="button" role="switch" aria-checked={publico} aria-label={`Jogadores veem ${campo}`} className="interruptor-visivel" disabled={desativada} onClick={onTrocar}>
+    <span aria-hidden="true">Jogadores veem</span><span className="interruptor-trilho" aria-hidden="true"><i/></span></button>;
+}
+
+/** Selo discreto de quem só o mestre (ou o dono) enxerga; campo visível não leva marca nenhuma. */
+export function SoVoce({ campo }: { campo?: string }) {
+  return <span className="so-voce" role="img" aria-label={campo ? `${campo}: só você vê` : "Só você vê"} title="Os jogadores não veem">Só você</span>;
+}
+
+/** Com `onTrocar` vira o interruptor do formulário; sem ele, é só a leitura: nada se o campo é público, "Só você" se é privado. */
 export function Marca({ publico, campo, onTrocar, desativada }: { publico: boolean; campo: string; onTrocar?: () => void; desativada?: boolean }) {
-  const estado = publico ? "visível aos outros jogadores" : "privado", Icone = publico ? Eye : Lock;
-  if (!onTrocar) return <span className="marca-visivel" role="img" aria-label={`${campo}: ${estado}`} title={estado}><Icone size={13} aria-hidden="true"/></span>;
-  return <button type="button" className="marca-visivel" aria-pressed={publico} aria-label={`Mostrar ${campo} aos outros jogadores`} title={`${campo}: ${estado}`} disabled={desativada} onClick={onTrocar}><Icone size={13} aria-hidden="true"/></button>;
+  if (onTrocar) return <InterruptorDeVisibilidade publico={publico} campo={campo} onTrocar={onTrocar} desativada={desativada}/>;
+  return publico ? null : <SoVoce campo={campo}/>;
 }
 
 const OPCOES = [["sheet", "Mostrar informação verdadeira"], ["hidden", "Ocultar informação"], ["custom", "Apresentar outra informação"]] as const;

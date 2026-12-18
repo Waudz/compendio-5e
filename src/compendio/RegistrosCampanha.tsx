@@ -12,7 +12,7 @@ import { capacidadesDoLocal } from "./campos";
 import { ComerciosPorOferta, useOfertasDoRegistro } from "../npc/ComerciosPorOferta";
 import { ComboboxRegistro } from "../ui/ComboboxRegistro";
 import { SeletorRetrato } from "../ui/SeletorRetrato";
-import { Eye, Flag, Image as ImageIcon, Lock, MapPin, UserRound } from "lucide-react";
+import { Eye, Flag, Image as ImageIcon, MapPin, UserRound } from "lucide-react";
 import {VITALIDADES,avisarVida,useBancoDeNpcs,type EstadoVitalidade} from "../npc/estado";
 import {novaOperacao} from "../vitais/vitais";
 import { Modal } from "../ui/Modal";
@@ -203,7 +203,6 @@ const NOVO = "__novo__";
 /** Ocupação e localização do NPC ficam numa linha própria do formulário. */
 /** Campos do NPC que o mestre mostra ou esconde com o olho, direto na edição. */
 const CHAVES_DO_OLHO = ["name", "nickname", "race", "occupation", "birthplace", "residence", "history", "description"];
-const LOCALIZACAO_NPC = ["birthplace", "residence"];   // a Função tem linha própria
 export function EditorConhecimento({
   entry,
   category,
@@ -532,7 +531,7 @@ export function EditorConhecimento({
         ) : (
           <input aria-label={f.label} value={value} maxLength={4000} onChange={(e) => set(e.target.value)} />
         )}
-        {f.ajuda && <small className="muted">{f.ajuda}</small>}
+        {f.ajuda && (category !== "npc" || f.id === "publicName") && <small className="muted">{f.ajuda}</small>}
       </label>
     );
     return rotulo;
@@ -564,7 +563,8 @@ export function EditorConhecimento({
     {!entry && (category === "npc" || (category === "location" && capacidadesDoLocal(fields.type).comercio)) && comercioDisponivel &&
       <label className="check"><input type="checkbox" checked={comercioNoCadastro} onChange={e => setComercioNoCadastro(e.target.checked)}/> Configurar comércio depois de salvar</label>}
 
-      {category === "npc" && <label className="check"><input type="checkbox" checked={aparece} onChange={e => mudarAparece(e.target.checked)}/> Aparece para os jogadores</label>}
+      {category === "npc" && <div className="cd-aparece"><label className="check"><input type="checkbox" checked={aparece} onChange={e => mudarAparece(e.target.checked)}/> Aparece para os jogadores</label>
+        <span className="cd-aparece-acoes">Campos: <button type="button" className="btn-link" onClick={() => setLiberadas([...CHAVES_DO_OLHO])}>Mostrar tudo</button> · <button type="button" className="btn-link" onClick={() => setLiberadas([])}>Ocultar tudo</button></span></div>}
       {documento&&!entry&&<p className="muted">O documento nasce não liberado.</p>}
       <div className="cd-editor-topo">
       <div className="cd-editor-imagem">
@@ -595,22 +595,22 @@ export function EditorConhecimento({
         <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
       </label>}
       <div className="cd-rapido-resto" hidden={rapido}>
-      {category === "npc" && <p className="muted identidade-legenda">Toque no ícone de cada campo: <Eye size={13} aria-hidden="true"/> os jogadores veem; <Lock size={13} aria-hidden="true"/> só você vê.</p>}
-      {campos.filter((f) => !f.long && !(category === "npc" && (LOCALIZACAO_NPC.includes(f.id) || f.id === "occupation" || f.id === "publicName"))).map(campo)}
-      {category==="npc"&&campos.some(f=>f.id==="occupation")&&<div className="cd-editor-funcao">{campos.filter(f=>f.id==="occupation").map(campo)}</div>}
-      {category==="npc"&&<div className="cd-editor-trio">{campos.filter((f) => LOCALIZACAO_NPC.includes(f.id)).map(campo)}</div>}
-      {category==="npc"&&campos.some(f=>f.id==="publicName")&&<SecaoDeExibicao titulo="Nome de exibição" emUso={!!fields.publicName?.trim()}>{campos.filter(f=>f.id==="publicName").map(campo)}</SecaoDeExibicao>}
+      {category==="npc"?<>
+        {["nickname","race","occupation","birthplace","residence","tier"].map(id=>campos.find(f=>f.id===id)).filter((f):f is Campo=>!!f).map(campo)}
+        {campos.filter(f=>!f.long&&!["nickname","race","occupation","birthplace","residence","tier","publicName"].includes(f.id)).map(campo)}
+        {entry&&bancoDeNpcs&&<label>Estado<select value={estadoVital} onChange={e=>setEstadoVital(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>}
+        {campos.some(f=>f.id==="publicName")&&<SecaoDeExibicao titulo="Nome de exibição" emUso={!!fields.publicName?.trim()}>{campos.filter(f=>f.id==="publicName").map(campo)}</SecaoDeExibicao>}
+      </>:campos.filter((f) => !f.long).map(campo)}
       </div>
       {category==="npc"&&!entry&&<button type="button" className="btn-link cd-rapido-alternar" aria-expanded={!rapido} onClick={() => setRapido(r => !r)}>{rapido ? "Mais campos" : "Menos campos"}</button>}
       {novaForma && papeisDoTipo(tipo).map(campoDeAutoria)}
-      {entry&&category==='npc'&&bancoDeNpcs&&<label>Estado<select value={estadoVital} onChange={e=>setEstadoVital(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>}
       </div>
       </div>
       {category === "npc" && gruposDeNpcs.disponivel && <section className="cd-relations" aria-label="Vínculo principal">
           <h3>Vínculo principal</h3>
           <select aria-label="Vínculo principal" value={vinculoPrincipal ?? vinculoAtual} onChange={(e) => setVinculoPrincipal(e.target.value)}>
             <option value="">Sem vínculo</option>{gruposDeNpcs.grupos.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
-          <small className="muted">Cidade, local ou organização a que o NPC pertence. Os jogadores só veem o vínculo se ele estiver visível (em Gerenciar vínculos).</small>
+          <small className="muted">Local ou organização a que pertence. Os jogadores só o veem se o vínculo estiver visível.</small>
         </section>}
       <div className="cd-rapido-resto" hidden={rapido}>
       {novaForma && ehFisico(tipo) && !entry && !inicial?.exemplar && <fieldset className="cd-entrega"><legend>Entrega (opcional)</legend>

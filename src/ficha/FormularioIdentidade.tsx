@@ -1,7 +1,6 @@
 /** Identidade de um personagem de jogador: o MESMO formulário na criação, na edição e na ficha. Raça, classe, nível e antecedente vêm da
  *  ficha (não são pedidos aqui). A narrativa é privada (dono e mestre); o que os outros jogadores veem é só o que a privacidade publicar. */
 import { SecaoDeExibicao } from "../compendio/SecaoDeExibicao";
-import { Eye, Lock } from "lucide-react";
 import type { Ref } from "react";
 import { CampoRetrato } from "../criador/CampoRetrato";
 import type { CharacterDraft } from "../rules/character-domain";
@@ -73,7 +72,6 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
     </SecaoDeExibicao>}
     {olhos?.extras}
     <h3 className="escolha-divisor">Informações pessoais <small>opcional</small></h3>
-    <p className="muted identidade-legenda">Toque no ícone de cada campo: <Eye size={13} aria-hidden="true"/> os outros jogadores veem; <Lock size={13} aria-hidden="true"/> só você e o mestre veem.</p>
     <div className="identidade-origem"><CamposDeOrigem value={historia} onChange={contar} marca={id => marca(ORIGEM_PUBLICA[id], id === "ocupacao" ? "Função" : id === "naturalidade" ? "Naturalidade" : "Residência")}/></div>
     <h3 className="escolha-divisor">Descrição e história <small>opcional</small></h3>
     <div className="campo-visivel"><label>Descrição

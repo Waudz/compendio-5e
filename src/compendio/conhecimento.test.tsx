@@ -261,7 +261,7 @@ describe("Compêndio unificado", () => {
     expect(carta().queryAllByRole("button", { name: /^(Revelar|Ocultar) / })).toHaveLength(0);
     expect(carta().queryByRole("button", { name: "Ver ficha" })).toBeNull();   // NPC sem ficha vinculada
     const editor = () => within(screen.getByRole("dialog", { name: /^Editar (registro|NPC)$/ }));
-    const olhoDe = (campo: string) => editor().getByRole("button", { name: `Mostrar ${campo} aos outros jogadores` });
+    const olhoDe = (campo: string) => editor().getByRole("switch", { name: `Jogadores veem ${campo}` });
     fireEvent.click(editarNaCarta());
     fireEvent.click(await editor().findByRole("checkbox", { name: /Aparece para os jogadores/ }));
     fireEvent.click(olhoDe("Alcunha"));
@@ -274,10 +274,10 @@ describe("Compêndio unificado", () => {
     expect(aparece.checked).toBe(false);   // o rascunho cancelado não ficou
     fireEvent.click(aparece);
     // ligar "aparece" libera o nome; o mestre o oculta de novo, e só alcunha e função saem
-    if (olhoDe("Nome").getAttribute("aria-pressed") === "true") fireEvent.click(olhoDe("Nome"));
-    expect(olhoDe("Nome").getAttribute("aria-pressed")).toBe("false");
-    if (olhoDe("Alcunha").getAttribute("aria-pressed") !== "true") fireEvent.click(olhoDe("Alcunha"));
-    if (olhoDe("Função").getAttribute("aria-pressed") !== "true") fireEvent.click(olhoDe("Função"));
+    if (olhoDe("Nome").getAttribute("aria-checked") === "true") fireEvent.click(olhoDe("Nome"));
+    expect(olhoDe("Nome").getAttribute("aria-checked")).toBe("false");
+    if (olhoDe("Alcunha").getAttribute("aria-checked") !== "true") fireEvent.click(olhoDe("Alcunha"));
+    if (olhoDe("Função").getAttribute("aria-checked") !== "true") fireEvent.click(olhoDe("Função"));
     fireEvent.click(editor().getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: /^Editar (registro|NPC)$/ })).toBeNull());
     expect(revelar).toHaveBeenCalledTimes(1);
