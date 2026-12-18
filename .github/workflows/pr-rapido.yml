@@ -1,0 +1,27 @@
+name: PR rápido
+# Verificação barata em todo pull request: tipos + lint (sem testes, que seguem locais com `npm run check`).
+# Os testes não entram aqui porque a main ainda tem falhas conhecidas; quando ficarem verdes, ligar o `validar.yml` em pull_request.
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: pr-rapido-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tipos-e-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: TypeScript
+        run: npx tsc -b
+      - name: Lint (só erros bloqueiam)
+        run: npm run lint

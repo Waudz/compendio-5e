@@ -159,7 +159,7 @@ export function EntregaComercial({ cid, origem, itens, catalogo = itens, servico
   const opcoes = useMemo(() => [
     ...catalogo.map(i => ({ chave: "p:" + i.item, nome: i.nome, grupo: "Mercadoria", linha: i })),
     ...servicos.map(s => ({ chave: "s:" + s.id, nome: s.name, grupo: s.category || "Serviço", linha: linhaServico(s) })),
-  ], [catalogo, servicos]); // eslint-disable-line react-hooks/exhaustive-deps
+  ], [catalogo, servicos]);  
   const termo = busca.trim().toLocaleLowerCase("pt-BR");
   const encontradas = termo ? opcoes.filter(o => o.nome.toLocaleLowerCase("pt-BR").includes(termo)).slice(0, 8) : [];
 

@@ -551,7 +551,7 @@ export function choices2014(d: CharacterDraft): Choice2014[] {
     out.push({ id: f.escolha + '-talento-atributo', name: 'Aumento de atributo — ' + TALENTOS_2014[f.talento][0], count: 1, kind: 'ability', options: (BONUS_DE_TALENTO[f.talento] ?? []).map((a) => ({ id: a, name: rotuloAtributo(a) })) });
   for (const f of features2014(d))
     for (const e of f.effects.filter((e) => e.type === 'choice')) {
-      let kind: Choice2014['kind'] =
+      const kind: Choice2014['kind'] =
         e.grants === 'spell'
           ? 'spell'
           : e.grants === 'expertise'

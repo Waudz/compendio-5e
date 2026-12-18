@@ -42,7 +42,7 @@ export function EditorEnquadramento({ titulo, src, inicial = ENQUADRAMENTO_PADRA
     const roda = (ev: WheelEvent) => { ev.preventDefault(); zoom(ev.deltaY < 0 ? 1.08 : 1 / 1.08); };   // não passivo: a página não rola junto
     el.addEventListener("wheel", roda, { passive: false });
     return () => el.removeEventListener("wheel", roda);
-  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);    
 
   const sobra = (e: Enquadramento) => {
     const el = quadro.current, n = natRef.current;

@@ -118,7 +118,7 @@ describe("useLinhaRemota", () => {
   });
   it("trocar de campanha recarrega do servidor e não mistura o estado", async () => {
     const a = servidor({ itens: ["da-A"] }), b = servidor({ itens: ["da-B"] });
-    let atual = a.api; const r = renderHook(({ c }) => useLinhaRemota<Est>({ api: c === "A" ? atual : b.api, campaignId: c, vazio: () => ({ itens: [] }), chaveBackup: null }), { initialProps: { c: "A" } });
+    const atual = a.api; const r = renderHook(({ c }) => useLinhaRemota<Est>({ api: c === "A" ? atual : b.api, campaignId: c, vazio: () => ({ itens: [] }), chaveBackup: null }), { initialProps: { c: "A" } });
     await waitFor(() => expect(r.result.current.carga.status === "pronto" && r.result.current.carga.valor.itens).toEqual(["da-A"]));
     r.rerender({ c: "B" }); void atual;
     await waitFor(() => expect(r.result.current.carga.status === "pronto" && r.result.current.carga.valor.itens).toEqual(["da-B"]));

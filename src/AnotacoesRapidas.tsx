@@ -19,7 +19,7 @@ export function AnotacoesRapidas({ onOpenContent, painel }: { onOpenContent: (s:
   const [aberta, setAberta] = useState(false), [montada, setMontada] = useState(false);
   const gaveta = useRef<HTMLElement>(null);
   const alternar = () => setAberta(a => { if (!a) setMontada(true); return !a; });
-  useEffect(() => { window.addEventListener(EVENTO, alternar); return () => window.removeEventListener(EVENTO, alternar); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { window.addEventListener(EVENTO, alternar); return () => window.removeEventListener(EVENTO, alternar); }, []);    
   useEffect(() => {
     if (!aberta) return;
     gaveta.current?.focus({ preventScroll: true });
