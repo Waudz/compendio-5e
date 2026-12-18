@@ -67,7 +67,7 @@ export function AssistentePersonagem(p: PropsAssistente) {
   });
   const irParaPendencia = (e: Etapa) => p.onEtapa(lista.some(([id]) => id === e) ? e : lista[0][0]);
 
-  return <Etapas rotulo="Etapas do personagem" semNumeros etapas={etapas} atual={atual} onIr={p.onEtapa} sequencial={modo === "criar"} rodape={p.concluir}
+  return <Etapas rotulo="Etapas do personagem" semNumeros etapas={etapas} atual={atual} onIr={p.onEtapa} sequencial={modo === "criar"} passos rodape={p.concluir}
     resumo={modo === "criar" ? <Resumo draft={draft} sheet={sheet} pendencias={pendencias} onIr={irParaPendencia}/> : undefined}>
     {atual === "identidade" && <EtapaIdentidade {...p}/>}
     {atual === "raca" && <EtapaRaca {...p}/>}
