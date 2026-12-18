@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { registrarVoltar } from "../voltarInterno";
+import { refazerEntrada, registrarVoltar } from "../voltarInterno";
 
 /** O Voltar do aparelho (gesto do Android, botão do navegador) fecha a janela aberta antes de sair da tela por baixo dela.
  *  O recuo já consumiu uma entrada do histórico; recriamos uma entrada igual à que estava ativa quando a janela abriu (não `history.go(1)`,
@@ -9,9 +9,9 @@ export function useFecharComVoltar(ativo: boolean, fechar: () => void, bloqueado
   useEffect(() => {
     if (!ativo) return;
     const estado = window.history.state;   // a entrada ativa enquanto a janela está aberta
-    return registrarVoltar(() => {
+    return registrarVoltar(evento => {
       if (!ref.current.bloqueado) ref.current.fechar();
-      window.history.pushState(estado, "", window.location.href);
+      refazerEntrada(evento, estado);
       return true;
     });
   }, [ativo]);

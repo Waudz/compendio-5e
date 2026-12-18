@@ -16,7 +16,7 @@ import { type Model, TabNode } from "flexlayout-react";
 import { ArrowLeft, House, Menu, NotebookPen, Swords, UserRound, ScrollText } from "lucide-react";
 import { type NavMode } from "./navigation";
 import { anotarDiagnostico, PainelDiagnosticoVoltar } from "./diagnosticoVoltar";
-import { consumirVoltar, EVENTO_FECHAR_TELA, pedirFicha } from "./voltarInterno";
+import { consumirVoltar, definirCelular, popstateProprio, EVENTO_FECHAR_TELA, pedirFicha } from "./voltarInterno";
 import { Panel } from "./Panel";
 import { AbrirEmAbaContext, OrigemAbaContext } from "./abrirEmAba";
 import { ContextMenu, type MenuState } from "./ContextMenu";
@@ -161,7 +161,9 @@ export function Mobile(_props: Props) {
       window.history.replaceState({...atual,compendioMobileBase:true},"",window.location.href);
       window.history.pushState({compendioMobile:true,compendioMobileEntry:id,compendioMobileScope:scope},"",window.location.href);
     } else window.history.replaceState({...window.history.state,compendioMobile:true,compendioMobileEntry:id,compendioMobileScope:scope},"",window.location.href);
+    definirCelular(true);
     const aoVoltar = (event: PopStateEvent) => {
+      if(popstateProprio())return;
       if(peloBotao.current){peloBotao.current=false;return;}
       if(consumirVoltar(event))return;
       const state=event.state as {compendioMobileEntry?:string;compendioMobileScope?:string;compendioMobileBase?:boolean}|null;
@@ -197,7 +199,7 @@ export function Mobile(_props: Props) {
         setScreen(target.screen);setHistory(target.history);
       });
     };
-    window.addEventListener("popstate",aoVoltar);return()=>{live=false;window.removeEventListener("popstate",aoVoltar);};
+    window.addEventListener("popstate",aoVoltar);return()=>{live=false;definirCelular(false);window.removeEventListener("popstate",aoVoltar);};
   },[scope]);
   const fecharTela = useRef<(id: string) => void>(() => {});
   fecharTela.current = id => { if (id.endsWith(`:${screen.ref}`)) goBack(); };

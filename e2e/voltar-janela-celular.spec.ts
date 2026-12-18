@@ -14,3 +14,20 @@ test('Voltar fecha a janela aberta sem sair da página', async ({ page }) => {
   // um segundo Voltar continua funcionando como antes (volta à lista, não fecha o aplicativo)
   await expect(page).toHaveURL(/compendio-5e/);
 });
+
+// Android: depois que o Voltar fecha a ficha aberta na lista, o gesto seguinte deve levar à tela anterior, não fechar o app.
+test('Voltar da ficha aberta na lista não deixa o gesto seguinte sair do aplicativo', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1440) > 700, 'gesto de celular');
+  await openDemo(page, 'jogador');
+  await navigate(page, 'Personagens');
+  const lista = page.getByRole('button', { name: /^Lydia Valenmoor Clériga/ });
+  await lista.click();
+  await expect(page.getByRole('button', { name: 'Salvar', exact: true })).toBeVisible();
+  const antes = await page.evaluate(() => history.length);
+  await page.goBack();
+  await expect(lista).toBeVisible();                       // a ficha fechou, a lista continua
+  expect(await page.evaluate(() => history.length)).toBe(antes);   // nenhuma entrada nova nasceu sem toque
+  await page.goBack();                                     // o gesto seguinte volta uma tela do app
+  await expect(page).toHaveURL(/compendio-5e/);
+  await expect(page.getByRole('navigation', { name: 'Navegação mobile' })).toBeVisible();
+});

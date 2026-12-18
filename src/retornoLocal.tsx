@@ -1,7 +1,7 @@
 import {flushSync} from 'react-dom';
 import {useContext,useEffect,useRef,useSyncExternalStore,type RefObject} from 'react';
 import {OrigemAbaContext} from './abrirEmAba';
-import {estaVisivel,registrarVoltar} from './voltarInterno';
+import {estaVisivel,refazerEntrada,registrarVoltar} from './voltarInterno';
 const retornos=new Map<string,()=>void>(),ouvintes=new Set<()=>void>();let versao=0;
 const avisar=()=>{versao++;ouvintes.forEach(f=>f());};
 export const retornoLocal=(id:string)=>retornos.get(id);
@@ -21,11 +21,11 @@ export function useRetornoLocal(fechar:()=>void,raiz:RefObject<HTMLElement>){
   const estado=window.history.state;
   const ui=()=>{acao.current();};
   retornos.set(origem,ui);avisar();
-  const remover=registrarVoltar(()=>{
+  const remover=registrarVoltar(evento=>{
    if(!estaVisivel(raiz.current))return false;
    // A tela já mostra a lista quando a entrada é refeita: o Chrome do Android guarda uma imagem da tela em cada entrada do histórico
    // e a usa na animação do gesto de voltar; sem isto ela guardava o registro que acabou de ser fechado (e o piscava).
-   flushSync(()=>{acao.current();});window.history.pushState(estado,'',window.location.href);return true;
+   flushSync(()=>{acao.current();});refazerEntrada(evento,estado);return true;
   });
   return()=>{remover();if(retornos.get(origem)===ui){retornos.delete(origem);avisar();}};
  },[origem,raiz]);
