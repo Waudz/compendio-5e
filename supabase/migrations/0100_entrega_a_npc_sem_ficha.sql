@@ -1,4 +1,4 @@
--- 0100 (NÃO aplicada): distribuir itens e moedas a NPC (ex.: companheiro como o Sett) que NÃO tem ficha de personagem.
+-- 0100 (aplicada em produção em 18/12/2026): distribuir itens e moedas a NPC (ex.: companheiro como o Sett) que NÃO tem ficha de personagem.
 -- Hoje a distribuição (`codex_grant_batch`, 0071) só grava em fichas de personagem; um NPC do Compêndio guarda o inventário em
 -- `codex_npc_inventory` (0025). Esta migração só ACRESCENTA duas funções; nenhuma função, tabela, dado ou permissão existente muda.
 --  * `codex_grant_batch_npc(campanha, itens, moedas, operação)`: só o mestre. Cada linha traz `character` (ficha, entregue pela função da 0071)
