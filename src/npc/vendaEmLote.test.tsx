@@ -37,7 +37,7 @@ async function abrirLoja() {
   const membership: Membership = { role: "mestre", campaign };
   await renderApp({ codex, registros: registrosEmMemoria("mestre"), api: { list: async () => ({ ok: true, data: [membership] }) } as unknown as CampaignApi });
   fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Personagens" }));
-  fireEvent.click(await screen.findByRole("button", { name: /^Gundren/ }));
+  fireEvent.click((await screen.findAllByRole("button", { name: /^Gundren/ }))[0]);   // o cartão e outro atalho levam à mesma página
   fireEvent.click(await screen.findByRole("button", { name: "Inventário" }));
   return { codex, loja, gundren, pagina: within(await screen.findByRole("region", { name: "Estoques de Gundren" })) };
 }
