@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Botao } from "../ui/Botao";
 import { Modal } from "../ui/Modal";
 import { Passo } from "./Movimentacao";
 
@@ -9,14 +10,14 @@ export function DividirQuantidade({ nome, quantidade, alvos, onConfirmar, onFech
   const partes = escolhidos.length >= 2 ? escolhidos.length : escolhidos.length === 1 ? 0 : n;
   const base = Math.floor(quantidade / Math.max(partes, 1)), sobra = quantidade % Math.max(partes, 1);
   const alternar = (id: string) => setMarcados(m => (m.includes(id) ? m.filter(x => x !== id) : [...m, id]));
-  return <Modal titulo="Dividir entre destinatários" largura={420} onFechar={onFechar} acoes={<>
-    <button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
-    <button type="button" className="btn-primary" disabled={partes < 2} onClick={() => onConfirmar(escolhidos.length ? escolhidos : Array(n).fill(""))}>Dividir</button></>}>
-    <p className="mov-ajuda">{quantidade} × {nome}. Marque quem recebe, ou escolha só o número de partes.</p>
-    {!!alvos.length && <div className="dist-parte-lista" role="group" aria-label="Quem recebe">
-      <button type="button" className="btn-link" onClick={() => setMarcados(marcados.length === alvos.length ? [] : alvos.map(a => a.id))}>{marcados.length === alvos.length ? "Limpar" : "Marcar todos"}</button>
-      {alvos.map(a => <label key={a.id} className="mov-pagar"><input type="checkbox" checked={marcados.includes(a.id)} onChange={() => alternar(a.id)}/> {a.nome}</label>)}</div>}
-    {!escolhidos.length && <label className="mov-ajuda">Número de partes <Passo valor={n} min={2} max={quantidade} rotulo="Número de partes" onChange={setN}/></label>}
-    <p className="mov-ajuda" role="status">{partes < 2 ? "Marque pelo menos dois, ou nenhum para escolher só o número de partes." : sobra ? `${partes} partes: ${sobra} ${sobra === 1 ? "fica" : "ficam"} com ${base + 1}, as outras com ${base}.` : `${partes} partes de ${base}.`}</p>
+  return <Modal titulo="Dividir entre destinatários" largura={460} onFechar={onFechar} acoes={<>
+    <Botao onClick={onFechar}>Cancelar</Botao>
+    <Botao variante="primario" disabled={partes < 2} onClick={() => onConfirmar(escolhidos.length ? escolhidos : Array(n).fill(""))}>Dividir</Botao></>}>
+    <p className="dividir-resumo"><strong>{quantidade} × {nome}</strong></p>
+    {!!alvos.length && <section className="dividir-bloco" aria-label="Quem recebe">
+      <div className="dividir-topo"><span>Quem recebe</span><Botao variante="link" onClick={() => setMarcados(marcados.length === alvos.length ? [] : alvos.map(a => a.id))}>{marcados.length === alvos.length ? "Limpar" : "Marcar todos"}</Botao></div>
+      <div className="dividir-lista">{alvos.map(a => <label key={a.id} className="dividir-opcao"><input type="checkbox" checked={marcados.includes(a.id)} onChange={() => alternar(a.id)}/><span>{a.nome}</span></label>)}</div></section>}
+    <div className="dividir-partes" aria-hidden={escolhidos.length > 0} style={escolhidos.length ? { visibility: "hidden" } : undefined}><span>{alvos.length ? "Ou só o número de partes" : "Número de partes"}</span><Passo valor={n} min={2} max={quantidade} rotulo="Número de partes" onChange={setN}/></div>
+    <p className="mov-ajuda dividir-aviso" role="status">{partes < 2 ? "Marque pelo menos dois personagens." : sobra ? `${partes} partes: ${sobra} ${sobra === 1 ? "fica" : "ficam"} com ${base + 1}, as outras com ${base}.` : `${partes} partes de ${base}.`}</p>
   </Modal>;
 }
