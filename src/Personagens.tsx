@@ -77,7 +77,7 @@ function useUrlDoCaminho(caminho: string | null) {
 /** Retrato com URL temporária; sem retrato (ou se falhar) mostra a inicial. */
 function Retrato({ caminho, nome, tamanho = 44 }: { caminho: string | null; nome: string; tamanho?: number }) {
   const url = useUrlDoCaminho(caminho);
-  return url ? <span className="retrato retrato-enquadrado" style={{ width: tamanho, height: tamanho }}><img src={url} alt="" loading="lazy" decoding="async" style={estiloEnquadramento(separar(caminho!).enquadramento)}/></span> : <span className="retrato retrato-inicial" style={{ width: tamanho, height: tamanho }} aria-hidden="true">{nome.slice(0, 1).toLocaleUpperCase("pt-BR") || <UserRound size={18}/>}</span>;
+  return url ? <span className="retrato retrato-enquadrado" style={{ width: tamanho, height: tamanho }}><img src={url} alt="" width={tamanho} height={tamanho} loading="lazy" decoding="async" style={estiloEnquadramento(separar(caminho!).enquadramento)}/></span> : <span className="retrato retrato-inicial" style={{ width: tamanho, height: tamanho }} aria-hidden="true">{nome.slice(0, 1).toLocaleUpperCase("pt-BR") || <UserRound size={18}/>}</span>;
 }
 
 /** Retrato somente leitura do perfil simples, ampliável. */
@@ -403,10 +403,10 @@ function PersonagensConteudo({ onOpenContent, somenteMeus = false, emJanela = fa
     {fichas && locais.length > 0 && <div data-testid="rascunhos-locais"><h2>Rascunhos neste navegador <small className="muted">(experimental)</small></h2>
       <p className="muted">Criados antes do salvamento na campanha. Nada é enviado nem apagado sozinho: envie cada um quando quiser; a cópia local só é removida depois que o servidor confirmar.</p>
       <ul className="criador-locais">{locais.map(g => <li key={g.id}><span><strong>{g.nome}</strong> <small className="muted">nível {g.nivel}</small></span>
-        <span className="row"><button className="btn-secondary" onClick={() => onOpenContent({ kind: "criador", ref: g.id, title: g.nome })} aria-label={`Revisar rascunho local ${g.nome}`}>Revisar</button>
-          <button className="btn-primary" onClick={() => void enviar(g)} disabled={enviando !== null} aria-label={`${enviando === g.id ? "Enviando…" : "Enviar para a campanha"}: ${g.nome}`}>{enviando === g.id ? "Enviando…" : "Enviar para a campanha"}</button>
-          {descartando === g.id ? <><button className="btn-secondary danger" onClick={() => descartar(g)}>Confirmar descarte</button><button className="btn-secondary" onClick={() => setDescartando(null)}>Cancelar</button></>
-            : <button className="btn-secondary danger" onClick={() => setDescartando(g.id)} aria-label={`Descartar rascunho local ${g.nome}`}>Descartar</button>}</span></li>)}</ul></div>}
+        <span className="row"><button type="button" className="btn-secondary" onClick={() => onOpenContent({ kind: "criador", ref: g.id, title: g.nome })} aria-label={`Revisar rascunho local ${g.nome}`}>Revisar</button>
+          <button type="button" className="btn-primary" onClick={() => void enviar(g)} disabled={enviando !== null} aria-label={`${enviando === g.id ? "Enviando…" : "Enviar para a campanha"}: ${g.nome}`}>{enviando === g.id ? "Enviando…" : "Enviar para a campanha"}</button>
+          {descartando === g.id ? <><button type="button" className="btn-secondary danger" onClick={() => descartar(g)}>Confirmar descarte</button><button type="button" className="btn-secondary" onClick={() => setDescartando(null)}>Cancelar</button></>
+            : <button type="button" className="btn-secondary danger" onClick={() => setDescartando(g.id)} aria-label={`Descartar rascunho local ${g.nome}`}>Descartar</button>}</span></li>)}</ul></div>}
     </>}
     {criandoNpc && <EditorConhecimento category="npc" entry={null} onDone={id => { setCriandoNpc(false); avisarRegistros(); if (!id) return; avisarConhecimento(); setAviso(null); onOpenContent(registroSpec(id)); }}/>}
     {(gerenciandoGrupos || grupoEditado) && <JanelaDeGrupos inicial={grupoEditado} onFechar={() => { setGerenciandoGrupos(false); setGrupoEditado(undefined); }} npcs={universo.filter(l => l.npc)}/>}
@@ -554,9 +554,9 @@ export function FichaPagina({ id, onOpenContent }: { id: string; onOpenContent?:
       {novoRetrato && <EditorEnquadramento titulo="Enquadrar retrato" src={novoRetrato.url} proporcao={1} previas={[96, 56]} ocupado={busy} confirmar="Usar esta imagem" onConfirmar={e => void enviarRetrato(e)} onCancelar={fecharNovo}/>}
       {ajustando && retrato && urlRetrato && <EditorEnquadramento titulo="Ajustar enquadramento do retrato" src={urlRetrato} inicial={separar(retrato).enquadramento} proporcao={1} previas={[96, 56]}
         onConfirmar={e => { setRetrato(juntar(retrato, e)); setAjustando(false); }} onCancelar={() => setAjustando(false)}/>}
-      <label>Nome<input value={nome} maxLength={120} onChange={e => setNome(e.target.value)}/></label>
-      <label>Classe<input value={classe} maxLength={40} onChange={e => setClasse(e.target.value)} placeholder="Ex.: Clériga"/></label>
-      <label>Nível<input type="number" min={NIVEL_MIN} max={NIVEL_MAX} value={nivel} onChange={e => setNivel(e.target.value)}/></label>
+      <label>Nome<input name="nome" autoComplete="off" value={nome} maxLength={120} onChange={e => setNome(e.target.value)}/></label>
+      <label>Classe<input name="classe" autoComplete="off" value={classe} maxLength={40} onChange={e => setClasse(e.target.value)} placeholder="Ex.: Clériga"/></label>
+      <label>Nível<input type="number" inputMode="numeric" min={NIVEL_MIN} max={NIVEL_MAX} value={nivel} onChange={e => setNivel(e.target.value)}/></label>
       <label className="check"><input type="checkbox" checked={publico} onChange={e => setPublico(e.target.checked)}/> Visível para a campanha (aparece em Aventureiros no Início)</label>
       </>}
       {subsecao === "inventario" && <section className="ficha-inventario">
@@ -566,7 +566,7 @@ export function FichaPagina({ id, onOpenContent }: { id: string; onOpenContent?:
         <ul>{inventario.map((item, i) => <li key={i}><span>{item}</span><button type="button" className="btn-secondary" onClick={() => setInventario(items => items.filter((_, j) => j !== i))}>Remover</button></li>)}</ul>
         <div className="row"><input aria-label="Nome do item" placeholder="Novo item" value={novoItem} onChange={e => setNovoItem(e.target.value)}/><button type="button" className="btn-secondary" onClick={() => { if (novoItem.trim()) { setInventario(items => [...items, novoItem.trim()]); setNovoItem(""); } }}>Adicionar</button></div>
       </section>}
-      <div className="row"><button className="btn-primary" disabled={busy}>{busy ? "Salvando…" : "Salvar"}</button>
+      <div className="row"><button type="submit" className="btn-primary" disabled={busy}>{busy ? "Salvando…" : "Salvar"}</button>
         {!confirmar ? <button type="button" className="btn-secondary danger" onClick={() => setConfirmar(true)}><Trash2 size={15} aria-hidden="true"/> Excluir</button>
           : <><button type="button" className="btn-secondary danger" disabled={busy} onClick={() => void excluir()}>Confirmar exclusão</button><button type="button" className="btn-secondary" onClick={() => setConfirmar(false)}>Cancelar</button></>}</div>
       {msg && <Aviso erro={!msg.ok} t={msg.t}/>}

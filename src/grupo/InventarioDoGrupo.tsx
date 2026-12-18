@@ -256,7 +256,7 @@ function AdicionarMontaria({ npcs, onModelo, onExistente, onFechar }: { npcs: { 
     <p className="muted">Cria um NPC com a ficha do Bestiário (PV e condições próprios). Carroças e carruagens são itens: adicione-os aos itens do grupo.</p>
     <label className="mov-campo">Criatura<select value={modelo} onChange={e => { const m = MODELOS.find(x => x.id === e.target.value)!; setModelo(m.id); setNome(m.nome); }}>
       {MODELOS.map(m => <option key={m.id} value={m.id}>{m.nome} ({m.detalhe})</option>)}</select></label>
-    <label className="mov-campo">Nome<input value={nome} maxLength={120} onChange={e => setNome(e.target.value)}/></label>
+    <label className="mov-campo">Nome<input name="nome" autoComplete="off" value={nome} maxLength={120} onChange={e => setNome(e.target.value)}/></label>
     {npcs.length > 0 && <>
       <p className="muted">Ou vincule um NPC que já existe:</p>
       <div className="row"><select aria-label="NPC existente" value={existente} onChange={e => setExistente(e.target.value)}><option value="">Escolher…</option>{npcs.map(n => <option key={n.id} value={n.id}>{n.nome}</option>)}</select>

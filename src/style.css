@@ -29,6 +29,7 @@
 /* Tamanho único de texto dos controles (DESIGN.md): sem isto, botões herdavam os 16px do navegador e conviviam com botões ajustados à mão para 12–13px. */
 *{box-sizing:border-box}body{margin:0}button{font:inherit;font-size:14px;cursor:pointer}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+button,a,select,label,input[type=checkbox]{touch-action:manipulation}
 /* Base dos campos: nenhum controle usa o visual nativo do navegador. Baixa especificidade (:where): qualquer regra de componente a substitui. */
 :where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=hidden],[type=button],[type=submit]),select,textarea){background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;min-height:36px;padding:7px 10px;min-width:0}
 :where(select){padding-right:6px}
