@@ -310,8 +310,9 @@ describe("Compêndio unificado", () => {
     expect(aba.queryByText(/SRD/)).toBeNull();
     expect(await codex.list("ca")).toEqual([]);
     // o olho cria o registro e mostra a criatura no nível Relatado (o nome verdadeiro continua oculto)
-    fireEvent.click(within(ficha).getByRole("button", { name: "Mostrar aos jogadores" }));
-    await waitFor(() => expect(within(pagina()).getByRole("button", { name: "Ocultar dos jogadores" })).toBeTruthy());
+    fireEvent.click(within(ficha).getByRole("button", { name: "Mais ações da criatura" }));
+    fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Mostrar aos jogadores" }));
+    await waitFor(async () => expect((await codex.list("ca"))[0]?.visible).toBe(true));
     const [criado] = await codex.list("ca");
     expect(criado.visible).toBe(true);
     expect(criado.revealed).not.toContain("name");
@@ -443,8 +444,9 @@ describe("Compêndio unificado", () => {
     expect(carta().getByRole("button", { name: "Mais ações da criatura" })).toBeTruthy();   // a página continua aberta
     // na prévia sem a imagem revelada não existe imagem para ampliar
     // o olho mostra a criatura no nível Relatado: sem imagem nem nome verdadeiro
-    fireEvent.click(carta().getByRole("button", { name: "Mostrar aos jogadores" }));
-    await waitFor(() => expect(carta().getByRole("button", { name: "Ocultar dos jogadores" })).toBeTruthy());
+    fireEvent.click(carta().getByRole("button", { name: "Mais ações da criatura" }));
+    fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Mostrar aos jogadores" }));
+    await waitFor(() => expect(carta().queryByText("Só você")).toBeNull());
     await alternarPrevia();
     await abrirRegistro('Bestiário','Criatura desconhecida');   // no nível Relatado o nome verdadeiro continua oculto
     const previa=pagina();

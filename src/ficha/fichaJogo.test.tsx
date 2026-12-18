@@ -412,6 +412,9 @@ describe("navegação da edição", () => {
     await semear(); await abrirFicha(); irPara("Sobre");
     expect(await screen.findByRole("button", { name: "Editar personagem" })).toBeTruthy();
     expect((await entrarNaEdicao()).value).toBe("Thorin");
+    // o nome público só aparece quando o nome real fica oculto
+    expect(screen.queryByRole("textbox", { name: "Nome público" })).toBeNull();
+    fireEvent.click(screen.getByRole("switch", { name: /Jogadores veem Nome/ }));
     expect(screen.getByRole("textbox", { name: "Nome público" })).toBeTruthy();
   });
 
