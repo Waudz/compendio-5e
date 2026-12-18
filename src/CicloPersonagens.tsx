@@ -1,3 +1,4 @@
+import { InterruptorDeVisibilidade } from "./ui/Visibilidade";
 import { aoVoltarParaAJanela } from "./ui/aoVoltarParaAJanela";
 import { Carregando } from "./ui/Carregando";
 // Ciclo de vida dos personagens na interface: situação, ofertas e avisos da campanha ativa, e as janelas de renúncia, gestão pelo
@@ -354,8 +355,8 @@ function ExibicaoDoCiclo({ id, dados }: { id: string; dados: ConhecimentoDoCiclo
   useEffect(() => { let vivo = true; void ciclo.lerEstado(id).then(e => { if (vivo) setEstado(e.disponivel ? (e.estado as EstadoVitalidade | null) ?? "vivo" : null); }); return () => { vivo = false; }; }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const alternar = async (v: boolean) => { setAparece(v); setErro(""); if (!(await ciclo.alternarAparece(id))) { setAparece(!v); setErro("Não foi possível salvar. Tente de novo."); } };
   const gravarNomes = async () => { if (comNomes && (nome !== (dados.nomePublico ?? "") || raca !== (dados.racaPublica ?? ""))) { setErro(""); if (!(await ciclo.gravarNomes(id, nome, raca))) setErro("Não foi possível salvar o nome e a raça de exibição."); } };
-  return <div className="cd-form identidade-largo">
-    <label className="check"><input type="checkbox" checked={aparece} onChange={e => void alternar(e.target.checked)}/> Aparece para os jogadores</label>
+  return <div className="cd-form identidade-largo ciclo-exibicao">
+    <div className="ciclo-aparece"><InterruptorDeVisibilidade publico={aparece} campo="" texto="Aparece para os jogadores" onTrocar={() => void alternar(!aparece)}/></div>
     {estado && <label>Estado<select value={estado} onChange={e => { const v = e.target.value as EstadoVitalidade; setEstado(v); void vidas.definir(id, v); }}>{VITALIDADES.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label>}
     {comNomes && <SecaoDeExibicao emUso={!!(nome.trim() || raca.trim())}>
       <label>Nome público<input maxLength={120} value={nome} placeholder="Igual ao nome" onChange={e => setNome(e.target.value)} onBlur={() => void gravarNomes()}/></label>

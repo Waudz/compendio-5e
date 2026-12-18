@@ -264,15 +264,15 @@ describe("Compêndio unificado", () => {
     const editor = () => within(screen.getByRole("dialog", { name: /^Editar (registro|NPC)$/ }));
     const olhoDe = (campo: string) => editor().getByRole("switch", { name: `Jogadores veem ${campo}` });
     fireEvent.click(editarNaCarta());
-    fireEvent.click(await editor().findByRole("checkbox", { name: /Aparece para os jogadores/ }));
+    fireEvent.click(await editor().findByRole("switch", { name: /Aparece para os jogadores/ }));
     fireEvent.click(olhoDe("Alcunha"));
     fireEvent.click(editor().getByRole("button", { name: "Cancelar" }));
     expect(revelar).not.toHaveBeenCalled();
     expect(await codexDemo(false, "ca").list("ca")).toEqual([]);
     expect((await codexDemo(false, "ca").feed("ca")).unread).toBe(0);
     fireEvent.click(editarNaCarta());
-    const aparece = (await editor().findByRole("checkbox", { name: /Aparece para os jogadores/ })) as HTMLInputElement;
-    expect(aparece.checked).toBe(false);   // o rascunho cancelado não ficou
+    const aparece = await editor().findByRole("switch", { name: /Aparece para os jogadores/ });
+    expect(aparece.getAttribute("aria-checked")).toBe("false");   // o rascunho cancelado não ficou
     fireEvent.click(aparece);
     // ligar "aparece" libera o nome; o mestre o oculta de novo, e só alcunha e função saem
     if (olhoDe("Nome").getAttribute("aria-checked") === "true") fireEvent.click(olhoDe("Nome"));
