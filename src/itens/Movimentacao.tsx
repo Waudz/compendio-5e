@@ -119,7 +119,7 @@ export function JanelaMovimentacao({ modo, origem, contrapartes, contraparteInic
         <div className="mov-resumo"><div><strong>{t.total}</strong><small>{unidades} {unidades === 1 ? "unidade" : "unidades"}</small></div>
           {comPreco && <span className="mov-total" aria-label={t.total}>{textoDoTotal(total)}</span>}</div>
         {comPreco && !semPagamento && <><label className="mov-pagar"><input type="checkbox" checked={pagar} disabled={ocupado} onChange={e=>setPagar(e.target.checked)}/> {t.pagar}</label><p className="mov-ajuda">{t.ajuda?.[pagar ? 1 : 0]}</p></>}
-        {!unico && <p className="mov-ajuda" role="status">Mover vários itens de uma vez exige a atualização 0041 do banco. Retire as outras linhas e repita para cada item.</p>}
+        {!unico && <p className="mov-ajuda" role="status">Mover vários itens de uma vez não está disponível nesta campanha. Retire as outras linhas e repita para cada item.</p>}
         {erro && <Aviso erro t={erro}/>}
       </div>
     </div>

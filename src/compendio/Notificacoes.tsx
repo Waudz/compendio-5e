@@ -90,6 +90,6 @@ export function SinoNotificacoes({onOpenContent}:{onOpenContent:(s:TabSpec)=>voi
    abrir:()=>{abrirPagina(registroSpec(n.entry_id,n.title));if(!n.read_at)marcar(n.id);},ler:()=>marcar(n.id)})),
   ...ciclo.avisos.map(a=>({chave:'p'+a.id,quando:a.createdAt,titulo:a.title,categoria:'character',lida:!!a.readAt,texto:nomes[a.id]?`${TEXTO_AVISO[a.kind]}: ${nomes[a.id]}`:TEXTO_AVISO[a.kind],abrir:()=>abrirAviso(a),ler:()=>ler(a.id)}))].sort((x,y)=>y.quando.localeCompare(x.quando));
  if(previa)return null;
- return <><button ref={sino} className="cd-bell" aria-label={`Notificações${naoLidas?', '+naoLidas+' não lidas':''}`} aria-expanded={open} onClick={()=>{setOpen(v=>!v);data.refresh();}}><Bell size={18}/>{naoLidas>0&&<span className="cd-badge">{naoLidas>99?'99+':naoLidas}</span>}</button>
+ return <><button type="button" ref={sino} className="cd-bell" aria-label={`Notificações${naoLidas?', '+naoLidas+' não lidas':''}`} aria-expanded={open} onClick={()=>{setOpen(v=>!v);data.refresh();}}><Bell size={18}/>{naoLidas>0&&<span className="cd-badge">{naoLidas>99?'99+':naoLidas}</span>}</button>
  {open&&<PainelDeNotificacoes ancora={sino} itens={itens} naoLidas={naoLidas} ocupado={data.busy} erro={error||data.error} onTodas={()=>void markAll()} onFechar={()=>setOpen(false)}/>}</>;
 }

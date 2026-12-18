@@ -89,7 +89,7 @@ function EspacoComPrevia({userId}:{userId:string}) {
 
 function CampaignLoadError() {
   const { refresh } = useCampaigns();
-  return <div role="alert">Não foi possível carregar suas campanhas. <button onClick={() => void refresh()}>Tentar novamente</button></div>;
+  return <div role="alert">Não foi possível carregar suas campanhas. <button type="button" onClick={() => void refresh()}>Tentar novamente</button></div>;
 }
 
 function Workspace({ userId }: { userId: string }) {
@@ -368,10 +368,10 @@ function Workspace({ userId }: { userId: string }) {
     const tab = activeTab instanceof TabNode ? activeTab : null; if (!tab) return null;
     const h = historyOf(tab), id = tab.getId(), local = retornoLocal(id) ?? passosLocais(id)?.voltar;
     return <div className="workspace-cabecalho" data-retorno={retornoVersao}>
-      <span className="workspace-history"><button title="Voltar na aba" aria-label="Voltar na aba" disabled={h.index === 0 && !local} onClick={() => { if (local) unsaved.api.guard([id], local); else step(id, h.index - 1); }}><ArrowLeft size={14}/></button>
-        <button title="Avançar na aba" aria-label="Avançar na aba" disabled={h.index === h.pages.length - 1 && !passosLocais(id)?.avancar} onClick={() => { const l = passosLocais(id)?.avancar; if (l) l(); else step(id, h.index + 1); }}><ArrowRight size={14}/></button></span>
+      <span className="workspace-history"><button type="button" title="Voltar na aba" aria-label="Voltar na aba" disabled={h.index === 0 && !local} onClick={() => { if (local) unsaved.api.guard([id], local); else step(id, h.index - 1); }}><ArrowLeft size={14}/></button>
+        <button type="button" title="Avançar na aba" aria-label="Avançar na aba" disabled={h.index === h.pages.length - 1 && !passosLocais(id)?.avancar} onClick={() => { const l = passosLocais(id)?.avancar; if (l) l(); else step(id, h.index + 1); }}><ArrowRight size={14}/></button></span>
       <span className="workspace-titulo" title={titleOf(tab)}>{titleOf(tab)}</span>
-      <button className="grp-close" title="Alternar tela cheia" aria-label="Alternar tela cheia" onClick={() => { const app = document.querySelector<HTMLElement>(".app"); void (document.fullscreenElement ? document.exitFullscreen?.() : app?.requestFullscreen?.())?.catch(() => {}); }}><Maximize size={14}/></button>
+      <button type="button" className="grp-close" title="Alternar tela cheia" aria-label="Alternar tela cheia" onClick={() => { const app = document.querySelector<HTMLElement>(".app"); void (document.fullscreenElement ? document.exitFullscreen?.() : app?.requestFullscreen?.())?.catch(() => {}); }}><Maximize size={14}/></button>
     </div>;
   })();
   const abrirEmAba = useMemo(() => ({

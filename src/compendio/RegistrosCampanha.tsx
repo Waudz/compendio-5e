@@ -1,3 +1,4 @@
+import { avisarAtencao } from "../ui/aviso";
 import { carregarNarrativa } from "../catalogue/sistemas/dnd5e-2014/narrativas";
 import { SecaoDeExibicao } from './SecaoDeExibicao';
 import { esquecerRetratoDaFicha } from "../npc/retrato";
@@ -184,7 +185,7 @@ export function RegistrarDescoberta({ category, id, onOpenContent }: { category:
   if (category === "item" && !registered) return null;
   return (
     <div className="cd-registrar">
-      <button className="btn-secondary" disabled={!!error || loading || busy} title={error} onClick={open}>
+      <button type="button" className="btn-secondary" disabled={!!error || loading || busy} title={error} onClick={open}>
         {registered ? <ExternalLink size={15} aria-hidden="true" /> : <ScrollText size={15} aria-hidden="true" />}{" "}
         {registered ? "Abrir registro da campanha" : "Registrar na campanha"}
       </button>
@@ -415,7 +416,7 @@ export function EditorConhecimento({
             await api.link(active.campaign.id,await resolver(op.source),await resolver(op.target),op.relation);
           }catch{falhas.push(op.relation.label);}
         }
-        if(falhas.length)window.alert(`O registro foi salvo, mas ${falhas.length} vínculo(s) não puderam ser criados (${falhas.join(', ')}). Adicione-os pela página do registro.`);
+        if(falhas.length)avisarAtencao(`O registro foi salvo, mas ${falhas.length} vínculo(s) não puderam ser criados (${falhas.join(', ')}). Adicione-os pela página do registro.`);
       } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
       if (removeImage && id && category === "npc" && entry?.characterSheet && fichas) await esquecerRetratoDaFicha(fichas, id);
       if (category === "npc" && id && ([...liberadas].sort().join() !== liberadasIniciais.current || aparece !== apareceInicial.current)) {

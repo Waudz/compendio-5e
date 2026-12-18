@@ -329,12 +329,12 @@ export function PlanningPanel({ initialBoardId, onOpenContent }: { initialBoardI
     </div>}
     <h1>Anotações</h1>
     {carregado && boards.length > 0 && <Planos boards={boards} ativo={boardId} onTrocar={id => void trocarPlano(id)} onNovo={() => void novoPlano()} onFixar={b => void alternarFixacao(b)} onMover={(id, d, alvo) => void moverPlano(id, d, alvo)} onRenomear={(b, t) => void renomearPlano(b, t)} onExcluir={solicitarExclusaoPlano} onAbrirEmAba={onOpenContent ? b => onOpenContent({ kind: "secao", ref: `planejamento:${b.id}`, title: `Anotações · ${b.title}` }) : undefined}/>}
-    {erro && <div className="notice err" role="alert">{erro} <button className="btn-link" onClick={() => { setErro(null); setCarregado(false); void carregar(); }}>Tentar de novo</button></div>}
+    {erro && <div className="notice err" role="alert">{erro} <button type="button" className="btn-link" onClick={() => { setErro(null); setCarregado(false); void carregar(); }}>Tentar de novo</button></div>}
     {aviso && <div className="notice err" role="alert">{aviso}</div>}
     {!carregado && <p className="muted" role="status">Carregando anotações…</p>}
     {sel.length > 0 && <div className="selecao-barra" role="toolbar" aria-label="Seções selecionadas"><strong>{sel.length} {sel.length === 1 ? "seção selecionada" : "seções selecionadas"}</strong>
-      <button className="btn-secondary danger" onClick={() => void excluirSecoesUI(sel)}><Trash2 size={14} aria-hidden="true"/> Excluir {sel.length === 1 ? "seção" : "seções"}</button>
-      <button className="btn-secondary" onClick={() => setSel([])}>Limpar seleção</button></div>}
+      <button type="button" className="btn-secondary danger" onClick={() => void excluirSecoesUI(sel)}><Trash2 size={14} aria-hidden="true"/> Excluir {sel.length === 1 ? "seção" : "seções"}</button>
+      <button type="button" className="btn-secondary" onClick={() => setSel([])}>Limpar seleção</button></div>}
     {carregado && board && <DndContext sensors={mobile && active?.role!=="mestre" ? [] : sensores} collisionDetection={args => { const hits = pointerWithin(args); return hits.length ? hits : rectIntersection(args).length ? rectIntersection(args) : closestCorners(args); }} onDragStart={e => setArrastando(String(e.active.id))} onDragCancel={() => setArrastando(null)} onDragEnd={soltar}><div className={mobile ? "quadro quadro-mobile" : "quadro"} role="list" aria-label="Colunas do planejamento" onClick={e => { if (e.target === e.currentTarget) setSel([]); }}>
       {quadro.colunas.map(col => <Coluna key={col.id} id={col.id} largura={col.largura ?? LARGURA_PADRAO} mobile={mobile} onLargura={w => gravar(q => redimensionarColuna(q, col.id, w))}>
         <SortableContext items={col.secoes.map(s => `secao:${s.id}`)} strategy={verticalListSortingStrategy}>
@@ -374,10 +374,10 @@ export function PlanningPanel({ initialBoardId, onOpenContent }: { initialBoardI
                     onUsarRemoto={() => mexer(id, y => { const r = x.conflito?.registro; return r ? { ...y, base: r, titulo: r.title, blocos: r.content, editou: false, chave: y.chave + 1, conflito: null } : y; })}
                     onManter={() => { mexer(id, y => x.conflito?.registro ? { ...y, base: { ...y.base, version: x.conflito.registro.version }, conflito: null } : { ...y, conflito: null }); agendar(id); }}
                     onFechar={() => mexer(id, y => ({ ...y, conflito: null }))}/>}
-                  {x?.erro && <p role="alert" className="notice err">{x.erro} <button className="btn-link" onClick={() => void salvar(id)}>Tentar de novo</button></p>}
+                  {x?.erro && <p role="alert" className="notice err">{x.erro} <button type="button" className="btn-link" onClick={() => void salvar(id)}>Tentar de novo</button></p>}
                 </div>
                 <div className="cartao-rodape">
-                  <button className="icon danger excluir-cartao-discreto" aria-label={`Excluir cartão ${c.title}`} title="Excluir cartão" onClick={() => void excluirCartao(id)}><Trash2 size={13}/></button>
+                  <button type="button" className="icon danger excluir-cartao-discreto" aria-label={`Excluir cartão ${c.title}`} title="Excluir cartão" onClick={() => void excluirCartao(id)}><Trash2 size={13}/></button>
                 </div>
               </Ordenavel>;
             })}</ListaSecao>

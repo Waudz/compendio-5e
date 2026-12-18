@@ -84,7 +84,7 @@ describe("janela de venda", () => {
   it("sem a atualização do banco só uma linha por operação; não há movimentação parcial escondida", () => {
     const { j } = abrir("venda", { emLote: false, contraparteInicial: "p1" });
     expect((j.getByRole("button", { name: "Confirmar venda" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(j.getByText(/exige a atualização 0041/)).toBeTruthy();
+    expect(j.getByText(/não está disponível nesta campanha/)).toBeTruthy();
     fireEvent.click(j.getByRole("button", { name: "Retirar Tocha da operação" })); fireEvent.click(j.getByRole("button", { name: "Retirar Rações da operação" }));
     expect((j.getByRole("button", { name: "Confirmar venda" }) as HTMLButtonElement).disabled).toBe(false);
   });

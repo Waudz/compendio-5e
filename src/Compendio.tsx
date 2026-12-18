@@ -90,7 +90,7 @@ function useCatalogueCampaign(onOpenContent: (s: TabSpec) => void) {
       ) : (
         <>
           <p>Escolha ou entre em uma campanha para consultar o Compêndio.</p>
-          <button
+          <button type="button"
             className="btn-primary"
             onClick={() => onOpenContent({ kind: "secao", ref: "campanhas" })}
           >
@@ -239,7 +239,7 @@ function CompendioInicio({
   return <div className="content compendio-inicio cd-home" ref={root} data-wide={wide}>
    <h1>Compêndio</h1><PesquisaGlobal query={query} onQuery={setQuery} onOpenContent={onOpenContent}/>
    {!query.trim()&&<>{!wide&&<div className="ficha-subnav abas-padrao compendio-abas" role="group" aria-label="Áreas do Compêndio">{(['Campanha','Regras'] as const).map(g=><button key={g} type="button" className={grupo===g?'active':''} aria-pressed={grupo===g} onClick={()=>setGrupo(g)}>{g}</button>)}</div>}
-   <div className="cd-home-groups">{(wide?['Campanha','Regras'] as const:[grupo]).map(g=><section key={g} aria-label={g}>{wide&&<h2>{g}</h2>}<div className="compendio-portais">{grupos[g].map(({id,nome,descricao,Icon})=><button key={id} className="compendio-portal" onClick={e=>{const s=categoriaSpec(id);if(!links.aoClicar(e,s))onOpenContent(s);}} onAuxClick={e=>links.aoBotaoDoMeio(e,categoriaSpec(id))} onContextMenu={e=>links.aoClicarDireito(e,categoriaSpec(id))}><span><strong>{nome}{id==='descobertas'&&notices.feed.discoveries>0&&<span className="cd-badge">{notices.feed.discoveries}<span className="sr-only"> {notices.feed.discoveries===1?'novidade':'novidades'}</span></span>}</strong>{' '}<small>{descricao}</small></span><Icon className="compendio-portal-arte" aria-hidden="true"/><ChevronRight size={18} aria-hidden="true"/></button>)}</div></section>)}</div></>}
+   <div className="cd-home-groups">{(wide?['Campanha','Regras'] as const:[grupo]).map(g=><section key={g} aria-label={g}>{wide&&<h2>{g}</h2>}<div className="compendio-portais">{grupos[g].map(({id,nome,descricao,Icon})=><button type="button" key={id} className="compendio-portal" onClick={e=>{const s=categoriaSpec(id);if(!links.aoClicar(e,s))onOpenContent(s);}} onAuxClick={e=>links.aoBotaoDoMeio(e,categoriaSpec(id))} onContextMenu={e=>links.aoClicarDireito(e,categoriaSpec(id))}><span><strong>{nome}{id==='descobertas'&&notices.feed.discoveries>0&&<span className="cd-badge">{notices.feed.discoveries}<span className="sr-only"> {notices.feed.discoveries===1?'novidade':'novidades'}</span></span>}</strong>{' '}<small>{descricao}</small></span><Icon className="compendio-portal-arte" aria-hidden="true"/><ChevronRight size={18} aria-hidden="true"/></button>)}</div></section>)}</div></>}
   </div>;
 }
 

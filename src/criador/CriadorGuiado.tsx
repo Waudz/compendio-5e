@@ -490,7 +490,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
 
   if (carga === "carregando") return <Carregando texto="Carregando personagem…" forma="ficha"/>;
   if (typeof carga === "object") return <div className="content"><h1>Personagem</h1><Aviso erro t={`Não foi possível abrir este personagem: ${carga.erro}`} onRetry={() => setTentativa(n => n + 1)}/>
-    {!servidor && <div className="row"><button className="btn-secondary danger" onClick={() => { store.excluir(id); setCarga("pronto"); setDraft(novoRascunho(id)); setSalvo(null); }}>Descartar dado corrompido e recomeçar</button></div>}</div>;
+    {!servidor && <div className="row"><button type="button" className="btn-secondary danger" onClick={() => { store.excluir(id); setCarga("pronto"); setDraft(novoRascunho(id)); setSalvo(null); }}>Descartar dado corrompido e recomeçar</button></div>}</div>;
 
   const alterarAtributo = (a: typeof ABILITY_ORDER[number], valor: number) => {
     const novo = { ...draft.baseAbilities, [a]: valor };

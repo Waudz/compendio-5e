@@ -194,9 +194,9 @@ export function EditorDefinicao({ inicial, titulo, baseId, onFechar, onSalvo, on
     {criando && !onGravar && !embutido && inicial.kind !== 'item' && <label className="cd-check"><input type="checkbox" checked={registrar} onChange={e => setRegistrar(e.target.checked)}/> Registrar na campanha</label>}
     {error && <Aviso erro t={error}/>}
     <div className="row">
-      <button className="btn-primary" disabled={busy || !(monstro ?? item)!.nome.trim()} onClick={() => { distribuir.current = false; void salvar(); }}>{busy ? 'Salvando…' : 'Salvar'}</button>
-      {aoDistribuir && item && criando && <button className="btn-secondary" disabled={busy || !item.nome.trim()} onClick={() => { distribuir.current = true; void salvar(); }}><Gift size={15} aria-hidden="true"/> Criar e distribuir</button>}
-      <button className="btn-secondary" disabled={busy} onClick={onFechar}>Cancelar</button>
+      <button type="button" className="btn-primary" disabled={busy || !(monstro ?? item)!.nome.trim()} onClick={() => { distribuir.current = false; void salvar(); }}>{busy ? 'Salvando…' : 'Salvar'}</button>
+      {aoDistribuir && item && criando && <button type="button" className="btn-secondary" disabled={busy || !item.nome.trim()} onClick={() => { distribuir.current = true; void salvar(); }}><Gift size={15} aria-hidden="true"/> Criar e distribuir</button>}
+      <button type="button" className="btn-secondary" disabled={busy} onClick={onFechar}>Cancelar</button>
     </div>
   </section>;
   return embutido ? forma : <Modal titulo={titulo} onFechar={onFechar} ocupado={busy} largura={640}>{forma}</Modal>;

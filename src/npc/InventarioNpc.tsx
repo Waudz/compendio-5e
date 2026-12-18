@@ -100,7 +100,7 @@ export function InventarioNpc({ noteId, nome, coleta, onOpenContent, moedasEm }:
     await coleta.reler();
   };
 
-  if (suportado === false) return <section className="ficha-bloco" aria-label={`Inventário de ${nome}`}><p className="muted">O inventário de NPCs aguarda a atualização 0025 do banco. Nada é perdido.</p></section>;
+  if (suportado === false) return <section className="ficha-bloco" aria-label={`Inventário de ${nome}`}><p className="muted">O inventário de NPCs ainda não está disponível nesta campanha. Nada é perdido.</p></section>;
   if (!inv) return <p role="status">{erro || "Carregando inventário…"}</p>;
   const atual = aberto && inv.items.find(i => i.id === aberto.id);
   const trocar = (i: ItemDeNpc, patch: Partial<ItemDeNpc>) => void gravar(inv.items.map(x => (x.id === i.id ? { ...x, ...patch } : x)));

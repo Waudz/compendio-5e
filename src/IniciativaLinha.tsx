@@ -1,5 +1,6 @@
 // Linha de um combatente da Iniciativa: layout estável (identidade, iniciativa, PV e ações em posições fixas), PV temporários e
 // condições em janelas flutuantes, resultado da rolagem em balão e ações no menu de reticências.
+import { focoAutomatico } from "./ui/focoAutomatico";
 import { RodapeFormulario } from "./ui/RodapeFormulario";
 import { Dices, Heart, Skull, Swords, Pencil, Gift, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -100,6 +101,6 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
     </div>
     {renomeando !== null && <Modal titulo="Renomear combatente" onFechar={() => setRenomeando(null)} largura={380}
       acoes={<RodapeFormulario podeSalvar={!!renomeando.trim()} onSalvar={() => { aplicar(e => renomearCombatente(e, c.id, renomeando)); setRenomeando(null); }} onCancelar={() => setRenomeando(null)}/>}>
-      <label>Nome<input aria-label="Nome do combatente" value={renomeando} maxLength={60} onChange={e => setRenomeando(e.target.value)} autoFocus/></label></Modal>}
+      <label>Nome<input aria-label="Nome do combatente" value={renomeando} maxLength={60} onChange={e => setRenomeando(e.target.value)} autoFocus={focoAutomatico}/></label></Modal>}
   </li>;
 }

@@ -386,7 +386,7 @@ label:has(>input:is([type=checkbox],[type=radio]):not(.sr-only)){display:flex!im
 .plano .plano-pin.fixado{opacity:1;color:var(--accent)}
 .plano.ativo .plano-pin{opacity:1}
 
-.plano input{background:transparent;border:0;color:var(--text);font:inherit;font-size:13px;font-weight:600;width:14ch;min-width:8ch;padding:0}.plano input:focus{outline:none}
+.plano input{background:transparent;border:0;color:var(--text);font:inherit;font-size:13px;font-weight:600;width:14ch;min-width:8ch;padding:0}.plano input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .plano.mais{padding:5px 9px;border-style:dashed;background:transparent}
 /* As abas continuam compactas mesmo com ações de edição e ordenação. */
 .plano .plano-selecionar{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0}
@@ -1827,12 +1827,12 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .home-topo>*{min-width:0}
 .home-diario-card{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;padding:18px 20px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;cursor:pointer;font:inherit}
 .home-diario-card:hover,.home-diario-card:focus-visible{border-color:var(--accent)}
-.home-diario-tag{font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
-.home-diario-card h3{margin:0;font-size:clamp(18px,2.4cqw,24px);line-height:1.2;text-wrap:balance}
+.home-diario-tag{font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-text)}
+.home-diario-card h2{margin:0;font-size:clamp(18px,2.4cqw,24px);line-height:1.2;text-wrap:balance}
 .home-diario-card time{font-size:12px}
 .home-diario-card p{margin:4px 0 0;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .home-diario-sub{display:block;color:var(--text);font-weight:650;margin-bottom:2px}
-.home-diario-abrir{margin-top:8px;font-size:14px;color:var(--accent)}
+.home-diario-abrir{margin-top:8px;font-size:14px;color:var(--accent-text)}
 .home-locais-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .home-locais-topo h2{margin:0}
 .home-locais-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -1894,3 +1894,5 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 
 /* aviso de saída (celular): primeiro Voltar no Início */
 .mobile-aviso-sair{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:30;max-width:calc(100% - 32px);padding:10px 16px;border-radius:999px;background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.4);font-size:14px;pointer-events:none}
+/* Reserva geral: quem pede menos movimento não recebe nenhuma animação longa, mesmo nas telas sem regra própria */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

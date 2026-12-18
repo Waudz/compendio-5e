@@ -198,8 +198,8 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
     ...(ehProprio(i) && mestre ? [{ rotulo: "Vincular ao catálogo", icone: Link2, acao: () => setJanela({ tipo: "vincular", item: i }) }] : []),
     ...(!ehProprio(i) && !podeUsar(i.itemId) && srdItem(i.itemId)?.consumivel ? [{ rotulo: "Consumir", icone: Sparkles, acao: () => consumir(i) }] : []),
     ...(temCargas(i.itemId) ? [{ rotulo: srdItem(i.itemId)?.cargas ? "Cargas" : "Recuperar cargas", icone: RefreshCw, acao: () => setJanela({ tipo: "cargas", item: i }) }] : []),
-    ...(i.attuned ? [{ rotulo: "Encerrar sintonização", icone: Link2, acao: () => void encerrar(i), desabilitada: !sintonizar, motivo: "Disponível depois da atualização 0027" }]
-      : exigeSintonia(i) ? [{ rotulo: "Sintonizar", icone: Link2, acao: () => setJanela({ tipo: "sintonizar", item: i }), desabilitada: !sintonizar, motivo: "Disponível depois da atualização 0027" }] : []),
+    ...(i.attuned ? [{ rotulo: "Encerrar sintonização", icone: Link2, acao: () => void encerrar(i), desabilitada: !sintonizar, motivo: "Ainda não está disponível nesta campanha" }]
+      : exigeSintonia(i) ? [{ rotulo: "Sintonizar", icone: Link2, acao: () => setJanela({ tipo: "sintonizar", item: i }), desabilitada: !sintonizar, motivo: "Ainda não está disponível nesta campanha" }] : []),
     ...(i.objectId ? [] : [{ rotulo: "Alterar quantidade", icone: Hash, acao: () => setJanela({ tipo: "quantidade", item: i }) }]),
     ...permanentes(i),
   ];
@@ -235,7 +235,7 @@ export function AbaInventario({ draft, sheet, stats, estado, onChange, onOpenCon
       </div>
       {comSintonia.length > 0 && <details className="ficha-recolhivel ficha-sintonia">
         <summary><Link2 size={14} aria-hidden="true"/> <span>Sintonização</span> <span className="ficha-sintonia-contador"><span aria-hidden="true">{Array.from({ length: LIMITE_SINTONIA }, (_, i) => <span key={i} className={"ficha-ponto" + (i < sintonizados.length ? " cheio" : "")}/>)}</span> {sintonizados.length}/{LIMITE_SINTONIA}</span> <ChevronDown size={14} aria-hidden="true"/></summary>
-        <p className="muted">{sintonizar ? "Só os itens sintonizados concedem os benefícios que exigem sintonização; aplique-os na mesa." : "Sintonizar fica disponível depois da atualização 0027 do banco."}</p>
+        <p className="muted">{sintonizar ? "Só os itens sintonizados concedem os benefícios que exigem sintonização; aplique-os na mesa." : "Sintonizar ainda não está disponível nesta campanha."}</p>
         <ul className="ficha-linhas">{comSintonia.map(i => <li key={i.id}>
           <button type="button" className="link" aria-label={`Detalhes de ${nomeNaFicha(i)} na sintonização`} onClick={() => setJanela({ tipo: "detalhes", item: i })}>{nomeNaFicha(i)}</button>
           <small className="muted">{i.attuned ? "sintonizado" : "requer sintonização"}</small>

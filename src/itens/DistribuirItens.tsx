@@ -36,7 +36,7 @@ export function BotaoDistribuirItens() {
   useEffect(() => { let vivo = true; void (api?.distribuicaoDoCatalogo?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setPronto(ok); }, () => { if (vivo) setPronto(false); }); return () => { vivo = false; }; }, [api]);
   if (active?.role !== "mestre" || !api?.distribuirDoCatalogo) return null;
   return <>
-    <button type="button" className="btn-secondary" disabled={pronto === false} title={pronto === false ? "Aguardando a atualização 0071 do banco." : "Entregar itens e moedas a vários personagens"} onClick={() => setAberto(true)}>
+    <button type="button" className="btn-secondary" disabled={pronto === false} title={pronto === false ? "Ainda não está disponível nesta campanha." : "Entregar itens e moedas a vários personagens"} onClick={() => setAberto(true)}>
       <Gift size={15} aria-hidden="true"/> Distribuir itens</button>
     {aberto && <DistribuirItens onFechar={() => setAberto(false)}/>}
   </>;

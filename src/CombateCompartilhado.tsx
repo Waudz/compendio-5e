@@ -91,7 +91,7 @@ export function AcessoRestrito({ titulo }: { titulo: string }) {
 export function ErroArmazenamento({ onTentar, onDescartar, o }: { onTentar: () => void; onDescartar: () => void; o: string }) {
   return <>
     <Aviso erro t={`Não foi possível ler ${o} guardado neste aparelho (dado corrompido ou armazenamento bloqueado).`} onRetry={onTentar}/>
-    <p className="muted">Se continuar, você pode <button className="btn-link" onClick={onDescartar}>descartar o que está guardado e começar de novo</button>. Isso só apaga {o} desta campanha neste aparelho.</p>
+    <p className="muted">Se continuar, você pode <button type="button" className="btn-link" onClick={onDescartar}>descartar o que está guardado e começar de novo</button>. Isso só apaga {o} desta campanha neste aparelho.</p>
   </>;
 }
 
@@ -101,12 +101,12 @@ function baixarJson(dados: unknown, nome: string) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = `${nome}.json`; a.click(); URL.revokeObjectURL(url);
 }
 export function ModoArmazenamento({ nuvem, sync, mensagem, o, onTentar, onRecarregar, dados, arquivo }: { nuvem: boolean; sync: SyncRemoto; mensagem: string | null; o: string; onTentar: () => void; onRecarregar: () => void; dados?: unknown; arquivo?: string }) {
-  const baixar = nuvem && dados !== undefined ? <button className="ini-exportar" onClick={() => baixarJson(dados, arquivo ?? "copia-nuvem")} title="Baixar cópia (JSON)" aria-label="Baixar cópia (JSON)"><Download size={13} aria-hidden="true"/></button> : null;
+  const baixar = nuvem && dados !== undefined ? <button type="button" className="ini-exportar" onClick={() => baixarJson(dados, arquivo ?? "copia-nuvem")} title="Baixar cópia (JSON)" aria-label="Baixar cópia (JSON)"><Download size={13} aria-hidden="true"/></button> : null;
   if (!nuvem) return <p className="muted ini-modo" role="status" data-modo="local">Modo local: {o} {/^os |^as /.test(o) ? "ficam só neste aparelho e não aparecem" : "fica só neste aparelho e não aparece"} em outros dispositivos (esta versão do aplicativo está sem ligação com a nuvem).</p>;
   if (sync === "conflito") return <div className="notice err" role="alert" data-modo="nuvem" data-sync="conflito">
-    {mensagem ?? "Outra sessão alterou os dados."} Suas últimas alterações não foram gravadas (uma cópia ficou neste aparelho). <button className="btn-link" onClick={onRecarregar}>Recarregar do servidor</button> (descarta o que não foi gravado).</div>;
+    {mensagem ?? "Outra sessão alterou os dados."} Suas últimas alterações não foram gravadas (uma cópia ficou neste aparelho). <button type="button" className="btn-link" onClick={onRecarregar}>Recarregar do servidor</button> (descarta o que não foi gravado).</div>;
   if (sync === "permissao") return <Aviso erro t={mensagem ?? "Sem permissão para gravar."}/>;
-  if (sync === "falha") return <div className="notice err" role="alert" data-modo="nuvem" data-sync="falha">{mensagem ?? "Sem conexão com o servidor."} As alterações continuam nesta tela e serão enviadas assim que a conexão voltar. <button className="btn-link" onClick={onTentar}>Tentar agora</button></div>;
+  if (sync === "falha") return <div className="notice err" role="alert" data-modo="nuvem" data-sync="falha">{mensagem ?? "Sem conexão com o servidor."} As alterações continuam nesta tela e serão enviadas assim que a conexão voltar. <button type="button" className="btn-link" onClick={onTentar}>Tentar agora</button></div>;
   return <p className="muted ini-modo" role="status" data-modo="nuvem" data-sync={sync}>{sync === "salvando" ? "Salvando na nuvem…" : `Nuvem · ${o}`} {baixar}</p>;
 }
 export function BackupLocal({ chave, rotulo, pendentes, onImportar }: { chave: string; rotulo: string; /** Quantos registros guardados aqui ainda não estão na campanha. */ pendentes?: (bruto: string) => number; onImportar?: (bruto: string) => void }) {
@@ -118,7 +118,7 @@ export function BackupLocal({ chave, rotulo, pendentes, onImportar }: { chave: s
   const faltam = pendentes?.(bruto) ?? 0;
   if (pendentes && !faltam) return null;
   const baixar = () => { const url = URL.createObjectURL(new Blob([bruto], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = `${rotulo}-backup-local.json`; a.click(); URL.revokeObjectURL(url); };
-  return <p className="muted" role="note">Há {rotulo} guardado neste aparelho (de antes da nuvem). Ele <strong>não foi importado nem apagado</strong>. {onImportar && faltam > 0 && <button type="button" className="btn-link" onClick={() => onImportar(bruto)}>Enviar {faltam} para a campanha</button>} <button className="btn-link" onClick={baixar}><Download size={13} aria-hidden="true"/> Baixar backup</button> <button className="btn-link" onClick={dispensar}>Dispensar aviso</button></p>;
+  return <p className="muted" role="note">Há {rotulo} guardado neste aparelho (de antes da nuvem). Ele <strong>não foi importado nem apagado</strong>. {onImportar && faltam > 0 && <button type="button" className="btn-link" onClick={() => onImportar(bruto)}>Enviar {faltam} para a campanha</button>} <button type="button" className="btn-link" onClick={baixar}><Download size={13} aria-hidden="true"/> Baixar backup</button> <button type="button" className="btn-link" onClick={dispensar}>Dispensar aviso</button></p>;
 }
 
 // ---------------------------------------------------------------- seletores de conteúdo canônico (sem bancos paralelos)
