@@ -41,3 +41,17 @@ test('Voltar do navegador recua a página da área principal', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Diário', exact: true })).toBeVisible();
   await expect(page.locator('.flexlayout__tab_button')).toHaveCount(1);   // nenhuma aba foi criada
 });
+
+test('Voltar do navegador volta a página principal e deixa o painel lateral como está', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1440) <= 700, 'painel lateral só no desktop');
+  await openDemo(page);
+  await navigate(page, 'Diário');
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Iniciativa', exact: true }).click({ modifiers: ['Control'] });
+  const painel = page.getByRole('complementary', { name: 'Painel de consulta' });
+  await expect(painel).toBeVisible();
+  await navigate(page, 'Encontros');
+  await expect(page.getByRole('heading', { name: 'Encontros', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Diário', exact: true })).toBeVisible();
+  await expect(painel).toBeVisible();
+});
