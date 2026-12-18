@@ -96,10 +96,12 @@ describe("loot na Iniciativa", () => {
     render(<LootDoCombate encontros={[encontro]} salvar={() => {}} coleta={coleta}/>);
     const j = abrirDistribuicao(/Tocha/, /peças de ouro/);
     fireEvent.click(j.getByRole("button", { name: "Ações de Tocha" })); fireEvent.click(screen.getByRole("menuitem", { name: "Dividir entre destinatários" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dividir" }));   // 5 em 2 partes: 3 e 2
     const qtd = j.getAllByRole("spinbutton", { name: "Quantidade de Tocha" }) as HTMLInputElement[];
     fireEvent.change(qtd[0], { target: { value: "99" } });
-    expect(qtd[0].value).toBe("4");   // 5 disponíveis, 1 já reservada na outra parte
-    expect(j.getAllByRole("spinbutton", { name: "Quantidade de Tocha" })[1].getAttribute("max")).toBe("1");
+    expect(qtd.map(q => q.value)).toEqual(["3", "2"]);
+    fireEvent.change(qtd[0], { target: { value: "99" } });
+    expect(qtd[0].value).toBe("3");   // 5 disponíveis, 2 já reservadas na outra parte
     fireEvent.change(j.getAllByLabelText("Destinatário de Tocha")[0], { target: { value: "darius" } });
     fireEvent.change(j.getAllByLabelText("Destinatário de Tocha")[1], { target: { value: "lydia" } });
     fireEvent.click(j.getByRole("button", { name: "Selecionar todos os destinatários" }));
@@ -110,7 +112,7 @@ describe("loot na Iniciativa", () => {
     fireEvent.click(j.getByRole("button", { name: "Confirmar distribuição" }));
     await waitFor(() => expect(distribuirLote).toHaveBeenCalledTimes(1));
     const e = (distribuirLote.mock.calls[0][1] as { entradas: { linhaId: string; destino: string; quantidade: number }[] }).entradas;
-    expect(e.filter(x => x.linhaId === "Tocha").map(x => [x.destino, x.quantidade])).toEqual([["darius", 4], ["lydia", 1]]);
+    expect(e.filter(x => x.linhaId === "Tocha").map(x => [x.destino, x.quantidade])).toEqual([["darius", 3], ["lydia", 2]]);
     expect(e.filter(x => x.linhaId === "Ouro").map(x => [x.destino, x.quantidade])).toEqual([["darius", 30]]);
   });
   it("mantém a janela aberta e bloqueia a confirmação se uma origem for esgotada em outra sessão", () => {
