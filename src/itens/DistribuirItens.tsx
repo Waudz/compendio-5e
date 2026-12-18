@@ -77,6 +77,9 @@ function JanelaDestinos({ itens, moedas, onVoltar, onFechar }: { itens: Escolhid
   const quantasPessoas = Math.max(1, alvosDeMoeda.length);
   const valorDeMoeda = (m: ChaveMoeda, alvo: string) => (dividirAutomaticamente ? Math.floor((moedas[m] ?? 0) / quantasPessoas) : manuais[m]?.[alvo] ?? 0);
   const sobra = (m: ChaveMoeda) => (moedas[m] ?? 0) - alvosDeMoeda.reduce((n, a) => n + valorDeMoeda(m, a), 0);
+  const [dividindo, setDividindo] = useState<{ id: string; n: number }>();
+  const dividir = (id: string, n: number) => setPartes(ps => { const k = ps.findIndex(x => x.id === id); if (k < 0) return ps; const p = ps[k], base = Math.floor(p.quantidade / n), sobra = p.quantidade % n;
+    return [...ps.slice(0, k), ...Array.from({ length: n }, (_, i) => ({ ...(i === 0 ? p : { id: novoId(), chave: p.chave, destino: "" }), quantidade: base + (i < sobra ? 1 : 0) })), ...ps.slice(k + 1)]; });
   const nomeAlvo = (id: string) => personagens.find(a => a.id === id)?.nome ?? "";
   const mudar = (id: string, p: Partial<Parte>) => setPartes(ps => ps.map(x => (x.id === id ? { ...x, ...p } : x)));
   const maximo = (chave: string) => (opcoes[chave]?.semNome ? MAXIMO_OCULTO : MAXIMO);
@@ -142,7 +145,7 @@ function JanelaDestinos({ itens, moedas, onVoltar, onFechar }: { itens: Escolhid
                 <MenuDeAcoes titulo={nome} rotulo={`Ações de ${nome}`} acoes={[
                   { rotulo: "Consultar item", icone: Eye, acao: () => setVendo(i.chave) },
                   ...(o ? [{ rotulo: "Alterar aparência", icone: Palette, acao: () => setAbertas(a => ({ ...a, [i.chave]: true })) }, { rotulo: "Configurar identificação", icone: ScanEye, acao: () => setAbertas(a => ({ ...a, [i.chave]: true })) }] : []),
-                  { rotulo: "Dividir entre destinatários", icone: Split, acao: () => setPartes(ps => { const k = ps.findIndex(x => x.id === p.id); return [...ps.slice(0, k + 1), { id: novoId(), chave: p.chave, quantidade: 1, destino: "" }, ...ps.slice(k + 1)]; }) },
+                  { rotulo: "Dividir entre destinatários", icone: Split, acao: () => (p.quantidade > 1 ? setDividindo({ id: p.id, n: 2 }) : setPartes(ps => { const k = ps.findIndex(x => x.id === p.id); return [...ps.slice(0, k + 1), { id: novoId(), chave: p.chave, quantidade: 1, destino: "" }, ...ps.slice(k + 1)]; })) },
                   { rotulo: "Remover da distribuição", icone: X, perigo: true, separa: true, acao: () => setPartes(ps => ps.filter(x => x.id !== p.id)) },
                 ]}/></span>
             </div>
@@ -175,5 +178,11 @@ function JanelaDestinos({ itens, moedas, onVoltar, onFechar }: { itens: Escolhid
         {erro && <Aviso erro t={erro}/>}
       </div>
     </div>
+    {dividindo && (() => { const p = partes.find(x => x.id === dividindo.id); if (!p) return null; const it = itens.find(x => x.chave === p.chave), base = Math.floor(p.quantidade / dividindo.n), sobra = p.quantidade % dividindo.n;
+      return <Modal titulo="Dividir entre destinatários" largura={400} onFechar={() => setDividindo(undefined)} acoes={<><button type="button" className="btn-secondary" onClick={() => setDividindo(undefined)}>Cancelar</button><button type="button" className="btn-primary" onClick={() => { dividir(p.id, dividindo.n); setDividindo(undefined); }}>Dividir</button></>}>
+        <p className="mov-ajuda">{p.quantidade} {it?.nome ?? "unidades"} em quantas partes?</p>
+        <Passo valor={dividindo.n} min={2} max={p.quantidade} rotulo="Número de partes" onChange={n => setDividindo({ id: p.id, n })}/>
+        <p className="mov-ajuda" role="status">{sobra ? `${sobra} ${sobra === 1 ? "parte fica" : "partes ficam"} com ${base + 1}, as outras com ${base}.` : `Cada parte fica com ${base}.`} Depois escolha o destinatário de cada linha.</p>
+      </Modal>; })()}
   </Modal>;
 }

@@ -59,6 +59,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   const totalDe = (rep: string) => membros(rep).reduce((n, l) => n + restante(l), 0);
   const [partes, setPartes] = useState<Parte[]>(() => iniciais(true));
   const [opcoes, setOpcoes] = useState<Record<string, Opcoes>>({}), [abertas, setAbertas] = useState<Record<string, boolean>>({}), [vendo, setVendo] = useState<string>();
+  const [dividindo, setDividindo] = useState<{ id: string; n: number }>();
   const [manuais, setManuais] = useState<Record<string, Record<string, number>>>({});
   const quemRecebe = useQuemRecebeMoedas(personagens), alvosDeMoeda = quemRecebe.alvos;
   const pendentes = useRef(new Map<string, string>());
@@ -67,6 +68,8 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
   const usado = (linhaId: string, exceto?: string) => partes.filter(p => p.linhaId === linhaId && p.id !== exceto).reduce((n, p) => n + p.quantidade, 0);
   const teto = (p: Parte) => (linhaDe(p.linhaId).descobertaId ? 1 : Math.max(1, totalDe(p.linhaId) - usado(p.linhaId, p.id)));
   const mudar = (id: string, parte: Partial<Parte>) => setPartes(ps => ps.map(p => (p.id === id ? { ...p, ...parte } : p)));
+  const dividir = (id: string, n: number) => setPartes(ps => { const k = ps.findIndex(x => x.id === id); if (k < 0) return ps; const p = ps[k], base = Math.floor(p.quantidade / n), sobra = p.quantidade % n;
+    return [...ps.slice(0, k), ...Array.from({ length: n }, (_, i) => ({ ...(i === 0 ? p : { id: novoId(), linhaId: p.linhaId, destino: "" }), quantidade: base + (i < sobra ? 1 : 0) })), ...ps.slice(k + 1)]; });
   const nomeAlvo = (id: string) => todos.find(a => a.id === id)?.nome ?? "";
 
   // moedas: por padrão divididas por igual entre os escolhidos; a sobra nunca sai do tesouro
@@ -157,7 +160,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
                   ...(!l.descobertaId ? [{ rotulo: "Consultar item", icone: Eye, acao: () => setVendo(l.id) }] : []),
                   ...(membros(l.id).length > 1 ? [{ rotulo: "Consultar origens", icone: Layers, acao: () => setOrigensAbertas(a => ({ ...a, [l.id]: !a[l.id] })) }] : []),
                   ...(!deRecipiente(l) && opcoes[l.id] ? [{ rotulo: "Alterar aparência", icone: Palette, acao: () => setAbertas(a => ({ ...a, [l.id]: true })) }, { rotulo: "Configurar identificação", icone: ScanEye, acao: () => setAbertas(a => ({ ...a, [l.id]: true })) }] : []),
-                  { rotulo: "Dividir entre destinatários", icone: Split, desabilitada: !dividivel, motivo: "Nada a dividir", acao: () => setPartes(ps => { const k = ps.findIndex(x => x.id === p.id); return [...ps.slice(0, k), { ...p, quantidade: p.quantidade - (livre > 0 ? 0 : 1) }, { id: novoId(), linhaId: l.id, quantidade: 1, destino: "" }, ...ps.slice(k + 1)]; }) },
+                  { rotulo: "Dividir entre destinatários", icone: Split, desabilitada: !dividivel, motivo: "Nada a dividir", acao: () => (p.quantidade > 1 ? setDividindo({ id: p.id, n: Math.min(2, p.quantidade) }) : setPartes(ps => { const k = ps.findIndex(x => x.id === p.id); return [...ps.slice(0, k + 1), { id: novoId(), linhaId: l.id, quantidade: 1, destino: "" }, ...ps.slice(k + 1)]; })) },
                   { rotulo: "Remover da distribuição", icone: X, perigo: true, separa: true, acao: () => setPartes(ps => ps.filter(x => x.id !== p.id)) },
                 ]}/></span>
             </div>
@@ -191,5 +194,11 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
         {erro && <Aviso erro t={erro}/>}
       </div>
     </div>
+    {dividindo && (() => { const p = partes.find(x => x.id === dividindo.id); if (!p) return null; const m = linhaDe(p.linhaId), base = Math.floor(p.quantidade / dividindo.n), sobra = p.quantidade % dividindo.n;
+      return <Modal titulo="Dividir entre destinatários" largura={400} onFechar={() => setDividindo(undefined)} acoes={<><button type="button" className="btn-secondary" onClick={() => setDividindo(undefined)}>Cancelar</button><button type="button" className="btn-primary" onClick={() => { dividir(p.id, dividindo.n); setDividindo(undefined); }}>Dividir</button></>}>
+        <p className="mov-ajuda">{p.quantidade} {m.nome} em quantas partes?</p>
+        <Passo valor={dividindo.n} min={2} max={p.quantidade} rotulo="Número de partes" onChange={n => setDividindo({ id: p.id, n })}/>
+        <p className="mov-ajuda" role="status">{sobra ? `${sobra} ${sobra === 1 ? "parte fica" : "partes ficam"} com ${base + 1}, as outras com ${base}.` : `Cada parte fica com ${base}.`} Depois escolha o destinatário de cada linha.</p>
+      </Modal>; })()}
   </Modal>;
 }
