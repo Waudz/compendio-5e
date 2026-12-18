@@ -18,12 +18,12 @@
 .conhecimento-vinculos { grid-template-columns: 1fr; }
 .conhecimento-apresentar { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .conhecimento-apresentar input { width: auto; flex: none; }
-.conhecimento-previa { border: 1px dashed var(--line); border-radius: 9px; padding: 10px 12px; min-width: 0; align-self: start; overflow-wrap: anywhere; }
+.conhecimento-previa { border: 1px dashed var(--line); border-radius: 9px; padding: 10px 12px; min-width: 0; align-self: start; overflow-wrap: break-word; word-break: normal; }
 .conhecimento-previa h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
 .conhecimento-previa p { margin: 6px 0; font-size: 13.5px; }
 .conhecimento-previa ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
 .conhecimento-previa .conhecimento-previa-nome { font-size: 16px; font-weight: 650; }
-@container (min-width: 640px) { .conhecimento-janela > * { grid-row: 1; } .conhecimento-janela { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@container (min-width: 640px) { .conhecimento-janela > * { grid-row: 1; } .conhecimento-janela { grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr); } }
 /* indicador discreto do nível na consulta do mestre */
 .cd-nivel { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; font-size: 12.5px; color: var(--text-2); }
 /* links em texto normal sublinhado: o azul sobre o fundo da janela não tem contraste suficiente */
