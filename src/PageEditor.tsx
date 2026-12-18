@@ -6,7 +6,7 @@ import { BlockNoteView } from "@blocknote/mantine";
 import "@blocknote/mantine/style.css";
 import { pt } from "@blocknote/core/locales";
 import { LinkToolbar, LinkToolbarController, SuggestionMenuController, useCreateBlockNote } from "@blocknote/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent as ReactMouseEvent } from "react";
 import { useAbrirEmAba } from "./abrirEmAba";
 import type { Citavel } from "./compendio/referencias";
 import { normalizar } from "./catalogue/nucleo/busca";
@@ -48,9 +48,15 @@ export default function PageEditor({ inicial, onChange, editavel = true, rotulo 
     if (alvo && !nav.aoClicar(e as never, alvo.spec)) nav.navegar(alvo.spec);
     return true;
   };
+  const aoClicarNoContainer = (e: ReactMouseEvent) => {
+    const href = (e.target as HTMLElement).closest?.("a")?.getAttribute("href");
+    if (!href?.startsWith(PREFIXO_CITACAO)) return;
+    e.preventDefault();   // o endereço da citação é fictício: o navegador nunca deve abri-lo (nova aba)
+    if (Date.now() - ultimaLigacao.current > 600) aoClicarLigacao(e.nativeEvent);
+  };
   const editor = useCreateBlockNote({ links: { onClick: aoClicarLigacao }, schema, dictionary: pt, initialContent: inicial.length ? (blocosComCitacoes(inicial) as never) : undefined, ...(focar && { autofocus: "end" as const }) });
   const cb = useRef(onChange); useEffect(() => { cb.current = onChange; }, [onChange]);
-  return <div className="page-editor" role="group" aria-label={rotulo} onClick={e => { if (Date.now() - ultimaLigacao.current > 600 && (e.target as HTMLElement).closest?.("a")) aoClicarLigacao(e.nativeEvent); }}>
+  return <div className="page-editor" role="group" aria-label={rotulo} onClick={aoClicarNoContainer}>
     <BlockNoteView editor={editor as never} theme="dark" editable={editavel} linkToolbar={false} onChange={() => cb.current?.(blocosComMarcacao(editor.document as unknown as BlocoTexto[]))}>
       <LinkToolbarController linkToolbar={p => (p.url.startsWith(PREFIXO_CITACAO) ? null : <LinkToolbar {...p}/>)}/>
       {editavel && citaveis && <SuggestionMenuController triggerCharacter="@" getItems={async (busca) => procurar(citaveis, busca)
