@@ -1,7 +1,6 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { SoVoce } from '../ui/Visibilidade';
 
-/** O olho por campo: mostra ao mestre se um dado está visível ou oculto para os jogadores. Único para todos os tipos de registro. */
+/** Na página, só o que está oculto ganha marca ("Só você"); o que os jogadores veem fica sem nada. */
 export function IndicadorDeOlho({ escondido }: { escondido: boolean }) {
-  const texto = escondido ? 'Oculto dos jogadores' : 'Visível aos jogadores';
-  return <span className="cd-eye" role="img" aria-label={texto} title={texto}>{escondido ? <EyeOff size={14}/> : <Eye size={14}/>}</span>;
+  return escondido ? <SoVoce/> : null;
 }

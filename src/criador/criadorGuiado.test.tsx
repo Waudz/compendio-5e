@@ -109,7 +109,7 @@ describe('criador guiado na navegação real (desktop)', () => {
     expect(screen.queryByLabelText('Visibilidade de Classe')).toBeNull();
     expect(screen.queryByRole('checkbox', { name: /Publicar/ })).toBeNull();
     expect(screen.queryByText(/Como os outros jogadores veem seu personagem|Prévia: como aparece/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar Alcunha aos outros jogadores' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Jogadores veem Alcunha' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
     expect(await screen.findByText(/Personagem salvo neste navegador \(armazenamento experimental\)|Rascunho incompleto salvo/)).toBeTruthy();
@@ -151,7 +151,7 @@ describe('criador guiado na navegação real (desktop)', () => {
     for (const rotulo of ['Naturalidade', 'Residência']) expect(screen.getAllByRole('combobox', { name: rotulo })).toHaveLength(1);   // um campo por informação
     expect(marcas()[0].className).toContain('pendente');                 // sem nome, a etapa fica pendente
     fireEvent.change(screen.getByLabelText('Nome do personagem'), { target: { value: 'Thorin' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar Alcunha aos outros jogadores' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Jogadores veem Alcunha' }));
     expect(marcas()[0].className).toContain('concluida');                 // só o nome é obrigatório
     fireEvent.change(screen.getByLabelText('História'), { target: { value: 'Nasceu nas montanhas.' } });
     irEtapa('Revisão');

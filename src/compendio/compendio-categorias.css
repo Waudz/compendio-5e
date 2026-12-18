@@ -587,3 +587,13 @@
 .cd-cards.grade.cd-documentos .cd-card-main > span:last-child { position:static; display:flex; flex-direction:column; min-height:0; padding:8px 12px 10px; background:var(--panel); border-top:1px solid var(--line); color:var(--text); gap:2px; }
 .cd-cards.grade.cd-documentos .cd-card-main small { display:block; color:var(--text-2); }
 .cd-cards.grade.cd-documentos .nome-alcunha .nome-alcunha-apelido { color:var(--text-2); }
+
+/* Editar NPC: formulário compacto, campos curtos em pares */
+.cd-form-npc .cd-editor-grade { gap:8px 10px; }
+.codex-editor.cd-form-npc .cd-editor-grade input:not([type=checkbox]):not([type=radio]):not([type=file]), .codex-editor.cd-form-npc .cd-editor-grade select { height:32px; min-height:32px; padding-block:4px; }
+.cd-form-npc .cd-editor-grade > .campo-visivel > label, .cd-form-npc .cd-editor-grade > label { gap:3px; }
+.cd-form-npc .cd-editor-grade > .campo-visivel > label { padding-top:0; }
+.cd-aparece { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; margin:0; }
+.cd-aparece .check { margin:0; }
+.cd-aparece-acoes { font-size:12px; color:var(--text-2); }
+.cd-aparece-acoes .btn-link { font-size:12px; padding:0; }

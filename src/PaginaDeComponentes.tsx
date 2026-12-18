@@ -53,7 +53,7 @@ export function PaginaDeComponentes() {
     </section>
 
     <section aria-label="Olho por campo"><h2>Olho por campo</h2>
-      <p>Visível aos jogadores <IndicadorDeOlho escondido={false}/> · Oculto dos jogadores <IndicadorDeOlho escondido/></p>
+      <p>Na página, só o campo oculto leva marca: <IndicadorDeOlho escondido/></p>
     </section>
 
     <section aria-label="Página de pessoa"><h2>Página de pessoa (cabeçalho, fatos e seções)</h2>
