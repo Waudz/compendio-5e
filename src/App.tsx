@@ -253,7 +253,7 @@ function Workspace({ userId }: { userId: string }) {
   /** Menu dos itens de navegação (botão direito, tecla de menu ou toque prolongado). */
   const showNavMenu = (s:TabSpec,x:number,y:number) => setMenu({x,y,items:[
     {label:"Abrir",onSelect:()=>visit(s)},
-    ...(mobile?[{label:"Abrir em nova aba",onSelect:()=>openContentLink(s,undefined,true)}]:[{label:"Abrir no painel lateral",onSelect:()=>aoLado(s)},{label:"Abrir em nova guia",onSelect:()=>abrirEmNovaAbaDoNavegador(s,campaignId)}]),
+    ...(mobile?[{label:"Abrir em nova guia",onSelect:()=>openContentLink(s,undefined,true)}]:[{label:"Abrir no painel lateral",onSelect:()=>aoLado(s)},{label:"Abrir em nova guia",onSelect:()=>abrirEmNovaAbaDoNavegador(s,campaignId)}]),
   ]});
 
   const homeSpec: TabSpec = active ? { kind: "campanha", ref: active.campaign.id, title: active.campaign.name } : { kind: "secao", ref: campaignsHub.page };
@@ -404,7 +404,7 @@ function Workspace({ userId }: { userId: string }) {
     aoLado,
     navegar: (s:TabSpec,origem?:string)=>visit(s,origem),
     abrir: (s: TabSpec, origem?: string) => openContentLink(s, origem, true),
-    mostrar: (x: number, y: number, s: TabSpec, origem?: string,extras:MenuItem[]=[], consultar?: () => void) => setMenu({ x, y, items: [{ label: "Abrir", onSelect: () => { if (consultar) consultar(); else if (mobile) openContentLink(s, origem, true); else visit(s, origem); } }, ...(mobile ? [{ label: "Abrir em nova aba", onSelect: () => openContentLink(s, origem, true) }] : [{ label: "Abrir no painel lateral", onSelect: () => aoLado(s, origem) }, { label: "Abrir em nova guia", onSelect: () => abrirEmNovaAbaDoNavegador(s, campaignId) }]),...extras] }),
+    mostrar: (x: number, y: number, s: TabSpec, origem?: string,extras:MenuItem[]=[], consultar?: () => void) => setMenu({ x, y, items: [{ label: "Abrir", onSelect: () => { if (consultar) consultar(); else if (mobile) openContentLink(s, origem, true); else visit(s, origem); } }, ...(mobile ? [{ label: "Abrir em nova guia", onSelect: () => openContentLink(s, origem, true) }] : [{ label: "Abrir no painel lateral", onSelect: () => aoLado(s, origem) }, { label: "Abrir em nova guia", onSelect: () => abrirEmNovaAbaDoNavegador(s, campaignId) }]),...extras] }),
   }), [openContentLink, mobile, model, visit, aoLado, campaignId]);
 
   // Painel de consulta: o que se abre dentro dele continua nele; seções do menu vão para a área principal.
