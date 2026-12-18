@@ -178,7 +178,7 @@ it('0066 reverte a entrega coletiva inteira se faltar estoque e permite repetir 
   expect((await carteira(caio)).inventory).toMatchObject([{ quantity: 1 }]);
   expect((await carteira(ana)).currency.cp).toBe(30);
   expect((await carteira(caio)).currency.cp).toBe(40);
-  expect((await estado(origem)).items).toHaveLength(0);
+  expect((await estado(origem)).items).toMatchObject([{ id: 'pao', quantity: 0 }]);   // 0094: a venda que zera mantém a linha como "Sem estoque"
 });
 
 it('0066 cobra um pagador que não recebe os produtos', async () => {

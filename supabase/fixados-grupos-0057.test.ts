@@ -101,7 +101,7 @@ describe("0057: grupos de NPCs", () => {
     expect(JSON.stringify(dele)).not.toContain(oculto);
     expect((await como(jogador, "select * from public.codex_npc_groups")).length).toBe(0);
     expect((await como(jogador, "select * from public.codex_npc_group_members")).length).toBe(0);
-    expect((await como(mestre, "select * from public.codex_npc_group_members")).length).toBe(5);
+    expect((await como(mestre, "select * from public.codex_npc_group_members")).length).toBe(3);   // 0081: o vínculo é único, então quem entra em um grupo sai dos outros (dain saiu de "vilao")
     await rpc(mestre, "codex_npc_group_save", cid, sessao, "Próxima sessão", "mestre");
     expect(await grupos(jogador)).toEqual([]);
     await expect(grupos(estranho)).rejects.toThrow(/sem_permissao/);

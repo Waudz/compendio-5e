@@ -48,13 +48,13 @@ describe('conhecimento do personagem em estado NPC (0085)',()=>{
   await db.query("insert into private_ficha.ciclo(character_id,campaign_id,state) values($1,$2,'npc')",[sofia,C]);
   const ativa=await salvarReg('npc','Ativa');await db.query('delete from public.campaign_codex where id=$1',[ativa]);
   const ini=(await rpc(U.mestre,'character_knowledge_get',C,sofia)).rows[0].r as {nivel:string|null;liberado:string[];visivel:boolean};
-  expect(ini).toEqual({nivel:null,liberado:[],visivel:false});
+  expect(ini).toEqual({nivel:null,liberado:[],visivel:false,nomePublico:null,racaPublica:null});   // nomePublico e racaPublica vieram com a 0086/0096
   expect((await rpc(U.ana,'character_knowledge_get',C,sofia)).error).toMatch(/sem_permissao/);
   expect((await rpc(U.ana,'character_knowledge_set',C,sofia,'conhecido',['name'],true)).error).toMatch(/sem_permissao/);
   expect((await rpc(U.mestre,'character_knowledge_set',C,ativa,null,[],false)).error).toMatch(/personagem_nao_e_npc/);
   expect((await rpc(U.mestre,'character_knowledge_set',C,sofia,'inventado',[],false)).error).toMatch(/valor_invalido/);
   expect((await rpc(U.mestre,'character_knowledge_set',C,sofia,null,['ok; drop'],false)).error).toMatch(/valor_invalido/);
   expect((await rpc(U.mestre,'character_knowledge_set',C,sofia,'reconhecido',['race','name','name'],true)).error).toBeUndefined();
-  expect((await rpc(U.mestre,'character_knowledge_get',C,sofia)).rows[0].r).toEqual({nivel:'reconhecido',liberado:['name','race'],visivel:true});
+  expect((await rpc(U.mestre,'character_knowledge_get',C,sofia)).rows[0].r).toEqual({nivel:'reconhecido',liberado:['name','race'],visivel:true,nomePublico:null,racaPublica:null});
  });
 });
