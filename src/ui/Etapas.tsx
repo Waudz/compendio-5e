@@ -7,10 +7,12 @@ import "./etapas.css";
 
 export type EtapaInfo<T extends string = string> = { id: T; nome: string; /** Quantas escolhas faltam nesta etapa. */ pendencias?: number; concluida?: boolean };
 
-export function Etapas<T extends string>({ etapas, atual, onIr, rotulo, sequencial = true, semNumeros, resumo, rodape, children }: {
+export function Etapas<T extends string>({ etapas, atual, onIr, rotulo, sequencial = true, passos = sequencial, semNumeros, resumo, rodape, children }: {
   etapas: EtapaInfo<T>[]; atual: T; onIr: (id: T) => void; rotulo: string;
   /** Mostra Anterior/Próxima e o progresso (criação e subida de nível); na edição as categorias são independentes. */
   sequencial?: boolean;
+  /** Mostra Anterior/Próxima no rodapé (por padrão, só quando sequencial); a edição também usa, sem o progresso. */
+  passos?: boolean;
   /** A marca mostra só a situação (concluída, pendente ou neutra), sem a posição da etapa. */ semNumeros?: boolean;
   resumo?: ReactNode;
   /** Ação final, na última etapa. */ rodape?: ReactNode; children: ReactNode;
@@ -40,7 +42,7 @@ export function Etapas<T extends string>({ etapas, atual, onIr, rotulo, sequenci
       <div ref={conteudo} className="etapas-conteudo" tabIndex={-1} aria-label={etapas[i]?.nome} role="group">
         {children}
       </div>
-      {sequencial && <div className="etapas-passos">
+      {passos && <div className="etapas-passos">
           <button type="button" className="btn-secondary" disabled={!anterior} onClick={() => anterior && onIr(anterior.id)}><ChevronLeft size={15} aria-hidden="true"/> Anterior</button>
           {proxima ? <button type="button" className="btn-primary" onClick={() => onIr(proxima.id)}>Próxima <ChevronRight size={15} aria-hidden="true"/></button> : rodape}
         </div>}
