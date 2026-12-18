@@ -9,6 +9,19 @@ export function registrarVoltar(f: Interceptor): () => void {
   return () => { const i = pilha.lastIndexOf(f); if (i >= 0) pilha.splice(i, 1); };
 }
 
+let noCelular = false, ignorarPopstate = false;
+/** Mobile.tsx avisa quando está na tela (só no celular o histórico é refeito com `go(1)`). */
+export const definirCelular = (v: boolean) => { noCelular = v; };
+/** O popstate causado por `refazerEntrada` não é um novo "voltar": quem trata popstate pergunta antes. */
+export function popstateProprio(): boolean { if (!ignorarPopstate) return false; ignorarPopstate = false; return true; }
+/** Depois de um interceptor consumir o gesto Voltar, devolve o histórico ao ponto em que a tela estava.
+ *  No celular volta à entrada seguinte (`go(1)`), que já existia e nasceu de um toque: recriar com pushState, fora de um toque, deixa a
+ *  entrada "pulável" e o gesto seguinte fecha o app (visto no registro do aparelho, 18/12). Sem gesto de aparelho (botão do app), empilha como antes. */
+export function refazerEntrada(evento: Event | undefined, estado: unknown): void {
+  if (evento && noCelular) { ignorarPopstate = true; window.setTimeout(() => { ignorarPopstate = false; }, 800); window.history.go(1); return; }
+  window.history.pushState(estado, "", window.location.href);
+}
+
 export function consumirVoltar(evento?: Event): boolean {
   const ja = evento ? respondidos.get(evento) : undefined;
   if (ja !== undefined) return ja;
