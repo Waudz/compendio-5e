@@ -54,9 +54,17 @@ export default function PageEditor({ inicial, onChange, editavel = true, rotulo 
     e.preventDefault();   // o endereço da citação é fictício: o navegador nunca deve abri-lo (nova aba)
     if (Date.now() - ultimaLigacao.current > 600) aoClicarLigacao(e.nativeEvent);
   };
-  const editor = useCreateBlockNote({ links: { onClick: aoClicarLigacao }, schema, dictionary: pt, initialContent: inicial.length ? (blocosComCitacoes(inicial) as never) : undefined, ...(focar && { autofocus: "end" as const }) });
+  // Botão direito num nome citado: o mesmo menu dos registros ("Abrir", "Abrir no painel lateral"/"em nova aba")
+  const aoMenuNoContainer = (e: ReactMouseEvent) => {
+    const href = (e.target as HTMLElement).closest?.("a")?.getAttribute("href");
+    if (!href?.startsWith(PREFIXO_CITACAO)) return;
+    const alvo = citaveis?.find(c => c.id === href.slice(PREFIXO_CITACAO.length));
+    e.preventDefault();
+    if (alvo) nav.menuNoPonto(e.clientX, e.clientY, alvo.spec);
+  };
+  const editor = useCreateBlockNote({ links: { onClick: aoClicarLigacao, HTMLAttributes: { spellcheck: "false" } }, schema, dictionary: pt, initialContent: inicial.length ? (blocosComCitacoes(inicial) as never) : undefined, ...(focar && { autofocus: "end" as const }) });
   const cb = useRef(onChange); useEffect(() => { cb.current = onChange; }, [onChange]);
-  return <div className="page-editor" role="group" aria-label={rotulo} onClick={aoClicarNoContainer}>
+  return <div className="page-editor" role="group" aria-label={rotulo} onClick={aoClicarNoContainer} onContextMenu={aoMenuNoContainer}>
     <BlockNoteView editor={editor as never} theme="dark" editable={editavel} linkToolbar={false} onChange={() => cb.current?.(blocosComMarcacao(editor.document as unknown as BlocoTexto[]))}>
       <LinkToolbarController linkToolbar={p => (p.url.startsWith(PREFIXO_CITACAO) ? null : <LinkToolbar {...p}/>)}/>
       {editavel && citaveis && <SuggestionMenuController triggerCharacter="@" getItems={async (busca) => procurar(citaveis, busca)

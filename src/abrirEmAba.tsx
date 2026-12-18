@@ -31,6 +31,8 @@ export function useAbrirEmAba() {
     aoClicarDireito: (e: ReactMouseEvent, s: TabSpec,extras?:MenuItem[]) => { if (!c || ehAreaDeEdicao(e.target)) return; e.preventDefault(); mostrar(e.clientX, e.clientY, s, extras); },
     /** Registro relacionado: "Abrir" segue o mesmo caminho do clique (a própria aba), sem janela de consulta. */
     aoClicarDireitoRelacionado: (e: ReactMouseEvent, s: TabSpec, ir: (s: TabSpec) => void) => { if (!c || ehAreaDeEdicao(e.target)) return; e.preventDefault(); c.mostrar(e.clientX, e.clientY, s, origem, undefined, () => ir(s)); },
+    /** Menu "Abrir…" num ponto da tela (ex.: botão direito num link dentro do editor, onde o clique direito comum é ignorado). */
+    menuNoPonto: (x: number, y: number, s: TabSpec) => mostrar(x, y, s),
     /** Alternativa sem botão direito (celular/teclado): abre o mesmo menu junto de um botão. */
     abrirMenuEm: (el: Element, s: TabSpec,extras?:MenuItem[]) => { const r = el.getBoundingClientRect(); mostrar(r.left, r.bottom, s, extras); },
   };
