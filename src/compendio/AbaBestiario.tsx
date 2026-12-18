@@ -16,8 +16,9 @@ export function AbaBestiario({ definitionId, registro, onOpenContent }: { defini
   const [narrativa, setNarrativa] = useState<Narrativa>();
   useEffect(() => { let vivo = true; void carregarNarrativa(definitionId).then(n => { if (vivo) setNarrativa(n); }, () => {}); return () => { vivo = false; }; }, [definitionId]);
   const semTextoDoMestre = !registro || !deBlocos(registro.description ?? []).trim();
-  // o texto do mestre prevalece; sem ele, vale o editorial, o mesmo que o jogador vê
-  const editorial = semTextoDoMestre ? [['Descrição', narrativa?.descricao], ['Habitat', registro?.fields?.habitat || narrativa?.habitat], ['Comportamento', registro?.fields?.behavior || narrativa?.comportamento], ['Alimentação', registro?.fields?.diet || narrativa?.alimentacao], ['Sociedade', narrativa?.sociedade], ['Origem e história', registro?.fields?.history || narrativa?.origem]].filter(([, v]) => v) as [string, string][] : [];
+  // o texto do mestre prevalece; sem ele, vale o editorial, o mesmo que o jogador vê.
+  // Habitat, comportamento e alimentação escritos no registro já aparecem na própria página do registro: aqui só entra o editorial do que falta (sem repetir)
+  const editorial = semTextoDoMestre ? [['Descrição', narrativa?.descricao], ['Habitat', registro?.fields?.habitat ? undefined : narrativa?.habitat], ['Comportamento', registro?.fields?.behavior ? undefined : narrativa?.comportamento], ['Alimentação', registro?.fields?.diet ? undefined : narrativa?.alimentacao], ['Sociedade', narrativa?.sociedade], ['Origem e história', registro?.fields?.history || narrativa?.origem]].filter(([, v]) => v) as [string, string][] : [];
   const semTexto = semTextoDoMestre && !editorial.length;
   const apoio = <>
     {editorial.map(([t, v]) => <section key={t} aria-label={t}><h2>{t}</h2><p>{v}</p></section>)}

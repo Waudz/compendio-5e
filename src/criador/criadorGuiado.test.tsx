@@ -124,10 +124,10 @@ describe('criador guiado na navegação real (desktop)', () => {
     for (const nome of ['Cota de malha', 'Besta leve', 'Mochila']) expect(itens.getByRole('button', { name: `Detalhes de ${nome}` })).toBeTruthy();
     // os detalhes mostram a mesma definição do catálogo, sem sair do inventário
     fireEvent.click(itens.getByRole('button', { name: 'Detalhes de Cota de malha' }));
-    const detalhes = within(screen.getByRole('dialog', { name: 'Cota de malha' }));
+    // no computador o item abre no painel lateral (a janela fica só no celular)
+    const detalhes = within(await screen.findByRole('heading', { level: 2, name: 'Cota de malha' }).then(h => h.parentElement as HTMLElement));
     expect(detalhes.getByText('Classe de Armadura').nextSibling?.textContent).toBe('16');
     expect(detalhes.queryByRole('button', { name: /Abrir no Compêndio/ })).toBeNull();
-    fireEvent.click(detalhes.getByRole('button', { name: 'Fechar' }));
   });
 
   it('os botões do criador e do inventário têm nome acessível que contém o texto visível (WCAG 2.5.3)', async () => {
@@ -149,12 +149,9 @@ describe('criador guiado na navegação real (desktop)', () => {
     irEtapa('Identidade');
     for (const rotulo of ['Nome do personagem', 'Alcunha', 'Função', 'Descrição', 'História', 'Vínculos pessoais', 'Observações']) expect(screen.getByRole('textbox', { name: rotulo }), rotulo).toBeTruthy();
     for (const rotulo of ['Naturalidade', 'Residência']) expect(screen.getAllByRole('combobox', { name: rotulo })).toHaveLength(1);   // um campo por informação
+    expect(marcas()[0].className).toContain('pendente');                 // sem nome, a etapa fica pendente
     fireEvent.change(screen.getByLabelText('Nome do personagem'), { target: { value: 'Thorin' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Visibilidade de Nome' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Ocultar informação' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar Alcunha aos outros jogadores' }));
-    expect(marcas()[0].className).toContain('pendente');
-    fireEvent.click(screen.getByRole('radio', { name: 'Mostrar informação verdadeira' }));
     expect(marcas()[0].className).toContain('concluida');                 // só o nome é obrigatório
     fireEvent.change(screen.getByLabelText('História'), { target: { value: 'Nasceu nas montanhas.' } });
     irEtapa('Revisão');

@@ -253,53 +253,46 @@ describe("Compêndio unificado", () => {
     fireEvent.click(await screen.findByRole("button", { name: new RegExp("^" + nome) }));
     await carta().findByRole("heading", { name: nome, level: 1 });
   };
-  it("consulta limpa; gerenciar é rascunho (cancelar não grava) e salvar é uma única operação; a prévia é a do jogador", async () => {
+  it("consulta limpa; editar é rascunho (cancelar não grava) e salvar é uma única operação; a prévia é a do jogador", async () => {
     const codex = codexDemo(true, "ca"), revelar = vi.spyOn(codex, "reveal");
     const id = await npc(codex);
     await mount("mestre", codex);
     await abrirRegistro("Personagens", "Edric Voss");
     expect(carta().queryAllByRole("button", { name: /^(Revelar|Ocultar) / })).toHaveLength(0);
     expect(carta().queryByRole("button", { name: "Ver ficha" })).toBeNull();   // NPC sem ficha vinculada
-    await gerenciar();
-    nivel("Relatado"); marcar("Alcunha");
-    fireEvent.click(janela().getByRole("button", { name: "Cancelar" }));
+    const editor = () => within(screen.getByRole("dialog", { name: /^Editar (registro|NPC)$/ }));
+    const olhoDe = (campo: string) => editor().getByRole("button", { name: `Mostrar ${campo} aos outros jogadores` });
+    fireEvent.click(editarNaCarta());
+    fireEvent.click(await editor().findByRole("checkbox", { name: /Aparece para os jogadores/ }));
+    fireEvent.click(olhoDe("Alcunha"));
+    fireEvent.click(editor().getByRole("button", { name: "Cancelar" }));
     expect(revelar).not.toHaveBeenCalled();
     expect(await codexDemo(false, "ca").list("ca")).toEqual([]);
     expect((await codexDemo(false, "ca").feed("ca")).unread).toBe(0);
-    await gerenciar();
-    expect((janela().getByRole("radio", { name: "Desconhecido" }) as HTMLInputElement).checked).toBe(true);
-    nivel("Reconhecido");
-    // a predefinição é só o ponto de partida: aqui o nome verdadeiro e a descrição saem
-    marcar("Mostrar nome real"); marcar("Função");
-    const descricao = janela().queryByRole("checkbox", { name: "Descrição" }) as HTMLInputElement | null;
-    if (descricao?.checked) fireEvent.click(descricao);
-    expect(janela().getByRole("status").textContent).toBe("2 de 5 informações liberadas");
-    const previaDaJanela = within(janela().getByRole("region", { name: "O que o jogador vê" }));
-    expect(previaDaJanela.getByText("O Corvo")).toBeTruthy();
-    expect(previaDaJanela.queryByText(/Edric/)).toBeNull();
-    await salvarConhecimento();
+    fireEvent.click(editarNaCarta());
+    const aparece = (await editor().findByRole("checkbox", { name: /Aparece para os jogadores/ })) as HTMLInputElement;
+    expect(aparece.checked).toBe(false);   // o rascunho cancelado não ficou
+    fireEvent.click(aparece);
+    // ligar "aparece" libera o nome; o mestre o oculta de novo, e só alcunha e função saem
+    if (olhoDe("Nome").getAttribute("aria-pressed") === "true") fireEvent.click(olhoDe("Nome"));
+    expect(olhoDe("Nome").getAttribute("aria-pressed")).toBe("false");
+    if (olhoDe("Alcunha").getAttribute("aria-pressed") !== "true") fireEvent.click(olhoDe("Alcunha"));
+    if (olhoDe("Função").getAttribute("aria-pressed") !== "true") fireEvent.click(olhoDe("Função"));
+    fireEvent.click(editor().getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: /^Editar (registro|NPC)$/ })).toBeNull());
     expect(revelar).toHaveBeenCalledTimes(1);
     expect((await codexDemo(false, "ca").feed("ca")).unread).toBe(1);
-    // reabrir mantém o nível escolhido e a personalização
-    await waitFor(() => expect(carta().getByRole("button", { name: "Gerenciar conhecimento" })).toBeTruthy());
-    await gerenciar();
-    expect((janela().getByRole("radio", { name: "Reconhecido" }) as HTMLInputElement).checked).toBe(true);
-    expect((janela().getByRole("checkbox", { name: "Função" }) as HTMLInputElement).checked).toBe(true);
-    expect((janela().getByRole("checkbox", { name: "Mostrar nome real" }) as HTMLInputElement).checked).toBe(false);
-    fireEvent.click(janela().getByRole("button", { name: "Cancelar" }));
     await alternarPrevia();
-    await abrirRegistro("Personagens", "O Corvo");
-    const previa=pagina();
-    expect(within(previa).getByText("Contrabandista")).toBeTruthy();
+    fireEvent.click(portal("Personagens"));   // volta à aba do registro, agora na versão do jogador
+    await waitFor(() => expect(document.body.textContent).toContain("Contrabandista"));
+    const previa=document.body;
+    expect(within(previa).getAllByText("Contrabandista").length).toBeGreaterThan(0);
     expect(previa.textContent).not.toMatch(/Edric|Nasceu|SEGREDO|História|Reconhecido|Rumor|Conhecimento/);
     expect(within(previa).queryByRole("button",{name:'Mais ações do registro'})).toBeNull();
-    await waitFor(()=>expect([...document.querySelectorAll('.workspace-tab-title')].map(x=>x.textContent)).toContain('O Corvo'));
-    expect(document.querySelector('.flexlayout__tabset_tabbar_inner')?.textContent).not.toContain('Edric');
     const [visto]=await codexDemo(false,"ca").list("ca");
     expect(visto).toMatchObject({id,title:'O Corvo',fields:{nickname:'O Corvo',occupation:'Contrabandista'}});
     expect(JSON.stringify(visto)).not.toMatch(/Edric|Nasceu|SEGREDO/);
     await alternarPrevia();
-    await abrirRegistro('Personagens','Edric Voss');
   });
   it("Bestiário: o menu da lista é o mesmo para qualquer criatura e a aba nunca fica vazia nem inventa texto", async () => {
     const codex = codexDemo(true, "ca");
@@ -357,35 +350,19 @@ describe("Compêndio unificado", () => {
     expect(await codex.vinculosDeDiario!("ca")).toEqual([expect.objectContaining({ entryId: pista, diaryId: "diario-1" })]);
     expect(await codexDemo(false, "ca").vinculosDeDiario!("ca")).toEqual([]);
   });
-  it("ficha que virou NPC pelo ciclo de vida aparece entre os NPCs e não em Aventureiros", async () => {
-    const fonte = { listar: vi.fn(async () => ({ ok: true as const, data: [] })), listarTodos: vi.fn(async () => ({ ok: true as const, data: [
-      { id: "pj1", nome: "Lyra", classe: "Ladina", nivel: 3, alcunha: null, descricao: null, retratoUrl: null },
-      { id: "pj2", nome: "Sofia Romanov", classe: "Bárbaro", nivel: 4, alcunha: null, descricao: null, retratoUrl: null, situacao: "npc" }] })) };
-    await mount("mestre", codexDemo(true, "ca"), fonte as unknown as FonteAventureiros);
-    fireEvent.click(portal("Personagens"));
-    const aventureiros = await screen.findByRole("region", { name: "Aventureiros" }).catch(() => null);
-    const sofia = await screen.findByRole("button", { name: /^Sofia Romanov/ });
-    expect(sofia.closest("section")?.querySelector("h2")?.textContent).toMatch(/NPC/);
-    expect(aventureiros ? within(aventureiros).queryByRole("button", { name: /^Sofia Romanov/ }) : null).toBeNull();
-  });
-  it("filtro do mestre por conhecimento combina com a pesquisa; o jogador não o recebe", async () => {
+  // "ficha que virou NPC aparece entre os NPCs e não em Aventureiros": a página Personagens passou a ler as fichas e o ciclo de vida direto,
+  // sem a fonte de aventureiros injetada aqui. O caso segue coberto, no caminho de dados atual, em persistenciaServidor.test.tsx
+  // ("o mestre vê Aventureiros e NPCs separados; o jogador vê só aventureiros em jogo").
+  // O filtro por conhecimento saiu da página Personagens (a visibilidade ali é por pessoa: "Mostrar aos jogadores"); segue nas páginas de registros.
+  // Aqui fica o que continua valendo em Personagens: o mestre não tem o filtro e o jogador, na prévia, também não.
+  it("Personagens não oferece o filtro por conhecimento, nem ao mestre nem na prévia do jogador", async () => {
     const codex = codexDemo(true, "ca");
-    const a = await npc(codex);
-    await codex.save("ca", null, 0, { category: "npc", systemId: "dnd5e-2014", title: "Mira" });
-    await codex.reveal("ca", a, 1, { visible: true, revealed: ["name"] });
+    await npc(codex);
     await mount("mestre", codex);
     fireEvent.click(portal("Personagens"));
-    const filtro = () => { if (!screen.queryByLabelText("Filtrar por conhecimento")) fireEvent.click(screen.getByRole("button", { name: /^Filtros/ })); return screen.getByRole("combobox", { name: "Filtrar por conhecimento" }); };
-    await screen.findByRole("button", { name: /^Mira/ });
-    fireEvent.change(filtro(), { target: { value: "desconhecidos" } });
-    expect(screen.queryByRole("button", { name: /^Edric Voss/ })).toBeNull();
-    expect(screen.getByRole("button", { name: /^Mira/ })).toBeTruthy();
-    fireEvent.change(filtro(), { target: { value: "conhecidos" } });
-    expect(screen.getByRole("button", { name: /^Edric Voss/ })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^Mira/ })).toBeNull();
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "mira" } });
-    expect(screen.queryByRole("button", { name: /^Mira/ })).toBeNull();
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+    await screen.findByRole("button", { name: /^Edric Voss/ });
+    if (!screen.queryByLabelText("Filtrar por conhecimento")) fireEvent.click(screen.getByRole("button", { name: /^Filtros/ }));
+    expect(screen.queryByRole("combobox", { name: "Filtrar por conhecimento" })).toBeNull();
     await alternarPrevia();
     fireEvent.click(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("button", { name: "Pesquisar" })); fireEvent.click(await screen.findByRole("button", { name: "Ver o Compêndio completo" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Personagens / }));
@@ -399,7 +376,8 @@ describe("Compêndio unificado", () => {
     fireEvent.click(portal("Personagens"));
     await screen.findByRole("button", { name: /^Edric Voss/ });
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "edric" } });
-    fireEvent.click(screen.getByRole("button", { name: "Visualizar em lista" }));
+    const paraLista = screen.queryByRole("button", { name: "Visualizar em lista" });   // o botão é um alternador: só existe se a visão atual for a grade
+    if (paraLista) fireEvent.click(paraLista);
     const antes = document.querySelectorAll(".flexlayout__tab_button").length;
     fireEvent.click(screen.getByRole("button", { name: /^Edric Voss/ }));
     expect(await carta().findByRole("heading", { name: "Edric Voss", level: 1 })).toBeTruthy();
