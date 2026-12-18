@@ -74,8 +74,8 @@ export function ComerciosPorOferta({ dados, podeCriar = true }: { dados: ReturnT
   if (!lista.length && !podeCriar) return null;
   return <section aria-label="Comércios" className="ficha-pilha">
     {lista.length>1&&<label>Comércio<select value={comercio?.id??''} onChange={e=>abrir(e.target.value)}>{lista.map(c=><option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>}
-    {podeCriar && <button className="btn-link" onClick={() => criar(true)}><Plus size={14}/> Criar comércio</button>}
-    {podeCriar && <button className="btn-link" onClick={() => vincular(true)}>Vincular comércio</button>}
+    {podeCriar && <button type="button" className="btn-link" onClick={() => criar(true)}><Plus size={14}/> Criar comércio</button>}
+    {podeCriar && <button type="button" className="btn-link" onClick={() => vincular(true)}>Vincular comércio</button>}
     {vinculando && <VincularComercio contexto={contexto} onFechar={() => vincular(false)} onSalvo={id => {
       vincular(false); abrir(id); recarregar();
     }}/>}
@@ -109,7 +109,7 @@ function VincularComercio({ contexto: { api, cid, registro }, onFechar, onSalvo 
     } catch (e) { setErro(erroDe(e)); } finally { setOcupado(false); }
   };
   return <Modal titulo="Vincular comércio" onFechar={onFechar} ocupado={ocupado}
-    acoes={<button className="btn-primary" disabled={!atual || ocupado} onClick={() => void salvar()}>Vincular</button>}>
+    acoes={<button type="button" className="btn-primary" disabled={!atual || ocupado} onClick={() => void salvar()}>Vincular</button>}>
     {lista?.length ? <label>Comércio<select value={escolhido} onChange={e => setEscolhido(e.target.value)}>
       <option value="">Escolher…</option>
       {lista.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
@@ -137,7 +137,7 @@ function EditarComercio({ contexto: { api, cid, registro }, comercio, onFechar, 
     } catch (e) { setErro(erroDe(e)); } finally { setOcupado(false); }
   };
   return <Modal titulo={comercio ? "Editar comércio" : "Novo comércio"} onFechar={onFechar} ocupado={ocupado}
-    acoes={<button className="btn-primary" disabled={ocupado || !nome.trim() || (!comercio && !vinculos.length)} onClick={() => void salvar()}>Salvar</button>}>
+    acoes={<button type="button" className="btn-primary" disabled={ocupado || !nome.trim() || (!comercio && !vinculos.length)} onClick={() => void salvar()}>Salvar</button>}>
     <label>Nome<input value={nome} maxLength={80} onChange={e => setNome(e.target.value)}/></label>
     <label>Pesquisar NPC ou local<input type="search" value={busca} onChange={e => setBusca(e.target.value)}/></label>
     <fieldset><legend>Vínculos do comércio</legend>
@@ -188,12 +188,12 @@ function JanelaComercial({ contexto, comercio, onFechar, emPagina = false, embut
   }));
   const painel = (
       <div className="ficha-pilha">
-        <div className="row"><button className="btn-secondary" onClick={()=>setEditar(true)}>Editar</button><MenuDeAcoes rotulo={`Ações de ${comercio.nome}`} acoes={[{rotulo:'Importar modelo comercial',icone:Store,desabilitada:!d,acao:()=>setImportando(true)},{rotulo:'Imagem do comércio',icone:Pencil,desabilitada:!d,acao:()=>setImagem(true)},{rotulo:'Excluir comércio',icone:Trash2,desabilitada:!armz.servicosV2,perigo:true,acao:()=>pedir({titulo:'Excluir comércio',texto:'Excluir este comércio, serviços e o estoque próprio? Mercadorias dos recipientes e pertences pessoais vinculados, NPCs e locais serão preservados.',acao:'Excluir',perigo:true,fazer:async()=>{if(await executar(()=>principal!.servicosComerciais!.excluirComercio(cid,comercio)))onFechar();}})}]}/></div>
+        <div className="row"><button type="button" className="btn-secondary" onClick={()=>setEditar(true)}>Editar</button><MenuDeAcoes rotulo={`Ações de ${comercio.nome}`} acoes={[{rotulo:'Importar modelo comercial',icone:Store,desabilitada:!d,acao:()=>setImportando(true)},{rotulo:'Imagem do comércio',icone:Pencil,desabilitada:!d,acao:()=>setImagem(true)},{rotulo:'Excluir comércio',icone:Trash2,desabilitada:!armz.servicosV2,perigo:true,acao:()=>pedir({titulo:'Excluir comércio',texto:'Excluir este comércio, serviços e o estoque próprio? Mercadorias dos recipientes e pertences pessoais vinculados, NPCs e locais serão preservados.',acao:'Excluir',perigo:true,fazer:async()=>{if(await executar(()=>principal!.servicosComerciais!.excluirComercio(cid,comercio)))onFechar();}})}]}/></div>
         <div className="row"><button type="button" className="btn-primary" disabled={!entrega} onClick={() => setColetiva({ itens: [...selecao.marcados] })}><ArrowLeftRight size={14} aria-hidden="true"/> Realizar venda</button></div>
         <div className="ficha-pilha">
         <div className="row">
-          <button className="btn-primary" disabled={!d} onClick={()=>setAdicionando(true)}>Adicionar produtos</button>
-          <button className="btn-secondary" disabled={!origens?.length} onClick={() => setRascunhos({})}>Disponibilizar itens e editar preços</button>
+          <button type="button" className="btn-primary" disabled={!d} onClick={()=>setAdicionando(true)}>Adicionar produtos</button>
+          <button type="button" className="btn-secondary" disabled={!origens?.length} onClick={() => setRascunhos({})}>Disponibilizar itens e editar preços</button>
         </div>
         <label>Receber pagamentos em
           <select value={comercio.financeiro ?? ""} disabled={ocupado || !origens} onChange={e => {
@@ -209,7 +209,7 @@ function JanelaComercial({ contexto, comercio, onFechar, emPagina = false, embut
         {origens && !ofertas.length && <p>Nenhum item está à venda. Use “Disponibilizar itens e editar preços” para escolher mercadorias dos inventários e recipientes vinculados.</p>}
         <CabecalhoDoInventario titulo="Mercadorias" vista={vista} onVista={setVista} ordem={ordem} onOrdem={setOrdem} semOrdens={['novos','equipados']}/>
         <FiltrosDoInventario categoriasDeServico={(d?.services ?? []).map(x => x.category)} itens={ofertas.map(i=>i.exemplar)} texto={busca} onTexto={setBusca} filtro={filtro} onFiltro={setFiltro}/>
-        <BarraDeSelecao selecao={selecao} acoes={<><button className="btn-secondary" onClick={() => setPrecos(comOrigem.filter(i => selecao.marcado(i.oferta!)))}>Alterar preços</button><button className="btn-primary" disabled={!entrega} onClick={() => setColetiva({ itens: [...selecao.marcados] })}>Vender</button></>}/>
+        <BarraDeSelecao selecao={selecao} acoes={<><button type="button" className="btn-secondary" onClick={() => setPrecos(comOrigem.filter(i => selecao.marcado(i.oferta!)))}>Alterar preços</button><button type="button" className="btn-primary" disabled={!entrega} onClick={() => setColetiva({ itens: [...selecao.marcados] })}>Vender</button></>}/>
         {!filtro.startsWith("servico:") && origens?.filter(o => o.itens.some(i => i.oferta)).map(o => <section key={o.id} aria-label={o.nome}>
           <h3>{o.nome}</h3><ul className={`ficha-itens ${vista}`}>{ordenarItens(filtrarItens(o.itens.filter(i=>i.oferta).map(i=>({...i.exemplar,ofertaOriginal:i})),{texto:busca,filtro,nome:nomeDe,documento:()=>undefined}),ordem,{nome:nomeDe,valor:x=>precoEmCobre(preco(x.ofertaOriginal.valor,x.ofertaOriginal.moeda)??precoDoCatalogo(x.itemId))}).map(({ofertaOriginal:i}) =>
             <CartaoDoExemplar comercial key={i.oferta} item={i.exemplar} acaoRapida={<button type="button" className="btn-primary" disabled={!entrega} onClick={() => setColetiva({ itens: [i.oferta!] })}>Vender</button>} ilimitado={i.unlimited} nome={nomeDe(i.exemplar)} imagem={<ImagemDoExemplar itemId={i.exemplar.itemId} baseItemId={i.exemplar.baseItemId} imageId={i.exemplar.imageId}/>}
@@ -230,7 +230,7 @@ function JanelaComercial({ contexto, comercio, onFechar, emPagina = false, embut
     {consulta && <Modal titulo={nomeDe(consulta.exemplar)} onFechar={() => consultar(undefined)}><FichaDoExemplar item={consulta.exemplar} imagem={<ImagemDoExemplar itemId={consulta.exemplar.itemId} baseItemId={consulta.exemplar.baseItemId} imageId={consulta.exemplar.imageId} proprio={(consulta.exemplar as { proprio?: import('../itens/proprio').DadosProprios }).proprio}/>}/></Modal>}
     {editar && <EditarComercio contexto={contexto} comercio={comercio} onSalvo={() => setEditar(false)} onFechar={() => setEditar(false)}/>}
     {rascunhos && <Modal titulo="Editar ofertas e preços" ocupado={ocupado} onFechar={() => setRascunhos(undefined)} largura={740}
-      acoes={<button className="btn-primary" disabled={ocupado || !Object.keys(rascunhos).length} onClick={() => void executar(() => api.ofertar(cid, comercio, Object.values(rascunhos)))
+      acoes={<button type="button" className="btn-primary" disabled={ocupado || !Object.keys(rascunhos).length} onClick={() => void executar(() => api.ofertar(cid, comercio, Object.values(rascunhos)))
         .then(ok => { if (ok) setRascunhos(undefined); })}>Salvar ofertas</button>}>
       {origens?.filter(o => o.itens.length).map(o => <fieldset key={o.id}><legend>{o.nome}</legend>
         {o.itens.map(i => {

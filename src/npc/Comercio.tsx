@@ -1,3 +1,4 @@
+import { focoAutomatico } from "../ui/focoAutomatico";
 import {useAbrirEmAba} from '../abrirEmAba';
 import { MODELOS_COMERCIAIS, prepararModelo, type Servico } from './modelosComerciais';
 import { ImportarModeloComercial, ServicosDoComercio } from './ServicosComerciais';
@@ -338,12 +339,12 @@ export function JanelaDoArmazenamento({ armz, d, finalidade, onFechar, onCriado 
     {!d&&finalidade==='estoque'&&<>{armz.servicos?<>
       <label>Modelo de estabelecimento<select value={modelo} onChange={e=>setModelo(e.target.value)}>{MODELOS_COMERCIAIS.map(m=><option key={m.id} value={m.id}>{m.nome}</option>)}</select></label>
       {modelo!=='personalizado'&&<fieldset><legend>Importar do modelo</legend><label className="mov-pagar"><input type="checkbox" checked={mercadorias} onChange={e=>setMercadorias(e.target.checked)}/> Mercadorias</label><label className="mov-pagar"><input type="checkbox" checked={servicosModelo} onChange={e=>setServicosModelo(e.target.checked)}/> Serviços</label><label className="mov-pagar"><input type="checkbox" checked={ilimitado} disabled={!mercadorias} onChange={e=>setIlimitado(e.target.checked)}/> Estoque ilimitado para mercadorias mundanas</label><p className="muted">Itens mágicos e especiais permanecem limitados. Preços ausentes ficam a negociar. Tudo pode ser editado após a criação.</p></fieldset>}
-    </>:<p className="muted">Modelos e serviços aguardam a atualização 0063 do banco. É possível criar um comércio vazio.</p>}</>}
+    </>:<p className="muted">Modelos e serviços ainda não estão disponíveis. É possível criar um comércio vazio.</p>}</>}
     <label>Nome<input value={nome} maxLength={80} onChange={e => setNome(e.target.value)}/></label>
     {api?.imagemDoDeposito && <SeletorDeImagem imagem={imagem} lado={320} onChange={setImagem} icone={finalidade === "estoque" ? <Store aria-hidden="true"/> : <Package aria-hidden="true"/>}/>}
     <label>NPC responsável (opcional)<select value={npc} disabled={!npcEditavel} onChange={e => setNpc(e.target.value)}><option value="">Nenhum</option>{npcs.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
     <label>Local (opcional)<select value={local} onChange={e => setLocal(e.target.value)}><option value="">Nenhum</option>{locais.filter(l => l.id === d?.locationId || (finalidade === "estoque" ? capacidadesDoLocal(l.fields?.type).comercio : capacidadesDoLocal(l.fields?.type).inventario)).map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
-    {!npcEditavel && <p className="muted">Para trocar o NPC responsável, aguarde a atualização 0040 do banco.</p>}
+    {!npcEditavel && <p className="muted">Trocar o NPC responsável ainda não está disponível.</p>}
     {erro && <Aviso erro t={erro}/>}
   </Modal>;
 }
@@ -425,7 +426,7 @@ export function PrecoNaLinha({ nome, preco, onSalvar }: { nome: string; preco?: 
   };
   if (!editando) return <button type="button" className="comercio-preco comercio-preco-botao" title="Editar preço" aria-label={`Editar preço de ${nome}: ${textoDoPreco(preco)}`} onClick={abrir}>{textoDoPreco(preco)}</button>;
   return <span className="comercio-preco-edicao" onClick={e => e.stopPropagation()} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) confirmar(); }}>
-    <input type="number" inputMode="numeric" min={0} autoFocus aria-label={`Preço de ${nome}`} placeholder="A negociar" value={valor} onChange={e => setValor(e.target.value)} onFocus={e => e.target.select()}
+    <input type="number" inputMode="numeric" min={0} autoFocus={focoAutomatico} aria-label={`Preço de ${nome}`} placeholder="A negociar" value={valor} onChange={e => setValor(e.target.value)} onFocus={e => e.target.select()}
       onKeyDown={e => { if (e.key === "Enter") confirmar(); if (e.key === "Escape") setEditando(false); }}/>
     <SeletorDeMoeda valor={moeda} onChange={setMoeda} rotulo={`Moeda de ${nome}`}/>
   </span>;

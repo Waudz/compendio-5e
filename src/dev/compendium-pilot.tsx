@@ -27,7 +27,7 @@ export default function CompendiumPilot(){
   <ul aria-label="Resultados do compêndio" data-view={view}
    style={{listStyle:'none',padding:0,display:'grid',gridTemplateColumns:view==='grid'?'repeat(auto-fit,minmax(200px,1fr))':'1fr',gap:12}}>
    {rows.map(row=><li key={row.key} style={{border:'1px solid #888',borderRadius:8,padding:12}}>
-    <button onClick={()=>setSelected(row.key)} aria-label={'Abrir '+row.name}>{row.name}</button>
+    <button type="button" onClick={()=>setSelected(row.key)} aria-label={'Abrir '+row.name}>{row.name}</button>
     <p>{row.description}</p><small>{row.source} · {row.ref.kind} · revisão {row.ref.revision}</small>
    </li>)}
   </ul>

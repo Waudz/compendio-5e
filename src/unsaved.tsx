@@ -67,9 +67,9 @@ export function useUnsavedRegistry(labelOf: (id: string) => string) {
     <ul>{[...new Set(pending.ids.map(base))].map(i => <li key={i}>{labelOf(i)}</li>)}</ul>
     {pending.error && <div className="notice err" role="alert">{pending.error}</div>}
     <div className="row">
-      <button className="btn-primary" autoFocus onClick={cancel}>Cancelar</button>
-      {canSave && <button className="btn-secondary" onClick={() => void saveAll()}>Salvar</button>}
-      <button className="btn-secondary danger" onClick={discard}>Descartar alterações</button>
+      <button type="button" className="btn-primary" autoFocus onClick={cancel}>Cancelar</button>
+      {canSave && <button type="button" className="btn-secondary" onClick={() => void saveAll()}>Salvar</button>}
+      <button type="button" className="btn-secondary danger" onClick={discard}>Descartar alterações</button>
     </div></div></div>;
   return { api, dialog };
 }

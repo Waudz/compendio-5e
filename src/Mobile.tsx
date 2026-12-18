@@ -229,7 +229,7 @@ export function Mobile(_props: Props) {
   const fichaPropria = !isMaster && screen.kind === "ficha" && !!user && !!active && propriedade === escopoFicha;
   return <AbrirEmAbaContext.Provider value={{navegar:s=>navigate(s),abrir:s=>navigate(s),mostrar:(x,y,s,_origem,extras)=>{if(extras?.length)setAcoes({x,y,items:[{label:"Abrir",onSelect:()=>navigate(s)},...extras]});else navigate(s);}}}><div className="mobile mobile-simple">
     {<header className="mobile-topbar">
-      <button hidden={menuOpen || (!history.length && ehRaiz(screen) && !retornoLocal(current))} className="mobile-icon-btn" aria-label="Voltar" onClick={goBack}><ArrowLeft size={20}/></button>
+      <button type="button" hidden={menuOpen || (!history.length && ehRaiz(screen) && !retornoLocal(current))} className="mobile-icon-btn" aria-label="Voltar" onClick={goBack}><ArrowLeft size={20}/></button>
       <div className="mobile-page-title"><span>{menuOpen ? "Menu" : pageTitle}</span></div>
       <SinoNotificacoes onOpenContent={navigate}/>
     </header>}
@@ -247,8 +247,8 @@ export function Mobile(_props: Props) {
       </div>
     </div>
     <nav className="mobile-bottom-nav" aria-label="Navegação mobile">
-      {navItems.map(item => <button key={item.label} className={!menuOpen && item.selected ? "active" : ""} aria-current={!menuOpen && item.selected ? "page" : undefined} onClick={() => navigate(item.spec)}><item.icon size={22}/><span>{item.label}</span></button>)}
-      <button className={menuOpen ? "active" : ""} aria-current={menuOpen ? "page" : undefined} onClick={abrirMenu}><Menu size={22}/><span>Menu</span></button>
+      {navItems.map(item => <button type="button" key={item.label} className={!menuOpen && item.selected ? "active" : ""} aria-current={!menuOpen && item.selected ? "page" : undefined} onClick={() => navigate(item.spec)}><item.icon size={22}/><span>{item.label}</span></button>)}
+      <button type="button" className={menuOpen ? "active" : ""} aria-current={menuOpen ? "page" : undefined} onClick={abrirMenu}><Menu size={22}/><span>Menu</span></button>
     </nav>
     {avisoSair && <div className="mobile-aviso-sair" role="status">Toque novamente para sair</div>}
     {acoes && <ContextMenu menu={acoes} onClose={() => setAcoes(null)}/>}

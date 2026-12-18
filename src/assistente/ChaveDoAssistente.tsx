@@ -39,16 +39,16 @@ export function ChaveDoAssistente({ campanha }: { campanha: string }) {
     {nova && <div className="notice ok" role="status">
       <p>Copie agora: o endereço não será mostrado de novo. No Claude, vá em Configurações → Conectores → Adicionar conector personalizado e cole-o.</p>
       <code className="code" style={{ wordBreak: "break-all" }}>{enderecoDoConector(nova)}</code>
-      <div className="row"><button className="btn-secondary" onClick={() => void navigator.clipboard?.writeText(enderecoDoConector(nova))}>Copiar endereço</button>
-        <button className="btn-secondary" onClick={() => setNova(undefined)}>Já copiei</button></div>
+      <div className="row"><button type="button" className="btn-secondary" onClick={() => void navigator.clipboard?.writeText(enderecoDoConector(nova))}>Copiar endereço</button>
+        <button type="button" className="btn-secondary" onClick={() => setNova(undefined)}>Já copiei</button></div>
     </div>}
     <ul className="camp-list">{chaves.map(c => <li key={c.id} className="camp">
       <div><strong>{c.nome}</strong> <code className="code">{c.prefixo}…</code> <span className="badge">criada {quando(c.criadaEm)}</span> <span className="badge">último uso {quando(c.usadaEm)}</span></div>
-      <div className="row"><button className="btn-secondary" disabled={ocupado} onClick={() => void revogar(c.id)}>Revogar</button></div></li>)}</ul>
+      <div className="row"><button type="button" className="btn-secondary" disabled={ocupado} onClick={() => void revogar(c.id)}>Revogar</button></div></li>)}</ul>
     {chaves.length === 0 && <p>Nenhuma chave ativa.</p>}
     <div className="row">
       <label>Nome da chave<input value={nome} maxLength={60} onChange={e => setNome(e.target.value)}/></label>
-      <button className="btn-primary" disabled={ocupado} onClick={() => void gerar()}>{ocupado ? "Gerando…" : "Gerar endereço do conector"}</button>
+      <button type="button" className="btn-primary" disabled={ocupado} onClick={() => void gerar()}>{ocupado ? "Gerando…" : "Gerar endereço do conector"}</button>
     </div>
     {erro && <div className="notice err" role="alert">{erro}</div>}
   </>;

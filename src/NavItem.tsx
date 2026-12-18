@@ -27,7 +27,7 @@ export function NavItem({ spec, className, title, ariaLabel, children, onNavigat
   onNavigate: (s: TabSpec, mode: NavMode) => void; onMenu: (s: TabSpec, x: number, y: number) => void;
 }) {
   const lp = useLongPress((x, y) => onMenu(spec, x, y));
-  return <button className={className} title={title} aria-label={ariaLabel} {...lp.handlers}
+  return <button type="button" className={className} title={title} aria-label={ariaLabel} {...lp.handlers}
     onClick={e => { if (lp.consumeClick()) { e.preventDefault(); return; } onNavigate(spec, e.ctrlKey || e.metaKey ? "new" : "reuse"); }}
     onMouseDown={e => { if (e.button === 1) e.preventDefault(); }}      // evita o autoscroll do botão do meio
     onAuxClick={e => { if (e.button === 1) { e.preventDefault(); onNavigate(spec, "new"); } }}

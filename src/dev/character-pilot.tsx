@@ -199,16 +199,16 @@ export default function CharacterPilot(){
      {criadorRules.registry.entries.find(entry=>entry.ref.kind==='item'&&entry.ref.id===item.itemId)?.name??item.itemId} ×{item.quantity}
     </li>)}</ul>
    </fieldset>)}
-   <button onClick={confirmEquipment}>Confirmar equipamentos iniciais</button>
+   <button type="button" onClick={confirmEquipment}>Confirmar equipamentos iniciais</button>
    <h2>Inventário</h2>
-   <button onClick={()=>change(addInventoryInstance(draft,{id:crypto.randomUUID(),itemId:'longsword',quantity:1,equipped:false,origin:'acquired'}))}>
+   <button type="button" onClick={()=>change(addInventoryInstance(draft,{id:crypto.randomUUID(),itemId:'longsword',quantity:1,equipped:false,origin:'acquired'}))}>
     Adicionar espada longa
    </button>
    <ul>{sheet.inventory.map(item=><li key={item.id}>
     {criadorRules.registry.entries.find(entry=>entry.ref.kind==='item'&&entry.ref.id===item.itemId)?.name??item.itemId} · quantidade {item.quantity} · ID {item.id.slice(0,8)}
     <button type="button" aria-label={'Consultar no Compêndio '+item.id} onClick={()=>setInspectedItemId(item.itemId)}>Consultar no Compêndio</button>
-    <button aria-label={'Adicionar quantidade '+item.id} onClick={()=>change(changeInventoryInstanceQuantity(draft,item.id,1))}>+1</button>
-    <button aria-label={'Remover quantidade '+item.id} onClick={()=>change(changeInventoryInstanceQuantity(draft,item.id,-1))}>−1</button>
+    <button type="button" aria-label={'Adicionar quantidade '+item.id} onClick={()=>change(changeInventoryInstanceQuantity(draft,item.id,1))}>+1</button>
+    <button type="button" aria-label={'Remover quantidade '+item.id} onClick={()=>change(changeInventoryInstanceQuantity(draft,item.id,-1))}>−1</button>
    </li>)}</ul>
    {inspectedItemId&&<section aria-label="Detalhes do item no Compêndio">{(()=>{const entry=inventoryCompendiumEntry(criadorRules,inspectedItemId);return entry?<><h3>{entry.name}</h3><p>{entry.description}</p><code>{entry.key}</code></>:<p>Item não encontrado ou referência ambígua. Consulte a versão do catálogo.</p>;})()}</section>}
   </section>}
@@ -225,8 +225,8 @@ export default function CharacterPilot(){
      }catch{setMessage('Não foi possível salvar a identidade pública');}
     }}/>}
   </section>}
-  <p><button onClick={save}>Salvar rascunho local</button>{' '}
-  <button onClick={()=>{const next=restore();setDraft(next);setEquipmentChoices(equipmentChoicesFromInventory(next));setIdentity(restoreIdentity(next.id));setShowIdentity(false);setMessage('Rascunho recarregado do navegador');}}>Reabrir rascunho salvo</button></p>
+  <p><button type="button" onClick={save}>Salvar rascunho local</button>{' '}
+  <button type="button" onClick={()=>{const next=restore();setDraft(next);setEquipmentChoices(equipmentChoicesFromInventory(next));setIdentity(restoreIdentity(next.id));setShowIdentity(false);setMessage('Rascunho recarregado do navegador');}}>Reabrir rascunho salvo</button></p>
   <p role="status">{message}</p>
  </main>;
 }

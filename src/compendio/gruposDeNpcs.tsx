@@ -1,5 +1,6 @@
 // Grupos de NPCs (0057): listas que o mestre monta como quiser (um NPC pode estar em vários). Não mexem em vínculos de local nem de organização.
 // Privado do mestre ou visível aos jogadores; o servidor entrega ao jogador só os grupos liberados e, neles, só os NPCs que ele já conhece.
+import { focoAutomatico } from "../ui/focoAutomatico";
 import { ArrowDown, ArrowUp, EyeOff, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCampaigns } from "../CampaignsContext";
@@ -79,7 +80,7 @@ function SeletorDeNpcsDoGrupo({ titulo, candidatos, onAdicionar, onFechar }: { t
     <button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
     <button type="button" className="btn-primary" disabled={!marcados.length} onClick={() => { onAdicionar(marcados); onFechar(); }}>Adicionar{marcados.length ? ` (${marcados.length})` : ""}</button></>}>
     <div className="cd-form">
-      <input type="search" autoFocus aria-label="Buscar NPC" placeholder="Buscar NPC…" value={busca} onChange={e => setBusca(e.target.value)}/>
+      <input type="search" autoFocus={focoAutomatico} aria-label="Buscar NPC" placeholder="Buscar NPC…" value={busca} onChange={e => setBusca(e.target.value)}/>
       <ul className="grupo-seletor" aria-label="NPCs disponíveis">
         {achados.slice(0, limite).map(n => <li key={n.id}><label><input type="checkbox" checked={marcados.includes(n.id)} onChange={() => alternar(n.id)}/><LinhaDeNpc linha={n}/></label></li>)}
         {!achados.length && <li className="muted">{candidatos.length ? "Nenhum NPC com esse nome." : "Todos os NPCs já estão neste grupo."}</li>}
@@ -128,7 +129,7 @@ export function JanelaDeGrupos({ npcs, inicial, onFechar }: { npcs: LinhaCompend
       <aside className="grupos-coluna" aria-label="Vínculos">
         <div className="grupos-coluna-topo"><h3>Vínculos</h3><button type="button" className="btn-secondary" aria-expanded={criando} onClick={() => setCriando(c => !c)}><Plus size={14} aria-hidden="true"/> Novo vínculo</button></div>
         {criando && <div className="cd-form grupos-novo">
-          <CamposDoNovoGrupo nome={novo} aoNome={setNovo} vis={novaVis} aoVis={setNovaVis} aoEnter={criar} autoFocus/>
+          <CamposDoNovoGrupo nome={novo} aoNome={setNovo} vis={novaVis} aoVis={setNovaVis} aoEnter={criar} autoFocus={focoAutomatico}/>
           <div className="row"><button type="button" className="btn-secondary" onClick={() => setCriando(false)}>Cancelar</button><button type="button" className="btn-primary" disabled={!novo.trim() || ocupado} onClick={criar}>Criar vínculo</button></div>
         </div>}
         {grupos.length === 0 ? <p className="muted">Nenhum vínculo ainda. Use Novo vínculo para criar o primeiro.</p> : <ul className="grupos-lista" aria-label="Vínculos dos NPCs">
@@ -193,7 +194,7 @@ export function JanelaDosGruposDoNpc({ npc, onFechar }: { npc: Npc; onFechar: ()
       </ul>
       {!criando ? <button type="button" className="btn-secondary" onClick={() => setCriando(true)}><Plus size={14} aria-hidden="true"/> Criar novo vínculo</button>
         : <fieldset className="grupos-novo"><legend>Novo vínculo</legend>
-          <CamposDoNovoGrupo nome={nome} aoNome={setNome} vis={vis} aoVis={setVis} rotuloNome="Nome do novo vínculo" rotuloVis="Visibilidade do novo vínculo" autoFocus/>
+          <CamposDoNovoGrupo nome={nome} aoNome={setNome} vis={vis} aoVis={setVis} rotuloNome="Nome do novo vínculo" rotuloVis="Visibilidade do novo vínculo" autoFocus={focoAutomatico}/>
           <p className="muted">{npc.nome} entra automaticamente no vínculo novo e sai do anterior.</p></fieldset>}
     </div>
   </Modal>;
@@ -210,7 +211,7 @@ export function JanelaNovoGrupo({ onCriado, onFechar }: { onCriado: (id: string)
     <button type="button" className="btn-primary" disabled={!nome.trim() || ocupado} onClick={criar}>Criar vínculo</button></>}>
     <div className="cd-form">
       {erro && <Aviso erro t={erro}/>}
-      <CamposDoNovoGrupo nome={nome} aoNome={setNome} vis={vis} aoVis={setVis} aoEnter={criar} rotuloNome="Nome do vínculo" rotuloVis="Visibilidade" autoFocus/>
+      <CamposDoNovoGrupo nome={nome} aoNome={setNome} vis={vis} aoVis={setVis} aoEnter={criar} rotuloNome="Nome do vínculo" rotuloVis="Visibilidade" autoFocus={focoAutomatico}/>
       <p className="muted">Depois de criar, escolha os NPCs. Cada NPC tem um só vínculo.</p>
     </div>
   </Modal>;

@@ -185,7 +185,7 @@ export function JanelaDistribuicao({ encontroId, linhas, nomeDe, origemDe, subti
 
         {semDestinoN > 0 && entradas.length > 0 && <p className="mov-ajuda" role="status">{semDestinoN} {semDestinoN === 1 ? "item sem destinatário permanece" : "itens sem destinatário permanecem"} na origem.</p>}
         {!entradas.length && partes.length > 0 && <p className="mov-ajuda" role="status">Escolha um destinatário para pelo menos um item, ou deixe as moedas serem divididas.</p>}
-        {!unico && <p className="mov-ajuda" role="status">Distribuir para vários destinatários de uma vez exige a atualização 0041 do banco. Deixe uma única entrega e repita.</p>}
+        {!unico && <p className="mov-ajuda" role="status">Distribuir para vários destinatários de uma vez não está disponível nesta campanha. Deixe uma única entrega e repita.</p>}
         {semNomeLongo && <p className="mov-ajuda" role="status">Um item não identificado só pode ser entregue em até 20 unidades por vez.</p>}
         {!coleta.pronto && <p className="mov-ajuda" role="status">Aguardando os encontros serem salvos.</p>}
         {erro && <Aviso erro t={erro}/>}

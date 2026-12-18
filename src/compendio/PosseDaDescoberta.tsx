@@ -75,7 +75,7 @@ export function JanelaDePosse({ id, onFechar }: { id: string; onFechar: () => vo
         </> : <EntregarItem definitionId={objeto} nome={entry.title} nomeAparente={aparente === 'Descoberta sem nome' ? undefined : aparente} ocultoInicial={nomeOculto}/>}
         <p className="muted">Para transferir ou retirar, use o inventário do personagem: a posse aqui acompanha sozinha.</p>
         {entry.category === 'discovery' && api?.definirObjeto && <button type="button" className="btn-link" disabled={ocupado} onClick={() => { void confirmarApp('Desassociar o objeto? Ele continua nos inventários e a Descoberta é preservada.', { titulo: 'Desassociar objeto', acao: 'Desassociar', perigo: true }).then(ok => { if (ok) associar(null); }); }}>Desassociar o objeto</button>}
-      </> : !banco || !api?.definirObjeto ? <p className="muted">A posse de uma Descoberta fica disponível depois da atualização 0026 do banco.</p> : <>
+      </> : !banco || !api?.definirObjeto ? <p className="muted">A posse de uma Descoberta ainda não está disponível nesta campanha.</p> : <>
         <p>Esta Descoberta ainda não tem um objeto de inventário.</p>
         {api.saveDefinition && <button type="button" className="btn-primary" disabled={ocupado} onClick={criar}>Criar o objeto desta Descoberta</button>}
         <p className="muted">Ou associe um item que já existe, sem alterar o catálogo:</p>

@@ -90,7 +90,7 @@ export function JanelaEntrega({ definitionId, nome, nomeAparente, ocultoInicial 
       e => { enviando.current = false; setBusy(false); setErro(e instanceof Error ? e.message : 'Não foi possível entregar.'); });
   };
   const nomeNaPrevia = oculto ? aparente.trim() || padrao.nome : (!objeto && nomeIdentificado(definitionId, base)) || nome;
-  return <Modal titulo={`Entregar ${nome}`} onFechar={onFechar} ocupado={busy} acoes={<button className="btn-primary" disabled={!valido || busy} onClick={entregar}>{donos.length ? 'Transferir' : 'Entregar'}</button>}>
+  return <Modal titulo={`Entregar ${nome}`} onFechar={onFechar} ocupado={busy} acoes={<button type="button" className="btn-primary" disabled={!valido || busy} onClick={entregar}>{donos.length ? 'Transferir' : 'Entregar'}</button>}>
     <div className="cd-form codex-editor entrega-janela">
       <label>Personagem<select value={destino} onChange={e => setDestino(e.target.value)}><option value="">Escolher…</option>{alvos.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
       {donos.length > 0 && <p role="status">Proprietário atual: {donos.join(', ')}. O exemplar é único e muda de inventário.</p>}

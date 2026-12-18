@@ -58,7 +58,7 @@ export function useInventarioDoGrupo() {
 
 export function InventarioDoGrupo({ dados, onOpenContent }: { dados: ReturnType<typeof useInventarioDoGrupo>; onOpenContent: (s: TabSpec) => void }) {
   const mestre = useCampaigns().active?.role === "mestre";
-  if (dados.disponivel === false) return <p className="muted">O inventário do grupo aguarda a atualização 0074 do banco. Nada é perdido.</p>;
+  if (dados.disponivel === false) return <p className="muted">O inventário do grupo ainda não está disponível nesta campanha.</p>;
   if (!dados.grupo) return dados.erro ? <Aviso erro t={dados.erro} onRetry={dados.ler}/> : <p className="muted" role="status">Carregando o inventário do grupo…</p>;
   return <div className="ficha-pilha grupo-inventario ficha ficha-jogo">
     <p className="muted">{mestre ? "Itens, moedas, montarias e veículos que pertencem ao grupo. Os jogadores veem tudo, pegam para os próprios personagens, guardam, consomem e gastam."
@@ -79,7 +79,7 @@ export function GrupoNaFicha({ personagemId, onOpenContent }: { personagemId: st
 }
 function GrupoAberto({ personagemId, onOpenContent }: { personagemId: string; onOpenContent: (s: TabSpec) => void }) {
   const dados = useInventarioDoGrupo();
-  if (dados.disponivel === false) return <p className="muted">O inventário do grupo aguarda a atualização do banco.</p>;
+  if (dados.disponivel === false) return <p className="muted">O inventário do grupo ainda não está disponível nesta campanha.</p>;
   if (!dados.grupo) return dados.erro ? <Aviso erro t={dados.erro} onRetry={dados.ler}/> : <p className="muted" role="status">Carregando…</p>;
   return <div className="ficha-pilha grupo-inventario"><GrupoDoJogador dados={dados} fixo={personagemId}/><Montarias dados={dados} mestre={false} onOpenContent={onOpenContent}/></div>;
 }
@@ -98,7 +98,7 @@ export function AtalhoDoGrupo({ grupo, onAbrir }: { grupo?: Grupo; onAbrir: () =
 function GrupoDoMestre({ grupo, ler }: { grupo: Grupo; ler: () => void }) {
   const armz = useArmazenamentos({}), d = armz.lista.find(x => x.id === grupo.id);
   useEffect(() => { if (armz.rev) ler(); }, [armz.rev]);   // eslint-disable-line react-hooks/exhaustive-deps
-  if (armz.suportado === false) return <p className="muted">O inventário de recipientes aguarda a atualização do banco.</p>;
+  if (armz.suportado === false) return <p className="muted">Os recipientes ainda não estão disponíveis nesta campanha.</p>;
   if (!d) return <p className="muted" role="status">Carregando o inventário do grupo…</p>;
   return <ConteudoDoArmazenamento armz={armz} d={d} emJanela/>;
 }

@@ -89,5 +89,5 @@ export function Panel(props: Parameters<typeof ConteudoPanel>[0]) {
 
 function NovaAba({onOpen}:{onOpen:(s:TabSpec)=>void}) {
  const {active}=useCampaigns();
- return <section className="content new-tab"><h1>Nova aba</h1><p>Escolha uma ferramenta para começar.</p><div className="new-tab-tools">{desktopSections(active?.role??null).map(s=><button className="btn-secondary" key={s.page} onClick={()=>onOpen({kind:"secao",ref:s.page})}><s.icon size={20}/>{s.title}</button>)}</div></section>;
+ return <section className="content new-tab"><h1>Nova aba</h1><p>Escolha uma ferramenta para começar.</p><div className="new-tab-tools">{desktopSections(active?.role??null).map(s=><button type="button" className="btn-secondary" key={s.page} onClick={()=>onOpen({kind:"secao",ref:s.page})}><s.icon size={20}/>{s.title}</button>)}</div></section>;
 }

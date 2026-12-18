@@ -1,6 +1,7 @@
 /** Galeria de imagens de um item do catálogo na campanha (0035): várias imagens nomeadas, uma padrão. Reaproveita a galeria dos
  *  documentos (mesma tabela, mesmas funções de nome e exclusão, mesmo redimensionamento). Com `onEscolher`, a mesma janela também
  *  define a aparência de UM exemplar, sem alterar o item do catálogo. Só o mestre abre. */
+import { focoAutomatico } from "../ui/focoAutomatico";
 import { MoreVertical, Plus } from 'lucide-react';
 import { confirmarApp } from "../ui/ConfirmarGlobal";
 import { useEffect, useRef, useState } from 'react';
@@ -67,7 +68,7 @@ export function JanelaDeImagensDoItem({ itemId, nome, escolhida, onEscolher, onF
             <button type="button" disabled={ocupado} onClick={e => { fecharMenu(e.currentTarget); if (!cid) return; void confirmarApp(`Excluir a imagem "${g.name}" da galeria?${g.isDefault ? ' Ela é o padrão: o item volta à imagem original.' : ''} Exemplares que a usam voltam à imagem padrão.`, { titulo: 'Excluir imagem', acao: 'Excluir', perigo: true }).then(ok => { if (ok) executar(() => api!.removerDaGaleria!(cid, g.id)); }); }}>Excluir</button>
           </div>
         </details>
-        {renomeando === g.id && <input autoFocus defaultValue={g.name} maxLength={80} aria-label={`Nome da imagem ${g.name}`}
+        {renomeando === g.id && <input autoFocus={focoAutomatico} defaultValue={g.name} maxLength={80} aria-label={`Nome da imagem ${g.name}`}
           onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
           onBlur={e => { const n = e.target.value.trim(); setRenomeando(undefined); if (n && n !== g.name && cid) executar(() => api!.renomearNaGaleria!(cid, g.id, n)); }}/>}
       </li>)}

@@ -135,7 +135,7 @@ const msg = (e: unknown) => {
   if (m.includes("identidade_invalida") || m.includes("notes_guiado_meta_check")) return "A identidade pública contém dados não permitidos (confira a imagem https:// e o tamanho dos textos).";
   if (m.includes("personagem_guiado_nao_exclui")) return "Personagens salvos na campanha não podem ser excluídos por aqui.";
   if (m.includes("personagem_guiado_imutavel") || m.includes("campos_imutaveis")) return "Esta alteração não é permitida em um personagem salvo.";
-  if (m.includes("usar_consumivel_em")) return "Curar outro personagem aguarda a atualização 0031 do banco.";
+  if (m.includes("usar_consumivel_em")) return "Curar outro personagem ainda não está disponível.";
   if (m.includes("curar_com_maos")) return ERRO_SEM_CURA_NO_SERVIDOR;
   if (m.includes("reserva_insuficiente")) return "A reserva de Cura pelas Mãos não tem pontos suficientes. Nada foi alterado.";
   if (m.includes("personagem_morto")) return "Este personagem está morto: um consumível não o traz de volta. Nada foi alterado.";
@@ -158,7 +158,7 @@ const msg = (e: unknown) => {
   if (m.includes("failed to fetch") || m.includes("networkerror") || m.includes("load failed")) return "Sem conexão com o servidor.";
   return erroCampanha(e);
 };
-export const ERRO_SEM_CURA_NO_SERVIDOR = "Curar outro personagem com Cura pelas Mãos aguarda a atualização 0042 do banco. Nada foi alterado.";
+export const ERRO_SEM_CURA_NO_SERVIDOR = "Curar outro personagem com Cura pelas Mãos ainda não está disponível. Nada foi alterado.";
 const run = async <T,>(fn: () => PromiseLike<{ data: T | null; error: unknown }>): Promise<Res<T>> => {
   try { const { data, error } = await fn(); return error || data === null ? { ok: false, error: msg(error) } : { ok: true, data }; } catch (e) { return { ok: false, error: msg(e) }; }
 };

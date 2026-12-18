@@ -66,7 +66,7 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, memor
   let corpo;
   if (!st) corpo = <p className="muted" data-testid="diario-indisponivel">O Diário ainda não está disponível nesta versão.</p>;
   else if (st.s === "carregando") corpo = <Esqueleto forma="linhas" texto="Carregando o Diário…" onTentar={st.recarregar}/>;
-  else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
+  else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button type="button" className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
   else {
     const e: EntradaDiario | null = st.data ? maisRecenteCompartilhada([st.data]) : null;   // defesa: privada nunca aparece aqui
     if (!e) corpo = <p className="muted" data-testid="diario-vazio">Nenhuma entrada compartilhada ainda.</p>;
@@ -74,7 +74,7 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, memor
       const data = formatarDataHarptos(e.dataSessao), texto = resumoDoDiario(e.conteudo, 360), subtitulo = primeiroTituloDoDiario(e.conteudo), spec: TabSpec = { kind: "documento", ref: e.id, title: typeof e.numero === "number" ? `Sessão ${e.numero} · ${e.titulo}` : e.titulo };
       // o cartão inteiro abre o registro: não há links pequenos dentro dele
       corpo = <button type="button" className="home-diario-card" onClick={() => onOpenContent(spec)} onContextMenu={ev => aoClicarDireito(ev, spec)}>
-        <span className="home-diario-tag">{typeof e.numero === "number" ? `Última sessão · Sessão ${e.numero}` : "Último diário"}</span><h3>{e.titulo}</h3>{data && <time className="muted">{data}</time>}
+        <span className="home-diario-tag">{typeof e.numero === "number" ? `Última sessão · Sessão ${e.numero}` : "Último diário"}</span><h2>{e.titulo}</h2>{data && <time className="muted">{data}</time>}
         {(subtitulo || texto) && <p>{subtitulo && <strong className="home-diario-sub">{subtitulo}</strong>}{texto}</p>}<span className="home-diario-abrir">Abrir no Diário →</span></button>;
     }
   }
@@ -102,7 +102,7 @@ export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false,
   let corpo;
   if (!st) corpo = <p className="muted" data-testid="aventureiros-indisponivel">Os personagens ainda não estão disponíveis nesta versão.</p>;
   else if (st.s === "carregando") corpo = <Esqueleto forma="linhas" n={3} texto="Carregando aventureiros…" onTentar={st.recarregar}/>;
-  else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
+  else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button type="button" className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
   else if (linhas.length === 0) corpo = <p className="muted" data-testid="aventureiros-vazio">Nenhum aventureiro vinculado a esta campanha.</p>;
   else corpo = <CartoesCategoria rows={linhas} view="lista" onOpen={onOpenContent} listLabel="Aventureiros e companheiros" enxuto padraoPersonagem/>;
   return <section className="home-sec home-grupo" aria-label="Aventureiros"><h2><Users size={16} aria-hidden="true"/> Grupo{linhas.length > 0 && <small> ({linhas.length})</small>}<button type="button" className="btn-link home-gerenciar" onClick={() => onOpenContent({ kind: "secao", ref: "personagens", title: "Personagens" })}>Todos os personagens →</button></h2>{corpo}

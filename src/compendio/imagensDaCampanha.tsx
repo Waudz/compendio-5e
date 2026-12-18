@@ -125,7 +125,7 @@ export function ImagensPadrao({ onFechar, tipoInicial, onUsar }: { onFechar?: ()
         </ul>
       </div>;
     })() :
-    !api?.definirImagemPadrao ? <p className="muted">Disponível depois da atualização 0027 do banco.</p> : <ul className="cd-imagens-padrao">{tipos.map(tipo => {
+    !api?.definirImagemPadrao ? <p className="muted">Ainda não está disponível nesta campanha.</p> : <ul className="cd-imagens-padrao">{tipos.map(tipo => {
       const atual = imagens.dados[tipo], desativada = atual === SEM_IMAGEM, doTipo = galeria.filter(g => g.tipo === tipo);
       return <li key={tipo} aria-label={tipo}>
         {desativada ? <span className="cd-capa-vazia" aria-hidden="true"/> : <img src={atual ?? imagemDoTipo(tipo) ?? ''} alt={`Imagem padrão: ${tipo}`}/>}
