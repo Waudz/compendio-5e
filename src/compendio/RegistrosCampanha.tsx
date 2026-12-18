@@ -203,6 +203,8 @@ const NOVO = "__novo__";
 /** Ocupação e localização do NPC ficam numa linha própria do formulário. */
 /** Campos do NPC que o mestre mostra ou esconde com o olho, direto na edição. */
 const CHAVES_DO_OLHO = ["name", "nickname", "race", "occupation", "birthplace", "residence", "history", "description"];
+/** Criatura: os mesmos interruptores por campo; o nível e a ficha técnica seguem como estão. */
+const CHAVES_DA_CRIATURA = ["name", "knownName", "nickname", "rumor", "description"];
 export function EditorConhecimento({
   entry,
   category,
@@ -230,8 +232,9 @@ export function EditorConhecimento({
   const verDepois = useRef(false);
   // NPC: um olho por campo (o mesmo gesto da ficha do jogador). NPC novo nasce só com a função visível (o registro em si continua oculto);
   // no existente vale o estado atual. O que não é desta lista (níveis, imagem, nome, ficha…) segue na janela "Gerenciar conhecimento".
-  const [liberadas, setLiberadas] = useState<string[]>(entry ? (entry.revealed ?? []).filter(k => CHAVES_DO_OLHO.includes(k)) : ["occupation"]);
-  const liberadasIniciais = useRef(entry ? (entry.revealed ?? []).filter(k => CHAVES_DO_OLHO.includes(k)).sort().join() : "");
+  const chavesDoOlho = category === "monster" ? CHAVES_DA_CRIATURA : CHAVES_DO_OLHO, comOlhos = category === "npc" || category === "monster";
+  const [liberadas, setLiberadas] = useState<string[]>(entry ? (entry.revealed ?? []).filter(k => chavesDoOlho.includes(k)) : ["occupation"]);
+  const liberadasIniciais = useRef(entry ? (entry.revealed ?? []).filter(k => chavesDoOlho.includes(k)).sort().join() : "");
   const alternarOlho = (k: string) => setLiberadas(l => l.includes(k) ? l.filter(x => x !== k) : [...l, k]);
   // NPC: "Aparece para os jogadores" (o registro conhecido ou oculto); ao ligar, o nome vem liberado e o resto se liga pelos olhos
   const apareceInicial = useRef(entry?.visible ?? false);
@@ -418,11 +421,11 @@ export function EditorConhecimento({
         if(falhas.length)avisarAtencao(`O registro foi salvo, mas ${falhas.length} vínculo(s) não puderam ser criados (${falhas.join(', ')}). Adicione-os pela página do registro.`);
       } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
       if (removeImage && id && category === "npc" && entry?.characterSheet && fichas) await esquecerRetratoDaFicha(fichas, id);
-      if (category === "npc" && id && ([...liberadas].sort().join() !== liberadasIniciais.current || aparece !== apareceInicial.current)) {
+      if (comOlhos && id && ([...liberadas].sort().join() !== liberadasIniciais.current || (category === "npc" && aparece !== apareceInicial.current))) {
         const atual = (await api.list(active.campaign.id)).find(x => x.id === id);
         if (atual) {
-          const chaves = (atual.revealed ?? []).filter(k => !CHAVES_DO_OLHO.includes(k));
-          await api.reveal(active.campaign.id, id, atual.version, { visible: aparece, revealed: [...chaves, ...liberadas], category: atual.category });
+          const chaves = (atual.revealed ?? []).filter(k => !chavesDoOlho.includes(k));
+          await api.reveal(active.campaign.id, id, atual.version, { visible: category === "npc" ? aparece : atual.visible, revealed: [...chaves, ...liberadas], category: atual.category, ...(category === "monster" ? { level: nivelDe(atual) } : {}) });
         }
       }
       if (category === "npc" && id && vinculoPrincipal !== null && vinculoPrincipal !== vinculoAtual && api.integrantesDoGrupo) {
@@ -537,7 +540,7 @@ export function EditorConhecimento({
     return rotulo;
   };
   // NPC: o olho ao lado de cada campo que o mestre pode mostrar aos jogadores (inclusive os de vínculo e os textos longos)
-  const campo = (f: Campo) => category === "npc" && CHAVES_DO_OLHO.includes(f.id) ? <div key={f.id} className="campo-visivel">{campoBase(f)}{olho(f.id, f.label)}</div> : campoBase(f);
+  const campo = (f: Campo) => comOlhos && chavesDoOlho.includes(f.id) ? <div key={f.id} className="campo-visivel">{campoBase(f)}{olho(f.id, f.label)}</div> : campoBase(f);
   const [relacionadosAbertos, setRelacionadosAbertos] = useState(false);
   const relacionadosVisiveis = linksDoRascunho.filter((l) => !vagas.some((v) => v.kind === l.kind && v.outgoing === l.outgoing) && !(novaForma && l.outgoing && ehPapel(l.kind))).length;
   const temRelacionados = relacionadosVisiveis > 0;
@@ -587,7 +590,7 @@ export function EditorConhecimento({
       {crop&&preview&&<EditorEnquadramento titulo={category==="location"?"Enquadrar foto do local":"Enquadrar imagem"} src={preview} inicial={framing} proporcao={category==="location"?2:1} onCancelar={()=>setCrop(false)} onConfirmar={value=>{setFraming(value);setCrop(false);}}/>}
       </div>
       <div className="cd-editor-grade">
-      {category === "npc" ? <div className="campo-visivel"><label>
+      {comOlhos ? <div className="campo-visivel"><label>
         Nome
         <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
       </label>{olho("name", "Nome")}</div> : <label>
@@ -623,7 +626,7 @@ export function EditorConhecimento({
       {documento ? <div className="campo-editor"><span className="campo-rotulo">Conteúdo</span>
         <EditorLazy inicial={blocos} rotulo="Conteúdo" citaveis={citaveis} onChange={(b) => { setBlocos(b); setEditouBlocos(true); }}/>
         </div> : <>
-      {category === "npc" ? <div className="campo-visivel"><CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={(v) => { setEditouTexto(true); setText(v); }} citaveis={citaveis} />{olho("description", "Descrição")}</div>
+      {comOlhos ? <div className="campo-visivel"><CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={(v) => { setEditouTexto(true); setText(v); }} citaveis={citaveis} />{olho("description", "Descrição")}</div>
         : <CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={(v) => { setEditouTexto(true); setText(v); }} citaveis={citaveis} />}</>}
       <div className="cd-editor-longos">{campos.filter((f) => f.long && !(documento && f.id === "context") && !(category === "npc" && f.id === "summary")).map(campo)}</div>
       {(!novaForma || linksDoRascunho.some((l) => !(l.outgoing && ehPapel(l.kind)))) && <section className="cd-relations" aria-label="Vínculos">
