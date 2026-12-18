@@ -1,3 +1,4 @@
+import { InterruptorDeVisibilidade, Marca } from "./ui/Visibilidade";
 import { aoVoltarParaAJanela } from "./ui/aoVoltarParaAJanela";
 import { Carregando } from "./ui/Carregando";
 // Ciclo de vida dos personagens na interface: situação, ofertas e avisos da campanha ativa, e as janelas de renúncia, gestão pelo
@@ -346,7 +347,7 @@ function Oferta({ oferta, onFechar, onFeito }: { oferta: OfertaPersonagem; onFec
 
 /** "Gerenciar conhecimento" do personagem que virou NPC: ele não tem níveis, só aparece ou não aos jogadores. Os dados continuam como estão. */
 /** Na edição do personagem-NPC: aparece ou não aos jogadores, estado vital e nome e raça de exibição. Cada controle grava ao ser usado, como os olhos. */
-function ExibicaoDoCiclo({ id, dados }: { id: string; dados: ConhecimentoDoCiclo }) {
+function ExibicaoDoCiclo({ id, dados, liberadas, trocar }: { id: string; dados: ConhecimentoDoCiclo; liberadas: readonly string[]; trocar: (k: string) => void }) {
   const ciclo = useCiclo(), vidas = useVidas();
   const [aparece, setAparece] = useState(dados.visivel), [nome, setNome] = useState(dados.nomePublico ?? ""), [raca, setRaca] = useState(dados.racaPublica ?? "");
   const [estado, setEstado] = useState<EstadoVitalidade | null>(null), [erro, setErro] = useState("");
@@ -354,9 +355,9 @@ function ExibicaoDoCiclo({ id, dados }: { id: string; dados: ConhecimentoDoCiclo
   useEffect(() => { let vivo = true; void ciclo.lerEstado(id).then(e => { if (vivo) setEstado(e.disponivel ? (e.estado as EstadoVitalidade | null) ?? "vivo" : null); }); return () => { vivo = false; }; }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const alternar = async (v: boolean) => { setAparece(v); setErro(""); if (!(await ciclo.alternarAparece(id))) { setAparece(!v); setErro("Não foi possível salvar. Tente de novo."); } };
   const gravarNomes = async () => { if (comNomes && (nome !== (dados.nomePublico ?? "") || raca !== (dados.racaPublica ?? ""))) { setErro(""); if (!(await ciclo.gravarNomes(id, nome, raca))) setErro("Não foi possível salvar o nome e a raça de exibição."); } };
-  return <div className="cd-form identidade-largo">
-    <label className="check"><input type="checkbox" checked={aparece} onChange={e => void alternar(e.target.checked)}/> Aparece para os jogadores</label>
-    {estado && <label>Estado<select value={estado} onChange={e => { const v = e.target.value as EstadoVitalidade; setEstado(v); void vidas.definir(id, v); }}>{VITALIDADES.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label>}
+  return <div className="cd-form identidade-largo ciclo-exibicao">
+    <div className="ciclo-aparece"><InterruptorDeVisibilidade publico={aparece} campo="" texto="Aparece para os jogadores" onTrocar={() => void alternar(!aparece)}/></div>
+    {estado && <div className="campo-visivel"><label>Estado<select value={estado} onChange={e => { const v = e.target.value as EstadoVitalidade; setEstado(v); void vidas.definir(id, v); }}>{VITALIDADES.map(([v, r]) => <option key={v} value={v}>{r}</option>)}</select></label><Marca publico={liberadas.includes("vitalStatus")} campo="Estado" onTrocar={() => trocar("vitalStatus")}/></div>}
     {comNomes && <SecaoDeExibicao emUso={!!(nome.trim() || raca.trim())}>
       <label>Nome público<input maxLength={120} value={nome} placeholder="Igual ao nome" onChange={e => setNome(e.target.value)} onBlur={() => void gravarNomes()}/></label>
       <label>Raça pública<input maxLength={120} value={raca} placeholder="Igual à raça" onChange={e => setRaca(e.target.value)} onBlur={() => void gravarNomes()}/>
@@ -389,5 +390,5 @@ export function OlhosDoCiclo({ id, children }: { id: string; children: ReactNode
     if (ok) { await ciclo.gravarIdentidade(id, identidadeDaLista(novo)); setDados({ ...dados, liberado: novo }); }
     setOcupado(false);
   };
-  return <OlhosDoMestreContext.Provider value={{ liberadas, trocar: k => void trocar(k), extras: <ExibicaoDoCiclo key={id} id={id} dados={dados}/> }}>{children}</OlhosDoMestreContext.Provider>;
+  return <OlhosDoMestreContext.Provider value={{ liberadas, trocar: k => void trocar(k), extras: <ExibicaoDoCiclo key={id} id={id} dados={dados} liberadas={liberadas} trocar={k => void trocar(k)}/> }}>{children}</OlhosDoMestreContext.Provider>;
 }

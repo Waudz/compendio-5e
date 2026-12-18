@@ -29,7 +29,7 @@ import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDo
 import { useUnsavedGuard } from "../unsaved";
 import { avisarGrupos, useGruposDeNpcs } from "./gruposDeNpcs";
 import { useContext, useEffect, useRef, useState } from "react";
-import { Marca } from "../ui/Visibilidade";
+import { InterruptorDeVisibilidade, Marca } from "../ui/Visibilidade";
 import { OrigemAbaContext } from "../abrirEmAba";
 import { ScrollText, ExternalLink, Maximize2 } from "lucide-react";
 import { VisualizadorImagem } from "../imagem/VisualizadorImagem";
@@ -202,7 +202,7 @@ const PAPEIS: readonly Papel[] = ['author', 'recipient', 'creator'];
 const NOVO = "__novo__";
 /** Ocupação e localização do NPC ficam numa linha própria do formulário. */
 /** Campos do NPC que o mestre mostra ou esconde com o olho, direto na edição. */
-const CHAVES_DO_OLHO = ["name", "nickname", "race", "occupation", "birthplace", "residence", "history", "description"];
+const CHAVES_DO_OLHO = ["name", "nickname", "race", "occupation", "birthplace", "residence", "history", "description", "image", "rumor", "vitalStatus"];
 /** Criatura: os mesmos interruptores por campo; o nível e a ficha técnica seguem como estão. */
 const CHAVES_DA_CRIATURA = ["name", "knownName", "nickname", "rumor", "description"];
 export function EditorConhecimento({
@@ -566,11 +566,12 @@ export function EditorConhecimento({
     {!entry && (category === "npc" || (category === "location" && capacidadesDoLocal(fields.type).comercio)) && comercioDisponivel &&
       <label className="check"><input type="checkbox" checked={comercioNoCadastro} onChange={e => setComercioNoCadastro(e.target.checked)}/> Configurar comércio depois de salvar</label>}
 
-      {category === "npc" && <div className="cd-aparece"><label className="check"><input type="checkbox" checked={aparece} onChange={e => mudarAparece(e.target.checked)}/> Aparece para os jogadores</label>
+      {category === "npc" && <div className="cd-aparece"><InterruptorDeVisibilidade publico={aparece} campo="" texto="Aparece para os jogadores" onTrocar={() => mudarAparece(!aparece)}/>
         <span className="cd-aparece-acoes">Campos: <button type="button" className="btn-link" onClick={() => setLiberadas([...CHAVES_DO_OLHO])}>Mostrar tudo</button> · <button type="button" className="btn-link" onClick={() => setLiberadas([])}>Ocultar tudo</button></span></div>}
       {documento&&!entry&&<p className="muted">O documento nasce não liberado.</p>}
       <div className="cd-editor-topo">
       <div className="cd-editor-imagem">
+        {category==="npc"&&<div className="cd-foto-visivel">{olho("image","Foto")}</div>}
         <SeletorRetrato rotulo={category==="organization"?"Símbolo":category==="npc"||category==="monster"?"Retrato":"Imagem"} icone={category==="location"?MapPin:category==="organization"?Flag:category==="npc"?UserRound:ImageIcon}
           rotuloDoArquivo="Escolher imagem privada (JPEG, PNG, WebP; até 5 MiB)" accept="image/jpeg,image/png,image/webp" desabilitado={busy}
           temImagem={!!preview&&!removeImage} mostrarPrevia
@@ -601,7 +602,7 @@ export function EditorConhecimento({
       {category==="npc"?<>
         {["nickname","race","occupation","birthplace","residence","tier"].map(id=>campos.find(f=>f.id===id)).filter((f):f is Campo=>!!f).map(campo)}
         {campos.filter(f=>!f.long&&!["nickname","race","occupation","birthplace","residence","tier","publicName"].includes(f.id)).map(campo)}
-        {entry&&bancoDeNpcs&&<label>Estado<select value={estadoVital} onChange={e=>setEstadoVital(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>}
+        {entry&&bancoDeNpcs&&<div className="campo-visivel"><label>Estado<select value={estadoVital} onChange={e=>setEstadoVital(e.target.value as EstadoVitalidade)}>{VITALIDADES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>{olho("vitalStatus","Estado")}</div>}
         {campos.some(f=>f.id==="publicName")&&<SecaoDeExibicao titulo="Nome de exibição" emUso={!!fields.publicName?.trim()}>{campos.filter(f=>f.id==="publicName").map(campo)}</SecaoDeExibicao>}
       </>:campos.filter((f) => !f.long).map(campo)}
       </div>

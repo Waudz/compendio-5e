@@ -29,7 +29,7 @@ describe("conhecimento a partir do cadastro", () => {
     fireEvent.change(editor.getByRole("textbox", { name: "Nome" }), { target: { value: "Goro" } });
     fireEvent.click(editor.getByRole("button", { name: "Mais campos" }));
     fireEvent.change(editor.getByLabelText("Função"), { target: { value: "Alquimista" } });
-    fireEvent.click(editor.getByRole("checkbox", { name: /Aparece para os jogadores/ }));
+    fireEvent.click(editor.getByRole("switch", { name: /Aparece para os jogadores/ }));
     fireEvent.click(editor.getByRole("button", { name: /^(Criar|Salvar)/ }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.queryByRole("alertdialog", { name: "Alterações não salvas" })).toBeNull();
