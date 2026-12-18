@@ -32,3 +32,11 @@ export function abrirEmNovaAbaDoNavegador(s: TabSpec, campanha?: string | null) 
   const url = urlDaPagina(s, campanha);
   if (url) window.open(url, "_blank", "noopener");
 }
+
+/** True quando o app foi aberto por uma navegação nova (favorito, digitar o endereço), false ao recarregar ou voltar. */
+export function entradaNova(): boolean {
+  try {
+    const t = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
+    return t === "navigate";
+  } catch { return false; }
+}

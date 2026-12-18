@@ -42,7 +42,7 @@ import { AbrirEmAbaContext, OrigemAbaContext } from "./abrirEmAba";
 import { AnfitriaoDeConfirmacao } from "./ui/ConfirmarGlobal";
 import { BarraDePwa } from "./BarraDePwa";
 import { MenuSuperior } from "./MenuSuperior";
-import { abrirEmNovaAbaDoNavegador, fragmentoDaPagina, lerEndereco } from "./enderecoDaPagina";
+import { abrirEmNovaAbaDoNavegador, entradaNova, fragmentoDaPagina, lerEndereco } from "./enderecoDaPagina";
 import { AnotacoesRapidas, BotaoAnotacoesRapidas } from "./AnotacoesRapidas";
 import { AbrirCartaContext } from "./compendio/ConsultaCarta";
 import { PainelConsulta, usePainelConsulta } from "./PainelConsulta";
@@ -380,14 +380,16 @@ function Workspace({ userId }: { userId: string }) {
   useEffect(() => { document.title = tituloAtual ? `${tituloAtual} · Compêndio` : "Compêndio"; }, [tituloAtual]);
   useEffect(() => () => { document.title = "Compêndio"; }, []);
   // Endereço próprio de cada tela (computador): colar numa nova guia abre direto nela. A primeira leitura vale só uma vez.
-  const enderecoInicial = useRef(lerEndereco());
+  // Sem endereço de tela e entrada nova (favorito, link do app): abre o Início. Recarregar (F5) mantém a tela pelo endereço.
+  const enderecoInicial = useRef<ReturnType<typeof lerEndereco> | "inicio">(lerEndereco() ?? (entradaNova() ? "inicio" : null));
   useEffect(() => {
     const e = enderecoInicial.current;
     if (!e || mobile || !campaignId) return;
     enderecoInicial.current = null;
+    if (e === "inicio") { openMenu(homeSpec, "reuse"); return; }
     if (e.campanha && e.campanha !== campaignId) return;
     openMenu(e.spec, "reuse");
-  }, [mobile, campaignId, openMenu]);
+  }, [mobile, campaignId, openMenu]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (mobile || enderecoInicial.current || !activePage || !campaignId) return;
     const f = fragmentoDaPagina(activePage, campaignId);
