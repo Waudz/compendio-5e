@@ -18,7 +18,7 @@ const ORDEM = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 export function CriaturaConhecida({ entry, identidade, memoria }: { entry: Conhecimento; /** Descrição do mestre, campos e vínculos liberados. */ identidade?: ReactNode; memoria: string }) {
   const c = useMemo(() => criaturaConhecida(entry), [entry]);
   const abas: [string, string][] = [
-    ...(identidade || c.textos.length ? [['identidade', 'Identidade'] as [string, string]] : []),
+    ...(identidade || c.textos.length ? [['identidade', 'Sobre'] as [string, string]] : []),
     ...(c.atributos || c.caracteristicas.length ? [['caracteristicas', 'Características'] as [string, string]] : []),
     ...(c.habilidades.length ? [['habilidades', 'Habilidades'] as [string, string]] : []),
   ];

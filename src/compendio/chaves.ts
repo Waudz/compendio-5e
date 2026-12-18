@@ -16,7 +16,7 @@ function gruposDaCriatura(e: Conhecimento): GrupoChaves[] {
   const campo = (id: string) => (CAMPOS.monster ?? []).filter(c => c.id === id && e.fields?.[id]?.trim()).map(c => ({ k: c.id, l: c.label }));
   const outros = (CAMPOS.monster ?? []).filter(c => !['knownName', 'nickname', 'rumor'].includes(c.id) && e.fields?.[c.id]?.trim() && !CAMPOS_EM_TOPICOS.some(([f, k]) => f === c.id && tem.has(k.slice(6)))).map(c => ({ k: c.id, l: c.label }));
   const grupos: GrupoChaves[] = [
-    { id: 'identidade', titulo: 'Identidade', chaves: [{ k: 'name', l: 'Nome' }, ...campo('knownName'), ...campo('nickname'), ...(e.imagePath || e.imageDefinitionId || e.definitionId ? [{ k: 'image', l: 'Imagem' }] : []), ...topicos('identidade')] },
+    { id: 'identidade', titulo: 'Sobre', chaves: [{ k: 'name', l: 'Nome' }, ...campo('knownName'), ...campo('nickname'), ...(e.imagePath || e.imageDefinitionId || e.definitionId ? [{ k: 'image', l: 'Imagem' }] : []), ...topicos('identidade')] },
     { id: 'ecologia', titulo: 'Ecologia e história', chaves: [...(deBlocos(e.description ?? []).trim() ? [{ k: 'description', l: 'Descrição do mestre' }] : []), ...topicos('ecologia'), ...campo('rumor'), ...outros] },
     { id: 'caracteristicas', titulo: 'Características e defesas', chaves: topicos('caracteristicas') },
     { id: 'habilidades', titulo: 'Habilidades', chaves: secoes.filter(s => ehHabilidade(s.k)).map(s => ({ k: 'sheet:' + s.k, l: s.l })) },
