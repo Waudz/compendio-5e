@@ -8,7 +8,8 @@ import type { LinhaDefinicao, TipoDefinicao } from "./definicoes";
 import type { EstadoVitalidade, LinhaVida, NovaFichaDeNpc, PatchVida, PedidoDeFicha } from "../npc/estado";
 
 /** Contrato da projeção autorizada. Nunca carrega notes/meta privados para filtrar no cliente. */
-export type PedidoDeDistribuicao = { itens: { personagem: string; definicao: string; quantidade: number; mask: Mascara | null }[]; moedas: { personagem: string; moedas: Partial<Record<ChaveMoeda, number>> }[] };
+/** `npc`: o destinatário é um NPC sem ficha de personagem (0100); o inventário dele recebe a entrega. */
+export type PedidoDeDistribuicao = { itens: { personagem: string; npc?: boolean; definicao: string; quantidade: number; mask: Mascara | null }[]; moedas: { personagem: string; npc?: boolean; moedas: Partial<Record<ChaveMoeda, number>> }[] };
 export type LoteDeTransferencia = { de: string; para: string; linhas: { item: string; quantidade: number }[]; moedas?: Partial<Record<ChaveMoeda, number>> };
 export type CodexCategoria =
   | "npc"
@@ -275,6 +276,8 @@ export interface CodexApi {
   identifyItem?(cid: string, token: string): Promise<void>;
   /** 0072: "Distribuir itens" pela página Itens: vários itens do catálogo e moedas para vários personagens numa só transação. Falso enquanto não aplicada. */
   distribuicaoDoCatalogo?(): Promise<boolean>;
+  /** A distribuição também entrega a NPC sem ficha (0100). */
+  entregaANpc?(): Promise<boolean>;
   distribuirDoCatalogo?(cid: string, pedido: PedidoDeDistribuicao, operacao: string): Promise<void>;
   setCombatSheet?(cid: string, id: string, version: number, definitionId: string | null): Promise<void>;
   /** Fichas de NPC, estado vital e PV persistentes (0022). */

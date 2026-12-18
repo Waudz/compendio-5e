@@ -7,7 +7,8 @@ import { EscolherImagemDoExemplar } from '../itens/GaleriaDoItem';
 import { AtributosReais, Identificacao, PersonalizarAparencia, PreviaDoDestinatario, useAparencia } from '../itens/Entrega';
 import { DESCRICAO_NAO_IDENTIFICADO, nomeIdentificado, nomeNaoIdentificado } from '../itens/identificacao';
 import { useItensAbertos } from './dadosDaCampanha';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useCompanheirosDoGrupo } from './companheirosDoGrupo';
 import { useCiclo } from '../CicloPersonagens';
 import { srdItem } from '../catalogue/srd-2014-items';
 import type { LinhaLoot } from '../loot';
@@ -44,7 +45,13 @@ export function useAlvosDeLoot() {
   // aventureiros e, entre os que viraram NPC, os companheiros (têm ficha e inventário próprios)
   const ciclo = useCiclo();
   const personagens = identidades.items.filter(p => p.situacao !== 'npc' || ciclo.companheiroDe(p.id)).map(p => ({ id: p.id, nome: nomeDeExibicao(p.nome, p.alcunha, "both") + (p.situacao === 'npc' ? ' (companheiro)' : '') }));
-  return { personagens, carregando: identidades.loading, todos: [...personagens, ...items.filter(e => e.category === 'npc').map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` }))] };
+  // companheiros que são só NPC do Compêndio (sem ficha): recebem no inventário do NPC, se o servidor souber entregar (0100)
+  const api = useCodexApi(), companheirosDoServidor = useCompanheirosDoGrupo(), [entregaANpc, setEntregaANpc] = useState(false);
+  useEffect(() => { let vivo = true; void (api?.entregaANpc?.() ?? Promise.resolve(false)).then(ok => { if (vivo) setEntregaANpc(ok); }, () => undefined); return () => { vivo = false; }; }, [api]);
+  const idsDeFicha = new Set(identidades.items.map(p => p.id));
+  const npcsCompanheiros = entregaANpc ? items.filter(e => e.category === 'npc' && !idsDeFicha.has(e.id) && (e.fields?.companion === 'sim' || companheirosDoServidor?.has(e.id))).map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (companheiro)`, npc: true as const })) : [];
+  const comNpcs: { id: string; nome: string; npc?: boolean }[] = [...personagens, ...npcsCompanheiros];
+  return { personagens, comNpcs, carregando: identidades.loading, todos: [...personagens, ...items.filter(e => e.category === 'npc').map(e => ({ id: e.id, nome: `${nomeDoRegistro(e)} (NPC)` }))] };
 }
 
 /** O que a entrega de uma linha de loot pede além de destinatário e quantidade: identificação, base de item genérico, aparência e imagem

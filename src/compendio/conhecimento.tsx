@@ -165,8 +165,10 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
     grantItem: async (cid, character, definition, quantity, mask, operation) =>
       semErro(await client.rpc("codex_grant_item", { p_campaign: cid, p_character: character, p_definition_id: definition, p_quantity: quantity, p_mask: mask, p_operation: operation })),
     distribuicaoDoCatalogo: async () => { const r = await client.rpc("codex_grant_batch_capability"); return !r.error && r.data === true; },
+    entregaANpc: async () => { const r = await client.rpc("codex_grant_batch_npc_capability"); return !r.error && r.data === true; },
     distribuirDoCatalogo: async (cid, p, operacao) => {
-      const r = await client.rpc("codex_grant_batch", { p_campaign: cid, p_items: p.itens.map(i => ({ character: i.personagem, definition: i.definicao, quantity: i.quantidade, mask: i.mask })), p_coins: p.moedas.map(m => ({ character: m.personagem, coins: m.moedas })), p_operation: operacao });
+      const comNpc = p.itens.some(i => i.npc) || p.moedas.some(m => m.npc), destino = (x: { personagem: string; npc?: boolean }) => (x.npc ? { npc: x.personagem } : { character: x.personagem });
+      const r = await client.rpc(comNpc ? "codex_grant_batch_npc" : "codex_grant_batch", { p_campaign: cid, p_items: p.itens.map(i => ({ ...destino(i), definition: i.definicao, quantity: i.quantidade, mask: i.mask })), p_coins: p.moedas.map(m => ({ ...destino(m), coins: m.moedas })), p_operation: operacao });
       const m = (r.error as { message?: string } | null)?.message ?? "";
       if (m.includes("destino_invalido")) throw Error("Um dos destinatários não tem ficha nesta campanha. Nada foi entregue.");
       if (m.includes("destino_cheio")) throw Error("Um personagem passaria do limite de moedas. Nada foi entregue.");

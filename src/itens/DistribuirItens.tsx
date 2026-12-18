@@ -63,7 +63,7 @@ export function DistribuirItens({ onFechar, itensIniciais }: { onFechar: () => v
 }
 
 function JanelaDestinos({ itens, moedas, onVoltar, onFechar }: { itens: Escolhido[]; moedas: Moedas; onVoltar: () => void; onFechar: () => void }) {
-  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, { personagens, carregando } = useAlvosDeLoot();
+  const api = useCodexApi(), cid = useCampaigns().active?.campaign.id, { comNpcs: personagens, carregando } = useAlvosDeLoot();
   const [partes, setPartes] = useState<Parte[]>(() => itens.map(i => ({ id: novoId(), chave: i.chave, quantidade: i.quantity, destino: "" })));
   const [opcoes, setOpcoes] = useState<Record<string, Opcoes>>({}), [abertas, setAbertas] = useState<Record<string, boolean>>({}), [vendo, setVendo] = useState<string>();
   const [manuais, setManuais] = useState<Record<string, Record<string, number>>>({});
@@ -81,6 +81,7 @@ function JanelaDestinos({ itens, moedas, onVoltar, onFechar }: { itens: Escolhid
   const [dividindo, setDividindo] = useState<{ id: string }>();
   const dividir = (id: string, destinos: string[]) => setPartes(ps => { const k = ps.findIndex(x => x.id === id); if (k < 0) return ps; const p = ps[k], n = destinos.length, base = Math.floor(p.quantidade / n), sobra = p.quantidade % n;
     return [...ps.slice(0, k), ...destinos.map((destino, i) => ({ ...(i === 0 ? p : { id: novoId(), chave: p.chave }), destino, quantidade: base + (i < sobra ? 1 : 0) })), ...ps.slice(k + 1)]; });
+  const ehNpc = (id: string) => !!personagens.find(a => a.id === id)?.npc;
   const nomeAlvo = (id: string) => personagens.find(a => a.id === id)?.nome ?? "";
   const mudar = (id: string, p: Partial<Parte>) => setPartes(ps => ps.map(x => (x.id === id ? { ...x, ...p } : x)));
   const maximo = (chave: string) => (opcoes[chave]?.semNome ? MAXIMO_OCULTO : MAXIMO);
@@ -110,7 +111,7 @@ function JanelaDestinos({ itens, moedas, onVoltar, onFechar }: { itens: Escolhid
     if (!ok || !api?.distribuirDoCatalogo || !cid) return;
     setOcupado(true); setErro("");
     try {
-      await api.distribuirDoCatalogo(cid, { itens: entregas.map(p => { const i = itemDe(p.chave); return { personagem: p.destino, definicao: i.itemId, quantidade: p.quantidade, mask: mascara(i) }; }), moedas: entregasDeMoedas }, operacao);
+      await api.distribuirDoCatalogo(cid, { itens: entregas.map(p => { const i = itemDe(p.chave); return { personagem: p.destino, ...(ehNpc(p.destino) ? { npc: true } : {}), definicao: i.itemId, quantidade: p.quantidade, mask: mascara(i) }; }), moedas: entregasDeMoedas.map(m => (ehNpc(m.personagem) ? { ...m, npc: true } : m)) }, operacao);
       avisarRegistros(); avisarConhecimento();
       const n = new Set([...entregas.map(p => p.destino), ...entregasDeMoedas.map(e => e.personagem)]).size;
       avisarSucesso(`Distribuído a ${n} ${n === 1 ? "personagem" : "personagens"}.`); onFechar();
