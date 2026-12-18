@@ -8,6 +8,8 @@ import { detalheDeFicha, detalheDeNpc, ROTULO_PESSOA } from "./compendio/camposD
 import type { LinhaCompendio } from "./compendio/consulta";
 import { RetratoQuadrado } from "./RetratoCombate";
 import { Pencil } from "lucide-react";
+import { Botao } from "./ui/Botao";
+import { Campo } from "./ui/Campo";
 
 const linha = (id: string, title: string, category: "npc" | "character", subtitle: string, extra: Partial<LinhaCompendio> = {}): LinhaCompendio =>
   ({ id, title, category, subtitle, body: "", spec: { kind: category === "npc" ? "registro" : "identidade", ref: id }, ...extra });
@@ -37,9 +39,17 @@ export function PaginaDeComponentes() {
     <p className="muted">Dados fictícios. Cada bloco é o componente real: o que muda aqui muda em todas as telas.</p>
 
     <section aria-label="Botões"><h2>Botões</h2>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}><button type="button" className="btn-primary">Principal</button><button type="button" className="btn-secondary">Secundário</button>
-        <button type="button" className="btn-secondary danger">Perigoso</button><button type="button" className="btn-link">Link</button>
+      <p className="muted">Em tela nova, use <code>Botao</code> (já vem com type="button"). As quatro variantes oficiais:</p>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <Botao variante="primario">Principal</Botao><Botao>Secundário</Botao><Botao variante="perigo">Perigoso</Botao><Botao variante="link">Link</Botao>
         <button type="button" className="ficha-botao"><Pencil size={13} aria-hidden="true"/> Editar</button></div>
+    </section>
+
+    <section aria-label="Campos"><h2>Campos</h2>
+      <div style={{ display: "grid", gap: 12, maxWidth: 360 }}>
+        <Campo rotulo="Nome" ajuda="Como aparece para o grupo."><input defaultValue="Mirela Teste"/></Campo>
+        <Campo rotulo="Nível" erro="Informe um nível de 1 a 20."><input type="number" defaultValue={0}/></Campo>
+      </div>
     </section>
 
     <section aria-label="Olho por campo"><h2>Olho por campo</h2>

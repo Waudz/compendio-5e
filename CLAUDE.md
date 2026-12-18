@@ -27,7 +27,7 @@ React 18 + TypeScript + Vite, BlockNote (editor; traz o Mantine só para ele), F
 - Commits pequenos e focados; PR em branch `claude/...`; nunca afirmar aplicado/publicado sem verificar.
 
 ## Evitar
-`<button>` sem `type` (use `type="button"`); `autoFocus` puro (use `focoAutomatico` de `src/ui/focoAutomatico.ts`); texto técnico para o jogador (nada de número de migração ou "banco" em mensagem de tela); nova releitura em `focus`/`visibilitychange` sem intervalo mínimo; Sistema paralelo ao existente; formatar data/número à mão (usar Intl pt-BR); `confirm()` do navegador; imagens em base64 no banco (usar Storage); consultas amplas ao PostgREST.
+`<button>` direto em tela nova (use `Botao` de `src/ui/Botao.tsx`; campos: `Campo`); `<button>` sem `type` (use `type="button"`); `autoFocus` puro (use `focoAutomatico` de `src/ui/focoAutomatico.ts`); texto técnico para o jogador (nada de número de migração ou "banco" em mensagem de tela); nova releitura em `focus`/`visibilitychange` sem intervalo mínimo; Sistema paralelo ao existente; formatar data/número à mão (usar Intl pt-BR); `confirm()` do navegador; imagens em base64 no banco (usar Storage); consultas amplas ao PostgREST.
 
 ## Testes com falhas conhecidas (16/12/2026)
 Vitest: 3 testes em `src/criador/persistenciaServidor.test.tsx` (ficha de outro jogador com botão "Adicionar (N)"; guiado privado com aviso; alcunha sob o nome nos cartões novos) seguem desatualizados pelos cartões novos. E2E: combate-nuvem, criatura-instancia, encontro-ninho. Consertar atualizando o teste ao comportamento atual; nunca pular o teste.
