@@ -53,11 +53,14 @@ export function DistribuirItens({ onFechar, itensIniciais }: { onFechar: () => v
   if (etapa === "destinos") return <JanelaDestinos itens={itens} moedas={moedas} onVoltar={() => setEtapa("escolher")} onFechar={onFechar}/>;
   return <JanelaAdicionarItem titulo="Distribuir itens" nomeDoCampo="Pesquisar itens para distribuir" inicial={itens} outrosSelecionados={comMoedas}
     rotuloConfirmar={n => `Escolher destinatários (${n})`}
-    topo={lista.length > 0 && <details className="dist-escolha-moedas" aria-label="Moedas a distribuir" open={!estreita || undefined}>
-      <summary>Moedas{comMoedas ? `: ${ORDEM.filter(m => (moedas[m] ?? 0) > 0).map(m => `${moedas[m]} ${SIGLA[m]}`).join(" · ")}` : ""}</summary>
-      <div className="dist-parte">{lista.filter(m => ORDEM.includes(m.chave)).sort((a, b) => ORDEM.indexOf(a.chave) - ORDEM.indexOf(b.chave)).map(m =>
+    topo={lista.length > 0 && (estreita
+      ? <details className="dist-escolha-moedas" aria-label="Moedas a distribuir">
+        <summary>Moedas{comMoedas ? `: ${ORDEM.filter(m => (moedas[m] ?? 0) > 0).map(m => `${moedas[m]} ${SIGLA[m]}`).join(" · ")}` : ""}</summary>
+        <div className="dist-parte">{lista.filter(m => ORDEM.includes(m.chave)).sort((a, b) => ORDEM.indexOf(a.chave) - ORDEM.indexOf(b.chave)).map(m =>
         <label key={m.chave} className="dist-moeda-campo">{SIGLA[m.chave]}<Passo valor={moedas[m.chave] ?? 0} min={0} max={999999} rotulo={`Moedas a distribuir em ${SIGLA[m.chave]}`} onChange={n => setMoedas(a => ({ ...a, [m.chave]: n }))}/></label>)}</div>
-    </details>}
+      </details>
+      : <div className="dist-escolha-moedas em-linha" role="group" aria-label="Moedas a distribuir"><strong>Moedas</strong>{lista.filter(m => ORDEM.includes(m.chave)).sort((a, b) => ORDEM.indexOf(a.chave) - ORDEM.indexOf(b.chave)).map(m =>
+        <label key={m.chave} className="dist-moeda-campo">{SIGLA[m.chave]}<Passo valor={moedas[m.chave] ?? 0} min={0} max={999999} rotulo={`Moedas a distribuir em ${SIGLA[m.chave]}`} onChange={n => setMoedas(a => ({ ...a, [m.chave]: n }))}/></label>)}</div>)}
     onAdicionar={selecionados => { seguindo.current = true; setItens(selecionados.map(i => ({ ...i, chave: novoId() }))); setEtapa("destinos"); return true; }}
     onFechar={() => { if (seguindo.current) { seguindo.current = false; return; } onFechar(); }}/>;
 }
