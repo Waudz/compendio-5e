@@ -2,8 +2,8 @@ import { Carregando } from "./ui/Carregando";
 // Anotações privadas (mestre e jogadores, desktop e celular): lista com busca e a anotação aberta, com salvamento automático.
 // Cada anotação é um registro `scene` já existente: as antigas, feitas nos quadros, aparecem aqui sem cópia nem migração.
 // Os quadros (Planning.tsx) continuam no código e nos dados, desativados: nada os cria, altera ou apaga.
-import { ArrowLeft, ExternalLink, NotebookPen, Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, ExternalLink, FolderOpen, NotebookPen, PanelRight, Plus, Trash2 } from "lucide-react";
+import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
 import { useCampaigns } from "./CampaignsContext";
 import { ConflitoAviso } from "./ConflitoAviso";
@@ -19,7 +19,10 @@ import { useRegistros } from "./RegistrosContext";
 import { novaOrigem, publicarExclusao, publicarRegistro, useSincronia, useVersaoRegistros } from "./registrosStore";
 import { Explorador } from "./ui/Explorador";
 import { Confirmar } from "./ui/Confirmar";
-import { MenuDeAcoes } from "./ui/MenuDeAcoes";
+import { MenuDeAcoes, type AcaoDeMenu } from "./ui/MenuDeAcoes";
+import { ehCelular } from "./ui/celular";
+import { AbrirEmAbaContext, OrigemAbaContext, useAbrirEmAba } from "./abrirEmAba";
+import { abrirEmNovaAbaDoNavegador } from "./enderecoDaPagina";
 import { useAutossalvar } from "./useAutossalvar";
 import { EstadoDeSalvamento } from "./ui/EstadoDeSalvamento";
 import { useUnsavedGuard } from "./unsaved";
@@ -35,12 +38,13 @@ const lembradas = new Map<string, { notas: Registro[]; busca: string }>();
 /** Anotação aberta de cada pessoa em cada campanha: ao voltar de um link aberto no painel lateral, a mesma anotação reaparece (não a lista). */
 const abertasLembradas = new Map<string, { cid: string; id: string }>();
 
-export function AnotacoesPanel({ onOpenContent }: { onOpenContent?: (s: TabSpec) => void }) {
+export function AnotacoesPanel(_: { onOpenContent?: (s: TabSpec) => void }) {
   const api = useRegistros(), { active } = useCampaigns(), { user } = useAuth(), versao = useVersaoRegistros(), cid = active?.campaign.id;
   const chave = `${user?.id}:${cid}`, antes = lembradas.get(chave);
   const [lista, setLista] = useState<{ cid: string; notas: Registro[] } | undefined>(antes && cid ? { cid, notas: antes.notas } : undefined), [erro, setErro] = useState(""), [tentativa, setTentativa] = useState(0);
   const [aberta, setAbertaSimples] = useState<{ cid: string; id: string } | undefined>(abertasLembradas.get(chave)), [busca, setBusca] = useState(antes?.busca ?? ""), [criando, setCriando] = useState(false);
   const [excluindo, setExcluindo] = useState<Registro>();
+  const abas = useAbrirEmAba(), contextoAbas = useContext(AbrirEmAbaContext), origemAbas = useContext(OrigemAbaContext);
   const setAberta = (a: { cid: string; id: string } | undefined) => { if (a) abertasLembradas.set(chave, a); else abertasLembradas.delete(chave); setAbertaSimples(a); };
   useEffect(() => {
     if (!api || !cid) return; let vivo = true;
@@ -62,16 +66,26 @@ export function AnotacoesPanel({ onOpenContent }: { onOpenContent?: (s: TabSpec)
   };
   const excluir = async (r: Registro) => { const x = await api.remove(r.id); if (!x.ok) { setErro(x.error); return; } publicarExclusao(r.id, ""); if (aberta?.id === r.id) setAberta(undefined); setTentativa(n => n + 1); };
   const abertaAqui = aberta && aberta.cid === cid ? aberta : undefined;
+  const especDe = (r: Registro): TabSpec => ({ kind: "documento", ref: r.id, title: r.title });
+  // mesmas opções dos outros registros: abrir aqui, no painel lateral ou numa nova guia do navegador (só no computador)
+  const acoesDe = (r: Registro, naLista: boolean): AcaoDeMenu[] => [
+    ...(!ehCelular() && naLista ? [{ rotulo: "Abrir", icone: FolderOpen, acao: () => setAberta({ cid: cid ?? "", id: r.id }) }] : []),
+    ...(!ehCelular() && abas.disponivel ? [{ rotulo: "Abrir no painel lateral", icone: PanelRight, acao: () => abas.aoLado(especDe(r)) }] : []),
+    ...(!ehCelular() ? [{ rotulo: "Abrir em nova guia", icone: ExternalLink, acao: () => abrirEmNovaAbaDoNavegador(especDe(r), cid) }] : []),
+    { rotulo: "Excluir", icone: Trash2, perigo: true, separa: true, acao: () => setExcluindo(r) }];
+  const menuDireito = (e: React.MouseEvent, r: Registro) => {
+    if (ehCelular() || !contextoAbas) return;
+    e.preventDefault();
+    contextoAbas.mostrar(e.clientX, e.clientY, especDe(r), origemAbas, [{ label: "Excluir", danger: true, onSelect: () => setExcluindo(r) }], () => setAberta({ cid: cid ?? "", id: r.id }));
+  };
   const listaJsx = <>
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
     {!notas && !erro && <p role="status" className="muted carregando-suave">Carregando anotações…</p>}
     {vistas && !vistas.length && <p className="muted">{alvo ? "Nenhum resultado para esta busca." : "Nenhuma anotação ainda."}</p>}
-    <ul className="registro-lista">{vistas?.map(r => { const t = textoDaNota(r); return <li key={r.id} className={`registro-linha${abertaAqui?.id === r.id ? " selecionada" : ""}`}>
+    <ul className="registro-lista">{vistas?.map(r => { const t = textoDaNota(r); return <li key={r.id} className={`registro-linha${abertaAqui?.id === r.id ? " selecionada" : ""}`} onContextMenu={e => menuDireito(e, r)}>
       <button type="button" className="registro-item" aria-current={abertaAqui?.id === r.id ? "true" : undefined} onClick={() => setAberta({ cid: cid ?? "", id: r.id })}>
         <strong>{r.title}</strong><span className="muted">{quando(r.updatedAt)}</span>{t && <span className="registro-previa">{resumirTexto(t, 80)}</span>}</button>
-      <MenuDeAcoes rotulo={`Ações de ${r.title}`} acoes={[
-        ...(onOpenContent ? [{ rotulo: "Abrir em aba própria", icone: ExternalLink, acao: () => onOpenContent({ kind: "documento", ref: r.id, title: r.title }) }] : []),
-        { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => setExcluindo(r) }]}/>
+      <MenuDeAcoes rotulo={`Ações de ${r.title}`} acoes={acoesDe(r, true)}/>
     </li>; })}</ul>
   </>;
   const confirmar = excluindo && <Confirmar titulo="Excluir anotação" texto={`Excluir "${excluindo.title}"?`} acao="Excluir" perigo fazer={() => excluir(excluindo)} onFechar={() => setExcluindo(undefined)}/>;
@@ -79,9 +93,7 @@ export function AnotacoesPanel({ onOpenContent }: { onOpenContent?: (s: TabSpec)
     aberto={!!abertaAqui} onFechar={() => setAberta(undefined)} lateral={listaJsx}
     criar={<button type="button" className="icon" aria-label="Nova anotação" title="Nova anotação" disabled={criando} onClick={() => void nova()}><Plus size={16} aria-hidden="true"/></button>}>
     <div className="content anotacoes-editor">
-      {abertaAqui ? <Nota key={abertaAqui.id} id={abertaAqui.id} menu={<MenuDeAcoes rotulo="Ações da anotação" acoes={[
-        ...(onOpenContent ? [{ rotulo: "Abrir em aba própria", icone: ExternalLink, acao: () => onOpenContent({ kind: "documento", ref: abertaAqui.id, title: "Anotação" }) }] : []),
-        { rotulo: "Excluir", icone: Trash2, perigo: true, acao: () => { const r = notas?.find(x => x.id === abertaAqui.id); if (r) setExcluindo(r); } }]}/>}/>
+      {abertaAqui ? <Nota key={abertaAqui.id} id={abertaAqui.id} menu={<MenuDeAcoes rotulo="Ações da anotação" acoes={(() => { const r = notas?.find(x => x.id === abertaAqui.id); return r ? acoesDe(r, false) : []; })()}/>}/>
       : <div className="explorador-vazio"><NotebookPen size={30} aria-hidden="true"/><p>Selecione uma anotação para começar.</p>
         <button type="button" className="btn-primary" disabled={criando} onClick={() => void nova()}>Criar anotação</button></div>}
     </div>

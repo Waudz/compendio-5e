@@ -119,3 +119,18 @@ test('clique direito numa aba (mesmo fechada) abre o menu e exclui', async ({ pa
   await page.getByRole('dialog').getByRole('button', { name: 'Excluir', exact: true }).click();
   await expect(abas.getByRole('tab')).toHaveCount(1);
 });
+
+test('menu da anotação na lista: abrir, painel lateral e nova guia (sem aba própria)', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) <= 700, 'Painel lateral e guias são do computador.');
+  await openDemo(page, 'mestre');
+  await navigate(page, 'Anotações');
+  await page.getByRole('button', { name: 'Nova anotação', exact: true }).click();
+  await page.getByRole('button', { name: /^Ações de Sem título$/ }).first().click();
+  for (const nome of ['Abrir', 'Abrir no painel lateral', 'Abrir em nova guia', 'Excluir']) await expect(page.getByRole('menuitem', { name: nome, exact: true })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: /aba própria/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.getByRole('listitem').filter({ hasText: 'Sem título' }).first().click({ button: 'right' });
+  await expect(page.getByRole('menuitem', { name: 'Abrir em nova guia' })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Abrir no painel lateral' }).click();
+  await expect(page.getByRole('complementary').filter({ has: page.getByRole('tablist', { name: 'Páginas da anotação' }) })).toBeVisible();
+});
