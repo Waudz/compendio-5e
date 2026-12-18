@@ -51,8 +51,9 @@ export function usePainelConsulta() {
   return { historico, atual: historico.pilha[historico.pos] as TabSpec | undefined, abrir, iniciar, fechar, ir };
 }
 
-export function PainelConsulta({ atual, historico, titulo, onIr, onFechar, onExpandir, children }: {
+export function PainelConsulta({ atual, historico, titulo, onIr, onFechar, onExpandir, ultimoFoiPainel, children }: {
   atual: TabSpec; historico: HistoricoDoPainel; titulo: string;
+  /** Voltar do navegador só mexe no painel se ele foi a última coisa mexida; senão volta a página principal. */ ultimoFoiPainel?: () => boolean;
   onIr: (pos: number) => void; onFechar: () => void; onExpandir: () => void; children: ReactNode;
 }) {
   const [largura, setLargura] = useState(() => limitarLargura(lerLargura(), window.innerWidth));
@@ -63,12 +64,13 @@ export function PainelConsulta({ atual, historico, titulo, onIr, onFechar, onExp
     window.addEventListener("resize", ajustar); return () => window.removeEventListener("resize", ajustar);
   }, []);
   const chave = tabId(atual);
-  // Voltar do navegador (e o botão do mouse) com o painel aberto só mexe no painel: recua a consulta ou o fecha; a página principal fica onde estava.
-  const recuo = useRef({ pos: historico.pos, onIr, onFechar }); recuo.current = { pos: historico.pos, onIr, onFechar };
+  // Voltar do navegador (e o botão do mouse): se o painel foi a última coisa mexida, recua a consulta ou o fecha; senão volta a página principal e o painel fica como está.
+  const recuo = useRef({ pos: historico.pos, onIr, onFechar, ultimoFoiPainel }); recuo.current = { pos: historico.pos, onIr, onFechar, ultimoFoiPainel };
   useEffect(() => {
     const estado = window.history.state;
     return registrarVoltar(() => {
-      const { pos, onIr: ir, onFechar: fechar } = recuo.current;
+      const { pos, onIr: ir, onFechar: fechar, ultimoFoiPainel: foi } = recuo.current;
+      if (foi && !foi()) return false;   // a última coisa mexida foi a página principal: o Voltar é dela
       if (pos > 0) ir(pos - 1); else fechar();
       window.history.pushState(estado, "", window.location.href);
       return true;

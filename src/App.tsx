@@ -369,7 +369,7 @@ function Workspace({ userId }: { userId: string }) {
     const tab = activeTab instanceof TabNode ? activeTab : null; if (!tab) return null;
     const h = historyOf(tab), id = tab.getId(), local = retornoLocal(id) ?? passosLocais(id)?.voltar;
     return <div className="workspace-cabecalho" data-retorno={retornoVersao}>
-      <span className="workspace-history"><button type="button" title="Voltar na aba" aria-label="Voltar na aba" disabled={h.index === 0 && !local} onClick={() => { if (local) unsaved.api.guard([id], local); else step(id, h.index - 1); }}><ArrowLeft size={14}/></button>
+      <span className="workspace-history"><button type="button" title="Voltar na aba" aria-label="Voltar na aba" disabled={h.index === 0 && !local && !painel.atual} onClick={() => window.history.back()}><ArrowLeft size={14}/></button>
         <button type="button" title="Avançar na aba" aria-label="Avançar na aba" disabled={h.index === h.pages.length - 1 && !passosLocais(id)?.avancar} onClick={() => { const l = passosLocais(id)?.avancar; if (l) l(); else step(id, h.index + 1); }}><ArrowRight size={14}/></button></span>
       <span className="workspace-titulo" title={titleOf(tab)}>{titleOf(tab)}</span>
       <button type="button" className="grp-close" title="Alternar tela cheia" aria-label="Alternar tela cheia" onClick={() => { const app = document.querySelector<HTMLElement>(".app"); void (document.fullscreenElement ? document.exitFullscreen?.() : app?.requestFullscreen?.())?.catch(() => {}); }}><Maximize size={14}/></button>
@@ -395,6 +395,11 @@ function Workspace({ userId }: { userId: string }) {
     const f = fragmentoDaPagina(activePage, campaignId);
     if (f && window.location.hash !== f) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + f);
   }, [mobile, activeId, campaignId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Quem foi mexido por último (painel ou página principal): o Voltar do navegador age nele.
+  const ultimoMexido = useRef<"painel" | "principal">("principal");
+  useEffect(() => { ultimoMexido.current = "painel"; }, [painel.historico]);
+  const posicaoPrincipal = `${activeId}@${activeTab instanceof TabNode ? historyOf(activeTab).index : 0}`;
+  useEffect(() => { ultimoMexido.current = "principal"; }, [posicaoPrincipal]);
   const abrirEmAba = useMemo(() => ({
     aoLado,
     navegar: (s:TabSpec,origem?:string)=>visit(s,origem),
@@ -416,7 +421,7 @@ function Workspace({ userId }: { userId: string }) {
       { label: "Abrir em nova guia", onSelect: () => abrirEmNovaAbaDoNavegador(s, campaignId) }, ...extras] }),
   }), [abrirNoPainel, noPainel, painel, visit, campaignId]);
   const conteudoDoPainel = !mobile && painel.atual ? <PainelConsulta atual={painel.atual} historico={painel.historico} titulo={tituloDaPagina(painel.atual)}
-    onIr={pos => noPainel(() => painel.ir(pos))} onFechar={() => noPainel(painel.fechar)} onExpandir={expandirPainel}>
+    ultimoFoiPainel={() => ultimoMexido.current === "painel"} onIr={pos => noPainel(() => painel.ir(pos))} onFechar={() => noPainel(painel.fechar)} onExpandir={expandirPainel}>
     <OrigemAbaContext.Provider value={PAINEL}><AbrirEmAbaContext.Provider value={abrirEmAbaDoPainel}><AbrirCartaContext.Provider value={abrirNoPainel}>
       <VoltarPaginaContext.Provider value={painel.historico.pos > 0 ? () => noPainel(() => painel.ir(painel.historico.pos - 1)) : undefined}>
         <Panel kind={painel.atual.kind} entity={painel.atual.ref} onOpen={openMenu} onOpenContent={s => s.kind === "secao" ? openMenu(s) : abrirNoPainel(s)}/>

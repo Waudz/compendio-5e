@@ -24,7 +24,7 @@ test('clique na lista abre a página na própria aba; Voltar devolve a lista com
 test('contexto na ordem aprovada: Abrir e painel lateral',async({page})=>{
  test.skip(!desktop(page),'Abas e painel pertencem ao desktop.');
  await itens(page);await adaga(page).click({button:'right'});
- await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText(['Abrir','Abrir no painel lateral','Fixar item']);
+ await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText(['Abrir','Abrir no painel lateral','Abrir em nova guia','Editar nesta campanha','Fixar item']);
  await page.getByRole('menuitem',{name:'Abrir no painel lateral',exact:true}).click();
  const painel=page.getByRole('complementary',{name:'Painel de consulta'});
  await expect(painel.getByRole('heading',{name:'Adaga',exact:true})).toBeVisible();
