@@ -115,7 +115,7 @@
 .nota-paginas { display: flex; align-items: stretch; gap: 2px; margin: 4px 0 12px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .nota-aba { display: flex; align-items: center; flex: none; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; }
 .nota-aba.ativa { border-bottom-color: var(--accent); }
-.nota-aba.arrastando { z-index: 2; opacity: .85; }
+.nota-aba.arrastando { z-index: 2; background: var(--panel); border-radius: 8px 8px 0 0; }
 .nota-aba-nome, .nota-aba-campo { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 14px; font-weight: 650; padding: 10px 12px; min-height: 44px; white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; }
 .nota-aba.ativa .nota-aba-nome, .nota-aba-nome:hover { color: var(--text); }
 .nota-aba-nome:hover, .nota-aba-nome:active, .nota-aba-nome:focus { background: none; box-shadow: none; }
