@@ -153,7 +153,7 @@ export function PlanningPanel({ initialBoardId, onOpenContent }: { initialBoardI
     setCenas(c => ({ ...c, [id]: r.data })); publicarRegistro(r.data, origem);
     if (sobrou) timers.current.set(id, setTimeout(() => { timers.current.delete(id); void salvar(id); }, 200));
     return true;
-  }, [api, origem]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [api, origem]);  
 
   const agendar = (id: string) => { const t = timers.current.get(id); if (t) clearTimeout(t); timers.current.set(id, setTimeout(() => { timers.current.delete(id); void salvar(id); }, ATRASO_AUTOSSALVAR)); };
 
@@ -211,7 +211,7 @@ export function PlanningPanel({ initialBoardId, onOpenContent }: { initialBoardI
       else if ((e.key === "Delete" || e.key === "Backspace") && sel.length) { e.preventDefault(); void excluirSecoesUI(sel); }
     };
     window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h);
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  });  
 
   // -------- planejamentos: criar, renomear, excluir
   const alternarFixacao = async (b: Registro) => {

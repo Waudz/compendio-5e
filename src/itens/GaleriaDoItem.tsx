@@ -34,7 +34,7 @@ export function JanelaDeImagensDoItem({ itemId, nome, escolhida, onEscolher, onF
   const [lista, setLista] = useState<ImagemDaGaleria[]>([]), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(''), arquivo = useRef<HTMLInputElement>(null);
   const [marcada, setMarcada] = useState<string>(), [renomeando, setRenomeando] = useState<string>();
   const ler = () => { if (api?.galeria && cid) void api.galeria(cid).then(l => setLista(l.filter(g => g.itemId === itemId)), () => setErro('Não foi possível ler a galeria.')); };
-  useEffect(ler, [api, cid, itemId]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(ler, [api, cid, itemId]);    
   const executar = <T,>(f: () => Promise<T>, depois?: (r: T) => void) => {
     setOcupado(true); setErro('');
     void f().then(r => { setOcupado(false); reiniciarImagensDeItens(); ler(); depois?.(r); }, e => { setOcupado(false); setErro(e instanceof Error ? e.message : 'Não foi possível salvar.'); });

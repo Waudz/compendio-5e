@@ -163,11 +163,11 @@ function EncontrosConteudo({ userId, campaignId }: { userId: string; campaignId:
   useEffect(() => {   // enquanto a lista aparece, acompanha a rolagem (ao abrir um encontro o recipiente já foi encurtado)
     const e = rolavel(); if (!e || aberto) return;
     const guardar = () => { rolagem.current = e.scrollTop; }; guardar(); e.addEventListener("scroll", guardar, { passive: true }); return () => e.removeEventListener("scroll", guardar);
-  }, [aberto, lista?.length]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [aberto, lista?.length]);    
   useLayoutEffect(() => {
     if (!aberto && eraAberto.current) { const alvo = rolagem.current; const e = rolavel(); if (e) e.scrollTop = alvo; requestAnimationFrame(() => { const r = rolavel(); if (r) r.scrollTop = alvo; }); }
     eraAberto.current = !!aberto;
-  }, [aberto]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [aberto]);    
   const termo = busca.trim().toLocaleLowerCase("pt-BR");
   const visiveis = (lista ?? []).filter(e => (!termo || e.nome.toLocaleLowerCase("pt-BR").includes(termo)) && (filtro === "todos" || (estadoDe(e) === "em_combate" ? "em_andamento" : estadoDe(e)) === filtro));
   const abrirNaLista = (id: string) => () => { setRenomear(false); setAbertoId(id); };

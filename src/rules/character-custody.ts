@@ -26,7 +26,7 @@ export function applyCustodyAction(state: CharacterCustody, action: CustodyActio
   if (!Number.isSafeInteger(state.version) || state.version < 0 || ctx.expectedVersion !== state.version)
     throw new Error('Stale character version');
   if (!Number.isFinite(Date.parse(ctx.at))) throw new Error('Invalid event date');
-  let next: CharacterCustody = { ...state, history: [...state.history] };
+  const next: CharacterCustody = { ...state, history: [...state.history] };
   const master = ctx.isCampaignMaster;
   const controller = state.controllerUserId === ctx.actorUserId;
   const personal = state.personalLibraryUserId === ctx.actorUserId;
