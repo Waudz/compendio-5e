@@ -7,6 +7,7 @@ import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
 import { deBlocos } from '../registros';
 import { Modal } from '../ui/Modal';
+import { InterruptorDeVisibilidade } from '../ui/Visibilidade';
 import { useUnsavedGuard } from '../unsaved';
 import { alternarChaves, CAMPOS_EM_TOPICOS, estaRevelada, gruposDeChaves } from './chaves';
 import { ehConhecimento, ehTextoLivre, secoesDaCriatura, TOPICOS } from './conhecimentoDaCriatura';
@@ -26,8 +27,9 @@ import './conhecimento.css';
 export type Rascunho = Pick<Divulgacao, 'visible' | 'revealed' | 'level' | 'sheet'> & { links: Record<string, boolean>; /** Vinculados ainda desconhecidos que passam a ser conhecidos pelo nome. */ apresentar?: string[] };
 const rotulo = (k: string, l: string, categoria: string) => (k === 'name' ? (categoria === 'npc' ? 'Mostrar nome real' : 'Nome verdadeiro') : k === 'image' ? categoria === 'npc' || categoria === 'monster' ? 'Retrato' : 'Imagem' : l);
 
-export function GerenciarConhecimento({ extras, acima, alteradoExtra, entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
+export function GerenciarConhecimento({ embutido, extras, acima, alteradoExtra, entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
   /** Recebe a liberação da proteção: quem grava com sucesso a chama antes de fechar ou navegar. */ aoLiberar?: MutableRefObject<() => void>;
+  /** Dentro de outra janela (edição da criatura): sem moldura própria e sem Cancelar. */ embutido?: boolean;
   /** Limitação do que pode ser liberado agora (banco sem a 0049). */ aviso?: string;
   /** Campos liberáveis a mais (veja `gruposDeChaves`). */ extras?: readonly Campo[];
   /** Controles próprios de quem hospeda a janela (ex.: nome público do personagem-NPC) e se eles têm alteração por salvar. */ acima?: ReactNode; alteradoExtra?: boolean;
@@ -82,9 +84,10 @@ export function GerenciarConhecimento({ extras, acima, alteradoExtra, entry, lin
   const novos = faltando.filter(id => apresentar.includes(id));
   const vistos = links.filter(l => ligado(l) && (!oculto(l) || novos.includes(l.targetId)));
   const nomeAutorizadoDe = (l: CodexLink) => { const e = outros.find(x => x.id === l.targetId); return e ? tituloAutorizado(e, novos.includes(e.id) && !e.fields?.knownName ? ['name'] : e.revealed ?? []) : l.title; };
-  return <Modal titulo="Gerenciar conhecimento" largura={940} sistema="sistema-dnd" ocupado={busy} onFechar={onCancelar} acoes={<>
-    <button type="button" className="btn-primary" disabled={busy || !alterado} onClick={() => onSalvar({ visible: !escondido, level: nivel, revealed: liberadas, links: Object.fromEntries(links.map(l => [l.id, ligado(l)])), ...(novos.length ? { apresentar: novos } : {}), ...(textoMudou ? { sheet: secoesAtuais.filter(s => s.v.trim() || s.k.startsWith('hab-')) } : {}) })}>{busy ? 'Salvando…' : 'Salvar conhecimento'}</button>
-    <button type="button" className="btn-secondary" disabled={busy} onClick={onCancelar}>Cancelar</button></>}>
+  const botoes = <>
+    <button type="button" className="btn-primary" disabled={busy || !alterado} onClick={() => onSalvar({ visible: !escondido, level: nivel, revealed: liberadas, links: Object.fromEntries(links.map(l => [l.id, ligado(l)])), ...(novos.length ? { apresentar: novos } : {}), ...(textoMudou ? { sheet: secoesAtuais.filter(s => s.v.trim() || s.k.startsWith('hab-')) } : {}) })}>{busy ? 'Salvando…' : embutido ? 'Salvar visibilidade' : 'Salvar conhecimento'}</button>
+    {!embutido && <button type="button" className="btn-secondary" disabled={busy} onClick={onCancelar}>Cancelar</button>}</>;
+  const miolo = <>
     {erro && <Aviso erro t={erro}/>}
     <div className="conhecimento-janela">
       <div className="conhecimento-escolhas">
@@ -103,7 +106,9 @@ export function GerenciarConhecimento({ extras, acima, alteradoExtra, entry, lin
           {grupos.map(g => {
             const marcas = g.chaves.map(c => {
               const k = c.k.slice(6), livre = entry.category === 'monster' && c.k.startsWith('sheet:') && ehTextoLivre(k), aberto = editando.includes(k);
-              return <div key={c.k} className="conhecimento-item"><label><input type="checkbox" checked={!escondido && ve(c.k)} onChange={e => setLiberadas(x => alternarChaves(x, [c.k], e.target.checked, registro))}/><span>{rotulo(c.k, c.l, entry.category)}</span></label>
+              return <div key={c.k} className="conhecimento-item">{entry.category === 'monster'
+                ? <div className="conhecimento-interruptor"><span>{rotulo(c.k, c.l, entry.category)}</span><InterruptorDeVisibilidade publico={!escondido && ve(c.k)} campo={rotulo(c.k, c.l, entry.category)} desativada={escondido} onTrocar={() => setLiberadas(x => alternarChaves(x, [c.k], !ve(c.k), registro))}/></div>
+                : <label><input type="checkbox" checked={!escondido && ve(c.k)} onChange={e => setLiberadas(x => alternarChaves(x, [c.k], e.target.checked, registro))}/><span>{rotulo(c.k, c.l, entry.category)}</span></label>}
                 {livre && <button type="button" className="conhecimento-editar" title={aberto ? 'Fechar o texto' : 'Ajustar o texto'} aria-expanded={aberto} aria-label={`Texto de ${c.l}`} onClick={() => setEditando(x => aberto ? x.filter(y => y !== k) : [...x, k])}>{aberto ? <X size={14} aria-hidden="true"/> : <Pencil size={14} aria-hidden="true"/>}</button>}
                 {livre && aberto && <textarea rows={3} aria-label={`${c.l}: texto para os jogadores`} placeholder="Sem texto: os jogadores veem só o nome" value={textos[k] ?? secoesBase.find(s => s.k === k)?.v ?? ''} onChange={e => setTextos(x => ({ ...x, [k]: e.target.value }))}/>}</div>;
             });
@@ -143,11 +148,13 @@ export function GerenciarConhecimento({ extras, acima, alteradoExtra, entry, lin
         </>}
       </section>
     </div>
-  </Modal>;
+  </>;
+  return embutido ? <section className="conhecimento-embutido" aria-label="Visibilidade para os jogadores">{miolo}<div className="conhecimento-embutido-acoes">{botoes}</div></section>
+    : <Modal titulo="Gerenciar conhecimento" largura={940} sistema="sistema-dnd" ocupado={busy} onFechar={onCancelar} acoes={botoes}>{miolo}</Modal>;
 }
 
 /** A janela completa para um registro da campanha: carrega, grava e avisa. Serve à consulta, às listas e aos menus. */
-export function JanelaDeConhecimento({ id, onFechar, onSalvo }: { id: string; onFechar: () => void; onSalvo?: () => void }) {
+export function JanelaDeConhecimento({ id, onFechar, onSalvo, embutido }: { id: string; onFechar: () => void; onSalvo?: () => void; /** Dentro da edição da criatura: salvar não fecha nada. */ embutido?: boolean }) {
   const data = useLinhasCampanha(), { active } = useCampaigns(), origem = useContext(OrigemAbaContext) ?? 'secao:compendio';
   const vinculos = useVinculos(id, data);
   const entry = data.items.find(e => e.id === id);
@@ -177,9 +184,9 @@ export function JanelaDeConhecimento({ id, onFechar, onSalvo }: { id: string; on
         await api.reveal(cid, alvo.id, alvo.version, { visible: true, level: niveisDe(alvo.category)[1], revealed: alvo.fields?.knownName || alvo.fields?.publicName ? [] : ['name'], category: alvo.category });
     };
     void gravar().then(
-      () => { liberar.current(); avisarConhecimento(); onSalvo?.(); onFechar(); },
+      () => { liberar.current(); avisarConhecimento(); onSalvo?.(); if (embutido) setGravando(false); else onFechar(); },
       e => { setGravando(false); setErro(e instanceof Error ? e.message : 'Não foi possível salvar o conhecimento.'); avisarConhecimento(); });
   };
   const semFicha = entry.category === 'monster' && criaturas === false;
-  return <GerenciarConhecimento aoLiberar={liberar} key={`${entry.id}:${secoes ? 'ficha' : ''}`} aviso={semFicha ? 'Habitat, atributos, defesas e habilidades poderão ser liberados depois que o banco for atualizado (migrações 0049 e 0050).' : undefined} entry={desatualizada ? { ...entry, sheet: secoes } : entry} links={vinculos.links} outros={data.items} busy={gravando} erro={erro || vinculos.error} origem={origem} onCancelar={onFechar} onSalvar={salvar}/>;
+  return <GerenciarConhecimento embutido={embutido} aoLiberar={liberar} key={`${entry.id}:${secoes ? 'ficha' : ''}${embutido ? ':' + entry.version : ''}`} aviso={semFicha ? 'Habitat, atributos, defesas e habilidades poderão ser liberados depois que o banco for atualizado (migrações 0049 e 0050).' : undefined} entry={desatualizada ? { ...entry, sheet: secoes } : entry} links={vinculos.links} outros={data.items} busy={gravando} erro={erro || vinculos.error} origem={origem} onCancelar={onFechar} onSalvar={salvar}/>;
 }

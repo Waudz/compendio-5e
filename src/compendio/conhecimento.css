@@ -66,3 +66,8 @@
 .vinculos-diario ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .vinculos-diario li { display: flex; align-items: center; gap: 6px; }
 .vinculos-diario li > :first-child { flex: 1; min-width: 0; }
+
+/* visibilidade dentro da edição da criatura */
+.conhecimento-embutido { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.conhecimento-embutido-acoes { display: flex; gap: 8px; margin-top: 12px; }
+.conhecimento-interruptor { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
