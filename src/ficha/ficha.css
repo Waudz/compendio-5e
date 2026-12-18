@@ -462,11 +462,12 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 /* Edição de personagem: Raça, Classe, Nível e Estado em campos curtos lado a lado, no mesmo estilo dos campos do NPC */
 .identidade-fixos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; min-width: 0; }
 .identidade-fixos .identidade-mecanica { display: contents; }
-.identidade-fixos .identidade-mecanica > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 0 1 150px; }
+.identidade-fixos .identidade-mecanica > div { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 0 1 200px; }
 .identidade-fixos .identidade-mecanica dt { font-size: 12px; color: var(--text-2); }
 .identidade-fixos .identidade-mecanica dd { margin: 0; min-height: 32px; box-sizing: border-box; display: flex; align-items: center; padding: 4px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text-2); font-size: 14px; }
 .identidade-fixos .ciclo-exibicao { display: contents; }
-.identidade-fixos .ciclo-exibicao > label { flex: 0 1 180px; min-width: 0; margin: 0; gap: 3px; font-size: 12px; color: var(--text-2); }
+.identidade-fixos .ciclo-exibicao > label, .identidade-fixos .ciclo-exibicao > .campo-visivel { flex: 0 1 200px; min-width: 0; margin: 0; gap: 3px; font-size: 12px; color: var(--text-2); }
 .identidade-fixos .ciclo-exibicao select { height: 32px; min-height: 32px; padding-block: 4px; }
 .identidade-fixos .ciclo-aparece { order: 5; flex-basis: 100%; }
 .identidade-fixos .secao-exibicao { order: 6; flex-basis: 100%; }
+.cd-foto-visivel { align-self: stretch; display: flex; justify-content: flex-start; min-height: 16px; }
