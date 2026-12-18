@@ -421,8 +421,8 @@ function FichaDoCatalogo({efetiva,registro,ficha,onOpenContent}:{efetiva:Definic
  const doRegistro=daCampanha.acoesDe({titulo:registro?.title??efetiva.nome,criatura:efetiva.id,entry:registro});
  const editarRegistro=doRegistro.find(a=>a.rotulo==='Editar')?.acao;
  // sem registro ainda, o olho cria um ao abrir o conhecimento (é a mesma ação do menu)
- const gerenciar=doRegistro.find(a=>a.rotulo==='Gerenciar conhecimento')?.acao;
- const olho=registro?<BotaoDeVisibilidade entry={registro}/>:gerenciar?<button type="button" className="ficha-botao" aria-label="Gerenciar conhecimento" title="Oculto dos jogadores. Gerenciar conhecimento" onClick={gerenciar}><EyeOff size={16} aria-hidden="true"/></button>:undefined;
+ const gerenciar=doRegistro.find(a=>a.rotulo==='Mostrar aos jogadores'||a.rotulo==='Ocultar dos jogadores')?.acao;
+ const olho=registro?<BotaoDeVisibilidade entry={registro}/>:gerenciar?<button type="button" className="ficha-botao" aria-label="Mostrar aos jogadores" title="Oculto dos jogadores. Mostrar aos jogadores" onClick={gerenciar}><EyeOff size={16} aria-hidden="true"/></button>:undefined;
  const abrirEm=useAbrirEmAba(),alvoDaPagina=monstroSpec(efetiva.id,efetiva.nome);
  // o mesmo menu do cartão da criatura: abrir, ações do registro e do catálogo
  const menu=[{rotulo:'Abrir em nova guia',icone:ExternalLink,acao:()=>abrirEm.abrir(alvoDaPagina)},{rotulo:'Abrir no painel lateral',icone:ExternalLink,acao:()=>abrirEm.aoLado(alvoDaPagina)},...[...doRegistro.filter(a=>a.rotulo!=='Editar'),...catalogo.acoes.filter(a=>a.rotulo!=='Editar nesta campanha')].map((a,i)=>i===0?{...a,separa:true}:a)];
