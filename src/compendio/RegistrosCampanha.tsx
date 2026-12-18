@@ -29,7 +29,7 @@ import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDo
 import { useUnsavedGuard } from "../unsaved";
 import { avisarGrupos, useGruposDeNpcs } from "./gruposDeNpcs";
 import { useContext, useEffect, useRef, useState } from "react";
-import { Marca } from "../ui/Visibilidade";
+import { InterruptorDeVisibilidade, Marca } from "../ui/Visibilidade";
 import { OrigemAbaContext } from "../abrirEmAba";
 import { ScrollText, ExternalLink, Maximize2 } from "lucide-react";
 import { VisualizadorImagem } from "../imagem/VisualizadorImagem";
@@ -566,7 +566,7 @@ export function EditorConhecimento({
     {!entry && (category === "npc" || (category === "location" && capacidadesDoLocal(fields.type).comercio)) && comercioDisponivel &&
       <label className="check"><input type="checkbox" checked={comercioNoCadastro} onChange={e => setComercioNoCadastro(e.target.checked)}/> Configurar comércio depois de salvar</label>}
 
-      {category === "npc" && <div className="cd-aparece"><label className="check"><input type="checkbox" checked={aparece} onChange={e => mudarAparece(e.target.checked)}/> Aparece para os jogadores</label>
+      {category === "npc" && <div className="cd-aparece"><InterruptorDeVisibilidade publico={aparece} campo="" texto="Aparece para os jogadores" onTrocar={() => mudarAparece(!aparece)}/>
         <span className="cd-aparece-acoes">Campos: <button type="button" className="btn-link" onClick={() => setLiberadas([...CHAVES_DO_OLHO])}>Mostrar tudo</button> · <button type="button" className="btn-link" onClick={() => setLiberadas([])}>Ocultar tudo</button></span></div>}
       {documento&&!entry&&<p className="muted">O documento nasce não liberado.</p>}
       <div className="cd-editor-topo">

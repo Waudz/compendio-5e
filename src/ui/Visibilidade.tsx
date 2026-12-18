@@ -5,9 +5,9 @@ import type { CampoPublico } from "../rules/public-identity";
 import "./visibilidade.css";
 
 /** Interruptor pequeno "Jogadores veem" de um campo; fica no canto do campo, na linha do rótulo. */
-export function InterruptorDeVisibilidade({ publico, campo, onTrocar, desativada }: { publico: boolean; campo: string; onTrocar: () => void; desativada?: boolean }) {
-  return <button type="button" role="switch" aria-checked={publico} aria-label={`Jogadores veem ${campo}`} className="interruptor-visivel" disabled={desativada} onClick={onTrocar}>
-    <span aria-hidden="true">Jogadores veem</span><span className="interruptor-trilho" aria-hidden="true"><i/></span></button>;
+export function InterruptorDeVisibilidade({ publico, campo, onTrocar, desativada, texto = "Jogadores veem" }: { publico: boolean; campo: string; onTrocar: () => void; desativada?: boolean; /** Texto ao lado do interruptor (por padrão "Jogadores veem"; o do registro inteiro é "Aparece para os jogadores"). */ texto?: string }) {
+  return <button type="button" role="switch" aria-checked={publico} aria-label={campo ? `${texto} ${campo}` : texto} className="interruptor-visivel" disabled={desativada} onClick={onTrocar}>
+    <span aria-hidden="true">{texto}</span><span className="interruptor-trilho" aria-hidden="true"><i/></span></button>;
 }
 
 /** Selo discreto de quem só o mestre (ou o dono) enxerga; campo visível não leva marca nenhuma. */

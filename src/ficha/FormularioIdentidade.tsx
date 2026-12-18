@@ -59,6 +59,7 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
     </div>
     {semNome && (!!draft.name.trim() || identity.name.mode !== "sheet") && <p role="alert" className="notice err">Apresente ao menos o nome ou a alcunha.</p>}
     {/* vêm da ficha; classe e nível são sempre públicos */}
+    <div className="identidade-fixos">
     <dl className="identidade-mecanica">
       <div><dt>Raça</dt><dd>{origem.race || "—"}</dd></div>
       <div><dt>Classe</dt><dd>{origem.characterClass || "—"}</dd></div>
@@ -71,6 +72,7 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
         <option value="">Igual à raça</option>{[...new Set([...races2014.map(r => r.name), ...(identity.race.mode === "custom" && identity.race.value ? [identity.race.value] : [])])].map(n => <option key={n}>{n}</option>)}</select><small className="muted">Como os outros jogadores veem a raça.</small></label></div>
     </SecaoDeExibicao>}
     {olhos?.extras}
+    </div>
     <h3 className="escolha-divisor">Informações pessoais <small>opcional</small></h3>
     <div className="identidade-origem"><CamposDeOrigem value={historia} onChange={contar} marca={id => marca(ORIGEM_PUBLICA[id], id === "ocupacao" ? "Função" : id === "naturalidade" ? "Naturalidade" : "Residência")}/></div>
     <h3 className="escolha-divisor">Descrição e história <small>opcional</small></h3>
