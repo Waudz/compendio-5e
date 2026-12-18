@@ -76,11 +76,13 @@ export function MenuSuperior({ role, inicio, homeSpec, selecionado, campanha, on
         onClick={() => alternar(id)}>{fixo ? <PinOff size={14} aria-hidden="true"/> : <Pin size={14} aria-hidden="true"/>}</button></div>;
   };
   return <header className="topbar">
+    <div className="topbar-esq">
     <div className="topbar-marca"><img src={logo} width={24} height={24} alt=""/><strong>Compêndio</strong></div>
     <button type="button" className="topbar-campanha" aria-haspopup="menu" title="Trocar ou gerenciar campanhas"
       aria-label={campanha.nome ? `Campanha ativa: ${campanha.nome}. Trocar ou gerenciar campanhas` : "Nenhuma campanha ativa: escolher ou criar"} onClick={campanha.aoClicar}>
       <span>{campanha.nome ?? "Escolher campanha"}</span><ChevronDown size={15} aria-hidden="true"/>
     </button>
+    </div>
     <nav aria-label="Menu principal" className="topbar-nav">
       <div className="topbar-itens">
       {inicio && <NavItem spec={homeSpec} className={selecionado(homeSpec) ? "nav-item selected" : "nav-item"} title="Início" onNavigate={onNavigate} onMenu={onMenu}>

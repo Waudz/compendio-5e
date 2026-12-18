@@ -1908,3 +1908,26 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .loot-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
 .tesouro-itens.lista .item-cartao { grid-template-areas: "nome nome" "dados rodape"; grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; min-height: 0; padding-block: 6px; }
 .tesouro-itens .item-rodape { flex-wrap: nowrap; gap: 6px; }
+
+/* Menu superior sem sobreposição: três colunas (campanha | itens | sino e perfil). As laterais só encolhem até o conteúdo (o nome da campanha ganha reticências). */
+@media (min-width:701px){
+  .topbar{display:grid;grid-template-columns:minmax(auto,1fr) auto minmax(auto,1fr);gap:10px}
+  .topbar-esq{display:flex;align-items:center;gap:8px;min-width:0}
+  .topbar-campanha{flex:0 1 auto;max-width:240px}
+  .topbar-nav{display:contents}
+  .topbar-itens{position:static;transform:none;height:auto;display:flex;align-items:center;gap:2px}
+  .topbar-itens>.topbar-modulos{position:relative;left:auto;top:auto;transform:none;margin-left:4px}
+  .topbar-modulos-painel{left:auto;right:0}
+  .topbar-fim{justify-self:end;margin-left:0}
+}
+@media (min-width:701px) and (max-width:1360px){
+  .topbar-marca strong{display:none}
+  .topbar-campanha{max-width:180px}
+  .topbar-itens>.nav-item span,.topbar-modulos>.nav-item span{display:none}
+  .topbar-itens>.nav-item.selected span,.topbar-modulos>.nav-item.selected span{display:inline}
+  .topbar-itens>.nav-item,.topbar-modulos>.nav-item{padding:0 9px}
+}
+@media (min-width:701px) and (max-width:1000px){
+  .topbar{gap:6px;padding:0 8px}
+  .topbar-campanha{max-width:120px}
+}
