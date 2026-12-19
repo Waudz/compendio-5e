@@ -118,8 +118,8 @@ export function CampaignsPanel({ onOpen }: { onOpen: (s: TabSpec, mode?: NavMode
 
     <h2>Criar campanha</h2>
     <form noValidate onSubmit={onCreate}>
-      <label>Nome<input value={name} maxLength={MAX_NAME} onChange={e => setName(e.target.value)}/></label>
-      <label>Descrição (opcional)<textarea value={desc} maxLength={MAX_DESCRIPTION} rows={2} onChange={e => setDesc(e.target.value)}/></label>
+      <label>Nome<input name="nome-campanha" autoComplete="off" value={name} maxLength={MAX_NAME} onChange={e => setName(e.target.value)}/></label>
+      <label>Descrição (opcional)<textarea name="descricao-campanha" autoComplete="off" value={desc} maxLength={MAX_DESCRIPTION} rows={2} onChange={e => setDesc(e.target.value)}/></label>
       <button className="btn-primary" disabled={create.busy}>{create.busy ? "Criando…" : "Criar campanha"}</button></form>
     <Notice m={create.msg}/>
 
@@ -130,7 +130,7 @@ export function CampaignsPanel({ onOpen }: { onOpen: (s: TabSpec, mode?: NavMode
         <button className="btn-secondary" disabled={autoJoining} onClick={() => void acceptInvite(invite)}>Tentar novamente</button>
       </> : <p>Preparando entrada na campanha…</p>}
     </div> : <form noValidate onSubmit={onJoin}>
-      <label>Código ou link do convite<input value={code} autoComplete="off" autoCapitalize="characters" onChange={e => setCode(e.target.value)}/></label>
+      <label>Código ou link do convite<input name="convite" spellCheck={false} value={code} autoComplete="off" autoCapitalize="characters" onChange={e => setCode(e.target.value)}/></label>
       <button className="btn-secondary" disabled={join.busy}>{join.busy ? "Entrando…" : "Entrar na campanha"}</button></form>}
     {!invite && <Notice m={join.msg}/>}
   </div>;

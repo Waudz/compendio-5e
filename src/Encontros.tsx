@@ -195,7 +195,7 @@ function EncontrosConteudo({ userId, campaignId }: { userId: string; campaignId:
         filtros={[{ id: "estado", rotulo: "Estado", valor: filtro, padrao: "todos", opcoes: FILTROS, aoMudar: v => setFiltro(v as Filtro) }]}/>
       </>}
       {lista.length === 0
-        ? <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum encontro preparado</strong><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Criar encontro</button></div>
+        ? <div className="placeholder vazio" role="status"><Swords size={30} aria-hidden="true"/><strong>Nenhum encontro preparado</strong><button type="button" className="btn-secondary" onClick={novo}><Plus size={15} aria-hidden="true"/> Criar encontro</button></div>
         : visiveis.length === 0 ? <p className="muted" role="status">Nenhum encontro com esse filtro.</p>
         : <div className="enc-visao"><ul className={"enc-criaturas" + (visao === "lista" ? " enc-em-lista" : "")}>{visiveis.map(enc => <Cartao key={enc.id} enc={enc} abrir={() => { setRenomear(false); setAbertoId(enc.id); }} renomear={() => { setRenomear(true); setAbertoId(enc.id); }}
           duplicar={() => duplicar(enc)} excluir={() => excluir(enc)} restaurar={() => restaurar(enc)} fixar={acoesDeFixar("encontros", enc.id)}/>)}</ul></div>}

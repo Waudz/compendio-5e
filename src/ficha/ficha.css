@@ -395,7 +395,7 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .mag-manual select { margin-top: 6px; }
 
 .ficha-jogo .ficha-cabecalho { border: 0; padding: 0; }
-.ficha-jogo .ficha-pendente { display: block; width: 100%; text-align: left; cursor: pointer; }
+.ficha-jogo .ficha-pendente { display: block; width: 100%; text-align: left; cursor: pointer; margin: 0 0 12px; }
 .mag-espacos { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
 .mag-espacos h3 { margin: 0 0 2px; font-size: 14px; }
 .mag-espaco { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
