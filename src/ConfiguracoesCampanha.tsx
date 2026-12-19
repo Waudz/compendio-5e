@@ -64,7 +64,7 @@ function Pagina({ id, nome, mestre }: { id: string; nome: string; mestre: boolea
   return <div className="content cd-page config-campanha">
     <header className="cd-heading"><h1>Configurações da campanha</h1><span className="badge">{nome}</span></header>
     <div className="ficha-subnav abas-padrao" role="tablist" aria-label="Seções das configurações">
-      {abas.map(([a, rotulo]) => <button key={a} type="button" role="tab" aria-selected={aba === a} className={aba === a ? "active" : ""} onClick={() => setAba(a)}>{rotulo}</button>)}
+      {abas.map(([a, rotulo]) => <button key={a} type="button" role="tab" aria-selected={aba === a} className={aba === a ? "active" : ""} onClick={e => { setAba(a); e.currentTarget.scrollIntoView?.({ inline: "center", block: "nearest" }); }}>{rotulo}</button>)}
     </div>
     <div className="config-corpo" role="tabpanel" aria-label={abas.find(([a]) => a === aba)?.[1]}>
       {mestre && aba === "geral" && <><h2>Informações</h2><Informacoes id={id} aoSujar={aoSujarInfo}/><h2>Imagem da capa</h2><EditorCapa capa={capa}/></>}

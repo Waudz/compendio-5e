@@ -190,7 +190,7 @@ describe("Capa da campanha", () => {
     await waitFor(() => expect((screen.getByAltText("Capa atual")).getAttribute("src")).toBe("blob:nova.webp"));
     fireEvent.click(screen.getByRole("button", {name:"Salvar enquadramento"}));
     await waitFor(()=>expect(capa.url).toBe("blob:nova.webp"));
-    expect(screen.getByText("Substituir capa")).toBeTruthy();
+    expect(screen.getByText("Trocar")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Remover capa" }));
     fireEvent.click(within(await screen.findByRole("dialog", { name: "Remover capa" })).getByRole("button", { name: "Remover" }));
     await screen.findByText("Nenhuma imagem escolhida."); expect(capa.url).toBeNull();
