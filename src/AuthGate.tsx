@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { EsqueletoDoApp } from "./ui/Esqueleto";
 import { AuthForms, NewPasswordForm } from "./AccountPanel";
 import { useAuth } from "./AuthContext";
 import { NomeDaConta } from "./NomeDaConta";
@@ -17,7 +16,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const hasInvite = new URLSearchParams(window.location.search).has("convite");
   if (status === "unconfigured") return <Screen><div className="auth"><h1>Ambiente não configurado</h1>
     <div className="notice err" role="alert">O login não está configurado neste ambiente (faltam <code>VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_ANON_KEY</code>). O aplicativo exige conta e não abre sem ele.</div></div></Screen>;
-  if (status === "loading") return <EsqueletoDoApp texto="Carregando sessão…"/>;
+  if (status === "loading") return <p role="status" className="sr-only">Carregando sessão…</p>;   // sem tela: só o fundo do app até a sessão chegar
   if (status === "reconnecting") return <Screen><div className="auth" role="status">
     <h1>Reconectando…</h1><p>Não foi possível falar com o servidor agora. Sua sessão continua salva neste aparelho.</p>
     <button type="button" className="btn-primary" onClick={retry}>Tentar novamente</button>
