@@ -1,5 +1,6 @@
 import { avisarAtencao } from "../ui/aviso";
-import { carregarNarrativa } from "../catalogue/sistemas/dnd5e-2014/narrativas";
+import { carregarNarrativa, type Narrativa } from "../catalogue/sistemas/dnd5e-2014/narrativas";
+import { secoesDaCriatura, TOPICOS } from "./conhecimentoDaCriatura";
 import { SecaoDeExibicao } from './SecaoDeExibicao';
 import { esquecerRetratoDaFicha } from "../npc/retrato";
 import { caminhoDaMiniatura, LADO_MAXIMO_MINIATURA_NA_TELA } from "../imagem/reduzir";
@@ -28,7 +29,7 @@ import { avisarRegistros } from "../registrosStore";
 import { ehFisico, ehObjetoMagico, ehPapel, idDeObjeto, normalizarTipo, papeisDoTipo, rotuloDoPapel, tipoDaDescoberta, TIPOS_DOCUMENTO, TIPO_PADRAO, ehDocumento, rotuloDoTipo, type Papel } from "./tiposDescoberta";
 import { useUnsavedGuard } from "../unsaved";
 import { avisarGrupos, useGruposDeNpcs } from "./gruposDeNpcs";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { InterruptorDeVisibilidade, Marca } from "../ui/Visibilidade";
 import { OrigemAbaContext } from "../abrirEmAba";
 import { ScrollText, ExternalLink, Maximize2 } from "lucide-react";
@@ -208,7 +209,9 @@ const CHAVES_DO_OLHO = ["name", "knownName", "nickname", "race", "occupation", "
 const CHAVES_DE_LOCAL = ["name", "knownName", "nickname", "type", "region", "image", "description", "history", "rumor"];
 const CHAVES_DE_ORGANIZACAO = ["name", "knownName", "nickname", "type", "headquarters", "image", "description", "history", "rumor"];
 /** Criatura: os mesmos interruptores por campo; o nível e a ficha técnica seguem como estão. */
-const CHAVES_DA_CRIATURA = ["name", "knownName", "nickname", "rumor", "description"];
+/** Textos do Sobre da criatura além da descrição: um editor por tópico, gravado na campanha (o catálogo não muda). */
+const TEXTOS_DA_CRIATURA = TOPICOS.filter(t => t.texto && t.campo);
+const CHAVES_DA_CRIATURA = ["name", "knownName", "nickname", "rumor", "description", ...TEXTOS_DA_CRIATURA.map(t => "sheet:" + t.k)];
 export function EditorConhecimento({
   entry,
   category,
@@ -269,12 +272,29 @@ export function EditorConhecimento({
   // criatura sem texto do mestre: o formulário mostra o texto editorial que o jogador já vê; ao salvar vira texto do mestre
   const [textoBase, setTextoBase] = useState(deBlocos(entry?.description ?? []));
   const [editouTexto, setEditouTexto] = useState(false);
+  // criatura: o texto editorial do catálogo (o que o Sobre já mostra) entra como ponto de partida dos editores
+  const [narrativa, setNarrativa] = useState<Narrativa>();
+  const definicaoDaCriatura = useDefinicao("monster", entry?.category === "monster" ? entry.definitionId : undefined);
   useEffect(() => {
-    if (entry?.category !== "monster" || !entry.definitionId || deBlocos(entry.description ?? []).trim()) return;
+    if (entry?.category !== "monster" || !entry.definitionId) return;
     let vivo = true;
-    void carregarNarrativa(entry.definitionId).then(n => { if (vivo && n.descricao && !editouTexto) { setText(n.descricao); setTextoBase(n.descricao); } }, () => {});
+    void carregarNarrativa(entry.definitionId).then(n => {
+      if (!vivo) return;
+      setNarrativa(n);
+      if (n.descricao && !deBlocos(entry.description ?? []).trim() && !editouTexto) { setText(n.descricao); setTextoBase(n.descricao); }
+    }, () => { if (vivo) setNarrativa({}); });
     return () => { vivo = false; };
   }, [entry?.id, entry?.category, entry?.definitionId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const criaturaEditavel = category === "monster" && !!entry;
+  const sobrePronto = criaturaEditavel && (!entry.definitionId || narrativa !== undefined);
+  // valor de partida de cada tópico: o que o Sobre mostra hoje (texto do mestre, senão o editorial)
+  const baseSobre = useMemo<Record<string, string>>(() => {
+    if (!criaturaEditavel) return {};
+    const secoes = definicaoDaCriatura?.kind === "monster" ? secoesDaCriatura(definicaoDaCriatura.monstro, { narrativa: narrativa ?? {}, fields: entry.fields, atuais: entry.sheet }) : entry.sheet ?? [];
+    return Object.fromEntries(TEXTOS_DA_CRIATURA.map(t => [t.campo!, entry.fields?.[t.campo!]?.trim() || secoes.find(x => x.k === t.k)?.v || ""]));
+  }, [criaturaEditavel, definicaoDaCriatura, narrativa, entry?.fields, entry?.sheet]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [sobre, setSobre] = useState<Record<string, string>>({});
+  const textosMudados = TEXTOS_DA_CRIATURA.filter(t => sobre[t.campo!] !== undefined && sobre[t.campo!]!.trim() !== (baseSobre[t.campo!] ?? "").trim());
   const citaveis=useCitaveis(entry?.id);
   const [estadoVital,setEstadoVital]=useState<EstadoVitalidade>(entry?.vitalStatus??"vivo");
   const bancoDeNpcs=useBancoDeNpcs();
@@ -370,9 +390,15 @@ export function EditorConhecimento({
       (documento ? editouBlocos : text !== textoBase) ||
       secret !== (entry?.secret ?? "") ||
       !!file ||
-      cargosMudados.length>0 || removeImage || capaEscolhida!==capaInicial || !!arquivoDaCapa || semCapaPropria || Object.keys(pessoas).length>0 || !!destino || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
+      cargosMudados.length>0 || removeImage || capaEscolhida!==capaInicial || !!arquivoDaCapa || semCapaPropria || Object.keys(pessoas).length>0 || !!destino || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || textosMudados.length>0 || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
   // depois de salvar, o formulário dá lugar à janela de conhecimento ou de comércio: nada dele fica pendente
   const releaseGuard=useUnsavedGuard(origin ?? "secao:compendio", !registroParaSaber && !registroParaComercio && (mudouVital || mudouRegistro));
+  // os textos editados viram as seções que o jogador recebe (vazio: volta ao texto do catálogo na próxima atualização)
+  const sheetComTextos = (atual: Conhecimento["sheet"]) => {
+    if (!textosMudados.length) return atual;
+    const ks = textosMudados.map(t => t.k);
+    return [...(atual ?? []).filter(x => !ks.includes(x.k)), ...textosMudados.filter(t => sobre[t.campo!]!.trim()).map(t => ({ k: t.k, l: t.l, v: sobre[t.campo!]!.trim() }))];
+  };
   const save = async () => {
     if (!api || !active || busy) return;
     if(mudouVital&&estadoVital==="morto"&&!(await confirmarApp(`Confirmar a morte de ${title}? Isso altera o estado vital, sem excluir a ficha.`,{titulo:"Confirmar morte",acao:"Confirmar morte",perigo:true})))return;
@@ -404,9 +430,9 @@ export function EditorConhecimento({
         title,
         description: paraBlocos(text),
         secret,
-        fields: Object.fromEntries(Object.entries(!entry && ehDescoberta ? { ...fields, type: tipo } : category === "npc" ? { ...fields, knownName: fields.publicName ?? "" } : fields).filter(([k, v]) => v.trim() && !ligacoes[k])),
+        fields: Object.fromEntries(Object.entries(!entry && ehDescoberta ? { ...fields, type: tipo } : category === "npc" ? { ...fields, knownName: fields.publicName ?? "" } : { ...fields, ...Object.fromEntries(textosMudados.map(t => [t.campo!, sobre[t.campo!]!.trim()])) }).filter(([k, v]) => v.trim() && !ligacoes[k])),
         framing,
-        sheet: definition ? secoesDaDefinicao(definition) : entry?.sheet,
+        sheet: definition ? secoesDaDefinicao(definition) : sheetComTextos(entry?.sheet),
         registered: entry?.registered,
         imagePath: removeImage ? undefined : entry?.imagePath,
       };
@@ -434,11 +460,11 @@ export function EditorConhecimento({
         if(falhas.length)avisarAtencao(`O registro foi salvo, mas ${falhas.length} vínculo(s) não puderam ser criados (${falhas.join(', ')}). Adicione-os pela página do registro.`);
       } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
       if (removeImage && id && category === "npc" && entry?.characterSheet && fichas) await esquecerRetratoDaFicha(fichas, id);
-      if (comOlhos && id && ([...liberadas].sort().join() !== liberadasIniciais.current || (comAparece && aparece !== apareceInicial.current) || Object.keys(vinculosMudados()).length > 0)) {
+      if (comOlhos && id && (textosMudados.length > 0 || [...liberadas].sort().join() !== liberadasIniciais.current || (comAparece && aparece !== apareceInicial.current) || Object.keys(vinculosMudados()).length > 0)) {
         const atual = (await api.list(active.campaign.id)).find(x => x.id === id);
         if (atual) {
           const chaves = (atual.revealed ?? []).filter(k => !chavesDoOlho.includes(k));
-          await api.reveal(active.campaign.id, id, atual.version, { visible: comAparece ? aparece : atual.visible, revealed: [...chaves, ...liberadas], category: atual.category, links: vinculosMudados(), ...(category === "monster" ? { level: nivelDe(atual) } : {}) });
+          await api.reveal(active.campaign.id, id, atual.version, { visible: comAparece ? aparece : atual.visible, revealed: [...chaves, ...liberadas], category: atual.category, links: vinculosMudados(), ...(category === "monster" ? { level: nivelDe(atual) } : {}), ...(textosMudados.length ? { sheet: sheetComTextos(atual.sheet) } : {}) });
         }
       }
       if (category === "npc" && api.salvarGrupoDeNpcs) {
@@ -648,8 +674,9 @@ export function EditorConhecimento({
       {documento ? <div className="campo-editor"><span className="campo-rotulo">Conteúdo</span>
         <EditorLazy inicial={blocos} rotulo="Conteúdo" citaveis={citaveis} onChange={(b) => { setBlocos(b); setEditouBlocos(true); }}/>
         </div> : <>
-      {comOlhos ? <div className="campo-visivel"><CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={(v) => { setEditouTexto(true); setText(v); }} citaveis={citaveis} />{olho("description", "Descrição")}</div>
+      {comOlhos ? <div className="campo-visivel"><CampoRico key={category === "monster" ? `descricao:${!!narrativa}` : undefined} label={novaForma ? "Conteúdo" : category === "monster" ? "Descrição" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={(v) => { setEditouTexto(true); setText(v); }} citaveis={citaveis} />{olho("description", "Descrição")}</div>
         : <CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={(v) => { setEditouTexto(true); setText(v); }} citaveis={citaveis} />}</>}
+      {sobrePronto && TEXTOS_DA_CRIATURA.map(t => <div key={t.k + (definicaoDaCriatura ? "d" : "n")} className="campo-visivel"><CampoRico label={t.l} value={sobre[t.campo!] ?? baseSobre[t.campo!] ?? ""} maxLength={4000} onChange={v => setSobre(x => ({ ...x, [t.campo!]: v }))} citaveis={citaveis} />{olho("sheet:" + t.k, t.l)}</div>)}
       <div className="cd-editor-longos">{campos.filter((f) => f.long && !(documento && f.id === "context") && !(category === "npc" && f.id === "summary")).map(campo)}</div>
       {(!novaForma || linksDoRascunho.some((l) => !(l.outgoing && ehPapel(l.kind)))) && <section className="cd-relations" aria-label="Vínculos">
           {category === "npc" ? <button type="button" className="btn-link cd-relacionar-alguem" aria-expanded={relacionadosAbertos || temRelacionados} onClick={() => setRelacionadosAbertos(v => !v)}>{temRelacionados ? `Relacionados (${relacionadosVisiveis})` : relacionadosAbertos ? "Relacionados" : "+ Relacionar alguém"}</button> : <h3>Vínculos</h3>}

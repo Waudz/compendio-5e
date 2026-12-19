@@ -17,7 +17,7 @@ export const TOPICOS: readonly { k: string; l: string; grupo: GrupoDaCriatura; /
   { k: 'con-habitat', l: 'Habitat', grupo: 'ecologia', campo: 'habitat', texto: 'habitat' },
   { k: 'con-comportamento', l: 'Comportamento', grupo: 'ecologia', campo: 'behavior', texto: 'comportamento' },
   { k: 'con-alimentacao', l: 'Alimentação', grupo: 'ecologia', campo: 'diet', texto: 'alimentacao' },
-  { k: 'con-sociedade', l: 'Sociedade', grupo: 'ecologia', texto: 'sociedade' },
+  { k: 'con-sociedade', l: 'Sociedade', grupo: 'ecologia', campo: 'society', texto: 'sociedade' },
   { k: 'con-origem', l: 'Origem e história', grupo: 'ecologia', campo: 'history', texto: 'origem' },
   { k: 'con-idiomas', l: 'Idiomas', grupo: 'caracteristicas' },
   { k: 'con-atributos', l: 'Atributos', grupo: 'caracteristicas' },

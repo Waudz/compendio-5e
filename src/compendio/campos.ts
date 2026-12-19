@@ -65,7 +65,7 @@ const CAMPOS_DA_CATEGORIA: Record<CodexCategoria, Campo[]> = {
   monster: [
     { id: 'nickname', label: 'Alcunha' }, { legado: true, id: 'classification', label: 'Classificação narrativa' },
     { legado: true, id: 'appearance', label: 'Aparência', long: true }, { legado: true, id: 'habitat', label: 'Habitat', long: true },
-    { legado: true, id: 'behavior', label: 'Comportamento', long: true }, { legado: true, id: 'diet', label: 'Alimentação', long: true },
+    { legado: true, id: 'behavior', label: 'Comportamento', long: true }, { legado: true, id: 'diet', label: 'Alimentação', long: true }, { legado: true, id: 'society', label: 'Sociedade', long: true },
     { legado: true, id: 'capabilities', label: 'Capacidades conhecidas', long: true }, { legado: true, id: 'weaknesses', label: 'Fraquezas', long: true },
     { legado: true, id: 'defenses', label: 'Resistências e imunidades', long: true }, { legado: true, id: 'strategies', label: 'Estratégias conhecidas', long: true },
     { legado: true, id: 'sightings', label: 'Onde foi avistada', long: true }, { ...historia, legado: true },
