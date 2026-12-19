@@ -159,11 +159,24 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 @media (prefers-reduced-motion: reduce) { .estado-giro { animation: none; } }
 
 /* esqueleto: mesma estrutura do que vem, com um brilho discreto */
-.esq { display: grid; gap: 14px; width: 100%; padding: 4px 0; }
+.esq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; padding: 4px 0; }
 .esq-topo { display: flex; gap: 14px; align-items: center; }
 .esq-cartao { border: 1px solid var(--line); border-radius: 10px; padding: 9px; background: var(--panel); }
 .esq-imagem, .esq-barra { display: block; border-radius: 8px; background: linear-gradient(90deg, var(--hover) 25%, var(--line) 50%, var(--hover) 75%); background-size: 300% 100%; animation: esq-brilho 1.4s linear infinite; }
 .esq-imagem { width: 64px; height: 64px; flex: none; }
+.esq-grade-itens { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.esq-cartao-vertical { display: grid; gap: 10px; }
+.esq-imagem-larga { width: 100%; height: auto; aspect-ratio: 1; }
+/* Início: mesmas caixas da página real (cartão do Diário, fotos dos locais, linhas de pessoas) */
+.esq-diario-cartao { cursor: default; gap: 10px; }
+.esq-diario-texto { margin-top: 6px; flex: none; align-content: start; }
+.esq-diario-cartao .esq-barra { max-width: 100%; }
+.esq-foto { border-radius: 0; width: 100%; }
+.esq-local { pointer-events: none; }
+.esq-local .home-local-texto { gap: 8px; }
+.esq-pessoas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 6px 8px; }
+.esq-pessoa { padding: 8px 10px; border-radius: 10px; background: var(--panel); }
+.esq-avatar { width: 40px; height: 40px; border-radius: 50%; flex: none; }
 .esq-textos, .esq-bloco { display: grid; gap: 8px; flex: 1; min-width: 0; }
 .esq-barra { height: 11px; border-radius: 6px; }
 .esq-barra.alta { height: 16px; }
@@ -215,3 +228,12 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 /* Campo: rótulo + controle + erro (componente Campo) */
 .campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .campo-erro { color: var(--danger); font-size: 12px; }
+
+/* carregamento de entrada: a barra do app já no lugar, com a página por baixo */
+.esq-app { display: flex; flex-direction: column; min-height: 100dvh; }
+.esq-app-barra { display: flex; align-items: center; gap: 14px; height: 48px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--panel); box-sizing: border-box; }
+.esq-app-logo { width: 24px; height: 24px; border-radius: 6px; }
+.esq-app-campanha { width: 120px; height: 14px; }
+.esq-app-abas { display: flex; gap: 22px; margin: 0 auto; }
+.esq-app-abas .esq-barra { width: 22px; height: 18px; }
+@media (max-width: 700px) { .esq-app-campanha { flex: 1; width: auto; } .esq-app-abas { display: none; } }

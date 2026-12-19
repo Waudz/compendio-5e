@@ -1,4 +1,5 @@
 import { avisarAtencao, avisarSucesso } from "./ui/aviso";
+import { Esqueleto } from "./ui/Esqueleto";
 import { Coins, Copy, Package, Pencil, Pin, Plus, RotateCcw, Swords, Trash2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Explorador } from "./ui/Explorador";
@@ -182,7 +183,7 @@ function EncontrosConteudo({ userId, campaignId }: { userId: string; campaignId:
     criar={lista && <button type="button" className="icon" aria-label="Criar encontro" title="Criar encontro" onClick={novo}><Plus size={16} aria-hidden="true"/></button>}>
   <div ref={raiz} className="content iniciativa pagina-gestao">
     {!aberto && <div className="enc-cabecalho"><h1>Encontros</h1>{lista && !aberto && <span className="enc-cabecalho-acoes"><button type="button" className="btn-primary" onClick={novo}><Plus size={15} aria-hidden="true"/> Criar encontro</button></span>}</div>}
-    {estado.status === "carregando" && <div className="notice" role="status" aria-live="polite">Carregando os encontros…</div>}
+    {estado.status === "carregando" && <Esqueleto forma="cartoes" n={3} texto="Carregando os encontros…"/>}
     {estado.status === "erro" && (nuvem ? <Aviso erro t={estado.mensagem ?? "Não foi possível carregar os encontros no servidor."} onRetry={loja.tentar}/> : <ErroArmazenamento onTentar={loja.tentar} onDescartar={loja.descartar} o="os encontros"/>)}
     {estado.status === "pronto" && !nuvem && estado.falhaGravacao && <Aviso erro t="Não foi possível salvar os encontros. As alterações continuam nesta tela; tente salvar novamente antes de sair." onRetry={loja.tentar}/>}
     {lista && <>

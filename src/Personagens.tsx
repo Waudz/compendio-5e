@@ -1,4 +1,5 @@
 import { Carregando } from "./ui/Carregando";
+import { Esqueleto } from "./ui/Esqueleto";
 import { detalheDeFicha } from "./compendio/camposDePessoa";
 import { compararPersonagens } from "./ordemPersonagens";
 import { apresentarNome, alcunhaDoNpc, exibicaoDoNpc, nomeDoRegistro } from "./rules/nome-exibicao";
@@ -372,7 +373,7 @@ function PersonagensConteudo({ onOpenContent, somenteMeus = false, emJanela = fa
     {noGrupo ? <><button type="button" className="btn-link grupo-atalho" onClick={() => setCategoria(null)}><ArrowLeft size={16} aria-hidden="true"/> {somenteMeus ? "Meus personagens" : "Personagens"}</button>
       <InventarioDoGrupo dados={grupoInv} onOpenContent={onOpenContent}/></> : <>
     {grupoInv.disponivel && <AtalhoDoGrupo grupo={grupoInv.grupo} onAbrir={abrirGrupo}/>}
-    {!dados && !erro && <p className="muted" role="status">Carregando personagens…</p>}
+    {!dados && !erro && <Esqueleto forma="grade" n={8} texto="Carregando personagens…"/>}
     {ciclo.ofertas.map(o => <p key={o.id} className="notice" role="note">O mestre quer transferir <strong>{o.title}</strong> para você.{" "}<button type="button" className="btn-secondary" onClick={() => ciclo.abrirOferta(o)}>Responder</button></p>)}
     <BarraDeFiltros busca={pesquisa} aoBuscar={setPesquisa} rotuloBusca="Pesquisar por personagem ou jogador" placeholder="Pesquisar por personagem ou jogador…" ordem={ordem} aoOrdenar={setOrdem} visao={visao} aoVisao={trocarVisao}
       filtros={mestre && !somenteMeus && comCiclo ? [

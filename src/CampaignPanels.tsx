@@ -104,7 +104,7 @@ export function CampaignsPanel({ onOpen }: { onOpen: (s: TabSpec, mode?: NavMode
 
   return <div className="auth wide campanhas-pagina"><h1>Campanhas</h1>
     <p className="campanhas-intro">Só uma campanha fica ativa por vez, cada uma com o seu espaço.</p>
-    {loading && memberships.length === 0 && <p role="status">Carregando campanhas…</p>}
+    {loading && memberships.length === 0 && <Esqueleto forma="cartoes" n={2} texto="Carregando campanhas…"/>}
     {error && <div className="notice err" role="alert">{error} <button className="btn-link" onClick={() => void refresh()}>Tentar de novo</button></div>}
     {!loading && !error && memberships.length === 0 && <div className="notice">Você ainda não participa de nenhuma campanha. Crie uma ou entre com um convite.</div>}
     <ul className="camp-list">{memberships.map(({ campaign: c, role }) => <li key={c.id} className={c.id === activeId ? "camp active" : "camp"}>

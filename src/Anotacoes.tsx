@@ -2,6 +2,7 @@ import { Carregando } from "./ui/Carregando";
 // Anotações privadas (mestre e jogadores, desktop e celular): lista com busca e a anotação aberta, com salvamento automático.
 // Cada anotação é um registro `scene` já existente: as antigas, feitas nos quadros, aparecem aqui sem cópia nem migração.
 // Os quadros (Planning.tsx) continuam no código e nos dados, desativados: nada os cria, altera ou apaga.
+import { Esqueleto } from "./ui/Esqueleto";
 import { ArrowLeft, ExternalLink, FolderOpen, NotebookPen, PanelRight, Plus, Trash2 } from "lucide-react";
 import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
@@ -80,7 +81,7 @@ export function AnotacoesPanel(_: { onOpenContent?: (s: TabSpec) => void }) {
   };
   const listaJsx = <>
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
-    {!notas && !erro && <p role="status" className="muted carregando-suave">Carregando anotações…</p>}
+    {!notas && !erro && <Esqueleto forma="linhas" n={5} texto="Carregando anotações…"/>}
     {vistas && !vistas.length && <p className="muted">{alvo ? "Nenhum resultado para esta busca." : "Nenhuma anotação ainda."}</p>}
     <ul className="registro-lista">{vistas?.map(r => { const t = textoDaNota(r); return <li key={r.id} className={`registro-linha${abertaAqui?.id === r.id ? " selecionada" : ""}`} onContextMenu={e => menuDireito(e, r)}>
       <button type="button" className="registro-item" aria-current={abertaAqui?.id === r.id ? "true" : undefined} onClick={() => setAberta({ cid: cid ?? "", id: r.id })}>

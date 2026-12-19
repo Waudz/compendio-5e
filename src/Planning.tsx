@@ -2,6 +2,7 @@
 // Cada planejamento é um quadro: COLUNAS lado a lado (largura ajustável) -> SEÇÕES empilhadas (título próprio, normal ou grande) -> CARTÕES (páginas privadas).
 // O cartão é só o texto: título no cabeçalho, conteúdo inteiro abaixo; clique no texto para editar ali mesmo (salva sozinho). O rascunho vive aqui no painel:
 // mover, arrastar, trocar de planejamento ou clicar em outro cartão nunca perde o que foi digitado; se o salvamento falhar o texto continua na tela.
+import { Esqueleto } from "./ui/Esqueleto";
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCorners, pointerWithin, rectIntersection, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { confirmarApp } from "./ui/ConfirmarGlobal";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -331,7 +332,7 @@ export function PlanningPanel({ initialBoardId, onOpenContent }: { initialBoardI
     {carregado && boards.length > 0 && <Planos boards={boards} ativo={boardId} onTrocar={id => void trocarPlano(id)} onNovo={() => void novoPlano()} onFixar={b => void alternarFixacao(b)} onMover={(id, d, alvo) => void moverPlano(id, d, alvo)} onRenomear={(b, t) => void renomearPlano(b, t)} onExcluir={solicitarExclusaoPlano} onAbrirEmAba={onOpenContent ? b => onOpenContent({ kind: "secao", ref: `planejamento:${b.id}`, title: `Anotações · ${b.title}` }) : undefined}/>}
     {erro && <div className="notice err" role="alert">{erro} <button type="button" className="btn-link" onClick={() => { setErro(null); setCarregado(false); void carregar(); }}>Tentar de novo</button></div>}
     {aviso && <div className="notice err" role="alert">{aviso}</div>}
-    {!carregado && <p className="muted" role="status">Carregando anotações…</p>}
+    {!carregado && <Esqueleto forma="linhas" n={4} texto="Carregando anotações…"/>}
     {sel.length > 0 && <div className="selecao-barra" role="toolbar" aria-label="Seções selecionadas"><strong>{sel.length} {sel.length === 1 ? "seção selecionada" : "seções selecionadas"}</strong>
       <button type="button" className="btn-secondary danger" onClick={() => void excluirSecoesUI(sel)}><Trash2 size={14} aria-hidden="true"/> Excluir {sel.length === 1 ? "seção" : "seções"}</button>
       <button type="button" className="btn-secondary" onClick={() => setSel([])}>Limpar seleção</button></div>}

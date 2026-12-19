@@ -1,6 +1,7 @@
 // Inventário do grupo (0074): um recipiente da campanha que todos veem, nos mesmos componentes do inventário de recipientes e fichas.
 // O mestre gerencia pelo conteúdo de recipiente de sempre (adicionar, quantidades, transferir, receber) e define as montarias.
 // O jogador pega para o próprio personagem, guarda do próprio personagem, consome e gasta. A privacidade é do servidor (codex_grupo).
+import { Esqueleto } from "../ui/Esqueleto";
 import { aoVoltarParaAJanela } from "../ui/aoVoltarParaAJanela";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Backpack, Info, PawPrint, Plus, Sparkles, Unlink, BookOpen } from "lucide-react";
@@ -81,7 +82,7 @@ export function GrupoNaFicha({ personagemId, onOpenContent }: { personagemId: st
 function GrupoAberto({ personagemId, onOpenContent }: { personagemId: string; onOpenContent: (s: TabSpec) => void }) {
   const dados = useInventarioDoGrupo();
   if (dados.disponivel === false) return <p className="muted">O inventário do grupo ainda não está disponível nesta campanha.</p>;
-  if (!dados.grupo) return dados.erro ? <Aviso erro t={dados.erro} onRetry={dados.ler}/> : <p className="muted" role="status">Carregando…</p>;
+  if (!dados.grupo) return dados.erro ? <Aviso erro t={dados.erro} onRetry={dados.ler}/> : <Esqueleto forma="cartoes" n={3} texto="Carregando o inventário do grupo…"/>;
   return <div className="ficha-pilha grupo-inventario"><GrupoDoJogador dados={dados} fixo={personagemId}/><Montarias dados={dados} mestre={false} onOpenContent={onOpenContent}/></div>;
 }
 
