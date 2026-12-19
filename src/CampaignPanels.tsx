@@ -102,8 +102,8 @@ export function CampaignsPanel({ onOpen }: { onOpen: (s: TabSpec, mode?: NavMode
     if (r?.ok) { setCode(""); clearIncomingInvite(); await refresh(); if (await unsaved.confirmAll()) setActive(r.data); onOpen({ kind: "campanha", ref: r.data }, "new"); }
   };
 
-  return <div className="auth wide"><h1>Campanhas</h1>
-    <p>Apenas uma campanha fica ativa por vez; cada uma tem o seu espaço de trabalho.</p>
+  return <div className="auth wide campanhas-pagina"><h1>Campanhas</h1>
+    <p className="campanhas-intro">Só uma campanha fica ativa por vez, cada uma com o seu espaço.</p>
     {loading && memberships.length === 0 && <p role="status">Carregando campanhas…</p>}
     {error && <div className="notice err" role="alert">{error} <button className="btn-link" onClick={() => void refresh()}>Tentar de novo</button></div>}
     {!loading && !error && memberships.length === 0 && <div className="notice">Você ainda não participa de nenhuma campanha. Crie uma ou entre com um convite.</div>}
@@ -111,7 +111,7 @@ export function CampaignsPanel({ onOpen }: { onOpen: (s: TabSpec, mode?: NavMode
       <div><strong>{c.name}</strong> <span className="badge">{role === "mestre" ? "Mestre" : "Jogador"}</span>{c.id === activeId && <span className="badge on">Ativa</span>}
         {c.description && <p>{c.description}</p>}</div>
       <div className="row">
-        <button className="btn-secondary" onClick={() => onOpen({ kind: "campanha", ref: c.id, title: c.name })}>Abrir</button>
+        <button className="btn-primary" onClick={() => onOpen({ kind: "campanha", ref: c.id, title: c.name })}>Abrir</button>
         {role === "mestre" && <button className="btn-secondary" onClick={async () => { if (c.id !== activeId && !(await unsaved.confirmAll())) return; setActive(c.id); onOpen({ kind: "secao", ref: "configuracoes" }, "new"); }}>Configurações</button>}
         {c.id !== activeId && <button className="btn-secondary" onClick={async () => { if (await unsaved.confirmAll()) setActive(c.id); }}>Tornar ativa</button>}
       </div></li>)}</ul>
@@ -119,7 +119,7 @@ export function CampaignsPanel({ onOpen }: { onOpen: (s: TabSpec, mode?: NavMode
     <h2>Criar campanha</h2>
     <form noValidate onSubmit={onCreate}>
       <label>Nome<input value={name} maxLength={MAX_NAME} onChange={e => setName(e.target.value)}/></label>
-      <label>Descrição (opcional)<textarea value={desc} maxLength={MAX_DESCRIPTION} rows={3} onChange={e => setDesc(e.target.value)}/></label>
+      <label>Descrição (opcional)<textarea value={desc} maxLength={MAX_DESCRIPTION} rows={2} onChange={e => setDesc(e.target.value)}/></label>
       <button className="btn-primary" disabled={create.busy}>{create.busy ? "Criando…" : "Criar campanha"}</button></form>
     <Notice m={create.msg}/>
 
@@ -131,7 +131,7 @@ export function CampaignsPanel({ onOpen }: { onOpen: (s: TabSpec, mode?: NavMode
       </> : <p>Preparando entrada na campanha…</p>}
     </div> : <form noValidate onSubmit={onJoin}>
       <label>Código ou link do convite<input value={code} autoComplete="off" autoCapitalize="characters" onChange={e => setCode(e.target.value)}/></label>
-      <button className="btn-primary" disabled={join.busy}>{join.busy ? "Entrando…" : "Entrar na campanha"}</button></form>}
+      <button className="btn-secondary" disabled={join.busy}>{join.busy ? "Entrando…" : "Entrar na campanha"}</button></form>}
     {!invite && <Notice m={join.msg}/>}
   </div>;
 }

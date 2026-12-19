@@ -112,9 +112,9 @@ export function EditorCapa({ capa }: { capa: EstadoCapa }) {
   return <div className="capa-editor">
     <div className="capa-previa">{capa.urlMostrada ? <img src={capa.urlMostrada} alt="Capa atual" style={estiloEnquadramento(e)}/> : <span className="muted">Nenhuma imagem escolhida.</span>}</div>
     <div className="row">
-      <label className="btn-secondary file-btn">{capa.url ? "Substituir capa" : "Adicionar capa"}<input type="file" aria-label="Arquivo da capa" accept="image/jpeg,image/png,image/webp" className="arquivo-invisivel" disabled={capa.busy} onChange={ev => { const f = ev.target.files?.[0]; ev.target.value = ""; if (f) { capa.escolher(f); if (!validarCapa(f)) setAberto(true); } }}/></label>
-      {capa.urlMostrada && <button type="button" className="btn-secondary" disabled={capa.busy} onClick={() => setAberto(true)}>Ajustar enquadramento</button>}
-      {capa.url && <button type="button" className="btn-secondary" disabled={capa.busy} onClick={() => { void confirmarApp("Remover a capa da campanha?", { titulo: "Remover capa", acao: "Remover", perigo: true }).then(ok => { if (ok) void capa.remover(); }); }}>Remover capa</button>}
+      <label className="btn-secondary file-btn">{capa.url ? "Trocar" : "Adicionar capa"}<input type="file" aria-label="Arquivo da capa" accept="image/jpeg,image/png,image/webp" className="arquivo-invisivel" disabled={capa.busy} onChange={ev => { const f = ev.target.files?.[0]; ev.target.value = ""; if (f) { capa.escolher(f); if (!validarCapa(f)) setAberto(true); } }}/></label>
+      {capa.urlMostrada && <button type="button" className="btn-secondary" aria-label="Ajustar enquadramento" disabled={capa.busy} onClick={() => setAberto(true)}>Enquadrar</button>}
+      {capa.url && <button type="button" className="btn-secondary" aria-label="Remover capa" disabled={capa.busy} onClick={() => { void confirmarApp("Remover a capa da campanha?", { titulo: "Remover capa", acao: "Remover", perigo: true }).then(ok => { if (ok) void capa.remover(); }); }}>Remover</button>}
     </div>
     {aberto && capa.urlMostrada && <EditorEnquadramento titulo="Enquadrar capa da campanha" src={capa.urlMostrada} inicial={e} proporcao={PROPORCAO_CAPA} ocupado={capa.busy} erro={capa.msg} confirmar="Salvar enquadramento"
       nota={capa.suportado ? "A imagem original é preservada; o ponto em foco é mantido em qualquer tamanho de tela." : "O enquadramento salvo substitui a imagem da capa."}
