@@ -79,7 +79,8 @@ export default function App() {
   if (!loading && !error) readyFor.current = user.id;
   if (readyFor.current !== user.id && !active) {
     if (error) return <CampaignLoadError/>;
-    return <div className="content"><Carregando texto="Carregando suas campanhas…" forma="cartoes"/></div>;
+    return <div className="esq-app"><div className="esq-app-barra" aria-hidden="true"><span className="esq-imagem esq-app-logo"/><span className="esq-barra esq-app-campanha"/><span className="esq-app-abas">{Array.from({ length: 5 }, (_, i) => <span key={i} className="esq-barra"/>)}</span></div>
+      <div className="content"><Carregando texto="Carregando suas campanhas…" forma="pagina"/></div></div>;
   }
   return <ModoJogadorProvider key={user.id}><EspacoComPrevia userId={user.id}/></ModoJogadorProvider>;
 }

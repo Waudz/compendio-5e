@@ -228,3 +228,12 @@ fieldset.exibicao-nome .exibicao-nome-opcoes input { width: auto; margin: 0; pad
 /* Campo: rótulo + controle + erro (componente Campo) */
 .campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .campo-erro { color: var(--danger); font-size: 12px; }
+
+/* carregamento de entrada: a barra do app já no lugar, com a página por baixo */
+.esq-app { display: flex; flex-direction: column; min-height: 100dvh; }
+.esq-app-barra { display: flex; align-items: center; gap: 14px; height: 48px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--panel); box-sizing: border-box; }
+.esq-app-logo { width: 24px; height: 24px; border-radius: 6px; }
+.esq-app-campanha { width: 120px; height: 14px; }
+.esq-app-abas { display: flex; gap: 22px; margin: 0 auto; }
+.esq-app-abas .esq-barra { width: 22px; height: 18px; }
+@media (max-width: 700px) { .esq-app-campanha { flex: 1; width: auto; } .esq-app-abas { display: none; } }
