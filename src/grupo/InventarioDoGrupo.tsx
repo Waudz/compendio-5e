@@ -62,7 +62,7 @@ export function InventarioDoGrupo({ dados, onOpenContent }: { dados: ReturnType<
   if (dados.disponivel === false) return <p className="muted">O inventário do grupo ainda não está disponível nesta campanha.</p>;
   if (!dados.grupo) return dados.erro ? <Aviso erro t={dados.erro} onRetry={dados.ler}/> : <p className="muted" role="status">Carregando o inventário do grupo…</p>;
   return <div className="ficha-pilha grupo-inventario ficha ficha-jogo">
-    <p className="muted">{mestre ? "Itens, moedas, montarias e veículos que pertencem ao grupo. Os jogadores veem tudo, pegam para os próprios personagens, guardam, consomem e gastam."
+    <p className="muted">{mestre ? "Itens, moedas, montarias e veículos do grupo. Os jogadores veem e usam tudo."
       : "Itens, moedas, montarias e veículos do grupo. Pegue para o seu personagem, guarde o que é de todos, consuma e gaste."}</p>
     {mestre ? <GrupoDoMestre grupo={dados.grupo} ler={dados.ler}/> : <GrupoDoJogador dados={dados}/>}
     <Montarias dados={dados} mestre={mestre} onOpenContent={onOpenContent}/>
