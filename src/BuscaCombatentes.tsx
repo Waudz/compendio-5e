@@ -38,7 +38,7 @@ type Pessoa = { id: string; nome: string; classe: string; busca?: string; retrat
 
 export function BuscaCombatentes({ lateral, ...props }: Props & { /** Controles que ficam na mesma linha do botão, no lado oposto. */ lateral?: ReactNode }) {
   const [aberta, setAberta] = useState(false);
-  return <><div className="ini-adicionar"><button type="button" className="btn-primary ini-abrir-busca" aria-haspopup="dialog" onClick={() => setAberta(true)}><Plus size={16} aria-hidden="true"/> Adicionar combatentes</button>{lateral}</div>
+  return <><div className="ini-adicionar"><button type="button" className="btn-secondary ini-abrir-busca" aria-haspopup="dialog" onClick={() => setAberta(true)}><Plus size={16} aria-hidden="true"/> Adicionar combatentes</button>{lateral}</div>
     {aberta && <Janela {...props} aoFechar={() => setAberta(false)}/>}</>;
 }
 

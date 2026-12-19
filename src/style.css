@@ -1958,3 +1958,12 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .menu-pagina .global-menu-group button + button,.menu-pagina .global-menu-group h2 + button{border-top:0}
 .menu-pagina .global-menu-group button{min-height:44px;border-radius:8px;font-size:15px}
 .menu-pagina .global-menu-group button:hover,.menu-pagina .global-menu-group button:active{background:var(--hover)}
+
+/* Revisão Taste (19/12): Início sem capa e preparação da Iniciativa no celular */
+@media(max-width:700px){
+  .home .home-cover:not([data-com-imagem]) .home-cover-acoes{position:static;order:-1;align-self:flex-end;margin-bottom:6px}
+  .ini-prep-topo{gap:8px}
+  .ini-prep-topo .ini-adicionar{flex:0 0 auto;margin:0}
+  .ini-prep-topo .ini-abrir-busca,.ini-prep-topo > .btn-primary{padding-inline:10px;white-space:nowrap}
+  .ini-prep-topo > .muted{order:3;flex-basis:100%}
+}
