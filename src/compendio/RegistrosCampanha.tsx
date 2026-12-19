@@ -1,11 +1,12 @@
 import { avisarAtencao } from "../ui/aviso";
 import { carregarNarrativa, type Narrativa } from "../catalogue/sistemas/dnd5e-2014/narrativas";
-import { secoesDaCriatura, TOPICOS } from "./conhecimentoDaCriatura";
+import { ehConhecimento, secoesDaCriatura, TOPICOS } from "./conhecimentoDaCriatura";
 import { SecaoDeExibicao } from './SecaoDeExibicao';
 import { esquecerRetratoDaFicha } from "../npc/retrato";
 import { caminhoDaMiniatura, LADO_MAXIMO_MINIATURA_NA_TELA } from "../imagem/reduzir";
 import { useFichas } from "../RegistrosContext";
-import { nivelDe, rotuloDoNivel } from "./niveis";
+import { nivelDe, niveisDe, presetDe, rotuloDoNivel, type Nivel } from "./niveis";
+import { CAMPOS_EM_TOPICOS, gruposDeChaves } from "./chaves";
 import { JanelaDeConhecimento } from "./GerenciarConhecimento";
 import { RodapeFormulario } from "../ui/RodapeFormulario";
 import { confirmarApp } from "../ui/ConfirmarGlobal";
@@ -219,10 +220,7 @@ export function EditorConhecimento({
   inicial,
   embutido = false,
   fotoInicial,
-  antesDeSalvar,
 }: {
-  /** Roda antes de gravar (a visibilidade da criatura, que o botão Salvar do formulário grava junto). */
-  antesDeSalvar?: () => Promise<void>;
   /** Dentro do editor de criatura: o mesmo formulário, sem janela própria. */
   embutido?: boolean;
   inicial?: InicialDeDescoberta;
@@ -242,10 +240,19 @@ export function EditorConhecimento({
   const verDepois = useRef(false);
   // NPC: um olho por campo (o mesmo gesto da ficha do jogador). NPC novo nasce só com a função visível (o registro em si continua oculto);
   // no existente vale o estado atual. O que não é desta lista (níveis, imagem, nome, ficha…) segue na janela "Gerenciar conhecimento".
-  const chavesDoOlho = category === "monster" ? CHAVES_DA_CRIATURA : category === "location" ? CHAVES_DE_LOCAL : category === "organization" ? CHAVES_DE_ORGANIZACAO : CHAVES_DO_OLHO;
+  // criatura: o formulário cuida de toda a visibilidade da aba Sobre, inclusive do nível (Desconhecido…Especializado) e de tudo o que ele liga
+  const chavesDaCriatura = useMemo(() => category === "monster" && entry ? [...new Set([...CHAVES_DA_CRIATURA, ...gruposDeChaves(entry).flatMap(g => g.chaves.map(c => c.k))])] : CHAVES_DA_CRIATURA, [category, entry?.id, entry?.version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chavesDoOlho = category === "monster" ? chavesDaCriatura : category === "location" ? CHAVES_DE_LOCAL : category === "organization" ? CHAVES_DE_ORGANIZACAO : CHAVES_DO_OLHO;
+  // criatura: todo tópico de conhecimento (sheet:…) é controlado aqui, mesmo os que só passam a existir ao salvar
+  const donoDoOlho = (k: string) => chavesDoOlho.includes(k) || (category === "monster" && k.startsWith("sheet:"));
   const comOlhos = category === "npc" || category === "monster" || category === "location" || category === "organization", comAparece = comOlhos && category !== "monster";
-  const [liberadas, setLiberadas] = useState<string[]>(entry ? (entry.revealed ?? []).filter(k => chavesDoOlho.includes(k)) : category === "npc" ? ["occupation"] : []);
-  const liberadasIniciais = useRef(entry ? (entry.revealed ?? []).filter(k => chavesDoOlho.includes(k)).sort().join() : "");
+  // um campo antigo já liberado (Habitat, Comportamento…) vale como o tópico correspondente
+  const reveladasDe = (e: Conhecimento) => (e.revealed ?? []).map(k => category === "monster" ? CAMPOS_EM_TOPICOS.find(([campo, secao]) => campo === k && (e.sheet ?? []).some(s => "sheet:" + s.k === secao))?.[1] ?? k : k).filter(donoDoOlho);
+  const [liberadas, setLiberadas] = useState<string[]>(entry ? reveladasDe(entry) : category === "npc" ? ["occupation"] : []);
+  const liberadasIniciais = useRef(entry ? [...reveladasDe(entry)].sort().join() : "");
+  const nivelInicial = useRef<Nivel>(entry ? nivelDe(entry) : "desconhecido");
+  const [nivel, setNivel] = useState<Nivel>(nivelInicial.current);
+  const criaturaOculta = category === "monster" && nivel === "desconhecido";
   // criatura: a descrição que o jogador vê é a mesma em dois lugares do registro; um olho só liga e desliga os dois
   const chavesDoOlhoDe = (k: string) => category === "monster" && k === "description" ? [k, "sheet:con-descricao"] : [k];
   const alternarOlho = (k: string) => setLiberadas(l => { const ks = chavesDoOlhoDe(k); return ks.some(x => l.includes(x)) ? l.filter(x => !ks.includes(x)) : [...l, ...ks.filter(x => !l.includes(x))]; });
@@ -253,7 +260,7 @@ export function EditorConhecimento({
   const apareceInicial = useRef(entry?.visible ?? false);
   const [aparece, setAparece] = useState(apareceInicial.current);
   const mudarAparece = (v: boolean) => { setAparece(v); if (v) setLiberadas(l => l.includes("name") ? l : [...l, "name"]); };
-  const olho = (k: string, rotulo: string) => <Marca publico={chavesDoOlhoDe(k).some(x => liberadas.includes(x))} campo={rotulo} onTrocar={() => alternarOlho(k)}/>;
+  const olho = (k: string, rotulo: string) => <Marca publico={!criaturaOculta && chavesDoOlhoDe(k).some(x => liberadas.includes(x))} campo={rotulo} onTrocar={() => alternarOlho(k)}/>;
   // NPC: vínculo principal (um só); quem o vê é decidido na visibilidade do próprio vínculo (vale para todos os membros)
   const gruposDeNpcs = useGruposDeNpcs(), [vinculoPrincipal, setVinculoPrincipal] = useState<string | null>(null);
   const vinculoAtual = (entry ? gruposDeNpcs.grupos.find(g => g.members.includes(entry.id))?.id : undefined) ?? "";
@@ -395,17 +402,33 @@ export function EditorConhecimento({
       (documento ? editouBlocos : text !== textoBase) ||
       secret !== (entry?.secret ?? "") ||
       !!file ||
-      cargosMudados.length>0 || removeImage || capaEscolhida!==capaInicial || !!arquivoDaCapa || semCapaPropria || Object.keys(pessoas).length>0 || !!destino || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || textosMudados.length>0 || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
+      cargosMudados.length>0 || removeImage || capaEscolhida!==capaInicial || !!arquivoDaCapa || semCapaPropria || Object.keys(pessoas).length>0 || !!destino || removidos.length>0 || adicionados.length>0 || Object.values(ligacoes).some(Boolean) || textosMudados.length>0 || (category==="monster"&&(nivel!==nivelInicial.current||[...liberadas].sort().join()!==liberadasIniciais.current)) || JSON.stringify(fields)!==JSON.stringify(entry?.fields??{}) || JSON.stringify(framing)!==JSON.stringify(entry?.framing??ENQUADRAMENTO_PADRAO);
   // depois de salvar, o formulário dá lugar à janela de conhecimento ou de comércio: nada dele fica pendente
   const releaseGuard=useUnsavedGuard(origin ?? "secao:compendio", !registroParaSaber && !registroParaComercio && (mudouVital || mudouRegistro));
   // os textos editados viram as seções que o jogador recebe (vazio: volta ao texto do catálogo na próxima atualização)
   const descricaoMudou = category === "monster" && !!entry && text !== textoBase;
-  const sheetComTextos = (atual: Conhecimento["sheet"]) => {
-    if (!textosMudados.length && !descricaoMudou) return atual;
-    const ks = [...textosMudados.map(t => t.k), ...(descricaoMudou ? ["con-descricao"] : [])];
-    return [...(atual ?? []).filter(x => !ks.includes(x.k)), ...(descricaoMudou && semReferencias(text).trim() ? [{ k: "con-descricao", l: "Descrição", v: semReferencias(text).trim() }] : []), ...textosMudados.filter(t => sobre[t.campo!]!.trim()).map(t => ({ k: t.k, l: t.l, v: sobre[t.campo!]!.trim() }))];
+  // as seções de conhecimento da criatura (o que o jogador pode receber) seguem os textos do formulário; o que o mestre não editou vem do catálogo
+  const sheetComTextos = (atual: Conhecimento["sheet"]): Conhecimento["sheet"] => {
+    if (category !== "monster") return atual;
+    const editados = Object.fromEntries(textosMudados.map(t => [t.campo!, sobre[t.campo!]!.trim()]));
+    const f: Record<string, string> = { ...(entry?.fields ?? {}), ...editados };
+    for (const k of Object.keys(editados)) if (!editados[k]) delete f[k];
+    const atuais = (atual ?? []).filter(x => ehConhecimento(x.k) && !(descricaoMudou && x.k === "con-descricao") && !textosMudados.some(t => t.k === x.k));
+    if (descricaoMudou && semReferencias(text).trim()) atuais.push({ k: "con-descricao", l: "Descrição", v: semReferencias(text).trim() });
+    const con = definicaoDaCriatura?.kind === "monster" && narrativa
+      ? secoesDaCriatura(definicaoDaCriatura.monstro, { narrativa, fields: f, atuais })
+      : [...atuais, ...textosMudados.filter(t => sobre[t.campo!]!.trim()).map(t => ({ k: t.k, l: t.l, v: sobre[t.campo!]!.trim() }))];
+    return [...(atual ?? []).filter(x => !ehConhecimento(x.k)), ...con];
   };
-  const atualDoServidor = useRef<Conhecimento>();
+  const sheetNova = category === "monster" && entry ? sheetComTextos(entry.sheet) : undefined;
+  const sheetMudou = !!sheetNova && JSON.stringify(sheetNova) !== JSON.stringify(entry!.sheet ?? []);
+  // nível: ao escolher, os interruptores passam a mostrar o padrão dele (voltar ao nível salvo recupera o que estava)
+  const padraoDoNivel = (n: Nivel) => {
+    if (!entry || !sheetNova) return [] as string[];
+    const sintetica: Conhecimento = { ...entry, description: paraBlocos(text.trim() ? text : "x"), fields: { ...entry.fields, ...fields }, sheet: [...sheetNova, ...TEXTOS_DA_CRIATURA.filter(t => !sheetNova.some(x => x.k === t.k)).map(t => ({ k: t.k, l: t.l, v: "x" })), ...(sheetNova.some(x => x.k === "con-descricao") ? [] : [{ k: "con-descricao", l: "Descrição", v: "x" }])] };
+    return presetDe(n, sintetica).filter(donoDoOlho);
+  };
+  const escolherNivel = (n: Nivel) => { setNivel(n); if (!entry) return; setLiberadas(l => n === nivelInicial.current ? reveladasDe(entry) : n === "desconhecido" ? l : padraoDoNivel(n)); };
   const save = async () => {
     if (!api || !active || busy) return;
     if(mudouVital&&estadoVital==="morto"&&!(await confirmarApp(`Confirmar a morte de ${title}? Isso altera o estado vital, sem excluir a ficha.`,{titulo:"Confirmar morte",acao:"Confirmar morte",perigo:true})))return;
@@ -413,12 +436,6 @@ export function EditorConhecimento({
     setError("");
     try {
       if (novaForma) { await salvarDescoberta(); return; }
-      // a visibilidade gravada antes mudou a versão e as seções do registro: parte-se do que está salvo agora
-      if (antesDeSalvar && entry) {
-        await antesDeSalvar();
-        const atual = (await api.list(active.campaign.id)).find(x => x.id === entry.id);
-        if (atual) { atualDoServidor.current = atual; }
-      }
       const alteraVinculos=mudouVital||cargosMudados.length>0||removidos.length>0||adicionados.length>0||Object.values(ligacoes).some(Boolean);
       const atomica=alteraVinculos&&!!api.salvarEdicao&&!!await api.edicaoAtomica?.();
       // Criação sem a 0023: o registro é salvo e os vínculos pendentes são criados em seguida (cancelar antes não cria nada).
@@ -434,7 +451,7 @@ export function EditorConhecimento({
       }
       if (file) validarImagemConhecimento(file);
       let id = entry?.id ?? created.current?.id ?? null;
-      let version = atualDoServidor.current?.version ?? entry?.version ?? created.current?.version ?? 0;
+      let version = entry?.version ?? created.current?.version ?? 0;
       const data: EdicaoConhecimento = {
         category,
         systemId: entry?.systemId ?? "dnd5e-2014",
@@ -445,7 +462,7 @@ export function EditorConhecimento({
         secret,
         fields: Object.fromEntries(Object.entries(!entry && ehDescoberta ? { ...fields, type: tipo } : category === "npc" ? { ...fields, knownName: fields.publicName ?? "" } : { ...fields, ...Object.fromEntries(textosMudados.map(t => [t.campo!, sobre[t.campo!]!.trim()])) }).filter(([k, v]) => v.trim() && !ligacoes[k])),
         framing,
-        sheet: definition ? secoesDaDefinicao(definition) : sheetComTextos(atualDoServidor.current?.sheet ?? entry?.sheet),
+        sheet: definition ? secoesDaDefinicao(definition) : (sheetNova ?? entry?.sheet),
         registered: entry?.registered,
         imagePath: removeImage ? undefined : entry?.imagePath,
       };
@@ -473,11 +490,11 @@ export function EditorConhecimento({
         if(falhas.length)avisarAtencao(`O registro foi salvo, mas ${falhas.length} vínculo(s) não puderam ser criados (${falhas.join(', ')}). Adicione-os pela página do registro.`);
       } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
       if (removeImage && id && category === "npc" && entry?.characterSheet && fichas) await esquecerRetratoDaFicha(fichas, id);
-      if (comOlhos && id && (textosMudados.length > 0 || descricaoMudou || [...liberadas].sort().join() !== liberadasIniciais.current || (comAparece && aparece !== apareceInicial.current) || Object.keys(vinculosMudados()).length > 0)) {
+      if (comOlhos && id && (nivel !== nivelInicial.current || sheetMudou || [...liberadas].sort().join() !== liberadasIniciais.current || (comAparece && aparece !== apareceInicial.current) || Object.keys(vinculosMudados()).length > 0)) {
         const atual = (await api.list(active.campaign.id)).find(x => x.id === id);
         if (atual) {
-          const chaves = (atual.revealed ?? []).filter(k => !chavesDoOlho.includes(k));
-          await api.reveal(active.campaign.id, id, atual.version, { visible: comAparece ? aparece : atual.visible, revealed: [...chaves, ...liberadas], category: atual.category, links: vinculosMudados(), ...(category === "monster" ? { level: nivelDe(atual) } : {}), ...(textosMudados.length || descricaoMudou ? { sheet: sheetComTextos(atual.sheet) } : {}) });
+          const chaves = (atual.revealed ?? []).filter(k => !donoDoOlho(k));
+          await api.reveal(active.campaign.id, id, atual.version, { visible: category === "monster" ? nivel !== "desconhecido" : comAparece ? aparece : atual.visible, revealed: [...chaves, ...liberadas], category: atual.category, links: vinculosMudados(), ...(category === "monster" ? { level: nivel } : {}), ...(sheetMudou ? { sheet: sheetComTextos(atual.sheet) } : {}) });
         }
       }
       if (category === "npc" && api.salvarGrupoDeNpcs) {
@@ -645,6 +662,11 @@ export function EditorConhecimento({
         </div>}
       {crop&&preview&&<EditorEnquadramento titulo={category==="location"?"Enquadrar foto do local":"Enquadrar imagem"} src={preview} inicial={framing} proporcao={category==="location"?2:1} onCancelar={()=>setCrop(false)} onConfirmar={value=>{setFraming(value);setCrop(false);}}/>}
       </div>
+      {category === "monster" && entry && <div className="cd-conhecimento-nivel conhecimento-janela">
+        <div className="conhecimento-niveis" role="radiogroup" aria-label="Nível de conhecimento">{niveisDe("monster").map(n =>
+          <label key={n}><input type="radio" name="nivel-conhecimento" checked={nivel === n} disabled={busy} onChange={() => escolherNivel(n)}/><span>{rotuloDoNivel(n, "monster")}</span></label>)}</div>
+        {nivel !== "desconhecido" && <button type="button" className="btn-link" disabled={busy} onClick={() => setLiberadas(padraoDoNivel(nivel))}>Restaurar padrão do nível</button>}
+      </div>}
       <div className="cd-editor-grade">
       {comOlhos ? <div className="campo-visivel"><label>
         Nome
@@ -687,6 +709,7 @@ export function EditorConhecimento({
       {documento ? <div className="campo-editor"><span className="campo-rotulo">Conteúdo</span>
         <EditorLazy inicial={blocos} rotulo="Conteúdo" citaveis={citaveis} onChange={(b) => { setBlocos(b); setEditouBlocos(true); }}/>
         </div> : <>
+      {category === "monster" && entry && (sheetNova ?? []).filter(x => ["con-tipo", "con-tamanho", "con-tendencia"].includes(x.k)).map(x => <div key={x.k} className="campo-visivel"><div className="campo-leitura"><span className="campo-rotulo">{x.l}</span><span>{x.v}</span></div>{olho("sheet:" + x.k, x.l)}</div>)}
       {comOlhos ? <div className="campo-visivel"><CampoRico key={category === "monster" ? `descricao:${!!narrativa}` : undefined} label={novaForma ? "Conteúdo" : category === "monster" ? "Descrição" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={(v) => { setEditouTexto(true); setText(v); }} citaveis={citaveis} />{olho("description", "Descrição")}</div>
         : <CampoRico label={novaForma ? "Conteúdo" : "Descrição compartilhada"} value={text} maxLength={10000} onChange={(v) => { setEditouTexto(true); setText(v); }} citaveis={citaveis} />}</>}
       {sobrePronto && TEXTOS_DA_CRIATURA.map(t => <div key={t.k + (definicaoDaCriatura ? "d" : "n")} className="campo-visivel"><CampoRico label={t.l} value={sobre[t.campo!] ?? baseSobre[t.campo!] ?? ""} maxLength={4000} onChange={v => setSobre(x => ({ ...x, [t.campo!]: v }))} citaveis={citaveis} />{olho("sheet:" + t.k, t.l)}</div>)}
