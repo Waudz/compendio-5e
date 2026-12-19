@@ -471,3 +471,11 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .identidade-fixos .ciclo-aparece { order: 5; flex-basis: 100%; }
 .identidade-fixos .secao-exibicao { order: 6; flex-basis: 100%; }
 .cd-foto-visivel { align-self: stretch; display: flex; justify-content: flex-start; min-height: 16px; }
+
+/* Moedas no celular: uma linha por moeda (ícone, nome, valor e ajuste), com os valores alinhados em coluna */
+@media (max-width: 700px) {
+  .moedas { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .moeda { display: grid; grid-template-columns: 28px minmax(0, 1fr) 64px auto; align-items: center; gap: 8px; text-align: left; }
+  .ficha .moeda input.moeda-valor { max-width: none; text-align: right; }
+  .moeda-valor-leitura { text-align: right; }
+}
