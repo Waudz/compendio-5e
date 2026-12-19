@@ -13,3 +13,5 @@ dist/
 
 # Estado local do Supabase CLI (não publicar metadados de ligação).
 /supabase/.temp/
+
+.playwright-cli/
