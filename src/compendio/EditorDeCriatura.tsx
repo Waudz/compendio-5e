@@ -1,7 +1,7 @@
 /** Editor único da criatura, por seções. São duas camadas distintas e cada uma salva a sua: a identidade é o registro
  *  narrativo da campanha; estatísticas e habilidades são a versão da definição nesta campanha. O catálogo original e as
  *  criaturas já colocadas em encontros não mudam por aqui. */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGestoAbas } from '../ficha/gestoAbas';
 import { useCampaigns } from '../CampaignsContext';
 import { Aviso } from '../Diario';
@@ -39,17 +39,19 @@ export function EditorDeCriatura({ definicao, registro, inicial, onFechar, onFic
     catch (e) { setErro(e instanceof Error ? e.message : 'Não foi possível criar a identidade.'); }
     finally { setCriando(false); }
   };
+  // o texto vem do catálogo: a identidade da campanha nasce sozinha ao abrir (oculta, sem revelar nada aos jogadores)
+  const tentouCriar = useRef(false);
+  useEffect(() => { if (!registro && api && active && !tentouCriar.current) { tentouCriar.current = true; void criar(); } });   // eslint-disable-line react-hooks/exhaustive-deps
   const naFicha = secao !== 'identidade';
   const gesto = useGestoAbas<SecaoDaCriatura>(SECOES.map(([id]) => id), secao, setSecao);
   const categoria = registro?.category === 'npc' ? 'npc' : 'monster', titulo = categoria === 'npc' ? 'Editar NPC' : 'Editar criatura';
   return <Modal titulo={titulo} rotulo={`Editar ${registro?.title ?? definicao.nome}`} onFechar={onFechar} largura={940} alturaFixa>
-    <div className="ficha-subnav abas-padrao" role="tablist" aria-label="Seções da edição">{SECOES.map(([id, rotulo]) => <button key={id} type="button" role="tab" aria-selected={secao === id} className={secao === id ? 'active' : ''} onClick={() => setSecao(id)}>{rotulo}</button>)}</div>
+    <div className="ficha-subnav abas-padrao abas-fixas" role="tablist" aria-label="Seções da edição">{SECOES.map(([id, rotulo]) => <button key={id} type="button" role="tab" aria-selected={secao === id} className={secao === id ? 'active' : ''} onClick={() => setSecao(id)}>{rotulo}</button>)}</div>
     <div className={"editor-criatura-abas" + (!naFicha && registro && categoria === "monster" ? " com-visibilidade" : "")} {...gesto}>
     <div className="editor-criatura-identidade" hidden={naFicha} onInput={marcar('identidade')} onChange={marcar('identidade')}>
       {salvas.includes('identidade') ? <p role="status" className="muted">Sobre salvo.</p>
         : registro ? <EditorConhecimento embutido entry={registro} category={categoria} antesDeSalvar={categoria === 'monster' ? async () => { await salvarVis.current?.(); } : undefined} onDone={id => (id ? salvou('identidade') : onFechar())}/>
-        : <section className="ficha-bloco"><p className="muted">Esta criatura ainda não tem identidade na campanha. Criar não revela nada aos jogadores nem altera o catálogo.</p>
-            <button type="button" className="btn-primary" disabled={criando || !api} onClick={() => void criar()}>{criando ? 'Criando…' : 'Criar identidade na campanha'}</button></section>}
+        : <section className="ficha-bloco">{erro ? <button type="button" className="btn-secondary" disabled={criando} onClick={() => void criar()}>Tentar de novo</button> : <p className="muted" role="status">Abrindo…</p>}</section>}
       {erro && <Aviso erro t={erro}/>}
     </div>
     <div hidden={!naFicha} onInput={marcar('ficha')} onChange={marcar('ficha')}>

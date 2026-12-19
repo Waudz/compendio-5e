@@ -1984,3 +1984,6 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 .editor-criatura-abas.com-visibilidade > .editor-criatura-identidade:not([hidden]) { display: contents; }
 .editor-criatura-abas.com-visibilidade > .editor-criatura-visibilidade { order: 1; }
 .editor-criatura-abas.com-visibilidade .rodape-form { order: 2; }
+
+/* edição da criatura: as abas ficam fixas no topo e só o conteúdo rola */
+.modal-corpo > .ficha-subnav.abas-fixas { position: sticky; top: 0; z-index: 3; background: var(--panel); margin-top: 0; padding-top: 4px; }
