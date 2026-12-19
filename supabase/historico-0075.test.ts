@@ -101,15 +101,15 @@ describe('0075: histórico consolidado e variação por linha', () => {
   expect(apagar.error).toBeDefined(); expect((await movs(U.mestre)).length).toBeGreaterThan(0);
  });
 
- it('ajustes seguidos no mesmo campo viram uma linha; voltar ao valor inicial apaga a linha', async () => {
+ it('ajustes de moeda ficam sempre gravados, um por toque, mesmo voltando ao valor inicial', async () => {
   const id = await personagem('Corvo', { gp: 10 });
   const ajustar = async (gp: number) => { const r = await as(U.ana, "update public.character_sheets set draft=jsonb_set(draft,'{currency,gp}',to_jsonb($2::int)) where character_id=$1", [id, gp]); if (r.error) throw Error(r.error); };
   await ajustar(9); await ajustar(8); await ajustar(7);
   let gp = (await movs(U.ana, id)).filter(m=>m.chave==='gp');
-  expect(gp).toHaveLength(1); expect(gp[0]).toMatchObject({ origem:'ajuste', antes:10, depois:7, delta:-3, ator:U.ana });
+  expect(gp).toHaveLength(3); expect(gp.every(m=>m.origem==='ajuste'&&m.ator===U.ana)).toBe(true);
   await ajustar(10);
   gp = (await movs(U.ana, id)).filter(m=>m.chave==='gp');
-  expect(gp).toHaveLength(0);
+  expect(gp).toHaveLength(4); expect(gp.map(m=>m.delta).reduce((a,b)=>a+b,0)).toBe(0);
  });
 
  it('variação por linha: o exemplar entregue leva nome, descrição e imagem da variação, sem mudar o estoque de origem', async () => {
