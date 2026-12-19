@@ -1979,8 +1979,8 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
   .modal-caixa.modal-extensa.modal-altura-fixa { height: 100dvh; max-height: 100dvh; }
 }
 
-/* edição da criatura, aba Sobre: formulário, visibilidade e um só rodapé (Cancelar/Salvar) por último */
-.editor-criatura-abas.com-visibilidade { display: flex; flex-direction: column; }
-.editor-criatura-abas.com-visibilidade > .editor-criatura-identidade:not([hidden]) { display: contents; }
-.editor-criatura-abas.com-visibilidade > .editor-criatura-visibilidade { order: 1; }
-.editor-criatura-abas.com-visibilidade .rodape-form { order: 2; }
+/* edição da criatura: as abas ficam fixas no topo e só o conteúdo rola */
+.modal-corpo > .ficha-subnav.abas-fixas { position: sticky; top: 0; z-index: 3; background: var(--panel); margin-top: 0; padding-top: 4px; }
+
+.cd-conhecimento-nivel { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 4px 0 8px; }
+.campo-leitura { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; overflow-wrap: anywhere; }

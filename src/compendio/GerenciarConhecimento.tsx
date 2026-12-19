@@ -32,9 +32,8 @@ const DO_FORMULARIO = ['name', 'knownName', 'nickname', 'rumor', 'description', 
 export type Rascunho = Pick<Divulgacao, 'visible' | 'revealed' | 'level' | 'sheet'> & { links: Record<string, boolean>; /** Vinculados ainda desconhecidos que passam a ser conhecidos pelo nome. */ apresentar?: string[] };
 const rotulo = (k: string, l: string, categoria: string) => (k === 'name' ? (categoria === 'npc' ? 'Mostrar nome real' : 'Nome verdadeiro') : k === 'image' ? categoria === 'npc' || categoria === 'monster' ? 'Retrato' : 'Imagem' : l);
 
-export function GerenciarConhecimento({ embutido, aba, onAlterado, salvarRef, extras, acima, alteradoExtra, entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
+export function GerenciarConhecimento({ embutido, aba, onAlterado, extras, acima, alteradoExtra, entry, links, outros = [], busy, erro, aviso, origem, aoLiberar, onCancelar, onSalvar }: {
   /** Recebe a liberação da proteção: quem grava com sucesso a chama antes de fechar ou navegar. */ aoLiberar?: MutableRefObject<() => void>;
-  /** Na aba Sobre da edição da criatura o Salvar é um só, o do formulário: ele chama o que esta janela deixa aqui (só há função quando há algo por salvar). */ salvarRef?: MutableRefObject<(() => Promise<void>) | undefined>;
   /** Dentro de outra janela (edição da criatura): sem moldura própria, sem Cancelar e sem prévia; `aba` diz que parte da ficha mostrar. */ embutido?: boolean; aba?: AbaDaCriatura; /** Avisa a janela hospedeira de que há visibilidade por salvar. */ onAlterado?: (v: boolean) => void;
   /** Limitação do que pode ser liberado agora (banco sem a 0049). */ aviso?: string;
   /** Campos liberáveis a mais (veja `gruposDeChaves`). */ extras?: readonly Campo[];
@@ -43,7 +42,7 @@ export function GerenciarConhecimento({ embutido, aba, onAlterado, salvarRef, ex
   /** Demais registros da campanha: um vínculo só aparece quando o outro lado também é conhecido. */ outros?: readonly Conhecimento[];
   busy: boolean; erro?: string;
   /** Aba hospedeira, para proteger alterações não salvas. */ origem: string;
-  onCancelar: () => void; onSalvar: (r: Rascunho) => void | Promise<void>;
+  onCancelar: () => void; onSalvar: (r: Rascunho) => void;
 }) {
   const [base] = useState(() => ({ nivel: nivelDe(entry), revealed: [...(entry.revealed ?? [])].sort(), links: Object.fromEntries(links.map(l => [l.id, !!l.revealed])) as Record<string, boolean> }));
   // um campo antigo já liberado (Habitat, Comportamento…) passa a ser o tópico correspondente, sem revelar nada novo
@@ -96,9 +95,7 @@ export function GerenciarConhecimento({ embutido, aba, onAlterado, salvarRef, ex
   const vistos = links.filter(l => ligado(l) && (!oculto(l) || novos.includes(l.targetId)));
   const nomeAutorizadoDe = (l: CodexLink) => { const e = outros.find(x => x.id === l.targetId); return e ? tituloAutorizado(e, novos.includes(e.id) && !e.fields?.knownName ? ['name'] : e.revealed ?? []) : l.title; };
   const rascunho = (): Rascunho => ({ visible: !escondido, level: nivel, revealed: liberadas, links: Object.fromEntries(links.map(l => [l.id, ligado(l)])), ...(novos.length ? { apresentar: novos } : {}), ...(textoMudou ? { sheet: secoesAtuais.filter(s => s.v.trim() || s.k.startsWith('hab-')) } : {}) });
-  const salvaJunto = !!salvarRef && embutido && aba === 'sobre';
-  if (salvarRef) salvarRef.current = salvaJunto && alterado ? async () => { await onSalvar(rascunho()); } : undefined;
-  const botoes = salvaJunto ? null : <>
+  const botoes = <>
     <button type="button" className="btn-primary" disabled={busy || !alterado} onClick={() => onSalvar(rascunho())}>{busy ? 'Salvando…' : embutido ? 'Salvar visibilidade' : 'Salvar conhecimento'}</button>
     {!embutido && <button type="button" className="btn-secondary" disabled={busy} onClick={onCancelar}>Cancelar</button>}</>;
   const miolo = <>
@@ -163,12 +160,12 @@ export function GerenciarConhecimento({ embutido, aba, onAlterado, salvarRef, ex
       </section>}
     </div>
   </>;
-  return embutido ? <section className="conhecimento-embutido" aria-label="Visibilidade para os jogadores">{miolo}{botoes && <div className="conhecimento-embutido-acoes">{botoes}</div>}</section>
+  return embutido ? <section className="conhecimento-embutido" aria-label="Visibilidade para os jogadores">{miolo}<div className="conhecimento-embutido-acoes">{botoes}</div></section>
     : <Modal titulo="Gerenciar conhecimento" largura={940} sistema="sistema-dnd" ocupado={busy} onFechar={onCancelar} acoes={botoes}>{miolo}</Modal>;
 }
 
 /** A janela completa para um registro da campanha: carrega, grava e avisa. Serve à consulta, às listas e aos menus. */
-export function JanelaDeConhecimento({ id, onFechar, onSalvo, embutido, aba, onAlterado, salvarRef }: { salvarRef?: MutableRefObject<(() => Promise<void>) | undefined>; id: string; onFechar: () => void; onSalvo?: () => void; /** Dentro da edição da criatura: salvar não fecha nada. */ embutido?: boolean; aba?: AbaDaCriatura; onAlterado?: (v: boolean) => void }) {
+export function JanelaDeConhecimento({ id, onFechar, onSalvo, embutido, aba, onAlterado }: { id: string; onFechar: () => void; onSalvo?: () => void; /** Dentro da edição da criatura: salvar não fecha nada. */ embutido?: boolean; aba?: AbaDaCriatura; onAlterado?: (v: boolean) => void }) {
   const data = useLinhasCampanha(), { active } = useCampaigns(), origem = useContext(OrigemAbaContext) ?? 'secao:compendio';
   const vinculos = useVinculos(id, data);
   const entry = data.items.find(e => e.id === id);
@@ -187,8 +184,8 @@ export function JanelaDeConhecimento({ id, onFechar, onSalvo, embutido, aba, onA
   useEffect(() => { if (sumiu) onFechar(); }, [sumiu]);
   if (!entry || !active || active.role !== 'mestre') return null;
   const desatualizada = !!secoes && !mesmasSecoes(secoes, entry.category === 'monster' ? entry.sheet?.filter(s => ehConhecimento(s.k)) : entry.sheet);
-  const salvar = (r: Rascunho): Promise<void> => {
-    if (!data.api || gravando) return Promise.resolve();
+  const salvar = (r: Rascunho) => {
+    if (!data.api || gravando) return;
     setGravando(true); setErro('');
     const { apresentar = [], ...rascunho } = r, api = data.api, cid = active.campaign.id;
     const gravar = async () => {
@@ -197,10 +194,10 @@ export function JanelaDeConhecimento({ id, onFechar, onSalvo, embutido, aba, onA
       for (const alvo of data.items.filter(e => apresentar.includes(e.id)))
         await api.reveal(cid, alvo.id, alvo.version, { visible: true, level: niveisDe(alvo.category)[1], revealed: alvo.fields?.knownName || alvo.fields?.publicName ? [] : ['name'], category: alvo.category });
     };
-    return gravar().then(
+    void gravar().then(
       () => { liberar.current(); avisarConhecimento(); onSalvo?.(); if (embutido) setGravando(false); else onFechar(); },
-      e => { setGravando(false); setErro(e instanceof Error ? e.message : 'Não foi possível salvar o conhecimento.'); avisarConhecimento(); if (embutido) throw e; });
+      e => { setGravando(false); setErro(e instanceof Error ? e.message : 'Não foi possível salvar o conhecimento.'); avisarConhecimento(); });
   };
   const semFicha = entry.category === 'monster' && criaturas === false;
-  return <GerenciarConhecimento embutido={embutido} aba={aba} onAlterado={onAlterado} salvarRef={salvarRef} aoLiberar={liberar} key={`${entry.id}:${secoes ? 'ficha' : ''}${embutido ? ':' + entry.version : ''}`} aviso={semFicha ? 'Habitat, atributos, defesas e habilidades poderão ser liberados depois que o banco for atualizado (migrações 0049 e 0050).' : undefined} entry={desatualizada ? { ...entry, sheet: secoes } : entry} links={vinculos.links} outros={data.items} busy={gravando} erro={erro || vinculos.error} origem={origem} onCancelar={onFechar} onSalvar={salvar}/>;
+  return <GerenciarConhecimento embutido={embutido} aba={aba} onAlterado={onAlterado} aoLiberar={liberar} key={`${entry.id}:${secoes ? 'ficha' : ''}${embutido ? ':' + entry.version : ''}`} aviso={semFicha ? 'Habitat, atributos, defesas e habilidades poderão ser liberados depois que o banco for atualizado (migrações 0049 e 0050).' : undefined} entry={desatualizada ? { ...entry, sheet: secoes } : entry} links={vinculos.links} outros={data.items} busy={gravando} erro={erro || vinculos.error} origem={origem} onCancelar={onFechar} onSalvar={salvar}/>;
 }
