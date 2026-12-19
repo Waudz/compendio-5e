@@ -1973,3 +1973,8 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 
 /* Ícone + texto nos botões padrão: o SVG estava mais alto que o texto (Bestiário, Encontros) */
 .btn-primary > svg,.btn-secondary > svg{vertical-align:-.15em}
+
+/* celular: janelas de edição com altura fixa (criatura, NPC) ocupam a tela inteira, como página, sem faixa do app em volta */
+@media (max-width:700px) {
+  .modal-caixa.modal-extensa.modal-altura-fixa { height: 100dvh; max-height: 100dvh; }
+}
