@@ -1,4 +1,5 @@
 import { Carregando } from "./ui/Carregando";
+import { ehCelular } from "./ui/celular";
 import { useRegistroAberto } from "./ui/ExploradorDeRegistros";
 // Diário: lista de registros de sessão (mestre: rascunhos e publicados; jogador: só publicados) e página de cada registro.
 // A mesma página (`RegistroPagina`) edita as cenas do Planejamento. O Diário é redigido manualmente pelo mestre; nada é resumido nem publicado sozinho.
@@ -89,7 +90,8 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
     {mestre && <div className="diario-filtro" role="group" aria-label="Filtrar por visibilidade">{([["todos", "Todas"], ["rascunhos", "Privadas"], ["publicados", "Compartilhadas"]] as const).map(([v, r]) => <button key={v} type="button" aria-pressed={filtro === v} onClick={() => setFiltro(v)}>{r}</button>)}</div>}
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
     {!lista && !erro && <p role="status" className="muted">Carregando o Diário…</p>}
-    {lista && lista.length === 0 && <p className="muted" data-testid="diario-lista-vazia">{mestre ? "Nenhum registro ainda. Crie o primeiro registro de sessão." : "O mestre ainda não publicou registros."}</p>}
+    {lista && lista.length === 0 && <><p className="muted" data-testid="diario-lista-vazia">{mestre ? "Nenhum registro ainda. Crie o primeiro registro de sessão." : "O mestre ainda não publicou registros."}</p>
+      {mestre && ehCelular() && <button type="button" className="btn-secondary" onClick={novo} disabled={busy}><Plus size={15} aria-hidden="true"/> Criar registro</button>}</>}
     {lista && lista.length > 0 && !vistos?.length && <p className="muted">Nenhum resultado.</p>}
     <ul className="registro-lista">{vistos?.map(r => {
       const d = formatarDataHarptos(dataSessao(r)), Privacidade = publicado(r) ? Share2 : Lock, quem = publicado(r) ? "Compartilhada com os jogadores" : "Privada: só o mestre vê";
