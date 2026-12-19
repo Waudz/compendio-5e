@@ -1,4 +1,5 @@
 // Locais como um explorador de arquivos: a árvore vem dos vínculos reais "Localizado em"; o painel mostra o que há no local.
+import { Esqueleto } from "../ui/Esqueleto";
 import { lerVisaoSalva, gravarVisaoSalva } from "../ui/visaoSalva";
 import { PedidoDeRegistro, EVENTO_REVER_REGISTRO, type DetalheRever } from "../ui/pedidoDeRegistro";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, ExternalLink, List, Pencil, Pin, Plus } from "lucide-react";
@@ -146,7 +147,7 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
     {data.error && <Aviso erro t={data.error} onRetry={data.refresh}/>}
     {!data.loading && !data.error && locais.length === 0 && <p className="muted explorador-vazio-texto">Nenhum local cadastrado{mestre ? ". Use + para criar o primeiro." : " ainda."}</p>}
     {(data.loading || locais.length > 0) && <section className="lat-secao" aria-label="Hierarquia geográfica"><h2 className="explorador-grupo">Hierarquia geográfica</h2>
-    {data.loading || (!pais && locais.length > 0) ? <p role="status" className="muted">Carregando locais…</p>
+    {data.loading || (!pais && locais.length > 0) ? <Esqueleto forma="linhas" n={5} texto="Carregando locais…"/>
       : <ul role="tree" aria-label="Árvore de locais" className="arvore">{(alvo ? locais.filter(l => normalizar(l.title).includes(alvo)) : filhos.get("") ?? []).map(l => linha(l, 0, !!alvo))}</ul>}</section>}
   </>;
 

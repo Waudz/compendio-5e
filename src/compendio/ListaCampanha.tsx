@@ -1,4 +1,5 @@
 import {compararPorEscala,tipoEmLugar} from './campos';
+import {Esqueleto} from '../ui/Esqueleto';
 import {compararPersonagens} from '../ordemPersonagens';
 import { confirmarApp } from "../ui/ConfirmarGlobal";
 import {OrigemAbaContext} from '../abrirEmAba';
@@ -107,7 +108,7 @@ function Lista({categoria,category,onBack,onOpenContent,abrirLocal,abrirRegistro
    ...(filters.length>1&&categoria===undefined?[{id:'tipo',rotulo:'Tipo',valor:filter,padrao:'Todos',aoMudar:setFilter,opcoes:filters.map(f=>[f===filters[0]?'Todos':f,f==='Todos'||f==='Todas'?'Todos':f] as [string,string])}]:[])]}
   selecao={descobertas&&mestre&&!selecao.ativa&&selecao.total?<BotaoDeSelecao rotulo="Selecionar documentos" aoEntrar={selecao.entrar}/>:undefined}
   barraDeSelecao={descobertas&&mestre?<BarraDeSelecao compacta selecao={selecao} rotulo="Seleção de documentos" entrada="Selecionar documentos" acoes={<button type="button" className="btn-secondary danger" onClick={()=>void excluirMarcadas()}>Excluir selecionados</button>}/>:undefined}/>
- {data.loading&&<p role="status">Carregando registros…</p>}{data.error&&<Aviso erro t={data.error} onRetry={data.refresh}/>}{category==='personagens'&&data.pcError&&<Aviso erro t={data.pcError}/>}
+ {data.loading&&<Esqueleto forma="grade" n={8} texto="Carregando registros…"/>}{data.error&&<Aviso erro t={data.error} onRetry={data.refresh}/>}{category==='personagens'&&data.pcError&&<Aviso erro t={data.pcError}/>}
  {!data.loading&&!data.error&&!filtrados.length&&(available.length?<p className="muted">{available.length===1?'Há 1 registro, escondido':`Há ${available.length} registros, escondidos`} pela pesquisa ou pelos filtros. <button type="button" className="btn-link" onClick={()=>{setQuery('');setFilter('Todos');setSaber('todos');setLiberacao('todos');}}>Limpar filtros</button></p>
   :<p className="muted">{mestre?`Nada em ${labels[category]} ainda.`:'Nada desta categoria foi revelado a você ainda.'}</p>)}
  {filtrados.length>0&&<p role="status" className="muted">{filtrados.length} {filtrados.length===1?'resultado':'resultados'}{shown.length>limit?` (mostrando ${limit+fixos.length})`:""}</p>}

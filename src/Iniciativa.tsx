@@ -1,4 +1,5 @@
 import { useComRetratosDosNpcs } from "./npc/RetratoDoNpc";
+import { Esqueleto } from "./ui/Esqueleto";
 import { useBancoDeNpcs, useFichasComNpcs, useVidas } from "./npc/estado";
 import { confirmarApp } from "./ui/ConfirmarGlobal";
 import { BuscaCombatentes, type EscolhaDeCombatentes } from "./BuscaCombatentes";
@@ -210,7 +211,7 @@ export function IniciativaPanel() {
       </form>}/>;
   return <div className="content iniciativa">
     <h1 className="titulo-repetido">Iniciativa</h1>
-    {estado.status === "carregando" && <div className="notice carregando-suave" role="status" aria-live="polite">Carregando o combate…</div>}
+    {estado.status === "carregando" && <Esqueleto forma="cartoes" n={4} texto="Carregando o combate…"/>}
     {estado.status === "erro" && (nuvem ? <Aviso erro t={estado.mensagem ?? "Não foi possível carregar o combate no servidor."} onRetry={loja.tentar}/> : <ErroArmazenamento onTentar={loja.tentar} onDescartar={loja.descartar} o="o combate"/>)}
     {estado.status === "pronto" && !nuvem && estado.falhaGravacao && <Aviso erro t="Não foi possível salvar o combate. As alterações continuam nesta tela; tente salvar novamente antes de sair." onRetry={loja.tentar}/>}
     {erroFinalizar && <Aviso erro t={erroFinalizar}/>}

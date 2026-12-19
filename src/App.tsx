@@ -79,7 +79,7 @@ export default function App() {
   if (!loading && !error) readyFor.current = user.id;
   if (readyFor.current !== user.id && !active) {
     if (error) return <CampaignLoadError/>;
-    return <div className="content"><Carregando texto="Carregando suas campanhas…"/></div>;
+    return <div className="content"><Carregando texto="Carregando suas campanhas…" forma="cartoes"/></div>;
   }
   return <ModoJogadorProvider key={user.id}><EspacoComPrevia userId={user.id}/></ModoJogadorProvider>;
 }

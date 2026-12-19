@@ -1,5 +1,6 @@
 /** Histórico consolidado de movimentações (0075): moedas e itens que entraram e saíram, com antes e depois, origem e quem fez.
  *  O mestre vê tudo da campanha (página Itens); o jogador vê só a própria ficha (aba Inventário). O banco filtra o que cada um lê. */
+import { Esqueleto } from "../ui/Esqueleto";
 import { ArrowLeftRight, Coins, FlaskConical, Gift, History, Pencil, ShoppingBag, Store } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useCampaigns } from "../CampaignsContext";
@@ -81,7 +82,7 @@ export function HistoricoDeMovimentacoes({ cid, alvo }: { cid: string; alvo?: st
         { id: "periodo", rotulo: "Período", valor: periodo, padrao: "tudo", opcoes: PERIODOS, aoMudar: setPeriodo },
       ]}/>
     {erro ? <p className="muted" role="alert">{erro} <button type="button" className="btn-link" onClick={() => setRev(r => r + 1)}>Tentar de novo</button></p>
-      : carregando && !linhas.length ? <p className="muted" role="status">Carregando…</p>
+      : carregando && !linhas.length ? <Esqueleto forma="linhas" n={5} texto="Carregando o histórico…"/>
       : !visiveis.length ? <p className="muted" role="status">Nenhuma movimentação{termo || quem !== (alvo ?? "") || tipo || origem || periodo !== "tudo" ? " com esses filtros" : ""}.</p>
       : <ol className="hist-mov-lista">{visiveis.map(m => {
         const Icone = m.tipo === "moeda" && m.origem === "ajuste" ? Coins : ICONE[m.origem] ?? History, autor = m.ator ? jogador(m.ator) : undefined;
