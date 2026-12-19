@@ -40,7 +40,7 @@ import { paraBlocos, deBlocos } from "../registros";
 import { RetratoQuadrado } from "../RetratoCombate";
 import { carregarDefinicao, secoesDaDefinicao, useDefinicao, useDefinicoes } from "./definicoes";
 import { registroSpec } from "./navegacao";
-import { CampoRico, useCitaveis } from "./referencias";
+import { CampoRico, semReferencias, useCitaveis } from "./referencias";
 import { EditorLazy } from "../EditorLazy";
 import { temConteudo } from "../ConteudoLeve";
 import type { BlocoTexto } from "../inicio";
@@ -211,7 +211,7 @@ const CHAVES_DE_ORGANIZACAO = ["name", "knownName", "nickname", "type", "headqua
 /** Criatura: os mesmos interruptores por campo; o nível e a ficha técnica seguem como estão. */
 /** Textos do Sobre da criatura além da descrição: um editor por tópico, gravado na campanha (o catálogo não muda). */
 const TEXTOS_DA_CRIATURA = TOPICOS.filter(t => t.texto && t.campo);
-const CHAVES_DA_CRIATURA = ["name", "knownName", "nickname", "rumor", "description", ...TEXTOS_DA_CRIATURA.map(t => "sheet:" + t.k)];
+const CHAVES_DA_CRIATURA = ["name", "knownName", "nickname", "rumor", "description", "sheet:con-descricao", ...TEXTOS_DA_CRIATURA.map(t => "sheet:" + t.k)];
 export function EditorConhecimento({
   entry,
   category,
@@ -219,7 +219,10 @@ export function EditorConhecimento({
   inicial,
   embutido = false,
   fotoInicial,
+  antesDeSalvar,
 }: {
+  /** Roda antes de gravar (a visibilidade da criatura, que o botão Salvar do formulário grava junto). */
+  antesDeSalvar?: () => Promise<void>;
   /** Dentro do editor de criatura: o mesmo formulário, sem janela própria. */
   embutido?: boolean;
   inicial?: InicialDeDescoberta;
@@ -243,12 +246,14 @@ export function EditorConhecimento({
   const comOlhos = category === "npc" || category === "monster" || category === "location" || category === "organization", comAparece = comOlhos && category !== "monster";
   const [liberadas, setLiberadas] = useState<string[]>(entry ? (entry.revealed ?? []).filter(k => chavesDoOlho.includes(k)) : category === "npc" ? ["occupation"] : []);
   const liberadasIniciais = useRef(entry ? (entry.revealed ?? []).filter(k => chavesDoOlho.includes(k)).sort().join() : "");
-  const alternarOlho = (k: string) => setLiberadas(l => l.includes(k) ? l.filter(x => x !== k) : [...l, k]);
+  // criatura: a descrição que o jogador vê é a mesma em dois lugares do registro; um olho só liga e desliga os dois
+  const chavesDoOlhoDe = (k: string) => category === "monster" && k === "description" ? [k, "sheet:con-descricao"] : [k];
+  const alternarOlho = (k: string) => setLiberadas(l => { const ks = chavesDoOlhoDe(k); return ks.some(x => l.includes(x)) ? l.filter(x => !ks.includes(x)) : [...l, ...ks.filter(x => !l.includes(x))]; });
   // NPC: "Aparece para os jogadores" (o registro conhecido ou oculto); ao ligar, o nome vem liberado e o resto se liga pelos olhos
   const apareceInicial = useRef(entry?.visible ?? false);
   const [aparece, setAparece] = useState(apareceInicial.current);
   const mudarAparece = (v: boolean) => { setAparece(v); if (v) setLiberadas(l => l.includes("name") ? l : [...l, "name"]); };
-  const olho = (k: string, rotulo: string) => <Marca publico={liberadas.includes(k)} campo={rotulo} onTrocar={() => alternarOlho(k)}/>;
+  const olho = (k: string, rotulo: string) => <Marca publico={chavesDoOlhoDe(k).some(x => liberadas.includes(x))} campo={rotulo} onTrocar={() => alternarOlho(k)}/>;
   // NPC: vínculo principal (um só); quem o vê é decidido na visibilidade do próprio vínculo (vale para todos os membros)
   const gruposDeNpcs = useGruposDeNpcs(), [vinculoPrincipal, setVinculoPrincipal] = useState<string | null>(null);
   const vinculoAtual = (entry ? gruposDeNpcs.grupos.find(g => g.members.includes(entry.id))?.id : undefined) ?? "";
@@ -394,11 +399,13 @@ export function EditorConhecimento({
   // depois de salvar, o formulário dá lugar à janela de conhecimento ou de comércio: nada dele fica pendente
   const releaseGuard=useUnsavedGuard(origin ?? "secao:compendio", !registroParaSaber && !registroParaComercio && (mudouVital || mudouRegistro));
   // os textos editados viram as seções que o jogador recebe (vazio: volta ao texto do catálogo na próxima atualização)
+  const descricaoMudou = category === "monster" && !!entry && text !== textoBase;
   const sheetComTextos = (atual: Conhecimento["sheet"]) => {
-    if (!textosMudados.length) return atual;
-    const ks = textosMudados.map(t => t.k);
-    return [...(atual ?? []).filter(x => !ks.includes(x.k)), ...textosMudados.filter(t => sobre[t.campo!]!.trim()).map(t => ({ k: t.k, l: t.l, v: sobre[t.campo!]!.trim() }))];
+    if (!textosMudados.length && !descricaoMudou) return atual;
+    const ks = [...textosMudados.map(t => t.k), ...(descricaoMudou ? ["con-descricao"] : [])];
+    return [...(atual ?? []).filter(x => !ks.includes(x.k)), ...(descricaoMudou && semReferencias(text).trim() ? [{ k: "con-descricao", l: "Descrição", v: semReferencias(text).trim() }] : []), ...textosMudados.filter(t => sobre[t.campo!]!.trim()).map(t => ({ k: t.k, l: t.l, v: sobre[t.campo!]!.trim() }))];
   };
+  const atualDoServidor = useRef<Conhecimento>();
   const save = async () => {
     if (!api || !active || busy) return;
     if(mudouVital&&estadoVital==="morto"&&!(await confirmarApp(`Confirmar a morte de ${title}? Isso altera o estado vital, sem excluir a ficha.`,{titulo:"Confirmar morte",acao:"Confirmar morte",perigo:true})))return;
@@ -406,6 +413,12 @@ export function EditorConhecimento({
     setError("");
     try {
       if (novaForma) { await salvarDescoberta(); return; }
+      // a visibilidade gravada antes mudou a versão e as seções do registro: parte-se do que está salvo agora
+      if (antesDeSalvar && entry) {
+        await antesDeSalvar();
+        const atual = (await api.list(active.campaign.id)).find(x => x.id === entry.id);
+        if (atual) { atualDoServidor.current = atual; }
+      }
       const alteraVinculos=mudouVital||cargosMudados.length>0||removidos.length>0||adicionados.length>0||Object.values(ligacoes).some(Boolean);
       const atomica=alteraVinculos&&!!api.salvarEdicao&&!!await api.edicaoAtomica?.();
       // Criação sem a 0023: o registro é salvo e os vínculos pendentes são criados em seguida (cancelar antes não cria nada).
@@ -421,7 +434,7 @@ export function EditorConhecimento({
       }
       if (file) validarImagemConhecimento(file);
       let id = entry?.id ?? created.current?.id ?? null;
-      let version = entry?.version ?? created.current?.version ?? 0;
+      let version = atualDoServidor.current?.version ?? entry?.version ?? created.current?.version ?? 0;
       const data: EdicaoConhecimento = {
         category,
         systemId: entry?.systemId ?? "dnd5e-2014",
@@ -432,7 +445,7 @@ export function EditorConhecimento({
         secret,
         fields: Object.fromEntries(Object.entries(!entry && ehDescoberta ? { ...fields, type: tipo } : category === "npc" ? { ...fields, knownName: fields.publicName ?? "" } : { ...fields, ...Object.fromEntries(textosMudados.map(t => [t.campo!, sobre[t.campo!]!.trim()])) }).filter(([k, v]) => v.trim() && !ligacoes[k])),
         framing,
-        sheet: definition ? secoesDaDefinicao(definition) : sheetComTextos(entry?.sheet),
+        sheet: definition ? secoesDaDefinicao(definition) : sheetComTextos(atualDoServidor.current?.sheet ?? entry?.sheet),
         registered: entry?.registered,
         imagePath: removeImage ? undefined : entry?.imagePath,
       };
@@ -460,11 +473,11 @@ export function EditorConhecimento({
         if(falhas.length)avisarAtencao(`O registro foi salvo, mas ${falhas.length} vínculo(s) não puderam ser criados (${falhas.join(', ')}). Adicione-os pela página do registro.`);
       } else id=atomica?await api.salvarEdicao!(active.campaign.id,id,version,{...data,imagePath},{remover:removidos,adicionar:novos,...(cargosMudados.length?{cargos:cargosMudados}:{}),referencias:referencias.filter(r=>novos.some(n=>n.source===r.token||n.target===r.token)),...(mudouVital?{estado:{anterior:entry!.vitalStatus??"vivo",valor:estadoVital}}:{})}):await api.save(active.campaign.id,id,version,{...data,imagePath});
       if (removeImage && id && category === "npc" && entry?.characterSheet && fichas) await esquecerRetratoDaFicha(fichas, id);
-      if (comOlhos && id && (textosMudados.length > 0 || [...liberadas].sort().join() !== liberadasIniciais.current || (comAparece && aparece !== apareceInicial.current) || Object.keys(vinculosMudados()).length > 0)) {
+      if (comOlhos && id && (textosMudados.length > 0 || descricaoMudou || [...liberadas].sort().join() !== liberadasIniciais.current || (comAparece && aparece !== apareceInicial.current) || Object.keys(vinculosMudados()).length > 0)) {
         const atual = (await api.list(active.campaign.id)).find(x => x.id === id);
         if (atual) {
           const chaves = (atual.revealed ?? []).filter(k => !chavesDoOlho.includes(k));
-          await api.reveal(active.campaign.id, id, atual.version, { visible: comAparece ? aparece : atual.visible, revealed: [...chaves, ...liberadas], category: atual.category, links: vinculosMudados(), ...(category === "monster" ? { level: nivelDe(atual) } : {}), ...(textosMudados.length ? { sheet: sheetComTextos(atual.sheet) } : {}) });
+          await api.reveal(active.campaign.id, id, atual.version, { visible: comAparece ? aparece : atual.visible, revealed: [...chaves, ...liberadas], category: atual.category, links: vinculosMudados(), ...(category === "monster" ? { level: nivelDe(atual) } : {}), ...(textosMudados.length || descricaoMudou ? { sheet: sheetComTextos(atual.sheet) } : {}) });
         }
       }
       if (category === "npc" && api.salvarGrupoDeNpcs) {
@@ -707,7 +720,7 @@ export function EditorConhecimento({
         {campos.filter((f) => f.id === "summary").map((f) => ({ ...f, label: "Resumo curto" })).map(campo)}
         <CampoRico label="Notas do mestre" value={secret} maxLength={4000} onChange={setSecret} citaveis={citaveis} /></details>
       : <CampoRico label={documento ? "Anotações privadas do mestre" : "Notas do mestre"} value={secret} maxLength={4000} onChange={setSecret} citaveis={citaveis} />}
-      {!documento && category !== "npc" && <div className="cd-editor-saber"><strong>O que os jogadores veem</strong>
+      {!documento && category !== "npc" && category !== "monster" && <div className="cd-editor-saber"><strong>O que os jogadores veem</strong>
         <p className="muted">{entry ? `Hoje: ${rotuloDoNivel(nivelDe(entry), entry.category)}.` : "Um registro novo fica oculto dos jogadores até você liberar."} Escolha o nível e confira a prévia do jogador.</p>
         <button type="button" className="btn-secondary" disabled={busy || !title.trim()} onClick={() => { verDepois.current = true; void save().finally(() => { verDepois.current = false; }); }}><Eye size={14} aria-hidden="true"/> Escolher o que os jogadores veem (salva antes)</button></div>}
       </div>

@@ -14,7 +14,7 @@ import { PertencesNpc } from "./npc/PertencesNpc";
 import { useNpcEmAbas } from "./npc/PaginaNpc";
 import { FilePlus2 } from "lucide-react";
 import { PersonagensPanel } from "./Personagens";
-import { MenuDeAcoes, type AcaoDeMenu } from "./ui/MenuDeAcoes";
+import { MenuDeAcoes } from "./ui/MenuDeAcoes";
 import { FichaDoNpc } from "./npc/FichaDoNpc";
 import {VoltarPaginaContext} from "./voltarPagina";
 import { RetratoQuadrado } from "./RetratoCombate";
@@ -58,8 +58,6 @@ import {
   ChevronRight,
   Swords,
   Skull,
-  UserRound,
-  Shield,
 } from "lucide-react";
 import "./compendio/compendio-categorias.css";
 // Compêndio: ponto de entrada da seção (painel do catálogo) e da página de item (aba `item:<id>`, aberta pelo inventário do criador e pelos pacotes).
@@ -401,12 +399,11 @@ function PaginaFichaTecnica({instancia,onAgir,avisoDeVida,alcunha,definitionId,n
  return <><FichaMonstro key={memoria} {...ficha} onEditarFicha={onEditarFicha} acoes={menu}/>{sobre}</>;
 }
 
-const partesDaCriatura=(abrir:(s:SecaoDaCriatura)=>void):AcaoDeMenu[]=>[{rotulo:'Sobre',icone:UserRound,acao:()=>abrir('identidade')},{rotulo:'Estatísticas',icone:Shield,acao:()=>abrir('estatisticas')},{rotulo:'Habilidades',icone:Swords,acao:()=>abrir('habilidades')}];
 /** NPC com ficha de criatura própria: o Editar do cabeçalho e o das seções abrem o editor único, como no Bestiário. */
 function FichaDeNpcComEditor({efetiva,npc,ficha,menu,sobre}:{efetiva:Definicao;npc:Conhecimento;ficha:ComponentProps<typeof FichaMonstro>;menu?:ReactNode;sobre?:ReactNode}){
  const [secao,setSecao]=useState<SecaoDaCriatura>(),acoes=useContext(AcoesDoRegistroContext);
  // "Editar identidade" no menu repetiria o Editar
- const unicas=acoes?{...acoes,editar:()=>setSecao('identidade'),partesDeEdicao:partesDaCriatura(setSecao),menu:acoes.menu.filter(a=>a.rotulo!=='Editar identidade')}:null;
+ const unicas=acoes?{...acoes,editar:()=>setSecao('identidade'),menu:acoes.menu.filter(a=>a.rotulo!=='Editar identidade')}:null;
  return <><AcoesDoRegistroContext.Provider value={unicas}>
    <FichaMonstro {...ficha} acoes={menu} onEditarFicha={aba=>setSecao(aba==='habilidades'||aba==='magias'?'habilidades':'estatisticas')}/>
   </AcoesDoRegistroContext.Provider>
@@ -426,7 +423,7 @@ function FichaDoCatalogo({efetiva,registro,ficha,onOpenContent}:{efetiva:Definic
  const abrirEm=useAbrirEmAba(),alvoDaPagina=monstroSpec(efetiva.id,efetiva.nome);
  // o mesmo menu do cartão da criatura: abrir, ações do registro e do catálogo
  const menu=[{rotulo:'Abrir em nova guia',icone:ExternalLink,acao:()=>abrirEm.abrir(alvoDaPagina)},{rotulo:'Abrir no painel lateral',icone:ExternalLink,acao:()=>abrirEm.aoLado(alvoDaPagina)},...[...doRegistro.filter(a=>a.rotulo!=='Editar'),...catalogo.acoes.filter(a=>a.rotulo!=='Editar nesta campanha')].map((a,i)=>i===0?{...a,separa:true}:a)];
- return <><AcoesDoRegistroContext.Provider value={{editar:catalogo.disponivel?()=>setSecao('identidade'):editarRegistro,partesDeEdicao:catalogo.disponivel?partesDaCriatura(setSecao):undefined,menu,rotulo:'Mais ações da criatura',olho}}>
+ return <><AcoesDoRegistroContext.Provider value={{editar:catalogo.disponivel?()=>setSecao('identidade'):editarRegistro,menu,rotulo:'Mais ações da criatura',olho}}>
    <FichaMonstro {...ficha} inventario={ficha.inventario??<TabelaDeLootDaCriatura monstroId={efetiva.id} nome={efetiva.nome}/>} nota={catalogo.personalizado} onEditarFicha={catalogo.disponivel?aba=>setSecao(aba==='habilidades'||aba==='magias'?'habilidades':'estatisticas'):undefined}/>
   </AcoesDoRegistroContext.Provider>
   {daCampanha.falha&&<p role="alert" className="notice err">{daCampanha.falha}</p>}
