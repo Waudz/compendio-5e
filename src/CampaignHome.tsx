@@ -67,7 +67,7 @@ export function DiarioPrevia({ campaignId, isMaster, fonte, onOpenContent, memor
   const st = useFonte(`${campaignId}|${papel}|${v}|${useModoJogador().ativa}`, fonte ? () => fonte.maisRecente(campaignId, papel) : null, memoria);
   let corpo;
   if (!st) corpo = <p className="muted" data-testid="diario-indisponivel">O Diário ainda não está disponível nesta versão.</p>;
-  else if (st.s === "carregando") corpo = <Esqueleto forma="linhas" texto="Carregando o Diário…" onTentar={st.recarregar}/>;
+  else if (st.s === "carregando") corpo = <Esqueleto forma="diario" texto="Carregando o Diário…" onTentar={st.recarregar}/>;
   else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button type="button" className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
   else {
     const e: EntradaDiario | null = st.data ? maisRecenteCompartilhada([st.data]) : null;   // defesa: privada nunca aparece aqui
@@ -103,7 +103,7 @@ export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false,
   ];
   let corpo;
   if (!st) corpo = <p className="muted" data-testid="aventureiros-indisponivel">Os personagens ainda não estão disponíveis nesta versão.</p>;
-  else if (st.s === "carregando") corpo = <Esqueleto forma="linhas" n={3} texto="Carregando aventureiros…" onTentar={st.recarregar}/>;
+  else if (st.s === "carregando") corpo = <Esqueleto forma="pessoas" n={6} texto="Carregando aventureiros…" onTentar={st.recarregar}/>;
   else if (st.s === "erro") corpo = <div className="notice err" role="alert">{st.msg} <button type="button" className="btn-link" onClick={st.recarregar}>Tentar de novo</button></div>;
   else if (linhas.length === 0) corpo = <p className="muted" data-testid="aventureiros-vazio">Nenhum aventureiro vinculado a esta campanha.</p>;
   else corpo = <CartoesCategoria rows={linhas} view="lista" onOpen={onOpenContent} listLabel="Aventureiros e companheiros" enxuto padraoPersonagem/>;
@@ -113,18 +113,22 @@ export function Aventureiros({ campaignId, fonte, onOpenContent, mestre = false,
 
 /** Locais fixados (no máximo 2, os primeiros da ordem de fixação) com foto retangular, e o acesso aos Documentos. */
 export function LocaisFixados({ onOpen, mestre }: { onOpen: (s: TabSpec, mode?: NavMode) => void; mestre: boolean }) {
-  const { rows } = useLinhasCampanha(), fx = useFixados("locais"), { aoClicarDireito } = useAbrirEmAba(), escolhidos = useLocaisDoInicio().ids;
+  const { rows } = useLinhasCampanha(), fx = useFixados("locais"), { aoClicarDireito } = useAbrirEmAba(), { ids: escolhidos, esperando } = useLocaisDoInicio();
   const locais = rows.filter(r => r.category === "location");
   // 1) os que o mestre escolheu para todos (0088); 2) os fixados da própria pessoa; sem nenhum, a seção não aparece (nada de locais sorteados)
   const doMestre = (escolhidos ?? []).map(id => locais.find(l => l.id === id)).filter((l): l is LinhaCompendio => !!l);
   const pessoais = fx.ordenar(locais);
   const fixados = (doMestre.length ? doMestre : pessoais.length ? pessoais : []).slice(0, 2);
+  // enquanto a escolha do mestre não chega (no máximo 6 s), a seção mostra o esqueleto das fotos em vez de aparecer de repente
+  const [espera, setEspera] = useState(true);
+  useEffect(() => { const t = window.setTimeout(() => setEspera(false), 6000); return () => window.clearTimeout(t); }, []);
+  const carregando = espera && esperando && fixados.length === 0;
   const pais = usePais(useCampaigns().active?.campaign.id, fixados);
   const tipoDe = (l: LinhaCompendio) => tipoEmLugar(l.entry?.fields?.type, locais.find(x => x.id === pais?.get(l.id))?.title) || l.subtitle;
   return <section className="home-sec home-locais" aria-label="Locais em destaque">
-    {(fixados.length > 0 || mestre) && <div className="home-locais-topo"><h2><MapPin size={16} aria-hidden="true"/> Locais em destaque</h2>
+    {(fixados.length > 0 || mestre || carregando) && <div className="home-locais-topo"><h2><MapPin size={16} aria-hidden="true"/> Locais em destaque</h2>
       <button type="button" className="btn-link home-gerenciar" onClick={() => onOpen({ kind: "categoria", ref: "locais", title: "Locais" })}>Todos os locais →</button></div>}
-    {fixados.length > 0 ? <ul className="home-locais-lista" data-n={fixados.length}>{fixados.map(l => <li key={l.id}><button type="button" className="home-local" onClick={() => onOpen(l.spec)} onContextMenu={ev => aoClicarDireito(ev, l.spec)}>
+    {carregando ? <Esqueleto forma="locais" n={2} texto="Carregando locais…"/> : fixados.length > 0 ? <ul className="home-locais-lista" data-n={fixados.length}>{fixados.map(l => <li key={l.id}><button type="button" className="home-local" onClick={() => onOpen(l.spec)} onContextMenu={ev => aoClicarDireito(ev, l.spec)}>
         <span className="home-local-foto">{l.entry ? <ImagemRegistro entry={l.entry} tamanho={320}/> : <MapPin size={22} aria-hidden="true"/>}</span>
         <span className="home-local-texto"><strong>{l.title}</strong><small>{tipoDe(l)}</small></span></button></li>)}</ul>
       // sem fixados: o jogador não vê a seção (só o botão Documentos); o mestre ganha um convite discreto que leva à lista de Locais

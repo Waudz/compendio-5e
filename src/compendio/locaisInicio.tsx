@@ -18,7 +18,7 @@ export function useLocaisDoInicio() {
   useEffect(() => {
     if (!api?.locaisDoInicio || !cid) return;
     let vivo = true;
-    void api.locaisDoInicio(cid).then(v => { if (vivo) { dados.set(cid, v); mudou(); } }, () => { /* sem servidor: segue com os fixados */ });
+    void api.locaisDoInicio(cid).then(v => { if (vivo) { dados.set(cid, v); mudou(); } }, () => { /* sem servidor: segue com os fixados */ if (vivo) { dados.set(cid, null); mudou(); } });
     return () => { vivo = false; };
   }, [api, cid]);
   const ids = cid ? dados.get(cid) ?? null : null;
@@ -28,7 +28,7 @@ export function useLocaisDoInicio() {
     dados.set(cid, depois); mudou();
     void api.locaisDoInicioGravar(cid, depois).catch(() => { dados.set(cid, antes); mudou(); });
   };
-  return { ids, alternar, podeEscolher: !!api?.locaisDoInicioGravar && ids !== null };
+  return { ids, alternar, esperando: !!api?.locaisDoInicio && !!cid && !dados.has(cid), podeEscolher: !!api?.locaisDoInicioGravar && ids !== null };
 }
 
 /** "Mostrar no Início" no menu do local, só para o mestre e só quando o servidor sabe guardar a lista. */

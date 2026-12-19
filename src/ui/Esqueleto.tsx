@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { RotateCw, TriangleAlert } from 'lucide-react';
 import './ui.css';
 
-export type FormaDoEsqueleto = 'pagina' | 'cartoes' | 'grade' | 'linhas' | 'ficha';
+export type FormaDoEsqueleto = 'pagina' | 'cartoes' | 'grade' | 'linhas' | 'ficha' | 'diario' | 'locais' | 'pessoas';
 const DEMORA = 20_000;
 
 export function Esqueleto({ texto = 'Carregando…', forma = 'pagina', n = 3, onTentar }: { texto?: string; forma?: FormaDoEsqueleto; n?: number; onTentar?: () => void }) {
@@ -26,6 +26,9 @@ export function Esqueleto({ texto = 'Carregando…', forma = 'pagina', n = 3, on
     {forma === 'pagina' && <div className="esq-bloco" aria-hidden="true">{barra('100%')}{barra('92%')}{barra('70%')}</div>}
     {forma === 'cartoes' && Array.from({ length: n }, (_, i) => <div className="esq-topo esq-cartao" aria-hidden="true" key={i}><span className="esq-imagem"/><span className="esq-textos">{barra('55%', 'alta')}{barra('35%')}</span></div>)}
     {forma === 'grade' && <div className="esq-grade-itens" aria-hidden="true">{Array.from({ length: n }, (_, i) => <div className="esq-cartao esq-cartao-vertical" key={i}><span className="esq-imagem esq-imagem-larga"/><span className="esq-textos">{barra('70%', 'alta')}{barra('45%')}</span></div>)}</div>}
+    {forma === 'diario' && <div className="home-diario-card esq-diario-cartao" aria-hidden="true">{barra('34%')}{barra('70%', 'alta')}{barra('22%')}<span className="esq-textos esq-diario-texto">{barra('100%')}{barra('96%')}{barra('88%')}{barra('60%')}</span>{barra('28%')}</div>}
+    {forma === 'locais' && <div className="home-locais-lista esq-locais-grade" data-n={n} aria-hidden="true">{Array.from({ length: n }, (_, i) => <div className="home-local esq-local" key={i}><span className="home-local-foto esq-imagem esq-foto"/><span className="home-local-texto">{barra('65%')}{barra('40%')}</span></div>)}</div>}
+    {forma === 'pessoas' && <div className="esq-pessoas-grade" aria-hidden="true">{Array.from({ length: n }, (_, i) => <div className="esq-topo esq-pessoa" key={i}><span className="esq-imagem esq-avatar"/><span className="esq-textos">{barra('40%', 'alta')}{barra('78%')}</span></div>)}</div>}
     {forma === 'linhas' && <div className="esq-bloco" aria-hidden="true">{Array.from({ length: n }, (_, i) => <span key={i} className="esq-barra" style={{ width: `${90 - (i % 3) * 18}%` }}/>)}</div>}
   </div>;
 }
