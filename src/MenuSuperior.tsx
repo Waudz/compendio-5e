@@ -89,7 +89,7 @@ export function MenuSuperior({ role, inicio, homeSpec, selecionado, campanha, on
         <House size={18} aria-hidden="true"/><span>Início</span></NavItem>}
       {favoritos.map(i => item(i))}
       {modulos.length > 0 && <div className="topbar-modulos">
-        <button ref={botao} type="button" className={naModulos ? "nav-item selected" : "nav-item"} aria-haspopup="true" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>
+        <button ref={botao} type="button" className={naModulos ? "nav-item selected" : "nav-item"} aria-label="Módulos" aria-haspopup="true" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>
           <LayoutGrid size={18} aria-hidden="true"/><span>Módulos</span><ChevronDown size={14} aria-hidden="true"/></button>
         <div ref={caixa} className={aberto ? "topbar-modulos-painel aberto" : "topbar-modulos-painel"}>
           {modulos.map(g => <div key={g.titulo} role="group" aria-label={g.titulo} className="nav-grupo"><span className="nav-grupo-titulo-fixo">{g.titulo}</span>{g.itens.map(linhaDeModulo)}</div>)}
