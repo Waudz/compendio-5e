@@ -1,0 +1,16 @@
+- generic [ref=e4]:
+  - strong [ref=e6]: Compêndio
+  - generic [ref=e7]:
+    - heading "Entrar" [level=1] [ref=e8]
+    - paragraph [ref=e9]: Entre para acessar suas campanhas e personagens.
+    - generic [ref=e10]:
+      - generic [ref=e11]:
+        - text: E-mail
+        - textbox "E-mail" [ref=e12]
+      - generic [ref=e13]:
+        - text: Senha
+        - textbox "Senha" [ref=e14]
+      - button "Entrar" [ref=e15] [cursor=pointer]
+    - generic [ref=e16]:
+      - button "Criar conta" [ref=e17] [cursor=pointer]
+      - button "Esqueci a senha" [ref=e18] [cursor=pointer]

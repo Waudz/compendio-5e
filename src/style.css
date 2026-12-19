@@ -1945,10 +1945,8 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
   .mobile-simple .campanhas-pagina > h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}
   .campanhas-pagina form :is(.btn-primary,.btn-secondary){align-self:stretch}
   .mobile-simple .config-campanha .cd-heading .badge{display:none}
-  .config-campanha .ficha-subnav.abas-padrao{padding-right:24px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
-  .config-campanha .ficha-subnav.abas-padrao button{padding-inline:12px}
   .capa-editor .row{flex-wrap:nowrap}
-  .capa-editor .row > .btn-secondary{flex:1 1 0;justify-content:center;padding-inline:8px;white-space:nowrap}
+  .capa-editor .row > .btn-secondary{flex:1 1 0;justify-content:center;white-space:nowrap}
 }
 /* Menu: lista contínua, sem uma caixa por grupo nem linha em cada item */
 .menu-pagina.content{gap:6px}
@@ -1963,7 +1961,12 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 @media(max-width:700px){
   .home .home-cover:not([data-com-imagem]) .home-cover-acoes{position:static;order:-1;align-self:flex-end;margin-bottom:6px}
   .ini-prep-topo{gap:8px}
-  .ini-prep-topo .ini-adicionar{flex:0 0 auto;margin:0}
-  .ini-prep-topo .ini-abrir-busca,.ini-prep-topo > .btn-primary{padding-inline:10px;white-space:nowrap}
+  .ini-prep-topo .ini-adicionar{flex:1 1 100%;margin:0}
+  .ini-prep-topo .ini-abrir-busca,.ini-prep-topo > .btn-primary{width:100%;justify-content:center}
+  .ini-prep-topo > .btn-primary:last-child{margin-left:0}
   .ini-prep-topo > .muted{order:3;flex-basis:100%}
 }
+
+/* Abas das Configurações: também no painel lateral do PC, onde a largura é de celular */
+.config-campanha .ficha-subnav.abas-padrao{padding-right:24px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+.config-campanha .ficha-subnav.abas-padrao button{padding-inline:12px}
