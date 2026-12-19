@@ -61,9 +61,14 @@
 @container (max-width: 300px) { .ficha-itens.lista .item-figura { display: none; } .ficha-itens.lista .item-cartao { padding-left: 8px; } }
 /* celular: o nome usa a linha inteira; os controles ficam ao lado dos dados, sem espremer o texto */
 @container (max-width: 420px) {
-  .ficha-itens.lista .item-cartao { grid-template-areas: "nome nome" "dados rodape"; row-gap: 2px; padding-block: 6px; }
+  .ficha-itens.lista .item-cartao { grid-template-areas: "nome nome" "dados rodape"; row-gap: 2px; padding-block: 6px; min-height: 0; }
   .ficha-itens.lista .item-dados { align-self: start; }
+  /* o cartão baixo não tem espaço livre à direita: o selo "Novo" vai para o canto da miniatura, como na grade */
+  .ficha-itens.lista .selo-novo { left: 0; right: auto; border-radius: 6px 0 6px 0; }
+  .ficha-itens.lista .com-selecao .selo-novo { left: 30px; }
   .ficha-itens.lista .item-cartao:has(.item-dados:empty) { grid-template-areas: "nome rodape"; }
+  /* sem ação ao lado da quantidade (Equipar, Usar...), os controles ficam à direita das duas linhas: o cartão perde a faixa só dos controles */
+  .ficha-itens.lista .item-cartao:not(:has(.item-rodape > :not(.qtd-controle, .item-menu):not(:empty))) { grid-template-areas: "nome rodape" "dados rodape"; min-height: 0; }
 }
 .selo-novo { position: absolute; top: 0; right: 0; z-index: 2; padding: 0 6px; font-size: 10px; line-height: 14px; font-weight: 600; color: var(--on-accent); background: var(--accent); border-radius: 0 6px 0 6px; pointer-events: none; }
 
