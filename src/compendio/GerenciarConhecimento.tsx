@@ -28,7 +28,7 @@ import './conhecimento.css';
 export type AbaDaCriatura = 'sobre' | 'estatisticas' | 'habilidades';
 const GRUPOS_DA_ABA: Record<AbaDaCriatura, string[]> = { sobre: ['identidade', 'ecologia', 'descricao', 'detalhes'], estatisticas: ['caracteristicas'], habilidades: ['habilidades'] };
 // já editados no formulário da aba Sobre, com o próprio interruptor
-const DO_FORMULARIO = ['name', 'knownName', 'nickname', 'rumor', 'description', 'image'];
+const DO_FORMULARIO = ['name', 'knownName', 'nickname', 'rumor', 'description', 'image', ...TOPICOS.filter(t => t.texto && t.campo).map(t => 'sheet:' + t.k)];
 export type Rascunho = Pick<Divulgacao, 'visible' | 'revealed' | 'level' | 'sheet'> & { links: Record<string, boolean>; /** Vinculados ainda desconhecidos que passam a ser conhecidos pelo nome. */ apresentar?: string[] };
 const rotulo = (k: string, l: string, categoria: string) => (k === 'name' ? (categoria === 'npc' ? 'Mostrar nome real' : 'Nome verdadeiro') : k === 'image' ? categoria === 'npc' || categoria === 'monster' ? 'Retrato' : 'Imagem' : l);
 
@@ -122,7 +122,7 @@ export function GerenciarConhecimento({ embutido, aba, onAlterado, extras, acima
                 {livre && <button type="button" className="conhecimento-editar" title={aberto ? 'Fechar o texto' : 'Ajustar o texto'} aria-expanded={aberto} aria-label={`Texto de ${c.l}`} onClick={() => setEditando(x => aberto ? x.filter(y => y !== k) : [...x, k])}>{aberto ? <X size={14} aria-hidden="true"/> : <Pencil size={14} aria-hidden="true"/>}</button>}
                 {livre && aberto && <textarea rows={3} aria-label={`${c.l}: texto para os jogadores`} placeholder="Sem texto: os jogadores veem só o nome" value={textos[k] ?? secoesBase.find(s => s.k === k)?.v ?? ''} onChange={e => setTextos(x => ({ ...x, [k]: e.target.value }))}/>}</div>;
             });
-            const faltam = entry.category === 'monster' && g.id === 'ecologia' && secoesBase.some(s => ehConhecimento(s.k)) ? TOPICOS.filter(x => x.texto && !secoesBase.some(s => s.k === x.k) && !(x.k === 'con-descricao' && chaves.some(c => c.k === 'description'))) : [];
+            const faltam = !embutido && entry.category === 'monster' && g.id === 'ecologia' && secoesBase.some(s => ehConhecimento(s.k)) ? TOPICOS.filter(x => x.texto && !secoesBase.some(s => s.k === x.k) && !(x.k === 'con-descricao' && chaves.some(c => c.k === 'description'))) : [];
             return <details key={g.id} open className="conhecimento-secao" aria-label={g.titulo}><summary>{g.titulo}</summary><div className="conhecimento-marcas">{marcas}</div>
               {faltam.length > 0 && <div className="conhecimento-faltam">{faltam.map(x => editando.includes(x.k)
                 ? <label key={x.k}>{x.l}<textarea rows={3} aria-label={`${x.l}: texto para os jogadores`} value={textos[x.k] ?? ''} onChange={e => { const v = e.target.value; setTextos(y => ({ ...y, [x.k]: v })); setLiberadas(y => alternarChaves(y, ['sheet:' + x.k], !!v.trim(), registro)); }}/></label>
