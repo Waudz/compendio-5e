@@ -1970,3 +1970,6 @@ details[open]:not(.galeria-menu) > summary:not(:has(> svg:last-child))::after { 
 /* Abas das Configurações: também no painel lateral do PC, onde a largura é de celular */
 .config-campanha .ficha-subnav.abas-padrao{padding-right:24px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
 .config-campanha .ficha-subnav.abas-padrao button{padding-inline:12px}
+
+/* Ícone + texto nos botões padrão: o SVG estava mais alto que o texto (Bestiário, Encontros) */
+.btn-primary > svg,.btn-secondary > svg{vertical-align:-.15em}
