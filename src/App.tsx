@@ -1,4 +1,5 @@
 import { AdotarRetratosDosNpcs } from "./npc/RetratoDoNpc";
+import { EsqueletoDoApp } from "./ui/Esqueleto";
 import { convitePendente } from "./convite";
 import { nomeDoRegistro } from "./rules/nome-exibicao";
 import {retornoLocal,passosLocais,useVersaoRetornoLocal} from "./retornoLocal";
@@ -21,7 +22,6 @@ import { Action, Actions, Layout, type Model, TabNode, TabSetNode } from "flexla
 import { Maximize, ArrowLeft, ArrowRight, House as HomeIcon, UserRound } from "lucide-react";
 import "flexlayout-react/style/dark.css";
 import { useAuth } from "./AuthContext";
-import { Carregando } from "./ui/Carregando";
 import { ModoJogadorProvider,  useCampaigns } from "./CampaignsContext";
 import {useModoJogador} from "./modoJogador";
 import { ContextMenu, type MenuItem, type MenuState } from "./ContextMenu";
@@ -79,8 +79,7 @@ export default function App() {
   if (!loading && !error) readyFor.current = user.id;
   if (readyFor.current !== user.id && !active) {
     if (error) return <CampaignLoadError/>;
-    return <div className="esq-app"><div className="esq-app-barra" aria-hidden="true"><span className="esq-imagem esq-app-logo"/><span className="esq-barra esq-app-campanha"/><span className="esq-app-abas">{Array.from({ length: 5 }, (_, i) => <span key={i} className="esq-barra"/>)}</span></div>
-      <div className="content"><Carregando texto="Carregando suas campanhas…" forma="pagina"/></div></div>;
+    return <EsqueletoDoApp texto="Carregando suas campanhas…"/>;
   }
   return <ModoJogadorProvider key={user.id}><EspacoComPrevia userId={user.id}/></ModoJogadorProvider>;
 }

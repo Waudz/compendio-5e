@@ -32,3 +32,9 @@ export function Esqueleto({ texto = 'Carregando…', forma = 'pagina', n = 3, on
     {forma === 'linhas' && <div className="esq-bloco" aria-hidden="true">{Array.from({ length: n }, (_, i) => <span key={i} className="esq-barra" style={{ width: `${90 - (i % 3) * 18}%` }}/>)}</div>}
   </div>;
 }
+
+/** Carregamento de entrada: a barra do app já no lugar, com a página por baixo. */
+export function EsqueletoDoApp({ texto }: { texto: string }) {
+  return <div className="esq-app"><div className="esq-app-barra" aria-hidden="true"><span className="esq-imagem esq-app-logo"/><span className="esq-barra esq-app-campanha"/><span className="esq-app-abas">{Array.from({ length: 5 }, (_, i) => <span key={i} className="esq-barra"/>)}</span></div>
+    <div className="content"><Esqueleto texto={texto} forma="pagina"/></div></div>;
+}
