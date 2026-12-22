@@ -1,4 +1,4 @@
-// Migração 0109 (receitas) em PostgreSQL em memória (PGlite). Dados FICTÍCIOS; não é o Supabase hospedado.
+// Migração 0103 (receitas) em PostgreSQL em memória (PGlite). Dados FICTÍCIOS; não é o Supabase hospedado.
 import { randomUUID } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -59,7 +59,7 @@ beforeAll(async () => {
   caio = await criar(U.caio, "Brom", {}, []);
 }, 120_000);
 
-describe("receitas (0109)", () => {
+describe("receitas (0103)", () => {
   it("só o mestre lê e grava as receitas; jogador não vê nada", async () => {
     const estado = JSON.stringify({ receitas: { r1: { nome: "Tocha dupla" } } });
     expect((await as(U.mestre, "insert into public.campaign_recipes (campaign_id, state, version) values ($1, $2::jsonb, 1)", [C, estado])).error).toBeUndefined();
@@ -75,6 +75,7 @@ describe("receitas (0109)", () => {
     expect(itens.filter(i => i.itemId === "rope-hempen")).toHaveLength(0);
     expect(itens.find(i => i.itemId === "torch")?.quantity).toBe(2);
     expect(itens.find(i => i.itemId === "lantern-hooded")?.quantity).toBe(1);
+    expect(itens.find(i => i.itemId === "dagger")?.equipped).toBe(true);   // o que não é da receita fica como estava
     expect((await craft(U.mestre, ana, ing, { definition: "lantern-hooded", quantity: 1 }, op)).error).toBeUndefined();
     itens = (await titular(ana)).items;
     expect(itens.find(i => i.itemId === "torch")?.quantity).toBe(2);

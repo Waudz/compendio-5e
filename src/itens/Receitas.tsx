@@ -1,4 +1,4 @@
-/** Receitas de fabricação (0109), só do mestre. O mestre cadastra "estes ingredientes viram este produto"; ao fabricar para um personagem, o servidor
+/** Receitas de fabricação (0103), só do mestre. O mestre cadastra "estes ingredientes viram este produto"; ao fabricar para um personagem, o servidor
  *  gasta os ingredientes do inventário dele e entrega o produto numa só transação (nada muda se faltar algo). Jogadores nunca veem as receitas. */
 import { Hammer, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";

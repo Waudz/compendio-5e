@@ -1,4 +1,4 @@
-// Receitas da campanha na nuvem (migração 0109). Só o mestre; sem nuvem ou sem a tabela, o recurso fica desligado.
+// Receitas da campanha na nuvem (migração 0103). Só o mestre; sem nuvem ou sem a tabela, o recurso fica desligado.
 import { useCallback, useMemo } from "react";
 import type { ApisNuvem } from "./nuvem";
 import type { Receita, Receitas } from "./receitas";

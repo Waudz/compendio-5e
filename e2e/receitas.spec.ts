@@ -1,5 +1,5 @@
 import { test, expect, navigate } from './fixtures';
-// Receitas (0109) no modo demonstração com a nuvem simulada: cadastrar, conferir ingredientes e fabricar. O banco de verdade é testado em supabase/receitas-0109.test.ts.
+// Receitas (0103) no modo demonstração com a nuvem simulada: cadastrar, conferir ingredientes e fabricar. O banco de verdade é testado em supabase/receitas-0103.test.ts.
 test('receitas: o mestre cria a receita, vê o que falta e fabrica', async ({ page }, info) => {
   await page.goto('?demo=mestre&nuvem=1');
   await expect(page.getByRole('heading', { name: 'Sociedade do Véu Negro', exact: true })).toBeVisible();

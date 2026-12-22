@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Receitas: o mestre cadastra, confere os ingredientes do personagem e fabrica; o servidor (0109) faz o gasto, testado no banco local. */
+/** Receitas: o mestre cadastra, confere os ingredientes do personagem e fabrica; o servidor (0103) faz o gasto, testado no banco local. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 

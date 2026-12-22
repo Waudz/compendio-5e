@@ -10,7 +10,7 @@ import type { Receitas } from "./receitas";
 import type { TabelasDeLoot } from "./lootTabela";
 import { criarApiLinhaCombate, type ApiLinha } from "./linhaRemota";
 
-export type ApisNuvem = { combate: ApiLinha<EstadoCombate>; encontros: ApiLinha<Encontro[]>; /** Tabelas de loot das criaturas (migração 0090). */ tabelasDeLoot?: ApiLinha<TabelasDeLoot>; /** Receitas de fabricação (migração 0109). */ receitas?: ApiLinha<Receitas> };
+export type ApisNuvem = { combate: ApiLinha<EstadoCombate>; encontros: ApiLinha<Encontro[]>; /** Tabelas de loot das criaturas (migração 0090). */ tabelasDeLoot?: ApiLinha<TabelasDeLoot>; /** Receitas de fabricação (migração 0103). */ receitas?: ApiLinha<Receitas> };
 /** Permite injetar as APIs (testes e demonstração). Sem provedor, a nuvem só liga com VITE_COMBATE_REMOTO=1 e cliente Supabase configurado. */
 export const NuvemContext = createContext<ApisNuvem | null>(null);
 export const nuvemHabilitada = () => import.meta.env.VITE_COMBATE_REMOTO === "1";

@@ -1,10 +1,10 @@
--- 0109 (NÃO aplicada): receitas de fabricação da campanha.
+-- 0103 (NÃO aplicada): receitas de fabricação da campanha.
 -- Aditiva: cria uma tabela nova e duas funções novas; nenhum dado existente é lido ou alterado.
 --  * `campaign_recipes`: uma linha por campanha com o JSON das receitas e uma versão (gravação otimista, como os encontros e o loot);
 --    só o mestre da campanha lê e grava (RLS): jogadores nunca veem as receitas.
 --  * `codex_craft(campanha, personagem, ingredientes, produto, operação)`: só o mestre. Gasta os ingredientes do inventário do personagem
 --    e entrega o produto, tudo ou nada na mesma transação; repetir a mesma operação não faz nada a mais.
--- Rollback: supabase/rollback/0109_receitas_down.sql (apaga só esta tabela e estas funções).
+-- Rollback: supabase/rollback/0103_receitas_down.sql (apaga só esta tabela e estas funções).
 begin;
 
 create table public.campaign_recipes (
@@ -55,7 +55,7 @@ grant execute on function public.codex_craft_capability() to authenticated;
 -- Só conta o que está no inventário SEM estar equipado e com o mesmo item (aparências não identificadas não entram).
 create function public.codex_craft(p_campaign uuid, p_character uuid, p_ingredients jsonb, p_product jsonb, p_operation uuid) returns void
 language plpgsql security definer set search_path = '' as $$
-declare s public.character_sheets; lista jsonb; d jsonb; ing jsonb; linha jsonb; idx int; faltam int; tira int; tem int; produto text; qtd int; ids text[] := '{}'; id_ text;
+declare s public.character_sheets; lista jsonb; d jsonb; ing jsonb; linha jsonb; idx int; faltam int; tira int; tem int; produto text; qtd int; ids text[] := '{}'; id_ text; zerados int[] := '{}';
 begin
   if auth.uid() is null or not public.is_master(p_campaign) then raise exception 'sem_permissao' using errcode = '42501'; end if;
   if p_operation is null or jsonb_typeof(p_ingredients) <> 'array' or jsonb_array_length(p_ingredients) not between 1 and 12 or jsonb_typeof(p_product) <> 'object' then
@@ -82,11 +82,12 @@ begin
       continue when linha ->> 'itemId' is distinct from id_ or coalesce((linha ->> 'equipped')::boolean, false) or coalesce(linha ->> 'quantity', '') !~ '^[0-9]{1,7}$';
       tem := (linha ->> 'quantity')::int; tira := least(tem, faltam); faltam := faltam - tira;
       lista := jsonb_set(lista, array[idx::text, 'quantity'], to_jsonb(tem - tira));
+      if tem - tira = 0 then zerados := zerados || idx; end if;
     end loop;
     if faltam > 0 then raise exception 'ingredientes_insuficientes' using errcode = '23514'; end if;
   end loop;
-  -- some a linha que zerou
-  lista := coalesce((select jsonb_agg(e order by n) from jsonb_array_elements(lista) with ordinality t(e, n) where (e ->> 'quantity') <> '0' or jsonb_typeof(e -> 'quantity') <> 'number'), '[]'::jsonb);
+  -- tira só as linhas que ESTA fabricação zerou; o resto do inventário (inclusive linhas sem quantity ou que já estavam com 0) fica como estava
+  lista := coalesce((select jsonb_agg(e order by n) from jsonb_array_elements(lista) with ordinality t(e, n) where not ((n - 1)::int = any(zerados))), '[]'::jsonb);
   d := jsonb_set(s.draft, '{inventory}', lista);
   d := private_ficha.com_movimento(d, 'Gastou ingredientes para fabricar', produto);
   perform private_ficha.gravar(p_character, d, p_operation, 'transferencia');

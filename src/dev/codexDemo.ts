@@ -261,7 +261,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       store(key + ":depositos", depositosDemo().map((x) => (x.id === d.id ? { ...x, items, prices, coins: d.coins, version: x.version + 1 } : x)));
     },
     excluirDeposito: async (cid, id) => { check(); scope(cid); store(key + ":depositos", depositosDemo().filter((x) => x.id !== id)); },
-    // Fabricação na demonstração: mesma regra do servidor (0109) sobre os inventários locais; só para exercitar a interface.
+    // Fabricação na demonstração: mesma regra do servidor (0103) sobre os inventários locais; só para exercitar a interface.
     fabricacao: async () => true,
     fabricar: async (cid, personagem, ingredientes, produto, operacao) => {
       check(); scope(cid);

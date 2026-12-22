@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { lerReceitas, type Receitas } from "./receitas";
 import type { ApiLinha, ResultadoLinha } from "./linhaRemota";
 
-/** Adaptador da tabela `campaign_recipes` (migração 0109). Uma linha por campanha, só o mestre (RLS); gravação otimista por versão, como o loot. */
+/** Adaptador da tabela `campaign_recipes` (migração 0103). Uma linha por campanha, só o mestre (RLS); gravação otimista por versão, como o loot. */
 const falha = (tipo: "conflito" | "permissao" | "indisponivel" | "invalido", mensagem: string): ResultadoLinha<Receitas> => ({ ok: false, tipo, mensagem });
 const erro = (e: { code?: string; message?: string }): ResultadoLinha<Receitas> =>
   e.code === "42501" || /permission denied|row-level security/i.test(e.message ?? "")

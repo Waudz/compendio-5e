@@ -1,5 +1,5 @@
 // Receitas de fabricação da campanha: o mestre cadastra "estes ingredientes viram este produto" e fabrica para um personagem.
-// Funções puras, sem tela. A gravação é a tabela `campaign_recipes` e a fabricação é `codex_craft` (migração 0109): só o mestre.
+// Funções puras, sem tela. A gravação é a tabela `campaign_recipes` e a fabricação é `codex_craft` (migração 0103): só o mestre.
 export type ItemDaReceita = { itemId: string; nome: string; quantidade: number };
 export type Receita = { id: string; nome: string; produto: ItemDaReceita; ingredientes: ItemDaReceita[]; /** Teste que o personagem faz, só como lembrete para o mestre. */ pericia?: string; cd?: number; nota?: string };
 export type Receitas = Record<string, Receita>;
