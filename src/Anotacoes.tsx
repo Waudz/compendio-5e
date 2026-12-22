@@ -92,7 +92,7 @@ export function AnotacoesPanel(_: { onOpenContent?: (s: TabSpec) => void }) {
   const confirmar = excluindo && <Confirmar titulo="Excluir anotação" texto={`Excluir "${excluindo.title}"?`} acao="Excluir" perigo fazer={() => excluir(excluindo)} onFechar={() => setExcluindo(undefined)}/>;
   return <Explorador id="anotacoes" testid="anotacoes" titulo="Anotações" busca={busca} onBusca={setBusca} rotuloBusca="Buscar nas anotações"
     aberto={!!abertaAqui} onFechar={() => setAberta(undefined)} lateral={listaJsx}
-    criar={<button type="button" className="icon" aria-label="Nova anotação" title="Nova anotação" disabled={criando} onClick={() => void nova()}><Plus size={16} aria-hidden="true"/></button>}>
+    criar={<button type="button" className="icon" aria-label="Nova anotação" title="Nova anotação" disabled={criando} onClick={() => void nova()}><Plus size={16} aria-hidden="true"/><span className="explorador-criar-texto">Nova anotação</span></button>}>
     <div className="content anotacoes-editor">
       {abertaAqui ? <Nota key={abertaAqui.id} id={abertaAqui.id} menu={<MenuDeAcoes rotulo="Ações da anotação" acoes={(() => { const r = notas?.find(x => x.id === abertaAqui.id); return r ? acoesDe(r, false) : []; })()}/>}/>
       : <div className="explorador-vazio"><NotebookPen size={30} aria-hidden="true"/><p>Selecione uma anotação para começar.</p>
