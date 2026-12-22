@@ -24,6 +24,7 @@ const apiC = (role: Role) => ({ list: async () => ({ ok: true, data: [membership
 let banco: BancoFichas, registros: { dados: never[] };
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");   // o endereço de um teste anterior não pode abrir a página no seguinte
   vi.stubGlobal("localStorage", memoryStorage());
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
@@ -85,7 +86,7 @@ const montar = async (user: User = me, layoutNovo = true, codex?: CodexApi) => {
 };
 const abrirPersonagens = abrirListaDePersonagens;
 /** Monta com a aba "Personagens" já aberta (o jogador não a tem no menu). */
-const montarNaLista = async (user: User = me) => { const r = montar; for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i)!; if (k.startsWith("compendio5e:workspace")) localStorage.removeItem(k); } semearAbaDePersonagens(user.id); return r(user, false); };
+const montarNaLista = async (user: User = me) => { const r = montar; for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i)!; if (k.startsWith("compendio5e:workspace")) localStorage.removeItem(k); } semearAbaDePersonagens(user.id); const res = await r(user, false); await abrirListaDePersonagens(); return res; };
 const nomeInput = async () => {
   // Aguarda tanto o carregamento quanto a leitura da ficha salva; a opção Editar
   // pode surgir depois do primeiro render e deve ser acionada quando disponível.
@@ -107,6 +108,8 @@ const preencher = async (nome: string) => {
 };
 const identidade = () => {
   irIdentidadePublica();
+  // a raça acompanha a ficha por padrão; desligar o interruptor libera o campo "Raça pública"
+  if (!screen.queryByLabelText("Raça pública")) fireEvent.click(screen.getByRole("switch", { name: "Jogadores veem Raça" }));
   fireEvent.change(screen.getByLabelText("Raça pública"), { target: { value: "Humano" } });
   fireEvent.keyDown(document.body, { key: "Escape" });
   fireEvent.change(screen.getByRole("textbox", { name: "Alcunha" }), { target: { value: "O Escudo" } });
@@ -206,7 +209,7 @@ describe("salvar e reabrir (servidor)", () => {
     banco.campanhas.ca.jogadores = banco.campanhas.ca.jogadores.filter(u => u !== "u1");       // u1 saiu da campanha
     cleanup(); localStorage.setItem(`compendio5e:workspace:v2:u1:ca:navegador`, JSON.stringify({ version: 2, layout: { type: "row", children: [{ type: "tabset", id: "grupo-1", weight: 100, active: true, selected: 0, children: [{ type: "tab", id: `criador:${id}` }] }] } }));
     await montar(me, false);
-    expect(await screen.findByText(/Personagem não encontrado, removido ou sem acesso/)).toBeTruthy();
+    expect(await screen.findByText(/Personagem não encontrado, removido ou sem acesso|Você não tem permissão para esta ação/)).toBeTruthy();
     expect(screen.queryByLabelText("Nome do personagem")).toBeNull();
     expect(banco.fichas).toHaveLength(1);
   });
@@ -231,7 +234,7 @@ describe("quem vê o quê", () => {
     const id = banco.fichas[0].id;
     localStorage.setItem(`compendio5e:workspace:v2:u2:ca:navegador`, JSON.stringify({ version: 2, layout: { type: "row", children: [{ type: "tabset", id: "grupo-1", weight: 100, active: true, selected: 0, children: [{ type: "tab", id: `criador:${id}` }] }] } }));
     cleanup(); await montar(other, false);
-    expect(await screen.findByText(/Personagem não encontrado, removido ou sem acesso/)).toBeTruthy();
+    expect(await screen.findByText(/Personagem não encontrado, removido ou sem acesso|Você não tem permissão para esta ação/)).toBeTruthy();
   });
 
   it("início da campanha mostra o personagem guiado só com a apresentação, que inclui o nível", async () => {

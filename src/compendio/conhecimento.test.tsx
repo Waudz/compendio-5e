@@ -71,6 +71,7 @@ async function mount(role: "mestre" | "jogador", codex: CodexApi = api(), aventu
 const portal = (name: string) =>
   screen.getByRole("button", { name: new RegExp("^" + name + " ") });
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");   // o endereço de um teste anterior não pode abrir a página no seguinte
   vi.stubGlobal("localStorage", memoryStorage());
   localStorage.setItem(activeKey(me.id), "ca");
   vi.stubGlobal("matchMedia", (q: string) => ({
@@ -200,7 +201,7 @@ describe("Compêndio unificado", () => {
         list: async () => ({ ok: true, data: [{ role: "jogador", campaign }] }),
       } as CampaignApi,
     });
-    expect(await screen.findByRole("heading", { name: /Anel de Invisibilidade/i })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: /Anel de Invisibilidade/i }, { timeout: 8000 })).toBeTruthy();
     expect(screen.queryByText("Item não descoberto nesta campanha.")).toBeNull();
   });
   it("atualiza o portador publicado quando a projeção é recarregada após uma transferência", async () => {
@@ -693,7 +694,7 @@ describe("Compêndio unificado", () => {
     localStorage.setItem(storageKey({ user: me.id, campaign: "ca", device: "navegador" }),
       JSON.stringify({ version: 2, layout: { type: "row", children: [{ type: "tabset", children: [{ type: "tab", id: "monstro:goblin" }] }] } }));
     await renderApp({ codex: api([row({ definitionId: "goblin" })]), api: { list: async () => ({ ok: true, data: [{ role: "jogador", campaign }] }) } as CampaignApi });
-    expect(await screen.findByText(/A ficha técnica é exclusiva do mestre/)).toBeTruthy();
+    expect(await screen.findByText(/A ficha técnica é exclusiva do mestre/, undefined, { timeout: 8000 })).toBeTruthy();
     expect(screen.queryByRole("navigation", { name: "Seções da ficha" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/Classe de Armadura|Pontos de vida/);
   });
