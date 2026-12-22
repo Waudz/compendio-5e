@@ -1,4 +1,4 @@
--- 0104 (NÃO aplicada): procura de itens por local. Só acrescenta duas funções; nenhuma tabela, dado ou permissão existente muda.
+-- 0104 (aplicada em produção em 22/12/2026): procura de itens por local. Só acrescenta duas funções; nenhuma tabela, dado ou permissão existente muda.
 --  * `codex_item_search(campanha, item)`: só o mestre. Devolve onde o item (mesmo itemId, aparência não identificada fica de fora) está agora:
 --    em fichas de personagem, em inventários de NPC e em recipientes/comércios (`codex_storages`), com quantidade, preço (só comércio), se o estoque é ilimitado e o local ligado.
 --    Nada que esteja na lixeira aparece: nota excluída de personagem, NPC, dono ou local do recipiente.

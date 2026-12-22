@@ -1,4 +1,4 @@
--- 0103 (NÃO aplicada): receitas de fabricação da campanha.
+-- 0103 (aplicada em produção em 22/12/2026): receitas de fabricação da campanha.
 -- Aditiva: cria uma tabela nova e duas funções novas; nenhum dado existente é lido ou alterado.
 --  * `campaign_recipes`: uma linha por campanha com o JSON das receitas e uma versão (gravação otimista, como os encontros e o loot);
 --    só o mestre da campanha lê e grava (RLS): jogadores nunca veem as receitas.
