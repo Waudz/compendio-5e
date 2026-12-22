@@ -14,6 +14,7 @@
 .carta-cabecalho .ficha-nomes { align-self: center; min-width: 0; }
 .carta-cabecalho .ficha-acoes { display: flex; justify-content: flex-end; align-items: flex-start; margin: 0; }
 .carta-cabecalho .ficha-acoes:empty { display: none; }
+.carta-cabecalho .ficha-retrato-caixa:empty { display: none; }
 .carta-imagem { display: flex; line-height: 0; }
 .carta-imagem .retrato-q { width: 128px !important; height: 128px !important; border-radius: 10px; }
 .carta-imagem[data-formato=panorama] .retrato-q { width: 168px !important; height: 112px !important; }
