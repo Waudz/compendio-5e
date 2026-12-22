@@ -1,0 +1,18 @@
+/* Receitas de fabricação (0109): lista, editor e conferência de ingredientes. Reaproveita linhas, botões e campos do restante do app. */
+.rec-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rec-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--raio-cartao); background: var(--panel); }
+.rec-linha-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.rec-linha-texto small { color: var(--text-2); font-size: 12px; }
+.rec-linha-acoes { display: flex; align-items: center; gap: 6px; }
+.rec-vazio { margin: 0; }
+.rec-secao { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rec-secao > h3 { margin: 0; font-size: 13px; color: var(--text-2); font-weight: 600; }
+.rec-itens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rec-itens > li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.rec-itens > li:last-child { border-bottom: 0; }
+.rec-duplo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px; }
+.rec-confere > li { grid-template-columns: minmax(0, 1fr) auto; }
+.rec-confere .falta { color: var(--danger); }
+.rec-confere .tem { color: var(--vida-alta); }
+.rec-confere span[data-tem] { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 520px) { .rec-duplo { grid-template-columns: minmax(0, 1fr); } }
