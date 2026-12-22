@@ -3,6 +3,7 @@
 // repetições) e a tela mostra o confirmado com as operações pendentes aplicadas por cima.
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CharacterDraft } from "../rules/character-domain";
+import { aoRetomar } from "../ui/aoRetomar";
 import type { FichasApi } from "../fichas";
 import { aplicarAcao, novaOperacao, type AcaoVital, type EstadoVital, type Vitais } from "./vitais";
 
@@ -102,9 +103,8 @@ export function useVitais(api: FichasApi | null | undefined, ids: readonly strin
     const cancelar = loja.api.assinar(lista.length === 1 ? { characterId: lista[0] } : { campaignId }, () => void ler());
     void ler();
     const t = setInterval(() => { if (document.visibilityState !== "hidden") void ler(); }, INTERVALO_LEITURA);
-    const aoVoltar = () => { if (document.visibilityState !== "hidden") { loja.tentar(); void ler(); } };
-    window.addEventListener("focus", aoVoltar); window.addEventListener("online", aoVoltar); document.addEventListener("visibilitychange", aoVoltar);
-    return () => { vivo = false; cancelar(); clearInterval(t); window.removeEventListener("focus", aoVoltar); window.removeEventListener("online", aoVoltar); document.removeEventListener("visibilitychange", aoVoltar); };
+    const semRetorno = aoRetomar(() => { loja.tentar(); void ler(); }, 10_000);
+    return () => { vivo = false; cancelar(); clearInterval(t); semRetorno(); };
   }, [loja, chave, campaignId]);
   return { loja, carregado: !chave || lido === chave, ver: (id: string) => loja?.ver(id), erro: loja?.erro() ?? null, pendentes: loja?.pendentes() ?? 0 };
 }

@@ -1,6 +1,6 @@
 /** Definição que um registro ou página do Compêndio referencia. A fonte é sempre a definição: o registro guarda só o ID.
  *  A campanha pode substituir uma definição do catálogo (mesmo ID) ou criar a sua (`custom-…`); o catálogo global não muda. */
-import { aoVoltarParaAJanela } from "../ui/aoVoltarParaAJanela";
+import { aoRetomar } from "../ui/aoRetomar";
 import { useEffect, useState } from 'react';
 import { useCampaigns } from '../CampaignsContext';
 import { monstroSchema, type Monstro } from '../catalogue/sistemas/dnd5e-2014/esquemas';
@@ -62,9 +62,9 @@ export function useDefinicoes() {
     const f = () => setVersao(v => v + 1);
     window.addEventListener(EVENTO_CODEX, f);
     const ao = () => { if (document.visibilityState !== 'hidden') f(); };
-    const semFoco = aoVoltarParaAJanela(f); document.addEventListener('visibilitychange', ao); window.addEventListener('online', f); window.addEventListener('pageshow', f);
+    const semRetorno = aoRetomar(f, 30_000);
     const timer = window.setInterval(ao, 120000);
-    return () => { window.clearInterval(timer); window.removeEventListener(EVENTO_CODEX, f); semFoco(); document.removeEventListener('visibilitychange', ao); window.removeEventListener('online', f); window.removeEventListener('pageshow', f); };
+    return () => { window.clearInterval(timer); window.removeEventListener(EVENTO_CODEX, f); semRetorno(); };
   }, []);
   useEffect(() => {
     let vivo = true;
