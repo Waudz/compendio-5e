@@ -100,7 +100,7 @@ describe("comércio pelo local", () => {
     const caminho = within(await screen.findByRole("navigation", { name: "Caminho dos locais" }));
     expect(await caminho.findByRole("button", { name: "Costa da Espada" })).toBeTruthy();
     expect(caminho.getByRole("button", { name: "Julkoun" })).toBeTruthy();
-    expect(caminho.getByText("Forja de Julkoun").getAttribute("aria-current")).toBe("location");
+    expect(caminho.queryByText("Forja de Julkoun")).toBeNull();   // o local aberto é o título, não se repete no caminho
     // o comércio aparece no próprio painel do local, como cartão clicável (sem janela intermediária)
     fireEvent.click(await screen.findByRole("button", { name: "Inventário" }));
     const comercios = within(await screen.findByRole("region", { name: "Estoques de Forja de Julkoun" }));

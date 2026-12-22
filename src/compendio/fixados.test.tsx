@@ -89,7 +89,7 @@ describe("Locais fixados", () => {
     // o local fixado abre o mesmo registro da árvore
     fireEvent.click(within(screen.getByRole("region", { name: "Locais fixados" })).getByRole("button", { name: "Fixado: Julkoun" }));
     const caminho = within(await screen.findByRole("navigation", { name: "Caminho dos locais" }));
-    expect(caminho.getAllByRole("button").map(b => b.textContent)).toEqual(["Locais", "Costa da Espada", "Vale do Delimbiyr", "Julkoun"]);
+    expect(caminho.getAllByRole("button").map(b => b.textContent)).toEqual(["Locais", "Costa da Espada", "Vale do Delimbiyr"]);
     fireEvent.click(caminho.getByRole("button", { name: "Locais" }));
 
     await acao("Mirabar", "Desafixar local"); await acao("Julkoun", "Desafixar local");
