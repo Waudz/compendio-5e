@@ -2,6 +2,8 @@
  *  componente de magia, venenos e jogos. Nomes e valores de referência são fatos de jogo; os textos são próprios.
  *  O valor é de referência: o preço de um comerciante é definido no comércio, e nada vira moeda sozinho. */
 import type { SrdItem } from './item-schema';
+import { itensDeIngrediente, textosDeIngrediente } from './ingredientes';
+import { TEXTOS_DOS_ITENS_DO_COMPENDIO } from './textosDosItensDoCompendio';
 
 type Moeda = 'cp' | 'sp' | 'gp';
 /** [id, nome em português, nome em inglês, valor, moeda, peso em kg (0 = desprezível)] */
@@ -72,8 +74,10 @@ const TEXTO_MATERIAL = 'Material colhido de uma criatura. O valor e o uso depend
 export const itensDoCompendio: readonly SrdItem[] = [
   ...GRUPOS.flatMap(g => g.linhas.map(([id, nome, en, v, u, peso]): SrdItem => ({ id, en, nome, categoria: g.categoria, custo: { v, u }, ...(peso ? { peso } : {}), raridade: 'mundano' }))),
   ...MATERIAIS.map(([id, nome, en]): SrdItem => ({ id: `material-${id}`, en, nome, categoria: 'material-criatura', raridade: 'mundano' })),
+  ...itensDeIngrediente,
 ];
-export const textosDoCompendio: Readonly<Record<string, string>> = Object.fromEntries([...GRUPOS.flatMap(g => g.linhas.map(l => [l[0], g.texto])), ...MATERIAIS.map(l => [`material-${l[0]}`, TEXTO_MATERIAL])]);
+/** Cada item tem texto próprio; o do grupo só vale para o que não tiver. */
+export const textosDoCompendio: Readonly<Record<string, string>> = Object.fromEntries([...GRUPOS.flatMap(g => g.linhas.map(l => [l[0], TEXTOS_DOS_ITENS_DO_COMPENDIO[l[0]] ?? g.texto])), ...MATERIAIS.map(l => [`material-${l[0]}`, TEXTO_MATERIAL]), ...Object.entries(textosDeIngrediente)]);
 const ids = new Set(itensDoCompendio.map(i => i.id));
 /** Item desta lista: o jogador o recebe como exemplar próprio (não depende da lista de itens livres do banco). */
 export const ehDoCompendio = (id: string) => ids.has(id);
