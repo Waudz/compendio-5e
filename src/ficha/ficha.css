@@ -470,7 +470,7 @@ button.marca-visivel:disabled { cursor: default; opacity: .6; }
 .identidade-fixos .ciclo-exibicao select { height: 32px; min-height: 32px; padding-block: 4px; }
 .identidade-fixos .ciclo-aparece { order: 5; flex-basis: 100%; }
 .identidade-fixos .secao-exibicao { order: 6; flex-basis: 100%; }
-.cd-foto-visivel { align-self: stretch; display: flex; justify-content: flex-start; min-height: 16px; }
+.cd-foto-visivel { align-self: stretch; display: flex; justify-content: flex-end; min-height: 16px; }
 
 /* Moedas no celular: uma linha por moeda (ícone, nome, valor e ajuste), com os valores alinhados em coluna */
 @media (max-width: 700px) {

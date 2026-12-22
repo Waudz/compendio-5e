@@ -42,7 +42,7 @@ function JanelaDeProcura({ onFechar }: { onFechar: () => void }) {
   const fontes = useMemo(() => (alvo ? criaturasQueSoltam(tabelas.todas, alvo.id, nomes, itemPorNome) : []), [tabelas.todas, alvo, nomes]);
   return <Modal titulo="Procurar item" onFechar={onFechar} largura={720} sistema="sistema-dnd">
     <div className="rec-secao">
-      <PesquisaDeItens rotulo="Item" nomeDoCampo="Pesquisar item para procurar" permitido={id => !id.startsWith("unid-")} documentos={[]} rotuloDoBotao={nome => `Procurar ${nome}`} onAdicionar={(id, nome) => setAlvo({ id, nome })}/>
+      <PesquisaDeItens rotulo="Item" nomeDoCampo="Pesquisar item para procurar" permitido={id => !id.startsWith("unid-")} documentos={[]} icone={Search} rotuloDoBotao={nome => `Procurar ${nome}`} onAdicionar={(id, nome) => setAlvo({ id, nome })}/>
       {alvo && <h3 className="rec-titulo-resultado">{alvo.nome}</h3>}
       {alvo && !achados && !erro && <p className="muted" role="status">Procurando…</p>}
       {erro && <Aviso t={erro} erro/>}
