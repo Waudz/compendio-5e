@@ -30,3 +30,11 @@
 .exaustao ol { margin:8px 0; padding-left:20px; }
 .exaustao li { color:var(--text-2); }
 .exaustao li.ativo { color:var(--text); font-weight:600; }
+.efeito-prazo { font-size:11px; color:var(--text-2); }
+.efeito-form { display:flex; flex-direction:column; gap:8px; width:min(280px, calc(100vw - 72px)); max-height:70vh; overflow:auto; font-size:13px; text-align:left; }
+.efeito-form .campo { margin:0; min-width:0; align-items:stretch; text-align:left; }
+.efeito-form .campo span { text-align:left; }
+.efeito-form input, .efeito-form select, .efeito-form textarea { width:100%; min-width:0; box-sizing:border-box; margin:0; }
+.efeito-texto { margin:0; font-size:12px; }
+.efeito-linha { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.efeito-form .btn-primary { width:auto; align-self:flex-start; margin:0; }

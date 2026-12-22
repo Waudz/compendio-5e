@@ -4,13 +4,14 @@ import { focoAutomatico } from "./ui/focoAutomatico";
 import { RodapeFormulario } from "./ui/RodapeFormulario";
 import { Dices, Heart, Skull, Swords, Pencil, Gift, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { agirNoCombatente, definirIniciativa, definirPvCombatente, moverNoEmpate, mudarLado, renomearCombatente, rolarD20, textoRolagem, type EstadoCombate, type Lado, type Rolagem } from "./combate";
+import { agirNoCombatente, aplicarEfeito, ajustarPrazoDoEfeito, removerEfeito, definirIniciativa, definirPvCombatente, moverNoEmpate, mudarLado, renomearCombatente, rolarD20, textoRolagem, type EstadoCombate, type Lado, type Rolagem } from "./combate";
 import { numero, rotuloLado } from "./CombateCompartilhado";
 import { ControleNumerico } from "./ControleNumerico";
 import { CriaturaIdentidade } from "./CriaturaIdentidade";
 import { criaturaEmJogoSpec } from "./compendio/navegacao";
 import { BarraDeVida } from "./ui/BarraDeVida";
 import { Condicoes } from "./ui/Condicoes";
+import { EfeitosDeCombate } from "./ui/EfeitosDeCombate";
 import { Exaustao } from "./ui/Exaustao";
 import { pvMaximoComExaustao } from "./ficha/estadoJogo";
 import type { AcaoCriatura } from "./vitais/criatura";
@@ -21,16 +22,16 @@ import { MenuDeAcoes, type AcaoDeMenu } from "./ui/MenuDeAcoes";
 import { Modal } from "./ui/Modal";
 import type { CombatenteVivo } from "./vitais/combate";
 import type { AcaoVital } from "./vitais/vitais";
-import type { HabilidadesDaInstancia } from "./catalogue/sistemas/dnd5e-2014/esquemas";
+import type { HabilidadesDaInstancia, Monstro } from "./catalogue/sistemas/dnd5e-2014/esquemas";
 
 export type Aplicar = (fn: (e: EstadoCombate) => EstadoCombate) => boolean;
 const LADOS: Lado[] = ["aliado", "inimigo", "neutro"];
 
-type Props = { /** Quem tem identidade persistente: 0 PV não é morte; o mestre confirma. */ vital?: { estado: EstadoVitalidade; confirmarMorte: () => void };
+type Props = { /** NPC com ficha de criatura: dá a consulta rápida no celular. */ criaturaNpc?: Monstro; /** Quem tem identidade persistente: 0 PV não é morte; o mestre confirma. */ vital?: { estado: EstadoVitalidade; confirmarMorte: () => void };
   c: CombatenteVivo; atual: boolean; aplicar: Aplicar; naFicha: (c: CombatenteVivo, a: AcaoVital) => boolean; aguardandoFicha: boolean; aoRemover: () => void; bonus: number; retrato: string | null;
   rolagem?: Rolagem; aoRolar: (r: Rolagem) => void; /** Abre o loot da criatura (só quando veio de um encontro). */ aoLoot?: () => void; /** Aba Tesouro da ficha da criatura. */ tesouro?: ReactNode; /** Ações e características próprias da criatura (personalizadas no encontro). */ habilidades?: HabilidadesDaInstancia; /** Grava o nível de exaustão na ficha do personagem. */ aoExaustao?: (nivel: number) => void };
 
-export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, vital, bonus, retrato, rolagem, aoRolar, aoLoot, aoExaustao, tesouro, habilidades }: Props) {
+export function Linha({ criaturaNpc, c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, vital, bonus, retrato, rolagem, aoRolar, aoLoot, aoExaustao, tesouro, habilidades }: Props) {
   const [valor, setValor] = useState("1"), [renomeando, setRenomeando] = useState<string | null>(null), [balao, setBalao] = useState(false);
   const exaustao = c.exaustao ?? 0;
   const quantia = () => { const n = valor.trim() === "" ? 1 : numero(valor); return n !== undefined && Number.isInteger(n) && n > 0 ? n : null; };
@@ -65,7 +66,7 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
     { rotulo: "Remover da iniciativa", icone: Trash2, perigo: true, separa: true, acao: aoRemover }];
   return <li className={`ini-item ini-v2 lado-${c.lado}${c.pvMax && c.pv === 0 ? " derrotado" : ""}${atual ? " atual" : ""}`} aria-current={atual ? "true" : undefined}>
     <div className="ini-v2-id" title={c.nome}>
-      <CriaturaIdentidade preservarAba consultaRapida={c.ref?.tipo === "monstro" ? { pv: c.pv, pvMax: c.pvMax, ca: c.ca === undefined ? undefined : c.ca + (c.modificadores ?? []).reduce((s, m) => s + (m.alvo === "ac" ? m.valor : 0), 0), habilidades } : undefined} nome={c.nome} tipo={c.ref?.tipo ?? "avulso"} retrato={retrato} referencia={c.ref} instancia={{ ...c, habilidades }} tesouro={tesouro} onAgir={c.ref?.tipo === "monstro" ? agir : undefined}
+      <CriaturaIdentidade preservarAba criaturaDoNpc={criaturaNpc} consultaRapida={c.ref?.tipo === "monstro" || (c.ref?.tipo === "npc" && criaturaNpc) ? { pv: c.pv, pvMax: c.pvMax, ca: c.ca === undefined ? undefined : c.ca + (c.modificadores ?? []).reduce((s, m) => s + (m.alvo === "ac" ? m.valor : 0), 0), habilidades } : undefined} nome={c.nome} tipo={c.ref?.tipo ?? "avulso"} retrato={retrato} referencia={c.ref} instancia={{ ...c, habilidades }} tesouro={tesouro} onAgir={c.ref?.tipo === "monstro" ? agir : undefined}
         aba={c.ref?.tipo === "monstro" ? criaturaEmJogoSpec(c.encontro ? { encontro: c.encontro.encontroId, criatura: c.encontro.criaturaId } : { combatente: c.id }, c.nome) : undefined}
         detalhes={<>{rotuloLado[c.lado]}{c.ref ? (c.ref.tipo === "monstro" ? " · Bestiário" : c.ref.tipo === "npc" ? " · NPC" : " · personagem") : ""}{c.ca ? ` · CA ${c.ca + (c.modificadores ?? []).reduce((s, m) => s + (m.alvo === "ac" ? m.valor : 0), 0)}` : ""}</>}/>
     </div>
@@ -98,6 +99,7 @@ export function Linha({ c, atual, aplicar, naFicha, aguardandoFicha, aoRemover, 
     <div className="ini-v2-cond">
       {comNiveis && (c.daFicha ? (exaustao > 0 || aoExaustao) && <Exaustao de={c.nome} nivel={exaustao} onNivel={aoExaustao}/> : <Exaustao de={c.nome} nivel={exaustao} onNivel={nivel => agir({ tipo: "exaustao", nivel })}/>)}
       <Condicoes de={c.nome} ativas={condicoes} semExaustao={comNiveis} onAlternar={condicao}/>
+      <EfeitosDeCombate de={c.nome} efeitos={c.efeitos ?? []} onAplicar={x => void aplicar(e => aplicarEfeito(e, c.id, x))} onRemover={id => void aplicar(e => removerEfeito(e, c.id, id))} onPrazo={(id, d) => void aplicar(e => ajustarPrazoDoEfeito(e, c.id, id, d))}/>
     </div>
     {renomeando !== null && <Modal titulo="Renomear combatente" onFechar={() => setRenomeando(null)} largura={380}
       acoes={<RodapeFormulario podeSalvar={!!renomeando.trim()} onSalvar={() => { aplicar(e => renomearCombatente(e, c.id, renomeando)); setRenomeando(null); }} onCancelar={() => setRenomeando(null)}/>}>

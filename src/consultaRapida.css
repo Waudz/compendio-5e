@@ -23,3 +23,9 @@
   .cr-numeros { grid-template-columns: auto auto minmax(0, 1fr) auto; }
   .cr-linhas > div { grid-template-columns: 7em minmax(0, 1fr); }
 }
+.cr-ataques h2 { font-size: 13px; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.cr-ataques ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cr-ataques li { display: grid; gap: 4px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.ficha-cabecalho .cr-atributos, .ficha-cabecalho .cr-ataques { margin-top: 10px; }
+.cr-ataques .ataque-resultado:empty { display: none; }
+.cr-ataques li .ataque-rolagens { margin: 0; }
