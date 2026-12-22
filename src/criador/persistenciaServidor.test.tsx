@@ -10,7 +10,7 @@ import type { CampaignApi, Membership, Role } from "../campaigns";
 import { activeKey } from "../CampaignsContext";
 import { fichasEmMemoria, novoBancoFichas, type BancoFichas } from "../fichasMemoria";
 import { registrosEmMemoria } from "../registrosMemoria";
-import { abrirListaDePersonagens, semearAbaDePersonagens, me, memoryStorage, other, renderApp } from "../testUtils";
+import { abrirListaDePersonagens, me, memoryStorage, other, renderApp } from "../testUtils";
 import { codexDemo } from "../dev/codexDemo";
 import type { CodexApi } from "../compendio/conhecimento";
 import { armazenamentoLocalExperimental } from "./armazenamento";
@@ -88,8 +88,6 @@ const montar = async (user: User = me, layoutNovo = true, codex?: CodexApi) => {
 const abrirPersonagens = abrirListaDePersonagens;
 /** O jogador abre na própria ficha; os personagens da campanha estão no Início. */
 const irParaInicio = async () => fireEvent.click(await waitFor(() => menu().getByRole("button", { name: "Início" })));
-/** Monta com a aba "Personagens" já aberta (o jogador não a tem no menu). */
-const montarNaLista = async (user: User = me) => { const r = montar; for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i)!; if (k.startsWith("compendio5e:workspace")) localStorage.removeItem(k); } semearAbaDePersonagens(user.id); const res = await r(user, false); await abrirListaDePersonagens(); return res; };
 const nomeInput = async () => {
   // Aguarda tanto o carregamento quanto a leitura da ficha salva; a opção Editar
   // pode surgir depois do primeiro render e deve ser acionada quando disponível.
