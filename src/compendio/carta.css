@@ -44,6 +44,8 @@
 }
 .carta-acoes { display: flex; justify-content: flex-end; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 260px; }
 .carta-acoes button, .carta-acoes .btn-secondary, .carta-acoes .menu-acoes-gatilho { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 6px 12px; border-radius: 7px; margin: 0; }
+/* o menu de ações é só o ícone: sem o recuo lateral dos botões com texto, que espremia o desenho */
+.carta-acoes .menu-acoes-gatilho { padding: 0; width: 34px; justify-content: center; }
 .carta-acoes .cd-registrar { margin: 0; }
 .carta-corpo { margin-top: 14px; border-top: 1px solid var(--line); }
 .carta-fatos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); }
@@ -80,6 +82,7 @@
   .carta { padding-inline: 12px; }
   .content .carta { background: none; border: 0; padding-inline: 0; }
   .carta-acoes button, .carta-acoes .btn-secondary, .carta-acoes .menu-acoes-gatilho { min-height: 40px; }
+  .carta-acoes .menu-acoes-gatilho { width: 40px; }
 }
 
 .cd-card-fim { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
