@@ -87,7 +87,7 @@ describe("validação proporcional ao impacto", () => {
     for (const f of ["validar.yml", "alpha-supabase.yml", "e2e.yml", "preview-demo.yml"]) {
       const workflow = read(".github/workflows/" + f);
       expect(workflow, f).toMatch(/^  workflow_dispatch:$/m);
-      expect(workflow, f).not.toMatch(/^  (push|pull_request|schedule):/m);
+      expect(workflow, f).not.toMatch(f === "validar.yml" ? /^  (push|schedule):/m : /^  (push|pull_request|schedule):/m);   // a validação também roda em todo pull request
     }
     const e2e = read(".github/workflows/e2e.yml");
     expect(e2e).not.toContain("schedule:");
