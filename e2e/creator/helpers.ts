@@ -118,7 +118,7 @@ export async function openEditor(page: Page) {
     await editar.click();
     await page.getByRole('menuitem', { name: 'Raça' }).click();
     await expect(etapasNav(page)).toBeVisible();
-    await etapasNav(page).getByRole('button', { name: /^Identidade/ }).first().click();
+    await irEtapa(page, 'Identidade');
   }
   await expect(etapasNav(page)).toBeVisible();
 }

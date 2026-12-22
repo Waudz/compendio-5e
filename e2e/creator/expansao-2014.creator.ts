@@ -67,7 +67,7 @@ test('SRD 2014: Maga completa escolhas, origem, equipamento e reabre sem perder 
   await checks(page.getByRole('group', { name: /^Idiomas da origem/ }), 2);
   await irEtapa(page, 'Classe');
   await page.getByRole('combobox', { name: 'Nível', exact: true }).selectOption('3');
-  await page.getByRole('combobox', { name: 'Subclasse', exact: true }).selectOption('evocation');
+  await page.getByRole('radiogroup', { name: 'Subclasse', exact: true }).getByRole('radio', { name: 'Evocação', exact: true }).check();
   const prof = page.getByRole('group', { name: /^Proficiências de Mago/ });
   await prof.getByRole('checkbox', { name: 'Arcanismo', exact: true }).check();
   await prof.getByRole('checkbox', { name: 'Investigação', exact: true }).check();
@@ -139,7 +139,7 @@ test('SRD 2014: progressão até 20 preserva dados e as 12 classes aparecem sem 
   await expect(page.getByRole('radiogroup', { name: 'Classe' }).getByRole('radio')).toHaveCount(12);
   await changeClass(page, 'Bárbaro');
   await page.getByRole('combobox', { name: 'Nível', exact: true }).selectOption('20');
-  await page.getByRole('combobox', { name: 'Subclasse', exact: true }).selectOption('berserker');
+  await page.getByRole('radiogroup', { name: 'Subclasse', exact: true }).getByRole('radio', { name: /Fúria|Berserker/ }).first().check();
   await expect(page.getByRole('region', { name: 'Detalhes: Bárbaro' })).toContainText('PV máximo:');
   await irEtapa(page, 'Identidade'); await expect(nameField(page)).toHaveValue('Bárbara 2014');
   await irEtapa(page, 'Classe');
