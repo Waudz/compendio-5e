@@ -61,11 +61,11 @@ export function FormularioIdentidade({ draft, onDraft, identity, onIdentity, ori
     {semNome && (!!draft.name.trim() || identity.name.mode !== "sheet") && <p role="alert" className="notice err">Apresente ao menos o nome ou a alcunha.</p>}
     {/* vêm da ficha; classe e nível são sempre públicos */}
     <div className="identidade-fixos">
-    <dl className="identidade-mecanica">
-      <div className="campo-visivel"><dt>Raça</dt><dd>{origem.race || "—"}</dd>{olhos ? <Marca publico={olhos.liberadas.includes("race")} campo="Raça" onTrocar={() => olhos.trocar("race")}/> : <Marca publico={identity.race.mode === "sheet"} campo="Raça" desativada={somenteFicha} onTrocar={() => alterar("race", identity.race.mode === "sheet" ? { mode: "hidden" } : { mode: "sheet" })}/>}</div>
-      <div className="campo-visivel"><dt>Classe</dt><dd>{origem.characterClass || "—"}</dd>{olhos && <Marca publico={olhos.liberadas.includes("class")} campo="Classe" onTrocar={() => olhos.trocar("class")}/>}</div>
-      <div><dt>Nível</dt><dd>{origem.level || "—"}</dd></div>
-    </dl>
+    <div className="identidade-mecanica" role="group" aria-label="Dados da ficha">
+      <div className="campo-visivel"><span className="mec-rot">Raça</span><span className="mec-valor">{origem.race || "—"}</span>{olhos ? <Marca publico={olhos.liberadas.includes("race")} campo="Raça" onTrocar={() => olhos.trocar("race")}/> : <Marca publico={identity.race.mode === "sheet"} campo="Raça" desativada={somenteFicha} onTrocar={() => alterar("race", identity.race.mode === "sheet" ? { mode: "hidden" } : { mode: "sheet" })}/>}</div>
+      <div className="campo-visivel"><span className="mec-rot">Classe</span><span className="mec-valor">{origem.characterClass || "—"}</span>{olhos && <Marca publico={olhos.liberadas.includes("class")} campo="Classe" onTrocar={() => olhos.trocar("class")}/>}</div>
+      <div><span className="mec-rot">Nível</span><span className="mec-valor">{origem.level || "—"}</span></div>
+    </div>
     {!olhos && identity.race.mode !== "sheet" && <div className="campo-visivel"><label>Raça pública <select aria-label="Raça pública" disabled={somenteFicha} value={identity.race.mode === "custom" ? identity.race.value ?? "" : ""} onChange={e => alterar("race", e.target.value ? { mode: "custom", value: e.target.value } : { mode: "hidden" })}>
         <option value="">Raça oculta</option>{[...new Set([...races2014.map(r => r.name), ...(identity.race.mode === "custom" && identity.race.value ? [identity.race.value] : [])])].map(n => <option key={n}>{n}</option>)}</select></label></div>}
     {olhos?.extras}

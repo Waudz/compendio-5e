@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test';
 const verificador = (page: Page, info: Parameters<typeof evidence>[1]) => {
   const scans: { screen: string; violations: unknown[] }[] = [];
   return { scans, scan: async (screen: string) => {
+    await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined))));   // telas entram com transição: mede só depois de assentar
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     scans.push({ screen, violations: result.violations });
     await evidence(page, info, screen);
@@ -20,7 +21,9 @@ test('WCAG: todas as etapas da criação, a ficha, as janelas do inventário, a 
   await salvarParaFicha(page);
   for (const aba of ['Ficha', 'Habilidades', 'Inventário']) { await abaDaFicha(page, aba).click(); await scan(`ficha-${aba}`); }
   await acaoDoItem(page, 'Arco longo', 'Ver detalhes'); await scan('item-detalhes');
-  await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click();
+  // no computador os detalhes abrem no painel lateral; no celular, numa janela
+  const janela = page.getByRole('dialog').getByRole('button', { name: 'Fechar' });
+  await janela.or(page.getByRole('button', { name: 'Fechar consulta' })).first().click();
   await openEditor(page); await scan('edicao');
   await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await page.getByRole('button', { name: 'Mais ações do personagem', exact: true }).click(); await page.getByRole('button', { name: 'Subir de nível', exact: true }).click();
@@ -28,7 +31,7 @@ test('WCAG: todas as etapas da criação, a ficha, as janelas do inventário, a 
   await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await abaDaFicha(page, 'Inventário').click();
   await acaoDoItem(page, 'Arco longo', 'Ver detalhes');
-  const detalhes = page.getByRole('dialog', { name: 'Arco longo', exact: true });
+  const detalhes = page.getByRole('dialog', { name: 'Arco longo', exact: true }).or(page.getByRole('complementary', { name: 'Painel de consulta' }));
   await expect(detalhes).toBeVisible();
   await expect(detalhes.getByText('Dano', { exact: true })).toBeVisible();
   await expect(detalhes.getByText('Peso', { exact: true })).toBeVisible();

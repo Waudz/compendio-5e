@@ -70,7 +70,8 @@ test('inventário da ficha: adicionar, alterar quantidade, consultar detalhes, u
   await expect(linha).toHaveCount(0);
   await expect(page.getByTestId('estado-salvamento')).toHaveText('Tudo salvo.');
   await acaoDoItem(page, 'Arco longo', 'Ver detalhes');
-  const detalhes = page.getByRole('dialog', { name: 'Arco longo', exact: true });
+  // no computador os detalhes abrem no painel lateral; no celular, numa janela
+  const detalhes = page.getByRole('dialog', { name: 'Arco longo', exact: true }).or(page.getByRole('complementary', { name: 'Painel de consulta' }));
   await expect(detalhes).toBeVisible();
   await expect(detalhes.getByText('Dano', { exact: true })).toBeVisible();
   await expect(detalhes.getByText('Peso', { exact: true })).toBeVisible();
@@ -136,7 +137,7 @@ test('teclado: identidade em ordem e etapas ativadas sem mouse', async ({ page }
   await nameField(page).focus(); await page.keyboard.type('Teclado E2E');
   // depois do nome vem o controle de visibilidade do nome, e só então a alcunha
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Visibilidade de Nome', exact: true })).toBeFocused();
+  await expect(page.getByRole('switch', { name: 'Jogadores veem Nome do personagem', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('textbox', { name: 'Alcunha', exact: true })).toBeFocused();
   // o retrato vem antes do nome: os controles dele são alcançados voltando
@@ -160,8 +161,9 @@ test('teclado: identidade em ordem e etapas ativadas sem mouse', async ({ page }
 test('menus continuam preservando a posição do criador', async ({ page }) => {
   await startCreator(page); await nameField(page).fill('Posição E2E'); await irEtapa(page, 'Origem');
   if (!isMobile(page)) {
+    // sair com alterações não salvas pede confirmação; cancelar mantém o criador na mesma etapa
     await navigate(page, 'Diário');
-    await page.getByRole('tab').filter({ hasText: 'Novo personagem' }).click();
+    await page.getByText('Esta aba tem alterações que serão perdidas').locator('..').getByRole('button', { name: 'Cancelar', exact: true }).click();
     await expect(page.getByRole('radiogroup', { name: 'Origem' })).toBeVisible();
   }
   await equip(page);
