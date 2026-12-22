@@ -391,8 +391,8 @@ export function ArmazenamentosDoLocal({ locationId, nome, tipo, ofertasAtivas = 
   return <div className="arm-secoes" role="group" aria-label={`Comércios e recipientes de ${nome}`}>
     {(parte === "tudo" || parte === "inventario") && habilitado && (proprio || capacidades.inventario) && <section aria-label={`Inventário de ${nome}`}>
       {proprio
-        ? <button type="button" className="btn-secondary" onClick={() => setAberto(true)}>Abrir inventário do local</button>
-        : <button type="button" className="btn-secondary" disabled={criando} onClick={()=>void criar()}>Criar inventário do local</button>}
+        ? <button type="button" className="btn-secondary" onClick={() => setAberto(true)}><Package size={14} aria-hidden="true"/> Abrir inventário do local</button>
+        : <button type="button" className="btn-secondary" disabled={criando} onClick={()=>void criar()}><Plus size={14} aria-hidden="true"/> Criar inventário do local</button>}
       {armz.erro && !proprio && <Aviso erro t={armz.erro}/>}
       {aberto && proprio && <FichaDoDeposito armz={armz} d={proprio} titulo={`Inventário de ${nome}`} onFechar={() => setAberto(false)}/>}
     </section>}
