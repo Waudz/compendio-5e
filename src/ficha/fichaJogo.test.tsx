@@ -38,8 +38,8 @@ const rascunho: CharacterDraft = { id: "novo", name: "Thorin", nickname: "Escudo
     { id: "malha", itemId: "chain-mail", quantity: 1, equipped: false, origin: "acquired" },
     { id: "mochila", itemId: "backpack", quantity: 1, equipped: false, origin: "acquired" },
   ], currentHp: 20, temporaryHp: 0, spentResources: {} };
-const semear = async () => {
-  const r = await fichasEmMemoria(me.id, banco).criar("ca", rascunho, { identity: defaultPublicIdentity(), source: { name: "Thorin", alias: "Escudo de Pedra", display: "both", race: "Anão da Colina", characterClass: "Guerreiro", level: "3", portrait: RETRATO } });
+const semear = async (extras: CharacterDraft["inventory"] = []) => {
+  const r = await fichasEmMemoria(me.id, banco).criar("ca", { ...rascunho, inventory: [...rascunho.inventory, ...extras] }, { identity: defaultPublicIdentity(), source: { name: "Thorin", alias: "Escudo de Pedra", display: "both", race: "Anão da Colina", characterClass: "Guerreiro", level: "3", portrait: RETRATO } });
   if (!r.ok) throw new Error(r.error);
   return r.data.id;
 };
@@ -109,6 +109,18 @@ describe("ficha de jogo", () => {
     cleanup(); sessionStorage.clear(); await abrirFicha();
     expect(screen.getByTestId("ficha-pv").textContent).toMatch(/^18 \//);
     expect(screen.getByRole("button", { name: "Remover condição Envenenado" })).toBeTruthy();
+  });
+
+  it("arma de disparo mostra a munição do inventário com − e +", async () => {
+    await semear([{ id: "arco", itemId: "longbow", quantity: 1, equipped: true, origin: "acquired" }, { id: "flechas", itemId: "arrow", quantity: 20, equipped: false, origin: "acquired" }]);
+    await abrirFicha();
+    irPara("Habilidades");
+    const grupo = within(screen.getByRole("region", { name: "Ataques" })).getByRole("group", { name: /^Munição de Arco longo/ });
+    expect(grupo.textContent).toContain("20");
+    fireEvent.click(within(grupo).getByRole("button", { name: /^Gastar 1 de munição/ }));
+    await waitFor(() => expect(within(screen.getByRole("region", { name: "Ataques" })).getByRole("group", { name: /^Munição de Arco longo/ }).textContent).toContain("19"));
+    fireEvent.click(within(screen.getByRole("region", { name: "Ataques" })).getByRole("button", { name: /^Recuperar 1 de munição/ }));
+    await waitFor(() => expect(within(screen.getByRole("region", { name: "Ataques" })).getByRole("group", { name: /^Munição de Arco longo/ }).textContent).toContain("20"));
   });
 
   it("equipar armadura muda a CA uma única vez e a arma equipada vira ataque; modificador temporário não altera a construção", async () => {
