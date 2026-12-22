@@ -22,6 +22,13 @@ export function catalogoDeServicos(): Servico[] {
   ...padroes.map((p,i)=>({id:`acomodacao-${ids[i]}`,name:`Acomodação ${p}`,category:'Hospedagem',price:acomodacao[i],unit:'Diária'})),
   ...padroes.map((p,i)=>({id:`refeicao-${ids[i]}`,name:`Refeição ${p}`,category:'Refeições',price:refeicao[i],unit:'Diária'})),
   {id:'banquete',name:'Banquete',category:'Refeições',price:{v:10,u:'gp'} as Preco,unit:'Por pessoa'},
+  {id:'transporte-carruagem-entre-cidades',name:'Carruagem entre cidades',category:'Transporte',price:{v:3,u:'cp'} as Preco,unit:'Por 1,5 km'},
+  {id:'transporte-carruagem-na-cidade',name:'Carruagem dentro da cidade',category:'Transporte',price:{v:1,u:'cp'} as Preco,unit:'Por corrida'},
+  {id:'transporte-passagem-de-navio',name:'Passagem de navio',category:'Transporte',price:{v:1,u:'sp'} as Preco,unit:'Por 1,5 km'},
+  {id:'mensageiro',name:'Mensageiro',category:'Transporte',price:{v:2,u:'cp'} as Preco,unit:'Por 1,5 km'},
+  {id:'pedagio-estrada',name:'Pedágio de estrada ou portão',category:'Transporte',price:{v:1,u:'cp'} as Preco,unit:'Por passagem'},
+  {id:'mao-de-obra-especializada',name:'Trabalhador especializado',category:'Mão de obra',price:{v:2,u:'gp'} as Preco,unit:'Diária'},
+  {id:'mao-de-obra-comum',name:'Trabalhador sem especialização',category:'Mão de obra',price:{v:2,u:'sp'} as Preco,unit:'Diária'},
   ...CONSUMO.flatMap(id=>{const i=srdItem(id);return i?.custo?[{id,name:i.nome,category:'Consumo imediato',price:{...i.custo} as Preco,unit:'Por unidade'}]:[];}),
  ];
 }
@@ -39,6 +46,8 @@ export const MODELOS_COMERCIAIS: readonly Modelo[] = [
  // Seleção deliberadamente pequena; nada de importar automaticamente o catálogo mágico inteiro.
  {id:'magicos',nome:'Loja de artigos mágicos',itens:['potion-of-healing'],servicos:[]},
  {id:'estabulo',nome:'Estábulo',itens:['mule','pony','horse-riding','bit-and-bridle','saddle-riding','saddlebags','animal-feed-1-day'],servicos:[]},
+ {id:'transportadora',nome:'Transportes e mensageiros',itens:[],servicos:['transporte-carruagem-entre-cidades','transporte-carruagem-na-cidade','transporte-passagem-de-navio','mensageiro','pedagio-estrada']},
+ {id:'agenciador',nome:'Agência de trabalhadores',itens:[],servicos:['mao-de-obra-especializada','mao-de-obra-comum']},
 ];
 export function prepararModelo(id:string, mercadorias:boolean, servicos:boolean, ilimitado:boolean, unificarConsumo=false) {
  const m=MODELOS_COMERCIAIS.find(m=>m.id===id);if(!m)throw Error('Modelo indisponível.');

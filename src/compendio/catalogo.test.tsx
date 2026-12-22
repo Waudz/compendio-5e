@@ -54,7 +54,7 @@ describe('categorias e carregamento', () => {
   it('mostra Itens, Magias e Monstros; Itens abre primeiro e já está pronto (dados em memória, sem esqueleto)', async () => {
     await montar(); await abrirCompendio();
     expect(voltarDoCatalogo()).toBeTruthy();
-    expect(screen.queryByTestId('compendio-esqueleto')).toBeNull(); expect(contagem()).toBe('710');
+    expect(screen.queryByTestId('compendio-esqueleto')).toBeNull(); expect(contagem()).toBe('760');
   });
 
   it('esqueleto enquanto o pedaço de dados baixa, anunciado por texto; depois a lista aparece', async () => {
@@ -189,7 +189,7 @@ describe('lista, grade e detalhe', () => {
     categoria('Monstros'); await waitFor(() => expect(contagem()).toBe('323'));
     expect((screen.getByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('');
     abrirFiltros(); expect(screen.queryByLabelText('Filtrar por escola')).toBeNull(); expect(screen.getByLabelText('Filtrar por tipo')).toBeTruthy();
-    categoria('Itens'); expect(contagem()).toBe('710');
+    categoria('Itens'); expect(contagem()).toBe('760');
     categoria('Magias'); await waitFor(() => expect((screen.getByLabelText('Pesquisar no Compêndio') as HTMLInputElement).value).toBe('bola de fogo'));
     expect(screen.getByRole('button', { name: /^Filtros/ }).getAttribute('aria-label')).toBe('Filtros (1 ativos)');
   });
