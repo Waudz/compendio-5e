@@ -1,7 +1,7 @@
 /** A pesquisa de itens e documentos, a mesma no inventário do personagem, no do NPC e na escolha de loot: resultado compacto, consulta
  *  integral ao clicar e um "+" para adquirir ou entregar. Quem pode adquirir o quê é decidido por quem usa o componente. */
 import { categoriaDaMesa, nomeDaCategoria } from '../catalogue/categorias-de-item';
-import { Plus } from 'lucide-react';
+import { Plus, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { normalizar } from '../catalogue/nucleo/busca';
 import { combinaComABusca } from './buscaDeItens';
@@ -37,7 +37,8 @@ export function linhasDoItem(id: string): string[] {
   ].filter(Boolean);
 }
 
-export function PesquisaDeItens({ rotulo, nomeDoCampo = rotulo, extras = [], permitido, documentos, rotuloDoBotao, onAdicionar, onDocumento, autoFocus, onCriarItem }: {
+export function PesquisaDeItens({ rotulo, nomeDoCampo = rotulo, extras = [], permitido, documentos, rotuloDoBotao, onAdicionar, onDocumento, autoFocus, onCriarItem, icone: Icone = Plus }: {
+  /** Ícone do botão de cada resultado: + para adicionar (padrão), lupa para só consultar. */ icone?: LucideIcon;
   rotulo: string; nomeDoCampo?: string; /** Itens fora do catálogo de itens (equipamento de origem). */ extras?: { id: string; nome: string }[];
   permitido: (id: string) => boolean; documentos: Documento[]; rotuloDoBotao: (nome: string) => string;
   onAdicionar: (id: string, nome: string) => void; /** Abre a aquisição ou entrega do documento; sem isto, mostra só a leitura. */ onDocumento?: (d: Documento) => void; autoFocus?: boolean; onCriarItem?: (nome: string) => void;
@@ -68,7 +69,7 @@ export function PesquisaDeItens({ rotulo, nomeDoCampo = rotulo, extras = [], per
       {mostrados.map(i => <li key={i.id}>
         <button type="button" className="pesquisa-abrir" aria-label={`Consultar ${i.nome}`} onClick={() => setConsulta({ item: i })}><ImagemDoExemplar itemId={i.id}/>
           <span><strong>{i.nome}</strong>{linhasDoItem(i.id).map(l => <small key={l}>{l}</small>)}</span></button>
-        <button type="button" className="btn-secondary pesquisa-mais" aria-label={rotuloDoBotao(i.nome)} onClick={() => adicionar(i.id, i.nome)}><Plus size={14} aria-hidden="true"/></button>
+        <button type="button" className="btn-secondary pesquisa-mais" aria-label={rotuloDoBotao(i.nome)} onClick={() => adicionar(i.id, i.nome)}><Icone size={14} aria-hidden="true"/></button>
       </li>)}
       {itens.length > mostrados.length && <li className="pesquisa-resto"><button type="button" className="btn-link" onClick={() => setLimite(l => l + 60)}>Mostrar mais ({itens.length - mostrados.length})</button></li>}
       {!itens.length && !docs.length && <li className="muted" role="status">Nenhum item disponível com esse nome.
@@ -76,7 +77,7 @@ export function PesquisaDeItens({ rotulo, nomeDoCampo = rotulo, extras = [], per
       </li>}
     </ul>}
     {consulta?.item && <Modal titulo={consulta.item.nome} onFechar={() => setConsulta(undefined)} sistema="sistema-dnd" largura={560}
-      acoes={<button type="button" className="btn-primary" onClick={() => adicionar(consulta.item!.id, consulta.item!.nome)}><Plus size={14} aria-hidden="true"/> {rotuloDoBotao(consulta.item.nome)}</button>}>
+      acoes={<button type="button" className="btn-primary" onClick={() => adicionar(consulta.item!.id, consulta.item!.nome)}><Icone size={14} aria-hidden="true"/> {rotuloDoBotao(consulta.item.nome)}</button>}>
       <div className="janela-exemplar"><FichaDoExemplar item={{ id: "consulta", itemId: consulta.item.id, quantity: 1 }} imagem={<ImagemDoExemplar itemId={consulta.item.id}/>}/></div>
     </Modal>}
     {consulta?.doc && <Modal titulo={consulta.doc.title} onFechar={() => setConsulta(undefined)} sistema="sistema-dnd" largura={560}><LeitorDocumento doc={consulta.doc}/></Modal>}
