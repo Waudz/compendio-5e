@@ -70,5 +70,89 @@
  },
  "srd51:subclass/evocation": {
   "descricao": "Evocadores estudam a maneira como calor, frio e outras forças se espalham depois de manifestadas. Em viagem, conhecem o peso de conjurar num espaço onde os companheiros e o perigo ocupam o mesmo terreno. Escolha o experimento que levou seu mago a estudar a contenção com o mesmo cuidado que dedica à potência."
+ },
+ "srd51:subclass/tempest": {
+  "descricao": "Clérigos da Tempestade tratam o trovão como oração. Servem a divindades de mares, ventos e tormentas, e sua presença traz um peso no ar, como antes da chuva. Quem joga com eles costuma imaginar alguém que diz o que pensa sem rodeios."
+ },
+ "srd51:subclass/knowledge": {
+  "descricao": "O clérigo do Conhecimento acredita que entender o mundo é uma forma de culto. Coleciona segredos, línguas e histórias, e olha para uma biblioteca como outros olham para um templo. É o aliado ideal para quem precisa de respostas antes de agir."
+ },
+ "srd51:subclass/light": {
+  "descricao": "Servos da luz, estes clérigos queimam o que se esconde e protegem quem teme o escuro. Seu calor é de fogueira e de farol, nunca só de chama. Funcionam bem como guias esperançosos ou como acusadores implacáveis."
+ },
+ "srd51:subclass/nature": {
+  "descricao": "O clérigo da Natureza serve ao equilíbrio dos bosques, das estações e dos animais, mais do que a um templo de pedra. Sua fé tem cheiro de terra molhada. Costuma incomodar quem enxerga a mata só como recurso."
+ },
+ "srd51:subclass/trickery": {
+  "descricao": "Clérigos da Enganação veneram o riso, o disfarce e a pregação de peça. Para eles, a ordem demais também é uma forma de mentira. Podem ser jogadores de caráter bondoso e malandro, desde que a trapaça tenha um propósito."
+ },
+ "srd51:subclass/war": {
+  "descricao": "A fé do clérigo da Guerra se prova no campo de batalha. Ele pode ser capelão de exército, justiceiro ou fanático, mas sempre sabe o que um conflito custa. Aproxima-se de quem gosta de estar na linha de frente com um símbolo sagrado na mão."
+ },
+ "srd51:subclass/totem-warrior": {
+  "descricao": "O Guerreiro Totêmico escolhe um espírito animal que o guia e o acompanha na fúria. A ligação pode ser antiga, herdada de um clã, ou nascida de um encontro marcante. É um caminho que dá ao bárbaro um lado espiritual e muito simbólico."
+ },
+ "srd51:subclass/valor": {
+  "descricao": "Bardos do Colégio da Bravura cantam feitos de guerra e inspiram quem os escuta a ir além. Estão ao lado de heróis, não em plateias distantes. Combinam a presença de um poeta com a coragem de um soldado."
+ },
+ "srd51:subclass/moon": {
+  "descricao": "O Círculo da Lua reúne druidas que vivem a forma selvagem como parte de si, e não como disfarce. Caçam, protegem e se transformam sem hesitar. São a escolha para quem quer um druida de presença física forte."
+ },
+ "srd51:subclass/battle-master": {
+  "descricao": "O Mestre de Batalha enxerga a luta como ofício que se estuda. Conhece manobras, reconhece padrões e comanda o ritmo do combate com treino e disciplina. Combina com soldados de carreira, duelistas e estrategistas."
+ },
+ "srd51:subclass/eldritch-knight": {
+  "descricao": "O Cavaleiro Místico une a espada e o feitiço numa mesma disciplina. Em geral aprendeu magia numa escola militar, numa ordem de cavaleiros ou com um mestre fora do comum. É um guerreiro que pensa em duas linguagens."
+ },
+ "srd51:subclass/shadow": {
+  "descricao": "O Caminho da Sombra ensina o monge a usar o escuro como aliado, aparecendo e desaparecendo sem ruído. Costuma vir de ordens secretas, espiãs ou assassinas. Funciona bem para personagens discretos e de passado reservado."
+ },
+ "srd51:subclass/four-elements": {
+  "descricao": "Quem segue o Caminho dos Quatro Elementos trata terra, água, ar e fogo como extensões do próprio corpo. Aprende disciplinas que imitam as forças da natureza. É uma tradição para quem imagina um monge ligado ao mundo ao redor."
+ },
+ "srd51:subclass/ancients": {
+  "descricao": "O Juramento dos Anciões é dos paladinos que defendem a luz, a vida e a beleza do mundo. São guardiões de lugares e de memórias, alegres e firmes. Seu voto é manter acesa uma chama que muita gente quer apagar."
+ },
+ "srd51:subclass/vengeance": {
+  "descricao": "O Juramento da Vingança é feito por quem decidiu que um mal não ficará sem resposta. Esses paladinos perseguem um alvo até o fim, com frieza e propósito. É um caminho forte para personagens movidos por uma dívida pessoal."
+ },
+ "srd51:subclass/beast-master": {
+  "descricao": "O Mestre das Feras anda sempre ao lado de um companheiro animal, que luta, vigia e conforta. O vínculo é feito de confiança, mais do que de domínio. Combina com quem prefere a estrada e os bichos à companhia de cidades."
+ },
+ "srd51:subclass/assassin": {
+  "descricao": "O Assassino vive de preparo, paciência e golpes decisivos. Estuda alvos, disfarça-se e prefere terminar antes que a luta comece. É um caminho para quem quer um personagem silencioso, calculista e de ofício perigoso."
+ },
+ "srd51:subclass/arcane-trickster": {
+  "descricao": "O Trapaceiro Arcano usa magias para aperfeiçoar o próprio ofício: ilusões e encantos que confundem, distraem e abrem portas. É o ladino que aprendeu que uma boa mentira vale um truque de mágica. Costuma ter jeito de charme e de cuidado."
+ },
+ "srd51:subclass/wild-magic": {
+  "descricao": "Em quem segue a Magia Selvagem, o poder surge de forma instável e imprevisível. Pode ter nascido de uma tempestade, de um acidente ou de uma antepassada que nunca explicou. Jogar assim é aceitar que a magia, às vezes, decide por conta própria."
+ },
+ "srd51:subclass/archfey": {
+  "descricao": "A Arquifada empresta poder a quem fez um pacto com uma criatura do mundo feérico, de encanto e de capricho. A relação pode ser afetuosa e cheia de armadilhas. É um patrono bonito, sorridente e traiçoeiro."
+ },
+ "srd51:subclass/great-old-one": {
+  "descricao": "O Grande Antigo é um patrono de natureza incompreensível, que sussurra de lugares onde a mente humana não chega. O bruxo recebe poder e, em troca, ouve vozes que preferiria não escutar. É um pacto de medo, fascínio e mistério."
+ },
+ "srd51:subclass/abjuration": {
+  "descricao": "A Escola de Abjuração reúne magos que se dedicam a proteger, banir e resistir. São barreiras vivas, que aprendem a negar o dano antes que ele chegue. Costumam ser cautelosos e muito bem preparados."
+ },
+ "srd51:subclass/conjuration": {
+  "descricao": "Magos da Conjuração chamam objetos e criaturas de outros lugares, ou os criam do nada. É uma escola de convocações e de portas entreabertas. Quem estuda isso aprende a pedir com educação e a se garantir com firmeza."
+ },
+ "srd51:subclass/divination": {
+  "descricao": "Na Escola de Adivinhação, o mago estuda presságios, sinais e o que ainda não aconteceu. Sua marca é saber um pouco mais do que deveria. Combina com personagens que parecem sempre esperar o que vai acontecer."
+ },
+ "srd51:subclass/enchantment": {
+  "descricao": "Magos de Encantamento moldam vontades, afetos e decisões alheias. É uma escola de sutileza, em que o melhor feitiço é o que ninguém percebe. Ótima para quem gosta de conversa, intriga e charme."
+ },
+ "srd51:subclass/illusion": {
+  "descricao": "A Escola de Ilusão ensina a enganar os sentidos com imagens, sons e sensações que não existem. Seus magos são criativos e cheios de truques. Costumam resolver problemas fazendo os outros acreditarem no que querem."
+ },
+ "srd51:subclass/necromancy": {
+  "descricao": "A Escola de Necromancia estuda a vida, a morte e o que está entre as duas. Nem todo necromante é vilão: muitos são estudiosos, médicos de cemitério e guardas de segredos. É uma tradição que inquieta, e combina com personagens sombrios e curiosos."
+ },
+ "srd51:subclass/transmutation": {
+  "descricao": "Magos de Transmutação mudam a forma e a natureza das coisas, da pedra à água e ao próprio corpo. É uma escola prática, de alquimistas e de curiosos que não se contentam com o que veem. Gostam de provar que nada é como parece."
  }
 }
