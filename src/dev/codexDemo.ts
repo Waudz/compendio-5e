@@ -261,6 +261,17 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       store(key + ":depositos", depositosDemo().map((x) => (x.id === d.id ? { ...x, items, prices, coins: d.coins, version: x.version + 1 } : x)));
     },
     excluirDeposito: async (cid, id) => { check(); scope(cid); store(key + ":depositos", depositosDemo().filter((x) => x.id !== id)); },
+    // Procura na demonstração: mesma resposta do servidor (0104) sobre os inventários locais.
+    procuraDeItens: async () => true,
+    procurarItem: async (cid, itemId) => {
+      check(); scope(cid);
+      const soma = (itens: { itemId?: string; quantity: number }[]) => itens.filter((i) => i.itemId === itemId).reduce((n, i) => n + i.quantity, 0);
+      const titulo = (id: string | null | undefined) => (id ? read().find((x) => x.id === id)?.title ?? null : null);
+      const deps = depositosDemo().filter((d) => soma(d.items) > 0).map((d) => ({ tipo: d.kind === "estoque" ? "comercio" : "recipiente", id: d.id, nome: d.name, dono: titulo(d.noteId), local: titulo(d.locationId), localId: d.locationId ?? null, quantidade: soma(d.items),
+        preco: (d.prices as Record<string, unknown> | undefined)?.[d.items.find((i) => i.itemId === itemId)?.id ?? ""] ?? null }));
+      const pessoas = invs().filter((g) => soma(g.items) > 0).map((g) => ({ tipo: "personagem", id: g.noteId, nome: titulo(g.noteId) ?? "Personagem", quantidade: soma(g.items) }));
+      return [...deps, ...pessoas];
+    },
     // Fabricação na demonstração: mesma regra do servidor (0103) sobre os inventários locais; só para exercitar a interface.
     fabricacao: async () => true,
     fabricar: async (cid, personagem, ingredientes, produto, operacao) => {

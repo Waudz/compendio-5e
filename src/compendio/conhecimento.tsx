@@ -176,6 +176,8 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       if (m.includes("definicao_inexistente")) throw Error("Um dos itens não existe mais no catálogo da campanha. Nada foi entregue.");
       if (r.error) throw Error("Não foi possível distribuir. Nada foi entregue.");
     },
+    procuraDeItens: async () => { const r = await client.rpc("codex_item_search_capability"); return !r.error && r.data === true; },
+    procurarItem: async (cid, itemId) => { const r = await client.rpc("codex_item_search", { p_campaign: cid, p_item: itemId }); if (r.error) throw Error("Não foi possível procurar agora. Tente de novo."); return r.data; },
     fabricacao: async () => { const r = await client.rpc("codex_craft_capability"); return !r.error && r.data === true; },
     fabricar: async (cid, personagem, ingredientes, produto, operacao) => {
       const r = await client.rpc("codex_craft", { p_campaign: cid, p_character: personagem, p_ingredients: ingredientes.map(i => ({ itemId: i.itemId, quantity: i.quantidade })), p_product: { definition: produto.itemId, quantity: produto.quantidade }, p_operation: operacao });

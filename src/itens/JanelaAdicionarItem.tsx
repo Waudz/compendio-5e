@@ -172,6 +172,7 @@ export function JanelaAdicionarItem({ titulo = "Adicionar item", nomeDoCampo = "
         </ul>
         {(moedas || podeCriarDaMesa) && <button type="button" className="btn-link adicao-criar" onClick={criar}><Pencil size={14} aria-hidden="true"/> Criar item personalizado</button>}
       </div>
+      {revisando && comPreco && <p className="muted">O preço e a variação valem só para este comércio; o catálogo não muda.</p>}
       {revisando && <ul className="adicao-lista" aria-label="Itens selecionados">
         {itens.map(i => <li key={i.chave} className="adicao-revisao">
           <span className="adicao-abrir"><ImagemDoExemplar itemId={i.itemId} baseItemId={i.baseItemId} imageId={i.imageId} proprio={i.pronto?.proprio} nome={i.nome}/><span><strong>{i.customName ?? i.nome}</strong>{i.customName && <small>{i.nome}</small>}{i.pronto?.proprio?.peso != null && <small>{kg(i.pronto.proprio.peso)}</small>}</span></span>

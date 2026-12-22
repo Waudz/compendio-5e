@@ -279,6 +279,9 @@ export interface CodexApi {
   /** A distribuição também entrega a NPC sem ficha (0100). */
   entregaANpc?(): Promise<boolean>;
   distribuirDoCatalogo?(cid: string, pedido: PedidoDeDistribuicao, operacao: string): Promise<void>;
+  /** 0104: onde um item está agora (comércios, recipientes, NPCs e personagens), só mestre. Falso enquanto não aplicada. */
+  procuraDeItens?(): Promise<boolean>;
+  procurarItem?(cid: string, itemId: string): Promise<unknown>;
   /** 0103: fabricar gasta ingredientes do inventário do personagem e entrega o produto, tudo ou nada. Falso enquanto não aplicada. */
   fabricacao?(): Promise<boolean>;
   fabricar?(cid: string, personagem: string, ingredientes: { itemId: string; quantidade: number }[], produto: { itemId: string; quantidade: number }, operacao: string): Promise<void>;
