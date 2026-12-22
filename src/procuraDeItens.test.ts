@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agruparAchados, criaturasQueSoltam, lerAchados } from "./procuraDeItens";
+import { agruparAchados, criaturasQueSoltam, lerAchados, textoDaQuantidade } from "./procuraDeItens";
 
 describe("procura de itens", () => {
   it("lê a resposta do servidor sem quebrar com lixo", () => {
@@ -16,5 +16,13 @@ describe("procura de itens", () => {
     const tabelas = { aranha: [{ id: "1", nome: "Seda", itemId: "silk", chance: 30, quantidade: "1d4" }], goblin: [{ id: "2", nome: "Seda de aranha", chance: 80, quantidade: "1" }, { id: "3", nome: "Ouro", moeda: "gp" as const, chance: 100, quantidade: "2" }], lobo: [{ id: "4", nome: "Pele", itemId: "pelt", chance: 90, quantidade: "1" }] };
     const f = criaturasQueSoltam(tabelas, "silk", new Map([["aranha", "Aranha gigante"], ["goblin", "Goblin"]]), n => (n === "Seda de aranha" ? "silk" : undefined));
     expect(f.map(x => [x.nome, x.chance])).toEqual([["Goblin", 80], ["Aranha gigante", 30]]);
+  });
+  it("diz 'Ilimitado' e 'Sem estoque' em vez de dar a entender que está à venda", () => {
+    expect(textoDaQuantidade({ tipo: "comercio", quantidade: 0, ilimitado: true })).toBe("Ilimitado");
+    expect(textoDaQuantidade({ tipo: "comercio", quantidade: 0 })).toBe("Sem estoque");
+    expect(textoDaQuantidade({ tipo: "recipiente", quantidade: 0 })).toBe("0 unidades");
+    expect(textoDaQuantidade({ tipo: "comercio", quantidade: 1 })).toBe("1 unidade");
+    expect(textoDaQuantidade({ tipo: "comercio", quantidade: 1500 })).toBe("1.500 unidades");
+    expect(lerAchados([{ tipo: "comercio", id: "c", ilimitado: true, quantidade: 0 }])[0].ilimitado).toBe(true);
   });
 });

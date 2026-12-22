@@ -7,7 +7,7 @@ import { useEscopo } from "../CombateCompartilhado";
 import { todosOsMonstros } from "../catalogue/contratos";
 import { useCodexApi } from "../compendio/conhecimento";
 import { useNuvem } from "../nuvem";
-import { agruparAchados, criaturasQueSoltam, lerAchados, type Achado } from "../procuraDeItens";
+import { agruparAchados, criaturasQueSoltam, lerAchados, textoDaQuantidade, type Achado } from "../procuraDeItens";
 import { useTabelasDeLoot } from "../useTabelasDeLoot";
 import { Aviso } from "../Diario";
 import { Modal } from "../ui/Modal";
@@ -49,8 +49,8 @@ function JanelaDeProcura({ onFechar }: { onFechar: () => void }) {
       {achados && !grupos.length && <p className="muted">Ninguém tem este item agora.</p>}
       {grupos.map(g => <section key={g.tipo} className="rec-secao" aria-label={g.titulo}><h3>{g.titulo}</h3>
         <ul className="rec-lista">{g.itens.map(a => <li key={a.id} className="rec-linha"><div className="rec-linha-texto"><strong>{a.nome}</strong>
-          <small>{[a.local && a.tipo !== "personagem" ? a.local : "", a.dono ? `de ${a.dono}` : "", `${a.quantidade.toLocaleString("pt-BR")} ${a.quantidade === 1 ? "unidade" : "unidades"}`,
-            a.preco ? `${textoDoValor({ v: a.preco.v, u: a.preco.u as Parameters<typeof textoDoValor>[0]["u"] })} cada` : ""].filter(Boolean).join(" · ")}</small></div></li>)}</ul></section>)}
+          <small>{[a.local && a.tipo !== "personagem" ? a.local : "", a.dono ? `de ${a.dono}` : "", textoDaQuantidade(a),
+            a.preco && (a.ilimitado || a.quantidade > 0) ? `${textoDoValor({ v: a.preco.v, u: a.preco.u as Parameters<typeof textoDoValor>[0]["u"] })} cada` : ""].filter(Boolean).join(" · ")}</small></div></li>)}</ul></section>)}
       {alvo && fontes.length > 0 && <section className="rec-secao" aria-label="Criaturas que podem soltar"><h3>Pode ser encontrado em criaturas</h3>
         <ul className="rec-lista">{fontes.map(f => <li key={f.monstroId} className="rec-linha"><div className="rec-linha-texto"><strong>{f.nome}</strong><small>{f.chance}% de chance · quantidade {f.quantidade}</small></div></li>)}</ul></section>}
     </div>

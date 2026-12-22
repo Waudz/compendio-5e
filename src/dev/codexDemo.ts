@@ -267,7 +267,7 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       check(); scope(cid);
       const soma = (itens: { itemId?: string; quantity: number }[]) => itens.filter((i) => i.itemId === itemId).reduce((n, i) => n + i.quantity, 0);
       const titulo = (id: string | null | undefined) => (id ? read().find((x) => x.id === id)?.title ?? null : null);
-      const deps = depositosDemo().filter((d) => soma(d.items) > 0).map((d) => ({ tipo: d.kind === "estoque" ? "comercio" : "recipiente", id: d.id, nome: d.name, dono: titulo(d.noteId), local: titulo(d.locationId), localId: d.locationId ?? null, quantidade: soma(d.items),
+      const deps = depositosDemo().filter((d) => d.items.some((i) => i.itemId === itemId)).map((d) => ({ tipo: d.kind === "estoque" ? "comercio" : "recipiente", id: d.id, nome: d.name, dono: titulo(d.noteId), local: titulo(d.locationId), localId: d.locationId ?? null, quantidade: soma(d.items), ilimitado: d.items.some((i) => i.itemId === itemId && (d.unlimited ?? []).includes(i.id)),
         preco: (d.prices as Record<string, unknown> | undefined)?.[d.items.find((i) => i.itemId === itemId)?.id ?? ""] ?? null }));
       const pessoas = invs().filter((g) => soma(g.items) > 0).map((g) => ({ tipo: "personagem", id: g.noteId, nome: titulo(g.noteId) ?? "Personagem", quantidade: soma(g.items) }));
       return [...deps, ...pessoas];

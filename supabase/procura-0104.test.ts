@@ -40,7 +40,7 @@ type Item = { id: string; itemId: string; quantity: number; equipped?: boolean; 
 const titular = async (id: string) => (await rpc(U.mestre, "codex_holder", C, id)).rows[0].r as { items: Item[]; coins: Record<string, number> };
 
 
-let ana: string, loja: string, bau: string, npc: string, local: string;
+let caio: string, ana: string, loja: string, bau: string, npc: string, local: string, lixo: string, ilim: string;
 const procurar = (uid: string | null, item: string) => as(uid, "select public.codex_item_search($1, $2) as r", [C, item]);
 
 beforeAll(async () => {
@@ -49,9 +49,15 @@ beforeAll(async () => {
   for (const [n, id] of Object.entries(U)) await db.query("insert into auth.users (id, email) values ($1, $2)", [id, `${n}@exemplo.com`]);
   C = (await rpc(U.mestre, "create_campaign", "Mesa", "")).rows[0].r as string;
   const codigo = (await rpc(U.mestre, "create_invite", C, 10, 7)).rows[0].r as string;
-  await rpc(U.ana, "join_campaign", codigo);
+  for (const u of [U.ana, U.caio]) await rpc(u, "join_campaign", codigo);
   ana = await criar(U.ana, "Elythelis", {}, []);
   await as(U.mestre, "select public.codex_grant_batch($1, $2::jsonb, '[]'::jsonb, $3::uuid)", [C, JSON.stringify([{ character: ana, definition: "torch", quantity: 4, mask: null }]), randomUUID()]);
+  caio = await criar(U.caio, "Brom", {}, []);
+  await as(U.mestre, "select public.codex_grant_batch($1, $2::jsonb, '[]'::jsonb, $3::uuid)", [C, JSON.stringify([{ character: caio, definition: "torch", quantity: 6, mask: null }]), randomUUID()]);
+  // a lixeira de personagem guiado é recusada pela interface; aqui o estado é plantado direto para provar que a procura o ignora
+  await db.exec("alter table public.notes disable trigger user");
+  await db.query("update public.notes set deleted_at = now(), deleted_batch = gen_random_uuid() where id = $1", [caio]);
+  await db.exec("alter table public.notes enable trigger user");
   const nota = async (titulo: string, tipo = "location") => (await db.query<{ id: string }>("insert into public.notes (campaign_id, owner_id, kind, title, visibility) values ($1, $2, $3, $4, 'campaign') returning id", [C, U.mestre, tipo, titulo])).rows[0].id;
   local = await nota("Daggerford"); npc = await nota("Hilda, a mercadora", "npc");
   const dep = async (nome: string, kind: string, items: unknown[], prices: unknown, localId: string | null) =>
@@ -61,7 +67,15 @@ beforeAll(async () => {
   loja = await dep("Empório da Hilda", "estoque", [{ id: "l1", itemId: "torch", quantity: 10 }, { id: "l2", itemId: "rope-hempen", quantity: 2 }], { l1: { v: 1, u: "cp" } }, local);
   bau = await dep("Baú do porão", "deposito", [{ id: "b1", itemId: "torch", quantity: 3 }, { id: "b2", itemId: "torch", quantity: 2 }], {}, null);
   await dep("Vazio", "deposito", [{ id: "v1", itemId: "dagger", quantity: 1 }], {}, null);
+  // lixeira: comércio cujo local foi excluído, NPC excluído; ilimitado e sem estoque
+  lixo = await nota("Local excluído");
+  await dep("Loja do local excluído", "estoque", [{ id: "x1", itemId: "torch", quantity: 7 }], {}, lixo);
+  const npcLixo = await nota("NPC excluído", "npc");
+  await db.query("insert into public.codex_npc_inventory (note_id, campaign_id, items) values ($1, $2, $3::jsonb)", [npcLixo, C, JSON.stringify([{ id: "z1", itemId: "torch", quantity: 9 }])]);
+  ilim = await dep("Loja sem fim", "estoque", [{ id: "i1", itemId: "dagger", quantity: 0 }, { id: "i2", itemId: "candle", quantity: 0 }], {}, null);
+  await db.query("update public.codex_storages set unlimited = array['i1'] where id = $1", [ilim]);
   await db.query("insert into public.codex_npc_inventory (note_id, campaign_id, items) values ($1, $2, $3::jsonb)", [npc, C, JSON.stringify([{ id: "n1", itemId: "torch", quantity: 1 }])]);
+  await db.query("update public.notes set deleted_at = now(), deleted_batch = gen_random_uuid() where id = any($1::uuid[])", [[lixo, npcLixo]]);
   await db.exec("alter table public.codex_storages enable trigger user; alter table public.codex_npc_inventory enable trigger user");
 }, 120_000);
 
@@ -77,6 +91,17 @@ describe("procura de itens (0104)", () => {
     expect(por("npc")).toEqual([expect.objectContaining({ id: npc, nome: "Hilda, a mercadora", quantidade: 1 })]);
     expect(por("personagem")).toEqual([expect.objectContaining({ id: ana, quantidade: 4 })]);
     expect(lista.some(a => a.nome === "Vazio")).toBe(false);
+  });
+  it("não mostra o que está na lixeira: personagem, NPC e comércio de local excluídos", async () => {
+    const lista = (await procurar(U.mestre, "torch")).rows[0].r as Achado[];
+    expect(lista.map(a => a.nome).sort()).toEqual(["Baú do porão", "Elythelis", "Empório da Hilda", "Hilda, a mercadora"]);
+    expect(lista.some(a => a.id === caio)).toBe(false);
+  });
+  it("estoque ilimitado vem marcado e quantidade 0 continua listada com 0 (a tela mostra 'Sem estoque')", async () => {
+    const adaga = (await procurar(U.mestre, "dagger")).rows[0].r as (Achado & { ilimitado?: boolean })[];
+    expect(adaga.find(a => a.id === ilim)).toMatchObject({ quantidade: 0, ilimitado: true });
+    const vela = (await procurar(U.mestre, "candle")).rows[0].r as (Achado & { ilimitado?: boolean })[];
+    expect(vela.find(a => a.id === ilim)).toMatchObject({ quantidade: 0, ilimitado: false });
   });
   it("item que ninguém tem devolve lista vazia; pedido inválido é recusado", async () => {
     expect((await procurar(U.mestre, "longsword")).rows[0].r).toEqual([]);
