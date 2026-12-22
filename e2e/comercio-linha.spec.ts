@@ -10,7 +10,7 @@ async function criarRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:s
  else await page.getByRole('button',{name:'Criar local',exact:true}).click();
  const form=page.getByRole('dialog',{name:categoria==='Personagens'?'Novo NPC':'Novo registro',exact:true});
  await form.getByRole('textbox',{name:'Nome',exact:true}).fill(titulo);
- if(categoria==='Locais')await form.getByLabel('Tipo de local').selectOption(tipo);
+ if(categoria==='Locais')await form.getByRole('combobox', { name: /^Tipo de local/ }).selectOption(tipo);
  if(pai){
   await form.getByRole('combobox',{name:'Local superior',exact:true}).fill(pai);
   await form.getByRole('option',{name:new RegExp('^'+pai)}).click();
