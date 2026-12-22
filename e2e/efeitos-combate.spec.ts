@@ -34,6 +34,11 @@ test('efeitos de combate: aplicar da lista, personalizar, contar rodadas e remov
   await page.keyboard.press('Escape');
   await expectNoHorizontalOverflow(page);
 
+  await page.reload();   // o combate e os efeitos continuam depois de recarregar
+  if (!(await page.getByRole('button', { name: 'Ver o efeito Bênção' }).isVisible().catch(() => false))) await navigate(page, 'Iniciativa');
+  await expect(page.getByRole('button', { name: 'Ver o efeito Bênção' })).toContainText('2 rod.');
+  await expect(page.getByRole('button', { name: 'Ver o efeito Marca rúnica' })).toBeVisible();
+
   // Aria termina o turno (nada muda no Orc); depois o Orc termina o dele (2 → 1)
   const proximo = page.getByRole('button', { name: 'Próximo turno', exact: true });
   await proximo.click(); await expect(page.getByRole('button', { name: 'Ver o efeito Bênção' })).toContainText('2 rod.');
