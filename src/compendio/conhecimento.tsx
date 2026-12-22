@@ -122,6 +122,7 @@ export const recusaDoBanco = (error: unknown) => { const m = (error as { message
 const linhaDeVida = (x: { note_id: string; estado: EstadoVitalidade; pv: number | null; temp: number; condicoes: string[]; version: number }): LinhaVida =>
   ({ noteId: x.note_id, estado: x.estado, pv: x.pv, temp: x.temp, condicoes: x.condicoes, version: x.version });
 import { caminhoDaMiniatura, reduzirParaEnvio } from "../imagem/reduzir";
+import { aoRetomar } from "../ui/aoRetomar";
 export function validarImagemConhecimento(file: File): void {
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
@@ -594,18 +595,12 @@ class LojaDoConhecimento {
     const verificar = () => { if (document.visibilityState !== "hidden") void this.atualizar(false); };
     const forcar = () => { if (document.visibilityState !== "hidden") void this.atualizar(true); };
     window.addEventListener(EVENTO_CODEX, forcar);
-    window.addEventListener("focus", verificar);
-    document.addEventListener("visibilitychange", verificar);
-    window.addEventListener("online", verificar);
-    window.addEventListener("pageshow", verificar);
+    const semRetorno = aoRetomar(verificar, 5_000);
     const timer = window.setInterval(verificar, 60000);   // o tempo real avisa; isto é só a reserva
     this.desligar = () => {
       window.clearInterval(timer);
       window.removeEventListener(EVENTO_CODEX, forcar);
-      window.removeEventListener("focus", verificar);
-      document.removeEventListener("visibilitychange", verificar);
-      window.removeEventListener("online", verificar);
-      window.removeEventListener("pageshow", verificar);
+      semRetorno();
     };
     void this.atualizar(!this.estado.pronto);
   }

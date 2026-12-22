@@ -2,6 +2,7 @@
 // dizer "salvo", nova tentativa automática quando a rede falha, conflito de versão explícito (nunca sobrescreve em silêncio) e recarga segura entre aparelhos.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApiLinha, ResultadoLinha } from "./linhaRemota";
+import { aoRetomar } from "./ui/aoRetomar";
 
 /** salvo = confirmado pelo servidor · salvando = gravação em andamento · falha = rede/servidor (tentando de novo) · conflito = outra sessão gravou antes · permissao = acesso negado */
 export type SyncRemoto = "salvo" | "salvando" | "falha" | "conflito" | "permissao";
@@ -153,8 +154,8 @@ export function useLinhaRemota<T>({ api, campaignId, vazio, chaveBackup, atrasoB
     const aoVoltar = () => { if (document.visibilityState !== "hidden") void reler(); };
     // voltar à janela, recuperar a rede, retomar o aplicativo instalado ou simplesmente esperar: outro aparelho pode ter gravado
     const periodico = window.setInterval(aoVoltar, INTERVALO_DE_LEITURA);
-    document.addEventListener("visibilitychange", aoVoltar); window.addEventListener("focus", aoVoltar); window.addEventListener("online", aoVoltar); window.addEventListener("pageshow", aoVoltar);
-    return () => { window.clearInterval(periodico); document.removeEventListener("visibilitychange", aoVoltar); window.removeEventListener("focus", aoVoltar); window.removeEventListener("online", aoVoltar); window.removeEventListener("pageshow", aoVoltar); };
+    const semRetorno = aoRetomar(() => void reler(), 5_000);
+    return () => { window.clearInterval(periodico); semRetorno(); };
   }, [reler]);
   useEffect(() => {
     const aoSair = (e: BeforeUnloadEvent) => { if (pendente.current || emVoo.current || syncRef.current === "falha" || syncRef.current === "conflito") { e.preventDefault(); e.returnValue = ""; } };
