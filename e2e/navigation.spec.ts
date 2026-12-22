@@ -86,7 +86,8 @@ test('finalizar combate preserva encontros preparados para reutilização', asyn
   await navigate(page, 'Encontros');
   await criarEncontro(page, 'Emboscada de teste');
   await adicionarCriaturaAvulsa(page, 'Emboscada de teste', { nome: 'Goblin' });
-  await page.getByRole('button',{name:(page.viewportSize()?.width??1440)<=700?'Voltar':'Voltar na aba',exact:true}).click();
+  const voltar = page.getByRole('button',{name:(page.viewportSize()?.width??1440)<=700?'Voltar':'Voltar na aba',exact:true});
+  if ((page.viewportSize()?.width ?? 1440) <= 700) await voltar.click(); else await voltar.dispatchEvent('click');   // no PC o botão é só para teclado/leitor de tela (oculto visualmente)
   await page.getByRole('listitem', { name: 'Encontro Emboscada de teste' }).getByRole('button', { name: 'Abrir encontro Emboscada de teste', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar encontro', exact: true }).click(); await page.getByRole('button', { name: 'Iniciar com combate', exact: true }).click();
   await navigate(page, 'Iniciativa');
   await comecarCombate(page);

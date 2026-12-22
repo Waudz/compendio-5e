@@ -164,7 +164,10 @@ export function LocaisExplorador({ onOpenContent }: { onOpenContent: (s: TabSpec
 /** A abertura por vínculo/aba usa a mesma ficha do explorador, inclusive no celular. */
 export function LocalRegistroPagina({local,linhas,onOpenContent,mestre}:{local:LinhaCompendio;linhas:LinhaCompendio[];onOpenContent:(s:TabSpec)=>void;mestre:boolean}){
  const [aba,onAba]=useState<Aba>('sobre'),[visao,onVisao]=useState<'lista'|'grade'>('lista');
- return <ConteudoDoLocal local={local} caminho={[local]} filhos={[]} linhas={linhas} visao={visao} onVisao={onVisao} onSelecionar={id=>onOpenContent(id?registroSpec(id):{kind:'categoria',ref:'locais',title:'Locais'})} aba={aba} onAba={onAba} onOpenContent={onOpenContent} mestre={mestre}/>;
+ const cid=useCampaigns().active?.campaign.id,locais=useMemo(()=>linhas.filter(r=>r.category==='location'),[linhas]),pais=usePais(cid,locais);
+ // o caminho leva do local aberto até a raiz, como no explorador
+ const caminho=useMemo(()=>{const porId=new Map(locais.map(l=>[l.id,l])),c:LinhaCompendio[]=[];for(let id:string|undefined=local.id;id&&porId.has(id)&&c.length<20;id=pais?.get(id))c.unshift(porId.get(id)!);return c.length?c:[local];},[locais,pais,local]);
+ return <ConteudoDoLocal local={local} caminho={caminho} paisDosLocais={pais} filhos={[]} linhas={linhas} visao={visao} onVisao={onVisao} onSelecionar={id=>onOpenContent(id?registroSpec(id):{kind:'categoria',ref:'locais',title:'Locais'})} aba={aba} onAba={onAba} onOpenContent={onOpenContent} mestre={mestre}/>;
 }
 function ConteudoDoLocal({ local, caminho, linhas, onSelecionar, onOpenContent, mestre, aba, onAba, paisDosLocais }: {
   paisDosLocais?: Map<string, string>;

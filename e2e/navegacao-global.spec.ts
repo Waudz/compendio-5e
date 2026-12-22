@@ -17,8 +17,8 @@ test('clique na lista abre a página na própria aba; Voltar devolve a lista com
  await page.goBack();await expect(page.getByRole('heading',{name:'Compêndio',exact:true})).toBeVisible();
  // Avançar é da aba atual (botão da barra do grupo); o Avançar do navegador não troca de aba
  if(desktop(page)){
-  await page.getByRole('button',{name:'Avançar na aba'}).click();await expect(page.getByRole('searchbox',{name:'Pesquisar no Compêndio'})).toHaveValue('adaga');
-  await page.getByRole('button',{name:'Avançar na aba'}).click();await expect(page.getByRole('heading',{name:'Adaga',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Avançar na aba'}).dispatchEvent('click');await expect(page.getByRole('searchbox',{name:'Pesquisar no Compêndio'})).toHaveValue('adaga');
+  await page.getByRole('button',{name:'Avançar na aba'}).dispatchEvent('click');await expect(page.getByRole('heading',{name:'Adaga',exact:true})).toBeVisible();
  }
 });
 test('contexto na ordem aprovada: Abrir e painel lateral',async({page})=>{

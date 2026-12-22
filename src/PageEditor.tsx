@@ -62,7 +62,7 @@ export default function PageEditor({ inicial, onChange, editavel = true, rotulo 
     e.preventDefault();
     if (alvo) nav.menuNoPonto(e.clientX, e.clientY, alvo.spec);
   };
-  const editor = useCreateBlockNote({ links: { onClick: aoClicarLigacao, HTMLAttributes: { spellcheck: "false" } }, schema, dictionary: pt, initialContent: inicial.length ? (blocosComCitacoes(inicial) as never) : undefined, ...(focar && { autofocus: "end" as const }) });
+  const editor = useCreateBlockNote({ links: { onClick: aoClicarLigacao, HTMLAttributes: { spellcheck: "false" } }, schema, dictionary: pt, domAttributes: { editor: { "aria-label": rotulo } }, initialContent: inicial.length ? (blocosComCitacoes(inicial) as never) : undefined, ...(focar && { autofocus: "end" as const }) });
   const cb = useRef(onChange); useEffect(() => { cb.current = onChange; }, [onChange]);
   return <div className="page-editor" role="group" aria-label={rotulo} onClick={aoClicarNoContainer} onContextMenu={aoMenuNoContainer}>
     <BlockNoteView editor={editor as never} theme="dark" editable={editavel} linkToolbar={false} onChange={() => cb.current?.(blocosComMarcacao(editor.document as unknown as BlocoTexto[]))}>

@@ -21,11 +21,11 @@ test('Voltar do navegador percorre as telas da aba atual; Avançar fica na barra
   await expect(inicio).toBeVisible();
   if ((page.viewportSize()?.width ?? 1440) <= 700) return;
   await expect(page.getByRole('button', { name: 'Voltar na aba' })).toBeDisabled();   // sem histórico para trás, o botão fica desativado
-  await page.getByRole('button', { name: 'Avançar na aba' }).click();
+  await page.getByRole('button', { name: 'Avançar na aba' }).dispatchEvent('click');
   await expect(page.getByRole('heading', { name: 'Diário', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Avançar na aba' }).click();
+  await page.getByRole('button', { name: 'Avançar na aba' }).dispatchEvent('click');
   await expect(page.getByRole('heading', { name: 'Pesquisar', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Avançar na aba' }).click();
+  await page.getByRole('button', { name: 'Avançar na aba' }).dispatchEvent('click');
   await expect(page.getByRole('heading', { name: 'Compêndio', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Avançar na aba' })).toBeDisabled();
 });

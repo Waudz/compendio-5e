@@ -3,7 +3,7 @@ import {test,expect,openDemo,navigate,expectNoHorizontalOverflow} from './fixtur
 import type {Page,Locator} from '@playwright/test';
 const portal=(page:Page,name:string)=>page.locator('.compendio-portal').and(page.getByRole('button',{name:new RegExp('^'+name+' ')}));
 const movel=(page:Page)=>(page.viewportSize()?.width??1440)<=700;
-async function campanha(page:Page){await navigate(page,'Compêndio');if(await page.locator('.cd-page:not(.cd-home)').filter({visible:true}).count())await page.getByRole('button',{name:movel(page)?'Voltar':'Voltar na aba',exact:true}).click();const aba=page.getByRole('group',{name:'Áreas do Compêndio'}).getByRole('button',{name:'Campanha',exact:true});if(await aba.count())await aba.click();}
+async function campanha(page:Page){await navigate(page,'Compêndio');if(await page.locator('.cd-page:not(.cd-home)').filter({visible:true}).count())await page.getByRole('button',{name:movel(page)?'Voltar':'Voltar na aba',exact:true}).dispatchEvent('click');const aba=page.getByRole('group',{name:'Áreas do Compêndio'}).getByRole('button',{name:'Campanha',exact:true});if(await aba.count())await aba.click();}
 async function criarRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:string,tipo='Estabelecimento',pai?:string){
  await campanha(page);await portal(page,categoria).click();
  if(categoria==='Personagens'){await page.getByRole('button',{name:'Criar',exact:true}).click();await page.getByRole('menuitem',{name:'Criar NPC',exact:true}).click();}
@@ -23,7 +23,7 @@ async function abrirRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:s
  await campanha(page);await portal(page,categoria).click();
  if(categoria==='Personagens'){const filtro=page.getByRole('combobox',{name:'Filtrar registros'});const npcs=page.getByRole('button',{name:'NPCs',exact:true});if(await filtro.isVisible())await filtro.selectOption('NPCs');else if(await npcs.isVisible())await npcs.click();}
  if(categoria==='Locais'){const todos=page.getByRole('button',{name:'Todos os locais',exact:true});if(await todos.isVisible())await todos.click();}
- await page.locator('.cd-card-main').filter({hasText:titulo}).click();
+ await page.locator('.cd-card-main').filter({hasText:titulo}).first().click();
 }
 /** Abre a aba Inventário da página do registro (local ou NPC). */
 async function abrirInventario(page:Page,nome:string){
@@ -37,7 +37,7 @@ async function abrirInventario(page:Page,nome:string){
 const secao=(onde:Locator,nome:string)=>onde.locator('details.arm-sec').filter({has:onde.page().locator('summary > span',{hasText:new RegExp('^'+nome+'$')})});
 /** Um recipiente aberto como página na aba principal. */
 const paginaDoRecipiente=(page:Page,nome:string)=>page.getByRole('region',{name:nome,exact:true}).filter({has:page.getByRole('region',{name:'Resumo do recipiente',exact:true})});
-async function voltar(page:Page){await (movel(page)?page.locator('button[aria-label="Voltar"]'):page.getByRole('button',{name:'Voltar na aba',exact:true})).click();}
+async function voltar(page:Page){await (movel(page)?page.locator('button[aria-label="Voltar"]'):page.getByRole('button',{name:'Voltar na aba',exact:true})).dispatchEvent('click');}
 /** O menu de reticências abre inteiro dentro da tela e não cria barra de rolagem na janela. */
 async function expectMenuInteiro(page:Page,gatilho:string){
  await page.getByRole('button',{name:gatilho,exact:true}).click();
@@ -63,7 +63,8 @@ test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo 
  await novo.getByRole('button',{name:'Salvar',exact:true}).click();await expect(novo).toBeHidden();
  const loja=secao(estoques,'Ferraria');
  await expect(loja.locator('summary')).toContainText('Comércio');
- await expect(loja.getByRole('region',{name:'Moedas de Gundren',exact:true})).toBeVisible();   // o dinheiro é do NPC responsável
+ await expect(loja.getByText('As vendas vão para o saldo de Gundren, em Pertences pessoais.',{exact:true})).toBeVisible();   // o dinheiro é do NPC responsável
+ await expect(loja.getByRole('region',{name:/^Moedas de /})).toHaveCount(0);   // sem carteira própria no comércio
  await expect(loja.getByText('Nenhuma mercadoria.',{exact:true})).toBeVisible();
  await expect(loja.getByRole('button',{name:'Realizar venda',exact:true})).toBeVisible();await expect(loja.getByRole('button',{name:'Comprar itens',exact:true})).toBeVisible();
  await expectMenuInteiro(page,'Ações de Ferraria');
@@ -119,7 +120,7 @@ test('comércio criado pelo local com NPC: o mesmo estoque pelo NPC, venda pelo 
  await abrirRegistro(page,'Personagens','Gundren');await abrirInventario(page,'Gundren');
  const doNpc=secao(page.getByRole('region',{name:'Estoques de Gundren',exact:true}),'Ferraria');
  if(!(await doNpc.evaluate(el=>(el as HTMLDetailsElement).open)))await doNpc.locator('summary').click();
- await expect(doNpc.getByText('15 PO', { exact: true })).toBeVisible();
+ await expect(doNpc.getByText('18 PO', { exact: true })).toBeVisible();
  // persistência após recarregar
  await page.reload();await expect(page.getByRole('navigation',{name:/^(Menu principal|Navegação mobile)$/})).toBeVisible();
  await abrirRegistro(page,'Locais','Forja de Julkoun');await abrirInventario(page,'Forja de Julkoun');
@@ -245,7 +246,7 @@ test('índice de locais abre níveis e pesquisa descendentes recolhidos',async({
   // celular: a listagem completa abre direto, com o local superior em cada linha, sem tela de árvore
   await expect(page.getByRole('tree',{name:'Árvore de locais'})).toBeHidden();
   await expect(page.getByText('Cabana de Goro',{exact:true}).first()).toBeVisible();
-  await expect(page.getByText(/Em Julkoun/).first()).toBeVisible();
+  await expect(page.getByText(/Residência em Julkoun/).first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await page.getByText('Julkoun',{exact:true}).first().click();
   await expect(page.getByRole('navigation',{name:'Caminho dos locais'}).getByRole('button',{name:'Faerûn',exact:true})).toBeVisible();

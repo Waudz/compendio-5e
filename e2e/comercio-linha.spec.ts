@@ -3,7 +3,7 @@ import {test,expect,openDemo,navigate,expectNoHorizontalOverflow} from './fixtur
 import type {Page,Locator} from '@playwright/test';
 const portal=(page:Page,name:string)=>page.locator('.compendio-portal').and(page.getByRole('button',{name:new RegExp('^'+name+' ')}));
 const movel=(page:Page)=>(page.viewportSize()?.width??1440)<=700;
-async function campanha(page:Page){await navigate(page,'Compêndio');if(await page.locator('.cd-page:not(.cd-home)').filter({visible:true}).count())await page.getByRole('button',{name:movel(page)?'Voltar':'Voltar na aba',exact:true}).click();const aba=page.getByRole('group',{name:'Áreas do Compêndio'}).getByRole('button',{name:'Campanha',exact:true});if(await aba.count())await aba.click();}
+async function campanha(page:Page){await navigate(page,'Compêndio');if(await page.locator('.cd-page:not(.cd-home)').filter({visible:true}).count())await page.getByRole('button',{name:movel(page)?'Voltar':'Voltar na aba',exact:true}).dispatchEvent('click');const aba=page.getByRole('group',{name:'Áreas do Compêndio'}).getByRole('button',{name:'Campanha',exact:true});if(await aba.count())await aba.click();}
 async function criarRegistro(page:Page,categoria:'Personagens'|'Locais',titulo:string,tipo='Estabelecimento',pai?:string){
  await campanha(page);await portal(page,categoria).click();
  if(categoria==='Personagens'){await page.getByRole('button',{name:'Criar',exact:true}).click();await page.getByRole('menuitem',{name:'Criar NPC',exact:true}).click();}
@@ -36,7 +36,7 @@ async function abrirInventario(page:Page,nome:string){
 const secao=(onde:Locator,nome:string)=>onde.locator('details.arm-sec').filter({has:onde.page().locator('summary > span',{hasText:new RegExp('^'+nome+'$')})});
 /** Um recipiente aberto como página na aba principal. */
 const paginaDoRecipiente=(page:Page,nome:string)=>page.getByRole('region',{name:nome,exact:true}).filter({has:page.getByRole('region',{name:'Resumo do recipiente',exact:true})});
-async function voltar(page:Page){await (movel(page)?page.locator('button[aria-label="Voltar"]'):page.getByRole('button',{name:'Voltar na aba',exact:true})).click();}
+async function voltar(page:Page){await (movel(page)?page.locator('button[aria-label="Voltar"]'):page.getByRole('button',{name:'Voltar na aba',exact:true})).dispatchEvent('click');}
 /** O menu de reticências abre inteiro dentro da tela e não cria barra de rolagem na janela. */
 async function expectMenuInteiro(page:Page,gatilho:string){
  await page.getByRole('button',{name:gatilho,exact:true}).click();

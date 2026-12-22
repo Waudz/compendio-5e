@@ -5,7 +5,7 @@ const portal=(page:Page,name:string)=>page.locator('.compendio-portal').and(page
 const movel=(page:Page)=>(page.viewportSize()?.width??1440)<=700;
 async function irParaPersonagens(page:Page){
  await navigate(page,'Compêndio');
- if(await page.locator('.cd-page:not(.cd-home)').filter({visible:true}).count())await page.getByRole('button',{name:movel(page)?'Voltar':'Voltar na aba',exact:true}).click();
+ if(await page.locator('.cd-page:not(.cd-home)').filter({visible:true}).count())await page.getByRole('button',{name:movel(page)?'Voltar':'Voltar na aba',exact:true}).dispatchEvent('click');   // no computador o "Voltar na aba" fica só para leitores de tela
  const aba=page.getByRole('group',{name:'Áreas do Compêndio'});if(await aba.isVisible())await aba.getByRole('button',{name:/Campanha/}).click();
  await portal(page,'Personagens').click();
 }
@@ -59,7 +59,7 @@ test('NPC sem ficha e com ficha: cabeçalho idêntico em todas as abas; a ficha 
  await trocar(page,comFicha,'Ficha');
  await page.locator('.ficha-identidade').getByRole('button',{name:/Editar/}).click();
  const editor=page.getByRole('dialog',{name:'Editar Aldric',exact:true});
- await expect(editor.getByRole('tab')).toHaveText(['Identidade','Estatísticas','Habilidades']);
+ await expect(editor.getByRole('tab')).toHaveText(['Sobre','Estatísticas','Habilidades']);
  await editor.getByRole('tab',{name:'Estatísticas',exact:true}).click();
  const ca=editor.getByRole('spinbutton',{name:'Classe de Armadura',exact:true});await ca.fill('19');
  await editor.getByRole('button',{name:/^Salvar/}).filter({visible:true}).click();
