@@ -121,3 +121,4 @@
 .nota-aba-nome:hover, .nota-aba-nome:active, .nota-aba-nome:focus { background: none; box-shadow: none; }
 .nota-aba-campo { width: 160px; color: var(--text); cursor: text; border-radius: 0; box-shadow: none; user-select: text; }
 .nota-aba-nova { flex: none; white-space: nowrap; padding-inline: 10px; min-height: 44px; }
+.registro-linha > .sel-circulo { flex: none; margin-top: 12px; }
