@@ -2,7 +2,7 @@ import { test, expect, openDemo, navigate, mobile, expectNoHorizontalOverflow } 
 
 test('alternância rápida estabiliza na última página e recarrega conforme o layout', async ({ page }) => {
   await openDemo(page);
-  for (const name of ['Conta','Diário','Anotações','Início','Conta','Diário']) await navigate(page, name);
+  for (const name of ['Perfil','Diário','Anotações','Início','Perfil','Diário']) await navigate(page, name);
   await expect(page.getByRole('heading', { name: 'Diário', exact: true })).toBeVisible();
   await expect(page.getByText('3ª Sessão — O Festival', { exact: true })).toBeVisible();
   await page.reload();
@@ -12,17 +12,18 @@ test('alternância rápida estabiliza na última página e recarrega conforme o 
 
 test('trocar papéis sintéticos, voltar e avançar no navegador mantém a identidade', async ({ page }) => {
   await openDemo(page, 'mestre'); await openDemo(page, 'jogador');
-  // Navegação de perfis é histórico de documentos; abrir Conta no mobile cria
-  // uma entrada de tela própria, portanto verificar back/forward ANTES dela.
+  // O aplicativo guarda o Voltar do navegador (entrada-base + entrada empilhada): voltar não sai
+  // para o perfil anterior nem troca a identidade; a troca de papel é nova navegação de documento.
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Sociedade do Véu Negro', exact: true })).toBeVisible();
-  await navigate(page, 'Conta');
-  await expect(page.getByText('mestre@demo.local', { exact: true })).toBeVisible();
-  // A ida a Conta cria uma entrada de tela no mobile: retornar ao perfil jogador
-  // exige nova navegação de documento, não forward após ramificar o histórico.
+  await navigate(page, 'Perfil');
+  await expect(page.getByRole('button', { name: 'E-mail jogador@demo.local', exact: true })).toBeVisible();
+  await openDemo(page, 'mestre');
+  await navigate(page, 'Perfil');
+  await expect(page.getByRole('button', { name: 'E-mail mestre@demo.local', exact: true })).toBeVisible();
   await openDemo(page, 'jogador');
-  await navigate(page, 'Conta');
-  await expect(page.getByText('jogador@demo.local', { exact: true })).toBeVisible();
+  await navigate(page, 'Perfil');
+  await expect(page.getByRole('button', { name: 'E-mail jogador@demo.local', exact: true })).toBeVisible();
 });
 
 test('Voltar do aplicativo retorna à tela de origem no celular', async ({ page }) => {
