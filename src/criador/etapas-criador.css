@@ -29,6 +29,7 @@
 .etapa-detalhes ul { margin: 0; padding-left: 18px; }
 .etapa-tracos summary { cursor: pointer; padding: 4px 0; font-size: 13px; }
 .etapa-nivel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; align-items: end; }
+.etapa-nivel > p[role="status"] { white-space: nowrap; margin: 0 0 6px; }
 .etapa-rolagens { display: flex; flex-direction: column; gap: 6px; }
 .etapa-rolagem { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
 .etapa-atributos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
@@ -42,7 +43,9 @@
 .lista-de-opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 4px 12px; }
 .etapa-pendencias { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .etapa-detalhes .etapa-pendencias, .etapa-pendencias.compacta { padding-left: 0; }
-.etapa-pendencias li { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.etapa-pendencias li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.etapa-pendencias li > span { flex: 1; min-width: 0; }
+.etapa-pendencias li > button { flex: none; }
 .etapa-pendencias.compacta button { text-align: left; font-size: 12px; }
 .resumo-personagem { border: 1px solid var(--dnd-moldura, var(--line)); background: var(--panel); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
 .resumo-topo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }

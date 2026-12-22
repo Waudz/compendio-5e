@@ -4,6 +4,7 @@ import { TabelaDeLootDaCriatura } from "./TabelaDeLootDaCriatura";
 import { raridadeVisivel } from "./itens/exemplar";
 import { ImagemDoExemplar } from "./itens/ImagemDoExemplar";
 import { Carregando } from "./ui/Carregando";
+import { focoAutomatico } from "./ui/focoAutomatico";
 import { EditorDeCriatura, type SecaoDaCriatura } from "./compendio/EditorDeCriatura";
 import { useAcoesDoRegistro } from "./compendio/acoesDoRegistro";
 import { AcoesDoRegistroContext } from "./ficha/acoesDoRegistro";
@@ -263,7 +264,7 @@ export function PaginaRegras({ onOpenContent }: { onOpenContent: (s: TabSpec) =>
 export function PaginaPesquisa({ onOpenContent }: { onOpenContent: (s: TabSpec) => void }) {
   const unavailable = useCatalogueCampaign(onOpenContent);
   const [query, setQuery] = useState(""), raiz = useRef<HTMLDivElement>(null);
-  useEffect(() => { raiz.current?.querySelector("input")?.focus(); }, [!!unavailable]);
+  useEffect(() => { if (focoAutomatico) raiz.current?.querySelector("input")?.focus(); }, [!!unavailable]);
   return unavailable ?? <div className="content compendio-inicio cd-home" ref={raiz}><h1>Pesquisar</h1><PesquisaGlobal query={query} onQuery={setQuery} onOpenContent={onOpenContent}/>
     {!query.trim() && <button type="button" className="btn-link" onClick={() => onOpenContent({ kind: "secao", ref: "compendio" })}>Ver o Compêndio completo</button>}</div>;
 }

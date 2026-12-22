@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adicionar, alterarPv, combateVazio, definirIniciativa, enviarParaCombate, iniciarCombate, moverNoEmpate, lerCombate, lerEncontros, ordenar, proximoTurno, remover, alternarCondicao, duplicarEncontro, renomearEncontro, rolarIniciativa, turnoAnterior , type Encontro } from "./combate";
+import { aplicarEfeito, removerEfeito, ajustarPrazoDoEfeito, adicionar, alterarPv, combateVazio, definirIniciativa, enviarParaCombate, iniciarCombate, moverNoEmpate, lerCombate, lerEncontros, ordenar, proximoTurno, remover, alternarCondicao, duplicarEncontro, renomearEncontro, rolarIniciativa, turnoAnterior , type Encontro } from "./combate";
 
 const base = () => combateVazio();
 const monta = () => { let e = base(); e = adicionar(e, { nome: "Goblin", iniciativa: 12, lado: "inimigo", pv: 7, pvMax: 7 }); e = adicionar(e, { nome: "Lydia", iniciativa: 18, lado: "aliado" }); e = adicionar(e, { nome: "Orc", iniciativa: 12, lado: "inimigo" }); return e; };
@@ -118,4 +118,39 @@ it("bloqueia o início pendente, respeita zero e negativos e conserva o turno ao
   expect(e.combatentes.slice(0, 2).map(c => c.id)).toEqual(["dez", "dois"]);
   expect(e.turno).toBe("dois");
   expect(adicionar(e, { id: "novo", nome: "Novo", iniciativa: 20, lado: "aliado" }).turno).toBe("dois");
+});
+
+describe("efeitos de combate", () => {
+  const base = () => { let e = combateVazio(); e = adicionar(e, { id: "a", nome: "Aria", lado: "aliado", iniciativa: 15 }); e = adicionar(e, { id: "b", nome: "Orc", lado: "inimigo", iniciativa: 10 }); return iniciarCombate(e); };
+  it("aplica com origem, CD e prazo, e troca o de mesmo nome e origem", () => {
+    let e = aplicarEfeito(base(), "a", { nome: "Bênção", origem: "Clérigo", restantes: 10 });
+    e = aplicarEfeito(e, "a", { nome: "Bênção", origem: "Clérigo", restantes: 5 });
+    expect(e.combatentes.find(c => c.id === "a")!.efeitos).toMatchObject([{ nome: "Bênção", origem: "Clérigo", restantes: 5 }]);
+  });
+  it("ignora nome vazio e CD fora da faixa", () => {
+    expect(aplicarEfeito(base(), "a", { nome: "  " })).toEqual(base());
+    expect(aplicarEfeito(base(), "a", { nome: "Teia", cd: 99 }).combatentes.find(c => c.id === "a")!.efeitos![0].cd).toBeUndefined();
+  });
+  it("diminui só ao fim do turno de quem sofre e some ao zerar", () => {
+    let e = aplicarEfeito(base(), "b", { nome: "Queimando", restantes: 2 });
+    e = proximoTurno(e);                       // fim do turno de Aria: nada muda no Orc
+    expect(e.combatentes.find(c => c.id === "b")!.efeitos![0].restantes).toBe(2);
+    e = proximoTurno(e);                       // fim do turno do Orc
+    expect(e.combatentes.find(c => c.id === "b")!.efeitos![0].restantes).toBe(1);
+    e = proximoTurno(proximoTurno(e));
+    expect(e.combatentes.find(c => c.id === "b")!.efeitos).toBeUndefined();
+  });
+  it("efeito sem prazo fica até remover; ajustar prazo e remover funcionam", () => {
+    let e = aplicarEfeito(base(), "a", { nome: "Concentração" });
+    e = proximoTurno(proximoTurno(e));
+    const id = e.combatentes.find(c => c.id === "a")!.efeitos![0].id;
+    e = aplicarEfeito(e, "a", { nome: "Escudo da Fé", restantes: 3 });
+    const id2 = e.combatentes.find(c => c.id === "a")!.efeitos!.find(x => x.nome === "Escudo da Fé")!.id;
+    expect(ajustarPrazoDoEfeito(e, "a", id2, 2).combatentes.find(c => c.id === "a")!.efeitos!.find(x => x.id === id2)!.restantes).toBe(5);
+    expect(removerEfeito(e, "a", id).combatentes.find(c => c.id === "a")!.efeitos).toHaveLength(1);
+  });
+  it("sobrevive à gravação e à leitura", () => {
+    const e = aplicarEfeito(base(), "a", { nome: "Efeito meu", nota: "Brilha", personalizado: true, cd: 13 });
+    expect(lerCombate(JSON.stringify(e)).combatentes.find(c => c.id === "a")!.efeitos).toMatchObject([{ nome: "Efeito meu", nota: "Brilha", personalizado: true, cd: 13 }]);
+  });
 });

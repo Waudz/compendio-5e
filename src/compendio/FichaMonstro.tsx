@@ -3,6 +3,7 @@
 
 
 import { useContext, useState, type ReactNode } from "react";
+import { AtaquesDaCriatura, AtributosEmFaixa } from "./TopoDaCriatura";
 import { AbasExtrasContext } from "../ficha/abasExtras";
 import { AcoesDoRegistroContext } from "../ficha/acoesDoRegistro";
 import { MenuDeAcoes } from "../ui/MenuDeAcoes";
@@ -79,6 +80,8 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
         <Indicador tipo="deslocamento" rotulo="Deslocamento" valor={principal} extra={<>{temp("speed")}{outros && outros !== base ? <small className="muted">{outros}</small> : null}</>}/>
         <Indicador tipo="proficiencia" rotulo="Nível de desafio" valor={formatarND(m.nd)} extra={<small className="muted">{formatarXP(m.xp)} XP</small>}/>
       </div>
+      <AtributosEmFaixa monstro={m}/>
+      <AtaquesDaCriatura monstro={m} desvantagem={exaustao >= 3}/>
       {emJogo && <div className="ficha-painel-jogo">
         <div className="ficha-controles">
           <AjusteDePv pv={instancia!.pv!} temp={instancia!.temp ?? 0} maximo={pvMax} comDefinir onAcao={a => onAgir!({ tipo: a.tipo, valor: a.valor })}/>
@@ -93,7 +96,7 @@ export function FichaMonstro({ monstro: m, nome, alcunha, retrato, personalizado
     </section>
     <nav className="ficha-subnav" aria-label="Seções da ficha">{abas.map(([a, rotulo]) => <button key={a} type="button" className={aba === a ? "active" : ""} aria-current={aba === a ? "true" : undefined} onClick={() => trocar(a)}>{rotulo}</button>)}</nav>
     <div className="ficha-conteudo" data-aba={aba} role="region" aria-label={`Detalhes de ${titulo}`}>
-      {aba === "ficha" && <div className="ficha-pilha">{emJogo && !instancia!.soVitais && <ModificadoresTemporarios lista={instancia!.modificadores ?? []} onMudar={lista => onAgir!({ tipo: "modificadores", lista })}/>}<FichaDoMonstro monstro={m}/><HabilidadesDoMonstro monstro={m} parte="resto" onAbrirMagia={onAbrirMagia}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
+      {aba === "ficha" && <div className="ficha-pilha">{emJogo && !instancia!.soVitais && <ModificadoresTemporarios lista={instancia!.modificadores ?? []} onMudar={lista => onAgir!({ tipo: "modificadores", lista })}/>}<FichaDoMonstro monstro={m} semAtributos/><HabilidadesDoMonstro monstro={m} parte="resto" onAbrirMagia={onAbrirMagia}/><FonteDoMonstro monstro={m} personalizado={personalizado}/></div>}
       {aba === "magias" && <div className="ficha-pilha"><HabilidadesDoMonstro monstro={m} parte="magias" onAbrirMagia={onAbrirMagia}/></div>}
       {aba === "inventario" && inventario}
       {extras.find(e => e.id === aba)?.conteudo}

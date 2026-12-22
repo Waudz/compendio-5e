@@ -137,10 +137,10 @@ describe('monstros', () => {
     expect(topo('CA')).toMatch(/^15/); expect(topo('PV máximos')).toBe('72d6'); expect(topo('Deslocamento')).toBe('9 m'); expect(topo('Nível de desafio')).toBe('1/450 XP');
     expect(det.queryByRole('region', { name: 'Estatísticas' })).toBeNull(); expect(det.queryByText('Pontos de vida')).toBeNull(); expect(det.queryByText('Classe de Armadura')).toBeNull();
     expect(fato('Sentidos')).toBe('visão no escuro 18 m');
-    const attrs = [...det.getByRole('region', { name: 'Atributos' }).querySelectorAll('.ficha-atributo')];
-    expect(attrs.map(c => c.querySelector('.dnd-nome-longo')?.textContent)).toEqual(['Força', 'Destreza', 'Constituição', 'Inteligência', 'Sabedoria', 'Carisma']);
-    expect(attrs[1].querySelector('.dnd-atributo-valor')?.textContent).toBe('14'); expect(attrs[1].querySelector('.dnd-atributo-mod')?.textContent).toBe('+2');
-    expect(attrs[0].querySelector('.dnd-atributo-valor')?.textContent).toBe('8');
+    const attrs = [...screen.getByRole('list', { name: 'Atributos' }).querySelectorAll('li')];
+    expect(attrs.map(c => c.querySelector('abbr')?.textContent)).toEqual(['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR']);
+    expect(attrs[1].querySelector('small')?.textContent).toBe('14'); expect(attrs[1].querySelector('strong')?.textContent).toBe('+2');
+    expect(attrs[0].querySelector('small')?.textContent).toBe('8');
     expect(det.getByText(/Idiomas/).nextSibling?.textContent).toBe('Comum, Goblin');
     expect(within(det.getByRole('region', { name: 'Características' })).getByText(/Escapada Ágil/)).toBeTruthy();
     expect(within(det.getByRole('region', { name: 'Ações' })).getAllByText(/Cimitarra/i).length).toBeGreaterThan(0);

@@ -239,6 +239,7 @@ export function VisaoRegistro({ entry, versaoPosse = entry, mostrarPosse, links,
     alcunha={visto.alcunha} linha={linha || (criatura ? null : entry.category === 'npc' ? null : nomesRegistro[entry.category])}
     formato={entry.category === 'location' ? 'panorama' : entry.category === 'organization' ? 'simbolo' : 'retrato'}
     imagem={capaDoRegistro === null ? undefined : <span className="cd-retrato-marcado"><ImagemRegistro entry={entry} tamanho={128} ampliar/></span>}>
+    {!mostrar && !estado && !criatura && <p className="muted cd-registro-vazio">{privado ? "Nada escrito aqui ainda. Use Editar, no alto da página, para descrever." : "Ainda não há nada para mostrar aqui."}</p>}
     {(mostrar || !!estado) && <>
       {estado}
       {pai && !naPaginaDoLocal && <CaminhoDoLocal key={`${active?.campaign.id}:${active?.role}:${entry.id}:${pai.targetId}`} entry={entry} pai={pai} revisao={items} onAbrir={onOpenContent}/>}

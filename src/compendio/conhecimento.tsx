@@ -122,6 +122,7 @@ export const recusaDoBanco = (error: unknown) => { const m = (error as { message
 const linhaDeVida = (x: { note_id: string; estado: EstadoVitalidade; pv: number | null; temp: number; condicoes: string[]; version: number }): LinhaVida =>
   ({ noteId: x.note_id, estado: x.estado, pv: x.pv, temp: x.temp, condicoes: x.condicoes, version: x.version });
 import { caminhoDaMiniatura, reduzirParaEnvio } from "../imagem/reduzir";
+import { aoRetomar } from "../ui/aoRetomar";
 export function validarImagemConhecimento(file: File): void {
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
@@ -174,6 +175,17 @@ export function createCodexApi(client: SupabaseClient): CodexApi {
       if (m.includes("destino_cheio")) throw Error("Um personagem passaria do limite de moedas. Nada foi entregue.");
       if (m.includes("definicao_inexistente")) throw Error("Um dos itens não existe mais no catálogo da campanha. Nada foi entregue.");
       if (r.error) throw Error("Não foi possível distribuir. Nada foi entregue.");
+    },
+    procuraDeItens: async () => { const r = await client.rpc("codex_item_search_capability"); return !r.error && r.data === true; },
+    procurarItem: async (cid, itemId) => { const r = await client.rpc("codex_item_search", { p_campaign: cid, p_item: itemId }); if (r.error) throw Error("Não foi possível procurar agora. Tente de novo."); return r.data; },
+    fabricacao: async () => { const r = await client.rpc("codex_craft_capability"); return !r.error && r.data === true; },
+    fabricar: async (cid, personagem, ingredientes, produto, operacao) => {
+      const r = await client.rpc("codex_craft", { p_campaign: cid, p_character: personagem, p_ingredients: ingredientes.map(i => ({ itemId: i.itemId, quantity: i.quantidade })), p_product: { definition: produto.itemId, quantity: produto.quantidade }, p_operation: operacao });
+      const m = (r.error as { message?: string } | null)?.message ?? "";
+      if (m.includes("ingredientes_insuficientes")) throw Error("O personagem não tem todos os ingredientes (itens equipados não contam). Nada foi gasto.");
+      if (m.includes("destino_invalido")) throw Error("Este personagem não tem ficha nesta campanha. Nada foi gasto.");
+      if (m.includes("definicao_inexistente")) throw Error("O item produzido não existe mais no catálogo da campanha. Nada foi gasto.");
+      if (r.error) throw Error("Não foi possível fabricar. Nada foi gasto.");
     },
     identifyItem: async (cid, token) => semErro(await client.rpc("codex_identify_item", { p_campaign: cid, p_token: token })),
     propriedadesDoExemplar: async () => { const r = await client.rpc("codex_item_props_capability"); return !r.error && r.data === true; },
@@ -585,18 +597,12 @@ class LojaDoConhecimento {
     const verificar = () => { if (document.visibilityState !== "hidden") void this.atualizar(false); };
     const forcar = () => { if (document.visibilityState !== "hidden") void this.atualizar(true); };
     window.addEventListener(EVENTO_CODEX, forcar);
-    window.addEventListener("focus", verificar);
-    document.addEventListener("visibilitychange", verificar);
-    window.addEventListener("online", verificar);
-    window.addEventListener("pageshow", verificar);
+    const semRetorno = aoRetomar(verificar, 5_000);
     const timer = window.setInterval(verificar, 60000);   // o tempo real avisa; isto é só a reserva
     this.desligar = () => {
       window.clearInterval(timer);
       window.removeEventListener(EVENTO_CODEX, forcar);
-      window.removeEventListener("focus", verificar);
-      document.removeEventListener("visibilitychange", verificar);
-      window.removeEventListener("online", verificar);
-      window.removeEventListener("pageshow", verificar);
+      semRetorno();
     };
     void this.atualizar(!this.estado.pronto);
   }

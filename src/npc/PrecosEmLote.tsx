@@ -41,6 +41,7 @@ export function JanelaDePrecos({ titulo, ofertas, ocupado, erro, onSalvar, onFec
     <button type="button" className="btn-secondary" onClick={onFechar}>Cancelar</button>
     <button type="button" className="btn-primary" disabled={ocupado || !linhas.length} onClick={salvar}>Aplicar</button></>}>
     <form onSubmit={e => { e.preventDefault(); salvar(); }} className="ficha-pilha">
+      <p className="muted">Vale só para este comércio; o preço do catálogo não muda.</p>
       <label>Ajuste<select value={tipo} onChange={e => setTipo(e.target.value as AjusteDePreco["tipo"])}>
         <option value="valor">Preço unitário</option><option value="percentual">Aumentar ou reduzir em %</option>
         <option value="catalogo">Preço do catálogo</option><option value="negociar">A negociar</option><option value="retirar">Retirar da venda</option></select></label>

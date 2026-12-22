@@ -4,6 +4,7 @@ import { codexDemo } from "./codexDemo";
 // MODO DE DEMONSTRAÇÃO LOCAL (somente `npm run dev`): permite ver e testar o aplicativo sem Supabase, como mestre ou jogador.
 // Abra http://localhost:5173/?demo=mestre ou ?demo=jogador. Os dados ficam no localStorage deste navegador e são compartilhados
 // entre os dois papéis (publique como mestre, confira como jogador). NÃO entra no build de produção (ver main.tsx).
+import type { Receitas } from "../receitas";
 import { NuvemContext, type ApisNuvem } from "../Iniciativa";
 import type { ApiLinha } from "../linhaRemota";
 import type { Encontro, EstadoCombate } from "../combate";
@@ -123,7 +124,7 @@ function apiFalsa<T>(tabela: string, vazio: T): ApiLinha<T> {
     async finalizar(id, esperada) { if (ler(id)?.versao !== esperada) return { ok: false, tipo: "conflito", mensagem: "Mudou." }; localStorage.removeItem(k(id)); return { ok: true }; },
   };
 }
-const nuvemDemo: ApisNuvem = { combate: apiFalsa<EstadoCombate>("combate", combateVazio()), encontros: apiFalsa<Encontro[]>("encontros", []) };
+const nuvemDemo: ApisNuvem = { combate: apiFalsa<EstadoCombate>("combate", combateVazio()), encontros: apiFalsa<Encontro[]>("encontros", []), receitas: apiFalsa<Receitas>("receitas", {}) };
 
 /** Só a demonstração: o perfil da conta fica neste navegador (as contas reais usam a tabela `profiles`). */
 function perfilDemo(papel: Role) {

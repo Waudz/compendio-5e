@@ -89,14 +89,14 @@ export function useCapaCampanha(campaignId: string) {
 }
 export type EstadoCapa = ReturnType<typeof useCapaCampanha>;
 
-export function FaixaCapa({ capa, nome, acao }: { capa: EstadoCapa; nome: string; acao?: ReactNode }) {
+export function FaixaCapa({ capa, nome, acao, convite = false }: { capa: EstadoCapa; nome: string; acao?: ReactNode; /** Só o mestre vê o convite "Sem capa"; para o jogador a faixa fica neutra. */ convite?: boolean }) {
   const [exibida, setExibida] = useState<string | null>(null);
   // enquanto a imagem não chega, a faixa mostra o brilho de carregamento em vez de ficar vazia
   const carregando = !capa.pronto || (!!capa.urlMostrada && exibida !== capa.urlMostrada);
   return <section className="home-cover-wrap" aria-label="Capa da campanha" data-testid="inicio-capa" data-carregando={carregando || undefined}>
     <div className="home-cover" data-com-imagem={capa.urlMostrada ? "true" : undefined}>
       {capa.urlMostrada ? <img src={capa.urlMostrada} alt="Capa da campanha" fetchPriority="high" decoding="async" style={estiloEnquadramento(capa.enquadramento)} onLoad={() => setExibida(capa.urlMostrada)} onError={() => setExibida(capa.urlMostrada)}/>
-        : <div className="home-cover-empty"><ImageIcon size={26} aria-hidden="true"/><span>{capa.pronto ? "Sem capa" : "Carregando…"}</span></div>}
+        : (convite || !capa.pronto) ? <div className="home-cover-empty"><ImageIcon size={26} aria-hidden="true"/><span>{capa.pronto ? "Sem capa" : "Carregando…"}</span></div> : null}
       <h1 className="home-name">{nome}</h1>{acao}
     </div>
   </section>;
