@@ -92,6 +92,11 @@ describe("Início na visão de jogador (sessão do mestre)", () => {
 });
 
 describe("Início: jogador", () => {
+  it("sem capa, a faixa fica neutra: o convite \"Sem capa\" é só do mestre", async () => {
+    await montarHome(jogador());
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Mesa da Lua" })).toBeTruthy());
+    expect(screen.getByTestId("inicio-capa").textContent).not.toMatch(/Sem capa/);
+  });
   it("não exibe os atalhos exclusivos do mestre", async () => {
     await montarHome(jogador());
     expect(screen.queryByRole("navigation", { name: "Atalhos da campanha" })).toBeNull();
