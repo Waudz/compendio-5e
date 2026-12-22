@@ -21,5 +21,5 @@ export function useTabelasDeLoot(userId: string | null, campaignId: string | nul
     if (!pronto) return;
     aplicar((atual: TabelasDeLoot) => { const novo = { ...atual }; if (linhas.length) novo[monstroId] = linhas; else delete novo[monstroId]; return novo; });
   }, [aplicar, pronto]);
-  return useMemo(() => ({ doMonstro, salvar, pronto, vazia: (id: string) => id in gravadas }), [doMonstro, salvar, pronto, gravadas]);
+  return useMemo(() => ({ doMonstro, salvar, pronto, vazia: (id: string) => id in gravadas, todas: gravadas }), [doMonstro, salvar, pronto, gravadas]);
 }

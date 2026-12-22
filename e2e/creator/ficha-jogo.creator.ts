@@ -31,10 +31,10 @@ test('ficha de jogo: quatro abas, inventário na CA, sem estouro horizontal e co
   await aligned();
   await expect(abas(page).getByRole('button')).toHaveText(['Ficha', 'Habilidades', 'Inventário', 'Sobre']);
   const topo = page.getByRole('region', { name: 'Resumo do personagem' });
-  await expect(topo).toContainText('Escudo de Pedra');
+  await expect(topo).toContainText('Guerreira E2E');
   await expect(page.getByTestId('ficha-pv')).toContainText('/');
   const violacoes: unknown[] = [];
-  for (const nome of ['Ficha', 'Habilidades', 'Inventário', 'Identidade']) {
+  for (const nome of ['Ficha', 'Habilidades', 'Inventário', 'Sobre']) {
     await aba(page, nome).click();
     await expect(aba(page, nome)).toHaveAttribute('aria-current', 'true');
     await expectNoHorizontalOverflow(page); await expectSingleScroll(page);

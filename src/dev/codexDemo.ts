@@ -261,6 +261,31 @@ export function codexDemo(master: boolean, campaign: string, fichasNpc?: FichaDe
       store(key + ":depositos", depositosDemo().map((x) => (x.id === d.id ? { ...x, items, prices, coins: d.coins, version: x.version + 1 } : x)));
     },
     excluirDeposito: async (cid, id) => { check(); scope(cid); store(key + ":depositos", depositosDemo().filter((x) => x.id !== id)); },
+    // Procura na demonstração: mesma resposta do servidor (0104) sobre os inventários locais.
+    procuraDeItens: async () => true,
+    procurarItem: async (cid, itemId) => {
+      check(); scope(cid);
+      const soma = (itens: { itemId?: string; quantity: number }[]) => itens.filter((i) => i.itemId === itemId).reduce((n, i) => n + i.quantity, 0);
+      const titulo = (id: string | null | undefined) => (id ? read().find((x) => x.id === id)?.title ?? null : null);
+      const deps = depositosDemo().filter((d) => d.items.some((i) => i.itemId === itemId)).map((d) => ({ tipo: d.kind === "estoque" ? "comercio" : "recipiente", id: d.id, nome: d.name, dono: titulo(d.noteId), local: titulo(d.locationId), localId: d.locationId ?? null, quantidade: soma(d.items), ilimitado: d.items.some((i) => i.itemId === itemId && (d.unlimited ?? []).includes(i.id)),
+        preco: (d.prices as Record<string, unknown> | undefined)?.[d.items.find((i) => i.itemId === itemId)?.id ?? ""] ?? null }));
+      const pessoas = invs().filter((g) => soma(g.items) > 0).map((g) => ({ tipo: "personagem", id: g.noteId, nome: titulo(g.noteId) ?? "Personagem", quantidade: soma(g.items) }));
+      return [...deps, ...pessoas];
+    },
+    // Fabricação na demonstração: mesma regra do servidor (0103) sobre os inventários locais; só para exercitar a interface.
+    fabricacao: async () => true,
+    fabricar: async (cid, personagem, ingredientes, produto, operacao) => {
+      check(); scope(cid);
+      const atual = lerInv(personagem); if (atual.operacoes.includes(operacao)) return;
+      let itens = atual.items.map((i) => ({ ...i }));
+      for (const ing of ingredientes) {
+        let falta = ing.quantidade;
+        for (const i of itens) { if (!falta) break; if (i.itemId !== ing.itemId || i.equipped) continue; const tira = Math.min(i.quantity, falta); i.quantity -= tira; falta -= tira; }
+        if (falta) throw Error("O personagem não tem todos os ingredientes (itens equipados não contam). Nada foi gasto.");
+      }
+      itens = [...itens.filter((i) => i.quantity > 0), { id: crypto.randomUUID(), itemId: produto.itemId, quantity: produto.quantidade, equipped: false }];
+      gravarInv(personagem, { items: itens, coins: atual.coins, version: atual.version + 1 }, [...atual.operacoes, operacao]);
+    },
     guardador: async (cid, id) => { check(); scope(cid); const d = depositosDemo().find((x) => x.id === id); return d ? { items: d.items, coins: d.coins } : { items: lerInv(id).items, coins: lerInv(id).coins }; },
     negociar: async (cid, n) => {
       check(); scope(cid);

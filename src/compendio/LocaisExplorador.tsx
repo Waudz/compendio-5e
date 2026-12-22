@@ -189,8 +189,9 @@ function ConteudoDoLocal({ local, caminho, linhas, onSelecionar, onOpenContent, 
   return <div className={"content cd-page local-conteudo" + (hero ? " com-hero" : "")}>
     <nav aria-label="Caminho dos locais" className="cd-niveis-caminho">
       <button type="button" className="btn-link" onClick={() => onSelecionar("")}>Locais</button>
-      {caminho.map((l, i) => <span key={l.id}><ChevronRight size={13} aria-hidden="true"/>
-        <button type="button" className="btn-link" aria-current={i === caminho.length - 1 ? "location" : undefined} onClick={() => onSelecionar(l.id)}>{l.title}</button></span>)}
+      {/* o local aberto já é o título da página: o caminho só leva para cima */}
+      {caminho.slice(0, -1).map(l => <span key={l.id}><ChevronRight size={13} aria-hidden="true"/>
+        <button type="button" className="btn-link" onClick={() => onSelecionar(l.id)}>{l.title}</button></span>)}
     </nav>
     {/* a mesma identidade das fichas de personagem, NPC, criatura e recipiente */}
     {/* foto panorâmica em banner largo (21:9, altura limitada); sem imagem não há banner, só o título */}
